@@ -1,27 +1,27 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
-#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"
+#include <vector>
+#include "ECResMan/ResMan.h"
+#include "ECResMan/DirectorySource.h"
+#include "ECResMan/ErfSource.h"
+#include "ECResMan/RIMSource.h"
+#include "EclipseGame.h"
+#include "CClientOptions.h"
 
-namespace ECResMan
-{
+namespace ECResMan {
 bool __cdecl IsValidResourceName(const ECBase::ECString& name, bool strictSingleDot);
 }
 
-namespace ECResMan
-{
+
+namespace ECResMan {
 ECBase::ECString GetFileExtension(ECBase::ECString* path);
 }
 
+
 extern ECBase::ECString g_emptyString;
 
-// best attempt, score 41 (0 = match), GPT-6.1 Terra (Codex): Best score 41, 581 bytes, no reference problems;
-// differences at +0xb2-0xd4 initialization and color stack offset, +0xec-0x109 selection registers, +0x11d comparison
-// direction, +0x14c-0x163 and +0x1e3 color offset. Grouped vector and temporary locals to match frame and calls,
-// pointer selection improved score from 333 to 41; alignment and declaration-order variants failed to fix color
-// allocation. Suspect padded or naturally aligned color type and source-level accessor shape.
-
-namespace GraphicsStructures
-{
+namespace GraphicsStructures {
 class GraphicsStructuresManager
 {
 public:
@@ -50,8 +50,8 @@ public:
 };
 }
 
-namespace Graphics
-{
+
+namespace Graphics {
 class IGraphics
 {
 public:
@@ -68,15 +68,14 @@ public:
 };
 }
 
-extern Graphics::IGraphics* g_graphics;
-extern ECBase::ECString g_emptyString;
 
-namespace ECResMan
-{
+extern Graphics::IGraphics* g_graphics;
+
+namespace ECResMan {
 unsigned char __stdcall ReloadModelInstances(void* resource);
 }
 
-// The scene header omits the out-of-line string constructor and assignment.
+
 struct NameStorage {
     __declspec(align(4)) char bytes[sizeof(ECBase::ECString)];
     void FUN_004C0D90();
@@ -87,7 +86,7 @@ struct NameStorage {
 };
 
 typedef Graphics::IBaseObject Model;
-// IBaseObject has placeholder signatures for these four slots.
+
 class ModelMethods
 {
 public:
@@ -107,6 +106,59 @@ public:
     virtual Math::Vector4f* GetPosition(Math::Vector4f*);
     virtual Quaternion* GetOrientation(Quaternion*);
 };
+
+extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
+
+extern CClientOptions* g_ClientOptions;
+
+namespace ECResMan {
+bool __fastcall SetUpSources(EclipseGame* game);
+}
+
+
+static __forceinline void AddNamedSource(const ECBase::ECString& name, unsigned flag, int priority, void* skip, int p6)
+{
+    ECResMan::Manager()->AddSource(const_cast<ECBase::ECString*>(&name), flag, (void*)priority, skip, 0, (void*)p6, 0);
+}
+
+namespace ECResMan {
+class Manager {
+public:
+    static ResMan* s_manager;
+};
+}
+
+
+ECResMan::ResMan* ECResMan::Manager::s_manager = 0;
+
+// FUNCTION: 0x0040DFF0
+bool __fastcall ECResMan::SetUpSources(EclipseGame* game)
+{
+    g_resourceSourceSkipNames.push_back(L"toolset");
+    g_resourceSourceSkipNames.push_back(L"resmetrics");
+    ECResMan::Manager()->RegisterSourceMaker(0, (void*)DirectorySource::CreateLoose);
+    ECResMan::Manager()->RegisterSourceMaker(3, (void*)ErfSource::Create);
+    ECResMan::Manager()->RegisterSourceMaker(1, (void*)DirectorySource::CreateTree);
+    ECResMan::Manager()->RegisterSourceMaker(2, (void*)RIMSource::Create);
+    void* skip = &g_resourceSourceSkipNames;
+    AddNamedSource(L"AUDIO_SOUND:", 1, 0x186a8, skip, 0);
+    AddNamedSource(L"AUDIO_VO:", 1, 0x186a6, skip, 0);
+    AddNamedSource(L"DATA:", 1, 0x186a5, skip, 0);
+    AddNamedSource(L"WRITE_DATA:", 1, 0x4e27, skip, 1);
+    AddNamedSource(L"ENV:", 0, 0x186a2, 0, 0);
+    if (g_ClientOptions)
+        game->SetTextureQuality(g_ClientOptions->texturePack.Get());
+    else
+        game->SetTextureQuality(1);
+    AddNamedSource(L"PATCH:", 1, 100000, skip, 1);
+    AddNamedSource(L"WRITE_PATCH:", 1, 0x4e25, skip, 1);
+    AddNamedSource(L"OVERRIDE:", 1, 1, 0, 1);
+    AddNamedSource(L"WRITE_OVERRIDE:", 1, 0, 0, 1);
+    ECBase::ECString loc(*g_ClientOptions->attr118.GetValueAddress());
+    AddNamedSource(ECBase::operator+(L"LOCALE:", loc) + L"\\", 1, 0x186a1, 0, 0);
+    AddNamedSource(ECBase::operator+(L"WRITE_LOCALE:", loc) + L"\\", 1, 0x4e26, 0, 0);
+    return true;
+}
 
 // From src/Resources/0x004C55F0_ECResMan_IsValidResourceName.cpp
 // FUNCTION: 0x004C55F0
@@ -131,6 +183,15 @@ bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString& name, bool st
     if (lastDot >= 1 && length - lastDot <= 4)
         return true;
     return false;
+}
+
+// FUNCTION: 0x004C7990
+ECResMan::ResMan* __cdecl Manager()
+{
+    if (ECResMan::Manager::s_manager == 0) {
+        ECResMan::Manager::s_manager = new ECResMan::ResMan();
+    }
+    return ECResMan::Manager::s_manager;
 }
 
 // From src/Resources/0x004E6EE0_ECResMan_GetFileExtension.cpp

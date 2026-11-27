@@ -1,5 +1,8 @@
 // Candidate for 0x007193C0 GameModeCharGen::Update.
 
+#include "CClientExoApp.h"
+#include "GameMode.h"
+#include "GameModeCharGen.h"
 #include "AIMaster.h"
 #include "GUI/GUICharGen.h"
 
@@ -36,56 +39,10 @@ public:
 #include "CCParty.h"
 
 
-class CClientExoApp {
-public:
-    char pad0[0x158];
-    GUISystem* guiSystem;
-    char pad1[0x1ac - 0x15c];
-    AIMaster* aiMaster;
-    CCParty* GetParty();
-};
 
 extern CClientExoApp* g_clientExoApp;
 
-class GameMode {
-public:
-    virtual void* GetClassInfo();
-    virtual void* Clone();
-    virtual void RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~GameMode();
-    virtual bool AcceptData(void* data);
-    virtual void Enter();
-    virtual void Leave(int arg);
-    virtual void Update(float dt);
-    virtual void vf24();
-    virtual void vf28();
-    virtual unsigned char IsFinished();
-    virtual unsigned char IsInterruptible();
-    virtual void GetLoadKind();
-    virtual bool SetLoadKind(unsigned short kind);
-    virtual void OnPausedChanged(bool paused);
-    virtual bool ShouldShowSelectionRings();
-    virtual bool ShouldUpdateLod();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void UpdateCamera(float dt);
-    virtual void GetCameraPose(void* outPosition, void* outOrientation);
-    virtual void RetargetCamera();
-    virtual void* IsInTargetingMode();
-    virtual void SetLodBandEdges();
-    virtual void vf6C();
-    virtual void UpdateCursorShape(float dt);
-    virtual void UpdateInputContext();
-    void ProcessGUIRequest();
-};
 
-class GameModeCharGen : public GameMode {
-public:
-    virtual void Update(float dt);
-};
 
 // FUNCTION: 0x007193C0
 void GameModeCharGen::Update(float dt)
@@ -93,7 +50,7 @@ void GameModeCharGen::Update(float dt)
     AIMaster* ai = g_clientExoApp->aiMaster;
     ai->Update(0);
     UpdateInputContext();
-    GUISystem* gs = g_clientExoApp->guiSystem;
+    GUISystem* gs = (GUISystem *)(g_clientExoApp->guiSystem);
     if (gs != 0) {
         GUI::GUICharGen* cg = gs->GetGUICharGen(1);
         if (cg != 0 && cg->shown) {

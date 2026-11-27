@@ -14,6 +14,7 @@ public:
     bool IsFileValid();                        // 0x00642BD0
     static ECBase::ECString __cdecl PlayersFolder();  // 0x00642BE0
     static void* __cdecl SlotPrefix(void* outString, int kind);  // 0x00642C70
+    static ECBase::ECString __cdecl SlotPrefix(int kind);  // 0x00642C70
     static ECBase::ECString __cdecl SlotFolder(const ECBase::ECString& character, int slot, int kind);  // 0x00643DD0
     static ECBase::ECString __cdecl FindSave(const ECBase::ECString& character, int slot, int kind);    // 0x00645E00
     static ECBase::ECString __cdecl CharacterSavesFolder(const ECBase::ECString* characterFolder);  // 0x00643D00
@@ -41,6 +42,7 @@ public:
     static unsigned int __stdcall BuildVersionTemplate(void* file);  // 0x00647990
     void ForScript_LogStoryEvent(unsigned int a, void* b);  // 0x00643BF0
     static void __fastcall ForScript_SetCheatUsedFlag(SaveGame* save);  // 0x00643570
+    Gff4::BlockRef GetAreaStruct(const ECBase::ECString& areaName, bool create);  // 0x006439A0
     void* GetCampaignResource(void* outString);  // 0x006453E0
     void GetCampaignStruct(void* outHandle);   // 0x00642EF0
     void GetGameStateStruct(void* outHandle);  // 0x00643040

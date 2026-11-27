@@ -14,7 +14,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class CGameEffect;
 
-
 // From src/Scripting/0x0069BAA0_CScriptEvent_InitStaticOnce.cpp
 // FUNCTION: 0x0069BAA0
 void CScriptEvent::InitStaticOnce()
@@ -40,6 +39,16 @@ CScriptEvent::CScriptEvent(const CDataArrays& dataArrays) : CDataArrays(dataArra
 {
     resourceNames = 0;
     attachedPointers = 0;
+}
+
+// FUNCTION: 0x0069BBA0
+int CScriptEvent::Equals(const void* other)
+{
+    const CScriptEvent* o = (const CScriptEvent*)other;
+    if (type != o->type) return 0;
+    if (creator != o->creator) return 0;
+    if (target != o->target) return 0;
+    return CDataArrays::Equals((const CDataArrays *)(other));
 }
 
 // From src/Scripting/0x0069BC60_CScriptEvent_WriteToResGFF.cpp

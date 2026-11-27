@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
-class GMemory { public: static void __stdcall Free(void*); };
 class GLock { public: char data[4]; ~GLock(); };
 class GWaitable {
 public:

@@ -45,16 +45,63 @@ struct EntryVec {
     unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
 };
 
-namespace ECMemory
-{
+namespace ECMemory {
 void __cdecl Free(void*) throw();
 }
+
 
 __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
 {
     int col = block % blocksX;
     int row = block / blocksX;
     return col / 2 + ((blocksX + 1) / 2) * (row / 2);
+}
+
+// FUNCTION: 0x00A4E420
+unsigned char MapAbstractionBuilder::EncodeEdgeByte(int* record)
+{
+    int d = record[0] - record[2];
+    if (d == 1)
+        return (unsigned char)(record[3] | 0x60);
+    if (d == -1)
+        return (unsigned char)(record[3] | 0x20);
+    if (d == blocksX)
+        return (unsigned char)record[3];
+    if (d == -blocksX)
+        return (unsigned char)(record[3] | 0x40);
+    if (d == blocksX + 1)
+        return (unsigned char)(record[3] | 0xe0);
+    if (d == blocksX - 1)
+        return (unsigned char)(record[3] | 0x80);
+    if (d == 1 - blocksX)
+        return (unsigned char)(record[3] | 0xc0);
+    if (d == -1 - blocksX)
+        return (unsigned char)(record[3] | 0xa0);
+    return 0;
+}
+
+// FUNCTION: 0x00A4E4B0
+unsigned char MapAbstractionBuilder::EncodeEdgeByte(int blockA, int blockB, unsigned int lowBits)
+{
+    int half = (blocksX + 1) / 2;
+    int d = blockA - blockB;
+    if (d == 1)
+        return (unsigned char)(lowBits | 0x60);
+    if (d == -1)
+        return (unsigned char)(lowBits | 0x20);
+    if (d == half)
+        return (unsigned char)lowBits;
+    if (d == -half)
+        return (unsigned char)(lowBits | 0x40);
+    if (d == half + 1)
+        return (unsigned char)(lowBits | 0xe0);
+    if (d == half - 1)
+        return (unsigned char)(lowBits | 0x80);
+    if (d == 1 - half)
+        return (unsigned char)(lowBits | 0xc0);
+    if (d == -1 - half)
+        return (unsigned char)(lowBits | 0xa0);
+    return 0;
 }
 
 // From src/AI/MapAbstractionBuilder.cpp
@@ -197,17 +244,6 @@ int MapAbstractionBuilder::LabelBlockRegions(int blockColumn, int blockRow)
     return label - 1;
 }
 
-// From src/AI/0x00A51C20_Pathfinding_MapAbstractionBuilder_ConnectAllBlocks.cpp
-// FUNCTION: 0x00A51C20
-void MapAbstractionBuilder::ConnectAllBlocks()
-{
-    for (int col = 0; col < blocksX; ++col) {
-        for (int row = 0; row < blocksY; ++row) {
-            ConnectBlockToNeighbours(col, row);
-        }
-    }
-}
-
 // From src/AI/0x00A4ECA0_Pathfinding_MapAbstractionBuilder_SetParentEntrance.cpp
 // FUNCTION: 0x00A4ECA0
 void MapAbstractionBuilder::SetParentEntrance(
@@ -298,4 +334,72 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<
     row = (int)((float)row * 16.0 / (float)unk40);
     WriteByte(offset, (row & 15) | (column << 4), bytes);
     return edgeCount;
+}
+
+// FUNCTION: 0x00A506C0
+void MapAbstractionBuilder::ConnectBlockCorner(unsigned blockA, unsigned blockB, int direction)
+{
+    unsigned int fromColumn = blockSide * ((int)blockA % blocksX);
+    unsigned int fromRow = blockSide * ((int)blockA / blocksX);
+    unsigned int toColumn = blockSide * ((int)blockB % blocksX);
+    unsigned int toRow = blockSide * ((int)blockB / blocksX);
+
+
+    switch (direction) {
+    case 4:
+        if (listB[blockA][blockSide - 1] != -1 &&
+            listB[blockA - blocksX][blockArea - 1] != -1 &&
+            listB[blockA + 1][0] != -1 &&
+            listB[blockA - blocksX + 1][blockArea - blockSide] != -1 &&
+            (unsigned char)gridPtr->CanStep(fromRow, blockSide - 1 + fromColumn, blockSide - 1 + toRow, toColumn)) {
+            AddEdgeRecord(blockA, blockB,
+                          listB[blockA][blockSide - 1],
+                          listB[blockA - blocksX + 1][blockArea - blockSide]);
+        }
+        break;
+    case 5:
+        if (listB[blockA][blockArea - 1] != -1 &&
+            listB[blockA + blocksX][blockSide - 1] != -1 &&
+            listB[blockA + 1][blockArea - blockSide] != -1 &&
+            listB[blockA + blocksX + 1][0] != -1 &&
+            (unsigned char)gridPtr->CanStep(fromRow + blockSide - 1, fromColumn + blockSide - 1, toRow, toColumn)) {
+            AddEdgeRecord(blockA, blockB,
+                          listB[blockA][blockArea - 1],
+                          listB[blockA + blocksX + 1][0]);
+        }
+        break;
+    case 6:
+        if (listB[blockA][blockArea - blockSide] != -1 &&
+            listB[blocksX + blockA][0] != -1 &&
+            listB[blockA - 1][blockArea - 1] != -1 &&
+            listB[blockA - 1 + blocksX][blockSide - 1] != -1 &&
+            (unsigned char)gridPtr->CanStep(fromRow + blockSide - 1, fromColumn, toRow, toColumn + blockSide - 1)) {
+            AddEdgeRecord(blockA, blockB,
+                          listB[blockA][blockArea - blockSide],
+                          listB[blockA - 1 + blocksX][blockSide - 1]);
+        }
+        break;
+    case 7:
+        if (listB[blockA][0] != -1 &&
+            listB[blockA - blocksX][blockArea - blockSide] != -1 &&
+            listB[blockA - 1][blockSide - 1] != -1 &&
+            listB[blockA - blocksX - 1][blockArea - 1] != -1 &&
+            (unsigned char)gridPtr->CanStep(fromRow, fromColumn, blockSide - 1 + toRow, blockSide - 1 + toColumn)) {
+            AddEdgeRecord(blockA, blockB,
+                          listB[blockA][0],
+                          listB[blockA - blocksX - 1][blockArea - 1]);
+        }
+        break;
+    }
+}
+
+// From src/AI/0x00A51C20_Pathfinding_MapAbstractionBuilder_ConnectAllBlocks.cpp
+// FUNCTION: 0x00A51C20
+void MapAbstractionBuilder::ConnectAllBlocks()
+{
+    for (int col = 0; col < blocksX; ++col) {
+        for (int row = 0; row < blocksY; ++row) {
+            ConnectBlockToNeighbours(col, row);
+        }
+    }
 }

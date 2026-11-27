@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "Rect.h"
 #include "GASEnvironment.h"  // verified class header (tools/adopt.py)
 #include "GFxTextDocView.h"  // verified class header (tools/adopt.py)
 
@@ -103,7 +104,6 @@ struct FormatOwner {
     void FUN_0098C0B0(GFxTextParagraphFormat*);
 };
 
-struct Rect { float x1,y1,x2,y2; };
 struct FontMetrics { int pad[4]; float ascent,descent; };
 struct FontHolder { int pad[3]; FontMetrics* metrics; };
 struct FontRef { int pad[5]; FontHolder* holder; };

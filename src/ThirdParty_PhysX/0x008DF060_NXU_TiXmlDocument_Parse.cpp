@@ -1,3 +1,4 @@
+#include "TiXmlBase.h"
 #include "NXU/TiXmlBase.h"
 #include "NXU/TiXmlString.h"
 #include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
@@ -59,10 +60,6 @@ public:
 extern const char DAT_00aef1a4[];
 extern const char DAT_00adff52[];
 
-class TiXmlBase {
-public:
-    static const char* SkipWhiteSpace(const char* p, int enc);
-};
 
 // FUNCTION: 0x008DF060
 const char* NXU::TiXmlDocument::Parse(const char* p, TiXmlParsingData* prevData, int enc)

@@ -1,3 +1,4 @@
+#include "VfxManager.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "ClientAIMaster.h"
@@ -21,11 +22,6 @@ extern CVirtualMachine* g_VirtualMachine;
 
 extern CClientExoApp* g_clientExoApp;
 
-class VfxManager {
-public:
-    static VfxManager* Get();
-    void Update(float dt, bool forceWhilePaused);
-};
 
 
 

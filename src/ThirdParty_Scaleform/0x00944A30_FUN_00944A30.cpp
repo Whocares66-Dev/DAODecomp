@@ -1,13 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxStreamContext.h"
 #include "gfx/GTypes.h"
 
-struct GFxStreamContext
-{
-    const UByte* pData;
-    UPInt DataSize;
-    UPInt CurByteIndex;
-    UInt CurBitIndex;
-};
 
 static const UByte DAT_00B4C0C0[33] = {
     0,

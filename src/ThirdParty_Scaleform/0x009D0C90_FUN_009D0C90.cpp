@@ -1,4 +1,4 @@
-struct GMemory { static void __stdcall Free(void* ptr); };
+#include "gfx/GMemory.h"
 struct FUN_009D0C90 {
     virtual void Dispose();
     volatile int unk04;

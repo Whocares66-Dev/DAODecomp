@@ -188,14 +188,15 @@ public:
     void RegisterHandler_UpdatePortraitMessage();                              // 0x007BC8E0
     void RegisterTokens();                                                     // 0x007BD030
     void UpdateCharGenScreenshot();                                            // 0x007C0190
+    void WriteCharFile(const ECBase::ECString& path);                          // 0x007BE490
 
     // Unmatched helper methods called by matched methods:
     void UpdateCamera(int preset);
     void RefreshPaperCreature(CAppearance* appearance);
     static void ReadCharFile(void* fileName, CharData* out);
     void LoadHeadPresetFile(void* structReader, bool flag);
-    void ReadSlidersFromRecipe();
-    void ApplySliderValues(void* values, bool keep);
+    void ReadSlidersFromRecipe();                                              // 0x00805F20
+    void ApplySliderValues(void* values, bool keep);                           // 0x00808510
 
     // Morph / portrait getters & setters (0x007FDB40 .. 0x0080AD80)
     float GetEyeColor();                                                       // 0x007FDB40
@@ -223,6 +224,7 @@ public:
     static int GetRaceGenderIndex(CCCreature* creature);                       // 0x007FDCA0
     int GetHeroRaceGenderIndex();                                              // 0x007FDCF0
     void GetMorphSliderScales(int id, float* lo, float* hi);                   // 0x007FDD00
+    unsigned int GetEyeShapeCount();                                           // 0x00A11120
     void GetEyeShapeTargets(int shape, ECBase::ECString* outFace, ECBase::ECString* outLashes, float* outWeight);  // 0x007FE330
     int GetNoseShapeCount();                                                   // 0x007FE610
     void GetNoseShapeTarget(int shape, ECBase::ECString* outName, float* outWeight);  // 0x007FE650

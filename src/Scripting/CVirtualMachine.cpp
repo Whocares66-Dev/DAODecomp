@@ -1,14 +1,12 @@
 #include "CVirtualMachine.h"
-#include "CVirtualMachineCmdImplementer.h" // verified class header (tools/adopt.py)
+#include "CVirtualMachineCmdImplementer.h"
 #include "ECBase/ECString.h"
 #include <string>
 #include "ScriptArray.h"
 #include "CVirtualMachineStack.h"
-#include "CVirtualMachineCmdImplementer.h"
 #include "CVirtualMachineScript.h"
 #include "Resources.h"
-#include "CVirtualMachineScript.h" // verified class header (tools/adopt.py)
-#include "ScriptStackValue.h" // verified class header (tools/adopt.py)
+#include "ScriptStackValue.h"
 #include <windows.h>
 #include "Stub.h"
 #include "ScriptCache.h"
@@ -64,12 +62,10 @@ class Stub;
 
 class CVirtualMachineStack;
 
-namespace Clock
-{
+namespace Clock {
 unsigned __int64 Microseconds();
 }
 
-// From src/Scripting/0x00A2D140_CVirtualMachine_PopReturnAddress.cpp
 
 // FUNCTION: 0x00A2D140
 int CVirtualMachine::PopReturnAddress(int* outValue)
@@ -102,6 +98,22 @@ int CVirtualMachine::GetReturnInteger(int* outType, int* outValue)
     *outType = 3;
     *outValue = returnValue;
     return 1;
+}
+
+// FUNCTION: 0x00A2D1E0
+int CVirtualMachine::StackPeekString(void** outString, int depth)
+{
+    int count = stack.GetDword_0x0();
+    if (count > depth && depth >= 0) {
+        for (int i = depth; i >= 0; --i) {
+            --count;
+        }
+        if (stack.tags[count] == 5) {
+            *outString = (void*)stack.values[count];
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // From src/Scripting/0x00A2D230_CVirtualMachine_RequestDebuggerBreak.cpp
@@ -215,6 +227,22 @@ int CVirtualMachine::StackPushObject(int value)
     int idx = stack.GetDword_0x0();
     stack.values[idx - 1] = value;
     return 1;
+}
+
+// From src/Scripting/0x00A2D9C0_CVirtualMachine_RunDebugSession.cpp
+// FUNCTION: 0x00A2D9C0
+void CVirtualMachine::RunDebugSession(void* programCounter)
+{
+    ScriptDebugger* dbg = new ScriptDebugger();
+    dbg->vm = (int)this;
+    dbg->programCounter = programCounter;
+    if (dbg->ReturnZero() == (void*)1) {
+        while (dbg->Poll() == 1) { }
+        dbg->EndSession();
+    }
+    dbg->programCounter = 0;
+    dbg->vm = 0;
+    delete dbg;
 }
 
 // From src/Scripting/0x00A2DC10_CVirtualMachine_LoadScript.cpp
@@ -709,20 +737,4 @@ int CVirtualMachine::RunScriptSituation(void** savedScript, int a, int b)
     ((CVirtualMachineScript*)savedScript)->~CVirtualMachineScript();
     ::operator delete(savedScript);
     return 0;
-}
-
-// From src/Scripting/0x00A2D9C0_CVirtualMachine_RunDebugSession.cpp
-// FUNCTION: 0x00A2D9C0
-void CVirtualMachine::RunDebugSession(void* programCounter)
-{
-    ScriptDebugger* dbg = new ScriptDebugger();
-    dbg->vm = (int)this;
-    dbg->programCounter = programCounter;
-    if (dbg->ReturnZero() == (void*)1) {
-        while (dbg->Poll() == 1) { }
-        dbg->EndSession();
-    }
-    dbg->programCounter = 0;
-    dbg->vm = 0;
-    delete dbg;
 }

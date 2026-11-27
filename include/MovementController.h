@@ -38,6 +38,7 @@ public:
     void* DirectionToTarget(void* out, MovementUpdate* input);             // 0x00A63770
     void SetState(int state);                                              // 0x00A63800
     void SetDesiredFacing(float* dir);                                     // 0x00A638B0
+    void SetDesiredFacing(const Vector3& dir);                             // 0x00A638B0
     void SetMoving(bool moving);                                           // 0x00A639C0
     void CreateAnimController(int a1, int a2, int a3);                     // 0x00A639F0
     void RequestStop();                                                    // 0x00A63AC0

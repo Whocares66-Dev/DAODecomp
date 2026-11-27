@@ -1,5 +1,6 @@
 // Candidate for 0x00418CE0 FUN_00418CE0. Check: python tools/daocheck.py <this file>
 
+#include "gfx/GMemory.h"
 struct GMutex { int pad[7]; ~GMutex() throw(); };
 struct GWaitCondition { int pad[4]; ~GWaitCondition() throw(); };
 
@@ -11,10 +12,6 @@ struct Waiter {
     void FUN_0099E960();
 };
 
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
 
 extern Waiter* volatile DAT_00C1D3E4;
 

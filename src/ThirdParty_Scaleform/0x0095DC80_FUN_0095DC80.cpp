@@ -1,8 +1,8 @@
+#include "gfx/GFxShapeWithStyles.h"
 #include "gfx/GRefCount.h"
 #include "GFxResource.h"  // verified class header (tools/adopt.py)
 class RefCountedObject;
 void __fastcall FUN_00948990(RefCountedObject*);
-class GFxShapeWithStyles { public: ~GFxShapeWithStyles() throw(); char pad[0x88]; };
 class ArrayA { public: void* p; int a,b; void FUN_009478A0(int); ~ArrayA() throw() { FUN_009478A0(0); if(p) GMemory::Free(p); } };
 class ArrayB { public: void* p; int a,b; void FUN_00947970(int); ~ArrayB() throw() { FUN_00947970(0); if(p) GMemory::Free(p); } };
 class ArrayC { public: void* p; int a,b; void FUN_0095D220(int); ~ArrayC() throw() { FUN_0095D220(0); if(p) GMemory::Free(p); } };

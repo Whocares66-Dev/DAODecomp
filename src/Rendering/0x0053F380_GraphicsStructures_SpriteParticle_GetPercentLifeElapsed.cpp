@@ -1,11 +1,5 @@
-namespace GraphicsStructures {
-class SpriteParticle {
-public:
-    char pad0[0x20];
-    float age, inverseLife;
-    float GetPercentLifeElapsed();
-};
-}
+#include "GraphicsStructures/SpriteParticle.h"
+
 // FUNCTION: 0x0053F380
 float GraphicsStructures::SpriteParticle::GetPercentLifeElapsed()
 {

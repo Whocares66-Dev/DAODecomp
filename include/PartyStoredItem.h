@@ -5,6 +5,7 @@
 
 class PartyStoredItem {
 public:
+    PartyStoredItem() : unk0(0), slot(0), unk8(0) {}
 
     unsigned int unk0;  // +0x0
     unsigned int slot;  // +0x4 structs.csv

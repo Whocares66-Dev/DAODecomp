@@ -1,6 +1,7 @@
+#include "OC3Ent/Face/FxLinkFn.h"
+#include "OC3Ent/Face/FxQuadraticLinkFn.h"
 namespace OC3Ent { namespace Face {
 void FxFree(void*, unsigned);
-class FxLinkFn { public: virtual ~FxLinkFn(); char pad[0x20]; };
 } }
 class FxName;
 void __fastcall FUN_00A0CCF0(FxName**);
@@ -10,11 +11,6 @@ struct FxArray {
 };
 struct FxNameMember { FxName* value; ~FxNameMember() { FUN_00A0CCF0(&value); } };
 namespace OC3Ent { namespace Face {
-class FxQuadraticLinkFn : public FxLinkFn {
-    FxArray array;
-    FxNameMember name;
-public: virtual ~FxQuadraticLinkFn();
-};
 // Destroys the name and allocated array before its base.
 // FUNCTION: 0x00A10F10
 FxQuadraticLinkFn::~FxQuadraticLinkFn() {}

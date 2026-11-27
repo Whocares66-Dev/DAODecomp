@@ -1,12 +1,9 @@
+#include "Renderer/Renderer.h"
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 
 namespace Renderer {
 void __cdecl ReleaseRenderTargets(unsigned char release);
 
-class Renderer {
-public:
-    static void __cdecl CreateMainRenderTarget(unsigned int size);
-};
 }
 
 // FUNCTION: 0x004569F0

@@ -1,11 +1,11 @@
 // Candidate for 0x009B9E50 FUN_009B9E50. Check: python tools/daocheck.py <this file>
 
+#include "gfx/GMemory.h"
 struct RefThing {
  int pad[3]; int* unkC;
  int* FUN_00419080();
 };
 
-class GMemory { public: static void __stdcall Free(void* ptr); };
 
 // Stores a RefThing pointer at +0x34 and swaps the refcounted block at +0x30.
 class RefHolder {

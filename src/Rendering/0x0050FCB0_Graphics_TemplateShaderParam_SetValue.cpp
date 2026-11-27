@@ -1,19 +1,8 @@
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/TemplateShaderParam.h"
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
-namespace Graphics {
-class MaterialParameterBlock {
-public:
-    void WriteParameter(void* param, void* src, unsigned int bytes);
-};
 
-template <class T>
-class TemplateShaderParam {
-public:
-    int pad0[7];
-    unsigned char flag1C;
-    void SetValue(const void* data, unsigned int size, void* block);
-};
-}
 
 // FUNCTION: 0x0050FCB0
 template <>

@@ -72,8 +72,11 @@ public:
     GroupedInputMappings(const GroupedInputMappings& other);  // 0x008951B0
     static GroupedInputMappings* Get();  // 0x00895DC0
     void AddAction(void* key, int a, int b, int c);  // 0x00894530
+    void AddAction(const ECBase::ECString& key, const LocString& desc, bool valid, bool hidden);  // 0x00894530
     void AddInputMapping(const ECBase::ECString& name, int input);  // 0x00894C40
+    void AddInputMapping(const ECBase::ECString& name, const unsigned int& input);  // 0x00894C40
     void AddMapping(const ECBase::ECString& name, unsigned int* state, ECBase::ECString* text, bool* flag);  // 0x00894BB0
+    void AddMapping(const ECBase::ECString& name, unsigned int* state, const ECBase::ECString& text, const bool& flag);  // 0x00894BB0
     void ClearKeys();  // 0x00893D70
     GroupedInputs* GetAction(ECBase::ECString key);  // 0x00894630
     void* GetKeyText(const ECBase::ECString& name);  // 0x00894710
@@ -84,13 +87,14 @@ public:
     void RegisterHandler_EnableKeyRemappingMessage();  // 0x008948F0
     void RegisterHandler_RawInputMessage();  // 0x00895090
     bool SetKey(const ECBase::ECString& key, unsigned int* id, int value, bool flag);  // 0x00894CC0
+    void LoadFromConfig(const ECBase::ECString& fileName);  // 0x00895580
     void SaveToConfig(const ECBase::ECString& fileName);  // 0x00895980
     ECBase::ECString TakeKey(int* key);  // 0x00893BA0
 
     char pad58[0x3C];  // +0x58
     StringAttr attrString;  // +0x94
     ECBase::ECString name;  // +0xBC
-    std::vector<GroupedInputs*> actions;  // +0xD8
+    ECBase::ECDynArray<GroupedInputs*> actions;  // +0xD8
 
     // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
 public:

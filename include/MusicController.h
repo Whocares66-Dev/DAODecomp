@@ -8,15 +8,24 @@ class MusicThemeWrapper;
 // structs.csv. The names are ECString: SetTheme 0x005BB510 assigns them with ECString::operator= 0x004C2AB0.
 class MusicController {
 public:
-    bool IsThemePlaying();                                    // 0x005B70A0
-    void StopTheme(int arg);                                  // 0x005B7080
-    void RestartTheme();                                      // 0x005B7070
-    void SetVolume(float volume);                             // 0x005B7130
+    MusicController();                                        // 0x005B6BE0
+    ~MusicController();                                       // 0x005B7850
+    bool Initialize(bool musicDisabled);                      // 0x005B6CB0
     bool SetIntensity(float state, float delay);              // 0x005B6CD0 (CCArea::SetSoundsAndMusicActive 0x0067C219: two floats pushed)
+    void RestartTheme();                                      // 0x005B7070
+    void StopTheme(int arg);                                  // 0x005B7080
+    bool IsThemePlaying();                                    // 0x005B70A0
+    bool PlayTrack(void* trackInfo);                          // 0x005B70C0
+    bool SetTrack(void* track, bool flag, bool force);        // 0x005B7110
+    void SetVolume(float volume);                             // 0x005B7130
+    void ReturnToMainIfFlagged();                             // 0x005B73F0
+    void ResetTheme();                                        // 0x005B7470
     // plays the named theme from now on (a one-shot theme is not returned to); false, and the theme stopped, when
     // music is off or the name is empty
     bool SetTheme(ECBase::ECString& name, bool oneShot);      // 0x005BB510
     void Update(float dt);                                    // 0x005BB630
+    void StartCreditsMusic();                                 // 0x005BBA20
+    void EndCreditsMusic();                                   // 0x005BBB00
     // starts or stops the explore and combat music ducking events as the theme's track and playing state change
     void UpdateDucks();                                       // 0x005BCCD0
 

@@ -1,11 +1,6 @@
+#include "gfx/GMemory.h"
 #include <string.h>
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-    static void* __stdcall Realloc(void* data, unsigned size);
-    static void __stdcall Free(void* data);
-};
 
 typedef struct {
     unsigned short* data;

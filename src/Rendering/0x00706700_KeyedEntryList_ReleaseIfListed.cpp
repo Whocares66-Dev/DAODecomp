@@ -1,3 +1,5 @@
+#include "KeyedEntry.h"
+#include "Animation/KeyedEntryList.h"
 struct Releasable {
     virtual void vf00();
     virtual void vf01();
@@ -42,18 +44,7 @@ struct Releasable {
     virtual void Release(int flag);   // slot 0x28
 };
 
-struct KeyedEntry {
-    int key;
-    Releasable* obj;
-    int value;
-};
 
-class KeyedEntryList {
-public:
-    void GetFirstAndLast(void* outFirst, void* outLast);
-    static bool ReleaseIfListed(void* object);
-    static KeyedEntryList s_entries;
-};
 
 // FUNCTION: 0x00706700
 bool KeyedEntryList::ReleaseIfListed(void* object)

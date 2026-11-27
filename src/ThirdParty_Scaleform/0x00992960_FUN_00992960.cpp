@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <string.h>
 
 struct ScaleformUnknown {
@@ -6,10 +7,6 @@ struct ScaleformUnknown {
 };
 class GFxTextAllocator;
 GFxTextAllocator* __fastcall FUN_00989E90(void*);
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned size);
-};
 
 typedef struct {
     struct {

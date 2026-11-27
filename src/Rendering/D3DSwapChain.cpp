@@ -1,11 +1,11 @@
 #include "D3DDriver/D3DSwapChain.h"
 #include <windows.h>
-#include "Graphics/SwapChain.h"  // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DResetable.h"  // verified class header (tools/adopt.py)
+#include "Graphics/SwapChain.h"
+#include "D3DDriver/D3DResetable.h"
 #include <d3d9.h>
+#include "D3DDriver/D3DGraphicsDriver.h"
 
 inline Graphics::SwapChain::~SwapChain() {}
-
 
 // From src/Rendering/0x00869DA0_D3DDriver_D3DSwapChain_D3DSwapChain.cpp
 // FUNCTION: 0x00869DA0
@@ -61,5 +61,18 @@ bool D3DDriver::D3DSwapChain::PresentSurfaceRect(int left, int right, int top, i
     src.right = right - left;
     HRESULT hr = this->d3dSwapChain->Present(&src, &dst, hwndOverride, 0, 0);
     if (hr == D3DERR_DEVICELOST) return false;
+    return true;
+}
+
+// FUNCTION: 0x00879210
+bool D3DDriver::D3DSwapChain::BindSwapSurface()
+{
+    if (d3dSwapChain == 0) {
+        return false;
+    }
+    driver2->device->SetRenderTarget(0, backBuffer);
+    if (depthStencil != 0) {
+        driver2->device->SetDepthStencilSurface(depthStencil);
+    }
     return true;
 }

@@ -1,11 +1,7 @@
+#include "GameMode.h"
+#include "GameModePregame.h"
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #include "EclipseGame.h"
-class GameMode {
-public:
-    int pad0[0x84 / 4];
-    void Update(float dt);
-    void ProcessGUIRequest();
-};
 
 class PregameMember {
 public:
@@ -34,19 +30,13 @@ public:
     virtual void Slot21(int v);
 };
 
-class GameModePregame : public GameMode {
-public:
-    int pad84[2];
-    PregameMember member8C;
-    void Update(float dt);
-};
 
 // FUNCTION: 0x0064CD20
 void GameModePregame::Update(float dt)
 {
     GameMode::Update(dt);
     ProcessGUIRequest();
-    PregameMember* m = &member8C;
+    PregameMember* m = (PregameMember *)(&member8C);
     if (!m->GetByte_0xC()) {
         if (reinterpret_cast<Resources*>(EclipseGame::Get())->AreCoreRimFilesLoaded()) {
             m->Slot21(1);

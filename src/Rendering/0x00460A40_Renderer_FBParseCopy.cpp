@@ -1,3 +1,4 @@
+#include "Renderer/FrameBufferEffect.h"
 #include <xutility>
 #include <windows.h>
 #undef FindResource
@@ -21,7 +22,6 @@ namespace Renderer {
 
 }
 namespace Renderer {
-class FrameBufferEffect { public: FrameBufferResource* FindResource(ECBase::ECString*); };
 void* __cdecl GetPreallocatedResource(int);
 __forceinline FrameBufferResource* ResolveTarget(FrameBufferResource* r) {
     switch (r->kind) {

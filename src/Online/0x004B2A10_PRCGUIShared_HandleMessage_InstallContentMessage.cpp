@@ -1,5 +1,7 @@
 // Candidate for 0x004B2A10 PRCGUIShared::HandleMessage_InstallContentMessage.
 
+#include "DADM.h"
+#include "OnlineFeatures.h"
 #include "GUI/DialogBoxClosedMessage.h"  // verified class header (tools/adopt.py)
 namespace Messages {
 
@@ -10,16 +12,7 @@ namespace GUI {
 
 }
 
-class DADM {
-public:
-    void RestartToInstall();
-};
 
-class OnlineFeatures {
-public:
-    char pad0[0x6d2c];
-    DADM dadm;
-};
 
 #include "EclipseGame.h"
 

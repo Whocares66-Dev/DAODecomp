@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <string.h>
-class GMemory { public: static void* __stdcall Alloc(unsigned); static void* __stdcall Realloc(void*, unsigned); static void __stdcall Free(void*); };
 class FUN_00986080_Class { public: void* data; unsigned unk4; unsigned unk8; void FUN_00986080(unsigned); };
 // Resizes the allocation in units of 0x68 bytes, subject to its flags.
 // FUNCTION: 0x00986080

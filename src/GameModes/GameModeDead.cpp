@@ -8,28 +8,31 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
-#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
-#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
 #include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
 #include "Messages/Observable.h"
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#define HasMember(parameter) HasMember(parameter); static const int hasMemberPureSpecifier
-#define GetMemberId(parameter) GetMemberId(parameter); static const int getMemberIdPureSpecifier
 #include <vector>
 #include "MessageRegistry.h"
 #include "DeathResurrectPartyMessage.h"
 #include "Messages/Message.h"
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
+
+#define HasMember(id) HasMember(id); static const int hasMemberPureSpecifier
+
+#define GetMemberId(name) GetMemberId(name); static const int getMemberIdPureSpecifier
+
+#undef GetMemberId
+
+#undef HasMember
+
+#define HasMember(parameter) HasMember(parameter); static const int hasMemberPureSpecifier
+
+#define GetMemberId(parameter) GetMemberId(parameter); static const int getMemberIdPureSpecifier
 
 namespace SmartData {
 typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
 }
+
 
 class Attr1 {
 public:
@@ -56,10 +59,16 @@ template<> inline Handler::MemberFunctionMessageHandler() {
     *reinterpret_cast<Callback*>(&handlerFn) = reinterpret_cast<Callback>(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
 }
 
-
 // From src/GameModes/0x0076DFE0_GameModeDead_GameModeDead.cpp
 // FUNCTION: 0x0076DFE0
 GameModeDead::~GameModeDead() {}
+
+// FUNCTION: 0x0076E000
+void GameModeDead::Update(float dt)
+{
+    GameMode::Update(dt);
+    GameMode::ProcessGUIRequest();
+}
 
 // From src/GameModes/0x0076E050_GameModeDead_GetClassInfo.cpp
 // FUNCTION: 0x0076E050

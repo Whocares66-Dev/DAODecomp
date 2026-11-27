@@ -1,18 +1,7 @@
+#include "GraphicsStructures/SpriteParticle.h"
+#include "GraphicsStructures/Array.h"
 namespace GraphicsStructures {
-struct SpriteParticle {
-    char pad[0x80];
-};
 
-template <class T>
-class Array {
-public:
-    Array(int growBy);
-    ~Array();
-    void* operator[](unsigned int index);
-    void SetCapacity(unsigned int n);
-private:
-    int unk0, unk4, unk8;
-};
 
 template <>
 class Array<SpriteParticle> {

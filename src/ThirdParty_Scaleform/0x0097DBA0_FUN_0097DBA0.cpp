@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 class GFxASCharacter;
 struct Data { char pad[0x14]; int unk14; };
 struct Arg { Data* data; };
@@ -8,7 +9,6 @@ public:
  FUN_0097B320_t* FUN_0097B880(Arg*, void*, GFxASCharacter*);
  void FUN_0097B950(Arg*, void*);
 };
-class GMemory { public: static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 class GFxASCharacter {
 public:
  char pad0[0x24]; void* unk24; char pad28[0x50]; FUN_0097B320_t* unk78; char pad7c[0x10]; unsigned short unk8C;

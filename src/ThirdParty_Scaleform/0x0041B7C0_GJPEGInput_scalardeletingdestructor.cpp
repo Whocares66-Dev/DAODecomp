@@ -1,8 +1,5 @@
 // best attempt, score 4 (0 = match), matched before an upstream rename: only names need updating
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
+#include "gfx/GMemory.h"
 
 class GFxMovieDataDef {
 public:

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "ValueStorage.h"
 #include <windows.h>
 #define State GASEnvironmentState
 #define GFxLogConstants GASEnvironmentLogConstants
@@ -62,7 +63,6 @@ typedef void (__thiscall *ValueDestructor)(void*);
 void __fastcall FUN_0041E120(void*) throw();
 void __stdcall FUN_00402A20(void*, int, int, ValueDestructor) throw();
 void __stdcall FUN_00416DA0(void*, int, int, ValueDestructor) throw();
-struct ValueStorage { int words[4]; };
 
 class GASPointObject {
 public:

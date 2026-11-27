@@ -1,40 +1,33 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
-#include "D3DDriver/D3DViewport.h" // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DStateCache.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DViewport.h"
+#include "D3DDriver/D3DStateCache.h"
 #include <d3d9.h>
 #include <string.h>
-#include "D3DDriver/D3DVertexStreamDriver.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DBatch.h"
-#include "D3DDriver/D3DPixelShader.h" // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DRenderFX.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DRenderFX.h"
 #include <windows.h>
 #include "D3DDriver/D3DTexture2D.h"
 #include <new>
-#include "D3DDriver/D3DTextureVolume.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DTextureVolume.h"
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DRenderTarget.h"
 #include <dao_x87.h>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DSwapChain.h"
-#include "D3DDriver/D3DIndexStreamDriver.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "ECBase/ECDynArray.h"
 #include "D3DDriver/D3DResetable.h"
-#include "D3DDriver/D3DStateCache.h"
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DGraphicsCapabilitiesDriver.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include <math.h>
 #include "Stub.h"
 
-// The capabilities header carries a minimal driver view; this file needs the fuller layout below.
 #define D3DGraphicsDriver D3DGraphicsDriverCapsView
+
 #undef D3DGraphicsDriver
-
-namespace D3DDriver
-{
-
-}
 
 class CClientOptions
 {
@@ -44,11 +37,6 @@ public:
 
 extern CClientOptions* g_ClientOptions;
 
-namespace D3DDriver
-{
-
-}
-
 static __forceinline float U2F(unsigned int v)
 {
     return (float)v;
@@ -56,13 +44,13 @@ static __forceinline float U2F(unsigned int v)
 
 struct IDirect3DDevice9;
 
-namespace D3DDriver
-{
+namespace D3DDriver {
 struct D3DVIEWPORTX {
     unsigned X, Y, Width, Height;
     float MinZ, MaxZ;
 };
 }
+
 
 static __forceinline unsigned int ToUsage(unsigned int flags)
 {
@@ -72,8 +60,7 @@ static __forceinline unsigned int ToUsage(unsigned int flags)
     return usage;
 }
 
-namespace D3DDriver
-{
+namespace D3DDriver {
 class D3DStream
 {
 public:
@@ -82,8 +69,8 @@ public:
 };
 }
 
-namespace D3DDriver
-{
+
+namespace D3DDriver {
 class D3DPixelShaderObject
 {
 public:
@@ -105,8 +92,8 @@ public:
 };
 }
 
-namespace D3DDriver
-{
+
+namespace D3DDriver {
 class D3DShaderObject
 {
 public:
@@ -114,6 +101,7 @@ public:
     virtual int unk4();
 };
 }
+
 
 extern const unsigned int DAT_00b2dc30[67];
 
@@ -136,8 +124,7 @@ extern "C" HRESULT WINAPI D3DXCreateVolumeTextureFromFileInMemoryEx(IDirect3DDev
 HRESULT __stdcall D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice9*, const void*, unsigned, unsigned, unsigned,
     unsigned, unsigned, D3DFORMAT, D3DPOOL, unsigned, unsigned, D3DCOLOR, void*, void*, IDirect3DTexture9**);
 
-namespace D3DDriver
-{
+namespace D3DDriver {
 struct TextureFlags {
     unsigned dynamic : 1;
     unsigned writeOnly : 1;
@@ -145,6 +132,7 @@ struct TextureFlags {
     unsigned renderTarget : 1;
 };
 }
+
 
 static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned& p)
 {
@@ -159,8 +147,7 @@ static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned& p)
     return a | ((f >> 3) & 1);
 }
 
-namespace D3DDriver
-{
+namespace D3DDriver {
 class D3DTexture
 {
 public:
@@ -168,6 +155,7 @@ public:
     virtual int Slot1();
 };
 }
+
 
 struct IDirect3DSurface9;
 
@@ -180,8 +168,7 @@ public:
     virtual void slot3(int stage);
 };
 
-namespace D3DDriver
-{
+namespace D3DDriver {
 class D3DSubTexture
 {
 public:
@@ -189,8 +176,8 @@ public:
 };
 }
 
-namespace D3DDriver
-{
+
+namespace D3DDriver {
 class D3DTextureObject
 {
 public:
@@ -198,6 +185,7 @@ public:
     D3DSubTexture sub;
 };
 }
+
 
 extern void* g_graphics;
 
@@ -211,8 +199,7 @@ void* __cdecl memset(void* dst, int value, unsigned int count);
 
 struct IDirect3DSwapChain9;
 
-namespace D3DDriver
-{
+namespace D3DDriver {
 struct ResetableDriverLayout {
 public:
     int pad0[0x100 / 4];
@@ -224,12 +211,18 @@ public:
 };
 }
 
-namespace D3DDriver
-{
+
+namespace D3DDriver {
 class D3DGraphicsDriverManager;
 }
 
-// From src/Rendering/0x008681B0_D3DDriver_D3DGraphicsDriver_ClearStateValueTables.cpp
+
+namespace D3DDriver {
+void __cdecl ClearScratchTextureCache();
+}
+
+
+inline D3DDriver::D3DStateCache::~D3DStateCache() {}
 
 // FUNCTION: 0x008681B0
 void D3DDriver::D3DGraphicsDriver::ClearStateValueTables()
@@ -310,6 +303,20 @@ void D3DDriver::D3DGraphicsDriver::InitStateValueTables()
     samplerStateValueTable[8] = three;
     samplerStateValueTable[9] = 6;
     samplerStateValueTable[10] = seven;
+}
+
+// From src/Rendering/0x00868390_D3DDriver_D3DGraphicsDriver_SetDevice.cpp
+// FUNCTION: 0x00868390
+void D3DDriver::D3DGraphicsDriver::SetDevice(IDirect3DDevice9* dev)
+{
+    if (device != 0) {
+        device->Release();
+    }
+    device = dev;
+    int caps[0x4c];
+    dev->GetDeviceCaps((D3DCAPS9*)caps);
+    capsDriver->Initialize((const D3DCAPS9*)caps);
+    stateCache.SetDevice(device, (const D3DCAPS9*)caps);
 }
 
 // From src/Rendering/0x00868400_D3DDriver_D3DGraphicsDriver_Present.cpp
@@ -1079,6 +1086,44 @@ Graphics::IndexRenderStream* D3DDriver::D3DGraphicsDriver::CreateIndexStream(
     return new D3DIndexStreamDriver(ib, size, usage, fmt, initial, this);
 }
 
+// From src/Rendering/0x0086A500_D3DDriver_D3DGraphicsDriver_UpdateAspectCorrection.cpp
+// FUNCTION: 0x0086A500
+void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
+{
+    float local_e4 = 1.0f;
+    bool bVar6;
+    if (g_ClientOptions == 0 || ((Stub*)&g_ClientOptions->pad0[0x520 / 4])->GetByte_0xC() == 0) {
+        bVar6 = false;
+    } else {
+        bVar6 = true;
+    }
+    void* pvVar1 = parameterCopy;
+    if (pvVar1 != 0 && *(int*)((char*)pvVar1 + 0x30) == 0 && !bVar6) {
+        DEVMODEW local_e0;
+        local_e0.dmSize = 0xdc;
+        local_e0.dmDriverExtra = 0;
+        BOOL BVar8 = EnumDisplaySettingsW(NULL, (DWORD)-2, &local_e0);
+        if (BVar8 != 0 && (local_e0.dmFields & 0x80000) != 0 && (local_e0.dmFields & 0x100000) != 0) {
+            unsigned w = *(unsigned*)((char*)parameterCopy + 0x10);
+            unsigned h = *(unsigned*)((char*)parameterCopy + 0x14);
+            if ((local_e0.dmFields & 0x80) != 0) {
+                if (local_e0.dmOrientation == 0 || local_e0.dmOrientation == 2)
+                    local_e4 = ((float)local_e0.dmPelsWidth / (float)w) / ((float)local_e0.dmPelsHeight / (float)h);
+                else
+                    local_e4 = ((float)local_e0.dmPelsHeight / (float)h) / ((float)local_e0.dmPelsWidth / (float)w);
+            } else {
+                local_e4 = ((float)local_e0.dmPelsWidth / (float)w) / ((float)local_e0.dmPelsHeight / (float)h);
+            }
+        }
+    }
+    float d = 1.0f - local_e4;
+    d = (float)fabs(d);
+    if (d > 0.05f)
+        aspectCorrection = local_e4;
+    else
+        aspectCorrection = 1.0f;
+}
+
 // From src/Rendering/0x0086AF30_D3DDriver_D3DGraphicsDriver_ReleaseResetables.cpp
 // FUNCTION: 0x0086AF30
 void D3DDriver::D3DGraphicsDriver::ReleaseResetables(bool unused)
@@ -1103,6 +1148,25 @@ void D3DDriver::D3DGraphicsDriver::RestoreResetables()
             (*reinterpret_cast<ResetWithDevice**>(resource))[2](resource, layout.device);
         }
         layout.stateCache.Reset(this);
+    }
+}
+
+// FUNCTION: 0x0086B370
+D3DDriver::D3DGraphicsDriver::~D3DGraphicsDriver()
+{
+    if (capsDriver != 0) {
+        delete capsDriver;
+    }
+    delete parameterCopy;
+    ClearScratchTextureCache();
+    unsigned int count = resetables.size();
+    for (unsigned int i = 0; i < count; ++i) {
+        resetables[i]->OnDeviceLost((int)device);
+        resetables[i]->registered = false;
+    }
+    if (device != 0) {
+        while (device->Release() != 0) {
+        }
     }
 }
 
@@ -1217,56 +1281,4 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(
     capsDriver = new D3DGraphicsCapabilitiesDriver(this);
     ClearStateValueTables();
     InitStateValueTables();
-}
-
-// From src/Rendering/0x00868390_D3DDriver_D3DGraphicsDriver_SetDevice.cpp
-// FUNCTION: 0x00868390
-void D3DDriver::D3DGraphicsDriver::SetDevice(IDirect3DDevice9* dev)
-{
-    if (device != 0) {
-        device->Release();
-    }
-    device = dev;
-    int caps[0x4c];
-    dev->GetDeviceCaps((D3DCAPS9*)caps);
-    capsDriver->Initialize((const D3DCAPS9*)caps);
-    stateCache.SetDevice(device, (const D3DCAPS9*)caps);
-}
-
-// From src/Rendering/0x0086A500_D3DDriver_D3DGraphicsDriver_UpdateAspectCorrection.cpp
-// FUNCTION: 0x0086A500
-void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
-{
-    float local_e4 = 1.0f;
-    bool bVar6;
-    if (g_ClientOptions == 0 || ((Stub*)&g_ClientOptions->pad0[0x520 / 4])->GetByte_0xC() == 0) {
-        bVar6 = false;
-    } else {
-        bVar6 = true;
-    }
-    void* pvVar1 = parameterCopy;
-    if (pvVar1 != 0 && *(int*)((char*)pvVar1 + 0x30) == 0 && !bVar6) {
-        DEVMODEW local_e0;
-        local_e0.dmSize = 0xdc;
-        local_e0.dmDriverExtra = 0;
-        BOOL BVar8 = EnumDisplaySettingsW(NULL, (DWORD)-2, &local_e0);
-        if (BVar8 != 0 && (local_e0.dmFields & 0x80000) != 0 && (local_e0.dmFields & 0x100000) != 0) {
-            unsigned w = *(unsigned*)((char*)parameterCopy + 0x10);
-            unsigned h = *(unsigned*)((char*)parameterCopy + 0x14);
-            if ((local_e0.dmFields & 0x80) != 0) {
-                if (local_e0.dmOrientation == 0 || local_e0.dmOrientation == 2)
-                    local_e4 = ((float)local_e0.dmPelsWidth / (float)w) / ((float)local_e0.dmPelsHeight / (float)h);
-                else
-                    local_e4 = ((float)local_e0.dmPelsHeight / (float)h) / ((float)local_e0.dmPelsWidth / (float)w);
-            } else {
-                local_e4 = ((float)local_e0.dmPelsWidth / (float)w) / ((float)local_e0.dmPelsHeight / (float)h);
-            }
-        }
-    }
-    float d = 1.0f - local_e4;
-    d = (float)fabs(d);
-    if (d > 0.05f)
-        aspectCorrection = local_e4;
-    else
-        aspectCorrection = 1.0f;
 }

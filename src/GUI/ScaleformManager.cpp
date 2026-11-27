@@ -1,118 +1,211 @@
+namespace GUI { class __single_inheritance ScaleformManager; }
 #include "GUI/ScaleformManager.h"
-#include "StopMovieMessage.h"
-#include "GFxMovieView.h"
-#include "PlayMovieMessage.h"
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
+#include "GuiMovie.h"
+#include "GuiMovieSet.h"
+#include "GuiCommands.h"
+#include "GUI/ScaleformAtlas.h"
+#include "DefaultSet.h"
+#include "WStringMap.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECList.h"
+#include "ECResMan/ResMan.h"
+#include "ECResMan/NameList.h"
+#include "Eclipse/IGraphics.h"
+#include "Renderer/ScaleformRenderer.h"
+#include "EclipseGame.h"
+#include "CClientExoApp.h"
+#include "IGUISystem.h"
+#include "Graphics.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics/Texture.h"
+#include "TexManager/TextureManager.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "GUI/GUIManager.h"
+#include "Input.h"
+#include "InputModes.h"
+#include "gfx/GFxPlayer.h"
+#include "gfx/GFxMovieDef.h"
+#include "gfx/GFxEvent.h"
+#include "gfx/GRenderer.h"
 #include "Messages/MessageReceiver.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
+#include "PlayMovieMessage.h"
+#include "StopMovieMessage.h"
 #include "GUICursorScrollUpMessage.h"
 #include "GUICursorScrollDownMessage.h"
 #include "GUICursorLeftButtonDownMessage.h"
 #include "GUICursorLeftButtonDblClickMessage.h"
 #include "GUICursorLeftButtonUpMessage.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h" // verified class header (tools/adopt.py)
-#include "Messages/Private/MessageHandler.h" // verified class header (tools/adopt.py)
-#include "GUICursorRightButtonDblClickMessage.h" // verified class header (tools/adopt.py)
+#include "GUICursorRightButtonDblClickMessage.h"
+#include "GUICursorRightButtonUpMessage.h"
 #include "GUICursorMiddleButtonDownMessage.h"
+#include "GUICursorMiddleButtonDblClickMessage.h"
 #include "GUICursorMiddleButtonUpMessage.h"
-#include "Input.h"
 
-struct ViewportRect {
-    char pad0[0x24];
-    bool enabled;
-    int x28;
-    int x2c;
-    int x30;
-    int x34;
-};
-
-class GraphicsDevice {
-public:
-    virtual void* unk00();
-    virtual void* unk04();
-    virtual void* unk08();
-    virtual void* unk0C();
-    virtual void* unk10();
-    virtual void* unk14();
-    virtual void* unk18();
-    virtual void* unk1C();
-    virtual void* unk20();
-    virtual void* unk24();
-    virtual void* unk28();
-    virtual void* unk2C();
-    virtual void* unk30();
-    virtual void* unk34();
-    virtual void* unk38();
-    virtual void* unk3C();
-    virtual void* unk40();
-    virtual void* unk44();
-    virtual void* unk48();
-    virtual void* unk4C();
-    virtual void* unk50();
-    virtual void* unk54();
-    virtual void* unk58();
-    virtual void* unk5C();
-    virtual void* unk60();
-    virtual void* unk64();
-    virtual void* unk68();
-    virtual void* unk6C();
-    virtual void* unk70();
-    virtual void* unk74();
-    virtual void* unk78();
-    virtual void* unk7C();
-    virtual void* unk80();
-    virtual void* unk84();
-    virtual void* unk88();
-    virtual void* unk8C();
-    virtual void* unk90();
-    virtual void* unk94();
-    virtual void* unk98();
-    virtual void* unk9C();
-    virtual void* unkA0();
-    virtual void* unkA4();
-    virtual void* unkA8();
-    virtual void* unkAC();
-    virtual void* unkB0();
-    virtual void* unkB4();
-    virtual void* unkB8();
-    virtual void* unkBC();
-    virtual void* unkC0();
-    virtual void* unkC4();
-    virtual ViewportRect* GetViewport();
-};
-
-extern GraphicsDevice* g_graphics;
+extern Eclipse::IGraphics* g_graphics;
+extern CClientExoApp* g_clientExoApp;
+extern ECBase::ECString g_emptyString;
 
 extern int DAT_00C3139C;
 extern int DAT_00BF64F0;
 extern Messages::ClassInfo DAT_00BF64EC;
 extern int DAT_00BF0440;
+extern int DAT_00C1D264;
+extern int DAT_00C31368;
+extern int DAT_00c31370;
+extern int DAT_00C31374;
+extern int DAT_00C31378;
+extern int DAT_00c31388;
+extern int DAT_00C3138C;
+extern int DAT_00C31390;
 
-// GuiMovie has no header yet: the two members this calls.
-class GuiMovie
-{
-public:
-    void SyncButtons(bool left, bool middle, bool right, int* pos); // 0x00518BD0
-    void FinishSceneFromGame(); // 0x00518CD0
-};
-
-// The shared header describes only the receiver's callback overloads.
 using Messages::ClassInfo;
-
-namespace GUI
-{
-
-}
 
 ClassInfo StopMovieMessage::s_classInfo;
 unsigned int StopMovieMessage::GetType::s_guard;
-inline Messages::Private::MessageHandler::MessageHandler() { }
+Messages::ClassInfo PlayMovieMessage::s_classInfo;
+unsigned int PlayMovieMessage::GetType::s_guard;
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+template<> bool std::vector<GuiMovie*>::empty() const;
+template<> GuiMovie*& ECBase::ECDynArray<GuiMovie*>::Back();
+template<> std::vector<ECBase::ECString>::~vector();
+template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
+template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+template<> void std::vector<Multithreading::SynchSafePointer<Graphics::Texture> >::push_back(const Multithreading::SynchSafePointer<Graphics::Texture>&);
+template<> void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
+
+template<> inline __declspec(noinline) std::pair<std::set<GuiMovie*>::const_iterator, bool>::pair()
+    : first(), second() {}
+template<> __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair()
+    : first(), second() {}
+
+template<class T>
+T* ECBase::ECList<T>::GetFirst(Cursor* cursor)
+{
+    if (!this->empty()) {
+        cursor->first = this->begin();
+        cursor->second = true;
+        return &*cursor->first;
+    }
+    cursor->second = false;
+    return &unkC;
+}
+
+template<class T>
+T* ECBase::ECList<T>::GetNext_0xC(Cursor* cursor)
+{
+    if (cursor->second) {
+        ++cursor->first;
+        if (cursor->first == this->end()) {
+            cursor->second = false;
+        } else {
+            return &*cursor->first;
+        }
+    }
+    return &unkC;
+}
+
+__forceinline void ListXmlNames(ECResMan::NameList& names, const ECBase::ECString& ext)
+{
+    ECResMan::Manager()->ListNames(&names, &g_emptyString, const_cast<ECBase::ECString*>(&ext), 0, &g_emptyString);
+}
+
+static __forceinline bool IsKeyDown(int key)
+{
+    return Input::Get()->IsDown(&key);
+}
+
+static __forceinline void InsertMovie(GuiMovieSet& movies, GuiMovie* movie)
+{
+    reinterpret_cast<DefaultSet<GuiMovie*>&>(movies).Insert(&movie);
+}
+
+static __forceinline GuiMovie* const& CurrentMovie(const DefaultSet<GuiMovie*>& s, const DefaultSet<GuiMovie*>::Iterator& it)
+{
+    if (it.second) {
+        return *it.first;
+    }
+    return *s.defaultValue;
+}
+
+__forceinline void PushInputMode(const ECBase::ECString& name)
+{
+    static_cast<InputModes*>(InputModes::Get())->Push(&name);
+}
+
+__forceinline void PopInputMode(const ECBase::ECString& name)
+{
+    static_cast<InputModes*>(InputModes::Get())->Pop(name);
+}
+
+// This entry point supplements the minimal receiver declaration in the shared header.
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonUpMessage,
+    &GUI::ScaleformManager::HandleMessage>
+    LeftButtonUpHandler;
+
+template <> inline LeftButtonUpHandler::MemberFunctionMessageHandler()
+{
+    union {
+        bool (GUI::ScaleformManager::*method)(const GUICursorLeftButtonUpMessage&);
+        bool(__thiscall* address)(void*, void*);
+    } fn;
+    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage;
+    scaleformHandlerFn = fn.address;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonUpMessage,
+    &GUI::ScaleformManager::HandleMessage>
+    RightButtonUpHandler;
+
+template <> inline RightButtonUpHandler::MemberFunctionMessageHandler()
+{
+    union {
+        bool (GUI::ScaleformManager::*method)(const GUICursorRightButtonUpMessage&);
+        bool(__thiscall* address)(void*, void*);
+    } fn;
+    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonUpMessage;
+    scaleformHandlerFn = fn.address;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonDblClickMessage,
+    &GUI::ScaleformManager::HandleMessage>
+    MiddleButtonDblClickHandler;
+
+template <> inline MiddleButtonDblClickHandler::MemberFunctionMessageHandler()
+{
+    union {
+        bool (GUI::ScaleformManager::*method)(const GUICursorMiddleButtonDblClickMessage&);
+        bool(__thiscall* address)(void*, void*);
+    } fn;
+    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage;
+    scaleformHandlerFn = fn.address;
+}
+
+// From src/GUI/0x00510850_GUI_ScaleformManager_MouseToViewport.cpp
+// FUNCTION: 0x00510850
+int* GUI::ScaleformManager::MouseToViewport(int* p)
+{
+    int local = 0x2b;
+    Input::Get()->AxisPair(p, &local);
+    Renderer::ScaleformRenderer* r = g_graphics->GetScaleformRenderer();
+    if (r == 0 || !r->unk24) {
+        return p;
+    }
+    if (p[0] >= r->unk28 && p[1] <= r->width + r->unk28 && p[1] >= r->unk2C && p[1] <= r->height + r->unk2C) {
+        p[0] = p[0] - r->unk28;
+        p[1] = p[1] - r->unk2C;
+        return p;
+    }
+    p[1] = -1;
+    p[0] = -1;
+    return p;
+}
 
 // From src/GUI/0x00510930_GUI_ScaleformManager_MapKeyCode.cpp
-
 // FUNCTION: 0x00510930
 int GUI::ScaleformManager::MapKeyCode(int key)
 {
@@ -131,11 +224,161 @@ int GUI::ScaleformManager::MapKeyCode(int key)
     return key;
 }
 
+// From src/GUI/0x00510980_GUI_ScaleformManager_DispatchFSCommand.cpp
+// FUNCTION: 0x00510980
+void GUI::ScaleformManager::DispatchFSCommand(void* source, char* name, int arg)
+{
+    void* id = static_cast<GFxMovieView*>(source)->GetUserData();
+    reinterpret_cast<GuiCommands*>(&commands)->DispatchFSCommand(id, name, arg);
+}
+
+// From src/GUI/0x005109B0_GUI_ScaleformManager_DispatchExternalInterface.cpp
+// FUNCTION: 0x005109B0
+void GUI::ScaleformManager::DispatchExternalInterface(void* obj, char* name, int a3, int a4)
+{
+    int v = reinterpret_cast<int>(static_cast<GFxMovieView*>(obj)->GetUserData());
+    reinterpret_cast<GuiCommands*>(&commands)->DispatchExternalInterface(v, name, a3, a4);
+}
+
+// From src/GUI/0x005110F0_GUI_ScaleformManager_SetKeyboardFilter.cpp
+// FUNCTION: 0x005110F0
+void GUI::ScaleformManager::SetKeyboardFilter(const ECBase::ECString& filter)
+{
+    if (filter.empty()) {
+        PopInputMode(L"GUITextInput");
+    } else {
+        PushInputMode(L"GUITextInput");
+    }
+    *reinterpret_cast<ECBase::ECString*>(&keyboardFilter) = filter;
+}
+
+// From src/GUI/0x005111B0_GUI_ScaleformManager_ResizeView.cpp
+// FUNCTION: 0x005111B0
+void GUI::ScaleformManager::ResizeView(GFxMovieView* view)
+{
+    static float s_aspect4x3 = 4.0f / 3.0f;
+    static const double s_stageHeight = 768.0;
+    if (view == 0) {
+        return;
+    }
+    Renderer::ScaleformRenderer* vp = g_graphics->GetScaleformRenderer();
+    GUI::ScreenRect rect = GUI::GUIManager::Get()->GetScreenRect();
+    if (vp->unk24) {
+        rect.left = vp->unk28;
+        rect.top = vp->unk2C;
+        rect.right = vp->width;
+        rect.bottom = vp->height;
+    }
+    int w = rect.right;
+    int h = rect.bottom;
+    float drv;
+    float s = 1.0f;
+    if (EclipseGame::Get() == 0 || EclipseGame::Get()->f259) {
+        drv = 1.0f;
+    } else {
+        Graphics::GraphicsDriver* d = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
+        drv = d->GetAspectCorrection();
+    }
+    if (w < 0x400 || h < 0x300) {
+        float fw = (float)w;
+        float fh = (float)h;
+        float r = fw / fh;
+        if (r > s_aspect4x3) {
+            s = (float)(s_stageHeight / fh);
+        } else {
+            s = (float)(1024.0 / fw);
+        }
+    }
+    GViewport p;
+    p.AspectRatio = 1.0f;
+    p.Scale = 1.0f;
+    p.BufferWidth = w;
+    p.BufferHeight = h;
+    p.Left = 0;
+    p.Top = 0;
+    p.Width = w;
+    p.Height = h;
+    p.Flags = 0;
+    p.ScissorHeight = 0;
+    p.ScissorWidth = 0;
+    p.ScissorTop = 0;
+    p.ScissorLeft = 0;
+    if (vp->unk24) {
+        p.BufferWidth = vp->width;
+        p.BufferHeight = vp->height;
+        p.Width = vp->width;
+        p.Height = vp->height;
+        p.Top = vp->unk2C;
+        p.Left = vp->unk28;
+    }
+    p.Scale = s;
+    p.AspectRatio = drv;
+    view->SetViewScaleMode(GFxMovieView::SM_NoScale);
+    view->SetViewport(p);
+}
+
+// From src/GUI/0x00511420_GUI_ScaleformManager_MouseOverInterface.cpp
+// FUNCTION: 0x00511420
+bool GUI::ScaleformManager::MouseOverInterface()
+{
+    if (running) {
+        return !reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->empty() || pressedMovie != 0;
+    }
+    return false;
+}
+
+// From src/GUI/0x00511730_GUI_ScaleformManager_FindMovie.cpp
+// FUNCTION: 0x00511730
+GuiMovie* GUI::ScaleformManager::FindMovie(const ECBase::ECString& name)
+{
+    std::pair<GuiMovieSet::Set::const_iterator, bool> it;
+    DefaultSet<GuiMovie*>::Iterator& dit = *reinterpret_cast<DefaultSet<GuiMovie*>::Iterator*>(&it);
+    reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies)->Begin(dit);
+    while (it.second) {
+        GuiMovie* movie = CurrentMovie(*reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies), dit);
+        if (movie->name == name) {
+            return movie;
+        }
+        reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies)->Next(dit);
+    }
+    return 0;
+}
+
 // From src/GUI/0x005117C0_GUI_ScaleformManager_HasMovie.cpp
 // FUNCTION: 0x005117C0
 bool GUI::ScaleformManager::HasMovie(const ECBase::ECString& name)
 {
     return FindMovie(name) != 0;
+}
+
+// From src/GUI/0x005118C0_GUI_ScaleformManager_SetRunning.cpp
+// FUNCTION: 0x005118C0
+void GUI::ScaleformManager::SetRunning(bool on)
+{
+    running = on;
+    DefaultSet<GuiMovie*>::Iterator it;
+    DefaultSet<GuiMovie*>* set = reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies);
+    set->Begin(it);
+    if (it.second) {
+        do {
+            GuiMovie* movie = CurrentMovie(*reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies), it);
+            movie->SetActive(on);
+            set->Next(it);
+        } while (it.second);
+    }
+}
+
+// From src/GUI/0x00511940_GUI_ScaleformManager_StopMovie.cpp
+// FUNCTION: 0x00511940
+void GUI::ScaleformManager::StopMovie(const ECBase::ECString& name)
+{
+    GuiMovie* movie = FindMovie(name);
+    if (movie != 0) {
+        int pos[2];
+        MouseToViewport(pos);
+        movie->SyncButtons(false, false, false, pos);
+        movie->FinishSceneFromGame();
+    }
 }
 
 // From src/GUI/0x00511A50_GUI_ScaleformManager_HandleMessage_StopMovieMessage.cpp
@@ -144,6 +387,262 @@ bool GUI::ScaleformManager::HandleMessage_StopMovieMessage(const ::StopMovieMess
 {
     StopMovie(message.text);
     return true;
+}
+
+// From src/GUI/0x00511CA0_GUI_ScaleformManager_DeliverAllTokens.cpp
+// FUNCTION: 0x00511CA0
+void GUI::ScaleformManager::DeliverAllTokens(bool paused)
+{
+    DefaultSet<GuiMovie*>::Iterator it;
+    DefaultSet<GuiMovie*>* set = reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies);
+    set->Begin(it);
+    if (it.second) {
+        do {
+            GuiMovie* movie = CurrentMovie(*reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies), it);
+            movie->DeliverTokens(paused);
+            set->Next(it);
+        } while (it.second);
+    }
+}
+
+// From src/GUI/0x00511D20_GUI_ScaleformManager_UpdateAllLayouts.cpp
+// FUNCTION: 0x00511D20
+void GUI::ScaleformManager::UpdateAllLayouts()
+{
+    DefaultSet<GuiMovie*>::Iterator r;
+    reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies)->Begin(r);
+    if (r.second) {
+        do {
+            GuiMovie* m = CurrentMovie(*reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies), r);
+            ResizeView(m->GetMovieView().GetPtr());
+            m->Invoke("MovieUtils.UpdateAllLayouts", 0, 0, 0);
+            reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies)->Next(r);
+        } while (r.second);
+    }
+}
+
+// From src/GUI/0x005122A0_GUI_ScaleformManager_RegisterHandler_StopMovieMessage.cpp
+// FUNCTION: 0x005122A0
+void GUI::ScaleformManager::RegisterHandler_StopMovieMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager, StopMovieMessage,
+        &ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = static_cast<Handler*>(::operator new(8));
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        bool (ScaleformManager::*callback)(const StopMovieMessage&) = &ScaleformManager::HandleMessage_StopMovieMessage;
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&callback);
+    } else {
+        h = 0;
+    }
+    if ((StopMovieMessage::GetType::s_guard & 1) == 0) {
+        StopMovieMessage::GetType::s_guard |= 1;
+        StopMovieMessage::s_classInfo.parent = reinterpret_cast< ::ClassInfo*>(&Messages::Message::s_classInfo);
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&StopMovieMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00512340_GUI_ScaleformManager_DispatchMouseDown.cpp
+// FUNCTION: 0x00512340
+void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
+{
+    if (!running) {
+        return;
+    }
+    GuiMovie* hovered;
+    if (reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->empty()) {
+        hovered = 0;
+    } else {
+        hovered = reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->Back();
+    }
+    if (hovered == 0) {
+        if (reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->empty() && pressedMovie == 0) {
+            return;
+        }
+    }
+    int pos[2];
+    MouseToViewport(pos);
+    if (pos[0] != -1 || pos[1] != -1) {
+        if (hovered != 0) {
+            hovered->MouseDown(button, pos, dblclick);
+        }
+        for (unsigned i = 0; i < reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->InlineSize(); ++i) {
+            if ((*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->GetOrDefault(i)) != hovered) {
+                (*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->GetOrDefault(i))->MouseDown(button, pos, dblclick);
+            }
+        }
+        GuiMovie* pm = static_cast<GuiMovie*>(pressedMovie);
+        if (pm != 0 && pm != hovered) {
+            pm->MouseDown(button, pos, dblclick);
+        }
+        if (hovered != 0) {
+            pressedMovie = hovered;
+        }
+    }
+}
+
+// From src/GUI/0x00512480_GUI_ScaleformManager_DispatchMouseUp.cpp
+// FUNCTION: 0x00512480
+void GUI::ScaleformManager::DispatchMouseUp(int button)
+{
+    if (!running) {
+        return;
+    }
+    GuiMovie* hovered;
+    if (reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->empty()) {
+        hovered = 0;
+    } else {
+        hovered = reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->Back();
+    }
+    if (hovered == 0) {
+        if (reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->empty() && pressedMovie == 0) {
+            return;
+        }
+    }
+    int pos[2];
+    MouseToViewport(pos);
+    if (pos[0] == -1 && pos[1] == -1) {
+        return;
+    }
+    if (hovered != 0) {
+        hovered->MouseUp(button, pos);
+    }
+    unsigned i = 0;
+    while (i < reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->InlineSize()) {
+        GuiMovie* m = (*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->GetOrDefault(i));
+        if (m != hovered) {
+            (*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->GetOrDefault(i))->MouseUp(button, pos);
+        }
+        i++;
+    }
+    GuiMovie* p = static_cast<GuiMovie*>(pressedMovie);
+    if (p != 0) {
+        if (p != hovered) {
+            p->MouseUp(button, pos);
+        }
+        if (static_cast<GuiMovie*>(pressedMovie)->IsHoldingButton()) {
+            pressedMovie = 0;
+        }
+    }
+}
+
+// From src/GUI/0x005125E0_GUI_ScaleformManager_HandleMessage_GUICursorScrollUpMessage.cpp
+// FUNCTION: 0x005125E0
+bool GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage(const ::GUICursorScrollUpMessage& message)
+{
+    if (running) {
+        ECBase::ECDynArray<GuiMovie*>& hoveredArr = *reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies);
+        if (!hoveredArr.empty()) {
+            GuiMovie* movie = hoveredArr.Back();
+            if (movie != 0) {
+                int p[2];
+                MouseToViewport(p);
+                if (p[0] != -1 || p[1] != -1) {
+                    float fx = (float)p[0];
+                    GFxMouseEvent ev;
+                    ev.Type = GFxEvent::MouseWheel;
+                    ev.x = fx;
+                    ev.Button = 0;
+                    ev.y = (float)p[1];
+                    ev.MouseIndex = 0;
+                    ev.ScrollDelta = 3.0f;
+                    movie->GetMovieView()->HandleEvent(ev);
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// From src/GUI/0x005126F0_GUI_ScaleformManager_HandleMessage_GUICursorScrollDownMessage.cpp
+// FUNCTION: 0x005126F0
+bool GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage(const ::GUICursorScrollDownMessage& message)
+{
+    if (running) {
+        ECBase::ECDynArray<GuiMovie*>& hoveredArr = *reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies);
+        if (!hoveredArr.empty()) {
+            GuiMovie* movie = hoveredArr.Back();
+            if (movie != 0) {
+                int pt[2];
+                MouseToViewport(pt);
+                if (pt[0] != -1 || pt[1] != -1) {
+                    float fx = (float)pt[0];
+                    GFxMouseEvent ev;
+                    ev.Type = GFxEvent::MouseWheel;
+                    ev.x = fx;
+                    ev.Button = 0;
+                    ev.y = (float)pt[1];
+                    ev.MouseIndex = 0;
+                    ev.ScrollDelta = -3.0f;
+                    movie->GetMovieView()->HandleEvent(ev);
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// From src/GUI/0x00512840_GUI_ScaleformManager_RegisterHandler_GUICursorScrollUpMessage.cpp
+// FUNCTION: 0x00512840
+void GUI::ScaleformManager::RegisterHandler_GUICursorScrollUpMessage()
+{
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorScrollUpMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorScrollUpMessage,
+        &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C3138C & 1) == 0) {
+        DAT_00C3138C |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorScrollUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            reinterpret_cast<unsigned int*>(&GUICursorScrollUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x005128D0_GUI_ScaleformManager_RegisterHandler_GUICursorScrollDownMessage.cpp
+// FUNCTION: 0x005128D0
+void GUI::ScaleformManager::RegisterHandler_GUICursorScrollDownMessage()
+{
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorScrollDownMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorScrollDownMessage,
+        &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31390 & 1) == 0) {
+        DAT_00C31390 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorScrollDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            reinterpret_cast<unsigned int*>(&GUICursorScrollDownMessage::s_classInfo),
+            reinterpret_cast<unsigned int>(h));
 }
 
 // From src/GUI/0x00512960_GUI_ScaleformManager_HandleMessage_GUICursorLeftButtonDownMessage.cpp
@@ -225,11 +724,268 @@ bool GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDblClickMessage(
     return true;
 }
 
+// From src/GUI/0x005129F0_GUI_ScaleformManager_StopDragging.cpp
+// FUNCTION: 0x005129F0
+void GUI::ScaleformManager::StopDragging(void* movie)
+{
+    if (movie != 0) {
+        reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->RemoveValue(
+            reinterpret_cast<GuiMovie* const&>(movie));
+    }
+}
+
+// From src/GUI/0x00512E20_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDownMessage.cpp
+// FUNCTION: 0x00512E20
+void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDownMessage()
+{
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorLeftButtonDownMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonDownMessage,
+        &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31368 & 1) == 0) {
+        DAT_00C31368 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorLeftButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            reinterpret_cast<unsigned int*>(&GUICursorLeftButtonDownMessage::s_classInfo),
+            reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00512EB0_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDblClickMessage.cpp
+// FUNCTION: 0x00512EB0
+void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblClickMessage()
+{
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorLeftButtonDblClickMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonDblClickMessage,
+        &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00c31370 & 1) == 0) {
+        DAT_00c31370 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorLeftButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            reinterpret_cast<unsigned int*>(&GUICursorLeftButtonDblClickMessage::s_classInfo),
+            reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00512F40_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonUpMessage.cpp
+// FUNCTION: 0x00512F40
+void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMessage()
+{
+    LeftButtonUpHandler* h = (LeftButtonUpHandler*)::operator new(8);
+    if (h) {
+        h = new (h) LeftButtonUpHandler();
+    } else {
+        h = 0;
+    }
+    if ((GUICursorLeftButtonUpMessage::GetType::s_guard & 1) == 0) {
+        GUICursorLeftButtonUpMessage::GetType::s_guard |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorLeftButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    MessageRegistry* reg = (MessageRegistry*)this;
+    reg->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorLeftButtonUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00513060_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonDblClickMessage.cpp
+// FUNCTION: 0x00513060
+void GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDblClickMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonDblClickMessage,
+        &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorRightButtonDblClickMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *(bool(__thiscall**)(void*, void*)) & fp;
+    } else {
+        h = 0;
+    }
+    if ((DAT_00c31388 & 1) == 0) {
+        DAT_00c31388 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorRightButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            (unsigned int*)&GUICursorRightButtonDblClickMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GUI/0x005130F0_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonUpMessage.cpp
+// FUNCTION: 0x005130F0
+void GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMessage()
+{
+    RightButtonUpHandler* h = (RightButtonUpHandler*)::operator new(8);
+    if (h) {
+        h = new (h) RightButtonUpHandler();
+    } else {
+        h = 0;
+    }
+    if ((GUICursorRightButtonUpMessage::GetType::s_guard & 1) == 0) {
+        GUICursorRightButtonUpMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorRightButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    MessageRegistry* reg = (MessageRegistry*)this;
+    reg->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&GUICursorRightButtonUpMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00513180_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonDownMessage.cpp
+// FUNCTION: 0x00513180
+void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage()
+{
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorMiddleButtonDownMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonDownMessage,
+        &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31374 & 1) == 0) {
+        DAT_00C31374 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorMiddleButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            reinterpret_cast<unsigned int*>(&GUICursorMiddleButtonDownMessage::s_classInfo),
+            reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x00513210_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonDblClickMessage.cpp
+// FUNCTION: 0x00513210
+void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblClickMessage()
+{
+    MiddleButtonDblClickHandler* h = (MiddleButtonDblClickHandler*)::operator new(8);
+    if (h) {
+        h = new (h) MiddleButtonDblClickHandler();
+    } else {
+        h = 0;
+    }
+    if ((GUICursorMiddleButtonDblClickMessage::GetType::s_guard & 1) == 0) {
+        GUICursorMiddleButtonDblClickMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorMiddleButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            (unsigned int*)&GUICursorMiddleButtonDblClickMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GUI/0x005132A0_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonUpMessage.cpp
+// FUNCTION: 0x005132A0
+void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMessage()
+{
+    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorMiddleButtonUpMessage&);
+    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage;
+    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonUpMessage,
+        &GUI::ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = (Handler*)::operator new(8);
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
+    } else {
+        h = 0;
+    }
+    if ((DAT_00C31378 & 1) == 0) {
+        DAT_00C31378 |= 1;
+        if ((DAT_00C1D264 & 1) == 0) {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUICursorMiddleButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry*)this)
+        ->Register((unsigned int*)StaticClassInfo(),
+            reinterpret_cast<unsigned int*>(&GUICursorMiddleButtonUpMessage::s_classInfo),
+            reinterpret_cast<unsigned int>(h));
+}
+
 // From src/GUI/0x00514AF0_GUI_ScaleformManager_PreloadMovieDef.cpp
 // FUNCTION: 0x00514AF0
 void GUI::ScaleformManager::PreloadMovieDef(const ECBase::ECString& name)
 {
     GetMovieDef(name);
+}
+
+// From src/GUI/0x00514B10_GUI_ScaleformManager_OpenMovie.cpp
+// FUNCTION: 0x00514B10
+void GUI::ScaleformManager::OpenMovie(int sceneId, const ECBase::ECString& name, int layer, unsigned int flags)
+{
+    GuiMovie* movie = FindMovie(name);
+    if (!movie) {
+        GPtr<GFxMovieView> view = CreateMovieView(name);
+        if (view.GetPtr()) {
+            GuiMovie* created = new GuiMovie(
+                name, view, sceneId, static_cast<int>(view->GetMovieDef()->GetWidth()),
+                static_cast<int>(view->GetMovieDef()->GetHeight()), flags);
+            if (created)
+                movie = created;
+            else
+                movie = 0;
+            created->layer = layer;
+            InsertMovie(*reinterpret_cast<GuiMovieSet*>(&movies), movie);
+        }
+    }
+    if (movie) {
+        movie->SetActive(true);
+        movie->Rewind();
+        int point[2];
+        MouseToViewport(point);
+        movie->SendMouseMove(point, true);
+    }
 }
 
 // From src/GUI/0x00514C70_GUI_ScaleformManager_HandleMessage_PlayMovieMessage.cpp
@@ -238,6 +994,250 @@ bool GUI::ScaleformManager::HandleMessage_PlayMovieMessage(const ::PlayMovieMess
 {
     OpenMovie(-1, message.movieName, -1, 0);
     return true;
+}
+
+// From src/GUI/0x00515150_GUI_ScaleformManager_RegisterHandler_PlayMovieMessage.cpp
+// FUNCTION: 0x00515150
+void GUI::ScaleformManager::RegisterHandler_PlayMovieMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager, PlayMovieMessage,
+        &ScaleformManager::HandleMessage>
+        Handler;
+    Handler* h = static_cast<Handler*>(::operator new(8));
+    if (h) {
+        h->Handler::MemberFunctionMessageHandler();
+        bool (ScaleformManager::*callback)(const PlayMovieMessage&) = &ScaleformManager::HandleMessage_PlayMovieMessage;
+        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&callback);
+    } else {
+        h = 0;
+    }
+    if ((PlayMovieMessage::GetType::s_guard & 1) == 0) {
+        PlayMovieMessage::GetType::s_guard |= 1;
+        PlayMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry*>(this)->Register((unsigned int*)StaticClassInfo(),
+        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+}
+
+// From src/GUI/0x005151C0_GUI_ScaleformManager_RemoveMovie.cpp
+// FUNCTION: 0x005151C0
+void GUI::ScaleformManager::RemoveMovie(const ECBase::ECString& name, bool alsoUnload)
+{
+    reinterpret_cast<WStringMap<GPtr<GFxMovieView> >*>(&movieViews)->map.erase(name);
+    if (alsoUnload) {
+        reinterpret_cast<WStringMap<GPtr<GFxMovieDef> >*>(&movieDefs)->map.erase(name);
+    }
+}
+
+// From src/GUI/0x005151F0_GUI_ScaleformManager_StopAllMovies.cpp
+// FUNCTION: 0x005151F0
+void GUI::ScaleformManager::StopAllMovies()
+{
+    DefaultSet<GuiMovie*>::Iterator it;
+    DefaultSet<GuiMovie*>& movieSet = *reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies);
+    movieSet.Begin(it);
+    while (it.second) {
+        GuiMovie* movie = CurrentMovie(movieSet, it);
+        movie->FinishSceneFromGame();
+        movie->Reset();
+        movieSet.Next(it);
+    }
+    reinterpret_cast<GuiMovieSet*>(&movies)->DeleteAll();
+    reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->Clear(false);
+    reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->Clear(false);
+    pressedMovie = 0;
+}
+
+// From src/GUI/0x00515290_GUI_ScaleformManager_CollectUnshownMovies.cpp
+// FUNCTION: 0x00515290
+void GUI::ScaleformManager::CollectUnshownMovies(void* outVector)
+{
+    GuiMovie* movie;
+    DefaultSet<GuiMovie*>::Iterator it;
+    DefaultSet<GuiMovie*>* set = reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies);
+    set->Begin(it);
+    if (it.second) {
+        do {
+            movie = CurrentMovie(*reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies), it);
+            if (!movie->IsShown()) {
+                static_cast<std::vector<unsigned int>*>(outVector)->push_back((const unsigned int&)movie);
+            }
+            set->Next(it);
+        } while (it.second);
+    }
+}
+
+// From src/GUI/0x00515320_GUI_ScaleformManager_RemoveUnshownMovies.cpp
+// FUNCTION: 0x00515320
+void GUI::ScaleformManager::RemoveUnshownMovies()
+{
+    struct ViewGuard {
+        GFxMovieView* p;
+        __forceinline explicit ViewGuard(GuiMovie* const& movie)
+        {
+            GPtr<GFxMovieView> temp = movie->GetMovieView();
+            if (temp.GetPtr()) {
+                temp->AddRef();
+            }
+            p = temp.GetPtr();
+        }
+        __forceinline ~ViewGuard()
+        {
+            if (p) {
+                p->Release();
+            }
+        }
+    };
+    ECBase::ECDynArray<GuiMovie*> unshown(0);
+    CollectUnshownMovies(&unshown);
+    unsigned i = 0;
+    while (i < unshown.InlineSize()) {
+        (*unshown.GetOrDefault(i))->Step(0.0f, 0.0f, false);
+        ++i;
+    }
+    for (i = 0; i < unshown.InlineSize(); ++i) {
+        (*unshown.GetOrDefault(i))->Reset();
+        PairIB found = reinterpret_cast<GuiMovieSet*>(&movies)->Find(
+            reinterpret_cast<const ViewRef&>(ViewGuard(*unshown.GetOrDefault(i))));
+        reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies)->Erase(
+            *reinterpret_cast<DefaultSet<GuiMovie*>::Iterator*>(&found));
+        reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->RemoveValue(*unshown.GetOrDefault(i));
+        reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->RemoveValue(*unshown.GetOrDefault(i));
+        if (pressedMovie == *unshown.GetOrDefault(i)) {
+            pressedMovie = 0;
+        }
+        delete *unshown.GetOrDefault(i);
+    }
+}
+
+// From src/GUI/0x00515560_GUI_ScaleformManager_MoviesUnderPoint.cpp
+static __forceinline int ReadPointX(const int* p) { return p[0]; }
+static __forceinline int ReadPointY(const int* p) { return p[1]; }
+
+// FUNCTION: 0x00515560
+void GUI::ScaleformManager::MoviesUnderPoint(const int* point, std::vector<GuiMovie*>& outVector)
+{
+    struct State {
+        GuiMovie* movie;
+        std::pair<GuiMovieSet::Set::const_iterator, bool> it;
+    } state;
+    DefaultSet<GuiMovie*>::Iterator& dit = *reinterpret_cast<DefaultSet<GuiMovie*>::Iterator*>(&state.it);
+    reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies)->Begin(dit);
+    while (state.it.second) {
+        GuiMovie* const& current = CurrentMovie(*reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies), dit);
+        if (current->active ? ((state.movie = current), true) : ((state.movie = current), false)) {
+            bool hit = state.movie->GetMovieView()->HitTest(
+                (float)ReadPointX(point), (float)ReadPointY(point), GFxMovieView::HitTest_ShapesNoInvisible);
+            if (hit) {
+                outVector.push_back(state.movie);
+            }
+        }
+        reinterpret_cast<DefaultSet<GuiMovie*>*>(&movies)->Next(dit);
+    }
+}
+
+// From src/GUI/0x00515680_GUI_ScaleformManager_SendMouseMoves.cpp
+// FUNCTION: 0x00515680
+void GUI::ScaleformManager::SendMouseMoves()
+{
+    int pt[2];
+    MouseToViewport(pt);
+    if (pt[0] == -1 && pt[1] == -1) {
+        for (unsigned i = 0; i < reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->InlineSize(); ++i) {
+            (*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->GetOrDefault(i))->SendMouseMove(pt, false);
+        }
+        reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->Clear(false);
+        return;
+    }
+    ECBase::ECDynArray<GuiMovie*> under(0);
+    MoviesUnderPoint(pt, under);
+    for (unsigned i = 0; i < reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->InlineSize(); i++) {
+        if (!under.VectorContains(*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->GetOrDefault(i))) {
+            (*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->GetOrDefault(i))->SendMouseMove(pt, false);
+        }
+    }
+    *reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies) = under;
+    bool seen = false;
+    for (unsigned n = reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->InlineSize(); n > 0; --n) {
+        (*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->GetOrDefault(n - 1))->SendMouseMove(pt, !seen);
+        if ((*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies)->GetOrDefault(n - 1))->flags & 0x20) {
+            seen = true;
+        }
+    }
+    for (unsigned i = 0; i < reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->InlineSize(); i++) {
+        (*reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&draggedMovies)->GetOrDefault(i))->SendMouseMove(pt, true);
+    }
+    if (pressedMovie && static_cast<GuiMovie*>(pressedMovie)->IsShown()) {
+        static_cast<GuiMovie*>(pressedMovie)->SendMouseMove(pt, true);
+        bool l = IsKeyDown(0x36);
+        bool m = IsKeyDown(0x37);
+        bool r = IsKeyDown(0x38);
+        static_cast<GuiMovie*>(pressedMovie)->SyncButtons(l, m, r, pt);
+        if (!l && !m && !r) {
+            pressedMovie = 0;
+        }
+    }
+}
+
+// From src/GUI/0x005159A0_GUI_ScaleformManager_StartDragging.cpp
+// FUNCTION: 0x005159A0
+void GUI::ScaleformManager::StartDragging(void* movie)
+{
+    if (movie != 0) {
+        int pos[2];
+        MouseToViewport(pos);
+        bool left = IsKeyDown(0x36);
+        bool middle = IsKeyDown(0x37);
+        bool right = IsKeyDown(0x38);
+        if (pressedMovie != 0) {
+            static_cast<GuiMovie*>(pressedMovie)->SyncButtons(left, middle, right, pos);
+        }
+        ECBase::ECDynArray<unsigned int>& draggedArr =
+            *reinterpret_cast<ECBase::ECDynArray<unsigned int>*>(&draggedMovies);
+        if (draggedArr.IndexOf((unsigned int&)movie) == -1) {
+            draggedArr.push_back(*(unsigned int*)&movie);
+        }
+    }
+}
+
+// From src/GUI/0x00515A70_GUI_ScaleformManager_LoadAtlasDescriptors.cpp
+// FUNCTION: 0x00515A70
+void GUI::ScaleformManager::LoadAtlasDescriptors()
+{
+    ECBase::ECDynArray<ECBase::ECString> atl(0);
+    ECBase::ECDynArray<ECBase::ECString> ats(0);
+    ECResMan::NameList names((ECBase::ECString()));
+    ListXmlNames(names, L"xml");
+
+    ECBase::ECList<ECBase::ECString>::Cursor it;
+    names.GetFirst(&it);
+    while (it.second) {
+        ECBase::ECString* value = it.second ? &*it.first : &names.unkC;
+        if (value->Find(L"atl_shared_", 0) != -1) {
+            atl.InsertAt(*value, 0);
+        } else {
+            std::vector<ECBase::ECString>* target;
+            if (value->Find(L"atl_", 0) != -1) {
+                target = &atl;
+            } else if (value->Find(L"ats_", 0) != -1) {
+                target = &ats;
+            } else {
+                goto next;
+            }
+            target->push_back(*value);
+        }
+    next:
+        names.GetNext_0xC(&it);
+    }
+    GUI::ScaleformAtlas* atlasPtr = reinterpret_cast<GUI::ScaleformAtlas*>(&atlas);
+    atlasPtr->Clear();
+
+    for (unsigned i = 0; i < ats.InlineSize(); ++i) {
+        atlasPtr->LoadAtlasFile(ats[i]);
+    }
+    for (unsigned i = 0; i < atl.InlineSize(); ++i) {
+        atlasPtr->LoadAtlasFile(atl[i]);
+    }
 }
 
 // From src/GUI/0x005166C0_GUI_ScaleformManager_RegisterMessageHandlers.cpp
@@ -272,40 +1272,64 @@ void GUI::ScaleformManager::RegisterMessageHandlers()
     self->RegisterHandler_GUICursorMiddleButtonUpMessage();
 }
 
-// From src/GUI/0x00511940_GUI_ScaleformManager_StopMovie.cpp
-// FUNCTION: 0x00511940
-void GUI::ScaleformManager::StopMovie(const ECBase::ECString& name)
+// From src/GUI/0x00516760_GUI_ScaleformManager_Update.cpp
+// FUNCTION: 0x00516760
+void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
 {
-    GuiMovie* movie = FindMovie(name);
-    if (movie != 0) {
-        int pos[2];
-        MouseToViewport(pos);
-        movie->SyncButtons(false, false, false, pos);
-        movie->FinishSceneFromGame();
+    static bool s_updateAlways = true;
+    static bool s_updatePending;
+    GUI::ScaleformManager* self = this;
+    self->SendKeysAndText();
+    if (!self->running) {
+        return;
     }
-}
-
-// From src/GUI/0x005122A0_GUI_ScaleformManager_RegisterHandler_StopMovieMessage.cpp
-// FUNCTION: 0x005122A0
-void GUI::ScaleformManager::RegisterHandler_StopMovieMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager, StopMovieMessage,
-        &ScaleformManager::HandleMessage_StopMovieMessage>
-        Handler;
-    Handler* h = static_cast<Handler*>(::operator new(8));
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        bool (ScaleformManager::*callback)(const StopMovieMessage&) = &ScaleformManager::HandleMessage_StopMovieMessage;
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&callback);
+    self->SendMouseMoves();
+    if (!self->running) {
+        return;
+    }
+    if (!s_updateAlways && !s_updatePending) {
+        return;
+    }
+    DefaultSet<GuiMovie*>::Iterator it;
+    DefaultSet<GuiMovie*>* set = reinterpret_cast<DefaultSet<GuiMovie*>*>(&self->movies);
+    set->Begin(it);
+    if (it.second) {
+        do {
+            GuiMovie* m = CurrentMovie(*set, it);
+            if (m->IsShown()) {
+                m->Step(param_1, param_2, param_3);
+            }
+            set->Next(it);
+        } while (it.second);
+    }
+    bool over = MouseOverInterface();
+    CClientExoApp* app = g_clientExoApp;
+    if (over && app->guiSystem != 0) {
+        GuiMovie* cursor;
+        ECBase::ECDynArray<GuiMovie*>& hoveredArr = *reinterpret_cast<ECBase::ECDynArray<GuiMovie*>*>(&hoveredMovies);
+        if (hoveredArr.empty()) {
+            cursor = 0;
+        } else {
+            cursor = hoveredArr.Back();
+            app = g_clientExoApp;
+        }
+        GuiMovie* pressed = static_cast<GuiMovie*>(pressedMovie);
+        IGUISystem* gs = app->guiSystem;
+        if (pressed != 0) {
+            gs->SetDefaultCursorName(pressed->cursorName);
+        } else if (cursor != 0) {
+            gs->SetDefaultCursorName(cursor->cursorName);
+        }
     } else {
-        h = 0;
+        IGUISystem* gs = app->guiSystem;
+        if (gs != 0) {
+            gs->SetDefaultCursorName("standard");
+        }
     }
-    if ((StopMovieMessage::GetType::s_guard & 1) == 0) {
-        StopMovieMessage::GetType::s_guard |= 1;
-        StopMovieMessage::s_classInfo.parent = reinterpret_cast< ::ClassInfo*>(&Messages::Message::s_classInfo);
+    if (!param_3) {
+        RemoveUnshownMovies();
     }
-    reinterpret_cast<MessageRegistry*>(this)->Register((unsigned int*)StaticClassInfo(),
-        reinterpret_cast<unsigned int*>(&StopMovieMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    s_updatePending = 0;
 }
 
 // From src/GUI/0x00517BF0_GUI_ScaleformManager_GetClassInfo.cpp
@@ -319,342 +1343,47 @@ Messages::ClassInfo* GUI::ScaleformManager::GetClassInfo()
     return &DAT_00BF64EC;
 }
 
-// From src/GUI/0x00512840_GUI_ScaleformManager_RegisterHandler_GUICursorScrollUpMessage.cpp
-// Keep this source's receiver layout alongside the template's overload list.
-
-extern int DAT_00C3138C;
-extern int DAT_00C1D264;
-
-// FUNCTION: 0x00512840
-void GUI::ScaleformManager::RegisterHandler_GUICursorScrollUpMessage()
+// From src/GUI/0x00518060_GUI_ScaleformManager_PreloadSharedAtlases.cpp
+// FUNCTION: 0x00518060
+void GUI::ScaleformManager::PreloadSharedAtlases()
 {
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorScrollUpMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage;
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorScrollUpMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorScrollUpMessage>
-        Handler;
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C3138C & 1) == 0) {
-        DAT_00C3138C |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    ECBase::ECDynArray<ECBase::ECString>* names = reinterpret_cast<GUI::ScaleformAtlas*>(&atlas)->GetTextureNames();
+    for (unsigned i = 0; i < names->size(); ++i) {
+        if ((*names)[i].Find(L"_shared_", 0) != -1) {
+            reinterpret_cast<ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >*>(
+                &sharedAtlasTextures)
+                ->push_back(TexManager::TextureManager::Get()->Load((*names)[i], 1, 0));
         }
-        GUICursorScrollUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(),
-            reinterpret_cast<unsigned int*>(&GUICursorScrollUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
 }
 
-// From src/GUI/0x005128D0_GUI_ScaleformManager_RegisterHandler_GUICursorScrollDownMessage.cpp
-// Keep this source's receiver layout alongside the template's overload list.
-
-extern int DAT_00C31390;
-extern int DAT_00C1D264;
-
-// FUNCTION: 0x005128D0
-void GUI::ScaleformManager::RegisterHandler_GUICursorScrollDownMessage()
+// From src/GUI/0x00518190_GUI_ScaleformManager_LoadIconAtlases.cpp
+// FUNCTION: 0x00518190
+void GUI::ScaleformManager::LoadIconAtlases()
 {
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorScrollDownMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage;
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorScrollDownMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorScrollDownMessage>
-        Handler;
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C31390 & 1) == 0) {
-        DAT_00C31390 |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >& icons =
+        *reinterpret_cast<ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >*>(
+            &iconAtlasTextures);
+    icons.Clear(false);
+    ECBase::ECDynArray<ECBase::ECString>* names = reinterpret_cast<GUI::ScaleformAtlas*>(&atlas)->GetTextureNames();
+    for (unsigned i = 0; i < names->size(); ++i) {
+        if ((*names)[i].Find(L"atl_ico_", 0) == 0) {
+            icons.push_back(TexManager::TextureManager::Get()->Load((*names)[i], 1, 0));
         }
-        GUICursorScrollDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(),
-            reinterpret_cast<unsigned int*>(&GUICursorScrollDownMessage::s_classInfo),
-            reinterpret_cast<unsigned int>(h));
 }
 
-// From src/GUI/0x00512E20_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDownMessage.cpp
-// Keep this source's receiver layout alongside the template's overload list.
-
-extern int DAT_00C31368;
-extern int DAT_00C1D264;
-
-// FUNCTION: 0x00512E20
-void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDownMessage()
+// From src/GUI/0x005182C0_GUI_ScaleformManager_ClearTextureList1F4.cpp
+// FUNCTION: 0x005182C0
+void GUI::ScaleformManager::ClearTextureList1F4()
 {
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorLeftButtonDownMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage;
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonDownMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDownMessage>
-        Handler;
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C31368 & 1) == 0) {
-        DAT_00C31368 |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorLeftButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(),
-            reinterpret_cast<unsigned int*>(&GUICursorLeftButtonDownMessage::s_classInfo),
-            reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >*>(&iconAtlasTextures)
+        ->Clear(false);
 }
 
-// From src/GUI/0x00512EB0_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonDblClickMessage.cpp
-// Keep this source's receiver layout alongside the template's overload list.
-
-extern int DAT_00c31370;
-extern int DAT_00c1d264;
-
-// FUNCTION: 0x00512EB0
-void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblClickMessage()
+// From src/GUI/0x005182D0_GUI_ScaleformManager_Clone.cpp
+// FUNCTION: 0x005182D0
+Messages::MessageReceiver* GUI::ScaleformManager::Clone()
 {
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorLeftButtonDblClickMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage;
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonDblClickMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonDblClickMessage>
-        Handler;
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
-    } else {
-        h = 0;
-    }
-    if ((DAT_00c31370 & 1) == 0) {
-        DAT_00c31370 |= 1;
-        if ((DAT_00c1d264 & 1) == 0) {
-            DAT_00c1d264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorLeftButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(),
-            reinterpret_cast<unsigned int*>(&GUICursorLeftButtonDblClickMessage::s_classInfo),
-            reinterpret_cast<unsigned int>(h));
-}
-
-// From src/GUI/0x00512F40_GUI_ScaleformManager_RegisterHandler_GUICursorLeftButtonUpMessage.cpp
-// This entry point supplements the minimal receiver declaration in the shared header.
-
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorLeftButtonUpMessage,
-    &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    union {
-        bool (GUI::ScaleformManager::*method)(const GUICursorLeftButtonUpMessage&);
-        bool(__thiscall* address)(void*, void*);
-    } fn;
-    fn.method = &GUI::ScaleformManager::HandleMessage_GUICursorLeftButtonUpMessage;
-    scaleformHandlerFn = fn.address;
-}
-
-extern int DAT_00C1D264;
-
-// FUNCTION: 0x00512F40
-void GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMessage()
-{
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h = new (h) Handler();
-    } else {
-        h = 0;
-    }
-    if ((GUICursorLeftButtonUpMessage::GetType::s_guard & 1) == 0) {
-        GUICursorLeftButtonUpMessage::GetType::s_guard |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorLeftButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    MessageRegistry* reg = (MessageRegistry*)this;
-    reg->Register((unsigned int*)StaticClassInfo(),
-        reinterpret_cast<unsigned int*>(&GUICursorLeftButtonUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
-}
-
-// From src/GUI/0x00513060_GUI_ScaleformManager_RegisterHandler_GUICursorRightButtonDblClickMessage.cpp
-extern int DAT_00c31388;
-extern int DAT_00c1d264;
-extern int DAT_00c3139c;
-
-extern Messages::ClassInfo DAT_00BF64EC; // GUI::ScaleformManager::s_classInfo
-
-// FUNCTION: 0x00513060
-void __fastcall RegisterHandler_GUICursorRightButtonDblClickMessage(MessageRegistry* registry)
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorRightButtonDblClickMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage>
-        Handler;
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorRightButtonDblClickMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorRightButtonDblClickMessage;
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        h->scaleformHandlerFn = *(bool(__thiscall**)(void*, void*)) & fp;
-    } else {
-        h = 0;
-    }
-    if ((DAT_00c31388 & 1) == 0) {
-        DAT_00c31388 |= 1;
-        if ((DAT_00c1d264 & 1) == 0) {
-            DAT_00c1d264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorRightButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    if ((DAT_00c3139c & 1) == 0) {
-        DAT_00c3139c |= 1;
-        DAT_00BF64EC.parent = (Messages::ClassInfo*)&Messages::MessageReceiver::s_classInfo;
-    }
-    registry->Register((unsigned int*)&DAT_00BF64EC, (unsigned int*)&GUICursorRightButtonDblClickMessage::s_classInfo,
-        (unsigned int)h);
-}
-
-// From src/GUI/0x00513180_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonDownMessage.cpp
-// Keep this source's receiver layout alongside the template's overload list.
-
-extern int DAT_00C31374;
-extern int DAT_00C1D264;
-
-// FUNCTION: 0x00513180
-void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDownMessage()
-{
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorMiddleButtonDownMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage;
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonDownMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonDownMessage>
-        Handler;
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C31374 & 1) == 0) {
-        DAT_00C31374 |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorMiddleButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(),
-            reinterpret_cast<unsigned int*>(&GUICursorMiddleButtonDownMessage::s_classInfo),
-            reinterpret_cast<unsigned int>(h));
-}
-
-// From src/GUI/0x005132A0_GUI_ScaleformManager_RegisterHandler_GUICursorMiddleButtonUpMessage.cpp
-// Keep this source's receiver layout alongside the template's overload list.
-
-extern int DAT_00C31378;
-extern int DAT_00C1D264;
-
-// FUNCTION: 0x005132A0
-void GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMessage()
-{
-    typedef bool (GUI::ScaleformManager::*HandlerFn)(const GUICursorMiddleButtonUpMessage&);
-    HandlerFn fp = &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage;
-    typedef Messages::Private::MemberFunctionMessageHandler<GUI::ScaleformManager, GUICursorMiddleButtonUpMessage,
-        &GUI::ScaleformManager::HandleMessage_GUICursorMiddleButtonUpMessage>
-        Handler;
-    Handler* h = (Handler*)::operator new(8);
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&fp);
-    } else {
-        h = 0;
-    }
-    if ((DAT_00C31378 & 1) == 0) {
-        DAT_00C31378 |= 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        GUICursorMiddleButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(),
-            reinterpret_cast<unsigned int*>(&GUICursorMiddleButtonUpMessage::s_classInfo),
-            reinterpret_cast<unsigned int>(h));
-}
-
-// From src/GUI/0x00515150_GUI_ScaleformManager_RegisterHandler_PlayMovieMessage.cpp
-// The shared header describes only the receiver's callback overloads.
-
-namespace GUI
-{
-
-}
-
-Messages::ClassInfo PlayMovieMessage::s_classInfo;
-unsigned int PlayMovieMessage::GetType::s_guard;
-
-// FUNCTION: 0x00515150
-void GUI::ScaleformManager::RegisterHandler_PlayMovieMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<ScaleformManager, PlayMovieMessage,
-        &ScaleformManager::HandleMessage_PlayMovieMessage>
-        Handler;
-    Handler* h = static_cast<Handler*>(::operator new(8));
-    if (h) {
-        h->Handler::MemberFunctionMessageHandler();
-        bool (ScaleformManager::*callback)(const PlayMovieMessage&) = &ScaleformManager::HandleMessage_PlayMovieMessage;
-        h->scaleformHandlerFn = *reinterpret_cast<bool(__thiscall**)(void*, void*)>(&callback);
-    } else {
-        h = 0;
-    }
-    if ((PlayMovieMessage::GetType::s_guard & 1) == 0) {
-        PlayMovieMessage::GetType::s_guard |= 1;
-        PlayMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry*>(this)->Register((unsigned int*)StaticClassInfo(),
-        reinterpret_cast<unsigned int*>(&PlayMovieMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
-}
-
-// From src/GUI/0x00510850_GUI_ScaleformManager_MouseToViewport.cpp
-// FUNCTION: 0x00510850
-int* GUI::ScaleformManager::MouseToViewport(int* p) {
-    int local = 0x2b;
-    Input::Get()->AxisPair(p, &local);
-    ViewportRect* r = g_graphics->GetViewport();
-    if (r == 0 || !r->enabled) {
-        return p;
-    }
-    if (p[0] >= r->x28 && p[1] <= r->x30 + r->x28 && p[1] >= r->x2c && p[1] <= r->x34 + r->x2c) {
-        p[0] = p[0] - r->x28;
-        p[1] = p[1] - r->x2c;
-        return p;
-    }
-    p[1] = -1;
-    p[0] = -1;
-    return p;
+    return new ScaleformManager(*this);
 }

@@ -6,8 +6,12 @@ namespace Graphics { class IBaseObject; }
 class AnimBaseWield : public AnimBase {
 public:
     AnimBaseWield();
-    Graphics::IBaseObject* GetWeapon(int slot);
-    bool LoadWeapon(void* name, int slot, void* a, void* b, void* c);
+    static bool ApplyHeraldry(AnimBaseWield* wield, int slot, unsigned char heraldryId);  // 0x006A1290
+    void ResetWeaponLods(unsigned char slot);  // 0x00A66950
+    Graphics::IBaseObject* GetWeapon(int slot);  // 0x00A66B40
+    bool DetachWeapon(int slot);  // 0x00A66E70
+    void UnloadWeapons();  // 0x00A66ED0
+    bool LoadWeapon(void* name, int slot, void* a, void* b, void* c);  // 0x00A672F0
     bool ApplyWeaponTint(void* tint, unsigned char slot);  // 0x00A67510 (ret 8; the slot a byte: sub bl,3 on [esp+..], DAOAddressLibrary ghidra_fixes signature)
     bool SetWeaponHeraldryMap(unsigned char slot, void* heraldryMap);  // 0x00A675D0 (ret 8; ghidra_fixes signature)
     virtual void RemoveWeaponsFromScene();

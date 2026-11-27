@@ -1,15 +1,10 @@
+#include "CCCombatData.h"
 #include "CClientExoApp.h"
 
 
 #include "CCObject.h"
 
 
-class CCCombatData {
-public:
-    int pad0;
-    int attackTargetId;
-    void ClearTargetIfGone();
-};
 
 // FUNCTION: 0x007C3490
 void CCCombatData::ClearTargetIfGone()

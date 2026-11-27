@@ -1,12 +1,6 @@
 #include "GUI/GUIJournal.h"
 #include "ECBase/ECString.h"
-#undef GetClassInfo
-#undef RegisterClass
-#define HasMember(args) HasMember(args); static const int hasMemberPureSpecifier
-#define GetMemberId(args) GetMemberId(args); static const unsigned int memberIdPureSpecifier
 #include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
@@ -21,12 +15,25 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
 
+#undef GetClassInfo
+
+#undef RegisterClass
+
+#define HasMember(args) HasMember(args); static const int hasMemberPureSpecifier
+
+#define GetMemberId(args) GetMemberId(args); static const unsigned int memberIdPureSpecifier
+
+#undef GetMemberId
+
+#undef HasMember
+
 namespace GUI {
 struct ClassNode {
     int unk0;
     void* parent;
 };
 }
+
 
 namespace GUI {
 class PRCSubBase {
@@ -55,6 +62,7 @@ public:
 };
 }
 
+
 namespace GUI {
 class PRCSub : public PRCSubBase {
 public:
@@ -66,6 +74,14 @@ public:
 // From src/GUI/0x00707F10_GUI_GUIJournal_GUIJournal.cpp
 // FUNCTION: 0x00707F10
 GUI::GUIJournal::~GUIJournal()
+{
+}
+
+// FUNCTION: 0x007080F0
+GUI::GUIJournal::GUIJournal(const GUIJournal& other)
+    : GUIScene(other), a0c0(other.a0c0), a0e8(other.a0e8), b110(other.b110), a120(other.a120),
+      a148(other.a148), a170(other.a170), a198(other.a198), a1c0(other.a1c0), a1e8(other.a1e8),
+      a210(other.a210), a238(other.a238), b248(other.b248), a258(other.a258)
 {
 }
 

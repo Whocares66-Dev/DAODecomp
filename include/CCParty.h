@@ -177,7 +177,7 @@ public:
     SmartData::Attribute<bool> quickbarLocked;  // +0x94
     SmartData::Attribute<bool> holdPositions;  // +0xA4
     SmartData::Attribute<float> quickbarExpandValue;  // +0xB4
-    unsigned char unkC4[0x4];
+    int unkC4;
     SmartData::Attribute<ECBase::ECDynArray<unsigned int> > members;  // +0xC8
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >> memberSelected;  // +0xE4
     SmartData::Attribute<ECBase::ECDynArray<unsigned int> > summons;  // +0x100

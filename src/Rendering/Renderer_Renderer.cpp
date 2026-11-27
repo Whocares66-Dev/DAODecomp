@@ -3,19 +3,20 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "TexManager/TextureManager.h"
 #include "Renderer/MoviePlayerInternal.h"
-#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h"
 #include "Physics/PhysicsManager.h"
 #include <windows.h>
-#include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
+#include "Renderer/FrameBufferEffects.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "Renderer/ShaderParameter.h"
+#include <vector>
 
 namespace Graphics {
 void* __cdecl GetCurrentDriver();
 }
 
+
 namespace Physics {
-
-
 class DebugLineBatch {
 public:
     static DebugLineBatch* Get();
@@ -23,11 +24,11 @@ public:
 };
 }
 
+
 namespace Renderer {
 void* __cdecl GetViewState();
-
-
 }
+
 
 class RenderObject {
 public:
@@ -42,61 +43,23 @@ public:
 
 extern unsigned char g_rendererSceneEnabled;
 
-namespace Renderer {
-
-void* __cdecl GetViewState();
-
-
-
+namespace Graphics {
+class GraphicsDriver;
 }
 
-namespace Graphics { class GraphicsDriver; }
+
 class RenderObject;
 
-namespace Renderer
-{
-void __cdecl CreateMainRenderTarget(unsigned int size); // 0x004569F0
+namespace Renderer {
+void __cdecl CreateMainRenderTarget(unsigned int size);
 }
 
-// From src/Rendering/0x00459570_Renderer_Renderer_AttachWindow.cpp
 
-// FUNCTION: 0x00459570
-bool Renderer::Renderer::AttachWindow(void* hwnd, int* width, int* height, int flag)
+// From src/Rendering/0x004593F0_Renderer_Renderer_SetClearFlags.cpp
+// FUNCTION: 0x004593F0
+void Renderer::Renderer::SetClearFlags(unsigned int* flags)
 {
-    Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain*)surface0C);
-    g_graphics->WaitForRenderThread();
-    surface0C = 0;
-    ShowWindow((HWND)hwnd, 1);
-    if (flag46 == 0) {
-        device->SetDisplayMode(width, height, *reinterpret_cast<bool*>(&flag));
-        TexManager::TextureManager::Get()->ReloadTextures(true);
-    }
-    if (flag46 == 1) {
-        surface0C = device->CreateSwapChain((HWND__*)hwnd, *width, *height, 1, 1, 0);
-    } else {
-        surface0C = device->CreateDefaultSwapChain(0);
-    }
-    return true;
-}
-
-// From src/Rendering/0x004598A0_Renderer_Renderer_Clear.cpp
-// FUNCTION: 0x004598A0
-void Renderer::Renderer::Clear()
-{
-    if (unk48 != 0) {
-        Graphics::GraphicsDriver* drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
-        drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
-        drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
-        drv->Clear(unk48);
-    }
-}
-
-// From src/Rendering/0x0045A9D0_Renderer_Renderer_IsFullScreen.cpp
-// FUNCTION: 0x0045A9D0
-bool Renderer::Renderer::IsFullScreen()
-{
-    const DisplaySettings* s = &static_cast<const DisplaySettings&>(device->GetDisplaySettings());
-    return s->windowed == false;
+    unk48 = *flags;
 }
 
 // From src/Rendering/0x00459400_Renderer_Renderer_RecoverDevice.cpp
@@ -108,6 +71,15 @@ void Renderer::Renderer::RecoverDevice()
     ::Renderer::CreateMainRenderTarget(1);
     if (g_graphics != 0) {
         g_graphics->MarkMixGuiMoviesDirty();
+    }
+}
+
+// From src/Rendering/0x00459440_Renderer_Renderer_PresentSurface.cpp
+// FUNCTION: 0x00459440
+void Renderer::Renderer::PresentSurface()
+{
+    if (surface0C != 0) {
+        static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->PresentSurface(surface0C);
     }
 }
 
@@ -131,20 +103,23 @@ void Renderer::Renderer::ResetDisplay()
     }
 }
 
-// From src/Rendering/0x004593F0_Renderer_Renderer_SetClearFlags.cpp
-// FUNCTION: 0x004593F0
-void Renderer::Renderer::SetClearFlags(unsigned int* flags)
+// FUNCTION: 0x00459570
+bool Renderer::Renderer::AttachWindow(void* hwnd, int* width, int* height, int flag)
 {
-    unk48 = *flags;
-}
-
-// From src/Rendering/0x00459440_Renderer_Renderer_PresentSurface.cpp
-// FUNCTION: 0x00459440
-void Renderer::Renderer::PresentSurface()
-{
-    if (surface0C != 0) {
-        static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->PresentSurface(surface0C);
+    Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain*)surface0C);
+    g_graphics->WaitForRenderThread();
+    surface0C = 0;
+    ShowWindow((HWND)hwnd, 1);
+    if (flag46 == 0) {
+        device->SetDisplayMode(width, height, *reinterpret_cast<bool*>(&flag));
+        TexManager::TextureManager::Get()->ReloadTextures(true);
     }
+    if (flag46 == 1) {
+        surface0C = device->CreateSwapChain((HWND__*)hwnd, *width, *height, 1, 1, 0);
+    } else {
+        surface0C = device->CreateDefaultSwapChain(0);
+    }
+    return true;
 }
 
 // From src/Rendering/0x00459630_Renderer_Renderer_DrawPhysicsDebug.cpp
@@ -155,6 +130,18 @@ void Renderer::Renderer::DrawPhysicsDebug()
     if (mgr->IsDebugVisualizationEnabled()) {
         void* context = ::Renderer::GetViewState();
         Physics::DebugLineBatch::Get()->Draw(field28, context);
+    }
+}
+
+// From src/Rendering/0x004598A0_Renderer_Renderer_Clear.cpp
+// FUNCTION: 0x004598A0
+void Renderer::Renderer::Clear()
+{
+    if (unk48 != 0) {
+        Graphics::GraphicsDriver* drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
+        drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
+        drv = (Graphics::GraphicsDriver*)Graphics::GetCurrentDriver();
+        drv->Clear(unk48);
     }
 }
 
@@ -182,6 +169,40 @@ void Renderer::Renderer::BeginRender(void* camera)
             g_currentFrameBufferEffects = fe;
         }
     }
+}
+
+// FUNCTION: 0x00459B90
+void Renderer::Renderer::RenderMovieFrame()
+{
+    if (moviePlayer78 != 0) {
+        moviePlayer78->Update(false);
+        BeginRender(0);
+        moviePlayer78->Draw();
+        EndRender(0);
+    }
+}
+
+// FUNCTION: 0x0045A4F0
+void Renderer::Renderer::QueueScreenshot(const ShaderParameter& param)
+{
+    vec2C.push_back(param);
+}
+
+// From src/Rendering/0x0045A9D0_Renderer_Renderer_IsFullScreen.cpp
+// FUNCTION: 0x0045A9D0
+bool Renderer::Renderer::IsFullScreen()
+{
+    const DisplaySettings* s = &static_cast<const DisplaySettings&>(device->GetDisplaySettings());
+    return s->windowed == false;
+}
+
+// FUNCTION: 0x0045AD90
+void* Renderer::Renderer::GetTargetTexture(void* out)
+{
+    volatile int dummy = 0;
+    Multithreading::SynchSafePointer<void>* p = (Multithreading::SynchSafePointer<void>*)out;
+    p->Multithreading::SynchSafePointer<void>::SynchSafePointer<void>(&synch14);
+    return out;
 }
 
 // From src/Rendering/0x0045AE70_Renderer_Renderer_CreateForTexture.cpp

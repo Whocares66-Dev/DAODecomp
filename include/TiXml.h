@@ -18,6 +18,7 @@ public:
     virtual void vf14();
     virtual TiXmlElement* ToElement();  // slot 6 (0 unless the node is an element)
 
+    TiXmlNode* LinkEndChild(TiXmlNode* addThis);           // 0x004B5CD0
     TiXmlNode* FirstChild(const char* value);              // 0x004B54E0
     TiXmlElement* FirstChildElement();                     // 0x004B5580
     TiXmlElement* FirstChildElement(const char* value);    // 0x004B55B0
@@ -38,6 +39,9 @@ public:
 
 class TiXmlElement : public TiXmlNode {
 public:
+    TiXmlElement(const char* value);                       // 0x004B6D90
+    void SetAttribute(const char* name, const char* value); // 0x004B5DE0
+    void SetAttribute(const char* name, int value);        // 0x004B6E90
     const char* GetText();                     // 0x004B5690
     const char* Attribute(const char* name);   // 0x004B5D80
     __forceinline NXU::TiXmlAttribute* FirstAttribute() { return attributeSet.First(); }

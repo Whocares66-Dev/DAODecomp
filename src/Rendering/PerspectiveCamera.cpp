@@ -1,11 +1,14 @@
 #include "Renderer/PerspectiveCamera.h"
-#include "Graphics/ICamera.h"  // verified class header (tools/adopt.py)
-#include "Renderer/ICameraInternal.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ICamera.h"
+#include "Renderer/ICameraInternal.h"
 #include <Math/Plane.h>
-#define _WINDOWS_
 #include <Renderer/ICameraInternal.h>
-#undef far
 #include <xmmintrin.h>
+#include "EclipseGame.h"
+
+#define _WINDOWS_
+
+#undef far
 
 namespace Graphics {
 class IDriver {
@@ -34,9 +37,11 @@ public:
 };
 }
 
+
 namespace Graphics {
 void* GetCurrentDriver();
 }
+
 
 class __declspec(align(16)) Vector3 {
 public:
@@ -48,10 +53,39 @@ __declspec(align(16)) struct Vec4 {
     float x, y, z, w;
 };
 
+#define slot3() SetFieldOfView(float)
+
+#define slot17() UnprojectScreenPoint(int, int, Math::Vector4f*, Math::Vector4f*)
+
+#define slot20() GetFrustumCorners(Math::Vector4f*)
+
+#define slot21() GetFrustumPlanes(void*)
+
+#undef slot3
+
+#undef slot17
+
+#undef slot20
+
+#undef slot21
+
+extern float g_defaultFieldOfView;
 
 // From src/Rendering/0x00A259E0_Renderer_PerspectiveCamera_PerspectiveCamera.cpp
 // FUNCTION: 0x00A259E0
 Renderer::PerspectiveCamera::~PerspectiveCamera() {}
+
+// FUNCTION: 0x00A259F0
+float Renderer::PerspectiveCamera::GetFieldOfView()
+{
+    return fieldOfView;
+}
+
+// FUNCTION: 0x00A25A00
+float Renderer::PerspectiveCamera::GetAspectRatio()
+{
+    return aspectRatio;
+}
 
 // From src/Rendering/0x00A25A10_Renderer_PerspectiveCamera_SetViewport.cpp
 // FUNCTION: 0x00A25A10
@@ -95,6 +129,20 @@ float Renderer::PerspectiveCamera::GetAspectCorrection()
         r = 1.0f;
     }
     return r;
+}
+
+// FUNCTION: 0x00A25B30
+Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString& name, bool applyAspectCorrection, int queueType)
+    : ICameraInternal(name, queueType), fieldOfView(1.5707963705062866f)
+{
+    this->aspectRatio = 1.0f;
+    if (EclipseGame::Get() != 0) {
+        if (EclipseGame::Get()->f259 == 0) {
+            this->useDriverAspect = applyAspectCorrection;
+            return;
+        }
+    }
+    this->useDriverAspect = 0;
 }
 
 // From src/Rendering/0x00A25FF0_Renderer_PerspectiveCamera_GetFrustumPlanes.cpp

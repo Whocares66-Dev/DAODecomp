@@ -1,39 +1,54 @@
+#include "VC8StringOperations.h"
+#include "ECBase/ECDynArray.h"
+template <> __forceinline std::vector<unsigned int>::~vector() throw() { this->_Tidy(); }
 #include "Conversation.h"
-#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h" // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
-#include "GameModeController.h"
-#include "GameModeData.h" // verified class header (tools/adopt.py)
+#include "ConversationFile.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/GenericRef.h"
+#include "ECBase/ECString.h"
+#include "LocString.h"
+#include "Resources.h"
+#include "CClientExoApp.h"
 #include "CCPlayer.h"
 #include "CCParty.h"
-#include "CClientExoApp.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ListReader.h" // verified class header (tools/adopt.py)
-#include "ECBase/ECDynArray.h"
-#include <vector>
-#include "LocString.h"
-#include <string>
-#include "CAmbientDialogManager.h"
-#include "GameModeDialog.h"
+#include "CCModule.h"
+#include "CCArea.h"
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "CCPlaceable.h"
+#include "CAppearance.h"
+#include "CScriptEvent.h"
+#include "AIMaster.h"
+#include "AnimBase.h"
+#include "LookAt.h"
+#include "MovementController.h"
+#include "ObjectTimer.h"
+#include "SEffectsHolder.h"
+#include "ScriptVariableTable.h"
+#include "ScriptVariableKey.h"
 #include "PlotManager.h"
-
-namespace Gff4
-{
-class GenericRef
-{
-public:
-    void GetStructReader(void* out);
-};
-}
+#include "CVirtualMachine.h"
+#include "GameModeController.h"
+#include "GameModeDialog.h"
+#include "CAmbientDialogManager.h"
+#include "SoundManager.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "Stub.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IAnimatable.h"
+#include <intrin.h>
+#include <vector>
+#include <string>
 
 extern unsigned short DAT_00adef14;
+extern int DAT_00af046c;
 
-struct ClientExoApp {
-    char pad0[0x114];
-    GameModeController* gameModeController;
-};
+template <> void std::vector<unsigned int>::push_back(const unsigned int& value);
+template <> void std::vector<Conversation::Participant>::push_back(const Conversation::Participant& value);
 
 struct PlotGuidLocals {
     int local20[4];
@@ -55,26 +70,38 @@ struct ConvTemps {
     int b[4];
 };
 
-namespace std
-{
-template <> wstring::~basic_string();
-}
-
-namespace std
-{
-template <> void vector<unsigned int>::push_back(const unsigned int& value);
-}
-
 inline void PushBackUnique(ECBase::ECDynArray<unsigned int>& v, unsigned int value)
 {
     if (v.IndexOf(value) == -1)
         v.push_back(value);
 }
 
-extern CClientExoApp* g_clientExoApp;
+__forceinline unsigned char ReadLineAmbientHelper(Conversation* dlg, int line)
+{
+    unsigned char defaultValue = 0;
+    int out1[4], out2[4];
+    Gff4::StructReader* reader = reinterpret_cast<Gff4::StructReader*>(dlg->GetLine(out1, line));
+    void* field = reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(out2))->FindFieldById(0x2faf);
+    return reader->ReadByte(field, &defaultValue);
+}
+
+__forceinline int GetLocalIntHelper(ScriptVariableTable* sb, unsigned int index)
+{
+    int key[2] = {0, (int)index};
+    return sb->ForScript_GetLocalInt((const ScriptVariableKey*)key);
+}
+
+__forceinline SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>* GetPartyLeader(CCParty* party)
+{
+    return &party->leader;
+}
+
+__forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int>& v, unsigned int value)
+{
+    return v.VectorContains(value);
+}
 
 // From src/Conversation/0x0068CFD0_Conversation_GetVOBank.cpp
-
 // FUNCTION: 0x0068CFD0
 void* Conversation::GetVOBank()
 {
@@ -84,6 +111,26 @@ void* Conversation::GetVOBank()
     reinterpret_cast<Gff4::ImageView*>(reinterpret_cast<char*>(this) + 0x20)->GetRootStructReader(&root);
     void* field = reinterpret_cast<Gff4::TemplateView*>(root.GetTemplateView(&tmp))->FindFieldById(0x2ee4);
     return root.ReadStringPtr(field, &defaultValue);
+}
+
+// From src/Conversation/0x0068D840_Conversation_GetLine.cpp
+// FUNCTION: 0x0068D840
+void* Conversation::GetLine(void* out, unsigned int index)
+{
+    Gff4::StructReader root;
+    int buf[3];
+    reinterpret_cast<Gff4::ImageView*>(this)->GetRootStructReader(&root);
+    int* list = (int*)root.GetListPtrById(buf, 0x2ee2);
+    Gff4::GenericRef ref;
+    int ref2[4] = { list[1], list[2], 0, 0 };
+    char* item = (char*)list[0] + index * 8;
+    int v = *(int*)(item + 8);
+    ref.block = (Block*)ref2[0];
+    ref.unkC = *(unsigned short*)(item + 4);
+    ref.a = v;
+    ref.imageSize = ref2[1];
+    ref.GetStructReader((unsigned int*)out);
+    return out;
 }
 
 // From src/Conversation/0x0068D8A0_Conversation_IsLineNoVOIngame.cpp
@@ -117,6 +164,34 @@ bool Conversation::LeaveDialogueMode(bool endConversation)
     return true;
 }
 
+// From src/Conversation/0x007EEDC0_Conversation_RunAction.cpp
+// FUNCTION: 0x007EEDC0
+bool Conversation::RunAction(const wchar_t* script, int scriptParameter, const wchar_t* plotGuid, int plotFlag, unsigned char plotValue)
+{
+    g_clientExoApp->conversationParameter = scriptParameter;
+    unsigned char amb = ambient;
+    g_clientExoApp->conversationAmbient = amb;
+    bool result = true;
+    if (*script != L'\0') {
+        result = (g_pVirtualMachine->RunScript(const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(script)), ownerId, 1, -1) != 0) & 1;
+    }
+    if (*plotGuid != L'\0') {
+        CCPlayer* player = g_clientExoApp->player;
+        if (player != 0) {
+            CCParty* party = player->party;
+            if (party != 0) {
+                PlotManager* pm = party->plotManager;
+                if (pm != 0) {
+                    pm->SetPlotFlag(const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(plotGuid)), plotFlag, plotValue != 0, true, ownerId);
+                    return result;
+                }
+            }
+        }
+        return false;
+    }
+    return result;
+}
+
 // From src/Conversation/0x007EF090_Conversation_PlotConditionHolds.cpp
 // FUNCTION: 0x007EF090
 bool Conversation::PlotConditionHolds(void* plotGuid, int flag, bool expected)
@@ -133,6 +208,40 @@ bool Conversation::PlotConditionHolds(void* plotGuid, int flag, bool expected)
     return bVar3;
 }
 
+// From src/Conversation/0x007EF310_Conversation_Open.cpp
+// FUNCTION: 0x007EF310
+bool Conversation::Open(unsigned int ownerId, unsigned int otherId, void* dlgName)
+{
+    if (*(int*)((char*)dlgName + 0x14) == 0)
+        return false;
+    this->ownerId = ownerId;
+    passedLineCount = 0;
+    this->otherId = otherId;
+    name = *(ECBase::ECString*)dlgName;
+    if (reinterpret_cast<ECBase::ECString*>(this)->Find(L".dlg", 0) < 0)
+        name.append(L".dlg");
+    resourceHandle = Resources::Find(this, DAT_00af046c);
+    if (resourceHandle.resource != 0) {
+        unsigned int uVar2 = resourceHandle.Size();
+        void** d = &dlgData;
+        d[0] = resourceHandle.Data();
+        d[1] = (void*)uVar2;
+        return reinterpret_cast<Conversation*>(d)->HasConvHeader();
+    }
+    return false;
+}
+
+// From src/Conversation/0x007EF400_Conversation_FindParticipant.cpp
+// FUNCTION: 0x007EF400
+void* Conversation::FindParticipant(int participantId)
+{
+    for (unsigned int i = 0; i < participants.size(); ++i) {
+        if (participants[i].objectId == (unsigned int)participantId)
+            return &participants[i];
+    }
+    return 0;
+}
+
 // From src/Conversation/0x007EF4C0_Conversation_GetStartingListCount.cpp
 // FUNCTION: 0x007EF4C0
 unsigned int Conversation::GetStartingListCount()
@@ -147,6 +256,14 @@ unsigned int Conversation::GetStartingListCount()
         return *(unsigned int*)(list[1] + list[0]);
     }
     return 0;
+}
+
+// From src/Conversation/0x007EF520_Conversation_GetLineText.cpp
+// FUNCTION: 0x007EF520
+LocString Conversation::GetLineText(unsigned int line)
+{
+    int buf[4];
+    return reinterpret_cast<Gff4::StructReader*>(GetLine(buf, line))->GetLocalisedString(0x2fa9, LocString());
 }
 
 // From src/Conversation/0x007EF660_Conversation_IsLineAmbient.cpp
@@ -282,6 +399,16 @@ int Conversation::GetLineActionScriptParameter(unsigned int line)
     return 0;
 }
 
+// From src/Conversation/0x007EFC30_Conversation_LineHasCut.cpp
+// FUNCTION: 0x007EFC30
+bool Conversation::LineHasCut(int line)
+{
+    int local20[4];
+    int local10[4];
+    void* v = reinterpret_cast<Gff4::StructReader*>(GetLine(local10, line))->GetValueRefById(local20, 0x2fb3);
+    return *(int*)((char*)v + 8) != -1;
+}
+
 // From src/Conversation/0x007EFC70_Conversation_IsLineSkip.cpp
 // FUNCTION: 0x007EFC70
 bool Conversation::IsLineSkip(int line)
@@ -337,7 +464,6 @@ void* Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
     Gff4::StructReader* reader = (Gff4::StructReader*)(GetLine(local40, line));
     void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local30))->FindFieldById(0x30d4);
     reader->ReadList(local50, field);
-    // Expose the header method's hidden result buffer to retain its returned pointer.
     typedef Gff4::StructReader* (Gff4::ListReader::*GetStructElementOut)(void*, unsigned int);
     Gff4::StructReader* elem
         = (reinterpret_cast<Gff4::ListReader*>(local50)
@@ -376,6 +502,15 @@ int Conversation::GetLineCount()
         return *(int*)*p;
     }
     return 0;
+}
+
+// From src/Conversation/0x007F00F0_Conversation_GetLineLocString.cpp
+// FUNCTION: 0x007F00F0
+void* Conversation::GetLineLocString(void* out, unsigned int line)
+{
+    volatile int x = 0;
+    reinterpret_cast<Conversation*>(reinterpret_cast<char*>(this) + 0x20)->GetLineText(out, line);
+    return out;
 }
 
 // From src/Conversation/0x007F0120_Conversation_GetLineIcon.cpp
@@ -418,6 +553,45 @@ void* Conversation::GetLineSlideShowTexture(int lineIndex)
     return r->ReadStringPtr(field, &defaultValue);
 }
 
+// From src/Conversation/0x007F0210_Conversation_LineSpeaker.cpp
+// FUNCTION: 0x007F0210
+unsigned int Conversation::LineSpeaker(unsigned int lineIndex)
+{
+    int local48[4];
+    int local38[4];
+    void* defaultValue = &DAT_00adef14;
+    Gff4::StructReader* reader = (Gff4::StructReader*)(reinterpret_cast<Conversation*>(&dlgData)->GetLine(local48, lineIndex));
+    void* field = reinterpret_cast<Gff4::TemplateView*>(reader->GetTemplateView(local38))->FindFieldById(0x2faa);
+    const wchar_t* s = (const wchar_t*)reader->ReadStringPtr(field, &defaultValue);
+    unsigned int result;
+    {
+        result = (unsigned int)ResolveObjectTag(static_cast<const ECBase::ECString&>(s), ownerId, 0, 0, 0);
+    }
+    if (result == 0xffffffff)
+        return ownerId;
+    return result;
+}
+
+// From src/Conversation/0x007F02F0_Conversation_LineListener.cpp
+// FUNCTION: 0x007F02F0
+unsigned int Conversation::LineListener(unsigned int index)
+{
+    void* defaultValue = &DAT_00adef14;
+    int local48[4];
+    int local38[4];
+    Gff4::StructReader* reader = (Gff4::StructReader*)(reinterpret_cast<Conversation*>(&dlgData)->GetLine(local48, index));
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(local38))->FindFieldById(0x2fab);
+    const wchar_t* s = (const wchar_t*)reader->ReadStringPtr(field, &defaultValue);
+    unsigned int r;
+    {
+        r = (unsigned int)ResolveObjectTag(static_cast<const ECBase::ECString&>(s), ownerId, 0, 0, 0);
+    }
+    if (r == 0xffffffff) {
+        return otherId;
+    }
+    return r;
+}
+
 // From src/Conversation/0x007F03D0_Conversation_GetLineSpeakerTag.cpp
 // FUNCTION: 0x007F03D0
 void* Conversation::GetLineSpeakerTag(int lineIndex)
@@ -429,6 +603,43 @@ void* Conversation::GetLineSpeakerTag(int lineIndex)
         = (Gff4::StructReader*)(reinterpret_cast<Conversation*>(&dlgData)->GetLine(tmp1, lineIndex));
     void* field = ((Gff4::TemplateView*)line->GetTemplateView(tmp2))->FindFieldById(0x2faa);
     return line->ReadStringPtr(field, &defaultValue);
+}
+
+// From src/Conversation/0x007F0420_Conversation_RunLineConditionScript.cpp
+// FUNCTION: 0x007F0420
+bool Conversation::RunLineConditionScript(int line)
+{
+    Conversation* dlg = reinterpret_cast<Conversation*>(&dlgData);
+    int retValue;
+    int retType;
+    ECBase::ECString script((const wchar_t*)dlg->GetLineConditionScript(line));
+    bool result = false;
+    g_clientExoApp->conversationParameter = dlg->GetLineConditionScriptParameter(line);
+    bool ambient = ReadLineAmbientHelper(dlg, line) != 0;
+    g_clientExoApp->conversationAmbient = ambient;
+    if (script.size() == 0) {
+        return true;
+    }
+    ECBase::ECString* sp = &script;
+    int ret = g_pVirtualMachine->RunScript(sp, ownerId, 1, -1);
+    if (ret == 1) {
+        if (g_pVirtualMachine->GetReturnInteger(&retType, &retValue) != 0 && retType == 3) {
+            result = retValue != 0;
+        }
+    }
+    return result;
+}
+
+// From src/Conversation/0x007F0560_Conversation_RunLineAction.cpp
+// FUNCTION: 0x007F0560
+bool Conversation::RunLineAction(int line)
+{
+    Conversation* d = reinterpret_cast<Conversation*>(reinterpret_cast<char*>(this) + 0x20);
+    return RunAction((const wchar_t*)d->GetLineActionScript(line),
+                     d->GetLineActionScriptParameter(line),
+                     (const wchar_t*)d->GetLineActionPlotGuid(line),
+                     d->GetLineActionPlotFlag(line),
+                     d->GetLineActionPlotTest(line));
 }
 
 // From src/Conversation/0x007F05B0_Conversation_WasLineUsedThisConversation.cpp
@@ -447,6 +658,36 @@ bool Conversation::WasLineUsedThisConversation(int line)
     return false;
 }
 
+// From src/Conversation/0x007F0620_Conversation_ApplyLineActiveSwitches.cpp
+// FUNCTION: 0x007F0620
+void Conversation::ApplyLineActiveSwitches(int line, int phase)
+{
+    enum { ActivateOnStart = 1, ActivateOnEnd, DeactivateOnStart, DeactivateOnEnd };
+    Conversation* dlg = reinterpret_cast<Conversation*>(&dlgData);
+    unsigned int count = dlg->GetLineActiveCount(line);
+    unsigned int index = 0;
+    if (count > 0) {
+        do {
+            unsigned int id;
+            const ECBase::ECString& key = ECBase::ECString((const wchar_t*)dlg->GetLineActiveKeyTag(line, index));
+            id = (unsigned int)ResolveObjectTag(static_cast<const ECBase::ECString&>(key.c_str()), this->ownerId, 1, 0, 0);
+            if (id != 0xffffffff) {
+                CCCreature* creature = g_clientExoApp->GetCreatureById(id);
+                if (creature != 0) {
+                    int value = dlg->GetLineActiveValueTag(line, index);
+                    bool enable = false;
+                    if (phase == 0
+                            ? ((value == ActivateOnStart && (enable = true)) || (value == DeactivateOnStart && (_ReadWriteBarrier(), true)))
+                            : (phase == 1 && ((value == ActivateOnEnd && (enable = true)) || (value == DeactivateOnEnd && (_ReadWriteBarrier(), true))))) {
+                        if (enable) creature->SetActive(1);
+                        else creature->SetActive(0);
+                    }
+                }
+            }
+        } while (++index < count);
+    }
+}
+
 // From src/Conversation/0x007F0770_Conversation_MarkParticipantForRemoval.cpp
 // FUNCTION: 0x007F0770
 void Conversation::MarkParticipantForRemoval(unsigned int objectId)
@@ -457,6 +698,56 @@ void Conversation::MarkParticipantForRemoval(unsigned int objectId)
     }
 }
 
+// From src/Conversation/0x007F0790_Conversation_ReleaseParticipant.cpp
+// FUNCTION: 0x007F0790
+bool Conversation::ReleaseParticipant(unsigned int objectId)
+{
+    Participant* p = (Participant*)FindParticipant(objectId);
+    if (p != 0 && p->unk4 == 1) {
+        CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
+        if (obj != 0) {
+            CCCreature* host = obj->GetCreature();
+            if (host != 0 && p->unk10 > 0) {
+                ScriptVariableTable* sb = &host->scriptVariables;
+                if (sb != 0) {
+                    ScriptVariableKey key;
+                    key.table = 0;
+                    key.mode = 1;
+                    int v = sb->ForScript_GetLocalInt(&key);
+                    key.table = 0;
+                    key.mode = 1;
+                    sb->ForScript_SetLocalInt(&key, v | 1, 1, true);
+                    key.table = 0;
+                    key.mode = 3;
+                    sb->ForScript_SetLocalInt(&key, p->unk10, 1, true);
+                }
+            }
+        }
+        ReleaseObjectFromSceneByObjectId(objectId);
+        p->unkC = 0.0f;
+        p->unk8 = -1;
+        p->unk10 = -1;
+        p->unk4 = 0;
+        p->marked = 1;
+        return true;
+    }
+    return false;
+}
+
+// From src/Conversation/0x007F0870_Conversation_ReleaseAllParticipants.cpp
+// FUNCTION: 0x007F0870
+bool Conversation::ReleaseAllParticipants(bool onlyMarked)
+{
+    bool result = true;
+    for (unsigned i = 0; i < participants.size(); ++i) {
+        if (!onlyMarked || participants[i].marked) {
+            unsigned int id = participants[i].objectId;
+            result &= ReleaseParticipant(id);
+        }
+    }
+    return result;
+}
+
 // From src/Conversation/0x007F0930_Conversation_HasParticipant.cpp
 // FUNCTION: 0x007F0930
 bool Conversation::HasParticipant(unsigned int objectId)
@@ -464,6 +755,107 @@ bool Conversation::HasParticipant(unsigned int objectId)
     if (ending != 0)
         return false;
     return FindParticipant(objectId) != 0;
+}
+
+// From src/Conversation/0x007F0C80_Conversation_WasLineSeenInGame.cpp
+// FUNCTION: 0x007F0C80
+bool Conversation::WasLineSeenInGame(int line)
+{
+    unsigned int seen = 0;
+    int buf1[4];
+    int buf2[4];
+    int text[10];
+    Conversation* dlg = reinterpret_cast<Conversation*>(&dlgData);
+    int line_00 = line;
+    Gff4::StructReader* reader = (Gff4::StructReader*)(dlg->GetLine(buf1, line_00));
+    void* field = ((Gff4::TemplateView*)reader->GetTemplateView(buf2))->FindFieldById(0x2fae);
+    unsigned int r = reader->ReadDword(static_cast<unsigned int*>(field), &seen);
+    if (r == 2) {
+        CCParty* party = g_clientExoApp->GetParty();
+        if (party != 0) {
+            void* t = reinterpret_cast<Conversation*>(&dlgData)->GetLineText(text, line_00);
+            bool b = ContainsUInt(party->seenLines, *(unsigned int*)((char*)t + 4));
+            reinterpret_cast<ECBase::ECString*>((char*)text + 8)->~ECString();
+            return b;
+        }
+    }
+    return false;
+}
+
+// From src/Conversation/0x007F0D30_Conversation_IsLineAvailable.cpp
+// FUNCTION: 0x007F0D30
+bool Conversation::IsLineAvailable(unsigned int line)
+{
+    bool underLimit = passedLineCount < 1000u;
+    bool scriptOk = RunLineConditionScript(line);
+    ConversationFile* file = reinterpret_cast<ConversationFile*>(&dlgData);
+    bool holds = PlotConditionHolds(
+        const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(file->LineCondPlotGuid(line))),
+        file->LineCondPlotFlag(line),
+        file->LineCondPlotTest(line) != 0);
+    bool notSeen = !WasLineSeenInGame(line);
+    bool notUsed = !WasLineUsedThisConversation(line);
+    unsigned char combined = notUsed & notSeen & holds & scriptOk & underLimit;
+    underLimit = (combined & 1) != 0;
+    if (!underLimit) {
+        ECBase::ECString copy(*reinterpret_cast<Conversation*>(file)->GetLineText(line).GetText());
+    }
+    return underLimit;
+}
+
+// From src/Conversation/0x007F0F50_Conversation_Conversation.cpp
+// FUNCTION: 0x007F0F50
+Conversation::~Conversation()
+{
+    void** this_00 = &dlgData;
+    ending = true;
+    int* piVar1 = (int*)*this_00;
+    if (piVar1 && ((unsigned int*)this_00)[1] > 0x1c && *piVar1 == 0x20464647 &&
+        piVar1[1] == 0x302e3456 && piVar1[3] == 0x564e4f43 &&
+        piVar1[4] == 0x312e3056) {
+        ConversationFile* f = reinterpret_cast<ConversationFile*>(this_00);
+        RunAction(f->EndScript(), f->EndScriptParameter(), f->EndPlotGuid(), f->EndPlotFlag(), f->EndPlotTest());
+    }
+    ReleaseAllParticipants(false);
+    for (unsigned int i = 0; i < participants.size(); ++i) {
+        Participant* item = participants.GetOrDefault(i);
+        CCCreature* creature = g_clientExoApp->GetCreatureById(item->objectId);
+        if (creature) {
+            LookAt* look = creature->GetLookAt();
+            look->ClearEyeOffsetRotation();
+            look = creature->GetLookAt();
+            look->keepEyeOffsetRotation = 0;
+            creature->SetLookAtTarget(-1, 1);
+            creature->ResumeLookAt();
+        }
+    }
+    LeaveDialogueMode(false);
+}
+
+// From src/Conversation/0x007F12E0_Conversation_RemoveMarkedParticipants.cpp
+// FUNCTION: 0x007F12E0
+void Conversation::RemoveMarkedParticipants()
+{
+    ReleaseAllParticipants(true);
+    unsigned i = 0;
+    while (i < participants.size()) {
+        if (participants[i].marked) {
+            participants.RemoveAt(i);
+            --i;
+        }
+        ++i;
+    }
+}
+
+// From src/Conversation/0x007F1370_Conversation_RemoveParticipant.cpp
+// FUNCTION: 0x007F1370
+void Conversation::RemoveParticipant(unsigned int creatureId)
+{
+    ReleaseParticipant(creatureId);
+    for (unsigned int i = 0; i < participants.size(); ++i) {
+        if (participants[i].objectId == creatureId)
+            participants.RemoveAt(i);
+    }
 }
 
 // From src/Conversation/0x007F1640_Conversation_MarkLineUsedThisConversation.cpp
@@ -500,6 +892,70 @@ void Conversation::MarkLineSeenInGame(int line)
     }
 }
 
+// From src/Conversation/0x007F1910_Conversation_Advance.cpp
+// FUNCTION: 0x007F1910
+bool Conversation::Advance(int reply)
+{
+    for (;;) {
+        if (currentLine == -1) {
+            if (startLine == -1) {
+                return false;
+            }
+            currentLine = startLine;
+        }
+        ApplyLineActiveSwitches(currentLine, 1);
+        if (reply == -1) {
+            if (ambient == 0) {
+                reply = currentLine;
+                goto tail;
+            }
+            unsigned int count = reinterpret_cast<ConversationFile*>(&dlgData)->LineChildCount(currentLine);
+            unsigned int* lines = const_cast<unsigned int*>(reinterpret_cast<ConversationFile*>(&dlgData)->LineChildren(currentLine));
+            int r = FirstAvailableReply(count, lines);
+            if (r == -1) {
+                return false;
+            }
+            reply = r;
+            continue;
+        }
+        MarkLineSeenInGame(reply);
+        MarkLineUsedThisConversation(reply);
+        if (!RunLineAction(reply)) {
+            return false;
+        }
+        break;
+    }
+tail:
+    {
+        unsigned int count = reinterpret_cast<ConversationFile*>(&dlgData)->LineChildCount(reply);
+        unsigned int* lines = const_cast<unsigned int*>(reinterpret_cast<ConversationFile*>(&dlgData)->LineChildren(reply));
+        int avail = FirstAvailable(count, lines);
+        if (avail == -1) {
+            return false;
+        }
+        return PlayLine(avail);
+    }
+}
+
+// From src/Conversation/0x007F19E0_Conversation_AddParticipant.cpp
+// FUNCTION: 0x007F19E0
+void Conversation::AddParticipant(unsigned int objectId)
+{
+    void* found = FindParticipant(objectId);
+    if (found == 0) {
+        Participant v;
+        v.unk8 = -1;
+        v.unkC = 0.0f;
+        v.unk10 = -1;
+        v.unk4 = 0;
+        v.marked = 0;
+        v.objectId = objectId;
+        participants.push_back(v);
+    } else {
+        ((unsigned char*)found)[5] = 0;
+    }
+}
+
 // From src/Conversation/0x007F1E90_Conversation_BindParticipant.cpp
 // FUNCTION: 0x007F1E90
 bool Conversation::BindParticipant(unsigned int objectId)
@@ -518,22 +974,304 @@ bool Conversation::BindParticipant(unsigned int objectId)
     return true;
 }
 
-// From src/Conversation/0x0068D840_Conversation_GetLine.cpp
-// FUNCTION: 0x0068D840
-void* Conversation::GetLine(void* out, unsigned int index)
+// From src/Conversation/0x007F2210_Conversation_Start.cpp
+// FUNCTION: 0x007F2210
+bool Conversation::Start()
 {
-    Gff4::StructReader root;
-    int buf[3];
-    reinterpret_cast<Gff4::ImageView*>(this)->GetRootStructReader(&root);
-    int* list = (int*)root.GetListPtrById(buf, 0x2ee2);
-    int ref[4];
-    int ref2[4] = { list[1], list[2], 0, 0 };
-    char* item = (char*)list[0] + index * 8;
-    int v = *(int*)(item + 8);
-    ref[0] = ref2[0];
-    ref[3] = *(unsigned short*)(item + 4);
-    ref[2] = v;
-    ref[1] = ref2[1];
-    reinterpret_cast<Gff4::GenericRef*>(&ref[0])->GetStructReader(out);
-    return out;
+    Gff4::ImageView* image = reinterpret_cast<Gff4::ImageView*>(&dlgData);
+    void* dlg = *(void**)image;
+    if (dlg != 0 && ((unsigned int*)image)[1] > 0x1c && *(int*)dlg == 0x20464647 &&
+        ((int*)dlg)[1] == 0x302e3456 && ((int*)dlg)[3] == 0x564e4f43 &&
+        ((int*)dlg)[4] == 0x312e3056) {
+        if (startStrref != -1) {
+            struct {
+                int tmp[4];
+                int rootBuf[4];
+                int text[10];
+            } b;
+            image->GetRootStructReader(b.rootBuf);
+            int* p = (int*)reinterpret_cast<Gff4::StructReader*>(b.rootBuf)->GetListPtrById(b.tmp, 0x2ee2);
+            unsigned int* head = *(unsigned int**)p;
+            unsigned int count = head ? *head : 0;
+            unsigned int i = 0;
+            if (i < count) {
+                do {
+                    int* r = (int*)reinterpret_cast<Conversation*>(image)->GetLineText(b.text, i);
+                    bool eq = r[1] == startStrref;
+                    reinterpret_cast<ECBase::ECString*>(b.text + 2)->~ECString();
+                    if (eq) {
+                        startLine = i;
+                        break;
+                    }
+                    ++i;
+                } while (i < count);
+            }
+            if (startLine != -1) {
+                unsigned char flag = 0;
+                Gff4::StructReader* reader = reinterpret_cast<Gff4::StructReader*>(reinterpret_cast<Conversation*>(image)->GetLine(b.rootBuf, startLine));
+                void* field = ((Gff4::TemplateView*)reader->GetTemplateView(b.tmp))->FindFieldById(0x2faf);
+                unsigned char v = reader->ReadByte(field, &flag);
+                return v == 0;
+            }
+        } else {
+            int first = FirstAvailableStart();
+            if (first != -1 && PlayLine(first) && startLine != -1) {
+                return !reinterpret_cast<Conversation*>(image)->IsLineAmbient(startLine);
+            }
+        }
+    }
+    return false;
+}
+
+// From src/Conversation/0x007F2370_Conversation_PlayStartLine.cpp
+// FUNCTION: 0x007F2370
+bool Conversation::PlayStartLine()
+{
+    CCParty* party = g_clientExoApp->GetParty();
+    playerId = party->leader.Get();
+    AddParticipant(ownerId);
+    AddParticipant(playerId);
+    if (startLine != -1) {
+        if (Stub::ReturnFalse()) {
+            ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\CConversation.cpp", 0x23c, 0x2b,
+                L"RESREF: %ls STARTING_DIALOG: Starting on line %i", GetResRef().c_str(), startLine);
+        }
+        return PlayLine(startLine);
+    }
+    return false;
+}
+
+// From src/Conversation/0x007F2460_Conversation_BindObjectForScene.cpp
+// FUNCTION: 0x007F2460
+void Conversation::BindObjectForScene(CCObject* object)
+{
+    if (object != 0) {
+        object->SetActive(1);
+        object->SetVisible(true);
+        object->SaveLodState();
+        CCCreature* creature = object->GetCreature();
+        CCObject* other = object->AsPlaceable();
+        if (creature != 0) {
+            CClientExoApp* app = g_clientExoApp;
+            if (app != 0) {
+                CCModule* module = app->GetModule();
+                if (module != 0) {
+                    CScriptEvent* ev = new CScriptEvent();
+                    ev->type = 0x56;
+                    ev->creator = creature->CGameObject_data.Get();
+                    ev->SetObject(0, creature->CGameObject_data.Get());
+                    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* ma = &module->CGameObject_data;
+                    ev->target = ma->Get();
+                    unsigned int b = ma->Get();
+                    unsigned int c = creature->CGameObject_data.Get();
+                    AIMaster* ai = app->aiMaster;
+                    ai->DeliverNow(c, b, 10, ev);
+                }
+            }
+            creature->movementController.HardStop();
+            creature->movementController.enabled = false;
+            creature->GetLookAt()->ResetToNeutral();
+            creature->GetLookAt()->ClearEyeOffsetRotation();
+            creature->GetLookAt()->enabled = 0;
+            creature->DestroyPhysicsController();
+            creature->ForScript_ClearAllCommands(true, false);
+            AnimBase* anim = creature->GetAnimation();
+            if (anim != 0) {
+                anim->StopAll();
+            }
+            creature->StopAllSounds();
+            __declspec(align(16)) CAppearance saved;
+            {
+                CAppearance* ap = creature->appearance;
+                saved.CopyFrom(ap);
+            }
+            creature->HandleEquipAnimationEvent(5);
+            creature->HandleEquipAnimationEvent(6);
+            creature->SetCombatTrees(0);
+            {
+                CAppearance* ap = creature->appearance;
+                if (saved.IsDifferentFrom(ap)) {
+                    CAppearance* ap2 = creature->appearance;
+                    creature->SetAppearance(ap2, false, true, false);
+                }
+            }
+            creature->SnapshotAppearance();
+        }
+        if (other != 0) {
+            Graphics::IBaseObject* m = (Graphics::IBaseObject*)other->CCObject::GetModelObject();
+            Graphics::IAnimatable* n = m->AsAnimatable();
+            n->RemoveAllAnimationTrees();
+            other->ForScript_ClearAllCommands(true, false);
+        }
+    }
+}
+
+// From src/Conversation/0x007F27D0_Conversation_BindObjectForSceneByObjectId.cpp
+// FUNCTION: 0x007F27D0
+void Conversation::BindObjectForSceneByObjectId(unsigned int objectId)
+{
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
+    if (obj != 0) {
+        CCObject* r = (CCObject*)obj->vf18();
+        if (r != 0) {
+            BindObjectForScene(r);
+        }
+    }
+}
+
+// From src/Conversation/0x007F2800_Conversation_ReleaseObjectFromScene.cpp
+// FUNCTION: 0x007F2800
+void __cdecl Conversation::ReleaseObjectFromScene(CCObject* param_1)
+{
+    if (param_1 == 0) return;
+    param_1->RestoreLodState();
+    CCCreature* creature = param_1->GetCreature();
+    CCPlaceable* placeable = param_1->AsPlaceable();
+    if (creature == 0 && placeable == 0) return;
+    AnimBase* anim = static_cast<SEffectsHolder*>(param_1)->GetAnimation();
+    if (anim != 0) {
+        if (creature != 0) {
+            creature->RebuildAppearanceFromEquipment();
+            if (g_clientExoApp->GetControlledCreatureArea() != 0) {
+                int inPool = g_clientExoApp->GetParty()->IsInPartyPool(creature->CGameObject_data.Get());
+                Math::Vector4f pos;
+                if (inPool) {
+                    pos.x = 0.0f; pos.y = 0.0f; pos.z = 0.0f;
+                    CClientExoApp* app = g_clientExoApp;
+                    int r = app->GetControlledCreatureArea()->GetSafeLocation(&creature->position, 20.0f, creature->Movement(), 1, &pos, true, 0, 0.0f);
+                    if (r == 1) creature->SetPosition(&pos, false);
+                } else {
+                    pos.x = creature->position.x;
+                    pos.y = creature->position.y;
+                    pos.z = creature->position.z;
+                    creature->SnapToGround(&pos.x);
+                    creature->SetPosition(&pos, false);
+                }
+            }
+            if (&param_1->scriptVariables != 0) {
+                CCParty* party = g_clientExoApp->GetParty();
+                int bits = GetLocalIntHelper(&param_1->scriptVariables, 1);
+                bool sendIt = false;
+                if (bits & 1) {
+                    if (party == 0 || !party->IsInPartyPool(creature->CGameObject_data.Get())) sendIt = true;
+                }
+                if (sendIt) {
+                    SendAmbientContinue(creature);
+                } else {
+                    anim->SetCurrentAnimation(1, 1.0f, 2.5f, 0.0f,
+                        const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(L"")),
+                        const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(L"")),
+                        true);
+                }
+                anim->ReapplyCurrentAnimation();
+                AnimBase* ab = static_cast<SEffectsHolder*>(creature)->GetAnimation();
+                ab->SetModelVisibleFlag();
+                Graphics::IAnimatable* mp = ((Graphics::IBaseObject*)creature->CCObject::GetModelObject())->AsAnimatable();
+                mp->UpdateAnimationNow();
+            }
+        }
+        anim->SetPosition(&param_1->position);
+        anim->SetFacingFromDirection((Vector3*)&param_1->orientation, true);
+    }
+    if (creature != 0) {
+        creature->movementController.enabled = true;
+        creature->movementController.HardStop();
+        creature->GetLookAt()->ResetToNeutral();
+        creature->GetLookAt()->ClearEyeOffsetRotation();
+        LookAt* l = creature->GetLookAt();
+        l->enabled = 1;
+        creature->GetLookAt()->SetTurnSpeedMultiplier(1.0f);
+        creature->ResumeLookAt();
+        creature->CreatePhysicsController(-1.0f, -1.0f);
+        creature->objectTimer->Update();
+        bool playPause = creature->ApplySpawnDead();
+        creature->ReplayEffectAnimation(playPause);
+        creature->UpdateLightSubsetIndex();
+    }
+    if (placeable != 0) {
+        AnimBase* ab = static_cast<SEffectsHolder*>(placeable)->GetAnimation();
+        ab->StopAll();
+        placeable->objectTimer->Update();
+        placeable->SnapToCurrentState();
+    }
+}
+
+// From src/Conversation/0x007F2B70_Conversation_BuildVoiceOverName.cpp
+// FUNCTION: 0x007F2B70
+void Conversation::BuildVoiceOverName(int lineStrref, const ECBase::ECString& bankName,
+                                      ECBase::ECString* outEventPath, ECBase::ECString* outLineName)
+{
+    ECBase::ECString base;
+    ECBase::ECString::Format(&base, L"%ls/VO/%ld", bankName.c_str(), lineStrref);
+
+    CCCreature* creature;
+    bool female = g_clientExoApp &&
+        (creature = g_clientExoApp->GetCreatureById(GetPartyLeader(g_clientExoApp->GetParty())->Get())) &&
+        creature->GetGender() == 2 && SoundManager::Get()->EventExists(const_cast<ECBase::ECString*>(&static_cast<const ECBase::ECString&>(base + L"_f")));
+
+    const wchar_t* suffix = female ? L"_f" : L"_m";
+    if (outEventPath)
+        *outEventPath = base + suffix;
+    if (outLineName)
+        *outLineName = ECBase::ECString((unsigned long)lineStrref, (const wchar_t*)0) + suffix;
+}
+
+// From src/Conversation/0x007F2D50_Conversation_ReleaseObjectFromSceneByObjectId.cpp
+// FUNCTION: 0x007F2D50
+void Conversation::ReleaseObjectFromSceneByObjectId(int objectId)
+{
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
+    if (obj != 0) {
+        int r = obj->vf18();
+        if (r != 0) {
+            ReleaseObjectFromScene((CCObject*)r);
+            return;
+        }
+    }
+}
+
+// From src/Conversation/0x007F2D80_Conversation_ResolveObjectTag.cpp
+// FUNCTION: 0x007F2D80
+int __cdecl Conversation::ResolveObjectTag(ECBase::ECString* tag, int ownerId, int includeInactive, int index, unsigned char* foundFlag)
+{
+    if (tag->operator==(L"OWNER")) return ownerId;
+    if (tag->operator==(L"PLAYER")) {
+        CCParty* party = g_clientExoApp->GetParty();
+        return party->leader.Get();
+    }
+    unsigned length = tag->length();
+    _ReadBarrier();
+    if (length > 9 && tag->StartsWith(L"HENCH", 5)) {
+        CCParty* party = g_clientExoApp->GetParty();
+        ECBase::ECDynArray<unsigned int> list(party->activePartyIds);
+        typedef unsigned short (ECBase::ECString::BaseString::*AtByVal)(unsigned int);
+        typedef ECBase::ECString::BaseString::reference (ECBase::ECString::BaseString::*AtRef)(ECBase::ECString::BaseString::size_type);
+        if ((tag->*reinterpret_cast<AtByVal>(static_cast<AtRef>(&ECBase::ECString::BaseString::operator[])))(5) == L':') {
+            ECBase::ECString name = tag->CheckedSubstring(6, 0xffffffff);
+            for (unsigned int i = 1; i < list.size(); ++i) {
+                CCObject* obj = g_clientExoApp->GetObjectById(list[i]);
+                if (obj != 0 && obj->tagText.operator==(name)) {
+                    int found = *(unsigned int*)list.At(i);
+                    return found;
+                }
+            }
+        } else {
+            if (index == 0) {
+                index = tag->CheckedSubstring(9, 0xffffffff).WideToLongSigned();
+            }
+            if (list.size() > (unsigned int)index) {
+                int v = *(unsigned int*)list.At(index);
+                return v == ownerId ? -1 : v;
+            }
+        }
+    } else {
+        CCCreature* obj = g_clientExoApp->GetCreatureById(ownerId);
+        if (obj == 0) {
+            CCParty* party = g_clientExoApp->GetParty();
+            unsigned int leader = party->leader.Get();
+            obj = g_clientExoApp->GetCreatureById(leader);
+        }
+        if (obj) return obj->FindNearestByTag(tag, includeInactive, 0.0f, foundFlag);
+    }
+    return -1;
 }

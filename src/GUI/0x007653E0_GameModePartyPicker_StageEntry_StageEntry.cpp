@@ -1,10 +1,6 @@
 // Candidate for 0x007653E0 GameModePartyPicker::StageEntry::~StageEntry.
 
-class VfxManager {
-public:
-    void Remove(int handle, int flag);
-    static VfxManager* __cdecl Get();
-};
+#include "VfxManager.h"
 
 namespace GameModePartyPicker {
 class StageEntry {

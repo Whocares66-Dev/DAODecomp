@@ -1,3 +1,8 @@
+#include "GUI/GUIScene.h"
+#include "GUI/GUICutscene.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "SmartData/ObserverNotification.h"
@@ -18,28 +23,8 @@
 #undef wstring
 #include "StdWString.h"
 
-namespace SmartData {
- 
 
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup, InternalStorage, ObserverNotification> ObjectAttribute;
-class SmartObject : public Messages::MessageObserver, public ObjectAttribute {
-public: virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~SmartObject();
-};
-}
-namespace GUI {
-class GUIScene : public SmartData::SmartObject {
-public:
- GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
- virtual void OnShow(); virtual void Close(); virtual void Hide();
- virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~GUIScene(); virtual void OnNotify(void*);
- int pad[(0xc0 - 0x24) / 4];
-};
-class GUICutscene : public GUIScene {
-public:
- GUICutscene();
- virtual Messages::ClassInfo* GetClassInfo(); virtual Messages::MessageObserver* Clone(); virtual int RegisterClass(); virtual ~GUICutscene();
-};
-}
+
 
 // FUNCTION: 0x007334C0
 GUI::GUICutscene::GUICutscene()

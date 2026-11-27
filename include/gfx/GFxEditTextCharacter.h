@@ -19,29 +19,62 @@ public:
     class TextDocumentListener : public GFxTextDocView::DocumentListener
     {
     public:
-        UInt8 pad_0014[4];  // written (zero) by the GFxEditTextCharacter constructor at +0xE8
+        TextDocumentListener(); // 0x00920870
 
         void FUN_00927F90(GFxTextDocView& view);  // 0x00927F90
         virtual void View_OnMaxScrollChanged(GFxTextDocView& view);  // 0x009281F0
     };
 
+    enum
+    {
+        Flags_AutoSize            = 0x1,
+        Flags_Html                = 0x2,
+        Flags_Password            = 0x4,
+        Flags_NoTranslate         = 0x8,
+        Flags_CondenseWhite       = 0x10,
+        Flags_HandCursor          = 0x20,
+        Flags_NextFrame           = 0x40,
+        Flags_MouseWheelEnabled   = 0x80,
+        Flags_UseRichClipboard    = 0x100,
+        Flags_AlwaysShowSelection = 0x200,
+        Flags_NoAutoSelection     = 0x400,
+        Flags_IMEDisabled         = 0x800
+    };
+
     GFxEditTextCharacterDef* pDef;      // +0x98 constructor argument; its +0x4C/+0x50/+0x54 are read in the constructor
     GPtr<GFxTextDocView> pDocument;     // +0x9C zeroed, then the document view (new 0x150, ctor 0x00998530) is stored
     GFxResourceBinding* pBinding;       // +0xA0 address of a member (+0x1C of the binding movie def) stored by the ctor
-    UInt32 Alignment;                   // +0xA4 from pDef+0x54
+    GFxEditTextCharacterDef::alignment Alignment; // +0xA4 from pDef+0x54
     GColor BackgroundColor;             // +0xA8
     GColor BorderColor;                 // +0xAC
     GASString VariableName;             // +0xB0 string-table entry (ctor 0x009803E0, refcount at +0xC incremented)
-    UInt8 pad_00B4[0x10];               // +0xB4 byte zeroed by the ctor; 0xB4..0xC4
+    GASValue VariableVal;               // +0xB4..+0xC3 (16 bytes)
     UInt16 Flags;                       // +0xC4 bit tests and or/and masks 0x01..0x2000
     UInt8 pad_00C6[2];
-    UInt8 pad_00C8[4];                  // +0xC8 4-byte object: ctor 0x0090F280 stores vftable 0x00C16D9C
-    UInt32 pad_00CC;                    // +0xCC zeroed by the ctor
-    bool pad_00D0;                      // +0xD0 set true by the ctor
+    GFxString unkC8;                    // +0xC8 4-byte GFxString (ctor 0x0090F280)
+    UInt32 unkCC;                       // +0xCC zeroed by the ctor
+    bool unkD0;                         // +0xD0 set true by the ctor
     UInt8 pad_00D1[3];
-    TextDocumentListener TextDocListener;   // +0xD4
+    TextDocumentListener TextDocListener;   // +0xD4..+0xE7 (0x14 bytes)
+    void* pShadow;                      // +0xE8 zeroed by the ctor
     GPtr<GASTextFieldObject> ASTextFieldObj;  // +0xEC new 0x3C object (ctor 0x00929900) stored with release of the old
-    void* pad_00F0;                     // +0xF0 zeroed by the ctor; lazily allocated pointer
+    void* pImageDescAssoc;              // +0xF0 zeroed by the ctor; lazily allocated pointer
+
+    GFxEditTextCharacter(GFxEditTextCharacterDef* def, GFxMovieDefImpl* pbindingDefImpl,
+                         GFxASCharacter* parent, GFxResourceId id); // 0x0092A0B0
+
+    void SetHtml(bool v = true) { (v) ? Flags |= Flags_Html : Flags &= (~Flags_Html); }
+    bool IsHtml() const { return (Flags & Flags_Html) != 0; }
+    void SetPassword(bool v = true) { (v) ? Flags |= Flags_Password : Flags &= (~Flags_Password); }
+    bool IsPassword() const { return (Flags & Flags_Password) != 0; }
+    void SetMouseWheelEnabled(bool v = true) { (v) ? Flags |= Flags_MouseWheelEnabled : Flags &= (~Flags_MouseWheelEnabled); }
+    bool IsReadOnly() const { return (pDocument->GetEditorKit()) ? pDocument->GetEditorKit()->IsReadOnly() : pDef->IsReadOnly(); }
+
+    GFxTextEditorKit* CreateEditorKit();  // 0x00920760
+    void SetInitialFormatsAsDefault();    // 0x009267E0
+    void SetTextValue(const char* pnewText, bool html); // 0x00928BB0
+    void UpdateVariable();                // 0x00920A60
+    void UpdateTextFromVariable();        // 0x00929B70
 
     virtual GASObject* GetASObject();  // 0x0092AC70
     virtual GASObject* GetASObject() const;  // 0x0092AC70

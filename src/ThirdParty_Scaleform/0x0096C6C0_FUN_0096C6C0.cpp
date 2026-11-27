@@ -1,8 +1,5 @@
 // Destructs the sprite definition; when bit 0 of the flag argument is set, frees the object through GMemory.
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
+#include "gfx/GMemory.h"
 
 class GFxSpriteDef {
 public:

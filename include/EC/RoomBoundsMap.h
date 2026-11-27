@@ -21,6 +21,7 @@ class RoomBoundsMap : public std::map<int, RoomBounds> {
 public:
     RoomBoundsMap(RoomBounds value);
     ~RoomBoundsMap();
+    bool insert(const int& key, const RoomBounds& value);  // 0x005D1100
     int key;                  // +0x0C, not written by the constructor
     RoomBounds defaultValue;  // +0x10
 };

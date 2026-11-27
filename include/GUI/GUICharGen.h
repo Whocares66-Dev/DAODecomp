@@ -12,7 +12,7 @@
 #include "GUI/GUICharGenBase.h"
 #include "GUI/IPaperdollLister.h"
 #include <stddef.h>
-class IUnk150; class ImportHeroMessage;
+class ImportHeroMessage;
 class CharGenResetCreatureMessage;
 class CharGenSaveInfoMessage;
 class CharGenSelectAppearanceAndSoundSetMessage;
@@ -27,9 +27,11 @@ class CharGenStartMessage;
 class CharGenUpdateBeardMessage;
 class CharGenUploadInfoMessage;
 class UpdateHeroAppearanceMessage;
+namespace SmartData { class TokenStringObserver; }
 namespace GUI { template<class T> class AppearanceSlider; class AppearanceSliderGroup; class GUIPaperdoll; }
 namespace Messages { class CharGenUpdateBeardMessage; class ClassInfo; }
 
+namespace SmartData { class TokenStringObserver; }
 namespace GUI {
 class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister {
 public:
@@ -51,7 +53,7 @@ public:
         int unk34;  // +0x34
         int unk38;  // +0x38
         int unk3C;  // +0x3C
-        unsigned char unk40;  // +0x40
+        bool unk40;  // +0x40
         char pad_0041[0x3];  // +0x41
         float unk44;  // +0x44
         float unk48;  // +0x48
@@ -65,11 +67,12 @@ public:
     virtual ~GUICharGen();  // override slot 4, 0x0073A680
     virtual void OnShow();  // override slot 5, 0x007354D0
     virtual void Close();  // override slot 6, 0x007355D0
-    // IPaperdollLister slot 1 override OnPaperdollChanged, 0x00738860 (IPaperdollLister.h names that slot _purecall; not declared)
+    virtual void _purecall();  // IPaperdollLister slot 1 override (OnPaperdollChanged)
     void AddAppearanceSlider(int sliderId, int group, void* sliderDefs);  // 0x00739B10
     GUICharGen(const GUICharGen& other);  // 0x007399D0
     GUICharGen();  // 0x0073B460
     bool HandleMessage_CharGenResetCreatureMessage(void* msg);  // 0x00738410
+    bool HandleMessage_CharGenSaveInfoMessage(void* msg);  // 0x007371C0
     bool HandleMessage_CharGenSelectAppearanceAndSoundSetMessage(int* msg);  // 0x00736E10
     bool HandleMessage_CharGenSelectBackgroundMessage(int* msg);  // 0x00736C80
     bool HandleMessage_CharGenSelectClassMessage(int* msg);  // 0x007369F0
@@ -108,7 +111,7 @@ public:
     int unk114;  // +0x114
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSliderGroup*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr118;  // +0x118
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSlider<float>*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr134;  // +0x134
-    IUnk150* unk150;  // +0x150
+    SmartData::TokenStringObserver* unk150;  // +0x150
 
     // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).
 public:

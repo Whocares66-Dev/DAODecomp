@@ -1,3 +1,4 @@
+#include "Fesl/Debug.h"
 #include <stdlib.h>
 struct FeslObject;
 struct FeslResult;
@@ -12,7 +13,7 @@ extern int DAT_00C1D9E4, DAT_00C1D9E8;
 extern char DAT_00C1D9FC, DAT_00C1D9FD;
 extern FeslObject* DAT_00C1DA08;
 void FUN_0041CDD0(); void FUN_0041CDE0();
-namespace Fesl { struct Debug { static void Init(); }; }
+
 void FUN_00427E20(); void* FUN_00430B10(); int FUN_00435AA0(int, int);
 // Initializes Fesl services and checks the supplied object's configuration.
 // FUNCTION: 0x004310B0

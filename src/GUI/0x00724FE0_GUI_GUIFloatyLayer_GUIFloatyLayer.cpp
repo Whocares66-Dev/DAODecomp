@@ -1,3 +1,6 @@
+#include "GUI/GUIScene.h"
+#include "GUI/GUIFloatyLayer.h"
+#include "SmartData/Attribute.h"
 #include <vector>
 #include "Messages/Observer.h"  // verified class header (tools/adopt.py)
 #include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
@@ -6,45 +9,9 @@
 #include "ECBase/ECHashMap.h"
 
 
-namespace SmartData {
-class IAttribute; class NamedMemberLookup; class InternalStorage; class ObserverNotification;
-template<class T, class N, class S, class O> class Attribute {
-public:
-    virtual void* FindMember();
-    virtual ~Attribute() {}
-};
 
-class AttrBase2 {
-public:
-    virtual ~AttrBase2() {}
-};
-}
 
-namespace GUI {
 
-class GUIScene : public Messages::MessageReceiver, public Messages::Observer,
-                 public SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, ECBase::ECHashParams<unsigned int> >, SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>, public SmartData::AttrBase2 {
-public:
-    GUIScene(const ECBase::ECString& name, const ECBase::ECString& filename, int layer, unsigned int b, unsigned int flags);
-    virtual void OnShow();
-    virtual void OnNotify(void* message);
-    virtual void Close();
-    virtual void Hide();
-    virtual ~GUIScene();
-    int pad[0x26];
-};
-
-class GUIFloatyLayer : public GUIScene {
-public:
-    GUIFloatyLayer();
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual Messages::MessageReceiver* Clone();
-    virtual int RegisterClass();
-    virtual ~GUIFloatyLayer();
-    virtual void OnShow();
-};
-
-}
 
 // FUNCTION: 0x00724FE0
 GUI::GUIFloatyLayer::GUIFloatyLayer()

@@ -54,19 +54,19 @@ public:
     void RegisterHandler_WorldMapPreTransitionMessage();  // 0x007011C0
     void RegisterHandler_WorldMapSwapMapsMessage();     // 0x007014A0
     void ResolveMapConnections();               // 0x00700E60
-    void StartTravelling(const std::wstring& area, const std::wstring& waypoint, void* startPin);  // 0x00700990
+    void StartTravelling(const ECBase::ECString& area, const ECBase::ECString& waypoint, void* startPin);  // 0x00700990
     void SwapMaps();                            // 0x00700E00
     void WriteToSave(Gff4::BlockRef* saveStruct);  // 0x00700FE0
 
-    std::vector<MapObject*> maps;               // +0x58
+    ECBase::ECDynArray<MapObject*> maps;        // +0x58
     SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup> primaryMap;    // +0x68
     SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup> secondaryMap;  // +0x78
     SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup> fadeMap;       // +0x88
     SmartData::Attribute<unsigned int> guiStatus;        // +0x98
     SmartData::Attribute<unsigned int> guiTravelStatus;  // +0xA8
     SmartData::Attribute<unsigned int> lastClickedPinIndex;  // +0xB8
-    std::wstring encounterArea;                 // +0xC8
-    std::wstring encounterWaypoint;             // +0xE4
+    ECBase::ECString encounterArea;             // +0xC8
+    ECBase::ECString encounterWaypoint;         // +0xE4
     bool transitionBegun;                        // +0x100
 
     // Overloads the handler templates are named by (Messages/Private/MemberFunctionMessageHandler.h).

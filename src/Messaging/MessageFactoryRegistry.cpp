@@ -245,6 +245,7 @@
 #include "AutoLevelUpMessage.h"
 #include "LoadSeededCharactersMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include <hash_map>
 
 namespace GUI {
 class BeginAccountCreationFlowMessage {
@@ -253,6 +254,7 @@ public:
 };
 }
 
+
 namespace GUI {
 class UpdateLanguageSelectionMessage {
 public:
@@ -260,12 +262,14 @@ public:
 };
 }
 
+
 namespace GUI {
 class DoCreateAccountMessage {
 public:
     static void* Create();
 };
 }
+
 
 namespace GUI {
 class GUICursorLeftButtonDblClickMessage {
@@ -275,9 +279,36 @@ public:
 }
 
 
+namespace GUI {
+struct SharedMapEntry { int a; int b; int c; };
+}
+
+
+namespace Messages {
+typedef void* (__cdecl* Creator)();
+}
+
+
+namespace Messages {
+class MessageFactory {
+public:
+    void* CreateByHash(unsigned int hash);
+private:
+    stdext::hash_map<unsigned int, Creator> creators;
+};
+}
+
+
 // From src/Messaging/0x00489290_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
 template void MessageFactoryRegistry::RegisterText<ReConnectMessage>(const ECBase::ECString& name);
+
+// FUNCTION: 0x00489BC0
+MessageFactoryRegistry* MessageFactoryRegistry::Get()
+{
+    static stdext::hash_map<unsigned int, GUI::SharedMapEntry> s_instance;
+    return (MessageFactoryRegistry*)(&s_instance);
+}
 
 // From src/Messaging/0x004B4700_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x004B4700 MessageFactoryRegistry::RegisterText<RefreshBalanceAndEntitlementsMessage>
@@ -314,6 +345,18 @@ template void MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>(const EC
 // From src/Messaging/0x004B4D00_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
 template void MessageFactoryRegistry::RegisterText<UpdateGameMessage>(const ECBase::ECString& name);
+
+namespace Messages {
+// FUNCTION: 0x004D22B0
+void* MessageFactory::CreateByHash(unsigned int hash)
+{
+    stdext::hash_map<unsigned int, Creator>::iterator it = creators.find(hash);
+    if (it != creators.end()) {
+        return it->second();
+    }
+    return 0;
+}
+}
 
 // From src/Messaging/0x00525EF0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00525EF0 MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>

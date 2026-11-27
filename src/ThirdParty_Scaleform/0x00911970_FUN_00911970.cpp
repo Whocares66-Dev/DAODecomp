@@ -1,6 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 
-struct GMemory { static void __stdcall Free(void* ptr); };
 
 struct RCNode { int unk0; int unk4; volatile LONG refCount; };
 

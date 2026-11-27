@@ -2,6 +2,9 @@
 #include "ItemPossessor.h"
 #include "ItemMove.h"
 #include "CCItem.h"
+#include "CClientExoApp.h"
+#include "Stub.h"
+#include <new>
 
 extern unsigned int g_inventoryFlags;
 
@@ -12,14 +15,7 @@ public:
 
 };
 
-#include "CClientExoApp.h"
-
-
-
-#include "Stub.h"
-
-
-
+#define LOCSTRING_DTOR
 
 // From src/Game/0x00763020_ItemPossessor_ItemPossessor.cpp
 // FUNCTION: 0x00763020
@@ -30,6 +26,13 @@ ItemPossessor::ItemPossessor()
 // From src/Game/0x00763030_ItemPossessor_ItemPossessor.cpp
 // FUNCTION: 0x00763030
 ItemPossessor::~ItemPossessor() {}
+
+// FUNCTION: 0x00763040
+ItemMove ItemPossessor::RemoveItemFromItsLocation(void* item, int count) throw()
+{
+    void* volatile local = 0;
+    return ItemLocation::RemoveItemFromItsLocation((CCItem*)item, count);
+}
 
 // From src/Game/0x00763070_ItemPossessor_TakeItemsByTag.cpp
 // FUNCTION: 0x00763070
@@ -169,4 +172,3 @@ ItemMove ItemPossessor::MoveAllItemsIn(unsigned int sourceId)
     }
     return result;
 }
-

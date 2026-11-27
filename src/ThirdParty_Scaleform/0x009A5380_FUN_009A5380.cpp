@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <new>
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 template<class T> class GRefCountBase { public: virtual ~GRefCountBase() throw(); int pad[3]; };
@@ -16,7 +17,6 @@ public:
     GASBitmapData(int) throw(); virtual ~GASBitmapData() throw();
     void FUN_009A4F00(int) throw();
 };
-struct GMemory { static void* __stdcall Alloc(unsigned int size); };
 struct Slot { void* fn0; void (__fastcall *fn1)(void*, int); };
 struct Raw { int a; int w4; Slot* w8; };
 struct Registry { void FUN_00984200(Raw* obj); };

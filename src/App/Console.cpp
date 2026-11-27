@@ -1,11 +1,18 @@
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "Inventory.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+
+#include "ECBase/ECString.h"
 #include "Console/Console.h"
 #include "Console/IConsole.h"
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"
+#include "Multithreading/Mutex.h"
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 #include "Map.h"
+#include "WideStringStream.h"
+#include "Console/ConsoleFunc.h"
+#include <vector>
+#include <string>
 
 static __forceinline const wchar_t& CharAtSafe(const ECBase::ECString& s, unsigned int pos)
 {
@@ -16,17 +23,53 @@ static __forceinline const wchar_t& CharAtSafe(const ECBase::ECString& s, unsign
 
 extern int DAT_00B190A4;
 
-namespace Console
-{
+namespace Console {
 extern float s_lineFadeSeconds;
 }
 
-namespace Multithreading
-{
 
+static __forceinline void CallPrintAt(Console::Console* self, const ECBase::ECString& text, int row, int fromBottom, float seconds)
+{
+    self->PrintAt(const_cast<ECBase::ECString*>(&text), row, fromBottom, seconds);
 }
 
-// From src/App/0x00840B30_Console_Console_ClearInput.cpp
+#define throw(...)
+
+#undef throw
+
+namespace ECResMan {
+void __cdecl ReloadChangedResources(bool flag);
+}
+
+
+namespace Console {
+// FUNCTION: 0x00616A90
+void* __cdecl Command_RefreshModuleResources()
+{
+    ECResMan::ReloadChangedResources(false);
+    return (void*)L"Module Resources Refreshed";
+}
+}
+
+namespace Console {
+// FUNCTION: 0x00616C70
+unsigned short* __cdecl AddRecipe(unsigned short* args)
+{
+    static ECBase::ECString s_result;
+    ((ECBase::ECString&)s_result).Assign(L"AddRecipe [recipe ID]");
+    ECBase::ECString line((const wchar_t*)args);
+    int recipe = ((ECBase::ECString*)&line)->WideToLongSigned();
+    if (line != (const wchar_t*)0) {
+        CCParty* party = g_clientExoApp->GetParty();
+        if (party != 0 && party->inventory != 0) {
+            party->inventory->LearnRecipe(recipe);
+            ECBase::ECString::Format(&s_result, L"Added recipe %d", recipe);
+        }
+    }
+    unsigned short* r = (unsigned short*)s_result.c_str();
+    return r;
+}
+}
 
 // FUNCTION: 0x00840B30
 void Console::Console::ClearInput()
@@ -55,19 +98,21 @@ void Console::Console::SetDisabled(bool disabled)
     unk138 = disabled;
 }
 
-// From src/App/0x00844120_Console_Console_vfunction14.cpp
-// FUNCTION: 0x00844120
-void Console::Console::vfunction14(int value)
+// FUNCTION: 0x00840DB0
+const ECBase::ECString& Console::Console::ExecuteStream(WideStringStream* stream, bool quiet)
 {
-    this->unk13C = value;
-}
-
-// From src/App/0x008445D0_Console_Console_Get.cpp
-// FUNCTION: 0x008445D0
-void* Console::Console::Get()
-{
-    static ::Console::Console s_instance;
-    return &s_instance;
+    ECBase::ECString line;
+    unsigned int lineNum = 3;
+    while (!stream->AtEnd()) {
+        stream->GetLine(line);
+        s_result = (line + L": ") + ExecuteCommand(line.c_str(), quiet);
+        if (!quiet) {
+            CallPrintAt(this, s_result.c_str(), (unsigned short)lineNum, 0, s_lineDuration);
+        }
+        ++lineNum;
+    }
+    s_result.Assign(L"Executed stream");
+    return s_result;
 }
 
 // From src/App/0x00841160_Console_Console_PrintQueuedLines.cpp
@@ -89,30 +134,6 @@ void Console::Console::PrintQueuedLines()
             i = i + 1;
         } while (i < count);
     }
-    unk140 = 0;
-}
-
-// From src/App/0x00843F90_Console_Console_Console.cpp
-// FUNCTION: 0x00843F90
-Console::Console::Console()
-    : nameMap(0)
-    , unk58(0)
-    , unk68(0)
-    , unk80(ECBase::ECString())
-    , unkAC(0)
-    , unkBC(0)
-    , unkCC(0)
-    , unkDC(0)
-    , unk118(true, 0)
-{
-    unkEC = 0;
-    unkEE = 0;
-    unkED = 0;
-    unkF0 = 0;
-    unkF4 = 0;
-    unk138 = 0;
-    unk114 = 0;
-    unk13C = 0;
     unk140 = 0;
 }
 
@@ -150,4 +171,74 @@ void Console::Console::ExtendToCommonPrefix()
         }
         ++pos;
     } while (more);
+}
+
+// FUNCTION: 0x00843AF0
+void* Console::Console::GetMatchingNames(void* prefix)
+{
+    Console* self = this;
+    int count;
+    FindMatchingFunctions((ECBase::ECString *)(prefix));
+    unkCC.Clear(false);
+    count = self->unkDC.size();
+    for (unsigned i = 0; (int)i < count; ++i) {
+        ConsoleFunc** p = (ConsoleFunc**)self->unkDC.GetOrDefault(i);
+        const ECBase::ECString& value = (*p)->vf0C();
+        unkCC.push_back(value);
+    }
+    return &unkCC;
+}
+
+// FUNCTION: 0x00843DF0
+void Console::Console::SetOpen(unsigned char open)
+{
+    unkEC = open;
+    if (open == 1) {
+        ClearInput();
+        unkEE = 0;
+        unkF4 = (int)unkBC.size();
+        return;
+    }
+    if (unkF8.size() > 0) {
+        unkBC.push_back(unkF8);
+    }
+}
+
+// From src/App/0x00843F90_Console_Console_Console.cpp
+// FUNCTION: 0x00843F90
+Console::Console::Console()
+    : nameMap(0)
+    , unk58(0)
+    , unk68(0)
+    , unk80(ECBase::ECString())
+    , unkAC(0)
+    , unkBC(0)
+    , unkCC(0)
+    , unkDC(0)
+    , unk118(true, 0)
+{
+    unkEC = 0;
+    unkEE = 0;
+    unkED = 0;
+    unkF0 = 0;
+    unkF4 = 0;
+    unk138 = 0;
+    unk114 = 0;
+    unk13C = 0;
+    unk140 = 0;
+}
+
+// From src/App/0x00844120_Console_Console_vfunction14.cpp
+// FUNCTION: 0x00844120
+void Console::Console::vfunction14(int value)
+{
+    this->unk13C = value;
+}
+
+// From src/App/0x008445D0_Console_Console_Get.cpp
+// FUNCTION: 0x008445D0
+void* Console::Console::Get()
+{
+    static ::Console::Console s_instance;
+    return &s_instance;
 }

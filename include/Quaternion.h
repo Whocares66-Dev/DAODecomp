@@ -27,6 +27,7 @@ public:
     void GetXAxis(float* out);
     void GetYAxis(float* out);
     void GetZAxis(float* out);
+    Vector3* GetXAxis(Vector3* out);
     Vector3* GetYAxis(Vector3* out);
     Vector3* GetZAxis(Vector3* out);
     static Quaternion* __cdecl FromDirectionZUp(Quaternion* out, const Math::Vector4f* dir);

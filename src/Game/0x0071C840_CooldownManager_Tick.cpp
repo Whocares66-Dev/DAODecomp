@@ -1,3 +1,4 @@
+#include "CooldownManager.h"
 #include "CooldownEntry.h"
 #include "ECBase/ECList.h"
 
@@ -5,13 +6,6 @@ void __cdecl _invalid_parameter_noinfo();
 class CCCreatureStats;
 typedef ECBase::ECList<CooldownEntry*> CooldownList;
 
-class CooldownManager {
-public:
-    void Tick(float dt);
-    CooldownList known;
-    CooldownList running;
-    CCCreatureStats* stats;
-};
 
 // FUNCTION: 0x0071C840
 void CooldownManager::Tick(float dt)

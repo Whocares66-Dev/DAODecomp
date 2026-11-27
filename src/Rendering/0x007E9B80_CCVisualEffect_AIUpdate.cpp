@@ -1,11 +1,8 @@
 // Candidate for 0x007E9B80 CCVisualEffect::AIUpdate.
 
+#include "SoundEventInstance.h"
 #include <xmmintrin.h>
 
-class SoundEventInstance {
-public:
-    void Set3DPosition(void* position);
-};
 
 #include "AnimBase.h"
 
@@ -74,6 +71,6 @@ void CCVisualEffect::AIUpdate(float dt)
             void* p = anim->GetPosition(&out);
             *(__m128*)&pos = *(__m128*)p;
         }
-        durationSound->Set3DPosition(&pos);
+        durationSound->Set3DPosition((const Math::Vector4f *)(&pos));
     }
 }

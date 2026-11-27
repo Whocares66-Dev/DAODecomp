@@ -1,7 +1,7 @@
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
-#include "AnimationEvent.h" // verified class header (tools/adopt.py)
+#include "AnimationEvent.h"
 #include "CCPlaceable.h"
 #include "ItemMove.h"
 #include "CClientExoApp.h"
@@ -11,9 +11,9 @@
 #include "Gff4/BlockRef.h"
 #include "ECBase/ECString.h"
 #include <xmmintrin.h>
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 #include "AnimBase.h"
-#include "EffectsHolder.h" // verified class header (tools/adopt.py)
+#include "EffectsHolder.h"
 #include "Math/Vector3.h"
 #include "Stub.h"
 #include "AnimModelLods.h"
@@ -22,18 +22,16 @@
 #include "CGameEffect.h"
 #include "AIMaster.h"
 #include "EffectList.h"
-#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
-#include "Quaternion.h" // verified class header (tools/adopt.py)
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
 #include "ECBase/ECDynArray.h"
 #include "CScriptEvent.h"
-#include "CRules.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include <dao_x87.h>
 #include "Math/Vector4f.h"
-#include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
+#include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectMatcherVector.h"
-#include "EffectsHolder.h"
 #include "CurrentActionQueue.h"
 #include "CSCommandHandler.h"
 #include "CDataArrays.h"
@@ -41,28 +39,50 @@
 #include "SubAction.h"
 #include "EclipseGame.h"
 #include "ClientAIMaster.h"
-#include "VisualEffectParams.h" // verified class header (tools/adopt.py)
-#include "CGameObject.h"
-#include "SEffectsHolder.h" // verified class header (tools/adopt.py)
-#include "ResRef.h" // verified class header (tools/adopt.py)
-#include "GameModeDialogData.h" // verified class header (tools/adopt.py)
+#include "VisualEffectParams.h"
+#include "SEffectsHolder.h"
+#include "ResRef.h"
+#include "GameModeDialogData.h"
 #include "ObjectTimer.h"
 #include "LodManager.h"
-#include "AnimationRequest.h" // verified class header (tools/adopt.py)
+#include "AnimationRequest.h"
 #include "Command.h"
 #include "CVirtualMachine.h"
+#include "LocString.h"
+#include "Animation/AnimationManager.h"
+#include "VfxManager.h"
+#include "GraphicsStructures/Object.h"
+#include "GdaTables.h"
+#include "CAmbientDialogManager.h"
+#include "FloatyLayer.h"
+#include "ObjectMap.h"
+#include "CGameObjectArray.h"
+#include "EventListener.h"
+#include "CCCreatureStats.h"
+#include "SubActionPool.h"
+#include "CClientOptions.h"
+#include "CCParty.h"
+#include <stdlib.h>
+
+extern CClientOptions* g_ClientOptions;
+
+extern unsigned char DAT_00b59407;
 
 extern unsigned char g_objectGlowEnabled;
+
 extern CRules* g_rules;
+
 template <> void std::vector<unsigned int>::push_back(const unsigned int& value);
+template <> void std::vector<void*>::push_back(void* const& value);
+
 extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 
 class CCObject;
 
-namespace World
-{
+namespace World {
 float __cdecl DistanceToCamera(void* object);
 }
+
 
 class EffectsSub
 {
@@ -94,13 +114,6 @@ public:
     virtual AnimBase* GetAnimation();
 };
 
-class VfxManager
-{
-public:
-    static VfxManager* Get();
-    void Remove(int handle, int immediate);
-};
-
 class EventRecord
 {
 public:
@@ -109,9 +122,9 @@ public:
 };
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
+
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
-// Retain the original local initialization and scoped cleanup.
 class ScopedVisualEffectParams : public VisualEffectParams
 {
 public:
@@ -126,10 +139,11 @@ public:
 };
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase
-{
+
+namespace ECBase {
 template <class T> T ECDynArray<T>::s_default;
 }
+
 
 class ModelObject
 {
@@ -162,20 +176,12 @@ public:
     virtual void vf64(double value, unsigned int mask);
 };
 
-// Supplement the header's missing static helper declaration, as defined in
-// src/Game/0x0079F410_CGameEffect_SetCreatorFromObjectId.cpp.
-// This adds no data or virtual slots to the verified class layout.
-
-namespace Lod
-{
+namespace Lod {
 unsigned char __cdecl IsModelLevelAtMost2(void* object);
 }
 
-class EventListenerEntry
-{
-public:
-    int eventType;
-};
+
+class EventListenerEntry : public EventListener {};
 
 class GameModeController
 {
@@ -190,7 +196,6 @@ struct ProjectileObj {
     unsigned char unk4BA;
 };
 
-// no Journal header yet: the two members this calls
 class Journal
 {
 public:
@@ -198,33 +203,20 @@ public:
     void RebuildPlotGivers(); // 0x006F1FE0
 };
 
-// out of line in the exe: push_back 0x006F1340
-template <> void std::vector<unsigned int>::push_back(const unsigned int& value);
-
-// the ids of the objects a scene controls (unnamed upstream)
-extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 extern LodManager g_lodManager;
 
-// SmartObject occupies +0x18 through +0x6F in the CCObject constructors.
-namespace SmartData
-{
-}
-
 #pragma pack(1)
-#pragma pack()
 
-namespace ECBase
-{
-}
+#pragma pack()
 
 namespace
 {
 }
 
 typedef ECBase::ECList<Command*>::Cursor CommandCursor;
-template <> CommandCursor::pair(); // 0x005389F0 (out of line)
 
-// Defined here: the original keeps dl across the call (it knows the callee leaves edx alone).
+template <> CommandCursor::pair();
+
 __declspec(noinline) int CCObject::GetCurrentCommandType()
 {
     Command* cur = currentActionQueue->command;
@@ -234,29 +226,35 @@ __declspec(noinline) int CCObject::GetCurrentCommandType()
     return 0;
 }
 
-namespace std
-{
+namespace std {
 template <> SubAction*& list<SubAction*>::front();
-} // 0x00697BF0 (out of line)
+template <> list<unsigned int>::size_type list<unsigned int>::size() const;
+template <> unsigned int& list<unsigned int>::front();
+template <> void list<unsigned int>::pop_front();
+}
 
-// The library's Commands::End 0x0064A510 takes the AIMaster in ecx (jumps to its CSCommandHandler's slot 3):
-// no header declares a class Commands.
+
 class Commands
 {
 public:
     void End(CCObject* obj, Command* cmd, int p1, int p2); // 0x0064A510
 };
 
-namespace std
-{
-template <> void list<SubAction*>::push_front(SubAction* const&); // 0x0073CCD0 (out of line)
-template <> void list<SubAction*>::push_back(SubAction* const&); // 0x00698C30 (out of line)
+namespace std {
+template <> void list<SubAction*>::push_front(SubAction* const&);
+template <> void list<Command*>::push_front(Command* const&);
 }
 
-void* operator new(unsigned int size);
-void operator delete(void* p);
 
-class CCObject;
+namespace std {
+template <> void list<SubAction*>::push_back(SubAction* const&);
+template <> void list<Command*>::push_back(Command* const&);
+}
+
+
+void* operator new(unsigned int size);
+
+void operator delete(void* p);
 
 class OwnerBase
 {
@@ -284,19 +282,7 @@ public:
     int pad0[(0x70 - 4) / 4];
 };
 
-// Supply missing member declarations at the final field without changing the shared layout.
-
-class GdaTables
-{
-public:
-    static int GetAnimState(int animId);
-};
-
 class ItemRepository;
-
-namespace Gff4
-{
-}
 
 class ItemRepository
 {
@@ -308,12 +294,7 @@ public:
     virtual void SaveItemList(void* saveStruct, unsigned int label);
 };
 
-// keeps its own CCPlaceable: C2118 negative subscript
-
-// keeps its own CCPlaceable: C2352 'CCObject::SetActive' : illegal call of non-static member function
-
-namespace Core
-{
+namespace Core {
 class Vector
 {
 public:
@@ -321,6 +302,7 @@ public:
     template <class T> void VectorRemoveValue(T* value);
 };
 }
+
 
 class CCArea
 {
@@ -330,272 +312,65 @@ public:
     void RemoveFromStaticObjectList(unsigned int id);
 };
 
-// keeps its own CCPlaceable: C2352 'CCObject::RemoveFromArea' : illegal call of non-static member function
+extern CVirtualMachine* g_pVirtualMachine;
 
-namespace Gff4
+extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+
+extern ECBase::ECString g_emptyString;
+
+template<> __declspec(noalias) std::pair<std::list<Command*>::iterator, bool>::pair();
+
+template<> __declspec(noalias) Command** ECBase::ECList<Command*>::GetFirst(Cursor* cursor);
+
+template<> __declspec(noalias) Command** ECBase::ECList<Command*>::GetNext_0xC(Cursor* cursor);
+
+template<> std::list<Command*>::size_type std::list<Command*>::size() const;
+
+static __forceinline Command*& ReadCurrentCommand(Core::ListQueue<Command*>& queue, const ECBase::ECList<Command*>::Cursor* __restrict position)
 {
-}
-
-// From src/Game/0x006A0190_CCCreature_OnOrientationChanged.cpp
-
-// FUNCTION: 0x006A0190
-void CCCreature::OnOrientationChanged()
-{
-    CCObject::OnOrientationChanged();
-    MarkPlacementDirty(false);
-}
-
-// From src/Game/0x006A0EA0_CCCreature_SetShownInRoom.cpp
-// FUNCTION: 0x006A0EA0
-void CCCreature::SetShownInRoom(unsigned char on)
-{
-    if (on != shownInRoom) {
-        CCObject::SetShownInRoom(on);
-        if (on) {
-            timeSinceFullUpdate = -1.0f;
-        }
+    if (position->second) {
+        return *position->first;
     }
+    return queue.unkC;
 }
 
-// From src/Game/0x006A2170_CCCreature_SetTag.cpp
-// FUNCTION: 0x006A2170
-void CCCreature::SetTag(void* tagValue)
+// From src/Game/0x00640310_CCObject_GetNameText.cpp
+// FUNCTION: 0x00640310
+void* CCObject::GetNameText()
 {
-    CCObject::SetTag(tagValue);
-    tag.Set(tagText);
+    return nameAttribute.GetValueAddress()->GetText();
 }
 
-// From src/Game/0x006A53D0_CCCreature_OnAnimationPlayed.cpp
-// FUNCTION: 0x006A53D0
-void CCCreature::OnAnimationPlayed()
-{
-    CCObject::OnAnimationPlayed();
-    ResumeLookAt();
-}
+template<> std::list<unsigned int>::~list() throw();
+template<> __declspec(nothrow) void std::vector<EventListenerEntry*>::_Tidy();
+template<> __declspec(nothrow) void std::vector<AnimationRequest*>::_Tidy();
+template<> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+inline EffectsHolder::~EffectsHolder() {}
+inline SEffectsHolder::~SEffectsHolder() {}
 
-// From src/Game/0x006A9460_CCCreature_RemoveVisualEffects.cpp
-// FUNCTION: 0x006A9460
-void CCCreature::RemoveVisualEffects()
-{
-    SetSelectionVfx(0, 0);
-    CCObject::RemoveVisualEffects();
-}
+template<class T> __forceinline void DeleteAndClear(T*& ptr) { if (ptr) { delete ptr; ptr = 0; } }
 
-// From src/Game/0x006AA890_CCCreature_SetVisible.cpp
-// FUNCTION: 0x006AA890
-void CCCreature::SetVisible(bool visible)
+template<> inline __declspec(noinline) void std::vector<EventListenerEntry*>::push_back(EventListenerEntry* const& val)
 {
-    if (visible != this->visible) {
-        CCObject::SetVisible(visible);
-        if (!visible) {
-            this->timeSinceFullUpdate = 0.0f;
-            this->modelOnScreen = visible;
-        } else {
-            this->timeSinceFullUpdate = -1.0f;
-        }
-        this->UpdateAILevel();
-        UpdateCoarseSelectionActor();
-        SetEquippedItemsEffectsActive(visible);
-        RefreshControllerInteraction();
-        this->movementController.visible = visible;
-    }
+    this->insert(this->end(), val);
 }
-
-// From src/Game/0x006AA8F0_CCCreature_FadeOutFinishedAnimation.cpp
-// FUNCTION: 0x006AA8F0
-bool CCCreature::FadeOutFinishedAnimation(void* event)
+template<> inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator where, const int& val)
 {
-    if (((AnimationEvent*)event)->GetAnimationId() == 0x6d) {
-        if (!IsInCombat()) {
-            if (!combatData->WeaponsDrawn()) {
-                SetCombatTrees(0);
-            }
-        }
-    }
-    return CCObject::FadeOutFinishedAnimation(event);
+    this->_Insert_n(where, 1, val);
+    return where;
 }
-
-// From src/Game/0x0074D030_CCPlaceable_EventHandler.cpp
-// FUNCTION: 0x0074D030
-void CCPlaceable::EventHandler(int type, int a, void* data, int b, int c)
+template<class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T& value, unsigned int index)
 {
-    if (type == 0x19) {
-        CCItem* item = g_clientExoApp->GetItemById(a);
-        if (item != 0) {
-            MoveItemIn(item);
-            return;
-        }
+    if (index < this->size()) {
+        this->insert(this->begin() + index, value);
     } else {
-        CCObject::EventHandler(type, a, data, b, c);
+        this->push_back(value);
     }
 }
 
-// From src/Game/0x0074FBD0_CCPlaceable_ForScript_SetTrapDetected.cpp
-// FUNCTION: 0x0074FBD0
-void CCPlaceable::ForScript_SetTrapDetected(int value, bool flag)
-{
-    if (flag || trapDetected != value) {
-        trapDetected = value;
-        CCObject::UpdateGlow();
-        if (value != 0) {
-            StampTrapPatch();
-            return;
-        }
-        UnstampTrapPatch();
-    }
-}
+__forceinline int MaxInt(int a, int b) { return a < b ? b : a; }
 
-// From src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp
-// FUNCTION: 0x007E4A30
-void CCAreaOfEffectObject::RaiseEnterOrExitEvent(
-    unsigned char enter, int a, int b, void* otherObject, unsigned char runNow)
-{
-    a = this->creatorId;
-    otherObject = (void*)this->abilityId;
-    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
-}
-
-// From src/Game/0x0069F590_CCCreature_SetAnimationPaused.cpp
-// FUNCTION: 0x0069F590
-void CCCreature::SetAnimationPaused(unsigned char paused)
-{
-    CCObject::SetAnimationPaused(paused);
-    if (paused)
-        GetLookAt()->Disable();
-    else
-        GetLookAt()->Enable();
-}
-
-// From src/Game/0x006AA7E0_CCCreature_Play.cpp
-// FUNCTION: 0x006AA7E0
-void CCCreature::Play(int animId, float speed, float blend, unsigned char flag)
-{
-    int oldState = GdaTables::GetAnimState(CCObject::GetPlayingAnimation());
-    int newState = GdaTables::GetAnimState(animId);
-    CCObject::Play(animId, speed, blend, 1);
-    if (flag != 0 || animId == 1) {
-        syncAlign.SetRate(0.0f);
-        syncAlign.StopPartnerRate();
-    }
-    if (!CCObject::HasAnimation(animId)) {
-        return;
-    }
-    if (animId == 100 || animId == 110) {
-        SetCombatTrees(1);
-    } else if (animId == 101 || animId == 111) {
-        SetCombatTrees(0);
-    }
-    if (newState == 1 || newState != oldState) {
-        MarkPlacementDirty(false);
-    }
-}
-
-// From src/Game/0x0074D600_CCPlaceable_SaveToStruct.cpp
-// FUNCTION: 0x0074D600
-void CCPlaceable::SaveToStruct(void* saveStruct)
-{
-    Gff4::BlockRef* blk = (Gff4::BlockRef*)saveStruct;
-    CCObject::SaveToStruct(saveStruct);
-    saveStruct = (void*)GetMaxHealth();
-    blk->SetInt32(0x3f7c, &saveStruct);
-    saveStruct = (void*)GetHealth();
-    blk->SetInt32(0x3f7b, &saveStruct);
-    saveStruct = (void*)(unsigned int)state;
-    blk->SetUInt16(0x3ee4, (unsigned short*)&saveStruct);
-    *(unsigned char*)&saveStruct = interactive;
-    blk->SetUInt8(0x3ee6, &saveStruct);
-    *(unsigned char*)&saveStruct = isBodyBag != 0;
-    blk->SetUInt8(0x40d9, &saveStruct);
-    saveStruct = (void*)lootableObjectId;
-    blk->SetUInt32(0x40da, &saveStruct);
-    if (blk->HasField(0x3f7d)) {
-        blk->SetInt32(0x3f7d, &treasureRank);
-    }
-    if (blk->HasField(0x3f82)) {
-        blk->SetInt32(0x3f82, &pickLock);
-    }
-    if (blk->HasField(0x3f7e)) {
-        blk->SetInt32(0x3f7e, &treasureCategory);
-    }
-    if (blk->HasField(0x3f81)) {
-        blk->SetUInt16(0x3f81, &bodyBagAppearanceType);
-    }
-    if (blk->HasField(0x4047)) {
-        *(unsigned char*)&saveStruct = isPlotGiver;
-        blk->SetUInt8(0x4047, &saveStruct);
-    }
-    inventory.Get()->SaveItemList(blk, 0x3f5f);
-    blk->SetInt32(0x4045, &teamId);
-    if (blk->HasField(0x3f86)) {
-        blk->SetFloat(0x3f86, &interactionRadius);
-    }
-    if (blk->HasField(0x3f83)) {
-        *(unsigned char*)&saveStruct = trapDetected;
-        blk->SetUInt8(0x3f83, &saveStruct);
-    }
-    if (blk->HasField(0x3f84)) {
-        blk->SetInt32(0x3f84, &trapDetection);
-    }
-    if (blk->HasField(0x3f85)) {
-        blk->SetInt32(0x3f85, &trapDisarm);
-    }
-}
-
-// From src/Game/0x0074F200_CCPlaceable_SetActive.cpp
-// FUNCTION: 0x0074F200
-void CCPlaceable::SetActive(unsigned char active)
-{
-    CCObject::SetActive(active);
-    if (active) {
-        ApplyWalkPatch(state, false);
-        return;
-    }
-    ApplyWalkPatch(state, true);
-}
-
-// From src/Game/0x00750A60_CCPlaceable_RemoveFromArea.cpp
-// FUNCTION: 0x00750A60
-void CCPlaceable::RemoveFromArea()
-{
-    CCArea* area = Area();
-    if (area != 0) {
-        unsigned int id = CGameObject_data.Get();
-        if (area->trapIds.VectorContains(&id) == true) {
-            id = CGameObject_data.Get();
-            area->trapIds.VectorRemoveValue(&id);
-        }
-        ApplyWalkPatch(state, 1);
-        area->RemoveFromStaticObjectList(CGameObject_data.Get());
-    }
-    CCObject::RemoveFromArea();
-}
-
-// From src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp
-// FUNCTION: 0x007E4C70
-void CCAreaOfEffectObject::SaveToStruct(void* saveStruct)
-{
-    Gff4::BlockRef* this_00 = (Gff4::BlockRef*)saveStruct;
-    CCObject::SaveToStruct(saveStruct);
-    this_00->SetInt32(0x40db, &this->areaEffectId);
-    *(unsigned char*)&saveStruct = this->shape;
-    this_00->SetUInt8(0x40dc, &saveStruct);
-    this_00->SetFloat(0x40dd, &this->radius);
-    this_00->SetFloat(0x40de, &this->width);
-    this_00->SetFloat(0x40df, &this->length);
-    saveStruct = (void*)this->creatorId;
-    this_00->SetInt32(0x40e0, &saveStruct);
-    saveStruct = (void*)this->durationMs;
-    this_00->SetUInt32(0x40e1, &saveStruct);
-    this_00->SetUInt8(0x40e2, &this->durationType);
-    *(unsigned char*)&saveStruct = (unsigned char)this->placeAtOwnerPending;
-    this_00->SetUInt8(0x40e3, &saveStruct);
-    this_00->SetInt32(0x416e, &this->abilityId);
-    this_00->SetInt32(0x416f, &this->flags);
-    if (this_00->HasField(0x4170)) {
-        *(unsigned char*)&saveStruct = (unsigned char)this->stationary;
-        this_00->SetUInt8(0x4170, &saveStruct);
-    }
-}
+template<> std::pair<std::list<SubAction*>::iterator, bool>::pair();
 
 // From src/Game/0x00651A90_CCObject_SetEventScript.cpp
 // FUNCTION: 0x00651A90
@@ -639,6 +414,17 @@ bool CCObject::CreateAnimBase(int arg)
         animBase = AnimBase::Create(arg);
     }
     return wasCreated;
+}
+
+// From src/Game/0x00694DF0_CCObject_IsWithinCameraRange.cpp
+// FUNCTION: 0x00694DF0
+bool CCObject::IsWithinCameraRange()
+{
+    float d = World::DistanceToCamera(this);
+    if (60.0 < d) {
+        return false;
+    }
+    return true;
 }
 
 // From src/Game/0x00694E10_CCObject_SetHighlighted.cpp
@@ -690,6 +476,40 @@ bool CCObject::FadeOutFinishedAnimation(void* event)
     return true;
 }
 
+// From src/Game/0x00694EE0_CCObject_OnAnimationEvent.cpp
+// FUNCTION: 0x00694EE0
+bool CCObject::OnAnimationEvent(void* event, bool skip)
+{
+    unsigned char result = 0;
+    if (!skip) {
+        switch (*(int*)event) {
+        case 11:
+            result = OnAnimEventBlendStart(event);
+            break;
+        case 13:
+            result = OnAnimEventAnimationDone(event);
+            break;
+        case 9:
+            OnAnimEventProjectileLoad();
+            result = 1;
+            break;
+        case 10:
+            result = RaiseProjectileLaunched(event);
+            break;
+        case 16:
+            result = OnAnimEventDetonateEmitter(event);
+            break;
+        case 0x21:
+            result = OnAnimEventGameSpeed(event);
+            break;
+        case 0x26:
+            result = OnAnimEventVFXInstant(event);
+            break;
+        }
+    }
+    return *reinterpret_cast<const bool*>(&result);
+}
+
 // From src/Game/0x00694FC0_CCObject_HasAnimationModel.cpp
 // FUNCTION: 0x00694FC0
 unsigned char CCObject::HasAnimationModel()
@@ -698,6 +518,19 @@ unsigned char CCObject::HasAnimationModel()
         return animBase->HasSceneInstance();
     }
     return 0;
+}
+
+// FUNCTION: 0x00694FE0
+int __stdcall BlendLength(int lengthMs, float x)
+{
+    int v = 0x14;
+    if ((-2.0 > x + 9.999999974752427e-07 || !(x - 9.999999974752427e-07 <= -2.0))
+        && !(x + 9.999999974752427e-07 < -3.0)
+        && (x - 9.999999974752427e-07 <= -3.0))
+    {
+        v = 5;
+    }
+    return (v * lengthMs) / 100;
 }
 
 // From src/Game/0x00695060_CCObject_SetFade.cpp
@@ -749,6 +582,33 @@ void CCObject::SetModelRoom()
     }
 }
 
+// From src/Game/0x006951C0_CCObject_GetShownInRoom.cpp
+// FUNCTION: 0x006951C0
+bool CCObject::GetShownInRoom()
+{
+    return *reinterpret_cast<const bool*>(&shownInRoom);
+}
+
+// From src/Game/0x006951D0_CCObject_ResetFade.cpp
+// FUNCTION: 0x006951D0
+void CCObject::ResetFade()
+{
+    visibilityState = 1;
+    visibilityTarget = 1;
+    SetFade(1.0f, false);
+    ApplyFade(false);
+}
+
+// From src/Game/0x00695200_CCObject_SetModelLodMask.cpp
+// FUNCTION: 0x00695200
+void CCObject::SetModelLodMask(unsigned int mask)
+{
+    AnimBase* a = GetAnimation();
+    if (a != 0) {
+        a->SetRequestedLods(mask, 1);
+    }
+}
+
 // From src/Game/0x00695220_CCObject_SetUnavailableLevels.cpp
 // FUNCTION: 0x00695220
 void CCObject::SetUnavailableLevels(unsigned int mask)
@@ -768,6 +628,16 @@ unsigned int CCObject::GetUnavailableLevels()
     if (a != 0)
         levels = a->UnavailableLevels();
     return levels;
+}
+
+// From src/Game/0x00695260_CCObject_UpdateModelLoads.cpp
+// FUNCTION: 0x00695260
+void CCObject::UpdateModelLoads()
+{
+    AnimBase* a = GetAnimation();
+    if (a != 0) {
+        a->UpdateModelLoads();
+    }
 }
 
 // From src/Game/0x00695280_CCObject_SaveSchema_ScriptVarTable.cpp
@@ -824,6 +694,13 @@ float CCObject::PersonalSpaces(int* param_1, int* param_2)
     return local;
 }
 
+// From src/Game/0x00695360_CCObject_RemoveVfx.cpp
+// FUNCTION: 0x00695360
+void CCObject::RemoveVfx(int handle, int immediate)
+{
+    VfxManager::Get()->Remove(handle, *reinterpret_cast<const bool*>(&immediate));
+}
+
 // From src/Game/0x00695380_CCObject_SetAnimationPaused.cpp
 // FUNCTION: 0x00695380
 void CCObject::SetAnimationPaused(unsigned char paused)
@@ -852,6 +729,17 @@ void CCObject::SetPosition(const Math::Vector4f* pos, bool force)
     _mm_store_ps(&position.x, v);
     groundCacheValid = 0;
     OnPositionChanged(&old, 0);
+}
+
+// From src/Game/0x006955C0_CCObject_OnOrientationChanged.cpp
+// FUNCTION: 0x006955C0
+void CCObject::OnOrientationChanged()
+{
+    AnimBase* anim = GetAnimation();
+    if (anim != 0) {
+        anim->SetFacingFromDirection((Vector3*)&orientation, objectType == DAT_00b59407);
+    }
+    worldOrientationY.Set(Vector3::ToAngle(*(const Vector3*)&orientation));
 }
 
 // From src/Game/0x00695620_CCObject_DebugTraceByTag.cpp
@@ -892,6 +780,27 @@ int CCObject::GetNextAnimation()
 {
     if (animBase != 0)
         return animBase->nextAnimId;
+    return 0;
+}
+
+// From src/Game/0x006958A0_CCObject_OnAnimEventDetonateEmitter.cpp
+// FUNCTION: 0x006958A0
+unsigned char CCObject::OnAnimEventDetonateEmitter(void* eventRecord)
+{
+    AnimBase* anim = GetAnimation();
+    Graphics::IBaseObject* t = anim->modelLods->currentModel;
+    t->TriggerEmitterBurst(((EventRecord*)eventRecord)->emitterName);
+    return 1;
+}
+
+// From src/Game/0x006958D0_CCObject_GetModelObject.cpp
+// FUNCTION: 0x006958D0
+void* CCObject::GetModelObject()
+{
+    AnimBase* anim = GetAnimation();
+    if (anim != 0) {
+        return anim->modelLods->currentModel;
+    }
     return 0;
 }
 
@@ -951,6 +860,42 @@ float CCObject::GetFadeTargetAlpha()
         return 1.0f;
     }
     return 0.0f;
+}
+
+// From src/Game/0x00695A90_CCObject_UpdateFade.cpp
+// FUNCTION: 0x00695A90
+void CCObject::UpdateFade()
+{
+    if (visibilityState == visibilityTarget)
+        return;
+    float local = GetAppliedFade();
+    EclipseGame* game = EclipseGame::Get();
+    EC::ITimer* t = game->timerB8;
+    unsigned int dt = t->GetDeltaMilliseconds();
+    if (visibilityTarget == 1) {
+        if (local >= GetFadeTargetAlpha()) {
+            local = GetFadeTargetAlpha();
+            visibilityState = 1;
+        } else {
+            local = (float)dt / 500.0 + local;
+            visibilityState = 2;
+        }
+    } else if (visibilityTarget == 0) {
+        if (local <= GetFadeTargetAlpha()) {
+            local = GetFadeTargetAlpha();
+            visibilityState = 0;
+            if (registeredInWorld) {
+                g_clientExoApp->clientAIMaster->UnregisterObject(this);
+                registeredInWorld = 0;
+            }
+            ResetVisualState();
+        } else {
+            local = local - (float)dt / 500.0;
+            visibilityState = 3;
+        }
+    }
+    local = FADE_MIN(FADE_MAX(local));
+    SetFade(local, fadeFlag);
 }
 
 // From src/Game/0x00695C00_CCObject_SetVisibilityTarget.cpp
@@ -1034,6 +979,20 @@ int CCObject::GetModelLodLevel()
     return r;
 }
 
+// From src/Game/0x00695E70_CCObject_CreateVisualForEffect.cpp
+// FUNCTION: 0x00695E70
+int CCObject::CreateVisualForEffect(void* effect)
+{
+    ScopedVisualEffectParams p;
+    CGameEffect* e = (CGameEffect*)effect;
+    int out;
+    // GetVisualParams does not use its this; the exe passes the SEffectsHolder (+0x70) pointer it was called with, with
+    // no null test
+    reinterpret_cast<CGameObject*>(reinterpret_cast<char*>(this) + 0x70)->GetVisualParams(e, &p, &out);
+    int h = e->vfxHandle;
+    return CreateVisual((int)&p, h, out, 0, 0);
+}
+
 // From src/Game/0x00695F20_CCObject_QueueExecuteEffect.cpp
 // FUNCTION: 0x00695F20
 void CCObject::QueueExecuteEffect(CGameEffect* param_1)
@@ -1090,6 +1049,22 @@ void CCObject::UpdateGlow()
     SetGlow(0);
 }
 
+// From src/Game/0x006969F0_CCObject_MoveLinkedObjects.cpp
+// FUNCTION: 0x006969F0
+void CCObject::MoveLinkedObjects()
+{
+    unsigned int i = 0;
+    unsigned int* p;
+    while (i < attachedIds.size()) {
+        unsigned int id = attachedIds[i];
+        CCObject* obj = (CCObject*)GetObjectById(id);
+        if (obj != 0) {
+            obj->SetPosition(&position, false);
+        }
+        ++i;
+    }
+}
+
 // From src/Game/0x00696A60_CCObject_ForScript_DestroyObject.cpp
 // FUNCTION: 0x00696A60
 void CCObject::ForScript_DestroyObject(int param_1)
@@ -1097,6 +1072,24 @@ void CCObject::ForScript_DestroyObject(int param_1)
     if (destroyRequested == 0) {
         destroyRequested = 1;
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, param_1, CGameObject_data.Get(), CGameObject_data.Get(), 0xb, 0);
+    }
+}
+
+// From src/Game/0x00696AB0_CCObject_ClearModelStateMasks.cpp
+// FUNCTION: 0x00696AB0
+void CCObject::ClearModelStateMasks()
+{
+    ModelObject* m = (ModelObject*)CCObject::GetModelObject(); // a direct call to 0x006958D0
+    if (m != 0) {
+        ModelObject* p = (ModelObject*)m->vf4C();
+        if (p != 0) {
+            p->vf64(0.0, 0x100);
+            p->vf64(0.0, 1);
+            p->vf64(0.0, 0x10000);
+            p->vf64(0.0, 0x10);
+            p->vf64(0.0, 0x1000);
+            p->vf64(0.0, 0);
+        }
     }
 }
 
@@ -1143,6 +1136,31 @@ unsigned char CCObject::OnAnimEventGameSpeed(void* eventRecord)
     return 1;
 }
 
+// From src/Game/0x00696DE0_CCObject_OnAnimEventVFXInstant.cpp
+// FUNCTION: 0x00696DE0
+unsigned char CCObject::OnAnimEventVFXInstant(void* eventRecord)
+{
+    ECBase::ECString s(*(const wchar_t**)((char*)eventRecord + 0x1c));
+    int value = ((ECBase::ECString*)&s)->WideToLongSigned();
+    if (value != 0) {
+        if (Lod::IsModelLevelAtMost2(this)) {
+            CGameEffect* effect = new CGameEffect(4);
+            if (effect != 0) {
+                effect->durationType = 1;
+                effect->SetInteger(0, value);
+                effect->duration = 0;
+                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                     SmartData::ObserverNotification>*)((char*)this + 4))
+                                    ->Get();
+                CGameEffect::SetCreatorFromObjectId(effect, creatorId);
+                ((SEffectsHolder*)((char*)this + 0x70))->AddEffect(effect);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 // From src/Game/0x00696F00_CCObject_AddToScene.cpp
 // FUNCTION: 0x00696F00
 void CCObject::AddToScene(void* scene)
@@ -1170,6 +1188,51 @@ void CCObject::ResetVisualState()
         }
         UpdateRoom();
     }
+}
+
+// FUNCTION: 0x00697310
+void CCObject::RunScriptWithEvent(void* scriptEvent, void* script)
+{
+    CScriptEvent* prev = currentScriptEvent;
+    currentScriptEvent = (CScriptEvent*)scriptEvent;
+    g_pVirtualMachine->RunScript((ECBase::ECString *)(script), CGameObject_data.Get(), 1, ((CScriptEvent*)scriptEvent)->type);
+    currentScriptEvent = prev;
+}
+
+// From src/Game/0x00697350_CCObject_FindEventEntry.cpp
+// FUNCTION: 0x00697350
+EventListenerEntry* CCObject::FindEventEntry(int eventType)
+{
+    for (unsigned i = 0; i < eventListeners.size(); ++i) {
+        EventListenerEntry* e = eventListeners[i];
+        if (e && e->eventType == eventType)
+            return e;
+    }
+    return 0;
+}
+
+// From src/Game/0x006976B0_CCObject_BeginConversation.cpp
+// FUNCTION: 0x006976B0
+unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName)
+{
+    if (active != 0) {
+        if (ForScript_IsDead() == 0) {
+            ECBase::ECString local;
+            if (dialogName->size() == 0) {
+                resRef.ToString(&local);
+            } else {
+                local = *dialogName;
+            }
+            unsigned int owner = CGameObject_data.Get();
+            void* dlg = GameModeDialogData::Create(owner, targetId, &local, 0);
+            if (dlg != 0) {
+                GameModeController* ctrl = g_clientExoApp->gameModeController;
+                ctrl->SetGameMode(4, 1, dlg);
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 // From src/Game/0x006977C0_CCObject_QueueEffectAnimation.cpp
@@ -1208,6 +1271,42 @@ void CCObject::ResumeEffects()
     }
 }
 
+// From src/Game/0x00697970_CCObject_SetMapNoteVisible.cpp
+// FUNCTION: 0x00697970
+void CCObject::SetMapNoteVisible(unsigned char visible)
+{
+    unsigned char* p = reinterpret_cast<unsigned char*>(mapNoteVisibleAttribute.GetValueAddress());
+    *p = visible;
+    mapNoteVisibleAttribute.NotifyObservers();
+}
+
+#pragma strict_gs_check(on)
+// From src/Game/0x006979A0_CCObject_UpdatePlotMarker.cpp
+// FUNCTION: 0x006979A0
+void CCObject::UpdatePlotMarker()
+{
+    ECBase::ECString icon(L"");
+    if (visible != 0 && g_ClientOptions != 0) {
+        if (g_ClientOptions->attrA8.Get() != 0) {
+            CCParty* party = g_clientExoApp->GetParty();
+            if (party != 0) {
+                unsigned int id = CGameObject_data.Get();
+                if (party->IsInParty(id) == 0) {
+                    if (isPlotDestination != 0) {
+                        icon.Assign(L"PlotDestination");
+                    } else {
+                        if (isPlotGiver == 0) goto done;
+                        icon.Assign(L"PlotGiver");
+                    }
+                }
+            }
+        }
+    }
+done:
+    FloatyLayer::Get()->ShowFloatyIcon(this, &icon);
+}
+#pragma strict_gs_check(off)
+
 // From src/Game/0x00697B50_CCObject_LoadPlacementFromStruct.cpp
 // FUNCTION: 0x00697B50
 unsigned char CCObject::LoadPlacementFromStruct(void* gff4Struct, int b)
@@ -1226,6 +1325,184 @@ unsigned char CCObject::LoadPlacementFromStruct(void* gff4Struct, int b)
     rot->w = pfVar1[3];
     SetOrientation((const __m128*)rot->GetYAxis((Vector3*)local20));
     return 1;
+}
+
+// From src/Game/0x00697C90_CCObject_UpdateMovement.cpp
+// FUNCTION: 0x00697C90
+void CCObject::UpdateMovement(float dt)
+{
+    if (!active) {
+        return;
+    }
+    ApplyRootMotion(dt);
+    if (!GetPlayingAnimation()) {
+        return;
+    }
+
+    if (animationRequestsOnce.size() != 0) {
+        for (int i = animationRequestsOnce.size() - 1; i >= 0; --i) {
+            AnimationRequest* req = *animationRequestsOnce.GetOrDefault(i);
+            if (req) {
+                if (req->state == 0 && animBase) {
+                    animBase->PlayAnimationById(req->animId, req->speed, 0.0f, 1.0f, 1.0f, 0, true);
+                    req->state = 1;
+                } else if (req->state == 1) {
+                    req->counter += (int)(dt * -1000.0);
+                    if (req->counter < 0) {
+                        req->state = 0;
+                        animationRequestsOnce.RemoveAt(i);
+                        delete req;
+                    }
+                }
+            }
+        }
+    }
+
+    if (animationRequestsLooping.size() != 0) {
+        for (int i = animationRequestsLooping.size() - 1; i >= 0; --i) {
+            AnimationRequest* req = *animationRequestsLooping.GetOrDefault(i);
+            if (req) {
+                if (req->state == 0 && animBase) {
+                    animBase->PlayAnimationById(req->animId, req->speed, 0.0f, 1.0f, 1.0f, 0, true);
+                    req->state = 1;
+                    req->counter = req->durationMs;
+                } else if (req->state == 1) {
+                    if (req->counter != -1) {
+                        req->counter -= (int)(dt * 1000.0);
+                    }
+                    if (req->counter < 0 && animBase) {
+                        animBase->StopAnimationById(req->animId);
+                        req->state = 0;
+                        animationRequestsLooping.RemoveAt(i);
+                        delete req;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00697EE0
+void CCObject::SaveToStruct(void* p)
+{
+    Gff4::BlockRef* out = static_cast<Gff4::BlockRef*>(p);
+    // Optional fields share scratch storage once their previous values are saved.
+    struct Scratch16 { int a, b, c, d; } orientationScratch, valueScratch;
+    CGameObject::SaveToStruct(p);
+    out->SetVector3(4, &position);
+    if (out->HasField(5)) {
+        Quaternion& temp = *reinterpret_cast<Quaternion*>(&orientationScratch);
+        Quaternion* q;
+        AnimBase* anim = GetAnimation();
+        if (anim) {
+            q = static_cast<Quaternion*>(anim->GetOrientation(&temp));
+        } else {
+            const Vector3* orient = reinterpret_cast<const Vector3*>(&orientation);
+            q = Quaternion::FromYawPitchRoll(&temp, Vector3::ToAngle(*orient), Vector3::Elevation(orient), 0.0f);
+        }
+        Quaternion& value = *reinterpret_cast<Quaternion*>(&valueScratch);
+        value.x = q->x;
+        value.y = q->y;
+        value.z = q->z;
+        value.w = q->w;
+        out->SetQuaternion(5, &value);
+    }
+    if (out->HasField(0x3f80) && GetAnimation()) {
+        unsigned n = GetAnimation()->nextAnimId;
+        out->SetUInt32(0x3f80, &n);
+    }
+    if (EffectsHolder::HasEffectListField(p)) {
+        SEffectsHolder::WriteToSave(p);
+    }
+    if (out->HasField(0x3f49)) {
+        unsigned char b = active && !deactivationPending;
+        out->SetUInt8(0x3f49, &b);
+    }
+    if (out->HasField(0x3f5c)) {
+        unsigned char b = static_cast<unsigned char>(immortal);
+        out->SetUInt8(0x3f5c, &b);
+    }
+    if (out->HasField(0x3f7a)) {
+        unsigned char b = plot;
+        out->SetUInt8(0x3f7a, &b);
+    }
+    ECBase::ECString name(wsA);
+    if (out->HasField(3)) {
+        out->SetStringById(3, &name);
+    }
+    if (ScriptVariableTable::SaveStructHasList(p)) {
+        scriptVariables.WriteToSave(out);
+    }
+    if (eventScriptSet && out->HasField(0x3f5d)) {
+        out->SetStringById(0x3f5d, &eventScriptName);
+    }
+    if (out->HasField(0x3f7f)) {
+        int* field = static_cast<int*>(out->GetField(0x3f7f));
+        if (field) {
+            if (field[1] == 14) {
+                LocString* s = nameAttribute.GetValueAddress();
+                if (s->isLiteral) {
+                    out->SetStringById(0x3f7f, s->GetText());
+                }
+            } else {
+                out->SetTlkString(0x3f7f, nameAttribute.GetValueAddress());
+            }
+        }
+    }
+    ECBase::ECString tag(tagText);
+    if (name == tag) {
+        tag = g_emptyString;
+    }
+    out->SetStringById(0x3f5e, &tag);
+    if (*reinterpret_cast<int*>(static_cast<char*>(g_clientExoApp->GetLoadingData()) + 0x70)) {
+        {
+            Gff4::BlockRef& list = *reinterpret_cast<Gff4::BlockRef*>(&orientationScratch);
+            if (out->HasField(0x4151) && (out->GetStructListField(&list, 0x4151), list.block)) {
+                list.ResizeList(commandQueue.size());
+                if (commandQueue.size() > 0) {
+                    ECBase::ECList<Command*>::Cursor it;
+                    commandQueue.GetFirst(&it);
+                    unsigned index = 0;
+                    while (it.second) {
+                        Command* cmd = ReadCurrentCommand(commandQueue, &it);
+                        Gff4::BlockRef& element = *reinterpret_cast<Gff4::BlockRef*>(&valueScratch);
+                        list.GetStructListElement(&element, index);
+                        if (cmd && element.block) {
+                            cmd->Write(0, 0, element);
+                        }
+                        commandQueue.GetNext_0xC(&it);
+                        ++index;
+                    }
+                }
+            }
+        }
+        if (out->HasField(0x4164)) {
+            Gff4::BlockRef& list = *reinterpret_cast<Gff4::BlockRef*>(&orientationScratch);
+            out->GetStructField(&list, 0x4164);
+            if (list.block) {
+                CurrentActionQueue* queue = currentActionQueue;
+                if (queue) {
+                    queue->Write(&list);
+                } else {
+                    CurrentActionQueue::WriteBlank(&list);
+                }
+            }
+        }
+    } else {
+        {
+            Gff4::BlockRef& block = *reinterpret_cast<Gff4::BlockRef*>(&valueScratch);
+            if (out->HasField(0x4151) && (out->GetStructListField(&block, 0x4151), block.block)) {
+                block.ResizeList(0);
+            }
+        }
+        if (out->HasField(0x4164)) {
+            Gff4::BlockRef& block = *reinterpret_cast<Gff4::BlockRef*>(&valueScratch);
+            out->GetStructField(&block, 0x4164);
+            if (block.block) {
+                CurrentActionQueue::WriteBlank(&block);
+            }
+        }
+    }
 }
 
 // From src/Game/0x006983A0_CCObject_UnregisterEventListener.cpp
@@ -1252,11 +1529,40 @@ void CCObject::RemoveAttachedObject(unsigned int objectId)
         ids->RemoveValue(objectId);
 }
 
+// From src/Game/0x00698460_CCObject_ListPopFront.cpp
+// FUNCTION: 0x00698460
+unsigned int CCObject::ListPopFront()
+{
+    std::list<unsigned int>* list = reinterpret_cast<std::list<unsigned int>*>(this);
+    unsigned int result = 0xffffffff;
+    if (list->size() > 0) {
+        result = list->front();
+        list->pop_front();
+    }
+    return result;
+}
+
 // From src/Game/0x00698490_CCObject_IsEventEnabled.cpp
 // FUNCTION: 0x00698490
 int CCObject::IsEventEnabled(unsigned int key)
 {
     return disabledEvents.count(*(int*)&key) == 0;
+}
+
+// From src/Game/0x006985A0_CCObject_RaiseProjectileLaunched.cpp
+// FUNCTION: 0x006985A0
+unsigned char CCObject::RaiseProjectileLaunched(void* eventRecord)
+{
+    CCObject* q = (CCObject*)GetProjectileQueue();
+    unsigned int id = q->ListPopFront();
+    ProjectileObj* p = (ProjectileObj*)g_clientExoApp->GetProjectileById(id);
+    if (p != 0) {
+        p->unk448 = 2;
+        if (p->unk4BA != 0) {
+            ConsumeAmmunition();
+        }
+    }
+    return 1;
 }
 
 // From src/Game/0x00698960_CCObject_RunEventScript.cpp
@@ -1283,6 +1589,149 @@ void CCObject::RunEventScript(CScriptEvent*& ev)
     }
 }
 
+// From src/Game/0x00698A50_CCObject_EventHandler.cpp
+// FUNCTION: 0x00698A50
+void CCObject::EventHandler(int event, int a, void* data, int b, int c)
+{
+    if (event == 1) {
+        void* d = data;
+        if (d != 0) {
+            g_pVirtualMachine->RunScriptSituation((void**)d, CGameObject_data.Get(), event);
+            return;
+        }
+    } else if (event == 0x1c) {
+        void* d = data;
+        if (d != 0) {
+            g_VirtualMachine->RunScriptSituation((void**)d, CGameObject_data.Get(), 1);
+            return;
+        }
+    } else {
+        if (event == 3) {
+            Play((int)data, 1.0f, -2.0f, 1);
+            return;
+        }
+        if (event == 4) {
+            OnAnimationEvent(data, false);
+            return;
+        }
+        if (event == 10) {
+            CScriptEvent* p = (CScriptEvent*)data;
+            RunEventScript(p);
+            return;
+        }
+        if (event == 8 || event == 0x13) {
+            CDataArrays* d = (CDataArrays*)data;
+            if (d == 0) {
+                return;
+            }
+            int o = d->GetObject(0);
+            if (o != a) {
+                return;
+            }
+        } else if (event == 0x1d) {
+            currentScriptEvent = (CScriptEvent*)data;
+        } else {
+            if (event == 0xb) {
+                if (destroyable == 0) {
+                    return;
+                }
+                RemoveFromArea();
+                delete this;
+                return;
+            }
+            if (event == 5) {
+                AddEffect(data);
+                return;
+            }
+            if (event == 0xe) {
+                if (data == 0) {
+                    return;
+                }
+                RemoveEffectById(((CGameEffect*)data)->id);
+                return;
+            }
+            if (event == 2) {
+                RemoveFromArea();
+            }
+            return;
+        }
+        int g = CGameObject_data.Get();
+        g_pVirtualMachine->RunScript((ECBase::ECString*)((CDataArrays*)data)->GetString(0), g, 1, -1);
+    }
+}
+
+// From src/Game/0x00698C00_CCObject_SetEventEnabled.cpp
+// FUNCTION: 0x00698C00
+void CCObject::SetEventEnabled(int event, int enable)
+{
+    if (enable == 0) {
+        disabledEvents.insert(event);
+        return;
+    }
+    disabledEvents.erase(event);
+}
+
+// From src/Game/0x00698CD0_CCObject_SetActive.cpp
+// FUNCTION: 0x00698CD0
+void CCObject::SetActive(unsigned char active)
+{
+    if (active != 0 && this->active != 0 && this->deactivationPending != 0) {
+        this->deactivationPending = 0;
+        return;
+    }
+    bool changed = this->active != active;
+    this->active = active;
+    this->deactivationPending = 0;
+    if (changed) {
+        if (this->isPlotDestination != 0) {
+            Journal* j = g_clientExoApp->GetJournal();
+            j->RebuildPlotDestinations();
+        }
+        if (this->isPlotGiver != 0) {
+            Journal* j = g_clientExoApp->GetJournal();
+            j->RebuildPlotGivers();
+        }
+    }
+    this->UpdateAILevel();
+    if (active != 0) {
+        if (this->sceneControlled != 0) {
+            unsigned int id = CGameObject_data.Get();
+            if (!g_clientExoApp->IsObjectInDialogOrCutscene(id))
+                goto lab;
+        }
+        this->SetVisible(1);
+    } else {
+        this->SetVisible(0);
+    }
+lab:
+    if (this->sceneControlled != 0) {
+        if (active != 0) {
+            unsigned int id = CGameObject_data.Get();
+            int idx = DAT_00C33C6C.IndexOf(id);
+            if (idx == -1) {
+                reinterpret_cast<std::vector<void*>*>(&DAT_00C33C6C)->push_back(reinterpret_cast<void*&>(id));
+            }
+            g_lodManager.bandPassTimer = -1.0f;
+        } else {
+            this->SetModelLodLevel(3);
+            unsigned int id = CGameObject_data.Get();
+            DAT_00C33C6C.RemoveValue(id);
+        }
+    }
+    if (changed) {
+        if (this->objectTimer != 0) {
+            this->objectTimer->Update();
+        }
+        if (active != 0) {
+            this->ResumeEffects();
+            return;
+        }
+        this->RemoveVisualEffects();
+        RemoveSyncEffects();
+        this->ForScript_ClearAllCommands(1, 1);
+    }
+}
+
 // From src/Game/0x00698E50_CCObject_SetSceneControlled.cpp
 // FUNCTION: 0x00698E50
 void CCObject::SetSceneControlled(unsigned int scene)
@@ -1294,7 +1743,7 @@ void CCObject::SetSceneControlled(unsigned int scene)
         if (idx != -1) {
             return;
         }
-        DAT_00C33C6C.push_back(scene);
+        reinterpret_cast<std::vector<void*>*>(&DAT_00C33C6C)->push_back(reinterpret_cast<void*&>(scene));
         return;
     }
     scene = CGameObject_data.Get();
@@ -1323,6 +1772,13 @@ unsigned char CCObject::GetObjectType()
     return (unsigned char)(int)GetTypeTag();
 }
 
+// From src/Game/0x00699F30_CCObject_PlayAnimation.cpp
+// FUNCTION: 0x00699F30
+void CCObject::PlayAnimation(unsigned int animId)
+{
+    Play(animId, 1.0f, -2.0f, 1);
+}
+
 // From src/Game/0x00699F60_CCObject_SetFadeScale.cpp
 // FUNCTION: 0x00699F60
 void CCObject::SetFadeScale(float value)
@@ -1335,6 +1791,16 @@ void CCObject::SetFadeScale(float value)
 void CCObject::ForScript_SetLocName(const LocString& locName)
 {
     nameAttribute.Set(locName);
+}
+
+// From src/Game/0x00699FA0_CCObject_IsActive.cpp
+// FUNCTION: 0x00699FA0
+int CCObject::IsActive()
+{
+    if (active != 0 && deactivationPending == 0) {
+        return 1;
+    }
+    return 0;
 }
 
 // From src/Game/0x00699FC0_CCObject_SetAILevel.cpp
@@ -1427,6 +1893,163 @@ void CCObject::SetMouseOver(int value)
     UpdateGlow();
 }
 
+// From src/Game/0x0069A6E0_CCObject_QueueLoopingAnimationRequest.cpp
+// FUNCTION: 0x0069A6E0
+void CCObject::QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag)
+{
+    IsAnimationLooping(animId);
+    AnimationRequest* req = (AnimationRequest*)::operator new(sizeof(AnimationRequest));
+    if (req)
+        req = &req->AnimationRequest::AnimationRequest();
+    else
+        req = 0;
+    float* sp = &req->speed;
+    req->animId = animId;
+    int* dp = &req->durationMs;
+    *dp = durationMs;
+    *sp = speed;
+    req->flag = flag;
+    AnimationRequest* item = req;
+    req->state = 0;
+    animationRequestsLooping.push_back(item);
+}
+
+// From src/Game/0x0069A740_CCObject_QueueOnceAnimationRequest.cpp
+// FUNCTION: 0x0069A740
+void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag)
+{
+    IsAnimationLooping(animId);
+    AnimationRequest* req = (AnimationRequest*)::operator new(sizeof(AnimationRequest));
+    if (req)
+        req = &req->AnimationRequest::AnimationRequest();
+    else
+        req = 0;
+    float* sp = &req->speed;
+    req->animId = animId;
+    int* dp = &req->durationMs;
+    *dp = durationMs;
+    *sp = speed;
+    req->flag = flag;
+    AnimationRequest* item = req;
+    req->state = 0;
+    animationRequestsOnce.push_back(item);
+}
+
+// From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
+template<> inline __declspec(noinline) void std::vector<Graphics::IBaseObject*>::_Tidy() {
+    if (_Myfirst != 0) {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+    }
+    _Myfirst = 0; _Mylast = 0; _Myend = 0;
+}
+template<> inline __declspec(noinline) void std::vector<CCVisualEffect*>::_Tidy() {
+    if (_Myfirst != 0) {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+    }
+    _Myfirst = 0; _Mylast = 0; _Myend = 0;
+}
+template<> inline ECBase::ECDynArray<Graphics::IBaseObject*>::~ECDynArray() {}
+template<> inline ECBase::ECDynArray<CCVisualEffect*>::~ECDynArray() {}
+template<> void std::vector<Graphics::IBaseObject*>::push_back(Graphics::IBaseObject* const&);
+
+// FUNCTION: 0x0069A7A0
+void CCObject::ApplyShownInRoomFlag()
+{
+    bool shown = GetShownInRoom();
+    ECBase::ECDynArray<Graphics::IBaseObject*> models(0);
+    AppendModelObjects(reinterpret_cast<std::vector<unsigned int>*>(&models));
+    ECBase::ECDynArray<CCVisualEffect*> effects(0);
+    unsigned int objectId = CGameObject_data.Get();
+    VfxManager::Get()->CollectEffectsOfObject(objectId, &effects);
+    for (unsigned int i = 0; i < effects.size(); ++i) {
+        CCVisualEffect* effect = effects[i];
+        if (effect != 0) {
+            SEffectsHolder* holder = reinterpret_cast<SEffectsHolder*>(reinterpret_cast<char*>(effect) + 0x70);
+            AnimBase* anim = holder->GetAnimation();
+            if (anim != 0) {
+                models.Add(anim->modelLods->currentModel);
+            }
+        }
+    }
+    for (unsigned int i = 0; i < models.size(); ++i) {
+        if (models[i] != 0) {
+            if (shown) {
+                models[i]->SetFlagBits(1);
+            } else {
+                models[i]->ClearFlagBits(1);
+            }
+        }
+    }
+}
+
+// From src/Game/0x0069B270_CCObject_RegisterEventListener.cpp
+// FUNCTION: 0x0069B270
+void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
+{
+    EventListenerEntry* entry = FindEventEntry(eventType);
+    if (!entry) {
+        entry = (EventListenerEntry*)new EventListener();
+        entry->eventType = eventType;
+        bool inserted = false;
+        for (unsigned int i = 0; i < eventListeners.size(); ++i) {
+            EventListenerEntry* cur = *eventListeners.GetOrDefault(i);
+            if (cur && eventType < cur->eventType) {
+                eventListeners.InsertAt(entry, i);
+                inserted = true;
+                break;
+            }
+        }
+        if (!inserted) {
+            eventListeners.push_back(entry);
+        }
+    }
+    entry->objects.push_back((int)listenerId);
+}
+
+// From src/Game/0x0069B3D0_CCObject_Play.cpp
+static __forceinline void PlayNamed(CCObject* self, unsigned int anim, float speed, float blend,
+                                    const ECBase::ECString& name1, const ECBase::ECString& name2)
+{
+    self->PlayOnAnimBase(anim, speed, blend, 0.0f, (ECBase::ECString*)&name1, (ECBase::ECString*)&name2, 1);
+}
+
+// FUNCTION: 0x0069B3D0
+void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
+{
+    if (blend <= -2.0f) {
+        int iVar3 = ((CCCreature*)this)->AnimationStepLength(animId);
+        iVar3 = BlendLength(iVar3, blend);
+        blend = (float)(1000.0 / iVar3);
+    }
+    if (GdaTables::AnimTypeHasFlag(animId, 2) != 1) {
+        if (HasAnimation(animId)) {
+            if (animBase != 0) {
+                if (animId == 1) {
+                    int r = rand();
+                    float jitter = (float)(r % (90 * animId)) / 100.0 - 0.44999998807907104;
+                    speed = jitter + speed;
+                }
+                PlayNamed(this, animId, speed, blend, L"", L"");
+                field3D0 = 0;
+            }
+        } else {
+            if (GetCreature() == 0) return;
+            int anim = GdaTables::GetAnimReplacement((unsigned short)animId);
+            if (!HasAnimation(anim)) return;
+            PlayNamed(this, anim, speed, blend, L"", L"");
+            field3D0 = 0;
+        }
+        OnAnimationPlayed();
+    } else {
+        if (IsAnimationLooping(animId) == 1)
+            QueueLoopingAnimationRequest(animId, -1, speed, 0);
+        else
+            QueueOnceAnimationRequest(animId, 0, speed, 0);
+    }
+}
+
 // From src/Game/0x0069B640_CCObject_SetShownInRoom.cpp
 // FUNCTION: 0x0069B640
 void CCObject::SetShownInRoom(unsigned char on)
@@ -1449,6 +2072,17 @@ void __cdecl CCObject::SaveSchema_IdTagPosition(void* builder, int arg2)
     Gff4::Template* schema = static_cast<Gff4::Template*>(builder);
     (schema->*reinterpret_cast<AddTypeWord>(addField))(0x3f5e, Gff4::TypeWord(0xe));
     (schema->*reinterpret_cast<AddTypeWord>(addField))(4, Gff4::TypeWord(0xa));
+}
+
+// From src/Game/0x0069B6A0_CCObject_SaveSchema_TemplateResRef.cpp
+// FUNCTION: 0x0069B6A0
+void CCObject::SaveSchema_TemplateResRef(void* builder, int unused)
+{
+    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddSaveField)(unsigned int, Gff4::FieldType);
+    AddField addField = &Gff4::Template::AddField;
+    Gff4::Template* schema = static_cast<Gff4::Template*>(builder);
+    (schema->*reinterpret_cast<AddSaveField>(addField))(3, Gff4::FieldType(0xe));
 }
 
 // From src/Game/0x0069B6C0_CCObject_SaveSchema_Orientation.cpp
@@ -1547,6 +2181,118 @@ void CCObject::SetPlotDestination(bool value)
     }
 }
 
+// From src/Game/0x0069F590_CCCreature_SetAnimationPaused.cpp
+// FUNCTION: 0x0069F590
+void CCCreature::SetAnimationPaused(unsigned char paused)
+{
+    CCObject::SetAnimationPaused(paused);
+    if (paused)
+        GetLookAt()->Disable();
+    else
+        GetLookAt()->Enable();
+}
+
+// FUNCTION: 0x006A0190
+void CCCreature::OnOrientationChanged()
+{
+    CCObject::OnOrientationChanged();
+    MarkPlacementDirty(false);
+}
+
+// From src/Game/0x006A0EA0_CCCreature_SetShownInRoom.cpp
+// FUNCTION: 0x006A0EA0
+void CCCreature::SetShownInRoom(unsigned char on)
+{
+    if (on != shownInRoom) {
+        CCObject::SetShownInRoom(on);
+        if (on) {
+            timeSinceFullUpdate = -1.0f;
+        }
+    }
+}
+
+// From src/Game/0x006A2170_CCCreature_SetTag.cpp
+// FUNCTION: 0x006A2170
+void CCCreature::SetTag(void* tagValue)
+{
+    CCObject::SetTag(tagValue);
+    tag.Set(tagText);
+}
+
+// From src/Game/0x006A53D0_CCCreature_OnAnimationPlayed.cpp
+// FUNCTION: 0x006A53D0
+void CCCreature::OnAnimationPlayed()
+{
+    CCObject::OnAnimationPlayed();
+    ResumeLookAt();
+}
+
+// From src/Game/0x006A9460_CCCreature_RemoveVisualEffects.cpp
+// FUNCTION: 0x006A9460
+void CCCreature::RemoveVisualEffects()
+{
+    SetSelectionVfx(0, 0);
+    CCObject::RemoveVisualEffects();
+}
+
+// From src/Game/0x006AA7E0_CCCreature_Play.cpp
+// FUNCTION: 0x006AA7E0
+void CCCreature::Play(int animId, float speed, float blend, unsigned char flag)
+{
+    int oldState = GdaTables::GetAnimState(CCObject::GetPlayingAnimation());
+    int newState = GdaTables::GetAnimState(animId);
+    CCObject::Play(animId, speed, blend, 1);
+    if (flag != 0 || animId == 1) {
+        syncAlign.SetRate(0.0f);
+        syncAlign.StopPartnerRate();
+    }
+    if (!CCObject::HasAnimation(animId)) {
+        return;
+    }
+    if (animId == 100 || animId == 110) {
+        SetCombatTrees(1);
+    } else if (animId == 101 || animId == 111) {
+        SetCombatTrees(0);
+    }
+    if (newState == 1 || newState != oldState) {
+        MarkPlacementDirty(false);
+    }
+}
+
+// From src/Game/0x006AA890_CCCreature_SetVisible.cpp
+// FUNCTION: 0x006AA890
+void CCCreature::SetVisible(bool visible)
+{
+    if (visible != this->visible) {
+        CCObject::SetVisible(visible);
+        if (!visible) {
+            this->timeSinceFullUpdate = 0.0f;
+            this->modelOnScreen = visible;
+        } else {
+            this->timeSinceFullUpdate = -1.0f;
+        }
+        this->UpdateAILevel();
+        UpdateCoarseSelectionActor();
+        SetEquippedItemsEffectsActive(visible);
+        RefreshControllerInteraction();
+        this->movementController.visible = visible;
+    }
+}
+
+// From src/Game/0x006AA8F0_CCCreature_FadeOutFinishedAnimation.cpp
+// FUNCTION: 0x006AA8F0
+bool CCCreature::FadeOutFinishedAnimation(void* event)
+{
+    if (((AnimationEvent*)event)->GetAnimationId() == 0x6d) {
+        if (!IsInCombat()) {
+            if (!combatData->WeaponsDrawn()) {
+                SetCombatTrees(0);
+            }
+        }
+    }
+    return CCObject::FadeOutFinishedAnimation(event);
+}
+
 // From src/Game/0x0073C5E0_CCObject_GetPreviousCommand.cpp
 // FUNCTION: 0x0073C5E0
 Command* CCObject::GetPreviousCommand()
@@ -1561,6 +2307,121 @@ Command* CCObject::GetCurrentCommand()
     return this->currentActionQueue->command;
 }
 
+// From src/Game/0x0073C650_CCObject_HasCommandOfType.cpp
+// FUNCTION: 0x0073C650
+unsigned char CCObject::HasCommandOfType(int type)
+{
+    bool found = true;
+    if (GetCurrentCommandType() != type) {
+        found = false;
+        CommandCursor it;
+        Command* node = *commandQueue.GetFirst(&it);
+        while (node) {
+            if (node->type == type) {
+                found = true;
+                break;
+            }
+            node = *commandQueue.GetNext_0xC(&it);
+        }
+    }
+    return found;
+}
+
+// From src/Game/0x0073C6D0_CCObject_GetCommandByIndex.cpp
+// FUNCTION: 0x0073C6D0
+int CCObject::GetCommandByIndex(unsigned short param_1)
+{
+    CommandCursor it;
+    Command* cmd = *commandQueue.GetFirst(&it);
+    unsigned int idx = 0;
+    if (cmd != 0) {
+        do {
+            if (idx == param_1) {
+                return (int)cmd;
+            }
+            cmd = *commandQueue.GetNext_0xC(&it);
+            ++idx;
+        } while (cmd != 0);
+    }
+    return 0;
+}
+
+// From src/Game/0x0073C730_CCObject_ClearCurrentCommand.cpp
+// FUNCTION: 0x0073C730
+void CCObject::ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4)
+{
+    Command* cmd = GetCurrentCommand();
+    if (cmd != 0 && (cmd->isStatic == 0 || (cmd->isStatic == 1 && (p2 == 1 || p4 != 0)))) {
+        CurrentActionQueue* q = currentActionQueue;
+        SubAction* head = q->subActions.front();
+        if (head == 0 || p3 == 1 || (p3 == 0 && head->uninterruptible == 0)) {
+            currentActionQueue->ReleaseSubActions();
+            ((Commands*)g_clientExoApp->aiMaster)->End(this, cmd, p1, p2);
+        }
+    }
+}
+
+// From src/Game/0x0073C930_CCObject_ForScript_ClearAllCommands.cpp
+// FUNCTION: 0x0073C930
+void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
+{
+    CSCommandHandler* h = g_clientExoApp->aiMaster->commandHandler;
+    CommandCursor it;
+    Command* item = *commandQueue.GetFirst(&it);
+    while (it.second == 1) {
+        Command* cur = item;
+        Command* next = *commandQueue.GetNext_0xC(&it);
+        if (cur != 0 && cur->isStatic == 0) {
+            commandQueue.ListRemoveValue(&item);
+            h->pool.Release(reinterpret_cast<unsigned int*>(&item));
+        }
+        item = next;
+    }
+    ClearCurrentCommand(-2, 0, param_1, param_2);
+}
+
+// From src/Game/0x0073C9E0_CCObject_ForScript_RemoveCommand.cpp
+// FUNCTION: 0x0073C9E0
+void CCObject::ForScript_RemoveCommand(short commandId)
+{
+    CommandCursor it;
+    Command* cur = GetCurrentCommand();
+    if (cur != 0 && cur->sequence == (unsigned short)commandId) {
+        ClearCurrentCommand(-2, 0, 1, 0);
+        return;
+    }
+    for (Command* cmd = *commandQueue.GetFirst(&it); cmd != 0;
+         cmd = *commandQueue.GetNext_0xC(&it)) {
+        if (cmd->sequence == (unsigned short)commandId) {
+            int outIt[3];
+            commandQueue.erase(outIt, &it);
+            g_clientExoApp->aiMaster->commandHandler->pool.Release(reinterpret_cast<unsigned int*>(&cmd));
+            return;
+        }
+    }
+}
+
+// From src/Game/0x0073CA90_CCObject_ForScript_RemoveCommandByIndex.cpp
+// FUNCTION: 0x0073CA90
+void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
+{
+    CommandCursor it;
+    Command* item = *commandQueue.GetFirst(&it);
+    unsigned int idx = 0;
+    if (item != 0) {
+        do {
+            if (idx == param_1) {
+                int outIt[3];
+                commandQueue.erase(outIt, &it);
+                g_clientExoApp->aiMaster->commandHandler->pool.Release(reinterpret_cast<unsigned int*>(&item));
+                return;
+            }
+            item = *commandQueue.GetNext_0xC(&it);
+            ++idx;
+        } while (item != 0);
+    }
+}
+
 // From src/Game/0x0073CB20_CCObject_SetPreviousCommand.cpp
 // FUNCTION: 0x0073CB20
 void CCObject::SetPreviousCommand(void* command)
@@ -1571,6 +2432,91 @@ void CCObject::SetPreviousCommand(void* command)
         return;
     }
     previousCommand = (Command*)command;
+}
+
+// From src/Game/0x0073CB60_CCObject_RunCurrentCommand.cpp
+// FUNCTION: 0x0073CB60
+int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
+{
+    AIMaster* ai = g_clientExoApp->aiMaster;
+    CSSubActionHandler* handler = ai->subActionHandler;
+    int ret = 1;
+    unsigned int elapsed = 0;
+    ECBase::ECList<SubAction*>::Cursor pr;
+    Stub* list = (Stub*)&currentActionQueue->subActions;
+    void** p = ((void**)(list->ListFrontOrDefault(&pr)));
+    SubAction* sa = (SubAction*)*p;
+    if (pr.second != (unsigned char)ret) return ret;
+    do {
+        if (sa) {
+            unsigned int delay = sa->startDelayMs;
+            if ((int)delay > 0 && sa->durationMs > 0) {
+                unsigned int t = delay;
+                if ((int)delay <= (int)elapsed) t = elapsed;
+                elapsed = t;
+                int d = delay - dt;
+                ((Stub*)sa)->SetDword_0x18(MaxInt(d, 0));
+            }
+            if (elapsed < dt && sa->startDelayMs == 0) {
+                int dur = sa->durationMs;
+                if (dur > 0 && sa->elapsedMs < dur) {
+                    unsigned int el = sa->elapsedMs;
+                    unsigned int end = dur - el + elapsed;
+                    if (end >= dt) end = dt;
+                    sa->elapsedMs -= elapsed;
+                    sa->elapsedMs += end;
+                    elapsed = end;
+                }
+                currentActionQueue->running = sa;
+                ret = ai->subActionHandler->Execute(this, sa);
+                currentActionQueue->running = 0;
+                if (currentActionQueue->clearedWhileRunning) {
+                    ret = -2;
+                    currentActionQueue->clearedWhileRunning = 0;
+                } else if (ret == 0) {
+                    elapsed = dt;
+                    goto next;
+                }
+                currentActionQueue->RemoveSubAction(sa);
+                SubAction* tmp = sa;
+                handler->pool.Release((unsigned int*)&tmp);
+                if (ret != 1) return ret;
+                list = (Stub*)&currentActionQueue->subActions;
+                p = ((void**)(list->ListFrontOrDefault(&pr)));
+                sa = (SubAction*)*p;
+                continue;
+            }
+        }
+next:
+        p = (void**)currentActionQueue->subActions.GetNext_0xC(&pr);
+        sa = (SubAction*)*p;
+    } while (pr.second == 1);
+    return ret;
+}
+
+// From src/Game/0x0073CF20_CCObject_LinkSubAction.cpp
+// FUNCTION: 0x0073CF20
+void CCObject::LinkSubAction(SubAction* subAction, int front)
+{
+    if (front != 0) {
+        currentActionQueue->subActions.push_front(subAction);
+        return;
+    }
+    currentActionQueue->subActions.push_back(subAction);
+}
+
+// From src/Game/0x0073D000_CCObject_QueueNewCommand.cpp
+// FUNCTION: 0x0073D000
+int CCObject::QueueNewCommand(int type, int a2, int a3, int a4, int a5, int a6, unsigned char a7)
+{
+    Command* cmd = g_clientExoApp->aiMaster->commandHandler->NewCommand();
+    cmd->SetType(type);
+    cmd->data = reinterpret_cast<CDataArrays*>(a2);
+    cmd->isStatic = a4;
+    cmd->signalComplete = a7;
+    cmd->playerIssued = a5;
+    AddCommand(cmd, a3, a6);
+    return 1;
 }
 
 // From src/Game/0x0073D060_CCObject_QueuePlayerCommand.cpp
@@ -1593,6 +2539,20 @@ int CCObject::QueueJumpToLocation(void* position, int area, int flag, int a4, in
     return 1;
 }
 
+// From src/Game/0x0073D150_CCObject_QueuePlayAnimation.cpp
+// FUNCTION: 0x0073D150
+int CCObject::QueuePlayAnimation(void* block, int a2, int a3, int a4)
+{
+    CDataArrays* p = new CDataArrays();
+    p->SetInteger(0, *(int*)block);
+    p->SetInteger(7, *(int*)((char*)block + 4));
+    p->SetInteger(1, *(int*)((char*)block + 8));
+    p->SetFloat(3, *(float*)((char*)block + 0xc));
+    p->SetString(0, reinterpret_cast<ECBase::ECString*>((char*)block + 0x10));
+    QueueNewCommand(0xe, (int)p, a2, a3, 0, a4, 1);
+    return 1;
+}
+
 // From src/Game/0x0073D4D0_CCObject_AddSubAction.cpp
 // FUNCTION: 0x0073D4D0
 void CCObject::AddSubAction(int a, int b, int front, unsigned char c, int d)
@@ -1604,6 +2564,149 @@ void CCObject::AddSubAction(int a, int b, int front, unsigned char c, int d)
     subAction->uninterruptible = c;
     subAction->durationMs = d;
     LinkSubAction(subAction, front);
+}
+
+// From src/Game/0x0074D030_CCPlaceable_EventHandler.cpp
+// FUNCTION: 0x0074D030
+void CCPlaceable::EventHandler(int type, int a, void* data, int b, int c)
+{
+    if (type == 0x19) {
+        CCItem* item = g_clientExoApp->GetItemById(a);
+        if (item != 0) {
+            MoveItemIn(item);
+            return;
+        }
+    } else {
+        CCObject::EventHandler(type, a, data, b, c);
+    }
+}
+
+// From src/Game/0x0074D600_CCPlaceable_SaveToStruct.cpp
+// FUNCTION: 0x0074D600
+void CCPlaceable::SaveToStruct(void* saveStruct)
+{
+    Gff4::BlockRef* blk = (Gff4::BlockRef*)saveStruct;
+    CCObject::SaveToStruct(saveStruct);
+    saveStruct = (void*)GetMaxHealth();
+    blk->SetInt32(0x3f7c, &saveStruct);
+    saveStruct = (void*)GetHealth();
+    blk->SetInt32(0x3f7b, &saveStruct);
+    saveStruct = (void*)(unsigned int)state;
+    blk->SetUInt16(0x3ee4, (unsigned short*)&saveStruct);
+    *(unsigned char*)&saveStruct = interactive;
+    blk->SetUInt8(0x3ee6, &saveStruct);
+    *(unsigned char*)&saveStruct = isBodyBag != 0;
+    blk->SetUInt8(0x40d9, &saveStruct);
+    saveStruct = (void*)lootableObjectId;
+    blk->SetUInt32(0x40da, &saveStruct);
+    if (blk->HasField(0x3f7d)) {
+        blk->SetInt32(0x3f7d, &treasureRank);
+    }
+    if (blk->HasField(0x3f82)) {
+        blk->SetInt32(0x3f82, &pickLock);
+    }
+    if (blk->HasField(0x3f7e)) {
+        blk->SetInt32(0x3f7e, &treasureCategory);
+    }
+    if (blk->HasField(0x3f81)) {
+        blk->SetUInt16(0x3f81, &bodyBagAppearanceType);
+    }
+    if (blk->HasField(0x4047)) {
+        *(unsigned char*)&saveStruct = isPlotGiver;
+        blk->SetUInt8(0x4047, &saveStruct);
+    }
+    inventory.Get()->SaveItemList(blk, 0x3f5f);
+    blk->SetInt32(0x4045, &teamId);
+    if (blk->HasField(0x3f86)) {
+        blk->SetFloat(0x3f86, &interactionRadius);
+    }
+    if (blk->HasField(0x3f83)) {
+        *(unsigned char*)&saveStruct = trapDetected;
+        blk->SetUInt8(0x3f83, &saveStruct);
+    }
+    if (blk->HasField(0x3f84)) {
+        blk->SetInt32(0x3f84, &trapDetection);
+    }
+    if (blk->HasField(0x3f85)) {
+        blk->SetInt32(0x3f85, &trapDisarm);
+    }
+}
+
+// From src/Game/0x0074F200_CCPlaceable_SetActive.cpp
+// FUNCTION: 0x0074F200
+void CCPlaceable::SetActive(unsigned char active)
+{
+    CCObject::SetActive(active);
+    if (active) {
+        ApplyWalkPatch(state, false);
+        return;
+    }
+    ApplyWalkPatch(state, true);
+}
+
+// From src/Game/0x0074FBD0_CCPlaceable_ForScript_SetTrapDetected.cpp
+// FUNCTION: 0x0074FBD0
+void CCPlaceable::ForScript_SetTrapDetected(int value, bool flag)
+{
+    if (flag || trapDetected != value) {
+        trapDetected = value;
+        CCObject::UpdateGlow();
+        if (value != 0) {
+            StampTrapPatch();
+            return;
+        }
+        UnstampTrapPatch();
+    }
+}
+
+// From src/Game/0x00750A60_CCPlaceable_RemoveFromArea.cpp
+// FUNCTION: 0x00750A60
+void CCPlaceable::RemoveFromArea()
+{
+    CCArea* area = Area();
+    if (area != 0) {
+        unsigned int id = CGameObject_data.Get();
+        if (area->trapIds.VectorContains(&id) == true) {
+            id = CGameObject_data.Get();
+            area->trapIds.VectorRemoveValue(&id);
+        }
+        ApplyWalkPatch(state, 1);
+        area->RemoveFromStaticObjectList(CGameObject_data.Get());
+    }
+    CCObject::RemoveFromArea();
+}
+
+// From src/Game/0x007A1B00_CCObject_AddMoveToLocationSubAction.cpp
+// FUNCTION: 0x007A1B00
+int __stdcall CCObject::AddMoveToLocationSubAction(void* object, void* position, unsigned char flag, float value, int a, int b)
+{
+    if (object != 0) {
+        CDataArrays* p = new CDataArrays();
+        (p->*reinterpret_cast<void (CDataArrays::*)(int, unsigned char)>(&CDataArrays::SetFlag))(1, flag);
+        p->SetFloat(0, value);
+        p->SetVector(0, (Math::Vector4f*)position);
+        ((CCObject*)object)->AddSubAction(0xe, (int)p, b, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// From src/Game/0x007A1BD0_CCObject_AddApproachRangedSubAction.cpp
+// FUNCTION: 0x007A1BD0
+int __stdcall CCObject::AddApproachRangedSubAction(
+    void* owner, unsigned int targetId, int flag1, float f0, float f1, int unused, int front)
+{
+    CCObject* self = ((OwnerBase*)owner)->vf10();
+    if (self != 0) {
+        CDataArrays* arr = new CDataArrays();
+        arr->SetFlag(1, flag1);
+        arr->SetFloat(0, f0);
+        arr->SetFloat(1, f1);
+        arr->SetObject(0, targetId);
+        self->AddSubAction(0xf, (int)arr, front, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // From src/Game/0x007A1CC0_CCObject_AddWaitSubAction.cpp
@@ -1634,467 +2737,39 @@ int __stdcall CCObject::AddSubAction41(CCObject* owner, unsigned int targetId, f
     return 0;
 }
 
-// From src/Game/0x00694DF0_CCObject_IsWithinCameraRange.cpp
-// FUNCTION: 0x00694DF0
-bool CCObject::IsWithinCameraRange()
+// From src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp
+// FUNCTION: 0x007E4A30
+void CCAreaOfEffectObject::RaiseEnterOrExitEvent(
+    unsigned char enter, int a, int b, void* otherObject, unsigned char runNow)
 {
-    float d = World::DistanceToCamera(this);
-    if (60.0 < d) {
-        return false;
-    }
-    return true;
+    a = this->creatorId;
+    otherObject = (void*)this->abilityId;
+    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
 }
 
-// From src/Game/0x00695200_CCObject_SetModelLodMask.cpp
-// FUNCTION: 0x00695200
-void CCObject::SetModelLodMask(unsigned int mask)
+// From src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp
+// FUNCTION: 0x007E4C70
+void CCAreaOfEffectObject::SaveToStruct(void* saveStruct)
 {
-    AnimBase* a = GetAnimation();
-    if (a != 0) {
-        a->SetRequestedLods(mask, 1);
-    }
-}
-
-// From src/Game/0x00695360_CCObject_RemoveVfx.cpp
-// FUNCTION: 0x00695360
-void CCObject::RemoveVfx(int handle, int immediate)
-{
-    VfxManager::Get()->Remove(handle, immediate);
-}
-
-// From src/Game/0x006958A0_CCObject_OnAnimEventDetonateEmitter.cpp
-// FUNCTION: 0x006958A0
-unsigned char CCObject::OnAnimEventDetonateEmitter(void* eventRecord)
-{
-    AnimBase* anim = GetAnimation();
-    Graphics::IBaseObject* t = anim->modelLods->currentModel;
-    t->TriggerEmitterBurst(((EventRecord*)eventRecord)->emitterName);
-    return 1;
-}
-
-// From src/Game/0x00695A90_CCObject_UpdateFade.cpp
-// FUNCTION: 0x00695A90
-void CCObject::UpdateFade()
-{
-    if (visibilityState == visibilityTarget)
-        return;
-    float local = GetAppliedFade();
-    EclipseGame* game = EclipseGame::Get();
-    EC::ITimer* t = game->timerB8;
-    unsigned int dt = t->GetDeltaMilliseconds();
-    if (visibilityTarget == 1) {
-        if (local >= GetFadeTargetAlpha()) {
-            local = GetFadeTargetAlpha();
-            visibilityState = 1;
-        } else {
-            local = (float)dt / 500.0 + local;
-            visibilityState = 2;
-        }
-    } else if (visibilityTarget == 0) {
-        if (local <= GetFadeTargetAlpha()) {
-            local = GetFadeTargetAlpha();
-            visibilityState = 0;
-            if (registeredInWorld) {
-                g_clientExoApp->clientAIMaster->UnregisterObject(this);
-                registeredInWorld = 0;
-            }
-            ResetVisualState();
-        } else {
-            local = local - (float)dt / 500.0;
-            visibilityState = 3;
-        }
-    }
-    local = FADE_MIN(FADE_MAX(local));
-    SetFade(local, fadeFlag);
-}
-
-// From src/Game/0x00695E70_CCObject_CreateVisualForEffect.cpp
-// FUNCTION: 0x00695E70
-int CCObject::CreateVisualForEffect(void* effect)
-{
-    ScopedVisualEffectParams p;
-    CGameEffect* e = (CGameEffect*)effect;
-    int out;
-    // GetVisualParams does not use its this; the exe passes the SEffectsHolder (+0x70) pointer it was called with, with
-    // no null test
-    reinterpret_cast<CGameObject*>(reinterpret_cast<char*>(this) + 0x70)->GetVisualParams(e, &p, &out);
-    int h = e->vfxHandle;
-    return CreateVisual((int)&p, h, out, 0, 0);
-}
-
-// From src/Game/0x006969F0_CCObject_MoveLinkedObjects.cpp
-// FUNCTION: 0x006969F0
-void CCObject::MoveLinkedObjects()
-{
-    unsigned int i = 0;
-    unsigned int* p;
-    while (i < attachedIds.size()) {
-        unsigned int id = attachedIds[i];
-        CCObject* obj = (CCObject*)GetObjectById(id);
-        if (obj != 0) {
-            obj->SetPosition(&position, false);
-        }
-        ++i;
-    }
-}
-
-// From src/Game/0x00696AB0_CCObject_ClearModelStateMasks.cpp
-// FUNCTION: 0x00696AB0
-void CCObject::ClearModelStateMasks()
-{
-    ModelObject* m = (ModelObject*)CCObject::GetModelObject(); // a direct call to 0x006958D0
-    if (m != 0) {
-        ModelObject* p = (ModelObject*)m->vf4C();
-        if (p != 0) {
-            p->vf64(0.0, 0x100);
-            p->vf64(0.0, 1);
-            p->vf64(0.0, 0x10000);
-            p->vf64(0.0, 0x10);
-            p->vf64(0.0, 0x1000);
-            p->vf64(0.0, 0);
-        }
-    }
-}
-
-// From src/Game/0x00696DE0_CCObject_OnAnimEventVFXInstant.cpp
-// FUNCTION: 0x00696DE0
-unsigned char CCObject::OnAnimEventVFXInstant(void* eventRecord)
-{
-    ECBase::ECString s(*(const wchar_t**)((char*)eventRecord + 0x1c));
-    int value = ((ECBase::ECString*)&s)->WideToLongSigned();
-    if (value != 0) {
-        if (Lod::IsModelLevelAtMost2(this)) {
-            CGameEffect* effect = new CGameEffect(4);
-            if (effect != 0) {
-                effect->durationType = 1;
-                effect->SetInteger(0, value);
-                effect->duration = 0;
-                int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                     SmartData::ObserverNotification>*)((char*)this + 4))
-                                    ->Get();
-                CGameEffect::SetCreatorFromObjectId(effect, creatorId);
-                ((SEffectsHolder*)((char*)this + 0x70))->AddEffect(effect);
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// From src/Game/0x00697350_CCObject_FindEventEntry.cpp
-// FUNCTION: 0x00697350
-EventListenerEntry* CCObject::FindEventEntry(int eventType)
-{
-    for (unsigned i = 0; i < eventListeners.size(); ++i) {
-        EventListenerEntry* e = eventListeners[i];
-        if (e && e->eventType == eventType)
-            return e;
-    }
-    return 0;
-}
-
-// From src/Game/0x006976B0_CCObject_BeginConversation.cpp
-// FUNCTION: 0x006976B0
-unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::ECString* dialogName)
-{
-    if (active != 0) {
-        if (ForScript_IsDead() == 0) {
-            ECBase::ECString local;
-            if (dialogName->size() == 0) {
-                resRef.ToString(&local);
-            } else {
-                local = *dialogName;
-            }
-            unsigned int owner = CGameObject_data.Get();
-            void* dlg = GameModeDialogData::Create(owner, targetId, &local, 0);
-            if (dlg != 0) {
-                GameModeController* ctrl = g_clientExoApp->gameModeController;
-                ctrl->SetGameMode(4, 1, dlg);
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// From src/Game/0x006985A0_CCObject_RaiseProjectileLaunched.cpp
-// FUNCTION: 0x006985A0
-unsigned char CCObject::RaiseProjectileLaunched(void* eventRecord)
-{
-    CCObject* q = (CCObject*)GetProjectileQueue();
-    unsigned int id = q->ListPopFront();
-    ProjectileObj* p = (ProjectileObj*)g_clientExoApp->GetProjectileById(id);
-    if (p != 0) {
-        p->unk448 = 2;
-        if (p->unk4BA != 0) {
-            ConsumeAmmunition();
-        }
-    }
-    return 1;
-}
-
-// From src/Game/0x00698CD0_CCObject_SetActive.cpp
-// FUNCTION: 0x00698CD0
-void CCObject::SetActive(unsigned char active)
-{
-    if (active != 0 && this->active != 0 && this->deactivationPending != 0) {
-        this->deactivationPending = 0;
-        return;
-    }
-    bool changed = this->active != active;
-    this->active = active;
-    this->deactivationPending = 0;
-    if (changed) {
-        if (this->isPlotDestination != 0) {
-            Journal* j = g_clientExoApp->GetJournal();
-            j->RebuildPlotDestinations();
-        }
-        if (this->isPlotGiver != 0) {
-            Journal* j = g_clientExoApp->GetJournal();
-            j->RebuildPlotGivers();
-        }
-    }
-    this->UpdateAILevel();
-    if (active != 0) {
-        if (this->sceneControlled != 0) {
-            unsigned int id = CGameObject_data.Get();
-            if (!g_clientExoApp->IsObjectInDialogOrCutscene(id))
-                goto lab;
-        }
-        this->SetVisible(1);
-    } else {
-        this->SetVisible(0);
-    }
-lab:
-    if (this->sceneControlled != 0) {
-        if (active != 0) {
-            unsigned int id = CGameObject_data.Get();
-            int idx = DAT_00C33C6C.IndexOf(id);
-            if (idx == -1) {
-                DAT_00C33C6C.push_back(id);
-            }
-            g_lodManager.bandPassTimer = -1.0f;
-        } else {
-            this->SetModelLodLevel(3);
-            unsigned int id = CGameObject_data.Get();
-            DAT_00C33C6C.RemoveValue(id);
-        }
-    }
-    if (changed) {
-        if (this->objectTimer != 0) {
-            this->objectTimer->Update();
-        }
-        if (active != 0) {
-            this->ResumeEffects();
-            return;
-        }
-        this->RemoveVisualEffects();
-        RemoveSyncEffects();
-        this->ForScript_ClearAllCommands(1, 1);
-    }
-}
-
-// From src/Game/0x00699F30_CCObject_PlayAnimation.cpp
-// FUNCTION: 0x00699F30
-void CCObject::PlayAnimation(unsigned int animId)
-{
-    Play(animId, 1.0f, -2.0f, 1);
-}
-
-// From src/Game/0x00699FA0_CCObject_IsActive.cpp
-// FUNCTION: 0x00699FA0
-int CCObject::IsActive()
-{
-    if (active != 0 && deactivationPending == 0) {
-        return 1;
-    }
-    return 0;
-}
-
-// From src/Game/0x0069A6E0_CCObject_QueueLoopingAnimationRequest.cpp
-// FUNCTION: 0x0069A6E0
-void CCObject::QueueLoopingAnimationRequest(unsigned int animId, int durationMs, float speed, int flag)
-{
-    IsAnimationLooping(animId);
-    AnimationRequest* req = (AnimationRequest*)::operator new(sizeof(AnimationRequest));
-    if (req)
-        req = &req->AnimationRequest::AnimationRequest();
-    else
-        req = 0;
-    float* sp = &req->speed;
-    req->animId = animId;
-    int* dp = &req->durationMs;
-    *dp = durationMs;
-    *sp = speed;
-    req->flag = flag;
-    AnimationRequest* item = req;
-    req->state = 0;
-    animationRequestsLooping.push_back(item);
-}
-
-// From src/Game/0x0069A740_CCObject_QueueOnceAnimationRequest.cpp
-// FUNCTION: 0x0069A740
-void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, float speed, int flag)
-{
-    IsAnimationLooping(animId);
-    AnimationRequest* req = (AnimationRequest*)::operator new(sizeof(AnimationRequest));
-    if (req)
-        req = &req->AnimationRequest::AnimationRequest();
-    else
-        req = 0;
-    float* sp = &req->speed;
-    req->animId = animId;
-    int* dp = &req->durationMs;
-    *dp = durationMs;
-    *sp = speed;
-    req->flag = flag;
-    AnimationRequest* item = req;
-    req->state = 0;
-    animationRequestsOnce.push_back(item);
-}
-
-// From src/Game/0x0069B6A0_CCObject_SaveSchema_TemplateResRef.cpp
-// FUNCTION: 0x0069B6A0
-void CCObject::SaveSchema_TemplateResRef(void* builder, int unused)
-{
-    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddSaveField)(unsigned int, Gff4::FieldType);
-    AddField addField = &Gff4::Template::AddField;
-    Gff4::Template* schema = static_cast<Gff4::Template*>(builder);
-    (schema->*reinterpret_cast<AddSaveField>(addField))(3, Gff4::FieldType(0xe));
-}
-
-// From src/Game/0x0073C650_CCObject_HasCommandOfType.cpp
-// FUNCTION: 0x0073C650
-unsigned char CCObject::HasCommandOfType(int type)
-{
-    bool found = true;
-    if (GetCurrentCommandType() != type) {
-        found = false;
-        CommandCursor it;
-        Command* node = *commandQueue.GetFirst(&it);
-        while (node) {
-            if (node->type == type) {
-                found = true;
-                break;
-            }
-            node = *commandQueue.GetNext_0xC(&it);
-        }
-    }
-    return found;
-}
-
-// From src/Game/0x0073C730_CCObject_ClearCurrentCommand.cpp
-// FUNCTION: 0x0073C730
-void CCObject::ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4)
-{
-    Command* cmd = GetCurrentCommand();
-    if (cmd != 0 && (cmd->isStatic == 0 || (cmd->isStatic == 1 && (p2 == 1 || p4 != 0)))) {
-        CurrentActionQueue* q = currentActionQueue;
-        SubAction* head = q->subActions.front();
-        if (head == 0 || p3 == 1 || (p3 == 0 && head->uninterruptible == 0)) {
-            currentActionQueue->ReleaseSubActions();
-            ((Commands*)g_clientExoApp->aiMaster)->End(this, cmd, p1, p2);
-        }
-    }
-}
-
-// From src/Game/0x0073CF20_CCObject_LinkSubAction.cpp
-// FUNCTION: 0x0073CF20
-void CCObject::LinkSubAction(SubAction* subAction, int front)
-{
-    if (front != 0) {
-        currentActionQueue->subActions.push_front(subAction);
-        return;
-    }
-    currentActionQueue->subActions.push_back(subAction);
-}
-
-// From src/Game/0x007A1BD0_CCObject_AddApproachRangedSubAction.cpp
-// FUNCTION: 0x007A1BD0
-int __stdcall CCObject::AddApproachRangedSubAction(
-    void* owner, unsigned int targetId, int flag1, float f0, float f1, int unused, int front)
-{
-    CCObject* self = ((OwnerBase*)owner)->vf10();
-    if (self != 0) {
-        CDataArrays* arr = new CDataArrays();
-        arr->SetFlag(1, flag1);
-        arr->SetFloat(0, f0);
-        arr->SetFloat(1, f1);
-        arr->SetObject(0, targetId);
-        self->AddSubAction(0xf, (int)arr, front, 0, 0);
-        return 1;
-    }
-    return 0;
-}
-
-// From src/Game/0x00698A50_CCObject_EventHandler.cpp
-// FUNCTION: 0x00698A50
-void CCObject::EventHandler(int event, int a, void* data, int b, int c)
-{
-    if (event == 1) {
-        void* d = data;
-        if (d != 0) {
-            g_pVirtualMachine->RunScriptSituation((void**)d, CGameObject_data.Get(), event);
-            return;
-        }
-    } else if (event == 0x1c) {
-        void* d = data;
-        if (d != 0) {
-            g_VirtualMachine->RunScriptSituation((void**)d, CGameObject_data.Get(), 1);
-            return;
-        }
-    } else {
-        if (event == 3) {
-            Play((int)data, 1.0f, -2.0f, 1);
-            return;
-        }
-        if (event == 4) {
-            OnAnimationEvent(data, false);
-            return;
-        }
-        if (event == 10) {
-            CScriptEvent* p = (CScriptEvent*)data;
-            RunEventScript(p);
-            return;
-        }
-        if (event == 8 || event == 0x13) {
-            CDataArrays* d = (CDataArrays*)data;
-            if (d == 0) {
-                return;
-            }
-            int o = d->GetObject(0);
-            if (o != a) {
-                return;
-            }
-        } else if (event == 0x1d) {
-            currentScriptEvent = (CScriptEvent*)data;
-        } else {
-            if (event == 0xb) {
-                if (destroyable == 0) {
-                    return;
-                }
-                RemoveFromArea();
-                delete this;
-                return;
-            }
-            if (event == 5) {
-                AddEffect(data);
-                return;
-            }
-            if (event == 0xe) {
-                if (data == 0) {
-                    return;
-                }
-                RemoveEffectById(((CGameEffect*)data)->id);
-                return;
-            }
-            if (event == 2) {
-                RemoveFromArea();
-            }
-            return;
-        }
-        int g = CGameObject_data.Get();
-        g_pVirtualMachine->RunScript((ECBase::ECString*)((CDataArrays*)data)->GetString(0), g, 1, -1);
+    Gff4::BlockRef* this_00 = (Gff4::BlockRef*)saveStruct;
+    CCObject::SaveToStruct(saveStruct);
+    this_00->SetInt32(0x40db, &this->areaEffectId);
+    *(unsigned char*)&saveStruct = this->shape;
+    this_00->SetUInt8(0x40dc, &saveStruct);
+    this_00->SetFloat(0x40dd, &this->radius);
+    this_00->SetFloat(0x40de, &this->width);
+    this_00->SetFloat(0x40df, &this->length);
+    saveStruct = (void*)this->creatorId;
+    this_00->SetInt32(0x40e0, &saveStruct);
+    saveStruct = (void*)this->durationMs;
+    this_00->SetUInt32(0x40e1, &saveStruct);
+    this_00->SetUInt8(0x40e2, &this->durationType);
+    *(unsigned char*)&saveStruct = (unsigned char)this->placeAtOwnerPending;
+    this_00->SetUInt8(0x40e3, &saveStruct);
+    this_00->SetInt32(0x416e, &this->abilityId);
+    this_00->SetInt32(0x416f, &this->flags);
+    if (this_00->HasField(0x4170)) {
+        *(unsigned char*)&saveStruct = (unsigned char)this->stationary;
+        this_00->SetUInt8(0x4170, &saveStruct);
     }
 }

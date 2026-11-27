@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 namespace D3DDriver {
 class D3DGraphicsDevice {
 public:
@@ -91,10 +92,6 @@ public:
     virtual void UnlockBuffer(void* buffer);
 };
 
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDevice* Get();
-};
 }
 
 namespace GraphicsStructures {
@@ -115,7 +112,7 @@ public:
 void GraphicsStructures::FontGlyphBatch::LockVertexBuffer()
 {
     unk2c = 0;
-    D3DDriver::D3DGraphicsDevice* dev = D3DDriver::D3DGraphicsDriverManager::Get();
+    D3DDriver::D3DGraphicsDevice* dev = (D3DDriver::D3DGraphicsDevice *)(D3DDriver::D3DGraphicsDriverManager::Get());
     D3DDriver::D3DGraphicsDevice* d = dev->unk7();
     unk84c = d->unk86(unk24, 0, 0, 1);
 }

@@ -12,6 +12,8 @@
 
 class CCArea;
 class CScriptEvent;
+class SoundEventInstance;
+namespace GraphicsStructures { class ObjectNode; }
 
 class CProjectile : public CCObject {
 public:
@@ -26,16 +28,41 @@ public:
     virtual void Update();               // slot 87: folded with Stub::NoOp 0x005BDCF0
     virtual void Update(float dt);       // slot 113, new: 0x007E9630
 
-    void Start(CCArea* area);            // 0x007E8700
-    AttackRecord* GetAttackRecord();     // 0x007E68A0: records.Get(0)
-    CastRecord* GetCastRecord();         // 0x007E68B0: add ecx,0x488; jmp 0x006972A0 (the records' cast record)
-    Quaternion* GetModelRotation(Quaternion* out);  // 0x007E6D80
+    void PlaySurfaceHitSound(void* hit);                         // 0x007E67F0
+    void MarkForRemoval();                                       // 0x007E6850
+    void StopAttachedEffect();                                   // 0x007E6860
+    bool SetModelRotation(void* rotation);                       // 0x007E6880
+    AttackRecord* GetAttackRecord();                             // 0x007E68A0: records.Get(0)
+    CastRecord* GetCastRecord();                                 // 0x007E68B0: add ecx,0x488; jmp 0x006972A0 (the records' cast record)
+    bool AddModelToArea(CCArea* area);                           // 0x007E69B0
+    bool IsInsideCasterSpace();                                  // 0x007E6A10
+    Math::Vector4f ComputeStuckPosition(const Math::Vector4f& hitPoint);  // 0x007E6A80
+    void BeginCessation();                                       // 0x007E6B40
+    void UpdateImpactTimer(float dt);                            // 0x007E6C60
+    void UpdateCessation(float dt);                              // 0x007E6CB0
+    Quaternion* GetModelRotation(Quaternion* out);               // 0x007E6D80
+    GraphicsStructures::ObjectNode* GetCasterHoldNode();         // 0x007E6DA0
+    Math::Vector4f* GetSourcePosition(Math::Vector4f* out);      // 0x007E6EA0
+    GraphicsStructures::ObjectNode* GetTargetHookNode();         // 0x007E6F00
+    void AttachToHoldNode();                                     // 0x007E6F70
+    void DetachFromTarget();                                     // 0x007E70E0
+    Math::Vector4f* GetDestination(Math::Vector4f* out);         // 0x007E7120
     void QueueAbilityCastImpact(CGameObject* receiver, ECBase::ECDynArray<unsigned int>* hitObjects);  // 0x007E71C0
-    bool LoadModel();                    // 0x007E7390
-    int MarkForRemoval();                // 0x007E6850
+    bool LoadModel();                                            // 0x007E7390
+    void ReleaseModelAndEffects();                               // 0x007E7680
+    int ScatterMissAim();                                        // 0x007E76D0
+    void StickInTarget(CCObject* hitObject);                     // 0x007E79D0
+    float ComputeLaunchAngle();                                  // 0x007E7CF0
+    Quaternion GetLaunchRotation();                              // 0x007E7F20
     // 0x007E7FC0 (ret 4): when no VFX is attached, the animation's current model collects its weapon-trail nodes (kind 0x15)
     // into the function-static s_trailObjects 0x00C38F14 and each one's on-byte +0x1C0 is set
     void SetWeaponTrailsActive(bool active);
+    void Launch();                                               // 0x007E80E0
+    void Start(CCArea* area);                                    // 0x007E8700
+    void RaiseAttackImpact(CGameObject* object, ECBase::ECDynArray<unsigned int>* hitIds);  // 0x007E87C0
+    void RaiseImpact(ECBase::ECDynArray<unsigned int>* hitIds);  // 0x007E89F0
+    void Arrive(void* position);                                 // 0x007E90B0
+    void UpdateFlying(float step);                               // 0x007E9170
 
     bool launched;                       // +0x440 0x007E83C7
     bool stuckInTarget;                  // +0x441 0x007E7CC6
@@ -53,9 +80,9 @@ public:
     float ceasingSeconds;                // +0x478 0x007E6CB7
     float cessationLength;               // +0x47C 0x007E6BDC
     int attachedVfxHandle;               // +0x480 0x007E70A7
-    void* flyingSound;                   // +0x484 0x007E8376
+    SoundEventInstance* flyingSound;     // +0x484 0x007E8376
     AttackRecordList records;            // +0x488 0x007E848E
-    ECBase::ECDynArray<unsigned int> reportedObjects;  // +0x494 0x007E849F
+    ECBase::ECDynArray<int> reportedObjects;           // +0x494 0x007E849F
     int projectileRow;                   // +0x4A4 0x006B70F7
     int targetHook;                      // +0x4A8 0x00679B73
     int attachedVfxRow;                  // +0x4AC 0x006B7101
@@ -73,7 +100,7 @@ public:
     Math::Vector4f destination;          // +0x4E0 0x006B7209
     float holdOffset;                    // +0x4F0 0x006B70DD
     CScriptEvent* impactEvent;           // +0x4F4 0x00661F15
-    std::vector<void*> onHitEvents;      // +0x4F8 0x007E84D6
+    ECBase::ECDynArray<CScriptEvent*> onHitEvents;  // +0x4F8 0x007E84D6
     char pad508[8];
 };
 

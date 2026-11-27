@@ -13,6 +13,7 @@ public:
     bool PlayLine(void* entry);                // 0x006FE4A0
     void ResetEntryTimers();                   // 0x006FE8A0
     void EndEntry(unsigned int id, bool flag); // 0x006FF020
+    bool Arm(AmbientDialogEntry* entry, int speakerId, int listenerId, int line); // 0x006FF190
     void Update(float dt);                     // 0x006FF570
     void Clear(unsigned int id, bool b, int c);  // 0x006FF8E0
     void WriteToSave(Gff4::BlockRef* saveStruct);  // 0x006FE900

@@ -1,14 +1,11 @@
 // Candidate for 0x0062DA80 AbilityChains::Clear. Check: python tools/daocheck.py <this file>
 
+#include "AbilityTreeNode.h"
 class DeletingMap {
 public:
     void DeleteAll();
 };
 
-class AbilityTreeNode {
-public:
-    void DestroyChildren();
-};
 
 extern DeletingMap g_guiAbilityRecords;
 

@@ -1,3 +1,4 @@
+#include "Pathfinding/MapAbstractionBuilder.h"
 void __cdecl _invalid_parameter_noinfo();
 
 struct EntryRecord {
@@ -29,20 +30,12 @@ struct ByteVec {
     }
 };
 
-namespace Pathfinding {
-class MapAbstractionBuilder {
-public:
-    char pad0[0x30];
-    int blocksX;
-    int blocksY;
-    static int __stdcall ParentEntrance(void* offsets, void* bytes, unsigned int block, int k);
-};
-}
+
 
 using namespace Pathfinding;
 
 // FUNCTION: 0x00A4EBD0
-int __stdcall MapAbstractionBuilder::ParentEntrance(void* offsets, void* bytes, unsigned int block, int k)
+int MapAbstractionBuilder::ParentEntrance(void* offsets, void* bytes, unsigned int block, int k)
 {
     EntryVec* o = (EntryVec*)offsets;
     unsigned int idx = (unsigned int)(*o)[block].value - k - 1;

@@ -1,14 +1,15 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GraphicsStructures::XMLToGff4Converter: verify and fix; every line is from what matched files prove.
-// sizeof 0x2DC (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// Verified/updated from exe witnesses (member_witness.py + DefineMMHTemplates 0x005A7900).
+// sizeof >= 0x33C (DefinePHYTemplates 0x005AA420 writes a dword at +0x338), 0 virtual slots.
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "Gff4/File.h"
+#include "Gff4/FlatFile.h"
 #include <string>
 #include <vector>
 #include <stddef.h>
 class RawBuf;
-namespace Stub { class ListAndString; }
+class XML_Document_Node;
+namespace Gff4 { class FlatRef; }
 
 namespace GraphicsStructures {
 class StreamData;
@@ -24,8 +25,16 @@ public:
     void StoreSpawnVolumeData(StreamData* stream, void* dstRef);  // 0x0059D560
     XMLToGff4Converter(const char* xml, int size);  // 0x005A60D0
     ~XMLToGff4Converter();  // 0x0057A550
-    void DefineMMHTemplates(void* xmlNode, void* flatFile);  // 0x005A7900
-    void DefinePHYTemplates(void* flatFile);  // 0x005AA420
+    void DefineMMHTemplates(void* xmlNode, Gff4::FlatFile* flatFile);  // 0x005A7900
+    void DefinePHYTemplates(Gff4::FlatFile* flatFile);  // 0x005AA420
+    void ReadXMLJointD6(XML_Document_Node* xmlNode, Gff4::FlatRef* ref);  // 0x0059A400
+    void ReadXMLNodeEmitter(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x0059FD70
+    void ReadXMLNodeCloth(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x005A28B0
+    void ReadVector4FromStream(void* stream, float* out);  // 0x005B40A0
+    void ParseVector3Text(const ECBase::ECString& text, float* out);  // 0x005B4360
+    void ParseVector4Text(const ECBase::ECString& text, float* out);  // 0x005B4400
+    void ParseIntAndVector3Text(const ECBase::ECString& text, void* out);  // 0x005B4720
+    void ParseFloatsText(const ECBase::ECString& text, int count, float* out);  // 0x005B47F0
 
     void* root;  // +0x0
     char pad_0004[0x4];  // +0x4 nothing proves a field here
@@ -34,23 +43,59 @@ public:
     std::wstring s40;  // +0x40
     char pad_005C[0x4];  // +0x5C nothing proves a field here
     char b60[16];  // +0x60, type RawBuf has no real header yet: bytes
-    char b70[16];  // +0x70, type RawBuf has no real header yet: bytes
-    char b80[16];  // +0x80, type RawBuf has no real header yet: bytes
-    char pad_0090[0xC];  // +0x90 nothing proves a field here
+    char b70[12];  // +0x70..+0x7B
+    std::vector<unsigned int> clothPoints;  // +0x7C (cleared in ReadXMLNodeCloth 0x005A28B0)
+    std::vector<unsigned int> clothIndices;  // +0x8C (cleared in ReadXMLNodeCloth 0x005A28B0)
     bool f9c;  // +0x9C structs.csv
     bool f9d;  // +0x9D structs.csv
     char pad_009E[0x6];  // +0x9E nothing proves a field here
     bool fA4;  // +0xA4 structs.csv
     char pad_00A5[0x3];  // +0xA5 nothing proves a field here
     ECBase::ECDynArray<StreamData*> v0a8;  // +0xA8
-    char pad_00B8[0x8];  // +0xB8 nothing proves a field here
+    void* unkB8;  // +0xB8
+    float unkBC;  // +0xBC
     std::vector<int> nodeStack;  // +0xC0
     char pad_00D0[0x4];  // +0xD0 nothing proves a field here
     char l0d4[52];  // +0xD4, type Stub::ListAndString has no real header yet: bytes
-    Gff4::File f108;  // +0x108 structs.csv
-    char pad_0134[0x80];  // +0x134 nothing proves a field here
-    Gff4::File f1b4;  // +0x1B4 structs.csv
-    char pad_01E0[0xFC];  // +0x1E0 to the end, nothing proves a field (DefineMMHTemplates 0x005A7900 writes a dword at +0x2D8: extent at least 0x2DC)
+    Gff4::FlatFile f108;  // +0x108
+    Gff4::FlatFile f1b4;  // +0x1B4
+    int tmplNode;  // +0x260
+    int tmplMesh;  // +0x264
+    int tmplPointLight;  // +0x268
+    int tmplAmbientLight;  // +0x26C
+    int tmplLightProbe;  // +0x270
+    int tmplIrradiance;  // +0x274
+    int tmplReflection;  // +0x278
+    int tmplEmitter;  // +0x27C
+    int tmplAgeMap;  // +0x280
+    int tmplAgeMapElement;  // +0x284
+    int tmplSplat;  // +0x288
+    int tmplSpawnVolume;  // +0x28C
+    int tmplEmitterAttachmentList;  // +0x290
+    int tmplEmitterAttachment;  // +0x294
+    int tmplTerrain;  // +0x298
+    int unk29C;  // +0x29C
+    int tmplCloth;  // +0x2A0
+    int tmplCrust;  // +0x2A4
+    int tmplMeshGroup;  // +0x2A8
+    int tmplVertexDecl;  // +0x2AC
+    int tmplClothAttachmentList;  // +0x2B0
+    int tmplClothAttachment;  // +0x2B4
+    char pad_02B8[0x8];  // +0x2B8
+    int tmplTranslation;  // +0x2C0
+    int tmplRotation;  // +0x2C4
+    int tmplScale;  // +0x2C8
+    int tmplAttribute;  // +0x2CC
+    int tmplExport;  // +0x2D0
+    int tmplBoundingBox;  // +0x2D4
+    int tmplBounds;  // +0x2D8
+    int tmplData;  // +0x2DC
+    int tmplUserProp;  // +0x2E0
+    int tmplSnap;  // +0x2E4
+    int tmplEmitterTarget;  // +0x2E8
+    int tmplWeaponTrail;  // +0x2EC
+    int tmplEmitterGroup;  // +0x2F0
+    char pad_02F4[0x48];  // +0x2F4..+0x33B (DefinePHYTemplates 0x005AA420 writes up to +0x338)
 };
 }
 typedef char GraphicsStructures__XMLToGff4Converter_off_root[offsetof(GraphicsStructures::XMLToGff4Converter, root) == 0x0 ? 1 : -1];
@@ -59,7 +104,8 @@ typedef char GraphicsStructures__XMLToGff4Converter_off_s24[offsetof(GraphicsStr
 typedef char GraphicsStructures__XMLToGff4Converter_off_s40[offsetof(GraphicsStructures::XMLToGff4Converter, s40) == 0x40 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_b60[offsetof(GraphicsStructures::XMLToGff4Converter, b60) == 0x60 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_b70[offsetof(GraphicsStructures::XMLToGff4Converter, b70) == 0x70 ? 1 : -1];
-typedef char GraphicsStructures__XMLToGff4Converter_off_b80[offsetof(GraphicsStructures::XMLToGff4Converter, b80) == 0x80 ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_off_clothPoints[offsetof(GraphicsStructures::XMLToGff4Converter, clothPoints) == 0x7C ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_off_clothIndices[offsetof(GraphicsStructures::XMLToGff4Converter, clothIndices) == 0x8C ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_f9c[offsetof(GraphicsStructures::XMLToGff4Converter, f9c) == 0x9C ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_f9d[offsetof(GraphicsStructures::XMLToGff4Converter, f9d) == 0x9D ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_fA4[offsetof(GraphicsStructures::XMLToGff4Converter, fA4) == 0xA4 ? 1 : -1];
@@ -68,4 +114,7 @@ typedef char GraphicsStructures__XMLToGff4Converter_off_nodeStack[offsetof(Graph
 typedef char GraphicsStructures__XMLToGff4Converter_off_l0d4[offsetof(GraphicsStructures::XMLToGff4Converter, l0d4) == 0xD4 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_f108[offsetof(GraphicsStructures::XMLToGff4Converter, f108) == 0x108 ? 1 : -1];
 typedef char GraphicsStructures__XMLToGff4Converter_off_f1b4[offsetof(GraphicsStructures::XMLToGff4Converter, f1b4) == 0x1B4 ? 1 : -1];
-typedef char GraphicsStructures__XMLToGff4Converter_size[sizeof(GraphicsStructures::XMLToGff4Converter) == 0x2DC ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_off_tmplNode[offsetof(GraphicsStructures::XMLToGff4Converter, tmplNode) == 0x260 ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_off_tmplData[offsetof(GraphicsStructures::XMLToGff4Converter, tmplData) == 0x2DC ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_off_tmplEmitterGroup[offsetof(GraphicsStructures::XMLToGff4Converter, tmplEmitterGroup) == 0x2F0 ? 1 : -1];
+typedef char GraphicsStructures__XMLToGff4Converter_size[sizeof(GraphicsStructures::XMLToGff4Converter) == 0x33C ? 1 : -1];

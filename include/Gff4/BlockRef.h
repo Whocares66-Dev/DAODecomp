@@ -70,6 +70,7 @@ public:
     void* GetWideStringPointer(unsigned int fieldId, void* defaultValue);                // 0x0062A260
     const wchar_t* GetWideStringPointer(unsigned int fieldId, const wchar_t* const& defaultValue); // 0x0062A260
     LocString GetTlkString(unsigned int id, const LocString& defaultValue);              // 0x00630880
+    LocString GetTlkString(unsigned int id, void** defaultValue);                        // 0x00630880
 
     // fields and structs
     unsigned int GetStructLabel();                                                       // 0x004D9F30
@@ -89,6 +90,7 @@ public:
 
     // references
     Handle ResolveStruct();                                                              // 0x00642D10
+    Handle* ResolveStruct(Handle* out);                                                  // 0x00642D10
     Handle ResolveReference();                                                           // 0x00643220
     void AllocateReferenced();                                                           // 0x00642D90
     bool IsReferenceNull();                                                              // 0x00642DC0

@@ -1,11 +1,7 @@
+#include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 
-namespace Math {
-struct __declspec(align(16)) Matrix4x4f {
-    __m128 rows[4];
-    static Matrix4x4f* GetIdentity();
-};
-}
+
 
 namespace Physics {
 void* __cdecl FromNxMat34(void* outMatrix, void* nxMat34);
@@ -14,14 +10,14 @@ void* __cdecl FromNxMat34(void* outMatrix, void* nxMat34);
 // FUNCTION: 0x00837B70
 void* __cdecl Physics::FromNxMat34(void* outMatrix, void* nxMat34)
 {
-    Math::Matrix4x4f* id = Math::Matrix4x4f::GetIdentity();
+    Math::Matrix4x4f* id = (Math::Matrix4x4f *)(Math::Matrix4x4f::GetIdentity());
     Math::Matrix4x4f* __restrict out = (Math::Matrix4x4f*)outMatrix;
     float* __restrict src = (float*)nxMat34;
     float* dst = (float*)outMatrix;
-    out->rows[0] = id->rows[0];
-    out->rows[1] = id->rows[1];
-    out->rows[2] = id->rows[2];
-    out->rows[3] = id->rows[3];
+    out->row[0] = id->row[0];
+    out->row[1] = id->row[1];
+    out->row[2] = id->row[2];
+    out->row[3] = id->row[3];
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];

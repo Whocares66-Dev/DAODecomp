@@ -2,6 +2,9 @@
 
 // Reserve ECBase::ECString for the ABI declaration used by InputModes. Only
 // the STL typedef spelling changes; basic_string itself is unaffected.
+#include "CameraRig.h"
+#include "GameMode.h"
+#include "GameModeFlyCam.h"
 #define wstring VC8WideString
 #include "Messages/MessageObserver.h"
 #undef wstring
@@ -41,40 +44,8 @@ public:
 };
 }
 
-class CameraRig {
-public:
-    void SetCollisionMode(int mode, bool clearPullIn);
-};
 
-class GameMode : public Messages::MessageObserver, public SmartData::Attr, public Messages::Observable {
-public:
-    GameMode(int a, void* b);
-    virtual bool AcceptData(void* data);
-    virtual void Enter();
-    virtual void Leave(int arg);
-    virtual void Update(float dt);
-    virtual void vf24();
-    virtual void vf28();
-    int unk20[(0x58 - 0x28) / 4];
-    CameraRig* cameraRig;
-    int unk5C;
-    int modeNumber;
-    int unk60[(0x84 - 0x60) / 4];
-};
 
-class GameModeFlyCam : public GameMode {
-public:
-    GameModeFlyCam(int a, void* b);
-    virtual Messages::ClassInfo* GetClassInfo();
-    virtual Messages::MessageObserver* Clone();
-    virtual void* RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~GameModeFlyCam();
-    virtual void Enter();
-    virtual void Leave(int arg);
-    virtual void Update(float dt);
-    virtual void vf28();
-};
 
 class CamObj {
 public:

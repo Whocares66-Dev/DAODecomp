@@ -16,7 +16,7 @@ public:
     virtual ~CMusicThemeContent_FMOD();  // slot 0, 0x005C3E40
     virtual bool SetTheme(const ECBase::ECString& name, int delay);  // override slot 1, matched, 0x005C0E20
     virtual bool SetTrack(ECBase::ECString* name, bool p2, bool p3);  // override slot 2, matched, 0x005BFDF0
-    virtual void Update(float dt, int mode);  /* override slot 3, not yet matched */
+    virtual void Update(float dt, bool mode);  // override slot 3, 0x005C4B10
     virtual void Restart();  // override slot 4, matched, 0x005C4060
     virtual void SetPaused(bool paused);  // override slot 5, matched, 0x005BFF20
     virtual void SetVolume(float volume);  // override slot 6, matched, 0x005BFFC0
@@ -39,6 +39,7 @@ public:
     void UpdateVolumeAndPitch(float param_1);
     bool CollectSyncPoints(FMOD::ChannelGroup* group);
     bool LoadTheme();  // 0x005C27A0
+    bool SwitchTrack(ECBase::ECString* name);  // 0x005C2D00
     ECBase::ECString unk04;  // +0x4 own, 4 files
     FMOD::EventProject* unk20;  // +0x20 own, 4 files
     FMOD::EventGroup* unk24;  // +0x24 own, 4 files
@@ -65,7 +66,14 @@ public:
     int unk120;  // +0x120 own, 8 files
     float unk124;  // +0x124 own, 4 files; also: int unk124 (own, 3 files)
     int unk128;  // +0x128 own, 11 files
-    char pad_012C[0xC];  // +0x12C unproven
+    union {
+        char pad_012C[0xC];  // +0x12C
+        struct {
+            float unk12C;
+            unsigned int unk130;
+            unsigned int unk134;
+        };
+    };
     float unk138;  // +0x138 own, 4 files
     int unk13C;  // +0x13C own, 3 files
     int unk140;  // +0x140 own, 3 files
@@ -73,6 +81,6 @@ public:
     int unk148;  // +0x148 own, 3 files
     ECBase::ECDynArray<void*> unk14C;  // +0x14C: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40 (constructor 0x005C4680)
     bool unk15C;  // +0x15C own, 3 files; also: bool unk15C (own, 1 files)
-    unsigned char unk15D;  // +0x15D own, 4 files
+    bool unk15D;  // +0x15D own, 4 files
 };
 }

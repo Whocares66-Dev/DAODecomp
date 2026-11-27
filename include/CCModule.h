@@ -59,11 +59,11 @@ public:
     EventListenerEntry* FindEventListener(unsigned int eventId);  // 0x005FE8A0
     unsigned int FindTagIndex(const wchar_t* tag);  // 0x005FF370
     bool ForScript_DoAreaTransition(ArrivalPoint* arrival);  // 0x00600A40
-    std::wstring ForScript_GetName();  // 0x0051B370
+    ECBase::ECString ForScript_GetName();  // 0x0051B370
     int ForScript_GetObjectByTag(ECBase::ECString* tag, int offset);  // 0x005FF450
     bool ForScript_LinkAreaMiniMaps(const ECBase::ECString& a, const ECBase::ECString& b);  // 0x00602AF0: LINKAREAMINIMAPS 0x0065F7C0 passes two CVirtualMachine::StackPopString results
     Gff4::StructReader GetAreaRowByTag(ECBase::ECString tag);  // 0x00600BD0
-    std::vector<std::pair<std::wstring, std::wstring> > GetLinkAreaMiniMaps();  // 0x006825E0
+    ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > GetLinkAreaMiniMaps();  // 0x006825E0
     int GetObjectIdByTag(ECBase::ECString* tag, unsigned objectType, unsigned skip);  // 0x005FF580
     void GetObjectsInAreaByTag(ECBase::ECString* tag, int typeId, std::vector<unsigned int>* out);  // 0x00601860
     ECBase::ECString GetPartyPicker();  // 0x0062EE20
@@ -74,13 +74,13 @@ public:
     void LoadCampaignCif();  // 0x00604E30
     int Load();  // 0x00605430
     int OnGameLoaded();  // 0x005FE900
-    void OpenCampaignCif(const std::wstring& name);  // 0x00603090
+    void OpenCampaignCif(const ECBase::ECString& name);  // 0x00603090
     void PreloadCifResources(void* name);  // 0x00602780
     bool ReadFromSave();  // 0x005FF8B0
     void ReadRimTreesFromCifs(void* reader);  // 0x005FF100
     void ReadScriptVariablesFromCifs();  // 0x005FF010
     void ReleaseResources();  // 0x005FF740
-    int RemoveNamedSlot(ECBase::ECString* volatile tag, unsigned objectId);  // 0x00600270
+    int RemoveNamedSlot(ECBase::ECString* tag, unsigned objectId);  // 0x00600270
     void RestoreStateOnAreas();  // 0x005FE460
     void RunEventScript(CScriptEvent* ev, void* script, bool fire);  // 0x005FE840
     void RunEventScripts(void* event);  // 0x005FEB00

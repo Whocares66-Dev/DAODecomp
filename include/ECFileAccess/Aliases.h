@@ -19,6 +19,7 @@ public:
     const void* Find(const void* name);  // 0x004CA8D0
     const ECBase::ECString& Find(const ECBase::ECString& name);  // 0x004CA8D0
     ECBase::ECString Path(const ECBase::ECString& name);  // 0x004CA780
+    ECBase::ECString GetExtensionForType(int* type);  // 0x004C9E30
     bool Remove(void* name);  // 0x004CA710
 
     AliasNode* head;  // +0x0

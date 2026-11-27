@@ -23,7 +23,7 @@ class ClearChanterBoardMessage;
 class MarkAllCodexAsReadMessage;
 class MarkCodexAsReadMessage;
 class SetActiveQuestMessage;
-namespace Gff4 { class RootedFile; }
+namespace Gff4 { class BlockRef; class RootedFile; }
 
 class Journal : public SmartData::SmartObject {
 public:
@@ -96,12 +96,14 @@ public:
     void BeginConversationRecord();  // 0x006F4A40
     void RegisterHandler_ClearChanterBoardMessage();  // 0x006F4F30
     bool HandleMessage_SetActiveQuestMessage(const SetActiveQuestMessage& message);  // 0x006F4FB0
+    void UpdateEntry(const ECBase::ECString& resRef, const LocString& name, const LocString& description, const ECBase::ECString& parentPlot, const ECBase::ECString& areaTag, const ECBase::ECString& offerId, const ECBase::ECString& areaName, const bool& flag8b, const bool& flag9c);  // 0x006F5040
     void CompletePlot(const ECBase::ECString& resref, bool fireEvent);  // 0x006F5380
     void SortCodexEntries();  // 0x006F5750
     void RemovePlotDestination(ECBase::ECString* tag, ECBase::ECString* plotGuid);  // 0x006F58E0
     void RegisterHandler_SetActiveQuestMessage();  // 0x006F5D20
     void CompletePlotGroup(const ECBase::ECString& groupName, bool postEvent);  // 0x006F5DA0
     void AddPlotDestination(ECBase::ECString* tag, ECBase::ECString* plotGuid, bool refresh);  // 0x006F6130
+    void ReadFromSave(Gff4::BlockRef* save);  // 0x006F7290
     ECBase::ECString GetStoryPlotResRef();  // 0x0075BC10
 
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup> plotList;       // +0x58

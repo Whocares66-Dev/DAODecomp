@@ -184,6 +184,7 @@ public:
     bool IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, void* mover, int limitToStartRadii, int testPushAside, void* outBlockerId, int testWalkTarget);  // 0x0073D780
     unsigned char LineOfSight(void* from, void* to, Math::Vector4f* out, int ignoreId, int flags);  // 0x0067C3F0
     bool LineOfSightRaised(float* from, float* to, int mask, float fromRaise, float toRaise, unsigned int flags);  // 0x0067C610
+    int Load();  // 0x0068B1B0
     bool LoadLayout(void* are_gff);  // 0x0067F290
     void LoadLevelPhysics(Resources* resource);  // 0x0067D850
     unsigned char LoadPathfindExport(Resources* resource);  // 0x0067D6F0
@@ -201,9 +202,10 @@ public:
     static ECBase::ECDynArray<unsigned char> __stdcall ReadSavedAreaMap(Gff4::BlockRef saved);  // 0x00681F50
     int ReadSoundList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067DA40
     int ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef);  // 0x0067AC00
-    void ReadTriggerList(void* areStruct, void* saveStructPtr);  // 0x00687AC0
-    void ReadWaypointList(void* areStruct, void* saveStructPtr);  // 0x0067DE40
+    int ReadTriggerList(void* areStruct, void* saveStructPtr);  // 0x00687AC0
+    int ReadWaypointList(void* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067DE40
     void RebuildCreatureTree();  // 0x00686C10
+    void RebuildReverbPresetList();  // 0x006866A0
     void RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA, unsigned int roomB);  // 0x0068C190
     void RegisterHandler_OnMinimapScaleChangedMessage();  // 0x0067D3B0
     void RemoveFromMobileObjectList(unsigned int id);  // 0x0067FBF0

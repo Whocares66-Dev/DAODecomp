@@ -130,6 +130,7 @@ public:
     virtual bool ClosePartyPicker();  // slot 90 0x00610AD0
 
     float* ClampToMapRadius(float* out, float x, float y, float cx, float cy, float radius, bool* inside);  // 0x0060BDE0
+    DragonAgeGUISystem();  // 0x00613B40
     DragonAgeGUISystem(const DragonAgeGUISystem& other);  // 0x00610660
     // this in ecx: HandleMessage_PopGUIScreenMessage sets it (mov ecx,esi at 0x0060F287); the body does not read it
     void FinishFullScreenGUIForMode();  // 0x0060B200
@@ -240,7 +241,7 @@ public:
     int field134;  // +0x134
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr138;  // +0x138
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr148;  // +0x148
-    int field158;  // +0x158
+    float field158;  // +0x158
     SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> selectedChar;  // +0x15C
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr16c;  // +0x16C
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr194;  // +0x194

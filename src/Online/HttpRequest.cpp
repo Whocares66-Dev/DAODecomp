@@ -1,6 +1,23 @@
 #include "Online/HttpRequest.h"
+#include "XMLParser2/XMLAttributes.h"
 
 extern ECBase::ECString g_emptyString;
+
+namespace Online {
+class XMLAttributesPair {
+public:
+    int pad0[2];
+    XMLParser2::XMLAttributes first;
+    XMLParser2::XMLAttributes second;
+    ~XMLAttributesPair();
+};
+}
+
+
+// FUNCTION: 0x00484AE0
+Online::XMLAttributesPair::~XMLAttributesPair()
+{
+}
 
 // From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
 // FUNCTION: 0x004B1CB0

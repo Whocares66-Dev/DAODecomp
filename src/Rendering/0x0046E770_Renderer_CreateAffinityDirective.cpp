@@ -1,3 +1,4 @@
+#include "Renderer/ADAlways.h"
 #include <new>
 
 #define IAffinityDirective IAffinityDirective_ADClassAffinity
@@ -37,11 +38,6 @@ inline IAffinityDirective_ADAttributeAffinity::~IAffinityDirective_ADAttributeAf
 inline IAffinityDirective_ADSemanticNameAffinity::~IAffinityDirective_ADSemanticNameAffinity() {}
 inline IAffinityDirective_ADNoShadowCastAffinity::~IAffinityDirective_ADNoShadowCastAffinity() {}
 inline IAffinityDirective_ADIncludesSemanticAffinity::~IAffinityDirective_ADIncludesSemanticAffinity() {}
-class ADAlways {
-public:
-    ADAlways() {}
-    virtual ~ADAlways() {}
-};
 
 inline ADMultiPassAffinity::ADMultiPassAffinity() {}
 

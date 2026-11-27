@@ -1,4 +1,4 @@
-class GMatrix2D { public: float M[2][3]; };
+#include "gfx/GMatrix2D.h"
 struct FUN_00982E20 { bool Test(int); };
 struct FUN_00982E40 { void Run(int,int,int); };
 struct GASValue { double FUN_00983A20(int); };
@@ -16,8 +16,8 @@ void GASMatrixProto::scale(void* p) {
    float y = (float)((State*)p)->FUN_00983430(1)->FUN_00983A20(((int*)p)[6]);
    GMatrix2D m;
    self->FUN_009C4CB0(&m, ((int*)p)[6]);
-   m.M[0][0] *= x; m.M[0][1] *= x; m.M[0][2] *= x;
-   m.M[1][0] *= y; m.M[1][1] *= y; m.M[1][2] *= y;
+   m.M_[0][0] *= x; m.M_[0][1] *= x; m.M_[0][2] *= x;
+   m.M_[1][0] *= y; m.M_[1][1] *= y; m.M_[1][2] *= y;
    self->FUN_009C4DF0(((int*)p)[6], &m);
   }
  }

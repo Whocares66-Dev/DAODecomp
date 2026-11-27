@@ -29,6 +29,7 @@ public:
     static void Get2DAValueByRowIndexColumnHash(GuiMovie* movie, const char* name);  // 0x00520F80
     static void Get2DAValueByRowIndexColumnName(GuiMovie* movie, const char* name);  // 0x00521120
     static void GetGameStateValue_Float(GuiMovie* movie, const char* name);  // 0x00521A40
+    static void GetItemRequirements(GuiMovie* movie, const char* name);  // 0x00715440
     static void GetItemStat(GuiMovie* movie, const char* name);  // 0x007152F0
     static void GetM2DAValue(GuiMovie* movie, const char* text);  // 0x00520AD0
     static void GetM2DAValueByIndex(GuiMovie* movie, const char* text);  // 0x00520870
@@ -50,6 +51,7 @@ public:
     static void ListTacticItems(GuiMovie* param_1, char* param_2);  // 0x00714770
     static void ListTacticModalAbilities(GuiMovie* param_1, char* param_2);  // 0x00714D30
     static void ListTacticTargets(GuiMovie* param_1, char* param_2);  // 0x00714860
+    static void LoadModule(GuiMovie* movie, const char* text);  // 0x0051B8D0
     static void LoadMovie(int unused, const char* name);  // 0x0051B720
     static void PlayGUISound(int unused, const char* text);  // 0x0051BB60
     static void PlayMovie(int unused, const wchar_t* name);  // 0x0051B790

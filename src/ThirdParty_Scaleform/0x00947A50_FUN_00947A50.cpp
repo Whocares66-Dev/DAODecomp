@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <new>
-class GMemory { public: static void __stdcall Free(void*); };
 struct Element {
  unsigned unk0, unk4, unk8, unkC; unsigned char unk10; char pad11[3];
  Element() { unkC=0; unk8=0; unk4=0; unk0=0; unk10=1; }

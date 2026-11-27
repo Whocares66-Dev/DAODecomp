@@ -14,6 +14,7 @@ public:
     bool Parse(const char* buffer, int length, IBuilder* rootBuilder);  // 0x00851CE0
     void CharacterData(const wchar_t* text, int len);  // 0x00851830
     void EndElement(const wchar_t* name);  // 0x00851850
+    void StartElement(const wchar_t* name, const wchar_t** attrs);  // 0x00851AB0
     static void __cdecl StartElementHandler(void* userData, const wchar_t* name, const wchar_t** attrs);  // 0x00851CC0
     static void __cdecl EndElementHandler(void* userData, const wchar_t* name);  // 0x008519F0
     static void __cdecl CharacterDataHandler(void* userData, const wchar_t* s, int len);  // 0x008519D0

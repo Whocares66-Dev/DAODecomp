@@ -1,12 +1,7 @@
+#include "Umbra/ReferenceCount.h"
 #include <windows.h>
 
-namespace Umbra {
-class ReferenceCount {
-public:
-    void* getUserPointer();
-    void release();
-};
-}
+
 
 namespace ECMemory {
 }

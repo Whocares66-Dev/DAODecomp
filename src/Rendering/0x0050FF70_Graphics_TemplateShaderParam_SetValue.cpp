@@ -1,17 +1,9 @@
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/TemplateShaderParam.h"
 #include "Math/Vector4f.h"
 
 namespace Graphics {
-class MaterialParameterBlock {
-public:
-    void WriteVector4Parameter(void* param, const void* data);
-};
 
-template <class T>
-class TemplateShaderParam {
-public:
-    virtual ~TemplateShaderParam();
-    void SetValue(const void* data, unsigned int size, void* block);
-};
 
 template <class T>
 TemplateShaderParam<T>::~TemplateShaderParam() {}

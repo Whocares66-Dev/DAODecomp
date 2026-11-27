@@ -1,4 +1,4 @@
-class GMemory { public: static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 __forceinline bool CanRelease(unsigned v, unsigned mode) {
     if (mode) {
         if ((unsigned char)(mode >> 1) & 1) {

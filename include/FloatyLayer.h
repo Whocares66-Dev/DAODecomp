@@ -18,7 +18,7 @@ public:
     FloatyLayer();  // 0x0063E400
     unsigned int AddFloaty(CCObject* owner, int kind);  // 0x0063E530
     int AddMessageFloaty(void* object, void* text, int style, unsigned int colour, float duration);  // 0x0063FAF0
-    static float __stdcall CalcDistanceScale(float distance);  // 0x0063BFA0
+    float CalcDistanceScale(float distance);  // 0x0063BFA0
     static float __stdcall CalcNearScale(float distance);  // 0x0063C020
     unsigned int CountFloatiesOfKind(unsigned int objectId, int type);  // 0x0063C3F0
     void* CreateFloaty(int kind);  // 0x0063E4A0

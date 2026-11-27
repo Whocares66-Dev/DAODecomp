@@ -1,5 +1,6 @@
 // Candidate for 0x0058F690 GraphicsStructures::ReadExport
 
+#include "GraphicsStructures/ModelExport.h"
 #include "Gff4/TemplateView.h"  // verified class header (tools/adopt.py)
 #include "StdWString.h"
 #include "Gff4/StructReader.h"
@@ -16,14 +17,7 @@ typedef unsigned int (Gff4::StructReader::*DwordValueReader)(unsigned int, unsig
 #include "Stub.h"
 #include "GraphicsStructures/ModelHierarchyReader.h"
 
-namespace GraphicsStructures {
-struct ModelExport {
-    ECBase::ECString name;
-    unsigned int colour;
-    unsigned int type;
-    unsigned int field;
-};
-}
+
 
 typedef GraphicsStructures::ModelExport ModelExport;
 
@@ -49,19 +43,19 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader* st
             unsigned int count = nb->size();
             nb->resize(count + 1);
             ModelExport* __restrict e = &nb->back();
-            e->type = type;
+            e->variableType = type;
             e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, ECBase::ECString());
-            e->colour = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x17a5, &(zero = 0));
-            e->field = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x1882, &(zero = 0));
+            e->controllerType = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x17a5, &(zero = 0));
+            e->valueIndex = (reader->*reinterpret_cast<DwordValueReader>(&Gff4::StructReader::ReadDwordById))(0x1882, &(zero = 0));
         } else {
             Stub* stub = (Stub*)((char*)this + 0x24);
             unsigned int count = ((ExportOwner*)stub->GetDword_0x0())->vec.size();
             ((ExportOwner*)stub->GetDword_0x0())->vec.resize(count + 1);
             ModelExport* __restrict e = &((ExportOwner*)stub->GetDword_0x0())->vec.back();
-            e->type = type;
+            e->variableType = type;
             e->name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(0x17a4, ECBase::ECString());
-            e->colour = ReadExportDword(reader, 0x17a5, zero = 0);
-            e->field = ReadExportDword(reader, 0x1882, zero = 0);
+            e->controllerType = ReadExportDword(reader, 0x17a5, zero = 0);
+            e->valueIndex = ReadExportDword(reader, 0x1882, zero = 0);
         }
     }
     return true;

@@ -1,9 +1,5 @@
-namespace Graphics {
-class MaterialObject {
-public:
-    void* FindVector4ArrayParameter(const void* name);
-};
-}
+#include "Graphics/MaterialObject.h"
+
 
 namespace GraphicsStructures {
 namespace Morph {
@@ -24,7 +20,7 @@ void* NodeInfo::FindVector4ArrayParameter(const void* name)
 {
     if (material == 0)
         return 0;
-    return material->FindVector4ArrayParameter(name);
+    return material->FindVector4ArrayParameter((void *)(name));
 }
 }
 }

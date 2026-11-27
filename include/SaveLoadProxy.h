@@ -12,6 +12,7 @@
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "Gff4/StructReader.h"
 
 class SaveFileInfo;
 class HeroInfo;
@@ -67,23 +68,29 @@ public:
     void ChooseHero();                         // 0x006CBF10
     void ChooseHeroAndRefreshSaves();          // 0x006D15D0
     void ClearHeroList();                      // 0x006CE9D0
+    void AddHero(const ECBase::ECString& name, __int64 time, Gff4::StructReader reader, int slot, int kind);  // 0x006CEA00
+    void RefreshHeroes(bool fromImport);       // 0x006CFB60
     void ClearSaves();                         // 0x006CF4E0
     void RefreshSaves();                       // 0x006D1160
+    void GatherSaves(int kind, int* outSlot);  // 0x006D0A50
+    void AddSaveFileInfo(int number, int kind, const ECBase::ECString& fileName, unsigned __int64 time, Gff4::StructReader meta, const ECBase::ECString& screenshotPath);  // 0x006CF550
     bool ImportHeroFromSave(unsigned int heroIndex, unsigned int saveIndex, bool appearanceOnly, bool refreshSaves);  // 0x006D1850
-    static void __stdcall ReadMetaAreaName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC130
-    static void __stdcall ReadMetaClass(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* destLocString, unsigned int* volatile outClassId);  // 0x006CC300
-    static void __stdcall ReadMetaSaveName(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC1D0
-    static void __stdcall ReadMetaStoryText(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC270
-    static void __stdcall ReadMetaTimePlayed(unsigned int s0, unsigned int s1, unsigned int s2, unsigned int s3, void* dest);  // 0x006CC040
+    void ReadMetaAreaName(Gff4::StructReader reader, void* dest);  // 0x006CC130
+    void ReadMetaClass(Gff4::StructReader reader, void* destLocString, unsigned int* volatile outClassId);  // 0x006CC300
+    void ReadMetaSaveName(Gff4::StructReader reader, void* dest);  // 0x006CC1D0
+    void ReadMetaStoryText(Gff4::StructReader reader, void* dest);  // 0x006CC270
+    void ReadMetaTimePlayed(Gff4::StructReader reader, void* dest);  // 0x006CC040
     bool FindResumePath(ECBase::ECString* outPath);  // 0x006CC8C0
+    static void __stdcall FindNewestSaveOfKind(const ECBase::ECString& dir, int kind, long* outSlot, int* outKind, unsigned __int64* bestTime, ECBase::ECString* outPath);  // 0x006CDE50
     static ECBase::ECString __stdcall ScreenshotPath(const ECBase::ECString& character, int slot, int kind, bool checkExists);  // 0x006CB7A0
+    ECBase::ECString ScreenshotPath(const ECBase::ECString* character, int slot, int kind, bool checkExists);  // 0x006CB7A0
 
     bool HandleMessage_DeleteHeroMessage(const ::DeleteHeroMessage& message);  // 0x006D0900
     bool HandleMessage_DeleteSaveGameMessage(const ::DeleteSaveGameMessage& message);  // 0x006D16B0
     bool HandleMessage_LoadExternalSaveMessage(const ::LoadExternalSaveMessage& message);  // 0x006CBAC0
     bool HandleMessage_LoadGameMessage(const ::LoadGameMessage& message);  // 0x006D1E60
     bool HandleMessage_RefreshHeroesForImportMessage(const ::RefreshHeroesForImportMessage& message);  // 0x006D08A0
-    static bool __stdcall HandleMessage_RefreshHeroesMessage(int);  // 0x006D0890
+    bool HandleMessage_RefreshHeroesMessage(const ::RefreshHeroesMessage& message);  // 0x006D0890
     bool HandleMessage_ResumeGameMessage(const ::ResumeGameMessage& message);  // 0x006D15E0
     bool HandleMessage_SaveGameMessage(const ::SaveGameMessage& message);  // 0x006D1C60
     bool HandleMessage_SaveKeyFrameMessage(const ::SaveKeyFrameMessage& message);  // 0x006CB370
@@ -101,7 +108,7 @@ public:
     void RegisterHandler_SelectHeroMessage();              // 0x006D1BC0
     void RegisterHandler_SetSaveLoadModeMessage();         // 0x006D2000
 
-    unsigned char savingAllowed;                // +0x58: 0x00694BB0 in GameMode::Enter
+    bool savingAllowed;                         // +0x58: 0x00694BB0 in GameMode::Enter
     SmartData::Attribute<bool> savingEnabled;   // +0x5C: "SavingEnabled" (0x006D2291)
     SmartData::Attribute<int> nextManualSlot;   // +0x6C: registered "OpenSlot" (0x006D22A8)
     SmartData::Attribute<int> nextAutoSlot;     // +0x7C: 0x006D22BD

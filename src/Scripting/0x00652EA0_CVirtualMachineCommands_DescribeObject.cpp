@@ -1,3 +1,5 @@
+#include "CClientExoApp.h"
+#include "CVirtualMachineCommands.h"
 #include <windows.h>
 #include "CTlkTable.h"  // verified class header (tools/adopt.py)
 
@@ -26,10 +28,6 @@ public:
     virtual int vf30();
 };
 
-class CClientExoApp {
-public:
-    GameObject* GetGameObjectById(int id);
-};
 
 extern CClientExoApp* g_clientExoApp;
 
@@ -48,18 +46,13 @@ static __forceinline void SetTlkFlagAndGet(CTlkTable* t, unsigned char flag, int
     labOut[1] = third; \
     valOut[1] = fourth;
 
-class CVirtualMachineCommands {
-public:
-    int pad0[3];
-    void DescribeObject(unsigned int objectId, int* status, ECBase::ECString** outLabel, ECBase::ECString** outValue);
-};
 
 // FUNCTION: 0x00652EA0
-void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status, ECBase::ECString** outLabel, ECBase::ECString** outValue)
+void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int* status, void** outLabel, void** outValue)
 {
 #define valOut outValue
 #define labOut outLabel
-    GameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
+    GameObject* obj = (GameObject *)(g_clientExoApp->GetGameObjectById(objectId));
     ECBase::ECString* fourth;
     ECBase::ECString* third;
     ECBase::ECString* second = 0;

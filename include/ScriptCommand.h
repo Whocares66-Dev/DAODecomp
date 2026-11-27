@@ -2,11 +2,16 @@
 
 #include "CVirtualMachineCommands.h"
 
+class CGameEffect;
+class CCArea;
+
 // The game script commands: each handler is the (commandId, argumentCount) function that CVirtualMachineCommands::ExecuteCommand
 // calls through its table with this = the command implementer (so the fields are the base class's: selfValid +4, selfId +8).
 // The address library names the handlers ScriptCommand::<COMMAND>.
 class ScriptCommand : public CVirtualMachineCommands {
 public:
+    void Prepare(CGameEffect* self, int type, float seconds, unsigned int creatorId, int ability);  // 0x0065C760
+    bool IsObjectInArea(unsigned int objectId, CCArea* area);  // 0x0065C7D0
     bool PopEquipSlotAndWeaponSet(int* a, int* b);  // 0x00651150
     int PRINTINTEGER(int commandId, int argumentCount);
     int PRINTFLOAT(int commandId, int argumentCount);
@@ -521,6 +526,7 @@ public:
     int SetObjectProperty(int commandId, int argumentCount);
     int CANUSECONDITIONEDABILITY(int commandId, int argumentCount);
     int GETMAXINVENTORYSIZE(int commandId, int argumentCount);
+    int SETMAXINVENTORYSIZE(int commandId, int argumentCount);
     int REMOVEITEMFROMINVENTORY(int commandId, int argumentCount);
     int BACKGROUNDDEFAULTSINDEX(int commandId, int argumentCount);
     int UPLOADSCREENSHOT(int commandId, int argumentCount);
@@ -591,6 +597,7 @@ public:
     int GETABILITYLIST(int commandId, int argumentCount);
     int COMMANDMOVETOMULTILOCATIONS(int commandId, int argumentCount);
     int GETABILITIESDUETOAOES(int commandId, int argumentCount);
+    int GETITEMVFXS(int commandId, int argumentCount);
     int CREATEITEMONOBJECT(int commandId, int argumentCount);
     int REMOVEEFFECTSBYPARAMETERS(int commandId, int argumentCount);
     int REMOVEALLEFFECTS(int commandId, int argumentCount);

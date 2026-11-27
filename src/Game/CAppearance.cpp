@@ -1,26 +1,28 @@
+#include "C2DASource.h"
+
 #include "CAppearance.h"
 #include "ECBase/ECString.h"
 #include <math.h>
-#include "CRules.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include <windows.h>
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/IBaseObject.h"
 #include "AnimModelLods.h"
 #include "AnimBase.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafePointer.h"
+#include "Stub.h"
+#include "CClientOptions.h"
 
 class C2DASource;
+
 extern CRules* g_rules;
 
-// The executable passes the left operand in ECX and the numeric suffix on the stack.
 struct NumberedNameOperand {
     ECBase::ECString FUN_004C3510(long value) const;
 };
 
-Graphics::IRenderableNode* FindEquipmentPartNode(CAppearance* app, AnimBase* model, unsigned char part); // 0x006A1090
+Graphics::IRenderableNode* FindEquipmentPartNode(CAppearance* app, AnimBase* model, unsigned char part);
 
-// The node's hidden bit (0x400 of its flags), synced to Umbra when it changes.
 static __forceinline void SetNodeHidden(Graphics::IRenderableNode* node, bool hidden)
 {
     unsigned int oldFlags = node->flags;
@@ -38,11 +40,63 @@ public:
     bool LoadFromGdaRow(void* out, unsigned int row, int tableId);
 };
 
-namespace Multithreading
-{
-}
+extern CClientOptions* g_ClientOptions;
 
-// From src/Game/0x00747B40_CAppearance_SetOriginalType.cpp
+class ScriptBackend {
+public:
+    int pad0[0x180 / 4];
+    float creatureGoreLevel;
+    float ForScript_GetCreatureGoreLevel();
+};
+
+// From src/Game/0x006A6B90_CAppearance_UpdateHeadPartVisibility.cpp
+// FUNCTION: 0x006A6B90
+void CAppearance::UpdateHeadPartVisibility(void* appearance, void* model)
+{
+    if (appearance != 0 && model != 0) {
+        Graphics::IBaseObject* holderModel = ((AnimBase*)model)->modelLods->currentModel;
+        if (holderModel != 0) {
+            unsigned char decap = ((CAppearance*)appearance)->decapitated;
+            unsigned char part = 0;
+            for (; part < 6; ++part) {
+                ECBase::ECString name;
+                ((CAppearance*)appearance)->HeadPartName(&name, part);
+                if (name.size() == 0)
+                    continue;
+                {
+                    int i;
+                    for (i = 1; i < 10; ++i) {
+                        ECBase::ECString key
+                            = reinterpret_cast<const NumberedNameOperand&>(name.Left(name.size() - 1)).FUN_004C3510(i);
+                        Graphics::IRenderableNode* node = holderModel->FindRenderableNodeByName(&key);
+                        if (node == 0) {
+                            break;
+                        }
+                        if (decap == 1) {
+                            if (part == 4)
+                                SetNodeHidden(node, false);
+                            else
+                                SetNodeHidden(node, true);
+                        } else {
+                            if (part == 4)
+                                SetNodeHidden(node, true);
+                            else
+                                SetNodeHidden(node, false);
+                        }
+                    }
+                }
+            }
+
+            Graphics::IRenderableNode* n = FindEquipmentPartNode((CAppearance*)appearance, (AnimBase*)model, 5);
+            if (n != 0) {
+                if (decap == 1)
+                    SetNodeHidden(n, true);
+                else
+                    SetNodeHidden(n, false);
+            }
+        }
+    }
+}
 
 // FUNCTION: 0x00747B40
 void CAppearance::SetOriginalType(unsigned short type)
@@ -281,6 +335,16 @@ unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
     }
 }
 
+// From src/Game/0x00748240_CAppearance_ClearSlots.cpp
+// FUNCTION: 0x00748240
+void CAppearance::ClearSlots()
+{
+    for (unsigned char slot = 0; slot < 7; ++slot) {
+        SetSlotBaseItem(slot, 0xffff);
+        SetSlotVariation(slot, 0xff);
+    }
+}
+
 // From src/Game/0x007484A0_CAppearance_SetRadius.cpp
 // FUNCTION: 0x007484A0
 void CAppearance::SetRadius(float r)
@@ -299,6 +363,17 @@ void CAppearance::SetHeight(float h)
     float d = radius + radius;
     float s = h * h + d * d;
     sizeExtent = sqrtf(s);
+}
+
+// FUNCTION: 0x00748520
+float ScriptBackend::ForScript_GetCreatureGoreLevel()
+{
+    if (g_ClientOptions != 0) {
+        if (!((Stub*)&g_ClientOptions->attr88)->GetByte_0xC()) {
+            return 0.0f;
+        }
+    }
+    return creatureGoreLevel;
 }
 
 // From src/Game/0x00748630_CAppearance_HeadVariationTable.cpp
@@ -428,53 +503,41 @@ unsigned int CAppearance::GetModelKind(unsigned char original)
     return kind;
 }
 
-// From src/Game/0x006A6B90_CAppearance_UpdateHeadPartVisibility.cpp
-// FUNCTION: 0x006A6B90
-void CAppearance::UpdateHeadPartVisibility(void* appearance, void* model)
+// FUNCTION: 0x00749200
+ECBase::ECString CAppearance::VariationModelName(C2DASource* table, unsigned char variation)
 {
-    if (appearance != 0 && model != 0) {
-        Graphics::IBaseObject* holderModel = ((AnimBase*)model)->modelLods->currentModel;
-        if (holderModel != 0) {
-            unsigned char decap = ((CAppearance*)appearance)->decapitated;
-            unsigned char part = 0;
-            for (; part < 6; ++part) {
-                ECBase::ECString name;
-                ((CAppearance*)appearance)->HeadPartName(&name, part);
-                if (name.size() == 0)
-                    continue;
-                {
-                    int i;
-                    for (i = 1; i < 10; ++i) {
-                        ECBase::ECString key
-                            = reinterpret_cast<const NumberedNameOperand&>(name.Left(name.size() - 1)).FUN_004C3510(i);
-                        Graphics::IRenderableNode* node = holderModel->FindRenderableNodeByName(&key);
-                        if (node == 0) {
-                            break;
-                        }
-                        if (decap == 1) {
-                            if (part == 4)
-                                SetNodeHidden(node, false);
-                            else
-                                SetNodeHidden(node, true);
-                        } else {
-                            if (part == 4)
-                                SetNodeHidden(node, true);
-                            else
-                                SetNodeHidden(node, false);
-                        }
-                    }
-                }
-            }
+    ECBase::ECString result;
+    ECBase::ECString tmp;
 
-            Graphics::IRenderableNode* n = FindEquipmentPartNode((CAppearance*)appearance, (AnimBase*)model, 5);
-            if (n != 0) {
-                if (decap == 1)
-                    SetNodeHidden(n, true);
-                else
-                    SetNodeHidden(n, false);
+    table->GetStringByRowId(variation, 0x5d092182, &tmp);
+    if (tmp.length() != 0) {
+        result.append(tmp.c_str());
+    }
+    table->GetStringByRowId(variation, 0xab6204fb, &tmp);
+    if (tmp.length() != 0) {
+        result.append("_");
+        result.append(tmp.c_str());
+    }
+    table->GetStringByRowId(variation, 0x1cc6f842, &tmp);
+    if (tmp.length() != 0) {
+        result.append(tmp.c_str());
+    }
+    if (result.length() != 0) {
+        ECBase::ECString x;
+        ECBase::ECString y;
+        if (g_rules->GetString(2, GetAppearanceType(), 0x364f5082, &x) == 1) {
+            if (g_rules->GetString(2, GetAppearanceType(), 0x7b02eb1a, &y) == 1 && y.length() != 0) {
+                ECBase::ECString::Format(&tmp, L"%hc%hc_", x._Ptr_at_clamped(0), y._Ptr_at_clamped(0));
+            } else {
+                union { unsigned int word; unsigned char byte; } g;
+                g.byte = gender;
+                const wchar_t* xs = x.c_str();
+                ECBase::ECString::Format(&tmp, L"%hc%hc_", (unsigned int)xs[0], (unsigned int)GenderLetter(g.word));
             }
+            result = tmp + result;
         }
     }
+    return result;
 }
 
 // From src/Game/0x00749BC0_CAppearance_LoadHairTint.cpp
@@ -489,14 +552,4 @@ bool CAppearance::LoadHairTint(void* dest)
 CAppearance::~CAppearance()
 {
     loaded = false;
-}
-
-// From src/Game/0x00748240_CAppearance_ClearSlots.cpp
-// FUNCTION: 0x00748240
-void CAppearance::ClearSlots()
-{
-    for (unsigned char slot = 0; slot < 7; ++slot) {
-        SetSlotBaseItem(slot, 0xffff);
-        SetSlotVariation(slot, 0xff);
-    }
 }

@@ -1,4 +1,4 @@
-struct GMemory { static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 struct FUN_0097B320_t { int refCount; void ReleasePair(); };
 struct RCPtr { void* p; void Assign(const RCPtr&); };
 struct FUN_0094F360_t {

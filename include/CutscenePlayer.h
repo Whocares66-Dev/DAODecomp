@@ -7,7 +7,7 @@
 
 namespace ECBase { class ECString; }
 namespace EC { namespace Cutscene { class Actor; class Curve; } }
-namespace Gff4 { class Block; }
+namespace Gff4 { class Block; class StructReader; }
 namespace Graphics { class ISceneInstance; }
 class Conversation;
 class CCObject;
@@ -42,36 +42,54 @@ public:
 
     // 0x007E26E0, ret 4: the name is assigned to the string at +0x2C (ECString::operator=) and looked up with
     // Resources::Find. GameModeCutsceneData::Create 0x00692150 news 0x250 bytes and calls it.
-    CutscenePlayer(const ECBase::ECString& name);
+    CutscenePlayer(const ECBase::ECString& name);                                           // 0x007E26E0
+    CutscenePlayer(Gff4::StructReader* gff4Struct, const ECBase::ECString& name);           // 0x007E2A70
     // 0x007E10A0: out of line (11 callers; no vftable, so no deleting destructor).
-    ~CutscenePlayer();
+    ~CutscenePlayer();                                                                      // 0x007E10A0
+    void Load(Gff4::StructReader* gff4Struct, bool loadResources);
+
+    void SetBlockingLoad(unsigned char value);                                              // 0x007CD010
+    void SetStageAtCurrentLocation(bool value);                                             // 0x007CD030
+    void SetStageSpeaker(unsigned int speakerId);                                           // 0x007CD040
 
     bool IsObjectBound(unsigned int objectId);  // 0x007D05B0
     // 0x007D2AA0, ret 4: the tag's length is read at +0x14 and the tag passed to CCArea::FindNearestNamedEntry;
     // GameModeLoading's area steps (0x006C8EF0) pass EclipseGame's stage ECString.
-    bool SetStageByTag(const ECBase::ECString& tag);
+    bool SetStageByTag(const ECBase::ECString& tag);                                        // 0x007D2AA0
+    bool GetStageBounds(void* outMin, void* outMax);                                        // 0x007D2CA0
+    float* SampleLodPosition(float* out, float time);                                       // 0x007D2CF0
     // 0x007E3390, ret 0xC: binds the object to the actor of that tag (ScriptCommand::LOADCUTSCENE 0x0066D230 passes
     // an ECString copy of each string of its first array, the id from the second, and true).
-    bool BindObjectIdToActorByTag(const ECBase::ECString& tag, int objectId, bool putBack);
+    bool BindObjectIdToActorByTag(const ECBase::ECString& tag, int objectId, bool putBack); // 0x007E3390
     void* FindConversationParticipant(unsigned int id);                                     // 0x007CD120
+    bool IsFinished();                                                                      // 0x007CD290
+    void SetStage(void* position, void* orientation);                                       // 0x007CDC40
+    void GetCameraView(void* outPosition, void* outOrientation, float* outFov);             // 0x007CDC90
     EC::Cutscene::Actor* FindActorJumpedToPlaceAt(const ECBase::ECString& tag, float time);  // 0x007D0360
     EC::Cutscene::Actor* FindActorById(int actorId);                                        // 0x007D0470
+    EC::Cutscene::Actor* FindActorByTag(const ECBase::ECString& tag);                       // 0x007D0510
     // 0x007E30B0, ret 0xC: binds the object to the actor with that id (a new BindRecord stored on the actor and appended
     // to bindRecords; an object with neither placeable nor creature gets the "tools_null" model resource instead).
-    bool BindObjectToActor(int actorId, CCObject* object, bool putBack);
-    unsigned int ResolveTag(void* tag, int index);  // Actor::Bind 0x007E36B0
-    void BindObject(CCObject* object);              // Actor::Bind
-    char AreResourcesLoaded();                      // Update 0x007E3D30
+    bool BindObjectToActor(int actorId, CCObject* object, bool putBack);                    // 0x007E30B0
+    bool BindObjectIdToActor(int actorId, int objectId, bool putBack);                      // 0x007E3330
+    unsigned int ResolveTag(void* tag, int index);                                          // 0x007CD0A0
+    void BindObject(CCObject* object);                                                      // 0x007CF390
+    void UnbindObject(void* obj);                                                           // 0x007CF3D0
+    ECBase::ECString GetEndScript();                                                        // 0x00691CF0
+    char AreResourcesLoaded();                                                              // 0x007D7D50
     void MoveHenchmanActorsToEnd();
-    void MoveCrustActorsToEnd();
-    void UpdateLodPositions(float time);
-    void SortActors();
-    void SetView(void* position, void* orientation, float fov);
-    void Step(float dt, bool playAll);
-    void Skip();
+    void MoveCrustActorsToEnd();                                                            // 0x007D80A0
+    void UpdateLodPositions(float time);                                                    // 0x007D3A10
+    void CollectStepTimes(float prevTime, std::vector<float>& outTimes);                    // 0x007DA0F0
+    void* AddActor(void* gff4Struct);                                                       // 0x007E0D20
+    void SortActors();                                                                      // 0x007E2D70
+    void SetView(void* position, void* orientation, float fov);                             // 0x007CD050
+    void Step(float dt, bool playAll);                                                      // 0x007DD4C0
+    bool Start();                                                                           // 0x007CD0D0
+    void Skip();                                                                            // 0x007CD0F0
     bool SeekToNextSkipMarker();                                                            // 0x007CF2E0
-    bool Update(float dt);
-    __forceinline BindRecord& GetBindRecord(unsigned int i) {  // inline in Update 0x007E3D30
+    bool Update(float dt);                                                                  // 0x007E3D30
+    __forceinline BindRecord& GetBindRecord(unsigned int i) {  // inline in Update
         if (i < bindRecords.size()) return bindRecords.RawFirst()[i];
         return ECBase::ECDynArray<BindRecord>::s_default;
     }

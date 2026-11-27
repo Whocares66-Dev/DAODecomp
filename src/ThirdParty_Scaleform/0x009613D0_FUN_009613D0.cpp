@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 template<class T> struct GPodVector {
     unsigned size, unk04;
     T* volatile data;
@@ -21,10 +22,6 @@ struct FUN_0095E070_Data {
     }
 };
 
-struct GMemory {
-    static void* __stdcall Alloc(unsigned);
-    static void __stdcall Free(void*);
-};
 
 template<class T> struct GFxCompactedFont;
 

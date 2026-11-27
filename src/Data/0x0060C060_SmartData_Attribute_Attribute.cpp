@@ -1,3 +1,4 @@
+#include "GUI/DragData.h"
 #include <vector>
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
@@ -6,9 +7,7 @@ namespace Messages {
 
 }
 
-namespace GUI {
-class DragData {};
-}
+
 #include "SmartData/Attribute.h"
 
 // FUNCTION: 0x0060C060

@@ -1,16 +1,10 @@
+#include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxObject.h"
 #include "OC3Ent/Face/FxNamedObject.h"
 namespace OC3Ent { namespace Face {
 
 
 
-class FxBone : public FxNamedObject {
-public:
-    virtual ~FxBone();
-    float unk8[3];
-    float unk14[4];
-    float unk24[3];
-};
 
 struct UnkElement {
     unsigned unk0;

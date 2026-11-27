@@ -1,3 +1,4 @@
+#include "MapLocation.h"
 #include "MapObject.h"
 
 template <class T>
@@ -6,11 +7,6 @@ public:
     static T s_empty;
 };
 
-class MapLocation {
-public:
-    char pad0[0x70];
-    unsigned int field70;
-};
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -46,7 +42,7 @@ void MapObject::CopyPinsFrom(MapObject* other)
             unsigned int* p = GetOrDefault(ids, i);
             unsigned int value = *p;
             unsigned int key = value;
-            ((MapLocation*)value)->field70 = this->CGameObject_data.Get();
+            ((MapLocation*)value)->ownerMapId = this->CGameObject_data.Get();
             dst->push_back(*(MapLocation**)&key);
         }
         ids->Clear(false);

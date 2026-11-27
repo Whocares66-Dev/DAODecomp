@@ -7,28 +7,36 @@
 #include "Messages/Message.h"
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "MessageRegistry.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "SmartData/Attribute.h"
 #include <string>
 #include <vector>
 #include "Messages/MessageObserver.h"
-#define HasMember(arg) HasMember(arg); static const int hasMemberDefault
-#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdDefault
 #include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECString.h"
-#undef GetClassInfo
-#undef RegisterClass
 #include "ECBase/ECDynArray.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+#include "ECResMan/ResMan.h"
+#include "Graphics.h"
+#include "Eclipse/IGraphicsInternal.h"
+
+#define HasMember(arg) HasMember(arg); static const int hasMemberDefault
+
+#define GetMemberId(arg) GetMemberId(arg); static const int getMemberIdDefault
+
+#undef GetMemberId
+
+#undef HasMember
+
+#undef GetClassInfo
+
+#undef RegisterClass
 
 __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString& name)
 {
@@ -57,15 +65,29 @@ namespace std {
 template<> vector<wstring>::~vector();
 }
 
+
 namespace SmartData {
 class IAttribute;
 }
+
 
 class AttrBase2 {
 public:
     virtual ~AttrBase2();
 };
 
+namespace ECResMan {
+ResMan* __cdecl Manager();
+}
+
+
+class GfxObj {
+public:
+    virtual void vf0();
+    virtual bool vf1(ECBase::ECString* name, int flag);
+};
+
+extern Eclipse::IGraphicsInternal* g_graphics;
 
 // From src/GameModes/0x006DBDA0_GameModeMovie_Enter.cpp
 // FUNCTION: 0x006DBDA0
@@ -73,6 +95,20 @@ void GameModeMovie::Enter()
 {
     GameMode::Enter();
     ActivateInputMode(0, L"GameModeMovie");
+}
+
+// FUNCTION: 0x006DBEF0
+bool GameModeMovie::StartMovie(ECBase::ECString* name)
+{
+    if (g_graphics->GetMoviePlayer() != 0) {
+        ECBase::ECString local(*name);
+        if ((int)name->find(L':', 0) >= 0 || ECResMan::Manager()->ResolveFilePath(&local)) {
+            GfxObj* obj = (GfxObj*)g_graphics->GetMoviePlayer();
+            return obj->vf1(&local, 0);
+        }
+        return false;
+    }
+    return false;
 }
 
 // From src/GameModes/0x006DC130_GameModeMovie_HandleMessage_SkipMovieMessage.cpp

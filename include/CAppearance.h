@@ -31,6 +31,7 @@ public:
     C2DASource* EquipmentVariationTable(unsigned int slot);         // 0x00748550
     float ForScript_GetCreatureGoreLevel();                         // 0x00748520
     static wchar_t __stdcall GenderLetter(unsigned char param_1);   // 0x00749020
+    wchar_t GenderLetter(unsigned int param_1);                     // 0x00749020 (callers pass this in ecx)
     ECBase::ECString GetBodyTintMaskFile();                            // 0x00748790
     void* GetHeadMorph(bool loadNow);                               // 0x0074A7C0
     float GetHeadPartGore(unsigned char part);                      // 0x00747ED0

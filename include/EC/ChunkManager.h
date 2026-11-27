@@ -14,7 +14,7 @@ namespace Core { class MapHolder; }
 namespace EC { class CExteriorChunk; class ChunkViewer; }
 namespace Gff4 { class StructReader; }
 namespace Graphics { class ISceneInstance; }
-namespace GraphicsStructures { class CSpeedTreeWind; }
+namespace GraphicsStructures { class CSpeedTreeWind; class SpeedTreeLibrary; }
 namespace Math { class Vector4f; }
 
 namespace EC {
@@ -45,6 +45,7 @@ public:
     IRoomLayout* NewRoom(int index, int roomId);  // 0x005C8D10 (a CRoom: operator new(0x380), CRoom::CRoom)
     void ReadAtmosphere(Gff4::StructReader* gff);  // 0x005D00B0
     void ReadGlobalWindName(Gff4::StructReader* gff);  // 0x005CFD60
+    void ReadLightSubsets(Gff4::StructReader* gff);  // 0x005D0950
     void ReadTreeControllers(void* gff);  // 0x005CFED0
     void RemakeTreeBounds();  // 0x005C8520
     void RemovePendingRoom(void* room);  // 0x005C92B0
@@ -57,6 +58,9 @@ public:
     void UpdateRoomState(void* room, void* unused1, int unused2);  // 0x005C8430
     void UpdateRoomStates();  // 0x005C9900
     void Update();  // 0x005CA1B0 (the layout update: the streaming point from the viewers or the camera)
+
+    static ChunkManager* s_instance;
+    static const double s_viewerJumpDistanceSquared;
 
     Multithreading::Mutex mutex4B0;  // +0x4B0
     // +0x4D0: the ids of the rooms waiting to load (AddPendingRoom 0x005C9A50: IndexOf, then push_back of room+0x14,
@@ -73,13 +77,13 @@ public:
     // +0x4F8: the active viewers, refilled from viewers by SetViewer (0x005C9968 Clear, 0x005C998B push_back of each
     // one whose +0x20 is set)
     ECBase::ECDynArray<EC::ChunkViewer*> field4F8;
-    int f508;  // +0x508
-    int f50C;  // +0x50C
+    ILayoutPolicy* f508;  // +0x508
+    EC::ChunkViewer* f50C;  // +0x50C
     bool flag510;  // +0x510
     char pad_0511[0xF];  // +0x511 nothing proves a field here
     Math::Vector4f field520;  // +0x520 structs.csv (movaps [esi+0x520] in Initialize, 0x005C970A)
     IRoomLayout* layoutChunk;  // +0x530 structs.csv
-    int f534;  // +0x534 structs.csv
+    GraphicsStructures::SpeedTreeLibrary* f534;  // +0x534 structs.csv
     Graphics::ISceneInstance* scene538;  // +0x538 structs.csv
     GraphicsStructures::CSpeedTreeWind* speedTreeWind;  // +0x53C structs.csv
     int f540;  // +0x540 structs.csv

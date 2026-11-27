@@ -31,7 +31,7 @@ public:
     void UpdateDirectoryStats(void* event);  // 0x004917A0
     bool WriteChunk(void* transfer, int count);  // 0x004919D0
     ~LockerManager();  // 0x00496FB0
-    void StartUpload();  // 0x004945C0
+    bool StartUpload();  // 0x004945C0
     void FinishUpload(void* locker, int result);  // 0x00495BD0
     void LockerCallback(void* handle, int event, void* fileName, void* locker);  // 0x00495F10
 
@@ -44,7 +44,8 @@ public:
     int unk28cc;  // +0x28CC
     int unk28d0;  // +0x28D0
     int unk28d4;  // +0x28D4
-    char pad_28D8[0x28EC - 0x28D8];
+    char pad_28D8[0x28E8 - 0x28D8];
+    int unk28e8;  // +0x28E8
     int unk28ec;  // +0x28EC
     int unk28f0;  // +0x28F0
     int unk28f4;  // +0x28F4

@@ -7,7 +7,6 @@
 #include "Animation/AnimationManager.h"
 #include <xstring>
 #include <stdlib.h>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include <math.h>
 #include "EclipseGame.h"
 #include "CCModule.h"
@@ -15,29 +14,46 @@
 #include "CCCreature.h"
 #include "CCObject.h"
 #include "GameMode.h"
-#include "CRules.h" // verified class header (tools/adopt.py)
-#include "C2DASource.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
+#include "C2DASource.h"
 #include "Equipment.h"
 #include "SmartData/Attribute.h"
-#include "C2DASource.h"
-#include "CRules.h"
 #include <CCPlaceable.h>
 #include "CCParty.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 #include <xmmintrin.h>
 #include "CProjectileManager.h"
 #include "CProjectile.h"
 #include "CCItem.h"
-#include "CClientVirtualMachineCommands.h" // verified class header (tools/adopt.py)
+#include "CClientVirtualMachineCommands.h"
 #include "CCCreatureStats.h"
 #include "ECBase/ECDynArray.h"
 #include "GameModeController.h"
 #include "GdaStore.h"
 #include "CResRef.h"
-#include "ResRef.h" // verified class header (tools/adopt.py)
+#include "ResRef.h"
+#include "CCArea.h"
+#include "CCCombatData.h"
+#include "CAppearance.h"
+#include "Stub.h"
+#include "ItemLocation.h"
+#include "ItemMove.h"
+#include "Inventory.h"
+#include "ScriptArray.h"
+#include "CCAreaOfEffectObject.h"
+#include "AIMaster.h"
+#include "CSCommandHandler.h"
+#include "Command.h"
+#include "CommandPool.h"
+#include "CGameEffect.h"
+#include "CDataArrays.h"
+#include "CGameObjectArray.h"
+#include "EquipSlotKey.h"
+#include "CreatureProperties.h"
+#include "CreatureProperty.h"
+#include "Orders.h"
 
-namespace Console
-{
+namespace Console {
 class Console
 {
 public:
@@ -50,8 +66,8 @@ public:
 };
 }
 
-namespace SmartData
-{
+
+namespace SmartData {
 class TokenObject
 {
 public:
@@ -69,7 +85,10 @@ public:
     virtual void vslot2C();
     virtual ECBase::ECString GetString();
 };
+}
 
+
+namespace SmartData {
 class TokenManager
 {
 public:
@@ -77,6 +96,7 @@ public:
     static TokenManager* Get();
 };
 }
+
 
 __forceinline ECBase::ECString* AsString(const ECBase::ECString& s)
 {
@@ -94,13 +114,6 @@ struct LowerPair {
     unsigned short unk0;
     Blob65 src;
     Blob65 out;
-};
-
-class CCArea
-{
-public:
-    char pad0[0x80];
-    Blob65 res;
 };
 #pragma pack(pop)
 
@@ -184,11 +197,15 @@ public:
 };
 
 #define throw(...)
+
 #undef throw
+
 #pragma inline_depth(0)
+
 #define LoadEnvironmentTables()                                                                                        \
     LoadEnvironmentTables();                                                                                           \
     void* FindTableByName(void* name)
+
 #undef LoadEnvironmentTables
 
 int _ftol2_sse();
@@ -222,10 +239,10 @@ struct Rules {
 
 class WorldTimer;
 
-namespace EC
-{
+namespace EC {
 class WorldTimer;
 }
+
 
 DWORD FUN_0041E870();
 
@@ -366,12 +383,37 @@ public:
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase
-{
+namespace ECBase {
 template <class T> T ECDynArray<T>::s_default;
+template <> bool ECDynArray<unsigned int>::VectorContains(const unsigned int& value);
 }
 
+
 extern CVirtualMachine* g_VirtualMachine;
+extern bool DAT_00B59409;
+extern CCCreature* GetControlledCreature();
+
+__forceinline CreatureProperty* const* PropPtrAt(CreatureProperties& props, unsigned int id)
+{
+    static CreatureProperty* const nullProp = 0;
+    if (id < props.InlineSize())
+        return &props.CheckedAt(id);
+    return &nullProp;
+}
+
+__forceinline float LookupCreaturePropCurrent(CreatureProperties& props, unsigned int id)
+{
+    if (*PropPtrAt(props, id) != 0)
+        return (*props.GetProperty(id))->GetCurrent();
+    return 0.0f;
+}
+
+__forceinline float LookupCreaturePropTotal(CreatureProperties& props, unsigned int id)
+{
+    if (*PropPtrAt(props, id) != 0)
+        return (*props.GetProperty(id))->GetTotal();
+    return 0.0f;
+}
 
 typedef int(__thiscall* VFn)(void*);
 
@@ -381,7 +423,25 @@ __declspec(align(16)) struct Vec4 {
 
 class CClientItem;
 
-// From src/Scripting/0x006D2950_ClientScriptCommand_UNEQUIPITEM.cpp
+static __forceinline ResRef CopyResRef(const void* p)
+{
+    return *reinterpret_cast<const ResRef*>(p);
+}
+
+// From src/Scripting/0x006D2830_ClientScriptCommand_CONSOLECOMMAND.cpp
+// FUNCTION: 0x006D2830
+int ClientScriptCommand::CONSOLECOMMAND(int commandId, int parameterCount)
+{
+    ECBase::ECString popped;
+    ECBase::ECString result;
+    if (g_VirtualMachine->StackPopString(&popped) == 0)
+        return -0x27f;
+    Console::Console* console = Console::Console::Get();
+    result = *console->Convert(popped, 0);
+    if (g_VirtualMachine->StackPushString(&result) == 0)
+        return -0x27e;
+    return 0;
+}
 
 // FUNCTION: 0x006D2950
 int ClientScriptCommand::UNEQUIPITEM(int commandId, int parameterCount)
@@ -401,6 +461,18 @@ int ClientScriptCommand::STRINGTOINT(int id, int nArgs)
     int v = ((ECBase::ECString*)&s)->WideToLongSigned();
     if (g_VirtualMachine->StackPushInteger(v) == 0)
         return -638;
+    return 0;
+}
+
+// From src/Scripting/0x006D2A40_ClientScriptCommand_SETWAITTIMEOUT.cpp
+// FUNCTION: 0x006D2A40
+int ClientScriptCommand::SETWAITTIMEOUT(int id, int nArgs)
+{
+    float seconds;
+    if (g_VirtualMachine->StackPopFloat(&seconds) == 0)
+        return -0x27f;
+    int ms = (int)((double)seconds * 1000.0);
+    this->vf3C(ms);
     return 0;
 }
 
@@ -502,6 +574,37 @@ int ClientScriptCommand::FLOATTOINT(int commandId, int argumentCount)
     int v = (int)f;
     r = g_VirtualMachine->StackPushInteger(v);
     return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D2F30_ClientScriptCommand_SUBSTRING.cpp
+// FUNCTION: 0x006D2F30
+int ClientScriptCommand::SUBSTRING(int id, int nArgs)
+{
+    ECBase::ECString source;
+    ECBase::ECString result;
+    if (g_VirtualMachine->StackPopString(&source) == 0)
+        return -0x27f;
+    int start;
+    if (g_VirtualMachine->StackPopInteger(&start) == 0)
+        return -0x27f;
+    int length;
+    if (g_VirtualMachine->StackPopInteger(&length) == 0)
+        return -0x27f;
+    result = source.CheckedSubstring(start, length);
+    if (g_VirtualMachine->StackPushString(&result) == 0)
+        return -0x27e;
+    return 0;
+}
+
+// From src/Scripting/0x006D3090_ClientScriptCommand_GETWAITUNTILRESULT.cpp
+// FUNCTION: 0x006D3090
+int ClientScriptCommand::GETWAITUNTILRESULT(int id, int nArgs)
+{
+    ECBase::ECString s;
+    int r = g_VirtualMachine->StackPushInteger(waitUntilDone != 1);
+    if (r == 0)
+        return -0x27e;
+    return 0;
 }
 
 // From src/Scripting/0x006D3130_ClientScriptCommand_RANDOM.cpp
@@ -847,6 +950,40 @@ int ClientScriptCommand::EXIT(int commandId, int argumentCount)
     return 0;
 }
 
+// From src/Scripting/0x006D4560_ClientScriptCommand_GETINTTOKEN.cpp
+// FUNCTION: 0x006D4560
+int ClientScriptCommand::GETINTTOKEN(int commandId, int argumentCount)
+{
+    ECBase::ECString name;
+    int result = -1;
+    if (g_VirtualMachine->StackPopString(&name) == 0)
+        return -0x27f;
+    SmartData::TokenObject* found = (SmartData::TokenObject*)SmartData::TokenManager::Get()->Find(&name, 0);
+    if (found != 0) {
+        result = AsString(found->GetString())->WideToLongSigned();
+    }
+    if (g_VirtualMachine->StackPushInteger(result) == 0)
+        return -0x27e;
+    return 0;
+}
+
+// From src/Scripting/0x006D4660_ClientScriptCommand_GETFLOATTOKEN.cpp
+// FUNCTION: 0x006D4660
+int ClientScriptCommand::GETFLOATTOKEN(int commandId, int argumentCount)
+{
+    ECBase::ECString name;
+    float value = -1.0f;
+    if (g_VirtualMachine->StackPopString(&name) == 0)
+        return -0x27f;
+    SmartData::TokenObject* tok = (SmartData::TokenObject*)SmartData::TokenManager::Get()->Find(&name, 0);
+    if (tok != 0) {
+        value = AsString(tok->GetString())->WideToFloat();
+    }
+    if (g_VirtualMachine->StackPushFloat(value) == 0)
+        return -0x27e;
+    return 0;
+}
+
 // From src/Scripting/0x006D4CE0_ClientScriptCommand_ISINDIALOG.cpp
 // FUNCTION: 0x006D4CE0
 int ClientScriptCommand::ISINDIALOG(int commandId, int argumentCount)
@@ -875,6 +1012,46 @@ int ClientScriptCommand::SETCOMBATSTATE(int commandId, int argumentCount)
     CCCreature* c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0)
         c->SetCombatState(state == 1);
+    return 0;
+}
+
+// From src/Scripting/0x006D4D90_ClientScriptCommand_GETCOMBATSTATE.cpp
+// FUNCTION: 0x006D4D90
+int ClientScriptCommand::GETCOMBATSTATE(int commandId, int argumentCount)
+{
+    int value;
+    int obj = -1;
+    value = 0;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    CCCreature* c = g_clientExoApp->GetCreatureById(obj);
+    if (c != 0)
+        value = c->combatData->combatState;
+    int r = g_VirtualMachine->StackPushInteger(value);
+    return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D4E00_ClientScriptCommand_GETAREANAME.cpp
+// FUNCTION: 0x006D4E00
+int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
+{
+    LowerPair p;
+    ECBase::ECString result;
+    CCObject* obj = (CCObject*)g_clientExoApp->GetControlledCreature();
+    if (obj != 0) {
+        CCArea* area = obj->Area();
+        if (area != 0) {
+            char refBuf[0x41];
+            ResRef* ref = (ResRef*)refBuf;
+            ref->ResRef::ResRef();
+            p.src = *(Blob65*)&area->ref68;
+            ((CResRef*)ref)->CopyLowered((CResRef*)&p.out, (const CResRef*)&p.src);
+            char* text = ref->ToCString();
+            result = text;
+        }
+        if (g_VirtualMachine->StackPushString(&result) == 0)
+            return -0x27e;
+    }
     return 0;
 }
 
@@ -1020,6 +1197,28 @@ int ClientScriptCommand::GETISVISIBLE(int commandId, int argumentCount)
     return r != 0 ? 0 : -0x27e;
 }
 
+// From src/Scripting/0x006D5AB0_ClientScriptCommand_GETROOMID.cpp
+// FUNCTION: 0x006D5AB0
+int ClientScriptCommand::GETROOMID(int commandId, int argumentCount)
+{
+    Vec4 pos;
+    int id;
+    int value = -1;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    if (g_VirtualMachine->StackPopObject(&id) == 0)
+        return -0x27f;
+    CCObject* obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0) {
+        *(__m128*)&pos = *(__m128*)&obj->position;
+        CCArea* area = g_clientExoApp->GetAreaById(id);
+        if (area != 0)
+            value = area->GetRoomIdAt(&pos);
+    }
+    return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;
+}
+
 // From src/Scripting/0x006D5BD0_ClientScriptCommand_GETOBJECTTAG.cpp
 // FUNCTION: 0x006D5BD0
 int ClientScriptCommand::GETOBJECTTAG(int commandId, int argumentCount)
@@ -1091,6 +1290,29 @@ int ClientScriptCommand::SWITCHWEAPONSET(int commandId, int argumentCount)
     return 0;
 }
 
+// From src/Scripting/0x006D5E20_ClientScriptCommand_PERFORMLOOTOBJECT.cpp
+// FUNCTION: 0x006D5E20
+int ClientScriptCommand::PERFORMLOOTOBJECT(int commandId, int argumentCount)
+{
+    int obj;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    if (g_clientExoApp->gameModeController != 0) {
+        g_clientExoApp->GetParty();
+        unsigned int id;
+        if (g_clientExoApp == 0)
+            id = 0xffffffff;
+        else
+            id = g_clientExoApp->GetControlledCreatureId();
+        CCCreature* cr = g_clientExoApp->GetCreatureById(id);
+        CCPlaceable* pl = g_clientExoApp->GetPlaceableById(obj);
+        if (cr != 0 && pl != 0) {
+            ItemLocation::MoveAllItems(pl->inventory.Get(), cr->inventory.Get());
+        }
+    }
+    return 0;
+}
+
 // From src/Scripting/0x006D5ED0_ClientScriptCommand_GUIPRINTHIERARCHY.cpp
 // FUNCTION: 0x006D5ED0
 int ClientScriptCommand::GUIPRINTHIERARCHY(int commandId, int argumentCount)
@@ -1123,6 +1345,94 @@ int ClientScriptCommand::GUIFINDELEMENT(int commandId, int argumentCount)
     }
     if (g_VirtualMachine->StackPushInteger(found ? 1 : 0) == 0)
         return -0x27e;
+    return 0;
+}
+
+#pragma inline_depth()
+// From src/Scripting/0x006D67A0_ClientScriptCommand_SETOBJECTACTIVE.cpp
+// FUNCTION: 0x006D67A0
+int ClientScriptCommand::SETOBJECTACTIVE(int id, int nArgs)
+{
+    unsigned int objectId;
+    if (!g_VirtualMachine->StackPopObject((int*)&objectId))
+        return -0x27f;
+    int active = 0;
+    if (nArgs >= 2 && !g_VirtualMachine->StackPopInteger(&active))
+        return -0x27f;
+    int animation = 0;
+    if (nArgs >= 3 && !g_VirtualMachine->StackPopInteger(&animation))
+        return -0x27f;
+    int effect = 0;
+    if (nArgs >= 4 && !g_VirtualMachine->StackPopInteger(&effect))
+        return -0x27f;
+    CCObject* object = g_clientExoApp->GetObjectById(objectId);
+    if (object) {
+        bool isActive = active != 0;
+        SEffectsHolder* holder = static_cast<SEffectsHolder*>(object);
+        int priority = holder->GetTopEffectAnimationPriority();
+        if (isActive) {
+            object->SetActive(1);
+            if (animation && priority <= 0) {
+                object->Play(animation, 1.0f, -1.0f, 1);
+                AIMaster* ai = g_clientExoApp->aiMaster;
+                Command* command = ai->commandHandler->NewCommand();
+                int length = object->AnimationLength(animation);
+                int delay = length - object->BlendLength(length, -2.0f);
+                CDataArrays* data = new CDataArrays;
+                data->SetInteger(0, delay);
+                command->SetType(13);
+                command->data = data;
+                command->isStatic = 1;
+                object->AddCommand(command, 1, -1);
+            }
+        } else {
+            if (animation && priority <= 0) {
+                AIMaster* ai = g_clientExoApp->aiMaster;
+                Command* command = ai->commandHandler->NewCommand();
+                CDataArrays* data = new CDataArrays;
+                data->SetInteger(0, animation);
+                command->SetType(14);
+                command->data = data;
+                command->isStatic = 1;
+                object->AddCommand(command, 1, -1);
+                object->deactivationPending = 1;
+                object->SetObjectInteractive(0);
+            } else
+                object->SetActive(0);
+        }
+        if (effect && animation && priority <= 0) {
+            CGameEffect* e = new CGameEffect(4);
+            if (e) {
+                int length = 0;
+                int type;
+                if (animation) {
+                    length = object->AnimationLength(animation);
+                    type = 2;
+                } else
+                    type = 1;
+                e->durationType = type;
+                e->SetInteger(0, effect);
+                e->duration = length;
+                CGameEffect::SetCreatorFromObjectId(e, objectId);
+                holder->AddEffect(e);
+            }
+        }
+    }
+    return 0;
+}
+#pragma inline_depth(0)
+
+// From src/Scripting/0x006D6AB0_ClientScriptCommand_CLEARPERCEPTIONLIST.cpp
+// FUNCTION: 0x006D6AB0
+int ClientScriptCommand::CLEARPERCEPTIONLIST(int commandId, int argumentCount)
+{
+    int obj;
+    int r = g_VirtualMachine->StackPopObject(&obj);
+    if (r == 0)
+        return -0x27f;
+    CCCreature* c = g_clientExoApp->GetCreatureById(obj);
+    if (c != 0)
+        c->ForScript_ClearPerceptionList();
     return 0;
 }
 
@@ -1235,6 +1545,98 @@ int ClientScriptCommand::GETM2DACOLUMNS(int commandId, int argumentCount)
     return r != 0 ? 0 : -0x27e;
 }
 
+// From src/Scripting/0x006D7150_ClientScriptCommand_GETPOSITION.cpp
+// FUNCTION: 0x006D7150
+int ClientScriptCommand::GETPOSITION(int commandId, int argumentCount)
+{
+    int id;
+    Vec4 v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    if (g_VirtualMachine->StackPopObject(&id) == 0)
+        return -0x27f;
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(id);
+    if (obj != 0) {
+        if (obj->vf18() != 0) {
+            obj = (CGameObject*)obj->vf18();
+            if (obj != 0) {
+                if (obj->vf18() != 0) {
+                    CCObject* o = (CCObject*)obj;
+                    if (commandId != 0xe) {
+                        if (commandId == 0x6c)
+                            *(__m128*)&v = *(__m128*)&o->orientation;
+                    } else
+                        *(__m128*)&v = *(__m128*)&o->position;
+                }
+            }
+        }
+    }
+    return g_VirtualMachine->StackPushVector((float*)&v) != 0 ? 0 : -0x27e;
+}
+
+#pragma inline_depth()
+// From src/Scripting/0x006D7210_ClientScriptCommand_SETORIENTATION.cpp
+// FUNCTION: 0x006D7210
+int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)
+{
+    int obj;
+    Math::Vector4f v;
+    Math::Vector4f tmp;
+    Math::Vector4f outPos;
+    int reachable = 1;
+    outPos.x = 0.0f;
+    outPos.y = 0.0f;
+    outPos.z = 0.0f;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopVector(&v.x) == 0)
+        return -0x27f;
+    if (commandId == 0x6d) {
+        if (g_VirtualMachine->StackPopInteger(&reachable) == 0)
+            return -0x27f;
+    }
+    CCObject* o = (CCObject*)g_clientExoApp->GetGameObjectById(obj);
+    if (o != 0) {
+        if (o->vf18() != 0) {
+            CCObject* p = (CCObject*)o->vf18();
+            if (p != 0) {
+                if (p->vf18() != 0) {
+                    switch (commandId) {
+                    case 0x6b:
+                        *(__m128*)&v = *(__m128*)Vector3::Normalized((Vector3*)&tmp, (const Vector3*)&v);
+                        p->SetOrientation((const __m128*)&v);
+                        break;
+                    case 0x6d:
+                        if (reachable == 0 || p->objectType != 6) {
+                            p->SetPosition(&v, false);
+                            return 0;
+                        }
+                        {
+                            CCCreature* c = p->GetCreature();
+                            CCArea* area = p->Area();
+                            if (area != 0 && c != 0) {
+                                float minRadius = 0.0f;
+                                int ok = area->GetSafeLocation(&v, 5.0f, c->Movement(), 1, &outPos, true, 0, minRadius);
+                                if (ok == 1) {
+                                    c->SetPosition(&outPos, false);
+                                    return 0;
+                                }
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+#pragma inline_depth(0)
+
 // From src/Scripting/0x006D73C0_ClientScriptCommand_GETCURRENTSCRIPTNAME.cpp
 // FUNCTION: 0x006D73C0
 int ClientScriptCommand::GETCURRENTSCRIPTNAME(int commandId, int argumentCount)
@@ -1243,6 +1645,51 @@ int ClientScriptCommand::GETCURRENTSCRIPTNAME(int commandId, int argumentCount)
     ECBase::ECString* n = &vm->scripts[vm->nestingLevel].name;
     int r = vm->StackPushString(n);
     return r != 0 ? 0 : -0x27e;
+}
+
+// FUNCTION: 0x006D73F0
+int ClientScriptCommand::GETRESREF(int, int)
+{
+    ECBase::ECString result;
+    int objId;
+    if (g_VirtualMachine->StackPopObject(&objId) == 0)
+        return -639;
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
+    if (obj != 0) {
+        if (obj->vf18() != 0) {
+            result = *reinterpret_cast<ECBase::ECString*>(obj->vf18() + 0x1cc);
+        } else {
+            if (obj->objectType == 4) {
+                char* p = reinterpret_cast<char*>(obj->vf08()) + 0x18;
+                result = CopyResRef(p + 0x68).GetBuffer();
+            } else if (obj->objectType == 3) {
+                char* p = reinterpret_cast<char*>(obj->vf1C()) + 0x18;
+                result = CopyResRef(p + 0x68).GetBuffer();
+            }
+        }
+    }
+    if (g_VirtualMachine->StackPushString(&result) == 0)
+        return -638;
+    return 0;
+}
+
+// From src/Scripting/0x006D75B0_ClientScriptCommand_GETATTACKTARGET.cpp
+// FUNCTION: 0x006D75B0
+int ClientScriptCommand::GETATTACKTARGET(int commandId, int argumentCount)
+{
+    int id = 0xffffffff;
+    int value = -1;
+    if (g_VirtualMachine->StackPopObject(&id) == 0)
+        return -0x27f;
+    CCObject* obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0) {
+        if (commandId == 0x86)
+            value = obj->areaId;
+        CCCreature* cd = obj->GetCreature();
+        if (cd != 0 && commandId == 0x70 && cd->combatData != 0)
+            value = cd->combatData->attackTargetId;
+    }
+    return g_VirtualMachine->StackPushObject(value) != 0 ? 0 : -0x27e;
 }
 
 // From src/Scripting/0x006D7640_ClientScriptCommand_RANDOMFLOAT.cpp
@@ -1255,6 +1702,51 @@ int ClientScriptCommand::RANDOMFLOAT(int commandId, int argumentCount)
     float f = (float)((double)r * 3.0518509447574615e-05);
     int ok = g_VirtualMachine->StackPushFloat(f);
     return ok != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D7760_ClientScriptCommand_GETOBJECTACTIVE.cpp
+// FUNCTION: 0x006D7760
+int ClientScriptCommand::GETOBJECTACTIVE(int commandId, int argumentCount)
+{
+    int skip;
+    int objectId;
+    int value;
+    if (g_VirtualMachine->StackPopObject(&objectId) == 0)
+        return -0x27f;
+    skip = -1;
+    if (argumentCount > 1) {
+        if (g_VirtualMachine->StackPopInteger(&skip) == 0)
+            return -0x27f;
+    }
+    value = 0;
+    CCObject* obj = g_clientExoApp->GetObjectById(objectId);
+    if (obj != 0) {
+        bool handled = true;
+        switch (commandId) {
+        case 0x5e:
+            value = (unsigned char)obj->IsActive() != 0;
+            break;
+        case 0xa4:
+            value = obj->interactive != 0;
+            break;
+        default:
+            handled = false;
+            break;
+        }
+        if (!handled) {
+            CCCreature* c = obj->GetCreature();
+            if (c != 0) {
+                if (commandId != 0x76) {
+                    if (commandId == 0x7f)
+                        value = c->stealthMode;
+                } else
+                    value = c->GetWeaponStyle();
+            }
+        }
+    }
+    if (g_VirtualMachine->StackPushInteger(value) != 0)
+        return 0;
+    return -0x27e;
 }
 
 // From src/Scripting/0x006D7840_ClientScriptCommand_SETSTEALTHENABLED.cpp
@@ -1342,6 +1834,20 @@ int ClientScriptCommand::ISEFFECTVALID(int commandId, int argumentCount)
     return 0;
 }
 
+// From src/Scripting/0x006D7A50_ClientScriptCommand_GETCREATUREGORELEVEL.cpp
+// FUNCTION: 0x006D7A50
+int ClientScriptCommand::GETCREATUREGORELEVEL(int commandId, int argumentCount)
+{
+    int objId;
+    if (g_VirtualMachine->StackPopObject(&objId) == 0)
+        return -0x27f;
+    float level = 0.0f;
+    CCCreature* c = g_clientExoApp->GetCreatureById(objId);
+    if (c != 0 && c->appearance != 0)
+        level = c->appearance->ForScript_GetCreatureGoreLevel();
+    return g_VirtualMachine->StackPushFloat(level) != 0 ? 0 : -0x27e;
+}
+
 // From src/Scripting/0x006D7AD0_ClientScriptCommand_GETHERO.cpp
 // FUNCTION: 0x006D7AD0
 int ClientScriptCommand::GETHERO(int commandId, int argumentCount)
@@ -1353,6 +1859,38 @@ int ClientScriptCommand::GETHERO(int commandId, int argumentCount)
     }
     int r = g_VirtualMachine->StackPushObject(hero);
     return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D7B10_ClientScriptCommand_ENGINE_SETIMMORTAL.cpp
+// FUNCTION: 0x006D7B10
+int ClientScriptCommand::ENGINE_SETIMMORTAL(int commandId, int argumentCount)
+{
+    int obj;
+    int val;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&val) == 0)
+        return -0x27f;
+    CCObject* o = g_clientExoApp->GetObjectById(obj);
+    if (o != 0) {
+        Stub::ReturnFalse();
+        o->ForScript_Engine_SetImmortal(val);
+    }
+    return 0;
+}
+
+// From src/Scripting/0x006D7B80_ClientScriptCommand_GETPLACEABLETREASURERANK.cpp
+// FUNCTION: 0x006D7B80
+int ClientScriptCommand::GETPLACEABLETREASURERANK(int commandId, int argumentCount)
+{
+    int value = 0;
+    void* obj;
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
+        return -0x27f;
+    CCPlaceable* p = g_clientExoApp->GetPlaceableById((unsigned int)obj);
+    if (p != 0)
+        value = p->treasureRank;
+    return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;
 }
 
 // From src/Scripting/0x006D7BE0_ClientScriptCommand_GETOBJECTVISIBILITY.cpp
@@ -1368,6 +1906,44 @@ int ClientScriptCommand::GETOBJECTVISIBILITY(int commandId, int argumentCount)
         visible = ((unsigned char(__thiscall*)(void*))(*(void***)o)[0x138 / 4])(o);
     int r = g_VirtualMachine->StackPushInteger(visible);
     return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D7CB0_ClientScriptCommand_SETTACTICENTRY.cpp
+// FUNCTION: 0x006D7CB0
+int ClientScriptCommand::SETTACTICENTRY(int commandId, int argumentCount)
+{
+    int idx;
+    int obj;
+    int b;
+    int c;
+    int d;
+    int e;
+    int f;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&idx) == 0)
+        return -0x27f;
+    idx = idx - 1;
+    if (g_VirtualMachine->StackPopInteger(&b) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&c) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&d) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&e) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&f) == 0)
+        return -0x27f;
+    PartyTacticEntry* p = (PartyTacticEntry*)PartyTactics::EntryOf(obj, idx);
+    if (p != 0) {
+        p->s58.SetState(b != 0);
+
+        p->s68.SetState(c);
+        p->s88.SetState(d);
+        p->sa8.SetState(e);
+        p->sb8.SetState(f);
+    }
+    return 0;
 }
 
 // From src/Scripting/0x006D7DE0_ClientScriptCommand_SETPRIMARYCONTROLLED.cpp
@@ -1388,6 +1964,37 @@ int ClientScriptCommand::SETPRIMARYCONTROLLED(int commandId, int argumentCount)
         }
     }
     return 0;
+}
+
+// From src/Scripting/0x006D7E60_ClientScriptCommand_GETCREATUREBODYBAG.cpp
+// FUNCTION: 0x006D7E60
+int ClientScriptCommand::GETCREATUREBODYBAG(int commandId, int argumentCount)
+{
+    void* obj;
+    unsigned int id = 0xffffffff;
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
+        return -0x27f;
+    CCCreature* c = g_clientExoApp->GetCreatureById((unsigned int)obj);
+    if (c != 0)
+        id = c->bodyBagId;
+    int r = g_VirtualMachine->StackPushObject((int)id);
+    return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D7EC0_ClientScriptCommand_GETOBJECTTYPE.cpp
+// FUNCTION: 0x006D7EC0
+int ClientScriptCommand::GETOBJECTTYPE(int commandId, int argumentCount)
+{
+    int obj = -1;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    int result = 0;
+    CGameObject* p = g_clientExoApp->GetGameObjectById(obj);
+    if (p != 0) {
+        unsigned char sh = p->objectType;
+        result = 1 << (sh - 1);
+    }
+    return g_VirtualMachine->StackPushInteger(result) != 0 ? 0 : -0x27e;
 }
 
 // From src/Scripting/0x006D7F30_ClientScriptCommand_GETPLACEABLEBASETYPE.cpp
@@ -1432,6 +2039,21 @@ int ClientScriptCommand::GETCREATURETREASURECATEGORY(int commandId, int argument
     return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;
 }
 
+// From src/Scripting/0x006D8060_ClientScriptCommand_GETPLACEABLETREASURECATEGORY.cpp
+// FUNCTION: 0x006D8060
+int ClientScriptCommand::GETPLACEABLETREASURECATEGORY(int commandId, int argumentCount)
+{
+    int value = 0;
+    void* obj;
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
+        return -0x27f;
+    CCPlaceable* placeable = g_clientExoApp->GetPlaceableById((unsigned int)obj);
+    if (placeable != 0)
+        value = placeable->treasureCategory;
+    int r = g_VirtualMachine->StackPushInteger(value);
+    return r != 0 ? 0 : -0x27e;
+}
+
 // From src/Scripting/0x006D80C0_ClientScriptCommand_GETCREATURERACIALTYPE.cpp
 // FUNCTION: 0x006D80C0
 int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
@@ -1449,6 +2071,49 @@ int ClientScriptCommand::GETCREATURERACIALTYPE(int commandId, int argumentCount)
     int pushed = g_VirtualMachine->StackPushInteger(racial);
     return pushed != 0 ? 0 : -0x27e;
 }
+
+#pragma inline_depth()
+// From src/Scripting/0x006D8560_ClientScriptCommand_GETITEMINEQUIPSLOT.cpp
+// FUNCTION: 0x006D8560
+int ClientScriptCommand::GETITEMINEQUIPSLOT(int, int)
+{
+    struct { int slot; int type; CGameObject* gameObj; unsigned objId; int pair[2]; } v;
+    int defaultSlot = -1;
+    v.slot = defaultSlot;
+    v.gameObj = 0;
+    int result = defaultSlot;
+    if (!g_VirtualMachine->StackPopInteger(&v.type)) return -639;
+    if (!g_VirtualMachine->StackPopObject((int*)&v.objId)) return -639;
+    if (!g_VirtualMachine->StackPopInteger(&v.slot)) return -639;
+    if ((unsigned)v.type > 0x13) goto end;
+    CGameObjectArray* objects = g_clientExoApp->objectArray;
+    bool ok = objects->GetGameObject(v.objId, (int*)&v.gameObj);
+    if (ok != DAT_00B59409) goto end;
+    {
+        CCCreature* body = v.gameObj->GetCreature();
+        if (!body) goto end;
+        SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>* attr = &body->equipment;
+        if (!attr->Get()) goto end;
+        if (v.slot >= attr->Get()->GetSetCount() || v.slot < 0) goto end;
+        CCItem* item = 0;
+        if (v.type == 0) {
+            v.pair[0] = 13; v.pair[1] = defaultSlot;
+            EquipSlotKey key(v.pair);
+            item = attr->Get()->GetItemAt(*(const ItemLocationKey*)&key);
+        }
+        if (!item) {
+            v.pair[0] = v.type; v.pair[1] = v.slot;
+            EquipSlotKey key(v.pair);
+            item = attr->Get()->GetItemAt(*(const ItemLocationKey*)&key);
+            if (!item) goto end;
+        }
+        if (item->defaultAmmo.Get()) goto end;
+        result = (int)item->CGameObject_data.Get();
+    }
+end:
+    return g_VirtualMachine->StackPushObject(result) ? 0 : -638;
+}
+#pragma inline_depth(0)
 
 // From src/Scripting/0x006D86F0_ClientScriptCommand_GETSELECTEDCHARACTER.cpp
 // FUNCTION: 0x006D86F0
@@ -1481,6 +2146,31 @@ int ClientScriptCommand::GETCONTROLLEDCHARACER(int commandId, int argumentCount)
     int r = g_VirtualMachine->StackPushObject(value);
     return r != 0 ? 0 : -0x27e;
 }
+
+#pragma inline_depth()
+// From src/Scripting/0x006D8810_ClientScriptCommand_PERFORMDIALOG.cpp
+// FUNCTION: 0x006D8810
+int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
+{
+    void* obj;
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
+        return -0x27f;
+    ECBase::ECString text;
+    if (g_VirtualMachine->StackPopString(&text) == 0)
+        return -0x27f;
+    GameModeController* gmc = g_clientExoApp->gameModeController;
+    if (gmc != 0 && gmc->currentModeObject != 0) {
+        CCCreature* creature = GetControlledCreature();
+        if (creature != 0) {
+            int v = (int)creature->CGameObject_data.Get();
+            void* o = (void*)gmc->field_0xAC;
+            typedef void(__thiscall* OrdersTalkFn)(void*, int, int, ECBase::ECString*);
+            ((OrdersTalkFn)&Orders::Talk)(o, v, (int)obj, &text);
+        }
+    }
+    return 0;
+}
+#pragma inline_depth(0)
 
 // From src/Scripting/0x006D8900_ClientScriptCommand_GETISDEAD.cpp
 // FUNCTION: 0x006D8900
@@ -1519,6 +2209,85 @@ int ClientScriptCommand::GETPARTYSIZE(int commandId, int argumentCount)
     int r = g_VirtualMachine->StackPushInteger(count);
     return r != 0 ? 0 : -0x27e;
 }
+
+// From src/Scripting/0x006D8BA0_ClientScriptCommand_ISHOSTILETOPLAYER.cpp
+// FUNCTION: 0x006D8BA0
+int ClientScriptCommand::ISHOSTILETOPLAYER(int commandId, int argumentCount)
+{
+    int value = 0;
+    void* obj;
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
+        return -0x27f;
+    CCCreature* creature = g_clientExoApp->GetCreatureById((unsigned int)obj);
+    if (creature != 0)
+        value = creature->isHostile.Get();
+    int r = g_VirtualMachine->StackPushInteger(value);
+    return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D8C50_ClientScriptCommand_SETCREATUREPROPERTY.cpp
+// FUNCTION: 0x006D8C50
+int ClientScriptCommand::SETCREATUREPROPERTY(int commandId, int argumentCount)
+{
+    int objId;
+    int value;
+    float f;
+    int mode;
+    if (g_VirtualMachine->StackPopObject(&objId) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&value) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopFloat(&f) == 0)
+        return -0x27f;
+    mode = 1;
+    if (g_VirtualMachine->StackPopInteger(&mode) == 0)
+        return -0x27f;
+    CCCreature* c = g_clientExoApp->GetCreatureById(objId);
+    if (c == 0)
+        return 0;
+    if (c->stats.Get() == 0)
+        return 0;
+    switch (mode) {
+    case 1:
+    case 2:
+        c->stats.Get()->SetBase(value, f, 1);
+        return 0;
+    case 3:
+        c->stats.Get()->SetCurrent(value, f, 1);
+        return 0;
+    case 4:
+        c->stats.Get()->SetModifier(value, f, 1);
+    }
+    return 0;
+}
+
+#pragma inline_depth()
+// From src/Scripting/0x006D8D80_ClientScriptCommand_SETOBJECTTAG.cpp
+// FUNCTION: 0x006D8D80
+int ClientScriptCommand::SETOBJECTTAG(int commandId, int argumentCount)
+{
+    int objId;
+    ECBase::ECString tag;
+    if (g_VirtualMachine->StackPopObject(&objId) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopString(&tag) == 0)
+        return -0x27f;
+    CCModule* module = g_clientExoApp->GetModule();
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
+    if (tag.size() > 0 && obj != 0 && module != 0) {
+        if ((CCObject*)obj->vf18() != 0) {
+            int value = obj->CGameObject_data.Get();
+            CCObject* o = (CCObject*)obj->vf18();
+            module->RemoveNamedSlot(&o->tagText, value);
+            ((CCObject*)obj->vf18())->SetTag(&tag);
+            value = obj->CGameObject_data.Get();
+            o = (CCObject*)obj->vf18();
+            module->SetNamedSlot(&o->tagText, value);
+        }
+    }
+    return 0;
+}
+#pragma inline_depth(0)
 
 // From src/Scripting/0x006D9200_ClientScriptCommand_GETREMAININGCOOLDOWN.cpp
 // FUNCTION: 0x006D9200
@@ -1564,6 +2333,42 @@ int ClientScriptCommand::GETITEMMATERIALTYPE(int commandId, int argumentCount)
                     ->Get();
     int r = g_VirtualMachine->StackPushInteger(value);
     return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D93A0_ClientScriptCommand_DOAREATRANSITION.cpp
+// FUNCTION: 0x006D93A0
+int ClientScriptCommand::DOAREATRANSITION(int commandId, int argumentCount)
+{
+    ECBase::ECString areaTag;
+    ECBase::ECString waypointTag;
+    unsigned int result = 0;
+    if (g_VirtualMachine->StackPopString(&areaTag) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopString(&waypointTag) == 0)
+        return -0x27f;
+    ArrivalPoint arrival;
+    arrival.areaTag = areaTag;
+    arrival.waypointTag = waypointTag;
+    arrival.flags7C = selfId;
+    if (g_clientExoApp->GetModule() != 0)
+        result = g_clientExoApp->GetModule()->ForScript_DoAreaTransition(&arrival);
+    if (g_VirtualMachine->StackPushInteger(result) == 0)
+        return -0x27e;
+    return 0;
+}
+
+// From src/Scripting/0x006D9570_ClientScriptCommand_GETCREATURERANK.cpp
+// FUNCTION: 0x006D9570
+int ClientScriptCommand::GETCREATURERANK(int commandId, int argumentCount)
+{
+    int obj = -1;
+    int value = 0;
+    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+        return -0x27f;
+    CCCreature* c = g_clientExoApp->GetCreatureById((unsigned int)obj);
+    if (c != 0)
+        value = c->rank.Get();
+    return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;
 }
 
 // From src/Scripting/0x006D96B0_ClientScriptCommand_FIREPROJECTILE.cpp
@@ -1649,6 +2454,44 @@ int ClientScriptCommand::PRINTTOLOG(int commandId, int argumentCount)
     return 0;
 }
 
+#pragma inline_depth()
+// From src/Scripting/0x006D9C30_ClientScriptCommand_GETCURRENTHEALTH.cpp
+// FUNCTION: 0x006D9C30
+int ClientScriptCommand::GETCURRENTHEALTH(int commandId, int argumentCount)
+{
+    int value = 0;
+    int id = 0xffffffff;
+    if (g_VirtualMachine->StackPopObject(&id) == 0)
+        return -0x27f;
+    CCObject* obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0 && obj->GetCreature() != 0) {
+        CCCreature* cr = obj->GetCreature();
+        if (cr->stats.Get() != 0) {
+            value = (int)LookupCreaturePropCurrent(cr->stats.Get()->properties, 7);
+        }
+    }
+    return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006D9D20_ClientScriptCommand_GETARMOUR.cpp
+// FUNCTION: 0x006D9D20
+int ClientScriptCommand::GETARMOUR(int commandId, int argumentCount)
+{
+    int value = 0;
+    int objectId = 0xffffffff;
+    if (g_VirtualMachine->StackPopObject(&objectId) == 0)
+        return -0x27f;
+    CCObject* obj = g_clientExoApp->GetObjectById(objectId);
+    if (obj != 0 && obj->GetCreature() != 0) {
+        CCCreature* creature = obj->GetCreature();
+        if (creature->GetStats() != 0) {
+            value = (int)LookupCreaturePropTotal(creature->stats.Get()->properties, 0xb);
+        }
+    }
+    return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;
+}
+#pragma inline_depth(0)
+
 // From src/Scripting/0x006D9F50_ClientScriptCommand_GETCREATUREPROPERTY.cpp
 // FUNCTION: 0x006D9F50
 int ClientScriptCommand::GETCREATUREPROPERTY(int commandId, int argumentCount)
@@ -1661,96 +2504,157 @@ int ClientScriptCommand::GETCREATUREPROPERTY(int commandId, int argumentCount)
     return r != 0 ? 0 : -0x27e;
 }
 
-// From src/Scripting/0x006D2830_ClientScriptCommand_CONSOLECOMMAND.cpp
-// FUNCTION: 0x006D2830
-int ClientScriptCommand::CONSOLECOMMAND(int commandId, int parameterCount)
+// From src/Scripting/0x006D9F90_ClientScriptCommand_GETCOMMANDQUEUESIZE.cpp
+// FUNCTION: 0x006D9F90
+int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)
 {
-    ECBase::ECString popped;
-    ECBase::ECString result;
-    if (g_VirtualMachine->StackPopString(&popped) == 0)
+    unsigned int value = 0;
+    void* obj;
+    if (g_VirtualMachine->StackPopObject((int*)&obj) == 0)
         return -0x27f;
-    Console::Console* console = Console::Console::Get();
-    result = *console->Convert(popped, 0);
-    if (g_VirtualMachine->StackPushString(&result) == 0)
-        return -0x27e;
-    return 0;
-}
-
-// From src/Scripting/0x006D4560_ClientScriptCommand_GETINTTOKEN.cpp
-// FUNCTION: 0x006D4560
-int ClientScriptCommand::GETINTTOKEN(int commandId, int argumentCount)
-{
-    ECBase::ECString name;
-    int result = -1;
-    if (g_VirtualMachine->StackPopString(&name) == 0)
-        return -0x27f;
-    SmartData::TokenObject* found = (SmartData::TokenObject*)SmartData::TokenManager::Get()->Find(&name, 0);
-    if (found != 0) {
-        result = AsString(found->GetString())->WideToLongSigned();
+    CCObject* target = g_clientExoApp->GetObjectById((unsigned int)obj);
+    if (target != 0) {
+        value = target->commandQueue.size();
     }
-    if (g_VirtualMachine->StackPushInteger(result) == 0)
-        return -0x27e;
-    return 0;
+    int r = g_VirtualMachine->StackPushInteger((int)value);
+    return r != 0 ? 0 : -0x27e;
 }
 
-// From src/Scripting/0x006D4E00_ClientScriptCommand_GETAREANAME.cpp
-// FUNCTION: 0x006D4E00
-int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
+// From src/Scripting/0x006DA0D0_ClientScriptCommand_INTRIGGER.cpp
+// FUNCTION: 0x006DA0D0
+int ClientScriptCommand::INTRIGGER(int commandId, int argumentCount)
 {
-    LowerPair p;
-    ECBase::ECString result;
-    CCObject* obj = (CCObject*)g_clientExoApp->GetControlledCreature();
+    int creatureId;
+    unsigned int value;
+    if (g_VirtualMachine->StackPopObject(&creatureId) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopObject((int*)&value) == 0)
+        return -0x27f;
+    int flag = 0;
+    ECBase::ECDynArray<unsigned int>* list = 0;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
+    if (creature != 0) {
+        list = (ECBase::ECDynArray<unsigned int>*)((char*)creature + 0xba8);
+        if (list != 0)
+            flag = list->VectorContains(value);
+    }
+    int r = g_VirtualMachine->StackPushInteger(flag);
+    return r != 0 ? 0 : -0x27e;
+}
+
+// From src/Scripting/0x006DA160_ClientScriptCommand_ISPERCEIVING.cpp
+// FUNCTION: 0x006DA160
+int ClientScriptCommand::ISPERCEIVING(int commandId, int argumentCount)
+{
+    int creatureId;
+    int key;
+    int value = 0;
+    if (g_VirtualMachine->StackPopObject(&creatureId) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopObject(&key) == 0)
+        return -0x27f;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
+    if (creature != 0) {
+        int k = key;
+        value = creature->perceivedIds.Contains(&k);
+    }
+    return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : -0x27e;
+}
+
+#pragma inline_depth()
+// From src/Scripting/0x006DA300_ClientScriptCommand_COMMANDMOVETOOBJECT.cpp
+// FUNCTION: 0x006DA300
+int ClientScriptCommand::COMMANDMOVETOOBJECT(int commandId, int argumentCount)
+{
+    struct MoveCommand { Command* value; };
+    MoveCommand current = MoveCommand();
+    Command* held = current.value;
+    int targetId;
+    int flag1;
+    int flag5;
+    float distance;
+    if (g_VirtualMachine->StackPopObject(&targetId) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&flag1) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopFloat(&distance) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&flag5) == 0)
+        return -0x27f;
+
+    AIMaster* ai = g_clientExoApp->aiMaster;
+    CSCommandHandler* handler = ai->commandHandler;
+    if (handler != 0) {
+        current.value = handler->NewCommand();
+        held = current.value;
+        CDataArrays* data = new CDataArrays;
+        data->SetObject(0, targetId);
+        data->SetFlag(1, flag1);
+        data->SetFloat(0, distance);
+        data->SetFloat(1, distance);
+        data->SetFlag(5, flag5);
+        current.value->SetType(0x15);
+        current.value->data = data;
+    }
+    if (g_VirtualMachine->StackPushEngineStructure(2, current.value) == 0)
+        return -0x27e;
+    ((CommandPool*)(this))->ReleaseCommand(&held);
+    return 0;
+}
+// From src/Scripting/0x006DA8F0_ClientScriptCommand_GETPERCEIVEDCREATURELIST.cpp
+// FUNCTION: 0x006DA8F0
+int ClientScriptCommand::GETPERCEIVEDCREATURELIST(int commandId, int argumentCount)
+{
+    int objectId;
+    int mode;
+    if (g_VirtualMachine->StackPopObject(&objectId) == 0)
+        return -0x27f;
+    if (g_VirtualMachine->StackPopInteger(&mode) == 0)
+        return -0x27f;
+    ECBase::ECDynArray<unsigned int> list;
+    CCObject* obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0) {
-        CCArea* area = obj->Area();
-        if (area != 0) {
-            char refBuf[0x41];
-            ResRef* ref = (ResRef*)refBuf;
-            ref->ResRef::ResRef();
-            p.src = area->res;
-            ((CResRef*)ref)->CopyLowered((CResRef*)&p.out, (const CResRef*)&p.src);
-            char* text = ref->ToCString();
-            result = text;
+        if (obj->GetCreature() != 0) {
+            list = obj->GetCreature()->ForScript_GetPerceivedCreatureList(mode);
         }
-        if (g_VirtualMachine->StackPushString(&result) == 0)
-            return -0x27e;
     }
+    ScriptArray* arr = new ScriptArray(&list);
+    if (g_VirtualMachine->StackPushArray(arr) == 0)
+        return -0x27e;
+    delete arr;
     return 0;
 }
 
-// From src/Scripting/0x006D7CB0_ClientScriptCommand_SETTACTICENTRY.cpp
-// FUNCTION: 0x006D7CB0
-int ClientScriptCommand::SETTACTICENTRY(int commandId, int argumentCount)
+// From src/Scripting/0x006DB040_ClientScriptCommand_GETOBJECTSINAREA.cpp
+// FUNCTION: 0x006DB040
+int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)
 {
-    int idx;
-    int obj;
-    int b;
-    int c;
-    int d;
-    int e;
-    int f;
-    if (g_VirtualMachine->StackPopObject(&obj) == 0)
+    int areaId;
+    if (g_VirtualMachine->StackPopObject(&areaId) == 0)
         return -0x27f;
-    if (g_VirtualMachine->StackPopInteger(&idx) == 0)
-        return -0x27f;
-    idx = idx - 1;
-    if (g_VirtualMachine->StackPopInteger(&b) == 0)
-        return -0x27f;
-    if (g_VirtualMachine->StackPopInteger(&c) == 0)
-        return -0x27f;
-    if (g_VirtualMachine->StackPopInteger(&d) == 0)
-        return -0x27f;
-    if (g_VirtualMachine->StackPopInteger(&e) == 0)
-        return -0x27f;
-    if (g_VirtualMachine->StackPopInteger(&f) == 0)
-        return -0x27f;
-    PartyTacticEntry* p = (PartyTacticEntry*)PartyTactics::EntryOf(obj, idx);
-    if (p != 0) {
-        p->s58.SetState(b != 0);
-
-        p->s68.SetState(c);
-        p->s88.SetState(d);
-        p->sa8.SetState(e);
-        p->sb8.SetState(f);
+    ECBase::ECDynArray<unsigned int>* target = 0;
+    ECBase::ECDynArray<unsigned int> objects;
+    if (commandId == 0xa2) {
+        ECBase::ECString tag;
+        if (argumentCount > 1 && g_VirtualMachine->StackPopString(&tag) == 0)
+            return -0x27f;
+        CCArea* area = g_clientExoApp->GetAreaById(areaId);
+        if (area != 0) {
+            if (tag.empty())
+                target = &area->objectIds;
+            else
+                g_clientExoApp->GetModule()->GetObjectsInAreaByTag(&tag, (int)area, &objects);
+        }
+    } else {
+        CCAreaOfEffectObject* aoe = (CCAreaOfEffectObject*)g_clientExoApp->GetAreaOfEffectObjectById(areaId);
+        if (aoe != 0)
+            aoe->GetCreaturesInside(&objects);
     }
+    if (target == 0)
+        target = &objects;
+    ScriptArray* arr = new ScriptArray(target);
+    if (g_VirtualMachine->StackPushArray(arr) == 0)
+        return -0x27e;
+    delete arr;
     return 0;
 }

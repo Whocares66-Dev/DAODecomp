@@ -17,6 +17,7 @@ public:
     // virtual ~ModuleInfo();  // override slot 0 of the table at +32, 0x005D6F70 (not declared: secondary table)
     // Each argument goes straight to Attribute<ECString>::Attribute(const ECString&) 0x00403280.
     ModuleInfo(const ECBase::ECString& name, const ECBase::ECString& displayName, const ECBase::ECString& description);  // 0x005D6D90
+    static ModuleInfo* __stdcall LoadFromCif(const ECBase::ECString& path, ECBase::ECString name);  // 0x005D7840
 
     // ~ModuleInfo 0x005D6F90 destroys three Attribute<ECString> (0x00403310) at +0xA8, +0x80, +0x58: the whole 0xD0.
     SmartData::Attribute<ECBase::ECString> name;  // +0x58 registered as "Name" by 0x005D6D90

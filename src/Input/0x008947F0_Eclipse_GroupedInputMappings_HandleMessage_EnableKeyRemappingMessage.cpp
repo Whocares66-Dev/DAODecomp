@@ -1,3 +1,4 @@
+#include "InputMapper.h"
 #include "ECBase/ECString.h"
 #include <string>
 
@@ -48,12 +49,6 @@ public:
 }
 }
 
-class InputMapper {
-public:
-    int pad0[0x17];
-    unsigned char unk5C;
-    static InputMapper* Get();
-};
 
 struct KeyRemapMessage {
     int pad0;
@@ -65,7 +60,7 @@ struct KeyRemapMessage {
 bool Eclipse::GroupedInputMappings::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage(void* msg)
 {
     KeyRemapMessage* m = (KeyRemapMessage*)msg;
-    InputMapper::Get()->unk5C = 1;
+    InputMapper::Get()->remapping = 1;
     name = m->text;
     if (m->kind == 0) {
         Eclipse::GroupedInputMappings::GroupedInputs* a = GetAction(ECBase::ECString(name));

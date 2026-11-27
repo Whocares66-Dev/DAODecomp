@@ -1,10 +1,7 @@
 // Candidate for 0x0098B930 FUN_0098B930. Check: python tools/daocheck.py <this file>
 // Allocates a 0x28-byte block with GMemory and constructs the object in it from (param_1, this).
 
-class GMemory {
-public:
-    static void* __stdcall Alloc(unsigned int size);
-};
+#include "gfx/GMemory.h"
 
 class GFxAllocOwner;
 

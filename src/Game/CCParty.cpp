@@ -64,6 +64,12 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Stub.h"
+#include "ECBase/ECHashMap.h"
+#include "FollowerInfo.h"
+#include "Map.h"
+#include "PartyStoredItem.h"
+#include "SmartData/ObjectIDMemberLookup.h"
+#include "SmartData/ObjectIDArrayMemberLookup.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -81,41 +87,60 @@ template<> inline __declspec(noinline) void std::vector<PartyMemberApproval*>::_
 template<> inline ECBase::ECDynArray<PartyMemberApproval*>::~ECDynArray() {}
 
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 template<> bool std::vector<unsigned int>::empty() const;
+
 template<> std::vector<CCCreature*>::size_type std::vector<CCCreature*>::size() const;
+
 template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
+
 template<> void std::vector<unsigned int>::_Tidy() throw();
+
 template<> void std::vector<void*>::_Tidy() throw();
+
 template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+
 template __declspec(noinline) void std::vector<CCCreature*>::push_back(CCCreature* const&);
+
 template<> void std::vector<int>::push_back(const int&);
+
 template<> __declspec(noalias) void std::vector<PartyPickerEntry*>::push_back(PartyPickerEntry* const&);
+
 template<> PartyStoredItem& std::map<unsigned int, PartyStoredItem>::operator[](const unsigned int&);
+
 template<> std::map<unsigned int, PartyStoredItem>::iterator std::map<unsigned int, PartyStoredItem>::find(const unsigned int&);
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
+
 extern CClientExoApp* g_clientExoApp;
+
 extern LodManager g_lodManager;
+
 extern CRules* g_rules;
+
 extern CTlkTable* g_tlkTable;
+
 extern unsigned int g_inventoryFlags;
+
 extern ECBase::ECString g_partyPickerName;
+
 extern bool DAT_00AF1110;
+
 extern bool DAT_00AF1111;
 
-namespace SaveSchema
-{
+namespace SaveSchema {
 unsigned int __cdecl MakeCRL1Template(void* registry);
 }
 
+
 int __fastcall ControlledCreatureId(CCParty* party);
 
-namespace Messages
-{
+namespace Messages {
 void Send(void* msg, void* controller);
 }
+
 
 struct FocusMessageScope {
     FocusCameraOnObject msg;
@@ -300,6 +325,55 @@ static __forceinline void RegisterTokenObject(SmartData::TokenManager*& tm, cons
     tm->tokens.SetMemberName((void*)&name, id);
 }
 
+typedef stdext::hash_map<unsigned int, FollowerInfo, ECBase::ECHashParams<unsigned int> > FollowerMap;
+
+template<> __declspec(noinline) FollowerMap::hash_map(const FollowerMap::key_compare& c, const FollowerMap::allocator_type& a) : _Mybase(c, a) {}
+
+template<> inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(const unsigned int& key, const FollowerInfo& value)
+    : Base(FollowerMap::key_compare(), FollowerMap::allocator_type()), defaultKey(key), defaultValue(value) {}
+
+template<> __forceinline Map<unsigned int, PartyStoredItem>::Map() {
+    defaultValue.unk0 = 0;
+    defaultValue.slot = 0;
+    ((unsigned int*)&entries)[2] = 0;
+    defaultValue.unk8 = 0;
+}
+
+extern unsigned char DAT_00B59405;
+
+class CScriptTarget {
+public:
+    virtual void vfunc0();
+    virtual void vfunc1();
+    virtual void vfunc2();
+    virtual void vfunc3();
+    virtual void vfunc4();
+    virtual void vfunc5();
+    virtual void vfunc6();
+    virtual void vfunc7();
+    virtual void vfunc8();
+    virtual void vfunc9();
+    virtual void vfunc10();
+    virtual void vfunc11();
+    virtual void vfunc12();
+    virtual void vfunc13();
+    virtual void vfunc14();
+    virtual void vfunc15();
+    virtual void vfunc16();
+    virtual void vfunc17();
+    virtual void vfunc18();
+    virtual void vfunc19();
+    virtual void vfunc20();
+    virtual int vfunc21();
+};
+
+class ScriptBackend {
+public:
+    int pad0[0x1d0 / 4];
+    CScriptTarget target;
+    int ForScript_ShowDeathScreen();
+};
+
 // FUNCTION: 0x0062EB50
 void CCParty::FlipFormationSide()
 {
@@ -315,6 +389,13 @@ void CCParty::FlipFormationSide()
 void CCParty::ForceReplan()
 {
     this->followAccumulator = s_replanSeconds;
+}
+
+// FUNCTION: 0x0062EBA0
+int ScriptBackend::ForScript_ShowDeathScreen()
+{
+    int* vt = *(int**)&target;
+    return ((int (__thiscall*)(CScriptTarget*))vt[21])(&target);
 }
 
 // FUNCTION: 0x0062EBC0
@@ -1995,6 +2076,30 @@ void CCParty::RegisterHandler_ApplyPartyPickerChangesMessage()
         reinterpret_cast<unsigned int*>(StaticClassInfo()),
         reinterpret_cast<unsigned int*>(&ApplyPartyPickerChangesMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
+}
+
+// FUNCTION: 0x006398B0
+CCParty::CCParty(const CCParty&)
+    : CGameObject(DAT_00B59405, 0xffffffff),
+      partyPickerGuiStatus(0), autoLevelDefault(false), quickbarLocked(false), holdPositions(false), quickbarExpandValue(0.0f),
+      members(ECBase::ECDynArray<unsigned int>(0)),
+      memberSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)),
+      summons(ECBase::ECDynArray<unsigned int>(0)),
+      summonSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)),
+      unk138(ECBase::ECDynArray<unsigned int>(0)),
+      selectableMemberCount(0), selectedCount(0), selectedChar(0), selectedIds(0),
+      selectedCreatures(ECBase::ECDynArray<CCCreature*>(0)),
+      maxMembers(0), survivalSkill(0), capturedOnDeath(false),
+      leader(0), hero(0), memberRecords(0), activePartyIds(0),
+      poolMembers(ECBase::ECDynArray<unsigned int>(0)),
+      nonPartyFollowerIds(0),
+      partyPickerList(ECBase::ECDynArray<PartyPickerEntry*>(0)),
+      trackedCreatures(ECBase::ECDynArray<unsigned int>(0)),
+      inCamp(false), seenLines(0),
+      approval(ECBase::ECDynArray<PartyMemberApproval*>(0)),
+      unk320(0.0f), unk324(0.0f), unk328(0.0f),
+      survivalSet(0)
+{
 }
 
 // FUNCTION: 0x00639D30

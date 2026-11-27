@@ -1,7 +1,7 @@
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "AnimBase.h"
-#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IRenderableNode.h"
 #include "ECBase/ECDynArray.h"
@@ -101,10 +101,10 @@ public:
     virtual void V28(unsigned bits);
 };
 
-namespace PtrVector_AtOrDefault
-{
+namespace PtrVector_AtOrDefault {
 extern Graphics::IRenderableNode* s_default;
 }
+
 
 // From src/Animation/AnimBaseWield.cpp
 // FUNCTION: 0x00A66880
@@ -124,6 +124,15 @@ void AnimBaseWield::RemoveFromScene()
 {
     RemoveWeaponsFromScene();
     AnimBase::RemoveFromScene();
+}
+
+// FUNCTION: 0x00A66950
+void AnimBaseWield::ResetWeaponLods(unsigned char slot)
+{
+    if (slot >= 3 && slot <= 4) {
+        unsigned char idx = slot - 3;
+        weaponLods[idx]->Reset();
+    }
 }
 
 // From src/Animation/0x00A66990_AnimBaseWield_UpdateModelLoads.cpp
@@ -206,6 +215,15 @@ void AnimBaseWield::RemoveWeaponsFromScene()
     }
 }
 
+// FUNCTION: 0x00A66ED0
+void AnimBaseWield::UnloadWeapons()
+{
+    for (int i = 0; i < 2; ++i) {
+        DetachWeapon(i + 3);
+        weaponLods[i]->Reset();
+    }
+}
+
 // From src/Animation/0x00A66F10_AnimBaseWield_SetModelFlags.cpp
 // FUNCTION: 0x00A66F10
 void AnimBaseWield::SetModelFlags(unsigned int bits)
@@ -223,6 +241,26 @@ void AnimBaseWield::SetModelFlags(unsigned int bits)
         --n;
     } while (n != 0);
     AnimBase::SetModelFlags(bits);
+}
+
+// From src/Animation/0x00A66F60_AnimBaseWield_ClearModelFlags.cpp
+// FUNCTION: 0x00A66F60
+void AnimBaseWield::ClearModelFlags(unsigned int bits)
+{
+    AnimModelLods** p = weaponLods;
+    int n = 2;
+    do {
+        AnimModelLods* l = *p;
+        if (l != 0) {
+            AnimModel* m = (AnimModel*)(l->currentModel);
+            if (m != 0) {
+                m->V28(bits);
+            }
+        }
+        ++p;
+        --n;
+    } while (n != 0);
+    AnimBase::ClearModelFlags(bits);
 }
 
 // From src/Animation/0x00A66FB0_AnimBaseWield_SetOpacity.cpp
@@ -278,6 +316,13 @@ bool AnimBaseWield::SetFlaggedMeshValue(int v)
     return r;
 }
 
+// FUNCTION: 0x00A67220
+void AnimBaseWield::Unload()
+{
+    UnloadWeapons();
+    AnimBase::Unload();
+}
+
 // From src/Animation/0x00A67230_AnimBaseWield_AnimBaseWield.cpp
 // FUNCTION: 0x00A67230
 AnimBaseWield::~AnimBaseWield()
@@ -289,26 +334,6 @@ AnimBaseWield::~AnimBaseWield()
             delete p;
         }
     }
-}
-
-// From src/Animation/0x00A66F60_AnimBaseWield_ClearModelFlags.cpp
-// FUNCTION: 0x00A66F60
-void AnimBaseWield::ClearModelFlags(unsigned int bits)
-{
-    AnimModelLods** p = weaponLods;
-    int n = 2;
-    do {
-        AnimModelLods* l = *p;
-        if (l != 0) {
-            AnimModel* m = (AnimModel*)(l->currentModel);
-            if (m != 0) {
-                m->V28(bits);
-            }
-        }
-        ++p;
-        --n;
-    } while (n != 0);
-    AnimBase::ClearModelFlags(bits);
 }
 
 // From src/Animation/0x00A67510_AnimBaseWield_ApplyWeaponTint.cpp

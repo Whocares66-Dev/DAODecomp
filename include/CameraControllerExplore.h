@@ -10,6 +10,7 @@
 #include <stddef.h>
 class AlignedVec4Z; class CCObject; class CameraRig; class ObjList; class Vec3Z;
 namespace EC { class ChunkViewer; }
+namespace ECBase { template<class T> class ECDynArray; }
 namespace Math { class Vec4Z; class Vector4f; }
 
 class CameraControllerExplore : public CameraControllerBase {
@@ -58,6 +59,11 @@ public:
     void* CollectActivePartyMembers();  // 0x00770E80
     bool ObjectScreenPosition(CCObject* object, const Math::Vector4f* offset);  // 0x0076EBE0
     bool PartyInView(CCObject* obj, std::vector<unsigned int>* party, Math::Vector4f* offset);  // 0x00770230
+    void PullToParty(float dt, bool inView, ECBase::ECDynArray<unsigned int>* party);  // 0x0076FDD0
+    void KeepInView(CCObject* leader, std::vector<unsigned int>* partyList);  // 0x00770BB0
+
+    struct Point2i { int x; int y; };
+    static Point2i s_noPanDragPoint;
 
     // +0x0..0x70: CameraControllerBase
     Math::Vector4f focus;  // +0x70

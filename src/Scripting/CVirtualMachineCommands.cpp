@@ -1,18 +1,19 @@
 #include "CVirtualMachineCommands.h"
-#include "CVirtualMachineCmdImplementer.h"  // verified class header (tools/adopt.py)
+#include "CVirtualMachineCmdImplementer.h"
 #include "CScriptEvent.h"
-#include "CScriptLocation.h"  // verified class header (tools/adopt.py)
-#include "Command.h"  // verified class header (tools/adopt.py)
+#include "CScriptLocation.h"
+#include "Command.h"
 #include "CResGFF.h"
 #include "CGameEffect.h"
 #include <CNetLayer.h>
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
 #include "Stub.h"
-#include "CommandPool.h"  // verified class header (tools/adopt.py)
-#include "CSCommandHandler.h"  // verified class header (tools/adopt.py)
-#include "CTlkTable.h"  // verified class header (tools/adopt.py)
+#include "CommandPool.h"
+#include "CSCommandHandler.h"
+#include "CTlkTable.h"
 #include "AIMaster.h"
+#include "ECBase/ECString.h"
 
 void operator delete(void* p) throw();
 
@@ -45,6 +46,12 @@ __forceinline ECBase::ECString LookupText(int id)
     return tmp;
 }
 
+struct ReportString {
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline ECBase::ECString& value() { return *(ECBase::ECString*)storage; }
+    __forceinline ReportString(const char* text) { value().ECString::ECString(text); }
+    __forceinline ~ReportString() { value().~ECString(); }
+};
 
 // From src/Scripting/0x0064DD40_CVirtualMachineCommands_Register.cpp
 // FUNCTION: 0x0064DD40
@@ -200,6 +207,20 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void* obj)
             return;
         }
         return;
+    }
+}
+
+// FUNCTION: 0x00670940
+void CVirtualMachineCommands::ReportMessage(void* text)
+{
+    AIMaster* master = g_clientExoApp->aiMaster;
+    bool differs;
+    {
+        ReportString empty("");
+        differs = ((ECBase::ECString*)text)->operator!=(&empty.value());
+    }
+    if (differs) {
+        master->AppendCommaText((const wchar_t *)(text));
     }
 }
 

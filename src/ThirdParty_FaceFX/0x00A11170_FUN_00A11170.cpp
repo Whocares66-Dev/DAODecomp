@@ -1,3 +1,5 @@
+#include "OC3Ent/Face/FxLinkFn.h"
+#include "OC3Ent/Face/FxNegateLinkFn.h"
 namespace OC3Ent { namespace Face {
 void FxFree(void*, int);
 struct FxName;
@@ -17,17 +19,7 @@ struct LinkArray {
     }
 };
 
-namespace OC3Ent { namespace Face {
-struct FxLinkFn {
-    virtual ~FxLinkFn();
-    char pad[0x20];
-};
-struct FxNegateLinkFn : FxLinkFn {
-    LinkArray arr;
-    NameHolder nm;
-    virtual ~FxNegateLinkFn();
-};
-}}
+
 
 // Destructor of FxNegateLinkFn: releases its array and name.
 // FUNCTION: 0x00A11170

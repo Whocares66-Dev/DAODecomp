@@ -472,7 +472,8 @@ public:
     void SnapToGround(bool skipOverlapTest);  // 0x006B1790
     void SnapshotAppearance();  // 0x0069F3A0
     void StartRootMotionLunge(__m128* pos);  // 0x006A3C50
-    static ClassRecord* StaticClassInfo();  // 0x0069F930
+    static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo* StaticClassInfo();  // 0x0069F930
     void SteerDrive(float heading, float a, float b, unsigned int flag);  // 0x006ADCF0
     void StopAllSounds();  // 0x0069E590
     void StopMovement(bool setStopping);  // 0x006A9430
@@ -564,7 +565,7 @@ public:
     bool modelBuildAllowed;  // +0x7B4
     unsigned char unk7B5[0x3];
     CAppearance* appearanceSnapshot;  // +0x7B8 (SnapshotAppearance 0x0069F3A0: new CAppearance, CAppearance::CopyFrom 0x0074A610 from +0x7B0)
-    int unk7BC;  // +0x7BC
+    CAppearance* unk7BC;  // +0x7BC
     MovementPath* movementPath;  // +0x7C0
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup> stats;  // +0x7C4
     unsigned char charType;  // +0x7D4

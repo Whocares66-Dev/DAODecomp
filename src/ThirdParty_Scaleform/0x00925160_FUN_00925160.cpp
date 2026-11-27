@@ -1,7 +1,7 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-class GMemory { public: static void __stdcall Free(void*); };
 int** __fastcall FUN_0090F280(int**);
 struct Ref { char pad0[8]; LONG count; };
 struct Obj { char pad0[8]; void **unk8; };

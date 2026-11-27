@@ -33,7 +33,7 @@ public:
     void SaveQuickbars(Gff4::BlockRef* saveStruct);  // 0x0062B1E0
     void SetInstanceError(int abilityId, int errorStrRef, void* itemTag);  // 0x0062AFD0
     ~CreatureAbilities();  // 0x0062D380
-    void * GetModuleOverrideListWithCurrent(void*outString);  // 0x0062A560
+    ECBase::ECString GetModuleOverrideListWithCurrent();  // 0x0062A560
     void LoadQuickbars(Gff4::BlockRef* saveStruct);  // 0x0062C3D0
     void AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, void*cooldown);  // 0x0062D760
 

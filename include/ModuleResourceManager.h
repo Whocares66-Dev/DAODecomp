@@ -1,15 +1,15 @@
 #pragma once
 // sizeof 0x94 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
 #include "RIMTreeManager.h"
-#include <string>
-#include <vector>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
 class RIMTree;
 
 class ModuleResourceManager : public RIMTreeManager {
 public:
     virtual ~ModuleResourceManager();  // override slot 0, 0x005DB7D0
-    static void __stdcall BuildTextureFolders(int quality, std::wstring& texturesFolder, std::wstring& patchTexturesFolder);  // 0x005FB800
+    void BuildTextureFolders(int quality, ECBase::ECString& texturesFolder, ECBase::ECString& patchTexturesFolder);  // 0x005FB800
     bool GetAreaListName(void* outName);  // 0x005FBBD0
     bool IsPackageLoaded(void* name);  // 0x005FBC10
     ModuleResourceManager();  // 0x005DB6E0
@@ -17,12 +17,12 @@ public:
     void SwitchTextureQuality(int oldQuality, int newQuality);  // 0x005FBD50
     void UnloadModuleResources();  // 0x005FC140
 
-    std::wstring loadedModuleName;  // +0x60
+    ECBase::ECString loadedModuleName;  // +0x60
     RIMTree* currentTree;  // +0x7C structs.csv
     bool resourcesLoaded;  // +0x80 structs.csv
     bool rulesLoaded;  // +0x81 structs.csv
     char pad_0082[0x2];  // +0x82 nothing proves a field here
-    std::vector<std::wstring> packageNames;  // +0x84 structs.csv
+    ECBase::ECDynArray<ECBase::ECString> packageNames;  // +0x84 structs.csv
 };
 typedef char ModuleResourceManager_off_loadedModuleName[offsetof(ModuleResourceManager, loadedModuleName) == 0x60 ? 1 : -1];
 typedef char ModuleResourceManager_off_currentTree[offsetof(ModuleResourceManager, currentTree) == 0x7C ? 1 : -1];

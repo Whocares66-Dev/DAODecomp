@@ -1,8 +1,5 @@
 // Frees the morph character definition when bit 0 of the flag argument is set.
-class GMemory {
-public:
-    static void __stdcall Free(void* ptr);
-};
+#include "gfx/GMemory.h"
 
 class GFxMorphCharacterDef {
 public:

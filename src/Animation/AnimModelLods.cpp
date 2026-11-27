@@ -1,10 +1,10 @@
 #include "AnimModelLods.h"
-#include "AnimModelLod.h"  // verified class header (tools/adopt.py)
+#include "AnimModelLod.h"
 #include "Resources.h"
 #include <string.h>
 #include "Physics/ISimulatable.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Graphics.h"
 #include "LodManager.h"
 
 __forceinline bool IsFlag1(const AnimModelLod* lod) { return ((lod->flags >> 1) & 1) != 0; }
@@ -15,16 +15,10 @@ namespace std {
 template<> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 }
 
+
 extern ECBase::ECString g_emptyString;
 
-struct Core {
-    template<class T> void VectorClear(char c);
-};
-
 extern Eclipse::IGraphicsInternal* g_graphics;
-
-
-// From src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp
 
 typedef std::map<int, Graphics::IBaseObject*> LodModelMap;
 
@@ -205,7 +199,7 @@ void AnimModelLods::Reset()
 void AnimModelLods::CollectModelFilesForLevel(ECBase::ECDynArray<ECBase::ECString>* names, unsigned int level, ECBase::ECDynArray<ECBase::ECString>* files, ECBase::ECDynArray<unsigned int>* hashes)
 {
     files->Clear(false);
-    ((Core*)hashes)->VectorClear<unsigned int>(0);
+    hashes->Clear(false);
     ECBase::ECString local;
     for (unsigned int i = 0; i < names->size(); ++i) {
         const ECBase::ECString* p;
@@ -264,6 +258,44 @@ void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
             c = p->vf20();
         }
         RequestLodModel(lod, reason, a, b, c, iVar1);
+    }
+}
+
+// FUNCTION: 0x00A68A40
+void AnimModelLods::PollLoads()
+{
+    typedef std::map<int, Graphics::IBaseObject*> LodModelMap;
+    AnimModelLod** p = lodSlots;
+    for (int level = 0; level < 4; ++level, ++p) {
+        if (*p != 0) {
+            AnimModel* model = 0;
+            if ((*p)->Poll(&model)) {
+                bool kept = false;
+                unsigned char f1 = (unsigned char)(((*p)->flags >> 1) & 1);
+                if (f1 != 0) {
+                    kept = true;
+                    pendingModel = (Graphics::IBaseObject*)model;
+                    ActivatePendingModel(1, level);
+                }
+                if (((*p)->flags & 1) != 0) {
+                    kept = true;
+                    pendingModel = (Graphics::IBaseObject*)model;
+                    ActivatePendingModel(0, level);
+                }
+                unsigned char f2 = (unsigned char)(((*p)->flags >> 2) & 1);
+                if (f2 != 0) {
+                    LodModelMap& models = reinterpret_cast<LodModelMap&>(mapA.entries);
+                    if (models.insert(LodModelMap::value_type(level, (Graphics::IBaseObject*)model)).second == true) {
+                        kept = true;
+                    }
+                }
+                delete *p;
+                *p = 0;
+                if (!kept) {
+                    Queue((Graphics::IBaseObject*)model);
+                }
+            }
+        }
     }
 }
 

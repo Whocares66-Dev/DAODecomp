@@ -7,28 +7,31 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "PrevPageMessage.h"
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "CameraRig.h"
 #include "GameModeController.h"
 #include "LodManager.h"
 #include "GameModeDialog.h"
 #include "GameModeExplore.h"
-#include "PlayerSteering.h" // verified class header (tools/adopt.py)
+#include "PlayerSteering.h"
 #include <windows.h>
-#include "InputModes.h" // verified class header (tools/adopt.py)
-
-// keeps its own GameModeExplore: C2352 'GameMode::SetLodBandEdges' : illegal call of non-static member function
+#include "InputModes.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/Observable.h"
+#include "SmartData/IAttribute.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECString.h"
+#include "GUI/DragonAgeGUISystem.h"
 
 extern LodManager g_lodManager;
 
 void* GetControlledCreature();
 
-// keeps its own GameModeExplore: C2352 'GameMode::OnPausedChanged' : illegal call of non-static member function
-
-// Add the wide-string constructor overload used by this function.
-
-// The input mode names are the caller's temporaries (no /GS buffer cookie, as the original): inline helpers
-// taking them by const reference (AGENTS.md's string rules).
 __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString& name)
 {
     int slot = slotIndex;
@@ -63,7 +66,9 @@ public:
 };
 
 extern GraphicsDevice* g_graphics;
+
 extern float g_cameraFarClipDistance;
+
 extern float DAT_00aff3e8;
 
 class GameModeFlyCam : public GameMode
@@ -78,8 +83,6 @@ public:
     virtual void Accept();
 };
 
-extern LodManager g_lodManager;
-
 extern float DAT_00ae72f8;
 
 extern float DAT_00b0eb3c;
@@ -90,7 +93,17 @@ inline Messages::Private::MessageHandler::MessageHandler() { }
 
 class GameModeController;
 
-// From src/GameModes/0x0064CAF0_GameMode_StaticClassInfo.cpp
+class CameraRig;
+
+class GuiSystem;
+
+extern CClientExoApp* g_clientExoApp;
+
+static __forceinline void SetCursorText(GuiSystem* gui, const ECBase::ECString& text)
+{
+    typedef void (__thiscall *VFn)(void*, const ECBase::ECString*);
+    ((VFn)(*(void***)gui)[68])(gui, &text);
+}
 
 // FUNCTION: 0x0064CAF0
 Messages::ClassInfo* GameMode::StaticClassInfo() throw()
@@ -105,6 +118,9 @@ unsigned short GameMode::GetLoadKind()
     return 0;
 }
 
+// FUNCTION: 0x0064D260
+GameMode::GameMode(const GameMode& other) : SmartObject(other), cameraRig(other.cameraRig), modeNumber(other.modeNumber), field_0x60(other.field_0x60), positionBlendFlag(other.positionBlendFlag), disablesSaving(other.disablesSaving), enablesSaving(other.enablesSaving), field_0x6C(other.field_0x6C), enterTime(other.enterTime), idleTime(other.idleTime), lastAxisX(other.lastAxisX), lastAxisY(other.lastAxisY), field_0x80(other.field_0x80) {}
+
 // From src/GameModes/0x0064D2E0_GameMode_GetClassInfo.cpp
 // FUNCTION: 0x0064D2E0
 Messages::ClassInfo* GameMode::GetClassInfo()
@@ -117,6 +133,13 @@ Messages::ClassInfo* GameMode::GetClassInfo()
 SmartData::SmartObject* GameMode::Clone()
 {
     return new GameMode(*this);
+}
+
+// From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
+// FUNCTION: 0x0068CD50
+void GameModeDialog::UpdateCursorShape(float dt)
+{
+    GameMode::UpdateIdleCursor(dt);
 }
 
 // From src/GameModes/0x00694280_GameMode_GameMode.cpp
@@ -163,6 +186,21 @@ void GameMode::OnPausedChanged(bool paused)
                 ((Stub*)g_clientExoApp->GetModule()->field_0x498)->ClearByte_0x84();
             }
         }
+    }
+}
+
+// FUNCTION: 0x00694800
+void GameMode::UpdateCursorShape(float dt)
+{
+    SetCursorText((GuiSystem *)(g_clientExoApp->guiSystem), L"");
+}
+
+// FUNCTION: 0x006949A0
+void GameMode::ProcessGUIRequest()
+{
+    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+    if (gui != 0) {
+        gui->ShowPendingDialogBox();
     }
 }
 
@@ -240,21 +278,6 @@ void GameMode::RegisterMessageHandlers()
     self->RegisterHandler_PrevPageMessage();
 }
 
-// From src/GameModes/0x007183A0_GameMode_HandleMessage_ShowPartyPickerMessage.cpp
-// FUNCTION: 0x007183A0
-bool GameMode::HandleMessage_ShowPartyPickerMessage(void* message)
-{
-    g_clientExoApp->gameModeController->SetGameMode(0xc, 0, 0);
-    return true;
-}
-
-// From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
-// FUNCTION: 0x0068CD50
-void GameModeDialog::UpdateCursorShape(float dt)
-{
-    GameMode::UpdateIdleCursor(dt);
-}
-
 // From src/GameModes/0x0070AB10_GameModeExplore_SetLodBandEdges.cpp
 // FUNCTION: 0x0070AB10
 void GameModeExplore::SetLodBandEdges()
@@ -275,6 +298,14 @@ void GameModeExplore::OnPausedChanged(bool paused)
             steering->StopIfNoInput();
         }
     }
+}
+
+// From src/GameModes/0x007183A0_GameMode_HandleMessage_ShowPartyPickerMessage.cpp
+// FUNCTION: 0x007183A0
+bool GameMode::HandleMessage_ShowPartyPickerMessage(void* message)
+{
+    g_clientExoApp->gameModeController->SetGameMode(0xc, 0, 0);
+    return true;
 }
 
 // From src/GameModes/0x0076D560_GameModeFlyCam_Leave.cpp

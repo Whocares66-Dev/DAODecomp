@@ -1,4 +1,4 @@
-class TiXmlBase { public: static void ConvertUTF32ToUTF8(unsigned long input, char* output, int* length); };
+#include "TiXmlBase.h"
 // FUNCTION: 0x008DE1C0
 void TiXmlBase::ConvertUTF32ToUTF8(unsigned long input, char* output, int* length)
 {

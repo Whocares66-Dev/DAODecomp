@@ -1,11 +1,5 @@
-namespace Math {
-class Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f();
-    ~Vector4f() {}
-};
-}
+#include "Math/Vector4f.h"
+
 
 namespace GraphicsStructures {
 template<class T> class Array;

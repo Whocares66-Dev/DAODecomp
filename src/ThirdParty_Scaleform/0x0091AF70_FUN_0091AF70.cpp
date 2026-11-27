@@ -1,7 +1,7 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
-struct GMemory { static void __stdcall Free(void*); };
 struct Ref { int pad[2]; volatile LONG refs; };
 struct RCPtr { Ref* p; void Assign(const RCPtr&); __forceinline RCPtr(Ref* n) : p(n) { InterlockedExchangeAdd(&p->refs, 1); } };
 struct HashObject { unsigned next; unsigned key; RCPtr value; unsigned FUN_00961670(unsigned);

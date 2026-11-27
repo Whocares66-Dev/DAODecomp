@@ -5,15 +5,28 @@
 #include "SubAction.h"
 #include "Command.h"
 #include "Gff4/RootedFile.h"
-#undef TypeWord
 #include <vector>
 #include "Gff4/Template.h"
+
+#undef TypeWord
 
 static __forceinline void AddSaveField(Gff4::Template& tmpl, unsigned int id, unsigned int word)
 {
     tmpl.AddField(id, Gff4::FieldType(word));
 }
 
+namespace Core {
+struct List {
+    void ListRemoveValue(const unsigned int* value);
+};
+}
+
+
+// FUNCTION: 0x00745240
+void CurrentActionQueue::RemoveSubAction(void* command)
+{
+    subActions.ListRemoveValue((SubAction *const *)((const unsigned int*)&command));
+}
 
 // From src/Game/0x00745AE0_CurrentActionQueue_CurrentActionQueue.cpp
 // FUNCTION: 0x00745AE0

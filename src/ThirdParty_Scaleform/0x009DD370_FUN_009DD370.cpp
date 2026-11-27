@@ -1,4 +1,4 @@
-struct GMemory { static void* __stdcall Alloc(unsigned int); static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 struct FUN_009DD370_Object { unsigned int count, capacity; int* data; void Resize(unsigned int, int); };
 // Resizes the element buffer, discarding its previous contents when it grows.
 // FUNCTION: 0x009DD370

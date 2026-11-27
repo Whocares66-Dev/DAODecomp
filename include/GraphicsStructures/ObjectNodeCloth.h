@@ -6,8 +6,8 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include <stddef.h>
 #include <utility>
-class ClothSourceLevel1; class MeshBuffers;
-namespace GraphicsStructures { class MeshChunk; }
+class ClothSourceLevel1; class MeshBuffers; class NxMeshData;
+namespace GraphicsStructures { class MeshChunk; struct VertexElement; }
 namespace Physics { class ClothHandle; class PhysicsCloth; }
 
 namespace GraphicsStructures {
@@ -43,9 +43,11 @@ public:
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384, 0x00564920 (not declared: secondary table)
     bool BuildVertexDeclaration(void* vertexElements);  // 0x00563E20
     static void __stdcall CollectVertexRanges(void* elements, int* outOffset, void* ranges);  // 0x005651F0
+    void CollectVertexRanges(VertexElement* elements, int* outOffset, ECBase::ECDynArray<std::pair<unsigned int, unsigned int> >* ranges);
     bool CopyParentVertexData();  // 0x005641B0
     bool CreateDrawBatch(MeshBuffers* meshData);  // 0x005650E0
     bool CreateMaterialInstance(void* materialName);  // 0x00563740
+    NxMeshData* CreateMeshData();  // 0x005653A0
     bool CreateRenderBuffers(MeshBuffers* meshData);  // 0x00563D60
     void DisableSimulation();  // 0x00563590
     void EnableSimulation();  // 0x00563570

@@ -1,4 +1,4 @@
-class GMemory { public: static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 void __fastcall FUN_00933B10(unsigned*, void*, unsigned);
 // Resizes the allocation when its requested size leaves the permitted range.
 // FUNCTION: 0x0096F340

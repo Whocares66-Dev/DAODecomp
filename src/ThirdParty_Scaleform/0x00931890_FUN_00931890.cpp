@@ -1,6 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <stddef.h>
-struct GMemory { static void __stdcall Free(void*); };
 unsigned long __cdecl _strtoul(char*, char**, int);
 int __cdecl FUN_0090B0D0(char*, size_t, const char*, ...);
 int** __fastcall FUN_0090F280(int**);

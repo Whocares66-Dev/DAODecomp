@@ -1,3 +1,4 @@
+#include "Renderer/ShadowMaps/Partition.h"
 extern bool g_shadowPartitionActive;
 
 namespace Renderer {
@@ -9,10 +10,6 @@ extern int s_activePartitionCount;
 extern char* s_partitions;
 extern float s_unusedArgument;
 
-class Partition {
-public:
-    void FitProjection(float* params);
-};
 
 void __cdecl StartPartition(unsigned int index);
 

@@ -1,7 +1,7 @@
+#include "gfx/GMemory.h"
 struct Table { int count; };
 void __fastcall FUN_00926390(Table**);
 void __fastcall FUN_009808A0(int*);
-class GMemory { public: static void __stdcall Free(void*); };
 struct HashTable {
  Table* table;
  void FUN_0099BC40(int**);

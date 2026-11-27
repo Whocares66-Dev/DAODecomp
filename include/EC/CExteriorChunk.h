@@ -4,8 +4,10 @@
 // are the slots the address library names under this class, with their `ret` sizes; the folded ones (slots 3, 6, 7,
 // 21, 23, 27, 28, 31) are not declared.
 #include "IRoomLayout.h"
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
+namespace Gff4 { class StructReader; }
 namespace EC {
 class ChunkManager;
 class ChunkTile;
@@ -25,14 +27,18 @@ public:
     virtual void CountModelUses(void* counts);                  // slot 30, 0x005CF5A0 (ret 4)
     bool LoadTiles(ChunkManager* layout);                       // 0x005CF4D0 (ret 4)
     void LoadRml(ChunkManager* parent);                         // 0x005CEA80
+    void ReadRmlHeader(Gff4::StructReader* reader, ChunkManager* parent);  // 0x005CD970
     void BuildTreeForests(ChunkManager* chunkManager);          // 0x005CBDE0
     void AddDetailRef(int index);                               // 0x005CBC70
     bool LoadDetailRim(int index, bool blocking);               // 0x005CC0D0
     void ReleaseDetailRef(int index);                           // 0x005CC640
 
-    char pad_02E0[0x60];  // +0x2E0 to +0x340
-    ECBase::ECDynArray<ChunkTile*> chunks;  // +0x340
-    char pad_0350[0x20];  // +0x350 to the end
+    int cellIndex;                                              // +0x2E0
+    ECBase::ECString name;                                      // +0x2E4
+    char pad_0300[0x40];                                        // +0x300 to +0x340
+    ECBase::ECDynArray<ChunkTile*> chunks;                      // +0x340
+    char pad_0350[0x20];                                        // +0x350 to the end
 };
 }
+typedef char EC__CExteriorChunk_off_name[offsetof(EC::CExteriorChunk, name) == 0x2E4 ? 1 : -1];
 typedef char EC__CExteriorChunk_size[sizeof(EC::CExteriorChunk) == 0x370 ? 1 : -1];

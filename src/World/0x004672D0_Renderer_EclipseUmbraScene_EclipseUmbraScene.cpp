@@ -1,10 +1,6 @@
 
-namespace Umbra {
-class ReferenceCount {
-public:
-    void release();
-};
-}
+#include "Umbra/ReferenceCount.h"
+
 
 #include <vector>
 template<> __declspec(nothrow) void std::vector<void*>::_Tidy();

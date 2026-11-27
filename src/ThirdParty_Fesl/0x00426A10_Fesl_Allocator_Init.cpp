@@ -1,3 +1,4 @@
+#include "Fesl/Allocator.h"
 #include <stdlib.h>
 
 typedef void* (__cdecl *AllocFn)(unsigned, const char*, int);
@@ -11,7 +12,6 @@ struct AllocatorImpl {
     FreeFn free;
     AllocatorImpl() {}
 };
-struct Allocator { static void Init(AllocFn, FreeFn); };
 }
 extern Fesl::AllocatorImpl* DAT_00C1D9E0;
 // FUNCTION: 0x00426A10

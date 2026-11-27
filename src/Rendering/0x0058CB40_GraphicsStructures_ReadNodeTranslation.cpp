@@ -1,13 +1,8 @@
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-class __declspec(align(16)) Vector4f {
-public:
-    float x, y, z, w;
-    Vector4f* NormalizeW();
-};
-}
+
 
 namespace Gff4 {
 

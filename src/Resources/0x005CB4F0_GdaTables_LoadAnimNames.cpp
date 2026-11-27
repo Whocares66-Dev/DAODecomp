@@ -1,3 +1,4 @@
+#include "IdMap.h"
 #include <windows.h>
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
 #include "C2DASource.h"  // verified class header (tools/adopt.py)
@@ -9,11 +10,6 @@ extern CRules* g_rules;
 extern unsigned char g_animNamesLoaded;
 extern const wchar_t DAT_00adee0c[];
 
-template<class T>
-class IdMap {
-public:
-    unsigned char Insert(unsigned int* key, const T& name);
-};
 
 class StringMap {
 public:

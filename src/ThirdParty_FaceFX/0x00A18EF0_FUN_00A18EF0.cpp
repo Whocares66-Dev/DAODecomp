@@ -1,11 +1,6 @@
+#include "OC3Ent/Face/FxBone.h"
 namespace OC3Ent { namespace Face {
 void* FxAlloc(unsigned);
-class FxBone {
-public:
-    FxBone();
-    ~FxBone();
-    int pad0[12];
-};
 }}
 template<class T> struct FxArray {
     T* data;

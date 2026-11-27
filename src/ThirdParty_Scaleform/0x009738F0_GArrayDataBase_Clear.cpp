@@ -1,4 +1,4 @@
-class GMemory { public: static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 template<class T> struct GArrayDataBase { T* data; unsigned size, capacity; void Clear(); };
 // FUNCTION: 0x009738F0
 template<class T> void GArrayDataBase<T>::Clear() {

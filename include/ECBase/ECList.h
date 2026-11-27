@@ -12,6 +12,7 @@ public:
     typedef std::pair<typename std::list<T>::iterator, bool> Cursor;
 
     __forceinline ECList() {}
+    __declspec(noinline) ~ECList() {}
     // The list's head node (std::list::_Buynode, out of line), the fallback element and the size, one COMDAT per T
     // (<ECInput::Event> 0x0087DAC0: thiscall, the 16-byte fallback by value, ret 0x10; called by DeviceStates'
     // constructor 0x0087DD00 with a default-built Event). Defined in the file the exe places it in.

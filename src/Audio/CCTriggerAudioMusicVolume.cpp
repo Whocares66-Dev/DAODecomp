@@ -1,7 +1,7 @@
 #include "CCTriggerAudioMusicVolume.h"
 #include "SoundManager.h"
 #include "CClientExoApp.h"
-#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h"
 
 class CResGFF
 {
@@ -43,22 +43,6 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
     }
 }
 
-// From src/Audio/0x0079B4A0_CCTriggerAudioMusicVolume_GetDataClass.cpp
-// FUNCTION: 0x0079B4A0
-int CCTriggerAudioMusicVolume::GetDataClass()
-{
-    return s_dataClass;
-}
-
-// From src/Audio/0x0079BC80_CCTriggerAudioMusicVolume_RegisterSaveStruct.cpp
-// FUNCTION: 0x0079BC80
-void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(void* registry)
-{
-    Gff4::Template fr(0x4d415254);
-    CCTriggerAudioMusicVolume::DefineSaveStruct(&fr, registry);
-    s_dataClass = ((Gff4::RootedFile*)registry)->AddTemplate(&fr);
-}
-
 // From src/Audio/0x00799AD0_CCTriggerAudioMusicVolume_ReadFields.cpp
 // FUNCTION: 0x00799AD0
 int CCTriggerAudioMusicVolume::ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int mode)
@@ -76,4 +60,30 @@ int CCTriggerAudioMusicVolume::ReadFields(CResGFF* gff, unsigned int* gffStruct,
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x0079B440
+CCTriggerAudioMusicVolume::CCTriggerAudioMusicVolume()
+{
+    unk518 = 0.0f;
+    unk510 = 0;
+    unk51C = 0.0f;
+    unk514 = 0;
+    unk520 = 0;
+}
+
+// From src/Audio/0x0079B4A0_CCTriggerAudioMusicVolume_GetDataClass.cpp
+// FUNCTION: 0x0079B4A0
+int CCTriggerAudioMusicVolume::GetDataClass()
+{
+    return s_dataClass;
+}
+
+// From src/Audio/0x0079BC80_CCTriggerAudioMusicVolume_RegisterSaveStruct.cpp
+// FUNCTION: 0x0079BC80
+void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(void* registry)
+{
+    Gff4::Template fr(0x4d415254);
+    CCTriggerAudioMusicVolume::DefineSaveStruct(&fr, registry);
+    s_dataClass = ((Gff4::RootedFile*)registry)->AddTemplate(&fr);
 }

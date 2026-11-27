@@ -27,10 +27,13 @@ struct Vector3 {
     static inline Vector3* UnitZ() { static Vector3 s_vector(0.0f, 0.0f, 1.0f); return &s_vector; }      // 0x0057C4F0
 
     static Vector3* Normalized(Vector3* __restrict out, const Vector3* v);  // 0x00451A30 (also 0x0057BEC0)
+    static void __cdecl NormalizedPair(const Vector3& a, const Vector3& b, float* outA, float* outB);  // 0x0057BDF0
+    static Vector3 __cdecl Normalized(const Vector3& v);                   // 0x00451A30 (return-by-value ABI)
     static bool Equals(const Vector3* a, const Vector3* b);                // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
     static Vector3* NormalizedOrXAxis(Vector3* out, const Vector3* in);    // 0x004EDE50
     static float ToAngle(const Vector3& v);                                // 0x004EE570
     static float Elevation(const Vector3* v);                              // 0x004EE5A0
+    static Vector3* __cdecl ProjectOnto(Vector3* __restrict out, const Vector3* a, const Vector3* b);  // 0x0076EA20
     void* CopyXYZ(void* src);                                              // 0x004D4580
     __forceinline float Dot(const Vector3& o) const { return x * o.x + y * o.y + z * o.z; }  // inline (Length2D)
 

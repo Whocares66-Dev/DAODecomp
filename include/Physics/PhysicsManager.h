@@ -6,9 +6,11 @@
 #include "Physics/IPhysicsManager.h"
 #include "Physics/ErrorStream.h"
 #include "Multithreading/Mutex.h"
+#include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include <stddef.h>
 
+class NxFoundationSDK;
 class NxPhysicsSDK;
 class NxTriangleMesh;
 class NxConvexMesh;
@@ -17,7 +19,7 @@ namespace EC { class ITimer; }
 
 namespace Physics {
 class PhysicsWorld;
-struct SceneDesc;
+class PhysicsScene;
 
 class PhysicsManager : public IPhysicsManager {
 public:
@@ -37,9 +39,9 @@ public:
     virtual void EnableDebugVisualization(float value);  // slot 11, 0x00818E40 (ret 4): sets +0x80 and +0x84
     virtual void DisableDebugVisualization();            // slot 12, 0x00818E90
     virtual bool IsDebugVisualizationEnabled();          // slot 13, 0x00818C90: the byte at +0x80
-    virtual void GetDebugRenderable(int a, int b, int c, int d);  // slot 14, 0x00818F20 (ret 0x10; the first argument is a scene index handed to the SDK's getScene)
+    virtual void GetDebugRenderable(int index, unsigned int* count, Vector3f** vertices, unsigned int** colors);  // slot 14, 0x00818F20 (ret 0x10; the first argument is a scene index handed to the SDK's getScene)
     virtual unsigned int GetNbScenes();                  // slot 15, 0x00818F10: tail call through the SDK object at +0x28
-    virtual int GetSceneIndex(SceneDesc* desc);          // slot 16, 0x00819250
+    virtual int GetSceneIndex(PhysicsScene* scene);      // slot 16, 0x00819250
     virtual void ConnectRemoteDebugger();                // slot 17, 0x008186F0
     virtual void SetDebugRenderOrigin(const __m128* origin);  // slot 18, 0x00818CA0 (ret 4): movaps into +0xA0
 
@@ -53,7 +55,7 @@ public:
     NxClothMesh* CreateClothMesh(void* streamHolder);    // 0x00818E20
 
     Multithreading::Mutex mutex;                         // +0x04 (constructor 0x004CB280 with 1, 7), 0x20 bytes
-    char pad_0024[0x4];                                  // +0x24: set to the result of the 0xADA340 call in Initialize (0x008194FD), zero in the constructor; type unproven
+    NxFoundationSDK* foundationSdk;                      // +0x24: set to NxGetFoundationSDK() in Initialize (0x008194FD), zero in the constructor
     NxPhysicsSDK* sdk;                                   // +0x28 (Initialize stores the 0xADA338 call's result; the Release*/Create* members call through its vftable)
     bool shutDown;                                       // +0x2C (Shutdown sets it)
     bool initialized;                                    // +0x2D (Initialize sets it, Shutdown clears it)
@@ -64,11 +66,11 @@ public:
     char pad_003C[0x44];                                 // +0x3C..+0x7F: nothing proven
     bool debugVisualization;                             // +0x80
     float debugScale;                                    // +0x84
-    void* debug88;                                       // +0x88 (zeroed by the constructor; GetDebugRenderable compares and fills +0x88..+0x90)
-    void* debug8C;                                       // +0x8C (freed with operator delete by the destructor)
-    void* debug90;                                       // +0x90 (freed with operator delete by the destructor)
+    unsigned int debug88;                                // +0x88 (zeroed by the constructor; GetDebugRenderable compares and fills +0x88..+0x90)
+    Vector3f* debug8C;                                   // +0x8C (freed with operator delete by the destructor)
+    unsigned int* debug90;                               // +0x90 (freed with operator delete by the destructor)
     char pad_0094[0xC];                                  // +0x94..+0x9F: nothing proven
-    __m128 debugRenderOrigin;                            // +0xA0 (aligned movaps in slot 18; the constructor zeroes its x, y, z)
+    Vector3f debugRenderOrigin;                          // +0xA0 (aligned movaps in slot 18; Vector3f() zeroes its x, y, z)
 };
 }
 

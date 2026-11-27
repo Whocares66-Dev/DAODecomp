@@ -1,6 +1,6 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
-class GMemory { public: static void __stdcall Free(void*); };
 struct GStringData { int unk0; int unk4; LONG refs; char text[1]; };
 // Compares two values and releases their string data.
 // FUNCTION: 0x009A9B10

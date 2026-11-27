@@ -25,7 +25,8 @@ public:
 
     GFxSwfPathData::PathsIterator GetNativePathsIterator() const { return GFxSwfPathData::PathsIterator(this); }
     UInt32 ComputeGeometryHash() const;                              // 0x00948830
-    void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle, GFxFillStyleArray* fillStyles = NULL, GFxLineStyleArray* lineStyles = NULL, GFxPathAllocator* pathAllocator = NULL); // 0x00949740
+    void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle, GFxPathAllocator* pathAllocator = NULL); // 0x0094C350
+    void Read(GFxLoadProcess* p, GFxTagType tagType, UInt lenInBytes, bool withStyle, GFxFillStyleArray* fillStyles, GFxLineStyleArray* lineStyles, GFxPathAllocator* pathAllocator = NULL); // 0x00949740
 
 protected:
     const UByte* pPaths;              // +0x30

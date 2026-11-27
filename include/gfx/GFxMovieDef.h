@@ -768,8 +768,8 @@ class GFxMovieDefImpl : public GFxMovieDef
         GFxString ImportSearchName;
     };
 
-    virtual GFxFontResource* GetFontResource(const char* pfontName, UInt styleFlags);
-    GFxFontResource* GetFontResource(const char* pfontName, UInt styleFlags, SearchInfo* psearchInfo);
+    GFxFontResource* GetFontResource(const char* pfontName, UInt styleFlags);
+    virtual GFxFontResource* GetFontResource(const char* pfontName, UInt styleFlags, SearchInfo* psearchInfo); // 0x0091C110
 
     bool GetExportedResource(GFxResourceBindData *pdata, const GFxString& symbol);
     const GFxString* GetNameOfExportedResource(GFxResourceId rid) const;

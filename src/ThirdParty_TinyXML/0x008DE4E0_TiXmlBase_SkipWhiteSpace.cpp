@@ -1,5 +1,5 @@
+#include "TiXmlBase.h"
 #include <ctype.h>
-class TiXmlBase { public: static const char* SkipWhiteSpace(const char*, int); };
 // FUNCTION: 0x008DE4E0
 const char* TiXmlBase::SkipWhiteSpace(const char* p, int encoding)
 {

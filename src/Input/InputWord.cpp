@@ -1,19 +1,25 @@
 #include "InputWordLegacyTypes.h"
 #include "InputWord.h"
-
-
+#include <stddef.h>
+#include "ECBase/ECString.h"
+#include "LocString.h"
+#include "InputMapper.h"
+#include "CClientOptions.h"
 
 namespace InputCode {
 bool IsKeyboardButton(unsigned int code) { return true; }
 }
 
+
 namespace InputCode {
 bool IsMouseButton(unsigned int code) { if(code!=12 && code!=13 && code!=14 && code!=15 && code!=16 && code!=17 && code!=18 && code!=19) return false; return true; }
 }
 
+
 namespace InputCode {
 bool IsGamepadButton(unsigned int code) { return code <= 31; }
 }
+
 
 class InputNames {
 public:
@@ -23,12 +29,28 @@ public:
 ECBase::ECString NameOf(unsigned int* word);
 };
 
-
-#include <stddef.h>
 namespace {
 typedef InputWord StdLayoutClass0;
 typedef char StdOffset0_value[offsetof(StdLayoutClass0, value) == 0x0 ? 1 : -1];
 }
+
+extern CClientOptions* g_ClientOptions;
+
+extern InputMapper::KeyRecordMap g_keyboardKeyTexts;
+
+extern InputMapper::KeyRecordMap g_mouseKeyTexts;
+
+extern InputMapper::KeyRecordMap g_axisTexts;
+
+extern InputMapper::KeyRecordMap g_triggerTexts;
+
+extern LocString g_shiftPrefixText;
+
+extern LocString g_ctrlPrefixText;
+
+extern LocString g_altPrefixText;
+
+extern LocString g_unknownKeyText;
 
 // From src/Input/0x00880570_InputWord_MakeKeyboard.cpp
 // FUNCTION: 0x00880570
@@ -112,6 +134,63 @@ InputWord* __cdecl InputWord::Validated(InputWord* out, unsigned int unused, Inp
 copy:
     out->CopyDword(word);
     return out;
+}
+
+// FUNCTION: 0x00881090
+ECBase::ECString InputWord::ToDisplayText() const
+{
+    if (value == 0) {
+        return ECBase::ECString(L"");
+    }
+    ECBase::ECString text;
+    switch (value & 0xF0000000) {
+    case 0x10000000: {
+        int code = value & 0xFFFF;
+        text = *((LocString*)g_keyboardKeyTexts.Get(&code))->GetText();
+        break;
+    }
+    case 0x20000000:
+        if (g_ClientOptions->swapMouseButtons.Get()) {
+            if (const_cast<InputWord*>(this)->GetCode() == 13) {
+                int code = 12;
+                text = *((LocString*)g_mouseKeyTexts.Get(&code))->GetText();
+                break;
+            }
+            if (const_cast<InputWord*>(this)->GetCode() == 12) {
+                int code = 13;
+                text = *((LocString*)g_mouseKeyTexts.Get(&code))->GetText();
+                break;
+            }
+        }
+        {
+            int code = const_cast<InputWord*>(this)->GetCode();
+            text = *((LocString*)g_mouseKeyTexts.Get(&code))->GetText();
+        }
+        break;
+    case 0x30000000: {
+        int code = value & 0xFFFF;
+        text = *((LocString*)g_axisTexts.Get(&code))->GetText();
+        break;
+    }
+    case 0x40000000: {
+        int code = value & 0xFFFF;
+        text = *((LocString*)g_triggerTexts.Get(&code))->GetText();
+        break;
+    }
+    }
+    if (text.empty()) {
+        text = *g_unknownKeyText.GetText();
+    }
+    if (value & 0x100000) {
+        text = *g_shiftPrefixText.GetText() + text;
+    }
+    if (value & 0x400000) {
+        text = *g_altPrefixText.GetText() + text;
+    }
+    if (value & 0x200000) {
+        text = *g_ctrlPrefixText.GetText() + text;
+    }
+    return text;
 }
 
 // From src/Input/0x008823C0_InputWord_Parse.cpp

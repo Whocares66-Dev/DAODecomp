@@ -1,3 +1,4 @@
+#include "VfxManager.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 #include "AIMaster.h"
@@ -18,11 +19,6 @@ extern "C" void _ReadWriteBarrier();
 #include "ObjectTimer.h"
 #include "Stub.h"
 
-class VfxManager {
-public:
-    static VfxManager* Get();
-    void RemoveEffectsOfObject(unsigned int id, bool stop);
-};
 
 template<> std::list<unsigned int>::~list() throw();
 template<> __forceinline ECBase::ECDynArray<EventListenerEntry*>::~ECDynArray() {}

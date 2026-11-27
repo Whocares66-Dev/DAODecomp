@@ -16,26 +16,44 @@
 #include "Gff4/Template.h"
 #include "ECBase/ECString.h"
 #include "CResGFF.h"
+#include "CCModule.h"
 
-namespace std
-{
+namespace std {
 template <> basic_string<wchar_t>::~basic_string();
 }
-// Other matched SmartObject constructors inherit these two concrete methods.
-// Turn the incorrect pure specifiers into static constants without changing layout.
-// These headers carry different declarations for their dependencies.
-// Isolate the alternate views while keeping the base classes used below.
+
+
 extern unsigned char DAT_00B59404;
+
 void RemoveFromArea();
 
-// Complete the verified vector specialization's cleanup declarations.
 __forceinline void AddFieldInline(Gff4::Template& local, unsigned int id, unsigned int value)
 {
     Gff4::FieldType typeWord(value);
     local.AddField(id, typeWord);
 }
 
-// From src/Audio/0x007C2010_CCSoundObject_OnPositionChanged.cpp
+// FUNCTION: 0x007C1F10
+CCSoundObject::CCSoundObject(int objectId) : CCObject(DAT_00B59404, objectId)
+{
+    maxDistanceMult = 0.0f;
+    eventInstance = 0;
+    active = 1;
+    playingAsked = 0;
+    occludable = 1;
+    field_0x4a4 = 0;
+    inWorld = 0;
+    SetVisible(true);
+}
+
+// FUNCTION: 0x007C1FF0
+void CCSoundObject::Stop()
+{
+    if (eventInstance != 0) {
+        playingAsked = 0;
+        eventInstance->Stop(0);
+    }
+}
 
 // FUNCTION: 0x007C2010
 void CCSoundObject::OnPositionChanged(void* position, int flag)
@@ -109,6 +127,31 @@ void CCSoundObject::SetActive(bool active)
     }
 }
 
+// From src/Audio/0x007C21C0_CCSoundObject_ReadFields.cpp
+// FUNCTION: 0x007C21C0
+int CCSoundObject::ReadFields(CResGFF* reader, unsigned int* structRef, unsigned int mode)
+{
+    CCObject::ReadFields(reader, structRef, mode);
+    __declspec(align(16)) int unused = mode;
+    int success;
+    CResGFF* gff = (CResGFF*)reader;
+    SetActive(gff->ReadFieldINT(structRef, "Active", &success, active) != 0);
+    {
+        sound = gff->ReadFieldCExoString(structRef, "Sound", &success, L"");
+    }
+    volume = gff->ReadFieldFLOAT(structRef, "Volume", &success, 0.0f);
+    pitch = gff->ReadFieldFLOAT(structRef, "Pitch", &success, 0.0f);
+    fadeInMs = gff->ReadFieldINT(structRef, "FadeIn", &success, 0);
+    fadeOutMs = gff->ReadFieldINT(structRef, "FadeOut", &success, 0);
+    maxDistanceMult = gff->ReadFieldFLOAT(structRef, "MaxDistanceMult", &success, 0.0f);
+    coneInside = gff->ReadFieldFLOAT(structRef, "ConeInside", &success, 0.0f);
+    coneOutside = gff->ReadFieldFLOAT(structRef, "ConeOutside", &success, 0.0f);
+    coneVolume = gff->ReadFieldFLOAT(structRef, "ConeVolume", &success, 0.0f);
+    priority = gff->ReadFieldINT(structRef, "Priority", &success, 0);
+    occludable = gff->ReadFieldINT(structRef, "Occludable", &success, 0) != 0;
+    return 1;
+}
+
 // From src/Audio/0x007C2710_CCSoundObject_RemoveFromArea.cpp
 // FUNCTION: 0x007C2710
 void CCSoundObject::RemoveFromArea()
@@ -119,6 +162,22 @@ void CCSoundObject::RemoveFromArea()
         area->RemoveObject(id);
     }
     areaId = -1;
+}
+
+// From src/Audio/0x007C27A0_CCSoundObject_CCSoundObject.cpp
+// FUNCTION: 0x007C27A0
+CCSoundObject::~CCSoundObject()
+{
+    RemoveFromArea();
+    if (eventInstance != 0) {
+        eventInstance->Stop(0);
+        SoundEventInstance* p = eventInstance;
+        if (p != 0) {
+            p->~SoundEventInstance();
+            ::operator delete(p);
+            eventInstance = 0;
+        }
+    }
 }
 
 // From src/Audio/0x007C2970_CCSoundObject_SaveToStruct.cpp
@@ -152,20 +211,56 @@ void CCSoundObject::SaveToStruct(void* saveStruct)
     blk->SetInt32(0x4217, &saveStruct);
 }
 
-// From src/Audio/0x007C27A0_CCSoundObject_CCSoundObject.cpp
-// FUNCTION: 0x007C27A0
-CCSoundObject::~CCSoundObject()
+// FUNCTION: 0x007C2BE0
+int CCSoundObject::LoadFromSaveStruct(void* saveStruct)
 {
-    RemoveFromArea();
-    if (eventInstance != 0) {
-        eventInstance->Stop(0);
-        SoundEventInstance* p = eventInstance;
-        if (p != 0) {
-            p->~SoundEventInstance();
-            ::operator delete(p);
-            eventInstance = 0;
-        }
-    }
+    Gff4::BlockRef* blk = static_cast<Gff4::BlockRef*>(saveStruct);
+    int ok = CCObject::LoadFromStruct(blk);
+
+    ok |= 1;
+    saveStruct = 0;
+    tagText = blk->GetStringById(0x4204, &saveStruct);
+    saveStruct = 0;
+    active = blk->GetRawDword(0x4205, reinterpret_cast<unsigned int*>(&saveStruct)) != 0;
+    saveStruct = 0;
+    sound = blk->GetStringById(0x4206, &saveStruct);
+    saveStruct = 0;
+    position.x = blk->GetFloat(0x4207, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    position.y = blk->GetFloat(0x4208, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    position.z = blk->GetFloat(0x4209, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    orientation.x = blk->GetFloat(0x420a, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    orientation.y = blk->GetFloat(0x420b, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    orientation.z = blk->GetFloat(0x420c, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    orientation.w = blk->GetFloat(0x420d, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    volume = blk->GetFloat(0x420e, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    pitch = blk->GetFloat(0x420f, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    fadeInMs = blk->GetRawDword(0x4210, reinterpret_cast<unsigned int*>(&saveStruct));
+    saveStruct = 0;
+    fadeOutMs = blk->GetRawDword(0x4211, reinterpret_cast<unsigned int*>(&saveStruct));
+    saveStruct = 0;
+    maxDistanceMult = blk->GetFloat(0x4212, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    coneInside = blk->GetFloat(0x4213, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    coneOutside = blk->GetFloat(0x4214, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    coneVolume = blk->GetFloat(0x4215, *reinterpret_cast<const float*>(&saveStruct));
+    saveStruct = 0;
+    priority = blk->GetRawDword(0x4216, reinterpret_cast<unsigned int*>(&saveStruct));
+    saveStruct = 0;
+    occludable = blk->GetRawDword(0x4217, reinterpret_cast<unsigned int*>(&saveStruct)) != 0;
+    int g = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, g);
+    return ok;
 }
 
 // From src/Audio/0x007C3170_CCSoundObject_SaveTemplate.cpp
@@ -195,29 +290,4 @@ unsigned int CCSoundObject::SaveTemplate(void* schema)
     AddFieldInline(local, 0x4216, 5);
     AddFieldInline(local, 0x4217, 5);
     return ((Gff4::RootedFile*)schema)->AddTemplate(&local);
-}
-
-// From src/Audio/0x007C21C0_CCSoundObject_ReadFields.cpp
-// FUNCTION: 0x007C21C0
-int CCSoundObject::ReadFields(CResGFF* reader, unsigned int* structRef, unsigned int mode)
-{
-    CCObject::ReadFields(reader, structRef, mode);
-    __declspec(align(16)) int unused = mode;
-    int success;
-    CResGFF* gff = (CResGFF*)reader;
-    SetActive(gff->ReadFieldINT(structRef, "Active", &success, active) != 0);
-    {
-        sound = gff->ReadFieldCExoString(structRef, "Sound", &success, L"");
-    }
-    volume = gff->ReadFieldFLOAT(structRef, "Volume", &success, 0.0f);
-    pitch = gff->ReadFieldFLOAT(structRef, "Pitch", &success, 0.0f);
-    fadeInMs = gff->ReadFieldINT(structRef, "FadeIn", &success, 0);
-    fadeOutMs = gff->ReadFieldINT(structRef, "FadeOut", &success, 0);
-    maxDistanceMult = gff->ReadFieldFLOAT(structRef, "MaxDistanceMult", &success, 0.0f);
-    coneInside = gff->ReadFieldFLOAT(structRef, "ConeInside", &success, 0.0f);
-    coneOutside = gff->ReadFieldFLOAT(structRef, "ConeOutside", &success, 0.0f);
-    coneVolume = gff->ReadFieldFLOAT(structRef, "ConeVolume", &success, 0.0f);
-    priority = gff->ReadFieldINT(structRef, "Priority", &success, 0);
-    occludable = gff->ReadFieldINT(structRef, "Occludable", &success, 0) != 0;
-    return 1;
 }

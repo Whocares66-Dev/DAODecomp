@@ -3,6 +3,7 @@
 // Drafted by tools/gen_headers.py for GameModeLoading: verify and fix; every line is from what matched files prove.
 #include "ArrivalPoint.h"
 #include "GameMode.h"
+#include "Messages/ClassInfo.h"
 #include "Resources.h"
 #include <stddef.h>
 #ifdef GetClassInfo
@@ -16,6 +17,7 @@ namespace Messages { class ClassInfo; }
 
 class GameModeLoading : public GameMode {
 public:
+    DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo* GetClassInfo();  // override slot 0, 0x006C5920
     virtual SmartData::SmartObject* Clone();  // override slot 1, 0x006C6D00
     virtual int RegisterClass();  // override slot 2, 0x006C6190
@@ -47,7 +49,7 @@ public:
     void PlaceParty();  // 0x006C73C0
     bool ReadArrivalPoint(ArrivalPoint* ap);  // 0x006C7080
     void RegisterAreaToken();  // 0x006C6FD0
-    static void ReleaseGraphicsCaches();  // 0x006C5200
+    void ReleaseGraphicsCaches();  // 0x006C5200
     void RemovePartyFromArea();  // 0x006C8720
     void ResetWorldForLoad();  // 0x006C5E40
     void SendLoadFrameRateTelemetry();  // 0x006C5EE0

@@ -18,6 +18,8 @@ namespace Gff4 { class BlockRef; class StructReader; }
 // 10/11 CGameEffect, 12 ECString; the others are stored inline in `value`).
 class ScriptVariable {
 public:
+    static void __cdecl FreeValue(ScriptVariable* record);  // 0x007026C0
+
     ScriptVariableKey id;        // +0x0 (table, mode)
     unsigned char type;          // +0x8
     void* value;                 // +0xC
@@ -59,10 +61,11 @@ public:
     static bool SaveStructHasList(void* saveStruct);                               // 0x00702490
     static unsigned int __stdcall GetSaveLabelForType(unsigned char variableType); // 0x007024A0
     unsigned int GetSaveLabelForType(char variableType);                           // 0x007024A0
-    static unsigned char __stdcall GetTypeForSaveLabel(unsigned int label);        // 0x00702510
+    unsigned char GetTypeForSaveLabel(unsigned int label);                       // 0x00702510
     static void __stdcall WriteValueField(void* volatile record, void* saveStruct);  // 0x00702BC0
     void WriteValueField(ScriptVariable* record, Gff4::BlockRef* saveStruct);      // 0x00702BC0
     static void __stdcall AddValueField(const void* record, void* saveStruct);       // 0x00702C70
+    void AddValueField(ScriptVariable* record, Gff4::BlockRef* saveStruct);        // 0x00702C70
     static void DefineSaveStruct(void* builder, void* registry);                   // 0x007048D0
     void WriteToSaveFixedList(Gff4::BlockRef* saveStruct);                         // 0x00704BA0
     void ReadFromListField17000(Gff4::StructReader* r, int create, bool flag);     // 0x00704F60

@@ -1,11 +1,14 @@
 #include "EC/ChunkManager.h"
 #include "EC/CExteriorChunk.h"
 #include "Graphics/ISceneInstance.h"
-#define Vector3 WindVector3
 #include "GraphicsStructures/CSpeedTreeWind.h"
-#undef Vector3
 #include "ILayoutPolicy.h"
 #include "CResRef.h"
+#include "EC/ChunkViewer.h"
+
+#define Vector3 WindVector3
+
+#undef Vector3
 
 __forceinline IRoomLayout*& RoomRef(FixedArray<IRoomLayout*>& rooms, unsigned int i)
 {
@@ -13,6 +16,10 @@ __forceinline IRoomLayout*& RoomRef(FixedArray<IRoomLayout*>& rooms, unsigned in
     return static_cast<IRoomLayout**>(rooms.data)[i];
 }
 
+template<> inline __declspec(noinline) void std::vector<EC::ChunkViewer*>::push_back(EC::ChunkViewer* const& val)
+{
+    this->insert(this->end(), val);
+}
 
 // From src/World/0x005C82C0_EC_ChunkManager_LoadLayoutChunk.cpp
 // FUNCTION: 0x005C82C0
@@ -160,6 +167,33 @@ void EC::ChunkManager::LoadInteriorRooms()
     }
 }
 
+// FUNCTION: 0x005C9900
+void EC::ChunkManager::UpdateRoomStates()
+{
+    unsigned int count = viewers.size();
+    EC::ChunkViewer** viewerData = viewers.Begin();
+    field4F8.Clear(false);
+    for (unsigned int i = 0; i < count; ++i) {
+        EC::ChunkViewer* viewer = viewerData[i];
+        if (viewer->active) {
+            field4F8.push_back(viewer);
+            viewer->Update(this);
+        }
+    }
+
+    count = field4F8.size();
+    unsigned int roomCount = rooms.Size();
+    unsigned int j = 0;
+    IRoomLayout** roomData = rooms.GetData();
+    EC::ChunkViewer** activeData = field4F8.Begin();
+    for (; j < roomCount; ++j) {
+        IRoomLayout* room = roomData[j];
+        if (room != 0 && room->loadState != 3) {
+            UpdateRoomState(room, activeData, count);
+        }
+    }
+}
+
 // From src/World/0x005C9FD0_EC_ChunkManager_ChunkManager.cpp
 // FUNCTION: 0x005C9FD0
 EC::ChunkManager::ChunkManager()
@@ -178,6 +212,20 @@ EC::ChunkManager::~ChunkManager()
     if (loaded) {
         Unload();
     }
+}
+
+// FUNCTION: 0x005CF950
+void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
+{
+    static float s_minChunkExtent;
+    static double s_chunkDiagonalFactor;
+    fa8 = width;
+    fac = height;
+    float r = (height < width) ? width : height;
+    width = r;
+    float m = (width > s_minChunkExtent) ? width : s_minChunkExtent;
+    width = m;
+    fb0 = width * s_chunkDiagonalFactor;
 }
 
 // From src/World/0x005CFBD0_EC_ChunkManager_ResetAtmosphere.cpp

@@ -253,6 +253,7 @@ public:
 
     // Non-virtual members, at their addresses, with the signatures their matched units compile to
     ObjectNode* FindRootNodeByName(const ECBase::ECString* name);                    // 0x005426E0
+    void AppendEntryNames(std::vector<ECBase::ECString>* outNames);                  // 0x0054B600
     bool CollectNodes(void* filter, std::vector<unsigned int>* outNodes);            // 0x0054B4A0 (the filter's class has no header yet)
     void AddCrustNode(void* crustNode);                                              // 0x0054EA50
     void AddEmitterNode(ObjectNode* node);                                           // 0x0054D7F0

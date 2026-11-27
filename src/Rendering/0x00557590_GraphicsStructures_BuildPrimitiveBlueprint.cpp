@@ -1,5 +1,6 @@
 // the list base first: its holders array of SynchSafePointer<void>* instantiates its vector before the unit's other
 // templates; included later, the extra temporaries shift this function's scheduling (two instructions swap)
+#include "Graphics/GraphicsDriver.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
@@ -15,10 +16,7 @@
 template<> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString&);
 template<> void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(const Multithreading::SynchSafePointer<GraphicsStructures::Mesh>&);
 
-namespace Graphics { class GraphicsDriver { public:
- virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual void f48(); virtual void f4c(); virtual void f50();
- virtual Graphics::RenderStream* CreateVertexStream(void*,int,int,int,int,int); virtual Graphics::RenderStream* CreateIndexStream(void*,int,int,int);
-}; }
+
 extern Graphics::GraphicsDriver* g_primitiveGraphicsDriver;
 extern bool g_primitiveMaterialNoD, g_primitiveMaterialW;
 namespace GraphicsStructures {
@@ -34,8 +32,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
  switch(type){case 0: primitiveCount=indexCount/3; break; case 1: case 2: primitiveCount=indexCount-2; break; case 3: primitiveCount=indexCount/2; break; case 4: primitiveCount=indexCount-1; break; case 5: primitiveCount=indexCount; break;}
  Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
  mesh.Get()->unk34=0;
- mesh.Get()->deviceBuffer0=g_primitiveGraphicsDriver->CreateVertexStream(vertices,count*16,2,1,0,0);
- if(indices && indexCount>0) mesh.Get()->deviceBuffer1=g_primitiveGraphicsDriver->CreateIndexStream(indices,indexCount*2,2,mesh.Get()->unk34); else mesh.Get()->deviceBuffer1=0;
+ mesh.Get()->deviceBuffer0=(Graphics::RenderStream *)(g_primitiveGraphicsDriver->CreateVertexStream(vertices,count*16,2,1,0,0));
+ if(indices && indexCount>0) mesh.Get()->deviceBuffer1=(Graphics::RenderStream *)(g_primitiveGraphicsDriver->CreateIndexStream(indices,indexCount*2,2,mesh.Get()->unk34)); else mesh.Get()->deviceBuffer1=0;
  delete[] (float*)vertices;
  mesh.Get()->name.Assign(L"Primitive");
  mesh.Get()->unk24=1; mesh.Get()->ownsDeviceBuffers=(int)g_primitiveGraphicsDriver; mesh.Get()->unk48[0]=count*16;

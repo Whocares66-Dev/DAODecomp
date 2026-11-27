@@ -1,6 +1,6 @@
 #include "Renderer/LightGroup.h"
 #include <vector>
-#include "Renderer/LightSlot.h"  // verified class header (tools/adopt.py)
+#include "Renderer/LightSlot.h"
 #include "ECBase/ECDynArray.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
@@ -13,7 +13,6 @@ struct GraphicsStub {
 extern GraphicsStub* g_graphics;
 
 extern Renderer::LightSlot* DAT_00C1EF24;
-
 
 // From src/Rendering/0x0046AD90_Renderer_LightGroup_AdvanceFades.cpp
 // FUNCTION: 0x0046AD90
@@ -53,6 +52,11 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
         i = i - 1;
     }
     return removed;
+}
+
+// FUNCTION: 0x0046AFD0
+Renderer::LightGroup::LightGroup() : slots(0)
+{
 }
 
 // From src/Rendering/0x0046AFE0_Renderer_LightGroup_ClearKeepStorage.cpp

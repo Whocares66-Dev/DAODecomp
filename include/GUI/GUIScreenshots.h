@@ -28,9 +28,10 @@ public:
     virtual ~GUIScreenshots();  // override slot 4, 0x00721810
     virtual void OnShow();  // override slot 5, 0x00720790
     virtual void Close();  // override slot 6, 0x007220F0
-    // virtual void RefreshData();  // override slot 20 of the table at +28, 0x00721C30 (not declared: secondary table)
+    virtual void RefreshData();  // override slot 20 of the table at +28, 0x00721C30
     void ClearLists();  // 0x00721B10
     void SaveChangedDescriptions();  // 0x00720CD0
+    GUIScreenshots();  // 0x007223C0
     GUIScreenshots(const GUIScreenshots& other);  // 0x00721A20
     bool HandleMessage_SelectNoneAllScreenshotsMessage(const ::SelectNoneAllScreenshotsMessage& message);  // 0x007213B0
     bool HandleMessage_UploadScreenshotsMessage(const ::UploadScreenshotsMessage& message);  // 0x007210E0

@@ -1,7 +1,6 @@
+#include "InputMapper.h"
 #include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-namespace std {
 
-}
 
 namespace ECBase {
 
@@ -55,12 +54,6 @@ public:
 }
 }
 
-class InputMapper {
-public:
-    int pad0[0x17];
-    unsigned char unk5C;
-    static InputMapper* Get();
-};
 
 // FUNCTION: 0x00894880
 bool Eclipse::GroupedInputMappings::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage(void* msg)
@@ -69,7 +62,7 @@ bool Eclipse::GroupedInputMappings::GroupedInputMappings::HandleMessage_DisableK
     a->field58.vslot21(0);
     Eclipse::GroupedInputMappings::GroupedInputs* b = GetAction(ECBase::ECString(name));
     b->field68.vslot21(0);
-    InputMapper::Get()->unk5C = 0;
+    InputMapper::Get()->remapping = 0;
     name.Assign(DAT_00adef14);
     return true;
 }

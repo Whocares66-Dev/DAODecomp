@@ -1,10 +1,11 @@
 #include "Pathfinding/Grid.h"
 #include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "Math/Vector4f.h"
-#include "Pathfinding/MapAbstraction.h"  // verified class header (tools/adopt.py)
+#include "Pathfinding/MapAbstraction.h"
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern float DAT_00C4C0D0;
 
@@ -13,6 +14,10 @@ struct ECMemory {
 
 void operator delete(void* p);
 
+namespace Pathfinding {
+bool __stdcall FindSubsetShift(unsigned int count, int rows, int columns, int* outShift);
+}
+
 
 // From src/AI/0x00A455A0_Pathfinding_Grid_CanStepOnto.cpp
 // FUNCTION: 0x00A455A0
@@ -20,6 +25,27 @@ bool Pathfinding::Grid::CanStepOnto(unsigned row, unsigned column)
 {
     unsigned char kind = CellKind(row, column);
     return kind < 8;
+}
+
+// FUNCTION: 0x00A48FB0
+bool __stdcall Pathfinding::FindSubsetShift(unsigned int count, int rows, int columns, int* outShift)
+{
+    if (rows != -1 && columns != -1) {
+        int product = rows * columns;
+        int shift = 0;
+        while (true) {
+            if (product == (int)count) {
+                *outShift = shift;
+                return true;
+            }
+            if (product == 0)
+                break;
+            shift++;
+            product = ((unsigned int)rows >> shift) * ((unsigned int)columns >> shift);
+        }
+        return false;
+    }
+    return false;
 }
 
 // From src/AI/0x00A49010_Pathfinding_Grid_GetLightSubset.cpp
@@ -179,6 +205,22 @@ float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, i
         result = (float)(absDiff * 0.0625);
     }
     return result;
+}
+
+// FUNCTION: 0x00A493B0
+float* Pathfinding::Grid::CellCentreXY(float* out, int row, int column)
+{
+    __declspec(align(16)) float tmp[3];
+    out[0] = originX;
+    out[1] = originY;
+    out[2] = baseZ;
+    tmp[0] = 0.0f;
+    if (row < rows && column < columns && row >= 0 && column >= 0) {
+        out[0] = (float)column * cellSize + cellPadding + out[0];
+        out[1] = (float)row * cellSize + cellPadding + out[1];
+        out[2] = 0.0f;
+    }
+    return out;
 }
 
 // From src/AI/0x00A49410_Pathfinding_Grid_RowOfPoint.cpp

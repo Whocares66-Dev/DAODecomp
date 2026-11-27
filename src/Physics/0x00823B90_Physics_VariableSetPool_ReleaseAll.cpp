@@ -1,3 +1,6 @@
+#include "VC8VectorAccess.h"
+#include <vector>
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
 class NxMat34;
 
@@ -5,25 +8,9 @@ namespace Physics {
 template<class T> class PhysicsNxActorVariableSet;
 }
 
-namespace std {
-template<class T> struct vector {
-    vector(unsigned int n = 0);
-    ~vector();
-    int pad[4];
-};
-}
 
-namespace ECBase {
-template<class T> class ECDynArray {
-public:
-    static T s_default;
-    int head;
-    T* first;
-    T* last;
-    T* end;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-};
-}
+
+
 
 namespace Multithreading {
 
@@ -50,7 +37,7 @@ void Physics::VariableSetPool::ReleaseAll()
         do {
             PhysicsNxActorVariableSet<NxMat34>** ref;
             if (i < unk10.size()) {
-                ref = unk10.first + i;
+                ref = VC8VectorFirst(unk10) + i;
             } else {
                 ref = &ECBase::ECDynArray<PhysicsNxActorVariableSet<NxMat34>*>::s_default;
             }

@@ -1,5 +1,6 @@
 // Candidate for 0x0055CBA0 GraphicsStructures::FontGlyphBatch::UnlockVertexBuffer.
 
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 namespace D3DDriver {
 class D3DGraphicsDriverManager;
 class D3DGraphicsDevice {
@@ -94,10 +95,6 @@ public:
     virtual void UnlockBuffer(void* buffer);
 };
 
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDevice* Get();
-};
 }
 
 namespace GraphicsStructures {
@@ -112,7 +109,7 @@ public:
 // FUNCTION: 0x0055CBA0
 void GraphicsStructures::FontGlyphBatch::UnlockVertexBuffer()
 {
-    D3DDriver::D3DGraphicsDevice* dev = D3DDriver::D3DGraphicsDriverManager::Get();
+    D3DDriver::D3DGraphicsDevice* dev = (D3DDriver::D3DGraphicsDevice *)(D3DDriver::D3DGraphicsDriverManager::Get());
     D3DDriver::D3DGraphicsDevice* d = dev->unk7();
     d->UnlockBuffer(unk24);
 }

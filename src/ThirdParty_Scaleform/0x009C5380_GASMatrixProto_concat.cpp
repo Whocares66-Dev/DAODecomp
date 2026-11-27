@@ -1,5 +1,5 @@
+#include "gfx/GMatrix2D.h"
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
-class GMatrix2D { public: float M[2][3]; GMatrix2D& Append(const GMatrix2D&); };
 struct FUN_00982E40 { void Run(int,int,int); };
 struct FUN_00982E20 { bool Test(int); };
 struct FUN_009C4CB0 { GMatrix2D* Run(GMatrix2D*, int); };

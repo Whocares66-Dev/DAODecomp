@@ -48,6 +48,10 @@ public:
     void ProcessCommandLine(ECBase::ECString* commandLine, bool applyDirs);  // 0x00407E30
     void ProcessCommandLineOption(ECBase::ECString* key, ECBase::ECString* value, bool applyDirs);  // 0x00404B10
     void ProcessCommandIni();              // 0x00405A40
+    void SetUpFileAliases();               // 0x0040F000
+    ECBase::ECString ReadInstalledCode();  // 0x00402270
+    ECBase::ECString CodeToLocaleName(const ECBase::ECString& languageCode);  // 0x00402390
+    bool FindLanguageEntry(const ECBase::ECString& path, const ECBase::ECString& label, ECBase::ECString& wanted, ECBase::ECDynArray<ECBase::ECString>& fallbacks, ECBase::ECString& out);  // 0x00409EA0
     ECBase::ECString GetLocaleOverride();  // 0x005DD800
     ECBase::ECString GetVOLanguageOverride();  // 0x005DD7D0
     ECBase::ECString GetStartupScript();   // 0x006C5370

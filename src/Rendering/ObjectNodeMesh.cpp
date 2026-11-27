@@ -1,22 +1,120 @@
 #include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
+#include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/MeshChunk.h"
+#include "GraphicsStructures/VertexElement.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Stub.h"
-#include "GraphicsStructures/IObjectNodeMesh.h"  // verified class header (tools/adopt.py)
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
-#include "Graphics/IAnimatableNode.h"  // verified class header (tools/adopt.py)
+#include "GraphicsStructures/IObjectNodeMesh.h"
+#include "Graphics/IMemoryFootprint.h"
+#include "Graphics/IAnimatableNode.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics.h"
+#include "ECBase/ECString.h"
+#include "Math/Sphere.h"
+#include "Math/AABB.h"
+#include "Math/Matrix4x4f.h"
+#include <new>
+#include <xmmintrin.h>
 
 inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh() {}
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
+extern ECBase::ECString g_emptyString;
 
-// From src/Rendering/0x00559EB0_GraphicsStructures_ObjectNodeMesh_GetMemoryFootprint.cpp
+struct TextureOwner {
+    int pad0[0x130 / 4];
+    ECBase::ECString text130;
+};
+
+struct TextureSource {
+    int pad0[0x160 / 4];
+    ECBase::ECString text160;
+};
+
+namespace GraphicsStructures {
+}
+
+class Transformable {
+public:
+    void TransformPositionInPlace(float* matrix);
+};
+
+inline Math::CollisionObject::~CollisionObject() {}
+__forceinline Math::Sphere::~Sphere() {}
+__forceinline Math::Sphere::Sphere(const void* point, const void* r) : center() {
+    const float* xyz = (const float*)point;
+    center.x = xyz[0];
+    center.y = xyz[1];
+    center.z = xyz[2];
+    radius = *(const float*)r;
+}
+
+struct LocalBounds {
+    int words[sizeof(Math::AABB) / sizeof(int)];
+    __forceinline LocalBounds() { ((Math::AABB*)words)->Math::AABB::AABB(); }
+    __forceinline ~LocalBounds() { ((Math::AABB*)words)->Math::AABB::~AABB(); }
+};
+
+struct __declspec(align(16)) LocalSphere {
+    int words[sizeof(Math::Sphere) / sizeof(int)];
+    __forceinline LocalSphere() { ((Math::Sphere*)words)->Math::Sphere::Sphere(); }
+    __forceinline ~LocalSphere() { ((Math::Sphere*)words)->Math::Sphere::~Sphere(); }
+};
+
+struct __declspec(align(16)) BoundsStorage {
+    int storage[sizeof(Math::AABB) / sizeof(int)];
+    __forceinline BoundsStorage() { ((Math::AABB*)storage)->Math::AABB::AABB(); }
+    __forceinline ~BoundsStorage() { ((Math::AABB*)storage)->Math::AABB::~AABB(); }
+};
+
+static __forceinline float GetRadius(const Math::Sphere& sphere) { return sphere.radius; }
+static __forceinline const float* RadiusAddress(const float& radius) { return &radius; }
+
+struct MaterialSemanticName {
+    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
+    __forceinline MaterialSemanticName(const wchar_t* text) {
+        ((ECBase::ECString*)storage)->ECBase::ECString::ECString(text);
+    }
+    __forceinline ~MaterialSemanticName() {
+        ((ECBase::ECString*)storage)->ECBase::ECString::~ECString();
+    }
+    __forceinline operator const ECBase::ECString&() const {
+        return *(const ECBase::ECString*)storage;
+    }
+};
+
+// FUNCTION: 0x00559D60
+void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void* name)
+{
+    materialInstance->ApplyLightmapTexture((const wchar_t *)(name));
+}
+
+// From src/Rendering/0x00559D70_GraphicsStructures_ObjectNodeMesh_SetLightmapOffsetAndScale.cpp
+// FUNCTION: 0x00559D70
+void GraphicsStructures::ObjectNodeMesh::SetLightmapOffsetAndScale(const Math::VectorUA4f* offsetScale)
+{
+    materialInstance->SetLightmapOffsetAndScale(const_cast<Math::VectorUA4f*>(offsetScale));
+}
+
+// From src/Rendering/0x00559E10_GraphicsStructures_ObjectNodeMesh_SetColor.cpp
+// FUNCTION: 0x00559E10
+bool GraphicsStructures::ObjectNodeMesh::SetColor(void* value)
+{
+    Graphics::MaterialObjectInstance* m = (Graphics::MaterialObjectInstance*)GetMaterialInstance();
+    if (m != 0) {
+        m->SetParameter(L"color", *(const Math::VectorUA4f*)value, false);
+    }
+    return true;
+}
 
 // From src/Rendering/0x00559EA0_GraphicsStructures_ObjectNodeMesh_GetBoundingSphere.cpp
 // FUNCTION: 0x00559EA0
@@ -38,6 +136,87 @@ void GraphicsStructures::ObjectNodeMesh::GetMemoryFootprint(int *a, int *b)
     *pb += (int)b;
 }
 
+// From src/Rendering/0x0055A050_GraphicsStructures_ObjectNodeMesh_CreateMaterialInstance.cpp
+// FUNCTION: 0x0055A050
+void GraphicsStructures::ObjectNodeMesh::CreateMaterialInstance(const ECBase::ECString* materialName)
+{
+    Graphics::MaterialObjectManager* mgr = Graphics::MaterialObjectManager::Get();
+    if (materialInstance != 0) {
+        delete materialInstance;
+    }
+    Graphics::MaterialObjectInstance* inst = static_cast<Graphics::MaterialObjectInstance*>(mgr->CreateInstance(const_cast<ECBase::ECString*>(materialName)));
+    materialInstance = inst;
+    if (inst != 0) {
+        static unsigned long long s_terrainCategory = Graphics::ParseMaterialCategory(L"terrain");
+        static unsigned long long s_waterCategory = Graphics::ParseMaterialCategory(L"water");
+        static unsigned long long s_vistaCategory = Graphics::ParseMaterialCategory(L"vista");
+        static unsigned long long s_characterCategory = Graphics::ParseMaterialCategories(L"character");
+        static unsigned long long s_propCategory = Graphics::ParseMaterialCategories(L"prop");
+
+        if ((materialInstance->GetCategories() & s_terrainCategory) != 0) {
+            owner->SetFlagBits(0x400);
+        }
+        if ((materialInstance->GetCategories() & s_waterCategory) != 0) {
+            owner->SetFlagBits(0x40000);
+        }
+        if ((materialInstance->GetCategories() & s_vistaCategory) != 0) {
+            owner->SetFlagBits(0x800);
+        }
+        if ((materialInstance->GetCategories() & s_characterCategory) != 0) {
+            owner->SetFlagBits(0x100);
+            Graphics::IRenderableNode* r = static_cast<Graphics::IRenderableNode*>(this);
+            unsigned int old = r->flags;
+            r->flags = old | 0x4000;
+            if ((old | 0x4000) != old) {
+                r->SyncUmbraProperties(old);
+            }
+        }
+        if ((materialInstance->GetCategories() & s_propCategory) != 0) {
+            owner->SetFlagBits(0x10000);
+        }
+        void* found;
+        {
+            MaterialSemanticName name(L"PSSM");
+            found = static_cast<Graphics::MaterialObjectInstance*>(GetMaterialInstance())->FindSemantic(name);
+        }
+        if (found != 0) {
+            Graphics::IRenderableNode* r = static_cast<Graphics::IRenderableNode*>(this);
+            unsigned int old = r->flags;
+            r->flags = old & 0xfffdffff;
+            if ((old & 0xfffdffff) != old) {
+                r->SyncUmbraProperties(old);
+            }
+        }
+    }
+}
+
+// From src/Rendering/0x0055A360_GraphicsStructures_ObjectNodeMesh_GetMeshName.cpp
+// FUNCTION: 0x0055A360
+ECBase::ECString* GraphicsStructures::ObjectNodeMesh::GetMeshName()
+{
+    return &static_cast<ObjectNodeMeshBlueprint*>(blueprint)->name130;
+}
+
+// From src/Rendering/0x0055A370_GraphicsStructures_ObjectNodeMesh_GetMeshChunkFlag_0x1D0.cpp
+// FUNCTION: 0x0055A370
+unsigned char GraphicsStructures::ObjectNodeMesh::GetMeshChunkFlag_0x1D0()
+{
+    MeshChunk* p = static_cast<ObjectNodeMeshBlueprint*>(blueprint)->boundingShape;
+    if (p == 0)
+        return 0;
+    return p->hasBounds;
+}
+
+// From src/Rendering/0x0055A390_GraphicsStructures_ObjectNodeMesh_GetBounds.cpp
+// FUNCTION: 0x0055A390
+void GraphicsStructures::ObjectNodeMesh::GetBounds(void* sphere, void* aabb)
+{
+    MeshChunk* c = static_cast<ObjectNodeMeshBlueprint*>(blueprint)->boundingShape;
+    if (c != 0) {
+        c->GetBounds(sphere, aabb);
+    }
+}
+
 // From src/Rendering/0x0055A3B0_GraphicsStructures_ObjectNodeMesh_UnlockVertexBuffer.cpp
 // FUNCTION: 0x0055A3B0
 void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
@@ -57,6 +236,240 @@ void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
     int v = *(int*)((char*)((Stub*)((ObjectBlueprint*)((Stub*)owner->slot43())->GetDword_0x0())->GetMesh(index))->GetDword_0x0() + 0x30);
     D3DDriver::D3DGraphicsDriverManager* m = D3DDriver::D3DGraphicsDriverManager::Get();
     m->GetCurrentDriver()->UnlockBuffer((void*)v);
+}
+
+// From src/Rendering/0x0055A450_GraphicsStructures_ObjectNodeMesh_UpdateWorldTransform.cpp
+// FUNCTION: 0x0055A450
+void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void* a, void* b, void* c)
+{
+    ObjectNode::UpdateWorldTransform(a, b, c);
+    if (baked) return;
+    LocalSphere sphereStorage;
+    Math::Sphere& sphere = *(Math::Sphere*)sphereStorage.words;
+    LocalBounds box;
+    __declspec(align(16)) Math::Matrix4x4f::Row result = {0, 0, 0, 1};
+    GetBounds(&sphere, &box);
+    float* matrix = static_cast<Graphics::IRenderableNode*>(this)->GetWorldMatrix();
+    __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x, sphere.center.y, sphere.center.z, 1};
+    __declspec(align(16)) Math::Matrix4x4f::Row output;
+    float* p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
+    if (&result.x != p) result = *(Math::Matrix4x4f::Row*)p;
+    struct ProjectedVec3 { float x, y, z; };
+    struct { ProjectedVec3 xyz; float padding; } projected;
+    ProjectedVec3& center = projected.xyz;
+    float inv = result.w != 0 ? 1.0f / result.w : 1.0f;
+    Math::Sphere* oldSphere = boundSphere;
+    center.x = inv * result.x;
+    center.y = (volatile float&)result.y * inv;
+    center.z = inv * result.z;
+    if (oldSphere) {
+        oldSphere->Set((const __m128*)&center, RadiusAddress(GetRadius(sphere)));
+    } else {
+        boundSphere = new Math::Sphere(&center, RadiusAddress(GetRadius(sphere)));
+    }
+    Umbra::Object* obj;
+    if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = *reinterpret_cast<Umbra::Object**>(umbraBlock))) {
+        struct MatrixStorage { float m[16]; } mStorage, transStorage;
+        Math::Matrix4x4f& m = *(Math::Matrix4x4f*)&mStorage;
+        m = *(Math::Matrix4x4f*)static_cast<Graphics::IRenderableNode*>(this)->GetWorldMatrix();
+        Math::Matrix4x4f* t = m.Transpose((Math::Matrix4x4f*)&transStorage);
+        struct Copy { int v[16]; };
+        Copy values = *(Copy*)t;
+        obj->setObjectToCellMatrix((float*)&values);
+    }
+}
+
+// From src/Rendering/0x0055A6D0_GraphicsStructures_ObjectNodeMesh_GetWorldBoundingSphere.cpp
+// FUNCTION: 0x0055A6D0
+unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::Sphere* sphere)
+{
+    if (boundSphere) {
+        *sphere = *boundSphere;
+    } else {
+        BoundsStorage aabb;
+        GetBounds(sphere, &aabb);
+        Graphics::IRenderableNode* render = reinterpret_cast<Graphics::IRenderableNode*>((char*)this + 0x180);
+        float* matrix = render->GetWorldMatrix();
+        reinterpret_cast<Transformable*>(sphere)->TransformPositionInPlace(matrix);
+    }
+    return 1;
+}
+
+// From src/Rendering/0x0055A7C0_GraphicsStructures_ObjectNodeMesh_MergeVertexDeclarations.cpp
+// FUNCTION: 0x0055A7C0
+void* __stdcall GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStructures::VertexElement* declA, GraphicsStructures::VertexElement* declB)
+{
+    int countA = GraphicsStructures::CountVertexElements(declA);
+    int countB = GraphicsStructures::CountVertexElements(declB);
+    int total = countA + countB - 1;
+    int usageIndex = 0;
+    GraphicsStructures::VertexElement* out = new GraphicsStructures::VertexElement[total];
+    int limitA = countA - 1;
+    if (limitA > 0) {
+        GraphicsStructures::VertexElement* dst = out;
+        for (int i = 0; i < limitA; ++i) {
+            *dst = *declA;
+            if (dst->usage == 5) {
+                dst->usageIndex = usageIndex++;
+            }
+            ++declA;
+            ++dst;
+        }
+    }
+    if (limitA < total - 1) {
+        GraphicsStructures::VertexElement* dst = out + limitA;
+        for (int i = limitA; i < total - 1; ++i) {
+            *dst = *declB;
+            if (dst->usage == 5) {
+                dst->usageIndex = usageIndex++;
+            }
+            ++declB;
+            dst->stream = 1;
+            ++dst;
+        }
+    }
+    out[total - 1].stream = -1;
+    return out;
+}
+
+// From src/Rendering/0x0055A900_GraphicsStructures_ObjectNodeMesh_CollectResourceFootprint.cpp
+// FUNCTION: 0x0055A900
+void GraphicsStructures::ObjectNodeMesh::CollectResourceFootprint(void* visitor)
+{
+    unsigned saved = *(unsigned*)((char*)visitor + 0x24);
+    if (baked != 0) {
+        *(unsigned*)((char*)visitor + 0x24) = saved | 1;
+    }
+    ObjectNode::CollectResourceFootprint(visitor);
+    if (sp1C0.target != 0) {
+        void* obj = sp1C0.Get();
+        (*(void (__thiscall**)(void*, void*))(*(char**)obj + 0x10))(obj, visitor);
+    }
+    if (ptr1B8 != 0) {
+        (*(void (__thiscall**)(void*, void*))(*(char**)ptr1B8 + 0x14))(ptr1B8, visitor);
+    }
+    *(unsigned*)((char*)visitor + 0x24) = saved;
+}
+
+// From src/Rendering/0x0055A970_GraphicsStructures_ObjectNodeMesh_SetTintColor.cpp
+// FUNCTION: 0x0055A970
+bool GraphicsStructures::ObjectNodeMesh::SetTintColor(void* tintPtr)
+{
+    float* tint = (float*)tintPtr;
+    static ECBase::ECString s_tintColorName(L"mml_vTintColor");
+    if (tint[0] >= 1.0f) {
+        tint[0] = 0.98f;
+    }
+    if (tint[1] >= 1.0f) {
+        tint[1] = 0.98f;
+    }
+    if (tint[2] >= 1.0f) {
+        tint[2] = 0.98f;
+    }
+    if (materialInstance != 0) {
+        materialInstance->SetParameter(&s_tintColorName, tint, 0);
+        return true;
+    }
+    return false;
+}
+
+// From src/Rendering/0x0055AA50_GraphicsStructures_ObjectNodeMesh_SetFlagBit4.cpp
+// FUNCTION: 0x0055AA50
+void GraphicsStructures::ObjectNodeMesh::SetFlagBit4(unsigned char on)
+{
+    if (on) {
+        unsigned int oldFlags = flags;
+        unsigned int value = flags | 4u;
+        flags = value;
+        if (value != oldFlags) {
+            SyncUmbraProperties(oldFlags);
+        }
+    } else {
+        unsigned int oldFlags = flags;
+        unsigned int value = flags & ~4u;
+        flags = value;
+        if (value != oldFlags) {
+            SyncUmbraProperties(oldFlags);
+        }
+    }
+}
+
+// FUNCTION: 0x0055AB10
+void GraphicsStructures::ObjectNodeMesh::ApplyTextureVariant()
+{
+    if (materialInstance != 0) {
+        TextureSource* src = (TextureSource *)(owner);
+        unsigned int n = src->text160.size();
+        TextureOwner* owner = (TextureOwner *)(blueprint);
+        if (n == 0) {
+            materialInstance->ApplyDeclaredTextures(g_emptyString);
+            return;
+        }
+        if (n > 0) {
+            if (owner->text130.size() > 0) {
+                const ECBase::ECString& right = owner->text130;
+                const ECBase::ECString& left = src->text160;
+                materialInstance->ApplyDeclaredTextures(left + right);
+            }
+        }
+    }
+}
+
+// From src/Rendering/0x0055AD80_GraphicsStructures_ObjectNodeMesh_BakeWorldPlacement.cpp
+// FUNCTION: 0x0055AD80
+void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
+{
+    Math::Sphere sphere;
+    Math::Sphere* sph = &sphere;
+    Math::AABB box;
+    struct V { float x, y, z, w; };
+    V res;
+    V out;
+    V v;
+    res.x = 0.0f;
+    res.y = 0.0f;
+    res.z = 0.0f;
+    res.w = 1.0f;
+
+    this->GetBounds(sph, &box);
+    float* m = static_cast<Graphics::IRenderableNode*>(this)->GetWorldMatrix();
+    v.x = sph->center.x;
+    v.y = sph->center.y;
+    v.z = sph->center.z;
+    v.w = 1.0f;
+    float* p = Math::Matrix4x4f::MultiplyVector4(&out.x, m, &v.x);
+    if (&res.x != p) { res = *(V*)p; }
+    float inv;
+    if (res.w != 0.0f) {
+        inv = 1.0f / res.w;
+    } else {
+        inv = 1.0f;
+    }
+    Math::Sphere* oldSphere = boundSphere;
+    v.x = inv * res.x;
+    v.y = (volatile float&)res.y * inv;
+    v.z = inv * res.z;
+
+    if (oldSphere != 0) {
+        delete oldSphere;
+        boundSphere = 0;
+    }
+    void* mem = ::operator new(0x30);
+    Math::Sphere* ns;
+    if (mem != 0) {
+        ns = (Math::Sphere*)mem;
+        float radius = sph->radius;
+        ns->Math::Sphere::Sphere(&v, &radius);
+    } else {
+        ns = 0;
+    }
+    boundSphere = ns;
+
+    int count = (int)children.InlineSize();
+    for (int i = 0; i < count; ++i) {
+        children[i]->BakeWorldPlacement();
+    }
+    baked = 1;
 }
 
 // From src/Rendering/0x0055B280_GraphicsStructures_ObjectNodeMesh_ObjectNodeMesh.cpp
@@ -83,4 +496,49 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         GraphicsStructuresManager::Get()->ReleaseLightState(ls);
     }
     lightState1BC = 0;
+}
+
+// From src/Rendering/0x0055BA50_GraphicsStructures_ObjectNodeMesh_LockVertexBuffer.cpp
+// FUNCTION: 0x0055BA50
+void* GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(void** decl, unsigned int* byte_size)
+{
+    ObjectNodeMeshBlueprint* bp = static_cast<ObjectNodeMeshBlueprint*>(blueprint);
+    void** d = decl;
+    MeshChunk* chunk = bp->boundingShape;
+    if (d != 0) {
+        *d = chunk->vertexElements;
+    }
+    unsigned int index = bp->unk154;
+    Multithreading::SynchSafePointer<Mesh> sp(*owner->slot43()->Get()->GetMesh(index));
+    if (byte_size) {
+        *byte_size = sp.Get()->unk48[0];
+    }
+    void* buf = sp.Get()->deviceBuffer0;
+    D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+    return mgr->GetCurrentDriver()->LockBuffer(buf, 0, 0, 0);
+}
+
+// From src/Rendering/0x0055BB30_GraphicsStructures_ObjectNodeMesh_LockIndexBuffer.cpp
+// FUNCTION: 0x0055BB30
+void* GraphicsStructures::ObjectNodeMesh::LockIndexBuffer(unsigned int* a, unsigned int* byte_size)
+{
+    ObjectNodeMeshBlueprint* bp = static_cast<ObjectNodeMeshBlueprint*>(blueprint);
+    unsigned int index = bp->unk154;
+    Multithreading::SynchSafePointer<Mesh> mesh(*owner->slot43()->Get()->GetMesh(index));
+    if (byte_size != 0) {
+        *byte_size = mesh.Get()->unk48[1];
+    }
+    if (a != 0) {
+        *a = mesh.Get()->unk34;
+    }
+    void* handle = mesh.Get()->deviceBuffer1;
+    D3DDriver::D3DGraphicsDriverManager* mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+    return mgr->GetCurrentDriver()->LockBuffer(handle, 0, 0, 1);
+}
+
+// From src/Rendering/0x0057CB20_GraphicsStructures_ObjectNodeMesh_Construct.cpp
+// FUNCTION: 0x0057CB20
+void* GraphicsStructures::ObjectNodeMesh::Construct(void* where, void* owner, void* blueprint)
+{
+    return new (where) ObjectNodeMesh(owner, blueprint);
 }

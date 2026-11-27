@@ -24,10 +24,13 @@ public:
     void BuildShadowMatrices();                        // 0x004523B0
     void AddSphere(float* center, float radius);       // 0x00452570
     unsigned char SetUpLightCamera(void* arg);         // 0x00452F90
+    void FitProjection(float* params);                 // 0x00453240
     void ComputeLightSpaceBounds();                    // 0x004534A0
     void BuildLightSpaceHull();                        // 0x00453680
     void BeginFrame(void* camera);                     // 0x00453710
     bool SetCellAndCamera(void* cell, void* camera);   // 0x00453E20
+
+    static float s_boundsSmoothing;                    // 0x00BF2088
 
     Math::Matrix4x4f projection;            // +0x000
     Math::Matrix4x4f projectionView;        // +0x040

@@ -1,4 +1,6 @@
 #pragma once
+#ifndef DAO_ECBASE_ECSTRING_H
+#define DAO_ECBASE_ECSTRING_H
 
 #include "ECMemory/StringAllocator.h"
 #include <string>
@@ -122,6 +124,7 @@ public:
         if (i > GetLength()) return 0;
         return (*this)[i];
     }
+    wchar_t& _Ptr_at_clamped(unsigned int offset);                                  // 0x00403E00
     static int __stdcall HasExtensionOfThree(const ECString* self);                 // 0x004CA910
     static void __cdecl AssignInt(int, ECString*);                                  // 0x006BF9F0
 };
@@ -141,3 +144,4 @@ template<> basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator
 
 // Attribute<ECString> spacing proves a 0x1C-byte value with no extra fields.
 typedef char ECString_size_must_be_0x1C[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
+#endif // DAO_ECBASE_ECSTRING_H

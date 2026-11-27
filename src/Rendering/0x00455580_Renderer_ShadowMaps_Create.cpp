@@ -1,23 +1,11 @@
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <math.h>
 
 #include <Graphics/GraphicsCapabilitiesDriver.h>
 #include "Renderer/FrameBufferEffects.h"  // verified class header (tools/adopt.py)
 #include "Renderer/IPartitionUmbraCommander.h"  // verified class header (tools/adopt.py)
 
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual Graphics::GraphicsDriver* GetCurrentDriver();
-    static D3DGraphicsDriverManager* Get();
-};
-}
+
 
 namespace Renderer {
 

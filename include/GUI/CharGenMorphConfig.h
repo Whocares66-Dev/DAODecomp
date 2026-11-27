@@ -23,15 +23,16 @@ public:
     ~CharGenMorphConfig();                                                           // 0x007FFC10
     static CharGenMorphConfig* __cdecl Get();                                        // 0x008042D0
     bool Load(void* resourceName);                                                   // 0x00802290
+    void HandleElement(const wchar_t* name, const KeywordEntry* atts, int count);    // 0x00800B20
     void HandleEndElement(void* name);                                               // 0x007FF990
     static void __cdecl StartElementCallback(void* userData, const char* name, const char** atts);  // 0x00802260
     static void __cdecl EndElementCallback(void* userData, void* name);              // 0x007FFA60
     static int __cdecl LookupKeyword(const KeywordEntry* entries, int count, const wchar_t* key);  // 0x007FFD70
 
-    ECBase::ECDynArray<void*> ptrs0;                         // +0x00
+    ECBase::ECDynArray<unsigned int> ptrs0;                  // +0x00
     ECBase::ECDynArray<ECBase::ECString> headPresets[6];     // +0x10
     ECBase::ECDynArray<ECBase::ECString> list70[6];          // +0x70
-    ECBase::ECDynArray<void*> listD0[6];                     // +0xD0
+    ECBase::ECDynArray<unsigned int> listD0[6];              // +0xD0
     ECBase::ECDynArray<ECBase::ECString> beards[6];          // +0x130
     ECBase::ECDynArray<ECBase::ECString> hairColors;         // +0x190
     ECBase::ECDynArray<ECBase::ECString> skinTones;          // +0x1A0

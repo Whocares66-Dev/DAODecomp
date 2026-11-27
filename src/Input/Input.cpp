@@ -1,20 +1,23 @@
 #include "Input.h"
-#include "InputModeGroup.h" // verified class header (tools/adopt.py)
+#include "InputModeGroup.h"
 #include <windows.h>
 #include "InputModes.h"
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWordLegacyTypes.h"
-#include "InputWord.h" // verified class header (tools/adopt.py)
+#include "InputWord.h"
 #include "Stub.h"
 #include "InputMapper.h"
+#include "ECBase/ECString.h"
+#include "CClientOptions.h"
 
 Input* g_input;
 
-// out of line in the exe (0x00698C30)
-namespace std
-{
+namespace std {
 template <> void list<unsigned int>::push_back(const unsigned int&);
 }
+
+
+extern CClientOptions* g_ClientOptions;
 
 // From src/Input/0x006DC880_Input_AllowModes.cpp
 // FUNCTION: 0x006DC880
@@ -58,6 +61,14 @@ void Input::SetPerformActionKeys()
     }
 }
 
+// FUNCTION: 0x006EA970
+void Input::SaveKeyBindings()
+{
+    if (s_actionsRegistered) {
+        Eclipse::GroupedInputMappings::Get()->SaveToConfig(g_ClientOptions->str550 + L"KeyBindings.ini");
+    }
+}
+
 // From src/Input/0x00891170_Input_Bind.cpp
 // FUNCTION: 0x00891170
 void Input::Bind(int* key, int input)
@@ -82,27 +93,6 @@ Input* Input::Get()
     return g_input;
 }
 
-// From src/Input/0x00892820_Input_AddMapperEntry.cpp
-// FUNCTION: 0x00892820
-void __stdcall Input::AddMapperEntry(unsigned int* key, unsigned int* state, void* text, unsigned char* flag)
-{
-    InputMapper::Get()->AddEntry(key, state, (ECBase::ECString*)(text), (bool*)(flag));
-}
-
-// From src/Input/0x008937D0_Input_AddBinding.cpp
-// FUNCTION: 0x008937D0
-void __stdcall Input::AddBinding(int* key, int* input)
-{
-    Get()->AppendBinding(key, input);
-}
-
-// From src/Input/0x008937F0_Input_AddBindingPair.cpp
-// FUNCTION: 0x008937F0
-void __stdcall Input::AddBindingPair(int* key1, int* key2, int* input)
-{
-    Get()->AppendBindingPair(key1, key2, input);
-}
-
 // From src/Input/0x00892210_Input_AppendBinding.cpp
 // FUNCTION: 0x00892210
 int Input::AppendBinding(int* key, int* input)
@@ -122,4 +112,25 @@ int Input::AppendBindingPair(int* key1, int* key2, int* input)
     key2 = (int*)(bindings.InlineSize() - 1);
     map[*input].push_back(*(unsigned int*)&key2);
     return bindings.InlineSize() - 1;
+}
+
+// From src/Input/0x00892820_Input_AddMapperEntry.cpp
+// FUNCTION: 0x00892820
+void __stdcall Input::AddMapperEntry(unsigned int* key, unsigned int* state, void* text, unsigned char* flag)
+{
+    InputMapper::Get()->AddEntry(key, state, (ECBase::ECString*)(text), (bool*)(flag));
+}
+
+// From src/Input/0x008937D0_Input_AddBinding.cpp
+// FUNCTION: 0x008937D0
+void __stdcall Input::AddBinding(int* key, int* input)
+{
+    Get()->AppendBinding(key, input);
+}
+
+// From src/Input/0x008937F0_Input_AddBindingPair.cpp
+// FUNCTION: 0x008937F0
+void __stdcall Input::AddBindingPair(int* key1, int* key2, int* input)
+{
+    Get()->AppendBindingPair(key1, key2, input);
 }

@@ -1,4 +1,5 @@
-#include <intrin.h>
+#include "Fesl/FeslDate.h"
+#include "dao_vc8_intrin.h"
 #include <string.h>
 
 // The four unnamed base/derived pairs have no RTTI names. Their deleting
@@ -39,18 +40,6 @@ void* __stdcall FUN_0041CE80(unsigned size, int unused);
 namespace Physics { struct MemoryReadStream { void vfunction8(const void*) throw(); __forceinline MemoryReadStream() { vfunction8("EASTL list"); } __forceinline MemoryReadStream(const MemoryReadStream& other) { vfunction8(&other); } }; }
 
 namespace Fesl {
-class FeslDate {
-public:
-    __forceinline virtual ~FeslDate() throw() {}
-    virtual int vf04(const char* text);
-    virtual void vf08();
-    virtual void vf0C(char* buffer, unsigned int size);
-    virtual bool vf10(const FeslDate& other) const;
-    virtual bool vf14(const FeslDate& other) const;
-    virtual bool vf18(const FeslDate& other) const;
-    unsigned char unk4, unk5;
-    unsigned short unk6;
-};
 
 class FeslDateTime : public FeslDate {
 public:

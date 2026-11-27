@@ -1,6 +1,7 @@
 #include "Offer.h"
 #include <string>
 #include "ECBase/ECString.h"
+#include <windows.h>
 
 template<> std::basic_string<wchar_t>::basic_string();
 
@@ -9,7 +10,6 @@ template<> std::basic_string<wchar_t>::basic_string(const std::basic_string<wcha
 template<> std::basic_string<wchar_t>::~basic_string();
 
 template<> std::basic_string<wchar_t>& std::basic_string<wchar_t>::operator=(const std::basic_string<wchar_t>&);
-
 
 // From src/Online/0x00497360_Offer_Offer.cpp
 // FUNCTION: 0x00497360
@@ -70,4 +70,27 @@ Offer& Offer::operator=(const Offer& other)
     unk172 = other.unk172;
     unk173 = other.unk173;
     return *this;
+}
+
+// FUNCTION: 0x00498830
+void Offer::MarkStaleIfOlderThanADay()
+{
+    SYSTEMTIME now;
+    SYSTEMTIME date;
+    double nowVariant;
+    double dateVariant;
+    int r;
+
+    unk173 = 0;
+    GetSystemTime(&now);
+    if (ParseDate(&date)) {
+        SystemTimeToVariantTime(&now, &nowVariant);
+        SystemTimeToVariantTime(&date, &dateVariant);
+        if (nowVariant - dateVariant > 1.0) {
+            r = 1;
+        } else {
+            r = 0;
+        }
+        unk173 = r;
+    }
 }

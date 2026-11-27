@@ -10,8 +10,11 @@ namespace Math { class VectorUA4f; }
 namespace ECBase { class ECString; }
 
 namespace GraphicsStructures {
+class VertexElement;
+
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh {
 public:
+    ObjectNodeMesh(void* owner, void* blueprint);                 // 0x0055B860
     virtual ~ObjectNodeMesh();                                    // 0x0055B280
     virtual void UpdateWorldTransform(void*, void*, void*);       // 0x0055A450
     virtual bool ApplyMorph(void*, int, int);
@@ -35,10 +38,13 @@ public:
     virtual void SetFlagBit4(unsigned char);                      // 0x0055AA50
     virtual void* GetBoundingSphere();                            // 0x00559EA0
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere*);  // 0x0055A6D0
-    virtual int GetMeshChunkFlag_0x1D0();                               // slot 33, 0x0055A370
-    virtual void* GetBounds();                                    // slot 34, 0x0055A390
+    virtual unsigned char GetMeshChunkFlag_0x1D0();                     // slot 33, 0x0055A370
+    virtual void GetBounds(void* sphere, void* aabb);             // slot 34, 0x0055A390
     virtual unsigned char GetByte1C9();                           // slot 35, 0x0055B460
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
+    static void* Construct(void* where, void* owner, void* blueprint);  // 0x0057CB20
+    static void* __stdcall MergeVertexDeclarations(VertexElement* declA, VertexElement* declB);  // 0x0055A7C0
+    void CreateMaterialInstance(const ECBase::ECString* name);    // 0x0055A050
     void ApplyTextureVariant();                                   // 0x0055AB10 (no arguments, plain ret; Object::SetTextureVariant 0x005459E0 calls it per mesh node)
 
     void OverrideTextures(void* textures);                        // 0x00559D60 (forwards to the material instance at +0x150)
@@ -47,10 +53,12 @@ public:
 
     int ptr1B0;                                // +0x1B0 (deferred-deleted by ~ObjectNodeMesh)
     unsigned short word1B4;                    // +0x1B4
-    char pad1B6[0x1BC - 0x1B6];
+    unsigned short word1B6;                    // +0x1B6 (frame stamp in UpdateBonePalette 0x0055B180; zeroed in ctor 0x0055B860)
+    void* ptr1B8;                              // +0x1B8 (visited in CollectResourceFootprint 0x0055A900; zeroed in ctor)
     void* lightState1BC;                       // +0x1BC (released through GraphicsStructuresManager::ReleaseLightState)
     Multithreading::SynchSafePointer<void> sp1C0;  // +0x1C0 (released by the destructor: 0x00538F30)
-    unsigned char pad1C8;
+    unsigned char byte1C8;                     // +0x1C8 (ctor 0x0055B860 stores blueprint slot 41)
     bool byte1C9;                              // +0x1C9 (SetEnvModelCutAwayOverride 0x00546650, GetByte1C9 0x0055B460)
+    unsigned char byte1CA;                     // +0x1CA (ctor 0x0055B860 stores blueprint slot 43; GetByte1CA 0x0055B470)
 };
 }

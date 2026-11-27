@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
-class GMemory { public: static void __stdcall Free(void*); };
 struct RefData { unsigned size; int unk4; LONG refs; char data[1]; };
 struct RefObj { int unk0, unk4, unk8, refs; void FUN_009802B0(); __forceinline void Release() { --refs; if (refs == 0) FUN_009802B0(); } };
 class GASEnvironment;

@@ -1,4 +1,4 @@
-class GMatrix2D { public: float M[2][3]; };
+#include "gfx/GMatrix2D.h"
 struct FUN_00982E20 { bool Test(int); };
 struct FUN_00982E40 { void Run(int,int,int); };
 struct FUN_00983430 { char* Run(unsigned); };
@@ -17,7 +17,7 @@ void GASMatrixProto::translate(void* p) {
    float y = ((FUN_00983A20*)((FUN_00983430*)p)->Run(1))->Run(((int*)p)[6]);
    GMatrix2D m;
    self->Run(&m, ((int*)p)[6]);
-   m.M[0][2] += x; m.M[1][2] += y;
+   m.M_[0][2] += x; m.M_[1][2] += y;
    ((FUN_009C4DF0*)self)->Run(((int*)p)[6], &m);
   }
  }

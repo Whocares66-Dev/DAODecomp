@@ -1,10 +1,7 @@
 #include "GUI/GUIAchievementUnlocked.h"
-#pragma warning(disable: 4716)
-#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-#include "Resources.h"  // verified class header (tools/adopt.py)
-#undef GetClassInfo
-#undef RegisterClass
+#include "SmartData/IAttribute.h"
+#include "ECBase/ECString.h"
+#include "Resources.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "GUI/GUIScene.h"
@@ -13,6 +10,13 @@
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+#include "SmartData/TokenManager.h"
+
+#pragma warning(disable: 4716)
+
+#undef GetClassInfo
+
+#undef RegisterClass
 
 extern unsigned int DAT_00AF0468;
 
@@ -28,13 +32,16 @@ public:
 };
 }
 
+
 namespace Stand {
 class Sec8 { public: virtual void OnNotify(void* m); int pad[(0x14 - 4) / 4]; };
 }
 
+
 namespace Stand {
 class Sec1C { public: virtual void OnNotifierDestroyed(void* a); };
 }
+
 
 namespace Stand {
 class Sec20 { public: virtual ~Sec20(); int pad[(0xA0 - 4) / 4]; };
@@ -69,6 +76,26 @@ void GUI::GUIAchievementUnlocked::SetAchievement(const ECBase::ECString& name, c
         attr138.Set(d);
         iconRes = Resources::FindNoWait(attr110.GetValueAddress(), DAT_00AF0468);
     }
+}
+
+// FUNCTION: 0x007075E0
+GUI::GUIAchievementUnlocked::GUIAchievementUnlocked(const ECBase::ECString& title, const ECBase::ECString& text, const ECBase::ECString& icon, float displayTime)
+    : GUIScene(L"GUIAchievementUnlocked", L"GUIAchievementUnlocked", 7, 2, 0),
+      attr0C0(),
+      attr0E8(),
+      attr110(),
+      attr138(0.0f)
+{
+    loaded = false;
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIAchievementUnlocked", this);
+    attr0C0.Set(title);
+    attr0E8.Set(text);
+    attr110.Set(icon.ToLowerAscii() + L".dds");
+    attr138.Set(displayTime);
+    AddNamedMember(L"Title", &attr0C0);
+    AddNamedMember(L"Text", &attr0E8);
+    AddNamedMember(L"Icon", &attr110);
+    AddNamedMember(L"DisplayTime", &attr138);
 }
 
 // From src/GUI/0x00707A20_GUI_GUIAchievementUnlocked_GetClassInfo.cpp

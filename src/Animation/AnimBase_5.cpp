@@ -27,10 +27,7 @@ __forceinline ListRef ReadList(StructReader& sr, Field* fld) {
 }
 }
 
-template<class K, class V> class Map : public std::map<K, V> {
-public:
-    __declspec(noalias) V& FindValue(const K& key);
-};
+#include "Map.h"
 
 namespace AnimBase {
     typedef Map<int, ClipEventsEntry*> ClipEventMap;
@@ -76,7 +73,7 @@ bool __stdcall AnimBase::CacheClipEvents(ClipEventMap* cache, const ECBase::ECSt
         if (entry != 0) {
             if (entry->resource.resource != 0) {
                 std::pair<const int, ClipEventsEntry*> item(id, entry);
-                ok = cache->insert(item).second;
+                ok = cache->entries.insert(item).second;
             } else {
                 delete entry;
             }

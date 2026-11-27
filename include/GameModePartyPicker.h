@@ -81,6 +81,7 @@ public:
     void RegisterHandler_UnselectPartyMemberMessage();  // 0x00767B60
     void SelectEntry(StageEntry* entry);  // 0x00766040
     void SetOpeningPoses();  // 0x00766AB0
+    void SetStageCamera();  // 0x007672C0
 
     void* stageScene;  // +0x84
     ECBase::ECDynArray<StageEntry> entries;  // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd +0x90)

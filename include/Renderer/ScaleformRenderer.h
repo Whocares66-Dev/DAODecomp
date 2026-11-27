@@ -8,9 +8,10 @@
 #include "gfx/GAtomic.h"
 #include "gfx/GMatrix2D.h"
 #include "Renderer/GDynamicVertexStream.h"
+#include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
 
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics { class GraphicsDriver; class MaterialShader; }
 
 namespace Renderer {
 class ScaleformRenderer : public GRenderer {
@@ -19,9 +20,9 @@ public:
     // constructor 0x00A217F0, which builds a SynchSafePointer from null, and the destructor 0x00A216B0 releases it).
     class ShaderRecord {
     public:
-        ShaderRecord() throw();     // 0x00A217F0
-        ~ShaderRecord() throw();    // 0x00A216B0
-        char handle[8];             // +0x00 SynchSafePointer
+        ShaderRecord();             // 0x00A217F0
+        ~ShaderRecord() {}          // 0x00A216B0
+        Multithreading::SynchSafePointer<Graphics::MaterialShader> handle;  // +0x00
         void* shader;               // +0x08
         int unkC;                   // +0x0C
         int unk10;                  // +0x10
@@ -29,12 +30,8 @@ public:
         int texture1;               // +0x18
     };
 
-    struct VertexShaderRecord {
-        char handle[8];             // +0x00 SynchSafePointer
-        void* shader;               // +0x08
-        int unkC;                   // +0x0C
-        int row0[2];                // +0x10
-        int row1[2];                // +0x18
+    struct VertexShaderRecord : public ShaderRecord {
+        int unk1C;                  // +0x1C
     };
 
     // A fill style, 0x78 bytes (the constructor's loop `add ebp,0x78` over two of them, from 0x00A21E22).

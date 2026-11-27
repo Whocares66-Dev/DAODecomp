@@ -18,6 +18,7 @@ public:
 
     static void ReadConstants(D3DGraphicsDriver* table, ECBase::ECDynArray<ShaderConstant>* out);  // 0x0087B280
     void ReadParameters(D3DGraphicsDriver* table);  // read from an ID3DXConstantTable
+    bool ReadParameters(ID3DXConstantTable* table);  // 0x0087B450
 
     ECBase::ECDynArray<ShaderParameter> parameters;  // +0x00
 };

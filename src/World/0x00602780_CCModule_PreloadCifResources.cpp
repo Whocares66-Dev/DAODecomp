@@ -1,3 +1,5 @@
+#include "OfferManager.h"
+#include "CCModule.h"
 #include "Resources.h"  // verified class header (tools/adopt.py)
 #include "EclipseGame.h"
 #include "ECBase/ECDynArray.h"
@@ -7,10 +9,6 @@ extern unsigned DAT_00AF0468;
 inline Resources::Resources() { ((Stub*)this)->ClearDword_0x0(); }
 inline Resources::~Resources() { Release(); }
 
-class OfferManager {
-public:
-    void GetAddInUidsForModule(void*, bool, void*);
-};
 
 
 
@@ -28,15 +26,10 @@ public:
 
 } // namespace CifInterfaces
 
-class CCModule {
-public:
-    char pad[0x470];
-    std::vector<Resources> cifs;
-    void PreloadCifResources(void*);
-};
 
 // FUNCTION: 0x00602780
-void CCModule::PreloadCifResources(void* name) {
+void CCModule::PreloadCifResources(void* name)
+{
     ECBase::ECDynArray<ECBase::ECString> unused;
     if (EclipseGame::Get()) {
         ECBase::ECDynArray<ECBase::ECString> names;
@@ -56,7 +49,7 @@ void CCModule::PreloadCifResources(void* name) {
             ECBase::ECDynArray<ECBase::ECString> offers;
             OnlineFeatures* online = ((CifInterfaces::EclipseGame*)EclipseGame::Get())->GetOnlineFeatures();
             OfferManager* manager = online->offerMgr;
-            manager->GetAddInUidsForModule(name, true, &offers);
+            manager->GetAddInUidsForModule((ECBase::ECString *)(name), true, &offers);
             for (unsigned i = 0; i < offers.size(); ++i) {
                 Resources r;
                 ECBase::ECString str(offers[i]);

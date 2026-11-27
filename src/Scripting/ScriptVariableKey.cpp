@@ -1,15 +1,31 @@
 #include "ScriptVariableKey.h"
 #include "ScriptVariableNames.h"
+#include "Stub.h"
+#include <stddef.h>
+#include "ECBase/ECString.h"
+#include <vector>
+#include "Math/VectorUA4f.h"
 
 extern ECBase::ECString g_emptyString;
-#include "Stub.h"
+
 void* FUN_004C08D0(void* table, int key);
 
-#include <stddef.h>
 namespace {
 typedef ScriptVariableKey StdLayoutClass0;
 typedef char StdOffset0_table[offsetof(StdLayoutClass0, table) == 0x0 ? 1 : -1];
 typedef char StdOffset0_mode[offsetof(StdLayoutClass0, mode) == 0x4 ? 1 : -1];
+}
+
+typedef ScriptVariableNames NameTable;
+
+typedef NameTable::Entry NameEntry;
+
+template<> void std::vector<NameEntry*>::push_back(NameEntry* const&);
+
+extern unsigned char DAT_00C2C108;
+
+__forceinline unsigned StringCRC(ECBase::ECString* str, int n) {
+    return Crc32Wide(const_cast<wchar_t*>(str->c_str()), n);
 }
 
 // From src/Scripting/0x004E77E0_ScriptVariableKey_NameEquals_wstring.cpp
@@ -18,6 +34,58 @@ bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString* other) {
     if (mode == 0 && table == 0)
         return other->operator==(g_emptyString);
     return (table ? table : &ScriptVariableNames::s_instance)->GetEntry(mode)->NameEquals_wstring(other);
+}
+
+// The executable uses a void initializer with the key in ECX.
+// FUNCTION: 0x004E8750
+__declspec(noinline) void __fastcall Init(ScriptVariableKey* key, void*, void* table, wchar_t* name, int mode) {
+    int length = wcslen(name);
+    if (!DAT_00C2C108)
+        ScriptVariableNames::RegisterWellKnown();
+
+    if (!*name) {
+        key->mode = 0;
+        key->table = 0;
+        return;
+    }
+
+    key->table = (ScriptVariableNames*)table;
+    unsigned bucket = Crc32Wide(name, length);
+    NameTable* inst = reinterpret_cast<NameTable*>(key->table);
+    if (!inst)
+        inst = reinterpret_cast<NameTable*>(&ScriptVariableNames::s_instance);
+    bucket &= 0xfff;
+
+    NameEntry* e = inst->buckets[bucket];
+    while (e) {
+        if (reinterpret_cast<ScriptVariableNames::Entry*>(e)->NameEquals_wcharptr((unsigned short*)name) != false) {
+            key->mode = e->id;
+            if (mode == 2) {
+                ::ECBase::ECString* str = reinterpret_cast<::ECBase::ECString*>(&e->name);
+                str->Assign(name);
+                e->nameCRC = StringCRC(str, str->size());
+            }
+            return;
+        }
+        e = e->next;
+    }
+
+    if (!mode) {
+        key->mode = 0;
+        return;
+    }
+
+    mode = 0;
+    inst->entries.push_back(*(NameEntry**)&mode);
+    key->mode = inst->entries.size() - 1;
+    e = reinterpret_cast<NameEntry*>(ScriptVariableNames::CreateEntry(key->table, name, key->mode,
+                reinterpret_cast<ScriptVariableNames::Entry*>(inst->buckets[bucket])));
+    inst->buckets[bucket] = e;
+    inst->entries[key->mode] = e;
+}
+
+ScriptVariableKey::ScriptVariableKey(void* table, wchar_t* name, int mode) {
+    Init(this, 0, table, name, mode);
 }
 
 // From src/Scripting/0x004E8960_ScriptVariableKey_ScriptVariableKey_wstring.cpp
@@ -93,4 +161,3 @@ bool ScriptVariableKey::operator==(ScriptVariableKey* other)
     }
     return false;
 }
-

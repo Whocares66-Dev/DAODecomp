@@ -1,19 +1,11 @@
 #include "ECBase/ECDynArray.h"
 #include "VisualEffectCache.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
-
-
-
-
-
-
+#include "CRules.h"
+#include "ECBase/ECStaticArray.h"
 
 extern CRules* g_rules;
 
 extern ECBase::ECString g_emptyWString;
-
-#include "ECBase/ECStaticArray.h"
-
 
 // From src/Rendering/0x007E9E00_VisualEffectCache_VisualEffectEntry_Load.cpp
 // FUNCTION: 0x007E9E00
@@ -85,4 +77,10 @@ VisualEffectCache::VisualEffectEntry::VisualEffectEntry()
     fixedOrientation = 0;
     cessationSoundVolume = 0.0f;
     cessationSoundPitch = 0.0f;
+}
+
+// FUNCTION: 0x007EAE90 VisualEffectCache::VisualEffectEntry::~VisualEffectEntry
+void EmitVisualEffectEntryDtor(VisualEffectCache::VisualEffectEntry* p)
+{
+    p->VisualEffectEntry::~VisualEffectEntry();
 }

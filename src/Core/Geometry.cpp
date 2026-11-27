@@ -6,15 +6,15 @@ struct __declspec(align(16)) Vec4f {
     float x, y, z, w;
 };
 
-namespace Geometry
-{
+namespace Geometry {
 unsigned char ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin);
 }
 
-namespace Geometry
-{
+
+namespace Geometry {
 bool PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vector4f* b, Math::Vector4f* c);
 }
+
 
 struct Vector3 {
     union {
@@ -68,10 +68,10 @@ static __forceinline float LengthSquared(const Vector3& v)
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
 
-namespace Geometry
-{
+namespace Geometry {
 Vector3 NearestPointOnSegment(const Vector3* a, const Vector3* b, const Vector3* p);
 }
+
 
 static __forceinline float Range(float& t, const double& hi, const double& lo)
 {
@@ -86,10 +86,30 @@ struct Vec2f {
     float x, y;
 };
 
-namespace Geometry
-{
+namespace Geometry {
 bool SegmentIntersection2D(const Vec2f* p0, const Vec2f* p1, const Vec2f* q0, const Vec2f* q1, Vec2f* out);
 }
+
+
+static __forceinline float Dot3(const Vec4f& offset, const __m128& direction, float offsetZ)
+{
+    return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
+}
+
+namespace Geometry {
+int FootOnSegment(const Vec4f* a, const Vec4f* b, const Vec4f* c, float* outDist2);
+}
+
+
+namespace Geometry {
+int PointWithinRadius2D(const Vec4f* a, const Vec4f* b, float r);
+}
+
+
+namespace Geometry {
+int WithinRadius2D(const Vec4f* a, float ra, const Vec4f* b, float rb);
+}
+
 
 // From src/Core/0x004EAE80_Geometry_ComputeOutcode.cpp
 // FUNCTION: 0x004EAE80
@@ -114,6 +134,45 @@ unsigned char Geometry::ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, 
     return r;
 }
 
+// FUNCTION: 0x004EAF10
+int Geometry::FootOnSegment(const Vec4f* a, const Vec4f* b, const Vec4f* c, float* outDist2)
+{
+    __m128 vb = _mm_load_ps(&b->x);
+    __m128 cb = _mm_sub_ps(_mm_load_ps(&c->x), vb);
+    __m128 vab = _mm_sub_ps(_mm_load_ps(&a->x), vb);
+    Vec4f ab;
+    _mm_store_ps(&ab.x, vab);
+    float dz = 0.0f;
+    float len2 = cb.m128_f32[0] * cb.m128_f32[0] + cb.m128_f32[1] * cb.m128_f32[1] + dz * dz;
+    float dot = Dot3(ab, cb, ab.z);
+    float t = dot / len2;
+    Vec4f pr;
+    pr.x = t * cb.m128_f32[0];
+    pr.y = t * cb.m128_f32[1];
+    pr.z = t * cb.m128_f32[2];
+    Vec4f diff;
+    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&pr.x), vab));
+    float d2 = diff.x * diff.x + diff.y * diff.y + dz * dz;
+    *outDist2 = d2;
+    if (dot >= 0.0 && dot <= len2) {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x004EB010
+int Geometry::PointWithinRadius2D(const Vec4f* a, const Vec4f* b, float r)
+{
+    Vec4f diff;
+    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&a->x), _mm_load_ps(&b->x)));
+    float dz = 0.0f;
+    float d = diff.y * diff.y + diff.x * diff.x + dz * dz;
+    if (d <= r * r) {
+        return 1;
+    }
+    return 0;
+}
+
 // From src/Core/0x004EB070_Geometry_PointInTriangle.cpp
 // FUNCTION: 0x004EB070
 bool Geometry::PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vector4f* b, Math::Vector4f* c)
@@ -133,6 +192,21 @@ bool Geometry::PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vecto
     if (!(pointX * (pa[1] - pc[1]) - (pa[0] - pc[0]) * (pp[1] - pc[1]) < 0.0f))
         return true;
     return false;
+}
+
+// FUNCTION: 0x004EB340
+int Geometry::WithinRadius2D(const Vec4f* a, float ra, const Vec4f* b, float rb)
+{
+    Vec4f diff;
+    __m128 va = _mm_load_ps(&a->x);
+    va = _mm_sub_ps(va, _mm_load_ps(&b->x));
+    _mm_store_ps(&diff.x, va);
+    float dz = 0.0f;
+    float d = diff.y * diff.y + diff.x * diff.x + dz * dz;
+    if (d <= (ra + rb) * (ra + rb)) {
+        return 1;
+    }
+    return 0;
 }
 
 // From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp

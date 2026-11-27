@@ -32,11 +32,36 @@ public:
     static void* ConstructMeshNode(void* memory, void* owner, void* blueprint);  // 0x00560080
     static void* __cdecl ConstructPhysicsSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560200
     static void* ConstructSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560140
+    void SampleSpawnVolume(void* outPosition, void* outNormal);  // 0x00560010
+    ECBase::ECString* GetMaterialName();                         // 0x00560060
     ObjectNode* CreatePhysicsEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6);  // 0x00560E10
     ObjectNode* CreateStandardEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6);  // 0x005609E0
-    unsigned char flags130;  // +0x130
-    unsigned char flags131;  // +0x131
-    unsigned char field132;  // +0x132
+    union {
+        struct {
+            unsigned char flags130;  // +0x130
+            unsigned char flags131;  // +0x131
+            unsigned char field132;  // +0x132
+        };
+        struct {
+            unsigned char b130_0 : 1;
+            unsigned char b130_1 : 1;
+            unsigned char b130_2 : 1;
+            unsigned char b130_3 : 1;
+            unsigned char b130_4 : 1;
+            unsigned char b130_5 : 1;
+            unsigned char b130_6 : 1;
+            unsigned char b130_7 : 1;
+            unsigned char b131_0 : 1;
+            unsigned char b131_1 : 1;
+            unsigned char b131_2 : 1;
+            unsigned char b131_3 : 1;
+            unsigned char b131_4 : 1;
+            unsigned char b131_5 : 1;
+            unsigned char b131_6 : 1;
+            unsigned char b131_7 : 1;
+            unsigned char b132_0 : 1;
+        };
+    };
     char pad133[0x1];
     ECBase::ECString materialName;  // +0x134
     ECBase::ECString wsB;  // +0x150

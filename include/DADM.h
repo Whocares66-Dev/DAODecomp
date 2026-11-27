@@ -62,12 +62,16 @@ class ContentEntry {
 public:
     ContentEntry();
     ~ContentEntry();
-    char pad_0000[4];
+    unsigned char unk0;
+    char pad_0001[3];
     int requestId;
     ECBase::ECString name08;
     ECBase::ECString name24;
     ECBase::ECString name40;
-    char pad_005C[0x10];   // +0x5C..+0x6C: inside the allocation, touched by neither the constructor nor the destructor
+    char pad_005C[4];      // +0x5C..+0x60
+    int unk60;             // +0x60: UpdateContentProgress 0x004A5980
+    char pad_0064[4];      // +0x64..+0x68
+    int unk68;             // +0x68: UpdateContentProgress 0x004A5980
 };
 // 0x5C bytes: ctor 0x004A5530, dtor 0x004A5380; FindMessageByRequestId 0x004A5BA0 reads requestId at +0,
 // StartQueuedDownloads 0x004A8440 the state at +0x58.
@@ -104,8 +108,11 @@ public:
     void ShutdownHeartBeat();                     // 0x004A4BF0
     void RequestOfferReset();                     // 0x004A52B0
     void RequestEntitlementRefresh();             // 0x004A52C0
+    bool LastContentOperationSucceeded();         // 0x004A52D0
     bool IsGameModePregame();                     // 0x004A52F0
     void SetBusy();                               // 0x004A54E0
+    void ClearBusy(int a0);                       // 0x004A54F0
+    bool Initialize(bool a, bool b, bool c, bool d, bool e);  // 0x004A5790
     void UpdateContentProgress(bool isNew, int index);        // 0x004A5980, ret 8
     void RestartToInstall();                      // 0x004A5C50
     int CountMessagesOfKind(int kind, bool onlyUnknown);      // 0x004A61A0, ret 8
@@ -136,10 +143,15 @@ public:
     bool SendConfiguration(const ECBase::PoolString& idString);                // 0x004A5B00, ret 4
     MessageEntry* FindMessageByRequestId(int id);                              // 0x004A5BA0, ret 4: the entry whose requestId (+0) matches
     bool QueueDownloadRequest(void* s1, void* s2, void* s3, void* s4, bool flag);  // 0x004A6C70, ret 0x14
-    // 0x004A78A0, ret 0x14: a new message entry for the request, returned in eax (AddOfferRequest 0x004A8419)
-    MessageEntry* AddMessageEntry(int requestId, void* s1, void* s2, void* s3, int kind);
+    // ret 0x14: a new message entry for the request, returned in eax (AddOfferRequest 0x004A8419)
+    MessageEntry* AddMessageEntry(int requestId, void* s1, void* s2, void* s3, int kind);  // 0x004A78A0
+    void ProcessStatusMessage(int requestId, ECBase::ECString* s1, ECBase::ECString* s2, ECBase::ECString* s3, int kind);  // 0x004A7B80
     void Shutdown();                                                           // 0x004A7950
     void RequestDownloadOf(void* message);                                     // 0x004A7AF0, ret 4
+    void RequestInstall(void* message);                                        // 0x004A7B20, ret 4
+    void RetryInstall(int contentId);                                          // 0x004A8590, ret 4
+    void RetryDownload(int contentId);                                         // 0x004A8610, ret 4
+    void ShowDownloadFailedPopup();                                            // 0x004B2DF0
     bool AddOfferRequest(void* s1, void* s2, void* s3, void* s4, bool flag);   // 0x004A83F0, ret 0x14
     bool ConnectControlSocket();                                               // 0x004A4AF0
     bool IsIdle();                                                             // 0x004A52E0

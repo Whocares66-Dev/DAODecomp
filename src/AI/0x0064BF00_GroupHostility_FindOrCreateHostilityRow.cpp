@@ -1,5 +1,6 @@
 
 
+#include "GroupHostility.h"
 __forceinline void* operator new(unsigned int n, int) { return ::operator new(n); }
 
 
@@ -8,11 +9,6 @@ __forceinline void* operator new(unsigned int n, int) { return ::operator new(n)
 // out of line in the exe
 template<> void std::vector<HostilityRow*>::push_back(HostilityRow* const& value);
 
-class GroupHostility {
-public:
-    HostilityRow* FindOrCreateHostilityRow(unsigned int group);
-    ECBase::ECDynArray<HostilityRow*>* hostility;
-};
 
 // FUNCTION: 0x0064BF00
 HostilityRow* GroupHostility::FindOrCreateHostilityRow(unsigned int group)

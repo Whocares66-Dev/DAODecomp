@@ -9,18 +9,10 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int&);
 
 extern __m128 g_speedTreeCameraPosition;
 
-namespace GraphicsStructures
-{
-}
-namespace GraphicsStructures
-{
-
-}
-
-namespace Graphics
-{
+namespace Graphics {
 void* __cdecl GetCurrentDriver();
 }
+
 
 class VirtualSink
 {
@@ -30,7 +22,6 @@ public:
     virtual void vf02(int count);
 };
 
-// out of line in the exe (0x005C91F0)
 template <>
 std::vector<GraphicsStructures::SpeedTreeInstance*>::iterator
 std::vector<GraphicsStructures::SpeedTreeInstance*>::begin();
@@ -59,35 +50,21 @@ __forceinline SpeedTreeForest::ModelGroup** getModels(ECBase::ECDynArray<SpeedTr
     return 0;
 }
 
+struct SpeedTreeCuller {
+    virtual void vf00(int camera);
+    virtual void vf04();
+};
+
+extern int g_speedTreeCamera;
+
+extern unsigned char g_shadowPartitionActive;
+
 // From src/Rendering/0x0052CFD0_GraphicsStructures_SpeedTreeForest_GetWorldBoundingSphere.cpp
 // FUNCTION: 0x0052CFD0
 unsigned char GraphicsStructures::SpeedTreeForest::GetWorldBoundingSphere(Math::Sphere* sphere)
 {
     sphere->operator=(this->bounds);
     return true;
-}
-
-// From src/Rendering/0x00533050_GraphicsStructures_SpeedTreeForest_GetName.cpp
-// FUNCTION: 0x00533050
-void* GraphicsStructures::SpeedTreeForest::GetName()
-{
-    return &name;
-}
-
-// From src/Rendering/0x005370A0_GraphicsStructures_SpeedTreeForest_AddInstance.cpp
-// FUNCTION: 0x005370A0
-void GraphicsStructures::SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance* __restrict instance)
-{
-    const unsigned int* __restrict value = (const unsigned int*)&instance;
-    void* p = instance;
-    if (p) {
-        GrowBoundsByInstance(static_cast<GraphicsStructures::SpeedTreeInstance*>(p));
-        p = static_cast<GraphicsStructures::SpeedTreeInstance*>(p)->model;
-        ModelGroup* group = GetModelGroup(static_cast<SpeedTreeModel*>(p));
-
-        reinterpret_cast<std::vector<unsigned int>&>(group->instances).push_back(*value);
-        _ReadWriteBarrier();
-    }
 }
 
 // From src/Rendering/0x0052E520_GraphicsStructures_SpeedTreeForest_UpdateCameraMoved.cpp
@@ -106,6 +83,13 @@ void GraphicsStructures::SpeedTreeForest::UpdateCameraMoved()
         this->drawFlags |= 1;
     }
     this->cameraPos = g_speedTreeCameraPosition;
+}
+
+// From src/Rendering/0x00533050_GraphicsStructures_SpeedTreeForest_GetName.cpp
+// FUNCTION: 0x00533050
+void* GraphicsStructures::SpeedTreeForest::GetName()
+{
+    return &name;
 }
 
 // From src/Rendering/0x00533080_GraphicsStructures_SpeedTreeForest_SetStaticBillboards.cpp
@@ -181,4 +165,42 @@ void GraphicsStructures::SpeedTreeForest::DrawModels(void* context)
         }
     }
     DrawBillboards(context, true);
+}
+
+// FUNCTION: 0x00536430
+void GraphicsStructures::SpeedTreeForest::UpdateVisibility()
+{
+    static SpeedTreeCuller* s_shadowCuller;
+    int camera = g_speedTreeCamera;
+    this->drawFlags &= ~4u;
+    unsigned int flags = this->drawFlags;
+    if (camera != 0) {
+        SpeedTreeCuller* c = (SpeedTreeCuller *)(this->culler);
+        if (g_shadowPartitionActive != 0)
+            c = s_shadowCuller;
+        if (c != 0 && (flags & 2) == 0) {
+            c->vf00(camera);
+            if (this->Cull((Renderer::ICuller *)(c)))
+                this->drawFlags |= 4;
+            this->culler->vf04();
+            return;
+        }
+        this->drawFlags = flags | 4;
+    }
+}
+
+// From src/Rendering/0x005370A0_GraphicsStructures_SpeedTreeForest_AddInstance.cpp
+// FUNCTION: 0x005370A0
+void GraphicsStructures::SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance* __restrict instance)
+{
+    const unsigned int* __restrict value = (const unsigned int*)&instance;
+    void* p = instance;
+    if (p) {
+        GrowBoundsByInstance(static_cast<GraphicsStructures::SpeedTreeInstance*>(p));
+        p = static_cast<GraphicsStructures::SpeedTreeInstance*>(p)->model;
+        ModelGroup* group = GetModelGroup(static_cast<SpeedTreeModel*>(p));
+
+        reinterpret_cast<std::vector<unsigned int>&>(group->instances).push_back(*value);
+        _ReadWriteBarrier();
+    }
 }

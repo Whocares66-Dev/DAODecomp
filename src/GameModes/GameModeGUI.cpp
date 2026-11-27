@@ -2,7 +2,7 @@
 #include "WorldMap.h"
 #include "CClientExoApp.h"
 #include "GameMode.h"
-#include "GiftItemMessage.h" // verified class header (tools/adopt.py)
+#include "GiftItemMessage.h"
 #include "CCParty.h"
 #include "MessageRegistry.h"
 #include "FindAbilityChainsMessage.h"
@@ -13,9 +13,10 @@
 #include "ExitToStartMenuMessage.h"
 #include "GameModeCharGen.h"
 #include "PerformAbilityMessage.h"
-#include "GiftItemMessage.h"
 #include "ShowAllGuiLabelsMessage.h"
 #include "ShowPartyPickerMessage.h"
+#include "GameModeController.h"
+#include "GUI/DragonAgeGUISystem.h"
 
 class AIMaster
 {
@@ -41,15 +42,19 @@ public:
 };
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
+
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, FindAbilityChainsMessage,
     &GameModeGUI::HandleMessage>
     Handler;
+
 template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeGUI::*Callback)(const FindAbilityChainsMessage&);
     *reinterpret_cast<Callback*>(&handlerFn)
         = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_FindAbilityChainsMessage);
 }
+
+extern CClientExoApp* g_clientExoApp;
 
 // From src/GameModes/0x007180E0_GameModeGUI_HandleMessage_AreaTransitionMessage.cpp
 // FUNCTION: 0x007180E0
@@ -61,20 +66,6 @@ bool GameModeGUI::HandleMessage_AreaTransitionMessage(const ::AreaTransitionMess
         wm->BeginTravelFromAreaTransition(msg + 4, *(int*)(msg + 0x20));
     }
     return true;
-}
-
-// From src/GameModes/0x00718700_GameModeGUI_GetClassInfo.cpp
-// FUNCTION: 0x00718700
-Messages::ClassInfo* GameModeGUI::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// From src/GameModes/0x00718DC0_GameModeGUI_Clone.cpp
-// FUNCTION: 0x00718DC0
-SmartData::SmartObject* GameModeGUI::Clone()
-{
-    return new GameModeGUI(*this);
 }
 
 // From src/GameModes/0x00718210_GameModeGUI_HandleMessage_GiftItemMessage.cpp
@@ -91,6 +82,23 @@ bool GameModeGUI::HandleMessage_GiftItemMessage(const ::GiftItemMessage& message
     g_clientExoApp->aiMaster->DeliverNow(hero, msg->field4, 10, ev);
     g_clientExoApp->aiMaster->Update(0);
     return true;
+}
+
+// FUNCTION: 0x007183C0
+void GameModeGUI::SetScreen(int screenId)
+{
+    screen = screenId;
+    GUI::DragonAgeGUISystem* gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+    if (g_clientExoApp->gameModeController->GetGameMode() == 3 && gui != 0) {
+        gui->ShowOnlyFullScreen(screen);
+    }
+}
+
+// From src/GameModes/0x00718700_GameModeGUI_GetClassInfo.cpp
+// FUNCTION: 0x00718700
+Messages::ClassInfo* GameModeGUI::GetClassInfo()
+{
+    return StaticClassInfo();
 }
 
 // From src/GameModes/0x007189D0_GameModeGUI_RegisterHandler_FindAbilityChainsMessage.cpp
@@ -272,4 +280,30 @@ void GameModeGUI::RegisterHandler_ShowPartyPickerMessage()
     ((MessageRegistry*)this)
         ->Register(
             (unsigned int*)StaticClassInfo(), (unsigned int*)&ShowPartyPickerMessage::s_classInfo, (unsigned int)h);
+}
+
+// From src/GameModes/0x00718DC0_GameModeGUI_Clone.cpp
+// FUNCTION: 0x00718DC0
+SmartData::SmartObject* GameModeGUI::Clone()
+{
+    return new GameModeGUI(*this);
+}
+
+// FUNCTION: 0x00718E50
+void GameModeGUI::RegisterMessageHandlers()
+{
+    GameModeGUI* self = (GameModeGUI*)MessageRegistry::Get();
+    self->RegisterHandler_FindAbilityChainsMessage();
+    self = (GameModeGUI*)MessageRegistry::Get();
+    self->RegisterHandler_AreaTransitionMessage();
+    self = (GameModeGUI*)MessageRegistry::Get();
+    self->RegisterHandler_ExitToStartMenuMessage();
+    self = (GameModeGUI*)MessageRegistry::Get();
+    self->RegisterHandler_PerformAbilityMessage();
+    self = (GameModeGUI*)MessageRegistry::Get();
+    self->RegisterHandler_GiftItemMessage();
+    self = (GameModeGUI*)MessageRegistry::Get();
+    self->RegisterHandler_ShowAllGuiLabelsMessage();
+    self = (GameModeGUI*)MessageRegistry::Get();
+    self->RegisterHandler_ShowPartyPickerMessage();
 }

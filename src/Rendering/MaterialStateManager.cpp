@@ -79,10 +79,6 @@ struct EightByteElement {
     int value;
 };
 
-struct Core {
-    template<class T> void GetVectorRange(T** begin, T** end);
-};
-
 namespace Graphics {
 }
 
@@ -207,7 +203,7 @@ void Graphics::MaterialStateManager::ApplyState(void* state)
 
     EightByteElement* renderBegin;
     EightByteElement* renderEnd;
-    ((Core*)((Console::ConsoleString*)statePtr->Get())->GetColor())->GetVectorRange(&renderBegin, &renderEnd);
+    ((ECBase::ECDynArray<EightByteElement>*)((Console::ConsoleString*)statePtr->Get())->GetColor())->GetRange(&renderBegin, &renderEnd);
 
     GraphicsDriver* driver = GetCurrentDriver();
     unk28 = (int)driver;

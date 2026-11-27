@@ -1,11 +1,8 @@
+#include "XML_Document_Node.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FlatRef.h"
 #include <utility>
 #include "XMLParser3000/XMLNodeBuilder.h"
-class XML_Document_Node : public XMLParser3000::XMLNodeBuilder {
-public:
-    ECBase::ECString& GetAttribute(const ECBase::ECString&, ECBase::ECString&);
-};
 __forceinline ECBase::ECString& GetAttribute(XML_Document_Node* node, const ECBase::ECString& name, ECBase::ECString& fallback) {
     return node->GetAttribute(name, fallback);
 }

@@ -1,20 +1,20 @@
 #include "SaveGame.h"
-#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"
 #include "Gff4/RootedFile.h"
+#include "ECBase/ECString.h"
 #include "Gff4/BlockRef.h"
 #include "Stub.h"
 #include "CClientExoApp.h"
-#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h" // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ImageView.h"
 #include <string.h>
 #include <vector>
 #include "Gff4/Template.h"
 #include "CCPlayer.h"
+#include "ECBase/ECList.h"
+#include "ECFileAccess/DirectoryEntry.h"
 
-namespace ECFileAccess
-{
+namespace ECFileAccess {
 class Aliases
 {
 public:
@@ -23,15 +23,19 @@ public:
 };
 }
 
+
 #define private public
+
 #define protected public
+
 #undef protected
+
 #undef private
 
-namespace EngineServices
-{
+namespace EngineServices {
 int __cdecl GetBuildVersion();
 }
+
 
 extern "C" __int64 __cdecl _time64(__int64* timer);
 
@@ -45,10 +49,10 @@ __forceinline void AddFieldInline(Gff4::Template& tmpl, unsigned int id, unsigne
     tmpl.AddField(id, Gff4::FieldType(value));
 }
 
-namespace std
-{
+namespace std {
 template <> void vector<int*>::_Tidy() throw();
 }
+
 
 inline void AddStoryField(Gff4::Template& tmpl, unsigned int id, unsigned int value)
 {
@@ -63,7 +67,26 @@ __forceinline void Field(Gff4::Template& t, unsigned int id)
     t.AddField(id, Gff4::FieldType(0xe));
 }
 
-// From src/Save/0x00642BD0_SaveGame_IsFileValid.cpp
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false) {}
+
+template<> ECFileAccess::DirectoryEntry& std::list<ECFileAccess::DirectoryEntry>::front();
+
+template<> void std::list<ECFileAccess::DirectoryEntry>::clear();
+
+namespace ECFileAccess {
+bool __cdecl FindFiles(const ECBase::ECString& path, const ECBase::ECString& pattern, ECBase::ECList<DirectoryEntry>& files, bool sort);
+}
+
+
+namespace EngineServices {
+int GetBuildVersion();
+}
+
+
+class ScriptBackend {
+public:
+    static void __fastcall ForScript_SetCheatUsedFlag(SaveGame* save);
+};
 
 // FUNCTION: 0x00642BD0
 bool SaveGame::IsFileValid()
@@ -72,6 +95,13 @@ bool SaveGame::IsFileValid()
         return saveFile->IsRootBlockValid();
     }
     return true;
+}
+
+// From src/Save/0x00642BE0_SaveGame_PlayersFolder.cpp
+// FUNCTION: 0x00642BE0
+ECBase::ECString __cdecl SaveGame::PlayersFolder()
+{
+    return ECBase::ECString(*ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
 }
 
 // From src/Save/0x00642C70_SaveGame_SlotPrefix.cpp
@@ -279,6 +309,22 @@ void SaveGame::StampVersion()
     }
 }
 
+// FUNCTION: 0x00643570
+void __fastcall ScriptBackend::ForScript_SetCheatUsedFlag(SaveGame* save)
+{
+    unsigned char flag;
+    Gff4::BlockRef ref;
+    save->GetVersionStruct(&ref);
+    if (ref.block != 0) {
+        int v = EngineServices::GetBuildVersion();
+        ((Stub*)v)->GetDword_0x0();
+        if (ref.HasField(0x3e87)) {
+            flag = 1;
+            ref.SetUInt8(0x3e87, &flag);
+        }
+    }
+}
+
 // From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
 void SaveGame::ForScript_LogStoryEvent(unsigned int a, void* b)
@@ -362,6 +408,20 @@ bool __stdcall SaveGame::IsSupportedVersion(void* data, unsigned int size)
 tail:
     if (!s_acceptOldBuilds && minVer < 0x1ff7) {
         return false;
+    }
+    return result;
+}
+
+// FUNCTION: 0x00645E00
+ECBase::ECString __cdecl SaveGame::FindSave(const ECBase::ECString& character, int slot, int kind)
+{
+    ECBase::ECString result;
+    ECBase::ECString folder = SlotFolder(character, slot, kind);
+    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    ECFileAccess::FindFiles(folder, L"*.das", files, true);
+    ECFileAccess::DirectoryEntry& entry = files.front();
+    if (!entry.unk2C && entry.unk28 > 0) {
+        result = folder + L"\\" + entry.name;
     }
     return result;
 }
@@ -503,11 +563,4 @@ bool SaveGame::ParseData()
         saveFile = 0;
     }
     return ok;
-}
-
-// From src/Save/0x00642BE0_SaveGame_PlayersFolder.cpp
-// FUNCTION: 0x00642BE0
-ECBase::ECString __cdecl SaveGame::PlayersFolder()
-{
-    return ECBase::ECString(*ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
 }

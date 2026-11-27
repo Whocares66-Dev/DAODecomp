@@ -194,7 +194,7 @@ class GFxMoviePreloadTask : public GFxTask
 
     GFxMovieDefImpl* GetMoiveDefImpl();
 
-    bool IsDone() const { return Done; }
+    bool IsDone() const; // 0x0094F6E0
 
     private:
     GPtr<GFxLoadStates> pLoadStates;

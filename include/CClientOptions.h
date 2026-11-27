@@ -34,8 +34,10 @@ public:
     static bool __cdecl CompareResolutions(void* a, void* b);  // 0x005DD660
     static int GetCorpseLimit();               // 0x007C4BD0
     static void __stdcall SetLastPlayedGame(void* path);  // 0x006CB8D0
+    static const wchar_t* s_groupNames[6];     // 0x00BFA340
     void ApplyAudioOptions();                  // 0x005DDA30
     void ApplyChangedOptions();                // 0x005E1370
+    bool ApplyIniVersionDefaults();            // 0x005E6360
     void ApplyVideoSelections();               // 0x005DEE10
     void BuildRefreshRateChoices();            // 0x005E3980
     void BuildResolutionChoices();             // 0x005E40F0 (CopyToSaved 0x005E4880 calls it on this, no arguments)
@@ -132,14 +134,14 @@ public:
     ECBase::ECString str550;                   // +0x550: 0x005E8487
     ECBase::ECDynArray<SmartData::SmartObject*> tabs;  // +0x56C: 0x005E849D
     DebugOptions debugOptions;                 // +0x57C: DebugOptions::DebugOptions 0x006F8A80 (0x2F8 bytes)
-    ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> > v874;  // +0x874: 0x005E84C6
+    ECBase::ECDynArray<std::vector<ECBase::ECString> > v874;  // +0x874: 0x005E84C6
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > startupMovies;  // +0x884
     ECBase::ECDynArray<std::pair<int,int> > resolutions;  // +0x894
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > > screenResList;  // +0x8A4: "ScreenResList"
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >, SmartData::IndexedMemberLookup> screenResList;  // +0x8A4: "ScreenResList"
     SmartData::Attribute<int> screenResIndex;  // +0x8C0: "ScreenResIndex"
     ECBase::ECDynArray<int> refreshRates;      // +0x8D0
     SmartData::Attribute<int> refreshRateIndex;  // +0x8E0: "RefreshRateIndex"
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> > > antialiasList;  // +0x8F0: "AntialiasList"
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> antialiasList;  // +0x8F0: "AntialiasList"
     SmartData::Attribute<int> antialiasIndex;  // +0x90C: "AntialiasIndex"
     ECBase::ECDynArray<int> anisotropicLevels;  // +0x91C
     SmartData::Attribute<int> anisotropicIndex;  // +0x92C: "AnisotropicIndex"

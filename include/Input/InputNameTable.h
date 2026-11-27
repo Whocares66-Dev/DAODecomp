@@ -10,6 +10,7 @@ public:
     InputNameTable();
     ~InputNameTable();
     WStringMap<void*> map;
-    static InputNameTable* Get();
-    int GetId(const ECBase::ECString& name);
+    static InputNameTable* Get();  // 0x005217D0
+    int GetId(const ECBase::ECString& name);  // 0x005218B0
+    void RegisterInputName(const int& key, const ECBase::ECString& name);  // 0x00895EB0
 };

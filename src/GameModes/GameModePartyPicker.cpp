@@ -44,21 +44,16 @@ public:
 extern CClientExoApp* g_clientExoApp;
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
+
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, ExitPartyPickerMessage,
     &GameModePartyPicker::HandleMessage>
     Handler;
+
 template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GameModePartyPicker::*Callback)(const ExitPartyPickerMessage&);
     *reinterpret_cast<Callback*>(&handlerFn)
         = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
-}
-
-// From src/GameModes/0x0076AAF0_GameModePartyPicker_GetClassInfo.cpp
-// FUNCTION: 0x0076AAF0
-Messages::ClassInfo* GameModePartyPicker::GetClassInfo()
-{
-    return StaticClassInfo();
 }
 
 // From src/GameModes/0x00765960_GameModePartyPicker_HandleMessage_ExitPartyPickerMessage.cpp
@@ -248,4 +243,42 @@ void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
     ((MessageRegistry*)this)
         ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SelectPartyMemberUnderCursorMessage::s_classInfo,
             (unsigned int)h);
+}
+
+// FUNCTION: 0x00769750
+void GameModePartyPicker::RegisterMessageHandlers()
+{
+    GameModePartyPicker* self = (GameModePartyPicker*)MessageRegistry::Get();
+    self->RegisterHandler_SelectPartyMemberUnderCursorMessage();
+    self = (GameModePartyPicker*)MessageRegistry::Get();
+    self->RegisterHandler_SubmitPartyChangesMessage();
+    self = (GameModePartyPicker*)MessageRegistry::Get();
+    self->RegisterHandler_ExitPartyPickerMessage();
+    self = (GameModePartyPicker*)MessageRegistry::Get();
+    self->RegisterHandler_PanCameraLeftMessage();
+    self = (GameModePartyPicker*)MessageRegistry::Get();
+    self->RegisterHandler_PanCameraRightMessage();
+    self = (GameModePartyPicker*)MessageRegistry::Get();
+    self->RegisterHandler_UnselectPartyMemberMessage();
+    self = (GameModePartyPicker*)MessageRegistry::Get();
+    self->RegisterHandler_ClearPartyPickerMessage();
+}
+
+// FUNCTION: 0x0076AAB0
+bool GameModePartyPicker::IsFinished()
+{
+    return finished;
+}
+
+// From src/GameModes/0x0076AAF0_GameModePartyPicker_GetClassInfo.cpp
+// FUNCTION: 0x0076AAF0
+Messages::ClassInfo* GameModePartyPicker::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0076C6B0
+SmartData::SmartObject* GameModePartyPicker::Clone()
+{
+    return (SmartData::SmartObject*)(new GameModePartyPicker(*this));
 }

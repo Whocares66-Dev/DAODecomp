@@ -1,14 +1,13 @@
 #include "LookAt.h"
 #include <xmmintrin.h>
-#include "Quaternion.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Vector3.h"
-#include "Quaternion.h"
 #include "CCObject.h"
 #include "Math/Vector4f.h"
 #include <math.h>
 #include "LookAt/PartConfig.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include "PartLookAtController.h"
 
 extern float DAT_00c390a0;
@@ -93,7 +92,6 @@ extern double DAT_00af0e50;
 
 extern CRules* g_rules;
 
-
 // From src/Animation/0x006C9E60_LookAt_Disable.cpp
 // FUNCTION: 0x006C9E60
 void LookAt::Disable()
@@ -172,6 +170,13 @@ void LookAt::SetEyePlacement(void *eyePosition, void *rotation, void *offset)
 void LookAt::ClearEyeOffsetRotation()
 {
     SetEyePlacement(0, 0, (void*)Math::VectorUA4f::UnitW());
+}
+
+// FUNCTION: 0x006CAAD0
+unsigned char LookAt::GetModelEyePlacementThiscall(void* a1, void* a2, void* a3, void* a4, void* a5)
+{
+    int r = GetModelEyePlacement(this, a1, (Quaternion *)(a2), (Quaternion *)(a3), (Quaternion *)(a4), (LookAt::AimInfo *)(a5));
+    return (unsigned char)r;
 }
 
 // From src/Animation/0x006CAB00_LookAt_Enable.cpp

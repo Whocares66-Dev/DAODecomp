@@ -1,5 +1,11 @@
 #include "D3DDriver/D3DBatchIndex.h"
-#include "D3DDriver/D3DStateCache.h"  // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DStateCache.h"
+
+// FUNCTION: 0x00870880
+int D3DDriver::D3DBatchIndex::GetVertexCount()
+{
+    return vertexCount;
+}
 
 // From src/Rendering/0x00870DE0_D3DDriver_D3DBatchIndex_Draw.cpp
 // FUNCTION: 0x00870DE0

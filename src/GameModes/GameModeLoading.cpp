@@ -1,14 +1,41 @@
+#include <vector>
+template<> unsigned int std::vector<unsigned int>::size() const;
+template<> void std::vector<unsigned int>::_Tidy() throw();
 #include "GameModeLoading.h"
 #include "GameModeLoadingState.h" // verified class header (tools/adopt.py)
+#include "AIMaster.h"
 #include "CCArea.h"
 #include "CAmbientDialogManager.h"
 #include "CClientExoApp.h"
+#include "CCCreature.h"
 #include "CCModule.h"
+#include "CCObject.h"
+#include "CCParty.h"
+#include "CCPlayer.h"
+#include "CCWayPoint.h"
+#include "CSAreaList.h"
+#include "CScriptEvent.h"
+#include "CameraControllerExplore.h"
+#include "CameraRig.h"
+#include "EC/ChunkManager.h"
+#include "GUI/GUIWorldMap.h"
+#include "GameModeController.h"
+#include "GameModeCutsceneData.h"
+#include "GameModePregameData.h"
 #include "IGUISystem.h"
+#include "IRoomLayout.h"
+#include "Journal.h"
 #include "LoadVFXTask.h"
+#include "ModuleResourceManager.h"
+#include "PopupData.h"
+#include "SaveGame.h"
+#include "SmartData/TokenManager.h"
+#include "SoundManager.h"
 #include "Stub.h"
+#include "WorldMap.h"
 #include <vector>
 #include <hash_map>
+#include <xmmintrin.h>
 #include "Resources.h"
 #include "ArrivalPoint.h"
 #include "Messages/MessageReceiver.h"
@@ -29,17 +56,16 @@
 #include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialStateManager.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
-#include "GameModeLoadingState.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Eclipse/IGraphics.h"
-#include "CCObject.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "EngineServices.h"
 #include "ECLog.h"
+#include "Math/Vector3.h"
 
-extern "C" unsigned long __stdcall GetTickCount();
 extern Eclipse::IGraphics* g_graphics;
-template<> unsigned int std::vector<unsigned int>::size() const;
+template<> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int>& other);
 
 namespace TexManager
 {
@@ -51,64 +77,56 @@ public:
 };
 }
 
-namespace GraphicsStructures
-{
-class GraphicsStructuresManager
-{
-public:
-    static GraphicsStructuresManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-};
-}
-
-#undef GetClassInfo
-#undef RegisterClass
-#define HasMember(arg)                                                                                                 \
-    HasMember(arg);                                                                                                    \
-    static const int hasMemberPureFlag
-#define GetMemberId(arg)                                                                                               \
-    GetMemberId(arg);                                                                                                  \
-    static const int getMemberIdPureFlag
-#undef GetMemberId
-#undef HasMember
-
 class CProjectileManager;
 
 extern CClientExoApp* g_clientExoApp;
+extern ECBase::ECString g_emptyString;
+
+void* GetControlledCreature();
+EclipseGame* FUN_00402CA0();
+DWORD __stdcall FUN_0041E870();
+
+Messages::ClassInfo GameModeLoading::s_classInfo;
 
 // From src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
-
 // FUNCTION: 0x006C51E0
 bool GameModeLoading::IsFinished()
 {
     return state->begun == false;
+}
+
+// From src/GameModes/0x006C5200_GameModeLoading_ReleaseGraphicsCaches.cpp
+// FUNCTION: 0x006C5200
+void GameModeLoading::ReleaseGraphicsCaches()
+{
+    TexManager::TextureManager::Get()->FUN_00845A50();
+    if (Animation::AnimationManager::Get() != 0) {
+        Animation::AnimationManager::Get()->PurgeReleased();
+    }
+    if (GraphicsStructures::GraphicsStructuresManager::Get() != 0) {
+        GraphicsStructures::GraphicsStructuresManager::Get()->PurgeExpired();
+    }
+    Graphics::MaterialManager::Get()->PurgeExpired();
+    Graphics::MaterialStateManager::Get()->PurgeExpired();
+    Graphics::MaterialShaderManager::Get()->PurgeReleased();
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+}
+
+// From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
+// FUNCTION: 0x006C57C0
+GameModeLoading::GameModeLoading(int a, void* b) : GameMode(a, b), loadKind(1), field134()
+{
+    unk138 = a;
+    interruptible = false;
+    screen = -1;
+    modeNumber = 9;
+    field13C = 0;
+    field140 = 0;
+    field144 = 0;
+    disablesSaving = 1;
+    enablesSaving = 0;
+    GameModeLoadingState* p = new GameModeLoadingState();
+    state = p;
 }
 
 // From src/GameModes/0x006C58D0_GameModeLoading_GetLoadKind.cpp
@@ -116,6 +134,126 @@ bool GameModeLoading::IsFinished()
 unsigned short GameModeLoading::GetLoadKind()
 {
     return loadKind;
+}
+
+// From src/GameModes/0x006C58E0_GameModeLoading_ShouldUpdateLod.cpp
+// FUNCTION: 0x006C58E0
+bool GameModeLoading::ShouldUpdateLod()
+{
+    return updateLod;
+}
+
+// From src/GameModes/0x006C5920_GameModeLoading_GetClassInfo.cpp
+// FUNCTION: 0x006C5920
+Messages::ClassInfo* GameModeLoading::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// From src/GameModes/0x006C5950_GameModeLoading_Enter.cpp
+// FUNCTION: 0x006C5950
+void GameModeLoading::Enter()
+{
+    updateLod = false;
+    GameMode::Enter();
+    CameraRig* rig = cameraRig;
+    interruptible = false;
+    rig->SetCollisionMode(0, true);
+    int s = screen;
+    if (s != -1) {
+        g_clientExoApp->guiSystem->ShowScene(s);
+    }
+    if (loadKind == 3) {
+        GameModeController* c = g_clientExoApp->gameModeController;
+        int pm = c->previousMode;
+        if (pm == 5 || pm == 4) {
+            CameraControllerBase* cc = c->cameraController;
+            unsigned int id = g_clientExoApp->GetControlledCreatureId();
+            cc->SetTarget(id);
+            cc->resetPending = true;
+            cc->SyncZoomToScene();
+            cc->Update(65505.0f);
+            cameraRig->Update(65505.0f);
+        }
+    }
+}
+
+// From src/GameModes/0x006C5C50_GameModeLoading_SwitchToArrivalArea.cpp
+// FUNCTION: 0x006C5C50
+void GameModeLoading::SwitchToArrivalArea()
+{
+    CCPlayer* player = g_clientExoApp->player;
+    if (player != 0) {
+        CCParty* party = player->party;
+        if (party != 0) {
+            CCModule* module = g_clientExoApp->GetModule();
+            if (module != 0) {
+                CCArea* area = party->GetControlledArea();
+                if (area != 0) {
+                    area->UnloadRooms();
+                }
+                CCArea* arrival = (CCArea*)module->areaList->FindArea(&arrivalPoint.areaTag);
+                if (arrival == 0) {
+                    arrival = (CCArea*)module->areaList->GetAreaByIndex(0);
+                    if (arrival == 0) {
+                        return;
+                    }
+                    arrivalPoint.areaTag = arrival->tag;
+                }
+                if (arrival->scene != 0) {
+                    g_graphics->SetCurrentScene(arrival->scene);
+                }
+                if (!arrivalPoint.waypointTag.empty()) {
+                    int id = module->GetWaypointIdByTag(&arrivalPoint.waypointTag);
+                    CCWayPoint* wp = (CCWayPoint*)g_clientExoApp->GetWayPointById(id);
+                    if (wp != 0) {
+                        *(__m128*)&arrivalPoint.position = *(__m128*)&wp->position;
+                        *(__m128*)&arrivalPoint.facing = *(__m128*)&wp->orientation;
+                    }
+                }
+                __declspec(align(16)) struct Vec4 { float x, y, z, w; };
+                Vec4 fac;
+                Vec4 arrPos;
+                Vec4 zneg;
+                Vec4 creaturePos;
+                arrPos.x = arrivalPoint.position.x;
+                arrPos.y = arrivalPoint.position.y;
+                arrPos.z = arrivalPoint.position.z;
+
+                fac.x = arrivalPoint.facing.x;
+                fac.y = arrivalPoint.facing.y;
+                fac.z = arrivalPoint.facing.z;
+                CCCreature* creature = player->GetControlledCreature();
+
+                Math::Vector4f* cp = &creature->position;
+                creaturePos.x = cp->x;
+                creaturePos.y = cp->y;
+                creaturePos.z = cp->z;
+                zneg.x = 0.0f;
+                zneg.y = 0.0f;
+                zneg.z = -1.0f;
+                if ((char)Vector3::Equals((Vector3*)&fac, (Vector3*)&zneg)) {
+                    EC::ChunkManager* cm = arrival->chunkManager_658;
+                    if (cm != 0) {
+                        IRoomLayout* room = cm->GetRoomAtIndex(0);
+                        if (room != 0) {
+                            float* p = ((Stub*)room)->GetVector3_0xF0(&zneg.x);
+                            *(__m128*)&arrPos = *(__m128*)p;
+                        }
+                    }
+                    *(__m128*)&arrivalPoint.position = *(__m128*)&arrPos;
+                    fac.y = 1.0f;
+                    fac.z = 0.0f;
+                    *(__m128*)&arrivalPoint.facing = *(__m128*)&fac;
+                }
+                float* position = &creaturePos.x;
+                if (state->loadedFromSave == 0) {
+                    position = &arrPos.x;
+                }
+                arrival->LoadStaticPhysicsFile(position);
+            }
+        }
+    }
 }
 
 // From src/GameModes/0x006C5E40_GameModeLoading_ResetWorldForLoad.cpp
@@ -135,6 +273,103 @@ void GameModeLoading::ResetWorldForLoad()
     reinterpret_cast<Stub*>(g_clientExoApp->projectileManager)->TailCallVirtual_0x4();
     CAmbientDialogManager::Get()->Clear(0xffffffff, true, 1);
     g_clientExoApp->guiSystem->vf12C();
+}
+
+// From src/GameModes/0x006C5EC0_GameModeLoading_NotifyGuiLoadStarted.cpp
+// FUNCTION: 0x006C5EC0
+void GameModeLoading::NotifyGuiLoadStarted()
+{
+    g_clientExoApp->guiSystem->vf12C();
+}
+
+// From src/GameModes/0x006C5EE0_GameModeLoading_SendLoadFrameRateTelemetry.cpp
+// FUNCTION: 0x006C5EE0
+void GameModeLoading::SendLoadFrameRateTelemetry()
+{
+    EclipseGame* g = FUN_00402CA0();
+    int frames = g->field25c;
+    g->field25c = 0;
+    DWORD elapsed = FUN_0041E870() - field150;
+    float rate = (float)frames / ((float)elapsed / 1000.0);
+    if (EclipseGame::Get() != 0) {
+        ECBase::ECString telemetry;
+        ECBase::ECString::Format(&telemetry, L"%f", (double)rate);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x48464d52, &telemetry, 0);
+    }
+}
+
+// From src/GameModes/0x006C5FE0_GameModeLoading_SetScreen.cpp
+// FUNCTION: 0x006C5FE0
+void GameModeLoading::SetScreen(int newScreen)
+{
+    int old = screen;
+    if (newScreen != old) {
+        if (old != -1) {
+            g_clientExoApp->guiSystem->CloseScene(old);
+        }
+        screen = newScreen;
+        if (newScreen != -1) {
+            int cur = modeNumber;
+            if (g_clientExoApp->gameModeController->GetGameMode() == cur) {
+                g_clientExoApp->guiSystem->ShowScene(screen);
+            }
+        }
+    }
+}
+
+// From src/GameModes/0x006C60F0_GameModeLoading_BeginFade.cpp
+// FUNCTION: 0x006C60F0
+void GameModeLoading::BeginFade()
+{
+    CameraControllerBase* cam = g_clientExoApp->gameModeController->cameraController;
+    unsigned int id = g_clientExoApp->GetControlledCreatureId();
+    cam->SetTarget(id);
+    cam->resetPending = 1;
+    cam->SyncZoomToScene();
+    cam->Update(65505.0f);
+    cameraRig->Update(65505.0f);
+    CCObject* obj = (CCObject*)GetControlledCreature();
+    if (obj != 0) {
+        obj->UpdateRoom();
+        CCArea* area = obj->GetArea();
+        if (area != 0) {
+            area->SetFocusObject(obj->room);
+        }
+    }
+    g_clientExoApp->guiSystem->vf130();
+}
+
+// From src/GameModes/0x006C6190_GameModeLoading_RegisterClass.cpp
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// FUNCTION: 0x006C6190
+int GameModeLoading::RegisterClass()
+{
+    StaticClassInfo();
+    if (s_classInfo.id == -1) {
+        if (GameMode::StaticClassInfo()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+    }
+}
+#pragma warning(pop)
+
+// From src/GameModes/0x006C61E0_GameModeLoading_GameModeLoading_constGameModeLoading.cpp
+// FUNCTION: 0x006C61E0
+GameModeLoading::GameModeLoading(const GameModeLoading& other)
+    : GameMode(other), loadKind(other.loadKind), arrivalPoint(other.arrivalPoint), state(other.state), field134(other.field134)
+{
+    unk138 = other.unk138;
+    field13C = other.field13C;
+    field140 = other.field140;
+    field144 = other.field144;
+    interruptible = other.interruptible;
+    field149 = other.field149;
+    saveFailed = other.saveFailed;
+    updateLod = other.updateLod;
+    screen = other.screen;
+    field150 = other.field150;
 }
 
 // From src/GameModes/0x006C6330_GameModeLoading_GameModeLoading.cpp
@@ -197,21 +432,70 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
     return true;
 }
 
-// From src/GameModes/0x006C5200_GameModeLoading_ReleaseGraphicsCaches.cpp
-// FUNCTION: 0x006C5200
-void GameModeLoading::ReleaseGraphicsCaches()
+// From src/GameModes/0x006C6D00_GameModeLoading_Clone.cpp
+// FUNCTION: 0x006C6D00
+SmartData::SmartObject* GameModeLoading::Clone()
 {
-    TexManager::TextureManager::Get()->FUN_00845A50();
-    if (Animation::AnimationManager::Get() != 0) {
-        Animation::AnimationManager::Get()->PurgeReleased();
+    return new GameModeLoading(*this);
+}
+
+// From src/GameModes/0x006C6EE0_GameModeLoading_IsAnyObjectLoading.cpp
+// FUNCTION: 0x006C6EE0
+bool GameModeLoading::IsAnyObjectLoading()
+{
+    bool any = false;
+    ECBase::ECDynArray<unsigned int>& members = *g_clientExoApp->GetParty()->poolMembers.GetValueAddress();
+    int i;
+    for (i = 0; (unsigned int)i < (unsigned int)members.size(); ++i) {
+        CCCreature* creature = g_clientExoApp->GetCreatureById(members[i]);
+        if (creature->unk7BC != 0) {
+            creature->UpdateModelLoads();
+            any = true;
+        }
     }
-    if (GraphicsStructures::GraphicsStructuresManager::Get() != 0) {
-        GraphicsStructures::GraphicsStructuresManager::Get()->vf6C();
+    CSAreaList* areaList = g_clientExoApp->GetModule()->areaList;
+    int count = areaList->entries.size();
+    for (i = 0; i < count; ++i) {
+        CCArea* area = static_cast<CCArea*>(areaList->GetAreaByIndex(i));
+        if (area != 0) {
+            any |= area->AddWaitingObjects();
+        }
     }
-    Graphics::MaterialManager::Get()->PurgeExpired();
-    Graphics::MaterialStateManager::Get()->PurgeExpired();
-    Graphics::MaterialShaderManager::Get()->PurgeReleased();
-    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+    return any;
+}
+
+// From src/GameModes/0x006C6FD0_GameModeLoading_RegisterAreaToken.cpp
+// FUNCTION: 0x006C6FD0
+void GameModeLoading::RegisterAreaToken()
+{
+    CCCreature* c = (CCCreature*)GetControlledCreature();
+    if (c != 0) {
+        CCArea* area = c->GetArea();
+        if (area != 0) {
+            SmartData::TokenManager::Get()->RegisterToken(L"Area", static_cast<SmartData::SmartObject*>(area));
+        }
+    }
+    Journal* j = g_clientExoApp->GetJournal();
+    if (j != 0) {
+        j->RebuildPlotGivers();
+        j->RebuildPlotDestinations();
+    }
+}
+
+// From src/GameModes/0x006C7380_GameModeLoading_UpdateAreaTransition.cpp
+// FUNCTION: 0x006C7380
+void GameModeLoading::UpdateAreaTransition()
+{
+    if (state->failCode == 0) {
+        if (arrivalPoint.areaTag.size() != 0) {
+            if (!ReadArrivalPoint(&arrivalPoint)) {
+                SetLoadKind(1);
+            }
+        }
+        else {
+            FailLoad(0x12);
+        }
+    }
 }
 
 // From src/GameModes/0x006C8420_GameModeLoading_UpdateLightLoading.cpp
@@ -230,7 +514,7 @@ void GameModeLoading::UpdateLightLoading()
                 ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16, L"Area Transition - Start");
             }
             field13C = 5;
-            field140 = GetTickCount();
+            field140 = FUN_0041E870();
             SendLoadFrameRateTelemetry();
             g_clientExoApp->SetPaused(1, 0);
             ResetWorldForLoad();
@@ -286,4 +570,252 @@ void GameModeLoading::UpdateLightLoading()
             break;
         }
     }
+}
+
+// From src/GameModes/0x006C8720_GameModeLoading_RemovePartyFromArea.cpp
+// FUNCTION: 0x006C8720
+void GameModeLoading::RemovePartyFromArea()
+{
+    CCParty* party = g_clientExoApp->GetParty();
+    if (party != 0) {
+        ECBase::ECDynArray<unsigned int> ids(*party->poolMembers.GetValueAddress());
+        unsigned int n = ids.InlineSize();
+        unsigned int i = 0;
+        if (n > 0) {
+            do {
+                unsigned int* p = (ids.RawFirst() != 0 && i < (unsigned int)(ids.RawLast() - ids.RawFirst()))
+                    ? ids.RawFirst() + i
+                    : &ECBase::ECDynArray<unsigned int>::s_default;
+                CCCreature* c = g_clientExoApp->GetCreatureById(*p);
+                if (c != 0) {
+                    c->RemoveFromArea();
+                }
+                i = i + 1;
+            } while (i < n);
+        }
+    }
+}
+
+// From src/GameModes/0x006C8800_GameModeLoading_UpdateAreaListSwap.cpp
+struct LoadingTreeName : ECBase::ECString {
+    __forceinline LoadingTreeName(const wchar_t* text) : ECBase::ECString(text) {}
+};
+__forceinline CSAreaList* GetModuleAreaList(CCModule* m) { return m->areaList; }
+__forceinline EC::ITimer* GetGameClock(EclipseGame* g) { return g->timerB4; }
+__forceinline bool SetCurrentTreeStr(ModuleResourceManager* m, const ECBase::ECString& s) {
+    return m->SetCurrentTree((void*)&s);
+}
+__forceinline ECBase::ECDynArray<unsigned int>& GetAreaObjectIds(CCArea* a) { return a->objectIds; }
+
+// FUNCTION: 0x006C8800
+void GameModeLoading::UpdateAreaListSwap()
+{
+    GameModeLoadingState* loadingState = state;
+    if (loadingState->GetFailCode()) {
+        return;
+    }
+    switch (loadingState->GetListSwapStep()) {
+    case 0:
+        goto done;
+    case 1: {
+        if (!Stub::ReturnFalse() && EngineServices::Get()) {
+            ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16, L"Area List Swap - Start");
+        }
+        field13C = 4;
+        field140 = FUN_0041E870();
+        if (!g_clientExoApp->saveGame) {
+            break;
+        }
+        EclipseGame* game = FUN_00402CA0();
+        int frames = game->field25c;
+        game->field25c = 0;
+        unsigned elapsed = FUN_0041E870() - field150;
+        float fps = frames / ((float)elapsed / 1000.0);
+        if (EclipseGame::Get()) {
+            ECBase::ECString text;
+            ECBase::ECString::Format(&text, L"%f", fps);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'HFMR', &text, 0);
+        }
+        if (EclipseGame::Get()) {
+            int count = 0;
+            CCArea* area = g_clientExoApp->GetModule()->CurrentArea();
+            if (area) {
+                ECBase::ECDynArray<unsigned>* ids = &GetAreaObjectIds(g_clientExoApp->GetModule()->CurrentArea());
+                unsigned i = 0;
+                for (; i < ids->size(); ++i) {
+                    CClientExoApp* app = g_clientExoApp;
+                    CCObject* obj = app->GetObjectById(*(unsigned*)ids->At(i));
+                    if (obj) {
+                        count += obj->ShouldShowInteractiveEffect();
+                    }
+                }
+                ECBase::ECString text(area->tag);
+                text = text.Left(text.find(L'_', 0) + 1) + (long)count;
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'INLT', &text, 0);
+            }
+        }
+        CameraControllerExplore* camera = g_clientExoApp->gameModeController->cameraController;
+        if (camera) {
+            camera->SendCameraTelemetry();
+        }
+        RemovePartyFromArea();
+        AIMaster* ai = g_clientExoApp->aiMaster;
+        if (ai) {
+            ai->Update(0);
+        }
+        g_clientExoApp->SetPaused(true, false);
+        NotifyGuiLoadStarted();
+        loadingState->SetListSwapStep(2);
+        break;
+    }
+    case 2:
+        g_graphics->SetLoadingScreenRendering(true);
+        loadingState->SetListSwapStep(3);
+        break;
+    case 3:
+        if (!g_clientExoApp->saveGame->IsFileValid() && !saveFailed) {
+            saveFailed = true;
+        }
+        {
+            CSAreaList* list = GetModuleAreaList(g_clientExoApp->GetModule());
+            if (list) {
+                list->PrepareSaveStructs();
+            }
+        }
+        loadingState->SetListSwapStep(4);
+        break;
+    case 4: {
+        CSAreaList* list = GetModuleAreaList(g_clientExoApp->GetModule());
+        if (!list || !list->WriteNextAreaToSave()) {
+            if (!g_clientExoApp->saveGame->IsFileValid() && !saveFailed) {
+                saveFailed = true;
+            }
+            loadingState->SetListSwapStep(5);
+        }
+        break;
+    }
+    case 5:
+        g_clientExoApp->GetModule()->DropAreaList();
+        SoundManager::Get()->SyncProjects();
+        loadingState->SetListSwapStep(6);
+        break;
+    case 6:
+        g_clientExoApp->GetModule()->CreateAreaList((ResRef*)&arrivalPoint);
+        if (!GetModuleAreaList(g_clientExoApp->GetModule())->ReadAreas((void*)1)) {
+            g_clientExoApp->GetModule()->DropAreaList();
+            FailLoad(0x12);
+        } else {
+            loadingState->SetListSwapStep(7);
+            ReleaseGraphicsCaches();
+        }
+        break;
+    case 7: {
+        ModuleResourceManager* m = g_clientExoApp->moduleResourceManager;
+        if (m->rootTree) {
+            SetCurrentTreeStr(m, LoadingTreeName(arrivalPoint.areaTag.c_str()));
+            loadingState->SetListSwapStep(8);
+        } else {
+            goto resetStep;
+        }
+        break;
+    }
+    case 8: {
+        ModuleResourceManager* m = g_clientExoApp->moduleResourceManager;
+        if (m->rootTree) {
+            float seconds = GetGameClock(FUN_00402CA0())->GetDeltaSeconds();
+            if (m->Update(seconds) == true) {
+                loadingState->SetListSwapStep(9);
+            }
+        } else {
+            goto resetStep;
+        }
+        break;
+    }
+    resetStep:
+        loadingState->SetListSwapStep(0);
+        break;
+    case 9: {
+        int result = GetModuleAreaList(g_clientExoApp->GetModule())->LoadAreas();
+        switch (result) {
+        case 0:
+            break;
+        case 1:
+            loadingState->SetListSwapStep(10);
+            break;
+        default:
+            FailLoad(result);
+        }
+        break;
+    }
+    case 10:
+        SwitchToArrivalArea();
+        loadingState->SetListSwapStep(11);
+        break;
+    case 11:
+        if (!IsAnyObjectLoading()) {
+            g_clientExoApp->GetModule()->RestoreStateOnAreas();
+            loadingState->SetListSwapStep(12);
+        }
+        break;
+    case 12: {
+        CSAreaList* list = GetModuleAreaList(g_clientExoApp->GetModule());
+        int count = list->GetEntryCount();
+        int i = 0;
+        for (; i < count; ++i) {
+            CCArea* a = (CCArea*)list->GetAreaByIndex(i);
+            if (a) {
+                a->loadedFromSave = 0;
+            }
+        }
+        loadingState->SetListSwapStep(13);
+        break;
+    }
+    case 13:
+        PlaceParty();
+        loadingState->SetListSwapStep(14);
+        break;
+    case 14:
+        g_clientExoApp->SetPaused(false, false);
+        arrivalPoint.areaTag.Assign(L"");
+        loadingState->SetAreaStep(1);
+        SetLoadKind(6);
+        if (!Stub::ReturnFalse() && EngineServices::Get()) {
+            ECLog::Log((ECLog*)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16, L"Area List Swap - End");
+        }
+        break;
+    }
+done:;
+}
+
+// From src/GameModes/0x006C9680_GameModeLoading_Update.cpp
+// FUNCTION: 0x006C9680
+void GameModeLoading::Update(float dt)
+{
+    switch (loadKind) {
+    case 2:
+    case 8:
+        UpdateGameLoad();
+        GameMode::Update(dt);
+        return;
+    case 3:
+        Worker(dt);
+        GameMode::Update(dt);
+        return;
+    case 4:
+        UpdateAreaListSwap();
+        GameMode::Update(dt);
+        return;
+    case 5:
+        UpdateLightLoading();
+        GameMode::Update(dt);
+        return;
+    case 6:
+        AreaLoadSteps();
+        GameMode::Update(dt);
+        return;
+    case 7:
+        UpdateAreaTransition();
+        break;
+    }
+    GameMode::Update(dt);
 }

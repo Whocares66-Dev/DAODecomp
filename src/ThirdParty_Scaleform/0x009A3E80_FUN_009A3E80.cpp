@@ -1,7 +1,7 @@
 // Candidate for 0x009A3E80 FUN_009A3E80. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
 
-class GMemory { public: static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
 struct State;
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 void __fastcall FUN_00980BF0(State* state);

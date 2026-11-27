@@ -1,14 +1,10 @@
+#include "VfxManager.h"
 #include "CCCreature.h"
 #include "SmartData/Attribute.h"
 // Candidate for 0x00765F90 GameModePartyPicker::StageEntry::PlaceEffect.
 
 
 
-class VfxManager {
-public:
-    static VfxManager* Get();
-    int Place(void* a, int id, int b, int c, int d, int e);
-};
 
 #include "Stub.h"
 
@@ -54,7 +50,7 @@ void StageEntry::PlaceEffect()
             PlaceArgs a;
             a.vfx = vfx;
             a.value = clone->CGameObject_data.Get();
-            vfxHandle = VfxManager::Get()->Place(&a, -1, 1, 0, 0, 0);
+            vfxHandle = VfxManager::Get()->Place((VisualEffectParams *)(&a), -1, 1, 0, 0, 0);
         }
     }
 }

@@ -54,6 +54,7 @@ public:
 
     static void AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count);  // 0x006DC880
     static void __cdecl AllowInputModes(unsigned int* input, const ECBase::ECString* names, unsigned int count);  // 0x006DC8C0
+    static void __cdecl AllowInputModes(const unsigned int& input, const ECBase::ECString* names, unsigned int count);  // 0x006DC8C0
     static void __cdecl RegisterInputMessages();  // 0x006DC900
     static void __cdecl SetPerformActionKeys();   // 0x006E2FD0
     static void __cdecl RegisterActions();        // 0x006E30D0

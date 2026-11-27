@@ -1,15 +1,15 @@
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h" // verified class header (tools/adopt.py)
-#include "Renderer/LightManagerDefault.h" // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"
+#include "Renderer/LightManagerDefault.h"
 #include "Stub.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-#include "GraphicsStructures/SceneCamera.h" // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SceneCamera.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Renderer/RenderCommandProcessorTask.h" // verified class header (tools/adopt.py)
-#include "Eclipse/UpdateAndRenderLoadingGUITask.h" // verified class header (tools/adopt.py)
+#include "Renderer/RenderCommandProcessorTask.h"
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "EclipseGame.h"
-#include "Eclipse/IGraphics.h" // verified class header (tools/adopt.py)
+#include "Eclipse/IGraphics.h"
 #include "Console/Console.h"
 #include "GUI/ScaleformManager.h"
 #include "PtrVector.h"
@@ -23,24 +23,15 @@ namespace ECMemory {
 unsigned int __cdecl GetCurrentPoolId();
 }
 
-namespace Multithreading {
-DWORD GetCurrentThreadId();
-}
-
-extern unsigned int g_streamingThreadId;
-
-namespace ECMemory {
-unsigned int __cdecl GetCurrentPoolId();
-}
 
 namespace Multithreading {
 DWORD GetCurrentThreadId();
 }
+
 
 template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 
-namespace Graphics
-{
+namespace Graphics {
 class MaterialObjectInstance
 {
 public:
@@ -50,29 +41,28 @@ public:
 };
 }
 
-namespace Renderer
-{
+
+namespace Renderer {
 void* __cdecl GetViewState();
 }
 
-namespace Graphics
-{
+
+namespace Graphics {
 class MaterialPass
 {
 public:
     static void ResetFrameStat();
     static void ResetParameterPool();
 };
-
 }
 
-namespace GraphicsStructures
-{
+
+namespace GraphicsStructures {
 void AdvanceFrameStamp();
 }
 
-namespace FacialAnimation
-{
+
+namespace FacialAnimation {
 class FacialAnimationManager
 {
 public:
@@ -95,14 +85,15 @@ public:
 };
 }
 
+
 inline Eclipse::IGraphics::~IGraphics() { }
 
 extern int g_lastAppliedMaterialPass;
 
-namespace Renderer
-{
+namespace Renderer {
 void* GetViewState();
 }
+
 
 class Renderable
 {
@@ -174,13 +165,12 @@ public:
     int unk34;
 };
 
-namespace Graphics
-{
+namespace Graphics {
 void SetForceSimplePixelShader(bool value);
 }
 
-namespace Eclipse
-{
+
+namespace Eclipse {
 class GraphicsSubobject
 {
 public:
@@ -201,20 +191,20 @@ public:
 };
 }
 
+
 extern unsigned char g_gameRenderingEnabled;
 
-namespace TexManager
-{
+namespace TexManager {
 void EnableAsyncLoading();
 }
 
-namespace TexManager
-{
+
+namespace TexManager {
 void EnableTexturePool();
 }
 
-namespace Renderer
-{
+
+namespace Renderer {
 class PresentTarget
 {
 public:
@@ -228,31 +218,31 @@ public:
 };
 }
 
-namespace GraphicsStructures
-{
+
+namespace GraphicsStructures {
 void* __cdecl CreateBoxPrimitive(
     void* corner, void* size, int physics, int ownerId, int flagA, int flagB, float lifetime);
 }
 
-namespace GraphicsStructures
-{
+
+namespace GraphicsStructures {
 void* __cdecl CreateTriangleMeshPrimitive(int primitiveType, void* points, void* colours, int physics);
 }
 
-namespace Renderer
-{
-namespace ShadowMaps
-{
-    void SetEnabled(bool enabled);
+
+namespace Renderer {
+namespace ShadowMaps {
+void SetEnabled(bool enabled);
 }
 }
+
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace Graphics
-{
+namespace Graphics {
 class ISceneInstance;
 }
+
 
 __forceinline int ObjectCount(const std::vector<Graphics::IBaseObject*>& v)
 {
@@ -274,10 +264,10 @@ __forceinline Graphics::IBaseObject** ObjectEnd(std::vector<Graphics::IBaseObjec
     return ObjectCount(v) ? &*(v.end() - 1) + 1 : 0;
 }
 
-namespace Renderer
-{
+namespace Renderer {
 void SelectDepthPath();
 }
+
 
 class SceneDataSink
 {
@@ -298,8 +288,7 @@ public:
 template <>
 void ECBase::ECDynArray<IGameRenderOperation*>::GetRange(IGameRenderOperation*** first, IGameRenderOperation*** last);
 
-namespace Renderer
-{
+namespace Renderer {
 class EndFrameTask
 {
 public:
@@ -309,8 +298,8 @@ public:
 };
 }
 
-namespace Core
-{
+
+namespace Core {
 class Core
 {
 public:
@@ -318,7 +307,6 @@ public:
 };
 }
 
-// From src/Rendering/0x005272F0_Eclipse_IGraphicsInternal_ApplySceneLightQuality.cpp
 
 // FUNCTION: 0x005272F0
 void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance* scene)
@@ -423,6 +411,30 @@ void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance* scene)
     Graphics::ISceneInstance::Destroy(scene);
 }
 
+// From src/Rendering/0x005275C0_Eclipse_IGraphicsInternal_CreateModelNodeFromFile.cpp
+// FUNCTION: 0x005275C0
+void* Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void* name, void* a2, void* a3, int a4, int a5, int a6)
+{
+    void* result;
+    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId) {
+        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
+            name, a2, (Graphics::IBaseObject*)a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+    } else {
+        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(
+            name, a2, (int)a3, a4, a5, a6);
+    }
+    if (result != 0)
+        return result;
+    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId) {
+        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
+            (void*)&(*(const ECBase::ECString*)name + L".mmh"), a2, (Graphics::IBaseObject*)a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+    } else {
+        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(
+            (void*)&(*(const ECBase::ECString*)name + L".mmh"), a2, (int)a3, a4, a5, a6);
+    }
+    return result;
+}
+
 // From src/Rendering/0x00527760_Eclipse_IGraphicsInternal_SetSimplePixelShaders.cpp
 // FUNCTION: 0x00527760
 void Eclipse::IGraphicsInternal::SetSimplePixelShaders(bool value)
@@ -473,6 +485,13 @@ void* Eclipse::IGraphicsInternal::GetDisplayEnumerator()
     return D3DDriver::D3DGraphicsDriverManager::Get()->BuildExternalDeviceCaps();
 }
 
+// From src/Rendering/0x005277E0_Eclipse_IGraphicsInternal_DrawVignette.cpp
+// FUNCTION: 0x005277E0
+void Eclipse::IGraphicsInternal::DrawVignette()
+{
+    vignetteMaterial->DrawWith(vignetteMesh, Renderer::GetViewState(), 1);
+}
+
 // From src/Rendering/0x00527810_Eclipse_IGraphicsInternal_SetCutsceneRunning.cpp
 // FUNCTION: 0x00527810
 void Eclipse::IGraphicsInternal::SetCutsceneRunning()
@@ -516,6 +535,20 @@ void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
             }
         }
     }
+}
+
+// FUNCTION: 0x00527AC0
+void Eclipse::IGraphicsInternal::AddFrameBufferEffect(void* effect)
+{
+    // Slot 0x60 returns the renderer here; the shared interface leaves its return unspecified.
+    typedef Renderer::Renderer* (__thiscall *GetRenderer)(IGraphics*);
+    reinterpret_cast<GetRenderer>((*reinterpret_cast<void***>(this))[0x60 / sizeof(void*)])(this)->AddFrameBufferEffect(effect);
+}
+
+// FUNCTION: 0x00527AE0
+void Eclipse::IGraphicsInternal::RemoveFrameBufferEffect(void* effect)
+{
+    GetRenderer()->RemoveFrameBufferEffect(effect);
 }
 
 // From src/Rendering/0x00527B00_Eclipse_IGraphicsInternal_RequestRendererReload.cpp
@@ -617,6 +650,30 @@ void Eclipse::IGraphicsInternal::SetFrameEffectsEnabled(bool enabled)
     g_frameEffectsEnabled = enabled;
 }
 
+// From src/Rendering/0x00528170_Eclipse_IGraphicsInternal_CreateModelNodeFromNames.cpp
+// FUNCTION: 0x00528170
+void* Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void* names, void* a2, int a3, int a4, int a5)
+{
+    ECBase::ECDynArray<ECBase::ECString>* nameList = (ECBase::ECDynArray<ECBase::ECString>*)names;
+    if (Stub::ReturnFalse()) {
+        ECBase::ECString combined;
+        for (unsigned int i = 0; i < nameList->size(); ++i) {
+            combined = ((combined + L"[") + (*nameList)[i]) + L"] ";
+        }
+    }
+    void* result;
+    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId) {
+        GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
+        result = mgr->CreateMergeObjectDirect(
+            names, a2, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
+    } else {
+        GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
+        result = mgr->CreateMergeObject(
+            names, *(const ECBase::ECString*)a2, a3, a4, a5);
+    }
+    return result;
+}
+
 // From src/Rendering/0x00528450_Eclipse_IGraphicsInternal_ApplyLightQuality.cpp
 // FUNCTION: 0x00528450
 void Eclipse::IGraphicsInternal::ApplyLightQuality()
@@ -685,6 +742,38 @@ void Eclipse::IGraphicsInternal::DeferDelete(unsigned int obj)
 void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 {
     deferredDeletes.DeleteAll(0);
+}
+
+// From src/Rendering/0x0052A090_Eclipse_IGraphicsInternal_TickScene.cpp
+// FUNCTION: 0x0052A090
+void Eclipse::IGraphicsInternal::TickScene(
+    Graphics::ISceneInstance* scene, bool tickFaces, bool stepWorld, bool frameFirst)
+{
+    Graphics::ISceneInstance* saved = scene58;
+    scene58 = scene;
+    Graphics::ISceneInstance* s = scene;
+    void* cfg = s->GetCamera();
+    Graphics::MaterialPass::ResetFrameStat();
+    GraphicsStructures::AdvanceFrameStamp();
+    s->PrepareFrame();
+    s->BeginAnimationUpdate((void*)((void**)cfg)[1]);
+    s->WaitAnimationUpdate();
+    if (tickFaces) {
+        FacialAnimation::FacialAnimationManager::Get()->slot13(field48);
+        FacialAnimation::FacialAnimationManager::Get()->slot14();
+    }
+    s->UpdateObjects();
+    if (stepWorld) {
+        s->UpdatePhysics();
+    }
+    if (frameFirst) {
+        WaitForRenderThread();
+        FlushDeferredDeletes();
+        Graphics::MaterialPass::ResetParameterPool();
+    }
+    s->BeginEmitterUpdate((void*)((void**)cfg)[1]);
+    s->WaitEmitterUpdate();
+    scene58 = saved;
 }
 
 // From src/Rendering/0x0052A150_Eclipse_IGraphicsInternal_ResetDevice.cpp
@@ -894,96 +983,9 @@ void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation* task)
     vecRange.push_back(task);
 }
 
-// From src/Rendering/0x005277E0_Eclipse_IGraphicsInternal_DrawVignette.cpp
-// FUNCTION: 0x005277E0
-void Eclipse::IGraphicsInternal::DrawVignette()
-{
-    vignetteMaterial->DrawWith(vignetteMesh, Renderer::GetViewState(), 1);
-}
-
-// From src/Rendering/0x0052A090_Eclipse_IGraphicsInternal_TickScene.cpp
-// FUNCTION: 0x0052A090
-void Eclipse::IGraphicsInternal::TickScene(
-    Graphics::ISceneInstance* scene, bool tickFaces, bool stepWorld, bool frameFirst)
-{
-    Graphics::ISceneInstance* saved = scene58;
-    scene58 = scene;
-    Graphics::ISceneInstance* s = scene;
-    void* cfg = s->GetCamera();
-    Graphics::MaterialPass::ResetFrameStat();
-    GraphicsStructures::AdvanceFrameStamp();
-    s->PrepareFrame();
-    s->BeginAnimationUpdate((void*)((void**)cfg)[1]);
-    s->WaitAnimationUpdate();
-    if (tickFaces) {
-        FacialAnimation::FacialAnimationManager::Get()->slot13(field48);
-        FacialAnimation::FacialAnimationManager::Get()->slot14();
-    }
-    s->UpdateObjects();
-    if (stepWorld) {
-        s->UpdatePhysics();
-    }
-    if (frameFirst) {
-        WaitForRenderThread();
-        FlushDeferredDeletes();
-        Graphics::MaterialPass::ResetParameterPool();
-    }
-    s->BeginEmitterUpdate((void*)((void**)cfg)[1]);
-    s->WaitEmitterUpdate();
-    scene58 = saved;
-}
-
 // From src/Rendering/0x0052AEF0_Eclipse_IGraphicsInternal_IGraphicsInternal.cpp
 // FUNCTION: 0x0052AEF0
 Eclipse::IGraphicsInternal::~IGraphicsInternal()
 {
     FlushDeferredDeletes();
-}
-
-// From src/Rendering/0x005275C0_Eclipse_IGraphicsInternal_CreateModelNodeFromFile.cpp
-// FUNCTION: 0x005275C0
-void* Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void* name, void* a2, void* a3, int a4, int a5, int a6)
-{
-    void* result;
-    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId) {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            name, a2, (Graphics::IBaseObject*)a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
-    } else {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(
-            name, a2, (int)a3, a4, a5, a6);
-    }
-    if (result != 0)
-        return result;
-    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId) {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            (void*)&(*(const ECBase::ECString*)name + L".mmh"), a2, (Graphics::IBaseObject*)a3, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
-    } else {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(
-            (void*)&(*(const ECBase::ECString*)name + L".mmh"), a2, (int)a3, a4, a5, a6);
-    }
-    return result;
-}
-
-// From src/Rendering/0x00528170_Eclipse_IGraphicsInternal_CreateModelNodeFromNames.cpp
-// FUNCTION: 0x00528170
-void* Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void* names, void* a2, int a3, int a4, int a5)
-{
-    ECBase::ECDynArray<ECBase::ECString>* nameList = (ECBase::ECDynArray<ECBase::ECString>*)names;
-    if (Stub::ReturnFalse()) {
-        ECBase::ECString combined;
-        for (unsigned int i = 0; i < nameList->size(); ++i) {
-            combined = ((combined + L"[") + (*nameList)[i]) + L"] ";
-        }
-    }
-    void* result;
-    if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId) {
-        GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = mgr->CreateMergeObjectDirect(
-            names, a2, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
-    } else {
-        GraphicsStructures::GraphicsStructuresManager* mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = mgr->CreateMergeObject(
-            names, *(const ECBase::ECString*)a2, a3, a4, a5);
-    }
-    return result;
 }

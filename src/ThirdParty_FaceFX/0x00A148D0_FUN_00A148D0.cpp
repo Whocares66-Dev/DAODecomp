@@ -1,5 +1,6 @@
 // Candidate for 0x00A148D0 FUN_00A148D0. Check: python tools/daocheck.py <this file>
 
+#include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxNamedObject.h"
 namespace OC3Ent {
 namespace Face {
@@ -25,13 +26,6 @@ struct FxBoneData {
     FxBoneData() { unk0 = 0.0f; unk4 = 0.0f; unk8 = 0.0f; unkC = 0.0f; unk10 = 0.0f; unk14 = 0.0f; }
 };
 
-class FxBone : public FxNamedObject {
-public:
-    FxBone();
-    virtual ~FxBone();
-    FxObjectData objData;
-    FxBoneData boneData;
-};
 
 }
 }

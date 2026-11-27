@@ -1,8 +1,9 @@
 #include "SlotItemLocation.h"
 #include <map>
 #include <xtree>
-#include "SlotItemIteratorImpl.h"  // verified class header (tools/adopt.py)
+#include "SlotItemIteratorImpl.h"
 #include "ItemLocation.h"
+#include "SmartData/Attribute.h"
 
 struct SlotLocationRecord {
     int pad0[2];
@@ -10,6 +11,10 @@ struct SlotLocationRecord {
     unsigned int unkC;
 };
 
+struct ItemRecord {
+    int pad0;
+    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
+};
 
 // From src/Game/0x00797490_SlotItemLocation_LocationToPosition.cpp
 // FUNCTION: 0x00797490
@@ -36,6 +41,16 @@ SlotItemLocation::SlotItemLocation(const SlotItemLocation& source)
 void* SlotItemLocation::CreateIterator()
 {
     return new SlotItemIteratorImpl(&slots);
+}
+
+// FUNCTION: 0x007F4F40
+unsigned int SlotItemLocation::GetItemIdAt(int slot)
+{
+    ItemRecord* item = (ItemRecord *)(ItemIn(slot));
+    if (item != 0) {
+        return item->attr.Get();
+    }
+    return 0xffffffff;
 }
 
 // From src/Game/0x007F5290_SlotItemLocation_SlotItemLocation.cpp

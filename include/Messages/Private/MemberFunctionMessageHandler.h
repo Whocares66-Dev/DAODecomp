@@ -333,11 +333,7 @@ class CCArea;
 class CCCreature;
 class CCItem;
 class CCParty;
-
-class ConversationData {
-public:
-    bool HandleMessage(const ::SelectResponseMessage& message);
-};
+class ConversationData;
 namespace Eclipse { class GroupedInputMappings; }
 namespace GUI { class GUICharGen; }
 namespace GUI { class GUILevelUp; }

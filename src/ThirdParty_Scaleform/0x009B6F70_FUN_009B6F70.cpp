@@ -1,7 +1,7 @@
+#include "gfx/GMemory.h"
 struct Item { int pad[4]; Item* FUN_00982A50(const void* source); };
 template<class T> struct GArrayDataBase { int* data; unsigned size; unsigned capacity; void Resize(unsigned newSize); };
 struct Owner { char pad0[0x34]; GArrayDataBase<int> items; void FUN_009B6F70(const void* source); };
-struct GMemory { static void* __stdcall Alloc(unsigned size); };
 // FUNCTION: 0x009B6F70
 void Owner::FUN_009B6F70(const void* source) {
     Item* item = (Item*)GMemory::Alloc(0x10);

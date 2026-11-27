@@ -3,12 +3,7 @@
 #include "InputMapper.h"
 #include "Input.h"
 
-namespace std {
-template<> inline __declspec(noinline) size_t vector<Eclipse::GroupedInputMappings::Mapping>::size() const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
-}
-}
+
 
 // FUNCTION: 0x00893A40
 void Eclipse::GroupedInputMappings::GroupedInputs::SetKey(const InputWord& word, int slot)

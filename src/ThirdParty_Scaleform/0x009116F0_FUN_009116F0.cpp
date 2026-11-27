@@ -1,10 +1,7 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 extern "C" void _WriteBarrier(void);
 #pragma intrinsic(_WriteBarrier)
-class GMemory {
-public:
-    static void __stdcall Free(void*);
-};
 struct RCNode {
     int unk0, unk4;
     volatile LONG refCount;

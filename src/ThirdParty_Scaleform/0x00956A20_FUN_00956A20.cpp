@@ -1,3 +1,4 @@
+#include "Rect.h"
 namespace GMemory { void __stdcall Free(void*); }
 struct FUN_0097B320_t { int refs; void ReleasePair(); };
 struct LookupData { int FUN_0094E080(int); };
@@ -7,7 +8,6 @@ struct Callback { char pad[8]; void** table; };
 struct Action { int unk0; int type; FUN_0097B320_t* volatile pair; Callback* volatile callback; char pad[0x1c]; void (*func)(); };
 void FUN_009BDBA0();
 struct Viewport { int a[10]; float x,y; int z; };
-struct Rect { float p,q,r,s; __forceinline Rect(const Rect& v) : p(v.p), q(v.q), r(v.r), s(v.s) {} };
 struct GFxMovieRoot : LookupData {
  char pad0[0x34]; bool dirty; char pad35[3]; Viewport viewport;
  char pad6c[0x14]; int mode; char pad84[4]; Rect rect;
@@ -23,7 +23,7 @@ void GFxMovieRoot::FUN_00956A20(const Viewport& v) {
  dirty=true; viewport=v;
  Rect oldRect=rect;
  FUN_0094FB80();
- if (oldRect.p!=rect.p || oldRect.r!=rect.r || oldRect.q!=rect.q || oldRect.s!=rect.s ||
+ if (oldRect.x!=rect.x || oldRect.w!=rect.w || oldRect.y!=rect.y || oldRect.h!=rect.h ||
      (mode==0 && (a!=viewport.a[4] || c!=viewport.a[5] || d!=viewport.a[2] || b!=viewport.a[3] || x!=viewport.x || y!=viewport.y)) ||
      (mode!=2 && (a!=viewport.a[4] || c!=viewport.a[5] || y!=viewport.y))) {
    if (FUN_0094E080(0)) {

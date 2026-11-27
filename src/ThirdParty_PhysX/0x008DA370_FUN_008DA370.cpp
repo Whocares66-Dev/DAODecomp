@@ -1,3 +1,4 @@
+#include "Math/Vector3.h"
 #define NDEBUG
 #include <assert.h>
 #define REAL3 float3
@@ -32,25 +33,21 @@
 		THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -----------------------------------------------------------------------*/
 #include <math.h>
-class Vector3 {
-public:
- float x,y,z;
- static float Dot3(const float*,const float*);
- static Vector3* Cross(Vector3*,const Vector3*,const Vector3*);
- static void* Scale3(void*,const float*,float);
-};
-Vector3* Vector3::Cross(Vector3* out,const Vector3* a,const Vector3* b) {
+Vector3* Vector3::Cross(Vector3* out, const Vector3* a, const Vector3* b)
+{
  out->x=a->y*b->z-a->z*b->y;
  out->y=a->z*b->x-a->x*b->z;
  out->z=b->y*a->x-b->x*a->y;
  return out;
 }
-void* Vector3::Scale3(void* out,const float* v,float s) {
+void* Vector3::Scale3(void* out, const float* v, float s)
+{
  float* o=(float*)out;
  o[0]=s*v[0]; o[1]=v[1]*s; o[2]=s*v[2];
  return out;
 }
-float Vector3::Dot3(const float* a,const float* b) { return a[1]*b[1]+a[0]*b[0]+a[2]*b[2]; }
+float Vector3::Dot3(const float* a, const float* b)
+{ return a[1]*b[1]+a[0]*b[0]+a[2]*b[2]; }
 namespace NXU {
 class float3 {
 public:

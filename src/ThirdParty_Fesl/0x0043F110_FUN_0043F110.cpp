@@ -1,4 +1,5 @@
-#include <intrin.h>
+#include "Fesl/FeslDate.h"
+#include "dao_vc8_intrin.h"
 
 // The four unnamed base/derived pairs have no RTTI names. Their deleting
 // destructors identify each type by its vftable. Use those symbols as type
@@ -34,18 +35,6 @@ public:
 void __stdcall FUN_0041CEC0(void* p, int size);
 
 namespace Fesl {
-class FeslDate {
-public:
-    __forceinline virtual ~FeslDate() throw() {}
-    virtual int vf04(const char* text);
-    virtual void vf08();
-    virtual void vf0C(char* buffer, unsigned int size);
-    virtual bool vf10(const FeslDate& other) const;
-    virtual bool vf14(const FeslDate& other) const;
-    virtual bool vf18(const FeslDate& other) const;
-    unsigned char unk4, unk5;
-    unsigned short unk6;
-};
 
 class FeslDateTime : public FeslDate {
 public:

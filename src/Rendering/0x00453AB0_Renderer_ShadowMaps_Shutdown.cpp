@@ -1,3 +1,4 @@
+#include "Renderer/ShadowMaps/Partition.h"
 void __stdcall __ehvec_dtor(void* ptr, unsigned int size, int count, void (__thiscall *dtor)(void*));
 
 #include "Renderer/FrameBufferEffect.h"
@@ -7,11 +8,6 @@ namespace ShadowMaps {
 
 void __cdecl ReleaseCommander();
 
-class __declspec(align(16)) Partition {
-public:
-    ~Partition();
-    int pad0[0x6d0 / 4];
-};
 
 extern int s_flags;
 extern int s_partitionCount;

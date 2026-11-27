@@ -1,11 +1,11 @@
+#include "Fesl/FeslDate.h"
+#include "Fesl/Allocator.h"
 #include <string.h>
 
 namespace Physics { struct MemoryReadStream { const char* vfunction8(const char*); }; }
 #include "Stub.h"
 namespace Fesl {
-struct FeslDate { virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0C(); virtual void vf10(); virtual void vf14(); virtual void vf18(); unsigned data[2]; __forceinline ~FeslDate() throw() {} };
 struct FeslDateTime : FeslDate { FeslDateTime(); FeslDateTime& operator=(const FeslDateTime&); };
-struct Allocator { static int GetInstance(); };
 }
 struct FeslTagOwner : Stub {};
 struct FeslChunkFlag { FeslTagOwner* owner; int index; bool flag; unsigned key[8]; FeslChunkFlag(FeslTagOwner*); bool FUN_00421FF0(void*); };

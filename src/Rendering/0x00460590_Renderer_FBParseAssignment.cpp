@@ -1,3 +1,4 @@
+#include "Renderer/FrameBufferEffect.h"
 #include <wchar.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -18,7 +19,6 @@
 
 namespace Renderer {
 struct SurfaceResource : FrameBufferResource { unsigned width, height; };
-class FrameBufferEffect { public: FBFloat32Resource* FindResource(void*); };
 
 void* __cdecl GetPreallocatedResource(int);
 bool __cdecl BindTargetToFilter(void*,void*,wchar_t*);
@@ -27,7 +27,7 @@ bool __cdecl BindTargetToFilter(void*,void*,wchar_t*);
 // FUNCTION: 0x00460590
 bool __cdecl FBParseAssignment(wchar_t* lhs, FrameBufferFilter* filter, FrameBufferEffect* effect) {
     ECBase::ECString name(lhs);
-    FBFloat32Resource* resource = effect->FindResource(&name);
+    FBFloat32Resource* resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&name));
     wchar_t* token = wcstok(0,L" \t");
     while (!_wcsicmp(token,L"=")) {
         token = wcstok(0,L" \t");
@@ -41,7 +41,7 @@ bool __cdecl FBParseAssignment(wchar_t* lhs, FrameBufferFilter* filter, FrameBuf
         return false;
     }
     name.Assign(token);
-    resource = effect->FindResource(&name);
+    resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&name));
     if (resource) {
         FrameBufferInstruction* ins = 0;
         switch(resource->kind) {
@@ -68,7 +68,7 @@ bool __cdecl FBParseAssignment(wchar_t* lhs, FrameBufferFilter* filter, FrameBuf
     if (!pos) return false;
     ECBase::ECString base = name.CheckedSubstring(0u,pos);
     ECBase::ECString field = name.CheckedSubstring(pos+1,name.size()-pos-1);
-    resource = effect->FindResource(&base);
+    resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&base));
     if (!resource || (resource->kind != 0 && resource->kind != 1)) return false;
     FBFloat32Resource* target = 0;
     switch(resource->kind) {

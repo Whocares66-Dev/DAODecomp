@@ -1,4 +1,11 @@
 #include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/MaterialPass.h"
+
+// FUNCTION: 0x00505F00
+void Graphics::MaterialParameterBlock::Allocate(unsigned int registers)
+{
+    parameterOffset = MaterialPass::AllocParameterBytes(registers << 4);
+}
 
 // From src/Rendering/0x0050FBC0_Graphics_MaterialParameterBlock_WriteFloatParameter.cpp
 // FUNCTION: 0x0050FBC0

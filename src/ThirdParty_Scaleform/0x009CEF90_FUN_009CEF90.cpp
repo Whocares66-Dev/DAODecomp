@@ -1,7 +1,7 @@
 // Candidate for 0x009CEF90 FUN_009CEF90. Check: python tools/daocheck.py <this file>
 // Lazily creates the 0x28-byte object stored at +0x0C of the owner; returns it (0 if the allocation failed).
 
-struct GMemory { static void* __stdcall Alloc(unsigned int size); };
+#include "gfx/GMemory.h"
 
 void* __fastcall FUN_009CED80(void* self);
 

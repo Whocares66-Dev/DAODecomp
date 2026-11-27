@@ -36,6 +36,7 @@ public:
     void ClearInput();  // 0x00840B30
     void DrawStrings();  // 0x00841CC0
     void EchoInput();  // 0x00840B50
+    const ECBase::ECString& ExpandNestedCommands(const ECBase::ECString& text);  // 0x00841660
     void ExpireStrings();  // 0x008435F0
     void ExtendToCommonPrefix();  // 0x00841480
     void FindMatchingFunctions(ECBase::ECString* prefix);  // 0x00843A00

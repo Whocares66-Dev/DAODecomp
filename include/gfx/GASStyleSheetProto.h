@@ -14,6 +14,7 @@
 
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "Text/GFxStyleSheet.h"
 
 class GASTextFormatObject;
 
@@ -35,8 +36,11 @@ public:
     virtual ~GASStyleSheetObject();            // slot 0, 0x009AE4E0 (scalar deleting destructor)
     virtual ObjectType GetObjectType() const;  // 0x009AE0D0 (the library calls it GetKind), returns 0x1F
 
+    const GFxTextStyleManager* GetTextStyleManager() const { return &CSS; }
+    GFxTextStyleManager* GetTextStyleManager() { return &CSS; }
+
 protected:
-    int unk30;                                 // +0x30
+    GFxTextStyleManager CSS;                   // +0x30
 };
 
 class GASStyleSheetProto : public GASPrototype<GASStyleSheetObject, GASEnvironment>

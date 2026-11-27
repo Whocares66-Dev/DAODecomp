@@ -5,6 +5,7 @@
 // sizeof 0xD8 (structs.csv / matched files), 0 virtual slots own, 5 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
+#include "ECBase/ECString.h"
 #include "Messages/ClassInfo.h"
 #include "Math/SineFade.h"
 #include "GameModeRequest.h"
@@ -74,6 +75,7 @@ public:
     void RegisterHandler_TakeScreenshotMessage();  // 0x00642A50
     void RegisterHandler_UnpauseMessage();  // 0x00640730
     void RegisterHandler_UserTogglePauseMessage();  // 0x006407B0
+    static ECBase::ECString s_screenshotPrefix;
     static void RequestCameraReset();  // 0x006949C0
     void SetGameMode(int mode, int force, GameModeData* data);  // 0x006414A0
     void SetRoofFade(bool on, float length, bool flag);  // 0x00640250

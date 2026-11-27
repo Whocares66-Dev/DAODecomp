@@ -1,10 +1,5 @@
-namespace OC3Ent { namespace Face {
-class FxName {
-    int unk0;
-public:
-    ~FxName();
-};
-}}
+#include "OC3Ent/Face/FxName.h"
+
 
 class FxNameOwner : public OC3Ent::Face::FxName {
 public:

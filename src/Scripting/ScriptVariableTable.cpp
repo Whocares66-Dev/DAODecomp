@@ -1,9 +1,21 @@
 #include "ScriptVariableTable.h"
+#include "Command.h"
+#include "CScriptEvent.h"
+#include "CScriptLocation.h"
 #include "Gff4/BlockRef.h"
-#include <string.h>
+#include "Gff4/GenericRef.h"
+#include "Gff4/ListReader.h"
 #include "Gff4/RootedFile.h"
-#include <vector>
+#include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/ValueRef.h"
+#include "Stub.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
+#include <string.h>
+#include <utility>
+#include <vector>
 
 extern unsigned int g_scriptVarTemplateSVI1;
 
@@ -19,6 +31,13 @@ __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, unsigned i
 {
     t.AddField(id, Gff4::FieldType(v));
 }
+
+class ScriptBackend : public ScriptVariableTable {
+public:
+    int ForScript_GetLocalInt(const void* key);
+};
+
+struct Var { int a, b, c, value; };
 
 // From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490
@@ -47,6 +66,27 @@ unsigned int __stdcall ScriptVariableTable::GetSaveLabelForType(unsigned char va
     }
 }
 
+// From src/Scripting/0x00702510_ScriptVariableTable_GetTypeForSaveLabel.cpp
+// FUNCTION: 0x00702510
+unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
+{
+    if (label == 0x31495653) {
+        return 1;
+    }
+    if (label == 0x31465653) {
+        return 2;
+    }
+    if (label == 0x31535653) {
+        return 3;
+    }
+    if (label == 0x314f5653) {
+        return 4;
+    }
+    char c = (char)(label != 0x31525653);
+    c = c - 1;
+    return (unsigned char)(c & 0xc);
+}
+
 // From src/Scripting/0x00702BC0_ScriptVariableTable_WriteValueField.cpp
 // FUNCTION: 0x00702BC0
 void __stdcall ScriptVariableTable::WriteValueField(void* volatile record, void* saveStruct)
@@ -72,6 +112,88 @@ void __stdcall ScriptVariableTable::WriteValueField(void* volatile record, void*
         ((Gff4::BlockRef*)saveStruct)->SetStringById(0x426b, *(void**)(rec + 0xc));
         return;
     }
+}
+
+// From src/Scripting/0x00702D50_ScriptVariableTable_FindVariable.cpp
+// FUNCTION: 0x00702D50
+ScriptVariable* ScriptVariableTable::FindVariable(ScriptVariableKey* key, unsigned char variableType)
+{
+    unsigned int typeIndex = variableType;
+    for (unsigned int i = 0; i < byType[typeIndex].Count(); ++i) {
+        if (byType[typeIndex].GetOrDefault(i)->id == key) {
+            return byType[typeIndex].GetOrDefault(i);
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00702E90
+int ScriptBackend::ForScript_GetLocalInt(const void* key)
+{
+    int result = 0;
+    Var* found = (Var*)FindVariable((ScriptVariableKey *)key, 1);
+    if (found) {
+        result = found->value;
+    } else {
+        Stub::ReturnFalse();
+    }
+    return result;
+}
+
+// From src/Scripting/0x00703170_ScriptVariableTable_ForScript_GetLocalCommand.cpp
+// FUNCTION: 0x00703170
+Command* ScriptVariableTable::ForScript_GetLocalCommand(const ScriptVariableKey* key)
+{
+    Command* result = 0;
+    ScriptVariable* entry = FindVariable(const_cast<ScriptVariableKey*>(key), 9);
+    if (entry != 0) {
+        result = new Command(*static_cast<Command*>(entry->value));
+    }
+    return result;
+}
+
+// From src/Scripting/0x00703370_ScriptVariableTable_ForScript_GetLocalResource.cpp
+// FUNCTION: 0x00703370
+ECBase::ECString ScriptVariableTable::ForScript_GetLocalResource(const ScriptVariableKey* key)
+{
+    ECBase::ECString result;
+    ScriptVariable* v = FindVariable(const_cast<ScriptVariableKey*>(key), 12);
+    if (v) {
+        const ECBase::ECString* src = static_cast<const ECBase::ECString*>(v->value);
+        result = *src;
+    } else {
+        Stub::ReturnFalse();
+    }
+    return result;
+}
+
+// From src/Scripting/0x00703480_ScriptVariableTable_ScriptVariableTable.cpp
+// FUNCTION: 0x00703480
+ScriptVariableTable::~ScriptVariableTable()
+{
+    for (unsigned int t = 0; t < 13; ++t) {
+        ECBase::ECDynArray<ScriptVariable>& bucket = byType[t];
+        for (unsigned int i = 0; i < bucket.GetSize(); ++i)
+            ScriptVariable::FreeValue(&bucket[i]);
+    }
+}
+
+// From src/Scripting/0x00703BF0_ScriptVariableTable_FindOrCreateVariable.cpp
+// FUNCTION: 0x00703BF0
+ScriptVariable* ScriptVariableTable::FindOrCreateVariable(void* name, int type, int create)
+{
+    ScriptVariable* found = FindVariable((ScriptVariableKey*)name, (unsigned char)type);
+    if (found == 0 && (char)create != 0) {
+        return CreateVariable(name, (unsigned char)type);
+    }
+    return found;
+}
+
+// From src/Scripting/0x00703D80_ScriptVariableTable_ScriptVariableTable.cpp
+// FUNCTION: 0x00703D80
+ScriptVariableTable::ScriptVariableTable()
+{
+    variableNames = 0;
 }
 
 // From src/Scripting/0x007048D0_ScriptVariableTable_DefineSaveStruct.cpp
@@ -106,34 +228,299 @@ void ScriptVariableTable::DefineSaveStruct(void* builder, void* registry)
     AddFieldInline(*(Gff4::Template*)builder, 0x4268, 0xa000ffff);
 }
 
-// From src/Scripting/0x00702510_ScriptVariableTable_GetTypeForSaveLabel.cpp
-// FUNCTION: 0x00702510
-unsigned char __stdcall ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
+template<class T>
+__forceinline T& DynArrayGet(ECBase::ECDynArray<T>& arr, unsigned int i)
 {
-    if (label == 0x31495653) {
-        return 1;
+    if (i < arr.InlineSize()) {
+        if (sizeof(T) == 20)
+            _ReadWriteBarrier();
+        return arr.RawFirstRef()[i];
     }
-    if (label == 0x31465653) {
-        return 2;
-    }
-    if (label == 0x31535653) {
-        return 3;
-    }
-    if (label == 0x314f5653) {
-        return 4;
-    }
-    char c = (char)(label != 0x31525653);
-    c = c - 1;
-    return (unsigned char)(c & 0xc);
+    return ECBase::ECDynArray<T>::s_default;
 }
 
-// From src/Scripting/0x00703BF0_ScriptVariableTable_FindOrCreateVariable.cpp
-// FUNCTION: 0x00703BF0
-ScriptVariable* ScriptVariableTable::FindOrCreateVariable(void* name, int type, int create)
+typedef Gff4::BlockRef (Gff4::BlockRef::*BlockRefGetStructListElement)(unsigned int);
+typedef ECBase::ECString (Gff4::GenericRef::*GenericRefGetWideString)();
+
+// From src/Scripting/0x00704BA0_ScriptVariableTable_WriteToSaveFixedList.cpp
+// FUNCTION: 0x00704BA0
+void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef* saveStruct)
 {
-    ScriptVariable* found = FindVariable((ScriptVariableKey*)name, (unsigned char)type);
-    if (found == 0 && (char)create != 0) {
-        return CreateVariable(name, (unsigned char)type);
+    if (saveStruct->block) {
+        Gff4::BlockRef list;
+        saveStruct->GetStructListField(&list, 0x4268);
+        if (list.block) {
+            ScriptVariable key;
+            Gff4::BlockRef elem;
+            elem.block = 0;
+            elem.unk4 = 0;
+            elem.offset = 0;
+            ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > missing(0);
+            unsigned int slot = 0;
+            ECBase::ECDynArray<ScriptVariable>* cell = byType;
+            do {
+                unsigned int idx = 0;
+                unsigned int j = 0;
+                if (cell->GetSize() > 0) {
+                    do {
+                        j = 0;
+                        key = DynArrayGet(*cell, idx);
+                        if ((unsigned char)key.flag) {
+                            const unsigned int count = list.GetListCount();
+                            if (count) {
+                                for (; j < count; ++j) {
+                                    elem = (list.*reinterpret_cast<BlockRefGetStructListElement>(&Gff4::BlockRef::GetStructListElement))(j);
+                                    unsigned char def8;
+                                    void* def32;
+                                    if (elem.block && elem.GetUInt8(0x426a, &(def8 = 0)) == key.type &&
+                                        key.id.NameEquals_wstring(&elem.GetStringById(0x4269, &(def32 = 0)))) {
+                                        AddValueField(&key, &elem);
+                                        goto nextVariable;
+                                    }
+                                }
+                            }
+                            {
+                                std::pair<unsigned int, unsigned int> p;
+                                p.first = slot;
+                                p.second = idx;
+                                missing.push_back(p);
+                            }
+                        }
+                    nextVariable:
+                        ++idx;
+                    } while (idx < cell->GetSize());
+                }
+                ++slot;
+                ++cell;
+            } while (slot < 13);
+            if (!missing.IsEmpty()) {
+                unsigned int base = list.GetListCount();
+                unsigned int extra = missing.InlineSize();
+                list.ResizeList(base + extra);
+                for (unsigned int i = 0; i < extra; ++i) {
+                    std::pair<unsigned int, unsigned int> p = DynArrayGet(missing, i);
+                    key = DynArrayGet(byType[p.first], p.second);
+                    elem = (list.*reinterpret_cast<BlockRefGetStructListElement>(&Gff4::BlockRef::GetStructListElement))(base + i);
+                    elem.SetUInt8(0x426a, &key.type);
+                    elem.SetStringById(0x4269, &key.id.GetName());
+                    AddValueField(&key, &elem);
+                }
+            }
+        }
     }
-    return found;
+}
+
+struct __declspec(align(16)) ScopedLocation : CScriptLocation {
+    ~ScopedLocation() { reinterpret_cast<Stub*>(this)->NoOp(); }
+};
+struct ScopedCommand : Command {
+    ~ScopedCommand() { FreeData(); }
+};
+struct TypedValue : Gff4::ValueRef {
+    unsigned int type;
+};
+typedef ECBase::ECString (Gff4::StructReader::*ReadName)(unsigned int, const ECBase::ECString&);
+typedef ECBase::ECString (Gff4::ValueRef::*ReadValueString)();
+
+__forceinline const ECBase::ECString& AsRef(const ECBase::ECString& s) { return s; }
+__forceinline const ECBase::ECString& AsString(const wchar_t* const& pointer) { return reinterpret_cast<const ECBase::ECString&>(pointer); }
+
+__declspec(noinline) ScriptVariableNames* ScriptVariableTable::GetDword_0xD0() { return variableNames; }
+
+// From src/Scripting/0x00704F60_ScriptVariableTable_ReadFromListField17000.cpp
+// FUNCTION: 0x00704F60
+void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader* r, int create, bool flag)
+{
+    if (r->dataPtr) {
+        Gff4::ListReader list;
+        TypedValue v;
+        r->ReadList(&list, reinterpret_cast<Gff4::TemplateView*>(r->GetTemplateView(&v))->FindFieldById(17000));
+        if (list.first) {
+            ScopedLocation loc;
+            CScriptEvent ev;
+            ScopedCommand cmd;
+            ECBase::ECString name;
+            ECBase::ECString strVal;
+            unsigned int count = list.first ? *list.first : 0;
+            unsigned int i = 0;
+            if (count > 0) {
+                unsigned char def = 0;
+                do {
+                    Gff4::StructReader element = list.GetStructElement(i);
+                    Gff4::StructReader& e = reinterpret_cast<Gff4::StructReader&>(element);
+                    name = (e.*reinterpret_cast<ReadName>(&Gff4::StructReader::ReadWStringById))(17001, ECBase::ECString());
+                    Gff4::TemplateView tv2;
+                    Gff4::TemplateView tv1;
+                    unsigned int tw;
+                    void* f1 = reinterpret_cast<Gff4::TemplateView*>(e.GetTemplateView(&tv1))->FindFieldById(17002);
+                    unsigned char kind = e.ReadByte(f1, &def);
+                    Gff4::Field* f = static_cast<Gff4::Field*>(
+                        reinterpret_cast<Gff4::TemplateView*>(e.GetTemplateView(&tv2))->FindFieldById(17003));
+                    unsigned int ty = *e.GetFieldTypeWord(&tw, f);
+                    v.offset = e.GetFieldRawDword(f);
+                    v.block = reinterpret_cast<Gff4::ValueBlock*>(e.image);
+                    v.unk4 = e.imageSize;
+                    v.type = ty;
+                    int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
+                    ScriptVariableKey& key = reinterpret_cast<ScriptVariableKey&>(keyStorage);
+                    key.ScriptVariableKey_wstring(GetDword_0xD0(), &name, 1);
+                    switch (kind) {
+                    case 1: {
+                        unsigned int val = v.ReadDword();
+                        ForScript_SetLocalInt(&key, val, create, flag);
+                        break;
+                    }
+                    case 2: {
+                        float fv = v.ReadFloat();
+                        ForScript_SetLocalFloat(&key, fv, create, flag);
+                        break;
+                    }
+                    case 3:
+                        strVal = (v.*reinterpret_cast<ReadValueString>(&Gff4::ValueRef::ReadString))();
+                        ForScript_SetLocalString(&key, &strVal, create, flag);
+                        break;
+                    case 4:
+                        ForScript_SetLocalObject(&key, ty == 4 ? v.ReadDword() : -1, create, flag);
+                        break;
+                    case 6: {
+                        unsigned int val = v.ReadDword();
+                        ForScript_SetLocalPlayer(&key, val, create, flag);
+                        break;
+                    }
+                    case 12: {
+                        ECBase::ECString res(AsRef((v.*reinterpret_cast<ReadValueString>(&Gff4::ValueRef::ReadString))()));
+                        ForScript_SetLocalResource(&key, &res, create, flag);
+                        break;
+                    }
+                    }
+                    ++i;
+                } while (i < count);
+            }
+        }
+    }
+}
+
+// From src/Scripting/0x007053D0_ScriptVariableTable_ReadFromSaveFixedList.cpp
+// FUNCTION: 0x007053D0
+void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef* save, int create, bool flag)
+{
+    if (save->block != 0) {
+        Gff4::BlockRef fieldList;
+        save->GetStructListField(&fieldList, 0x4268);
+        if (fieldList.block != 0) {
+            ScopedLocation loc;
+            CScriptEvent ev;
+            ScopedCommand cmd;
+            ECBase::ECString name;
+            ECBase::ECString value;
+            unsigned int count = fieldList.GetListCount();
+            unsigned int i = 0;
+            if (count > 0) {
+                int def = 0;
+                do {
+                    Gff4::BlockRef elem;
+                    fieldList.GetStructListElement(&elem, i);
+                    {
+                        void* defaultValue = 0;
+                        name = elem.GetStringById(0x4269, &defaultValue);
+                    }
+                    unsigned char kind = elem.GetUInt8(0x426a, reinterpret_cast<unsigned char*>(&def));
+                    Gff4::RefOut ref = elem.GetGenericRefField(0x426b);
+                    Gff4::GenericRef& gref = reinterpret_cast<Gff4::GenericRef&>(ref);
+                    unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
+                    ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
+                    key.ScriptVariableKey_wstring(reinterpret_cast<Stub*>(this)->GetDword_0xD0(), &name, 1);
+                    switch (kind) {
+                    case 1: {
+                        int v = gref.GetInt32();
+                        ForScript_SetLocalInt(&key, v, create, flag);
+                        break;
+                    }
+                    case 2: {
+                        float f = gref.GetFloat();
+                        ForScript_SetLocalFloat(&key, f, create, flag);
+                        break;
+                    }
+                    case 3: {
+                        value = (gref.*reinterpret_cast<GenericRefGetWideString>(&Gff4::GenericRef::GetWideString))();
+                        ForScript_SetLocalString(&key, &value, create, flag);
+                        break;
+                    }
+                    case 4: {
+                        int v = gref.GetInt32();
+                        ForScript_SetLocalObject(&key, v, create, flag);
+                        break;
+                    }
+                    case 12: {
+                        ECBase::ECString res(AsRef((gref.*reinterpret_cast<GenericRefGetWideString>(&Gff4::GenericRef::GetWideString))()));
+                        ForScript_SetLocalResource(&key, &res, create, flag);
+                        break;
+                    }
+                    }
+                    i = i + 1;
+                } while (i < count);
+            }
+        }
+    }
+}
+
+// From src/Scripting/0x00705E90_ScriptVariableTable_ReadFromSave.cpp
+// FUNCTION: 0x00705E90
+void ScriptVariableTable::ReadFromSave(Gff4::BlockRef* save, int create, bool flag)
+{
+    if (!save->block)
+        return;
+    Gff4::BlockRef list;
+    save->GetGenericListField(&list, 0x4268);
+    if (list.block) {
+        CScriptLocation location;
+        CScriptEvent event;
+        ScopedCommand command;
+        ECBase::ECString name;
+        ECBase::ECString value;
+        unsigned int count = list.GetListCount();
+        for (unsigned int i = 0; i < count; ++i) {
+            struct { Gff4::Block* block; unsigned int offset; } generic;
+            Gff4::Handle resolved = reinterpret_cast<Gff4::BlockRef*>(list.GetGenericListElement(&generic, i))->ResolveStruct();
+            Gff4::BlockRef& element = reinterpret_cast<Gff4::BlockRef&>(resolved);
+
+            name = element.GetStringById(0x4269, AsString((const wchar_t*)0));
+            unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
+            unsigned int keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned int)];
+            ScriptVariableKey& key = *reinterpret_cast<ScriptVariableKey*>(keyStorage);
+            key.ScriptVariableKey_wstring(reinterpret_cast<Stub*>(this)->GetDword_0xD0(), &name, 1);
+            switch (type) {
+            case 1: {
+                unsigned int fallback = 0;
+                int n = element.GetRawDword(0x426b, &fallback);
+                ForScript_SetLocalInt(&key, n, create, flag);
+                break;
+            }
+            case 2: {
+                union { unsigned int u; float f; } fallback;
+                fallback.u = 0;
+                fallback.f = element.GetFloat(0x426b, fallback.f);
+                ForScript_SetLocalFloat(&key, fallback.f, create, flag);
+                break;
+            }
+            case 3:
+                value = element.GetStringById(0x426b, AsString((const wchar_t*)0));
+                ForScript_SetLocalString(&key, &value, create, flag);
+                break;
+            case 4: {
+                unsigned int fallback = 0;
+                unsigned int id = element.GetRawDword(0x426b, &fallback);
+                ForScript_SetLocalObject(&key, id, create, flag);
+                break;
+            }
+            case 12: {
+                ECBase::ECString resource(AsRef(element.GetStringById(0x426b, AsString((const wchar_t*)0))));
+                ForScript_SetLocalResource(&key, &resource, create, flag);
+                break;
+            }
+            }
+        }
+    } else {
+        ReadFromSaveFixedList(save, create, flag);
+    }
 }

@@ -1,6 +1,6 @@
+#include "Input.h"
 #include <new>
 namespace GMemory { void* __stdcall Alloc(unsigned); }
-class Input { public: char pad[0x78]; };
 class GASPointObject;
 class GASValue { public: unsigned char type; int pad[3]; void FUN_00983360(); void FUN_00982A50(const char*); double FUN_00983A20(Input*); int FUN_00983120(Input*); void FUN_00984200(GASPointObject*); };
 class State { public: int pad; GASValue* result; char pad8[0x10]; Input* input; int count; char* FUN_00983430(unsigned); };

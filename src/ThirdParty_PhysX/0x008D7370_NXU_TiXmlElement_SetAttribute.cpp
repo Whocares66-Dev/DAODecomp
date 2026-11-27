@@ -1,9 +1,9 @@
+#include "TiXmlAttributeSet.h"
 #include <string.h>
 #include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
 #include "NXU/TiXmlAttributeSet.h"
 #pragma intrinsic(strlen)
 class TiXmlAttribute;
-class TiXmlAttributeSet { public: void Add(TiXmlAttribute*); };
 class TiXmlDocument;
 class TiXmlNode { public: TiXmlDocument* GetDocument(); };
 namespace NXU {

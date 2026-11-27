@@ -1,7 +1,4 @@
-struct GMemory {
-    static void* __stdcall Alloc(unsigned size);
-    static void __stdcall Free(void* block);
-};
+#include "gfx/GMemory.h"
 
 struct GASStringNode {
     unsigned unk0[3];

@@ -1,6 +1,6 @@
 #include "ECLog.h"
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
+#include "ECFileAccess/FileAccess.h"
 #include <string.h>
 #include "ECBase/ECString.h"
 #include <stdio.h>
@@ -8,6 +8,8 @@
 #include <wchar.h>
 #include <stdarg.h>
 #include <stddef.h>
+#include "IniFile.h"
+#include "Stub.h"
 
 struct EntryPrefix {
     ECBase::ECString channel;
@@ -19,6 +21,10 @@ extern "C" int __cdecl __vsnwprintf(wchar_t* buffer, size_t count, const wchar_t
 
 extern "C" int __vsnwprintf(wchar_t* buffer, size_t count, const wchar_t* format, va_list argptr);
 
+inline IniFile::~IniFile()
+{
+    Clear();
+}
 
 // From src/App/0x004BF180_ECLog_CloseLogFile.cpp
 // FUNCTION: 0x004BF180
@@ -152,5 +158,24 @@ void ECLog::LogNoFlush(void* log, const wchar_t* file, int line, int level, cons
         }
         self->WriteEntry(file, line, level, buf, false);
         self->lock->Unlock();
+    }
+}
+
+// FUNCTION: 0x004BFAA0
+void ECLog::LoadIni()
+{
+    if (Stub::ReturnFalse()) {
+        return;
+    }
+
+    ECBase::ECString value;
+    IniFile ini;
+    for (unsigned int i = 0; i < 0x30; ++i) {
+        if (ini.ReadIniString(value, L".\\ECLog.ini", L"LogTypes", s_channelNames[i])) {
+            channelEnabled[i] = value.WideToLongSigned() > 0;
+        }
+    }
+    if (ini.ReadIniString(value, L".\\ECLog.ini", L"Format", L"AppendFileNLine")) {
+        unk884 = value.WideToLongSigned() > 0;
     }
 }

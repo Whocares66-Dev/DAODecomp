@@ -30,24 +30,35 @@
 #include "Gff4/Template.h"
 #include <intrin.h>
 #include <new>
+
 #pragma intrinsic(_ReadWriteBarrier)
+
 #ifdef GetObject
 #undef GetObject
 #endif
 
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
+
 template<> void std::vector<unsigned short>::push_back(const unsigned short& value);
+
 template<> void std::vector<Elem8>::push_back(const Elem8& value);
+
 template<> std::pair<std::list<Command*>::iterator, bool>::pair();
+
 template<> stdext::hash_map<ECBase::ECString, int>::size_type
     stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >, std::allocator<std::pair<const ECBase::ECString, int> >, false> >::count(const ECBase::ECString& key) const;
+
 template<> int& stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString& key);
+
 template<> stdext::hash_map<ECBase::ECString, int>::size_type
     stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >, std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString& key);
 
 extern CRules* g_rules;
+
 extern char g_quickbarFieldIds[];
+
 int GetAbilityType(unsigned int ability, int hint);
 
 struct Elem8 {
@@ -61,6 +72,7 @@ static __forceinline void AddFieldInline(Gff4::Template& t, unsigned int id, uns
 }
 
 typedef unsigned int (__thiscall *GetMemberIdFn)(void* self, const ECBase::ECString* name);
+
 typedef void (__thiscall *RemoveMemberFn)(void* self, unsigned int key);
 
 static __forceinline void UnregisterNamedMember(CCCreatureStats* self, const ECBase::ECString& name)
@@ -194,6 +206,45 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats* stats, Map<int,
     }
 }
 
+class AutoLevelUpTarget {
+public:
+    virtual void vfunc0();
+    virtual void vfunc1();
+    virtual void vfunc2();
+    virtual void vfunc3();
+    virtual void vfunc4();
+    virtual void vfunc5();
+    virtual void vfunc6();
+    virtual void vfunc7();
+    virtual void vfunc8();
+    virtual void vfunc9();
+    virtual void vfunc10();
+    virtual void vfunc11();
+    virtual void vfunc12();
+    virtual void vfunc13();
+    virtual void vfunc14();
+    virtual void vfunc15();
+    virtual void vfunc16();
+    virtual void vfunc17();
+    virtual void vfunc18();
+    virtual void vfunc19();
+    virtual void vfunc20();
+    virtual void vfunc21(int value);
+};
+
+class AutoLevelUpOwner {
+public:
+    int pad0[0x30 / 4];
+    AutoLevelUpTarget target;
+};
+
+class ScriptBackend {
+public:
+    int pad0[0x1b4 / 4];
+    AutoLevelUpOwner* owner;
+    void ForScript_SetAutoLevelUp(int value);
+};
+
 // FUNCTION: 0x0062D550
 void CCCreatureStats::DefineCPS1Schema(Gff4::Template* templateDef, Gff4::RootedFile* file)
 {
@@ -305,6 +356,14 @@ void CCCreatureStats::SetQuickslotBar(int bar)
     if (creatureAbilities != 0 && bar != creatureAbilities->activeQuickbar && bar < 5) {
         creatureAbilities->activeQuickbar = bar;
         creatureAbilities->quickslotsDirty = true;
+    }
+}
+
+// FUNCTION: 0x00719B10
+void ScriptBackend::ForScript_SetAutoLevelUp(int value)
+{
+    if (owner != 0) {
+        owner->target.vfunc21(value);
     }
 }
 
@@ -996,6 +1055,7 @@ void CCCreatureStats::UpdateQuickbarUsable()
 }
 
 #pragma inline_depth(1)
+
 // FUNCTION: 0x0071D7B0
 CCCreatureStats::~CCCreatureStats()
 {

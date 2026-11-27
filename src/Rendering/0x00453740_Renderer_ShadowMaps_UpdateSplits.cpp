@@ -1,3 +1,4 @@
+#include "Renderer/ShadowMaps/Partition.h"
 #include <math.h>
 
 namespace Renderer {
@@ -18,18 +19,6 @@ public:
 };
 
 namespace ShadowMaps {
-class Partition {
-    public:
-        void BeginFrame(void* camera);
-
-    private:
-        char pad0[0xC0];
-    public:
-        float sliceStart;
-        float sliceEnd;
-    private:
-        char pad1[0x6d0 - 0xC8];
-    };
 void __cdecl UpdateSplits(void* arg);
 extern Camera* s_camera;
 extern float* s_partitionDescriptions;

@@ -1,10 +1,7 @@
+#include "Renderer/ShadowMaps/Partition.h"
 namespace Renderer {
 namespace ShadowMaps {
 
-class Partition {
-public:
-    void Reset();
-};
 
 extern Partition* s_partitions;
 extern int s_partitionCount;

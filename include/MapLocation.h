@@ -12,12 +12,18 @@
 
 class MapLocation : public CGameObject, public SmartData::SmartObject {
 public:
-    MapLocation(unsigned int owner);  // 0x007F7AE0
-    virtual ~MapLocation();
-    virtual void SaveToStruct(void* saveBlock);  // slot 21
+    MapLocation(unsigned int owner);                          // 0x007F7AE0
+    virtual ~MapLocation();                                   // 0x007F73E0
+    virtual void SaveToStruct(void* saveBlock);               // slot 21, 0x007F6B60
 
-    unsigned int GetConnectionCount();
-    bool GetConnection(unsigned int index, void* out);
+    void SetLocName(void* update);                            // 0x00652600
+    void SetStatus(int status, bool flag);                    // 0x0066DA00
+    unsigned int GetConnectionCount();                        // 0x007C5A70
+    void RegisterObject(int ownerMapId);                      // 0x007F6A80
+    bool GetConnection(unsigned int index, void* out);        // 0x007F6C60
+    void LoadFromResource(void* resourceStruct);              // 0x007F6CE0
+    void LoadFromSave(void* saveStruct);                      // 0x007F7090
+    void AddConnection(int a, int b, int c);                  // 0x007F82C0
 
     unsigned int ownerMapId;                                // +0x70
     SmartData::Attribute<int> type;                         // +0x74

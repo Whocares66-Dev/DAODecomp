@@ -4,9 +4,9 @@
 #include "Animation/IModelAnimationTree.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Animation/WeightTween.h"
+#include "ECBase/ECDynArray.h"
 
 namespace Math { class Vector4f; }
-namespace ECBase { template<class T> class ECDynArray; }
 
 namespace Animation {
 
@@ -27,6 +27,7 @@ public:
         void Advance(double dt, unsigned int flags);  // 0x00811BE0
         void RetireIfFinished(void* model, unsigned int flags);  // 0x00811C70
         float GetClipLength();  // 0x00811CE0
+        void FireEvents(void* sink, void* nodeName, unsigned int flags, double dt);  // 0x00811D10
         void SetTime(float* seconds);  // 0x00813670
         void SetPreviousTime(float* seconds);  // 0x008136C0
 
@@ -91,7 +92,7 @@ public:
     int unk20[9];  // +0x20
     float weight;  // +0x44
     int unk48[2];  // +0x48
-    std::vector<void*> unk50;  // +0x50
+    ECBase::ECDynArray<void*> unk50;  // +0x50
 };
 
 }

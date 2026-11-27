@@ -91,6 +91,7 @@ public:
     };
     static FacialAnimationPlayer* Create(FacialAnimationBlueprint* blueprint);
     FacialAnimationPlayer();
+    void ApplyPose(double time, float weight, bool resetPose, bool saveFadeStart);  // 0x0084F550
     virtual ~FacialAnimationPlayer();
     virtual void GetMemoryFootprint(int*, int*);
     virtual bool SetAnimatable(void*, bool);

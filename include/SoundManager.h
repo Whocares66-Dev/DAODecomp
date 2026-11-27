@@ -34,7 +34,7 @@ public:
     unsigned int GetMaterialLabelHash(int tableId, int row);           // 0x005B6F60
     void AppendTableCellPath(unsigned int table, unsigned int row, unsigned int column,
                              std::vector<ECBase::ECString>* paths);  // 0x005B8BB0
-    bool LookupSoundEventPaths(unsigned int id, std::vector<ECBase::ECString>* paths, unsigned int* key);  // 0x005B8C60
+    bool LookupSoundEventPaths(unsigned int id, std::vector<ECBase::ECString>* paths, const unsigned int* key);  // 0x005B8C60
     // The project's content bank property (CContentBank slot 5), or false when the project is not loaded.
     bool GetProjectGroupProperty(const ECBase::ECString& project, ECBase::ECString* group, ECBase::ECString* property,
                                  int* out);  // 0x005B80B0

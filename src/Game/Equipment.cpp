@@ -7,10 +7,11 @@
 #include "EquipmentSet.h"
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
-#include "DirtyFlaggable.h"  // verified class header (tools/adopt.py)
+#include "DirtyFlaggable.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+#include "EquipmentItemIteratorImpl.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -26,7 +27,6 @@ static __forceinline void RemoveRegistryValue(const T& value) throw() {
 inline DirtyFlaggable::~DirtyFlaggable() {
     RemoveRegistryValue<void*>(this);
 }
-
 
 // From src/Game/0x00797100_Equipment_GetItemCount.cpp
 // FUNCTION: 0x00797100
@@ -50,6 +50,12 @@ void Equipment::RemoveItem(CCItem* item)
         }
         weaponSets[idx].Remove((CCItem *)(it), -1);
     }
+}
+
+// FUNCTION: 0x00797740
+EquipmentItemIteratorImpl* __fastcall Equipment_CreateIterator(Equipment* equipment, void*)
+{
+    return new EquipmentItemIteratorImpl(equipment);
 }
 
 // From src/Game/0x00797AA0_Equipment_AddAt.cpp

@@ -1,13 +1,14 @@
 #include "VC8StringOperations.h"
 #include "Physics/JointPrototype.h"
 #include <xmmintrin.h>
-#include "Graphics/IMemoryFootprint.h" // verified class header (tools/adopt.py)
+#include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
+#include <limits>
 
-namespace Graphics
-{
-
+namespace Physics {
+static const float s_infinity = std::numeric_limits<float>::infinity();
 }
+
 
 // From src/Physics/0x005AF1F0_Physics_JointPrototype_JointPrototype.cpp
 // FUNCTION: 0x005AF1F0
@@ -15,6 +16,28 @@ Physics::JointPrototype::~JointPrototype() { }
 
 // The compiler's scalar deleting destructor, emitted with the vftable in this file.
 // FUNCTION: 0x005AF250 Physics::JointPrototype::`scalar deleting destructor'
+
+namespace Physics {
+// FUNCTION: 0x00832170
+JointPrototype::JointPrototype()
+    : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true)
+{
+    localAxisA = localAxisB = JointVec3(1.0f, 0.0f, 0.0f);
+    localNormalA = localNormalB = JointVec3(0.0f, 0.0f, 1.0f);
+    localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
+}
+}
+
+namespace Physics {
+// FUNCTION: 0x00832270
+JointPrototype::JointPrototype(const ECBase::ECString& n)
+    : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true), name(n)
+{
+    localAxisA = localAxisB = JointVec3(1.0f, 0.0f, 0.0f);
+    localNormalA = localNormalB = JointVec3(0.0f, 0.0f, 1.0f);
+    localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
+}
+}
 
 // From src/Physics/0x00832C70_Physics_JointPrototype_CopyCommonFieldsTo.cpp
 // FUNCTION: 0x00832C70

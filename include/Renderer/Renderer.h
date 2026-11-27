@@ -40,10 +40,15 @@ public:
     virtual void CollectResourceFootprint(int arg);  // slot 15, 0x00459860
     virtual ~Renderer();  // slot 16, 0x0045AC70 (deleting 0x0045AFC0)
 
+    static void __cdecl CreateMainRenderTarget(unsigned int size);  // 0x004569F0
+    void AddFrameBufferEffect(void* effect);  // 0x00459610
+    void RemoveFrameBufferEffect(void* effect);  // 0x00459620
     void BeginRender(void* camera);  // 0x00459B00
     void Clear();  // 0x004598A0
     static void Destroy(void* obj);  // 0x004593D0
     void DrawPhysicsDebug();  // 0x00459630
+    void DrawVisible();  // 0x0045BDB0
+    void DrawVisibleOnDirectDriver();  // 0x0045BEE0
     void EndRender(void* camera);  // 0x004598F0
     void QueueScreenshot(const ShaderParameter& param);  // 0x0045A4F0
     void SaveQueuedScreenshots();  // 0x0045A500

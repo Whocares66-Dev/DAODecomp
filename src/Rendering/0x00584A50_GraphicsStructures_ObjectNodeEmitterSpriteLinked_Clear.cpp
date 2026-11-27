@@ -1,18 +1,5 @@
-namespace GraphicsStructures {
+#include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 
-class SpriteParticle;
-
-template<class T> class ObjectNodeEmitterSpriteLinked {
-public:
-    unsigned int NextRingIndex(unsigned int index);
-    void Clear();
-private:
-    char pad0[0x520];
-    unsigned int unk520;
-    unsigned int unk524;
-};
-
-}
 
 // FUNCTION: 0x00584A50
 void GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Clear()

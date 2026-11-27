@@ -10,6 +10,11 @@ public:
     bool operator()(const ThreatEntry& l, const ThreatEntry& r) const;
 };
 
+class ScriptBackend {
+public:
+    ThreatTable threatTable;
+    void ForScript_ClearEnemyThreat(unsigned int objectId);
+};
 
 // From src/AI/0x00740D10_ThreatTable_ForScript_GetThreatValueByIndex.cpp
 // FUNCTION: 0x00740D10
@@ -28,6 +33,15 @@ void ThreatTable::RemoveAt(unsigned int index)
 {
     if (index < entries.size()) {
         entries.erase(entries.begin() + index, entries.begin() + index + 1);
+    }
+}
+
+// FUNCTION: 0x00741900
+void ScriptBackend::ForScript_ClearEnemyThreat(unsigned int objectId)
+{
+    unsigned int index = threatTable.FindEntryIndex(objectId);
+    if (index != 0xffffffff) {
+        threatTable.RemoveAt(index);
     }
 }
 

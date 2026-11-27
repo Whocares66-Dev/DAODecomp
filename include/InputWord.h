@@ -6,12 +6,14 @@ class InputWord {
 public:
     __forceinline InputWord() {}
     unsigned int* MakeKeyboard(unsigned int* code, unsigned int* mods);
+    unsigned int* MakeKeyboard(const unsigned int& code, const unsigned int& mods);
     unsigned int* MakeMouse(unsigned int* code, unsigned int* mods);
     unsigned int* MakeAxis(unsigned int* code);
     unsigned int* MakeMouse(const unsigned int& code, const unsigned int& mods);
     unsigned int* SetMouse(const unsigned int& code);
     unsigned int* MakeAxis(const unsigned int& code);
     unsigned int* MakeGamepad(unsigned int* code);
+    unsigned int* MakeGamepad(const unsigned int& code);
     unsigned int* StripModifiers(unsigned int* out) const;
     int GetCode();
     unsigned int GetModifiers() const;

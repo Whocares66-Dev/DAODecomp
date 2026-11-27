@@ -8,12 +8,11 @@
 #include "EngineServices.h"
 #include <string>
 #include "ECBase/ECString.h"
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
 #include <CNetLayer.h>
 #include "ModuleResourceManager.h"
 #include <windows.h>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
 #include <list>
 #include <vector>
 #include <wctype.h>
@@ -21,24 +20,28 @@
 #include <xlocale>
 #include <sstream>
 #include <memory>
+#include "GraphicsStructures/SceneCamera.h"
+#include "ECBase/ECList.h"
 
 extern int g_eclipseGame;
+
 extern Eclipse::IGraphicsInternal* g_graphics;
+
 extern int g_addInsManager;
+
 extern int g_onlineFeatures;
+
 void operator delete(void* p);
+
 extern EngineServices* g_services;
+
 template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
+
 template <> std::basic_string<wchar_t>::~basic_string();
+
 template <> std::basic_string<wchar_t>::basic_string();
 
-namespace Multithreading
-{
-
-}
-
-namespace Physics
-{
+namespace Physics {
 class PhysicsManager
 {
 public:
@@ -52,8 +55,8 @@ public:
 };
 }
 
-namespace FacialAnimation
-{
+
+namespace FacialAnimation {
 class FacialAnimationManager
 {
 public:
@@ -63,6 +66,7 @@ public:
     virtual bool unk8();
 };
 }
+
 
 class Disposable
 {
@@ -78,8 +82,6 @@ public:
 
 extern int g_resourceSourceSkipNames;
 
-// Word-aligned storage keeps VC8 from adding a second /GS cookie for the
-// string's SSO array. The object itself is a real allocator-aware ECString.
 class TextureStringStorage
 {
 public:
@@ -92,7 +94,6 @@ private:
     unsigned words[sizeof(ECBase::ECString) / sizeof(unsigned)];
 };
 
-// Member-call view for the LTCG concatenation entry points.
 class StringConcat
 {
 public:
@@ -100,19 +101,22 @@ public:
     TextureStringStorage FUN_004C3360(const ECBase::ECString&) const;
 };
 
-namespace ECResMan
-{
+namespace ECResMan {
 class ResMan
 {
 public:
     bool ReleaseSource(ECBase::ECString& name);
     void AddSource(ECBase::ECString& name, bool flag, int size, void* skip, int p, int u10, int u12);
 };
+}
+
+
+namespace ECResMan {
 ResMan* Manager();
 }
 
-namespace ECFileAccess
-{
+
+namespace ECFileAccess {
 class Aliases
 {
 public:
@@ -122,6 +126,7 @@ public:
 };
 }
 
+
 class OnlineFeatures
 {
 public:
@@ -129,12 +134,13 @@ public:
     bool Initialize(void* arg);
 };
 
-namespace Eclipse
-{
+namespace Eclipse {
 void __cdecl DestroyGraphics();
 }
 
+
 extern wchar_t DAT_00ADEE0C[];
+
 __forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p)
 {
     if (p <= s->GetLength())
@@ -142,13 +148,30 @@ __forceinline wchar_t CommandLineCharAt(const ECBase::ECString* s, unsigned p)
     return 0;
 }
 
-template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template <> std::basic_string<wchar_t>::~basic_string();
-// best attempt, score 4 (0 = match), Claude Sonnet 5.5: NAME: 0x004C2510 std::wstring::wstring_copy cannot be right as
-// a member name: it is the std::wstring copy constructor. Candidate is `std::wstring
-// EclipseGame::GetVOLanguageOverride() { return voLanguage; }` with `wstring(const wstring&)` and `~wstring()`
-// declared. 0 bytes differ (score 4, only the name reference differs). The by-value return gives the push ecx and `mov
-// [esp+8],0` flag.
+namespace std {
+template<> void list<void*>::push_back(void* const& value);
+}
+
+
+extern float g_cameraFarClipDistance;
+
+void* operator new(unsigned int);
+
+void operator delete(void*);
+
+class SceneCameraName : public ECBase::ECString { public: __forceinline SceneCameraName(const wchar_t* s) : ECBase::ECString(s) {} };
+
+__forceinline void SetCameraViewport(Graphics::ICamera* camera, Eclipse::IGraphicsInternal* graphics) { camera->SetViewport(0, 0, graphics->vf40(), graphics->GetFrequency()); }
+
+// From src/App/0x00401BD0_EclipseGame_RequestExit.cpp
+// FUNCTION: 0x00401BD0
+void EclipseGame::RequestExit(int exitCode)
+{
+    Multithreading::ScopedLock lock(&mutex90, false);
+    lock.Lock(-1);
+    exitCodeField = exitCode;
+    unkCD = 1;
+}
 
 // From src/App/0x00401F30_EclipseGame_Get.cpp
 // FUNCTION: 0x00401F30
@@ -173,6 +196,20 @@ bool EclipseGame::ShutdownWorldDatabase()
     return true;
 }
 
+// From src/App/0x00401FE0_EclipseGame_ShutdownPhysics.cpp
+// FUNCTION: 0x00401FE0
+bool EclipseGame::ShutdownPhysics()
+{
+    return Physics::PhysicsManager::Get()->Shutdown();
+}
+
+// From src/App/0x00401FF0_EclipseGame_InitializeFacialAnimation.cpp
+// FUNCTION: 0x00401FF0
+bool EclipseGame::InitializeFacialAnimation()
+{
+    return FacialAnimation::FacialAnimationManager::Get()->unk8();
+}
+
 // From src/App/0x00402060_EclipseGame_InitializeGUISounds.cpp
 // FUNCTION: 0x00402060
 bool EclipseGame::InitializeGUISounds()
@@ -194,6 +231,26 @@ bool EclipseGame::ShutdownSound()
 {
     SoundManager* sm = (SoundManager*)SoundManager::Get();
     sm->Shutdown();
+    return true;
+}
+
+// From src/App/0x00402090_EclipseGame_ShutdownGame.cpp
+// FUNCTION: 0x00402090
+bool EclipseGame::ShutdownGame()
+{
+    CNetLayer* net = g_clientExoApp->netLayer;
+    if (net != 0) {
+        net->DisconnectIfConnected();
+    }
+    g_clientExoApp->ShutdownGame();
+    if (timerB4 != 0) {
+        delete timerB4;
+    }
+    timerB4 = 0;
+    if (timerB8 != 0) {
+        delete timerB8;
+    }
+    timerB8 = 0;
     return true;
 }
 
@@ -252,81 +309,6 @@ bool EclipseGame::ShutdownUtilities()
         delete g_services;
         g_services = 0;
     }
-    return true;
-}
-
-// From src/App/0x005DD800_EclipseGame_GetLocaleOverride.cpp
-// FUNCTION: 0x005DD800
-ECBase::ECString EclipseGame::GetLocaleOverride()
-{
-    return locale;
-}
-
-// From src/App/0x0068CD60_EclipseGame_IsCapturingMovie.cpp
-// FUNCTION: 0x0068CD60
-int EclipseGame::IsCapturingMovie()
-{
-    if (unk254 != 0.0f) {
-        return 1;
-    }
-    return 0;
-}
-
-// From src/App/0x006C5310_EclipseGame_SetStartupScript.cpp
-// FUNCTION: 0x006C5310
-void EclipseGame::SetStartupScript(ECBase::ECString script)
-{
-    startupScript = script;
-}
-
-// From src/App/0x006C5370_EclipseGame_GetStartupScript.cpp
-// FUNCTION: 0x006C5370
-ECBase::ECString EclipseGame::GetStartupScript()
-{
-    return startupScript;
-}
-
-// From src/App/0x00401BD0_EclipseGame_RequestExit.cpp
-// FUNCTION: 0x00401BD0
-void EclipseGame::RequestExit(int exitCode)
-{
-    Multithreading::ScopedLock lock(&mutex90, false);
-    lock.Lock(-1);
-    exitCodeField = exitCode;
-    unkCD = 1;
-}
-
-// From src/App/0x00401FE0_EclipseGame_ShutdownPhysics.cpp
-// FUNCTION: 0x00401FE0
-bool EclipseGame::ShutdownPhysics()
-{
-    return Physics::PhysicsManager::Get()->Shutdown();
-}
-
-// From src/App/0x00401FF0_EclipseGame_InitializeFacialAnimation.cpp
-// FUNCTION: 0x00401FF0
-bool EclipseGame::InitializeFacialAnimation()
-{
-    return FacialAnimation::FacialAnimationManager::Get()->unk8();
-}
-
-// From src/App/0x00402090_EclipseGame_ShutdownGame.cpp
-// FUNCTION: 0x00402090
-bool EclipseGame::ShutdownGame()
-{
-    CNetLayer* net = g_clientExoApp->netLayer;
-    if (net != 0) {
-        net->DisconnectIfConnected();
-    }
-    g_clientExoApp->ShutdownGame();
-    if (timerB4 != 0) {
-        delete timerB4;
-    }
-    timerB4 = 0;
-    if (timerB8 != 0) {
-        delete timerB8;
-    }
-    timerB8 = 0;
     return true;
 }
 
@@ -446,9 +428,60 @@ void EclipseGame::ProcessCommandLine(ECBase::ECString* commandLine, bool applyDi
     } while (p != 0xffffffff && p != end);
 }
 
+// FUNCTION: 0x0040AE60
+Graphics::ISceneInstance* EclipseGame::CreateScene(bool createGuiScene, bool arg2)
+{
+ Graphics::ISceneInstance* scene = g_graphics->CreateScene();
+ void* sceneValue = scene;
+ if (createGuiScene || !mainScene) {
+  Graphics::ICamera* camera = new GraphicsStructures::SceneCamera(&SceneCameraName(L"SceneCamera"), true, 0);
+  scene->SetCamera(camera, true, true);
+  if (arg2) camera->CreateGuiScene();
+  else camera->SetScene((Graphics::ISceneInstance *)(guiScene));
+  camera->SetFieldOfView(1.25f);
+  camera->SetNearFar(0.15000000596046448f, g_cameraFarClipDistance);
+  SetCameraViewport(camera, g_graphics);
+ } else {
+  scene->SetCamera(mainScene->GetCamera(), false, true);
+ }
+ scenes.push_back(sceneValue);
+ return scene;
+}
+
 // From src/App/0x005DD7D0_EclipseGame_GetVOLanguageOverride.cpp
 // FUNCTION: 0x005DD7D0
 ECBase::ECString EclipseGame::GetVOLanguageOverride()
 {
     return voLanguage;
+}
+
+// From src/App/0x005DD800_EclipseGame_GetLocaleOverride.cpp
+// FUNCTION: 0x005DD800
+ECBase::ECString EclipseGame::GetLocaleOverride()
+{
+    return locale;
+}
+
+// From src/App/0x0068CD60_EclipseGame_IsCapturingMovie.cpp
+// FUNCTION: 0x0068CD60
+int EclipseGame::IsCapturingMovie()
+{
+    if (unk254 != 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+// From src/App/0x006C5310_EclipseGame_SetStartupScript.cpp
+// FUNCTION: 0x006C5310
+void EclipseGame::SetStartupScript(ECBase::ECString script)
+{
+    startupScript = script;
+}
+
+// From src/App/0x006C5370_EclipseGame_GetStartupScript.cpp
+// FUNCTION: 0x006C5370
+ECBase::ECString EclipseGame::GetStartupScript()
+{
+    return startupScript;
 }

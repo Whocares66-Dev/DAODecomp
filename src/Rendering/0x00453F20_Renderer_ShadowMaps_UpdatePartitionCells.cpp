@@ -1,12 +1,7 @@
+#include "Renderer/ShadowMaps/Partition.h"
 namespace Renderer {
 namespace ShadowMaps {
 
-class Partition {
-public:
-    bool SetCellAndCamera(void* cell, void* camera);
-private:
-    int pad0[0x6d0 / 4];
-};
 
 extern int s_partitionCount;
 extern Partition* s_partitions;

@@ -2,7 +2,6 @@
 #include "Graphics/MaterialParameterNames.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
-#include "Math/Matrix4x4f.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "Graphics/MaterialArtVector4f.h"
@@ -14,13 +13,28 @@
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialObjectBuilderXML2.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Resources.h"
 
 int Graphics::MaterialObject::s_instanceCount;
 
-namespace std
-{
+namespace std {
 template <> void vector<Math::Float4>::resize(size_type newSize);
 }
+
+
+extern unsigned int DAT_00AF046C;
+
+namespace XMLParser2 {
+IXMLParser* __cdecl CreateXMLParser(void* buffer, unsigned int length);
+}
+
+
+namespace XMLParser2 {
+void __cdecl DestroyXMLParser(IXMLParser* parser);
+}
+
 
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
@@ -81,6 +95,87 @@ bool Graphics::MaterialObject::HasMatrixParameter(void* name)
 {
     unsigned int id = MaterialParameterNames::Get()->GetOrAddId(name);
     return matrixDefaults.TryFind(id).valid;
+}
+
+// From src/Rendering/0x004FF470_Graphics_MaterialObject_GetMemoryFootprint.cpp
+// FUNCTION: 0x004FF470
+void Graphics::MaterialObject::GetMemoryFootprint(int* size, int* video_size)
+{
+    *size = 0;
+    *video_size = 0;
+    *size += sizeof(MaterialObject);
+    *size += name1C.size() * sizeof(wchar_t);
+    *size += name54.size() * sizeof(wchar_t);
+
+    {
+        Map<unsigned int, Multithreading::SynchSafePointer<int> >::Iterator it;
+        const Map<unsigned int, Multithreading::SynchSafePointer<int> >* texMap
+            = reinterpret_cast<const Map<unsigned int, Multithreading::SynchSafePointer<int> >*>(&textureDefaults);
+        texMap->Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int);
+            texMap->Next(it);
+        }
+    }
+
+    {
+        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator it;
+        vector4ArrayDefaults.Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int);
+            *size += vector4ArrayDefaults.Value(it).size() * sizeof(Math::Float4);
+            vector4ArrayDefaults.Next(it);
+        }
+    }
+
+    {
+        Map<unsigned int, float>::Iterator it;
+        floatDefaults.Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int) + sizeof(float);
+            floatDefaults.Next(it);
+        }
+    }
+
+    {
+        Map<unsigned int, void*>::Iterator it;
+        matrixDefaults.Begin(it);
+        while (it.valid) {
+            *size += sizeof(unsigned int) + sizeof(void*);
+            matrixDefaults.Next(it);
+        }
+    }
+
+    *size += declaredTextures.capacity() * sizeof(MaterialTextureDeclaration);
+}
+
+// From src/Rendering/0x00500DF0_Graphics_MaterialObject_AddTextureRequest.cpp
+extern Eclipse::IGraphicsInternal* g_graphics;
+extern ECBase::ECString g_defaultMissingTextureName;
+
+// FUNCTION: 0x00500DF0
+void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString& name, const ECBase::ECString& resource_name)
+{
+    MaterialTextureDeclaration decl;
+    MaterialParameterNames* names = MaterialParameterNames::Get();
+    decl.parameterNameId = names->GetOrAddId(name);
+    if (resource_name.ToLowerAscii() == L"lm.dds") {
+        const wchar_t* defaultName;
+        if (g_graphics != 0 && g_graphics->IsGameRenderingEnabled()) {
+            defaultName = g_defaultMissingTextureName.c_str();
+        } else {
+            defaultName = L"Default_Black";
+        }
+        decl.defaultNameId = names->GetOrAddId(defaultName);
+    }
+    ECBase::ECString::size_type dot = resource_name.find(L'.', 0);
+    if (dot == ECBase::ECString::npos) {
+        decl.prefix = resource_name;
+    } else {
+        decl.prefix = resource_name.CheckedSubstring(0, dot);
+        decl.suffix = resource_name.CheckedSubstring(dot, ECBase::ECString::npos);
+    }
+    declaredTextures.push_back(decl);
 }
 
 // From src/Rendering/0x00500FD0_Graphics_MaterialObject_SetFloatParameter.cpp
@@ -244,87 +339,6 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
     return ok;
 }
 
-// From src/Rendering/0x004FF470_Graphics_MaterialObject_GetMemoryFootprint.cpp
-// FUNCTION: 0x004FF470
-void Graphics::MaterialObject::GetMemoryFootprint(int* size, int* video_size)
-{
-    *size = 0;
-    *video_size = 0;
-    *size += sizeof(MaterialObject);
-    *size += name1C.size() * sizeof(wchar_t);
-    *size += name54.size() * sizeof(wchar_t);
-
-    {
-        Map<unsigned int, Multithreading::SynchSafePointer<int> >::Iterator it;
-        const Map<unsigned int, Multithreading::SynchSafePointer<int> >* texMap
-            = reinterpret_cast<const Map<unsigned int, Multithreading::SynchSafePointer<int> >*>(&textureDefaults);
-        texMap->Begin(it);
-        while (it.valid) {
-            *size += sizeof(unsigned int);
-            texMap->Next(it);
-        }
-    }
-
-    {
-        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator it;
-        vector4ArrayDefaults.Begin(it);
-        while (it.valid) {
-            *size += sizeof(unsigned int);
-            *size += vector4ArrayDefaults.Value(it).size() * sizeof(Math::Float4);
-            vector4ArrayDefaults.Next(it);
-        }
-    }
-
-    {
-        Map<unsigned int, float>::Iterator it;
-        floatDefaults.Begin(it);
-        while (it.valid) {
-            *size += sizeof(unsigned int) + sizeof(float);
-            floatDefaults.Next(it);
-        }
-    }
-
-    {
-        Map<unsigned int, void*>::Iterator it;
-        matrixDefaults.Begin(it);
-        while (it.valid) {
-            *size += sizeof(unsigned int) + sizeof(void*);
-            matrixDefaults.Next(it);
-        }
-    }
-
-    *size += declaredTextures.capacity() * sizeof(MaterialTextureDeclaration);
-}
-
-// From src/Rendering/0x00500DF0_Graphics_MaterialObject_AddTextureRequest.cpp
-extern Eclipse::IGraphicsInternal* g_graphics;
-extern ECBase::ECString g_defaultMissingTextureName;
-
-// FUNCTION: 0x00500DF0
-void Graphics::MaterialObject::AddTextureRequest(const ECBase::ECString& name, const ECBase::ECString& resource_name)
-{
-    MaterialTextureDeclaration decl;
-    MaterialParameterNames* names = MaterialParameterNames::Get();
-    decl.parameterNameId = names->GetOrAddId(name);
-    if (resource_name.ToLowerAscii() == L"lm.dds") {
-        const wchar_t* defaultName;
-        if (g_graphics != 0 && g_graphics->IsGameRenderingEnabled()) {
-            defaultName = g_defaultMissingTextureName.c_str();
-        } else {
-            defaultName = L"Default_Black";
-        }
-        decl.defaultNameId = names->GetOrAddId(defaultName);
-    }
-    ECBase::ECString::size_type dot = resource_name.find(L'.', 0);
-    if (dot == ECBase::ECString::npos) {
-        decl.prefix = resource_name;
-    } else {
-        decl.prefix = resource_name.CheckedSubstring(0, dot);
-        decl.suffix = resource_name.CheckedSubstring(dot, ECBase::ECString::npos);
-    }
-    declaredTextures.push_back(decl);
-}
-
 // From src/Rendering/0x00502BB0_Graphics_MaterialObject_ApplyMaterialDefaults.cpp
 // FUNCTION: 0x00502BB0
 bool Graphics::MaterialObject::ApplyMaterialDefaults()
@@ -348,4 +362,51 @@ bool Graphics::MaterialObject::ApplyMaterialDefaults()
         }
     }
     return field10;
+}
+
+// FUNCTION: 0x00502CD0
+void Graphics::MaterialObject::Load()
+{
+    ECBase::ECString name(GetName());
+    if (name.length() < 4 || !name.EndsWithNoCase(L".mao", 4)) {
+        name.append(L".mao");
+    }
+
+    Resources res;
+    res = Resources::Find(name + L".xml", DAT_00AF046C);
+    if (res.resource == 0) {
+        res = Resources::Find(name, DAT_00AF046C);
+        if (res.resource == 0) {
+            return;
+        }
+    }
+
+    ClearParameters();
+    XMLParser2::IXMLParser* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
+    MaterialObjectBuilderXML2* builder = new MaterialObjectBuilderXML2(
+        parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
+    parser->Parse();
+    MaterialObject* loaded = builder->TakeMaterialObject();
+    delete builder;
+    XMLParser2::DestroyXMLParser(parser);
+
+    textureDefaults = loaded->textureDefaults;
+    vector4ArrayDefaults = loaded->vector4ArrayDefaults;
+    vector4Defaults = loaded->vector4Defaults;
+    floatDefaults = loaded->floatDefaults;
+    soundTypeDefaults = loaded->soundTypeDefaults;
+    matrixDefaults = loaded->matrixDefaults;
+    declaredTextures = loaded->declaredTextures;
+    semantic = loaded->semantic;
+
+    loaded->vector4ArrayDefaults.entries.clear();
+    loaded->vector4Defaults.entries.clear();
+    loaded->floatDefaults.entries.clear();
+    loaded->soundTypeDefaults.entries.clear();
+    loaded->matrixDefaults.entries.clear();
+    loaded->declaredTextures.Clear(false);
+    loaded->semantic = 0;
+    delete loaded;
+
+    ApplyMaterialDefaults();
 }

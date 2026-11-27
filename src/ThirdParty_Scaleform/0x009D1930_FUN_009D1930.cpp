@@ -1,6 +1,6 @@
-#include <intrin.h>
-class GMemory { public: static void __stdcall Free(void*); };
-class GMatrix2D { public: float m[6]; void SetIdentity(); };
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
+#include "dao_vc8_intrin.h"
 class GFxArrayData {
 public:
  GMatrix2D* data; unsigned size; unsigned capacity;

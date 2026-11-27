@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 struct Tag { unsigned low:1; unsigned high:1; };
-class GMemory { public: static void __stdcall Free(void* ptr); };
 template<class T> class TextStyleParserHandler { public: virtual void vfunction1(); virtual void vfunction2(); virtual void vfunction3(int* value); };
 // FUNCTION: 0x009AB890 TextStyleParserHandler<char>::vfunction3
 void TextStyleParserHandler<char>::vfunction3(int* value)

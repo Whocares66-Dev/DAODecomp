@@ -1,11 +1,8 @@
 // best attempt, score 27 (0 = match), Claude Sonnet (subscription): score 27: same size, only difference is scheduling of 'mov ebx,[esi+0xc]; test ebx,ebx' (original +0x1b after the dx load, ours hoisted to +0x4 before edi load). Tried: old local placed at every position between/after the field copies, local copies of unk10/unk14, if(old=...) form, __forceinline Clear() helper, void*/unsigned short member types: scheduler always hoists the load. Else-branch zero matched via unkC = mem ? Init(...) : 0. Layout: +4 u16, +8 int, +0xC ptr to 0x28-byte FUN_009CF450 (freed via FUN_009CEB60 + GMemory::Free), +0x10 u16, +0x14 float. Suspect source differs in how unkC is read (maybe inlined from another function).
-struct GMemory {
-    static void* __stdcall Alloc(unsigned int size);
-    static void __stdcall Free(void* ptr);
-};
+#include "gfx/GMemory.h"
+#include "gfx/GMatrix2D.h"
 struct Data;
 void __fastcall FUN_009CEB60(Data *p);
-struct GMatrix2D { void SetIdentity(); };
 struct FUN_009CF450 {
     unsigned char unk0;
     unsigned char pad1[7];

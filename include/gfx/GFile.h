@@ -62,7 +62,7 @@ class GFileConstants
 class GFile : public GRefCountBase<GFile>, public GFileConstants
 {
     public:
-    GFile() throw();
+    GFile();
 
     virtual const char* GetFilePath() = 0;
 
@@ -170,7 +170,7 @@ class GFile : public GRefCountBase<GFile>, public GFileConstants
 };
 
 #ifndef GFILE_OUT_OF_LINE
-__forceinline GFile::GFile() throw() { SetRefCountMode(GFC_REFCOUNT_THREADSAFE); }
+__forceinline GFile::GFile() { SetRefCountMode(GFC_REFCOUNT_THREADSAFE); }
 #endif
 
 class GDelegatedFile : public GFile

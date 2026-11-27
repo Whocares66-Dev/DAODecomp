@@ -1,6 +1,6 @@
-#include <intrin.h>
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 #include <string.h>
-struct GMemory { static void __stdcall Free(void*); };
 struct GRefSlotArray {
     char* slots;
     int count;

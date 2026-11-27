@@ -43,6 +43,161 @@ public:
 }
 
 
+namespace std {
+template<> vector<int>::size_type vector<int>::size() const;
+}
+
+
+namespace std {
+template<> void vector<int>::resize(size_type);
+}
+
+
+namespace std {
+template<> vector<float>::size_type vector<float>::size() const;
+}
+
+
+namespace std {
+template<> void vector<float>::resize(size_type);
+}
+
+
+namespace std {
+template<> vector<unsigned int>::size_type vector<unsigned int>::size() const;
+}
+
+
+namespace std {
+template<> void vector<unsigned int>::resize(size_type);
+}
+
+
+namespace std {
+template<> vector<ECBase::PoolString*>::size_type vector<ECBase::PoolString*>::size() const;
+}
+
+
+namespace std {
+template<> void vector<ECBase::PoolString*>::resize(size_type);
+}
+
+
+namespace std {
+template<> vector<ECBase::ECString*>::size_type vector<ECBase::ECString*>::size() const;
+}
+
+
+namespace std {
+template<> void vector<ECBase::ECString*>::resize(size_type);
+}
+
+
+namespace std {
+template<> vector<void*>::size_type vector<void*>::size() const;
+}
+
+
+namespace std {
+template<> void vector<void*>::resize(size_type);
+}
+
+
+template<class T>
+__forceinline void GrowArrayForElement(std::vector<T>& array, unsigned int element)
+{
+    if (element >= array.size()) {
+        array.resize(element + 1);
+    }
+}
+
+__forceinline int WriteTypedArrayElement(CVirtualMachineStack* stack, ScriptArray* array, int elementType,
+    const int* savedValues, CVirtualMachine* vm, int valueIndex, unsigned int element)
+{
+    switch (elementType) {
+    case 3: {
+        ScriptArray::IntArray* elements = array->GetIntVector();
+        if (elements != 0) {
+            GrowArrayForElement(*elements, element);
+            *static_cast<int*>(elements->At(element)) = stack->values[valueIndex];
+        }
+        break;
+    }
+    case 4: {
+        ScriptArray::FloatArray* elements = array->GetFloatVector();
+        if (elements != 0) {
+            GrowArrayForElement(*elements, element);
+            *static_cast<float*>(elements->At(element)) = reinterpret_cast<const float*>(stack->values)[valueIndex];
+        }
+        break;
+    }
+    case 6: {
+        ScriptArray::ObjectArray* elements = array->GetObjectVector();
+        if (elements != 0) {
+            GrowArrayForElement(*elements, element);
+            *static_cast<unsigned int*>(elements->At(element)) = static_cast<unsigned int>(stack->values[valueIndex]);
+        }
+        break;
+    }
+    case 5: {
+        ScriptArray::StringArray* elements = array->GetStringVector();
+        if (elements != 0) {
+            ECBase::PoolString* newValue = new ECBase::PoolString(*reinterpret_cast<const ECBase::PoolString*>(stack->values[valueIndex]));
+            GrowArrayForElement(*elements, element);
+            if (*static_cast<ECBase::PoolString**>(elements->At(element)) != 0) {
+                ECBase::PoolString* old = *static_cast<ECBase::PoolString**>(elements->At(element));
+                if (old != 0) {
+                    old->ECBase::PoolString::~basic_string();
+                    ::operator delete(old);
+                }
+                *static_cast<ECBase::PoolString**>(elements->At(element)) = 0;
+            }
+            *static_cast<ECBase::PoolString**>(elements->At(element)) = newValue;
+        }
+        break;
+    }
+    case 0x60: {
+        ScriptArray::ResourceArray* elements = array->GetResourceVector();
+        if (elements != 0) {
+            ECBase::ECString* newValue = reinterpret_cast<ECBase::ECString*>(
+                new ScriptStrings::ResourceString_FUN_0069BBD0(*reinterpret_cast<const ECBase::ECString*>(stack->values[valueIndex])));
+            GrowArrayForElement(*elements, element);
+            if (*static_cast<ECBase::ECString**>(elements->At(element)) != 0) {
+                ECBase::PoolString* old = *static_cast<ECBase::ECString**>(elements->At(element));
+                if (old != 0) {
+                    old->ECBase::PoolString::~basic_string();
+                    ::operator delete(old);
+                }
+                *static_cast<ECBase::ECString**>(elements->At(element)) = 0;
+            }
+            *static_cast<ECBase::ECString**>(elements->At(element)) = newValue;
+        }
+        break;
+    }
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+    case 0x19: {
+        ScriptArray::StructureArray* elements = array->GetStructureVector();
+        if (elements != 0) {
+            CVirtualMachineCmdImplementer* implementer = vm->implementer;
+            void* copiedValue = implementer->CopyGameDefinedStructure(
+                elementType - 0x10, reinterpret_cast<void*>(savedValues[valueIndex]));
+            GrowArrayForElement(*elements, element);
+            *static_cast<void**>(elements->At(element)) = copiedValue;
+        }
+        break;
+    }
+    }
+    return 1;
+}
+
 // From src/Scripting/0x00A2D090_CVirtualMachineStack_SetCellType.cpp
 // FUNCTION: 0x00A2D090
 void CVirtualMachineStack::SetCellType(int type, int index)
@@ -143,6 +298,26 @@ void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, void* s
     }
     CVirtualMachineStack* src = (CVirtualMachineStack*)sourceStack;
     CopyValue(src->tags[sourceIndex], src->values + sourceIndex, this->values + destIndex);
+}
+
+// FUNCTION: 0x00A2EC20
+int CVirtualMachineStack::WriteArrayElement(int valueIndex, int arrayIndex, unsigned int element, int unused)
+{
+    CVirtualMachine* vm;
+    if (valueIndex >= 0 && arrayIndex >= 0 && (vm = owner) != 0 && arrayIndex != sp) {
+        if (element <= 0x400) {
+            const int* savedValues = values;
+            ScriptArray* array = reinterpret_cast<ScriptArray*>(savedValues[arrayIndex]);
+            int valueType = tags[valueIndex];
+            int elementType = ScriptArray::ElementType(tags[arrayIndex]);
+            if (valueType == elementType) {
+                return WriteTypedArrayElement(this, array, elementType, savedValues, vm, valueIndex, element);
+            }
+        } else {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 // From src/Scripting/0x00A2F260_CVirtualMachineStack_FreeCellValue.cpp

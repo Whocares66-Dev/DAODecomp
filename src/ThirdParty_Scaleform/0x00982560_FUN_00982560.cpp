@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
 typedef unsigned int size_t_;
 inline void* operator new(size_t_, void* p, int) throw() { return p; }
@@ -22,7 +23,6 @@ public:
     virtual ~GASCFunctionObject();
     int unk30;
 };
-struct GMemory { static void* __stdcall Alloc(unsigned int size); };
 struct Owner { void FUN_00984200(GASCFunctionObject*); };
 struct Ctx { int a; Owner* owner; int pad[4]; int arg; };
 

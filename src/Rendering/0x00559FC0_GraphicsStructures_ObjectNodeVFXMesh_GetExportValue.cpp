@@ -1,17 +1,12 @@
+#include "GraphicsStructures/ObjectNodeVFXMesh.h"
 #include "GraphicsStructures/ObjectNode.h"  // verified class header (tools/adopt.py)
 namespace GraphicsStructures {
 
 
 
-class ObjectNodeVFXMesh : public ObjectNode {
-public:
-    int pad1[(0x1d0 - 0x180) / 4];
-    int field1D0;
-    void* GetExportValue(int type, unsigned char *found);
-};
 
 // FUNCTION: 0x00559FC0
-void* ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
+void* ObjectNodeVFXMesh::GetExportValue(int type, unsigned char* found)
 {
     if (found != 0) {
         *found = 0;

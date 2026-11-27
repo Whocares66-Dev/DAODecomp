@@ -1,28 +1,11 @@
 // Candidate for 0x00648FC0 World::RaycastObjectIds.
 
+#include <vector>
 #include "Math/CollisionOutputParameter.h"  // verified class header (tools/adopt.py)
 
 void _invalid_parameter_noinfo();
 
-namespace std {
-template<class T> class vector {
-public:
-    vector(unsigned int count);
-    ~vector();
-    bool empty();
-    void push_back(const T& value);
-    unsigned int size() {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    T& operator[](unsigned int i) {
-        return *(i < size() ? first + i : 0);
-    }
-    int unk0;
-    T* first;
-    T* last;
-    T* end;
-};
-}
+
 
 class Scene {
 public:

@@ -17,7 +17,10 @@ int WithinRadius2D(const Math::Vector4f* a, float ra, const Math::Vector4f* b, f
 bool ClipSegmentToAABB(const Math::Vector4f* from, const Math::Vector4f* to, const Math::Vector4f* min,
                        const Math::Vector4f* max, Math::Vector4f* hitOut, Math::Vector4f* normalOut);                   // 0x004EB570
 Math::Vector4f ProjectOnLine(const Math::Vector4f* a, const Math::Vector4f* b, const Math::Vector4f* p);                // 0x004EE610
+int SegmentIntersectsPolygon(const Math::Vector4f* verts, int count, const Math::Vector4f* a, const Math::Vector4f* b,
+                             Math::Vector4f* outPoint, Math::Vector4f* outNormal);                                       // 0x004EE9B0
 Math::Vector4f NearestPointOnSegment(const Math::Vector4f* a, const Math::Vector4f* b, const Math::Vector4f* p);        // 0x004EED50
+Math::Vector4f* NearestPointOnSegment(Math::Vector4f* out, const Math::Vector4f* a, const Math::Vector4f* b, const Math::Vector4f* p);  // 0x004EED50
 bool SegmentIntersection2D(const float* p0, const float* p1, const float* q0, const float* q1, float* out);              // 0x0074BBC0
 float __stdcall AngleToSphereEdgeDegrees(const Math::Vector4f* start, const Math::Vector4f* end, const Math::Vector4f* point, float distance);  // 0x008220D0
 }

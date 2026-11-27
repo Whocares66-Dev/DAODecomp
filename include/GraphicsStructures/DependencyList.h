@@ -23,8 +23,9 @@ struct DependencyEntry {
 namespace GraphicsStructures {
 class DependencyList {
 public:
-    DependencyList();                  // 0x005796A0
-    bool Load(const void* name);       // 0x005AC3D0 (ret 4)
+    DependencyList();                                          // 0x005796A0
+    bool Load(const void* name);                               // 0x005AC3D0 (ret 4)
+    DependencyEntry FindNoCase(const ECBase::ECString& key);   // 0x005ABB60 (ret 8: hidden DependencyEntry* out, const ECString& key; addr-lib misnames as Animation::FindNoCase)
 
     ECBase::ECHashMap<const wchar_t*, DependencyEntry> dependencies;  // +0x0
     ECBase::ECDynArray<Resources> resources;                          // +0x34

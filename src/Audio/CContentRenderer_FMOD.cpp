@@ -1,22 +1,21 @@
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "EclipsePrivate/CContentBank_FMOD.h"
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include <windows.h>
-#include "EclipsePrivate/CContentRenderer.h"  // verified class header (tools/adopt.py)
-#ifndef WIN32
-#define WIN32
-#endif
+#include "EclipsePrivate/CContentRenderer.h"
 #include <fmod.hpp>
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <fmod_event.hpp>
 #include <new>
-#include "EclipsePrivate/CContent_FMOD.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"
+#include "EclipsePrivate/CContent_FMOD.h"
 #include <math.h>
-#include "EclipsePrivate/CContentRenderer.h"
 #include "EclipsePrivate/CategoryData.h"
-#include "EclipsePrivate/CMusicThemeContent_FMOD.h"  // verified class header (tools/adopt.py)
+#include "EclipsePrivate/CMusicThemeContent_FMOD.h"
+
+#ifndef WIN32
+#define WIN32
+#endif
 
 extern FMOD::System* g_fmodSystem;
 
@@ -41,6 +40,42 @@ static __forceinline void ApplyCategory(CategoryData* cat, const float* gain, co
     if (volume) cat->pitch = *volume;
     if (pitch && (float)fabs(cat->duckPitch) < (float)fabs(*pitch)) cat->duckPitch = *pitch;
 }
+}
+
+
+class ReverbChannelGroup;
+
+void __fastcall ReverbChannelGroup_UpdateFade(ReverbChannelGroup* group, float dt);
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace EclipsePrivate {
+extern ReverbChannelGroup* g_nullReverbChannelGroup;
+}
+
+
+namespace EclipsePrivate {
+struct ReverbGroupVector {
+    ReverbChannelGroup** _First;
+    ReverbChannelGroup** _Last;
+
+    unsigned size() const {
+        return _First == 0 ? 0 : (unsigned)(_Last - _First);
+    }
+    __forceinline ReverbChannelGroup*& operator[](unsigned i) {
+        if (!(i < size())) _invalid_parameter_noinfo();
+        return _First[i];
+    }
+    __forceinline ReverbChannelGroup*& at(unsigned i) {
+        if (i < size()) return (*this)[i];
+        return g_nullReverbChannelGroup;
+    }
+};
+}
+
+
+namespace EclipsePrivate {
+extern ReverbGroupVector s_reverbChannelGroups;
 }
 
 
@@ -188,6 +223,25 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
     return false;
 }
 
+// FUNCTION: 0x005C19A0
+void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
+{
+    if (g_fmodUp != 0) {
+        unsigned i = 0;
+        unsigned count = s_reverbChannelGroups.size();
+        for (i = 0; i < count; ++i) {
+            if (s_reverbChannelGroups.at(i) != 0) {
+                ReverbChannelGroup*& slot = s_reverbChannelGroups.at(i);
+                ReverbChannelGroup_UpdateFade(slot, dt);
+            }
+        }
+        FMOD::EventSystem* ev = g_fmodEventSystem;
+        if (ev != 0) {
+            ev->update();
+        }
+    }
+}
+
 // From src/Audio/0x005C1BC0_EclipsePrivate_CContentRenderer_FMOD_Pause.cpp
 // FUNCTION: 0x005C1BC0
 void EclipsePrivate::CContentRenderer_FMOD::Pause()
@@ -214,6 +268,7 @@ void EclipsePrivate::CContentRenderer_FMOD::Resume()
 
 // From src/Audio/0x005C3A80_EclipsePrivate_CContentRenderer_FMOD_SetCategory.cpp
 namespace EclipsePrivate {
+
 // FUNCTION: 0x005C3A80
 bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString& name, const float* gain, const float* volume,
                                         const float* pitch)
@@ -252,11 +307,69 @@ bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString& name, const floa
 }
 }
 
+// FUNCTION: 0x005C4260
+bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(void* projectName, void* out)
+{
+    const ECBase::ECString* project = static_cast<const ECBase::ECString*>(projectName);
+    std::vector<ECBase::ECString>* names = static_cast<std::vector<ECBase::ECString>*>(out);
+    FMOD::EventSystem* es = g_fmodEventSystem;
+    if (es == 0) return false;
+    {
+        ECBase::PoolCharString s = project->ToNarrow();
+        FMOD::EventProject* proj;
+        FMOD_RESULT result = es->getProject(s.c_str(), &proj);
+        if (result != FMOD_OK) return false;
+        int n = 0;
+        if (proj->getNumEvents(&n) == FMOD_OK) {
+            for (int i = 0; i < n; i++) {
+                FMOD::Event* ev = 0;
+                if (proj->getEventByProjectID(i, FMOD_EVENT_INFOONLY, &ev) != FMOD_OK) continue;
+                char* name = 0;
+                if (ev->getInfo(0, &name, 0) != FMOD_OK) continue;
+                ECBase::ECString full(name);
+                FMOD::EventGroup* parent = 0;
+                result = ev->getParentGroup(&parent);
+                if (result != FMOD_OK) return false;
+                while (parent != 0) {
+                    result = parent->getInfo(0, &name);
+                    if (result != FMOD_OK) return false;
+                    full = ECBase::ECString(name) + L"/" + full;
+                    parent->getParentGroup(&parent);
+                }
+                if (proj->getInfo(0, &name) == FMOD_OK) {
+                    full = ECBase::ECString(name) + L"/" + full;
+                    names->push_back(full);
+                }
+            }
+        }
+        return true;
+    }
+}
+
 // From src/Audio/0x005C4910_EclipsePrivate_CContentRenderer_FMOD_CreateMusicThemeContent.cpp
 // FUNCTION: 0x005C4910
 EclipsePrivate::CMusicThemeContent_FMOD* EclipsePrivate::CContentRenderer_FMOD::CreateMusicThemeContent()
 {
     return new CMusicThemeContent_FMOD();
+}
+
+// FUNCTION: 0x005C5280
+bool EclipsePrivate::CContentRenderer_FMOD::LoadAudioCategories()
+{
+    FMOD_RESULT result = g_fmodEventSystem->load("audio_categories.fev", 0, (FMOD::EventProject **)(&unk44));
+    if (unk44 != 0 && result == FMOD_OK) {
+        int count = result;
+        if (g_fmodEventSystem->getNumCategories(&count) == FMOD_OK) {
+            for (int i = 0; i < count; ++i) {
+                FMOD::EventCategory* category;
+                if (g_fmodEventSystem->getCategoryByIndex(i, &category) == FMOD_OK) {
+                    AddCategory(category);
+                }
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 // From src/Audio/0x005C5430_EclipsePrivate_CContentRenderer_FMOD_CContentRenderer_FMOD.cpp

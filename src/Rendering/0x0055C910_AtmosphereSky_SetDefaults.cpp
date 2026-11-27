@@ -1,4 +1,5 @@
 // Candidate for 0x0055C910 AtmosphereSky::SetDefaults.
+#include "AtmosphereSky.h"
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"  // verified class header (tools/adopt.py)
 
@@ -6,11 +7,6 @@ namespace Math {
 
 }
 
-class AtmosphereSky {
-public:
-    void SetDefaults(int preset);
-    void Recompute(void* owner, float a, float b, float c, float d);
-};
 
 struct Vec3 { float x, y, z; };
 struct __declspec(align(16)) Vec4 { float x, y, z, w; };

@@ -1,10 +1,6 @@
 // Candidate for 0x009C5800 GASMatrixProto::identity. Check: python tools/daocheck.py <this file>
 
-class GMatrix2D {
-public:
-    float M[2][3];
-    void SetIdentity();
-};
+#include "gfx/GMatrix2D.h"
 
 struct FUN_00982E40 {
     int pad0[6];

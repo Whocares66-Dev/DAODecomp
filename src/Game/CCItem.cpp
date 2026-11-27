@@ -1,18 +1,6 @@
-#define NOMINMAX
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #include <new>
-
-#ifdef GetClassInfo
-#undef GetClassInfo
-#endif
-#ifdef RegisterClass
-#undef RegisterClass
-#endif
-#ifdef GetObject
-#undef GetObject
-#endif
-
 #include "CCItem.h"
 #include "CCObject.h"
 #include "CGameObject.h"
@@ -59,17 +47,36 @@
 #include "DetachRuneFromItemMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Stub.h"
+
+#define NOMINMAX
+
+#ifdef GetClassInfo
+#undef GetClassInfo
+#endif
+
+#ifdef RegisterClass
+#undef RegisterClass
+#endif
+
+#ifdef GetObject
+#undef GetObject
+#endif
 
 __forceinline Messages::Private::MessageHandler::MessageHandler() {}
 
 extern CRules* g_rules;
+
 extern CClientExoApp* g_clientExoApp;
+
 extern unsigned char DAT_00B593FD;
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace SmartData {
 bool operator==(Attribute<int>&, Attribute<int>&);
 }
+
 
 template <> inline __declspec(noinline) int
 SmartData::Attribute<int>::Get() throw()
@@ -96,11 +103,17 @@ SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup
 }
 
 template <> ECBase::ECDynArray<SmartData::Attribute<int> >::ECDynArray(unsigned int);
+
 template <> void ECBase::ECDynArray<int>::Clear(bool release);
+
 template <> void ECBase::ECDynArray<SmartData::Attribute<int> >::Clear(bool release);
+
 template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int>& value);
+
 template <> int ECBase::ECDynArray<SmartData::Attribute<int> >::IndexOf(const SmartData::Attribute<int>& value);
+
 template <> void std::vector<unsigned int>::push_back(const unsigned int& value);
+
 template <> inline __declspec(noinline) std::vector<int>::iterator
 std::vector<int>::insert(std::vector<int>::iterator _Where, const int& _Val)
 {
@@ -109,14 +122,19 @@ std::vector<int>::insert(std::vector<int>::iterator _Where, const int& _Val)
     insert(_Where, (size_type)1, saved);
     return (begin() + _Off);
 }
+
 template <> inline __declspec(noinline) void std::vector<CCItem*>::push_back(CCItem* const& value)
 {
     CCItem* saved = value;
     this->insert(this->end(), saved);
 }
+
 template <> void std::vector<SmartData::Attribute<int> >::push_back(const SmartData::Attribute<int>& value);
+
 template <> std::vector<SmartData::Attribute<int> >::size_type std::vector<SmartData::Attribute<int> >::size() const;
+
 template <> std::vector<CGameEffect*>::size_type std::vector<CGameEffect*>::size() const;
+
 template <> ECBase::ECDynArray<SmartData::Attribute<int> >& ECBase::ECDynArray<SmartData::Attribute<int> >::operator=(const ECBase::ECDynArray<SmartData::Attribute<int> >& other);
 
 namespace {
@@ -211,7 +229,7 @@ __forceinline void PushBackInt(ECBase::ECDynArray<int>& v, const int& val)
     }
 }
 
-} // namespace
+}
 
 typedef Messages::Private::MemberFunctionMessageHandler<
     CCItem, RepairItemMessage, &CCItem::HandleMessage>
@@ -241,6 +259,42 @@ template <> inline DetachRuneHandler::MemberFunctionMessageHandler()
 {
     typedef bool (CCItem::*Callback)(DetachRuneFromItemMessage*);
     *reinterpret_cast<Callback*>(&handlerFn) = &CCItem::HandleMessage_DetachRuneFromItemMessage;
+}
+
+typedef ECBase::ECDynArray<SmartData::Attribute<int> > PropertyArray;
+
+struct PropertyArrayReserve : PropertyArray {
+    void FUN_00756510(unsigned int count);
+};
+
+template<> void std::vector<unsigned int>::resize(unsigned int count, unsigned int value);
+
+template<> void ECBase::ECDynArray<int>::ReserveIfAboveSize(unsigned int count);
+
+template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int index);
+
+__forceinline unsigned ReadDword(Gff4::BlockRef* source, unsigned id, unsigned initial, unsigned& storage)
+{
+    storage = initial;
+    return source->GetRawDword(id, &storage);
+}
+
+__forceinline bool ReadByte(Gff4::BlockRef* source, unsigned id, unsigned initial, unsigned& storage)
+{
+    storage = initial;
+    unsigned char* byte = reinterpret_cast<unsigned char*>(&storage);
+    *byte = source->GetUInt8(id, byte) != 0;
+    return *reinterpret_cast<bool*>(&storage);
+}
+
+__forceinline CResRef MakeResRef(const ECBase::ECString* name)
+{
+    return CResRef(*name);
+}
+
+__forceinline CCItem* CreateItemFromTemplate(const CResRef& rr, const ECBase::ECString& empty)
+{
+    return CCItem::CreateFromTemplate((void*)&rr, (void*)&empty);
 }
 
 // FUNCTION: 0x0069EC40
@@ -1562,6 +1616,139 @@ CCItem* CCItem::Clone()
 
 // 0x00758340 CCItem::LoadFromStruct left standalone: address library misnames 0x00756510 as std::vector::ReserveIfLarger.
 
+// FUNCTION: 0x00758340
+int CCItem::LoadFromStruct(void* sourceArg)
+{
+    Gff4::BlockRef* source = (Gff4::BlockRef*)sourceArg;
+    struct {
+        unsigned word;
+        unsigned short pad4;  // Spacing between the two address-taken defaults in the frame.
+        unsigned char pad6;
+        unsigned char byte;
+    } defaults;
+    struct {
+        Gff4::BlockRef properties, runes, powers, vfx, effects;
+    } lists;
+
+    if (source->block) {
+        CCObject::LoadFromStruct(source);
+        defaults.byte = droppable;
+        droppable = source->GetUInt8(0x3f60, &defaults.byte) != 0;
+        if (source->HasField(0x3f67)) {
+            defaults.byte = stealable;
+            stealable = source->GetUInt8(0x3f67, &defaults.byte) != 0;
+        }
+        {
+            unsigned oldSize = stackSize.Get();
+            SetStackSize(source->GetRawDword(0x3ea, &oldSize));
+        }
+        if (source->HasField(0x3f61)) {
+            defaults.byte = static_cast<unsigned char>(damaged.Get());
+            SetDamaged(source->GetUInt8(0x3f61, &defaults.byte));
+        }
+
+        if (source->HasField(0x3f3)) {
+            {
+                unsigned oldAbility = abilityId.Get();
+                SetAbilityId(source->GetRawDword(0x3f3, &oldAbility));
+            }
+            source->GetStructFieldRef(&lists.properties, 0x3f5);
+            source->GetStructFieldRef(&lists.powers, 0x3f6);
+            source->GetStructFieldRef(&lists.effects, 0x3f7);
+            source->GetStructFieldRef(&lists.vfx, 0x3fa);
+            if (lists.properties.block && lists.powers.block) {
+                PropertyArray* ids = properties.GetValueAddress();
+                ids->Clear(false);
+                properties.NotifyObservers();
+                PropertyArray* powers = propertyPowers.GetValueAddress();
+                powers->Clear(false);
+                propertyPowers.NotifyObservers();
+                propertyEffectIds.Clear(false);
+                propertyVfxIds.Clear(false);
+
+                unsigned count = lists.properties.GetListCount();
+                static_cast<PropertyArrayReserve*>(ids)->FUN_00756510(count);
+                static_cast<PropertyArrayReserve*>(powers)->FUN_00756510(count);
+                propertyEffectIds.ReserveIfAboveSize(count);
+                propertyVfxIds.ReserveIfAboveSize(count);
+                for (unsigned i = 0; i < lists.properties.GetListCount(); ++i) {
+                    unsigned property = lists.properties.GetListElementDword(i);
+                    defaults.word = lists.powers.GetListElementDword(i);
+                    unsigned effect = lists.effects.GetListElementDword(i);
+                    unsigned vfx = lists.vfx.GetListElementDword(i);
+                    AddProperty(property, defaults.word, effect, vfx);
+                }
+            }
+        }
+
+        if (source->HasField(0x3f69) && !source->IsFieldUnset(0x3f69)) {
+            currentVfxPropertyId = source->GetRawDword(0x3f69, (unsigned int*)&currentVfxPropertyId);
+        }
+        if (source->HasField(0x3f6a) && !source->IsFieldUnset(0x3f6a)) {
+            currentVfxPower = source->GetRawDword(0x3f6a, &currentVfxPower);
+        }
+        recipeId.Set(ReadDword(source, 0x3fc, recipeId.Get(), defaults.word));
+        if (source->HasField(0x3fd)) {
+            baseCost = ReadDword(source, 0x3fd, baseCost, defaults.word);
+        }
+        cost.Set(ReadDword(source, 0x3e9, cost.Get(), defaults.word));
+
+        if (source->HasField(0x3f64)) {
+            SetIrremovable(ReadByte(source, 0x3f64, 0, defaults.word));
+        }
+        if (source->HasField(0x3f65)) {
+            SetIndestructible(ReadByte(source, 0x3f65, 0, defaults.word));
+        }
+        if (source->HasField(0x3f66)) {
+            SetMaterialType(ReadDword(source, 0x3f66, 0, defaults.word));
+        }
+        if (source->HasField(0x3f68) && !source->IsFieldUnset(0x3f68)) {
+            infiniteStock.Set(ReadByte(source, 0x3f68, 0, defaults.word));
+        }
+        if (source->HasField(0x3f6d) && !source->IsFieldUnset(0x3f6d)) {
+            defaults.word = 0;
+            heraldry = source->GetUInt8(0x3f6d, reinterpret_cast<unsigned char*>(&defaults.word));
+        }
+
+        Gff4::Field* field = (Gff4::Field*)source->GetField(0x3fb);
+        if (field && (field->typeWord & 0xFFFF) == 14) {
+            source->GetStructFieldRef(&lists.runes, 0x3fb);
+            if (lists.runes.block) {
+                unsigned count = lists.runes.GetListCount();
+                ECBase::ECDynArray<unsigned>* slots = runeSlots.GetValueAddress();
+                unsigned size;
+                if (!slots->RawFirst()) {
+                    size = 0;
+                } else {
+                    size = (unsigned)(slots->RawLast() - slots->RawFirst());
+                }
+                if (count > size) {
+                    slots->resize(count, -1);
+                }
+                for (unsigned i = 0; i < count; ++i) {
+                    ECBase::ECString name = lists.runes.GetListElementString(i);
+                    if (name.size()) {
+                        CCItem* rune = CreateItemFromTemplate(MakeResRef(&name), "");
+                        if (rune) {
+                            rune->wsD = name;
+                            int runeId = rune->CGameObject_data.Get();
+                            *(unsigned int*)slots->At(i) = runeId;
+                        }
+                    }
+                }
+                runeSlots.NotifyObservers();
+            }
+        }
+
+        if (g_clientExoApp->GetModule()) {
+            int objectId = CGameObject_data.Get();
+            g_clientExoApp->GetModule()->SetNamedSlot(&tagText, objectId);
+        }
+        return 1;
+    }
+    return 0;
+}
+
 // FUNCTION: 0x007589D0
 int CCItem::CopyFrom(CCItem* src, int flag)
 {
@@ -1961,6 +2148,7 @@ void CCItem::RegisterMessageHandlers()
 
 #pragma warning(push)
 #pragma warning(disable : 4716)
+
 // FUNCTION: 0x00759F80
 int CCItem::RegisterClass()
 {

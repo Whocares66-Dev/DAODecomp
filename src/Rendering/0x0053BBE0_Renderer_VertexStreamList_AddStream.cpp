@@ -1,8 +1,6 @@
-namespace std {
-template<class T> struct vector {
-    void push_back(const T& value);
-};
-}
+#include <vector>
+#include "Renderer/VertexStreamList.h"
+
 
 namespace Renderer {
 
@@ -13,10 +11,6 @@ struct VertexStream {
     unsigned int unkC;
 };
 
-class VertexStreamList {
-public:
-    int pad0[1];
-};
 
 }
 

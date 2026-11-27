@@ -1,3 +1,4 @@
+#include "GameModeGUI.h"
 #include "CCCreatureStats.h"
 
 
@@ -8,10 +9,6 @@
 
 
 
-class GameModeGUI {
-public:
-    bool HandleMessage_FindAbilityChainsMessage(void* message);
-};
 
 struct FindAbilityMessage {
     int pad0;

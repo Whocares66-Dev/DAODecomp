@@ -10,6 +10,7 @@
 
 class TiXmlDeclaration : public TiXmlNode {
 public:
+    TiXmlDeclaration(const char* version, const char* encoding, const char* standalone);  // 0x004B67A0
     virtual ~TiXmlDeclaration();  // slot 0, 0x004B6D00
     virtual void Print();  // slot 1
     virtual const char* Parse(const char* text, void* prevData, int encoding);  // slot 2

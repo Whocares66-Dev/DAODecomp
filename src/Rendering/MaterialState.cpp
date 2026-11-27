@@ -1,6 +1,6 @@
 #include "Graphics/MaterialState.h"
 #include <vector>
-#include "Graphics/MaterialStateManager.h"  // verified class header (tools/adopt.py)
+#include "Graphics/MaterialStateManager.h"
 #include "Stub.h"
 #include "G2DA.h"
 
@@ -10,9 +10,11 @@ namespace Graphics {
 struct MaterialShader;
 }
 
+
 namespace Graphics {
 void* __cdecl GetCurrentDriver();
 }
+
 
 __forceinline bool ColumnCountsDiffer(void* a, void* b)
 {
@@ -25,6 +27,11 @@ __forceinline bool ColumnCountsDiffer(void* a, void* b)
     return ca != cb;
 }
 
+// FUNCTION: 0x004F93A0
+bool Graphics::MaterialState::IsValid()
+{
+    return valid;
+}
 
 // From src/Rendering/0x004FA100_Graphics_MaterialState_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FA100

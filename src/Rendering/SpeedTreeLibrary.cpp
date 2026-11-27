@@ -2,16 +2,37 @@
 #include "CSpeedTreeRT.h"
 #include <sstream>
 #include <string.h>
+#include "GraphicsStructures/SpeedTreeModel.h"
+#include "ECBase/ECString.h"
+#include <vector>
 
 typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > SS;
 
 template<> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int count);
+
 template<> ECBase::ECDynArray<float>::ECDynArray(unsigned int count);
+
 template<> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
+
 template<> void std::vector<Math::Float4>::resize(unsigned int n);
+
 template<> void std::vector<float>::resize(unsigned int n);
 
-// From src/Rendering/0x005365C0_GraphicsStructures_SpeedTreeLibrary_SpeedTreeLibrary.cpp
+template<class T> static __forceinline T* VectorData(std::vector<T>& values) {
+    if (!values.empty()) return &*values.begin();
+    return 0;
+}
+
+// FUNCTION: 0x00532E60
+GraphicsStructures::SpeedTreeModel* GraphicsStructures::SpeedTreeLibrary::FindModelByName(const ECBase::ECString& name) {
+    unsigned count = models.size();
+    SpeedTreeModel** base = (GraphicsStructures::SpeedTreeModel **)(VectorData(models));
+    for (unsigned i = 0; i < count; ++i) {
+        ECBase::ECString* modelName = &base[i]->name;
+        if (modelName->EqualsNoCase(const_cast<ECBase::ECString*>(&name))) return base[i];
+    }
+    return 0;
+}
 
 // FUNCTION: 0x005365C0
 GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()

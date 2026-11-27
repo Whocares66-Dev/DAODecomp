@@ -262,6 +262,7 @@ class GFxTextDocView : public GRefCountBase<GFxTextDocView>
 
     public:
     GFxTextDocView(GFxFontManager* pfontMgr, GFxLog* plog);
+    GFxTextDocView(GFxTextAllocator* palloc, GFxFontManager* pfontMgr, GFxLog* plog); // 0x00998530
     ~GFxTextDocView();
 
     UPInt GetLength() const { return pDocument->GetLength(); }

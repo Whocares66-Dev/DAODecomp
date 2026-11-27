@@ -1,5 +1,5 @@
+#include "gfx/GMemory.h"
 #include <math.h>
-class GMemory { public: static void* __stdcall Alloc(unsigned); static void __stdcall Free(void*); };
 class FUN_009DD370_Object { public: unsigned count, capacity; float* data; void Resize(unsigned, int); };
 struct Image {
  int pad0[4];

@@ -26,7 +26,9 @@ public:
     int AllowsText(const ECBase::ECString&);
     int BarsText(const ECBase::ECString&);
     void AllowInput(unsigned int*);
+    void AllowInput(const unsigned int&);  // 0x0088F750
     void BarInput(unsigned int*);
+    void BarInput(const unsigned int&);  // 0x0088F7B0
     void Allow(const ECBase::ECString&);
     void Bar(const ECBase::ECString&);
     InputModeGroup& operator=(const InputModeGroup&);

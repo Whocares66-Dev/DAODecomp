@@ -68,6 +68,8 @@ public:
     CameraRig();  // 0x006C3E80
     void FadeNearbyObjects(float dt);  // 0x006C4130
 
+    static const float s_defaultLimits[4];  // 0x00B107EC
+
     unsigned char trailing;  // +0x0 structs.csv
     char pad_0001[0x3];  // +0x1 nothing proves a field here
     float trailCountdown;  // +0x4 structs.csv
@@ -99,6 +101,9 @@ public:
     __m128 rawPosition;  // +0x80
     Quaternion orientation;  // +0x90
     float fieldOfViewDegrees;  // +0xA0
+    inline const Math::Vector4f& GetFinalPosition() const { return finalPosition; }
+    inline const Quaternion& GetOrientation() const { return orientation; }
+    inline float GetFOV() const { return fieldOfViewDegrees; }
     ObjectId orbitObjectId;  // +0xA4 structs.csv
     Map<unsigned int,float> nearFadeTargets;  // +0xA8 structs.csv
     ChunkPool<160> behaviourPool;  // +0xBC

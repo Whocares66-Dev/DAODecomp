@@ -1,15 +1,7 @@
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/TemplateShaderParam.h"
 namespace Graphics {
-class MaterialParameterBlock {
-public:
-    void WriteFloatParameter(void* param, void* src);
-};
 
-template <class T>
-class TemplateShaderParam {
-public:
-    virtual ~TemplateShaderParam();
-    void SetValue(const void* data, unsigned size, void* block);
-};
 
 template <class T>
 TemplateShaderParam<T>::~TemplateShaderParam() {}

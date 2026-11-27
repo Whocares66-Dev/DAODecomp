@@ -7,6 +7,10 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
 
 inline Messages::Private::MessageHandler::MessageHandler() { }
 
@@ -18,13 +22,6 @@ template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIInventory::*Callback)(const GUI::ForceInventoryRefreshMessage&);
     *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage;
-}
-
-// From src/GUI/0x00732970_GUI_GUIInventory_Clone.cpp
-// FUNCTION: 0x00732970
-SmartData::SmartObject* GUI::GUIInventory::Clone()
-{
-    return new GUIInventory(*this);
 }
 
 // From src/GUI/0x00731DB0_GUI_GUIInventory_RegisterHandler_PartyBackpackChangedMessage.cpp
@@ -77,4 +74,32 @@ void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
     MessageRegistry* reg = (MessageRegistry*)this;
     reg->Register((unsigned int*)GUIInventory::StaticClassInfo(),
         (unsigned int*)&ForceInventoryRefreshMessage::s_classInfo, (unsigned int)h);
+}
+
+// FUNCTION: 0x007321D0
+void GUI::GUIInventory::RegisterMessageHandlers()
+{
+    GUIInventory* self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_PartyBackpackChangedMessage();
+    self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_PartyPlotItemsChangedMessage();
+    self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_ContainerChangedMessage();
+    self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_SelectedGUICharacterChangedMessage();
+    self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_SetItemListFilterMessage();
+    self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_ForceInventoryRefreshMessage();
+    self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_ClearNewlyAcquiredFlagMessage();
+    self = (GUIInventory*)MessageRegistry::Get();
+    self->RegisterHandler_SetBackpackSortMessage();
+}
+
+// From src/GUI/0x00732970_GUI_GUIInventory_Clone.cpp
+// FUNCTION: 0x00732970
+SmartData::SmartObject* GUI::GUIInventory::Clone()
+{
+    return new GUIInventory(*this);
 }

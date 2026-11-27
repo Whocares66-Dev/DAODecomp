@@ -1,5 +1,5 @@
-#include <intrin.h>
-class GMemory { public: static void __stdcall Free(void*); };
+#include "gfx/GMemory.h"
+#include "dao_vc8_intrin.h"
 class RefThing { public: int* FUN_00419080(); };
 class GFxMouseState {
 public:

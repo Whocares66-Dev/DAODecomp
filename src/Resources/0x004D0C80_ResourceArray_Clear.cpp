@@ -1,3 +1,4 @@
+#include "ResourceArray.h"
 #include "Resource.h"
 #include <string>
 #pragma auto_inline(off)
@@ -5,11 +6,6 @@
 #pragma auto_inline(on)
 
 
-class ResourceArray {
-public:
-    std::vector<Resource> vec;
-    void Clear(bool destroy);
-};
 
 
 #pragma inline_depth(5)

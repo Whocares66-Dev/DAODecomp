@@ -6,12 +6,25 @@
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
 #include "LocString.h"
+#include "Resources.h"
 
 class CCObject;
+class CCCreature;
+class CutscenePlayer;
 
 class Conversation {
 public:
-    class Participant;
+    class Participant {
+    public:
+        unsigned int objectId;
+        unsigned char unk4;
+        unsigned char marked;
+        unsigned char unk6;
+        unsigned char unk7;
+        int unk8;
+        float unkC;
+        int unk10;
+    };
     void AddParticipant(unsigned int objectId);  // 0x007F19E0
     bool Advance(int reply);  // 0x007F1910
     void ApplyLineActiveSwitches(int line, int phase);  // 0x007F0620
@@ -47,10 +60,11 @@ public:
     void* GetLineSpeakerTag(int lineIndex);  // 0x007F03D0
     bool GetLineStageAtCurrentLocation(unsigned int line);  // 0x007EFE40
     void* GetLineStageName(int lineIndex);  // 0x007F0170
+    void* GetLineText(void* out, unsigned int line);  // 0x007EF520
     LocString GetLineText(unsigned int line);  // 0x007EF520
     unsigned int GetStartingListCount();  // 0x007EF4C0
     void* GetVOBank();  // 0x0068CFD0
-    int HasConvHeader();  // 0x007EF150
+    bool HasConvHeader();  // 0x007EF150
     bool HasParticipant(unsigned int objectId);  // 0x007F0930
     bool IsLineAmbient(unsigned int line);  // 0x007EF660
     bool IsLineAvailable(unsigned int line);  // 0x007F0D30
@@ -60,11 +74,13 @@ public:
     bool LineHasCut(int line);  // 0x007EFC30
     unsigned int LineListener(unsigned int index);  // 0x007F02F0
     unsigned int LineSpeaker(unsigned int lineIndex);  // 0x007F0210
+    CutscenePlayer* MakeLineCutscene(int lineId);  // 0x007F0960
     void MarkLineSeenInGame(int line);  // 0x007F1700
     void MarkLineUsedThisConversation(int line);  // 0x007F1640
     void MarkParticipantForRemoval(unsigned int objectId);  // 0x007F0770
     bool Open(unsigned int ownerId, unsigned int otherId, void* dlgName);  // 0x007EF310
     void OfferReplies(int line);  // 0x007F1A40
+    bool PlayLine(int line);  // 0x007F1EF0
     bool PlayStartLine();  // 0x007F2370
     bool PlotConditionHolds(void* plotGuid, int flag, bool expected);  // 0x007EF090
     bool ReleaseAllParticipants(bool onlyMarked);  // 0x007F0870
@@ -74,17 +90,18 @@ public:
     void RemoveMarkedParticipants();  // 0x007F12E0
     void RemoveParticipant(unsigned int creatureId);  // 0x007F1370
     static int __cdecl ResolveObjectTag(ECBase::ECString* tag, int ownerId, int includeInactive, int index, unsigned char* foundFlag);  // 0x007F2D80
-    bool RunAction(const wchar_t* script, int scriptParameter, const wchar_t* plotGuid, int plotFlag, bool plotValue);  // 0x007EEDC0
+    static int __cdecl ResolveObjectTag(const ECBase::ECString& tag, int ownerId, int includeInactive, int index, unsigned char* foundFlag);  // 0x007F2D80
+    bool RunAction(const wchar_t* script, int scriptParameter, const wchar_t* plotGuid, int plotFlag, unsigned char plotValue);  // 0x007EEDC0
     bool RunLineAction(int line);  // 0x007F0560
     bool RunLineConditionScript(int line);  // 0x007F0420
+    static void __cdecl SendAmbientContinue(CCCreature* creature);  // 0x007F26F0
     bool Start();  // 0x007F2210
-    void* VectorAtOrEmpty(unsigned int index);  // 0x007EEF00
     bool WasLineSeenInGame(int line);  // 0x007F0C80
     bool WasLineUsedThisConversation(int line);  // 0x007F05B0
     ~Conversation();  // 0x007F0F50
 
     ECBase::ECString name;                     // +0x0: 0x007F1879
-    int resourceHandle;                        // +0x1C: Stub::ClearDword_0x0 0x007F1887 (a Resources handle)
+    Resources resourceHandle;                  // +0x1C: Stub::ClearDword_0x0 0x007F1887 (a Resources handle)
     void* dlgData;                             // +0x20
     unsigned int dlgSize;                      // +0x24
     unsigned int ownerId;                      // +0x28 (structs.csv)

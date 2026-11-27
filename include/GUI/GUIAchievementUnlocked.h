@@ -35,6 +35,7 @@ public:
     // virtual ~GUIAchievementUnlocked();  // override slot 2 of the table at +8, 0x007079F0 (not declared: secondary table)
     // virtual ~GUIAchievementUnlocked();  // override slot 1 of the table at +28, 0x00707A00 (not declared: secondary table)
     // virtual ~GUIAchievementUnlocked();  // override slot 0 of the table at +32, 0x00707A10 (not declared: secondary table)
+    GUIAchievementUnlocked(const ECBase::ECString& title, const ECBase::ECString& text, const ECBase::ECString& icon, float displayTime);  // 0x007075E0
     GUIAchievementUnlocked(const GUIAchievementUnlocked& other);  // 0x00707A90
     bool IsIconLoaded();  // 0x00707480
     // name and description go to Attribute<ECString>::Set (slot 21) of attr0C0/attr0E8, icon through ToLowerAscii 0x004C3970

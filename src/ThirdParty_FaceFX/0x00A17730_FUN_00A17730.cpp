@@ -1,3 +1,4 @@
+#include "OC3Ent/Face/FxPhonemeMap.h"
 #include "OC3Ent/Face/FxObject.h"
 namespace OC3Ent { namespace Face {
 
@@ -15,12 +16,6 @@ struct FxNameArray {
     ~FxNameArray();
 };
 
-class FxPhonemeMap : public FxObject {
-public:
-    FxRecordArray records;
-    FxNameArray names;
-    virtual ~FxPhonemeMap();
-};
 } }
 
 // FUNCTION: 0x00A17730

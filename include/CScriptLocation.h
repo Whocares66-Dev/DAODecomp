@@ -15,6 +15,7 @@ public:
     CScriptLocation& operator=(const CScriptLocation& src);
     int Equals(const CScriptLocation* other) const;
     CScriptLocation();
+    ~CScriptLocation();  // 0x005BDCF0 (Stub::NoOp)
     unsigned int ReadFromGff(void* gff, unsigned int structId);
     unsigned int WriteToGff(void* gff, void* gffStruct);
 };

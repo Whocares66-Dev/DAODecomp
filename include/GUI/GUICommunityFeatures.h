@@ -111,6 +111,7 @@ public:
     void RegisterHandler_UploadSelectedScreenshotsMessage();  // 0x00623A40
     void SaveChangedScreenshotInfo();  // 0x00626850
     static wchar_t* __stdcall ScreenshotFolderOf(int type);  // 0x00620940
+    wchar_t* ScreenshotFolderOf(unsigned int type);  // 0x00620940
     void UpdateAchievementText();  // 0x006220A0
     int UploadCategoryOf(int type);  // 0x00620910
 

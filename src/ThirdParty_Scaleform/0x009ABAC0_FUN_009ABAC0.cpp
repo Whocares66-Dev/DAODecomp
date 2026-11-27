@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 struct RCNode { int unk0, unk4; LONG refCount; };
 struct RCPtr { RCNode* p; void Assign(const RCPtr&); };
@@ -5,7 +6,6 @@ struct Payload { int unk0; RCPtr ref; unsigned hash; };
 struct Value { int next; int unk4; RCPtr ref; unsigned hash; int unk10; };
 struct TableData { unsigned count, mask; Value entries[1]; };
 struct Pair { Payload* first; int* second; };
-struct GMemory { static void __stdcall Free(void*); };
 Value* __fastcall FUN_009A9CE0(Value*, void*, const Value*);
 struct Table { TableData* data; void FUN_009AB640(unsigned); void FUN_009ABAC0(Pair*, unsigned); };
 // Inserts a pair into a chained hash table.

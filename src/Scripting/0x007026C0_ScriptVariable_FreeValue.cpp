@@ -2,9 +2,7 @@
 
 #include "Command.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
-namespace std {
 
-}
 
 namespace ECMemory {
     void __cdecl Free(void* p);

@@ -1,14 +1,10 @@
 // Candidate for 0x0054D860 GraphicsStructures::Object::AttachToObjectNode.
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
 
-namespace GraphicsStructures {
-class ObjectNodeEmitter {
-public:
-    void UpdateMotionFrames(bool b);
-};
-}
+
 
 // FUNCTION: 0x0054D860
 bool GraphicsStructures::Object::AttachToObjectNode(Object* targetObject, ObjectNode* targetNode, const ECBase::ECString* nodeName, const Math::VectorUA4f* offsetTranslation, const Math::VectorUA4f* offsetRotation)

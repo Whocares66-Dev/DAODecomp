@@ -1,11 +1,10 @@
 #include "Plots.h"
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
-#include "Gff4/StructReader.h"  // verified class header (tools/adopt.py)
 #include <string>
 #include <LocString.h>
 
@@ -196,4 +195,29 @@ void* Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
         return local.ReadStringPtr(field, &flag);
     }
     return &DAT_00ADEF14;
+}
+
+// FUNCTION: 0x0075C920
+int Plots::GetFlagAssistCount(unsigned int plot, int flag)
+{
+    void* list[4];
+    int local20[4];
+    int local10[4];
+    Gff4::StructReader* reader = (Gff4::StructReader *)(FindFlagStruct(local20, plot, flag));
+    void* field = reader->GetTemplateView(local10)->FindFieldById(0x32db);
+    reader->ReadList(list, field);
+    if (list[0] != 0)
+        return *(int*)list[0];
+    return 0;
+}
+
+// FUNCTION: 0x0075CA20
+int Plots::GetFlagAssistAdvancesPlot(unsigned int plot, int flag, unsigned int index)
+{
+ int structBuf[4];
+ unsigned char defaultValue = 0;
+ int viewBuf[4];
+ Gff4::StructReader* reader = (Gff4::StructReader *)(GetFlagAssistStruct(structBuf, plot, flag, index));
+ void* field = reader->GetTemplateView(viewBuf)->FindFieldById(0x32dd);
+ return reader->ReadByte(field, &defaultValue) != 0;
 }

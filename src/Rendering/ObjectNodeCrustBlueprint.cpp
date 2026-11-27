@@ -1,12 +1,28 @@
 #include "GraphicsStructures/ObjectNodeCrustBlueprint.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "GraphicsStructures/CrustHookMap.h"
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
 
 // From src/Rendering/0x0058C5C0_GraphicsStructures_ObjectNodeCrustBlueprint_GetHookID.cpp
 // FUNCTION: 0x0058C5C0
 int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
 {
     return hookId;
+}
+
+// FUNCTION: 0x005B2FE0
+void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int* size, int* extra)
+{
+    int* piVar1 = size;
+    int* piVar2 = extra;
+    int** pa = &size;
+    int** pb = &extra;
+    *piVar1 = 0;
+    *piVar2 = 0;
+    *piVar1 += 0x140;
+    ObjectNodeBlueprint::GetMemoryFootprint((int*)pa, (int*)pb);
+    *piVar1 += (int)size;
+    *piVar2 += (int)extra;
 }
 
 // From src/Rendering/0x005B3080_GraphicsStructures_ObjectNodeCrustBlueprint_Instantiate.cpp

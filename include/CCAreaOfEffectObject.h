@@ -26,6 +26,7 @@ public:
     void GetCreaturesInside(void* outIds);  // 0x007E5E60
     int ReadFields(void* gff3Struct, void* resGff, void* gff4Struct);  // 0x007E5060
     void ReattachToOwner(CCArea* area, const Math::Vector4f* position);  // 0x007E5D80
+    void ScanCreatures(const Math::Vector4f* from, const Math::Vector4f* to);  // 0x007E5950
     void SetAreaEffectId(int areaEffectId);  // 0x007E4DA0
     void SetCreatorId(unsigned int creatorId);  // 0x007E4720
     void SetShape(char shape, float a, float b);  // 0x007E4920

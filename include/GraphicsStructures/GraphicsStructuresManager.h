@@ -44,7 +44,7 @@ public:
     virtual void* CreateMergeObjectDirect(void* partNames, void* objectName, int a3, int pool, int w1, int w2, int w3);  // slot 12, 0x0057B5A0 (ret 0x1C)
     virtual void* CreateMergeObjectWithMorph(void* name, int a, int b, int c, int d);  // slot 13, 0x00575170 (ret 0x14)
     virtual void ApplyLightmapToExistingModel(void* object, void* block, int a3, int pool);  // slot 14, 0x00573880 (ret 0x10)
-    virtual void* GetMorph(void* out, void* name);     // slot 15, 0x00579A30 (ret 8): a morph by name through slot 36
+    virtual Multithreading::SynchSafePointer<Morph> GetMorph(void* name);  // slot 15, 0x00579A30 (ret 8): a morph by name through slot 36
     virtual unsigned char AddObjectMorphTargets(void* object8, const ECBase::ECString& name, void* preset);  // slot 16, 0x0057AFB0 (ret 0xC): passes name and preset on to the object's IBaseObject slot 52 AddMorphTargets (0x0057B010-0x0057B024); ComposeMorphTask::Execute 0x00802F6E pushes &headPreset, the address of WideStringStream::str's ECString, object+8
     virtual unsigned char ExportObjectMorphXml(void* object8, void* name, void* arg);    // slot 17, 0x0057A0A0 (ret 0xC)
     virtual unsigned char ExportObjectMorph(void* object8, void* name, int a, int b, int c);  // slot 18, 0x0057A180 (ret 0x14)
@@ -61,11 +61,11 @@ public:
     virtual void WriteMeshGroupXml(void* stream, void* name, void* a1, void* a2, void* a3, void* a4, void* a5, void* a6);  // slot 29, 0x00578B90 (ret 0x20)
     virtual void* OpenMeshXml(const ECBase::ECString& dir, const ECBase::ECString& name);  // slot 30, 0x005788B0 (ret 8)
     virtual void CloseMeshXml(void* stream);           // slot 31, 0x00579300 (ret 4)
-    virtual Multithreading::SynchSafePointer<Mesh>* FindMesh(Multithreading::SynchSafePointer<Mesh>* out, void* name);                 // slot 32, 0x005797C0 (ret 8): walks +0x58 under the mutex
-    virtual Multithreading::SynchSafePointer<Mesh>* FindOrLoadMesh(Multithreading::SynchSafePointer<Mesh>* out, void* name, int unused);  // slot 33, 0x00579960 (ret 0xC; the third argument is not read)
+    virtual Multithreading::SynchSafePointer<Mesh> FindMesh(void* name);                 // slot 32, 0x005797C0 (ret 8): walks +0x58 under the mutex
+    virtual Multithreading::SynchSafePointer<Mesh> FindOrLoadMesh(void* name, int unused);  // slot 33, 0x00579960 (ret 0xC; the third argument is not read)
     virtual void AddMesh(void* handle);                // slot 34, 0x0057AD10 (ret 4): push_back on +0x58 then MakeWeak on the new last element
-    virtual Multithreading::SynchSafePointer<Mesh>* LoadMesh(Multithreading::SynchSafePointer<Mesh>* out, void* name);  // slot 35, 0x00579A70 (ret 8)
-    virtual Multithreading::SynchSafePointer<Morph>* FindOrLoadMorph(Multithreading::SynchSafePointer<Morph>* out, void* name, void* device);  // slot 36, 0x0057ADA0 (ret 0xC): walks +0x48
+    virtual Multithreading::SynchSafePointer<Mesh> LoadMesh(void* name);  // slot 35, 0x00579A70 (ret 8)
+    virtual Multithreading::SynchSafePointer<Morph> FindOrLoadMorph(void* name, void* device);  // slot 36, 0x0057ADA0 (ret 0xC): walks +0x48
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> FindObjectBlueprint(void* name);  // slot 37, 0x00579D20: walks +0x68
     virtual void AddObjectBlueprint(void* handle);     // slot 38, 0x0057B2D0 (ret 4): push_back on +0x68, MakeWeak
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> LoadObjectBlueprint(void* name);  // slot 39, 0x0057A6F0 (ret 8)
@@ -77,6 +77,8 @@ public:
     static GraphicsStructuresManager* Get();           // 0x00572500: the s_instance pointer
     void ReplaceFirstMeshNode(void* objectIface, void* mesh);  // 0x005725D0
     void ReleaseLightState(void* lightState);          // 0x005752D0 (ret 4)
+
+    static GraphicsStructuresManager* s_instance;      // 0x00C31D88
 
     DependencyList dependencies;                       // +0x04, size 0x44: constructor 0x0057B150 builds it with 0x005796A0, then Load(L"modelhierarchies.fdl", string at 0x00AFA51C))
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Morph> > morphs;                      // +0x48 (ctor 0x004FC640(0); slot 36 walks +0x4C/+0x50, 8-byte elements)

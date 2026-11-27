@@ -24,6 +24,15 @@ class AnimBase {
 public:
     class ClipEventsEntry;
     class TreeClipCache;
+    struct TreeRecord {
+        TreeRecord() : gadCache(0), eventsCache(0), flags(0), unkC(false), unkD(false) {}
+        Map<int, AnimClip*>* gadCache;
+        Map<int, ClipEventsEntry*>* eventsCache;
+        unsigned int flags;
+        bool unkC;
+        bool unkD;
+    };
+    static WStringMap<TreeClipCache*> s_treesByName;  // 0x00C4C21C
     AnimBase();                                                                  // 0x00A60B50
     static AnimBase* Create(int type);                                           // 0x00A61770
     void SetBlendTreePriority(void* treeName, int position);                     // 0x00A60810
@@ -36,7 +45,7 @@ public:
     ClipEventsEntry* FindNodeByAnimationId(unsigned int animId);                 // 0x00A5E500
     int GetNodeLengthById(unsigned int animId);                                  // 0x00A5F7A0
     int GetNodeLengthByName(void* name);                                         // 0x00A5EE50
-    static bool __stdcall CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);
+    static bool __stdcall CacheClipEvents(Map<int, ClipEventsEntry*>* cache, const ECBase::ECString& clip, unsigned int hash);  // 0x00A60150
     static bool __stdcall CacheClipGad(Map<int, AnimClip*>* cache, const ECBase::ECString& clip, unsigned int hash);  // 0x00A60010
     AnimClip* GetNodeById(unsigned int animId);                                  // 0x00A5E390: GetNodeLengthById 0x00A5F7C3 calls AnimClip::GetLengthMs 0x00A38ED0 on the result
     void* GetOrientation(void* outQuat);                                         // 0x00A5CD00
@@ -128,7 +137,7 @@ public:
     virtual bool PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blend, void* treeName, bool startRootMotion);
     virtual bool PlayAnimationByName(void* name, void* treeName, float speed, float startOffset, float weight, float blend);
     virtual bool StopAnimationById(int id);
-    virtual bool StopAnimation(ECBase::ECString& clip, const ECBase::ECString* tree);
+    virtual bool StopAnimation(const ECBase::ECString& clip, const ECBase::ECString* tree);
     virtual void StopAll();
     virtual bool ForwardClipGroup40(void* clips, float a, float b);
     virtual bool StopClipGroup(void* clips);

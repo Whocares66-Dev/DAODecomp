@@ -1,3 +1,4 @@
+#include "EC/ChunkManager.h"
 #include <string>
 namespace std {
 template<> wstring::basic_string();
@@ -17,18 +18,11 @@ struct ReadText {
     }
     __forceinline ~ReadText() { reinterpret_cast<std::wstring*>(storage)->~basic_string(); }
 };
-namespace EC {
-class ChunkManager {
-public:
-    void ReadGlobalWindName(Gff4::StructReader* gff);
-    char pad0[0x2c];
-    std::wstring windName;
-};
-}
+
 // FUNCTION: 0x005CFD60
 void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader* gff)
 {
     std::wstring* result;
-    *(std::wstring*)&windName = (ReadText(gff, std::wstring(), result), *result);
+    *(std::wstring*)&s2c = (ReadText(gff, std::wstring(), result), *result);
 }
 

@@ -56,6 +56,7 @@ public:
     void PrintBlock(void* block, void* label);
     void* AlignBlock(void* block, unsigned int shift);
     void* SplitBlock(void* block, unsigned int newSize);
+    unsigned int AlignedBlockSize(unsigned int address, unsigned int shift);
 };
 
 class StringPool : public Pool {

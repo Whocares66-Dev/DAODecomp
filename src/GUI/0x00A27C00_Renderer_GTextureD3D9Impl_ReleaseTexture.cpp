@@ -1,32 +1,24 @@
+#include "Renderer/GTextureD3D9Impl.h"
 #include "Multithreading/SynchSafePointer.h"
 
 namespace Graphics {
 void* __cdecl GetSubmitDriver();
 }
 
-namespace Renderer {
-class GTextureD3D9Impl {
-public:
-    virtual ~GTextureD3D9Impl();
-    char pad4[0x34];
-    Multithreading::SynchSafePointer<void> field_0x38;  // +0x38, 8 bytes
-    void* field_0x40;
-    void ReleaseTexture();
-};
-}
+
 
 // FUNCTION: 0x00A27C00
 void Renderer::GTextureD3D9Impl::ReleaseTexture()
 {
-    if (field_0x40 != 0) {
-        if (field_0x38.target != 0) {
-            field_0x38 = (void*)0;
-            field_0x40 = 0;
+    if (d3dTexture != 0) {
+        if (resource.target != 0) {
+            resource = (void*)0;
+            d3dTexture = 0;
             return;
         }
         void* drv = Graphics::GetSubmitDriver();
         void** vt = *(void***)drv;
-        ((void (__thiscall*)(void*, void*))vt[0xc4 / 4])(drv, field_0x40);
-        field_0x40 = 0;
+        ((void (__thiscall*)(void*, void*))vt[0xc4 / 4])(drv, d3dTexture);
+        d3dTexture = 0;
     }
 }

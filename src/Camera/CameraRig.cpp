@@ -1,25 +1,26 @@
 #include "CameraRig.h"
-#include "Quaternion.h"  // verified class header (tools/adopt.py)
-#include "CameraRigShake.h"  // verified class header (tools/adopt.py)
+#include "Quaternion.h"
+#include "CameraRigShake.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include <xmmintrin.h>
 #include "CameraControllerExplore.h"
 #include "GameModeController.h"
-#include "CameraRigBehaviour.h"  // verified class header (tools/adopt.py)
-#include "Quaternion.h"
+#include "CameraRigBehaviour.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
-#include "ChunkPool.h"  // verified class header (tools/adopt.py)
-#pragma comment(linker, "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
+#include "ChunkPool.h"
 #include <map>
 #include "Map.h"
 #include <xtree>
 #include "ECBase/ECDynArray.h"
 
+#pragma comment(linker, "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
+
 namespace Angle {
 float Wrap(float angle, float lo, float hi);
 }
+
 
 extern float DAT_00AF14D0;
 
@@ -32,6 +33,7 @@ extern double g_cameraYawOffsetDegrees;
 namespace Math {
 float __cdecl SineEaseLookup(float t);
 }
+
 
 class ScalarBlend {
 public:
@@ -145,6 +147,32 @@ public:
 
 class CutscenePlayer;
 
+extern float g_defaultFieldOfView;
+
+extern const float DAT_00AE2E00;
+
+const float CameraRig::s_defaultLimits[4] = {
+    3.1241369247436523f,
+    0.017453279346227646f,
+    10.0f,
+    5.0f
+};
+
+struct __declspec(align(16)) RawVec4 {
+    float x, y, z, w;
+    __forceinline RawVec4& operator=(const RawVec4& o) {
+        *(__m128*)this = *(const __m128*)&o;
+        return *this;
+    }
+};
+
+static __forceinline float ZeroRawPos(float* raw)
+{
+    raw[0] = 0.0f;
+    raw[1] = 0.0f;
+    raw[2] = 0.0f;
+    return 0.0f;
+}
 
 // From src/Camera/0x006C21C0_CameraRig_GetYawDegrees.cpp
 // FUNCTION: 0x006C21C0
@@ -553,6 +581,78 @@ void CameraRig::ReleaseAllBehaviours()
         behaviourPool.Release((unsigned int*)&(*arr)[i]);
     }
     ((ECBase::ECDynArray<unsigned int>*)arr)->Clear(false);
+}
+
+// FUNCTION: 0x006C3E80
+CameraRig::CameraRig()
+    : unk60(0.0f, 0.0f, 0.0f), finalPosition(0.0f, 0.0f, 0.0f),
+      orientation(ZeroRawPos((float*)&rawPosition), 0.0f, 0.0f, 1.0f), nearFadeTargets(0.0f),
+      behaviourPool(0x20), behaviours(0)
+{
+    CameraRigShake* s = new CameraRigShake;
+    if (s != 0) {
+        s->frequencyX = 0.0f;
+        s->frequencyY = 0.0f;
+        s->amplitudeX = 0.0f;
+        s->amplitudeY = 0.0f;
+        s->elapsed = 0.0f;
+        s->length = 0.0f;
+        s->offset.x = 0.0f;
+        s->offset.y = 0.0f;
+        s->offset.z = 0.0f;
+    } else {
+        s = 0;
+    }
+    pitchMax = s_defaultLimits[0];
+    shake = s;
+    orbitObjectId = (ObjectId)-1;
+    pitchMin = s_defaultLimits[1];
+    unk10 = s_defaultLimits[2];
+    unk14 = s_defaultLimits[3];
+    {
+        RawVec4 t;
+        t.x = 0.0f;
+        t.y = 0.0f;
+        t.z = 0.0f;
+        *(RawVec4*)&finalPosition = t;
+    }
+    {
+        RawVec4 t;
+        t.x = 0.0f;
+        t.y = 0.0f;
+        t.z = 0.0f;
+        *(RawVec4*)&rawPosition = t;
+    }
+    {
+        RawVec4 t;
+        t.x = 0.0f;
+        t.y = 0.0f;
+        t.z = 0.0f;
+        *(RawVec4*)&unk60 = t;
+    }
+    orientation.x = 0.0f;
+    orientation.y = 0.0f;
+    orientation.z = 0.0f;
+    orientation.w = 1.0f;
+    float fov = 60.0f;
+    (unsigned char volatile&)trailing = 0;
+    fieldOfViewDegrees = fov;
+    (CutscenePlayer* volatile&)cutscenePlayer = 0;
+    double countdown = DAT_00AE2E00;
+    (int volatile&)collisionMode = 0;
+    (float volatile&)trailCountdown = (float)countdown;
+    (unsigned char volatile&)pullInReleaseAllowed = 1;
+    measuredYaw = 0.0f;
+    measuredPitch = g_defaultFieldOfView;
+    zoom = 0.0f;
+    measuredRadius = 0.0f;
+    pitchRate = 0.0f;
+    yawRate = 0.0f;
+    ClearPullIn();
+    orbitBlendMode = 0;
+    orbitFarRadius = 1.0f;
+    unk2C = 1;
+    pitchKept = 0.0f;
 }
 
 // From src/Camera/0x006C4070_CameraRig_CameraRig.cpp

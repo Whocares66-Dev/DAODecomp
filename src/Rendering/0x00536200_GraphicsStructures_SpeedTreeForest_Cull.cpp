@@ -1,3 +1,4 @@
+#include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"  // verified class header (tools/adopt.py)
 #include "Renderer/ICuller.h"  // verified class header (tools/adopt.py)
 #include "ECBase/ECDynArray.h"
@@ -17,16 +18,6 @@ public:
     unsigned char anyVisible;        // +0x34
 };
 
-class SpeedTreeForest {
-public:
-    bool Cull(Renderer::ICuller* culler);
-    int pad0[0x2c / 4];
-    unsigned char unk2C;
-    char pad1[0x38 - 0x2d];
-    ECBase::ECDynArray<SpeedTreeModelGroup*> modelGroups;
-    int pad2[(0x110 - 0x48) / 4];
-    Math::Sphere bounds;              // +0x110
-};
 }
 
 extern float g_cutoffFade;
@@ -55,7 +46,7 @@ bool GraphicsStructures::SpeedTreeForest::Cull(Renderer::ICuller* culler)
     }
 
     unsigned outer = modelGroups.size();
-    SpeedTreeModelGroup** groups = GetData(modelGroups);
+    SpeedTreeModelGroup** groups = (GraphicsStructures::SpeedTreeModelGroup **)(GetData(modelGroups));
     bool any = false;
     bool fade;
     if (!(g_cutoffFade < 1.0f) || unk2C != 0) fade = false;

@@ -1,5 +1,5 @@
+#include "OC3Ent/Face/FxName.h"
 namespace OC3Ent { namespace Face {
-struct FxName { ~FxName(); };
 void FxFree(void*, unsigned);
 struct FxArrayBase {
     void* data; unsigned size; int unk08;

@@ -1,15 +1,7 @@
+#include "Renderer/ShadowMaps/Partition.h"
 namespace Renderer {
 
 namespace ShadowMaps {
-class __declspec(align(16)) Partition {
-    public:
-        Partition();
-        ~Partition();
-        void SetUmbraCameraParameters(void* settings, void* desc);
-
-    private:
-        int pad0[0x6d0 / 4];
-    };
 struct PartitionDescription {
         int a;
         int b;

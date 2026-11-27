@@ -1,6 +1,7 @@
 #pragma once
 #include "GFile.h"
 #include "ECBase/ECString.h"
+#include "Resources.h"
 #include "gfx/GRefCount.h"
 
 namespace GUI {
@@ -15,8 +16,12 @@ public:
         return p;
     }
     ScaleformResourceFile(int file);
+    ScaleformResourceFile(const char* path);  // 0x00523220
+    virtual ~ScaleformResourceFile() throw();  // 0x00522F50
     ECBase::ECString name;
-    char pad_2C[0x38 - 0x2C];
+    Resources res;
+    const unsigned char* begin;
+    const unsigned char* cursor;
     static ECBase::PoolCharString s_path;
     virtual const char* GetFilePath();  // 0x00523460
     virtual bool IsValid();

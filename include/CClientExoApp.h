@@ -121,6 +121,7 @@ public:
     int UnloadModuleResources();               // 0x005D5290
     void UnloadModule();                       // 0x005D6A50
     ECBase::ECString BuildModuleFolder(const ECBase::ECString& alias, int module);  // 0x005D5CF0
+    ECBase::ECString BuildPackageFolder(const ECBase::ECString& package, const ECBase::ECString& alias);  // 0x005D5DD0
     bool IsObjectInDialogOrCutscene(unsigned int objectId);  // 0x005D5600
     void SendShutdownTelemetry();              // 0x005D5640
     void SetWorldClocksStopped(bool paused);   // 0x005D5540
@@ -139,12 +140,12 @@ public:
     bool BeginSave(int slot, int kind, void* name, unsigned int flag);  // 0x005D7FC0
     bool LoadGameFromSlot(ECBase::ECString* path, unsigned int a2, unsigned int a3);  // 0x005DA500
     bool LoadGameFromFile(ECBase::ECString* path);  // 0x005DA7B0
-    bool LoadModule(ECBase::ECString name, unsigned int a8);  // 0x005DAD90's callee
+    int LoadModule(ECBase::ECString name, unsigned int a8);  // 0x005D95C0
     void ReturnToStartMenu(int showCredits);   // 0x005DD310
     void PlayStartupMoviesOrReturnToStartMenu();  // 0x005DD5A0
     bool HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::LoadModuleSkipUnauthorizedMessage& message);  // 0x005DAD90
     void SendResumeGame();                     // 0x005D5FD0
-    void RefreshModuleInfoList();              // 0x005DCD00
+    void RefreshModuleInfoList(void* moduleInfoList);  // 0x005DCD00
     bool HandleMessage_GUIDialogResultMessage(const ::GUIDialogResultMessage& message);  // 0x005DAA30
     void RegisterHandler_GUIDialogResultMessage();  // 0x005DB540
     void RegisterHandler_LoadModuleSkipUnauthorizedMessage();  // 0x005DB5A0

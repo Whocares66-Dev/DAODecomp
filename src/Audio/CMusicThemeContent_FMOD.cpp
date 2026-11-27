@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 #include <map>
 
@@ -103,6 +105,46 @@ typedef char StdOffset0_unk14C[offsetof(StdLayoutClass0, unk14C) == 0x14C ? 1 : 
 typedef char StdOffset0_unk15C[offsetof(StdLayoutClass0, unk15C) == 0x15C ? 1 : -1];
 typedef char StdOffset0_unk15D[offsetof(StdLayoutClass0, unk15D) == 0x15D ? 1 : -1];
 }
+
+static bool SetEventReverbInstance(FMOD::Event* event, int instance)
+{
+    if (!event)
+        return false;
+
+    FMOD_REVERB_CHANNELPROPERTIES props;
+    memset(&props, 0, sizeof(props));
+    props.Flags = FMOD_REVERB_CHANNELFLAGS_DIRECTHFAUTO | FMOD_REVERB_CHANNELFLAGS_ROOMAUTO | FMOD_REVERB_CHANNELFLAGS_ROOMHFAUTO |
+                  FMOD_REVERB_CHANNELFLAGS_INSTANCE0 | FMOD_REVERB_CHANNELFLAGS_INSTANCE1 | FMOD_REVERB_CHANNELFLAGS_INSTANCE2 | FMOD_REVERB_CHANNELFLAGS_INSTANCE3;
+    props.Room = -10000;
+    FMOD_RESULT res = event->setReverbProperties(&props);
+
+    props.Flags &= ~(FMOD_REVERB_CHANNELFLAGS_INSTANCE0 | FMOD_REVERB_CHANNELFLAGS_INSTANCE1 | FMOD_REVERB_CHANNELFLAGS_INSTANCE2 | FMOD_REVERB_CHANNELFLAGS_INSTANCE3);
+    props.Room = 0;
+    if (instance >= 0) {
+        switch (instance) {
+        case 0:
+            props.Flags |= FMOD_REVERB_CHANNELFLAGS_INSTANCE0;
+            break;
+        case 1:
+            props.Flags |= FMOD_REVERB_CHANNELFLAGS_INSTANCE1;
+            break;
+        case 2:
+            props.Flags |= FMOD_REVERB_CHANNELFLAGS_INSTANCE2;
+            break;
+        case 3:
+            props.Flags |= FMOD_REVERB_CHANNELFLAGS_INSTANCE3;
+            break;
+        }
+        res = event->setReverbProperties(&props);
+    }
+    return res == FMOD_OK;
+}
+
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+bool SetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int positionMs);
+
+static __forceinline void LogMusicWarning(const ECBase::ECString&) {}
 
 // From src/Audio/0x005BFDF0_EclipsePrivate_CMusicThemeContent_FMOD_SetTrack.cpp
 // FUNCTION: 0x005BFDF0
@@ -290,6 +332,56 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
     return true;
 }
 
+// From src/Audio/0x005C0D50_EclipsePrivate_CMusicThemeContent_FMOD_HasProjectFileChanged.cpp
+// FUNCTION: 0x005C0D50
+bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
+{
+    if (unk4C.empty())
+        return false;
+    ECBase::ECString tmp = unk4C + L".fev";
+    ECBase::ECString name(tmp);
+    ECResMan::Manager()->ResolveFilePath(&name);
+    return name != &unk04;
+}
+
+// From src/Audio/0x005C0E20_EclipsePrivate_CMusicThemeContent_FMOD_SetTheme.cpp
+// FUNCTION: 0x005C0E20
+bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString& name, int delay)
+{
+    ECBase::ECString copy(name);
+    Normalize(copy, L"\\", L"/");
+    if (unkF4 == copy)
+        return true;
+    if (unkBC == copy && unk128 != 1)
+        return true;
+    int idx = copy.Find(L"/", 0);
+    if (idx < 0)
+        return false;
+    unk4C = copy.Left(idx);
+    unk68 = copy.CheckedSubstring(idx + 1, 0xffffffff);
+    unkD8.Assign(L"");
+    unkF4 = copy;
+    if (delay > 0) {
+        unk120 = delay;
+        unk128 = 9;
+    } else {
+        StopAllEvents(0);
+        unk128 = 2;
+        unk120 = 0;
+    }
+    return true;
+}
+
+// From src/Audio/0x005C1010_EclipsePrivate_CMusicThemeContent_FMOD_Stop.cpp
+// FUNCTION: 0x005C1010
+void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
+{
+    StopAllEvents(0);
+    unk128 = 1;
+    unkD8.Assign(DAT_00adef14);
+    unk120 = 0;
+}
+
 // VC8 reproduces the string temporary offsets with GetDebugText before the strict /GS methods.
 // From src/Audio/0x005C13A0_EclipsePrivate_CMusicThemeContent_FMOD_GetDebugText.cpp
 // FUNCTION: 0x005C13A0
@@ -360,56 +452,91 @@ void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString* out
     out->append(s);
 }
 
-// From src/Audio/0x005C0D50_EclipsePrivate_CMusicThemeContent_FMOD_HasProjectFileChanged.cpp
-// FUNCTION: 0x005C0D50
-bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
+// FUNCTION: 0x005C2D00
+bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString* name)
 {
-    if (unk4C.empty())
+    bool flag = false;
+    if (!(unkA0 != name))
         return false;
-    ECBase::ECString tmp = unk4C + L".fev";
-    ECBase::ECString name(tmp);
-    ECResMan::Manager()->ResolveFilePath(&name);
-    return name != &unk04;
-}
 
-
-// From src/Audio/0x005C0E20_EclipsePrivate_CMusicThemeContent_FMOD_SetTheme.cpp
-// FUNCTION: 0x005C0E20
-bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString& name, int delay)
-{
-    ECBase::ECString copy(name);
-    Normalize(copy, L"\\", L"/");
-    if (unkF4 == copy)
-        return true;
-    if (unkBC == copy && unk128 != 1)
-        return true;
-    int idx = copy.Find(L"/", 0);
-    if (idx < 0)
-        return false;
-    unk4C = copy.Left(idx);
-    unk68 = copy.CheckedSubstring(idx + 1, 0xffffffff);
-    unkD8.Assign(L"");
-    unkF4 = copy;
-    if (delay > 0) {
-        unk120 = delay;
-        unk128 = 9;
+    unk15C = false;
+    if (*name == L"death") {
+        if (unk34 == 0) {
+            if (unk24 == 0)
+                return false;
+            if (unk24->getEvent("death", FMOD_EVENT_NONBLOCKING, &unk34) != FMOD_OK)
+                return false;
+            float val = -60.0f;
+            unk34->setPropertyByIndex(0x22, &val, true);
+            SetMusicStateParameter(unk34, unk124);
+        }
+        flag = true;
+        unk48 = unk44;
+        unk44 = unk34;
+    } else if (*name == L"combat") {
+        if (unk30 == 0)
+            return false;
+        flag = true;
+        unk48 = unk44;
+        unk44 = unk30;
+        unk13C = unk140;
+    } else if (*name == L"main") {
+        if (unkA0 == "combat")
+            flag = true;
+        unk48 = unk44;
+        unk44 = unk2C;
+        unk13C = unk144;
     } else {
-        StopAllEvents(0);
-        unk128 = 2;
-        unk120 = 0;
+        ECBase::PoolCharString narrow = name->ToNarrow();
+        const char* narrowStr = narrow.c_str();
+        FMOD::Event* ev;
+        if (unk24 != 0 && unk24->getEvent(narrowStr, FMOD_EVENT_NONBLOCKING, &ev) == FMOD_OK) {
+            float val = -60.0f;
+            ev->setPropertyByIndex(0x22, &val, true);
+            SetMusicStateParameter(ev, unk124);
+            unk48 = unk44;
+            unk44 = ev;
+            unk13C = unk144;
+            unk15C = unk15D;
+        } else {
+            return false;
+        }
     }
+
+    unk84 = unkA0;
+    unkA0 = *name;
+    if (unk44 == 0)
+        return false;
+
+    if (unk28 == 0) {
+        if (unk48 != 0 && IsMusicEventPlaying(unk48, false))
+            unk24->getGroup("stingers", true, &unk28);
+    }
+
+    if (unk28 != 0 && unk48 != 0 && flag) {
+        if (unk38 != 0)
+            unk38->stop(true);
+        unk38 = 0;
+        if (*name == L"combat") {
+            unk38 = unk3C;
+        } else if (*name == L"main") {
+            unk38 = unk40;
+        } else if (*name == L"death") {
+            unk28->getEvent("to_death", FMOD_EVENT_NONBLOCKING, &unk38);
+        }
+        if (unk38 != 0) {
+            float val = -60.0f;
+            unk38->setPropertyByIndex(0x22, &val, true);
+            unk38->setPaused(true);
+            unk38->start();
+            SetEventReverbInstance(unk38, -1);
+        }
+    }
+
+    unk44->setPaused(true);
+    unk138 = 1.0f;
+    unk128 = 3;
     return true;
-}
-
-
-// From src/Audio/0x005C1010_EclipsePrivate_CMusicThemeContent_FMOD_Stop.cpp
-// FUNCTION: 0x005C1010
-void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
-{
-    StopAllEvents(0);
-    unk128 = 1;
-    unkD8.Assign(DAT_00adef14);
-    unk120 = 0;
 }
 
 // From src/Audio/0x005C38F0_EclipsePrivate_CMusicThemeContent_FMOD_CMusicThemeContent_FMOD.cpp
@@ -561,4 +688,230 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGro
             return CollectSyncPoints(local.g);
     }
     return false;
+}
+
+// FUNCTION: 0x005C4B10
+void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
+{
+    static const float s_trackWaitSeconds = 12.0f;
+
+    UpdateVolumeAndPitch(dt);
+    FMOD_EVENT_STATE state;
+    switch (unk128) {
+    case 3:
+        if (unk38 != 0) {
+            unk38->getState(&state);
+            if (state & FMOD_EVENT_STATE_LOADING)
+                return;
+        }
+        if (unk44 != 0) {
+            unk44->start();
+            LogMusicWarning(L"Music failed to start");
+        }
+        unk12C = 0.0f;
+        unk128 = 4;
+        return;
+
+    case 4:
+        if (unk44 != 0) {
+            unk44->getState(&state);
+            if (state & FMOD_EVENT_STATE_LOADING) {
+                unk12C += dt;
+                if (unk12C < s_trackWaitSeconds)
+                    return;
+                unk12C = 0.0f;
+            }
+            if (!(state & FMOD_EVENT_STATE_CHANNELSACTIVE)) {
+                if (unkD8 != L"") {
+                    if (unkD8 == unkA0) {
+                        unkD8.Assign(L"");
+                    } else {
+                        unk44->setPaused(false);
+                        unk44->stop(true);
+                        unk38->setPaused(false);
+                        unk38->stop(true);
+                        unk44 = unk48;
+                        unkA0 = unk84;
+                        unk128 = 8;
+                        return;
+                    }
+                }
+                unk12C += dt;
+                if (unk12C < s_trackWaitSeconds)
+                    return;
+                unk12C = 0.0f;
+                unk38->stop(false);
+            }
+            unk130 = 0;
+            if ((unkA0 == L"main" || unkA0 == L"combat") &&
+                (unk84 == L"main" || unk84 == L"combat") &&
+                (!mode || unk84 != L"combat")) {
+                unsigned int pos = 0;
+                if (unk48 != 0 && IsMusicEventPlaying(unk48, false)) {
+                    FMOD::ChannelGroup* group;
+                    if (unk48->getChannelGroup(&group) == FMOD_OK) {
+                        GetChannelGroupPositionMs(group, &pos);
+                    }
+                }
+                unk130 = pos;
+                if (pos > 0)
+                    unk130 = pos + 400;
+                ECBase::ECDynArray<unsigned int>& syncPoints = reinterpret_cast<ECBase::ECDynArray<unsigned int>&>(unk14C);
+                syncPoints.FUN_005198D0(false);
+                FMOD::ChannelGroup* curGroup;
+                FMOD_RESULT res = unk44->getChannelGroup(&curGroup);
+                if (unk130 > 0) {
+                    if (res == FMOD_OK) {
+                        CollectSyncPoints(curGroup);
+                        unsigned int count = syncPoints.size();
+                        for (unsigned int i = 0; i < count; ++i) {
+                            if (*(unsigned int*)syncPoints.At(i) > pos + 400) {
+                                if (*(unsigned int*)syncPoints.At(i) - pos < 15000) {
+                                    unk130 = *(unsigned int*)syncPoints.At(i);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    if (unk130 > 0) {
+                        FMOD::ChannelGroup* g;
+                        unk44->getChannelGroup(&g);
+                        SetChannelGroupPositionMs(g, unk130);
+                    }
+                }
+            }
+        }
+        unk12C = 0.0f;
+        unk134 = 0;
+        unk148 = 0;
+        unk128 = 5;
+        return;
+
+    case 5:
+        if (unk44 != 0) {
+            unk44->getState(&state);
+            if (state & FMOD_EVENT_STATE_LOADING) {
+                unk12C += dt;
+                if (unk12C < s_trackWaitSeconds)
+                    return;
+                unk12C = 0.0f;
+            }
+            if (unk48 != 0 && unk130 > 0) {
+                unsigned int pos = 0;
+                FMOD::ChannelGroup* group;
+                unk48->getChannelGroup(&group);
+                if (GetChannelGroupPositionMs(group, &pos) && unk134 < pos) {
+                    unk134 = pos;
+                    if (pos < unk130 && unk130 - pos < 15000) {
+                        unk12C += dt;
+                        if (unk12C < s_trackWaitSeconds)
+                            return;
+                        unk12C = 0.0f;
+                    }
+                }
+            }
+            if (unk48 != 0) {
+                if (IsMusicEventPlaying(unk48, false)) {
+                    if (unk38 != 0) {
+                        SetEventReverbInstance(unk38, -1);
+                        unk38->setPaused(false);
+                        if (mode)
+                            unk38->stop(false);
+                    }
+                } else {
+                    if (unk38 != 0)
+                        unk38->stop(false);
+                }
+            }
+            unk138 = 0.0001f;
+            UpdateVolumeAndPitch(0.0f);
+            SetEventReverbInstance(unk44, -1);
+            unk44->setPaused(false);
+            FMOD::ChannelGroup* group;
+            if (unk44->getChannelGroup(&group) == FMOD_OK) {
+                GetChannelGroupPositionMs(group, (unsigned int*)&unk148);
+            }
+        }
+        unk12C = 0.0f;
+        unk128 = 6;
+        return;
+
+    case 6:
+        unk138 = 0.0001f;
+        UpdateVolumeAndPitch(0.0f);
+        if (unk44 != 0) {
+            FMOD::ChannelGroup* group;
+            unsigned int pos = 0;
+            if (unk44->getChannelGroup(&group) == FMOD_OK &&
+                GetChannelGroupPositionMs(group, &pos) &&
+                (unsigned int)unk148 >= pos) {
+                unk12C += dt;
+                if (unk12C < s_trackWaitSeconds)
+                    return;
+                unk12C = 0.0f;
+            }
+        }
+        if (unk48 != 0)
+            unk48->stop(false);
+        unk128 = 7;
+        return;
+
+    case 7:
+        if (unk38 != 0) {
+            if (IsMusicEventPlaying(unk38, false))
+                return;
+            unk38->stop(false);
+            unk38 = 0;
+        }
+        unk128 = 8;
+        return;
+
+    case 9:
+        --unk120;
+        if (unk120 > 0)
+            return;
+        StopAllEvents(false);
+        unk128 = 2;
+        return;
+
+    case 2:
+        if (unk38 != 0 && IsMusicEventPlaying(unk38, false))
+            return;
+        if (unk44 != 0 && IsMusicEventPlaying(unk44, false))
+            return;
+        if (unk48 != 0 && IsMusicEventPlaying(unk48, false))
+            return;
+        if (unk24 != 0) {
+            unk28 = 0;
+            unk48 = 0;
+            unk34 = 0;
+            unk2C = 0;
+            unk30 = 0;
+            unk44 = 0;
+            unk38 = 0;
+            unk24 = 0;
+            unk3C = 0;
+            unk40 = 0;
+        }
+        unkBC.Assign(L"");
+        unk128 = 1;
+        LoadTheme();
+        return;
+
+    case 1:
+    case 8:
+        if (unk15C && unk44 != 0 && !IsMusicEventPlaying(unk44, true)) {
+            if (unkD8.size() == 0)
+                unkD8.Assign(L"main");
+            unk15C = false;
+            unk44->stop(false);
+            unk44 = 0;
+        }
+        if (unkD8.size() != 0 && !unk15C) {
+            SwitchTrack(&unkD8);
+            unkD8.Assign(L"");
+            unk15D = false;
+        }
+        break;
+    }
 }

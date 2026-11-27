@@ -41,6 +41,7 @@ public:
     int unk60;
     int unk64;
     ResRef ref68;  // +0x68, 0x41 bytes
+    inline ResRef GetResRef() const { return ref68; }
     char padA9[3];
     Resources resourceAC;  // +0xAC
     int unkB0;
@@ -66,7 +67,7 @@ public:
     void* GetStructEntry(unsigned int* structHandle);  // 0x00A361D0
     void* GetStructField(void* structRef, unsigned int index);  // 0x00A369A0
     void* GetStructField(unsigned int* structHandle, unsigned int index);  // 0x00A36A10
-    static unsigned int __stdcall GetStructFieldCount(void* structEntry);  // 0x00A36980
+    unsigned int GetStructFieldCount(void* structEntry);  // 0x00A36980
     unsigned int GetStructType(unsigned int* structHandle);  // 0x00A36960
     void GrowBuffers();  // 0x00A36280
     unsigned char ReadFieldBYTE(unsigned int* structHandle, char* label, int* success, unsigned char defaultValue);  // 0x00A36E90

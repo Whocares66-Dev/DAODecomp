@@ -39,7 +39,16 @@ struct OnlineRec84 {
 
 // One entry in OnlineFeatures::definitions (0x44 bytes; 400 * 0x44 = 0x6A40).
 struct OnlineAchievementDefEntry {
-    char data[0x44];
+    unsigned char unk0;        // +0x00
+    unsigned char pad1[0x1F];  // +0x01
+    unsigned char unk20;       // +0x20
+    unsigned char pad21[0x1F]; // +0x21
+    int unk40;                 // +0x40
+    OnlineAchievementDefEntry() {
+        unk0 = 0;
+        unk40 = -1;
+        unk20 = 0;
+    }
 };
 
 struct OnlineAchievementDefTable {
@@ -47,6 +56,7 @@ struct OnlineAchievementDefTable {
 };
 
 struct OnlineDwordBlock6CA0 {
+    OnlineDwordBlock6CA0();  // 0x0041E120
     unsigned int d[16];
 };
 

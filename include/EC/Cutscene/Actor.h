@@ -103,6 +103,7 @@ public:
     void AddExtendedGad(float time, float* position, float* orientation, unsigned char flag);  // 0x007D81E0
     void AddOverlayTree();  // 0x007DDA00
     void Advance(float dt, float t, bool flag);  // 0x007DA1E0
+    void ApplyBlendGads();  // 0x007D8240
     void ApplyExtendedGads();  // 0x007D84A0
     void ApplyFollowerAniHack();  // 0x007E33C0
     bool Bind();  // 0x007E36B0

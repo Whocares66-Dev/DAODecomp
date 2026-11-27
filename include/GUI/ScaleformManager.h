@@ -10,6 +10,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
+#include <vector>
 class GUICursorLeftButtonDblClickMessage;
 class GUICursorLeftButtonDownMessage;
 class GUICursorLeftButtonUpMessage;
@@ -31,6 +32,8 @@ namespace GUI {
 class ScaleformManager : public Messages::MessageReceiver {
 public:
     DAO_DECLARE_CLASS_INFO(&Messages::MessageReceiver::s_classInfo)
+    ScaleformManager();  // 0x00517790
+    ScaleformManager(const ScaleformManager& other);  // 0x00517C50
     virtual Messages::ClassInfo* GetClassInfo();  // slot 0, 0x00517BF0
     virtual Messages::MessageReceiver* Clone();  // slot 1, 0x005182D0
     virtual int RegisterClass();  // slot 2, 0x00517C20
@@ -44,6 +47,8 @@ public:
     // 0x00523C3F, the movie-name ones at 0x0052402B, 0x00523CDF, 0x00523C9F, 0x005240AE (GUISystem's manager);
     // FindMovie keeps ecx (mov ebx,ecx at 0x00511738).
     int MapKeyCode(int key);  // 0x00510930
+    void DispatchFSCommand(void* source, char* name, int arg);  // 0x00510980
+    void DispatchExternalInterface(void* obj, char* name, int a3, int a4);  // 0x005109B0
     void SetKeyboardFilter(const ECBase::ECString& filter);  // 0x005110F0
     void ResizeView(GFxMovieView* view);  // 0x005111B0
     ::GuiMovie* FindMovie(const ECBase::ECString& name);  // 0x00511730
@@ -63,7 +68,16 @@ public:
     bool HasMovie(const ECBase::ECString& name);  // 0x005117C0
     void HideMovie(const ECBase::ECString& name);  // 0x00511990
     void RemoveMovie(const ECBase::ECString& name, bool alsoUnload);  // 0x005151C0
+    void CollectUnshownMovies(void* outVector);  // 0x00515290
+    void RemoveUnshownMovies();  // 0x00515320
+    void MoviesUnderPoint(const int* point, std::vector<GuiMovie*>& outVector);  // 0x00515560
+    void SendKeysAndText();  // 0x00514C90
+    void SendMouseMoves();  // 0x00515680
+    void LoadAtlasDescriptors();  // 0x00515A70
+    bool Initialize(void* graphics);  // 0x00515FE0
     void Update(float a, float b, bool paused);  // 0x00516760
+    void LoadIconAtlases();  // 0x00518190
+    void ClearTextureList1F4();  // 0x005182C0
     void UpdateAllLayouts();  // 0x00511D20
     void StopAllMovies();  // 0x005151F0
     void StartDragging(void* movie);  // 0x005159A0

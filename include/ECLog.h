@@ -9,6 +9,8 @@ public:
     void CloseLogFile();  // 0x004BF180
     void DisableChannel(unsigned short channel);  // 0x004BF220
     ECLog();  // 0x004BFD00
+    void LoadIni();  // 0x004BFAA0
+    static const wchar_t* s_channelNames[0x30];  // 0x00BF4698
     static ECBase::ECString __stdcall GetChannelName(unsigned int id);  // 0x004BF0B0
     static void Log(ECLog* log, const wchar_t* file, int line, unsigned short level, const wchar_t* fmt, ...);  // 0x004BF9A0
     static void LogNoFlush(void* log, const wchar_t* file, int line, int level, const wchar_t* fmt, ...);  // 0x004BFA20

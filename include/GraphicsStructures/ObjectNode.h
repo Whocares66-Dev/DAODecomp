@@ -28,7 +28,7 @@
 namespace Physics { class PhysicsObject; class PhysicsActor; }  // Physics/PhysicsObject.h
 
 #include "Graphics/GraphicsDriver.h"
-namespace Umbra { class Object { public: void set(int,bool); void setObjectToCellMatrix(const float*); }; }
+namespace Umbra { class Object { public: bool test(int) const; void set(int,bool); void setObjectToCellMatrix(const float*); }; }
 
 namespace ObjectNodeStorage {
 typedef std::wstring WideString;

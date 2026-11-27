@@ -50,12 +50,6 @@ public:
     static int GetAnimId(const ECBase::ECString& name);
 };
 
-class Core {
-public:
-    int unk0[4];
-    template<class T> bool VectorContains(T* value);
-};
-
 // From src/Animation/0x00A69A00_MovementAnimController_MovementAnimController.cpp
 // FUNCTION: 0x00A69A00
 MovementAnimController::~MovementAnimController()
@@ -1114,8 +1108,8 @@ void MovementAnimController::EndTransition()
 // FUNCTION: 0x00A6BFA0
 bool MovementAnimController::OnAnimEvent(AnimEvent* event)
 {
-    static Core s_runAnimIds;
-    static Core s_walkAnimIds;
+    static ECBase::ECDynArray<unsigned int>* s_runAnimIds;
+    static ECBase::ECDynArray<unsigned int>* s_walkAnimIds;
 
     union {
         unsigned int key;
@@ -1156,7 +1150,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent* event)
     case 25: {
         unsigned int id;
         scratch.key = id = GdaTables::GetAnimId(LocalStringStorage<String>(source.event->name));
-        if (s_runAnimIds.VectorContains(&scratch.key)) {
+        if (((ECBase::ECDynArray<unsigned int>*)&s_runAnimIds)->VectorContains(scratch.key)) {
             if (data.mode != 2)
                 break;
             scratch.weight = data.animBase->GetWeight(&s_paramRun, 0);
@@ -1164,7 +1158,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent* event)
                 _ReadBarrier();
                 break;
             }
-        } else if (s_walkAnimIds.VectorContains(&scratch.key)) {
+        } else if (((ECBase::ECDynArray<unsigned int>*)&s_walkAnimIds)->VectorContains(scratch.key)) {
             if (data.mode != 2)
                 break;
             scratch.weight = data.animBase->GetWeight(&s_paramWalk, 0);

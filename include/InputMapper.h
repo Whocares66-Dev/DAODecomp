@@ -5,6 +5,9 @@
 #include <map>
 #include "ECBase/ECString.h"
 
+class LocString;
+template<class T> class WStringMap;
+
 class InputMapper {
 public:
     // The value of the key table: 0x28 bytes, no virtual functions. Add 0x00881C70 copies a byte at +0, a dword at +4, the
@@ -26,8 +29,11 @@ public:
     public:
         KeyRecord* Get(const int* code);              // 0x00880FF0, ret 4: &find(*code)->second
         bool Add(const int* code, const KeyRecord* record);  // 0x00881C70, ret 8: insert(pair(*code, *record)).second
+        bool Add(const int& code, const LocString& record);  // 0x00881C70
     };
     InputMapper();  // 0x0087D280
+    static void BuildKeyNames();  // 0x00882680
+    static WStringMap<unsigned int> s_keyCodesByName;  // 0x00C3B7D4
     static InputMapper* Get();  // 0x0087D320
     unsigned int AddEntry(unsigned int* word, unsigned int* state, ECBase::ECString* text, bool* flag);  // 0x0087D480
     void CollectMessages(void* entries, std::vector<unsigned>* out);  // 0x0087C950 (entries: ECList<unsigned>*)

@@ -9,9 +9,13 @@
 #include "Physics/PhysicsActor.h"  // Physics::IPhysicsActor
 
 class NxActor;
+class NxShape;
+class NxShapeDesc;
+struct Vector3f;
 namespace Physics {
 class PhysicsScene;
 class RigidBodyPrototype;
+class ShapePrototype;
 
 class PhysicsParticleActor : public IPhysicsActor {
 public:
@@ -28,12 +32,36 @@ public:
     virtual void AddTorque(const float* torque, int mode);                                 // 10 0x00819F30
     virtual void AddLocalTorque(const float* torque, int mode);                            // 11 0x00819FB0
     virtual void SetKinematic(bool on);                                                    // 12 0x00819770
+    virtual int GetMode();                                                                 // 13 0x0053CC40 (folded getter of +0x0C)
+    virtual bool IsDynamic();                                                              // 14 0x00819980
+    virtual bool IsKinematic();                                                            // 15 0x00819990
+    virtual bool IsStatic();                                                               // 16 0x008199A0
+    virtual bool ReturnsTrue();                                                            // 17 0x004137C0 (Stub::ReturnTrue)
+    virtual int Slot18();                                                                  // 18 0x004137B0 (Stub::ReturnZero)
+    virtual void Slot19(void* arg);                                                        // 19 0x00455850 (Stub::NoOp_4)
+    virtual int Slot20();                                                                  // 20 0x004137B0 (Stub::ReturnZero)
+    virtual void GetJointsWithActor(void* otherActor, std::vector<unsigned int>& outVector); // 21 0x0081AC40
+    virtual void SetGroupsMaskBits(unsigned int mask, bool on);                            // 22 0x00819A40
+    virtual bool HasGroupsMaskBits(unsigned int mask);                                     // 23 0x00819AC0
+    virtual void SetGroupsMask(unsigned int mask);                                         // 24 0x00819AF0
+    virtual unsigned int GetGroupsMask();                                                  // 25 0x00819B30
+    virtual int GetUnk10();                                                                // 26 0x0041F050 (Stub::GetDword_0x10)
+    virtual float* GetRandomPoint(float* out);                                             // 27 0x0081A850
+    virtual NxActor* GetNxActor(unsigned int index);                                       // 28 0x008197B0
+    virtual void Slot29();                                                                 // 29 0x005BDCF0 (Stub::NoOp)
+    virtual void Slot30();                                                                 // 30 0x005BDCF0 (Stub::NoOp)
+    virtual void SetRoomId(int roomId);                                                    // 31 0x008197E0
+    virtual void Slot32(void* arg);                                                        // 32 0x00455850 (Stub::NoOp_4)
 
     explicit PhysicsParticleActor(PhysicsScene* scene);                                    // 0x00819950
     bool Create(const float* position, const float* velocity, float gravity, RigidBodyPrototype* prototype, void* owner,
                 int group);                                                                // 0x0081AD50
     void ClearEmitter();                                                                   // 0x008197D0
     void SetSphereRadius(float radius);                                                    // 0x0081A270
+    Vector3f* GetRandomPointInShape(Vector3f* out, NxShape* shape);                        // 0x0081A030
+    bool MakeBoxShapeDesc(NxShapeDesc** out, ShapePrototype* proto);      // 0x0081A880
+    bool MakeSphereShapeDesc(NxShapeDesc** out, ShapePrototype* proto);   // 0x0081AA80
+    bool CreateShapeDesc(void** outDesc, ShapePrototype* prototype);                       // 0x0081AC50
     // folded accessors of the owner (+0x14): Stub::GetDword_0x14 / Stub::SetDword_0x14
     void* GetOwner();
     void SetOwner(void* owner);

@@ -1,3 +1,4 @@
+#include "GUI/GUIDebugOptions.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include <vector>
@@ -24,13 +25,7 @@ template<> SmartData::Attribute<float>::Attribute(const float& value) throw();
 
 extern CClientOptions* g_ClientOptions;
 #include "GUI/GUIScene.h"
-namespace GUI {
 
-class GUIDebugOptions : public GUIScene {
-public:
-    virtual void OnShow();
-};
-}
 extern GUI::ScaleformManager* g_scaleformManager;
 // FUNCTION: 0x0072A5C0
 void GUI::GUIDebugOptions::OnShow()
