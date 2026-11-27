@@ -19,8 +19,8 @@ public:
   virtual ~GFxConstShapeCharacterDef() throw(); // +0x00
   // +0x04 is inherited from GFxResource.
   virtual UInt GetResourceTypeCode() const; // +0x08
-  virtual void Display(GFxDisplayContext &context, GFxCharacter *inst,
-                       StackData stackdata); // +0x0C, 0x0094D0C0
+  virtual void Display(GFxDisplayContext &context,
+                       GFxCharacter *inst); // +0x0C, 0x0094D0C0
   virtual bool
   DefPointTestLocal(const GPointF &pt, bool testShape = 0,
                     const GFxCharacter *pinst = 0) const; // +0x10, 0x0094D0D0

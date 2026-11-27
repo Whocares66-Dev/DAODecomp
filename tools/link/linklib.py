@@ -447,7 +447,11 @@ def _norm(insns, start, size):
         ops = i.op_str
         if i.mnemonic.startswith(('call', 'j')) and re.fullmatch(r'0x[0-9a-f]+', ops):
             t = int(ops, 16)
-            ops = ('+0x%x' % (t - start)) if start <= t < start + size else 'EXT'
+            # Only jumps (or direct self-recursion call to start) are intra-function offsets; an unrelated
+            # call whose target happens to land inside [start, start+size) (e.g. an unresolved /FORCE stub)
+            # is an external call.
+            is_internal = (start <= t < start + size) and (i.mnemonic.startswith('j') or t == start)
+            ops = ('+0x%x' % (t - start)) if is_internal else 'EXT'
         ops = re.sub(r'0x[0-9a-f]{5,}', 'ABS', ops)
         out.append('%s %s' % (i.mnemonic, ops))
     return out

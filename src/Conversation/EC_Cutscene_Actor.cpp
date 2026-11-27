@@ -100,8 +100,6 @@ inline
 
 #include "Core/Vector.h"
 
-inline PartLookAtController::~PartLookAtController() {}
-
 template <>
 std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
 template <>

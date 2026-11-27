@@ -1,7 +1,7 @@
 #include <vector>
 #include "ItemLocation.h"
 #include "ListItemLocation.h"
-#include "DirtyFlaggable.h"
+#include "DirtyFlaggableInline.h"
 #include "Backpack.h"
 
 // FUNCTION: 0x0080D220

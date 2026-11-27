@@ -8,7 +8,7 @@ class AnimBase;
 
 class PartLookAtController {
 public:
-  virtual ~PartLookAtController();            // new slot 0, 0x0069FCA0
+  virtual ~PartLookAtController() {}          // new slot 0, 0x0069FCA0
   float NormalizedToClipTime(float u);        // 0x007F53C0
   PartLookAtController(void *s, void *owner); // 0x007F5BC0
   void StartClips();                          // 0x007F5A20

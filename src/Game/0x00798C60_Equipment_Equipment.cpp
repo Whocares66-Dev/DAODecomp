@@ -101,17 +101,12 @@ public:
   unsigned int ownerId;
 };
 
-class __declspec(novtable) RegisteredDirtyFlaggable : public DirtyFlaggable {
-public:
-  RegisteredDirtyFlaggable() throw() {
-    dirty = false;
-    DirtyFlaggable *self = this;
-    reinterpret_cast<std::vector<DirtyFlaggable *> &>(s_registry)
-        .push_back(self);
-  }
-};
+inline DirtyFlaggable::DirtyFlaggable() : dirty(false) {
+  DirtyFlaggable *self = this;
+  reinterpret_cast<std::vector<DirtyFlaggable *> &>(s_registry).push_back(self);
+}
 
-class Equipment : public ItemLocation, public RegisteredDirtyFlaggable {
+class Equipment : public ItemLocation, public DirtyFlaggable {
 public:
   Equipment(CCCreature *ownerObj);
   static __forceinline void *OwnerId(CCCreature *o) {

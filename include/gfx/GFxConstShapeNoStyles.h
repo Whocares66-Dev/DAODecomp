@@ -10,6 +10,7 @@
 
 class GFxConstShapeNoStyles : public GFxShapeBase {
 public:
+  GFxConstShapeNoStyles() : pPaths(0) {}
   virtual ~GFxConstShapeNoStyles(); // slot 0, 0x00949710 (shared with the base)
 
   virtual bool PointTestLocal(
