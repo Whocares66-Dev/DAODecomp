@@ -1,4 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GRefCount.h"
+
+class GFxASCharacter;
+template<> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
+
 #include "gfx/GFxMouse.h"
 #include "gfx/GFxSprite.h"
 #include "GFxUserEventHandler.h"
@@ -6,6 +11,115 @@
 // The exe calls the twips conversion of a Double out of line (x * 20.0).
 // FUNCTION: 0x00920140
 template<> inline __declspec(noinline) Double PixelsToTwips<Double>(Double x) { return Double((x) * Double(20.)); }
+
+// FUNCTION: 0x0092B7C0
+template<> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
+{
+    CheckProxy();
+    GPtr<GFxASCharacter> retained(pObject);
+    return GPtr<GFxASCharacter>(retained);
+}
+
+GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
+{
+    return ActiveEntity;
+}
+
+// FUNCTION: 0x0096EF90
+void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState* msArg)
+{
+    GPtr<GFxASCharacter> activeEntityVar = msArg->GetActiveEntity();
+    GPtr<GFxASCharacter> topmostEntityVar = msArg->TopmostEntity.operator GPtr<GFxASCharacter>();
+
+    if (msArg->PrevButtonsState & 1)
+    {
+        if (!msArg->MouseInsideEntityLast)
+        {
+            if (topmostEntityVar == activeEntityVar)
+            {
+                if (activeEntityVar)
+                {
+                    activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOver,
+                        GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg,
+                        activeEntityVar->IncrementRollOverCnt()));
+                }
+                msArg->MouseInsideEntityLast = true;
+            }
+        }
+        else if (topmostEntityVar != activeEntityVar)
+        {
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOut,
+                    GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg,
+                    activeEntityVar->DecrementRollOverCnt()));
+            }
+            msArg->MouseInsideEntityLast = false;
+        }
+
+        if ((!activeEntityVar || activeEntityVar->GetTrackAsMenu()) &&
+            topmostEntityVar && topmostEntityVar != activeEntityVar &&
+            topmostEntityVar->GetTrackAsMenu())
+        {
+            activeEntityVar = topmostEntityVar;
+            activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOver,
+                GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg,
+                activeEntityVar->IncrementRollOverCnt()));
+            msArg->MouseInsideEntityLast = true;
+        }
+
+        if (!(msArg->CurButtonsState & 1) && activeEntityVar)
+        {
+            if (msArg->MouseInsideEntityLast)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_Release,
+                    GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+            }
+            else
+            {
+                if (!activeEntityVar->GetTrackAsMenu())
+                {
+                    activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_ReleaseOutside,
+                        GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+                }
+                activeEntityVar = NULL;
+            }
+        }
+    }
+
+    if (!(msArg->PrevButtonsState & 1))
+    {
+        if (topmostEntityVar != activeEntityVar)
+        {
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_RollOut,
+                    GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg,
+                    activeEntityVar->DecrementRollOverCnt()));
+            }
+            activeEntityVar = topmostEntityVar;
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_RollOver,
+                    GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg,
+                    activeEntityVar->IncrementRollOverCnt()));
+            }
+            msArg->MouseInsideEntityLast = true;
+        }
+
+        if (msArg->CurButtonsState & 1)
+        {
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_Press,
+                    GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+            }
+            msArg->MouseInsideEntityLast = true;
+        }
+    }
+
+    msArg->SetActiveEntity(activeEntityVar);
+}
 
 // Sends the cursor shape for one mouse to the movie's user event handler.
 // FUNCTION: 0x009BF6E0

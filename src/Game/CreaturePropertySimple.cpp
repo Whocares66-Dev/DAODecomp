@@ -55,6 +55,16 @@ int CreaturePropertySimple::GetSaveStructType()
     return s_saveTemplate;
 }
 
+// FUNCTION: 0x0079C610
+__declspec(nothrow) CreaturePropertySimple::CreaturePropertySimple(void* source, void* stats)
+    : CreatureProperty(source),
+      DerivedFunctionality(static_cast<DerivedFunctionality*>(static_cast<CreaturePropertySimple*>(source)), stats)
+{
+    const CreaturePropertySimple* sourceObj = static_cast<CreaturePropertySimple*>(source);
+    base = sourceObj->base;
+    baseAsCleared = sourceObj->baseAsCleared;
+}
+
 // FUNCTION: 0x0079C660
 CreaturePropertySimple::CreaturePropertySimple(void* stats, int linkIndex)
     : CreatureProperty(), DerivedFunctionality(stats, linkIndex), base(0.0f), baseAsCleared(0.0f)

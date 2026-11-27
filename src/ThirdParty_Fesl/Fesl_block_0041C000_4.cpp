@@ -29,17 +29,6 @@ typedef bool (__thiscall *Next)(void*, unsigned*, char*, unsigned);
 typedef void (__thiscall *Read)(void*, char*, char*, unsigned);
 // Copies key/value entries into the destination object.
 
-namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-    int pad0;
-    int textureLoadWidth;
-    int pad1;
-    int textureLoadHeight;
-    void SetTextureLoadSize(int width, int height);
-};
-}
-
 struct NetCrit;
 namespace DirtySDK { void NetCritEnter(NetCrit*); void NetCritLeave(NetCrit*); }
 struct FUN_0041DDF0_context {

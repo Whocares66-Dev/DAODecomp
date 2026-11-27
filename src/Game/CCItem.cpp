@@ -48,6 +48,7 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Stub.h"
+#include "CAppearance.h"
 
 #define NOMINMAX
 
@@ -1270,6 +1271,54 @@ Messages::ClassInfo* CCItem::GetClassInfo()
 }
 
 // 0x007562E0 CCItem::RemoveProperty left standalone: address library misnames 0x00755EB0 as std::vector::RemoveAt.
+
+template<> void std::vector<unsigned int>::resize(size_type count, unsigned int value);
+
+
+// FUNCTION: 0x00756540
+void CCItem::SetMaterialType(int type)
+{
+    ECBase::ECDynArray<unsigned int>* runes = runeSlots.GetValueAddress();
+    unsigned int oldCount = runes->InlineSize();
+    CCCreature* wearer;
+    GetWearer(wearerId, wearer);
+    if (wearer)
+        wearer->stats.Get()->ApplyItemStats(this, -1.0f);
+    materialType.Set(type);
+    if (wearer) {
+        wearer->stats.Get()->ApplyItemStats(this, 1.0f);
+        CAppearance* appearance = wearer->appearance;
+        if (appearance) {
+            Equipment* equipment = wearer->equipment.Get();
+            unsigned char slot = CAppearance::SlotOfInventorySlot(equipment->slots.GetSlotOfItem(this));
+            if (slot < 7) {
+                appearance->SetSlotMaterialType(slot, materialType.Get());
+                wearer->SetAppearance(appearance, false, false, false);
+                wearer->RecheckWeaponsDrawn(true, true);
+            }
+        }
+    }
+    unsigned int newCount = GetRuneSlotCount();
+    if (oldCount != newCount) {
+        if (oldCount > newCount) {
+            for (unsigned int i = newCount; i < oldCount; ++i) {
+                unsigned int id = (*runes)[i];
+                if (id != ~0u) {
+                    CCItem* rune = g_clientExoApp->GetItemById(id);
+                    if (rune)
+                        delete rune;
+                }
+            }
+        }
+        GetRuneArrayOpaque(runeSlots)->resize(newCount, ~0u);
+        runeSlots.NotifyObservers();
+    }
+    if (location)
+        location->ReAddItem(this);
+    RecalculateCost();
+    vf64();
+}
+
 
 // FUNCTION: 0x00756800
 bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)

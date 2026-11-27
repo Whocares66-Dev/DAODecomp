@@ -1,5 +1,6 @@
 #include <d3d9.h>
 #include <map>
+#include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/ScratchTextureKey.h" // verified class header (tools/adopt.py)
 #include <math.h>
 
@@ -59,15 +60,6 @@ namespace D3DDriver
 {
 unsigned GetPrimitiveCount(unsigned count, unsigned primitiveType);
 int GetFormatDepthBits(int format);
-class D3DBatch
-{
-public:
-    char pad0[0x64];
-    unsigned primitiveCount; // +0x64
-    unsigned primitiveType; // +0x68
-
-    void SetElementCount(unsigned count);
-};
 }
 
 // FUNCTION: 0x008652B0

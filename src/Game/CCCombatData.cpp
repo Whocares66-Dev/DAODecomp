@@ -165,3 +165,9 @@ void CCCombatData::StoreImpactEffect(CGameEffect* effect)
         }
     }
 }
+
+// FUNCTION: 0x007C38D0
+CCCombatData::~CCCombatData()
+{
+    impactEffects.DeleteAllVirtual(0);
+}

@@ -57,6 +57,29 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// Built-ins and template members emitted by this translation unit.
+// FUNCTION: 0x009301A0 GAS_Math_exp
+// FUNCTION: 0x00930240 GAS_Math_log
+// FUNCTION: 0x00930290 GAS_Math_sin
+// FUNCTION: 0x009302E0 GAS_Math_sqrt
+// FUNCTION: 0x00930330 GAS_Math_tan
+// FUNCTION: 0x00930600 GAS_GlobalParseInt
+// FUNCTION: 0x00930760 GAS_GlobalParseFloat
+// FUNCTION: 0x009307F0 GAS_GlobalIfFrameLoaded
+// FUNCTION: 0x009319F0 GFxAction_CreateMathGlobalObject
+// FUNCTION: 0x009320A0 GAS_GlobalASnative
+// FUNCTION: 0x00932160 GAS_GlobalEscape
+// FUNCTION: 0x00932240 GAS_GlobalUnescape
+// FUNCTION: 0x00932320 GAS_GlobalEscapeSpecialHTML
+// FUNCTION: 0x00932410 GAS_GlobalUnescapeSpecialHTML
+// FUNCTION: 0x00932C80 GAS_GetIMECandidateListStyle
+// FUNCTION: 0x009339B0 StringTokenizer::NextToken
+// FUNCTION: 0x009357B0 std::ghash_set<GASFunctionRef>::clear
+// FUNCTION: 0x00936340 std::ghash_set<GASFunctionRef>::set_raw_capacity
+// FUNCTION: 0x00939080 GASGlobalContext::UnregisterClassA
+// FUNCTION: 0x009394B0 GASStringHash<GASFunctionRef>::set_CaseCheck
+// FUNCTION: 0x009396F0 GASGlobalContext::RegisterClass
+
 #ifdef GFC_OS_WIN32
 #define snprintf _snprintf
 #endif

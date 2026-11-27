@@ -1,4 +1,14 @@
 #include "ECPrivate/Block.h"
+#include "ECPrivate/MemoryManager.h"
+#include "Multithreading/ScopedLock.h"
+
+static __forceinline void* PoolAlignAddress(void* p, unsigned int shift)
+{
+    __int64 mask = static_cast<int>((1 << shift) - 1);
+    unsigned int address = reinterpret_cast<unsigned int>(p);
+    unsigned int alignmentMask = static_cast<unsigned int>(mask);
+    return reinterpret_cast<void*>((address + alignmentMask) & ~alignmentMask);
+}
 
 // From src/Core/0x004B97F0_ECPrivate_Block_GetFooter.cpp
 // FUNCTION: 0x004B97F0
@@ -51,4 +61,52 @@ void ECPrivate::Block::SetFooter(void* block, unsigned int size, unsigned int ta
     unsigned int* footer = (unsigned int*)GetFooter(block);
     footer[0] = size;
     footer[1] = tag;
+}
+
+// GrowBlock and Allocate keep the block pointer in EDX across GetFooter in VC8.
+// FUNCTION: 0x004BA070
+void ECPrivate::Pool::GrowBlock(void* block, int delta)
+{
+    if (block != 0) {
+        Block* current = static_cast<Block*>(block);
+        Block* allocator = reinterpret_cast<Block*>(this);
+        const unsigned int* footer = static_cast<const unsigned int*>(allocator->GetFooter(block));
+        current->size += delta;
+        allocator->SetFooter(block, current->size, footer[1]);
+    }
+}
+
+// FUNCTION: 0x004BA880
+void* ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned int tagA, int alignShift)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    if (alignShift == -1) {
+        alignShift = this->alignShift;
+    }
+    unsigned int rounded = (size + 3) & 0xfffffffc;
+    Block* block = static_cast<Block*>(FindFreeBlock(rounded, alignShift));
+    if (block != 0) {
+        RemoveFreeBlock(block);
+
+        unsigned int minSize = granule;
+        unsigned char* start = reinterpret_cast<unsigned char*>(block);
+        unsigned char* end = static_cast<unsigned char*>(PoolAlignAddress(start + 0x10, alignShift));
+        unsigned int need = end - start + rounded + 8;
+        if (minSize > need) {
+            need = minSize;
+        }
+        if (block->size > minSize + need) {
+            void* rest = SplitBlock(block, need);
+            AddFreeBlock(rest);
+        }
+        block->shift = static_cast<unsigned char>(alignShift);
+        block->flags = 1;
+        unsigned char* aligned = static_cast<unsigned char*>(AlignBlock(block, alignShift));
+        Block* allocator = reinterpret_cast<Block*>(this);
+        unsigned int* footer = static_cast<unsigned int*>(allocator->GetFooter(aligned));
+        footer[1] = size;
+        return PoolAlignAddress(aligned + 0x10, alignShift);
+    }
+    return 0;
 }

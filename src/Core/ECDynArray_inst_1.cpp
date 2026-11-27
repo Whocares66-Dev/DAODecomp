@@ -1,7 +1,10 @@
 #include "ECBase/ECDynArray.h"
 #include "AddInRecord.h"
+#include "Conversation.h"
+#include "HttpManager.h"
 #include "LockerUploadRequest.h"
 #include "Offer.h"
+#include "OfferTag.h"
 #include <vector>
 #include "PrereqItem.h"
 #include <string>
@@ -68,38 +71,8 @@ template <class T> struct CheckedDynIter {
 template Multithreading::Thread*& ECBase::ECDynArray<Multithreading::Thread*>::Back();
 
 // From src/Conversation/0x007EEF00_Conversation_VectorAtOrEmpty.cpp
-extern char DAT_00c11c34;
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
-class Conversation
-{
-public:
-    struct Participant {
-        int pad[5];
-    };
-    int unk0;
-    Participant* first;
-    Participant* last;
-    unsigned int size() const { return first == 0 ? 0 : (unsigned int)(last - first); }
-    __forceinline Participant& ElementAt(unsigned int n)
-    {
-        if (!(n < size()))
-            _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    void* VectorAtOrEmpty(unsigned int index);
-};
-
-// FUNCTION: 0x007EEF00
-void* Conversation::VectorAtOrEmpty(unsigned int index)
-{
-    if (first != 0) {
-        if (index < size()) {
-            return &ElementAt(index);
-        }
-    }
-    return &DAT_00c11c34;
-}
+// FUNCTION: 0x007EEF00 ECBase::ECDynArray<Conversation::Participant>::At
+template void* ECBase::ECDynArray<Conversation::Participant>::At(unsigned int);
 
 // From src/Core/0x00474F20_ECBase_ECDynArray_GetCount.cpp
 // ECDynArray<unsigned char>::GetCount: VC8's size() out of line, one COMDAT per element type (as <AddInItem>
@@ -113,9 +86,6 @@ template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 template unsigned int ECBase::ECDynArray<unsigned char>::GetCount();
 
 // From src/Core/0x004780F0_ECBase_ECDynArray_At.cpp
-struct OnlineRec24 {
-    int pad[9];
-};
 extern "C" void __cdecl _invalid_parameter_noinfo();
 namespace ECBase
 {
@@ -213,10 +183,6 @@ template void ECBase::ECDynArray<LockerUploadRequest>::RemoveAt(unsigned int);
 template void* ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // From src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp
-struct OfferTag {
-    int unk[9];
-};
-
 // FUNCTION: 0x0049BC70
 void ECBase::ECDynArray<OfferTag>::RemoveAt(unsigned int index)
 {

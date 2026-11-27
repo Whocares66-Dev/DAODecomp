@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShapeNoStyles.h"
+#include "gfx/GMath2D.h"
+#include <string.h>
 
 static UInt32 GFx_ComputeBernsteinHash(const void* bufArg, UInt sizeArg, UInt32 seedArg = 5381)
 {
@@ -53,6 +55,108 @@ UInt32 GFxShapeNoStyles::ComputeGeometryHash() const
         pit.AdvanceBy(eit);
     }
     return hash;
+}
+
+// FUNCTION: 0x00947F50
+bool GFxShapeNoStyles::FUN_00947F50(const GFxShapeBase& other) const
+{
+    UInt shapes = 0, paths = 0;
+    vf18(&shapes, &paths);
+    UInt otherShapes = 0, otherPaths = 0;
+    other.vf18(&otherShapes, &otherPaths);
+    if (shapes != otherShapes || paths != otherPaths)
+        return false;
+
+    GFxPathData::PathsIterator left(this), right(&other);
+    while (!left.IsFinished())
+    {
+        if (right.IsFinished())
+            return false;
+
+        UInt leftStyles[3], rightStyles[3];
+        left.GetStyles(&leftStyles[0], &leftStyles[1], &leftStyles[2]);
+        right.GetStyles(&rightStyles[0], &rightStyles[1], &rightStyles[2]);
+        if (memcmp(leftStyles, rightStyles, sizeof(leftStyles)) != 0)
+            return false;
+
+        GFxPathData::EdgesIterator leftEdges(left), rightEdges(right);
+        Float leftX, leftY, rightX, rightY;
+        leftEdges.GetMoveXY(&leftX, &leftY);
+        rightEdges.GetMoveXY(&rightX, &rightY);
+        if (leftX != rightX || leftY != rightY || leftEdges.GetEdgesCount() != rightEdges.GetEdgesCount())
+            return false;
+
+        while (!leftEdges.IsFinished())
+        {
+            if (rightEdges.IsFinished())
+                return false;
+            GFxPathData::EdgesIterator::PlainEdge a, b;
+            leftEdges.GetPlainEdge(&a);
+            rightEdges.GetPlainEdge(&b);
+            if (a.Size != b.Size || memcmp(a.Data, b.Data, a.Size * sizeof(a.Data[0])) != 0)
+                return false;
+        }
+        left.AdvanceBy(leftEdges);
+        right.AdvanceBy(rightEdges);
+    }
+    return true;
+}
+
+// FUNCTION: 0x009482B0
+void GFxShapeNoStyles::FUN_009482B0(GRectF* r) const
+{
+    r->Left = 1e10f;
+    r->Top = 1e10f;
+    r->Right = -1e10f;
+    r->Bottom = -1e10f;
+
+    GFxPathData::PathsIterator it = GFxPathData::PathsIterator(this);
+    while(!it.IsFinished())
+    {
+        if (it.IsNewShape())
+        {
+            it.Skip();
+            continue;
+        }
+
+        GFxPathData::EdgesIterator edgesIt = it.GetEdgesIterator();
+        Float ax, ay;
+        edgesIt.GetMoveXY(&ax, &ay);
+        r->ExpandToPoint(ax, ay);
+
+        while (!edgesIt.IsFinished())
+        {
+            GFxPathData::EdgesIterator::Edge edge;
+            edgesIt.GetEdge(&edge);
+            if (edge.Curve)
+            {
+                Float t, x, y;
+                t = GMath2D::CalcQuadCurveExtremum(ax, edge.Cx, edge.Ax);
+                if (t > 0 && t < 1)
+                {
+                    GMath2D::CalcPointOnQuadCurve(ax, ay,
+                    edge.Cx, edge.Cy,
+                    edge.Ax, edge.Ay,
+                    t, &x, &y);
+                    r->ExpandToPoint(x, y);
+                }
+                t = GMath2D::CalcQuadCurveExtremum(ay, edge.Cy, edge.Ay);
+                if (t > 0 && t < 1)
+                {
+                    GMath2D::CalcPointOnQuadCurve(ax, ay,
+                    edge.Cx, edge.Cy,
+                    edge.Ax, edge.Ay,
+                    t, &x, &y);
+                    r->ExpandToPoint(x, y);
+                }
+
+            }
+            r->ExpandToPoint(edge.Ax, edge.Ay);
+            ax = edge.Ax;
+            ay = edge.Ay;
+        }
+        it.AdvanceBy(edgesIt);
+    }
 }
 
 // Virtual slot 7: forwards to GFxShapeNoStyles::ComputeGeometryHash().

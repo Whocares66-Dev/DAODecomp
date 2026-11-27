@@ -7,11 +7,6 @@ struct __declspec(align(16)) Vec4f {
 };
 
 namespace Geometry {
-unsigned char ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin);
-}
-
-
-namespace Geometry {
 bool PointInTriangle(Math::Vector4f* p, Math::Vector4f* a, Math::Vector4f* b, Math::Vector4f* c);
 }
 
@@ -110,29 +105,6 @@ namespace Geometry {
 int WithinRadius2D(const Vec4f* a, float ra, const Vec4f* b, float rb);
 }
 
-
-// From src/Core/0x004EAE80_Geometry_ComputeOutcode.cpp
-// FUNCTION: 0x004EAE80
-unsigned char Geometry::ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin)
-{
-    unsigned char r = 0;
-    if (point->x > boxMin->x) {
-        r = 1;
-    } else if (point->x < boxMax->x) {
-        r = 2;
-    }
-    if (point->y > boxMin->y) {
-        r = r | 4;
-    } else if (point->y < boxMax->y) {
-        r = r | 8;
-    }
-    if (point->z > boxMin->z) {
-        r = r | 0x10;
-    } else if (point->z < boxMax->z) {
-        r = r | 0x20;
-    }
-    return r;
-}
 
 // FUNCTION: 0x004EAF10
 int Geometry::FootOnSegment(const Vec4f* a, const Vec4f* b, const Vec4f* c, float* outDist2)

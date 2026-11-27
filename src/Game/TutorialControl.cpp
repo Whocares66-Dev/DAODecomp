@@ -19,6 +19,7 @@
 #include "PlotManager.h"
 #include "SmartData/TokenManager.h"
 #include "Tutorial.h"
+#include "SmartData/IAttribute.h"
 
 extern CClientOptions* g_ClientOptions;
 
@@ -184,6 +185,59 @@ static __forceinline unsigned int TutorialCount(const ECBase::ECDynArray<Tutoria
                                                Tutorial** first)
 {
     return first == 0 ? 0 : static_cast<unsigned int>(tutorials.RawLast() - first);
+}
+
+typedef ECBase::ECDynArray<Tutorial*> TutorialArray;
+
+static __forceinline unsigned PendingTutorialCount(Tutorial** const& first, Tutorial** const& last)
+{
+    return first == 0 ? 0 : static_cast<unsigned>(last - first);
+}
+
+static __forceinline unsigned PendingTutorialCountFrom(Tutorial** const& last, Tutorial** first)
+{
+    return first == 0 ? 0 : static_cast<unsigned>(last - first);
+}
+
+static __forceinline Tutorial*& PendingTutorialAt(TutorialArray* tutorials, unsigned index, Tutorial** first)
+{
+    Tutorial** const& last = tutorials->RawLastRef();
+    if (first && index < PendingTutorialCountFrom(last, first)) {
+        if (!(index < PendingTutorialCountFrom(last, first))) {
+            _invalid_parameter_noinfo();
+        }
+        return tutorials->RawFirstRef()[index];
+    }
+    return TutorialArray::s_default;
+}
+
+// Consume queued tutorials, notifying observers and clearing the tutorial pause when empty.
+// FUNCTION: 0x00693630
+bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorialMessage& message)
+{
+    TutorialControl* self = this;
+    SmartData::IAttribute* attr = &attr58;
+    TutorialArray* pending = attr58.GetValueAddress();
+    Tutorial* tutorial;
+    do {
+        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0) {
+            break;
+        }
+        tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
+        attr58.GetValueAddress()->RemoveAt(0);
+        attr->NotifyObservers();
+        if (tutorial != 0) {
+            delete tutorial;
+        }
+        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0 && self->b84 != 0) {
+            self->b84 = 0;
+            int mode = g_clientExoApp->GetGameMode();
+            if (mode == 0 || mode == 1) {
+                g_clientExoApp->SetPaused(false, false);
+            }
+        }
+    } while (message.flag4 != 0);
+    return true;
 }
 
 // FUNCTION: 0x006938D0

@@ -98,15 +98,6 @@ public:
     void FUN_009DB780(float a, float b);
 };
 
-struct ScaleformObject {
-    int pad0[5];
-    void FUN_0094C290(int first, int second);
-    int pad14[30];
-    unsigned char unk8C;
-    unsigned char unk8D;
-    void FUN_009DB7B0(float first, float second);
-};
-
 // From src/ThirdParty_Scaleform/0x009D8080_FUN_009D8080.cpp
 // FUNCTION: 0x009D8080
 void HashTable::FUN_009D8080(const unsigned short* value, unsigned hash) {

@@ -778,3 +778,5 @@ GASTextFieldProto::GASTextFieldProto(GASStringContext* context, GASObject* proto
 
     SetIMECompositionStringStyles(GFxTextCompositionString::GetDefaultStyles());
 }
+
+// FUNCTION: 0x0096D130 GASPrototype<GASTextFieldObject,GASEnvironment>::GetMemberRaw

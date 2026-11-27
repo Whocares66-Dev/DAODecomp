@@ -58,6 +58,29 @@ void ArmyInfo::WriteToSave(void* saveStruct)
     }
 }
 
+unsigned int Crc32Wide(const void* data, int length);
+
+static __forceinline unsigned int RegisterArmyMember(SmartData::IAttribute* object, const ECBase::ECString& name, SmartData::IAttribute* member)
+{
+    unsigned int key = Crc32Wide(name.c_str(), name.size());
+    object->AddMember(key, member);
+    object->SetMemberName(const_cast<ECBase::ECString*>(&name), key);
+    return key;
+}
+
+// FUNCTION: 0x006FCBD0
+ArmyInfo::ArmyInfo(int armyId_, int actionSet_)
+    : actionSet(actionSet_), armyId(armyId_), state(0), health(-1), updated(false),
+      cooldownTime(0.0f), cooldownPercent(0.0f)
+{
+    actionSet_ = RegisterArmyMember(this, L"ArmyId", &armyId);
+    RegisterArmyMember(this, L"State", &state);
+    RegisterArmyMember(this, L"Health", &health);
+    RegisterArmyMember(this, L"Updated", &updated);
+    RegisterArmyMember(this, L"CooldownTime", &cooldownTime);
+    RegisterArmyMember(this, L"CooldownPercent", &cooldownPercent);
+}
+
 // From src/Game/0x006FDE00_ArmyInfo_DefineSaveStruct.cpp
 // FUNCTION: 0x006FDE00
 void* ArmyInfo::DefineSaveStruct(void* a)

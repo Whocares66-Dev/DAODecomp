@@ -175,7 +175,11 @@ void GFxSprite::ForceShutdown ()
 
 }
 
+// FUNCTION: 0x0042F990 GFxSprite::GetMovieRoot
+
 // FUNCTION: 0x0091FCF0 GFxASCharacter::GetFocusRect
+
+// FUNCTION: 0x00939E70 GASMovieClipObject::~GASMovieClipObject
 
 // FUNCTION: 0x0095AFF0 GFxASCharacter::GetTabIndex
 
@@ -397,15 +401,14 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
     }
 }
 
-void GFxSprite::PropagateKeyEvent(const GFxEventId& idArg, int* keyMaskArg)
+void GFxSprite::PropagateKeyEvent(const GFxEventId& event, int* keyMask)
 {
-
+    GPtr<GFxSprite> keepAlive(this);
     if (!GetVisible())
-    return;
+        return;
 
-    DisplayList.PropagateKeyEvent (idArg, keyMaskArg);
-
-    OnKeyEvent(idArg, keyMaskArg);
+    DisplayList.PropagateKeyEvent(event, keyMask);
+    OnKeyEvent(event, keyMask);
 }
 
 GFxResourceId GFxSprite::GetIdAtDepth(int depthArg)
@@ -685,12 +688,6 @@ bool GFxSprite::ActsAsButton() const
     return false;
 }
 
-void GFxSprite::SetHasButtonHandlers(bool hasArg)
-{
-    if (ASMovieClipObj)
-    ASMovieClipObj->SetHasButtonHandlers(hasArg);
-}
-
 bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString& nameArg)
 {
     return GFxASCharacter::DeleteMember(scArg, nameArg);
@@ -713,21 +710,20 @@ bool GFxSprite::IsFocusEnabled() const
     return FocusEnabled.IsTrue();
 }
 
-void GFxSprite::OnInsertionAsLevel(int levelArg)
+void GFxSprite::OnInsertionAsLevel(int level)
 {
-    if (levelArg == 0)
-    SetFocusRectFlag();
-    else if (levelArg > 0)
+    if (level == 0)
     {
-
-        GFxASCharacter* _level0Var = GetLevelMovie(0);
-        if (_level0Var)
-        {
-            SetFocusRectFlag(_level0Var->IsFocusRectEnabled());
-        }
+        SetFocusRectFlag();
+        return;
     }
-    SetConstMemberRaw(GetASEnvironment()->GetSC(), "$version",
-    GASValue(GetASEnvironment()->CreateConstString(GFX_FLASH_VERSION)));
+
+    if (level > 0)
+    {
+        GFxASCharacter* root = GetLevelMovie(0);
+        if (root)
+            SetFocusRectFlag(root->IsFocusRectEnabled());
+    }
 }
 
 // FUNCTION: 0x00964EF0
@@ -950,6 +946,8 @@ void GFxSprite::VisitMembers(GASStringContext *scArg, MemberVisitor *visitorArg,
     DisplayList.VisitMembers(visitorArg, visitFlagsArg);
     GFxASCharacter::VisitMembers(scArg, visitorArg, visitFlagsArg);
 }
+
+// FUNCTION: 0x00965420 GFxSprite::OnInsertionAsLevel
 
 // FUNCTION: 0x00965460
 GFxSprite* GFxSprite::GetMask() const
@@ -1385,6 +1383,8 @@ void GFxSprite::PropagateMouseEvent(const GFxEventId& idArg)
     DisplayList.PropagateMouseEvent(idArg);
     OnEvent(idArg);
 }
+
+// FUNCTION: 0x00966080 GFxSprite::PropagateKeyEvent
 
 // FUNCTION: 0x009660E0
 static void GFx_InitializeClassInstance(const GASFnCall& fnArg)

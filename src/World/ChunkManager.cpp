@@ -770,6 +770,28 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader* gff)
     areaAtmosphere.operator = (&liveAtmosphere);
 }
 
+// FUNCTION: 0x005D0C80
+void* EC::ChunkManager::GetRoomBoundsMin(void* outVec3, int roomId)
+{
+    RoomBounds rb = roomBounds.MapFindValue(roomId);
+    ((Vector3*)outVec3)->CopyXYZ(&rb.minX);
+    return outVec3;
+}
+
+// FUNCTION: 0x005D0D40
+void* EC::ChunkManager::GetRoomBoundsMax(void* outVec3, int roomId)
+{
+    RoomBounds rb = roomBounds.MapFindValue(roomId);
+    ((Vector3*)outVec3)->CopyXYZ(&rb.maxX);
+    return outVec3;
+}
+
+// FUNCTION: 0x005D0E00
+ECBase::ECString& EC::ChunkManager::GetRoomName(int roomId)
+{
+    return roomBounds.MapFindValue(roomId).name;
+}
+
 // From src/World/0x005D0E20_EC_ChunkManager_GetRoomIdOfCell.cpp
 // FUNCTION: 0x005D0E20
 int EC::ChunkManager::GetRoomIdOfCell(int key)

@@ -1,13 +1,5 @@
 #include <new>
 
-int DAT_00C4BD50;
-int FUN_00A0B8A0();
-void __fastcall FUN_00A0DB80(int self);
-int DAT_00C4BD58;
-int FUN_00A0D1A0();
-int DAT_00C4BD54;
-int FUN_00A0D880();
-
 namespace OC3Ent { namespace Face {
 struct FxName { int* value; FxName& operator=(const FxName&); static const FxName NullName;
  __forceinline bool Equals(const FxName& other) {
@@ -32,27 +24,6 @@ public:
 };
 }}
 using namespace OC3Ent::Face;
-
-struct FxStream {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void Read(void* buf, int bytes);
-    virtual void Write(void* buf, int bytes);
-};
-
-struct FxArchive {
-    FxStream* stream;
-    int mode;
-    int swapMode;
-    char active;
-
-    void FUN_00A0C790(void* buf, int count);
-    void FUN_00A0C900(void* buf, int count);
-};
-
-// Reads or writes count 4-byte values, byte-swapping them when required.
 
 namespace OC3Ent { namespace Face { void* __cdecl FxAlloc(unsigned int); } }
 
@@ -85,34 +56,6 @@ struct FaceFXRefArray {
         data = p;
         return n;
     }
-};
-
-// Copy constructor of an array of (reference-counted pointer, float) pairs.
-
-// best attempt, score 8 (0 = match), GPT-6.1 Terra (Codex): Score 8, zero instruction bytes differ. Placement new FxAnim produces exact EH frame and constructor call. Checker falsely interprets FUN_00A0D7C0 embedded in compiler-generated EH handler and funcinfo symbols as their target address, reporting name mismatches at 0x00AC98F1 and 0x00BE4F7C; 24 repeat checks confirmed the same result.
-namespace OC3Ent { namespace Face { class FxAnim { public: FxAnim(); }; } }
-// Constructs an animation in the supplied storage.
-
-namespace OC3Ent { namespace Face {
-void* __cdecl FxAlloc(unsigned int);
-class FxObject;
-class FxClass {
-public:
- int unk0[6];
- static void* operator new(unsigned int n) { return FxAlloc(n); }
- static void operator delete(void*, unsigned int);
- FxClass(const char*, int, FxClass*, int, FxObject* (__cdecl*)());
-};
-} }
-extern OC3Ent::Face::FxClass* DAT_00C4BDA4;
-OC3Ent::Face::FxClass* fun_00A12DC0();
-OC3Ent::Face::FxObject* __cdecl CreateObject();
-// Creates metadata for FxAnim.
-
-struct FaceFXNode {
-    int pad0[2];
-    FaceFXNode* next;
-    bool contains(FaceFXNode* target);
 };
 
 // From src/ThirdParty_FaceFX/0x00A0C370_OC3Ent_Face_FxActorInstance_PlayAnimAt.cpp

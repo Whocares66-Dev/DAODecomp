@@ -5,12 +5,20 @@
 #include "MinimapRefreshOperation.h"
 #include "dao_vc8_intrin.h"
 #include <string.h>
+#include "CClientOptions.h"
+#include "Journal.h"
+#include "MapNoteList.h"
+#include "CCWayPoint.h"
+#include "ECBase/ECDynArray.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
 void* __cdecl GetFullMapScene();
+
+template<> std::vector<CCWayPoint*>::size_type std::vector<CCWayPoint*>::size() const;
+extern CClientOptions* g_ClientOptions;
 
 // FUNCTION: 0x007C9580
 void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
@@ -218,4 +226,52 @@ void ExploredAreaMap::SetAllExplored(unsigned char explored)
 {
     memset(bits, explored ? 0xff : 0, bitsSize);
     RequestMaskRepaint();
+}
+
+// FUNCTION: 0x007C9E30
+void ExploredAreaMap::UpdateMapNoteVisibility()
+{
+    ExploredAreaMap* savedThis = this;
+    typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint*> > MapNotesAttribute;
+    MapNotesAttribute* mapNotes = static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes());
+    ECBase::ECDynArray<CCWayPoint*>* v = mapNotes->GetValueAddress();
+    unsigned int i = 0;
+    if ((unsigned int)v->size() > 0) {
+        do {
+            CCWayPoint** p;
+            CCWayPoint** first = v->RawFirst();
+            if (first != 0 && i < v->InlineSize()) {
+                p = &v->CheckedAt(i);
+            } else {
+                p = &ECBase::ECDynArray<CCWayPoint*>::s_default;
+            }
+            unsigned int id = (*p)->CGameObject_data.Get();
+            UpdateMapNoteVisible(id);
+            i = i + 1;
+        } while (i < (unsigned int)v->size());
+    }
+    Journal* __restrict journal = g_clientExoApp->GetJournal();
+    if (journal != 0) {
+        int giverCount = journal->GetPlotGiverCount();
+        i = 0;
+        for (; (int)i < giverCount; ++i) {
+            unsigned int objectId = journal->GetPlotGiverId(i);
+            UpdateMapNoteVisible(objectId);
+        }
+        bool useObj = g_ClientOptions->attrA8.Get() > 1;
+        int destCount = journal->GetPlotDestinationCount();
+        for (int k = 0; k < destCount; ++k) {
+            if (useObj) {
+                CClientExoApp* app = g_clientExoApp;
+                unsigned int id = journal->GetPlotDestinationObjectId(k);
+                CCObject* o = app->GetObjectById(id);
+                if (o != 0) {
+                    o->SetMapNoteVisible(1);
+                }
+            } else {
+                unsigned int id = journal->GetPlotDestinationObjectId(k);
+                savedThis->UpdateMapNoteVisible(id);
+            }
+        }
+    }
 }

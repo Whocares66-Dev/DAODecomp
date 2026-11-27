@@ -38,6 +38,19 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall& fnArg)
     fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
 }
 
+// FUNCTION: 0x00937BC0
+void GASKeyAsObject::AddListener(GRefCountBaseImpl* ref, GASObjectInterface* listener)
+{
+    CleanupListeners();
+    for (UPInt i = 0, count = Listeners.size(); i < count; ++i)
+    {
+        if (Listeners[i] == listener)
+            return;
+    }
+    Listeners.push_back(listener);
+    ListenerWeakRefs.push_back(ref);
+}
+
 // FUNCTION: 0x00938AC0
 void GASKeyAsObject::NotifyListeners(GASStringContext* scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg, int eventIdArg)
 {

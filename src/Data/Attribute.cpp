@@ -1044,6 +1044,13 @@ unsigned int SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLook
     return 0;
 }
 
+// FUNCTION: 0x0060C110
+template<>
+SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::Attribute(const unsigned int& value) throw()
+    : InternalStorage<unsigned int>(value)
+{
+}
+
 // FUNCTION: 0x0060C150
 template <>
 void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::FindMember(unsigned int token)
@@ -3815,6 +3822,17 @@ void SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup>::RemoveMe
         static_cast<SmartData::SmartObject*>(reinterpret_cast<CCObject*>(creature))->RemoveMember(key);
     }
     NotifyObservers();
+}
+
+// FUNCTION: 0x007C5960
+template<>
+unsigned char SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup>::SetMemberName(void* name, unsigned int key)
+{
+    CCCreature** object = GetValueAddress();
+    if (*object != 0) {
+        IAttribute* members = reinterpret_cast<CCObject*>(*object);
+        return members->SetMemberName(name, key);
+    }
 }
 
 // FUNCTION: 0x007C6940

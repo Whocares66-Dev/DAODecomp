@@ -6,13 +6,8 @@
 #include "XMLParser2/XMLBuilderBase.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
-// Renderer/SubmissionQueueProgram.h still carries a legacy SQProgramBuilderXML2
-// stand-in at line 103; isolate only that duplicate until SubmissionQueueProgram.h is cleaned.
-#define SQProgramBuilderXML2 _SubmissionQueueProgram_SQProgramBuilderXML2_Dup
-#undef SQProgramBuilderXML2
-
 extern ECBase::ECString g_emptyString;
-struct StateKey { StateKey(); int words[3]; };
+template<> std::pair<std::list<int>::iterator, bool>::pair();
 struct NameStorage { unsigned words[sizeof(ECBase::ECString)/sizeof(unsigned)]; };
 __forceinline void* operator new(size_t, NameStorage& storage) { return storage.words; }
 namespace {
@@ -181,8 +176,8 @@ void Renderer::SQProgramBuilderXML2::ParseKeepDepth()
 // FUNCTION: 0x004728D0
 int Renderer::SQProgramBuilderXML2::GetCurrentState()
 {
-    StateKey key;
-    int* p = reinterpret_cast<ECStack<int>*>(&items)->Top(reinterpret_cast<ECStack<int>::Cursor*>(&key));
+    ECStack<int>::Cursor key;
+    int* p = reinterpret_cast<ECStack<int>*>(&items)->Top(&key);
     return *p;
 }
 
@@ -202,6 +197,19 @@ void Renderer::SQProgramBuilderXML2::ReadProgramId(wchar_t** attrs)
     }
 }
 
+template<> std::list<int>::iterator std::list<int>::erase(std::list<int>::iterator position);
+
+// FUNCTION: 0x004729A0
+template<> int Core::ListQueue<int>::PopBack()
+{
+    if (!this->empty()) {
+        int value = this->back();
+        this->pop_back();
+        return value;
+    }
+    return this->unkC;
+}
+
 // From src/Rendering/0x00472A00_Renderer_SQProgramBuilderXML2_SQProgramBuilderXML2.cpp
 // FUNCTION: 0x00472A00
 Renderer::SQProgramBuilderXML2::~SQProgramBuilderXML2()
@@ -212,7 +220,7 @@ Renderer::SQProgramBuilderXML2::~SQProgramBuilderXML2()
 // FUNCTION: 0x00472A60
 int Renderer::SQProgramBuilderXML2::PopState()
 {
-    if (reinterpret_cast<const unsigned*>(&items)[2] != 0)
+    if (!items.empty())
         return items.PopBack();
     return 3;
 }

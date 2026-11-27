@@ -15,6 +15,9 @@
 #include "Physics/PhysicsScene.h"
 #include "Multithreading/Mutex.h"
 #include "Physics/PhysicsManager.h"
+#include "Physics/PhysicsAllocator.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Math/Matrix4x4f.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
@@ -35,6 +38,7 @@ Vector3f ToNxVec3(const NxVec3& v);
 NxVec3 ToNxVec3(const Vector3& v);
 int __cdecl ToNxEnum(int* mode);
 void __cdecl SetActorRoomId(void* actor, int roomId);
+void __cdecl SetActorOwner(NxActor* actor, void* owner);
 GeodesicSphere* GetGeodesicSphere();
 }
 
@@ -392,6 +396,10 @@ void Physics::PhysicsParticleActor::SetSphereRadius(float value)
     s->mutex.Unlock();
 }
 
+// The descriptor Create builds on its stack has no user-declared destructor: the compiler-generated one (its shape
+// array's NxArray destructor) is emitted here, called on both the normal and the EH paths.
+// FUNCTION: 0x0081A7E0 NxActorDesc_Template<Physics::PhysicsAllocator>::~NxActorDesc_Template
+
 // FUNCTION: 0x0081A850
 float* Physics::PhysicsParticleActor::GetRandomPoint(float* out)
 {
@@ -492,6 +500,66 @@ bool Physics::PhysicsParticleActor::CreateShapeDesc(void** outDesc, ShapePrototy
     PhysicsScene* s = scene;
     pm = PhysicsManager::Get();
     pm->Unlock();
+    s->mutex.Unlock();
+    return true;
+}
+
+namespace Physics {
+// Confining the out parameter to this helper lets its stack slot be reused.
+__forceinline NxShapeDesc* CreateParticleShape(PhysicsParticleActor* actor, RigidBodyPrototype* prototype)
+{
+    NxShapeDesc* shape = 0;
+    ECBase::ECDynArray<ShapePrototype*>& shapes = prototype->shapes;
+    ShapePrototype** first;
+    int n;
+    if (shapes.RawFirst() != 0 && (n = shapes.RawLast() - shapes.RawFirst()) != 0) {
+        if (!(0u < (unsigned)n)) _invalid_parameter_noinfo();
+        first = shapes.RawFirst();
+    } else {
+        first = &ECBase::ECDynArray<ShapePrototype*>::s_default;
+    }
+    actor->CreateShapeDesc((void**)&shape, *first);
+    return shape;
+}
+}
+
+// FUNCTION: 0x0081AD50
+bool Physics::PhysicsParticleActor::Create(const float* position, const float* velocity, float gravity,
+                                           RigidBodyPrototype* prototype, void* owner, int group)
+{
+    this->owner = owner;
+    int m = prototype->unk50;
+    mode = m;
+    NxActorDesc_Template<PhysicsAllocator> desc;
+    NxShapeDesc* shape = CreateParticleShape(this, prototype);
+    desc.shapes.pushBack(shape);
+    NxBodyDesc body;
+    desc.body = &body;
+    desc.density = prototype->unk58;
+    if (desc.density == 0.0f) desc.density = 0.000001f;
+    Math::Matrix4x4f matrix;
+    Math::Matrix4x4f::FromTranslation((float*)&matrix, (float*)position);
+    desc.globalPose = ToNxMat34((float*)&matrix);
+    desc.group = (NxActorGroup)group;
+    unk10 = group;
+    int nameSize = static_cast<int>(prototype->GetName().size());
+    if (nameSize > 0) {
+        desc.name = new char[nameSize + 1];
+        if (desc.name) {
+            strcpy((char*)desc.name, prototype->GetName().ToNarrow().c_str());
+        }
+    }
+    PhysicsScene* s0 = scene;
+    s0->mutex.Lock(-1);
+    PhysicsManager::Get()->Lock(1);
+    nxActor = scene->nxScene->createActor(desc);
+    if (shape) delete shape;
+    SetActorOwner(nxActor, this);
+    NxVec3 v(velocity[0], velocity[1], velocity[2]);
+    nxActor->setLinearVelocity(v);
+    if (gravity <= 0.0f) nxActor->raiseBodyFlag(NX_BF_DISABLE_GRAVITY);
+    PhysicsScene* s = scene;
+    PhysicsManager::Get()->Unlock();
     s->mutex.Unlock();
     return true;
 }

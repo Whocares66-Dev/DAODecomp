@@ -10,6 +10,8 @@ template<> inline __declspec(noinline) void GASEnvironment::Push<int>(const int&
 template<> inline __declspec(noinline) void GASEnvironment::Push<GASValue::type>(const GASValue::type& val) { Stack.Push(val); }
 template<> inline __declspec(noinline) void GASEnvironment::Push<GASString>(const GASString& val) { Stack.Push(val); }
 
+// FUNCTION: 0x00936D30 std::garray_base<GWeakPtr<GRefCountBaseImpl> >::remove
+
 // FUNCTION: 0x009BF5C0
 void GASMouseCtorFunction::Show(const GASFnCall& fn)
 {

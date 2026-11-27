@@ -12,6 +12,7 @@
 #include "gfx/GFxEvent.h"
 #include "gfx/GFxImageResource.h"
 #include "gfx/GImageInfo.h"
+#include "GFxMovieView.h"
 
 template <>
 StringMap<void*, ECBase::ECString>::Map::iterator StringMap<void*, ECBase::ECString>::Map::_Mybase::lower_bound(
@@ -28,6 +29,19 @@ extern Eclipse::IGraphicsInternal* g_graphics;
 
 template <>
 void std::vector<int>::resize(size_type);
+
+template<> void std::vector<GFxValue>::resize(unsigned int);
+
+static __forceinline GFxValue& BatchValueAt(ECBase::ECDynArray<GFxValue>& values, const unsigned& index, GFxValue& fallback)
+{
+    if (index < values.InlineSize()) {
+        return values.CheckedAt(index);
+    }
+    return fallback;
+}
+
+// Zero-initialized fallback referenced by the original batch reader.
+extern GFxValue DAT_00C313D0;
 
 // FUNCTION: 0x00510FA0
 GPtr<GFxMovieView> GuiMovie::GetMovieView()
@@ -332,6 +346,26 @@ Multithreading::SynchSafePointer<int> GuiMovie::BindRenderTargetImage(const ECBa
         info->SetTexture(texture, info->GetWidth(), info->GetHeight());
     }
     return handle;
+}
+
+// FUNCTION: 0x0051A8B0
+void GuiMovie::ProcessAddTokenObserverBatch()
+{
+    GFxValue& fallback = DAT_00C313D0;
+    unsigned count = GetMovieView()->GetVariableArraySize("TokenManager.AddTokenObserverBatchData") / 3;
+    if (count > 0) {
+        unkC4.resize(count * 3);
+        GetMovieView()->GetVariableArray(GFxMovie::SA_Value, "TokenManager.AddTokenObserverBatchData",
+                                         0, unkC4.Begin(), unkC4.size());
+        for (unsigned i = 0; i < count; ++i) {
+            unsigned id = static_cast<unsigned>(BatchValueAt(unkC4, 3 * i, fallback).GetNumber());
+            if (BatchValueAt(unkC4, 3 * i + 1, fallback).GetType() == GFxValue::VT_String) {
+                ECBase::ECString label(BatchValueAt(unkC4, 3 * i + 1, fallback).GetString());
+                AddTokenObserverWithID(id, &label, static_cast<float>(BatchValueAt(unkC4, 3 * i + 2, fallback).GetNumber()));
+            }
+        }
+        GetMovieView()->SetVariableArraySize("TokenManager.AddTokenObserverBatchData", 0);
+    }
 }
 
 // FUNCTION: 0x0051AB70

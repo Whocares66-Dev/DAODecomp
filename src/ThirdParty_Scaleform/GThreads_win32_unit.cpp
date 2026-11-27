@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GMutex_AreadyLockedAcquireInterface.h"
 #include "gfx/GThreads.h"
 
 #ifndef GFC_NO_THREADSUPPORT
@@ -8,27 +9,6 @@
 class GLock;
 class GMutex;
 class GWaitCondition;
-
-class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface
-{
-    public:
-
-    GMutex *pMutex;
-
-    GMutex_AreadyLockedAcquireInterface()
-    {
-        pMutex = 0;
-    }
-
-    virtual bool TryAcquire();
-    virtual bool CanAcquire();
-    virtual bool TryAcquireCommit();
-    virtual bool TryAcquireCancel();
-
-    virtual void AddRef() { }
-    virtual void Release(UInt flagsArg=0) { GUNUSED(flagsArg); }
-    virtual bool SetRefCountMode(UInt refCountFlagsArg) { GUNUSED(refCountFlagsArg); return 1; }
-};
 
 bool GMutex_AreadyLockedAcquireInterface::CanAcquire() { return 1; }
 // FUNCTION: 0x00418130

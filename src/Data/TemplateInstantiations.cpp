@@ -13,6 +13,9 @@
 #include "SmartData/ExternalStorage.h"
 #include <stddef.h>
 #include "SmartData/ArrayMemberIteratorImpl.h"
+#include "ArmyInfo.h"
+#include "ItemRepository.h"
+#include "MapLocation.h"
 
 extern ECBase::ECString g_emptyString;
 class PRCInstalledContent;
@@ -48,17 +51,6 @@ namespace Convert
 void __cdecl Uint16ToString(unsigned short* value, void* outString);
 }
 
-namespace ECBase
-{
-class ArmyInfo
-{
-};
-}
-
-class ItemRepository
-{
-};
-
 inline void* operator new(unsigned int size, SmartData::UIntArray* c) throw()
 {
     SmartData::ArrayMemberIteratorImpl<SmartData::UIntArray>* p
@@ -66,13 +58,6 @@ inline void* operator new(unsigned int size, SmartData::UIntArray* c) throw()
     if (p)
         p->container = c;
     return p;
-}
-
-namespace ECBase
-{
-class MapLocation
-{
-};
 }
 
 // From src/Data/0x00403510_SmartData_Attribute_Attribute.cpp
@@ -655,14 +640,14 @@ void* SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData:
 // From src/Data/0x006FD4B0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x006FD4B0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<ECBase::ArmyInfo*>, SmartData::IndexedPointerMemberLookup,
+void* SmartData::Attribute<ECBase::ECDynArray<ArmyInfo*>, SmartData::IndexedPointerMemberLookup,
     SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::ArmyInfo*> > Impl;
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo*> > Impl;
     Impl* p = (Impl*)::operator new(0xc);
     if (p != 0) {
         new (p) Impl;
-        p->view = (ECBase::ECDynArray<ECBase::ArmyInfo*>*)((char*)this + 0xc);
+        p->view = (ECBase::ECDynArray<ArmyInfo*>*)((char*)this + 0xc);
         p->index = 0;
         return p;
     }
@@ -707,14 +692,14 @@ void* SmartData::Attribute<SmartData::UIntArray, SmartData::IndexedMemberLookup,
 // From src/Data/0x007C6CD0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007C6CD0
 template <>
-void* SmartData::Attribute<ECBase::ECDynArray<ECBase::MapLocation*>, SmartData::IndexedPointerMemberLookup,
+void* SmartData::Attribute<ECBase::ECDynArray<MapLocation*>, SmartData::IndexedPointerMemberLookup,
     SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ECBase::MapLocation*> > Impl;
+    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation*> > Impl;
     Impl* p = (Impl*)::operator new(sizeof(Impl));
     if (p != 0) {
         new (p) Impl;
-        p->view = (ECBase::ECDynArray<ECBase::MapLocation*>*)((char*)this + 0xc);
+        p->view = (ECBase::ECDynArray<MapLocation*>*)((char*)this + 0xc);
         p->index = 0;
         return p;
     }

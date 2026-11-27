@@ -20,6 +20,8 @@ UPInt GFxTextParagraph::GetLength() const
     return lenVar;
 }
 
+// FUNCTION: 0x00925160 std::garray<GFxStyledText::HTMLImageTagInfo>::resize_impl
+
 // FUNCTION: 0x00984F40 GFxStyledText::NewLineStr
 const char* (GFxStyledText::*EmitNewLineStr)() const = &GFxStyledText::NewLineStr;
 

@@ -1,5 +1,6 @@
 #include <intrin.h>
 #include <string.h>
+#include "CameraRig.h"
 #include "ErrorQueue.h"  // verified class header (tools/adopt.py)
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -131,12 +132,6 @@ struct FeslBuffer
 
     void FUN_00431710(int a, int b);
     void* Set(const char* text, char flag, int a, int b);
-};
-
-class CameraRig {
-public:
-    static bool __stdcall HasBehaviour(int a, int b);
-    bool IsPositionBlending();
 };
 
 namespace DirtySDK { void NetConnIdle(); }

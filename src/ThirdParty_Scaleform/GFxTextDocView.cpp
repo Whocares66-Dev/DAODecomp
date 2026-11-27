@@ -1157,6 +1157,9 @@ UPInt GFxTextDocView::GlyphPos2TextPos(UPInt glyphPosArg)
 
 // FUNCTION: 0x0092A910 GFxTextDocView::GetShadowDistance
 
+// FUNCTION: 0x0092A930 GFxTextDocView::GetShadowAlpha
+extern Float (GFxTextDocView::*const EmitGetShadowAlpha)() const = &GFxTextDocView::GetShadowAlpha;
+
 // FUNCTION: 0x0092A950 GFxTextDocView::SetVAlignment
 extern void (GFxTextDocView::*const EmitTextDocViewSetVAlignment)(GFxTextDocView::ViewVAlignment) = &GFxTextDocView::SetVAlignment;
 

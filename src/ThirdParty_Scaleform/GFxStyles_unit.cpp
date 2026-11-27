@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "GFxGradientImageResourceKey.h"
+#include "GFxGradientImageResourceCreator.h"
 #include "gfx/GRenderer.h"
 #include "gfx/GImage.h"
 
@@ -152,56 +154,6 @@ bool threadedLoadingArg)
 
     return resVar;
 }
-
-class GFxGradientImageResourceKey : public GFxResourceKey::KeyInterface
-{
-    public:
-    typedef GFxResourceKey::KeyHandle KeyHandle;
-
-    virtual void AddRef(KeyHandle hdataArg)
-    {
-        GASSERT(hdataArg); ((GFxGradientData*) hdataArg)->AddRef();
-    }
-    virtual void Release(KeyHandle hdataArg)
-    {
-        GASSERT(hdataArg); ((GFxGradientData*) hdataArg)->Release();
-    }
-
-    virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdataArg) const
-    {
-        GUNUSED(hdataArg);
-        return GFxResourceKey::Key_Gradient;
-    }
-
-    virtual size_t GetHashCode(KeyHandle hdataArg) const
-    {
-        GASSERT(hdataArg);
-        return ((GFxGradientData*) hdataArg)->GetHashCode();
-    }
-
-    virtual bool KeyEquals(KeyHandle hdataArg, const GFxResourceKey& otherArg)
-    {
-        if (this != otherArg.GetKeyInterface())
-        return 0;
-        return *((GFxGradientData*) hdataArg) == *((GFxGradientData*) otherArg.GetKeyData());
-    }
-};
-
-class GFxGradientImageResourceCreator : public GFxResourceData::DataInterface
-{
-
-    virtual bool CreateResource(GFxResourceData::DataHandle hdataArg, GFxResourceBindData *bindDataArg,
-    GFxLoadStates *lsArg) const
-    {
-        GFxGradientData *gdVar = (GFxGradientData*) hdataArg;
-        GASSERT(gdVar);
-        bindDataArg->pResource = *gdVar->CreateImageResource(lsArg->GetLib(),
-        lsArg->GetBindStates()->pGradientParams,
-        lsArg->GetBindStates()->pImageCreator,
-        lsArg->GetRenderConfig(), lsArg->GetLog(), lsArg->IsThreadedLoading());
-        return bindDataArg->pResource ? 1 : 0;
-    }
-};
 
 static GFxGradientImageResourceCreator static_inst_data;
 static GFxGradientImageResourceKey static_inst_key;
@@ -728,7 +680,7 @@ void GFxFillStyle::Read(GFxLoadProcess* pArg, GFxTagType tagTypeArg)
         pArg->LogParse("  gradients: numGradients = %d\n", numGradientsVar);
 
         if (Type == GFxFill_FocalPointGradient)
-        pGradientData->SetFocalRatio((float) (pArg->ReadS16()) / 256.0f);
+        pGradientData->SetFocalRatio(static_cast<SInt16>(pArg->ReadU16()) / 256.0f);
 
         GFxResourceId charIdVar = pArg->GetNextGradientId();
 

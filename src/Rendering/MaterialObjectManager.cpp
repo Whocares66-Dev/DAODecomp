@@ -1,7 +1,9 @@
 #include "Graphics/MaterialObjectManager.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
+#include "XMLParser2/IXMLParser.h"
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 typedef WStringMap<Handle> MaterialMap;
@@ -11,34 +13,10 @@ extern int DAT_00c3092c;
 extern int DAT_00AF046C;
 class Resource;
 
-class XMLParserBase
-{
-public:
-    virtual void dummy();
-    virtual void Parse();
-};
-
 namespace XMLParser2
 {
-XMLParserBase* CreateXMLParser(void*, unsigned);
-void DestroyXMLParser(XMLParserBase*);
-}
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-public:
-    virtual ~D3DGraphicsDriverManager();
-    virtual void AcquireGraphicsDriver();
-    virtual void ReleaseDriver();
-    virtual bool Initialize();
-    virtual void Shutdown();
-    virtual void vf14();
-    virtual void DestroyDriver();
-    virtual void* GetCurrentDriver();
-    static D3DGraphicsDriverManager* Get();
-};
+IXMLParser* __cdecl CreateXMLParser(void* buffer, unsigned int length);
+void __cdecl DestroyXMLParser(IXMLParser* parser);
 }
 
 namespace Graphics
@@ -129,9 +107,9 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString* name)
     ECBase::ECString name2(*name);
     Handle obj(0);
     if (res.resource) {
-        XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
+        XMLParser2::IXMLParser* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
         MaterialObjectBuilderXML2* builder = new MaterialObjectBuilderXML2(
-            (XMLParser2::IXMLParser*)parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
+            parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         parser->Parse();
         // SynchSafePointer<?>::operator=(T*) 0x00458420 (the +4 family)
         obj = (MaterialObject*)builder->TakeMaterialObject();

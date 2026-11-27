@@ -6,6 +6,7 @@
 #include "Quaternion.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/Morph.h"
 inline Graphics::IAnimatableNode::~IAnimatableNode() { }
 inline Physics::ISimulatableNode::~ISimulatableNode() { }
 template <> std::wstring& std::wstring::operator=(const std::wstring&);
@@ -89,15 +90,6 @@ public:
     virtual void vf4C(void* other);
 };
 
-class PhysicsScene
-{
-public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void* CreateActor(void*);
-    virtual void* CreateActor(void*, void*, bool);
-};
 namespace GraphicsStructures
 {
 class VSlots
@@ -146,9 +138,6 @@ public:
 }
 
 extern ECBase::ECString g_emptyString;
-struct StringMap {
-    void* FindOrDefault(void*);
-};
 struct MorphTmp {
     float x, y, z, w;
 };
@@ -522,9 +511,10 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(void* physicsScene)
     }
     if (blueprint->physicsDescription != 0) {
         unsigned char flags = ((OwnerSub*)((char*)owner + 8))->GetFlags();
-        PhysicsScene* scene = (PhysicsScene*)physicsScene;
+        Physics::PhysicsObject* scene = (Physics::PhysicsObject*)physicsScene;
         bool flag = (flags & 0x40) > 0;
-        void* actor = scene->CreateActor(blueprint->physicsDescription, GetName(), flag);
+        void* actor = scene->CreateActor((Physics::RigidBodyPrototype*)blueprint->physicsDescription,
+            *(const ECBase::ECString*)GetName(), flag);
         SetPhysicsActor(actor);
     }
 }
@@ -540,7 +530,8 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(void* physicsScene)
     }
     PhysicsDescription* description = blueprint->physicsDescription;
     if (description) {
-        void* actor = ((PhysicsScene*)physicsScene)->CreateActor(description->GetAddress_0x64());
+        void* actor = ((Physics::PhysicsObject*)physicsScene)->FindActorByLooseName(
+            *(const ECBase::ECString*)description->GetAddress_0x64());
         if (actor != 0) {
             SetPhysicsActor(actor);
             ((PhysicsActor*)actor)->vf4C(static_cast<Physics::ISimulatableNode*>(this));
@@ -806,7 +797,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(void* morph, int arg2, int mode)
     localRotation.w = bq->localRot[3];
 
     void* p = bq->GetAddress_0xC0();
-    p = ((StringMap*)((char*)morph + 0x24))->FindOrDefault(p);
+    p = ((Morph*)morph)->nodes.FindOrDefault(*(const std::wstring*)p);
 
     int m = mode;
     if (m < 0) {

@@ -21,6 +21,15 @@ extern const char* PTR_DAT_00B499E4[];
 extern GFxResourceHandle GFx_CreateImageFileResource(
     GFxLoadProcess*, GFxResourceId, const char*, const char*, UInt16, UInt16, UInt16);
 
+// Both executable tags share this inline virtual dispatcher.
+// FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
+#pragma inline_depth(0)
+void EmitRemoveObject2ExecuteState(GFxRemoveObject2* tag, GFxSprite* sprite)
+{
+    tag->GFxRemoveObject2::ExecuteState(sprite);
+}
+#pragma inline_depth()
+
 // FUNCTION: 0x009102F0
 void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess* load, const GFxTagInfo&)
 {

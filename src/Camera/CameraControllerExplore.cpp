@@ -500,6 +500,25 @@ static __forceinline void ScaleVector(Math::Vector4f& result, const Math::Vector
     result.z = v.z * scale;
 }
 
+// FUNCTION: 0x0076FD70
+void CameraControllerExplore::SyncZoomToScene()
+{
+    CameraControllerBase::SyncZoomToScene();
+    roomLevel = CCArea::IsCurrentAreaRoomLevel();
+    roofCutoffHeight = GetRoofCutoffHeight();
+    void* target = FindCreature(targetId);
+    if (target != 0) {
+        *(__m128*)&targetLastPosition = *(__m128*)((char*)target + 0x120);
+    }
+    // 0x0076F720 does not read ecx; this caller passes this there
+    typedef void* (__thiscall* ChunkManagerGetter)(CameraControllerExplore*);
+    EC::ChunkManager* cm = (EC::ChunkManager*)reinterpret_cast<ChunkManagerGetter>(&Camera::GetCurrentAreaChunkManager)(this);
+    if (cm != 0) {
+        viewer.active = true;
+        cm->SetViewer(&viewer);
+    }
+}
+
 // FUNCTION: 0x0076FDD0
 void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers* party)
 {

@@ -1,5 +1,4 @@
 #include <new>
-#include <stddef.h>
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
@@ -34,31 +33,27 @@ void ConstructInternedNameEntry(FxUnknown_00A09060::Entry* storage,
 }
 
 static __forceinline void AssignInternedName(FxUnknown_00A09060::Entry* destination,
-                                             const unsigned int* sourceLength)
+                                             const FxUnknown_00A09060::Entry* source)
 {
-    typedef FxUnknown_00A09060::Entry Entry;
-    const Entry* source = reinterpret_cast<const Entry*>(
-        reinterpret_cast<const char*>(sourceLength) - offsetof(Entry, text.buf.length));
     if (destination != source) {
         unsigned int capacity;
         char* data;
-        if (!*sourceLength) {
+        if (!source->text.buf.length) {
             capacity = 0;
             data = 0;
         } else {
-            capacity = *sourceLength + 1;
+            capacity = source->text.buf.length + 1;
             data = capacity == 0 ? 0 : static_cast<char*>(FxAlloc(capacity));
         }
-        memcpy(data, source->text.buf.data, *sourceLength);
-        unsigned int length = *sourceLength;
+        memcpy(data, source->text.buf.data, source->text.buf.length);
+        unsigned int length = source->text.buf.length;
         if (length)
             data[length] = 0;
         char* oldData = destination->text.buf.data;
         static_cast<char* volatile&>(destination->text.buf.data) = data;
         unsigned int oldCapacity = static_cast<volatile unsigned&>(destination->text.buf.size);
         destination->text.buf.size = capacity;
-        // The source is the entry immediately after the destination.
-        const_cast<unsigned*>(sourceLength)[-static_cast<int>(sizeof(Entry) / sizeof(unsigned))] = length;
+        static_cast<volatile unsigned&>(destination->text.buf.length) = length;
         FxFree(oldData, oldCapacity);
         destination->slot = source->slot;
     }
@@ -72,7 +67,7 @@ void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)
     if (current != data + count - 1) {
         const FxUnknown_00A09060::Entry* next = current;
         do {
-            AssignInternedName(current, &(next + 1)->text.buf.length);
+            AssignInternedName(current, next + 1);
             ++current;
             ++next;
         } while (current != data + count - 1);

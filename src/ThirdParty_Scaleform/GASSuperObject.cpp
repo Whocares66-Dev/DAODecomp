@@ -35,6 +35,8 @@ GASSuperObject::GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _th
 // FUNCTION: 0x00939D60 GASSuperObject::HasMember
 
 
+// FUNCTION: 0x00939D70 GASSuperObject::~GASSuperObject
+
 // From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
 // FUNCTION: 0x00981020
 void GASSuperObject::ResetAltProto()

@@ -234,6 +234,8 @@ static __forceinline void ScaleImageRow(Float (&row)[3], Float factor)
         row[i] *= factor;
 }
 
+// FUNCTION: 0x00922CB0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc> >::operator=
+
 // Broadcasts a queued text-field event using the remaining arguments.
 // FUNCTION: 0x00923640
 void FUN_00923640(const GASFnCall& fn)
@@ -389,6 +391,8 @@ void GFxEditTextCharacter::CreateCompositionString()
     }
 }
 
+// FUNCTION: 0x00925120 std::ghashset_entry<GFxString,GPtr<GFxTextImageDesc> >::clear
+
 // FUNCTION: 0x009267E0
 void GFxEditTextCharacter::SetInitialFormatsAsDefault()
 {
@@ -432,6 +436,19 @@ void GFxEditTextCharacter::RemoveIdImageDescAssoc(const char* id)
     }
 }
 
+// FUNCTION: 0x00927440
+void GFxEditTextCharacter::NotifyChanged()
+{
+    SetDirtyFlag();
+    if (!VariableName.IsEmpty())
+        UpdateVariable();
+
+    GASEnvironment* env = GetASEnvironment();
+    env->Push(GASValue(this));
+    GASAsBroadcaster::BroadcastMessage(env, this, env->CreateConstString("onChanged"), 1, env->GetTopIndex());
+    env->Drop1();
+}
+
 // FUNCTION: 0x009275A0
 void GFxEditTextCharacter::ReplaceText(const wchar_t* ptext, UPInt beginPos, UPInt endPos, UPInt textLen)
 {
@@ -440,6 +457,25 @@ void GFxEditTextCharacter::ReplaceText(const wchar_t* ptext, UPInt beginPos, UPI
         textLen = pDocument->ReplaceText(ptext, beginPos, endPos, textLen);
         pDocument->GetEditorKit()->SetCursorPos(beginPos + textLen, false);
         NotifyChanged();
+    }
+}
+
+// FUNCTION: 0x00927E00 std::ghash_set<GFxString,GPtr<GFxTextImageDesc> >::add
+
+// FUNCTION: 0x00927F90
+void GFxEditTextCharacter::TextDocumentListener::FUN_00927F90(GFxTextDocView&)
+{
+    GFxEditTextCharacter* field = reinterpret_cast<GFxEditTextCharacter*>(
+        reinterpret_cast<char*>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GASEnvironment* env = field->GetASEnvironment();
+    GFxMovieRoot::ActionEntry action;
+    action.SetAction(field, FUN_00923640, NULL);
+    if (!env->GetMovieRoot()->HasActionEntry(action))
+    {
+        GASValueArray args;
+        args.push_back(GASValue(env->CreateConstString("onScroller")));
+        args.push_back(GASValue(field));
+        env->GetMovieRoot()->InsertEmptyAction()->SetAction(field, FUN_00923640, &args);
     }
 }
 
@@ -1688,3 +1724,5 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment* envArg, const GASString& na
     }
     return GFxASCharacter::SetMember(envArg, nameArg, valArg, flagsArg);
 }
+
+// FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl

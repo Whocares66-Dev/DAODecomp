@@ -1,4 +1,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Graphics/IBaseObject.h"
+#include "GraphicsStructures/IObjectNodeMesh.h"
 #include <fstream>
 #include <intrin.h>
 #include "GraphicsStructures/Object.h"
@@ -143,6 +145,17 @@ void * GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x005725D0
+void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(void* objectIface, void* mesh)
+{
+    Graphics::IBaseObject* object = static_cast<Graphics::IBaseObject*>(objectIface);
+    IObjectNodeMesh* node = static_cast<IObjectNodeMesh*>(object->GetSingleMeshInterface());
+    if (node != 0) {
+        node->ReplaceMesh(mesh);
+        object->SetFlagBits(0x200);
+    }
 }
 
 // From src/Rendering/0x00573010_GraphicsStructures_GraphicsStructuresManager_GetUnitSphereDeviceMesh.cpp

@@ -18,6 +18,9 @@
 #include "CScriptEvent.h"
 #include "ObjectTimer.h"
 #include "GdaTables.h"
+#include "EffectList.h"
+#include "EffectMatcherVector.h"
+#include "EffectVectorStorage.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -145,6 +148,47 @@ void* EffectsManager::Get()
         return ai->effectsManager;
     }
     return 0;
+}
+
+// FUNCTION: 0x0079F7A0
+void EffectsManager::SelectTopEffectVisual(SEffectsHolder* holder, CGameEffect* effect, bool flag)
+{
+    EffectList* list = holder->GetEffectList();
+
+    if (list != 0) {
+        ECBase::ECDynArray<CGameEffect*> matches(0);
+        CGameEffect* found;
+        EffectMatcherVector filter(EffectMatcher::VfxIs, 0, true);
+        filter.PushBack(EffectMatcher(EffectMatcher::InvalidWordIs, 0, false));
+        if (effect && !flag) {
+            filter.PushBack(EffectMatcher(EffectMatcher::IdIs, effect->id, true));
+        }
+        list->CollectEffectsMatchingPattern(&matches, &filter);
+
+        found = 0;
+        int best = 0;
+        if (effect && flag) {
+            best = CCVisualEffect::GetRowPriority(effect->engineParams.GetInteger(2));
+        }
+
+        for (unsigned int i = 0; i < matches.size(); ++i) {
+            CGameEffect* row = matches[i];
+            if (row != 0) {
+                int pri = CCVisualEffect::GetRowPriority(row->engineParams.GetInteger(2));
+                if (pri > best) {
+                    found = row;
+                    best = pri;
+                }
+            }
+        }
+
+        if (found != 0) {
+            // The original passes the manager as the receiver of this call.
+            typedef void (__thiscall *ApplyRemoteMaterial)(VfxManager*, unsigned int);
+            ApplyRemoteMaterial apply = reinterpret_cast<ApplyRemoteMaterial>(&VfxManager::ApplyRemoteMaterial);
+            apply(VfxManager::Get(), found->vfxHandle);
+        }
+    }
 }
 
 // From src/Game/0x0079F910_EffectsManager_GetEffectFloatProduct.cpp

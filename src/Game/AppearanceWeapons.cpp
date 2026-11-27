@@ -4,10 +4,23 @@
 #include "TintBlock.h"
 
 bool __cdecl LoadWeaponAndApplyTint(void* animBase, void* a2, void* tint, int slot, void* a5, void* a6);
-bool AttachWeaponPart(AnimBaseWield* animation, CAppearance* appearance, unsigned char slot, unsigned char attachment);
 extern CRules* g_rules;
 namespace Items {
 ECBase::ECString __cdecl GetVariationModelName(int baseItem, int variation);
+}
+
+// FUNCTION: 0x006A1350
+bool AttachWeaponPart(AnimBaseWield* animation, CAppearance* appearance, unsigned char slot, unsigned char attachment)
+{
+    bool attached = false;
+    if (animation != 0 && (animation->flags & 2) != 0 && appearance != 0) {
+        unsigned char gender = appearance->gender;
+        unsigned short appearanceType = appearance->appearanceType;
+        unsigned int primaryItem = appearance->GetSlotBaseItem(0);
+        unsigned int slotItem = appearance->GetSlotBaseItem(slot);
+        attached = animation->AttachWeaponToNode(slot, attachment, appearanceType, gender, primaryItem, slotItem);
+    }
+    return attached;
 }
 
 // FUNCTION: 0x006A6940

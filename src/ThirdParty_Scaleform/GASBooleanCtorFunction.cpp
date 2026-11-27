@@ -2,6 +2,8 @@
 #include "gfx/GFxBoolean.h"
 #include "gfx/GFxAction.h"
 
+// FUNCTION: 0x00927150 std::ghash_set<enum GASBuiltinType,GPtr<GASObject> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject> > >
+
 // From src/ThirdParty_Scaleform/0x009B92F0_FUN_009B92F0.cpp
 // FUNCTION: 0x009B92F0
 void GASBooleanCtorFunction::GlobalCtor(const GASFnCall& fn)

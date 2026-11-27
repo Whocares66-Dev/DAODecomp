@@ -944,6 +944,8 @@ void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
     FreeList();
 }
 
+// FUNCTION: 0x0041B560 GAllocList::Add
+
 // FUNCTION: 0x0041B5C0
 void* GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg,
 int blocktypeArg, const char* filenameArg, int lineArg, const char *classnameArg)

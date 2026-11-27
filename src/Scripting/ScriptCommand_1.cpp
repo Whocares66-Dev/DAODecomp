@@ -27,6 +27,7 @@
 #include "Renderer/FrameBufferEffects.h" // verified class header (tools/adopt.py)
 #undef Refresh
 #include "EclipseGame.h"
+#include "OnlineFeatures.h"
 #include "CClientExoApp.h"
 #include "EC/WorldTimer.h" // verified class header (tools/adopt.py)
 #include "C2DASource.h" // verified class header (tools/adopt.py)
@@ -106,13 +107,6 @@ public:
 void ForScript_PreloadCharGen();
 
 extern Renderer::FrameBufferEffects* g_currentFrameBufferEffects;
-
-class OnlineFeatures
-{
-public:
-    unsigned char UnlockAchievementByName(ECBase::ECString* name);
-    unsigned char UnlockAchievementByIndex(unsigned int index);
-};
 
 class WorldTimer
 {
@@ -1395,7 +1389,7 @@ int ScriptCommand::UnlockAchievement(int id, int)
         if (g_pVirtualMachine->StackPopString(&name) == 0)
             return -639;
         if (EclipseGame::Get() != 0)
-            EclipseGame::Get()->GetOnlineFeatures()->UnlockAchievementByName(&name);
+            EclipseGame::Get()->GetOnlineFeatures()->UnlockAchievementByName(name);
     } else if (id == 0x268) {
         if (g_pVirtualMachine->StackPopInteger(&index) == 0)
             return -639;

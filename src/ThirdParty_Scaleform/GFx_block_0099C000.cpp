@@ -103,36 +103,6 @@ struct HashSetT {
     void* FUN_0099C900(HashKeyObj** key);
 };
 
-struct GASValue {
-    unsigned char type;
-    unsigned char b;
-    int pad4;
-    double d;
-    GASValue() : type(0), b(0) {}
-    void FUN_00983360();
-};
-
-struct GASMemberPair {
-    void* name;
-    GASValue* value;
-};
-
-struct GASObject {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual bool FindMember(void* a, void* b, GASValue* out);
-    char pad[4];
-    struct Table { void FUN_0099C9C0(GASMemberPair* p); } tbl;
-    bool Set(void* a, void* b, unsigned char flag);
-};
-
-// Looks up a member through virtual slot 7, then stores it in the table at +8.
-
 struct Node { virtual void f0(); virtual void f1(); virtual void f2(); virtual void f3(); virtual void f4(); virtual void f5(); virtual void f6(); virtual void f7(); virtual void f8(); virtual void f9(); virtual void f10(); virtual void f11(); virtual void f12(); virtual void f13(); virtual char* f14(); char pad[0x18]; unsigned unk1C; };
 struct Container { char pad[0xc]; Node* unkC; };
 struct Text { unsigned flags; int pad[2]; char text[1]; };

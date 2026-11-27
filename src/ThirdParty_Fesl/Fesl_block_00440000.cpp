@@ -1,7 +1,6 @@
 #include <intrin.h>
 #include <string.h>
 #include <new>
-#include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
 void __stdcall FUN_00437C20(int);
 
@@ -166,21 +165,6 @@ struct Owner { int unk[15]; int unk3C; Owner* FUN_0043C190(const Input*); };
 struct Tail { int unk[4]; char unk10; Tail* FUN_0043FD80(const Tail*); };
 struct Record { FeslStorage storage; int pad08[2]; Owner owner; Tail tail; Record* FUN_00440950(const Record*); };
 // Assignment: copies storage, owner data, and trailing fields from another record.
-
-namespace Graphics {
-
-}
-
-namespace Physics {
-class JointPrototype : public Graphics::IMemoryFootprint {
-public:
-    JointPrototype();
-    virtual void CreateJoint() = 0;
-    virtual void Clone() = 0;
-    virtual ~JointPrototype();
-    JointPrototype* ScalarDeletingDtor(unsigned flags);
-};
-}
 
 class FeslContext {
 public:

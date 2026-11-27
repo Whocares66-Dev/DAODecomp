@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxDrawingContext.h"
 
+// FUNCTION: 0x00947A50 std::garray<GFxPathPacker::Edge>::resize_impl
+
 // Clears both fill styles on the drawing context's path packer.
 // FUNCTION: 0x009DB770
 void GFxDrawingContext::SetNoFill()

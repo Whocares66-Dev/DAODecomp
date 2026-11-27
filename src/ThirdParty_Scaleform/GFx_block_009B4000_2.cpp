@@ -1,3 +1,4 @@
+#include "gfx/GMemory.h"
 #include <windows.h>
 #include <string.h>
 
@@ -13,7 +14,6 @@ struct Inner { char pad[0x23c]; Pool pool; };
 struct State { char* FUN_00983430(unsigned); char pad[4]; Value* value; char pad8[0x10]; Context* context; int count; };
 char* __fastcall FUN_00983430(State*, void*, unsigned);
 struct Number { double FUN_00983A20(Context*); };
-struct GMemory { static void __stdcall Free(void*); };
 __forceinline RefObj* Build(Inner* inner, Buffer* buffer, unsigned count) { Span span; span.count = count & 0x7fffffff; span.data = buffer->data; return inner->pool.FUN_009803E0(span); }
 // Converts the arguments to integers and stores the resulting object.
 

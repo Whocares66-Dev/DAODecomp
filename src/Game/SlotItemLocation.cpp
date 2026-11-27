@@ -3,6 +3,7 @@
 #include "CCItem.h"
 #include "Math/Vector3.h"
 #include "SlotItemIteratorImpl.h"
+#include "dao_vc8_intrin.h"
 
 typedef Map<unsigned int, CCItem*> SlotMap;
 typedef SlotMap::Tree SlotEntries;
@@ -163,6 +164,23 @@ found:
     static_cast<volatile ItemLocationKey*>(out)->field14 = -1;
     static_cast<volatile ItemLocationKey*>(out)->field10 = -1;
     return out;
+}
+
+#pragma intrinsic(_ReadBarrier)
+
+// FUNCTION: 0x007F5170
+CCItem* SlotItemLocation::GetItemAtLocation(const ItemLocationKey& location)
+{
+    const unsigned int& slot = location.slot;
+    SlotMap* map = &slots;
+    unsigned int count = map->entries.size();
+    // Read the map size before reading the requested slot.
+    _ReadBarrier();
+    if (slot < count) {
+        CCItem** item = &map->FindValue(slot);
+        return *item;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x007F51A0

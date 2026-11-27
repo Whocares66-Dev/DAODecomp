@@ -301,6 +301,13 @@ void Graphics::MaterialObject::SetMatrixParameter(void* name, void* matrix)
     matrixDefaults.entries[id] = value;
 }
 
+// FUNCTION: 0x005010F0 Map<unsigned int,Math::VectorUA4f>::Map
+template<> __declspec(dllexport) __declspec(noinline)
+Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f value)
+    : defaultValue(&value)
+{
+}
+
 // FUNCTION: 0x00501540
 void Graphics::MaterialObject::SetMaterial(const ECBase::ECString& name)
 {

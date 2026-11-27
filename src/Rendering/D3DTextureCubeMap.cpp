@@ -1,3 +1,4 @@
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "Graphics/MemoryFootprintTally.h"
@@ -13,14 +14,6 @@ typedef void* (__thiscall *ManagerVfn)(void* self);
 typedef void (__stdcall *LockFace5Fn)(void* self, unsigned, unsigned, unsigned, unsigned);
 
 typedef void (__stdcall *LockFace6Fn)(void* self, unsigned, unsigned, unsigned, unsigned, unsigned);
-
-namespace D3DDriver {
-class D3DGraphicsDriverManager {
-public:
-    static D3DGraphicsDriverManager* Get();
-
-};
-}
 
 namespace D3DDriver {
 void* GetScratchTexture(int w, int h, unsigned format, unsigned usage);

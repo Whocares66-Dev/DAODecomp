@@ -4,7 +4,9 @@
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Map.h"
+#include "DefaultSet.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECStaticArray.h"
 #include "Math/Float4.h"
 #include <map>
 #include "Math/VectorUA4f.h"
@@ -31,15 +33,6 @@ template<class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::Ins
     }
     this->insert(std::pair<K, V>(key, value));
 }
-
-class Core {
-public:
-    int pad0[1];
-    int begin;
-    int end;
-    void FUN_004571A0(unsigned int n);
-    template<class T> void VectorReserveIfLarger(unsigned int size);
-};
 
 // ECDynArray<OnlineRec84>::GetCount: VC8's size() out of line, one COMDAT per element type (as <AddInItem> 0x00479930).
 
@@ -76,25 +69,6 @@ template<class T> bool ECBase::ECList<T>::Contains(void* value)
 }
 
 struct Elem8 { int a; int b; Elem8() : a(0), b(0) {} };
-
-template<class T> class DefaultSet {
-public:
- typedef typename std::set<T>::iterator Iterator;
- struct Cursor { Iterator first; bool second; };
- std::set<T> tree;
- T* defaultValue;
- const T& Begin(Cursor* out);
-};
-
-namespace ECBase {
-template <class T>
-struct ECStaticArray {
-    T* data;
-    unsigned int count;
-    static T s_default;
-    void* At(unsigned int index);
-};
-}
 
 // From src/Core/0x00462920_General_SafePointer_Reset.cpp
 // FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
@@ -146,20 +120,12 @@ template void __cdecl ECBase::ECHashMap<unsigned int, SmartData::IAttribute*, EC
 
 // From src/Core/0x004572A0_Core_VectorReserveIfLarger.cpp
 // FUNCTION: 0x004572A0
-template<class T> void Core::VectorReserveIfLarger(unsigned int size)
+template<> void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int size)
 {
-    int count;
-    if (this->begin == 0) {
-        count = 0;
-    } else {
-        count = (this->end - this->begin) >> 2;
-    }
-    if (size > count) {
-        this->FUN_004571A0(size);
+    if (size > this->size()) {
+        this->reserve(size);
     }
 }
-
-template void Core::VectorReserveIfLarger<unsigned int>(unsigned int);
 
 // From src/Core/0x00474F30_ECBase_ECDynArray_GetCount.cpp
 // FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount
@@ -182,18 +148,14 @@ template bool ECBase::ECList<CooldownEntry*>::Contains(void*);
 template void ECBase::ECDynArray<Elem8>::Clear(bool release);
 
 // From src/Core/0x006AD480_DefaultSet_Begin.cpp
-// FUNCTION: 0x006AD480
- template<class T> const T& DefaultSet<T>::Begin(Cursor* out) {
- if (tree.empty()) { out->second=false; return *defaultValue; }
- out->first=tree.begin(); out->second=true; return *out->first;
-}
-template class DefaultSet<int>;
+// FUNCTION: 0x006AD480 DefaultSet::Begin
+template const int& DefaultSet<int>::Begin(Iterator& i);
 
 // From src/Core/0x0074BF90_ECBase_ECStaticArray_At.cpp
 // FUNCTION: 0x0074BF90
-void* ECBase::ECStaticArray<Math::Vector4f>::At(unsigned int index)
+Math::Vector4f* ECBase::ECStaticArray<Math::Vector4f>::At(unsigned int index)
 {
     if (index >= count)
         return &s_default;
-    return data + index;
+    return static_cast<Math::Vector4f*>(data) + index;
 }

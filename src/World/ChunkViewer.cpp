@@ -16,3 +16,9 @@ void EC::ChunkViewer::DecideRoomState(void* layout, void* room, void* outState)
     }
     *static_cast<int*>(outState) = 0;
 }
+
+// FUNCTION: 0x005D3F00
+EC::ChunkViewer::ChunkViewer(unsigned int id) : decider((void*)id), position(0.0f, 0.0f, 0.0f)
+{
+    active = false;
+}

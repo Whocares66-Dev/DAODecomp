@@ -71,6 +71,8 @@ void* GFxDataAllocator::AllocIndividual(size_t bytesArg)
     return (blockVar + 1);
 }
 
+// FUNCTION: 0x0091C570 GFxMovieDataDef::LoadTaskData::LoadTaskData
+
 // FUNCTION: 0x0091D2D0
 GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg,
 MovieDataType mtypeArg, const char *urlArg)

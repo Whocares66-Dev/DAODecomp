@@ -1,7 +1,23 @@
+#include "GameModeController.h"
+#include "CGameObjectArray.h"
+#include "EquipSlotKey.h"
+#include "CCItem.h"
+#include "CScriptEvent.h"
+#include "GraphicsStructures/Array.h"
+#include "Equipment.h"
+#include "ItemLocation.h"
+#include "WorldMap.h"
+#include "Journal.h"
+#include "CCParty.h"
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "TutorialControl.h"
+#include "CCCreatureStats.h"
+#include "CCArea.h"
+#include "ArmyControl.h"
 #include "ScriptVariableTable.h"
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
-#include "Stub.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"  // verified class header (tools/adopt.py)
 #include "CClientExoApp.h"
@@ -17,88 +33,10 @@
 #include <math.h>
 #include "ScriptArray.h"
 
-// The VM uses the game's out-of-line default constructor and assignment.
-class LocalString {
-    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-public:
-    void FUN_004C0D90();
-    __forceinline LocalString() { FUN_004C0D90(); }
-    __forceinline ~LocalString() { value()->~ECString(); }
-    __forceinline ECBase::ECString* value() { return reinterpret_cast<ECBase::ECString*>(storage); }
-    ECBase::ECString& FUN_004C2AB0(const ECBase::ECString&);
-};
-#pragma comment(linker, "/alternatename:?FUN_004C0D90@LocalString@@QAEXXZ=??0wstring@std@@QAE@XZ")
-#pragma comment(linker, "/alternatename:?FUN_004C2AB0@LocalString@@QAEAAVwstring@std@@ABV23@@Z=??4wstring@std@@QAEAAV01@ABV01@@Z")
-
-
-class GameObject {
-public:
-    virtual int vf00();
-    virtual int vf04();
-    virtual int vf08();
-    virtual int vf0C();
-    virtual int vf10();
-    virtual int vf14();
-    virtual int vf18();
-    virtual int vf1C();
-    int pad[4];
-    char type;
-};
-
 struct __declspec(align(16)) VectorStorage {
     Vector3f value;
     VectorStorage() {}
     __forceinline VectorStorage& operator=(const VectorStorage& other) { *(__m128*)this = *(__m128*)&other; return *this; }
-};
-
-
-class CDataArrays {
-public:
-    virtual ~CDataArrays();
-    char pad0[0x14];
-    int* vectors;
-    int pad1[2];
-    int objectId;
-    Vector3* GetVector(unsigned int index);
-};
-
-
-
-class CCObject {
-public:
-    char pad0[0x254];
-    unsigned int areaId;
-};
-
-__declspec(align(16)) struct Vec4f {
-    float x, y, z, w;
-};
-
-struct EngineStructure {
-    int pad0[4];
-    Vec4f loc;
-    ~EngineStructure();
-};
-
-class CCParty {
-public:
-    int ForScript_GetFollowerApproval(int);
-};
-
-class TutorialControl {
-public:
-    void ForScript_BeginTrainingStep(int a, int b, int c);
-};
-
-class Journal {
-public:
-    bool IsInPlotGroups(void* resref);
-    unsigned char RemovePlot(void* plotResRef);
-};
-
-class CCCreature {
-public:
-    void ForScript_SetSoundSet(ECBase::ECString& s, int flag);
 };
 
 template<> std::basic_string<wchar_t>::basic_string();
@@ -110,75 +48,10 @@ public:
     void BeginScriptTargeting(int a0, float a1, float a2, int a3, int a4, int a5, std::wstring a6);
 };
 
-class GameModeController {
-public:
-    char pad0[0x58];
-    GameModeExplore** modes;
-    int GetGameMode();
-};
-
-class WorldMap {
-public:
-    void ForScript_SetWorldMapPrimary(void* obj);
-};
-
-class CCItem {
-public:
-    void SetIndestructible(bool value);
-};
-
-class ArmyControl {
-public:
-    void ForScript_SetPlotActionsEnabled(bool enabled);
-};
-
 extern bool DAT_00B59409;
 extern int DAT_00B5940C;
 
-class EquipSlotKey {
-public:
-    int pad[6];
-    EquipSlotKey(int* pair);
-};
-
-
-class Item {
-public:
-    int pad0;
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
-    char pad1[0x5d0 - 4 - sizeof(SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>)];
-    Stub stub;
-};
-
-class ItemLocation {
-public:
-    Item* GetItemAt(EquipSlotKey* key);
-};
-
-class ObjBody {
-public:
-    char pad[0xbe0];
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> attr;
-};
-
-class CGameObjectArray {
-public:
-    bool GetGameObject(unsigned int id, int* out);
-};
-
-class CCCreatureStats {
-public:
-    int ForScript_GetBackgroundDefaultsIndex();
-};
 extern CClientExoApp* g_clientExoApp;
-
-class CCArea {
-public:
-    ScriptArray::ObjectArray* GetTeam(int teamId, int teamType);
-};
-
-
-
 
 extern int g_invalidTeamId;
 
@@ -187,35 +60,35 @@ extern int g_invalidTeamId;
 int ScriptCommand::GETLOCALSTRING(int, int)
 {
     unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    LocalString args;
-    LocalString result;
+    ECBase::ECString args;
+    ECBase::ECString result;
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    if (g_pVirtualMachine->StackPopString(args.value()) == 0)
+    if (g_pVirtualMachine->StackPopString(&args) == 0)
         return -639;
-    GameObject* go = (GameObject*)g_clientExoApp->GetGameObjectById(obj);
+    CGameObject* go = g_clientExoApp->GetGameObjectById(obj);
     if (go != 0) {
         ScriptVariableTable* sb;
-        if (go->type == 4) {
-            int base = go->vf08();
-            sb = (ScriptVariableTable*)(base + 0x260);
-        } else if (go->type == 3) {
-            int base = go->vf1C();
-            sb = (ScriptVariableTable*)(base + 0x394);
+        if (go->objectType == 4) {
+            CCArea* area = reinterpret_cast<CCArea*>(go->vf08());
+            sb = &area->variableTable;
+        } else if (go->objectType == 3) {
+            CCModule* module = reinterpret_cast<CCModule*>(go->vf1C());
+            sb = &module->variableTable;
         } else {
             if (go->vf18() == 0)
                 goto done;
-            int base = go->vf18();
-            sb = (ScriptVariableTable*)(base + 0x2e0);
+            CCObject* object = reinterpret_cast<CCObject*>(go->vf18());
+            sb = &object->scriptVariables;
         }
         if (sb != 0) {
-            reinterpret_cast<ScriptVariableKey*>(keyStorage)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), args.value(), 1);
-            result.FUN_004C2AB0(sb->ForScript_GetLocalString((const ScriptVariableKey *)keyStorage));
+            reinterpret_cast<ScriptVariableKey*>(keyStorage)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &args, 1);
+            result = sb->ForScript_GetLocalString(reinterpret_cast<const ScriptVariableKey*>(keyStorage));
         }
     }
 done:
-    if (g_pVirtualMachine->StackPushString(result.value()) == 0)
+    if (g_pVirtualMachine->StackPushString(&result) == 0)
         return -638;
     return 0;
 }
@@ -224,7 +97,7 @@ done:
 // FUNCTION: 0x00658470
 int ScriptCommand::GETEVENTLOCATION(int, int)
 {
-    CDataArrays* arr;
+    CScriptEvent* arr;
     if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
         return -639;
     int idx;
@@ -232,13 +105,13 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
         return -639;
     VectorStorage pos;
 
-    int* vecs = arr->vectors;
+    GraphicsStructures::Array<Math::Vector4f>* vecs = arr->vectors;
     if (vecs != 0) {
-        int count = vecs[1];
+        int count = vecs->size;
         if (count > idx)
             *(__m128*)&pos = *(__m128*)arr->GetVector(idx);
     }
-    unsigned int id = arr->objectId;
+    unsigned int id = arr->creator;
     unsigned int objVal = 0;
     CCObject* obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
@@ -251,8 +124,7 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
         return -638;
     if (arr != 0)
         delete arr;
-    reinterpret_cast<Stub*>(loc)->NoOp();
-    operator delete(loc);
+    delete loc;
     return 0;
 }
 
@@ -260,16 +132,16 @@ int ScriptCommand::GETEVENTLOCATION(int, int)
 // FUNCTION: 0x0065B6F0
 int ScriptCommand::SETLOCATIONFACING(int, int)
 {
-    EngineStructure* obj = 0;
+    CScriptLocation* obj = 0;
     float angle;
-    Vec4f v;
+    Math::Vector4f v;
     if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
         return -639;
     Vector3::FromAngle(&v.x, angle);
     v.y = (float)((double)v.y * -1.0);
-    *(__m128*)&obj->loc = *(__m128*)&v;
+    obj->orientation.simd = v.v;
     if (g_pVirtualMachine->StackPushEngineStructure(1, obj) == 0)
         return -638;
     if (obj != 0)
@@ -323,7 +195,7 @@ int ScriptCommand::REMOVEQUEST(int, int)
     Journal* j = g_clientExoApp->GetJournal();
     if (j != 0) {
         if (!j->IsInPlotGroups(&s))
-            j->RemovePlot(&s);
+            j->RemovePlot(s);
     }
     return 0;
 }
@@ -340,7 +212,7 @@ int ScriptCommand::SETSOUNDSET(int, int)
         return -639;
     CCCreature* c = g_clientExoApp->GetCreatureById(obj);
     if (c != 0)
-        c->ForScript_SetSoundSet(s, 1);
+        c->ForScript_SetSoundSet(&s, 1);
     return 0;
 }
 
@@ -372,11 +244,11 @@ int ScriptCommand::REQUESTTARGET(int, int argc)
     int gm = g_clientExoApp->gameModeController->GetGameMode();
     if (gm == 0) {
         GameModeController* controller = g_clientExoApp->gameModeController;
-        GameModeExplore* ex = controller->modes[0];
+        GameModeExplore* ex = reinterpret_cast<GameModeExplore*>(controller->modes[0]);
         ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
     } else if (gm == 1) {
-        GameModeExplore** modes = g_clientExoApp->gameModeController->modes;
-        GameModeExplore* ex = modes[1];
+        GameMode** modes = g_clientExoApp->gameModeController->modes;
+        GameModeExplore* ex = reinterpret_cast<GameModeExplore*>(modes[1]);
         ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
     }
     return 0;
@@ -386,8 +258,8 @@ int ScriptCommand::REQUESTTARGET(int, int argc)
 // FUNCTION: 0x00664F50
 int ScriptCommand::SETWORLDMAPPRIMARY(int, int)
 {
-    void* obj;
-    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
     WorldMap* wm = g_clientExoApp->GetWorldMap();
     if (wm != 0)
@@ -447,29 +319,29 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
     if (ok != DAT_00B59409)
         goto end;
     {
-        ObjBody* body = (ObjBody*)v.gameObj->GetCreature();
+        CCCreature* body = v.gameObj->GetCreature();
         if (body == 0)
             goto end;
-        if (body->attr.Get() == 0)
+        if (body->equipment.Get() == 0)
             goto end;
-        Item* item = 0;
+        CCItem* item = 0;
         if (v.type == 0) {
             v.pair[0] = 0xd;
             v.pair[1] = defaultSlot;
             EquipSlotKey key1(v.pair);
-            item = ((ItemLocation*)body->attr.Get())->GetItemAt(&key1);
+            item = body->equipment.Get()->GetItemAt(reinterpret_cast<const ItemLocationKey&>(key1));
         }
         if (item == 0) {
             v.pair[0] = v.type;
             v.pair[1] = v.slot;
             EquipSlotKey key2(v.pair);
-            item = ((ItemLocation*)body->attr.Get())->GetItemAt(&key2);
+            item = body->equipment.Get()->GetItemAt(reinterpret_cast<const ItemLocationKey&>(key2));
             if (item == 0)
                 goto end;
         }
-        if (item->stub.GetByte_0xC() != 0)
+        if (item->defaultAmmo.Get() != 0)
             goto end;
-        result = (int)item->attr.Get();
+        result = item->CGameObject_data.Get();
     }
 end:
     return g_pVirtualMachine->StackPushObject(result) ? 0 : -638;
@@ -483,10 +355,9 @@ int ScriptCommand::BACKGROUNDDEFAULTSINDEX(int, int)
     int obj = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return -639;
-    char* creature = (char*)g_clientExoApp->GetCreatureById(obj);
+    CCCreature* creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0) {
-        SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>* attr = (SmartData::Attribute<void*, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>*)(creature + 0x7c4);
-        CCCreatureStats* stats = (CCCreatureStats*)attr->Get();
+        CCCreatureStats* stats = creature->stats.Get();
         if (stats != 0)
             value = stats->ForScript_GetBackgroundDefaultsIndex();
     }
@@ -515,7 +386,7 @@ int ScriptCommand::GETTEAM(int, int argc)
         if (m) {
             CCArea* area = m->CurrentArea();
             if (area) {
-                ScriptArray::ObjectArray* members = area->GetTeam(team, teamType);
+                ScriptArray::ObjectArray* members = static_cast<ScriptArray::ObjectArray*>(area->GetTeam(team, teamType));
                 if (members)
                     param = new ScriptArray(members);
             }

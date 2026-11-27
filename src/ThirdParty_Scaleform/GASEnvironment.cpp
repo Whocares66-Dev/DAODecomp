@@ -20,6 +20,8 @@ extern GASString (GASEnvironment::*const MakeActionString)(const GFxString&) con
 // FUNCTION: 0x00922FA0 GASEnvironment::GetTopIndex
 extern int (GASEnvironment::*const EmitEnvironmentGetTopIndex)() const = &GASEnvironment::GetTopIndex;
 
+// FUNCTION: 0x00924480 std::ghashset_entry<GASString,GASValue,GASStringHashFunctor>::clear
+
 // FUNCTION: 0x0092A6A0 GASEnvironment::CreateString
 extern GASString (GASEnvironment::*const MakeActionStringFromBytes)(const char*) const =
     &GASEnvironment::CreateString;
@@ -154,6 +156,8 @@ GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
     return 0;
 }
 
+// FUNCTION: 0x00933BA0 std::ghash_set<RecursionDescr>::clear
+
 // FUNCTION: 0x00935650
 GFxASCharacter* GASEnvironment::FindTargetByValue(const GASValue& value)
 {
@@ -164,6 +168,12 @@ GFxASCharacter* GASEnvironment::FindTargetByValue(const GASValue& value)
     LogScriptError("Error: Invalid movie clip path; neither string nor object\n");
     return 0;
 }
+
+// FUNCTION: 0x009358D0 std::ghash_set<RecursionDescr>::find_index_core
+
+// FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
+
+// FUNCTION: 0x00936650 std::ghash_set<GASValue>::set_raw_capacity
 
 // FUNCTION: 0x00936EC0 GASEnvironment::Push<int>
 template void GASEnvironment::Push<int>(const int&);
@@ -479,6 +489,8 @@ const GTL::garray<GASWithStackEntry>* withStackArg)
     GASSERT(Target);
     Target->SetMember(this, varnameArg, valArg);
 }
+
+// FUNCTION: 0x00939BB0 GASStringHash<GASValue>::set_CaseCheck
 
 // FUNCTION: 0x0093A830
 void GASEnvironment::AddLocal(const GASString& name, const GASValue& value)

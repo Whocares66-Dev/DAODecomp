@@ -46,6 +46,17 @@ unsigned int __cdecl DefineMapLocationStruct(void*);
 unsigned int __cdecl DefineMapTravelPointStruct(void*);
 }
 
+// The library names this MapObject::VectorAtOrEmpty; it is the array's out-of-line At for MapTrail elements.
+// FUNCTION: 0x007C5510
+template <> void* ECBase::ECDynArray<MapTrail>::At(unsigned int index)
+{
+    if (index < this->size()) {
+        if (!(index < this->size())) _invalid_parameter_noinfo();
+        return RawFirst() + index;
+    }
+    return &VectorAtOrEmpty<MapTrail>::s_empty;
+}
+
 // FUNCTION: 0x007C5D60
 bool MapObject::SetPlayerLocationByArea(const ECBase::ECString& areaTag)
 {

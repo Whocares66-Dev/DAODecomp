@@ -41,6 +41,15 @@ bool ListItemLocation::SameKey(const ItemLocationKey& a, const ItemLocationKey& 
     return a.index == b.index;
 }
 
+// FUNCTION: 0x007CA6C0
+ItemLocationKey ListItemLocation::PositionToLocation(void* position)
+{
+    const Vector3& point = *static_cast<const Vector3*>(position);
+    unsigned int x = static_cast<unsigned int>(point.x);
+    unsigned int y = static_cast<unsigned int>(point.y);
+    return ItemLocationKey(ItemLocationKeyHead(x, y));
+}
+
 // FUNCTION: 0x007CA730
 void* ListItemLocation::LocationToPosition(void* outPosition, void* location)
 {

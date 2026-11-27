@@ -1,8 +1,8 @@
 #include <string.h>
 
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
+#include "EclipsePrivate/CategoryData.h"
 #include "ECResMan/ResMan.h"
-#include <map>
 
 // These VC8 instantiations are called out of line in the executable (the array at +0x14C is an ECDynArray<void*>).
 extern template __declspec(noinline) std::vector<void*>::vector(std::vector<void*>::size_type);
@@ -17,43 +17,6 @@ __forceinline void Normalize(ECBase::ECString& path, const ECBase::ECString& fro
 
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup* group, unsigned int* positionMs);
 extern FMOD::EventSystem* g_fmodEventSystem;
-extern "C" __declspec(noinline) void _invalid_parameter_noinfo();
-
-
-
-struct CategoryData {
-    char pad0[0x20];
-    float volume;
-    char pad1[4];
-    float pitch;
-};
-
-struct CategoryNode {
-    char pad0[0x28];
-    CategoryData* data;
-};
-
-struct CategoryHead {
-    int pad0;
-    CategoryNode* end;
-};
-
-struct CategoryIterator {
- CategoryHead* head;
- CategoryNode* iter;
- __forceinline CategoryNode* operator->() const {
- if (!head) _invalid_parameter_noinfo();
- if (iter == head->end) _invalid_parameter_noinfo();
- return iter;
- }
-};
-
-struct FindResult { CategoryIterator it; unsigned char found; };
-template<class V> struct WStringMap : std::map<std::wstring, V> {
-    FindResult Find(const ECBase::ECString& key);
-};
-extern WStringMap<CategoryData*> g_audioCategoryTable;
-
 extern ECBase::ECString g_emptyString;
 
 #include <stddef.h>
@@ -669,15 +632,11 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECStri
 void EclipsePrivate::CMusicThemeContent_FMOD::UpdateVolumeAndPitch(float param_1)
 {
     unk110 = 1.0f;
-    FindResult res = g_audioCategoryTable.Find(L"music");
+    WStringMap<CategoryData*>::FindResult res = g_audioCategoryTable.Find(L"music");
     if (res.found) {
-        CategoryHead* head = (CategoryHead* volatile&)res.it.head;
-        if (!head) _invalid_parameter_noinfo();
-        CategoryNode* iter = (CategoryNode* volatile&)res.it.iter;
-        if (iter == head->end) _invalid_parameter_noinfo();
-        CategoryData* data = iter->data;
-        unk110 = data->volume;
-        unk118 = data->pitch;
+        CategoryData* data = res.it->second;
+        unk110 = data->duckVolume;
+        unk118 = data->duckPitch;
     }
     SetVolume(unk114);
     SetPitch(unk11C);

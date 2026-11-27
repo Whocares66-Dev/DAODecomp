@@ -49,12 +49,7 @@ struct IdMatchers : public EffectMatcherVector {
     }
 };
 
-class AIMaster {
-public:
-    int pad0[0x68 / 4];
-    EffectsManager* effectsManager;
-
-};
+#include "AIMaster.h"
 
 #include "CClientExoApp.h"
 

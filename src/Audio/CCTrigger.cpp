@@ -2,6 +2,7 @@
 #include "CCSoundObject.h"
 #include "CCTriggerAudioVolume.h"
 #include "CClientExoApp.h"
+#include "CResGFF.h"
 #include "Gff4/Template.h"
 #include "CCTriggerAudioReverb.h"
 #include "ECBase/ECString.h"
@@ -9,13 +10,6 @@
 
 extern unsigned int DAT_00c34aa0;
 extern unsigned int DAT_00C34AA0[];
-
-class CResGFF
-{
-public:
-    ECBase::ECString ReadFieldCExoString(void* structRef, const char* label, int* success, const ECBase::ECString& def);
-    int ReadFieldINT(void* structRef, const char* label, int* success, int defaultValue);
-};
 
 namespace Gff4
 {
@@ -92,9 +86,9 @@ int CCTriggerAudioReverb::ReadFields(CResGFF* gff, unsigned int* gffStruct, unsi
 {
     int success;
     {
-        this->reverbString = ((CResGFF*)gff)->ReadFieldCExoString(gffStruct, "ReverbPreset", &success, L"");
+        this->reverbString = gff->ReadFieldCExoString(gffStruct, "ReverbPreset", &success, L"");
     }
-    this->priority = ((CResGFF*)gff)->ReadFieldINT(gffStruct, "Priority", &success, 0);
+    this->priority = gff->ReadFieldINT(gffStruct, "Priority", &success, 0);
     return CCTrigger::ReadFields(gff, gffStruct, mode);
 }
 

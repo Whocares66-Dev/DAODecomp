@@ -72,6 +72,26 @@ EffectList::EffectList()
     EffectArray(this).Effects::ECDynArray(0);
 }
 
+namespace {
+// The array lives in EffectList's storage and must be destroyed if effect deletion unwinds.
+struct EffectArrayCleanup {
+    EffectList* list;
+
+    __forceinline ~EffectArrayCleanup()
+    {
+        typedef ECBase::ECDynArray<CGameEffect*> Array;
+        EffectArray(list).~Array();
+    }
+};
+}
+
+// FUNCTION: 0x00A648A0
+EffectList::~EffectList()
+{
+    EffectArrayCleanup cleanup = { this };
+    EffectArray(this).DeleteAllVirtual(0);
+}
+
 // FUNCTION: 0x00A64900
 void EffectList::AddEffect(CGameEffect* effect)
 {

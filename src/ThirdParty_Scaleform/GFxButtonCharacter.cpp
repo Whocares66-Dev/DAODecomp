@@ -7,6 +7,13 @@
 #include "gfx/GFxMovieDef.h"
 
 // Returns pASButtonObj at +0xB8 (GFxButtonCharacter vftable slot 53, GetASObject).
+// Returns pDef at +0x98 (GFxButtonCharacter/GFxEditTextCharacter/GFxSprite vftable slot 17).
+// FUNCTION: 0x0042F980
+GFxCharacterDef* GFxButtonCharacter::GetCharacterDef() const
+{
+    return pDef;
+}
+
 // FUNCTION: 0x0042F9C0
 GASObject* GFxButtonCharacter::GetASObject()
 {

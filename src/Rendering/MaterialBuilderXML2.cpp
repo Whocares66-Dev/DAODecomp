@@ -1,5 +1,7 @@
 // The material builder's source file (0x00508D50..0x0050D8F0): MaterialBuilderXML2 and its element builders (the
 // Temp classes), in the exe's order. Their functions are interleaved in the exe, so they were one translation unit.
+#include "Renderer/FrameBufferEffect.h"
+#include "Graphics/TemplateShaderParamRef.h"
 #include <wchar.h>
 #include "Math/Vector4f.h"
 #include "ECBase/ECString.h"
@@ -82,11 +84,6 @@ namespace Renderer {
 void* __cdecl FindFrameBufferEffect(void* name);
 void __cdecl ProcessFBEffectRequests();
 void __cdecl QueueFBEffectRequest(void* owner, void* file, void* effect);
-class FrameBufferEffect {
-public:
-    void* FindResource(void* name);
-    void SetEnabled(bool enabled);
-};
 }
 
 namespace Graphics {
@@ -104,10 +101,6 @@ public:
     virtual void vf24();
     virtual void vf28();
     virtual void vf2C(void* v);
-};
-template<class T> class TemplateShaderParamRef {
-public:
-    static void* Create(const void* name);
 };
 }
 

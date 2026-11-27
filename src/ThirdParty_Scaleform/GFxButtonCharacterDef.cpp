@@ -107,6 +107,8 @@ void GFxButtonAction::Read(GFxStream* stream, GFxTagType tagType)
 
 // FUNCTION: 0x0096F930 std::garray<GFxButtonAction>::resize_impl
 
+// FUNCTION: 0x0096FA10 GFxButtonCharacterDef::GFxButtonSoundDef::~GFxButtonSoundDef
+
 // FUNCTION: 0x0096FAC0
 void GFxButtonCharacterDef::Read(GFxLoadProcess* p, GFxTagType tagType)
 {

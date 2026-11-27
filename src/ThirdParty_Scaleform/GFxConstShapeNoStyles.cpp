@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShape.h"
 #include "gfx/GFxConstShapeNoStyles.h"
+#include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFile.h"
 #include "gfx/GFxLog.h"
 #include "gfx/GFxStream.h"
@@ -145,6 +146,10 @@ void GFxConstShapeNoStyles::vf18(UInt* shapes, UInt* paths) const
 {
     GFxSwfPathData::GetShapeAndPathCounts(pPaths, shapes, paths);
 }
+
+// FUNCTION: 0x009478A0 std::garray<GFxFillStyle>::resize_impl
+
+// FUNCTION: 0x00947970 std::garray<GFxLineStyle>::resize_impl
 
 // FUNCTION: 0x00948830
 UInt32 GFxConstShapeNoStyles::ComputeGeometryHash() const
@@ -807,4 +812,11 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess* load, GFxTagType tag, UInt size
 bool __fastcall FUN_0094CA80(const GFxConstShapeNoStyles* pthis, void*, const GPointF& pt, bool testShape, const GFxCharacter* pinst)
 {
     return pthis->GFxConstShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+}
+
+// Virtual slot 3 thunk of GFxShapeNoStyles forwarding to GFxShapeNoStyles::PointTestLocal (0x0094C720).
+// FUNCTION: 0x0094CA90
+bool __fastcall FUN_0094CA90(const GFxShapeNoStyles* pthis, void*, const GPointF& pt, bool testShape, const GFxCharacter* pinst)
+{
+    return pthis->GFxShapeNoStyles::PointTestLocal(pt, testShape, pinst);
 }

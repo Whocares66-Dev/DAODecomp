@@ -3227,6 +3227,85 @@ void CCCreature::UpdateVegetationSound(const float* position)
     }
 }
 
+static __forceinline void SetDrawn(CCCombatData* data, unsigned char drawn, int which)
+{
+    data->SetWeaponsDrawn(drawn, which);
+}
+
+static __forceinline unsigned AppearanceType(CAppearance* appearance)
+{
+    return appearance->appearanceType;
+}
+
+static __forceinline AppearanceCache::AppearanceEntry* AppearanceRow(CAppearance* appearance)
+{
+    return static_cast<AppearanceCache::AppearanceEntry*>(g_appearanceCache.GetEntry(AppearanceType(appearance)));
+}
+
+// FUNCTION: 0x006A56B0
+void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
+{
+    std::wstring* p1 = &AppearanceRow(appearance)->s28;
+    std::wstring* p2 = &AppearanceRow(appearance)->s44;
+    CCCombatData* data1 = combatData;
+    ECBase::ECString name1(data1->GetWeaponSetRecord().nameA);
+    if (name1.size() == 0)
+    {
+        Equipment* eq = equipment.Get();
+        CCItem* it = eq->slots.ItemIn(0);
+        if (it != 0)
+        {
+            ECBase::ECString tmp;
+            g_rules->GetString(6, it->GetBaseItem(), 0x8bf8fc78, &tmp);
+            if (tmp.size() != 0)
+            {
+                name1 = tmp;
+            }
+        }
+    }
+    ECBase::ECString name2(combatData->GetWeaponSetRecord().nameB);
+    if (name2.size() == 0)
+    {
+        Equipment* eq = equipment.Get();
+        CCItem* it = eq->slots.ItemIn(0);
+        if (it != 0)
+        {
+            ECBase::ECString tmp;
+            g_rules->GetString(6, it->GetBaseItem(), 0x543cc507, &tmp);
+            if (tmp.size() != 0)
+            {
+                name2 = tmp;
+            }
+        }
+    }
+    int which = 0;
+    if (eventId == 3 || eventId == 5)
+    {
+        which = 1;
+    }
+    else if (eventId == 4 || eventId == 6)
+    {
+        which = 2;
+    }
+    AnimBase* anim = GetAnimation();
+    if (isEquip)
+    {
+        SetDrawn(combatData, 1, which);
+        if (anim == 0) return;
+        anim->MoveTreeBefore(&name1, p1);
+        anim->MoveTreeBefore(&name2, p2);
+    }
+    else
+    {
+        CCCombatData* cd = combatData;
+        SetDrawn(cd, 0, which);
+        if (anim == 0) return;
+        anim->MoveTreeBefore(p1, &name1);
+        anim->MoveTreeBefore(p2, &name2);
+    }
+}
+
+
 // From src/Game/0x006A59D0_CCCreature_ResetTwitchCountdown.cpp
 // FUNCTION: 0x006A59D0
 void CCCreature::ResetTwitchCountdown(int initial)
@@ -3941,12 +4020,7 @@ extern CRules* g_rules;
 using ECBase::ECString;
 template<> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-static __forceinline unsigned AppearanceType(CAppearance* appearance) { return appearance->appearanceType; }
 
-static __forceinline AppearanceCache::AppearanceEntry* AppearanceRow(CAppearance* appearance)
-{
-    return static_cast<AppearanceCache::AppearanceEntry*>(g_appearanceCache.GetEntry(AppearanceType(appearance)));
-}
 
 static __forceinline void Replay(CCCreature* creature, int clip) { creature->Play(clip, 1.0f, 2.5f, 1); }
 
@@ -7594,6 +7668,30 @@ void CCCreature::ForScript_ClearPerceptionList()
     perceivedIds.set.clear();
     pendingHostilityChanged.FUN_005198D0(false);
 }
+
+// FUNCTION: 0x006B8E70
+void CCCreature::AddWeaponAnimationTrees(int kind)
+{
+    Equipment* equip = equipment.Get();
+    CCItem* item = equip->slots.ItemIn(0);
+    if (item != 0) {
+        ECBase::ECString tree;
+        unsigned short row = item->baseItemRow;
+        g_rules->GetString(6, row, 0x8bf8fc78, &tree);
+        if (tree.size() != 0)
+            ApplyAnimationTree(kind, &tree, false);
+        ECBase::ECString overlay;
+        unsigned short row2 = item->baseItemRow;
+        g_rules->GetString(6, row2, 0x543cc507, &overlay);
+        if (overlay.size() != 0)
+            ApplyAnimationTree(kind, &overlay, false);
+    }
+    CCCombatData* data = combatData;
+    ApplyAnimationTree(kind, &data->GetWeaponSetRecord().nameA, false);
+    data = combatData;
+    ApplyAnimationTree(kind, &data->GetWeaponSetRecord().nameB, false);
+}
+
 
 // FUNCTION: 0x006B9050
 bool CCCreature::HasParalyzeEffect()

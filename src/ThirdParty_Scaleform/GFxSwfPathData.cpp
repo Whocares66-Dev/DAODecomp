@@ -174,3 +174,11 @@ UInt GFxSwfPathData::PathsIterator::GetEdgesCount() const
     PathsIterator itVar(*this);
     return EdgesIterator(itVar).CalcEdgesCount();
 }
+
+// FUNCTION: 0x00947680
+UInt GFxSwfPathData::EdgesIterator::GetEdgesCount() const
+{
+    PathsIterator paths(*pPathIter);
+    EdgesIterator edges(paths);
+    return edges.CalcEdgesCount();
+}

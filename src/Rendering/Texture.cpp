@@ -1,4 +1,5 @@
 #include "Graphics/Texture.h"
+#include "TexManager/TextureManager.h"
 
 
 namespace Graphics {
@@ -50,14 +51,6 @@ public:
     virtual void slot16();
     virtual bool slot17();
 };
-
-namespace TexManager {
-class TextureManager {
-public:
-    void ReleaseDeviceTexture(void* texture);
-    static TextureManager* __cdecl Get();
-};
-}
 
 namespace Graphics {
 class NativeTexture;
@@ -143,7 +136,7 @@ void Graphics::Texture::ReleaseNative()
     LockMutex();
     if (ownsNative && nativeTexture) {
         TexManager::TextureManager* m = TexManager::TextureManager::Get();
-        m->ReleaseDeviceTexture(nativeTexture);
+        m->ReleaseDeviceTexture(reinterpret_cast<TextureInternal*>(nativeTexture));
     }
     nativeTexture = 0;
     UnlockMutex();

@@ -14,3 +14,11 @@ GASObject* GFxSprite::GetASObject() const
 {
     return const_cast<GFxSprite*>(this)->GFxSprite::GetASObject();
 }
+
+// FUNCTION: 0x0096D640
+void GFxSprite::SetHasButtonHandlers(bool has)
+{
+    GASMovieClipObject* movieClip = static_cast<GASMovieClipObject*>(GFxSprite::GetASObject());
+    if (movieClip)
+        movieClip->SetHasButtonHandlers(has);
+}
