@@ -20,551 +20,568 @@
 #include "Stub.h"
 #include <hash_map>
 
-bool CRoom::EnsurePoolId(int index)
-{
-    return true;
-}
+bool CRoom::EnsurePoolId(int index) { return true; }
 
 extern float DAT_00AFFFAC;
 
 extern float DAT_00B58750;
 
-extern CClientExoApp* g_clientExoApp;
+extern CClientExoApp *g_clientExoApp;
 
-template<> void ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask*>::Clear(bool);
-template<> void ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask*>::GetRange(
-    GraphicsStructures::ConstructObjectTask***, GraphicsStructures::ConstructObjectTask***);
+template <>
+void ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *>::Clear(bool);
+template <>
+void ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *>::GetRange(
+    GraphicsStructures::ConstructObjectTask ***,
+    GraphicsStructures::ConstructObjectTask ***);
 
-template<> bool std::vector<GraphicsStructures::ConstructObjectTask*>::empty() const;
-template<> std::vector<GraphicsStructures::Object*>::size_type std::vector<GraphicsStructures::Object*>::size() const;
+template <>
+bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
+template <>
+std::vector<GraphicsStructures::Object *>::size_type
+std::vector<GraphicsStructures::Object *>::size() const;
 
 struct RoomModelUse {
-    ECBase::ECString name;
-    unsigned int renderableNodes;
-    int primitives;
+  ECBase::ECString name;
+  unsigned int renderableNodes;
+  int primitives;
 };
 
 struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse> {
-    size_t operator()(const RoomModelUse& key) const
-    {
-        return const_cast<ECBase::ECString&>(key.name).LowerCaseCrc32();
-    }
+  size_t operator()(const RoomModelUse &key) const {
+    return const_cast<ECBase::ECString &>(key.name).LowerCaseCrc32();
+  }
 
-    bool operator()(const RoomModelUse& left, const RoomModelUse& right) const
-    {
-        return (*this)(left) < (*this)(right);
-    }
+  bool operator()(const RoomModelUse &left, const RoomModelUse &right) const {
+    return (*this)(left) < (*this)(right);
+  }
 };
 
-typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
-template<> int& RoomModelCounts::operator[](const RoomModelUse&);
+typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare>
+    RoomModelCounts;
+template <> int &RoomModelCounts::operator[](const RoomModelUse &);
 
-static __forceinline bool TakeObject(CRoom* room, unsigned int i, Graphics::IBaseObject** scene)
-{
-    bool available = *room->pendingObjects.GetOrDefault(i) != 0;
-    if (available == true) {
-        if (scene[i]) delete scene[i];
-        scene[i] = *room->pendingObjects.GetOrDefault(i);
-        scene[i]->SetRoom(room);
-        scene[i]->SetFlagBits(0x8000);
-        *room->pendingObjects.GetOrDefault(i) = 0;
-    }
-    return available;
+static __forceinline bool TakeObject(CRoom *room, unsigned int i,
+                                     Graphics::IBaseObject **scene) {
+  bool available = *room->pendingObjects.GetOrDefault(i) != 0;
+  if (available == true) {
+    if (scene[i])
+      delete scene[i];
+    scene[i] = *room->pendingObjects.GetOrDefault(i);
+    scene[i]->SetRoom(room);
+    scene[i]->SetFlagBits(0x8000);
+    *room->pendingObjects.GetOrDefault(i) = 0;
+  }
+  return available;
 }
 
 // Keep indexed access inline when Unload calls vector::size out of line.
-static __forceinline GraphicsStructures::Object*& RoomObjectAt(
-    ECBase::ECDynArray<GraphicsStructures::Object*>& objects, unsigned int index)
-{
-    if (objects.RawFirst() != 0 && index < objects.InlineSize())
-        return objects.CheckedAt(index);
-    return objects.s_default;
+static __forceinline GraphicsStructures::Object *&
+RoomObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
+             unsigned int index) {
+  if (objects.RawFirst() != 0 && index < objects.InlineSize())
+    return objects.CheckedAt(index);
+  return objects.s_default;
 }
 
-static __forceinline void ResetDarkness(Math::SineFade& fade)
-{
-    fade.from = 1.0f;
-    fade.to = 1.0f;
-    fade.active = false;
-    fade.duration = 0.0f;
-    fade.elapsed = 0.0f;
-    fade.current = 1.0f;
+static __forceinline void ResetDarkness(Math::SineFade &fade) {
+  fade.from = 1.0f;
+  fade.to = 1.0f;
+  fade.active = false;
+  fade.duration = 0.0f;
+  fade.elapsed = 0.0f;
+  fade.current = 1.0f;
 }
 
 // FUNCTION: 0x005D1FA0
-void CRoom::SetModelHandle(unsigned int index, Graphics::IBaseObject* value)
-{
-    modelHandles[index] = value;
+void CRoom::SetModelHandle(unsigned int index, Graphics::IBaseObject *value) {
+  modelHandles[index] = value;
 }
 
 namespace EC {
 // FUNCTION: 0x005D1FF0
-void __cdecl GetRoomResourceSizes(int mode, void* resourceName, bool, int* outSize, int* outGpuSize)
-{
-    ECBase::ECString* name = static_cast<ECBase::ECString*>(resourceName);
-    int& size = *outSize;
-    int& gpuSize = *outGpuSize;
-    size = 0;
-    gpuSize = 0;
-    ECResMan::ResMan* manager = ECResMan::Manager();
-    unsigned int dot = name->find_last_of(L".", ECBase::ECString::npos);
-    ECBase::ECString gpuName = name->Left(dot) + L".gpu.rim";
-    if (mode == 0) {
-        size = manager->GetRimSize(name, true);
-        gpuSize += manager->GetRimSize(&gpuName, true);
-    } else if (mode == 1) {
-        size = manager->GetRimSize(name, mode);
-        gpuSize += manager->GetRimSize(&gpuName, true);
-    }
+void __cdecl GetRoomResourceSizes(int mode, void *resourceName, bool,
+                                  int *outSize, int *outGpuSize) {
+  ECBase::ECString *name = static_cast<ECBase::ECString *>(resourceName);
+  int &size = *outSize;
+  int &gpuSize = *outGpuSize;
+  size = 0;
+  gpuSize = 0;
+  ECResMan::ResMan *manager = ECResMan::Manager();
+  unsigned int dot = name->find_last_of(L".", ECBase::ECString::npos);
+  ECBase::ECString gpuName = name->Left(dot) + L".gpu.rim";
+  if (mode == 0) {
+    size = manager->GetRimSize(name, true);
+    gpuSize += manager->GetRimSize(&gpuName, true);
+  } else if (mode == 1) {
+    size = manager->GetRimSize(name, mode);
+    gpuSize += manager->GetRimSize(&gpuName, true);
+  }
 }
-}
+} // namespace EC
 
 // FUNCTION: 0x005D2100
-void CRoom::SetFadeEnabled(bool lit)
-{
-    fadeEnabled = lit;
-    appliedDarkness = -1.0f;
+void CRoom::SetFadeEnabled(bool lit) {
+  fadeEnabled = lit;
+  appliedDarkness = -1.0f;
 }
 
 // FUNCTION: 0x005D2150
-void CRoom::StartDarknessFade(int seen, int immediate)
-{
-    float fVar1 = darknessFade.current;
-    float local_8 = 0.0f;
-    switch (seen) {
-    case 0: local_8 = 1.0f; break;
-    case 2: local_8 = DAT_00B58750; break;
-    }
-    float dur = DAT_00AFFFAC;
-    if (static_cast<unsigned char>(immediate) ||
-        (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == 9)) {
-        dur = 0.0f;
-    }
-    darknessFade.from = fVar1;
-    darknessFade.to = local_8;
-    darknessFade.duration = dur;
-    darknessFade.elapsed = 0.0f;
-    if (dur > 0.0f) {
-        darknessFade.current = fVar1;
-        darknessFade.active = true;
-    } else {
-        darknessFade.current = local_8;
-        darknessFade.active = false;
-    }
-    darknessLevel = darknessFade.current;
+void CRoom::StartDarknessFade(int seen, int immediate) {
+  float fVar1 = darknessFade.current;
+  float local_8 = 0.0f;
+  switch (seen) {
+  case 0:
+    local_8 = 1.0f;
+    break;
+  case 2:
+    local_8 = DAT_00B58750;
+    break;
+  }
+  float dur = DAT_00AFFFAC;
+  if (static_cast<unsigned char>(immediate) ||
+      (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == 9)) {
+    dur = 0.0f;
+  }
+  darknessFade.from = fVar1;
+  darknessFade.to = local_8;
+  darknessFade.duration = dur;
+  darknessFade.elapsed = 0.0f;
+  if (dur > 0.0f) {
+    darknessFade.current = fVar1;
+    darknessFade.active = true;
+  } else {
+    darknessFade.current = local_8;
+    darknessFade.active = false;
+  }
+  darknessLevel = darknessFade.current;
 }
 
 // FUNCTION: 0x005D2210
-void CRoom::SetSeen(int seen, int immediate)
-{
-    seenState = seen;
-    StartDarknessFade(seen, immediate);
+void CRoom::SetSeen(int seen, int immediate) {
+  seenState = seen;
+  StartDarknessFade(seen, immediate);
 }
 
 // FUNCTION: 0x005D22E0
-bool CRoom::CanSeeRoom(int roomNumber)
-{
-    bool found = false;
-    if (roomNumber == roomId) {
+bool CRoom::CanSeeRoom(int roomNumber) {
+  bool found = false;
+  if (roomNumber == roomId) {
+    found = true;
+  } else {
+    for (int i = 0; i < static_cast<int>(visibilityList.size()); ++i) {
+      if (visibilityList[i] == static_cast<unsigned int>(roomNumber)) {
         found = true;
-    } else {
-        for (int i = 0; i < static_cast<int>(visibilityList.size()); ++i) {
-            if (visibilityList[i] == static_cast<unsigned int>(roomNumber)) {
-                found = true;
-                break;
-            }
-        }
+        break;
+      }
     }
-    return found;
+  }
+  return found;
 }
 
 // FUNCTION: 0x005D2360
-void CRoom::Show(bool shown)
-{
-    ECBase::ECDynArray<GraphicsStructures::Object*>& objects = *GetSceneObjectVector();
-    unsigned int count = objects.InlineSize();
-    for (unsigned int i = 0; i < count; ++i) {
-        if (RoomObjectAt(objects, i) != 0) {
-            reinterpret_cast<Graphics::IBaseObject*>(RoomObjectAt(objects, i))->SetTintAlpha(&darknessLevel);
-            if (shown)
-                reinterpret_cast<Graphics::IBaseObject*>(RoomObjectAt(objects, i))->SetFlagBits(1);
-            else
-                reinterpret_cast<Graphics::IBaseObject*>(RoomObjectAt(objects, i))->ClearFlagBits(1);
-        }
+void CRoom::Show(bool shown) {
+  ECBase::ECDynArray<GraphicsStructures::Object *> &objects =
+      *GetSceneObjectVector();
+  unsigned int count = objects.InlineSize();
+  for (unsigned int i = 0; i < count; ++i) {
+    if (RoomObjectAt(objects, i) != 0) {
+      reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, i))
+          ->SetTintAlpha(&darknessLevel);
+      if (shown)
+        reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, i))
+            ->SetFlagBits(1);
+      else
+        reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, i))
+            ->ClearFlagBits(1);
     }
-    NoOp();
-    this->shown = shown;
+  }
+  NoOp();
+  this->shown = shown;
 }
 
 // FUNCTION: 0x005D2800
-void CRoom::ApplyDarknessLevel(float level)
-{
-    ECBase::ECDynArray<unsigned int> objects(0);
-    darknessLevel = level;
-    bool eq = (level == 1.0f);
-    Show(!eq);
+void CRoom::ApplyDarknessLevel(float level) {
+  ECBase::ECDynArray<unsigned int> objects(0);
+  darknessLevel = level;
+  bool eq = (level == 1.0f);
+  Show(!eq);
 }
 
 // FUNCTION: 0x005D2880
-unsigned int CRoom::ResetPendingObjects()
-{
-    EC::ModelPlacementArray* mpa = reinterpret_cast<EC::ModelPlacementArray*>(GetModelPlacements());
-    unsigned int n = mpa->count;
-    pendingObjects.Clear(false);
-    pendingObjects.ReserveIfAboveSize(n);
-    for (unsigned int i = 0; i < n; ++i) {
-        pendingObjects.push_back(0);
-    }
-    modelHandles = pendingObjects.Begin();
-    return n;
+unsigned int CRoom::ResetPendingObjects() {
+  EC::ModelPlacementArray *mpa =
+      reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
+  unsigned int n = mpa->count;
+  pendingObjects.Clear(false);
+  pendingObjects.ReserveIfAboveSize(n);
+  for (unsigned int i = 0; i < n; ++i) {
+    pendingObjects.push_back(0);
+  }
+  modelHandles = pendingObjects.Begin();
+  return n;
 }
 
 // FUNCTION: 0x005D2970
-void CRoom::TakeInObjects(EC::ChunkManager* layout)
-{
-    EC::ModelPlacementArray* mpa = reinterpret_cast<EC::ModelPlacementArray*>(GetModelPlacements());
-    unsigned int count = mpa->count;
-    char* placement = static_cast<char*>(mpa->Data());
-    Graphics::IBaseObject** scene = static_cast<Graphics::IBaseObject**>(GetSceneObjectsBegin());
-    int placed = 0;
-    unsigned int i = 0;
-    if (i < count) {
-        char* volatile savedPlacement = placement;
-        do {
-            if (TakeObject(this, i, scene)) {
-                placement = savedPlacement;
-                ++placed;
-                layout->scene->PlaceModelObject(scene[i], this, placement);
-            }
-            ++i;
-            placement += sizeof(EC::ModelPlacement);
-            savedPlacement = placement;
-        } while (i < count);
-    }
-    NoOp();
-    if (placed <= 0 && count != 0) {
-        loadState = 3;
-        layout->RemovePendingRoom(this);
-        return;
-    }
-    ApplyDarknessLevel(darknessFade.current);
-    Show(shown);
-    loadState = 1;
+void CRoom::TakeInObjects(EC::ChunkManager *layout) {
+  EC::ModelPlacementArray *mpa =
+      reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
+  unsigned int count = mpa->count;
+  char *placement = static_cast<char *>(mpa->Data());
+  Graphics::IBaseObject **scene =
+      static_cast<Graphics::IBaseObject **>(GetSceneObjectsBegin());
+  int placed = 0;
+  unsigned int i = 0;
+  if (i < count) {
+    char *volatile savedPlacement = placement;
+    do {
+      if (TakeObject(this, i, scene)) {
+        placement = savedPlacement;
+        ++placed;
+        layout->scene->PlaceModelObject(scene[i], this, placement);
+      }
+      ++i;
+      placement += sizeof(EC::ModelPlacement);
+      savedPlacement = placement;
+    } while (i < count);
+  }
+  NoOp();
+  if (placed <= 0 && count != 0) {
+    loadState = 3;
     layout->RemovePendingRoom(this);
+    return;
+  }
+  ApplyDarknessLevel(darknessFade.current);
+  Show(shown);
+  loadState = 1;
+  layout->RemovePendingRoom(this);
 }
 
 // FUNCTION: 0x005D2B20
-void CRoom::DeleteObjectTasks()
-{
-    GraphicsStructures::ConstructObjectTask** first;
-    GraphicsStructures::ConstructObjectTask** last;
-    objectTasks.GetRange(&first, &last);
-    GraphicsStructures::ConstructObjectTask** task = static_cast<GraphicsStructures::ConstructObjectTask** volatile&>(first);
-    GraphicsStructures::ConstructObjectTask** end = static_cast<GraphicsStructures::ConstructObjectTask** volatile&>(last);
-    for (; task < end; ++task) {
-        if (*task != 0) {
-            Multithreading::Task* queuedTask = *static_cast<GraphicsStructures::ConstructObjectTask* volatile*>(task);
-            if (queuedTask != 0)
-                delete queuedTask;
-        }
+void CRoom::DeleteObjectTasks() {
+  GraphicsStructures::ConstructObjectTask **first;
+  GraphicsStructures::ConstructObjectTask **last;
+  objectTasks.GetRange(&first, &last);
+  GraphicsStructures::ConstructObjectTask **task =
+      static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(first);
+  GraphicsStructures::ConstructObjectTask **end =
+      static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(last);
+  for (; task < end; ++task) {
+    if (*task != 0) {
+      Multithreading::Task *queuedTask =
+          *static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(
+              task);
+      if (queuedTask != 0)
+        delete queuedTask;
     }
-    objectTasks.Clear(false);
+  }
+  objectTasks.Clear(false);
 }
 
 // FUNCTION: 0x005D2B80
-void CRoom::QueueObjectTasks()
-{
-    loadState = 0;
-    ResetPendingObjects();
-    EC::ModelPlacementArray* placements = reinterpret_cast<EC::ModelPlacementArray*>(GetModelPlacements());
-    EC::ModelPlacement* data = static_cast<EC::ModelPlacement*>(placements->Data());
-    unsigned int n = placements->count;
-    ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask*>* vec = &objectTasks;
-    vec->ReserveIfAboveSize(n);
-    Stub::NoOp(10);
-    unsigned int i = 0;
-    EC::ModelPlacement* entry;
-    if (n > 0) {
-        entry = data;
-        do {
-            Multithreading::Event* ev = 0;
-            if (i == n - 1)
-                ev = &pendingEvent;
-            GraphicsStructures::ConstructObjectTask* task = 0;
-            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->unkB0, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId());
-            Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-            vec->push_back(task);
-            ++i;
-            ++entry;
-        } while (i < n);
-    }
-    Stub::NoOp(10);
-    if (!vec->empty())
-        objectsPending = 1;
-    else
-        loadState = 1;
+void CRoom::QueueObjectTasks() {
+  loadState = 0;
+  ResetPendingObjects();
+  EC::ModelPlacementArray *placements =
+      reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
+  EC::ModelPlacement *data =
+      static_cast<EC::ModelPlacement *>(placements->Data());
+  unsigned int n = placements->count;
+  ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> *vec =
+      &objectTasks;
+  vec->ReserveIfAboveSize(n);
+  Stub::NoOp(10);
+  unsigned int i = 0;
+  EC::ModelPlacement *entry;
+  if (n > 0) {
+    entry = data;
+    do {
+      Multithreading::Event *ev = 0;
+      if (i == n - 1)
+        ev = &pendingEvent;
+      GraphicsStructures::ConstructObjectTask *task = 0;
+      task = new GraphicsStructures::ConstructObjectTask(
+          ev, &entry->unkB0, Stub::ReturnMaxInt(),
+          ECMemory::GetCurrentPoolId());
+      Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+      vec->push_back(task);
+      ++i;
+      ++entry;
+    } while (i < n);
+  }
+  Stub::NoOp(10);
+  if (!vec->empty())
+    objectsPending = 1;
+  else
+    loadState = 1;
 }
 
 // FUNCTION: 0x005D2D60
-void CRoom::DiscardPendingObjects(void* layout)
-{
-    pendingObjects.Clear(false);
-    modelHandles = 0;
-    if (objectsPending != 0) {
-        pendingEvent.Wait(0xffffffff);
-        objectsPending = 0;
-        GraphicsStructures::ConstructObjectTask** first;
-        GraphicsStructures::ConstructObjectTask** last;
-        objectTasks.GetRange(&first, &last);
-        GraphicsStructures::ConstructObjectTask** task = static_cast<GraphicsStructures::ConstructObjectTask** volatile&>(first);
-        GraphicsStructures::ConstructObjectTask** end = static_cast<GraphicsStructures::ConstructObjectTask** volatile&>(last);
-        for (; task < end; ++task) {
-            if (*task != 0)
-                delete static_cast<Graphics::IBaseObject*>((*static_cast<GraphicsStructures::ConstructObjectTask* volatile*>(task))->unk18);
-        }
+void CRoom::DiscardPendingObjects(void *layout) {
+  pendingObjects.Clear(false);
+  modelHandles = 0;
+  if (objectsPending != 0) {
+    pendingEvent.Wait(0xffffffff);
+    objectsPending = 0;
+    GraphicsStructures::ConstructObjectTask **first;
+    GraphicsStructures::ConstructObjectTask **last;
+    objectTasks.GetRange(&first, &last);
+    GraphicsStructures::ConstructObjectTask **task =
+        static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(
+            first);
+    GraphicsStructures::ConstructObjectTask **end =
+        static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(last);
+    for (; task < end; ++task) {
+      if (*task != 0)
+        delete static_cast<Graphics::IBaseObject *>(
+            (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(
+                 task))
+                ->unk18);
     }
-    DeleteObjectTasks();
+  }
+  DeleteObjectTasks();
 }
 
 // FUNCTION: 0x005D2DF0
-void CRoom::UpdateDarkness(float seconds)
-{
-    if (loadState == 1) {
-        darknessFade.Advance(seconds);
-        seconds = darknessFade.current;
-        if (fadeEnabled == 0) {
-            seconds = 0.0f;
-        }
-        if (seconds != appliedDarkness) {
-            appliedDarkness = seconds;
-            ApplyDarknessLevel(seconds);
-        }
+void CRoom::UpdateDarkness(float seconds) {
+  if (loadState == 1) {
+    darknessFade.Advance(seconds);
+    seconds = darknessFade.current;
+    if (fadeEnabled == 0) {
+      seconds = 0.0f;
     }
+    if (seconds != appliedDarkness) {
+      appliedDarkness = seconds;
+      ApplyDarknessLevel(seconds);
+    }
+  }
 }
 
 // FUNCTION: 0x005D2E60
-void CRoom::Update(float seconds, void* layout)
-{
-    if (objectsPending != 0 && pendingEvent.Wait(0)) {
-        GraphicsStructures::ConstructObjectTask** first;
-        GraphicsStructures::ConstructObjectTask** last;
-        objectTasks.GetRange(&first, &last);
-        unsigned int index = 0;
-        GraphicsStructures::ConstructObjectTask** task = static_cast<GraphicsStructures::ConstructObjectTask** volatile&>(first);
-        GraphicsStructures::ConstructObjectTask** end = static_cast<GraphicsStructures::ConstructObjectTask** volatile&>(last);
-        for (; task < end; ++task) {
-            if (*task != 0)
-                SetModelHandle(index, static_cast<Graphics::IBaseObject*>(
-                    (*static_cast<GraphicsStructures::ConstructObjectTask* volatile*>(task))->unk18));
-            else
-                SetModelHandle(index, 0);
-            ++index;
-        }
-        DeleteObjectTasks();
-        modelHandles = 0;
-        TakeInObjects(static_cast<EC::ChunkManager*>(layout));
-        objectsPending = 0;
+void CRoom::Update(float seconds, void *layout) {
+  if (objectsPending != 0 && pendingEvent.Wait(0)) {
+    GraphicsStructures::ConstructObjectTask **first;
+    GraphicsStructures::ConstructObjectTask **last;
+    objectTasks.GetRange(&first, &last);
+    unsigned int index = 0;
+    GraphicsStructures::ConstructObjectTask **task =
+        static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(
+            first);
+    GraphicsStructures::ConstructObjectTask **end =
+        static_cast<GraphicsStructures::ConstructObjectTask **volatile &>(last);
+    for (; task < end; ++task) {
+      if (*task != 0)
+        SetModelHandle(
+            index,
+            static_cast<Graphics::IBaseObject *>(
+                (*static_cast<
+                     GraphicsStructures::ConstructObjectTask *volatile *>(task))
+                    ->unk18));
+      else
+        SetModelHandle(index, 0);
+      ++index;
     }
+    DeleteObjectTasks();
+    modelHandles = 0;
+    TakeInObjects(static_cast<EC::ChunkManager *>(layout));
+    objectsPending = 0;
+  }
 }
 
 // FUNCTION: 0x005D2F00
-void CRoom::Load(int index, void* layout, bool background)
-{
-    if (loadState != 0) {
-        ECBase::ECString::Format(&rimName, L"%ls_%i.rim", ((IAreaLayout*)layout)->layoutName.c_str(), roomId);
-        ECResMan::ResMan* mgr = ECResMan::Manager();
-        bool loaded = (mgr->GetRimLoadState(&rimName) == 2);
-        if (background) {
-            if (loaded) {
-                QueueObjectTasks();
-            } else {
-                RoomLoadingTask* task = new RoomLoadingTask(this);
-                if (poolIds[index] == -1 && !EnsurePoolId(index)) {
-                    return;
-                }
-                loadState = 0;
-                int b = poolIds[index + 2];
-                int a = poolIds[index];
-                if (!mgr->LoadRim(&rimName, true, (void*)task, 0, -1, a, b)) {
-                    QueueObjectTasks();
-                } else {
-                    loadingInBackground = 1;
-                }
-            }
-        } else {
-            if (!loaded) {
-                if (poolIds[index] == -1 && !EnsurePoolId(index)) {
-                    return;
-                }
-                mgr->LoadRim(&rimName, false, 0, 0, -1, poolIds[index], poolIds[index + 2]);
-            }
-            loadState = 0;
-            int count = (int)ResetPendingObjects();
-            for (int i = 0; i < count; ++i) {
-                void* placement = ((EC::ModelPlacementArray*)GetModelPlacements())->GetAt(i);
-                GraphicsStructures::GraphicsStructuresManager* gsm = GraphicsStructures::GraphicsStructuresManager::Get();
-                if (modelHandles[i] == 0) {
-                    modelHandles[i] = static_cast<Graphics::IBaseObject*>(gsm->CreateObject((char*)placement + 0xb0));
-                }
-            }
-            modelHandles = 0;
-            TakeInObjects((EC::ChunkManager*)layout);
+void CRoom::Load(int index, void *layout, bool background) {
+  if (loadState != 0) {
+    ECBase::ECString::Format(&rimName, L"%ls_%i.rim",
+                             ((IAreaLayout *)layout)->layoutName.c_str(),
+                             roomId);
+    ECResMan::ResMan *mgr = ECResMan::Manager();
+    bool loaded = (mgr->GetRimLoadState(&rimName) == 2);
+    if (background) {
+      if (loaded) {
+        QueueObjectTasks();
+      } else {
+        RoomLoadingTask *task = new RoomLoadingTask(this);
+        if (poolIds[index] == -1 && !EnsurePoolId(index)) {
+          return;
         }
+        loadState = 0;
+        int b = poolIds[index + 2];
+        int a = poolIds[index];
+        if (!mgr->LoadRim(&rimName, true, (void *)task, 0, -1, a, b)) {
+          QueueObjectTasks();
+        } else {
+          loadingInBackground = 1;
+        }
+      }
+    } else {
+      if (!loaded) {
+        if (poolIds[index] == -1 && !EnsurePoolId(index)) {
+          return;
+        }
+        mgr->LoadRim(&rimName, false, 0, 0, -1, poolIds[index],
+                     poolIds[index + 2]);
+      }
+      loadState = 0;
+      int count = (int)ResetPendingObjects();
+      for (int i = 0; i < count; ++i) {
+        void *placement =
+            ((EC::ModelPlacementArray *)GetModelPlacements())->GetAt(i);
+        GraphicsStructures::GraphicsStructuresManager *gsm =
+            GraphicsStructures::GraphicsStructuresManager::Get();
+        if (modelHandles[i] == 0) {
+          modelHandles[i] = static_cast<Graphics::IBaseObject *>(
+              gsm->CreateObject((char *)placement + 0xb0));
+        }
+      }
+      modelHandles = 0;
+      TakeInObjects((EC::ChunkManager *)layout);
     }
+  }
 }
 
 // FUNCTION: 0x005D30E0
-void CRoom::Unload(void* layout, int arg2)
-{
-    ECBase::ECDynArray<GraphicsStructures::Object*>* objects = GetSceneObjectVector();
-    for (unsigned int i = 0; i < objects->size(); ++i) {
-        if (RoomObjectAt(*objects, i)) {
-            delete RoomObjectAt(*objects, i);
-            RoomObjectAt(*objects, i) = 0;
-        }
+void CRoom::Unload(void *layout, int arg2) {
+  ECBase::ECDynArray<GraphicsStructures::Object *> *objects =
+      GetSceneObjectVector();
+  for (unsigned int i = 0; i < objects->size(); ++i) {
+    if (RoomObjectAt(*objects, i)) {
+      delete RoomObjectAt(*objects, i);
+      RoomObjectAt(*objects, i) = 0;
     }
-    loadState = 2;
-    NoOp();
-    ECResMan::Manager()->ReleaseRim(rimName);
-    DiscardPendingObjects(layout);
-    QueueFreeLevelMemory(1);
-    requestedState = 3;
+  }
+  loadState = 2;
+  NoOp();
+  ECResMan::Manager()->ReleaseRim(rimName);
+  DiscardPendingObjects(layout);
+  QueueFreeLevelMemory(1);
+  requestedState = 3;
 }
 
 // FUNCTION: 0x005D31D0
-void CRoom::SetState(int state, EC::ChunkManager* chunks, int unused)
-{
-    if (state != 1 && !loadingInBackground) {
-        if (GetState() != state) {
-            requestedState = state;
-            switch (state) {
-            case 3:
-                if (loadState == 2) {
-                    DiscardPendingObjects(chunks);
-                    return;
-                }
-                if (loadState == 1) {
-                    Unload(chunks, 0);
-                }
-                if (loadState == 0) {
-                    DiscardPendingObjects(chunks);
-                }
-                loadState = 1;
-                chunks->RemovePendingRoom(this);
-                Unload(chunks, 0);
-                return;
-            case 4:
-                if (loadState != 1 && loadState != 0) {
-                    Load(1, chunks, true);
-                    return;
-                }
-                chunks->RemovePendingRoom(this);
-                return;
-            case 5:
-                if (loadState != 1) {
-                    if (loadState == 0) {
-                        chunks->AddPendingRoom(this);
-                        return;
-                    }
-                    Load(1, chunks, false);
-                    return;
-                }
-                break;
-            }
+void CRoom::SetState(int state, EC::ChunkManager *chunks, int unused) {
+  if (state != 1 && !loadingInBackground) {
+    if (GetState() != state) {
+      requestedState = state;
+      switch (state) {
+      case 3:
+        if (loadState == 2) {
+          DiscardPendingObjects(chunks);
+          return;
         }
+        if (loadState == 1) {
+          Unload(chunks, 0);
+        }
+        if (loadState == 0) {
+          DiscardPendingObjects(chunks);
+        }
+        loadState = 1;
+        chunks->RemovePendingRoom(this);
+        Unload(chunks, 0);
+        return;
+      case 4:
+        if (loadState != 1 && loadState != 0) {
+          Load(1, chunks, true);
+          return;
+        }
+        chunks->RemovePendingRoom(this);
+        return;
+      case 5:
+        if (loadState != 1) {
+          if (loadState == 0) {
+            chunks->AddPendingRoom(this);
+            return;
+          }
+          Load(1, chunks, false);
+          return;
+        }
+        break;
+      }
     }
+  }
 }
 
 // FUNCTION: 0x005D32F0
-CRoom::~CRoom()
-{
-    visibilityList.FUN_005198D0(false);
-    modelPlacements.unk4 = 0;
-    QueueFreeLevelMemory(0);
+CRoom::~CRoom() {
+  visibilityList.FUN_005198D0(false);
+  modelPlacements.unk4 = 0;
+  QueueFreeLevelMemory(0);
 }
 
 // FUNCTION: 0x005D33D0
-int CRoom::GetIndex()
-{
-    return index;
-}
+int CRoom::GetIndex() { return index; }
 
 // FUNCTION: 0x005D33E0
-float CRoom::GetDarknessLevel()
-{
-    return darknessLevel;
-}
+float CRoom::GetDarknessLevel() { return darknessLevel; }
 
 // FUNCTION: 0x005D33F0
-int* CRoom::GetModelPlacements()
-{
-    return reinterpret_cast<int*>(&modelPlacements);
+int *CRoom::GetModelPlacements() {
+  return reinterpret_cast<int *>(&modelPlacements);
 }
 
 // FUNCTION: 0x005D3400
-int CRoom::GetModelPlacementCount()
-{
-    return modelPlacements.count;
-}
+int CRoom::GetModelPlacementCount() { return modelPlacements.count; }
 
 // FUNCTION: 0x005D3430
-void CRoom::CountModelUses(void* counts)
-{
-    EC::ModelPlacementArray* placements = reinterpret_cast<EC::ModelPlacementArray*>(GetModelPlacements());
-    char* data = static_cast<char*>(placements->Data());
-    if (placements->count > 0) {
-        char* placement = data + offsetof(EC::ModelPlacement, unkB0);
-        unsigned int remaining = placements->count;
-        do {
-            GraphicsStructures::ObjectParams* params = reinterpret_cast<GraphicsStructures::ObjectParams*>(placement);
-            ECBase::ECString& name = params->name;
-            if (!name.empty()) {
-                Graphics::IBaseObject* object = static_cast<Graphics::IBaseObject*>(
-                    Stub::GraphicsStructuresManager_Get_0x555810()->CreateObject(params));
-                if (object != 0) {
-                    {
-                        RoomModelUse key;
-                        key.name = name;
-                        static_cast<volatile unsigned int&>(key.renderableNodes) = object->GetRenderableNodeCount();
-                        static_cast<volatile int&>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
-                        RoomModelCounts& modelCounts = *static_cast<RoomModelCounts*>(counts);
-                        int& previousCount = modelCounts[key];
-                        int& count = modelCounts[key];
-                        count = previousCount + 1;
-                    }
-                    delete object;
-                }
-            }
-            placement += sizeof(EC::ModelPlacement);
-            --remaining;
-        } while (remaining != 0);
-    }
+void CRoom::CountModelUses(void *counts) {
+  EC::ModelPlacementArray *placements =
+      reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
+  char *data = static_cast<char *>(placements->Data());
+  if (placements->count > 0) {
+    char *placement = data + offsetof(EC::ModelPlacement, unkB0);
+    unsigned int remaining = placements->count;
+    do {
+      GraphicsStructures::ObjectParams *params =
+          reinterpret_cast<GraphicsStructures::ObjectParams *>(placement);
+      ECBase::ECString &name = params->name;
+      if (!name.empty()) {
+        Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
+            Stub::GraphicsStructuresManager_Get_0x555810()->CreateObject(
+                params));
+        if (object != 0) {
+          {
+            RoomModelUse key;
+            key.name = name;
+            static_cast<volatile unsigned int &>(key.renderableNodes) =
+                object->GetRenderableNodeCount();
+            static_cast<volatile int &>(key.primitives) =
+                object->SumNodeBatchPrimitiveCounts();
+            RoomModelCounts &modelCounts =
+                *static_cast<RoomModelCounts *>(counts);
+            int &previousCount = modelCounts[key];
+            int &count = modelCounts[key];
+            count = previousCount + 1;
+          }
+          delete object;
+        }
+      }
+      placement += sizeof(EC::ModelPlacement);
+      --remaining;
+    } while (remaining != 0);
+  }
 }
 
 // FUNCTION: 0x005D35C0
 CRoom::CRoom(int index, int roomNumber)
-    : pendingEvent(0, 0), objectTasks(0), rimName(), unk314(0), unk318(1.0f), index(index),
-      pendingObjects(0), modelPlacements(0)
-{
-    appliedDarkness = -1.0f;
-    roomId = roomNumber;
-    objectsPending = 0;
-    shown = 1;
-    loadingInBackground = 0;
-    ResetDarkness(darknessFade);
-    seenState = 0;
-    loadState = 2;
-    darknessLevel = 0.0f;
-    requestedState = 3;
-    modelHandles = 0;
-    fadeEnabled = 1;
-    rimName = "";
+    : pendingEvent(0, 0), objectTasks(0), rimName(), unk314(0), unk318(1.0f),
+      index(index), pendingObjects(0), modelPlacements(0) {
+  appliedDarkness = -1.0f;
+  roomId = roomNumber;
+  objectsPending = 0;
+  shown = 1;
+  loadingInBackground = 0;
+  ResetDarkness(darknessFade);
+  seenState = 0;
+  loadState = 2;
+  darknessLevel = 0.0f;
+  requestedState = 3;
+  modelHandles = 0;
+  fadeEnabled = 1;
+  rimName = "";
 }
 
 // FUNCTION: 0x00A285D0
-bool CRoom::SeesRoom(CRoom* otherRoom)
-{
-    if (otherRoom != 0)
-        return masks.IntersectsRoomMask(&otherRoom->masks);
-    return false;
+bool CRoom::SeesRoom(CRoom *otherRoom) {
+  if (otherRoom != 0)
+    return masks.IntersectsRoomMask(&otherRoom->masks);
+  return false;
 }

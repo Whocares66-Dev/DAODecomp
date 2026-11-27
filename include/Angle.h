@@ -1,5 +1,6 @@
 #pragma once
-// Angle: a free function (no this, no vftable, no RTTI); signature from the matched definition (src/*/0x004EDD70).
+// Angle: a free function (no this, no vftable, no RTTI); signature from the
+// matched definition (src/*/0x004EDD70).
 namespace Angle {
-float Wrap(float angle, float lo, float hi);   // 0x004EDD70
+float Wrap(float angle, float lo, float hi); // 0x004EDD70
 }

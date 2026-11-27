@@ -5,13 +5,16 @@
 
 class AttackRecord {
 public:
-    static void* __stdcall GetTarget(void* record);  // 0x006A0480
+  static void *__stdcall GetTarget(void *record); // 0x006A0480
 
-    int result;  // +0x0 structs.csv
-    unsigned int targetId;  // +0x4
-    unsigned int effectId;  // +0x8 structs.csv
+  int result;            // +0x0 structs.csv
+  unsigned int targetId; // +0x4
+  unsigned int effectId; // +0x8 structs.csv
 };
-typedef char AttackRecord_off_result[offsetof(AttackRecord, result) == 0x0 ? 1 : -1];
-typedef char AttackRecord_off_targetId[offsetof(AttackRecord, targetId) == 0x4 ? 1 : -1];
-typedef char AttackRecord_off_effectId[offsetof(AttackRecord, effectId) == 0x8 ? 1 : -1];
+typedef char
+    AttackRecord_off_result[offsetof(AttackRecord, result) == 0x0 ? 1 : -1];
+typedef char
+    AttackRecord_off_targetId[offsetof(AttackRecord, targetId) == 0x4 ? 1 : -1];
+typedef char
+    AttackRecord_off_effectId[offsetof(AttackRecord, effectId) == 0x8 ? 1 : -1];
 typedef char AttackRecord_size[sizeof(AttackRecord) == 0xC ? 1 : -1];

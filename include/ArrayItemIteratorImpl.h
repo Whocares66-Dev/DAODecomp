@@ -3,16 +3,19 @@
 #include "ECBase/ECDynArray.h"
 class ArrayItemIteratorImpl : public ItemIteratorImpl {
 public:
-    ArrayItemIteratorImpl(void* itemArray);
-    virtual ~ArrayItemIteratorImpl();
-    virtual void Next();
-    virtual void Previous();
-    virtual int IsValid();
-    virtual CCItem* Current();
-    virtual int CurrentId();
-    virtual ItemLocationKey CurrentLocation();
-protected:
-    ECBase::ECDynArray<CCItem*> items;
-    union { unsigned int index; int unk14; };
-};
+  ArrayItemIteratorImpl(void *itemArray);
+  virtual ~ArrayItemIteratorImpl();
+  virtual void Next();
+  virtual void Previous();
+  virtual int IsValid();
+  virtual CCItem *Current();
+  virtual int CurrentId();
+  virtual ItemLocationKey CurrentLocation();
 
+protected:
+  ECBase::ECDynArray<CCItem *> items;
+  union {
+    unsigned int index;
+    int unk14;
+  };
+};

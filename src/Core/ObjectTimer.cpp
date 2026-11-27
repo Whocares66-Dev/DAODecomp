@@ -1,31 +1,26 @@
 #include "ObjectTimer.h"
-#include "EC/WorldTimer.h"  // verified class header (tools/adopt.py)
+#include "EC/WorldTimer.h" // verified class header (tools/adopt.py)
 
-namespace EC {
-
-}
+namespace EC {}
 
 #include "CClientExoApp.h"
 
-
-
 // From src/Core/0x006FA1D0_ObjectTimer_Update.cpp
 // FUNCTION: 0x006FA1D0
-void ObjectTimer::Update()
-{
-    int a = 0;
-    unsigned int b = 0;
-    int d = 0;
-    int c = 0;
-    EC::WorldTimer* wt = g_clientExoApp->worldTimer;
-    wt->WorldTime(&a, &b);
-    if (this->unk0 == 0 && this->unk4 == 0) {
-        this->unk0 = b;
-        this->unk4 = a;
-        return;
-    }
-    wt->SubtractTimes(a, b, this->unk4, this->unk0, &d, &c);
-    this->unk8 = c;
-    this->unk4 = a;
+void ObjectTimer::Update() {
+  int a = 0;
+  unsigned int b = 0;
+  int d = 0;
+  int c = 0;
+  EC::WorldTimer *wt = g_clientExoApp->worldTimer;
+  wt->WorldTime(&a, &b);
+  if (this->unk0 == 0 && this->unk4 == 0) {
     this->unk0 = b;
+    this->unk4 = a;
+    return;
+  }
+  wt->SubtractTimes(a, b, this->unk4, this->unk0, &d, &c);
+  this->unk8 = c;
+  this->unk4 = a;
+  this->unk0 = b;
 }

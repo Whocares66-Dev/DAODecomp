@@ -9,27 +9,30 @@
 namespace GraphicsStructures {
 class MeshChunk;
 
-// A loaded mesh: its chunks and the two device streams. RTTI: IMemoryFootprint at +0 (vftable 0x00AF8CA8),
-// SynchSafePointerList<Mesh> at +4 (vftable 0x00AF8C9C, its virtual base at +0x74, 0xAC bytes in all: Mesh's
+// A loaded mesh: its chunks and the two device streams. RTTI: IMemoryFootprint
+// at +0 (vftable 0x00AF8CA8), SynchSafePointerList<Mesh> at +4 (vftable
+// 0x00AF8C9C, its virtual base at +0x74, 0xAC bytes in all: Mesh's
 // GetMemoryFootprint adds 0xAC). Fields from structs.csv.
-class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics::IMemoryFootprint {
+class Mesh : public Multithreading::SynchSafePointerList<Mesh>,
+             public Graphics::IMemoryFootprint {
 public:
-    Mesh(int flag);
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual ~Mesh();
-    virtual void GetMemoryFootprint(int*, int*);
-    void SetDeviceBuffer0(Graphics::RenderStream* stream);  // 0x005552B0 (folded: Stub::SetDword_0x2c)
-    ECBase::ECString name;                       // +0x08
-    int unk24;                                   // +0x24 (1 after the constructors)
-    int ownsDeviceBuffers;                       // +0x28
-    Graphics::RenderStream* deviceBuffer0;       // +0x2C the vertex stream
-    Graphics::RenderStream* deviceBuffer1;       // +0x30 the index stream
-    int unk34;
-    ECBase::ECDynArray<MeshChunk*> chunks;       // +0x38
-    int unk48[4];
-    ECBase::ECDynArray<unsigned int> field58;    // +0x58
-    int unk68[3];
+  Mesh(int flag);
+  virtual void vf08();
+  virtual void vf0C();
+  virtual void vf10();
+  virtual ~Mesh();
+  virtual void GetMemoryFootprint(int *, int *);
+  void SetDeviceBuffer0(Graphics::RenderStream *
+                            stream); // 0x005552B0 (folded: Stub::SetDword_0x2c)
+  ECBase::ECString name;             // +0x08
+  int unk24;                         // +0x24 (1 after the constructors)
+  int ownsDeviceBuffers;             // +0x28
+  Graphics::RenderStream *deviceBuffer0; // +0x2C the vertex stream
+  Graphics::RenderStream *deviceBuffer1; // +0x30 the index stream
+  int unk34;
+  ECBase::ECDynArray<MeshChunk *> chunks; // +0x38
+  int unk48[4];
+  ECBase::ECDynArray<unsigned int> field58; // +0x58
+  int unk68[3];
 };
-}
+} // namespace GraphicsStructures

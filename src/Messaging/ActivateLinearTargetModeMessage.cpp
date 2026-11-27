@@ -3,61 +3,55 @@
 
 extern unsigned int DAT_00C1D264;
 
-
-
 // From src/Messaging/0x00772300_ActivateLinearTargetModeMessage_GetType.cpp
 // FUNCTION: 0x00772300
-void* ActivateLinearTargetModeMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *ActivateLinearTargetModeMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x00772340_ActivateLinearTargetModeMessage_InitType.cpp
 // FUNCTION: 0x00772340
-void ActivateLinearTargetModeMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void ActivateLinearTargetModeMessage::InitType() {
+  if ((GetType::s_guard & 1) == 0) {
+    GetType::s_guard = GetType::s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
+    DAT_00C1D264 = DAT_00C1D264 | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x007772E0_ActivateLinearTargetModeMessage_Create.cpp
 // FUNCTION: 0x007772E0
-Messages::Message* ActivateLinearTargetModeMessage::Create()
-{
-    return new ActivateLinearTargetModeMessage();
+Messages::Message *ActivateLinearTargetModeMessage::Create() {
+  return new ActivateLinearTargetModeMessage();
 }
 
 // From src/Messaging/0x0077ADB0_ActivateLinearTargetModeMessage_Clone.cpp
 // FUNCTION: 0x0077ADB0
-void* ActivateLinearTargetModeMessage::Clone()
-{
-    return new ActivateLinearTargetModeMessage(*this);
+void *ActivateLinearTargetModeMessage::Clone() {
+  return new ActivateLinearTargetModeMessage(*this);
 }
 
 // From src/Messaging/0x0077AE20_ActivateLinearTargetModeMessage_GetName.cpp
 // FUNCTION: 0x0077AE20
-void * ActivateLinearTargetModeMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ActivateLinearTargetModeMessage");
-    return &s_name;
+void *ActivateLinearTargetModeMessage::GetName() {
+  static ECBase::ECString s_name(L"ActivateLinearTargetModeMessage");
+  return &s_name;
 }

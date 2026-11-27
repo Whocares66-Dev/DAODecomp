@@ -9,6 +9,6 @@
 #include <map>
 #include <string>
 
-typedef std::multimap<std::wstring, void*>::_Mybase DAO_WStringMultimapTree;
-typedef char DAO_TreeConstIteratorSize[
-    sizeof(DAO_WStringMultimapTree::const_iterator) == 8 ? 1 : -1];
+typedef std::multimap<std::wstring, void *>::_Mybase DAO_WStringMultimapTree;
+typedef char DAO_TreeConstIteratorSize
+    [sizeof(DAO_WStringMultimapTree::const_iterator) == 8 ? 1 : -1];

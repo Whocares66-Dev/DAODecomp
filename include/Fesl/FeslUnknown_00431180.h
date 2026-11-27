@@ -9,11 +9,13 @@ struct LegacyCommand;
 // two instances of this base, with adjustor thunks in its secondary table.
 class FeslUnknown_00431180 {
 public:
-    virtual int vf00() = 0;
-    virtual LegacyCommand* vf04(FeslUnknown_0041F960* fields) = 0;
-    virtual __forceinline ~FeslUnknown_00431180() {} // 0x00431180, scalar deleting destructor
+  virtual int vf00() = 0;
+  virtual LegacyCommand *vf04(FeslUnknown_0041F960 *fields) = 0;
+  virtual __forceinline ~FeslUnknown_00431180() {
+  } // 0x00431180, scalar deleting destructor
 };
 
-typedef char FeslUnknown_00431180_size[sizeof(FeslUnknown_00431180) == 4 ? 1 : -1];
+typedef char
+    FeslUnknown_00431180_size[sizeof(FeslUnknown_00431180) == 4 ? 1 : -1];
 
 } // namespace Fesl

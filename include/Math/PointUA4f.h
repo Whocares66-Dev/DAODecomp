@@ -1,16 +1,23 @@
 #pragma once
-// Math::PointUA4f: an unaligned homogeneous point, 16 bytes. Its default is the origin (0, 0, 0, 1), and its destructor
-// is empty. The name is INFERRED: nothing in the exe names the type. It pairs with Point4f the way VectorUA4f pairs with
-// Vector4f (dev/2026-11-23-math-types.md).
-// - GetOrigin 0x00456320: its guarded static 0x00C1EB34 is not 16-aligned, and it registers an atexit destructor
-//   (0x00AD53F0, a bare ret). Vector4f's own statics (UnitW 0x00461FD0, UnitZW 0x0053DD30) are aligned and register
-//   none. IAreaLayout::IAreaLayout, Renderer::FBRenderTargetResource and GraphicsStructures::AgeMapKey inline it.
-// - GraphicsStructures::Array<Math::PointUA4f> 0x00A5A140 / 0x00A59FB0 build their elements with the eh vector
-//   constructor iterator: the constructor 0x00462180 (folded with Point4f's), the destructor 0x005BDCF0 (a folded
-//   no-op) and a count cookie.
-// - ObjectNodeEmitterBlueprint's +0x1E4 is copy-built (implicit dword copy) from Stub::Vector4One::s_vector 0x00C1E884,
-//   an unaligned guarded static built (1, 1, 1, 1) with inline stores and an empty atexit destructor (also used by
-//   RenderContext::RenderContext and SplatObject's constructor 0x00541BD0).
+// Math::PointUA4f: an unaligned homogeneous point, 16 bytes. Its default is the
+// origin (0, 0, 0, 1), and its destructor is empty. The name is INFERRED:
+// nothing in the exe names the type. It pairs with Point4f the way VectorUA4f
+// pairs with Vector4f (dev/2026-11-23-math-types.md).
+// - GetOrigin 0x00456320: its guarded static 0x00C1EB34 is not 16-aligned, and
+// it registers an atexit destructor
+//   (0x00AD53F0, a bare ret). Vector4f's own statics (UnitW 0x00461FD0, UnitZW
+//   0x0053DD30) are aligned and register none. IAreaLayout::IAreaLayout,
+//   Renderer::FBRenderTargetResource and GraphicsStructures::AgeMapKey inline
+//   it.
+// - GraphicsStructures::Array<Math::PointUA4f> 0x00A5A140 / 0x00A59FB0 build
+// their elements with the eh vector
+//   constructor iterator: the constructor 0x00462180 (folded with Point4f's),
+//   the destructor 0x005BDCF0 (a folded no-op) and a count cookie.
+// - ObjectNodeEmitterBlueprint's +0x1E4 is copy-built (implicit dword copy)
+// from Stub::Vector4One::s_vector 0x00C1E884,
+//   an unaligned guarded static built (1, 1, 1, 1) with inline stores and an
+//   empty atexit destructor (also used by RenderContext::RenderContext and
+//   SplatObject's constructor 0x00541BD0).
 #include <stddef.h>
 #include <string.h>
 
@@ -18,14 +25,32 @@ namespace Math {
 
 class PointUA4f {
 public:
-    __forceinline PointUA4f() { x = 0.0f; y = 0.0f; z = 0.0f; w = 1.0f; }
-    __forceinline PointUA4f(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
-    __forceinline ~PointUA4f() {}
-    static __forceinline PointUA4f& GetOrigin() { static PointUA4f s_vector; return s_vector; }  // 0x00456320
-    // Inline memcpy assignment without Vector4f's self check: AgeMapKey::AgeMapKey 0x0053FF80 copies GetOrigin() into
-    // its color so (its last dword move is ordered before the scale stores; member-wise assignment orders them the other way).
-    __forceinline PointUA4f& operator=(const PointUA4f& o) { memcpy(this, &o, sizeof(*this)); return *this; }
-    float x, y, z, w;
+  __forceinline PointUA4f() {
+    x = 0.0f;
+    y = 0.0f;
+    z = 0.0f;
+    w = 1.0f;
+  }
+  __forceinline PointUA4f(float x_, float y_, float z_, float w_) {
+    x = x_;
+    y = y_;
+    z = z_;
+    w = w_;
+  }
+  __forceinline ~PointUA4f() {}
+  static __forceinline PointUA4f &GetOrigin() {
+    static PointUA4f s_vector;
+    return s_vector;
+  } // 0x00456320
+  // Inline memcpy assignment without Vector4f's self check:
+  // AgeMapKey::AgeMapKey 0x0053FF80 copies GetOrigin() into its color so (its
+  // last dword move is ordered before the scale stores; member-wise assignment
+  // orders them the other way).
+  __forceinline PointUA4f &operator=(const PointUA4f &o) {
+    memcpy(this, &o, sizeof(*this));
+    return *this;
+  }
+  float x, y, z, w;
 };
 
-}  // namespace Math
+} // namespace Math

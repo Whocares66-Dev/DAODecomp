@@ -3,17 +3,18 @@
 #include "VC8StringOperations.h"
 class AddInStatusMessage : public Messages::Message {
 public:
-    struct GetType { static unsigned int s_guard; };
-    AddInStatusMessage();
-    AddInStatusMessage(const AddInStatusMessage& other);
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual ~AddInStatusMessage() {}
-    virtual void Read(void* stream);
-    virtual void* GetName();
-    std::wstring name;
-    static void* Create();
-    static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
+  AddInStatusMessage();
+  AddInStatusMessage(const AddInStatusMessage &other);
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual ~AddInStatusMessage() {}
+  virtual void Read(void *stream);
+  virtual void *GetName();
+  std::wstring name;
+  static void *Create();
+  static Messages::ClassInfo s_classInfo;
 };
-

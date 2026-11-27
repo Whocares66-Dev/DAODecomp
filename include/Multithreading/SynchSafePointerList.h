@@ -4,10 +4,10 @@
 #include "Multithreading/SynchSafePointer.h"
 
 namespace Multithreading {
-template<class T>
+template <class T>
 class SynchSafePointerList : public virtual SynchSafePointerListBase {
 public:
-    SynchSafePointerList();
-    virtual ~SynchSafePointerList();
+  SynchSafePointerList();
+  virtual ~SynchSafePointerList();
 };
-}
+} // namespace Multithreading

@@ -4,13 +4,12 @@
 
 class ItemKey {
 public:
-
-    int index;  // +0x0
-    int group;  // +0x4
-    unsigned int slot;  // +0x8
-    char pad_000C[0x4];  // +0xC nothing proves a field here
-    int unk10;  // +0x10
-    int unk14;  // +0x14
+  int index;          // +0x0
+  int group;          // +0x4
+  unsigned int slot;  // +0x8
+  char pad_000C[0x4]; // +0xC nothing proves a field here
+  int unk10;          // +0x10
+  int unk14;          // +0x14
 };
 typedef char ItemKey_off_index[offsetof(ItemKey, index) == 0x0 ? 1 : -1];
 typedef char ItemKey_off_group[offsetof(ItemKey, group) == 0x4 ? 1 : -1];

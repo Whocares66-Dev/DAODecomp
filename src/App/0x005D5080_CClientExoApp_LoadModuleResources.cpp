@@ -12,63 +12,67 @@
 
 class GraphicsDriver {
 public:
-    char pad0[1];
-    GraphicsDriver();
+  char pad0[1];
+  GraphicsDriver();
 };
 
 class ModuleResourceManager {
 public:
-    char pad0[0x60];
-    ECBase::ECString loadedModuleName;
+  char pad0[0x60];
+  ECBase::ECString loadedModuleName;
 };
 
-extern CTlkTable* g_tlkTable;
-
+extern CTlkTable *g_tlkTable;
 
 class GroupHostility {
 public:
-    char pad0[4];
-    GroupHostility();
+  char pad0[4];
+  GroupHostility();
 };
 
 #include "CClientExoApp.h"
 
-
-
-// Retain the legacy out-of-line string lifetime while exposing the verified view.
-template<class T> struct HeaderStringValue {
-    T value;
-    __forceinline HeaderStringValue(const wchar_t* text) : value(text) {}
-    __forceinline HeaderStringValue(const T& text) : value(text) {}
-    __forceinline ECBase::ECString* view() const { return (ECBase::ECString*)&value; }
+// Retain the legacy out-of-line string lifetime while exposing the verified
+// view.
+template <class T> struct HeaderStringValue {
+  T value;
+  __forceinline HeaderStringValue(const wchar_t *text) : value(text) {}
+  __forceinline HeaderStringValue(const T &text) : value(text) {}
+  __forceinline ECBase::ECString *view() const {
+    return (ECBase::ECString *)&value;
+  }
 };
 
 // FUNCTION: 0x005D5080
-int CClientExoApp::LoadModuleResources(int a1)
-{
-    int m1 = -1;
-    if (this->unk110 == 0) {
-        ((Stub*)this)->ReturnTrue();
-        this->unk110 = new GraphicsDriver();
-    }
-    if (this->projectileManager == 0) {
-        this->projectileManager = new CProjectileManager();
-    }
-    if (this->groupHostility == 0) {
-        this->groupHostility = new GroupHostility();
-    }
-    ModuleResourceManager* manager = this->moduleResourceManager; HeaderStringValue<ECBase::ECString> moduleName(manager->loadedModuleName);
-    {
-        moduleName.view()->ReplaceAll(HeaderStringValue<ECBase::ECString>(L" ").view(), HeaderStringValue<ECBase::ECString>(L"").view());
-    }
-    g_tlkTable->LoadTables(*moduleName.view());
-    {
-        ECResMan::Manager()->LoadRim(HeaderStringValue<ECBase::ECString>(L"moduleglobal.rim").view(), false, 0, 0, m1, m1, m1);
-    }
-    {
-        ECResMan::Manager()->LoadRim(HeaderStringValue<ECBase::ECString>(L"extradesignerscripts.rim").view(), false, 0, 0, m1, m1, m1);
-    }
-    return 1;
+int CClientExoApp::LoadModuleResources(int a1) {
+  int m1 = -1;
+  if (this->unk110 == 0) {
+    ((Stub *)this)->ReturnTrue();
+    this->unk110 = new GraphicsDriver();
+  }
+  if (this->projectileManager == 0) {
+    this->projectileManager = new CProjectileManager();
+  }
+  if (this->groupHostility == 0) {
+    this->groupHostility = new GroupHostility();
+  }
+  ModuleResourceManager *manager = this->moduleResourceManager;
+  HeaderStringValue<ECBase::ECString> moduleName(manager->loadedModuleName);
+  {
+    moduleName.view()->ReplaceAll(
+        HeaderStringValue<ECBase::ECString>(L" ").view(),
+        HeaderStringValue<ECBase::ECString>(L"").view());
+  }
+  g_tlkTable->LoadTables(*moduleName.view());
+  {
+    ECResMan::Manager()->LoadRim(
+        HeaderStringValue<ECBase::ECString>(L"moduleglobal.rim").view(), false,
+        0, 0, m1, m1, m1);
+  }
+  {
+    ECResMan::Manager()->LoadRim(
+        HeaderStringValue<ECBase::ECString>(L"extradesignerscripts.rim").view(),
+        false, 0, 0, m1, m1, m1);
+  }
+  return 1;
 }
-
-

@@ -1,8 +1,10 @@
 #pragma once
-// Input::DeviceStates, 0x2C bytes (the function-local static of Get 0x00402C30, 0x00C1D1C0): an ECBase::ECList of
-// input events (+0: the VC8 list, +0xC its fallback Event; the base constructor ECList<ECInput::Event>(Event) is
-// 0x0087DAC0, called with a default-built Event at 0x0087DD50) and the raw input devices
-// (ECBase::ECDynArray<ECInput::IRawInput*> at +0x1C: 0x0087DD57 lea ecx,[esi+0x1C]; call ECDynArray(unsigned) 0x0040D610).
+// Input::DeviceStates, 0x2C bytes (the function-local static of Get 0x00402C30,
+// 0x00C1D1C0): an ECBase::ECList of input events (+0: the VC8 list, +0xC its
+// fallback Event; the base constructor ECList<ECInput::Event>(Event) is
+// 0x0087DAC0, called with a default-built Event at 0x0087DD50) and the raw
+// input devices (ECBase::ECDynArray<ECInput::IRawInput*> at +0x1C: 0x0087DD57
+// lea ecx,[esi+0x1C]; call ECDynArray(unsigned) 0x0040D610).
 #include "Input.h"
 #include "ECBase/ECList.h"
 #include "ECBase/ECDynArray.h"
@@ -11,23 +13,24 @@
 
 class Input::DeviceStates : public ECBase::ECList<ECInput::Event> {
 public:
-    DeviceStates();   // 0x0087DD00
-    ~DeviceStates();  // 0x0087DB00
-    static void* Get();  // 0x00402C30
-    ECInput::IRawInput* GetRawInputDevice();  // 0x004145A0
-    // the raw input device's index, reserved once (inline: AddRawInputDevice 0x0087DC50)
-    __forceinline unsigned GetRawInputDevice(int) {
-        static int s_guard = 0;
-        if (!(s_guard & 1)) {
-            s_guard |= 1;
-            s_rawInputDeviceIndex = s_nextDeviceIndex++;
-        }
-        return s_rawInputDeviceIndex;
+  DeviceStates();                          // 0x0087DD00
+  ~DeviceStates();                         // 0x0087DB00
+  static void *Get();                      // 0x00402C30
+  ECInput::IRawInput *GetRawInputDevice(); // 0x004145A0
+  // the raw input device's index, reserved once (inline: AddRawInputDevice
+  // 0x0087DC50)
+  __forceinline unsigned GetRawInputDevice(int) {
+    static int s_guard = 0;
+    if (!(s_guard & 1)) {
+      s_guard |= 1;
+      s_rawInputDeviceIndex = s_nextDeviceIndex++;
     }
-    void Poll(void* sink);                            // 0x0087D9E0
-    void GetInputState(unsigned int* word, void* out);  // 0x0087DA50
-    void AddRawInputDevice();                         // 0x0087DC50
-    static int s_nextDeviceIndex;                     // 0x00C1D260
-    static unsigned s_rawInputDeviceIndex;            // 0x00C1D26C
-    ECBase::ECDynArray<ECInput::IRawInput*> rawInputs;  // +0x1C
+    return s_rawInputDeviceIndex;
+  }
+  void Poll(void *sink);                              // 0x0087D9E0
+  void GetInputState(unsigned int *word, void *out);  // 0x0087DA50
+  void AddRawInputDevice();                           // 0x0087DC50
+  static int s_nextDeviceIndex;                       // 0x00C1D260
+  static unsigned s_rawInputDeviceIndex;              // 0x00C1D26C
+  ECBase::ECDynArray<ECInput::IRawInput *> rawInputs; // +0x1C
 };

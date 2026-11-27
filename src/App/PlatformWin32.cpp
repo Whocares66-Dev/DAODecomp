@@ -17,15 +17,15 @@
 #include "Renderer/EclipseUmbraScene.h"
 #include "dao_vc8_intrin.h"
 
-extern CClientOptions* g_ClientOptions;
-extern Eclipse::IGraphicsInternal* g_graphics;
-extern Eclipse::PlatformWin32* g_platform;
+extern CClientOptions *g_ClientOptions;
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern Eclipse::PlatformWin32 *g_platform;
 extern Eclipse::SplashScreen g_splashScreen;
 
 namespace Eclipse {
 extern HWND g_splashOwner;
-extern void* g_splashPixels;
-extern void* g_splashDibBits;
+extern void *g_splashPixels;
+extern void *g_splashDibBits;
 extern HDC g_splashWindowDC;
 extern HDC g_splashMemoryDC;
 extern HBITMAP g_splashDibSection;
@@ -33,638 +33,640 @@ extern int g_splashWidth;
 extern int g_splashHeight;
 extern int g_splashWindowX;
 extern int g_splashWindowY;
-}
+} // namespace Eclipse
 
 // The ISceneInstance::umbraScene member is at +0xD4. Its header defines a
 // second EclipseUmbraScene, so use the authoritative Umbra type here.
-static __forceinline Renderer::EclipseUmbraScene* GetUmbraScene(Graphics::ISceneInstance* scene)
-{
-    return *reinterpret_cast<Renderer::EclipseUmbraScene* const*>(
-        reinterpret_cast<const char*>(scene) + 0xD4);
+static __forceinline Renderer::EclipseUmbraScene *
+GetUmbraScene(Graphics::ISceneInstance *scene) {
+  return *reinterpret_cast<Renderer::EclipseUmbraScene *const *>(
+      reinterpret_cast<const char *>(scene) + 0xD4);
 }
 
-
 // FUNCTION: 0x004138F0
-bool Eclipse::PlatformWin32::HideMainWindow()
-{
-    ShowWindow((HWND)unk48, 0);
-    return true;
+bool Eclipse::PlatformWin32::HideMainWindow() {
+  ShowWindow((HWND)unk48, 0);
+  return true;
 }
 
 // FUNCTION: 0x00413900
-void Eclipse::PlatformWin32::ClipCursorToWindow()
-{
-    RECT windowRect;
-    RECT clientRect;
-    RECT clipRect;
-    GetWindowRect((HWND)unk48, &windowRect);
-    ::GetClientRect((HWND)unk48, &clientRect);
-    int wr = windowRect.right;
-    int half = ((clientRect.left - (windowRect.left + clientRect.right)) + wr) / 2;
-    clipRect.left = windowRect.left + half;
-    clipRect.right = wr - half;
-    clipRect.bottom = windowRect.bottom - half;
-    clipRect.top = ((clientRect.top - clientRect.bottom) - half) + windowRect.bottom;
-    if (cursorHeld) {
-        this->clipRect = clipRect;
-        cursorClipped = true;
-        return;
-    }
-    ClipCursor(&clipRect);
+void Eclipse::PlatformWin32::ClipCursorToWindow() {
+  RECT windowRect;
+  RECT clientRect;
+  RECT clipRect;
+  GetWindowRect((HWND)unk48, &windowRect);
+  ::GetClientRect((HWND)unk48, &clientRect);
+  int wr = windowRect.right;
+  int half =
+      ((clientRect.left - (windowRect.left + clientRect.right)) + wr) / 2;
+  clipRect.left = windowRect.left + half;
+  clipRect.right = wr - half;
+  clipRect.bottom = windowRect.bottom - half;
+  clipRect.top =
+      ((clientRect.top - clientRect.bottom) - half) + windowRect.bottom;
+  if (cursorHeld) {
+    this->clipRect = clipRect;
     cursorClipped = true;
+    return;
+  }
+  ClipCursor(&clipRect);
+  cursorClipped = true;
 }
 
 // FUNCTION: 0x004139A0
-void Eclipse::PlatformWin32::UnclipCursor()
-{
-    if (cursorClipped) {
-        if (!cursorHeld) {
-            ClipCursor(NULL);
-        }
-        cursorClipped = false;
+void Eclipse::PlatformWin32::UnclipCursor() {
+  if (cursorClipped) {
+    if (!cursorHeld) {
+      ClipCursor(NULL);
     }
+    cursorClipped = false;
+  }
 }
 
 // FUNCTION: 0x004139C0
-bool Eclipse::PlatformWin32::GetCursorEdge(int* out)
-{
-    POINT pt;
-    if (GetCursorPos(&pt) == 1) {
-        if (ScreenToClient((HWND)unk48, &pt) != 0) {
-            if (pt.x <= 0) {
-                out[0] = -1;
-            } else {
-                int n = g_graphics->vf40() - 1;
-                out[0] = (pt.x >= n);
-            }
-            if (pt.y <= 0) {
-                out[1] = -1;
-            } else {
-                int n = g_graphics->GetFrequency() - 1;
-                out[1] = (pt.y >= n);
-            }
-            return true;
-        }
+bool Eclipse::PlatformWin32::GetCursorEdge(int *out) {
+  POINT pt;
+  if (GetCursorPos(&pt) == 1) {
+    if (ScreenToClient((HWND)unk48, &pt) != 0) {
+      if (pt.x <= 0) {
+        out[0] = -1;
+      } else {
+        int n = g_graphics->vf40() - 1;
+        out[0] = (pt.x >= n);
+      }
+      if (pt.y <= 0) {
+        out[1] = -1;
+      } else {
+        int n = g_graphics->GetFrequency() - 1;
+        out[1] = (pt.y >= n);
+      }
+      return true;
     }
-    return false;
+  }
+  return false;
 }
 
 // FUNCTION: 0x00413A70
-bool Eclipse::PlatformWin32::DestroyMainWindow()
-{
-    if ((HWND)unk48 != 0) {
-        UnregisterHotKey((HWND)unk48, 0);
-        DestroyWindow((HWND)unk48);
-        unk48 = 0;
-    }
-    return true;
+bool Eclipse::PlatformWin32::DestroyMainWindow() {
+  if ((HWND)unk48 != 0) {
+    UnregisterHotKey((HWND)unk48, 0);
+    DestroyWindow((HWND)unk48);
+    unk48 = 0;
+  }
+  return true;
 }
 
 // FUNCTION: 0x00413AA0
-bool Eclipse::PlatformWin32::PumpSplashScreenMessages()
-{
-    MSG msg;
-    while (PeekMessageW(&msg, g_splashScreen.hwnd, 0, 0, 1)) {
-        TranslateMessage(&msg);
-        DispatchMessageW(&msg);
-    }
-    return true;
+bool Eclipse::PlatformWin32::PumpSplashScreenMessages() {
+  MSG msg;
+  while (PeekMessageW(&msg, g_splashScreen.hwnd, 0, 0, 1)) {
+    TranslateMessage(&msg);
+    DispatchMessageW(&msg);
+  }
+  return true;
 }
 
 // FUNCTION: 0x00413B00
-void Eclipse::PlatformWin32::DestroySplashScreen()
-{
-    g_splashScreen.Destroy();
-}
+void Eclipse::PlatformWin32::DestroySplashScreen() { g_splashScreen.Destroy(); }
 
 // FUNCTION: 0x00413B10
-HWND Eclipse::PlatformWin32::MakeWindow(int width, int height)
-{
-    RECT desk;
-    RECT win;
-    HWND hWnd = GetDesktopWindow();
-    ::GetClientRect(hWnd, &desk);
-    SetRect(&win, 0, 0, width, height);
-    AdjustWindowRectEx(&win, 0x80ca0000, 0, 0x40000);
-    const long& top = win.top;
-    const long& bottom = win.bottom;
-    const long& right = win.right;
-    const long& left = win.left;
-    _ReadWriteBarrier();
-    int y = (((top - bottom) - desk.top) + desk.bottom) / 2;
-    int x = (((left - right) - desk.left) + desk.right) / 2;
-    int w = right - left;
-    int h = bottom - top;
-    return CreateWindowExW(0x40000, L"DragonAge", L"DragonAge", 0x80ca0000,
-        x, y, w, h,
-        NULL, NULL, (HINSTANCE)unk44, NULL);
+HWND Eclipse::PlatformWin32::MakeWindow(int width, int height) {
+  RECT desk;
+  RECT win;
+  HWND hWnd = GetDesktopWindow();
+  ::GetClientRect(hWnd, &desk);
+  SetRect(&win, 0, 0, width, height);
+  AdjustWindowRectEx(&win, 0x80ca0000, 0, 0x40000);
+  const long &top = win.top;
+  const long &bottom = win.bottom;
+  const long &right = win.right;
+  const long &left = win.left;
+  _ReadWriteBarrier();
+  int y = (((top - bottom) - desk.top) + desk.bottom) / 2;
+  int x = (((left - right) - desk.left) + desk.right) / 2;
+  int w = right - left;
+  int h = bottom - top;
+  return CreateWindowExW(0x40000, L"DragonAge", L"DragonAge", 0x80ca0000, x, y,
+                         w, h, NULL, NULL, (HINSTANCE)unk44, NULL);
 }
 
 // FUNCTION: 0x00413CB0
-void Eclipse::PlatformWin32::ApplyPendingDisplayMode()
-{
-    if (!unk60) {
-        return;
+void Eclipse::PlatformWin32::ApplyPendingDisplayMode() {
+  if (!unk60) {
+    return;
+  }
+  Renderer::EclipseUmbraScene *umbraScene =
+      GetUmbraScene(g_graphics->GetCurrentScene());
+  void(WINAPI * sleepFn)(DWORD) = Sleep;
+  umbraScene->unk4D = true;
+  bool busy = true;
+  while (busy) {
+    busy = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())
+               ->IsInScene();
+    if (busy) {
+      sleepFn(10);
     }
-    Renderer::EclipseUmbraScene* umbraScene = GetUmbraScene(g_graphics->GetCurrentScene());
-    void (WINAPI* sleepFn)(DWORD) = Sleep;
-    umbraScene->unk4D = true;
-    bool busy = true;
-    while (busy) {
-        busy = static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->IsInScene();
-        if (busy) {
-            sleepFn(10);
-        }
+  }
+  if (HideMainWindow() == true) {
+    if (!g_graphics->ChangeDisplayMode((void *)unk48, unk54, unk50,
+                                       fullscreen)) {
+      g_graphics->ChangeDisplayMode((void *)unk48, -1, -1, false);
     }
-    if (HideMainWindow() == true) {
-        if (!g_graphics->ChangeDisplayMode((void*)unk48, unk54, unk50, fullscreen)) {
-            g_graphics->ChangeDisplayMode((void*)unk48, -1, -1, false);
-        }
-    }
-    unk60 = false;
-    GetUmbraScene(g_graphics->GetCurrentScene())->unk4D = false;
-    if (fullscreen) {
-        ClipCursorToWindow();
-        return;
-    }
-    UnclipCursor();
+  }
+  unk60 = false;
+  GetUmbraScene(g_graphics->GetCurrentScene())->unk4D = false;
+  if (fullscreen) {
+    ClipCursorToWindow();
+    return;
+  }
+  UnclipCursor();
 }
 
 // FUNCTION: 0x00413D70
-bool Eclipse::PlatformWin32::SetPendingDisplayMode(int a, int b, bool windowed)
-{
-    unk50 = a;
-    unk54 = b;
-    fullscreen = !windowed;
-    unk60 = true;
-    return true;
+bool Eclipse::PlatformWin32::SetPendingDisplayMode(int a, int b,
+                                                   bool windowed) {
+  unk50 = a;
+  unk54 = b;
+  fullscreen = !windowed;
+  unk60 = true;
+  return true;
 }
 
 // FUNCTION: 0x00413DA0
-int Eclipse::PlatformWin32::SetForegroundWindow()
-{
-    return ::SetForegroundWindow((HWND)unk48);
+int Eclipse::PlatformWin32::SetForegroundWindow() {
+  return ::SetForegroundWindow((HWND)unk48);
 }
 
 // FUNCTION: 0x00413DB0
-int Eclipse::PlatformWin32::ShowMainWindow()
-{
-    ShowWindow((HWND)unk48, unk58);
-    BOOL r = UpdateWindow((HWND)unk48);
-    return r;
+int Eclipse::PlatformWin32::ShowMainWindow() {
+  ShowWindow((HWND)unk48, unk58);
+  BOOL r = UpdateWindow((HWND)unk48);
+  return r;
 }
 
 // FUNCTION: 0x00413DD0
-void* Eclipse::PlatformWin32::GetClientRect(int* out)
-{
-    RECT rc;
-    ::GetClientRect((HWND)unk48, &rc);
-    out[0] = rc.left;
-    int w = rc.right - rc.left;
-    out[1] = rc.top;
-    out[2] = w;
-    out[3] = rc.bottom - rc.top;
-    return out;
+void *Eclipse::PlatformWin32::GetClientRect(int *out) {
+  RECT rc;
+  ::GetClientRect((HWND)unk48, &rc);
+  out[0] = rc.left;
+  int w = rc.right - rc.left;
+  out[1] = rc.top;
+  out[2] = w;
+  out[3] = rc.bottom - rc.top;
+  return out;
 }
 
 // FUNCTION: 0x00413E10
-bool Eclipse::PlatformWin32::IsSSESupported()
-{
-    unsigned char* flag = (unsigned char*)CpuFeatures::Get();
-    return *flag ? true : false;
+bool Eclipse::PlatformWin32::IsSSESupported() {
+  unsigned char *flag = (unsigned char *)CpuFeatures::Get();
+  return *flag ? true : false;
 }
 
 // FUNCTION: 0x00413E20
-void Eclipse::PlatformWin32::InitializePhysics()
-{
-    Physics::PhysicsManager::Get()->Initialize(1, 1);
+void Eclipse::PlatformWin32::InitializePhysics() {
+  Physics::PhysicsManager::Get()->Initialize(1, 1);
 }
 
 // FUNCTION: 0x00413EF0
-void Eclipse::PlatformWin32::CreateSplashScreen()
-{
-    if (g_splashScreen.hwnd == 0) {
-        HBITMAP hbm;
-        BITMAP bm;
-        WNDCLASSEXW wc;
-        RECT rc2;
-        RECT rc1;
-        memset(&wc, 0, 0x30);
-        wc.cbSize = 0x30;
-        wc.style = 3;
-        wc.lpfnWndProc = (WNDPROC)SplashScreen::WindowProc;
-        wc.cbClsExtra = 0;
-        wc.cbWndExtra = 0;
-        wc.hInstance = (HINSTANCE)unk44;
-        wc.hIcon = (HICON)unk4C;
-        wc.hCursor = 0;
-        wc.hbrBackground = 0;
-        wc.lpszMenuName = 0;
-        wc.lpszClassName = L"DASplash";
-        ATOM atom = RegisterClassExW(&wc);
-        if (atom != 0) {
-            hbm = LoadBitmapW((HINSTANCE)unk44, MAKEINTRESOURCEW(0x6e));
-            if (hbm != 0) {
-                GetObjectW(hbm, 0x18, &bm);
-                int width = bm.bmWidth;
-                int height = bm.bmHeight;
-                SetRect(&rc1, 0, 0, width, height);
-                AdjustWindowRect(&rc1, 0x88000000, 0);
-                HWND desk = GetDesktopWindow();
-                ::GetClientRect(desk, &rc2);
-                int Y = ((rc2.bottom - rc2.top) - (rc1.bottom - rc1.top)) / 2;
-                int X = ((rc2.right - rc2.left) - (rc1.right - rc1.left)) / 2;
-                HWND hwnd = CreateWindowExW(0, L"DASplash", L"DragonAge", 0x88000000, X, Y,
-                                            rc1.right - rc1.left, rc1.bottom - rc1.top,
-                                            0, 0, (HINSTANCE)unk44, 0);
-                g_splashWindowX = X;
-                g_splashWindowY = Y;
-                g_splashScreen.hwnd = hwnd;
-                BITMAPINFO bmi = {0};
-                bmi.bmiHeader.biSize = 0x28;
-                bmi.bmiHeader.biWidth = width;
-                bmi.bmiHeader.biHeight = height;
-                bmi.bmiHeader.biPlanes = 1;
-                bmi.bmiHeader.biBitCount = 0x20;
-                bmi.bmiHeader.biCompression = 0;
-                HDC hdc = GetDC(hwnd);
-                g_splashWindowDC = hdc;
-                g_splashMemoryDC = CreateCompatibleDC(hdc);
-                g_splashDibSection = CreateDIBSection(hdc, &bmi, 0, &g_splashDibBits, 0, 0);
-                g_splashWidth = width;
-                g_splashHeight = height;
-                SelectObject(g_splashMemoryDC, g_splashDibSection);
-                g_splashOwner = (HWND)hbm;
-                unsigned int size = height * width * 4;
-                g_splashPixels = ::operator new(size);
-                memset(g_splashPixels, 0xff, size);
-                unsigned int ok = GetDIBits(hdc, hbm, 0, height, g_splashPixels, &bmi, 0);
-                if (ok > 0) {
-                    ShowWindow(hwnd, 5);
-                }
-            }
+void Eclipse::PlatformWin32::CreateSplashScreen() {
+  if (g_splashScreen.hwnd == 0) {
+    HBITMAP hbm;
+    BITMAP bm;
+    WNDCLASSEXW wc;
+    RECT rc2;
+    RECT rc1;
+    memset(&wc, 0, 0x30);
+    wc.cbSize = 0x30;
+    wc.style = 3;
+    wc.lpfnWndProc = (WNDPROC)SplashScreen::WindowProc;
+    wc.cbClsExtra = 0;
+    wc.cbWndExtra = 0;
+    wc.hInstance = (HINSTANCE)unk44;
+    wc.hIcon = (HICON)unk4C;
+    wc.hCursor = 0;
+    wc.hbrBackground = 0;
+    wc.lpszMenuName = 0;
+    wc.lpszClassName = L"DASplash";
+    ATOM atom = RegisterClassExW(&wc);
+    if (atom != 0) {
+      hbm = LoadBitmapW((HINSTANCE)unk44, MAKEINTRESOURCEW(0x6e));
+      if (hbm != 0) {
+        GetObjectW(hbm, 0x18, &bm);
+        int width = bm.bmWidth;
+        int height = bm.bmHeight;
+        SetRect(&rc1, 0, 0, width, height);
+        AdjustWindowRect(&rc1, 0x88000000, 0);
+        HWND desk = GetDesktopWindow();
+        ::GetClientRect(desk, &rc2);
+        int Y = ((rc2.bottom - rc2.top) - (rc1.bottom - rc1.top)) / 2;
+        int X = ((rc2.right - rc2.left) - (rc1.right - rc1.left)) / 2;
+        HWND hwnd =
+            CreateWindowExW(0, L"DASplash", L"DragonAge", 0x88000000, X, Y,
+                            rc1.right - rc1.left, rc1.bottom - rc1.top, 0, 0,
+                            (HINSTANCE)unk44, 0);
+        g_splashWindowX = X;
+        g_splashWindowY = Y;
+        g_splashScreen.hwnd = hwnd;
+        BITMAPINFO bmi = {0};
+        bmi.bmiHeader.biSize = 0x28;
+        bmi.bmiHeader.biWidth = width;
+        bmi.bmiHeader.biHeight = height;
+        bmi.bmiHeader.biPlanes = 1;
+        bmi.bmiHeader.biBitCount = 0x20;
+        bmi.bmiHeader.biCompression = 0;
+        HDC hdc = GetDC(hwnd);
+        g_splashWindowDC = hdc;
+        g_splashMemoryDC = CreateCompatibleDC(hdc);
+        g_splashDibSection =
+            CreateDIBSection(hdc, &bmi, 0, &g_splashDibBits, 0, 0);
+        g_splashWidth = width;
+        g_splashHeight = height;
+        SelectObject(g_splashMemoryDC, g_splashDibSection);
+        g_splashOwner = (HWND)hbm;
+        unsigned int size = height * width * 4;
+        g_splashPixels = ::operator new(size);
+        memset(g_splashPixels, 0xff, size);
+        unsigned int ok =
+            GetDIBits(hdc, hbm, 0, height, g_splashPixels, &bmi, 0);
+        if (ok > 0) {
+          ShowWindow(hwnd, 5);
         }
+      }
     }
+  }
 }
 
 // FUNCTION: 0x004142C0
-ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
-{
-    unsigned valueLength;
-    wchar_t* volatile versionText;
-    wchar_t modulePath[MAX_PATH];
-    DWORD infoSize;
-    void* info;
-    BOOL success;
-    unsigned index;
-    unsigned translation;
+ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion() {
+  unsigned valueLength;
+  wchar_t *volatile versionText;
+  wchar_t modulePath[MAX_PATH];
+  DWORD infoSize;
+  void *info;
+  BOOL success;
+  unsigned index;
+  unsigned translation;
 
-    static ECBase::ECString s_version;
-    if (!s_version.empty())
-        return s_version;
-    s_version.Assign(L"1.0");
-    GetModuleFileNameW(NULL, modulePath, MAX_PATH);
-    DWORD handle;
-    infoSize = GetFileVersionInfoSizeW(modulePath, &handle);
-    if (infoSize == 0)
-        return s_version;
-    info = new wchar_t[infoSize];
-    success = GetFileVersionInfoW(modulePath, handle, infoSize, info);
-    if (success == 0) {
-        if (info != 0) {
-            ::operator delete(info);
-        }
-    } else {
-        translation = 0xffffffff;
-        unsigned* translations;
-        success = VerQueryValueW(info, L"\\VarFileInfo\\Translation", (LPVOID*)&translations, &valueLength);
-        if (success != 0) {
-            for (index = 0; index < valueLength / sizeof(*translations); ++index) {
-                if (LOWORD(translations[index]) == MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US)) {
-                    translation = translations[index];
-                    break;
-                }
-            }
-            if (translation == 0xffffffff && valueLength) {
-                translation = *translations;
-            }
-        }
-
-        ECBase::ECString key;
-        ECBase::ECString::Format(&key,
-                                 (unsigned short*)L"\\StringFileInfo\\%04X%04X\\FileVersion",
-                                 translation & 0xffff, translation >> 16);
-
-        versionText = 0;
-        success = VerQueryValueW(info, key.c_str(), (LPVOID*)&versionText, &valueLength);
-        if (success != 0) {
-            s_version.Assign(versionText);
-        }
-        if (info != 0) {
-            ::operator delete(info);
-        }
-    }
+  static ECBase::ECString s_version;
+  if (!s_version.empty())
     return s_version;
+  s_version.Assign(L"1.0");
+  GetModuleFileNameW(NULL, modulePath, MAX_PATH);
+  DWORD handle;
+  infoSize = GetFileVersionInfoSizeW(modulePath, &handle);
+  if (infoSize == 0)
+    return s_version;
+  info = new wchar_t[infoSize];
+  success = GetFileVersionInfoW(modulePath, handle, infoSize, info);
+  if (success == 0) {
+    if (info != 0) {
+      ::operator delete(info);
+    }
+  } else {
+    translation = 0xffffffff;
+    unsigned *translations;
+    success = VerQueryValueW(info, L"\\VarFileInfo\\Translation",
+                             (LPVOID *)&translations, &valueLength);
+    if (success != 0) {
+      for (index = 0; index < valueLength / sizeof(*translations); ++index) {
+        if (LOWORD(translations[index]) ==
+            MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US)) {
+          translation = translations[index];
+          break;
+        }
+      }
+      if (translation == 0xffffffff && valueLength) {
+        translation = *translations;
+      }
+    }
+
+    ECBase::ECString key;
+    ECBase::ECString::Format(
+        &key, (unsigned short *)L"\\StringFileInfo\\%04X%04X\\FileVersion",
+        translation & 0xffff, translation >> 16);
+
+    versionText = 0;
+    success =
+        VerQueryValueW(info, key.c_str(), (LPVOID *)&versionText, &valueLength);
+    if (success != 0) {
+      s_version.Assign(versionText);
+    }
+    if (info != 0) {
+      ::operator delete(info);
+    }
+  }
+  return s_version;
 }
 
 // FUNCTION: 0x00414630
-void Eclipse::PlatformWin32::HoldCursor()
-{
-    if (!cursorHeld) {
-        RECT cr;
-        RECT wr;
-        GetWindowRect((HWND)unk48, &wr);
-        ::GetClientRect((HWND)unk48, &cr);
-        GetClipCursor(&clipRect);
-        int half = ((wr.right - wr.left) - (cr.right - cr.left)) / 2;
-        ECInput::RawInputWin32* raw = (ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice();
-        RECT rc;
-        int curX = const_cast<int&>(raw->cursorX);
-        int curY = const_cast<int&>(raw->cursorY);
-        rc.top = ((curY - cr.bottom) - half) + cr.top;
-        rc.left = curX + wr.left + half;
-        rc.top += wr.bottom;
-        rc.bottom = rc.top + 1;
-        rc.right = rc.left + 1;
-        ClipCursor(&rc);
-        int pt[2];
-        int* point = pt;
-        pt[0] = -1;
-        pt[1] = -1;
-        ((ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice())->SetHeldCursorPoint(point);
-        ShowCursor(0);
-        cursorHeld = true;
-    }
+void Eclipse::PlatformWin32::HoldCursor() {
+  if (!cursorHeld) {
+    RECT cr;
+    RECT wr;
+    GetWindowRect((HWND)unk48, &wr);
+    ::GetClientRect((HWND)unk48, &cr);
+    GetClipCursor(&clipRect);
+    int half = ((wr.right - wr.left) - (cr.right - cr.left)) / 2;
+    ECInput::RawInputWin32 *raw =
+        (ECInput::RawInputWin32 *)((Input::DeviceStates *)
+                                       Input::DeviceStates::Get())
+            ->GetRawInputDevice();
+    RECT rc;
+    int curX = const_cast<int &>(raw->cursorX);
+    int curY = const_cast<int &>(raw->cursorY);
+    rc.top = ((curY - cr.bottom) - half) + cr.top;
+    rc.left = curX + wr.left + half;
+    rc.top += wr.bottom;
+    rc.bottom = rc.top + 1;
+    rc.right = rc.left + 1;
+    ClipCursor(&rc);
+    int pt[2];
+    int *point = pt;
+    pt[0] = -1;
+    pt[1] = -1;
+    ((ECInput::RawInputWin32 *)((Input::DeviceStates *)
+                                    Input::DeviceStates::Get())
+         ->GetRawInputDevice())
+        ->SetHeldCursorPoint(point);
+    ShowCursor(0);
+    cursorHeld = true;
+  }
 }
 
 // FUNCTION: 0x00414700
-void Eclipse::PlatformWin32::ReleaseCursor()
-{
-    if (cursorHeld) {
-        if (cursorClipped) {
-            ClipCursor(&clipRect);
-        } else {
-            ClipCursor(0);
-        }
-        ((ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice())->SetHeldCursorPoint(&lastMouseX);
-        ShowCursor(1);
-        cursorHeld = false;
+void Eclipse::PlatformWin32::ReleaseCursor() {
+  if (cursorHeld) {
+    if (cursorClipped) {
+      ClipCursor(&clipRect);
+    } else {
+      ClipCursor(0);
     }
+    ((ECInput::RawInputWin32 *)((Input::DeviceStates *)
+                                    Input::DeviceStates::Get())
+         ->GetRawInputDevice())
+        ->SetHeldCursorPoint(&lastMouseX);
+    ShowCursor(1);
+    cursorHeld = false;
+  }
 }
 
 // FUNCTION: 0x00414750
-void Eclipse::PlatformWin32::SetCursorClientPosition(int x, int y)
-{
-    POINT pt;
-    pt.x = x;
-    pt.y = y;
-    if (ClientToScreen((HWND)unk48, &pt)) {
-        SetCursorPos(pt.x, pt.y);
-        ((ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice())->SetHeldCursorPoint(&x);
-    }
+void Eclipse::PlatformWin32::SetCursorClientPosition(int x, int y) {
+  POINT pt;
+  pt.x = x;
+  pt.y = y;
+  if (ClientToScreen((HWND)unk48, &pt)) {
+    SetCursorPos(pt.x, pt.y);
+    ((ECInput::RawInputWin32 *)((Input::DeviceStates *)
+                                    Input::DeviceStates::Get())
+         ->GetRawInputDevice())
+        ->SetHeldCursorPoint(&x);
+  }
 }
 
 // FUNCTION: 0x004147B0
-bool Eclipse::PlatformWin32::PumpMessages(int* exitCode)
-{
-    Input::DeviceStates* ds = (Input::DeviceStates*)Input::DeviceStates::Get();
-    ECInput::RawInputWin32* raw = (ECInput::RawInputWin32*)ds->GetRawInputDevice();
-    raw->ClearTypedInput();
-    if (fullscreen) {
-        ClipCursorToWindow();
-    } else {
-        UnclipCursor();
+bool Eclipse::PlatformWin32::PumpMessages(int *exitCode) {
+  Input::DeviceStates *ds = (Input::DeviceStates *)Input::DeviceStates::Get();
+  ECInput::RawInputWin32 *raw =
+      (ECInput::RawInputWin32 *)ds->GetRawInputDevice();
+  raw->ClearTypedInput();
+  if (fullscreen) {
+    ClipCursorToWindow();
+  } else {
+    UnclipCursor();
+  }
+  MSG msg;
+  BOOL r = PeekMessageW(&msg, 0, 0, 0, 1);
+  while (true) {
+    if (r == 0) {
+      return false;
     }
-    MSG msg;
-    BOOL r = PeekMessageW(&msg, 0, 0, 0, 1);
-    while (true) {
-        if (r == 0) {
-            return false;
-        }
-        if (msg.message == 0x12) {
-            break;
-        }
-        TranslateMessage(&msg);
-        DispatchMessageW(&msg);
-        r = PeekMessageW(&msg, 0, 0, 0, 1);
+    if (msg.message == 0x12) {
+      break;
     }
-    Multithreading::ThreadManager* tm = (Multithreading::ThreadManager*)Multithreading::ThreadManager::Get();
-    tm->RequestShutdown();
-    *exitCode = msg.wParam;
-    return true;
+    TranslateMessage(&msg);
+    DispatchMessageW(&msg);
+    r = PeekMessageW(&msg, 0, 0, 0, 1);
+  }
+  Multithreading::ThreadManager *tm =
+      (Multithreading::ThreadManager *)Multithreading::ThreadManager::Get();
+  tm->RequestShutdown();
+  *exitCode = msg.wParam;
+  return true;
 }
 
 // FUNCTION: 0x00414860
-void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isPress)
-{
-    BYTE keyState[256];
-    unsigned int eventWords[4];
-    WORD chars[2];
+void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam,
+                                           bool isPress) {
+  BYTE keyState[256];
+  unsigned int eventWords[4];
+  WORD chars[2];
 
-    unsigned char ch = 0;
-    ECInput::RawInputWin32* raw = (ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice();
-    unsigned int modifiers = raw->GetModifierMask();
-    GetKeyboardState(keyState);
-    int lp = *(volatile int*)&lParam;
-    int n = ToAscii(vk, (lp >> 16) & 0xff, keyState, chars, 0);
-    if (n > 0) {
-        ch = (unsigned char)chars[0];
-    }
-    reinterpret_cast<unsigned char*>(&eventWords[3])[0] = ch;
-    eventWords[0] = vk;
-    eventWords[1] = isPress ? 0x20000 : 0x10000;
-    eventWords[2] = modifiers;
-    // The four words occupy the same VC8 argument block as a by-value Event.
-    typedef void (ECInput::RawInputWin32::*QueueEventBlock)(ECInput::Event);
-    (((ECInput::RawInputWin32*)((Input::DeviceStates*)Input::DeviceStates::Get())->GetRawInputDevice())
-        ->*reinterpret_cast<QueueEventBlock>(&ECInput::RawInputWin32::QueueEvent))(
-            *reinterpret_cast<const ECInput::Event*>(eventWords));
+  unsigned char ch = 0;
+  ECInput::RawInputWin32 *raw =
+      (ECInput::RawInputWin32 *)((Input::DeviceStates *)
+                                     Input::DeviceStates::Get())
+          ->GetRawInputDevice();
+  unsigned int modifiers = raw->GetModifierMask();
+  GetKeyboardState(keyState);
+  int lp = *(volatile int *)&lParam;
+  int n = ToAscii(vk, (lp >> 16) & 0xff, keyState, chars, 0);
+  if (n > 0) {
+    ch = (unsigned char)chars[0];
+  }
+  reinterpret_cast<unsigned char *>(&eventWords[3])[0] = ch;
+  eventWords[0] = vk;
+  eventWords[1] = isPress ? 0x20000 : 0x10000;
+  eventWords[2] = modifiers;
+  // The four words occupy the same VC8 argument block as a by-value Event.
+  typedef void (ECInput::RawInputWin32::*QueueEventBlock)(ECInput::Event);
+  (((ECInput::RawInputWin32 *)((Input::DeviceStates *)
+                                   Input::DeviceStates::Get())
+        ->GetRawInputDevice())
+       ->*reinterpret_cast<QueueEventBlock>(
+              &ECInput::RawInputWin32::QueueEvent))(
+      *reinterpret_cast<const ECInput::Event *>(eventWords));
 }
 
 // FUNCTION: 0x00415260
-LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
-{
-    return OnWindowMessage(g_platform, hwnd, msg, wParam, lParam);
+LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg,
+                                                    WPARAM wParam,
+                                                    LPARAM lParam) {
+  return OnWindowMessage(g_platform, hwnd, msg, wParam, lParam);
 }
 
 // FUNCTION: 0x00415490
-void Eclipse::PlatformWin32::SetCursorByName(ECBase::ECString* name)
-{
-    if (cursorInside && !cursorHeld) {
-        ECBase::ECString local_2c = name->ToLowerAscii();
-        char hasCur;
-        hasCur = local_2c.Right(4) != L".cur";
-        if (hasCur) {
-            local_2c.append(L".cur");
-        }
-        void** p = &cursors.GetOrDefault(local_2c);
-        HCURSOR hCursor = (HCURSOR)*p;
-        if (hCursor != 0 && hCursor != currentCursor) {
-            SetCursor(hCursor);
-            currentCursor = hCursor;
-        }
+void Eclipse::PlatformWin32::SetCursorByName(ECBase::ECString *name) {
+  if (cursorInside && !cursorHeld) {
+    ECBase::ECString local_2c = name->ToLowerAscii();
+    char hasCur;
+    hasCur = local_2c.Right(4) != L".cur";
+    if (hasCur) {
+      local_2c.append(L".cur");
     }
+    void **p = &cursors.GetOrDefault(local_2c);
+    HCURSOR hCursor = (HCURSOR)*p;
+    if (hCursor != 0 && hCursor != currentCursor) {
+      SetCursor(hCursor);
+      currentCursor = hCursor;
+    }
+  }
 }
 
 // FUNCTION: 0x00415740
-void Eclipse::PlatformWin32::LoadCursorFile(const ECBase::ECString& name) {
-    ECBase::ECString file = ECFileAccess::Aliases::Get()->Path(ECBase::ECString(L"CURSORS:") + name.ToLowerAscii());
-    void* cursor = LoadImageW(NULL, file.c_str(), 2, 0, 0, 0x10);
-    if (!cursor) GetLastError();
-    cursors.Insert(name.ToLowerAscii(), cursor);
+void Eclipse::PlatformWin32::LoadCursorFile(const ECBase::ECString &name) {
+  ECBase::ECString file = ECFileAccess::Aliases::Get()->Path(
+      ECBase::ECString(L"CURSORS:") + name.ToLowerAscii());
+  void *cursor = LoadImageW(NULL, file.c_str(), 2, 0, 0, 0x10);
+  if (!cursor)
+    GetLastError();
+  cursors.Insert(name.ToLowerAscii(), cursor);
 }
 
 // FUNCTION: 0x004158C0
 void Eclipse::PlatformWin32::LoadCursors() {
-    LoadCursorFile("area_transition.cur");
-    LoadCursorFile("area_transition_pressed.cur");
-    LoadCursorFile("attack.cur");
-    LoadCursorFile("attack_pressed.cur");
-    LoadCursorFile("chest.cur");
-    LoadCursorFile("chest_pressed.cur");
-    LoadCursorFile("close.cur");
-    LoadCursorFile("close_pressed.cur");
-    LoadCursorFile("converse.cur");
-    LoadCursorFile("converse_pressed.cur");
-    LoadCursorFile("destroy.cur");
-    LoadCursorFile("destroy_pressed.cur");
-    LoadCursorFile("dialog.cur");
-    LoadCursorFile("dialog_pressed.cur");
-    LoadCursorFile("disabled_unlock.cur");
-    LoadCursorFile("disabled_unlock_pressed.cur");
-    LoadCursorFile("disarm.cur");
-    LoadCursorFile("disarm_pressed.cur");
-    LoadCursorFile("door.cur");
-    LoadCursorFile("door_pressed.cur");
-    LoadCursorFile("dragging.cur");
-    LoadCursorFile("examine.cur");
-    LoadCursorFile("examine_pressed.cur");
-    LoadCursorFile("flip_cover.cur");
-    LoadCursorFile("flip_cover_pressed.cur");
-    LoadCursorFile("hand.cur");
-    LoadCursorFile("hand2.cur");
-    LoadCursorFile("ibeam.cur");
-    LoadCursorFile("ibeam_pressed.cur");
-    LoadCursorFile("invalid.cur");
-    LoadCursorFile("invalid_pressed.cur");
-    LoadCursorFile("invalid_move.cur");
-    LoadCursorFile("open.cur");
-    LoadCursorFile("open_inventory.cur");
-    LoadCursorFile("open_inventory_pressed.cur");
-    LoadCursorFile("open_pressed.cur");
-    LoadCursorFile("panning.cur");
-    LoadCursorFile("panning1.cur");
-    LoadCursorFile("panning1_h.cur");
-    LoadCursorFile("panning1_v.cur");
-    LoadCursorFile("panning_h.cur");
-    LoadCursorFile("panning_v.cur");
-    LoadCursorFile("party_member.cur");
-    LoadCursorFile("standard.cur");
-    LoadCursorFile("standard_pressed.cur");
-    LoadCursorFile("standard_targeting.cur");
-    LoadCursorFile("standard_targeting_pressed.cur");
-    LoadCursorFile("target_circle.cur");
-    LoadCursorFile("target_circle_invalid.cur");
-    LoadCursorFile("target_circle_pressed.cur");
-    LoadCursorFile("target_cone.cur");
-    LoadCursorFile("target_cone_invalid.cur");
-    LoadCursorFile("target_cone_pressed.cur");
-    LoadCursorFile("target_creature.cur");
-    LoadCursorFile("target_creatureLock.cur");
-    LoadCursorFile("target_creatureLock_pressed.cur");
-    LoadCursorFile("target_creature_invalid.cur");
-    LoadCursorFile("target_creature_pressed.cur");
-    LoadCursorFile("target_inactive.cur");
-    LoadCursorFile("target_pressed.cur");
-    LoadCursorFile("topple.cur");
-    LoadCursorFile("topple_pressed.cur");
-    LoadCursorFile("trigger_trap.cur");
-    LoadCursorFile("trigger_trap_pressed.cur");
-    LoadCursorFile("unlock.cur");
-    LoadCursorFile("unlock_pressed.cur");
-    LoadCursorFile("use.cur");
-    LoadCursorFile("use_pressed.cur");
-    LoadCursorFile("hidden_cursor.cur");
+  LoadCursorFile("area_transition.cur");
+  LoadCursorFile("area_transition_pressed.cur");
+  LoadCursorFile("attack.cur");
+  LoadCursorFile("attack_pressed.cur");
+  LoadCursorFile("chest.cur");
+  LoadCursorFile("chest_pressed.cur");
+  LoadCursorFile("close.cur");
+  LoadCursorFile("close_pressed.cur");
+  LoadCursorFile("converse.cur");
+  LoadCursorFile("converse_pressed.cur");
+  LoadCursorFile("destroy.cur");
+  LoadCursorFile("destroy_pressed.cur");
+  LoadCursorFile("dialog.cur");
+  LoadCursorFile("dialog_pressed.cur");
+  LoadCursorFile("disabled_unlock.cur");
+  LoadCursorFile("disabled_unlock_pressed.cur");
+  LoadCursorFile("disarm.cur");
+  LoadCursorFile("disarm_pressed.cur");
+  LoadCursorFile("door.cur");
+  LoadCursorFile("door_pressed.cur");
+  LoadCursorFile("dragging.cur");
+  LoadCursorFile("examine.cur");
+  LoadCursorFile("examine_pressed.cur");
+  LoadCursorFile("flip_cover.cur");
+  LoadCursorFile("flip_cover_pressed.cur");
+  LoadCursorFile("hand.cur");
+  LoadCursorFile("hand2.cur");
+  LoadCursorFile("ibeam.cur");
+  LoadCursorFile("ibeam_pressed.cur");
+  LoadCursorFile("invalid.cur");
+  LoadCursorFile("invalid_pressed.cur");
+  LoadCursorFile("invalid_move.cur");
+  LoadCursorFile("open.cur");
+  LoadCursorFile("open_inventory.cur");
+  LoadCursorFile("open_inventory_pressed.cur");
+  LoadCursorFile("open_pressed.cur");
+  LoadCursorFile("panning.cur");
+  LoadCursorFile("panning1.cur");
+  LoadCursorFile("panning1_h.cur");
+  LoadCursorFile("panning1_v.cur");
+  LoadCursorFile("panning_h.cur");
+  LoadCursorFile("panning_v.cur");
+  LoadCursorFile("party_member.cur");
+  LoadCursorFile("standard.cur");
+  LoadCursorFile("standard_pressed.cur");
+  LoadCursorFile("standard_targeting.cur");
+  LoadCursorFile("standard_targeting_pressed.cur");
+  LoadCursorFile("target_circle.cur");
+  LoadCursorFile("target_circle_invalid.cur");
+  LoadCursorFile("target_circle_pressed.cur");
+  LoadCursorFile("target_cone.cur");
+  LoadCursorFile("target_cone_invalid.cur");
+  LoadCursorFile("target_cone_pressed.cur");
+  LoadCursorFile("target_creature.cur");
+  LoadCursorFile("target_creatureLock.cur");
+  LoadCursorFile("target_creatureLock_pressed.cur");
+  LoadCursorFile("target_creature_invalid.cur");
+  LoadCursorFile("target_creature_pressed.cur");
+  LoadCursorFile("target_inactive.cur");
+  LoadCursorFile("target_pressed.cur");
+  LoadCursorFile("topple.cur");
+  LoadCursorFile("topple_pressed.cur");
+  LoadCursorFile("trigger_trap.cur");
+  LoadCursorFile("trigger_trap_pressed.cur");
+  LoadCursorFile("unlock.cur");
+  LoadCursorFile("unlock_pressed.cur");
+  LoadCursorFile("use.cur");
+  LoadCursorFile("use_pressed.cur");
+  LoadCursorFile("hidden_cursor.cur");
 }
 
 // FUNCTION: 0x00416760
-bool Eclipse::PlatformWin32::CreateMainWindow()
-{
-    if (!unk5C) {
-        memset(&wc, 0, 0x30);
-        wc.cbSize = 0x30;
-        wc.style = 0xb;
-        wc.lpfnWndProc = WindowProc;
-        wc.cbClsExtra = 0;
-        wc.cbWndExtra = 0;
-        wc.hInstance = (HINSTANCE)unk44;
-        wc.hIcon = (HICON)unk4C;
-        wc.hCursor = 0;
-        wc.hbrBackground = (HBRUSH)GetStockObject(4);
-        wc.lpszMenuName = 0;
-        wc.lpszClassName = L"DragonAge";
-        if (!RegisterClassExW(&wc)) {
-            return false;
-        }
-        unk5C = true;
+bool Eclipse::PlatformWin32::CreateMainWindow() {
+  if (!unk5C) {
+    memset(&wc, 0, 0x30);
+    wc.cbSize = 0x30;
+    wc.style = 0xb;
+    wc.lpfnWndProc = WindowProc;
+    wc.cbClsExtra = 0;
+    wc.cbWndExtra = 0;
+    wc.hInstance = (HINSTANCE)unk44;
+    wc.hIcon = (HICON)unk4C;
+    wc.hCursor = 0;
+    wc.hbrBackground = (HBRUSH)GetStockObject(4);
+    wc.lpszMenuName = 0;
+    wc.lpszClassName = L"DragonAge";
+    if (!RegisterClassExW(&wc)) {
+      return false;
     }
+    unk5C = true;
+  }
 
-    CClientOptions* options = g_ClientOptions;
-    HWND hwnd = MakeWindow(options->resolutionWidth.Get(), options->resolutionHeight.Get());
-    unk48 = (int)hwnd;
-    unk50 = options->resolutionWidth.Get();
-    unk54 = options->resolutionHeight.Get();
-    fullscreen = options->fullScreen.Get();
+  CClientOptions *options = g_ClientOptions;
+  HWND hwnd = MakeWindow(options->resolutionWidth.Get(),
+                         options->resolutionHeight.Get());
+  unk48 = (int)hwnd;
+  unk50 = options->resolutionWidth.Get();
+  unk54 = options->resolutionHeight.Get();
+  fullscreen = options->fullScreen.Get();
 
-    if (hwnd == 0) {
-        return false;
-    }
-    ECBase::ECString s;
-    s = "Dragon Age";
-    SetWindowTextW((HWND)unk48, s.c_str());
-    LoadCursors();
-    return true;
+  if (hwnd == 0) {
+    return false;
+  }
+  ECBase::ECString s;
+  s = "Dragon Age";
+  SetWindowTextW((HWND)unk48, s.c_str());
+  LoadCursors();
+  return true;
 }
 
 // FUNCTION: 0x004168F0
-Eclipse::PlatformWin32::PlatformWin32(void* hInstance, void* arg2, int nCmdShow)
-    : unk44(hInstance), unk4C(arg2), unk48(0), unk50(0xdeadbeef), unk54(0xdeadbeef), unk58(nCmdShow),
-      unk5C(false), cursorClipped(false), cursorHeld(false), fullscreen(false), unk60(false), windowActive(true),
-      cursors(0), currentCursor(0), lastMouseX(0), lastMouseY(0)
-{
-}
+Eclipse::PlatformWin32::PlatformWin32(void *hInstance, void *arg2, int nCmdShow)
+    : unk44(hInstance), unk4C(arg2), unk48(0), unk50(0xdeadbeef),
+      unk54(0xdeadbeef), unk58(nCmdShow), unk5C(false), cursorClipped(false),
+      cursorHeld(false), fullscreen(false), unk60(false), windowActive(true),
+      cursors(0), currentCursor(0), lastMouseX(0), lastMouseY(0) {}
 
 // FUNCTION: 0x004169A0
-bool Eclipse::PlatformWin32::IsWindowActive()
-{
-    return windowActive;
-}
+bool Eclipse::PlatformWin32::IsWindowActive() { return windowActive; }
 
 // FUNCTION: 0x004169B0
-Eclipse::PlatformWin32::~PlatformWin32()
-{
-    WStringMap<void*>::Iterator i;
-    for (cursors.Begin(i); i.valid; cursors.Next(i)) {
-        DestroyCursor((HCURSOR)cursors.Value(i));
-    }
+Eclipse::PlatformWin32::~PlatformWin32() {
+  WStringMap<void *>::Iterator i;
+  for (cursors.Begin(i); i.valid; cursors.Next(i)) {
+    DestroyCursor((HCURSOR)cursors.Value(i));
+  }
 }
 
 namespace Eclipse {
 
 // FUNCTION: 0x0052BD90
-void* __cdecl CreateGraphics()
-{
-    g_graphics = new IGraphicsInternal();
-    return g_graphics;
+void *__cdecl CreateGraphics() {
+  g_graphics = new IGraphicsInternal();
+  return g_graphics;
 }
 
 // FUNCTION: 0x0052BE10
-void __cdecl DestroyGraphics()
-{
-    if (g_graphics) {
-        delete g_graphics;
-        g_graphics = 0;
-    }
+void __cdecl DestroyGraphics() {
+  if (g_graphics) {
+    delete g_graphics;
+    g_graphics = 0;
+  }
 }
 
-}  // namespace Eclipse
+} // namespace Eclipse

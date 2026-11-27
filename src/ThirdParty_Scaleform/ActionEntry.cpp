@@ -2,13 +2,12 @@
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxPlayerImpl.h"
 
-template<> void GTL::garray<GASValue>::resize_impl(UPInt);
+template <> void GTL::garray<GASValue>::resize_impl(UPInt);
 
 // FUNCTION: 0x00927540 GFxMovieRoot::ActionEntry::~ActionEntry
 
 #pragma inline_depth(1)
-void EmitActionEntryDestructor(GFxMovieRoot::ActionEntry& entry)
-{
-    entry.~ActionEntry();
+void EmitActionEntryDestructor(GFxMovieRoot::ActionEntry &entry) {
+  entry.~ActionEntry();
 }
 #pragma inline_depth()

@@ -9,37 +9,38 @@ class GASTextFormatObject;
 class GASTextFormatProto;
 class GASTextFormatCtorFunction;
 
-class GASTextFormatObject : public GASObject
-{
-    public:
-    GFxTextFormat TextFormat;
-    GFxTextParagraphFormat ParagraphFormat;
+class GASTextFormatObject : public GASObject {
+public:
+  GFxTextFormat TextFormat;
+  GFxTextParagraphFormat ParagraphFormat;
 
-    GASTextFormatObject(GASStringContext* scArg = 0) { GUNUSED(scArg); }
-    GASTextFormatObject(GASEnvironment* penv);
+  GASTextFormatObject(GASStringContext *scArg = 0) { GUNUSED(scArg); }
+  GASTextFormatObject(GASEnvironment *penv);
 
-    ObjectType GetObjectType() const { return Object_TextFormat; }
+  ObjectType GetObjectType() const { return Object_TextFormat; }
 
-    virtual bool SetMember(GASEnvironment *penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags()); // 0x009A14F0
+  virtual bool
+  SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+            const GASPropFlags &flags = GASPropFlags()); // 0x009A14F0
 
-    void SetTextFormat(GASStringContext* psc, const GFxTextFormat& textFmt);
-    void SetParagraphFormat(GASStringContext* psc, const GFxTextParagraphFormat& paraFmt);
+  void SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt);
+  void SetParagraphFormat(GASStringContext *psc,
+                          const GFxTextParagraphFormat &paraFmt);
 };
 
-class GASTextFormatProto : public GASPrototype<GASTextFormatObject>
-{
-    public:
-    GASTextFormatProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
+class GASTextFormatProto : public GASPrototype<GASTextFormatObject> {
+public:
+  GASTextFormatProto(GASStringContext *psc, GASObject *pprototype,
+                     const GASFunctionRef &constructor);
 
-    static void GetTextExtent(const GASFnCall& fn);
+  static void GetTextExtent(const GASFnCall &fn);
 };
 
-class GASTextFormatCtorFunction : public GASCFunctionObject
-{
-    public:
-    GASTextFormatCtorFunction(GASStringContext *psc);
+class GASTextFormatCtorFunction : public GASCFunctionObject {
+public:
+  GASTextFormatCtorFunction(GASStringContext *psc);
 
-    static void GlobalCtor(const GASFnCall& fn);
+  static void GlobalCtor(const GASFnCall &fn);
 };
 
 #endif

@@ -7,104 +7,105 @@
 #include "C2DASource.h"
 #include "LocString.h"
 
-extern CRules* g_rules;
+extern CRules *g_rules;
 
 // FUNCTION: 0x006CBC20
-HeroInfo::~HeroInfo()
-{
-}
+HeroInfo::~HeroInfo() {}
 
-typedef ECBase::ECString (Gff4::StructReader::*ReadWideString)(unsigned int, const ECBase::ECString&);
+typedef ECBase::ECString (Gff4::StructReader::*ReadWideString)(
+    unsigned int, const ECBase::ECString &);
 
 // FUNCTION: 0x006CC090
-void HeroInfo::ReadMetaName(Gff4::StructReader reader, ECBase::ECString* dest)
-{
-    *dest = (reader.*reinterpret_cast<ReadWideString>(&Gff4::StructReader::ReadWStringById))(0x41a7, L"");
+void HeroInfo::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest) {
+  *dest = (reader.*reinterpret_cast<ReadWideString>(
+                       &Gff4::StructReader::ReadWStringById))(0x41a7, L"");
 }
 
 // FUNCTION: 0x006CC440
-void HeroInfo::ReadMetaRace(Gff4::StructReader reader, LocString* dest)
-{
-    LocString* out = LocString().CopyTo(dest);
-    dest = 0;
+void HeroInfo::ReadMetaRace(Gff4::StructReader reader, LocString *dest) {
+  LocString *out = LocString().CopyTo(dest);
+  dest = 0;
 
-    Gff4::TemplateView view;
-    Gff4::Field* field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
-    int rowId = reader.ReadDword(field, reinterpret_cast<unsigned int*>(&dest));
-    C2DASource* table = g_rules->gdaStore->FindTable(0x5);
-    if (table != 0) {
-        int value;
-        if (table->GetIntByRowId(rowId, 0xb22d0123, &value)) {
-            *out = LocString(value);
-        }
+  Gff4::TemplateView view;
+  Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
+  int rowId = reader.ReadDword(field, reinterpret_cast<unsigned int *>(&dest));
+  C2DASource *table = g_rules->gdaStore->FindTable(0x5);
+  if (table != 0) {
+    int value;
+    if (table->GetIntByRowId(rowId, 0xb22d0123, &value)) {
+      *out = LocString(value);
     }
+  }
 }
 
 // FUNCTION: 0x006CC570
-void HeroInfo::ReadMetaGender(Gff4::StructReader reader, LocString* dest)
-{
-    LocString* out = LocString().CopyTo(dest);
-    dest = 0;
+void HeroInfo::ReadMetaGender(Gff4::StructReader reader, LocString *dest) {
+  LocString *out = LocString().CopyTo(dest);
+  dest = 0;
 
-    Gff4::TemplateView view;
-    Gff4::Field* field = reader.GetTemplateView(&view)->FindFieldById(0x41a4);
-    int rowId = reader.ReadDword(field, reinterpret_cast<unsigned int*>(&dest));
-    C2DASource* table = g_rules->gdaStore->FindTable(0x5c);
-    if (table != 0) {
-        int value;
-        if (table->GetIntByRowId(rowId, 0xb22d0123, &value)) {
-            *out = LocString(value);
-        }
+  Gff4::TemplateView view;
+  Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a4);
+  int rowId = reader.ReadDword(field, reinterpret_cast<unsigned int *>(&dest));
+  C2DASource *table = g_rules->gdaStore->FindTable(0x5c);
+  if (table != 0) {
+    int value;
+    if (table->GetIntByRowId(rowId, 0xb22d0123, &value)) {
+      *out = LocString(value);
     }
+  }
 }
 
 // FUNCTION: 0x006CC6A0
-void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString* dest)
-{
-    LocString* out = LocString().CopyTo(dest);
-    char buffer[4];
-    *(unsigned int*)buffer = 0;
-    void* field;
-    {
-        Gff4::TemplateView view;
-        field = ((Gff4::TemplateView*)reader.GetTemplateView(&view))->FindFieldById(0x41a5);
+void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest) {
+  LocString *out = LocString().CopyTo(dest);
+  char buffer[4];
+  *(unsigned int *)buffer = 0;
+  void *field;
+  {
+    Gff4::TemplateView view;
+    field = ((Gff4::TemplateView *)reader.GetTemplateView(&view))
+                ->FindFieldById(0x41a5);
+  }
+  int id1 = reader.ReadDword((unsigned int *)field, (unsigned int *)buffer);
+  *(unsigned int *)buffer = 0;
+  {
+    Gff4::TemplateView view;
+    field = ((Gff4::TemplateView *)reader.GetTemplateView(&view))
+                ->FindFieldById(0x41a6);
+  }
+  int rowId = reader.ReadDword((unsigned int *)field, (unsigned int *)buffer);
+  C2DASource *t1 = (C2DASource *)g_rules->gdaStore->FindTable(5);
+  C2DASource *t2 = (C2DASource *)g_rules->gdaStore->FindTable(0xd2);
+  if (t1 != 0 && t2 != 0) {
+    ECBase::ECString key;
+    if (t1->GetStringByRowId(id1, 0xb49ca166, &key)) {
+      int value;
+      bool ok = (unsigned char)t2->GetIntByRowId(
+                    rowId, key.ToLowerAscii().Crc32(), &value) != 0;
+      if (ok) {
+        *out = LocString(value);
+      }
     }
-    int id1 = reader.ReadDword((unsigned int*)field, (unsigned int*)buffer);
-    *(unsigned int*)buffer = 0;
-    {
-        Gff4::TemplateView view;
-        field = ((Gff4::TemplateView*)reader.GetTemplateView(&view))->FindFieldById(0x41a6);
-    }
-    int rowId = reader.ReadDword((unsigned int*)field, (unsigned int*)buffer);
-    C2DASource* t1 = (C2DASource*)g_rules->gdaStore->FindTable(5);
-    C2DASource* t2 = (C2DASource*)g_rules->gdaStore->FindTable(0xd2);
-    if (t1 != 0 && t2 != 0) {
-        ECBase::ECString key;
-        if (t1->GetStringByRowId(id1, 0xb49ca166, &key)) {
-            int value;
-            bool ok = (unsigned char)t2->GetIntByRowId(rowId, key.ToLowerAscii().Crc32(), &value) != 0;
-            if (ok) {
-                *out = LocString(value);
-            }
-        }
-    }
+  }
 }
 
 // FUNCTION: 0x006CCF30
-HeroInfo::HeroInfo(std::pair<ECBase::ECString, std::pair<unsigned int, int> > info)
-    : unk58(info.second.first), unk5C(info.second.second), m60(0), m70(ECBase::ECString()), m98(info.first), mB4(LocString()), mE8(0),
+HeroInfo::HeroInfo(
+    std::pair<ECBase::ECString, std::pair<unsigned int, int> > info)
+    : unk58(info.second.first), unk5C(info.second.second), m60(0),
+      m70(ECBase::ECString()), m98(info.first), mB4(LocString()), mE8(0),
       mF8(LocString()), m12C(LocString()), m160(LocString()),
-      m194(ECBase::ECString()), m1BC(ECBase::ECString()), m1E4(ECBase::ECString()), m20C(ECBase::ECString())
-{
-    AddNamedMember(L"Level", &m60);
-    AddNamedMember(L"Name", &m70);
-    AddNamedMember(L"Class", &mB4);
-    AddNamedMember(L"ClassID", &mE8);
-    AddNamedMember(L"Race", &mF8);
-    AddNamedMember(L"Gender", &m12C);
-    AddNamedMember(L"Background", &m160);
-    AddNamedMember(L"LastPlayed", &m194);
-    AddNamedMember(L"TimePlayed", &m1BC);
-    AddNamedMember(L"LastLocation", &m20C);
-    AddNamedMember(L"Screenshot", &m1E4);
+      m194(ECBase::ECString()), m1BC(ECBase::ECString()),
+      m1E4(ECBase::ECString()), m20C(ECBase::ECString()) {
+  AddNamedMember(L"Level", &m60);
+  AddNamedMember(L"Name", &m70);
+  AddNamedMember(L"Class", &mB4);
+  AddNamedMember(L"ClassID", &mE8);
+  AddNamedMember(L"Race", &mF8);
+  AddNamedMember(L"Gender", &m12C);
+  AddNamedMember(L"Background", &m160);
+  AddNamedMember(L"LastPlayed", &m194);
+  AddNamedMember(L"TimePlayed", &m1BC);
+  AddNamedMember(L"LastLocation", &m20C);
+  AddNamedMember(L"Screenshot", &m1E4);
 }

@@ -9,8 +9,12 @@
 #undef RegisterClass
 // This vftable uses the named base implementations. Consume the header's
 // pure initializers as static constants, retaining the actual virtual methods.
-#define HasMember(args) HasMember(args); static const int HasMemberPureMarker
-#define GetMemberId(args) GetMemberId(args); static const int GetMemberIdPureMarker
+#define HasMember(args)                                                        \
+  HasMember(args);                                                             \
+  static const int HasMemberPureMarker
+#define GetMemberId(args)                                                      \
+  GetMemberId(args);                                                           \
+  static const int GetMemberIdPureMarker
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember

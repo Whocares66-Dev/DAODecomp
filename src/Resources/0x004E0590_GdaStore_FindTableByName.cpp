@@ -1,49 +1,49 @@
 #pragma inline_depth(0)
 #include <windows.h>
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 
 class C2DASource;
 
 extern wchar_t DAT_00ADEE0C[];
 
 namespace std {
-template<class K, class V>
-struct map {
-    int pad0;
-    int* head;
-    int pad1;
-    int* find(void* out, void* key);
-    void** FUN_004DFE40(void* key);
+template <class K, class V> struct map {
+  int pad0;
+  int *head;
+  int pad1;
+  int *find(void *out, void *key);
+  void **FUN_004DFE40(void *key);
 };
-}
-
+} // namespace std
 
 void _invalid_parameter_noinfo();
 
 class GdaStore {
 public:
-    int pad0[5];
-    std::map<unsigned int, int> nameMap;
-    bool FUN_004DF700(void* key);
-    void** FUN_004DFE40(void* key);
-    void* FindTableByName(void* name);
+  int pad0[5];
+  std::map<unsigned int, int> nameMap;
+  bool FUN_004DF700(void *key);
+  void **FUN_004DFE40(void *key);
+  void *FindTableByName(void *name);
 };
 
 // FUNCTION: 0x004E0590
-void* GdaStore::FindTableByName(void* name)
-{
-    if (*(int*)((char*)name + 0x14) != 0) {
-        name = (void*)((ECBase::ECString*)name)->Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
-        std::map<unsigned int, int>* m = &this->nameMap;
-        void* head = m->head;
-        int iter[2];
-        int* it = m->find(iter, &name);
-        if (it[0] == 0 || it[0] != (int)m)
-            _invalid_parameter_noinfo();
-        if (it[1] != (int)head)
-            return *m->FUN_004DFE40(&name);
-        if (FUN_004DF700(&name))
-            return *FUN_004DFE40(&name);
-    }
-    return 0;
+void *GdaStore::FindTableByName(void *name) {
+  if (*(int *)((char *)name + 0x14) != 0) {
+    name = (void *)((ECBase::ECString *)name)
+               ->Trim(DAT_00ADEE0C)
+               .ToLowerAscii()
+               .Crc32();
+    std::map<unsigned int, int> *m = &this->nameMap;
+    void *head = m->head;
+    int iter[2];
+    int *it = m->find(iter, &name);
+    if (it[0] == 0 || it[0] != (int)m)
+      _invalid_parameter_noinfo();
+    if (it[1] != (int)head)
+      return *m->FUN_004DFE40(&name);
+    if (FUN_004DF700(&name))
+      return *FUN_004DFE40(&name);
+  }
+  return 0;
 }

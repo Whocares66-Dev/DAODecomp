@@ -2,9 +2,9 @@
 
 #include <windows.h>
 
-typedef DWORD (WINAPI *lgLcdOnConfigureCB)(int, void*);
+typedef DWORD(WINAPI *lgLcdOnConfigureCB)(int, void *);
 
 struct lgLcdConfigureContext {
-    lgLcdOnConfigureCB configCallback;
-    void* configContext;
+  lgLcdOnConfigureCB configCallback;
+  void *configContext;
 };

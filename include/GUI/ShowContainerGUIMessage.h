@@ -3,17 +3,19 @@
 namespace GUI {
 class ShowContainerGUIMessage : public Messages::Message {
 public:
-    ShowContainerGUIMessage() : Messages::Message() { container = 0; canAddItems = 0; }
-    ShowContainerGUIMessage(unsigned int container, unsigned char canAddItems);
-    static Messages::Message* Create();
-    static Messages::ClassInfo s_classInfo;
-    virtual void* GetName();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream);
-    unsigned int container;
-    unsigned char canAddItems;
+  ShowContainerGUIMessage() : Messages::Message() {
+    container = 0;
+    canAddItems = 0;
+  }
+  ShowContainerGUIMessage(unsigned int container, unsigned char canAddItems);
+  static Messages::Message *Create();
+  static Messages::ClassInfo s_classInfo;
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream);
+  unsigned int container;
+  unsigned char canAddItems;
 };
-}
-
+} // namespace GUI

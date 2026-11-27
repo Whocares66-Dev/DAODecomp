@@ -1,17 +1,18 @@
 #pragma once
 #include "Messages/Message.h"
 
-
 class RotatePaperdollRightMessage : public Messages::Message {
 public:
-    RotatePaperdollRightMessage() : Messages::Message() { unk4 = 0.0f; }
-    virtual void * GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream);
-    virtual void * GetName();
-    static void * Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-    float unk4;
+  RotatePaperdollRightMessage() : Messages::Message() { unk4 = 0.0f; }
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream);
+  virtual void *GetName();
+  static void *Create();
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
+  float unk4;
 };

@@ -2,26 +2,19 @@
 #include "gfx/GFxBoolean.h"
 
 // FUNCTION: 0x009B9170
-const char* GASBooleanObject::GetTextValue(GASEnvironment*) const
-{
-    return Value ? "true" : "false";
+const char *GASBooleanObject::GetTextValue(GASEnvironment *) const {
+  return Value ? "true" : "false";
 }
 
 // FUNCTION: 0x009B9190
-void GASBooleanObject::SetValue(GASEnvironment* env, const GASValue& value)
-{
-    Value = value.ToBool(env);
+void GASBooleanObject::SetValue(GASEnvironment *env, const GASValue &value) {
+  Value = value.ToBool(env);
 }
 
 // FUNCTION: 0x009B91B0
-GASValue GASBooleanObject::GetValue() const
-{
-    return GASValue(Value);
-}
+GASValue GASBooleanObject::GetValue() const { return GASValue(Value); }
 
 // FUNCTION: 0x009B9450
-GASBooleanObject::GASBooleanObject(GASEnvironment* env)
-    : Value(false)
-{
-    CommonInit(env);
+GASBooleanObject::GASBooleanObject(GASEnvironment *env) : Value(false) {
+  CommonInit(env);
 }

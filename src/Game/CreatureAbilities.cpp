@@ -19,420 +19,454 @@ using ECBase::ECString;
 
 extern ECString g_emptyString;
 
-extern CRules* g_rules;
+extern CRules *g_rules;
 extern const wchar_t DAT_00ADEE0C[];
 extern unsigned int g_quickbarFieldIds[5];
 
-typedef Map<int, QuickslotEntry*> QuickbarMap;
-typedef ECBase::ECDynArray<AbilityInstance*> AbilityInstanceList;
+typedef Map<int, QuickslotEntry *> QuickbarMap;
+typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
 
-template<> std::pair<QuickbarMap::Tree::iterator, bool>
-QuickbarMap::Tree::insert(const QuickbarMap::Tree::value_type& value);
+template <>
+std::pair<QuickbarMap::Tree::iterator, bool>
+QuickbarMap::Tree::insert(const QuickbarMap::Tree::value_type &value);
 
 namespace Destroyer {
-void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase*>* helpers, void*, AbilityInstance* instance);
+void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers,
+                                   void *, AbilityInstance *instance);
 }
 
-static __forceinline C2DASource* FindTableByName(GdaStore* store, const ECString& name)
-{
-    return store->FindTableByName(const_cast<ECString*>(&name));
+static __forceinline C2DASource *FindTableByName(GdaStore *store,
+                                                 const ECString &name) {
+  return store->FindTableByName(const_cast<ECString *>(&name));
 }
 
-static __forceinline void SaveQuickbarString(Gff4::BlockRef& block, unsigned int field, const ECString& value)
-{
-    block.SetStringById(field, const_cast<ECString*>(&value));
+static __forceinline void SaveQuickbarString(Gff4::BlockRef &block,
+                                             unsigned int field,
+                                             const ECString &value) {
+  block.SetStringById(field, const_cast<ECString *>(&value));
 }
 
-static __forceinline const wchar_t& characterOrTerminator(const ECString& text, ECString::size_type index)
-{
-    if (index <= text.size())
-        return text[index];
-    return text[text.size()];
+static __forceinline const wchar_t &
+characterOrTerminator(const ECString &text, ECString::size_type index) {
+  if (index <= text.size())
+    return text[index];
+  return text[text.size()];
 }
 
 unsigned int GetAbilityType(int abilityId, int flag);
 
 // FUNCTION: 0x00629F90
-SmartData::Attribute<ECBase::ECDynArray<AbilityInstance*> >* CreatureAbilities::GetInstanceList(unsigned int abilityType)
-{
-    switch (abilityType) {
-    case 3:
-        return &this->skills;
-    case 2:
-        return &this->spells;
-    case 4:
-        return &this->itemAbilities;
-    case 1:
-        return &this->talents;
-    default:
-        return &this->talents;
-    }
+SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > *
+CreatureAbilities::GetInstanceList(unsigned int abilityType) {
+  switch (abilityType) {
+  case 3:
+    return &this->skills;
+  case 2:
+    return &this->spells;
+  case 4:
+    return &this->itemAbilities;
+  case 1:
+    return &this->talents;
+  default:
+    return &this->talents;
+  }
 }
 
 // From src/Game/0x0062A3B0_CreatureAbilities_GetModuleListWithCurrent.cpp
 // FUNCTION: 0x0062A3B0
-ECString CreatureAbilities::GetModuleListWithCurrent()
-{
-    ECString name = g_clientExoApp->GetModule()->ForScript_GetName();
-    if (moduleList.find(name, 0) == ECString::npos) {
-        if (moduleList != &g_emptyString && characterOrTerminator(moduleList, moduleList.size() - 1) != L';') {
-            moduleList = moduleList + ";";
-        }
-        return moduleList + name + L";";
+ECString CreatureAbilities::GetModuleListWithCurrent() {
+  ECString name = g_clientExoApp->GetModule()->ForScript_GetName();
+  if (moduleList.find(name, 0) == ECString::npos) {
+    if (moduleList != &g_emptyString &&
+        characterOrTerminator(moduleList, moduleList.size() - 1) != L';') {
+      moduleList = moduleList + ";";
     }
-    return moduleList;
+    return moduleList + name + L";";
+  }
+  return moduleList;
 }
 
 // FUNCTION: 0x0062A560
-ECString CreatureAbilities::GetModuleOverrideListWithCurrent()
-{
-    C2DASource* table = FindTableByName(g_rules->gdaStore, L"ModuleOverrides");
-    ECString name = g_clientExoApp->GetModule()->ForScript_GetName();
-    ECString sp;
-    if (name.EqualsNoCase("single player")) {
-        sp.Assign(L"SP");
+ECString CreatureAbilities::GetModuleOverrideListWithCurrent() {
+  C2DASource *table = FindTableByName(g_rules->gdaStore, L"ModuleOverrides");
+  ECString name = g_clientExoApp->GetModule()->ForScript_GetName();
+  ECString sp;
+  if (name.EqualsNoCase("single player")) {
+    sp.Assign(L"SP");
+  }
+  if (table != 0) {
+    ECString value;
+    int count = table->vf14();
+    for (int i = 0; i < count; ++i) {
+      table->GetStringByRowIndex(i, 0xc9112dda, &value);
+      if (value.Trim(DAT_00ADEE0C).EqualsNoCase(name)) {
+        table->GetStringByRowIndex(i, 0x634d845d, &sp);
+      }
     }
-    if (table != 0) {
-        ECString value;
-        int count = table->vf14();
-        for (int i = 0; i < count; ++i) {
-            table->GetStringByRowIndex(i, 0xc9112dda, &value);
-            if (value.Trim(DAT_00ADEE0C).EqualsNoCase(name)) {
-                table->GetStringByRowIndex(i, 0x634d845d, &sp);
-            }
-        }
+  }
+  if (sp != &g_emptyString) {
+    if (moduleOverrideList != &g_emptyString) {
+      if (characterOrTerminator(moduleOverrideList,
+                                moduleOverrideList.size() - 1) != L';') {
+        moduleOverrideList.append(";");
+      }
     }
-    if (sp != &g_emptyString) {
-        if (moduleOverrideList != &g_emptyString) {
-            if (characterOrTerminator(moduleOverrideList, moduleOverrideList.size() - 1) != L';') {
-                moduleOverrideList.append(";");
-            }
-        }
-        return moduleOverrideList + sp + ";";
-    }
-    return moduleOverrideList;
+    return moduleOverrideList + sp + ";";
+  }
+  return moduleOverrideList;
 }
 
 // FUNCTION: 0x0062A8A0
-void CreatureAbilities::AddInstancesToStats(unsigned int abilityType, void* creature)
-{
-    AbilityInstanceList* instances = GetInstanceList(abilityType)->GetValueAddress();
-    unsigned int count = instances->size();
-    unsigned int i = 0;
-    if (count > 0) {
-        do {
-            AbilityInstance* instance = (*instances)[i];
-            if (instance->abilityTemplate.Get() != 0 &&
-                (abilityType != 4 || instance->sourceItem.Get() != 0xffffffff)) {
-                unsigned int itemId = instance->sourceItem.Get();
-                static_cast<CCCreature*>(creature)->stats.Get()
-                    ->AddAbility(instance->abilityTemplate.Get()->abilityId.Get(), abilityType, itemId);
-            }
-            ++i;
-        } while (i < count);
-    }
+void CreatureAbilities::AddInstancesToStats(unsigned int abilityType,
+                                            void *creature) {
+  AbilityInstanceList *instances =
+      GetInstanceList(abilityType)->GetValueAddress();
+  unsigned int count = instances->size();
+  unsigned int i = 0;
+  if (count > 0) {
+    do {
+      AbilityInstance *instance = (*instances)[i];
+      if (instance->abilityTemplate.Get() != 0 &&
+          (abilityType != 4 || instance->sourceItem.Get() != 0xffffffff)) {
+        unsigned int itemId = instance->sourceItem.Get();
+        static_cast<CCCreature *>(creature)->stats.Get()->AddAbility(
+            instance->abilityTemplate.Get()->abilityId.Get(), abilityType,
+            itemId);
+      }
+      ++i;
+    } while (i < count);
+  }
 }
 
 // FUNCTION: 0x0062A980
-void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType, void* creature)
-{
-    ECBase::ECDynArray<AbilityInstance*>* instances = GetInstanceList(abilityType)->GetValueAddress();
-    unsigned int count = instances->size();
-    for (unsigned int i = 0; i < count; ++i) {
-        AbilityInstance* instance = (*instances)[i];
-        if (instance != 0) {
-            Ability* ability = instance->abilityTemplate.Get();
-            if (ability != 0) {
-                static_cast<CCCreature*>(creature)->stats.Get()->RemoveAbility(ability->abilityId.Get(), abilityType, 0, 3);
-            }
-        }
+void CreatureAbilities::RemoveInstancesFromStats(unsigned int abilityType,
+                                                 void *creature) {
+  ECBase::ECDynArray<AbilityInstance *> *instances =
+      GetInstanceList(abilityType)->GetValueAddress();
+  unsigned int count = instances->size();
+  for (unsigned int i = 0; i < count; ++i) {
+    AbilityInstance *instance = (*instances)[i];
+    if (instance != 0) {
+      Ability *ability = instance->abilityTemplate.Get();
+      if (ability != 0) {
+        static_cast<CCCreature *>(creature)->stats.Get()->RemoveAbility(
+            ability->abilityId.Get(), abilityType, 0, 3);
+      }
     }
+  }
 }
 
 // FUNCTION: 0x0062AA20
-bool CreatureAbilities::HasItemAbilitySource(int abilityId, void* itemTag, int itemId)
-{
-    AbilityInstance* ai = reinterpret_cast<AbilityInstance*>(this)->FindInList(abilityId, GetInstanceList(4)->GetValueAddress(), static_cast<ECString*>(itemTag));
-    if (ai != 0) {
-        SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>* source = &ai->sourceItem;
-        if (source->Get() != 0xffffffff) {
-            int want = itemId;
-            if (want == -1 || source->Get() == static_cast<unsigned int>(want)) {
-                return true;
-            }
-        }
+bool CreatureAbilities::HasItemAbilitySource(int abilityId, void *itemTag,
+                                             int itemId) {
+  AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
+      abilityId, GetInstanceList(4)->GetValueAddress(),
+      static_cast<ECString *>(itemTag));
+  if (ai != 0) {
+    SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>
+        *source = &ai->sourceItem;
+    if (source->Get() != 0xffffffff) {
+      int want = itemId;
+      if (want == -1 || source->Get() == static_cast<unsigned int>(want)) {
+        return true;
+      }
     }
-    return false;
+  }
+  return false;
 }
 
 // FUNCTION: 0x0062AA80
-bool CreatureAbilities::CanUseItem(int abilityId, CCCreature* creature, ECString* tag)
-{
-    bool result = false;
-    if (creature != 0) {
-        AbilityInstance* ai = reinterpret_cast<AbilityInstance*>(this)->FindInList(abilityId, GetInstanceList(4)->GetValueAddress(), tag);
-        if (ai != 0) {
-            unsigned int id = ai->sourceItem.Get();
-            CCItem* item = g_clientExoApp->GetItemById(id);
-            if (item != 0) {
-                result = creature->ForScript_CanUseItem(item);
-            }
-        }
+bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature,
+                                   ECString *tag) {
+  bool result = false;
+  if (creature != 0) {
+    AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
+        abilityId, GetInstanceList(4)->GetValueAddress(), tag);
+    if (ai != 0) {
+      unsigned int id = ai->sourceItem.Get();
+      CCItem *item = g_clientExoApp->GetItemById(id);
+      if (item != 0) {
+        result = creature->ForScript_CanUseItem(item);
+      }
     }
-    return result;
+  }
+  return result;
 }
 
 // FUNCTION: 0x0062ACA0
-bool CreatureAbilities::HasQuickslotFor(int abilityId, ECBase::ECString* itemTag)
-{
-    QuickbarMap& bar = quickbars[activeQuickbar];
-    QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
-    if (!bar.entries.empty()) {
-        cursor.it = bar.entries.begin();
-        cursor.valid = true;
-        do {
-            QuickslotEntry* entry = bar.Value(cursor);
-            if (entry && entry->unk0 == abilityId &&
-                (!itemTag || !itemTag->size() || *itemTag == entry->name))
-                return true;
-            if (!cursor.valid) break;
-            ++cursor.it;
-            if (cursor.it == bar.entries.end()) break;
-        } while (cursor.valid);
-    }
-    return false;
+bool CreatureAbilities::HasQuickslotFor(int abilityId,
+                                        ECBase::ECString *itemTag) {
+  QuickbarMap &bar = quickbars[activeQuickbar];
+  QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
+  if (!bar.entries.empty()) {
+    cursor.it = bar.entries.begin();
+    cursor.valid = true;
+    do {
+      QuickslotEntry *entry = bar.Value(cursor);
+      if (entry && entry->unk0 == abilityId &&
+          (!itemTag || !itemTag->size() || *itemTag == entry->name))
+        return true;
+      if (!cursor.valid)
+        break;
+      ++cursor.it;
+      if (cursor.it == bar.entries.end())
+        break;
+    } while (cursor.valid);
+  }
+  return false;
 }
 
 // FUNCTION: 0x0062AD80
-int CreatureAbilities::NextFreeQuickslot(int from)
-{
-    QuickbarMap& bar = quickbars[activeQuickbar];
-    QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
-    if (bar.entries.empty()) {
-        cursor.valid = false;
-    } else {
-        cursor.it = bar.entries.begin();
-        cursor.valid = true;
-        if (bar.Key(cursor) > from) return from;
+int CreatureAbilities::NextFreeQuickslot(int from) {
+  QuickbarMap &bar = quickbars[activeQuickbar];
+  QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
+  if (bar.entries.empty()) {
+    cursor.valid = false;
+  } else {
+    cursor.it = bar.entries.begin();
+    cursor.valid = true;
+    if (bar.Key(cursor) > from)
+      return from;
+  }
+  int last = 0;
+  while (cursor.valid) {
+    last = bar.Key(cursor);
+    QuickbarMap::Iterator previous((QuickbarMap::Iterator::UninitTag()));
+    previous.it = cursor.it;
+    previous.valid = cursor.valid;
+    ++cursor.it;
+    if (cursor.it == bar.entries.end() || !cursor.valid)
+      break;
+    if (bar.Key(cursor) - bar.Key(previous) > 1 && from < bar.Key(cursor)) {
+      if (bar.Key(previous) + 1 > from)
+        return bar.Key(previous) + 1;
+      return from;
     }
-    int last = 0;
-    while (cursor.valid) {
-        last = bar.Key(cursor);
-        QuickbarMap::Iterator previous((QuickbarMap::Iterator::UninitTag()));
-        previous.it = cursor.it;
-        previous.valid = cursor.valid;
-        ++cursor.it;
-        if (cursor.it == bar.entries.end() || !cursor.valid) break;
-        if (bar.Key(cursor) - bar.Key(previous) > 1 && from < bar.Key(cursor)) {
-            if (bar.Key(previous) + 1 > from) return bar.Key(previous) + 1;
-            return from;
-        }
-    }
-    if (last + 1 > from) return last + 1;
-    return from;
+  }
+  if (last + 1 > from)
+    return last + 1;
+  return from;
 }
 
 // FUNCTION: 0x0062AF50
-void CreatureAbilities::DetachInstanceCooldown(int abilityId, int type, ECString* tag)
-{
-    AbilityInstance* ai = reinterpret_cast<AbilityInstance*>(this)->FindInList(abilityId, GetInstanceList(type)->GetValueAddress(), tag);
-    if (ai != 0) {
-        ai->SetCooldownEntry(0);
-    }
+void CreatureAbilities::DetachInstanceCooldown(int abilityId, int type,
+                                               ECString *tag) {
+  AbilityInstance *ai = reinterpret_cast<AbilityInstance *>(this)->FindInList(
+      abilityId, GetInstanceList(type)->GetValueAddress(), tag);
+  if (ai != 0) {
+    ai->SetCooldownEntry(0);
+  }
 }
 
 // FUNCTION: 0x0062AF90
-AbilityInstance* CreatureAbilities::FindInstance(int abilityId, void* itemTag)
-{
-    unsigned int abilityType = GetAbilityType(abilityId, 0);
-    if (abilityType == 0) {
-        return 0;
-    }
-    return reinterpret_cast<AbilityInstance*>(this)->FindInList(abilityId, GetInstanceList(abilityType)->GetValueAddress(), static_cast<ECString*>(itemTag));
+AbilityInstance *CreatureAbilities::FindInstance(int abilityId, void *itemTag) {
+  unsigned int abilityType = GetAbilityType(abilityId, 0);
+  if (abilityType == 0) {
+    return 0;
+  }
+  return reinterpret_cast<AbilityInstance *>(this)->FindInList(
+      abilityId, GetInstanceList(abilityType)->GetValueAddress(),
+      static_cast<ECString *>(itemTag));
 }
 
 // From src/Game/0x0062AFD0_CreatureAbilities_SetInstanceError.cpp
 // FUNCTION: 0x0062AFD0
-void CreatureAbilities::SetInstanceError(int abilityId, int errorStrRef, ECString* itemTag)
-{
-    AbilityInstance* inst = FindInstance(abilityId, itemTag);
-    if (inst != 0) {
-        inst->isError.Set(errorStrRef != -1);
-        inst->error.Set(errorStrRef);
-    }
+void CreatureAbilities::SetInstanceError(int abilityId, int errorStrRef,
+                                         ECString *itemTag) {
+  AbilityInstance *inst = FindInstance(abilityId, itemTag);
+  if (inst != 0) {
+    inst->isError.Set(errorStrRef != -1);
+    inst->error.Set(errorStrRef);
+  }
 }
 
 // FUNCTION: 0x0062B1E0
-void CreatureAbilities::SaveQuickbars(Gff4::BlockRef* saveStruct)
-{
-    char setting;
-    for (unsigned int barIndex = 0; barIndex < 5; ++barIndex) {
-        QuickbarMap& bar = quickbars[barIndex];
-        Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, g_quickbarFieldIds[barIndex]);
-        if (list.block) {
-            list.ResizeList(bar.entries.size());
-            unsigned int index = 0;
-            QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
-            if (bar.entries.empty()) {
-                cursor.valid = false;
-            } else {
-                cursor.it = bar.entries.begin();
-                cursor.valid = true;
-            }
-            while (cursor.valid) {
-                QuickslotEntry* entry = bar.Value(cursor);
-                if (entry) {
-                    Gff4::BlockRef item;
-                    list.GetStructListElement(&item, index);
-                    item.SetUInt32(0x3fb7, &entry->unk0);
-                    SaveQuickbarString(item, 0x3fb8, entry->name);
-                    if (item.HasField(0x3fbf)) {
-                        SaveQuickbarString(item, 0x3fbf, ECString(static_cast<ResRef*>(entry->resRef)->ToCString()));
-                    }
-                    if (item.HasField(0x3fcb)) {
-                        setting = static_cast<char>(bar.Key(cursor));
-                        item.SetInt8(0x3fcb, &setting);
-                    }
-                }
-                bar.Next(cursor);
-                ++index;
-            }
+void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct) {
+  char setting;
+  for (unsigned int barIndex = 0; barIndex < 5; ++barIndex) {
+    QuickbarMap &bar = quickbars[barIndex];
+    Gff4::BlockRef list;
+    saveStruct->GetStructListField(&list, g_quickbarFieldIds[barIndex]);
+    if (list.block) {
+      list.ResizeList(bar.entries.size());
+      unsigned int index = 0;
+      QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
+      if (bar.entries.empty()) {
+        cursor.valid = false;
+      } else {
+        cursor.it = bar.entries.begin();
+        cursor.valid = true;
+      }
+      while (cursor.valid) {
+        QuickslotEntry *entry = bar.Value(cursor);
+        if (entry) {
+          Gff4::BlockRef item;
+          list.GetStructListElement(&item, index);
+          item.SetUInt32(0x3fb7, &entry->unk0);
+          SaveQuickbarString(item, 0x3fb8, entry->name);
+          if (item.HasField(0x3fbf)) {
+            SaveQuickbarString(
+                item, 0x3fbf,
+                ECString(static_cast<ResRef *>(entry->resRef)->ToCString()));
+          }
+          if (item.HasField(0x3fcb)) {
+            setting = static_cast<char>(bar.Key(cursor));
+            item.SetInt8(0x3fcb, &setting);
+          }
         }
+        bar.Next(cursor);
+        ++index;
+      }
     }
-    if (saveStruct->HasField(0x3fbd)) {
-        int active = activeQuickbar;
-        saveStruct->SetUInt32(0x3fbd, &active);
-    }
-    if (saveStruct->HasField(0x3fbe)) {
-        setting = quickbarLocked.Get();
-        saveStruct->SetInt8(0x3fbe, &setting);
-    }
-    if (saveStruct->HasField(0x3fc9)) {
-        setting = static_cast<char>(autoLevelUp.Get());
-        saveStruct->SetInt8(0x3fc9, &setting);
-    }
-    if (saveStruct->HasField(0x3fd3)) SaveQuickbarString(*saveStruct, 0x3fd3, GetModuleListWithCurrent());
-    if (saveStruct->HasField(0x3fd4)) SaveQuickbarString(*saveStruct, 0x3fd4, GetModuleOverrideListWithCurrent());
+  }
+  if (saveStruct->HasField(0x3fbd)) {
+    int active = activeQuickbar;
+    saveStruct->SetUInt32(0x3fbd, &active);
+  }
+  if (saveStruct->HasField(0x3fbe)) {
+    setting = quickbarLocked.Get();
+    saveStruct->SetInt8(0x3fbe, &setting);
+  }
+  if (saveStruct->HasField(0x3fc9)) {
+    setting = static_cast<char>(autoLevelUp.Get());
+    saveStruct->SetInt8(0x3fc9, &setting);
+  }
+  if (saveStruct->HasField(0x3fd3))
+    SaveQuickbarString(*saveStruct, 0x3fd3, GetModuleListWithCurrent());
+  if (saveStruct->HasField(0x3fd4))
+    SaveQuickbarString(*saveStruct, 0x3fd4, GetModuleOverrideListWithCurrent());
 }
 
-static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap* bar, void*, const int& key);
+static __declspec(noinline) void __fastcall
+EraseQuickslot(QuickbarMap *bar, void *, const int &key);
 
 // FUNCTION: 0x0062C0F0
-void CreatureAbilities::ClearQuickslot(unsigned int slot)
-{
-    unsigned int index = slot;
-    if (index > 0x31) return;
-    QuickbarMap* bar = &quickbars[activeQuickbar];
-    QuickslotArray* slots = quickSlots.GetValueAddress();
-    (*slots)[index].Set(0);
-    // The executable supplies the map in ECX and the key reference on the stack.
-    typedef void (__thiscall *EraseSlot)(QuickbarMap*, const int&);
-    EraseSlot eraseSlot = reinterpret_cast<EraseSlot>(&EraseQuickslot);
-    eraseSlot(bar, reinterpret_cast<const int&>(slot));
+void CreatureAbilities::ClearQuickslot(unsigned int slot) {
+  unsigned int index = slot;
+  if (index > 0x31)
+    return;
+  QuickbarMap *bar = &quickbars[activeQuickbar];
+  QuickslotArray *slots = quickSlots.GetValueAddress();
+  (*slots)[index].Set(0);
+  // The executable supplies the map in ECX and the key reference on the stack.
+  typedef void(__thiscall * EraseSlot)(QuickbarMap *, const int &);
+  EraseSlot eraseSlot = reinterpret_cast<EraseSlot>(&EraseQuickslot);
+  eraseSlot(bar, reinterpret_cast<const int &>(slot));
 }
 
 // FUNCTION: 0x0062C3D0
-void CreatureAbilities::LoadQuickbars(Gff4::BlockRef* saveStruct)
-{
-    struct BarIter {
-        unsigned int defaultDword;
-        unsigned int fieldByteOffset;
-    } state;
-    unsigned char defaultByte;
-    Map<int, QuickslotEntry*>* bar = quickbars;
-    state.fieldByteOffset = 0;
-    do {
-        Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, *(unsigned int*)((char*)g_quickbarFieldIds + state.fieldByteOffset));
-        if (list.block != 0) {
-            unsigned int index = 0;
-            if (index < list.GetListCount()) {
-                state.defaultDword = 0;
-                do {
-                    Gff4::BlockRef elem;
-                    list.GetStructListElement(&elem, index);
-                    int entryId = (int)elem.GetRawDword(0x3fb7, &state.defaultDword);
-                    if (entryId != 0) {
-                        QuickslotEntry* entry = new QuickslotEntry;
-                        entry->unk0 = entryId;
-                        entry->name.Assign(elem.GetWideStringPointer(0x3fb8, (const wchar_t*)0));
-                        entry->resRef.SetFromWideCString(elem.GetWideStringPointer(0x3fbf, (const wchar_t*)0));
-                        int slot = (int)index;
-                        if (elem.HasField(0x3fcb)) {
-                            unsigned int fallback = 0;
-                            unsigned char savedSlot = elem.GetUInt8(0x3fcb, (unsigned char*)&fallback);
-                            slot = (int)(char)savedSlot;
-                        }
-                        bar->entries.insert(std::pair<const int, QuickslotEntry*>(slot, entry));
-                        quickslotsDirty = true;
-                    }
-                    ++index;
-                } while (index < list.GetListCount());
-            }
-        }
-        ++bar;
-        state.fieldByteOffset += 4;
-    } while (state.fieldByteOffset < 0x14);
-
-    if (saveStruct->HasField(0x3fbd)) {
-        unsigned int fallback = (unsigned int)activeQuickbar;
-        int v = (int)saveStruct->GetRawDword(0x3fbd, &fallback);
-        if (v < 5) {
-            activeQuickbar = v;
-        }
-    }
-
-    if (saveStruct->HasField(0x3fbe)) {
-        defaultByte = quickbarLocked.Get();
-        quickbarLocked.Set(saveStruct->GetUInt8(0x3fbe, &defaultByte) != 0);
-    }
-
-    if (saveStruct->HasField(0x3fc9)) {
-        defaultByte = (unsigned char)autoLevelUp.Get();
-        autoLevelUp.Set((int)(char)saveStruct->GetUInt8(0x3fc9, &defaultByte));
-    }
-
-    if (saveStruct->HasField(0x3fd3)) {
-        unsigned int fallback = 0;
-        moduleList = saveStruct->GetStringById(0x3fd3, *(const ECBase::ECString*)&fallback);
-    }
-
-    if (saveStruct->HasField(0x3fd4)) {
+void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct) {
+  struct BarIter {
+    unsigned int defaultDword;
+    unsigned int fieldByteOffset;
+  } state;
+  unsigned char defaultByte;
+  Map<int, QuickslotEntry *> *bar = quickbars;
+  state.fieldByteOffset = 0;
+  do {
+    Gff4::BlockRef list;
+    saveStruct->GetStructListField(
+        &list,
+        *(unsigned int *)((char *)g_quickbarFieldIds + state.fieldByteOffset));
+    if (list.block != 0) {
+      unsigned int index = 0;
+      if (index < list.GetListCount()) {
         state.defaultDword = 0;
-        moduleOverrideList = saveStruct->GetStringById(0x3fd4, *(const ECBase::ECString*)&state.defaultDword);
+        do {
+          Gff4::BlockRef elem;
+          list.GetStructListElement(&elem, index);
+          int entryId = (int)elem.GetRawDword(0x3fb7, &state.defaultDword);
+          if (entryId != 0) {
+            QuickslotEntry *entry = new QuickslotEntry;
+            entry->unk0 = entryId;
+            entry->name.Assign(
+                elem.GetWideStringPointer(0x3fb8, (const wchar_t *)0));
+            entry->resRef.SetFromWideCString(
+                elem.GetWideStringPointer(0x3fbf, (const wchar_t *)0));
+            int slot = (int)index;
+            if (elem.HasField(0x3fcb)) {
+              unsigned int fallback = 0;
+              unsigned char savedSlot =
+                  elem.GetUInt8(0x3fcb, (unsigned char *)&fallback);
+              slot = (int)(char)savedSlot;
+            }
+            bar->entries.insert(
+                std::pair<const int, QuickslotEntry *>(slot, entry));
+            quickslotsDirty = true;
+          }
+          ++index;
+        } while (index < list.GetListCount());
+      }
     }
+    ++bar;
+    state.fieldByteOffset += 4;
+  } while (state.fieldByteOffset < 0x14);
+
+  if (saveStruct->HasField(0x3fbd)) {
+    unsigned int fallback = (unsigned int)activeQuickbar;
+    int v = (int)saveStruct->GetRawDword(0x3fbd, &fallback);
+    if (v < 5) {
+      activeQuickbar = v;
+    }
+  }
+
+  if (saveStruct->HasField(0x3fbe)) {
+    defaultByte = quickbarLocked.Get();
+    quickbarLocked.Set(saveStruct->GetUInt8(0x3fbe, &defaultByte) != 0);
+  }
+
+  if (saveStruct->HasField(0x3fc9)) {
+    defaultByte = (unsigned char)autoLevelUp.Get();
+    autoLevelUp.Set((int)(char)saveStruct->GetUInt8(0x3fc9, &defaultByte));
+  }
+
+  if (saveStruct->HasField(0x3fd3)) {
+    unsigned int fallback = 0;
+    moduleList =
+        saveStruct->GetStringById(0x3fd3, *(const ECBase::ECString *)&fallback);
+  }
+
+  if (saveStruct->HasField(0x3fd4)) {
+    state.defaultDword = 0;
+    moduleOverrideList = saveStruct->GetStringById(
+        0x3fd4, *(const ECBase::ECString *)&state.defaultDword);
+  }
 }
 
 // FUNCTION: 0x0062CF60
-void CreatureAbilities::RemoveAbility(int abilityId, int type, void* tag)
-{
-    SmartData::Attribute<AbilityInstanceList>* list = GetInstanceList(type);
-    ECString* itemTag = static_cast<ECString*>(tag);
-    AbilityInstance* instance = reinterpret_cast<AbilityInstance*>(this)->FindInList(
-        abilityId, list->GetValueAddress(), itemTag);
-    tag = instance;
-    if (instance != 0) {
-        if (type == 4 && HasQuickslotFor(abilityId, itemTag)) {
-            instance->ResetAttributes();
-            return;
-        }
-        RemoveQuickslotsFor(abilityId, itemTag);
-        list->GetValueAddress()->RemoveValue(*reinterpret_cast<AbilityInstance**>(&tag));
-        list->NotifyObservers();
-        EclipseGame* game = EclipseGame::Get();
-        // The helper takes the queue in ECX and the ability on the stack.
-        typedef void (__thiscall *QueueAbility)(std::list<Destroyer::DestroyerHelperBase*>*, AbilityInstance*);
-        QueueAbility enqueue = reinterpret_cast<QueueAbility>(&Destroyer::AddAbilityInstance);
-        enqueue(reinterpret_cast<std::list<Destroyer::DestroyerHelperBase*>*>(&game->list260), instance);
+void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag) {
+  SmartData::Attribute<AbilityInstanceList> *list = GetInstanceList(type);
+  ECString *itemTag = static_cast<ECString *>(tag);
+  AbilityInstance *instance =
+      reinterpret_cast<AbilityInstance *>(this)->FindInList(
+          abilityId, list->GetValueAddress(), itemTag);
+  tag = instance;
+  if (instance != 0) {
+    if (type == 4 && HasQuickslotFor(abilityId, itemTag)) {
+      instance->ResetAttributes();
+      return;
     }
+    RemoveQuickslotsFor(abilityId, itemTag);
+    list->GetValueAddress()->RemoveValue(
+        *reinterpret_cast<AbilityInstance **>(&tag));
+    list->NotifyObservers();
+    EclipseGame *game = EclipseGame::Get();
+    // The helper takes the queue in ECX and the ability on the stack.
+    typedef void(__thiscall * QueueAbility)(
+        std::list<Destroyer::DestroyerHelperBase *> *, AbilityInstance *);
+    QueueAbility enqueue =
+        reinterpret_cast<QueueAbility>(&Destroyer::AddAbilityInstance);
+    enqueue(reinterpret_cast<std::list<Destroyer::DestroyerHelperBase *> *>(
+                &game->list260),
+            instance);
+  }
 }
 
-static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap* bar, void*, const int& key)
-{
-    QuickbarMap::Tree::iterator it = bar->entries.find(key);
-    if (it != bar->entries.end()) {
-        delete it->second;
-        bar->entries.erase(it);
-    }
+static __declspec(noinline) void __fastcall
+EraseQuickslot(QuickbarMap *bar, void *, const int &key) {
+  QuickbarMap::Tree::iterator it = bar->entries.find(key);
+  if (it != bar->entries.end()) {
+    delete it->second;
+    bar->entries.erase(it);
+  }
 }

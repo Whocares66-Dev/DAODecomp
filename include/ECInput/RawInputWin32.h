@@ -10,88 +10,96 @@
 namespace ECInput {
 class IDirectInputDevice8 {
 public:
-    virtual int __stdcall QueryInterface(void* riid, void** out);
-    virtual unsigned __stdcall AddRef();
-    virtual unsigned __stdcall Release();
-    virtual int __stdcall GetCapabilities(void* caps);
-    virtual int __stdcall EnumObjects(void* callback, void* ref, unsigned flags);
-    virtual int __stdcall GetProperty(void* guid, void* prop);
-    virtual int __stdcall SetProperty(void* guid, void* prop);
-    virtual int __stdcall Acquire();
-    virtual int __stdcall Unacquire();
-    virtual int __stdcall GetDeviceState(unsigned cbData, void* data);
-    virtual int __stdcall GetDeviceData(unsigned cbObjectData, void* rgdod, unsigned* pdwInOut, unsigned dwFlags);
-    virtual int __stdcall SetDataFormat(const void* lpdf);
-    virtual int __stdcall SetEventNotification(void* hEvent);
-    virtual int __stdcall SetCooperativeLevel(void* hwnd, unsigned dwFlags);
+  virtual int __stdcall QueryInterface(void *riid, void **out);
+  virtual unsigned __stdcall AddRef();
+  virtual unsigned __stdcall Release();
+  virtual int __stdcall GetCapabilities(void *caps);
+  virtual int __stdcall EnumObjects(void *callback, void *ref, unsigned flags);
+  virtual int __stdcall GetProperty(void *guid, void *prop);
+  virtual int __stdcall SetProperty(void *guid, void *prop);
+  virtual int __stdcall Acquire();
+  virtual int __stdcall Unacquire();
+  virtual int __stdcall GetDeviceState(unsigned cbData, void *data);
+  virtual int __stdcall GetDeviceData(unsigned cbObjectData, void *rgdod,
+                                      unsigned *pdwInOut, unsigned dwFlags);
+  virtual int __stdcall SetDataFormat(const void *lpdf);
+  virtual int __stdcall SetEventNotification(void *hEvent);
+  virtual int __stdcall SetCooperativeLevel(void *hwnd, unsigned dwFlags);
 };
 
 class IDirectInput8 {
 public:
-    virtual int __stdcall QueryInterface(void* riid, void** out);
-    virtual unsigned __stdcall AddRef();
-    virtual unsigned __stdcall Release();
-    virtual int __stdcall CreateDevice(const void* rguid, IDirectInputDevice8** lplpDirectInputDevice, void* pUnkOuter);
+  virtual int __stdcall QueryInterface(void *riid, void **out);
+  virtual unsigned __stdcall AddRef();
+  virtual unsigned __stdcall Release();
+  virtual int __stdcall
+  CreateDevice(const void *rguid, IDirectInputDevice8 **lplpDirectInputDevice,
+               void *pUnkOuter);
 };
 
 class RawInputWin32 : public IRawInput {
 public:
-    RawInputWin32();
-    virtual ~RawInputWin32();
-    virtual void Poll(void* sink);
-    virtual void GetInputState(unsigned int* word, void* out);
-    virtual bool Acquire();
-    void SetPendingEvent(unsigned int a, unsigned int b, unsigned int c, unsigned int d);
-    void RefreshDeviceStates();
-    __declspec(noinline) bool IsScancodeDown(int* scancode);
-    void QueryAxisState(unsigned int* word, Input::StateAnswer* answer);
-    void SetHeldCursorPoint(void* point);
-    int IsModifierScancode(int* scancode);
-    unsigned int GetModifierMask();
-    bool IsKeyDown(unsigned int* word);
-    void IsKeyDownWithModifiers(unsigned int* word, Input::StateAnswer* answer);
-    void QueryMouseState(unsigned int* word, void* out);
-    void AddTypedCharacter(unsigned short character);
-    void QueueEvent(unsigned int word, unsigned int state, unsigned int timestamp, unsigned int sequence);
-    void ClearTypedInput();
-    void ReleaseHeldKeys(void* sink);
-    void ReleaseHeldMouseButtons(ECBase::ECDynArray<Event>* events);
-    void EmitKeyReleases(unsigned int mask, void* sink);
-    void EmitKeyPresses(unsigned int mask, void* sink);
-    void EmitMouseButtonReleases(unsigned int mask, ECBase::ECDynArray<Event>* events);
-    void EmitMouseButtonPresses(unsigned int mask, ECBase::ECDynArray<Event>* events);
-    void PollKeyboard(ECBase::ECDynArray<Event>* events);
-    void ReadMouse(ECBase::ECDynArray<Event>* events);
+  RawInputWin32();
+  virtual ~RawInputWin32();
+  virtual void Poll(void *sink);
+  virtual void GetInputState(unsigned int *word, void *out);
+  virtual bool Acquire();
+  void SetPendingEvent(unsigned int a, unsigned int b, unsigned int c,
+                       unsigned int d);
+  void RefreshDeviceStates();
+  __declspec(noinline) bool IsScancodeDown(int *scancode);
+  void QueryAxisState(unsigned int *word, Input::StateAnswer *answer);
+  void SetHeldCursorPoint(void *point);
+  int IsModifierScancode(int *scancode);
+  unsigned int GetModifierMask();
+  bool IsKeyDown(unsigned int *word);
+  void IsKeyDownWithModifiers(unsigned int *word, Input::StateAnswer *answer);
+  void QueryMouseState(unsigned int *word, void *out);
+  void AddTypedCharacter(unsigned short character);
+  void QueueEvent(unsigned int word, unsigned int state, unsigned int timestamp,
+                  unsigned int sequence);
+  void ClearTypedInput();
+  void ReleaseHeldKeys(void *sink);
+  void ReleaseHeldMouseButtons(ECBase::ECDynArray<Event> *events);
+  void EmitKeyReleases(unsigned int mask, void *sink);
+  void EmitKeyPresses(unsigned int mask, void *sink);
+  void EmitMouseButtonReleases(unsigned int mask,
+                               ECBase::ECDynArray<Event> *events);
+  void EmitMouseButtonPresses(unsigned int mask,
+                              ECBase::ECDynArray<Event> *events);
+  void PollKeyboard(ECBase::ECDynArray<Event> *events);
+  void ReadMouse(ECBase::ECDynArray<Event> *events);
 
-
-    volatile int cursorX;
-    volatile int cursorY;
-    volatile int unkC;
-    volatile int unk10;
-    volatile int mouseX;
-    int mouseY;
-    IDirectInput8* unk1C;
-    IDirectInputDevice8* keyboard;
-    IDirectInputDevice8* mouse;
-    bool unk28;
-    bool skipKeyboardRead;
-    bool pendingEventSet;
-    Event pendingEvent;
-    bool keyboardOk;
-    unsigned char keyboardState[0x100];
-    char pad13D[3];
-    ECBase::ECDynArray<unsigned short> typedCharacters;   // +0x140
-    ECBase::ECDynArray<Event> windowKeyEvents;            // +0x150
-    Map<unsigned int, unsigned int> lastPressTime;        // +0x160
-    int unk174;
-    bool cursorInside;
-    bool mouseOk;
-    char pad17A[2];
-    union {
-        unsigned char mouseState[0x14];
-        struct { int mouseStateX, mouseStateY, mouseStateZ; unsigned char mouseButtons[8]; };
+  volatile int cursorX;
+  volatile int cursorY;
+  volatile int unkC;
+  volatile int unk10;
+  volatile int mouseX;
+  int mouseY;
+  IDirectInput8 *unk1C;
+  IDirectInputDevice8 *keyboard;
+  IDirectInputDevice8 *mouse;
+  bool unk28;
+  bool skipKeyboardRead;
+  bool pendingEventSet;
+  Event pendingEvent;
+  bool keyboardOk;
+  unsigned char keyboardState[0x100];
+  char pad13D[3];
+  ECBase::ECDynArray<unsigned short> typedCharacters; // +0x140
+  ECBase::ECDynArray<Event> windowKeyEvents;          // +0x150
+  Map<unsigned int, unsigned int> lastPressTime;      // +0x160
+  int unk174;
+  bool cursorInside;
+  bool mouseOk;
+  char pad17A[2];
+  union {
+    unsigned char mouseState[0x14];
+    struct {
+      int mouseStateX, mouseStateY, mouseStateZ;
+      unsigned char mouseButtons[8];
     };
+  };
 };
 
-}
-
+} // namespace ECInput

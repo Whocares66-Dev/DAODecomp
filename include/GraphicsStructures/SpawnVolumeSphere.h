@@ -5,7 +5,8 @@
 namespace GraphicsStructures {
 class SpawnVolumeSphere : public SpawnVolume {
 public:
-    float radius;
-    virtual void Sample(Vector3* outPosition, Vector3* outNormal, bool within, bool invertNormals, bool normalsAsDirection);
+  float radius;
+  virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
+                      bool invertNormals, bool normalsAsDirection);
 };
-}
+} // namespace GraphicsStructures

@@ -10,49 +10,50 @@ class FxFaceGraphNode;
 class FxArchive;
 
 struct FxFaceGraphNodeGroup {
-    FxClass* nodeType;
-    FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup&);
-    FxArray<FxFaceGraphNode*> nodes;
-    void Clear();  // 0x00A15730
-    bool AddNode(FxFaceGraphNode* node);  // 0x00A15760
+  FxClass *nodeType;
+  FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup &);
+  FxArray<FxFaceGraphNode *> nodes;
+  void Clear();                        // 0x00A15730
+  bool AddNode(FxFaceGraphNode *node); // 0x00A15760
 };
 
 struct FxFaceGraphNodeHashEntry {
-    FxString name;
-    FxFaceGraphNode* node;
+  FxString name;
+  FxFaceGraphNode *node;
 };
 
 struct FxFaceGraphNodeHash {
-    unsigned count;
-    unsigned removed;
-    unsigned collisions;
-    unsigned hits;
-    FxArray<FxFaceGraphNodeHashEntry> buckets[2048];
-    ~FxFaceGraphNodeHash();  // 0x00A1B900
-    FxFaceGraphNodeHash();  // 0x00A16270
-    bool FUN_00A16010(const char*, FxFaceGraphNode**);  // 0x00A16010
-    void Clear();  // 0x00A1B690
+  unsigned count;
+  unsigned removed;
+  unsigned collisions;
+  unsigned hits;
+  FxArray<FxFaceGraphNodeHashEntry> buckets[2048];
+  ~FxFaceGraphNodeHash();                              // 0x00A1B900
+  FxFaceGraphNodeHash();                               // 0x00A16270
+  bool FUN_00A16010(const char *, FxFaceGraphNode **); // 0x00A16010
+  void Clear();                                        // 0x00A1B690
 };
 
-// FaceFX RTTI class inheriting OC3Ent::Face::FxObject (size 0x20, 4 vftable slots; scalar deleting dtor at slot 2, 0x00A167E0).
+// FaceFX RTTI class inheriting OC3Ent::Face::FxObject (size 0x20, 4 vftable
+// slots; scalar deleting dtor at slot 2, 0x00A167E0).
 class FxFaceGraph : public FxObject {
 public:
-    virtual FxClass* vf00();  // 0x00A166D0
-    virtual void vf04();  // 0x00A166F0
-    FxFaceGraph();  // 0x00A16150
-    virtual ~FxFaceGraph();  // body 0x00A16710, deleting 0x00A167E0
-    virtual void Serialize(FxArchive& arc);  // 0x00A16450
+  virtual FxClass *vf00(); // 0x00A166D0
+  virtual void vf04();     // 0x00A166F0
+  FxFaceGraph();           // 0x00A16150
+  virtual ~FxFaceGraph();  // body 0x00A16710, deleting 0x00A167E0
+  virtual void Serialize(FxArchive &arc); // 0x00A16450
 
-    void RegisterNodeType(FxFaceGraphNode* node);  // 0x00A15F20
-    void FUN_00A163A0();            // 0x00A163A0
-    void FUN_00A15860(bool clear);  // 0x00A15860
-    void FUN_00A161B0(bool clear);  // 0x00A161B0
-    int FUN_00A15690(FxClass* key); // 0x00A15690
+  void RegisterNodeType(FxFaceGraphNode *node); // 0x00A15F20
+  void FUN_00A163A0();                          // 0x00A163A0
+  void FUN_00A15860(bool clear);                // 0x00A15860
+  void FUN_00A161B0(bool clear);                // 0x00A161B0
+  int FUN_00A15690(FxClass *key);               // 0x00A15690
 
-    FxArray<FxFaceGraphNode*> nodes;        // +0x04
-    FxFaceGraphNodeHash* hash;              // +0x10
-    FxArray<FxFaceGraphNodeGroup> entries;  // +0x14
+  FxArray<FxFaceGraphNode *> nodes;      // +0x04
+  FxFaceGraphNodeHash *hash;             // +0x10
+  FxArray<FxFaceGraphNodeGroup> entries; // +0x14
 };
 typedef char FxFaceGraph_size[sizeof(FxFaceGraph) == 0x20 ? 1 : -1];
-}
-}
+} // namespace Face
+} // namespace OC3Ent

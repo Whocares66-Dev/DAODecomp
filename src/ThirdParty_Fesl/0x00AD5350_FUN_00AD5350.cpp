@@ -2,7 +2,4 @@ extern int DAT_00AE16D4;
 extern int DAT_00C1DA18;
 
 // FUNCTION: 0x00AD5350
-void FUN_00AD5350()
-{
-    DAT_00C1DA18 = (int)&DAT_00AE16D4;
-}
+void FUN_00AD5350() { DAT_00C1DA18 = (int)&DAT_00AE16D4; }

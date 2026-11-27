@@ -2,4 +2,5 @@
 #include "gfx/GFxGlyphParam.h"
 
 // FUNCTION: 0x00943A50 GFxTextFieldParam::LoadFromTextFilter
-extern void (GFxTextFieldParam::*const LoadTextFilter)(const GFxTextFilter&) = &GFxTextFieldParam::LoadFromTextFilter;
+extern void (GFxTextFieldParam::*const LoadTextFilter)(const GFxTextFilter &) =
+    &GFxTextFieldParam::LoadFromTextFilter;

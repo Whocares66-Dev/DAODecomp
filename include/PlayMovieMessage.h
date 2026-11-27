@@ -4,14 +4,16 @@
 
 class PlayMovieMessage : public Messages::Message {
 public:
-    PlayMovieMessage(const ECBase::ECString& text);
-    PlayMovieMessage(const PlayMovieMessage& other);
-    virtual void * GetName();
-    virtual void * GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream);
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-    ECBase::ECString movieName;
+  PlayMovieMessage(const ECBase::ECString &text);
+  PlayMovieMessage(const PlayMovieMessage &other);
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream);
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
+  ECBase::ECString movieName;
 };

@@ -2,38 +2,31 @@
 #include "Animation/AnimationTask.h"
 #include "GraphicsStructures/Object.h"
 
-
-
 // From src/Animation/0x008154A0_Animation_AnimationTask_AnimationTask.cpp
 // FUNCTION: 0x008154A0
-Animation::AnimationTask::AnimationTask(void* object)
-    : Multithreading::Task(0)
-{
-    this->object = (GraphicsStructures::Object*)object;
+Animation::AnimationTask::AnimationTask(void *object)
+    : Multithreading::Task(0) {
+  this->object = (GraphicsStructures::Object *)object;
 }
 
 // From src/Animation/0x008154C0_Animation_AnimationTask_GetName.cpp
 // FUNCTION: 0x008154C0
-const char* Animation::AnimationTask::GetName()
-{
-    return "A";
-}
+const char *Animation::AnimationTask::GetName() { return "A"; }
 
 // From src/Animation/0x008154D0_Animation_AnimationTask_Execute.cpp
 // FUNCTION: 0x008154D0
-int Animation::AnimationTask::Execute(float unused)
-{
-    GraphicsStructures::Object* o = this->object;
-    Animation::AnimationManager* mgr = Animation::AnimationManager::Get();
+int Animation::AnimationTask::Execute(float unused) {
+  GraphicsStructures::Object *o = this->object;
+  Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
 
-    double dt = mgr->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed;
-    this->object->UpdatePhase(dt, 0x100);
-    this->object->UpdatePhase(dt, 1);
-    if (this->object->IsVisible() || this->object->TakeNewOrSwappedFlag()) {
-        this->object->UpdatePhase(dt, 0x10000);
-        this->object->UpdatePhase(dt, 0x10);
-        this->object->UpdatePhase(dt, 0x1000);
-    }
-    this->object->UpdatePhase(dt, 0);
-    return 3;
+  double dt = mgr->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed;
+  this->object->UpdatePhase(dt, 0x100);
+  this->object->UpdatePhase(dt, 1);
+  if (this->object->IsVisible() || this->object->TakeNewOrSwappedFlag()) {
+    this->object->UpdatePhase(dt, 0x10000);
+    this->object->UpdatePhase(dt, 0x10);
+    this->object->UpdatePhase(dt, 0x1000);
+  }
+  this->object->UpdatePhase(dt, 0);
+  return 3;
 }

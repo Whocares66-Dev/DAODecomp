@@ -1,4 +1,4 @@
 #pragma once
 namespace SmartData {
-template<class T> class PointerMemberLookup {};
-}
+template <class T> class PointerMemberLookup {};
+} // namespace SmartData

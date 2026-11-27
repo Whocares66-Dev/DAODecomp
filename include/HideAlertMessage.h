@@ -2,15 +2,19 @@
 #include "Messages/Message.h"
 class HideAlertMessage : public Messages::Message {
 public:
-    HideAlertMessage() : unk4(0) {}
-    HideAlertMessage(const HideAlertMessage& other) : Messages::Message(other) { unk4 = other.unk4; }
-    static void* Create();
-    virtual void* GetName();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream);
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-    int unk4;
+  HideAlertMessage() : unk4(0) {}
+  HideAlertMessage(const HideAlertMessage &other) : Messages::Message(other) {
+    unk4 = other.unk4;
+  }
+  static void *Create();
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream);
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
+  int unk4;
 };

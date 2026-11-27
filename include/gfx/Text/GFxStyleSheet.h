@@ -3,51 +3,47 @@
 
 #include "GFxTextCore.h"
 
-class GFxTextStyleKey
-{
+class GFxTextStyleKey {
 public:
-    enum KeyType
-    {
-        CSS_Tag = 0,
-        CSS_Class = 1
-    };
+  enum KeyType { CSS_Tag = 0, CSS_Class = 1 };
 
-    KeyType Type;
-    GFxString Value;
-    UPInt HashValue;
+  KeyType Type;
+  GFxString Value;
+  UPInt HashValue;
 
-    struct HashFunctor
-    {
-        UPInt operator()(const GFxTextStyleKey& key) const { return key.HashValue; }
-    };
+  struct HashFunctor {
+    UPInt operator()(const GFxTextStyleKey &key) const { return key.HashValue; }
+  };
 };
 
-class GFxTextStyle : public GNewOverrideBase
-{
+class GFxTextStyle : public GNewOverrideBase {
 public:
-    GFxTextFormat TextFormat;
-    GFxTextParagraphFormat ParagraphFormat;
+  GFxTextFormat TextFormat;
+  GFxTextParagraphFormat ParagraphFormat;
 };
 
-class GFxTextStyleManager
-{
+class GFxTextStyleManager {
 public:
-    typedef GTL::ghash<GFxTextStyleKey, GFxTextStyle*, GFxTextStyleKey::HashFunctor> StyleHash;
+  typedef GTL::ghash<GFxTextStyleKey, GFxTextStyle *,
+                     GFxTextStyleKey::HashFunctor>
+      StyleHash;
 
-    ~GFxTextStyleManager();
-    void ClearStyles();
+  ~GFxTextStyleManager();
+  void ClearStyles();
 
-    const GFxTextStyle* GetStyle(GFxTextStyleKey::KeyType type, const char* name, UPInt len = GFC_MAX_UPINT) const;
-    const GFxTextStyle* GetStyle(GFxTextStyleKey::KeyType type, const wchar_t* name, UPInt len = GFC_MAX_UPINT) const;
+  const GFxTextStyle *GetStyle(GFxTextStyleKey::KeyType type, const char *name,
+                               UPInt len = GFC_MAX_UPINT) const;
+  const GFxTextStyle *GetStyle(GFxTextStyleKey::KeyType type,
+                               const wchar_t *name,
+                               UPInt len = GFC_MAX_UPINT) const;
 
-    template <typename Char>
-    bool ParseCSSImpl(const Char* buffer, UPInt len);
+  template <typename Char> bool ParseCSSImpl(const Char *buffer, UPInt len);
 
-    bool ParseCSS(const char* buffer, UPInt len); // 0x009AC050
-    bool ParseCSS(const wchar_t* buffer, UPInt len); // 0x009AC060
+  bool ParseCSS(const char *buffer, UPInt len);    // 0x009AC050
+  bool ParseCSS(const wchar_t *buffer, UPInt len); // 0x009AC060
 
 protected:
-    StyleHash Styles;
+  StyleHash Styles;
 };
 
 #endif

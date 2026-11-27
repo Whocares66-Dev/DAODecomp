@@ -6,38 +6,45 @@
 #include <new>
 
 struct __declspec(align(16)) Vec4f {
-    float x, y, z, w;
-    Vec4f() : x(0.0f), y(0.0f), z(0.0f), w(1.0f) {}
-    Vec4f(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
-    Vec4f(const Vec4f& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+  float x, y, z, w;
+  Vec4f() : x(0.0f), y(0.0f), z(0.0f), w(1.0f) {}
+  Vec4f(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
+  Vec4f(const Vec4f &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 };
-struct IntVec4 { int x,y,z,w; };
+struct IntVec4 {
+  int x, y, z, w;
+};
 namespace Math {
-struct __declspec(align(16)) Vec4a { float x,y,z,w; };
-}
+struct __declspec(align(16)) Vec4a {
+  float x, y, z, w;
+};
+} // namespace Math
 namespace Physics {
 class ShapePrototype : public Graphics::IMemoryFootprint {
 public:
-    ShapePrototype();
-    ShapePrototype(int kind, const Vec4f& position, const Vec4f& rotation);
-    virtual ~ShapePrototype();
-    virtual void GetMemoryFootprint(int* size, int* other);
-    virtual ShapePrototype* Clone();
-    void SetPose(const IntVec4& a, const Math::Vec4a& b);
-    void GetLocalPose(Math::Matrix4x4f* __restrict out);
-    void CopyCommonFieldsTo(void* dest);
-    int kind;
-    ECBase::ECString name8;  // shape name
-    int pad1[3];
-    Vec4f v30, v40;
-    Vec4f v50;
-    Vec4f v60;
-    union { bool b70; volatile unsigned char flag; };
-    bool b71;
-    ECBase::ECString name74; // physics material name
-    Math::Matrix4x4f m90;
-    unsigned collisionMask, collisionGroup;
-    float volume;
-    bool allowEmitterSpawn;
+  ShapePrototype();
+  ShapePrototype(int kind, const Vec4f &position, const Vec4f &rotation);
+  virtual ~ShapePrototype();
+  virtual void GetMemoryFootprint(int *size, int *other);
+  virtual ShapePrototype *Clone();
+  void SetPose(const IntVec4 &a, const Math::Vec4a &b);
+  void GetLocalPose(Math::Matrix4x4f *__restrict out);
+  void CopyCommonFieldsTo(void *dest);
+  int kind;
+  ECBase::ECString name8; // shape name
+  int pad1[3];
+  Vec4f v30, v40;
+  Vec4f v50;
+  Vec4f v60;
+  union {
+    bool b70;
+    volatile unsigned char flag;
+  };
+  bool b71;
+  ECBase::ECString name74; // physics material name
+  Math::Matrix4x4f m90;
+  unsigned collisionMask, collisionGroup;
+  float volume;
+  bool allowEmitterSpawn;
 };
-}
+} // namespace Physics

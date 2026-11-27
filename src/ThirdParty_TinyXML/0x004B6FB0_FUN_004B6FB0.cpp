@@ -3,21 +3,20 @@ namespace NXU {
 
 class TiXmlText {
 public:
-    TiXmlText(const char* s);
-    void CopyTo(TiXmlText* target) const;
-    TiXmlText* Clone() const;
-    char pad0[0x30];
+  TiXmlText(const char *s);
+  void CopyTo(TiXmlText *target) const;
+  TiXmlText *Clone() const;
+  char pad0[0x30];
 };
 
 // FUNCTION: 0x004B6FB0
-TiXmlText* TiXmlText::Clone() const
-{
-    TiXmlText* clone = new TiXmlText("");
-    if (clone == 0) {
-        return 0;
-    }
-    CopyTo(clone);
-    return clone;
+TiXmlText *TiXmlText::Clone() const {
+  TiXmlText *clone = new TiXmlText("");
+  if (clone == 0) {
+    return 0;
+  }
+  CopyTo(clone);
+  return clone;
 }
 
-}
+} // namespace NXU

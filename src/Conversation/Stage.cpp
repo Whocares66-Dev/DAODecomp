@@ -10,292 +10,319 @@
 #include "Gff4/StructReader.h"
 #include <wchar.h>
 
-static __forceinline Gff4::ListReader GetList(Gff4::StructReader& reader, Gff4::Field* field)
-{
-    Gff4::ListReader result;
-    int offset = 0;
-    if (field == 0 || (offset = *(int*)(reader.dataPtr + field->unk08)) == -1) {
-        result.first = 0;
-        result.unk4 = 0;
-        result.unk8 = 0;
-        result.unkC = 0xffffffff;
-    } else {
-        result.first = (unsigned int*)((char*)reader.image + reader.image->dataBase + offset);
-        result.unk4 = (unsigned int)reader.image;
-        result.unk8 = reader.imageSize;
-        result.unkC = (field->typeWord >> 16);
-    }
-    return result;
+static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader,
+                                              Gff4::Field *field) {
+  Gff4::ListReader result;
+  int offset = 0;
+  if (field == 0 || (offset = *(int *)(reader.dataPtr + field->unk08)) == -1) {
+    result.first = 0;
+    result.unk4 = 0;
+    result.unk8 = 0;
+    result.unkC = 0xffffffff;
+  } else {
+    result.first = (unsigned int *)((char *)reader.image +
+                                    reader.image->dataBase + offset);
+    result.unk4 = (unsigned int)reader.image;
+    result.unk8 = reader.imageSize;
+    result.unkC = (field->typeWord >> 16);
+  }
+  return result;
 }
 
 extern int DAT_00ADEF14;
 
-__forceinline Gff4::ListReader GetList(Gff4::StructReader* reader, Gff4::Field* f) {
-    Gff4::ListReader r;
-    int iVar1 = 0;
-    if (f == 0 || (iVar1 = *(int*)(reader->dataPtr + f->unk08)) == -1) {
-        r.first = 0;
-        r.unk4 = 0;
-        r.unk8 = 0;
-        r.unkC = 0xffffffff;
-    } else {
-        r.first = (unsigned int*)((char*)reader->image + reader->image->dataBase + iVar1);
-        r.unk4 = (unsigned int)reader->image;
-        r.unk8 = reader->imageSize;
-        r.unkC = (f->typeWord >> 16);
-    }
-    return r;
+__forceinline Gff4::ListReader GetList(Gff4::StructReader *reader,
+                                       Gff4::Field *f) {
+  Gff4::ListReader r;
+  int iVar1 = 0;
+  if (f == 0 || (iVar1 = *(int *)(reader->dataPtr + f->unk08)) == -1) {
+    r.first = 0;
+    r.unk4 = 0;
+    r.unk8 = 0;
+    r.unkC = 0xffffffff;
+  } else {
+    r.first = (unsigned int *)((char *)reader->image + reader->image->dataBase +
+                               iVar1);
+    r.unk4 = (unsigned int)reader->image;
+    r.unk8 = reader->imageSize;
+    r.unkC = (f->typeWord >> 16);
+  }
+  return r;
 }
 
 __forceinline unsigned int Gff4::ListReader::GetCount() {
-    if (first != 0)
-        return *first;
-    return 0;
+  if (first != 0)
+    return *first;
+  return 0;
 }
 
 extern char DAT_00adef14;
 
 __declspec(align(16)) struct PoseVec4 {
-    float x, y, z, w;
+  float x, y, z, w;
 };
-
 
 // From src/Conversation/0x007D18A0_Stage_GetPlaceCount.cpp
 // FUNCTION: 0x007D18A0
-unsigned int Stage::GetPlaceCount()
-{
-    Gff4::StructReader local20;
-    int local10[4];
+unsigned int Stage::GetPlaceCount() {
+  Gff4::StructReader local20;
+  int local10[4];
 
-    Gff4::ImageView* view = (Gff4::ImageView*)this;
-    view->GetRootStructReader(&local20);
-    Gff4::Field* field = (Gff4::Field*)local20.GetTemplateView(local10)->FindFieldById(0x2af8);
-    Gff4::ListReader list = GetList(local20, field);
-    if (list.first != 0)
-        return *list.first;
-    return 0;
+  Gff4::ImageView *view = (Gff4::ImageView *)this;
+  view->GetRootStructReader(&local20);
+  Gff4::Field *field =
+      (Gff4::Field *)local20.GetTemplateView(local10)->FindFieldById(0x2af8);
+  Gff4::ListReader list = GetList(local20, field);
+  if (list.first != 0)
+    return *list.first;
+  return 0;
 }
 
 // From src/Conversation/0x007D1900_Stage_GetPlaceAt.cpp
 // FUNCTION: 0x007D1900
-Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
-{
-    Gff4::StructReader local20;
-    int local10[4];
-    Gff4::ListReader local30;
-    int iVar1 = 0;
+Gff4::StructReader Stage::GetPlaceAt(unsigned int index) {
+  Gff4::StructReader local20;
+  int local10[4];
+  Gff4::ListReader local30;
+  int iVar1 = 0;
 
-    Gff4::ImageView* view = (Gff4::ImageView*)this;
-    view->GetRootStructReader(&local20);
-    void* field = ((Gff4::TemplateView*)local20.GetTemplateView(local10))->FindFieldById(0x2af8);
-    if (field == 0 ||
-        (iVar1 = *(int*)(local20.dataPtr + *(int*)((char*)field + 8))) == -1) {
-        local30.unk0 = 0;
-        local30.unk4 = 0;
-        local30.unk8 = 0;
-        local30.unkC = 0xffffffff;
-    } else {
-        unsigned int flags = *(unsigned short*)((char*)field + 4);
-        void* img = local20.image;
-        int p = (int)img + *(int*)((char*)img + 0x18);
-        p += iVar1;
-        local30.unk0 = p;
-        local30.unk4 = (unsigned int)img;
-        local30.unk8 = local20.imageSize;
-        local30.unkC = flags;
-    }
-    return local30.GetStructElement(index);
+  Gff4::ImageView *view = (Gff4::ImageView *)this;
+  view->GetRootStructReader(&local20);
+  void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))
+                    ->FindFieldById(0x2af8);
+  if (field == 0 ||
+      (iVar1 = *(int *)(local20.dataPtr + *(int *)((char *)field + 8))) == -1) {
+    local30.unk0 = 0;
+    local30.unk4 = 0;
+    local30.unk8 = 0;
+    local30.unkC = 0xffffffff;
+  } else {
+    unsigned int flags = *(unsigned short *)((char *)field + 4);
+    void *img = local20.image;
+    int p = (int)img + *(int *)((char *)img + 0x18);
+    p += iVar1;
+    local30.unk0 = p;
+    local30.unk4 = (unsigned int)img;
+    local30.unk8 = local20.imageSize;
+    local30.unkC = flags;
+  }
+  return local30.GetStructElement(index);
 }
 
 // From src/Conversation/0x007D19A0_Stage_FindPlaceByTag.cpp
 // FUNCTION: 0x007D19A0
-void Stage::FindPlaceByTag(void* out, const wchar_t* tag)
-{
-    struct { Gff4::ListReader list; Gff4::StructReader reader; int tmp[4]; } locals;
+void Stage::FindPlaceByTag(void *out, const wchar_t *tag) {
+  struct {
+    Gff4::ListReader list;
+    Gff4::StructReader reader;
+    int tmp[4];
+  } locals;
 
-    Gff4::ImageView* view = (Gff4::ImageView*)this;
-    view->GetRootStructReader(&locals.reader);
-    void* field = reinterpret_cast<Gff4::TemplateView*>(locals.reader.GetTemplateView(locals.tmp))->FindFieldById(0x2af8);
-    int iVar1 = 0;
-    if (field == 0 || (iVar1 = *(int*)(locals.reader.dataPtr + *(int*)((char*)field + 8))) == -1) {
-        locals.list.unk0 = 0;
-        locals.list.unk4 = 0;
-        locals.list.unk8 = 0;
-        locals.list.unkC = 0xffffffff;
-    } else {
-        unsigned int flags = *(unsigned short*)((char*)field + 4);
-        void* img = locals.reader.image;
-        int p = (int)img + *(int*)((char*)img + 0x18);
-        p += iVar1;
-        locals.list.unk0 = p;
-        locals.list.unk4 = (unsigned int)img;
-        locals.list.unk8 = locals.reader.imageSize;
-        locals.list.unkC = flags;
-    }
-    unsigned int count = locals.list.unk0 ? *(unsigned int*)locals.list.unk0 : 0;
+  Gff4::ImageView *view = (Gff4::ImageView *)this;
+  view->GetRootStructReader(&locals.reader);
+  void *field = reinterpret_cast<Gff4::TemplateView *>(
+                    locals.reader.GetTemplateView(locals.tmp))
+                    ->FindFieldById(0x2af8);
+  int iVar1 = 0;
+  if (field == 0 || (iVar1 = *(int *)(locals.reader.dataPtr +
+                                      *(int *)((char *)field + 8))) == -1) {
+    locals.list.unk0 = 0;
+    locals.list.unk4 = 0;
+    locals.list.unk8 = 0;
+    locals.list.unkC = 0xffffffff;
+  } else {
+    unsigned int flags = *(unsigned short *)((char *)field + 4);
+    void *img = locals.reader.image;
+    int p = (int)img + *(int *)((char *)img + 0x18);
+    p += iVar1;
+    locals.list.unk0 = p;
+    locals.list.unk4 = (unsigned int)img;
+    locals.list.unk8 = locals.reader.imageSize;
+    locals.list.unkC = flags;
+  }
+  unsigned int count = locals.list.unk0 ? *(unsigned int *)locals.list.unk0 : 0;
 
-    unsigned int i = 0;
-    if (count > 0) {
-        void* def = &DAT_00ADEF14;
-        do {
-            (locals.list.*reinterpret_cast<void (Gff4::ListReader::*)(void*, unsigned int)>(&Gff4::ListReader::GetStructElement))(&locals.reader, i);
-            void* f1 = reinterpret_cast<Gff4::TemplateView*>(locals.reader.GetTemplateView(locals.tmp))->FindFieldById(1);
-            const wchar_t* pa = (const wchar_t*)locals.reader.ReadStringPtr(f1, &def);
-            if (wcscmp(pa, tag) == 0) {
-                *(Gff4::StructReader*)out = locals.reader;
-                return;
-            }
-            i = i + 1;
-        } while (i < count);
-    }
-    *(int*)out = 0;
-    *(int*)((char*)out + 4) = 0;
-    *(int*)((char*)out + 0xc) = 0;
+  unsigned int i = 0;
+  if (count > 0) {
+    void *def = &DAT_00ADEF14;
+    do {
+      (locals.list.*
+       reinterpret_cast<void (Gff4::ListReader::*)(void *, unsigned int)>(
+           &Gff4::ListReader::GetStructElement))(&locals.reader, i);
+      void *f1 = reinterpret_cast<Gff4::TemplateView *>(
+                     locals.reader.GetTemplateView(locals.tmp))
+                     ->FindFieldById(1);
+      const wchar_t *pa =
+          (const wchar_t *)locals.reader.ReadStringPtr(f1, &def);
+      if (wcscmp(pa, tag) == 0) {
+        *(Gff4::StructReader *)out = locals.reader;
+        return;
+      }
+      i = i + 1;
+    } while (i < count);
+  }
+  *(int *)out = 0;
+  *(int *)((char *)out + 4) = 0;
+  *(int *)((char *)out + 0xc) = 0;
 }
 
 // From src/Conversation/0x007D1AF0_Stage_GetCameraCount.cpp
 // FUNCTION: 0x007D1AF0
-unsigned int Stage::GetCameraCount()
-{
-    Gff4::StructReader local20;
-    int local10[4];
+unsigned int Stage::GetCameraCount() {
+  Gff4::StructReader local20;
+  int local10[4];
 
-    Gff4::ImageView* view = (Gff4::ImageView*)this;
-    view->GetRootStructReader(&local20);
-    Gff4::Field* field = (Gff4::Field*)reinterpret_cast<Gff4::TemplateView*>(local20.GetTemplateView(local10))->FindFieldById(0x2af9);
-    Gff4::ListReader list = GetList(&local20, field);
-    return list.GetCount();
+  Gff4::ImageView *view = (Gff4::ImageView *)this;
+  view->GetRootStructReader(&local20);
+  Gff4::Field *field = (Gff4::Field *)reinterpret_cast<Gff4::TemplateView *>(
+                           local20.GetTemplateView(local10))
+                           ->FindFieldById(0x2af9);
+  Gff4::ListReader list = GetList(&local20, field);
+  return list.GetCount();
 }
 
 // From src/Conversation/0x007D1B50_Stage_GetCameraAt.cpp
 // FUNCTION: 0x007D1B50
-Gff4::StructReader Stage::GetCameraAt(unsigned int index)
-{
-    Gff4::StructReader local20;
-    int local10[4];
-    Gff4::ListReader local30;
-    int iVar1 = 0;
+Gff4::StructReader Stage::GetCameraAt(unsigned int index) {
+  Gff4::StructReader local20;
+  int local10[4];
+  Gff4::ListReader local30;
+  int iVar1 = 0;
 
-    Gff4::ImageView* view = (Gff4::ImageView*)this;
-    view->GetRootStructReader(&local20);
-    void* field = ((Gff4::TemplateView*)local20.GetTemplateView(local10))->FindFieldById(0x2af9);
-    if (field == 0 ||
-        (iVar1 = *(int*)(local20.dataPtr + *(int*)((char*)field + 8))) == -1) {
-        local30.unk0 = 0;
-        local30.unk4 = 0;
-        local30.unk8 = 0;
-        local30.unkC = 0xffffffff;
-    } else {
-        unsigned int flags = *(unsigned short*)((char*)field + 4);
-        void* img = local20.image;
-        int p = (int)img + *(int*)((char*)img + 0x18);
-        p += iVar1;
-        local30.unk0 = p;
-        local30.unk4 = (unsigned int)img;
-        local30.unk8 = local20.imageSize;
-        local30.unkC = flags;
-    }
-    return local30.GetStructElement(index);
+  Gff4::ImageView *view = (Gff4::ImageView *)this;
+  view->GetRootStructReader(&local20);
+  void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))
+                    ->FindFieldById(0x2af9);
+  if (field == 0 ||
+      (iVar1 = *(int *)(local20.dataPtr + *(int *)((char *)field + 8))) == -1) {
+    local30.unk0 = 0;
+    local30.unk4 = 0;
+    local30.unk8 = 0;
+    local30.unkC = 0xffffffff;
+  } else {
+    unsigned int flags = *(unsigned short *)((char *)field + 4);
+    void *img = local20.image;
+    int p = (int)img + *(int *)((char *)img + 0x18);
+    p += iVar1;
+    local30.unk0 = p;
+    local30.unk4 = (unsigned int)img;
+    local30.unk8 = local20.imageSize;
+    local30.unkC = flags;
+  }
+  return local30.GetStructElement(index);
 }
 
 // From src/Conversation/0x007D1BF0_Stage_FindCameraByTag.cpp
 // FUNCTION: 0x007D1BF0
-void Stage::FindCameraByTag(void* out, const wchar_t* tag)
-{
-    struct Locals { Gff4::ListReader local30; Gff4::StructReader local20; int local10[4]; } locals;
-    unsigned int count;
-    unsigned int idx;
+void Stage::FindCameraByTag(void *out, const wchar_t *tag) {
+  struct Locals {
+    Gff4::ListReader local30;
+    Gff4::StructReader local20;
+    int local10[4];
+  } locals;
+  unsigned int count;
+  unsigned int idx;
 
-    Gff4::ImageView* view = (Gff4::ImageView*)this;
-    view->GetRootStructReader(&locals.local20);
-    void* field = reinterpret_cast<Gff4::TemplateView*>(locals.local20.GetTemplateView(locals.local10))->FindFieldById(0x2af9);
-    int off = 0;
-    if (field == 0 ||
-        (off = *(int*)(locals.local20.dataPtr + *(int*)((char*)field + 8))) == -1) {
-        locals.local30.unk0 = 0;
-        locals.local30.unk4 = 0;
-        locals.local30.unk8 = 0;
-        locals.local30.unkC = 0xffffffff;
-    } else {
-        unsigned int flags = *(unsigned short*)((char*)field + 4);
-        void* img = locals.local20.image;
-        int p = (int)img + *(int*)((char*)img + 0x18);
-        p += off;
-        locals.local30.unk0 = p;
-        locals.local30.unk4 = (unsigned int)img;
-        locals.local30.unk8 = locals.local20.imageSize;
-        locals.local30.unkC = flags;
-    }
-    count = locals.local30.unk0 ? *(unsigned int*)locals.local30.unk0 : 0;
-    idx = 0;
-    if (idx < count) {
-        void* def = &DAT_00adef14;
-        do {
-            (locals.local30.*reinterpret_cast<void (Gff4::ListReader::*)(void*, unsigned int)>(&Gff4::ListReader::GetStructElement))(&locals.local20, idx);
-            void* fld = reinterpret_cast<Gff4::TemplateView*>(locals.local20.GetTemplateView(locals.local10))->FindFieldById(1);
-            const wchar_t* a = (const wchar_t*)locals.local20.ReadStringPtr(fld, &def);
-            int r = wcscmp(a, tag);
-            if (r == 0) {
-                *(Gff4::StructReader*)out = locals.local20;
-                return;
-            }
-            ++idx;
-        } while (idx < count);
-    }
-    unsigned int* o = (unsigned int*)out;
-    o[0] = 0;
-    o[1] = 0;
-    o[3] = 0;
+  Gff4::ImageView *view = (Gff4::ImageView *)this;
+  view->GetRootStructReader(&locals.local20);
+  void *field = reinterpret_cast<Gff4::TemplateView *>(
+                    locals.local20.GetTemplateView(locals.local10))
+                    ->FindFieldById(0x2af9);
+  int off = 0;
+  if (field == 0 || (off = *(int *)(locals.local20.dataPtr +
+                                    *(int *)((char *)field + 8))) == -1) {
+    locals.local30.unk0 = 0;
+    locals.local30.unk4 = 0;
+    locals.local30.unk8 = 0;
+    locals.local30.unkC = 0xffffffff;
+  } else {
+    unsigned int flags = *(unsigned short *)((char *)field + 4);
+    void *img = locals.local20.image;
+    int p = (int)img + *(int *)((char *)img + 0x18);
+    p += off;
+    locals.local30.unk0 = p;
+    locals.local30.unk4 = (unsigned int)img;
+    locals.local30.unk8 = locals.local20.imageSize;
+    locals.local30.unkC = flags;
+  }
+  count = locals.local30.unk0 ? *(unsigned int *)locals.local30.unk0 : 0;
+  idx = 0;
+  if (idx < count) {
+    void *def = &DAT_00adef14;
+    do {
+      (locals.local30.*
+       reinterpret_cast<void (Gff4::ListReader::*)(void *, unsigned int)>(
+           &Gff4::ListReader::GetStructElement))(&locals.local20, idx);
+      void *fld = reinterpret_cast<Gff4::TemplateView *>(
+                      locals.local20.GetTemplateView(locals.local10))
+                      ->FindFieldById(1);
+      const wchar_t *a =
+          (const wchar_t *)locals.local20.ReadStringPtr(fld, &def);
+      int r = wcscmp(a, tag);
+      if (r == 0) {
+        *(Gff4::StructReader *)out = locals.local20;
+        return;
+      }
+      ++idx;
+    } while (idx < count);
+  }
+  unsigned int *o = (unsigned int *)out;
+  o[0] = 0;
+  o[1] = 0;
+  o[3] = 0;
 }
 
 // From src/Conversation/0x007D1D40_Stage_GetPlacePose.cpp
 // FUNCTION: 0x007D1D40
-char Stage::GetPlacePose(void* tag, float* position, float* orientation)
-{
-    Gff4::StructReader local;
-    int tmp[4];
-    PoseVec4 def;
-    PoseVec4 outv;
-    const wchar_t* tagStr;
-    if (*(unsigned*)((char*)tag + 0x18) >= 8)
-        tagStr = *(const wchar_t**)((char*)tag + 4);
-    else
-        tagStr = (const wchar_t*)((char*)tag + 4);
-    FindPlaceByTag(&local, tagStr);
-    if (local.dataPtr != 0) {
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
-        local.ReadFloatVector3(&outv, ((Gff4::TemplateView*)local.GetTemplateView(tmp))->FindFieldById(4), &def.x);
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
-        def.w = 1.0f;
-        *(__m128*)position = *(__m128*)&outv;
-        float* p = (float*)local.ReadFloatVector4ById(tmp, 5, &def);
-        orientation[0] = p[0];
-        orientation[1] = p[1];
-        orientation[2] = p[2];
-        orientation[3] = p[3];
-        return 1;
-    }
-    return 0;
+char Stage::GetPlacePose(void *tag, float *position, float *orientation) {
+  Gff4::StructReader local;
+  int tmp[4];
+  PoseVec4 def;
+  PoseVec4 outv;
+  const wchar_t *tagStr;
+  if (*(unsigned *)((char *)tag + 0x18) >= 8)
+    tagStr = *(const wchar_t **)((char *)tag + 4);
+  else
+    tagStr = (const wchar_t *)((char *)tag + 4);
+  FindPlaceByTag(&local, tagStr);
+  if (local.dataPtr != 0) {
+    def.x = 0.0f;
+    def.y = 0.0f;
+    def.z = 0.0f;
+    local.ReadFloatVector3(
+        &outv,
+        ((Gff4::TemplateView *)local.GetTemplateView(tmp))->FindFieldById(4),
+        &def.x);
+    def.x = 0.0f;
+    def.y = 0.0f;
+    def.z = 0.0f;
+    def.w = 1.0f;
+    *(__m128 *)position = *(__m128 *)&outv;
+    float *p = (float *)local.ReadFloatVector4ById(tmp, 5, &def);
+    orientation[0] = p[0];
+    orientation[1] = p[1];
+    orientation[2] = p[2];
+    orientation[3] = p[3];
+    return 1;
+  }
+  return 0;
 }
 
 // FUNCTION: 0x007D1E10
-void* Stage::GetPlaceDefaultCamera(void* out, void* placeTag)
-{
-    volatile int zero = 0;
-    Gff4::StructReader local;
-    int tmp[4];
-    FindPlaceByTag(&local, static_cast<const ECBase::ECString*>(placeTag)->c_str());
-    if (local.dataPtr != 0) {
-        placeTag = (void*)&DAT_00adef14;
-        void* field = ((Gff4::TemplateView*)local.GetTemplateView(tmp))->FindFieldById(0x2afc);
-        const wchar_t* s = (const wchar_t*)local.ReadStringPtr(field, &placeTag);
-        static_cast<ECBase::ECString*>(out)->ECBase::ECString::ECString(s);
-        return out;
-    }
-    static_cast<ECBase::ECString*>(out)->ECBase::ECString::ECString(L"");
+void *Stage::GetPlaceDefaultCamera(void *out, void *placeTag) {
+  volatile int zero = 0;
+  Gff4::StructReader local;
+  int tmp[4];
+  FindPlaceByTag(&local,
+                 static_cast<const ECBase::ECString *>(placeTag)->c_str());
+  if (local.dataPtr != 0) {
+    placeTag = (void *)&DAT_00adef14;
+    void *field = ((Gff4::TemplateView *)local.GetTemplateView(tmp))
+                      ->FindFieldById(0x2afc);
+    const wchar_t *s = (const wchar_t *)local.ReadStringPtr(field, &placeTag);
+    static_cast<ECBase::ECString *>(out)->ECBase::ECString::ECString(s);
     return out;
+  }
+  static_cast<ECBase::ECString *>(out)->ECBase::ECString::ECString(L"");
+  return out;
 }

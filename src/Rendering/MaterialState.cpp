@@ -3,91 +3,84 @@
 #include "G2DA.h"
 #include <vector>
 
-template<> void std::vector<Graphics::DeviceStatePair>::push_back(const Graphics::DeviceStatePair& value);
+template <>
+void std::vector<Graphics::DeviceStatePair>::push_back(
+    const Graphics::DeviceStatePair &value);
 
 namespace Graphics {
-void* GetCurrentDriver();
+void *GetCurrentDriver();
 }
 
 // FUNCTION: 0x004F93A0
-bool Graphics::MaterialState::IsValid()
-{
-    return valid;
-}
+bool Graphics::MaterialState::IsValid() { return valid; }
 
 // From src/Rendering/0x004FA100_Graphics_MaterialState_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FA100
-void Graphics::MaterialState::GetMemoryFootprint(int* main, int* other)
-{
-    *main = 0;
-    *other = 0;
-    *main += GetListByteSize() + 0x9c;
-    *main = *main + name.size() * 2;
-    int dc = deviceStates.InlineSize();
-    int sc = samplerStates.InlineSize();
-    *main = *main + dc * 8 + sc * 0x44;
+void Graphics::MaterialState::GetMemoryFootprint(int *main, int *other) {
+  *main = 0;
+  *other = 0;
+  *main += GetListByteSize() + 0x9c;
+  *main = *main + name.size() * 2;
+  int dc = deviceStates.InlineSize();
+  int sc = samplerStates.InlineSize();
+  *main = *main + dc * 8 + sc * 0x44;
 }
 
 // FUNCTION: 0x004FA270
-Graphics::DeviceStatePair* Graphics::MaterialState::FindDeviceState(int state)
-{
-    unsigned count = deviceStates.InlineSize();
-    DeviceStatePair* base = deviceStates.Begin();
-    for (unsigned int i = 0; i < count; ++i) {
-        if (base[i].first == state) {
-            return base + i;
-        }
+Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state) {
+  unsigned count = deviceStates.InlineSize();
+  DeviceStatePair *base = deviceStates.Begin();
+  for (unsigned int i = 0; i < count; ++i) {
+    if (base[i].first == state) {
+      return base + i;
     }
-    return 0;
+  }
+  return 0;
 }
 
 // From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
-void Graphics::MaterialState::AddDeviceStatePair(void* pair)
-{
-    deviceStates.push_back(*static_cast<const DeviceStatePair*>(pair));
+void Graphics::MaterialState::AddDeviceStatePair(void *pair) {
+  deviceStates.push_back(*static_cast<const DeviceStatePair *>(pair));
 }
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp
 // FUNCTION: 0x004FA8C0
-bool Graphics::MaterialState::SetMaterialObject(void* safePointer)
-{
-    typedef Multithreading::SynchSafePointer<MaterialVertexShader> ShaderPointer;
-    ShaderPointer* candidate = static_cast<ShaderPointer*>(safePointer);
-    driver = GetCurrentDriver();
-    if (driver == 0 || !candidate->IsValid()) {
-        return false;
-    }
-    // The shader serial getter folds with G2DA::GetColumnCount at offset 0x2C.
-    if (!shader.IsValid() ||
-        reinterpret_cast<G2DA*>(shader.Get())->G2DA::GetColumnCount() !=
-            reinterpret_cast<G2DA*>(candidate->Get())->G2DA::GetColumnCount()) {
-        shader = *candidate;
-        shader.MakeWeak();
-        CreateDeviceStates(safePointer);
-    }
-    static MaterialStateManager* s_stateManager = MaterialStateManager::Get();
-    s_stateManager->SetState(&self);
-    return true;
+bool Graphics::MaterialState::SetMaterialObject(void *safePointer) {
+  typedef Multithreading::SynchSafePointer<MaterialVertexShader> ShaderPointer;
+  ShaderPointer *candidate = static_cast<ShaderPointer *>(safePointer);
+  driver = GetCurrentDriver();
+  if (driver == 0 || !candidate->IsValid()) {
+    return false;
+  }
+  // The shader serial getter folds with G2DA::GetColumnCount at offset 0x2C.
+  if (!shader.IsValid() ||
+      reinterpret_cast<G2DA *>(shader.Get())->G2DA::GetColumnCount() !=
+          reinterpret_cast<G2DA *>(candidate->Get())->G2DA::GetColumnCount()) {
+    shader = *candidate;
+    shader.MakeWeak();
+    CreateDeviceStates(safePointer);
+  }
+  static MaterialStateManager *s_stateManager = MaterialStateManager::Get();
+  s_stateManager->SetState(&self);
+  return true;
 }
 
 // From src/Rendering/0x004FB6B0_Graphics_MaterialState_MaterialState.cpp
 // FUNCTION: 0x004FB6B0
-Graphics::MaterialState::MaterialState(void* device)
-{
-    shader = 0;
-    driver = device;
-    valid = true;
-    serial = s_nextId;
-    s_nextId++;
-    self = this;
-    word50 = 0;
+Graphics::MaterialState::MaterialState(void *device) {
+  shader = 0;
+  driver = device;
+  valid = true;
+  serial = s_nextId;
+  s_nextId++;
+  self = this;
+  word50 = 0;
 }
 
 // From src/Rendering/0x004FB7E0_Graphics_MaterialState_MaterialState.cpp
 // FUNCTION: 0x004FB7E0
-Graphics::MaterialState::~MaterialState()
-{
-    deviceStates.Clear(false);
-    samplerStates.Clear(false);
+Graphics::MaterialState::~MaterialState() {
+  deviceStates.Clear(false);
+  samplerStates.Clear(false);
 }

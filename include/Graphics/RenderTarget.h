@@ -7,21 +7,20 @@ class IViewport;
 
 class RenderTarget : public General::Token, public IMemoryFootprint {
 public:
-    virtual ~RenderTarget();
-    virtual int vf04();
-    virtual int vf08();
-    virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
-    virtual void MarkUnbound() = 0;
-    virtual void SaveToFile() = 0;
-    virtual void vf18() = 0;
+  virtual ~RenderTarget();
+  virtual int vf04();
+  virtual int vf08();
+  virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
+  virtual void MarkUnbound() = 0;
+  virtual void SaveToFile() = 0;
+  virtual void vf18() = 0;
 
-    RenderTarget() : viewport(0), flags(0), width(0), height(0) {}
-    float unk8;             // +0x08 (-1.0f from the D3D constructor)
-    float unkC;             // +0x0C (-1.0f)
-    IViewport* viewport;    // +0x10
-    unsigned int flags;     // +0x14
-    int width;              // +0x18
-    int height;             // +0x1C
+  RenderTarget() : viewport(0), flags(0), width(0), height(0) {}
+  float unk8;          // +0x08 (-1.0f from the D3D constructor)
+  float unkC;          // +0x0C (-1.0f)
+  IViewport *viewport; // +0x10
+  unsigned int flags;  // +0x14
+  int width;           // +0x18
+  int height;          // +0x1C
 };
-}
-
+} // namespace Graphics

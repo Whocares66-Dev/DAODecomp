@@ -1,71 +1,69 @@
 #include "MarkCodexAsReadMessage.h"
 #include "ECBase/ECString.h"
 
-// From src/Messaging/0x00774550_MarkCodexAsReadMessage_MarkCodexAsReadMessage.cpp
+// From
+// src/Messaging/0x00774550_MarkCodexAsReadMessage_MarkCodexAsReadMessage.cpp
 // FUNCTION: 0x00774550
-MarkCodexAsReadMessage::MarkCodexAsReadMessage()
-{
-}
+MarkCodexAsReadMessage::MarkCodexAsReadMessage() {}
 
 // From src/Messaging/0x007745B0_MarkCodexAsReadMessage_GetType.cpp
 // FUNCTION: 0x007745B0
-void* MarkCodexAsReadMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *MarkCodexAsReadMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x007745F0_MarkCodexAsReadMessage_InitType.cpp
 // FUNCTION: 0x007745F0
-void MarkCodexAsReadMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void MarkCodexAsReadMessage::InitType() {
+  if ((GetType::s_guard & 1) == 0) {
+    GetType::s_guard = GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 &&
+      (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    Messages::GameMessage::GetType::s_guard =
+        Messages::GameMessage::GetType::s_guard | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
-// From src/Messaging/0x00774650_MarkCodexAsReadMessage_MarkCodexAsReadMessage_constMarkCodexAsReadMessage.cpp
+// From
+// src/Messaging/0x00774650_MarkCodexAsReadMessage_MarkCodexAsReadMessage_constMarkCodexAsReadMessage.cpp
 // FUNCTION: 0x00774650
-MarkCodexAsReadMessage::MarkCodexAsReadMessage(const MarkCodexAsReadMessage& other)
-    : Messages::GameMessage(other), name(other.name)
-{
-}
+MarkCodexAsReadMessage::MarkCodexAsReadMessage(
+    const MarkCodexAsReadMessage &other)
+    : Messages::GameMessage(other), name(other.name) {}
 
 // From src/Messaging/0x00776A70_MarkCodexAsReadMessage_Create.cpp
 // FUNCTION: 0x00776A70
-void* MarkCodexAsReadMessage::Create()
-{
-    return new MarkCodexAsReadMessage();
-}
+void *MarkCodexAsReadMessage::Create() { return new MarkCodexAsReadMessage(); }
 
 // From src/Messaging/0x0077DE00_MarkCodexAsReadMessage_Clone.cpp
 // FUNCTION: 0x0077DE00
-void* MarkCodexAsReadMessage::Clone()
-{
-    return new MarkCodexAsReadMessage(*this);
+void *MarkCodexAsReadMessage::Clone() {
+  return new MarkCodexAsReadMessage(*this);
 }
 
 // From src/Messaging/0x0077DE70_MarkCodexAsReadMessage_GetName.cpp
 // FUNCTION: 0x0077DE70
-void * MarkCodexAsReadMessage::GetName()
-{
-    static ECBase::ECString s_name(L"MarkCodexAsReadMessage");
-    return &s_name;
+void *MarkCodexAsReadMessage::GetName() {
+  static ECBase::ECString s_name(L"MarkCodexAsReadMessage");
+  return &s_name;
 }

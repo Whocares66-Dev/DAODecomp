@@ -5,10 +5,12 @@
 namespace Graphics {
 class MaterialParamVector4Array : public Graphics::MaterialParam {
 public:
-    virtual bool Apply(void * a, void * b, void * c, void * device);  /* override slot 5, not yet matched */
-    virtual int vf18();  /* override slot 6, not yet matched */
-    virtual void SetValue(const void* data, unsigned int size, void* block);  // override slot 8, matched, 0x00510090
-    MaterialParamVector4Array(const void* name);
-    static void* Create(const void* name);
+  virtual bool Apply(void *a, void *b, void *c,
+                     void *device); /* override slot 5, not yet matched */
+  virtual int vf18();               /* override slot 6, not yet matched */
+  virtual void SetValue(const void *data, unsigned int size,
+                        void *block); // override slot 8, matched, 0x00510090
+  MaterialParamVector4Array(const void *name);
+  static void *Create(const void *name);
 };
-}
+} // namespace Graphics

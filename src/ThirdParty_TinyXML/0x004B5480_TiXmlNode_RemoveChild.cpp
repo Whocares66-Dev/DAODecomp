@@ -2,18 +2,18 @@ class TiXmlNode {
 public:
   virtual ~TiXmlNode() {}
   int unk4[3];
-  TiXmlNode* parent;
+  TiXmlNode *parent;
   int unk14;
-  TiXmlNode* firstChild;
-  TiXmlNode* lastChild;
+  TiXmlNode *firstChild;
+  TiXmlNode *lastChild;
   int unk20;
-  TiXmlNode* prev;
-  TiXmlNode* next;
-  bool RemoveChild(TiXmlNode* removeThis);
+  TiXmlNode *prev;
+  TiXmlNode *next;
+  bool RemoveChild(TiXmlNode *removeThis);
 };
 
 // FUNCTION: 0x004B5480
-bool TiXmlNode::RemoveChild(TiXmlNode* removeThis) {
+bool TiXmlNode::RemoveChild(TiXmlNode *removeThis) {
   if (removeThis->parent != this) {
     return false;
   }

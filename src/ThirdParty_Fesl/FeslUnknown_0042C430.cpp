@@ -3,50 +3,50 @@
 #include "Fesl/FeslUnknown_004311C0.h"
 
 extern float DAT_00AE1998;
-extern Fesl::FeslHandlerNode* DAT_00BF149C;
+extern Fesl::FeslHandlerNode *DAT_00BF149C;
 
 // FUNCTION: 0x0042C430
-void Fesl::FeslUnknown_0042C430::FUN_0042C430(unsigned key, int arg)
-{
-    if (activeHandler) {
-        unk28 = activeHandler->key;
-        activeHandler->OnDeactivate(key);
-        activeHandler = 0;
-    }
-    unsigned saved = key;
-    FeslUnknown_0042A150* map = &table;
-    FeslUnknown_0042A150::Iterator result = map->FUN_0042A1B0(saved);
-    FeslUnknown_004311C0* handler = result.entry == map->buckets[map->bucketCount]
-        ? 0 : static_cast<FeslUnknown_004311C0*>(result.entry->value);
-    activeHandler = handler;
-    if (handler)
-        handler->OnActivate(arg);
+void Fesl::FeslUnknown_0042C430::FUN_0042C430(unsigned key, int arg) {
+  if (activeHandler) {
+    unk28 = activeHandler->key;
+    activeHandler->OnDeactivate(key);
+    activeHandler = 0;
+  }
+  unsigned saved = key;
+  FeslUnknown_0042A150 *map = &table;
+  FeslUnknown_0042A150::Iterator result = map->FUN_0042A1B0(saved);
+  FeslUnknown_004311C0 *handler =
+      result.entry == map->buckets[map->bucketCount]
+          ? 0
+          : static_cast<FeslUnknown_004311C0 *>(result.entry->value);
+  activeHandler = handler;
+  if (handler)
+    handler->OnActivate(arg);
 }
 
 // Scalar deleting destructor emitted for the callback dispatcher.
 // FUNCTION: 0x0042EB70 Fesl::FeslUnknown_0042C430::`scalar deleting destructor'
 
 // FUNCTION: 0x0042EF70 Fesl::FeslUnknown_0042C430::FeslUnknown_0042C430
-Fesl::FeslUnknown_0042C430::FeslUnknown_0042C430()
-{
-    table.growth.loadFactor = 1.0f;
-    table.growth.growthFactor = DAT_00AE1998;
-    table.bucketCount = 1;
-    table.buckets = &DAT_00BF149C;
-    table.count = 0;
-    table.growth.threshold = 0;
-    activeHandler = 0;
-    unk28 = -1;
+Fesl::FeslUnknown_0042C430::FeslUnknown_0042C430() {
+  table.growth.loadFactor = 1.0f;
+  table.growth.growthFactor = DAT_00AE1998;
+  table.bucketCount = 1;
+  table.buckets = &DAT_00BF149C;
+  table.count = 0;
+  table.growth.threshold = 0;
+  activeHandler = 0;
+  unk28 = -1;
 }
 
 // FUNCTION: 0x0042EFB0
-void Fesl::FeslUnknown_0042C430::FUN_0042EFB0(unsigned key, FeslUnknown_004311C0* handler)
-{
-    FeslUnknown_0042A150::InsertValue value;
-    value.key = key;
-    value.handler = handler;
-    FeslUnknown_0042A150::InsertHint hint;
-    hint.enabled = false;
-    table.FUN_0042E620(value, hint);
-    handler->key = key;
+void Fesl::FeslUnknown_0042C430::FUN_0042EFB0(unsigned key,
+                                              FeslUnknown_004311C0 *handler) {
+  FeslUnknown_0042A150::InsertValue value;
+  value.key = key;
+  value.handler = handler;
+  FeslUnknown_0042A150::InsertHint hint;
+  hint.enabled = false;
+  table.FUN_0042E620(value, hint);
+  handler->key = key;
 }

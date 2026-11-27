@@ -5,8 +5,8 @@
 namespace Physics {
 class SphericalJoint : public Physics::Joint {
 public:
-    SphericalJoint(void* owner) : Joint(owner) {}
-    virtual ~SphericalJoint() {}
-    SphericalJoint* ScalarDelete(unsigned char flags);
+  SphericalJoint(void *owner) : Joint(owner) {}
+  virtual ~SphericalJoint() {}
+  SphericalJoint *ScalarDelete(unsigned char flags);
 };
-}
+} // namespace Physics

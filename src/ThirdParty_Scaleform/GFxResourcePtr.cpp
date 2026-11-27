@@ -3,5 +3,6 @@
 #include "gfx/GFxResourceHandle.h"
 
 // FUNCTION: 0x0095BA80 GFxResourcePtr<GFxImageResource>::operator=
-template GFxResourcePtr<GFxImageResource>& GFxResourcePtr<GFxImageResource>::operator=(
-    const GFxResourcePtr<GFxImageResource>&);
+template GFxResourcePtr<GFxImageResource> &
+GFxResourcePtr<GFxImageResource>::operator=(
+    const GFxResourcePtr<GFxImageResource> &);

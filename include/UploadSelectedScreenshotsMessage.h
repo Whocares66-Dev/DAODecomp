@@ -1,20 +1,20 @@
 #pragma once
 #include "Messages/Message.h"
 
-
 class UploadSelectedScreenshotsMessage : public Messages::Message {
 public:
-    UploadSelectedScreenshotsMessage() {}
-    UploadSelectedScreenshotsMessage(const UploadSelectedScreenshotsMessage& other) : Messages::Message(other) {}
-    virtual void Read(void* stream) {}
-    virtual void* GetName();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    static Messages::Message* Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
+  UploadSelectedScreenshotsMessage() {}
+  UploadSelectedScreenshotsMessage(
+      const UploadSelectedScreenshotsMessage &other)
+      : Messages::Message(other) {}
+  virtual void Read(void *stream) {}
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  static Messages::Message *Create();
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
 };
-

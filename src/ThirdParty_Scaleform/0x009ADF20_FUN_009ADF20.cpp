@@ -1,107 +1,106 @@
 #include <string.h>
-#include "GASObjectInterface.h"  // verified class header (tools/adopt.py)
+#include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 
 struct Context;
 
-template<class T>
-class GRefCountBase {
+template <class T> class GRefCountBase {
 public:
-    virtual ~GRefCountBase();
-    int unk4[3];
+  virtual ~GRefCountBase();
+  int unk4[3];
 };
-
-
 
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
 public:
-    void FUN_009ADF20(Context*, bool);
+  void FUN_009ADF20(Context *, bool);
 };
 
 struct Value {
-    unsigned char type;
-    char pad1[3];
-    unsigned char data;
-    char pad5[11];
+  unsigned char type;
+  char pad1[3];
+  unsigned char data;
+  char pad5[11];
 
-    __forceinline Value(unsigned char value) : type(2), data(value) {}
-    void FUN_00983360();
+  __forceinline Value(unsigned char value) : type(2), data(value) {}
+  void FUN_00983360();
 };
 
 struct State {
-    Value* cur;
-    Value* base;
-    Value* end;
-    Value* previous;
-    Value** blocks;
-    unsigned blockCount;
+  Value *cur;
+  Value *base;
+  Value *end;
+  Value *previous;
+  Value **blocks;
+  unsigned blockCount;
 };
 
 struct RefObj {
-    char pad0[12];
-    int refs;
-    void FUN_009802B0();
+  char pad0[12];
+  int refs;
+  void FUN_009802B0();
 
-    __forceinline void Release() {
-        if (--refs == 0)
-            FUN_009802B0();
-    }
+  __forceinline void Release() {
+    if (--refs == 0)
+      FUN_009802B0();
+  }
 };
 
 struct Table {
-    RefObj* FUN_00980310(const char*, int, unsigned);
+  RefObj *FUN_00980310(const char *, int, unsigned);
 };
 
 struct StringManager {
-    char pad0[0x22c];
-    Table table;
+  char pad0[0x22c];
+  Table table;
 };
 
 struct GlobalContext {
-    char pad0[0x10];
-    StringManager manager;
+  char pad0[0x10];
+  StringManager manager;
 };
 
 struct Context {
-    char pad0[8];
-    State stack;
-    char pad20[0x58];
-    GlobalContext* global;
+  char pad0[8];
+  State stack;
+  char pad20[0x58];
+  GlobalContext *global;
 };
 
 struct Name {
-    RefObj* ref;
+  RefObj *ref;
 
-    __forceinline Name(GlobalContext* context, const char* key)
-        : ref(context->manager.table.FUN_00980310(key, strlen(key), 0)) {
-        ++ref->refs;
-    }
+  __forceinline Name(GlobalContext *context, const char *key)
+      : ref(context->manager.table.FUN_00980310(key, strlen(key), 0)) {
+    ++ref->refs;
+  }
 
-    __forceinline ~Name() throw() { ref->Release(); }
+  __forceinline ~Name() throw() { ref->Release(); }
 };
 
-void __fastcall FUN_00925520(State*);
-void __fastcall FUN_00926290(State*);
-void __cdecl FUN_009A44B0(Context*, GASObjectInterface*, const Name&, int, int) throw();
+void __fastcall FUN_00925520(State *);
+void __fastcall FUN_00926290(State *);
+void __cdecl FUN_009A44B0(Context *, GASObjectInterface *, const Name &, int,
+                          int) throw();
 
-// Pushes the load-success flag, broadcasts onLoad with that argument, then pops it.
+// Pushes the load-success flag, broadcasts onLoad with that argument, then pops
+// it.
 // FUNCTION: 0x009ADF20
-void GASObject::FUN_009ADF20(Context* ctx, bool success) {
-    State* stack = &ctx->stack;
-    ++stack->cur;
-    if (stack->cur >= stack->end)
-        FUN_00925520(stack);
+void GASObject::FUN_009ADF20(Context *ctx, bool success) {
+  State *stack = &ctx->stack;
+  ++stack->cur;
+  if (stack->cur >= stack->end)
+    FUN_00925520(stack);
 
-    Value* slot = stack->cur;
-    if (slot)
-        slot->Value::Value(success);
+  Value *slot = stack->cur;
+  if (slot)
+    slot->Value::Value(success);
 
-    GASObjectInterface* object = this;
-    int index = stack->cur - stack->base + stack->blockCount * 32 - 32;
-    FUN_009A44B0(ctx, object, Name(ctx->global, "onLoad"), 1, index);
+  GASObjectInterface *object = this;
+  int index = stack->cur - stack->base + stack->blockCount * 32 - 32;
+  FUN_009A44B0(ctx, object, Name(ctx->global, "onLoad"), 1, index);
 
-    if (stack->cur->type >= 5)
-        stack->cur->FUN_00983360();
-    --stack->cur;
-    if (stack->cur < stack->base)
-        FUN_00926290(stack);
+  if (stack->cur->type >= 5)
+    stack->cur->FUN_00983360();
+  --stack->cur;
+  if (stack->cur < stack->base)
+    FUN_00926290(stack);
 }

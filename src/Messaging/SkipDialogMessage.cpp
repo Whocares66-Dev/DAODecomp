@@ -3,62 +3,57 @@
 
 extern unsigned int DAT_00C1D264;
 
-
-
 // From src/Messaging/0x00772440_SkipDialogMessage_GetType.cpp
 // FUNCTION: 0x00772440
-void* SkipDialogMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *SkipDialogMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x00772480_SkipDialogMessage_InitType.cpp
 // FUNCTION: 0x00772480
-void SkipDialogMessage::InitType()
-{
-    if ((SkipDialogMessage::GetType::s_guard & 1) == 0) {
-        SkipDialogMessage::GetType::s_guard = SkipDialogMessage::GetType::s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void SkipDialogMessage::InitType() {
+  if ((SkipDialogMessage::GetType::s_guard & 1) == 0) {
+    SkipDialogMessage::GetType::s_guard =
+        SkipDialogMessage::GetType::s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1) {
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1) {
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
+  }
 }
 
 // From src/Messaging/0x00776170_SkipDialogMessage_Create.cpp
 // FUNCTION: 0x00776170
-Messages::Message* SkipDialogMessage::Create()
-{
-    return new SkipDialogMessage();
+Messages::Message *SkipDialogMessage::Create() {
+  return new SkipDialogMessage();
 }
 
 // From src/Messaging/0x0077AF70_SkipDialogMessage_Clone.cpp
 // FUNCTION: 0x0077AF70
-void* SkipDialogMessage::Clone()
-{
-    return new SkipDialogMessage(*this);
-}
+void *SkipDialogMessage::Clone() { return new SkipDialogMessage(*this); }
 
 // From src/Messaging/0x0077AFE0_SkipDialogMessage_GetName.cpp
 // FUNCTION: 0x0077AFE0
-void * SkipDialogMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SkipDialogMessage");
-    return &s_name;
+void *SkipDialogMessage::GetName() {
+  static ECBase::ECString s_name(L"SkipDialogMessage");
+  return &s_name;
 }

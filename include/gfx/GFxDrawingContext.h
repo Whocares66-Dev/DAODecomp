@@ -5,70 +5,63 @@
 #include "GFxShapeWithStyles.h"
 #include "GRenderer.h"
 
-class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
-{
-    public:
-    typedef GRenderer::Matrix Matrix;
-    typedef GRenderer::Cxform Cxform;
-    typedef GRenderer::BlendType BlendType;
-    protected:
-    GPtr<GFxShapeWithStyles> Shapes;        // 0x009DBBD0: new GFxShapeWithStyles(0x1FE2) at +0x10
-    GFxPathPacker PathPacker;
-    GFxFillStyle FillStyle;
-    GFxLineStyle LineStyle;
-    bool NewShapeFlag;
-    bool FreshLineStyle;
+class GFxDrawingContext : public GRefCountBase<GFxDrawingContext> {
+public:
+  typedef GRenderer::Matrix Matrix;
+  typedef GRenderer::Cxform Cxform;
+  typedef GRenderer::BlendType BlendType;
 
-    public:
-    GFxDrawingContext();
-    ~GFxDrawingContext() {}
+protected:
+  GPtr<GFxShapeWithStyles>
+      Shapes; // 0x009DBBD0: new GFxShapeWithStyles(0x1FE2) at +0x10
+  GFxPathPacker PathPacker;
+  GFxFillStyle FillStyle;
+  GFxLineStyle LineStyle;
+  bool NewShapeFlag;
+  bool FreshLineStyle;
 
-    bool AcquirePath(bool newShapeFlag);
-    void AddPath();
+public:
+  GFxDrawingContext();
+  ~GFxDrawingContext() {}
 
-    void SetNonZeroFill(bool fill);
+  bool AcquirePath(bool newShapeFlag);
+  void AddPath();
 
-    GFxFillStyle* SetNewFill();
-    void SetFill(UInt rgba);
+  void SetNonZeroFill(bool fill);
 
-    void SetBitmapFill(
-    GFxFillType fillType,
-    GFxImageResource* pimageRes,
-    const Matrix& mtx);
+  GFxFillStyle *SetNewFill();
+  void SetFill(UInt rgba);
 
-    void Clear();
-    void ComputeBound(GRectF *pRect) const;
+  void SetBitmapFill(GFxFillType fillType, GFxImageResource *pimageRes,
+                     const Matrix &mtx);
 
-    GFxFillStyle* CreateLineComplexFill();
+  void Clear();
+  void ComputeBound(GRectF *pRect) const;
 
-    void Display(GFxDisplayContext &context,
-    const Matrix& mat,
-    const Cxform& cx,
-    BlendType blend,
-    bool edgeAADisabled);
+  GFxFillStyle *CreateLineComplexFill();
 
-    void ResetFill();
+  void Display(GFxDisplayContext &context, const Matrix &mat, const Cxform &cx,
+               BlendType blend, bool edgeAADisabled);
 
-    void MoveTo(Float x, Float y);
-    void LineTo(Float x, Float y);
-    void CurveTo(Float cx, Float cy, Float ax, Float ay);
+  void ResetFill();
 
-    bool DefPointTestLocal(const GPointF &pt, bool testShape = 0, const GFxCharacter *pinst = 0) const;
+  void MoveTo(Float x, Float y);
+  void LineTo(Float x, Float y);
+  void CurveTo(Float cx, Float cy, Float ax, Float ay);
 
-    void StartNewShape();
-    void SetNoLine();
-    void SetNoFill();
+  bool DefPointTestLocal(const GPointF &pt, bool testShape = 0,
+                         const GFxCharacter *pinst = 0) const;
 
-    void SetLineStyle(
-    Float lineWidth,
-    UInt rgba,
-    bool hinting,
-    GFxLineStyle::LineStyle scaling,
-    GFxLineStyle::LineStyle caps,
-    GFxLineStyle::LineStyle joins,
-    Float miterLimit);
+  void StartNewShape();
+  void SetNoLine();
+  void SetNoFill();
 
-    bool IsEmpty() const;
+  void SetLineStyle(Float lineWidth, UInt rgba, bool hinting,
+                    GFxLineStyle::LineStyle scaling,
+                    GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins,
+                    Float miterLimit);
+
+  bool IsEmpty() const;
 };
 
 #endif

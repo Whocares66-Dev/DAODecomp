@@ -1,15 +1,19 @@
 #include "GUI/HeadPreset.h"
 
-template<> void std::vector<GUI::HeadPreset::Texture>::_Tidy();
-template<> void std::vector<GUI::HeadPreset::MaterialVector>::_Tidy();
-template<> void std::vector<GUI::HeadPreset::MaterialValue>::_Tidy();
-template<> void std::vector<GUI::HeadPreset::ModelWeight>::_Tidy();
-template<> std::vector<ECBase::ECString>::~vector();
-template<> inline ECBase::ECDynArray<GUI::HeadPreset::Texture>::~ECDynArray() {}
-template<> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::~ECDynArray() {}
-template<> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArray() {}
-template<> inline ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::~ECDynArray() {}
-template<> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray() {}
+template <> void std::vector<GUI::HeadPreset::Texture>::_Tidy();
+template <> void std::vector<GUI::HeadPreset::MaterialVector>::_Tidy();
+template <> void std::vector<GUI::HeadPreset::MaterialValue>::_Tidy();
+template <> void std::vector<GUI::HeadPreset::ModelWeight>::_Tidy();
+template <> std::vector<ECBase::ECString>::~vector();
+template <>
+inline ECBase::ECDynArray<GUI::HeadPreset::Texture>::~ECDynArray() {}
+template <>
+inline ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::~ECDynArray() {}
+template <>
+inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArray() {}
+template <>
+inline ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::~ECDynArray() {}
+template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray() {}
 
 // FUNCTION: 0x007BC080
 GUI::HeadPreset::~HeadPreset() {}

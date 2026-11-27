@@ -3,12 +3,10 @@
 #include "GFxState.h"
 #include "GFxLoaderForward.h"
 
-class GFxUserEventHandler : public GFxState
-{
-    public:
+class GFxUserEventHandler : public GFxState {
+public:
+  GFxUserEventHandler() : GFxState(State_UserEventHandler) {}
 
-    GFxUserEventHandler() : GFxState(State_UserEventHandler) { }
-
-    virtual void HandleEvent(class GFxMovieView* pmovie, const class GFxEvent& event) = 0;
+  virtual void HandleEvent(class GFxMovieView *pmovie,
+                           const class GFxEvent &event) = 0;
 };
-

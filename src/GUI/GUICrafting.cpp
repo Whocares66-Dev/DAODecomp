@@ -25,264 +25,273 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 
-extern CClientExoApp* g_clientExoApp;
-extern CRules* g_rules;
+extern CClientExoApp *g_clientExoApp;
+extern CRules *g_rules;
 
-template<> void MessageFactoryRegistry::RegisterText<CountIngredientsMessage>(const ECBase::ECString&);
-template<> void MessageFactoryRegistry::RegisterText<CraftItemMessage>(const ECBase::ECString&);
+template <>
+void MessageFactoryRegistry::RegisterText<CountIngredientsMessage>(
+    const ECBase::ECString &);
+template <>
+void MessageFactoryRegistry::RegisterText<CraftItemMessage>(
+    const ECBase::ECString &);
 
-// out of line in the exe (folded bodies 0x00640330 and 0x005DE880); OnShow's frame matches only with size's body in
-// this unit
-template<> bool std::vector<SmartData::Attribute<int> >::empty() const;
-template<> __declspec(noinline) inline std::vector<SmartData::Attribute<int> >::size_type
-std::vector<SmartData::Attribute<int> >::size() const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
+// out of line in the exe (folded bodies 0x00640330 and 0x005DE880); OnShow's
+// frame matches only with size's body in this unit
+template <> bool std::vector<SmartData::Attribute<int> >::empty() const;
+template <>
+__declspec(noinline) inline std::vector<SmartData::Attribute<int> >::size_type
+std::vector<SmartData::Attribute<int> >::size() const {
+  return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICrafting, CountIngredientsMessage,
-    &GUI::GUICrafting::HandleMessage> CountIngredientsHandler;
-typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICrafting, CraftItemMessage,
-    &GUI::GUICrafting::HandleMessage> CraftItemHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GUI::GUICrafting, CountIngredientsMessage, &GUI::GUICrafting::HandleMessage>
+    CountIngredientsHandler;
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GUI::GUICrafting, CraftItemMessage, &GUI::GUICrafting::HandleMessage>
+    CraftItemHandler;
 
-template<> inline CountIngredientsHandler::MemberFunctionMessageHandler()
-{
-    typedef bool (GUI::GUICrafting::*Callback)(const ::CountIngredientsMessage& message);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICrafting::HandleMessage_CountIngredientsMessage;
+template <> inline CountIngredientsHandler::MemberFunctionMessageHandler() {
+  typedef bool (GUI::GUICrafting::*Callback)(
+      const ::CountIngredientsMessage &message);
+  *reinterpret_cast<Callback *>(&handlerFn) =
+      &GUI::GUICrafting::HandleMessage_CountIngredientsMessage;
 }
 
-template<> inline CraftItemHandler::MemberFunctionMessageHandler()
-{
-    typedef bool (GUI::GUICrafting::*Callback)(const ::CraftItemMessage& message);
-    *reinterpret_cast<Callback*>(&handlerFn) = &GUI::GUICrafting::HandleMessage_CraftItemMessage;
+template <> inline CraftItemHandler::MemberFunctionMessageHandler() {
+  typedef bool (GUI::GUICrafting::*Callback)(const ::CraftItemMessage &message);
+  *reinterpret_cast<Callback *>(&handlerFn) =
+      &GUI::GUICrafting::HandleMessage_CraftItemMessage;
 }
 
-// The array attributes' value address (folded out of line at 0x00403C70, this+0xC): the handler reads each array once
-// per loop, so its body is in this unit.
-template<> __declspec(noinline) inline ECBase::ECDynArray<GUI::Recipe*>*
-SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetValueAddress()
-{
-    return &this->value;
+// The array attributes' value address (folded out of line at 0x00403C70,
+// this+0xC): the handler reads each array once per loop, so its body is in this
+// unit.
+template <>
+__declspec(noinline) inline ECBase::ECDynArray<GUI::Recipe *> *
+SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,
+                     SmartData::IndexedPointerMemberLookup,
+                     SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::GetValueAddress() {
+  return &this->value;
 }
 
-template<> __declspec(noinline) inline ECBase::ECDynArray<GUI::Ingredient*>*
-SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient*>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetValueAddress()
-{
-    return &this->value;
+template <>
+__declspec(noinline) inline ECBase::ECDynArray<GUI::Ingredient *> *
+SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,
+                     SmartData::IndexedPointerMemberLookup,
+                     SmartData::InternalStorage,
+                     SmartData::ObserverNotification>::GetValueAddress() {
+  return &this->value;
 }
 
 // FUNCTION: 0x007262D0
-bool GUI::GUICrafting::HandleMessage_CountIngredientsMessage(const ::CountIngredientsMessage& message)
-{
-    ItemLocation* inventory = g_clientExoApp->GetParty()->inventory->backpack.Get();
-    if (!inventory)
-        return false;
+bool GUI::GUICrafting::HandleMessage_CountIngredientsMessage(
+    const ::CountIngredientsMessage &message) {
+  ItemLocation *inventory =
+      g_clientExoApp->GetParty()->inventory->backpack.Get();
+  if (!inventory)
+    return false;
 
-    for (unsigned i = 0; i < recipes.GetValueAddress()->InlineSize(); ++i) {
-        Recipe* recipe = (*recipes.GetValueAddress())[i];
-        recipe->a17C.Set(true);
-        for (unsigned j = 0; j < recipe->list.GetValueAddress()->InlineSize(); ++j) {
-            Ingredient* ingredient = (*recipe->list.GetValueAddress())[j];
-            ingredient->attrD4.Set(inventory->CountByTag(ingredient->name58));
-            if (ingredient->attrD4.Get() < ingredient->attrC4.Get())
-                recipe->a17C.Set(false);
-        }
+  for (unsigned i = 0; i < recipes.GetValueAddress()->InlineSize(); ++i) {
+    Recipe *recipe = (*recipes.GetValueAddress())[i];
+    recipe->a17C.Set(true);
+    for (unsigned j = 0; j < recipe->list.GetValueAddress()->InlineSize();
+         ++j) {
+      Ingredient *ingredient = (*recipe->list.GetValueAddress())[j];
+      ingredient->attrD4.Set(inventory->CountByTag(ingredient->name58));
+      if (ingredient->attrD4.Get() < ingredient->attrC4.Get())
+        recipe->a17C.Set(false);
     }
-    return true;
+  }
+  return true;
 }
 
 // FUNCTION: 0x00726430
-bool GUI::GUICrafting::HandleMessage_CraftItemMessage(const ::CraftItemMessage& message)
-{
-    CCParty* party = g_clientExoApp->GetParty();
-    if (party->inventory != 0) {
-        party->inventory->CraftRecipe(message.recipeId);
-        {
-            CScriptEvent* event = new CScriptEvent;
-            event->type = 0x66;
-            event->SetObject(0, message.objectId);
-            int creator = -1;
-            if (g_clientExoApp->GetModule() != 0) {
-                CCModule* module = g_clientExoApp->GetModule();
-                creator = module->CGameObject_data.Get();
-            }
-            event->creator = creator;
-            AIMaster* ai = g_clientExoApp->aiMaster;
-            ai->DeliverNow(creator, creator, 10, event);
-        }
-        HandleMessage_CountIngredientsMessage(CountIngredientsMessage());
-        return true;
+bool GUI::GUICrafting::HandleMessage_CraftItemMessage(
+    const ::CraftItemMessage &message) {
+  CCParty *party = g_clientExoApp->GetParty();
+  if (party->inventory != 0) {
+    party->inventory->CraftRecipe(message.recipeId);
+    {
+      CScriptEvent *event = new CScriptEvent;
+      event->type = 0x66;
+      event->SetObject(0, message.objectId);
+      int creator = -1;
+      if (g_clientExoApp->GetModule() != 0) {
+        CCModule *module = g_clientExoApp->GetModule();
+        creator = module->CGameObject_data.Get();
+      }
+      event->creator = creator;
+      AIMaster *ai = g_clientExoApp->aiMaster;
+      ai->DeliverNow(creator, creator, 10, event);
     }
-    return false;
+    HandleMessage_CountIngredientsMessage(CountIngredientsMessage());
+    return true;
+  }
+  return false;
 }
 
 // FUNCTION: 0x00726560
-void GUI::GUICrafting::RegisterHandler_CountIngredientsMessage()
-{
-    CountIngredientsHandler* h = new CountIngredientsHandler;
-    if ((CountIngredientsMessage::GetType::s_guard & 1) == 0) {
-        CountIngredientsMessage::GetType::s_guard |= 1;
-        CountIngredientsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
-        reinterpret_cast<unsigned int*>(&CountIngredientsMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+void GUI::GUICrafting::RegisterHandler_CountIngredientsMessage() {
+  CountIngredientsHandler *h = new CountIngredientsHandler;
+  if ((CountIngredientsMessage::GetType::s_guard & 1) == 0) {
+    CountIngredientsMessage::GetType::s_guard |= 1;
+    CountIngredientsMessage::s_classInfo.parent =
+        &Messages::Message::s_classInfo;
+  }
+  StaticClassInfo();
+  reinterpret_cast<MessageRegistry *>(this)->Register(
+      reinterpret_cast<unsigned int *>(&s_classInfo),
+      reinterpret_cast<unsigned int *>(&CountIngredientsMessage::s_classInfo),
+      reinterpret_cast<unsigned int>(h));
 }
 
 // FUNCTION: 0x007265E0
-void GUI::GUICrafting::RegisterHandler_CraftItemMessage()
-{
-    CraftItemHandler* h = new CraftItemHandler;
-    if ((CraftItemMessage::GetType::s_guard & 1) == 0) {
-        CraftItemMessage::GetType::s_guard |= 1;
-        CraftItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    StaticClassInfo();
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(&s_classInfo),
-        reinterpret_cast<unsigned int*>(&CraftItemMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+void GUI::GUICrafting::RegisterHandler_CraftItemMessage() {
+  CraftItemHandler *h = new CraftItemHandler;
+  if ((CraftItemMessage::GetType::s_guard & 1) == 0) {
+    CraftItemMessage::GetType::s_guard |= 1;
+    CraftItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
+  StaticClassInfo();
+  reinterpret_cast<MessageRegistry *>(this)->Register(
+      reinterpret_cast<unsigned int *>(&s_classInfo),
+      reinterpret_cast<unsigned int *>(&CraftItemMessage::s_classInfo),
+      reinterpret_cast<unsigned int>(h));
 }
 
 // FUNCTION: 0x00726660
-void GUI::GUICrafting::RegisterMessageHandlers()
-{
-    GUI::GUICrafting* self = (GUI::GUICrafting*)MessageRegistry::Get();
-    self->RegisterHandler_CountIngredientsMessage();
-    self = (GUI::GUICrafting*)MessageRegistry::Get();
-    self->RegisterHandler_CraftItemMessage();
+void GUI::GUICrafting::RegisterMessageHandlers() {
+  GUI::GUICrafting *self = (GUI::GUICrafting *)MessageRegistry::Get();
+  self->RegisterHandler_CountIngredientsMessage();
+  self = (GUI::GUICrafting *)MessageRegistry::Get();
+  self->RegisterHandler_CraftItemMessage();
 }
 
 // FUNCTION: 0x00727470
-GUI::GUICrafting::~GUICrafting()
-{
-    recipes.GetValueAddress()->DestroyAll(0);
-}
+GUI::GUICrafting::~GUICrafting() { recipes.GetValueAddress()->DestroyAll(0); }
 
 // FUNCTION: 0x00727540
-Messages::ClassInfo* GUI::GUICrafting::GetClassInfo()
-{
-    return StaticClassInfo();
+Messages::ClassInfo *GUI::GUICrafting::GetClassInfo() {
+  return StaticClassInfo();
 }
 
-// The inherited declaration returns int, but this override leaves EAX unspecified.
+// The inherited declaration returns int, but this override leaves EAX
+// unspecified.
 #pragma warning(push)
-#pragma warning(disable: 4716)
+#pragma warning(disable : 4716)
 // FUNCTION: 0x00727570
-int GUI::GUICrafting::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1) {
-        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
-            SmartData::SmartObject::RegisterClass();
-        }
-        GUICrafting::RegisterMessageHandlers();
+int GUI::GUICrafting::RegisterClass() {
+  if (StaticClassInfo()->id == -1) {
+    if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()
+            ->id == -1) {
+      SmartData::SmartObject::RegisterClass();
     }
+    GUICrafting::RegisterMessageHandlers();
+  }
 }
 #pragma warning(pop)
 
 // FUNCTION: 0x00727640
-GUI::GUICrafting::GUICrafting(const GUICrafting& src)
-    : GUIScene(src), GUICrafting_data(src.GUICrafting_data), recipes(src.recipes)
-{
-}
+GUI::GUICrafting::GUICrafting(const GUICrafting &src)
+    : GUIScene(src), GUICrafting_data(src.GUICrafting_data),
+      recipes(src.recipes) {}
 
 // FUNCTION: 0x007276E0
-void GUI::GUICrafting::OnShow()
-{
-    GUICrafting* self = this;
-    CCParty* party = g_clientExoApp->GetParty();
-    if (party->inventory != 0) {
-        ECBase::ECDynArray<SmartData::Attribute<int> >* known = party->inventory->craftingRecipes.GetValueAddress();
-        C2DASource* table;
-        if (!known->empty() && (table = g_rules->gdaStore->FindTable(0x90)) != 0) {
-            unsigned int i = 0;
-            if (known->size() > 0) {
-                do {
-                  {
-                    int rowId = (*known)[i].Get();
-                    ECBase::ECString name;
-                    int nameId = 0;
-                    int type = 0;
-                    int skill = 0;
-                    ECBase::ECString ingredient1;
-                    ECBase::ECString ingredient2;
-                    ECBase::ECString ingredient3;
-                    ECBase::ECString ingredient4;
-                    ECBase::ECString product;
-                    int count1 = 0;
-                    int count2 = 0;
-                    int count3 = 0;
-                    int count4 = 0;
-                    table->GetIntByRowId(rowId, 0x406341be, &nameId);
-                    if (nameId != 0) {
-                        name = *LocString(nameId).GetText();
-                    } else {
-                        table->GetStringByRowId(rowId, 0xb49ca166, &name);
-                        name = L"?" + name;
-                    }
-                    table->GetIntByRowId(rowId, 0x12a02374, &type);
-                    table->GetIntByRowId(rowId, 0xe436d882, &skill);
-                    table->GetStringByRowId(rowId, 0xaa61c415, &ingredient1);
-                    table->GetStringByRowId(rowId, 0x814c97d6, &ingredient2);
-                    table->GetStringByRowId(rowId, 0x9857a697, &ingredient3);
-                    table->GetStringByRowId(rowId, 0xd7163050, &ingredient4);
-                    table->GetIntByRowId(rowId, 0xf0bbe6cd, &count1);
-                    table->GetIntByRowId(rowId, 0xdb96b50e, &count2);
-                    table->GetIntByRowId(rowId, 0xc28d844f, &count3);
-                    table->GetIntByRowId(rowId, 0x8dcc1288, &count4);
-                    table->GetStringByRowId(rowId, 0x781ea8e1, &product);
-                    if (type != 0) {
-                        Recipe* r = new Recipe(rowId, type, skill, &name,
-                            (void*)&static_cast<const ECBase::ECString&>(product.Left(product.size() - 4)));
-                        if (count1 > 0)
-                            r->AddIngredient(&ingredient1, (void*)count1);
-                        if (count2 > 0)
-                            r->AddIngredient(&ingredient2, (void*)count2);
-                        if (count3 > 0)
-                            r->AddIngredient(&ingredient3, (void*)count3);
-                        if (count4 > 0)
-                            r->AddIngredient(&ingredient4, (void*)count4);
-                        ECBase::ECDynArray<Recipe*>* list = self->recipes.GetValueAddress();
-                        list->push_back(r);
-                    }
-                  }
-                    ++i;
-                } while (i < known->size());
+void GUI::GUICrafting::OnShow() {
+  GUICrafting *self = this;
+  CCParty *party = g_clientExoApp->GetParty();
+  if (party->inventory != 0) {
+    ECBase::ECDynArray<SmartData::Attribute<int> > *known =
+        party->inventory->craftingRecipes.GetValueAddress();
+    C2DASource *table;
+    if (!known->empty() && (table = g_rules->gdaStore->FindTable(0x90)) != 0) {
+      unsigned int i = 0;
+      if (known->size() > 0) {
+        do {
+          {
+            int rowId = (*known)[i].Get();
+            ECBase::ECString name;
+            int nameId = 0;
+            int type = 0;
+            int skill = 0;
+            ECBase::ECString ingredient1;
+            ECBase::ECString ingredient2;
+            ECBase::ECString ingredient3;
+            ECBase::ECString ingredient4;
+            ECBase::ECString product;
+            int count1 = 0;
+            int count2 = 0;
+            int count3 = 0;
+            int count4 = 0;
+            table->GetIntByRowId(rowId, 0x406341be, &nameId);
+            if (nameId != 0) {
+              name = *LocString(nameId).GetText();
+            } else {
+              table->GetStringByRowId(rowId, 0xb49ca166, &name);
+              name = L"?" + name;
             }
-        }
-        self->HandleMessage_CountIngredientsMessage(CountIngredientsMessage());
-        self->GUIScene::OnShow();
+            table->GetIntByRowId(rowId, 0x12a02374, &type);
+            table->GetIntByRowId(rowId, 0xe436d882, &skill);
+            table->GetStringByRowId(rowId, 0xaa61c415, &ingredient1);
+            table->GetStringByRowId(rowId, 0x814c97d6, &ingredient2);
+            table->GetStringByRowId(rowId, 0x9857a697, &ingredient3);
+            table->GetStringByRowId(rowId, 0xd7163050, &ingredient4);
+            table->GetIntByRowId(rowId, 0xf0bbe6cd, &count1);
+            table->GetIntByRowId(rowId, 0xdb96b50e, &count2);
+            table->GetIntByRowId(rowId, 0xc28d844f, &count3);
+            table->GetIntByRowId(rowId, 0x8dcc1288, &count4);
+            table->GetStringByRowId(rowId, 0x781ea8e1, &product);
+            if (type != 0) {
+              Recipe *r =
+                  new Recipe(rowId, type, skill, &name,
+                             (void *)&static_cast<const ECBase::ECString &>(
+                                 product.Left(product.size() - 4)));
+              if (count1 > 0)
+                r->AddIngredient(&ingredient1, (void *)count1);
+              if (count2 > 0)
+                r->AddIngredient(&ingredient2, (void *)count2);
+              if (count3 > 0)
+                r->AddIngredient(&ingredient3, (void *)count3);
+              if (count4 > 0)
+                r->AddIngredient(&ingredient4, (void *)count4);
+              ECBase::ECDynArray<Recipe *> *list =
+                  self->recipes.GetValueAddress();
+              list->push_back(r);
+            }
+          }
+          ++i;
+        } while (i < known->size());
+      }
     }
+    self->HandleMessage_CountIngredientsMessage(CountIngredientsMessage());
+    self->GUIScene::OnShow();
+  }
 }
 
 // FUNCTION: 0x00727BF0
-void GUI::GUICrafting::Close()
-{
-    GUI::GUIScene::Close();
-    recipes.GetValueAddress()->DestroyAll(0);
+void GUI::GUICrafting::Close() {
+  GUI::GUIScene::Close();
+  recipes.GetValueAddress()->DestroyAll(0);
 }
 
 // FUNCTION: 0x00727C10
-SmartData::SmartObject* GUI::GUICrafting::Clone()
-{
-    return new GUICrafting(*this);
+SmartData::SmartObject *GUI::GUICrafting::Clone() {
+  return new GUICrafting(*this);
 }
 
 // FUNCTION: 0x00727E20
 GUI::GUICrafting::GUICrafting()
-    : GUIScene(L"Crafting", L"Crafting", 3, 8, 0),
-      GUICrafting_data(0u),
-      recipes(ECBase::ECDynArray<Recipe*>(0))
-{
-    SmartData::TokenManager::Get()->RegisterToken(L"GUICrafting", this);
-    AddNamedMember(L"Skill", &GUICrafting_data);
-    AddNamedMember(L"Recipes", &recipes);
-    MessageFactoryRegistry::Get()->RegisterText<CountIngredientsMessage>(L"CountIngredientsMessage");
-    MessageFactoryRegistry::Get()->RegisterText<CraftItemMessage>(L"CraftItemMessage");
+    : GUIScene(L"Crafting", L"Crafting", 3, 8, 0), GUICrafting_data(0u),
+      recipes(ECBase::ECDynArray<Recipe *>(0)) {
+  SmartData::TokenManager::Get()->RegisterToken(L"GUICrafting", this);
+  AddNamedMember(L"Skill", &GUICrafting_data);
+  AddNamedMember(L"Recipes", &recipes);
+  MessageFactoryRegistry::Get()->RegisterText<CountIngredientsMessage>(
+      L"CountIngredientsMessage");
+  MessageFactoryRegistry::Get()->RegisterText<CraftItemMessage>(
+      L"CraftItemMessage");
 }

@@ -3,5 +3,6 @@
 
 class EclipseGFxExternalInterface : public GFxExternalInterface {
 public:
-    virtual void Callback(GFxMovieView* movieView, const char* methodName, const GFxValue* args, UInt argCount);
+  virtual void Callback(GFxMovieView *movieView, const char *methodName,
+                        const GFxValue *args, UInt argCount);
 };

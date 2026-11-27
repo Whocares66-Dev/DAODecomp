@@ -1,19 +1,17 @@
 #pragma once
 #include "Messages/Message.h"
 
-
 class RefreshBalanceAndEntitlementsMessage : public Messages::Message {
 public:
-    RefreshBalanceAndEntitlementsMessage() {}
-    virtual void * GetName();
-    virtual void * GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream) {}
-    static void * Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
+  RefreshBalanceAndEntitlementsMessage() {}
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream) {}
+  static void *Create();
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
 };
-

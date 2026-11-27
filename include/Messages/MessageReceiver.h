@@ -6,15 +6,15 @@ struct ClassInfo;
 
 class MessageReceiver {
 public:
-    MessageReceiver();
-    MessageReceiver(const MessageReceiver& source);
-    virtual ClassInfo* GetClassInfo();
-    virtual MessageReceiver* Clone() = 0;
-    virtual int RegisterClass();
-    virtual void RegisterMessageHandlers();
-    virtual ~MessageReceiver();
-    int CallInitMessageReceiver();
-    static ClassInfo s_classInfo;
-    bool unk4;
+  MessageReceiver();
+  MessageReceiver(const MessageReceiver &source);
+  virtual ClassInfo *GetClassInfo();
+  virtual MessageReceiver *Clone() = 0;
+  virtual int RegisterClass();
+  virtual void RegisterMessageHandlers();
+  virtual ~MessageReceiver();
+  int CallInitMessageReceiver();
+  static ClassInfo s_classInfo;
+  bool unk4;
 };
-}
+} // namespace Messages

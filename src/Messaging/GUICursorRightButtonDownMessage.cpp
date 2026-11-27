@@ -3,61 +3,55 @@
 
 extern unsigned int DAT_00C1D264;
 
-
-
 // From src/Messaging/0x00771F40_GUICursorRightButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771F40
-void* GUICursorRightButtonDownMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *GUICursorRightButtonDownMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x00771F80_GUICursorRightButtonDownMessage_InitType.cpp
 // FUNCTION: 0x00771F80
-void GUICursorRightButtonDownMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void GUICursorRightButtonDownMessage::InitType() {
+  if ((GetType::s_guard & 1) == 0) {
+    GetType::s_guard = GetType::s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
+    DAT_00C1D264 = DAT_00C1D264 | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x007770A0_GUICursorRightButtonDownMessage_Create.cpp
 // FUNCTION: 0x007770A0
-void * GUICursorRightButtonDownMessage::Create()
-{
-    return new GUICursorRightButtonDownMessage();
+void *GUICursorRightButtonDownMessage::Create() {
+  return new GUICursorRightButtonDownMessage();
 }
 
 // From src/Messaging/0x0077A870_GUICursorRightButtonDownMessage_Clone.cpp
 // FUNCTION: 0x0077A870
-void * GUICursorRightButtonDownMessage::Clone()
-{
-    return new GUICursorRightButtonDownMessage(*this);
+void *GUICursorRightButtonDownMessage::Clone() {
+  return new GUICursorRightButtonDownMessage(*this);
 }
 
 // From src/Messaging/0x0077A8E0_GUICursorRightButtonDownMessage_GetName.cpp
 // FUNCTION: 0x0077A8E0
-void * GUICursorRightButtonDownMessage::GetName()
-{
-    static ECBase::ECString s_name(L"GUICursorRightButtonDownMessage");
-    return &s_name;
+void *GUICursorRightButtonDownMessage::GetName() {
+  static ECBase::ECString s_name(L"GUICursorRightButtonDownMessage");
+  return &s_name;
 }
-

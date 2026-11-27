@@ -7,21 +7,32 @@
 namespace GraphicsStructures {
 class ObjectNodeVFXMesh : public GraphicsStructures::ObjectNodeMesh {
 public:
-    virtual ~ObjectNodeVFXMesh();  // 0x0055B490
-    virtual void* GetExportValue(int,unsigned char*);  // override slot 14, 0x00559FC0
-    // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +4, 0x0055B4D0 (not declared: secondary table)
-    // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +8, 0x0055B4E0 (not declared: secondary table)
-    // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +12, 0x0055B500 (not declared: secondary table)
-    virtual void Render(void* context);  // 0x0055AA90
-    // virtual void SetClearColor(float* rgba);  // override slot 10 of the table at +384, 0x004597B0 (not declared: secondary table)
-    virtual void RenderPasses(void* context, void* pass, void* index);  // 0x0055AAD0
-    // virtual ~ObjectNodeVFXMesh();  // override slot 34 of the table at +384, 0x0055B4F0 (not declared: secondary table)
-    // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +428, 0x0055B510 (not declared: secondary table)
-    static void* Construct(void* where, void* owner, void* blueprint);  // 0x0057CB80
-    ObjectNodeVFXMesh(void* owner, void* blueprint);  // 0x0055B9E0
+  virtual ~ObjectNodeVFXMesh(); // 0x0055B490
+  virtual void *GetExportValue(int,
+                               unsigned char *); // override slot 14, 0x00559FC0
+  // virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at +4,
+  // 0x0055B4D0 (not declared: secondary table) virtual ~ObjectNodeVFXMesh(); //
+  // override slot 0 of the table at +8, 0x0055B4E0 (not declared: secondary
+  // table) virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at
+  // +12, 0x0055B500 (not declared: secondary table)
+  virtual void Render(void *context); // 0x0055AA90
+  // virtual void SetClearColor(float* rgba);  // override slot 10 of the table
+  // at +384, 0x004597B0 (not declared: secondary table)
+  virtual void RenderPasses(void *context, void *pass,
+                            void *index); // 0x0055AAD0
+  // virtual ~ObjectNodeVFXMesh();  // override slot 34 of the table at +384,
+  // 0x0055B4F0 (not declared: secondary table) virtual ~ObjectNodeVFXMesh(); //
+  // override slot 0 of the table at +428, 0x0055B510 (not declared: secondary
+  // table)
+  static void *Construct(void *where, void *owner,
+                         void *blueprint);         // 0x0057CB80
+  ObjectNodeVFXMesh(void *owner, void *blueprint); // 0x0055B9E0
 
-    Math::Vector4f field1D0;  // +0x1D0, copied to RenderContext::externalColor
+  Math::Vector4f field1D0; // +0x1D0, copied to RenderContext::externalColor
 };
-}
-typedef char GraphicsStructures__ObjectNodeVFXMesh_off_field1D0[offsetof(GraphicsStructures::ObjectNodeVFXMesh, field1D0) == 0x1D0 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeVFXMesh_size[sizeof(GraphicsStructures::ObjectNodeVFXMesh) == 0x1E0 ? 1 : -1];
+} // namespace GraphicsStructures
+typedef char GraphicsStructures__ObjectNodeVFXMesh_off_field1D0
+    [offsetof(GraphicsStructures::ObjectNodeVFXMesh, field1D0) == 0x1D0 ? 1
+                                                                        : -1];
+typedef char GraphicsStructures__ObjectNodeVFXMesh_size
+    [sizeof(GraphicsStructures::ObjectNodeVFXMesh) == 0x1E0 ? 1 : -1];

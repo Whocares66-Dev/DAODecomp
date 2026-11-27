@@ -5,244 +5,239 @@
 #include "GFxAction.h"
 
 template <typename BaseClass, typename GASEnvironment>
-class GASPrototype : public BaseClass
-{
-    protected:
-    GASFunctionWeakRef Constructor;
+class GASPrototype : public BaseClass {
+protected:
+  GASFunctionWeakRef Constructor;
 
-    GASFunctionWeakRef __Constructor__;
+  GASFunctionWeakRef __Constructor__;
 
-    GTL::garray<GWeakPtr<GASObject> >* pInterfaces;
+  GTL::garray<GWeakPtr<GASObject> > *pInterfaces;
 
-    void InitFunctionMembers(GASStringContext *psc, const GASNameFunction* funcTable)
-    {
-        for (int i = 0; funcTable[i].Name; i++)
-        {
-            BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name),
-            funcTable[i].Function, GASPropFlags::PropFlag_DontEnum);
-        }
+  void InitFunctionMembers(GASStringContext *psc,
+                           const GASNameFunction *funcTable) {
+    for (int i = 0; funcTable[i].Name; i++) {
+      BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name),
+                              funcTable[i].Function,
+                              GASPropFlags::PropFlag_DontEnum);
     }
+  }
 
-    void InitFunctionMembers(GASStringContext *psc, const GASNameFunction* funcTable, GASObject* pprototype)
-    {
-        for(int i = 0; funcTable[i].Name; i++)
-        {
-            BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name),
-            GASFunctionRef (*new GASCFunctionObject(psc, pprototype, funcTable[i].Function)),
-            GASPropFlags::PropFlag_DontEnum);
-        }
+  void InitFunctionMembers(GASStringContext *psc,
+                           const GASNameFunction *funcTable,
+                           GASObject *pprototype) {
+    for (int i = 0; funcTable[i].Name; i++) {
+      BaseClass::SetMemberRaw(psc, psc->CreateConstString(funcTable[i].Name),
+                              GASFunctionRef(*new GASCFunctionObject(
+                                  psc, pprototype, funcTable[i].Function)),
+                              GASPropFlags::PropFlag_DontEnum);
     }
+  }
 
-    public:
-
-    GASPrototype(GASStringContext *psc, const GASFunctionRef& constructor)
-    : BaseClass(psc), pInterfaces(0)
-    {
-        SetConstructor(psc, constructor);
-        Constructor->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), GASValue(this),
+public:
+  GASPrototype(GASStringContext *psc, const GASFunctionRef &constructor)
+      : BaseClass(psc), pInterfaces(0) {
+    SetConstructor(psc, constructor);
+    Constructor->SetMemberRaw(
+        psc, psc->GetBuiltin(GASBuiltin_prototype), GASValue(this),
         GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
-    }
+  }
 
-    GASPrototype(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor)
-    : BaseClass(psc), pInterfaces(0)
-    {
-        SetConstructor(psc, constructor);
-        Constructor->SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), GASValue(this),
+  GASPrototype(GASStringContext *psc, GASObject *pprototype,
+               const GASFunctionRef &constructor)
+      : BaseClass(psc), pInterfaces(0) {
+    SetConstructor(psc, constructor);
+    Constructor->SetMemberRaw(
+        psc, psc->GetBuiltin(GASBuiltin_prototype), GASValue(this),
         GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
 
-        BaseClass::Set__proto__(psc, pprototype);
-    }
+    BaseClass::Set__proto__(psc, pprototype);
+  }
 
-    GASPrototype(GASStringContext *psc, GASObject* pprototype)
-    : BaseClass(psc), pInterfaces(0)
-    {
+  GASPrototype(GASStringContext *psc, GASObject *pprototype)
+      : BaseClass(psc), pInterfaces(0) {
 
-        BaseClass::Set__proto__(psc, pprototype);
-    }
+    BaseClass::Set__proto__(psc, pprototype);
+  }
 
-    ~GASPrototype()
-    {
-        if (pInterfaces)
-        delete pInterfaces;
-    }
+  ~GASPrototype() {
+    if (pInterfaces)
+      delete pInterfaces;
+  }
 
-    GASFunctionRef GetConstructor() { return Constructor; }
-    bool SetConstructor(GASStringContext *psc, const GASValue& ctor)
-    {
-        Constructor = ctor.ToFunction();
-        BaseClass::SetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_constructor), GASValue(GASValue::UNSET),
+  GASFunctionRef GetConstructor() { return Constructor; }
+  bool SetConstructor(GASStringContext *psc, const GASValue &ctor) {
+    Constructor = ctor.ToFunction();
+    BaseClass::SetMemberRaw(
+        psc, psc->GetBuiltin(GASBuiltin_constructor), GASValue(GASValue::UNSET),
         GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
-        return true;
-    }
+    return true;
+  }
 
-    inline bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val)
-    {
-        GUNUSED(penv);
-        return GetMemberRaw(penv->GetSC(), name, val);
-    }
+  inline bool GetMember(GASEnvironment *penv, const GASString &name,
+                        GASValue *val) {
+    GUNUSED(penv);
+    return GetMemberRaw(penv->GetSC(), name, val);
+  }
 
-    bool GetMemberRaw(GASStringContext *psc, const GASString& name, GASValue* val)
-    {
-        bool isConstructor2 = psc->GetBuiltin(GASBuiltin___constructor__).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive());
+  bool GetMemberRaw(GASStringContext *psc, const GASString &name,
+                    GASValue *val) {
+    bool isConstructor2 =
+        psc->GetBuiltin(GASBuiltin___constructor__)
+            .CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive());
 
-        if ( isConstructor2 ||
-        psc->GetBuiltin(GASBuiltin_constructor).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive()) )
-        {
-            GASMember m;
-            GASValue lval(GASValue::UNSET);
+    if (isConstructor2 ||
+        psc->GetBuiltin(GASBuiltin_constructor)
+            .CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive())) {
+      GASMember m;
+      GASValue lval(GASValue::UNSET);
 
-            if (GASObject::FindMember(psc, name, &m))
-            {
-                lval = m.GetMemberValue();
-            }
-            if (lval.IsSet())
-            *val = lval;
-            else
-            {
-                GASFunctionRef ctor = GetConstructor ();
-                if (isConstructor2)
-                ctor = __Constructor__;
-                else
-                ctor = GetConstructor ();
-                if (ctor.IsNull())
-                {
-                    if (BaseClass::pProto)
-                    return BaseClass::pProto->GetMemberRaw(psc, name, val);
-                }
-                val->SetAsFunction(ctor);
-            }
-            return true;
+      if (GASObject::FindMember(psc, name, &m)) {
+        lval = m.GetMemberValue();
+      }
+      if (lval.IsSet())
+        *val = lval;
+      else {
+        GASFunctionRef ctor = GetConstructor();
+        if (isConstructor2)
+          ctor = __Constructor__;
+        else
+          ctor = GetConstructor();
+        if (ctor.IsNull()) {
+          if (BaseClass::pProto)
+            return BaseClass::pProto->GetMemberRaw(psc, name, val);
         }
-        return BaseClass::GetMemberRaw(psc, name, val);
+        val->SetAsFunction(ctor);
+      }
+      return true;
     }
+    return BaseClass::GetMemberRaw(psc, name, val);
+  }
 
-    void AddInterface(GASStringContext *psc, int index, GASFunctionObject* pinterface)
-    {
-        if (pInterfaces == 0 && pinterface == 0)
-        {
-            pInterfaces = new GTL::garray<GWeakPtr<GASObject> >(index);
-            return;
-        }
-        GASSERT(pinterface);
-        GASValue prototypeVal;
-        if (pinterface->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), &prototypeVal))
-        {
-            (*pInterfaces)[index] = GPtr<GASObject>(prototypeVal.ToObject());
-        }
+  void AddInterface(GASStringContext *psc, int index,
+                    GASFunctionObject *pinterface) {
+    if (pInterfaces == 0 && pinterface == 0) {
+      pInterfaces = new GTL::garray<GWeakPtr<GASObject> >(index);
+      return;
     }
+    GASSERT(pinterface);
+    GASValue prototypeVal;
+    if (pinterface->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype),
+                                 &prototypeVal)) {
+      (*pInterfaces)[index] = GPtr<GASObject>(prototypeVal.ToObject());
+    }
+  }
 
-    bool DoesImplement(GASEnvironment* penv, const GASObject* prototype) const
-    {
-        if (BaseClass::DoesImplement(penv, prototype)) return true;
-        if (pInterfaces)
-        {
-            for(UInt i = 0, n = UInt(pInterfaces->size()); i < n; ++i)
-            {
-                GPtr<GASObject> intf = (*pInterfaces)[i];
-                if (intf && intf->InstanceOf(penv, prototype))
-                return true;
-            }
-        }
-        return false;
+  bool DoesImplement(GASEnvironment *penv, const GASObject *prototype) const {
+    if (BaseClass::DoesImplement(penv, prototype))
+      return true;
+    if (pInterfaces) {
+      for (UInt i = 0, n = UInt(pInterfaces->size()); i < n; ++i) {
+        GPtr<GASObject> intf = (*pInterfaces)[i];
+        if (intf && intf->InstanceOf(penv, prototype))
+          return true;
+      }
     }
+    return false;
+  }
 };
 
-class GASObjectProto : public GASPrototype<GASObject>
-{
-    public:
-    GASObjectProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
-    GASObjectProto(GASStringContext *psc, GASObject* pprototype);
-    GASObjectProto(GASStringContext *psc, const GASFunctionRef& constructor);
+class GASObjectProto : public GASPrototype<GASObject> {
+public:
+  GASObjectProto(GASStringContext *psc, GASObject *pprototype,
+                 const GASFunctionRef &constructor);
+  GASObjectProto(GASStringContext *psc, GASObject *pprototype);
+  GASObjectProto(GASStringContext *psc, const GASFunctionRef &constructor);
 
-    static void GlobalCtor(const GASFnCall& fn);
-    static void AddProperty(const GASFnCall& fn);
-    static void HasOwnProperty(const GASFnCall& fn);
-    static void IsPropertyEnumerable(const GASFnCall& fn);
-    static void IsPrototypeOf(const GASFnCall& fn);
-    static void Watch(const GASFnCall& fn);
-    static void Unwatch(const GASFnCall& fn);
-    static void ToString(const GASFnCall& fn);
-    static void ValueOf(const GASFnCall& fn);
+  static void GlobalCtor(const GASFnCall &fn);
+  static void AddProperty(const GASFnCall &fn);
+  static void HasOwnProperty(const GASFnCall &fn);
+  static void IsPropertyEnumerable(const GASFnCall &fn);
+  static void IsPrototypeOf(const GASFnCall &fn);
+  static void Watch(const GASFnCall &fn);
+  static void Unwatch(const GASFnCall &fn);
+  static void ToString(const GASFnCall &fn);
+  static void ValueOf(const GASFnCall &fn);
 };
 
-class GASFunctionProto : public GASPrototype<GASObject>
-{
-    public:
-    GASFunctionProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor, bool initFuncs = true);
+class GASFunctionProto : public GASPrototype<GASObject> {
+public:
+  GASFunctionProto(GASStringContext *psc, GASObject *prototype,
+                   const GASFunctionRef &constructor, bool initFuncs = true);
 
-    static void GlobalCtor(const GASFnCall& fn);
-    static void Apply(const GASFnCall& fn);
-    static void Call(const GASFnCall& fn);
-    static void ToString(const GASFnCall& fn);
-    static void ValueOf(const GASFnCall& fn);
+  static void GlobalCtor(const GASFnCall &fn);
+  static void Apply(const GASFnCall &fn);
+  static void Call(const GASFnCall &fn);
+  static void ToString(const GASFnCall &fn);
+  static void ValueOf(const GASFnCall &fn);
 };
 
-class GASSuperObject : public GASObject
-{
-    GPtr<GASObject> SuperProto;
-    GPtr<GASObject> SavedProto;
-    GASObjectInterface* RealThis;
-    GASFunctionRef Constructor;
-    public:
-    GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _thisArg, const GASFunctionRef& ctorArg);
+class GASSuperObject : public GASObject {
+  GPtr<GASObject> SuperProto;
+  GPtr<GASObject> SavedProto;
+  GASObjectInterface *RealThis;
+  GASFunctionRef Constructor;
 
-    virtual bool SetMember(GASEnvironment* envArg, const GASString& nameArg, const GASValue& valArg, const GASPropFlags& flagsArg = GASPropFlags())
-    {
-        return SuperProto->SetMember(envArg, nameArg, valArg, flagsArg);
-    }
-    virtual bool SetMemberRaw(GASStringContext *scArg, const GASString& nameArg, const GASValue& valArg, const GASPropFlags& flagsArg = GASPropFlags())
-    {
-        return SuperProto->SetMemberRaw(scArg, nameArg, valArg, flagsArg);
-    }
-    virtual bool GetMember(GASEnvironment* envArg, const GASString& nameArg, GASValue* valArg)
-    {
-        return SuperProto->GetMember(envArg, nameArg, valArg);
-    }
-    virtual bool GetMemberRaw(GASStringContext *scArg, const GASString& nameArg, GASValue* valArg)
-    {
-        return SuperProto->GetMemberRaw(scArg, nameArg, valArg);
-    }
-    virtual bool FindMember(GASStringContext *scArg, const GASString& nameArg, GASMember* memberArg)
-    {
-        return SuperProto->FindMember(scArg, nameArg, memberArg);
-    }
-    virtual bool DeleteMember(GASStringContext *scArg, const GASString& nameArg)
-    {
-        return SuperProto->DeleteMember(scArg, nameArg);
-    }
-    virtual bool SetMemberFlags(GASStringContext *scArg, const GASString& nameArg, const UByte flagsArg)
-    {
-        return SuperProto->SetMemberFlags(scArg, nameArg, flagsArg);
-    }
-    virtual void VisitMembers(GASStringContext *scArg, MemberVisitor *visitorArg, UInt visitFlagsArg) const
-    {
-        SuperProto->VisitMembers(scArg, visitorArg, visitFlagsArg);
-    }
-    virtual bool HasMember(GASStringContext *scArg, const GASString& nameArg, bool inclPrototypesArg)
-    {
-        return SuperProto->HasMember(scArg, nameArg, inclPrototypesArg);
-    }
+public:
+  GASSuperObject(GASObject *superProtoArg, GASObjectInterface *_thisArg,
+                 const GASFunctionRef &ctorArg);
 
-    GASObjectInterface* GetRealThis() { return RealThis; }
+  virtual bool SetMember(GASEnvironment *envArg, const GASString &nameArg,
+                         const GASValue &valArg,
+                         const GASPropFlags &flagsArg = GASPropFlags()) {
+    return SuperProto->SetMember(envArg, nameArg, valArg, flagsArg);
+  }
+  virtual bool SetMemberRaw(GASStringContext *scArg, const GASString &nameArg,
+                            const GASValue &valArg,
+                            const GASPropFlags &flagsArg = GASPropFlags()) {
+    return SuperProto->SetMemberRaw(scArg, nameArg, valArg, flagsArg);
+  }
+  virtual bool GetMember(GASEnvironment *envArg, const GASString &nameArg,
+                         GASValue *valArg) {
+    return SuperProto->GetMember(envArg, nameArg, valArg);
+  }
+  virtual bool GetMemberRaw(GASStringContext *scArg, const GASString &nameArg,
+                            GASValue *valArg) {
+    return SuperProto->GetMemberRaw(scArg, nameArg, valArg);
+  }
+  virtual bool FindMember(GASStringContext *scArg, const GASString &nameArg,
+                          GASMember *memberArg) {
+    return SuperProto->FindMember(scArg, nameArg, memberArg);
+  }
+  virtual bool DeleteMember(GASStringContext *scArg, const GASString &nameArg) {
+    return SuperProto->DeleteMember(scArg, nameArg);
+  }
+  virtual bool SetMemberFlags(GASStringContext *scArg, const GASString &nameArg,
+                              const UByte flagsArg) {
+    return SuperProto->SetMemberFlags(scArg, nameArg, flagsArg);
+  }
+  virtual void VisitMembers(GASStringContext *scArg, MemberVisitor *visitorArg,
+                            UInt visitFlagsArg) const {
+    SuperProto->VisitMembers(scArg, visitorArg, visitFlagsArg);
+  }
+  virtual bool HasMember(GASStringContext *scArg, const GASString &nameArg,
+                         bool inclPrototypesArg) {
+    return SuperProto->HasMember(scArg, nameArg, inclPrototypesArg);
+  }
 
-    virtual bool IsSuper() const { return true; }
+  GASObjectInterface *GetRealThis() { return RealThis; }
 
-    virtual GASFunctionRef Get__constructor__(GASStringContext *scArg)
-    {
-        GUNUSED(scArg);
-        return Constructor;
-    }
+  virtual bool IsSuper() const { return true; }
 
-    void SetAltProto(GASObject* altProtoArg)
-    {
-        if (altProtoArg == SuperProto) return;
-        GASSERT(!SavedProto);
-        SavedProto = SuperProto;
-        SuperProto = altProtoArg;
-        pProto = SuperProto;
-    }
-    void ResetAltProto();
-    GASObject* GetSuperProto() { return SuperProto; }
+  virtual GASFunctionRef Get__constructor__(GASStringContext *scArg) {
+    GUNUSED(scArg);
+    return Constructor;
+  }
+
+  void SetAltProto(GASObject *altProtoArg) {
+    if (altProtoArg == SuperProto)
+      return;
+    GASSERT(!SavedProto);
+    SavedProto = SuperProto;
+    SuperProto = altProtoArg;
+    pProto = SuperProto;
+  }
+  void ResetAltProto();
+  GASObject *GetSuperProto() { return SuperProto; }
 };
 
 #endif

@@ -9,158 +9,150 @@
 
 class GFxImageInfoBase;
 
-struct GFxImageFileInfo : public GFxResourceFileInfo
-{
-    UInt16 TargetWidth;
-    UInt16 TargetHeight;
+struct GFxImageFileInfo : public GFxResourceFileInfo {
+  UInt16 TargetWidth;
+  UInt16 TargetHeight;
 
-    GFxResource::ResourceUse Use;
-    GFxString ExportName;
+  GFxResource::ResourceUse Use;
+  GFxString ExportName;
 
-    GFxImageFileInfo()
-    {
-        TargetHeight = TargetHeight = 0;
-        Use = GFxResource::Use_Bitmap;
-    }
-    GFxImageFileInfo(const GFxImageFileInfo& otherArg) : GFxResourceFileInfo(otherArg)
-    {
-        TargetWidth = otherArg.TargetWidth;
-        TargetHeight = otherArg.TargetHeight;
-        Use = otherArg.Use;
-    }
+  GFxImageFileInfo() {
+    TargetHeight = TargetHeight = 0;
+    Use = GFxResource::Use_Bitmap;
+  }
+  GFxImageFileInfo(const GFxImageFileInfo &otherArg)
+      : GFxResourceFileInfo(otherArg) {
+    TargetWidth = otherArg.TargetWidth;
+    TargetHeight = otherArg.TargetHeight;
+    Use = otherArg.Use;
+  }
 };
 
-class GFxImageResource : public GFxResource
-{
-    protected:
+class GFxImageResource : public GFxResource {
+protected:
+  GPtr<GImageInfoBase> pImageInfo;
 
-    GPtr<GImageInfoBase> pImageInfo;
+  GFxResourceKey Key;
 
-    GFxResourceKey Key;
+  ResourceUse UseType;
 
-    ResourceUse UseType;
+public:
+  GFxImageResource(GImageInfoBase *imageArg, ResourceUse useArg = Use_Bitmap) {
+    pImageInfo = imageArg;
+    UseType = useArg;
+  }
+  GFxImageResource(GImageInfoBase *imageArg, const GFxResourceKey &keyArg,
+                   ResourceUse useArg = Use_Bitmap) {
+    pImageInfo = imageArg;
+    Key = keyArg;
+    UseType = useArg;
+  }
 
-    public:
+  inline GImageInfoBase *GetImageInfo() const { return pImageInfo.GetPtr(); }
+  inline void SetImageInfo(GImageInfoBase *imageInfoArg) {
+    pImageInfo = imageInfoArg;
+  }
 
-    GFxImageResource(GImageInfoBase* imageArg, ResourceUse useArg = Use_Bitmap)
-    {
-        pImageInfo = imageArg;
-        UseType = useArg;
-    }
-    GFxImageResource(GImageInfoBase* imageArg, const GFxResourceKey& keyArg, ResourceUse useArg = Use_Bitmap)
-    {
-        pImageInfo = imageArg;
-        Key = keyArg;
-        UseType = useArg;
-    }
+  inline UInt GetWidth() const {
+    return pImageInfo ? pImageInfo->GetWidth() : 0;
+  }
+  inline UInt GetHeight() const {
+    return pImageInfo ? pImageInfo->GetHeight() : 0;
+  }
 
-    inline GImageInfoBase* GetImageInfo() const
-    {
-        return pImageInfo.GetPtr();
-    }
-    inline void SetImageInfo(GImageInfoBase* imageInfoArg)
-    {
-        pImageInfo = imageInfoArg;
-    }
+  const char *GetFileURL() const { return Key.GetFileURL(); }
 
-    inline UInt GetWidth() const { return pImageInfo ? pImageInfo->GetWidth() : 0; }
-    inline UInt GetHeight() const { return pImageInfo ? pImageInfo->GetHeight() : 0; }
+  virtual GFxResourceKey GetKey() { return Key; }
+  virtual UInt GetResourceTypeCode() const {
+    return MakeTypeCode(RT_Image, UseType);
+  }
 
-    const char* GetFileURL() const
-    {
-
-        return Key.GetFileURL();
-    }
-
-    virtual GFxResourceKey GetKey() { return Key; }
-    virtual UInt GetResourceTypeCode() const { return MakeTypeCode(RT_Image, UseType); }
-
-    static GFxResourceKey CreateImageFileKey(GFxImageFileInfo* pfileInfo,
-    GFxFileOpener* pfileOpener,
-    GFxImageCreator* pimageCreator);
+  static GFxResourceKey CreateImageFileKey(GFxImageFileInfo *pfileInfo,
+                                           GFxFileOpener *pfileOpener,
+                                           GFxImageCreator *pimageCreator);
 };
 
 class GFxLog;
 class GFxJpegSupport;
 class GFxPngSupport;
 
-class GFxImageCreateInfo
-{
-    public:
+class GFxImageCreateInfo {
+public:
+  enum InputType {
+    Input_None,
+    Input_Image,
+    Input_File,
+  };
 
-    enum InputType
-    {
-        Input_None,
-        Input_Image,
-        Input_File,
-    };
+  InputType Type;
+  GFxResource::ResourceUse Use;
 
-    InputType Type;
-    GFxResource::ResourceUse Use;
+  const char *pExportName;
 
-    const char* pExportName;
+  union {
+    GImage *pImage;
+    GFxImageFileInfo *pFileInfo;
+  };
 
-    union {
-        GImage* pImage;
-        GFxImageFileInfo* pFileInfo;
-    };
+  GFxFileOpener *pFileOpener;
 
-    GFxFileOpener* pFileOpener;
+  GFxRenderConfig *pRenderConfig;
 
-    GFxRenderConfig* pRenderConfig;
+  GFxLog *pLog;
+  GFxJpegSupport *pJpegSupport;
+  GFxPngSupport *pPngSupport;
 
-    GFxLog* pLog;
-    GFxJpegSupport* pJpegSupport;
-    GFxPngSupport* pPngSupport;
+  bool ThreadedLoading;
 
-    bool ThreadedLoading;
+  GFxImageCreateInfo() {
+    Type = Input_None;
+    pFileInfo = 0;
+    pExportName = 0;
+    Use = GFxResource::Use_None;
 
-    GFxImageCreateInfo()
-    {
-        Type = Input_None;
-        pFileInfo = 0;
-        pExportName = 0;
-        Use = GFxResource::Use_None;
+    pFileOpener = 0;
+    pRenderConfig = 0;
+    pLog = 0;
+    pJpegSupport = 0;
+    pPngSupport = 0;
+    ThreadedLoading = false;
+  }
+  GFxImageCreateInfo(GImage *imageArg,
+                     GFxResource::ResourceUse ruArg = GFxResource::Use_None,
+                     GFxRenderConfig *rconfigArg = 0, GFxLog *plogArg = 0) {
+    Type = Input_Image;
+    pImage = imageArg;
+    pExportName = 0;
+    Use = ruArg;
 
-        pFileOpener = 0;
-        pRenderConfig = 0;
-        pLog = 0; pJpegSupport = 0; pPngSupport = 0;
-        ThreadedLoading = false;
-    }
-    GFxImageCreateInfo(GImage* imageArg,
-    GFxResource::ResourceUse ruArg = GFxResource::Use_None,
-    GFxRenderConfig* rconfigArg = 0,
-    GFxLog* plogArg = 0)
-    {
-        Type = Input_Image;
-        pImage = imageArg;
-        pExportName = 0;
-        Use = ruArg;
+    pFileOpener = 0;
+    pRenderConfig = rconfigArg;
+    pLog = plogArg;
+    pJpegSupport = 0;
+    pPngSupport = 0;
+    ThreadedLoading = false;
+  }
 
-        pFileOpener = 0;
-        pRenderConfig = rconfigArg;
-        pLog = plogArg; pJpegSupport = 0; pPngSupport = 0;
-        ThreadedLoading = false;
-    }
+  void SetStates(GFxFileOpener *openerArg, GFxRenderConfig *rconfigArg) {
+    pFileOpener = openerArg;
+    pRenderConfig = rconfigArg;
+  }
 
-    void SetStates(GFxFileOpener* openerArg, GFxRenderConfig* rconfigArg)
-    {
-        pFileOpener = openerArg;
-        pRenderConfig = rconfigArg;
-    }
+  void SetStates(GFxFileOpener *openerArg, GFxRenderConfig *rconfigArg,
+                 GFxLog *plogArg, GFxJpegSupport *pjpegArg,
+                 GFxPngSupport *ppngArg) {
+    pFileOpener = openerArg;
+    pRenderConfig = rconfigArg;
+    pLog = plogArg;
+    pJpegSupport = pjpegArg;
+    pPngSupport = ppngArg;
+  }
 
-    void SetStates(GFxFileOpener* openerArg, GFxRenderConfig* rconfigArg,
-                   GFxLog* plogArg, GFxJpegSupport* pjpegArg, GFxPngSupport* ppngArg)
-    {
-        pFileOpener = openerArg;
-        pRenderConfig = rconfigArg;
-        pLog = plogArg;
-        pJpegSupport = pjpegArg;
-        pPngSupport = ppngArg;
-    }
-
-    void SetType(InputType itypeArg) { Type = itypeArg; }
-    void SetImage(GImage* imageArg) { SetType(Input_Image); pImage = imageArg; }
+  void SetType(InputType itypeArg) { Type = itypeArg; }
+  void SetImage(GImage *imageArg) {
+    SetType(Input_Image);
+    pImage = imageArg;
+  }
 };
 
 #endif

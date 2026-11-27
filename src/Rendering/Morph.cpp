@@ -8,145 +8,142 @@
 #include "WideStringStream.h"
 
 // The GFF4 templates call the vector cleanup directly.
-template<> __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
-template<> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray() {}
+template <> __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
+template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray() {}
 
 #include "Gff4/FlatFile.h"
 
 namespace GraphicsStructures {
 
 // FUNCTION: 0x00569090
-ECBase::ECDynArray<Math::Float4>* Morph::NodeInfo::FindVector4ArrayParameter(void* name)
-{
-    if (!material)
-        return 0;
-    return material->FindVector4ArrayParameter(name);
+ECBase::ECDynArray<Math::Float4> *
+Morph::NodeInfo::FindVector4ArrayParameter(void *name) {
+  if (!material)
+    return 0;
+  return material->FindVector4ArrayParameter(name);
 }
 
 // FUNCTION: 0x005690B0
-void Morph::NodeInfo::GetMemoryFootprint(int* main, int* other)
-{
-    int* bytes = main;
-    if (unk10) {
-        Graphics::VertexRenderStream* stream = static_cast<Graphics::VertexRenderStream* volatile&>(unk10);
-        // IMemoryFootprint follows the Token base in a vertex stream.
-        Graphics::IMemoryFootprint* footprint = reinterpret_cast<Graphics::IMemoryFootprint*>(
-            reinterpret_cast<char*>(stream) + sizeof(General::Token));
-        footprint->GetMemoryFootprint(bytes, other);
-    } else {
-        *bytes = 0;
-        *other = 0;
-    }
-    *bytes += (unk14 ? 0x18 : 0) + 0x24;
+void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other) {
+  int *bytes = main;
+  if (unk10) {
+    Graphics::VertexRenderStream *stream =
+        static_cast<Graphics::VertexRenderStream *volatile &>(unk10);
+    // IMemoryFootprint follows the Token base in a vertex stream.
+    Graphics::IMemoryFootprint *footprint =
+        reinterpret_cast<Graphics::IMemoryFootprint *>(
+            reinterpret_cast<char *>(stream) + sizeof(General::Token));
+    footprint->GetMemoryFootprint(bytes, other);
+  } else {
+    *bytes = 0;
+    *other = 0;
+  }
+  *bytes += (unk14 ? 0x18 : 0) + 0x24;
 }
 
 // FUNCTION: 0x00569110
-void Morph::NodeInfo::VisitResources(void* visitor)
-{
-    if (unk10) {
-        static_cast<D3DDriver::D3DVertexStream*>(unk10)->CollectResourceFootprint(
-            static_cast<Graphics::MemoryFootprintTally*>(visitor));
-    }
+void Morph::NodeInfo::VisitResources(void *visitor) {
+  if (unk10) {
+    static_cast<D3DDriver::D3DVertexStream *>(unk10)->CollectResourceFootprint(
+        static_cast<Graphics::MemoryFootprintTally *>(visitor));
+  }
 }
 
 // FUNCTION: 0x00569500
-void Morph::NodeInfo::Release(void* manager)
-{
-    if (unk14) {
-        ECMemory::Free(reinterpret_cast<void*>(unk14));
-        unk14 = 0;
-    }
-    if (unk10 && manager) {
-        Graphics::GetSubmitDriver()->DestroyStream(unk10);
-        unk10 = 0;
-    }
-    if (material) {
-        delete material;
-        material = 0;
-    }
-    unk4.z = unk4.y = unk4.x = 0.0f;
-    static_cast<Graphics::VertexRenderStream* volatile&>(unk10) = 0;
-    static_cast<volatile int&>(unk14) = 0;
-    static_cast<volatile int&>(unk18) = 0;
-    static_cast<Graphics::MaterialObject* volatile&>(material) = 0;
-    static_cast<volatile bool&>(unk1C) = true;
+void Morph::NodeInfo::Release(void *manager) {
+  if (unk14) {
+    ECMemory::Free(reinterpret_cast<void *>(unk14));
+    unk14 = 0;
+  }
+  if (unk10 && manager) {
+    Graphics::GetSubmitDriver()->DestroyStream(unk10);
+    unk10 = 0;
+  }
+  if (material) {
+    delete material;
+    material = 0;
+  }
+  unk4.z = unk4.y = unk4.x = 0.0f;
+  static_cast<Graphics::VertexRenderStream *volatile &>(unk10) = 0;
+  static_cast<volatile int &>(unk14) = 0;
+  static_cast<volatile int &>(unk18) = 0;
+  static_cast<Graphics::MaterialObject *volatile &>(material) = 0;
+  static_cast<volatile bool &>(unk1C) = true;
 }
 
 // FUNCTION: 0x00569680
-void Morph::VisitResources(void* visitor)
-{
-    StringMap<NodeInfo>::Cursor pos = nodes.First();
-    while (pos.second) {
-        nodes.GetValue(pos).VisitResources(visitor);
-        nodes.Next(pos);
-    }
+void Morph::VisitResources(void *visitor) {
+  StringMap<NodeInfo>::Cursor pos = nodes.First();
+  while (pos.second) {
+    nodes.GetValue(pos).VisitResources(visitor);
+    nodes.Next(pos);
+  }
 }
 
 // FUNCTION: 0x0056C6F0
-bool Morph::WriteXML(WideStringStream& stream)
-{
-    if (name.empty()) {
-        return false;
-    }
+bool Morph::WriteXML(WideStringStream &stream) {
+  if (name.empty()) {
+    return false;
+  }
 
-    stream << "<?xml version=\"1.0\" ?>\n";
-    *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
+  stream << "<?xml version=\"1.0\" ?>\n";
+  *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
 
-    for (unsigned int i = 0; i < unk90.InlineSize(); ++i) {
-        *(stream << "<Part Name=\"").ResetWideStringStream(unk90[i]) << "\"/>\n";
-    }
-    for (unsigned int i = 0; i < unkA0.InlineSize(); ++i) {
-        *(stream << "<TintFile Name=\"").ResetWideStringStream(unkA0[i]) << "\"/>\n";
-    }
+  for (unsigned int i = 0; i < unk90.InlineSize(); ++i) {
+    *(stream << "<Part Name=\"").ResetWideStringStream(unk90[i]) << "\"/>\n";
+  }
+  for (unsigned int i = 0; i < unkA0.InlineSize(); ++i) {
+    *(stream << "<TintFile Name=\"").ResetWideStringStream(unkA0[i])
+        << "\"/>\n";
+  }
 
-    StringMap<NodeInfo>::Cursor pos;
-    for (nodes.Begin(pos); pos.second; nodes.Next(pos)) {
-        const std::wstring& key = pos.second ? pos.first->first : nodes.name;
-        nodes.GetValue(pos).WriteXML(&stream, key);
-    }
+  StringMap<NodeInfo>::Cursor pos;
+  for (nodes.Begin(pos); pos.second; nodes.Next(pos)) {
+    const std::wstring &key = pos.second ? pos.first->first : nodes.name;
+    nodes.GetValue(pos).WriteXML(&stream, key);
+  }
 
-    stream << "</Morph>\n";
-    return true;
+  stream << "</Morph>\n";
+  return true;
 }
 
-static __forceinline void AddNodeField(Gff4::Template& node, unsigned int id, unsigned int type)
-{
-    node.AddField(id, Gff4::FieldType(type));
+static __forceinline void AddNodeField(Gff4::Template &node, unsigned int id,
+                                       unsigned int type) {
+  node.AddField(id, Gff4::FieldType(type));
 }
 
 // FUNCTION: 0x0056F1B0
-Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile* flatFile)
-{
-    Gff4::Template position(0x6d727074);
-    AddNodeField(position, 2, 0xe);
-    AddNodeField(position, 0x59db, 0xe);
-    unsigned int positionIndex = flatFile->AddAlignedTemplate(&position);
+Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile *flatFile) {
+  Gff4::Template position(0x6d727074);
+  AddNodeField(position, 2, 0xe);
+  AddNodeField(position, 0x59db, 0xe);
+  unsigned int positionIndex = flatFile->AddAlignedTemplate(&position);
 
-    Gff4::Template vector(0x6d727076);
-    AddNodeField(vector, 2, 0xe);
-    AddNodeField(vector, 0x11, 0x8000000c);
-    unsigned int vectorIndex = flatFile->AddAlignedTemplate(&vector);
+  Gff4::Template vector(0x6d727076);
+  AddNodeField(vector, 2, 0xe);
+  AddNodeField(vector, 0x11, 0x8000000c);
+  unsigned int vectorIndex = flatFile->AddAlignedTemplate(&vector);
 
-    Gff4::Template factor(0x6d727066);
-    AddNodeField(factor, 2, 0xe);
-    AddNodeField(factor, 0x59df, 8);
-    unsigned int factorIndex = flatFile->AddAlignedTemplate(&factor);
+  Gff4::Template factor(0x6d727066);
+  AddNodeField(factor, 2, 0xe);
+  AddNodeField(factor, 0x59df, 8);
+  unsigned int factorIndex = flatFile->AddAlignedTemplate(&factor);
 
-    Gff4::Template node(0x65646f6e);
-    AddNodeField(node, 2, 0xe);
-    AddNodeField(node, 4, 10);
-    AddNodeField(node, 0x1f58, 0x80000008);
-    AddNodeField(node, 0x1f4d, 4);
-    AddNodeField(node, 0x59dc, positionIndex | 0xc0000000);
-    AddNodeField(node, 0x59dd, vectorIndex | 0xc0000000);
-    AddNodeField(node, 0x59de, factorIndex | 0xc0000000);
+  Gff4::Template node(0x65646f6e);
+  AddNodeField(node, 2, 0xe);
+  AddNodeField(node, 4, 10);
+  AddNodeField(node, 0x1f58, 0x80000008);
+  AddNodeField(node, 0x1f4d, 4);
+  AddNodeField(node, 0x59dc, positionIndex | 0xc0000000);
+  AddNodeField(node, 0x59dd, vectorIndex | 0xc0000000);
+  AddNodeField(node, 0x59de, factorIndex | 0xc0000000);
 
-    NodeTemplates result;
-    result.node = flatFile->AddAlignedTemplate(&node);
-    result.position = positionIndex;
-    result.vector = vectorIndex;
-    result.factor = factorIndex;
-    return result;
+  NodeTemplates result;
+  result.node = flatFile->AddAlignedTemplate(&node);
+  result.position = positionIndex;
+  result.vector = vectorIndex;
+  result.factor = factorIndex;
+  return result;
 }
 
-}
+} // namespace GraphicsStructures

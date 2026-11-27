@@ -3,8 +3,7 @@
 
 // FUNCTION: 0x009724F0 GFxGlyphParam::operator==
 #pragma inline_depth(0)
-bool GlyphParamsEqual(const GFxGlyphParam& first, const GFxGlyphParam& second)
-{
-    return first == second;
+bool GlyphParamsEqual(const GFxGlyphParam &first, const GFxGlyphParam &second) {
+  return first == second;
 }
 #pragma inline_depth()

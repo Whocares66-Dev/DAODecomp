@@ -17,12 +17,12 @@
 namespace Math {
 float __stdcall Lerp(float a, float b, float t);
 float __stdcall InverseLerp(float a, float b, float c);
-}
+} // namespace Math
 
-extern Eclipse::IGraphicsInternal* g_graphics;
-extern GUI::ScaleformManager* g_scaleformManager;
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern GUI::ScaleformManager *g_scaleformManager;
 extern ECBase::ECString g_floatyLayerMovieName;
-extern CClientExoApp* g_clientExoApp;
+extern CClientExoApp *g_clientExoApp;
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs;
@@ -46,511 +46,617 @@ extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenTypes;
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenXs;
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenYs;
 
-typedef Map<unsigned int, Floaty*> FloatyMap;
+typedef Map<unsigned int, Floaty *> FloatyMap;
 typedef FloatyMap::Tree FloatyTree;
 
 // The executable calls these map operations out of line.
-template<> Floaty*& FloatyMap::FindValue(const unsigned int&);
-template<> FloatyTree::iterator FloatyTree::find(const key_type&);
-template<> FloatyTree::size_type FloatyTree::erase(const key_type&);
-template<> std::pair<FloatyTree::iterator, bool> FloatyTree::insert(const value_type&);
+template <> Floaty *&FloatyMap::FindValue(const unsigned int &);
+template <> FloatyTree::iterator FloatyTree::find(const key_type &);
+template <> FloatyTree::size_type FloatyTree::erase(const key_type &);
+template <>
+std::pair<FloatyTree::iterator, bool> FloatyTree::insert(const value_type &);
 
-template<> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const {
-    return size() == 0;
+template <>
+inline __declspec(noinline) bool std::vector<unsigned int>::empty() const {
+  return size() == 0;
 }
-template<> inline __declspec(noinline) bool std::vector<void*>::empty() const {
-    return size() == 0;
+template <>
+inline __declspec(noinline) bool std::vector<void *>::empty() const {
+  return size() == 0;
 }
-template<> inline __declspec(noinline) void std::vector<void*>::push_back(void* const& _Val) {
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
+template <>
+inline __declspec(noinline) void
+std::vector<void *>::push_back(void *const &_Val) {
+  if (size() < capacity())
+    _Mylast = _Ufill(_Mylast, 1, _Val);
+  else
+    insert(end(), _Val);
 }
-template<> inline __declspec(noinline) void std::vector<float>::push_back(const float& _Val) {
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
+template <>
+inline __declspec(noinline) void
+std::vector<float>::push_back(const float &_Val) {
+  if (size() < capacity())
+    _Mylast = _Ufill(_Mylast, 1, _Val);
+  else
+    insert(end(), _Val);
 }
-template<> inline __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int& _Val) {
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
+template <>
+inline __declspec(noinline) void
+std::vector<unsigned int>::push_back(const unsigned int &_Val) {
+  if (size() < capacity())
+    _Mylast = _Ufill(_Mylast, 1, _Val);
+  else
+    insert(end(), _Val);
 }
-template<> inline __declspec(noinline) void std::vector<const wchar_t*>::_Tidy() {
-    if (_Myfirst != 0) {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
+template <>
+inline __declspec(noinline) void std::vector<const wchar_t *>::_Tidy() {
+  if (_Myfirst != 0) {
+    _Destroy(_Myfirst, _Mylast);
+    this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+  }
+  _Myfirst = 0, _Mylast = 0, _Myend = 0;
 }
-template<> inline __declspec(noinline) unsigned int& std::map<unsigned int, unsigned int>::operator[](const unsigned int& _Keyval) {
-    iterator _Where = this->lower_bound(_Keyval);
-    if (_Where == this->end() || this->comp(_Keyval, this->_Key(_Where._Mynode())))
-        _Where = this->insert(_Where, value_type(_Keyval, 0));
-    return ((*_Where).second);
+template <>
+inline __declspec(noinline) unsigned int &
+std::map<unsigned int, unsigned int>::operator[](const unsigned int &_Keyval) {
+  iterator _Where = this->lower_bound(_Keyval);
+  if (_Where == this->end() ||
+      this->comp(_Keyval, this->_Key(_Where._Mynode())))
+    _Where = this->insert(_Where, value_type(_Keyval, 0));
+  return ((*_Where).second);
 }
 
-static __forceinline float FloatyX(const Floaty* f) { return f->unk40.x; }
-static __forceinline float FloatyY(const Floaty* f) { return f->unk40.y; }
+static __forceinline float FloatyX(const Floaty *f) { return f->unk40.x; }
+static __forceinline float FloatyY(const Floaty *f) { return f->unk40.y; }
 
-template<class T>
-static __forceinline bool VecEmpty(const ECBase::ECDynArray<T>& v) { return v.size() == 0; }
-template<class T>
-static __forceinline const T* VecData(const ECBase::ECDynArray<T>& v) {
-    if (!VecEmpty(v)) return &*v.begin();
-    return 0;
+template <class T>
+static __forceinline bool VecEmpty(const ECBase::ECDynArray<T> &v) {
+  return v.size() == 0;
+}
+template <class T>
+static __forceinline const T *VecData(const ECBase::ECDynArray<T> &v) {
+  if (!VecEmpty(v))
+    return &*v.begin();
+  return 0;
 }
 
-// The map walk through an "at end" predicate (negated at every use), and the array data through a negated
-// "is empty" predicate: same bytes as the plain tests, but the forms the original's register choices need.
-static __forceinline bool Done(const FloatyMap::Iterator& i) { return !i.valid; }
-static __forceinline const unsigned int& MKey(const FloatyMap& m, const FloatyMap::Iterator& i) { if (!Done(i)) return i.it->first; return m.key; }
-static __forceinline Floaty* const& MValue(const FloatyMap& m, const FloatyMap::Iterator& i) { if (!Done(i)) return i.it->second; return m.defaultValue; }
-static __forceinline void MNext(const FloatyMap& m, FloatyMap::Iterator& i) { if (!Done(i)) { ++i.it; if (i.it == const_cast<FloatyMap::Tree&>(m.entries).end()) i.valid = false; } }
-
+// The map walk through an "at end" predicate (negated at every use), and the
+// array data through a negated "is empty" predicate: same bytes as the plain
+// tests, but the forms the original's register choices need.
+static __forceinline bool Done(const FloatyMap::Iterator &i) {
+  return !i.valid;
+}
+static __forceinline const unsigned int &MKey(const FloatyMap &m,
+                                              const FloatyMap::Iterator &i) {
+  if (!Done(i))
+    return i.it->first;
+  return m.key;
+}
+static __forceinline Floaty *const &MValue(const FloatyMap &m,
+                                           const FloatyMap::Iterator &i) {
+  if (!Done(i))
+    return i.it->second;
+  return m.defaultValue;
+}
+static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i) {
+  if (!Done(i)) {
+    ++i.it;
+    if (i.it == const_cast<FloatyMap::Tree &>(m.entries).end())
+      i.valid = false;
+  }
+}
 
 // From src/GUI/0x00523880_FloatyLayer_Get.cpp
 // FUNCTION: 0x00523880
-FloatyLayer* FloatyLayer::Get()
-{
-    static FloatyLayer* s_instance;
-    if (s_instance == 0) {
-        FloatyLayer* p = new FloatyLayer();
-        s_instance = p;
-    }
-    return s_instance;
+FloatyLayer *FloatyLayer::Get() {
+  static FloatyLayer *s_instance;
+  if (s_instance == 0) {
+    FloatyLayer *p = new FloatyLayer();
+    s_instance = p;
+  }
+  return s_instance;
 }
 
 // From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
 // FUNCTION: 0x0063BFA0
-float FloatyLayer::CalcDistanceScale(float distance)
-{
-    static float s_scaleNear = 1.0f;
-    static float s_depthNear = 5.0f;
-    static float s_scaleFar = 0.6666667f;
-    static float s_depthFar = 30.0f;
-    float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
-    if (d > 0.0f) {
-        if (d < 1.0f) {
-            _ReadWriteBarrier();
-        } else {
-            d = 1.0f;
-        }
+float FloatyLayer::CalcDistanceScale(float distance) {
+  static float s_scaleNear = 1.0f;
+  static float s_depthNear = 5.0f;
+  static float s_scaleFar = 0.6666667f;
+  static float s_depthFar = 30.0f;
+  float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
+  if (d > 0.0f) {
+    if (d < 1.0f) {
+      _ReadWriteBarrier();
     } else {
-        d = 0.0f;
+      d = 1.0f;
     }
-    return Math::Lerp(d, s_scaleNear, s_scaleFar);
+  } else {
+    d = 0.0f;
+  }
+  return Math::Lerp(d, s_scaleNear, s_scaleFar);
 }
 
 // From src/GUI/0x0063C020_GUI_GUIFloatyLayer_CalcNearScale.cpp
 // FUNCTION: 0x0063C020
-float FloatyLayer::CalcNearScale(float distance)
-{
-    static float s_valueNear = 1.0f;
-    static float s_depthNear = 2.0f;
-    static float s_valueFar = 1.0f;
-    static float s_depthFar = 7.0f;
-    float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
-    if (d > 0.0f) {
-        if (d < 1.0f) {
-            _ReadWriteBarrier();
-        } else {
-            d = 1.0f;
-        }
+float FloatyLayer::CalcNearScale(float distance) {
+  static float s_valueNear = 1.0f;
+  static float s_depthNear = 2.0f;
+  static float s_valueFar = 1.0f;
+  static float s_depthFar = 7.0f;
+  float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
+  if (d > 0.0f) {
+    if (d < 1.0f) {
+      _ReadWriteBarrier();
     } else {
-        d = 0.0f;
+      d = 1.0f;
     }
-    return Math::Lerp(d, s_valueNear, s_valueFar);
+  } else {
+    d = 0.0f;
+  }
+  return Math::Lerp(d, s_valueNear, s_valueFar);
 }
 
 // FUNCTION: 0x0063C0A0
-void FloatyLayer::WorldToStage(const float* worldPos, float* x, float* y, bool* onScreen)
-{
-    Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(scene->GetCamera());
-    if (camera != 0) {
-        {
-            Math::Vector4f position;
-            position.x = worldPos[0];
-            position.y = worldPos[1];
-            position.z = worldPos[2];
-            position.w = 1.0f;
-            camera->ProjectToScreen(&position.x, x, y, reinterpret_cast<char*>(onScreen));
-        }
-        if (stageWidth > 0 && stageHeight > 0) {
-            __declspec(align(16)) GUI::ScreenRect rect = GUI::GUIManager::Get()->GetScreenRect();
-            *x = (*x / (float)rect.right) * (float)stageWidth;
-            *y = (*y / (float)rect.bottom) * (float)stageHeight;
-        }
+void FloatyLayer::WorldToStage(const float *worldPos, float *x, float *y,
+                               bool *onScreen) {
+  Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+  Graphics::ICamera *camera =
+      static_cast<Graphics::ICamera *>(scene->GetCamera());
+  if (camera != 0) {
+    {
+      Math::Vector4f position;
+      position.x = worldPos[0];
+      position.y = worldPos[1];
+      position.z = worldPos[2];
+      position.w = 1.0f;
+      camera->ProjectToScreen(&position.x, x, y,
+                              reinterpret_cast<char *>(onScreen));
     }
+    if (stageWidth > 0 && stageHeight > 0) {
+      __declspec(align(16)) GUI::ScreenRect rect =
+          GUI::GUIManager::Get()->GetScreenRect();
+      *x = (*x / (float)rect.right) * (float)stageWidth;
+      *y = (*y / (float)rect.bottom) * (float)stageHeight;
+    }
+  }
 }
 
 // FUNCTION: 0x0063C260
-void FloatyLayer::DisplayStatusMessage(void* text, unsigned int colour)
-{
-    GuiMovie* movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
-    if (movie != 0) {
-        GFxValue result;
-        GFxValue args[2];
-        args[0].SetStringW(static_cast<const ECBase::ECString*>(text)->c_str());
-        args[1].SetNumber((double)colour);
-        movie->Invoke("FloatyLayer.DisplayStatusMessage", &result, args, 2);
-    }
+void FloatyLayer::DisplayStatusMessage(void *text, unsigned int colour) {
+  GuiMovie *movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
+  if (movie != 0) {
+    GFxValue result;
+    GFxValue args[2];
+    args[0].SetStringW(static_cast<const ECBase::ECString *>(text)->c_str());
+    args[1].SetNumber((double)colour);
+    movie->Invoke("FloatyLayer.DisplayStatusMessage", &result, args, 2);
+  }
 }
 
 // FUNCTION: 0x0063C320
-bool FloatyLayer::HasDescriptionFloaty(CCObject* owner)
-{
-    FloatyMap::Iterator i;
-    for (floaties.Begin(i); i.valid; floaties.Next(i)) {
-        Floaty* f = floaties.Value(i);
-        if (f->unk10 == owner && f->IsKind(2) && f->HasStyle(4))
-            return true;
-    }
-    return false;
+bool FloatyLayer::HasDescriptionFloaty(CCObject *owner) {
+  FloatyMap::Iterator i;
+  for (floaties.Begin(i); i.valid; floaties.Next(i)) {
+    Floaty *f = floaties.Value(i);
+    if (f->unk10 == owner && f->IsKind(2) && f->HasStyle(4))
+      return true;
+  }
+  return false;
 }
 
 // FUNCTION: 0x0063C3F0
-unsigned int FloatyLayer::CountFloatiesOfKind(unsigned int objectId, int type)
-{
-    unsigned int count = 0;
-    FloatyMap::Iterator i;
-    for (floaties.Begin(i); i.valid; floaties.Next(i)) {
-        Floaty* f = floaties.Value(i);
-        if (reinterpret_cast<unsigned int>(f->unk10) == objectId && f->IsKind(type))
-            ++count;
-    }
-    return count;
+unsigned int FloatyLayer::CountFloatiesOfKind(unsigned int objectId, int type) {
+  unsigned int count = 0;
+  FloatyMap::Iterator i;
+  for (floaties.Begin(i); i.valid; floaties.Next(i)) {
+    Floaty *f = floaties.Value(i);
+    if (reinterpret_cast<unsigned int>(f->unk10) == objectId && f->IsKind(type))
+      ++count;
+  }
+  return count;
 }
 
 // From src/GUI/0x0063CDE0_GUI_GUIFloatyLayer_ReleaseFloaty.cpp
 // FUNCTION: 0x0063CDE0
-void FloatyLayer::ReleaseFloaty(void* floatyRef)
-{
-    Floaty* f = *(Floaty**)floatyRef;
-    if (f != 0) {
-        f->QueueDestroy();
-        (*(Floaty**)floatyRef)->Init(false, 0, 0);
-        Floaty* g = *(Floaty**)floatyRef;
-        int kind = g->unk28;
-        g->unk28 = 0;
-        (*(Floaty**)floatyRef)->unk20 = 1;
-        switch (kind) {
-        case 1:
-            s_statsFloatyPool.Release(floatyRef);
-            return;
-        case 2:
-            s_messageFloatyPool.Release(floatyRef);
-            return;
-        case 3:
-            s_iconFloatyPool.Release(floatyRef);
-            return;
-        case 4:
-            s_actionBarFloatyPool.Release(floatyRef);
-            return;
-        case 5:
-            s_offscreenIndicatorFloatyPool.Release(floatyRef);
-            return;
-        case 6:
-            s_debugWorldSpaceTextFloatyPool.Release(floatyRef);
-            return;
-        }
+void FloatyLayer::ReleaseFloaty(void *floatyRef) {
+  Floaty *f = *(Floaty **)floatyRef;
+  if (f != 0) {
+    f->QueueDestroy();
+    (*(Floaty **)floatyRef)->Init(false, 0, 0);
+    Floaty *g = *(Floaty **)floatyRef;
+    int kind = g->unk28;
+    g->unk28 = 0;
+    (*(Floaty **)floatyRef)->unk20 = 1;
+    switch (kind) {
+    case 1:
+      s_statsFloatyPool.Release(floatyRef);
+      return;
+    case 2:
+      s_messageFloatyPool.Release(floatyRef);
+      return;
+    case 3:
+      s_iconFloatyPool.Release(floatyRef);
+      return;
+    case 4:
+      s_actionBarFloatyPool.Release(floatyRef);
+      return;
+    case 5:
+      s_offscreenIndicatorFloatyPool.Release(floatyRef);
+      return;
+    case 6:
+      s_debugWorldSpaceTextFloatyPool.Release(floatyRef);
+      return;
     }
+  }
 }
 
 // FUNCTION: 0x0063DD00
-void FloatyLayer::RemoveFloaty(unsigned int floatyId)
-{
-    FloatyTree::iterator end = floaties.entries.end();
-    if (floaties.entries.find(floatyId) != end) {
-        Floaty* floaty = floaties.FindValue(floatyId);
-        if (floaty != 0) {
-            floaty->Hide();
-            ReleaseFloaty(&floaty);
-        }
-        floaties.entries.erase(floatyId);
+void FloatyLayer::RemoveFloaty(unsigned int floatyId) {
+  FloatyTree::iterator end = floaties.entries.end();
+  if (floaties.entries.find(floatyId) != end) {
+    Floaty *floaty = floaties.FindValue(floatyId);
+    if (floaty != 0) {
+      floaty->Hide();
+      ReleaseFloaty(&floaty);
     }
+    floaties.entries.erase(floatyId);
+  }
 }
 
 // FUNCTION: 0x0063E4A0
-Floaty* FloatyLayer::CreateFloaty(int kind)
-{
-    Floaty* floaty;
-    switch (kind) {
-    case 1:
-        floaty = reinterpret_cast<Floaty*>(s_statsFloatyPool.AcquireAndConstruct());
-        break;
-    case 2:
-        floaty = reinterpret_cast<Floaty*>(s_messageFloatyPool.AcquireAndConstruct());
-        break;
-    case 3:
-        floaty = reinterpret_cast<Floaty*>(s_iconFloatyPool.AcquireAndConstruct());
-        break;
-    case 4:
-        floaty = reinterpret_cast<Floaty*>(s_actionBarFloatyPool.AcquireAndConstruct());
-        break;
-    case 5:
-        floaty = reinterpret_cast<Floaty*>(s_offscreenIndicatorFloatyPool.AcquireAndConstruct());
-        break;
-    case 6:
-        floaty = reinterpret_cast<Floaty*>(s_debugWorldSpaceTextFloatyPool.AcquireAndConstruct());
-        break;
-    default:
-        floaty = 0;
-        break;
-    }
-    if (floaty != 0)
-        floaty->unk28 = kind;
-    return floaty;
+Floaty *FloatyLayer::CreateFloaty(int kind) {
+  Floaty *floaty;
+  switch (kind) {
+  case 1:
+    floaty =
+        reinterpret_cast<Floaty *>(s_statsFloatyPool.AcquireAndConstruct());
+    break;
+  case 2:
+    floaty =
+        reinterpret_cast<Floaty *>(s_messageFloatyPool.AcquireAndConstruct());
+    break;
+  case 3:
+    floaty = reinterpret_cast<Floaty *>(s_iconFloatyPool.AcquireAndConstruct());
+    break;
+  case 4:
+    floaty =
+        reinterpret_cast<Floaty *>(s_actionBarFloatyPool.AcquireAndConstruct());
+    break;
+  case 5:
+    floaty = reinterpret_cast<Floaty *>(
+        s_offscreenIndicatorFloatyPool.AcquireAndConstruct());
+    break;
+  case 6:
+    floaty = reinterpret_cast<Floaty *>(
+        s_debugWorldSpaceTextFloatyPool.AcquireAndConstruct());
+    break;
+  default:
+    floaty = 0;
+    break;
+  }
+  if (floaty != 0)
+    floaty->unk28 = kind;
+  return floaty;
 }
 
 // FUNCTION: 0x0063E530
-unsigned int FloatyLayer::AddFloaty(CCObject* owner, int kind)
-{
-    static unsigned int s_lastFloatyId;
-    if (owner != 0 && owner->CGameObject_data.Get() != 0xffffffff) {
-        ++s_lastFloatyId;
-        Floaty* floaty = CreateFloaty(kind);
-        if (floaty != 0) {
-            floaty->Init(true, owner, s_lastFloatyId);
-            floaties.entries.insert(FloatyTree::value_type(s_lastFloatyId, floaty));
-        }
-        return s_lastFloatyId;
+unsigned int FloatyLayer::AddFloaty(CCObject *owner, int kind) {
+  static unsigned int s_lastFloatyId;
+  if (owner != 0 && owner->CGameObject_data.Get() != 0xffffffff) {
+    ++s_lastFloatyId;
+    Floaty *floaty = CreateFloaty(kind);
+    if (floaty != 0) {
+      floaty->Init(true, owner, s_lastFloatyId);
+      floaties.entries.insert(FloatyTree::value_type(s_lastFloatyId, floaty));
     }
-    return 0;
+    return s_lastFloatyId;
+  }
+  return 0;
 }
 
 // FUNCTION: 0x0063E5B0
-void FloatyLayer::Update()
-{
-    if (!pad_0014) {
-        return;
+void FloatyLayer::Update() {
+  if (!pad_0014) {
+    return;
+  }
+  GuiMovie *movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
+  if (movie == 0) {
+    return;
+  }
+
+  unsigned int count = floaties.entries.size();
+  unk20.ReserveIfAboveSize(count);
+  unk30.ReserveIfAboveSize(count * 5);
+  unk40.ReserveIfAboveSize(count);
+
+  Map<unsigned int, unsigned int> messageCounts;
+
+  {
+    Map<unsigned int, Floaty *>::Iterator it;
+    for (floaties.Begin(it); !Done(it); MNext(floaties, it)) {
+      Floaty *f = MValue(floaties, it);
+      if (f->IsKind(2)) {
+        CGameObject *obj = (CGameObject *)f->unk10;
+        messageCounts.entries[obj->CGameObject_data.Get()]++;
+      }
     }
-    GuiMovie* movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
-    if (movie == 0) {
-        return;
-    }
 
-    unsigned int count = floaties.entries.size();
-    unk20.ReserveIfAboveSize(count);
-    unk30.ReserveIfAboveSize(count * 5);
-    unk40.ReserveIfAboveSize(count);
+    for (floaties.Begin(it); !Done(it);) {
+      unsigned int id = MKey(floaties, it);
+      Floaty *f = MValue(floaties, it);
+      MNext(floaties, it);
 
-    Map<unsigned int, unsigned int> messageCounts;
-
-    {
-        Map<unsigned int, Floaty*>::Iterator it;
-        for (floaties.Begin(it); !Done(it); MNext(floaties, it)) {
-            Floaty* f = MValue(floaties, it);
-            if (f->IsKind(2)) {
-                CGameObject* obj = (CGameObject*)f->unk10;
-                messageCounts.entries[obj->CGameObject_data.Get()]++;
-            }
+      if (!g_floatyBatchCreateIDs.VectorContains(id)) {
+        if (f->unk28 != 0 && f->unk14 > 0 && !f->unk20) {
+          f->Update(g_clientExoApp->worldTimer->GetDeltaSeconds());
         }
-
-        for (floaties.Begin(it); !Done(it); ) {
-            unsigned int id = MKey(floaties, it);
-            Floaty* f = MValue(floaties, it);
-            MNext(floaties, it);
-
-            if (!g_floatyBatchCreateIDs.VectorContains(id)) {
-                if (f->unk28 != 0 && f->unk14 > 0 && !f->unk20) {
-                    f->Update(g_clientExoApp->worldTimer->GetDeltaSeconds());
-                }
-                if (f->unk20) {
-                    if (f->IsKind(2)) {
-                        CGameObject* obj = (CGameObject*)f->unk10;
-                        messageCounts.entries[obj->CGameObject_data.Get()]--;
-                    }
-                    RemoveFloaty(id);
-                } else {
-                    unsigned int offset = 0;
-                    if (f->IsKind(2)) {
-                        CGameObject* obj = (CGameObject*)f->unk10;
-                        offset = messageCounts.entries[obj->CGameObject_data.Get()];
-                    }
-                    if (f->unk21 || offset != (unsigned int)f->unk24) {
-                        float dist = f->unk40.z;
-                        float distScale = CalcDistanceScale(dist);
-                        float nearScale = CalcNearScale(dist);
-                        unk20.push_back(*(void* const*)&id);
-                        unk30.push_back(FloatyX(f));
-                        unk30.push_back(FloatyY(f));
-                        unk30.push_back(dist);
-                        unk30.push_back(distScale);
-                        unk30.push_back(nearScale);
-                        unk40.push_back(offset);
-                    }
-                    f->unk24 = (int)offset;
-                    if (f->IsKind(2)) {
-                        CGameObject* obj = (CGameObject*)f->unk10;
-                        messageCounts.entries[obj->CGameObject_data.Get()]--;
-                    }
-                }
-            }
+        if (f->unk20) {
+          if (f->IsKind(2)) {
+            CGameObject *obj = (CGameObject *)f->unk10;
+            messageCounts.entries[obj->CGameObject_data.Get()]--;
+          }
+          RemoveFloaty(id);
+        } else {
+          unsigned int offset = 0;
+          if (f->IsKind(2)) {
+            CGameObject *obj = (CGameObject *)f->unk10;
+            offset = messageCounts.entries[obj->CGameObject_data.Get()];
+          }
+          if (f->unk21 || offset != (unsigned int)f->unk24) {
+            float dist = f->unk40.z;
+            float distScale = CalcDistanceScale(dist);
+            float nearScale = CalcNearScale(dist);
+            unk20.push_back(*(void *const *)&id);
+            unk30.push_back(FloatyX(f));
+            unk30.push_back(FloatyY(f));
+            unk30.push_back(dist);
+            unk30.push_back(distScale);
+            unk30.push_back(nearScale);
+            unk40.push_back(offset);
+          }
+          f->unk24 = (int)offset;
+          if (f->IsKind(2)) {
+            CGameObject *obj = (CGameObject *)f->unk10;
+            messageCounts.entries[obj->CGameObject_data.Get()]--;
+          }
         }
+      }
     }
+  }
 
-    bool anyUpdates = false;
-    if (!g_floatyBatchCreateIDs.empty()) {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchCreateIDs", 0, VecData(g_floatyBatchCreateIDs), g_floatyBatchCreateIDs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchCreateSymbolIDs", 0, g_floatyBatchCreateSymbolIDs.GetData(), g_floatyBatchCreateSymbolIDs.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
+  bool anyUpdates = false;
+  if (!g_floatyBatchCreateIDs.empty()) {
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchCreateIDs", 0,
+        VecData(g_floatyBatchCreateIDs), g_floatyBatchCreateIDs.size(),
+        GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchCreateSymbolIDs", 0,
+        g_floatyBatchCreateSymbolIDs.GetData(),
+        g_floatyBatchCreateSymbolIDs.size(), GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!g_floatyBatchDestroyIDs.empty()) {
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchDestroyIDs", 0,
+        VecData(g_floatyBatchDestroyIDs), g_floatyBatchDestroyIDs.size(),
+        GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!g_floatyBatchShowIDs.empty()) {
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchShowIDs", 0,
+        VecData(g_floatyBatchShowIDs), g_floatyBatchShowIDs.size(),
+        GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!g_floatyBatchHideIDs.empty()) {
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchHideIDs", 0,
+        VecData(g_floatyBatchHideIDs), g_floatyBatchHideIDs.size(),
+        GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!unk20.empty()) {
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIDs", 0, VecData(unk20),
+        unk20.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Float, "FloatyLayer.BatchUpdatePositionsScalesAlphas", 0,
+        unk30.GetData(), unk30.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffsets", 0, VecData(unk40),
+        unk40.size(), GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!g_floatyBatchUpdateMessageIDs.empty()) {
+    ECBase::ECDynArray<const wchar_t *> ptrs(
+        g_floatyBatchUpdateMessageStrings.size());
+    for (unsigned int i = 0; i < g_floatyBatchUpdateMessageStrings.size();
+         ++i) {
+      ptrs[i] = g_floatyBatchUpdateMessageStrings[i].c_str();
     }
-    if (!g_floatyBatchDestroyIDs.empty()) {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchDestroyIDs", 0, VecData(g_floatyBatchDestroyIDs), g_floatyBatchDestroyIDs.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateMessageIDs", 0,
+        VecData(g_floatyBatchUpdateMessageIDs),
+        g_floatyBatchUpdateMessageIDs.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_StringW, "FloatyLayer.BatchUpdateMessageStrings", 0,
+        ptrs.GetData(), ptrs.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateMessageStyles", 0,
+        g_floatyBatchUpdateMessageStyles.GetData(),
+        g_floatyBatchUpdateMessageStyles.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateMessageColours", 0,
+        VecData(g_floatyBatchUpdateMessageColours),
+        g_floatyBatchUpdateMessageColours.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Float, "FloatyLayer.BatchUpdateMessageDurations", 0,
+        g_floatyBatchUpdateMessageDurations.GetData(),
+        g_floatyBatchUpdateMessageDurations.size(), GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!g_floatyBatchUpdateStatsIDs.empty()) {
+    ECBase::ECDynArray<const wchar_t *> ptrs(
+        g_floatyBatchUpdateStatsNames.size());
+    for (unsigned int i = 0; i < g_floatyBatchUpdateStatsNames.size(); ++i) {
+      ptrs[i] = g_floatyBatchUpdateStatsNames[i].c_str();
     }
-    if (!g_floatyBatchShowIDs.empty()) {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchShowIDs", 0, VecData(g_floatyBatchShowIDs), g_floatyBatchShowIDs.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsIDs", 0,
+        VecData(g_floatyBatchUpdateStatsIDs),
+        g_floatyBatchUpdateStatsIDs.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsFlags", 0,
+        g_floatyBatchUpdateStatsFlags.GetData(),
+        g_floatyBatchUpdateStatsFlags.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_StringW, "FloatyLayer.BatchUpdateStatsNames", 0,
+        ptrs.GetData(), ptrs.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsCurrentHealths", 0,
+        g_floatyBatchUpdateStatsCurrentHealths.GetData(),
+        g_floatyBatchUpdateStatsCurrentHealths.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsTotalHealths", 0,
+        g_floatyBatchUpdateStatsTotalHealths.GetData(),
+        g_floatyBatchUpdateStatsTotalHealths.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsRanks", 0,
+        g_floatyBatchUpdateStatsRanks.GetData(),
+        g_floatyBatchUpdateStatsRanks.size(), GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!g_floatyBatchUpdateIconIDs.empty()) {
+    ECBase::ECDynArray<const wchar_t *> ptrs(
+        g_floatyBatchUpdateIconNames.size());
+    for (unsigned int i = 0; i < g_floatyBatchUpdateIconNames.size(); ++i) {
+      ptrs[i] = g_floatyBatchUpdateIconNames[i].c_str();
     }
-    if (!g_floatyBatchHideIDs.empty()) {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchHideIDs", 0, VecData(g_floatyBatchHideIDs), g_floatyBatchHideIDs.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
-    }
-    if (!unk20.empty()) {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIDs", 0, VecData(unk20), unk20.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Float, "FloatyLayer.BatchUpdatePositionsScalesAlphas", 0, unk30.GetData(), unk30.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffsets", 0, VecData(unk40), unk40.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
-    }
-    if (!g_floatyBatchUpdateMessageIDs.empty()) {
-        ECBase::ECDynArray<const wchar_t*> ptrs(g_floatyBatchUpdateMessageStrings.size());
-        for (unsigned int i = 0; i < g_floatyBatchUpdateMessageStrings.size(); ++i) {
-            ptrs[i] = g_floatyBatchUpdateMessageStrings[i].c_str();
-        }
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateMessageIDs", 0, VecData(g_floatyBatchUpdateMessageIDs), g_floatyBatchUpdateMessageIDs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_StringW, "FloatyLayer.BatchUpdateMessageStrings", 0, ptrs.GetData(), ptrs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateMessageStyles", 0, g_floatyBatchUpdateMessageStyles.GetData(), g_floatyBatchUpdateMessageStyles.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateMessageColours", 0, VecData(g_floatyBatchUpdateMessageColours), g_floatyBatchUpdateMessageColours.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Float, "FloatyLayer.BatchUpdateMessageDurations", 0, g_floatyBatchUpdateMessageDurations.GetData(), g_floatyBatchUpdateMessageDurations.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
-    }
-    if (!g_floatyBatchUpdateStatsIDs.empty()) {
-        ECBase::ECDynArray<const wchar_t*> ptrs(g_floatyBatchUpdateStatsNames.size());
-        for (unsigned int i = 0; i < g_floatyBatchUpdateStatsNames.size(); ++i) {
-            ptrs[i] = g_floatyBatchUpdateStatsNames[i].c_str();
-        }
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsIDs", 0, VecData(g_floatyBatchUpdateStatsIDs), g_floatyBatchUpdateStatsIDs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsFlags", 0, g_floatyBatchUpdateStatsFlags.GetData(), g_floatyBatchUpdateStatsFlags.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_StringW, "FloatyLayer.BatchUpdateStatsNames", 0, ptrs.GetData(), ptrs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsCurrentHealths", 0, g_floatyBatchUpdateStatsCurrentHealths.GetData(), g_floatyBatchUpdateStatsCurrentHealths.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsTotalHealths", 0, g_floatyBatchUpdateStatsTotalHealths.GetData(), g_floatyBatchUpdateStatsTotalHealths.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateStatsRanks", 0, g_floatyBatchUpdateStatsRanks.GetData(), g_floatyBatchUpdateStatsRanks.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
-    }
-    if (!g_floatyBatchUpdateIconIDs.empty()) {
-        ECBase::ECDynArray<const wchar_t*> ptrs(g_floatyBatchUpdateIconNames.size());
-        for (unsigned int i = 0; i < g_floatyBatchUpdateIconNames.size(); ++i) {
-            ptrs[i] = g_floatyBatchUpdateIconNames[i].c_str();
-        }
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIconIDs", 0, VecData(g_floatyBatchUpdateIconIDs), g_floatyBatchUpdateIconIDs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_StringW, "FloatyLayer.BatchUpdateIconNames", 0, ptrs.GetData(), ptrs.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
-    }
-    if (!g_floatyBatchUpdateOffscreenIDs.empty()) {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenIDs", 0, VecData(g_floatyBatchUpdateOffscreenIDs), g_floatyBatchUpdateOffscreenIDs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenTypes", 0, VecData(g_floatyBatchUpdateOffscreenTypes), g_floatyBatchUpdateOffscreenTypes.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenXs", 0, VecData(g_floatyBatchUpdateOffscreenXs), g_floatyBatchUpdateOffscreenXs.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenYs", 0, VecData(g_floatyBatchUpdateOffscreenYs), g_floatyBatchUpdateOffscreenYs.size(), GFxMovie::SV_Sticky);
-        anyUpdates = true;
-    }
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIconIDs", 0,
+        VecData(g_floatyBatchUpdateIconIDs), g_floatyBatchUpdateIconIDs.size(),
+        GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_StringW, "FloatyLayer.BatchUpdateIconNames", 0,
+        ptrs.GetData(), ptrs.size(), GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
+  if (!g_floatyBatchUpdateOffscreenIDs.empty()) {
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenIDs", 0,
+        VecData(g_floatyBatchUpdateOffscreenIDs),
+        g_floatyBatchUpdateOffscreenIDs.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenTypes", 0,
+        VecData(g_floatyBatchUpdateOffscreenTypes),
+        g_floatyBatchUpdateOffscreenTypes.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenXs", 0,
+        VecData(g_floatyBatchUpdateOffscreenXs),
+        g_floatyBatchUpdateOffscreenXs.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(
+        GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffscreenYs", 0,
+        VecData(g_floatyBatchUpdateOffscreenYs),
+        g_floatyBatchUpdateOffscreenYs.size(), GFxMovie::SV_Sticky);
+    anyUpdates = true;
+  }
 
-    if (anyUpdates) {
-        movie->Invoke("FloatyLayer.ProcessBatchUpdates", 0, 0, 0);
-    }
+  if (anyUpdates) {
+    movie->Invoke("FloatyLayer.ProcessBatchUpdates", 0, 0, 0);
+  }
 
-    unk20.FUN_005198D0(false);
-    unk30.Clear(false);
-    unk40.Clear(false);
-    g_floatyBatchCreateIDs.FUN_005198D0(false);
-    g_floatyBatchCreateSymbolIDs.FUN_005198D0(false);
-    g_floatyBatchDestroyIDs.FUN_005198D0(false);
-    g_floatyBatchShowIDs.FUN_005198D0(false);
-    g_floatyBatchHideIDs.FUN_005198D0(false);
-    g_floatyBatchUpdateMessageIDs.FUN_005198D0(false);
-    g_floatyBatchUpdateMessageStrings.Clear(false);
-    g_floatyBatchUpdateMessageStyles.FUN_005198D0(false);
-    g_floatyBatchUpdateMessageColours.FUN_005198D0(false);
-    g_floatyBatchUpdateMessageDurations.Clear(false);
-    g_floatyBatchUpdateStatsIDs.FUN_005198D0(false);
-    g_floatyBatchUpdateStatsFlags.FUN_005198D0(false);
-    g_floatyBatchUpdateStatsNames.Clear(false);
-    g_floatyBatchUpdateStatsCurrentHealths.FUN_005198D0(false);
-    g_floatyBatchUpdateStatsTotalHealths.FUN_005198D0(false);
-    g_floatyBatchUpdateStatsRanks.FUN_005198D0(false);
-    g_floatyBatchUpdateIconIDs.FUN_005198D0(false);
-    g_floatyBatchUpdateIconNames.Clear(false);
-    g_floatyBatchUpdateOffscreenIDs.FUN_005198D0(false);
-    g_floatyBatchUpdateOffscreenTypes.Clear(false);
-    g_floatyBatchUpdateOffscreenXs.Clear(false);
-    g_floatyBatchUpdateOffscreenYs.Clear(false);
+  unk20.FUN_005198D0(false);
+  unk30.Clear(false);
+  unk40.Clear(false);
+  g_floatyBatchCreateIDs.FUN_005198D0(false);
+  g_floatyBatchCreateSymbolIDs.FUN_005198D0(false);
+  g_floatyBatchDestroyIDs.FUN_005198D0(false);
+  g_floatyBatchShowIDs.FUN_005198D0(false);
+  g_floatyBatchHideIDs.FUN_005198D0(false);
+  g_floatyBatchUpdateMessageIDs.FUN_005198D0(false);
+  g_floatyBatchUpdateMessageStrings.Clear(false);
+  g_floatyBatchUpdateMessageStyles.FUN_005198D0(false);
+  g_floatyBatchUpdateMessageColours.FUN_005198D0(false);
+  g_floatyBatchUpdateMessageDurations.Clear(false);
+  g_floatyBatchUpdateStatsIDs.FUN_005198D0(false);
+  g_floatyBatchUpdateStatsFlags.FUN_005198D0(false);
+  g_floatyBatchUpdateStatsNames.Clear(false);
+  g_floatyBatchUpdateStatsCurrentHealths.FUN_005198D0(false);
+  g_floatyBatchUpdateStatsTotalHealths.FUN_005198D0(false);
+  g_floatyBatchUpdateStatsRanks.FUN_005198D0(false);
+  g_floatyBatchUpdateIconIDs.FUN_005198D0(false);
+  g_floatyBatchUpdateIconNames.Clear(false);
+  g_floatyBatchUpdateOffscreenIDs.FUN_005198D0(false);
+  g_floatyBatchUpdateOffscreenTypes.Clear(false);
+  g_floatyBatchUpdateOffscreenXs.Clear(false);
+  g_floatyBatchUpdateOffscreenYs.Clear(false);
 }
 
 // FUNCTION: 0x0063FAF0
-int FloatyLayer::AddMessageFloaty(void* object, void* text, int style, unsigned int colour, float duration)
-{
-    if (style == 4 && HasDescriptionFloaty(static_cast<CCObject*>(object))) {
-        return -1;
-    }
-    if (CountFloatiesOfKind((unsigned int)object, 2) >= 6) {
-        return -1;
-    }
-    unsigned int id = AddFloaty(static_cast<CCObject*>(object), 2);
-    unsigned int key = id;
-    Floaty* f = floaties.FindValue(key);
-    if (f != 0) {
-        // Floaty::SetMessage occupies slot 0x14; the header omits its arguments.
-        typedef void (__thiscall *SetMessageFn)(Floaty*, ECBase::ECString*, int, unsigned int, float);
-        ((SetMessageFn)(*(void***)f)[0x14 / 4])(f, (ECBase::ECString*)text, style, colour, duration);
-    } else {
-        id = 0xffffffff;
-    }
-    return (int)id;
+int FloatyLayer::AddMessageFloaty(void *object, void *text, int style,
+                                  unsigned int colour, float duration) {
+  if (style == 4 && HasDescriptionFloaty(static_cast<CCObject *>(object))) {
+    return -1;
+  }
+  if (CountFloatiesOfKind((unsigned int)object, 2) >= 6) {
+    return -1;
+  }
+  unsigned int id = AddFloaty(static_cast<CCObject *>(object), 2);
+  unsigned int key = id;
+  Floaty *f = floaties.FindValue(key);
+  if (f != 0) {
+    // Floaty::SetMessage occupies slot 0x14; the header omits its arguments.
+    typedef void(__thiscall * SetMessageFn)(Floaty *, ECBase::ECString *, int,
+                                            unsigned int, float);
+    ((SetMessageFn)(*(void ***)f)[0x14 / 4])(f, (ECBase::ECString *)text, style,
+                                             colour, duration);
+  } else {
+    id = 0xffffffff;
+  }
+  return (int)id;
 }
 
 // FUNCTION: 0x0063FB80
-void FloatyLayer::SignalDamage(CCObject* owner)
-{
-    FloatyMap::Iterator i;
-    unsigned int id;
-    for (floaties.Begin(i); i.valid; floaties.Next(i)) {
-        if (floaties.Value(i)->unk10 == owner && floaties.Value(i)->IsKind(5)) {
-            id = floaties.Key(i);
-            if (id != 0)
-                goto found;
-            break;
-        }
+void FloatyLayer::SignalDamage(CCObject *owner) {
+  FloatyMap::Iterator i;
+  unsigned int id;
+  for (floaties.Begin(i); i.valid; floaties.Next(i)) {
+    if (floaties.Value(i)->unk10 == owner && floaties.Value(i)->IsKind(5)) {
+      id = floaties.Key(i);
+      if (id != 0)
+        goto found;
+      break;
     }
-    id = AddFloaty(owner, 5);
+  }
+  id = AddFloaty(owner, 5);
 found:
-    FloatyTree::iterator entry;
-    entry = floaties.entries.find(id);
-    Floaty* const& floaty = entry != floaties.entries.end() ? entry->second : floaties.defaultValue;
-    floaty->OnSignalDamage(owner);
+  FloatyTree::iterator entry;
+  entry = floaties.entries.find(id);
+  Floaty *const &floaty =
+      entry != floaties.entries.end() ? entry->second : floaties.defaultValue;
+  floaty->OnSignalDamage(owner);
 }
 
 // FUNCTION: 0x0063FCF0
-void FloatyLayer::ShowFloatyIcon(CCObject* owner, void* icon)
-{
-    FloatyMap::Iterator i;
-    for (floaties.Begin(i); i.valid; floaties.Next(i)) {
-        if (floaties.Value(i)->unk10 == owner && floaties.Value(i)->IsKind(3)) {
-            unsigned int id = floaties.Key(i);
-            if (id > 0)
-                RemoveFloaty(id);
-            break;
-        }
+void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon) {
+  FloatyMap::Iterator i;
+  for (floaties.Begin(i); i.valid; floaties.Next(i)) {
+    if (floaties.Value(i)->unk10 == owner && floaties.Value(i)->IsKind(3)) {
+      unsigned int id = floaties.Key(i);
+      if (id > 0)
+        RemoveFloaty(id);
+      break;
     }
-    if (!static_cast<const ECBase::ECString*>(icon)->empty()) {
-        unsigned int id = AddFloaty(owner, 3);
-        i.it = floaties.entries.find(id);
-        Floaty* const& floaty = i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
-        if (floaty != 0)
-            floaty->SetIcon(static_cast<const std::wstring*>(icon));
-    }
+  }
+  if (!static_cast<const ECBase::ECString *>(icon)->empty()) {
+    unsigned int id = AddFloaty(owner, 3);
+    i.it = floaties.entries.find(id);
+    Floaty *const &floaty =
+        i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
+    if (floaty != 0)
+      floaty->SetIcon(static_cast<const std::wstring *>(icon));
+  }
 }

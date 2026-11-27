@@ -5,14 +5,14 @@ class AbilityInstance;
 namespace Destroyer {
 struct DestroyerHelperBase {
 public:
-    virtual void Destroy() = 0;
+  virtual void Destroy() = 0;
 };
 
-template<class T>
+template <class T>
 struct DestroyerHelper : public Destroyer::DestroyerHelperBase {
 public:
-    DestroyerHelper(T* value) : instance(value) {}
-    virtual void Destroy();
-    T* instance;
+  DestroyerHelper(T *value) : instance(value) {}
+  virtual void Destroy();
+  T *instance;
 };
-}
+} // namespace Destroyer

@@ -2,25 +2,27 @@
 #include "GRefCountBase.h"
 #include <windows.h>
 #include "GFxResource.h"
-struct RefData { int unk0, unk4; LONG refs; };
+struct RefData {
+  int unk0, unk4;
+  LONG refs;
+};
 class GFxTask : public GRefCountBase<GFxTask> {
 public:
-    virtual ~GFxTask();
-    GFxTask();
-    virtual void FUN_009521F0() = 0;
-    virtual void vf08();
-    int unk10, unk14;
+  virtual ~GFxTask();
+  GFxTask();
+  virtual void FUN_009521F0() = 0;
+  virtual void vf08();
+  int unk10, unk14;
 };
 class GFxMoviePreloadTask : public GFxTask {
 public:
-    virtual ~GFxMoviePreloadTask();
-    virtual void FUN_009521F0();
-    void* unk18;
-    void* unk1C;
-    RefData* unk20;
-    RefData* unk24;
-    RefData* unk28;
-    GFxResource* unk2C;
-    LONG unk30;
+  virtual ~GFxMoviePreloadTask();
+  virtual void FUN_009521F0();
+  void *unk18;
+  void *unk1C;
+  RefData *unk20;
+  RefData *unk24;
+  RefData *unk28;
+  GFxResource *unk2C;
+  LONG unk30;
 };
-

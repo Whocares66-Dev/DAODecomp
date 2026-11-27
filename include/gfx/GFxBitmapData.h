@@ -12,42 +12,43 @@ class GASBitmapDataCtorFunction;
 class GASArrayObject;
 class GASEnvironment;
 
-class GASBitmapData : public GASObject
-{
-    GPtr<GFxImageResource> pImageRes;
+class GASBitmapData : public GASObject {
+  GPtr<GFxImageResource> pImageRes;
 
-    void commonInit (GASEnvironment* penv);
-    public:
-    GASBitmapData(GASStringContext* scArg = 0) : GASObject() { GUNUSED(scArg); }
-    GASBitmapData(GASEnvironment* penv);
+  void commonInit(GASEnvironment *penv);
 
-    ObjectType GetObjectType() const { return Object_BitmapData; }
+public:
+  GASBitmapData(GASStringContext *scArg = 0) : GASObject() { GUNUSED(scArg); }
+  GASBitmapData(GASEnvironment *penv);
 
-    void SetImage(GASEnvironment* penv, GFxImageResource* pimg);
-    GFxImageResource* GetImage() const { return pImageRes; }
+  ObjectType GetObjectType() const { return Object_BitmapData; }
 
-    bool SetMember(GASEnvironment* penv, const GASString& name, const GASValue& val,
-    const GASPropFlags& flags = GASPropFlags());
-    bool GetMember(GASEnvironment* penv, const GASString& name, GASValue* val);
+  void SetImage(GASEnvironment *penv, GFxImageResource *pimg);
+  GFxImageResource *GetImage() const { return pImageRes; }
 
-    static GASBitmapData* LoadBitmap(GASEnvironment* penv, const GFxString& linkageId);
+  bool SetMember(GASEnvironment *penv, const GASString &name,
+                 const GASValue &val,
+                 const GASPropFlags &flags = GASPropFlags());
+  bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
+
+  static GASBitmapData *LoadBitmap(GASEnvironment *penv,
+                                   const GFxString &linkageId);
 };
 
-class GASBitmapDataProto : public GASPrototype<GASBitmapData>
-{
-    public:
-    GASBitmapDataProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
-
+class GASBitmapDataProto : public GASPrototype<GASBitmapData> {
+public:
+  GASBitmapDataProto(GASStringContext *psc, GASObject *pprototype,
+                     const GASFunctionRef &constructor);
 };
 
-class GASBitmapDataCtorFunction : public GASCFunctionObject
-{
-    static const GASNameFunction StaticFunctionTable[];
-    public:
-    GASBitmapDataCtorFunction (GASStringContext *psc);
+class GASBitmapDataCtorFunction : public GASCFunctionObject {
+  static const GASNameFunction StaticFunctionTable[];
 
-    static void GlobalCtor(const GASFnCall& fn);
-    static void LoadBitmap(const GASFnCall& fn);
+public:
+  GASBitmapDataCtorFunction(GASStringContext *psc);
+
+  static void GlobalCtor(const GASFnCall &fn);
+  static void LoadBitmap(const GASFnCall &fn);
 };
 
 #endif

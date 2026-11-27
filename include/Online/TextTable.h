@@ -7,16 +7,22 @@ namespace Online {
 // 0x2C bytes: proven by ctors 0x00488930 / 0x0048E7D0 and dtor 0x00843F00.
 class TextTable {
 public:
-    TextTable(ECBase::ECString s);         // ctor (named TextTable_name in address library)
-    TextTable(const TextTable& other);     // 0x0048E7D0
-    ~TextTable();                          // out-of-line dtor (named std::_Tree<Elem>::~_Tree in address library)
+  TextTable(
+      ECBase::ECString s); // ctor (named TextTable_name in address library)
+  TextTable(const TextTable &other); // 0x0048E7D0
+  ~TextTable(); // out-of-line dtor (named std::_Tree<Elem>::~_Tree in address
+                // library)
 
-    std::map<unsigned int, ECBase::ECString> entries;  // +0x00
-    unsigned int unk0C;                                // +0x0C
-    ECBase::ECString text;                             // +0x10
+  std::map<unsigned int, ECBase::ECString> entries; // +0x00
+  unsigned int unk0C;                               // +0x0C
+  ECBase::ECString text;                            // +0x10
 };
-}
+} // namespace Online
 
-typedef char Online_TextTable_off_unk0C[offsetof(Online::TextTable, unk0C) == 0x0C ? 1 : -1];
-typedef char Online_TextTable_off_text[offsetof(Online::TextTable, text) == 0x10 ? 1 : -1];
+typedef char
+    Online_TextTable_off_unk0C[offsetof(Online::TextTable, unk0C) == 0x0C ? 1
+                                                                          : -1];
+typedef char Online_TextTable_off_text[offsetof(Online::TextTable, text) == 0x10
+                                           ? 1
+                                           : -1];
 typedef char Online_TextTable_size[sizeof(Online::TextTable) == 0x2C ? 1 : -1];

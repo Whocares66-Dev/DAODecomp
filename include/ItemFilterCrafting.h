@@ -4,6 +4,6 @@
 
 class ItemFilterCrafting : public ItemFilter {
 public:
-    ItemFilterCrafting();
-    virtual bool Accept(void* item);
+  ItemFilterCrafting();
+  virtual bool Accept(void *item);
 };

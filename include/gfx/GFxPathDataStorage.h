@@ -4,50 +4,44 @@
 #include "gfx/GTypes.h"
 #include "gfx/GContainers.h"
 
-template<class ContainerType>
-class GFxPathDataEncoder
-{
+template <class ContainerType> class GFxPathDataEncoder {
 public:
-    ContainerType* Data;
+  ContainerType *Data;
 
-    GFxPathDataEncoder(ContainerType& data) : Data(&data) {}
-    GFxPathDataEncoder() : Data(0) {}
+  GFxPathDataEncoder(ContainerType &data) : Data(&data) {}
+  GFxPathDataEncoder() : Data(0) {}
 
-    UInt GetSize() const { return Data->size(); }
-    void CutAt(UInt pos) { Data->cutAt(pos); }
+  UInt GetSize() const { return Data->size(); }
+  void CutAt(UInt pos) { Data->cutAt(pos); }
 
-    UInt WriteUInt15(UInt v);
-    UInt WriteUInt30(UInt v);
-    UInt WriteSInt30(SInt v);
-    UInt WriteHLine(SInt x);
-    UInt WriteVLine(SInt y);
-    UInt WriteLine(SInt x, SInt y);
-    UInt WriteQuad(SInt cx, SInt cy, SInt ax, SInt ay);
-    void UpdateUInt32Fixlen(UInt pos, UInt32 v);
+  UInt WriteUInt15(UInt v);
+  UInt WriteUInt30(UInt v);
+  UInt WriteSInt30(SInt v);
+  UInt WriteHLine(SInt x);
+  UInt WriteVLine(SInt y);
+  UInt WriteLine(SInt x, SInt y);
+  UInt WriteQuad(SInt cx, SInt cy, SInt ax, SInt ay);
+  void UpdateUInt32Fixlen(UInt pos, UInt32 v);
 };
 
-template<class ContainerType>
-class GFxPathDataDecoder
-{
+template <class ContainerType> class GFxPathDataDecoder {
 public:
-    const ContainerType* Data;
+  const ContainerType *Data;
 
-    UInt ReadUInt32fixlen(UInt pos) const;              // 0x0095DDF0 (paged)
-    UInt ReadSInt15(UInt pos, SInt* value) const;      // 0x0095DE70 (paged)
-    UInt ReadUInt15(UInt pos, UInt* value) const;      // 0x0095E1D0 (paged)
-    UInt ReadRawEdge(UInt pos, UByte* bytes) const;   // 0x0095E230 (paged)
-    UInt ReadEdge(UInt pos, SInt* edge) const;        // 0x0095F3D0 (paged)
-    UInt ReadUInt30(UInt pos, UInt* v) const;
+  UInt ReadUInt32fixlen(UInt pos) const;          // 0x0095DDF0 (paged)
+  UInt ReadSInt15(UInt pos, SInt *value) const;   // 0x0095DE70 (paged)
+  UInt ReadUInt15(UInt pos, UInt *value) const;   // 0x0095E1D0 (paged)
+  UInt ReadRawEdge(UInt pos, UByte *bytes) const; // 0x0095E230 (paged)
+  UInt ReadEdge(UInt pos, SInt *edge) const;      // 0x0095F3D0 (paged)
+  UInt ReadUInt30(UInt pos, UInt *v) const;
 
-    UInt ReadUInt16fixlen(UInt pos) const
-    {
-        return (*Data)[pos] | ((*Data)[pos + 1] << 8);
-    }
+  UInt ReadUInt16fixlen(UInt pos) const {
+    return (*Data)[pos] | ((*Data)[pos + 1] << 8);
+  }
 
-    SInt ReadSInt16fixlen(UInt pos) const
-    {
-        return SInt16(ReadUInt16fixlen(pos));
-    }
+  SInt ReadSInt16fixlen(UInt pos) const {
+    return SInt16(ReadUInt16fixlen(pos));
+  }
 };
 
 #endif

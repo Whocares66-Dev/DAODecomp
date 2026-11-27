@@ -8,10 +8,21 @@
 #include "ECBase/ECDynArray.h"
 #include "Alert.h"
 
-// The alert records: blocks of 0x180-byte Alerts (items), the records handed out (freeList, the first count in use),
-// guarded by a mutex; both are ECDynArrays (the constructor 0x00629430 builds them with the count constructor).
+// The alert records: blocks of 0x180-byte Alerts (items), the records handed
+// out (freeList, the first count in use), guarded by a mutex; both are
+// ECDynArrays (the constructor 0x00629430 builds them with the count
+// constructor).
 class AlertPool {
 public:
- ECBase::ECDynArray<void*> items; ECBase::ECDynArray<Alert*> freeList; unsigned int count; Multithreading::Mutex mutex;
- void Release(void**); ~AlertPool(); void ReleaseAll(); bool Grow(unsigned int); Alert* Acquire(); AlertPool(unsigned int); Alert* NewAlert();
+  ECBase::ECDynArray<void *> items;
+  ECBase::ECDynArray<Alert *> freeList;
+  unsigned int count;
+  Multithreading::Mutex mutex;
+  void Release(void **);
+  ~AlertPool();
+  void ReleaseAll();
+  bool Grow(unsigned int);
+  Alert *Acquire();
+  AlertPool(unsigned int);
+  Alert *NewAlert();
 };

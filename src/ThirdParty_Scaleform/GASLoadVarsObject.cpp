@@ -4,25 +4,23 @@
 
 // FUNCTION: 0x008CFFF0 GASLoadVarsObject::GetObjectType
 #pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASLoadVarsObjectGetObjectType(const GASLoadVarsObject* object)
-{
-    return object->GASLoadVarsObject::GetObjectType();
+GASObjectInterface::ObjectType
+EmitGASLoadVarsObjectGetObjectType(const GASLoadVarsObject *object) {
+  return object->GASLoadVarsObject::GetObjectType();
 }
 #pragma inline_depth()
 
-
 // FUNCTION: 0x009BC210
-bool GASLoadVarsObject::SetMember(GASEnvironment* env, const GASString& name, const GASValue& value, const GASPropFlags&)
-{
-    GASObject::SetMemberFlags(env->GetSC(), name, 0);
-    return GASObject::SetMember(env, name, value, GASPropFlags(0));
+bool GASLoadVarsObject::SetMember(GASEnvironment *env, const GASString &name,
+                                  const GASValue &value, const GASPropFlags &) {
+  GASObject::SetMemberFlags(env->GetSC(), name, 0);
+  return GASObject::SetMember(env, name, value, GASPropFlags(0));
 }
 
 // FUNCTION: 0x009BCB80
-void GASLoadVarsObject::NotifyOnData(GASEnvironment* penv, GASString& source)
-{
-    penv->Push(source);
-    GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onData"),
-                                       1, penv->GetTopIndex());
-    penv->Drop1();
+void GASLoadVarsObject::NotifyOnData(GASEnvironment *penv, GASString &source) {
+  penv->Push(source);
+  GASAsBroadcaster::BroadcastMessage(
+      penv, this, penv->CreateConstString("onData"), 1, penv->GetTopIndex());
+  penv->Drop1();
 }

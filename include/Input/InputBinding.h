@@ -3,17 +3,17 @@
 
 class InputBinding {
 public:
-    InputBinding();
-    InputBinding(int key);
-    InputBinding(int key1, int key2);
+  InputBinding();
+  InputBinding(int key);
+  InputBinding(int key1, int key2);
 
-    int* FirstKey(int* out);
-    int* SecondKey(int* out);
+  int *FirstKey(int *out);
+  int *SecondKey(int *out);
 
-    int unk0;
-    int unk4;
-    unsigned char unk8;
-    unsigned char unk9;
+  int unk0;
+  int unk4;
+  unsigned char unk8;
+  unsigned char unk9;
 };
 
 #endif

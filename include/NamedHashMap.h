@@ -1,22 +1,25 @@
 #pragma once
-// NamedHashMap: CCArea::creaturePools (StringMap<ECDynArray<unsigned int>*, ECString>, sizeof 0x48).
+// NamedHashMap: CCArea::creaturePools (StringMap<ECDynArray<unsigned int>*,
+// ECString>, sizeof 0x48).
 #include <stddef.h>
 #include "StringMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 
-template<class K, class V>
-class DefaultHashMap : public StringMap<V, K> {
+template <class K, class V> class DefaultHashMap : public StringMap<V, K> {
 public:
-    DefaultHashMap(V defaultValue = V()) : StringMap<V, K>(defaultValue) {}
-    ~DefaultHashMap();
+  DefaultHashMap(V defaultValue = V()) : StringMap<V, K>(defaultValue) {}
+  ~DefaultHashMap();
 };
 
-class NamedHashMap : public DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int>*> {
+class NamedHashMap : public DefaultHashMap<ECBase::ECString,
+                                           ECBase::ECDynArray<unsigned int> *> {
 public:
-    typedef DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int>*> Base;
-    NamedHashMap(ECBase::ECDynArray<unsigned int>* defaultValue = 0) : Base(defaultValue) {}
-    NamedHashMap(const NamedHashMap& source);  // 0x0068A5B0
-    void ClearAndDeleteValues();  // 0x00687F20
+  typedef DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>
+      Base;
+  NamedHashMap(ECBase::ECDynArray<unsigned int> *defaultValue = 0)
+      : Base(defaultValue) {}
+  NamedHashMap(const NamedHashMap &source); // 0x0068A5B0
+  void ClearAndDeleteValues();              // 0x00687F20
 };
 typedef char NamedHashMap_size[sizeof(NamedHashMap) == 0x48 ? 1 : -1];

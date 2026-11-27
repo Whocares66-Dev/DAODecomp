@@ -1,31 +1,37 @@
 #pragma once
-// GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>: the ribbon emitter, a ObjectNodeEmitterSprite<T> with four more
-// members at +0x520 (sizeof 0x530). Vftables (SpriteParticle): 0x00AFADAC, the secondary tables 0x00AFAD8C/AD78/AD6C
-// and 0x00AFACDC; (PhysicsSpriteParticle): 0x00AFAF3C, ...
+// GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>: the ribbon emitter, a
+// ObjectNodeEmitterSprite<T> with four more members at +0x520 (sizeof 0x530).
+// Vftables (SpriteParticle): 0x00AFADAC, the secondary tables
+// 0x00AFAD8C/AD78/AD6C and 0x00AFACDC; (PhysicsSpriteParticle): 0x00AFAF3C, ...
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 
 namespace GraphicsStructures {
-extern unsigned int ParticleRandomSeedRibbon;  // 0x00C32234, the ribbon's random seed
-template<class T>
+extern unsigned int
+    ParticleRandomSeedRibbon; // 0x00C32234, the ribbon's random seed
+template <class T>
 class ObjectNodeEmitterSpriteLinked : public ObjectNodeEmitterSprite<T> {
 public:
-    ObjectNodeEmitterSpriteLinked(Object* owner, ObjectNodeBlueprint* blueprint);  // 0x00586090 / 0x00585830
-    virtual ~ObjectNodeEmitterSpriteLinked();                                      // 0x005848A0 / 0x005846E0
-    virtual void GetMemoryFootprint(int* a, int* b);                               // 0x00584860
-    virtual void Render(void* context);                                            // 0x00584790
-    virtual void UnregisterPhysics(void* physicsWorld);                            // 0x00584D40
-    virtual void SpawnParticle(void* position, void* direction, void* updateContext, bool directionGiven);  // 0x00584A90
-    virtual unsigned GetParticleCount();                                           // 0x00584760
-    virtual void UpdateParticles(void* updateContext, float dt);                   // 0x00584FC0
-    virtual void Clear();                                                          // 0x00584DB0
-    virtual bool CreateDrawBatch(void* vertexDeclaration);                         // 0x005861A0
-    virtual void Fill();                                                           // 0x005850E0
-    virtual void RemoveOldestParticle(unsigned int index);                         // 0x00584F80
-    unsigned int NextRingIndex(unsigned int index);                                // 0x00584920 (both instances share it)
+  ObjectNodeEmitterSpriteLinked(
+      Object *owner, ObjectNodeBlueprint *blueprint); // 0x00586090 / 0x00585830
+  virtual ~ObjectNodeEmitterSpriteLinked();           // 0x005848A0 / 0x005846E0
+  virtual void GetMemoryFootprint(int *a, int *b);    // 0x00584860
+  virtual void Render(void *context);                 // 0x00584790
+  virtual void UnregisterPhysics(void *physicsWorld); // 0x00584D40
+  virtual void SpawnParticle(void *position, void *direction,
+                             void *updateContext,
+                             bool directionGiven);             // 0x00584A90
+  virtual unsigned GetParticleCount();                         // 0x00584760
+  virtual void UpdateParticles(void *updateContext, float dt); // 0x00584FC0
+  virtual void Clear();                                        // 0x00584DB0
+  virtual bool CreateDrawBatch(void *vertexDeclaration);       // 0x005861A0
+  virtual void Fill();                                         // 0x005850E0
+  virtual void RemoveOldestParticle(unsigned int index);       // 0x00584F80
+  unsigned int
+  NextRingIndex(unsigned int index); // 0x00584920 (both instances share it)
 
-    unsigned int unk520;  // +0x520
-    unsigned int unk524;  // +0x524
-    unsigned int unk528;  // +0x528
-    float unk52C;         // +0x52C
+  unsigned int unk520; // +0x520
+  unsigned int unk524; // +0x524
+  unsigned int unk528; // +0x528
+  float unk52C;        // +0x52C
 };
-}
+} // namespace GraphicsStructures

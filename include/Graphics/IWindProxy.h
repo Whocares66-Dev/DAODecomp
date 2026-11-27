@@ -1,12 +1,13 @@
 #pragma once
 
 namespace Graphics {
-// The wind proxy interface: vftable 0x00AF6ED4 (RTTI .?AVIWindProxy@Graphics@@), implemented by
+// The wind proxy interface: vftable 0x00AF6ED4 (RTTI
+// .?AVIWindProxy@Graphics@@), implemented by
 // GraphicsStructures::SpeedTreeWorld::WindProxy (vftable 0x00AF7084).
 class IWindProxy {
 public:
-    virtual ~IWindProxy() {}
-    virtual void SetPosition(void* position) = 0;
-    virtual void vf08() = 0;
+  virtual ~IWindProxy() {}
+  virtual void SetPosition(void *position) = 0;
+  virtual void vf08() = 0;
 };
-}
+} // namespace Graphics

@@ -8,159 +8,167 @@ int __cdecl rand();
 
 #include <string.h>
 
-static __forceinline void Accumulate(float* dest, double value)
-{
-    value += *dest;
-    *dest = static_cast<float>(value);
+static __forceinline void Accumulate(float *dest, double value) {
+  value += *dest;
+  *dest = static_cast<float>(value);
 }
 
 // FUNCTION: 0x00A3C030
-void __cdecl CutsceneShake_FillRandom(float* out, int count)
-{
-    int i = 0;
-    if (0 < count) {
-        do {
-            int r = rand();
-            int next = i + 1;
-            out[i] = (float)((double)r / 16383.5 - 1.0);
-            i = next;
-        } while (i < count);
-    }
+void __cdecl CutsceneShake_FillRandom(float *out, int count) {
+  int i = 0;
+  if (0 < count) {
+    do {
+      int r = rand();
+      int next = i + 1;
+      out[i] = (float)((double)r / 16383.5 - 1.0);
+      i = next;
+    } while (i < count);
+  }
 }
 
 // From src/Conversation/0x00A3C0C0_CutsceneShake_CosineInterpolate.cpp
 // Candidate for 0x00A3C0C0 CutsceneShake_CosineInterpolate.
 
 // FUNCTION: 0x00A3C0C0
-float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
-{
-    x = (float)cos((float)(x * 3.1415927410125732));
-    double f = (1.0 - x) * 0.5;
-    return (float)(f * b + a * (1.0 - f));
+float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x) {
+  x = (float)cos((float)(x * 3.1415927410125732));
+  double f = (1.0 - x) * 0.5;
+  return (float)(f * b + a * (1.0 - f));
 }
 
 // From src/Conversation/0x00A3C110_CutsceneShake_GaussianSmooth.cpp
 // FUNCTION: 0x00A3C110
-void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float* noise, float* out)
-{
-    int i = 0;
-    float fw = (float)((double)width * 0.009999999776482582);
-    if (count > 0) {
-        int n = width;
-        n += width;
-        float fn = (float)(width + width);
+void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise,
+                                          float *out) {
+  int i = 0;
+  float fw = (float)((double)width * 0.009999999776482582);
+  if (count > 0) {
+    int n = width;
+    n += width;
+    float fn = (float)(width + width);
+    do {
+      float sum = 0.0f;
+      int j = i;
+      if (j < n) {
+        int k = width;
         do {
-            float sum = 0.0f;
-            int j = i;
-            if (j < n) {
-                int k = width;
-                do {
-                    float t = (float)((double)k * 0.009999999776482582);
-                    t = t / fw;
-                    t = -(t * t);
-                    float e = (float)exp((double)t);
-                    sum = e * noise[j] + sum;
-                    --k;
-                    ++j;
-                } while (j < n);
-            }
-            out[i] = sum / fn;
-            ++i;
-            ++n;
-        } while (i < count);
-    }
+          float t = (float)((double)k * 0.009999999776482582);
+          t = t / fw;
+          t = -(t * t);
+          float e = (float)exp((double)t);
+          sum = e * noise[j] + sum;
+          --k;
+          ++j;
+        } while (j < n);
+      }
+      out[i] = sum / fn;
+      ++i;
+      ++n;
+    } while (i < count);
+  }
 }
 
 // From src/Conversation/0x00A3C530_CutsceneShake_MakeNoise.cpp
-void CutsceneShake_FillRandom(float*, int);
-void CutsceneShake_GaussianSmooth(int, int, float*, float*);
-void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float*, int);
+void CutsceneShake_FillRandom(float *, int);
+void CutsceneShake_GaussianSmooth(int, int, float *, float *);
+void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float,
+                                   float *, int);
 
 // FUNCTION: 0x00A3C1E0
-void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, bool correlated, float persistence, int octaves, float duration, float* table, int count)
-{
-    srand(seed);
-    int* seeds = new int[octaves + 1];
-    for (int i = 0; i <= octaves; ++i) seeds[i] = rand();
-    memset(table, 0, count * sizeof(float));
-    for (int k = 0; k <= octaves; ++k) {
-        srand(seeds[k]);
-        float freq = frequency * (float)pow(2.0, k);
-        float amp = (float)pow(persistence, k);
-        float step = 1.0f / freq;
-        int n = (int)(duration / step) + 2;
-        float* out = new float[n];
-        CutsceneShake_FillRandom(out, n);
-        if (correlated) {
-            float* copy = new float[n];
-            memcpy(copy, out, n * sizeof(float));
-            for (int j = 1; j < n - 1; ++j) {
-                const double right = copy[j + 1] * 0.25;
-                const double middle = copy[j] * 0.5;
-                const double left = copy[j - 1] * 0.25;
-                out[j] = left + middle + right;
-            }
-            out[0] = copy[0] * 0.75 + copy[1] * 0.25;
-            out[n - 1] = copy[n - 2] * 0.25 + copy[n - 1] * 0.75;
-            delete[] copy;
-        }
-        for (int j = 0; j < count; ++j) {
-            float t = (float)(j * 0.009999999776482582);
-            int idx = (int)(t / step);
-            volatile float value = amp * CutsceneShake_CosineInterpolate(out[idx], out[idx + 1], (t - idx * step) / step);
-            Accumulate(table + j, value);
-        }
-        delete[] out;
+void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency,
+                                           bool correlated, float persistence,
+                                           int octaves, float duration,
+                                           float *table, int count) {
+  srand(seed);
+  int *seeds = new int[octaves + 1];
+  for (int i = 0; i <= octaves; ++i)
+    seeds[i] = rand();
+  memset(table, 0, count * sizeof(float));
+  for (int k = 0; k <= octaves; ++k) {
+    srand(seeds[k]);
+    float freq = frequency * (float)pow(2.0, k);
+    float amp = (float)pow(persistence, k);
+    float step = 1.0f / freq;
+    int n = (int)(duration / step) + 2;
+    float *out = new float[n];
+    CutsceneShake_FillRandom(out, n);
+    if (correlated) {
+      float *copy = new float[n];
+      memcpy(copy, out, n * sizeof(float));
+      for (int j = 1; j < n - 1; ++j) {
+        const double right = copy[j + 1] * 0.25;
+        const double middle = copy[j] * 0.5;
+        const double left = copy[j - 1] * 0.25;
+        out[j] = left + middle + right;
+      }
+      out[0] = copy[0] * 0.75 + copy[1] * 0.25;
+      out[n - 1] = copy[n - 2] * 0.25 + copy[n - 1] * 0.75;
+      delete[] copy;
     }
-    delete[] seeds;
+    for (int j = 0; j < count; ++j) {
+      float t = (float)(j * 0.009999999776482582);
+      int idx = (int)(t / step);
+      volatile float value =
+          amp * CutsceneShake_CosineInterpolate(out[idx], out[idx + 1],
+                                                (t - idx * step) / step);
+      Accumulate(table + j, value);
+    }
+    delete[] out;
+  }
+  delete[] seeds;
 }
 
 // FUNCTION: 0x00A3C530
-void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,
-    bool correlated, float roughness, float rampIn, float rampOut, float** table, unsigned int* count)
-{
-    float duration = stop - start;
-    int n = 1 - (int)(duration / -0.009999999776482582);
-    float* out = new float[n];
-    switch (noiseType) {
-    case 0:
-        srand(seed);
-        if (!correlated)
-            CutsceneShake_FillRandom(out, n);
-        else {
-            int width = (int)(1.0 / (frequency * 0.009999999776482582));
-            if (width <= 1)
-                width = 1;
-            int total = n + width * 2;
-            float* noise = new float[total];
-            CutsceneShake_FillRandom(noise, total);
-            CutsceneShake_GaussianSmooth(n, width, noise, out);
-            delete[] noise;
-        }
-        break;
-    case 1:
-        CutsceneShake_MakeOctaveNoise(seed, frequency, correlated, 0.0f, 0, duration, out, n);
-        break;
-    case 2:
-        float a = (float)(1.0 / (frequency * 0.009999999776482582));
-        float b = (float)log(a);
-        float c = (float)log(2.0);
-        int octaves = (int)(b / c) + 1;
-        if (octaves >= 100)
-            octaves = 100;
-        else if (octaves <= 3)
-            octaves = 3;
-        CutsceneShake_MakeOctaveNoise(seed, frequency, correlated, roughness, octaves, duration, out, n);
-        break;
+void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed,
+                             float frequency, int noiseType, bool correlated,
+                             float roughness, float rampIn, float rampOut,
+                             float **table, unsigned int *count) {
+  float duration = stop - start;
+  int n = 1 - (int)(duration / -0.009999999776482582);
+  float *out = new float[n];
+  switch (noiseType) {
+  case 0:
+    srand(seed);
+    if (!correlated)
+      CutsceneShake_FillRandom(out, n);
+    else {
+      int width = (int)(1.0 / (frequency * 0.009999999776482582));
+      if (width <= 1)
+        width = 1;
+      int total = n + width * 2;
+      float *noise = new float[total];
+      CutsceneShake_FillRandom(noise, total);
+      CutsceneShake_GaussianSmooth(n, width, noise, out);
+      delete[] noise;
     }
-    if (rampIn > 0.001) {
-        for (int i = 0; i < n && i * 0.009999999776482582 < rampIn; ++i)
-            out[i] *= (float)((float)(i * 0.009999999776482582) / rampIn);
-    }
-    if (rampOut > 0.001) {
-        for (int i = n - 1; i >= 0 && i * 0.009999999776482582 > duration - rampOut; --i)
-            out[i] *= (float)((duration - (float)(i * 0.009999999776482582)) / rampOut);
-    }
-    *count = n;
-    *table = out;
+    break;
+  case 1:
+    CutsceneShake_MakeOctaveNoise(seed, frequency, correlated, 0.0f, 0,
+                                  duration, out, n);
+    break;
+  case 2:
+    float a = (float)(1.0 / (frequency * 0.009999999776482582));
+    float b = (float)log(a);
+    float c = (float)log(2.0);
+    int octaves = (int)(b / c) + 1;
+    if (octaves >= 100)
+      octaves = 100;
+    else if (octaves <= 3)
+      octaves = 3;
+    CutsceneShake_MakeOctaveNoise(seed, frequency, correlated, roughness,
+                                  octaves, duration, out, n);
+    break;
+  }
+  if (rampIn > 0.001) {
+    for (int i = 0; i < n && i * 0.009999999776482582 < rampIn; ++i)
+      out[i] *= (float)((float)(i * 0.009999999776482582) / rampIn);
+  }
+  if (rampOut > 0.001) {
+    for (int i = n - 1; i >= 0 && i * 0.009999999776482582 > duration - rampOut;
+         --i)
+      out[i] *=
+          (float)((duration - (float)(i * 0.009999999776482582)) / rampOut);
+  }
+  *count = n;
+  *table = out;
 }

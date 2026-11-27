@@ -15,12 +15,12 @@
 
 class AttackRecordList {
 public:
-    AttackRecordList();
-    ~AttackRecordList();
-    AttackRecord* Get(unsigned int index);
-    CastRecord* GetCastRecord();  // 0x006972A0
-    FixedArray<AttackRecord*> hands;
-    CastRecord* castRecord;
+  AttackRecordList();
+  ~AttackRecordList();
+  AttackRecord *Get(unsigned int index);
+  CastRecord *GetCastRecord(); // 0x006972A0
+  FixedArray<AttackRecord *> hands;
+  CastRecord *castRecord;
 };
 
 #pragma pop_macro("CastRecord")

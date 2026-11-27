@@ -3,6 +3,6 @@
 #include <windows.h>
 
 struct lgLcdSoftbuttonsChangedContext {
-    DWORD (WINAPI *softbuttonsChangedCallback)(int, DWORD, void*);
-    void* softbuttonsChangedContext;
+  DWORD(WINAPI *softbuttonsChangedCallback)(int, DWORD, void *);
+  void *softbuttonsChangedContext;
 };

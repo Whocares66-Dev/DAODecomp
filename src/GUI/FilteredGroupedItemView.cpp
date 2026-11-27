@@ -5,178 +5,169 @@
 #include <new>
 
 typedef FilteredGroupedItemView::Entry ItemViewEntry;
-typedef Map<int, ItemFilter*>::Tree FilterEntries;
+typedef Map<int, ItemFilter *>::Tree FilterEntries;
 typedef FilterEntries::_Mybase FilterTree;
 
-template<> ECBase::ECDynArray<ItemViewEntry>::ECDynArray(const ECBase::ECDynArray<ItemViewEntry>&);
-template<> std::vector<ItemViewEntry>::~vector();
-template<> ItemFilter*& FilterEntries::operator[](const int&);
-template<> void FilterTree::clear();
-template<> FilterTree::iterator FilterTree::erase(FilterTree::iterator, FilterTree::iterator);
+template <>
+ECBase::ECDynArray<ItemViewEntry>::ECDynArray(
+    const ECBase::ECDynArray<ItemViewEntry> &);
+template <> std::vector<ItemViewEntry>::~vector();
+template <> ItemFilter *&FilterEntries::operator[](const int &);
+template <> void FilterTree::clear();
+template <>
+FilterTree::iterator FilterTree::erase(FilterTree::iterator,
+                                       FilterTree::iterator);
 
-Messages::ClassInfo FilteredGroupedItemView::s_classInfo = { -1, 0 };
+Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
-static __forceinline void RegisterEntryMember(FilteredGroupedItemView::MemberTable* table,
-    const ECBase::ECString& name, SmartData::IAttribute* member)
-{
-    unsigned int key = Crc32Wide(name.c_str(), name.size());
-    table->AddMember(key, member);
-    table->SetMemberName(const_cast<ECBase::ECString*>(&name), key);
+static __forceinline void
+RegisterEntryMember(FilteredGroupedItemView::MemberTable *table,
+                    const ECBase::ECString &name,
+                    SmartData::IAttribute *member) {
+  unsigned int key = Crc32Wide(name.c_str(), name.size());
+  table->AddMember(key, member);
+  table->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
 }
 
 // FUNCTION: 0x007F8410
-bool FilteredGroupedItemView::EntryOrder::operator()(Entry& a, Entry& b) const
-{
-    bool result = true;
-    unsigned int idA = a.item.Get();
-    CCItem* itemA = g_clientExoApp->GetItemById(idA);
-    unsigned int idB = b.item.Get();
-    CCItem* itemB = g_clientExoApp->GetItemById(idB);
-    if (itemA != 0 && itemB != 0) {
-        int groupA = itemA->invSubgroup;
-        int groupB = itemB->invSubgroup;
-        if (groupA == groupB) {
-            int costB = itemB->cost.Get();
-            int costA = itemA->cost.Get();
-            if (costA < costB) {
-                result = false;
-            }
-        } else if (groupA < groupB) {
-            if (groupA == 0) {
-                result = false;
-            }
-        } else if (groupB != 0) {
-            result = false;
-        }
+bool FilteredGroupedItemView::EntryOrder::operator()(Entry &a, Entry &b) const {
+  bool result = true;
+  unsigned int idA = a.item.Get();
+  CCItem *itemA = g_clientExoApp->GetItemById(idA);
+  unsigned int idB = b.item.Get();
+  CCItem *itemB = g_clientExoApp->GetItemById(idB);
+  if (itemA != 0 && itemB != 0) {
+    int groupA = itemA->invSubgroup;
+    int groupB = itemB->invSubgroup;
+    if (groupA == groupB) {
+      int costB = itemB->cost.Get();
+      int costA = itemA->cost.Get();
+      if (costA < costB) {
+        result = false;
+      }
+    } else if (groupA < groupB) {
+      if (groupA == 0) {
+        result = false;
+      }
+    } else if (groupB != 0) {
+      result = false;
     }
-    return result;
+  }
+  return result;
 }
 
 // FUNCTION: 0x007F84A0
 FilteredGroupedItemView::Entry::Entry()
-    : item(0xffffffff), groupSize(0), unk78(0)
-{
-}
+    : item(0xffffffff), groupSize(0), unk78(0) {}
 
 // FUNCTION: 0x007F8540 FilteredGroupedItemView::Entry::~Entry
-void EmitFilteredGroupedItemViewEntryDestructor(ItemViewEntry* entry)
-{
-    entry->FilteredGroupedItemView::Entry::~Entry();
+void EmitFilteredGroupedItemViewEntryDestructor(ItemViewEntry *entry) {
+  entry->FilteredGroupedItemView::Entry::~Entry();
 }
 
 // FUNCTION: 0x007F85C0
-FilteredGroupedItemView::MemberTable* FilteredGroupedItemView::GetEntry(unsigned int index)
-{
-    return &entries[index];
+FilteredGroupedItemView::MemberTable *
+FilteredGroupedItemView::GetEntry(unsigned int index) {
+  return &entries[index];
 }
 
 // FUNCTION: 0x007F8640
-FilteredGroupedItemView::Entry::Entry(const Entry& other)
-    : item(other.item), groupSize(other.groupSize), unk78(other.unk78)
-{
-    RegisterEntryMember(this, L"Item", &item);
-    RegisterEntryMember(this, L"GroupSize", &groupSize);
-    RegisterEntryMember(this, L"AbilityInstance", &unk78);
+FilteredGroupedItemView::Entry::Entry(const Entry &other)
+    : item(other.item), groupSize(other.groupSize), unk78(other.unk78) {
+  RegisterEntryMember(this, L"Item", &item);
+  RegisterEntryMember(this, L"GroupSize", &groupSize);
+  RegisterEntryMember(this, L"AbilityInstance", &unk78);
 }
 
-static __forceinline AbilityInstance* const& EmptyAbility(unsigned int& itemId)
-{
-    // VC8 reuses the item argument's stack slot for the null ability reference.
-    itemId = 0;
-    return reinterpret_cast<AbilityInstance* const&>(itemId);
+static __forceinline AbilityInstance *const &
+EmptyAbility(unsigned int &itemId) {
+  // VC8 reuses the item argument's stack slot for the null ability reference.
+  itemId = 0;
+  return reinterpret_cast<AbilityInstance *const &>(itemId);
 }
 
 // FUNCTION: 0x007F8800
 FilteredGroupedItemView::Entry::Entry(unsigned int item, int groupSize)
-    : item(item), groupSize(groupSize), unk78(EmptyAbility(item))
-{
-    RegisterEntryMember(this, L"Item", &this->item);
-    RegisterEntryMember(this, L"GroupSize", &this->groupSize);
-    RegisterEntryMember(this, L"AbilityInstance", &unk78);
+    : item(item), groupSize(groupSize), unk78(EmptyAbility(item)) {
+  RegisterEntryMember(this, L"Item", &this->item);
+  RegisterEntryMember(this, L"GroupSize", &this->groupSize);
+  RegisterEntryMember(this, L"AbilityInstance", &unk78);
 }
 
 // FUNCTION: 0x007F89C0
-int FilteredGroupedItemView::GetEntryCount()
-{
-    const Entry* first = entries.RawFirst();
-    if (first == 0) {
-        return 0;
-    }
-    return entries.RawLast() - first;
+int FilteredGroupedItemView::GetEntryCount() {
+  const Entry *first = entries.RawFirst();
+  if (first == 0) {
+    return 0;
+  }
+  return entries.RawLast() - first;
 }
 
 // FUNCTION: 0x007F89E0
-FilteredGroupedItemView::Entry& FilteredGroupedItemView::Entry::operator=(const Entry& other)
-{
-    // The base assignment folds to a no-op in the executable.
-    reinterpret_cast<Stub*>(this)->NoOp_4(const_cast<Entry*>(&other));
-    item = other.item;
-    groupSize = other.groupSize;
-    unk78 = other.unk78;
-    return *this;
+FilteredGroupedItemView::Entry &
+FilteredGroupedItemView::Entry::operator=(const Entry &other) {
+  // The base assignment folds to a no-op in the executable.
+  reinterpret_cast<Stub *>(this)->NoOp_4(const_cast<Entry *>(&other));
+  item = other.item;
+  groupSize = other.groupSize;
+  unk78 = other.unk78;
+  return *this;
 }
 
 // FUNCTION: 0x007F8DD0
-bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry& a, const Entry& b)
-{
-    bool result = true;
-    unsigned int idA = const_cast<Entry&>(a).item.Get();
-    CCItem* itemA = g_clientExoApp->GetItemById(idA);
-    unsigned int idB = const_cast<Entry&>(b).item.Get();
-    CCItem* itemB = g_clientExoApp->GetItemById(idB);
-    if (itemA != 0 && itemB != 0) {
-        ECBase::ECString* textA = itemA->nameAttribute.GetValueAddress()->GetText();
-        ECBase::ECString* textB = itemB->nameAttribute.GetValueAddress()->GetText();
-        result = textA->compare(*textB) < 0;
-    }
-    return result;
+bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry &a,
+                                                        const Entry &b) {
+  bool result = true;
+  unsigned int idA = const_cast<Entry &>(a).item.Get();
+  CCItem *itemA = g_clientExoApp->GetItemById(idA);
+  unsigned int idB = const_cast<Entry &>(b).item.Get();
+  CCItem *itemB = g_clientExoApp->GetItemById(idB);
+  if (itemA != 0 && itemB != 0) {
+    ECBase::ECString *textA = itemA->nameAttribute.GetValueAddress()->GetText();
+    ECBase::ECString *textB = itemB->nameAttribute.GetValueAddress()->GetText();
+    result = textA->compare(*textB) < 0;
+  }
+  return result;
 }
 
 // FUNCTION: 0x007FB140
-DAO_IMPLEMENT_CLASS_INFO(FilteredGroupedItemView, SmartData::SmartObject::StaticClassInfo())
+DAO_IMPLEMENT_CLASS_INFO(FilteredGroupedItemView,
+                         SmartData::SmartObject::StaticClassInfo())
 
 // FUNCTION: 0x007FB1A0
-Messages::ClassInfo* FilteredGroupedItemView::GetClassInfo()
-{
-    return StaticClassInfo();
+Messages::ClassInfo *FilteredGroupedItemView::GetClassInfo() {
+  return StaticClassInfo();
 }
 
 // FUNCTION: 0x007FB400
-FilteredGroupedItemView::FilteredGroupedItemView(const FilteredGroupedItemView& other)
-    : SmartObject(other), itemSource(other.itemSource), activeFilter(other.activeFilter),
-      entries(other.entries), creatureId(other.creatureId), filters(other.filters)
-{
-}
+FilteredGroupedItemView::FilteredGroupedItemView(
+    const FilteredGroupedItemView &other)
+    : SmartObject(other), itemSource(other.itemSource),
+      activeFilter(other.activeFilter), entries(other.entries),
+      creatureId(other.creatureId), filters(other.filters) {}
 
 // FUNCTION: 0x007FB4B0
-FilteredGroupedItemView::~FilteredGroupedItemView()
-{
-    filters.entries.clear();
-}
+FilteredGroupedItemView::~FilteredGroupedItemView() { filters.entries.clear(); }
 
 // FUNCTION: 0x007FBB20
-SmartData::SmartObject* FilteredGroupedItemView::Clone()
-{
-    return new FilteredGroupedItemView(*this);
+SmartData::SmartObject *FilteredGroupedItemView::Clone() {
+  return new FilteredGroupedItemView(*this);
 }
 
 // FUNCTION: 0x007FBBB0
-void FilteredGroupedItemView::SetFilter(ItemFilter* filter)
-{
-    ItemLocation* location = itemSource;
-    activeFilter = filter;
-    Refresh(location);
+void FilteredGroupedItemView::SetFilter(ItemFilter *filter) {
+  ItemLocation *location = itemSource;
+  activeFilter = filter;
+  Refresh(location);
 }
 
 // FUNCTION: 0x007FBBD0
-void FilteredGroupedItemView::SetFilterByKey(int key)
-{
-    SetFilter(filters.entries[key]);
+void FilteredGroupedItemView::SetFilterByKey(int key) {
+  SetFilter(filters.entries[key]);
 }
 
 // FUNCTION: 0x007FBBF0
-void FilteredGroupedItemView::SetCreatureId(unsigned int creatureId)
-{
-    this->creatureId = creatureId;
-    Refresh(itemSource);
+void FilteredGroupedItemView::SetCreatureId(unsigned int creatureId) {
+  this->creatureId = creatureId;
+  Refresh(itemSource);
 }

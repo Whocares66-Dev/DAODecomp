@@ -1,15 +1,18 @@
 #pragma once
-// The combat animation table plus the last pick per attacker (0x50 + 0x18 bytes): an engine Map keyed by the
-// attacker's id, its default a zero pair. From the exe: the constructor 0x007AAA50 zeroes the default pair and assigns
-// it after the tree's _Buynode (Map(const V&)); the destructor 0x007AAAD0 is the map's (erase(begin, end), out of
-// line at 0x007A7EC0, then the head freed), then ~CombatAnimTable.
+// The combat animation table plus the last pick per attacker (0x50 + 0x18
+// bytes): an engine Map keyed by the attacker's id, its default a zero pair.
+// From the exe: the constructor 0x007AAA50 zeroes the default pair and assigns
+// it after the tree's _Buynode (Map(const V&)); the destructor 0x007AAAD0 is
+// the map's (erase(begin, end), out of line at 0x007A7EC0, then the head
+// freed), then ~CombatAnimTable.
 #include <utility>
 #include "Map.h"
 #include "CombatAnimTable.h"
 
 class CombatAnimPicker : public CombatAnimTable {
 public:
-    CombatAnimPicker();
-    ~CombatAnimPicker();
-    Map<unsigned int, std::pair<unsigned int, unsigned int> > lastPickByAttacker;  // +0x50
+  CombatAnimPicker();
+  ~CombatAnimPicker();
+  Map<unsigned int, std::pair<unsigned int, unsigned int> >
+      lastPickByAttacker; // +0x50
 };

@@ -1,14 +1,17 @@
 #pragma once
-// OC3Ent::Face::FxAnim: 0x54 bytes. Bases FxNamedObject (name at +4) and FxDataContainer (+8) (RTTI: FxNamedObject,
-// FxObject, FxUseAllocator, FxDataContainer). FxAnimGroup's +8 array has a 0x54 stride.
-// Size: the scalar deleting destructor 0x00A0D310 frees 0x54.
-// Slots (vftable 0x00B57388): 0 0x00A0DB10, 1 0x00A0DB30, 2 0x00A0D310 (scalar deleting destructor), 3 0x00A0D330.
-// Members from the constructor 0x00A0D270 (FxNamedObject::FxNamedObject 0x00A12B60, FxDataContainer 0x00451780 on
-// +8, then the rest zeroed but +0x18 0.0f, +0x1C 1.0f, +0x20 0.16f (0x00B573A8), +0x24 0.22f (0x00B573A4) and
-// +0x4C -1) and the copy constructor 0x00A0D020:
-//   +0xC an FxArray of 0x20-byte FxAnimCurve (copy 0x00A0C9E0, destructor 0x00A140E0),
-//   +0x28 an FxArray of 8-byte records (FxName + float; copy 0x00A0CD40, destructor 0x00A0CCF0),
-//   +0x34 and +0x40 FxStrings (copied by 0x00A08C90; the destructor 0x00A0D0F0 frees each (data, capacity) and
+// OC3Ent::Face::FxAnim: 0x54 bytes. Bases FxNamedObject (name at +4) and
+// FxDataContainer (+8) (RTTI: FxNamedObject, FxObject, FxUseAllocator,
+// FxDataContainer). FxAnimGroup's +8 array has a 0x54 stride. Size: the scalar
+// deleting destructor 0x00A0D310 frees 0x54. Slots (vftable 0x00B57388): 0
+// 0x00A0DB10, 1 0x00A0DB30, 2 0x00A0D310 (scalar deleting destructor), 3
+// 0x00A0D330. Members from the constructor 0x00A0D270
+// (FxNamedObject::FxNamedObject 0x00A12B60, FxDataContainer 0x00451780 on +8,
+// then the rest zeroed but +0x18 0.0f, +0x1C 1.0f, +0x20 0.16f (0x00B573A8),
+// +0x24 0.22f (0x00B573A4) and +0x4C -1) and the copy constructor 0x00A0D020:
+//   +0xC an FxArray of 0x20-byte FxAnimCurve (copy 0x00A0C9E0, destructor
+//   0x00A140E0), +0x28 an FxArray of 8-byte records (FxName + float; copy
+//   0x00A0CD40, destructor 0x00A0CCF0), +0x34 and +0x40 FxStrings (copied by
+//   0x00A08C90; the destructor 0x00A0D0F0 frees each (data, capacity) and
 //   zeroes it, +0x40 first), +0x4C and +0x50 dwords.
 #include "OC3Ent/Face/FxNamedObject.h"
 #include "OC3Ent/Face/FxDataContainer.h"
@@ -20,31 +23,31 @@ namespace OC3Ent {
 namespace Face {
 class FxAnim : public FxNamedObject, public FxDataContainer {
 public:
-    struct NamedValue {
-        FxName name;
-        float value;
-    };
+  struct NamedValue {
+    FxName name;
+    float value;
+  };
 
-    void FUN_00A0C7E0();  // 0x00A0C7E0
-    FxAnim();  // 0x00A0D270
-    FxAnim(const FxAnim&);  // 0x00A0D020
-    virtual FxClass* vf00();  // 0x00A0DB10
-    virtual void vf04();  // 0x00A0DB30
-    virtual ~FxAnim();  // body 0x00A0D0F0, deleting 0x00A0D310
-    virtual void Serialize(FxArchive& arc);  // 0x00A0D330
+  void FUN_00A0C7E0();     // 0x00A0C7E0
+  FxAnim();                // 0x00A0D270
+  FxAnim(const FxAnim &);  // 0x00A0D020
+  virtual FxClass *vf00(); // 0x00A0DB10
+  virtual void vf04();     // 0x00A0DB30
+  virtual ~FxAnim();       // body 0x00A0D0F0, deleting 0x00A0D310
+  virtual void Serialize(FxArchive &arc); // 0x00A0D330
 
-    FxArray<FxAnimCurve> curves;     // +0xC
-    float unk18;                     // +0x18 (0.0f)
-    float unk1C;                     // +0x1C (1.0f)
-    float unk20;                     // +0x20 (0.16f)
-    float unk24;                     // +0x24 (0.22f)
-    FxArray<NamedValue> values;      // +0x28
-    FxString unk34;                  // +0x34
-    FxString unk40;                  // +0x40
-    int unk4C;                       // +0x4C (-1)
-    unsigned int unk50;              // +0x50
+  FxArray<FxAnimCurve> curves; // +0xC
+  float unk18;                 // +0x18 (0.0f)
+  float unk1C;                 // +0x1C (1.0f)
+  float unk20;                 // +0x20 (0.16f)
+  float unk24;                 // +0x24 (0.22f)
+  FxArray<NamedValue> values;  // +0x28
+  FxString unk34;              // +0x34
+  FxString unk40;              // +0x40
+  int unk4C;                   // +0x4C (-1)
+  unsigned int unk50;          // +0x50
 };
-}
-}
+} // namespace Face
+} // namespace OC3Ent
 
 typedef char FxAnim_size[sizeof(OC3Ent::Face::FxAnim) == 0x54 ? 1 : -1];

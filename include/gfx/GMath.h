@@ -31,16 +31,12 @@
 #define GFC_MATH_SQRT1_2 ((Double)0.70710678118654752440)
 #define GFC_MATH_DEGTORAD ((Double)0.01745329251994329577)
 
-#define GFC_DEGTORAD(d) ((d)*(GFC_MATH_PI)/((Double)180.0))
-#define GFC_RADTODEG(r) ((r)*((Double)180.0)/(GFC_MATH_PI))
+#define GFC_DEGTORAD(d) ((d) * (GFC_MATH_PI) / ((Double)180.0))
+#define GFC_RADTODEG(r) ((r) * ((Double)180.0) / (GFC_MATH_PI))
 
-GINLINE SInt gfchop(Float f)
-{ return (SInt) f; }
-GINLINE SInt gfrnd(Float f)
-{ return gfchop(f + 0.5f); }
-GINLINE Float gflerp(Float a, Float b, Float f)
-{ return (b - a) * f + a; }
-GINLINE Float glog2f(Float f)
-{ return logf(f) / (Float)GFC_MATH_LN2; }
+GINLINE SInt gfchop(Float f) { return (SInt)f; }
+GINLINE SInt gfrnd(Float f) { return gfchop(f + 0.5f); }
+GINLINE Float gflerp(Float a, Float b, Float f) { return (b - a) * f + a; }
+GINLINE Float glog2f(Float f) { return logf(f) / (Float)GFC_MATH_LN2; }
 
 #endif

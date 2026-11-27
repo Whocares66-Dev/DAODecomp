@@ -2,7 +2,9 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias("NxMat34.h", "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+#pragma include_alias(                                                         \
+    "NxMat34.h",                                                               \
+    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #pragma push_macro("min")
 #pragma push_macro("max")
 #undef min
@@ -30,306 +32,311 @@
 #include <xmmintrin.h>
 
 namespace Console {
-void Print(const ECBase::ECString& text, int channel, float seconds);
+void Print(const ECBase::ECString &text, int channel, float seconds);
 }
 
 namespace Physics {
-GeodesicSphere* GetGeodesicSphere();
-int __cdecl ToNxPlatform(int* platform);
-}
+GeodesicSphere *GetGeodesicSphere();
+int __cdecl ToNxPlatform(int *platform);
+} // namespace Physics
 
 // FUNCTION: 0x00818680
 bool Physics::PhysicsManager::Lock(bool wait) {
-    if (wait == true) {
-        return mutex.Lock(-1);
-    }
-    return mutex.Lock(0);
+  if (wait == true) {
+    return mutex.Lock(-1);
+  }
+  return mutex.Lock(0);
 }
 
 // FUNCTION: 0x008186B0
-bool Physics::PhysicsManager::Unlock() {
-    return mutex.Unlock();
-}
+bool Physics::PhysicsManager::Unlock() { return mutex.Unlock(); }
 
 // FUNCTION: 0x008186C0
-void Physics::PhysicsManager::ReleaseTriangleMesh(NxTriangleMesh* mesh) {
-    sdk->releaseTriangleMesh(*mesh);
+void Physics::PhysicsManager::ReleaseTriangleMesh(NxTriangleMesh *mesh) {
+  sdk->releaseTriangleMesh(*mesh);
 }
 
 // FUNCTION: 0x008186D0
-void Physics::PhysicsManager::ReleaseConvexMesh(NxConvexMesh* mesh) {
-    sdk->releaseConvexMesh(*mesh);
+void Physics::PhysicsManager::ReleaseConvexMesh(NxConvexMesh *mesh) {
+  sdk->releaseConvexMesh(*mesh);
 }
 
 // FUNCTION: 0x008186E0
-void Physics::PhysicsManager::ReleaseClothMesh(NxClothMesh* mesh) {
-    sdk->releaseClothMesh(*mesh);
+void Physics::PhysicsManager::ReleaseClothMesh(NxClothMesh *mesh) {
+  sdk->releaseClothMesh(*mesh);
 }
 
 // FUNCTION: 0x008186F0
 void Physics::PhysicsManager::ConnectRemoteDebugger() {
-    NxFoundationSDK* foundation = NxGetFoundationSDK();
-    NxRemoteDebugger* debugger = foundation->getRemoteDebugger();
-    debugger->connect("localhost", 0x1531, -1);
+  NxFoundationSDK *foundation = NxGetFoundationSDK();
+  NxRemoteDebugger *debugger = foundation->getRemoteDebugger();
+  debugger->connect("localhost", 0x1531, -1);
 }
 
 // FUNCTION: 0x00818720
-void Physics::PhysicsManager::GetMemoryFootprint(int* total, int* other) {
-    *total = 0;
-    *other = 0;
-    unsigned int a = 0;
-    unsigned int b = 0;
-    ECMemory::Statistics((int*)&a, (int*)&b, 0, 7);
-    float f = (float)a;
-    int r = (int)(f * 0.8f);
-    *total = r;
+void Physics::PhysicsManager::GetMemoryFootprint(int *total, int *other) {
+  *total = 0;
+  *other = 0;
+  unsigned int a = 0;
+  unsigned int b = 0;
+  ECMemory::Statistics((int *)&a, (int *)&b, 0, 7);
+  float f = (float)a;
+  int r = (int)(f * 0.8f);
+  *total = r;
 }
 
 // FUNCTION: 0x00818C00
 Physics::PhysicsManager::~PhysicsManager() {
-    delete timer;
-    void* vertices = debug8C;
-    ::operator delete(vertices);
-    ::operator delete(debug90);
+  delete timer;
+  void *vertices = debug8C;
+  ::operator delete(vertices);
+  ::operator delete(debug90);
 }
 
 // FUNCTION: 0x00818C90
 bool Physics::PhysicsManager::IsDebugVisualizationEnabled() {
-    return debugVisualization;
+  return debugVisualization;
 }
 
 // FUNCTION: 0x00818CA0
-void Physics::PhysicsManager::SetDebugRenderOrigin(const __m128* origin) {
-    *reinterpret_cast<__m128*>(&debugRenderOrigin) = *origin;
+void Physics::PhysicsManager::SetDebugRenderOrigin(const __m128 *origin) {
+  *reinterpret_cast<__m128 *>(&debugRenderOrigin) = *origin;
 }
 
 // FUNCTION: 0x00818CC0
 bool Physics::PhysicsManager::Shutdown() {
-    initialized = false;
-    if (sdk != 0) {
-        sdk->release();
-        NxCloseCooking();
-    }
-    shutDown = true;
-    return shutDown;
+  initialized = false;
+  if (sdk != 0) {
+    sdk->release();
+    NxCloseCooking();
+  }
+  shutDown = true;
+  return shutDown;
 }
 
 // FUNCTION: 0x00818CF0
-Physics::PhysicsWorld* Physics::PhysicsManager::CreateWorld() {
-    return new PhysicsWorld(sdk);
+Physics::PhysicsWorld *Physics::PhysicsManager::CreateWorld() {
+  return new PhysicsWorld(sdk);
 }
 
 // FUNCTION: 0x00818D60
-NxTriangleMesh* Physics::PhysicsManager::CreateTriangleMesh(void* stream) {
-    return sdk->createTriangleMesh(static_cast<MemoryStream*>(stream)->MakeReadStream());
+NxTriangleMesh *Physics::PhysicsManager::CreateTriangleMesh(void *stream) {
+  return sdk->createTriangleMesh(
+      static_cast<MemoryStream *>(stream)->MakeReadStream());
 }
 
 // FUNCTION: 0x00818DC0
-NxConvexMesh* Physics::PhysicsManager::CreateConvexMesh(void* stream) {
-    return sdk->createConvexMesh(static_cast<MemoryStream*>(stream)->MakeReadStream());
+NxConvexMesh *Physics::PhysicsManager::CreateConvexMesh(void *stream) {
+  return sdk->createConvexMesh(
+      static_cast<MemoryStream *>(stream)->MakeReadStream());
 }
 
 // FUNCTION: 0x00818E20
-NxClothMesh* Physics::PhysicsManager::CreateClothMesh(void* streamHolder) {
-    NxStream* s = static_cast<MemoryStream*>(streamHolder)->buffer.p;
-    return sdk->createClothMesh(*s);
+NxClothMesh *Physics::PhysicsManager::CreateClothMesh(void *streamHolder) {
+  NxStream *s = static_cast<MemoryStream *>(streamHolder)->buffer.p;
+  return sdk->createClothMesh(*s);
 }
 
 // FUNCTION: 0x00818E40
 void Physics::PhysicsManager::EnableDebugVisualization(float value) {
-    Lock(true);
-    sdk->setParameter(NX_VISUALIZATION_SCALE, 1.0f);
-    sdk->setParameter((NxParameter)0x27, 1.0f);
-    Unlock();
-    debugScale = value;
-    debugVisualization = true;
+  Lock(true);
+  sdk->setParameter(NX_VISUALIZATION_SCALE, 1.0f);
+  sdk->setParameter((NxParameter)0x27, 1.0f);
+  Unlock();
+  debugScale = value;
+  debugVisualization = true;
 }
 
 // FUNCTION: 0x00818E90
 void Physics::PhysicsManager::DisableDebugVisualization() {
-    Lock(true);
-    sdk->setParameter(NX_VISUALIZATION_SCALE, 0.0f);
-    sdk->setParameter((NxParameter)0x27, 0.0f);
-    Unlock();
-    debugVisualization = false;
-    ::operator delete(debug8C);
-    ::operator delete(debug90);
-    debug8C = 0;
-    debug90 = 0;
-    debug88 = 0;
+  Lock(true);
+  sdk->setParameter(NX_VISUALIZATION_SCALE, 0.0f);
+  sdk->setParameter((NxParameter)0x27, 0.0f);
+  Unlock();
+  debugVisualization = false;
+  ::operator delete(debug8C);
+  ::operator delete(debug90);
+  debug8C = 0;
+  debug90 = 0;
+  debug88 = 0;
 }
 
 // FUNCTION: 0x00818F10
 unsigned int Physics::PhysicsManager::GetNbScenes() {
-    return sdk->getNbScenes();
+  return sdk->getNbScenes();
 }
 
 // FUNCTION: 0x00818F20
-void Physics::PhysicsManager::GetDebugRenderable(int index, unsigned int* count, Vector3f** vertices, unsigned int** colors) {
-    const NxDebugRenderable* data = sdk->getScene(index)->getDebugRenderable();
-    if (data == 0) {
-        *count = 0;
-        return;
+void Physics::PhysicsManager::GetDebugRenderable(int index, unsigned int *count,
+                                                 Vector3f **vertices,
+                                                 unsigned int **colors) {
+  const NxDebugRenderable *data = sdk->getScene(index)->getDebugRenderable();
+  if (data == 0) {
+    *count = 0;
+    return;
+  }
+  *count = data->getNbLines();
+  if (debug88 < *count) {
+    delete[] debug8C;
+    delete[] debug90;
+    debug8C = new Vector3f[*count * 2];
+    debug90 = new unsigned int[*count];
+    debug88 = *count;
+  }
+  *vertices = debug8C;
+  *colors = debug90;
+  unsigned int selected = 0;
+  const NxDebugLine *lines = data->getLines();
+  for (unsigned int i = 0; i < *count; ++i) {
+    const NxDebugLine &line = lines[i];
+    if (debugScale == -1.0f ||
+        (fabs(line.p0.x - debugRenderOrigin.x) < debugScale &&
+         fabs(line.p0.y - debugRenderOrigin.y) < debugScale)) {
+      debug8C[selected * 2].x = line.p0.x;
+      debug8C[selected * 2].y = line.p0.y;
+      debug8C[selected * 2].z = line.p0.z;
+      Vector3f *outputX = debug8C;
+      outputX[selected * 2 + 1].x = line.p1.x;
+      Vector3f *outputY = debug8C;
+      outputY[selected * 2 + 1].y = line.p1.y;
+      Vector3f *outputZ = debug8C;
+      outputZ[selected * 2 + 1].z = line.p1.z;
+      debug90[selected++] = line.color;
     }
-    *count = data->getNbLines();
-    if (debug88 < *count) {
-        delete[] debug8C;
-        delete[] debug90;
-        debug8C = new Vector3f[*count * 2];
-        debug90 = new unsigned int[*count];
-        debug88 = *count;
+  }
+  *count = selected;
+  if (selected > 400000) {
+    Console::Console::Get();
+    Console::Print(L"Excessive amounts of physics trying to be rendered - game "
+                   L"may become very slow.",
+                   5, 10.0f);
+    Console::Console::Get();
+    Console::Print(L"The external physics visualization tool may be required.",
+                   6, 10.0f);
+    if (*count > 500000) {
+      Console::Console::Get();
+      Console::Print(L"Some physics geometry is skipped.", 7, 10.0f);
+      *count = 500000;
     }
-    *vertices = debug8C;
-    *colors = debug90;
-    unsigned int selected = 0;
-    const NxDebugLine* lines = data->getLines();
-    for (unsigned int i = 0; i < *count; ++i) {
-        const NxDebugLine& line = lines[i];
-        if (debugScale == -1.0f ||
-            (fabs(line.p0.x - debugRenderOrigin.x) < debugScale &&
-             fabs(line.p0.y - debugRenderOrigin.y) < debugScale)) {
-            debug8C[selected * 2].x = line.p0.x;
-            debug8C[selected * 2].y = line.p0.y;
-            debug8C[selected * 2].z = line.p0.z;
-            Vector3f* outputX = debug8C;
-            outputX[selected * 2 + 1].x = line.p1.x;
-            Vector3f* outputY = debug8C;
-            outputY[selected * 2 + 1].y = line.p1.y;
-            Vector3f* outputZ = debug8C;
-            outputZ[selected * 2 + 1].z = line.p1.z;
-            debug90[selected++] = line.color;
-        }
-    }
-    *count = selected;
-    if (selected > 400000) {
-        Console::Console::Get();
-        Console::Print(L"Excessive amounts of physics trying to be rendered - game may become very slow.", 5, 10.0f);
-        Console::Console::Get();
-        Console::Print(L"The external physics visualization tool may be required.", 6, 10.0f);
-        if (*count > 500000) {
-            Console::Console::Get();
-            Console::Print(L"Some physics geometry is skipped.", 7, 10.0f);
-            *count = 500000;
-        }
-    }
+  }
 }
 
 // FUNCTION: 0x00819250
-int Physics::PhysicsManager::GetSceneIndex(PhysicsScene* scene) {
-    unsigned int i = 0;
-    unsigned int n = sdk->getNbScenes();
-    if (n > 0) {
-        do {
-            NxScene* id = scene->nxScene;
-            if (id == sdk->getScene(i)) {
-                return i;
-            }
-            ++i;
-            n = sdk->getNbScenes();
-        } while (i < n);
-    }
-    return -1;
+int Physics::PhysicsManager::GetSceneIndex(PhysicsScene *scene) {
+  unsigned int i = 0;
+  unsigned int n = sdk->getNbScenes();
+  if (n > 0) {
+    do {
+      NxScene *id = scene->nxScene;
+      if (id == sdk->getScene(i)) {
+        return i;
+      }
+      ++i;
+      n = sdk->getNbScenes();
+    } while (i < n);
+  }
+  return -1;
 }
 
 // FUNCTION: 0x00819310
 Physics::PhysicsManager::PhysicsManager()
-    : mutex(true, 7)
-    , foundationSdk(0)
-    , sdk(0)
-    , shutDown(false)
-    , initialized(false)
-    , debugVisualization(false)
-    , debugScale(-1.0f)
-    , debug88(0)
-    , debug8C(0)
-    , debug90(0)
-{
-    timer = new EC::ITimer();
-    timer->Update(0.0f);
+    : mutex(true, 7), foundationSdk(0), sdk(0), shutDown(false),
+      initialized(false), debugVisualization(false), debugScale(-1.0f),
+      debug88(0), debug8C(0), debug90(0) {
+  timer = new EC::ITimer();
+  timer->Update(0.0f);
 }
 
 // FUNCTION: 0x00819420
 bool Physics::PhysicsManager::Initialize(bool buildSphere, bool lockAfter) {
-    if (initialized == true) return true;
-    NxSDKCreateError result;
-    NxPhysicsSDKDesc desc;
-    desc.flags = 1;
-    sdk = NxCreatePhysicsSDK(NX_PHYSICS_SDK_VERSION, PhysicsAllocator::Get(), &errorStream, desc, &result);
-    if (sdk != 0) {
-        sdk->setParameter((NxParameter)1, 0.05f);
-        sdk->setParameter((NxParameter)0x27, 1.0f);
-        sdk->setParameter((NxParameter)0x43, 1.0f);
-        foundationSdk = NxGetFoundationSDK();
-        if (buildSphere) ConnectRemoteDebugger();
-        if (foundationSdk != 0) {
-            if (NxInitCooking(PhysicsAllocator::Get(), &outputStream) == true) {
-                if (lockAfter) GetGeodesicSphere();
-                initialized = true;
-                return true;
-            }
-        }
+  if (initialized == true)
+    return true;
+  NxSDKCreateError result;
+  NxPhysicsSDKDesc desc;
+  desc.flags = 1;
+  sdk = NxCreatePhysicsSDK(NX_PHYSICS_SDK_VERSION, PhysicsAllocator::Get(),
+                           &errorStream, desc, &result);
+  if (sdk != 0) {
+    sdk->setParameter((NxParameter)1, 0.05f);
+    sdk->setParameter((NxParameter)0x27, 1.0f);
+    sdk->setParameter((NxParameter)0x43, 1.0f);
+    foundationSdk = NxGetFoundationSDK();
+    if (buildSphere)
+      ConnectRemoteDebugger();
+    if (foundationSdk != 0) {
+      if (NxInitCooking(PhysicsAllocator::Get(), &outputStream) == true) {
+        if (lockAfter)
+          GetGeodesicSphere();
+        initialized = true;
+        return true;
+      }
     }
-    return false;
+  }
+  return false;
 }
 
 // FUNCTION: 0x00819550
-Physics::PhysicsManager* Physics::PhysicsManager::Get() {
-    static Physics::PhysicsManager s_instance;
-    return &s_instance;
+Physics::PhysicsManager *Physics::PhysicsManager::Get() {
+  static Physics::PhysicsManager s_instance;
+  return &s_instance;
 }
 
 // FUNCTION: 0x008195C0
-bool Physics::PhysicsManager::CookTriangleMesh(void* src, void* owner) {
-    MeshShapePrototype* proto = static_cast<MeshShapePrototype*>(src);
-    NxTriangleMeshDesc d;
-    d.numVertices = proto->unkE0;
-    d.numTriangles = proto->unkE4;
-    d.pointStrideBytes = proto->unkE8;
-    d.triangleStrideBytes = proto->unkEC * 3;
-    d.points = proto->unkF4;
-    d.triangles = proto->unkF8;
-    d.flags = proto->unkF0;
-    int platform = proto->unk108;
-    d.heightFieldVerticalAxis = (NxHeightFieldAxis)Physics::ToNxPlatform(&platform);
-    d.heightFieldVerticalExtent = proto->unk104;
-    NxStream* stream = static_cast<MemoryStream*>(owner)->buffer.p;
-    if (NxCookTriangleMesh(d, *stream)) return true;
-    return false;
+bool Physics::PhysicsManager::CookTriangleMesh(void *src, void *owner) {
+  MeshShapePrototype *proto = static_cast<MeshShapePrototype *>(src);
+  NxTriangleMeshDesc d;
+  d.numVertices = proto->unkE0;
+  d.numTriangles = proto->unkE4;
+  d.pointStrideBytes = proto->unkE8;
+  d.triangleStrideBytes = proto->unkEC * 3;
+  d.points = proto->unkF4;
+  d.triangles = proto->unkF8;
+  d.flags = proto->unkF0;
+  int platform = proto->unk108;
+  d.heightFieldVerticalAxis =
+      (NxHeightFieldAxis)Physics::ToNxPlatform(&platform);
+  d.heightFieldVerticalExtent = proto->unk104;
+  NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
+  if (NxCookTriangleMesh(d, *stream))
+    return true;
+  return false;
 }
 
 // FUNCTION: 0x00819680
-bool Physics::PhysicsManager::CookConvexMesh(void* src, void* owner) {
-    ConvexShapePrototype* proto = static_cast<ConvexShapePrototype*>(src);
-    NxConvexMeshDesc d;
-    d.numVertices = proto->field_0xE0;
-    d.numTriangles = proto->field_0xE4;
-    d.pointStrideBytes = proto->field_0xE8;
-    d.triangleStrideBytes = proto->field_0xEC * 3;
-    d.points = proto->field_0xF4;
-    d.triangles = proto->field_0xF8;
-    d.flags = proto->field_0xF0;
-    NxStream* stream = static_cast<MemoryStream*>(owner)->buffer.p;
-    if (NxCookConvexMesh(d, *stream)) return true;
-    return false;
+bool Physics::PhysicsManager::CookConvexMesh(void *src, void *owner) {
+  ConvexShapePrototype *proto = static_cast<ConvexShapePrototype *>(src);
+  NxConvexMeshDesc d;
+  d.numVertices = proto->field_0xE0;
+  d.numTriangles = proto->field_0xE4;
+  d.pointStrideBytes = proto->field_0xE8;
+  d.triangleStrideBytes = proto->field_0xEC * 3;
+  d.points = proto->field_0xF4;
+  d.triangles = proto->field_0xF8;
+  d.flags = proto->field_0xF0;
+  NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
+  if (NxCookConvexMesh(d, *stream))
+    return true;
+  return false;
 }
 
 // FUNCTION: 0x008196F0
-bool Physics::PhysicsManager::CookClothMesh(void* src, void* owner) {
-    int* s = static_cast<int*>(src);
-    NxClothMeshDesc d;
-    d.numVertices = s[1];
-    d.numTriangles = s[2];
-    d.pointStrideBytes = s[3];
-    d.triangleStrideBytes = s[4] * 3;
-    d.points = reinterpret_cast<const void*>(s[5]);
-    d.triangles = reinterpret_cast<const void*>(s[6]);
-    d.flags = s[7];
-    d.vertexMassStrideBytes = s[8];
-    d.vertexFlagStrideBytes = s[9];
-    d.vertexMasses = reinterpret_cast<const void*>(s[10]);
-    d.vertexFlags = reinterpret_cast<const void*>(s[11]);
-    d.weldingDistance = *reinterpret_cast<float*>(&s[13]);
-    NxStream* stream = static_cast<MemoryStream*>(owner)->buffer.p;
-    if (NxCookClothMesh(d, *stream)) return true;
-    return false;
+bool Physics::PhysicsManager::CookClothMesh(void *src, void *owner) {
+  int *s = static_cast<int *>(src);
+  NxClothMeshDesc d;
+  d.numVertices = s[1];
+  d.numTriangles = s[2];
+  d.pointStrideBytes = s[3];
+  d.triangleStrideBytes = s[4] * 3;
+  d.points = reinterpret_cast<const void *>(s[5]);
+  d.triangles = reinterpret_cast<const void *>(s[6]);
+  d.flags = s[7];
+  d.vertexMassStrideBytes = s[8];
+  d.vertexFlagStrideBytes = s[9];
+  d.vertexMasses = reinterpret_cast<const void *>(s[10]);
+  d.vertexFlags = reinterpret_cast<const void *>(s[11]);
+  d.weldingDistance = *reinterpret_cast<float *>(&s[13]);
+  NxStream *stream = static_cast<MemoryStream *>(owner)->buffer.p;
+  if (NxCookClothMesh(d, *stream))
+    return true;
+  return false;
 }

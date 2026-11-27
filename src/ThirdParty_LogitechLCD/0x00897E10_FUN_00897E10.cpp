@@ -1,49 +1,174 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include <stddef.h>
-__forceinline void* operator new(size_t, void* p) { return p; }
+__forceinline void *operator new(size_t, void *p) { return p; }
 // Owns the raw storage until construction succeeds. The short scope ends
 // exception cleanup before the virtual initialization calls.
 struct Allocation {
- void* p;
- __forceinline Allocation(void* v):p(v) {}
- __forceinline ~Allocation() { if(p) ::operator delete(p); }
- __forceinline void release() { p=0; }
+  void *p;
+  __forceinline Allocation(void *v) : p(v) {}
+  __forceinline ~Allocation() {
+    if (p)
+      ::operator delete(p);
+  }
+  __forceinline void release() { p = 0; }
 };
 class CLCDText {
 public:
- virtual void v0(); virtual void Initialize(); virtual void v2(); virtual void SetOrigin(int,int); virtual void v4(); virtual void v5(); virtual void SetSize(int,int); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void SetLogicalOrigin(int,int); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void SetDword_0x2c(int); virtual void v22(); virtual void v23(); virtual void SetDword_0x30(int); virtual void v25(); virtual void v26(); virtual void v27(); virtual void SetFont(const wchar_t*); virtual void SetFontPointSize(int); virtual void SetFontWeight(int); virtual void v31(); virtual void SetText(const wchar_t*); virtual void v33(); virtual void SetWordWrap(int); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual void v39(); virtual void v40(); virtual void SetAlignment(unsigned);
- CLCDText(); char pad[0x88];
+  virtual void v0();
+  virtual void Initialize();
+  virtual void v2();
+  virtual void SetOrigin(int, int);
+  virtual void v4();
+  virtual void v5();
+  virtual void SetSize(int, int);
+  virtual void v7();
+  virtual void v8();
+  virtual void v9();
+  virtual void v10();
+  virtual void v11();
+  virtual void v12();
+  virtual void v13();
+  virtual void v14();
+  virtual void SetLogicalOrigin(int, int);
+  virtual void v16();
+  virtual void v17();
+  virtual void v18();
+  virtual void v19();
+  virtual void v20();
+  virtual void SetDword_0x2c(int);
+  virtual void v22();
+  virtual void v23();
+  virtual void SetDword_0x30(int);
+  virtual void v25();
+  virtual void v26();
+  virtual void v27();
+  virtual void SetFont(const wchar_t *);
+  virtual void SetFontPointSize(int);
+  virtual void SetFontWeight(int);
+  virtual void v31();
+  virtual void SetText(const wchar_t *);
+  virtual void v33();
+  virtual void SetWordWrap(int);
+  virtual void v35();
+  virtual void v36();
+  virtual void v37();
+  virtual void v38();
+  virtual void v39();
+  virtual void v40();
+  virtual void SetAlignment(unsigned);
+  CLCDText();
+  char pad[0x88];
 };
-class CLCDStreamingText : public CLCDText { public: CLCDStreamingText(); void FUN_00899E40(const wchar_t*); void FUN_00424050(int); void FUN_00899FE0(int); void FUN_00899FF0(int); void SetText(const wchar_t*); void SetGapText(const wchar_t*); void SetFontPointSize(int); void SetFontWeight(int); char extra[0x18]; };
+class CLCDStreamingText : public CLCDText {
+public:
+  CLCDStreamingText();
+  void FUN_00899E40(const wchar_t *);
+  void FUN_00424050(int);
+  void FUN_00899FE0(int);
+  void FUN_00899FF0(int);
+  void SetText(const wchar_t *);
+  void SetGapText(const wchar_t *);
+  void SetFontPointSize(int);
+  void SetFontWeight(int);
+  char extra[0x18];
+};
 #include "CGameEffect.h"
 
-class CLCDCollection { public: void AddObject(CLCDText*); CLCDText* FUN_00897E10(int,int,unsigned,int,int); };
+class CLCDCollection {
+public:
+  void AddObject(CLCDText *);
+  CLCDText *FUN_00897E10(int, int, unsigned, int, int);
+};
 // Creates and configures a text object and adds it to the collection.
 // FUNCTION: 0x00897E10
-CLCDText* CLCDCollection::FUN_00897E10(int kind,int size,unsigned align,int width,int lines) {
- CLCDText* text=0; int height=13, point=8, origin=-1;
- switch(kind) {
- case 0: {
-  CLCDStreamingText* p; { Allocation a(::operator new(sizeof(CLCDStreamingText))); _ReadWriteBarrier(); p=new (a.p) CLCDStreamingText; a.release(); } _ReadWriteBarrier();
-  p->Initialize(); p->SetOrigin(0,0);
-  p->FUN_00899E40(L"Microsoft Sans Serif"); p->FUN_00899FE0(align);
-  p->CLCDStreamingText::SetText(L" "); p->SetGapText(L"       ");
-  ((CGameEffect*)p)->SetInvalidWord(7); p->FUN_00424050(7); p->FUN_00899FF0(2000);
-  if(size==0){height=12;point=7;origin=-3;} else if(size==1){height=13;point=8;origin=-1;} else if(size==2){p->CLCDStreamingText::SetFontWeight(700);height=20;point=12;origin=-2;}
-  p->SetSize(width,height); p->CLCDStreamingText::SetFontPointSize(point); p->SetLogicalOrigin(0,origin); p->SetDword_0x30(0);
+CLCDText *CLCDCollection::FUN_00897E10(int kind, int size, unsigned align,
+                                       int width, int lines) {
+  CLCDText *text = 0;
+  int height = 13, point = 8, origin = -1;
+  switch (kind) {
+  case 0: {
+    CLCDStreamingText *p;
+    {
+      Allocation a(::operator new(sizeof(CLCDStreamingText)));
+      _ReadWriteBarrier();
+      p = new (a.p) CLCDStreamingText;
+      a.release();
+    }
+    _ReadWriteBarrier();
+    p->Initialize();
+    p->SetOrigin(0, 0);
+    p->FUN_00899E40(L"Microsoft Sans Serif");
+    p->FUN_00899FE0(align);
+    p->CLCDStreamingText::SetText(L" ");
+    p->SetGapText(L"       ");
+    ((CGameEffect *)p)->SetInvalidWord(7);
+    p->FUN_00424050(7);
+    p->FUN_00899FF0(2000);
+    if (size == 0) {
+      height = 12;
+      point = 7;
+      origin = -3;
+    } else if (size == 1) {
+      height = 13;
+      point = 8;
+      origin = -1;
+    } else if (size == 2) {
+      p->CLCDStreamingText::SetFontWeight(700);
+      height = 20;
+      point = 12;
+      origin = -2;
+    }
+    p->SetSize(width, height);
+    p->CLCDStreamingText::SetFontPointSize(point);
+    p->SetLogicalOrigin(0, origin);
+    p->SetDword_0x30(0);
 
-  text=p;
- break; }
- case 1: {
-  CLCDText* q; { Allocation a(::operator new(sizeof(CLCDText))); _ReadWriteBarrier(); q=new (a.p) CLCDText; a.release(); } _ReadWriteBarrier();
-  q->Initialize(); q->SetOrigin(0,0); q->SetFont(L"Microsoft Sans Serif"); q->SetAlignment(align); q->SetDword_0x2c(2); q->SetText(L" ");
-  if(size==0){height=lines*12;point=7;origin=-3;} else if(size==1){height=lines*13;point=8;origin=-1;} else if(size==2){q->SetFontWeight(700);height=lines*20;point=12;origin=-2;}
-  q->SetSize(width,height); q->SetFontPointSize(point); q->SetLogicalOrigin(0,origin); q->SetDword_0x30(1); if(lines>1) q->SetWordWrap(1);
+    text = p;
+    break;
+  }
+  case 1: {
+    CLCDText *q;
+    {
+      Allocation a(::operator new(sizeof(CLCDText)));
+      _ReadWriteBarrier();
+      q = new (a.p) CLCDText;
+      a.release();
+    }
+    _ReadWriteBarrier();
+    q->Initialize();
+    q->SetOrigin(0, 0);
+    q->SetFont(L"Microsoft Sans Serif");
+    q->SetAlignment(align);
+    q->SetDword_0x2c(2);
+    q->SetText(L" ");
+    if (size == 0) {
+      height = lines * 12;
+      point = 7;
+      origin = -3;
+    } else if (size == 1) {
+      height = lines * 13;
+      point = 8;
+      origin = -1;
+    } else if (size == 2) {
+      q->SetFontWeight(700);
+      height = lines * 20;
+      point = 12;
+      origin = -2;
+    }
+    q->SetSize(width, height);
+    q->SetFontPointSize(point);
+    q->SetLogicalOrigin(0, origin);
+    q->SetDword_0x30(1);
+    if (lines > 1)
+      q->SetWordWrap(1);
 
-  text=q;
- break; }
- default: return 0;
- }
- AddObject(text); return text;
+    text = q;
+    break;
+  }
+  default:
+    return 0;
+  }
+  AddObject(text);
+  return text;
 }

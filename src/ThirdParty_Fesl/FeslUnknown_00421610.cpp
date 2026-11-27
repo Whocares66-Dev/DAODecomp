@@ -4,8 +4,6 @@
 namespace Fesl {
 
 // FUNCTION: 0x00421610 Fesl::FeslUnknown_00421610::`scalar deleting destructor'
-FeslUnknown_00421610::~FeslUnknown_00421610()
-{
-}
+FeslUnknown_00421610::~FeslUnknown_00421610() {}
 
 } // namespace Fesl

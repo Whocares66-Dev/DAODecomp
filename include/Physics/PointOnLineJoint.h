@@ -1,16 +1,13 @@
 #pragma once
 #include "Physics/Joint.h"
 
-
-namespace Physics {
-
-}
+namespace Physics {}
 
 namespace Physics {
 class PointOnLineJoint : public Physics::Joint {
 public:
-    PointOnLineJoint(void* owner) : Joint(owner) {}
-    virtual ~PointOnLineJoint() {}
-    PointOnLineJoint* ScalarDelete(unsigned char flags);
+  PointOnLineJoint(void *owner) : Joint(owner) {}
+  virtual ~PointOnLineJoint() {}
+  PointOnLineJoint *ScalarDelete(unsigned char flags);
 };
-}
+} // namespace Physics

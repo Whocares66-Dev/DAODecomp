@@ -4,10 +4,9 @@
 
 class ThreatEntry {
 public:
-
-    int id;  // +0x0
-    float a;  // +0x4
-    float b;  // +0x8
+  int id;  // +0x0
+  float a; // +0x4
+  float b; // +0x8
 };
 typedef char ThreatEntry_off_id[offsetof(ThreatEntry, id) == 0x0 ? 1 : -1];
 typedef char ThreatEntry_off_a[offsetof(ThreatEntry, a) == 0x4 ? 1 : -1];

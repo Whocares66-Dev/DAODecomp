@@ -3,71 +3,63 @@
 
 // From src/Messaging/0x006063A0_SetSoundSetMessage_SetSoundSetMessage.cpp
 // FUNCTION: 0x006063A0
-SetSoundSetMessage::SetSoundSetMessage()
-{
-}
+SetSoundSetMessage::SetSoundSetMessage() {}
 
 // From src/Messaging/0x00606400_SetSoundSetMessage_GetType.cpp
 // FUNCTION: 0x00606400
-void* SetSoundSetMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *SetSoundSetMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x00606440_SetSoundSetMessage_InitType.cpp
 // FUNCTION: 0x00606440
-void SetSoundSetMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void SetSoundSetMessage::InitType() {
+  if ((GetType::s_guard & 1) == 0) {
+    GetType::s_guard = GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && ((Messages::GameMessage::GetType::s_guard & 1) == 0)) {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 &&
+      ((Messages::GameMessage::GetType::s_guard & 1) == 0)) {
+    Messages::GameMessage::GetType::s_guard =
+        Messages::GameMessage::GetType::s_guard | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
-// From src/Messaging/0x006064A0_SetSoundSetMessage_SetSoundSetMessage_constSetSoundSetMessage.cpp
+// From
+// src/Messaging/0x006064A0_SetSoundSetMessage_SetSoundSetMessage_constSetSoundSetMessage.cpp
 // FUNCTION: 0x006064A0
-SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage& other)
-    : Messages::GameMessage(other), name(other.name)
-{
-}
+SetSoundSetMessage::SetSoundSetMessage(const SetSoundSetMessage &other)
+    : Messages::GameMessage(other), name(other.name) {}
 
 // From src/Messaging/0x00607D30_SetSoundSetMessage_Create.cpp
 // FUNCTION: 0x00607D30
-void * SetSoundSetMessage::Create()
-{
-    return new SetSoundSetMessage();
-}
+void *SetSoundSetMessage::Create() { return new SetSoundSetMessage(); }
 
 // From src/Messaging/0x0060ACA0_SetSoundSetMessage_Clone.cpp
 // FUNCTION: 0x0060ACA0
-void* SetSoundSetMessage::Clone()
-{
-    return new SetSoundSetMessage(*this);
-}
+void *SetSoundSetMessage::Clone() { return new SetSoundSetMessage(*this); }
 
 // From src/Messaging/0x0060AD10_SetSoundSetMessage_GetName.cpp
 // FUNCTION: 0x0060AD10
-void * SetSoundSetMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SetSoundSetMessage");
-    return &s_name;
+void *SetSoundSetMessage::GetName() {
+  static ECBase::ECString s_name(L"SetSoundSetMessage");
+  return &s_name;
 }
-
-

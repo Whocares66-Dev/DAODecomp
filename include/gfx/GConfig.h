@@ -11,9 +11,8 @@
 
 #define GFC_USE_ZLIB
 
-#if defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360) || \
-defined(GFC_OS_PSP) || defined(GFC_OS_PS2) || defined(GFC_OS_PS3) || \
-defined(GFC_OS_GAMECUBE)
+#if defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360) || defined(GFC_OS_PSP) ||  \
+    defined(GFC_OS_PS2) || defined(GFC_OS_PS3) || defined(GFC_OS_GAMECUBE)
 #define GFC_MOUSE_SUPPORT_ENABLED 0
 #else
 #define GFC_MOUSE_SUPPORT_ENABLED 1

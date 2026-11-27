@@ -4,399 +4,358 @@
 #include "gfx/GFxLog.h"
 #include "gfx/GContainers.h"
 
-template<> GASPrototype<GASArrayObject>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
-template<> void GASPrototype<GASArrayObject>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
+template <>
+GASPrototype<GASArrayObject>::GASPrototype(GASStringContext *, GASObject *,
+                                           const GASFunctionRef &);
+template <>
+void GASPrototype<GASArrayObject>::InitFunctionMembers(GASStringContext *,
+                                                       const GASNameFunction *,
+                                                       GASObject *);
 
 extern const GASNameFunction DAT_00B518D0[];
 
-template<> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor& sf);
-template<> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor& sf);
+template <>
+void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf);
+template <>
+void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf);
 
-static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment* env, const GASString& name)
-{
-    return *static_cast<GASArrayObject*>(env->OperatorNew(env->GetGC()->pGlobal, name));
+static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env,
+                                                   const GASString &name) {
+  return *static_cast<GASArrayObject *>(
+      env->OperatorNew(env->GetGC()->pGlobal, name));
 }
 
-GASArraySortOnFunctor::GASArraySortOnFunctor(GASObjectInterface* pThis,
-    const GTL::garray_cc<GASString>& fieldArray,
-    const GTL::garray<int>& flagsArray,
-    GASEnvironment* env,
-    const GFxLog* log)
-    : This(pThis), FieldArray(&fieldArray), Env(env), LogPtr(log)
-{
-    FunctorArray.resize(flagsArray.size());
-    for (UPInt i = 0; i < FunctorArray.size(); ++i)
-    {
-        FunctorArray[i] = GASArraySortFunctor(pThis, flagsArray[i], GASFunctionRef(), env, log);
-    }
+GASArraySortOnFunctor::GASArraySortOnFunctor(
+    GASObjectInterface *pThis, const GTL::garray_cc<GASString> &fieldArray,
+    const GTL::garray<int> &flagsArray, GASEnvironment *env, const GFxLog *log)
+    : This(pThis), FieldArray(&fieldArray), Env(env), LogPtr(log) {
+  FunctorArray.resize(flagsArray.size());
+  for (UPInt i = 0; i < FunctorArray.size(); ++i) {
+    FunctorArray[i] =
+        GASArraySortFunctor(pThis, flagsArray[i], GASFunctionRef(), env, log);
+  }
 }
 
-inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
-{
-    return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
+inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className,
+                                                   int nargs, int argsTopOff) {
+  return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
 // FUNCTION: 0x009B6080
-void GASArrayProto::join(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* pThis = (GASArrayObject*) fn.ThisPtr;
-    GASSERT(pThis);
+void GASArrayProto::join(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *pThis = (GASArrayObject *)fn.ThisPtr;
+  GASSERT(pThis);
 
-    const char* retVal;
-    if (fn.NArgs == 0)
-        retVal = pThis->JoinToString(fn.Env, ",");
-    else
-    {
-        GASString sa(fn.Arg(0).ToString(fn.Env));
-        retVal = pThis->JoinToString(fn.Env, sa.ToCStr());
-    }
-    fn.Result->SetString(fn.Env->CreateString(retVal));
+  const char *retVal;
+  if (fn.NArgs == 0)
+    retVal = pThis->JoinToString(fn.Env, ",");
+  else {
+    GASString sa(fn.Arg(0).ToString(fn.Env));
+    retVal = pThis->JoinToString(fn.Env, sa.ToCStr());
+  }
+  fn.Result->SetString(fn.Env->CreateString(retVal));
 }
 
 // FUNCTION: 0x009B6550
-void GASArrayProto::toString(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    GASRecursionGuard guard(array);
-    if (array->RecursionLimitReached())
-        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_empty_));
-    else
-        fn.Result->SetString(fn.Env->CreateString(array->JoinToString(fn.Env, ",")));
+void GASArrayProto::toString(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  GASRecursionGuard guard(array);
+  if (array->RecursionLimitReached())
+    fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_empty_));
+  else
+    fn.Result->SetString(
+        fn.Env->CreateString(array->JoinToString(fn.Env, ",")));
 }
 
 // FUNCTION: 0x009B6630
-void GASArrayProto::valueOf(const GASFnCall& fn)
-{
-    toString(fn);
-}
+void GASArrayProto::valueOf(const GASFnCall &fn) { toString(fn); }
 
 // FUNCTION: 0x009B6AC0
-void GASArrayProto::pop(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    if (array->GetSize() != 0)
-    {
-        GASValue* value = array->GetElementPtr(array->GetSize() - 1);
-        if (value)
-            *fn.Result = *value;
-        else
-            fn.Result->SetUndefined();
-        array->PopBack();
-    }
+void GASArrayProto::pop(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  if (array->GetSize() != 0) {
+    GASValue *value = array->GetElementPtr(array->GetSize() - 1);
+    if (value)
+      *fn.Result = *value;
     else
-        fn.Result->SetUndefined();
+      fn.Result->SetUndefined();
+    array->PopBack();
+  } else
+    fn.Result->SetUndefined();
 }
 
 // FUNCTION: 0x009B6B40
-void GASArrayProto::shift(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    if (array->GetSize() == 0)
-    {
-        fn.Result->SetUndefined();
-        return;
-    }
+void GASArrayProto::shift(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  if (array->GetSize() == 0) {
+    fn.Result->SetUndefined();
+    return;
+  }
 
-    GASValue* value = array->GetElementPtr(0);
-    if (value)
-        *fn.Result = *value;
-    else
-        fn.Result->SetUndefined();
-    array->PopFront();
+  GASValue *value = array->GetElementPtr(0);
+  if (value)
+    *fn.Result = *value;
+  else
+    fn.Result->SetUndefined();
+  array->PopFront();
 }
 
 // FUNCTION: 0x009B6BC0
-void GASArrayProto::unshift(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    if (fn.NArgs > 0)
-    {
-        array->InsertEmpty(0, fn.NArgs);
-        for (int i = 0; i < fn.NArgs; ++i)
-            array->SetElement(i, fn.Arg(i));
-    }
-    fn.Result->SetUInt(array->GetSize());
+void GASArrayProto::unshift(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  if (fn.NArgs > 0) {
+    array->InsertEmpty(0, fn.NArgs);
+    for (int i = 0; i < fn.NArgs; ++i)
+      array->SetElement(i, fn.Arg(i));
+  }
+  fn.Result->SetUInt(array->GetSize());
 }
 
 // FUNCTION: 0x009B70B0
-void GASArrayProto::push(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    for (int i = 0; i < fn.NArgs; ++i)
-        array->PushBack(fn.Arg(i));
-    fn.Result->SetUInt(array->GetSize());
+void GASArrayProto::push(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  for (int i = 0; i < fn.NArgs; ++i)
+    array->PushBack(fn.Arg(i));
+  fn.Result->SetUInt(array->GetSize());
 }
 
 // FUNCTION: 0x009B7130
-void GASArrayProto::slice(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    int start = 0;
-    int end = array->GetSize();
-    if (fn.NArgs >= 1)
-    {
-        start = (int)fn.Arg(0).ToNumber(fn.Env);
-        if (start < 0)
-        {
-            start += array->GetSize();
-            if (start < 0)
-                start = 0;
-        }
-        if (start > array->GetSize())
-            start = array->GetSize();
+void GASArrayProto::slice(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  int start = 0;
+  int end = array->GetSize();
+  if (fn.NArgs >= 1) {
+    start = (int)fn.Arg(0).ToNumber(fn.Env);
+    if (start < 0) {
+      start += array->GetSize();
+      if (start < 0)
+        start = 0;
     }
-    if (fn.NArgs >= 2)
-    {
-        end = (int)fn.Arg(1).ToNumber(fn.Env);
-        if (end < 0)
-        {
-            end += array->GetSize();
-            if (end < 0)
-                end = 0;
-        }
-        if (end > array->GetSize())
-            end = array->GetSize();
+    if (start > array->GetSize())
+      start = array->GetSize();
+  }
+  if (fn.NArgs >= 2) {
+    end = (int)fn.Arg(1).ToNumber(fn.Env);
+    if (end < 0) {
+      end += array->GetSize();
+      if (end < 0)
+        end = 0;
     }
-    GPtr<GASArrayObject> result = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
-    if (result)
-    {
-        for (; start < end; ++start)
-        {
-            GASValue* value = array->GetElementPtr(start);
-            if (value)
-                result->PushBack(*value);
-            else
-                result->PushBack();
-        }
+    if (end > array->GetSize())
+      end = array->GetSize();
+  }
+  GPtr<GASArrayObject> result =
+      NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+  if (result) {
+    for (; start < end; ++start) {
+      GASValue *value = array->GetElementPtr(start);
+      if (value)
+        result->PushBack(*value);
+      else
+        result->PushBack();
     }
-    fn.Result->SetAsObject(result);
+  }
+  fn.Result->SetAsObject(result);
 }
 
 // FUNCTION: 0x009B7250
-void GASArrayProto::splice(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    if (fn.NArgs == 0)
-    {
-        fn.Result->SetUndefined();
-        return;
-    }
+void GASArrayProto::splice(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  if (fn.NArgs == 0) {
+    fn.Result->SetUndefined();
+    return;
+  }
 
-    int start = (int)fn.Arg(0).ToNumber(fn.Env);
+  int start = (int)fn.Arg(0).ToNumber(fn.Env);
+  if (start < 0) {
+    start += array->GetSize();
     if (start < 0)
-    {
-        start += array->GetSize();
-        if (start < 0)
-            start = 0;
-    }
-    if (start > array->GetSize())
-        start = array->GetSize();
+      start = 0;
+  }
+  if (start > array->GetSize())
+    start = array->GetSize();
 
-    int count = array->GetSize() - start;
-    if (fn.NArgs >= 2)
-    {
-        count = (int)fn.Arg(1).ToNumber(fn.Env);
-        if (count < 0)
-            count = 0;
-        if (start + count >= array->GetSize())
-            count = array->GetSize() - start;
-    }
+  int count = array->GetSize() - start;
+  if (fn.NArgs >= 2) {
+    count = (int)fn.Arg(1).ToNumber(fn.Env);
+    if (count < 0)
+      count = 0;
+    if (start + count >= array->GetSize())
+      count = array->GetSize() - start;
+  }
 
-    GPtr<GASArrayObject> result = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
-    if (!result)
-        return;
+  GPtr<GASArrayObject> result =
+      NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+  if (!result)
+    return;
 
-    for (int i = 0; i < count; ++i)
-    {
-        GASValue* value = array->GetElementPtr(start + i);
-        if (value)
-            result->PushBack(*value);
-        else
-            result->PushBack();
-    }
-    fn.Result->SetAsObject(result);
-    if (count != 0)
-        array->RemoveElements(start, count);
-    if (fn.NArgs >= 3)
-    {
-        array->InsertEmpty(start, fn.NArgs - 2);
-        for (int i = 2; i < fn.NArgs; ++i)
-            array->SetElement(start + i - 2, fn.Arg(i));
-    }
+  for (int i = 0; i < count; ++i) {
+    GASValue *value = array->GetElementPtr(start + i);
+    if (value)
+      result->PushBack(*value);
+    else
+      result->PushBack();
+  }
+  fn.Result->SetAsObject(result);
+  if (count != 0)
+    array->RemoveElements(start, count);
+  if (fn.NArgs >= 3) {
+    array->InsertEmpty(start, fn.NArgs - 2);
+    for (int i = 2; i < fn.NArgs; ++i)
+      array->SetElement(start + i - 2, fn.Arg(i));
+  }
 }
 
 // FUNCTION: 0x009B7790 GASArraySortOnFunctor::GASArraySortOnFunctor
 
 // FUNCTION: 0x009B7F60
-void GASArrayProto::sort(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* array = static_cast<GASArrayObject*>(fn.ThisPtr);
-    GASFunctionRef comparator;
-    int flags = 0;
-    if (fn.NArgs >= 1)
-    {
-        if (fn.Arg(0).IsFunction())
-            comparator = fn.Arg(0).ToFunction(fn.Env);
-        else
-            flags = (int)fn.Arg(0).ToNumber(fn.Env);
-    }
-    if (comparator != NULL && fn.NArgs >= 2)
-        flags = (int)fn.Arg(1).ToNumber(fn.Env);
-
-    GPtr<GASArrayObject> sorted = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
-    if (!sorted)
-        return;
-
-    sorted->ShallowCopyFrom(*array);
-    GASArraySortFunctor compare(sorted, flags, comparator, fn.Env, array->GetLogPtr());
-    sorted->Sort(compare);
-    if (flags & GASArrayObject::SortFlags_UniqueSort)
-    {
-        for (int i = 1; i < sorted->GetSize(); ++i)
-        {
-            if (compare.Compare(sorted->GetElementPtr(i - 1), sorted->GetElementPtr(i)) == 0)
-            {
-                fn.Result->SetInt(0);
-                sorted->DetachAll();
-                return;
-            }
-        }
-    }
-    if (flags & GASArrayObject::SortFlags_ReturnIndexedArray)
-    {
-        sorted->MakeDeepCopy();
-        fn.Result->SetAsObject(sorted);
-    }
+void GASArrayProto::sort(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+  GASFunctionRef comparator;
+  int flags = 0;
+  if (fn.NArgs >= 1) {
+    if (fn.Arg(0).IsFunction())
+      comparator = fn.Arg(0).ToFunction(fn.Env);
     else
-    {
-        array->ShallowCopyFrom(*sorted);
+      flags = (int)fn.Arg(0).ToNumber(fn.Env);
+  }
+  if (comparator != NULL && fn.NArgs >= 2)
+    flags = (int)fn.Arg(1).ToNumber(fn.Env);
+
+  GPtr<GASArrayObject> sorted =
+      NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+  if (!sorted)
+    return;
+
+  sorted->ShallowCopyFrom(*array);
+  GASArraySortFunctor compare(sorted, flags, comparator, fn.Env,
+                              array->GetLogPtr());
+  sorted->Sort(compare);
+  if (flags & GASArrayObject::SortFlags_UniqueSort) {
+    for (int i = 1; i < sorted->GetSize(); ++i) {
+      if (compare.Compare(sorted->GetElementPtr(i - 1),
+                          sorted->GetElementPtr(i)) == 0) {
+        fn.Result->SetInt(0);
         sorted->DetachAll();
-        fn.Result->SetAsObject(array);
+        return;
+      }
     }
+  }
+  if (flags & GASArrayObject::SortFlags_ReturnIndexedArray) {
+    sorted->MakeDeepCopy();
+    fn.Result->SetAsObject(sorted);
+  } else {
+    array->ShallowCopyFrom(*sorted);
+    sorted->DetachAll();
+    fn.Result->SetAsObject(array);
+  }
 }
 
 // FUNCTION: 0x009B8160
-void GASArrayProto::sortOn(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject* pThis = (GASArrayObject*) fn.ThisPtr;
-    GASSERT(pThis);
+void GASArrayProto::sortOn(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Array, "Array");
+  GASArrayObject *pThis = (GASArrayObject *)fn.ThisPtr;
+  GASSERT(pThis);
 
-    GTL::garray_cc<GASString> fieldNames(fn.Env->GetBuiltin(GASBuiltin_empty_));
-    GTL::garray<int> flagsArray;
-    int flags = 0;
+  GTL::garray_cc<GASString> fieldNames(fn.Env->GetBuiltin(GASBuiltin_empty_));
+  GTL::garray<int> flagsArray;
+  int flags = 0;
 
-    if (fn.NArgs == 0)
-    {
-        fn.Result->SetUndefined();
-        return;
+  if (fn.NArgs == 0) {
+    fn.Result->SetUndefined();
+    return;
+  }
+
+  GASString undefStr = fn.Env->GetBuiltin(GASBuiltin_undefined_);
+  if (fn.NArgs >= 1) {
+    GASObject *pObj = fn.Arg(0).ToObject(fn.Env);
+    if (pObj && pObj->GetObjectType() == Object_Array) {
+      GASArrayObject *pFieldArray = static_cast<GASArrayObject *>(pObj);
+      for (int i = 0; i < pFieldArray->GetSize(); ++i) {
+        GASValue *pVal = pFieldArray->GetElementPtr(i);
+        fieldNames.push_back(pVal ? pVal->ToString(fn.Env) : undefStr);
+      }
+    } else {
+      fieldNames.push_back(fn.Arg(0).ToString(fn.Env));
+    }
+  }
+
+  for (int i = 0; i < (int)fieldNames.size(); ++i) {
+    flagsArray.push_back(0);
+  }
+
+  if (fn.NArgs >= 2) {
+    GASObject *pObj = fn.Arg(1).ToObject(fn.Env);
+    if (pObj && pObj->GetObjectType() == Object_Array) {
+      GASArrayObject *pFlagsArray = static_cast<GASArrayObject *>(pObj);
+      for (int i = 0; i < pFlagsArray->GetSize() && i < (int)fieldNames.size();
+           ++i) {
+        GASValue *pVal = pFlagsArray->GetElementPtr(i);
+        if (pVal)
+          flagsArray[i] = (int)pVal->ToNumber(fn.Env);
+      }
+    } else {
+      flags = (int)fn.Arg(1).ToNumber(fn.Env);
+      for (int i = 0; i < (int)fieldNames.size(); ++i) {
+        flagsArray[i] = flags;
+      }
+    }
+  }
+
+  GPtr<GASObject> pNewObj =
+      fn.Env->OperatorNew(fn.Env->GetBuiltin(GASBuiltin_Array));
+  if (pNewObj) {
+    GASArrayObject *pNewArray = static_cast<GASArrayObject *>(pNewObj.GetPtr());
+    pNewArray->ShallowCopyFrom(*pThis);
+    GASArraySortOnFunctor sf(pNewArray, fieldNames, flagsArray, fn.Env,
+                             pThis->GetLogPtr());
+    pNewArray->Sort(sf);
+
+    if (flags & GASArrayObject::SortFlags_UniqueSort) {
+      for (int i = 1; i < pNewArray->GetSize(); ++i) {
+        if (sf.Compare(pNewArray->GetElementPtr(i - 1),
+                       pNewArray->GetElementPtr(i)) == 0) {
+          fn.Result->SetInt(0);
+          return;
+        }
+      }
     }
 
-    GASString undefStr = fn.Env->GetBuiltin(GASBuiltin_undefined_);
-    if (fn.NArgs >= 1)
-    {
-        GASObject* pObj = fn.Arg(0).ToObject(fn.Env);
-        if (pObj && pObj->GetObjectType() == Object_Array)
-        {
-            GASArrayObject* pFieldArray = static_cast<GASArrayObject*>(pObj);
-            for (int i = 0; i < pFieldArray->GetSize(); ++i)
-            {
-                GASValue* pVal = pFieldArray->GetElementPtr(i);
-                fieldNames.push_back(pVal ? pVal->ToString(fn.Env) : undefStr);
-            }
-        }
-        else
-        {
-            fieldNames.push_back(fn.Arg(0).ToString(fn.Env));
-        }
+    if (flags & GASArrayObject::SortFlags_ReturnIndexedArray) {
+      pNewArray->MakeDeepCopy();
+      fn.Result->SetAsObject(pNewArray);
+    } else {
+      pThis->ShallowCopyFrom(*pNewArray);
+      pNewArray->DetachAll();
+      fn.Result->SetAsObject(pThis);
     }
-
-    for (int i = 0; i < (int)fieldNames.size(); ++i)
-    {
-        flagsArray.push_back(0);
-    }
-
-    if (fn.NArgs >= 2)
-    {
-        GASObject* pObj = fn.Arg(1).ToObject(fn.Env);
-        if (pObj && pObj->GetObjectType() == Object_Array)
-        {
-            GASArrayObject* pFlagsArray = static_cast<GASArrayObject*>(pObj);
-            for (int i = 0; i < pFlagsArray->GetSize() && i < (int)fieldNames.size(); ++i)
-            {
-                GASValue* pVal = pFlagsArray->GetElementPtr(i);
-                if (pVal)
-                    flagsArray[i] = (int)pVal->ToNumber(fn.Env);
-            }
-        }
-        else
-        {
-            flags = (int)fn.Arg(1).ToNumber(fn.Env);
-            for (int i = 0; i < (int)fieldNames.size(); ++i)
-            {
-                flagsArray[i] = flags;
-            }
-        }
-    }
-
-    GPtr<GASObject> pNewObj = fn.Env->OperatorNew(fn.Env->GetBuiltin(GASBuiltin_Array));
-    if (pNewObj)
-    {
-        GASArrayObject* pNewArray = static_cast<GASArrayObject*>(pNewObj.GetPtr());
-        pNewArray->ShallowCopyFrom(*pThis);
-        GASArraySortOnFunctor sf(pNewArray, fieldNames, flagsArray, fn.Env, pThis->GetLogPtr());
-        pNewArray->Sort(sf);
-
-        if (flags & GASArrayObject::SortFlags_UniqueSort)
-        {
-            for (int i = 1; i < pNewArray->GetSize(); ++i)
-            {
-                if (sf.Compare(pNewArray->GetElementPtr(i - 1), pNewArray->GetElementPtr(i)) == 0)
-                {
-                    fn.Result->SetInt(0);
-                    return;
-                }
-            }
-        }
-
-        if (flags & GASArrayObject::SortFlags_ReturnIndexedArray)
-        {
-            pNewArray->MakeDeepCopy();
-            fn.Result->SetAsObject(pNewArray);
-        }
-        else
-        {
-            pThis->ShallowCopyFrom(*pNewArray);
-            pNewArray->DetachAll();
-            fn.Result->SetAsObject(pThis);
-        }
-    }
+  }
 }
 
 // FUNCTION: 0x009B8860
-void GASArrayProto::GlobalCtor(const GASFnCall& fn)
-{
-    GPtr<GASArrayObject> obj = *new GASArrayObject(fn.Env);
-    obj->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0), GASPropFlags::PropFlag_DontEnum);
-    GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Array);
-    obj->Set_constructor(fn.Env->GetSC(), ctor);
-    if (fn.NArgs != 0)
-        obj->InitArray(fn);
-    fn.Result->SetAsObject(obj.GetPtr());
+void GASArrayProto::GlobalCtor(const GASFnCall &fn) {
+  GPtr<GASArrayObject> obj = *new GASArrayObject(fn.Env);
+  obj->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0),
+                 GASPropFlags::PropFlag_DontEnum);
+  GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Array);
+  obj->Set_constructor(fn.Env->GetSC(), ctor);
+  if (fn.NArgs != 0)
+    obj->InitArray(fn);
+  fn.Result->SetAsObject(obj.GetPtr());
 }
 
 // FUNCTION: 0x009B8E20
-GASArrayProto::GASArrayProto(GASStringContext* psc, GASObject* prototype, const GASFunctionRef& constructor)
-    : GASPrototype<GASArrayObject>(psc, prototype, constructor)
-{
-    InitFunctionMembers(psc, DAT_00B518D0, prototype);
+GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype,
+                             const GASFunctionRef &constructor)
+    : GASPrototype<GASArrayObject>(psc, prototype, constructor) {
+  InitFunctionMembers(psc, DAT_00B518D0, prototype);
 }

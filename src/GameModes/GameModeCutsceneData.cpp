@@ -1,29 +1,26 @@
 #include "GameModeCutsceneData.h"
 
-namespace ECMemory {
-}
+namespace ECMemory {}
 
 // From src/GameModes/0x00691F10_GameModeCutsceneData_FreeContents.cpp
 // FUNCTION: 0x00691F10
-void GameModeCutsceneData::FreeContents()
-{
-    CutscenePlayer* p = player4;
-    if (p) {
-        p->~CutscenePlayer();
-        ::operator delete(p);
-        player4 = 0;
-    }
+void GameModeCutsceneData::FreeContents() {
+  CutscenePlayer *p = player4;
+  if (p) {
+    p->~CutscenePlayer();
+    ::operator delete(p);
+    player4 = 0;
+  }
 }
 
 // From src/GameModes/0x00692150_GameModeCutsceneData_Create.cpp
 // FUNCTION: 0x00692150
-void* GameModeCutsceneData::Create(const ECBase::ECString* name)
-{
-    CutscenePlayer* p = new CutscenePlayer(*name);
-    if (p->state == 6) {
-        p->~CutscenePlayer();
-        ::operator delete(p);
-        return 0;
-    }
-    return new GameModeCutsceneData(p);
+void *GameModeCutsceneData::Create(const ECBase::ECString *name) {
+  CutscenePlayer *p = new CutscenePlayer(*name);
+  if (p->state == 6) {
+    p->~CutscenePlayer();
+    ::operator delete(p);
+    return 0;
+  }
+  return new GameModeCutsceneData(p);
 }

@@ -3,71 +3,66 @@
 
 // From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp
 // FUNCTION: 0x006EAD00
-SetActiveQuestMessage::SetActiveQuestMessage()
-{
-}
+SetActiveQuestMessage::SetActiveQuestMessage() {}
 
 // From src/Messaging/0x006EAD60_SetActiveQuestMessage_GetType.cpp
 // FUNCTION: 0x006EAD60
-void* SetActiveQuestMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *SetActiveQuestMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x006EADA0_SetActiveQuestMessage_InitType.cpp
 // FUNCTION: 0x006EADA0
-void SetActiveQuestMessage::InitType()
-{
-    if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0) {
-        SetActiveQuestMessage::GetType::s_guard = SetActiveQuestMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void SetActiveQuestMessage::InitType() {
+  if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0) {
+    SetActiveQuestMessage::GetType::s_guard =
+        SetActiveQuestMessage::GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 &&
+      (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    Messages::GameMessage::GetType::s_guard =
+        Messages::GameMessage::GetType::s_guard | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x006EAE00_SetActiveQuestMessage_GetName.cpp
 // FUNCTION: 0x006EAE00
-void * SetActiveQuestMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SetActiveQuestMessage");
-    return &s_name;
+void *SetActiveQuestMessage::GetName() {
+  static ECBase::ECString s_name(L"SetActiveQuestMessage");
+  return &s_name;
 }
 
-// From src/Messaging/0x006EAE70_SetActiveQuestMessage_SetActiveQuestMessage_constSetActiveQuestMessage.cpp
+// From
+// src/Messaging/0x006EAE70_SetActiveQuestMessage_SetActiveQuestMessage_constSetActiveQuestMessage.cpp
 // FUNCTION: 0x006EAE70
-SetActiveQuestMessage::SetActiveQuestMessage(const SetActiveQuestMessage& other)
-    : Messages::GameMessage(other), name(other.name)
-{
-}
+SetActiveQuestMessage::SetActiveQuestMessage(const SetActiveQuestMessage &other)
+    : Messages::GameMessage(other), name(other.name) {}
 
 // From src/Messaging/0x006EB320_SetActiveQuestMessage_Create.cpp
 // FUNCTION: 0x006EB320
-void* SetActiveQuestMessage::Create()
-{
-    return new SetActiveQuestMessage();
-}
+void *SetActiveQuestMessage::Create() { return new SetActiveQuestMessage(); }
 
 // From src/Messaging/0x006EB450_SetActiveQuestMessage_Clone.cpp
 // FUNCTION: 0x006EB450
-void* SetActiveQuestMessage::Clone()
-{
-    return new SetActiveQuestMessage(*this);
+void *SetActiveQuestMessage::Clone() {
+  return new SetActiveQuestMessage(*this);
 }
-
-

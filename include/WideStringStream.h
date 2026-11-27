@@ -1,36 +1,51 @@
 #pragma once
 
-// The engine's string-stream wrapper. The class name is INFERRED: nothing in the exe names it; the library's free
-// name ResetWideStringStream (0x0050F440) is its member, taking the object in ecx. Evidence
+// The engine's string-stream wrapper. The class name is INFERRED: nothing in
+// the exe names it; the library's free name ResetWideStringStream (0x0050F440)
+// is its member, taking the object in ecx. Evidence
 // (dev/2026-11-24-widestringstream.md):
-// - 0x004D2A20 is `push 1; push 3; mov esi,ecx; call basic_stringstream(openmode, vbase flag); mov eax,esi; ret`:
-//   an out-of-line default constructor building one std::wstringstream (in|out) as a complete object at +0, with no
-//   virtual base of its own (no flag argument, plain ret), so the stream is a member, not a base.
-// - 0x004D2640 is its destructor (identical code to, and folded with, the stream's `vbase destructor').
-// - Its users keep it 0x88 bytes on the stack and pass it in ecx to 0x0050F440, then by address to the readers.
+// - 0x004D2A20 is `push 1; push 3; mov esi,ecx; call
+// basic_stringstream(openmode, vbase flag); mov eax,esi; ret`:
+//   an out-of-line default constructor building one std::wstringstream (in|out)
+//   as a complete object at +0, with no virtual base of its own (no flag
+//   argument, plain ret), so the stream is a member, not a base.
+// - 0x004D2640 is its destructor (identical code to, and folded with, the
+// stream's `vbase destructor').
+// - Its users keep it 0x88 bytes on the stack and pass it in ecx to 0x0050F440,
+// then by address to the readers.
 #include <sstream>
 #include "ECBase/ECString.h"
 
 class WideStringStream {
 public:
-    WideStringStream();   // 0x004D2A20
-    ~WideStringStream();  // 0x004D2640
-    // 0x0050F440: clears the stream state, writes text into it (through ECString's unnamed member 0x004C4BC0) and
-    // returns this; the string is passed by value (ret 0x1C).
-    WideStringStream* ResetWideStringStream(ECBase::ECString text);
-    WideStringStream* WideIostreamClearAndWrite(const wchar_t* text);  // 0x00454F20
-    // Inline in the exe: clears the stream state and writes the text (GameModeDialog::AddResponse 0x00690810 builds
-    // its "(" and ") " this way, around the out-of-line ResetWideStringStream, in one chained expression).
-    WideStringStream& operator<<(const char* text) { stream.clear(); stream << text; return *this; }
-    // 0x004D2660: the stream's text as an ECString (default-constructed, then Assign(stream.str().c_str())).
-    ECBase::ECString str() const;
-    // 0x004D29D0 (unnamed upstream; name INFERRED): __thiscall, true when the stream's eof bit is set or the next
-    // character is WEOF (`test [vbase+8],1`, then a peek compared with 0xFFFF); Joint::SetProperty 0x0083A760.
-    bool AtEnd();
-    void GetLine(ECBase::ECString& line);  // 0x004D2A30
-    // 0x004D29C0 (unnamed upstream): __thiscall on the wrapper, one `jmp 0x004D2870`; AtEnd calls it (0x004D29DD) and
-    // compares ax with WEOF; its int result is pushed unextended (ParseVertexByte4 0x00580A89 into isdigit).
-    int FUN_004D29C0();
+  WideStringStream();  // 0x004D2A20
+  ~WideStringStream(); // 0x004D2640
+  // 0x0050F440: clears the stream state, writes text into it (through
+  // ECString's unnamed member 0x004C4BC0) and returns this; the string is
+  // passed by value (ret 0x1C).
+  WideStringStream *ResetWideStringStream(ECBase::ECString text);
+  WideStringStream *
+  WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
+  // Inline in the exe: clears the stream state and writes the text
+  // (GameModeDialog::AddResponse 0x00690810 builds its "(" and ") " this way,
+  // around the out-of-line ResetWideStringStream, in one chained expression).
+  WideStringStream &operator<<(const char *text) {
+    stream.clear();
+    stream << text;
+    return *this;
+  }
+  // 0x004D2660: the stream's text as an ECString (default-constructed, then
+  // Assign(stream.str().c_str())).
+  ECBase::ECString str() const;
+  // 0x004D29D0 (unnamed upstream; name INFERRED): __thiscall, true when the
+  // stream's eof bit is set or the next character is WEOF (`test [vbase+8],1`,
+  // then a peek compared with 0xFFFF); Joint::SetProperty 0x0083A760.
+  bool AtEnd();
+  void GetLine(ECBase::ECString &line); // 0x004D2A30
+  // 0x004D29C0 (unnamed upstream): __thiscall on the wrapper, one `jmp
+  // 0x004D2870`; AtEnd calls it (0x004D29DD) and compares ax with WEOF; its int
+  // result is pushed unextended (ParseVertexByte4 0x00580A89 into isdigit).
+  int FUN_004D29C0();
 
-    std::wstringstream stream;
+  std::wstringstream stream;
 };

@@ -2,26 +2,19 @@
 #include "gfx/GFxNumber.h"
 
 // FUNCTION: 0x009B2C60
-void GASNumberObject::SetValue(GASEnvironment* env, const GASValue& value)
-{
-    Value = value.ToNumber(env);
+void GASNumberObject::SetValue(GASEnvironment *env, const GASValue &value) {
+  Value = value.ToNumber(env);
 }
 
 // FUNCTION: 0x009B2C80
-GASValue GASNumberObject::GetValue() const
-{
-    return GASValue(Value);
-}
+GASValue GASNumberObject::GetValue() const { return GASValue(Value); }
 
 // FUNCTION: 0x009B3200
-const char* GASNumberObject::GetTextValue(GASEnvironment*) const
-{
-    return ToString(StringValue, 10);
+const char *GASNumberObject::GetTextValue(GASEnvironment *) const {
+  return ToString(StringValue, 10);
 }
 
 // FUNCTION: 0x009B32A0
-GASNumberObject::GASNumberObject(GASEnvironment* env)
-    : GASObject(), Value(0)
-{
-    CommonInit(env);
+GASNumberObject::GASNumberObject(GASEnvironment *env) : GASObject(), Value(0) {
+  CommonInit(env);
 }

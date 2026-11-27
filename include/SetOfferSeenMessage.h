@@ -2,20 +2,18 @@
 #include "Messages/Message.h"
 using Messages::ClassInfo;
 
-
-
 class SetOfferSeenMessage : public Messages::Message {
 public:
-    struct GetType {
-        static unsigned int s_guard;
-    };
-    SetOfferSeenMessage() : field4(0) {}
-    static ClassInfo s_classInfo;
-    virtual void * GetName();
-    virtual void * GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream);
-    static void * Create();
-    int field4;
+  struct GetType {
+    static unsigned int s_guard;
+  };
+  SetOfferSeenMessage() : field4(0) {}
+  static ClassInfo s_classInfo;
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream);
+  static void *Create();
+  int field4;
 };

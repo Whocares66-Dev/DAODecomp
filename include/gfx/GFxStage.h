@@ -12,39 +12,42 @@ class GASStageCtorFunction;
 
 class GASValue;
 
-class GASStageObject : public GASObject
-{
-    friend class GASStageProto;
-    protected:
-    GASStageObject() {}
-    GASStageObject(GASStringContext*) {}
-    public:
+class GASStageObject : public GASObject {
+  friend class GASStageProto;
 
-    GASStageObject(GASEnvironment* penv);
+protected:
+  GASStageObject() {}
+  GASStageObject(GASStringContext *) {}
 
-    virtual ObjectType GetObjectType() const { return Object_Stage; }
+public:
+  GASStageObject(GASEnvironment *penv);
+
+  virtual ObjectType GetObjectType() const { return Object_Stage; }
 };
 
-class GASStageProto : public GASPrototype<GASStageObject>
-{
-    public:
-    GASStageProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor);
+class GASStageProto : public GASPrototype<GASStageObject> {
+public:
+  GASStageProto(GASStringContext *psc, GASObject *prototype,
+                const GASFunctionRef &constructor);
 
-    static void GlobalCtor(const GASFnCall& fn);
+  static void GlobalCtor(const GASFnCall &fn);
 };
 
-class GASStageCtorFunction : public GASCFunctionObject
-{
-    GWeakPtr<GFxMovieRoot> MovieRoot;
-    public:
-    GASStageCtorFunction(GASStringContext *psc, GFxMovieRoot* movieRoot);
+class GASStageCtorFunction : public GASCFunctionObject {
+  GWeakPtr<GFxMovieRoot> MovieRoot;
 
-    bool GetMemberRaw(GASStringContext *psc, const GASString& name, GASValue* val); // 0x009BD560
-    bool SetMember(GASEnvironment *penv, const GASString& name, const GASValue& val, const GASPropFlags& flags);
-    bool SetMemberRaw(GASStringContext *psc, const GASString& name, const GASValue& val, const GASPropFlags& flags);
+public:
+  GASStageCtorFunction(GASStringContext *psc, GFxMovieRoot *movieRoot);
 
-    void NotifyOnResize(GASEnvironment* penv);
-    static void NotifyOnResize(const GASFnCall& fn);
+  bool GetMemberRaw(GASStringContext *psc, const GASString &name,
+                    GASValue *val); // 0x009BD560
+  bool SetMember(GASEnvironment *penv, const GASString &name,
+                 const GASValue &val, const GASPropFlags &flags);
+  bool SetMemberRaw(GASStringContext *psc, const GASString &name,
+                    const GASValue &val, const GASPropFlags &flags);
+
+  void NotifyOnResize(GASEnvironment *penv);
+  static void NotifyOnResize(const GASFnCall &fn);
 };
 
 #endif

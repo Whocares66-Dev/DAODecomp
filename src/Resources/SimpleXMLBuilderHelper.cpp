@@ -1,9 +1,8 @@
-void __cdecl operator delete(void*) throw();
+void __cdecl operator delete(void *) throw();
 #include "XMLParser2/SimpleXMLBuilderHelper.h"
-#include "ECFileAccess/FileAccess.h"  // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
 
-namespace ECMemory {
-}
+namespace ECMemory {}
 
 extern int DAT_00af046c;
 
@@ -11,47 +10,44 @@ extern int DAT_00af0458;
 
 extern int DAT_00af0444;
 
-namespace ECFileAccess {
-
-}
-
+namespace ECFileAccess {}
 
 namespace XMLParser2 {
-IXMLParser* __cdecl CreateXMLParser(void* buffer, unsigned int length);
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 }
 
-// From src/Resources/0x00852030_XMLParser2_SimpleXMLBuilderHelper_SimpleXMLBuilderHelper.cpp
+// From
+// src/Resources/0x00852030_XMLParser2_SimpleXMLBuilderHelper_SimpleXMLBuilderHelper.cpp
 // FUNCTION: 0x00852030
-XMLParser2::SimpleXMLBuilderHelper::~SimpleXMLBuilderHelper()
-{
-    void* p = unk4;
-    if (p) {
-        ::operator delete(p);
-        unk4 = 0;
-    }
+XMLParser2::SimpleXMLBuilderHelper::~SimpleXMLBuilderHelper() {
+  void *p = unk4;
+  if (p) {
+    ::operator delete(p);
+    unk4 = 0;
+  }
 }
 
-// From src/Resources/0x00852080_XMLParser2_SimpleXMLBuilderHelper_SimpleXMLBuilderHelper.cpp
+// From
+// src/Resources/0x00852080_XMLParser2_SimpleXMLBuilderHelper_SimpleXMLBuilderHelper.cpp
 // FUNCTION: 0x00852080
-XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void* name, bool fromResources)
-    : unk4(0)
-{
-    unkC = 0;
-    if (fromResources == true) {
-        unk8 = Resources::Find(name, DAT_00af046c);
-        if (unk8.ptr != 0) {
-            unkC = XMLParser2::CreateXMLParser(unk8.Data(), unk8.Size());
-        }
+XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name,
+                                                           bool fromResources)
+    : unk4(0) {
+  unkC = 0;
+  if (fromResources == true) {
+    unk8 = Resources::Find(name, DAT_00af046c);
+    if (unk8.ptr != 0) {
+      unkC = XMLParser2::CreateXMLParser(unk8.Data(), unk8.Size());
     }
-    else {
-        ECFileAccess::FileAccess f(name, DAT_00af0444, DAT_00af0458, 2);
-        if (f.handle != (void*)-1) {
-            unsigned int sz = f.Size();
-            unk4 = ::operator new(sz);
-            f.Read(unk4, 1, sz);
-            if (unk4 != 0 && sz > 0) {
-                unkC = XMLParser2::CreateXMLParser(unk4, sz);
-            }
-        }
+  } else {
+    ECFileAccess::FileAccess f(name, DAT_00af0444, DAT_00af0458, 2);
+    if (f.handle != (void *)-1) {
+      unsigned int sz = f.Size();
+      unk4 = ::operator new(sz);
+      f.Read(unk4, 1, sz);
+      if (unk4 != 0 && sz > 0) {
+        unkC = XMLParser2::CreateXMLParser(unk4, sz);
+      }
     }
+  }
 }

@@ -1,36 +1,38 @@
 #include "FinalizeVFXTask.h"
 #include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-#include "VisualEffectCache.h"  // verified class header (tools/adopt.py)
-
+#include "VisualEffectCache.h" // verified class header (tools/adopt.py)
 
 extern VisualEffectCache g_visualEffectCache;
 
 namespace Core {
 class VectorHolder {
 public:
-    template <class T> void VectorRemoveValue(const T& value);
+  template <class T> void VectorRemoveValue(const T &value);
 };
-}
+} // namespace Core
 
 class VfxManager {
 public:
-    static VfxManager* Get();
-    void FinishPlacement(void** holder, unsigned int ownerId, bool loaded, unsigned int crustTarget);
-    char pad0[0x54];
-    Core::VectorHolder list54;
+  static VfxManager *Get();
+  void FinishPlacement(void **holder, unsigned int ownerId, bool loaded,
+                       unsigned int crustTarget);
+  char pad0[0x54];
+  Core::VectorHolder list54;
 };
 
 // From src/Rendering/0x0079ED50_FinalizeVFXTask_Execute.cpp
 // FUNCTION: 0x0079ED50
-int FinalizeVFXTask::Execute(float unused)
-{
-    void* local = (void*)this->holder->attr.Get();
-    VfxManager::Get()->list54.VectorRemoveValue<void*>(local);
-    reinterpret_cast<TwoDimArrayCache*>(&g_visualEffectCache)->ReleaseReference(this->holder->cacheKey);
-    VfxManager::Get()->FinishPlacement((void**)&this->holder, this->ownerId, this->loaded, 0);
-    delete this;
-    return 3;
+int FinalizeVFXTask::Execute(float unused) {
+  void *local = (void *)this->holder->attr.Get();
+  VfxManager::Get()->list54.VectorRemoveValue<void *>(local);
+  reinterpret_cast<TwoDimArrayCache *>(&g_visualEffectCache)
+      ->ReleaseReference(this->holder->cacheKey);
+  VfxManager::Get()->FinishPlacement((void **)&this->holder, this->ownerId,
+                                     this->loaded, 0);
+  delete this;
+  return 3;
 }
 
-FinalizeVFXTask* CreateFinalizeVFXTaskForVtable() { return new FinalizeVFXTask; }
-
+FinalizeVFXTask *CreateFinalizeVFXTaskForVtable() {
+  return new FinalizeVFXTask;
+}

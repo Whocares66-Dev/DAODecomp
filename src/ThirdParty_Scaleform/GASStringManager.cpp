@@ -6,9 +6,8 @@
 template void GASStringNodeHash::base_class::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009804E0
-GASStringNode* GASStringManager::CreateStringNode(const wchar_t* text)
-{
-    GFxString bytes;
-    bytes = text;
-    return CreateStringNode(bytes.ToCStr(), bytes.GetSize());
+GASStringNode *GASStringManager::CreateStringNode(const wchar_t *text) {
+  GFxString bytes;
+  bytes = text;
+  return CreateStringNode(bytes.ToCStr(), bytes.GetSize());
 }

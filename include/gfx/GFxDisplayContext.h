@@ -13,58 +13,54 @@ class GFxDisplayContext;
 
 class GFxCharacter;
 
-class GFxDisplayContext
-{
-    public:
-    typedef GRenderer::Matrix Matrix;
+class GFxDisplayContext {
+public:
+  typedef GRenderer::Matrix Matrix;
 
-    GPtr<GFxRenderConfig> pRenderConfig;
-    GFxRenderConfig* GetRenderConfig() const { return pRenderConfig; }
-    GRenderer* GetRenderer() const { return pRenderConfig->GetRenderer(); }
-    UInt32 GetRenderFlags() const { return pRenderConfig->GetRenderFlags(); }
+  GPtr<GFxRenderConfig> pRenderConfig;
+  GFxRenderConfig *GetRenderConfig() const { return pRenderConfig; }
+  GRenderer *GetRenderer() const { return pRenderConfig->GetRenderer(); }
+  UInt32 GetRenderFlags() const { return pRenderConfig->GetRenderFlags(); }
 
-    GFxRenderStats* pRenderStats;
+  GFxRenderStats *pRenderStats;
 
-    GPtr<GFxGradientParams> pGradientParams;
-    GPtr<GFxImageCreator> pImageCreator;
-    GPtr<GFxFontCacheManager> pFontCacheManager;
-    GPtr<GFxLog> pLog;
+  GPtr<GFxGradientParams> pGradientParams;
+  GPtr<GFxImageCreator> pImageCreator;
+  GPtr<GFxFontCacheManager> pFontCacheManager;
+  GPtr<GFxLog> pLog;
 
-    GPtr<GFxResourceWeakLib> pWeakLib;
+  GPtr<GFxResourceWeakLib> pWeakLib;
 
-    GFxResourceBinding* pResourceBinding;
+  GFxResourceBinding *pResourceBinding;
 
-    Float PixelScale;
+  Float PixelScale;
 
-    Matrix ViewportMatrix;
+  Matrix ViewportMatrix;
 
-    enum ContextConstants {
-        Mask_MaxStackSize = 64,
-    };
+  enum ContextConstants {
+    Mask_MaxStackSize = 64,
+  };
 
-    UInt MaskRenderCount;
+  UInt MaskRenderCount;
 
-    UInt MaskStackIndexMax;
-    UInt MaskStackIndex;
-    GFxCharacter* MaskStack[Mask_MaxStackSize];
+  UInt MaskStackIndexMax;
+  UInt MaskStackIndex;
+  GFxCharacter *MaskStack[Mask_MaxStackSize];
 
-    GFxDisplayContext(const GFxSharedState *pstate,
-    GFxResourceWeakLib *plib,
-    GFxResourceBinding *pbinding,
-    Float pixelScale,
-    const Matrix& viewportMatrix);
-    ~GFxDisplayContext();
+  GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWeakLib *plib,
+                    GFxResourceBinding *pbinding, Float pixelScale,
+                    const Matrix &viewportMatrix);
+  ~GFxDisplayContext();
 
-    void PushAndDrawMask(GFxCharacter* pmask, StackData stackData);
-    void PopMask();
+  void PushAndDrawMask(GFxCharacter *pmask, StackData stackData);
+  void PopMask();
 
-    Float GetPixelScale() const { return PixelScale; }
+  Float GetPixelScale() const { return PixelScale; }
 
-    void AddTessTriangles(UInt countArg)
-    {
-        if (pRenderStats)
-        pRenderStats->AddTessTriangles(countArg);
-    }
+  void AddTessTriangles(UInt countArg) {
+    if (pRenderStats)
+      pRenderStats->AddTessTriangles(countArg);
+  }
 };
 
 #endif

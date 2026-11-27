@@ -1,20 +1,17 @@
 #pragma once
 #include "Messages/Message.h"
 
-
 class RetrieveAchievementListMessage : public Messages::Message {
 public:
-    RetrieveAchievementListMessage() {}
-    virtual void * GetName();
-    virtual void * GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream) {}
-    static Messages::Message * Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
+  RetrieveAchievementListMessage() {}
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream) {}
+  static Messages::Message *Create();
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
 };
-
-

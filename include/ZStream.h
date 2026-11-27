@@ -4,33 +4,35 @@
 
 class ZStream {
 public:
-
-    int unk0;  // +0x0
-    int avail_in;  // +0x4
-    int total_in;  // +0x8
-    int next_out;  // +0xC
-    int avail_out;  // +0x10
-    int total_out;  // +0x14
-    int msg;  // +0x18
-    int state;  // +0x1C
-    int unk20;  // +0x20
-    int unk24;  // +0x24
-    int opaque;  // +0x28
-    int data_type;  // +0x2C
-    int adler;  // +0x30
-    char pad_0034[0x4];  // +0x34 to the end, nothing proves a field
+  int unk0;           // +0x0
+  int avail_in;       // +0x4
+  int total_in;       // +0x8
+  int next_out;       // +0xC
+  int avail_out;      // +0x10
+  int total_out;      // +0x14
+  int msg;            // +0x18
+  int state;          // +0x1C
+  int unk20;          // +0x20
+  int unk24;          // +0x24
+  int opaque;         // +0x28
+  int data_type;      // +0x2C
+  int adler;          // +0x30
+  char pad_0034[0x4]; // +0x34 to the end, nothing proves a field
 };
 typedef char ZStream_off_unk0[offsetof(ZStream, unk0) == 0x0 ? 1 : -1];
 typedef char ZStream_off_avail_in[offsetof(ZStream, avail_in) == 0x4 ? 1 : -1];
 typedef char ZStream_off_total_in[offsetof(ZStream, total_in) == 0x8 ? 1 : -1];
 typedef char ZStream_off_next_out[offsetof(ZStream, next_out) == 0xC ? 1 : -1];
-typedef char ZStream_off_avail_out[offsetof(ZStream, avail_out) == 0x10 ? 1 : -1];
-typedef char ZStream_off_total_out[offsetof(ZStream, total_out) == 0x14 ? 1 : -1];
+typedef char
+    ZStream_off_avail_out[offsetof(ZStream, avail_out) == 0x10 ? 1 : -1];
+typedef char
+    ZStream_off_total_out[offsetof(ZStream, total_out) == 0x14 ? 1 : -1];
 typedef char ZStream_off_msg[offsetof(ZStream, msg) == 0x18 ? 1 : -1];
 typedef char ZStream_off_state[offsetof(ZStream, state) == 0x1C ? 1 : -1];
 typedef char ZStream_off_unk20[offsetof(ZStream, unk20) == 0x20 ? 1 : -1];
 typedef char ZStream_off_unk24[offsetof(ZStream, unk24) == 0x24 ? 1 : -1];
 typedef char ZStream_off_opaque[offsetof(ZStream, opaque) == 0x28 ? 1 : -1];
-typedef char ZStream_off_data_type[offsetof(ZStream, data_type) == 0x2C ? 1 : -1];
+typedef char
+    ZStream_off_data_type[offsetof(ZStream, data_type) == 0x2C ? 1 : -1];
 typedef char ZStream_off_adler[offsetof(ZStream, adler) == 0x30 ? 1 : -1];
 typedef char ZStream_size[sizeof(ZStream) == 0x38 ? 1 : -1];

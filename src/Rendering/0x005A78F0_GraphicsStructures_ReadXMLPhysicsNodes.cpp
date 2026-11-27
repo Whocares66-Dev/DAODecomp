@@ -3,14 +3,13 @@
 
 class GraphicsStructures {
 public:
-    void ReadXMLPhysicsNodes(void* xmlNode, void* ref);
-    void ReadXMLPhysicsNodes(void** xmlNodePtr, void* ref);
+  void ReadXMLPhysicsNodes(void *xmlNode, void *ref);
+  void ReadXMLPhysicsNodes(void **xmlNodePtr, void *ref);
 };
 
 // FUNCTION: 0x005A78F0
-void GraphicsStructures::ReadXMLPhysicsNodes(void** xmlNodePtr, void* ref)
-{
-    void* node;
-    memcpy(&node, xmlNodePtr, sizeof(node));
-    ReadXMLPhysicsNodes(node, ref);
+void GraphicsStructures::ReadXMLPhysicsNodes(void **xmlNodePtr, void *ref) {
+  void *node;
+  memcpy(&node, xmlNodePtr, sizeof(node));
+  ReadXMLPhysicsNodes(node, ref);
 }

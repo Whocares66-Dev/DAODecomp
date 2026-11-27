@@ -2,5 +2,5 @@
 
 class AMDMultiGPU {
 public:
-    static int GetGPUCount();
+  static int GetGPUCount();
 };

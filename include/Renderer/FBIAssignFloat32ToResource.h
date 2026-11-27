@@ -5,9 +5,9 @@
 namespace Renderer {
 class FBIAssignFloat32ToResource : public FrameBufferInstruction {
 public:
-    FBIAssignFloat32ToResource(FBFloat32Resource* resource, float value);
-    virtual void Execute();
-    FBFloat32Resource* target;
-    float value;
+  FBIAssignFloat32ToResource(FBFloat32Resource *resource, float value);
+  virtual void Execute();
+  FBFloat32Resource *target;
+  float value;
 };
-}
+} // namespace Renderer

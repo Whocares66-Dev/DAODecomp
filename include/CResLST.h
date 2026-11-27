@@ -4,6 +4,7 @@
 
 class CResLST : public CResGFF {
 public:
-    CResLST(ResRef* arg);
-    // no destructor of its own: ~CSAreaList calls CResGFF::~CResGFF (0x00A36130) directly
+  CResLST(ResRef *arg);
+  // no destructor of its own: ~CSAreaList calls CResGFF::~CResGFF (0x00A36130)
+  // directly
 };

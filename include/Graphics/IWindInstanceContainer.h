@@ -7,9 +7,13 @@ class CSpeedTreeWind;
 namespace Graphics {
 class IWindInstanceContainer {
 public:
-    virtual ~IWindInstanceContainer();
-    virtual unsigned GetParam() = 0;  // slot 1: the instance count (CSpeedTreeWind: mov eax,[ecx+0xD4], 0x0050AC40; SpeedTreeWorld::GetWindByFraction 0x0052D060 calls it)
-    virtual GraphicsStructures::CSpeedTreeWind* GetWindInstance(unsigned int index) = 0;
-    virtual void Advance(float time, void* cameraDirection, bool a, bool b) = 0;
+  virtual ~IWindInstanceContainer();
+  virtual unsigned
+  GetParam() = 0; // slot 1: the instance count (CSpeedTreeWind: mov
+                  // eax,[ecx+0xD4], 0x0050AC40;
+                  // SpeedTreeWorld::GetWindByFraction 0x0052D060 calls it)
+  virtual GraphicsStructures::CSpeedTreeWind *
+  GetWindInstance(unsigned int index) = 0;
+  virtual void Advance(float time, void *cameraDirection, bool a, bool b) = 0;
 };
-}
+} // namespace Graphics

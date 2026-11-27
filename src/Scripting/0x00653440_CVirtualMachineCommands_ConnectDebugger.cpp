@@ -2,44 +2,39 @@
 #include <CNetLayer.h>
 #include "ECBase/ECString.h"
 
-
-
 #include "CClientExoApp.h"
-
-
 
 class ScriptDebugger {
 public:
-    bool LaunchDebugServer();
+  bool LaunchDebugServer();
 };
 
 class EclipseGame : public ScriptDebugger {
 public:
-    static EclipseGame* Get();
-    void NoOp();
+  static EclipseGame *Get();
+  void NoOp();
 };
 
 class CVirtualMachineCommands {
 public:
-    virtual ~CVirtualMachineCommands() throw();
-    int selfValid;
-    unsigned int selfId;
-    void** commandTable;
-    int ConnectDebugger();
+  virtual ~CVirtualMachineCommands() throw();
+  int selfValid;
+  unsigned int selfId;
+  void **commandTable;
+  int ConnectDebugger();
 };
 
 // FUNCTION: 0x00653440
-int CVirtualMachineCommands::ConnectDebugger()
-{
-    ECBase::ECString host("127.0.0.1");
-    int result = g_clientExoApp->netLayer->ConnectTcpSocket(0, &host, 0x1402);
-    EclipseGame* game = EclipseGame::Get();
-    if (result != 0) {
-        game->NoOp();
-    } else if (game->LaunchDebugServer()) {
-        result = g_clientExoApp->netLayer->ConnectTcpSocket(result, &host, 0x1402);
-        if (result != 0)
-            EclipseGame::Get()->NoOp();
-    }
-    return result;
+int CVirtualMachineCommands::ConnectDebugger() {
+  ECBase::ECString host("127.0.0.1");
+  int result = g_clientExoApp->netLayer->ConnectTcpSocket(0, &host, 0x1402);
+  EclipseGame *game = EclipseGame::Get();
+  if (result != 0) {
+    game->NoOp();
+  } else if (game->LaunchDebugServer()) {
+    result = g_clientExoApp->netLayer->ConnectTcpSocket(result, &host, 0x1402);
+    if (result != 0)
+      EclipseGame::Get()->NoOp();
+  }
+  return result;
 }

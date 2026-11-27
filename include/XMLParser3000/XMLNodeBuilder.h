@@ -3,21 +3,21 @@
 namespace XMLParser3000 {
 class TextBuffer {
 public:
-    int unk0;
-    int unk4;
-    unsigned short* unk8;
-    void Release();
+  int unk0;
+  int unk4;
+  unsigned short *unk8;
+  void Release();
 };
 
 class XMLNodeBuilder {
 public:
-    XMLNodeBuilder();
-    virtual ~XMLNodeBuilder();
-    virtual void ReadAttributes(void* attributeMap);
-    virtual void* StartChildElement(const wchar_t* name, void* attributeMap);
-    virtual bool EndChildElement(const wchar_t* name, void* child, bool* handled);
-    virtual void AppendText(void* text, int count);
-    virtual void EndElement(const wchar_t* name);
-    TextBuffer XMLNodeBuilder_data;
+  XMLNodeBuilder();
+  virtual ~XMLNodeBuilder();
+  virtual void ReadAttributes(void *attributeMap);
+  virtual void *StartChildElement(const wchar_t *name, void *attributeMap);
+  virtual bool EndChildElement(const wchar_t *name, void *child, bool *handled);
+  virtual void AppendText(void *text, int count);
+  virtual void EndElement(const wchar_t *name);
+  TextBuffer XMLNodeBuilder_data;
 };
-}
+} // namespace XMLParser3000

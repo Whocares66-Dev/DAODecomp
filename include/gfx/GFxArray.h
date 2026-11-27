@@ -12,166 +12,155 @@ class GASArrayObject;
 class GASArrayProto;
 class GASArrayCtorFunction;
 
-class GASRecursionGuard
-{
-    public:
-    GASRecursionGuard(const GASArrayObject* pThis);
-    ~GASRecursionGuard();
-    int Count() const;
-    private:
-    const GASArrayObject* ThisPtr;
+class GASRecursionGuard {
+public:
+  GASRecursionGuard(const GASArrayObject *pThis);
+  ~GASRecursionGuard();
+  int Count() const;
+
+private:
+  const GASArrayObject *ThisPtr;
 };
 
-class GASArraySortFunctor
-{
-    public:
-    GASArraySortFunctor() {}
-    GASArraySortFunctor(GASObjectInterface* pThisArg,
-    int flagsArg,
-    const GASFunctionRef& funcArg,
-    GASEnvironment* envArg,
-    const GFxLog* logArg=0) :
-    This(pThisArg),
-    Flags(flagsArg),
-    Func(funcArg),
-    Env(envArg),
-    LogPtr(logArg)
-    {}
+class GASArraySortFunctor {
+public:
+  GASArraySortFunctor() {}
+  GASArraySortFunctor(GASObjectInterface *pThisArg, int flagsArg,
+                      const GASFunctionRef &funcArg, GASEnvironment *envArg,
+                      const GFxLog *logArg = 0)
+      : This(pThisArg), Flags(flagsArg), Func(funcArg), Env(envArg),
+        LogPtr(logArg) {}
 
-    int Compare(const GASValue* a, const GASValue* b) const;
-    bool operator()(const GASValue* aArg, const GASValue* bArg) const
-    {
-        return Compare(aArg, bArg) < 0;
+  int Compare(const GASValue *a, const GASValue *b) const;
+  bool operator()(const GASValue *aArg, const GASValue *bArg) const {
+    return Compare(aArg, bArg) < 0;
+  }
+
+private:
+  GASObjectInterface *This;
+  int Flags;
+  GASFunctionRef Func;
+  GASEnvironment *Env;
+  const GFxLog *LogPtr;
+};
+
+class GASArraySortOnFunctor {
+public:
+  GASArraySortOnFunctor(GASObjectInterface *pThis,
+                        const GTL::garray_cc<GASString> &fieldArray,
+                        const GTL::garray<int> &flagsArray, GASEnvironment *env,
+                        const GFxLog *log = 0);
+
+  int Compare(const GASValue *a, const GASValue *b) const;
+  bool operator()(const GASValue *aArg, const GASValue *bArg) const {
+    return Compare(aArg, bArg) < 0;
+  }
+
+private:
+  GASObjectInterface *This;
+  const GTL::garray_cc<GASString> *FieldArray;
+  GASEnvironment *Env;
+  const GFxLog *LogPtr;
+  GTL::garray<GASArraySortFunctor> FunctorArray;
+};
+
+class GASArrayObject : public GASObject {
+  friend class GASArrayProto;
+
+protected:
+  void InitArray(const GASFnCall &fn);
+
+public:
+  enum SortFlags {
+    SortFlags_CaseInsensitive = 1,
+    SortFlags_Descending = 2,
+    SortFlags_UniqueSort = 4,
+    SortFlags_ReturnIndexedArray = 8,
+    SortFlags_Numeric = 16
+  };
+
+  friend class GASRecursionGuard;
+
+  GASArrayObject(GASEnvironment *penv);
+  GASArrayObject(GASStringContext *psc);
+  ~GASArrayObject();
+  virtual bool SetMember(GASEnvironment *penv, const GASString &name,
+                         const GASValue &val,
+                         const GASPropFlags &flags = GASPropFlags());
+  virtual bool GetMemberRaw(GASStringContext *psc, const GASString &name,
+                            GASValue *val);
+  virtual bool DeleteMember(GASStringContext *psc, const GASString &name);
+  virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor,
+                            UInt visitFlags) const;
+  virtual bool HasMember(GASStringContext *psc, const GASString &name,
+                         bool inclPrototypes);
+
+  virtual const char *GetTextValue(GASEnvironment *penv) const;
+  virtual ObjectType GetObjectType() const;
+
+  int GetSize() const { return (UInt)Elements.size(); }
+  void Resize(int newSize);
+  GASValue *GetElementPtr(int iArg) { return Elements[iArg]; }
+  const GASValue *GetElementPtr(int iArg) const { return Elements[iArg]; }
+  void SetElement(int i, const GASValue &val);
+  void PushBack(const GASValue &val);
+  void PushBack();
+  void PopBack();
+  void PopFront();
+  void RemoveElements(int start, int count);
+  void InsertEmpty(int start, int count);
+  const char *JoinToString(GASEnvironment *pEnv, const char *pDelimiter) const;
+  void Concat(const GASValue &val);
+  void ShallowCopyFrom(const GASArrayObject &ao);
+  void MakeDeepCopy();
+  void DetachAll();
+  void Reverse();
+
+  template <class SortFunctor> void Sort(SortFunctor &sf) {
+    if (Elements.size() > 0) {
+      GArrayAdaptor<GASValue *> a(&Elements[0], (UInt)Elements.size());
+      GAlg::QuickSort(a, sf);
     }
+  }
 
-    private:
-    GASObjectInterface* This;
-    int Flags;
-    GASFunctionRef Func;
-    GASEnvironment* Env;
-    const GFxLog* LogPtr;
+  static int ParseIndex(const GASString &name);
+
+  bool RecursionLimitReached() const;
+  const GFxLog *GetLogPtr() const { return LogPtr; }
+
+private:
+  void CallProlog() const { RecursionCount++; }
+  void CallEpilog() const { RecursionCount--; }
+
+  const GFxLog *LogPtr;
+  GTL::garray<GASValue *> Elements;
+  mutable GFxString StringValue;
+  mutable int RecursionCount;
 };
 
-class GASArraySortOnFunctor
-{
-    public:
-    GASArraySortOnFunctor(GASObjectInterface* pThis,
-    const GTL::garray_cc<GASString>& fieldArray,
-    const GTL::garray<int>& flagsArray,
-    GASEnvironment* env,
-    const GFxLog* log=0);
+class GASArrayProto : public GASPrototype<GASArrayObject> {
+public:
+  GASArrayProto(GASStringContext *psc, GASObject *prototype,
+                const GASFunctionRef &constructor);
 
-    int Compare(const GASValue* a, const GASValue* b) const;
-    bool operator()(const GASValue* aArg, const GASValue* bArg) const
-    {
-        return Compare(aArg, bArg) < 0;
-    }
-
-    private:
-    GASObjectInterface* This;
-    const GTL::garray_cc<GASString>* FieldArray;
-    GASEnvironment* Env;
-    const GFxLog* LogPtr;
-    GTL::garray<GASArraySortFunctor> FunctorArray;
+  static void GlobalCtor(const GASFnCall &fn); // 0x009B8860
+  static void DeclareArray(const GASFnCall &fn);
+  static void join(const GASFnCall &fn);     // 0x009B6080
+  static void pop(const GASFnCall &fn);      // 0x009B6AC0
+  static void shift(const GASFnCall &fn);    // 0x009B6B40
+  static void unshift(const GASFnCall &fn);  // 0x009B6BC0
+  static void push(const GASFnCall &fn);     // 0x009B70B0
+  static void slice(const GASFnCall &fn);    // 0x009B7130
+  static void splice(const GASFnCall &fn);   // 0x009B7250
+  static void sort(const GASFnCall &fn);     // 0x009B7F60
+  static void sortOn(const GASFnCall &fn);   // 0x009B8160
+  static void toString(const GASFnCall &fn); // 0x009B6550
+  static void valueOf(const GASFnCall &fn);  // 0x009B6630
 };
 
-class GASArrayObject : public GASObject
-{
-    friend class GASArrayProto;
-    protected:
-
-    void InitArray(const GASFnCall& fn);
-    public:
-    enum SortFlags
-    {
-        SortFlags_CaseInsensitive = 1,
-        SortFlags_Descending = 2,
-        SortFlags_UniqueSort = 4,
-        SortFlags_ReturnIndexedArray = 8,
-        SortFlags_Numeric = 16
-    };
-
-    friend class GASRecursionGuard;
-
-    GASArrayObject(GASEnvironment* penv);
-    GASArrayObject(GASStringContext *psc);
-    ~GASArrayObject();
-    virtual bool SetMember(GASEnvironment* penv, const GASString& name, const GASValue& val, const GASPropFlags& flags = GASPropFlags());
-    virtual bool GetMemberRaw(GASStringContext *psc, const GASString& name, GASValue* val);
-    virtual bool DeleteMember(GASStringContext *psc, const GASString& name);
-    virtual void VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const;
-    virtual bool HasMember(GASStringContext *psc, const GASString& name, bool inclPrototypes);
-
-    virtual const char* GetTextValue(GASEnvironment* penv) const;
-    virtual ObjectType GetObjectType() const;
-
-    int GetSize() const { return (UInt)Elements.size(); }
-    void Resize(int newSize);
-    GASValue* GetElementPtr(int iArg) { return Elements[iArg]; }
-    const GASValue* GetElementPtr(int iArg) const { return Elements[iArg]; }
-    void SetElement(int i, const GASValue& val);
-    void PushBack(const GASValue& val);
-    void PushBack();
-    void PopBack();
-    void PopFront();
-    void RemoveElements(int start, int count);
-    void InsertEmpty(int start, int count);
-    const char* JoinToString(GASEnvironment* pEnv, const char* pDelimiter) const;
-    void Concat(const GASValue& val);
-    void ShallowCopyFrom(const GASArrayObject& ao);
-    void MakeDeepCopy();
-    void DetachAll();
-    void Reverse();
-
-    template<class SortFunctor>
-    void Sort(SortFunctor& sf)
-    {
-        if (Elements.size() > 0)
-        {
-            GArrayAdaptor<GASValue*> a(&Elements[0], (UInt)Elements.size());
-            GAlg::QuickSort(a, sf);
-        }
-    }
-
-    static int ParseIndex(const GASString& name);
-
-    bool RecursionLimitReached() const;
-    const GFxLog* GetLogPtr() const { return LogPtr; }
-
-    private:
-    void CallProlog() const { RecursionCount++; }
-    void CallEpilog() const { RecursionCount--; }
-
-    const GFxLog* LogPtr;
-    GTL::garray<GASValue*> Elements;
-    mutable GFxString StringValue;
-    mutable int RecursionCount;
-};
-
-class GASArrayProto : public GASPrototype<GASArrayObject>
-{
-    public:
-    GASArrayProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor);
-
-    static void GlobalCtor(const GASFnCall& fn); // 0x009B8860
-    static void DeclareArray(const GASFnCall& fn);
-    static void join(const GASFnCall& fn); // 0x009B6080
-    static void pop(const GASFnCall& fn); // 0x009B6AC0
-    static void shift(const GASFnCall& fn); // 0x009B6B40
-    static void unshift(const GASFnCall& fn); // 0x009B6BC0
-    static void push(const GASFnCall& fn); // 0x009B70B0
-    static void slice(const GASFnCall& fn); // 0x009B7130
-    static void splice(const GASFnCall& fn); // 0x009B7250
-    static void sort(const GASFnCall& fn); // 0x009B7F60
-    static void sortOn(const GASFnCall& fn); // 0x009B8160
-    static void toString(const GASFnCall& fn); // 0x009B6550
-    static void valueOf(const GASFnCall& fn); // 0x009B6630
-};
-
-class GASArrayCtorFunction : public GASCFunctionObject
-{
-    public:
-    GASArrayCtorFunction (GASStringContext *psc);
+class GASArrayCtorFunction : public GASCFunctionObject {
+public:
+  GASArrayCtorFunction(GASStringContext *psc);
 };
 
 #endif

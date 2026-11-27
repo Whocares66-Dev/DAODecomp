@@ -1,76 +1,77 @@
 // Candidate for 0x008DE750 NXU::TiXmlUnknown::Parse.
 
-#include "NXU/TiXmlString.h"  // verified class header (tools/adopt.py)
-#include "NXU/TiXmlParsingData.h"  // verified class header (tools/adopt.py)
+#include "NXU/TiXmlString.h"      // verified class header (tools/adopt.py)
+#include "NXU/TiXmlParsingData.h" // verified class header (tools/adopt.py)
 extern char DAT_00ADFF52[];
 
 namespace NXU {
 
 typedef int TiXmlEncoding;
 
-
-
-
-
 class TiXmlDocument {
 public:
-    void SetError(int err, const char* p, void* data, TiXmlEncoding enc);
+  void SetError(int err, const char *p, void *data, TiXmlEncoding enc);
 };
 
-
-
-__declspec(noinline) void TiXmlParsingData::Stamp(const char* p, TiXmlEncoding enc) {
-    cursor.row = enc;
-    cursor.col = (int)p;
+__declspec(noinline) void TiXmlParsingData::Stamp(const char *p,
+                                                  TiXmlEncoding enc) {
+  cursor.row = enc;
+  cursor.col = (int)p;
 }
 
 class TiXmlBase {
 public:
-    virtual void vf0();
-    TiXmlCursor location;
-    static const char* SkipWhiteSpace(const char* p, TiXmlEncoding enc);
+  virtual void vf0();
+  TiXmlCursor location;
+  static const char *SkipWhiteSpace(const char *p, TiXmlEncoding enc);
 };
 
 class TiXmlNode : public TiXmlBase {
 public:
-    TiXmlDocument* GetDocument();
+  TiXmlDocument *GetDocument();
 };
 
 class TiXmlUnknown : public TiXmlNode {
 public:
-    char pad1[0x14];
-    TiXmlString value;
-    const char* Parse(const char* p, TiXmlParsingData* data, TiXmlEncoding encoding);
+  char pad1[0x14];
+  TiXmlString value;
+  const char *Parse(const char *p, TiXmlParsingData *data,
+                    TiXmlEncoding encoding);
 };
 
-}
+} // namespace NXU
 
 // FUNCTION: 0x004B7480
-const char* NXU::TiXmlUnknown::Parse(const char* p, NXU::TiXmlParsingData* data, NXU::TiXmlEncoding encoding)
-{
-    NXU::TiXmlDocument* doc = GetDocument();
-    p = SkipWhiteSpace(p, encoding);
-    if (data) {
-        data->Stamp(p, encoding);
-        location = data->cursor;
-    }
-    if (!p || !*p || *p != '<') {
-        if (doc) doc->SetError(10, p, data, encoding);
-        return 0;
-    }
+const char *NXU::TiXmlUnknown::Parse(const char *p, NXU::TiXmlParsingData *data,
+                                     NXU::TiXmlEncoding encoding) {
+  NXU::TiXmlDocument *doc = GetDocument();
+  p = SkipWhiteSpace(p, encoding);
+  if (data) {
+    data->Stamp(p, encoding);
+    location = data->cursor;
+  }
+  if (!p || !*p || *p != '<') {
+    if (doc)
+      doc->SetError(10, p, data, encoding);
+    return 0;
+  }
+  p++;
+  value.assign(DAT_00ADFF52, 0);
+  while (p) {
+    if (*p == 0)
+      goto e4;
+    if (*p == '>')
+      goto e5;
+    char c = *p;
+    value.append(&c, 1);
     p++;
-    value.assign(DAT_00ADFF52, 0);
-    while (p) {
-        if (*p == 0) goto e4;
-        if (*p == '>') goto e5;
-        char c = *p;
-        value.append(&c, 1);
-        p++;
-    }
-    if (doc) doc->SetError(10, 0, 0, encoding);
+  }
+  if (doc)
+    doc->SetError(10, 0, 0, encoding);
 e4:
-    if (*p == '>') return p + 1;
-    return p;
-e5:
+  if (*p == '>')
     return p + 1;
+  return p;
+e5:
+  return p + 1;
 }

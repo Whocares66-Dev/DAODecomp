@@ -3,56 +3,49 @@
 #include "gfx/GTLTypes.h"
 #include "GTextureImplNode.h"
 
-typedef GTL::garray<GTexture::ChangeHandler*> TextureChangeHandlers;
+typedef GTL::garray<GTexture::ChangeHandler *> TextureChangeHandlers;
 
 // FUNCTION: 0x00A275F0 GTexture::~GTexture
 #pragma inline_depth(0)
-void EmitGTextureDestructor(GTexture* texture)
-{
-    texture->GTexture::~GTexture();
+void EmitGTextureDestructor(GTexture *texture) {
+  texture->GTexture::~GTexture();
 }
 #pragma inline_depth()
 
 // FUNCTION: 0x00A27620
-void GTexture::CallOnChange(int event)
-{
-    GRenderer* renderer = GetRenderer();
-    const GTextureImplNode* node = static_cast<const GTextureImplNode*>(this);
-    const ChangeHandler::EventType change = static_cast<ChangeHandler::EventType>(event);
-    if (node->unk14)
-    {
-        const TextureChangeHandlers* handlers = reinterpret_cast<const TextureChangeHandlers*>(node->unk18);
-        for (UPInt i = 0; i < handlers->size(); ++i)
-        {
-            (*handlers)[i]->OnChange(renderer, change);
-            // A callback can change the handler storage.
-            handlers = reinterpret_cast<const TextureChangeHandlers*>(node->unk18);
-        }
+void GTexture::CallOnChange(int event) {
+  GRenderer *renderer = GetRenderer();
+  const GTextureImplNode *node = static_cast<const GTextureImplNode *>(this);
+  const ChangeHandler::EventType change =
+      static_cast<ChangeHandler::EventType>(event);
+  if (node->unk14) {
+    const TextureChangeHandlers *handlers =
+        reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
+    for (UPInt i = 0; i < handlers->size(); ++i) {
+      (*handlers)[i]->OnChange(renderer, change);
+      // A callback can change the handler storage.
+      handlers = reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
     }
-    else if (node->unk18)
-    {
-        reinterpret_cast<ChangeHandler*>(node->unk18)->OnChange(renderer, change);
-    }
+  } else if (node->unk18) {
+    reinterpret_cast<ChangeHandler *>(node->unk18)->OnChange(renderer, change);
+  }
 }
 
 // FUNCTION: 0x00A27680
-bool GTexture::CallRecreate()
-{
-    GRenderer* renderer = GetRenderer();
-    const GTextureImplNode* node = static_cast<const GTextureImplNode*>(this);
-    if (node->unk14)
-    {
-        const TextureChangeHandlers* handlers = reinterpret_cast<const TextureChangeHandlers*>(node->unk18);
-        for (UPInt i = 0; i < handlers->size(); ++i)
-        {
-            if ((*handlers)[i]->Recreate(renderer))
-                return true;
-            handlers = reinterpret_cast<const TextureChangeHandlers*>(node->unk18);
-        }
-    }
-    else if (node->unk18 && reinterpret_cast<ChangeHandler*>(node->unk18)->Recreate(renderer))
-    {
+bool GTexture::CallRecreate() {
+  GRenderer *renderer = GetRenderer();
+  const GTextureImplNode *node = static_cast<const GTextureImplNode *>(this);
+  if (node->unk14) {
+    const TextureChangeHandlers *handlers =
+        reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
+    for (UPInt i = 0; i < handlers->size(); ++i) {
+      if ((*handlers)[i]->Recreate(renderer))
         return true;
+      handlers = reinterpret_cast<const TextureChangeHandlers *>(node->unk18);
     }
-    return false;
+  } else if (node->unk18 && reinterpret_cast<ChangeHandler *>(node->unk18)
+                                ->Recreate(renderer)) {
+    return true;
+  }
+  return false;
 }

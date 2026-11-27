@@ -5,60 +5,55 @@ extern unsigned int DAT_00C1D264;
 
 extern unsigned int DAT_00C36128;
 
-
-
 // From src/Messaging/0x0070B090_DisableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070B090
-void* DisableObjectGlowMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *DisableObjectGlowMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x0070B0D0_DisableObjectGlowMessage_InitType.cpp
 // FUNCTION: 0x0070B0D0
-void DisableObjectGlowMessage::InitType()
-{
-    if ((DAT_00C36128 & 1) == 0) {
-        DAT_00C36128 = DAT_00C36128 | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void DisableObjectGlowMessage::InitType() {
+  if ((DAT_00C36128 & 1) == 0) {
+    DAT_00C36128 = DAT_00C36128 | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
+    DAT_00C1D264 = DAT_00C1D264 | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x0070C440_DisableObjectGlowMessage_Clone.cpp
 // FUNCTION: 0x0070C440
-void* DisableObjectGlowMessage::Clone()
-{
-    return new DisableObjectGlowMessage(*this);
+void *DisableObjectGlowMessage::Clone() {
+  return new DisableObjectGlowMessage(*this);
 }
 
 // From src/Messaging/0x0070C4B0_DisableObjectGlowMessage_GetName.cpp
 // FUNCTION: 0x0070C4B0
-void* DisableObjectGlowMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DisableObjectGlowMessage");
-    return &s_name;
+void *DisableObjectGlowMessage::GetName() {
+  static ECBase::ECString s_name(L"DisableObjectGlowMessage");
+  return &s_name;
 }
 
 // From src/Messaging/0x00779540_DisableObjectGlowMessage_Create.cpp
 // FUNCTION: 0x00779540
-Messages::Message * DisableObjectGlowMessage::Create()
-{
-    return new DisableObjectGlowMessage();
+Messages::Message *DisableObjectGlowMessage::Create() {
+  return new DisableObjectGlowMessage();
 }

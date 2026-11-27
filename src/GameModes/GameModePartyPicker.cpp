@@ -58,1015 +58,1056 @@ extern LodManager g_lodManager;
 
 typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
 
-template<> __forceinline std::vector<unsigned int>::~vector() throw()
-{
-    _Tidy();
+template <> __forceinline std::vector<unsigned int>::~vector() throw() {
+  _Tidy();
 }
 
-template<> GameModePartyPicker::StageEntry& StageEntryArray::operator[](unsigned int);
+template <>
+GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int);
 
-// The way-point lists' push_back out of line (one folded body in the exe, 0x006F1340).
-template<> void std::vector<CCWayPoint*>::push_back(CCWayPoint* const&);
+// The way-point lists' push_back out of line (one folded body in the exe,
+// 0x006F1340).
+template <> void std::vector<CCWayPoint *>::push_back(CCWayPoint *const &);
 
-static __forceinline GameModePartyPicker::StageEntry& GetStageEntry(StageEntryArray& entries, unsigned int index)
-{
-    if (index < entries.InlineSize())
-        return entries.CheckedAt(index);
-    return StageEntryArray::s_default;
+static __forceinline GameModePartyPicker::StageEntry &
+GetStageEntry(StageEntryArray &entries, unsigned int index) {
+  if (index < entries.InlineSize())
+    return entries.CheckedAt(index);
+  return StageEntryArray::s_default;
 }
 
 // FUNCTION: 0x007658E0
-void __fastcall GameModePartyPicker::RedrawMouseOverTint(StageEntry* entry)
-{
-    switch (entry->state) {
-    case 1:
-        entry->SetTint(s_mouseOverTint, 0.0f);
-        return;
-    case 3:
-    case 5:
-        entry->SetTint(g_partyPickerMouseOverTint, 0.0f);
-        return;
-    default:
-        entry->SetTint(s_mouseOverTint, 0.0f);
-        return;
-    }
+void __fastcall GameModePartyPicker::RedrawMouseOverTint(StageEntry *entry) {
+  switch (entry->state) {
+  case 1:
+    entry->SetTint(s_mouseOverTint, 0.0f);
+    return;
+  case 3:
+  case 5:
+    entry->SetTint(g_partyPickerMouseOverTint, 0.0f);
+    return;
+  default:
+    entry->SetTint(s_mouseOverTint, 0.0f);
+    return;
+  }
 }
 
-inline Messages::Private::MessageHandler::MessageHandler() { }
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, ExitPartyPickerMessage,
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GameModePartyPicker, ExitPartyPickerMessage,
     &GameModePartyPicker::HandleMessage>
     Handler;
 
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModePartyPicker::*Callback)(const ExitPartyPickerMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
+template <> inline Handler::MemberFunctionMessageHandler() {
+  typedef bool (GameModePartyPicker::*Callback)(const ExitPartyPickerMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
 }
 
-// From src/GameModes/0x00765960_GameModePartyPicker_HandleMessage_ExitPartyPickerMessage.cpp
+// From
+// src/GameModes/0x00765960_GameModePartyPicker_HandleMessage_ExitPartyPickerMessage.cpp
 // FUNCTION: 0x00765960
-bool GameModePartyPicker::HandleMessage_ExitPartyPickerMessage(const ::ExitPartyPickerMessage& messageRef)
-{
-    g_clientExoApp->guiSystem->ShowScene(0x22);
-    phaseTimer = 0.0f;
-    return leaving = true;
+bool GameModePartyPicker::HandleMessage_ExitPartyPickerMessage(
+    const ::ExitPartyPickerMessage &messageRef) {
+  g_clientExoApp->guiSystem->ShowScene(0x22);
+  phaseTimer = 0.0f;
+  return leaving = true;
 }
 
 // FUNCTION: 0x00765990
-bool GameModePartyPicker::HandleMessage_PanCameraLeftMessage(void* msg)
-{
-    CameraRig* rig = cameraRig;
-    Math::Vector4f axis;
-    Math::Vector4f pos;
-    Quaternion* __restrict q = &rig->orientation;
-    typedef Math::Vector4f* (Quaternion::*XAxisWithResult)(Math::Vector4f*);
-    Math::Vector4f* ax = (q->*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float*)>(&Quaternion::GetXAxis)))(&axis);
-    pos.v = _mm_sub_ps(rig->finalPosition.v, ax->v);
-    cameraRig->SetPosition(&pos, 1.0f, 3);
-    return true;
+bool GameModePartyPicker::HandleMessage_PanCameraLeftMessage(void *msg) {
+  CameraRig *rig = cameraRig;
+  Math::Vector4f axis;
+  Math::Vector4f pos;
+  Quaternion *__restrict q = &rig->orientation;
+  typedef Math::Vector4f *(Quaternion::*XAxisWithResult)(Math::Vector4f *);
+  Math::Vector4f *ax = (q->*reinterpret_cast<XAxisWithResult>(
+                                static_cast<void (Quaternion::*)(float *)>(
+                                    &Quaternion::GetXAxis)))(&axis);
+  pos.v = _mm_sub_ps(rig->finalPosition.v, ax->v);
+  cameraRig->SetPosition(&pos, 1.0f, 3);
+  return true;
 }
 
 // FUNCTION: 0x007659E0
-bool GameModePartyPicker::HandleMessage_PanCameraRightMessage(void* msg)
-{
-    Math::Vector4f axis;
-    Math::Vector4f pos;
-    Math::Vector4f* out = &axis;
-    CameraRig* rig = cameraRig;
-    Quaternion* __restrict q = &rig->orientation;
-    typedef Math::Vector4f* (Quaternion::*XAxisWithResult)(Math::Vector4f*);
-    Math::Vector4f* ax = (q->*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float*)>(&Quaternion::GetXAxis)))(out);
-    pos.v = _mm_add_ps(rig->finalPosition.v, ax->v);
-    cameraRig->SetPosition(&pos, 1.0f, 3);
-    return true;
+bool GameModePartyPicker::HandleMessage_PanCameraRightMessage(void *msg) {
+  Math::Vector4f axis;
+  Math::Vector4f pos;
+  Math::Vector4f *out = &axis;
+  CameraRig *rig = cameraRig;
+  Quaternion *__restrict q = &rig->orientation;
+  typedef Math::Vector4f *(Quaternion::*XAxisWithResult)(Math::Vector4f *);
+  Math::Vector4f *ax = (q->*reinterpret_cast<XAxisWithResult>(
+                                static_cast<void (Quaternion::*)(float *)>(
+                                    &Quaternion::GetXAxis)))(out);
+  pos.v = _mm_add_ps(rig->finalPosition.v, ax->v);
+  cameraRig->SetPosition(&pos, 1.0f, 3);
+  return true;
 }
 
 // FUNCTION: 0x00766040
-void GameModePartyPicker::SelectEntry(StageEntry* entry)
-{
-    if (chosenCount < 4) {
-        entry->state = 1;
-        CCParty* party = g_clientExoApp->GetParty();
-        if (!party->IsInCamp()) {
-            unsigned int creatureId = entry->creature;
-            g_clientExoApp->GetCreatureById(creatureId)->UpdatePortrait();
-        }
-        entry->clone->Play(entry->addAnimation, 1.0f, -2.0f, true);
-        EclipseGame* game = EclipseGame::Get();
-        double now = game->timerB4->GetTotalSeconds();
-        if (now - lastSoundTime > s_selectSoundCooldownSeconds) {
-            lastSoundTime = now;
-            entry->clone->PlaySoundSet(entry->addSound, 1.0f, false);
-        }
-        entry->PlaceEffect();
-        int i = 0;
-        const ECBase::ECDynArray<unsigned int>& selected = *selectedPartyMember.GetValueAddress();
-        for (; i < 4; ++i) {
-            if (selected[i] == 0xffffffffu)
-                break;
-        }
-        unsigned int creature = entry->creature;
-        (*selectedPartyMember.GetValueAddress())[i] = creature;
-        selectedPartyMember.NotifyObservers();
-        entry->slot = i;
-        chosenCount++;
-        entry->RefreshTint();
+void GameModePartyPicker::SelectEntry(StageEntry *entry) {
+  if (chosenCount < 4) {
+    entry->state = 1;
+    CCParty *party = g_clientExoApp->GetParty();
+    if (!party->IsInCamp()) {
+      unsigned int creatureId = entry->creature;
+      g_clientExoApp->GetCreatureById(creatureId)->UpdatePortrait();
     }
+    entry->clone->Play(entry->addAnimation, 1.0f, -2.0f, true);
+    EclipseGame *game = EclipseGame::Get();
+    double now = game->timerB4->GetTotalSeconds();
+    if (now - lastSoundTime > s_selectSoundCooldownSeconds) {
+      lastSoundTime = now;
+      entry->clone->PlaySoundSet(entry->addSound, 1.0f, false);
+    }
+    entry->PlaceEffect();
+    int i = 0;
+    const ECBase::ECDynArray<unsigned int> &selected =
+        *selectedPartyMember.GetValueAddress();
+    for (; i < 4; ++i) {
+      if (selected[i] == 0xffffffffu)
+        break;
+    }
+    unsigned int creature = entry->creature;
+    (*selectedPartyMember.GetValueAddress())[i] = creature;
+    selectedPartyMember.NotifyObservers();
+    entry->slot = i;
+    chosenCount++;
+    entry->RefreshTint();
+  }
 }
 
 // FUNCTION: 0x007661B0
-void GameModePartyPicker::DeselectEntry(StageEntry* entry)
-{
-    if (chosenCount > 0 && entry != 0 && entry->state == 1) {
-        entry->state = 2;
-        entry->clone->Play(entry->removeAnimation, 1.0f, -2.0f, true);
-        EclipseGame* game = EclipseGame::Get();
-        double t = game->timerB4->GetTotalSeconds();
-        if (t - lastSoundTime > s_selectSoundCooldownSeconds) {
-            lastSoundTime = t;
-            entry->clone->PlaySoundSet(entry->removeSound, 1.0f, false);
-        }
-        if (entry->slot >= 0 && entry->slot < 4) {
-            *(unsigned int*)selectedPartyMember.GetValueAddress()->At(entry->slot) = 0xffffffff;
-            selectedPartyMember.NotifyObservers();
-        }
-        entry->slot = -1;
-        chosenCount = chosenCount - 1;
-        entry->RefreshTint();
+void GameModePartyPicker::DeselectEntry(StageEntry *entry) {
+  if (chosenCount > 0 && entry != 0 && entry->state == 1) {
+    entry->state = 2;
+    entry->clone->Play(entry->removeAnimation, 1.0f, -2.0f, true);
+    EclipseGame *game = EclipseGame::Get();
+    double t = game->timerB4->GetTotalSeconds();
+    if (t - lastSoundTime > s_selectSoundCooldownSeconds) {
+      lastSoundTime = t;
+      entry->clone->PlaySoundSet(entry->removeSound, 1.0f, false);
     }
+    if (entry->slot >= 0 && entry->slot < 4) {
+      *(unsigned int *)selectedPartyMember.GetValueAddress()->At(entry->slot) =
+          0xffffffff;
+      selectedPartyMember.NotifyObservers();
+    }
+    entry->slot = -1;
+    chosenCount = chosenCount - 1;
+    entry->RefreshTint();
+  }
 }
 
-// From src/GameModes/0x00766570_GameModePartyPicker_RegisterHandler_ExitPartyPickerMessage.cpp
+// From
+// src/GameModes/0x00766570_GameModePartyPicker_RegisterHandler_ExitPartyPickerMessage.cpp
 namespace GUI {
-void CopyEquipmentToPaperCreature(GraphicsStructures::Object* source, GraphicsStructures::Object* previous,
-                                 CCCreature* creature);
+void CopyEquipmentToPaperCreature(GraphicsStructures::Object *source,
+                                  GraphicsStructures::Object *previous,
+                                  CCCreature *creature);
 }
 
-static __forceinline GraphicsStructures::Object* EquipmentFromAnimation(AnimBase* animation)
-{
-    return static_cast<GraphicsStructures::Object*>(animation->modelLods->currentModel);
+static __forceinline GraphicsStructures::Object *
+EquipmentFromAnimation(AnimBase *animation) {
+  return static_cast<GraphicsStructures::Object *>(
+      animation->modelLods->currentModel);
 }
 
 // FUNCTION: 0x007662A0
-CCCreature* GameModePartyPicker::CreateStageClone(CCCreature* sourceCreature)
-{
+CCCreature *GameModePartyPicker::CreateStageClone(CCCreature *sourceCreature) {
 
-    CCCreature* src = sourceCreature;
-    CCCreature* creature = new CCCreature(-1, 0, 1);
-    creature->ResetFade();
-    CAppearance* initialAppearance = src->appearance;
-    unsigned short appearanceType = initialAppearance->appearanceType;
-    creature->movementController.SetAppearanceType(appearanceType, src->GetGender());
-    creature->CreateAnimBase(src->appearance->GetModelKind(0));
-    creature->SetUnavailableLevels(0xe);
-    creature->SetModelLodLevel(0);
-    __declspec(align(16)) CAppearance copy;
-    CAppearance* appearance = src->appearance;
-    copy.CopyFrom(appearance);
-    if (copy.originalAppearanceType != 0) {
-        copy.SizeFromAprBase(copy.originalAppearanceType);
-    }
-    copy.SetSlotBaseItem(5, 0xffff);
-    copy.SetSlotVariation(5, 0xff);
-    unsigned char playerCharacter = src->charType;
-    creature->SetIsPlayerCharacter(playerCharacter);
-    creature->LoadAppearance(reinterpret_cast<int>(&copy), 0, 0, 0);
-    creature->SetIsPlayerCharacter(0);
-    LocString* loc = src->nameAttribute.GetValueAddress();
-    const ECBase::ECString& text = *loc->GetText();
-    creature->nameAttribute.GetValueAddress()->SetText(text);
-    creature->nameAttribute.NotifyObservers();
-    creature->SetMaxHealth(1);
-    creature->SetCurrentHealth(1, 1);
-    creature->CreateCoarseSelectionActor();
-    creature->GetLookAt()->Enable();
-    creature->SetLookAtTarget(scratchWaypoint->CGameObject_data.Get(), 2);
-    creature->ForScript_SetSoundSet(&src->soundSetName, 0);
-    creature->AddToScene(stageScene);
-    AnimBase* a = src->GetAnimation();
-    AnimBase* b = creature->GetAnimation();
-    if (a == 0 || b == 0) {
-        ECBase::ECString tmp;
-        tmp = *loc->GetText();
-    } else {
-        GraphicsStructures::Object* eq1 = EquipmentFromAnimation(a);
-        GraphicsStructures::Object* eq2 = EquipmentFromAnimation(b);
-        GUI::CopyEquipmentToPaperCreature(eq1, eq2, creature);
-    }
+  CCCreature *src = sourceCreature;
+  CCCreature *creature = new CCCreature(-1, 0, 1);
+  creature->ResetFade();
+  CAppearance *initialAppearance = src->appearance;
+  unsigned short appearanceType = initialAppearance->appearanceType;
+  creature->movementController.SetAppearanceType(appearanceType,
+                                                 src->GetGender());
+  creature->CreateAnimBase(src->appearance->GetModelKind(0));
+  creature->SetUnavailableLevels(0xe);
+  creature->SetModelLodLevel(0);
+  __declspec(align(16)) CAppearance copy;
+  CAppearance *appearance = src->appearance;
+  copy.CopyFrom(appearance);
+  if (copy.originalAppearanceType != 0) {
+    copy.SizeFromAprBase(copy.originalAppearanceType);
+  }
+  copy.SetSlotBaseItem(5, 0xffff);
+  copy.SetSlotVariation(5, 0xff);
+  unsigned char playerCharacter = src->charType;
+  creature->SetIsPlayerCharacter(playerCharacter);
+  creature->LoadAppearance(reinterpret_cast<int>(&copy), 0, 0, 0);
+  creature->SetIsPlayerCharacter(0);
+  LocString *loc = src->nameAttribute.GetValueAddress();
+  const ECBase::ECString &text = *loc->GetText();
+  creature->nameAttribute.GetValueAddress()->SetText(text);
+  creature->nameAttribute.NotifyObservers();
+  creature->SetMaxHealth(1);
+  creature->SetCurrentHealth(1, 1);
+  creature->CreateCoarseSelectionActor();
+  creature->GetLookAt()->Enable();
+  creature->SetLookAtTarget(scratchWaypoint->CGameObject_data.Get(), 2);
+  creature->ForScript_SetSoundSet(&src->soundSetName, 0);
+  creature->AddToScene(stageScene);
+  AnimBase *a = src->GetAnimation();
+  AnimBase *b = creature->GetAnimation();
+  if (a == 0 || b == 0) {
+    ECBase::ECString tmp;
+    tmp = *loc->GetText();
+  } else {
+    GraphicsStructures::Object *eq1 = EquipmentFromAnimation(a);
+    GraphicsStructures::Object *eq2 = EquipmentFromAnimation(b);
+    GUI::CopyEquipmentToPaperCreature(eq1, eq2, creature);
+  }
 
-    return creature;
+  return creature;
 }
 
 // FUNCTION: 0x00766570
-void GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage()
-{
-    Handler* h = new Handler();
-    if ((ExitPartyPickerMessage::GetType::s_guard & 1) == 0) {
-        ExitPartyPickerMessage::GetType::s_guard = ExitPartyPickerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ExitPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage() {
+  Handler *h = new Handler();
+  if ((ExitPartyPickerMessage::GetType::s_guard & 1) == 0) {
+    ExitPartyPickerMessage::GetType::s_guard =
+        ExitPartyPickerMessage::GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)
-        ->Register(
-            (unsigned int*)StaticClassInfo(), (unsigned int*)&ExitPartyPickerMessage::s_classInfo, (unsigned int)h);
+    ExitPartyPickerMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  ((MessageRegistry *)this)
+      ->Register((unsigned int *)StaticClassInfo(),
+                 (unsigned int *)&ExitPartyPickerMessage::s_classInfo,
+                 (unsigned int)h);
 }
 
-// From src/GameModes/0x00766600_GameModePartyPicker_RegisterHandler_PanCameraLeftMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, PanCameraLeftMessage,
+// From
+// src/GameModes/0x00766600_GameModePartyPicker_RegisterHandler_PanCameraLeftMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GameModePartyPicker, PanCameraLeftMessage,
     &GameModePartyPicker::HandleMessage>
     Handler_0x00766600;
-template <> inline Handler_0x00766600::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModePartyPicker::*Callback)(const PanCameraLeftMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_PanCameraLeftMessage);
+template <> inline Handler_0x00766600::MemberFunctionMessageHandler() {
+  typedef bool (GameModePartyPicker::*Callback)(const PanCameraLeftMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &GameModePartyPicker::HandleMessage_PanCameraLeftMessage);
 }
 
 // FUNCTION: 0x00766600
-void GameModePartyPicker::RegisterHandler_PanCameraLeftMessage()
-{
-    Handler_0x00766600* h = new Handler_0x00766600();
-    if ((PanCameraLeftMessage::GetType::s_guard & 1) == 0) {
-        PanCameraLeftMessage::GetType::s_guard = PanCameraLeftMessage::GetType::s_guard | 1;
-        PanCameraLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register(
-            (unsigned int*)StaticClassInfo(), (unsigned int*)&PanCameraLeftMessage::s_classInfo, (unsigned int)h);
+void GameModePartyPicker::RegisterHandler_PanCameraLeftMessage() {
+  Handler_0x00766600 *h = new Handler_0x00766600();
+  if ((PanCameraLeftMessage::GetType::s_guard & 1) == 0) {
+    PanCameraLeftMessage::GetType::s_guard =
+        PanCameraLeftMessage::GetType::s_guard | 1;
+    PanCameraLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
+  ((MessageRegistry *)this)
+      ->Register((unsigned int *)StaticClassInfo(),
+                 (unsigned int *)&PanCameraLeftMessage::s_classInfo,
+                 (unsigned int)h);
 }
 
-// From src/GameModes/0x00766680_GameModePartyPicker_RegisterHandler_PanCameraRightMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, PanCameraRightMessage,
+// From
+// src/GameModes/0x00766680_GameModePartyPicker_RegisterHandler_PanCameraRightMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GameModePartyPicker, PanCameraRightMessage,
     &GameModePartyPicker::HandleMessage>
     Handler_0x00766680;
-template <> inline Handler_0x00766680::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModePartyPicker::*Callback)(const PanCameraRightMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_PanCameraRightMessage);
+template <> inline Handler_0x00766680::MemberFunctionMessageHandler() {
+  typedef bool (GameModePartyPicker::*Callback)(const PanCameraRightMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &GameModePartyPicker::HandleMessage_PanCameraRightMessage);
 }
 
 // FUNCTION: 0x00766680
-void GameModePartyPicker::RegisterHandler_PanCameraRightMessage()
-{
-    Handler_0x00766680* h = new Handler_0x00766680();
-    if ((PanCameraRightMessage::GetType::s_guard & 1) == 0) {
-        PanCameraRightMessage::GetType::s_guard = PanCameraRightMessage::GetType::s_guard | 1;
-        PanCameraRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    ((MessageRegistry*)this)
-        ->Register(
-            (unsigned int*)StaticClassInfo(), (unsigned int*)&PanCameraRightMessage::s_classInfo, (unsigned int)h);
+void GameModePartyPicker::RegisterHandler_PanCameraRightMessage() {
+  Handler_0x00766680 *h = new Handler_0x00766680();
+  if ((PanCameraRightMessage::GetType::s_guard & 1) == 0) {
+    PanCameraRightMessage::GetType::s_guard =
+        PanCameraRightMessage::GetType::s_guard | 1;
+    PanCameraRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
+  ((MessageRegistry *)this)
+      ->Register((unsigned int *)StaticClassInfo(),
+                 (unsigned int *)&PanCameraRightMessage::s_classInfo,
+                 (unsigned int)h);
 }
 
 // FUNCTION: 0x00766C10
-void GameModePartyPicker::ApplyPartyChanges()
-{
-    CCModule* module = g_clientExoApp->GetModule();
-    unsigned moduleId = module->CGameObject_data.Get();
-    CScriptEvent* events[4] = {};
-    StageEntryArray* stageEntries = &entries;
-    unsigned count = stageEntries->InlineSize();
-    unsigned i = 0;
-    if (count > 0) {
-        do {
-            StageEntry* entry = stageEntries->GetOrDefault(i);
-            CCParty* party = g_clientExoApp->GetParty();
-            if (EclipseGame::Get()) {
-                unsigned id = stageEntries->GetOrDefault(i)->creature;
-                CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-                unsigned int creatureId;
-                if (creature && creature->tagText.length() && party->IsInPartyPool(creature->CGameObject_data.Get())
-                    && ((creatureId = creature->CGameObject_data.Get()), creatureId != party->GetHero())) {
-                    ECBase::ECString text;
-                    int approval = party->ForScript_GetFollowerApproval(creature->CGameObject_data.Get());
-                    const wchar_t* name = creature->tagText.c_str();
-                    ECBase::ECString::Format(&text, L"%s/%d", name, approval);
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FRAT', &text, 0);
-                }
+void GameModePartyPicker::ApplyPartyChanges() {
+  CCModule *module = g_clientExoApp->GetModule();
+  unsigned moduleId = module->CGameObject_data.Get();
+  CScriptEvent *events[4] = {};
+  StageEntryArray *stageEntries = &entries;
+  unsigned count = stageEntries->InlineSize();
+  unsigned i = 0;
+  if (count > 0) {
+    do {
+      StageEntry *entry = stageEntries->GetOrDefault(i);
+      CCParty *party = g_clientExoApp->GetParty();
+      if (EclipseGame::Get()) {
+        unsigned id = stageEntries->GetOrDefault(i)->creature;
+        CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+        unsigned int creatureId;
+        if (creature && creature->tagText.length() &&
+            party->IsInPartyPool(creature->CGameObject_data.Get()) &&
+            ((creatureId = creature->CGameObject_data.Get()),
+             creatureId != party->GetHero())) {
+          ECBase::ECString text;
+          int approval = party->ForScript_GetFollowerApproval(
+              creature->CGameObject_data.Get());
+          const wchar_t *name = creature->tagText.c_str();
+          ECBase::ECString::Format(&text, L"%s/%d", name, approval);
+          EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
+              'GAME', 'FRAT', &text, 0);
+        }
+      }
+
+      switch (entry->state) {
+      case 1: {
+        if (entry->slot >= 0 && entry->slot < 4) {
+          CScriptEvent *event = new CScriptEvent;
+          event->creator = moduleId;
+          unsigned id = entry->creature;
+          event->SetObject(0, id);
+          event->type = 0x42;
+          int slot = entry->slot;
+          events[slot] = event;
+
+          if (EclipseGame::Get()) {
+            unsigned selectedId = (*stageEntries)[i].creature;
+            CCCreature *creature = g_clientExoApp->GetCreatureById(selectedId);
+            if (creature &&
+                creature->CGameObject_data.Get() != party->GetHero()) {
+              EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
+                  'GAME', 'GFLW', &creature->tagText, 0);
             }
+          }
+        }
+        break;
+      }
+      case 2: {
+        unsigned id = entry->creature;
+        CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+        CCParty *current = g_clientExoApp->GetParty();
+        if (current && !current->IsInCamp() && creature)
+          creature->ReleasePortrait();
+        id = entry->creature;
+        current->SetFollowerState(id, 2);
 
-            switch (entry->state) {
-            case 1: {
-                if (entry->slot >= 0 && entry->slot < 4) {
-                    CScriptEvent* event = new CScriptEvent;
-                    event->creator = moduleId;
-                    unsigned id = entry->creature;
-                    event->SetObject(0, id);
-                    event->type = 0x42;
-                    int slot = entry->slot;
-                    events[slot] = event;
+        CScriptEvent *event = new CScriptEvent;
+        event->creator = moduleId;
+        id = entry->creature;
+        event->SetObject(0, id);
+        event->type = 0x43;
+        g_clientExoApp->aiMaster->AddEventDeltaTime(
+            0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(event));
+        break;
+      }
+      }
+    } while (++i < count);
+  }
 
-                    if (EclipseGame::Get()) {
-                        unsigned selectedId = (*stageEntries)[i].creature;
-                        CCCreature* creature = g_clientExoApp->GetCreatureById(selectedId);
-                        if (creature && creature->CGameObject_data.Get() != party->GetHero()) {
-                            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
-                                'GAME', 'GFLW', &creature->tagText, 0);
-                        }
-                    }
-                }
-                break;
-            }
-            case 2: {
-                unsigned id = entry->creature;
-                CCCreature* creature = g_clientExoApp->GetCreatureById(id);
-                CCParty* current = g_clientExoApp->GetParty();
-                if (current && !current->IsInCamp() && creature)
-                    creature->ReleasePortrait();
-                id = entry->creature;
-                current->SetFollowerState(id, 2);
+  for (unsigned slot = 0; slot < 4; ++slot) {
+    if (events[slot])
+      g_clientExoApp->aiMaster->AddEventDeltaTime(
+          0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(events[slot]));
+  }
 
-                CScriptEvent* event = new CScriptEvent;
-                event->creator = moduleId;
-                id = entry->creature;
-                event->SetObject(0, id);
-                event->type = 0x43;
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(event));
-                break;
-            }
-            }
-        } while (++i < count);
-    }
-
-    for (unsigned slot = 0; slot < 4; ++slot) {
-        if (events[slot])
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(events[slot]));
-    }
-
-    CScriptEvent* event = new CScriptEvent;
-    event->creator = moduleId;
-    event->type = 0x47;
-    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(event));
+  CScriptEvent *event = new CScriptEvent;
+  event->creator = moduleId;
+  event->type = 0x47;
+  g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10,
+                                              reinterpret_cast<int>(event));
 }
 
 // FUNCTION: 0x00767060
-bool GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage(void* msg)
-{
-    if (!showing && !leaving) {
-        ApplyPartyChanges();
-        ExitPartyPickerMessage exitMessage;
-        return HandleMessage_ExitPartyPickerMessage(exitMessage);
-    }
-    return true;
+bool GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage(void *msg) {
+  if (!showing && !leaving) {
+    ApplyPartyChanges();
+    ExitPartyPickerMessage exitMessage;
+    return HandleMessage_ExitPartyPickerMessage(exitMessage);
+  }
+  return true;
 }
 
 // FUNCTION: 0x00767230
-bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void* msg)
-{
-    unsigned char i = 0;
-    do {
-        {
-            UnselectPartyMemberMessage m;
-            m.field4 = i;
-            HandleMessage_UnselectPartyMemberMessage(m);
-        }
-        i = i + 1;
-    } while (i < 4);
-    return true;
+bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void *msg) {
+  unsigned char i = 0;
+  do {
+    {
+      UnselectPartyMemberMessage m;
+      m.field4 = i;
+      HandleMessage_UnselectPartyMemberMessage(m);
+    }
+    i = i + 1;
+  } while (i < 4);
+  return true;
 }
 
-extern CRules* g_rules;
+extern CRules *g_rules;
 extern ECBase::ECString g_partyPickerName;
 
-extern Eclipse::IGraphicsInternal* g_graphics;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
-union PackedValue { __m128d doubles; __m128 floats; };
-static __forceinline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin)
-{
-    PackedValue a, b;
-    a.doubles = origin;
-    b.doubles = end;
-    return _mm_sub_ps(b.floats, a.floats);
+union PackedValue {
+  __m128d doubles;
+  __m128 floats;
+};
+static __forceinline __m128 DifferenceOfPackedPoints(__m128d end,
+                                                     __m128d origin) {
+  PackedValue a, b;
+  a.doubles = origin;
+  b.doubles = end;
+  return _mm_sub_ps(b.floats, a.floats);
 }
 
-// The count with the start read once through a volatile reference (the element access reads it again), and the
-// element by its start pointer when the index is in range, else the static default (no checked access).
-static __forceinline unsigned int PickedCount(StageEntryArray& entries)
-{
-    GameModePartyPicker::StageEntry* first = static_cast<GameModePartyPicker::StageEntry* volatile&>(entries.RawFirstRef());
-    return first ? (unsigned int)(entries.RawLast() - first) : 0;
+// The count with the start read once through a volatile reference (the element
+// access reads it again), and the element by its start pointer when the index
+// is in range, else the static default (no checked access).
+static __forceinline unsigned int PickedCount(StageEntryArray &entries) {
+  GameModePartyPicker::StageEntry *first =
+      static_cast<GameModePartyPicker::StageEntry *volatile &>(
+          entries.RawFirstRef());
+  return first ? (unsigned int)(entries.RawLast() - first) : 0;
 }
 
-static __forceinline GameModePartyPicker::StageEntry& PickedEntry(StageEntryArray& entries, unsigned int index)
-{
-    if (index < PickedCount(entries))
-        return entries.RawFirst()[index];
-    return StageEntryArray::s_default;
+static __forceinline GameModePartyPicker::StageEntry &
+PickedEntry(StageEntryArray &entries, unsigned int index) {
+  if (index < PickedCount(entries))
+    return entries.RawFirst()[index];
+  return StageEntryArray::s_default;
 }
 
-static __forceinline void SetVec(Math::Vector4f& v, float xx, float yy, float zz) {
-    v.x = xx;
-    v.y = yy;
-    v.z = zz;
+static __forceinline void SetVec(Math::Vector4f &v, float xx, float yy,
+                                 float zz) {
+  v.x = xx;
+  v.y = yy;
+  v.z = zz;
 }
-
 
 // FUNCTION: 0x007672C0
 void GameModePartyPicker::SetStageCamera() {
-    static float s_fieldOfView = 30.0f;
-    static float s_distanceNarrow = 7.75f;
-    static float s_distanceWide = 7.0f;
-    static float s_sideOffset = -0.5f;
-    static float s_heightOffset = 2.5f;
+  static float s_fieldOfView = 30.0f;
+  static float s_distanceNarrow = 7.75f;
+  static float s_distanceWide = 7.0f;
+  static float s_sideOffset = -0.5f;
+  static float s_heightOffset = 2.5f;
 
-    cameraRig->ClearBehaviours();
-    cameraRig->SetCollisionMode(0, true);
-    cameraRig->SetFOV(s_fieldOfView, 0.0f, 0);
+  cameraRig->ClearBehaviours();
+  cameraRig->SetCollisionMode(0, true);
+  cameraRig->SetFOV(s_fieldOfView, 0.0f, 0);
 
-    Math::Vector4f forward, center;
-    center.x = 0.0f;
-    center.y = 0.0f;
-    center.z = 0.0f;
-    SetVec(forward, 1.0f, 0.0f, 0.0f);
-    for (unsigned i = 0; i < entries.InlineSize(); ++i) {
-        if (GetStageEntry(entries, i).isLeader) {
-            __m128 facing = GetStageEntry(entries, i).clone->orientation.v;
-            _ReadBarrier();
-            forward.v = facing;
-            center.v = GetStageEntry(entries, i).clone->position.v;
-            break;
-        }
+  Math::Vector4f forward, center;
+  center.x = 0.0f;
+  center.y = 0.0f;
+  center.z = 0.0f;
+  SetVec(forward, 1.0f, 0.0f, 0.0f);
+  for (unsigned i = 0; i < entries.InlineSize(); ++i) {
+    if (GetStageEntry(entries, i).isLeader) {
+      __m128 facing = GetStageEntry(entries, i).clone->orientation.v;
+      _ReadBarrier();
+      forward.v = facing;
+      center.v = GetStageEntry(entries, i).clone->position.v;
+      break;
     }
+  }
 
-    float distance = s_distanceNarrow;
-    Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(static_cast<Graphics::ISceneInstance*>(stageScene)->GetCamera());
-    if (camera && camera->GetAspectRatio() >= 1.600000023841858)
-        distance = s_distanceWide;
+  float distance = s_distanceNarrow;
+  Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(
+      static_cast<Graphics::ISceneInstance *>(stageScene)->GetCamera());
+  if (camera && camera->GetAspectRatio() >= 1.600000023841858)
+    distance = s_distanceWide;
 
-    Math::Vector4f side, height, lateral, pos;
-    {
-        float zero = 0.0f;
-        SetVec(side, forward.y - forward.z * zero, forward.z * zero - forward.x,
-               forward.x * zero - forward.y * zero);
-        height.x = 0.0f;
-        height.y = 0.0f;
-        height.z = s_heightOffset;
-        lateral.x = (volatile float&)side.x * s_sideOffset;
-        lateral.y = s_sideOffset * side.y;
-        lateral.z = s_sideOffset * side.z;
-        side.x = distance * forward.x;
-        side.y = distance * forward.y;
-        side.z = distance * forward.z;
-        pos.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(side.v, center.v), lateral.v), height.v);
-        cameraRig->SetPosition(&pos, 0.0f, 0);
-    }
-
+  Math::Vector4f side, height, lateral, pos;
+  {
+    float zero = 0.0f;
+    SetVec(side, forward.y - forward.z * zero, forward.z * zero - forward.x,
+           forward.x * zero - forward.y * zero);
     height.x = 0.0f;
-    PackedValue origin;
-    origin.floats = cameraRig->finalPosition.v;
     height.y = 0.0f;
-    height.z = 0.75f;
-    Math::Vector4f direction;
-    PackedValue target;
-    target.floats = _mm_add_ps(height.v, center.v);
-    direction.v = DifferenceOfPackedPoints(target.doubles, origin.doubles);
-    direction.v = *(__m128*)Vector3::Normalized((Vector3*)&height, (Vector3*)&direction);
+    height.z = s_heightOffset;
+    lateral.x = (volatile float &)side.x * s_sideOffset;
+    lateral.y = s_sideOffset * side.y;
+    lateral.z = s_sideOffset * side.z;
+    side.x = distance * forward.x;
+    side.y = distance * forward.y;
+    side.z = distance * forward.z;
+    pos.v = _mm_add_ps(_mm_add_ps(_mm_add_ps(side.v, center.v), lateral.v),
+                       height.v);
+    cameraRig->SetPosition(&pos, 0.0f, 0);
+  }
 
-    Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3*)&direction),
-                                                Vector3::Elevation((Vector3*)&direction), 0.0f);
-    cameraRig->SetOrientation(&q, 0.0f, false);
+  height.x = 0.0f;
+  PackedValue origin;
+  origin.floats = cameraRig->finalPosition.v;
+  height.y = 0.0f;
+  height.z = 0.75f;
+  Math::Vector4f direction;
+  PackedValue target;
+  target.floats = _mm_add_ps(height.v, center.v);
+  direction.v = DifferenceOfPackedPoints(target.doubles, origin.doubles);
+  direction.v =
+      *(__m128 *)Vector3::Normalized((Vector3 *)&height, (Vector3 *)&direction);
+
+  Quaternion q = Quaternion::FromYawPitchRoll(
+      Vector3::ToAngle(*(Vector3 *)&direction),
+      Vector3::Elevation((Vector3 *)&direction), 0.0f);
+  cameraRig->SetOrientation(&q, 0.0f, false);
 }
 
-
 // FUNCTION: 0x007675B0
-GameModePartyPicker::StageEntry* GameModePartyPicker::PickEntryUnderCursor()
-{
-    struct Scratch {
-        __forceinline Scratch() : world(g_clientExoApp->field10C) {}
-        int pad0[2];
-        union { int axis; unsigned int hitId; };
-        World* world;
-        Math::Vector4f vA;
-        int pad20[2];
-        int out[2];
-        Math::Vector4f vB;
-        Math::Vector4f vD;
-        Math::Vector4f dir;
-        World::RaycastHit hits[32];
-    } query;
-    Math::Vector4f& vA = query.vA;
-    Math::Vector4f& vB = query.vB;
-    int* out = query.out;
-    World::RaycastHit* hits = query.hits;
-    query.axis = 0x2b;
-    Input::Get()->AxisPair(out, &query.axis);
-    Graphics::ICamera* q = static_cast<Graphics::ICamera*>(g_graphics->GetCurrentScene()->GetCamera());
-    if (out[0] <= -1)
-        return 0;
-    if (out[1] <= -1)
-        return 0;
-    if (q == 0)
-        return 0;
-    vA.x = 0.0f;
-    vA.y = 0.0f;
-    vA.z = 0.0f;
-
-    vB.x = 0.0f;
-    vB.y = 0.0f;
-    vB.z = 0.0f;
-
-    q->UnprojectScreenPoint(out[0], out[1], &vA, &vB);
-    PackedValue origin, end;
-    origin.floats = _mm_load_ps(&vA.x);
-    end.floats = _mm_load_ps(&vB.x);
-    query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
-    Vector3::Normalized(reinterpret_cast<Vector3*>(&query.dir), reinterpret_cast<const Vector3*>(&query.vD));
-    void* scene = static_cast<Graphics::ISceneInstance*>(stageScene)->GetPhysicsScene(0);
-    int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, static_cast<Physics::IPhysicsScene*>(scene));
-    if (n <= 0)
-        return 0;
-    qsort(hits, n, sizeof(World::RaycastHit), &World::CompareHitsByCameraDistance);
-    static unsigned int s_preferredHitId = -1;
-    int preferredIndex = -1;
-    int i = 0;
-    unsigned int& hitId = query.hitId;
-    hitId = 0xffffffff;
-    while (i < n) {
-        World::RaycastHit& hit = hits[i];
-        if (hit.unk10 != 2 || (hit.unk24 & 0x20000) == 0) {
-            hitId = hit.unk14;
-            break;
-        }
-        if (preferredIndex == -1 || hit.unk14 == s_preferredHitId)
-            preferredIndex = i;
-        i = i + 1;
-    }
-    if (preferredIndex != -1) {
-        if (hitId == 0xffffffff)
-            hitId = hits[preferredIndex].unk14;
-    }
-    if (hitId == 0xffffffff)
-        return 0;
-    for (unsigned int i = 0; i < PickedCount(entries); ++i) {
-        StageEntry& e = PickedEntry(entries, i);
-        if (e.clone->CGameObject_data.Get() == hitId)
-            return &PickedEntry(entries, i);
-    }
+GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor() {
+  struct Scratch {
+    __forceinline Scratch() : world(g_clientExoApp->field10C) {}
+    int pad0[2];
+    union {
+      int axis;
+      unsigned int hitId;
+    };
+    World *world;
+    Math::Vector4f vA;
+    int pad20[2];
+    int out[2];
+    Math::Vector4f vB;
+    Math::Vector4f vD;
+    Math::Vector4f dir;
+    World::RaycastHit hits[32];
+  } query;
+  Math::Vector4f &vA = query.vA;
+  Math::Vector4f &vB = query.vB;
+  int *out = query.out;
+  World::RaycastHit *hits = query.hits;
+  query.axis = 0x2b;
+  Input::Get()->AxisPair(out, &query.axis);
+  Graphics::ICamera *q = static_cast<Graphics::ICamera *>(
+      g_graphics->GetCurrentScene()->GetCamera());
+  if (out[0] <= -1)
     return 0;
+  if (out[1] <= -1)
+    return 0;
+  if (q == 0)
+    return 0;
+  vA.x = 0.0f;
+  vA.y = 0.0f;
+  vA.z = 0.0f;
+
+  vB.x = 0.0f;
+  vB.y = 0.0f;
+  vB.z = 0.0f;
+
+  q->UnprojectScreenPoint(out[0], out[1], &vA, &vB);
+  PackedValue origin, end;
+  origin.floats = _mm_load_ps(&vA.x);
+  end.floats = _mm_load_ps(&vB.x);
+  query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
+  Vector3::Normalized(reinterpret_cast<Vector3 *>(&query.dir),
+                      reinterpret_cast<const Vector3 *>(&query.vD));
+  void *scene =
+      static_cast<Graphics::ISceneInstance *>(stageScene)->GetPhysicsScene(0);
+  int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true,
+                               static_cast<Physics::IPhysicsScene *>(scene));
+  if (n <= 0)
+    return 0;
+  qsort(hits, n, sizeof(World::RaycastHit),
+        &World::CompareHitsByCameraDistance);
+  static unsigned int s_preferredHitId = -1;
+  int preferredIndex = -1;
+  int i = 0;
+  unsigned int &hitId = query.hitId;
+  hitId = 0xffffffff;
+  while (i < n) {
+    World::RaycastHit &hit = hits[i];
+    if (hit.unk10 != 2 || (hit.unk24 & 0x20000) == 0) {
+      hitId = hit.unk14;
+      break;
+    }
+    if (preferredIndex == -1 || hit.unk14 == s_preferredHitId)
+      preferredIndex = i;
+    i = i + 1;
+  }
+  if (preferredIndex != -1) {
+    if (hitId == 0xffffffff)
+      hitId = hits[preferredIndex].unk14;
+  }
+  if (hitId == 0xffffffff)
+    return 0;
+  for (unsigned int i = 0; i < PickedCount(entries); ++i) {
+    StageEntry &e = PickedEntry(entries, i);
+    if (e.clone->CGameObject_data.Get() == hitId)
+      return &PickedEntry(entries, i);
+  }
+  return 0;
 }
 
 // FUNCTION: 0x00767830
-void GameModePartyPicker::ReadEntryRows()
-{
-    ECBase::ECString partyName = g_partyPickerName;
-    if (g_clientExoApp->GetModule()) {
-        partyName = g_clientExoApp->GetModule()->GetPartyPicker();
+void GameModePartyPicker::ReadEntryRows() {
+  ECBase::ECString partyName = g_partyPickerName;
+  if (g_clientExoApp->GetModule()) {
+    partyName = g_clientExoApp->GetModule()->GetPartyPicker();
+  }
+  GdaStore *store = g_rules->gdaStore;
+  C2DASource *table = store->FindTableByName(&partyName);
+  if (!table) {
+    return;
+  }
+  for (unsigned i = 0; i < entries.size(); ++i) {
+    StageEntry &entry = GetStageEntry(entries, i);
+    ECBase::ECString rowName;
+    ECBase::ECString creatureName(L"");
+    int row = 0;
+    unsigned creatureId = entry.creature;
+    CClientExoApp *app = g_clientExoApp;
+    CCCreature *creature = app->GetCreatureById(creatureId);
+    if (creature != 0) {
+      creatureName = creature->tagText;
     }
-    GdaStore* store = g_rules->gdaStore;
-    C2DASource* table = store->FindTableByName(&partyName);
-    if (!table) {
-        return;
-    }
-    for (unsigned i = 0; i < entries.size(); ++i) {
-        StageEntry& entry = GetStageEntry(entries, i);
-        ECBase::ECString rowName;
-        ECBase::ECString creatureName(L"");
-        int row = 0;
-        unsigned creatureId = entry.creature;
-        CClientExoApp* app = g_clientExoApp;
-        CCCreature* creature = app->GetCreatureById(creatureId);
-        if (creature != 0) {
-            creatureName = creature->tagText;
+    int rowIndex = 0;
+    int rowCount = table->vf14();
+    if (rowCount > 0) {
+      do {
+        table->GetStringByRowIndex(rowIndex, 0x88578372, &rowName);
+        if (rowName == creatureName) {
+          row = rowIndex;
+          break;
         }
-        int rowIndex = 0;
-        int rowCount = table->vf14();
-        if (rowCount > 0) {
-            do {
-                table->GetStringByRowIndex(rowIndex, 0x88578372, &rowName);
-                if (rowName == creatureName) {
-                    row = rowIndex;
-                    break;
-                }
-                ++rowIndex;
-            } while (rowIndex < table->vf14());
-        }
-        int value;
-        table->GetIntByRowIndex(row, 0xa1a48550, &value);
-        entry.addAnimation = value;
-        table->GetIntByRowIndex(row, 0xfca8f41d, &value);
-        entry.removeAnimation = value;
-        table->GetIntByRowIndex(row, 0x50853e6b, &value);
-        entry.addSound = value;
-        table->GetIntByRowIndex(row, 0xfd7493a7, &value);
-        entry.removeSound = value;
+        ++rowIndex;
+      } while (rowIndex < table->vf14());
     }
+    int value;
+    table->GetIntByRowIndex(row, 0xa1a48550, &value);
+    entry.addAnimation = value;
+    table->GetIntByRowIndex(row, 0xfca8f41d, &value);
+    entry.removeAnimation = value;
+    table->GetIntByRowIndex(row, 0x50853e6b, &value);
+    entry.addSound = value;
+    table->GetIntByRowIndex(row, 0xfd7493a7, &value);
+    entry.removeSound = value;
+  }
 }
 
-// From src/GameModes/0x00767AD0_GameModePartyPicker_RegisterHandler_SubmitPartyChangesMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SubmitPartyChangesMessage,
+// From
+// src/GameModes/0x00767AD0_GameModePartyPicker_RegisterHandler_SubmitPartyChangesMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GameModePartyPicker, SubmitPartyChangesMessage,
     &GameModePartyPicker::HandleMessage>
     Handler_0x00767AD0;
-template <> inline Handler_0x00767AD0::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModePartyPicker::*Callback)(const SubmitPartyChangesMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage);
+template <> inline Handler_0x00767AD0::MemberFunctionMessageHandler() {
+  typedef bool (GameModePartyPicker::*Callback)(
+      const SubmitPartyChangesMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage);
 }
 
 // FUNCTION: 0x00767AD0
-void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage()
-{
-    Handler_0x00767AD0* h = new Handler_0x00767AD0();
-    if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0) {
-        SubmitPartyChangesMessage::GetType::s_guard = SubmitPartyChangesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SubmitPartyChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage() {
+  Handler_0x00767AD0 *h = new Handler_0x00767AD0();
+  if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0) {
+    SubmitPartyChangesMessage::GetType::s_guard =
+        SubmitPartyChangesMessage::GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)
-        ->Register(
-            (unsigned int*)StaticClassInfo(), (unsigned int*)&SubmitPartyChangesMessage::s_classInfo, (unsigned int)h);
+    SubmitPartyChangesMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  ((MessageRegistry *)this)
+      ->Register((unsigned int *)StaticClassInfo(),
+                 (unsigned int *)&SubmitPartyChangesMessage::s_classInfo,
+                 (unsigned int)h);
 }
 
-// From src/GameModes/0x00767B60_GameModePartyPicker_RegisterHandler_UnselectPartyMemberMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, UnselectPartyMemberMessage,
+// From
+// src/GameModes/0x00767B60_GameModePartyPicker_RegisterHandler_UnselectPartyMemberMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GameModePartyPicker, UnselectPartyMemberMessage,
     &GameModePartyPicker::HandleMessage>
     Handler_0x00767B60;
-template <> inline Handler_0x00767B60::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModePartyPicker::*Callback)(const UnselectPartyMemberMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage);
+template <> inline Handler_0x00767B60::MemberFunctionMessageHandler() {
+  typedef bool (GameModePartyPicker::*Callback)(
+      const UnselectPartyMemberMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage);
 }
 
 // FUNCTION: 0x00767B60
-void GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage()
-{
-    Handler_0x00767B60* h = new Handler_0x00767B60();
-    if ((UnselectPartyMemberMessage::GetType::s_guard & 1) == 0) {
-        UnselectPartyMemberMessage::GetType::s_guard = UnselectPartyMemberMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        UnselectPartyMemberMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage() {
+  Handler_0x00767B60 *h = new Handler_0x00767B60();
+  if ((UnselectPartyMemberMessage::GetType::s_guard & 1) == 0) {
+    UnselectPartyMemberMessage::GetType::s_guard =
+        UnselectPartyMemberMessage::GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)
-        ->Register(
-            (unsigned int*)StaticClassInfo(), (unsigned int*)&UnselectPartyMemberMessage::s_classInfo, (unsigned int)h);
+    UnselectPartyMemberMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  ((MessageRegistry *)this)
+      ->Register((unsigned int *)StaticClassInfo(),
+                 (unsigned int *)&UnselectPartyMemberMessage::s_classInfo,
+                 (unsigned int)h);
 }
 
-// From src/GameModes/0x00767BF0_GameModePartyPicker_RegisterHandler_ClearPartyPickerMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, ClearPartyPickerMessage,
+// From
+// src/GameModes/0x00767BF0_GameModePartyPicker_RegisterHandler_ClearPartyPickerMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GameModePartyPicker, ClearPartyPickerMessage,
     &GameModePartyPicker::HandleMessage>
     Handler_0x00767BF0;
-template <> inline Handler_0x00767BF0::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModePartyPicker::*Callback)(const ClearPartyPickerMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_ClearPartyPickerMessage);
+template <> inline Handler_0x00767BF0::MemberFunctionMessageHandler() {
+  typedef bool (GameModePartyPicker::*Callback)(
+      const ClearPartyPickerMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &GameModePartyPicker::HandleMessage_ClearPartyPickerMessage);
 }
 
 // FUNCTION: 0x00767BF0
-void GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage()
-{
-    Handler_0x00767BF0* h = new Handler_0x00767BF0();
-    if ((ClearPartyPickerMessage::GetType::s_guard & 1) == 0) {
-        ClearPartyPickerMessage::GetType::s_guard = ClearPartyPickerMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        ClearPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage() {
+  Handler_0x00767BF0 *h = new Handler_0x00767BF0();
+  if ((ClearPartyPickerMessage::GetType::s_guard & 1) == 0) {
+    ClearPartyPickerMessage::GetType::s_guard =
+        ClearPartyPickerMessage::GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)
-        ->Register(
-            (unsigned int*)StaticClassInfo(), (unsigned int*)&ClearPartyPickerMessage::s_classInfo, (unsigned int)h);
+    ClearPartyPickerMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  ((MessageRegistry *)this)
+      ->Register((unsigned int *)StaticClassInfo(),
+                 (unsigned int *)&ClearPartyPickerMessage::s_classInfo,
+                 (unsigned int)h);
 }
 
-// From src/GameModes/0x00768C10_GameModePartyPicker_RegisterHandler_SelectPartyMemberUnderCursorMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, SelectPartyMemberUnderCursorMessage,
+// From
+// src/GameModes/0x00768C10_GameModePartyPicker_RegisterHandler_SelectPartyMemberUnderCursorMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    GameModePartyPicker, SelectPartyMemberUnderCursorMessage,
     &GameModePartyPicker::HandleMessage>
     Handler_0x00768C10;
-template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
-{
-    typedef bool (GameModePartyPicker::*Callback)(const SelectPartyMemberUnderCursorMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
+template <> inline Handler_0x00768C10::MemberFunctionMessageHandler() {
+  typedef bool (GameModePartyPicker::*Callback)(
+      const SelectPartyMemberUnderCursorMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
 }
 
 // FUNCTION: 0x00768AE0
-bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(void* msg)
-{
-    if (showing || leaving)
-        return true;
-    if (g_clientExoApp->GetParty()->partyPickerGuiStatus.Get() != 2)
-        return true;
-    if (g_clientExoApp->guiSystem->MouseOverInterface())
-        return true;
-    StageEntry* entry = PickEntryUnderCursor();
-    if (entry == 0 || entry->isLeader)
-        return true;
-    switch (entry->state) {
-    case 1:
-        DeselectEntry(entry);
-        break;
-    case 2:
-        SelectEntry(entry);
-        break;
-    }
-    RedrawMouseOverTint(entry);
+bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(
+    void *msg) {
+  if (showing || leaving)
     return true;
+  if (g_clientExoApp->GetParty()->partyPickerGuiStatus.Get() != 2)
+    return true;
+  if (g_clientExoApp->guiSystem->MouseOverInterface())
+    return true;
+  StageEntry *entry = PickEntryUnderCursor();
+  if (entry == 0 || entry->isLeader)
+    return true;
+  switch (entry->state) {
+  case 1:
+    DeselectEntry(entry);
+    break;
+  case 2:
+    SelectEntry(entry);
+    break;
+  }
+  RedrawMouseOverTint(entry);
+  return true;
 }
 
 // FUNCTION: 0x00768C10
-void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
-{
-    Handler_0x00768C10* h = new Handler_0x00768C10();
-    if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0) {
-        SelectPartyMemberUnderCursorMessage::GetType::s_guard
-            = SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void GameModePartyPicker::
+    RegisterHandler_SelectPartyMemberUnderCursorMessage() {
+  Handler_0x00768C10 *h = new Handler_0x00768C10();
+  if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0) {
+    SelectPartyMemberUnderCursorMessage::GetType::s_guard =
+        SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry*)this)
-        ->Register((unsigned int*)StaticClassInfo(), (unsigned int*)&SelectPartyMemberUnderCursorMessage::s_classInfo,
-            (unsigned int)h);
+    SelectPartyMemberUnderCursorMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  ((MessageRegistry *)this)
+      ->Register(
+          (unsigned int *)StaticClassInfo(),
+          (unsigned int *)&SelectPartyMemberUnderCursorMessage::s_classInfo,
+          (unsigned int)h);
 }
 
 // FUNCTION: 0x00769750
-void GameModePartyPicker::RegisterMessageHandlers()
-{
-    GameModePartyPicker* self = (GameModePartyPicker*)MessageRegistry::Get();
-    self->RegisterHandler_SelectPartyMemberUnderCursorMessage();
-    self = (GameModePartyPicker*)MessageRegistry::Get();
-    self->RegisterHandler_SubmitPartyChangesMessage();
-    self = (GameModePartyPicker*)MessageRegistry::Get();
-    self->RegisterHandler_ExitPartyPickerMessage();
-    self = (GameModePartyPicker*)MessageRegistry::Get();
-    self->RegisterHandler_PanCameraLeftMessage();
-    self = (GameModePartyPicker*)MessageRegistry::Get();
-    self->RegisterHandler_PanCameraRightMessage();
-    self = (GameModePartyPicker*)MessageRegistry::Get();
-    self->RegisterHandler_UnselectPartyMemberMessage();
-    self = (GameModePartyPicker*)MessageRegistry::Get();
-    self->RegisterHandler_ClearPartyPickerMessage();
+void GameModePartyPicker::RegisterMessageHandlers() {
+  GameModePartyPicker *self = (GameModePartyPicker *)MessageRegistry::Get();
+  self->RegisterHandler_SelectPartyMemberUnderCursorMessage();
+  self = (GameModePartyPicker *)MessageRegistry::Get();
+  self->RegisterHandler_SubmitPartyChangesMessage();
+  self = (GameModePartyPicker *)MessageRegistry::Get();
+  self->RegisterHandler_ExitPartyPickerMessage();
+  self = (GameModePartyPicker *)MessageRegistry::Get();
+  self->RegisterHandler_PanCameraLeftMessage();
+  self = (GameModePartyPicker *)MessageRegistry::Get();
+  self->RegisterHandler_PanCameraRightMessage();
+  self = (GameModePartyPicker *)MessageRegistry::Get();
+  self->RegisterHandler_UnselectPartyMemberMessage();
+  self = (GameModePartyPicker *)MessageRegistry::Get();
+  self->RegisterHandler_ClearPartyPickerMessage();
 }
 
-// The token name is the caller's temporary, converted from the literal at the call (no /GS buffer cookie, as the
-// original): an inline helper taking const ECString&.
-static __forceinline void ClearPartyPickerToken(const ECBase::ECString& name)
-{
-    SmartData::TokenManager* tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId((void*)&name));
+// The token name is the caller's temporary, converted from the literal at the
+// call (no /GS buffer cookie, as the original): an inline helper taking const
+// ECString&.
+static __forceinline void ClearPartyPickerToken(const ECBase::ECString &name) {
+  SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+  tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
 
 // FUNCTION: 0x0076A980
-GameModePartyPicker::~GameModePartyPicker()
-{
-    ClearPartyPickerToken(L"PartyPicker");
+GameModePartyPicker::~GameModePartyPicker() {
+  ClearPartyPickerToken(L"PartyPicker");
 }
 
 // FUNCTION: 0x0076AAB0
-bool GameModePartyPicker::IsFinished()
-{
-    return finished;
-}
+bool GameModePartyPicker::IsFinished() { return finished; }
 
 // From src/GameModes/0x0076AAF0_GameModePartyPicker_GetClassInfo.cpp
 // FUNCTION: 0x0076AAF0
-Messages::ClassInfo* GameModePartyPicker::GetClassInfo()
-{
-    return StaticClassInfo();
+Messages::ClassInfo *GameModePartyPicker::GetClassInfo() {
+  return StaticClassInfo();
 }
 
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
 // FUNCTION: 0x0076AB20
-int GameModePartyPicker::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1) {
-        if (GameMode::StaticClassInfo()->id == -1) {
-            SmartData::SmartObject::RegisterClass();
-            GameMode::RegisterMessageHandlers();
-        }
-        GameModePartyPicker::RegisterMessageHandlers();
+int GameModePartyPicker::RegisterClass() {
+  if (StaticClassInfo()->id == -1) {
+    if (GameMode::StaticClassInfo()->id == -1) {
+      SmartData::SmartObject::RegisterClass();
+      GameMode::RegisterMessageHandlers();
     }
+    GameModePartyPicker::RegisterMessageHandlers();
+  }
 }
 #pragma warning(pop)
 
 // FUNCTION: 0x0076BAB0
-GameModePartyPicker::GameModePartyPicker(int a, void* b)
-    : GameMode(a, b),
-      entries(),
-      savedCameraPosX(0.0f),
-      savedCameraPosY(0.0f),
-      savedCameraPosZ(0.0f),
-      savedCameraOrientationX(0.0f),
-      savedCameraOrientationY(0.0f),
-      savedCameraOrientationZ(0.0f),
-      savedCameraOrientationW(1.0f),
-      lastSoundTime(0.0),
-      v0e4(),
-      v0f4(),
-      v104(),
-      v114(),
-      selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)),
+GameModePartyPicker::GameModePartyPicker(int a, void *b)
+    : GameMode(a, b), entries(), savedCameraPosX(0.0f), savedCameraPosY(0.0f),
+      savedCameraPosZ(0.0f), savedCameraOrientationX(0.0f),
+      savedCameraOrientationY(0.0f), savedCameraOrientationZ(0.0f),
+      savedCameraOrientationW(1.0f), lastSoundTime(0.0), v0e4(), v0f4(), v104(),
+      v114(), selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)),
       mouseOverName(ECBase::ECString()),
       mouseOverDescription(ECBase::ECString()),
-      lockedPartyMembers(ECBase::ECDynArray<SmartData::Attribute<unsigned int> >(0))
-{
-    modeNumber = 12;
-    stageScene = 0;
-    SmartData::TokenManager::Get()->RegisterToken(L"PartyPicker", this);
-    selectedPartyMember.GetValueAddress()->Resize(4);
-    selectedPartyMember.NotifyObservers();
-    mouseOverName.GetValueAddress()->Assign(L"");
-    mouseOverName.NotifyObservers();
-    mouseOverDescription.GetValueAddress()->Assign(L"");
-    mouseOverDescription.NotifyObservers();
-    AddNamedMember(L"SelectedPartyMember", &selectedPartyMember);
-    AddNamedMember(L"MouseOverName", &mouseOverName);
-    AddNamedMember(L"MouseOverDescription", &mouseOverDescription);
-    AddNamedMember(L"LockedPartyMembers", &lockedPartyMembers);
+      lockedPartyMembers(
+          ECBase::ECDynArray<SmartData::Attribute<unsigned int> >(0)) {
+  modeNumber = 12;
+  stageScene = 0;
+  SmartData::TokenManager::Get()->RegisterToken(L"PartyPicker", this);
+  selectedPartyMember.GetValueAddress()->Resize(4);
+  selectedPartyMember.NotifyObservers();
+  mouseOverName.GetValueAddress()->Assign(L"");
+  mouseOverName.NotifyObservers();
+  mouseOverDescription.GetValueAddress()->Assign(L"");
+  mouseOverDescription.NotifyObservers();
+  AddNamedMember(L"SelectedPartyMember", &selectedPartyMember);
+  AddNamedMember(L"MouseOverName", &mouseOverName);
+  AddNamedMember(L"MouseOverDescription", &mouseOverDescription);
+  AddNamedMember(L"LockedPartyMembers", &lockedPartyMembers);
 }
 
-// The input mode and sound category names are the caller's temporaries (no /GS buffer cookie, as the original):
-// inline helpers taking them by const reference.
-static __forceinline void DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString& name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
+// The input mode and sound category names are the caller's temporaries (no /GS
+// buffer cookie, as the original): inline helpers taking them by const
+// reference.
+static __forceinline void
+DeactivatePartyPickerInputMode(int slotIndex, const ECBase::ECString &name) {
+  int slot = slotIndex;
+  InputModes::Get()->Deactivate(&slot, name);
 }
 
-static __forceinline void ResumeSoundCategory(const ECBase::ECString& name)
-{
-    SoundManager::Get()->SetCategoryPaused(name, false);
+static __forceinline void ResumeSoundCategory(const ECBase::ECString &name) {
+  SoundManager::Get()->SetCategoryPaused(name, false);
 }
 
 // FUNCTION: 0x0076BEC0
-void GameModePartyPicker::Leave(int arg)
-{
-    if (scratchWaypoint) {
-        delete scratchWaypoint;
-        scratchWaypoint = 0;
+void GameModePartyPicker::Leave(int arg) {
+  if (scratchWaypoint) {
+    delete scratchWaypoint;
+    scratchWaypoint = 0;
+  }
+  g_clientExoApp->guiSystem->CloseScene(0x22);
+  unsigned int i = 0;
+  while (i < entries.InlineSize()) {
+    GetStageEntry(entries, i).clone->ResetVisualState();
+    StageEntry *e = &GetStageEntry(entries, i);
+    if (e->clone) {
+      delete e->clone;
+      e->clone = 0;
     }
-    g_clientExoApp->guiSystem->CloseScene(0x22);
-    unsigned int i = 0;
-    while (i < entries.InlineSize()) {
-        GetStageEntry(entries, i).clone->ResetVisualState();
-        StageEntry* e = &GetStageEntry(entries, i);
-        if (e->clone) {
-            delete e->clone;
-            e->clone = 0;
-        }
-        ++i;
-    }
-    entries.Clear(0);
-    lockedPartyMembers.GetValueAddress()->Clear(0);
-    lockedPartyMembers.NotifyObservers();
-    cameraRig->ClearBehaviours();
-    cameraRig->SetPosition((const Math::Vector4f*)&savedCameraPosX, 0.0f, 0);
-    cameraRig->SetOrientation((Quaternion*)&savedCameraOrientationX, 0.0f, 0);
-    cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
-    CCModule* mod = g_clientExoApp->GetModule();
-    mod->overrideArea->RestorePreviousActive();
-    v0e4.Clear(0);
-    v0f4.Clear(0);
-    v104.Clear(0);
-    v114.Clear(0);
-    ResumeSoundCategory(L"ambient");
-    ResumeSoundCategory(L"vfxamb_combat");
-    {
-        DeactivatePartyPickerInputMode(0, L"GameModePartyPicker");
-    }
-    GameMode::Leave(arg);
+    ++i;
+  }
+  entries.Clear(0);
+  lockedPartyMembers.GetValueAddress()->Clear(0);
+  lockedPartyMembers.NotifyObservers();
+  cameraRig->ClearBehaviours();
+  cameraRig->SetPosition((const Math::Vector4f *)&savedCameraPosX, 0.0f, 0);
+  cameraRig->SetOrientation((Quaternion *)&savedCameraOrientationX, 0.0f, 0);
+  cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
+  CCModule *mod = g_clientExoApp->GetModule();
+  mod->overrideArea->RestorePreviousActive();
+  v0e4.Clear(0);
+  v0f4.Clear(0);
+  v104.Clear(0);
+  v114.Clear(0);
+  ResumeSoundCategory(L"ambient");
+  ResumeSoundCategory(L"vfxamb_combat");
+  {
+    DeactivatePartyPickerInputMode(0, L"GameModePartyPicker");
+  }
+  GameMode::Leave(arg);
 }
 
 // FUNCTION: 0x0076C6B0
-SmartData::SmartObject* GameModePartyPicker::Clone()
-{
-    return (SmartData::SmartObject*)(new GameModePartyPicker(*this));
+SmartData::SmartObject *GameModePartyPicker::Clone() {
+  return (SmartData::SmartObject *)(new GameModePartyPicker(*this));
 }
 
 // FUNCTION: 0x0076C720
-void GameModePartyPicker::Update(float dt)
-{
-    static const float s_idleSeconds = 2.0f;
-    GUI::GUIFadeToBlackLoading* fade = static_cast<GUI::GUIFadeToBlackLoading*>(
-        g_clientExoApp->guiSystem->Scene(0x22));
-    if (showing) {
-        phaseTimer += dt;
-        if (!fade || (fade->behaviourMask & 1) || fade->unkC0 || !(phaseTimer < s_idleSeconds)) {
-            CCModule* module = g_clientExoApp->GetModule();
-            unsigned id = module->CGameObject_data.Get();
-            CScriptEvent* event = new CScriptEvent;
-            event->creator = id;
-            event->type = 0x68;
-            g_clientExoApp->aiMaster->DeliverNow(id, id, 10, event);
-            BuildEntries();
-            SortAndPlaceEntries();
-            ReadEntryRows();
-            g_clientExoApp->GetModule()->overrideArea->ActivateSavingPrevious();
-            SetOpeningPoses();
-            SetStageCamera();
-            g_clientExoApp->guiSystem->ShowScene(0x1b);
-            g_clientExoApp->guiSystem->CloseScene(0x22);
-            UpdateCursorShape(dt);
-            showing = false;
-        }
-    } else if (leaving) {
-        phaseTimer += dt;
-        if (!fade || (fade->behaviourMask & 1) || fade->unkC0 || !(phaseTimer < s_idleSeconds)) {
-            g_clientExoApp->guiSystem->CloseScene(0x1b);
-            leaving = false;
-            finished = true;
-        }
-    } else {
-        StageEntry* entry = PickEntryUnderCursor();
-        if (entry != hoveredEntry) {
-            if (hoveredEntry) {
-                hoveredEntry->RefreshTint();
-                mouseOverName.GetValueAddress()->Assign(L"");
-                mouseOverName.NotifyObservers();
-                mouseOverDescription.GetValueAddress()->Assign(L"");
-                mouseOverDescription.NotifyObservers();
-            }
-            hoveredEntry = entry;
-            if (entry) {
-                RedrawMouseOverTint(entry);
-                StageEntry* hovered = hoveredEntry;
-                unsigned creatureId = hovered->creature;
-                CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
-                if (creature) {
-                    *mouseOverName.GetValueAddress() =
-                        *static_cast<ECBase::ECString*>(creature->GetNameText());
-                    mouseOverName.NotifyObservers();
-                    ECBase::ECString label = *LocString(0x4f7b7U).GetText();
-                    CCCreatureStats* stats = creature->stats.Get();
-                    *mouseOverDescription.GetValueAddress() = label + L" "
-                        + ECBase::ECString(static_cast<long>(creature->GetLevel()), 0)
-                        + L" " + stats->GetStringAttr_0x7C();
-                    mouseOverDescription.NotifyObservers();
-                }
-            }
-        }
-        for (unsigned i = 0; i < entries.InlineSize(); ++i)
-            GetStageEntry(entries, i).Update(dt);
-        UpdateCamera(dt);
-        scratchWaypoint->SetPosition(&cameraRig->finalPosition, false);
-        g_lodManager.Update(dt);
-        VfxManager::Get()->Update(dt, false);
-        UpdateInputContext();
-        CCModule* module = g_clientExoApp->GetModule();
-        module->overrideArea->Update(dt);
+void GameModePartyPicker::Update(float dt) {
+  static const float s_idleSeconds = 2.0f;
+  GUI::GUIFadeToBlackLoading *fade = static_cast<GUI::GUIFadeToBlackLoading *>(
+      g_clientExoApp->guiSystem->Scene(0x22));
+  if (showing) {
+    phaseTimer += dt;
+    if (!fade || (fade->behaviourMask & 1) || fade->unkC0 ||
+        !(phaseTimer < s_idleSeconds)) {
+      CCModule *module = g_clientExoApp->GetModule();
+      unsigned id = module->CGameObject_data.Get();
+      CScriptEvent *event = new CScriptEvent;
+      event->creator = id;
+      event->type = 0x68;
+      g_clientExoApp->aiMaster->DeliverNow(id, id, 10, event);
+      BuildEntries();
+      SortAndPlaceEntries();
+      ReadEntryRows();
+      g_clientExoApp->GetModule()->overrideArea->ActivateSavingPrevious();
+      SetOpeningPoses();
+      SetStageCamera();
+      g_clientExoApp->guiSystem->ShowScene(0x1b);
+      g_clientExoApp->guiSystem->CloseScene(0x22);
+      UpdateCursorShape(dt);
+      showing = false;
     }
+  } else if (leaving) {
+    phaseTimer += dt;
+    if (!fade || (fade->behaviourMask & 1) || fade->unkC0 ||
+        !(phaseTimer < s_idleSeconds)) {
+      g_clientExoApp->guiSystem->CloseScene(0x1b);
+      leaving = false;
+      finished = true;
+    }
+  } else {
+    StageEntry *entry = PickEntryUnderCursor();
+    if (entry != hoveredEntry) {
+      if (hoveredEntry) {
+        hoveredEntry->RefreshTint();
+        mouseOverName.GetValueAddress()->Assign(L"");
+        mouseOverName.NotifyObservers();
+        mouseOverDescription.GetValueAddress()->Assign(L"");
+        mouseOverDescription.NotifyObservers();
+      }
+      hoveredEntry = entry;
+      if (entry) {
+        RedrawMouseOverTint(entry);
+        StageEntry *hovered = hoveredEntry;
+        unsigned creatureId = hovered->creature;
+        CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
+        if (creature) {
+          *mouseOverName.GetValueAddress() =
+              *static_cast<ECBase::ECString *>(creature->GetNameText());
+          mouseOverName.NotifyObservers();
+          ECBase::ECString label = *LocString(0x4f7b7U).GetText();
+          CCCreatureStats *stats = creature->stats.Get();
+          *mouseOverDescription.GetValueAddress() =
+              label + L" " +
+              ECBase::ECString(static_cast<long>(creature->GetLevel()), 0) +
+              L" " + stats->GetStringAttr_0x7C();
+          mouseOverDescription.NotifyObservers();
+        }
+      }
+    }
+    for (unsigned i = 0; i < entries.InlineSize(); ++i)
+      GetStageEntry(entries, i).Update(dt);
+    UpdateCamera(dt);
+    scratchWaypoint->SetPosition(&cameraRig->finalPosition, false);
+    g_lodManager.Update(dt);
+    VfxManager::Get()->Update(dt, false);
+    UpdateInputContext();
+    CCModule *module = g_clientExoApp->GetModule();
+    module->overrideArea->Update(dt);
+  }
 }
 
-// Orders the stage marks (std::_Sort 0x0076AD50, the functor passed by value; its compare is not in this unit).
+// Orders the stage marks (std::_Sort 0x0076AD50, the functor passed by value;
+// its compare is not in this unit).
 struct Pred {
-    bool operator()(CCWayPoint* a, CCWayPoint* b) const;
+  bool operator()(CCWayPoint *a, CCWayPoint *b) const;
 };
 
-static __forceinline void SortStageMarks(ECBase::ECDynArray<CCWayPoint*>& marks, Pred pred)
-{
-    CCWayPoint** first;
-    CCWayPoint** last = std::_Checked_base(marks.end());
-    first = std::_Checked_base(marks.begin());
-    std::_Sort(first, last, last - first, pred);
+static __forceinline void
+SortStageMarks(ECBase::ECDynArray<CCWayPoint *> &marks, Pred pred) {
+  CCWayPoint **first;
+  CCWayPoint **last = std::_Checked_base(marks.end());
+  first = std::_Checked_base(marks.begin());
+  std::_Sort(first, last, last - first, pred);
 }
 
-static __forceinline SharedCharacterStage* StageArea()
-{
-    return static_cast<SharedCharacterStage*>(g_clientExoApp->GetModule()->overrideArea);
+static __forceinline SharedCharacterStage *StageArea() {
+  return static_cast<SharedCharacterStage *>(
+      g_clientExoApp->GetModule()->overrideArea);
 }
 
 // FUNCTION: 0x0076CC90
-void GameModePartyPicker::GatherStageMarks()
-{
-    for (unsigned int i = 0; i < StageArea()->GetObjectList().size(); ++i) {
-        CCWayPoint* mark;
-        CCWayPoint* found;
-        mark = found = *StageArea()->GetObjectList().GetOrDefault(i);
-        if (found != 0) {
-            const ECBase::ECString* source = &found->tagText;
-            ECBase::ECString tag = *source;
-            if (tag.EqualsNoCase(L"char_tall", 9)) {
-                if (v104.IndexOf(mark) == -1)
-                    v104.push_back(mark);
-            } else if (tag.EqualsNoCase(L"char_med", 8)) {
-                if (v0f4.IndexOf(mark) == -1)
-                    v0f4.push_back(mark);
-            } else if (tag.EqualsNoCase(L"char_short", 10)) {
-                v0e4.FindOrAppend(mark);
-            } else if (tag.EqualsNoCase(L"char_", 5)) {
-                v114.FindOrAppend(mark);
-            }
-        }
+void GameModePartyPicker::GatherStageMarks() {
+  for (unsigned int i = 0; i < StageArea()->GetObjectList().size(); ++i) {
+    CCWayPoint *mark;
+    CCWayPoint *found;
+    mark = found = *StageArea()->GetObjectList().GetOrDefault(i);
+    if (found != 0) {
+      const ECBase::ECString *source = &found->tagText;
+      ECBase::ECString tag = *source;
+      if (tag.EqualsNoCase(L"char_tall", 9)) {
+        if (v104.IndexOf(mark) == -1)
+          v104.push_back(mark);
+      } else if (tag.EqualsNoCase(L"char_med", 8)) {
+        if (v0f4.IndexOf(mark) == -1)
+          v0f4.push_back(mark);
+      } else if (tag.EqualsNoCase(L"char_short", 10)) {
+        v0e4.FindOrAppend(mark);
+      } else if (tag.EqualsNoCase(L"char_", 5)) {
+        v114.FindOrAppend(mark);
+      }
     }
-    SortStageMarks(v0e4, Pred());
-    SortStageMarks(v0f4, Pred());
-    SortStageMarks(v104, Pred());
+  }
+  SortStageMarks(v0e4, Pred());
+  SortStageMarks(v0f4, Pred());
+  SortStageMarks(v104, Pred());
 }

@@ -2,10 +2,12 @@
 
 #include "EC/Cutscene/Actor/Action.h"
 
-namespace EC { namespace Cutscene {
+namespace EC {
+namespace Cutscene {
 class Actor::ActionCameraFOV : public Actor::Action {
 public:
-    ActionCameraFOV(void* gffStruct, void* actor);
-    virtual void Update(float dt, float tLocal);
+  ActionCameraFOV(void *gffStruct, void *actor);
+  virtual void Update(float dt, float tLocal);
 };
-} }
+} // namespace Cutscene
+} // namespace EC

@@ -4,11 +4,11 @@
 namespace GUI {
 class HideJournalGUIMessage : public Messages::Message {
 public:
-    static Messages::Message* Create();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void* GetName();
-    static Messages::ClassInfo s_classInfo;
+  static Messages::Message *Create();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void *GetName();
+  static Messages::ClassInfo s_classInfo;
 };
-}
+} // namespace GUI

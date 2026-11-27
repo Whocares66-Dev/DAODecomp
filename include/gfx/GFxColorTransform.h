@@ -13,57 +13,63 @@ class GASValue;
 
 typedef GRenderer::Cxform GASColorTransform;
 
-enum GFxColorTransform_Property
-{
-    GFxColorTransform_RedMultiplier,
-    GFxColorTransform_GreenMultiplier,
-    GFxColorTransform_BlueMultiplier,
-    GFxColorTransform_AlphaMultiplier,
-    GFxColorTransform_RedOffset,
-    GFxColorTransform_GreenOffset,
-    GFxColorTransform_BlueOffset,
-    GFxColorTransform_AlphaOffset,
-    GFxColorTransform_NumProperties
+enum GFxColorTransform_Property {
+  GFxColorTransform_RedMultiplier,
+  GFxColorTransform_GreenMultiplier,
+  GFxColorTransform_BlueMultiplier,
+  GFxColorTransform_AlphaMultiplier,
+  GFxColorTransform_RedOffset,
+  GFxColorTransform_GreenOffset,
+  GFxColorTransform_BlueOffset,
+  GFxColorTransform_AlphaOffset,
+  GFxColorTransform_NumProperties
 };
 
-class GASColorTransformObject : public GASObject
-{
-    GASColorTransform ColorTransform;
-    friend class GASColorTransformProto;
-    protected:
-    GASColorTransformObject(GASStringContext *scArg = 0) { GUNUSED(scArg); }
-    public:
-    GASColorTransformObject(GASEnvironment* penv);
+class GASColorTransformObject : public GASObject {
+  GASColorTransform ColorTransform;
+  friend class GASColorTransformProto;
 
-    virtual ObjectType GetObjectType() const { return Object_ColorTransform; }
+protected:
+  GASColorTransformObject(GASStringContext *scArg = 0) { GUNUSED(scArg); }
 
-    GASColorTransform* GetColorTransform() { return &ColorTransform; }
-    void SetColorTransform(const GASColorTransform &ctArg)
-    {
-        ColorTransform = ctArg;
-    }
+public:
+  GASColorTransformObject(GASEnvironment *penv);
 
-    void GetProperties(GASStringContext *psc, GASValue params[GFxColorTransform_NumProperties]);
-    void SetProperties(GASStringContext *psc, const GASValue params[GFxColorTransform_NumProperties]);
+  virtual ObjectType GetObjectType() const { return Object_ColorTransform; }
 
-    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue* val);
-    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags& flags = GASPropFlags());
+  GASColorTransform *GetColorTransform() { return &ColorTransform; }
+  void SetColorTransform(const GASColorTransform &ctArg) {
+    ColorTransform = ctArg;
+  }
+
+  void GetProperties(GASStringContext *psc,
+                     GASValue params[GFxColorTransform_NumProperties]);
+  void SetProperties(GASStringContext *psc,
+                     const GASValue params[GFxColorTransform_NumProperties]);
+
+  virtual bool GetMember(GASEnvironment *penv, const GASString &name,
+                         GASValue *val);
+  virtual bool SetMember(GASEnvironment *penv, const GASString &name,
+                         const GASValue &val,
+                         const GASPropFlags &flags = GASPropFlags());
 };
 
-class GASColorTransformProto : public GASPrototype<GASColorTransformObject>
-{
-    public:
-    GASColorTransformProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor);
+class GASColorTransformProto : public GASPrototype<GASColorTransformObject> {
+public:
+  GASColorTransformProto(GASStringContext *psc, GASObject *prototype,
+                         const GASFunctionRef &constructor);
 
-    static void GlobalCtor(const GASFnCall& fn);
+  static void GlobalCtor(const GASFnCall &fn);
 
-    static const GASNameFunction FunctionTable[];
+  static const GASNameFunction FunctionTable[];
 
-    static void Concat(const GASFnCall& fn);
-    static void ToString(const GASFnCall& fn);
+  static void Concat(const GASFnCall &fn);
+  static void ToString(const GASFnCall &fn);
 };
 
-void GFxObject_GetColorTransformProperties(GASEnvironment *penv, GASObject *pobj, GASValue params[GFxColorTransform_NumProperties]);
+void GFxObject_GetColorTransformProperties(
+    GASEnvironment *penv, GASObject *pobj,
+    GASValue params[GFxColorTransform_NumProperties]);
 
 #endif
 #endif

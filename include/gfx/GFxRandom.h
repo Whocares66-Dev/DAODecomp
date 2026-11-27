@@ -5,32 +5,26 @@
 
 class GFxRandom;
 
-class GFxRandom
-{
-    public:
+class GFxRandom {
+public:
+  static UInt32 GSTDCALL NextRandom();
+  static void GSTDCALL SeedRandom(UInt32 seed);
+  static Float GSTDCALL GetUnitFloat();
 
-    static UInt32 GSTDCALL NextRandom();
-    static void GSTDCALL SeedRandom(UInt32 seed);
-    static Float GSTDCALL GetUnitFloat();
+  enum RandomConstants { Random_SeedCount = 8 };
 
-    enum RandomConstants {
-        Random_SeedCount = 8
-    };
+  class Generator {
+  public:
+    UInt32 Q[Random_SeedCount];
+    UInt32 C;
+    UInt32 I;
 
-    class Generator
-    {
-        public:
-        UInt32 Q[Random_SeedCount];
-        UInt32 C;
-        UInt32 I;
-
-        public:
-        Generator();
-        void SeedRandom(UInt32 seed);
-        UInt32 NextRandom();
-        Float GetUnitFloat();
-    };
-
+  public:
+    Generator();
+    void SeedRandom(UInt32 seed);
+    UInt32 NextRandom();
+    Float GetUnitFloat();
+  };
 };
 
 #endif

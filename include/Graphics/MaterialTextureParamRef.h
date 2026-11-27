@@ -5,16 +5,16 @@ namespace Graphics {
 
 class MaterialTextureParamRef : public MaterialTextureParam {
 public:
-    MaterialTextureParamRef(unsigned short stage, void* name, void* samplerName)
-        : MaterialTextureParam(stage, *static_cast<const ECBase::ECString*>(name),
-                               *static_cast<const ECBase::PoolCharString*>(samplerName), 0)
-    {
-        unk48 = 0;
-    }
-    virtual void GetMemoryFootprint(int* own, int* children);
-    virtual int vf18();
-    virtual void vf1C();
-    static void* Create(void* name, void* samplerName, unsigned short stage);
-    unsigned int unk48;
+  MaterialTextureParamRef(unsigned short stage, void *name, void *samplerName)
+      : MaterialTextureParam(
+            stage, *static_cast<const ECBase::ECString *>(name),
+            *static_cast<const ECBase::PoolCharString *>(samplerName), 0) {
+    unk48 = 0;
+  }
+  virtual void GetMemoryFootprint(int *own, int *children);
+  virtual int vf18();
+  virtual void vf1C();
+  static void *Create(void *name, void *samplerName, unsigned short stage);
+  unsigned int unk48;
 };
-}
+} // namespace Graphics

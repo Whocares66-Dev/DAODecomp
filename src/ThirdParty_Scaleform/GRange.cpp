@@ -2,7 +2,8 @@
 
 #include "gfx/GRange.h"
 
-bool (GRange::*EmitRangeIntersection)(const GRange&) const = &GRange::Intersects;
+bool (GRange::*EmitRangeIntersection)(const GRange &) const =
+    &GRange::Intersects;
 int (GRange::*EmitRangeComparison)(SPInt) const = &GRange::CompareTo;
 
 // FUNCTION: 0x0091FAE0 GRange::Intersects

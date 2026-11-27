@@ -1,15 +1,15 @@
 #include "Physics/SphericalJoint.h"
 
-void __cdecl operator delete(void*);
+void __cdecl operator delete(void *);
 
-// From src/Physics/0x00832140_Physics_SphericalJoint_scalardeletingdestructor.cpp
+// From
+// src/Physics/0x00832140_Physics_SphericalJoint_scalardeletingdestructor.cpp
 namespace Physics {
 // FUNCTION: 0x00832140
-SphericalJoint* SphericalJoint::ScalarDelete(unsigned char flags)
-{
-    this->SphericalJoint::~SphericalJoint();
-    if (flags & 1)
-        operator delete(this);
-    return this;
+SphericalJoint *SphericalJoint::ScalarDelete(unsigned char flags) {
+  this->SphericalJoint::~SphericalJoint();
+  if (flags & 1)
+    operator delete(this);
+  return this;
 }
-}
+} // namespace Physics

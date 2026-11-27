@@ -2,42 +2,67 @@
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
 namespace Gff4 {
-struct Z { int v; Z() : v(0) {} };
-struct FieldType {
-    union { unsigned int value; struct { unsigned int lo : 16; unsigned int rest : 16; }; };
-    FieldType() : value(0) {}
-    FieldType(unsigned int v) : value(v) {}
-    FieldType(const FieldType& t) : value(t.value) {}
-    bool Flag() const { return ((value >> 0x1d) & 1) != 0; }
+struct Z {
+  int v;
+  Z() : v(0) {}
 };
-struct FieldEntry { int a; int b; int c; };
-}
-// out of line in the exe (Template::AddField 0x004860F0 calls 0x00891840, folded with the 12-byte vector's)
-template<> void std::vector<Gff4::Field>::push_back(const Gff4::Field& value);
+struct FieldType {
+  union {
+    unsigned int value;
+    struct {
+      unsigned int lo : 16;
+      unsigned int rest : 16;
+    };
+  };
+  FieldType() : value(0) {}
+  FieldType(unsigned int v) : value(v) {}
+  FieldType(const FieldType &t) : value(t.value) {}
+  bool Flag() const { return ((value >> 0x1d) & 1) != 0; }
+};
+struct FieldEntry {
+  int a;
+  int b;
+  int c;
+};
+} // namespace Gff4
+// out of line in the exe (Template::AddField 0x004860F0 calls 0x00891840,
+// folded with the 12-byte vector's)
+template <> void std::vector<Gff4::Field>::push_back(const Gff4::Field &value);
 namespace Gff4 {
 class Template;
 struct View {
-    int z0; int z1; const Template* owner; const FieldEntry* field;
-    View(const Template* o, const FieldEntry* f) : owner(o), field(f) { z0 = 0; z1 = 0; }
+  int z0;
+  int z1;
+  const Template *owner;
+  const FieldEntry *field;
+  View(const Template *o, const FieldEntry *f) : owner(o), field(f) {
+    z0 = 0;
+    z1 = 0;
+  }
 };
-// the template's fixed words, value-initialised (zeroed) by Template's constructor
+// the template's fixed words, value-initialised (zeroed) by Template's
+// constructor
 struct TemplateHeader {
-    unsigned int templateId;
-    unsigned int fieldCount;
-    int unk8;
-    unsigned int unkC;
+  unsigned int templateId;
+  unsigned int fieldCount;
+  int unk8;
+  unsigned int unkC;
 };
 class Template : public TemplateHeader {
 public:
-    // inline in the exe (e.g. AIMaster::DefineSaveStruct 0x0064B4D0): the four header words zeroed, the field array
-    // built through ECDynArray's count constructor 0x008676D0, then the id stored
-    Template() : TemplateHeader(), fields(0) {}  // the default element (ECDynArray<Template>(n) 0x004DECD0)
-    Template(unsigned int id) : TemplateHeader(), fields(0) { templateId = id; }
-    void AddField(unsigned int id, FieldType typeWord);
-    View GetView() const;
-    void AddField(unsigned int id, FieldType type, int offset);  // 0x004DC150
-    // the template's fields, each {label, type word, offset} (Template::AddField 0x004860F0 pushes {id, type, 0},
-    // 0x004DC150 {id, type, offset}; the count constructor 0x008676D0 resizes with a zeroed element)
-    ECBase::ECDynArray<Field> fields;
+  // inline in the exe (e.g. AIMaster::DefineSaveStruct 0x0064B4D0): the four
+  // header words zeroed, the field array built through ECDynArray's count
+  // constructor 0x008676D0, then the id stored
+  Template()
+      : TemplateHeader(), fields(0) {
+  } // the default element (ECDynArray<Template>(n) 0x004DECD0)
+  Template(unsigned int id) : TemplateHeader(), fields(0) { templateId = id; }
+  void AddField(unsigned int id, FieldType typeWord);
+  View GetView() const;
+  void AddField(unsigned int id, FieldType type, int offset); // 0x004DC150
+  // the template's fields, each {label, type word, offset} (Template::AddField
+  // 0x004860F0 pushes {id, type, 0}, 0x004DC150 {id, type, offset}; the count
+  // constructor 0x008676D0 resizes with a zeroed element)
+  ECBase::ECDynArray<Field> fields;
 };
-}
+} // namespace Gff4

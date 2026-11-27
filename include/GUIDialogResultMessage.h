@@ -3,16 +3,18 @@
 #include <xstring>
 class GUIDialogResultMessage : public Messages::Message {
 public:
-    GUIDialogResultMessage();
-    GUIDialogResultMessage(const GUIDialogResultMessage& other);
-    static Messages::ClassInfo s_classInfo;
-    struct GetType { static unsigned int s_guard; };
-    virtual void* GetName();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    virtual void Read(void* stream);
-    static void* Create();
-    int unk4;
-    std::wstring text;
+  GUIDialogResultMessage();
+  GUIDialogResultMessage(const GUIDialogResultMessage &other);
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream);
+  static void *Create();
+  int unk4;
+  std::wstring text;
 };

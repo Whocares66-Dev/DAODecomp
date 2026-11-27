@@ -5,24 +5,26 @@
 
 class GameModeLoadingData : public GameModeData {
 public:
-    virtual ~GameModeLoadingData();
-    virtual int vf14();
-    void InitDefaults();
-    GameModeLoadingData(int kind, unsigned char flag, void* name);
-    GameModeLoadingData(int kind, void* request);
-    GameModeLoadingData(int kind, int a, int b, void* name, void* desc);
-    // Loading-specific fields; the shared GameModeData base is only a vptr.
-    union {
-        int baseData[2];
-        struct { int kind4; unsigned char flag8; char pad9[3]; };
+  virtual ~GameModeLoadingData();
+  virtual int vf14();
+  void InitDefaults();
+  GameModeLoadingData(int kind, unsigned char flag, void *name);
+  GameModeLoadingData(int kind, void *request);
+  GameModeLoadingData(int kind, int a, int b, void *name, void *desc);
+  // Loading-specific fields; the shared GameModeData base is only a vptr.
+  union {
+    int baseData[2];
+    struct {
+      int kind4;
+      unsigned char flag8;
+      char pad9[3];
     };
-    std::wstring moduleName;
-    int pad28[2];
-    ArrivalPoint arrivalPoint;
-    int saveSlot;
-    int saveKind;
-    std::wstring copyToPath;
-    std::wstring saveName;
+  };
+  std::wstring moduleName;
+  int pad28[2];
+  ArrivalPoint arrivalPoint;
+  int saveSlot;
+  int saveKind;
+  std::wstring copyToPath;
+  std::wstring saveName;
 };
-
-

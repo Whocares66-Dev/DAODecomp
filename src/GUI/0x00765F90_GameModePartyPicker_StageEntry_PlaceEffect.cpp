@@ -3,54 +3,50 @@
 #include "SmartData/Attribute.h"
 // Candidate for 0x00765F90 GameModePartyPicker::StageEntry::PlaceEffect.
 
-
-
-
 #include "Stub.h"
-
 
 class PlaceArgs {
 public:
-    int vfx;
-    int value;
-    float scale;
-    int extra;
-    PlaceArgs() : value(-1), scale(1.0f), extra(0) {}
-    ~PlaceArgs() { reinterpret_cast<Stub*>(this)->FreeBuffer_0xC(); }
+  int vfx;
+  int value;
+  float scale;
+  int extra;
+  PlaceArgs() : value(-1), scale(1.0f), extra(0) {}
+  ~PlaceArgs() { reinterpret_cast<Stub *>(this)->FreeBuffer_0xC(); }
 };
 
 namespace GameModePartyPicker {
 class StageEntry {
 public:
-    unsigned int creature;
-    CCCreature* clone;
-    int state;
-    int sortKey;
-    bool isLeader;
-    int addAnimation;
-    int removeAnimation;
-    int addSound;
-    int removeSound;
-    int slot;
-    int stature;
-    int vfx;
-    int vfxHandle;
+  unsigned int creature;
+  CCCreature *clone;
+  int state;
+  int sortKey;
+  bool isLeader;
+  int addAnimation;
+  int removeAnimation;
+  int addSound;
+  int removeSound;
+  int slot;
+  int stature;
+  int vfx;
+  int vfxHandle;
 
-    void PlaceEffect();
+  void PlaceEffect();
 };
-}
+} // namespace GameModePartyPicker
 
 using GameModePartyPicker::StageEntry;
 
 // FUNCTION: 0x00765F90
-void StageEntry::PlaceEffect()
-{
-    if (vfxHandle == -1) {
-        if (vfx != 0) {
-            PlaceArgs a;
-            a.vfx = vfx;
-            a.value = clone->CGameObject_data.Get();
-            vfxHandle = VfxManager::Get()->Place((VisualEffectParams *)(&a), -1, 1, 0, 0, 0);
-        }
+void StageEntry::PlaceEffect() {
+  if (vfxHandle == -1) {
+    if (vfx != 0) {
+      PlaceArgs a;
+      a.vfx = vfx;
+      a.value = clone->CGameObject_data.Get();
+      vfxHandle =
+          VfxManager::Get()->Place((VisualEffectParams *)(&a), -1, 1, 0, 0, 0);
     }
+  }
 }

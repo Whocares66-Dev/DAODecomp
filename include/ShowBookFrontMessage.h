@@ -1,20 +1,19 @@
 #pragma once
 #include "Messages/Message.h"
 
-
 class ShowBookFrontMessage : public Messages::Message {
 public:
-    ShowBookFrontMessage() {}
-    ShowBookFrontMessage(const ShowBookFrontMessage& other) : Messages::Message(other) {}
-    virtual void * GetName();
-    virtual void * GetType();
-    virtual void * Clone();
-    virtual void InitType();
-    virtual void Read(void* stream) {}
-    static void * Create();
-    static Messages::ClassInfo s_classInfo;
-    struct GetType {
-        static unsigned int s_guard;
-    };
+  ShowBookFrontMessage() {}
+  ShowBookFrontMessage(const ShowBookFrontMessage &other)
+      : Messages::Message(other) {}
+  virtual void *GetName();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  virtual void Read(void *stream) {}
+  static void *Create();
+  static Messages::ClassInfo s_classInfo;
+  struct GetType {
+    static unsigned int s_guard;
+  };
 };
-

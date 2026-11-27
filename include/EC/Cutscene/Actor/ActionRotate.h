@@ -2,10 +2,12 @@
 
 #include "EC/Cutscene/Actor/Action.h"
 
-namespace EC { namespace Cutscene {
+namespace EC {
+namespace Cutscene {
 class Actor::ActionRotate : public Actor::Action {
 public:
-    ActionRotate(void* gffStruct, void* actor);
-    virtual void Update(float dt, float tLocal);
+  ActionRotate(void *gffStruct, void *actor);
+  virtual void Update(float dt, float tLocal);
 };
-} }
+} // namespace Cutscene
+} // namespace EC

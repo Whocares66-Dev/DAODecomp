@@ -4,17 +4,18 @@
 
 class GUICursorScrollDownMessage : public Messages::GameMessage {
 public:
-    GUICursorScrollDownMessage() {}
-    virtual void* GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void* GetType();
-    virtual void* Clone();
-    virtual void InitType();
-    static Messages::ClassInfo s_classInfo;
-    static void* Create();
-    struct GetType { static unsigned int s_guard; };
+  GUICursorScrollDownMessage() {}
+  virtual void *GetName();
+  virtual void vf1C();
+  virtual void vf20();
+  virtual void vf24();
+  virtual void vf28();
+  virtual void *GetType();
+  virtual void *Clone();
+  virtual void InitType();
+  static Messages::ClassInfo s_classInfo;
+  static void *Create();
+  struct GetType {
+    static unsigned int s_guard;
+  };
 };
-

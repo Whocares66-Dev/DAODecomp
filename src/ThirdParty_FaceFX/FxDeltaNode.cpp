@@ -5,74 +5,67 @@
 namespace OC3Ent {
 namespace Face {
 
-extern FxClass* DAT_00C4BDB0;
-FxClass* CreateFxFaceGraphNodeClass();
+extern FxClass *DAT_00C4BDB0;
+FxClass *CreateFxFaceGraphNodeClass();
 
-extern FxClass* DAT_00C4BDD0;
-FxClass* CreateFxDeltaNodeClass();
+extern FxClass *DAT_00C4BDD0;
+FxClass *CreateFxDeltaNodeClass();
 
 // FUNCTION: 0x00A179A0
-FxFaceGraphNode* FxDeltaNode::Clone()
-{
-    FxFaceGraphNode* node = new FxDeltaNode;
-    vfunction6(node);
-    return node;
+FxFaceGraphNode *FxDeltaNode::Clone() {
+  FxFaceGraphNode *node = new FxDeltaNode;
+  vfunction6(node);
+  return node;
 }
 
 // FUNCTION: 0x00A17A20
-void FxDeltaNode::Serialize(FxArchive& arc)
-{
-    FxFaceGraphNode::Serialize(arc);
-    arc.FUN_00A0F520("FxDeltaNode", 0, 0);
+void FxDeltaNode::Serialize(FxArchive &arc) {
+  FxFaceGraphNode::Serialize(arc);
+  arc.FUN_00A0F520("FxDeltaNode", 0, 0);
 }
 
 // FUNCTION: 0x00A17A40
-FxObject* FxDeltaNode::Create()
-{
-    return new FxDeltaNode;
-}
+FxObject *FxDeltaNode::Create() { return new FxDeltaNode; }
 
 // FUNCTION: 0x00A17AA0
-FxClass* CreateFxDeltaNodeClass()
-{
-    return new FxClass("FxDeltaNode", 0,
-        DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = CreateFxFaceGraphNodeClass()),
-        sizeof(FxDeltaNode), FxDeltaNode::Create);
+FxClass *CreateFxDeltaNodeClass() {
+  return new FxClass("FxDeltaNode", 0,
+                     DAT_00C4BDB0
+                         ? DAT_00C4BDB0
+                         : (DAT_00C4BDB0 = CreateFxFaceGraphNodeClass()),
+                     sizeof(FxDeltaNode), FxDeltaNode::Create);
 }
 
 // FUNCTION: 0x00A17B60
-bool FxDeltaNode::vf18(const FxFaceGraphNodeLink& link)
-{
-    if (links.count == 0) {
-        FxFaceGraphNode::vf18(link);
-        FxFaceGraphNode* input = links.data->unkC;
-        if (input) {
-            float range = input->unk14 - input->unk10;
-            FUN_00A13E50(range);
-            FUN_00A13E40(-range);
-        }
-        return true;
+bool FxDeltaNode::vf18(const FxFaceGraphNodeLink &link) {
+  if (links.count == 0) {
+    FxFaceGraphNode::vf18(link);
+    FxFaceGraphNode *input = links.data->unkC;
+    if (input) {
+      float range = input->unk14 - input->unk10;
+      FUN_00A13E50(range);
+      FUN_00A13E40(-range);
     }
-    return false;
+    return true;
+  }
+  return false;
 }
 
 // FUNCTION: 0x00A17BC0
-FxClass* FxDeltaNode::vf00()
-{
-    FxClass* type = DAT_00C4BDD0;
-    if (!type)
-        DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
-    return type;
+FxClass *FxDeltaNode::vf00() {
+  FxClass *type = DAT_00C4BDD0;
+  if (!type)
+    DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
+  return type;
 }
 
 // FUNCTION: 0x00A17BE0
-void FxDeltaNode::vf04()
-{
-    FxClass* type = DAT_00C4BDD0;
-    if (!type)
-        DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
-    type->GetCurrentVersion();
+void FxDeltaNode::vf04() {
+  FxClass *type = DAT_00C4BDD0;
+  if (!type)
+    DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
+  type->GetCurrentVersion();
 }
 
-}
-}
+} // namespace Face
+} // namespace OC3Ent

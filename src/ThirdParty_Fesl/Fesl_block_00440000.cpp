@@ -4,370 +4,460 @@
 
 void __stdcall FUN_00437C20(int);
 
-extern int DAT_00AE1A8C, DAT_00AE199C, DAT_00AE57B0, DAT_00AE57A8, DAT_00AE5774, DAT_00AE570C, DAT_00AE5760, DAT_00AE5720, DAT_00AE52EC;
-char* __fastcall FUN_0041CCB0(char*) throw();
-class FeslObject { public: void FUN_0041E2D0(int) throw(); void FUN_004362B0(int) throw(); };
+extern int DAT_00AE1A8C, DAT_00AE199C, DAT_00AE57B0, DAT_00AE57A8, DAT_00AE5774,
+    DAT_00AE570C, DAT_00AE5760, DAT_00AE5720, DAT_00AE52EC;
+char *__fastcall FUN_0041CCB0(char *) throw();
+class FeslObject {
+public:
+  void FUN_0041E2D0(int) throw();
+  void FUN_004362B0(int) throw();
+};
 class Fesl_Buffer {
 public:
-    int unk0[0x34 / 4];
-    Fesl_Buffer* Reset() throw();
+  int unk0[0x34 / 4];
+  Fesl_Buffer *Reset() throw();
 };
 extern FeslObject *DAT_00C1D9E4, *DAT_00C1DA20;
-namespace Physics { class MemoryReadStream { public: void vfunction8(const char*) throw(); }; }
-class Stub { public: void NoOp_4(const char*) throw(); };
-struct Node {
-    Node *next, *prev;
-    Physics::MemoryReadStream alloc;
-    __forceinline void init() {
-        next = 0;
-        _ReadWriteBarrier();
-        prev = 0;
-        alloc.vfunction8("EASTL list");
-        next = this;
-        prev = this;
-    }
+namespace Physics {
+class MemoryReadStream {
+public:
+  void vfunction8(const char *) throw();
 };
-__forceinline void initList(Node* n, int** table) {
-    *table = &DAT_00AE570C;
+} // namespace Physics
+class Stub {
+public:
+  void NoOp_4(const char *) throw();
+};
+struct Node {
+  Node *next, *prev;
+  Physics::MemoryReadStream alloc;
+  __forceinline void init() {
+    next = 0;
     _ReadWriteBarrier();
-    n->init();
+    prev = 0;
+    alloc.vfunction8("EASTL list");
+    next = this;
+    prev = this;
+  }
+};
+__forceinline void initList(Node *n, int **table) {
+  *table = &DAT_00AE570C;
+  _ReadWriteBarrier();
+  n->init();
 }
 
-void operator delete(void*);
-namespace FESL { void Free(void*,int); }
+void operator delete(void *);
+namespace FESL {
+void Free(void *, int);
+}
 // Stand-in interface types identified only by their observed vtables.
 // Source class names are unknown; these labels are not name proposals.
 namespace FeslInterfaces {
 class Table00AE1A8C {
 public:
- Table00AE1A8C() {}
- virtual ~Table00AE1A8C() throw() {}
- virtual void vf04(int)=0;
+  Table00AE1A8C() {}
+  virtual ~Table00AE1A8C() throw() {}
+  virtual void vf04(int) = 0;
 };
 class Table00AE199C {
 public:
- Table00AE199C() {}
- virtual ~Table00AE199C() throw() {}
- virtual void vf04()=0;
- virtual void vf08(int)=0;
- virtual void vf0C()=0;
- virtual void vf10()=0;
- virtual void vf14()=0;
- virtual void vf18()=0;
- virtual void vf1C()=0;
- virtual void vf20(int)=0;
- virtual void vf24()=0;
- virtual void vf28()=0;
- virtual void vf2C()=0;
- virtual void vf30()=0;
+  Table00AE199C() {}
+  virtual ~Table00AE199C() throw() {}
+  virtual void vf04() = 0;
+  virtual void vf08(int) = 0;
+  virtual void vf0C() = 0;
+  virtual void vf10() = 0;
+  virtual void vf14() = 0;
+  virtual void vf18() = 0;
+  virtual void vf1C() = 0;
+  virtual void vf20(int) = 0;
+  virtual void vf24() = 0;
+  virtual void vf28() = 0;
+  virtual void vf2C() = 0;
+  virtual void vf30() = 0;
 };
-}
-class __declspec(novtable) Table00AE57B0 { public: virtual ~Table00AE57B0() throw() {} };
-class FeslObjectCtor : public Table00AE57B0, public FeslInterfaces::Table00AE1A8C, public FeslInterfaces::Table00AE199C { public:
-    int unkC;
-    char area10[0x28];
-    int unk38, unk3C, unk40, unk44, unk48, unk4C;
-    int* unk50;
-    Node n54;
-    int* unk60;
-    Node n64;
-    int* unk70;
-    Node n74;
-    int* unk80;
-    Node n84;
-    int* unk90;
-    Node n94;
-    int* unkA0;
-    Fesl_Buffer bufferA4;
-    int unkD8, unkDC, unkE0, unkE4, unkE8;
-    Physics::MemoryReadStream allocEC;
-    int unkF0;
-    Node nF4, n100;
+} // namespace FeslInterfaces
+class __declspec(novtable) Table00AE57B0 {
+public:
+  virtual ~Table00AE57B0() throw() {}
+};
+class FeslObjectCtor : public Table00AE57B0,
+                       public FeslInterfaces::Table00AE1A8C,
+                       public FeslInterfaces::Table00AE199C {
+public:
+  int unkC;
+  char area10[0x28];
+  int unk38, unk3C, unk40, unk44, unk48, unk4C;
+  int *unk50;
+  Node n54;
+  int *unk60;
+  Node n64;
+  int *unk70;
+  Node n74;
+  int *unk80;
+  Node n84;
+  int *unk90;
+  Node n94;
+  int *unkA0;
+  Fesl_Buffer bufferA4;
+  int unkD8, unkDC, unkE0, unkE4, unkE8;
+  Physics::MemoryReadStream allocEC;
+  int unkF0;
+  Node nF4, n100;
 
- FeslObjectCtor(int);
- virtual ~FeslObjectCtor() throw();
- virtual void vf04(int);
- virtual void vf04();
- virtual void vf08(int);
- virtual void vf0C();
- virtual void vf10();
- virtual void vf14();
- virtual void vf18();
- virtual void vf1C();
- virtual void vf20(int);
- virtual void vf24();
- virtual void vf28();
- virtual void vf2C();
- virtual void vf30();
- static void operator delete(void* p, unsigned n) { FESL::Free(p,n); }
-
+  FeslObjectCtor(int);
+  virtual ~FeslObjectCtor() throw();
+  virtual void vf04(int);
+  virtual void vf04();
+  virtual void vf08(int);
+  virtual void vf0C();
+  virtual void vf10();
+  virtual void vf14();
+  virtual void vf18();
+  virtual void vf1C();
+  virtual void vf20(int);
+  virtual void vf24();
+  virtual void vf28();
+  virtual void vf2C();
+  virtual void vf30();
+  static void operator delete(void *p, unsigned n) { FESL::Free(p, n); }
 };
 // Initializes the object, its lists, buffer, and registrations.
 
-struct FeslOwner { int pad0[41]; int* first; int* last; void FUN_00440240(int value); };
+struct FeslOwner {
+  int pad0[41];
+  int *first;
+  int *last;
+  void FUN_00440240(int value);
+};
 
 typedef struct {
- void* FUN_0041CE80(unsigned, int);
- void FUN_0041CEC0(void*, int);
- int unk0;
- int *unk4;
- __forceinline void release(int* p, int* end) { if (p != unk4) FUN_0041CEC0(p,(end-p)*4); }
+  void *FUN_0041CE80(unsigned, int);
+  void FUN_0041CEC0(void *, int);
+  int unk0;
+  int *unk4;
+  __forceinline void release(int *p, int *end) {
+    if (p != unk4)
+      FUN_0041CEC0(p, (end - p) * 4);
+  }
 } FeslAllocator;
-struct FeslArray { int *first, *last, *end; FeslAllocator allocator; };
-__forceinline void backward(int* first, int* last, int* dest) {
- int bytes = (char*)last-(char*)first;
- memmove(dest-(last-first),first,bytes);
+struct FeslArray {
+  int *first, *last, *end;
+  FeslAllocator allocator;
+};
+__forceinline void backward(int *first, int *last, int *dest) {
+  int bytes = (char *)last - (char *)first;
+  memmove(dest - (last - first), first, bytes);
 }
 // Inserts an element into a growable array.
 
 namespace Fesl {
 struct FeslDate {
-    void FeslDate_Constructor_or_Destructor();
-    FeslDate* next;
-    FeslDate* prev;
+  void FeslDate_Constructor_or_Destructor();
+  FeslDate *next;
+  FeslDate *prev;
 };
-}
+} // namespace Fesl
 struct FeslContainer {
-    int pad[33];
-    Fesl::FeslDate date;
-    void Init();
+  int pad[33];
+  Fesl::FeslDate date;
+  void Init();
 };
 
 struct FeslGlobal {
-    int pad[0x110 / 4];
-    int FUN_00440070(int);
+  int pad[0x110 / 4];
+  int FUN_00440070(int);
 };
-void* FUN_0041E210(unsigned);
+void *FUN_0041E210(unsigned);
 
 namespace FESL {
 class FUN_00440880_Class {
 public:
-    void Destroy();
-    FUN_00440880_Class* Release(unsigned char flags);
+  void Destroy();
+  FUN_00440880_Class *Release(unsigned char flags);
 };
-void Free(void* p, int size);
-}
+void Free(void *p, int size);
+} // namespace FESL
 
-class PhysicsMemoryReadStream { public: int unk0; void vfunction8(const char* data); };
-class BufferTail { public: void FUN_00440760(const char* data); };
+class PhysicsMemoryReadStream {
+public:
+  int unk0;
+  void vfunction8(const char *data);
+};
+class BufferTail {
+public:
+  void FUN_00440760(const char *data);
+};
 class FeslBuffer {
 public:
-    int unk0, unk4, unk8;
-    PhysicsMemoryReadStream stream;
-    BufferTail tail;
-    FeslBuffer* FUN_00433270(const char* first, const char* last);
-    FeslBuffer* FUN_00440910(const char** data);
+  int unk0, unk4, unk8;
+  PhysicsMemoryReadStream stream;
+  BufferTail tail;
+  FeslBuffer *FUN_00433270(const char *first, const char *last);
+  FeslBuffer *FUN_00440910(const char **data);
 };
 
-struct FeslStorage { char* begin; char* end; FeslStorage* FUN_0042A250(char*, char*); };
-struct Input { int unk[16]; };
-struct Owner { int unk[15]; int unk3C; Owner* FUN_0043C190(const Input*); };
-struct Tail { int unk[4]; char unk10; Tail* FUN_0043FD80(const Tail*); };
-struct Record { FeslStorage storage; int pad08[2]; Owner owner; Tail tail; Record* FUN_00440950(const Record*); };
-// Assignment: copies storage, owner data, and trailing fields from another record.
+struct FeslStorage {
+  char *begin;
+  char *end;
+  FeslStorage *FUN_0042A250(char *, char *);
+};
+struct Input {
+  int unk[16];
+};
+struct Owner {
+  int unk[15];
+  int unk3C;
+  Owner *FUN_0043C190(const Input *);
+};
+struct Tail {
+  int unk[4];
+  char unk10;
+  Tail *FUN_0043FD80(const Tail *);
+};
+struct Record {
+  FeslStorage storage;
+  int pad08[2];
+  Owner owner;
+  Tail tail;
+  Record *FUN_00440950(const Record *);
+};
+// Assignment: copies storage, owner data, and trailing fields from another
+// record.
 
 class FeslContext {
 public:
-    void FUN_004422B0(void* node);
+  void FUN_004422B0(void *node);
 };
-class ContextAt18 { public: void __thiscall FUN_0041CEC0(void* p, int n); };
+class ContextAt18 {
+public:
+  void __thiscall FUN_0041CEC0(void *p, int n);
+};
 // Iteratively walks child links and releases each node.
 
 extern int DAT_00AE5858;
 
 struct FeslValue {
-    int vtable;
-    int unk04;
-    int unk08;
-    int unk0C;
-    int unk10;
-    int unk14;
-    FeslValue(const FeslValue& other) throw()
-        : vtable((int)&DAT_00AE5858), unk08(other.unk08), unk0C(other.unk0C), unk10(other.unk10), unk14(other.unk14) {}
-    bool FUN_004424F0(const FeslValue& other);
+  int vtable;
+  int unk04;
+  int unk08;
+  int unk0C;
+  int unk10;
+  int unk14;
+  FeslValue(const FeslValue &other) throw()
+      : vtable((int)&DAT_00AE5858), unk08(other.unk08), unk0C(other.unk0C),
+        unk10(other.unk10), unk14(other.unk14) {}
+  bool FUN_004424F0(const FeslValue &other);
 };
 
 struct FeslRBNode {
-    FeslRBNode* left;
-    FeslRBNode* right;
-    FeslRBNode* parent;
-    unsigned char color;
-    unsigned char pad[3];
-    FeslValue value;
+  FeslRBNode *left;
+  FeslRBNode *right;
+  FeslRBNode *parent;
+  unsigned char color;
+  unsigned char pad[3];
+  FeslValue value;
 };
 
 struct FeslTreeAllocator {
-    void* FUN_0041CE80(unsigned size, int flags);
+  void *FUN_0041CE80(unsigned size, int flags);
 };
 
-void __cdecl FUN_00421200(FeslRBNode* node, FeslRBNode* parent, void* head, int left);
+void __cdecl FUN_00421200(FeslRBNode *node, FeslRBNode *parent, void *head,
+                          int left);
 
 struct FeslRBIterator {
-    FeslRBNode* mpNode;
-    FeslRBIterator(FeslRBNode* n) : mpNode(n) {}
+  FeslRBNode *mpNode;
+  FeslRBIterator(FeslRBNode *n) : mpNode(n) {}
 };
 
 struct FeslRBTree {
-    int unk00;
-    FeslRBNode* head;
-    FeslRBNode* first;
-    FeslRBNode* root;
-    int unk10;
-    int count;
-    FeslTreeAllocator allocator;
-    FeslRBIterator FUN_00442370(FeslRBNode* position, FeslValue* value, bool flag);
+  int unk00;
+  FeslRBNode *head;
+  FeslRBNode *first;
+  FeslRBNode *root;
+  int unk10;
+  int count;
+  FeslTreeAllocator allocator;
+  FeslRBIterator FUN_00442370(FeslRBNode *position, FeslValue *value,
+                              bool flag);
 };
 
-// Allocates and inserts a new red-black tree node at position, returning an iterator to it.
+// Allocates and inserts a new red-black tree node at position, returning an
+// iterator to it.
 
 // From src/ThirdParty_Fesl/0x00440070_FUN_00440070.cpp
 // FUNCTION: 0x00440070
 FeslObjectCtor::FeslObjectCtor(int value) {
-    FUN_0041CCB0(area10);
-    initList(&n54, &unk50);
-    unk60 = &DAT_00AE5760;
-    n64.init();
-    unk70 = &DAT_00AE5720;
-    n74.init();
-    unk80 = &DAT_00AE570C;
-    n84.init();
-    unk90 = &DAT_00AE5720;
-    n94.init();
-    unkA0 = &DAT_00AE52EC;
-    bufferA4.Reset();
+  FUN_0041CCB0(area10);
+  initList(&n54, &unk50);
+  unk60 = &DAT_00AE5760;
+  n64.init();
+  unk70 = &DAT_00AE5720;
+  n74.init();
+  unk80 = &DAT_00AE570C;
+  n84.init();
+  unk90 = &DAT_00AE5720;
+  n94.init();
+  unkA0 = &DAT_00AE52EC;
+  bufferA4.Reset();
 
-    unkD8 = 0;
-    unkDC = 0;
-    _ReadWriteBarrier();
-    unkE0 = 0;
-    unkE4 = 0;
-    unkE8 = 0;
-    allocEC.vfunction8("EASTL vector");
-    ((Stub*)&allocEC)->NoOp_4("EASTL vector_map");
-    nF4.init();
-    n100.init();
+  unkD8 = 0;
+  unkDC = 0;
+  _ReadWriteBarrier();
+  unkE0 = 0;
+  unkE4 = 0;
+  unkE8 = 0;
+  allocEC.vfunction8("EASTL vector");
+  ((Stub *)&allocEC)->NoOp_4("EASTL vector_map");
+  nF4.init();
+  n100.init();
 
-    unk3C = value;
-    unk38 = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk4C = 0;
-    unk48 = 1;
-    DAT_00C1DA20->FUN_004362B0((int)(FeslInterfaces::Table00AE199C*)this);
-    DAT_00C1D9E4->FUN_0041E2D0((int)(FeslInterfaces::Table00AE1A8C*)this);
+  unk3C = value;
+  unk38 = 0;
+  unk40 = 0;
+  unk44 = 0;
+  unk4C = 0;
+  unk48 = 1;
+  DAT_00C1DA20->FUN_004362B0((int)(FeslInterfaces::Table00AE199C *)this);
+  DAT_00C1D9E4->FUN_0041E2D0((int)(FeslInterfaces::Table00AE1A8C *)this);
 }
 
 // From src/ThirdParty_Fesl/0x00440240_FUN_00440240.cpp
 // FUNCTION: 0x00440240
 void FeslOwner::FUN_00440240(int value) {
- int* p = first; int* end = last;
- if (p == end) return;
- do { if (*p == value) { *p = 0; return; } ++p; } while (p != end);
+  int *p = first;
+  int *end = last;
+  if (p == end)
+    return;
+  do {
+    if (*p == value) {
+      *p = 0;
+      return;
+    }
+    ++p;
+  } while (p != end);
 }
 
 // From src/ThirdParty_Fesl/0x00440270_FUN_00440270.cpp
 // FUNCTION: 0x00440270
-void FUN_00440270() {
-    FUN_00437C20(0);
-}
+void FUN_00440270() { FUN_00437C20(0); }
 
 // From src/ThirdParty_Fesl/0x00440280_FUN_00440280.cpp
 // FUNCTION: 0x00440280
-void __fastcall FUN_00440280(FeslArray* self, void*, int* pos, int* value) {
- int* last = self->last;
- if (last != self->end) {
-  int* source = value;
-  if (value >= pos && value < last) source = value+1;
-  if (last) *last = last[-1];
-  backward(pos,self->last-1,self->last);
-  *pos = *source;
-  ++self->last;
- } else {
-  int count = last-self->first;
-  int capacity; if (count != 0) capacity = count + count; else capacity = 1;
-  int* dst = capacity ? (int*)self->allocator.FUN_0041CE80(capacity*4,0) : 0;
-  int n = (char*)pos-(char*)self->first;
-  int* p = (int*)memmove(dst,self->first,n) + (n >> 2);
-  if (p) *p = *value;
-  n = (char*)self->last-(char*)pos;
-  int* finish = (int*)memmove(p+1,pos,n)+(n >> 2);
-  if (self->first) self->allocator.release(self->first,self->end);
-  self->first = dst; self->last = finish; self->end = dst+capacity;
- }
+void __fastcall FUN_00440280(FeslArray *self, void *, int *pos, int *value) {
+  int *last = self->last;
+  if (last != self->end) {
+    int *source = value;
+    if (value >= pos && value < last)
+      source = value + 1;
+    if (last)
+      *last = last[-1];
+    backward(pos, self->last - 1, self->last);
+    *pos = *source;
+    ++self->last;
+  } else {
+    int count = last - self->first;
+    int capacity;
+    if (count != 0)
+      capacity = count + count;
+    else
+      capacity = 1;
+    int *dst =
+        capacity ? (int *)self->allocator.FUN_0041CE80(capacity * 4, 0) : 0;
+    int n = (char *)pos - (char *)self->first;
+    int *p = (int *)memmove(dst, self->first, n) + (n >> 2);
+    if (p)
+      *p = *value;
+    n = (char *)self->last - (char *)pos;
+    int *finish = (int *)memmove(p + 1, pos, n) + (n >> 2);
+    if (self->first)
+      self->allocator.release(self->first, self->end);
+    self->first = dst;
+    self->last = finish;
+    self->end = dst + capacity;
+  }
 }
 
 // From src/ThirdParty_Fesl/0x00440410_FUN_00440410.cpp
 // FUNCTION: 0x00440410
 void FeslContainer::Init() {
-    Fesl::FeslDate* p = &date;
-    p->FeslDate_Constructor_or_Destructor();
-    p->next = p;
-    p->prev = p;
+  Fesl::FeslDate *p = &date;
+  p->FeslDate_Constructor_or_Destructor();
+  p->next = p;
+  p->prev = p;
 }
 
 // From src/ThirdParty_Fesl/0x004405D0_FUN_004405D0.cpp
 // FUNCTION: 0x004405D0
 int FUN_004405D0(int param) {
-    FeslGlobal* p = (FeslGlobal*)FUN_0041E210(0x110);
-    if (p != 0) return p->FUN_00440070(param);
-    return 0;
+  FeslGlobal *p = (FeslGlobal *)FUN_0041E210(0x110);
+  if (p != 0)
+    return p->FUN_00440070(param);
+  return 0;
 }
 
 // From src/ThirdParty_Fesl/0x00440880_FUN_00440880.cpp
 // FUNCTION: 0x00440880
-FESL::FUN_00440880_Class* FESL::FUN_00440880_Class::Release(unsigned char flags)
-{
-    this->Destroy();
-    if ((flags & 1) != 0)
-        FESL::Free(this, 0x110);
-    return this;
+FESL::FUN_00440880_Class *
+FESL::FUN_00440880_Class::Release(unsigned char flags) {
+  this->Destroy();
+  if ((flags & 1) != 0)
+    FESL::Free(this, 0x110);
+  return this;
 }
 
 // From src/ThirdParty_Fesl/0x00440910_FUN_00440910.cpp
 // FUNCTION: 0x00440910
-FeslBuffer* FeslBuffer::FUN_00440910(const char** data) {
-    unk0 = 0; unk4 = 0; unk8 = 0;
-    stream.vfunction8((const char*)(data + 3));
-    FUN_00433270(data[0], data[1]);
-    tail.FUN_00440760((const char*)(data + 4));
-    return this;
+FeslBuffer *FeslBuffer::FUN_00440910(const char **data) {
+  unk0 = 0;
+  unk4 = 0;
+  unk8 = 0;
+  stream.vfunction8((const char *)(data + 3));
+  FUN_00433270(data[0], data[1]);
+  tail.FUN_00440760((const char *)(data + 4));
+  return this;
 }
 
 // From src/ThirdParty_Fesl/0x00440950_FUN_00440950.cpp
 // FUNCTION: 0x00440950
-Record* Record::FUN_00440950(const Record* other) {
-    if (other != this) storage.FUN_0042A250(other->storage.begin, other->storage.end);
-    const Owner* s = &other->owner;
-    Owner* d = &owner;
-    d->FUN_0043C190((const Input*)s);
-    d->unk3C = s->unk3C;
-    const Tail* st = (const Tail*)(s + 1);
-    Tail* dt = (Tail*)(d + 1);
-    dt->FUN_0043FD80(st);
-    dt->unk10 = st->unk10;
-    return this;
+Record *Record::FUN_00440950(const Record *other) {
+  if (other != this)
+    storage.FUN_0042A250(other->storage.begin, other->storage.end);
+  const Owner *s = &other->owner;
+  Owner *d = &owner;
+  d->FUN_0043C190((const Input *)s);
+  d->unk3C = s->unk3C;
+  const Tail *st = (const Tail *)(s + 1);
+  Tail *dt = (Tail *)(d + 1);
+  dt->FUN_0043FD80(st);
+  dt->unk10 = st->unk10;
+  return this;
 }
 
 // From src/ThirdParty_Fesl/0x004422B0_FUN_004422B0.cpp
 // FUNCTION: 0x004422B0
-void FeslContext::FUN_004422B0(void* node)
-{
-    while (node != 0) {
-        FUN_004422B0(*(void**)node);
-        void* next = *((void**)node + 1);
-        ((ContextAt18*)((char*)this + 0x18))->FUN_0041CEC0(node, 0x14);
-        node = next;
-    }
+void FeslContext::FUN_004422B0(void *node) {
+  while (node != 0) {
+    FUN_004422B0(*(void **)node);
+    void *next = *((void **)node + 1);
+    ((ContextAt18 *)((char *)this + 0x18))->FUN_0041CEC0(node, 0x14);
+    node = next;
+  }
 }
 
 // From src/ThirdParty_Fesl/0x00442370_FUN_00442370.cpp
 // FUNCTION: 0x00442370
-FeslRBIterator FeslRBTree::FUN_00442370(FeslRBNode* position, FeslValue* value, bool flag)
-{
-    int insertLeft = (!flag && position != (FeslRBNode*)&head && !value->FUN_004424F0(position->value)) ? 1 : 0;
-    FeslRBNode* node = (FeslRBNode*)allocator.FUN_0041CE80(sizeof(FeslRBNode), 0);
-    new (&node->value) FeslValue(*value);
-    FUN_00421200(node, position, &head, insertLeft);
-    ++count;
-    return FeslRBIterator(node);
+FeslRBIterator FeslRBTree::FUN_00442370(FeslRBNode *position, FeslValue *value,
+                                        bool flag) {
+  int insertLeft = (!flag && position != (FeslRBNode *)&head &&
+                    !value->FUN_004424F0(position->value))
+                       ? 1
+                       : 0;
+  FeslRBNode *node =
+      (FeslRBNode *)allocator.FUN_0041CE80(sizeof(FeslRBNode), 0);
+  new (&node->value) FeslValue(*value);
+  FUN_00421200(node, position, &head, insertLeft);
+  ++count;
+  return FeslRBIterator(node);
 }

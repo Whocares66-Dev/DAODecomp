@@ -25,879 +25,910 @@
 #include <xmmintrin.h>
 
 namespace Camera {
-void* GetCurrentAreaChunkManager();
+void *GetCurrentAreaChunkManager();
 }
 
-template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template <>
+std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // The executable calls this VC8 vector member out of line.
-template __declspec(noinline) std::vector<ActivePartyMember*>::size_type std::vector<ActivePartyMember*>::size() const;
+template __declspec(noinline) std::vector<ActivePartyMember *>::size_type
+std::vector<ActivePartyMember *>::size() const;
 
-extern CClientExoApp* g_clientExoApp;
-extern CClientOptions* g_ClientOptions;
+extern CClientExoApp *g_clientExoApp;
+extern CClientOptions *g_ClientOptions;
 
 // Each entry pairs an active party creature with its selection state.
 struct ActivePartyMember {
-    CCCreature* creature;
-    bool selected;
+  CCCreature *creature;
+  bool selected;
 };
 
-unsigned char IsObjectOnScreen(CCObject* object, const Math::Vector4f* offset, int marginX, int marginY);
+unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset,
+                               int marginX, int marginY);
 
 // FUNCTION: 0x0076EA90
-void CameraControllerExplore::SetPitchLockForView()
-{
-    static const int s_pitchLockByView[2] = { 0, 1 };
-    pitchLock = s_pitchLockByView[tacticalViewFlag];
+void CameraControllerExplore::SetPitchLockForView() {
+  static const int s_pitchLockByView[2] = {0, 1};
+  pitchLock = s_pitchLockByView[tacticalViewFlag];
 }
 
 // FUNCTION: 0x0076EAB0
-float CameraControllerExplore::GetViewBlend(int towardTactical)
-{
-    float result = 0.0f;
-    float zoom = ((CameraControllerBase*)this)->Zoom();
-    if (towardTactical == 0) {
-        if (zoom >= s_closeViewZoom) {
-            float a = fabsf(zoomMost - s_closeViewZoom);
-            if (a > 0.0f) {
-                result = 1.0f - fabsf(zoom - zoomMost) / a;
-            }
-        }
-    } else {
-        if (zoom < s_closeViewZoom) {
-            float a = fabsf(zoomLeast - s_closeViewZoom);
-            if (a > 0.0f) {
-                result = 1.0f - fabsf(zoom - zoomLeast) / a;
-            }
-        }
+float CameraControllerExplore::GetViewBlend(int towardTactical) {
+  float result = 0.0f;
+  float zoom = ((CameraControllerBase *)this)->Zoom();
+  if (towardTactical == 0) {
+    if (zoom >= s_closeViewZoom) {
+      float a = fabsf(zoomMost - s_closeViewZoom);
+      if (a > 0.0f) {
+        result = 1.0f - fabsf(zoom - zoomMost) / a;
+      }
     }
-    return result;
+  } else {
+    if (zoom < s_closeViewZoom) {
+      float a = fabsf(zoomLeast - s_closeViewZoom);
+      if (a > 0.0f) {
+        result = 1.0f - fabsf(zoom - zoomLeast) / a;
+      }
+    }
+  }
+  return result;
 }
 
 // FUNCTION: 0x0076EBB0
-Math::Vector4f* CameraControllerExplore::GetFocusOffset(Math::Vector4f* out)
-{
-    out->v = _mm_add_ps(panOffset.v, dragPanOffset.v);
-    return out;
+Math::Vector4f *CameraControllerExplore::GetFocusOffset(Math::Vector4f *out) {
+  out->v = _mm_add_ps(panOffset.v, dragPanOffset.v);
+  return out;
 }
 
 // From src/Camera/0x0076EBE0_ObjectScreenPosition.cpp
 // FUNCTION: 0x0076EBE0
-unsigned char CameraControllerExplore::ObjectScreenPosition(CCObject* object, const Math::Vector4f* offset)
-{
-    return IsObjectOnScreen(object, offset, 0, 0);
+unsigned char
+CameraControllerExplore::ObjectScreenPosition(CCObject *object,
+                                              const Math::Vector4f *offset) {
+  return IsObjectOnScreen(object, offset, 0, 0);
 }
 
 // FUNCTION: 0x0076EC00
-void CameraControllerExplore::ClearPan()
-{
-    panOffset.x = 0.0f;
-    panOffset.y = 0.0f;
-    panOffset.z = 0.0f;
-    dragPanOffset.x = 0.0f;
-    dragPanOffset.y = 0.0f;
-    dragPanOffset.z = 0.0f;
+void CameraControllerExplore::ClearPan() {
+  panOffset.x = 0.0f;
+  panOffset.y = 0.0f;
+  panOffset.z = 0.0f;
+  dragPanOffset.x = 0.0f;
+  dragPanOffset.y = 0.0f;
+  dragPanOffset.z = 0.0f;
 }
 
 // FUNCTION: 0x0076EC30
-Vector3f CameraControllerExplore::GetFocus() const
-{
-    return Vector3f(reinterpret_cast<const Vector3&>(focus));
+Vector3f CameraControllerExplore::GetFocus() const {
+  return Vector3f(reinterpret_cast<const Vector3 &>(focus));
 }
 
 // FUNCTION: 0x0076EC50
-void CameraControllerExplore::SendCameraTelemetry()
-{
-    if (EclipseGame::Get() != 0) {
-        if (usageCloseSeconds > 0) {
-            float zoom = usageZoomSum / (float)usageCloseSeconds;
-            ECBase::ECString text;
-            ECBase::ECString::Format(&text, (unsigned short*)L"%0.4f", (double)zoom);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47434D44, &text, 0);
-        }
-        if (usageSeconds > 0) {
-            float pct = ((float)usageTacticalSeconds / (float)usageSeconds) * 100.0;
-            ECBase::ECString text;
-            ECBase::ECString::Format(&text, (unsigned short*)L"%1.1f", (double)pct);
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47435450, &text, 0);
-        }
+void CameraControllerExplore::SendCameraTelemetry() {
+  if (EclipseGame::Get() != 0) {
+    if (usageCloseSeconds > 0) {
+      float zoom = usageZoomSum / (float)usageCloseSeconds;
+      ECBase::ECString text;
+      ECBase::ECString::Format(&text, (unsigned short *)L"%0.4f", (double)zoom);
+      EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
+          0x47414D45, 0x47434D44, &text, 0);
     }
-    usageCloseSeconds = 0;
-    usageTimer = 0.0f;
-    usageTacticalSeconds = 0;
-    usageZoomSum = 0.0f;
-    usageSeconds = 0;
+    if (usageSeconds > 0) {
+      float pct = ((float)usageTacticalSeconds / (float)usageSeconds) * 100.0;
+      ECBase::ECString text;
+      ECBase::ECString::Format(&text, (unsigned short *)L"%1.1f", (double)pct);
+      EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
+          0x47414D45, 0x47435450, &text, 0);
+    }
+  }
+  usageCloseSeconds = 0;
+  usageTimer = 0.0f;
+  usageTacticalSeconds = 0;
+  usageZoomSum = 0.0f;
+  usageSeconds = 0;
 }
 
 // FUNCTION: 0x0076EF00
 CameraControllerExplore::~CameraControllerExplore() {}
 
 // FUNCTION: 0x0076EF10
-bool CameraControllerExplore::IsTacticalView()
-{
-    return tacticalViewFlag != 0;
-}
+bool CameraControllerExplore::IsTacticalView() { return tacticalViewFlag != 0; }
 
 // FUNCTION: 0x0076EF20
-ECBase::ECString CameraControllerExplore::GetModeName()
-{
-    return ECBase::ECString(L"Exploration Mode");
+ECBase::ECString CameraControllerExplore::GetModeName() {
+  return ECBase::ECString(L"Exploration Mode");
 }
 
 // FUNCTION: 0x0076EF50
-bool CameraControllerExplore::IsTacticalCamera()
-{
-    return tacticalViewFlag == 1;
+bool CameraControllerExplore::IsTacticalCamera() {
+  return tacticalViewFlag == 1;
 }
 
 // FUNCTION: 0x0076EF60
-bool CameraControllerExplore::IsPanDragging()
-{
-    int atNoPoint;
-    if (panDragAnchor[0] == s_noPanDragPoint.x && panDragAnchor[1] == s_noPanDragPoint.y) {
-        atNoPoint = 1;
-    } else {
-        atNoPoint = 0;
-    }
-    unsigned char v = (unsigned char)atNoPoint;
-    return !v;
+bool CameraControllerExplore::IsPanDragging() {
+  int atNoPoint;
+  if (panDragAnchor[0] == s_noPanDragPoint.x &&
+      panDragAnchor[1] == s_noPanDragPoint.y) {
+    atNoPoint = 1;
+  } else {
+    atNoPoint = 0;
+  }
+  unsigned char v = (unsigned char)atNoPoint;
+  return !v;
 }
 
 // FUNCTION: 0x0076EFA0
-void CameraControllerExplore::ApplyOrbit()
-{
-    Math::Vector4f pivot;
-    if (!rig->HasOrbit() || !rig->HasLookAt()) {
-        float orbitPitch = closePitch;
-        float farOrbitRadius = farRadius;
-        CameraRig* sceneRig = rig;
-        float closeOrbitRadius = closeRadius;
-        Math::Vector4f* focusPosition = &focus;
-        sceneRig->StartOrbit(0xffffffff, reinterpret_cast<Math::Vector4f*>(GetPivotOffset(&pivot.x)),
-                             closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
-        sceneRig = rig;
-        sceneRig->StartLookAt(0xffffffff, reinterpret_cast<__m128*>(GetPivotOffset(&pivot.x)), &focusPosition->v);
-    }
+void CameraControllerExplore::ApplyOrbit() {
+  Math::Vector4f pivot;
+  if (!rig->HasOrbit() || !rig->HasLookAt()) {
     float orbitPitch = closePitch;
     float farOrbitRadius = farRadius;
-    CameraRig* sceneRig = rig;
+    CameraRig *sceneRig = rig;
     float closeOrbitRadius = closeRadius;
-    Math::Vector4f* focusPosition = &focus;
-    sceneRig->SetOrbit(reinterpret_cast<Math::Vector4f*>(GetPivotOffset(&pivot.x)),
-                       closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
+    Math::Vector4f *focusPosition = &focus;
+    sceneRig->StartOrbit(
+        0xffffffff,
+        reinterpret_cast<Math::Vector4f *>(GetPivotOffset(&pivot.x)),
+        closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
     sceneRig = rig;
-    sceneRig->SetLookAt(reinterpret_cast<const __m128*>(GetPivotOffset(&pivot.x)), &focusPosition->v);
-    rig->pullInReleaseAllowed = focusEase.active == 0;
+    sceneRig->StartLookAt(0xffffffff,
+                          reinterpret_cast<__m128 *>(GetPivotOffset(&pivot.x)),
+                          &focusPosition->v);
+  }
+  float orbitPitch = closePitch;
+  float farOrbitRadius = farRadius;
+  CameraRig *sceneRig = rig;
+  float closeOrbitRadius = closeRadius;
+  Math::Vector4f *focusPosition = &focus;
+  sceneRig->SetOrbit(
+      reinterpret_cast<Math::Vector4f *>(GetPivotOffset(&pivot.x)),
+      closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
+  sceneRig = rig;
+  sceneRig->SetLookAt(
+      reinterpret_cast<const __m128 *>(GetPivotOffset(&pivot.x)),
+      &focusPosition->v);
+  rig->pullInReleaseAllowed = focusEase.active == 0;
 }
 
 // FUNCTION: 0x0076F0B0
-void CameraControllerExplore::UpdateCollisionMode()
-{
-    float zoom = Zoom();
-    CameraRig* r = rig;
-    if (zoom == zoomLeast) {
-        if (roomLevel != 0) {
-            r->SetCollisionMode(0, false);
-            return;
-        }
-        r->SetCollisionMode(3, false);
-        return;
+void CameraControllerExplore::UpdateCollisionMode() {
+  float zoom = Zoom();
+  CameraRig *r = rig;
+  if (zoom == zoomLeast) {
+    if (roomLevel != 0) {
+      r->SetCollisionMode(0, false);
+      return;
     }
-    if (zoom < s_closeViewZoom) {
-        r->SetCollisionMode(2, false);
-        return;
-    }
-    r->SetCollisionMode(1, false);
+    r->SetCollisionMode(3, false);
+    return;
+  }
+  if (zoom < s_closeViewZoom) {
+    r->SetCollisionMode(2, false);
+    return;
+  }
+  r->SetCollisionMode(1, false);
 }
 
 // FUNCTION: 0x0076F120
-void CameraControllerExplore::UpdateFieldOfView()
-{
-    float zoom = Zoom();
-    if (zoom >= s_closeViewZoom) {
-        rig->SetFOV(s_closeFieldOfView, 0.0f, 0);
-        return;
-    }
-    float blend = GetViewBlend(true);
-    rig->SetFOV((1.0f - blend) * s_closeFieldOfView + s_tacticalFieldOfView * blend, 0.0f, 0);
+void CameraControllerExplore::UpdateFieldOfView() {
+  float zoom = Zoom();
+  if (zoom >= s_closeViewZoom) {
+    rig->SetFOV(s_closeFieldOfView, 0.0f, 0);
+    return;
+  }
+  float blend = GetViewBlend(true);
+  rig->SetFOV((1.0f - blend) * s_closeFieldOfView +
+                  s_tacticalFieldOfView * blend,
+              0.0f, 0);
 }
 
 // FUNCTION: 0x0076F1B0
-void CameraControllerExplore::UpdatePitch(float dt)
-{
-    static float s_closePitchEaseSeconds = 0.1f;
-    static volatile float s_closeViewMinPitchDegrees = 30.0f;
-    static volatile float s_closeViewMaxPitchDegrees = 150.0f;
-    float zoom = Zoom();
-    if (zoom >= s_closeViewZoom) {
-        CameraRig* r = rig;
-        float minK = s_closeViewMinPitchDegrees * 0.017453279346227646;
-        r->pitchMax = s_closeViewMaxPitchDegrees * 0.017453279346227646;
-        r->pitchMin = minK;
-        return;
-    }
-    if (zoomLeast < zoom && keptPitchDegrees != 65505.0) {
-        pitchLock = 0;
-        float blend = GetViewBlend(1);
-        float sum = (1.0f - blend) * keptPitchDegrees + s_tacticalPitchDegrees * blend;
-        rig->SetPitch(sum * 0.017453279346227646);
-        return;
-    }
-    float target = s_closeViewPitchDegrees;
-    if (tacticalBlocked) target = s_tacticalPitchDegrees;
-    float delta = fabsf(target - closePitchDegrees);
-    float seconds = s_closePitchEaseSeconds > 1e-6f ? s_closePitchEaseSeconds : 1e-6f;
-    float speed = delta / seconds;
-    if (delta < 1e-6f) {
-        closePitchDegrees = target;
-    } else {
-        float step = speed * dt < delta ? speed * dt : delta;
-        if (target < closePitchDegrees) step *= -1.0;
-        closePitchDegrees += step;
-    }
-    closePitch = closePitchDegrees * 0.017453279346227646;
-    rig->SetPitch(s_tacticalPitchDegrees * 0.017453279346227646);
-    keptPitchDegrees = 65505.0f;
+void CameraControllerExplore::UpdatePitch(float dt) {
+  static float s_closePitchEaseSeconds = 0.1f;
+  static volatile float s_closeViewMinPitchDegrees = 30.0f;
+  static volatile float s_closeViewMaxPitchDegrees = 150.0f;
+  float zoom = Zoom();
+  if (zoom >= s_closeViewZoom) {
+    CameraRig *r = rig;
+    float minK = s_closeViewMinPitchDegrees * 0.017453279346227646;
+    r->pitchMax = s_closeViewMaxPitchDegrees * 0.017453279346227646;
+    r->pitchMin = minK;
+    return;
+  }
+  if (zoomLeast < zoom && keptPitchDegrees != 65505.0) {
+    pitchLock = 0;
+    float blend = GetViewBlend(1);
+    float sum =
+        (1.0f - blend) * keptPitchDegrees + s_tacticalPitchDegrees * blend;
+    rig->SetPitch(sum * 0.017453279346227646);
+    return;
+  }
+  float target = s_closeViewPitchDegrees;
+  if (tacticalBlocked)
+    target = s_tacticalPitchDegrees;
+  float delta = fabsf(target - closePitchDegrees);
+  float seconds =
+      s_closePitchEaseSeconds > 1e-6f ? s_closePitchEaseSeconds : 1e-6f;
+  float speed = delta / seconds;
+  if (delta < 1e-6f) {
+    closePitchDegrees = target;
+  } else {
+    float step = speed * dt < delta ? speed * dt : delta;
+    if (target < closePitchDegrees)
+      step *= -1.0;
+    closePitchDegrees += step;
+  }
+  closePitch = closePitchDegrees * 0.017453279346227646;
+  rig->SetPitch(s_tacticalPitchDegrees * 0.017453279346227646);
+  keptPitchDegrees = 65505.0f;
 }
 
 // From src/Camera/0x0076F380_CameraControllerExplore_IsTacticalViewClear.cpp
 // FUNCTION: 0x0076F380
-bool CameraControllerExplore::IsTacticalViewClear(bool wide)
-{
-    if (roomLevel)
-        return true;
-    Math::Vector4f pos;
-    rig->GetOrbitPlace(&pos.x);
-    CameraRig* r = rig;
-    if (r->IsSphereClear(&pos, wide)) {
-        World* w = g_clientExoApp->field10C;
-        if (!wide)
-            return true;
-        Math::Vector4f tmp;
-        float* pivot = GetPivotOffset(&tmp.x);
-        Math::Vector4f to;
-        to.v = _mm_add_ps(focus.v, *(__m128*)pivot);
-        if (w->IsRayClear(&pos, &to, 0x20, 0.0f))
-            return true;
-    }
-    return false;
+bool CameraControllerExplore::IsTacticalViewClear(bool wide) {
+  if (roomLevel)
+    return true;
+  Math::Vector4f pos;
+  rig->GetOrbitPlace(&pos.x);
+  CameraRig *r = rig;
+  if (r->IsSphereClear(&pos, wide)) {
+    World *w = g_clientExoApp->field10C;
+    if (!wide)
+      return true;
+    Math::Vector4f tmp;
+    float *pivot = GetPivotOffset(&tmp.x);
+    Math::Vector4f to;
+    to.v = _mm_add_ps(focus.v, *(__m128 *)pivot);
+    if (w->IsRayClear(&pos, &to, 0x20, 0.0f))
+      return true;
+  }
+  return false;
 }
 
 // FUNCTION: 0x0076F420
-bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f* pos)
-{
-    bool result = true;
-    if (roomLevel == 0) {
-        Math::Vector4f offset;
-        Math::Vector4f* focusOffset = GetFocusOffset(&offset);
-        CameraRig* r = rig;
-        Math::Vector4f local;
-        __m128 offsetValue = focusOffset->v;
-        __m128 delta = _mm_sub_ps(pos->v, offsetValue);
-        local.v = _mm_add_ps(delta, r->finalPosition.v);
-        result = r->IsSphereClear(&local, false);
-    }
-    return result;
+bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f *pos) {
+  bool result = true;
+  if (roomLevel == 0) {
+    Math::Vector4f offset;
+    Math::Vector4f *focusOffset = GetFocusOffset(&offset);
+    CameraRig *r = rig;
+    Math::Vector4f local;
+    __m128 offsetValue = focusOffset->v;
+    __m128 delta = _mm_sub_ps(pos->v, offsetValue);
+    local.v = _mm_add_ps(delta, r->finalPosition.v);
+    result = r->IsSphereClear(&local, false);
+  }
+  return result;
 }
 
 // FUNCTION: 0x0076F550
-void CameraControllerExplore::SetPitchFromZoom()
-{
-    float z = GetNormalizedZoom();
-    float pitch = (1.0f - z) * s_tacticalPitchDegrees + closePitchDegrees * z;
-    rig->SetPitch(pitch * 0.017453279346227646);
+void CameraControllerExplore::SetPitchFromZoom() {
+  float z = GetNormalizedZoom();
+  float pitch = (1.0f - z) * s_tacticalPitchDegrees + closePitchDegrees * z;
+  rig->SetPitch(pitch * 0.017453279346227646);
 }
 
 // FUNCTION: 0x0076F5A0
-void CameraControllerExplore::UpdateRoofFade(bool immediate)
-{
-    float length = s_roofFadeSeconds;
-    if (immediate) {
-        length = 0.0f;
+void CameraControllerExplore::UpdateRoofFade(bool immediate) {
+  float length = s_roofFadeSeconds;
+  if (immediate) {
+    length = 0.0f;
+  }
+  if (!roofFadeOn || immediate) {
+    if (static_cast<unsigned char>(IsCameraAboveRoofCutoff())) {
+      g_clientExoApp->gameModeController->SetRoofFade(true, length, immediate);
+      roofFadeOn = 1;
+      return;
     }
-    if (!roofFadeOn || immediate) {
-        if (static_cast<unsigned char>(IsCameraAboveRoofCutoff())) {
-            g_clientExoApp->gameModeController->SetRoofFade(true, length, immediate);
-            roofFadeOn = 1;
-            return;
-        }
+  }
+  if (roofFadeOn || immediate) {
+    if (!static_cast<unsigned char>(IsCameraAboveRoofCutoff())) {
+      g_clientExoApp->gameModeController->SetRoofFade(false, length, immediate);
+      roofFadeOn = 0;
     }
-    if (roofFadeOn || immediate) {
-        if (!static_cast<unsigned char>(IsCameraAboveRoofCutoff())) {
-            g_clientExoApp->gameModeController->SetRoofFade(false, length, immediate);
-            roofFadeOn = 0;
-        }
-    }
+  }
 }
 
 // FUNCTION: 0x0076F640
-float* CameraControllerExplore::GetPivotOffset(float* out)
-{
-    float* __restrict position = out;
-    position[0] = 0.0f;
-    position[1] = 0.0f;
-    position[2] = 0.0f;
-    Math::Vector4f value;
-    if (heightRamp.active) {
-        value.x = 0.0f;
-        value.y = 0.0f;
-        value.z = heightRamp.current;
-        *reinterpret_cast<__m128*>(position) = value.v;
-    } else {
-        float* baseOffset = CameraControllerBase::GetPivotOffset(&value.x);
-        *reinterpret_cast<__m128*>(position) = *reinterpret_cast<__m128*>(baseOffset);
-    }
-    float zoom = Zoom();
-    if (zoom < s_closeViewZoom) {
-        static float s_tacticalPivotHeight = 1.8f;
-        float blend = GetViewBlend(true);
-        position[2] = (1.0f - blend) * position[2] + s_tacticalPivotHeight * blend;
-    }
-    return out;
+float *CameraControllerExplore::GetPivotOffset(float *out) {
+  float *__restrict position = out;
+  position[0] = 0.0f;
+  position[1] = 0.0f;
+  position[2] = 0.0f;
+  Math::Vector4f value;
+  if (heightRamp.active) {
+    value.x = 0.0f;
+    value.y = 0.0f;
+    value.z = heightRamp.current;
+    *reinterpret_cast<__m128 *>(position) = value.v;
+  } else {
+    float *baseOffset = CameraControllerBase::GetPivotOffset(&value.x);
+    *reinterpret_cast<__m128 *>(position) =
+        *reinterpret_cast<__m128 *>(baseOffset);
+  }
+  float zoom = Zoom();
+  if (zoom < s_closeViewZoom) {
+    static float s_tacticalPivotHeight = 1.8f;
+    float blend = GetViewBlend(true);
+    position[2] = (1.0f - blend) * position[2] + s_tacticalPivotHeight * blend;
+  }
+  return out;
 }
 
 // FUNCTION: 0x0076F6E0
-int CameraControllerExplore::IsCameraAboveRoofCutoff()
-{
-    __declspec(align(16)) Math::Vector4f diff;
-    *(__m128*)&diff = _mm_sub_ps(*(__m128*)&rig->finalPosition, *(__m128*)&focus);
-    if (diff.z > roofCutoffHeight) {
-        return true;
-    } else {
-        return false;
-    }
+int CameraControllerExplore::IsCameraAboveRoofCutoff() {
+  __declspec(align(16)) Math::Vector4f diff;
+  *(__m128 *)&diff =
+      _mm_sub_ps(*(__m128 *)&rig->finalPosition, *(__m128 *)&focus);
+  if (diff.z > roofCutoffHeight) {
+    return true;
+  } else {
+    return false;
+  }
 }
 
 // FUNCTION: 0x0076F750
-void CameraControllerExplore::UpdateUsageStats(float dt)
-{
-    usageTimer = usageTimer + dt;
-    if (usageTimer >= 1.0f) {
-        usageTimer = 0.0f;
-        CClientExoApp* app = g_clientExoApp;
-        if (app != 0) {
-            if (app->GetGameMode() == 0 || app->GetGameMode() == 1) {
-                unsigned int s = usageSeconds;
-                if (s < 0xffffffffu) {
-                    usageSeconds = s + 1;
-                    if (zoomSetting < 0.0f) {
-                        usageTacticalSeconds = usageTacticalSeconds + 1;
-                        return;
-                    }
-                    usageCloseSeconds = usageCloseSeconds + 1;
-                    usageZoomSum = usageZoomSum + zoomSetting;
-                }
-            }
+void CameraControllerExplore::UpdateUsageStats(float dt) {
+  usageTimer = usageTimer + dt;
+  if (usageTimer >= 1.0f) {
+    usageTimer = 0.0f;
+    CClientExoApp *app = g_clientExoApp;
+    if (app != 0) {
+      if (app->GetGameMode() == 0 || app->GetGameMode() == 1) {
+        unsigned int s = usageSeconds;
+        if (s < 0xffffffffu) {
+          usageSeconds = s + 1;
+          if (zoomSetting < 0.0f) {
+            usageTacticalSeconds = usageTacticalSeconds + 1;
+            return;
+          }
+          usageCloseSeconds = usageCloseSeconds + 1;
+          usageZoomSum = usageZoomSum + zoomSetting;
         }
+      }
     }
+  }
 }
 
 // FUNCTION: 0x0076FAA0
-void CameraControllerExplore::OnZoomChanged(float zoom)
-{
-    if (tacticalViewFlag == 1) {
-        if (blocked != 0) {
-            float value = s_closeViewZoom > zoomSetting ? s_closeViewZoom : zoomSetting;
-            tacticalBlocked = 1;
-            zoomSetting = value;
-        }
-    } else {
-        if (zoom < 0.0f && !IsTacticalViewClear(false)) {
-            float value = zoomSetting > s_closeViewZoom ? zoomSetting : s_closeViewZoom;
-            zoomSetting = value;
-        }
-        if (zoom > 0.0f) tacticalBlocked = 0;
+void CameraControllerExplore::OnZoomChanged(float zoom) {
+  if (tacticalViewFlag == 1) {
+    if (blocked != 0) {
+      float value =
+          s_closeViewZoom > zoomSetting ? s_closeViewZoom : zoomSetting;
+      tacticalBlocked = 1;
+      zoomSetting = value;
     }
-    CameraControllerBase::OnZoomChanged(zoom);
+  } else {
+    if (zoom < 0.0f && !IsTacticalViewClear(false)) {
+      float value =
+          zoomSetting > s_closeViewZoom ? zoomSetting : s_closeViewZoom;
+      zoomSetting = value;
+    }
+    if (zoom > 0.0f)
+      tacticalBlocked = 0;
+  }
+  CameraControllerBase::OnZoomChanged(zoom);
 }
 
 // FUNCTION: 0x0076FB60
-void CameraControllerExplore::StepFocusEase(float dt, CCObject* target)
-{
-    focusEase.to.v = target->position.v;
-    focusEase.Update(dt);
-    heightRamp.to = targetHeight;
-    heightRamp.Advance(dt);
+void CameraControllerExplore::StepFocusEase(float dt, CCObject *target) {
+  focusEase.to.v = target->position.v;
+  focusEase.Update(dt);
+  heightRamp.to = targetHeight;
+  heightRamp.Advance(dt);
 }
 
 // FUNCTION: 0x0076FBC0
-void CameraControllerExplore::ReleaseBlockedTactical()
-{
-    if (tacticalBlocked != 0) {
-        if (IsTacticalViewClear(true)) {
-            float z = zoomLeast;
-            tacticalBlocked = 0;
-            zoomSetting = z;
-        }
+void CameraControllerExplore::ReleaseBlockedTactical() {
+  if (tacticalBlocked != 0) {
+    if (IsTacticalViewClear(true)) {
+      float z = zoomLeast;
+      tacticalBlocked = 0;
+      zoomSetting = z;
     }
+  }
 }
 
 // FUNCTION: 0x0076FBF0
-void CameraControllerExplore::UpdateViewSwitch(float dt)
-{
-    float fVar1;
-    float fVar2 = Zoom();
-    if (!(fVar2 < s_closeViewZoom) || !(zoomSetting < s_closeViewZoom) || tacticalViewFlag == 1) {
-        if (!(!(fVar2 < s_closeViewZoom) || !(zoomSetting > zoomLeast) || tacticalViewFlag == 0)) {
-            if (s_closeViewZoom < zoomSetting) {
-                fVar1 = zoomSetting;
-            } else {
-                fVar1 = s_closeViewZoom;
-            }
-            zoomSetting = fVar1;
-        }
-    } else {
-        if (keptPitchDegrees == 65505.0) {
-            keptPitchDegrees = rig->measuredPitch * 57.29582595825195;
-        }
-        zoomSetting = zoomLeast;
+void CameraControllerExplore::UpdateViewSwitch(float dt) {
+  float fVar1;
+  float fVar2 = Zoom();
+  if (!(fVar2 < s_closeViewZoom) || !(zoomSetting < s_closeViewZoom) ||
+      tacticalViewFlag == 1) {
+    if (!(!(fVar2 < s_closeViewZoom) || !(zoomSetting > zoomLeast) ||
+          tacticalViewFlag == 0)) {
+      if (s_closeViewZoom < zoomSetting) {
+        fVar1 = zoomSetting;
+      } else {
+        fVar1 = s_closeViewZoom;
+      }
+      zoomSetting = fVar1;
     }
-    if (s_closeViewZoom <= fVar2) {
-        tacticalViewFlag = 0;
-    } else {
-        tacticalViewFlag = 1;
+  } else {
+    if (keptPitchDegrees == 65505.0) {
+      keptPitchDegrees = rig->measuredPitch * 57.29582595825195;
     }
-    SetPitchLockForView();
-    UpdatePitch(dt);
-    UpdateFieldOfView();
+    zoomSetting = zoomLeast;
+  }
+  if (s_closeViewZoom <= fVar2) {
+    tacticalViewFlag = 0;
+  } else {
+    tacticalViewFlag = 1;
+  }
+  SetPitchLockForView();
+  UpdatePitch(dt);
+  UpdateFieldOfView();
 }
 
 // FUNCTION: 0x0076FCE0
-void CameraControllerExplore::SnapToTarget()
-{
-    CCCreature* creature = FindCreature(targetId);
-    if (creature != 0) {
-        focus.v = creature->position.v;
-    }
-    ClearPan();
-    EC::ChunkManager* chunkManager = static_cast<EC::ChunkManager*>(Camera::GetCurrentAreaChunkManager());
-    if (chunkManager != 0) {
-        viewer.position.v = focus.v;
-        chunkManager->SetViewer(&viewer);
-    }
+void CameraControllerExplore::SnapToTarget() {
+  CCCreature *creature = FindCreature(targetId);
+  if (creature != 0) {
+    focus.v = creature->position.v;
+  }
+  ClearPan();
+  EC::ChunkManager *chunkManager =
+      static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager());
+  if (chunkManager != 0) {
+    viewer.position.v = focus.v;
+    chunkManager->SetViewer(&viewer);
+  }
 }
 
 // FUNCTION: 0x0076FD30
-float CameraControllerExplore::GetRoofCutoffHeight()
-{
-    static const float s_roofCutoffHeights[3] = { 3.0f, 4.0f, 5.5f };
-    float result = 5.5f;
-    if (roomLevel != 0) {
-        const EC::ChunkManager* mgr = static_cast<EC::ChunkManager*>(Camera::GetCurrentAreaChunkManager());
-        if (mgr != 0) {
-            unsigned int idx = mgr->i78;
-            if (idx <= 2) {
-                result = s_roofCutoffHeights[idx];
-            }
-        }
+float CameraControllerExplore::GetRoofCutoffHeight() {
+  static const float s_roofCutoffHeights[3] = {3.0f, 4.0f, 5.5f};
+  float result = 5.5f;
+  if (roomLevel != 0) {
+    const EC::ChunkManager *mgr =
+        static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager());
+    if (mgr != 0) {
+      unsigned int idx = mgr->i78;
+      if (idx <= 2) {
+        result = s_roofCutoffHeights[idx];
+      }
     }
-    return result;
+  }
+  return result;
 }
 
-static __forceinline void ScaleVector(Math::Vector4f& result, const Math::Vector4f& v, float scale)
-{
-    result.x = v.x * scale;
-    result.y = v.y * scale;
-    result.z = v.z * scale;
+static __forceinline void ScaleVector(Math::Vector4f &result,
+                                      const Math::Vector4f &v, float scale) {
+  result.x = v.x * scale;
+  result.y = v.y * scale;
+  result.z = v.z * scale;
 }
 
 // FUNCTION: 0x0076FD70
-void CameraControllerExplore::SyncZoomToScene()
-{
-    CameraControllerBase::SyncZoomToScene();
-    roomLevel = CCArea::IsCurrentAreaRoomLevel();
-    roofCutoffHeight = GetRoofCutoffHeight();
-    void* target = FindCreature(targetId);
-    if (target != 0) {
-        *(__m128*)&targetLastPosition = *(__m128*)((char*)target + 0x120);
-    }
-    // 0x0076F720 does not read ecx; this caller passes this there
-    typedef void* (__thiscall* ChunkManagerGetter)(CameraControllerExplore*);
-    EC::ChunkManager* cm = (EC::ChunkManager*)reinterpret_cast<ChunkManagerGetter>(&Camera::GetCurrentAreaChunkManager)(this);
-    if (cm != 0) {
-        viewer.active = true;
-        cm->SetViewer(&viewer);
-    }
+void CameraControllerExplore::SyncZoomToScene() {
+  CameraControllerBase::SyncZoomToScene();
+  roomLevel = CCArea::IsCurrentAreaRoomLevel();
+  roofCutoffHeight = GetRoofCutoffHeight();
+  void *target = FindCreature(targetId);
+  if (target != 0) {
+    *(__m128 *)&targetLastPosition = *(__m128 *)((char *)target + 0x120);
+  }
+  // 0x0076F720 does not read ecx; this caller passes this there
+  typedef void *(__thiscall * ChunkManagerGetter)(CameraControllerExplore *);
+  EC::ChunkManager *cm =
+      (EC::ChunkManager *)reinterpret_cast<ChunkManagerGetter>(
+          &Camera::GetCurrentAreaChunkManager)(this);
+  if (cm != 0) {
+    viewer.active = true;
+    cm->SetViewer(&viewer);
+  }
 }
 
 // FUNCTION: 0x0076FDD0
-void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers* party)
-{
-    static float s_pullRate = 30.0f;
-    float offsetSquared = (panOffset.x * panOffset.x + panOffset.y * panOffset.y)
-                        + panOffset.z * panOffset.z;
-    if (offsetSquared < 1e-6f) {
-        pullSpeed = 0.0f;
-        return;
-    }
+void CameraControllerExplore::PullToParty(float dt, bool inView,
+                                          PartyMembers *party) {
+  static float s_pullRate = 30.0f;
+  float offsetSquared =
+      (panOffset.x * panOffset.x + panOffset.y * panOffset.y) +
+      panOffset.z * panOffset.z;
+  if (offsetSquared < 1e-6f) {
+    pullSpeed = 0.0f;
+    return;
+  }
 
-    if (party->InlineSize() == 0)
-        return;
+  if (party->InlineSize() == 0)
+    return;
 
-    float bestDistanceSquared = 65505.0f;
-    unsigned int nearest = 0;
-    for (unsigned int i = 0; i < party->size(); ++i) {
-        CCObject* member = (*party)[i]->creature;
-        Math::Vector4f delta;
-        _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&member->position.x), _mm_load_ps(&focus.x)));
-        float z = 0.0f;
-        double zSquared = (double)z * z;
-        float distanceSquared = (float)((delta.x * delta.x + delta.y * delta.y) + zSquared);
-        if (distanceSquared < bestDistanceSquared) {
-            bestDistanceSquared = distanceSquared;
-            nearest = i;
-        }
+  float bestDistanceSquared = 65505.0f;
+  unsigned int nearest = 0;
+  for (unsigned int i = 0; i < party->size(); ++i) {
+    CCObject *member = (*party)[i]->creature;
+    Math::Vector4f delta;
+    _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&member->position.x),
+                                      _mm_load_ps(&focus.x)));
+    float z = 0.0f;
+    double zSquared = (double)z * z;
+    float distanceSquared =
+        (float)((delta.x * delta.x + delta.y * delta.y) + zSquared);
+    if (distanceSquared < bestDistanceSquared) {
+      bestDistanceSquared = distanceSquared;
+      nearest = i;
     }
+  }
 
-    CCObject* member = (*party)[nearest]->creature;
-    const Math::Vector4f* target = &member->position;
-    float zero = 0.0f;
-    if (inView) {
-        float reducedSpeed = pullSpeed - s_pullRate * s_pullRate * dt;
-        pullSpeed = reducedSpeed;
-        pullSpeed = reducedSpeed > zero ? reducedSpeed : zero;
-    } else {
-        pullSpeed = s_pullRate * dt + pullSpeed;
-    }
+  CCObject *member = (*party)[nearest]->creature;
+  const Math::Vector4f *target = &member->position;
+  float zero = 0.0f;
+  if (inView) {
+    float reducedSpeed = pullSpeed - s_pullRate * s_pullRate * dt;
+    pullSpeed = reducedSpeed;
+    pullSpeed = reducedSpeed > zero ? reducedSpeed : zero;
+  } else {
+    pullSpeed = s_pullRate * dt + pullSpeed;
+  }
 
-    if (pullSpeed > zero) {
-        Math::Vector4f delta;
-        _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&target->x), _mm_load_ps(&focus.x)));
-        Math::Vector4f direction;
-        Vector3::Normalized(reinterpret_cast<Vector3*>(&direction), reinterpret_cast<const Vector3*>(&delta));
-        ScaleVector(delta, direction, pullSpeed);
-        ScaleVector(direction, delta, dt);
-        *reinterpret_cast<__m128*>(&panOffset) =
-            _mm_add_ps(*reinterpret_cast<__m128*>(&panOffset), *reinterpret_cast<__m128*>(&direction));
-    }
+  if (pullSpeed > zero) {
+    Math::Vector4f delta;
+    _mm_store_ps(&delta.x,
+                 _mm_sub_ps(_mm_load_ps(&target->x), _mm_load_ps(&focus.x)));
+    Math::Vector4f direction;
+    Vector3::Normalized(reinterpret_cast<Vector3 *>(&direction),
+                        reinterpret_cast<const Vector3 *>(&delta));
+    ScaleVector(delta, direction, pullSpeed);
+    ScaleVector(direction, delta, dt);
+    *reinterpret_cast<__m128 *>(&panOffset) =
+        _mm_add_ps(*reinterpret_cast<__m128 *>(&panOffset),
+                   *reinterpret_cast<__m128 *>(&direction));
+  }
 }
 
-static __forceinline float GreaterHeight(float a, float b)
-{
-    return a > b ? a : b;
+static __forceinline float GreaterHeight(float a, float b) {
+  return a > b ? a : b;
 }
 
 // FUNCTION: 0x00770030
-void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers* party)
-{
-    static float s_tacticalHeightKeepFraction = 0.75f;
-    static float s_tacticalHeightEaseSeconds = 0.33f;
-    unsigned count = party->InlineSize();
-    if (count != 0) {
-        float sum = (*party)[0]->creature->position.z;
-        float maxh = sum;
-        for (unsigned i = 1; i < count; ++i) {
-            ActivePartyMember* member = (*party)[i];
-            sum += member->creature->position.z;
-            CCCreature* creature = member->creature;
-            if (creature->position.z > maxh) maxh = creature->position.z;
-        }
-        sum = sum / (float)count;
-        float ct = (float)cos((double)(float)(s_tacticalPitchDegrees * 0.017453279346227646));
-        float x = ct * g_farDistance;
-        float f4 = x - s_tacticalHeightKeepFraction * x > 0.0f ? x - s_tacticalHeightKeepFraction * x : 0.0f;
-        float m = GreaterHeight(sum, maxh - f4);
-        float diff = fabsf(m - partyHeight);
-        float secs = GreaterHeight(s_tacticalHeightEaseSeconds, 1e-6f);
-        float rate = diff / secs;
-        if (diff < 1e-6f) {
-            partyHeight = m;
-            return;
-        }
-        float step = rate * dt < diff ? rate * dt : diff;
-        if (m < partyHeight) {
-            step = (float)(step * -1.0);
-        }
-        partyHeight = partyHeight + step;
+void CameraControllerExplore::EaseTacticalHeight(float dt,
+                                                 PartyMembers *party) {
+  static float s_tacticalHeightKeepFraction = 0.75f;
+  static float s_tacticalHeightEaseSeconds = 0.33f;
+  unsigned count = party->InlineSize();
+  if (count != 0) {
+    float sum = (*party)[0]->creature->position.z;
+    float maxh = sum;
+    for (unsigned i = 1; i < count; ++i) {
+      ActivePartyMember *member = (*party)[i];
+      sum += member->creature->position.z;
+      CCCreature *creature = member->creature;
+      if (creature->position.z > maxh)
+        maxh = creature->position.z;
     }
+    sum = sum / (float)count;
+    float ct = (float)cos(
+        (double)(float)(s_tacticalPitchDegrees * 0.017453279346227646));
+    float x = ct * g_farDistance;
+    float f4 = x - s_tacticalHeightKeepFraction * x > 0.0f
+                   ? x - s_tacticalHeightKeepFraction * x
+                   : 0.0f;
+    float m = GreaterHeight(sum, maxh - f4);
+    float diff = fabsf(m - partyHeight);
+    float secs = GreaterHeight(s_tacticalHeightEaseSeconds, 1e-6f);
+    float rate = diff / secs;
+    if (diff < 1e-6f) {
+      partyHeight = m;
+      return;
+    }
+    float step = rate * dt < diff ? rate * dt : diff;
+    if (m < partyHeight) {
+      step = (float)(step * -1.0);
+    }
+    partyHeight = partyHeight + step;
+  }
 }
 
-inline Vector3* Vector3::Normalized(Vector3* __restrict out, const Vector3* v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f) {
-        Vector3* u = Vector3::UnitX();
-        out->x = u->x; out->y = u->y; out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r; out->y = v->y * r; out->z = v->z * r;
+inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v) {
+  float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
+  if (lenSq <= 0.000001f) {
+    Vector3 *u = Vector3::UnitX();
+    out->x = u->x;
+    out->y = u->y;
+    out->z = u->z;
     return out;
+  }
+  float len = (float)sqrt((double)lenSq);
+  float r = 1.0f / len;
+  out->x = v->x * r;
+  out->y = v->y * r;
+  out->z = v->z * r;
+  return out;
 }
 
 // FUNCTION: 0x00770230
-bool CameraControllerExplore::PartyInView(CCObject* obj, PartyMembers* party, Math::Vector4f* offset)
-{
-    static float s_inViewMargin = 0.5f;
-    CameraControllerExplore* self = this;
-    CCObject* first = obj;
-    PartyMembers* list = party;
-    Math::Vector4f dir;
-    Math::Vector4f diff;
-    Math::Vector4f p;
-    Math::Vector4f t;
-    diff.x = 0.0f;
-    diff.y = 0.0f;
-    (volatile float&)diff.z = 0.0f;
+bool CameraControllerExplore::PartyInView(CCObject *obj, PartyMembers *party,
+                                          Math::Vector4f *offset) {
+  static float s_inViewMargin = 0.5f;
+  CameraControllerExplore *self = this;
+  CCObject *first = obj;
+  PartyMembers *list = party;
+  Math::Vector4f dir;
+  Math::Vector4f diff;
+  Math::Vector4f p;
+  Math::Vector4f t;
+  diff.x = 0.0f;
+  diff.y = 0.0f;
+  (volatile float &)diff.z = 0.0f;
 
-    if (offset != 0) {
-        __m128 s = _mm_add_ps(*(__m128*)&obj->position, *(__m128*)offset);
-        _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&self->focus.x), s));
-        diff.z = 0.0f;
-    }
-    dir.x = 0.0f;
-    dir.y = 0.0f;
-    dir.z = 0.0f;
-    float z = 0.0f;
-    float lengthSquared = diff.x * diff.x + diff.y * diff.y + z * z;
-    float len = sqrtf(lengthSquared);
-    if (len > 0.000001f) {
-        *(__m128*)&dir = *(__m128*)Vector3::Normalized((Vector3*)&p, (Vector3*)&diff);
-    }
-    float m = obj->PersonalSpace() + s_inViewMargin;
-    t.x = dir.x * m;
-    const double scale = m;
-    t.y = dir.y * scale;
-    t.z = dir.z * scale;
-    *(__m128*)&p = _mm_add_ps(*(__m128*)&t, *(__m128*)&diff);
-    if (self->ObjectScreenPosition(obj, (const Math::Vector4f*)&p)) {
+  if (offset != 0) {
+    __m128 s = _mm_add_ps(*(__m128 *)&obj->position, *(__m128 *)offset);
+    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&self->focus.x), s));
+    diff.z = 0.0f;
+  }
+  dir.x = 0.0f;
+  dir.y = 0.0f;
+  dir.z = 0.0f;
+  float z = 0.0f;
+  float lengthSquared = diff.x * diff.x + diff.y * diff.y + z * z;
+  float len = sqrtf(lengthSquared);
+  if (len > 0.000001f) {
+    *(__m128 *)&dir =
+        *(__m128 *)Vector3::Normalized((Vector3 *)&p, (Vector3 *)&diff);
+  }
+  float m = obj->PersonalSpace() + s_inViewMargin;
+  t.x = dir.x * m;
+  const double scale = m;
+  t.y = dir.y * scale;
+  t.z = dir.z * scale;
+  *(__m128 *)&p = _mm_add_ps(*(__m128 *)&t, *(__m128 *)&diff);
+  if (self->ObjectScreenPosition(obj, (const Math::Vector4f *)&p)) {
+    return true;
+  }
+  for (unsigned int i = 0; i < list->size(); ++i) {
+    ActivePartyMember **e = &(*list)[i];
+    CCObject *o = (*e)->creature;
+    if (o != first) {
+      float m2 = o->PersonalSpace() + s_inViewMargin;
+      t.x = dir.x * m2;
+      const double scale = m2;
+      t.y = dir.y * scale;
+      t.z = dir.z * scale;
+      *(__m128 *)&p = _mm_add_ps(*(__m128 *)&t, *(__m128 *)&diff);
+      if (self->ObjectScreenPosition(o, (const Math::Vector4f *)&p)) {
         return true;
+      }
     }
-    for (unsigned int i = 0; i < list->size(); ++i) {
-        ActivePartyMember** e = &(*list)[i];
-        CCObject* o = (*e)->creature;
-        if (o != first) {
-            float m2 = o->PersonalSpace() + s_inViewMargin;
-            t.x = dir.x * m2;
-            const double scale = m2;
-            t.y = dir.y * scale;
-            t.z = dir.z * scale;
-            *(__m128*)&p = _mm_add_ps(*(__m128*)&t, *(__m128*)&diff);
-            if (self->ObjectScreenPosition(o, (const Math::Vector4f*)&p)) {
-                return true;
-            }
-        }
-    }
-    return false;
+  }
+  return false;
 }
 
 // FUNCTION: 0x007709B0
-void CameraControllerExplore::OnTargetChanged(void* target, void* p2)
-{
-    if (target != 0) {
-        if (tacticalViewFlag == 1) {
-            *(__m128*)&panOffset = _mm_sub_ps(*(__m128*)&focus, *(__m128*)((char*)target + 0x120));
-            panOffset.z = 0.0f;
-        }
-        else if (p2 != 0) {
-            BeginFocusEase((CCObject *)(target), (CCObject *)(p2));
-        }
-        *(__m128*)&targetLastPosition = *(__m128*)((char*)target + 0x120);
+void CameraControllerExplore::OnTargetChanged(void *target, void *p2) {
+  if (target != 0) {
+    if (tacticalViewFlag == 1) {
+      *(__m128 *)&panOffset =
+          _mm_sub_ps(*(__m128 *)&focus, *(__m128 *)((char *)target + 0x120));
+      panOffset.z = 0.0f;
+    } else if (p2 != 0) {
+      BeginFocusEase((CCObject *)(target), (CCObject *)(p2));
     }
+    *(__m128 *)&targetLastPosition = *(__m128 *)((char *)target + 0x120);
+  }
 }
 
 // FUNCTION: 0x00770A10
-bool CameraControllerExplore::IsHostileTargetInCentre(CCObject* leader, PartyMembers* party)
-{
-    static float s_hostileInCentreMarginFraction = 0.33f;
-    bool result = false;
-    GroupHostility* gh = g_clientExoApp->groupHostility;
-    if (gh != 0) {
-        ECBase::ECDynArray<unsigned int> ids(0);
-        for (unsigned int i = 0; i < party->size(); ++i) {
-            CCCreature* creature = (*party)[i]->creature;
-            unsigned id = creature->combatData->attackTargetId;
-            if (ids.IndexOf(id) == -1) {
-                ids.push_back(id);
-            }
-        }
-        RECT rect;
-        EclipseGame::Get()->GetClientRect(&rect);
-        float frac = s_hostileInCentreMarginFraction;
-        int marginX = (int)(rect.right * frac);
-        int marginY = (int)(rect.bottom * frac);
-        for (unsigned int k = 0; k < ids.InlineSize(); ++k) {
-            CCCreature* creature = g_clientExoApp->GetCreatureById(ids[k]);
-            if (creature != 0 && (unsigned char)creature->IsActive() &&
-                gh->IsCreatureHostile(leader, creature) != 0 &&
-                IsObjectOnScreen(creature, 0, marginX, marginY)) {
-                result = true;
-                break;
-            }
-        }
+bool CameraControllerExplore::IsHostileTargetInCentre(CCObject *leader,
+                                                      PartyMembers *party) {
+  static float s_hostileInCentreMarginFraction = 0.33f;
+  bool result = false;
+  GroupHostility *gh = g_clientExoApp->groupHostility;
+  if (gh != 0) {
+    ECBase::ECDynArray<unsigned int> ids(0);
+    for (unsigned int i = 0; i < party->size(); ++i) {
+      CCCreature *creature = (*party)[i]->creature;
+      unsigned id = creature->combatData->attackTargetId;
+      if (ids.IndexOf(id) == -1) {
+        ids.push_back(id);
+      }
     }
-    return result;
+    RECT rect;
+    EclipseGame::Get()->GetClientRect(&rect);
+    float frac = s_hostileInCentreMarginFraction;
+    int marginX = (int)(rect.right * frac);
+    int marginY = (int)(rect.bottom * frac);
+    for (unsigned int k = 0; k < ids.InlineSize(); ++k) {
+      CCCreature *creature = g_clientExoApp->GetCreatureById(ids[k]);
+      if (creature != 0 && (unsigned char)creature->IsActive() &&
+          gh->IsCreatureHostile(leader, creature) != 0 &&
+          IsObjectOnScreen(creature, 0, marginX, marginY)) {
+        result = true;
+        break;
+      }
+    }
+  }
+  return result;
 }
 
-static __forceinline void AddVec4(Math::Vector4f& dst, const Math::Vector4f& rhs)
-{
-    dst.v = _mm_add_ps(dst.v, rhs.v);
+static __forceinline void AddVec4(Math::Vector4f &dst,
+                                  const Math::Vector4f &rhs) {
+  dst.v = _mm_add_ps(dst.v, rhs.v);
 }
 
 // FUNCTION: 0x00770BB0
-void CameraControllerExplore::KeepInView(CCObject* leader, PartyMembers* partyList)
-{
-    static float s_keepInViewMarginFraction = 0.25f;
-    if (panDragAnchor[0] != s_noPanDragPoint.x || panDragAnchor[1] != s_noPanDragPoint.y) {
-        *(__m128*)&panOffset = _mm_add_ps(*(__m128*)&dragPanOffset, *(__m128*)&panOffset);
-        ((volatile Math::Vector4f*)&dragPanOffset)->x = 0.0f;
-        ((volatile Math::Vector4f*)&dragPanOffset)->y = 0.0f;
-        ((volatile Math::Vector4f*)&dragPanOffset)->z = 0.0f;
-        panDragAnchor[0] = s_noPanDragPoint.x;
-        panDragAnchor[1] = s_noPanDragPoint.y;
+void CameraControllerExplore::KeepInView(CCObject *leader,
+                                         PartyMembers *partyList) {
+  static float s_keepInViewMarginFraction = 0.25f;
+  if (panDragAnchor[0] != s_noPanDragPoint.x ||
+      panDragAnchor[1] != s_noPanDragPoint.y) {
+    *(__m128 *)&panOffset =
+        _mm_add_ps(*(__m128 *)&dragPanOffset, *(__m128 *)&panOffset);
+    ((volatile Math::Vector4f *)&dragPanOffset)->x = 0.0f;
+    ((volatile Math::Vector4f *)&dragPanOffset)->y = 0.0f;
+    ((volatile Math::Vector4f *)&dragPanOffset)->z = 0.0f;
+    panDragAnchor[0] = s_noPanDragPoint.x;
+    panDragAnchor[1] = s_noPanDragPoint.y;
+  }
+  struct Local {
+    Math::Vector4f delta;
+    Vector3 p;
+  } local;
+  *(__m128 *)&local.delta =
+      _mm_sub_ps(*(__m128 *)&targetLastPosition, *(__m128 *)&leader->position);
+  local.delta.z = 0.0f;
+  if (IsHostileTargetInCentre(leader, partyList)) {
+    RECT rect;
+    EclipseGame::Get()->GetClientRect(&rect);
+    int marginX = 0;
+    Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta,
+                         (const Vector3 *)&flatRight);
+    float len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) +
+                      local.p.z * local.p.z);
+    if (len > 0.0f) {
+      marginX = (int)((float)rect.right * s_keepInViewMarginFraction);
     }
-    struct Local { Math::Vector4f delta; Vector3 p; } local;
-    *(__m128*)&local.delta = _mm_sub_ps(*(__m128*)&targetLastPosition, *(__m128*)&leader->position);
-    local.delta.z = 0.0f;
-    if (IsHostileTargetInCentre(leader, partyList)) {
-        RECT rect;
-        EclipseGame::Get()->GetClientRect(&rect);
-        int marginX = 0;
-        Vector3::ProjectOnto(&local.p, (const Vector3*)&local.delta, (const Vector3*)&flatRight);
-        float len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
-        if (len > 0.0f) {
-            marginX = (int)((float)rect.right * s_keepInViewMarginFraction);
-        }
-        int marginY = 0;
-        Vector3::ProjectOnto(&local.p, (const Vector3*)&local.delta, (const Vector3*)&flatForward);
-        len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) + local.p.z * local.p.z);
-        if (len > 0.0f) {
-            marginY = (int)((float)rect.bottom * s_keepInViewMarginFraction);
-        }
-        PartyMembers& party = *partyList;
-        unsigned int i = 0;
-        if (party.size() > i) {
-            do {
-                if (party[i]->selected) {
-                    if (!IsObjectOnScreen(party[i]->creature, 0, marginX, marginY)) {
-                        goto offscreen;
-                    }
-                }
-                i = i + 1;
-            } while (i < party.size());
-        }
-        goto add;
+    int marginY = 0;
+    Vector3::ProjectOnto(&local.p, (const Vector3 *)&local.delta,
+                         (const Vector3 *)&flatForward);
+    len = sqrtf((local.p.x * local.p.x + local.p.y * local.p.y) +
+                local.p.z * local.p.z);
+    if (len > 0.0f) {
+      marginY = (int)((float)rect.bottom * s_keepInViewMarginFraction);
     }
+    PartyMembers &party = *partyList;
+    unsigned int i = 0;
+    if (party.size() > i) {
+      do {
+        if (party[i]->selected) {
+          if (!IsObjectOnScreen(party[i]->creature, 0, marginX, marginY)) {
+            goto offscreen;
+          }
+        }
+        i = i + 1;
+      } while (i < party.size());
+    }
+    goto add;
+  }
 offscreen:
-    if (!ObjectScreenPosition(leader, 0)) {
-add:
-        AddVec4(panOffset, local.delta);
-    }
-    *(__m128*)&local.delta = _mm_sub_ps(*(__m128*)&focus, *(__m128*)&leader->position);
-    local.delta.z = 0.0f;
-    if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y + local.delta.z * local.delta.z) <
-        (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y + panOffset.z * panOffset.z)) {
-        *(__m128*)&panOffset = *(__m128*)&local.delta;
-    }
+  if (!ObjectScreenPosition(leader, 0)) {
+  add:
+    AddVec4(panOffset, local.delta);
+  }
+  *(__m128 *)&local.delta =
+      _mm_sub_ps(*(__m128 *)&focus, *(__m128 *)&leader->position);
+  local.delta.z = 0.0f;
+  if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y +
+              local.delta.z * local.delta.z) <
+      (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y +
+              panOffset.z * panOffset.z)) {
+    *(__m128 *)&panOffset = *(__m128 *)&local.delta;
+  }
 }
 
-// The active party members, each with its selection state (destructor 0x00770FA0).
-class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember*> {
+// The active party members, each with its selection state (destructor
+// 0x00770FA0).
+class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember *> {
 public:
-    ActivePartyList();
+  ActivePartyList();
 };
 
-// From src/Camera/0x00770E80_CameraControllerExplore_CollectActivePartyMembers.cpp
+// From
+// src/Camera/0x00770E80_CameraControllerExplore_CollectActivePartyMembers.cpp
 // FUNCTION: 0x00770E80
 ActivePartyList::ActivePartyList()
-    : ECBase::ECDynArray<ActivePartyMember*>(0)
-{
-    CCParty* party = g_clientExoApp->GetParty();
-    if (party != 0) {
-        ECBase::ECDynArray<unsigned int>* selectedIds = &party->selectedIds;
-        ECBase::ECDynArray<unsigned int>* activeIds = &party->activePartyIds;
-        for (unsigned int i = 0; i < activeIds->size(); ++i) {
-            CCCreature* creature = g_clientExoApp->GetCreatureById((*activeIds)[i]);
-            if (creature != 0) {
-                ActivePartyMember* entry = new ActivePartyMember();
-                entry->creature = creature;
-                unsigned int id = creature->CGameObject_data.Get();
-                entry->selected = selectedIds->VectorContains(id);
-                push_back(entry);
-            }
-        }
+    : ECBase::ECDynArray<ActivePartyMember *>(0) {
+  CCParty *party = g_clientExoApp->GetParty();
+  if (party != 0) {
+    ECBase::ECDynArray<unsigned int> *selectedIds = &party->selectedIds;
+    ECBase::ECDynArray<unsigned int> *activeIds = &party->activePartyIds;
+    for (unsigned int i = 0; i < activeIds->size(); ++i) {
+      CCCreature *creature = g_clientExoApp->GetCreatureById((*activeIds)[i]);
+      if (creature != 0) {
+        ActivePartyMember *entry = new ActivePartyMember();
+        entry->creature = creature;
+        unsigned int id = creature->CGameObject_data.Get();
+        entry->selected = selectedIds->VectorContains(id);
+        push_back(entry);
+      }
     }
+  }
 }
 
 // From src/Camera/0x00770FF0_CameraControllerExplore_ResetBehind.cpp
 // FUNCTION: 0x00770FF0
-void CameraControllerExplore::ResetBehind()
-{
-    CameraControllerBase::ResetBehind();
-    SetPitchFromZoom();
-    ClearPan();
-    rig->SetCollisionMode(0, true);
-    UpdateRoofFade(true);
-    if (tacticalViewFlag == 1) {
-        ActivePartyList party;
-        EaseTacticalHeight(65505.0f, &party);
-    }
+void CameraControllerExplore::ResetBehind() {
+  CameraControllerBase::ResetBehind();
+  SetPitchFromZoom();
+  ClearPan();
+  rig->SetCollisionMode(0, true);
+  UpdateRoofFade(true);
+  if (tacticalViewFlag == 1) {
+    ActivePartyList party;
+    EaseTacticalHeight(65505.0f, &party);
+  }
 }
 
 // FUNCTION: 0x00771060
-void CameraControllerExplore::TacticalStep(float dt, CCObject* target, PartyMembers* party)
-{
-    Math::Vector4f local;
-    float local30;
-    unsigned x;
-    int y;
-    char directional;
-    EaseTacticalHeight(dt, party);
-    if (!focusEase.active) {
-        if (zoomSetting > zoomLeast) {
-            const Math::Vector4f* offset = GetFocusOffset(&local);
-            float sq = offset->y * offset->y + offset->x * offset->x + offset->z * offset->z;
-            if (sq > 0.0f) {
-                EaseFocusBackToTarget(target);
-            }
-        } else {
-            bool inView = PartyInView(target, party, 0);
-            PullToParty(dt, inView, party);
-            if (inView) {
-                rig->orientation.GetYAxis(&local.x);
-                *(__m128*)&flatForward = *(__m128*)&local;
-                flatForward.z = 0.0f;
-                Vector3* n = Vector3::Normalized((Vector3*)&local, (Vector3*)&flatForward);
-                *(__m128*)&flatForward = *(__m128*)n;
-                Vector3* uz = Vector3::UnitZ();
-                Vector3* c = Vector3::Cross((Vector3*)&local, (Vector3*)&flatForward, (Vector3*)uz);
-                *(__m128*)&flatRight = *(__m128*)c;
-                local30 = 65505.0f;
-                x = 0;
-                y = 0;
-                directional = 0;
-                // Keep the input and key temporaries in distinct stack slots under VC8.
-                typedef void (CameraControllerBase::*ReadCameraInput)(float*, float*, float*, float, unsigned*, int*, char*);
-                const ReadCameraInput readCameraInput = &CameraControllerBase::ReadInput;
-                (this->*readCameraInput)(&local30, &local30, &local30, dt, &x, &y, &directional);
-                bool d1 = Input::Get()->IsDown(0xe);
-                bool d2 = Input::Get()->IsDown(0x10);
-                if (!d1 && (d2 || directional)) {
-                    PanInput* v = (PanInput*)&local;
-                    v->x = x;
-                    v->y = y;
-                    v->directional = directional;
-                    PlayerPan(dt, v, target, party);
-                    return;
-                }
-                KeepInView(target, party);
-            }
+void CameraControllerExplore::TacticalStep(float dt, CCObject *target,
+                                           PartyMembers *party) {
+  Math::Vector4f local;
+  float local30;
+  unsigned x;
+  int y;
+  char directional;
+  EaseTacticalHeight(dt, party);
+  if (!focusEase.active) {
+    if (zoomSetting > zoomLeast) {
+      const Math::Vector4f *offset = GetFocusOffset(&local);
+      float sq =
+          offset->y * offset->y + offset->x * offset->x + offset->z * offset->z;
+      if (sq > 0.0f) {
+        EaseFocusBackToTarget(target);
+      }
+    } else {
+      bool inView = PartyInView(target, party, 0);
+      PullToParty(dt, inView, party);
+      if (inView) {
+        rig->orientation.GetYAxis(&local.x);
+        *(__m128 *)&flatForward = *(__m128 *)&local;
+        flatForward.z = 0.0f;
+        Vector3 *n =
+            Vector3::Normalized((Vector3 *)&local, (Vector3 *)&flatForward);
+        *(__m128 *)&flatForward = *(__m128 *)n;
+        Vector3 *uz = Vector3::UnitZ();
+        Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward,
+                                    (Vector3 *)uz);
+        *(__m128 *)&flatRight = *(__m128 *)c;
+        local30 = 65505.0f;
+        x = 0;
+        y = 0;
+        directional = 0;
+        // Keep the input and key temporaries in distinct stack slots under VC8.
+        typedef void (CameraControllerBase::*ReadCameraInput)(
+            float *, float *, float *, float, unsigned *, int *, char *);
+        const ReadCameraInput readCameraInput =
+            &CameraControllerBase::ReadInput;
+        (this->*readCameraInput)(&local30, &local30, &local30, dt, &x, &y,
+                                 &directional);
+        bool d1 = Input::Get()->IsDown(0xe);
+        bool d2 = Input::Get()->IsDown(0x10);
+        if (!d1 && (d2 || directional)) {
+          PanInput *v = (PanInput *)&local;
+          v->x = x;
+          v->y = y;
+          v->directional = directional;
+          PlayerPan(dt, v, target, party);
+          return;
         }
+        KeepInView(target, party);
+      }
     }
+  }
 }
 
 // FUNCTION: 0x007714B0
-void CameraControllerExplore::Update(float dt)
-{
-    zoomStep = g_ClientOptions->mouseZoomSensitivity.Get() * s_wheelStepScale;
-    closeRadius = g_closeDistance;
-    farRadius = g_farDistance;
-    UpdateViewSwitch(dt);
-    CameraControllerBase::Update(dt);
-    UpdateFocus(dt);
-    ApplyOrbit();
-    UpdateRoofFade(false);
-    UpdateCollisionMode();
-    ReleaseBlockedTactical();
-    UpdateUsageStats(dt);
+void CameraControllerExplore::Update(float dt) {
+  zoomStep = g_ClientOptions->mouseZoomSensitivity.Get() * s_wheelStepScale;
+  closeRadius = g_closeDistance;
+  farRadius = g_farDistance;
+  UpdateViewSwitch(dt);
+  CameraControllerBase::Update(dt);
+  UpdateFocus(dt);
+  ApplyOrbit();
+  UpdateRoofFade(false);
+  UpdateCollisionMode();
+  ReleaseBlockedTactical();
+  UpdateUsageStats(dt);
 }

@@ -6,42 +6,42 @@
 class GFxFontResource;
 class GFxMovieDef;
 
-class GFxFontLib : public GFxState
-{
-    class GFxFontLibImpl *pImpl;
-    public:
-    GFxFontLib();
-    virtual ~GFxFontLib();
+class GFxFontLib : public GFxState {
+  class GFxFontLibImpl *pImpl;
 
-    void AddFontsFrom(GFxMovieDef* md, bool pin = 1);
+public:
+  GFxFontLib();
+  virtual ~GFxFontLib();
 
-    class FontResult
-    {
-        friend class GFxFontLib;
+  void AddFontsFrom(GFxMovieDef *md, bool pin = 1);
 
-        GFxMovieDef* pMovieDef;
-        GFxFontResource* pFontResource;
-        void SetResult(GFxMovieDef* pmovieDef, GFxFontResource* pfont);
-        public:
-        FontResult() { pMovieDef = 0; pFontResource = 0; }
-        ~FontResult();
+  class FontResult {
+    friend class GFxFontLib;
 
-        GFxMovieDef* GetMovieDef() const { return pMovieDef; }
-        GFxFontResource* GetFontResource() const { return pFontResource; }
-    };
+    GFxMovieDef *pMovieDef;
+    GFxFontResource *pFontResource;
+    void SetResult(GFxMovieDef *pmovieDef, GFxFontResource *pfont);
 
-    virtual bool FindFont(FontResult *presult,
-    const char* name, UInt fontFlags,
-    GFxMovieDef* puserDef, GFxSharedState *psharedStates);
+  public:
+    FontResult() {
+      pMovieDef = 0;
+      pFontResource = 0;
+    }
+    ~FontResult();
+
+    GFxMovieDef *GetMovieDef() const { return pMovieDef; }
+    GFxFontResource *GetFontResource() const { return pFontResource; }
+  };
+
+  virtual bool FindFont(FontResult *presult, const char *name, UInt fontFlags,
+                        GFxMovieDef *puserDef, GFxSharedState *psharedStates);
 };
 
-inline void GFxSharedState::SetFontLib(GFxFontLib* riArg)
-{
-    SetState(GFxState::State_FontLib, riArg);
+inline void GFxSharedState::SetFontLib(GFxFontLib *riArg) {
+  SetState(GFxState::State_FontLib, riArg);
 }
-inline GPtr<GFxFontLib> GFxSharedState::GetFontLib() const
-{
-    return *(GFxFontLib*) GetStateAddRef(GFxState::State_FontLib);
+inline GPtr<GFxFontLib> GFxSharedState::GetFontLib() const {
+  return *(GFxFontLib *)GetStateAddRef(GFxState::State_FontLib);
 }
 
 #endif

@@ -3,9 +3,11 @@
 
 // Retain the game's out-of-line string entry points on the verified layout.
 
-
-// Isolate the header's legacy string declarations while using the verified name type.
-namespace Physics { namespace MaterialHeaderStrings = ::ECBase; }
+// Isolate the header's legacy string declarations while using the verified name
+// type.
+namespace Physics {
+namespace MaterialHeaderStrings = ::ECBase;
+}
 #define std MaterialHeaderStd
 #define ECBase MaterialHeaderStrings
 #include "Physics/MaterialPrototype.h"
@@ -15,43 +17,44 @@ namespace Physics { namespace MaterialHeaderStrings = ::ECBase; }
 namespace Physics {
 class PhysicsFlags {
 public:
-    char pad0[0x130];
-    unsigned char bit130;
+  char pad0[0x130];
+  unsigned char bit130;
 };
-}
+} // namespace Physics
 
 namespace GraphicsStructures {
 class ObjectNodeEmitterSprite {
 public:
-    virtual ~ObjectNodeEmitterSprite();
-    void RegisterPhysics(void* physicsWorld);
+  virtual ~ObjectNodeEmitterSprite();
+  void RegisterPhysics(void *physicsWorld);
+
 private:
-    int pad0[(0x310 - 4) / 4];
-    Physics::PhysicsFlags* unk310;
-    int pad1[(0x328 - 0x314) / 4];
-    int unk328;
-    int pad2[(0x3e0 - 0x32c) / 4];
-    float unk3E0;
-    float unk3E4;
+  int pad0[(0x310 - 4) / 4];
+  Physics::PhysicsFlags *unk310;
+  int pad1[(0x328 - 0x314) / 4];
+  int unk328;
+  int pad2[(0x3e0 - 0x32c) / 4];
+  float unk3E0;
+  float unk3E4;
 };
-}
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x00550370
-void GraphicsStructures::ObjectNodeEmitterSprite::RegisterPhysics(void* physicsWorld)
-{
-    if (unk310->bit130 & 1) {
-        Physics::MaterialPrototype* m = 0;
-        if (unk328 == 0) {
-            ECBase::ECString local;
-            ECBase::ECString::Format(&local, L"ObjectNodeEmitterSprite_%d", this);
-            *(ECBase::ECString*)((char*)this + 0x314) = local;
-        }
-        m = new Physics::MaterialPrototype();
-        m->unk0 = unk3E4;
-        m->unk4 = 0.5f;
-        m->unk8 = unk3E0;
-        *(ECBase::ECString*)&m->name = *(ECBase::ECString*)((char*)this + 0x314);
-        void** vt = *(void***)physicsWorld;
-        ((void (__thiscall*)(void*, void*))vt[17])(physicsWorld, m);
+void GraphicsStructures::ObjectNodeEmitterSprite::RegisterPhysics(
+    void *physicsWorld) {
+  if (unk310->bit130 & 1) {
+    Physics::MaterialPrototype *m = 0;
+    if (unk328 == 0) {
+      ECBase::ECString local;
+      ECBase::ECString::Format(&local, L"ObjectNodeEmitterSprite_%d", this);
+      *(ECBase::ECString *)((char *)this + 0x314) = local;
     }
+    m = new Physics::MaterialPrototype();
+    m->unk0 = unk3E4;
+    m->unk4 = 0.5f;
+    m->unk8 = unk3E0;
+    *(ECBase::ECString *)&m->name = *(ECBase::ECString *)((char *)this + 0x314);
+    void **vt = *(void ***)physicsWorld;
+    ((void(__thiscall *)(void *, void *))vt[17])(physicsWorld, m);
+  }
 }

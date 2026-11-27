@@ -8,43 +8,45 @@ class GASBooleanObject;
 class GASBooleanProto;
 class GASBooleanCtorFunction;
 
-class GASBooleanObject : public GASObject
-{
-    protected:
-    bool Value;
+class GASBooleanObject : public GASObject {
+protected:
+  bool Value;
 
-    void CommonInit (GASEnvironment* penv);
+  void CommonInit(GASEnvironment *penv);
 
-    public:
+public:
+  GASBooleanObject(GASStringContext *scArg = 0) : GASObject(), Value(0) {
+    GUNUSED(scArg);
+  }
+  GASBooleanObject(GASEnvironment *penv);
+  GASBooleanObject(GASEnvironment *penv, bool val);
+  virtual const char *GetTextValue(GASEnvironment *penv = 0) const;
 
-    GASBooleanObject(GASStringContext* scArg = 0) : GASObject(), Value (0) { GUNUSED(scArg); }
-    GASBooleanObject(GASEnvironment* penv);
-    GASBooleanObject(GASEnvironment* penv, bool val);
-    virtual const char* GetTextValue(GASEnvironment* penv = 0) const;
+  ObjectType GetObjectType() const { return Object_Boolean; }
 
-    ObjectType GetObjectType() const { return Object_Boolean; }
+  virtual void SetValue(GASEnvironment *penv, const GASValue &);
+  virtual GASValue GetValue() const;
 
-    virtual void SetValue(GASEnvironment* penv, const GASValue&);
-    virtual GASValue GetValue() const;
-
-    static bool InvokePrimitiveMethod(const GASFnCall& fnCall, const GASString& methodName);
+  static bool InvokePrimitiveMethod(const GASFnCall &fnCall,
+                                    const GASString &methodName);
 };
 
-class GASBooleanProto : public GASPrototype<GASBooleanObject>
-{
-    public:
-    GASBooleanProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
+class GASBooleanProto : public GASPrototype<GASBooleanObject> {
+public:
+  GASBooleanProto(GASStringContext *psc, GASObject *pprototype,
+                  const GASFunctionRef &constructor);
 };
 
-class GASBooleanCtorFunction : public GASCFunctionObject
-{
-    public:
-    GASBooleanCtorFunction(GASStringContext *psc);
+class GASBooleanCtorFunction : public GASCFunctionObject {
+public:
+  GASBooleanCtorFunction(GASStringContext *psc);
 
-    virtual GASObject* CreateNewObject(GASStringContext*) const { return new GASBooleanObject(); }
+  virtual GASObject *CreateNewObject(GASStringContext *) const {
+    return new GASBooleanObject();
+  }
 
-    static void GlobalCtor(const GASFnCall& fn);
-    static GASFunctionRef Register(GASGlobalContext* gc);
+  static void GlobalCtor(const GASFnCall &fn);
+  static GASFunctionRef Register(GASGlobalContext *gc);
 };
 
 #endif

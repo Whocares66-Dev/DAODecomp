@@ -3,16 +3,15 @@
 
 class GFxMorphCharacterDef {
 public:
-    ~GFxMorphCharacterDef();
-    GFxMorphCharacterDef* vfunction1(unsigned char flags);
+  ~GFxMorphCharacterDef();
+  GFxMorphCharacterDef *vfunction1(unsigned char flags);
 };
 
 // FUNCTION: 0x0095DD50
-GFxMorphCharacterDef* GFxMorphCharacterDef::vfunction1(unsigned char flags)
-{
-    this->GFxMorphCharacterDef::~GFxMorphCharacterDef();
-    if (flags & 1) {
-        GMemory::Free(this);
-    }
-    return this;
+GFxMorphCharacterDef *GFxMorphCharacterDef::vfunction1(unsigned char flags) {
+  this->GFxMorphCharacterDef::~GFxMorphCharacterDef();
+  if (flags & 1) {
+    GMemory::Free(this);
+  }
+  return this;
 }

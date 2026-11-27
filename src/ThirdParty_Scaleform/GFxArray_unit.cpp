@@ -6,177 +6,156 @@
 
 #include <stdlib.h>
 // FUNCTION: 0x009B5D90
-static bool GAS_ParseNumber(const char* strArg, GASNumber* retValArg)
-{
-    if (strArg == 0 || *strArg == 0)
-        return false;
-    char lead = *strArg;
-    if ((lead >= '0' && lead <= '9') || lead == '+' || lead == '-' || lead == '.')
-    {
-        char* tail;
-        *retValArg = (GASNumber)strtod(strArg, &tail);
-        if (tail == 0 || *tail == 0)
-            return true;
-    }
+static bool GAS_ParseNumber(const char *strArg, GASNumber *retValArg) {
+  if (strArg == 0 || *strArg == 0)
     return false;
+  char lead = *strArg;
+  if ((lead >= '0' && lead <= '9') || lead == '+' || lead == '-' ||
+      lead == '.') {
+    char *tail;
+    *retValArg = (GASNumber)strtod(strArg, &tail);
+    if (tail == 0 || *tail == 0)
+      return true;
+  }
+  return false;
 }
 
-int GASArraySortFunctor::Compare(const GASValue* aArg, const GASValue* bArg) const
-{
-    GASValue dummyVar;
-    if(aArg == 0) aArg = &dummyVar;
-    if(bArg == 0) bArg = &dummyVar;
-    int cmpValVar = 0;
+int GASArraySortFunctor::Compare(const GASValue *aArg,
+                                 const GASValue *bArg) const {
+  GASValue dummyVar;
+  if (aArg == 0)
+    aArg = &dummyVar;
+  if (bArg == 0)
+    bArg = &dummyVar;
+  int cmpValVar = 0;
 
-    if(Func != NULL)
-    {
-        GASValue retValVar;
-        Env->Push(*bArg);
-        Env->Push(*aArg);
+  if (Func != NULL) {
+    GASValue retValVar;
+    Env->Push(*bArg);
+    Env->Push(*aArg);
 
-        GASFnCall fnVar(&retValVar, This, Env, 2, Env->GetTopIndex());
+    GASFnCall fnVar(&retValVar, This, Env, 2, Env->GetTopIndex());
 
-        Func(fnVar);
-        Env->Drop(2);
-        if(fnVar.Result)
-        {
-            cmpValVar = (int)fnVar.Result->ToNumber(Env);
-            return (Flags & GASArrayObject::SortFlags_Descending) ? -cmpValVar : cmpValVar;
-        }
+    Func(fnVar);
+    Env->Drop(2);
+    if (fnVar.Result) {
+      cmpValVar = (int)fnVar.Result->ToNumber(Env);
+      return (Flags & GASArrayObject::SortFlags_Descending) ? -cmpValVar
+                                                            : cmpValVar;
     }
-    else
-    {
-        bool numericAVar = false;
-        bool numericBVar = false;
-        GASNumber valAVar=0;
-        GASNumber valBVar=0;
+  } else {
+    bool numericAVar = false;
+    bool numericBVar = false;
+    GASNumber valAVar = 0;
+    GASNumber valBVar = 0;
 
-        if(Flags & GASArrayObject::SortFlags_Numeric)
-        {
+    if (Flags & GASArrayObject::SortFlags_Numeric) {
 
-            if (aArg->IsNumber())
-            {
-                valAVar = aArg->ToNumber(Env);
-                numericAVar = true;
-            }
-            else
-            {
-                GASString saVar(aArg->ToString(Env));
-                numericAVar = GAS_ParseNumber(saVar.ToCStr(), &valAVar);
-            }
+      if (aArg->IsNumber()) {
+        valAVar = aArg->ToNumber(Env);
+        numericAVar = true;
+      } else {
+        GASString saVar(aArg->ToString(Env));
+        numericAVar = GAS_ParseNumber(saVar.ToCStr(), &valAVar);
+      }
 
-            if (bArg->IsNumber())
-            {
-                valBVar = bArg->ToNumber(Env);
-                numericBVar = true;
-            }
-            else
-            {
-                GASString sbVar(bArg->ToString(Env));
-                numericBVar = GAS_ParseNumber(sbVar.ToCStr(), &valBVar);
-            }
-        }
-
-        if(numericAVar && numericBVar)
-        {
-            if(valAVar < valBVar) cmpValVar = -1;
-            if(valBVar < valAVar) cmpValVar = 1;
-            return (Flags & GASArrayObject::SortFlags_Descending) ? -cmpValVar : cmpValVar;
-        }
-        else
-        {
-            GASString saVar(aArg->ToString(Env));
-            GASString sbVar(bArg->ToString(Env));
-
-            cmpValVar = (Flags & GASArrayObject::SortFlags_CaseInsensitive)?
-            GFxString::CompareNoCase(saVar.ToCStr(), sbVar.ToCStr()) :
-            ::gfc_strcmp (saVar.ToCStr(), sbVar.ToCStr());
-            return (Flags & GASArrayObject::SortFlags_Descending) ? -cmpValVar : cmpValVar;
-        }
+      if (bArg->IsNumber()) {
+        valBVar = bArg->ToNumber(Env);
+        numericBVar = true;
+      } else {
+        GASString sbVar(bArg->ToString(Env));
+        numericBVar = GAS_ParseNumber(sbVar.ToCStr(), &valBVar);
+      }
     }
-    return 0;
+
+    if (numericAVar && numericBVar) {
+      if (valAVar < valBVar)
+        cmpValVar = -1;
+      if (valBVar < valAVar)
+        cmpValVar = 1;
+      return (Flags & GASArrayObject::SortFlags_Descending) ? -cmpValVar
+                                                            : cmpValVar;
+    } else {
+      GASString saVar(aArg->ToString(Env));
+      GASString sbVar(bArg->ToString(Env));
+
+      cmpValVar = (Flags & GASArrayObject::SortFlags_CaseInsensitive)
+                      ? GFxString::CompareNoCase(saVar.ToCStr(), sbVar.ToCStr())
+                      : ::gfc_strcmp(saVar.ToCStr(), sbVar.ToCStr());
+      return (Flags & GASArrayObject::SortFlags_Descending) ? -cmpValVar
+                                                            : cmpValVar;
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: 0x009B6520
-bool GASArrayObject::RecursionLimitReached() const
-{
-    if (RecursionCount >= 255)
-    {
-        LogPtr->LogScriptError("256 levels of recursion is reached\n");
-        return true;
-    }
-    return false;
+bool GASArrayObject::RecursionLimitReached() const {
+  if (RecursionCount >= 255) {
+    LogPtr->LogScriptError("256 levels of recursion is reached\n");
+    return true;
+  }
+  return false;
 }
 
 // FUNCTION: 0x009B6E20
-void GASArrayObject::DetachAll()
-{
-    Elements.clear();
-}
+void GASArrayObject::DetachAll() { Elements.clear(); }
 
 // FUNCTION: 0x009B68B0
-void GASArrayObject::PopBack()
-{
-    int count = (int)Elements.size();
-    if (count != 0)
-        Resize(count - 1);
+void GASArrayObject::PopBack() {
+  int count = (int)Elements.size();
+  if (count != 0)
+    Resize(count - 1);
 }
 
 // FUNCTION: 0x009B68D0
-void GASArrayObject::RemoveElements(int startArg, int countArg)
-{
-    if (Elements.size() != 0)
-    {
-        for (int k = 0; k < countArg; k++)
-            delete Elements[startArg + k];
-        for (int from = startArg + countArg; from < (int)Elements.size(); from++)
-        {
-            Elements[from - countArg] = Elements[from];
-            Elements[from] = 0;
-        }
-        Elements.resize(Elements.size() - countArg);
+void GASArrayObject::RemoveElements(int startArg, int countArg) {
+  if (Elements.size() != 0) {
+    for (int k = 0; k < countArg; k++)
+      delete Elements[startArg + k];
+    for (int from = startArg + countArg; from < (int)Elements.size(); from++) {
+      Elements[from - countArg] = Elements[from];
+      Elements[from] = 0;
     }
+    Elements.resize(Elements.size() - countArg);
+  }
 }
 
 // FUNCTION: 0x009B6000
-void GASArrayObject::SetElement(int iArg, const GASValue& valArg)
-{
-    if (iArg < 0 || iArg >= int(Elements.size()))
-        return;
-    if (Elements[iArg] == 0)
-        Elements[iArg] = new GASValue;
-    *Elements[iArg] = valArg;
+void GASArrayObject::SetElement(int iArg, const GASValue &valArg) {
+  if (iArg < 0 || iArg >= int(Elements.size()))
+    return;
+  if (Elements[iArg] == 0)
+    Elements[iArg] = new GASValue;
+  *Elements[iArg] = valArg;
 }
 
 // FUNCTION: 0x009B6050
-void GASArrayObject::Reverse()
-{
-    for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
-        GTL::gswap(Elements[lo], Elements[hi]);
+void GASArrayObject::Reverse() {
+  for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
+    GTL::gswap(Elements[lo], Elements[hi]);
 }
 
 // FUNCTION: 0x009B5DE0
-int GASArrayObject::ParseIndex(const GASString& nameArg)
-{
-    const char* cursor = nameArg.ToCStr();
-    while (*cursor != 0 && *cursor >= '0' && *cursor <= '9')
-        cursor++;
-    if (*cursor != 0)
-        return -1;
-    return atoi(nameArg.ToCStr());
+int GASArrayObject::ParseIndex(const GASString &nameArg) {
+  const char *cursor = nameArg.ToCStr();
+  while (*cursor != 0 && *cursor >= '0' && *cursor <= '9')
+    cursor++;
+  if (*cursor != 0)
+    return -1;
+  return atoi(nameArg.ToCStr());
 }
 
 // FUNCTION: 0x009B64C0
-bool GASArrayObject::HasMember(GASStringContext *scArg, const GASString& nameArg, bool inclPrototypesArg)
-{
-    int slot = ParseIndex(nameArg);
-    if (slot >= 0)
-    {
-        if (slot >= (int)Elements.size() || Elements[slot] == NULL ||
-            Elements[slot]->IsUndefined() || Elements[slot]->IsNull())
-            return false;
-        return true;
-    }
-    return GASObject::HasMember(scArg, nameArg, inclPrototypesArg);
+bool GASArrayObject::HasMember(GASStringContext *scArg,
+                               const GASString &nameArg,
+                               bool inclPrototypesArg) {
+  int slot = ParseIndex(nameArg);
+  if (slot >= 0) {
+    if (slot >= (int)Elements.size() || Elements[slot] == NULL ||
+        Elements[slot]->IsUndefined() || Elements[slot]->IsNull())
+      return false;
+    return true;
+  }
+  return GASObject::HasMember(scArg, nameArg, inclPrototypesArg);
 }
-

@@ -2,84 +2,81 @@ struct Buffer;
 struct Ref;
 
 struct FormatRef {
-    Ref* ptr;
+  Ref *ptr;
 
-    __forceinline FormatRef() : ptr(0) {}
+  __forceinline FormatRef() : ptr(0) {}
 };
 
 struct Entry {
-    int start;
-    int count;
-    Ref* format;
+  int start;
+  int count;
+  Ref *format;
 
-    __forceinline bool Contains(int value) const {
-        return value >= start && value <= start + count - 1;
-    }
+  __forceinline bool Contains(int value) const {
+    return value >= start && value <= start + count - 1;
+  }
 };
 
 struct IndexRange;
 struct IndexResult {
-    IndexRange* owner;
-    int index;
-    __forceinline Entry& operator*() const;
-    __forceinline bool Valid() const;
-    __forceinline void Next();
+  IndexRange *owner;
+  int index;
+  __forceinline Entry &operator*() const;
+  __forceinline bool Valid() const;
+  __forceinline void Next();
 };
 
 struct IndexRange {
-    Entry* entries;
-    unsigned count;
-    IndexResult FUN_00986DF0(int value);
-    __forceinline Entry& At(int i) { return entries[i]; }
+  Entry *entries;
+  unsigned count;
+  IndexResult FUN_00986DF0(int value);
+  __forceinline Entry &At(int i) { return entries[i]; }
 };
 
-__forceinline Entry& IndexResult::operator*() const {
-    return owner->At(index);
-}
+__forceinline Entry &IndexResult::operator*() const { return owner->At(index); }
 
 __forceinline bool IndexResult::Valid() const {
-    return index >= 0 && (unsigned)index < owner->count;
+  return index >= 0 && (unsigned)index < owner->count;
 }
 
 __forceinline void IndexResult::Next() {
-    if (index < (int)owner->count)
-        ++index;
+  if (index < (int)owner->count)
+    ++index;
 }
 
 struct TextRun {
-    const wchar_t* text;
-    unsigned start;
-    unsigned length;
-    FormatRef format;
+  const wchar_t *text;
+  unsigned start;
+  unsigned length;
+  FormatRef format;
 
-    __forceinline TextRun() : text(0), start(0), length(0), format() {}
+  __forceinline TextRun() : text(0), start(0), length(0), format() {}
 };
 
 struct FUN_009876B0 {
-    TextRun run;
-    IndexRange* range;
-    IndexResult result;
-    Buffer* buffer;
-    int offset;
+  TextRun run;
+  IndexRange *range;
+  IndexResult result;
+  Buffer *buffer;
+  int offset;
 
-    FUN_009876B0(IndexRange* r, Buffer* source, int value);
+  FUN_009876B0(IndexRange *r, Buffer *source, int value);
 };
 
-// Positions a text cursor at the start of the containing range or just past the preceding range.
+// Positions a text cursor at the start of the containing range or just past the
+// preceding range.
 // FUNCTION: 0x009876B0
-FUN_009876B0::FUN_009876B0(IndexRange* r, Buffer* source, int value)
-    : range(r),
-      result(r->FUN_00986DF0(value)), buffer(source), offset(0)
-{
-    if (result.Valid()) {
-        if (!(*result).Contains(value)) {
-            if (value > (*result).start) {
-                offset = (*result).start;
-                offset += (*result).count;
-                result.Next();
-            }
-        } else {
-            offset = (*result).start;
-        }
+FUN_009876B0::FUN_009876B0(IndexRange *r, Buffer *source, int value)
+    : range(r), result(r->FUN_00986DF0(value)), buffer(source), offset(0) {
+  if (result.Valid()) {
+    if (!(*result).Contains(value)) {
+      if (value > (*result).start) {
+        offset = (*result).start;
+        offset += (*result).count;
+        result.Next();
+      }
+    } else {
+      offset = (*result).start;
     }
+  }
 }

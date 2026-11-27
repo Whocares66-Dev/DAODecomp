@@ -14,503 +14,483 @@
 #include "Math/Vector3.h"
 
 extern unsigned int g_inventoryFlags;
-extern CClientExoApp* g_clientExoApp;
+extern CClientExoApp *g_clientExoApp;
 
-template<> unsigned int std::vector<CCItem*>::size() const;
-template<> bool std::vector<CCItem*>::empty() const;
-template<> void std::vector<CCItem*>::push_back(CCItem* const& value);
-template<> void std::vector<void*>::push_back(void* const& value);
+template <> unsigned int std::vector<CCItem *>::size() const;
+template <> bool std::vector<CCItem *>::empty() const;
+template <> void std::vector<CCItem *>::push_back(CCItem *const &value);
+template <> void std::vector<void *>::push_back(void *const &value);
 
-static __forceinline bool IterValid(const ItemIteratorHandle& it)
-{
-    return it.handle && static_cast<unsigned char>(static_cast<ItemIteratorImpl*>(it)->IsValid());
+static __forceinline bool IterValid(const ItemIteratorHandle &it) {
+  return it.handle && static_cast<unsigned char>(
+                          static_cast<ItemIteratorImpl *>(it)->IsValid());
 }
 
-static __forceinline CCItem* IterCurrent(const ItemIteratorHandle& it)
-{
-    return it.handle ? static_cast<ItemIteratorImpl*>(it)->Current() : 0;
+static __forceinline CCItem *IterCurrent(const ItemIteratorHandle &it) {
+  return it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
 }
 
-static __forceinline void IterNext(const ItemIteratorHandle& it)
-{
-    if (it.handle)
-        static_cast<ItemIteratorImpl*>(it)->Next();
+static __forceinline void IterNext(const ItemIteratorHandle &it) {
+  if (it.handle)
+    static_cast<ItemIteratorImpl *>(it)->Next();
 }
 
 // Sets bits of g_inventoryFlags for the scope.
 struct InventoryFlagGuard {
-    unsigned int saved;
-    InventoryFlagGuard(unsigned int bits) : saved(g_inventoryFlags)
-    {
-        g_inventoryFlags = g_inventoryFlags | bits;
-    }
-    ~InventoryFlagGuard() { g_inventoryFlags = saved; }
+  unsigned int saved;
+  InventoryFlagGuard(unsigned int bits) : saved(g_inventoryFlags) {
+    g_inventoryFlags = g_inventoryFlags | bits;
+  }
+  ~InventoryFlagGuard() { g_inventoryFlags = saved; }
 };
 
-static __forceinline void AddListField(Gff4::Template* schema, Gff4::RootedFile* file, Gff4::Template* t, unsigned int id)
-{
-    schema->AddField(id, Gff4::FieldType(file->AddTemplate(t) | 0xc0000000));
+static __forceinline void AddListField(Gff4::Template *schema,
+                                       Gff4::RootedFile *file,
+                                       Gff4::Template *t, unsigned int id) {
+  schema->AddField(id, Gff4::FieldType(file->AddTemplate(t) | 0xc0000000));
 }
 
 // FUNCTION: 0x00761170
-ItemLocation::ItemLocation(unsigned int ownerId)
-    : ownerId(ownerId)
-{
-}
+ItemLocation::ItemLocation(unsigned int ownerId) : ownerId(ownerId) {}
 
 // FUNCTION: 0x00761190
-ItemLocation::~ItemLocation() { }
+ItemLocation::~ItemLocation() {}
 
 // FUNCTION: 0x007611A0
-bool ItemLocation::CanAddChecked(CCItem* item, const ItemLocationKey& location)
-{
-    if (g_inventoryFlags & 0x100) {
-        return true;
-    }
-    return item && CanAdd(item, location);
+bool ItemLocation::CanAddChecked(CCItem *item,
+                                 const ItemLocationKey &location) {
+  if (g_inventoryFlags & 0x100) {
+    return true;
+  }
+  return item && CanAdd(item, location);
 }
 
 // FUNCTION: 0x007611E0
-bool ItemLocation::CanRemoveChecked(CCItem* item)
-{
-    if (g_inventoryFlags & 0x100) {
-        return true;
-    }
-    return item && CanRemove(item);
+bool ItemLocation::CanRemoveChecked(CCItem *item) {
+  if (g_inventoryFlags & 0x100) {
+    return true;
+  }
+  return item && CanRemove(item);
 }
 
 // FUNCTION: 0x00761220
-int ItemLocation::GetItemCount()
-{
-    return GetItemCount();
-}
+int ItemLocation::GetItemCount() { return GetItemCount(); }
 
 // FUNCTION: 0x00761230
-int ItemLocation::ContainsItemOrFalse(void* item)
-{
-    if (item != 0) {
-        if (ContainsItem(item)) {
-            return 1;
-        }
+int ItemLocation::ContainsItemOrFalse(void *item) {
+  if (item != 0) {
+    if (ContainsItem(item)) {
+      return 1;
     }
-    return 0;
+  }
+  return 0;
 }
 
 // FUNCTION: 0x00761260
-CCItem* ItemLocation::GetItemAt(const ItemLocationKey& location)
-{
-    return GetItemAtLocation(location);
+CCItem *ItemLocation::GetItemAt(const ItemLocationKey &location) {
+  return GetItemAtLocation(location);
 }
 
 // FUNCTION: 0x00761280
-void* ItemLocation::GetItemAttributeByIndex(int index)
-{
-    return static_cast<SmartData::IAttribute*>(GetItemByIndex(index));
+void *ItemLocation::GetItemAttributeByIndex(int index) {
+  return static_cast<SmartData::IAttribute *>(GetItemByIndex(index));
 }
 
 // FUNCTION: 0x007612A0
-bool ItemLocation::CanAdd(CCItem* item, const ItemLocationKey& location)
-{
-    return item != 0;
+bool ItemLocation::CanAdd(CCItem *item, const ItemLocationKey &location) {
+  return item != 0;
 }
 
 // FUNCTION: 0x007612B0
-bool ItemLocation::CanRemove(CCItem* item)
-{
-    return item != 0;
-}
+bool ItemLocation::CanRemove(CCItem *item) { return item != 0; }
 
 // FUNCTION: 0x007612E0
-ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem* item)
-{
-    struct {
-        unsigned int tag;
-        unsigned int key[sizeof(ItemLocationKey) / sizeof(unsigned int)];  // filled by the lookup, not constructed
-    } buf;
-    ItemLocationKey* src;
-    buf.tag = 0;
-    if (item != 0) {
-        src = FindItemLocation(reinterpret_cast<ItemLocationKey*>(buf.key), item);
-    } else {
-        src = &s_invalidLocation;
-    }
-    return *src;
+ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item) {
+  struct {
+    unsigned int tag;
+    unsigned int
+        key[sizeof(ItemLocationKey) /
+            sizeof(unsigned int)]; // filled by the lookup, not constructed
+  } buf;
+  ItemLocationKey *src;
+  buf.tag = 0;
+  if (item != 0) {
+    src = FindItemLocation(reinterpret_cast<ItemLocationKey *>(buf.key), item);
+  } else {
+    src = &s_invalidLocation;
+  }
+  return *src;
 }
 
 // FUNCTION: 0x00761340
-ItemLocationKey ItemLocation::FindLocationForOrInvalid(CCItem* item)
-{
-    return item != 0 ? FindLocationFor(item) : s_invalidLocation;
+ItemLocationKey ItemLocation::FindLocationForOrInvalid(CCItem *item) {
+  return item != 0 ? FindLocationFor(item) : s_invalidLocation;
 }
 
 // FUNCTION: 0x007613A0
-CCItem* ItemLocation::FindByTag(const ECBase::ECString& tag)
-{
-    ItemIteratorHandle handle(reinterpret_cast<ItemContainer*>(this));
-    while (IterValid(handle)) {
-        CCItem* item = IterCurrent(handle);
-        if (item && item->tagText == tag)
-            return item;
-        IterNext(handle);
-    }
-    return 0;
+CCItem *ItemLocation::FindByTag(const ECBase::ECString &tag) {
+  ItemIteratorHandle handle(reinterpret_cast<ItemContainer *>(this));
+  while (IterValid(handle)) {
+    CCItem *item = IterCurrent(handle);
+    if (item && item->tagText == tag)
+      return item;
+    IterNext(handle);
+  }
+  return 0;
 }
 
 // FUNCTION: 0x00761470
-void ItemLocation::SaveEmptyItemList(void* saveStruct, unsigned int fieldId)
-{
-    Gff4::BlockRef* ref = (Gff4::BlockRef*)saveStruct;
-    if (ref->block != 0) {
-        Gff4::BlockRef list;
-        ref->GetStructListField(&list, fieldId);
-        if (list.block != 0) {
-            list.ResizeList(0);
-        }
+void ItemLocation::SaveEmptyItemList(void *saveStruct, unsigned int fieldId) {
+  Gff4::BlockRef *ref = (Gff4::BlockRef *)saveStruct;
+  if (ref->block != 0) {
+    Gff4::BlockRef list;
+    ref->GetStructListField(&list, fieldId);
+    if (list.block != 0) {
+      list.ResizeList(0);
     }
+  }
 }
 
 // FUNCTION: 0x007614B0
-void ItemLocation::MakeAllItemsDroppable(int unused)
-{
-    ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(this));
-    for (; IterValid(it); IterNext(it)) {
-        if (IterCurrent(it))
-            IterCurrent(it)->droppable = true;
-    }
+void ItemLocation::MakeAllItemsDroppable(int unused) {
+  ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+  for (; IterValid(it); IterNext(it)) {
+    if (IterCurrent(it))
+      IterCurrent(it)->droppable = true;
+  }
 }
 
 // FUNCTION: 0x00761560
-ItemLocationKey ItemLocation::PositionToLocation(void* positionIn)
-{
-    return s_invalidLocation;
+ItemLocationKey ItemLocation::PositionToLocation(void *positionIn) {
+  return s_invalidLocation;
 }
 
 // FUNCTION: 0x007615A0
-void* ItemLocation::LocationToPosition(void* outVector, void* locationIn)
-{
-    const Vector3& zero = Vector3::Zero();
-    Vector3* __restrict out = static_cast<Vector3*>(outVector);
-    out->x = zero.x;
-    out->y = zero.y;
-    out->z = zero.z;
-    return outVector;
+void *ItemLocation::LocationToPosition(void *outVector, void *locationIn) {
+  const Vector3 &zero = Vector3::Zero();
+  Vector3 *__restrict out = static_cast<Vector3 *>(outVector);
+  out->x = zero.x;
+  out->y = zero.y;
+  out->z = zero.z;
+  return outVector;
 }
 
 // FUNCTION: 0x007615F0
-int ItemLocation::CountByTag(const ECBase::ECString& tag)
-{
-    int count = 0;
-    ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(this));
-    while (IterValid(it)) {
-        CCItem* item = IterCurrent(it);
-        if (item && item->tagText == tag) {
-            if (item->IsStackable())
-                count += item->stackSize.Get();
-            else
-                count++;
-        }
-        IterNext(it);
+int ItemLocation::CountByTag(const ECBase::ECString &tag) {
+  int count = 0;
+  ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+  while (IterValid(it)) {
+    CCItem *item = IterCurrent(it);
+    if (item && item->tagText == tag) {
+      if (item->IsStackable())
+        count += item->stackSize.Get();
+      else
+        count++;
     }
-    return count;
+    IterNext(it);
+  }
+  return count;
 }
 
 // FUNCTION: 0x00761720
-void ItemLocation::DestroyAllItems()
-{
-    ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(this));
-    for (; IterValid(it); IterNext(it)) {
-        CCItem* item = IterCurrent(it);
-        if (item != 0) {
-            if (Remove(item, -1).success)
-                delete item;
-        }
+void ItemLocation::DestroyAllItems() {
+  ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+  for (; IterValid(it); IterNext(it)) {
+    CCItem *item = IterCurrent(it);
+    if (item != 0) {
+      if (Remove(item, -1).success)
+        delete item;
     }
+  }
 }
 
 // FUNCTION: 0x00761870
-void ItemLocation::AppendItemsTo(void* outVector)
-{
-    unsigned int n = ItemLocation::GetItemCount();
-    ECBase::ECDynArray<void*>* out = (ECBase::ECDynArray<void*>*)outVector;
-    out->ReserveIfAboveSize(n);
-    {
-        ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(this));
-        while (IterValid(it)) {
-            if (IterCurrent(it)) {
-                void* item = IterCurrent(it);
-                out->push_back(item);
-            }
-            IterNext(it);
-        }
+void ItemLocation::AppendItemsTo(void *outVector) {
+  unsigned int n = ItemLocation::GetItemCount();
+  ECBase::ECDynArray<void *> *out = (ECBase::ECDynArray<void *> *)outVector;
+  out->ReserveIfAboveSize(n);
+  {
+    ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+    while (IterValid(it)) {
+      if (IterCurrent(it)) {
+        void *item = IterCurrent(it);
+        out->push_back(item);
+      }
+      IterNext(it);
     }
+  }
 }
 
 // FUNCTION: 0x00761940
-ItemMove ItemLocation::AddItemFindingPlace(CCItem* item)
-{
-    if (item != 0) {
-        InventoryFlagGuard guard(8);
-        return Add(item, FindLocationForOrInvalid(item));
-    }
-    return ItemMove();
+ItemMove ItemLocation::AddItemFindingPlace(CCItem *item) {
+  if (item != 0) {
+    InventoryFlagGuard guard(8);
+    return Add(item, FindLocationForOrInvalid(item));
+  }
+  return ItemMove();
 }
 
 // FUNCTION: 0x007619E0
-ItemMove ItemLocation::Remove(CCItem* item, int requestedCount)
-{
-    ItemMove result;
-    ItemMove* out = &result;
-    if (item != 0) {
-        out->key = FindItemLocationOrInvalid(item);
-        volatile int limitStorage = item->stackSize.Get();
-        int& limit = const_cast<int&>(limitStorage);
-        if (item->infiniteStock.Get()) {
-            limitStorage = 0x7fffffff;
-        }
-        int count = requestedCount;
-        if (count == -1 || count > limit) {
-            count = limit;
-        }
-        if (count <= 0 || count >= limit) {
-            RemoveItem(item);
-            out->item = item;
-        } else {
-            out->item = item->SplitOff(count);
-            out->itemChanged = 1;
-        }
-        if (out->item != 0) {
-            out->item->location = 0;
-            OnItemRemoved(out);
-            ItemPossessor* p = g_clientExoApp->GetItemPossessorById(ownerId);
-            if (p != 0) {
-                p->OnItemRemoved(out->item);
-            }
-            out->count = count;
-            out->success = 1;
-        }
+ItemMove ItemLocation::Remove(CCItem *item, int requestedCount) {
+  ItemMove result;
+  ItemMove *out = &result;
+  if (item != 0) {
+    out->key = FindItemLocationOrInvalid(item);
+    volatile int limitStorage = item->stackSize.Get();
+    int &limit = const_cast<int &>(limitStorage);
+    if (item->infiniteStock.Get()) {
+      limitStorage = 0x7fffffff;
     }
-    return result;
+    int count = requestedCount;
+    if (count == -1 || count > limit) {
+      count = limit;
+    }
+    if (count <= 0 || count >= limit) {
+      RemoveItem(item);
+      out->item = item;
+    } else {
+      out->item = item->SplitOff(count);
+      out->itemChanged = 1;
+    }
+    if (out->item != 0) {
+      out->item->location = 0;
+      OnItemRemoved(out);
+      ItemPossessor *p = g_clientExoApp->GetItemPossessorById(ownerId);
+      if (p != 0) {
+        p->OnItemRemoved(out->item);
+      }
+      out->count = count;
+      out->success = 1;
+    }
+  }
+  return result;
 }
 
 // FUNCTION: 0x00761B30
-ItemMove ItemLocation::RemoveByTag(const ECBase::ECString& tag, int count)
-{
-    bool noLimit = count == -1;
-    int remaining = noLimit ? 0x7fffffff : count;
-    ItemMove out;
-    out.count = 0;
-    {
-        ItemIteratorHandle iter(reinterpret_cast<ItemContainer*>(this));
-        while (IterValid(iter)) {
-            if (!noLimit && out.count >= count) break;
-            if (IterCurrent(iter) != 0) {
-                CCItem* a = IterCurrent(iter);
-                if (a->tagText == tag) {
-                    if (iter.handle) static_cast<ItemIteratorImpl*>(iter)->Current();
-                    CCItem* item = IterCurrent(iter);
-                    ItemMove m = Remove(item, remaining);
-                    if (m.success) {
-                        out.displaced.push_back(m.item);
-                        out.count += m.count;
-                        remaining -= m.count;
-                    }
-                }
-            }
-            IterNext(iter);
+ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count) {
+  bool noLimit = count == -1;
+  int remaining = noLimit ? 0x7fffffff : count;
+  ItemMove out;
+  out.count = 0;
+  {
+    ItemIteratorHandle iter(reinterpret_cast<ItemContainer *>(this));
+    while (IterValid(iter)) {
+      if (!noLimit && out.count >= count)
+        break;
+      if (IterCurrent(iter) != 0) {
+        CCItem *a = IterCurrent(iter);
+        if (a->tagText == tag) {
+          if (iter.handle)
+            static_cast<ItemIteratorImpl *>(iter)->Current();
+          CCItem *item = IterCurrent(iter);
+          ItemMove m = Remove(item, remaining);
+          if (m.success) {
+            out.displaced.push_back(m.item);
+            out.count += m.count;
+            remaining -= m.count;
+          }
         }
+      }
+      IterNext(iter);
     }
-    *(bool*)&out.success = noLimit || remaining == 0;
-    return out;
+  }
+  *(bool *)&out.success = noLimit || remaining == 0;
+  return out;
 }
 
 // FUNCTION: 0x00761D10
-void ItemLocation::SaveItemList(void* structBuilder, unsigned int listId)
-{
-    __declspec(align(16)) struct { int v[4]; } pos;
-    Gff4::BlockRef* sb = (Gff4::BlockRef*)structBuilder;
-    if (sb->block != 0) {
-        Gff4::BlockRef list;
-        sb->GetStructListField(&list, listId);
-        if (list.block != 0) {
-            ECBase::ECDynArray<CCItem*> items(0);
-            {
-                ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(this));
-                while (IterValid(it)) {
-                    if (it.handle == 0) break;
-                    CCItem* item = static_cast<ItemIteratorImpl*>(it)->Current();
-                    if (item != 0) {
-                        if (!item->defaultAmmo.Get()) {
-                            items.push_back(item);
-                        }
-                    }
-                    if (it.handle == 0) break;
-                    static_cast<ItemIteratorImpl*>(it)->Next();
-                }
+void ItemLocation::SaveItemList(void *structBuilder, unsigned int listId) {
+  __declspec(align(16)) struct {
+    int v[4];
+  } pos;
+  Gff4::BlockRef *sb = (Gff4::BlockRef *)structBuilder;
+  if (sb->block != 0) {
+    Gff4::BlockRef list;
+    sb->GetStructListField(&list, listId);
+    if (list.block != 0) {
+      ECBase::ECDynArray<CCItem *> items(0);
+      {
+        ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(this));
+        while (IterValid(it)) {
+          if (it.handle == 0)
+            break;
+          CCItem *item = static_cast<ItemIteratorImpl *>(it)->Current();
+          if (item != 0) {
+            if (!item->defaultAmmo.Get()) {
+              items.push_back(item);
             }
-            list.ResizeList(items.InlineSize());
-            for (unsigned int i = 0; i < items.InlineSize(); ++i) {
-                Gff4::BlockRef elem;
-                list.GetStructListElement(&elem, i);
-                CCItem* const* savedItem = items.RawFirst() != 0 && i < items.InlineSize()
-                    ? items.RawFirst() + i : &items.s_default;
-                CCItem* item = *savedItem;
-                item->SaveToStruct(&elem);
-                ItemLocationKey key = FindItemLocationOrInvalid(item);
-                LocationToPosition(&pos, &key);
-                elem.SetVector3(4, &pos);
-            }
+          }
+          if (it.handle == 0)
+            break;
+          static_cast<ItemIteratorImpl *>(it)->Next();
         }
+      }
+      list.ResizeList(items.InlineSize());
+      for (unsigned int i = 0; i < items.InlineSize(); ++i) {
+        Gff4::BlockRef elem;
+        list.GetStructListElement(&elem, i);
+        CCItem *const *savedItem =
+            items.RawFirst() != 0 && i < items.InlineSize()
+                ? items.RawFirst() + i
+                : &items.s_default;
+        CCItem *item = *savedItem;
+        item->SaveToStruct(&elem);
+        ItemLocationKey key = FindItemLocationOrInvalid(item);
+        LocationToPosition(&pos, &key);
+        elem.SetVector3(4, &pos);
+      }
     }
+  }
 }
 
 // FUNCTION: 0x00761EC0
-void ItemLocation::LoadItemsFromTemplate(void* gff_struct, int template_index)
-{
-    CResGFF* gff = (CResGFF*)gff_struct;
-    char list[20];
-    unsigned int elem;
+void ItemLocation::LoadItemsFromTemplate(void *gff_struct, int template_index) {
+  CResGFF *gff = (CResGFF *)gff_struct;
+  char list[20];
+  unsigned int elem;
 
-    if (gff->GetList(list, (unsigned int*)template_index, "ItemList") == 1) {
-        unsigned int index = 0;
-        if (gff->GetListCount(list) > 0) {
-            do {
-                gff->GetListElement(&elem, list, index);
-                CCItem* item = new CCItem(-1, 0);
-                if (item != 0) {
-                    if (!item->LoadFromListEntry(gff, &elem)) {
-                        delete item;
-                    } else {
-                        AddItemFindingPlace(item);
-                    }
-                }
-                index = index + 1;
-            } while (index < gff->GetListCount(list));
+  if (gff->GetList(list, (unsigned int *)template_index, "ItemList") == 1) {
+    unsigned int index = 0;
+    if (gff->GetListCount(list) > 0) {
+      do {
+        gff->GetListElement(&elem, list, index);
+        CCItem *item = new CCItem(-1, 0);
+        if (item != 0) {
+          if (!item->LoadFromListEntry(gff, &elem)) {
+            delete item;
+          } else {
+            AddItemFindingPlace(item);
+          }
         }
+        index = index + 1;
+      } while (index < gff->GetListCount(list));
     }
+  }
 }
 
 // FUNCTION: 0x00762010
-ItemMove __cdecl ItemLocation::TryAddItem(CCItem* item, ItemLocation* dest, const ItemLocationKey& location)
-{
-    ItemMove result;
-    result.item = item;
-    if (item != 0 && dest != 0 && dest->CanAddChecked(item, location)) {
-        result = dest->Add(item, location);
-        if (!result.success)
-            result.displaced.push_back(result.item);
-    }
-    return result;
+ItemMove __cdecl ItemLocation::TryAddItem(CCItem *item, ItemLocation *dest,
+                                          const ItemLocationKey &location) {
+  ItemMove result;
+  result.item = item;
+  if (item != 0 && dest != 0 && dest->CanAddChecked(item, location)) {
+    result = dest->Add(item, location);
+    if (!result.success)
+      result.displaced.push_back(result.item);
+  }
+  return result;
 }
 
 // FUNCTION: 0x00762100
-ItemMove ItemLocation::RemoveItemFromItsLocation(CCItem* item, int count)
-{
-    ItemMove result;
-    result.item = item;
-    if (item != 0) {
-        ItemLocation* loc = item->location;
-        if (loc != 0) {
-            if (loc->CanRemoveChecked(item)) {
-                result = loc->Remove(item, count);
-            }
-        } else {
-            result.success = 1;
-            result.item = item;
-        }
+ItemMove ItemLocation::RemoveItemFromItsLocation(CCItem *item, int count) {
+  ItemMove result;
+  result.item = item;
+  if (item != 0) {
+    ItemLocation *loc = item->location;
+    if (loc != 0) {
+      if (loc->CanRemoveChecked(item)) {
+        result = loc->Remove(item, count);
+      }
+    } else {
+      result.success = 1;
+      result.item = item;
     }
-    return result;
+  }
+  return result;
 }
 
 // FUNCTION: 0x00762610
-void ItemLocation::AddItemListToSchema(Gff4::Template* schema, Gff4::RootedFile* file, unsigned int id)
-{
-    Gff4::Template t(0x314c5449);
-    CCItem::SaveSchema(&t, file);
-    AddListField(schema, file, &t, id);
+void ItemLocation::AddItemListToSchema(Gff4::Template *schema,
+                                       Gff4::RootedFile *file,
+                                       unsigned int id) {
+  Gff4::Template t(0x314c5449);
+  CCItem::SaveSchema(&t, file);
+  AddListField(schema, file, &t, id);
 }
 
 // FUNCTION: 0x00762990
-ItemMove ItemLocation::MoveItemTo(CCItem* item, ItemLocation* location, const ItemLocationKey* requestedKey)
-{
-    ItemMove move;
-    move.item = item;
-    if (item && location) {
-        if (item->location == location && location->SameKey(location->FindItemLocationOrInvalid(item), *requestedKey)) {
-            move.item = item;
-            move.success = 1;
-            return move;
-        }
-        bool canRemove = !item->location || item->location->CanRemoveChecked(item);
-        const ItemLocationKey* key = static_cast<const ItemLocationKey* volatile&>(requestedKey);
-        bool canAdd = location->CanAddChecked(item, *key);
-        if (canRemove && canAdd) {
-            ItemMove removed = RemoveItemFromItsLocation(item, -1);
-            if (removed.success)
-                move = TryAddItem(removed.item, location, *key);
-        }
+ItemMove ItemLocation::MoveItemTo(CCItem *item, ItemLocation *location,
+                                  const ItemLocationKey *requestedKey) {
+  ItemMove move;
+  move.item = item;
+  if (item && location) {
+    if (item->location == location &&
+        location->SameKey(location->FindItemLocationOrInvalid(item),
+                          *requestedKey)) {
+      move.item = item;
+      move.success = 1;
+      return move;
     }
-    return move;
+    bool canRemove = !item->location || item->location->CanRemoveChecked(item);
+    const ItemLocationKey *key =
+        static_cast<const ItemLocationKey *volatile &>(requestedKey);
+    bool canAdd = location->CanAddChecked(item, *key);
+    if (canRemove && canAdd) {
+      ItemMove removed = RemoveItemFromItsLocation(item, -1);
+      if (removed.success)
+        move = TryAddItem(removed.item, location, *key);
+    }
+  }
+  return move;
 }
 
 // FUNCTION: 0x00762B90
-ItemMove __cdecl ItemLocation::AddItemTo(CCItem* item, ItemLocation* dest)
-{
-    if (item != 0) {
-        InventoryFlagGuard guard(8);
-        return TryAddItem(item, dest, dest->FindLocationForOrInvalid(item));
-    }
-    return ItemMove();
+ItemMove __cdecl ItemLocation::AddItemTo(CCItem *item, ItemLocation *dest) {
+  if (item != 0) {
+    InventoryFlagGuard guard(8);
+    return TryAddItem(item, dest, dest->FindLocationForOrInvalid(item));
+  }
+  return ItemMove();
 }
 
 // FUNCTION: 0x00762C40
-ItemMove ItemLocation::MoveItemFindingPlace(void* item, ItemLocation* dest)
-{
-    if (item != 0) {
-        InventoryFlagGuard guard(8);
-        ItemMove moved = MoveItemTo((CCItem*)item, dest, &dest->FindLocationForOrInvalid((CCItem*)item));
-        if (dest != 0) {
-            unsigned int ownerId = dest->ownerId;
-            ItemPossessor* p = g_clientExoApp->GetItemPossessorById(ownerId);
-            if (p != 0) {
-                p->SendInventoryFullTelemetry(reinterpret_cast<bool*>(&moved));
-            }
-        }
-        return moved;
+ItemMove ItemLocation::MoveItemFindingPlace(void *item, ItemLocation *dest) {
+  if (item != 0) {
+    InventoryFlagGuard guard(8);
+    ItemMove moved = MoveItemTo(
+        (CCItem *)item, dest, &dest->FindLocationForOrInvalid((CCItem *)item));
+    if (dest != 0) {
+      unsigned int ownerId = dest->ownerId;
+      ItemPossessor *p = g_clientExoApp->GetItemPossessorById(ownerId);
+      if (p != 0) {
+        p->SendInventoryFullTelemetry(reinterpret_cast<bool *>(&moved));
+      }
     }
-    return ItemMove();
+    return moved;
+  }
+  return ItemMove();
 }
 
 // FUNCTION: 0x00762D60
-ItemMove ItemLocation::MoveItemList(ECBase::ECDynArray<CCItem*>& list, ItemLocation* dest)
-{
-    ItemMove result;
-    result.success = 1;
-    for (unsigned int i = 0; i < list.size(); ++i) {
-        ItemMove local = ItemLocation::MoveItemFindingPlace(list[i], dest);
-        if (!local.success) {
-            result.success = 0;
-        }
-        if (!local.displaced.empty()) {
-            result.displaced.append(&local.displaced);
-        }
+ItemMove ItemLocation::MoveItemList(ECBase::ECDynArray<CCItem *> &list,
+                                    ItemLocation *dest) {
+  ItemMove result;
+  result.success = 1;
+  for (unsigned int i = 0; i < list.size(); ++i) {
+    ItemMove local = ItemLocation::MoveItemFindingPlace(list[i], dest);
+    if (!local.success) {
+      result.success = 0;
     }
-    return result;
+    if (!local.displaced.empty()) {
+      result.displaced.append(&local.displaced);
+    }
+  }
+  return result;
 }
 
 // FUNCTION: 0x00762E90
-ItemMove ItemLocation::MoveAllItems(ItemLocation* src, ItemLocation* dest)
-{
-    CCItem* item;
-    if (src == 0 || dest == 0)
-        return ItemMove();
-    ECBase::ECDynArray<CCItem*> items(0);
-    items.ReserveIfAboveSize(src->ItemLocation::GetItemCount());
-    {
-        ItemIteratorHandle it(reinterpret_cast<ItemContainer*>(src));
-        for (; IterValid(it); IterNext(it)) {
-            item = IterCurrent(it);
-            items.push_back(item);
-        }
+ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest) {
+  CCItem *item;
+  if (src == 0 || dest == 0)
+    return ItemMove();
+  ECBase::ECDynArray<CCItem *> items(0);
+  items.ReserveIfAboveSize(src->ItemLocation::GetItemCount());
+  {
+    ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(src));
+    for (; IterValid(it); IterNext(it)) {
+      item = IterCurrent(it);
+      items.push_back(item);
     }
-    return MoveItemList(items, dest);
+  }
+  return MoveItemList(items, dest);
 }

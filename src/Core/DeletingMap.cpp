@@ -1,17 +1,16 @@
 #include "DeletingMap.h"
 #include "GUI/GUIScene.h"
 
-typedef DeletingMap<int, GUI::GUIScene*> SceneMap;
+typedef DeletingMap<int, GUI::GUIScene *> SceneMap;
 typedef SceneMap::Tree::_Mybase SceneTree;
 
-template<> void SceneTree::_Erase(_Nodeptr);
+template <> void SceneTree::_Erase(_Nodeptr);
 
 // FUNCTION: 0x0062B530
-template<> void SceneMap::DeleteAll()
-{
-    const Tree& scenes = entries;
-    for (Tree::const_iterator it = scenes.begin(); it != scenes.end(); ++it) {
-        delete it->second;
-    }
-    entries.clear();
+template <> void SceneMap::DeleteAll() {
+  const Tree &scenes = entries;
+  for (Tree::const_iterator it = scenes.begin(); it != scenes.end(); ++it) {
+    delete it->second;
+  }
+  entries.clear();
 }

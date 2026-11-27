@@ -5,12 +5,15 @@ namespace GraphicsStructures {
 class Mesh;
 class MeshBuilderGFF {
 public:
-    virtual ~MeshBuilderGFF();
-    MeshBuilderGFF(void* owner);
-    bool Load(const void*);
-    // 0x0057F3F0: a copy of the handle at +4 (one body with PHYToBlueprintBuilder::GetBlueprint, which copies its own +4)
-    Multithreading::SynchSafePointer<Mesh> GetMesh();
-    Multithreading::SynchSafePointer<Mesh> mesh;  // +4 the mesh being read (Load's fresh Mesh, owned through the list)
-    void* unk0C;
+  virtual ~MeshBuilderGFF();
+  MeshBuilderGFF(void *owner);
+  bool Load(const void *);
+  // 0x0057F3F0: a copy of the handle at +4 (one body with
+  // PHYToBlueprintBuilder::GetBlueprint, which copies its own +4)
+  Multithreading::SynchSafePointer<Mesh> GetMesh();
+  Multithreading::SynchSafePointer<Mesh>
+      mesh; // +4 the mesh being read (Load's fresh Mesh, owned through the
+            // list)
+  void *unk0C;
 };
-}
+} // namespace GraphicsStructures

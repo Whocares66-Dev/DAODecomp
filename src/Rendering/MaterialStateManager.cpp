@@ -4,19 +4,16 @@
 #include <utility>
 #include "Stub.h"
 
-extern "C" void* memset(void* dst, int value, unsigned int count);
-
-
+extern "C" void *memset(void *dst, int value, unsigned int count);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace Console {
 class ConsoleString {
 public:
-    int* GetColor();
-
+  int *GetColor();
 };
-}
+} // namespace Console
 
 extern int DAT_00C31024;
 
@@ -24,341 +21,360 @@ extern int DAT_00C31040;
 
 namespace Graphics {
 class GraphicsDriver {
-    public:
-        virtual void vf00();
-        virtual void vf04();
-        virtual void vf08();
-        virtual void vf0C();
-        virtual void vf10();
-        virtual void vf14();
-        virtual void vf18();
-        virtual void vf1C();
-        virtual void vf20();
-        virtual void vf24();
-        virtual void vf28();
-        virtual void vf2C();
-        virtual void vf30();
-        virtual void vf34();
-        virtual void vf38();
-        virtual void vf3C();
-        virtual void vf40();
-        virtual void vf44();
-        virtual void vf48();
-        virtual void vf4C();
-        virtual void vf50();
-        virtual void vf54();
-        virtual void vf58();
-        virtual void vf5C();
-        virtual void vf60();
-        virtual void vf64();
-        virtual void vf68();
-        virtual void vf6C();
-        virtual void vf70();
-        virtual void vf74();
-        virtual void vf78();
-        virtual void vf7C();
-        virtual void vf80();
-        virtual void vf84();
-        virtual void vf88();
-        virtual void vf8C();
-        virtual void vf90();
-        virtual void vf94();
-        virtual void vf98();
-        virtual void SetRenderState(int state, int value);
-        virtual void vfA0();
-        virtual void SetSamplerState(int stage, int type, int value);
-    };
-}
+public:
+  virtual void vf00();
+  virtual void vf04();
+  virtual void vf08();
+  virtual void vf0C();
+  virtual void vf10();
+  virtual void vf14();
+  virtual void vf18();
+  virtual void vf1C();
+  virtual void vf20();
+  virtual void vf24();
+  virtual void vf28();
+  virtual void vf2C();
+  virtual void vf30();
+  virtual void vf34();
+  virtual void vf38();
+  virtual void vf3C();
+  virtual void vf40();
+  virtual void vf44();
+  virtual void vf48();
+  virtual void vf4C();
+  virtual void vf50();
+  virtual void vf54();
+  virtual void vf58();
+  virtual void vf5C();
+  virtual void vf60();
+  virtual void vf64();
+  virtual void vf68();
+  virtual void vf6C();
+  virtual void vf70();
+  virtual void vf74();
+  virtual void vf78();
+  virtual void vf7C();
+  virtual void vf80();
+  virtual void vf84();
+  virtual void vf88();
+  virtual void vf8C();
+  virtual void vf90();
+  virtual void vf94();
+  virtual void vf98();
+  virtual void SetRenderState(int state, int value);
+  virtual void vfA0();
+  virtual void SetSamplerState(int stage, int type, int value);
+};
+} // namespace Graphics
 
 namespace Graphics {
-GraphicsDriver* __cdecl GetCurrentDriver();
+GraphicsDriver *__cdecl GetCurrentDriver();
 }
 
 struct EightByteElement {
-    int state;
-    int value;
+  int state;
+  int value;
 };
 
-namespace Graphics {
-}
+namespace Graphics {}
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 namespace D3DDriver {
 class D3DGraphicsDriverManager {
 public:
-    static D3DGraphicsDriverManager* Get();
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual int vf1C();
+  static D3DGraphicsDriverManager *Get();
+  virtual void vf00();
+  virtual void vf04();
+  virtual void vf08();
+  virtual void vf0C();
+  virtual void vf10();
+  virtual void vf14();
+  virtual void vf18();
+  virtual int vf1C();
 };
-}
+} // namespace D3DDriver
 
 // From src/Rendering/0x004FBB30_Graphics_MaterialStateManager_BeginState.cpp
 // FUNCTION: 0x004FBB30
-void Graphics::MaterialStateManager::BeginState(void* state)
-{
-    void* t;
-    void* u;
-    if (sp1c.target != 0) {
-        if (((MaterialState*)((Stub*)state)->GetDword_0x0())->GetDword_0x4C() == ((MaterialState*)((Stub*)&sp1c)->GetDword_0x0())->GetDword_0x4C()) {
-            if (unk24 == *(unsigned short*)((char*)((Stub*)state)->GetDword_0x0() + 0x50)) {
-                return;
-            }
-        }
+void Graphics::MaterialStateManager::BeginState(void *state) {
+  void *t;
+  void *u;
+  if (sp1c.target != 0) {
+    if (((MaterialState *)((Stub *)state)->GetDword_0x0())->GetDword_0x4C() ==
+        ((MaterialState *)((Stub *)&sp1c)->GetDword_0x0())->GetDword_0x4C()) {
+      if (unk24 ==
+          *(unsigned short *)((char *)((Stub *)state)->GetDword_0x0() + 0x50)) {
+        return;
+      }
     }
-    t = unk98;
-    unk98 = unk94;
-    unk94 = (unsigned char*)t;
-    memset(t, 0, 0x33);
-    u = unk5EC;
-    unk5EC = unk5E8;
-    unk5E8 = (unsigned char*)u;
-    memset(u, 0, 0xc0);
+  }
+  t = unk98;
+  unk98 = unk94;
+  unk94 = (unsigned char *)t;
+  memset(t, 0, 0x33);
+  u = unk5EC;
+  unk5EC = unk5E8;
+  unk5E8 = (unsigned char *)u;
+  memset(u, 0, 0xc0);
 }
 
 // From src/Rendering/0x004FBBD0_Graphics_MaterialStateManager_LoadDefaults.cpp
 // FUNCTION: 0x004FBBD0
-void Graphics::MaterialStateManager::LoadDefaults()
-{
-    for (int i = 0; i < 51; ++i)
-        unk9C[i] = INT_MAX;
-    for (int column = 0; column < 12; ++column) {
-        for (int row = 0; row < 16; ++row)
-            unk168[row][column] = INT_MAX;
+void Graphics::MaterialStateManager::LoadDefaults() {
+  for (int i = 0; i < 51; ++i)
+    unk9C[i] = INT_MAX;
+  for (int column = 0; column < 12; ++column) {
+    for (int row = 0; row < 16; ++row)
+      unk168[row][column] = INT_MAX;
+  }
+
+  memset(unk2C, 0, sizeof(unk2C));
+  memset(unk468, 0, sizeof(unk468));
+  unk94 = unk2C[0];
+  unk98 = unk2C[1];
+  unk5E8 = unk468[0];
+  unk5EC = unk468[1];
+
+  if (sp14.target) {
+    Console::ConsoleString *defaultObject =
+        (Console::ConsoleString *)sp14.Get();
+    typedef ECBase::ECDynArray<std::pair<int, int> > RenderStates;
+    RenderStates &states = *(RenderStates *)defaultObject->GetColor();
+    int stateCount = states.size();
+    for (int i = 0; i < stateCount; ++i) {
+      unk9C[states[i].first] = states[i].second;
     }
 
-    memset(unk2C, 0, sizeof(unk2C));
-    memset(unk468, 0, sizeof(unk468));
-    unk94 = unk2C[0];
-    unk98 = unk2C[1];
-    unk5E8 = unk468[0];
-    unk5EC = unk468[1];
-
-    if (sp14.target) {
-        Console::ConsoleString* defaultObject = (Console::ConsoleString*)sp14.Get();
-        typedef ECBase::ECDynArray<std::pair<int, int> > RenderStates;
-        RenderStates& states = *(RenderStates*)defaultObject->GetColor();
-        int stateCount = states.size();
-        for (int i = 0; i < stateCount; ++i) {
-            unk9C[states[i].first] = states[i].second;
-        }
-
-        typedef ECBase::ECDynArray<MaterialSamplerState> Entries;
-        MaterialState* material = sp14.Get();
-        Entries& entries = material->GetAddress_0x38();
-        int entryCount = entries.size();
-        for (int i = 0; i < entryCount; ++i) {
-            if (!entries[i].useIndex)
-                unk168[entries[i].stage][entries[i].state] = entries[i].value;
-        }
+    typedef ECBase::ECDynArray<MaterialSamplerState> Entries;
+    MaterialState *material = sp14.Get();
+    Entries &entries = material->GetAddress_0x38();
+    int entryCount = entries.size();
+    for (int i = 0; i < entryCount; ++i) {
+      if (!entries[i].useIndex)
+        unk168[entries[i].stage][entries[i].state] = entries[i].value;
     }
+  }
 }
 
-// From src/Rendering/0x004FBE30_Graphics_MaterialStateManager_GetMemoryFootprint.cpp
+// From
+// src/Rendering/0x004FBE30_Graphics_MaterialStateManager_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FBE30
-void Graphics::MaterialStateManager::GetMemoryFootprint(int* main, int* other)
-{
-    *main = 0;
-    *other = 0;
-    *main = *main + 0x5f4;
-    *main = *main + DAT_00C31024 * 2;
-    *main = *main + DAT_00C31040 * 2;
-    unsigned count = (IMemoryFootprint_data.RawFirst() == 0)
-        ? 0
-        : (unsigned)(((char*)IMemoryFootprint_data.RawLast() - (char*)IMemoryFootprint_data.RawFirst()) >> 3);
-    for (unsigned i = 0; i < count; ++i) {
-        int* p;
-        int* first = (int*)IMemoryFootprint_data.RawFirst();
-        if (i < (first ? (unsigned)(((char*)IMemoryFootprint_data.RawLast() - (char*)first) >> 3) : 0)) {
-            _ReadWriteBarrier();
-            p = first + i * 2;
-        } else {
-            p = (int*)&ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default;
-        }
-        if (*p != 0) {
-            Graphics::IMemoryFootprint* f = (Graphics::IMemoryFootprint*)((Stub*)p)->GetDword_0x0();
-            int x;
-            int y;
-            f->GetMemoryFootprint(&y, &x);
-            *main = *main + y;
-            *other = *other + x;
-        }
+void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other) {
+  *main = 0;
+  *other = 0;
+  *main = *main + 0x5f4;
+  *main = *main + DAT_00C31024 * 2;
+  *main = *main + DAT_00C31040 * 2;
+  unsigned count =
+      (IMemoryFootprint_data.RawFirst() == 0)
+          ? 0
+          : (unsigned)(((char *)IMemoryFootprint_data.RawLast() -
+                        (char *)IMemoryFootprint_data.RawFirst()) >>
+                       3);
+  for (unsigned i = 0; i < count; ++i) {
+    int *p;
+    int *first = (int *)IMemoryFootprint_data.RawFirst();
+    if (i < (first ? (unsigned)(((char *)IMemoryFootprint_data.RawLast() -
+                                 (char *)first) >>
+                                3)
+                   : 0)) {
+      _ReadWriteBarrier();
+      p = first + i * 2;
+    } else {
+      p = (int *)&ECBase::ECDynArray<Multithreading::SynchSafePointer<
+          Graphics::MaterialState> >::s_default;
     }
+    if (*p != 0) {
+      Graphics::IMemoryFootprint *f =
+          (Graphics::IMemoryFootprint *)((Stub *)p)->GetDword_0x0();
+      int x;
+      int y;
+      f->GetMemoryFootprint(&y, &x);
+      *main = *main + y;
+      *other = *other + x;
+    }
+  }
 }
 
 // From src/Rendering/0x004FBFF0_Graphics_MaterialStateManager_ApplyState.cpp
 // FUNCTION: 0x004FBFF0
-void Graphics::MaterialStateManager::ApplyState(void* state)
-{
-    Multithreading::SynchSafePointer<MaterialState>* statePtr = (Multithreading::SynchSafePointer<MaterialState>*)state;
-    MaterialSamplerState* samplerBegin;
-    MaterialSamplerState* samplerEnd;
-    statePtr->Get()->FUN_00423DF0()->GetRange(&samplerBegin, &samplerEnd);
+void Graphics::MaterialStateManager::ApplyState(void *state) {
+  Multithreading::SynchSafePointer<MaterialState> *statePtr =
+      (Multithreading::SynchSafePointer<MaterialState> *)state;
+  MaterialSamplerState *samplerBegin;
+  MaterialSamplerState *samplerEnd;
+  statePtr->Get()->FUN_00423DF0()->GetRange(&samplerBegin, &samplerEnd);
 
-    EightByteElement* renderBegin;
-    EightByteElement* renderEnd;
-    ((ECBase::ECDynArray<EightByteElement>*)((Console::ConsoleString*)statePtr->Get())->GetColor())->GetRange(&renderBegin, &renderEnd);
+  EightByteElement *renderBegin;
+  EightByteElement *renderEnd;
+  ((ECBase::ECDynArray<EightByteElement> *)((Console::ConsoleString *)
+                                                statePtr->Get())
+       ->GetColor())
+      ->GetRange(&renderBegin, &renderEnd);
 
-    GraphicsDriver* driver = GetCurrentDriver();
-    unk28 = (int)driver;
+  GraphicsDriver *driver = GetCurrentDriver();
+  unk28 = (int)driver;
 
-    if (unk5F0 != 0) {
-        sp1c = 0;
-        unk24 = -1;
+  if (unk5F0 != 0) {
+    sp1c = 0;
+    unk24 = -1;
+  }
+
+  unsigned int id = *(unsigned short *)((char *)statePtr->Get() + 0x50);
+  if (sp1c.target != 0) {
+    if (statePtr->Get()->GetDword_0x4C() == sp1c.Get()->GetDword_0x4C() &&
+        unk24 == id) {
+      return;
     }
+  }
 
-    unsigned int id = *(unsigned short*)((char*)statePtr->Get() + 0x50);
-    if (sp1c.target != 0) {
-        if (statePtr->Get()->GetDword_0x4C() == sp1c.Get()->GetDword_0x4C() && unk24 == id) {
-            return;
-        }
+  unk24 = id;
+  *(ResourceHandle *)&sp1c = *(const ResourceHandle *)state;
+  sp1c.MakeWeak();
+
+  EightByteElement *it = renderBegin;
+  EightByteElement *renderEndCopy = renderEnd;
+  for (; it != renderEndCopy; ++it) {
+    unk94[it->state] = (unk9C[it->state] != it->value);
+    driver->SetRenderState(it->state, it->value);
+  }
+
+  for (MaterialSamplerState *it = samplerBegin; it != samplerEnd; ++it) {
+    if (it->useIndex == 0) {
+      int &s = it->state;
+      unk5E8[it->stage * 12 + s] = (unk168[it->stage][s] != it->value);
+      driver->SetSamplerState(it->stage, s, it->value);
+    } else {
+      unsigned short index = it->index;
+      if (index != 0xffff) {
+        unk5E8[index * 12 + it->state] =
+            (unk168[index][(volatile int &)it->state] != it->value);
+        driver->SetSamplerState(index, it->state, it->value);
+      }
     }
+  }
 
-    unk24 = id;
-    *(ResourceHandle*)&sp1c = *(const ResourceHandle*)state;
-    sp1c.MakeWeak();
-
-    EightByteElement* it = renderBegin;
-    EightByteElement* renderEndCopy = renderEnd;
-    for (; it != renderEndCopy; ++it) {
-        unk94[it->state] = (unk9C[it->state] != it->value);
-        driver->SetRenderState(it->state, it->value);
+  for (int i = 0; i < 0x33; ++i) {
+    if (unk9C[i] != 0x7fffffff && unk98[i] != 0 && unk94[i] == 0) {
+      driver->SetRenderState(i, unk9C[i]);
     }
+  }
 
-    for (MaterialSamplerState* it = samplerBegin; it != samplerEnd; ++it) {
-        if (it->useIndex == 0) {
-            int& s = it->state;
-            unk5E8[it->stage * 12 + s] = (unk168[it->stage][s] != it->value);
-            driver->SetSamplerState(it->stage, s, it->value);
-        } else {
-            unsigned short index = it->index;
-            if (index != 0xffff) {
-                unk5E8[index * 12 + it->state] = (unk168[index][(volatile int&)it->state] != it->value);
-                driver->SetSamplerState(index, it->state, it->value);
-            }
-        }
+  for (int stage = 0; stage < 16; ++stage) {
+    for (int type = 0; type < 12; ++type) {
+      int idx = stage * 12 + type;
+      if (unk168[stage][type] != 0x7fffffff && unk5EC[idx] != 0 &&
+          unk5E8[idx] == 0) {
+        driver->SetSamplerState(stage, type, unk168[stage][type]);
+      }
     }
+  }
 
-    for (int i = 0; i < 0x33; ++i) {
-        if (unk9C[i] != 0x7fffffff && unk98[i] != 0 && unk94[i] == 0) {
-            driver->SetRenderState(i, unk9C[i]);
-        }
-    }
-
-    for (int stage = 0; stage < 16; ++stage) {
-        for (int type = 0; type < 12; ++type) {
-            int idx = stage * 12 + type;
-            if (unk168[stage][type] != 0x7fffffff && unk5EC[idx] != 0 && unk5E8[idx] == 0) {
-                driver->SetSamplerState(stage, type, unk168[stage][type]);
-            }
-        }
-    }
-
-    if (unk5F0 != 0) {
-        driver->SetRenderState(0x2f, 1);
-        driver->SetRenderState(0x32, 0x32);
-        driver->SetRenderState(0x30, 9);
-        driver->SetRenderState(0x31, 9);
-    }
+  if (unk5F0 != 0) {
+    driver->SetRenderState(0x2f, 1);
+    driver->SetRenderState(0x32, 0x32);
+    driver->SetRenderState(0x30, 9);
+    driver->SetRenderState(0x31, 9);
+  }
 }
 
 // From src/Rendering/0x004FC2C0_Graphics_MaterialStateManager_SetState.cpp
 // FUNCTION: 0x004FC2C0
-void Graphics::MaterialStateManager::SetState(void* state)
-{
-    BeginState(state);
-    ApplyState(state);
+void Graphics::MaterialStateManager::SetState(void *state) {
+  BeginState(state);
+  ApplyState(state);
 }
 
-// From src/Rendering/0x004FC310_Graphics_MaterialStateManager_MaterialStateManager.cpp
+// From
+// src/Rendering/0x004FC310_Graphics_MaterialStateManager_MaterialStateManager.cpp
 // FUNCTION: 0x004FC310
-Graphics::MaterialStateManager::~MaterialStateManager()
-{
-}
+Graphics::MaterialStateManager::~MaterialStateManager() {}
 
-static __forceinline int StateArraySize(ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >* a) { return a->RawFirst() == 0 ? 0 : (int)(a->RawLast() - a->RawFirst()); }
+static __forceinline int
+StateArraySize(ECBase::ECDynArray<
+               Multithreading::SynchSafePointer<Graphics::MaterialState> > *a) {
+  return a->RawFirst() == 0 ? 0 : (int)(a->RawLast() - a->RawFirst());
+}
 
 // From src/Rendering/0x004FC480_Graphics_MaterialStateManager_Shutdown.cpp
 // FUNCTION: 0x004FC480
-void Graphics::MaterialStateManager::Shutdown()
-{
-    if (sp14.target != 0) {
-        sp14 = 0;
+void Graphics::MaterialStateManager::Shutdown() {
+  if (sp14.target != 0) {
+    sp14 = 0;
+  }
+  int n = StateArraySize(&IMemoryFootprint_data);
+  _ReadWriteBarrier();
+  while (n != 0) {
+    n = n - 1;
+    if (IMemoryFootprint_data.GetOrDefault(n)->target == 0) {
+      IMemoryFootprint_data.RemoveAt(n);
     }
-    int n = StateArraySize(&IMemoryFootprint_data);
-    _ReadWriteBarrier();
-    while (n != 0) {
-        n = n - 1;
-        if (IMemoryFootprint_data.GetOrDefault(n)->target == 0) {
-            IMemoryFootprint_data.RemoveAt(n);
-        }
-    }
+  }
 }
 
 // From src/Rendering/0x004FC4F0_Graphics_MaterialStateManager_PurgeExpired.cpp
 // FUNCTION: 0x004FC4F0
 void Graphics::MaterialStateManager::PurgeExpired() {
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialState> >* vec = &IMemoryFootprint_data;
-    unsigned index = vec->size();
-    _ReadWriteBarrier();
-    while (index != 0) {
-        --index;
-        if (vec->GetOrDefault(index)->target == 0) vec->RemoveAt(index);
-    }
+  ECBase::ECDynArray<Multithreading::SynchSafePointer<MaterialState> > *vec =
+      &IMemoryFootprint_data;
+  unsigned index = vec->size();
+  _ReadWriteBarrier();
+  while (index != 0) {
+    --index;
+    if (vec->GetOrDefault(index)->target == 0)
+      vec->RemoveAt(index);
+  }
 }
 
 // From src/Rendering/0x004FC6B0_Graphics_MaterialStateManager_Register.cpp
 // FUNCTION: 0x004FC6B0
-void Graphics::MaterialStateManager::Register(Multithreading::SynchSafePointer<Graphics::MaterialState> v0)
-{
-    IMemoryFootprint_data.push_back(v0);
-    IMemoryFootprint_data.Back().MakeWeak();
+void Graphics::MaterialStateManager::Register(
+    Multithreading::SynchSafePointer<Graphics::MaterialState> v0) {
+  IMemoryFootprint_data.push_back(v0);
+  IMemoryFootprint_data.Back().MakeWeak();
 }
 
 // From src/Rendering/0x004FC960_Graphics_MaterialStateManager_FindOrLoad.cpp
 // FUNCTION: 0x004FC960
-Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::FindOrLoad(ECBase::ECString* name)
-{
-    unsigned count = IMemoryFootprint_data.size();
-    for (unsigned i = 0; i < count; ++i) {
-        Multithreading::SynchSafePointer<MaterialState>* e = IMemoryFootprint_data.GetOrDefault(i);
-        if (e->target != 0) {
-            if (((ECBase::ECString*)((Stub*)((Stub*)e)->GetDword_0x0())->GetAddress_0x8())->operator==(*name)) {
-                Multithreading::SynchSafePointer<MaterialState> p(*e);
-                p.MakeStrong();
-                return p;
-            }
-        }
+Multithreading::SynchSafePointer<Graphics::MaterialState>
+Graphics::MaterialStateManager::FindOrLoad(ECBase::ECString *name) {
+  unsigned count = IMemoryFootprint_data.size();
+  for (unsigned i = 0; i < count; ++i) {
+    Multithreading::SynchSafePointer<MaterialState> *e =
+        IMemoryFootprint_data.GetOrDefault(i);
+    if (e->target != 0) {
+      if (((ECBase::ECString *)((Stub *)((Stub *)e)->GetDword_0x0())
+               ->GetAddress_0x8())
+              ->operator==(*name)) {
+        Multithreading::SynchSafePointer<MaterialState> p(*e);
+        p.MakeStrong();
+        return p;
+      }
     }
-    Multithreading::SynchSafePointer<MaterialState> q = Load(name, unk28);
-    q.MakeStrong();
-    return q;
+  }
+  Multithreading::SynchSafePointer<MaterialState> q = Load(name, unk28);
+  q.MakeStrong();
+  return q;
 }
 
-// From src/Rendering/0x004FCA90_Graphics_MaterialStateManager_MaterialStateManager.cpp
+// From
+// src/Rendering/0x004FCA90_Graphics_MaterialStateManager_MaterialStateManager.cpp
 // FUNCTION: 0x004FCA90
 Graphics::MaterialStateManager::MaterialStateManager()
-    : IMemoryFootprint_data(0), sp14(0), sp1c(0)
-{
-    unk24 = -1;
-    unk5F0 = 0;
-    unk28 = D3DDriver::D3DGraphicsDriverManager::Get()->vf1C();
-    if (unk28 != 0) {
-        sp14 = FindOrLoad(&s_defaultStateName);
-        LoadDefaults();
-    }
+    : IMemoryFootprint_data(0), sp14(0), sp1c(0) {
+  unk24 = -1;
+  unk5F0 = 0;
+  unk28 = D3DDriver::D3DGraphicsDriverManager::Get()->vf1C();
+  if (unk28 != 0) {
+    sp14 = FindOrLoad(&s_defaultStateName);
+    LoadDefaults();
+  }
 }
 
 // From src/Rendering/0x004FCB70_Graphics_MaterialStateManager_Get.cpp
 // FUNCTION: 0x004FCB70
-Graphics::MaterialStateManager* Graphics::MaterialStateManager::Get()
-{
-    static MaterialStateManager s_instance;
-    return &s_instance;
+Graphics::MaterialStateManager *Graphics::MaterialStateManager::Get() {
+  static MaterialStateManager s_instance;
+  return &s_instance;
 }

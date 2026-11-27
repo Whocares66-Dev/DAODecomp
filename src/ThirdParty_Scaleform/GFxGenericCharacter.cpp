@@ -3,7 +3,7 @@
 #include "gfx/GFxCharacterDef.h"
 
 // FUNCTION: 0x0097B680
-bool GFxGenericCharacter::PointTestLocal(const GPointF& point, UInt8 hitTestMask) const
-{
-    return pDef->DefPointTestLocal(point, (hitTestMask & 1) != 0, this);
+bool GFxGenericCharacter::PointTestLocal(const GPointF &point,
+                                         UInt8 hitTestMask) const {
+  return pDef->DefPointTestLocal(point, (hitTestMask & 1) != 0, this);
 }

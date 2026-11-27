@@ -1,81 +1,103 @@
 #pragma once
-// CSpeedTreeRT: the SpeedTree SDK's tree class (statically linked into the exe; its members are the library names
-// 0x0090A40A..0x0090A554, e.g. the constructor 0x0090A530 that GraphicsStructures::SpeedTreeModel's constructor
-// 0x005355DC calls on its own address). The exe shows no size, so no data is declared here:
-// only the members the matched code calls, and the SDK's nested types the exe uses.
+// CSpeedTreeRT: the SpeedTree SDK's tree class (statically linked into the exe;
+// its members are the library names 0x0090A40A..0x0090A554, e.g. the
+// constructor 0x0090A530 that GraphicsStructures::SpeedTreeModel's constructor
+// 0x005355DC calls on its own address). The exe shows no size, so no data is
+// declared here: only the members the matched code calls, and the SDK's nested
+// types the exe uses.
 class CSpeedTreeRT {
 public:
-    virtual ~CSpeedTreeRT();  // the one virtual: SpeedTreeModel (the only class derived from it) has a one-slot vftable and its constructor calls 0x0090A530 on offset 0, then stores its own vftable there (0x005355F1)
-    CSpeedTreeRT();   // 0x0090A530, called on the model by GraphicsStructures::SpeedTreeModel::SpeedTreeModel (0x005355DC)
-    enum ELightingMethod {};
-    enum EWindMethod {};
-    // 0x20 bytes at SpeedTreeModel+0x19C: constructor 0x0090A52A (0x00535607); the eight floats are the structs.csv rows
-    // SpeedTreeModel.lightScalarGlobal..billboardScalarZ (+0x19C..+0x1B8, one witness each, see SpeedTreeModel.h)
-    struct SLightShaderParams {
-        SLightShaderParams();
-        float lightScalarGlobal;       // +0x00
-        float lightScalarBranch;       // +0x04
-        float lightScalarFrond;        // +0x08
-        float lightScalarLeaf;         // +0x0C
-        float materialAmbientScalar;   // +0x10
-        float billboardScalarY;        // +0x14
-        float billboardScalarX;        // +0x18
-        float billboardScalarZ;        // +0x1C
+  virtual ~CSpeedTreeRT(); // the one virtual: SpeedTreeModel (the only class
+                           // derived from it) has a one-slot vftable and its
+                           // constructor calls 0x0090A530 on offset 0, then
+                           // stores its own vftable there (0x005355F1)
+  CSpeedTreeRT();          // 0x0090A530, called on the model by
+                           // GraphicsStructures::SpeedTreeModel::SpeedTreeModel
+                           // (0x005355DC)
+  enum ELightingMethod {};
+  enum EWindMethod {};
+  // 0x20 bytes at SpeedTreeModel+0x19C: constructor 0x0090A52A (0x00535607);
+  // the eight floats are the structs.csv rows
+  // SpeedTreeModel.lightScalarGlobal..billboardScalarZ (+0x19C..+0x1B8, one
+  // witness each, see SpeedTreeModel.h)
+  struct SLightShaderParams {
+    SLightShaderParams();
+    float lightScalarGlobal;     // +0x00
+    float lightScalarBranch;     // +0x04
+    float lightScalarFrond;      // +0x08
+    float lightScalarLeaf;       // +0x0C
+    float materialAmbientScalar; // +0x10
+    float billboardScalarY;      // +0x14
+    float billboardScalarX;      // +0x18
+    float billboardScalarZ;      // +0x1C
+  };
+  // 0x198 bytes: constructed by 0x0090A518 at KindGeometry+0x28
+  // (0x005354A1..0x005354A9; structs.csv KindGeometry.sdkGeometry)
+  struct SGeometry {
+    SGeometry(); // 0x0090A518
+    ~SGeometry();
+    char _Bytes[0x198];
+    // The SDK's 360-degree billboard scratch (constructor 0x0090A48E, an import
+    // thunk: ??0S360Billboard@SGeometry@CSpeedTreeRT@@QAE@XZ, slot 0x00ADA3FC).
+    // UpdateShaderConstants (0x00530DB0) reads three pointers from it at +0x1C,
+    // +0x20, +0x24 (the four-vector normal, binormal and tangent tables, see
+    // SpeedTreeModel.h); it is a 16-byte-aligned local there. Its size is not
+    // proven (at least 0x28): the bytes before the pointers are padding.
+    struct __declspec(align(16)) S360Billboard {
+      S360Billboard(); // 0x0090A48E (imported)
+      char pad00[0x1C];
+      float *normals;   // +0x1C
+      float *binormals; // +0x20
+      float *tangents;  // +0x24
     };
-    // 0x198 bytes: constructed by 0x0090A518 at KindGeometry+0x28 (0x005354A1..0x005354A9; structs.csv KindGeometry.sdkGeometry)
-    struct SGeometry {
-        SGeometry();   // 0x0090A518
-        ~SGeometry();
-        char _Bytes[0x198];
-        // The SDK's 360-degree billboard scratch (constructor 0x0090A48E, an import thunk: ??0S360Billboard@SGeometry@CSpeedTreeRT@@QAE@XZ,
-        // slot 0x00ADA3FC). UpdateShaderConstants (0x00530DB0) reads three pointers from it at +0x1C, +0x20, +0x24 (the four-vector normal,
-        // binormal and tangent tables, see SpeedTreeModel.h); it is a 16-byte-aligned local there. Its size is not proven (at least 0x28):
-        // the bytes before the pointers are padding.
-        struct __declspec(align(16)) S360Billboard {
-            S360Billboard();  // 0x0090A48E (imported)
-            char pad00[0x1C];
-            float* normals;   // +0x1C
-            float* binormals; // +0x20
-            float* tangents;  // +0x24
-        };
-    };
-    // The SDK's map bank (constructor 0x0090A47C, destructor 0x0090A470: import thunks of ??0SMapBank@CSpeedTreeRT@@QAE@XZ and
-    // ??1SMapBank@CSpeedTreeRT@@QAE@XZ, slots 0x00ADA3F0 and 0x00ADA3E8). SetupMaterials (0x0052F9C0) keeps one as a local, filled by
-    // GetMapBank, and reads a char* at +0x1C (the shadow map path). The size is not proven (at least 0x20); the rest is padding.
-    struct SMapBank {
-        SMapBank();   // 0x0090A47C (imported)
-        ~SMapBank();  // 0x0090A470 (imported)
-        char pad00[0x1C];
-        char* shadow;  // +0x1C
-    };
-    class SLodValues {
-    public:
-        int branchLod; float kindAlpha0; int frondLod; float kindAlpha1; int leaf0, leaf1; float kindAlpha2, kindAlpha3, fade;
-        SLodValues();
-    };
-    unsigned int GetNumLeafLodLevels() const;  // 0x0090A404 (speedtreert.dll import; the dll's mangled names are ...QBE: const)
-    int GetNumBranchLodLevels() const;   // 0x0090A55A
-    int GetNumFrondLodLevels() const;    // 0x0090A560
-    void GetLodValues(SLodValues*, float);
-    void GetBoundingBox(float*);
-    int GetNumCollisionObjects();
-    void GetCollisionObject(int, int*, float*, float*, float*);
-    bool LoadTree(void* data, int size);
-    static const char* GetCurrentError();
-    static void SetNumWindMatrices(int n);
-    void SetBranchLightingMethod(ELightingMethod m);
-    void SetLeafLightingMethod(ELightingMethod m);
-    void SetFrondLightingMethod(ELightingMethod m);
-    void SetBranchWindMethod(EWindMethod m);
-    void SetLeafWindMethod(EWindMethod m);
-    void SetFrondWindMethod(EWindMethod m);
-    void SetTreeSize(float a, float b);
-    bool Compute(const float* p, unsigned a, bool b);
-    const float* GetBranchMaterial() const;
-    const float* GetLeafMaterial() const;
-    const float* GetFrondMaterial() const;
-    void GetLightShaderParams(SLightShaderParams& p) const;
-    void SetLeafRockingState(bool on);
-    static void __cdecl SetDropToBillboard(bool on);
-    static void SetTextureFlip(bool on);
+  };
+  // The SDK's map bank (constructor 0x0090A47C, destructor 0x0090A470: import
+  // thunks of ??0SMapBank@CSpeedTreeRT@@QAE@XZ and
+  // ??1SMapBank@CSpeedTreeRT@@QAE@XZ, slots 0x00ADA3F0 and 0x00ADA3E8).
+  // SetupMaterials (0x0052F9C0) keeps one as a local, filled by GetMapBank, and
+  // reads a char* at +0x1C (the shadow map path). The size is not proven (at
+  // least 0x20); the rest is padding.
+  struct SMapBank {
+    SMapBank();  // 0x0090A47C (imported)
+    ~SMapBank(); // 0x0090A470 (imported)
+    char pad00[0x1C];
+    char *shadow; // +0x1C
+  };
+  class SLodValues {
+  public:
+    int branchLod;
+    float kindAlpha0;
+    int frondLod;
+    float kindAlpha1;
+    int leaf0, leaf1;
+    float kindAlpha2, kindAlpha3, fade;
+    SLodValues();
+  };
+  unsigned int
+  GetNumLeafLodLevels() const; // 0x0090A404 (speedtreert.dll import; the dll's
+                               // mangled names are ...QBE: const)
+  int GetNumBranchLodLevels() const; // 0x0090A55A
+  int GetNumFrondLodLevels() const;  // 0x0090A560
+  void GetLodValues(SLodValues *, float);
+  void GetBoundingBox(float *);
+  int GetNumCollisionObjects();
+  void GetCollisionObject(int, int *, float *, float *, float *);
+  bool LoadTree(void *data, int size);
+  static const char *GetCurrentError();
+  static void SetNumWindMatrices(int n);
+  void SetBranchLightingMethod(ELightingMethod m);
+  void SetLeafLightingMethod(ELightingMethod m);
+  void SetFrondLightingMethod(ELightingMethod m);
+  void SetBranchWindMethod(EWindMethod m);
+  void SetLeafWindMethod(EWindMethod m);
+  void SetFrondWindMethod(EWindMethod m);
+  void SetTreeSize(float a, float b);
+  bool Compute(const float *p, unsigned a, bool b);
+  const float *GetBranchMaterial() const;
+  const float *GetLeafMaterial() const;
+  const float *GetFrondMaterial() const;
+  void GetLightShaderParams(SLightShaderParams &p) const;
+  void SetLeafRockingState(bool on);
+  static void __cdecl SetDropToBillboard(bool on);
+  static void SetTextureFlip(bool on);
 };

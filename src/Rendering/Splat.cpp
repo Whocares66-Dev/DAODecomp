@@ -4,6 +4,7 @@
 namespace GraphicsStructures {
 // FUNCTION: 0x0053E310
 Splat::Splat() {
-    unk30 = unk2C = unk28 = inverseLife = age = unk18 = unk14 = unk10 = unk8 = unk4 = unk0 = 0.0f;
+  unk30 = unk2C = unk28 = inverseLife = age = unk18 = unk14 = unk10 = unk8 =
+      unk4 = unk0 = 0.0f;
 }
-}
+} // namespace GraphicsStructures

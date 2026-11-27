@@ -3,8 +3,8 @@
 namespace XMLParser2 {
 class IXMLParser {
 public:
-    virtual ~IXMLParser() {}
-    virtual bool Parse() = 0;
-    virtual int GetExpatParser() = 0;
+  virtual ~IXMLParser() {}
+  virtual bool Parse() = 0;
+  virtual int GetExpatParser() = 0;
 };
-}
+} // namespace XMLParser2

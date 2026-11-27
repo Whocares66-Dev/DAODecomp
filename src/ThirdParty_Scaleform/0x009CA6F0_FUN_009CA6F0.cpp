@@ -2,181 +2,180 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 struct Node {
-    const char* text;
-    void* unk4;
-    void* unk8;
-    int refs;
-    void FUN_009802B0();
+  const char *text;
+  void *unk4;
+  void *unk8;
+  int refs;
+  void FUN_009802B0();
 };
 struct TextRef {
-    Node* node;
-    bool FUN_0091F920(const char*);
-    ~TextRef() throw() {
-        Node* q=node;
-        int* refs=&q->refs;
-        --*refs;
-        _ReadWriteBarrier();
-        if(*refs==0) q->FUN_009802B0();
-    }
+  Node *node;
+  bool FUN_0091F920(const char *);
+  ~TextRef() throw() {
+    Node *q = node;
+    int *refs = &q->refs;
+    --*refs;
+    _ReadWriteBarrier();
+    if (*refs == 0)
+      q->FUN_009802B0();
+  }
 };
 struct Wrapper {
-    void* root;
-    bool FUN_009BD2B0(Node**, const char*);
+  void *root;
+  bool FUN_009BD2B0(Node **, const char *);
 };
 struct Context {
-    int pad[0x78/4];
-    Wrapper wrapper;
-    unsigned char mode;
+  int pad[0x78 / 4];
+  Wrapper wrapper;
+  unsigned char mode;
 };
-#pragma pack(push,4)
+#pragma pack(push, 4)
 struct Value {
-    unsigned char type;
-    union {
-        int i;
-        bool b;
-        Node* p;
-        double d;
-        int raw[3];
-    }
-    data;
-    Value(int i) {
-        type=4;
-        data.i=i;
-    }
-    Value(bool b) {
-        type=2;
-        data.b=b;
-    }
-    Value(const TextRef& p) {
-        type=5;
-        data.p=p.node;
-        ++data.p->refs;
-    }
-    ~Value() throw() {
-        if(type>=5) FUN_00983360();
-    }
-    void FUN_00983360();
-    void FUN_00983480(const Value*) throw();
+  unsigned char type;
+  union {
+    int i;
+    bool b;
+    Node *p;
+    double d;
+    int raw[3];
+  } data;
+  Value(int i) {
+    type = 4;
+    data.i = i;
+  }
+  Value(bool b) {
+    type = 2;
+    data.b = b;
+  }
+  Value(const TextRef &p) {
+    type = 5;
+    data.p = p.node;
+    ++data.p->refs;
+  }
+  ~Value() throw() {
+    if (type >= 5)
+      FUN_00983360();
+  }
+  void FUN_00983360();
+  void FUN_00983480(const Value *) throw();
 };
 #pragma pack(pop)
 struct Metrics {
-    int x,y,a,b,c,d,e,f,g,h;
-    float i,j;
-    int k;
-    Metrics() {
-        j=1.0f;
-        i=1.0f;
-        x=0;
-        y=0;
-        b=0;
-        a=0;
-        d=1;
-        c=1;
-        h=0;
-        g=0;
-        f=0;
-        e=0;
-        k=0;
-    }
+  int x, y, a, b, c, d, e, f, g, h;
+  float i, j;
+  int k;
+  Metrics() {
+    j = 1.0f;
+    i = 1.0f;
+    x = 0;
+    y = 0;
+    b = 0;
+    a = 0;
+    d = 1;
+    c = 1;
+    h = 0;
+    g = 0;
+    f = 0;
+    e = 0;
+    k = 0;
+  }
 };
 struct Device {
-    void** vtable;
-    int pad[3];
-    void** sub;
+  void **vtable;
+  int pad[3];
+  void **sub;
 };
-Device* __fastcall FUN_00930D10(Context*);
-TextRef __cdecl FUN_009CA210(Context*);
+Device *__fastcall FUN_00930D10(Context *);
+TextRef __cdecl FUN_009CA210(Context *);
 class GASObject {
-    public: bool vfunction7(Context*, TextRef*, Value*);
+public:
+  bool vfunction7(Context *, TextRef *, Value *);
 };
 class GASCapabilitiesCtorFunction : public GASObject {
-    public: bool FUN_009CA6F0(Context*, TextRef*, Value*);
+public:
+  bool FUN_009CA6F0(Context *, TextRef *, Value *);
 };
 // Looks up capability properties and forwards unknown properties to GASObject.
 // FUNCTION: 0x009CA6F0
-bool GASCapabilitiesCtorFunction::FUN_009CA6F0(Context* ctx, TextRef* name, Value* out) {
-    TextRef* key=name;
-    if(ctx->mode>6) {
-        if(strcmp(key->node->text,"screenResolutionX")==0) {
-            resolutionx:
-            {
-                Metrics m;
-                Device* d=FUN_00930D10(ctx);
-                ((void (__thiscall *)(Device*,Metrics*))d->vtable[21])(d,&m);
-                out->FUN_00983480(&Value(m.x));
-                return true;
-            }
-        }
-        if(strcmp(key->node->text,"screenResolutionY")==0) {
-            resolutiony:
-            {
-                Metrics m;
-                Device* d=FUN_00930D10(ctx);
-                ((void (__thiscall *)(Device*,Metrics*))d->vtable[21])(d,&m);
-                out->FUN_00983480(&Value(m.y));
-                return true;
-            }
-        }
-        if(key->FUN_0091F920("hasIME")) {
-            checkime:
-            {
-                Device* d=FUN_00930D10(ctx);
-                d=(Device*)((char*)d+0x10);
-                void* p=((void* (__thiscall *)(void*,int))d->vtable[3])(d,0x1a);
-                if(p) {
-                    void** vt=*(void***)((char*)p+8);
-                    ((void (__fastcall *)(void*,int))vt[1])(p,0);
-                }
-                out->FUN_00983480(&Value(p!=0));
-                return true;
-            }
-        }
-        if(key->FUN_0091F920("serverString")) {
-            checkserver:
-            {
-                out->FUN_00983480(&Value(FUN_009CA210(ctx)));
-                return true;
-            }
-        }
+bool GASCapabilitiesCtorFunction::FUN_009CA6F0(Context *ctx, TextRef *name,
+                                               Value *out) {
+  TextRef *key = name;
+  if (ctx->mode > 6) {
+    if (strcmp(key->node->text, "screenResolutionX") == 0) {
+    resolutionx: {
+      Metrics m;
+      Device *d = FUN_00930D10(ctx);
+      ((void(__thiscall *)(Device *, Metrics *))d->vtable[21])(d, &m);
+      out->FUN_00983480(&Value(m.x));
+      return true;
     }
-    else {
-        if(ctx->wrapper.FUN_009BD2B0(&key->node,"screenResolutionX")) {
-            {
-                Metrics m;
-                Device* d=FUN_00930D10(ctx);
-                ((void (__thiscall *)(Device*,Metrics*))d->vtable[21])(d,&m);
-                out->FUN_00983480(&Value(m.x));
-                return true;
-            }
-        }
-        if(ctx->wrapper.FUN_009BD2B0(&key->node,"screenResolutionY")) {
-            {
-                Metrics m;
-                Device* d=FUN_00930D10(ctx);
-                ((void (__thiscall *)(Device*,Metrics*))d->vtable[21])(d,&m);
-                out->FUN_00983480(&Value(m.y));
-                return true;
-            }
-        }
-        if(ctx->wrapper.FUN_009BD2B0(&key->node,"hasIME")) {
-            {
-                Device* d=FUN_00930D10(ctx);
-                d=(Device*)((char*)d+0x10);
-                void* p=((void* (__thiscall *)(void*,int))d->vtable[3])(d,0x1a);
-                if(p) {
-                    void** vt=*(void***)((char*)p+8);
-                    ((void (__fastcall *)(void*,int))vt[1])(p,0);
-                }
-                out->FUN_00983480(&Value(p!=0));
-                return true;
-            }
-        }
-        if(ctx->wrapper.FUN_009BD2B0(&key->node,"serverString")) {
-            {
-                out->FUN_00983480(&Value(FUN_009CA210(ctx)));
-                return true;
-            }
-        }
     }
-    return GASObject::vfunction7(ctx,key,out);
+    if (strcmp(key->node->text, "screenResolutionY") == 0) {
+    resolutiony: {
+      Metrics m;
+      Device *d = FUN_00930D10(ctx);
+      ((void(__thiscall *)(Device *, Metrics *))d->vtable[21])(d, &m);
+      out->FUN_00983480(&Value(m.y));
+      return true;
+    }
+    }
+    if (key->FUN_0091F920("hasIME")) {
+    checkime: {
+      Device *d = FUN_00930D10(ctx);
+      d = (Device *)((char *)d + 0x10);
+      void *p = ((void *(__thiscall *)(void *, int))d->vtable[3])(d, 0x1a);
+      if (p) {
+        void **vt = *(void ***)((char *)p + 8);
+        ((void(__fastcall *)(void *, int))vt[1])(p, 0);
+      }
+      out->FUN_00983480(&Value(p != 0));
+      return true;
+    }
+    }
+    if (key->FUN_0091F920("serverString")) {
+    checkserver: {
+      out->FUN_00983480(&Value(FUN_009CA210(ctx)));
+      return true;
+    }
+    }
+  } else {
+    if (ctx->wrapper.FUN_009BD2B0(&key->node, "screenResolutionX")) {
+      {
+        Metrics m;
+        Device *d = FUN_00930D10(ctx);
+        ((void(__thiscall *)(Device *, Metrics *))d->vtable[21])(d, &m);
+        out->FUN_00983480(&Value(m.x));
+        return true;
+      }
+    }
+    if (ctx->wrapper.FUN_009BD2B0(&key->node, "screenResolutionY")) {
+      {
+        Metrics m;
+        Device *d = FUN_00930D10(ctx);
+        ((void(__thiscall *)(Device *, Metrics *))d->vtable[21])(d, &m);
+        out->FUN_00983480(&Value(m.y));
+        return true;
+      }
+    }
+    if (ctx->wrapper.FUN_009BD2B0(&key->node, "hasIME")) {
+      {
+        Device *d = FUN_00930D10(ctx);
+        d = (Device *)((char *)d + 0x10);
+        void *p = ((void *(__thiscall *)(void *, int))d->vtable[3])(d, 0x1a);
+        if (p) {
+          void **vt = *(void ***)((char *)p + 8);
+          ((void(__fastcall *)(void *, int))vt[1])(p, 0);
+        }
+        out->FUN_00983480(&Value(p != 0));
+        return true;
+      }
+    }
+    if (ctx->wrapper.FUN_009BD2B0(&key->node, "serverString")) {
+      {
+        out->FUN_00983480(&Value(FUN_009CA210(ctx)));
+        return true;
+      }
+    }
+  }
+  return GASObject::vfunction7(ctx, key, out);
 }

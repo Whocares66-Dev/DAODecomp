@@ -1,8 +1,10 @@
 #pragma once
-// GraphicsStructures::ObjectNodeEmitter: the particle-emitter node. ObjectNode (+0) and the renderable-node interface
-// at +0x180 (vftables 0x00AF800C, 0x00AF7FEC/FD8/FCC, 0x00AF7F3C). The kinds derive from it: Sprite, SpriteLinked,
-// Mesh (class templates over their particle type), each overriding slots 33-39.
-// Members: constructor 0x00541E00, destructor 0x005414E0, DAOAddressLibrary data/structs.csv and the matched users.
+// GraphicsStructures::ObjectNodeEmitter: the particle-emitter node. ObjectNode
+// (+0) and the renderable-node interface at +0x180 (vftables 0x00AF800C,
+// 0x00AF7FEC/FD8/FCC, 0x00AF7F3C). The kinds derive from it: Sprite,
+// SpriteLinked, Mesh (class templates over their particle type), each
+// overriding slots 33-39. Members: constructor 0x00541E00, destructor
+// 0x005414E0, DAOAddressLibrary data/structs.csv and the matched users.
 #include "GraphicsStructures/ObjectNode.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/EmitterParameters.h"
@@ -12,123 +14,152 @@
 #include "Quaternion.h"
 #include <string>
 
-template<> std::basic_string<wchar_t>::basic_string();   // 0x004C0D90, out of line
-template<> std::basic_string<wchar_t>::~basic_string();  // 0x004C0DB0
+template <>
+std::basic_string<wchar_t>::basic_string(); // 0x004C0D90, out of line
+template <> std::basic_string<wchar_t>::~basic_string(); // 0x004C0DB0
 
 namespace GraphicsStructures {
 class ObjectNodeEmitterBlueprint;
 class EmitterRenderData;
 class SplatObject;
 class Splat;
-template<class T> class Array;
+template <class T> class Array;
 class Object;
 class SpriteParticle;
-// One physics shape the emitter spawns on (12 bytes): BindToPhysicsShapes 0x005420F0 grows shapes by one through
-// ResizeZeroFilled 0x00541AA0 (pad value: dword 0 at +0, fldz at +4, bytes 0 at +8 and +9), then stores the actor at
-// +0, 0 at +4 and its two bool arguments at +8 and +9. The pad value is built member by member (the bytes past +9 are
-// left as they were), so the struct has a constructor; a value-initialized aggregate zeroes all 12 bytes.
+// One physics shape the emitter spawns on (12 bytes): BindToPhysicsShapes
+// 0x005420F0 grows shapes by one through ResizeZeroFilled 0x00541AA0 (pad
+// value: dword 0 at +0, fldz at +4, bytes 0 at +8 and +9), then stores the
+// actor at +0, 0 at +4 and its two bool arguments at +8 and +9. The pad value
+// is built member by member (the bytes past +9 are left as they were), so the
+// struct has a constructor; a value-initialized aggregate zeroes all 12 bytes.
 struct EmitterAttachmentShape {
-    EmitterAttachmentShape() : actor(0), unk4(0.0f), spawnOnSurface(false), useNormalForVelocity(false) {}
-    void* actor;                 // +0x0
-    float unk4;                  // +0x4
-    bool spawnOnSurface;         // +0x8
-    bool useNormalForVelocity;   // +0x9
+  EmitterAttachmentShape()
+      : actor(0), unk4(0.0f), spawnOnSurface(false),
+        useNormalForVelocity(false) {}
+  void *actor;               // +0x0
+  float unk4;                // +0x4
+  bool spawnOnSurface;       // +0x8
+  bool useNormalForVelocity; // +0x9
 };
-}
-template<> ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(unsigned int);  // 0x00541A10
-template<> __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();  // 0x0046C760
+} // namespace GraphicsStructures
+template <>
+ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(
+    unsigned int); // 0x00541A10
+template <>
+__declspec(nothrow) void
+std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy(); // 0x0046C760
 namespace GraphicsStructures {
 
 class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode {
 public:
-    ObjectNodeEmitter(Object* owner, ObjectNodeBlueprint* blueprint);  // 0x00541E00
-    virtual ~ObjectNodeEmitter();                                       // 0x005414E0 (deleting 0x005418B0)
-    virtual void* GetName();                                            // 0x005B0F00
-    virtual void vf2C();                                                // Stub::GetThisPlus_0x180_OrNull
-    virtual int GetKind() = 0;
-    virtual void* GetExportValue(int tag, unsigned char* isObjectLevel);  // 0x0053DAD0
-    virtual void CollectResourceFootprint(void* context);               // 0x0053EB80
-    virtual void GetMemoryFootprint(int* total, int* other) = 0;         // +0xC vftable slot 1, pure virtual
-    virtual bool InitializeDrawBatch() = 0;                             // 33
-    // 34: two arguments (the overrides 0x00552CF0, 0x005534C0, 0x00583F80 end ret 8 and test the byte [ebp+8], read dt
-    // at [ebp+0xC]; Object::PresimulateEmitters 0x0054839A pushes 1 and the time)
-    virtual int Update(bool flag, float dt) = 0;
-    virtual void RegisterPhysics(void* physicsWorld) = 0;               // 35
-    virtual void UnregisterPhysics(void* physicsWorld) = 0;             // 36
-    virtual void vf94();                                                // 37, Stub::NoOp
-    virtual void SpawnParticle(void* position, void* direction, void* updateContext, bool directionGiven) = 0;  // 38 (bool: ObjectNodeEmitterSprite<PhysicsSpriteParticle>::SpawnParticle 0x005525B0 hands it to Birth's bool unconverted)
-    virtual unsigned GetParticleCount() = 0;                                 // 39
-    // the +0x180 table's overrides
-    virtual void UpdateBonePalette() = 0;                               // slot 16
-    virtual void RenderPasses(void*, void*, void*) = 0;                 // slot 17
-    virtual int GetPrimitiveCount();                                    // 0x00559FA0
-    virtual int GetVertexCount();                                       // 0x00563790
-    virtual float* GetWorldMatrix();                                    // 0x0055B430
-    virtual float* GetModelWorldMatrix();                               // 0x005B0EE0
-    virtual void* GetMaterialInstance();                                // 0x0055B440
-    virtual void SetUserParameters(void*);                              // 0x005413E0
-    virtual void GetUserParamName(void* out);                           // 0x0053EE90
-    virtual Graphics::IBaseObject* GetOwnerObject();                    // 0x00541610
-    virtual bool SetVector4ArrayParameter(int name, void* array);       // 0x00559F20
-    virtual unsigned char SetVectorParameter(void* name, void* value);  // 0x00559EF0
-    virtual unsigned char SetFloatParameter(void* name, float value);   // 0x00559F50
-    virtual bool SetTextureParameter(void* name, void* texture);        // 0x00559F80
-    virtual bool RemoveTextureParameter(unsigned int name);             // 0x005B0CB0
-    virtual bool GetTextureDefaultName(void* name, void* out);          // 0x0055AFA0
-    virtual Graphics::IRenderable* GetOwnerRenderable();                // 0x0053D9A0
+  ObjectNodeEmitter(Object *owner,
+                    ObjectNodeBlueprint *blueprint); // 0x00541E00
+  virtual ~ObjectNodeEmitter(); // 0x005414E0 (deleting 0x005418B0)
+  virtual void *GetName();      // 0x005B0F00
+  virtual void vf2C();          // Stub::GetThisPlus_0x180_OrNull
+  virtual int GetKind() = 0;
+  virtual void *GetExportValue(int tag,
+                               unsigned char *isObjectLevel); // 0x0053DAD0
+  virtual void CollectResourceFootprint(void *context);       // 0x0053EB80
+  virtual void
+  GetMemoryFootprint(int *total,
+                     int *other) = 0;     // +0xC vftable slot 1, pure virtual
+  virtual bool InitializeDrawBatch() = 0; // 33
+  // 34: two arguments (the overrides 0x00552CF0, 0x005534C0, 0x00583F80 end ret
+  // 8 and test the byte [ebp+8], read dt at [ebp+0xC];
+  // Object::PresimulateEmitters 0x0054839A pushes 1 and the time)
+  virtual int Update(bool flag, float dt) = 0;
+  virtual void RegisterPhysics(void *physicsWorld) = 0;   // 35
+  virtual void UnregisterPhysics(void *physicsWorld) = 0; // 36
+  virtual void vf94();                                    // 37, Stub::NoOp
+  virtual void
+  SpawnParticle(void *position, void *direction, void *updateContext,
+                bool directionGiven) = 0; // 38 (bool:
+                                          // ObjectNodeEmitterSprite<PhysicsSpriteParticle>::SpawnParticle
+                                          // 0x005525B0 hands it to Birth's bool
+                                          // unconverted)
+  virtual unsigned GetParticleCount() = 0; // 39
+  // the +0x180 table's overrides
+  virtual void UpdateBonePalette() = 0;                         // slot 16
+  virtual void RenderPasses(void *, void *, void *) = 0;        // slot 17
+  virtual int GetPrimitiveCount();                              // 0x00559FA0
+  virtual int GetVertexCount();                                 // 0x00563790
+  virtual float *GetWorldMatrix();                              // 0x0055B430
+  virtual float *GetModelWorldMatrix();                         // 0x005B0EE0
+  virtual void *GetMaterialInstance();                          // 0x0055B440
+  virtual void SetUserParameters(void *);                       // 0x005413E0
+  virtual void GetUserParamName(void *out);                     // 0x0053EE90
+  virtual Graphics::IBaseObject *GetOwnerObject();              // 0x00541610
+  virtual bool SetVector4ArrayParameter(int name, void *array); // 0x00559F20
+  virtual unsigned char SetVectorParameter(void *name,
+                                           void *value); // 0x00559EF0
+  virtual unsigned char SetFloatParameter(void *name,
+                                          float value);        // 0x00559F50
+  virtual bool SetTextureParameter(void *name, void *texture); // 0x00559F80
+  virtual bool RemoveTextureParameter(unsigned int name);      // 0x005B0CB0
+  virtual bool GetTextureDefaultName(void *name, void *out);   // 0x0055AFA0
+  virtual Graphics::IRenderable *GetOwnerRenderable();         // 0x0053D9A0
 
-    void Birth(float* outPositionAndVelocity, const float* position, const float* direction, bool directionGiven);  // 0x0053F980
-    void BuildUpdateContext(void* outContext, const float* v0, const float* v1, const float* v2, const float* v3);  // 0x0053EBC0
-    int ComputeSpawnCount(const float* movement, float dt);             // 0x0053EC80
-    void FadeIn();                                                      // 0x0053DCD0
-    void FadeOut();                                                     // 0x0053DCB0
-    void LoadLiveParametersFromBlueprint();                             // 0x0053EEB0
-    void LockSplatBuffer();                                             // 0x0053DC80
-    bool UnlockSplatBuffer();                                           // 0x0053DC90
-    void ResolveAttachPose(Object* parentObject);                       // 0x005422D0
-    bool BindToPhysicsShapes(void* actor, bool spawnOnSurface, bool useNormalForVelocity);  // 0x005420F0
-    void SubmitSplats(void* drawContext);                               // 0x0053EE60
-    void UpdateDistanceFade(float dt);                                  // 0x0053F070
-    void UpdateMotionFrames(bool resetPrevious);                        // 0x00542440
-    void UpdateParentTransform();                                       // 0x00540300
-    void FillSplats();                                                  // 0x00540090
-    void UpdateSplats(float dt);                                        // 0x005411B0
-    void RemoveAt(unsigned int index, Array<Splat>* array);             // 0x005404E0
-    void SpawnSplat(SpriteParticle* particle);                          // 0x005405E0 (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::UpdateParticles 0x00552491 passes a touched particle)
-    // the physics material name, text (+0x314): an out-of-line accessor, folded with Stub::GetAddress_0x314 0x0053DCA0
-    // (PhysicsSpriteParticle::CreatePhysicsActor 0x00554159 copies it into its sphere's material name; UnregisterPhysics
-    // 0x00550310 releases the scene material of that name)
-    const std::wstring& GetPhysicsMaterial() const;  // 0x0053DCA0
+  void Birth(float *outPositionAndVelocity, const float *position,
+             const float *direction, bool directionGiven); // 0x0053F980
+  void BuildUpdateContext(void *outContext, const float *v0, const float *v1,
+                          const float *v2, const float *v3); // 0x0053EBC0
+  int ComputeSpawnCount(const float *movement, float dt);    // 0x0053EC80
+  void FadeIn();                                             // 0x0053DCD0
+  void FadeOut();                                            // 0x0053DCB0
+  void LoadLiveParametersFromBlueprint();                    // 0x0053EEB0
+  void LockSplatBuffer();                                    // 0x0053DC80
+  bool UnlockSplatBuffer();                                  // 0x0053DC90
+  void ResolveAttachPose(Object *parentObject);              // 0x005422D0
+  bool BindToPhysicsShapes(void *actor, bool spawnOnSurface,
+                           bool useNormalForVelocity);    // 0x005420F0
+  void SubmitSplats(void *drawContext);                   // 0x0053EE60
+  void UpdateDistanceFade(float dt);                      // 0x0053F070
+  void UpdateMotionFrames(bool resetPrevious);            // 0x00542440
+  void UpdateParentTransform();                           // 0x00540300
+  void FillSplats();                                      // 0x00540090
+  void UpdateSplats(float dt);                            // 0x005411B0
+  void RemoveAt(unsigned int index, Array<Splat> *array); // 0x005404E0
+  void
+  SpawnSplat(SpriteParticle *particle); // 0x005405E0
+                                        // (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::UpdateParticles
+                                        // 0x00552491 passes a touched particle)
+  // the physics material name, text (+0x314): an out-of-line accessor, folded
+  // with Stub::GetAddress_0x314 0x0053DCA0
+  // (PhysicsSpriteParticle::CreatePhysicsActor 0x00554159 copies it into its
+  // sphere's material name; UnregisterPhysics 0x00550310 releases the scene
+  // material of that name)
+  const std::wstring &GetPhysicsMaterial() const; // 0x0053DCA0
 
-    Math::AABB collision;                    // +0x1B0
-    Math::Vector4f boundsMin;                // +0x2F0
-    Math::Vector4f boundsMax;                // +0x300
-    ObjectNodeEmitterBlueprint* emitterBlueprint;  // +0x310
-    std::wstring text;                       // +0x314
-    EmitterParameters params;                // +0x330
-    bool b410;                               // +0x410
-    int unk414;                              // +0x414
-    ObjectNode* targetNode;                  // +0x418
-    Math::Sphere sphere;                     // +0x420
-    Math::Vector4f worldPosition;            // +0x450
-    Math::Vector4f previousWorldPosition;    // +0x460
-    Math::Vector4f inheritPosition;          // +0x470
-    Math::Vector4f previousInheritPosition;  // +0x480
-    Quaternion worldRotation;                // +0x490
-    Quaternion inheritRotation;              // +0x4A0
-    Quaternion previousInheritRotationConjugate;  // +0x4B0
-    bool b4c0;                               // +0x4C0
-    ECBase::ECDynArray<EmitterAttachmentShape> shapes;  // +0x4C4
-    float f4d4;                              // +0x4D4
-    SplatObject* splatObject;                // +0x4D8
-    bool b4dc;                               // +0x4DC
-    float opacity;                           // +0x4E0
-    void* manager;                           // +0x4E4
-    EmitterUpdateTask* updateTask;           // +0x4E8
-    bool b4ec;                               // +0x4EC
-    int index;                               // +0x4F0
-    float distanceFade;                      // +0x4F4
-    float distanceFadeDirection;             // +0x4F8
-    static float s_infinity;
+  Math::AABB collision;                              // +0x1B0
+  Math::Vector4f boundsMin;                          // +0x2F0
+  Math::Vector4f boundsMax;                          // +0x300
+  ObjectNodeEmitterBlueprint *emitterBlueprint;      // +0x310
+  std::wstring text;                                 // +0x314
+  EmitterParameters params;                          // +0x330
+  bool b410;                                         // +0x410
+  int unk414;                                        // +0x414
+  ObjectNode *targetNode;                            // +0x418
+  Math::Sphere sphere;                               // +0x420
+  Math::Vector4f worldPosition;                      // +0x450
+  Math::Vector4f previousWorldPosition;              // +0x460
+  Math::Vector4f inheritPosition;                    // +0x470
+  Math::Vector4f previousInheritPosition;            // +0x480
+  Quaternion worldRotation;                          // +0x490
+  Quaternion inheritRotation;                        // +0x4A0
+  Quaternion previousInheritRotationConjugate;       // +0x4B0
+  bool b4c0;                                         // +0x4C0
+  ECBase::ECDynArray<EmitterAttachmentShape> shapes; // +0x4C4
+  float f4d4;                                        // +0x4D4
+  SplatObject *splatObject;                          // +0x4D8
+  bool b4dc;                                         // +0x4DC
+  float opacity;                                     // +0x4E0
+  void *manager;                                     // +0x4E4
+  EmitterUpdateTask *updateTask;                     // +0x4E8
+  bool b4ec;                                         // +0x4EC
+  int index;                                         // +0x4F0
+  float distanceFade;                                // +0x4F4
+  float distanceFadeDirection;                       // +0x4F8
+  static float s_infinity;
 };
-}
+} // namespace GraphicsStructures

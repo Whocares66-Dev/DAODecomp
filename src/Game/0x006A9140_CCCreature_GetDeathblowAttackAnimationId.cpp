@@ -1,16 +1,14 @@
 // Candidate for 0x006A9140 CCCreature::GetDeathblowAttackAnimationId.
 
-#include "NameRegistry.h"  // verified class header (tools/adopt.py)
+#include "NameRegistry.h" // verified class header (tools/adopt.py)
 #include "Stub.h"
-
-
 
 class CCCombatData {
 public:
-    static int s_weaponSetWS;
-    static int s_weaponSetOW;
-    static int s_weaponSetTW;
-    static int s_weaponSetDW;
+  static int s_weaponSetWS;
+  static int s_weaponSetOW;
+  static int s_weaponSetTW;
+  static int s_weaponSetDW;
 };
 
 int CCCombatData::s_weaponSetWS;
@@ -20,27 +18,20 @@ int CCCombatData::s_weaponSetDW;
 
 #include "CCCreature.h"
 
-
 // FUNCTION: 0x006A9140
-int CCCreature::GetDeathblowAttackAnimationId()
-{
-    int iVar1 = 0;
-    char buf[0x3C];
-    ((Stub*)combatData)->GetVectorCopy_0x1C(buf);
-    int v = *(int*)buf;
-    int* local = (int*)buf;
-    if (v == CCCombatData::s_weaponSetWS || v == CCCombatData::s_weaponSetOW)
-    {
-        iVar1 = 0x150;
-    }
-    else if (v == CCCombatData::s_weaponSetTW)
-    {
-        iVar1 = 0x151;
-    }
-    else if (v == CCCombatData::s_weaponSetDW)
-    {
-        iVar1 = 0x152;
-    }
-    ((NameRegistry::Entry40*)buf)->~Entry40();
-    return iVar1;
+int CCCreature::GetDeathblowAttackAnimationId() {
+  int iVar1 = 0;
+  char buf[0x3C];
+  ((Stub *)combatData)->GetVectorCopy_0x1C(buf);
+  int v = *(int *)buf;
+  int *local = (int *)buf;
+  if (v == CCCombatData::s_weaponSetWS || v == CCCombatData::s_weaponSetOW) {
+    iVar1 = 0x150;
+  } else if (v == CCCombatData::s_weaponSetTW) {
+    iVar1 = 0x151;
+  } else if (v == CCCombatData::s_weaponSetDW) {
+    iVar1 = 0x152;
+  }
+  ((NameRegistry::Entry40 *)buf)->~Entry40();
+  return iVar1;
 }

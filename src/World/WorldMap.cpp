@@ -32,592 +32,583 @@
 
 extern ECBase::ECString g_emptyString;
 
-inline Messages::Private::MessageHandler::MessageHandler() { }
+inline Messages::Private::MessageHandler::MessageHandler() {}
 
-template<> inline __declspec(noinline) MapObject** SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup>::GetValueAddress() { return &this->value; }
+template <>
+inline __declspec(noinline) MapObject **
+SmartData::Attribute<MapObject *,
+                     SmartData::PointerMemberLookup>::GetValueAddress() {
+  return &this->value;
+}
 
-static __forceinline MapObject*& MapRef(SmartData::Attribute<MapObject*, SmartData::PointerMemberLookup>& a) {
-    return *a.GetValueAddress();
+static __forceinline MapObject *&
+MapRef(SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup> &a) {
+  return *a.GetValueAddress();
 }
 
 // FUNCTION: 0x006FFB00
-void WorldMap::ForScript_SetWorldMapGuiStatus(int value)
-{
-    guiStatus.Set(value);
+void WorldMap::ForScript_SetWorldMapGuiStatus(int value) {
+  guiStatus.Set(value);
 }
 
 // FUNCTION: 0x006FFB20
-bool WorldMap::IsTravelInProgress()
-{
-    return transitionBegun;
-}
+bool WorldMap::IsTravelInProgress() { return transitionBegun; }
 
 // From src/World/0x006FFEE0_WorldMap_StaticClassInfo.cpp
 // FUNCTION: 0x006FFEE0
-// Inline linkage keeps VC8 from propagating the callee's register usage into RegisterClass 0x00701620.
-inline __declspec(noinline) Messages::ClassInfo* WorldMap::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass 0x00701620.
+inline __declspec(noinline) Messages::ClassInfo *WorldMap::StaticClassInfo() {
+  DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
 // FUNCTION: 0x006FFF40
-void WorldMap::ForScript_OpenPrimaryWorldMap()
-{
-    SetFullScreenGUIMessage message(L"WorldMap");
-    Messages::MessageReceiver* receiver = g_clientExoApp->gameModeController;
-    Messages::Send(&message, receiver);
+void WorldMap::ForScript_OpenPrimaryWorldMap() {
+  SetFullScreenGUIMessage message(L"WorldMap");
+  Messages::MessageReceiver *receiver = g_clientExoApp->gameModeController;
+  Messages::Send(&message, receiver);
 }
 
 // FUNCTION: 0x006FFFF0
-void WorldMap::ForScript_ClosePrimaryWorldMap()
-{
-    HideGUIScreenMessage message(L"WorldMap");
-    Messages::MessageReceiver* receiver = g_clientExoApp->gameModeController;
-    Messages::Send(&message, receiver);
+void WorldMap::ForScript_ClosePrimaryWorldMap() {
+  HideGUIScreenMessage message(L"WorldMap");
+  Messages::MessageReceiver *receiver = g_clientExoApp->gameModeController;
+  Messages::Send(&message, receiver);
 }
 
 // FUNCTION: 0x00700150
-int WorldMap::GetGuiStatus()
-{
-    return guiStatus.Get();
-}
+int WorldMap::GetGuiStatus() { return guiStatus.Get(); }
 
 // From src/World/0x00700160_WorldMap_GetTravelState.cpp
 // FUNCTION: 0x00700160
-void WorldMap::GetTravelState()
-{
-    guiTravelStatus.Get();
-}
+void WorldMap::GetTravelState() { guiTravelStatus.Get(); }
 
 // From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
 // FUNCTION: 0x00700610
-bool WorldMap::HandleMessage_WorldMapClosedMessage(WorldMapClosedMessage* message)
-{
-    transitionBegun = 0;
-    *guiTravelStatus.GetValueAddress() = 0;
-    guiTravelStatus.NotifyObservers();
-    CCModule* mod = g_clientExoApp->GetModule();
-    unsigned int pv = mod->CGameObject_data.Get();
-    CScriptEvent* ev = new CScriptEvent();
-    ev->creator = pv;
-    ev->type = 0x4b;
-    ev->SetInteger(0, message->value);
-    g_clientExoApp->aiMaster->DeliverNow(pv, pv, 10, ev);
-    return true;
+bool WorldMap::HandleMessage_WorldMapClosedMessage(
+    WorldMapClosedMessage *message) {
+  transitionBegun = 0;
+  *guiTravelStatus.GetValueAddress() = 0;
+  guiTravelStatus.NotifyObservers();
+  CCModule *mod = g_clientExoApp->GetModule();
+  unsigned int pv = mod->CGameObject_data.Get();
+  CScriptEvent *ev = new CScriptEvent();
+  ev->creator = pv;
+  ev->type = 0x4b;
+  ev->SetInteger(0, message->value);
+  g_clientExoApp->aiMaster->DeliverNow(pv, pv, 10, ev);
+  return true;
 }
 
 // From src/World/0x007006F0_WorldMap_RaiseBeginTravelEvent.cpp
 // FUNCTION: 0x007006F0
-void WorldMap::RaiseBeginTravelEvent(void* fromLocation, void* toLocation)
-{
-    MapLocation* from = (MapLocation*)fromLocation;
-    MapLocation* to = (MapLocation*)toLocation;
-    CCModule* mod = g_clientExoApp->GetModule();
-    unsigned int pv2 = mod->CGameObject_data.Get();
-    CScriptEvent* ev = new CScriptEvent();
-    ev->type = 0x5b;
-    ev->target = pv2;
-    ev->SetString(0, from->areaTag.GetValueAddress());
-    ev->SetString(1, to->areaTag.GetValueAddress());
-    ev->SetString(2, to->waypointOverride.GetValueAddress());
-    ev->SetInteger(0, from->terrain);
-    ev->SetInteger(1, to->terrain);
-    ev->SetObject(0, from->CGameObject_data.Get());
-    unsigned int mapId = to->ownerMapId;
-    MapObject* obj = (MapObject*)g_clientExoApp->GetMapObjectById(mapId);
-    if (obj != 0) {
-        ev->SetInteger(2, obj->type.Get());
-    }
-    CClientExoApp* app = g_clientExoApp;
-    app->aiMaster->DeliverNow(pv2, pv2, 10, ev);
+void WorldMap::RaiseBeginTravelEvent(void *fromLocation, void *toLocation) {
+  MapLocation *from = (MapLocation *)fromLocation;
+  MapLocation *to = (MapLocation *)toLocation;
+  CCModule *mod = g_clientExoApp->GetModule();
+  unsigned int pv2 = mod->CGameObject_data.Get();
+  CScriptEvent *ev = new CScriptEvent();
+  ev->type = 0x5b;
+  ev->target = pv2;
+  ev->SetString(0, from->areaTag.GetValueAddress());
+  ev->SetString(1, to->areaTag.GetValueAddress());
+  ev->SetString(2, to->waypointOverride.GetValueAddress());
+  ev->SetInteger(0, from->terrain);
+  ev->SetInteger(1, to->terrain);
+  ev->SetObject(0, from->CGameObject_data.Get());
+  unsigned int mapId = to->ownerMapId;
+  MapObject *obj = (MapObject *)g_clientExoApp->GetMapObjectById(mapId);
+  if (obj != 0) {
+    ev->SetInteger(2, obj->type.Get());
+  }
+  CClientExoApp *app = g_clientExoApp;
+  app->aiMaster->DeliverNow(pv2, pv2, 10, ev);
 }
 
 // From src/World/0x00700830_WorldMap_RaisePreTransitionEvent.cpp
 // FUNCTION: 0x00700830
-void WorldMap::RaisePreTransitionEvent()
-{
-    CCModule* module = g_clientExoApp->GetModule();
-    SmartData::Attribute<unsigned int>* attr = &module->CGameObject_data;
-    unsigned int target = attr->Get();
-    CScriptEvent* ev = new CScriptEvent();
-    ev->type = 0x5c;
-    ev->target = target;
-    g_clientExoApp->aiMaster->DeliverNow(target, target, 10, ev);
+void WorldMap::RaisePreTransitionEvent() {
+  CCModule *module = g_clientExoApp->GetModule();
+  SmartData::Attribute<unsigned int> *attr = &module->CGameObject_data;
+  unsigned int target = attr->Get();
+  CScriptEvent *ev = new CScriptEvent();
+  ev->type = 0x5c;
+  ev->target = target;
+  g_clientExoApp->aiMaster->DeliverNow(target, target, 10, ev);
 }
 
 // From src/World/0x007008D0_WorldMap_RaisePostTransitionEvent.cpp
 // FUNCTION: 0x007008D0
-void WorldMap::RaisePostTransitionEvent()
-{
-    CCModule* module = g_clientExoApp->GetModule();
-    unsigned int target = module->CGameObject_data.Get();
-    CScriptEvent* ev = new CScriptEvent();
-    ev->type = 0x67;
-    ev->target = target;
-    int a;
-    unsigned int b;
-    g_clientExoApp->worldTimer->WorldTime(&a, &b);
-    g_clientExoApp->GetModule()->EventHandler(10, target, (void**)(ev), a, b);
+void WorldMap::RaisePostTransitionEvent() {
+  CCModule *module = g_clientExoApp->GetModule();
+  unsigned int target = module->CGameObject_data.Get();
+  CScriptEvent *ev = new CScriptEvent();
+  ev->type = 0x67;
+  ev->target = target;
+  int a;
+  unsigned int b;
+  g_clientExoApp->worldTimer->WorldTime(&a, &b);
+  g_clientExoApp->GetModule()->EventHandler(10, target, (void **)(ev), a, b);
 }
 
 // From src/World/0x00700990_WorldMap_StartTravelling.cpp
 // FUNCTION: 0x00700990
-void WorldMap::StartTravelling(const ECBase::ECString& area, const ECBase::ECString& waypoint, void* startPin)
-{
-    encounterArea = area;
-    encounterWaypoint = waypoint;
-    bool buildPath = encounterArea.size() != 0 && encounterWaypoint.size() != 0;
-    MapRef(primaryMap)->BuildTravelPath(lastClickedPinIndex.Get(), buildPath, startPin);
-    primaryMap.NotifyObservers();
-    unsigned int* st = guiTravelStatus.GetValueAddress();
-    if (buildPath) {
-        _ReadWriteBarrier();
-        *st = 1;
-    } else {
-        *st = 2;
-    }
-    guiTravelStatus.NotifyObservers();
-    IGUISystem* guiSystem = g_clientExoApp->guiSystem;
-    GUI::GUIScene* ui = guiSystem->Scene(0x10);
-    if (!ui->shown) {
-        ForScript_OpenPrimaryWorldMap();
-    }
+void WorldMap::StartTravelling(const ECBase::ECString &area,
+                               const ECBase::ECString &waypoint,
+                               void *startPin) {
+  encounterArea = area;
+  encounterWaypoint = waypoint;
+  bool buildPath = encounterArea.size() != 0 && encounterWaypoint.size() != 0;
+  MapRef(primaryMap)
+      ->BuildTravelPath(lastClickedPinIndex.Get(), buildPath, startPin);
+  primaryMap.NotifyObservers();
+  unsigned int *st = guiTravelStatus.GetValueAddress();
+  if (buildPath) {
+    _ReadWriteBarrier();
+    *st = 1;
+  } else {
+    *st = 2;
+  }
+  guiTravelStatus.NotifyObservers();
+  IGUISystem *guiSystem = g_clientExoApp->guiSystem;
+  GUI::GUIScene *ui = guiSystem->Scene(0x10);
+  if (!ui->shown) {
+    ForScript_OpenPrimaryWorldMap();
+  }
 }
 
-// From src/Scripting/0x00700A60_WorldMap_ForScript_WorldMapCompleteRandomEncounter.cpp
+// From
+// src/Scripting/0x00700A60_WorldMap_ForScript_WorldMapCompleteRandomEncounter.cpp
 // FUNCTION: 0x00700A60
-void WorldMap::ForScript_WorldMapCompleteRandomEncounter()
-{
-    *guiTravelStatus.GetValueAddress() = 2;
-    guiTravelStatus.NotifyObservers();
-    ForScript_OpenPrimaryWorldMap();
+void WorldMap::ForScript_WorldMapCompleteRandomEncounter() {
+  *guiTravelStatus.GetValueAddress() = 2;
+  guiTravelStatus.NotifyObservers();
+  ForScript_OpenPrimaryWorldMap();
 }
 
 // From src/World/0x00700A90_WorldMap_RefreshPlayerPins.cpp
 // FUNCTION: 0x00700A90
-void WorldMap::RefreshPlayerPins()
-{
-    CCArea* area = g_clientExoApp->GetModule()->CurrentArea();
-    if (area) {
-        const ECBase::ECString& tag = area->tag;
-        if (primaryMap.Get()) {
-            MapRef(primaryMap)->SetPlayerLocationByArea(tag);
-            primaryMap.NotifyObservers();
-        }
-        if (secondaryMap.Get()) {
-            MapRef(secondaryMap)->SetPlayerLocationByArea(tag);
-            secondaryMap.NotifyObservers();
-        }
+void WorldMap::RefreshPlayerPins() {
+  CCArea *area = g_clientExoApp->GetModule()->CurrentArea();
+  if (area) {
+    const ECBase::ECString &tag = area->tag;
+    if (primaryMap.Get()) {
+      MapRef(primaryMap)->SetPlayerLocationByArea(tag);
+      primaryMap.NotifyObservers();
     }
+    if (secondaryMap.Get()) {
+      MapRef(secondaryMap)->SetPlayerLocationByArea(tag);
+      secondaryMap.NotifyObservers();
+    }
+  }
 }
 
 // From src/World/0x00700B10_WorldMap_RegisterHandler_WorldMapClosedMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapClosedMessage, &WorldMap::HandleMessage>
+typedef Messages::Private::MemberFunctionMessageHandler<
+    WorldMap, WorldMapClosedMessage, &WorldMap::HandleMessage>
     Handler_0x00700B10;
-template <> inline Handler_0x00700B10::MemberFunctionMessageHandler()
-{
-    typedef bool (WorldMap::*Callback)(const WorldMapClosedMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&WorldMap::HandleMessage_WorldMapClosedMessage);
+template <> inline Handler_0x00700B10::MemberFunctionMessageHandler() {
+  typedef bool (WorldMap::*Callback)(const WorldMapClosedMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &WorldMap::HandleMessage_WorldMapClosedMessage);
 }
 
 // FUNCTION: 0x00700B10
-void WorldMap::RegisterHandler_WorldMapClosedMessage()
-{
-    Handler_0x00700B10* h = new Handler_0x00700B10();
-    if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0) {
-        WorldMapClosedMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        WorldMapClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void WorldMap::RegisterHandler_WorldMapClosedMessage() {
+  Handler_0x00700B10 *h = new Handler_0x00700B10();
+  if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0) {
+    WorldMapClosedMessage::GetType::s_guard |= 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard |= 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(StaticClassInfo()),
-        reinterpret_cast<unsigned int*>(&WorldMapClosedMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    WorldMapClosedMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  reinterpret_cast<MessageRegistry *>(this)->Register(
+      reinterpret_cast<unsigned int *>(StaticClassInfo()),
+      reinterpret_cast<unsigned int *>(&WorldMapClosedMessage::s_classInfo),
+      reinterpret_cast<unsigned int>(h));
 }
 
-// From src/World/0x00700B90_WorldMap_HandleMessage_WorldMapPreTransitionMessage.cpp
+// From
+// src/World/0x00700B90_WorldMap_HandleMessage_WorldMapPreTransitionMessage.cpp
 // FUNCTION: 0x00700B90
-bool WorldMap::HandleMessage_WorldMapPreTransitionMessage(WorldMapPreTransitionMessage* message)
-{
-    transitionBegun = 1;
-    if (guiTravelStatus.Get() == 1) {
-        ArrivalPoint local;
-        local.areaTag = encounterArea;
-        local.waypointTag = encounterWaypoint;
-        if (g_clientExoApp->GetModule() == 0 ||
-            !g_clientExoApp->GetModule()->ForScript_DoAreaTransition(&local)) {
-            ForScript_WorldMapCompleteRandomEncounter();
-        }
-    } else {
-        if (guiTravelStatus.Get() == 2) {
-            RaisePreTransitionEvent();
-        }
+bool WorldMap::HandleMessage_WorldMapPreTransitionMessage(
+    WorldMapPreTransitionMessage *message) {
+  transitionBegun = 1;
+  if (guiTravelStatus.Get() == 1) {
+    ArrivalPoint local;
+    local.areaTag = encounterArea;
+    local.waypointTag = encounterWaypoint;
+    if (g_clientExoApp->GetModule() == 0 ||
+        !g_clientExoApp->GetModule()->ForScript_DoAreaTransition(&local)) {
+      ForScript_WorldMapCompleteRandomEncounter();
     }
-    return true;
+  } else {
+    if (guiTravelStatus.Get() == 2) {
+      RaisePreTransitionEvent();
+    }
+  }
+  return true;
 }
 
 // From src/World/0x00700CA0_WorldMap_BeginTravelFromAreaTransition.cpp
 // FUNCTION: 0x00700CA0
-void WorldMap::BeginTravelFromAreaTransition(void* param_1, unsigned int param_2)
-{
-    void* fromLocation;
-    void* toLocation;
-    if (primaryMap.Get() != 0) {
-        MapLocation loc(0xffffffff);
-        fromLocation = primaryMap.Get()->FindPinByString(param_1);
-        toLocation = primaryMap.Get()->PinAt(param_2);
-        if (fromLocation == 0) {
-            fromLocation = &loc;
-        }
-        if (toLocation != 0) {
-            RaiseBeginTravelEvent(fromLocation, toLocation);
-        }
+void WorldMap::BeginTravelFromAreaTransition(void *param_1,
+                                             unsigned int param_2) {
+  void *fromLocation;
+  void *toLocation;
+  if (primaryMap.Get() != 0) {
+    MapLocation loc(0xffffffff);
+    fromLocation = primaryMap.Get()->FindPinByString(param_1);
+    toLocation = primaryMap.Get()->PinAt(param_2);
+    if (fromLocation == 0) {
+      fromLocation = &loc;
     }
+    if (toLocation != 0) {
+      RaiseBeginTravelEvent(fromLocation, toLocation);
+    }
+  }
 }
 
 // FUNCTION: 0x00700D80
-void WorldMap::ForScript_SetWorldMapPrimary(unsigned int id)
-{
-    primaryMap.Set(static_cast<MapObject*>(g_clientExoApp->GetMapObjectById(id)));
-    RefreshPlayerPins();
+void WorldMap::ForScript_SetWorldMapPrimary(unsigned int id) {
+  primaryMap.Set(
+      static_cast<MapObject *>(g_clientExoApp->GetMapObjectById(id)));
+  RefreshPlayerPins();
 }
 
 // From src/Scripting/0x00700DB0_WorldMap_ForScript_SetWorldMapSecondary.cpp
 // FUNCTION: 0x00700DB0
-void WorldMap::ForScript_SetWorldMapSecondary(int id)
-{
-    if (id != -1) {
-        secondaryMap.Set((MapObject*)g_clientExoApp->GetMapObjectById(id));
-    } else {
-        secondaryMap.Set(0);
-    }
-    RefreshPlayerPins();
+void WorldMap::ForScript_SetWorldMapSecondary(int id) {
+  if (id != -1) {
+    secondaryMap.Set((MapObject *)g_clientExoApp->GetMapObjectById(id));
+  } else {
+    secondaryMap.Set(0);
+  }
+  RefreshPlayerPins();
 }
 
 // From src/World/0x00700E00_WorldMap_SwapMaps.cpp
 // FUNCTION: 0x00700E00
-void WorldMap::SwapMaps()
-{
-    if (primaryMap.Get() != 0) {
-        if (secondaryMap.Get() != 0) {
-            unsigned int a = primaryMap.Get()->CGameObject_data.Get();
-            unsigned int b = secondaryMap.Get()->CGameObject_data.Get();
-            ForScript_SetWorldMapPrimary(b);
-            ForScript_SetWorldMapSecondary(a);
-        }
+void WorldMap::SwapMaps() {
+  if (primaryMap.Get() != 0) {
+    if (secondaryMap.Get() != 0) {
+      unsigned int a = primaryMap.Get()->CGameObject_data.Get();
+      unsigned int b = secondaryMap.Get()->CGameObject_data.Get();
+      ForScript_SetWorldMapPrimary(b);
+      ForScript_SetWorldMapSecondary(a);
     }
+  }
 }
 
 // From src/World/0x00700E60_WorldMap_ResolveMapConnections.cpp
 // FUNCTION: 0x00700E60
-void WorldMap::ResolveMapConnections()
-{
-    for (unsigned int i = 0; i < maps.size(); ++i) {
-        MapObject** p = (i < maps.size()) ? &VC8VectorFirst(maps)[i] : &ECBase::ECDynArray<MapObject*>::s_default;
-        (*p)->ResolveRouteConnections();
-    }
+void WorldMap::ResolveMapConnections() {
+  for (unsigned int i = 0; i < maps.size(); ++i) {
+    MapObject **p = (i < maps.size())
+                        ? &VC8VectorFirst(maps)[i]
+                        : &ECBase::ECDynArray<MapObject *>::s_default;
+    (*p)->ResolveRouteConnections();
+  }
 }
 
 // From src/World/0x00700EB0_WorldMap_FindMapByName.cpp
 // FUNCTION: 0x00700EB0
-MapObject* WorldMap::FindMapByName(const ECBase::ECString& name)
-{
-    MapObject* result = 0;
-    for (unsigned int i = 0; i < maps.size(); ++i) {
-        ECBase::ECString* s = maps[i]->tag.GetValueAddress();
-        if (*s == name) {
-            result = maps[i];
-            break;
-        }
+MapObject *WorldMap::FindMapByName(const ECBase::ECString &name) {
+  MapObject *result = 0;
+  for (unsigned int i = 0; i < maps.size(); ++i) {
+    ECBase::ECString *s = maps[i]->tag.GetValueAddress();
+    if (*s == name) {
+      result = maps[i];
+      break;
     }
-    return result;
+  }
+  return result;
 }
 
 // From src/World/0x00700F50_WorldMap_FindLoadedMapByName.cpp
 // FUNCTION: 0x00700F50
-MapObject* WorldMap::FindLoadedMapByName(ECBase::ECString* name)
-{
-    MapObject* result = 0;
-    for (unsigned int i = 0; i < maps.size(); ++i) {
-        ECBase::ECString& key = maps[i]->ownResourceName;
-        if (key.EqualsNoCase(name)) {
-            result = maps[i];
-            break;
-        }
+MapObject *WorldMap::FindLoadedMapByName(ECBase::ECString *name) {
+  MapObject *result = 0;
+  for (unsigned int i = 0; i < maps.size(); ++i) {
+    ECBase::ECString &key = maps[i]->ownResourceName;
+    if (key.EqualsNoCase(name)) {
+      result = maps[i];
+      break;
     }
-    return result;
+  }
+  return result;
 }
 
 // From src/World/0x00700FE0_WorldMap_WriteToSave.cpp
 // FUNCTION: 0x00700FE0
-void WorldMap::WriteToSave(Gff4::BlockRef* saveStruct)
-{
-    Gff4::BlockRef* save = saveStruct;
-    if (saveStruct->block != 0) {
-        MapObject* secondary;
-        MapObject* primary = primaryMap.Get();
-        secondary = secondaryMap.Get();
-        if (primary) save->SetStringById(0x418d, primary->tag.GetValueAddress()); else save->SetStringById(0x418d, &g_emptyString);
-        if (secondary) save->SetStringById(0x418e, secondary->tag.GetValueAddress()); else save->SetStringById(0x418e, &g_emptyString);
+void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct) {
+  Gff4::BlockRef *save = saveStruct;
+  if (saveStruct->block != 0) {
+    MapObject *secondary;
+    MapObject *primary = primaryMap.Get();
+    secondary = secondaryMap.Get();
+    if (primary)
+      save->SetStringById(0x418d, primary->tag.GetValueAddress());
+    else
+      save->SetStringById(0x418d, &g_emptyString);
+    if (secondary)
+      save->SetStringById(0x418e, secondary->tag.GetValueAddress());
+    else
+      save->SetStringById(0x418e, &g_emptyString);
 
-        Gff4::BlockRef list;
-        Gff4::BlockRef elem;
-        save->GetStructListField(&list, 0x418f);
-        if (list.block != 0) {
-            unsigned count = maps.size();
-            list.ResizeList(count);
-            unsigned int index = 0;
-            if (index < count) {
-                do {
-                    list.GetStructListElement(&elem, index);
-                    maps[index]->SaveToStruct(&elem);
-                    index = index + 1;
-                } while (index < count);
-            }
-        }
-        unsigned int value = guiStatus.Get();
-        save->SetUInt32(0x4196, &value);
-        value = lastClickedPinIndex.Get();
-        save->SetUInt32(0x4197, &value);
+    Gff4::BlockRef list;
+    Gff4::BlockRef elem;
+    save->GetStructListField(&list, 0x418f);
+    if (list.block != 0) {
+      unsigned count = maps.size();
+      list.ResizeList(count);
+      unsigned int index = 0;
+      if (index < count) {
+        do {
+          list.GetStructListElement(&elem, index);
+          maps[index]->SaveToStruct(&elem);
+          index = index + 1;
+        } while (index < count);
+      }
     }
+    unsigned int value = guiStatus.Get();
+    save->SetUInt32(0x4196, &value);
+    value = lastClickedPinIndex.Get();
+    save->SetUInt32(0x4197, &value);
+  }
 }
 
 // From src/World/0x00701120_WorldMap_ApplyLoadedMaps.cpp
 // FUNCTION: 0x00701120
-void WorldMap::ApplyLoadedMaps()
-{
-    for (unsigned int i = 0; i < maps.size(); ++i) {
-        MapObject** p = (i < maps.size()) ? &VC8VectorFirst(maps)[i] : &ECBase::ECDynArray<MapObject*>::s_default;
-        (*p)->RegisterObjects();
-    }
-    if (primaryMap.Get()) ForScript_SetWorldMapPrimary(primaryMap.Get()->CGameObject_data.Get());
-    if (secondaryMap.Get()) ForScript_SetWorldMapSecondary(secondaryMap.Get()->CGameObject_data.Get());
+void WorldMap::ApplyLoadedMaps() {
+  for (unsigned int i = 0; i < maps.size(); ++i) {
+    MapObject **p = (i < maps.size())
+                        ? &VC8VectorFirst(maps)[i]
+                        : &ECBase::ECDynArray<MapObject *>::s_default;
+    (*p)->RegisterObjects();
+  }
+  if (primaryMap.Get())
+    ForScript_SetWorldMapPrimary(primaryMap.Get()->CGameObject_data.Get());
+  if (secondaryMap.Get())
+    ForScript_SetWorldMapSecondary(secondaryMap.Get()->CGameObject_data.Get());
 }
 
-// From src/World/0x007011C0_WorldMap_RegisterHandler_WorldMapPreTransitionMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapPreTransitionMessage, &WorldMap::HandleMessage>
+// From
+// src/World/0x007011C0_WorldMap_RegisterHandler_WorldMapPreTransitionMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    WorldMap, WorldMapPreTransitionMessage, &WorldMap::HandleMessage>
     Handler_0x007011C0;
-template <> inline Handler_0x007011C0::MemberFunctionMessageHandler()
-{
-    typedef bool (WorldMap::*Callback)(const WorldMapPreTransitionMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&WorldMap::HandleMessage_WorldMapPreTransitionMessage);
+template <> inline Handler_0x007011C0::MemberFunctionMessageHandler() {
+  typedef bool (WorldMap::*Callback)(const WorldMapPreTransitionMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &WorldMap::HandleMessage_WorldMapPreTransitionMessage);
 }
 
 // FUNCTION: 0x007011C0
-void WorldMap::RegisterHandler_WorldMapPreTransitionMessage()
-{
-    Handler_0x007011C0* h = new Handler_0x007011C0();
-    if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0) {
-        WorldMapPreTransitionMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        WorldMapPreTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void WorldMap::RegisterHandler_WorldMapPreTransitionMessage() {
+  Handler_0x007011C0 *h = new Handler_0x007011C0();
+  if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0) {
+    WorldMapPreTransitionMessage::GetType::s_guard |= 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard |= 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(StaticClassInfo()),
-        reinterpret_cast<unsigned int*>(&WorldMapPreTransitionMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    WorldMapPreTransitionMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  reinterpret_cast<MessageRegistry *>(this)->Register(
+      reinterpret_cast<unsigned int *>(StaticClassInfo()),
+      reinterpret_cast<unsigned int *>(
+          &WorldMapPreTransitionMessage::s_classInfo),
+      reinterpret_cast<unsigned int>(h));
 }
 
 // From src/World/0x00701240_WorldMap_HandleMessage_WorldMapSwapMapsMessage.cpp
 // FUNCTION: 0x00701240
-bool WorldMap::HandleMessage_WorldMapSwapMapsMessage(WorldMapSwapMapsMessage* message)
-{
-    SwapMaps();
-    return true;
+bool WorldMap::HandleMessage_WorldMapSwapMapsMessage(
+    WorldMapSwapMapsMessage *message) {
+  SwapMaps();
+  return true;
 }
 
 // FUNCTION: 0x00701250
-void WorldMap::ReadFromSave(Gff4::BlockRef* saveStruct)
-{
-    unsigned int vals[3];
-    unsigned int index = 0;
-    if (saveStruct->block != 0) {
-        Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, 0x418f);
-        if (list.block != 0) {
-            Gff4::BlockRef elem;
-            elem.block = 0;
-            elem.unk4 = 0;
-            elem.offset = 0;
-            vals[0] = list.GetListCount();
-            index = 0;
-            if (vals[0] > 0) do {
-                Gff4::BlockRef tmp;
-                elem = *(Gff4::BlockRef*)list.GetStructListElement(&tmp, index);
-                if (!elem.block) {
-                    ++index;
-                    continue;
-                } else {
-                    vals[2] = 0;
-                    ECBase::ECString name = elem.GetStringById(0x4190, (void**)&vals[2]);
-                    MapObject* m = FindMapByName(name);
-                    if (m == 0) goto next;
-                    m->LoadFromSave(&elem);
-                }
-            next:
-                index++;
-            } while (index < vals[0]);
-        }
-        vals[0] = 0;
-        ECBase::ECString primaryName = saveStruct->GetStringById(0x418d, (void**)&vals[0]);
-        primaryMap.Set(FindMapByName(primaryName));
-        vals[2] = 0;
-        ECBase::ECString secondaryName = saveStruct->GetStringById(0x418e, (void**)&vals[2]);
-        secondaryMap.Set(FindMapByName(secondaryName));
-        vals[1] = 0;
-        guiStatus.Set(saveStruct->GetRawDword(0x4196, &vals[1]));
-        vals[1] = 0;
-        lastClickedPinIndex.Set(saveStruct->GetRawDword(0x4197, &vals[1]));
+void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct) {
+  unsigned int vals[3];
+  unsigned int index = 0;
+  if (saveStruct->block != 0) {
+    Gff4::BlockRef list;
+    saveStruct->GetStructListField(&list, 0x418f);
+    if (list.block != 0) {
+      Gff4::BlockRef elem;
+      elem.block = 0;
+      elem.unk4 = 0;
+      elem.offset = 0;
+      vals[0] = list.GetListCount();
+      index = 0;
+      if (vals[0] > 0)
+        do {
+          Gff4::BlockRef tmp;
+          elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, index);
+          if (!elem.block) {
+            ++index;
+            continue;
+          } else {
+            vals[2] = 0;
+            ECBase::ECString name =
+                elem.GetStringById(0x4190, (void **)&vals[2]);
+            MapObject *m = FindMapByName(name);
+            if (m == 0)
+              goto next;
+            m->LoadFromSave(&elem);
+          }
+        next:
+          index++;
+        } while (index < vals[0]);
     }
+    vals[0] = 0;
+    ECBase::ECString primaryName =
+        saveStruct->GetStringById(0x418d, (void **)&vals[0]);
+    primaryMap.Set(FindMapByName(primaryName));
+    vals[2] = 0;
+    ECBase::ECString secondaryName =
+        saveStruct->GetStringById(0x418e, (void **)&vals[2]);
+    secondaryMap.Set(FindMapByName(secondaryName));
+    vals[1] = 0;
+    guiStatus.Set(saveStruct->GetRawDword(0x4196, &vals[1]));
+    vals[1] = 0;
+    lastClickedPinIndex.Set(saveStruct->GetRawDword(0x4197, &vals[1]));
+  }
 }
 
-// From src/World/0x007014A0_WorldMap_RegisterHandler_WorldMapSwapMapsMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapSwapMapsMessage, &WorldMap::HandleMessage>
+// From
+// src/World/0x007014A0_WorldMap_RegisterHandler_WorldMapSwapMapsMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<
+    WorldMap, WorldMapSwapMapsMessage, &WorldMap::HandleMessage>
     Handler_0x007014A0;
-template <> inline Handler_0x007014A0::MemberFunctionMessageHandler()
-{
-    typedef bool (WorldMap::*Callback)(const WorldMapSwapMapsMessage&);
-    *reinterpret_cast<Callback*>(&handlerFn)
-        = reinterpret_cast<Callback>(&WorldMap::HandleMessage_WorldMapSwapMapsMessage);
+template <> inline Handler_0x007014A0::MemberFunctionMessageHandler() {
+  typedef bool (WorldMap::*Callback)(const WorldMapSwapMapsMessage &);
+  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
+      &WorldMap::HandleMessage_WorldMapSwapMapsMessage);
 }
 
 // FUNCTION: 0x007014A0
-void WorldMap::RegisterHandler_WorldMapSwapMapsMessage()
-{
-    Handler_0x007014A0* h = new Handler_0x007014A0();
-    if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0) {
-        WorldMapSwapMapsMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        WorldMapSwapMapsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void WorldMap::RegisterHandler_WorldMapSwapMapsMessage() {
+  Handler_0x007014A0 *h = new Handler_0x007014A0();
+  if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0) {
+    WorldMapSwapMapsMessage::GetType::s_guard |= 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard |= 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry*>(this)->Register(
-        reinterpret_cast<unsigned int*>(StaticClassInfo()),
-        reinterpret_cast<unsigned int*>(&WorldMapSwapMapsMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    WorldMapSwapMapsMessage::s_classInfo.parent =
+        &Messages::GameMessage::s_classInfo;
+  }
+  reinterpret_cast<MessageRegistry *>(this)->Register(
+      reinterpret_cast<unsigned int *>(StaticClassInfo()),
+      reinterpret_cast<unsigned int *>(&WorldMapSwapMapsMessage::s_classInfo),
+      reinterpret_cast<unsigned int>(h));
 }
 
 // FUNCTION: 0x00701520
-void WorldMap::RegisterMessageHandlers()
-{
-    WorldMap* self = (WorldMap*)MessageRegistry::Get();
-    self->RegisterHandler_WorldMapClosedMessage();
-    self = (WorldMap*)MessageRegistry::Get();
-    self->RegisterHandler_WorldMapPreTransitionMessage();
-    self = (WorldMap*)MessageRegistry::Get();
-    self->RegisterHandler_WorldMapSwapMapsMessage();
+void WorldMap::RegisterMessageHandlers() {
+  WorldMap *self = (WorldMap *)MessageRegistry::Get();
+  self->RegisterHandler_WorldMapClosedMessage();
+  self = (WorldMap *)MessageRegistry::Get();
+  self->RegisterHandler_WorldMapPreTransitionMessage();
+  self = (WorldMap *)MessageRegistry::Get();
+  self->RegisterHandler_WorldMapSwapMapsMessage();
 }
 
 // From src/World/0x00701550_WorldMap_MergeLoadedMaps.cpp
 // FUNCTION: 0x00701550
-void WorldMap::MergeLoadedMaps()
-{
-    for (unsigned int i = 0; i < maps.size(); ++i) {
-        MapObject* m = maps[i];
-        MapObject* key = m;
-        MapObject* found = FindLoadedMapByName(&m->parentMapName);
-        if (found) {
-            if (found->parentMapName.size() == 0)
-                found->CopyPinsFrom(maps[i]);
-            reinterpret_cast<Core::Vector*>(&maps)->VectorRemoveValue<void*>(&key);
-            delete m;
-            --i;
-        }
+void WorldMap::MergeLoadedMaps() {
+  for (unsigned int i = 0; i < maps.size(); ++i) {
+    MapObject *m = maps[i];
+    MapObject *key = m;
+    MapObject *found = FindLoadedMapByName(&m->parentMapName);
+    if (found) {
+      if (found->parentMapName.size() == 0)
+        found->CopyPinsFrom(maps[i]);
+      reinterpret_cast<Core::Vector *>(&maps)->VectorRemoveValue<void *>(&key);
+      delete m;
+      --i;
     }
+  }
 }
 
 #pragma warning(push)
 #pragma warning(disable : 4716)
 // FUNCTION: 0x00701620
-int WorldMap::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1) {
-        SmartData::SmartObject::RegisterClass();
-        WorldMap::RegisterMessageHandlers();
-    }
+int WorldMap::RegisterClass() {
+  if (StaticClassInfo()->id == -1) {
+    SmartData::SmartObject::RegisterClass();
+    WorldMap::RegisterMessageHandlers();
+  }
 }
 #pragma warning(pop)
 
 // From src/World/0x00701690_WorldMap_WorldMap.cpp
 // FUNCTION: 0x00701690
-WorldMap::~WorldMap()
-{
-    maps.DeleteAllVirtual(0);
-}
+WorldMap::~WorldMap() { maps.DeleteAllVirtual(0); }
 
 // From src/World/0x007017C0_WorldMap_GetClassInfo.cpp
 // FUNCTION: 0x007017C0
-Messages::ClassInfo* WorldMap::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+Messages::ClassInfo *WorldMap::GetClassInfo() { return StaticClassInfo(); }
 
 // FUNCTION: 0x00701800
-WorldMap::WorldMap(const WorldMap& other)
-    : SmartData::SmartObject(other)
-    , maps(other.maps)
-    , primaryMap(other.primaryMap)
-    , secondaryMap(other.secondaryMap)
-    , fadeMap(other.fadeMap)
-    , guiStatus(other.guiStatus)
-    , guiTravelStatus(other.guiTravelStatus)
-    , lastClickedPinIndex(other.lastClickedPinIndex)
-    , encounterArea(other.encounterArea)
-    , encounterWaypoint(other.encounterWaypoint)
-    , transitionBegun(other.transitionBegun)
-{
-}
+WorldMap::WorldMap(const WorldMap &other)
+    : SmartData::SmartObject(other), maps(other.maps),
+      primaryMap(other.primaryMap), secondaryMap(other.secondaryMap),
+      fadeMap(other.fadeMap), guiStatus(other.guiStatus),
+      guiTravelStatus(other.guiTravelStatus),
+      lastClickedPinIndex(other.lastClickedPinIndex),
+      encounterArea(other.encounterArea),
+      encounterWaypoint(other.encounterWaypoint),
+      transitionBegun(other.transitionBegun) {}
 
 // FUNCTION: 0x00701920
-SmartData::SmartObject* WorldMap::Clone()
-{
-    return new WorldMap(*this);
-}
+SmartData::SmartObject *WorldMap::Clone() { return new WorldMap(*this); }
 
-// 0x00701990 WorldMap::LoadMapResources left standalone in src/World/0x00701990_WorldMap_LoadMapResources.cpp:
-// MapObject.h lacks LoadFromResource (shared header outside scope).
+// 0x00701990 WorldMap::LoadMapResources left standalone in
+// src/World/0x00701990_WorldMap_LoadMapResources.cpp: MapObject.h lacks
+// LoadFromResource (shared header outside scope).
 
 // From src/World/0x00701F70_WorldMap_WorldMap.cpp
-static __forceinline void RegWorldMapAttr(WorldMap* self, const ECBase::ECString& name, SmartData::IAttribute* attr)
-{
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    static_cast<SmartData::IAttribute*>(self)->AddMember(h, attr);
-    static_cast<SmartData::IAttribute*>(self)->SetMemberName(const_cast<ECBase::ECString*>(&name), h);
+static __forceinline void RegWorldMapAttr(WorldMap *self,
+                                          const ECBase::ECString &name,
+                                          SmartData::IAttribute *attr) {
+  unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
+  static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
+  static_cast<SmartData::IAttribute *>(self)->SetMemberName(
+      const_cast<ECBase::ECString *>(&name), h);
 }
 
 // FUNCTION: 0x00701F70
 WorldMap::WorldMap()
-    : maps(0),
-      primaryMap(0),
-      secondaryMap(0),
-      fadeMap(0),
-      guiStatus(0),
-      guiTravelStatus(0),
-      lastClickedPinIndex(0)
-{
-    transitionBegun = 0;
-    if (*reinterpret_cast<int*>(StaticClassInfo()) == -1) {
-        SmartData::SmartObject::RegisterClass();
-        RegisterMessageHandlers();
-    }
-    MessageFactoryRegistry::Get()->RegisterText<WorldMapClosedMessage>(L"WorldMapClosedMessage");
-    MessageFactoryRegistry::Get()->RegisterText<WorldMapPreTransitionMessage>(L"WorldMapPreTransitionMessage");
-    MessageFactoryRegistry::Get()->RegisterText<WorldMapSwapMapsMessage>(L"WorldMapSwapMapsMessage");
-    RegWorldMapAttr(this, L"PrimaryMap", &primaryMap);
-    RegWorldMapAttr(this, L"SecondaryMap", &secondaryMap);
-    RegWorldMapAttr(this, L"FadeMap", &fadeMap);
-    RegWorldMapAttr(this, L"GUIStatus", &guiStatus);
-    RegWorldMapAttr(this, L"GUITravelStatus", &guiTravelStatus);
-    RegWorldMapAttr(this, L"LastClickedPinIndex", &lastClickedPinIndex);
-    SmartData::TokenManager::Get()->RegisterToken(L"WorldMap", this);
+    : maps(0), primaryMap(0), secondaryMap(0), fadeMap(0), guiStatus(0),
+      guiTravelStatus(0), lastClickedPinIndex(0) {
+  transitionBegun = 0;
+  if (*reinterpret_cast<int *>(StaticClassInfo()) == -1) {
+    SmartData::SmartObject::RegisterClass();
+    RegisterMessageHandlers();
+  }
+  MessageFactoryRegistry::Get()->RegisterText<WorldMapClosedMessage>(
+      L"WorldMapClosedMessage");
+  MessageFactoryRegistry::Get()->RegisterText<WorldMapPreTransitionMessage>(
+      L"WorldMapPreTransitionMessage");
+  MessageFactoryRegistry::Get()->RegisterText<WorldMapSwapMapsMessage>(
+      L"WorldMapSwapMapsMessage");
+  RegWorldMapAttr(this, L"PrimaryMap", &primaryMap);
+  RegWorldMapAttr(this, L"SecondaryMap", &secondaryMap);
+  RegWorldMapAttr(this, L"FadeMap", &fadeMap);
+  RegWorldMapAttr(this, L"GUIStatus", &guiStatus);
+  RegWorldMapAttr(this, L"GUITravelStatus", &guiTravelStatus);
+  RegWorldMapAttr(this, L"LastClickedPinIndex", &lastClickedPinIndex);
+  SmartData::TokenManager::Get()->RegisterToken(L"WorldMap", this);
 }

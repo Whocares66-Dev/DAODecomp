@@ -3,23 +3,22 @@
 #include "GFxState.h"
 #include "GFxLoaderForward.h"
 
-class GFxPreprocessParams : public GFxState
-{
-    Float TessellateScale;
-    bool TessellateEdgeAA;
+class GFxPreprocessParams : public GFxState {
+  Float TessellateScale;
+  bool TessellateEdgeAA;
 
-    public:
-    GFxPreprocessParams(Float tessScaleArg=1.0f, bool tessEdgeAAArg=true)
-    : GFxState(State_PreprocessParams)
-    {
-        TessellateScale = tessScaleArg;
-        TessellateEdgeAA = tessEdgeAAArg;
-    }
+public:
+  GFxPreprocessParams(Float tessScaleArg = 1.0f, bool tessEdgeAAArg = true)
+      : GFxState(State_PreprocessParams) {
+    TessellateScale = tessScaleArg;
+    TessellateEdgeAA = tessEdgeAAArg;
+  }
 
-    inline Float GetTessellateScale() const { return TessellateScale; }
-    inline void SetTessellateScale(Float scaleArg) { TessellateScale = scaleArg; }
+  inline Float GetTessellateScale() const { return TessellateScale; }
+  inline void SetTessellateScale(Float scaleArg) { TessellateScale = scaleArg; }
 
-    inline bool GetTessellateEdgeAA() const { return TessellateEdgeAA; }
-    inline void GetTessellateEdgeAA(bool edgeAAArg) { TessellateEdgeAA = edgeAAArg; }
+  inline bool GetTessellateEdgeAA() const { return TessellateEdgeAA; }
+  inline void GetTessellateEdgeAA(bool edgeAAArg) {
+    TessellateEdgeAA = edgeAAArg;
+  }
 };
-

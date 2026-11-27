@@ -2,74 +2,64 @@
 // Candidate for 0x006B9970 CCCreature::SwitchModalAbilityOff.
 
 #include "SmartData/Attribute.h"
-#include "CGameObject.h"  // verified class header (tools/adopt.py)
-#include "CRules.h"  // verified class header (tools/adopt.py)
+#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CRules.h"      // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"
-
-
-
-
-
 
 class CCCreature;
 struct AnimationBlock;
 
 class CCObject : public CGameObject {
 public:
-    __forceinline unsigned int GetId() { return CGameObject_data.Get(); }
-    void RunEventScript(CScriptEvent*& ev);
-    int GetCurrentCommandType();
-    int QueuePlayAnimation(AnimationBlock* block, int a2, int a3, int a4);
+  __forceinline unsigned int GetId() { return CGameObject_data.Get(); }
+  void RunEventScript(CScriptEvent *&ev);
+  int GetCurrentCommandType();
+  int QueuePlayAnimation(AnimationBlock *block, int a2, int a3, int a4);
 };
 
 class CCCreature : public CCObject {
 public:
-    void ApplyAnimationTree(int kind, const ECBase::ECString& name, bool flag);
-    void SwitchModalAbilityOff(unsigned int abilityId);
+  void ApplyAnimationTree(int kind, const ECBase::ECString &name, bool flag);
+  void SwitchModalAbilityOff(unsigned int abilityId);
 };
 
 struct AnimationBlock {
-    int type;
-    int target;
-    int kind;
-    float speed;
-    ECBase::ECString name;
-    __forceinline AnimationBlock() { speed = 1.0f; }
+  int type;
+  int target;
+  int kind;
+  float speed;
+  ECBase::ECString name;
+  __forceinline AnimationBlock() { speed = 1.0f; }
 };
 
-extern CRules* g_rules;
+extern CRules *g_rules;
 
 // FUNCTION: 0x006B9970
-void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
-{
-    CScriptEvent* ev = new CScriptEvent();
-    CScriptEvent* event = ev;
-    event->creator = GetId();
-    ev->type = 0x23;
-    ev->SetInteger(0, 0x19);
-    ev->SetInteger(1, abilityId);
-    ev->SetObject(0, GetId());
-    ev->SetObject(1, GetId());
-    RunEventScript(ev);
-    ECBase::ECString animationName;
-    g_rules->GetString(1, abilityId, 0x70f463fa, &animationName);
-    if (animationName.size() != 0)
-    {
-        bool idle = GetCurrentCommandType() == 0;
-        if (idle)
-        {
-            AnimationBlock block;
-            block.kind = 2;
-            block.type = 0x89;
-            block.target = 1;
-            block.name = animationName;
-            QueuePlayAnimation(&block, 1, 1, 0);
-        }
-        else
-        {
-            CCCreature* creature = reinterpret_cast<CCCreature*>(GetCreature());
-            if (creature != 0)
-                creature->ApplyAnimationTree(2, animationName, false);
-        }
+void CCCreature::SwitchModalAbilityOff(unsigned int abilityId) {
+  CScriptEvent *ev = new CScriptEvent();
+  CScriptEvent *event = ev;
+  event->creator = GetId();
+  ev->type = 0x23;
+  ev->SetInteger(0, 0x19);
+  ev->SetInteger(1, abilityId);
+  ev->SetObject(0, GetId());
+  ev->SetObject(1, GetId());
+  RunEventScript(ev);
+  ECBase::ECString animationName;
+  g_rules->GetString(1, abilityId, 0x70f463fa, &animationName);
+  if (animationName.size() != 0) {
+    bool idle = GetCurrentCommandType() == 0;
+    if (idle) {
+      AnimationBlock block;
+      block.kind = 2;
+      block.type = 0x89;
+      block.target = 1;
+      block.name = animationName;
+      QueuePlayAnimation(&block, 1, 1, 0);
+    } else {
+      CCCreature *creature = reinterpret_cast<CCCreature *>(GetCreature());
+      if (creature != 0)
+        creature->ApplyAnimationTree(2, animationName, false);
     }
+  }
 }

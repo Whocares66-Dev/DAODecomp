@@ -11,339 +11,337 @@
 #include "Renderer/ADAttributeAffinity.h"
 #include "Renderer/ADMultiPassAffinity.h"
 
-static __forceinline int SubmissionGroupCount(Renderer::SubmissionGroupList* l)
-{
-    return l->first == 0 ? 0 : l->last - l->first;
+static __forceinline int
+SubmissionGroupCount(Renderer::SubmissionGroupList *l) {
+  return l->first == 0 ? 0 : l->last - l->first;
 }
 
-template<class T> __forceinline T* VectorData(std::vector<T>& v) {
-    if (!v.empty()) return &v.front();
-    return 0;
+template <class T> __forceinline T *VectorData(std::vector<T> &v) {
+  if (!v.empty())
+    return &v.front();
+  return 0;
 }
 
 // From src/Rendering/0x0046C720_Renderer_SubmissionQueueProgram_BumpVersion.cpp
 // FUNCTION: 0x0046C720
-void Renderer::SubmissionQueueProgram::BumpVersion()
-{
-    unsigned v = version;
-    version = ((v + 1) & 0x7fff) | (v & 0xffff0000);
+void Renderer::SubmissionQueueProgram::BumpVersion() {
+  unsigned v = version;
+  version = ((v + 1) & 0x7fff) | (v & 0xffff0000);
 }
 
-// From src/Rendering/0x0046C740_Renderer_SubmissionQueueProgram_SetActiveList.cpp
+// From
+// src/Rendering/0x0046C740_Renderer_SubmissionQueueProgram_SetActiveList.cpp
 // FUNCTION: 0x0046C740
-void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which)
-{
-    unk3C = which;
-    switch (which) {
-    case 1:
-        activeList = &groupsB;
-        return;
-    default:
-        activeList = &groupsA;
-        return;
-    }
+void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which) {
+  unk3C = which;
+  switch (which) {
+  case 1:
+    activeList = &groupsB;
+    return;
+  default:
+    activeList = &groupsA;
+    return;
+  }
 }
 
 // From src/Rendering/0x0046C7F0_Renderer_SubmissionQueueProgram_Clear.cpp
 // FUNCTION: 0x0046C7F0
-void Renderer::SubmissionQueueProgram::Clear()
-{
-    unsigned count = groupsA.size();
-    SubmissionGroup** base = (SubmissionGroup**)VectorData(groupsA);
-    unsigned i = 0;
-    while (i < count) {
-        base[i]->ClearObjects();
-        ++i;
-    }
-    unk34 = 0;
+void Renderer::SubmissionQueueProgram::Clear() {
+  unsigned count = groupsA.size();
+  SubmissionGroup **base = (SubmissionGroup **)VectorData(groupsA);
+  unsigned i = 0;
+  while (i < count) {
+    base[i]->ClearObjects();
+    ++i;
+  }
+  unk34 = 0;
 }
 
-// From src/Rendering/0x0046C870_Renderer_SubmissionQueueProgram_RemoveObject.cpp
+// From
+// src/Rendering/0x0046C870_Renderer_SubmissionQueueProgram_RemoveObject.cpp
 // FUNCTION: 0x0046C870
-void Renderer::SubmissionQueueProgram::RemoveObject(void* obj)
-{
-    SubmissionQueueProgram* self = this;
-    unsigned count = SubmissionGroupCount((SubmissionGroupList*)activeList);
-    SubmissionGroupList* list = (SubmissionGroupList*)activeList;
-    SubmissionGroup** items = list->first;
-    if (items != 0 && SubmissionGroupCount(list) != 0) {
-        if (items > list->last) _invalid_parameter_noinfo();
-        if (!(items < list->last)) _invalid_parameter_noinfo();
-    } else {
-        items = 0;
+void Renderer::SubmissionQueueProgram::RemoveObject(void *obj) {
+  SubmissionQueueProgram *self = this;
+  unsigned count = SubmissionGroupCount((SubmissionGroupList *)activeList);
+  SubmissionGroupList *list = (SubmissionGroupList *)activeList;
+  SubmissionGroup **items = list->first;
+  if (items != 0 && SubmissionGroupCount(list) != 0) {
+    if (items > list->last)
+      _invalid_parameter_noinfo();
+    if (!(items < list->last))
+      _invalid_parameter_noinfo();
+  } else {
+    items = 0;
+  }
+  for (unsigned i = 0; i < count; ++i) {
+    if (items[i]->RemoveObject(obj)) {
+      --self->unk34;
+      return;
     }
-    for (unsigned i = 0; i < count; ++i) {
-        if (items[i]->RemoveObject(obj)) {
-            --self->unk34;
-            return;
-        }
-    }
+  }
 }
 
 // From src/Rendering/0x0046C900_Renderer_SubmissionQueueProgram_Remove.cpp
 // FUNCTION: 0x0046C900
-void Renderer::SubmissionQueueProgram::Remove(void* objects)
-{
-    Renderer::SubmissionQueueRange* range = (Renderer::SubmissionQueueRange*)objects;
-    void** first = range->first;
-    unsigned count;
-    if (first == 0) {
-        count = 0;
-    } else {
-        count = (unsigned)(range->last - first);
-    }
-    void** base;
-    if (first == 0 || range->size() == 0) {
-        base = 0;
-    } else {
-        void** last = range->last;
-        if (first > last) _invalid_parameter_noinfo();
-        if (first >= range->last) _invalid_parameter_noinfo();
-        base = first;
-    }
-    for (unsigned i = 0; i < count; ++i) {
-        RemoveObject(base[i]);
-    }
+void Renderer::SubmissionQueueProgram::Remove(void *objects) {
+  Renderer::SubmissionQueueRange *range =
+      (Renderer::SubmissionQueueRange *)objects;
+  void **first = range->first;
+  unsigned count;
+  if (first == 0) {
+    count = 0;
+  } else {
+    count = (unsigned)(range->last - first);
+  }
+  void **base;
+  if (first == 0 || range->size() == 0) {
+    base = 0;
+  } else {
+    void **last = range->last;
+    if (first > last)
+      _invalid_parameter_noinfo();
+    if (first >= range->last)
+      _invalid_parameter_noinfo();
+    base = first;
+  }
+  for (unsigned i = 0; i < count; ++i) {
+    RemoveObject(base[i]);
+  }
 }
 
-// From src/Rendering/0x0046C970_Renderer_SubmissionQueueProgram_DeleteGroups.cpp
+// From
+// src/Rendering/0x0046C970_Renderer_SubmissionQueueProgram_DeleteGroups.cpp
 // FUNCTION: 0x0046C970
-void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage)
-{
-    std::vector<void*>& v = *(std::vector<void*>*)this;
-    unsigned int count = (unsigned int)v.size();
-    for (unsigned int i = 0; i < count; ++i) {
-        Renderer::SubmissionGroup* g = (Renderer::SubmissionGroup*)v[i];
-        if (g != 0) {
-            g->~SubmissionGroup();
-            operator delete(g);
-        }
+void Renderer::SubmissionQueueProgram::DeleteGroups(bool freeStorage) {
+  std::vector<void *> &v = *(std::vector<void *> *)this;
+  unsigned int count = (unsigned int)v.size();
+  for (unsigned int i = 0; i < count; ++i) {
+    Renderer::SubmissionGroup *g = (Renderer::SubmissionGroup *)v[i];
+    if (g != 0) {
+      g->~SubmissionGroup();
+      operator delete(g);
     }
-    if (freeStorage) {
-        v.clear();
-        std::vector<void*>().swap(v);
-    } else {
-        v.resize(0, 0);
-    }
+  }
+  if (freeStorage) {
+    v.clear();
+    std::vector<void *>().swap(v);
+  } else {
+    v.resize(0, 0);
+  }
 }
 
 // From src/Rendering/0x0046CB00_Renderer_SubmissionQueueProgram_Classify.cpp
 // FUNCTION: 0x0046CB00
-void Renderer::SubmissionQueueProgram::Classify(void* obj)
-{
-    ((ECBase::ECDynArray<unsigned>*)((char*)obj + 0x10))->Clear(false);
-    unsigned count = activeList->size();
-    SubmissionGroup** first = (SubmissionGroup**)VectorData(*activeList);
-    for (unsigned i = 0; i < count; ++i) {
-        if (first[i]->Classify(obj)) break;
-    }
-    *(unsigned*)((char*)obj + 0xc) = version;
+void Renderer::SubmissionQueueProgram::Classify(void *obj) {
+  ((ECBase::ECDynArray<unsigned> *)((char *)obj + 0x10))->Clear(false);
+  unsigned count = activeList->size();
+  SubmissionGroup **first = (SubmissionGroup **)VectorData(*activeList);
+  for (unsigned i = 0; i < count; ++i) {
+    if (first[i]->Classify(obj))
+      break;
+  }
+  *(unsigned *)((char *)obj + 0xc) = version;
 }
 
 // From src/Rendering/0x0046CBB0_Renderer_SubmissionQueueProgram_Submit.cpp
 // FUNCTION: 0x0046CBB0
-void Renderer::SubmissionQueueProgram::Submit(void* obj)
-{
-    SQObject* o = (SQObject*)obj;
-    if (o->version != version)
-        Classify(obj);
-    unsigned int n = (unsigned int)o->classes.size();
-    unsigned int count = n;
-    void** data;
-    o->GetClasses(&count, &data);
-    for (unsigned int i = 0; i < count; ++i) {
-        SubmissionQueueGroup* g = (SubmissionQueueGroup*)data[i];
-        g->items.push_back((int)obj);
-    }
-    unk34++;
+void Renderer::SubmissionQueueProgram::Submit(void *obj) {
+  SQObject *o = (SQObject *)obj;
+  if (o->version != version)
+    Classify(obj);
+  unsigned int n = (unsigned int)o->classes.size();
+  unsigned int count = n;
+  void **data;
+  o->GetClasses(&count, &data);
+  for (unsigned int i = 0; i < count; ++i) {
+    SubmissionQueueGroup *g = (SubmissionQueueGroup *)data[i];
+    g->items.push_back((int)obj);
+  }
+  unk34++;
 }
 
 // From src/Rendering/0x0046CC80_Renderer_SubmissionQueueProgram_AddGroup.cpp
 // FUNCTION: 0x0046CC80
-Renderer::SubmissionGroup* Renderer::SubmissionQueueProgram::AddGroup()
-{
-    SubmissionGroup* g = new SubmissionGroup();
-    groupsA.push_back((unsigned)g);
-    SetActiveList(0);
-    flags38 |= 1;
-    return g;
+Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup() {
+  SubmissionGroup *g = new SubmissionGroup();
+  groupsA.push_back((unsigned)g);
+  SetActiveList(0);
+  flags38 |= 1;
+  return g;
 }
 
 // From src/Rendering/0x0046CD10_Renderer_SubmissionQueueProgram_Clear.cpp
 // FUNCTION: 0x0046CD10
-void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
-{
-    reinterpret_cast<SubmissionQueueProgram*>((char*)this + 8)->DeleteGroups(releaseStorage);
-    reinterpret_cast<Core::VectorHolder*>((char*)this + 0x44)->VectorClear<unsigned>(false);
-    SetActiveList(0);
-    unk34 = 0;
-    BumpVersion();
+void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage) {
+  reinterpret_cast<SubmissionQueueProgram *>((char *)this + 8)
+      ->DeleteGroups(releaseStorage);
+  reinterpret_cast<Core::VectorHolder *>((char *)this + 0x44)
+      ->VectorClear<unsigned>(false);
+  SetActiveList(0);
+  unk34 = 0;
+  BumpVersion();
 }
 
-// From src/Rendering/0x0046CD50_Renderer_SubmissionQueueProgram_RebuildFilteredPasses.cpp
+// From
+// src/Rendering/0x0046CD50_Renderer_SubmissionQueueProgram_RebuildFilteredPasses.cpp
 // FUNCTION: 0x0046CD50
-void Renderer::SubmissionQueueProgram::RebuildFilteredPasses()
-{
-    ((Core::VectorHolder*)&groupsB)->VectorClear<unsigned>(false);
-    unsigned count = groupsA.size();
-    unsigned* p = VectorData(groupsA);
-    for (unsigned i = 0; i < count; ++i) {
-        if (((SubmissionGroup*)p[i])->HasIncludes())
-            groupsB.push_back(p[i]);
-    }
+void Renderer::SubmissionQueueProgram::RebuildFilteredPasses() {
+  ((Core::VectorHolder *)&groupsB)->VectorClear<unsigned>(false);
+  unsigned count = groupsA.size();
+  unsigned *p = VectorData(groupsA);
+  for (unsigned i = 0; i < count; ++i) {
+    if (((SubmissionGroup *)p[i])->HasIncludes())
+      groupsB.push_back(p[i]);
+  }
 }
 
-// From src/Rendering/0x0046CDD0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
+// From
+// src/Rendering/0x0046CDD0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
 // FUNCTION: 0x0046CDD0
-Renderer::SubmissionQueueProgram::~SubmissionQueueProgram()
-{
-    Clear(true);
-}
+Renderer::SubmissionQueueProgram::~SubmissionQueueProgram() { Clear(true); }
 
 // From src/Rendering/0x0046CE50_Renderer_SubmissionQueueProgram_Reset.cpp
 // FUNCTION: 0x0046CE50
-void Renderer::SubmissionQueueProgram::Reset()
-{
-    Clear(false);
-}
+void Renderer::SubmissionQueueProgram::Reset() { Clear(false); }
 
 // From src/Rendering/0x0046CE60_Renderer_SubmissionQueueProgram_MakeDefault.cpp
 // FUNCTION: 0x0046CE60
-void Renderer::SubmissionQueueProgram::MakeDefault()
-{
-    Clear(false);
-    SubmissionGroup* group = AddGroup();
-    SubmissionStage* stage = group->AddClass();
-    void* directive = CreateAffinityDirective(0, (void*)0);
-    stage->AddAffinityDirective((AffinityDirective*)directive);
+void Renderer::SubmissionQueueProgram::MakeDefault() {
+  Clear(false);
+  SubmissionGroup *group = AddGroup();
+  SubmissionStage *stage = group->AddClass();
+  void *directive = CreateAffinityDirective(0, (void *)0);
+  stage->AddAffinityDirective((AffinityDirective *)directive);
 }
 
 // From src/Rendering/0x0046CE90_Renderer_SubmissionQueueProgram_LoadXml.cpp
 // FUNCTION: 0x0046CE90
-bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString& name)
-{
-    bool ok = false;
-    ECBase::ECString path = name + L".sub.xml";
-    Resources res = Resources::Find(&path, DAT_00AF046C);
-    if (res.resource != 0) {
-        XMLParserBase* parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        SQProgramBuilderXML2* builder = new SQProgramBuilderXML2(parser, this);
-        ok = parser->vf04();
-        if (ok == 1)
-            ok = builder->field40 == 0;
-        XMLParser2::DestroyXMLParser(parser);
-        if (builder)
-            delete builder;
-        if (ok == 1)
-            goto done;
-    }
-    MakeDefault();
+bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString &name) {
+  bool ok = false;
+  ECBase::ECString path = name + L".sub.xml";
+  Resources res = Resources::Find(&path, DAT_00AF046C);
+  if (res.resource != 0) {
+    XMLParserBase *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
+    SQProgramBuilderXML2 *builder = new SQProgramBuilderXML2(parser, this);
+    ok = parser->vf04();
+    if (ok == 1)
+      ok = builder->field40 == 0;
+    XMLParser2::DestroyXMLParser(parser);
+    if (builder)
+      delete builder;
+    if (ok == 1)
+      goto done;
+  }
+  MakeDefault();
 done:
-    return ok;
+  return ok;
 }
 
-// From src/Rendering/0x0046CFD0_Renderer_SubmissionQueueProgram_UpdateFilteredPasses.cpp
+// From
+// src/Rendering/0x0046CFD0_Renderer_SubmissionQueueProgram_UpdateFilteredPasses.cpp
 // FUNCTION: 0x0046CFD0
-void Renderer::SubmissionQueueProgram::UpdateFilteredPasses()
-{
-    if (flags38 & 1) {
-        RebuildFilteredPasses();
-        SetActiveList(1);
-        flags38 &= 0xfffffffe;
-    }
+void Renderer::SubmissionQueueProgram::UpdateFilteredPasses() {
+  if (flags38 & 1) {
+    RebuildFilteredPasses();
+    SetActiveList(1);
+    flags38 &= 0xfffffffe;
+  }
 }
 
-// From src/Rendering/0x0046CFF0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
+// From
+// src/Rendering/0x0046CFF0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
 // FUNCTION: 0x0046CFF0
 Renderer::SubmissionQueueProgram::SubmissionQueueProgram()
-    : SubmissionQueue(1), groupsA(0), unk34(0), flags38(0), unk3C(0), groupsB(0)
-{
-    version = s_nextSerial << 16;
-    s_nextSerial = (s_nextSerial + 1) & 0xffff;
-    SetActiveList(0);
-    MakeDefault();
+    : SubmissionQueue(1), groupsA(0), unk34(0), flags38(0), unk3C(0),
+      groupsB(0) {
+  version = s_nextSerial << 16;
+  s_nextSerial = (s_nextSerial + 1) & 0xffff;
+  SetActiveList(0);
+  MakeDefault();
 }
 
 // From src/Rendering/0x0046D0C0_Renderer_SubmissionQueueProgram_Render.cpp
 // FUNCTION: 0x0046D0C0
-void Renderer::SubmissionQueueProgram::Render(void* items) {
- unsigned n = groupsA.size();
- SubmissionGroup** base = (SubmissionGroup**)VectorData(groupsA);
- for (unsigned i=0; i<n; ++i) base[i]->Render(items);
- UpdateFilteredPasses();
+void Renderer::SubmissionQueueProgram::Render(void *items) {
+  unsigned n = groupsA.size();
+  SubmissionGroup **base = (SubmissionGroup **)VectorData(groupsA);
+  for (unsigned i = 0; i < n; ++i)
+    base[i]->Render(items);
+  UpdateFilteredPasses();
 }
 
 // From src/Rendering/0x0046D140_Renderer_SubmissionQueueProgram_Load.cpp
 // FUNCTION: 0x0046D140
-bool Renderer::SubmissionQueueProgram::Load(void* name, bool clearFirst)
-{
-    if (clearFirst) {
-        Clear(true);
-    }
-    return LoadXml(*(ECBase::ECString*)name);
+bool Renderer::SubmissionQueueProgram::Load(void *name, bool clearFirst) {
+  if (clearFirst) {
+    Clear(true);
+  }
+  return LoadXml(*(ECBase::ECString *)name);
 }
 
 namespace Renderer {
 inline ADMultiPassAffinity::ADMultiPassAffinity() {}
 
-__forceinline void InitializeAffinity(ADClassAffinity* p, int a, int b) {
-    new (p) ADClassAffinity;
-    p->unk8 = b;
-    p->unkC = a;
+__forceinline void InitializeAffinity(ADClassAffinity *p, int a, int b) {
+  new (p) ADClassAffinity;
+  p->unk8 = b;
+  p->unkC = a;
 }
-__forceinline void InitializeAffinity(ADAttributeAffinity* p, int a) {
-    new (p) ADAttributeAffinity;
-    p->unk4 = a;
+__forceinline void InitializeAffinity(ADAttributeAffinity *p, int a) {
+  new (p) ADAttributeAffinity;
+  p->unk4 = a;
 }
-__forceinline void InitializeAffinity(ADMultiPassAffinity* p, unsigned char b) {
-    new (p) ADMultiPassAffinity;
-    p->unk4 = b;
+__forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b) {
+  new (p) ADMultiPassAffinity;
+  p->unk4 = b;
 }
 
 // FUNCTION: 0x0046E770
-void* __cdecl CreateAffinityDirective(int type, void* arg)
-{
-    switch (type) {
-    case 0:
-        return new ADAlways();
-    case 1: {
-        ADClassAffinity* p = (ADClassAffinity*)::operator new(sizeof(ADClassAffinity));
-        if (p) {
-            InitializeAffinity(p, ((const int*)arg)[1], ((const int*)arg)[0]);
-            return p;
-        }
-        break;
+void *__cdecl CreateAffinityDirective(int type, void *arg) {
+  switch (type) {
+  case 0:
+    return new ADAlways();
+  case 1: {
+    ADClassAffinity *p =
+        (ADClassAffinity *)::operator new(sizeof(ADClassAffinity));
+    if (p) {
+      InitializeAffinity(p, ((const int *)arg)[1], ((const int *)arg)[0]);
+      return p;
     }
-    case 2: {
-        ADAttributeAffinity* p = (ADAttributeAffinity*)::operator new(sizeof(ADAttributeAffinity));
-        if (p) {
-            InitializeAffinity(p, ((const int*)arg)[0]);
-            return p;
-        }
-        break;
+    break;
+  }
+  case 2: {
+    ADAttributeAffinity *p =
+        (ADAttributeAffinity *)::operator new(sizeof(ADAttributeAffinity));
+    if (p) {
+      InitializeAffinity(p, ((const int *)arg)[0]);
+      return p;
     }
-    case 3:
-        return new ADMaterialNameAffinity((const wchar_t*)arg);
-    case 4:
-        return new ADSemanticNameAffinity((const wchar_t*)arg);
-    case 5:
-        return new ADIncludesSemanticAffinity((const wchar_t*)arg);
-    case 6:
-        return new ADNoShadowCastAffinity();
-    case 7:
-        return new ADNodeShadowCasterAffinity(*(const int*)arg);
-    case 8:
-        return new ADNodeInvisibleShadowCasterAffinity(*(const int*)arg);
-    case 9: {
-        ADMultiPassAffinity* p = (ADMultiPassAffinity*)::operator new(sizeof(ADMultiPassAffinity));
-        if (p) {
-            InitializeAffinity(p, *(const unsigned char*)arg);
-            return p;
-        }
-        break;
+    break;
+  }
+  case 3:
+    return new ADMaterialNameAffinity((const wchar_t *)arg);
+  case 4:
+    return new ADSemanticNameAffinity((const wchar_t *)arg);
+  case 5:
+    return new ADIncludesSemanticAffinity((const wchar_t *)arg);
+  case 6:
+    return new ADNoShadowCastAffinity();
+  case 7:
+    return new ADNodeShadowCasterAffinity(*(const int *)arg);
+  case 8:
+    return new ADNodeInvisibleShadowCasterAffinity(*(const int *)arg);
+  case 9: {
+    ADMultiPassAffinity *p =
+        (ADMultiPassAffinity *)::operator new(sizeof(ADMultiPassAffinity));
+    if (p) {
+      InitializeAffinity(p, *(const unsigned char *)arg);
+      return p;
     }
-    }
-    return 0;
+    break;
+  }
+  }
+  return 0;
 }
 
-}
+} // namespace Renderer

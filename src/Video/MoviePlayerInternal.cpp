@@ -7,355 +7,356 @@
 #include <windows.h>
 
 namespace Graphics {
-GraphicsDriver* GetDirectDriver();
-GraphicsDriver* GetCurrentDriver();
-}
+GraphicsDriver *GetDirectDriver();
+GraphicsDriver *GetCurrentDriver();
+} // namespace Graphics
 
 namespace BinkVideo {
-void DestroyPlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers);
-int CreatePlaneTextures(Graphics::GraphicsDriver* driver, void* frameBuffers);
-void LockPlaneTextures(void* frameBuffers);
-void UnlockPlaneTextures(void* frameBuffers, void* bink);
-void DrawFrame(Graphics::GraphicsDriver* dev, void* frame, int width, int height, float f1, float f2, float f3, float f4, float f5);
-void ReleaseDrawResources(Graphics::GraphicsDriver* driver);
-void CreateDrawResources(Graphics::GraphicsDriver* driver, unsigned int width, unsigned int height);
-}
+void DestroyPlaneTextures(Graphics::GraphicsDriver *driver, void *frameBuffers);
+int CreatePlaneTextures(Graphics::GraphicsDriver *driver, void *frameBuffers);
+void LockPlaneTextures(void *frameBuffers);
+void UnlockPlaneTextures(void *frameBuffers, void *bink);
+void DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int width,
+               int height, float f1, float f2, float f3, float f4, float f5);
+void ReleaseDrawResources(Graphics::GraphicsDriver *driver);
+void CreateDrawResources(Graphics::GraphicsDriver *driver, unsigned int width,
+                         unsigned int height);
+} // namespace BinkVideo
 
 // The Bink handle's fields these functions read (binkw32's BINK).
 struct BINK {
-    int width;  // +0x0
-    int height;  // +0x4
-    unsigned frames;  // +0x8
-    unsigned frameNum;  // +0xC
-    unsigned lastFrameNum;  // +0x10
-    unsigned frameRate;  // +0x14
-    unsigned frameRateDiv;  // +0x18
-    char pad1C[0xD0 - 0x1C];
-    int soundTrackCount;  // +0xD0
-    char padD4[0x250 - 0xD4];
-    int* soundTrackIds;  // +0x250
+  int width;             // +0x0
+  int height;            // +0x4
+  unsigned frames;       // +0x8
+  unsigned frameNum;     // +0xC
+  unsigned lastFrameNum; // +0x10
+  unsigned frameRate;    // +0x14
+  unsigned frameRateDiv; // +0x18
+  char pad1C[0xD0 - 0x1C];
+  int soundTrackCount; // +0xD0
+  char padD4[0x250 - 0xD4];
+  int *soundTrackIds; // +0x250
 };
 
-extern "C" __declspec(dllimport) BINK* __stdcall BinkOpen(const char* name, unsigned flags);
-extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK* bink);
-extern "C" __declspec(dllimport) void* __stdcall BinkOpenDirectSound(unsigned int param);
-extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(void* open, void* param);
-extern "C" __declspec(dllimport) void __stdcall BinkSetVolume(BINK* bink, int track, int volume);
-extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK* bink, void* info);
-extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK* bink, void* buffers);
-extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK* bink, void* summary);
-extern "C" __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK* bink, unsigned frame, int flags);
-extern "C" __declspec(dllimport) int __stdcall BinkGoto(BINK* bink, unsigned frame, int flags);
-extern "C" __declspec(dllimport) void __stdcall BinkPause(BINK* bink, int pause);
-extern "C" __declspec(dllimport) int __stdcall BinkWait(BINK* bink);
-extern "C" __declspec(dllimport) void __stdcall BinkDoFrame(BINK* bink);
-extern "C" __declspec(dllimport) int __stdcall BinkShouldSkip(BINK* bink);
-extern "C" __declspec(dllimport) void __stdcall BinkNextFrame(BINK* bink);
+extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name,
+                                                          unsigned flags);
+extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);
+extern "C" __declspec(dllimport) void *__stdcall
+BinkOpenDirectSound(unsigned int param);
+extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(void *open,
+                                                                  void *param);
+extern "C" __declspec(dllimport) void __stdcall
+BinkSetVolume(BINK *bink, int track, int volume);
+extern "C" __declspec(dllimport) void __stdcall
+BinkGetFrameBuffersInfo(BINK *bink, void *info);
+extern "C" __declspec(dllimport) void __stdcall
+BinkRegisterFrameBuffers(BINK *bink, void *buffers);
+extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink,
+                                                               void *summary);
+extern "C" __declspec(dllimport) unsigned __stdcall
+BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
+extern "C" __declspec(dllimport) int __stdcall
+BinkGoto(BINK *bink, unsigned frame, int flags);
+extern "C" __declspec(dllimport) void __stdcall BinkPause(BINK *bink,
+                                                          int pause);
+extern "C" __declspec(dllimport) int __stdcall BinkWait(BINK *bink);
+extern "C" __declspec(dllimport) void __stdcall BinkDoFrame(BINK *bink);
+extern "C" __declspec(dllimport) int __stdcall BinkShouldSkip(BINK *bink);
+extern "C" __declspec(dllimport) void __stdcall BinkNextFrame(BINK *bink);
 
 // FUNCTION: 0x00468250
-int Renderer::MoviePlayerInternal::SetDirectSound(void* sound)
-{
-    if (sound != 0) {
-        return BinkSetSoundSystem(BinkOpenDirectSound, sound);
-    }
-    return -1;
+int Renderer::MoviePlayerInternal::SetDirectSound(void *sound) {
+  if (sound != 0) {
+    return BinkSetSoundSystem(BinkOpenDirectSound, sound);
+  }
+  return -1;
 }
 
 // FUNCTION: 0x00468270
-void Renderer::MoviePlayerInternal::ApplyVolume()
-{
-    int vol;
-    if (hasVolume) {
-        vol = volume;
-    } else {
-        vol = 0;
+void Renderer::MoviePlayerInternal::ApplyVolume() {
+  int vol;
+  if (hasVolume) {
+    vol = volume;
+  } else {
+    vol = 0;
+  }
+  if (binkHandle != 0) {
+    void(__stdcall * setVol)(BINK *, int, int) = BinkSetVolume;
+    for (int i = 0; i < binkHandle->soundTrackCount; ++i) {
+      setVol(binkHandle, binkHandle->soundTrackIds[i], vol);
     }
-    if (binkHandle != 0) {
-        void (__stdcall *setVol)(BINK*, int, int) = BinkSetVolume;
-        for (int i = 0; i < binkHandle->soundTrackCount; ++i) {
-            setVol(binkHandle, binkHandle->soundTrackIds[i], vol);
-        }
-    }
+  }
 }
 
 // FUNCTION: 0x004682D0
-void Renderer::MoviePlayerInternal::SetCropToFill(bool cover)
-{
-    {
-        Multithreading::ScopedLock lock(&mutex, true);
-        cropToFill = cover;
-    }
+void Renderer::MoviePlayerInternal::SetCropToFill(bool cover) {
+  {
+    Multithreading::ScopedLock lock(&mutex, true);
+    cropToFill = cover;
+  }
 }
 
 // FUNCTION: 0x00468300
-void Renderer::MoviePlayerInternal::CreateFrameBuffers()
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    if (binkHandle != 0 && field4 != 0 && frameBuffers == 0) {
-        frameBuffers = ::operator new(0x98);
-        memset(frameBuffers, 0, 0x98);
-        BinkGetFrameBuffersInfo(binkHandle, (char*)frameBuffers + 0x20);
-        if (!BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers)) {
-            Stop();
-        }
+void Renderer::MoviePlayerInternal::CreateFrameBuffers() {
+  Multithreading::ScopedLock lock(&mutex, true);
+  if (binkHandle != 0 && field4 != 0 && frameBuffers == 0) {
+    frameBuffers = ::operator new(0x98);
+    memset(frameBuffers, 0, 0x98);
+    BinkGetFrameBuffersInfo(binkHandle, (char *)frameBuffers + 0x20);
+    if (!BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(),
+                                        frameBuffers)) {
+      Stop();
     }
+  }
 }
 
 // FUNCTION: 0x004683C0
-void Renderer::MoviePlayerInternal::DestroyFrameBuffers()
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    if (field4 != 0) {
-        void* h = frameBuffers;
-        if (h != 0) {
-            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), h);
-            delete (char*)frameBuffers;
-            frameBuffers = 0;
-        }
+void Renderer::MoviePlayerInternal::DestroyFrameBuffers() {
+  Multithreading::ScopedLock lock(&mutex, true);
+  if (field4 != 0) {
+    void *h = frameBuffers;
+    if (h != 0) {
+      BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), h);
+      delete (char *)frameBuffers;
+      frameBuffers = 0;
     }
+  }
 }
 
 // FUNCTION: 0x00468480
-bool Renderer::MoviePlayerInternal::IsPlaying()
-{
-    bool result;
-    {
-        Multithreading::ScopedLock lock(&mutex, true);
-        result = playing;
-    }
-    return result;
+bool Renderer::MoviePlayerInternal::IsPlaying() {
+  bool result;
+  {
+    Multithreading::ScopedLock lock(&mutex, true);
+    result = playing;
+  }
+  return result;
 }
 
 // FUNCTION: 0x004684B0
-void Renderer::MoviePlayerInternal::SetHidden(bool suspended)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    hidden = suspended;
+void Renderer::MoviePlayerInternal::SetHidden(bool suspended) {
+  Multithreading::ScopedLock lock(&mutex, true);
+  hidden = suspended;
 }
 
 // FUNCTION: 0x004684E0
-void Renderer::MoviePlayerInternal::Pause(bool pause)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    if (binkHandle != 0) {
-        BinkPause(binkHandle, pause ? 1 : 0);
-    }
+void Renderer::MoviePlayerInternal::Pause(bool pause) {
+  Multithreading::ScopedLock lock(&mutex, true);
+  if (binkHandle != 0) {
+    BinkPause(binkHandle, pause ? 1 : 0);
+  }
 }
 
 // FUNCTION: 0x00468520
-void Renderer::MoviePlayerInternal::Close()
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    if (binkHandle != 0) {
-        BinkClose(binkHandle);
-        binkHandle = 0;
-        DestroyFrameBuffers();
-        flag46 = false;
-        playing = false;
-    }
+void Renderer::MoviePlayerInternal::Close() {
+  Multithreading::ScopedLock lock(&mutex, true);
+  if (binkHandle != 0) {
+    BinkClose(binkHandle);
+    binkHandle = 0;
+    DestroyFrameBuffers();
+    flag46 = false;
+    playing = false;
+  }
 }
 
 // FUNCTION: 0x004685A0
-bool Renderer::MoviePlayerInternal::Update(bool noWait)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    field4 = Graphics::GetCurrentDriver();
-    BINK* bink = binkHandle;
-    if (bink == 0 || frameBuffers == 0) {
-        return false;
-    }
-    if (hidden == true) {
-        return true;
-    }
-    unsigned skip = 0;
-    if (!noWait) {
-        if (field48 != 0.0f && field4C != -1) {
-            unsigned target = (unsigned)(bink->frameRate * field48 / bink->frameRateDiv + 0.5);
-            if (target > (unsigned)(field4C + bink->frameNum)) {
-                skip = target - bink->frameNum;
-            }
-        }
-        if (BinkWait(bink) != 0) {
-            return true;
-        }
-    }
-    BinkVideo::LockPlaneTextures(frameBuffers);
-    BinkRegisterFrameBuffers(binkHandle, (char*)frameBuffers + 0x20);
-    void (__stdcall *doFrame)(BINK*) = BinkDoFrame;
-    int (__stdcall *shouldSkip)(BINK*) = BinkShouldSkip;
-    void (__stdcall *nextFrame)(BINK*) = BinkNextFrame;
-    doFrame(binkHandle);
-    while (shouldSkip(binkHandle) != 0) {
-        nextFrame(binkHandle);
-        doFrame(binkHandle);
-    }
-    BinkVideo::UnlockPlaneTextures(frameBuffers, binkHandle);
-    bink = binkHandle;
-    if (bink->frameNum == bink->frames) {
-        if (flag46 == false) {
-            playing = false;
-        } else {
-            unsigned k = BinkGetKeyFrame(bink, 0, 2);
-            BinkGoto(binkHandle, k, 0);
-        }
-    } else {
-        if (skip > 0) {
-            unsigned u = bink->frameNum + skip;
-            unsigned f = BinkGetKeyFrame(bink, u, 0x81);
-            if (f > u) {
-                BinkGoto(binkHandle, f, 2);
-            } else {
-                nextFrame(binkHandle);
-            }
-        } else {
-            nextFrame(bink);
-        }
-    }
+bool Renderer::MoviePlayerInternal::Update(bool noWait) {
+  Multithreading::ScopedLock lock(&mutex, true);
+  field4 = Graphics::GetCurrentDriver();
+  BINK *bink = binkHandle;
+  if (bink == 0 || frameBuffers == 0) {
+    return false;
+  }
+  if (hidden == true) {
     return true;
+  }
+  unsigned skip = 0;
+  if (!noWait) {
+    if (field48 != 0.0f && field4C != -1) {
+      unsigned target =
+          (unsigned)(bink->frameRate * field48 / bink->frameRateDiv + 0.5);
+      if (target > (unsigned)(field4C + bink->frameNum)) {
+        skip = target - bink->frameNum;
+      }
+    }
+    if (BinkWait(bink) != 0) {
+      return true;
+    }
+  }
+  BinkVideo::LockPlaneTextures(frameBuffers);
+  BinkRegisterFrameBuffers(binkHandle, (char *)frameBuffers + 0x20);
+  void(__stdcall * doFrame)(BINK *) = BinkDoFrame;
+  int(__stdcall * shouldSkip)(BINK *) = BinkShouldSkip;
+  void(__stdcall * nextFrame)(BINK *) = BinkNextFrame;
+  doFrame(binkHandle);
+  while (shouldSkip(binkHandle) != 0) {
+    nextFrame(binkHandle);
+    doFrame(binkHandle);
+  }
+  BinkVideo::UnlockPlaneTextures(frameBuffers, binkHandle);
+  bink = binkHandle;
+  if (bink->frameNum == bink->frames) {
+    if (flag46 == false) {
+      playing = false;
+    } else {
+      unsigned k = BinkGetKeyFrame(bink, 0, 2);
+      BinkGoto(binkHandle, k, 0);
+    }
+  } else {
+    if (skip > 0) {
+      unsigned u = bink->frameNum + skip;
+      unsigned f = BinkGetKeyFrame(bink, u, 0x81);
+      if (f > u) {
+        BinkGoto(binkHandle, f, 2);
+      } else {
+        nextFrame(binkHandle);
+      }
+    } else {
+      nextFrame(bink);
+    }
+  }
+  return true;
 }
 
 // FUNCTION: 0x004687A0
-void Renderer::MoviePlayerInternal::Draw()
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    if (hidden != true) {
-        Graphics::GraphicsDriver* drv = Graphics::GetCurrentDriver();
-        field4 = drv;
-        if (drv != 0) {
-            drv->SetClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-            field4->Clear(1);
-            BINK* bink = binkHandle;
-            if (bink != 0 && frameBuffers != 0) {
-                BinkVideo::DrawFrame(field4, frameBuffers, bink->width, bink->height,
-                                     field38, field3C, field30, field34, 1.0f);
-            }
-        }
-        if (playing == false) {
-            Close();
-        }
+void Renderer::MoviePlayerInternal::Draw() {
+  Multithreading::ScopedLock lock(&mutex, true);
+  if (hidden != true) {
+    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
+    field4 = drv;
+    if (drv != 0) {
+      drv->SetClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+      field4->Clear(1);
+      BINK *bink = binkHandle;
+      if (bink != 0 && frameBuffers != 0) {
+        BinkVideo::DrawFrame(field4, frameBuffers, bink->width, bink->height,
+                             field38, field3C, field30, field34, 1.0f);
+      }
     }
+    if (playing == false) {
+      Close();
+    }
+  }
 }
 
 // FUNCTION: 0x004688A0
-void Renderer::MoviePlayerInternal::OnDeviceReset()
-{
-    int summary[(0xac - 0x30) / 4];
-    Multithreading::ScopedLock lock(&mutex, true);
-    if (field4 != 0) {
-        if (frameBuffers != 0) {
-            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), frameBuffers);
-        }
-        BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
-        BinkVideo::CreateDrawResources(
-            Graphics::GetDirectDriver(), field4->GetDisplaySettings().width, field4->GetDisplaySettings().height);
-        if (frameBuffers != 0 && binkHandle != 0) {
-            memset(frameBuffers, 0, 0x98);
-            BinkGetFrameBuffersInfo(binkHandle, (char*)frameBuffers + 0x20);
-            BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers);
-            BinkGetSummary(binkHandle, summary);
-            unsigned key = BinkGetKeyFrame(binkHandle, summary[9], 2);
-            BinkGoto(binkHandle, key, 0);
-        }
+void Renderer::MoviePlayerInternal::OnDeviceReset() {
+  int summary[(0xac - 0x30) / 4];
+  Multithreading::ScopedLock lock(&mutex, true);
+  if (field4 != 0) {
+    if (frameBuffers != 0) {
+      BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(),
+                                      frameBuffers);
     }
+    BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
+    BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(),
+                                   field4->GetDisplaySettings().width,
+                                   field4->GetDisplaySettings().height);
+    if (frameBuffers != 0 && binkHandle != 0) {
+      memset(frameBuffers, 0, 0x98);
+      BinkGetFrameBuffersInfo(binkHandle, (char *)frameBuffers + 0x20);
+      BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers);
+      BinkGetSummary(binkHandle, summary);
+      unsigned key = BinkGetKeyFrame(binkHandle, summary[9], 2);
+      BinkGoto(binkHandle, key, 0);
+    }
+  }
 }
 
 // FUNCTION: 0x004689F0
-void Renderer::MoviePlayerInternal::SetElapsedTime(float seconds)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    field48 = seconds;
+void Renderer::MoviePlayerInternal::SetElapsedTime(float seconds) {
+  Multithreading::ScopedLock lock(&mutex, true);
+  field48 = seconds;
 }
 
 // FUNCTION: 0x00468A20
-void Renderer::MoviePlayerInternal::Stop()
-{
-    {
-        Multithreading::ScopedLock lock(&mutex, true);
-        Close();
-    }
+void Renderer::MoviePlayerInternal::Stop() {
+  {
+    Multithreading::ScopedLock lock(&mutex, true);
+    Close();
+  }
 }
 
 // FUNCTION: 0x00468A90
-void* Renderer::MoviePlayerInternal::OpenBink(const ECBase::ECString& path, unsigned flags)
-{
-    ECBase::ECString& p = const_cast<ECBase::ECString&>(path);
-    int slash = (int)p.rfind(L"\\") + 1;
-    ECBase::ECString dir = p.Left(slash);
-    int length = (int)p.size();
-    int idx = (int)p.rfind(L"\\");
-    ECBase::ECString file = p.Right((length - idx) - 1);
-    wchar_t cwd[0x104];
-    GetCurrentDirectoryW(0x104, cwd);
-    SetCurrentDirectoryW(dir.c_str());
-    BINK* h = BinkOpen(file.ToNarrow().c_str(), flags);
-    SetCurrentDirectoryW(cwd);
-    return h;
+void *Renderer::MoviePlayerInternal::OpenBink(const ECBase::ECString &path,
+                                              unsigned flags) {
+  ECBase::ECString &p = const_cast<ECBase::ECString &>(path);
+  int slash = (int)p.rfind(L"\\") + 1;
+  ECBase::ECString dir = p.Left(slash);
+  int length = (int)p.size();
+  int idx = (int)p.rfind(L"\\");
+  ECBase::ECString file = p.Right((length - idx) - 1);
+  wchar_t cwd[0x104];
+  GetCurrentDirectoryW(0x104, cwd);
+  SetCurrentDirectoryW(dir.c_str());
+  BINK *h = BinkOpen(file.ToNarrow().c_str(), flags);
+  SetCurrentDirectoryW(cwd);
+  return h;
 }
 
 // FUNCTION: 0x00468BF0
-float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString& name)
-{
-    float result = -1.0f;
-    Multithreading::ScopedLock lock(&mutex, true);
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
-    BINK* bink = (BINK*)OpenBink(path, 0x400);
-    if (bink != 0) {
-        result = (float)bink->frames / ((float)bink->frameRate / (float)bink->frameRateDiv);
-        BinkClose(bink);
-    }
-    return result;
+float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name) {
+  float result = -1.0f;
+  Multithreading::ScopedLock lock(&mutex, true);
+  ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
+  BINK *bink = (BINK *)OpenBink(path, 0x400);
+  if (bink != 0) {
+    result = (float)bink->frames /
+             ((float)bink->frameRate / (float)bink->frameRateDiv);
+    BinkClose(bink);
+  }
+  return result;
 }
 
 // FUNCTION: 0x00468D00
-Renderer::MoviePlayerInternal::MoviePlayerInternal(void* renderer)
-    : field4((Graphics::GraphicsDriver*)renderer), mutex(true, 0), binkHandle(0), frameBuffers(0),
-      field30(1.0f), field34(1.0f), field38(0.0f), field3C(0.0f), field40(1.0f),
-      cropToFill(false), playing(false), flag46(false), hidden(false),
-      field48(0.0f), volume(0x8000), hasVolume(true), preloaded(0)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    BinkVideo::CreateDrawResources(
-        Graphics::GetDirectDriver(), field4->GetDisplaySettings().width, field4->GetDisplaySettings().height);
+Renderer::MoviePlayerInternal::MoviePlayerInternal(void *renderer)
+    : field4((Graphics::GraphicsDriver *)renderer), mutex(true, 0),
+      binkHandle(0), frameBuffers(0), field30(1.0f), field34(1.0f),
+      field38(0.0f), field3C(0.0f), field40(1.0f), cropToFill(false),
+      playing(false), flag46(false), hidden(false), field48(0.0f),
+      volume(0x8000), hasVolume(true), preloaded(0) {
+  Multithreading::ScopedLock lock(&mutex, true);
+  BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(),
+                                 field4->GetDisplaySettings().width,
+                                 field4->GetDisplaySettings().height);
 }
 
 // FUNCTION: 0x00468E10
-void Renderer::MoviePlayerInternal::SetSoundEnabled(bool enabled)
-{
-    hasVolume = enabled;
+void Renderer::MoviePlayerInternal::SetSoundEnabled(bool enabled) {
+  hasVolume = enabled;
 }
 
 // FUNCTION: 0x00468E20
-bool Renderer::MoviePlayerInternal::Preload(void* name)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(*(const ECBase::ECString*)name);
-    void* bink;
-    void* handle = field4 != 0 ? (bink = OpenBink(path, 0x400)) : 0;
-    if (handle == 0) {
-        return false;
-    }
-    preloaded.Insert(path, (unsigned int&)bink);
-    return true;
+bool Renderer::MoviePlayerInternal::Preload(void *name) {
+  Multithreading::ScopedLock lock(&mutex, true);
+  ECBase::ECString path =
+      ECFileAccess::Aliases::Get()->Path(*(const ECBase::ECString *)name);
+  void *bink;
+  void *handle = field4 != 0 ? (bink = OpenBink(path, 0x400)) : 0;
+  if (handle == 0) {
+    return false;
+  }
+  preloaded.Insert(path, (unsigned int &)bink);
+  return true;
 }
 
 // FUNCTION: 0x00469390
-bool Renderer::MoviePlayerInternal::Play(const ECBase::ECString& name, bool loop)
-{
-    Multithreading::ScopedLock lock(&mutex, true);
-    Stop();
-    field48 = 0.0f;
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
-    if (field4 != 0) {
-        OpenMovie(path, loop);
-        CreateFrameBuffers();
-        playing = true;
-    }
-    ApplyVolume();
-    return true;
+bool Renderer::MoviePlayerInternal::Play(const ECBase::ECString &name,
+                                         bool loop) {
+  Multithreading::ScopedLock lock(&mutex, true);
+  Stop();
+  field48 = 0.0f;
+  ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(name);
+  if (field4 != 0) {
+    OpenMovie(path, loop);
+    CreateFrameBuffers();
+    playing = true;
+  }
+  ApplyVolume();
+  return true;
 }
 
 // FUNCTION: 0x00510400
-void Renderer::MoviePlayerInternal::SetVolume(int volume)
-{
-    this->volume = volume;
+void Renderer::MoviePlayerInternal::SetVolume(int volume) {
+  this->volume = volume;
 }

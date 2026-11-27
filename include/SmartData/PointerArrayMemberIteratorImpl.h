@@ -1,9 +1,8 @@
 #pragma once
 #include "SmartData/MemberIteratorImpl.h"
-#include "GUI/GUICommunityFeatures.h"  // GUICommunityFeatures::tagFilterData is nested
+#include "GUI/GUICommunityFeatures.h" // GUICommunityFeatures::tagFilterData is nested
 #include "ItemLocation.h"
-#include "GUI/GUIPaperdoll.h"  // GUIPaperdoll::CharData is nested
-
+#include "GUI/GUIPaperdoll.h" // GUIPaperdoll::CharData is nested
 
 class AbilityGUIInfo;
 class AbilityInstance;
@@ -39,7 +38,7 @@ class SaveFileInfo;
 class Tutorial;
 
 namespace GUI {
-template<class T> class AppearanceSlider;
+template <class T> class AppearanceSlider;
 class AppearanceSliderGroup;
 class ChampionshipScoreboardEntry;
 class GUIScreenshotInfo;
@@ -49,7 +48,7 @@ class Ingredient;
 class Recipe;
 class TournamentScoreboardEntry;
 
-}
+} // namespace GUI
 
 #include "FilteredGroupedItemView.h"
 class Equipment;
@@ -58,16 +57,22 @@ class Inventory;
 class ItemRepository;
 class PlotItems;
 
-namespace ECBase { template<class T> class ECDynArray; }
+namespace ECBase {
+template <class T> class ECDynArray;
+}
 
 namespace SmartData {
-template<class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
+template <class T>
+class PointerArrayMemberIteratorImpl : public MemberIteratorImpl {
 public:
-    virtual void MoveNext() { ++index; }
-    virtual int IsValid();
-    virtual unsigned int GetKey() { return index; }
-    virtual void* GetValue();
-    union { T* view; ItemLocation* location; }; // +4
-    int index;                                // +8
+  virtual void MoveNext() { ++index; }
+  virtual int IsValid();
+  virtual unsigned int GetKey() { return index; }
+  virtual void *GetValue();
+  union {
+    T *view;
+    ItemLocation *location;
+  };         // +4
+  int index; // +8
 };
-}
+} // namespace SmartData

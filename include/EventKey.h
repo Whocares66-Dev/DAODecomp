@@ -4,13 +4,12 @@
 
 class EventKey {
 public:
-
-    unsigned flags;  // +0x0
-    unsigned hash;  // +0x4
-    short keyCode;  // +0x8
-    char b2;  // +0xA
-    char b3;  // +0xB
-    int b4;  // +0xC
+  unsigned flags; // +0x0
+  unsigned hash;  // +0x4
+  short keyCode;  // +0x8
+  char b2;        // +0xA
+  char b3;        // +0xB
+  int b4;         // +0xC
 };
 typedef char EventKey_off_flags[offsetof(EventKey, flags) == 0x0 ? 1 : -1];
 typedef char EventKey_off_hash[offsetof(EventKey, hash) == 0x4 ? 1 : -1];

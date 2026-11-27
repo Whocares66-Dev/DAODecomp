@@ -2,12 +2,12 @@
 #include <list>
 
 class CLCDBase;
-typedef std::list<CLCDBase*> LCD_OBJECT_LIST;
+typedef std::list<CLCDBase *> LCD_OBJECT_LIST;
 
-template<> void std::allocator<CLCDBase*>::construct(CLCDBase**, CLCDBase* const&);
+template <>
+void std::allocator<CLCDBase *>::construct(CLCDBase **, CLCDBase *const &);
 
 // Allocates a list node and constructs its links and its LCD object pointer.
 // FUNCTION: 0x008998E0 std::list<CLCDBase*>::_Buynode
-template LCD_OBJECT_LIST::_Nodeptr LCD_OBJECT_LIST::_Buynode(_Nodeptr, _Nodeptr, CLCDBase* const&);
-
-
+template LCD_OBJECT_LIST::_Nodeptr LCD_OBJECT_LIST::_Buynode(_Nodeptr, _Nodeptr,
+                                                             CLCDBase *const &);

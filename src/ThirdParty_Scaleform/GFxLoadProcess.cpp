@@ -6,226 +6,221 @@
 
 extern GFxFontResourceCreator DAT_00C17D28;
 
-GFxImageCreator* GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const
-{
-    GFxImageCreator* pimageCreator = 0;
-    if ((loadConstants & GFxLoader::LoadKeepBindData) == 0)
-    {
-        GFxImageCreator* pc = pBindStates->pImageCreator;
-        if (pc && !pc->IsKeepingImageData())
-            pimageCreator = pc;
-    }
-    return pimageCreator;
+GFxImageCreator *
+GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const {
+  GFxImageCreator *pimageCreator = 0;
+  if ((loadConstants & GFxLoader::LoadKeepBindData) == 0) {
+    GFxImageCreator *pc = pBindStates->pImageCreator;
+    if (pc && !pc->IsKeepingImageData())
+      pimageCreator = pc;
+  }
+  return pimageCreator;
 }
 
-GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage* pimage)
-{
-    static GFxImageResourceCreator creator;
-    if (pimage)
-        return GFxResourceData(&creator, pimage);
-    return GFxResourceData();
+GFxResourceData
+GFxImageResourceCreator::CreateImageResourceData(GImage *pimage) {
+  static GFxImageResourceCreator creator;
+  if (pimage)
+    return GFxResourceData(&creator, pimage);
+  return GFxResourceData();
 }
 
 // FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
-extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() = &GFxLoadProcess::ReadU32;
+extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() =
+    &GFxLoadProcess::ReadU32;
 
 // FUNCTION: 0x0091DA40
-void GFxLoadProcess::ReadRgbaTag(GColor* color, GFxTagType tagType)
-{
-    if (tagType <= GFxTag_DefineShape2)
-        GetStream()->ReadRgb(color);
-    else
-        GetStream()->ReadRgba(color);
+void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType) {
+  if (tagType <= GFxTag_DefineShape2)
+    GetStream()->ReadRgb(color);
+  else
+    GetStream()->ReadRgba(color);
 }
 
 // FUNCTION: 0x0091E7B0
-GFxFrameBindData* GFxLoadProcess::CreateFrameBindData()
-{
-    GFxFrameBindData* frame = AllocMovieDefClass<GFxFrameBindData>();
-    if (frame)
-    {
-        frame->ImportCount = ImportDataCount;
-        frame->pImportData = pImportData;
-        frame->FontCount = FontDataCount;
-        frame->pFontData = pFontData;
-        frame->ResourceCount = ResourceDataCount;
-        frame->pResourceData = pResourceData;
-        ImportDataCount = 0;
-        ResourceDataCount = 0;
-        FontDataCount = 0;
-        pImportData = 0;
-        pResourceData = 0;
-        pFontData = 0;
-    }
-    return frame;
+GFxFrameBindData *GFxLoadProcess::CreateFrameBindData() {
+  GFxFrameBindData *frame = AllocMovieDefClass<GFxFrameBindData>();
+  if (frame) {
+    frame->ImportCount = ImportDataCount;
+    frame->pImportData = pImportData;
+    frame->FontCount = FontDataCount;
+    frame->pFontData = pFontData;
+    frame->ResourceCount = ResourceDataCount;
+    frame->pResourceData = pResourceData;
+    ImportDataCount = 0;
+    ResourceDataCount = 0;
+    FontDataCount = 0;
+    pImportData = 0;
+    pResourceData = 0;
+    pFontData = 0;
+  }
+  return frame;
 }
 
 // FUNCTION: 0x0091E860
-GFxTimelineDef::Frame GFxLoadProcess::TagArrayToFrame(GTL::garray<GASExecuteTag*>& tags)
-{
-    GFxTimelineDef::Frame frame;
-    const UInt count = tags.size();
-    if (count)
-    {
-        size_t bytes = count * sizeof(GASExecuteTag*);
-        frame.pTagPtrList = static_cast<GASExecuteTag**>(AllocTagMemory(bytes));
-        if (frame.pTagPtrList)
-        {
-            memcpy(frame.pTagPtrList, &tags[0], bytes);
-            frame.TagCount = tags.size();
-        }
-        tags.clear();
+GFxTimelineDef::Frame
+GFxLoadProcess::TagArrayToFrame(GTL::garray<GASExecuteTag *> &tags) {
+  GFxTimelineDef::Frame frame;
+  const UInt count = tags.size();
+  if (count) {
+    size_t bytes = count * sizeof(GASExecuteTag *);
+    frame.pTagPtrList = static_cast<GASExecuteTag **>(AllocTagMemory(bytes));
+    if (frame.pTagPtrList) {
+      memcpy(frame.pTagPtrList, &tags[0], bytes);
+      frame.TagCount = tags.size();
     }
-    return frame;
+    tags.clear();
+  }
+  return frame;
 }
 
 // FUNCTION: 0x0091E8E0
-void GFxLoadProcess::CommitFrameTags()
-{
-    if (LoadState == LS_LoadingSprite)
-    {
-        pTimelineDef->SetLoadingPlaylistFrame(TagArrayToFrame(FrameTags[LS_LoadingSprite]));
-    }
-    else
-    {
-        pLoadData->SetLoadingPlaylistFrame(TagArrayToFrame(FrameTags[LoadState]));
-        pLoadData->SetLoadingInitActionFrame(TagArrayToFrame(InitActionTags));
-    }
+void GFxLoadProcess::CommitFrameTags() {
+  if (LoadState == LS_LoadingSprite) {
+    pTimelineDef->SetLoadingPlaylistFrame(
+        TagArrayToFrame(FrameTags[LS_LoadingSprite]));
+  } else {
+    pLoadData->SetLoadingPlaylistFrame(TagArrayToFrame(FrameTags[LoadState]));
+    pLoadData->SetLoadingInitActionFrame(TagArrayToFrame(InitActionTags));
+  }
 }
 
 // FUNCTION: 0x0091E970
-void GFxLoadProcess::CleanupFrameTags()
-{
-    UInt i;
-    for (i = 0; i < FrameTags[LS_LoadingSprite].size(); ++i)
-        FrameTags[LS_LoadingSprite][i]->~GASExecuteTag();
-    for (i = 0; i < FrameTags[LS_LoadingRoot].size(); ++i)
-        FrameTags[LS_LoadingRoot][i]->~GASExecuteTag();
-    for (i = 0; i < InitActionTags.size(); ++i)
-        InitActionTags[i]->~GASExecuteTag();
+void GFxLoadProcess::CleanupFrameTags() {
+  UInt i;
+  for (i = 0; i < FrameTags[LS_LoadingSprite].size(); ++i)
+    FrameTags[LS_LoadingSprite][i]->~GASExecuteTag();
+  for (i = 0; i < FrameTags[LS_LoadingRoot].size(); ++i)
+    FrameTags[LS_LoadingRoot][i]->~GASExecuteTag();
+  for (i = 0; i < InitActionTags.size(); ++i)
+    InitActionTags[i]->~GASExecuteTag();
 
-    FrameTags[LS_LoadingSprite].resize(0);
-    FrameTags[LS_LoadingRoot].resize(0);
-    InitActionTags.resize(0);
+  FrameTags[LS_LoadingSprite].resize(0);
+  FrameTags[LS_LoadingRoot].resize(0);
+  InitActionTags.resize(0);
 }
 
 // From src/ThirdParty_Scaleform/0x0091EAD0_GFxLoadProcess_AddDataResource.cpp
 // FUNCTION: 0x0091EAD0
-GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxResourceData &resData)
-{
-    GFxResourceHandle rh = pLoadData->AddNewResourceHandle(rid);
-    LoadTaskData* ploadData = pLoadData;
-    GFxResourceDataNode* pnode = ploadData->AllocMovieDefClass<GFxResourceDataNode>();
-    if (pnode)
-    {
-        pnode->Data = resData;
-        pnode->BindIndex = rh.GetBindIndex();
-        if (!pResourceData)
-            pResourceData = pnode;
-        if (ploadData->BindData.pResourceNodes)
-            ploadData->BindData.pResourceNodesLast->pNext = pnode;
-        else
-            ploadData->BindData.pResourceNodes = pnode;
-        ploadData->BindData.pResourceNodesLast = pnode;
-        ResourceDataCount++;
-    }
-    return rh;
+GFxResourceHandle
+GFxLoadProcess::AddDataResource(GFxResourceId rid,
+                                const GFxResourceData &resData) {
+  GFxResourceHandle rh = pLoadData->AddNewResourceHandle(rid);
+  LoadTaskData *ploadData = pLoadData;
+  GFxResourceDataNode *pnode =
+      ploadData->AllocMovieDefClass<GFxResourceDataNode>();
+  if (pnode) {
+    pnode->Data = resData;
+    pnode->BindIndex = rh.GetBindIndex();
+    if (!pResourceData)
+      pResourceData = pnode;
+    if (ploadData->BindData.pResourceNodes)
+      ploadData->BindData.pResourceNodesLast->pNext = pnode;
+    else
+      ploadData->BindData.pResourceNodes = pnode;
+    ploadData->BindData.pResourceNodesLast = pnode;
+    ResourceDataCount++;
+  }
+  return rh;
 }
 
 // FUNCTION: 0x0091EBA0
-GFxResourceHandle GFxLoadProcess::AddFontDataResource(GFxResourceId id, GFxFontData* font)
-{
-    GFxResourceData resource(&DAT_00C17D28, font);
-    GFxResourceHandle handle = AddDataResource(id, resource);
+GFxResourceHandle GFxLoadProcess::AddFontDataResource(GFxResourceId id,
+                                                      GFxFontData *font) {
+  GFxResourceData resource(&DAT_00C17D28, font);
+  GFxResourceHandle handle = AddDataResource(id, resource);
 
-    GFxFontDataUseNode* node = pLoadData->AllocMovieDefClass<GFxFontDataUseNode>();
-    if (node)
-    {
-        GFxMovieDataDef::DefBindingData& binding = pLoadData->BindData;
-        node->Id = id;
-        node->pFontData = font;
-        node->BindIndex = handle.GetBindIndex();
-        if (!pFontData)
-            pFontData = node;
-        if (binding.pFonts)
-            binding.pFontsLast->pNext = node;
-        else
-            binding.pFonts = node;
-        binding.pFontsLast = node;
-        ++FontDataCount;
-    }
-    return handle;
+  GFxFontDataUseNode *node =
+      pLoadData->AllocMovieDefClass<GFxFontDataUseNode>();
+  if (node) {
+    GFxMovieDataDef::DefBindingData &binding = pLoadData->BindData;
+    node->Id = id;
+    node->pFontData = font;
+    node->BindIndex = handle.GetBindIndex();
+    if (!pFontData)
+      pFontData = node;
+    if (binding.pFonts)
+      binding.pFontsLast->pNext = node;
+    else
+      binding.pFonts = node;
+    binding.pFontsLast = node;
+    ++FontDataCount;
+  }
+  return handle;
 }
 
 // FUNCTION: 0x0091ECC0
-void GFxLoadProcess::AddImportData(GFxImportData* data)
-{
-    data->ImportIndex = ImportIndex++;
-    if (!pImportData)
-        pImportData = data;
-    GFxMovieDataDef::DefBindingData& binding = pLoadData->BindData;
-    if (!binding.pImports)
-        binding.pImports = data;
-    else
-        binding.pImportsLast->pNext = data;
-    binding.pImportsLast = data;
-    ++ImportDataCount;
+void GFxLoadProcess::AddImportData(GFxImportData *data) {
+  data->ImportIndex = ImportIndex++;
+  if (!pImportData)
+    pImportData = data;
+  GFxMovieDataDef::DefBindingData &binding = pLoadData->BindData;
+  if (!binding.pImports)
+    binding.pImports = data;
+  else
+    binding.pImportsLast->pNext = data;
+  binding.pImportsLast = data;
+  ++ImportDataCount;
 }
 
 // FUNCTION: 0x0091ED20
-void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
-{
-    GFxImageCreator* pimageCreator = pLoadStates->GetLoadTimeImageCreator(LoadFlags);
-    if (pimageCreator)
-    {
-        GPtr<GImageInfoBase> pimageInfo;
-        GFxImageCreateInfo icreateInfo;
-        icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(),
-            pLoadStates->GetLog(),
-            (GFxJpegSupport*)pLoadStates->unk2C.GetPtr(),
-            (GFxPngSupport*)pLoadStates->unk34.GetPtr());
-        icreateInfo.ThreadedLoading = pLoadStates->IsThreadedLoading();
-        if (pimage)
-            icreateInfo.SetImage(pimage);
+void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage) {
+  GFxImageCreator *pimageCreator =
+      pLoadStates->GetLoadTimeImageCreator(LoadFlags);
+  if (pimageCreator) {
+    GPtr<GImageInfoBase> pimageInfo;
+    GFxImageCreateInfo icreateInfo;
+    icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(),
+                          pLoadStates->GetLog(),
+                          (GFxJpegSupport *)pLoadStates->unk2C.GetPtr(),
+                          (GFxPngSupport *)pLoadStates->unk34.GetPtr());
+    icreateInfo.ThreadedLoading = pLoadStates->IsThreadedLoading();
+    if (pimage)
+      icreateInfo.SetImage(pimage);
 
-        if (pLoadStates->GetBindStates()->pImageCreator)
-            pimageInfo = *(GImageInfoBase*)pLoadStates->GetBindStates()->pImageCreator->CreateImage(*(GUI::ImageCreateInfo*)&icreateInfo);
+    if (pLoadStates->GetBindStates()->pImageCreator)
+      pimageInfo = *(GImageInfoBase *)pLoadStates->GetBindStates()
+                        ->pImageCreator->CreateImage(
+                            *(GUI::ImageCreateInfo *)&icreateInfo);
 
-        GPtr<GFxImageResource> pimageRes = *new GFxImageResource(pimageInfo.GetPtr());
-        AddResource(rid, pimageRes);
-    }
-    else
-    {
-        GFxResourceData resData = GFxImageResourceCreator::CreateImageResourceData(pimage);
-        AddDataResource(rid, resData);
-    }
+    GPtr<GFxImageResource> pimageRes =
+        *new GFxImageResource(pimageInfo.GetPtr());
+    AddResource(rid, pimageRes);
+  } else {
+    GFxResourceData resData =
+        GFxImageResourceCreator::CreateImageResourceData(pimage);
+    AddDataResource(rid, resData);
+  }
 }
 
 // FUNCTION: 0x0091EE90
-GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef* movie, GFxLoadStates* states, UInt loadFlags)
-    : GFxLoaderTask(states, Id_MovieDataLoad)
-{
-    ParseFlags = states->pParseControl ? states->pParseControl->GetParseFlags() : 0;
-    pLoadData = movie->pData;
-    LoadFlags = loadFlags;
-    pDataDef_Unsafe = movie;
-    pTimelineDef = 0;
-    pJpegIn = 0;
-    LoadState = LS_LoadingRoot;
-    FrameTags[LS_LoadingRoot].set_size_policy(GTL::garray<GASExecuteTag*>::Buffer_NoClear);
-    FrameTags[LS_LoadingSprite].set_size_policy(GTL::garray<GASExecuteTag*>::Buffer_NoClear);
-    InitActionTags.set_size_policy(GTL::garray<GASExecuteTag*>::Buffer_NoClear);
-    ImportIndex = 0;
-    ImportDataCount = 0;
-    ResourceDataCount = 0;
-    FontDataCount = 0;
-    pImportDataLast = 0;
-    pImportData = 0;
-    pResourceDataLast = 0;
-    pResourceData = 0;
-    pFontDataLast = 0;
-    pFontData = 0;
-    pAltStream = 0;
+GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef *movie, GFxLoadStates *states,
+                               UInt loadFlags)
+    : GFxLoaderTask(states, Id_MovieDataLoad) {
+  ParseFlags =
+      states->pParseControl ? states->pParseControl->GetParseFlags() : 0;
+  pLoadData = movie->pData;
+  LoadFlags = loadFlags;
+  pDataDef_Unsafe = movie;
+  pTimelineDef = 0;
+  pJpegIn = 0;
+  LoadState = LS_LoadingRoot;
+  FrameTags[LS_LoadingRoot].set_size_policy(
+      GTL::garray<GASExecuteTag *>::Buffer_NoClear);
+  FrameTags[LS_LoadingSprite].set_size_policy(
+      GTL::garray<GASExecuteTag *>::Buffer_NoClear);
+  InitActionTags.set_size_policy(GTL::garray<GASExecuteTag *>::Buffer_NoClear);
+  ImportIndex = 0;
+  ImportDataCount = 0;
+  ResourceDataCount = 0;
+  FontDataCount = 0;
+  pImportDataLast = 0;
+  pImportData = 0;
+  pResourceDataLast = 0;
+  pResourceData = 0;
+  pFontDataLast = 0;
+  pFontData = 0;
+  pAltStream = 0;
 }
 
 // FUNCTION: 0x0091EFF0 [thunk]:GFxLoadProcess::`vector deleting destructor'
@@ -233,10 +228,8 @@ GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef* movie, GFxLoadStates* states, UI
 // FUNCTION: 0x0091F010 GFxLoadProcess::OnAbandon
 
 // FUNCTION: 0x0091F050
-GFxLoadProcess::~GFxLoadProcess()
-{
-    delete pJpegIn;
-}
+GFxLoadProcess::~GFxLoadProcess() { delete pJpegIn; }
 
 // FUNCTION: 0x009CE190 GFxLoadProcess::ReadU16
-extern UInt16 (GFxLoadProcess::*const ReadSwfUInt16)() = &GFxLoadProcess::ReadU16;
+extern UInt16 (GFxLoadProcess::*const ReadSwfUInt16)() =
+    &GFxLoadProcess::ReadU16;

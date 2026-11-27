@@ -1,120 +1,182 @@
 #include <string.h>
 #include <stdarg.h>
 
-void FUN_009105B0(int logger, const char* message);
+void FUN_009105B0(int logger, const char *message);
 
-namespace GMemory { void* __stdcall Alloc(unsigned int size); }
-struct Holder { int pad[12]; float* unk30; void FUN_009100F0(float* p); };
+namespace GMemory {
+void *__stdcall Alloc(unsigned int size);
+}
+struct Holder {
+  int pad[12];
+  float *unk30;
+  void FUN_009100F0(float *p);
+};
 
-// Copies rectangle origin and computes its dimensions, allocating storage if needed.
+// Copies rectangle origin and computes its dimensions, allocating storage if
+// needed.
 
-struct Buffer { char pad0[0x15]; unsigned char flag; char pad16[0x12]; int cursor; int end; char pad30[4]; unsigned char* data; void FUN_00915C40(int n); };
-struct Reader { char pad0[0x30]; Buffer embedded; char pad310[0x310 - 0x30 - sizeof(Buffer)]; Buffer* current; unsigned int FUN_009101C0(); };
+struct Buffer {
+  char pad0[0x15];
+  unsigned char flag;
+  char pad16[0x12];
+  int cursor;
+  int end;
+  char pad30[4];
+  unsigned char *data;
+  void FUN_00915C40(int n);
+};
+struct Reader {
+  char pad0[0x30];
+  Buffer embedded;
+  char pad310[0x310 - 0x30 - sizeof(Buffer)];
+  Buffer *current;
+  unsigned int FUN_009101C0();
+};
 // Reads four bytes from the active stream in little-endian order.
 
-namespace GMemory { void __stdcall Free(void*); }
-void* __fastcall FUN_009169A0(void*);
+namespace GMemory {
+void __stdcall Free(void *);
+}
+void *__fastcall FUN_009169A0(void *);
 // Obtains a buffer, forwards it to one of two receivers, and frees it.
 
-namespace GMemory { void* __stdcall Alloc(unsigned); void* __stdcall Realloc(void*, unsigned); void __stdcall Free(void*); }
+namespace GMemory {
+void *__stdcall Alloc(unsigned);
+void *__stdcall Realloc(void *, unsigned);
+void __stdcall Free(void *);
+} // namespace GMemory
 
 // Resizes the buffer according to its encoded capacity flags.
 
 struct Logger {
-    virtual void vf0();
-    virtual void Log(int level, int msg, void* args);
+  virtual void vf0();
+  virtual void Log(int level, int msg, void *args);
 };
 struct Stub {
-    Logger* GetDword_0x4();
-    bool FUN_00915af0();
+  Logger *GetDword_0x4();
+  bool FUN_00915af0();
 };
 
-// Logs a message through the logger of the object if enabled (varargs forwarded).
+// Logs a message through the logger of the object if enabled (varargs
+// forwarded).
 
 // Dispatches message 0x10 to the listener reached through the adjusted object.
 struct Listener {
-    virtual void vf0();
-    virtual void OnMessage(int msg, int arg, void* args);
+  virtual void vf0();
+  virtual void OnMessage(int msg, int arg, void *args);
 };
-struct Inner { char pad[0x14]; Listener* listener; };
-struct Outer { char pad[0x18]; Inner* inner; };
+struct Inner {
+  char pad[0x14];
+  Listener *listener;
+};
+struct Outer {
+  char pad[0x18];
+  Inner *inner;
+};
 
-struct Resource { virtual void unused(); virtual int load(int); };
-struct Context { char pad[0x2c]; Resource* resource; };
-struct Stream { char pad[0x10]; int value; };
-struct State { char pad0[0x18]; Context* context; char log[0x14]; Stream stream; char pad44[0x270]; int result; char pad2b8[0x58]; Stream* streamPtr; };
-struct Input { int pad[2]; int count; };
-void FUN_00910580(char*, const char*, ...);
-void __fastcall FUN_00915D30(Stream*);
+struct Resource {
+  virtual void unused();
+  virtual int load(int);
+};
+struct Context {
+  char pad[0x2c];
+  Resource *resource;
+};
+struct Stream {
+  char pad[0x10];
+  int value;
+};
+struct State {
+  char pad0[0x18];
+  Context *context;
+  char log[0x14];
+  Stream stream;
+  char pad44[0x270];
+  int result;
+  char pad2b8[0x58];
+  Stream *streamPtr;
+};
+struct Input {
+  int pad[2];
+  int count;
+};
+void FUN_00910580(char *, const char *, ...);
+void __fastcall FUN_00915D30(Stream *);
 // Loads JPEG data through the installed JPEG system when input is present.
 
 __forceinline bool High(unsigned mode) { return (mode >> 1) & 1; }
-namespace GMemory { void __stdcall Free(void*); }
-void __fastcall FUN_009104C0(void**, void*, unsigned);
+namespace GMemory {
+void __stdcall Free(void *);
+}
+void __fastcall FUN_009104C0(void **, void *, unsigned);
 // Updates the element count and adjusts or releases the allocation.
 
 struct Sink {
-    virtual void vf0();
-    virtual void vfv(int a, int b, va_list args);
+  virtual void vf0();
+  virtual void vfv(int a, int b, va_list args);
 };
 
-// Forwards a printf-style call (a, b, ...) to virtual slot 1 with the variadic arguments as a va_list.
+// Forwards a printf-style call (a, b, ...) to virtual slot 1 with the variadic
+// arguments as a va_list.
 
 // From src/ThirdParty_Scaleform/0x009100F0_FUN_009100F0.cpp
 // FUNCTION: 0x009100F0
-void Holder::FUN_009100F0(float* p) {
-    if (!unk30) unk30 = (float*)GMemory::Alloc(0x10);
-    float* dst = unk30;
-    dst[0] = p[0];
-    dst[1] = p[1];
-    dst[2] = p[2] - p[0];
-    dst[3] = p[3] - p[1];
+void Holder::FUN_009100F0(float *p) {
+  if (!unk30)
+    unk30 = (float *)GMemory::Alloc(0x10);
+  float *dst = unk30;
+  dst[0] = p[0];
+  dst[1] = p[1];
+  dst[2] = p[2] - p[0];
+  dst[3] = p[3] - p[1];
 }
 
 // From src/ThirdParty_Scaleform/0x009104C0_FUN_009104C0.cpp
 // FUNCTION: 0x009104C0
-void __fastcall FUN_009104C0(void** self, void*, unsigned size) {
-    unsigned v = ((unsigned*)self)[2];
-    unsigned flags = v >> 30;
-    if (!flags || (!((unsigned char)(flags >> 1) & 1) || size >= (v & 0x3fffffff)) && (!(flags & 1) || size)) {
-        ((unsigned*)self)[2] = (v & 0xc0000000) | size;
-        void* p = self[0];
-        if (!size) {
-            if (p) GMemory::Free(p);
-            self[0] = 0;
-        } else if (p) {
-            self[0] = GMemory::Realloc(p, size);
-        } else {
-            self[0] = GMemory::Alloc(size);
-            memset(self[0], 0, size);
-        }
+void __fastcall FUN_009104C0(void **self, void *, unsigned size) {
+  unsigned v = ((unsigned *)self)[2];
+  unsigned flags = v >> 30;
+  if (!flags ||
+      (!((unsigned char)(flags >> 1) & 1) || size >= (v & 0x3fffffff)) &&
+          (!(flags & 1) || size)) {
+    ((unsigned *)self)[2] = (v & 0xc0000000) | size;
+    void *p = self[0];
+    if (!size) {
+      if (p)
+        GMemory::Free(p);
+      self[0] = 0;
+    } else if (p) {
+      self[0] = GMemory::Realloc(p, size);
+    } else {
+      self[0] = GMemory::Alloc(size);
+      memset(self[0], 0, size);
     }
+  }
 }
 
 // From src/ThirdParty_Scaleform/0x00911590_FUN_00911590.cpp
 // FUNCTION: 0x00911590
-void __fastcall FUN_00911590(void** self, void*, unsigned count)
-{
-    unsigned flags = (unsigned)self[2];
-    unsigned capacity = flags & 0x3fffffff;
-    self[1] = (void*)count;
-    if (!count) {
-        unsigned mode = flags >> 30;
-        if (!mode || (!High(mode) || capacity <= 0) && !(mode & 1)) {
-            self[2] = (void*)(flags & 0xc0000000);
-            if (self[0]) GMemory::Free(self[0]);
-            self[0] = 0;
-        }
-    } else if (count > capacity || count <= (capacity >>= 1)) {
-        FUN_009104C0(self, (void*)capacity, count + (count >> 2));
+void __fastcall FUN_00911590(void **self, void *, unsigned count) {
+  unsigned flags = (unsigned)self[2];
+  unsigned capacity = flags & 0x3fffffff;
+  self[1] = (void *)count;
+  if (!count) {
+    unsigned mode = flags >> 30;
+    if (!mode || (!High(mode) || capacity <= 0) && !(mode & 1)) {
+      self[2] = (void *)(flags & 0xc0000000);
+      if (self[0])
+        GMemory::Free(self[0]);
+      self[0] = 0;
     }
+  } else if (count > capacity || count <= (capacity >>= 1)) {
+    FUN_009104C0(self, (void *)capacity, count + (count >> 2));
+  }
 }
 
 // From src/ThirdParty_Scaleform/0x009131F0_FUN_009131F0.cpp
 // FUNCTION: 0x009131F0
-void FUN_009131F0(Sink* s, int a, int b, ...)
-{
-    va_list args;
-    va_start(args, b);
-    s->vfv(a, b, args);
+void FUN_009131F0(Sink *s, int a, int b, ...) {
+  va_list args;
+  va_start(args, b);
+  s->vfv(a, b, args);
 }

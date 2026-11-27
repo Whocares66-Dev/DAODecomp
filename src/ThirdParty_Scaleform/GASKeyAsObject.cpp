@@ -5,124 +5,126 @@
 #include "gfx/GASKeyAsObject.h"
 
 // FUNCTION: 0x00934320
-void GASKeyAsObject::KeyIsDown(const GASFnCall& fnArg)
-{
-    if (fnArg.NArgs < 1)
-    {
-        fnArg.Env->LogScriptError("Error: KeyIsDown needs one Argument (the key code)\n");
-        return;
-    }
+void GASKeyAsObject::KeyIsDown(const GASFnCall &fnArg) {
+  if (fnArg.NArgs < 1) {
+    fnArg.Env->LogScriptError(
+        "Error: KeyIsDown needs one Argument (the key code)\n");
+    return;
+  }
 
-    int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
+  int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
 
-    GASKeyAsObject* koVar = (GASKeyAsObject*)fnArg.ThisPtr;
-    GASSERT(koVar);
+  GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+  GASSERT(koVar);
 
-    fnArg.Result->SetBool(koVar->IsKeyDown(codeVar));
+  fnArg.Result->SetBool(koVar->IsKeyDown(codeVar));
 }
 
 // FUNCTION: 0x00934380
-void GASKeyAsObject::KeyIsToggled(const GASFnCall& fnArg)
-{
-    if (fnArg.NArgs < 1)
-    {
-        fnArg.Env->LogScriptError("Error: KeyIsToggled needs one Argument (the key code)\n");
-        return;
-    }
+void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg) {
+  if (fnArg.NArgs < 1) {
+    fnArg.Env->LogScriptError(
+        "Error: KeyIsToggled needs one Argument (the key code)\n");
+    return;
+  }
 
-    int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
+  int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
 
-    GASKeyAsObject* koVar = (GASKeyAsObject*)fnArg.ThisPtr;
-    GASSERT(koVar);
+  GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+  GASSERT(koVar);
 
-    fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
+  fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
 }
 
 // FUNCTION: 0x00937BC0
-void GASKeyAsObject::AddListener(GRefCountBaseImpl* ref, GASObjectInterface* listener)
-{
-    CleanupListeners();
-    for (UPInt i = 0, count = Listeners.size(); i < count; ++i)
-    {
-        if (Listeners[i] == listener)
-            return;
-    }
-    Listeners.push_back(listener);
-    ListenerWeakRefs.push_back(ref);
+void GASKeyAsObject::AddListener(GRefCountBaseImpl *ref,
+                                 GASObjectInterface *listener) {
+  CleanupListeners();
+  for (UPInt i = 0, count = Listeners.size(); i < count; ++i) {
+    if (Listeners[i] == listener)
+      return;
+  }
+  Listeners.push_back(listener);
+  ListenerWeakRefs.push_back(ref);
 }
 
 // FUNCTION: 0x00938AC0
-void GASKeyAsObject::NotifyListeners(GASStringContext* scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg, int eventIdArg)
-{
-    LastKeyCode = codeArg;
-    LastAsciiCode = asciiArg;
-    LastWcharCode = wcharCodeArg;
+void GASKeyAsObject::NotifyListeners(GASStringContext *scArg, int codeArg,
+                                     UByte asciiArg, UInt32 wcharCodeArg,
+                                     int eventIdArg) {
+  LastKeyCode = codeArg;
+  LastAsciiCode = asciiArg;
+  LastWcharCode = wcharCodeArg;
 
-    if (Listeners.size() > 0)
-    {
-        GTL::garray<GWeakPtr<GRefCountBaseImpl> > listenerWeakRefsVar = ListenerWeakRefs;
-        GTL::garray<GASObjectInterface*> listenersVar = Listeners;
+  if (Listeners.size() > 0) {
+    GTL::garray<GWeakPtr<GRefCountBaseImpl> > listenerWeakRefsVar =
+        ListenerWeakRefs;
+    GTL::garray<GASObjectInterface *> listenersVar = Listeners;
 
-        UPInt iVar;
-        UPInt nVar = listenersVar.size();
-        for (iVar = 0; iVar < nVar; iVar++)
-        {
-            GPtr<GRefCountBaseImpl> listernerRefVar = listenerWeakRefsVar[iVar];
+    UPInt iVar;
+    UPInt nVar = listenersVar.size();
+    for (iVar = 0; iVar < nVar; iVar++) {
+      GPtr<GRefCountBaseImpl> listernerRefVar = listenerWeakRefsVar[iVar];
 
-            if (listernerRefVar)
-            {
-                GASValue methodVar;
-                GASObjectInterface* listenerVar = listenersVar[iVar];
-                GASStringContext* sctempVar = scArg;
-                if (listenerVar->IsASCharacter())
-                    sctempVar = listenerVar->ToASCharacter()->GetASEnvironment()->GetSC();
+      if (listernerRefVar) {
+        GASValue methodVar;
+        GASObjectInterface *listenerVar = listenersVar[iVar];
+        GASStringContext *sctempVar = scArg;
+        if (listenerVar->IsASCharacter())
+          sctempVar = listenerVar->ToASCharacter()->GetASEnvironment()->GetSC();
 
-                if (listenerVar &&
-                    listenerVar->GetMemberRaw(sctempVar, GFxEventId(UByte(eventIdArg)).GetFunctionName(sctempVar), &methodVar))
-                {
-                    GAS_Invoke(methodVar, NULL, listenerVar, NULL, 0, 0, NULL);
-                }
-            }
+        if (listenerVar &&
+            listenerVar->GetMemberRaw(
+                sctempVar,
+                GFxEventId(UByte(eventIdArg)).GetFunctionName(sctempVar),
+                &methodVar)) {
+          GAS_Invoke(methodVar, NULL, listenerVar, NULL, 0, 0, NULL);
         }
+      }
     }
+  }
 }
 
 // FUNCTION: 0x0093A060
-GASObject* GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot* rootArg)
-{
+GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg,
+                                              GFxMovieRoot *rootArg) {
 
-    GPtr<GFxKeyboardState> keyboardVar = rootArg->pKeyboardState;
-    GASKeyAsObject* keyObjVar = new GASKeyAsObject (keyboardVar);
+  GPtr<GFxKeyboardState> keyboardVar = rootArg->pKeyboardState;
+  GASKeyAsObject *keyObjVar = new GASKeyAsObject(keyboardVar);
 
-#define KEY_CONST(kname, key) keyObjVar->SetConstMemberRaw(scArg, #kname, GFxKey::key)
-    KEY_CONST(BACKSPACE, Backspace);
-    KEY_CONST(CAPSLOCK, CapsLock);
-    KEY_CONST(CONTROL, Control);
-    KEY_CONST(DELETEKEY, Delete);
-    KEY_CONST(DOWN, Down);
-    KEY_CONST(END, End);
-    KEY_CONST(ENTER, Return);
-    KEY_CONST(ESCAPE, Escape);
-    KEY_CONST(HOME, Home);
-    KEY_CONST(INSERT, Insert);
-    KEY_CONST(LEFT, Left);
-    KEY_CONST(PGDN, PageDown);
-    KEY_CONST(PGUP, PageUp);
-    KEY_CONST(RIGHT, Right);
-    KEY_CONST(SHIFT, Shift);
-    KEY_CONST(SPACE, Space);
-    KEY_CONST(TAB, Tab);
-    KEY_CONST(UP, Up);
+#define KEY_CONST(kname, key)                                                  \
+  keyObjVar->SetConstMemberRaw(scArg, #kname, GFxKey::key)
+  KEY_CONST(BACKSPACE, Backspace);
+  KEY_CONST(CAPSLOCK, CapsLock);
+  KEY_CONST(CONTROL, Control);
+  KEY_CONST(DELETEKEY, Delete);
+  KEY_CONST(DOWN, Down);
+  KEY_CONST(END, End);
+  KEY_CONST(ENTER, Return);
+  KEY_CONST(ESCAPE, Escape);
+  KEY_CONST(HOME, Home);
+  KEY_CONST(INSERT, Insert);
+  KEY_CONST(LEFT, Left);
+  KEY_CONST(PGDN, PageDown);
+  KEY_CONST(PGUP, PageUp);
+  KEY_CONST(RIGHT, Right);
+  KEY_CONST(SHIFT, Shift);
+  KEY_CONST(SPACE, Space);
+  KEY_CONST(TAB, Tab);
+  KEY_CONST(UP, Up);
 #undef KEY_CONST
 
-    keyObjVar->SetConstMemberRaw(scArg, "addListener", &GASKeyAsObject::KeyAddListener);
-    keyObjVar->SetConstMemberRaw(scArg, "getAscii", &GASKeyAsObject::KeyGetAscii);
-    keyObjVar->SetConstMemberRaw(scArg, "getCode", &GASKeyAsObject::KeyGetCode);
-    keyObjVar->SetConstMemberRaw(scArg, "isDown", &GASKeyAsObject::KeyIsDown);
-    keyObjVar->SetConstMemberRaw(scArg, "isToggled", &GASKeyAsObject::KeyIsToggled);
-    keyObjVar->SetConstMemberRaw(scArg, "removeListener", &GASKeyAsObject::KeyRemoveListener);
+  keyObjVar->SetConstMemberRaw(scArg, "addListener",
+                               &GASKeyAsObject::KeyAddListener);
+  keyObjVar->SetConstMemberRaw(scArg, "getAscii", &GASKeyAsObject::KeyGetAscii);
+  keyObjVar->SetConstMemberRaw(scArg, "getCode", &GASKeyAsObject::KeyGetCode);
+  keyObjVar->SetConstMemberRaw(scArg, "isDown", &GASKeyAsObject::KeyIsDown);
+  keyObjVar->SetConstMemberRaw(scArg, "isToggled",
+                               &GASKeyAsObject::KeyIsToggled);
+  keyObjVar->SetConstMemberRaw(scArg, "removeListener",
+                               &GASKeyAsObject::KeyRemoveListener);
 
-    keyboardVar->AddListener (keyObjVar->GetDelegateListener());
+  keyboardVar->AddListener(keyObjVar->GetDelegateListener());
 
-    return keyObjVar;
+  return keyObjVar;
 }

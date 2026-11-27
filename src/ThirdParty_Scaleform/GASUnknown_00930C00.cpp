@@ -2,15 +2,12 @@
 #include "gfx/GASUnknown_00930C00.h"
 
 // FUNCTION: 0x00930C00
-GASUnknown_00930C00::GASUnknown_00930C00(GASEnvironment* env, GFxActionLogger* logger)
-    : pEnv(env), pOldLogger(env->GetASLogger())
-{
-    env->SetASLogger(logger);
+GASUnknown_00930C00::GASUnknown_00930C00(GASEnvironment *env,
+                                         GFxActionLogger *logger)
+    : pEnv(env), pOldLogger(env->GetASLogger()) {
+  env->SetASLogger(logger);
 }
 
 // Restores the saved ActionScript logger on the environment.
 // FUNCTION: 0x00930C20
-GASUnknown_00930C00::~GASUnknown_00930C00()
-{
-    pEnv->SetASLogger(pOldLogger);
-}
+GASUnknown_00930C00::~GASUnknown_00930C00() { pEnv->SetASLogger(pOldLogger); }

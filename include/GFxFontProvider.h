@@ -5,13 +5,10 @@
 
 class GFxFont;
 
-class GFxFontProvider : public GFxState
-{
-    public:
-    GFxFontProvider() : GFxState(State_FontProvider) {}
-    virtual ~GFxFontProvider() {}
+class GFxFontProvider : public GFxState {
+public:
+  GFxFontProvider() : GFxState(State_FontProvider) {}
+  virtual ~GFxFontProvider() {}
 
-    virtual GFxFont* CreateFont(const char* name, UInt fontFlags) = 0;
-
+  virtual GFxFont *CreateFont(const char *name, UInt fontFlags) = 0;
 };
-

@@ -13,35 +13,46 @@ namespace EC {
 namespace Cutscene {
 class CurveListReader : public Gff4::ListReader {
 public:
-    CurveListReader() { elements = 0; unk4 = 0; unk8 = 0; unkC = 0; }
-    using Gff4::ListReader::operator=;
-    using Gff4::ListReader::GetStructElement;
-    // a list and at least one element, tested in place on the reader (ActionSound::Update 0x007D3149: add eax,4)
-    __forceinline bool HasKeys() const { return elements && *elements > 0; }
-    __forceinline Gff4::StructReader* GetStructElement(void* out, unsigned int index) {
-        typedef Gff4::StructReader* (Gff4::ListReader::*OutputMethod)(void*, unsigned int);
-        return (this->*reinterpret_cast<OutputMethod>(&Gff4::ListReader::GetStructElement))(out, index);
-    }
+  CurveListReader() {
+    elements = 0;
+    unk4 = 0;
+    unk8 = 0;
+    unkC = 0;
+  }
+  using Gff4::ListReader::operator=;
+  using Gff4::ListReader::GetStructElement;
+  // a list and at least one element, tested in place on the reader
+  // (ActionSound::Update 0x007D3149: add eax,4)
+  __forceinline bool HasKeys() const { return elements && *elements > 0; }
+  __forceinline Gff4::StructReader *GetStructElement(void *out,
+                                                     unsigned int index) {
+    typedef Gff4::StructReader *(Gff4::ListReader::*OutputMethod)(void *,
+                                                                  unsigned int);
+    return (this->*reinterpret_cast<OutputMethod>(
+                       &Gff4::ListReader::GetStructElement))(out, index);
+  }
 };
 class Curve {
 public:
-    int GetVertexCount();
-    float GetVertexTime(unsigned int index);
-    float GetVertexValue(unsigned int index);
-    Curve(void* gff4Struct);
-    float ValueAt(float time);
-    float SlopeAt(float t);
-    // inline where the exe tests the vertex list in place (ActionSound::Update 0x007DA4D7): a list and at least one key
-    __forceinline bool HasVertices() const { return vertices.HasKeys(); }
+  int GetVertexCount();
+  float GetVertexTime(unsigned int index);
+  float GetVertexValue(unsigned int index);
+  Curve(void *gff4Struct);
+  float ValueAt(float time);
+  float SlopeAt(float t);
+  // inline where the exe tests the vertex list in place (ActionSound::Update
+  // 0x007DA4D7): a list and at least one key
+  __forceinline bool HasVertices() const { return vertices.HasKeys(); }
+
 private:
-    float baseValue;                 // 0x00
-    CurveListReader vertices;        // 0x04
-    CurveListReader transitions;     // 0x14
-    unsigned char unk24;             // 0x24
-    float unk28;                     // 0x28; sizeof(Curve) == 0x2C
+  float baseValue;             // 0x00
+  CurveListReader vertices;    // 0x04
+  CurveListReader transitions; // 0x14
+  unsigned char unk24;         // 0x24
+  float unk28;                 // 0x28; sizeof(Curve) == 0x2C
 };
-}
-}
+} // namespace Cutscene
+} // namespace EC
 
 #pragma pop_macro("StructReader")
 #pragma pop_macro("ListReader")

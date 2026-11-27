@@ -1,84 +1,90 @@
 #pragma once
-// OC3Ent::Face::FxArray<T>: FaceFX's growable array, 12 bytes whatever T is, no virtuals. Proven by the exe:
-//   +0 data pointer, +4 capacity (in elements), +8 count: the push_back at 0x00A0E430 (FxArray<4-byte element>)
-//   tests count (+8) against capacity (+4), grows to max(1, 2*capacity) elements by FxAlloc (0x00A08AC0), copies the
-//   old elements, frees the old block with FxFree(data, capacity * sizeof(T)) (0x00A085C0); the destructor
-//   0x00A157E0 frees (data, capacity) and zeroes all three words.
-// Instantiations seen in the exe (element stride, from the destroy loops): 1 (the byte arrays inside FxString),
-//   4 (pointers, FxName, dwords), 8 (name + float pair), 12 (FxString, 12-byte records), 0x14, 0x20 (FxAnimCurve),
-//   0x24 (FxFaceGraphNodeLink), 0x30 (FxBone), 0x54 (FxAnim), 0x20 (FxFaceGraphNodeUserProperty).
+// OC3Ent::Face::FxArray<T>: FaceFX's growable array, 12 bytes whatever T is, no
+// virtuals. Proven by the exe:
+//   +0 data pointer, +4 capacity (in elements), +8 count: the push_back at
+//   0x00A0E430 (FxArray<4-byte element>) tests count (+8) against capacity
+//   (+4), grows to max(1, 2*capacity) elements by FxAlloc (0x00A08AC0), copies
+//   the old elements, frees the old block with FxFree(data, capacity *
+//   sizeof(T)) (0x00A085C0); the destructor 0x00A157E0 frees (data, capacity)
+//   and zeroes all three words.
+// Instantiations seen in the exe (element stride, from the destroy loops): 1
+// (the byte arrays inside FxString),
+//   4 (pointers, FxName, dwords), 8 (name + float pair), 12 (FxString, 12-byte
+//   records), 0x14, 0x20 (FxAnimCurve), 0x24 (FxFaceGraphNodeLink), 0x30
+//   (FxBone), 0x54 (FxAnim), 0x20 (FxFaceGraphNodeUserProperty).
 namespace OC3Ent {
 namespace Face {
 class FxArchive;
-void* __cdecl FxAlloc(unsigned int);
-void __cdecl FxFree(void*, unsigned int);
+void *__cdecl FxAlloc(unsigned int);
+void __cdecl FxFree(void *, unsigned int);
 class FxString;
-template<class T> class FxArray {
+template <class T> class FxArray {
 public:
-    // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
-    FxArray() : data(0), capacity(0), count(0) {}
-    // Inlined: zeroed, then the requested size reserved; a constant 0 allocates nothing but leaves the exception
-    // frame the allocation needed (FxAnimGroup::FxAnimGroup 0x00A0CC80).
-    explicit FxArray(unsigned int reserve) : data(0), capacity(0), count(0) {
-        if (reserve)
-            Reserve(reserve);
-    }
-    __forceinline FxArray(T* storage, unsigned int reserved, unsigned int length)
-        : data(storage), capacity(reserved), count(length) {}
-    void Reserve(unsigned int count);
-    void Clear();
-    void PushBack(const T& value);
-    int FindText(FxString& value);  // FxArray<FxArchive::NameEntry> 0x00A0E9D0
-    FxArray& operator=(const FxArray& other);  // FxArray<FxAnim> 0x00A0D770
-    FxArray(const FxArray& other);  // FxArray<FxAnim> 0x00A0D6C0
-    ~FxArray();  // 0x00A157E0 (one instantiation; the others are separate copies; FxArray<FxAnimGroup> 0x00A0A240)
-    void Remove(unsigned int index);  // FxArray<FxAnimGroup> 0x00A0A120
-    FxArchive& Serialize(FxArchive& arc);  // FxArray<FxAnimGroup> 0x00A0A390
+  // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
+  FxArray() : data(0), capacity(0), count(0) {}
+  // Inlined: zeroed, then the requested size reserved; a constant 0 allocates
+  // nothing but leaves the exception frame the allocation needed
+  // (FxAnimGroup::FxAnimGroup 0x00A0CC80).
+  explicit FxArray(unsigned int reserve) : data(0), capacity(0), count(0) {
+    if (reserve)
+      Reserve(reserve);
+  }
+  __forceinline FxArray(T *storage, unsigned int reserved, unsigned int length)
+      : data(storage), capacity(reserved), count(length) {}
+  void Reserve(unsigned int count);
+  void Clear();
+  void PushBack(const T &value);
+  int FindText(FxString &value); // FxArray<FxArchive::NameEntry> 0x00A0E9D0
+  FxArray &operator=(const FxArray &other); // FxArray<FxAnim> 0x00A0D770
+  FxArray(const FxArray &other);            // FxArray<FxAnim> 0x00A0D6C0
+  ~FxArray(); // 0x00A157E0 (one instantiation; the others are separate copies;
+              // FxArray<FxAnimGroup> 0x00A0A240)
+  void Remove(unsigned int index);      // FxArray<FxAnimGroup> 0x00A0A120
+  FxArchive &Serialize(FxArchive &arc); // FxArray<FxAnimGroup> 0x00A0A390
 
-    T* data;               // +0x0
-    unsigned int capacity; // +0x4 elements allocated
-    unsigned int count;    // +0x8 elements in use
+  T *data;               // +0x0
+  unsigned int capacity; // +0x4 elements allocated
+  unsigned int count;    // +0x8 elements in use
 };
 
-
-template<class T>
-__forceinline void FxPushBackPointer(FxArray<T*>& array, T* const& value)
-{
-    if (array.count >= array.capacity) {
-        T** storage;
-        unsigned capacity;
-        if (array.capacity == 0)
-            capacity = 1;
-        else {
-            capacity = array.capacity * 2;
-            if (!capacity) {
-                storage = 0;
-                goto copyElements;
-            }
-        }
-        storage = static_cast<T**>(FxAlloc(capacity * sizeof(T*)));
-    copyElements:
-        unsigned count = 0;
-        for (; count < array.count; ++count) {
-            T** destination = reinterpret_cast<T**>(reinterpret_cast<char*>(storage) + count * sizeof(T*));
-            if (destination)
-                *destination = array.data[count];
-        }
-        T** destination = storage + count;
-        if (destination)
-            *destination = value;
-        T** oldData = array.data;
-        array.data = storage;
-        unsigned oldCapacity = array.capacity;
-        static_cast<volatile unsigned&>(array.capacity) = capacity;
-        static_cast<volatile unsigned&>(array.count) = count + 1;
-        FxFree(oldData, oldCapacity * sizeof(T*));
-    } else {
-        T** destination = array.data + array.count;
-        if (destination)
-            *destination = value;
-        ++array.count;
+template <class T>
+__forceinline void FxPushBackPointer(FxArray<T *> &array, T *const &value) {
+  if (array.count >= array.capacity) {
+    T **storage;
+    unsigned capacity;
+    if (array.capacity == 0)
+      capacity = 1;
+    else {
+      capacity = array.capacity * 2;
+      if (!capacity) {
+        storage = 0;
+        goto copyElements;
+      }
     }
+    storage = static_cast<T **>(FxAlloc(capacity * sizeof(T *)));
+  copyElements:
+    unsigned count = 0;
+    for (; count < array.count; ++count) {
+      T **destination = reinterpret_cast<T **>(
+          reinterpret_cast<char *>(storage) + count * sizeof(T *));
+      if (destination)
+        *destination = array.data[count];
+    }
+    T **destination = storage + count;
+    if (destination)
+      *destination = value;
+    T **oldData = array.data;
+    array.data = storage;
+    unsigned oldCapacity = array.capacity;
+    static_cast<volatile unsigned &>(array.capacity) = capacity;
+    static_cast<volatile unsigned &>(array.count) = count + 1;
+    FxFree(oldData, oldCapacity * sizeof(T *));
+  } else {
+    T **destination = array.data + array.count;
+    if (destination)
+      *destination = value;
+    ++array.count;
+  }
 }
-}
-}
+} // namespace Face
+} // namespace OC3Ent

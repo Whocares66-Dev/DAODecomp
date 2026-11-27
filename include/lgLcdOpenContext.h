@@ -3,8 +3,8 @@
 #include "lgLcdSoftbuttonsChangedContext.h"
 
 struct lgLcdOpenContext {
-    int connection;
-    int index;
-    lgLcdSoftbuttonsChangedContext onSoftbuttonsChanged;
-    int device;
+  int connection;
+  int index;
+  lgLcdSoftbuttonsChangedContext onSoftbuttonsChanged;
+  int device;
 };

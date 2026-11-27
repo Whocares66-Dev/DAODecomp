@@ -26,386 +26,389 @@
 #include "CExoGFF.h"
 #include "Gff4/Template.h"
 
-__forceinline float Abs(float v)
-{
-    return (float)fabs(v);
-}
+__forceinline float Abs(float v) { return (float)fabs(v); }
 
 // the exe calls these out of line
-namespace std
-{
+namespace std {
 template <> basic_string<wchar_t>::basic_string();
 template <> basic_string<wchar_t>::~basic_string();
-template <> void vector<void*>::_Tidy() throw();
-}
+template <> void vector<void *>::_Tidy() throw();
+} // namespace std
 
-namespace SaveSchema
-{
-void __cdecl AddObjectEventScriptField(void* builder, void* arg);
-void __cdecl AddCommandListAndActionQueueFields(Gff4::Template* builder, void* arg);
-}
+namespace SaveSchema {
+void __cdecl AddObjectEventScriptField(void *builder, void *arg);
+void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder,
+                                                void *arg);
+} // namespace SaveSchema
 
 extern unsigned char DAT_00B593FE;
 
-// The default arguments are distinct temporaries with their own lifetimes (Load 0x0079A1D0).
+// The default arguments are distinct temporaries with their own lifetimes (Load
+// 0x0079A1D0).
 class TriggerDefaultString : public ECBase::ECString {
 public:
-    TriggerDefaultString(const wchar_t* s) : ECBase::ECString(s) {}
+  TriggerDefaultString(const wchar_t *s) : ECBase::ECString(s) {}
 };
 
 class TriggerDefaultResRef : public CResRef {
 public:
-    TriggerDefaultResRef(char* s) : CResRef(s) {}
+  TriggerDefaultResRef(char *s) : CResRef(s) {}
 };
 
-// By-value construction preserves the temporary and its cleanup at the assignment.
-static __forceinline void AssignTemplateName(ECBase::ECString& destination, ECBase::ECString name)
-{
-    destination = name;
+// By-value construction preserves the temporary and its cleanup at the
+// assignment.
+static __forceinline void AssignTemplateName(ECBase::ECString &destination,
+                                             ECBase::ECString name) {
+  destination = name;
 }
 
 // FUNCTION: 0x0067A690
-void* CCTrigger::Create(int type)
-{
-    switch (type) {
-    case 0:
-        return new CCTrigger();
-    case 2:
-        return new CCTriggerTrap();
-    case 1:
-        return new CCTriggerAreaTransition();
-    case 3:
-        return new CCTriggerAudioReverb();
-    case 4:
-        return new CCTriggerAudioVolume();
-    case 5:
-        return new CCTriggerAudioMusicVolume();
-    default:
-        return new CCTrigger();
-    }
+void *CCTrigger::Create(int type) {
+  switch (type) {
+  case 0:
+    return new CCTrigger();
+  case 2:
+    return new CCTriggerTrap();
+  case 1:
+    return new CCTriggerAreaTransition();
+  case 3:
+    return new CCTriggerAudioReverb();
+  case 4:
+    return new CCTriggerAudioVolume();
+  case 5:
+    return new CCTriggerAudioMusicVolume();
+  default:
+    return new CCTrigger();
+  }
 }
 
 // FUNCTION: 0x00798DB0
-void CCTrigger::Update()
-{
-    unsigned __int64 t = Clock::Microseconds();
-    this->objectTimer->Update();
-    this->StepCommands((int)t, (int)(t >> 32));
+void CCTrigger::Update() {
+  unsigned __int64 t = Clock::Microseconds();
+  this->objectTimer->Update();
+  this->StepCommands((int)t, (int)(t >> 32));
 }
 
 // FUNCTION: 0x00799010
-void CCTrigger::GetBoundingBox(float* minX, float* minY, float* maxX, float* maxY)
-{
-    if (this->minX == this->maxX && this->minY == this->maxY) {
-        Vector3f* pVVar1 = this->points;
-        this->minX = pVVar1->x;
-        this->minY = pVVar1->y;
-        this->maxX = pVVar1->x;
-        this->maxY = pVVar1->y;
-        Vector3f* pVVar2;
-        for (int i = 1; i < this->pointCount; ++i) {
-            pVVar2 = pVVar1 + i;
-            if (pVVar2->x < this->minX) {
-                this->minX = pVVar2->x;
-            }
-            if (pVVar2->y < this->minY) {
-                this->minY = pVVar2->y;
-            }
-            if (pVVar2->x > this->maxX) {
-                this->maxX = pVVar2->x;
-            }
-            if (pVVar2->y > this->maxY) {
-                this->maxY = pVVar2->y;
-            }
-        }
+void CCTrigger::GetBoundingBox(float *minX, float *minY, float *maxX,
+                               float *maxY) {
+  if (this->minX == this->maxX && this->minY == this->maxY) {
+    Vector3f *pVVar1 = this->points;
+    this->minX = pVVar1->x;
+    this->minY = pVVar1->y;
+    this->maxX = pVVar1->x;
+    this->maxY = pVVar1->y;
+    Vector3f *pVVar2;
+    for (int i = 1; i < this->pointCount; ++i) {
+      pVVar2 = pVVar1 + i;
+      if (pVVar2->x < this->minX) {
+        this->minX = pVVar2->x;
+      }
+      if (pVVar2->y < this->minY) {
+        this->minY = pVVar2->y;
+      }
+      if (pVVar2->x > this->maxX) {
+        this->maxX = pVVar2->x;
+      }
+      if (pVVar2->y > this->maxY) {
+        this->maxY = pVVar2->y;
+      }
     }
-    *minX = this->minX;
-    *minY = this->minY;
-    *maxX = this->maxX;
-    *maxY = this->maxY;
+  }
+  *minX = this->minX;
+  *minY = this->minY;
+  *maxX = this->maxX;
+  *maxY = this->maxY;
 }
 
 // FUNCTION: 0x00799130
-int CCTrigger::ContainsPoint(const float* point)
-{
-    int crossings = 0;
-    int i = 0;
-    if (outlineCount > 0) {
-        Vector3f* vertices = points;
-        do {
-            unsigned a = outlineIndices[i];
-            unsigned b = outlineIndices[i != outlineCount - 1 ? i + 1 : 0];
-            if (points[b].x != points[a].x) {
-                float slope = (points[b].y - points[a].y) / (points[b].x - points[a].x);
-                float yAt = points[a].y - (points[a].x - point[0]) * slope;
-                float px = point[0];
-                if (yAt > point[1]) {
-                    if (Abs(points[b].y - points[a].y) > Abs(points[b].x - points[a].x)) {
-                        if (points[b].y > points[a].y) {
-                            if (points[a].y <= yAt && points[b].y > yAt)
-                                ++crossings;
-                        } else if (points[a].y > points[b].y) {
-                            if (points[b].y < yAt && points[a].y >= yAt)
-                                ++crossings;
-                        }
-                    } else {
-                        if (points[b].x > points[a].x) {
-                            if (px >= points[a].x && points[b].x > px)
-                                ++crossings;
-                        } else if (points[a].x > points[b].x) {
-                            if (px > points[b].x && points[a].x >= px)
-                                ++crossings;
-                        }
-                    }
-                }
-            }
-            if (points[b].x == point[0] && (points[b].y > point[1] || points[a].y >= point[1]))
+int CCTrigger::ContainsPoint(const float *point) {
+  int crossings = 0;
+  int i = 0;
+  if (outlineCount > 0) {
+    Vector3f *vertices = points;
+    do {
+      unsigned a = outlineIndices[i];
+      unsigned b = outlineIndices[i != outlineCount - 1 ? i + 1 : 0];
+      if (points[b].x != points[a].x) {
+        float slope = (points[b].y - points[a].y) / (points[b].x - points[a].x);
+        float yAt = points[a].y - (points[a].x - point[0]) * slope;
+        float px = point[0];
+        if (yAt > point[1]) {
+          if (Abs(points[b].y - points[a].y) > Abs(points[b].x - points[a].x)) {
+            if (points[b].y > points[a].y) {
+              if (points[a].y <= yAt && points[b].y > yAt)
                 ++crossings;
-            ++i;
-        } while (i < outlineCount);
-    }
-    return crossings % 2 == 1;
+            } else if (points[a].y > points[b].y) {
+              if (points[b].y < yAt && points[a].y >= yAt)
+                ++crossings;
+            }
+          } else {
+            if (points[b].x > points[a].x) {
+              if (px >= points[a].x && points[b].x > px)
+                ++crossings;
+            } else if (points[a].x > points[b].x) {
+              if (px > points[b].x && points[a].x >= px)
+                ++crossings;
+            }
+          }
+        }
+      }
+      if (points[b].x == point[0] &&
+          (points[b].y > point[1] || points[a].y >= point[1]))
+        ++crossings;
+      ++i;
+    } while (i < outlineCount);
+  }
+  return crossings % 2 == 1;
 }
 
 // FUNCTION: 0x00799850
-void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void* otherObject, unsigned char runNow)
-{
-    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
-    bool controlled = false;
-    CCCreature* c = g_clientExoApp->GetCreatureById(b);
-    if (c != 0) {
-        controlled = c->IsControlled();
-    }
-    if (enter) {
-        this->OnEnter(controlled);
-        return;
-    }
-    this->OnExit(controlled);
+void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int a, int b,
+                                      void *otherObject, unsigned char runNow) {
+  CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
+  bool controlled = false;
+  CCCreature *c = g_clientExoApp->GetCreatureById(b);
+  if (c != 0) {
+    controlled = c->IsControlled();
+  }
+  if (enter) {
+    this->OnEnter(controlled);
+    return;
+  }
+  this->OnExit(controlled);
 }
 
 // FUNCTION: 0x00799C80
-int CCTrigger::LoadTemplate(void* templateStruct, bool flag, int unused)
-{
-    unsigned int root;
-    CExoGFF* gff = new CExoGFF(templateStruct, 0x7f0);
-    if (gff->unk5C == 0) {
-        delete gff;
-        ECBase::ECString msg;
-        ECBase::ECString name;
-        ((ResRef*)templateStruct)->ToString(&name);
-        ECBase::ECString::Format(&msg, L"Trigger template %s doesn't exist.\n", name.c_str());
-        return 0;
-    }
-    gff->GetRootStruct(&root);
-    AssignTemplateName(wsA, ECBase::ECString(((ResRef*)templateStruct)->ToCString()));
-    this->ReadFields(gff, &root, flag ? 9u : 1u);
+int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused) {
+  unsigned int root;
+  CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
+  if (gff->unk5C == 0) {
     delete gff;
-    return 1;
+    ECBase::ECString msg;
+    ECBase::ECString name;
+    ((ResRef *)templateStruct)->ToString(&name);
+    ECBase::ECString::Format(&msg, L"Trigger template %s doesn't exist.\n",
+                             name.c_str());
+    return 0;
+  }
+  gff->GetRootStruct(&root);
+  AssignTemplateName(wsA,
+                     ECBase::ECString(((ResRef *)templateStruct)->ToCString()));
+  this->ReadFields(gff, &root, flag ? 9u : 1u);
+  delete gff;
+  return 1;
 }
 
 // FUNCTION: 0x00799E10
-void CCTrigger::SaveToStruct(void* saveStruct)
-{
-    CCObject::SaveToStruct(saveStruct);
-    int value = this->GetTriggerKind();
-    ((Gff4::BlockRef*)saveStruct)->SetInt32(0x3ef0, &value);
-    Gff4::BlockRef blk;
-    ((Gff4::BlockRef*)saveStruct)->GetStructFieldRef(&blk, 0x3ee5);
-    if (blk.block != 0 && this->points != 0) {
-        Math::Vector4f origin;
-        origin.x = this->position.x;
-        origin.y = this->position.y;
-        origin.z = this->position.z;
-        Gff4::BlockRef* ref = &blk;
-        ref->ResizeList(this->pointCount);
-        unsigned int index = 0;
-        if (0 < this->pointCount) {
-            do {
-                Math::Vector4f d;
-                d.v = _mm_sub_ps(*(__m128*)&this->points[index], origin.v);
-                ref->SetListElementVector3(index, &d.x);
-                index = index + 1;
-            } while ((int)index < this->pointCount);
-        }
+void CCTrigger::SaveToStruct(void *saveStruct) {
+  CCObject::SaveToStruct(saveStruct);
+  int value = this->GetTriggerKind();
+  ((Gff4::BlockRef *)saveStruct)->SetInt32(0x3ef0, &value);
+  Gff4::BlockRef blk;
+  ((Gff4::BlockRef *)saveStruct)->GetStructFieldRef(&blk, 0x3ee5);
+  if (blk.block != 0 && this->points != 0) {
+    Math::Vector4f origin;
+    origin.x = this->position.x;
+    origin.y = this->position.y;
+    origin.z = this->position.z;
+    Gff4::BlockRef *ref = &blk;
+    ref->ResizeList(this->pointCount);
+    unsigned int index = 0;
+    if (0 < this->pointCount) {
+      do {
+        Math::Vector4f d;
+        d.v = _mm_sub_ps(*(__m128 *)&this->points[index], origin.v);
+        ref->SetListElementVector3(index, &d.x);
+        index = index + 1;
+      } while ((int)index < this->pointCount);
     }
+  }
 }
 
 // FUNCTION: 0x0079A1D0
-int CCTrigger::Load(void* gff, void* gffStruct, int mode)
-{
-    unsigned int* structHandle = (unsigned int*)gffStruct;
-    ResRef templateRef;
-    int result = 0;
-    this->vf68();
-    if (*(int*)mode != 0) {
-        ((CResRef*)&templateRef)->CopyLowered(CResRef(((Gff4::BlockRef*)mode)->GetStringById(3, TriggerDefaultString(L""))));
-        if (((CResRef*)&templateRef)->IsNotEmpty()) {
-            result = this->LoadTemplate(&templateRef, true, 0);
-        }
-        result |= this->LoadFromStruct((void*)mode);
-    } else if (gff != 0) {
-        int success;
-        ((CResRef*)&templateRef)->CopyLowered((const CResRef&)((CResGFF*)gff)->ReadFieldCResRef(structHandle, (char*)"TemplateResRef", &success, TriggerDefaultResRef("")));
-        if (success != 0) {
-            result = this->LoadTemplate(&templateRef, false, 0);
-        }
-        result |= this->ReadFields((CResGFF*)gff, structHandle, 2);
+int CCTrigger::Load(void *gff, void *gffStruct, int mode) {
+  unsigned int *structHandle = (unsigned int *)gffStruct;
+  ResRef templateRef;
+  int result = 0;
+  this->vf68();
+  if (*(int *)mode != 0) {
+    ((CResRef *)&templateRef)
+        ->CopyLowered(
+            CResRef(((Gff4::BlockRef *)mode)
+                        ->GetStringById(3, TriggerDefaultString(L""))));
+    if (((CResRef *)&templateRef)->IsNotEmpty()) {
+      result = this->LoadTemplate(&templateRef, true, 0);
     }
-    int id = CGameObject_data.Get();
-    g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
-    ECBase::ECString text;
-    ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
-    this->vf70(text.c_str());
-    this->vf64();
-    return result;
+    result |= this->LoadFromStruct((void *)mode);
+  } else if (gff != 0) {
+    int success;
+    ((CResRef *)&templateRef)
+        ->CopyLowered((const CResRef &)((CResGFF *)gff)
+                          ->ReadFieldCResRef(structHandle,
+                                             (char *)"TemplateResRef", &success,
+                                             TriggerDefaultResRef("")));
+    if (success != 0) {
+      result = this->LoadTemplate(&templateRef, false, 0);
+    }
+    result |= this->ReadFields((CResGFF *)gff, structHandle, 2);
+  }
+  int id = CGameObject_data.Get();
+  g_clientExoApp->GetModule()->SetNamedSlot(&this->tagText, id);
+  ECBase::ECString text;
+  ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(),
+                           tagText.c_str());
+  this->vf70(text.c_str());
+  this->vf64();
+  return result;
 }
 
 // FUNCTION: 0x0079A7E0
-int CCTrigger::LoadFromStruct(void* saveStruct)
-{
-    if (*(int*)saveStruct != 0) {
-        this->spawnHandled = 1;
-        CCObject::LoadFromStruct(saveStruct);
-        Gff4::BlockRef local;
-        ((Gff4::BlockRef*)saveStruct)->GetStructFieldRef(&local, 0x3ee5);
-        if (local.block != 0) {
-            Math::Vector4f tmp;
-            tmp.x = this->position.x;
-            tmp.y = this->position.y;
-            tmp.z = this->position.z;
-            this->pointCount = local.GetListCount();
-            this->outlineCount = this->pointCount;
-            if (this->points != 0) {
-                ::operator delete(this->points);
-                this->points = 0;
-            }
-            if (this->outlineIndices != 0) {
-                ::operator delete(this->outlineIndices);
-                this->outlineIndices = 0;
-            }
-            this->points = new Vector3f[this->pointCount];
-            this->outlineIndices = new unsigned int[this->pointCount];
-            for (int i = 0; i < this->pointCount; ++i) {
-                Math::Vector4f out;
-                local.GetListElementVector3(&out.x, i);
-                *(__m128*)&(*(Vector3f* volatile*)&this->points)[i] = _mm_add_ps(out.v, tmp.v);
-                this->outlineIndices[i] = i;
-            }
-        }
-        return 1;
+int CCTrigger::LoadFromStruct(void *saveStruct) {
+  if (*(int *)saveStruct != 0) {
+    this->spawnHandled = 1;
+    CCObject::LoadFromStruct(saveStruct);
+    Gff4::BlockRef local;
+    ((Gff4::BlockRef *)saveStruct)->GetStructFieldRef(&local, 0x3ee5);
+    if (local.block != 0) {
+      Math::Vector4f tmp;
+      tmp.x = this->position.x;
+      tmp.y = this->position.y;
+      tmp.z = this->position.z;
+      this->pointCount = local.GetListCount();
+      this->outlineCount = this->pointCount;
+      if (this->points != 0) {
+        ::operator delete(this->points);
+        this->points = 0;
+      }
+      if (this->outlineIndices != 0) {
+        ::operator delete(this->outlineIndices);
+        this->outlineIndices = 0;
+      }
+      this->points = new Vector3f[this->pointCount];
+      this->outlineIndices = new unsigned int[this->pointCount];
+      for (int i = 0; i < this->pointCount; ++i) {
+        Math::Vector4f out;
+        local.GetListElementVector3(&out.x, i);
+        *(__m128 *)&(*(Vector3f *volatile *)&this->points)[i] =
+            _mm_add_ps(out.v, tmp.v);
+        this->outlineIndices[i] = i;
+      }
     }
-    this->spawnHandled = 0;
-    return 0;
+    return 1;
+  }
+  this->spawnHandled = 0;
+  return 0;
 }
 
 // FUNCTION: 0x0079ACF0
-void CCTrigger::RemoveFromArea()
-{
-    CCArea* area = this->Area();
-    if (area != 0) {
-        unsigned int id = CGameObject_data.Get();
-        area->triggerAndAreaOfEffectIds.RemoveValue(id);
-        id = CGameObject_data.Get();
-        if (area->trapIds.VectorContains(id) == true) {
-            id = CGameObject_data.Get();
-            area->trapIds.RemoveValue(id);
-        }
+void CCTrigger::RemoveFromArea() {
+  CCArea *area = this->Area();
+  if (area != 0) {
+    unsigned int id = CGameObject_data.Get();
+    area->triggerAndAreaOfEffectIds.RemoveValue(id);
+    id = CGameObject_data.Get();
+    if (area->trapIds.VectorContains(id) == true) {
+      id = CGameObject_data.Get();
+      area->trapIds.RemoveValue(id);
     }
-    CCObject::RemoveFromArea();
+  }
+  CCObject::RemoveFromArea();
 }
 
 // FUNCTION: 0x0079ADD0
-CCTrigger::~CCTrigger()
-{
-    g_clientExoApp->aiMaster->ClearAILevel(this);
-    CCModule* m = g_clientExoApp->GetModule();
-    if (m != 0) {
-        m->RemoveNamedSlot(&this->tagText, CGameObject_data.Get());
-    }
-    if (this->GetArea() != 0) {
-        this->RemoveFromArea();
-    }
-    CCObject::ReleaseAnimation();
-    if (this->points != 0) {
-        ::operator delete(this->points);
-        this->points = 0;
-    }
-    if (this->outlineIndices != 0) {
-        ::operator delete(this->outlineIndices);
-        this->outlineIndices = 0;
-    }
-    g_clientExoApp->aiMaster->ClearAILevel(this);
+CCTrigger::~CCTrigger() {
+  g_clientExoApp->aiMaster->ClearAILevel(this);
+  CCModule *m = g_clientExoApp->GetModule();
+  if (m != 0) {
+    m->RemoveNamedSlot(&this->tagText, CGameObject_data.Get());
+  }
+  if (this->GetArea() != 0) {
+    this->RemoveFromArea();
+  }
+  CCObject::ReleaseAnimation();
+  if (this->points != 0) {
+    ::operator delete(this->points);
+    this->points = 0;
+  }
+  if (this->outlineIndices != 0) {
+    ::operator delete(this->outlineIndices);
+    this->outlineIndices = 0;
+  }
+  g_clientExoApp->aiMaster->ClearAILevel(this);
 }
 
 // FUNCTION: 0x0079AF20
-int CCTrigger::GetDataClass()
-{
-    return s_saveTemplate;
-}
-
+int CCTrigger::GetDataClass() { return s_saveTemplate; }
 
 // FUNCTION: 0x0079B0B0
-CCTrigger::CCTrigger() : CCObject(DAT_00B593FE, -1), linkedToFlags(0), autoRemoveKey(0), trapOneShot(1), cursor(0),
-    highlightHeight(0.1f), pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1),
-    unk4A4(-1), unk4A8(-1), unk4AC(0), unk4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), unk4D0(0)
-{
-    unk4E0 = 0.0f;
-    unk4E4 = 0.0f;
-    unk4E8 = 0.0f;
-    unk4F0 = 0.0f;
-    unk4F4 = 0.0f;
-    unk4F8 = 0.0f;
-    *(volatile int*)&spawnHandled = 0;
-    g_clientExoApp->aiMaster->SetAILevel(this, 0);
+CCTrigger::CCTrigger()
+    : CCObject(DAT_00B593FE, -1), linkedToFlags(0), autoRemoveKey(0),
+      trapOneShot(1), cursor(0), highlightHeight(0.1f), pointCount(0),
+      points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1),
+      unk4A4(-1), unk4A8(-1), unk4AC(0), unk4B0(0), minX(0.0f), maxX(0.0f),
+      minY(0.0f), maxY(0.0f), unk4D0(0) {
+  unk4E0 = 0.0f;
+  unk4E4 = 0.0f;
+  unk4E8 = 0.0f;
+  unk4F0 = 0.0f;
+  unk4F4 = 0.0f;
+  unk4F8 = 0.0f;
+  *(volatile int *)&spawnHandled = 0;
+  g_clientExoApp->aiMaster->SetAILevel(this, 0);
 }
 
-
 // FUNCTION: 0x0079B6B0
-void CCTrigger::SetLocation(CCArea* area, void* position, int flag)
-{
-    if (area != 0) {
-        if (this->AsTriggerAudioReverb() == 0) {
-            if (this->AsTriggerAudioVolume() == 0) {
-                void* id = (void*)this->CGameObject_data.Get();
-                // pushed through the pointer vector's push_back (0x006F1340, emitted here): ChunkPool.h's out-of-line
-                // vector<unsigned int>::push_back declaration changes this frame
-                reinterpret_cast<std::vector<CCArea*>*>(&area->triggerAndAreaOfEffectIds)->push_back((CCArea*)id);
-            }
-        }
-        int handled = this->spawnHandled;
-        if (!handled) {
-            if (this->IsEventEnabled(3) == 1) {
-                CScriptEvent* ev = new CScriptEvent();
-                ev->type = 3;
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)this->CGameObject_data.Get(), (int)this->CGameObject_data.Get(), 10, (int)ev);
-            }
-        }
-        this->spawnHandled = 1;
-        CCObject::SetLocation(area, position, flag);
+void CCTrigger::SetLocation(CCArea *area, void *position, int flag) {
+  if (area != 0) {
+    if (this->AsTriggerAudioReverb() == 0) {
+      if (this->AsTriggerAudioVolume() == 0) {
+        void *id = (void *)this->CGameObject_data.Get();
+        // pushed through the pointer vector's push_back (0x006F1340, emitted
+        // here): ChunkPool.h's out-of-line vector<unsigned int>::push_back
+        // declaration changes this frame
+        reinterpret_cast<std::vector<CCArea *> *>(
+            &area->triggerAndAreaOfEffectIds)
+            ->push_back((CCArea *)id);
+      }
     }
+    int handled = this->spawnHandled;
+    if (!handled) {
+      if (this->IsEventEnabled(3) == 1) {
+        CScriptEvent *ev = new CScriptEvent();
+        ev->type = 3;
+        g_clientExoApp->aiMaster->AddEventDeltaTime(
+            0, 0, (int)this->CGameObject_data.Get(),
+            (int)this->CGameObject_data.Get(), 10, (int)ev);
+      }
+    }
+    this->spawnHandled = 1;
+    CCObject::SetLocation(area, position, flag);
+  }
 }
 
 // FUNCTION: 0x0079B840
-void CCTrigger::DefineSaveStruct(void* templ, void* registry)
-{
-    CCObject::SaveSchema_IdTagPosition(templ, (int)registry);
-    CCObject::SaveSchema_Orientation(templ, (int)registry);
-    CCObject::SaveSchema_TemplateResRef(templ, (int)registry);
-    CCObject::SaveSchema_Active(templ, (int)registry);
-    SaveSchema::AddObjectEventScriptField(templ, registry);
-    SaveSchema::AddCommandListAndActionQueueFields((Gff4::Template*)templ, registry);
-    CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
-    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, Gff4::FieldType);
-    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
-    (((Gff4::Template*)templ)->*addField)(0x3ef0, Gff4::FieldType(5));
-    (((Gff4::Template*)templ)->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
+void CCTrigger::DefineSaveStruct(void *templ, void *registry) {
+  CCObject::SaveSchema_IdTagPosition(templ, (int)registry);
+  CCObject::SaveSchema_Orientation(templ, (int)registry);
+  CCObject::SaveSchema_TemplateResRef(templ, (int)registry);
+  CCObject::SaveSchema_Active(templ, (int)registry);
+  SaveSchema::AddObjectEventScriptField(templ, registry);
+  SaveSchema::AddCommandListAndActionQueueFields((Gff4::Template *)templ,
+                                                 registry);
+  CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
+  typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
+  typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int,
+                                                  Gff4::FieldType);
+  SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(
+      static_cast<FieldMethod>(&Gff4::Template::AddField));
+  (((Gff4::Template *)templ)->*addField)(0x3ef0, Gff4::FieldType(5));
+  (((Gff4::Template *)templ)->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
 }
 
 // FUNCTION: 0x0079BA40
-void CCTrigger::RegisterSaveStruct(void* registry)
-{
-    Gff4::Template b(0x52475254);
-    DefineSaveStruct(&b, registry);
-    s_saveTemplate = ((Gff4::RootedFile*)registry)->AddTemplate(&b);
+void CCTrigger::RegisterSaveStruct(void *registry) {
+  Gff4::Template b(0x52475254);
+  DefineSaveStruct(&b, registry);
+  s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&b);
 }

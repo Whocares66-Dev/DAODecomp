@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::Allocator* DAT_00C1D9E0;
+extern Fesl::Allocator *DAT_00C1D9E0;
 
 namespace Fesl {
 
@@ -13,24 +13,23 @@ namespace Fesl {
 // share its scalar deleting destructor.
 class FeslUnknown_00421610 {
 public:
-    virtual ~FeslUnknown_00421610(); // 0x00421610
-    __forceinline FeslUnknown_00421610() : next(0), previous(0) {}
-    virtual void Initialize() = 0;
-    virtual void Shutdown() = 0;
-    virtual const char* Name() = 0;
+  virtual ~FeslUnknown_00421610(); // 0x00421610
+  __forceinline FeslUnknown_00421610() : next(0), previous(0) {}
+  virtual void Initialize() = 0;
+  virtual void Shutdown() = 0;
+  virtual const char *Name() = 0;
 
-    FeslUnknown_00421610* next;
-    FeslUnknown_00421610* previous;
+  FeslUnknown_00421610 *next;
+  FeslUnknown_00421610 *previous;
 
-    static __forceinline void operator delete(void* memory)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(memory, 0);
-        else
-            free(memory);
-    }
+  static __forceinline void operator delete(void *memory) {
+    if (!DAT_00C1D9E0)
+      printf("no FESL allocator defined\n");
+    if (DAT_00C1D9E0)
+      DAT_00C1D9E0->vf08_Free(memory, 0);
+    else
+      free(memory);
+  }
 };
 
 } // namespace Fesl

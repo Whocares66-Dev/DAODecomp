@@ -1,4 +1,5 @@
-// Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python tools/daocheck.py <this file>
+// Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python
+// tools/daocheck.py <this file>
 
 namespace Stub {
 #include "Stub.h"
@@ -7,23 +8,22 @@ namespace Stub {
 namespace Console {
 class ConsoleSub {
 public:
-    int unk0;
-    Stub::Stub* unk4;
+  int unk0;
+  Stub::Stub *unk4;
 };
 
 class Console {
 public:
-    int pad0[0x78 / 4];
-    ConsoleSub* unk78;
-    int GetLineHeight();
+  int pad0[0x78 / 4];
+  ConsoleSub *unk78;
+  int GetLineHeight();
 };
-}
+} // namespace Console
 
 // FUNCTION: 0x00840D40
-int Console::Console::GetLineHeight()
-{
-    if (unk78 != 0) {
-        return unk78->unk4->GetDword_0x848();
-    }
-    return 0;
+int Console::Console::GetLineHeight() {
+  if (unk78 != 0) {
+    return unk78->unk4->GetDword_0x848();
+  }
+  return 0;
 }

@@ -6,238 +6,207 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxMovieDef.h"
 
-// Returns pASButtonObj at +0xB8 (GFxButtonCharacter vftable slot 53, GetASObject).
-// Returns pDef at +0x98 (GFxButtonCharacter/GFxEditTextCharacter/GFxSprite vftable slot 17).
+// Returns pASButtonObj at +0xB8 (GFxButtonCharacter vftable slot 53,
+// GetASObject). Returns pDef at +0x98
+// (GFxButtonCharacter/GFxEditTextCharacter/GFxSprite vftable slot 17).
 // FUNCTION: 0x0042F980
-GFxCharacterDef* GFxButtonCharacter::GetCharacterDef() const
-{
-    return pDef;
-}
+GFxCharacterDef *GFxButtonCharacter::GetCharacterDef() const { return pDef; }
 
 // FUNCTION: 0x0042F9C0
-GASObject* GFxButtonCharacter::GetASObject()
-{
-    return pASButtonObj;
-}
+GASObject *GFxButtonCharacter::GetASObject() { return pASButtonObj; }
 
 // FUNCTION: 0x0096EBF0
-void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid* grid)
-{
-    GFxScale9Grid* old = pScale9Grid;
-    const bool changed = (grid != 0) != (old != 0);
-    if (!grid)
-    {
-        GFxScale9Grid::operator delete(old);
-        SetScale9GridExists(false);
-        pScale9Grid = 0;
-    }
-    else
-    {
-        if (!old)
-            pScale9Grid = new GFxScale9Grid;
-        *pScale9Grid = *grid;
-        SetScale9GridExists(true);
-    }
-    GetMovieRoot()->SetDirtyFlag();
-    if (changed)
-        PropagateScale9GridExists();
+void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid *grid) {
+  GFxScale9Grid *old = pScale9Grid;
+  const bool changed = (grid != 0) != (old != 0);
+  if (!grid) {
+    GFxScale9Grid::operator delete(old);
+    SetScale9GridExists(false);
+    pScale9Grid = 0;
+  } else {
+    if (!old)
+      pScale9Grid = new GFxScale9Grid;
+    *pScale9Grid = *grid;
+    SetScale9GridExists(true);
+  }
+  GetMovieRoot()->SetDirtyFlag();
+  if (changed)
+    PropagateScale9GridExists();
 }
 
 // Dispatches a rollover event when the movie root permits it.
 // FUNCTION: 0x00970350
-void GFxButtonCharacter::OnGettingKeyboardFocus()
-{
-    GFxMovieRoot* root = GetMovieRoot();
-    if (root && !root->DisableFocusRolloverEvent.IsTrue())
-        OnButtonEvent(GFxEventId::Event_RollOver);
+void GFxButtonCharacter::OnGettingKeyboardFocus() {
+  GFxMovieRoot *root = GetMovieRoot();
+  if (root && !root->DisableFocusRolloverEvent.IsTrue())
+    OnButtonEvent(GFxEventId::Event_RollOver);
 }
 
 // FUNCTION: 0x009703B0
-bool GFxButtonCharacter::OnLosingKeyboardFocus(GFxASCharacter*, GFxFocusMovedType)
-{
-    GFxMovieRoot* root = GetMovieRoot();
-    if (root->IsFocusRectShown() && !root->DisableFocusRolloverEvent.IsTrue())
-        OnButtonEvent(GFxEventId::Event_RollOut);
-    return true;
+bool GFxButtonCharacter::OnLosingKeyboardFocus(GFxASCharacter *,
+                                               GFxFocusMovedType) {
+  GFxMovieRoot *root = GetMovieRoot();
+  if (root->IsFocusRectShown() && !root->DisableFocusRolloverEvent.IsTrue())
+    OnButtonEvent(GFxEventId::Event_RollOut);
+  return true;
 }
 
 // Returns the standard member bitmask for GFxButtonCharacter (slot 59, +0xEC).
 // FUNCTION: 0x00970410
-UInt32 GFxButtonCharacter::GetStandardMemberBitMask() const
-{
-    return UInt32(
-        M_BitMask_PhysicalMembers |
-        M_BitMask_CommonMembers |
-        (1 << M_target) |
-        (1 << M_url) |
-        (1 << M_blendMode) |
-        (1 << M_cacheAsBitmap) |
-        (1 << M_filters) |
-        (1 << M_focusrect) |
-        (1 << M_enabled) |
-        (1 << M_trackAsMenu) |
-        (1 << M_tabEnabled) |
-        (1 << M_tabIndex) |
-        (1 << M_useHandCursor) |
-        (1 << M_quality) |
-        (1 << M_highquality) |
-        (1 << M_soundbuftime) |
-        (1 << M_xmouse) |
-        (1 << M_ymouse)
-    );
+UInt32 GFxButtonCharacter::GetStandardMemberBitMask() const {
+  return UInt32(M_BitMask_PhysicalMembers | M_BitMask_CommonMembers |
+                (1 << M_target) | (1 << M_url) | (1 << M_blendMode) |
+                (1 << M_cacheAsBitmap) | (1 << M_filters) | (1 << M_focusrect) |
+                (1 << M_enabled) | (1 << M_trackAsMenu) | (1 << M_tabEnabled) |
+                (1 << M_tabIndex) | (1 << M_useHandCursor) | (1 << M_quality) |
+                (1 << M_highquality) | (1 << M_soundbuftime) | (1 << M_xmouse) |
+                (1 << M_ymouse));
 }
 
 // FUNCTION: 0x009704E0
-void GFxButtonCharacter::PropagateScale9GridExists()
-{
-    bool hasGrid = GetScale9Grid() != 0;
-    if (DoesScale9GridExist() || !hasGrid)
-    {
-        for (UInt i = 0; i < RecordCharacter.size(); ++i)
-        {
-            GFxCharacter* child = RecordCharacter[i];
-            if (child)
-            {
-                child->SetScale9GridExists(DoesScale9GridExist() || hasGrid);
-                child->PropagateScale9GridExists();
-            }
-        }
+void GFxButtonCharacter::PropagateScale9GridExists() {
+  bool hasGrid = GetScale9Grid() != 0;
+  if (DoesScale9GridExist() || !hasGrid) {
+    for (UInt i = 0; i < RecordCharacter.size(); ++i) {
+      GFxCharacter *child = RecordCharacter[i];
+      if (child) {
+        child->SetScale9GridExists(DoesScale9GridExist() || hasGrid);
+        child->PropagateScale9GridExists();
+      }
     }
+  }
 }
 
 // FUNCTION: 0x00970540
-void GFxButtonCharacter::Restart()
-{
-    UPInt count = RecordCharacter.size();
-    UPInt i = 0;
-    LastMousePos.x = 0;
-    LastMousePos.y = 0;
-    MouseState = GFxButtonRecord::Event_MouseUp;
-    RollOverCnt = 0;
-    for (; i < count; ++i)
-        RecordCharacter[i]->Restart();
-    GetMovieRoot()->SetDirtyFlag();
+void GFxButtonCharacter::Restart() {
+  UPInt count = RecordCharacter.size();
+  UPInt i = 0;
+  LastMousePos.x = 0;
+  LastMousePos.y = 0;
+  MouseState = GFxButtonRecord::Event_MouseUp;
+  RollOverCnt = 0;
+  for (; i < count; ++i)
+    RecordCharacter[i]->Restart();
+  GetMovieRoot()->SetDirtyFlag();
 }
 
 // FUNCTION: 0x009705A0
-void GFxButtonCharacter::AdvanceFrame(bool nextFrame, Float framePos)
-{
-    DoMouseDrag();
-    for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i)
-    {
-        GFxCharacter* child = RecordCharacter[i];
-        const GFxButtonRecord& record = pDef->ButtonRecords[i];
-        if (child && record.MatchMouseState(MouseState))
-            child->AdvanceFrame(nextFrame, framePos);
-    }
+void GFxButtonCharacter::AdvanceFrame(bool nextFrame, Float framePos) {
+  DoMouseDrag();
+  for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i) {
+    GFxCharacter *child = RecordCharacter[i];
+    const GFxButtonRecord &record = pDef->ButtonRecords[i];
+    if (child && record.MatchMouseState(MouseState))
+      child->AdvanceFrame(nextFrame, framePos);
+  }
 }
 
 // FUNCTION: 0x009709D0
-bool GFxButtonCharacter::GetMember(GASEnvironment* penv, const GASString& name, GASValue* val)
-{
-    if (name.IsStandardMember() && GetStandardMember(GetStandardMemberConstant(name), val, false))
-        return true;
+bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name,
+                                   GASValue *val) {
+  if (name.IsStandardMember() &&
+      GetStandardMember(GetStandardMemberConstant(name), val, false))
+    return true;
 
-    if (pASButtonObj)
-        return static_cast<GASObjectInterface*>(pASButtonObj.GetPtr())->GetMember(penv, name, val);
+  if (pASButtonObj)
+    return static_cast<GASObjectInterface *>(pASButtonObj.GetPtr())
+        ->GetMember(penv, name, val);
 
-    if (penv && name == penv->GetBuiltin(GASBuiltin__global))
-    {
-        val->SetAsObject(penv->GetGC()->pGlobal);
-        return true;
-    }
-    return false;
+  if (penv && name == penv->GetBuiltin(GASBuiltin__global)) {
+    val->SetAsObject(penv->GetGC()->pGlobal);
+    return true;
+  }
+  return false;
 }
 
 // From src/ThirdParty_Scaleform/0x00971A90_GFxButtonCharacter_OnButtonEvent.cpp
 // FUNCTION: 0x00971A90
-bool GFxButtonCharacter::OnButtonEvent(const GFxEventId& event)
-{
-    if (!GetEnabled())
-        return false;
+bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event) {
+  if (!GetEnabled())
+    return false;
 
-    GFxButtonRecord::MouseState prevState = MouseState;
-    bool handled = false;
-    if (event.RollOverCnt == 0)
-    {
-        switch (event.Id)
-        {
-        case GFxEventId::Event_RollOver:
-        case GFxEventId::Event_Release:
-            MouseState = GFxButtonRecord::MOUSE_OVER;
-            break;
-        case GFxEventId::Event_Press:
-        case GFxEventId::Event_DragOver:
-            MouseState = GFxButtonRecord::Event_MouseDown;
-            break;
-        case GFxEventId::Event_RollOut:
-        case GFxEventId::Event_ReleaseOutside:
-            MouseState = GFxButtonRecord::Event_MouseUp;
-            break;
-        case GFxEventId::Event_DragOut:
-            if (GetTrackAsMenu())
-                MouseState = GFxButtonRecord::Event_MouseUp;
-            else
-                MouseState = GFxButtonRecord::MOUSE_OVER;
-            break;
-        default:
-            break;
-        }
-
-        int c = 0;
-        int keyCode = 0;
-        if (event.Id == GFxEventId::Event_RollOver)       c = GFxButtonAction::IDLE_TO_OVER_UP;
-        else if (event.Id == GFxEventId::Event_RollOut)   c = GFxButtonAction::OVER_UP_TO_IDLE;
-        else if (event.Id == GFxEventId::Event_Press)     c = GFxButtonAction::OVER_UP_TO_OVER_DOWN;
-        else if (event.Id == GFxEventId::Event_Release)   c = GFxButtonAction::OVER_DOWN_TO_OVER_UP;
-        else if (event.Id == GFxEventId::Event_DragOut)   c = GFxButtonAction::OVER_DOWN_TO_OUT_DOWN;
-        else if (event.Id == GFxEventId::Event_DragOver)  c = GFxButtonAction::OUT_DOWN_TO_OVER_DOWN;
-        else if (event.Id == GFxEventId::Event_ReleaseOutside) c = GFxButtonAction::OUT_DOWN_TO_IDLE;
-        else if (event.Id == GFxEventId::Event_KeyPress)  keyCode = event.ConvertToButtonKeyCode();
-
-        SwitchState(prevState);
-
-        GFxSprite* parent = pParent ? pParent->ToSprite() : 0;
-        if (parent)
-        {
-            for (UInt i = 0; i < pDef->ButtonActions.size(); i++)
-            {
-                if ((pDef->ButtonActions[i].Conditions & c & 0xFFFF01FF) ||
-                    (keyCode > 0 && ((pDef->ButtonActions[i].Conditions >> 9) & 0x7F) == keyCode))
-                {
-                    GASStringContext* psc = parent->GetASEnvironment()->GetSC();
-                    UPInt n = pDef->ButtonActions[i].Actions.size();
-                    for (UPInt j = 0; j < n; j++)
-                    {
-                        if (!pDef->ButtonActions[i].Actions[j]->IsNull())
-                        {
-                            GPtr<GASActionBuffer> pbuff = *new GASActionBuffer(psc, pDef->ButtonActions[i].Actions[j]);
-                            parent->AddActionBuffer(pbuff);
-                        }
-                    }
-                    if (n > 0)
-                        handled = true;
-                }
-            }
-        }
+  GFxButtonRecord::MouseState prevState = MouseState;
+  bool handled = false;
+  if (event.RollOverCnt == 0) {
+    switch (event.Id) {
+    case GFxEventId::Event_RollOver:
+    case GFxEventId::Event_Release:
+      MouseState = GFxButtonRecord::MOUSE_OVER;
+      break;
+    case GFxEventId::Event_Press:
+    case GFxEventId::Event_DragOver:
+      MouseState = GFxButtonRecord::Event_MouseDown;
+      break;
+    case GFxEventId::Event_RollOut:
+    case GFxEventId::Event_ReleaseOutside:
+      MouseState = GFxButtonRecord::Event_MouseUp;
+      break;
+    case GFxEventId::Event_DragOut:
+      if (GetTrackAsMenu())
+        MouseState = GFxButtonRecord::Event_MouseUp;
+      else
+        MouseState = GFxButtonRecord::MOUSE_OVER;
+      break;
+    default:
+      break;
     }
 
-    GASEnvironment* penv = GetASEnvironment();
-    if (penv)
-    {
-        GASStringContext* psc = penv->GetSC();
-        GASString funcName = event.GetFunctionName(psc);
-        if (funcName.GetSize() > 0)
-        {
-            GASValue method;
-            if (GetMemberRaw(psc, funcName, &method))
-            {
-                handled = true;
-                GFxMovieRoot::ActionEntry* pe = GetMovieRoot()->InsertEmptyAction();
-                if (pe)
-                    pe->SetAction(this, event);
+    int c = 0;
+    int keyCode = 0;
+    if (event.Id == GFxEventId::Event_RollOver)
+      c = GFxButtonAction::IDLE_TO_OVER_UP;
+    else if (event.Id == GFxEventId::Event_RollOut)
+      c = GFxButtonAction::OVER_UP_TO_IDLE;
+    else if (event.Id == GFxEventId::Event_Press)
+      c = GFxButtonAction::OVER_UP_TO_OVER_DOWN;
+    else if (event.Id == GFxEventId::Event_Release)
+      c = GFxButtonAction::OVER_DOWN_TO_OVER_UP;
+    else if (event.Id == GFxEventId::Event_DragOut)
+      c = GFxButtonAction::OVER_DOWN_TO_OUT_DOWN;
+    else if (event.Id == GFxEventId::Event_DragOver)
+      c = GFxButtonAction::OUT_DOWN_TO_OVER_DOWN;
+    else if (event.Id == GFxEventId::Event_ReleaseOutside)
+      c = GFxButtonAction::OUT_DOWN_TO_IDLE;
+    else if (event.Id == GFxEventId::Event_KeyPress)
+      keyCode = event.ConvertToButtonKeyCode();
+
+    SwitchState(prevState);
+
+    GFxSprite *parent = pParent ? pParent->ToSprite() : 0;
+    if (parent) {
+      for (UInt i = 0; i < pDef->ButtonActions.size(); i++) {
+        if ((pDef->ButtonActions[i].Conditions & c & 0xFFFF01FF) ||
+            (keyCode > 0 &&
+             ((pDef->ButtonActions[i].Conditions >> 9) & 0x7F) == keyCode)) {
+          GASStringContext *psc = parent->GetASEnvironment()->GetSC();
+          UPInt n = pDef->ButtonActions[i].Actions.size();
+          for (UPInt j = 0; j < n; j++) {
+            if (!pDef->ButtonActions[i].Actions[j]->IsNull()) {
+              GPtr<GASActionBuffer> pbuff =
+                  *new GASActionBuffer(psc, pDef->ButtonActions[i].Actions[j]);
+              parent->AddActionBuffer(pbuff);
             }
+          }
+          if (n > 0)
+            handled = true;
         }
+      }
     }
-    return handled;
+  }
+
+  GASEnvironment *penv = GetASEnvironment();
+  if (penv) {
+    GASStringContext *psc = penv->GetSC();
+    GASString funcName = event.GetFunctionName(psc);
+    if (funcName.GetSize() > 0) {
+      GASValue method;
+      if (GetMemberRaw(psc, funcName, &method)) {
+        handled = true;
+        GFxMovieRoot::ActionEntry *pe = GetMovieRoot()->InsertEmptyAction();
+        if (pe)
+          pe->SetAction(this, event);
+      }
+    }
+  }
+  return handled;
 }

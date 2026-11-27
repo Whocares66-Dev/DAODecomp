@@ -5,5 +5,5 @@
 
 class EclipseGFxFileOpener : public GFxFileOpener {
 public:
-    virtual GFile* OpenFile(const char* file);
+  virtual GFile *OpenFile(const char *file);
 };

@@ -3,60 +3,55 @@
 
 extern unsigned int DAT_00C1D264;
 
-
-
 // From src/Messaging/0x00773E50_ToggleFullPartySelectMessage_GetType.cpp
 // FUNCTION: 0x00773E50
-void* ToggleFullPartySelectMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *ToggleFullPartySelectMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x00773E90_ToggleFullPartySelectMessage_InitType.cpp
 // FUNCTION: 0x00773E90
-void ToggleFullPartySelectMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void ToggleFullPartySelectMessage::InitType() {
+  if ((GetType::s_guard & 1) == 0) {
+    GetType::s_guard = GetType::s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
-        DAT_00C1D264 = DAT_00C1D264 | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
+    DAT_00C1D264 = DAT_00C1D264 | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x00776410_ToggleFullPartySelectMessage_Create.cpp
 // FUNCTION: 0x00776410
-Messages::Message * ToggleFullPartySelectMessage::Create()
-{
-    return new ToggleFullPartySelectMessage();
+Messages::Message *ToggleFullPartySelectMessage::Create() {
+  return new ToggleFullPartySelectMessage();
 }
 
 // From src/Messaging/0x0077D460_ToggleFullPartySelectMessage_Clone.cpp
 // FUNCTION: 0x0077D460
-void* ToggleFullPartySelectMessage::Clone()
-{
-    return new ToggleFullPartySelectMessage(*this);
+void *ToggleFullPartySelectMessage::Clone() {
+  return new ToggleFullPartySelectMessage(*this);
 }
 
 // From src/Messaging/0x0077D4D0_ToggleFullPartySelectMessage_GetName.cpp
 // FUNCTION: 0x0077D4D0
-void * ToggleFullPartySelectMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ToggleFullPartySelectMessage");
-    return &s_name;
+void *ToggleFullPartySelectMessage::GetName() {
+  static ECBase::ECString s_name(L"ToggleFullPartySelectMessage");
+  return &s_name;
 }

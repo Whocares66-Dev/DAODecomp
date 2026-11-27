@@ -12,51 +12,56 @@ class GASAsBroadcasterCtorFunction;
 class GASArrayObject;
 class GASEnvironment;
 
-class GASAsBroadcaster : public GASObject
-{
-    protected:
-    struct ListenerObject
-    {
-        GPtr<GASObject> Object;
-        GPtr<GFxASCharacter> Character;
-    };
-    GTL::garray<ListenerObject> Listeners;
+class GASAsBroadcaster : public GASObject {
+protected:
+  struct ListenerObject {
+    GPtr<GASObject> Object;
+    GPtr<GFxASCharacter> Character;
+  };
+  GTL::garray<ListenerObject> Listeners;
 
-    void commonInit (GASEnvironment* penv);
+  void commonInit(GASEnvironment *penv);
 
-    public:
-    GASAsBroadcaster (GASStringContext *scArg = 0) : GASObject() { GUNUSED(scArg); }
-    GASAsBroadcaster (GASEnvironment* penv);
+public:
+  GASAsBroadcaster(GASStringContext *scArg = 0) : GASObject() {
+    GUNUSED(scArg);
+  }
+  GASAsBroadcaster(GASEnvironment *penv);
 
-    virtual ObjectType GetObjectType() const { return Object_AsBroadcaster; }
+  virtual ObjectType GetObjectType() const { return Object_AsBroadcaster; }
 
-    static bool Initialize(GASStringContext* psc, GASObjectInterface* pobj);
-    static bool InitializeProto(GASStringContext* psc, GASObjectInterface* pobj);
-    static bool InitializeInstance(GASStringContext* psc, GASObjectInterface* pobj);
-    static bool AddListener(GASEnvironment* penv, GASObjectInterface* pthis, GASObjectInterface* plistener);
-    static bool RemoveListener(GASEnvironment* penv, GASObjectInterface* pthis, GASObjectInterface* plistener);
-    static bool BroadcastMessage(GASEnvironment* penv, GASObjectInterface* pthis, const GASString& eventName, int nArgs, int firstArgBottomIndex);
+  static bool Initialize(GASStringContext *psc, GASObjectInterface *pobj);
+  static bool InitializeProto(GASStringContext *psc, GASObjectInterface *pobj);
+  static bool InitializeInstance(GASStringContext *psc,
+                                 GASObjectInterface *pobj);
+  static bool AddListener(GASEnvironment *penv, GASObjectInterface *pthis,
+                          GASObjectInterface *plistener);
+  static bool RemoveListener(GASEnvironment *penv, GASObjectInterface *pthis,
+                             GASObjectInterface *plistener);
+  static bool BroadcastMessage(GASEnvironment *penv, GASObjectInterface *pthis,
+                               const GASString &eventName, int nArgs,
+                               int firstArgBottomIndex);
 };
 
-class GASAsBroadcasterProto : public GASPrototype<GASAsBroadcaster>
-{
-    public:
-    GASAsBroadcasterProto(GASStringContext *psc, GASObject* pprototype, const GASFunctionRef& constructor);
+class GASAsBroadcasterProto : public GASPrototype<GASAsBroadcaster> {
+public:
+  GASAsBroadcasterProto(GASStringContext *psc, GASObject *pprototype,
+                        const GASFunctionRef &constructor);
 
-    static void GlobalCtor(const GASFnCall& fn);
+  static void GlobalCtor(const GASFnCall &fn);
 
-    static void AddListener(const GASFnCall& fn);
-    static void BroadcastMessage(const GASFnCall& fn);
-    static void RemoveListener(const GASFnCall& fn);
+  static void AddListener(const GASFnCall &fn);
+  static void BroadcastMessage(const GASFnCall &fn);
+  static void RemoveListener(const GASFnCall &fn);
 };
 
-class GASAsBroadcasterCtorFunction : public GASCFunctionObject
-{
-    static const GASNameFunction StaticFunctionTable[];
+class GASAsBroadcasterCtorFunction : public GASCFunctionObject {
+  static const GASNameFunction StaticFunctionTable[];
 
-    static void Initialize (const GASFnCall& fn);
-    public:
-    GASAsBroadcasterCtorFunction (GASStringContext *psc);
+  static void Initialize(const GASFnCall &fn);
+
+public:
+  GASAsBroadcasterCtorFunction(GASStringContext *psc);
 };
 
 #endif

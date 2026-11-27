@@ -5,117 +5,104 @@
 namespace {
 class Archive {
 public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void* p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void* p);
+  virtual void Slot0();
+  virtual void Slot1();
+  virtual void Slot2();
+  virtual void Slot3();
+  virtual void Slot4();
+  virtual void Slot5(void *p);
+  virtual void Slot6();
+  virtual void Slot7();
+  virtual void Slot8();
+  virtual void Slot9();
+  virtual void Slot10();
+  virtual void Slot11();
+  virtual void Slot12();
+  virtual void Slot13(void *p);
 };
-}
+} // namespace
 
 extern unsigned int DAT_00C1D264;
 
-
-
-
 // From src/Messaging/0x00650CE0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
 // FUNCTION: 0x00650CE0
-TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), flag4(false)
-{
-}
+TakeScreenshotMessage::TakeScreenshotMessage()
+    : Messages::GameMessage(), flag4(false) {}
 
 // From src/Messaging/0x00650D60_TakeScreenshotMessage_GetType.cpp
 // FUNCTION: 0x00650D60
-void* TakeScreenshotMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((DAT_00C1D264 & 1) == 0) {
-            DAT_00C1D264 = DAT_00C1D264 | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *TakeScreenshotMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((DAT_00C1D264 & 1) == 0) {
+      DAT_00C1D264 = DAT_00C1D264 | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x00650DA0_TakeScreenshotMessage_InitType.cpp
 // FUNCTION: 0x00650DA0
-void TakeScreenshotMessage::InitType()
-{
-    if ((GetType::s_guard & 1) == 0) {
-        GetType::s_guard = GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void TakeScreenshotMessage::InitType() {
+  if ((GetType::s_guard & 1) == 0) {
+    GetType::s_guard = GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 &&
+      (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    Messages::GameMessage::GetType::s_guard =
+        Messages::GameMessage::GetType::s_guard | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x00650E00_TakeScreenshotMessage_Read.cpp
 // FUNCTION: 0x00650E00
-void TakeScreenshotMessage::Read(void* stream)
-{
-    ((Archive*)stream)->Slot13(&this->flag4);
-    ((Archive*)stream)->Slot5(&this->name8);
-    ((Archive*)stream)->Slot5(&this->name24);
-    ((Archive*)stream)->Slot5(&this->name40);
-    ((Archive*)stream)->Slot5(&this->name5c);
+void TakeScreenshotMessage::Read(void *stream) {
+  ((Archive *)stream)->Slot13(&this->flag4);
+  ((Archive *)stream)->Slot5(&this->name8);
+  ((Archive *)stream)->Slot5(&this->name24);
+  ((Archive *)stream)->Slot5(&this->name40);
+  ((Archive *)stream)->Slot5(&this->name5c);
 }
 
-// From src/Messaging/0x00650E50_TakeScreenshotMessage_TakeScreenshotMessage_constTakeScreenshotMessage.cpp
+// From
+// src/Messaging/0x00650E50_TakeScreenshotMessage_TakeScreenshotMessage_constTakeScreenshotMessage.cpp
 // FUNCTION: 0x00650E50
-TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage& other)
+TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage &other)
     : Messages::GameMessage(other), flag4(other.flag4), name8(other.name8),
-      name24(other.name24), name40(other.name40), name5c(other.name5c)
-{
-}
+      name24(other.name24), name40(other.name40), name5c(other.name5c) {}
 
 // The original destructor omits the derived vftable store.
 class __declspec(novtable) TakeScreenshotMessage;
 
 // From src/Messaging/0x00650EF0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
 // FUNCTION: 0x00650EF0
-TakeScreenshotMessage::~TakeScreenshotMessage()
-{
-}
+TakeScreenshotMessage::~TakeScreenshotMessage() {}
 
 // From src/Messaging/0x00658C50_TakeScreenshotMessage_Clone.cpp
 // FUNCTION: 0x00658C50
-void* TakeScreenshotMessage::Clone()
-{
-    return new TakeScreenshotMessage(*this);
+void *TakeScreenshotMessage::Clone() {
+  return new TakeScreenshotMessage(*this);
 }
 
 // From src/Messaging/0x00658EB0_TakeScreenshotMessage_GetName.cpp
 // FUNCTION: 0x00658EB0
-void* TakeScreenshotMessage::GetName()
-{
-    static ECBase::ECString s_name(L"TakeScreenshotMessage");
-    return &s_name;
+void *TakeScreenshotMessage::GetName() {
+  static ECBase::ECString s_name(L"TakeScreenshotMessage");
+  return &s_name;
 }
 
 // From src/Messaging/0x00779470_TakeScreenshotMessage_Create.cpp
 // FUNCTION: 0x00779470
-void* TakeScreenshotMessage::Create()
-{
-    return new TakeScreenshotMessage();
-}
-
-
-
+void *TakeScreenshotMessage::Create() { return new TakeScreenshotMessage(); }

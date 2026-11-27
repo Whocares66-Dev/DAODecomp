@@ -11,14 +11,15 @@ namespace GraphicsStructures {
 // (ECDynArray::GetOrDefault inlined; 0x00C1EF64 is its s_default).
 class SpawnVolumeMesh : public SpawnVolume {
 public:
-    SpawnVolumeMesh();
-    virtual ~SpawnVolumeMesh() {}
-    virtual void vf04();
-    virtual void Sample(Vector3* outPosition, Vector3* outNormal, bool within, bool invertNormals, bool normalsAsDirection);
-    TriangleIndices16* GetTriangle(unsigned int index);
+  SpawnVolumeMesh();
+  virtual ~SpawnVolumeMesh() {}
+  virtual void vf04();
+  virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
+                      bool invertNormals, bool normalsAsDirection);
+  TriangleIndices16 *GetTriangle(unsigned int index);
 
-    Array<Math::Vector4f> verts;                   // +0x04
-    Array<Math::Vector4f> normals;                 // +0x10
-    ECBase::ECDynArray<TriangleIndices16> tris;    // +0x1C (first +0x20, last +0x24)
+  Array<Math::Vector4f> verts;                // +0x04
+  Array<Math::Vector4f> normals;              // +0x10
+  ECBase::ECDynArray<TriangleIndices16> tris; // +0x1C (first +0x20, last +0x24)
 };
-}
+} // namespace GraphicsStructures

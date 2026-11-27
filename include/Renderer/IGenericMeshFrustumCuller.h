@@ -10,12 +10,23 @@ namespace Renderer {
 class ICameraInternal;
 class IGenericMeshFrustumCuller : public ICuller {
 public:
-    IGenericMeshFrustumCuller(int kind);
-    virtual void SetCamera(ICameraInternal*); virtual void vf04(); virtual ~IGenericMeshFrustumCuller();
-    virtual void FilterNodes(std::vector<unsigned int>*, std::vector<unsigned int>*); virtual void FilterObjects(std::vector<unsigned int>*, std::vector<unsigned int>*);
-    virtual bool TestNode(IRenderable*); virtual bool TestObject(IObjectStandIn*); virtual bool TestSphere(float*, float);
-    bool MatchesCategory(IObjectStandIn*);
-    Math::Plane frustumPlanes[6]; bool isPerspective; int pad224[3]; Math::Vector4f cameraPosition, cameraForward, cameraRight, cameraUp;
-    float tanSideWide, tanSideHigh, secSideWide, secSideHigh, nearDistance, farDistance;
+  IGenericMeshFrustumCuller(int kind);
+  virtual void SetCamera(ICameraInternal *);
+  virtual void vf04();
+  virtual ~IGenericMeshFrustumCuller();
+  virtual void FilterNodes(std::vector<unsigned int> *,
+                           std::vector<unsigned int> *);
+  virtual void FilterObjects(std::vector<unsigned int> *,
+                             std::vector<unsigned int> *);
+  virtual bool TestNode(IRenderable *);
+  virtual bool TestObject(IObjectStandIn *);
+  virtual bool TestSphere(float *, float);
+  bool MatchesCategory(IObjectStandIn *);
+  Math::Plane frustumPlanes[6];
+  bool isPerspective;
+  int pad224[3];
+  Math::Vector4f cameraPosition, cameraForward, cameraRight, cameraUp;
+  float tanSideWide, tanSideHigh, secSideWide, secSideHigh, nearDistance,
+      farDistance;
 };
-}
+} // namespace Renderer

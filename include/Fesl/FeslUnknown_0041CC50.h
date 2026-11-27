@@ -6,22 +6,22 @@ namespace Fesl {
 // fifteen parameter accessors followed by the deleting destructor.
 class FeslUnknown_0041CC50 {
 public:
-    virtual void* GetTitleInfo() = 0;
-    virtual const void* GetTitleInfo() const = 0;
-    virtual void* GetServerInfo() = 0;
-    virtual const void* GetServerInfo() const = 0;
-    virtual void* GetFrameworkParameters() = 0;
-    virtual const void* GetFrameworkParameters() const = 0;
-    virtual void* GetAchievementManagerParameters() = 0;
-    virtual const void* GetAchievementManagerParameters() const = 0;
-    virtual void* GetAssociationManagerParameters() = 0;
-    virtual const void* GetAssociationManagerParameters() const = 0;
-    virtual void* GetClubManagerParameters() = 0;
-    virtual const void* GetClubManagerParameters() const = 0;
-    virtual void* GetGameManagerParameters() = 0;
-    virtual const void* GetGameManagerParameters() const = 0;
-    virtual void* GetSubobject1D8() = 0;
-    virtual ~FeslUnknown_0041CC50(); // 0x0041CC50
+  virtual void *GetTitleInfo() = 0;
+  virtual const void *GetTitleInfo() const = 0;
+  virtual void *GetServerInfo() = 0;
+  virtual const void *GetServerInfo() const = 0;
+  virtual void *GetFrameworkParameters() = 0;
+  virtual const void *GetFrameworkParameters() const = 0;
+  virtual void *GetAchievementManagerParameters() = 0;
+  virtual const void *GetAchievementManagerParameters() const = 0;
+  virtual void *GetAssociationManagerParameters() = 0;
+  virtual const void *GetAssociationManagerParameters() const = 0;
+  virtual void *GetClubManagerParameters() = 0;
+  virtual const void *GetClubManagerParameters() const = 0;
+  virtual void *GetGameManagerParameters() = 0;
+  virtual const void *GetGameManagerParameters() const = 0;
+  virtual void *GetSubobject1D8() = 0;
+  virtual ~FeslUnknown_0041CC50(); // 0x0041CC50
 };
 
 } // namespace Fesl

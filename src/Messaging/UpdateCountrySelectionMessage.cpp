@@ -1,51 +1,44 @@
 #include "UpdateCountrySelectionMessage.h"
 #include "ECBase/ECString.h"
 
-
-
 void FUN_00AD6940();
 
 // From src/Messaging/0x00619740_UpdateCountrySelectionMessage_Create.cpp
 // FUNCTION: 0x00619740
-void* UpdateCountrySelectionMessage::Create()
-{
-    return new UpdateCountrySelectionMessage();
+void *UpdateCountrySelectionMessage::Create() {
+  return new UpdateCountrySelectionMessage();
 }
 
 // From src/Messaging/0x0061A600_UpdateCountrySelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A600
-void* UpdateCountrySelectionMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    return &s_classInfo;
+void *UpdateCountrySelectionMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x0061A630_UpdateCountrySelectionMessage_Clone.cpp
 // FUNCTION: 0x0061A630
-void* UpdateCountrySelectionMessage::Clone()
-{
-    return new UpdateCountrySelectionMessage(*this);
+void *UpdateCountrySelectionMessage::Clone() {
+  return new UpdateCountrySelectionMessage(*this);
 }
 
 // From src/Messaging/0x0061A6A0_UpdateCountrySelectionMessage_InitType.cpp
 // FUNCTION: 0x0061A6A0
-void UpdateCountrySelectionMessage::InitType()
-{
-    if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0) {
-        UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
-        s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
+void UpdateCountrySelectionMessage::InitType() {
+  if ((UpdateCountrySelectionMessage::GetType::s_guard & 1) == 0) {
+    UpdateCountrySelectionMessage::GetType::s_guard =
+        UpdateCountrySelectionMessage::GetType::s_guard | 1;
+    s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x0061A6C0_UpdateCountrySelectionMessage_GetName.cpp
 // FUNCTION: 0x0061A6C0
-void* UpdateCountrySelectionMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UpdateCountrySelectionMessage");
-    return &s_name;
+void *UpdateCountrySelectionMessage::GetName() {
+  static ECBase::ECString s_name(L"UpdateCountrySelectionMessage");
+  return &s_name;
 }
-

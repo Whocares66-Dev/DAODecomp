@@ -2,51 +2,52 @@
 #include "AIEventList.h"
 #include "PlaceableStateTable.h"
 
-static __forceinline PlaceableStateTable* FinishAcquire(PlaceableStateTable* table)
-{
-    if (table != 0)
-        ++table->useCount;
-    return table;
+static __forceinline PlaceableStateTable *
+FinishAcquire(PlaceableStateTable *table) {
+  if (table != 0)
+    ++table->useCount;
+  return table;
 }
 
 // FUNCTION: 0x00A3BE40
-PlaceableStateTable* PlaceableStateTableCache::Acquire(const ECBase::ECString* tableName)
-{
-    AIEventList* list = reinterpret_cast<AIEventList*>(this);
-    void* node = list->GetFrontNode();
-    PlaceableStateTable* t = 0;
-    while (node != 0) {
-        t = static_cast<PlaceableStateTable*>(list->GetNodeValue(node));
-        if (t != 0 && const_cast<ECBase::ECString*>(tableName)->operator==(t->name)) {
-            return FinishAcquire(t);
-        }
-        list->StepForward(&node);
+PlaceableStateTable *
+PlaceableStateTableCache::Acquire(const ECBase::ECString *tableName) {
+  AIEventList *list = reinterpret_cast<AIEventList *>(this);
+  void *node = list->GetFrontNode();
+  PlaceableStateTable *t = 0;
+  while (node != 0) {
+    t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+    if (t != 0 &&
+        const_cast<ECBase::ECString *>(tableName)->operator==(t->name)) {
+      return FinishAcquire(t);
     }
-    t = new PlaceableStateTable(*tableName);
-    if (t) {
-        if (t->stateCount > 0) {
-            list->PushBack(t);
-        } else {
-            delete t;
-            t = 0;
-        }
+    list->StepForward(&node);
+  }
+  t = new PlaceableStateTable(*tableName);
+  if (t) {
+    if (t->stateCount > 0) {
+      list->PushBack(t);
+    } else {
+      delete t;
+      t = 0;
     }
-    return FinishAcquire(t);
+  }
+  return FinishAcquire(t);
 }
 
 // FUNCTION: 0x00A3BF20
-void PlaceableStateTableCache::PurgeUnused()
-{
-    AIEventList* list = reinterpret_cast<AIEventList*>(this);
-    void* node = list->GetFrontNode();
-    while (node != 0) {
-        PlaceableStateTable* t = static_cast<PlaceableStateTable*>(list->GetNodeValue(node));
-        if (t == 0 || t->useCount != 0) {
-            list->StepForward(&node);
-        } else {
-            delete t;
-            list->RemoveNode(node);
-            node = list->GetFrontNode();
-        }
+void PlaceableStateTableCache::PurgeUnused() {
+  AIEventList *list = reinterpret_cast<AIEventList *>(this);
+  void *node = list->GetFrontNode();
+  while (node != 0) {
+    PlaceableStateTable *t =
+        static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+    if (t == 0 || t->useCount != 0) {
+      list->StepForward(&node);
+    } else {
+      delete t;
+      list->RemoveNode(node);
+      node = list->GetFrontNode();
     }
+  }
 }

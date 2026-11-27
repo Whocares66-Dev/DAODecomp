@@ -4,76 +4,74 @@
 #include <string.h>
 
 // FUNCTION: 0x00542EA0
-void GraphicsStructures::ObjectAttachDependency::SetOffsetTranslation(const Math::VectorUA4f* translation)
-{
-    if (static_cast<const void*>(offsetTranslation) != translation) {
-        memcpy(offsetTranslation, translation, sizeof(offsetTranslation));
-    }
+void GraphicsStructures::ObjectAttachDependency::SetOffsetTranslation(
+    const Math::VectorUA4f *translation) {
+  if (static_cast<const void *>(offsetTranslation) != translation) {
+    memcpy(offsetTranslation, translation, sizeof(offsetTranslation));
+  }
 }
 
 // FUNCTION: 0x00542ED0
-void GraphicsStructures::ObjectAttachDependency::SetOffsetRotation(Math::VectorUA4f rotation)
-{
-    offsetRotation[0] = rotation.x;
-    offsetRotation[1] = rotation.y;
-    offsetRotation[2] = rotation.z;
-    offsetRotation[3] = rotation.w;
+void GraphicsStructures::ObjectAttachDependency::SetOffsetRotation(
+    Math::VectorUA4f rotation) {
+  offsetRotation[0] = rotation.x;
+  offsetRotation[1] = rotation.y;
+  offsetRotation[2] = rotation.z;
+  offsetRotation[3] = rotation.w;
 }
 
 // Emit the vftable and its deleting destructor for verification.
 // FUNCTION: 0x00542EF0 GraphicsStructures::ObjectAttachDependency::`scalar deleting destructor'
-void DestroyObjectAttachDependencyForVtable(GraphicsStructures::ObjectAttachDependency* dependency)
-{
-    dependency->GraphicsStructures::ObjectAttachDependency::~ObjectAttachDependency();
+void DestroyObjectAttachDependencyForVtable(
+    GraphicsStructures::ObjectAttachDependency *dependency) {
+  dependency
+      ->GraphicsStructures::ObjectAttachDependency::~ObjectAttachDependency();
 }
 
 // FUNCTION: 0x0054A3E0
-void GraphicsStructures::ObjectAttachDependency::RemoveFromFollower()
-{
-    if (follower != 0) {
-        follower->RemoveDependency(this);
-    }
+void GraphicsStructures::ObjectAttachDependency::RemoveFromFollower() {
+  if (follower != 0) {
+    follower->RemoveDependency(this);
+  }
 }
 
 // FUNCTION: 0x00568C70
-void GraphicsStructures::ObjectAttachDependency::GetMemoryFootprint(int* total, int* other)
-{
-    *total = 0;
-    *other = 0;
-    *total += sizeof(*this);
+void GraphicsStructures::ObjectAttachDependency::GetMemoryFootprint(
+    int *total, int *other) {
+  *total = 0;
+  *other = 0;
+  *total += sizeof(*this);
 }
 
 // FUNCTION: 0x00568C90
-void GraphicsStructures::ObjectAttachDependency::OnAttached()
-{
-    Object* attachedTo = target;
-    if (attachedTo != 0) {
-        Object* child = follower;
-        if (child != 0) {
-            static_cast<Graphics::IBaseObject*>(attachedTo)->OnObjectAttached(child);
-        }
+void GraphicsStructures::ObjectAttachDependency::OnAttached() {
+  Object *attachedTo = target;
+  if (attachedTo != 0) {
+    Object *child = follower;
+    if (child != 0) {
+      static_cast<Graphics::IBaseObject *>(attachedTo)->OnObjectAttached(child);
     }
+  }
 }
 
 // FUNCTION: 0x00568CB0
-void GraphicsStructures::ObjectAttachDependency::OnDetached()
-{
-    Object* attachedTo = target;
-    if (attachedTo != 0) {
-        Graphics::IBaseObject* child = follower;
-        static_cast<Graphics::IBaseObject*>(attachedTo)->RemoveRemoteMaterial(child);
-    }
+void GraphicsStructures::ObjectAttachDependency::OnDetached() {
+  Object *attachedTo = target;
+  if (attachedTo != 0) {
+    Graphics::IBaseObject *child = follower;
+    static_cast<Graphics::IBaseObject *>(attachedTo)
+        ->RemoveRemoteMaterial(child);
+  }
 }
 
 // FUNCTION: 0x00568EF0
-void GraphicsStructures::ObjectAttachDependency::SetTarget(void* target)
-{
-    this->target = static_cast<Object*>(target);
-    if (target != 0) {
-        follower->SetCrustFollowedObject(target);
-        ObjectNode* node = this->target->FindNodeByName(&targetNodeName);
-        if (node != 0) {
-            targetNode = node;
-        }
+void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target) {
+  this->target = static_cast<Object *>(target);
+  if (target != 0) {
+    follower->SetCrustFollowedObject(target);
+    ObjectNode *node = this->target->FindNodeByName(&targetNodeName);
+    if (node != 0) {
+      targetNode = node;
     }
+  }
 }

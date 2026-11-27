@@ -1,6 +1,6 @@
 #include "ECBase/ECString.h"
 namespace stdext {
-size_t hash_value(const ECBase::ECString& key);
+size_t hash_value(const ECBase::ECString &key);
 }
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
@@ -17,562 +17,587 @@ size_t hash_value(const ECBase::ECString& key);
 namespace Multithreading {
 unsigned int GetCurrentThreadId();
 void Yield();
-}
+} // namespace Multithreading
 
 extern unsigned int g_streamingThreadId;
 
-template<> std::pair<std::list<ECResMan::ResourceSource*>::iterator, bool>::pair();
-typedef Map<unsigned int, void*>::Tree MakerMap;
-typedef std::_Tree<std::_Tmap_traits<unsigned int, void*, MakerMap::key_compare, MakerMap::allocator_type, false> > MakerTree;
-template<> MakerTree::_Nodeptr MakerTree::_Buynode();
+template <>
+std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
+typedef Map<unsigned int, void *>::Tree MakerMap;
+typedef std::_Tree<
+    std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare,
+                      MakerMap::allocator_type, false> >
+    MakerTree;
+template <> MakerTree::_Nodeptr MakerTree::_Buynode();
 
 // From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
 bool ECResMan::ResMan::Lock(char tryOnly) {
-    return lockMutex.Lock(tryOnly ? 0 : -1) ? true : false;
+  return lockMutex.Lock(tryOnly ? 0 : -1) ? true : false;
 }
 
 // From src/Resources/0x004C53B0_ECResMan_ResMan_Unlock.cpp
 // FUNCTION: 0x004C53B0
-bool ECResMan::ResMan::Unlock() {
-    return lockMutex.Unlock() ? true : false;
-}
+bool ECResMan::ResMan::Unlock() { return lockMutex.Unlock() ? true : false; }
 
 // From src/Resources/0x004C5450_ECResMan_ResMan_ReleaseResource.cpp
 // FUNCTION: 0x004C5450
-void ECResMan::ResMan::ReleaseResource(void* resource) {
-    Resource* r = (Resource*)resource;
-    if (r) {
-        ResourceSource* src = r->source;
-        if (src && src->Lock(false)) {
-            r->DropReference();
-            src->Unlock();
-        }
+void ECResMan::ResMan::ReleaseResource(void *resource) {
+  Resource *r = (Resource *)resource;
+  if (r) {
+    ResourceSource *src = r->source;
+    if (src && src->Lock(false)) {
+      r->DropReference();
+      src->Unlock();
     }
+  }
 }
 
 // FUNCTION: 0x004C56B0
-bool ECResMan::ResMan::ListNames(void* names, ECBase::ECString* name, void* type, void* loaded, ECBase::ECString* filter) {
-    // The virtual call forwards the stack slot, and the override reads its low byte.
-    union {
-        bool match;
-        unsigned int argument;
-    } matchName;
-    matchName.match = name->size() != 0;
-    bool result = true;
-    bool hasFilter = filter->size() != 0;
-    ECBase::ECList<ResourceSource*>::Cursor cursor;
-    if (Lock(0) == result) {
-        ResourceSource* source = *sourceList.GetFirst(&cursor);
-        while (cursor.second && result == true) {
-            if (!source->closed) {
-                if (!matchName.match || source->name == *name) {
-                    if (!hasFilter || (int)source->name.find(*filter, 0) < 0) {
-                        result = source->ListNames(static_cast<NameList*>(names), static_cast<String*>(type),
-                                                   (unsigned char)(size_t)loaded, matchName.argument);
-                    }
-                    if (matchName.match == true) break;
-                }
-            }
-            source = *sourceList.GetNext_0xC(&cursor);
+bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name,
+                                 void *type, void *loaded,
+                                 ECBase::ECString *filter) {
+  // The virtual call forwards the stack slot, and the override reads its low
+  // byte.
+  union {
+    bool match;
+    unsigned int argument;
+  } matchName;
+  matchName.match = name->size() != 0;
+  bool result = true;
+  bool hasFilter = filter->size() != 0;
+  ECBase::ECList<ResourceSource *>::Cursor cursor;
+  if (Lock(0) == result) {
+    ResourceSource *source = *sourceList.GetFirst(&cursor);
+    while (cursor.second && result == true) {
+      if (!source->closed) {
+        if (!matchName.match || source->name == *name) {
+          if (!hasFilter || (int)source->name.find(*filter, 0) < 0) {
+            result = source->ListNames(
+                static_cast<NameList *>(names), static_cast<String *>(type),
+                (unsigned char)(size_t)loaded, matchName.argument);
+          }
+          if (matchName.match == true)
+            break;
         }
-        Unlock();
+      }
+      source = *sourceList.GetNext_0xC(&cursor);
     }
-    return result;
+    Unlock();
+  }
+  return result;
 }
 
 // From src/Resources/0x004C57A0_ECResMan_ResMan_NotifySourceListeners.cpp
 // FUNCTION: 0x004C57A0
-void ECResMan::ResMan::NotifySourceListeners(int event, void* source) {
-    typedef void (__stdcall *ListenerFn)(int, void*);
-    unsigned count = dynArray.InlineSize();
-    for (unsigned i = 0; i < count; ++i) {
-        ListenerFn& fn = i < dynArray.InlineSize() ? dynArray.RawFirst()[i] : dynArray.s_default;
-        fn(event, source);
-    }
+void ECResMan::ResMan::NotifySourceListeners(int event, void *source) {
+  typedef void(__stdcall * ListenerFn)(int, void *);
+  unsigned count = dynArray.InlineSize();
+  for (unsigned i = 0; i < count; ++i) {
+    ListenerFn &fn =
+        i < dynArray.InlineSize() ? dynArray.RawFirst()[i] : dynArray.s_default;
+    fn(event, source);
+  }
 }
 
 // From src/Resources/0x004C5950_ECResMan_ResMan_ResolveFilePath.cpp
 // FUNCTION: 0x004C5950
-bool ECResMan::ResMan::ResolveFilePath(ECBase::ECString* inOutName) {
-    ECBase::ECList<ResourceSource*>::Cursor pr;
-    ECBase::ECString lower;
-    inOutName->ToLowerAscii(lower);
-    if (Lock(0) == 1) {
-        ResourceSource* e = *sourceList.GetFirst(&pr);
-        while (pr.second) {
-            if (e->open && !e->closed &&
-                (e->GetSortRank() == 0 || e->GetSortRank() == 1) &&
-                e->Find(&lower)) {
-                *inOutName = e->name + *inOutName;
-                Unlock();
-                return true;
-            }
-            e = *sourceList.GetNext_0xC(&pr);
-        }
+bool ECResMan::ResMan::ResolveFilePath(ECBase::ECString *inOutName) {
+  ECBase::ECList<ResourceSource *>::Cursor pr;
+  ECBase::ECString lower;
+  inOutName->ToLowerAscii(lower);
+  if (Lock(0) == 1) {
+    ResourceSource *e = *sourceList.GetFirst(&pr);
+    while (pr.second) {
+      if (e->open && !e->closed &&
+          (e->GetSortRank() == 0 || e->GetSortRank() == 1) && e->Find(&lower)) {
+        *inOutName = e->name + *inOutName;
         Unlock();
+        return true;
+      }
+      e = *sourceList.GetNext_0xC(&pr);
     }
-    return false;
+    Unlock();
+  }
+  return false;
 }
 
 // From src/Resources/0x004C5AB0_ECResMan_ResMan_LoadRimTextures.cpp
 // FUNCTION: 0x004C5AB0
 void ECResMan::ResMan::LoadRimTextures() {
-    if (Lock(0) == true) {
-        {
-            ECBase::ECList<ResourceSource*>::Cursor it;
-            ResourceSource* s = *sourceList.GetFirst(&it);
-            while (it.second) {
-                if (!s->closed && s->GetSortRank() == 2) {
-                    ((RIMSource*)s)->LoadTextures();
-                }
-                s = *sourceList.GetNext_0xC(&it);
-            }
+  if (Lock(0) == true) {
+    {
+      ECBase::ECList<ResourceSource *>::Cursor it;
+      ResourceSource *s = *sourceList.GetFirst(&it);
+      while (it.second) {
+        if (!s->closed && s->GetSortRank() == 2) {
+          ((RIMSource *)s)->LoadTextures();
         }
-        Unlock();
-        return;
+        s = *sourceList.GetNext_0xC(&it);
+      }
     }
+    Unlock();
+    return;
+  }
 }
 
 // From src/Resources/0x004C5BA0_ECResMan_ResMan_MakeSource.cpp
 // FUNCTION: 0x004C5BA0
-ECResMan::ResourceSource* ECResMan::ResMan::MakeSource(ECBase::ECString* path, unsigned int kind, int priority, int d, int e) {
-    if (path->size() != 0) {
-        void*& fp = makerMap.FindValue(kind);
-        if (fp != 0) {
-            ResourceSource* s = ((ResourceSource* (__stdcall*)(ECBase::ECString*, int, int, int, int))fp)(path, priority, 0, d, e);
-            if (s != 0) {
-                if (s->open) {
-                    return s;
-                }
-                delete s;
-            }
+ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path,
+                                                       unsigned int kind,
+                                                       int priority, int d,
+                                                       int e) {
+  if (path->size() != 0) {
+    void *&fp = makerMap.FindValue(kind);
+    if (fp != 0) {
+      ResourceSource *s =
+          ((ResourceSource * (__stdcall *)(ECBase::ECString *, int, int, int,
+                                           int)) fp)(path, priority, 0, d, e);
+      if (s != 0) {
+        if (s->open) {
+          return s;
         }
+        delete s;
+      }
     }
-    return 0;
+  }
+  return 0;
 }
 
 // From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
 // FUNCTION: 0x004C5E40
-bool ECResMan::ResMan::HasResource(void* name) {
-    bool found = false;
-    ECBase::ECList<ResourceSource*>::Cursor it;
-    {
-        ECBase::ECString lower;
-        ((ECBase::ECString*)name)->ToLowerAscii(lower);
-        if (Lock(0) == true) {
-            StringMap<Core::ListQueue<ResourceSource*>*, ECBase::ECString>::Cursor f = typeMap.FUN_004C5BF0(lower.Right(3));
-            if (f.second) {
-                Core::ListQueue<ResourceSource*>* list = f.first->second;
-                ResourceSource* node = *list->GetFirst(&it);
-                while (it.second && !found) {
-                    if (!node->closed) {
-                        found = node->Find(&lower) != 0;
-                    }
-                    node = *list->GetNext_0xC(&it);
-                }
-            }
-            Unlock();
+bool ECResMan::ResMan::HasResource(void *name) {
+  bool found = false;
+  ECBase::ECList<ResourceSource *>::Cursor it;
+  {
+    ECBase::ECString lower;
+    ((ECBase::ECString *)name)->ToLowerAscii(lower);
+    if (Lock(0) == true) {
+      StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor
+          f = typeMap.FUN_004C5BF0(lower.Right(3));
+      if (f.second) {
+        Core::ListQueue<ResourceSource *> *list = f.first->second;
+        ResourceSource *node = *list->GetFirst(&it);
+        while (it.second && !found) {
+          if (!node->closed) {
+            found = node->Find(&lower) != 0;
+          }
+          node = *list->GetNext_0xC(&it);
         }
+      }
+      Unlock();
     }
-    return *(volatile bool*)&found;
+  }
+  return *(volatile bool *)&found;
 }
 
 // From src/Resources/0x004C5FA0_ECResMan_ResMan_GetRimLoadState.cpp
 // FUNCTION: 0x004C5FA0
-int ECResMan::ResMan::GetRimLoadState(void* name) {
-    int result = 0;
-    ECBase::ECString key;
-    ((ECBase::ECString*)name)->ToLowerAscii(key);
-    if (rimMutex.Lock(-1) == true) {
-        StringMap<RimEntry, ECBase::ECString>::Cursor r = rimMap.FUN_004C5BF0(key);
-        if (r.second == 1) {
-            RimEntry* entry = &r.first->second;
-            result = entry->state;
-            if (result == 2 && entry->loaded == 0) {
-                result = 1;
-            }
-        }
-        rimMutex.Unlock();
+int ECResMan::ResMan::GetRimLoadState(void *name) {
+  int result = 0;
+  ECBase::ECString key;
+  ((ECBase::ECString *)name)->ToLowerAscii(key);
+  if (rimMutex.Lock(-1) == true) {
+    StringMap<RimEntry, ECBase::ECString>::Cursor r = rimMap.FUN_004C5BF0(key);
+    if (r.second == 1) {
+      RimEntry *entry = &r.first->second;
+      result = entry->state;
+      if (result == 2 && entry->loaded == 0) {
+        result = 1;
+      }
     }
-    return result;
+    rimMutex.Unlock();
+  }
+  return result;
 }
 
 // From src/Resources/0x004C6090_ECResMan_ResMan_GetRimSize.cpp
 // FUNCTION: 0x004C6090
-int ECResMan::ResMan::GetRimSize(void* name, bool zeroIfMissing) {
-    int result = zeroIfMissing ? 0 : -1;
-    ECBase::ECString lower;
-    ECBase::ECString* s = (ECBase::ECString*)name;
-    s->ToLowerAscii(lower);
-    if (rimMutex.Lock(-1) == true) {
-        StringMap<RimEntry, ECBase::ECString>::Cursor pair = rimMap.FUN_004C5BF0(lower);
-        if (pair.second == true)
-            result = pair.first->second.size;
-        rimMutex.Unlock();
-    }
-    return result;
+int ECResMan::ResMan::GetRimSize(void *name, bool zeroIfMissing) {
+  int result = zeroIfMissing ? 0 : -1;
+  ECBase::ECString lower;
+  ECBase::ECString *s = (ECBase::ECString *)name;
+  s->ToLowerAscii(lower);
+  if (rimMutex.Lock(-1) == true) {
+    StringMap<RimEntry, ECBase::ECString>::Cursor pair =
+        rimMap.FUN_004C5BF0(lower);
+    if (pair.second == true)
+      result = pair.first->second.size;
+    rimMutex.Unlock();
+  }
+  return result;
 }
 
 // From src/Resources/0x004C6180_ECResMan_ResMan_SetRimState.cpp
 // FUNCTION: 0x004C6180
-void ECResMan::ResMan::SetRimState(void* name, int state) {
-    ECBase::ECString lower;
-    ECBase::ECString* s = (ECBase::ECString*)name;
-    s->ToLowerAscii(lower);
-    if (rimMutex.Lock(-1) == true) {
-        StringMap<RimEntry, ECBase::ECString>::Cursor pair = rimMap.FUN_004C5BF0(lower);
-        if (pair.second == true) {
-            RimEntry* __restrict entry = &pair.first->second;
-            entry->state = state;
-            if (state != 2)
-                entry->loaded = false;
-        }
-        rimMutex.Unlock();
+void ECResMan::ResMan::SetRimState(void *name, int state) {
+  ECBase::ECString lower;
+  ECBase::ECString *s = (ECBase::ECString *)name;
+  s->ToLowerAscii(lower);
+  if (rimMutex.Lock(-1) == true) {
+    StringMap<RimEntry, ECBase::ECString>::Cursor pair =
+        rimMap.FUN_004C5BF0(lower);
+    if (pair.second == true) {
+      RimEntry *__restrict entry = &pair.first->second;
+      entry->state = state;
+      if (state != 2)
+        entry->loaded = false;
     }
+    rimMutex.Unlock();
+  }
 }
 
 // From src/Resources/0x004C6270_ECResMan_ResMan_IsRimRegistered.cpp
 // FUNCTION: 0x004C6270
-bool ECResMan::ResMan::IsRimRegistered(void* name) {
-    bool found = false;
-    ECBase::ECString lower;
-    ECBase::ECString* s = (ECBase::ECString*)name;
-    s->ToLowerAscii(lower);
-    if (rimMutex.Lock(-1) == true) {
-        StringMap<RimEntry, ECBase::ECString>::Cursor pair = rimMap.FUN_004C5BF0(lower);
-        if (pair.second == 1)
-            found = true;
-        rimMutex.Unlock();
-    }
-    return found;
+bool ECResMan::ResMan::IsRimRegistered(void *name) {
+  bool found = false;
+  ECBase::ECString lower;
+  ECBase::ECString *s = (ECBase::ECString *)name;
+  s->ToLowerAscii(lower);
+  if (rimMutex.Lock(-1) == true) {
+    StringMap<RimEntry, ECBase::ECString>::Cursor pair =
+        rimMap.FUN_004C5BF0(lower);
+    if (pair.second == 1)
+      found = true;
+    rimMutex.Unlock();
+  }
+  return found;
 }
 
 // From src/Resources/0x004C6330_ECResMan_ResMan_UnindexSourceByType.cpp
 // FUNCTION: 0x004C6330
-void ECResMan::ResMan::UnindexSourceByType(ResourceSource* source) {
-    if (source != 0 && source->open != 0) {
-        unsigned count = source->list.InlineSize();
-        for (unsigned i = 0; i < count; ++i) {
-            const ECBase::ECString* name = i < source->list.InlineSize() ? source->list.RawFirst() + i : &source->list.s_default;
-            StringMap<Core::ListQueue<ResourceSource*>*, ECBase::ECString>::Cursor r = typeMap.FUN_004C5BF0(*name);
-            if (r.second) {
-                r.first->second->ListRemoveValue(&source);
-            }
-        }
+void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source) {
+  if (source != 0 && source->open != 0) {
+    unsigned count = source->list.InlineSize();
+    for (unsigned i = 0; i < count; ++i) {
+      const ECBase::ECString *name = i < source->list.InlineSize()
+                                         ? source->list.RawFirst() + i
+                                         : &source->list.s_default;
+      StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor
+          r = typeMap.FUN_004C5BF0(*name);
+      if (r.second) {
+        r.first->second->ListRemoveValue(&source);
+      }
     }
+  }
 }
 
 // FUNCTION: 0x004C6490
 bool ECResMan::ResMan::SweepClosedSources(bool flag) {
-    static unsigned s_sweepSlice;
-    if (field0 > 0) {
-        return true;
+  static unsigned s_sweepSlice;
+  if (field0 > 0) {
+    return true;
+  }
+  if (field0 < 0) {
+    field0 = 0;
+  }
+  bool result = true;
+  if (Lock(1)) {
+    bool sweepAll;
+    if (flag == 0 || (sweepAll = false, s_sweepSlice == 0)) {
+      sweepAll = true;
     }
-    if (field0 < 0) {
-        field0 = 0;
-    }
-    bool result = true;
-    if (Lock(1)) {
-        bool sweepAll;
-        if (flag == 0 || (sweepAll = false, s_sweepSlice == 0)) {
-            sweepAll = true;
+    s_sweepSlice = (s_sweepSlice + 1) % 5;
+    typedef ECBase::ECList<ResourceSource *>::Cursor Cursor;
+    Cursor cursor;
+    ResourceSource *source = *sourceList.GetFirst(&cursor);
+    bool valid = cursor.second;
+    if (valid == true) {
+      do {
+        if (!source->Empty(flag, sweepAll)) {
+          result = false;
+          break;
         }
-        s_sweepSlice = (s_sweepSlice + 1) % 5;
-        typedef ECBase::ECList<ResourceSource*>::Cursor Cursor;
-        Cursor cursor;
-        ResourceSource* source = *sourceList.GetFirst(&cursor);
-        bool valid = cursor.second;
-        if (valid == true) {
-            do {
-                if (!source->Empty(flag, sweepAll)) {
-                    result = false;
-                    break;
-                }
-                if (!source->closed || !source->map.empty()) {
-                    source = *sourceList.GetNext_0xC(&cursor);
-                    valid = cursor.second;
-                } else {
-                    UnindexSourceByType(source);
-                    delete source;
-                    struct CursorStorage {
-                        unsigned int words[sizeof(Cursor) / sizeof(unsigned int)];
-                    } storage;
-                    Cursor* next = sourceList.erase(&storage, &cursor);
-                    valid = next->second;
-                    const Core::ListQueue<ResourceSource*>::iterator position = next->first;
-                    cursor.first = position;
-                    cursor.second = valid;
-                    if (valid) {
-                        source = *position;
-                    }
-                }
-            } while (valid == true);
+        if (!source->closed || !source->map.empty()) {
+          source = *sourceList.GetNext_0xC(&cursor);
+          valid = cursor.second;
+        } else {
+          UnindexSourceByType(source);
+          delete source;
+          struct CursorStorage {
+            unsigned int words[sizeof(Cursor) / sizeof(unsigned int)];
+          } storage;
+          Cursor *next = sourceList.erase(&storage, &cursor);
+          valid = next->second;
+          const Core::ListQueue<ResourceSource *>::iterator position =
+              next->first;
+          cursor.first = position;
+          cursor.second = valid;
+          if (valid) {
+            source = *position;
+          }
         }
-        Unlock();
+      } while (valid == true);
     }
-    return result;
+    Unlock();
+  }
+  return result;
 }
 
 // From src/Resources/0x004C6880_ECResMan_ResMan_RegisterSourceMaker.cpp
 // FUNCTION: 0x004C6880
-bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void* maker) {
-    bool result = false;
-    if (Lock(0) == true) {
-        if (makerMap.FindValue(kind) == 0) {
-            makerMap.entries.insert(std::pair<const unsigned int, void*>(kind, maker));
-            result = true;
-        }
-        Unlock();
+bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void *maker) {
+  bool result = false;
+  if (Lock(0) == true) {
+    if (makerMap.FindValue(kind) == 0) {
+      makerMap.entries.insert(
+          std::pair<const unsigned int, void *>(kind, maker));
+      result = true;
     }
-    return result;
+    Unlock();
+  }
+  return result;
 }
 
 // From src/Resources/0x004C6920_ECResMan_ResMan_RescanDirectorySources.cpp
 // FUNCTION: 0x004C6920
-ECBase::ECDynArray<ECBase::ECString>* ECResMan::ResMan::RescanDirectorySources(ECBase::ECDynArray<ECBase::ECString>* names) {
-    ECBase::ECDynArray<ECBase::ECString>* result = 0;
-    if (mutex.Lock(-1) == 1) {
-        if (sourcesOut == 0) {
-            sourcesOut = new ECBase::ECDynArray<ECBase::ECString>(0);
-            ECBase::ECList<ResourceSource*>::Cursor it;
-            DirectorySource* src = (DirectorySource*)*sourceList.GetFirst(&it);
-            while (it.second) {
-                if (src->open && !src->closed &&
-                    (src->GetSortRank() == 0 || src->GetSortRank() == 1) &&
-                    names->Contains(src->name) == 1) {
-                    src->Rescan();
-                }
-                src = (DirectorySource*)*sourceList.GetNext_0xC(&it);
-            }
-            result = sourcesOut;
-            sourcesOut = 0;
+ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
+    ECBase::ECDynArray<ECBase::ECString> *names) {
+  ECBase::ECDynArray<ECBase::ECString> *result = 0;
+  if (mutex.Lock(-1) == 1) {
+    if (sourcesOut == 0) {
+      sourcesOut = new ECBase::ECDynArray<ECBase::ECString>(0);
+      ECBase::ECList<ResourceSource *>::Cursor it;
+      DirectorySource *src = (DirectorySource *)*sourceList.GetFirst(&it);
+      while (it.second) {
+        if (src->open && !src->closed &&
+            (src->GetSortRank() == 0 || src->GetSortRank() == 1) &&
+            names->Contains(src->name) == 1) {
+          src->Rescan();
         }
-        mutex.Unlock();
+        src = (DirectorySource *)*sourceList.GetNext_0xC(&it);
+      }
+      result = sourcesOut;
+      sourcesOut = 0;
     }
-    return result;
+    mutex.Unlock();
+  }
+  return result;
 }
 
-template<class T, class K>
-typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K& key)
-{
-    Cursor r;
-    r.second = false;
-    typename Map::iterator i = map.find(key);
-    if (i != map.end()) {
-        r.second = true;
-        r.first = i;
-    }
-    return r;
+template <class T, class K>
+typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K &key) {
+  Cursor r;
+  r.second = false;
+  typename Map::iterator i = map.find(key);
+  if (i != map.end()) {
+    r.second = true;
+    r.first = i;
+  }
+  return r;
 }
 
-template<> ECResMan::RimEntry& stdext::hash_map<ECBase::ECString, ECResMan::RimEntry>::operator[](const ECBase::ECString&);
+template <>
+ECResMan::RimEntry &
+stdext::hash_map<ECBase::ECString, ECResMan::RimEntry>::operator[](
+    const ECBase::ECString &);
 
 // From src/Resources/0x004C7A10_ECResMan_ResMan_ReleaseSourceRef.cpp
 // FUNCTION: 0x004C7880
 ECResMan::ResMan::ResMan()
-    : field0(0), sourceList(0), typeMap(0), lockMutex(true, 0), makerMap(), rimMap(RimEntry()),
-      rimMutex(true, 0), sourcesOut(0), mutex(true, 0), dynArray(0)
-{
-}
+    : field0(0), sourceList(0), typeMap(0), lockMutex(true, 0), makerMap(),
+      rimMap(RimEntry()), rimMutex(true, 0), sourcesOut(0), mutex(true, 0),
+      dynArray(0) {}
 
 // FUNCTION: 0x004C7A10
-bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource* source) {
-    bool result = false;
-    if (Lock(0) == true) {
-        if (source->GetSortRank() != 2) {
-            Manager()->NotifySourceListeners(0, source);
-        }
-        source->RemoveReference();
-        if (source->GetReferenceCount() == 0) {
-            source->Close();
-            if (source->map.size() == 0) {
-                sourceList.ListRemoveValue(&source);
-                UnindexSourceByType(source);
-                Multithreading::Task* task = new DeleteSourceTask(source);
-                if (task != 0) {
-                    Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-                }
-            }
-        }
-        result = true;
+bool ECResMan::ResMan::ReleaseSourceRef(ResourceSource *source) {
+  bool result = false;
+  if (Lock(0) == true) {
+    if (source->GetSortRank() != 2) {
+      Manager()->NotifySourceListeners(0, source);
     }
-    Unlock();
-    return result;
+    source->RemoveReference();
+    if (source->GetReferenceCount() == 0) {
+      source->Close();
+      if (source->map.size() == 0) {
+        sourceList.ListRemoveValue(&source);
+        UnindexSourceByType(source);
+        Multithreading::Task *task = new DeleteSourceTask(source);
+        if (task != 0) {
+          Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+        }
+      }
+    }
+    result = true;
+  }
+  Unlock();
+  return result;
 }
 
 // From src/Resources/0x004C7B00_ECResMan_ResMan_RegisterRim.cpp
 // FUNCTION: 0x004C7B00
-bool ECResMan::ResMan::RegisterRim(ResourceSource* source, const ECBase::ECString* name, int priority, unsigned int flag)
-{
-    bool result = false;
-    ECBase::ECString lowered;
-    name->ToLowerAscii(lowered);
-    Multithreading::Mutex* mutex = &rimMutex;
-    if (mutex->Lock(-1)) {
-        typedef StringMap<RimEntry, ECBase::ECString> RimMapType;
-        RimMapType* map = &rimMap;
-        RimMapType::Cursor cur = map->FUN_004C5BF0(lowered);
-        bool replace = true;
-        if (cur.second == true) {
-            const RimEntry& existing = cur.first->second;
-            if ((unsigned char)source->ComesBefore(existing.source) != 0
-                || existing.state == 2
-                || existing.state == 1) {
-                replace = false;
-            }
-        }
-        if (replace) {
-            RimEntry entry;
-            entry.source = source;
-            entry.state = 0;
-            entry.priority = priority;
-            entry.size = flag;
-            map->map[lowered] = entry;
-            result = true;
-        }
-        mutex->Unlock();
+bool ECResMan::ResMan::RegisterRim(ResourceSource *source,
+                                   const ECBase::ECString *name, int priority,
+                                   unsigned int flag) {
+  bool result = false;
+  ECBase::ECString lowered;
+  name->ToLowerAscii(lowered);
+  Multithreading::Mutex *mutex = &rimMutex;
+  if (mutex->Lock(-1)) {
+    typedef StringMap<RimEntry, ECBase::ECString> RimMapType;
+    RimMapType *map = &rimMap;
+    RimMapType::Cursor cur = map->FUN_004C5BF0(lowered);
+    bool replace = true;
+    if (cur.second == true) {
+      const RimEntry &existing = cur.first->second;
+      if ((unsigned char)source->ComesBefore(existing.source) != 0 ||
+          existing.state == 2 || existing.state == 1) {
+        replace = false;
+      }
     }
-    return result;
+    if (replace) {
+      RimEntry entry;
+      entry.source = source;
+      entry.state = 0;
+      entry.priority = priority;
+      entry.size = flag;
+      map->map[lowered] = entry;
+      result = true;
+    }
+    mutex->Unlock();
+  }
+  return result;
 }
 
 // From src/Resources/0x004C80F0_ECResMan_ResMan_ReleaseSource.cpp
 // FUNCTION: 0x004C80F0
-bool ECResMan::ResMan::ReleaseSource(void* param_1) {
-    bool released = false;
-    ECBase::ECList<ResourceSource*>::Cursor it;
-    if (Lock(0) == true) {
-        ResourceSource* source = *sourceList.GetFirst(&it);
-        if (it.second) {
-            while (true) {
-                bool eq = source->name.operator==(*(const ECBase::ECString*)param_1);
-                if (eq && !source->closed) {
-                    ReleaseSourceRef(source);
-                    released = true;
-                    break;
-                }
-                source = *sourceList.GetNext_0xC(&it);
-                if (!it.second) break;
-            }
+bool ECResMan::ResMan::ReleaseSource(void *param_1) {
+  bool released = false;
+  ECBase::ECList<ResourceSource *>::Cursor it;
+  if (Lock(0) == true) {
+    ResourceSource *source = *sourceList.GetFirst(&it);
+    if (it.second) {
+      while (true) {
+        bool eq = source->name.operator==(*(const ECBase::ECString *)param_1);
+        if (eq && !source->closed) {
+          ReleaseSourceRef(source);
+          released = true;
+          break;
         }
-        Unlock();
+        source = *sourceList.GetNext_0xC(&it);
+        if (!it.second)
+          break;
+      }
     }
-    return released;
+    Unlock();
+  }
+  return released;
 }
 
 // From src/Resources/0x004C8330_ECResMan_ResMan_ReleaseRim.cpp
 // FUNCTION: 0x004C8330
-bool ECResMan::ResMan::ReleaseRim(void* name) {
-    bool flag = false;
-    ECBase::ECString lower;
-    ((ECBase::ECString*)name)->ToLowerAscii(lower);
-    ECBase::ECString result;
-    if (rimMutex.Lock(-1) == 1) {
-        StringMap<RimEntry, ECBase::ECString>::Cursor p = rimMap.FUN_004C5BF0(lower);
-        if (p.second == 1) {
-            ECBase::ECString* lhs = &p.first->second.source->name;
-            result = *lhs + *(ECBase::ECString*)name;
-        } else if (!IsGpuRimName((ECBase::ECString*)name)) {
-            ECBase::ECString gpu(*(ECBase::ECString*)name);
-            GpuRimName(&gpu);
-            if (gpu.size() != 0) {
-                rimMutex.Unlock();
-                return ReleaseRim(&gpu);
-            }
-        }
+bool ECResMan::ResMan::ReleaseRim(void *name) {
+  bool flag = false;
+  ECBase::ECString lower;
+  ((ECBase::ECString *)name)->ToLowerAscii(lower);
+  ECBase::ECString result;
+  if (rimMutex.Lock(-1) == 1) {
+    StringMap<RimEntry, ECBase::ECString>::Cursor p =
+        rimMap.FUN_004C5BF0(lower);
+    if (p.second == 1) {
+      ECBase::ECString *lhs = &p.first->second.source->name;
+      result = *lhs + *(ECBase::ECString *)name;
+    } else if (!IsGpuRimName((ECBase::ECString *)name)) {
+      ECBase::ECString gpu(*(ECBase::ECString *)name);
+      GpuRimName(&gpu);
+      if (gpu.size() != 0) {
         rimMutex.Unlock();
+        return ReleaseRim(&gpu);
+      }
     }
-    if (result.size() != 0) {
-        flag = ReleaseSource((void*)&result);
-    }
-    return flag;
+    rimMutex.Unlock();
+  }
+  if (result.size() != 0) {
+    flag = ReleaseSource((void *)&result);
+  }
+  return flag;
 }
 
 // From src/Resources/0x004C8550_ECResMan_ResMan_LoadRim.cpp
 // FUNCTION: 0x004C8550
-bool ECResMan::ResMan::LoadRim(ECBase::ECString* name, bool async, void* a, void* b,
-                               int offsetOverride, int c, int d)
-{
-    bool result = false;
-    ECBase::ECString lower;
-    name->ToLowerAscii(lower);
-    bool gpu = IsGpuRimName(name);
-    bool found = false;
-    ECBase::ECString path;
-    int offset = 0;
-    int state = 0;
+bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a,
+                               void *b, int offsetOverride, int c, int d) {
+  bool result = false;
+  ECBase::ECString lower;
+  name->ToLowerAscii(lower);
+  bool gpu = IsGpuRimName(name);
+  bool found = false;
+  ECBase::ECString path;
+  int offset = 0;
+  int state = 0;
 
-    if (rimMutex.Lock(-1) == true) {
-        {
-            StringMap<RimEntry, ECBase::ECString>::Cursor p = rimMap.FUN_004C5BF0(lower);
-            if (p.second == true) {
-                found = true;
-                RimEntry& entry = p.first->second;
-                const ECBase::ECString& baseDir = entry.source->name;
-                path = baseDir + *name;
-                offset = entry.priority;
-                state = entry.state;
-            }
+  if (rimMutex.Lock(-1) == true) {
+    {
+      StringMap<RimEntry, ECBase::ECString>::Cursor p =
+          rimMap.FUN_004C5BF0(lower);
+      if (p.second == true) {
+        found = true;
+        RimEntry &entry = p.first->second;
+        const ECBase::ECString &baseDir = entry.source->name;
+        path = baseDir + *name;
+        offset = entry.priority;
+        state = entry.state;
+      }
+    }
+    rimMutex.Unlock();
+    if (found) {
+      if (offsetOverride != -1) {
+        offset = offsetOverride;
+      }
+      ResourceSource *source = 0;
+      if (state == 0) {
+        source = MakeSource(&path, 2, offset, 0, 0);
+      } else if (Lock(0) == true) {
+        ECBase::ECList<ResourceSource *>::Cursor it;
+        ResourceSource *cur = *sourceList.GetFirst(&it);
+        while (it.second) {
+          if (!cur->closed && cur->name == path) {
+            source = cur;
+            break;
+          }
+          cur = *sourceList.GetNext_0xC(&it);
         }
-        rimMutex.Unlock();
-        if (found) {
-            if (offsetOverride != -1) {
-                offset = offsetOverride;
-            }
-            ResourceSource* source = 0;
-            if (state == 0) {
-                source = MakeSource(&path, 2, offset, 0, 0);
-            } else if (Lock(0) == true) {
-                ECBase::ECList<ResourceSource*>::Cursor it;
-                ResourceSource* cur = *sourceList.GetFirst(&it);
-                while (it.second) {
-                    if (!cur->closed && cur->name == path) {
-                        source = cur;
-                        break;
-                    }
-                    cur = *sourceList.GetNext_0xC(&it);
-                }
-                Unlock();
-            }
-            if (source && source->open && state != 2 &&
-                source->GetReferenceCount() == 1) {
-                ((RIMSource*)source)->word114 = c;
-                ((RIMSource*)source)->word118 = d;
-                if (async && g_streamingThreadId != -1 &&
-                    Multithreading::GetCurrentThreadId() != g_streamingThreadId) {
-                    RIMLoadTask* task = new RIMLoadTask(source, (int)a, (int)b);
-                    if (task) {
-                        SetRimState(name, 1);
-                        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-                        return true;
-                    }
-                }
-                result = FinishRimLoad(source, (int)a, (int)b);
-            }
-        } else {
-            goto missing;
+        Unlock();
+      }
+      if (source && source->open && state != 2 &&
+          source->GetReferenceCount() == 1) {
+        ((RIMSource *)source)->word114 = c;
+        ((RIMSource *)source)->word118 = d;
+        if (async && g_streamingThreadId != -1 &&
+            Multithreading::GetCurrentThreadId() != g_streamingThreadId) {
+          RIMLoadTask *task = new RIMLoadTask(source, (int)a, (int)b);
+          if (task) {
+            SetRimState(name, 1);
+            Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+            return true;
+          }
         }
+        result = FinishRimLoad(source, (int)a, (int)b);
+      }
     } else {
-    missing:
-        if (!gpu) {
-            ECBase::ECString gpuName(*name);
-            GpuRimName(&gpuName);
-            if (gpuName.size() != 0) {
-                return LoadRim(&gpuName, async, a, b, offsetOverride, c, d);
-            }
-        }
+      goto missing;
     }
-    if (result && !async) {
-        while (GetRimLoadState(name) == 1) {
-            Multithreading::Yield();
-        }
-        if (!gpu) {
-            ECBase::ECString gpuName(*name);
-            GpuRimName(&gpuName);
-            while (GetRimLoadState(&gpuName) == 1) {
-                Multithreading::Yield();
-            }
-        }
+  } else {
+  missing:
+    if (!gpu) {
+      ECBase::ECString gpuName(*name);
+      GpuRimName(&gpuName);
+      if (gpuName.size() != 0) {
+        return LoadRim(&gpuName, async, a, b, offsetOverride, c, d);
+      }
     }
-    return result;
+  }
+  if (result && !async) {
+    while (GetRimLoadState(name) == 1) {
+      Multithreading::Yield();
+    }
+    if (!gpu) {
+      ECBase::ECString gpuName(*name);
+      GpuRimName(&gpuName);
+      while (GetRimLoadState(&gpuName) == 1) {
+        Multithreading::Yield();
+      }
+    }
+  }
+  return result;
 }

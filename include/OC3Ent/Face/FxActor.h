@@ -1,8 +1,10 @@
 #pragma once
-// OC3Ent::Face::FxActor: 0x60A4 bytes (from FxClass registration at 0x00A0B410).
-// Base: FxNamedObject (RTTI: FxNamedObject, FxObject, FxUseAllocator).
-// Vftable 0x00B572CC: slot 0 0x00A0B520, slot 1 0x00A0B540, slot 2 0x00A0B4A0 (scalar deleting dtor), slot 3 0x00A0AD00 (Serialize).
-// The actor list (0x00C4BD40) is an FxList<FxActor*>* (FindActor 0x00A0A6B0, AddActor 0x00A0A760, RemoveActor 0x00A0AAF0).
+// OC3Ent::Face::FxActor: 0x60A4 bytes (from FxClass registration at
+// 0x00A0B410). Base: FxNamedObject (RTTI: FxNamedObject, FxObject,
+// FxUseAllocator). Vftable 0x00B572CC: slot 0 0x00A0B520, slot 1 0x00A0B540,
+// slot 2 0x00A0B4A0 (scalar deleting dtor), slot 3 0x00A0AD00 (Serialize). The
+// actor list (0x00C4BD40) is an FxList<FxActor*>* (FindActor 0x00A0A6B0,
+// AddActor 0x00A0A760, RemoveActor 0x00A0AAF0).
 #include "OC3Ent/Face/FxNamedObject.h"
 #include "OC3Ent/Face/FxName.h"
 #include "OC3Ent/Face/FxArray.h"
@@ -18,43 +20,44 @@
 namespace OC3Ent {
 namespace Face {
 
-typedef FxList<FxActorInstance*> FxActorInstanceList;
+typedef FxList<FxActorInstance *> FxActorInstanceList;
 
-// The list of mounted anim groups: FxAnimGroupNode elements (0x1C bytes) whose sentinel is built by
-// FxAnimGroupNode::Construct 0x0084E900 (FxActor::MountAnimSet 0x00A0A930, FxActor::UnmountAnimSet 0x00A0B1D0).
+// The list of mounted anim groups: FxAnimGroupNode elements (0x1C bytes) whose
+// sentinel is built by FxAnimGroupNode::Construct 0x0084E900
+// (FxActor::MountAnimSet 0x00A0A930, FxActor::UnmountAnimSet 0x00A0B1D0).
 class FxAnimGroupList {
 public:
-    struct Iterator {
-        FxAnimGroupNode* node;
-        __forceinline Iterator(FxAnimGroupNode* n) : node(n) {}
-    };
+  struct Iterator {
+    FxAnimGroupNode *node;
+    __forceinline Iterator(FxAnimGroupNode *n) : node(n) {}
+  };
 
-    FxAnimGroupNode* head;  // +0x0
-    unsigned int count;     // +0x4
+  FxAnimGroupNode *head; // +0x0
+  unsigned int count;    // +0x4
 
-    // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x6078 and +0x607C.
-    FxAnimGroupList() : head(0), count(0) {}
+  // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x6078 and +0x607C.
+  FxAnimGroupList() : head(0), count(0) {}
 
-    __forceinline FxAnimGroupNode* GetHead() {
-        if (!head) {
-            head = (FxAnimGroupNode*)FxAlloc(sizeof(FxAnimGroupNode));
-            FxAnimGroupNode::Construct(head);
-            head->next = head;
-            head->prev = head;
-        }
-        return head;
+  __forceinline FxAnimGroupNode *GetHead() {
+    if (!head) {
+      head = (FxAnimGroupNode *)FxAlloc(sizeof(FxAnimGroupNode));
+      FxAnimGroupNode::Construct(head);
+      head->next = head;
+      head->prev = head;
     }
+    return head;
+  }
 
-    void Clear();  // 0x00A0A8D0
-    Iterator Insert(const FxAnimGroup& element, Iterator pos);  // 0x00A0A4F0
-    __forceinline ~FxAnimGroupList() {
-        Clear();
-        if (head) {
-            head->~FxAnimGroupNode();
-            FxFree(head, sizeof(FxAnimGroupNode));
-            head = 0;
-        }
+  void Clear();                                              // 0x00A0A8D0
+  Iterator Insert(const FxAnimGroup &element, Iterator pos); // 0x00A0A4F0
+  __forceinline ~FxAnimGroupList() {
+    Clear();
+    if (head) {
+      head->~FxAnimGroupNode();
+      FxFree(head, sizeof(FxAnimGroupNode));
+      head = 0;
     }
+  }
 };
 
 class FxArchive;
@@ -62,40 +65,42 @@ class FxAnimSet;
 
 class FxActor : public FxNamedObject {
 public:
-    char unk8;                         // +0x08
-    char unk9;                         // +0x09
-    char padA[2];                      // +0x0A
-    FxMasterBoneList bones;            // +0x0C
-    FxFaceGraph graph;                 // +0x1C
-    FxCompiledFaceGraph compiled;      // +0x3C
-    FxAnimGroup defaultGroup;          // +0x6058
-    FxArray<FxAnimGroup> animGroups;   // +0x606C (destructor 0x00A0A240)
-    FxAnimGroupList animGroupList;     // +0x6078
-    FxActorInstanceList instances;     // +0x6080
-    FxPhonemeMap phonemeMap;           // +0x6088
+  char unk8;                       // +0x08
+  char unk9;                       // +0x09
+  char padA[2];                    // +0x0A
+  FxMasterBoneList bones;          // +0x0C
+  FxFaceGraph graph;               // +0x1C
+  FxCompiledFaceGraph compiled;    // +0x3C
+  FxAnimGroup defaultGroup;        // +0x6058
+  FxArray<FxAnimGroup> animGroups; // +0x606C (destructor 0x00A0A240)
+  FxAnimGroupList animGroupList;   // +0x6078
+  FxActorInstanceList instances;   // +0x6080
+  FxPhonemeMap phonemeMap;         // +0x6088
 
-    static FxActor* FindActor(const FxName& name);  // 0x00A0A6B0
-    static bool AddActor(FxActor* actor);  // 0x00A0A760
-    void FUN_00A0ABB0(FxActorInstance* instance);  // 0x00A0ABB0
-    void FUN_00A0AC30(FxActorInstance* instance);  // 0x00A0AC30
-    void FUN_00A0A600();  // 0x00A0A600
-    bool MountAnimSet(const FxAnimSet& animSet, int* result);  // 0x00A0A930
-    // Inlined into MountAnimSet 0x00A0A930 (defined in its source file).
-    unsigned int FindAnimGroupIndex(const FxName& name, unsigned int numGroups);
-    static bool RemoveActor(FxActor* actor);  // 0x00A0AAF0
-    FxActor();                         // 0x00A0AF20
-    virtual FxClass* vf00();           // 0x00A0B520
-    virtual void vf04();               // 0x00A0B540
-    virtual ~FxActor();                // body 0x00A0B010, deleting 0x00A0B4A0
-    virtual void Serialize(FxArchive& arc);  // 0x00A0AD00
-    bool UnmountAnimSet(const FxName& name, bool stop, int* result);  // 0x00A0B1D0
+  static FxActor *FindActor(const FxName &name);            // 0x00A0A6B0
+  static bool AddActor(FxActor *actor);                     // 0x00A0A760
+  void FUN_00A0ABB0(FxActorInstance *instance);             // 0x00A0ABB0
+  void FUN_00A0AC30(FxActorInstance *instance);             // 0x00A0AC30
+  void FUN_00A0A600();                                      // 0x00A0A600
+  bool MountAnimSet(const FxAnimSet &animSet, int *result); // 0x00A0A930
+  // Inlined into MountAnimSet 0x00A0A930 (defined in its source file).
+  unsigned int FindAnimGroupIndex(const FxName &name, unsigned int numGroups);
+  static bool RemoveActor(FxActor *actor); // 0x00A0AAF0
+  FxActor();                               // 0x00A0AF20
+  virtual FxClass *vf00();                 // 0x00A0B520
+  virtual void vf04();                     // 0x00A0B540
+  virtual ~FxActor(); // body 0x00A0B010, deleting 0x00A0B4A0
+  virtual void Serialize(FxArchive &arc);                          // 0x00A0AD00
+  bool UnmountAnimSet(const FxName &name, bool stop, int *result); // 0x00A0B1D0
 
-    static FxList<FxActor*>* actorList;  // 0x00C4BD40
-    static bool deleteRemovedActors;     // 0x00C1B9C8: RemoveActor frees the actor when set
-    static FxName defaultActorName;      // 0x00C4BD48: the name FxActor::FxActor gives a new actor
+  static FxList<FxActor *> *actorList; // 0x00C4BD40
+  static bool
+      deleteRemovedActors; // 0x00C1B9C8: RemoveActor frees the actor when set
+  static FxName defaultActorName; // 0x00C4BD48: the name FxActor::FxActor gives
+                                  // a new actor
 };
 
 typedef char FxActor_size[sizeof(FxActor) == 0x60A4 ? 1 : -1];
 
-}
-}
+} // namespace Face
+} // namespace OC3Ent

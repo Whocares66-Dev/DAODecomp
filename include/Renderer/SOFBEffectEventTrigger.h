@@ -5,9 +5,9 @@ namespace Renderer {
 
 class SOFBEffectEventTrigger : public ISubmissionOperation {
 public:
-    SOFBEffectEventTrigger(int kind, int event);
-    virtual void Execute(void* objects);
-    virtual int Get();
-    int unk0C;
+  SOFBEffectEventTrigger(int kind, int event);
+  virtual void Execute(void *objects);
+  virtual int Get();
+  int unk0C;
 };
-}
+} // namespace Renderer

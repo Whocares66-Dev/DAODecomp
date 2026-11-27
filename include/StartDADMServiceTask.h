@@ -1,15 +1,12 @@
 #pragma once
 #include "Multithreading/Task.h"
 
-
 #include "DADM.h"
 
 class StartDADMServiceTask : public Multithreading::Task {
 public:
-    StartDADMServiceTask(DADM* service);
-    virtual int Execute(float arg);
-    DADM* dadm;
-    unsigned char started;
+  StartDADMServiceTask(DADM *service);
+  virtual int Execute(float arg);
+  DADM *dadm;
+  unsigned char started;
 };
-
-

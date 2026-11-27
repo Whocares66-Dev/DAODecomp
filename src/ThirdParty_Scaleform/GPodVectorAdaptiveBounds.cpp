@@ -3,4 +3,4 @@
 #include "gfx/GFxMesh.h"
 
 // FUNCTION: 0x00946E50 GPodVectorAdaptiveBounds<GFxMeshSet*>::operator[]
-template GFxMeshSet*& GPodVectorAdaptiveBounds<GFxMeshSet*>::operator[](int);
+template GFxMeshSet *&GPodVectorAdaptiveBounds<GFxMeshSet *>::operator[](int);

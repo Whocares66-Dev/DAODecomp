@@ -9,105 +9,93 @@ const GASNameFunction GASPointCtorFunction::StaticFunctionTable[] = {
     {"interpolate", &GASPointCtorFunction::interpolate},
     {"distance", &GASPointCtorFunction::distance},
     {"polar", &GASPointCtorFunction::polar},
-    {0, 0}
-};
+    {0, 0}};
 
 // FUNCTION: 0x009C6870
-void GASPointCtorFunction::distance(const GASFnCall& fn)
-{
-    fn.Result->SetNumber(GASNumberUtil::NaN());
-    if (fn.NArgs > 1)
-    {
-        GASObject* first = fn.Arg(0).ToObject(fn.Env);
-        GASObject* second = fn.Arg(1).ToObject(fn.Env);
-        if (first && second)
-        {
-            if (first->GetObjectType() != Object_Point && second->GetObjectType() != Object_Point)
-            {
-                fn.Result->SetUndefined();
-                return;
-            }
+void GASPointCtorFunction::distance(const GASFnCall &fn) {
+  fn.Result->SetNumber(GASNumberUtil::NaN());
+  if (fn.NArgs > 1) {
+    GASObject *first = fn.Arg(0).ToObject(fn.Env);
+    GASObject *second = fn.Arg(1).ToObject(fn.Env);
+    if (first && second) {
+      if (first->GetObjectType() != Object_Point &&
+          second->GetObjectType() != Object_Point) {
+        fn.Result->SetUndefined();
+        return;
+      }
 
-            GASValue p[GFxPoint_NumProperties];
-            GASValue q[GFxPoint_NumProperties];
-            GFxObject_GetPointProperties(fn.Env, first, p);
-            GFxObject_GetPointProperties(fn.Env, second, q);
-            GASValue dx(q[GFxPoint_X]);
-            dx.Sub(fn.Env, p[GFxPoint_X]);
-            dx.Mul(fn.Env, dx);
-            GASValue dy(q[GFxPoint_Y]);
-            dy.Sub(fn.Env, p[GFxPoint_Y]);
-            dy.Mul(fn.Env, dy);
-            dx.Add(fn.Env, dy);
-            GASNumber result = GASValue(sqrt(dx.ToNumber(fn.Env))).ToNumber(fn.Env);
-            fn.Result->SetNumber(result);
-        }
+      GASValue p[GFxPoint_NumProperties];
+      GASValue q[GFxPoint_NumProperties];
+      GFxObject_GetPointProperties(fn.Env, first, p);
+      GFxObject_GetPointProperties(fn.Env, second, q);
+      GASValue dx(q[GFxPoint_X]);
+      dx.Sub(fn.Env, p[GFxPoint_X]);
+      dx.Mul(fn.Env, dx);
+      GASValue dy(q[GFxPoint_Y]);
+      dy.Sub(fn.Env, p[GFxPoint_Y]);
+      dy.Mul(fn.Env, dy);
+      dx.Add(fn.Env, dy);
+      GASNumber result = GASValue(sqrt(dx.ToNumber(fn.Env))).ToNumber(fn.Env);
+      fn.Result->SetNumber(result);
     }
+  }
 }
 
 // FUNCTION: 0x009C7400
-void GASPointCtorFunction::interpolate(const GASFnCall& fn)
-{
-    GASPointObject* result = new GASPointObject(fn.Env);
-    bool success = false;
-    if (fn.NArgs > 2)
-    {
-        GASObject* first = fn.Arg(0).ToObject(fn.Env);
-        GASObject* second = fn.Arg(1).ToObject(fn.Env);
-        GASValue factor(fn.Arg(2));
-        if (first && second)
-        {
-            GASPoint p, q, position;
-            GFxObject_GetPointProperties(fn.Env, first, p);
-            GFxObject_GetPointProperties(fn.Env, second, q);
-            GASNumber t = factor.ToNumber(fn.Env);
-            position.x = (p.x - q.x) * t + q.x;
-            position.y = (p.y - q.y) * t + q.y;
-            result->SetProperties(fn.Env, position);
-            success = true;
-        }
+void GASPointCtorFunction::interpolate(const GASFnCall &fn) {
+  GASPointObject *result = new GASPointObject(fn.Env);
+  bool success = false;
+  if (fn.NArgs > 2) {
+    GASObject *first = fn.Arg(0).ToObject(fn.Env);
+    GASObject *second = fn.Arg(1).ToObject(fn.Env);
+    GASValue factor(fn.Arg(2));
+    if (first && second) {
+      GASPoint p, q, position;
+      GFxObject_GetPointProperties(fn.Env, first, p);
+      GFxObject_GetPointProperties(fn.Env, second, q);
+      GASNumber t = factor.ToNumber(fn.Env);
+      position.x = (p.x - q.x) * t + q.x;
+      position.y = (p.y - q.y) * t + q.y;
+      result->SetProperties(fn.Env, position);
+      success = true;
     }
-    if (!success)
-        result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
-    fn.Result->SetAsObject(result);
-    if (result)
-        result->Release();
+  }
+  if (!success)
+    result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
+  fn.Result->SetAsObject(result);
+  if (result)
+    result->Release();
 }
 
 // FUNCTION: 0x009C7550
-void GASPointCtorFunction::polar(const GASFnCall& fn)
-{
-    GASPointObject* result = new GASPointObject(fn.Env);
-    if (fn.NArgs > 1)
-    {
-        GASValue radiusValue(fn.Arg(0));
-        GASValue angleValue(fn.Arg(1));
-        GASNumber radius = radiusValue.ToNumber(fn.Env);
-        GASNumber angle = angleValue.ToNumber(fn.Env);
-        GASPoint position;
-        position.x = cos(angle) * radius;
-        position.y = sin(angle) * radius;
-        result->SetProperties(fn.Env, position);
-    }
-    else
-    {
-        result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
-    }
-    fn.Result->SetAsObject(result);
-    if (result)
-        result->Release();
+void GASPointCtorFunction::polar(const GASFnCall &fn) {
+  GASPointObject *result = new GASPointObject(fn.Env);
+  if (fn.NArgs > 1) {
+    GASValue radiusValue(fn.Arg(0));
+    GASValue angleValue(fn.Arg(1));
+    GASNumber radius = radiusValue.ToNumber(fn.Env);
+    GASNumber angle = angleValue.ToNumber(fn.Env);
+    GASPoint position;
+    position.x = cos(angle) * radius;
+    position.y = sin(angle) * radius;
+    result->SetProperties(fn.Env, position);
+  } else {
+    result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
+  }
+  fn.Result->SetAsObject(result);
+  if (result)
+    result->Release();
 }
 
 // Constructs or reuses a point object and assigns its arguments.
-void FUN_009C7660(const GASFnCall& fn);
+void FUN_009C7660(const GASFnCall &fn);
 
 // FUNCTION: 0x009C7BB0
-GASPointCtorFunction::GASPointCtorFunction(GASStringContext* psc)
-    : GASCFunctionObject(FUN_009C7660)
-{
-    for (unsigned i = 0; StaticFunctionTable[i].Name; ++i)
-    {
-        SetConstMemberRaw(psc, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function),
-                          GASPropFlags::PropFlag_Mask);
-    }
+GASPointCtorFunction::GASPointCtorFunction(GASStringContext *psc)
+    : GASCFunctionObject(FUN_009C7660) {
+  for (unsigned i = 0; StaticFunctionTable[i].Name; ++i) {
+    SetConstMemberRaw(psc, StaticFunctionTable[i].Name,
+                      GASValue(StaticFunctionTable[i].Function),
+                      GASPropFlags::PropFlag_Mask);
+  }
 }

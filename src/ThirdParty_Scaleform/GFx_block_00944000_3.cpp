@@ -2,134 +2,198 @@
 #include <windows.h>
 
 extern double DAT_00AF0E48;
-struct Curve { float x0,y0,x1,y1,x2,y2; };
-extern bool FUN_00944630(float,float,float,float,float,float,float,float);
+struct Curve {
+  float x0, y0, x1, y1, x2, y2;
+};
+extern bool FUN_00944630(float, float, float, float, float, float, float,
+                         float);
 // Splits a quadratic curve at the given interpolation parameter.
 
-void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2, float t, float* a, float* b)
-{
-    float y1copy = y1;
-    float ax = x0 + t * (x1 - x0);
-    float ay = y0 + t * (y1copy - y0);
-    x1 = (x2 - x1) * t + x1;
-    y1copy = (y2 - y1copy) * t + y1copy;
-    float bx = ax + t * (x1 - ax);
-    float by = ay + (y1copy - ay) * t;
-    a[0] = x0; a[1] = y0; a[2] = ax; a[3] = ay; a[4] = bx; a[5] = by;
-    b[0] = bx; b[1] = by; b[2] = x1; b[3] = y1copy; b[4] = x2; b[5] = y2;
+void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2,
+                  float t, float *a, float *b) {
+  float y1copy = y1;
+  float ax = x0 + t * (x1 - x0);
+  float ay = y0 + t * (y1copy - y0);
+  x1 = (x2 - x1) * t + x1;
+  y1copy = (y2 - y1copy) * t + y1copy;
+  float bx = ax + t * (x1 - ax);
+  float by = ay + (y1copy - ay) * t;
+  a[0] = x0;
+  a[1] = y0;
+  a[2] = ax;
+  a[3] = ay;
+  a[4] = bx;
+  a[5] = by;
+  b[0] = bx;
+  b[1] = by;
+  b[2] = x1;
+  b[3] = y1copy;
+  b[4] = x2;
+  b[5] = y2;
 }
 
-// Splits a quadratic curve at its vertical extremum and compares the two crossings.
+// Splits a quadratic curve at its vertical extremum and compares the two
+// crossings.
 
 struct ScaleformObject {
-    int unk0;
-    int unk4;
-    int pad[6];
-    unsigned char state;
-    void FUN_00946A30();
-    ScaleformObject* FUN_00946A50(ScaleformObject* object);
+  int unk0;
+  int unk4;
+  int pad[6];
+  unsigned char state;
+  void FUN_00946A30();
+  ScaleformObject *FUN_00946A50(ScaleformObject *object);
 };
 
 // Stores a Scaleform object and conditionally invokes its wrapped operation.
 
 struct Data {
-    int pad0[8];
-    unsigned char unk20;
+  int pad0[8];
+  unsigned char unk20;
 };
 
 struct Context {
-    Data* unk0;
-    int unk4;
-    void FUN_009459B0(int* out);
-    int FUN_00946A80();
+  Data *unk0;
+  int unk4;
+  void FUN_009459B0(int *out);
+  int FUN_00946A80();
 };
 
-__forceinline int ShouldProcessStatus(unsigned char status)
-{
-    if (status == 1)
-        return 0;
-    if (status & 0x80)
-        return 1;
+__forceinline int ShouldProcessStatus(unsigned char status) {
+  if (status == 1)
     return 0;
+  if (status & 0x80)
+    return 1;
+  return 0;
 }
 
 // Processes negative status values and returns the stored result.
 
-namespace GMemory { void* __stdcall Alloc(unsigned); void __stdcall Free(void*); }
-typedef struct { int first, last; int* data; int single; int* FUN_00946E50(int index); } Storage;
+namespace GMemory {
+void *__stdcall Alloc(unsigned);
+void __stdcall Free(void *);
+} // namespace GMemory
+typedef struct {
+  int first, last;
+  int *data;
+  int single;
+  int *FUN_00946E50(int index);
+} Storage;
 // Expands the indexed storage and returns the requested slot.
 
-namespace GMemory { void* __stdcall Alloc(unsigned); void* __stdcall Realloc(void*, unsigned); void __stdcall Free(void*); }
-struct GFxArrayData { void* data; unsigned unk4; unsigned capacity; void FUN_00946FD0(unsigned); };
+namespace GMemory {
+void *__stdcall Alloc(unsigned);
+void *__stdcall Realloc(void *, unsigned);
+void __stdcall Free(void *);
+} // namespace GMemory
+struct GFxArrayData {
+  void *data;
+  unsigned unk4;
+  unsigned capacity;
+  void FUN_00946FD0(unsigned);
+};
 // Resizes the allocation according to the capacity flags.
 
-namespace GMemory { void* __stdcall Alloc(unsigned int); void __stdcall Free(void*); }
-typedef struct { int unk0; unsigned unk4; unsigned unk8; void** unkC; unsigned unk10; } ArrayData;
+namespace GMemory {
+void *__stdcall Alloc(unsigned int);
+void __stdcall Free(void *);
+} // namespace GMemory
+typedef struct {
+  int unk0;
+  unsigned unk4;
+  unsigned unk8;
+  void **unkC;
+  unsigned unk10;
+} ArrayData;
 // Allocates an indexed block, growing the pointer array when needed.
 
 struct Logger {
-    virtual void vf0();
-    virtual void Log(int level, int msg, void* args);
+  virtual void vf0();
+  virtual void Log(int level, int msg, void *args);
 };
 struct GThread {
-    bool GetExitFlag() const;
-    Logger* GetDword_0x4();
+  bool GetExitFlag() const;
+  Logger *GetDword_0x4();
 };
 
-// Forwards a message and its arguments through the object at offset 4 when enabled.
+// Forwards a message and its arguments through the object at offset 4 when
+// enabled.
 
 class GRefCountedObject {
 public:
-    void AddRef();
-    char pad0[0x18];
-    volatile LONG refCount;
+  void AddRef();
+  char pad0[0x18];
+  volatile LONG refCount;
 };
 
-struct Object { virtual ~Object(); };
-struct Array { int first, last; Object** FUN_00946E50(int); };
-struct State { int pad[5]; int unk14; int unk18; Array unk1C; };
+struct Object {
+  virtual ~Object();
+};
+struct Array {
+  int first, last;
+  Object **FUN_00946E50(int);
+};
+struct State {
+  int pad[5];
+  int unk14;
+  int unk18;
+  Array unk1C;
+};
 // Releases the objects in the indexed range and resets the limit.
 
 // From src/ThirdParty_Scaleform/0x00946FD0_FUN_00946FD0.cpp
 // FUNCTION: 0x00946FD0
 void GFxArrayData::FUN_00946FD0(unsigned n) {
- unsigned flags = capacity >> 30;
- if (flags) {
-  if ((unsigned char)(flags >> 1) & 1) { if (n < (capacity & 0x3fffffff)) return; }
-  if ((flags & 1) && !n) return;
- }
- capacity = (capacity & 0xc0000000) | n;
- if (!n) { if (data) GMemory::Free(data); data = 0; }
- else if (data) data = GMemory::Realloc(data, n * 24);
- else { unsigned size = n * 24; data = GMemory::Alloc(size); memset(data, 0, size); }
+  unsigned flags = capacity >> 30;
+  if (flags) {
+    if ((unsigned char)(flags >> 1) & 1) {
+      if (n < (capacity & 0x3fffffff))
+        return;
+    }
+    if ((flags & 1) && !n)
+      return;
+  }
+  capacity = (capacity & 0xc0000000) | n;
+  if (!n) {
+    if (data)
+      GMemory::Free(data);
+    data = 0;
+  } else if (data)
+    data = GMemory::Realloc(data, n * 24);
+  else {
+    unsigned size = n * 24;
+    data = GMemory::Alloc(size);
+    memset(data, 0, size);
+  }
 }
 
 // From src/ThirdParty_Scaleform/0x00947070_FUN_00947070.cpp
 // FUNCTION: 0x00947070
-void __fastcall FUN_00947070(ArrayData* self, void*, unsigned index) {
-    if (index >= self->unk8) {
-        unsigned n = self->unk10 + self->unk8;
-        void** p = (void**)GMemory::Alloc(n * sizeof(void*));
-        if (self->unkC) {
-            memcpy(p, self->unkC, self->unk4 * 4);
-            if (self->unkC) GMemory::Free(self->unkC);
-        }
-        self->unk8 += self->unk10;
-        self->unkC = p;
+void __fastcall FUN_00947070(ArrayData *self, void *, unsigned index) {
+  if (index >= self->unk8) {
+    unsigned n = self->unk10 + self->unk8;
+    void **p = (void **)GMemory::Alloc(n * sizeof(void *));
+    if (self->unkC) {
+      memcpy(p, self->unkC, self->unk4 * 4);
+      if (self->unkC)
+        GMemory::Free(self->unkC);
     }
-    self->unkC[index] = GMemory::Alloc(0x800);
-    ++self->unk4;
+    self->unk8 += self->unk10;
+    self->unkC = p;
+  }
+  self->unkC[index] = GMemory::Alloc(0x800);
+  ++self->unk4;
 }
 
 // From src/ThirdParty_Scaleform/0x009471D0_FUN_009471D0.cpp
 // FUNCTION: 0x009471D0
-void __fastcall FUN_009471D0(State* state) {
-    int i = state->unk1C.first;
-    Array* array = &state->unk1C;
-    for (; i <= state->unk1C.last; ++i) {
-        Object* p = *array->FUN_00946E50(i);
-        if (p) delete p;
-        *array->FUN_00946E50(i) = 0;
-    }
-    state->unk14 = 0x7fffffff;
+void __fastcall FUN_009471D0(State *state) {
+  int i = state->unk1C.first;
+  Array *array = &state->unk1C;
+  for (; i <= state->unk1C.last; ++i) {
+    Object *p = *array->FUN_00946E50(i);
+    if (p)
+      delete p;
+    *array->FUN_00946E50(i) = 0;
+  }
+  state->unk14 = 0x7fffffff;
 }

@@ -3,5 +3,5 @@
 
 class EclipseGFxImageLoader : public GFxImageLoader {
 public:
-    virtual GImageInfoBase* LoadImage(const char* purl);
+  virtual GImageInfoBase *LoadImage(const char *purl);
 };

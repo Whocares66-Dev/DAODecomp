@@ -3,13 +3,12 @@
 
 namespace Renderer {
 
-
 class ADAttributeAffinity : public IAffinityDirective {
 public:
-    virtual bool Matches(void* node);
-    virtual void vf08();
-    virtual void Merge(void* other);
-    virtual int GetKind();
-    unsigned int unk4;
+  virtual bool Matches(void *node);
+  virtual void vf08();
+  virtual void Merge(void *other);
+  virtual int GetKind();
+  unsigned int unk4;
 };
-}
+} // namespace Renderer

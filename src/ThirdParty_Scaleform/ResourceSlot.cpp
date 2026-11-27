@@ -2,27 +2,25 @@
 #include "GFxResourceLib/ResourceSlot.h"
 
 // FUNCTION: 0x0090B240
-const char* GFxResourceLib::ResourceSlot::GetError() const
-{
-    return ErrorMessage.ToCStr();
+const char *GFxResourceLib::ResourceSlot::GetError() const {
+  return ErrorMessage.ToCStr();
 }
 
 // FUNCTION: 0x0090B330
-GFxResourceLib::ResourceSlot::ResourceSlot(GFxResourceWeakLib* plib, const GFxResourceKey& key)
-{
-    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-    pLib = plib;
-    State = Resolve_InProgress;
-    pResource = 0;
-    Key = key;
+GFxResourceLib::ResourceSlot::ResourceSlot(GFxResourceWeakLib *plib,
+                                           const GFxResourceKey &key) {
+  SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+  pLib = plib;
+  State = Resolve_InProgress;
+  pResource = 0;
+  Key = key;
 }
 
 // FUNCTION: 0x0090BBA0
-GFxResourceLib::ResourceSlot::~ResourceSlot()
-{
-    GLock::Locker lock(&pLib->ResourceLock);
-    if (State == Resolve_InProgress)
-        pLib->Resources.remove(Key);
-    else if (pResource)
-        pResource->Release();
+GFxResourceLib::ResourceSlot::~ResourceSlot() {
+  GLock::Locker lock(&pLib->ResourceLock);
+  if (State == Resolve_InProgress)
+    pLib->Resources.remove(Key);
+  else if (pResource)
+    pResource->Release();
 }

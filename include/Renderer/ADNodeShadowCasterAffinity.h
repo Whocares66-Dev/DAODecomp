@@ -5,14 +5,14 @@ namespace Renderer {
 
 class ADNodeShadowCasterAffinity : public IAffinityDirective {
 public:
-    ADNodeShadowCasterAffinity(int partition);
-    virtual bool Matches(void* node) {
-        return static_cast<const ADNodeShadowCasterAffinity*>(this)->Matches(node);
-    }
-    bool Matches(void* node) const;
-    virtual void vf08();
-    virtual void Merge(void* other);
-    virtual int GetKind();
-    unsigned unk4;
+  ADNodeShadowCasterAffinity(int partition);
+  virtual bool Matches(void *node) {
+    return static_cast<const ADNodeShadowCasterAffinity *>(this)->Matches(node);
+  }
+  bool Matches(void *node) const;
+  virtual void vf08();
+  virtual void Merge(void *other);
+  virtual int GetKind();
+  unsigned unk4;
 };
-}
+} // namespace Renderer

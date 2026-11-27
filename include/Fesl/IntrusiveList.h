@@ -6,20 +6,20 @@ namespace Fesl {
 // The list header is three words (count, head, tail) in 0x00420D60-0x00420E20.
 class IntrusiveList {
 public:
-    void Clear(); // 0x00420D60
-    void* Append(unsigned payloadSize); // 0x00420DC0
-    void PopFront(); // 0x00420E20
+  void Clear();                       // 0x00420D60
+  void *Append(unsigned payloadSize); // 0x00420DC0
+  void PopFront();                    // 0x00420E20
 
-    void FUN_00425620(); // 0x00425620
+  void FUN_00425620(); // 0x00425620
 
 private:
-    struct Node {
-        Node* next;
-    };
+  struct Node {
+    Node *next;
+  };
 
-    int count;
-    Node* head;
-    Node* tail;
+  int count;
+  Node *head;
+  Node *tail;
 };
 
 typedef char IntrusiveList_size[sizeof(IntrusiveList) == 0xC ? 1 : -1];

@@ -4,24 +4,24 @@ class TiXmlNode {
 public:
   virtual ~TiXmlNode() {}
   int unk4[3];
-  TiXmlNode* parent;
+  TiXmlNode *parent;
   int unk14;
-  TiXmlNode* firstChild;
-  TiXmlNode* lastChild;
+  TiXmlNode *firstChild;
+  TiXmlNode *lastChild;
   int unk20;
-  TiXmlNode* prev;
-  TiXmlNode* next;
-  TiXmlDocument* GetDocument();
-  TiXmlNode* LinkEndChild(TiXmlNode* node);
+  TiXmlNode *prev;
+  TiXmlNode *next;
+  TiXmlDocument *GetDocument();
+  TiXmlNode *LinkEndChild(TiXmlNode *node);
 };
 
 class TiXmlDocument {
 public:
-  void SetError(int err, const char* loc, void* prevData, int enc);
+  void SetError(int err, const char *loc, void *prevData, int enc);
 };
 
 // FUNCTION: 0x004B5CD0
-TiXmlNode* TiXmlNode::LinkEndChild(TiXmlNode* node) {
+TiXmlNode *TiXmlNode::LinkEndChild(TiXmlNode *node) {
   if (node->unk14 == 0) {
     delete node;
     if (GetDocument()) {

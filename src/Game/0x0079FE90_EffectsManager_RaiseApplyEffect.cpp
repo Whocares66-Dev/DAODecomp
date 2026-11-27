@@ -11,111 +11,112 @@
 
 struct EffectMatcher;
 namespace std {
-template<> vector<CGameEffect*>::vector(size_type count);
-template<> void vector<CGameEffect*>::_Tidy() throw();
-template<> void vector<EffectMatcher>::_Tidy() throw();
-}
+template <> vector<CGameEffect *>::vector(size_type count);
+template <> void vector<CGameEffect *>::_Tidy() throw();
+template <> void vector<EffectMatcher>::_Tidy() throw();
+} // namespace std
 
 // VC8 passes this nonowning argument in one stack word. The converting
 // constructor lets VC8 read the typed pointer directly from that slot.
-template<class T> struct PointerParameter {
-    __forceinline PointerParameter(T* p) : value(p) {}
-    T* volatile value;
+template <class T> struct PointerParameter {
+  __forceinline PointerParameter(T *p) : value(p) {}
+  T *volatile value;
 };
 
 // Expose the inline string buffer to VC8's stack protection.
 class LocalString {
 public:
-    __forceinline LocalString() {
-        reinterpret_cast<ECBase::ECString*>(storage)->ECBase::ECString::ECString();
-    }
-    __forceinline ~LocalString() { get().~ECString(); }
-    __forceinline ECBase::ECString& get() {
-        return *reinterpret_cast<ECBase::ECString*>(storage);
-    }
+  __forceinline LocalString() {
+    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
+  }
+  __forceinline ~LocalString() { get().~ECString(); }
+  __forceinline ECBase::ECString &get() {
+    return *reinterpret_cast<ECBase::ECString *>(storage);
+  }
+
 private:
-    __declspec(align(4)) unsigned char storage[sizeof(ECBase::ECString)];
+  __declspec(align(4)) unsigned char storage[sizeof(ECBase::ECString)];
 };
-
-
 
 #include "CCParty.h"
 
-
 #include "CClientExoApp.h"
 
-
 struct EffectMatcher {
-    typedef bool (__stdcall *Fn)(CGameEffect*, int);
-    static bool __stdcall AbilityIsInjury(CGameEffect*, int);
-    static bool __stdcall InvalidWordIs(CGameEffect*, int);
-    Fn fn;
-    int arg;
-    bool inverted;
+  typedef bool(__stdcall *Fn)(CGameEffect *, int);
+  static bool __stdcall AbilityIsInjury(CGameEffect *, int);
+  static bool __stdcall InvalidWordIs(CGameEffect *, int);
+  Fn fn;
+  int arg;
+  bool inverted;
 };
 
 class EffectMatcherVector {
 public:
-    EffectMatcherVector(EffectMatcher::Fn fn, int a, bool b);
-    ~EffectMatcherVector() {}
-    void PushBack(const EffectMatcher& item);
-    std::vector<EffectMatcher> v;
+  EffectMatcherVector(EffectMatcher::Fn fn, int a, bool b);
+  ~EffectMatcherVector() {}
+  void PushBack(const EffectMatcher &item);
+  std::vector<EffectMatcher> v;
 };
 
 class OnlineFeatures {
 public:
-    void SendOnlineTelemetry(unsigned int group, unsigned int event, ECBase::ECString* value, int flags);
+  void SendOnlineTelemetry(unsigned int group, unsigned int event,
+                           ECBase::ECString *value, int flags);
 };
 
 #include "EclipseGame.h"
 
-
 class EffectsManager {
 public:
-    void** applyHandlers;
-    void** removeHandlers;
-    void RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg, PointerParameter<CGameEffect> effectArg);
-    void StartEffectVisual(SEffectsHolder* holder, CGameEffect* effect, int flag);
+  void **applyHandlers;
+  void **removeHandlers;
+  void RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg,
+                        PointerParameter<CGameEffect> effectArg);
+  void StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, int flag);
 };
 
 // FUNCTION: 0x0079FE90
-void EffectsManager::RaiseApplyEffect(PointerParameter<SEffectsHolder> holderArg, PointerParameter<CGameEffect> effectArg)
-{
-    // Preserve the receiver before loading the two stack arguments.
-    EffectsManager* volatile manager = this;
-    CGameEffect* effect = effectArg.value;
-    SEffectsHolder* holder = holderArg.value;
-    if (effect != 0) {
-        if (holder->notify) {
-            const int& abilityId = effect->abilityId;
-            if (abilityId > 500000 && abilityId < 500100) {
-                unsigned int hero = g_clientExoApp->GetParty()->GetHero();
-                if (holder->Get() == hero) {
-                    EffectList* list = holder->GetEffectList();
-                    if (list != 0) {
-                        EffectMatcher entry;
-                        EffectMatcherVector filter(EffectMatcher::AbilityIsInjury, 0, false);
-                        entry.fn = EffectMatcher::InvalidWordIs;
-                        entry.arg = 0;
-                        entry.inverted = false;
-                        filter.PushBack(entry);
-                        std::vector<CGameEffect*> out(0);
-                        list->CollectEffectsMatchingPattern(&out, &filter);
-                        if (out.size() > 5) {
-                            LocalString message;
-                            ECBase::ECString& s = message.get();
-                            int count = static_cast<int>(out.size());
-                            ECBase::ECString::Format(&s, L"%d", count);
-                            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43494e4a, &s, 0);
-                        }
-                    }
-                }
+void EffectsManager::RaiseApplyEffect(
+    PointerParameter<SEffectsHolder> holderArg,
+    PointerParameter<CGameEffect> effectArg) {
+  // Preserve the receiver before loading the two stack arguments.
+  EffectsManager *volatile manager = this;
+  CGameEffect *effect = effectArg.value;
+  SEffectsHolder *holder = holderArg.value;
+  if (effect != 0) {
+    if (holder->notify) {
+      const int &abilityId = effect->abilityId;
+      if (abilityId > 500000 && abilityId < 500100) {
+        unsigned int hero = g_clientExoApp->GetParty()->GetHero();
+        if (holder->Get() == hero) {
+          EffectList *list = holder->GetEffectList();
+          if (list != 0) {
+            EffectMatcher entry;
+            EffectMatcherVector filter(EffectMatcher::AbilityIsInjury, 0,
+                                       false);
+            entry.fn = EffectMatcher::InvalidWordIs;
+            entry.arg = 0;
+            entry.inverted = false;
+            filter.PushBack(entry);
+            std::vector<CGameEffect *> out(0);
+            list->CollectEffectsMatchingPattern(&out, &filter);
+            if (out.size() > 5) {
+              LocalString message;
+              ECBase::ECString &s = message.get();
+              int count = static_cast<int>(out.size());
+              ECBase::ECString::Format(&s, L"%d", count);
+              EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
+                  0x47414d45, 0x43494e4a, &s, 0);
             }
-            CScriptEvent* ev = new CScriptEvent();
-            ev->type = 0x21;
-            ev->SetEffect(0, effect);
-            holder->RunEventScript(reinterpret_cast<int>(ev));
+          }
         }
-        manager->StartEffectVisual(holder, effect, 0);
+      }
+      CScriptEvent *ev = new CScriptEvent();
+      ev->type = 0x21;
+      ev->SetEffect(0, effect);
+      holder->RunEventScript(reinterpret_cast<int>(ev));
     }
+    manager->StartEffectVisual(holder, effect, 0);
+  }
 }

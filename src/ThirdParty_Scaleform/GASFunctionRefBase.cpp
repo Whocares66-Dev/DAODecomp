@@ -4,103 +4,91 @@
 #include "gfx/GFxAction.h"
 
 // FUNCTION: 0x00980BA0
-void GASFunctionRefBase::Init(GASFunctionObject* function, UByte flags)
-{
-    Flags = flags;
-    Function = function;
-    if (!(flags & FuncRef_Weak) && function)
-        function->AddRef();
-    LocalFrame = 0;
+void GASFunctionRefBase::Init(GASFunctionObject *function, UByte flags) {
+  Flags = flags;
+  Function = function;
+  if (!(flags & FuncRef_Weak) && function)
+    function->AddRef();
+  LocalFrame = 0;
 }
 
 // FUNCTION: 0x00980BD0
-void GASFunctionRefBase::Init(GASFunctionObject& function, UByte flags)
-{
-    Flags = flags;
-    Function = &function;
-    LocalFrame = 0;
+void GASFunctionRefBase::Init(GASFunctionObject &function, UByte flags) {
+  Flags = flags;
+  Function = &function;
+  LocalFrame = 0;
 }
 
 // FUNCTION: 0x00980BF0
-void GASFunctionRefBase::DropRefs()
-{
-    if (!(Flags & FuncRef_Weak) && Function)
-        Function->Release();
-    Function = 0;
-    if (!(Flags & FuncRef_Internal) && LocalFrame)
-        LocalFrame->Release();
-    LocalFrame = 0;
+void GASFunctionRefBase::DropRefs() {
+  if (!(Flags & FuncRef_Weak) && Function)
+    Function->Release();
+  Function = 0;
+  if (!(Flags & FuncRef_Internal) && LocalFrame)
+    LocalFrame->Release();
+  LocalFrame = 0;
 }
 
 // FUNCTION: 0x00980C30
-void GASFunctionRefBase::SetInternal(bool internal)
-{
-    if (LocalFrame && IsInternal() != internal)
-    {
-        if (!IsInternal())
-            LocalFrame->Release();
-        else
-            LocalFrame->AddRef();
-    }
-    if (internal)
-        Flags |= FuncRef_Internal;
+void GASFunctionRefBase::SetInternal(bool internal) {
+  if (LocalFrame && IsInternal() != internal) {
+    if (!IsInternal())
+      LocalFrame->Release();
     else
-        Flags &= ~FuncRef_Internal;
+      LocalFrame->AddRef();
+  }
+  if (internal)
+    Flags |= FuncRef_Internal;
+  else
+    Flags &= ~FuncRef_Internal;
 }
 
 // FUNCTION: 0x00980C80
-void GASFunctionRefBase::SetLocalFrame(GASLocalFrame* frame, bool internal)
-{
-    if (LocalFrame && !IsInternal())
-        LocalFrame->Release();
-    LocalFrame = frame;
-    if (internal)
-        Flags |= FuncRef_Internal;
-    else
-        Flags &= ~FuncRef_Internal;
-    if (frame && !IsInternal())
-        frame->AddRef();
+void GASFunctionRefBase::SetLocalFrame(GASLocalFrame *frame, bool internal) {
+  if (LocalFrame && !IsInternal())
+    LocalFrame->Release();
+  LocalFrame = frame;
+  if (internal)
+    Flags |= FuncRef_Internal;
+  else
+    Flags &= ~FuncRef_Internal;
+  if (frame && !IsInternal())
+    frame->AddRef();
 }
 
 // FUNCTION: 0x00980CD0
-void GASFunctionRefBase::Invoke(const GASFnCall& fn, const char* methodName) const
-{
-    Function->Invoke(fn, LocalFrame, methodName);
+void GASFunctionRefBase::Invoke(const GASFnCall &fn,
+                                const char *methodName) const {
+  Function->Invoke(fn, LocalFrame, methodName);
 }
 
 // Checks whether the referenced function object is a native C function.
 // FUNCTION: 0x00980D10
-bool GASFunctionRefBase::IsCFunction() const
-{
-    return Function->IsCFunction();
-}
+bool GASFunctionRefBase::IsCFunction() const { return Function->IsCFunction(); }
 
 // FUNCTION: 0x00980E00
-void GASFunctionRefBase::Init(const GASFunctionRefBase& source, UByte flags)
-{
-    Flags = flags;
-    Function = source.Function;
-    if (!(flags & FuncRef_Weak) && Function)
-        Function->AddRef();
-    LocalFrame = 0;
-    if (source.LocalFrame)
-        SetLocalFrame(source.LocalFrame, source.IsInternal());
+void GASFunctionRefBase::Init(const GASFunctionRefBase &source, UByte flags) {
+  Flags = flags;
+  Function = source.Function;
+  if (!(flags & FuncRef_Weak) && Function)
+    Function->AddRef();
+  LocalFrame = 0;
+  if (source.LocalFrame)
+    SetLocalFrame(source.LocalFrame, source.IsInternal());
 }
 
 // FUNCTION: 0x00980E50
-void GASFunctionRefBase::Assign(const GASFunctionRefBase& other)
-{
-    if (this != &other)
-    {
-        GASFunctionObject* old = Function;
-        if (!(Flags & FuncRef_Weak) && old && old != other.Function)
-            old->Release();
-        Function = other.Function;
-        if (!(Flags & FuncRef_Weak) && Function && old != other.Function)
-            Function->AddRef();
-        if (other.LocalFrame)
-            SetLocalFrame(other.LocalFrame, other.IsInternal());
-        else
-            SetLocalFrame(0, false);
-    }
+void GASFunctionRefBase::Assign(const GASFunctionRefBase &other) {
+  if (this != &other) {
+    GASFunctionObject *old = Function;
+    if (!(Flags & FuncRef_Weak) && old && old != other.Function)
+      old->Release();
+    Function = other.Function;
+    if (!(Flags & FuncRef_Weak) && Function && old != other.Function)
+      Function->AddRef();
+    if (other.LocalFrame)
+      SetLocalFrame(other.LocalFrame, other.IsInternal());
+    else
+      SetLocalFrame(0, false);
+  }
 }

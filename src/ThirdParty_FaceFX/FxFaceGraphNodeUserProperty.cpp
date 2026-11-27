@@ -6,268 +6,246 @@
 namespace OC3Ent {
 namespace Face {
 
-void DestroyStrings(FxString* first, FxString* last);
+void DestroyStrings(FxString *first, FxString *last);
 
-void CopyConstructString(FxString* destination, const FxString& source);
+void CopyConstructString(FxString *destination, const FxString &source);
 
-template<>
-__forceinline FxArray<FxString>::FxArray(unsigned int length)
-{
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxString*>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
-}
-
-template<>
-__forceinline FxArray<FxString>::~FxArray()
-{
-    DestroyStrings(data, data + count);
-    FxFree(data, capacity * sizeof(FxString));
+template <> __forceinline FxArray<FxString>::FxArray(unsigned int length) {
+  if (length == 0)
     data = 0;
-    count = 0;
-    capacity = 0;
+  else
+    data = static_cast<FxString *>(FxAlloc(length * sizeof(*data)));
+  capacity = length;
+  count = 0;
 }
 
-extern FxClass* DAT_00C4BDA4;
-FxClass* CreateFxNamedObjectClass();
-FxObject* FUN_00A13C70();
-
-extern FxClass* DAT_00C4BDAC;
-FxClass* CreateFxFaceGraphNodeUserPropertyClass();
-
-template<>
-__forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n) {
-    if (n == 0)
-        data = 0;
-    else
-        data = static_cast<FxString*>(FxAlloc(n * sizeof(FxString)));
-    size = n;
-    length = 0;
+template <> __forceinline FxArray<FxString>::~FxArray() {
+  DestroyStrings(data, data + count);
+  FxFree(data, capacity * sizeof(FxString));
+  data = 0;
+  count = 0;
+  capacity = 0;
 }
 
-template<>
-__forceinline FxArrayBase<FxString>::~FxArrayBase() {
-    DestroyStrings(data, data + length);
-    FxFree(data, size * sizeof(FxString));
+extern FxClass *DAT_00C4BDA4;
+FxClass *CreateFxNamedObjectClass();
+FxObject *FUN_00A13C70();
+
+extern FxClass *DAT_00C4BDAC;
+FxClass *CreateFxFaceGraphNodeUserPropertyClass();
+
+template <> __forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n) {
+  if (n == 0)
+    data = 0;
+  else
+    data = static_cast<FxString *>(FxAlloc(n * sizeof(FxString)));
+  size = n;
+  length = 0;
+}
+
+template <> __forceinline FxArrayBase<FxString>::~FxArrayBase() {
+  DestroyStrings(data, data + length);
+  FxFree(data, size * sizeof(FxString));
 }
 
 // FUNCTION: 0x00A132F0
-void FxFaceGraphNodeUserProperty::FUN_00A132F0(unsigned int value)
-{
-    if (unk8 == 0)
-        unkC = value;
+void FxFaceGraphNodeUserProperty::FUN_00A132F0(unsigned int value) {
+  if (unk8 == 0)
+    unkC = value;
 }
 
 // FUNCTION: 0x00A13350
-void FxFaceGraphNodeUserProperty::FUN_00A13350(const FxString& value)
-{
-    if (unk8 == 3) {
-        FxString* destination = strings.data;
-        // Transfer the copied buffer to the property before releasing its old buffer.
-        unsigned int storage[sizeof(FxArrayBase<char>) / sizeof(unsigned int)];
-        FxArrayBase<char>* replacement = reinterpret_cast<FxArrayBase<char>*>(storage);
-        replacement->FxArrayBase<char>::FxArrayBase(value.buf);
-        char* oldData = static_cast<char* volatile&>(destination->buf.data);
-        char* data = static_cast<char* volatile&>(replacement->data);
-        unsigned int capacity = static_cast<volatile unsigned&>(replacement->size);
-        destination->buf.data = data;
-        unsigned int oldCapacity = destination->buf.size;
-        destination->buf.size = capacity;
-        destination->buf.length = static_cast<volatile unsigned&>(replacement->length);
-        FxFree(oldData, oldCapacity);
-    }
+void FxFaceGraphNodeUserProperty::FUN_00A13350(const FxString &value) {
+  if (unk8 == 3) {
+    FxString *destination = strings.data;
+    // Transfer the copied buffer to the property before releasing its old
+    // buffer.
+    unsigned int storage[sizeof(FxArrayBase<char>) / sizeof(unsigned int)];
+    FxArrayBase<char> *replacement =
+        reinterpret_cast<FxArrayBase<char> *>(storage);
+    replacement->FxArrayBase<char>::FxArrayBase(value.buf);
+    char *oldData = static_cast<char *volatile &>(destination->buf.data);
+    char *data = static_cast<char *volatile &>(replacement->data);
+    unsigned int capacity = static_cast<volatile unsigned &>(replacement->size);
+    destination->buf.data = data;
+    unsigned int oldCapacity = destination->buf.size;
+    destination->buf.size = capacity;
+    destination->buf.length =
+        static_cast<volatile unsigned &>(replacement->length);
+    FxFree(oldData, oldCapacity);
+  }
 }
 
 // FUNCTION: 0x00A134E0
-template<>
-void FxArray<FxString>::Reserve(unsigned n) {
-    if (n > capacity) {
-        FxArrayBase<FxString> temp(n);
-        while (temp.length < count) {
-            const FxString& source = data[temp.length];
-            FxString* destination = temp.data + temp.length;
-            new (destination) FxString(source);
-            ++temp.length;
-        }
-        FxSwap(data, temp.data);
-        FxSwap(capacity, temp.size);
-        FxSwap(count, temp.length);
+template <> void FxArray<FxString>::Reserve(unsigned n) {
+  if (n > capacity) {
+    FxArrayBase<FxString> temp(n);
+    while (temp.length < count) {
+      const FxString &source = data[temp.length];
+      FxString *destination = temp.data + temp.length;
+      new (destination) FxString(source);
+      ++temp.length;
     }
+    FxSwap(data, temp.data);
+    FxSwap(capacity, temp.size);
+    FxSwap(count, temp.length);
+  }
 }
 
 // FUNCTION: 0x00A13630
-template<>
-void FxArray<FxString>::PushBack(const FxString& value)
-{
-    if (count >= capacity) {
-        unsigned int n = capacity == 0 ? 1 : capacity * 2;
-        FxArray<FxString> replacement(n);
-        while (replacement.count < count) {
-            const FxString* source = data + replacement.count;
-            FxString* destination = replacement.data + replacement.count;
-            new (destination) FxString(*source);
-            ++replacement.count;
-        }
-        CopyConstructString(replacement.data + replacement.count, value);
-        ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
-    } else {
-        CopyConstructString(data + count, value);
-        ++count;
+template <> void FxArray<FxString>::PushBack(const FxString &value) {
+  if (count >= capacity) {
+    unsigned int n = capacity == 0 ? 1 : capacity * 2;
+    FxArray<FxString> replacement(n);
+    while (replacement.count < count) {
+      const FxString *source = data + replacement.count;
+      FxString *destination = replacement.data + replacement.count;
+      new (destination) FxString(*source);
+      ++replacement.count;
     }
+    CopyConstructString(replacement.data + replacement.count, value);
+    ++replacement.count;
+    FxSwap(data, replacement.data);
+    FxSwap(capacity, replacement.capacity);
+    FxSwap(count, replacement.count);
+  } else {
+    CopyConstructString(data + count, value);
+    ++count;
+  }
 }
 
 // FUNCTION: 0x00A137D0
-template<>
-FxArchive& FxArray<FxString>::Serialize(FxArchive& archive)
-{
-    FxArchive* ar = &archive;
-    if (ar->GetArchiveVersion() < 0x6a4 && ar->IsLoading()) {
-        unsigned short version = 0;
-        ar->FUN_00A0E2E0(version);
-    }
+template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive) {
+  FxArchive *ar = &archive;
+  if (ar->GetArchiveVersion() < 0x6a4 && ar->IsLoading()) {
+    unsigned short version = 0;
+    ar->FUN_00A0E2E0(version);
+  }
 
-    unsigned int length = count;
-    ar->FUN_00A0E350(length);
-    bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
-    if (saving) {
-        for (unsigned int i = 0; i < length; ++i)
-            data[i].FUN_00A08E60(ar);
+  unsigned int length = count;
+  ar->FUN_00A0E350(length);
+  bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
+  if (saving) {
+    for (unsigned int i = 0; i < length; ++i)
+      data[i].FUN_00A08E60(ar);
+  }
+  if (!saving) {
+    FxArray replacement(length);
+    for (unsigned int i = 0; i < length; ++i) {
+      FxString *item = replacement.data + i;
+      new (item) FxString;
+      item->FUN_00A08E60(ar);
     }
-    if (!saving) {
-        FxArray replacement(length);
-        for (unsigned int i = 0; i < length; ++i) {
-            FxString* item = replacement.data + i;
-            new (item) FxString;
-            item->FUN_00A08E60(ar);
-        }
-        replacement.count = length;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
-    }
-    return *ar;
+    replacement.count = length;
+    FxSwap(data, replacement.data);
+    FxSwap(capacity, replacement.capacity);
+    FxSwap(count, replacement.count);
+  }
+  return *ar;
 }
 
 // FUNCTION: 0x00A13940
-template<>
-void FxArray<FxString>::Clear()
-{
-    DestroyStrings(data, data + count);
-    FxFree(data, capacity * sizeof(FxString));
-    data = 0;
-    count = 0;
-    capacity = 0;
+template <> void FxArray<FxString>::Clear() {
+  DestroyStrings(data, data + count);
+  FxFree(data, capacity * sizeof(FxString));
+  data = 0;
+  count = 0;
+  capacity = 0;
 }
 
 // FUNCTION: 0x00A13980
-FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(const FxFaceGraphNodeUserProperty& other)
-    : FxNamedObject(other), unk8(other.unk8), unkC(other.unkC), unk10(other.unk10), strings(other.strings)
-{
-}
+FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(
+    const FxFaceGraphNodeUserProperty &other)
+    : FxNamedObject(other), unk8(other.unk8), unkC(other.unkC),
+      unk10(other.unk10), strings(other.strings) {}
 
 // FUNCTION: 0x00A13A00
-FxFaceGraphNodeUserProperty::~FxFaceGraphNodeUserProperty()
-{
-}
+FxFaceGraphNodeUserProperty::~FxFaceGraphNodeUserProperty() {}
 
 // FUNCTION: 0x00A13A90
-template<>
-FxArray<FxString>& FxArray<FxString>::operator=(const FxArray& source)
-{
-    FxArray local(source);
-    FxString* oldData = data;
-    data = local.data;
-    unsigned oldCapacity = capacity;
-    capacity = local.capacity;
-    static_cast<volatile unsigned&>(local.capacity) = oldCapacity;
-    unsigned oldCount = count;
-    count = local.count;
-    local.count = oldCount;
-    local.data = oldData;
-    return *this;
+template <>
+FxArray<FxString> &FxArray<FxString>::operator=(const FxArray &source) {
+  FxArray local(source);
+  FxString *oldData = data;
+  data = local.data;
+  unsigned oldCapacity = capacity;
+  capacity = local.capacity;
+  static_cast<volatile unsigned &>(local.capacity) = oldCapacity;
+  unsigned oldCount = count;
+  count = local.count;
+  local.count = oldCount;
+  local.data = oldData;
+  return *this;
 }
 
 // FUNCTION: 0x00A13B00
 FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(int type)
-    : unk8(type), unkC(0), unk10(0.0f)
-{
-    if (unk8 == 3) {
-        strings.Reserve(1);
-        FxString value;
-        strings.PushBack(value);
-        // PushBack copies its argument, leaving this empty string unchanged.
-        __assume(!value.buf.data && !value.buf.size);
-    }
+    : unk8(type), unkC(0), unk10(0.0f) {
+  if (unk8 == 3) {
+    strings.Reserve(1);
+    FxString value;
+    strings.PushBack(value);
+    // PushBack copies its argument, leaving this empty string unchanged.
+    __assume(!value.buf.data && !value.buf.size);
+  }
 }
 
 // FUNCTION: 0x00A13BB0 OC3Ent::Face::FxFaceGraphNodeUserProperty::`scalar deleting destructor'
 
 // FUNCTION: 0x00A13BD0
-FxFaceGraphNodeUserProperty& FxFaceGraphNodeUserProperty::operator=(const FxFaceGraphNodeUserProperty& other)
-{
-    if (this != &other) {
-        FxNamedObject::operator=(other);
-        unk8 = other.unk8;
-        unkC = other.unkC;
-        unk10 = other.unk10;
-        strings = other.strings;
-    }
-    return *this;
+FxFaceGraphNodeUserProperty &FxFaceGraphNodeUserProperty::operator=(
+    const FxFaceGraphNodeUserProperty &other) {
+  if (this != &other) {
+    FxNamedObject::operator=(other);
+    unk8 = other.unk8;
+    unkC = other.unkC;
+    unk10 = other.unk10;
+    strings = other.strings;
+  }
+  return *this;
 }
 
 // FUNCTION: 0x00A13C10
-void FxFaceGraphNodeUserProperty::Serialize(FxArchive& arc)
-{
-    FxNamedObject::Serialize(arc);
-    arc.FUN_00A0F520("FxFaceGraphNodeUserProperty", 0, 0);
-    unsigned int type = unk8;
-    strings.Serialize(arc.FUN_00A0E350(type).FUN_00A0E350(unkC).FUN_00A0E3C0(unk10));
-    unk8 = type;
+void FxFaceGraphNodeUserProperty::Serialize(FxArchive &arc) {
+  FxNamedObject::Serialize(arc);
+  arc.FUN_00A0F520("FxFaceGraphNodeUserProperty", 0, 0);
+  unsigned int type = unk8;
+  strings.Serialize(
+      arc.FUN_00A0E350(type).FUN_00A0E350(unkC).FUN_00A0E3C0(unk10));
+  unk8 = type;
 }
 
 // FUNCTION: 0x00A13C70
-FxObject* FUN_00A13C70()
-{
-    return new FxFaceGraphNodeUserProperty(0);
-}
+FxObject *FUN_00A13C70() { return new FxFaceGraphNodeUserProperty(0); }
 
 // FUNCTION: 0x00A13CE0
-FxClass* CreateFxFaceGraphNodeUserPropertyClass()
-{
-    return new FxClass("FxFaceGraphNodeUserProperty", 0,
-        DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
-        sizeof(FxFaceGraphNodeUserProperty), FUN_00A13C70);
+FxClass *CreateFxFaceGraphNodeUserPropertyClass() {
+  return new FxClass("FxFaceGraphNodeUserProperty", 0,
+                     DAT_00C4BDA4 ? DAT_00C4BDA4
+                                  : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
+                     sizeof(FxFaceGraphNodeUserProperty), FUN_00A13C70);
 }
 
 // FUNCTION: 0x00A13D70
-FxClass* FxFaceGraphNodeUserProperty::vf00()
-{
-    FxClass* type = DAT_00C4BDAC;
-    if (!type)
-        DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
-    return type;
+FxClass *FxFaceGraphNodeUserProperty::vf00() {
+  FxClass *type = DAT_00C4BDAC;
+  if (!type)
+    DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
+  return type;
 }
 
 // FUNCTION: 0x00A13D90
-void FxFaceGraphNodeUserProperty::vf04()
-{
-    FxClass* type = DAT_00C4BDAC;
-    if (!type)
-        DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
-    type->GetCurrentVersion();
+void FxFaceGraphNodeUserProperty::vf04() {
+  FxClass *type = DAT_00C4BDAC;
+  if (!type)
+    DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
+  type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A13F50
-void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty* property)
-{
-    new (property) FxFaceGraphNodeUserProperty(0);
+void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *property) {
+  new (property) FxFaceGraphNodeUserProperty(0);
 }
 
-}
-}
+} // namespace Face
+} // namespace OC3Ent

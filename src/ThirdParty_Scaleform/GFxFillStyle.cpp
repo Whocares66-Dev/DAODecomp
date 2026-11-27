@@ -16,40 +16,33 @@
 #include "gfx/GFxScale9Grid.h"
 
 // FUNCTION: 0x009CEB60
-GFxFillStyle::~GFxFillStyle()
-{
-    if (IsGradientFill() && pGradientData)
-        pGradientData->Release();
+GFxFillStyle::~GFxFillStyle() {
+  if (IsGradientFill() && pGradientData)
+    pGradientData->Release();
 }
 
 // FUNCTION: 0x009CED80
-GFxFillStyle::GFxFillStyle()
-{
-    Type = GFxFill_Solid;
-    FillFlags = FF_HasAlpha;
-    RawColor = 0;
+GFxFillStyle::GFxFillStyle() {
+  Type = GFxFill_Solid;
+  FillFlags = FF_HasAlpha;
+  RawColor = 0;
 }
 
 // FUNCTION: 0x009D06B0 GFxFillStyle::Apply
-void GFxFillStyle::Apply(const GFxDisplayContext& dcArg,
-Float scaleMultiplierArg,
-const GRenderer::Matrix* s9gImgAdjustArg) const
-{
-    GRenderer *rendererVar = dcArg.GetRenderer();
+void GFxFillStyle::Apply(const GFxDisplayContext &dcArg,
+                         Float scaleMultiplierArg,
+                         const GRenderer::Matrix *s9gImgAdjustArg) const {
+  GRenderer *rendererVar = dcArg.GetRenderer();
 
-    if (Type == GFxFill_Solid)
-    {
+  if (Type == GFxFill_Solid) {
 
-        rendererVar->FillStyleColor(GColor(RawColor));
-    }
-    else
-    {
-        GRenderer::FillTexture ftVar;
-        ftVar.pTexture = 0;
+    rendererVar->FillStyleColor(GColor(RawColor));
+  } else {
+    GRenderer::FillTexture ftVar;
+    ftVar.pTexture = 0;
 
-        GetFillTexture(&ftVar, dcArg, scaleMultiplierArg, s9gImgAdjustArg);
-        if (ftVar.pTexture)
-        rendererVar->FillStyleBitmap(&ftVar);
-
-    }
+    GetFillTexture(&ftVar, dcArg, scaleMultiplierArg, s9gImgAdjustArg);
+    if (ftVar.pTexture)
+      rendererVar->FillStyleBitmap(&ftVar);
+  }
 }

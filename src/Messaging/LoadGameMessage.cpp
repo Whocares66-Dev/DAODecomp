@@ -1,62 +1,55 @@
 #include "LoadGameMessage.h"
 #include "ECBase/ECString.h"
 
-
-
-
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
-void* LoadGameMessage::GetType()
-{
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0) {
-        s_guard = s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void *LoadGameMessage::GetType() {
+  static unsigned int s_guard;
+  if ((s_guard & 1) == 0) {
+    s_guard = s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    return &s_classInfo;
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  return &s_classInfo;
 }
 
 // From src/Messaging/0x00616A30_LoadGameMessage_InitType.cpp
 // FUNCTION: 0x00616A30
-void LoadGameMessage::InitType()
-{
-    if ((LoadGameMessage::GetType::s_guard & 1) == 0) {
-        LoadGameMessage::GetType::s_guard = LoadGameMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+void LoadGameMessage::InitType() {
+  if ((LoadGameMessage::GetType::s_guard & 1) == 0) {
+    LoadGameMessage::GetType::s_guard = LoadGameMessage::GetType::s_guard | 1;
+    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
+      Messages::GameMessage::GetType::s_guard =
+          Messages::GameMessage::GetType::s_guard | 1;
+      Messages::GameMessage::s_classInfo.parent =
+          &Messages::Message::s_classInfo;
     }
-    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0) {
-        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    
+    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+  }
+  if (s_classInfo.id == -1 &&
+      (Messages::GameMessage::GetType::s_guard & 1) == 0) {
+    Messages::GameMessage::GetType::s_guard =
+        Messages::GameMessage::GetType::s_guard | 1;
+    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+  }
 }
 
 // From src/Messaging/0x00616B10_LoadGameMessage_Clone.cpp
 // FUNCTION: 0x00616B10
-void * LoadGameMessage::Clone()
-{
-    return new LoadGameMessage(*this);
-}
+void *LoadGameMessage::Clone() { return new LoadGameMessage(*this); }
 
 // From src/Messaging/0x00616B80_LoadGameMessage_GetName.cpp
 // FUNCTION: 0x00616B80
-void * LoadGameMessage::GetName()
-{
-    static ECBase::ECString s_name(L"LoadGameMessage");
-    return &s_name;
+void *LoadGameMessage::GetName() {
+  static ECBase::ECString s_name(L"LoadGameMessage");
+  return &s_name;
 }
 
 // From src/Messaging/0x00777BD0_LoadGameMessage_Create.cpp
 // FUNCTION: 0x00777BD0
-void * LoadGameMessage::Create()
-{
-    return new LoadGameMessage();
-}
+void *LoadGameMessage::Create() { return new LoadGameMessage(); }

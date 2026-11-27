@@ -3,5 +3,5 @@
 #include <windows.h>
 
 struct lgLcdBitmapHeader {
-    DWORD Format;
+  DWORD Format;
 };

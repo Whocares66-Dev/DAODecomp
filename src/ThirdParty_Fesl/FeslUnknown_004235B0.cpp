@@ -5,92 +5,83 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::Allocator* DAT_00C1D9E0;
-extern Fesl::FeslUnknown_004235B0* DAT_00C1DA20;
+extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::FeslUnknown_004235B0 *DAT_00C1DA20;
 
 // FUNCTION: 0x0041E260
-Fesl::FeslUnknown_004235B0* FUN_0041E260()
-{
-    return DAT_00C1DA20;
-}
+Fesl::FeslUnknown_004235B0 *FUN_0041E260() { return DAT_00C1DA20; }
 
 namespace Fesl {
 
 // FUNCTION: 0x00423500
-void FeslUnknown_004235B0::FUN_00423500(int value, int arg)
-{
-    if (value != currentValue) {
-        currentValue = value;
-        for (Entry* entry = entries; entry < entries + 8; ++entry) {
-            if (entry->listener)
-                entry->listener->OnValueChanged(value, entry->context, arg);
-        }
+void FeslUnknown_004235B0::FUN_00423500(int value, int arg) {
+  if (value != currentValue) {
+    currentValue = value;
+    for (Entry *entry = entries; entry < entries + 8; ++entry) {
+      if (entry->listener)
+        entry->listener->OnValueChanged(value, entry->context, arg);
     }
+  }
 }
 
 // FUNCTION: 0x00423550
-void FeslUnknown_004235B0::FUN_00423550(FeslUnknown_004235B0Listener* listener, int context)
-{
-    for (Entry* entry = entries; entry < entries + 8; ++entry) {
-        if (!entry->listener) {
-            entry->listener = listener;
-            entry->context = context;
-            return;
-        }
+void FeslUnknown_004235B0::FUN_00423550(FeslUnknown_004235B0Listener *listener,
+                                        int context) {
+  for (Entry *entry = entries; entry < entries + 8; ++entry) {
+    if (!entry->listener) {
+      entry->listener = listener;
+      entry->context = context;
+      return;
     }
+  }
 }
 
 // FUNCTION: 0x00423580
-void FeslUnknown_004235B0::FUN_00423580(FeslUnknown_004235B0Listener* listener)
-{
-    Entry* entry = entries;
-    Entry* end = entries + 8;
-    if (!(entry < end))
-        return;
-loop:
-    if (entry->listener == listener)
-        goto clear;
-    ++entry;
-    if (entry < end)
-        goto loop;
+void FeslUnknown_004235B0::FUN_00423580(
+    FeslUnknown_004235B0Listener *listener) {
+  Entry *entry = entries;
+  Entry *end = entries + 8;
+  if (!(entry < end))
     return;
+loop:
+  if (entry->listener == listener)
+    goto clear;
+  ++entry;
+  if (entry < end)
+    goto loop;
+  return;
 clear:
-    entry->listener = 0;
-    entry->context = 0;
+  entry->listener = 0;
+  entry->context = 0;
 }
 
-__forceinline void FeslUnknown_004235B0::operator delete(void* memory)
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        DAT_00C1D9E0->vf08_Free(memory, 0);
-    else
-        free(memory);
+__forceinline void FeslUnknown_004235B0::operator delete(void *memory) {
+  if (!DAT_00C1D9E0)
+    printf("no FESL allocator defined\n");
+  if (DAT_00C1D9E0)
+    DAT_00C1D9E0->vf08_Free(memory, 0);
+  else
+    free(memory);
 }
 
-__forceinline FeslUnknown_004235B0::FeslUnknown_004235B0()
-{
-    currentValue = 0;
-}
+__forceinline FeslUnknown_004235B0::FeslUnknown_004235B0() { currentValue = 0; }
 
 // FUNCTION: 0x004235B0 Fesl::FeslUnknown_004235B0::`scalar deleting destructor'
 
 // FUNCTION: 0x00423600 Fesl::FeslUnknown_00423600::`scalar deleting destructor'
 
 // FUNCTION: 0x00423620
-FeslUnknown_004235B0* FUN_00423620()
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void* memory;
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_004235B0), 0);
-    else
-        memory = malloc(sizeof(FeslUnknown_004235B0));
-    if (memory)
-        return new (memory) FeslUnknown_004235B0;
-    return 0;
+FeslUnknown_004235B0 *FUN_00423620() {
+  if (!DAT_00C1D9E0)
+    printf("no FESL allocator defined\n");
+  void *memory;
+  if (DAT_00C1D9E0)
+    memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_004235B0), 0);
+  else
+    memory = malloc(sizeof(FeslUnknown_004235B0));
+  if (memory)
+    return new (memory) FeslUnknown_004235B0;
+  return 0;
 }
 
 } // namespace Fesl

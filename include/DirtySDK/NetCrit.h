@@ -5,10 +5,10 @@
 namespace DirtySDK {
 
 struct NetCrit {
-    DWORD threadId;
-    unsigned int recursion;
-    LONG locked;
-    CRITICAL_SECTION section;
+  DWORD threadId;
+  unsigned int recursion;
+  LONG locked;
+  CRITICAL_SECTION section;
 };
 
-}
+} // namespace DirtySDK

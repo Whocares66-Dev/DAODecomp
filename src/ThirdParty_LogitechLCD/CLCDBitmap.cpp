@@ -5,8 +5,7 @@
 
 // From src/ThirdParty_LogitechLCD/0x0089B550_FUN_0089B550.cpp
 // FUNCTION: 0x0089B550
-CLCDBitmap::CLCDBitmap()
-{
-    m_hBitmap = NULL;
-    m_dwROP = SRCCOPY;
+CLCDBitmap::CLCDBitmap() {
+  m_hBitmap = NULL;
+  m_dwROP = SRCCOPY;
 }

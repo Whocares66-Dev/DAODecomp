@@ -3,8 +3,6 @@
 
 // Destructor for GJPEGInput; restores the base vftable pointer.
 // FUNCTION: 0x0041B7B0
-GJPEGInput::~GJPEGInput()
-{
-}
+GJPEGInput::~GJPEGInput() {}
 
 // FUNCTION: 0x0041B7C0 GJPEGInput::`scalar deleting destructor'

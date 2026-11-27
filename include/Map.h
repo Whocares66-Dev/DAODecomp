@@ -1,126 +1,142 @@
 #pragma once
-// The engine's ordered map, the address library's Map<K,V>: a std::map<K, V> at +0, a key at +0xC and the default
-// value after it (0x14 bytes for 4-byte keys and values: GraphicsStructures::CrustHookMap's hooks). The same shape as
+// The engine's ordered map, the address library's Map<K,V>: a std::map<K, V> at
+// +0, a key at +0xC and the default value after it (0x14 bytes for 4-byte keys
+// and values: GraphicsStructures::CrustHookMap's hooks). The same shape as
 // WStringMap (WStringMap.h), keyed by any K. From the exe:
-// - TryFind (0x004F2F00 <unsigned int,?>, and Find 0x004FF0E0 <unsigned int,RefHandle>, one body), returned by value
-//   (ret 8: the hidden result and the key): `Iterator result; Tree::iterator found = entries.find(key);
-//   if (found != entries.end()) { result.valid = true; result.it = found; } return result;` (find out of line);
-// - ValueOrDefault (0x0050B4D0 <unsigned int,?>): `if (i.valid) return i.it->second; return defaultValue;` (ret 4).
-// Both bodies compile to the exe's bytes for Map<unsigned int, void*> (checked 2026-11-24, CO5); they are defined per
-// instantiation in the file the exe places them in.
-// Callers walk it with Begin/Value/Key/Next inline, as WStringMap's do.
+// - TryFind (0x004F2F00 <unsigned int,?>, and Find 0x004FF0E0 <unsigned
+// int,RefHandle>, one body), returned by value
+//   (ret 8: the hidden result and the key): `Iterator result; Tree::iterator
+//   found = entries.find(key); if (found != entries.end()) { result.valid =
+//   true; result.it = found; } return result;` (find out of line);
+// - ValueOrDefault (0x0050B4D0 <unsigned int,?>): `if (i.valid) return
+// i.it->second; return defaultValue;` (ret 4). Both bodies compile to the exe's
+// bytes for Map<unsigned int, void*> (checked 2026-11-24, CO5); they are
+// defined per instantiation in the file the exe places them in. Callers walk it
+// with Begin/Value/Key/Next inline, as WStringMap's do.
 #include <map>
 
-template<class K, class V>
-class Map {
+template <class K, class V> class Map {
 public:
-    typedef std::map<K, V> Tree;
-    // Constructors and assignment, all inline in the exe (no function of their own; formerly declared here as UIntMap,
-    // the unsigned-keyed form): InputModeGroup's constructor 0x0088FBF0 value-initialises the default and leaves the
-    // key unwritten; CombatAnimPicker's constructor 0x007AAA50 zeroes two registers for the std::pair<unsigned,
-    // unsigned>() argument before the tree's _Buynode and stores them at +0x10/+0x14 after it (the default assigned
-    // in the body); InputModeGroup::operator= 0x0088FA20 has the self check around the whole copy.
-    __forceinline Map() : defaultValue() {}
-    __forceinline explicit Map(V value) { defaultValue = value; }  // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00, 0x005010F0) are ret 0x10
-    inline Map& operator=(const Map& other) {
-        if (this != &other) {
-            entries = other.entries;
-            key = other.key;
-            defaultValue = other.defaultValue;
-        }
-        return *this;
+  typedef std::map<K, V> Tree;
+  // Constructors and assignment, all inline in the exe (no function of their
+  // own; formerly declared here as UIntMap, the unsigned-keyed form):
+  // InputModeGroup's constructor 0x0088FBF0 value-initialises the default and
+  // leaves the key unwritten; CombatAnimPicker's constructor 0x007AAA50 zeroes
+  // two registers for the std::pair<unsigned, unsigned>() argument before the
+  // tree's _Buynode and stores them at +0x10/+0x14 after it (the default
+  // assigned in the body); InputModeGroup::operator= 0x0088FA20 has the self
+  // check around the whole copy.
+  __forceinline Map() : defaultValue() {}
+  __forceinline explicit Map(V value) {
+    defaultValue = value;
+  } // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00,
+    // 0x005010F0) are ret 0x10
+  inline Map &operator=(const Map &other) {
+    if (this != &other) {
+      entries = other.entries;
+      key = other.key;
+      defaultValue = other.defaultValue;
     }
-    struct Iterator {
-        typename Tree::iterator it;
-        bool valid;
-        __forceinline Iterator() : valid(false) {}
-        struct UninitTag {};
-        __forceinline explicit Iterator(UninitTag) {}
-    };
-    Iterator TryFind(const K& key);                      // 0x004F2F00
-    Iterator Find(const K& key);                         // 0x004FF0E0 (the same body as TryFind)
-    bool Insert(const K& key, const V& value);           // 0x00533880
-    V& ValueOrDefault(const Iterator& i);                // 0x0050B4D0
-    // Erase (0x005B8130 <int,?>, ret 4; the library's WStringMap<?>::Erase, INFERRED): when the iterator is valid, the
-    // tree's erase(iterator) (0x00680220, which frees the node with no key destructor: a 4-byte key) on this, then
-    // valid = false. SoundManager::PickRandomSoundSetEntry 0x005B8890 calls it on CContentBank::soundSets after TryFind.
-    void Erase(Iterator& i);
-    // find(key)'s value, or the default (0x0051F4F0 <unsigned int,void*>, which the library names
-    // Core::MapFindValue<unsigned int,void*>; ret 4). Its body is visible to callers: CrustHookMap::AddNode 0x00563450
-    // keeps the hook id in a register and reuses the key temporary's slot only when it is (the frame is 4 bytes larger,
-    // or the id stays on the stack, when FindValue is only declared).
-    V& FindValue(const K& key);                   // 0x0051F4F0
-    void ClearMapOfOwnedVectors();                 // 0x005BDF30
-    void MapEraseDeleteVector(const K& key);       // 0x00680DE0
-    __declspec(noalias)
-    V& GetOrDefault(const K& key);   // 0x007B49D0
-    __forceinline Iterator Begin() const {
-        bool nonempty = entries.size() != 0;
-        Iterator first((typename Iterator::UninitTag()));
-        if (nonempty) {
-            first.it = const_cast<Tree&>(entries).begin();
-            first.valid = true;
-        } else {
-            first.valid = false;
-        }
-        return first;
+    return *this;
+  }
+  struct Iterator {
+    typename Tree::iterator it;
+    bool valid;
+    __forceinline Iterator() : valid(false) {}
+    struct UninitTag {};
+    __forceinline explicit Iterator(UninitTag) {}
+  };
+  Iterator TryFind(const K &key); // 0x004F2F00
+  Iterator Find(const K &key);    // 0x004FF0E0 (the same body as TryFind)
+  bool Insert(const K &key, const V &value); // 0x00533880
+  V &ValueOrDefault(const Iterator &i);      // 0x0050B4D0
+  // Erase (0x005B8130 <int,?>, ret 4; the library's WStringMap<?>::Erase,
+  // INFERRED): when the iterator is valid, the tree's erase(iterator)
+  // (0x00680220, which frees the node with no key destructor: a 4-byte key) on
+  // this, then valid = false. SoundManager::PickRandomSoundSetEntry 0x005B8890
+  // calls it on CContentBank::soundSets after TryFind.
+  void Erase(Iterator &i);
+  // find(key)'s value, or the default (0x0051F4F0 <unsigned int,void*>, which
+  // the library names Core::MapFindValue<unsigned int,void*>; ret 4). Its body
+  // is visible to callers: CrustHookMap::AddNode 0x00563450 keeps the hook id
+  // in a register and reuses the key temporary's slot only when it is (the
+  // frame is 4 bytes larger, or the id stays on the stack, when FindValue is
+  // only declared).
+  V &FindValue(const K &key);                        // 0x0051F4F0
+  void ClearMapOfOwnedVectors();                     // 0x005BDF30
+  void MapEraseDeleteVector(const K &key);           // 0x00680DE0
+  __declspec(noalias) V &GetOrDefault(const K &key); // 0x007B49D0
+  __forceinline Iterator Begin() const {
+    bool nonempty = entries.size() != 0;
+    Iterator first((typename Iterator::UninitTag()));
+    if (nonempty) {
+      first.it = const_cast<Tree &>(entries).begin();
+      first.valid = true;
+    } else {
+      first.valid = false;
     }
-    __forceinline void Begin(Iterator& i) const {
-        if (entries.size() != 0) {
-            i.it = const_cast<Tree&>(entries).begin();
-            i.valid = true;
-        } else {
-            i.valid = false;
-        }
+    return first;
+  }
+  __forceinline void Begin(Iterator &i) const {
+    if (entries.size() != 0) {
+      i.it = const_cast<Tree &>(entries).begin();
+      i.valid = true;
+    } else {
+      i.valid = false;
     }
-    __forceinline const V& Value(const Iterator& i) const { return i.valid ? i.it->second : defaultValue; }
-    __forceinline const K& Key(const Iterator& i) const { return i.valid ? i.it->first : key; }
-    __forceinline void Next(Iterator& i) const {
-        if (i.valid) {
-            ++i.it;
-            if (i.it == const_cast<Tree&>(entries).end()) i.valid = false;
-        }
+  }
+  __forceinline const V &Value(const Iterator &i) const {
+    return i.valid ? i.it->second : defaultValue;
+  }
+  __forceinline const K &Key(const Iterator &i) const {
+    return i.valid ? i.it->first : key;
+  }
+  __forceinline void Next(Iterator &i) const {
+    if (i.valid) {
+      ++i.it;
+      if (i.it == const_cast<Tree &>(entries).end())
+        i.valid = false;
     }
-    // the found entry's value, dereferenced inline (FindFloatParameter 0x004FF250 and its siblings): the checked iterator read
-    __forceinline V* ValuePtr(const Iterator& i) { return &const_cast<V&>(i.it->second); }
-    Tree entries;        // +0x00
-    K key;               // +0x0C
-    V defaultValue;      // +0x10
+  }
+  // the found entry's value, dereferenced inline (FindFloatParameter 0x004FF250
+  // and its siblings): the checked iterator read
+  __forceinline V *ValuePtr(const Iterator &i) {
+    return &const_cast<V &>(i.it->second);
+  }
+  Tree entries;   // +0x00
+  K key;          // +0x0C
+  V defaultValue; // +0x10
 };
 
-// TryFind's and ValueOrDefault's bodies are visible to callers too (each still one out-of-line COMDAT per
-// instantiation): a caller then keeps the key (passed by address) and the result's words in registers across the
-// calls; declared only, they escape and are re-read (SoundManager::AddSoundSetEntries 0x005B8970).
-template<class K, class V>
-typename Map<K, V>::Iterator Map<K, V>::TryFind(const K& key)
-{
-    Iterator result;
-    typename Tree::iterator found = entries.find(key);
-    if (found != entries.end()) {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
+// TryFind's and ValueOrDefault's bodies are visible to callers too (each still
+// one out-of-line COMDAT per instantiation): a caller then keeps the key
+// (passed by address) and the result's words in registers across the calls;
+// declared only, they escape and are re-read (SoundManager::AddSoundSetEntries
+// 0x005B8970).
+template <class K, class V>
+typename Map<K, V>::Iterator Map<K, V>::TryFind(const K &key) {
+  Iterator result;
+  typename Tree::iterator found = entries.find(key);
+  if (found != entries.end()) {
+    result.valid = true;
+    result.it = found;
+  }
+  return result;
 }
 
-template<class K, class V>
-V& Map<K, V>::ValueOrDefault(const Iterator& i)
-{
-    if (i.valid) {
-        return const_cast<V&>(i.it->second);
-    }
-    return defaultValue;
+template <class K, class V> V &Map<K, V>::ValueOrDefault(const Iterator &i) {
+  if (i.valid) {
+    return const_cast<V &>(i.it->second);
+  }
+  return defaultValue;
 }
 
-template<class K, class V>
-V& Map<K, V>::FindValue(const K& key)
-{
-    typename Tree::iterator f = entries.find(key);
-    return f != entries.end() ? f->second : defaultValue;
+template <class K, class V> V &Map<K, V>::FindValue(const K &key) {
+  typename Tree::iterator f = entries.find(key);
+  return f != entries.end() ? f->second : defaultValue;
 }
 
-template<class K, class V>
-bool Map<K, V>::Insert(const K& key, const V& value)
-{
-    return entries.insert(std::pair<const K, V>(key, value)).second;
+template <class K, class V>
+bool Map<K, V>::Insert(const K &key, const V &value) {
+  return entries.insert(std::pair<const K, V>(key, value)).second;
 }

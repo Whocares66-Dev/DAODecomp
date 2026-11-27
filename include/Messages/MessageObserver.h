@@ -6,14 +6,13 @@
 namespace Messages {
 class MessageObserver : public MessageReceiver, public Observer {
 public:
-    static ClassInfo s_classInfo;
-    MessageObserver();
-    MessageObserver(const MessageObserver& source);
-    virtual ClassInfo* GetClassInfo();
-    virtual MessageObserver* Clone();
-    virtual int RegisterClass();
-    virtual ~MessageObserver();
-    virtual void OnNotify(void* message);
+  static ClassInfo s_classInfo;
+  MessageObserver();
+  MessageObserver(const MessageObserver &source);
+  virtual ClassInfo *GetClassInfo();
+  virtual MessageObserver *Clone();
+  virtual int RegisterClass();
+  virtual ~MessageObserver();
+  virtual void OnNotify(void *message);
 };
-}
-
+} // namespace Messages

@@ -1,14 +1,10 @@
 #include "ItemFilterWeapons.h"
-#include "CItem.h"  // verified class header (tools/adopt.py)
-
-
+#include "CItem.h" // verified class header (tools/adopt.py)
 
 // From src/GUI/0x0080E010_ItemFilterWeapons_Accept.cpp
 // FUNCTION: 0x0080E010
-bool ItemFilterWeapons::Accept(void* item)
-{
-    unsigned int slots = ((CItem*)((char*)item + 0x440))->GetEquippableSlots();
-    return (slots & 0x10005) != 0;
+bool ItemFilterWeapons::Accept(void *item) {
+  unsigned int slots = ((CItem *)((char *)item + 0x440))->GetEquippableSlots();
+  return (slots & 0x10005) != 0;
 }
-ItemFilterWeapons* MakeItemFilterWeapons() { return new ItemFilterWeapons; }
-
+ItemFilterWeapons *MakeItemFilterWeapons() { return new ItemFilterWeapons; }

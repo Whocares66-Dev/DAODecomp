@@ -4,32 +4,28 @@
 #include "gfx/GFxCharacter.h"
 
 // FUNCTION: 0x00933F40
-GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString& suffixStrArg)
-{
-    GFxMovieRoot *rootVar = targetArg->GetMovieRoot();
-    VerboseAction = rootVar->VerboseAction;
-    VerboseActionErrors = !rootVar->SuppressActionErrors;
-    LogSuffix = (char *)suffixStrArg.ToCStr();
+GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg,
+                                 const GFxString &suffixStrArg) {
+  GFxMovieRoot *rootVar = targetArg->GetMovieRoot();
+  VerboseAction = rootVar->VerboseAction;
+  VerboseActionErrors = !rootVar->SuppressActionErrors;
+  LogSuffix = (char *)suffixStrArg.ToCStr();
 
-    if (suffixStrArg == rootVar->GetMovieDef()->GetFileURL())
+  if (suffixStrArg == rootVar->GetMovieDef()->GetFileURL())
     UseSuffix = rootVar->LogRootFilenames;
-    else
+  else
     UseSuffix = rootVar->LogChildFilenames;
 
-    pLog = rootVar->GetCachedLog();
-    if(UseSuffix)
-    {
+  pLog = rootVar->GetCachedLog();
+  if (UseSuffix) {
 
-        if (!rootVar->LogLongFilenames)
-        {
-            for (SPInt iVar=suffixStrArg.GetLength() ; iVar>0; iVar--)
-            {
-                if (LogSuffix[iVar]=='/' || LogSuffix[iVar]=='\\')
-                {
-                    LogSuffix = LogSuffix+iVar+1;
-                    break;
-                }
-            }
+    if (!rootVar->LogLongFilenames) {
+      for (SPInt iVar = suffixStrArg.GetLength(); iVar > 0; iVar--) {
+        if (LogSuffix[iVar] == '/' || LogSuffix[iVar] == '\\') {
+          LogSuffix = LogSuffix + iVar + 1;
+          break;
         }
+      }
     }
+  }
 }

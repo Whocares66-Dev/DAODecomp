@@ -4,143 +4,136 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-
-template<> GASPrototype<GASColorObject>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
-template<> void GASPrototype<GASColorObject>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
+template <>
+GASPrototype<GASColorObject>::GASPrototype(GASStringContext *, GASObject *,
+                                           const GASFunctionRef &);
+template <>
+void GASPrototype<GASColorObject>::InitFunctionMembers(GASStringContext *,
+                                                       const GASNameFunction *,
+                                                       GASObject *);
 extern const GASNameFunction DAT_00B520AC[];
 
 // FUNCTION: 0x009B9EA0
-void GASColorProto::setTransform(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Color, "Color");
-    GASColorObject* color = static_cast<GASColorObject*>(fn.ThisPtr);
-    if (color)
-    {
-        GPtr<GFxASCharacter> strong = color->pCharacter;
-        GFxASCharacter* character = strong.GetPtr();
-        strong.NullWithoutRelease();
-        if (fn.NArgs >= 1 && character)
-        {
-            GASObjectInterface* transform = fn.Arg(0).ToObjectInterface(fn.Env);
-            if (!transform)
-            {
-                character->Release();
-                _ReadWriteBarrier();
-                return;
-            }
+void GASColorProto::setTransform(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Color, "Color");
+  GASColorObject *color = static_cast<GASColorObject *>(fn.ThisPtr);
+  if (color) {
+    GPtr<GFxASCharacter> strong = color->pCharacter;
+    GFxASCharacter *character = strong.GetPtr();
+    strong.NullWithoutRelease();
+    if (fn.NArgs >= 1 && character) {
+      GASObjectInterface *transform = fn.Arg(0).ToObjectInterface(fn.Env);
+      if (!transform) {
+        character->Release();
+        _ReadWriteBarrier();
+        return;
+      }
 
-            {
-                GRenderer::Cxform cx = character->GetCxform();
-                GASStringContext* context = fn.Env->GetSC();
-                GASValue value;
-                if (transform->GetConstMemberRaw(context, "ba", &value))
-                    cx.M_[2][0] = (Float)value.ToNumber(fn.Env) / 100.0;
-                if (transform->GetConstMemberRaw(context, "ga", &value))
-                    cx.M_[1][0] = (Float)value.ToNumber(fn.Env) / 100.0;
-                if (transform->GetConstMemberRaw(context, "ra", &value))
-                    cx.M_[0][0] = (Float)value.ToNumber(fn.Env) / 100.0;
-                if (transform->GetConstMemberRaw(context, "aa", &value))
-                    cx.M_[3][0] = (Float)value.ToNumber(fn.Env) / 100.0;
-                if (transform->GetConstMemberRaw(context, "bb", &value))
-                    cx.M_[2][1] = (Float)value.ToNumber(fn.Env);
-                if (transform->GetConstMemberRaw(context, "gb", &value))
-                    cx.M_[1][1] = (Float)value.ToNumber(fn.Env);
-                if (transform->GetConstMemberRaw(context, "rb", &value))
-                    cx.M_[0][1] = (Float)value.ToNumber(fn.Env);
-                if (transform->GetConstMemberRaw(context, "ab", &value))
-                    cx.M_[3][1] = (Float)value.ToNumber(fn.Env);
+      {
+        GRenderer::Cxform cx = character->GetCxform();
+        GASStringContext *context = fn.Env->GetSC();
+        GASValue value;
+        if (transform->GetConstMemberRaw(context, "ba", &value))
+          cx.M_[2][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+        if (transform->GetConstMemberRaw(context, "ga", &value))
+          cx.M_[1][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+        if (transform->GetConstMemberRaw(context, "ra", &value))
+          cx.M_[0][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+        if (transform->GetConstMemberRaw(context, "aa", &value))
+          cx.M_[3][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+        if (transform->GetConstMemberRaw(context, "bb", &value))
+          cx.M_[2][1] = (Float)value.ToNumber(fn.Env);
+        if (transform->GetConstMemberRaw(context, "gb", &value))
+          cx.M_[1][1] = (Float)value.ToNumber(fn.Env);
+        if (transform->GetConstMemberRaw(context, "rb", &value))
+          cx.M_[0][1] = (Float)value.ToNumber(fn.Env);
+        if (transform->GetConstMemberRaw(context, "ab", &value))
+          cx.M_[3][1] = (Float)value.ToNumber(fn.Env);
 
-                character->SetCxform(cx);
-                character->SetAcceptAnimMoves(false);
-            }
-            character->Release();
-            _ReadWriteBarrier();
-            return;
-        }
-        if (character)
-        {
-            character->Release();
-            _ReadWriteBarrier();
-        }
+        character->SetCxform(cx);
+        character->SetAcceptAnimMoves(false);
+      }
+      character->Release();
+      _ReadWriteBarrier();
+      return;
     }
+    if (character) {
+      character->Release();
+      _ReadWriteBarrier();
+    }
+  }
 }
 
 // FUNCTION: 0x009BA120
-void GASColorProto::getTransform(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Color, "Color");
-    GASColorObject* color = static_cast<GASColorObject*>(fn.ThisPtr);
-    if (color)
-    {
-        GPtr<GFxASCharacter> character = color->pCharacter;
-        if (character)
-        {
-            GRenderer::Cxform cx = character->GetCxform();
-            GPtr<GASObject> result = *new GASObject();
-            GASStringContext* context = fn.Env->GetSC();
-            result->SetConstMemberRaw(context, "ba", GASValue((Float)(cx.M_[2][0] * 100.0)));
-            result->SetConstMemberRaw(context, "ga", GASValue((Float)(cx.M_[1][0] * 100.0)));
-            result->SetConstMemberRaw(context, "ra", GASValue((Float)(cx.M_[0][0] * 100.0)));
-            result->SetConstMemberRaw(context, "aa", GASValue((Float)(cx.M_[3][0] * 100.0)));
-            result->SetConstMemberRaw(context, "bb", GASValue(cx.M_[2][1]));
-            result->SetConstMemberRaw(context, "gb", GASValue(cx.M_[1][1]));
-            result->SetConstMemberRaw(context, "rb", GASValue(cx.M_[0][1]));
-            result->SetConstMemberRaw(context, "ab", GASValue(cx.M_[3][1]));
-            fn.Result->SetAsObject(result);
-        }
+void GASColorProto::getTransform(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Color, "Color");
+  GASColorObject *color = static_cast<GASColorObject *>(fn.ThisPtr);
+  if (color) {
+    GPtr<GFxASCharacter> character = color->pCharacter;
+    if (character) {
+      GRenderer::Cxform cx = character->GetCxform();
+      GPtr<GASObject> result = *new GASObject();
+      GASStringContext *context = fn.Env->GetSC();
+      result->SetConstMemberRaw(context, "ba",
+                                GASValue((Float)(cx.M_[2][0] * 100.0)));
+      result->SetConstMemberRaw(context, "ga",
+                                GASValue((Float)(cx.M_[1][0] * 100.0)));
+      result->SetConstMemberRaw(context, "ra",
+                                GASValue((Float)(cx.M_[0][0] * 100.0)));
+      result->SetConstMemberRaw(context, "aa",
+                                GASValue((Float)(cx.M_[3][0] * 100.0)));
+      result->SetConstMemberRaw(context, "bb", GASValue(cx.M_[2][1]));
+      result->SetConstMemberRaw(context, "gb", GASValue(cx.M_[1][1]));
+      result->SetConstMemberRaw(context, "rb", GASValue(cx.M_[0][1]));
+      result->SetConstMemberRaw(context, "ab", GASValue(cx.M_[3][1]));
+      fn.Result->SetAsObject(result);
     }
+  }
 }
 
 // FUNCTION: 0x009BA400
-void GASColorProto::setRGB(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Color, "Color");
-    GASColorObject* color = static_cast<GASColorObject*>(fn.ThisPtr);
-    if (color)
-    {
-        GPtr<GFxASCharacter> strong = color->pCharacter;
-        GFxASCharacter* character = strong.GetPtr();
-        strong.NullWithoutRelease();
-        if (fn.NArgs >= 1 && character)
-        {
-            UInt rgb = (UInt)fn.Arg(0).ToNumber(fn.Env);
-            GRenderer::Cxform cx = character->GetCxform();
-            cx.M_[0][0] = cx.M_[1][0] = cx.M_[2][0] = 0;
-            cx.M_[0][1] = (Float)((rgb >> 16) & 255);
-            cx.M_[1][1] = (Float)((rgb >> 8) & 255);
-            cx.M_[2][1] = (Float)(rgb & 255);
-            character->SetCxform(cx);
-            character->SetAcceptAnimMoves(false);
-            character->Release();
-            return;
-        }
-        if (character)
-            character->Release();
+void GASColorProto::setRGB(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Color, "Color");
+  GASColorObject *color = static_cast<GASColorObject *>(fn.ThisPtr);
+  if (color) {
+    GPtr<GFxASCharacter> strong = color->pCharacter;
+    GFxASCharacter *character = strong.GetPtr();
+    strong.NullWithoutRelease();
+    if (fn.NArgs >= 1 && character) {
+      UInt rgb = (UInt)fn.Arg(0).ToNumber(fn.Env);
+      GRenderer::Cxform cx = character->GetCxform();
+      cx.M_[0][0] = cx.M_[1][0] = cx.M_[2][0] = 0;
+      cx.M_[0][1] = (Float)((rgb >> 16) & 255);
+      cx.M_[1][1] = (Float)((rgb >> 8) & 255);
+      cx.M_[2][1] = (Float)(rgb & 255);
+      character->SetCxform(cx);
+      character->SetAcceptAnimMoves(false);
+      character->Release();
+      return;
     }
+    if (character)
+      character->Release();
+  }
 }
 
 // FUNCTION: 0x009BA550
-void GASColorProto::getRGB(const GASFnCall& fn)
-{
-    CHECK_THIS_PTR(fn, Color, "Color");
-    GASColorObject* color = static_cast<GASColorObject*>(fn.ThisPtr);
-    if (color)
-    {
-        GPtr<GFxASCharacter> character = color->pCharacter;
-        if (character)
-        {
-            GRenderer::Cxform cx = character->GetCxform();
-            UInt rgb = (((UInt)cx.M_[0][1] & 255) << 16)
-                     | (((UInt)cx.M_[1][1] & 255) << 8)
-                     | ((UInt)cx.M_[2][1] & 255);
-            fn.Result->SetUInt(rgb);
-        }
+void GASColorProto::getRGB(const GASFnCall &fn) {
+  CHECK_THIS_PTR(fn, Color, "Color");
+  GASColorObject *color = static_cast<GASColorObject *>(fn.ThisPtr);
+  if (color) {
+    GPtr<GFxASCharacter> character = color->pCharacter;
+    if (character) {
+      GRenderer::Cxform cx = character->GetCxform();
+      UInt rgb = (((UInt)cx.M_[0][1] & 255) << 16) |
+                 (((UInt)cx.M_[1][1] & 255) << 8) | ((UInt)cx.M_[2][1] & 255);
+      fn.Result->SetUInt(rgb);
     }
+  }
 }
 
 // FUNCTION: 0x009BAB60
-GASColorProto::GASColorProto(GASStringContext* sc, GASObject* prototype, const GASFunctionRef& constructor)
-    : GASPrototype<GASColorObject>(sc, prototype, constructor)
-{
-    InitFunctionMembers(sc, DAT_00B520AC, prototype);
+GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype,
+                             const GASFunctionRef &constructor)
+    : GASPrototype<GASColorObject>(sc, prototype, constructor) {
+  InitFunctionMembers(sc, DAT_00B520AC, prototype);
 }

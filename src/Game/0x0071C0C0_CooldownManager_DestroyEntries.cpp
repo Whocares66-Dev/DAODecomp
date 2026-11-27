@@ -4,19 +4,18 @@
 #undef wstring
 #include "CooldownEntry.h"
 
-void operator delete(void* p);
+void operator delete(void *p);
 void _invalid_parameter_noinfo();
 
 __forceinline CooldownEntry::~CooldownEntry() {}
 
 #include "CooldownManager.h"
 
-
 // FUNCTION: 0x0071C0C0
-void CooldownManager::DestroyEntries()
-{
-    for (std::list<CooldownEntry*>::iterator p = known.begin(); p != known.end(); ++p) {
-        delete *p;
-    }
-    known.clear();
+void CooldownManager::DestroyEntries() {
+  for (std::list<CooldownEntry *>::iterator p = known.begin(); p != known.end();
+       ++p) {
+    delete *p;
+  }
+  known.clear();
 }

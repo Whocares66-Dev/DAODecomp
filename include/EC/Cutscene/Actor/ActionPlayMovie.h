@@ -2,16 +2,18 @@
 
 #include "EC/Cutscene/Actor/Action.h"
 
-namespace EC { namespace Cutscene {
+namespace EC {
+namespace Cutscene {
 class Actor::ActionPlayMovie : public Actor::Action {
 public:
-    ActionPlayMovie(void* reader, void* actor);
-    virtual ~ActionPlayMovie();
-    virtual void Update(float dt, float tLocal);
-    virtual void Reset();
-    virtual void Stop();
-    virtual bool vf18();  // 0x004137C0
-    ECBase::ECString path;
-    unsigned char unk44;
+  ActionPlayMovie(void *reader, void *actor);
+  virtual ~ActionPlayMovie();
+  virtual void Update(float dt, float tLocal);
+  virtual void Reset();
+  virtual void Stop();
+  virtual bool vf18(); // 0x004137C0
+  ECBase::ECString path;
+  unsigned char unk44;
 };
-} }
+} // namespace Cutscene
+} // namespace EC

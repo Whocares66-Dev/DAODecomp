@@ -2,11 +2,12 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxObject.h"
 
-// Emits GASFunctionObject::GetObjectType (returns Object_Function = 0x17, GASObjectInterface slot 2).
+// Emits GASFunctionObject::GetObjectType (returns Object_Function = 0x17,
+// GASObjectInterface slot 2).
 #pragma inline_depth(0)
-GASObjectInterface::ObjectType ForceEmit_GASFunctionObject_GetObjectType(const GASFunctionObject* obj)
-{
-    return obj->GASFunctionObject::GetObjectType();
+GASObjectInterface::ObjectType
+ForceEmit_GASFunctionObject_GetObjectType(const GASFunctionObject *obj) {
+  return obj->GASFunctionObject::GetObjectType();
 }
 #pragma inline_depth()
 
@@ -14,11 +15,9 @@ GASObjectInterface::ObjectType ForceEmit_GASFunctionObject_GetObjectType(const G
 
 // From src/ThirdParty_Scaleform/0x00980DE0_FUN_00980DE0.cpp
 // FUNCTION: 0x00980DE0
-GASFunctionRef GASFunctionObject::ToFunction()
-{
-    return GASFunctionRef(this);
-}
+GASFunctionRef GASFunctionObject::ToFunction() { return GASFunctionRef(this); }
 
 // From src/ThirdParty_Scaleform/0x009817E0_FUN_009817E0.cpp
 // FUNCTION: 0x009817E0
-GASFunctionObject::GASFunctionObject(GASStringContext* psc) : GASObject((GASStringContext*)0) {}
+GASFunctionObject::GASFunctionObject(GASStringContext *psc)
+    : GASObject((GASStringContext *)0) {}

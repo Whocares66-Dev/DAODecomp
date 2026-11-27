@@ -1,54 +1,130 @@
 #include <new>
-#include "GFxMeshSet.h"  // verified class header (tools/adopt.py)
-void* __stdcall FUN_00419220(unsigned);
-struct FUN_009D0C90 { void Dispose(); int pad[5]; };
-struct Object { int pad[2]; FUN_009D0C90 a; FUN_009D0C90 b; int rest[4]; void FUN_009D5810(float); void FUN_009D59B0(float); };
-struct ScaleformSettings00947160 { Object object; int tail[3]; unsigned char flag; };
-ScaleformSettings00947160* __fastcall FUN_00947160(ScaleformSettings00947160*);
-void __fastcall FUN_009D5830(void*);
-struct Storage { int* FUN_00946E50(int); int pad[4]; };
+#include "GFxMeshSet.h" // verified class header (tools/adopt.py)
+void *__stdcall FUN_00419220(unsigned);
+struct FUN_009D0C90 {
+  void Dispose();
+  int pad[5];
+};
+struct Object {
+  int pad[2];
+  FUN_009D0C90 a;
+  FUN_009D0C90 b;
+  int rest[4];
+  void FUN_009D5810(float);
+  void FUN_009D59B0(float);
+};
+struct ScaleformSettings00947160 {
+  Object object;
+  int tail[3];
+  unsigned char flag;
+};
+ScaleformSettings00947160 *__fastcall FUN_00947160(ScaleformSettings00947160 *);
+void __fastcall FUN_009D5830(void *);
+struct Storage {
+  int *FUN_00946E50(int);
+  int pad[4];
+};
 struct ScaleformState {};
-void __fastcall FUN_009D0B40(ScaleformState*, void*, float*, float);
-struct Param { char pad[0x18]; float value; unsigned flags; int unk20; unsigned bits0:9; unsigned bits1:1; unsigned bits2:22; __forceinline bool HasFlag() const { return bits1 ? true : false; } };
-void __fastcall FUN_009D3B10(GFxMeshSet*, void*, Object*, char*, int, int, Param*);
+void __fastcall FUN_009D0B40(ScaleformState *, void *, float *, float);
+struct Param {
+  char pad[0x18];
+  float value;
+  unsigned flags;
+  int unk20;
+  unsigned bits0 : 9;
+  unsigned bits1 : 1;
+  unsigned bits2 : 22;
+  __forceinline bool HasFlag() const { return bits1 ? true : false; }
+};
+void __fastcall FUN_009D3B10(GFxMeshSet *, void *, Object *, char *, int, int,
+                             Param *);
 struct ScaleformObject {
- virtual void vf00(); virtual void vf04(); virtual void vf08(); virtual void vf0c(); virtual void vf10(); virtual void vf14(); virtual void vf18(); virtual void vf1c(); virtual void vf20(); virtual void vf24(); virtual char* vf28(int*);
- int unk04[4]; int unk14; int unk18; Storage storage; unsigned char flags; char pad2D[0x37];
- void FUN_00947220(ScaleformObject*); void FUN_00946A30(); void FUN_009475D0(); void FUN_0094A210(Object*);
- void FUN_0094AA90(float,Param*,float);
+  virtual void vf00();
+  virtual void vf04();
+  virtual void vf08();
+  virtual void vf0c();
+  virtual void vf10();
+  virtual void vf14();
+  virtual void vf18();
+  virtual void vf1c();
+  virtual void vf20();
+  virtual void vf24();
+  virtual char *vf28(int *);
+  int unk04[4];
+  int unk14;
+  int unk18;
+  Storage storage;
+  unsigned char flags;
+  char pad2D[0x37];
+  void FUN_00947220(ScaleformObject *);
+  void FUN_00946A30();
+  void FUN_009475D0();
+  void FUN_0094A210(Object *);
+  void FUN_0094AA90(float, Param *, float);
 };
 // Builds and stores a mesh set from a shape and its settings.
 // FUNCTION: 0x0094AA90
-void ScaleformObject::FUN_0094AA90(float scale, Param* param, float margin) {
- bool b; unsigned key; union { float t; float inv; volatile float tolerance; } work;
- if ((param->flags & 0x10) && (param->bits0 & 0x100) && (param->HasFlag() || !(flags & 1))) {
-  b=true; work.t = scale * 0.8410000205039978; work.t *= work.t; key = (*(unsigned*)&work.t >> 23) & 255;
- } else { b=false; work.t = scale; key=(*(unsigned*)&work.t >> 24) & 127; }
- work.inv = 20.0 / scale; unk14=key;
- float val = work.inv * 0.75 * param->value;
- void* mem = FUN_00419220(0x68); GFxMeshSet* mesh = mem ? ::new(mem) GFxMeshSet(work.inv,val,!b,0) : 0;
- ScaleformSettings00947160 settings; FUN_00947160(&settings); settings.object.FUN_009D5810(val);
- struct { int buffer[0x1d]; } raw; ScaleformObject& iter = *(ScaleformObject*)&raw; settings.flag=(flags >> 3)&1;
- if (flags & 0x10) ((void (__thiscall *)(ScaleformState*,float*,float))FUN_009D0B40)((ScaleformState*)mesh,(float*)unk04,margin);
- iter.FUN_00947220(this);
- int n=0; char* p=vf28(&n);
- while (*((unsigned char*)&iter + 0x20) != 1) {
-  if (*((unsigned char*)&iter + 0x20) == 2) {
-   work.tolerance = val * 0.25; settings.object.FUN_009D59B0(work.tolerance); ((void (__thiscall *)(GFxMeshSet*,Object*,char*,int,int,Param*))FUN_009D3B10)(mesh,&settings.object,p,n,0,param); FUN_009D5830(&settings.object);
-   if (*((unsigned char*)&iter + 0x20) == 1) break;
-   if (*((unsigned char*)&iter + 0x20) == 2) iter.FUN_00946A30(); else iter.FUN_009475D0();
-  } else iter.FUN_0094A210(&settings.object);
- }
- work.tolerance = val * 0.25; settings.object.FUN_009D59B0(work.tolerance); ((void (__thiscall *)(GFxMeshSet*,Object*,char*,int,int,Param*))FUN_009D3B10)(mesh,&settings.object,p,n,0,param);
- *storage.FUN_00946E50(unk14)=(int)mesh;
- settings.object.b.Dispose(); settings.object.a.Dispose();
+void ScaleformObject::FUN_0094AA90(float scale, Param *param, float margin) {
+  bool b;
+  unsigned key;
+  union {
+    float t;
+    float inv;
+    volatile float tolerance;
+  } work;
+  if ((param->flags & 0x10) && (param->bits0 & 0x100) &&
+      (param->HasFlag() || !(flags & 1))) {
+    b = true;
+    work.t = scale * 0.8410000205039978;
+    work.t *= work.t;
+    key = (*(unsigned *)&work.t >> 23) & 255;
+  } else {
+    b = false;
+    work.t = scale;
+    key = (*(unsigned *)&work.t >> 24) & 127;
+  }
+  work.inv = 20.0 / scale;
+  unk14 = key;
+  float val = work.inv * 0.75 * param->value;
+  void *mem = FUN_00419220(0x68);
+  GFxMeshSet *mesh = mem ? ::new (mem) GFxMeshSet(work.inv, val, !b, 0) : 0;
+  ScaleformSettings00947160 settings;
+  FUN_00947160(&settings);
+  settings.object.FUN_009D5810(val);
+  struct {
+    int buffer[0x1d];
+  } raw;
+  ScaleformObject &iter = *(ScaleformObject *)&raw;
+  settings.flag = (flags >> 3) & 1;
+  if (flags & 0x10)
+    ((void(__thiscall *)(ScaleformState *, float *, float))FUN_009D0B40)(
+        (ScaleformState *)mesh, (float *)unk04, margin);
+  iter.FUN_00947220(this);
+  int n = 0;
+  char *p = vf28(&n);
+  while (*((unsigned char *)&iter + 0x20) != 1) {
+    if (*((unsigned char *)&iter + 0x20) == 2) {
+      work.tolerance = val * 0.25;
+      settings.object.FUN_009D59B0(work.tolerance);
+      ((void(__thiscall *)(GFxMeshSet *, Object *, char *, int, int,
+                           Param *))FUN_009D3B10)(mesh, &settings.object, p, n,
+                                                  0, param);
+      FUN_009D5830(&settings.object);
+      if (*((unsigned char *)&iter + 0x20) == 1)
+        break;
+      if (*((unsigned char *)&iter + 0x20) == 2)
+        iter.FUN_00946A30();
+      else
+        iter.FUN_009475D0();
+    } else
+      iter.FUN_0094A210(&settings.object);
+  }
+  work.tolerance = val * 0.25;
+  settings.object.FUN_009D59B0(work.tolerance);
+  ((void(__thiscall *)(GFxMeshSet *, Object *, char *, int, int,
+                       Param *))FUN_009D3B10)(mesh, &settings.object, p, n, 0,
+                                              param);
+  *storage.FUN_00946E50(unk14) = (int)mesh;
+  settings.object.b.Dispose();
+  settings.object.a.Dispose();
 }
-
-
-
-
-
-
-
-
-

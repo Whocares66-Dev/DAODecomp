@@ -8,634 +8,629 @@
 #include <windows.h>
 
 namespace ECPrivate {
-void __cdecl LogPrintf(const wchar_t* fmt, ...);
+void __cdecl LogPrintf(const wchar_t *fmt, ...);
 extern const char DAT_00AEC7B4[];
-}
+} // namespace ECPrivate
 
 // FUNCTION: 0x004B93D0
-ECPrivate::Pool::~Pool() { }
+ECPrivate::Pool::~Pool() {}
 
 // FUNCTION: 0x004B93F0
-bool ECPrivate::Pool::Initialize(
-    int id, const wchar_t* name, void* a, unsigned int size, unsigned int c, unsigned int d)
-{
-    if (name == 0 || a == 0 || size == 0 || id == -1) {
-        return false;
-    }
-    ((Stub*)&mutex)->NoOp_4(1);
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    wcsncpy(this->name, name, 0x3f);
-    arena = a;
-    alignShift = c;
-    unkF4 = d;
-    this->name[0x3f] = L'\0';
-    this->id = id;
-    arenaSize = size;
-    FormatArena();
-    return true;
+bool ECPrivate::Pool::Initialize(int id, const wchar_t *name, void *a,
+                                 unsigned int size, unsigned int c,
+                                 unsigned int d) {
+  if (name == 0 || a == 0 || size == 0 || id == -1) {
+    return false;
+  }
+  ((Stub *)&mutex)->NoOp_4(1);
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  wcsncpy(this->name, name, 0x3f);
+  arena = a;
+  alignShift = c;
+  unkF4 = d;
+  this->name[0x3f] = L'\0';
+  this->id = id;
+  arenaSize = size;
+  FormatArena();
+  return true;
 }
 
 // FUNCTION: 0x004B94F0
-void ECPrivate::Pool::Reset()
-{
-    name[0] = L'\0';
-    id = -1;
-    arena = 0;
-    firstBlock = 0;
-    arenaSize = 0;
-    usableSize = 0;
-    alignShift = 4;
-    granule = 0x28;
-    unkF8 = 1;
-    unkF0 = 0;
-    unkFC = 1;
-    unkFD = 0;
-    unkF4 = 0;
+void ECPrivate::Pool::Reset() {
+  name[0] = L'\0';
+  id = -1;
+  arena = 0;
+  firstBlock = 0;
+  arenaSize = 0;
+  usableSize = 0;
+  alignShift = 4;
+  granule = 0x28;
+  unkF8 = 1;
+  unkF0 = 0;
+  unkFC = 1;
+  unkFD = 0;
+  unkF4 = 0;
 }
 
 // FUNCTION: 0x004B9550
-unsigned int ECPrivate::Pool::GetLargestFreeBlock()
-{
-    unsigned int largest = 0;
-    int i = 0x13;
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int* p = &freeLists[19];
-    do {
-        if (*p != 0)
-            break;
-        --i;
-        --p;
-    } while (i > 0);
-    for (unsigned int* n = (unsigned int*)freeLists[i]; n != 0; n = (unsigned int*)n[2]) {
-        if (*n > largest) {
-            largest = *n;
-        }
+unsigned int ECPrivate::Pool::GetLargestFreeBlock() {
+  unsigned int largest = 0;
+  int i = 0x13;
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  unsigned int *p = &freeLists[19];
+  do {
+    if (*p != 0)
+      break;
+    --i;
+    --p;
+  } while (i > 0);
+  for (unsigned int *n = (unsigned int *)freeLists[i]; n != 0;
+       n = (unsigned int *)n[2]) {
+    if (*n > largest) {
+      largest = *n;
     }
-    return largest;
+  }
+  return largest;
 }
 
 // FUNCTION: 0x004B95F0
-float ECPrivate::Pool::GetFragmentation()
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int largest = GetLargestFreeBlock();
-    unsigned int freeB = GetFreeBytes();
-    float result = (float)((1.0 - (float)largest / (float)freeB) * 100.0);
-    return result;
+float ECPrivate::Pool::GetFragmentation() {
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  unsigned int largest = GetLargestFreeBlock();
+  unsigned int freeB = GetFreeBytes();
+  float result = (float)((1.0 - (float)largest / (float)freeB) * 100.0);
+  return result;
 }
 
 // FUNCTION: 0x004B96B0
-unsigned int ECPrivate::Pool::GetFreeBytes()
-{
-    unsigned int total = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    for (int i = 0; i < 20; ++i) {
-        unsigned int* block = (unsigned int*)freeLists[i];
-        while (block != 0) {
-            total += block[0];
-            block = (unsigned int*)block[2];
-        }
+unsigned int ECPrivate::Pool::GetFreeBytes() {
+  unsigned int total = 0;
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  for (int i = 0; i < 20; ++i) {
+    unsigned int *block = (unsigned int *)freeLists[i];
+    while (block != 0) {
+      total += block[0];
+      block = (unsigned int *)block[2];
     }
-    return total;
+  }
+  return total;
 }
 
 // FUNCTION: 0x004B9740
-bool ECPrivate::Pool::ContainsAddress(void* ptr)
-{
-    if (firstBlock != 0) {
-        return ptr >= firstBlock && ptr < (void*)((char*)firstBlock + usableSize);
-    }
-    return false;
+bool ECPrivate::Pool::ContainsAddress(void *ptr) {
+  if (firstBlock != 0) {
+    return ptr >= firstBlock && ptr < (void *)((char *)firstBlock + usableSize);
+  }
+  return false;
 }
 
 // FUNCTION: 0x004B9770
-void* ECPrivate::Pool::FindFit(void* block, unsigned int size, unsigned int align)
-{
-    unsigned int* p = (unsigned int*)block;
-    __int64 wide = (int)((1u << align) - 1);
-    unsigned int* best = 0;
-    while (p != 0) {
-        unsigned int avail = *p;
-        unsigned int pad = (((unsigned int)wide - (unsigned int)p) - 0xf) & (unsigned int)wide;
-        pad += 0x18;
-        if (avail >= pad + size) {
-            unsigned int rem = avail - pad;
-            if (rem == size) {
-                return p;
-            }
-            if ((best == 0 || avail < *best) && rem > size) {
-                best = p;
-            }
-        }
-        p = (unsigned int*)p[2];
+void *ECPrivate::Pool::FindFit(void *block, unsigned int size,
+                               unsigned int align) {
+  unsigned int *p = (unsigned int *)block;
+  __int64 wide = (int)((1u << align) - 1);
+  unsigned int *best = 0;
+  while (p != 0) {
+    unsigned int avail = *p;
+    unsigned int pad =
+        (((unsigned int)wide - (unsigned int)p) - 0xf) & (unsigned int)wide;
+    pad += 0x18;
+    if (avail >= pad + size) {
+      unsigned int rem = avail - pad;
+      if (rem == size) {
+        return p;
+      }
+      if ((best == 0 || avail < *best) && rem > size) {
+        best = p;
+      }
     }
-    return best;
+    p = (unsigned int *)p[2];
+  }
+  return best;
 }
 
 // FUNCTION: 0x004B9850
-ECPrivate::Pool::Pool()
-    : mutex(true, 0)
-{
-    Pool::Reset();
-}
+ECPrivate::Pool::Pool() : mutex(true, 0) { Pool::Reset(); }
 
 // FUNCTION: 0x004B98A0
-unsigned int ECPrivate::Pool::GetBlockSize(void* ptr)
-{
-    if (ptr != 0) {
-        Multithreading::ScopedLock lock(&mutex, false);
-        lock.Lock(-1);
-        unsigned int* footer = (unsigned int*)((char*)ptr - 0x10);
-        if (footer != 0) {
-            ptr = (void*)*footer;
-            return (unsigned int)ptr;
-        }
+unsigned int ECPrivate::Pool::GetBlockSize(void *ptr) {
+  if (ptr != 0) {
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int *footer = (unsigned int *)((char *)ptr - 0x10);
+    if (footer != 0) {
+      ptr = (void *)*footer;
+      return (unsigned int)ptr;
     }
-    return 0;
+  }
+  return 0;
 }
 
 // FUNCTION: 0x004B9940
-void* ECPrivate::Pool::FindFreeBlock(int size, unsigned int align)
-{
-    void* result = 0;
-    int idx = 0;
-    int t = size;
-    if (size > 0) {
-        do {
-            t >>= 1;
-            idx++;
-        } while (t > 0);
-        if (idx >= 0x14) {
-            idx = 0x13;
-        }
+void *ECPrivate::Pool::FindFreeBlock(int size, unsigned int align) {
+  void *result = 0;
+  int idx = 0;
+  int t = size;
+  if (size > 0) {
+    do {
+      t >>= 1;
+      idx++;
+    } while (t > 0);
+    if (idx >= 0x14) {
+      idx = 0x13;
     }
-    int i = idx;
-    unsigned int* p = &freeLists[i];
-    while (i < 0x14) {
-        unsigned int head = *p;
-        if (head != 0) {
-            result = FindFit((void*)head, size, align);
-        }
-        i++;
-        p++;
-        if (result == 0) {
-            continue;
-        }
-        break;
+  }
+  int i = idx;
+  unsigned int *p = &freeLists[i];
+  while (i < 0x14) {
+    unsigned int head = *p;
+    if (head != 0) {
+      result = FindFit((void *)head, size, align);
     }
-    return result;
+    i++;
+    p++;
+    if (result == 0) {
+      continue;
+    }
+    break;
+  }
+  return result;
 }
 
 // FUNCTION: 0x004B99A0
-void* ECPrivate::Pool::TakeFreeBlock(int size)
-{
-    void* block = 0;
-    int idx = 0;
-    if (0 < size) {
-        do {
-            size = size >> 1;
-            idx = idx + 1;
-        } while (0 < size);
-        if (idx >= 0x14) {
-            idx = 0x13;
-        }
+void *ECPrivate::Pool::TakeFreeBlock(int size) {
+  void *block = 0;
+  int idx = 0;
+  if (0 < size) {
+    do {
+      size = size >> 1;
+      idx = idx + 1;
+    } while (0 < size);
+    if (idx >= 0x14) {
+      idx = 0x13;
     }
-    unsigned int* p = &freeLists[idx];
-    while (*p == 0) {
-        if (idx >= 0x14) {
-            break;
-        }
-        p = p + 1;
-        idx = idx + 1;
+  }
+  unsigned int *p = &freeLists[idx];
+  while (*p == 0) {
+    if (idx >= 0x14) {
+      break;
     }
-    if (idx < 0x14) {
-        block = (void*)freeLists[idx];
-        if (block != 0) {
-            RemoveFreeBlock(block);
-        }
+    p = p + 1;
+    idx = idx + 1;
+  }
+  if (idx < 0x14) {
+    block = (void *)freeLists[idx];
+    if (block != 0) {
+      RemoveFreeBlock(block);
     }
-    return block;
+  }
+  return block;
 }
 
 // FUNCTION: 0x004B9A70
-void* ECPrivate::Pool::GetNextBlock(void* block)
-{
-    if (block == 0) {
-        return firstBlock;
-    }
-    int p = *(int*)block;
-    p += (int)block;
-    return ContainsAddress((void*)p) ? (void*)p : 0;
+void *ECPrivate::Pool::GetNextBlock(void *block) {
+  if (block == 0) {
+    return firstBlock;
+  }
+  int p = *(int *)block;
+  p += (int)block;
+  return ContainsAddress((void *)p) ? (void *)p : 0;
 }
 
 // FUNCTION: 0x004B9AA0
-void* ECPrivate::Pool::GetPreviousBlock(void* block)
-{
-    if (block == 0) {
-        unsigned int* ftr = (unsigned int*)((char*)firstBlock + (usableSize - 8));
-        if (ContainsAddress(ftr)) {
-            void* p = (char*)firstBlock + (usableSize - *ftr);
-            if (ContainsAddress(p)) {
-                return p;
-            }
-        }
-    } else {
-        unsigned int* ftr = (unsigned int*)((char*)block - 8);
-        if (ContainsAddress(ftr)) {
-            void* p = (char*)block - *ftr;
-            if (ContainsAddress(p)) {
-                return p;
-            }
-        }
+void *ECPrivate::Pool::GetPreviousBlock(void *block) {
+  if (block == 0) {
+    unsigned int *ftr = (unsigned int *)((char *)firstBlock + (usableSize - 8));
+    if (ContainsAddress(ftr)) {
+      void *p = (char *)firstBlock + (usableSize - *ftr);
+      if (ContainsAddress(p)) {
+        return p;
+      }
     }
-    return 0;
+  } else {
+    unsigned int *ftr = (unsigned int *)((char *)block - 8);
+    if (ContainsAddress(ftr)) {
+      void *p = (char *)block - *ftr;
+      if (ContainsAddress(p)) {
+        return p;
+      }
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: 0x004B9B20
-void ECPrivate::Pool::AddFreeBlock(void* block)
-{
-    if (block != 0) {
-        Block* b = (Block*)block;
-        int size = b->size;
-        int idx = 0;
-        if (size > 0) {
-            do {
-                size = size >> 1;
-                idx = idx + 1;
-            } while (size > 0);
-            if (idx >= 0x14) {
-                idx = 0x13;
-            }
-        }
-        b->flags = 0;
-        Block* head = (Block*)freeLists[idx];
-        freeLists[idx] = (unsigned int)b;
-        if (head != 0) {
-            ((Block**)head)[3] = b;
-            ((Block**)b)[2] = head;
-        }
+void ECPrivate::Pool::AddFreeBlock(void *block) {
+  if (block != 0) {
+    Block *b = (Block *)block;
+    int size = b->size;
+    int idx = 0;
+    if (size > 0) {
+      do {
+        size = size >> 1;
+        idx = idx + 1;
+      } while (size > 0);
+      if (idx >= 0x14) {
+        idx = 0x13;
+      }
     }
+    b->flags = 0;
+    Block *head = (Block *)freeLists[idx];
+    freeLists[idx] = (unsigned int)b;
+    if (head != 0) {
+      ((Block **)head)[3] = b;
+      ((Block **)b)[2] = head;
+    }
+  }
 }
 
 // FUNCTION: 0x004B9B60
-void ECPrivate::Pool::RemoveFreeBlock(void* block)
-{
-    if (block != 0) {
-        if (((unsigned int*)block)[3] != 0) {
-            ((unsigned int*)((unsigned int*)block)[3])[2] = ((unsigned int*)block)[2];
-        }
-        if (((unsigned int*)block)[2] != 0) {
-            ((unsigned int*)((unsigned int*)block)[2])[3] = ((unsigned int*)block)[3];
-        }
-        int size = (int)((unsigned int*)block)[0];
-        int idx = 0;
-        if (size > 0) {
-            do {
-                size = size >> 1;
-                idx = idx + 1;
-            } while (size > 0);
-            idx = idx < 0x14 ? idx : 0x13;
-        }
-        if (block == (void*)freeLists[idx]) {
-            freeLists[idx] = ((unsigned int*)block)[2];
-        }
-        ((unsigned int*)block)[2] = 0;
-        ((unsigned int*)block)[3] = 0;
+void ECPrivate::Pool::RemoveFreeBlock(void *block) {
+  if (block != 0) {
+    if (((unsigned int *)block)[3] != 0) {
+      ((unsigned int *)((unsigned int *)block)[3])[2] =
+          ((unsigned int *)block)[2];
     }
+    if (((unsigned int *)block)[2] != 0) {
+      ((unsigned int *)((unsigned int *)block)[2])[3] =
+          ((unsigned int *)block)[3];
+    }
+    int size = (int)((unsigned int *)block)[0];
+    int idx = 0;
+    if (size > 0) {
+      do {
+        size = size >> 1;
+        idx = idx + 1;
+      } while (size > 0);
+      idx = idx < 0x14 ? idx : 0x13;
+    }
+    if (block == (void *)freeLists[idx]) {
+      freeLists[idx] = ((unsigned int *)block)[2];
+    }
+    ((unsigned int *)block)[2] = 0;
+    ((unsigned int *)block)[3] = 0;
+  }
 }
 
 // FUNCTION: 0x004B9BD0
-void ECPrivate::Pool::AccumulateUsedByTag(unsigned int* totals)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    for (unsigned char* block = (unsigned char*)GetNextBlock(0); block != 0;
-        block = (unsigned char*)GetNextBlock(block)) {
-        if (block[7] != 0) {
-            totals[block[4]] += *(unsigned int*)block;
-        }
+void ECPrivate::Pool::AccumulateUsedByTag(unsigned int *totals) {
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  for (unsigned char *block = (unsigned char *)GetNextBlock(0); block != 0;
+       block = (unsigned char *)GetNextBlock(block)) {
+    if (block[7] != 0) {
+      totals[block[4]] += *(unsigned int *)block;
     }
+  }
 }
 
 // FUNCTION: 0x004B9D90
-void ECPrivate::Pool::Free(void* ptr)
-{
-    if (ptr != 0) {
-        Multithreading::ScopedLock lock(&mutex, false);
-        lock.Lock(-1);
-        char* block = (char*)ptr - 0x10;
-        if (block[7] != 0) {
-            block[7] = 0;
-            char* next = (char*)GetNextBlock(block);
-            if (next != 0 && next[7] == 0) {
-                RemoveFreeBlock(next);
-                ((ECPrivate::Block*)this)->TryMerge(block, next);
-            }
-            char* prev = (char*)GetPreviousBlock(block);
-            if (prev != 0 && prev[7] == 0) {
-                RemoveFreeBlock(prev);
-                ((ECPrivate::Block*)this)->TryMerge(prev, block);
-                block = prev;
-            }
-            AddFreeBlock(block);
-        }
+void ECPrivate::Pool::Free(void *ptr) {
+  if (ptr != 0) {
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    char *block = (char *)ptr - 0x10;
+    if (block[7] != 0) {
+      block[7] = 0;
+      char *next = (char *)GetNextBlock(block);
+      if (next != 0 && next[7] == 0) {
+        RemoveFreeBlock(next);
+        ((ECPrivate::Block *)this)->TryMerge(block, next);
+      }
+      char *prev = (char *)GetPreviousBlock(block);
+      if (prev != 0 && prev[7] == 0) {
+        RemoveFreeBlock(prev);
+        ((ECPrivate::Block *)this)->TryMerge(prev, block);
+        block = prev;
+      }
+      AddFreeBlock(block);
     }
+  }
 }
 
 // FUNCTION: 0x004B9E80
-unsigned int ECPrivate::Pool::GetRequestedSize(void* ptr)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    if (ptr != 0) {
-        return ((Block*)this)->GetFooterTag((void*)((char*)ptr - 0x10));
-    }
-    return 0;
+unsigned int ECPrivate::Pool::GetRequestedSize(void *ptr) {
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  if (ptr != 0) {
+    return ((Block *)this)->GetFooterTag((void *)((char *)ptr - 0x10));
+  }
+  return 0;
 }
 
 // FUNCTION: 0x004B9F30
-unsigned int ECPrivate::Pool::GetUsedBytes()
-{
-    void* block = GetNextBlock(0);
-    unsigned int total = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    while (block != 0) {
-        if (((char*)block)[7] != 0) {
-            total += *(unsigned int*)block;
-        }
-        block = GetNextBlock(block);
+unsigned int ECPrivate::Pool::GetUsedBytes() {
+  void *block = GetNextBlock(0);
+  unsigned int total = 0;
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  while (block != 0) {
+    if (((char *)block)[7] != 0) {
+      total += *(unsigned int *)block;
     }
-    return total;
+    block = GetNextBlock(block);
+  }
+  return total;
 }
 
 // FUNCTION: 0x004B9FD0
-void ECPrivate::Pool::WalkBlocks()
-{
-    void* block = GetNextBlock(0);
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    for (; block != 0; block = GetNextBlock(block)) { }
+void ECPrivate::Pool::WalkBlocks() {
+  void *block = GetNextBlock(0);
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  for (; block != 0; block = GetNextBlock(block)) {
+  }
 }
 
 // FUNCTION: 0x004BA0A0
-void ECPrivate::Pool::InitBlock(void* block, unsigned int size, unsigned char alignShift, unsigned int requested, unsigned char used, int unused1, int unused2)
-{
-    if (!block) {
-        return;
-    }
-    Block* h = (Block*)block;
-    h->size = size;
-    h->flags = used;
-    h->shift = alignShift;
-    h->tagA = 0;
-    ((Block**)h)[2] = 0;
-    ((Block**)h)[3] = 0;
-    h->tagB = 0xff;
-    ((ECPrivate::Block*)this)->SetFooter(block, size, requested);
+void ECPrivate::Pool::InitBlock(void *block, unsigned int size,
+                                unsigned char alignShift,
+                                unsigned int requested, unsigned char used,
+                                int unused1, int unused2) {
+  if (!block) {
+    return;
+  }
+  Block *h = (Block *)block;
+  h->size = size;
+  h->flags = used;
+  h->shift = alignShift;
+  h->tagA = 0;
+  ((Block **)h)[2] = 0;
+  ((Block **)h)[3] = 0;
+  h->tagB = 0xff;
+  ((ECPrivate::Block *)this)->SetFooter(block, size, requested);
 }
 
 // FUNCTION: 0x004BA0F0
-void ECPrivate::Pool::PrintBlock(void* block, void* label)
-{
-    char text[512];
-    bool bVar1 = ExtractPrintableText(block, text, 0xfe);
-    if (*((char*)block + 7) == 0) {
-        LogPrintf(L"%ls, %p, size %d, FREE\n", label, block, GetBlockSize(block));
-    }
-    else if (bVar1) {
-        LogPrintf(L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] (%d), Text: \"%ls\"\n",
-                  label, block, ((Block*)this)->GetFooterTag(block), *(unsigned int*)block, name, (void*)0, (void*)0,
-                  DAT_00AEC7B4, -1, -1, text);
-    }
-    else {
-        LogPrintf(L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] (%d)\n",
-                  label, block, ((Block*)this)->GetFooterTag(block), *(unsigned int*)block, name, (void*)0, (void*)0,
-                  DAT_00AEC7B4, -1, -1);
-    }
+void ECPrivate::Pool::PrintBlock(void *block, void *label) {
+  char text[512];
+  bool bVar1 = ExtractPrintableText(block, text, 0xfe);
+  if (*((char *)block + 7) == 0) {
+    LogPrintf(L"%ls, %p, size %d, FREE\n", label, block, GetBlockSize(block));
+  } else if (bVar1) {
+    LogPrintf(L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] "
+              L"(%d), Text: \"%ls\"\n",
+              label, block, ((Block *)this)->GetFooterTag(block),
+              *(unsigned int *)block, name, (void *)0, (void *)0, DAT_00AEC7B4,
+              -1, -1, text);
+  } else {
+    LogPrintf(
+        L"%ls, %p, requested %d, size %d, %ls, %ls, %s, File:%ls[%d] (%d)\n",
+        label, block, ((Block *)this)->GetFooterTag(block),
+        *(unsigned int *)block, name, (void *)0, (void *)0, DAT_00AEC7B4, -1,
+        -1);
+  }
 }
 
 // FUNCTION: 0x004BA1D0
-bool ECPrivate::Pool::FormatArena()
-{
-    bool result = false;
-    memset(freeLists, 0, 0x50);
-    unsigned int a = (unsigned int)arena;
-    unsigned int block = ((a + 0x1000f) & 0xffff0000) - 0x10;
-    unsigned int off = block - a;
-    usableSize = 0;
-    firstBlock = 0;
-    unkF8 = 1;
-    if (off < arenaSize) {
-        unsigned int size = (arenaSize - block) + a;
-        usableSize = size;
-        if (size >= granule) {
-            firstBlock = (void*)block;
-            InitBlock((void*)block, size, 8, 0, 0, 0, -1);
-            AddFreeBlock(firstBlock);
-            result = true;
-        } else {
-            usableSize = 0;
-        }
+bool ECPrivate::Pool::FormatArena() {
+  bool result = false;
+  memset(freeLists, 0, 0x50);
+  unsigned int a = (unsigned int)arena;
+  unsigned int block = ((a + 0x1000f) & 0xffff0000) - 0x10;
+  unsigned int off = block - a;
+  usableSize = 0;
+  firstBlock = 0;
+  unkF8 = 1;
+  if (off < arenaSize) {
+    unsigned int size = (arenaSize - block) + a;
+    usableSize = size;
+    if (size >= granule) {
+      firstBlock = (void *)block;
+      InitBlock((void *)block, size, 8, 0, 0, 0, -1);
+      AddFreeBlock(firstBlock);
+      result = true;
+    } else {
+      usableSize = 0;
     }
-    return result;
+  }
+  return result;
 }
 
-static __forceinline unsigned int GetBlockFlags(const ECPrivate::Block& block)
-{
-    return block.flags;
+static __forceinline unsigned int GetBlockFlags(const ECPrivate::Block &block) {
+  return block.flags;
 }
 
-static __forceinline void SetBlockFlags(ECPrivate::Block& block, unsigned int flags)
-{
-    block.flags = static_cast<unsigned char>(flags);
+static __forceinline void SetBlockFlags(ECPrivate::Block &block,
+                                        unsigned int flags) {
+  block.flags = static_cast<unsigned char>(flags);
 }
 
 // FUNCTION: 0x004BA270
-void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsigned int arg2, unsigned int arg3)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    LogPrintf(L"\nPool: %ls\n", name);
-    switch (command) {
-    case 0:
-    case 2:
-        for (Block* block = (Block*)GetNextBlock(0); block; block = (Block*)GetNextBlock(block)) {
-            if ((command == 0 || block->flags) && block->size >= arg1 &&
-                (arg2 == 0x7fffffff || block->tagA == arg2) &&
-                (arg3 == 0x7fffffff || block->tagB == arg3)) {
-                PrintBlock(block, (void*)L"Block");
-                Sleep(0);
-            }
-        }
-        break;
-    case 1:
-        LogPrintf(L"Largest Free Block: %d bytes\n\n", GetLargestFreeBlock());
-        break;
-    case 11:
-        LogPrintf(L"Fragmentation: %.1f%%\n\n", GetFragmentation());
-        break;
-    case 4: {
-        unsigned int used = GetUsedBytes();
-        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize, (float)used / (float)arenaSize * 100.0);
-        break;
+void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1,
+                                  unsigned int arg2, unsigned int arg3) {
+  Multithreading::ScopedLock lock(&mutex, false);
+  lock.Lock(-1);
+  LogPrintf(L"\nPool: %ls\n", name);
+  switch (command) {
+  case 0:
+  case 2:
+    for (Block *block = (Block *)GetNextBlock(0); block;
+         block = (Block *)GetNextBlock(block)) {
+      if ((command == 0 || block->flags) && block->size >= arg1 &&
+          (arg2 == 0x7fffffff || block->tagA == arg2) &&
+          (arg3 == 0x7fffffff || block->tagB == arg3)) {
+        PrintBlock(block, (void *)L"Block");
+        Sleep(0);
+      }
     }
-    case 3:
-        LogPrintf(L"Please enable allocation tracking with MEMMAN_TRACK_ALLOCS.\n\n");
-        break;
-    case 5: {
-        int n = 0;
-        unsigned int sum = 0;
-        bool hasUsed = false, hasFree = false;
-        unsigned int step = granule > arg1 ? granule : arg1;
-        wchar_t line[83];
-        for (Block* block = (Block*)GetNextBlock(0); block; block = (Block*)GetNextBlock(block)) {
-            sum += block->size;
-            if (!block->flags) {
-                hasFree = true;
-            } else {
-                hasUsed = true;
-            }
-            if (sum > step) {
-                do {
-                    int c;
-                    if (hasUsed && hasFree) {
-                        c = L'-';
-                    } else if (hasFree) {
-                        c = L'.';
-                    } else {
-                        c = L'*';
-                    }
-                    line[n++] = (wchar_t)c;
-                    if (n == 81) {
-                        n = 0;
-                        line[81] = L'\n';
-                        line[82] = 0;
-                        LogPrintf(line);
-                    }
-                    sum -= step;
-                    hasUsed = false;
-                    hasFree = false;
-                    if (!block->flags) {
-                        hasFree = true;
-                    } else {
-                        hasUsed = true;
-                    }
-                } while (sum > step);
-            }
-        }
-        if (n) {
-            line[n] = L'\n';
-            line[n + 1] = 0;
+    break;
+  case 1:
+    LogPrintf(L"Largest Free Block: %d bytes\n\n", GetLargestFreeBlock());
+    break;
+  case 11:
+    LogPrintf(L"Fragmentation: %.1f%%\n\n", GetFragmentation());
+    break;
+  case 4: {
+    unsigned int used = GetUsedBytes();
+    LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize,
+              (float)used / (float)arenaSize * 100.0);
+    break;
+  }
+  case 3:
+    LogPrintf(
+        L"Please enable allocation tracking with MEMMAN_TRACK_ALLOCS.\n\n");
+    break;
+  case 5: {
+    int n = 0;
+    unsigned int sum = 0;
+    bool hasUsed = false, hasFree = false;
+    unsigned int step = granule > arg1 ? granule : arg1;
+    wchar_t line[83];
+    for (Block *block = (Block *)GetNextBlock(0); block;
+         block = (Block *)GetNextBlock(block)) {
+      sum += block->size;
+      if (!block->flags) {
+        hasFree = true;
+      } else {
+        hasUsed = true;
+      }
+      if (sum > step) {
+        do {
+          int c;
+          if (hasUsed && hasFree) {
+            c = L'-';
+          } else if (hasFree) {
+            c = L'.';
+          } else {
+            c = L'*';
+          }
+          line[n++] = (wchar_t)c;
+          if (n == 81) {
+            n = 0;
+            line[81] = L'\n';
+            line[82] = 0;
             LogPrintf(line);
-        }
-        LogPrintf(L"\n\n");
-        break;
+          }
+          sum -= step;
+          hasUsed = false;
+          hasFree = false;
+          if (!block->flags) {
+            hasFree = true;
+          } else {
+            hasUsed = true;
+          }
+        } while (sum > step);
+      }
     }
-    case 13: {
-        int used[20], freeCount[20];
-        memset(used, 0, sizeof(used));
-        memset(freeCount, 0, sizeof(freeCount));
-        for (Block* block = (Block*)GetNextBlock(0); block; block = (Block*)GetNextBlock(block)) {
-            int size = block->size;
-            int i = 0;
-            while (size > 0) {
-                size >>= 1;
-                ++i;
-            }
-            if (i >= 20) {
-                i = 19;
-            }
-            if (block->flags) {
-                ++used[i];
-            } else {
-                ++freeCount[i];
-            }
-        }
-        LogPrintf(L"Free Blocks:\n");
-        int total = 0;
-        for (int i = 0; i < 20; ++i) {
-            LogPrintf(L"%d : %d\n", 1 << i, freeCount[i]);
-            total += freeCount[i];
-        }
-        LogPrintf(L"\n\n%d free blocks. \n\nAllocated Blocks:\n", total);
-        total = 0;
-        for (int j = 0; j < 20; ++j) {
-            LogPrintf(L"%d : %d\n", 1 << j, used[j]);
-            total += used[j];
-        }
-        LogPrintf(L"\n\n%d allocated blocks. \n\n", total);
+    if (n) {
+      line[n] = L'\n';
+      line[n + 1] = 0;
+      LogPrintf(line);
     }
-    case 6:
-        for (Block* block = (Block*)GetNextBlock(0); block; block = (Block*)GetNextBlock(block)) {
-            if (GetBlockFlags(*block)) {
-                SetBlockFlags(*block, GetBlockFlags(*block) | 2);
-            }
-        }
-        break;
-    case 7:
-        for (Block* block = (Block*)GetNextBlock(0); block; block = (Block*)GetNextBlock(block)) {
-            if (GetBlockFlags(*block) & 2) {
-                SetBlockFlags(*block, GetBlockFlags(*block) & ~2);
-            }
-        }
-        break;
-    case 8:
-        for (Block* block = (Block*)GetNextBlock(0); block; block = (Block*)GetNextBlock(block)) {
-            unsigned int flags = block->flags;
-            if (flags && !(flags & 2)) {
-                PrintBlock(block, (void*)L"BLOCK");
-            }
-        }
-        break;
-    case 10:
-        for (Block* block = (Block*)GetNextBlock(0); block; block = (Block*)GetNextBlock(block)) {
-            unsigned int flags = block->flags;
-            if (flags && !(flags & 2)) {
-                PrintBlock(block, (void*)L"BLOCK");
-            }
-        }
-        break;
+    LogPrintf(L"\n\n");
+    break;
+  }
+  case 13: {
+    int used[20], freeCount[20];
+    memset(used, 0, sizeof(used));
+    memset(freeCount, 0, sizeof(freeCount));
+    for (Block *block = (Block *)GetNextBlock(0); block;
+         block = (Block *)GetNextBlock(block)) {
+      int size = block->size;
+      int i = 0;
+      while (size > 0) {
+        size >>= 1;
+        ++i;
+      }
+      if (i >= 20) {
+        i = 19;
+      }
+      if (block->flags) {
+        ++used[i];
+      } else {
+        ++freeCount[i];
+      }
     }
+    LogPrintf(L"Free Blocks:\n");
+    int total = 0;
+    for (int i = 0; i < 20; ++i) {
+      LogPrintf(L"%d : %d\n", 1 << i, freeCount[i]);
+      total += freeCount[i];
+    }
+    LogPrintf(L"\n\n%d free blocks. \n\nAllocated Blocks:\n", total);
+    total = 0;
+    for (int j = 0; j < 20; ++j) {
+      LogPrintf(L"%d : %d\n", 1 << j, used[j]);
+      total += used[j];
+    }
+    LogPrintf(L"\n\n%d allocated blocks. \n\n", total);
+  }
+  case 6:
+    for (Block *block = (Block *)GetNextBlock(0); block;
+         block = (Block *)GetNextBlock(block)) {
+      if (GetBlockFlags(*block)) {
+        SetBlockFlags(*block, GetBlockFlags(*block) | 2);
+      }
+    }
+    break;
+  case 7:
+    for (Block *block = (Block *)GetNextBlock(0); block;
+         block = (Block *)GetNextBlock(block)) {
+      if (GetBlockFlags(*block) & 2) {
+        SetBlockFlags(*block, GetBlockFlags(*block) & ~2);
+      }
+    }
+    break;
+  case 8:
+    for (Block *block = (Block *)GetNextBlock(0); block;
+         block = (Block *)GetNextBlock(block)) {
+      unsigned int flags = block->flags;
+      if (flags && !(flags & 2)) {
+        PrintBlock(block, (void *)L"BLOCK");
+      }
+    }
+    break;
+  case 10:
+    for (Block *block = (Block *)GetNextBlock(0); block;
+         block = (Block *)GetNextBlock(block)) {
+      unsigned int flags = block->flags;
+      if (flags && !(flags & 2)) {
+        PrintBlock(block, (void *)L"BLOCK");
+      }
+    }
+    break;
+  }
 }
 
 // FUNCTION: 0x004BA790
-void* ECPrivate::Pool::AlignBlock(void* block, unsigned int shift)
-{
-    void* footer = ((Block*)this)->GetFooter(block);
-    unsigned int* dst;
-    __int64 delta;
-    __int64 mask = (int)((1 << shift) - 1);
-    dst = (unsigned int*)((((unsigned int)block + (unsigned int)mask + 0x10) & ~(unsigned int)mask) - 0x10);
-    int lo = (int)((unsigned int)dst - (unsigned int)block);
-    delta = lo;
-    if (delta != 0) {
-        void* prev = this->GetPreviousBlock(block);
-        memmove(dst, block, 0x10);
-        *dst = *dst - (unsigned int)delta;
-        ((Block*)this)->SetFooter(dst, *dst, *(unsigned int*)((char*)footer + 4));
-        if (prev != 0) {
-            this->GrowBlock(prev, (int)delta);
-        }
-        return dst;
+void *ECPrivate::Pool::AlignBlock(void *block, unsigned int shift) {
+  void *footer = ((Block *)this)->GetFooter(block);
+  unsigned int *dst;
+  __int64 delta;
+  __int64 mask = (int)((1 << shift) - 1);
+  dst = (unsigned int *)((((unsigned int)block + (unsigned int)mask + 0x10) &
+                          ~(unsigned int)mask) -
+                         0x10);
+  int lo = (int)((unsigned int)dst - (unsigned int)block);
+  delta = lo;
+  if (delta != 0) {
+    void *prev = this->GetPreviousBlock(block);
+    memmove(dst, block, 0x10);
+    *dst = *dst - (unsigned int)delta;
+    ((Block *)this)
+        ->SetFooter(dst, *dst, *(unsigned int *)((char *)footer + 4));
+    if (prev != 0) {
+      this->GrowBlock(prev, (int)delta);
     }
-    return block;
+    return dst;
+  }
+  return block;
 }
 
 // FUNCTION: 0x004BA830
-void* ECPrivate::Pool::SplitBlock(void* block, unsigned int newSize)
-{
-    if (block != 0) {
-        unsigned int* blk = (unsigned int*)block;
-        char* rem = (char*)block + newSize;
-        InitBlock(rem, *blk - newSize, 0, 0, 0, 0, -1);
-        *(unsigned int*)block = newSize;
-        ((ECPrivate::Block*)this)->SetFooter(block, newSize, 0);
-        return rem;
-    }
-    return 0;
+void *ECPrivate::Pool::SplitBlock(void *block, unsigned int newSize) {
+  if (block != 0) {
+    unsigned int *blk = (unsigned int *)block;
+    char *rem = (char *)block + newSize;
+    InitBlock(rem, *blk - newSize, 0, 0, 0, 0, -1);
+    *(unsigned int *)block = newSize;
+    ((ECPrivate::Block *)this)->SetFooter(block, newSize, 0);
+    return rem;
+  }
+  return 0;
 }

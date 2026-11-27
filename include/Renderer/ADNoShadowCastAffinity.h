@@ -7,9 +7,9 @@
 namespace Renderer {
 class IAffinityDirective_ADNoShadowCastAffinity : public IAffinityDirective {
 public:
-    virtual ~IAffinityDirective_ADNoShadowCastAffinity();
+  virtual ~IAffinityDirective_ADNoShadowCastAffinity();
 };
-}
+} // namespace Renderer
 #pragma pop_macro("IAffinityDirective")
 #else
 #include "Renderer/IAffinityDirective.h"
@@ -19,9 +19,11 @@ namespace Renderer {
 
 class ADNoShadowCastAffinity : public IAffinityDirective {
 public:
-    virtual bool Matches(void* node) { return static_cast<const ADNoShadowCastAffinity*>(this)->Matches(node); }
-    bool Matches(void* node) const;
-    virtual void vf08();
-    virtual int GetKind();
+  virtual bool Matches(void *node) {
+    return static_cast<const ADNoShadowCastAffinity *>(this)->Matches(node);
+  }
+  bool Matches(void *node) const;
+  virtual void vf08();
+  virtual int GetKind();
 };
-}
+} // namespace Renderer

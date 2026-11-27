@@ -1,4 +1,4 @@
 #pragma once
 namespace SmartData {
-template<class T> class ObjectIDMemberLookup {};
-}
+template <class T> class ObjectIDMemberLookup {};
+} // namespace SmartData

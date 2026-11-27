@@ -3,10 +3,12 @@
 
 #include "EC/Cutscene/Actor/Action.h"
 
-namespace EC { namespace Cutscene {
+namespace EC {
+namespace Cutscene {
 class Actor::ActionMoveSpline : public Actor::Action {
 public:
-    ActionMoveSpline(void* gffStruct, void* actor);
-    virtual void Update(float dt, float tLocal);
+  ActionMoveSpline(void *gffStruct, void *actor);
+  virtual void Update(float dt, float tLocal);
 };
-} }
+} // namespace Cutscene
+} // namespace EC

@@ -2,36 +2,36 @@
 #include "ECBase/ECString.h"
 #include <sstream>
 
-std::wistream& __cdecl FUN_004D29F0(std::wistream& stream, unsigned char& value);
+std::wistream &__cdecl FUN_004D29F0(std::wistream &stream,
+                                    unsigned char &value);
 
 // From src/Data/0x0062BA50_SmartData_Attribute_operator.cpp
-typedef SmartData::Attribute<struct AbilityInstance*, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>
+typedef SmartData::Attribute<
+    struct AbilityInstance *, SmartData::PointerMemberLookup,
+    SmartData::InternalStorage, SmartData::ObserverNotification>
     AbilityAttr;
 
 // FUNCTION: 0x0062BA50
-bool operator==(AbilityAttr& a, AbilityAttr& b)
-{
-    void* x = a.Get();
-    void* y = b.Get();
-    return x == y;
+bool operator==(AbilityAttr &a, AbilityAttr &b) {
+  void *x = a.Get();
+  void *y = b.Get();
+  return x == y;
 }
 
 namespace SmartData {
 
 // FUNCTION: 0x0073AFA0
-void ConvertBoolFromString(void* text, unsigned char* out)
-{
-    std::wstringstream stream;
-    static_cast<const ECBase::ECString*>(text)->WriteTo(stream);
-    FUN_004D29F0(stream, *out);
+void ConvertBoolFromString(void *text, unsigned char *out) {
+  std::wstringstream stream;
+  static_cast<const ECBase::ECString *>(text)->WriteTo(stream);
+  FUN_004D29F0(stream, *out);
 }
 
 // FUNCTION: 0x0073B050
-void __cdecl ConvertBoolToString(const unsigned char* value, ECBase::ECString* outString)
-{
-    std::wstringstream ss;
-    ss << (long)*value;
-    outString->Assign(ss.str().c_str());
+void __cdecl ConvertBoolToString(const unsigned char *value,
+                                 ECBase::ECString *outString) {
+  std::wstringstream ss;
+  ss << (long)*value;
+  outString->Assign(ss.str().c_str());
 }
-}
+} // namespace SmartData

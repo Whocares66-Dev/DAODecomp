@@ -1,21 +1,23 @@
 #include "Renderer/EclipseToolsetUmbraServices.h"
 
-void* __cdecl malloc(unsigned int size);
+void *__cdecl malloc(unsigned int size);
 
-void __cdecl free(void* memblock);
+void __cdecl free(void *memblock);
 
-// From src/Tools/0x00469510_Renderer_EclipseToolsetUmbraServices_allocateMemory.cpp
+// From
+// src/Tools/0x00469510_Renderer_EclipseToolsetUmbraServices_allocateMemory.cpp
 // FUNCTION: 0x00469510
-void* Renderer::EclipseToolsetUmbraServices::allocateMemory(unsigned int size)
-{
-    return malloc(size);
+void *Renderer::EclipseToolsetUmbraServices::allocateMemory(unsigned int size) {
+  return malloc(size);
 }
 
-// From src/Tools/0x00469520_Renderer_EclipseToolsetUmbraServices_deallocateMemory.cpp
+// From
+// src/Tools/0x00469520_Renderer_EclipseToolsetUmbraServices_deallocateMemory.cpp
 // FUNCTION: 0x00469520
-void Renderer::EclipseToolsetUmbraServices::deallocateMemory(void* block)
-{
-    free(block);
+void Renderer::EclipseToolsetUmbraServices::deallocateMemory(void *block) {
+  free(block);
 }
 
-Renderer::EclipseToolsetUmbraServices* MakeEclipseToolsetUmbraServices() { return new Renderer::EclipseToolsetUmbraServices; }
+Renderer::EclipseToolsetUmbraServices *MakeEclipseToolsetUmbraServices() {
+  return new Renderer::EclipseToolsetUmbraServices;
+}

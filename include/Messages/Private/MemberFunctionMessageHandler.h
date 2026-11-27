@@ -106,35 +106,93 @@ class FadeCompleteMessage;
 class FilterScreenshotListMessage;
 class FindAbilityChainsMessage;
 class FocusCameraOnObject;
-namespace GUI { class DialogBoxClosedMessage; }
-namespace GUI { class ForceInventoryRefreshMessage; }
-namespace GUI { class GUIMessage; }
-namespace GUI { class GoToCodexMessage; }
-namespace GUI { class GoToForgotPasswordMessage; }
-namespace GUI { class GoToForumsMessage; }
-namespace GUI { class GoToGuiWithFollowerMessage; }
-namespace GUI { class GoToItemMessage; }
-namespace GUI { class GoToJournalPRCTabMessage; }
-namespace GUI { class GoToLevelUpMessage; }
-namespace GUI { class GoToOnlineProfileMessage; }
-namespace GUI { class GoToQuestMessage; }
-namespace GUI { class GoToStoreMessage; }
-namespace GUI { class HideCharGenGUIMessage; }
-namespace GUI { class HideContainerGUIMessage; }
-namespace GUI { class HideInventoryGUIMessage; }
-namespace GUI { class HideJournalGUIMessage; }
-namespace GUI { class InvokeCallbackMessage; }
-namespace GUI { class SetCursorMessage; }
-namespace GUI { class ShowCharGenGUIMessage; }
-namespace GUI { class ShowContainerGUIMessage; }
-namespace GUI { class ShowDialogBoxMessage; }
-namespace GUI { class ShowInventoryGUIMessage; }
-namespace GUI { class ShowItemSplitDialogMessage; }
-namespace GUI { class ShowJournalGUIMessage; }
-namespace GUI { class StartDraggingMessage; }
-namespace GUI { class StopDraggingMessage; }
-namespace GUI { class TestSoundSetMessage; }
-namespace GUI { class UpdateFloatyLayerStageSizeMessage; }
+namespace GUI {
+class DialogBoxClosedMessage;
+}
+namespace GUI {
+class ForceInventoryRefreshMessage;
+}
+namespace GUI {
+class GUIMessage;
+}
+namespace GUI {
+class GoToCodexMessage;
+}
+namespace GUI {
+class GoToForgotPasswordMessage;
+}
+namespace GUI {
+class GoToForumsMessage;
+}
+namespace GUI {
+class GoToGuiWithFollowerMessage;
+}
+namespace GUI {
+class GoToItemMessage;
+}
+namespace GUI {
+class GoToJournalPRCTabMessage;
+}
+namespace GUI {
+class GoToLevelUpMessage;
+}
+namespace GUI {
+class GoToOnlineProfileMessage;
+}
+namespace GUI {
+class GoToQuestMessage;
+}
+namespace GUI {
+class GoToStoreMessage;
+}
+namespace GUI {
+class HideCharGenGUIMessage;
+}
+namespace GUI {
+class HideContainerGUIMessage;
+}
+namespace GUI {
+class HideInventoryGUIMessage;
+}
+namespace GUI {
+class HideJournalGUIMessage;
+}
+namespace GUI {
+class InvokeCallbackMessage;
+}
+namespace GUI {
+class SetCursorMessage;
+}
+namespace GUI {
+class ShowCharGenGUIMessage;
+}
+namespace GUI {
+class ShowContainerGUIMessage;
+}
+namespace GUI {
+class ShowDialogBoxMessage;
+}
+namespace GUI {
+class ShowInventoryGUIMessage;
+}
+namespace GUI {
+class ShowItemSplitDialogMessage;
+}
+namespace GUI {
+class ShowJournalGUIMessage;
+}
+namespace GUI {
+class StartDraggingMessage;
+}
+namespace GUI {
+class StopDraggingMessage;
+}
+namespace GUI {
+class TestSoundSetMessage;
+}
+namespace GUI {
+class UpdateFloatyLayerStageSizeMessage;
+}
 class GUICanDeleteSSMessage;
 class GUICursorLeftButtonDblClickMessage;
 class GUICursorLeftButtonDownMessage;
@@ -173,8 +231,12 @@ class LoadScreenshotInfoMessage;
 class LoadSeededCharactersMessage;
 class MarkAllCodexAsReadMessage;
 class MarkCodexAsReadMessage;
-namespace Messages { class GameMessage; }
-namespace Messages { class Message; }
+namespace Messages {
+class GameMessage;
+}
+namespace Messages {
+class Message;
+}
 class MoveCharacterToLocationMessage;
 class NextPageMessage;
 class OnMinimapScaleChangedMessage;
@@ -308,11 +370,19 @@ class WorldMapSwapMapsMessage;
 class CCPlaceable;
 class CClientExoApp;
 class CClientOptions;
-namespace GUI { class DragonAgeGUISystem; }
-namespace GUI { class GUISystem; }
-namespace GUI { class ScaleformManager; }
+namespace GUI {
+class DragonAgeGUISystem;
+}
+namespace GUI {
+class GUISystem;
+}
+namespace GUI {
+class ScaleformManager;
+}
 class GameMode;
-namespace GUI { class GUILogin; }
+namespace GUI {
+class GUILogin;
+}
 class GameModePartyPicker;
 class GameModeDialog;
 class GameModeExplore;
@@ -325,32 +395,67 @@ class GameModeCharGen;
 class GameModeController;
 class SaveLoadProxy;
 
-// Receivers with a real header (include/<Class>.h) carry their own typed overloads; the ones below have none yet.
-// Only the receiver overloads needed to name the proven specializations.
-// RTTI uses the two-word member pointer representation, except ScaleformManager.
+// Receivers with a real header (include/<Class>.h) carry their own typed
+// overloads; the ones below have none yet. Only the receiver overloads needed
+// to name the proven specializations. RTTI uses the two-word member pointer
+// representation, except ScaleformManager.
 class ArmyControl;
 class CCArea;
 class CCCreature;
 class CCItem;
 class CCParty;
 class ConversationData;
-namespace Eclipse { class GroupedInputMappings; }
-namespace GUI { class GUICharGen; }
-namespace GUI { class GUILevelUp; }
-namespace GUI { class GUICommunityFeatures; }
-namespace GUI { class GUIInventory; }
-namespace GUI { class GUIStore; }
-namespace GUI { class GUIBookback; }
-namespace GUI { class GUIContentManager; }
-namespace GUI { class GUICrafting; }
-namespace GUI { class GUIDebugOptions; }
-namespace GUI { class GUIFadeToBlackLoading; }
-namespace GUI { class GUIItemExamine; }
-namespace GUI { class GUIPopupLayer; }
-namespace GUI { class GUIPurchaseConfirm; }
-namespace GUI { class GUIScreenshots; }
-namespace GUI { class GUICharGenBase; }
-namespace GUI { class GUIPaperdoll; }
+namespace Eclipse {
+class GroupedInputMappings;
+}
+namespace GUI {
+class GUICharGen;
+}
+namespace GUI {
+class GUILevelUp;
+}
+namespace GUI {
+class GUICommunityFeatures;
+}
+namespace GUI {
+class GUIInventory;
+}
+namespace GUI {
+class GUIStore;
+}
+namespace GUI {
+class GUIBookback;
+}
+namespace GUI {
+class GUIContentManager;
+}
+namespace GUI {
+class GUICrafting;
+}
+namespace GUI {
+class GUIDebugOptions;
+}
+namespace GUI {
+class GUIFadeToBlackLoading;
+}
+namespace GUI {
+class GUIItemExamine;
+}
+namespace GUI {
+class GUIPopupLayer;
+}
+namespace GUI {
+class GUIPurchaseConfirm;
+}
+namespace GUI {
+class GUIScreenshots;
+}
+namespace GUI {
+class GUICharGenBase;
+}
+namespace GUI {
+class GUIPaperdoll;
+}
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 class Journal;
 class OnlineFeatures;
@@ -360,15 +465,15 @@ class Store;
 class TutorialControl;
 class WorldMap;
 
-
 namespace Messages {
 namespace Private {
-template<class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType&)>
+template <class Receiver, class MessageType,
+          bool (Receiver::*Handler)(const MessageType &)>
 class MemberFunctionMessageHandler : public MessageHandler {
 public:
-    MemberFunctionMessageHandler() {}
-    virtual ~MemberFunctionMessageHandler() {}
-    virtual bool Handle(void* receiver, void* message);
+  MemberFunctionMessageHandler() {}
+  virtual ~MemberFunctionMessageHandler() {}
+  virtual bool Handle(void *receiver, void *message);
 };
-}
-}
+} // namespace Private
+} // namespace Messages

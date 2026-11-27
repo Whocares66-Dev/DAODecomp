@@ -10,14 +10,16 @@ class FxFaceGraph;
 
 class FxMasterBoneList {
 public:
-    virtual ~FxMasterBoneList();  // slot 0, 0x00A198D0
-    FxMasterBoneList();
-    void FUN_00A19360(FxFaceGraph* graph, FxCompiledFaceGraph* compiled);  // 0x00A19360
+  virtual ~FxMasterBoneList(); // slot 0, 0x00A198D0
+  FxMasterBoneList();
+  void FUN_00A19360(FxFaceGraph *graph,
+                    FxCompiledFaceGraph *compiled); // 0x00A19360
 
-    FxArray<FxMasterBoneListEntry> bones;  // +0x4
+  FxArray<FxMasterBoneListEntry> bones; // +0x4
 };
 
 class FxArchive;
-FxArchive& __cdecl operator<<(FxArchive& arc, FxMasterBoneList& bones);  // 0x00A19920
-}
-}
+FxArchive &__cdecl operator<<(FxArchive &arc,
+                              FxMasterBoneList &bones); // 0x00A19920
+} // namespace Face
+} // namespace OC3Ent

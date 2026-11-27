@@ -2,205 +2,261 @@
 #include <string.h>
 #include "gfx/GRefCount.h"
 #include <windows.h>
-#include "GFile.h"  // verified class header (tools/adopt.py)
+#include "GFile.h" // verified class header (tools/adopt.py)
 
-int __cdecl FUN_0090B0D0(char*, size_t, const char*, ...);
-struct FUN_009804B0Receiver { int FUN_009804B0(const char*); };
-struct Result { int pad[3]; int refs; };
-struct Owner { char pad[0x23c]; FUN_009804B0Receiver names; };
+int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
+struct FUN_009804B0Receiver {
+  int FUN_009804B0(const char *);
+};
+struct Result {
+  int pad[3];
+  int refs;
+};
+struct Owner {
+  char pad[0x23c];
+  FUN_009804B0Receiver names;
+};
 struct FUN_0094E0C0Receiver {
-    char pad[0x9d4]; Owner* owner; char pad2[0x18]; unsigned counter;
-    Result** FUN_0094E0C0(Result** out);
+  char pad[0x9d4];
+  Owner *owner;
+  char pad2[0x18];
+  unsigned counter;
+  Result **FUN_0094E0C0(Result **out);
 };
 // Generates an instance name and returns its reference-counted entry.
 
 class ScaleformTarget;
-class ScaleformOwner { public: ScaleformTarget* Method(ScaleformTarget*); };
+class ScaleformOwner {
+public:
+  ScaleformTarget *Method(ScaleformTarget *);
+};
 struct ScaleformTarget {
-    void** unk0;
-    int unk4;
-    void** unk8;
+  void **unk0;
+  int unk4;
+  void **unk8;
 };
 class ScaleformCommand {
 public:
-    int unk0, unk4;
-    ScaleformOwner* unk8;
-    int unkC;
-    int unk10[4];
-    int unk20[3];
-    int unk2C;
-    int unk30[4];
-    void FUN_0094E5F0(ScaleformTarget*);
+  int unk0, unk4;
+  ScaleformOwner *unk8;
+  int unkC;
+  int unk10[4];
+  int unk20[3];
+  int unk2C;
+  int unk30[4];
+  void FUN_0094E5F0(ScaleformTarget *);
 };
-typedef void (__fastcall *Begin)(ScaleformTarget*);
-typedef void (__fastcall *End)(ScaleformTarget*, int);
-typedef void (__thiscall *Call1)(ScaleformTarget*, int);
-typedef void (__thiscall *Call2)(ScaleformTarget*, void*);
-typedef void (__thiscall *Call3)(ScaleformTarget*, void*, void*);
-typedef void (__thiscall *Call4)(ScaleformTarget*, int, void*);
+typedef void(__fastcall *Begin)(ScaleformTarget *);
+typedef void(__fastcall *End)(ScaleformTarget *, int);
+typedef void(__thiscall *Call1)(ScaleformTarget *, int);
+typedef void(__thiscall *Call2)(ScaleformTarget *, void *);
+typedef void(__thiscall *Call3)(ScaleformTarget *, void *, void *);
+typedef void(__thiscall *Call4)(ScaleformTarget *, int, void *);
 // Dispatches the stored operation to the target returned by the owner.
 
 struct Holder;
 struct Child {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual Child* Find(int id);
+  virtual void v0();
+  virtual void v1();
+  virtual void v2();
+  virtual Child *Find(int id);
 };
 struct Node;
 struct NodeTable {
-    void* unk0;
-    void (__fastcall *fn)(Node*, int);
+  void *unk0;
+  void(__fastcall *fn)(Node *, int);
 };
 struct Node {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-    virtual void v8();
-    virtual void Attach(Holder* h);
-    int unk4;
-    NodeTable* table;
+  virtual void v0();
+  virtual void v1();
+  virtual void v2();
+  virtual void v3();
+  virtual void v4();
+  virtual void v5();
+  virtual void v6();
+  virtual void v7();
+  virtual void v8();
+  virtual void Attach(Holder *h);
+  int unk4;
+  NodeTable *table;
 };
 struct ScaleformObject {
-    void FUN_009B3C00();
+  void FUN_009B3C00();
 };
 struct Holder {
-    char pad0[0x10];
-    Child child;
-    char pad1[0x9d0 - 0x14];
-    ScaleformObject* obj;
-    char pad2[0xae9 - 0x9d4];
-    bool flag;
-    void FUN_0094EAB0(bool b);
+  char pad0[0x10];
+  Child child;
+  char pad1[0x9d0 - 0x14];
+  ScaleformObject *obj;
+  char pad2[0xae9 - 0x9d4];
+  bool flag;
+  void FUN_0094EAB0(bool b);
 };
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-struct RCPtr { int* p; void FUN_0090F560(const unsigned short*, int); void FUN_0090F610(const char*, int); };
-int** __fastcall FUN_0090F280(int**);
+struct RCPtr {
+  int *p;
+  void FUN_0090F560(const unsigned short *, int);
+  void FUN_0090F610(const char *, int);
+};
+int **__fastcall FUN_0090F280(int **);
 
+void FUN_00930B10(unsigned char *, int, RCPtr *);
+// Reads text from a file, detects its encoding, and converts it into the
+// output.
 
-void FUN_00930B10(unsigned char*, int, RCPtr*);
-// Reads text from a file, detects its encoding, and converts it into the output.
+typedef bool(__thiscall *CheckFn)(void *);
+typedef void(__thiscall *ActionFn)(void *, int, int, void *);
+typedef struct {
+  void **vtable;
+} Interface;
+// Checks the secondary interface and forwards a request through the containing
+// object.
 
-typedef bool (__thiscall *CheckFn)(void*);
-typedef void (__thiscall *ActionFn)(void*, int, int, void*);
-typedef struct { void** vtable; } Interface;
-// Checks the secondary interface and forwards a request through the containing object.
-
-struct RefCounted { int pad[3]; int refs; };
+struct RefCounted {
+  int pad[3];
+  int refs;
+};
 struct CopyRecord {
-    int first;
-    RefCounted* second;
-    int third;
-    CopyRecord& operator=(const CopyRecord& other);
+  int first;
+  RefCounted *second;
+  int third;
+  CopyRecord &operator=(const CopyRecord &other);
 };
 // Copies the record and increments the referenced object's count.
 
 struct Object;
-struct Ops { void (__fastcall *add)(Object*); void (__fastcall *release)(Object*, int); };
-struct Object { int unk0, unk4; Ops* unk8; };
+struct Ops {
+  void(__fastcall *add)(Object *);
+  void(__fastcall *release)(Object *, int);
+};
+struct Object {
+  int unk0, unk4;
+  Ops *unk8;
+};
 // Swaps two reference-counted object pointers.
 
 struct GFxLoadQueueEntryMT_LoadMovie {
-    int pad0[5];
-    int unk14;
-    bool vfunction3();
+  int pad0[5];
+  int unk14;
+  bool vfunction3();
 };
 
 bool __fastcall FUN_0094F6E0(int self);
 
 // From src/ThirdParty_Scaleform/0x0094E5F0_FUN_0094E5F0.cpp
 // FUNCTION: 0x0094E5F0
-void ScaleformCommand::FUN_0094E5F0(ScaleformTarget* p) {
-    if (unk8) {
-        ScaleformTarget* t = unk8->Method(p);
-        if (t) {
-            ((Begin)t->unk8[0])(t);
-            switch (unk4) {
-            case 1: ((Call1)t->unk0[68])(t, unkC); break;
-            case 2: ((Call2)t->unk0[69])(t, unk10); break;
-            case 3: ((Call3)t->unk0[70])(t, unk20, unk30); break;
-            case 4: ((Call4)t->unk0[71])(t, unk2C, unk30); break;
-            }
-            ((End)t->unk8[1])(t, 0);
-        }
+void ScaleformCommand::FUN_0094E5F0(ScaleformTarget *p) {
+  if (unk8) {
+    ScaleformTarget *t = unk8->Method(p);
+    if (t) {
+      ((Begin)t->unk8[0])(t);
+      switch (unk4) {
+      case 1:
+        ((Call1)t->unk0[68])(t, unkC);
+        break;
+      case 2:
+        ((Call2)t->unk0[69])(t, unk10);
+        break;
+      case 3:
+        ((Call3)t->unk0[70])(t, unk20, unk30);
+        break;
+      case 4:
+        ((Call4)t->unk0[71])(t, unk2C, unk30);
+        break;
+      }
+      ((End)t->unk8[1])(t, 0);
     }
+  }
 }
 
 // From src/ThirdParty_Scaleform/0x0094EAB0_FUN_0094EAB0.cpp
 // FUNCTION: 0x0094EAB0
-void Holder::FUN_0094EAB0(bool b)
-{
-    if (!b)
-        obj->FUN_009B3C00();
-    Child* c = &child;
-    flag = b;
-    Node* n = (Node*)c->Find(0x1a);
-    if (n) {
-        n->Attach(this);
-        n->table->fn(n, 0);
-    }
+void Holder::FUN_0094EAB0(bool b) {
+  if (!b)
+    obj->FUN_009B3C00();
+  Child *c = &child;
+  flag = b;
+  Node *n = (Node *)c->Find(0x1a);
+  if (n) {
+    n->Attach(this);
+    n->table->fn(n, 0);
+  }
 }
 
 // From src/ThirdParty_Scaleform/0x0094EFC0_FUN_0094EFC0.cpp
 // FUNCTION: 0x0094EFC0
-bool FUN_0094EFC0(GFile* file, RCPtr* out, int* size) {
- *size = ((int (__thiscall *)(GFile*))(*(void***)file)[6])(file);
- if (!*size) return false;
- RCPtr str;
- FUN_0090F280(&str.p);
- unsigned short* data = (unsigned short*)GMemory::Alloc(*size);
- ((void (__thiscall *)(GFile*, void*, int))(*(void***)file)[10])(file, data, *size);
- int length = *size;
- unsigned short bom = *data;
- if (bom == 0xfeff) {
-  unsigned short* p = data + 1;
-  int n = length / 2 - 1;
-  for (int i=0; i<n; ++i) { p[i] = p[i]; }
-  str.FUN_0090F560(p, n);
- } else if (bom == 0xfffe) {
-  unsigned short* p = data + 1;
-  int n = length / 2 - 1;
-  for (int i=0; i<n; ++i) p[i] = (p[i] << 8) | (p[i] >> 8);
-  str.FUN_0090F560(p, n);
- } else {
-  char* p = (char*)data;
-  if (length > 2 && (unsigned char)p[0] == 0xef && (unsigned char)p[1] == 0xbb && (unsigned char)p[2] == 0xbf) str.FUN_0090F610(p + 3, length - 3);
-  else str.FUN_0090F610(p, length);
- }
- FUN_00930B10((unsigned char*)(str.p+3), *str.p & 0x7fffffff, out);
- GMemory::Free(data);
- int* release = str.p;
- if (InterlockedExchangeAdd((LONG*)(release+2), -1) - 1 == 0) GMemory::Free(release);
- return true;
+bool FUN_0094EFC0(GFile *file, RCPtr *out, int *size) {
+  *size = ((int(__thiscall *)(GFile *))(*(void ***)file)[6])(file);
+  if (!*size)
+    return false;
+  RCPtr str;
+  FUN_0090F280(&str.p);
+  unsigned short *data = (unsigned short *)GMemory::Alloc(*size);
+  ((void(__thiscall *)(GFile *, void *, int))(*(void ***)file)[10])(file, data,
+                                                                    *size);
+  int length = *size;
+  unsigned short bom = *data;
+  if (bom == 0xfeff) {
+    unsigned short *p = data + 1;
+    int n = length / 2 - 1;
+    for (int i = 0; i < n; ++i) {
+      p[i] = p[i];
+    }
+    str.FUN_0090F560(p, n);
+  } else if (bom == 0xfffe) {
+    unsigned short *p = data + 1;
+    int n = length / 2 - 1;
+    for (int i = 0; i < n; ++i)
+      p[i] = (p[i] << 8) | (p[i] >> 8);
+    str.FUN_0090F560(p, n);
+  } else {
+    char *p = (char *)data;
+    if (length > 2 && (unsigned char)p[0] == 0xef &&
+        (unsigned char)p[1] == 0xbb && (unsigned char)p[2] == 0xbf)
+      str.FUN_0090F610(p + 3, length - 3);
+    else
+      str.FUN_0090F610(p, length);
+  }
+  FUN_00930B10((unsigned char *)(str.p + 3), *str.p & 0x7fffffff, out);
+  GMemory::Free(data);
+  int *release = str.p;
+  if (InterlockedExchangeAdd((LONG *)(release + 2), -1) - 1 == 0)
+    GMemory::Free(release);
+  return true;
 }
 
 // From src/ThirdParty_Scaleform/0x0094F160_FUN_0094F160.cpp
 // FUNCTION: 0x0094F160
-CopyRecord& CopyRecord::operator=(const CopyRecord& other) {
-    first = other.first;
-    second = other.second;
-    ++second->refs;
-    third = other.third;
-    return *this;
+CopyRecord &CopyRecord::operator=(const CopyRecord &other) {
+  first = other.first;
+  second = other.second;
+  ++second->refs;
+  third = other.third;
+  return *this;
 }
 
 // From src/ThirdParty_Scaleform/0x0094F180_FUN_0094F180.cpp
 // FUNCTION: 0x0094F180
-void FUN_0094F180(Object** a, Object** b) {
-    if (*a) (*a)->unk8->add(*a);
-    Object* t = *a;
-    if (*b) (*b)->unk8->add(*b);
-    if (*a) (*a)->unk8->release(*a, 0);
-    *a = *b;
-    if (t) t->unk8->add(t);
-    if (*b) (*b)->unk8->release(*b, 0);
-    *b = t;
-    if (t) t->unk8->release(t, 0);
+void FUN_0094F180(Object **a, Object **b) {
+  if (*a)
+    (*a)->unk8->add(*a);
+  Object *t = *a;
+  if (*b)
+    (*b)->unk8->add(*b);
+  if (*a)
+    (*a)->unk8->release(*a, 0);
+  *a = *b;
+  if (t)
+    t->unk8->add(t);
+  if (*b)
+    (*b)->unk8->release(*b, 0);
+  *b = t;
+  if (t)
+    t->unk8->release(t, 0);
 }
 
 // From src/ThirdParty_Scaleform/0x0094F790_FUN_0094F790.cpp
 // FUNCTION: 0x0094F790
-bool GFxLoadQueueEntryMT_LoadMovie::vfunction3() {
-    return FUN_0094F6E0(unk14);
-}
+bool GFxLoadQueueEntryMT_LoadMovie::vfunction3() { return FUN_0094F6E0(unk14); }

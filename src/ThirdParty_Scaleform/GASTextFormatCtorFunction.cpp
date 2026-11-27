@@ -2,7 +2,5 @@
 #include "gfx/GFxTextFormat.h"
 
 // FUNCTION: 0x009A3F50
-GASTextFormatCtorFunction::GASTextFormatCtorFunction(GASStringContext*)
-    : GASCFunctionObject(GlobalCtor)
-{
-}
+GASTextFormatCtorFunction::GASTextFormatCtorFunction(GASStringContext *)
+    : GASCFunctionObject(GlobalCtor) {}

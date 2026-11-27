@@ -3,11 +3,9 @@
 #include "GFxState.h"
 #include "GFxLoaderForward.h"
 
-class GFxImageLoader : public GFxState
-{
-    public:
-    GFxImageLoader() : GFxState(State_ImageLoader) { }
+class GFxImageLoader : public GFxState {
+public:
+  GFxImageLoader() : GFxState(State_ImageLoader) {}
 
-    virtual GImageInfoBase* LoadImage(const char *purl) = 0;
+  virtual GImageInfoBase *LoadImage(const char *purl) = 0;
 };
-

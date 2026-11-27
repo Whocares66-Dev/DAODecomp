@@ -4,8 +4,8 @@
 namespace Renderer {
 class SOSMStopPartition : public ISubmissionOperation {
 public:
-    SOSMStopPartition();
-    virtual void Execute(void* objects);
-    virtual int Get();
+  SOSMStopPartition();
+  virtual void Execute(void *objects);
+  virtual int Get();
 };
-}
+} // namespace Renderer

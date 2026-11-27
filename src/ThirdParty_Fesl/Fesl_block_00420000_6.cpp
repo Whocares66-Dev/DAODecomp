@@ -1,165 +1,238 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "Physics/IPhysicsTriggerReport.h"  // verified class header (tools/adopt.py)
+#include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
 #include "Fesl/Allocator.h"
 
-
-extern Fesl::Allocator* DAT_00C1D9E0;
+extern Fesl::Allocator *DAT_00C1D9E0;
 // Allocates and clears an array with a trailing sentinel.
 
-struct TagSource { int FUN_0041FC40(char* buffer); };
-struct FeslContext {
-    TagSource* source;
-    int index;
-    unsigned char Read(char* out, int size);
+struct TagSource {
+  int FUN_0041FC40(char *buffer);
 };
-namespace DirtySDK { void TagFieldGetString(int field, char* out, int size, const char* name); }
+struct FeslContext {
+  TagSource *source;
+  int index;
+  unsigned char Read(char *out, int size);
+};
+namespace DirtySDK {
+void TagFieldGetString(int field, char *out, int size, const char *name);
+}
 
-extern int sprintf(char*, const char*, ...);
+extern int sprintf(char *, const char *, ...);
 
 struct TagInput {
-    int FUN_0041FC40(char* key);
+  int FUN_0041FC40(char *key);
 };
 struct TagStore {
-    TagInput* data;
-    int index;
-    bool FUN_00421B20(char* out, int size);
+  TagInput *data;
+  int index;
+  bool FUN_00421B20(char *out, int size);
 };
-namespace DirtySDK { void TagFieldGetString(int field, char* out, int size, const char* name); }
+namespace DirtySDK {
+void TagFieldGetString(int field, char *out, int size, const char *name);
+}
 extern const char DAT_00ADFF52[];
 extern const char DAT_00AE2AAC[];
 
 namespace Fesl {
 class FeslDate {
 public:
-    virtual void f();
-    unsigned char day, month;
-    unsigned short year;
-    FeslDate() : day(1), month(1), year(1970) {}
+  virtual void f();
+  unsigned char day, month;
+  unsigned short year;
+  FeslDate() : day(1), month(1), year(1970) {}
 };
 class FeslDateTime : public FeslDate {
 public:
-    virtual void f();
-    unsigned char hour, minute, second;
-    FeslDateTime() : hour(0), minute(0), second(0) {}
+  virtual void f();
+  unsigned char hour, minute, second;
+  FeslDateTime() : hour(0), minute(0), second(0) {}
 };
-}
-struct Fields { int a,b,c; Fields():a(0),b(0),c(0) {} };
+} // namespace Fesl
+struct Fields {
+  int a, b, c;
+  Fields() : a(0), b(0), c(0) {}
+};
 class FeslDateTimeData {
 public:
-    unsigned char unk00; char pad01[31]; Fields fields; int pad2c; int unk30;
-    Fesl::FeslDateTime data;
-    FeslDateTimeData();
+  unsigned char unk00;
+  char pad01[31];
+  Fields fields;
+  int pad2c;
+  int unk30;
+  Fesl::FeslDateTime data;
+  FeslDateTimeData();
 };
 // Initializes date and time fields and resets the surrounding state.
 
 struct FeslDateTime {
-    unsigned char unk00;
-    unsigned char pad01[31];
-    int unk20;
-    int vftablePtr;
-    unsigned char yearFlag;
-    unsigned char monthFlag;
-    unsigned short year;
-    unsigned char day;
-    unsigned char hour;
-    unsigned char minute;
-    FeslDateTime();
+  unsigned char unk00;
+  unsigned char pad01[31];
+  int unk20;
+  int vftablePtr;
+  unsigned char yearFlag;
+  unsigned char monthFlag;
+  unsigned short year;
+  unsigned char day;
+  unsigned char hour;
+  unsigned char minute;
+  FeslDateTime();
 };
 
-void __cdecl operator delete(void*);
+void __cdecl operator delete(void *);
 
-namespace Physics {
+namespace Physics {}
 
+namespace DirtySDK {
+void TagFieldGetString(int, char *, int, const char *);
 }
-
-namespace DirtySDK { void TagFieldGetString(int, char*, int, const char*); }
-struct TagFieldOwner { int pad[0x12]; int FUN_0041FC40(const char*); };
+struct TagFieldOwner {
+  int pad[0x12];
+  int FUN_0041FC40(const char *);
+};
 struct FeslTagReader {
-    char pad0[8];
-    char suffix[0x20];
-    char prefix[0x20];
-    TagFieldOwner* owner;
-    bool FUN_00422500(const char* key, char* out, int size, bool raw);
+  char pad0[8];
+  char suffix[0x20];
+  char prefix[0x20];
+  TagFieldOwner *owner;
+  bool FUN_00422500(const char *key, char *out, int size, bool raw);
 };
 
-// Looks up a tag by key (optionally prefixed/suffixed) and copies its string value to out, or clears out.
+// Looks up a tag by key (optionally prefixed/suffixed) and copies its string
+// value to out, or clears out.
 
 struct FeslCallback {
-    void (__cdecl *invoke)(FeslCallback*, int, int);
-    int unk24;
-    void (__cdecl *fallback)(int, int);
+  void(__cdecl *invoke)(FeslCallback *, int, int);
+  int unk24;
+  void(__cdecl *fallback)(int, int);
 };
-__forceinline void Dispatch(FeslCallback* callback, int value, int context) {
-    if (callback->invoke)
-        callback->invoke(callback, value, context);
-    else if (callback->fallback)
-        callback->fallback(value, context);
+__forceinline void Dispatch(FeslCallback *callback, int value, int context) {
+  if (callback->invoke)
+    callback->invoke(callback, value, context);
+  else if (callback->fallback)
+    callback->fallback(value, context);
 }
 // Invokes the registered callback with its context, if present.
 
 struct FeslDate {
-    int FUN_0041DD20(FeslDate* originalThis);
-    bool vfunction5(FeslDate* value);
+  int FUN_0041DD20(FeslDate *originalThis);
+  bool vfunction5(FeslDate *value);
 };
 
-struct Buffer { int data[25]; };
+struct Buffer {
+  int data[25];
+};
 // Splits a slash-prefixed path into three fixed-size components.
 
-struct FeslObject { int FUN_0041FC40(const char* name); };
-namespace DirtySDK { int TagFieldGetNumber(int value, int defaultValue); }
+struct FeslObject {
+  int FUN_0041FC40(const char *name);
+};
+namespace DirtySDK {
+int TagFieldGetNumber(int value, int defaultValue);
+}
 struct StatIter {
-    FeslObject* field;
-    int value;
-    int unk8;
-    StatIter* FUN_004233C0(FeslObject* field);
+  FeslObject *field;
+  int value;
+  int unk8;
+  StatIter *FUN_004233C0(FeslObject *field);
 };
 
-struct Object48 { virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual void f10(); virtual void f14(); virtual void f18(); virtual void f1c(); virtual void f20(); virtual void f24(); virtual void f28(); virtual void f2c(); virtual void f30(); virtual void f34(); virtual void f38(); virtual void f3c(); virtual void f40(); virtual void f44(); virtual bool f48(); };
-struct ObjectGlobal { virtual void f00(); virtual void f04(); virtual void f08(); virtual Object48* f0c(); };
-extern ObjectGlobal* DAT_00c1da08;
-struct ObjectCallback { virtual void f00(); virtual void f04(); virtual void f08(int, int*); };
-struct ObjectOwner { char pad[0x33c0]; ObjectCallback* unk33c0; };
-struct ObjectConnection { virtual void f00(); virtual void f04(); virtual void f08(); virtual void f0c(); virtual int f10(void*, int); };
-typedef struct { char pad[0xdc]; ObjectConnection* unkDC; ObjectOwner* unkE0; int unkE4; int unkE8; short unkEC; void FUN_00423460(short, int); } Unknown;
+struct Object48 {
+  virtual void f00();
+  virtual void f04();
+  virtual void f08();
+  virtual void f0c();
+  virtual void f10();
+  virtual void f14();
+  virtual void f18();
+  virtual void f1c();
+  virtual void f20();
+  virtual void f24();
+  virtual void f28();
+  virtual void f2c();
+  virtual void f30();
+  virtual void f34();
+  virtual void f38();
+  virtual void f3c();
+  virtual void f40();
+  virtual void f44();
+  virtual bool f48();
+};
+struct ObjectGlobal {
+  virtual void f00();
+  virtual void f04();
+  virtual void f08();
+  virtual Object48 *f0c();
+};
+extern ObjectGlobal *DAT_00c1da08;
+struct ObjectCallback {
+  virtual void f00();
+  virtual void f04();
+  virtual void f08(int, int *);
+};
+struct ObjectOwner {
+  char pad[0x33c0];
+  ObjectCallback *unk33c0;
+};
+struct ObjectConnection {
+  virtual void f00();
+  virtual void f04();
+  virtual void f08();
+  virtual void f0c();
+  virtual int f10(void *, int);
+};
+typedef struct {
+  char pad[0xdc];
+  ObjectConnection *unkDC;
+  ObjectOwner *unkE0;
+  int unkE4;
+  int unkE8;
+  short unkEC;
+  void FUN_00423460(short, int);
+} Unknown;
 // Stores connection details and reports the connection result.
 
 // From src/ThirdParty_Fesl/0x00421F70_FUN_00421F70.cpp
 // FUNCTION: 0x00421F70
-FeslDateTimeData::FeslDateTimeData() { unk00 = 0; unk30 = 0; }
+FeslDateTimeData::FeslDateTimeData() {
+  unk00 = 0;
+  unk30 = 0;
+}
 
 // From src/ThirdParty_Fesl/0x00422280_FUN_00422280.cpp
 // FUNCTION: 0x00422280
 FeslDateTime::FeslDateTime() {
-    yearFlag = 1;
-    monthFlag = 1;
-    year = 0x7b2;
-    vftablePtr = 0xae8988;
-    day = 0;
-    hour = 0;
-    minute = 0;
-    unk00 = 0;
-    unk20 = 0;
+  yearFlag = 1;
+  monthFlag = 1;
+  year = 0x7b2;
+  vftablePtr = 0xae8988;
+  day = 0;
+  hour = 0;
+  minute = 0;
+  unk00 = 0;
+  unk20 = 0;
 }
 
 // From src/ThirdParty_Fesl/0x00422640_FUN_00422640.cpp
 // FUNCTION: 0x00422640
-void __fastcall FUN_00422640(char* self, int, int value)
-{
-    Dispatch((FeslCallback*)(self + 0x20), value, *(int*)(self + 0x3c));
+void __fastcall FUN_00422640(char *self, int, int value) {
+  Dispatch((FeslCallback *)(self + 0x20), value, *(int *)(self + 0x3c));
 }
 
 // From src/ThirdParty_Fesl/0x00423460_FUN_00423460.cpp
 // FUNCTION: 0x00423460
 void Unknown::FUN_00423460(short a, int b) {
- if (b) {
-  unkE8 = b; unkEC = a;
-  unkE0->unk33c0->f08(2, 0);
-  *(bool*)&b = !DAT_00c1da08->f0c()->f48();
-  int result = unkDC->f10(&unkE4, b);
-  if (!result) return;
-  b = result;
- } else b = -203;
- unkE0->unk33c0->f08(0, &b);
+  if (b) {
+    unkE8 = b;
+    unkEC = a;
+    unkE0->unk33c0->f08(2, 0);
+    *(bool *)&b = !DAT_00c1da08->f0c()->f48();
+    int result = unkDC->f10(&unkE4, b);
+    if (!result)
+      return;
+    b = result;
+  } else
+    b = -203;
+  unkE0->unk33c0->f08(0, &b);
 }

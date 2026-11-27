@@ -7,5 +7,7 @@ inline GraphicsStructures::XMLBuilder::~XMLBuilder() {}
 
 // Keep an emitted copy for the annotated owner and its vftable check.
 #pragma optimize("", off)
-void EmitXMLBuilderDestructor(GraphicsStructures::XMLBuilder* p) { p->GraphicsStructures::XMLBuilder::~XMLBuilder(); }
+void EmitXMLBuilderDestructor(GraphicsStructures::XMLBuilder *p) {
+  p->GraphicsStructures::XMLBuilder::~XMLBuilder();
+}
 #pragma optimize("", on)

@@ -3,7 +3,7 @@
 
 class CWalkHitInfo : public Math::CollisionOutputParameter {
 public:
-    CWalkHitInfo();
-    int unk40;
-    int unk44;
+  CWalkHitInfo();
+  int unk40;
+  int unk44;
 };
