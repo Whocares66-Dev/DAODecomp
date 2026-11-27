@@ -346,7 +346,7 @@ bool CSCommandHandler::IsValidAbilityTarget(int userId, int targetId, char flags
 }
 
 // FUNCTION: 0x00742F20
-int __stdcall CSCommandHandler::GetAbilityAutoDraw(CCCreature* creature, int ability)
+int CSCommandHandler::GetAbilityAutoDraw(CCCreature* creature, int ability)
 {
     int out[2] = { 0, 0 };
     Equipment* h = creature->equipment.Get();

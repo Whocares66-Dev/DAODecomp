@@ -87,21 +87,6 @@ bool GFxButtonCharacter::FUN_00970820() {
  return (unsigned short)(unk8C & 0x60) == 0x60;
 }
 
-// From src/ThirdParty_Scaleform/0x00972B60_FUN_00972B60.cpp
-// FUNCTION: 0x00972B60
-void __fastcall FUN_00972B60(unsigned* self) {
-    void* ptr = (void*)self[0];
-    while (ptr != 0) {
-        void* next = *(void**)((char*)ptr + 0x9ec);
-        GMemory::Free(ptr);
-        ptr = next;
-    }
-    self[0] = 0;
-    self[1] = 0;
-    self[2] = 0x7f;
-    self[3] = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00973C70_FUN_00973C70.cpp
 // FUNCTION: 0x00973C70
 void ScaleformOwner::FUN_00973C70(const Value& value, unsigned hash) {

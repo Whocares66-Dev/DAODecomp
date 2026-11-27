@@ -545,6 +545,26 @@ GASNumber GASValue::ToNumber(GASEnvironment* environment) const
     }
 }
 
+// FUNCTION: 0x00983E30
+void GASValue::ConvertToStringVersioned(GASEnvironment* pEnvArg, UInt versionArg)
+{
+    GASString strVar = ToStringVersioned(pEnvArg, versionArg);
+    DropRefs();
+    T.Type = STRING;
+    V.pStringNode = strVar.GetNode();
+    V.pStringNode->AddRef();
+}
+
+// FUNCTION: 0x00983F30
+void GASValue::StringConcat(GASEnvironment* envArg, const GASString& strArg)
+{
+    GASString tempstrVar(ToString(envArg) + strArg);
+    DropRefs();
+    T.Type = STRING;
+    V.pStringNode = tempstrVar.GetNode();
+    V.pStringNode->AddRef();
+}
+
 // FUNCTION: 0x00984200
 void GASValue::SetAsObject(GASObject* objArg)
 {

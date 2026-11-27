@@ -24,7 +24,10 @@ public:
     // the mesh at index, else the first, else the array's static default (0x00C31C1C)
     Multithreading::SynchSafePointer<Mesh>* GetMesh(unsigned int index);  // 0x00565F10
     ObjectNodeBlueprint* FindNodeByName(const ECBase::ECString& name);  // 0x00567BE0 (breadth first over the node tree)
+    bool ExpandObjectBounds(Object* object, char** placement);  // 0x00566410
     void BuildExportValues(Object* object);  // 0x005665B0
+    Object* InstantiateAsCrust(const ECBase::ECString& objectName, Object* crustTarget,
+        unsigned a, unsigned b, unsigned c);  // 0x00567F80
     // 0x00568590 (ret 0x14): a new Object of this blueprint. Object::CreateCopy 0x0054FE20 passes its name argument,
     // its +0x30 and +0x38 (the Object constructor's second and fourth arguments), 0, and an empty parts array (built
     // by the ECDynArray<SynchSafePointer> constructor 0x004FC640), and uses the result as an Object.

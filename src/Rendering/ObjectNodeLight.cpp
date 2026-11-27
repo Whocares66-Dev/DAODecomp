@@ -1,10 +1,8 @@
 #include "GraphicsStructures/ObjectNodeLight.h"
+#include "CRoom.h"
 
 // The exe calls the 4-byte element's At out of line here (0x005B74E0).
-namespace ECBase { template<> void* ECDynArray<unsigned int>::At(unsigned int n); }
-
-// CRoom (0x380 bytes, an IRoomLayout) has no header yet: its id (+0x14) and visible-room array (+0xC0, an
-// IRoomLayout ECDynArray<unsigned int>) are read at their offsets.
+template<> void* ECBase::ECDynArray<int>::At(unsigned int n);
 
 // From src/Rendering/0x0053C860_GraphicsStructures_ObjectNodeLight_GetExportValue.cpp
 // FUNCTION: 0x0053C860
@@ -67,7 +65,7 @@ template<class T> __forceinline T* RangeEnd(ECBase::ECDynArray<T>& v) { return v
 void GraphicsStructures::ObjectNodeLight::SetRoom(void* roomArg) {
  CRoom* r = (CRoom*)roomArg;
  int id = -1;
- if(r) id=*(int*)((char*)r + 0x14);
+ if(r) id=r->roomId;
  roomId=id; room=r;
  ECBase::ECDynArray<ObjectNode*>& nodes = children;
  for(ObjectNode** it = nodes.Begin(); it != RangeEnd(nodes); ++it)
@@ -79,13 +77,13 @@ namespace GraphicsStructures {
 // FUNCTION: 0x0053D210
 bool ObjectNodeLight::PassesRoomTest(int roomId)
 {
-    void* pvVar1;
+    CRoom* currentRoom;
     if (roomId != -1) {
-        pvVar1 = room;
-        if (pvVar1 != 0) {
+        currentRoom = room;
+        if (currentRoom != 0) {
             if (roomId == this->roomId)
                 return true;
-            ECBase::ECDynArray<unsigned int>& list = *(ECBase::ECDynArray<unsigned int>*)((char*)pvVar1 + 0xc0);
+            ECBase::ECDynArray<int>& list = currentRoom->lightVisList;
             unsigned int count = list.Count();
             if (count == 0)
                 return false;
@@ -93,7 +91,7 @@ bool ObjectNodeLight::PassesRoomTest(int roomId)
                 if (*(int*)list.At(0) == -1)
                     return true;
             }
-            return list.VectorContains((unsigned int&)roomId) ? true : false;
+            return list.VectorContains(roomId) ? true : false;
         }
     }
     return true;

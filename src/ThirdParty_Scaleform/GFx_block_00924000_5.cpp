@@ -194,58 +194,6 @@ struct FontHandle
 };
 // Applies a text definition's font, color, size and paragraph formatting.
 
-// From src/ThirdParty_Scaleform/0x00924A40_FUN_00924A40.cpp
-// FUNCTION: 0x00924A40
-void __stdcall FUN_00924A40(Context* ctx, unsigned* arg) {
- GStream* s = ctx->unk310;
- if (!s) s = &ctx->unk30;
- s->unk15 = 0;
- if (s->unk2C - s->unk28 < 2) s->FUN_00915C40(2);
- unsigned short id = (s->unk34[s->unk28+1] << 8) | s->unk34[s->unk28];
- s->unk28 += 2;
- GFxEditTextCharacterDef* p = new GFxEditTextCharacterDef;
- FUN_009105E0(ctx->unk1C, "EditTextChar, id = %d\n", id);
- p->FUN_009230A0(ctx, *arg);
- if (!ctx->unk2E4) { ctx->unk28->FUN_0091BB70(Key(id), p); }
- if (p) p->Release();
-}
-
-// From src/ThirdParty_Scaleform/0x009252F0_FUN_009252F0.cpp
-// FUNCTION: 0x009252F0
-void __fastcall FUN_009252F0(Table** self, void*, RefData** key) {
-    if (!*self) return;
-    unsigned hash = Hash(*key);
-    unsigned mask = (*self)->mask;
-    unsigned current = mask & hash;
-    State* entry = &(*self)->entries[current];
-    if (entry->unk0 == -2) return;
-    if ((Hash(entry->unk4) & mask) != current) return;
-    unsigned index = current;
-    unsigned previous = -1;
-    do {
-        RefData* textData = entry->unk4; Span span = GetHashData(textData); unsigned loopMask = (*self)->mask;
-        if ((FUN_0090F100(span.text, span.len, 0x1505) & loopMask) == index && strcmp((const char*)entry->unk4->text, (const char*)(*key)->text) == 0) {
-            if (index == current) {
-                if (entry->unk0 != -1) {
-                    State* next = &(*self)->entries[entry->unk0];
-                    FUN_00925120(entry);
-                    ((Value*)entry)->Value::Value(*(Value*)next);
-                    entry = next;
-                }
-            } else {
-                (*self)->entries[previous].unk0 = entry->unk0;
-            }
-            FUN_00925120(entry);
-            --(*self)->count;
-            return;
-        }
-        previous = current;
-        current = entry->unk0;
-        if (current == -1) return;
-        entry = &(*self)->entries[current];
-    } while (true);
-}
-
 // From src/ThirdParty_Scaleform/0x009256D0_FUN_009256D0.cpp
 // FUNCTION: 0x009256D0
 void Object::FUN_009256D0(GFxTextFormat *fields, GFxTextParagraphFormat *paragraph)

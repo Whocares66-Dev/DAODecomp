@@ -301,7 +301,7 @@ bool Journal::HandleMessage_AcceptChantersQuestMessage(const AcceptChantersQuest
 }
 
 // FUNCTION: 0x006EB9B0
-int __stdcall Journal::FindEntryIndexByName(
+int Journal::FindEntryIndexByName(
     LocString& key,
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup>& list)
 {

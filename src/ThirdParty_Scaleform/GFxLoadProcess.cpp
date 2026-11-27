@@ -36,6 +36,77 @@ void GFxLoadProcess::ReadRgbaTag(GColor* color, GFxTagType tagType)
         GetStream()->ReadRgba(color);
 }
 
+// FUNCTION: 0x0091E7B0
+GFxFrameBindData* GFxLoadProcess::CreateFrameBindData()
+{
+    GFxFrameBindData* frame = AllocMovieDefClass<GFxFrameBindData>();
+    if (frame)
+    {
+        frame->ImportCount = ImportDataCount;
+        frame->pImportData = pImportData;
+        frame->FontCount = FontDataCount;
+        frame->pFontData = pFontData;
+        frame->ResourceCount = ResourceDataCount;
+        frame->pResourceData = pResourceData;
+        ImportDataCount = 0;
+        ResourceDataCount = 0;
+        FontDataCount = 0;
+        pImportData = 0;
+        pResourceData = 0;
+        pFontData = 0;
+    }
+    return frame;
+}
+
+// FUNCTION: 0x0091E860
+GFxTimelineDef::Frame GFxLoadProcess::TagArrayToFrame(GTL::garray<GASExecuteTag*>& tags)
+{
+    GFxTimelineDef::Frame frame;
+    const UInt count = tags.size();
+    if (count)
+    {
+        size_t bytes = count * sizeof(GASExecuteTag*);
+        frame.pTagPtrList = static_cast<GASExecuteTag**>(AllocTagMemory(bytes));
+        if (frame.pTagPtrList)
+        {
+            memcpy(frame.pTagPtrList, &tags[0], bytes);
+            frame.TagCount = tags.size();
+        }
+        tags.clear();
+    }
+    return frame;
+}
+
+// FUNCTION: 0x0091E8E0
+void GFxLoadProcess::CommitFrameTags()
+{
+    if (LoadState == LS_LoadingSprite)
+    {
+        pTimelineDef->SetLoadingPlaylistFrame(TagArrayToFrame(FrameTags[LS_LoadingSprite]));
+    }
+    else
+    {
+        pLoadData->SetLoadingPlaylistFrame(TagArrayToFrame(FrameTags[LoadState]));
+        pLoadData->SetLoadingInitActionFrame(TagArrayToFrame(InitActionTags));
+    }
+}
+
+// FUNCTION: 0x0091E970
+void GFxLoadProcess::CleanupFrameTags()
+{
+    UInt i;
+    for (i = 0; i < FrameTags[LS_LoadingSprite].size(); ++i)
+        FrameTags[LS_LoadingSprite][i]->~GASExecuteTag();
+    for (i = 0; i < FrameTags[LS_LoadingRoot].size(); ++i)
+        FrameTags[LS_LoadingRoot][i]->~GASExecuteTag();
+    for (i = 0; i < InitActionTags.size(); ++i)
+        InitActionTags[i]->~GASExecuteTag();
+
+    FrameTags[LS_LoadingSprite].resize(0);
+    FrameTags[LS_LoadingRoot].resize(0);
+    InitActionTags.resize(0);
+}
+
 // From src/ThirdParty_Scaleform/0x0091EAD0_GFxLoadProcess_AddDataResource.cpp
 // FUNCTION: 0x0091EAD0
 GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxResourceData &resData)
@@ -57,6 +128,21 @@ GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxRe
         ResourceDataCount++;
     }
     return rh;
+}
+
+// FUNCTION: 0x0091ECC0
+void GFxLoadProcess::AddImportData(GFxImportData* data)
+{
+    data->ImportIndex = ImportIndex++;
+    if (!pImportData)
+        pImportData = data;
+    GFxMovieDataDef::DefBindingData& binding = pLoadData->BindData;
+    if (!binding.pImports)
+        binding.pImports = data;
+    else
+        binding.pImportsLast->pNext = data;
+    binding.pImportsLast = data;
+    ++ImportDataCount;
 }
 
 // FUNCTION: 0x0091ED20

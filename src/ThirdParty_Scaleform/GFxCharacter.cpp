@@ -14,6 +14,12 @@
 
 // FUNCTION: 0x00922F80 GFxCharacter::GetRectBounds
 
+// FUNCTION: 0x0097B030
+const GASString& GFxCharacter::GetName() const
+{
+    return GetASEnvironment()->GetBuiltin(GASBuiltin_empty_);
+}
+
 // FUNCTION: 0x0097B040
 void GFxCharacter::GetWorldMatrix(Matrix* matrix) const
 {
@@ -78,6 +84,12 @@ bool GFxCharacter::IsVerboseAction() const
 bool GFxCharacter::IsVerboseActionErrors() const
 {
     return !GetMovieRoot()->SuppressActionErrors;
+}
+
+// FUNCTION: 0x0097B210
+GFxASCharacter* GFxCharacter::ToASCharacter()
+{
+    return IsASCharacter() ? static_cast<GFxASCharacter*>(this) : NULL;
 }
 
 // FUNCTION: 0x0097B310

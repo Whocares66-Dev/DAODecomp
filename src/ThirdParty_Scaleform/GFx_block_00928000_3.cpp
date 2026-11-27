@@ -275,26 +275,6 @@ void* GFxStub::GetEntry(unsigned i)
     return (char*)this + i * 0x30 + 0x8f8;
 }
 
-// From src/ThirdParty_Scaleform/0x0092A9D0_FUN_0092A9D0.cpp
-// FUNCTION: 0x0092A9D0
-void ScaleformObject::FUN_0091FE30(char enabled) {
-    if (enabled) {
-        unkC4 |= 16;
-        return;
-    }
-    unkC4 &= 0xffef;
-}
-
-// From src/ThirdParty_Scaleform/0x0092A9F0_FUN_0092A9F0.cpp
-// FUNCTION: 0x0092A9F0
-void Candidate::UpdateFlag(bool enabled)
-{
-    if (enabled)
-        unkC4 |= 0x20;
-    else
-        unkC4 &= 0xffdf;
-}
-
 // From src/ThirdParty_Scaleform/0x0092AA10_FUN_0092AA10.cpp
 // FUNCTION: 0x0092AA10
 void FUN_0092AA10_Target::FUN_0092AA10(char value)

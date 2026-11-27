@@ -1,5 +1,6 @@
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxClass.h"
+#include "OC3Ent/Face/FxMasterBoneList.h"
 #include "OC3Ent/Face/FxArchive.h"
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
@@ -116,6 +117,45 @@ void FxArchive::FUN_00A0DE80(void (*callback)(float), float interval)
         progressCallback = callback;
         progressInterval = interval;
     }
+}
+
+// FUNCTION: 0x00A0DF50
+FxArchive& FUN_00A0DF50(FxArchive& archive, unsigned short& value)
+{
+    FxArchive* result = &archive;
+    if (!result->active)
+        return *result;
+    bool writing = result->mode == 4 || result->mode == 2 || result->mode == 3;
+    if (writing) {
+        if (result->byteOrder == 1) {
+            unsigned temp = value;
+            unsigned i = 0, j = 1;
+            do {
+                reinterpret_cast<char*>(&temp)[i] ^= reinterpret_cast<char*>(&temp)[j];
+                reinterpret_cast<char*>(&temp)[j] ^= reinterpret_cast<char*>(&temp)[i];
+                reinterpret_cast<char*>(&temp)[i] ^= reinterpret_cast<char*>(&temp)[j];
+                ++i;
+                --j;
+            } while (i < j);
+            result->store->vf14(&temp, 2);
+            return *result;
+        }
+        result->store->vf14(&value, 2);
+        return *result;
+    }
+    result->store->vfunction5(&value, 2);
+    if (result->byteOrder == 1) {
+        unsigned i = 0, j = 1;
+        char* bytes = reinterpret_cast<char*>(&value);
+        do {
+            bytes[i] ^= bytes[j];
+            bytes[j] ^= bytes[i];
+            bytes[i] ^= bytes[j];
+            ++i;
+            --j;
+        } while (i < j);
+    }
+    return *result;
 }
 
 // FUNCTION: 0x00A0E1C0
@@ -380,6 +420,45 @@ void FUN_00A0FDB0(bool destroy) {
         (volatile unsigned int&)a->count = 0;
         OC3Ent::Face::FxFree(p, n * 4);
     }
+}
+
+// FUNCTION: 0x00A19920
+FxArchive& operator<<(FxArchive& archive, FxMasterBoneList& list)
+{
+    unsigned short version = archive.FUN_00A0F520("FxMasterBoneList", 1, 2);
+    if (version < 2) {
+        if (archive.IsLoading()) {
+            FxArray<FxMasterBoneListEntry>& bones = list.bones;
+            FxMasterBoneListEntry* data = static_cast<FxMasterBoneListEntry* volatile&>(bones.data);
+            static_cast<FxMasterBoneListEntry* volatile&>(bones.data) = 0;
+            unsigned int capacity = static_cast<volatile unsigned int&>(bones.capacity);
+            static_cast<volatile unsigned int&>(bones.capacity) = 0;
+            unsigned int count = static_cast<volatile unsigned int&>(bones.count);
+            static_cast<volatile unsigned int&>(bones.count) = 0;
+            DestroyMasterBoneEntries(data, data + count);
+            FxFree(data, capacity * sizeof(*data));
+            unsigned int length = 0;
+            archive.FUN_00A0E350(length);
+            bones.Reserve(length);
+            for (unsigned int i = 0; i < length; ++i) {
+                FxBone bone;
+                static_cast<FxNamedObject&>(bone).Serialize(archive);
+                FxMasterBoneListEntry entry(bone);
+                unsigned int index;
+                archive.FUN_00A0E350(index);
+                entry.index = index;
+                if (version >= 1) {
+                    float weight;
+                    archive.FUN_00A0E3C0(weight);
+                    entry.defaultWeight = weight;
+                }
+                bones.PushBack(entry);
+            }
+        }
+    } else {
+        list.bones.Serialize(archive);
+    }
+    return archive;
 }
 
 // FUNCTION: 0x00A1C620

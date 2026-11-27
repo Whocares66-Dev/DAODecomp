@@ -30,6 +30,12 @@ template void GASObject::MemberHash::container::clear();
 // FUNCTION: 0x00926390 std::ghash_set::clear
 template void GASObject::WatchpointHash::container::clear();
 
+// FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
+template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(const GASString::RawCompareKey&, size_t) const;
+
+// FUNCTION: 0x00984D40 std::ghash<GASMember>::get_alt<GASString::RawCompareKey>
+template bool GTL::ghash<GASString, GASMember, GASStringHashFunctor, GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>, GTL::ghashset_entry<GASString, GASStringHashFunctor> >::get_alt<GASString::RawCompareKey>(const GASString::RawCompareKey&, GASMember*) const;
+
 // FUNCTION: 0x0099B7F0 std::ghash_set::begin
 template GASObject::MemberHash::container::iterator GASObject::MemberHash::container::begin();
 

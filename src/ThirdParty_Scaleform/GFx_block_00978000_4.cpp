@@ -150,48 +150,6 @@ struct RefHolder { void Assign(RefCounted**); };
 __forceinline void Release(RefObj* p) { if (--p->unkC == 0) p->FUN_009802B0(); }
 // Tests a string flag or its underscore-prefixed handle flag.
 
-// From src/ThirdParty_Scaleform/0x0097A6E0_FUN_0097A6E0.cpp
-// FUNCTION: 0x0097A6E0
-void Holder::FUN_0097A6E0(Pair* pair, volatile unsigned hash) {
- if (!table) FUN_00979750(8);
- else if (table->count * 5 > table->mask * 4 + 4) FUN_00979750(table->mask * 2 + 2);
- Table* current = table;
- unsigned index = hash;
- index &= current->mask;
- ++current->count;
- Table* t = table;
- Entry* e = &t->entries[index];
- if (e->next == 0xfffffffe) {
-  Key key = *pair->key;
-  unsigned value = *pair->value;
-  *(volatile unsigned*)&e->next = 0xffffffff;
-  *(volatile unsigned*)&e->key.a = key.a;
-  *(volatile unsigned*)&e->key.b = key.b;
-  e->key.c = key.c;
-  e->value = value;
-  return;
- }
- unsigned freeIndex = index;
- do { freeIndex = (freeIndex + 1) & t->mask; } while (t->entries[freeIndex].next != 0xfffffffe);
- Entry* freeEntry = &t->entries[freeIndex];
- unsigned h = GetHash(e->key) & t->mask;
- if (h == index) {
-  if (freeEntry != 0) { freeEntry->next=e->next; freeEntry->key=e->key; freeEntry->value=e->value; }
-  e->key = *pair->key;
-  e->value = *pair->value;
-  *(volatile unsigned*)&e->next = freeIndex;
- } else {
-  h = GetHash(e->key) & t->mask;
-  Entry* prev = &t->entries[h];
-  while (prev->next != index) prev = &t->entries[prev->next];
-  if (freeEntry) *freeEntry = *e;
-  prev->next = freeIndex;
-  e->key = *pair->key;
-  e->value = *pair->value;
-  *(volatile unsigned*)&e->next = 0xffffffff;
- }
-}
-
 // From src/ThirdParty_Scaleform/0x0097AEE0_FUN_0097AEE0.cpp
 // FUNCTION: 0x0097AEE0
 GFxResourceData* FUN_0097AEE0(GFxResourceData* out, int a, int b, int c) {
@@ -262,14 +220,6 @@ void FUN_0097B4E0(float* m, float x, float y, float angle)
     m[1] = y * (c * b - s * e);
     m[3] = x * (s * a + c * d);
     m[4] = y * (s * b + c * e);
-}
-
-// From src/ThirdParty_Scaleform/0x0097B680_FUN_0097B680.cpp
-// FUNCTION: 0x0097B680
-void GFxGenericCharacter::FUN_0097B680(int a, unsigned char b) {
-    typedef void (__thiscall *Fn)(void*, int, int, GFxGenericCharacter*);
-    void* p = unk6C;
-    (*(Fn***) &p)[0][4](p, a, b & 0xffffff01, this);
 }
 
 // From src/ThirdParty_Scaleform/0x0097B6A0_FUN_0097B6A0.cpp

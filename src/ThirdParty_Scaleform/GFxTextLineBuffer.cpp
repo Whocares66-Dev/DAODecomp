@@ -154,6 +154,20 @@ void GFx_RecalculateRectToFit16Bit(GRenderer::Matrix& matrixArg, const GRectF& s
     destRectArg->SetHeight(heightVar);
 }
 
+// FUNCTION: 0x00972550 GFxTextLineBuffer::GlyphEntry::GetFontSize
+
+// FUNCTION: 0x009725B0 GFxTextLineBuffer::GlyphIterator::operator++
+
+// FUNCTION: 0x00972610 GFxTextLineBuffer::Line::GetBaseLineOffset
+
+// FUNCTION: 0x00973DE0 GFxTextLineBuffer::GlyphIterator::GlyphIterator
+
+// FUNCTION: 0x00973E40 GFxTextLineBuffer::GlyphIterator::GlyphIterator
+
+// FUNCTION: 0x009745D0 GFxTextLineBuffer::Line::Begin
+
+// FUNCTION: 0x00974610 GFxTextLineBuffer::Line::Begin
+
 // FUNCTION: 0x00990840 GFxTextLineBuffer::GlyphEntry::SetFontSize
 void (GFxTextLineBuffer::GlyphEntry::* EmitSetGlyphFontSize)(Float) = &GFxTextLineBuffer::GlyphEntry::SetFontSize;
 

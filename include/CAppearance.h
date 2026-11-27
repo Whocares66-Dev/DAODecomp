@@ -76,6 +76,7 @@ public:
     void SetTattoo(unsigned char value);                             // 0x00747B80
     void SetUnk54(unsigned int value);                              // 0x00424090
     __forceinline unsigned short GetAppearanceType() const { return appearanceType; }
+    static bool __cdecl ApplyModelScale(const CAppearance* appearance, AnimBase* model);  // 0x006A13C0
     static bool IsCombatHumanoid(unsigned int aprRow);              // 0x0069F030
     bool LoadFromGdaRow(void* out, unsigned row, int tableId);      // 0x007498F0 (the library files it under TintFile)
     void SetGender(unsigned char g);                                // 0x00747B50

@@ -1,3 +1,4 @@
+#include "ItemIteratorHandle.h"
 #include "Equipment.h"
 #include "CRules.h"
 #include "CCCreature.h"
@@ -17,10 +18,42 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "EquipmentItemIteratorImpl.h"
+#include "Inventory.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CRules* g_rules;
+extern unsigned int g_inventoryFlags;
+
+namespace {
+class IteratorAccess : public ItemIteratorHandle {
+    __forceinline ItemIteratorImpl* Impl() const { return reinterpret_cast<ItemIteratorImpl*>(handle); }
+public:
+    __forceinline IteratorAccess(ItemContainer* c) : ItemIteratorHandle(c) {}
+    __forceinline bool IsValid() const { if (handle) return Impl()->IsValidBool(); return false; }
+    __forceinline void Next() { if (handle) Impl()->Next(); }
+    __forceinline CCItem* Current() { if (handle) return Impl()->Current(); return 0; }
+};
+
+// These two scoped layouts reproduce VC8's stack slots for the iterator handles.
+struct IteratorWorkspace {
+    unsigned int pad0;
+    IteratorAccess first;
+    __forceinline IteratorWorkspace(ItemContainer* c) : first(c) {}
+};
+#pragma pack(push,1)
+struct TargetIteratorWorkspace {
+    IteratorAccess first;
+    unsigned char pad4;
+    __forceinline TargetIteratorWorkspace(ItemContainer* c) : first(c) {}
+};
+#pragma pack(pop)
+struct InventoryFlagGuard {
+    unsigned int saved;
+    __forceinline InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags) { g_inventoryFlags |= flags; }
+    __forceinline ~InventoryFlagGuard() { g_inventoryFlags = saved; }
+};
+}
 
 template<> EquipmentSet& ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
 
@@ -116,6 +149,47 @@ int Equipment::GetSetCount()
     return weaponSets.InlineSize();
 }
 
+// FUNCTION: 0x007977D0
+void Equipment::SwitchToSet(unsigned int setIndex)
+{
+    if (setIndex < (unsigned int)GetSetCount()) {
+        if (setIndex != activeWeaponSet.Get()) {
+            switching = true;
+            InventoryFlagGuard guard(0x202);
+            {
+                IteratorWorkspace workspace(reinterpret_cast<ItemContainer*>(weaponSets.GetOrDefault(setIndex)));
+                IteratorAccess& it = workspace.first;
+                while (it.IsValid()) {
+                    CCItem* equipped = ItemLocation::GetItemAt(it.GetLocation());
+                    if (equipped != 0) {
+                        ItemLocation::RemoveItemFromItsLocation(equipped, -1);
+                        EquipmentSet* previousSet = weaponSets.GetOrDefault(activeWeaponSet.Get());
+                        ItemLocation::TryAddItem(equipped, previousSet, it.GetLocation());
+                    }
+                    it.Next();
+                }
+            }
+            {
+                TargetIteratorWorkspace destination(reinterpret_cast<ItemContainer*>(weaponSets.GetOrDefault(setIndex)));
+                IteratorAccess& target = destination.first;
+                while (target.IsValid()) {
+                    CCItem* item = target.Current();
+                    if (item != 0) {
+                        unsigned char ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
+                        if (!ok) {
+                            InventoryFlagGuard innerGuard(0x10);
+                            ItemLocation::MoveItemFindingPlace(item, *owner->inventory.GetValueAddress());
+                        }
+                    }
+                    target.Next();
+                }
+            }
+            switching = false;
+            activeWeaponSet.Set(setIndex);
+        }
+    }
+}
+
 // FUNCTION: 0x00797AA0
 void Equipment::AddAt(CCItem* item, const ItemLocationKey& location)
 {
@@ -152,6 +226,27 @@ CCItem* Equipment::GetItemAtLocation(const ItemLocationKey& location)
     if (idx >= (unsigned int)GetSetCount()) idx = activeWeaponSet.Get();
     if (idx == activeWeaponSet.Get()) return slots.ItemLocation::GetItemAt(location);
     return weaponSets.GetOrDefault(idx)->ItemIn(location.slot);
+}
+
+// FUNCTION: 0x00797C80
+ItemLocationKey* Equipment::FindItemLocation(ItemLocationKey* out, CCItem* item)
+{
+    // Forward the caller's result buffer through VC8's hidden return parameter.
+    typedef ItemLocationKey* (ItemLocation::*FindLocation)(ItemLocationKey*, CCItem*);
+    FindLocation findLocation = reinterpret_cast<FindLocation>(&ItemLocation::FindItemLocationOrInvalid);
+    (slots.*findLocation)(out, item);
+    if (out->slot != 0xff) {
+        out->set = activeWeaponSet.Get();
+        return out;
+    }
+    for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i) {
+        int slot = weaponSets.GetOrDefault(i)->GetSlotOfItem(item);
+        if (slot != 0xff) {
+            out->slot = slot;
+            out->set = i;
+        }
+    }
+    return out;
 }
 
 // FUNCTION: 0x00797D10

@@ -168,31 +168,6 @@ int __fastcall FUN_00981120(void* p) {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00981420_FUN_00981420.cpp
-// FUNCTION: 0x00981420
-void GArrayDataBase_Outer::FUN_00981420() {
-    int* item = freeList;
-    if (item != 0) {
-        freeList = (int*)item[0x20];
-    } else {
-        item = (int*)GMemory::Alloc(0x84);
-    }
-    if (item != 0) {
-        GArrayDataBase<int*>* a = &array;
-        unsigned int newSize = a->count;
-        ++newSize;
-        a->Resize(newSize);
-        a->data[newSize - 1] = item;
-        int* oldThird = third;
-        second = item;
-        fourth = (int)((char*)oldThird - 4);
-        third = item + 0x20;
-        first = item;
-        return;
-    }
-    --first;
-}
-
 // From src/ThirdParty_Scaleform/0x00982850_FUN_00982850.cpp
 // FUNCTION: 0x00982850
 GASCFunctionObject* __stdcall FUN_00982850(int)

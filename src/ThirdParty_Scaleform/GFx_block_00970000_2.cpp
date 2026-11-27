@@ -127,25 +127,6 @@ void GFxButtonCharacter::FUN_00970540() {
     vf16()[0x9ca] = 1;
 }
 
-// From src/ThirdParty_Scaleform/0x00972210_FUN_00972210.cpp
-// FUNCTION: 0x00972210
-GFxButtonCharacterDef::GFxButtonCharacterDef() : GFxCharacterDef(), field_0x14(0), field_0x18(0), field_0x1c(0), field_0x20(0), field_0x24(0), field_0x28(0), field_0x2c(0), field_0x30(0) {}
-
-// From src/ThirdParty_Scaleform/0x00972AB0_FUN_00972AB0.cpp
-// FUNCTION: 0x00972AB0
-void __fastcall FUN_00972AB0(Buffer* self) {
-    Node* node = self->head;
-    while (node) {
-        Node* next = node->next;
-        Free(node);
-        node = next;
-    }
-    self->head = 0;
-    self->unk4 = 0;
-    self->unk8 = 0x7f;
-    self->unkC = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00972BA0_FUN_00972BA0.cpp
 // FUNCTION: 0x00972BA0
 void* Pool::Get() {
@@ -172,21 +153,6 @@ void* Pool::Get() {
     return p;
 }
 
-// From src/ThirdParty_Scaleform/0x00972C10_FUN_00972C10.cpp
-// FUNCTION: 0x00972C10
-void __fastcall FUN_00972C10(Holder* h)
-{
-    if (h->data) {
-        unsigned c = h->data->count;
-        for (unsigned i = 0; i <= c; i++) {
-            if (h->data->elems[i].flag != -2)
-                h->data->elems[i].flag = -2;
-        }
-        GMemory_Free(h->data);
-        h->data = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009737B0_FUN_009737B0.cpp
 // FUNCTION: 0x009737B0
 unsigned int HashOwner::FUN_009737B0(const HashKey* key, unsigned int index)
@@ -205,30 +171,4 @@ unsigned int HashOwner::FUN_009737B0(const HashKey* key, unsigned int index)
         }
     }
     return 0xFFFFFFFF;
-}
-
-// From src/ThirdParty_Scaleform/0x00973DE0_FUN_00973DE0.cpp
-// FUNCTION: 0x00973DE0
-FUN_00973DE0_Type::FUN_00973DE0_Type(int first, int count, int value) {
-    int minusOne = -1;    unk1c = 0;
-    unk24 = 0;
-    unk28 = 0;
-    unk2c = 0;
-    _ReadWriteBarrier();
-    unk18 = minusOne;
-    unk20 = minusOne;
-    unk3c = 0;
-    unk14 = 0;
-    unk10 = 0;
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
-    unk4c = 0;
-    unk50 = 0;
-    unk54 = 0;
-    unk58 = 0;
-    unk00 = first;
-    unk04 = first + count * 8;
-    unk08 = value;
-    FUN_009B0550();
 }

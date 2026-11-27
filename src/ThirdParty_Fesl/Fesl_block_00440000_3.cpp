@@ -277,22 +277,6 @@ void FUN_00442580::Set(char* source, unsigned first, unsigned second) {
     unkBC = second;
 }
 
-// From src/ThirdParty_Fesl/0x00442810_FUN_00442810.cpp
-// FUNCTION: 0x00442810
-Item* __fastcall FUN_00442810(void* context, void*, Key* key) {
-    Item* result = 0;
-    if (!key) return 0;
-    Node* node = *(Node**)((char*)context + 0x18);
-    while (node && !result) {
-        Item* item = 0;
-        if (node) { item = node->Get(); node = node->next; }
-        Key k;
-        item->GetKey(&k);
-        if ((k.b | k.a) && k.a == key->a && k.b == key->b) result = item;
-    }
-    return result;
-}
-
 // From src/ThirdParty_Fesl/0x00442950_FUN_00442950.cpp
 // FUNCTION: 0x00442950
 Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
@@ -323,55 +307,4 @@ void* Data::FUN_00442970(const void* source) {
     dst->unkB9 = src->unkB9;
     dst->unkDD = src->unkDD;
     return dst;
-}
-
-// From src/ThirdParty_Fesl/0x00442A80_FUN_00442A80.cpp
-// FUNCTION: 0x00442A80
-void __fastcall FUN_00442A80(char* self, void* unused, unsigned count) {
-    if (self[4]) {
-        unsigned size = count * 12;
-        Node12* base = (Node12*)FUN_00420DC0((int*)(self + 0x20), unused, size);
-        Node12* p;
-        unsigned i = count - 1;
-        if (i > 0) {
-          p = base;
-          do {
-            if (p) p->vtable = &DAT_00AE59C0;
-            p->next = p + 1;
-
-            ++p;
-          } while (--i);
-        }
-        p = (Node12*)((char*)&base[count - 1]);
-        if (p) p->vtable = &DAT_00AE59C0;
-        ((Node12*)((char*)&base[count - 1]))->next = 0;
-    } else {
-        unsigned size = count * 264;
-        Node264* base = (Node264*)FUN_00420DC0((int*)(self + 0x20), unused, size);
-        Node264* p;
-        unsigned i = count - 1;
-        if (i > 0) {
-          p = base;
-          do {
-            if (p) p->vtable = &DAT_00AE59B0;
-            p->next = p + 1;
-
-            ++p;
-          } while (--i);
-        }
-        p = (Node264*)((char*)&base[count - 1]);
-        if (p) p->vtable = &DAT_00AE59B0;
-        ((Node264*)((char*)&base[count - 1]))->next = 0;
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00442DA0_FUN_00442DA0.cpp
-// FUNCTION: 0x00442DA0
-void __fastcall FUN_00442DA0(void* object, void*, const int* source) {
-    int* d = (int*)((char*)object + 8);
-    int z = 0;
-    if (d != (int*)z) {
-        d[0]=z; d[1]=z; d[2]=z; d[3]=z; d[4]=z; d[5]=z;
-    }
-    if (source != (int*)z) memcpy(d, source, 28);
 }

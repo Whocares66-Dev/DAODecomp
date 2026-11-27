@@ -13,6 +13,30 @@ __forceinline float clamp(float x)
 // SetIdentity and the constructor share one object in the exe (adjacent addresses): compiled together, the constructor
 // knows SetIdentity keeps ecx (call SetIdentity; mov eax, ecx), as the original does.
 
+int __cdecl FUN_0090B0D0(char* buffer, unsigned size, const char* format, ...);
+
+// FUNCTION: 0x00978FC0
+void GRenderer::Cxform::Concatenate(const Cxform& other)
+{
+    M_[0][1] = other.M_[0][1] * M_[0][0] + M_[0][1];
+    M_[1][1] = other.M_[1][1] * M_[1][0] + M_[1][1];
+    M_[2][1] = other.M_[2][1] * M_[2][0] + M_[2][1];
+    M_[3][1] = other.M_[3][1] * M_[3][0] + M_[3][1];
+    M_[0][0] = other.M_[0][0] * M_[0][0];
+    M_[1][0] = other.M_[1][0] * M_[1][0];
+    M_[2][0] = other.M_[2][0] * M_[2][0];
+    M_[3][0] = other.M_[3][0] * M_[3][0];
+}
+
+// FUNCTION: 0x00979020
+void GRenderer::Cxform::Format(char* buffer) const
+{
+    FUN_0090B0D0(buffer, 0x200,
+        "    *         +\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n",
+        (double)M_[0][0], (double)M_[0][1], (double)M_[1][0], (double)M_[1][1],
+        (double)M_[2][0], (double)M_[2][1], (double)M_[3][0], (double)M_[3][1]);
+}
+
 // FUNCTION: 0x00979080
 void GRenderer::Cxform::SetIdentity()
 {
@@ -24,6 +48,13 @@ void GRenderer::Cxform::SetIdentity()
     M_[1][1] = 0.0f;
     M_[2][1] = 0.0f;
     M_[3][1] = 0.0f;
+}
+
+// FUNCTION: 0x009790A0
+bool GRenderer::Cxform::IsIdentity() const
+{
+    return M_[0][0] == 1.0f && M_[1][0] == 1.0f && M_[2][0] == 1.0f && M_[3][0] == 1.0f &&
+           M_[0][1] == 0.0f && M_[1][1] == 0.0f && M_[2][1] == 0.0f && M_[3][1] == 0.0f;
 }
 
 // FUNCTION: 0x009791D0

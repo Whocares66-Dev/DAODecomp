@@ -97,20 +97,6 @@ Block* __fastcall FUN_00912F70(Context* context) {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00913210_FUN_00913210.cpp
-// FUNCTION: 0x00913210
-void Record::FUN_00913210(unsigned short a, int b, const char* c, const char* d, int e) {
-    unk0C = a;
-    unk00 = b;
-    if (!d) d = "";
-    strings.first.FUN_0090F6E0(d);
-    if (!c) c = "";
-    strings.second.FUN_0090F6E0(c);
-    unk08 = strings.second.value + 12;
-    unk04 = strings.first.value + 12;
-    unk10 = e;
-}
-
 // From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
 // FUNCTION: 0x00913500
 void __fastcall FUN_00913500(void** p)

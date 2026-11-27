@@ -199,16 +199,6 @@ void Owner::FUN_00920660(unsigned start, unsigned end) {
 unsigned n; if (end >= start) n=end-start; else n=0; stream->FUN_0098D690(start,n);
 }
 
-// From src/ThirdParty_Scaleform/0x009206C0_FUN_009206C0.cpp
-// FUNCTION: 0x009206C0
-GFxEditTextCharacterDef::~GFxEditTextCharacterDef() throw() {
-    ReleaseBuf(b.p);
-    ReleaseBuf(a.p);
-    if (!lib) {
-        if (pLib) pLib->Release();
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00920730_FUN_00920730.cpp
 // FUNCTION: 0x00920730
 unsigned char ScaleformObject::FUN_00920730() {
@@ -216,21 +206,6 @@ unsigned char ScaleformObject::FUN_00920730() {
     if (data != 0)
         return data->flags;
     return fallback->flags;
-}
-
-// From src/ThirdParty_Scaleform/0x00920870_FUN_00920870.cpp
-// FUNCTION: 0x00920870
-GFxEditTextCharacter::TextDocumentListener::TextDocumentListener() throw() {
-
-    GFxEditTextCharacter* owner = (GFxEditTextCharacter*)((char*)this - 0xd4);
-    char* p = (char*)owner->f16() + 0x10;
-    void* obj = (*(void* (__thiscall **)(void*, int))(*(int*)p + 0xc))(p, 3);
-    if (obj) {
-        unsigned flags = (*(unsigned (__thiscall **)(void*))(*(int*)obj + 4))(obj);
-        unsigned char bit = (unsigned char)((flags >> 3) & 1);
-        if (bit) unk10 |= 1;
-        (*(void (__fastcall **)(void*, int))(*(int*)((char*)obj + 8) + 4))(obj, 0);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x009223C0_FUN_009223C0.cpp

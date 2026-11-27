@@ -1,40 +1,20 @@
-#include "GraphicsStructures/ObjectNodePointLight.h" // verified class header (tools/adopt.py)
-#include <new>
 #include "GraphicsStructures/ObjectNodePointLight.h"
-#include <intrin.h>
+#include "Animation/RandomWaveController.h"
+#include <new>
 
-namespace Animation
+// FUNCTION: 0x0055F1E0
+void GraphicsStructures::ObjectNodePointLightBlueprint::GetMemoryFootprint(int* outBytes, int* outSecondBytes)
 {
-template <class T> class RandomWaveController
-{
-public:
-    char pad0[0x30];
-    // RawStorage releases the allocation if construction throws.
-    static void operator delete(void* p) { ::operator delete(p); }
-    RandomWaveController(float* a, float* b, float c, float d, float e);
-};
+    int* p1 = outBytes;
+    int* p2 = outSecondBytes;
+    *p1 = 0;
+    *p2 = 0;
+    *p1 += sizeof(ObjectNodePointLightBlueprint);
+    ObjectNodeBlueprint::GetMemoryFootprint((int*)&outBytes, (int*)&outSecondBytes);
+    *p1 += (int)outBytes;
+    *p2 += (int)outSecondBytes;
 }
 
-template <class T> struct RawStorage {
-    T* ptr;
-    __forceinline RawStorage()
-        : ptr(static_cast<T*>(::operator new(sizeof(T))))
-    {
-    }
-    __forceinline ~RawStorage() { ::operator delete(ptr); }
-};
-template <class T, class N, class BP> struct Constructed {
-    RawStorage<T> storage;
-    __forceinline Constructed(N* node, BP* blueprint)
-    {
-        T* result = new (storage.ptr) T(&node->flickerMultiplier, &node->flickerMultiplier, blueprint->flicker[0],
-            blueprint->flicker[1], blueprint->flicker[2]);
-        _ReadWriteBarrier();
-        storage.ptr = result;
-    }
-};
-
-// From src/Rendering/0x0055F220_GraphicsStructures_ObjectNodePointLightBlueprint_ConstructNode.cpp
 // FUNCTION: 0x0055F220
 void* __cdecl GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(
     void* memory, void* owner, void* blueprint)
@@ -42,7 +22,37 @@ void* __cdecl GraphicsStructures::ObjectNodePointLightBlueprint::ConstructNode(
     return new (memory) ObjectNodePointLight((Object*)owner, (ObjectNodeBlueprint*)blueprint);
 }
 
-// From src/Rendering/0x0055FAC0_GraphicsStructures_ObjectNodePointLightBlueprint_Instantiate.cpp
+// FUNCTION: 0x0055F380
+GraphicsStructures::ObjectNodePointLightBlueprint::ObjectNodePointLightBlueprint()
+    : color(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    radius = 0.0f;
+    affectDomain = 0;
+    flicker[0] = 0.0f;
+    isStatic = false;
+    version = false;
+    flicker[1] = 1.0f;
+    useVariationTint = false;
+    flicker[2] = 0.0f;
+}
+
+// FUNCTION: 0x0055F3E0
+unsigned GraphicsStructures::ObjectNodePointLightBlueprint::GetNodeSize()
+{
+    return sizeof(ObjectNodePointLight);
+}
+
+// FUNCTION: 0x0055F3F0
+unsigned char GraphicsStructures::ObjectNodePointLightBlueprint::GetUseVariationTint()
+{
+    return useVariationTint;
+}
+
+// FUNCTION: 0x0055F400
+GraphicsStructures::ObjectNodePointLightBlueprint::~ObjectNodePointLightBlueprint()
+{
+}
+
 // FUNCTION: 0x0055FAC0
 GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodePointLightBlueprint::Instantiate(char** cursor,
     void* context, Object* volatile object, Object* crustTarget, ObjectBlueprint* objectBlueprint, int* readerWord)
@@ -50,7 +60,7 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodePointLightBlueprin
     Object* o = object;
     ObjectNodePointLight* node = static_cast<ObjectNodePointLight*>(ConstructNode(*cursor, o, this));
     *cursor = *cursor + sizeof(ObjectNodePointLight);
-    node->SetColor(color);
+    node->SetColor(&color.x);
     node->radius = radius;
     node->affectDomain = affectDomain;
     const int id = mmhId;
@@ -72,10 +82,9 @@ GraphicsStructures::ObjectNode* GraphicsStructures::ObjectNodePointLightBlueprin
             node->AddChild(child);
     }
     if (flicker[0] > 0.0f) {
-        typedef Constructed<Animation::RandomWaveController<float>, ObjectNodePointLight, ObjectNodePointLightBlueprint>
-            Allocation;
-        reinterpret_cast<Allocation*>(&readerWord)->Constructed::Constructed(node, this);
-        o->controllers.push_back(reinterpret_cast<Animation::ProceduralController* const&>(readerWord));
+        Animation::ProceduralController** controller = new (&readerWord) Animation::ProceduralController*;
+        o->controllers.push_back(*controller = new Animation::RandomWaveController<float>(
+            &node->flickerMultiplier, &node->flickerMultiplier, flicker[0], flicker[1], flicker[2]));
     }
     o->AddLightNode(static_cast<ILight*>(node));
     return node;

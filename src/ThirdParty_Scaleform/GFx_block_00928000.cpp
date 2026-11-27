@@ -108,12 +108,6 @@ struct FUN_0092A680_Target {
 
 // Sets or clears flag bit 11 at offset 0x8C.
 
-// From src/ThirdParty_Scaleform/0x009281E0_FUN_009281E0.cpp
-// FUNCTION: 0x009281E0
-void GFxEditTextCharacter::TextDocumentListener::vfunction3(int first, int second) {
-    vfunction5(first);
-}
-
 // From src/ThirdParty_Scaleform/0x009282A0_FUN_009282A0.cpp
 // FUNCTION: 0x009282A0
 void Context::FUN_009282A0(int a, int b, Value* value) {
@@ -162,18 +156,6 @@ void Owner::FUN_009287C0()
         GMemory::Free(p);
     }
     unk20 = 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00928AA0_FUN_00928AA0.cpp
-// FUNCTION: 0x00928AA0
-void __fastcall FUN_00928AA0(ScaleformThing* self)
-{
-    void* ptr = self->unkF0;
-    if (ptr) {
-        FUN_00926310(ptr);
-        GMemory::Free(ptr);
-    }
-    self->unkF0 = 0;
 }
 
 // From src/ThirdParty_Scaleform/0x00928AD0_FUN_00928AD0.cpp

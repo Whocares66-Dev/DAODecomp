@@ -584,7 +584,7 @@ void CCArea::ApplyReverbPreset(float fadeTime)
 }
 
 // FUNCTION: 0x0067A170
-bool __stdcall CCArea::ImportanceFilterMatches(int importance, int areaMinImportance, int mode)
+bool CCArea::ImportanceFilterMatches(int importance, int areaMinImportance, int mode)
 {
     if (importance == 1 || importance == 0) {
         if (areaMinImportance == 1 && mode == 0) {
@@ -1890,7 +1890,7 @@ void CCArea::RemoveFromObjectLists(unsigned int objectId)
 }
 
 // FUNCTION: 0x0067FEC0
-unsigned int __stdcall CCArea::ObjectPassesSearchFilter(CCObject* candidate, unsigned int type_mask, ECBase::ECString* tag, int group, CCObject* source, int hostility, int living, int perceived)
+unsigned int CCArea::ObjectPassesSearchFilter(CCObject* candidate, unsigned int type_mask, ECBase::ECString* tag, int group, CCObject* source, int hostility, int living, int perceived)
 {
     unsigned int result = 0;
     if (candidate && ((unsigned char)static_cast<SEffectsHolder*>(candidate)->IsActive() || tag->size()) && (type_mask & (1u << (candidate->objectType - 1)))) {
@@ -3144,7 +3144,7 @@ float CCArea::GetGroundHeight(const float* position)
 }
 
 // FUNCTION: 0x0073D570
-int __stdcall CCArea::CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId)
+int CCArea::CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId)
 {
     if (distanceMode != 0) {
         ContactVec4 c;

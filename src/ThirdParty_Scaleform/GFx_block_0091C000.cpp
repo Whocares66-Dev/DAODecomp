@@ -108,20 +108,6 @@ struct FUN_009362F0_State { void* data; unsigned count; unsigned state; void Cle
 struct FUN_0091E860_Context { char pad[0x28]; char* arena; FUN_009362F0_State* FUN_0091E860(FUN_009362F0_State*, FUN_009362F0_State*); };
 // Copies the state buffer into arena storage and clears the source.
 
-// From src/ThirdParty_Scaleform/0x0091D190_FUN_0091D190.cpp
-// FUNCTION: 0x0091D190
-void HashTable::FUN_0091D190(HashEntry* key, int* value) {
-    HashEntry* original = key;
-    union { Result result; Pair pair; };
-    *(HashEntry* volatile*)&key = original;
-    FUN_00919010(&result, (HashKey*)&key);
-    if (!result.IsEnd()) {
-        result.Value() = *value;
-        return;
-    }
-    Insert(this, &pair, original, value, original->value->text, original->value->hash & 0x7fffffff);
-}
-
 // From src/ThirdParty_Scaleform/0x0091D8C0_FUN_0091D8C0.cpp
 // FUNCTION: 0x0091D8C0
 void __fastcall FUN_0091D8C0(State* self, void*, unsigned index, const Entry* value) {
@@ -190,36 +176,4 @@ void __fastcall FUN_0091DDC0(Data** object, void*, int a, int b) {
     Callback* p = object[4]->unk14;
     if (!p) FUN_0090C580(a, b);
     else p->invoke(a, b);
-}
-
-// From src/ThirdParty_Scaleform/0x0091E860_FUN_0091E860.cpp
-// FUNCTION: 0x0091E860
-FUN_009362F0_State* FUN_0091E860_Context::FUN_0091E860(FUN_009362F0_State* out, FUN_009362F0_State* src) {
-    unsigned n = src->count;
-    out->data = 0;
-    out->count = 0;
-    if (n) {
-        FUN_00917220* pool = (FUN_00917220*)(arena + 0x10);
-        unsigned bytes = n * 4;
-        void* p = alloc(pool, bytes);
-        out->data = p;
-        if (p) { memcpy(p, src->data, bytes); out->count = src->count; }
-        src->Clear();
-    }
-    return out;
-}
-
-// From src/ThirdParty_Scaleform/0x0091ECC0_FUN_0091ECC0.cpp
-// FUNCTION: 0x0091ECC0
-void __fastcall FUN_0091ECC0(char* self, void*, char* entry)
-{
-    *(int*)(entry + 0x14) = *(int*)(self + 0x2bc);
-    ++*(int*)(self + 0x2bc);
-    if (!*(char**)(self + 0x2d0))
-        *(char**)(self + 0x2d0) = entry;
-    char* list = *(char**)(self + 0x28) + 0xa0;
-    if (!*(char**)(list + 8)) InterlockedExchange((LONG*)(list + 8), (LONG)entry);
-    else InterlockedExchange((LONG*)(*(char**)(list + 0xc) + 0x18), (LONG)entry);
-    *(char**)(list + 0xc) = entry;
-    ++*(int*)(self + 0x2c0);
 }

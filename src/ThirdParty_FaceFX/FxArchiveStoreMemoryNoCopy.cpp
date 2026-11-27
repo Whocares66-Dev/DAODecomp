@@ -31,6 +31,12 @@ bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vfunction5(void* dest, unsigned i
     return false;
 }
 
+// FUNCTION: 0x00A1C470
+bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf14(const void*, unsigned int)
+{
+    return false;
+}
+
 // From src/ThirdParty_FaceFX/0x00A1C480_FUN_00A1C480.cpp
 // FUNCTION: 0x00A1C480
 void OC3Ent::Face::FxArchiveStoreMemoryNoCopy::FUN_00A1C480()

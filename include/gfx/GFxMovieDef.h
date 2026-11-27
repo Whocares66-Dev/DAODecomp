@@ -146,11 +146,11 @@ class GFxDataAllocator
 
     Block* pAllocations;
 
-    void* OverflowAlloc(size_t bytes);
+    void* OverflowAlloc(size_t bytes); // 0x00917640
 
     public:
 
-    GFxDataAllocator();
+    GFxDataAllocator(); // 0x009171E0
     ~GFxDataAllocator();
 
     inline void* Alloc(size_t bytesArg)
@@ -168,7 +168,7 @@ class GFxDataAllocator
         return OverflowAlloc(bytesArg);
     }
 
-    void* AllocIndividual(size_t bytes);
+    void* AllocIndividual(size_t bytes); // 0x00917220
 
 };
 
@@ -307,16 +307,16 @@ class GFxMovieDataDef : public GFxTimelineDef
 
         bool FinishLoadingFrame(GFxLoadProcess* plp, bool finished = 0);
 
-        void UpdateLoadState(UInt loadingFrame, MovieLoadState loadState);
+        void UpdateLoadState(UInt loadingFrame, MovieLoadState loadState); // 0x00917260
 
-        void NotifyFrameUpdated();
+        void NotifyFrameUpdated(); // 0x009172A0
 
         void WaitForLoadFinish();
 
         void WaitForFrame(UInt frame);
 
         UInt GetMetadata(char *pbuff, UInt buffSize) const;
-        void SetMetadata(UByte *pdata, UInt size);
+        void SetMetadata(UByte *pdata, UInt size); // 0x00917380
         void SetFileAttributes(UInt attrsArg) { FileAttributes = attrsArg; }
 
         inline void* AllocTagMemory(size_t bytesArg) { return TagMemAllocator.Alloc(bytesArg); }
@@ -336,7 +336,7 @@ class GFxMovieDataDef : public GFxTimelineDef
             AddResource(ridArg, cArg);
         }
 
-        void ExportResource(const GFxString& symbol, GFxResourceId rid, const GFxResourceHandle &hres);
+        void ExportResource(const GFxString& symbol, GFxResourceId rid, const GFxResourceHandle &hres); // 0x0091D640
 
         bool GetResourceHandle(GFxResourceHandle* phandle, GFxResourceId rid) const;
 
@@ -353,7 +353,7 @@ class GFxMovieDataDef : public GFxTimelineDef
         bool GetLabeledFrame(const char* label, UInt* frameNumber, bool translateNumbers = 1);
 
         const Frame GetPlaylist(int frameNumber) const;
-        bool GetInitActions(Frame* pframe, int frameNumber) const;
+        bool GetInitActions(Frame* pframe, int frameNumber) const; // 0x00917850
         UInt GetInitActionListSize() const;
         inline bool HasInitActions() const { return InitActionsCnt > 0; }
 
@@ -668,7 +668,7 @@ class GFxMovieDefImpl : public GFxMovieDef
 
         void UpdateBindingFrame(UInt frame, UInt32 bytesLoaded);
 
-        GFxMovieDefImpl* GetImportSourceMovie(UInt importIndex);
+        GFxMovieDefImpl* GetImportSourceMovie(UInt importIndex); // 0x00917DA0
 
         void AddResourceImportMovie(GFxMovieDefImpl *pdefImpl);
 
@@ -818,7 +818,7 @@ class GFxMovieBindProcess : public GFxLoaderTask
         return pDataDef->pData->GetFirstFrameBindData();
     }
 
-    void FinishBinding();
+    void FinishBinding(); // 0x00917C60
 
     virtual void Execute()
     {

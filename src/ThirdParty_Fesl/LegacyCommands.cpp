@@ -1,10 +1,23 @@
 #include "Fesl/LegacyCommand.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "DirtySDK/TagField.h"
+
+extern const char* DAT_00BF1490;
 
 extern unsigned char DAT_00c1da04;
 extern int DAT_00bf13a8;
 extern char DAT_00adff52;
 
 extern Fesl::LegacyCommand DAT_00bf1b70[51];
+
+// FUNCTION: 0x00420A30
+int __stdcall FUN_00420A30(Fesl::FeslUnknown_0041F960* fields)
+{
+    const char* value = reinterpret_cast<const char*>(fields->FUN_0041FC40(DAT_00BF1490));
+    if (value)
+        return DirtySDK::TagFieldGetNumber(value, 0);
+    return 0;
+}
 
 // FUNCTION: 0x004238B0
 void FUN_004238B0()

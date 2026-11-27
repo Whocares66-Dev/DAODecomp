@@ -51,7 +51,7 @@ public:
     unsigned int GetPlotGiverId(unsigned int index);  // 0x006EB520
     unsigned int GetPlotDestinationObjectId(unsigned int index);  // 0x006EB570
     bool HandleMessage_AcceptChantersQuestMessage(const AcceptChantersQuestMessage& message);  // 0x006EB850
-    static int __stdcall FindEntryIndexByName(LocString& key, SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup>& list);  // 0x006EB9B0
+    int FindEntryIndexByName(LocString& key, SmartData::Attribute<ECBase::ECDynArray<JournalEntry*>, SmartData::IndexedPointerMemberLookup>& list);  // 0x006EB9B0
     int FindEntryIndexByResRef(const ECBase::ECString& key, ECBase::ECDynArray<JournalEntry*>* __restrict list);  // 0x006EBA40
     bool IsInPlotGroups(ECBase::ECString* resref);  // 0x006EBAC0
     int GetPlotGiverCount();  // 0x006EBB30

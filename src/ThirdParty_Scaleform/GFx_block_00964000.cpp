@@ -173,23 +173,3 @@ Result* Result::Init(int** param_1) {
     void* p = ((Receiver*)((char*)receiver + 0x22c))->FUN_009804B0(0);
     object=p; *(int*)((char*)p+0xc)+=1; value=0.0f; unk08=0; unk0C=0; unk10=0; return this;
 }
-
-// From src/ThirdParty_Scaleform/0x00964E00_FUN_00964E00.cpp
-// FUNCTION: 0x00964E00
-void Object00964E00::SetFlag(char enabled) {
-    unsigned value = unk1C8;
-    if (enabled) {
-        value |= 0x20;
-        unk1C8 = (unsigned char)value;
-        return;
-    }
-    value &= 0xdf;
-    unk1C8 = (unsigned char)value;
-}
-
-// From src/ThirdParty_Scaleform/0x00965020_FUN_00965020.cpp
-// FUNCTION: 0x00965020
-void InitVisitor::FUN_00965020(void* a, void* b, void* c) {
-    bool flag = false;
-    unk8->target.v4(unk4, a, b, &flag);
-}

@@ -1,5 +1,4 @@
 #include "Graphics/TemplateShaderParamRef.h"
-#include "Math/Vector4f.h"
 
 namespace Graphics {
 
@@ -35,6 +34,20 @@ void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int* own, int* c
     MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
     *own += baseSize + 0x60;
     *children += baseChildren;
+}
+
+// FUNCTION: 0x005104B0
+template<>
+void* TemplateShaderParamRef<float>::Create(const void* name)
+{
+    return new TemplateShaderParamRef<float>(name);
+}
+
+// FUNCTION: 0x00510530
+template<>
+void* TemplateShaderParamRef<Math::Vector4f>::Create(const void* name)
+{
+    return new TemplateShaderParamRef<Math::Vector4f>(name);
 }
 
 }

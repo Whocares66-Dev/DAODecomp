@@ -10,12 +10,28 @@ class FxActor;
 class FxAnim;
 struct FxChannelNodeState;
 
+// The playback constructor and destructor initialize and destroy the pair of names.
+struct FxActorInstancePlaybackState {
+    FxActorInstancePlaybackState();  // 0x00A0B820
+    ~FxActorInstancePlaybackState();  // 0x00A0B930
+    FxName group;
+    FxName animation;
+    FxAnim* anim;
+    double startTime;
+    float position;
+    float startOffset;
+    bool started;
+    bool ignoreNegativeTime;
+    int state;
+};
+
 class FxActorInstance : public FxNamedObject {
 public:
     FxActorInstance(void* actor);  // 0x00A0C6C0
     virtual FxClass* vf00();  // 0x00A0C060
     virtual void vf04();  // 0x00A0C080
     virtual ~FxActorInstance();  // body 0x00A0BFC0, deleting 0x00A0C5C0
+    virtual void Serialize(FxArchive&) {}  // folded 0x00455850, slot 3
     virtual void vf10();
     virtual void vf14();
     void SetActor(void* actor);  // 0x00A0C5E0
@@ -27,20 +43,20 @@ public:
     FxActor* actor;  // +0x08
     bool unk0C;  // +0x0C
     bool unk0D;  // +0x0D
-    FxName animGroupName;  // +0x10
-    FxName name14;  // +0x14
-    FxAnim* anim;  // +0x18
-    double startTime;  // +0x20
-    float position;  // +0x28
-    float startOffset;  // +0x2C
-    bool started;  // +0x30
-    bool ignoreNegativeTime;  // +0x31
-    int state;  // +0x34
+    FxActorInstancePlaybackState playback;  // +0x10
+
+    // Preserve direct reads in the facial animation player while the state is grouped.
+    __forceinline const int& GetPlaybackState() const { return playback.state; }
+    __forceinline FxAnim* GetPlaybackAnimation() const { return playback.anim; }
+    __declspec(property(get=GetPlaybackState)) int state;
+    __declspec(property(get=GetPlaybackAnimation)) FxAnim* anim;
     FxArray<FxChannelNodeState> channels;  // +0x38
     bool unk44;  // +0x44 constructor 0x00A0C6C0 stores byte 0 at 0x00A0C720; passed by address to Update in Tick 0x00A0BAF0
     char pad_0045[3];  // the allocation pushes 0x48 (trace of the constructor's callers)
 };
 }
 }
+
+typedef char FxActorInstancePlaybackState_size[sizeof(OC3Ent::Face::FxActorInstancePlaybackState) == 0x28 ? 1 : -1];
 
 typedef char FxActorInstance_size[sizeof(OC3Ent::Face::FxActorInstance) == 0x48 ? 1 : -1];

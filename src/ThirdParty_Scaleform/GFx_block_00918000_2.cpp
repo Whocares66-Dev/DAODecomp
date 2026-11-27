@@ -83,44 +83,6 @@ Object009188C0::Object009188C0(const Object009188C0& other) {
     unk8 = other.unk8;
 }
 
-// From src/ThirdParty_Scaleform/0x009188F0_FUN_009188F0.cpp
-// FUNCTION: 0x009188F0
-unsigned HashTable::FUN_009188F0(unsigned* key, unsigned index) {
-    unsigned current = index;
-    Table* t = table;
-    Entry* e = &t->entries[current];
-    if (e->next != (unsigned)-2 && ((e->key >> 8 ^ e->key) & t->mask) == index) {
-        do {
-            if (((e->key >> 8 ^ e->key) & t->mask) == index && e->key == *key) return current;
-            current = e->next;
-            if (current == (unsigned)-1) break;
-            e = &t->entries[current];
-        } while (true);
-    }
-    return (unsigned)-1;
-}
-
 // From src/ThirdParty_Scaleform/0x00918CF0_FUN_00918CF0.cpp
 // FUNCTION: 0x00918CF0
 void Waiter::FUN_00918CF0() { lock.Lock(); first.FUN_004172D0(value40); second.FUN_004172D0(value40); value110 = 0; lock.Unlock(); FUN_00917260(value40, 2); }
-
-// From src/ThirdParty_Scaleform/0x00918F60_FUN_00918F60.cpp
-// FUNCTION: 0x00918F60
-ResultThing* ThisThing::FUN_00918F60(ResultThing* out, InputThing* input) {
-    if (hash != 0) {
-        HashNode* node = input->thing->node;
-        unsigned flags = node->flags;
-        const unsigned char* __restrict text = (const unsigned char*)node + 12;
-        unsigned hashValue = FUN_0090F100(text, flags & 0x7fffffff, 0x1505);
-        unsigned mask = hash->mask;
-        int index = FUN_00918960(input, mask & hashValue);
-        if (index >= 0) {
-            out->owner = this;
-            out->index = index;
-            return out;
-        }
-    }
-    out->owner = 0;
-    out->index = 0;
-    return out;
-}

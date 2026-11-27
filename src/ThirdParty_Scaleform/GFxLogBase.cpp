@@ -7,6 +7,7 @@
 // compiler-made scalar deleting destructor; they are emitted here by explicit instantiation. The deleting destructors
 // of the shared-state, stream and environment instantiations are the same function body.
 #include "gfx/GFxLog.h"
+#include "gfx/GFxCharacter.h"
 
 class GASFnCall;
 class GFxLoadProcess;
@@ -63,4 +64,14 @@ template void GFxLogBase<GASEnvironment>::LogAction(const char*, ...) const;
 template void GFxLogBase<GFxStream>::LogParseShape(const char*, ...) const;
 
 // FUNCTION: 0x00965C70 GFxLogBase<GASEnvironment>::`scalar deleting destructor'
+
+// FUNCTION: 0x00966E50 GFxLogBase<GFxCharacter>::LogError
+template void GFxLogBase<GFxCharacter>::LogError(const char*, ...) const;
+
+// FUNCTION: 0x00966E90 GFxLogBase<GFxCharacter>::LogWarning
+template void GFxLogBase<GFxCharacter>::LogWarning(const char*, ...) const;
+
+// FUNCTION: 0x00966ED0 GFxLogBase<GFxCharacter>::LogScriptError
+template void GFxLogBase<GFxCharacter>::LogScriptError(const char*, ...) const;
+
 // FUNCTION: 0x0097B760 GFxLogBase<GFxCharacter>::`scalar deleting destructor'

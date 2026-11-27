@@ -138,10 +138,6 @@ void Object::FUN_0097B5D0(Arg* arg) {
 // FUNCTION: 0x0097BA10
 int GFxASCharacter::FUN_0097BA10() { int* p = vf40(); p += 0x275; return *p; }
 
-// From src/ThirdParty_Scaleform/0x0097BB90_FUN_0097BB90.cpp
-// FUNCTION: 0x0097BB90
-CopyTarget::CopyTarget(const CopyTarget& other) : a(other.a), b(other.b), c(other.c), d(other.d), e(other.e), f(other.f), g(other.g), h(other.h), i(other.i), j(other.j), k(other.k) {}
-
 // From src/ThirdParty_Scaleform/0x0097BEB0_FUN_0097BEB0.cpp
 // FUNCTION: 0x0097BEB0
 void GFxGenericCharacter::vfunction25(int param)

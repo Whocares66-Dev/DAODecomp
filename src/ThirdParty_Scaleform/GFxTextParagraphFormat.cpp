@@ -12,6 +12,14 @@ void ConstructGFxTextParagraphFormat(void* storage)
 // FUNCTION: 0x00920570 GFxTextParagraphFormat::GFxTextParagraphFormat
 // FUNCTION: 0x009205B0 GFxTextParagraphFormat::~GFxTextParagraphFormat
 
+// FUNCTION: 0x00984EA0 GFxTextParagraphFormat::SetTabStopsNum
+void (GFxTextParagraphFormat::*EmitSetTabStopsNum)(UInt) = &GFxTextParagraphFormat::SetTabStopsNum;
+
+// FUNCTION: 0x00984EC0 GFxTextParagraphFormat::operator==
+bool (GFxTextParagraphFormat::*EmitCompareParagraphFormat)(const GFxTextParagraphFormat&) const = &GFxTextParagraphFormat::operator==;
+
+// FUNCTION: 0x00985CC0 GFxTextParagraphFormat::GFxTextParagraphFormat
+
 // FUNCTION: 0x009A02D0
 const unsigned* GFxTextParagraphFormat::GetTabStops(unsigned* count) const
 {

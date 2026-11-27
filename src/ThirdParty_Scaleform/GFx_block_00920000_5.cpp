@@ -45,44 +45,6 @@ void* GFxEditTextCharacter::TextDocumentListener::vfunction10(TextDocument* docu
     return document;
 }
 
-// From src/ThirdParty_Scaleform/0x00920B20_GASTextFieldProto_setTextFormat.cpp
-// FUNCTION: 0x00920B20
-void GASTextFieldProto::setTextFormat(Args* args) {
- if (args->object && args->object->vtable->getType(args->object) == 4) {
-  Interface* field = args->object ? (Interface*)((char*)args->object - 0x6c) : 0;
-  if (!field->unkCC || !*field->unkCC) {
-   if (args->count == 1) {
-    FormatObject* fmt = args->FUN_00983430(0)->FUN_00983120(args->env);
-    if (fmt && fmt->type.vtable->getType(&fmt->type) == 0x1e) {
-     field->text->FUN_00990DC0(&fmt->format, 0, -1);
-     field->text->FUN_00990DF0((GFxTextParagraphFormat*)((char*)fmt + 0x5c), 0, -1);
-     FUN_0091FE10(field);
-    }
-   } else if (args->count == 2) {
-    FormatObject* fmt = args->FUN_00983430(1)->FUN_00983120(args->env);
-    if (fmt && fmt->type.vtable->getType(&fmt->type) == 0x1e) {
-     FUN_00990DC0_Object* text = field->text;
-     text->FUN_00990DC0(&fmt->format, (void*)(unsigned)args->FUN_00983430(0)->FUN_00983A20(args->env), -1);
-     text = field->text;
-     text->FUN_00990DF0((GFxTextParagraphFormat*)((char*)fmt + 0x5c), (unsigned)args->FUN_00983430(0)->FUN_00983A20(args->env), -1);
-     FUN_0091FE10(field);
-    }
-   } else if (args->count >= 3) {
-    FormatObject* fmt = args->FUN_00983430(2)->FUN_00983120(args->env);
-    if (fmt && fmt->type.vtable->getType(&fmt->type) == 0x1e) {
-     unsigned first = (unsigned)args->FUN_00983430(0)->FUN_00983A20(args->env);
-     unsigned last = (unsigned)args->FUN_00983430(1)->FUN_00983A20(args->env);
-     if (first <= last) {
-      field->text->FUN_00990DC0(&fmt->format, (void*)first, last);
-      field->text->FUN_00990DF0((GFxTextParagraphFormat*)((char*)fmt + 0x5c), first, last);
-      FUN_0091FE10(field);
-     }
-    }
-   }
-  }
- }
-}
-
 // From src/ThirdParty_Scaleform/0x00922D40_FUN_00922D40.cpp
 // FUNCTION: 0x00922D40
 void Data::FUN_00922D40(Source* src)

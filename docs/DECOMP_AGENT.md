@@ -56,11 +56,36 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      2. Match all branches, loops, and calls in the exact same order.
      3. Fix the **first** differing offset (`first at +0x...`); ignore later `!` reference diffs until instructions align.
      4. Always build on your best version (`scratch/0x<ADDR>/best.cpp` is auto-saved on improvement). Revert regressions immediately.
-   - **Key VC8 Idioms (proven across 22,200+ matched functions)**:
+   - **Key VC8 Idioms (proven across 22,300+ matched functions)**:
      - **Strings**: Pass string literals directly to `const ECBase::ECString&` (`f(L"foo")`). When the original uses a literal in two places (e.g. hash + register), use a `__forceinline` helper taking `const ECBase::ECString&`. Keep a temporary's creation and its consumer in one full expression when the original destroys the temporary after the consuming call.
-     - **Out-of-line library/template calls**: Use explicit specializations (`template<> void std::vector<T>::push_back(const T&);` or `template<> T& ECBase::ECDynArray<T>::operator[](unsigned int);`) instead of stand-in wrappers.
-     - **Custom calling conventions / callee-register preservation**: NOT `/GL` — VC8 does intra-TU custom calling conventions when a callee's body is defined earlier in the same `.cpp` file. Define the partner function above its caller in `candidate.cpp` (or file `SAMEUNIT: <partner_addr>` if the partner is already in another TU).
-     - **Register / slot tweaks**: Adjust local variable declaration order, statement order, splitting/combining temporaries, `__forceinline` helpers, or `const T&` bindings (see `docs/compiler_tips.md`).
+     - **Out-of-line library/template calls**: Use explicit specializations (`template<> void std::vector<T>::push_back(const T&);` or `template<> T& ECBase::ECDynArray<T>::operator[](unsigned int);`) instead of stand-in wrappers. If the caller ALSO relies on the optimizer seeing the body (not treating an out-param/iterator as escaped), use `template<> inline __declspec(noinline) ... { /* real body */ }`.
+     - **Custom calling conventions / callee-register preservation**: NOT `/GL` — VC8 does intra-TU custom calling conventions when a callee's body is defined earlier in the same `.cpp` file. Define the partner function above its caller in `candidate.cpp` (or test inside the class's consolidated `.cpp` TU, or file `SAMEUNIT: <partner_addr>` if the partner is already in another TU).
+
+   - **Bag of Tricks for Closing Score 1–20 Gaps** (when size & references match and only 1–20 bytes of registers, stack slots, SIB, SSE, or instruction order differ — work through these systematically, 1 change per check, reverting regressions):
+     1. **Commutative operand & SIB swaps (`[ecx+eax]` vs `[eax+ecx]`, `xmm0`/`xmm1`, `fld` order, `cmp a, b` vs `cmp b, a`)**:
+        - Swap operands in `a + b`, `a * b`, `a == b`, `a != b`.
+        - For SSE/x87 accumulators (`F32vec4` / `Vector4f` / `float`), switch between `acc = acc + term` and compound `acc += term` (compound `+=` keeps `acc` in `xmm0`, e.g. `0x0073E7F0`).
+        - For `js` vs `jl` / `jge` vs `jns` loop guards: test `i < count` vs `count > 0`, signed vs unsigned index, and `int n = count - 1; for (int i = n; i >= 0; --i)` vs `for (int i = count - 1; i >= 0; --i)`.
+     2. **Single-register swaps (`eax`/`edx`, `esi`/`edi`, `ebx`/`ebp`, `ecx`/`edx`)**:
+        - Reorder local variable declarations OR first uses (VC8 assigns GPRs in first-def/use order).
+        - Bind a member/iterator read through a `const T&` local (`const T& v = it->second; use(v);` flips `esi`/`edi` vs `use(it->second);`, e.g. `0x008052C0`, `0x0080F650`).
+        - Add `__restrict` to a single pointer parameter or local pointer (pulls pointer loads ahead of `fld`/calls and breaks aliasing, e.g. `0x008052C0`, `0x00543910`).
+        - Wrap a sub-expression, lookup, or branch body in a tiny `__forceinline` helper (creates a fresh value-numbering boundary in VC8's register allocator — cracked `0x0074D8C0`, `0x008435F0`, `0x0051B8D0`, `0x006A7F30`).
+        - Split vs combine a chain (`T* p = Get(); p->Foo(x);` vs `Get()->Foo(x);`) or split/merge early returns (`if (!a) return; if (!b) return;` vs `if (!a || !b) return;`, e.g. `0x00958CE0`, `0x0068D8F0`).
+        - Widen/narrow a local or key (`int` vs `unsigned` vs `short`/`unsigned char`, e.g. `0x006A7F30`).
+        - Check whether a callee is `static __stdcall` in the header when the exe reloads `ecx` (`this`) before calling it — making it non-static `__thiscall` fixes both `ecx` and register pressure (e.g. `0x00760DC0`).
+     3. **Stack-slot swaps (`esp+N` vs `esp+M`, e.g. `sc=2..10`)**:
+        - Enclose short-lived locals inside `{ ... }` blocks so VC8 shares/reuses the exact slot for a later local of the same size/alignment.
+        - Separate declaration from assignment (`FindResult r; r = map.Find(k);` vs `FindResult r = map.Find(k);` — eliminates a stack spill and reads straight from `eax`, e.g. `0x005C3A80`).
+        - Reorder two independent local declarations (especially `ECString`, `BlockRef`, or `__declspec(align(16))` vectors) — VC8 lays out stack slots strictly by lexical declaration/first-touch order.
+        - Pass a 16-byte vector/struct by value vs `const T&` to a `__forceinline` helper, or test explicit `T tmp = ...;` copy vs in-place construction.
+     4. **Instruction ordering around calls, loops, and x87/SSE**:
+        - Hoist or sink a single expression across a call/branch (e.g. compute `abs(offset)` once before the branch, `0x00684DD0`; read a flag/count before a call or `_ReadWriteBarrier()`, `0x0071E300`).
+        - Check `ECDynArray::InlineSize()` vs `size()`, and whether `Data()` / `operator[]` vs pointer arithmetic (`begin + i`) matches the loop's induction variable.
+        - Use `_ReadWriteBarrier()` ONLY as a last-resort surgical lever when one load/store or spill order resists all natural C++ shapes (and test removing it if a cleaner shape works).
+     5. **Same-TU / declaration-count check**:
+        - If a `sc=1..8` diff is ONLY a lone register swap after a call to a method in the same class, check whether defining that callee above your function (from the class's `.cpp` TU) makes VC8 preserve that register (`SAMEUNIT`).
+        - If a `sc=1..4` diff is ONLY a local 2-instruction reorder of two independent loads, remember VC8's declaration-count sensitivity (`docs/compiler_tips.md`): try testing your candidate inside the class's real consolidated `.cpp` TU before giving up!
 
 4. **Header Edits (when needed for your own class)**:
    - Add missing exe-proven fields at exact offsets or missing methods with `// 0x<ADDR>` comments ONLY in your function's own class header.

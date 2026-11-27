@@ -22,5 +22,11 @@ template void GASPagedStack<GASValue>::Pop2();
 // FUNCTION: 0x00938630 GASPagedStack<GASValue>::Pop3
 template void GASPagedStack<GASValue>::Pop3();
 
+// FUNCTION: 0x0096B4F0 GASPagedStack<GPtr<GASFunctionObject> >::GASPagedStack
+template GASPagedStack<GPtr<GASFunctionObject>, 32>::GASPagedStack();
+
 // FUNCTION: 0x0096BC60 GASPagedStack<GASValue>::~GASPagedStack
 template GASPagedStack<GASValue, 32>::~GASPagedStack();
+
+// FUNCTION: 0x00981420 GASPagedStack<GPtr<GASFunctionObject> >::PushPage
+template void GASPagedStack<GPtr<GASFunctionObject>, 32>::PushPage();

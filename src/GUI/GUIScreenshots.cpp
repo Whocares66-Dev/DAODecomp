@@ -270,6 +270,20 @@ Messages::ClassInfo* GUI::GUIScreenshots::GetClassInfo()
     return StaticClassInfo();
 }
 
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// FUNCTION: 0x00721730
+int GUI::GUIScreenshots::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+        }
+        GUIScreenshots::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
 // FUNCTION: 0x00721A20
 GUI::GUIScreenshots::GUIScreenshots(const GUIScreenshots& other)
     : GUIScene(other), listA(other.listA), listB(other.listB),

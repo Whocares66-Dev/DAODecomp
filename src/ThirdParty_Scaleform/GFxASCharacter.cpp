@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxCharacter.h"
+#include "gfx/GFxAction.h"
 
 #pragma inline_depth(0)
 bool EmitSetScriptMemberRaw(GFxASCharacter& character, GASStringContext* context, const GASString& name, const GASValue& value, const GASPropFlags& flags)
@@ -104,6 +105,8 @@ GFxASCharacter::GeomDataType& GFxASCharacter::GetGeomData(GeomDataType& geomData
     return geomData;
 }
 
+// FUNCTION: 0x0097BB90 GFxASCharacter::GeomDataType::operator=
+
 // FUNCTION: 0x0097BD60
 bool GFxASCharacter::InstanceOf(GASEnvironment* penv, const GASObject* prototype, bool inclInterfaces) const
 {
@@ -113,6 +116,14 @@ bool GFxASCharacter::InstanceOf(GASEnvironment* penv, const GASObject* prototype
         return object->InstanceOf(penv, prototype, inclInterfaces);
     }
     return false;
+}
+
+// FUNCTION: 0x0097C010 find_index_core
+typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container EventHandlersContainer;
+
+ptrdiff_t EmitFindIndexCore(const EventHandlersContainer& c, const GFxEventId& key, size_t hash_value)
+{
+    return c.get_alt(key) != 0 ? 1 : 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0097C2A0_FUN_0097C2A0.cpp
@@ -127,3 +138,46 @@ void GFxASCharacter::SetAcceptAnimMoves(bool accept)
     SetAcceptAnimMovesFlag(accept);
     SetDirtyFlag();
 }
+
+// FUNCTION: 0x0097DF50
+const GASString& GFxASCharacter::GetName() const
+{
+    const GFxCharacterHandle* handle = const_cast<GFxASCharacter*>(this)->GetCharacterHandle();
+    return handle ? handle->GetName() : GFxCharacter::GetName();
+}
+
+inline GASFnCall::~GASFnCall() {}
+
+// FUNCTION: 0x0097E7F0
+bool GFxASCharacter::ExecuteCFunction(const GASCFunctionPtr function, const GASValueArray& params)
+{
+    if (function)
+    {
+        GASValue result;
+        GASEnvironment* penv = GetASEnvironment();
+        int nArgs = (int)params.size();
+        if (nArgs > 0)
+        {
+            for (int i = nArgs - 1; i >= 0; --i)
+                penv->Push(params[i]);
+        }
+        function(GASFnCall(&result, this, penv, nArgs, penv->GetTopIndex()));
+        if (nArgs > 0)
+        {
+            penv->Drop(nArgs);
+        }
+        return true;
+    }
+    return false;
+}
+
+typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor> EventHandlersHash;
+
+// FUNCTION: 0x0097ECC0 std::ghashset_entry<GFxEventId>::ghashset_entry
+
+// FUNCTION: 0x0097F2A0 std::ghash_set<GFxEventId>::clear
+
+// FUNCTION: 0x0097F3F0 std::ghash_set<GFxEventId>::set_raw_capacity
+
+// FUNCTION: 0x0097F5A0 std::ghash_set::add
+template void EventHandlersHash::container::add<GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::node_ref>(const GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::node_ref&, size_t);

@@ -1,5 +1,12 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ExportValue.h"
+#include "GraphicsStructures/RemoteMaterial.h"
+
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 
 // the exe calls the list's push_back out of line (0x0054B3E0)
 namespace std
@@ -8,14 +15,222 @@ template <>
 void list<GraphicsStructures::ObjectNodeBlueprint*>::push_back(GraphicsStructures::ObjectNodeBlueprint* const& value);
 }
 
-// From src/Rendering/0x00567E90_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp
+// FUNCTION: 0x00565F10
+Multithreading::SynchSafePointer<GraphicsStructures::Mesh>*
+GraphicsStructures::ObjectBlueprint::GetMesh(unsigned index)
+{
+    if (index < meshes.Count())
+        return meshes.GetOrDefault(index);
+    const unsigned count = meshes.Count();
+    if (count != 0) {
+        if (!(0U < count))
+            _invalid_parameter_noinfo();
+        return meshes.RawFirst();
+    }
+    return &ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> >::s_default;
+}
+
+static __forceinline const ECBase::ECString& GetMeshName(
+    ECBase::ECDynArray<ECBase::ECString>& names, unsigned index)
+{
+    ECBase::ECString* const volatile& first = names.RawFirstRef();
+    const ECBase::ECString* start = first;
+    unsigned count = start ? names.RawLast() - start : 0;
+    if (index < count) {
+        const ECBase::ECString* name = first + index;
+        _ReadWriteBarrier();
+        return *name;
+    }
+    _ReadWriteBarrier();
+    return names.s_default;
+}
+
+// FUNCTION: 0x00565F70
+void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int* total, int* other) {
+    __assume(this != 0);
+    int* bytes = total;
+    *bytes = 0;
+    *other = 0;
+    *bytes += GetListByteSize() + sizeof(ObjectBlueprint);
+    *bytes += name.size() * sizeof(wchar_t);
+    for (unsigned i = 0; ; ++i) {
+        ECBase::ECString* const volatile& first = meshNames.RawFirstRef();
+        const ECBase::ECString* start = first;
+        unsigned count = start ? meshNames.RawLast() - start : 0;
+        if (i >= count)
+            break;
+        *bytes += GetMeshName(meshNames, i).size() * sizeof(wchar_t);
+    }
+    *bytes += faceFxActorName.size() * sizeof(wchar_t);
+    int rootBytes, rootOther;
+    rootNodeBlueprint->GetMemoryFootprint(&rootBytes, &rootOther);
+    *bytes += rootBytes;
+    *other += rootOther;
+}
+
+// FUNCTION: 0x00566410
+bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object* object, char** placement)
+{
+    if (meshes.size() > 0) {
+        if (meshes[0].target) (void)meshes[0];
+        if (meshes[0].target) (void)meshes[0];
+    }
+    ObjectNode* objectRoot = object->rootNode;
+    int* reader = reinterpret_cast<int*>(readerWord);
+    ObjectNodeBlueprint* root = rootNodeBlueprint;
+    bool result = root->UpdateNodeTree(objectRoot, placement, object, this, reader);
+
+    float f1 = boxMin.w != 0.0f ? 1.0f / boxMin.w : 1.0f;
+    Math::Vector4f v;
+    v.x = boxMin.x * f1;
+    v.y = boxMin.y * f1;
+    v.z = boxMin.z * f1;
+    __m128* lo = &object->boundsMin.v;
+    _mm_store_ps((float*)lo, _mm_min_ps(*lo, _mm_load_ps(&v.x)));
+
+    float f2 = boxMax.w != 0.0f ? 1.0f / boxMax.w : 1.0f;
+    Math::Vector4f u;
+    u.x = boxMax.x * f2;
+    u.y = boxMax.y * f2;
+    u.z = boxMax.z * f2;
+    __m128* hi = &object->boundsMax.v;
+    *hi = _mm_max_ps(*hi, *(__m128*)&u);
+    return result;
+}
+
+static __forceinline GraphicsStructures::ExportValue& GetExportValueAt(GraphicsStructures::Object* object, unsigned int idx)
+{
+    if (idx < object->exportValues.InlineSize())
+        return object->exportValues.RawFirst()[idx];
+    return GraphicsStructures::Object::s_nullExportValue;
+}
+
+// FUNCTION: 0x005665B0
+void GraphicsStructures::ObjectBlueprint::BuildExportValues(Object* object)
+{
+    unsigned int count = exports.size();
+    bool unused = false;
+    for (unsigned int i = 0; i < count; ++i) {
+        ModelExport& exp = exports[i];
+        unsigned int exportCount = object->exportValues.size();
+        if (exp.valueIndex < exportCount) {
+            ExportValue* val = &GetExportValueAt(object, exp.valueIndex);
+            switch (exp.controllerType) {
+            case 0: {
+                void* p = object->GetRemoteMaterialField(exp.variableType, &unused);
+                if (p != 0) {
+                    val->Init2(p, const_cast<wchar_t*>(exp.name.c_str()));
+                    val->valueType = 1;
+                }
+                break;
+            }
+            case 2: {
+                float* p = (float*)object->GetRemoteMaterialField(exp.variableType, &unused);
+                if (p != 0) {
+                    val->Init2(p, const_cast<wchar_t*>(exp.name.c_str()));
+                    val->valueType = 2;
+                }
+                break;
+            }
+            case 3: {
+                float* p = (float*)object->GetRemoteMaterialField(exp.variableType, &unused);
+                if (p != 0) {
+                    val->InitScalar2(p, const_cast<wchar_t*>(exp.name.c_str()));
+                    val->valueType = 0;
+                }
+                break;
+            }
+            case 9: {
+                int* p = (int*)object->GetRemoteMaterialField(exp.variableType, &unused);
+                if (p != 0) {
+                    val->Init(p, const_cast<wchar_t*>(exp.name.c_str()));
+                    val->valueType = 3;
+                }
+                break;
+            }
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00567BE0
+GraphicsStructures::ObjectNodeBlueprint* GraphicsStructures::ObjectBlueprint::FindNodeByName(
+    const ECBase::ECString& name)
+{
+    Core::ListQueue<ObjectNodeBlueprint*> queue(0);
+    ObjectNodeBlueprint* node = rootNodeBlueprint;
+    while (node) {
+        if (*node->GetAddress_0xC0() == name)
+            return node;
+        ECBase::ECDynArray<ObjectNodeBlueprint*>& children = node->children;
+        for (ObjectNodeBlueprint** it = children.Begin(); it != children.End(); ++it)
+            queue.push_back(*it);
+        node = queue.PopFront();
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00567E90
 GraphicsStructures::ObjectBlueprint::~ObjectBlueprint()
 {
     delete rootNodeBlueprint;
 }
 
-// From src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp
+namespace GraphicsStructures {
+struct ExportCopySourceLess {
+    bool operator()(const GraphicsStructures::Object::ExportCopy& lhs,
+        const GraphicsStructures::Object::ExportCopy& rhs) const
+    {
+        return lhs.source < rhs.source;
+    }
+};
+}
+
+static __forceinline Math::Vector4f NormalizedW(const Math::Vector4f& value)
+{
+    Math::Vector4f copy(value);
+    copy.NormalizeW();
+    return copy;
+}
+
+template<> void std::vector<GraphicsStructures::ExportValue>::resize(unsigned count);
+
+// FUNCTION: 0x00567F80
+GraphicsStructures::Object* GraphicsStructures::ObjectBlueprint::InstantiateAsCrust(
+    const ECBase::ECString& objectName, Object* crustTarget, unsigned a, unsigned b, unsigned c)
+{
+    ECBase::ECString copy(objectName);
+    if (copy.size() == 0) {
+        ++instanceCount;
+        copy = name;
+        unsigned index = (unsigned)copy.find_first_of(L".", 0);
+        if (index != ECBase::ECString::npos)
+            copy = copy.CheckedSubstring(0, index);
+        if (instanceCount > 1)
+            copy = copy + static_cast<long>(instanceCount);
+    }
+    Object* object = new Object(copy, a, b, c, false);
+    object->blueprint = Multithreading::SynchSafePointer<ObjectBlueprint>(this);
+    object->isCrustEffect = true;
+    if (hasRemoteMaterial) {
+        object->remoteMaterial = new RemoteMaterial(object, remoteMaterialDecal, remoteMaterialTint,
+            remoteMaterialFresnelFalloff, remoteMaterialInvertFresnel, remoteMaterialAlpha);
+    }
+    unsigned treeSize = rootNodeBlueprint->GetTreeSize(reinterpret_cast<int>(crustTarget));
+    char* cursor = static_cast<char*>(::operator new(treeSize));
+    object->exportValues.resize(exportValueCount);
+    unsigned count = 0;
+    object->rootNode = rootNodeBlueprint->Instantiate(&cursor, &count, object, crustTarget,
+        this, reinterpret_cast<int*>(readerWord));
+    object->boundsMin.v = NormalizedW(boxMin).v;
+    object->boundsMax.v = NormalizedW(boxMax).v;
+    ExportCopySourceLess sourceLess;
+    object->exportCopies.Sort(sourceLess);
+    object->rootNode->AttachToObject();
+    BuildExportValues(object);
+    return object;
+}
+
 // FUNCTION: 0x00568A30
 GraphicsStructures::ObjectBlueprint::ObjectBlueprint()
     : meshNames(0)
@@ -39,22 +254,4 @@ GraphicsStructures::ObjectBlueprint::ObjectBlueprint()
     , unk100(0.0f)
     , unk104(0)
 {
-}
-
-// From src/Rendering/0x00567BE0_GraphicsStructures_ObjectBlueprint_FindNodeByName.cpp
-// FUNCTION: 0x00567BE0
-GraphicsStructures::ObjectNodeBlueprint* GraphicsStructures::ObjectBlueprint::FindNodeByName(
-    const ECBase::ECString& name)
-{
-    Core::ListQueue<ObjectNodeBlueprint*> queue(0);
-    ObjectNodeBlueprint* node = rootNodeBlueprint;
-    while (node) {
-        if (*node->GetAddress_0xC0() == name)
-            return node;
-        ECBase::ECDynArray<ObjectNodeBlueprint*>& children = node->children;
-        for (ObjectNodeBlueprint** it = children.Begin(); it != children.End(); ++it)
-            queue.push_back(*it);
-        node = queue.PopFront();
-    }
-    return 0;
 }

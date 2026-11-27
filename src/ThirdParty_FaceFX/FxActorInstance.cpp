@@ -8,6 +8,7 @@ namespace Face {
 extern FxClass* DAT_00C4BD50;
 extern FxClass* DAT_00C4BDA4;
 FxClass* FUN_00A12DC0();
+
 FxObject* Stub_ReturnZero();
 
 static __forceinline bool EqualNames(FxName& name, const FxName& other) {
@@ -133,12 +134,50 @@ int FUN_00A0B7E0(unsigned int param_1)
     return result;
 }
 
+// FUNCTION: 0x00A0B820
+FxActorInstancePlaybackState::FxActorInstancePlaybackState()
+{
+    startTime = -2147483648.0;
+    anim = 0;
+    started = false;
+    position = -2147483648.0f;
+    ignoreNegativeTime = false;
+    startOffset = -2147483648.0f;
+    state = 2;
+}
+
 // FUNCTION: 0x00A0B8A0
 FxClass* FUN_00A0B8A0()
 {
     return new FxClass("FxActorInstance", 0,
                        DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()),
                        sizeof(FxActorInstance), Stub_ReturnZero);
+}
+
+// FUNCTION: 0x00A0B930
+FxActorInstancePlaybackState::~FxActorInstancePlaybackState()
+{
+}
+
+// FUNCTION: 0x00A0B990
+void FxActorInstance::StopAnim()
+{
+    playback.group = FxName::NullName;
+    playback.animation = FxName::NullName;
+    playback.startTime = -2147483648.0;
+    playback.position = -2147483648.0f;
+    playback.anim = 0;
+    playback.started = false;
+    playback.startOffset = -2147483648.0f;
+    playback.ignoreNegativeTime = false;
+    playback.state = 2;
+}
+
+// FUNCTION: 0x00A0BFC0
+FxActorInstance::~FxActorInstance()
+{
+    if (actor)
+        actor->FUN_00A0AC30(this);
 }
 
 // FUNCTION: 0x00A0C060
@@ -161,26 +200,78 @@ void FxActorInstance::vf04()
 
 // FUNCTION: 0x00A0C0A0
 bool FxActorInstance::PlayAnim(const FxName& animation, const FxName& group, bool flag) {
-    animGroupName = FxName::NullName;
-    name14 = FxName::NullName;
+    playback.group = FxName::NullName;
+    playback.animation = FxName::NullName;
     FxActor* a = actor;
-    startTime = -2147483648.0;
-    position = -2147483648.0f;
-    anim = 0;
-    started = 0;
-    startOffset = -2147483648.0f;
-    ignoreNegativeTime = 0;
-    state = 2;
-    anim = FindAnim(a, animation, group);
-    if (anim) {
-        animGroupName = group;
-        name14 = animation;
-        ignoreNegativeTime = flag;
-        state = 1;
+    playback.startTime = -2147483648.0;
+    playback.position = -2147483648.0f;
+    playback.anim = 0;
+    playback.started = 0;
+    playback.startOffset = -2147483648.0f;
+    playback.ignoreNegativeTime = 0;
+    playback.state = 2;
+    playback.anim = FindAnim(a, animation, group);
+    if (playback.anim) {
+        playback.group = group;
+        playback.animation = animation;
+        playback.ignoreNegativeTime = flag;
+        playback.state = 1;
         return true;
     }
     return false;
 }
+// FUNCTION: 0x00A0C5C0 OC3Ent::Face::FxActorInstance::`scalar deleting destructor'
+
+// FUNCTION: 0x00A0C5E0
+void FxActorInstance::SetActor(void* value)
+{
+    FxActor* target = static_cast<FxActor*>(value);
+    bool same = false;
+    if (actor && target && actor == target)
+        same = true;
+    if (actor) {
+        if (!same)
+            actor->FUN_00A0AC30(this);
+        FxChannelNodeState* old = static_cast<FxChannelNodeState* volatile&>(channels.data);
+        static_cast<FxChannelNodeState* volatile&>(channels.data) = 0;
+        unsigned capacity = static_cast<volatile unsigned&>(channels.capacity);
+        static_cast<volatile unsigned&>(channels.capacity) = 0;
+        static_cast<volatile unsigned&>(channels.count) = 0;
+        FxFree(old, capacity * sizeof(*old));
+        actor = 0;
+    }
+    actor = target;
+    if (target) {
+        if (!same)
+            target->FUN_00A0ABB0(this);
+        unsigned count = actor->compiled.nodes.count;
+        channels.Reserve(count);
+        for (; count > 0; --count) {
+            FxChannelNodeState state;
+            state.startValue = 0.0f;
+            state.fromValue = 0.0f;
+            state.toValue = 0.0f;
+            state.mode = 3;
+            state.nextValue = 0.0f;
+            state.nextMode = 6;
+            state.currentValue = 0.0f;
+            state.started = false;
+            state.rate = 0.0f;
+            state.nextRate = 0.0f;
+            state.startTime = -2147483648.0f;
+            state.outputValue = 0.0f;
+            channels.PushBack(state);
+        }
+    }
+}
+
+// FUNCTION: 0x00A0C6C0
+FxActorInstance::FxActorInstance(void* target)
+    : actor(0), unk0C(false), unk0D(false), unk44(false)
+{
+    SetActor(target);
+}
+
 
 }
 }

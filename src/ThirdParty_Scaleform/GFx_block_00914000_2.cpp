@@ -193,27 +193,6 @@ int StreamState::FUN_00916CD0(Byte* out, int size) {
     return ReadChunks(size);
 }
 
-// From src/ThirdParty_Scaleform/0x009171E0_FUN_009171E0.cpp
-// FUNCTION: 0x009171E0
-unsigned* __fastcall FUN_009171E0(unsigned* p)
-{
-    p[2] = 0;
-    p[0] = 0;
-    p[1] = 0;
-    return p;
-}
-
-// From src/ThirdParty_Scaleform/0x00917380_FUN_00917380.cpp
-// FUNCTION: 0x00917380
-void FUN_00917380_owner::FUN_00917380(const void* src, unsigned int size) {
-    void* dst = Alloc(size);
-    data = dst;
-    if (dst) {
-        this->size = size;
-        memcpy(dst, src, size);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009174D0_FUN_009174D0.cpp
 // FUNCTION: 0x009174D0
 void ResourcePair::FUN_009174D0(const Source& other)
@@ -284,10 +263,4 @@ PositionInfo* PositionInfo::FUN_009175B0(volatile ResourceId id, volatile unsign
     }
     ref = 0;
     return this;
-}
-
-// From src/ThirdParty_Scaleform/0x00917C60_FUN_00917C60.cpp
-// FUNCTION: 0x00917C60
-void __fastcall FUN_00917C60(Owner* self) {
-    self->value->flag = 1;
 }

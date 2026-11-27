@@ -141,17 +141,6 @@ next:
  }
 }
 
-// From src/ThirdParty_Scaleform/0x009724B0_FUN_009724B0.cpp
-// FUNCTION: 0x009724B0
-GFxButtonCharacterDef* GFxButtonCharacterDef::vfunction1(unsigned char flags)
-{
-    this->GFxButtonCharacterDef::~GFxButtonCharacterDef();
-    if (flags & 1) {
-        GMemory::Free(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x00972910_FUN_00972910.cpp
 // FUNCTION: 0x00972910
 void __fastcall FUN_00972910(Holder* self)
@@ -213,46 +202,4 @@ void __fastcall FUN_00973950(Table** self, void*, const Key* key) {
  } else t->entries[prev].next=e->next;
  e->next=-2;
  --(*self)->count;
-}
-
-// From src/ThirdParty_Scaleform/0x00973E40_FUN_00973E40.cpp
-// FUNCTION: 0x00973E40
-FUN_00973DE0_Type::FUN_00973DE0_Type(int first, int count, int value, Receiver* source, void* arg) {
- int minusOne = -1;
- unk1C=0;
-    unk24=0;
-    unk28=0;
-    unk2C=0;
- unk18=minusOne;
-    unk20=minusOne;
-    unk3C=0;
-    unk14=0;
-    unk10=0;
- unk40=0;
-    unk44=0;
-    unk48=0;
-    unk4C=0;
-    unk50=0;
-    _ReadWriteBarrier();
-    unk54=0;
-    unk58=0;
- Receiver temp;
- Receiver* p=source->FUN_009DC4A0(&temp,arg,(void*)minusOne);
- unk0C=p->unk00;
-    unk10=p->unk04;
-    unk14=p->unk08;
-    unk18=p->unk0C;
-    unk1C=p->unk10;
-    unk20=p->unk14;
-    unk24=p->unk18;
-    unk28=p->unk1C;
-    unk2C=p->unk20;
-    unk30=p->unk24;
-    unk34=p->unk28;
-    unk38=p->unk2C;
-    unk3C=p->unk30;
- unk00=first;
-    unk04=first+count*8;
-    unk08=value;
- FUN_009B0550();
 }

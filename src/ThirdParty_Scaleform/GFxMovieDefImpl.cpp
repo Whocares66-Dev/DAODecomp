@@ -106,6 +106,7 @@ void GFxMovieDataDef::LoadTaskData::OnMovieDataDefRelease()
     LoadingCanceled = true;
 }
 
+// FUNCTION: 0x00917260
 void GFxMovieDataDef::LoadTaskData::UpdateLoadState(UInt loadingFrameArg, MovieLoadState loadStateArg)
 {
 #ifndef GFC_NO_THREADSUPPORT
@@ -119,6 +120,7 @@ void GFxMovieDataDef::LoadTaskData::UpdateLoadState(UInt loadingFrameArg, MovieL
 #endif
 }
 
+// FUNCTION: 0x009172A0
 void GFxMovieDataDef::LoadTaskData::NotifyFrameUpdated()
 {
 #ifndef GFC_NO_THREADSUPPORT
@@ -155,6 +157,7 @@ void GFxMovieDataDef::LoadTaskData::WaitForFrame(UInt frameArg)
 #endif
 }
 
+// FUNCTION: 0x00917380
 void GFxMovieDataDef::LoadTaskData::SetMetadata(UByte *dataArg, UInt sizeArg)
 {
 
@@ -245,6 +248,7 @@ const GFxTimelineDef::Frame GFxMovieDataDef::LoadTaskData::GetPlaylist(int frame
     return Playlist[frameNumberArg];
 }
 
+// FUNCTION: 0x00917850
 bool GFxMovieDataDef::LoadTaskData::GetInitActions(Frame* frameArg, int frameNumberArg) const
 {
     GLock::Locker lockVar(&PlaylistLock);
@@ -278,6 +282,7 @@ void GFxMovieDefImpl::BindTaskData::OnMovieDefRelease()
     pDataDef->pData->NotifyFrameUpdated();
 }
 
+// FUNCTION: 0x00917DA0
 GFxMovieDefImpl* GFxMovieDefImpl::BindTaskData::GetImportSourceMovie(UInt importIndexArg)
 {
 
@@ -933,14 +938,6 @@ GFxFontResource* GFxMovieDefImpl::GetFontResource(const char* fontName, UInt sty
     return 0;
 }
 
-void GFxMovieDataDef::LoadTaskData::ExportResource(const GFxString& symbolArg, GFxResourceId ridArg, const GFxResourceHandle &hresArg)
-{
-    ResourceLocker lockVar(this);
-
-    Exports.set_CaseInsensitive(symbolArg, hresArg);
-    InvExports.set(ridArg, symbolArg);
-}
-
 // FUNCTION: 0x0091C750
 void GFxMovieDataDef::LoadTaskData::InitImageFileMovieDef(
 UInt fileLengthArg, GFxImageResource *imageResourceArg, bool bilinearArg)
@@ -1001,6 +998,15 @@ void GFxMovieDataDef::LoadTaskData::AddFrameName(const char* nameArg, GFxLog *lo
     GFxString nVar = nameArg;
     GLock::Locker lockVar(&PlaylistLock);
     NamedFrames.set_CaseInsensitive(nVar, LoadingFrame);
+}
+
+// FUNCTION: 0x0091D640
+void GFxMovieDataDef::LoadTaskData::ExportResource(const GFxString& symbolArg, GFxResourceId ridArg, const GFxResourceHandle &hresArg)
+{
+    ResourceLocker lockVar(this);
+
+    Exports.set_CaseInsensitive(symbolArg, hresArg);
+    InvExports.set(ridArg, symbolArg);
 }
 
 // FUNCTION: 0x0091D6B0

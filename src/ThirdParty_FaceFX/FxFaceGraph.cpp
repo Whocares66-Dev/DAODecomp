@@ -6,7 +6,15 @@
 namespace OC3Ent {
 namespace Face {
 
+template<> FxArray<FxFaceGraphNodeHashEntry>::FxArray();
+
 void DestroyNodeGroups(FxFaceGraphNodeGroup* first, FxFaceGraphNodeGroup* last);
+
+__forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup& other)
+    : nodeType(other.nodeType), nodes(other.nodes)
+{
+}
+
 
 template<>
 __forceinline FxArray<FxFaceGraphNode*>::~FxArray()
@@ -42,6 +50,12 @@ void FxFaceGraphNodeGroup::Clear()
     nodes.data = 0;
     nodes.count = 0;
     nodes.capacity = 0;
+}
+
+// FUNCTION: 0x00A15800
+void FUN_00A15800(FxFaceGraphNodeGroup* destination, const FxFaceGraphNodeGroup* source)
+{
+    new (destination) FxFaceGraphNodeGroup(*source);
 }
 
 // FUNCTION: 0x00A15960
@@ -98,6 +112,12 @@ void FxFaceGraph::FUN_00A161B0(bool clear) {
             }
         }
     }
+}
+
+// FUNCTION: 0x00A16270
+FxFaceGraphNodeHash::FxFaceGraphNodeHash()
+    : count(0), removed(0), collisions(0), hits(0)
+{
 }
 
 // FUNCTION: 0x00A162A0

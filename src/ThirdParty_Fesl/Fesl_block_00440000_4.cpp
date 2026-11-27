@@ -215,46 +215,6 @@ void FUN_004420E0_Class::FUN_004420E0() {
  self->FUN_00441FE0();
 }
 
-// From src/ThirdParty_Fesl/0x00442B40_FUN_00442B40.cpp
-// FUNCTION: 0x00442B40
-void __fastcall FUN_00442B40(char* self, void* unused, unsigned count) {
-    if (self[4]) {
-        unsigned size = count * 12;
-        Node12* base = (Node12*)FUN_00420DC0((int*)(self + 0x20), unused, size);
-        Node12* p;
-        unsigned i = count - 1;
-        if (i > 0) {
-          p = base;
-          do {
-            if (p) p->vtable = &DAT_00AE59C0;
-            p->next = p + 1;
-
-            ++p;
-          } while (--i);
-        }
-        p = (Node12*)((char*)&base[count - 1]);
-        if (p) p->vtable = &DAT_00AE59C0;
-        ((Node12*)((char*)&base[count - 1]))->next = 0;
-    } else {
-        unsigned size = count * 36;
-        Node36* base = (Node36*)FUN_00420DC0((int*)(self + 0x20), unused, size);
-        Node36* p;
-        unsigned i = count - 1;
-        if (i > 0) {
-          p = base;
-          do {
-            if (p) p->vtable = &DAT_00AE59D0;
-            p->next = p + 1;
-
-            ++p;
-          } while (--i);
-        }
-        p = (Node36*)((char*)&base[count - 1]);
-        if (p) p->vtable = &DAT_00AE59D0;
-        ((Node36*)((char*)&base[count - 1]))->next = 0;
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00442E20_FUN_00442E20.cpp
 // FUNCTION: 0x00442E20
 FeslRBNode* FeslTree::FUN_00442E20(FeslRBNode* src, FeslRBNode* parent) {
@@ -301,13 +261,6 @@ FESL::Object* FESL::Object::Destroy(unsigned char flags)
     if ((flags & 1) != 0)
         FESL::Free(this, 0x130);
     return this;
-}
-
-// From src/ThirdParty_Fesl/0x00443790_FUN_00443790.cpp
-// FUNCTION: 0x00443790
-void __stdcall FUN_00443790(Packet* packet, int unused) {
-    if (packet->size >= 65536)
-        FUN_004432C0(packet, unused);
 }
 
 // From src/ThirdParty_Fesl/0x004437C0_FUN_004437C0.cpp

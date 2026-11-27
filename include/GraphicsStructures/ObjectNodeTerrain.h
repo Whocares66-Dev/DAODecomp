@@ -45,6 +45,7 @@ public:
     // CreateMaskTextures 0x005B24A0, SetMaskTexture 0x005B2690, LockMaskTextures 0x005B2CC0,
     // UnlockMaskTextures 0x005B2E40, GetRoomId 0x00564950.
     bool CreateMaskTextures(int width, int height, void* nameV, void* nameA, void* nameA2);  // 0x005B24A0
+    virtual bool CreateMesh(void* vertices, unsigned int vertexCount, void* indices, unsigned int indexCount, void* vertexDeclaration, int indexSize, int unread);  // slot 35, 0x005B2860
     bool LockMaskTextures(int* width, int* height, int* pitch, void** bitsV, void** bitsA, void** bitsA2);  // 0x005B2CC0
     bool UnlockMaskTextures();  // 0x005B2E40
 

@@ -3,6 +3,26 @@
 namespace Fesl
 {
 
+// FUNCTION: 0x00421070
+void FeslUnknown_00421500::FUN_00421070(char* buffer, unsigned size, unsigned stride,
+                                      unsigned alignment, int unused)
+{
+    if (alignment < 1)
+        alignment = 1;
+    if (stride < sizeof(void*))
+        stride = (alignment + sizeof(void*) - 1) & ~(alignment - 1);
+
+    char* node = reinterpret_cast<char*>(
+        (reinterpret_cast<unsigned>(buffer) + alignment - 1) & ~(alignment - 1));
+    first = reinterpret_cast<unsigned*>(node);
+    char* end = buffer + (size / stride - 1) * stride;
+    while (node < end) {
+        *reinterpret_cast<char**>(node) = node + stride;
+        node += stride;
+    }
+    *reinterpret_cast<char**>(node) = 0;
+}
+
 // FUNCTION: 0x00421500
 FeslUnknown_00421500::FeslUnknown_00421500(unsigned** buffer)
 {

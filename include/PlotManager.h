@@ -8,6 +8,8 @@
 #include "PlotEntry.h"
 #include "Resources.h"
 
+namespace Gff4 { class BlockRef; }
+
 class PlotManager {
 public:
     PlotManager();  // 0x0075DAC0
@@ -29,6 +31,7 @@ public:
     bool GetPlotGuidByResRef(void* resRef, void* guidOut);  // 0x0075CB30
     bool LoadPlotResources();  // 0x0075DB80
     void Load(void* saveStruct);  // 0x0075E300
+    void WriteToSave(Gff4::BlockRef* plmr);  // 0x0075CE00
     void* FindPlot(void* key);  // 0x0075E850
     void ShowAllCodexEntries();  // 0x00760250
 

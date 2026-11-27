@@ -15,6 +15,20 @@
 #include <math.h>
 #include <string.h>
 
+
+void (GFxEditTextCharacter::*EmitTextFieldSetHtml)(bool) = &GFxEditTextCharacter::SetHtml;
+void (GFxEditTextCharacter::*EmitTextFieldSetPassword)(bool) = &GFxEditTextCharacter::SetPassword;
+void (GFxEditTextCharacter::*EmitTextFieldSetMouseWheelEnabled)(bool) = &GFxEditTextCharacter::SetMouseWheelEnabled;
+void (GFxEditTextCharacter::*EmitTextFieldSetCondenseWhite)(bool) = &GFxEditTextCharacter::SetCondenseWhite;
+void (GFxEditTextCharacter::*EmitTextFieldSetHandCursor)(bool) = &GFxEditTextCharacter::SetHandCursor;
+void (GFxEditTextCharacter::*EmitTextFieldSetUseRichClipboard)(bool) = &GFxEditTextCharacter::SetUseRichClipboard;
+void (GFxEditTextCharacter::*EmitTextFieldSetAlwaysShowSelection)(bool) = &GFxEditTextCharacter::SetAlwaysShowSelection;
+void (GFxEditTextCharacter::*EmitTextFieldSetNoAutoSelection)(bool) = &GFxEditTextCharacter::SetNoAutoSelection;
+void (GFxEditTextCharacter::*EmitTextFieldSetIMEDisabledFlag)(bool) = &GFxEditTextCharacter::SetIMEDisabledFlag;
+
+void (GFxEditTextCharacter::*EmitTextFieldDirtyFlag)() = &GFxEditTextCharacter::SetDirtyFlag;
+void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditTextCharacter::ResetBlink;
+
 extern const UInt16 DAT_00B4F58C[];
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter* ch)
@@ -23,6 +37,14 @@ static __forceinline void SetTextFieldDirty(GFxEditTextCharacter* ch)
     if (root)
         root->SetDirtyFlag();
 }
+
+// FUNCTION: 0x0091FE10 GFxEditTextCharacter::SetDirtyFlag
+
+// FUNCTION: 0x0091FE30 GFxEditTextCharacter::SetHtml
+
+// FUNCTION: 0x0091FE50 GFxEditTextCharacter::SetPassword
+
+// FUNCTION: 0x0091FE70 GFxEditTextCharacter::SetMouseWheelEnabled
 
 // Creates the document's editor kit on first use: read-only/selectable from the definition, the movie's text
 // clipboard and key map, and the rich-clipboard flag.
@@ -49,6 +71,52 @@ GFxTextEditorKit* GFxEditTextCharacter::CreateEditorKit()
             kit->ClearUseRichClipboard();
     }
     return kit;
+}
+
+
+
+// FUNCTION: 0x00920870
+GFxEditTextCharacter::TextDocumentListener::TextDocumentListener()
+    : DocumentListener(Mask_OnScroll | Mask_OnMaxScrollChanged | Mask_OnViewChanged)
+{
+    GFxEditTextCharacter* owner = reinterpret_cast<GFxEditTextCharacter*>(
+        reinterpret_cast<char*>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GPtr<GFxTranslator> translator = owner->GetMovieRoot()->GetTranslator();
+    if (translator && translator->HandlesCustomWordWrapping())
+        HandlersMask |= Mask_OnLineFormat;
+}
+
+// FUNCTION: 0x009208D0
+void GFxEditTextCharacter::TextDocumentListener::View_OnChanged(GFxTextDocView&)
+{
+    GFxEditTextCharacter* owner = reinterpret_cast<GFxEditTextCharacter*>(
+        reinterpret_cast<char*>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    owner->SetDirtyFlag();
+}
+
+// FUNCTION: 0x00920A60
+void GFxEditTextCharacter::UpdateVariable()
+{
+    if (!VariableName.IsEmpty())
+    {
+        GASEnvironment* environment = GetASEnvironment();
+        if (environment)
+        {
+            VariableVal.SetString(environment->CreateString(pDocument->GetText()));
+            environment->SetVariable(VariableName, VariableVal);
+        }
+    }
+}
+
+// FUNCTION: 0x009220B0
+void GFxEditTextCharacter::ClearCompositionString()
+{
+    if (pDocument->HasEditorKit())
+    {
+        GPtr<GFxTextCompositionString> composition = pDocument->GetEditorKit()->GetCompositionString();
+        composition->SetText(L"");
+        SetDirtyFlag();
+    }
 }
 
 // FUNCTION: 0x00922110
@@ -308,6 +376,49 @@ void GFxEditTextCharacter::CreateCompositionString()
     }
 }
 
+// FUNCTION: 0x009267E0
+void GFxEditTextCharacter::SetInitialFormatsAsDefault()
+{
+    GFxTextFormat text;
+    GFxTextParagraphFormat paragraph;
+    const GFxTextFormat* textFormat = pDocument->GetDefaultTextFormat();
+    const GFxTextParagraphFormat* paragraphFormat = pDocument->GetDefaultParagraphFormat();
+    if (!pDef->IsEmptyTextDef())
+    {
+        GetInitialFormats(&text, &paragraph);
+        if (textFormat)
+            text = textFormat->Merge(text);
+        if (paragraphFormat)
+            paragraph = paragraphFormat->Merge(paragraph);
+    }
+    else
+    {
+        if (textFormat)
+            text = *textFormat;
+        if (paragraphFormat)
+            paragraph = *paragraphFormat;
+
+        GFxTextFormat defaultText;
+        GFxTextParagraphFormat defaultParagraph;
+        defaultText.InitByDefaultValues();
+        defaultParagraph.InitByDefaultValues();
+        text = defaultText.Merge(text);
+        paragraph = defaultParagraph.Merge(paragraph);
+    }
+    pDocument->SetDefaultTextFormat(text);
+    pDocument->SetDefaultParagraphFormat(paragraph);
+}
+
+// FUNCTION: 0x00926AA0
+void GFxEditTextCharacter::RemoveIdImageDescAssoc(const char* id)
+{
+    if (pImageDescAssoc)
+    {
+        GFxString key(id);
+        pImageDescAssoc->remove(key);
+    }
+}
+
 // FUNCTION: 0x009275A0
 void GFxEditTextCharacter::ReplaceText(const wchar_t* ptext, UPInt beginPos, UPInt endPos, UPInt textLen)
 {
@@ -319,11 +430,38 @@ void GFxEditTextCharacter::ReplaceText(const wchar_t* ptext, UPInt beginPos, UPI
     }
 }
 
+// FUNCTION: 0x009281E0
+void GFxEditTextCharacter::TextDocumentListener::View_OnHScroll(GFxTextDocView& view, UInt)
+{
+    FUN_00927F90(view);
+}
+
+void GFxEditTextCharacter::TextDocumentListener::View_OnVScroll(GFxTextDocView& view, UInt)
+{
+    FUN_00927F90(view);
+}
+
 // Forwards View_OnMaxScrollChanged (slot 4) to the onScroller handler FUN_00927F90.
 // FUNCTION: 0x009281F0
 void GFxEditTextCharacter::TextDocumentListener::View_OnMaxScrollChanged(GFxTextDocView& view)
 {
     FUN_00927F90(view);
+}
+
+// FUNCTION: 0x00928AA0
+void GFxEditTextCharacter::ClearIdImageDescAssoc()
+{
+    delete pImageDescAssoc;
+    pImageDescAssoc = NULL;
+}
+
+// FUNCTION: 0x00928FD0
+void GFxEditTextCharacter::AddIdImageDescAssoc(const char* id, GFxTextImageDesc* image)
+{
+    if (!pImageDescAssoc)
+        pImageDescAssoc = new ImageDescHash;
+    GPtr<GFxTextImageDesc> value(image);
+    pImageDescAssoc->set(id, value);
 }
 
 // Builds one image substitution (subString, image, size, base line, id) from a setImageSubstitutions element.
@@ -467,6 +605,18 @@ bool GFxEditTextCharacter::UpdateTextFromVariable()
     return true;
 }
 
+// FUNCTION: 0x0092A9D0 GFxEditTextCharacter::SetCondenseWhite
+
+// FUNCTION: 0x0092A9F0 GFxEditTextCharacter::SetHandCursor
+
+// FUNCTION: 0x0092AA30 GFxEditTextCharacter::SetUseRichClipboard
+
+// FUNCTION: 0x0092AA50 GFxEditTextCharacter::SetAlwaysShowSelection
+
+// FUNCTION: 0x0092AA70 GFxEditTextCharacter::SetNoAutoSelection
+
+// FUNCTION: 0x0092AA90 GFxEditTextCharacter::SetIMEDisabledFlag
+
 // FUNCTION: 0x0092AAC0
 UInt32 GFxEditTextCharacter::GetStandardMemberBitMask() const
 {
@@ -511,6 +661,27 @@ GFxASCharacter* GFxEditTextCharacter::GetTopMostMouseEntity(const GPointF& pt, b
     return 0;
 }
 
+// FUNCTION: 0x0092AE50
+bool GFxEditTextCharacter::IsTabable() const
+{
+    if (GetVisible() && !IsReadOnly())
+    {
+        if (!IsTabEnabledFlagDefined())
+        {
+            GASObject* prototype = pProto;
+            if (prototype)
+            {
+                GASValue value;
+                GASEnvironment* environment = const_cast<GASEnvironment*>(GetASEnvironment());
+                if (prototype->GetMemberRaw(environment->GetSC(), environment->CreateConstString("tabEnabled"), &value))
+                    return value.ToBool(environment);
+            }
+        }
+        return !IsTabEnabledFlagFalse();
+    }
+    return false;
+}
+
 // FUNCTION: 0x0092AF80
 bool GFxEditTextCharacter::IsFocusEnabled() const
 {
@@ -535,6 +706,8 @@ bool GFxEditTextCharacter::PointTestLocal(const GPointF& pt, UInt8 hitTestMask) 
     const GRectF& r = pDocument->GetViewRect();
     return r.Contains(pt);
 }
+
+// FUNCTION: 0x0092B0B0 GFxEditTextCharacter::ResetBlink
 
 // FUNCTION: 0x0092B0F0
 void GFxEditTextCharacter::SetSelection(SPInt beginIndex, SPInt endIndex)
@@ -573,6 +746,14 @@ UPInt GFxEditTextCharacter::GetBeginIndex()
         if (kit)
             return kit->GetBeginSelection();
     }
+    return 0;
+}
+
+// FUNCTION: 0x0092B220
+UPInt GFxEditTextCharacter::GetEndIndex()
+{
+    if ((!IsReadOnly() || IsSelectable()) && pDocument->HasEditorKit())
+        return pDocument->GetEditorKit()->GetEndSelection();
     return 0;
 }
 
@@ -640,6 +821,30 @@ void GFxEditTextCharacter::OnEventUnload()
 bool GFxEditTextCharacter::IsIMEEnabled() const
 {
     return !IsIMEDisabledFlag() && !IsReadOnly() && !IsPassword();
+}
+
+// FUNCTION: 0x0092B8F0
+void GFxEditTextCharacter::SetFilters(const GFxTextFilter& filters)
+{
+    if (pDocument)
+        pDocument->SetFilters(filters);
+}
+
+// FUNCTION: 0x0092BCE0
+bool GFxEditTextCharacter::IsUrlUnderMouseCursor(UInt mouseIndex, GPointF* point, GRange* range)
+{
+    GFxMovieRoot* root = GetMovieRoot();
+    if (!root)
+        return false;
+
+    GPointF mousePosition = root->GetMouseState(mouseIndex)->GetLastPosition();
+    GMatrix2D matrix;
+    GetWorldMatrix(&matrix);
+    GPointF localPosition;
+    matrix.TransformByInverse(&localPosition, mousePosition);
+    if (point)
+        *point = localPosition;
+    return pDocument->IsUrlAtPoint(localPosition.x, localPosition.y, range);
 }
 
 // FUNCTION: 0x0092BD90

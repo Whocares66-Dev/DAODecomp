@@ -20,6 +20,9 @@ template bool GFxSGMLParser<wchar_t>::ParseInt(int*, const wchar_t*, size_t);
 // FUNCTION: 0x00985520 GFxSGMLParser<wchar_t>::ParseFloat
 template bool GFxSGMLParser<wchar_t>::ParseFloat(Float*, const wchar_t*, size_t);
 
+// FUNCTION: 0x009856A0 GFxSGMLParser<char>::AppendToBuf
+template void GFxSGMLParser<char>::AppendToBuf(const char*, size_t);
+
 // FUNCTION: 0x009856F0 GFxSGMLParser<char>::AppendCharToBuf
 template void GFxSGMLParser<char>::AppendCharToBuf(UInt32);
 
@@ -103,6 +106,9 @@ template bool GFxSGMLParser<char>::ParseEndElement(const char**, size_t*);
 
 // FUNCTION: 0x00988D80 GFxSGMLParser<char>::ParseContent
 template bool GFxSGMLParser<char>::ParseContent(const char**, size_t*);
+
+// FUNCTION: 0x00988F20 GFxSGMLParser<wchar_t>::GetNext
+template int GFxSGMLParser<wchar_t>::GetNext();
 
 // FUNCTION: 0x009891C0 GFxSGMLParser<wchar_t>::GetNextAttribute
 template bool GFxSGMLParser<wchar_t>::GetNextAttribute(const wchar_t**, size_t*);

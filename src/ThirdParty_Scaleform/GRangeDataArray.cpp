@@ -1,0 +1,20 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GRange.h"
+#include "gfx/Text/GFxTextCore.h"
+
+typedef GRangeDataArray<GPtr<GFxTextFormat> > TextFormatRanges;
+
+// FUNCTION: 0x00986170 GRangeDataArray<GPtr<GFxTextFormat> >::FindNearestRangeIndex
+template UPInt TextFormatRanges::FindNearestRangeIndex(SPInt) const;
+
+// FUNCTION: 0x00986DF0 GRangeDataArray<GPtr<GFxTextFormat> >::GetIteratorByNearestIndex
+template TextFormatRanges::ConstIterator TextFormatRanges::GetIteratorByNearestIndex(SPInt) const;
+
+// FUNCTION: 0x009886C0 GRangeDataArray<GPtr<GFxTextFormat> >::ExpandRange
+template void TextFormatRanges::ExpandRange(SPInt, UPInt);
+
+// FUNCTION: 0x00989B20 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::Remove
+template void TextFormatRanges::Iterator::Remove();
+
+// FUNCTION: 0x0098AFE0 GRangeDataArray<GPtr<GFxTextFormat> >::SetRange
+template void TextFormatRanges::SetRange(SPInt, UPInt, const GPtr<GFxTextFormat>&);

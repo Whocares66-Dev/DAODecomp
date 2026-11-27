@@ -124,7 +124,7 @@ public:
     CCObject* CreateObjectFromTemplate(int type, ResRef* templateRef, const Math::Vector4f* position);  // 0x006861F0
     bool CreatePool(ResRef* name, unsigned int size);  // 0x00687410
     void CreaturesInTheWay(CCCreature* creature, const Math::Vector4f* pos, bool filter, ECBase::ECDynArray<CCCreature*>* out);  // 0x0073F230 (filter passed on to ObjectsNearCreature as pushed)
-    static int __stdcall CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId);  // 0x0073D570
+    int CreatureContactTest(MovementPath* mover, const float* position, unsigned int id, float x, float y, float radius, int distanceMode, int discMode, unsigned int* outId);  // 0x0073D570
     void DeleteListedObjects();  // 0x0067CBA0
     void DeleteObjectById(unsigned int id);  // 0x0067AE60 (DeleteListedObjects 0x0067CBE2: one id pushed, ecx = this)
     // slot 3 of the SmartObject table at +0xD4 (CCArea::vftable_at_d4); 0x0067F9E0 calls the handler registration
@@ -174,7 +174,7 @@ public:
     // 0x0067A370: fld [msg+4] / fstp [this+0x574]. The message class: the library's handler
     // MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,...> (vftable 0x00B0DA94).
     bool HandleMessage_OnMinimapScaleChangedMessage(const OnMinimapScaleChangedMessage* msg);
-    static bool __stdcall ImportanceFilterMatches(int importance, int areaMinImportance, int mode);  // 0x0067A170
+    bool ImportanceFilterMatches(int importance, int areaMinImportance, int mode);  // 0x0067A170
     bool IsChunkedLayout();  // 0x0067B4D0
     static bool IsCurrentAreaRoomLevel();  // 0x0067B860
     int IsEventTypeEnabled(int eventType);  // 0x006800F0
@@ -189,7 +189,7 @@ public:
     void LoadLevelPhysics(Resources* resource);  // 0x0067D850
     unsigned char LoadPathfindExport(Resources* resource);  // 0x0067D6F0
     void LoadStaticPhysicsFile(void* position);  // 0x0067B210
-    static unsigned int __stdcall ObjectPassesSearchFilter(CCObject* candidate, unsigned int type_mask, ECBase::ECString* tag, int group, CCObject* source, int hostility, int living, int perceived);  // 0x0067FEC0
+    unsigned int ObjectPassesSearchFilter(CCObject* candidate, unsigned int type_mask, ECBase::ECString* tag, int group, CCObject* source, int hostility, int living, int perceived);  // 0x0067FEC0
     void ObjectsNearCreature(CGameObject* creature, float radius, bool filter, std::vector<CGameObject*>* out);  // 0x0073F0E0
     void RaiseAreaLoadSpecialEvent(void* player, bool saved);  // 0x0067F1C0
     bool RaycastAllSegmentWalk(__m128* a, __m128* b, __m128* outA, __m128* outB, HitInfo* info);  // 0x006851D0

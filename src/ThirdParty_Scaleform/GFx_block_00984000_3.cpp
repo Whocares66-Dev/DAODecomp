@@ -152,36 +152,6 @@ struct HashSet {
     int Find(const Ptr* key);
 };
 
-// From src/ThirdParty_Scaleform/0x00984D40_FUN_00984D40.cpp
-// FUNCTION: 0x00984D40
-bool Object::FUN_00984D40(void* key, Output* out) {
-    Record* r = record;
-    if (r) {
-        int index = FUN_00984160(key, r->flags & ((int*)key)[1]);
-        if (index >= 0) {
-            Entry* entry = &r->entries[index];
-            if (entry) {
-                if (out) {
-                    unsigned char* p = (unsigned char*)&entry->unk4;
-                    out->FUN_00983480(p);
-                    ((unsigned char*)out)[1] = p[1];
-                }
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-// From src/ThirdParty_Scaleform/0x00985B10_FUN_00985B10.cpp
-// FUNCTION: 0x00985B10
-void __fastcall FUN_00985B10(State* self, void*, Ref* value) {
-    if (value) value->unk8->addRef(value);
-    if (self->unk18) self->unk18->unk8->release(self->unk18, 0);
-    self->unk18 = value; _ReadWriteBarrier();
-    self->unk2A |= 0x200;
-}
-
 // From src/ThirdParty_Scaleform/0x00985BA0_FUN_00985BA0.cpp
 // FUNCTION: 0x00985BA0
 int FUN_0091FB50_type::FUN_00985BA0(const FUN_0091FB50_type& other) {

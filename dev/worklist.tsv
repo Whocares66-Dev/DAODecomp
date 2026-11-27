@@ -5348,7 +5348,7 @@ address	name	where	decompiled
 0x00556C50	GraphicsStructures::ShutdownPrimitives	cpp	yes
 0x00556D50	GraphicsStructures::BuildTriangleMeshBlueprint	cpp	yes
 0x00557590	GraphicsStructures::BuildPrimitiveBlueprint	cpp	yes
-0x00557B50	GraphicsStructures::CreateCapsuleMesh	cpp	no
+0x00557B50	GraphicsStructures::CreateCapsuleMesh	cpp	yes
 0x00558A20	GraphicsStructures::CreatePrimitiveMesh	cpp	yes
 0x00558AF0	GraphicsStructures::CreateBoxMesh	cpp	yes
 0x00558B20	GraphicsStructures::CreateConeMesh	cpp	yes
@@ -9182,7 +9182,7 @@ address	name	where	decompiled
 0x0068D810	GameModeDialog::MarkFinished	cpp	yes
 0x0068D840	Conversation::GetLine	cpp	yes
 0x0068D8A0	Conversation::IsLineNoVOIngame	cpp	yes
-0x0068D8F0	GameModeDialog::TakeReply	cpp	no
+0x0068D8F0	GameModeDialog::TakeReply	cpp	yes
 0x0068DC10	GameModeDialog::HandleMessage_SkipDialogMessage	rename	yes
 0x0068DDD0	GameModeDialog::Update	cpp	yes
 0x0068E250	GameModeDialog::ShowLine	cpp	no
@@ -13925,7 +13925,7 @@ address	name	where	decompiled
 0x007BD030	GUI::GUIPaperdoll::RegisterTokens	cpp	yes
 0x007BD640	GUI::GUIPaperdoll::RegisterMessageHandlers	cpp	yes
 0x007BD8F0	GUI::GUIPaperdoll::RegisterClass	cpp	yes
-0x007BDEE0	GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll&)	cpp	no
+0x007BDEE0	GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll&)	cpp	yes
 0x007BE420	GUI::GUIPaperdoll::Clone	cpp	yes
 0x007BE490	GUI::GUIPaperdoll::WriteCharFile	cpp	no
 0x007BFD80	GUI::HeadPreset::HeadPreset	cpp	yes
@@ -15786,7 +15786,7 @@ address	name	where	decompiled
 0x008509A0	FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer	cpp	yes
 0x00850AE0	FacialAnimation::FacialAnimationPlayer::GetString_BC	header	yes
 0x00850AF0	FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer	cpp	yes
-0x00850BB0	FacialAnimation::FacialAnimationPlayer::SeekAnimation	cpp	no
+0x00850BB0	FacialAnimation::FacialAnimationPlayer::SeekAnimation	cpp	yes
 0x00850FB0	FacialAnimation::FacialAnimationPlayer::Update	cpp	yes
 0x008512E0	FacialAnimation::FacialAnimationPlayer::Create	cpp	yes
 0x008514F0	XMLParser2::ExpatParser::ExpatParser	cpp	yes

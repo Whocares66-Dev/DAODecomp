@@ -114,32 +114,6 @@ void Holder::FUN_00424340()
     FUN_0041F4A0(mem ? new (mem) FeslObj : 0);
 }
 
-// From src/ThirdParty_Fesl/0x00424690_FUN_00424690.cpp
-// FUNCTION: 0x00424690
-void FeslObject::FUN_00424690(const char* key, const char* value) {
- if (!unk30 && unk38) {
-  int n = DirtySDK::TagFieldSetString(unkC, unk10, key, value);
-  if (n < 0) unk20 = -100; else unk14 = n;
-  return;
- }
- if (!key) { unk20 = 21; return; }
- unsigned size = value ? strlen(value) : strlen(key) + 32;
- int offset = FUN_004244D0(size, (unsigned)key);
- int n = DirtySDK::TagFieldSetString(unkC, unk34->size, key, value ? value : "");
- if (n < 0) {
-  unsigned grow = FUN_0041F9C0(offset, size);
-  do {
-   ((FeslBlockList*)this)->FUN_0041FA20(grow);
-   n = DirtySDK::TagFieldSetString(unkC, unk34->size, key, value ? value : "");
-   if (n >= 0) break;
-   FUN_0041FB30((int*)this);
-   grow += DAT_00C1DA08->f5()->f12();
-  } while (true);
- }
- unk14 += n - unk34->used;
- unk34->used = n;
-}
-
 // From src/ThirdParty_Fesl/0x00425580_FUN_00425580.cpp
 // FUNCTION: 0x00425580
 void __fastcall FUN_00425580(unsigned char* self)

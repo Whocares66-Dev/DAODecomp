@@ -137,59 +137,6 @@ void GFxFontCacheManagerImpl::InvalidateAll()
     }
 }
 
-// FUNCTION: 0x00974B30
-void GFxFontCacheManagerImpl::CleanUpFont(GFxFontResource* fontArg)
-{
-    GLock::Locker lockVar(&StateLock);
-    GFxFontResource** knownFontVar = KnownFonts.get(fontArg);
-    if (knownFontVar)
-    {
-#ifndef GFC_NO_GLYPH_CACHE
-        Cache.CleanUpFont(fontArg);
-#endif
-        fontArg->RemoveDisposeHandler(&FontDisposer);
-        KnownFonts.remove(fontArg);
-        GFxBatchPackage* bpVar = BatchPackageQueue.GetFirst();
-        while(!BatchPackageQueue.IsNull(bpVar))
-        {
-            bool removeFlagVar = false;
-            if (bpVar->Package)
-            {
-                for (UInt iVar = 0; iVar < bpVar->Package->BatchVerifier.size(); ++iVar)
-                {
-                    if (bpVar->Package->BatchVerifier[iVar].GlyphParam.pFont == fontArg)
-                    {
-                        removeFlagVar = true;
-                        break;
-                    }
-                }
-            }
-            if (removeFlagVar)
-            {
-
-                delete bpVar->Package;
-                bpVar->Package = 0;
-            }
-            bpVar = bpVar->pNext;
-        }
-    }
-    VectorGlyphShape* shVar = VectorGlyphShapeList.GetFirst();
-    while(!VectorGlyphShapeList.IsNull(shVar))
-    {
-        VectorGlyphShape* nextVar = shVar->pNext;
-        if (shVar->pFont == fontArg)
-        {
-
-            shVar->pShape->Release();
-            VectorGlyphCache.remove(VectorGlyphKey(shVar->pFont, shVar->GlyphIndex, shVar->HintedGlyphSize, shVar->Flags));
-            VectorGlyphShapeList.Remove(shVar);
-            VectorGlyphShapeStorage.Free(shVar);
-        }
-        shVar = nextVar;
-
-    }
-}
-
 void GFxFontCacheManagerImpl::Init(const GFxFontCacheManager::TextureConfig& configArg)
 {
 #ifndef GFC_NO_GLYPH_CACHE
@@ -295,51 +242,6 @@ Float heightRatioArg)
 #endif
 
     return true;
-}
-
-GFxBatchPackage*
-GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage* bpArg,
-const GFxTextLineBuffer::Iterator& linesItArg,
-GFxDisplayContext &contextArg,
-const GPointF& lnOffsetArg,
-GFxLineBufferGeometry* geomArg,
-const GFxTextFieldParam& aramArg,
-UInt numGlyphsInBatchArg)
-{
-    GLock::Locker lockVar(&StateLock);
-    setRenderer(contextArg.GetRenderer());
-
-    if (bpArg && bpArg->Owner == this)
-    {
-
-        if (bpArg->Package)
-        if (numGlyphsInBatchArg)
-        bpArg->Package->RemoveAll();
-        else
-        bpArg->Package = new GFxBatchPackageData;
-    }
-    else
-    {
-        if (bpArg)
-        delete bpArg->Package;
-
-        bpArg = BatchPackageStorage.Allocate();
-        bpArg->Owner = this;
-        bpArg->Package = new GFxBatchPackageData;
-        BatchPackageQueue.PushBack(bpArg);
-    }
-
-    fillBatchPackage(bpArg->Package,
-    linesItArg,
-    contextArg,
-    lnOffsetArg,
-    geomArg,
-    aramArg,
-    numGlyphsInBatchArg);
-#ifndef GFC_NO_GLYPH_CACHE
-    Cache.UpdateTextures(contextArg.GetRenderer());
-#endif
-    return bpArg;
 }
 
 void GFxFontCacheManagerImpl::ReleaseBatchPackage(GFxBatchPackage* bpArg)
@@ -938,6 +840,8 @@ UInt numGlyphsInBatchArg)
 }
 #endif
 
+// FUNCTION: 0x00972590 GFxTextLineBuffer::GlyphEntry::GetAdvance
+
 // FUNCTION: 0x00972EE0
 bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape& shapeArg) const
 {
@@ -982,6 +886,59 @@ bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape& shapeArg) c
         }
     }
     return cwVar;
+}
+
+// FUNCTION: 0x00974B30
+void GFxFontCacheManagerImpl::CleanUpFont(GFxFontResource* fontArg)
+{
+    GLock::Locker lockVar(&StateLock);
+    GFxFontResource** knownFontVar = KnownFonts.get(fontArg);
+    if (knownFontVar)
+    {
+#ifndef GFC_NO_GLYPH_CACHE
+        Cache.CleanUpFont(fontArg);
+#endif
+        fontArg->RemoveDisposeHandler(&FontDisposer);
+        KnownFonts.remove(fontArg);
+        GFxBatchPackage* bpVar = BatchPackageQueue.GetFirst();
+        while(!BatchPackageQueue.IsNull(bpVar))
+        {
+            bool removeFlagVar = false;
+            if (bpVar->Package)
+            {
+                for (UInt iVar = 0; iVar < bpVar->Package->BatchVerifier.size(); ++iVar)
+                {
+                    if (bpVar->Package->BatchVerifier[iVar].GlyphParam.pFont == fontArg)
+                    {
+                        removeFlagVar = true;
+                        break;
+                    }
+                }
+            }
+            if (removeFlagVar)
+            {
+
+                delete bpVar->Package;
+                bpVar->Package = 0;
+            }
+            bpVar = bpVar->pNext;
+        }
+    }
+    VectorGlyphShape* shVar = VectorGlyphShapeList.GetFirst();
+    while(!VectorGlyphShapeList.IsNull(shVar))
+    {
+        VectorGlyphShape* nextVar = shVar->pNext;
+        if (shVar->pFont == fontArg)
+        {
+
+            shVar->pShape->Release();
+            VectorGlyphCache.remove(VectorGlyphKey(shVar->pFont, shVar->GlyphIndex, shVar->HintedGlyphSize, shVar->Flags));
+            VectorGlyphShapeList.Remove(shVar);
+            VectorGlyphShapeStorage.Free(shVar);
+        }
+        shVar = nextVar;
+
+    }
 }
 
 const GRectF& GFxFontCacheManagerImpl::AdjustBounds(GRectF* boundsArg,
@@ -1249,8 +1206,5 @@ void GFxFontCacheManagerImpl::InitTextures(GRenderer* renArg)
 #endif
 }
 
-// FUNCTION: 0x00974AB0 GFxBatchPackageData::GFxBatchPackageData
-
 // Force out-of-line emission of inline GFxTextLineBuffer::GlyphEntry::GetAdvance (previously triggered by fillBatchPackage).
 static SInt (GFxTextLineBuffer::GlyphEntry::* volatile s_forceEmitGetAdvance)() const = &GFxTextLineBuffer::GlyphEntry::GetAdvance;
-// FUNCTION: 0x00972590 GFxTextLineBuffer::GlyphEntry::GetAdvance

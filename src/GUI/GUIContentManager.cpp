@@ -20,12 +20,30 @@
 #include "AddInStatusMessage.h"
 #include "GoToRedeemCodeMessage.h"
 #include "GUIPRCDialogResultMessage.h"
+#include "LocString.h"
 
 namespace Messages {
 bool Send(void* message, void* receiver);
 }
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
+
+void __fastcall OpenWebPage(OnlineFeatures* self, ECBase::ECString url);
+
+// FUNCTION: 0x004A9570
+bool GUI::GUIContentManager::OpenRedeemCodePage()
+{
+    ECBase::ECString url(*LocString(0x5b996).GetText());
+    ECBase::ECString token(L"");
+    if (EclipseGame::Get()) {
+        token = EclipseGame::Get()->GetOnlineFeatures()->GetOnlineToken();
+    }
+    if (token.size() != 0) {
+        url.append(ECBase::ECString(L"?token=") + token);
+    }
+    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+    return true;
+}
 
 // FUNCTION: 0x00722AA0
 GUI::GUIContentManager::~GUIContentManager()
@@ -71,7 +89,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
                     if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(*(const ECBase::ECString*)((Stub*)(id + 0xd0))->GetAddress_0xC())) {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
-                        command.append(*(const ECBase::ECString*)message.unk4);
+                        command.append((unsigned long)message.unk4);
                         popup.first.SetStringId(0x590bc);
                         *(unsigned char*)&popup.pad138 = 0;
                         popup.locs28[0].SetStringId(0x4f76c);

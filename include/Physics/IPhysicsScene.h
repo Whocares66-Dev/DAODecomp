@@ -36,7 +36,7 @@ public:
     virtual bool OverlapCapsule(const float* p0, const float* p1, float radius, unsigned mask, void* hits, void* filter) = 0;  // slot 13, ret 0x18
     virtual bool OverlapBox(void* hits, const float* p0, const float* p1, float height, float width, unsigned mask, void* filter) = 0;  // slot 14, ret 0x1C
     virtual bool SweepCapsule(void* hits, const float* start, const float* end, float radius, unsigned mask, void* filter) = 0;  // slot 15, ret 0x18
-    virtual void SweepBox(/* signature not read: ret 0x1C */) = 0;  // slot 16
+    virtual bool SweepBox(void* hits, const float* start, const float* end, float height, float width, unsigned mask, void* filter) = 0;  // slot 16, ret 0x1C
     virtual unsigned CreateMaterial(MaterialPrototype* prototype) = 0;  // slot 17, ret 4
     virtual void ReleaseMaterial(void* name) = 0;  // slot 18, ret 4
     virtual void ReleaseMaterialAndPrototype(void* name) = 0;  // slot 19, ret 4

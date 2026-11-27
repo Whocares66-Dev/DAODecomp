@@ -23,6 +23,8 @@ bool GASCFunctionObject::operator== (const GASFunctionObject& f) const
     return f.IsCFunction() && pFunction == static_cast<const GASCFunctionObject&>(f).pFunction;
 }
 
+__forceinline GASFnCall::~GASFnCall() {}
+
 // From src/ThirdParty_Scaleform/0x00981090_FUN_00981090.cpp
 // FUNCTION: 0x00981090
 void GASCFunctionObject::Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, const char* pmethodName) throw()
@@ -41,3 +43,16 @@ void GASCFunctionObject::Invoke(const GASFnCall& fn, GASLocalFrame* localFrame, 
             pFunction(fn);
     }
 }
+
+// FUNCTION: 0x00981860
+GASCFunctionObject::GASCFunctionObject(GASStringContext* psc) : GASFunctionObject(0), pFunction(0) {}
+
+// FUNCTION: 0x00981890
+GASCFunctionObject::GASCFunctionObject(GASStringContext* psc, GASObject* pprototype, GASCFunctionPtr func) throw()
+    : GASFunctionObject(0), pFunction(func)
+{
+    GASObject::Set__proto__(psc, 0);
+}
+
+// FUNCTION: 0x00981920
+GASCFunctionObject::GASCFunctionObject(GASCFunctionPtr func) : GASFunctionObject(0), pFunction(func) {}

@@ -20,6 +20,15 @@ UPInt GFxTextParagraph::GetLength() const
     return lenVar;
 }
 
+// FUNCTION: 0x00984F40 GFxStyledText::NewLineStr
+const char* (GFxStyledText::*EmitNewLineStr)() const = &GFxStyledText::NewLineStr;
+
+// FUNCTION: 0x009851A0 TwipsToPixels<int>
+template int TwipsToPixels<int>(int);
+
+// FUNCTION: 0x00986C60 GFxStyledText::HTMLImageTagInfo::operator=
+GFxStyledText::HTMLImageTagInfo& (GFxStyledText::HTMLImageTagInfo::*EmitCopyHTMLImageInfo)(const GFxStyledText::HTMLImageTagInfo&) = &GFxStyledText::HTMLImageTagInfo::operator=;
+
 // FUNCTION: 0x00987A30
 GFxStyledText::ParagraphsIterator GFxStyledText::GetParagraphByIndex(UPInt indexArg, UPInt* indexInParagraphArg)
 {
@@ -51,6 +60,11 @@ GFxStyledText::ParagraphsIterator GFxStyledText::GetNearestParagraphByIndex(UPIn
     }
     return ParagraphsIterator();
 }
+
+// FUNCTION: 0x00989A00 std::garray_base<GFxStyledText::HTMLImageTagInfo>::push_back
+template void GTL::garray_base<GFxStyledText::HTMLImageTagInfo, GFxStyledText::HTMLImageTagInfoArray>::push_back(const GFxStyledText::HTMLImageTagInfo&);
+
+// FUNCTION: 0x00989E90 GFxStyledText::GetAllocator
 
 // FUNCTION: 0x0098A080
 void GFxStyledText::GetTextAndParagraphFormat

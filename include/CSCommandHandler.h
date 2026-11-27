@@ -28,7 +28,7 @@ public:
     Command* NewCommand();  // 0x007468C0
     int GetMovementMode(void* creature, unsigned int commandType);  // 0x00745250
     static bool IsValidAbilityTarget(int userId, int targetId, char flags);  // 0x00742E00
-    static int __stdcall GetAbilityAutoDraw(CCCreature* creature, int ability);  // 0x00742F20
+    int GetAbilityAutoDraw(CCCreature* creature, int ability);  // 0x00742F20
     void SendCommandComplete(Command* command, CCObject* object);  // 0x00743DD0
     void ReleaseLookAtAndProjectiles(CCCreature* creature);  // 0x00745D70
 

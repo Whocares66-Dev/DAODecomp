@@ -88,38 +88,6 @@ public:
     void FUN_00979F00(const Value12& value);
 };
 
-// From src/ThirdParty_Scaleform/0x00978FC0_FUN_00978FC0.cpp
-// FUNCTION: 0x00978FC0
-void Unknown::Update(float* p) {
-    m1 = p[1] * m0 + m1;
-    m3 = p[3] * m2 + m3;
-    m5 = p[5] * m4 + m5;
-    m7 = p[7] * m6 + m7;
-    m0 = p[0] * m0;
-    m2 = p[2] * m2;
-    m4 = p[4] * m4;
-    m6 = p[6] * m6;
-}
-
-// From src/ThirdParty_Scaleform/0x00979020_FUN_00979020.cpp
-// FUNCTION: 0x00979020
-void MatrixLike::FUN_00979020(char* dst) {
-    FUN_0090B0D0(dst, 0x200,
-        "    *         +\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n| %4.4f %4.4f|\n",
-        (double)values[0], (double)values[1],
-        (double)values[2], (double)values[3],
-        (double)values[4], (double)values[5],
-        (double)values[6], (double)values[7]);
-}
-
-// From src/ThirdParty_Scaleform/0x009790A0_FUN_009790A0.cpp
-// FUNCTION: 0x009790A0
-int __fastcall FUN_009790A0(float* p)
-{
-    return p[0] == 1.0f && p[2] == 1.0f && p[4] == 1.0f && p[6] == 1.0f &&
-           p[1] == 0.0f && p[3] == 0.0f && p[5] == 0.0f && p[7] == 0.0f;
-}
-
 // From src/ThirdParty_Scaleform/0x00979100_ResampleImage.cpp
 // FUNCTION: 0x00979100
 void __stdcall ResampleImage(int a1,int a2,int a3,int a4,int a5,int a6,int a7,int a8,int mode)
@@ -179,18 +147,6 @@ void GFxArrayData::FUN_00979560(unsigned n) {
  if (!n) { if (data) GMemory::Free(data); data = 0; }
  else if (data) data = GMemory::Realloc(data, n * 40);
  else { unsigned size = n * 40; data = GMemory::Alloc(size); memset(data, 0, size); }
-}
-
-// From src/ThirdParty_Scaleform/0x00979600_FUN_00979600.cpp
-// FUNCTION: 0x00979600
-VecLike& VecLike::FUN_00979600(const VecLike& other)
-{
-    a = other.a; b = other.b; c = other.c; d = other.d;
-    float y0 = other.y, z0 = other.z, w0 = other.w;
-    x = other.x; y = y0; z = z0; w = w0;
-    float r0 = other.r;
-    q = other.q; r = r0;
-    return *this;
 }
 
 // From src/ThirdParty_Scaleform/0x00979670_FUN_00979670.cpp

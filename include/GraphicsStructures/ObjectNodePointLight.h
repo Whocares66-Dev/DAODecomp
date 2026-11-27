@@ -18,7 +18,7 @@ public:
     virtual unsigned GetNodeSize();                                           // 0x0055F3E0
     virtual unsigned char GetUseVariationTint();                              // 0x0055F3F0
     static void* __cdecl ConstructNode(void* memory, void* owner, void* blueprint);  // 0x0055F220
-    float color[4];                // +0x130 (node SetColor)
+    Math::Vector4f color;          // +0x130 (node SetColor)
     float radius;                  // +0x140 (node radius)
     int unk144;                    // +0x144
     float flicker[3];              // +0x148..+0x150 (the flicker controller's arguments; none when [0] <= 0)

@@ -5,6 +5,10 @@
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLog.h"
 
+// FUNCTION: 0x0096EE80 std::garray_base<GFxButtonRecord>::reserve
+
+// FUNCTION: 0x0096F930 std::garray<GFxButtonAction>::resize_impl
+
 // FUNCTION: 0x0096FAC0
 void GFxButtonCharacterDef::Read(GFxLoadProcess* p, GFxTagType tagType)
 {
@@ -87,4 +91,13 @@ UInt ForceEmit_GFxButtonCharacterDef_GetResourceTypeCode(const GFxButtonCharacte
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x00972210
+GFxButtonCharacterDef::GFxButtonCharacterDef()
+    : Sound(0), pScale9Grid(0)
+{
+
+}
+
 // FUNCTION: 0x00972250 GFxButtonCharacterDef::GetResourceTypeCode
+
+// FUNCTION: 0x009724B0 GFxButtonCharacterDef::`scalar deleting destructor'

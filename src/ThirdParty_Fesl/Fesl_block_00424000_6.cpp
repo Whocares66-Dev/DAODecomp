@@ -242,28 +242,6 @@ struct FUN_00427EC0 : FeslBaseA, FeslBaseB {
 
 // Initializes the hub's four hostname lookup slots, default hosts, ports and path.
 
-// From src/ThirdParty_Fesl/0x004249C0_FUN_004249C0.cpp
-// FUNCTION: 0x004249C0
-void FeslObj::FUN_004249C0(int a, const char *in, unsigned int len)
-{
-    unsigned int size;
-    char *buf;
-    unsigned int enc = ((len + 2) / 3) * 4;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    size = enc + 1;
-    buf = (char *)DAT_00C1D9E0->Alloc(size, 2);
-    if (!buf) {
-        DAT_00C1D9E8->Print(buf, "--- out of memory\n");
-        return;
-    }
-    DirtySDK::Base64Encode(len, in, buf);
-    FUN_004248C0(a, buf, size);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->Free(buf, 2);
-}
-
 // From src/ThirdParty_Fesl/0x00424F10_FUN_00424F10.cpp
 // FUNCTION: 0x00424F10
 int FeslOwner::FUN_00424F10(const FeslObject& other) {

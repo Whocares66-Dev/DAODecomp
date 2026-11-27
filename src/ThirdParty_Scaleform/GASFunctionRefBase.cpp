@@ -32,6 +32,22 @@ void GASFunctionRefBase::DropRefs()
     LocalFrame = 0;
 }
 
+// FUNCTION: 0x00980C30
+void GASFunctionRefBase::SetInternal(bool internal)
+{
+    if (LocalFrame && IsInternal() != internal)
+    {
+        if (!IsInternal())
+            LocalFrame->Release();
+        else
+            LocalFrame->AddRef();
+    }
+    if (internal)
+        Flags |= FuncRef_Internal;
+    else
+        Flags &= ~FuncRef_Internal;
+}
+
 // FUNCTION: 0x00980C80
 void GASFunctionRefBase::SetLocalFrame(GASLocalFrame* frame, bool internal)
 {

@@ -1,6 +1,7 @@
 #pragma once
 #include <stddef.h>
 #include "OC3Ent/Face/FxObject.h"
+#include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxArray.h"
 
 namespace OC3Ent {
@@ -10,13 +11,23 @@ class FxArchive;
 
 struct FxFaceGraphNodeGroup {
     FxClass* nodeType;
+    FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup&);
     FxArray<FxFaceGraphNode*> nodes;
     void Clear();  // 0x00A15730
     bool AddNode(FxFaceGraphNode* node);  // 0x00A15760
 };
 
+struct FxFaceGraphNodeHashEntry {
+    FxString name;
+    FxFaceGraphNode* node;
+};
+
 struct FxFaceGraphNodeHash {
-    char pad[0x6010];
+    unsigned count;
+    unsigned removed;
+    unsigned collisions;
+    unsigned hits;
+    FxArray<FxFaceGraphNodeHashEntry> buckets[2048];
     FxFaceGraphNodeHash();  // 0x00A16270
     bool FUN_00A16010(const char*, FxFaceGraphNode**);  // 0x00A16010
     void Clear();  // 0x00A1B690

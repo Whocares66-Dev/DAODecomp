@@ -120,36 +120,6 @@ struct Parser {
 };
 // Skips whitespace while advancing the parser state.
 
-// From src/ThirdParty_Scaleform/0x00986170_FUN_00986170.cpp
-// FUNCTION: 0x00986170
-unsigned __fastcall FUN_00986170(void* self, void*, int value) {
- if (!((unsigned*)self)[1]) return 0;
- unsigned lo = 0, hi = ((unsigned*)self)[1] - 1, previous = 0;
- while (lo < hi) {
-  if (hi == (unsigned)-1) break;
-  unsigned mid = (lo + hi) >> 1;
-  UnknownRange* r = &(*(UnknownRange**)self)[mid];
-  int cmp;
-  if (value >= r->start && value <= r->start + r->length - 1) return mid;
-  if (value < r->start) cmp = r->start - value;
-  else cmp = r->length - value + r->start;
-  if (cmp == 0) return mid;
-  if (cmp < 0) { previous = lo; lo = mid + 1; }
-  else hi = mid - 1;
- }
- if (lo == hi && (*(UnknownRange**)self)[lo].FUN_0091FB10(value) == 0) return lo;
- while (previous < hi) {
-  UnknownRange* r = &(*(UnknownRange**)self)[previous + 1];
-  int cmp;
-  if (value >= r->start && value <= r->start + r->length - 1) return previous;
-  if (value < r->start) cmp = r->start - value;
-  else cmp = r->length - value + r->start;
-  if (cmp >= 0) break;
-  ++previous;
- }
- return previous;
-}
-
 // From src/ThirdParty_Scaleform/0x00986B30_FUN_00986B30.cpp
 // FUNCTION: 0x00986B30
 FUN_00986B30::FUN_00986B30(int param_1, int param_2) {
@@ -164,24 +134,6 @@ FUN_00986B30::FUN_00986B30(int param_1, int param_2) {
     unk20 = 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00986C60_FUN_00986C60.cpp
-// FUNCTION: 0x00986C60
-Rec* Rec::Assign(const Rec& o)
-{
-    if (o.node) o.node->ops->addRef(o.node);
-    if (node) node->ops->release(node, 0);
-    node = o.node;
-    a.Assign(o.a);
-    b.Assign(o.b);
-    c = o.c;
-    d = o.d;
-    e = o.e;
-    f = o.f;
-    g = o.g;
-    h = o.h;
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x00986D30_FUN_00986D30.cpp
 // FUNCTION: 0x00986D30
 int Container::FUN_00986D30(Key* key) {
@@ -193,19 +145,6 @@ int Container::FUN_00986D30(Key* key) {
     unsigned index = unk0->unk4 & hash;
     if (p) p->unk8->release(p, 0);
     return FUN_00986D90(key, index);
-}
-
-// From src/ThirdParty_Scaleform/0x00986DF0_FUN_00986DF0.cpp
-// FUNCTION: 0x00986DF0
-IndexResult IndexRange::FUN_00986DF0(int value) {
-    int index = FUN_00986170(value);
-    IndexResult result;
-    result.owner = this;
-    result.index = 0;
-    if (index < 0) result.index = 0;
-    else if ((unsigned)index >= unk04) result.index = unk04 - 1;
-    else result.index = index;
-    return result;
 }
 
 // From src/ThirdParty_Scaleform/0x00986E30_FUN_00986E30.cpp

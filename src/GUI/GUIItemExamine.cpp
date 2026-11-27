@@ -1,5 +1,7 @@
 #include "GUI/GUIItemExamine.h"
 
+#include "CClientExoApp.h"
+#include "GUI/DragonAgeGUISystem.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
@@ -29,6 +31,20 @@ template<> inline ExamineHandler::MemberFunctionMessageHandler()
 }
 
 namespace GUI {
+
+// FUNCTION: 0x00720010
+bool GUIItemExamine::HandleMessage_ShowItemExamineMessage(const ShowItemExamineMessage& message)
+{
+    // The message's string uses the engine allocator in the executable.
+    attr0xC0.Set(reinterpret_cast<const ECBase::ECString&>(message.name));
+    attr0xE8.Set(message.flag20);
+    attr0xF8.Set(message.flag21);
+    DragonAgeGUISystem* guiSystem = static_cast<DragonAgeGUISystem*>(g_clientExoApp->guiSystem);
+    if (guiSystem) {
+        guiSystem->ShowAndPushScene(0x3a);
+    }
+    return true;
+}
 
 // FUNCTION: 0x00720080
 GUIItemExamine::~GUIItemExamine() {}

@@ -1,6 +1,7 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
+#include <intrin.h>
 
 namespace Stub { OC3Ent::Face::FxObject* ReturnZero(); }
 
@@ -19,8 +20,30 @@ template<> __forceinline FxArray<FxFaceGraphNodeLink>::FxArray(unsigned int rese
 }
 
 
+template<class T>
+static __forceinline void SerializeGraphElement(T* node, FxArchive& arc)
+{
+    node->Serialize(arc);
+}
+
+void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty*);
+
+template<> __forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned int length)
+{
+    if (!length)
+        data = 0;
+    else
+        data = static_cast<FxFaceGraphNodeUserProperty*>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
 template<> void FxArray<FxFaceGraphNodeLink>::Clear();
 template<> void FxArray<FxFaceGraphNodeUserProperty>::Clear();
+
+template<> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray();
+
+template<> inline FxArray<FxFaceGraphNodeLink>::~FxArray();
 
 template<>
 __forceinline FxArray<FxFaceGraphNode*>::~FxArray()
@@ -170,6 +193,86 @@ template<> void FxArray<FxFaceGraphNodeLink>::PushBack(const FxFaceGraphNodeLink
     }
 }
 
+// FUNCTION: 0x00A143A0
+template<>
+FxArchive& FxArray<FxFaceGraphNodeLink>::Serialize(FxArchive& arc)
+{
+    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading()) {
+        unsigned int version = 0;
+        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short&>(version));
+    }
+    unsigned int length = count;
+    arc.FUN_00A0E350(length);
+    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    if (saving) {
+        for (unsigned int i = 0; i < length; ++i)
+            SerializeGraphElement(data + i, arc);
+    }
+    if (!saving) {
+        FxArray pending(length);
+        if (length > 0) {
+            FxFaceGraphNodeLink* item = pending.data;
+            unsigned int i = 0;
+            do {
+                ConstructGraphNodeLink(item);
+                item->Serialize(arc);
+                ++i;
+                ++item;
+            } while (i < length);
+        }
+        FxFaceGraphNodeLink* oldData = data;
+        _WriteBarrier();
+        data = pending.data;
+        _WriteBarrier();
+        pending.data = oldData;
+        FxSwap(capacity, pending.capacity);
+        unsigned int oldCount = count;
+        count = length;
+        pending.count = oldCount;
+    }
+    return arc;
+}
+
+// FUNCTION: 0x00A14500
+template<>
+FxArchive& FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive& arc)
+{
+    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading()) {
+        unsigned int version = 0;
+        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short&>(version));
+    }
+    unsigned int length = count;
+    arc.FUN_00A0E350(length);
+    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    if (saving) {
+        for (unsigned int i = 0; i < length; ++i)
+            SerializeGraphElement(data + i, arc);
+    }
+    if (!saving) {
+        FxArray pending(length);
+        if (length > 0) {
+            FxFaceGraphNodeUserProperty* item = pending.data;
+            unsigned int i = 0;
+            do {
+                ConstructDefaultUserProperty(item);
+                item->Serialize(arc);
+                ++i;
+                ++item;
+            } while (i < length);
+        }
+        FxFaceGraphNodeUserProperty* oldData = data;
+        _WriteBarrier();
+        data = pending.data;
+        _WriteBarrier();
+        pending.data = oldData;
+        FxSwap(capacity, pending.capacity);
+        unsigned int oldCount = count;
+        count = length;
+        pending.count = oldCount;
+    }
+    return arc;
+}
+
 // FUNCTION: 0x00A14660
 template<>
 inline FxArray<FxFaceGraphNodeLink>::~FxArray()
@@ -221,6 +324,13 @@ void FxFaceGraphNode::FUN_00A14770(const FxFaceGraphNodeUserProperty& property)
         userProperties.PushBack(property);
 }
 
+// FUNCTION: 0x00A14790
+FxFaceGraphNode::FxFaceGraphNode()
+    : unkC(false), unk10(0.0f), unk14(1.0f), unk18(0), flag34(true)
+{
+    _ReadWriteBarrier();
+}
+
 // FUNCTION: 0x00A14820
 void FxFaceGraphNode::Serialize(FxArchive& arc)
 {
@@ -238,6 +348,24 @@ void FxFaceGraphNode::Serialize(FxArchive& arc)
             nodes.Reserve(outputCount);
     }
 }
+// FUNCTION: 0x00A1A6E0
+template<>
+void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
+{
+    if (n > capacity) {
+        FxArray pending(n);
+        while (pending.count < count) {
+            const FxFaceGraphNodeUserProperty* source = data + pending.count;
+            FxFaceGraphNodeUserProperty* destination = pending.data + pending.count;
+            new (destination) FxFaceGraphNodeUserProperty(*source);
+            ++pending.count;
+        }
+        FxSwap(data, pending.data);
+        FxSwap(capacity, pending.capacity);
+        FxSwap(count, pending.count);
+    }
+}
+
 
 }
 }

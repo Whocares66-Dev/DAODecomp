@@ -462,59 +462,25 @@ GASNumber GASValue::ToNumber(GASEnvironment* envArg) const
     }
 }
 
-// FUNCTION: 0x00983C00
-SInt32 GASValue::ToInt32(GASEnvironment* envArg) const
+// FUNCTION: 0x00982CA0
+GFxASCharacter* GASValue::ToASCharacter(const GASEnvironment* envArg) const
 {
-    if (T.Type == INTEGER)
+    if (T.Type == CHARACTER && envArg)
     {
-        return NV.Int32Value;
+        if (V.pCharHandle)
+        return V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot());
     }
-    else
-    {
-
-        static const GASNumber UINT32MAX = GASNumber(~0u);
-        static const GASNumber INT32MAX = GASNumber(1UL<<31)-1;
-        static const GASNumber INT32MIN = -GASNumber(1UL<<31);
-
-        GASNumber vVar = ToNumber(envArg);
-        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
-        return 0;
-        if (vVar >= INT32MIN && vVar <= INT32MAX)
-        return (SInt32)vVar;
-
-        GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
-
-        SInt32 rvVar = -SInt32(~0u - uvVar + 1);
-        if (vVar < 0) rvVar = -rvVar;
-
-        return rvVar;
-    }
+    return 0;
 }
 
-// FUNCTION: 0x00983CF0
-UInt32 GASValue::ToUInt32(GASEnvironment* envArg) const
+// FUNCTION: 0x00982D00
+const GASString& GASValue::GetCharacterNamePath(GASEnvironment* envArg) const
 {
-    if (T.Type == INTEGER)
-    {
-        return NV.UInt32Value;
-    }
-    else
-    {
 
-        static const GASNumber UINT32MAX = GASNumber(~0u);
-
-        GASNumber vVar = ToNumber(envArg);
-        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
-        return 0;
-        if (vVar >= 0 && vVar <= UINT32MAX)
-        return (UInt32)vVar;
-
-        GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
-        if (vVar < 0) uvVar = 0u-uvVar;
-        return uvVar;
-    }
+    if(V.pCharHandle)
+    if(V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot()))
+    return V.pCharHandle->GetNamePath();
+    return envArg->GetBuiltin(GASBuiltin_empty_);
 }
 
 // FUNCTION: 0x00982F20
@@ -574,6 +540,68 @@ bool GASValue::ToBool(const GASEnvironment* envArg) const
     }
 }
 
+// FUNCTION: 0x00983430
+GASValue& GASFnCall::Arg(int nArg) const
+{
+    GASSERT(nArg < NArgs);
+    return Env->Bottom(FirstArgBottomIndex - nArg);
+}
+
+// FUNCTION: 0x00983C00
+SInt32 GASValue::ToInt32(GASEnvironment* envArg) const
+{
+    if (T.Type == INTEGER)
+    {
+        return NV.Int32Value;
+    }
+    else
+    {
+
+        static const GASNumber UINT32MAX = GASNumber(~0u);
+        static const GASNumber INT32MAX = GASNumber(1UL<<31)-1;
+        static const GASNumber INT32MIN = -GASNumber(1UL<<31);
+
+        GASNumber vVar = ToNumber(envArg);
+        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
+        return 0;
+        if (vVar >= INT32MIN && vVar <= INT32MAX)
+        return (SInt32)vVar;
+
+        GASNumber anvVar = floor(GTL::gabs(vVar));
+        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
+
+        SInt32 rvVar = -SInt32(~0u - uvVar + 1);
+        if (vVar < 0) rvVar = -rvVar;
+
+        return rvVar;
+    }
+}
+
+// FUNCTION: 0x00983CF0
+UInt32 GASValue::ToUInt32(GASEnvironment* envArg) const
+{
+    if (T.Type == INTEGER)
+    {
+        return NV.UInt32Value;
+    }
+    else
+    {
+
+        static const GASNumber UINT32MAX = GASNumber(~0u);
+
+        GASNumber vVar = ToNumber(envArg);
+        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
+        return 0;
+        if (vVar >= 0 && vVar <= UINT32MAX)
+        return (UInt32)vVar;
+
+        GASNumber anvVar = floor(GTL::gabs(vVar));
+        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
+        if (vVar < 0) uvVar = 0u-uvVar;
+        return uvVar;
+    }
+}
+
 GASObject* GASValue::ToObject(const GASEnvironment* envArg) const
 {
     if (T.Type == OBJECT)
@@ -607,17 +635,6 @@ GASObject* GASValue::ToObject(const GASEnvironment* envArg) const
     return NULL;
 }
 
-// FUNCTION: 0x00982CA0
-GFxASCharacter* GASValue::ToASCharacter(const GASEnvironment* envArg) const
-{
-    if (T.Type == CHARACTER && envArg)
-    {
-        if (V.pCharHandle)
-        return V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot());
-    }
-    return 0;
-}
-
 GASObjectInterface* GASValue::ToObjectInterface(const GASEnvironment* envArg) const
 {
     if (T.Type == CHARACTER)
@@ -647,15 +664,6 @@ void GASValue::ConvertToNumber(GASEnvironment* pEnvArg)
 void GASValue::ConvertToString(GASEnvironment* pEnvArg)
 {
     GASString strVar = ToString(pEnvArg);
-    DropRefs();
-    T.Type = STRING;
-    V.pStringNode = strVar.GetNode();
-    V.pStringNode->AddRef();
-}
-
-void GASValue::ConvertToStringVersioned(GASEnvironment* pEnvArg, UInt versionArg)
-{
-    GASString strVar = ToStringVersioned(pEnvArg, versionArg);
     DropRefs();
     T.Type = STRING;
     V.pStringNode = strVar.GetNode();
@@ -906,15 +914,6 @@ GASValue GASValue::Compare (GASEnvironment* envArg, const GASValue& vArg, int ac
     return GASValue(resultVar);
 }
 
-void GASValue::StringConcat(GASEnvironment* envArg, const GASString& strArg)
-{
-    GASString tempstrVar(ToString(envArg) + strArg);
-    DropRefs();
-    T.Type = STRING;
-    V.pStringNode = tempstrVar.GetNode();
-    V.pStringNode->AddRef();
-}
-
 static void GAS_CheckForListenersMemLeak(GASObject* objectValueArg)
 {
     if (objectValueArg->RefCount == 2 && objectValueArg->IsListenerSet)
@@ -1070,23 +1069,6 @@ void GASValue::SetPropertyValue(GASEnvironment* envArg, GASObjectInterface* this
             envArg->LogScriptError("Error: setter method is null.");
         }
     }
-}
-
-// FUNCTION: 0x00982D00
-const GASString& GASValue::GetCharacterNamePath(GASEnvironment* envArg) const
-{
-
-    if(V.pCharHandle)
-    if(V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot()))
-    return V.pCharHandle->GetNamePath();
-    return envArg->GetBuiltin(GASBuiltin_empty_);
-}
-
-// FUNCTION: 0x00983430
-GASValue& GASFnCall::Arg(int nArg) const
-{
-    GASSERT(nArg < NArgs);
-    return Env->Bottom(FirstArgBottomIndex - nArg);
 }
 
 GFxLog* GASFnCall::GetLog() const

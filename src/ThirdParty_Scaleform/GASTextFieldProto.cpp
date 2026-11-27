@@ -14,6 +14,8 @@ template<> double TwipsToPixels(double);
 #include "gfx/GUTF8Util.h"
 #include <new>
 
+#include "gfx/GFxArray.h"
+
 class GASStyleSheetObject;
 
 extern const GASNameFunction DAT_00C18170[];
@@ -39,6 +41,55 @@ static __forceinline void SetTextFieldDirty(GFxEditTextCharacter* field)
         root->SetDirtyFlag();
 }
 
+// FUNCTION: 0x00920B20
+void GASTextFieldProto::setTextFormat(const GASFnCall& fn)
+{
+    if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != GASObjectInterface::Object_TextField)
+        return;
+    GFxEditTextCharacter* field = static_cast<GFxEditTextCharacter*>(fn.ThisPtr);
+    if (!HasStyleSheet(*field))
+    {
+        if (fn.NArgs == 1)
+        {
+            GASObject* obj = fn.Arg(0).ToObject(fn.Env);
+            if (obj && obj->GetObjectType() == GASObjectInterface::Object_TextFormat)
+            {
+                GASTextFormatObject* fmt = static_cast<GASTextFormatObject*>(obj);
+                field->pDocument->SetTextFormat(fmt->TextFormat);
+                field->pDocument->SetParagraphFormat(fmt->ParagraphFormat);
+                FUN_0091FE10(field);
+            }
+        }
+        else if (fn.NArgs == 2)
+        {
+            GASObject* obj = fn.Arg(1).ToObject(fn.Env);
+            if (obj && obj->GetObjectType() == GASObjectInterface::Object_TextFormat)
+            {
+                GASTextFormatObject* fmt = static_cast<GASTextFormatObject*>(obj);
+                field->pDocument->SetTextFormat(fmt->TextFormat, (UInt)fn.Arg(0).ToNumber(fn.Env));
+                field->pDocument->SetParagraphFormat(fmt->ParagraphFormat, (UInt)fn.Arg(0).ToNumber(fn.Env));
+                FUN_0091FE10(field);
+            }
+        }
+        else if (fn.NArgs >= 3)
+        {
+            GASObject* obj = fn.Arg(2).ToObject(fn.Env);
+            if (obj && obj->GetObjectType() == GASObjectInterface::Object_TextFormat)
+            {
+                GASTextFormatObject* fmt = static_cast<GASTextFormatObject*>(obj);
+                UInt first = (UInt)fn.Arg(0).ToNumber(fn.Env);
+                UInt last = (UInt)fn.Arg(1).ToNumber(fn.Env);
+                if (first <= last)
+                {
+                    field->pDocument->SetTextFormat(fmt->TextFormat, first, last);
+                    field->pDocument->SetParagraphFormat(fmt->ParagraphFormat, first, last);
+                    FUN_0091FE10(field);
+                }
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00920DA0
 void GASTextFieldProto::getNewTextFormat(const GASFnCall& fn)
 {
@@ -57,6 +108,58 @@ void GASTextFieldProto::getNewTextFormat(const GASFnCall& fn)
     }
     else
         fn.Result->SetUndefined();
+}
+
+// FUNCTION: 0x00920E70
+void GASTextFieldProto::replaceText(const GASFnCall& fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    {
+        GFxEditTextCharacter* field = static_cast<GFxEditTextCharacter*>(fn.ThisPtr);
+        if (!HasStyleSheet(*field) && fn.NArgs >= 3)
+        {
+            GASNumber begin = fn.Arg(0).ToNumber(fn.Env);
+            GASNumber end = fn.Arg(1).ToNumber(fn.Env);
+            GASString text = fn.Arg(2).ToString(fn.Env);
+            UInt length = text.GetLength();
+            UPInt first = (UPInt)begin;
+            UPInt last = (UPInt)end;
+            if (first <= last)
+            {
+                const GFxTextFormat* textFormat;
+                const GFxTextParagraphFormat* paragraphFormat;
+                if (first >= field->pDocument->GetLength())
+                {
+                    textFormat = field->pDocument->GetDefaultTextFormat();
+                    paragraphFormat = field->pDocument->GetDefaultParagraphFormat();
+                }
+                else
+                {
+                    field->pDocument->GetTextAndParagraphFormat(&textFormat, &paragraphFormat, first);
+                }
+                wchar_t buffer[1024];
+                if (length < sizeof(buffer) / sizeof(buffer[0]))
+                {
+                    GUTF8Util::DecodeString(buffer, text.ToCStr());
+                    field->pDocument->ReplaceText(buffer, first, last);
+                }
+                else
+                {
+                    wchar_t* decoded = static_cast<wchar_t*>(GALLOC((length + 1) * sizeof(wchar_t)));
+                    GUTF8Util::DecodeString(decoded, text.ToCStr());
+                    field->pDocument->ReplaceText(decoded, first, last);
+                    GFREE(decoded);
+                }
+                if (field->pDocument->HasEditorKit())
+                    field->pDocument->GetEditorKit()->SetCursorPos(first + length, false);
+                if (paragraphFormat)
+                    field->pDocument->SetParagraphFormat(*paragraphFormat, first, first + length);
+                if (textFormat)
+                    field->pDocument->SetTextFormat(*textFormat, first, first + length);
+                FUN_0091FE10(field);
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x009210B0
@@ -345,6 +448,29 @@ void GASTextFieldProto::getLineIndexOfChar(const GASFnCall& fn)
     }
 }
 
+// FUNCTION: 0x00921CF0
+void GASTextFieldProto::copyToClipboard(const GASFnCall& fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    {
+        GFxEditTextCharacter* field = static_cast<GFxEditTextCharacter*>(fn.ThisPtr);
+        GFxTextEditorKit* editor = field->pDocument->GetEditorKit();
+        if (editor)
+        {
+            bool richText = editor->DoesUseRichClipboard();
+            UInt first = (UInt)editor->GetBeginSelection();
+            UInt last = (UInt)editor->GetEndSelection();
+            if (fn.NArgs >= 1)
+                richText = fn.Arg(0).ToBool(fn.Env);
+            if (fn.NArgs >= 2)
+                first = (UInt)fn.Arg(1).ToNumber(fn.Env);
+            if (fn.NArgs >= 3)
+                last = (UInt)fn.Arg(2).ToNumber(fn.Env);
+            editor->CopyToClipboard(first, last, richText);
+        }
+    }
+}
+
 // FUNCTION: 0x00921E10
 void GASTextFieldProto::cutToClipboard(const GASFnCall& fn)
 {
@@ -588,6 +714,43 @@ void GASTextFieldProto::setNewTextFormat(const GASFnCall& fn)
                 const GFxTextParagraphFormat* paragraphFormat = field->pDocument->GetDefaultParagraphFormat();
                 field->pDocument->SetDefaultTextFormat(textFormat->Merge(format->TextFormat));
                 field->pDocument->SetDefaultParagraphFormat(paragraphFormat->Merge(format->ParagraphFormat));
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x009296A0
+void GASTextFieldProto::setImageSubstitutions(const GASFnCall& fn)
+{
+    fn.Result->SetBool(false);
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    {
+        GFxEditTextCharacter* field = static_cast<GFxEditTextCharacter*>(fn.ThisPtr);
+        if (fn.NArgs >= 1)
+        {
+            if (fn.Arg(0).IsNull())
+            {
+                field->ClearIdImageDescAssoc();
+                field->pDocument->ClearImageSubstitutor();
+                field->pDocument->SetCompleteReformatReq();
+                return;
+            }
+            GASObject* object = fn.Arg(0).ToObject(fn.Env);
+            if (object)
+            {
+                if (object->GetObjectType() == GASObjectInterface::Object_Array)
+                {
+                    GASArrayObject* array = static_cast<GASArrayObject*>(object);
+                    int count = array->GetSize();
+                    for (int i = 0; i < count; ++i)
+                        field->ProceedImageSubstitution(fn, i, array->GetElementPtr(i));
+                }
+                else
+                    field->ProceedImageSubstitution(fn, 0, &fn.Arg(0));
+            }
+            else
+            {
+                field->LogWarning("%s.setImageSubstitutions() failed: parameter should be either 'null', object or array\n", field->GetName().ToCStr());
             }
         }
     }

@@ -149,14 +149,6 @@ bool GFxSprite::FUN_009680C0() {
  return unk1C9 == 1;
 }
 
-// From src/ThirdParty_Scaleform/0x00969260_FUN_00969260.cpp
-// FUNCTION: 0x00969260
-void FUN_00969260_This::FUN_00969260(float a, float b) {
-    FUN_00966B30(0);
-    unk1B4->FUN_009DB780(FUN_00920110(a), FUN_00920110(b));
-    FUN_0097B310();
-}
-
 // From src/ThirdParty_Scaleform/0x0096A1D0_FUN_0096A1D0.cpp
 // FUNCTION: 0x0096A1D0
 void GASMovieClipObject::FUN_0096A1D0(GASStringContext* context, GASObject* object) {

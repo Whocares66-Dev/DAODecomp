@@ -418,26 +418,6 @@ void X::FUN_00926EA0() {
         GMemory_Free(value);
 }
 
-// From src/ThirdParty_Scaleform/0x00926EC0_FUN_00926EC0.cpp
-// FUNCTION: 0x00926EC0
-int* FUN_00926EC0_Object::FUN_00926EC0(int* entry) {
-    if (table != 0) {
-        unsigned length = *(unsigned*)*entry & 0x7fffffff;
-        int* words = (int*)*entry;
-        const unsigned char* text = (const unsigned char*)(words + 3);
-        unsigned value = FUN_0090F100(text, length, 0x1505);
-        int* slots = table;
-        int key = slots[1];
-        int index = FUN_009247B0(entry, key & value);
-        if (index >= 0) {
-            int* result = table + (index * 3 + 3);
-            if (result != 0)
-                return result + 1;
-        }
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00926F20_FUN_00926F20.cpp
 // FUNCTION: 0x00926F20
 void Cursor::FUN_00926F20(void* p) {

@@ -3,6 +3,7 @@
 // Proven by 0x00A1BE80 (Compile), 0x00A19B60 (Update), and 0x00A1C310 (~FxCompiledFaceGraph).
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxString.h"
+#include "OC3Ent/Face/FxName.h"
 
 namespace OC3Ent {
 namespace Face {
@@ -10,20 +11,36 @@ namespace Face {
 class FxArchive;
 class FxFaceGraph;
 class FxFaceGraphNode;
+class FxFaceGraphNodeUserProperty;
 
 struct FxCompiledFaceGraphLink {
+    __forceinline FxCompiledFaceGraphLink() : nodeIndex(~0u), linkFnType(-1), params(0) {}
+    __forceinline FxCompiledFaceGraphLink(const FxCompiledFaceGraphLink& other)
+        : nodeIndex(other.nodeIndex), linkFnType(other.linkFnType), params(other.params) {}
+    void Clear();  // 0x00A1A8F0
+
     unsigned int nodeIndex;     // +0x00
     int linkFnType;             // +0x04
-    float* linkFnParams;        // +0x08
-    unsigned int paramsCapacity;// +0x0C
-    unsigned int paramsCount;   // +0x10
+    FxArray<float> params;      // +0x08
 };
+
+void FUN_00A1AB80(FxCompiledFaceGraphLink* first, FxCompiledFaceGraphLink* end);
+
+template<>
+__forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
+{
+    FUN_00A1AB80(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
 
 typedef char FxCompiledFaceGraphLink_size[sizeof(FxCompiledFaceGraphLink) == 0x14 ? 1 : -1];
 
 struct FxCompiledFaceGraphNode {
     int nodeType;               // +0x00
-    int unk04;                  // +0x04
+    FxName name;                // +0x04
     float nodeMin;              // +0x08
     float oneOverNodeMin;       // +0x0C
     float nodeMax;              // +0x10
@@ -34,11 +51,11 @@ struct FxCompiledFaceGraphNode {
     int operation;              // +0x24
     int inputOp;                // +0x28
     int unk2C;                  // +0x2C
-    FxCompiledFaceGraphLink* links; // +0x30
-    unsigned int linksCapacity; // +0x34
-    unsigned int linksCount;    // +0x38
-    char pad3C[12];             // +0x3C
+    FxArray<FxCompiledFaceGraphLink> links;  // +0x30
+    FxArray<FxFaceGraphNodeUserProperty> properties;  // +0x3C
 
+    FxCompiledFaceGraphNode();  // 0x00A1B7E0
+    FxCompiledFaceGraphNode(const FxCompiledFaceGraphNode& other);  // 0x00A1B720
     FxCompiledFaceGraphNode(FxFaceGraphNode* node, void* owner);  // 0x00A1B290
     ~FxCompiledFaceGraphNode();                                   // 0x00A1B4A0
 };
@@ -58,8 +75,16 @@ struct FxChannelNodeState {
     int mode;                   // +0x24
     int nextMode;               // +0x28
     bool started;               // +0x2C
-    char pad2D[3];              // +0x2D
 };
+
+template<>
+__forceinline FxArray<FxChannelNodeState>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
 
 typedef char FxChannelNodeState_size[sizeof(FxChannelNodeState) == 0x30 ? 1 : -1];
 
@@ -111,7 +136,8 @@ public:
     FxCompiledFaceGraph();  // 0x00A1BE10
     ~FxCompiledFaceGraph();                                        // 0x00A1C310
     void Update(float time, FxChannelBank* states, bool* updated); // 0x00A19B60
-    void FUN_00A1B540(FxFaceGraphNode* node, void* ordered, FxCompiledFaceGraphHash* seen); // 0x00A1B540
+    void FUN_00A1B540(FxFaceGraphNode* node, FxArray<FxFaceGraphNode*>* ordered, FxCompiledFaceGraphHash* seen); // 0x00A1B540
+    int FUN_00A1AB50(FxName& name);  // 0x00A1AB50
     void FUN_00A1BE80(FxFaceGraph* graph);                         // 0x00A1BE80
 };
 

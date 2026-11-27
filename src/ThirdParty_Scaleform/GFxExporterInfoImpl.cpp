@@ -2,6 +2,19 @@
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFile.h"
 
+// FUNCTION: 0x00913210
+void GFxExporterInfoImpl::SetData(UInt16 version, GFxLoader::FileFormatType format,
+                                const char* name, const char* prefix, UInt flags)
+{
+    SI.Version = version;
+    SI.Format = format;
+    Prefix = prefix ? prefix : "";
+    SWFName = name ? name : "";
+    SI.pSWFName = SWFName.ToCStr();
+    SI.pPrefix = Prefix.ToCStr();
+    SI.ExportFlags = flags;
+}
+
 // FUNCTION: 0x00913E50
 void GFxExporterInfoImpl::ReadExporterInfoTag(GFxStream* stream, GFxTagType tagType)
 {

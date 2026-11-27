@@ -53,8 +53,8 @@ struct GFxEditTextCharacterDef : public GFxCharacterDef
     };
     alignment Alignment;
 
-    GFxEditTextCharacterDef();
-    ~GFxEditTextCharacterDef();
+    GFxEditTextCharacterDef(); // 0x009249B0
+    ~GFxEditTextCharacterDef(); // 0x009206C0
 
     void SetWordWrap(bool vArg = true) { (vArg) ? Flags |= Flags_WordWrap : Flags &= (~Flags_WordWrap); }
     void ClearWordWrap() { SetWordWrap(false); }
@@ -269,6 +269,8 @@ class GASTextFieldProto : public GASPrototype<GASTextFieldObject>
     public:
     GASTextFieldProto(GASStringContext *psc, GASObject* prototype, const GASFunctionRef& constructor); // 0x00929C80
 
+    static void setTextFormat(const GASFnCall& fn); // 0x00920B20
+    static void replaceText(const GASFnCall& fn); // 0x00920E70
     static void getNewTextFormat(const GASFnCall& fn); // 0x00920DA0
     static void replaceSel(const GASFnCall& fn); // 0x009210B0
     static void appendText(const GASFnCall& fn); // 0x00921280
@@ -281,6 +283,7 @@ class GASTextFieldProto : public GASPrototype<GASTextFieldObject>
     static void getLineText(const GASFnCall& fn); // 0x00921A30
     static void getFirstCharInParagraph(const GASFnCall& fn); // 0x00921B50
     static void getLineIndexOfChar(const GASFnCall& fn); // 0x00921C20
+    static void copyToClipboard(const GASFnCall& fn); // 0x00921CF0
     static void cutToClipboard(const GASFnCall& fn); // 0x00921E10
     static void pasteFromClipboard(const GASFnCall& fn); // 0x00921F60
     static void removeTextField(const GASFnCall& fn); // 0x009236B0
@@ -288,6 +291,7 @@ class GASTextFieldProto : public GASPrototype<GASTextFieldObject>
     static void getExactCharBoundaries(const GASFnCall& fn); // 0x00924C60
     static void getTextFormat(const GASFnCall& fn); // 0x00925B50
     static void setNewTextFormat(const GASFnCall& fn); // 0x00925D20
+    static void setImageSubstitutions(const GASFnCall& fn); // 0x009296A0
 
     static void GlobalCtor(const GASFnCall& fn);
     static void SetIMECompositionStringStyle(const GASFnCall& fn);

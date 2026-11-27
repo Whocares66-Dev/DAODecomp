@@ -10,7 +10,7 @@ public:
  virtual void vf08();
  virtual void vf0C();
  virtual bool vfunction5(void*, unsigned int);
- virtual void vf14(const void*, unsigned int);
+ virtual bool vf14(const void*, unsigned int);
  virtual void vf18();
  virtual void vf1C();
  virtual void vf20();
@@ -23,6 +23,7 @@ public:
  virtual bool vfunction1();
  virtual unsigned char vfunction2();
  virtual bool vfunction5(void*, unsigned int);
+ virtual bool vf14(const void*, unsigned int);  // 0x00A1C470
  virtual ~FxArchiveStoreMemoryNoCopy();
  virtual void FUN_00A1C480();
  static FxArchiveStoreMemoryNoCopy* FUN_00A1C490(unsigned size, unsigned* data);

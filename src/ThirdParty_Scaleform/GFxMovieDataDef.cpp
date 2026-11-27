@@ -20,11 +20,23 @@ const GFxTimelineDef::Frame EmitMoviePlaylist(const GFxMovieDataDef& movie, int 
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x00917FB0 std::ghash_set<GFxResourceId,GFxResourceHandle>::const_iterator::operator++
+template void MovieResourceSet::const_iterator::operator++();
+
 // FUNCTION: 0x00918240 GFxMovieDataDef::GetPlaylist
 
 // FUNCTION: 0x00918260 GFxMovieDataDef::GetInitActions
 
 // FUNCTION: 0x00918300 GFxMovieDataDef::`scalar deleting destructor'
+
+// FUNCTION: 0x009188F0 std::ghash_set<GFxResourceId,GFxResourceHandle>::find_index_core
+template ptrdiff_t MovieResourceSet::find_index_core<GFxResourceId>(const GFxResourceId&, size_t) const;
+
+// FUNCTION: 0x00918C50 std::ghash_set<GFxResourceId,GFxString>::find_index_core
+template ptrdiff_t MovieExportTable::container::find_index_core<GFxResourceId>(const GFxResourceId&, size_t) const;
+
+// FUNCTION: 0x00918FC0 std::ghash_set<GFxResourceId,GFxString>::find_index_alt
+template ptrdiff_t MovieExportTable::container::find_index_alt<GFxResourceId>(const GFxResourceId&) const;
 
 // FUNCTION: 0x00919070 std::ghash_set::set_raw_capacity
 template void MovieResourceSet::set_raw_capacity(size_t);

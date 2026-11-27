@@ -51,7 +51,7 @@ class GFxExporterInfoImpl
     { SetData(srcArg.SI.Version, srcArg.SI.Format, srcArg.SI.pSWFName, srcArg.SI.pPrefix, srcArg.SI.ExportFlags); return *this; }
 
     void SetData(UInt16 version, GFxLoader::FileFormatType format,
-    const char* pname, const char* pprefix, UInt flags = 0);
+    const char* pname, const char* pprefix, UInt flags = 0); // 0x00913210
 
     const GFxExporterInfo* GetExporterInfo() const
     { return (SI.Format == GFxLoader::File_Unopened) ? 0 : &SI; }
@@ -331,11 +331,11 @@ class GFxLoaderImpl : public GRefCountBase<GFxLoaderImpl>, public GFxSharedState
 
     static GFxMovieDefImpl* BindMovieAndWait(GFxMovieDefImpl* pm, GFxMovieBindProcess* pbp,
     GFxLoadStates* pls, UInt loadConstants,
-    LoadStackItem* ploadStack = NULL);
+    LoadStackItem* ploadStack = NULL); // 0x00913670
 
     typedef GFxLoader::FileFormatType FileFormatType;
 
-    static FileFormatType DetectFileFormat(GFile *pfile);
+    static FileFormatType DetectFileFormat(GFile *pfile); // 0x00913280
 
     typedef GFx_TagLoaderFunction LoaderFunction;
 
@@ -360,11 +360,11 @@ class GFxLoaderImpl : public GRefCountBase<GFxLoaderImpl>, public GFxSharedState
 
     static GFxImageResource* LoadMovieImage(const char *purl, GFxImageLoader *ploder, GFxLog *plog);
 
-    static GImageInfoBase* CreateStaticUserImage();
+    static GImageInfoBase* CreateStaticUserImage(); // 0x00913AE0
 
     void RegisterLoadProcess(GFxLoaderTask* ptask);
 
-    void UnRegisterLoadProcess(GFxLoaderTask* ptask);
+    void UnRegisterLoadProcess(GFxLoaderTask* ptask); // 0x00913590
 
     void CancelLoading();
 

@@ -322,30 +322,3 @@ FeslStorage* FeslStorage::FUN_0042A250(char* first, char* last) {
     }
     return this;
 }
-
-// From src/ThirdParty_Fesl/0x0042A3F0_FUN_0042A3F0.cpp
-// FUNCTION: 0x0042A3F0
-FeslEntry* __stdcall FUN_0042A3F0(TagFieldOwner* owner)
-{
-    int buffer[8];
-    if (!ReadTxn(owner, buffer))
-        return 0;
-
-    FeslEntry** entry = DAT_00BF1008;
-    while (*entry) {
-        if (strcmp((*entry)->unk4, reinterpret_cast<char*>(buffer)) == 0)
-            return *entry;
-        ++entry;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x0042A710_FUN_0042A710.cpp
-// FUNCTION: 0x0042A710 FUN_0042A710
-void __stdcall FUN_0042A710(Object* object, char* name) {
-    char* value = DAT_00BF14C0;
-    object->FUN_0041FE20();
-    object->type = 0x61636374;
-    object->FUN_00424690(DAT_00AE31D8, value);
-    object->FUN_00424690(DAT_00AE39B8, name);
-}

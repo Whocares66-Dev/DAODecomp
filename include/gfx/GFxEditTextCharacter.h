@@ -25,6 +25,9 @@ public:
 
         void FUN_00927F90(GFxTextDocView& view);  // 0x00927F90
         virtual void View_OnMaxScrollChanged(GFxTextDocView& view);  // 0x009281F0
+        virtual void View_OnChanged(GFxTextDocView& view); // 0x009208D0
+        virtual void View_OnHScroll(GFxTextDocView& view, UInt newScroll); // 0x009281E0
+        virtual void View_OnVScroll(GFxTextDocView& view, UInt newScroll); // 0x009281E0 (folded)
     };
 
     enum
@@ -97,7 +100,8 @@ public:
     };
     ShadowParams* pShadow;              // +0xE8 zeroed by the ctor
     GPtr<GASTextFieldObject> ASTextFieldObj;  // +0xEC new 0x3C object (ctor 0x00929900) stored with release of the old
-    void* pImageDescAssoc;              // +0xF0 zeroed by the ctor; lazily allocated pointer
+    typedef GFxStringHash<GPtr<GFxTextImageDesc> > ImageDescHash;
+    ImageDescHash* pImageDescAssoc;  // +0xF0, allocated by AddIdImageDescAssoc
 
     GFxEditTextCharacter(GFxEditTextCharacterDef* def, GFxMovieDefImpl* pbindingDefImpl,
                          GFxASCharacter* parent, GFxResourceId id); // 0x0092A0B0
@@ -114,6 +118,7 @@ public:
     bool IsNoTranslate() const { return (Flags & Flags_NoTranslate) != 0; }
     bool IsCondenseWhite() const { return (Flags & Flags_CondenseWhite) != 0; }
     bool IsHandCursor() const { return (Flags & Flags_HandCursor) != 0; }
+    void SetHandCursor(bool value) { if (value) Flags |= Flags_HandCursor; else Flags &= ~Flags_HandCursor; }
     bool IsMouseWheelEnabled() const { return (Flags & Flags_MouseWheelEnabled) != 0; }
     bool DoesUseRichClipboard() const { return (Flags & Flags_UseRichClipboard) != 0; }
     bool DoesAlwaysShowSelection() const { return (Flags & Flags_AlwaysShowSelection) != 0; }
@@ -166,6 +171,7 @@ public:
     }
 
     GFxTextEditorKit* CreateEditorKit();  // 0x00920760
+    void GetInitialFormats(GFxTextFormat* text, GFxTextParagraphFormat* paragraph); // 0x009256D0
     void SetInitialFormatsAsDefault();    // 0x009267E0
     void SetTextValue(const char* pnewText, bool html); // 0x00928BB0
     void UpdateVariable();                // 0x00920A60
@@ -182,6 +188,10 @@ public:
     virtual bool PointTestLocal(const GPointF& pt, UInt8 hitTestMask = 0) const;  // 0x0092B020
     virtual bool OnMouseWheelEvent(int mwDelta);      // 0x0092B3A0
     virtual void OnEventUnload();                      // 0x0092B4B0
+    virtual void SetFilters(const GFxTextFilter& filters); // 0x0092B8F0
+    virtual UPInt GetEndIndex(); // 0x0092B220
+    virtual bool IsTabable() const; // 0x0092AE50
+    virtual void ClearCompositionString(); // 0x009220B0
     virtual bool OnButtonEvent(const GFxEventId& id); // 0x0092BD90 slot 55
     virtual void AdvanceFrame(bool nextFrame, Float framePos = 0.0f);  // 0x0092E0F0
     virtual UInt GetCursorType() const;                // 0x0092AFD0 slot 72
@@ -222,6 +232,8 @@ public:
 
     void ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray& imageInfoArray);  // 0x00923710
     void AddIdImageDescAssoc(const char* idStr, GFxTextImageDesc* pdesc);  // 0x00928FD0
+    void RemoveIdImageDescAssoc(const char* id); // 0x00926AA0
+    void ClearIdImageDescAssoc(); // 0x00928AA0
     void ProceedImageSubstitution(const GASFnCall& fn, int idx, const GASValue* pve);  // 0x00929080
 
     // Virtual slots: the vftable 0x00B49FCC has 95 slots and GASTextField (the base, as in the exe's RTTI) accounts for all

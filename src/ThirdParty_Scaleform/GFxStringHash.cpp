@@ -3,6 +3,8 @@
 #include "gfx/GFxStringHash.h"
 #include "gfx/GFxResourceHandle.h"
 
+template<> template<> void GTL::ghash_set<GFxString, GFxString::HashFunctor>::add<GFxString>(const GFxString&);
+
 typedef GFxStringHash<bool>::container NameFlagSet;
 typedef GTL::ghash_node<GFxString, bool, GFxString::NoCaseHashFunctor> NameFlagNode;
 typedef GFxStringHash<GFxResourceHandle>::container ResourceNameSet;
@@ -21,8 +23,23 @@ template ptrdiff_t GTL::ghash_set<GFxString, GFxString::HashFunctor>::find_index
 // FUNCTION: 0x00918A20 std::ghash_set::find_index_core
 template ptrdiff_t GFxStringHash<UInt>::container::find_index_core<GFxString::NoCaseKey>(const GFxString::NoCaseKey&, size_t) const;
 
+// FUNCTION: 0x00918E70 std::ghash_set<GFxString,GFxResourceHandle>::clear
+template void ResourceNameSet::clear();
+
+// FUNCTION: 0x00918F60 std::ghash_set<GFxString,GFxResourceHandle>::find
+template ResourceNameSet::iterator ResourceNameSet::find<ResourceNameNode::node_ref>(const ResourceNameNode::node_ref&);
+
+// FUNCTION: 0x00919010 std::ghash_set<GFxString,unsigned int>::find_alt<GFxString::NoCaseKey>
+template GFxStringHash<UInt>::container::iterator GFxStringHash<UInt>::container::find_alt<GFxString::NoCaseKey>(const GFxString::NoCaseKey&);
+
 // FUNCTION: 0x009191D0 std::ghash_set::set_raw_capacity
 template void ResourceNameSet::set_raw_capacity(size_t);
+
+// FUNCTION: 0x00919680 std::ghash_set<GFxString,GFxString::HashFunctor,std::ghashset_cached_entry<GFxString,GFxString::HashFunctor> >::set_raw_capacity
+template void GTL::ghash_set<GFxString, GFxString::HashFunctor>::set_raw_capacity(size_t);
+
+// FUNCTION: 0x009197F0 std::ghash_set<GFxString,bool>::set_raw_capacity
+template void NameFlagSet::set_raw_capacity(size_t);
 
 // From src/ThirdParty_Scaleform/0x00919FA0_FUN_00919FA0.cpp
 // FUNCTION: 0x00919FA0 GFxStringHash::get_CaseInsensitive
@@ -31,10 +48,10 @@ template bool GFxStringHash<UInt>::get_CaseInsensitive(const GFxString&, UInt*) 
 // FUNCTION: 0x0091A170 std::ghash_set::add
 template void ResourceNameSet::add<ResourceNameNode>(const ResourceNameNode&, size_t);
 
-// FUNCTION: 0x0091A470 std::ghash_set::add
+// FUNCTION: 0x0091A470 std::ghash_set<GFxString,unsigned int>::add
 template void GFxStringHash<UInt>::container::add<GTL::ghash_node<GFxString, UInt, GFxString::NoCaseHashFunctor> >(const GTL::ghash_node<GFxString, UInt, GFxString::NoCaseHashFunctor>&, size_t);
 
-// FUNCTION: 0x0091A5F0 std::ghash_set::add
+// FUNCTION: 0x0091A5F0 std::ghash_set<GFxString,bool>::add
 template void NameFlagSet::add<NameFlagNode>(const NameFlagNode&, size_t);
 
 // From src/ThirdParty_Scaleform/0x0091AE40_FUN_0091AE40.cpp
@@ -47,16 +64,38 @@ template void ResourceNameSet::add<ResourceNameNode::node_ref>(const ResourceNam
 // FUNCTION: 0x0091B2F0 std::ghash_set::add
 template void GFxStringHash<UInt>::container::add<GTL::ghash_node<GFxString, UInt, GFxString::NoCaseHashFunctor>::node_ref>(const GTL::ghash_node<GFxString, UInt, GFxString::NoCaseHashFunctor>::node_ref&, size_t);
 
-// FUNCTION: 0x0091B4B0 std::ghash_set::add
+// FUNCTION: 0x0091B4B0 std::ghash_set<GFxString,bool>::add
 template void NameFlagSet::add<NameFlagNode::node_ref>(const NameFlagNode::node_ref&, size_t);
+
+// FUNCTION: 0x0091B670
+template<> template<>
+void GTL::ghash_set<GFxString, GFxString::HashFunctor>::add<GFxString>(const GFxString& value)
+{
+    add(value, GFxString::HashFunctor()(value));
+}
 
 // FUNCTION: 0x0091D0D0 GFxStringHash::set_CaseInsensitive
 template void GFxStringHash<GFxResourceHandle>::set_CaseInsensitive(const GFxString&, const GFxResourceHandle&);
 
+// FUNCTION: 0x0091D190 GFxStringHash<unsigned int>::set_CaseInsensitive
+template void GFxStringHash<UInt>::set_CaseInsensitive(const GFxString&, const UInt&);
+
+// FUNCTION: 0x0091D220 GFxStringHash<bool>::set_CaseInsensitive
+template void GFxStringHash<bool>::set_CaseInsensitive(const GFxString&, const bool&);
+
 // From src/ThirdParty_Scaleform/0x00924690_FUN_00924690.cpp
-// FUNCTION: 0x00924690 std::ghash_set::find_index_core
+// FUNCTION: 0x00924690 std::ghash_set<GFxString,GPtr<GRefCountBaseImpl> >::find_index_core<std::ghash_node<GFxString,GPtr<GRefCountBaseImpl>,GFxString::NoCaseHashFunctor>::node_ref>
 template ptrdiff_t GFxStringHash<GPtr<GRefCountBaseImpl> >::container::find_index_core<GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref>(const GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref&, size_t) const;
 
 // From src/ThirdParty_Scaleform/0x009247B0_FUN_009247B0.cpp
-// FUNCTION: 0x009247B0 std::ghash_set::find_index_core
+// FUNCTION: 0x009247B0 std::ghash_set<GFxString,GPtr<GRefCountBaseImpl> >::find_index_core<GFxString>
 template ptrdiff_t GFxStringHash<GPtr<GRefCountBaseImpl> >::container::find_index_core<GFxString>(const GFxString&, size_t) const;
+
+// FUNCTION: 0x009252F0 std::ghash_set<GFxString,GPtr<GRefCountBaseImpl> >::remove_alt
+template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::remove_alt<GFxString>(const GFxString&);
+
+// FUNCTION: 0x00926EC0 std::ghash<GFxString,GPtr<GRefCountBaseImpl> >::get
+template GPtr<GRefCountBaseImpl>* GTL::ghash<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::get(const GFxString&);
+
+// FUNCTION: 0x00926F50 std::ghash_set<GFxString,GPtr<GRefCountBaseImpl> >::set_raw_capacity
+template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set_raw_capacity(size_t);

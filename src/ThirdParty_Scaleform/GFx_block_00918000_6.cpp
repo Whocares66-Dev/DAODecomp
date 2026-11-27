@@ -51,21 +51,6 @@ struct Item2 { int pad; Other* value; int pad8; Item2* next; };
 struct State { Node* head; int pad; Entry* entries; int padc; Item2* items2; int pad14; Item* items; void FUN_0091B6B0(); };
 // Clears the linked lists and releases their associated objects.
 
-// From src/ThirdParty_Scaleform/0x00918FC0_FUN_00918FC0.cpp
-// FUNCTION: 0x00918FC0
-unsigned Table::FUN_00918FC0(const unsigned* key)
-{
-    TableData* t = table;
-    if (!t) return -1;
-    unsigned i = 4;
-    unsigned h = 0x1505;
-    do {
-        --i;
-        h = h * 0x1003f + ((const unsigned char*)key)[i];
-    } while (i > 0);
-    return FUN_00918C50(key, t->mask & h);
-}
-
 // From src/ThirdParty_Scaleform/0x0091B6B0_FUN_0091B6B0.cpp
 // FUNCTION: 0x0091B6B0
 void State::FUN_0091B6B0() {

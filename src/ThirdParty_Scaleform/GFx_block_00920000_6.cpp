@@ -64,49 +64,6 @@ struct Value {
 };
 // Copies the fields and retains the referenced object.
 
-// From src/ThirdParty_Scaleform/0x00920E70_GASTextFieldProto_replaceText.cpp
-// FUNCTION: 0x00920E70
-void GASTextFieldProto::replaceText(Args* args) {
- unsigned short buffer[1024];
- if (args->object && args->object->vtable->getType(args->object) == 4) {
-  Interface* field = args->object ? (Interface*)((char*)args->object - 0x6c) : 0;
-  if ((!field->unkCC || !*field->unkCC) && args->count >= 3) {
-   double a = ((GASValueEx* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 0)->FUN_00983A20(args->env);
-   double b = ((GASValueEx* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 1)->FUN_00983A20(args->env);
-   ScaleformStringRef str;
-   ((GASValueEx* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 2)->FUN_00983980(&str.node, args->env, -1);
-   unsigned len = str.GetLengthCached();
-   unsigned first = (unsigned)a, last = (unsigned)b;
-   if (first <= last) {
-    GFxTextFormat* format; GFxTextParagraphFormat* paragraph;
-    if (first >= (unsigned)field->text->formats->FUN_009884B0()) { format = field->text->formats->format; paragraph = field->text->formats->paragraph; }
-    else field->text->formats->FUN_0098A530(&format, &paragraph, first);
-    if (len < 1024) { GUTF8Util::DecodeString(buffer, str.node->text, -1); field->text->FUN_00991030(buffer, first, last, -1); }
-    else { unsigned short* p = (unsigned short*)GMemory::Alloc(len * 2 + 2); GUTF8Util::DecodeString(p, str.node->text, -1); field->text->FUN_00991030(p, first, last, -1); GMemory::Free(p); }
-    if (field->text->editor) field->text->editor->FUN_00999880(first + len, false);
-    if (paragraph) ((void (__thiscall *)(FUN_00990DC0_Object*, GFxTextParagraphFormat*, int, int))FUN_00990DF0)(field->text, paragraph, first, first + len);
-    if (format) field->text->FUN_00990DC0(format, (void*)first, first + len);
-    FUN_0091FE10(field);
-   }
-   Release(str.node);
-  }
- }
-}
-
-// From src/ThirdParty_Scaleform/0x009220B0_FUN_009220B0.cpp
-// FUNCTION: 0x009220B0
-void GFxEditTextCharacter::FUN_009220B0() {
- Inner* p = unk9C->unk11C;
- if (p) {
-  Data* d = p->unk1C;
-  if (d) d->unk8->retain(d);
-  d->FUN_00998DD0(&DAT_00ADEF14, -1);
-  Result* r = v16();
-  if (r) r->unk9CA = 1;
-  if (d) d->unk8->release(d, 0);
- }
-}
-
 // From src/ThirdParty_Scaleform/0x00922AE0_FUN_00922AE0.cpp
 // FUNCTION: 0x00922AE0
 void __fastcall FUN_00922AE0(Context* self) {

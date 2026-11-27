@@ -807,7 +807,7 @@ void CSSubActionHandler::StoreProgress(SubActionProgress* progress, SubAction* s
 }
 
 // FUNCTION: 0x007A3190
-int __stdcall CSSubActionHandler::FilterMoveResult(void* creature, int result)
+int CSSubActionHandler::FilterMoveResult(void* creature, int result)
 {
     if (result == 0 || result == 2) {
         if (MoveBlockedByHoldPosition(creature)) {

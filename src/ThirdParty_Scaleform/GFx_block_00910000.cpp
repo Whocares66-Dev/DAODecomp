@@ -71,24 +71,6 @@ void Holder::FUN_009100F0(float* p) {
     dst[3] = p[3] - p[1];
 }
 
-// From src/ThirdParty_Scaleform/0x009102F0_FUN_009102F0.cpp
-// FUNCTION: 0x009102F0
-void __stdcall FUN_009102F0(char* p, int unused)
-{
-    void* context = *(void**)(p + 0x310);
-    if (!context) context = p + 0x30;
-    void* buffer = FUN_009169A0(context);
-    void* value = *(void**)(*(char**)(p + 0x18) + 0x14);
-    if (*(int*)(p + 0x2e4) == 1) {
-        void* obj = *(void**)(p + 0x2e8);
-        (*(void (__thiscall **)(void*, void*, void*))(*(char***)obj + 0x0e))(obj, buffer, value);
-    } else {
-        void* obj = *(void**)(p + 0x28);
-        (*(void (__thiscall **)(void*, void*, void*))(*(char***)obj + 1))(obj, buffer, value);
-    }
-    GMemory::Free(buffer);
-}
-
 // From src/ThirdParty_Scaleform/0x009104C0_FUN_009104C0.cpp
 // FUNCTION: 0x009104C0
 void __fastcall FUN_009104C0(void** self, void*, unsigned size) {
@@ -117,23 +99,6 @@ void __stdcall FUN_009106D0(float* out)
     out[1] = 0.0f;
     out[2] = 0.0f;
     out[3] = 0.0f;
-}
-
-// From src/ThirdParty_Scaleform/0x00910700_FUN_00910700.cpp
-// FUNCTION: 0x00910700
-void __stdcall FUN_00910700(State* state, Input* input) {
-    Resource* resource = state->context->resource;
-    if (!resource) {
-        FUN_00910580(state->log, "Error: Jpeg System is not installed - can't load jpeg image data\n");
-        return;
-    }
-    if (input->count > 0) {
-        Stream* stream = state->streamPtr;
-        if (!stream) stream = &state->stream;
-        FUN_00915D30(stream);
-        int value = stream->value;
-        state->result = resource->load(value);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x00911590_FUN_00911590.cpp

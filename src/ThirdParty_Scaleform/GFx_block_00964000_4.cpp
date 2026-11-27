@@ -119,18 +119,6 @@ typedef struct {
 } Object;
 // Walks linked objects until a flag is set or the chain ends.
 
-// From src/ThirdParty_Scaleform/0x009669F0_FUN_009669F0.cpp
-// FUNCTION: 0x009669F0
-void ScaleformObject::FUN_009669F0(float x, float y) {
-    if (!unk1B4) {
-        GFxDrawingContext* p = new GFxDrawingContext;
-        if (unk1B4) unk1B4->unk8->Release(unk1B4, 0);
-        unk1B4 = p;
-    }
-    unk1B4->FUN_009DB7B0(FUN_00920110(x), FUN_00920110(y));
-    FUN_0097B310();
-}
-
 // From src/ThirdParty_Scaleform/0x00966C20_FUN_00966C20.cpp
 // FUNCTION: 0x00966C20
 int Owner::FUN_00966C20() {

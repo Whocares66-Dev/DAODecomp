@@ -37,12 +37,6 @@ namespace GMemory { void* __stdcall Alloc(unsigned); void* __stdcall Realloc(voi
 typedef struct { void* unk0; unsigned unk4; unsigned unk8; void FUN_0096EE80(unsigned); } FUN_0096EE80_Context;
 // Resizes the allocation according to its capacity flags.
 
-// From src/ThirdParty_Scaleform/0x0096CE10_FUN_0096CE10.cpp
-// FUNCTION: 0x0096CE10
-void GFxSprite::vfunction7(int param_1, int param_2, int* param_3) {
-    ((GFxSpriteData*)((char*)this - 0x6c))->FUN_00966320(param_1, 0, param_2, (int)param_3);
-}
-
 // From src/ThirdParty_Scaleform/0x0096D2F0_FUN_0096D2F0.cpp
 // FUNCTION: 0x0096D2F0
 bool GASPrototype<GASTextFieldObject,GASEnvironment>::FUN_0096D2F0(void* a, GASPrototype* b) {
@@ -92,19 +86,4 @@ void GASObject::FUN_0096D3C0(int* arg, unsigned index, Context* ctx) {
   if(obj) obj->unk8->Release(obj,0);
  }
  if (v.type>=5) v.FUN_00983360();
-}
-
-// From src/ThirdParty_Scaleform/0x0096EE80_FUN_0096EE80.cpp
-// FUNCTION: 0x0096EE80
-void FUN_0096EE80_Context::FUN_0096EE80(unsigned n) {
- unsigned value = unk8;
- unsigned flags = value >> 30;
- if (flags) {
-  if ((unsigned char)(flags >> 1) & 1) { if (n < (value & 0x3fffffff)) return; }
-  if ((flags & 1) && !n) return;
- }
- unk8 = (value & 0xc0000000) | n;
- if (!n) { if (unk0) GMemory::Free(unk0); unk0 = 0; }
- else if (unk0) unk0 = GMemory::Realloc(unk0, n * 72);
- else { unsigned size = n * 72; unk0 = GMemory::Alloc(size); memset(unk0, 0, size); }
 }

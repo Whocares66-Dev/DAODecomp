@@ -1,11 +1,25 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
+#include <new>
 
 namespace OC3Ent {
 namespace Face {
 
 void DestroyStrings(FxString* first, FxString* last);
+
+void CopyConstructString(FxString* destination, const FxString& source);
+
+template<>
+__forceinline FxArray<FxString>::FxArray(unsigned int length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxString*>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
 
 template<>
 __forceinline FxArray<FxString>::~FxArray()
@@ -31,6 +45,30 @@ void FxFaceGraphNodeUserProperty::FUN_00A132F0(unsigned int value)
         unkC = value;
 }
 
+// FUNCTION: 0x00A13630
+template<>
+void FxArray<FxString>::PushBack(const FxString& value)
+{
+    if (count >= capacity) {
+        unsigned int n = capacity == 0 ? 1 : capacity * 2;
+        FxArray<FxString> replacement(n);
+        while (replacement.count < count) {
+            const FxString* source = data + replacement.count;
+            FxString* destination = replacement.data + replacement.count;
+            new (destination) FxString(*source);
+            ++replacement.count;
+        }
+        CopyConstructString(replacement.data + replacement.count, value);
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    } else {
+        CopyConstructString(data + count, value);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A13940
 template<>
 void FxArray<FxString>::Clear()
@@ -40,6 +78,12 @@ void FxArray<FxString>::Clear()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+// FUNCTION: 0x00A13980
+FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(const FxFaceGraphNodeUserProperty& other)
+    : FxNamedObject(other), unk8(other.unk8), unkC(other.unkC), unk10(other.unk10), strings(other.strings)
+{
 }
 
 // FUNCTION: 0x00A13A00

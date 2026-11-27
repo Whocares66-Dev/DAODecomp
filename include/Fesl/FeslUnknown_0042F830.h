@@ -47,12 +47,13 @@ public:
 
     void* unk04;                // +0x004
     char unk08[0x40];           // +0x008
-    char unk48;                 // +0x048
-    char pad49[0x1F];           // +0x049
+    char macAddress[0x20];      // +0x048
     int unk68;                  // +0x068
     void* services[19];         // +0x06C..+0x0B7
     void* managers[9];          // +0x0B8..+0x0DB
-    char padDC[0x688];          // +0x0DC..+0x763
+    char padDC[4];              // +0x0DC
+    int unkE0;                 // +0x0E0
+    char padE4[0x680];         // +0x0E4..+0x763
 };
 
 typedef char Fesl__FeslUnknown_0042F830_off_services[offsetof(FeslUnknown_0042F830, services) == 0x6C ? 1 : -1];

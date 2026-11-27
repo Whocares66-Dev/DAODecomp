@@ -34,23 +34,6 @@ struct Holder {
 
 // Releases the held resource according to the kind tag.
 
-// From src/ThirdParty_Scaleform/0x00910D30_FUN_00910D30.cpp
-// FUNCTION: 0x00910D30
-void __stdcall FUN_00910D30(Loader* loader, int* arg) {
- Stream* stream = loader->unk310;
- if (!stream) stream = &loader->unk30;
- stream->unk15 = 0;
- if (stream->unk2C - stream->unk28 < 2) stream->FUN_00915C40(2);
- int pos = stream->unk28;
- unsigned short id = (stream->unk34[pos+1] << 8) | stream->unk34[pos];
- stream->unk28 = pos + 2;
- FUN_009105E0(loader->unk1C, "  button GFxCharacter loader: CharId = %d\n", id);
- GFxButtonCharacterDef* def = new GFxButtonCharacterDef;
- def->FUN_0096FAC0(loader, *arg);
- if (!loader->unk2E4) loader->unk28->FUN_0091BB70(id, def);
- if (def) def->Release();
-}
-
 // From src/ThirdParty_Scaleform/0x009131C0_FUN_009131C0.cpp
 // FUNCTION: 0x009131C0
 void __fastcall FUN_009131C0(Holder* h)

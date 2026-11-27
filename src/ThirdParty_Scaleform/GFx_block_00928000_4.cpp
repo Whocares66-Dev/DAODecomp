@@ -131,28 +131,6 @@ void __fastcall FUN_00928B10(GASGlobalContext* context, void*, GASStringContext*
         temp.value.FUN_00983360();
 }
 
-// From src/ThirdParty_Scaleform/0x009296A0_GASTextFieldProto_setImageSubstitutions.cpp
-// FUNCTION: 0x009296A0
-void GASTextFieldProto::setImageSubstitutions(Args* args) {
- Value* result = args->result;
- result->FUN_00983360(); result->type = 2; result->data = 0;
- if (args->object && args->object->getType() == 4) {
-  ScaleformThing* field = args->object ? (ScaleformThing*)((char*)args->object - 0x6c) : 0;
-  if (args->count >= 1) {
-   if (((Value* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 0)->type == 1) {
-    FUN_00928AA0(field); field->owner->FUN_009287C0(); field->owner->flags |= 2; return;
-   }
-   ArrayObject* obj = (ArrayObject*)((Value* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 0)->FUN_00983120(args->env);
-   if (obj) {
-    if (obj->type.getType() == 7) {
-     int count = obj->count;
-     for (int i = 0; i < count; ++i) field->FUN_00929080(args, i, obj->values[i]);
-    } else field->FUN_00929080(args, 0, ((Value* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 0));
-   } else FUN_00922C50((Interface*)((char*)field + 0x10), "%s.setImageSubstitutions() failed: parameter should be either 'null', object or array\n", **field->getName());
-  }
- }
-}
-
 // From src/ThirdParty_Scaleform/0x00929820_FUN_00929820.cpp
 // FUNCTION: 0x00929820
 int GASTextFieldObject::FUN_00929820() {
@@ -177,46 +155,6 @@ int GASTextFieldObject::FUN_00929820() {
 float __fastcall FUN_0092A760(unsigned char* param_1)
 {
     return param_1[0x136] * 0.0625;
-}
-
-// From src/ThirdParty_Scaleform/0x0092AA30_FUN_0092AA30.cpp
-// FUNCTION: 0x0092AA30
-void FUN_0092AA30_Target::FUN_0092AA30(char value)
-{
-    if (value)
-        flags |= 0x100;
-    else
-        flags &= 0xfeff;
-}
-
-// From src/ThirdParty_Scaleform/0x0092AA50_FUN_0092AA50.cpp
-// FUNCTION: 0x0092AA50
-void FUN_0092AA50_Target::FUN_0092AA50(char value)
-{
-    if (value)
-        flags |= 0x200;
-    else
-        flags &= 0xfdff;
-}
-
-// From src/ThirdParty_Scaleform/0x0092AA70_FUN_0092AA70.cpp
-// FUNCTION: 0x0092AA70
-void FUN_0092AA70_Target::FUN_0092AA70(char value)
-{
-    if (value)
-        flags |= 0x400;
-    else
-        flags &= 0xfbff;
-}
-
-// From src/ThirdParty_Scaleform/0x0092AA90_FUN_0092AA90.cpp
-// FUNCTION: 0x0092AA90
-void FUN_0092AA90_Target::FUN_0092AA90(char value)
-{
-    if (value)
-        flags |= 0x800;
-    else
-        flags &= 0xf7ff;
 }
 
 // From src/ThirdParty_Scaleform/0x0092AAB0_FUN_0092AAB0.cpp

@@ -4,11 +4,15 @@
 #include "GUI/DialogBoxClosedMessage.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECList.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/ImageTextInfo.h"
 #include "ECFileAccess/JPGFileAccess.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/TokenManager.h"
 #include "CClientExoApp.h"
+#include "CClientOptions.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "LockerManager.h"
@@ -906,6 +910,74 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementListMessage()
 SmartData::SmartObject* GUI::GUICommunityFeatures::Clone()
 {
     return new GUICommunityFeatures(*this);
+}
+
+extern CClientOptions* g_ClientOptions;
+
+namespace ECFileAccess {
+bool __cdecl FindFiles(const ECBase::ECString& path, const ECBase::ECString& pattern, ECBase::ECList<DirectoryEntry>& files, bool sort);
+}
+
+template<> ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList();
+template<> ECBase::ECList<ECFileAccess::DirectoryEntry>::~ECList();
+template<> std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size() const;
+
+template<> inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
+    : first(), second()
+{
+}
+
+template<> inline __declspec(noinline) ECFileAccess::DirectoryEntry*
+ECBase::ECList<ECFileAccess::DirectoryEntry>::front(Cursor* cursor)
+{
+    cursor->first = begin();
+    cursor->second = (cursor->first != end());
+    return cursor->second ? &*cursor->first : &unkC;
+}
+
+template<> inline __declspec(noinline) ECFileAccess::DirectoryEntry*
+ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(Cursor* cursor)
+{
+    if (cursor->second) {
+        ++cursor->first;
+        cursor->second = (cursor->first != end());
+    }
+    return cursor->second ? &*cursor->first : &unkC;
+}
+
+// FUNCTION: 0x00625830
+void GUI::GUICommunityFeatures::RefreshData()
+{
+    ClearScreenshots();
+    ECBase::ECList<ECFileAccess::DirectoryEntry> lists[3];
+    for (unsigned int i = 0; i < 3; ++i) {
+        const wchar_t* folder = ScreenshotFolderOf(i);
+        ECFileAccess::FindFiles(
+            ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString&>(folder)),
+            L"*.jpg", lists[i], true);
+        attr118 += (int)lists[i].size();
+    }
+    ECBase::ECDynArray<GUIScreenshotInfo*>* screenshots = attr128.GetValueAddress();
+    screenshots->ReserveIfAboveSize(attr118.Get());
+    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
+    for (unsigned int i = 0; i < 3; ++i) {
+        ECBase::ECString folder = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString&>(ScreenshotFolderOf(i)));
+        lists[i].front(&cursor);
+        while (cursor.second) {
+            ECFileAccess::DirectoryEntry& entry = cursor.second ? *cursor.first : lists[i].unkC;
+            GUIScreenshotInfo* info = new GUIScreenshotInfo();
+            if (info != 0) {
+                info->a58.Set(folder + entry.name);
+                info->attr1b8.Set(false);
+                info->a1d8.Set(false);
+                info->a1c8.Set(true);
+                info->unk1E8 = (int)i;
+                screenshots->push_back(info);
+            }
+            lists[i].GetNext(&cursor);
+        }
+    }
+    ApplyFilter(g_ClientOptions->screenshotFilterOption.Get());
 }
 
 // From src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp

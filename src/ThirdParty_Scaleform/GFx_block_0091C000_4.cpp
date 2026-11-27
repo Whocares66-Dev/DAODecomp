@@ -124,47 +124,6 @@ void Waiter::FUN_0091D370(Object* obj, FUN_0091C8D0_owner* callback) {
  if(obj->unk2f0[obj->unk2e4*3]>0) goto success; if(obj->unk2e4==0 && obj->unk308>0) goto success; FUN_00917260(unk74,2); return; success: FUN_00918D40(obj,true); if(callback) callback->FUN_0091C8D0();
 }
 
-// From src/ThirdParty_Scaleform/0x0091FAE0_FUN_0091FAE0.cpp
-// FUNCTION: 0x0091FAE0
-int Range::Check(Pair* param_1) { return !(param_1->unk4 + param_1->unk0 - 1 < unk0 || unk4 + unk0 - 1 < param_1->unk0); }
-
-// From src/ThirdParty_Scaleform/0x0091FE10_FUN_0091FE10.cpp
-// FUNCTION: 0x0091FE10
-void __fastcall FUN_0091FE10(Interface* p) {
-    Result* result = p->f40();
-    if (result) result->unk9CA = true;
-}
-
-// From src/ThirdParty_Scaleform/0x0091FE30_FUN_0091FE30.cpp
-// FUNCTION: 0x0091FE30
-void ScaleformObject::FUN_0091FE30(char enabled) {
-    if (enabled) {
-        unkC4 |= 2;
-        return;
-    }
-    unkC4 &= 0xfffd;
-}
-
-// From src/ThirdParty_Scaleform/0x0091FE50_FUN_0091FE50.cpp
-// FUNCTION: 0x0091FE50
-void ScaleformFlagStorage::FUN_0091FE50(char enabled)
-{
-    if (enabled)
-        *(unsigned short*)((char*)this + 0xC4) |= 4;
-    else
-        *(unsigned short*)((char*)this + 0xC4) &= 0xFFFB;
-}
-
-// From src/ThirdParty_Scaleform/0x0091FE70_FUN_0091FE70.cpp
-// FUNCTION: 0x0091FE70
-void FUN_0091FE70_Target::FUN_0091FE70(char value)
-{
-    if (value)
-        flags |= 0x80;
-    else
-        flags &= 0xff7f;
-}
-
 // From src/ThirdParty_Scaleform/0x0091FE90_FUN_0091FE90.cpp
 // FUNCTION: 0x0091FE90
 Unnamed0091FE90* Unnamed0091FE90::FUN_0091FE90(const Unnamed0091FE90& o) {

@@ -38,6 +38,12 @@ GFxMovieBindProcess::~GFxMovieBindProcess()
     }
 }
 
+// FUNCTION: 0x00917C60
+void GFxMovieBindProcess::FinishBinding()
+{
+    pBindData->ResourceBinding.Freeze();
+}
+
 // FUNCTION: 0x0091C8D0
 GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
 {

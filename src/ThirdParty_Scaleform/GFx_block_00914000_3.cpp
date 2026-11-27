@@ -180,10 +180,6 @@ int GFileConstants::FUN_00916F80(int pos) {
     return unk4C;
 }
 
-// From src/ThirdParty_Scaleform/0x00917260_FUN_00917260.cpp
-// FUNCTION: 0x00917260
-void Waiter::FUN_00917260(int first, int second) { mutex.Lock(); value74 = first; value70 = second; condition.NotifyAll(); mutex.Unlock(); }
-
 // From src/ThirdParty_Scaleform/0x00917C70_FUN_00917C70.cpp
 // FUNCTION: 0x00917C70
 GFxMovieRoot* GFxMovieDefImpl::FUN_00917C70(bool advance) {

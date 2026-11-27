@@ -5,17 +5,16 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
+#include "Gff4/StructReader.h"
 #include "TlkString.h"
 #include <string>
 #include <utility>
 #include <stddef.h>
 class LocString;
-namespace Gff4 { class StructReader; }
-
 class HeroInfo : public SmartData::SmartObject {
 public:
     HeroInfo(std::pair<ECBase::ECString, std::pair<unsigned int, int> > info);  // 0x006CCF30
-    virtual ~HeroInfo();  // override slot 4, 0x006CD590
+    virtual ~HeroInfo();  // 0x006CBC20 (deleting destructor in slot 4 at 0x006CD590)
     // virtual ~HeroInfo();  // override slot 2 of the table at +8, 0x006CBD50 (not declared: secondary table)
     // virtual ~HeroInfo();  // override slot 1 of the table at +28, 0x006CBD60 (not declared: secondary table)
     // virtual ~HeroInfo();  // override slot 0 of the table at +32, 0x006CBD40 (not declared: secondary table)

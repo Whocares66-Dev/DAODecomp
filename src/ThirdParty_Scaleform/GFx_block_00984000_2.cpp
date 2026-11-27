@@ -123,52 +123,6 @@ int FUN_00985930_Type::FUN_00985930(const FUN_00985930_Type& other) const {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00985A50_FUN_00985A50.cpp
-// FUNCTION: 0x00985A50
-void FUN_00985A50_this::Set(float value) {
-    long converted = (long)FUN_00920110(value);
-    unk2A |= 2;
-    unk24 = (unsigned short)converted;
-}
-
-// From src/ThirdParty_Scaleform/0x00985A80_FUN_00985A80.cpp
-// FUNCTION: 0x00985A80
-void __fastcall FUN_00985A80(Fields* self, void*, float value) {
-    unsigned short result;
-    if (value < FUN_00920130(65536.0)) {
-        result = (unsigned short)FUN_00920110(value);
-    } else {
-        result = 0xffff;
-    }
-    self->unk2A |= 8;
-    self->unk26 = result;
-}
-
-// From src/ThirdParty_Scaleform/0x00985CC0_FUN_00985CC0.cpp
-// FUNCTION: 0x00985CC0
-GFxTextParagraphFormat::GFxTextParagraphFormat(const GFxTextParagraphFormat& other)
-    : unk10(0), unk14(other.unk14), unk16(other.unk16), unk18(other.unk18),
-      unk1A(other.unk1A), unk1C(other.unk1C), unk20(other.unk20),
-      unk24(other.unk24), unk28(other.unk28), unk2A(other.unk2A)
-{
-    FUN_009A06C0((int*)*(int*)((char*)&other + 0x10));
-}
-
-// From src/ThirdParty_Scaleform/0x00985F10_FUN_00985F10.cpp
-// FUNCTION: 0x00985F10
-Handle* Handle::Assign(const Handle& o)
-{
-    a = o.a;
-    b = o.b;
-    Node* n = o.node;
-    if (n)
-        n->vt->addRef(n);
-    if (node)
-        node->vt->release(node, 0);
-    node = o.node;
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x00985FE0_FUN_00985FE0.cpp
 // FUNCTION: 0x00985FE0
 void FUN_00985FE0(int a, int b, int c) {

@@ -160,7 +160,7 @@ class GFxLoadProcess : public GFxLoaderTask, public GFxLogBase<GFxLoadProcess>
 
     void AddImageResource(GFxResourceId rid, GImage *pimage);
 
-    void AddImportData(GFxImportData* pimportData);
+    void AddImportData(GFxImportData* pimportData); // 0x0091ECC0
 
     void ExportResource(const GFxString& symbolArg, GFxResourceId ridArg, const GFxResourceHandle &hresArg)
     {
@@ -174,7 +174,7 @@ class GFxLoadProcess : public GFxLoaderTask, public GFxLogBase<GFxLoadProcess>
 
     inline GFxFontData* GetFontData(GFxResourceId ridArg) { return pLoadData->GetFontData(ridArg); }
 
-    GFxFrameBindData* CreateFrameBindData();
+    GFxFrameBindData* CreateFrameBindData(); // 0x0091E7B0
 
     void EnterSpriteDef(GFxTimelineIODef *spriteArg)
     {
@@ -213,11 +213,11 @@ class GFxLoadProcess : public GFxLoaderTask, public GFxLogBase<GFxLoadProcess>
         InitActionTags.push_back(tagArg);
     }
 
-    GFxTimelineDef::Frame TagArrayToFrame(GTL::garray<GASExecuteTag*> &tagArray);
+    GFxTimelineDef::Frame TagArrayToFrame(GTL::garray<GASExecuteTag*> &tagArray); // 0x0091E860
 
-    void CommitFrameTags();
+    void CommitFrameTags(); // 0x0091E8E0
 
-    void CleanupFrameTags();
+    void CleanupFrameTags(); // 0x0091E970
 
     inline bool FrameTagsAvailable() const
     {

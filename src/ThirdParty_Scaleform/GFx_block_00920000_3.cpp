@@ -88,56 +88,6 @@ struct FUN_00923000_Object {
 };
 // Copies the stored color when enabled, or a zero color otherwise.
 
-// From src/ThirdParty_Scaleform/0x009208D0_FUN_009208D0.cpp
-// FUNCTION: 0x009208D0
-void GFxEditTextCharacter::TextDocumentListener::FUN_009208D0(int)
-{
-    GFxEditTextCharacter* owner = (GFxEditTextCharacter*)((char*)this - 0xd4);
-    GFxEditTextCharacter* result = owner->f16();
-    if (result) result->unk9CA = 1;
-}
-
-// From src/ThirdParty_Scaleform/0x00920A60_FUN_00920A60.cpp
-// FUNCTION: 0x00920A60
-void Movie::FUN_00920A60() {
- Text** volatile p = &text;
- if (*(int*)((char*)text + 0x14)) {
-  Context* ctx = v23();
-  if (ctx) {
-   Text* temp;
-   Wrapper* w = wrapper;
-   Text* t = *w->FUN_00990E20(&temp);
-   unsigned n = t->flags; Container* c = ctx->container; char* data = t->data; RefObj* obj = ((Container*)((char*)c + 0x23c))->FUN_009803E0(data, n & 0x7fffffff);
-   ++obj->refs;
-   Value* v = &value;
-   if (v->type >= 5) v->FUN_00983360();
-   v->type = 5; v->object = obj; ++obj->refs;
-   if (--obj->refs == 0) obj->FUN_009802B0();
-   Text* release = temp;
-   if (InterlockedExchangeAdd((LONG*)&release->unk8, -1) - 1 == 0) GMemory::Free(release);
-   ctx->FUN_0093DA90(p, v, 0, 1);
-  }
- }
-}
-
-// From src/ThirdParty_Scaleform/0x00921CF0_GASTextFieldProto_copyToClipboard.cpp
-// FUNCTION: 0x00921CF0
-void GASTextFieldProto::copyToClipboard(Args* args) {
- if (args->object && args->object->vtable->getType(args->object) == 4) {
-  TextField* field = args->object ? (TextField*)((char*)args->object - 0x6c) : 0;
-  FUN_009989B0* editor = field->text->editor;
-  if (editor) {
-   bool format = (editor->flags >> 2) & 1;
-   unsigned first = editor->selection->GetBegin();
-   unsigned last = editor->selection->GetEnd();
-   if (args->count >= 1) format = ((GASValue* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 0)->FUN_00982F20(args->env);
-   if (args->count >= 2) first = (unsigned)((GASValue* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 1)->FUN_00983A20(args->env);
-   if (args->count >= 3) last = (unsigned)((GASValue* (__thiscall *)(Args*, unsigned))FUN_00983430)(args, 2)->FUN_00983A20(args->env);
-   editor->run(first, last, format);
-  }
- }
-}
-
 // From src/ThirdParty_Scaleform/0x00922390_FUN_00922390.cpp
 // FUNCTION: 0x00922390
 void* __fastcall FUN_00922390(Data* p)

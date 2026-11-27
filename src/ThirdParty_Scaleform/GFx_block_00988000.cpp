@@ -240,22 +240,6 @@ void Array::FUN_00988640(const Array& other) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009886C0_FUN_009886C0.cpp
-// FUNCTION: 0x009886C0
-void IndexRange::FUN_009886C0(int value, int amount) {
-    if (count > 0) {
-        IndexResult it = FUN_00986DF0(value);
-        if ((int)it.index < (int)it.owner->count) {
-            IndexEntry* entry = &it.owner->entries[it.index];
-            if (entry && (entry->Contains(value) || entry->AtEnd(value)))
-                entry->length += amount;
-        }
-
-        for (it++; it.Valid(); it++)
-            it->start += amount;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00989720_FUN_00989720.cpp
 // FUNCTION: 0x00989720
 void ElemArray::FUN_00989720(int index)
@@ -279,24 +263,11 @@ Target_009898A0* Owner_009898A0::FUN_009898A0(Target_009898A0* param_1, int para
     return param_1;
 }
 
-// From src/ThirdParty_Scaleform/0x00989A00_FUN_00989A00.cpp
-// FUNCTION: 0x00989A00
-void Buffer::Insert(int* value) { unsigned index = count + 1; Grow(index); ((Element*)(data + index * 9 - 9))->Copy(value); }
-
 // From src/ThirdParty_Scaleform/0x00989AE0_FUN_00989AE0.cpp
 // FUNCTION: 0x00989AE0
 void Holder::FUN_00989AE0(void* p)
 {
     target->FUN_00989790(val, p);
-}
-
-// From src/ThirdParty_Scaleform/0x00989B20_FUN_00989B20.cpp
-// FUNCTION: 0x00989B20
-void GIndexHolder::FUN_00989B20() {
-    int i = index;
-    if (i >= 0 && (unsigned int)i < arr->count) {
-        arr->FUN_00989720(i);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x00989B40_FUN_00989B40.cpp

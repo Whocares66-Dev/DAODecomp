@@ -215,6 +215,19 @@ GMatrix2D& GMatrix2D::SetParlToParl(const Float* src, const Float* dst)
     return *this;
 }
 
+// FUNCTION: 0x00977FE0
+GMatrix2D& GMatrix2D::SetRectToParl(Float x1, Float y1, Float x2, Float y2, const Float* dst)
+{
+    Float corners[6];
+    corners[0] = x1;
+    corners[1] = y1;
+    corners[2] = x2;
+    corners[4] = x2;
+    corners[3] = y1;
+    corners[5] = y2;
+    return SetParlToParl(corners, dst);
+}
+
 // FUNCTION: 0x00978020
 void GMatrix2D::EncloseTransform(GRectF* out, const GRectF& rect) const
 {

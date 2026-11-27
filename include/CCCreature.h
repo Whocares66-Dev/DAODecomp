@@ -206,6 +206,7 @@ public:
     void ApplyAnimationTree(int kind, ECBase::ECString* name, bool flag);  // 0x006B5B30
     void ApplyControllerInteraction(unsigned char flag);  // 0x0069EB60 (a byte: SetControllerInteractionCount 0x0069EBB0 passes its byte argument on unchanged, no setne)
     bool ApplyGoreLevel(CAppearance* appearance);  // 0x006B73C0: calls CAppearance::ForScript_GetCreatureGoreLevel 0x00748520 on its argument; SETCREATUREGORELEVEL 0x0065D650 passes +0x7B0
+    static void __cdecl ApplyHeadMorph(CAppearance* appearance, CCCreature* creature);  // 0x006BD700
     static void ApplyHandItemStealth(CCItem* item);  // 0x006BC360
     void ApplySavedPortraitSettings();  // 0x006ADA50
     bool ApplySpawnDead();  // 0x006BF710

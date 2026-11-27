@@ -348,24 +348,6 @@ void __fastcall FUN_0092AC80(S* p) {
  p->flags |= 0x2000;
 }
 
-// From src/ThirdParty_Scaleform/0x0092B220_FUN_0092B220.cpp
-// FUNCTION: 0x0092B220
-unsigned int Obj::Get()
-{
-    Node* n = owner->node;
-    unsigned char a = n ? n->Bit0() : info->Bit3();
-    if (!a || (n ? n->Bit1() : info->Bit5())) {
-        if (n) {
-            unsigned int x = n->dims->b;
-            unsigned int y = n->dims->a;
-            if (x < y)
-                return y;
-            return x;
-        }
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0092B280_FUN_0092B280.cpp
 // FUNCTION: 0x0092B280
 void FUN_0092B280(State* state) {

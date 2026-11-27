@@ -269,12 +269,6 @@ void ScaleformObject::SetFlag(char enabled)
     flags = (flags & 0xffdf) | 0x40;
 }
 
-// From src/ThirdParty_Scaleform/0x0097B030_FUN_0097B030.cpp
-// FUNCTION: 0x0097B030
-char* GFxCharacter::FUN_0097B030() {
-    return vf58()->unk78 + 0x10;
-}
-
 // From src/ThirdParty_Scaleform/0x0097B100_FUN_0097B100.cpp
 // FUNCTION: 0x0097B100
 void Unknown::FUN_0097B100(Unknown* out)

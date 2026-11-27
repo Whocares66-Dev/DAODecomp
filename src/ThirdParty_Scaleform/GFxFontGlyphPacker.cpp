@@ -5,6 +5,9 @@
 #include <string.h>
 
 // Generates packed alpha font texture images and populates texture glyphs.
+
+// FUNCTION: 0x00979600 GFxFontGlyphPacker::GlyphInfo::GlyphInfo
+
 // FUNCTION: 0x00979930
 void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo>* glyphs, UInt numTextures)
 {
@@ -94,3 +97,15 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo>* glyphs, UInt n
         }
     }
 }
+
+// FUNCTION: 0x00979F50 std::ghash_set::add
+template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
+    GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey> >(
+    const GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey>&,
+    size_t);
+
+// FUNCTION: 0x0097A6E0 std::ghash_set::add<node_ref>
+template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
+    GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref>(
+    const GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref&,
+    size_t);

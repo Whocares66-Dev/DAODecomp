@@ -256,30 +256,3 @@ Physics::SphereShapePrototype* Physics::SphereShapePrototype::ScalarDelete(unsig
         ::operator delete(this);
     return this;
 }
-
-// From src/ThirdParty_Fesl/0x00442770_FUN_00442770.cpp
-// FUNCTION: 0x00442770
-Unnamed_00442770_entry* Unnamed_00442770::FUN_00442770(const char* name) {
-    Unnamed_00442770_entry* result = 0;
-    if (!name || !*name) return 0;
-    Unnamed_00442770_node* node = head;
-    if (node) {
-    Unnamed_00442770_node* current = node;
-    while (current && !result) {
-        Unnamed_00442770_entry* entry = 0;
-        if (current) {
-            entry = current->unk04();
-            current = current->next;
-        }
-        if (strcmp(entry->unk04(), name) == 0) result = entry;
-    }
-    }
-    return result;
-}
-
-// From src/ThirdParty_Fesl/0x00442930_FUN_00442930.cpp
-// FUNCTION: 0x00442930
-void __fastcall FUN_00442930(int* self)
-{
-    self[2] = 0;
-}

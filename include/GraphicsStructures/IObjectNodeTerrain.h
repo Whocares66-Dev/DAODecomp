@@ -12,7 +12,7 @@ public:
     virtual unsigned char SetFloatParameter(void* name, float value) = 0;  // slot 21
     virtual bool SetTextureParameter(void* name, void* texture) = 0;  // slot 22
     virtual ~IObjectNodeTerrain();  // slot 34, 0x005B1FD0 (deleting 0x005B1FE0)
-    virtual void vf8C() = 0;  // slot 35
+    virtual bool CreateMesh(void* vertices, unsigned int vertexCount, void* indices, unsigned int indexCount, void* vertexDeclaration, int indexSize, int unread) = 0;  // slot 35
     virtual void vf90() = 0;  // slot 36
     virtual void vf94() = 0;  // slot 37
     virtual void vf98() = 0;  // slot 38

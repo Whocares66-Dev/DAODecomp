@@ -8,6 +8,28 @@ GRectF GetSpriteFrameRect(const GFxSpriteDef& sprite)
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x0096B000
+void GFxSpriteDef::InitEmptyClipDef()
+{
+
+    FrameCount = 1;
+    Playlist.resize(FrameCount);
+}
+
+// FUNCTION: 0x0096BD40
+GFxSpriteDef::~GFxSpriteDef()
+{
+
+    UInt iVar;
+    for(iVar=0; iVar<Playlist.size(); iVar++)
+    Playlist[iVar].DestroyTags();
+    delete pScale9Grid;
+}
+
+// FUNCTION: 0x0096BDE0 GFxSpriteDef::GetWidth
+
+// FUNCTION: 0x0096BE10 GFxSpriteDef::GetSWFFlags
+
 // FUNCTION: 0x0096BE20 GFxSpriteDef::GetLabeledFrame
 #pragma inline_depth(0)
 bool GetSpriteDefLabeledFrame(GFxSpriteDef& sprite, const char* name, UInt* frame, bool translateNumbers)
@@ -15,6 +37,8 @@ bool GetSpriteDefLabeledFrame(GFxSpriteDef& sprite, const char* name, UInt* fram
     return sprite.GFxSpriteDef::GetLabeledFrame(name, frame, translateNumbers);
 }
 #pragma inline_depth()
+
+// FUNCTION: 0x0096BE40 GFxSpriteDef::GetResourceTypeCode
 
 // FUNCTION: 0x0096BE50 GFxSpriteDef::GetFrameRate
 #pragma inline_depth(0)
@@ -49,3 +73,15 @@ const GFxSpriteDef::Frame GetSpriteDefPlaylist(const GFxSpriteDef& sprite, int f
 #pragma inline_depth()
 
 // FUNCTION: 0x0096BEC0 GFxSpriteDef::GetFrameRect
+
+// FUNCTION: 0x0096C6C0 GFxSpriteDef::`scalar deleting destructor'
+
+// FUNCTION: 0x0096D530
+GFxCharacter* GFxSpriteDef::CreateCharacterInstance(GFxASCharacter* arentArg, GFxResourceId idArg,
+GFxMovieDefImpl *bindingImplArg)
+{
+
+    GFxSprite* siVar = new GFxSprite(this, bindingImplArg,
+    arentArg->GetMovieRoot(), arentArg, idArg);
+    return siVar;
+}

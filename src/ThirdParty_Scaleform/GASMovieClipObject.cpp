@@ -1,6 +1,17 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GRefCount.h"
+
+class GFxSprite;
+template<> __forceinline GWeakPtr<GFxSprite>::operator GPtr<GFxSprite>();
+
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxSprite.h"
+
+template<> __forceinline GWeakPtr<GFxSprite>::operator GPtr<GFxSprite>()
+{
+    CheckProxy();
+    return GPtr<GFxSprite>(pObject);
+}
 
 // FUNCTION: 0x00965B00
 void GASMovieClipObject::commonInit ()
@@ -25,6 +36,9 @@ bool GASMovieClipObject::ActsAsButton() const
     }
     return false;
 }
+
+// FUNCTION: 0x00966F30 GASMovieClipObject::GetSprite
+GPtr<GFxSprite> (GASMovieClipObject::*EmitMovieClipSprite)() = &GASMovieClipObject::GetSprite;
 
 // FUNCTION: 0x0096B120
 void GASMovieClipObject::ForceShutdown ()

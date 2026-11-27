@@ -189,14 +189,6 @@ void FUN_00965C20(ScaleformArgs* args) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00966150_FUN_00966150.cpp
-// FUNCTION: 0x00966150
-InitVisitor::InitVisitor(int first, int second)
-{
-    field_4 = first;
-    field_8 = second;
-}
-
 // From src/ThirdParty_Scaleform/0x00966170_FUN_00966170.cpp
 // FUNCTION: 0x00966170
 void* Data::FUN_00966170(const void* source) {

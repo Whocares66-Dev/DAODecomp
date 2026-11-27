@@ -93,18 +93,3 @@ void __fastcall FUN_00420880(FeslContext *self, void *, int value)
     logger->log(0, "conn err %d\n", value);
     self->callback->call(0, &local);
 }
-
-// From src/ThirdParty_Fesl/0x00421070_FUN_00421070.cpp
-// FUNCTION: 0x00421070
-void FixedPool::FUN_00421070(char* base, unsigned size, unsigned stride, unsigned align, int unused) {
-    if (align < 1) align = 1;
-    if (stride < 4) stride = (align + 3) & ~(align - 1);
-    char* p = (char*)(((unsigned)base + align - 1) & ~(align - 1));
-    unk0 = p;
-    char* end = base + (size / stride - 1) * stride;
-    while (p < end) {
-        *(char**)p = p + stride;
-        p += stride;
-    }
-    *(char**)p = 0;
-}

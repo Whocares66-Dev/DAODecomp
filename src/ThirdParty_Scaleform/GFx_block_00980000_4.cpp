@@ -49,23 +49,6 @@ void __stdcall FUN_009835B0(void*, void*, int, int);
 // From src/ThirdParty_Scaleform/0x00980930_FUN_00980930.cpp
 // FUNCTION: 0x00980930 Object::Object
 
-// From src/ThirdParty_Scaleform/0x00980F50_FUN_00980F50.cpp
-// FUNCTION: 0x00980F50
-Q** RefHolder::FUN_00980F50(Q** out)
-{
-    if (obj != 0 && block->flag == 0) {
-        RefBlock* b = block;
-        if (b != 0 && --b->refCount == 0)
-            GMemory::Free(b);
-        block = 0;
-        obj = 0;
-    }
-    Q* q = obj;
-    AddRef(q);
-    *out = q;
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x00982D40_FUN_00982D40.cpp
 // FUNCTION: 0x00982D40
 GASValue* __fastcall FUN_00982D40(Input* self, void*, GASValue* out, Context* context) {

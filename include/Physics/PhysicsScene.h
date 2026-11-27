@@ -71,7 +71,7 @@ public:
     virtual bool OverlapCapsule(const float* p0, const float* p1, float radius, unsigned mask, void* hits, void* filter);  // slot 13, 0x0082EC20
     virtual bool OverlapBox(void* hits, const float* p0, const float* p1, float height, float width, unsigned mask, void* filter);  // slot 14, 0x0082F0D0, not yet matched
     virtual bool SweepCapsule(void* hits, const float* start, const float* end, float radius, unsigned mask, void* filter);  // slot 15, 0x0082F600
-    virtual void SweepBox();  // slot 16, 0x0082FA20, not yet matched
+    virtual bool SweepBox(void* hits, const float* start, const float* end, float height, float width, unsigned mask, void* filter);  // slot 16, 0x0082FA20, not yet matched
     virtual unsigned CreateMaterial(MaterialPrototype* prototype);  // slot 17, 0x0082D0B0
     virtual void ReleaseMaterial(void* name);  // slot 18, 0x0082D800
     virtual void ReleaseMaterialAndPrototype(void* name);  // slot 19, 0x00829B30

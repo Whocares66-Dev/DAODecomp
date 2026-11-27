@@ -204,14 +204,6 @@ void __fastcall FUN_0097B170(void* object)
     ((Method*)*(void**)result)[3](result);
 }
 
-// From src/ThirdParty_Scaleform/0x0097B210_FUN_0097B210.cpp
-// FUNCTION: 0x0097B210
-void* __fastcall FUN_0097B210(void* p) {
-    int (__thiscall ***v)(void*) = (int (__thiscall ***)(void*))p;
-    unsigned char b = (unsigned char)IsType((*v)[37](p));
-    return b ? p : 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0097B240_FUN_0097B240.cpp
 // FUNCTION: 0x0097B240
 void GFxCharacterX::Fn()

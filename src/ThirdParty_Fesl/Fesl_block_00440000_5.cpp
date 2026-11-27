@@ -134,36 +134,6 @@ void __fastcall FUN_00441010(State* s) {
     }
 }
 
-// From src/ThirdParty_Fesl/0x00443AC0_FUN_00443AC0.cpp
-// FUNCTION: 0x00443AC0
-int __fastcall FUN_00443AC0(void* context, __int64 first, __int64 second)
-{
-    int* packet = (int*)(int)first;
-    if (*(__int64*)(packet + 4) >= 0x10000)
-        return FUN_00443630(context, first, second);
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00443B00_FUN_00443B00.cpp
-// FUNCTION: 0x00443B00
-int __fastcall FUN_00443B00(void* context, __int64 first, __int64 second, __int64 unused)
-{
-    int* packet = (int*)(int)first;
-    if (*(__int64*)(packet + 4) >= 65536)
-        return FUN_00443630(context, first, second);
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00443B40_FUN_00443B40.cpp
-// FUNCTION: 0x00443B40
-int __fastcall FUN_00443B40(void* context, __int64 first, __int64 second, float unused)
-{
-    int* packet = (int*)(int)first;
-    if (*(__int64*)(packet + 4) >= 0x10000)
-        return FUN_00443630(context, first, second);
-    return 0;
-}
-
 // From src/ThirdParty_Fesl/0x00443B80_FUN_00443B80.cpp
 // FUNCTION: 0x00443B80
 void Fesl_Holder::FUN_00443B80(Src* src, const int* values) {

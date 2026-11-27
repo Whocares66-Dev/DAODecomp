@@ -94,17 +94,6 @@ void Holder::FUN_00424260()
     FUN_0041F530(mem ? new (mem) FeslObj : 0);
 }
 
-// From src/ThirdParty_Fesl/0x004244D0_FUN_004244D0.cpp
-// FUNCTION: 0x004244D0
-int FeslObject::FUN_004244D0(unsigned a, unsigned b) {
- if (!unk38) {
-  unsigned size = DAT_00C1DA08->f5()->f12();
-  if (a > size) size *= a / size + 1;
-  FUN_0041FA90(size);
- } else FUN_0041FC90(b);
- return 0;
-}
-
 // From src/ThirdParty_Fesl/0x00424B90_FUN_00424B90.cpp
 // FUNCTION: 0x00424B90
 bool FUN_00424FC0_Class::FUN_00424B90(TagFieldOwner* field) {

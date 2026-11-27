@@ -88,3 +88,5 @@ GASString GASString::ToLower() const
     GASStringNode* lower = pNode->pLower;
     return GASString(lower ? lower : GetManager()->GetEmptyStringNode());
 }
+
+// FUNCTION: 0x00980CF0 GASString::operator!=

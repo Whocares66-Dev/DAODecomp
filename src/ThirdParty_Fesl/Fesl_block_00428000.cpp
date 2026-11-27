@@ -34,13 +34,6 @@ void FeslThing::Set(char* source, int v)
     value = v;
 }
 
-// From src/ThirdParty_Fesl/0x00428460_FUN_00428460.cpp
-// FUNCTION: 0x00428460
-int __fastcall FUN_00428460(int* self)
-{
-    return ((GetObject)(*(int**)(self + 1))[3])(self + 1)[0x38];
-}
-
 // From src/ThirdParty_Fesl/0x00428B40_FUN_00428B40.cpp
 // FUNCTION: 0x00428B40
 int __fastcall FUN_00428B40(int* object)
@@ -96,13 +89,4 @@ void* __stdcall FUN_0042A2D0(unsigned count)
         return malloc(size);
     }
     return 0;
-}
-
-// From src/ThirdParty_Fesl/0x0042A380_FUN_0042A380.cpp
-// FUNCTION: 0x0042A380
-void __fastcall FUN_0042A380(void* self, void*, int arg) {
-    void (__thiscall *fn)(void*, int, void*) = (*(void (__thiscall***)(void*, int, void*))self)[6];
-    int buffer[4];
-    *(char*)buffer = 0;
-    fn(self, arg, buffer);
 }

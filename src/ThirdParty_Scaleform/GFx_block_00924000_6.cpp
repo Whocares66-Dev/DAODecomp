@@ -27,10 +27,6 @@ struct GASLazyClassFactory
 typedef GASStringHash<GASLazyClassFactory> LazyClassHash;
 typedef GTL::ghash_node<GASString, GASLazyClassFactory, GASStringHashFunctor> LazyClassNode;
 
-// From src/ThirdParty_Scaleform/0x00926F50_FUN_00926F50.cpp
-// FUNCTION: 0x00926F50 std::ghash_set::set_raw_capacity
-template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set_raw_capacity(size_t);
-
 // From src/ThirdParty_Scaleform/0x00927730_FUN_00927730.cpp
 // FUNCTION: 0x00927730 GRangeDataArray<GFxTextLinkFormat>::SetRange
 template void GRangeDataArray<GFxTextLinkFormat>::SetRange(const GTypedRangeData& range);

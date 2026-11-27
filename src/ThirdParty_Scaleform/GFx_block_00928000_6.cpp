@@ -78,60 +78,6 @@ struct Holder {
 
 // Drops an unflagged ref block, then finalises the node and compares it to other.
 
-// From src/ThirdParty_Scaleform/0x00928FD0_FUN_00928FD0.cpp
-// FUNCTION: 0x00928FD0
-void Owner::FUN_00928FD0(const char* name, Callback* callback) {
-    if (!unkF0) {
-        Table* p = (Table*)GMemory::Alloc(4);
-        if (p) p->unk0 = 0;
-        else p = 0;
-        unkF0 = p;
-    }
-    Callback* saved = callback;
-    if (saved) { _ReadWriteBarrier(); saved->unk8->add(saved); }
-    Callback* local = saved;
-    Object* str = (Object*)&callback;
-    str->FUN_0090F2A0(name);
-    Pair pair = { str, &local };
-    unkF0->FUN_00928730(&pair);
-    Data* data = str->data;
-    if (InterlockedExchangeAdd(&data->refs, -1) - 1 == 0) GMemory::Free(data);
-    if (local) local->unk8->release(local, 0);
-}
-
-// From src/ThirdParty_Scaleform/0x0092AE50_FUN_0092AE50.cpp
-// FUNCTION: 0x0092AE50
-bool GFxEditTextCharacter::FUN_0092AE50() {
- if (f3()) {
- unsigned char disabled = data9c->state ? data9c->state->flag : (data98->flags >> 3) & 1;
- if (!disabled) {
- Obj* p;
- if (!(flags & 0x60) && (p = obj)) {
-   Value value; value.type = disabled;
-   RefCountedStringManager* manager = f22();
-   int str;
-   bool found = ((GASObjectInterface*)p->object)->vf13((GASEnvironment*)((char*)manager + 0x78), (char*)manager->FUN_0091FA10(&str, "tabEnabled"), (GASValue*)&value);
-   RefObj* ref = (RefObj*)str;
-   if (--ref->refs == 0) ref->FUN_009802B0();
-   if (found) { bool result = value.FUN_00982F20(manager); if (value.type >= 5) value.FUN_00983360(); return result; }
-   if (value.type >= 5) value.FUN_00983360();
- }
- FlagWord x; x.value=*(volatile unsigned short*)&flags; return !(unsigned char)flagtest(x);
- }
- }
- return false;
-}
-
-// From src/ThirdParty_Scaleform/0x0092B0B0_FUN_0092B0B0.cpp
-// FUNCTION: 0x0092B0B0
-void ScaleformObject::FUN_0092B0B0(bool first, bool second) {
-    if (unk9C->unk11C) {
-        unk9C->unk11C->FUN_00998740(first, second);
-        ScaleformObject* result = vf40();
-        if (result) result->unk9CA = true;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0092B5B0_FUN_0092B5B0.cpp
 // FUNCTION: 0x0092B5B0
 void GFxThing::FUN_0092B5B0(float value) {

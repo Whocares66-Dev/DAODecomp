@@ -263,7 +263,7 @@ found:
     FxActorInstanceList::Iterator e = instances.End();
     for (; p != e; ++p) {
         FxActorInstance* instance = *p;
-        if (instance->state != 2 && instance->animGroupName == name) {
+        if (instance->playback.state != 2 && instance->playback.group == name) {
             if (!stop) {
                 if (result)
                     *result = 2;

@@ -281,19 +281,6 @@ void Elem20Array::InsertAt(unsigned index, const Elem20& v)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00926AA0_FUN_00926AA0.cpp
-// FUNCTION: 0x00926AA0
-void Object::FUN_00926AA0(const char* s) {
-    if (unkF0) {
-        Object* p = (Object*)&s;
-        p->FUN_0090F2A0(s);
-        unkF0->FUN_009252F0(p);
-        Data* data = *(Data**)&s;
-        if (InterlockedExchangeAdd(&data->refs, -1) - 1 == 0)
-            GMemory::Free(data);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009270F0_FUN_009270F0.cpp
 // FUNCTION: 0x009270F0
 void Holder::FUN_009270F0(void* p)

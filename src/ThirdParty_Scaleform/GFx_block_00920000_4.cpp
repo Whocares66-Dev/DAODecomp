@@ -129,28 +129,3 @@ Object::Object(const Object& other) {
     if (p) p->vtable->call(p);
     unkC = other.unkC;
 }
-
-// From src/ThirdParty_Scaleform/0x00923DB0_FUN_00923DB0.cpp
-// FUNCTION: 0x00923DB0
-void __stdcall FUN_00923DB0(Loader* loader, int unused) {
- GFxStream* s=loader->unk310; if (!s) s=(GFxStream*)loader->unk30;
- unsigned short id=s->ReadU16();
- s=loader->unk310; if (!s) s=(GFxStream*)loader->unk30;
- volatile unsigned flag=s->ReadUInt(2); unsigned grid=s->ReadUInt(3);
- union { unsigned u; float f; } thickness, sharpness;
- thickness.f = s->ReadFloat(); sharpness.f = s->ReadFloat();
- if (s->IsVerboseParse()) {
-  FUN_009105E0(loader->unk1C,"CSMTextSettings, id = %d\n",id);
-  FUN_009105E0(loader->unk1C,"  FlagType = %s, GridFit = %s\n",(unsigned&)flag == 0 ? "System" : "Internal",PTR_DAT_00B499E4[grid]);
-  FUN_009105E0(loader->unk1C,"  Thinkness = %f, Sharpnesss = %f\n",thickness.f,sharpness.f);
- }
- ResourceEntry entry={0,0};
- if (Lookup(loader,&entry,id)) {
-  if (entry.unk0) return;
-  GFxResource* resource=entry.unk4;
-  if (!resource) return;
-  if ((resource->GetResourceTypeCode() & 0xff00)==0x8300) *(unsigned short*)((char*)resource+0x50)|=0x400;
-  else if ((resource->GetResourceTypeCode() & 0xff00)==0x8200) *((unsigned char*)resource+0x44)|=1;
- }
- if (!entry.unk0 && entry.unk4) entry.unk4->Release();
-}

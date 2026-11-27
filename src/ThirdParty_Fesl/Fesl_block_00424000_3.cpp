@@ -111,25 +111,6 @@ void Holder::FUN_004242D0()
     FUN_0041F530(mem ? new (mem) FeslObj : 0);
 }
 
-// From src/ThirdParty_Fesl/0x00424580_FUN_00424580.cpp
-// FUNCTION: 0x00424580
-void FeslObject::FUN_00424580(unsigned a, unsigned b) {
- if (!unk30 && unk38) {
-  int result = DirtySDK::TagFieldSetNumber(unkC, unk10, a, b);
-  if (result < 0) { unk20 = -100; return; }
-  unk14 = result;
-  return;
- }
- FUN_004244D0(4, a);
- int result = DirtySDK::TagFieldSetNumber(unkC, unk34->size, a, b);
- if (result < 0) {
-  ((FeslBlockList*)this)->FUN_0041FA20(DAT_00C1DA08->f5()->f12());
-  result = DirtySDK::TagFieldSetNumber(unkC, unk34->size, a, b);
- }
- unk14 += result - unk34->used;
- unk34->used = result;
-}
-
 // From src/ThirdParty_Fesl/0x004250D0_FUN_004250D0.cpp
 // FUNCTION: 0x004250D0
 void Owner::FUN_004250D0() {

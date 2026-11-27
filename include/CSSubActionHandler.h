@@ -86,7 +86,7 @@ public:
     bool ApproachTargetValid(CCObject* target, CCCreature* creature, float distance, int allowDead);  // 0x007A59C0
     bool ApproachTimedOut(CCCreature* creature, CDataArrays* data);       // 0x007A2210
     void ClampRangeFloats(CDataArrays* data);                             // 0x007A2270
-    static int __stdcall FilterMoveResult(void* creature, int result);    // 0x007A3190
+    int FilterMoveResult(void* creature, int result);    // 0x007A3190
     static int __cdecl GetInteractionAnimation(unsigned int param1, char param2, int param3, int param4, int param5);  // 0x007A4BC0
     bool HasCreatureAndSubAction(CCCreature* creature, SubAction* subAction);  // 0x007A2240
     static bool __stdcall HasData(CDataArrays* data, CCCreature* creature);  // 0x007A2260

@@ -1,5 +1,6 @@
 #pragma once
 #include <string.h>
+#include "OC3Ent/Face/FxWString.h"
 struct FxTicker;
 namespace OC3Ent { namespace Face {
 void* __cdecl FxAlloc(unsigned int);
@@ -31,14 +32,6 @@ template<class T> struct FxArrayBase {
     }
     __forceinline ~FxArrayBase() { FxFree(data, size); data = 0; length = 0; size = 0; }
     __forceinline void Swap(FxArrayBase& other) { FxSwap(data, other.data); FxSwap(size, other.size); FxSwap(length, other.length); }
-};
-class FxWString {
-public:
-    wchar_t* data;
-    int unk4;
-    FxWString(const char* ansi);
-    ~FxWString();
-    __forceinline const wchar_t* GetData() const { return data; }
 };
 class FxString {
 public:

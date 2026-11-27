@@ -118,7 +118,7 @@ static __forceinline wchar_t* ClampedCharAt(ECBase::ECString* s, unsigned int i)
 }
 
 // FUNCTION: 0x004988B0
-void __stdcall OfferManager::DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s)
+void OfferManager::DecodeObfuscatedString(ECBase::ECString* key, ECBase::ECString* s)
 {
     if (!s->empty()) {
         if (!key->empty()) {

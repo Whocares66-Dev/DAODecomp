@@ -755,7 +755,7 @@ void CClientExoApp::SendResumeGame()
 
 // From src/App/0x005D6060_CClientExoApp_SendLoadExternalSave.cpp
 // FUNCTION: 0x005D6060
-void __stdcall CClientExoApp::SendLoadExternalSave(void* path)
+void CClientExoApp::SendLoadExternalSave(void* path)
 {
     CClientExoApp* app = g_clientExoApp;
     app->unk204 = 1;

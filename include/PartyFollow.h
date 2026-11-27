@@ -21,6 +21,10 @@ public:
 
     float slotLength[11];  // +0x0
     static float s_walkFormation[11][4];
+    static float s_arrivalFormation[11][4];
+    static float s_formationTight1[11][4];
+    static float s_formationTight2[11][4];
+    static float s_formationTight3[11][4];
 };
 typedef char PartyFollow_off_slotLength[offsetof(PartyFollow, slotLength) == 0x0 ? 1 : -1];
 typedef char PartyFollow_size[sizeof(PartyFollow) == 0x2C ? 1 : -1];

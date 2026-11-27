@@ -11,6 +11,9 @@
 #include <stdio.h>
 #include <windows.h>
 
+extern "C" void __cdecl __debugbreak();
+#pragma intrinsic(__debugbreak)
+
 extern Fesl::Allocator* DAT_00C1D9E0;
 extern Fesl::Debug* DAT_00C1D9E8;
 extern const char DAT_00AE1B1C[];
@@ -107,6 +110,15 @@ void __cdecl FUN_0041DF70(int, const char* message)
         DAT_00BF1DE8 = 0;
 }
 
+// Outputs the diagnostic and breaks into the debugger.
+// FUNCTION: 0x00421060
+void FUN_00421060(const char* message)
+{
+    OutputDebugStringA(message);
+    __debugbreak();
+    __assume(0);
+}
+
 // FUNCTION: 0x00422BF0
 Fesl::Debug::Debug()
 {
@@ -171,6 +183,8 @@ void Fesl::Debug::Init()
         }
     }
 }
+
+// FUNCTION: 0x004275E0 Fesl::Debug::`scalar deleting destructor'
 
 // FUNCTION: 0x0042C2D0
 void FUN_0042C2D0() {

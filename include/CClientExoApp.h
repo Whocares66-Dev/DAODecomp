@@ -73,7 +73,7 @@ public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()       // StaticClassInfo 0x005D4A50
     static void* CreateInstance();             // 0x005DCC20
     static void DestroyInstance();             // 0x005D42C0
-    static void __stdcall SendLoadExternalSave(void* path);  // 0x005D6060
+    void SendLoadExternalSave(void* path);  // 0x005D6060
 
     bool Initialize();                         // 0x005DB7F0
     bool InitializeGUISounds();                // 0x005D44F0

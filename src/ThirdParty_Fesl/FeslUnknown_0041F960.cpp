@@ -1,7 +1,11 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /arch:SSE2 /GF /MT /GR
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
+#include "Fesl/FeslUnknown_0041CBB0.h"
+#include "Fesl/TitleParameters.h"
 #include "DirtySDK/TagField.h"
+#include "DirtySDK/Util.h"
 #include <intrin.h>
 #include <stdio.h>
 #include <string.h>
@@ -9,6 +13,20 @@
 extern unsigned char DAT_00ADFF52[];
 extern Fesl::Allocator* DAT_00C1D9E0;
 extern Fesl::Debug* DAT_00C1D9E8;
+extern Fesl::TitleParameters* DAT_00C1DA08;
+
+static const unsigned char s_hexHi[] = "0000000000000000111111111111111122222222222222223333333333333333"
+                                       "4444444444444444555555555555555566666666666666667777777777777777"
+                                       "88888888888888889999999999999999aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb"
+                                       "ccccccccccccccccddddddddddddddddeeeeeeeeeeeeeeeeffffffffffffffff";
+
+static const unsigned char s_hexLo[] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                                       "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                                       "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                                       "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+extern unsigned char DAT_00ae1108[];
+extern char DAT_00bf1482;
 
 namespace DirtySDK
 {
@@ -17,6 +35,13 @@ int Base64Decode(int length, const unsigned char* input, void* out);
 
 namespace Fesl
 {
+
+static __forceinline unsigned GetFragmentationSize()
+{
+    TitleParameters* parameters = DAT_00C1DA08;
+    return static_cast<const FeslUnknown_0041CBB0*>(
+        parameters->GetFrameworkParameters())->GetPacketFragmentationSize();
+}
 
 __forceinline bool FeslUnknown_0041F960::HasChunks() const
 {
@@ -52,7 +77,7 @@ FeslUnknown_0041F960& FeslUnknown_0041F960::operator=(const FeslUnknown_0041F960
         unk08 = other.unk08;
         capacity = other.capacity;
         length = other.length;
-        unk18 = other.unk18;
+        messageType = other.messageType;
         unk1C = other.unk1C;
         status = other.status;
         unk24 = other.unk24;
@@ -97,6 +122,23 @@ void FeslUnknown_0041F960::FUN_0041F960()
     }
 }
 
+// FUNCTION: 0x0041F9C0
+unsigned FeslUnknown_0041F960::FUN_0041F9C0(unsigned offset, unsigned size)
+{
+    unsigned n;
+    if (!offset) {
+        n = GetFragmentationSize();
+        if (size > n)
+            return (size / n + 1) * n;
+    }
+    if (offset) {
+        offset += GetFragmentationSize();
+        _ReadWriteBarrier();
+        return offset;
+    }
+    return n;
+}
+
 // FUNCTION: 0x0041FA20
 void FeslUnknown_0041F960::FUN_0041FA20(size_t size)
 {
@@ -114,6 +156,27 @@ void FeslUnknown_0041F960::FUN_0041FA20(size_t size)
         capacity += size;
         ++chunkCount;
     }
+}
+
+// FUNCTION: 0x0041FA90
+void FeslUnknown_0041F960::FUN_0041FA90(unsigned size)
+{
+    if (!size)
+        size = GetFragmentationSize();
+    capacity = size;
+    length = 0;
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    first = static_cast<Chunk*>(DAT_00C1D9E0->vf07_Allocate(capacity + sizeof(Chunk), 3));
+    last = first;
+    first->next = 0;
+    first->size = capacity;
+    first->used = 0;
+    data = reinterpret_cast<char*>(first + 1);
+    chunkCount = 1;
+    ownsChunks = true;
+    if (data)
+        *data = 0;
 }
 
 // FUNCTION: 0x0041FB30
@@ -194,6 +257,33 @@ unsigned char FeslUnknown_0041F960::FUN_0041FC90(unsigned char* key)
     return node && node->RemoveFromChain(this, key);
 }
 
+// FUNCTION: 0x0041FCF0
+void FeslUnknown_0041F960::FUN_0041FCF0(const void* source, unsigned size)
+{
+    if (!first && chunkCount) {
+        if (capacity - length < size) {
+            status = -100;
+            return;
+        }
+        memcpy(data + length, source, size);
+        length = strlen(data);
+        return;
+    }
+
+    unsigned n = 0;
+    if (!chunkCount) {
+        n = GetFragmentationSize();
+        if (size > n)
+            n = GetFragmentationSize() * (size / n + 1);
+        FUN_0041FA90(n);
+    }
+    if (last->size - last->used < size)
+        FUN_0041FA20(FUN_0041F9C0(n, size));
+    memcpy(data, source, size);
+    length += size - last->used;
+    last->used = size;
+}
+
 // FUNCTION: 0x0041FDE0
 bool FeslUnknown_0041F960::FUN_0041FDE0(const char* key, unsigned char* out, int size)
 {
@@ -232,6 +322,169 @@ void FeslUnknown_0041F960::FUN_0041FE20()
     unk28 = 4;
 }
 
+} // namespace Fesl
+
+// FUNCTION: 0x0041FEB0
+int __cdecl FUN_0041FEB0(unsigned char* buffer, int size, unsigned char* text)
+{
+    if (!buffer)
+        return -1;
+    unsigned char first;
+    if (!text || (first = *text) <= 32)
+        return -1;
+    unsigned char* p = buffer;
+    unsigned char* end;
+    unsigned char* output;
+    if (first == '~') {
+        if (!*p)
+            goto ready;
+        do {
+            ++p;
+        } while (*p);
+        if (p == buffer || p[-1] < 32 || p[-1] == DAT_00bf1482 || p >= buffer + size - 1)
+            goto ready;
+        *p++ = DAT_00bf1482;
+        *p = 0;
+        _ReadWriteBarrier();
+        end = p;
+        output = p;
+        goto found;
+    }
+    bool matched = false;
+    if (!*p)
+        goto ready;
+    do {
+        if (*p <= 32) {
+            ++p;
+            continue;
+        }
+        if (DAT_00ae1108[*p] == 1)
+            goto ready;
+        _ReadBarrier();
+        unsigned char a = DAT_00ae1108[*p];
+        unsigned char b = DAT_00ae1108[first];
+        if (a == b) {
+            unsigned char* q = text;
+            int offset = p - q;
+            do {
+                if (a < 2)
+                    break;
+                a = DAT_00ae1108[q[offset + 1]];
+                b = DAT_00ae1108[q[1]];
+                ++q;
+            } while (a == b);
+        }
+        if ((unsigned)b + (unsigned)a == 2) {
+            matched = true;
+            break;
+        }
+        do {
+            ++p;
+        } while (*p >= 32);
+    } while (*p);
+    if (!matched) {
+        if (p != buffer && p[-1] >= 32 && (unsigned)p[-1] != (int)DAT_00bf1482 && p < buffer + size - 1) {
+            *p++ = DAT_00bf1482;
+            *p = 0;
+        }
+    ready:
+        end = p;
+        output = p;
+        goto found;
+    }
+    end = p;
+    output = p;
+    while (*end >= 32)
+        ++end;
+    if (*end > 0)
+        ++end;
+found:
+    int count = 0;
+    while (text[count] >= 32)
+        ++count;
+    ++count;
+    int delta = count - (end - p);
+    p = end;
+    while (*p)
+        ++p;
+    ++p;
+    if (delta > 0 && buffer + size - p < delta)
+        return -1;
+    if (!delta) {
+        if (!memcmp(output, text, count))
+            return 0;
+    } else {
+        if (delta > 0)
+            memmove(end + delta, end, p - end);
+        if (delta < 0)
+            memmove(output, output - delta, p - (output - delta));
+    }
+    memcpy(output, text, count);
+    if (!output[count] && DAT_00bf1482 != 10) {
+        output[count - 1] = 0;
+        return count;
+    }
+    output[count - 1] = (volatile char&)DAT_00bf1482;
+    return count;
+}
+
+// FUNCTION: 0x00420170
+static int FUN_00420170(char* dst, int dstSize, const char* key, const char* val, int valSize)
+{
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    char* tmp = (char*)DAT_00C1D9E0->vf07_Allocate(valSize + 0x200, 2);
+    if (!val) {
+        DirtySDK::TagFieldDelete((unsigned char*)dst, (const unsigned char*)key);
+        return 0;
+    }
+    char* p = tmp;
+    if (!key) {
+        *dst = '\0';
+    } else {
+        for (const char* k = key; *k != 0; ++k)
+            *p++ = *k;
+        *p++ = '=';
+    }
+    unsigned int rem = (unsigned int)((tmp - p) + 4);
+    const char* s = val;
+    while (*s && *s != ' ')
+        s++;
+    if (*s == ' ') {
+        *p++ = '"';
+        rem--;
+    }
+    while (*val && rem > 0) {
+        _ReadBarrier();
+        unsigned char c = (unsigned char)*val;
+        if (c < 0x20 || c == 0x7f || c == '=' || c == '"' || c == ':' || c == '%' || c == '^') {
+            if (rem >= 3) {
+                *p++ = '%';
+                *p++ = s_hexHi[(unsigned char)*val];
+                *p++ = s_hexLo[(unsigned char)*val];
+            }
+            rem -= 3;
+        } else {
+            *p++ = c;
+            rem--;
+        }
+        val++;
+    }
+    if (rem <= 0)
+        return -1;
+    if (*s == ' ')
+        *p++ = '"';
+    *p = '\0';
+    int res = FUN_0041FEB0(reinterpret_cast<unsigned char*>(dst), dstSize, reinterpret_cast<unsigned char*>(tmp));
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(tmp, 2);
+    return res;
+}
+
+namespace Fesl
+{
+
 // FUNCTION: 0x004202F0
 bool FeslUnknown_0041F960::FUN_004202F0(const char* key, void* out, int size)
 {
@@ -263,6 +516,43 @@ bool FeslUnknown_0041F960::FUN_004202F0(const char* key, void* out, int size)
     return false;
 }
 
+// FUNCTION: 0x004244D0
+int FeslUnknown_0041F960::FUN_004244D0(unsigned size, const char* key)
+{
+    if (!chunkCount) {
+        unsigned initialSize = GetFragmentationSize();
+        if (size > initialSize)
+            initialSize *= size / initialSize + 1;
+        FUN_0041FA90(initialSize);
+    } else {
+        FUN_0041FC90(reinterpret_cast<unsigned char*>(const_cast<char*>(key)));
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00424580
+void FeslUnknown_0041F960::FUN_00424580(const char* key, int value)
+{
+    if (!first && chunkCount) {
+        int result = DirtySDK::TagFieldSetNumber(data, capacity, key, value);
+        if (result < 0) {
+            status = -100;
+            return;
+        }
+        length = result;
+        return;
+    }
+
+    FUN_004244D0(4, key);
+    int result = DirtySDK::TagFieldSetNumber(data, last->size, key, value);
+    if (result < 0) {
+        FUN_0041FA20(GetFragmentationSize());
+        result = DirtySDK::TagFieldSetNumber(data, last->size, key, value);
+    }
+    length += result - last->used;
+    last->used = result;
+}
+
 // FUNCTION: 0x00424630
 __int64 FeslUnknown_0041F960::FUN_00424630(const char* key, __int64 fallback)
 {
@@ -274,6 +564,121 @@ __int64 FeslUnknown_0041F960::FUN_00424630(const char* key, __int64 fallback)
         sscanf(reinterpret_cast<const char*>(storage), "%I64d", &result);
     }
     return result;
+}
+
+// FUNCTION: 0x00424690
+void FeslUnknown_0041F960::FUN_00424690(const char* key, const char* value)
+{
+    if (!first && chunkCount) {
+        int result = DirtySDK::TagFieldSetString(data, capacity, key, value);
+        if (result < 0)
+            status = -100;
+        else
+            length = result;
+        return;
+    }
+    if (!key) {
+        status = 21;
+        return;
+    }
+
+    unsigned size = value ? strlen(value) : strlen(key) + 32;
+    int offset = FUN_004244D0(size, key);
+    int result = DirtySDK::TagFieldSetString(data, last->size, key, value ? value : "");
+    if (result < 0) {
+        unsigned growth = FUN_0041F9C0(offset, size);
+        do {
+            FUN_0041FA20(growth);
+            result = DirtySDK::TagFieldSetString(data, last->size, key, value ? value : "");
+            if (result >= 0)
+                break;
+            FUN_0041FB30();
+            growth += GetFragmentationSize();
+        } while (true);
+    }
+    length += result - last->used;
+    last->used = result;
+}
+
+// FUNCTION: 0x004247C0
+void FeslUnknown_0041F960::FUN_004247C0(const char* key, const unsigned char* bytes, int count)
+{
+    if (!first && chunkCount) {
+        int result = DirtySDK::TagFieldSetBinary(data, capacity, key, bytes, count);
+        if (result < 0) {
+            status = -100;
+            return;
+        }
+        length = result;
+        return;
+    }
+
+    unsigned size = strlen(key) + count + 32;
+    int offset = FUN_004244D0(size, key);
+    int result = DirtySDK::TagFieldSetBinary(data, capacity, key, bytes, count);
+    if (result < 0) {
+        unsigned growth = FUN_0041F9C0(offset, size);
+        while (result < 0) {
+            FUN_0041FA20(growth);
+            result = DirtySDK::TagFieldSetBinary(data, capacity, key, bytes, count);
+            if (result < 0) {
+                FUN_0041FB30();
+                growth += GetFragmentationSize();
+            }
+        }
+    }
+    length += result - last->used;
+    last->used = result;
+}
+
+// FUNCTION: 0x004248C0
+void FeslUnknown_0041F960::FUN_004248C0(const char* key, const char* value, int size)
+{
+    if (!first && chunkCount) {
+        int written = FUN_00420170(data, capacity, key, value, size);
+        if (written < 0) {
+            status = -100;
+            return;
+        }
+        length = written;
+        return;
+    }
+
+    unsigned needed = strlen(key) + size + 32;
+    int offset = FUN_004244D0(needed, key);
+    int written = FUN_00420170(data, capacity, key, value, size);
+    if (written < 0) {
+        needed = FUN_0041F9C0(offset, needed);
+        while (written < 0) {
+            FUN_0041FA20(needed);
+            written = FUN_00420170(data, capacity, key, value, size);
+            if (written < 0) {
+                FUN_0041FB30();
+                needed += GetFragmentationSize();
+            }
+        }
+    }
+    length += written;
+    last->used += written;
+}
+
+// FUNCTION: 0x004249C0
+void FeslUnknown_0041F960::FUN_004249C0(const char* key, const unsigned char* value, unsigned size)
+{
+    unsigned encodedSize = ((size + 2) / 3) * 4;
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    unsigned capacity = encodedSize + 1;
+    char* encoded = static_cast<char*>(DAT_00C1D9E0->vf07_Allocate(capacity, 2));
+    if (!encoded) {
+        DAT_00C1D9E8->Printf(reinterpret_cast<unsigned>(encoded), "--- out of memory\n");
+        return;
+    }
+    DirtySDK::Base64Encode(size, value, encoded);
+    FUN_004248C0(key, encoded, capacity);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(encoded, 2);
 }
 
 } // namespace Fesl

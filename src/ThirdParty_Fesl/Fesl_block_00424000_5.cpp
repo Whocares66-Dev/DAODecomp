@@ -166,32 +166,6 @@ void FeslContext::FUN_004243B0() {
     FUN_0041F4A0(mem ? new (mem) FeslObj : 0);
 }
 
-// From src/ThirdParty_Fesl/0x004247C0_FUN_004247C0.cpp
-// FUNCTION: 0x004247C0
-void FeslObject::FUN_004247C0(char* name, unsigned char* bytes, int count) {
- if (!unk30 && unk38) {
-  int result = DirtySDK::TagFieldSetBinary(unkC, unk10, (unsigned)name, bytes, count);
-  if (result < 0) { unk20 = -100; return; }
-  unk14 = result; return;
- }
- unsigned size = strlen(name) + count + 32;
- int offset = FUN_004244D0(size, (unsigned)name);
- int result = DirtySDK::TagFieldSetBinary(unkC, unk10, (unsigned)name, bytes, count);
- if (result < 0) {
-  unsigned blocksize = FUN_0041F9C0(offset, size);
-  while (result < 0) {
-   FUN_0041FA20(blocksize);
-   result = DirtySDK::TagFieldSetBinary(unkC, unk10, (unsigned)name, bytes, count);
-   if (result < 0) {
-   FUN_0041FB30((int*)this);
-   blocksize += DAT_00C1DA08->f5()->f12();
-   }
-  }
- }
- unk14 += result - unk34->unk4;
- unk34->unk4 = result;
-}
-
 // From src/ThirdParty_Fesl/0x00425E50_FUN_00425E50.cpp
 // FUNCTION: 0x00425E50
 float FeslFields::FUN_00425E50(const char* key, float fallback) {

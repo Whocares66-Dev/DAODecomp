@@ -2,6 +2,8 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxString.h"
+#include "OC3Ent/Face/FxFaceGraphNode.h"
+#include <new>
 #include <intrin.h>
 #include <math.h>
 #include <string.h>
@@ -11,6 +13,21 @@ bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
 namespace OC3Ent {
 namespace Face {
 
+template<>
+inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
+{
+    Clear();
+}
+
+
+template<>
+__forceinline FxArray<float>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(float));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
 
 extern void (*DAT_00C1C080)(FxCompiledFaceGraph*);
 
@@ -32,15 +49,15 @@ static __forceinline float applyLinkFn(FxCompiledFaceGraphLink* link, float x) {
     float r;
     switch (link->linkFnType) {
     case 1:
-        if (link->paramsCount == 2)
-            return x * link->linkFnParams[0] + link->linkFnParams[1];
-        else if (link->paramsCount == 1)
-            return link->linkFnParams[0] * x;
+        if (link->params.count == 2)
+            return x * link->params.data[0] + link->params.data[1];
+        else if (link->params.count == 1)
+            return link->params.data[0] * x;
         else
             return x;
     case 9:
-        if (link->paramsCount > 0)
-            return *link->linkFnParams;
+        if (link->params.count > 0)
+            return *link->params.data;
         else
             return 0.0f;
     case 5:
@@ -51,15 +68,15 @@ static __forceinline float applyLinkFn(FxCompiledFaceGraphLink* link, float x) {
         else
             return 0.0f;
     case 10:
-        if (link->paramsCount == 4) {
-            float* p = link->linkFnParams;
+        if (link->params.count == 4) {
+            float* p = link->params.data;
             if ((p[3] > 0.0f && p[1] < x) || (p[3] <= 0.0f && x < p[1]))
                 return (p[2] - p[1] * p[0]) + p[0] * x;
             else
                 return p[2];
-        } else if (link->paramsCount == 1) {
+        } else if (link->params.count == 1) {
             if (x > 0.0f)
-                return x * link->linkFnParams[0];
+                return x * link->params.data[0];
             else
                 return 0.0f;
         } else {
@@ -68,19 +85,19 @@ static __forceinline float applyLinkFn(FxCompiledFaceGraphLink* link, float x) {
     case 7:
         return (float)(x <= 1.0f ? 1.0 : 1.0 / x);
     case 8:
-        if (link->paramsCount > 0)
-            return *link->linkFnParams;
+        if (link->params.count > 0)
+            return *link->params.data;
         else
             return 1.0f;
     case 3:
-        if (link->paramsCount == 1)
-            return x * x * x * link->linkFnParams[0];
+        if (link->params.count == 1)
+            return x * x * x * link->params.data[0];
         else
             return x * x * x;
     case 2:
-        if (link->paramsCount == 1) {
+        if (link->params.count == 1) {
             float sign = x < 0.0f ? -1.0f : 1.0f;
-            return x * x * sign * link->linkFnParams[0];
+            return x * x * sign * link->params.data[0];
         } else {
             float sign = x < 0.0f ? -1.0f : 1.0f;
             return x * x * sign;
@@ -88,11 +105,11 @@ static __forceinline float applyLinkFn(FxCompiledFaceGraphLink* link, float x) {
     case 4:
         if (0.0f == x) {
             return 0.0f;
-        } else if (link->paramsCount == 1) {
+        } else if (link->params.count == 1) {
             r = x < 0.0f ? -1.0f : 1.0f;
             float magnitude = (float)fabs(x);
             float root = (float)sqrt(magnitude);
-            return root * r * link->linkFnParams[0];
+            return root * r * link->params.data[0];
         } else {
             r = x < 0.0f ? -1.0f : 1.0f;
             float magnitude = (float)fabs(x);
@@ -171,8 +188,8 @@ void FxCompiledFaceGraph::Update(float time, FxChannelBank* states, bool* update
         switch (node.nodeType) {
         case 1: {
             node.finalValue = 0;
-            if (node.linksCount > 0) {
-                float value = applyLinkFn(&node.links[0], nodes.data[node.links[0].nodeIndex].finalValue);
+            if (node.links.count > 0) {
+                float value = applyLinkFn(&node.links.data[0], nodes.data[node.links.data[0].nodeIndex].finalValue);
                 if (*updated)
                     node.finalValue = value - stateAt(states, idx).outputValue;
                 stateAt(states, idx).outputValue = value;
@@ -192,13 +209,13 @@ void FxCompiledFaceGraph::Update(float time, FxChannelBank* states, bool* update
         }
         default: {
             float value = 0.0f;
-            if (node.linksCount)
+            if (node.links.count)
                 value = DAT_00B57C5C[node.operation];
             float attenuation = 0.0f;
-            if (node.linksCount > 0) {
+            if (node.links.count > 0) {
                 FxCompiledFaceGraphNode* sources = nodes.data;
-                FxCompiledFaceGraphLink* link = node.links;
-                unsigned int remaining = node.linksCount;
+                FxCompiledFaceGraphLink* link = node.links.data;
+                unsigned int remaining = node.links.count;
                 do {
                     FxCompiledFaceGraphNode& source = sources[link->nodeIndex];
                     if (link->linkFnType != 9) {
@@ -211,7 +228,7 @@ void FxCompiledFaceGraph::Update(float time, FxChannelBank* states, bool* update
                         float a = source.oneOverNodeMax * source.finalValue;
                         float b = -source.finalValue * source.oneOverNodeMin;
                         float weight = a >= b ? a : b;
-                        float sum = *link->linkFnParams * weight + attenuation;
+                        float sum = *link->params.data * weight + attenuation;
                         attenuation = 1.0f <= sum ? 1.0f : sum;
                     }
                     ++link;
@@ -236,6 +253,15 @@ void FxCompiledFaceGraph::Update(float time, FxChannelBank* states, bool* update
         stateAt(states, idx).startValue = node.finalValue;
     }
     *updated = true;
+}
+
+// FUNCTION: 0x00A1A8F0
+void FxCompiledFaceGraphLink::Clear()
+{
+    FxFree(params.data, params.capacity * sizeof(float));
+    params.data = 0;
+    params.count = 0;
+    params.capacity = 0;
 }
 
 // FUNCTION: 0x00A1A920
@@ -277,6 +303,62 @@ bool FxCompiledFaceGraphHash::FUN_00A1A9C0(const char* text)
     return false;
 }
 
+// FUNCTION: 0x00A1AA50
+void FUN_00A1AA50(FxCompiledFaceGraphLink* destination, const FxCompiledFaceGraphLink* source)
+{
+    new (destination) FxCompiledFaceGraphLink(*source);
+}
+
+// FUNCTION: 0x00A1AAB0
+void FUN_00A1AAB0(FxCompiledFaceGraphLink* storage)
+{
+    new (storage) FxCompiledFaceGraphLink;
+}
+
+// FUNCTION: 0x00A1AB50
+int FxCompiledFaceGraph::FUN_00A1AB50(FxName& name)
+{
+    unsigned int index = static_cast<unsigned int>(-1);
+    hash.FUN_00A1A920(name.GetCString(), index);
+    return static_cast<int>(index);
+}
+
+// FUNCTION: 0x00A1AB80
+void FUN_00A1AB80(FxCompiledFaceGraphLink* first, FxCompiledFaceGraphLink* end)
+{
+    if (first != end) {
+        do {
+            if (first)
+                first->~FxCompiledFaceGraphLink();
+            ++first;
+        } while (first != end);
+    }
+}
+
+// FUNCTION: 0x00A1B540
+void FxCompiledFaceGraph::FUN_00A1B540(FxFaceGraphNode* node, FxArray<FxFaceGraphNode*>* array, FxCompiledFaceGraphHash* hash) {
+    FxFaceGraphNode* current = node;
+    FxName* name = &current->name;
+    if (!hash->FUN_00A1A9C0(name->GetAsString().c_str())) {
+        unsigned count = current->links.count;
+        if (count > 0) {
+            __assume(count > 0);
+            for (unsigned i = 0; i < count; ++i) {
+                FUN_00A1B540(current->links.data[i].unkC, array, hash);
+            }
+            array->PushBack(node);
+            unsigned& index = reinterpret_cast<unsigned&>(node);
+            index = array->count - 1;
+            hash->FUN_00A16010(name->GetAsString().c_str(), index);
+        } else {
+            array->PushBack(node);
+            unsigned& index = reinterpret_cast<unsigned&>(node);
+            index = array->count - 1;
+            hash->FUN_00A16010(name->GetAsString().c_str(), index);
+        }
+    }
+}
+
 // FUNCTION: 0x00A1B690
 void FxCompiledFaceGraphHash::FUN_00A1B690()
 {
@@ -306,10 +388,50 @@ void FxCompiledFaceGraphHash::FUN_00A1B690()
     unkC = 0;
 }
 
+// FUNCTION: 0x00A1B7E0
+FxCompiledFaceGraphNode::FxCompiledFaceGraphNode()
+    : nodeType(-1), name(FxName::NullName), nodeMin(0.0f), oneOverNodeMin(0.0f),
+      nodeMax(0.0f), oneOverNodeMax(0.0f), trackValue(0.0f), inputValue(0.0f),
+      finalValue(0.0f), operation(-1), inputOp(-1), unk2C(0), links(0), properties(0)
+{
+}
+
+// FUNCTION: 0x00A1B870
+FxArchive& FUN_00A1B870(FxArchive& archive, FxCompiledFaceGraphNode& node)
+{
+    unsigned int type = node.nodeType;
+    unsigned int operation = node.operation;
+    node.properties.Serialize(node.links.Serialize((archive.FUN_00A0E350(type) << node.name)
+        .FUN_00A0E3C0(node.nodeMin).FUN_00A0E3C0(node.oneOverNodeMin)
+        .FUN_00A0E3C0(node.nodeMax).FUN_00A0E3C0(node.oneOverNodeMax)
+        .FUN_00A0E350(operation)));
+    node.nodeType = type;
+    node.operation = operation;
+    return archive;
+}
+
 // FUNCTION: 0x00A1B900
 FxCompiledFaceGraphHash::~FxCompiledFaceGraphHash()
 {
     FUN_00A1B690();
+}
+
+// FUNCTION: 0x00A1B970
+void FUN_00A1B970(FxCompiledFaceGraphNode* destination, const FxCompiledFaceGraphNode& source)
+{
+    new (destination) FxCompiledFaceGraphNode(source);
+}
+
+// FUNCTION: 0x00A1B9C0
+void FUN_00A1B9C0(FxCompiledFaceGraphNode* storage)
+{
+    new (storage) FxCompiledFaceGraphNode;
+}
+
+// FUNCTION: 0x00A1BE00
+void __fastcall FUN_00A1BE00(FxArray<FxCompiledFaceGraphNode>* nodes)
+{
+    nodes->~FxArray();
 }
 
 // FUNCTION: 0x00A1BE10

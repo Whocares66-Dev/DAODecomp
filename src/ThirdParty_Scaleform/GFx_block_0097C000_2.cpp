@@ -149,48 +149,9 @@ void FUN_0097C210_Class::FUN_0097C210(const CopyTarget& other) {
     else unk84 = new CopyTarget(other);
 }
 
-// From src/ThirdParty_Scaleform/0x0097DF50_FUN_0097DF50.cpp
-// FUNCTION: 0x0097DF50
-char* GFxASCharacter::vfunction3()
-{
-    char* result = FUN_0097DC20();
-    if (result)
-        return result + 8;
-    return GFxCharacter::vfunction3();
-}
-
 // From src/ThirdParty_Scaleform/0x0097DF70_FUN_0097DF70.cpp
 // FUNCTION: 0x0097DF70
 bool Object::FUN_0097DF70(Key* key) { return Find(key) != 0; }
-
-// From src/ThirdParty_Scaleform/0x0097ECC0_FUN_0097ECC0.cpp
-// FUNCTION: 0x0097ECC0
-FUN_0097ECC0_Type::FUN_0097ECC0_Type(const int* p, int v) : value(v) {
-    words[0] = p[0]; words[1] = p[1]; words[2] = p[2]; words[3] = p[3];
-    Tail* t = &tail;
-    t->a = 0; t->b = 0; t->c = 0;
-    t->FUN_00924FF0(p + 4);
-}
-
-// From src/ThirdParty_Scaleform/0x0097F2A0_FUN_0097F2A0.cpp
-// FUNCTION: 0x0097F2A0
-void HashSet::FUN_0097F2A0()
-{
-    if (table) {
-        unsigned n = table->mask;
-        for (unsigned i = 0; i <= n; i++) {
-            HEntry* p = (HEntry*)((char*)table + 8 + i * 0x20);
-            if (p->hash != -2) {
-                p->str.FUN_00924320(0);
-                if (p->str.data)
-                    GMemory::Free(p->str.data);
-                p->hash = -2;
-            }
-        }
-        GMemory::Free(table);
-        table = 0;
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x0097FC40_FUN_0097FC40.cpp
 // FUNCTION: 0x0097FC40

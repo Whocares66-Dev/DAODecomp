@@ -1,12 +1,670 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00428460.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslDate.h"
+#include "Fesl/FeslUnknown_0042F830.h"
+#include "Fesl/LegacyCommand.h"
+#include "DirtySDK/TagField.h"
+#include <string.h>
+#include <stdio.h>
+
+extern Fesl::LegacyCommand* DAT_00BF1008[];
+extern unsigned char DAT_00ADFF52[];
+extern const char* DAT_00BF14A8;
+extern char* DAT_00BF14C0;
+
+extern char* DAT_00BF14CC;
+extern char* DAT_00BF14D8;
+extern char* DAT_00BF14E4;
+extern char* DAT_00BF14F0;
+extern char* DAT_00BF14FC;
+extern char* DAT_00BF1514;
+extern char* DAT_00BF1520;
+extern char* DAT_00BF152C;
+extern char* DAT_00BF1538;
+extern char* DAT_00BF1544;
+extern char* DAT_00BF155C;
+extern char* DAT_00BF1568;
+extern char* DAT_00BF1580;
+extern char* DAT_00BF15BC;
+extern char* DAT_00BF15EC;
+extern char* DAT_00BF15F8;
+extern const char DAT_00AE31D8[];
+extern const char DAT_00AE39B8[];
+extern const char DAT_00AE39F8[];
+extern const char DAT_00AE4328[];
+extern const char DAT_00AE433C[];
+extern const char DAT_00AE4350[];
+extern const char DAT_00AE438C[];
+extern const char* DAT_00BF14B4;
+extern const char* DAT_00BF1508;
+extern const char* DAT_00BF1550;
+extern const char* DAT_00BF158C;
+extern const char* DAT_00BF15A4;
+extern const char* DAT_00BF15B0;
+extern const char* DAT_00BF15E0;
+extern const char* DAT_00bf1574;
+
+static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960* fields, int* buffer)
+{
+    unsigned char* txn = fields->FUN_0041FC40("TXN");
+    if (txn) {
+        DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char*>(buffer), 32, DAT_00ADFF52);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00428460
+int Fesl::FeslUnknown_00428460::vf00()
+{
+    return GetHub()->unkE0;
+}
+
+// FUNCTION: 0x0042A380
+void Fesl::FeslUnknown_00428460::vf64(FeslUnknown_0041F960* fields)
+{
+    int storage[4];
+    char* name = reinterpret_cast<char*>(storage);
+    name[0] = 0;
+    vf18(fields, name);
+}
 
 // FUNCTION: 0x0042A3A0
-void Fesl::FeslUnknown_00428460::vf0C(void* txn, const char* password, const char* newPassword, char encrypted) {
+void Fesl::FeslUnknown_00428460::vf0C(
+    FeslUnknown_0041F960* txn, const char* password, const char* newPassword, char encrypted)
+{
     vf7C(txn, password, newPassword, encrypted);
 }
 
 // FUNCTION: 0x0042A3C0
-int Fesl::FeslUnknown_00428460::vf14(int a) { return vf88(a); }
+void Fesl::FeslUnknown_00428460::vf14(FeslUnknown_0041F960* fields, const char* nuid, const char* password, char optin,
+    char third, const char* email, FeslDate* dob, const char* first, const char* last, int gender, const char* street,
+    const char* street2, const char* city, const char* state, const char* zip, const char* country,
+    const char* language)
+{
+    vf88(fields, nuid, password, optin, third, email, dob, first, last, gender, street, street2, city, state, zip,
+        country, language);
+}
 
 // FUNCTION: 0x0042A3D0
-int Fesl::FeslUnknown_00428460::vf28(int a) { return vf8C(a); }
+void Fesl::FeslUnknown_00428460::vf28(FeslUnknown_0041F960* fields, __int64* ids, unsigned nids, const char** names,
+    unsigned nnames, __int64* xuids, unsigned nxuids)
+{
+    vf8C(fields, ids, nids, names, nnames, xuids, nxuids);
+}
+
+// FUNCTION: 0x0042A3F0
+Fesl::LegacyCommand* Fesl::FeslUnknown_00428460::vf04(FeslUnknown_0041F960* fields)
+{
+    int buffer[8];
+    if (!ReadTxn(fields, buffer))
+        return 0;
+
+    LegacyCommand** entry = DAT_00BF1008;
+    while (*entry) {
+        if (strcmp((*entry)->name, reinterpret_cast<const char*>(buffer)) == 0)
+            return *entry;
+        ++entry;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0042A4A0
+void Fesl::FeslUnknown_00428460::vf48(FeslUnknown_0041F960* fields, const char* nuid, const char* password,
+    char encrypted, const char* info, const char* tos)
+{
+    const char* txn = DAT_00BF14A8;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424580("returnEncryptedInfo", encrypted != 0);
+    if (info && *info) {
+        fields->FUN_00424690("encryptedInfo", info);
+    } else {
+        fields->FUN_00424690("nuid", nuid);
+        fields->FUN_00424690("password", password);
+    }
+    fields->FUN_00424690("macAddr", GetHub()->macAddress);
+    if (tos)
+        fields->FUN_00424690("tosVersion", tos);
+}
+
+// FUNCTION: 0x0042A550
+void Fesl::FeslUnknown_00428460::vf50(FeslUnknown_0041F960* fields, const char* nuid, const char* password,
+    bool globalOptin, bool thirdPartyOptin, const char* parentalEmail, const FeslDate* dob, const char* firstName,
+    const char* lastName, int gender, const char* street, const char* street2, const char* city, const char* state,
+    const char* zipCode, const char* country, const char* language, const char* tosVersion)
+{
+    const char* txn = DAT_00BF14B4;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("nuid", nuid);
+    fields->FUN_00424690("password", password);
+    fields->FUN_00424580("globalOptin", globalOptin ? 1 : 0);
+    fields->FUN_00424580("thirdPartyOptin", thirdPartyOptin ? 1 : 0);
+    if (parentalEmail) {
+        fields->FUN_00424690("parentalEmail", parentalEmail);
+    }
+    fields->FUN_00424580("DOBDay", dob->day);
+    fields->FUN_00424580("DOBMonth", dob->month);
+    fields->FUN_00424580("DOBYear", dob->year);
+    if (firstName) {
+        fields->FUN_00424690("first_Name", firstName);
+    }
+    if (lastName) {
+        fields->FUN_00424690("last_Name", lastName);
+    }
+    if (gender == 3) {
+        fields->FUN_00424690("gender", "M");
+    } else if (gender == 2) {
+        fields->FUN_00424690("gender", "F");
+    }
+    if (street) {
+        fields->FUN_00424690("street", street);
+    }
+    if (street2) {
+        fields->FUN_00424690("street2", street2);
+    }
+    if (city) {
+        fields->FUN_00424690("city", city);
+    }
+    if (state) {
+        fields->FUN_00424690("state", state);
+    }
+    if (zipCode) {
+        fields->FUN_00424690("zipCode", zipCode);
+    }
+    if (country) {
+        fields->FUN_00424690("country", country);
+    }
+    if (language) {
+        fields->FUN_00424690("language", language);
+    }
+    if (tosVersion) {
+        fields->FUN_00424690("tosVersion", tosVersion);
+    }
+}
+
+// FUNCTION: 0x0042A710
+void Fesl::FeslUnknown_00428460::vf54(FeslUnknown_0041F960* fields, char* name)
+{
+    char* value = DAT_00BF14C0;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690(DAT_00AE31D8, value);
+    fields->FUN_00424690(DAT_00AE39B8, name);
+}
+
+// FUNCTION: 0x0042A750
+void Fesl::FeslUnknown_00428460::vf58(FeslUnknown_0041F960* fields, char* param2)
+{
+    char* p = DAT_00BF14CC;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690(DAT_00AE31D8, p);
+    fields->FUN_00424690(DAT_00AE39B8, param2);
+}
+
+// FUNCTION: 0x0042A790
+void Fesl::FeslUnknown_00428460::vf5C(FeslUnknown_0041F960* fields)
+{
+    char* pcVar1 = DAT_00BF14D8;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", pcVar1);
+}
+
+// FUNCTION: 0x0042A7C0
+void Fesl::FeslUnknown_00428460::vf1C(FeslUnknown_0041F960* fields, char* countryCode)
+{
+    char* value = DAT_00BF14E4;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", value);
+    if (countryCode != 0) {
+        fields->FUN_00424690("countryCode", countryCode);
+    }
+}
+
+// FUNCTION: 0x0042A810
+void Fesl::FeslUnknown_00428460::vf20(FeslUnknown_0041F960* fields, int expires, char** attributes, unsigned count)
+{
+    int local_30[12];
+    char* txn = DAT_00BF14F0;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690(DAT_00AE31D8, txn);
+    fields->FUN_00424580(DAT_00AE4350, expires);
+    fields->FUN_00424580(DAT_00AE39F8, count);
+    for (unsigned i = 0; i < count; ++i) {
+        sprintf((char*)local_30, DAT_00AE433C, i);
+        fields->FUN_00424690((char*)local_30, attributes[i * 2]);
+        sprintf((char*)local_30, DAT_00AE4328, i);
+        fields->FUN_00424690((char*)local_30, attributes[i * 2 + 1]);
+    }
+}
+
+// FUNCTION: 0x0042A8D0
+void Fesl::FeslUnknown_00428460::vf60(
+    FeslUnknown_0041F960* fields, const char* name, const char** keywords, int count, int maxSuggestions)
+{
+    int keybuf[8];
+    char* key = (char*)keybuf;
+    char* txn = DAT_00BF14FC;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("name", name);
+    fields->FUN_00424580("maxSuggestions", maxSuggestions);
+    for (int i = 0; i < count; i++) {
+        sprintf(key, "keywords.%d", i);
+        fields->FUN_00424690(key, keywords[i]);
+    }
+    fields->FUN_00424580("keywords.[]", count);
+}
+
+// FUNCTION: 0x0042A980
+void Fesl::FeslUnknown_00428460::vf7C(
+    FeslUnknown_0041F960* fields, const char* password, const char* newPassword, char encrypted)
+{
+    char* txn = DAT_00BF1514;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("password", password);
+    fields->FUN_00424690("newPassword", newPassword);
+    fields->FUN_00424580("returnEncryptedInfo", encrypted != 0);
+}
+
+// FUNCTION: 0x0042A9F0
+void Fesl::FeslUnknown_00428460::vf4C(FeslUnknown_0041F960* fields, const char* name)
+{
+    const char* value = DAT_00BF1508;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", value);
+    fields->FUN_00424690("name", name);
+}
+
+// FUNCTION: 0x0042AA30
+void Fesl::FeslUnknown_00428460::vf80(FeslUnknown_0041F960* fields)
+{
+    char* pcVar1 = DAT_00BF1520;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", pcVar1);
+}
+
+// FUNCTION: 0x0042AA60
+void Fesl::FeslUnknown_00428460::vf84(FeslUnknown_0041F960* fields, char* nuid, char* password)
+{
+    char* txn = DAT_00BF152C;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("nuid", nuid);
+    fields->FUN_00424690("password", password);
+}
+
+// FUNCTION: 0x0042AAB0
+void Fesl::FeslUnknown_00428460::vf18(FeslUnknown_0041F960* fields, char* param2)
+{
+    char* p = DAT_00BF1544;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690(DAT_00AE31D8, p);
+    fields->FUN_00424690(DAT_00AE438C, param2);
+}
+
+// FUNCTION: 0x0042AAF0
+void Fesl::FeslUnknown_00428460::vf88(FeslUnknown_0041F960* fields, const char* nuid, const char* password, char optin,
+    char third, const char* email, FeslDate* dob, const char* first, const char* last, int gender, const char* street,
+    const char* street2, const char* city, const char* state, const char* zip, const char* country,
+    const char* language)
+{
+    const char* txn = DAT_00BF1550;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("nuid", nuid);
+    fields->FUN_00424690("password", password);
+    fields->FUN_00424580("globalOptin", optin != 0);
+    fields->FUN_00424580("thirdPartyOptin", third != 0);
+    if (email)
+        fields->FUN_00424690("parentalEmail", email);
+    if (dob) {
+        fields->FUN_00424580("DOBDay", dob->day);
+        fields->FUN_00424580("DOBMonth", dob->month);
+        fields->FUN_00424580("DOBYear", dob->year);
+    }
+    if (first)
+        fields->FUN_00424690("first_Name", first);
+    if (last)
+        fields->FUN_00424690("last_Name", last);
+    if (gender == 3)
+        fields->FUN_00424690("gender", "M");
+    else if (gender == 2)
+        fields->FUN_00424690("gender", "F");
+    if (street)
+        fields->FUN_00424690("street", street);
+    if (street2)
+        fields->FUN_00424690("street2", street2);
+    if (city)
+        fields->FUN_00424690("city", city);
+    if (state)
+        fields->FUN_00424690("state", state);
+    if (zip)
+        fields->FUN_00424690("zipCode", zip);
+    if (country)
+        fields->FUN_00424690("country", country);
+    if (language)
+        fields->FUN_00424690("language", language);
+}
+
+// FUNCTION: 0x0042ACA0
+void Fesl::FeslUnknown_00428460::vf38(FeslUnknown_0041F960* fields)
+{
+    char* pcVar1 = DAT_00BF155C;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", pcVar1);
+}
+
+// FUNCTION: 0x0042ACD0
+void Fesl::FeslUnknown_00428460::vf68(
+    FeslUnknown_0041F960* fields, const char* unused, const char* tosVersion, const char* macAddr)
+{
+    char* value = DAT_00BF1568;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", value);
+    fields->FUN_00424690("macAddr", macAddr);
+    fields->FUN_00424690("consoleId", "012345678");
+    if (tosVersion != 0)
+        fields->FUN_00424690("tosVersion", tosVersion);
+}
+
+// FUNCTION: 0x0042AD40
+void Fesl::FeslUnknown_00428460::vf6C(FeslUnknown_0041F960* fields, int unused, const char* nuid, const char* password,
+    char globalOptin, char thirdPartyOptin, const char* parentalEmail, const FeslDate* dob, const char* firstName,
+    const char* lastName, int gender, const char* street, const char* street2, const char* city, const char* state,
+    const char* zipCode, const char* country, const char* language, const char* tosVersion)
+{
+    const char* txn = DAT_00bf1574;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("nuid", nuid);
+    fields->FUN_00424690("password", password);
+    fields->FUN_00424580("globalOptin", globalOptin != 0);
+    fields->FUN_00424580("thirdPartyOptin", thirdPartyOptin != 0);
+    if (parentalEmail) {
+        fields->FUN_00424690("parentalEmail", parentalEmail);
+    }
+    fields->FUN_00424580("DOBDay", dob->day);
+    fields->FUN_00424580("DOBMonth", dob->month);
+    fields->FUN_00424580("DOBYear", dob->year);
+    if (firstName) {
+        fields->FUN_00424690("first_Name", firstName);
+    }
+    if (lastName) {
+        fields->FUN_00424690("last_Name", lastName);
+    }
+    if (gender == 3) {
+        fields->FUN_00424690("gender", "M");
+    } else if (gender == 2) {
+        fields->FUN_00424690("gender", "F");
+    }
+    if (street) {
+        fields->FUN_00424690("street", street);
+    }
+    if (street2) {
+        fields->FUN_00424690("street2", street2);
+    }
+    if (city) {
+        fields->FUN_00424690("city", city);
+    }
+    if (state) {
+        fields->FUN_00424690("state", state);
+    }
+    if (zipCode) {
+        fields->FUN_00424690("zipCode", zipCode);
+    }
+    if (country) {
+        fields->FUN_00424690("country", country);
+    }
+    if (language) {
+        fields->FUN_00424690("language", language);
+    }
+    if (tosVersion) {
+        fields->FUN_00424690("tosVersion", tosVersion);
+    }
+}
+
+// FUNCTION: 0x0042AF00
+void Fesl::FeslUnknown_00428460::vf70(
+    FeslUnknown_0041F960* fields, const unsigned char* a, int b, const char* c, const char* d)
+{
+    char* value = DAT_00BF1580;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", value);
+    fields->FUN_004247C0("ticket", a, b);
+    fields->FUN_00424690("macAddr", d);
+    fields->FUN_00424690("consoleId", "012345678");
+    if (c)
+        fields->FUN_00424690("tosVersion", c);
+}
+
+// FUNCTION: 0x0042AF80
+void Fesl::FeslUnknown_00428460::vf74(FeslUnknown_0041F960* fields, unsigned char* ticket, int count, const char* nuid,
+    const char* password, char globalOptin, char thirdPartyOptin, const char* parentalEmail, FeslDate* dob,
+    const char* firstName, const char* lastName, int gender, const char* street, const char* street2, const char* city,
+    const char* state, const char* zipCode, const char* country, const char* language, const char* tosVersion)
+{
+    const char* txn = DAT_00BF158C;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_004247C0("ticket", ticket, count);
+    fields->FUN_00424690("nuid", nuid);
+    fields->FUN_00424690("password", password);
+    fields->FUN_00424580("globalOptin", globalOptin != 0);
+    fields->FUN_00424580("thirdPartyOptin", thirdPartyOptin != 0);
+    if (parentalEmail)
+        fields->FUN_00424690("parentalEmail", parentalEmail);
+    fields->FUN_00424580("DOBDay", dob->day);
+    fields->FUN_00424580("DOBMonth", dob->month);
+    fields->FUN_00424580("DOBYear", dob->year);
+    if (firstName)
+        fields->FUN_00424690("first_Name", firstName);
+    if (lastName)
+        fields->FUN_00424690("last_Name", lastName);
+    if (gender == 3)
+        fields->FUN_00424690("gender", "M");
+    else if (gender == 2)
+        fields->FUN_00424690("gender", "F");
+    if (street)
+        fields->FUN_00424690("street", street);
+    if (street2)
+        fields->FUN_00424690("street2", street2);
+    if (city)
+        fields->FUN_00424690("city", city);
+    if (state)
+        fields->FUN_00424690("state", state);
+    if (zipCode)
+        fields->FUN_00424690("zipCode", zipCode);
+    if (country)
+        fields->FUN_00424690("country", country);
+    if (language)
+        fields->FUN_00424690("language", language);
+    if (tosVersion)
+        fields->FUN_00424690("tosVersion", tosVersion);
+}
+
+// FUNCTION: 0x0042B160
+void Fesl::FeslUnknown_00428460::vf78(FeslUnknown_0041F960* fields, const unsigned char* a, int b)
+{
+    char* value = DAT_00BF1538;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", value);
+    fields->FUN_004247C0("ticket", a, b);
+}
+
+// FUNCTION: 0x0042B1B0
+void Fesl::FeslUnknown_00428460::vf30(
+    FeslUnknown_0041F960* fields, const char* name, int searchType, char retrieve, int chunkSize)
+{
+    const char* txn = DAT_00BF15B0;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("screenName", name);
+    fields->FUN_00424580("searchType", searchType);
+    fields->FUN_00424580("retrieveUserIds", retrieve != 0);
+    if (chunkSize > 0)
+        fields->FUN_00424580("chunkSize", chunkSize);
+}
+
+// FUNCTION: 0x0042B230
+void Fesl::FeslUnknown_00428460::vf90(FeslUnknown_0041F960* fields, const char* nuid, const char* password,
+    const char* encrypted, const char* key, const char* product)
+{
+    const char* txn = DAT_00BF15E0;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("key", key);
+    if (product && *product)
+        fields->FUN_00424690("productId", product);
+    if (encrypted && *encrypted) {
+        fields->FUN_00424690("encryptedInfo", encrypted);
+        return;
+    }
+    fields->FUN_00424690("nuid", nuid);
+    fields->FUN_00424690("password", password);
+}
+
+// FUNCTION: 0x0042B2D0
+void Fesl::FeslUnknown_00428460::vf44(FeslUnknown_0041F960* fields, const char* key, const char* productId)
+{
+    char* txn = DAT_00BF15EC;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    fields->FUN_00424690("key", key);
+    if (productId && *productId) {
+        fields->FUN_00424690("productId", productId);
+    }
+}
+
+// FUNCTION: 0x0042B330
+void Fesl::FeslUnknown_00428460::vf34(FeslUnknown_0041F960* fields)
+{
+    char* value = DAT_00BF15BC;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", value);
+}
+
+// FUNCTION: 0x0042B360
+void Fesl::FeslUnknown_00428460::vf2C(FeslUnknown_0041F960* fields)
+{
+    char* pcVar1 = DAT_00BF15F8;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", pcVar1);
+}
+
+// FUNCTION: 0x0042B390
+void Fesl::FeslUnknown_00428460::vf8C(FeslUnknown_0041F960* fields, __int64* ids, unsigned nids, const char** names,
+    unsigned nnames, __int64* xuids, unsigned nxuids)
+{
+    struct Buffer32 {
+        int data[8];
+    } value;
+    struct Buffer256 {
+        int data[64];
+    } key;
+    const char* txn = DAT_00BF15A4;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    if (nids > 0) {
+        if (nnames > 0 || nxuids > 0)
+            goto error;
+        fields->FUN_00424580("userInfo.[]", nids);
+        for (unsigned i = 0; i < nids; ++i) {
+            sprintf((char*)&key, "userInfo.%i.userId", i);
+            sprintf((char*)&value, "%I64d", ids[i]);
+            fields->FUN_00424690((char*)&key, (char*)&value);
+        }
+    }
+    if (nnames > 0) {
+        if (nids > 0 || nxuids > 0)
+            goto error;
+        fields->FUN_00424580("userInfo.[]", nnames);
+        for (unsigned i = 0; i < nnames; ++i) {
+            sprintf((char*)&key, "userInfo.%i.userName", i);
+            fields->FUN_00424690((char*)&key, names[i]);
+        }
+    }
+    if (nxuids > 0) {
+        if (nnames > 0 || nids > 0)
+            goto error;
+        fields->FUN_00424580("userInfo.[]", nxuids);
+        for (unsigned i = 0; i < nxuids; ++i) {
+            sprintf((char*)&key, "userInfo.%i.xuid", i);
+            sprintf((char*)&value, "%I64d", xuids[i]);
+            fields->FUN_00424690((char*)&key, (char*)&value);
+        }
+    }
+    return;
+error:
+    fields->SetStatus(0x15);
+}
+
+// FUNCTION: 0x0042B560
+void Fesl::FeslUnknown_00428460::vf24(
+    FeslUnknown_0041F960* fields, unsigned* ids, unsigned count, const char** names, unsigned nameCount)
+{
+    int valueBuffer[8];
+    int keyBuffer[64];
+    char* value = (char*)valueBuffer;
+    char* key = (char*)keyBuffer;
+    const char* txn = DAT_00BF15A4;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", txn);
+    if (count > 0) {
+        if (nameCount > 0) {
+            fields->SetStatus(0x15);
+            return;
+        }
+        fields->FUN_00424580("userInfo.[]", count);
+
+        for (unsigned i = 0; i < count; ++i) {
+            sprintf(key, "userInfo.%i.userId", i);
+            sprintf(value, "%I64d", *(__int64*)(ids + i * 4 + 2));
+            fields->FUN_00424690(key, value);
+            sprintf(key, "userInfo.%i.namespace", i);
+            fields->FUN_00424690(key, (const char*)ids[i * 4]);
+        }
+    }
+    if (nameCount > 0) {
+        if (count > 0) {
+            fields->SetStatus(0x15);
+            return;
+        }
+        fields->FUN_00424580("userInfo.[]", nameCount);
+        for (unsigned i = 0; i < nameCount; ++i) {
+            sprintf(key, "userInfo.%i.userName", i);
+            fields->FUN_00424690(key, names[i * 2 + 1]);
+            sprintf(key, "userInfo.%i.namespace", i);
+            fields->FUN_00424690(key, names[i * 2]);
+        }
+    }
+}

@@ -3,11 +3,19 @@
 #include "CClientExoApp.h"
 #include "ScreenFade.h"
 #include "IGUISystem.h"
+#include "WorldMap.h"
 #include "ShowBookContentsMessage.h"
 #include "ShowBookFrontMessage.h"
 #include "HideBookFrontMessage.h"
 #include "HideBookBackMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "SmartData/TokenManager.h"
+
+template<> void MessageFactoryRegistry::RegisterText<ShowBookContentsMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<ShowBookFrontMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<HideBookFrontMessage>(const ECBase::ECString&);
+template<> void MessageFactoryRegistry::RegisterText<HideBookBackMessage>(const ECBase::ECString&);
 
 // FUNCTION: 0x00716A00
 void GUI::GUIBookback::SetShowBlack(bool show) { attr0D0.Set(show); }
@@ -26,6 +34,19 @@ void GUI::GUIBookback::Close() {
     GUIScene::Close();
     g_clientExoApp->screenFade->SetBlurState(2);
     attr0C0.Set(false);
+}
+
+// FUNCTION: 0x007170C0
+bool GUI::GUIBookback::HandleMessage_ShowBookFrontMessage(const ShowBookFrontMessage&)
+{
+    WorldMap* worldMap = g_clientExoApp->GetWorldMap();
+    // The shared declaration omits the travel state returned in EAX.
+    typedef int (WorldMap::*GetTravelState)();
+    if (worldMap && (worldMap->*reinterpret_cast<GetTravelState>(&WorldMap::GetTravelState))() == 2) {
+        return true;
+    }
+    g_clientExoApp->guiSystem->ShowScene(0x3c);
+    return true;
 }
 
 // FUNCTION: 0x00717100
@@ -137,6 +158,33 @@ void GUI::GUIBookback::RegisterMessageHandlers() {
     self->RegisterHandler_HideBookFrontMessage();
     self = (GUIBookback*)MessageRegistry::Get();
     self->RegisterHandler_HideBookBackMessage();
+}
+
+#pragma warning(push)
+#pragma warning(disable: 4716)
+// FUNCTION: 0x00717560
+int GUI::GUIBookback::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1) {
+        if (static_cast<Messages::ClassInfo* (*)(...)>(&GUIScene::GetClassInfo)()->id == -1) {
+            SmartData::SmartObject::RegisterClass();
+        }
+        GUIBookback::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
+// FUNCTION: 0x007178B0
+GUI::GUIBookback::GUIBookback()
+    : GUIScene(L"BookBack", L"BookBack", 2, 0, 0), attr0C0(false), attr0D0(false)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIBookback", this);
+    AddNamedMember(L"ShowContents", &attr0C0);
+    AddNamedMember(L"ShowBlack", &attr0D0);
+    MessageFactoryRegistry::Get()->RegisterText<ShowBookContentsMessage>(L"ShowBookContentsMessage");
+    MessageFactoryRegistry::Get()->RegisterText<ShowBookFrontMessage>(L"ShowBookFrontMessage");
+    MessageFactoryRegistry::Get()->RegisterText<HideBookFrontMessage>(L"HideBookFrontMessage");
+    MessageFactoryRegistry::Get()->RegisterText<HideBookBackMessage>(L"HideBookBackMessage");
 }
 
 

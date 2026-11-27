@@ -78,29 +78,6 @@ void* Context::FUN_00918840(Source* src, int value) {
     return this;
 }
 
-// From src/ThirdParty_Scaleform/0x00918C50_FUN_00918C50.cpp
-// FUNCTION: 0x00918C50
-unsigned Table::FUN_00918C50(const unsigned* key, unsigned bucket)
-{
-    Data* d = data;
-    unsigned result = bucket;
-    unsigned mask = d->mask;
-    Entry* entry = &d->entries[bucket];
-    if (entry->next != -2) {
-        if ((Hash(entry) & mask) == bucket) {
-            do {
-                if ((Hash(entry) & mask) == bucket && entry->key == *key)
-                    return result;
-                result = entry->next;
-                if (result == -1)
-                    break;
-                entry = &d->entries[result];
-            } while (true);
-        }
-    }
-    return -1;
-}
-
 // From src/ThirdParty_Scaleform/0x0091A770_FUN_0091A770.cpp
 // FUNCTION: 0x0091A770
 bool FUN_0091A770(HashTable* table, const char* s, int* out, bool numeric) {

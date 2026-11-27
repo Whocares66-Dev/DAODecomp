@@ -378,3 +378,49 @@ GFxFontCacheManagerImpl::~GFxFontCacheManagerImpl()
 {
     RemoveAll();
 }
+
+// FUNCTION: 0x00977740
+GFxBatchPackage*
+GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage* bpArg,
+const GFxTextLineBuffer::Iterator& linesItArg,
+GFxDisplayContext &contextArg,
+const GPointF& lnOffsetArg,
+GFxLineBufferGeometry* geomArg,
+const GFxTextFieldParam& aramArg,
+UInt numGlyphsInBatchArg)
+{
+    GLock::Locker lockVar(&StateLock);
+    setRenderer(contextArg.GetRenderer());
+
+    if (bpArg && bpArg->Owner == this)
+    {
+
+        if (bpArg->Package)
+        if (numGlyphsInBatchArg)
+        bpArg->Package->RemoveAll();
+        else
+        bpArg->Package = new GFxBatchPackageData;
+    }
+    else
+    {
+        if (bpArg)
+        delete bpArg->Package;
+
+        bpArg = BatchPackageStorage.Allocate();
+        bpArg->Owner = this;
+        bpArg->Package = new GFxBatchPackageData;
+        BatchPackageQueue.PushBack(bpArg);
+    }
+
+    fillBatchPackage(bpArg->Package,
+    linesItArg,
+    contextArg,
+    lnOffsetArg,
+    geomArg,
+    aramArg,
+    numGlyphsInBatchArg);
+#ifndef GFC_NO_GLYPH_CACHE
+    Cache.UpdateTextures(contextArg.GetRenderer());
+#endif
+    return bpArg;
+}
