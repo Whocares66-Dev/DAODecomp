@@ -26,3 +26,7 @@ void* Messages::Message::GetType()
 {
     return &s_classInfo;
 }
+
+void Messages::Message::InitType() {}
+void Messages::Message::vf0C() {}
+void Messages::Message::Read(void* stream) {}

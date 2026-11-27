@@ -49,7 +49,7 @@ namespace Graphics {
             virtual Vec3* GetPosition(Vec3* out);
         };
     bool __cdecl CompareRenderablesByZDescending(void* a, void* b);
-    bool g_fogOverrideEnabled;
+    extern bool g_fogOverrideEnabled;
     void SetFogOverride(const void* fog_or_null);
     void SetForceSimplePixelShader(bool enable);
     bool ProvideTextureParameter(int usage, void* renderContext, void** outData, unsigned int* outSize);

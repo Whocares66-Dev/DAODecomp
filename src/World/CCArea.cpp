@@ -904,15 +904,6 @@ void CCArea::RemoveCreature(KDCreatureNode* node, void* creature)
         node->creature = 0;
 }
 
-// FUNCTION: 0x0067B810
-KDCreatureNode::KDCreatureNode()
-{
-    flags = 0;
-    creature = 0;
-    nextByX = 0;
-    nextByY = 0;
-}
-
 // FUNCTION: 0x0067B860
 bool CCArea::IsCurrentAreaRoomLevel()
 {
@@ -1666,23 +1657,6 @@ void CCArea::SelectFrameBufferEffects(void* source)
         effects->BlendValuesFrom(g_currentFrameBufferEffects, 2.0f);
     }
     g_currentFrameBufferEffects = effects;
-}
-
-// FUNCTION: 0x0067E3B0
-KDCreatureBranch::KDCreatureBranch()
-{
-    split = 0.0f;
-    left = 0;
-    right = 0;
-    axis = 0;
-    roomMask[4] = 0;
-    roomMask[5] = 0;
-    roomMask[6] = 0;
-    roomMask[7] = 0;
-    roomMask[0] = 0;
-    roomMask[1] = 0;
-    roomMask[2] = 0;
-    roomMask[3] = 0;
 }
 
 // FUNCTION: 0x0067F180

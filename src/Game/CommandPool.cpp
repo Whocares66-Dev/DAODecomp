@@ -180,24 +180,5 @@ CommandPool::CommandPool(unsigned int initialBlocks)
     }
 }
 
-// From src/Game/0x007468C0_CommandPool_New.cpp
-// FUNCTION: 0x007468C0
-Command* CommandPool::New()
-{
-    Command* cmd = (Command*)((CommandPool*)((char*)this + 4))->AllocateCommand();
-    unsigned short& sequence = *(unsigned short*)((char*)this + 0x48);
-    unsigned short seq = sequence;
-    unsigned short use;
-    if (seq > 0) {
-        use = seq;
-        sequence = seq + 1;
-    } else {
-        use = 1;
-        sequence = use;
-    }
-    cmd->SetSequence(use);
-    return cmd;
-}
-
 
 
