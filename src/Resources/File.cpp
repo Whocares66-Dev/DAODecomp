@@ -226,6 +226,7 @@ Gff4::Block::Block(File* file, TypeWord typeWord, void* data, unsigned int size,
     this->children = 0;
 }
 
+// FUNCTION: 0x004DA8E0
 bool Gff4::File::GetTypeLayout(File* file, TypeWord typeWord, unsigned int count, unsigned int offset,
                                unsigned int* outSize, unsigned int* outPadded, unsigned int* outAlign)
 {
@@ -520,6 +521,101 @@ bool Gff4::File::ReadBlockFromImage(const void* source, unsigned int limit, unsi
         }
     }
     return false;
+}
+
+namespace Gff4 {
+static __forceinline int IsGenericRefWord(const TypeWord& type)
+{
+    bool flag = ((type.value >> 29) & 1) != 0;
+    if (flag) {
+        unsigned int lo = type.value & 0xffff;
+        if (lo == 0xffff)
+            return 1;
+    }
+    return 0;
+}
+
+static __forceinline unsigned char IsRefWord(const TypeWord& type)
+{
+    return (unsigned char)((type.value >> 31) & 1);
+}
+
+static __forceinline unsigned char IsListWord(const TypeWord& type)
+{
+    return (unsigned char)((type.value >> 29) & 1);
+}
+
+static __forceinline TypeWord ReadFieldTypeWord(const Field* field)
+{
+    return TypeWord(field->typeWord);
+}
+
+static __forceinline unsigned ReadFieldOffset(const Field* field, unsigned base)
+{
+    return base + field->unk08;
+}
+
+static __forceinline File* ResetChildOut(File* self, Block*& out)
+{
+    out = 0;
+    return self;
+}
+
+static __forceinline bool ReadChildBlock(File* self, const void* image, const unsigned& size, unsigned offset, TypeWord type, Block* block, unsigned fieldOffset)
+{
+    Block* child;
+    return ResetChildOut(self, child)->ReadBlockFromImage(image, size, offset, type, &child)
+        && block->SetChild(fieldOffset, child);
+}
+}
+
+// FUNCTION: 0x004DD520
+bool Gff4::File::ReadValueFromImage(const void* image, unsigned size, Block* block, unsigned base, TypeWord typeWord)
+{
+    if (IsRefWord(typeWord) || IsGenericRefWord(typeWord) || IsListWord(typeWord) || typeWord.value == 0xe) {
+        unsigned offset = base;
+        TypeWord type = typeWord;
+        if (!IsRefWord(typeWord)) {
+            if (IsGenericRefWord(typeWord)) {
+                type = block->ReadUint32Checked(offset, typeWord);
+                offset += 4;
+            } else if (IsListWord(typeWord)) {
+                type = typeWord.value & 0xdfffffff;
+            } else if (typeWord.value != 0xe) {
+                return false;
+            }
+        }
+        unsigned imageOffset = block->ReadUint32Checked(offset, 4);
+        if (imageOffset != 0xffffffff) {
+            if (!ReadChildBlock(this, image, size, imageOffset, type, block, offset))
+                return false;
+        }
+    } else if (typeWord.value == 0x11) {
+        unsigned offset = base + 4;
+        unsigned imageOffset = block->ReadUint32Checked(offset, 0x11);
+        if (imageOffset != 0 && imageOffset != 0xffffffff) {
+            if (!ReadChildBlock(this, image, size, imageOffset, 0xe, block, offset))
+                return false;
+        }
+    } else if ((unsigned char)((typeWord.value >> 30) & 1) != 0) {
+        TemplateView view;
+        GetTemplateViewRef(&view, typeWord.value & 0xffff);
+        unsigned count = (unsigned)view.GetFieldCount();
+        unsigned fieldBase = base;
+        for (unsigned i = 0; i < count; ++i) {
+            Field* field = static_cast<Field*>(view.GetFieldByIndex((int)i));
+            if (!ReadValueFromImage(image, size, block, ReadFieldOffset(field, fieldBase), ReadFieldTypeWord(field)))
+                return false;
+        }
+        return true;
+    }
+    return true;
+}
+
+// FUNCTION: 0x004DDC70 Gff4::File::~File
+void EmitFileDestructor(Gff4::File* file)
+{
+    file->Gff4::File::~File();
 }
 
 // FUNCTION: 0x004DDE40

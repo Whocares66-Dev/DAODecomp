@@ -37,6 +37,7 @@ public:
     void SetActor(void* actor);  // 0x00A0C5E0
     bool PlayAnim(const FxName& animation, const FxName& group, bool flag);  // 0x00A0C0A0
     void PlayAnimAt(const FxName& group, const FxName& animation, float time);  // 0x00A0C370
+    void SetChannelTiming(int mode, float toValue, float duration, int nextMode, float nextValue, float nextDuration);  // 0x00A0B9E0
     void StopAnim();  // 0x00A0B990
     int Tick(double time, float position);  // 0x00A0BAF0
 

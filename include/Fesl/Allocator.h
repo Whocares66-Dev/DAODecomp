@@ -32,6 +32,8 @@ public:
     static Allocator* GetInstance(); // 0x00422470
     static void Shutdown(); // 0x004269C0
 
+    __forceinline FreeFn GetFreeCallback() const { return pFreeFn; }
+
 protected:
     void* (__cdecl* pAllocFn)(unsigned size, const char* what, int flags);   // +4 (Init's default: 0x0041CDD0, a jump into operator new)
     void (__cdecl* pFreeFn)(void* p, int flags);                              // +8 (Init's default: 0x0041CDE0, free)

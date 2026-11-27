@@ -16,9 +16,11 @@
 namespace Physics {
 class ShapePrototype;
 struct JointPrototype;
+class PhysicsActor;
 class LinkedObjectPrototype {
 public:
     virtual ~LinkedObjectPrototype();
+    virtual void* Create(PhysicsActor* actor, void* nxActor);  // slot 1, called by PhysicsActor::CreateLinkedObjects
     // the footprint interface follows the 4-byte linked-object base (GetMemoryFootprint 0x0081BE20 adds 4)
     Graphics::IMemoryFootprint* Footprint() { return reinterpret_cast<Graphics::IMemoryFootprint*>(this + 1); }
 };

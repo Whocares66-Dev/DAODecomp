@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <vector>
 #include "TlkString.h"
+#include "CResRef.h"
 #include "CreatureProperties.h"
 #include "StringMap.h"
 
@@ -93,6 +94,7 @@ public:
     void SetCurrent(unsigned int id, float value, int flag);  // 0x0071B320
     void SetModifier(unsigned int id, float value, int flag);  // 0x0071B280
     void SetQuickbarLocked(unsigned char locked);  // 0x00719AC0
+    void SetQuickslot(unsigned int slot, int ability, ECBase::ECString tag, CResRef templ);  // 0x0071F230
     void SetQuickslotBar(int bar);  // 0x00719AE0
     void SetRacialType(int race);  // 0x00719EB0
     void TickCooldowns(float dt);  // 0x0071CA70

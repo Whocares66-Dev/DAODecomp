@@ -64,4 +64,20 @@ unsigned __int64 FeslUnknown_00420B10::GetUnkB0() const
     return unkB0;
 }
 
+// FUNCTION: 0x004255D0
+void FeslUnknown_00420B10::FUN_004255D0(const char* source, int first, int second)
+{
+    if (!unk04[0]) {
+        if (!source)
+            unk04[0] = 0;
+        else
+            strncpy(unk04, source, 0x80);
+    }
+    if (!unk88) {
+        unsigned* pair = reinterpret_cast<unsigned*>(&unk88);
+        pair[0] = first;
+        pair[1] = second;
+    }
+}
+
 } // namespace Fesl

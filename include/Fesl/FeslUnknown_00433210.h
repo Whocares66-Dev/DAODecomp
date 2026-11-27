@@ -13,6 +13,14 @@ public:
     FeslUnknown_00433210();
     virtual ~FeslUnknown_00433210() throw(); // scalar deleting destructor at 0x00433920
     void FUN_00433210(Callback callback); // 0x00433210
+    unsigned FUN_00433250() const; // 0x00433250
+    typedef void (__thiscall *Callback1)(void*, int);
+    typedef void (__thiscall *Callback2)(void*, int, int);
+    typedef void (__thiscall *Callback3)(void*, int, int, int);
+
+    void FUN_00437E20(Callback2 callback, int a, int b); // 0x00437E20
+    void FUN_00438090(Callback1 callback, int arg); // 0x00438090
+    void FUN_004380E0(Callback3 callback, int a, int b, int c); // 0x004380E0
 
     FeslUnknown_00442DD0 entries;
     void* extraEntry;

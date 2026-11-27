@@ -615,6 +615,32 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     return Multithreading::SynchSafePointer<ObjectBlueprint>((void*)0);
 }
 
+// FUNCTION: 0x00579EB0
+void* GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(
+    void* name, void* effectName, Graphics::IBaseObject* target, int a4, int pool, int w1, int w2, int w3)
+{
+    ScopedPoolId scope(pool);
+    if (target != 0) {
+        // The IBaseObject subobject starts eight bytes into the complete object.
+        char* object = reinterpret_cast<char*>(target) - 8;
+        if (reinterpret_cast<Graphics::IBaseObject*>(object + 8)->GetCrustMap() != 0) {
+            ECBase::ECString lowered = static_cast<const ECBase::ECString*>(name)->ToLowerAscii();
+            unsigned int pos = lowered.find(g_mmhExtension, 0);
+            if (pos != (unsigned int)-1)
+                lowered = lowered.CheckedSubstring(0, pos);
+            Multithreading::SynchSafePointer<ObjectBlueprint> handle = FindObjectBlueprint(&lowered);
+            if (handle.target == 0)
+                handle = LoadObjectBlueprint(&lowered);
+            if (handle.target == 0)
+                return 0;
+            Object* result = handle.Get()->InstantiateAsCrust(*static_cast<const ECBase::ECString*>(effectName),
+                reinterpret_cast<Object*>(object), w1, w2, w3);
+            return result ? static_cast<Graphics::IBaseObject*>(result) : 0;
+        }
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0057A0A0
 unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXml(void* object8, void* name, void* arg)
 {

@@ -20,6 +20,21 @@ GASSuperObject::GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _th
 
 // FUNCTION: 0x00939D10 GASSuperObject::GetMemberRaw
 
+// FUNCTION: 0x00939D20 GASSuperObject::FindMember
+
+
+// FUNCTION: 0x00939D30 GASSuperObject::DeleteMember
+
+
+// FUNCTION: 0x00939D40 GASSuperObject::SetMemberFlags
+
+
+// FUNCTION: 0x00939D50 GASSuperObject::VisitMembers
+
+
+// FUNCTION: 0x00939D60 GASSuperObject::HasMember
+
+
 // From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
 // FUNCTION: 0x00981020
 void GASSuperObject::ResetAltProto()

@@ -189,15 +189,6 @@ void FUN_009351F0(void* a, void* b, void* c, int* p) {
  FUN_00934040((GASValue*)a,(GASValue*)b,c,p,0,count+1,0);
 }
 
-// From src/ThirdParty_Scaleform/0x00935230_FUN_00935230.cpp
-// FUNCTION: 0x00935230
-void Destination::Copy(const Record& src) {
- value=src.value; flag0=src.flag0; flag1=src.flag1;
- float saved = src.second; first=src.first; second=saved;
- saved=src.fourth; third=src.third; fourth=saved;
- saved=src.sixth; fifth=src.fifth; sixth=saved;
-}
-
 // From src/ThirdParty_Scaleform/0x009356C0_FUN_009356C0.cpp
 // FUNCTION: 0x009356C0
 void ElemArray::Assign(const ElemArray& other)

@@ -1,3 +1,4 @@
+#include "OC3Ent/Face/FxClass.h"
 #include <intrin.h>
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
@@ -33,7 +34,6 @@ extern void (*DAT_00C1C080)(FxCompiledFaceGraph*);
 
 bool FUN_00A08DE0(FxString& key, const char* text);
 
-int FUN_00A0B7E0(unsigned int mode);
 extern float DAT_00B57C5C[];
 
 static __forceinline FxChannelNodeState& stateAt(FxChannelBank* bank, unsigned int index) {
@@ -128,6 +128,34 @@ static __forceinline float smoothHermite(float from, float to, float t) {
     float u = t <= 1.0f ? t : 1.0f;
     t = u >= z ? u : z;
     return ((from * 2.0 - to * 2.0) * t + (to * 3.0 - from * 3.0)) * t * t + from;
+}
+
+extern const FxCompiledNodeType DAT_00B57BF0[9];
+
+FxArchive& FUN_00A118E0(FxArchive&, FxArray<float>&);
+
+// FUNCTION: 0x00A09440
+void __fastcall InitializeCompiledHashBucket(FxCompiledHashBucket* bucket)
+{
+    bucket->data = 0;
+    bucket->capacity = 0;
+    bucket->count = 0;
+}
+
+// FUNCTION: 0x00A19AC0
+int __stdcall GetCompiledNodeType(FxFaceGraphNode* node)
+{
+    const FxName& name = node->vf00()->GetName();
+    int index = 0;
+    ptrdiff_t cursor = reinterpret_cast<ptrdiff_t>(DAT_00B57BF0) + offsetof(FxCompiledNodeType, name);
+    const ptrdiff_t end = cursor + sizeof(DAT_00B57BF0);
+    do {
+        if (name.FUN_00A08FE0(*reinterpret_cast<const char* const*>(cursor)))
+            return DAT_00B57BF0[index].type;
+        cursor += sizeof(FxCompiledNodeType);
+        ++index;
+    } while (cursor < end);
+    return -1;
 }
 
 // FUNCTION: 0x00A19B20
@@ -255,6 +283,25 @@ void FxCompiledFaceGraph::Update(float time, FxChannelBank* states, bool* update
     *updated = true;
 }
 
+// FUNCTION: 0x00A1A880
+FxArchive& FUN_00A1A880(FxArchive& archive, FxCompiledFaceGraphLink& link)
+{
+    unsigned int count = link.linkFnType;
+    FUN_00A118E0(archive.FUN_00A0E350(link.nodeIndex).FUN_00A0E350(count), link.params);
+    link.linkFnType = count;
+    if (count == 0) {
+        FxArray<float>* params = &link.params;
+        float* data = params->data;
+        params->data = 0;
+        _ReadWriteBarrier();
+        unsigned capacity = params->capacity;
+        params->capacity = 0;
+        params->count = 0;
+        FxFree(data, capacity * sizeof(*data));
+    }
+    return archive;
+}
+
 // FUNCTION: 0x00A1A8F0
 void FxCompiledFaceGraphLink::Clear()
 {
@@ -335,6 +382,9 @@ void FUN_00A1AB80(FxCompiledFaceGraphLink* first, FxCompiledFaceGraphLink* end)
     }
 }
 
+// FUNCTION: 0x00A1B4A0
+FxCompiledFaceGraphNode::~FxCompiledFaceGraphNode() {}
+
 // FUNCTION: 0x00A1B540
 void FxCompiledFaceGraph::FUN_00A1B540(FxFaceGraphNode* node, FxArray<FxFaceGraphNode*>* array, FxCompiledFaceGraphHash* hash) {
     FxFaceGraphNode* current = node;
@@ -386,6 +436,17 @@ void FxCompiledFaceGraphHash::FUN_00A1B690()
     unk4 = 0;
     unk8 = 0;
     unkC = 0;
+}
+
+// FUNCTION: 0x00A1B720
+FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(const FxCompiledFaceGraphNode& other)
+    : nodeType(other.nodeType), name(other.name), nodeMin(other.nodeMin),
+      oneOverNodeMin(other.oneOverNodeMin), nodeMax(other.nodeMax),
+      oneOverNodeMax(other.oneOverNodeMax), trackValue(other.trackValue),
+      inputValue(other.inputValue), finalValue(other.finalValue),
+      operation(other.operation), inputOp(other.inputOp), unk2C(other.unk2C),
+      links(other.links), properties(other.properties)
+{
 }
 
 // FUNCTION: 0x00A1B7E0
@@ -446,6 +507,20 @@ FxArchive& operator<<(FxArchive& arc, FxCompiledFaceGraph& graph)
     FxArchive& result = graph.nodes.Serialize(arc);
     graph.hash.Serialize(result);
     return arc;
+}
+
+// FUNCTION: 0x00A1C310
+FxCompiledFaceGraph::~FxCompiledFaceGraph()
+{
+    DAT_00C1C080(this);
+    hash.FUN_00A1B690();
+    FxCompiledFaceGraphNode* storage = static_cast<FxCompiledFaceGraphNode* volatile&>(nodes.data);
+    static_cast<FxCompiledFaceGraphNode* volatile&>(nodes.data) = 0;
+    unsigned capacity = static_cast<volatile unsigned&>(nodes.capacity);
+    static_cast<volatile unsigned&>(nodes.capacity) = 0;
+    unsigned count = static_cast<volatile unsigned&>(nodes.count);
+    FxArray<FxCompiledFaceGraphNode> pending(storage, capacity, count);
+    nodes.count = 0;
 }
 
 }

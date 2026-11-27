@@ -17,7 +17,6 @@ public:
 
     unsigned int unk00;     // +0x00
     unsigned char unk04;    // +0x04
-    char pad05[3];          // +0x05 nothing proves a field here
     Allocate unk08;     // +0x08
     Allocate unk0C;     // +0x0C
     Free unk10;     // +0x10

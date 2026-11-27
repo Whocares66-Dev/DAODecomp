@@ -150,18 +150,6 @@ void Unknown94D2A0::FUN_0094D2A0(bool value)
         unk8C &= 0xfffb;
 }
 
-// From src/ThirdParty_Scaleform/0x0094D3A0_FUN_0094D3A0.cpp
-// FUNCTION: 0x0094D3A0
-Thing* Thing::FUN_0094D3A0(int* p, void* value, unsigned char flag) {
-    int* q = (int*)*p;
-    ref = q;
-    ++q[3];
-    inner.FUN_00982A50(value);
-    unk14 = 0;
-    unk18 = flag;
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D400_FUN_0094D400.cpp
 // FUNCTION: 0x0094D400
 int ScaleformOwner::FUN_0094D400(void* p) {

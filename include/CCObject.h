@@ -58,7 +58,7 @@ public:
     virtual void ApplyCameraShake(void* effect);                   // 0x00695FE0
     virtual void SetAnimationPaused(unsigned char paused);         // slot 19, 0x00695380 (table 0x00B0ED8C)
     virtual int GetModelLodLevel();                                // 0x00695DE0
-    virtual int IsActive();                                        // 0x00699FA0
+    virtual unsigned char IsActive();                              // 0x00699FA0
     virtual void SetFadeScale(float value);                        // slot 23, 0x00699F60 (table 0x00B1FDCC; stores fadeScale +0x198 through the +0x70 this)
     virtual AnimBase* GetAnimation();                              // slot 24, 0x0069A000 (table 0x00B1FDCC; returns animBase +0x154 through the +0x70 this)
     virtual unsigned char IsNotDeathblowing();                     // slot 26, 0x006953C0 (table 0x00B1FDCC; through the +0x70 this)

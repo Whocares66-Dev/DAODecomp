@@ -123,10 +123,3 @@ int FUN_0041E7E0(int a, int b, int c)
         return thing->FUN_0041E5B0(a, b, c);
     return -1;
 }
-
-// From src/ThirdParty_Fesl/0x0041EB00_FUN_0041EB00.cpp
-// FUNCTION: 0x0041EB00
-void FUN_0041EB00_owner::Copy(const Source& source) {
-    unk24 = source.unk4;
-    unk28 = source.unk8;
-}

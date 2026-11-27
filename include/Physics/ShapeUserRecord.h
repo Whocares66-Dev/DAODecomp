@@ -14,7 +14,7 @@ public:
 
     int unk0;  // +0x0
     float unk4;  // +0x4
-    bool unk8;  // +0x8
+    unsigned char unk8;  // +0x8: allow emitter spawn (Physics::SetShapeAllowEmitterSpawn 0x0081C830 stores the byte as passed)
     char pad_0009[0x3];  // +0x9 to the end, nothing proves a field
 };
 }

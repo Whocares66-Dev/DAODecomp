@@ -1,4 +1,7 @@
 #include "Physics/D6JointPrototype.h"
+#include "Physics/D6Joint.h"
+#include "Physics/PhysicsActor.h"
+#include "Physics/PhysicsScene.h"
 #include <intrin.h>
 #include <limits>
 
@@ -7,6 +10,13 @@
 extern float DAT_00B2740C;
 
 namespace Physics {
+
+NxVec3 ToNxVec3(const float* value);
+NxQuat ToNxQuat(const float* value);
+NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void* value);
+NxJointDriveDesc ToNxJointDriveDesc(const void* value);
+int ToNxD6JointMotion(int* motion);
+int ToNxJointProjectionMode(int* mode);
 
 static const float s_infinity = std::numeric_limits<float>::infinity();
 
@@ -144,6 +154,59 @@ D6JointPrototype* D6JointPrototype::Clone()
     dest->name = name;
     dest->name = name;
     return dest;
+}
+
+// FUNCTION: 0x008362B0
+void* D6JointPrototype::CreateJoint(ActorRef* a, ActorRef* b)
+{
+    NxD6JointDesc desc;
+    PhysicsActor* actorA = reinterpret_cast<PhysicsActor*>(a);
+    PhysicsActor* actorB = reinterpret_cast<PhysicsActor*>(b);
+    NxActor* actor0 = actorA->GetNxActor(0);
+    NxActor* actor1 = actorB->GetNxActor(0);
+    PhysicsScene* owner = actorA->scene;
+    NxScene* scene = owner->nxScene;
+    desc.actor[0] = actor0;
+    desc.actor[1] = actor1;
+    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
+    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
+    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
+    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
+    desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
+    desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
+    desc.maxForce = maxForce;
+    desc.maxTorque = maxTorque;
+    desc.jointFlags |= (collisionEnabled == 1);
+    desc.xMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&xMotion));
+    desc.yMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&yMotion));
+    desc.zMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&zMotion));
+    desc.swing1Motion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&swing1Motion));
+    desc.swing2Motion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&swing2Motion));
+    desc.twistMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&twistMotion));
+    desc.linearLimit = ToNxJointLimitSoftDesc(&linearLimit);
+    desc.swing1Limit = ToNxJointLimitSoftDesc(&swing1Limit);
+    desc.swing2Limit = ToNxJointLimitSoftDesc(&swing2Limit);
+    desc.twistLimit.low = ToNxJointLimitSoftDesc(&twistLow);
+    desc.twistLimit.high = ToNxJointLimitSoftDesc(&twistHigh);
+    desc.xDrive = ToNxJointDriveDesc(&xDrive);
+    desc.yDrive = ToNxJointDriveDesc(&yDrive);
+    desc.zDrive = ToNxJointDriveDesc(&zDrive);
+    desc.swingDrive = ToNxJointDriveDesc(&swingDrive);
+    desc.twistDrive = ToNxJointDriveDesc(&twistDrive);
+    desc.slerpDrive = ToNxJointDriveDesc(&slerpDrive);
+    desc.drivePosition = ToNxVec3(&drivePosition.x);
+    desc.driveOrientation = ToNxQuat(&driveOrientation.x);
+    desc.driveLinearVelocity = ToNxVec3(&driveLinearVelocity.x);
+    desc.driveAngularVelocity = ToNxVec3(&driveAngularVelocity.x);
+    desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));
+    desc.projectionDistance = projectionDistance;
+    desc.projectionAngle = projectionAngle;
+    desc.gearRatio = gearRatio;
+    desc.flags = GetFlags();
+    if (!desc.isValid())
+        return 0;
+    NxJoint* joint = scene->createJoint(desc);
+    return new D6Joint(joint);
 }
 
 }

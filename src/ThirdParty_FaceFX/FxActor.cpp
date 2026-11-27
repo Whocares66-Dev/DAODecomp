@@ -67,6 +67,19 @@ void FUN_00A0A210()
     }
 }
 
+// FUNCTION: 0x00A0A600
+void FxActor::FUN_00A0A600()
+{
+    compiled.FUN_00A1BE80(&graph);
+    bones.FUN_00A19360(&graph, &compiled);
+    FxActorInstanceList::Iterator node = instances.Begin();
+    FxActorInstanceList::Iterator end = instances.End();
+    while (node != end) {
+        (*node)->SetActor(this);
+        ++node;
+    }
+}
+
 // FUNCTION: 0x00A0A6B0
 FxActor* FxActor::FindActor(const FxName& name)
 {

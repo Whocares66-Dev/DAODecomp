@@ -137,6 +137,16 @@ T* VariableSetPool<T>::Allocate()
 }
 
 template<class T>
+T* VariableSetPool<T>::Acquire()
+{
+    T* p = Allocate();
+    if (p != 0) {
+        new (p) T();
+    }
+    return p;
+}
+
+template<class T>
 VariableSetPool<T>::VariableSetPool(unsigned int capacity)
     : blocks(0), items(0), count(0), mutex(false, 0)
 {
@@ -272,8 +282,14 @@ template PhysicsNxClothVariableSet<float>* VariableSetPool<PhysicsNxClothVariabl
 // FUNCTION: 0x0082BE50 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::VariableSetPool
 template VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::VariableSetPool(unsigned int capacity);
 
+// FUNCTION: 0x0082BEE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxMat34>>::Acquire
+template PhysicsNxActorVariableSet<NxMat34>* VariableSetPool<PhysicsNxActorVariableSet<NxMat34> >::Acquire();
+
 // FUNCTION: 0x0082BF30 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::VariableSetPool
 template VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::VariableSetPool(unsigned int capacity);
+
+// FUNCTION: 0x0082BFC0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxQuat>>::Acquire
+template PhysicsNxActorVariableSet<NxQuat>* VariableSetPool<PhysicsNxActorVariableSet<NxQuat> >::Acquire();
 
 // FUNCTION: 0x0082BFE0 Physics::VariableSetPool<PhysicsNxActorVariableSet<NxVec3>>::VariableSetPool
 template VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::VariableSetPool(unsigned int capacity);
@@ -289,4 +305,7 @@ template<> VariableSetPool<PhysicsNxActorVariableSet_Unknown16 >::VariableSetPoo
 
 // FUNCTION: 0x0082C120 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::VariableSetPool
 template VariableSetPool<PhysicsNxClothVariableSet<float> >::VariableSetPool(unsigned int capacity);
+
+// FUNCTION: 0x0082C1B0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Acquire
+template PhysicsNxClothVariableSet<float>* VariableSetPool<PhysicsNxClothVariableSet<float> >::Acquire();
 }

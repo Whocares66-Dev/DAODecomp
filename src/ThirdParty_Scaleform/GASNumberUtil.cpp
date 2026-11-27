@@ -23,6 +23,12 @@ int FUN_0092A970(double number)
            (representation.bits & 0x000fffffffffffffui64) != 0;
 }
 
+// FUNCTION: 0x0092FD70 GASNumberUtil::IsPOSITIVE_INFINITY
+extern bool (*const EmitIsPositiveInfinity)(GASNumber) = &GASNumberUtil::IsPOSITIVE_INFINITY;
+
+// FUNCTION: 0x0092FDA0 GASNumberUtil::IsNEGATIVE_INFINITY
+extern bool (*const EmitIsNegativeInfinity)(GASNumber) = &GASNumberUtil::IsNEGATIVE_INFINITY;
+
 // FUNCTION: 0x009B29C0
 GASNumber GASNumberUtil::NaN()
 {

@@ -206,7 +206,7 @@ public:
     void ApplyAnimationTree(int kind, ECBase::ECString* name, bool flag);  // 0x006B5B30
     void ApplyControllerInteraction(unsigned char flag);  // 0x0069EB60 (a byte: SetControllerInteractionCount 0x0069EBB0 passes its byte argument on unchanged, no setne)
     bool ApplyGoreLevel(CAppearance* appearance);  // 0x006B73C0: calls CAppearance::ForScript_GetCreatureGoreLevel 0x00748520 on its argument; SETCREATUREGORELEVEL 0x0065D650 passes +0x7B0
-    static void __cdecl ApplyHeadMorph(CAppearance* appearance, CCCreature* creature);  // 0x006BD700
+    static void __cdecl ApplyHeadMorph(CAppearance* appearance, AnimBase* anim);  // 0x006BD700
     static void ApplyHandItemStealth(CCItem* item);  // 0x006BC360
     void ApplySavedPortraitSettings();  // 0x006ADA50
     bool ApplySpawnDead();  // 0x006BF710
@@ -573,7 +573,10 @@ public:
     unsigned char unk7B5[0x3];
     CAppearance* appearanceSnapshot;  // +0x7B8 (SnapshotAppearance 0x0069F3A0: new CAppearance, CAppearance::CopyFrom 0x0074A610 from +0x7B0)
     CAppearance* unk7BC;  // +0x7BC
-    MovementPath* movementPath;  // +0x7C0
+    bool pendingModelUpdate;  // +0x7C0 (OnModelLoaded 0x006C054B..0x006C0559: three movzx byte reads pushed as BuildModel's update, rebuild, preserve)
+    unsigned char pendingModelRebuild;  // +0x7C1
+    bool pendingModelPreserve;  // +0x7C2
+    unsigned char pad7C3;
     SmartData::Attribute<CCCreatureStats*, SmartData::PointerMemberLookup> stats;  // +0x7C4
     unsigned char charType;  // +0x7D4
     unsigned char unk7D5[0x3];
@@ -771,7 +774,7 @@ typedef char CCCreature_appearance_at_0x7B0[offsetof(CCCreature, appearance) == 
 typedef char CCCreature_modelBuildAllowed_at_0x7B4[offsetof(CCCreature, modelBuildAllowed) == 0x7B4 ? 1 : -1];
 typedef char CCCreature_appearanceSnapshot_at_0x7B8[offsetof(CCCreature, appearanceSnapshot) == 0x7B8 ? 1 : -1];
 typedef char CCCreature_unk7BC_at_0x7BC[offsetof(CCCreature, unk7BC) == 0x7BC ? 1 : -1];
-typedef char CCCreature_movementPath_at_0x7C0[offsetof(CCCreature, movementPath) == 0x7C0 ? 1 : -1];
+typedef char CCCreature_pendingModelUpdate_at_0x7C0[offsetof(CCCreature, pendingModelUpdate) == 0x7C0 ? 1 : -1];
 typedef char CCCreature_stats_at_0x7C4[offsetof(CCCreature, stats) == 0x7C4 ? 1 : -1];
 typedef char CCCreature_charType_at_0x7D4[offsetof(CCCreature, charType) == 0x7D4 ? 1 : -1];
 typedef char CCCreature_unk7D8_at_0x7D8[offsetof(CCCreature, unk7D8) == 0x7D8 ? 1 : -1];

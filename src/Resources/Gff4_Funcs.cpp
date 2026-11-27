@@ -1,11 +1,16 @@
+#include "Math/PointUA4f.h"
+#include "Endian.h"
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
 #include "Gff4/Block.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 
 // From src/Resources/0x00456140_Gff4_ReadStringPtrAt.cpp
-extern char DAT_00adef14;
+extern wchar_t DAT_00adef14[];
 
 namespace Gff4
 {
@@ -19,7 +24,7 @@ void* Gff4::ReadStringPtrAt(void* base, int offset)
     if (v != -1) {
         return (char*)base + v + 4;
     }
-    return &DAT_00adef14;
+    return DAT_00adef14;
 }
 
 // From src/Resources/0x004753C0_Gff4_ReadChildString.cpp
@@ -107,6 +112,17 @@ void __stdcall DefineSaveprofileOfferStructFields(Template* builder, void* file)
 }
 }
 
+namespace Gff4 {
+// FUNCTION: 0x00487670
+int __stdcall DefineSaveprofileProfileStructFields(void* builder, void* file)
+{
+    Gff4::Template* t = (Gff4::Template*)builder;
+    t->AddField(0x6594, Gff4::FieldType(0xe));
+    t->AddField(0x6595, Gff4::FieldType(0x80000000));
+    return ((Gff4::RootedFile*)file)->AddTemplate(builder);
+}
+}
+
 // From src/Resources/0x004876B0_Gff4_DefineSaveprofileAchievementStructFields.cpp
 namespace Gff4
 {
@@ -171,6 +187,110 @@ unsigned int __cdecl Gff4::GetPrimitiveSize(unsigned int type)
     }
 }
 
+namespace Gff4 {
+// FUNCTION: 0x004D9340
+unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
+{
+    switch (type) {
+    case 0: return 1;
+    case 1: return 1;
+    case 2: return 2;
+    case 3: return 2;
+    case 4: return 4;
+    case 5: return 4;
+    case 6: return 8;
+    case 7: return 8;
+    case 8: return 4;
+    case 9: return 8;
+    case 10: return 16;
+    case 11: return 4;
+    case 12: return 16;
+    case 13: return 16;
+    case 14: return 4;
+    case 15: return 16;
+    case 16: return 16;
+    case 17: return 4;
+    }
+    return 4;
+}
+}
+
+namespace Gff4 {
+// FUNCTION: 0x004D9E70
+bool __stdcall StructTypesMatch(void* fileA, unsigned int typeA, void* fileB, unsigned int typeB)
+{
+    bool result = false;
+    do {
+        unsigned char hiA = (unsigned char)(typeA >> 30);
+        if ((hiA & 1) == 0) {
+            break;
+        }
+        unsigned char hiB = (unsigned char)(typeB >> 30);
+        if ((hiB & 1) == 0) {
+            break;
+        }
+        if (((typeA & 0xffff) != 0) || ((typeB & 0xffff) != 0)) {
+            Gff4::TemplateView a;
+            Gff4::TemplateView b;
+            ((File*)fileA)->GetTemplateView(&a, typeA & 0xffff);
+            ((File*)fileB)->GetTemplateView(&b, typeB & 0xffff);
+            int la = a.GetLabel();
+            int lb = b.GetLabel();
+            if (la == -1) {
+                break;
+            }
+            if (lb == -1) {
+                break;
+            }
+            if (la != lb) {
+                break;
+            }
+        }
+        result = true;
+    } while (0);
+    return result;
+}
+}
+
+namespace Gff4 {
+// FUNCTION: 0x004DA870
+bool __stdcall TranslateStructType(void* srcFile, unsigned int typeWord, void* dstFile, unsigned int* out)
+{
+    bool ok = true;
+    if ((typeWord & 0xffff) == 0) {
+        *out = typeWord;
+    } else {
+        TemplateView buf;
+        ((File*)srcFile)->GetTemplateView(&buf, typeWord & 0xffff);
+        unsigned int label = (unsigned int)buf.GetLabel();
+        unsigned int r = (unsigned int)((File*)dstFile)->FindTemplateByLabel(label);
+        if (r != 0xffffffff) {
+            *out = (r & 0xffff) | typeWord;
+        } else {
+            ok = false;
+        }
+    }
+    return ok;
+}
+}
+
+namespace Gff4 {
+// FUNCTION: 0x004EBCA0
+void* ReadStringAt(void* out, void* base, unsigned int offset)
+{
+    volatile int z = 0;
+    ECBase::ECString* o = (ECBase::ECString*)out;
+    const wchar_t* s;
+    if (offset != 0xffffffff) {
+        s = (wchar_t*)((char*)base + offset + 4);
+    } else {
+        s = DAT_00adef14;
+    }
+    o->ECBase::ECString::ECString(s);
+    return out;
+}
+}
+
 // From src/Resources/0x004EBCF0_Gff4_ReadDwordAt.cpp
 // Candidate for 0x004EBCF0 Gff4::ReadDwordAt. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
@@ -187,11 +307,6 @@ unsigned int Gff4::ReadDwordAt(void* base, unsigned int offset)
 }
 
 // From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
-namespace Gff4
-{
-void* __cdecl ReadStringAt(void* out, void* base, unsigned int offset);
-}
-
 // FUNCTION: 0x004EBD00
 namespace Gff4
 {
@@ -258,18 +373,15 @@ float* CopyFloatVector3(float* __restrict dst, const void* base, int offset)
 // From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
 namespace Gff4
 {
-struct V4 {
-    float x, y, z, w;
-};
 // FUNCTION: 0x00589CB0
-V4 CopyFloatVector4At(void* data, int offset)
+Math::PointUA4f CopyFloatVector4At(void* data, int offset)
 {
-    V4 v;
-    v.x = *(float*)((char*)data + offset);
-    v.y = *(float*)((char*)data + offset + 4);
-    v.z = *(float*)((char*)data + offset + 8);
-    v.w = *(float*)((char*)data + offset + 12);
-    return v;
+    const char* base = static_cast<const char*>(data);
+    return Math::PointUA4f(
+        *reinterpret_cast<const float*>(base + offset),
+        *reinterpret_cast<const float*>(base + offset + 4),
+        *reinterpret_cast<const float*>(base + offset + 8),
+        *reinterpret_cast<const float*>(base + offset + 12));
 }
 }
 
@@ -320,15 +432,42 @@ void* __cdecl ReadMatrix4At(void* out, unsigned char* base, int offset)
 }
 }
 
+namespace Gff4 {
+// FUNCTION: 0x0058C680
+void* CopyVector4At(void* out, unsigned char* base, int offset)
+{
+    unsigned int* dst = static_cast<unsigned int*>(out);
+    const unsigned int* src = reinterpret_cast<const unsigned int*>(base + offset);
+    dst[0] = src[0];
+    dst[1] = src[1];
+    unsigned int z = src[2];
+    unsigned int w = src[3];
+    dst[3] = w;
+    dst[2] = z;
+    return out;
+}
+}
+
 // From src/Resources/0x0058CA80_Gff4_ReadVector4At.cpp
 namespace Gff4
 {
-void __cdecl CopyVector4At(void* out, unsigned char* base, int offset);
 
 // FUNCTION: 0x0058CA80
 void* __cdecl ReadVector4At(void* out, unsigned char* base, int offset)
 {
     CopyVector4At(out, base, offset);
+    return out;
+}
+}
+
+namespace Gff4 {
+// FUNCTION: 0x005FE6A0
+void* CopyVector3(void* out, void* file, unsigned int offset) {
+    float* src = (float*)(static_cast<char*>(static_cast<Block*>(file)->data) + offset);
+    float* dst = (float*)out;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
     return out;
 }
 }
@@ -350,25 +489,11 @@ bool __stdcall Gff4::HasPcV40Header(const void* data, unsigned int size)
 }
 
 // From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
-namespace Endian
-{
-void __cdecl SwapUInt16Array(void* p, int count);
-void __cdecl SwapUInt32Array(void* p, int count);
-void __cdecl SwapUInt64Array(void* p, int count);
-void __cdecl SwapVector3Array(void* p, int count);
-void __cdecl SwapVector4Array(void* p, int count);
-void __cdecl SwapColorArray(void* p, int count);
-}
-
-namespace Stub
-{
-void __cdecl SwapUInt32ArrayB(void* p, int count);
-void __cdecl SwapUInt64ArrayB(void* p, int count);
-void __cdecl SwapVector4ArrayB(void* p, int count);
-void __cdecl SwapUInt32ArrayC(void* p, int count);
-void __cdecl SwapUInt64ArrayC(void* p, int count);
-void __cdecl SwapUInt16ArrayB(void* p, int count);
-}
+void __cdecl FUN_004E9AD0(short* data, int count);
+void __cdecl FUN_004E9A90(int* data, int count);
+void __cdecl FUN_004E9A50(long long* data, int count);
+void __cdecl FUN_004E9A90(float* data, int count);
+void __cdecl FUN_004E9A50(double* data, int count);
 
 namespace Gff4
 {
@@ -382,25 +507,25 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void* data, int count)
         Endian::SwapUInt16Array(data, count);
         return;
     case 3:
-        Stub::SwapUInt16ArrayB(data, count);
+        FUN_004E9AD0(static_cast<short*>(data), count);
         return;
     case 4:
         Endian::SwapUInt32Array(data, count);
         return;
     case 5:
-        Stub::SwapUInt32ArrayB(data, count);
+        FUN_004E9A90(static_cast<int*>(data), count);
         return;
     case 6:
         Endian::SwapUInt64Array(data, count);
         return;
     case 7:
-        Stub::SwapUInt64ArrayB(data, count);
+        FUN_004E9A50(static_cast<long long*>(data), count);
         return;
     case 8:
-        Stub::SwapUInt32ArrayC(data, count);
+        FUN_004E9A90(static_cast<float*>(data), count);
         return;
     case 9:
-        Stub::SwapUInt64ArrayC(data, count);
+        FUN_004E9A50(static_cast<double*>(data), count);
         return;
     case 10:
         Endian::SwapVector3Array(data, count);

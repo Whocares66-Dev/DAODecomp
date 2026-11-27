@@ -254,21 +254,3 @@ unsigned UnknownRangeArray::FUN_00922E00(int value) {
     return previous;
 }
 
-// From src/ThirdParty_Scaleform/0x00922F10_FUN_00922F10.cpp
-// FUNCTION: 0x00922F10
-ResourceRef* SlotOwner::FUN_00922F10(ResourceRef* out, ResourceSource* source) {
-    out->resource = 0;
-    out->owner = 0;
-    if (source->type == 1) {
-        FUN_0090D660(&out->resource, (unsigned)source->resource);
-        return out;
-    }
-    out->owner = this;
-    GFxResource* resource = source->type == 0 ? source->resource : 0;
-    if (resource) {
-        reinterpret_cast<GFxResource*>(resource)->AddRef();
-        if (out->resource) out->resource->Release();
-    }
-    out->resource = resource;
-    return out;
-}

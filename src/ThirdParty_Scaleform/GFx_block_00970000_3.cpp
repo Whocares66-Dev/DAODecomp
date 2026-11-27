@@ -78,42 +78,6 @@ __forceinline unsigned GetHash(const Key& key)
 
 // Resizes the hash table and reinserts each occupied key-value pair.
 
-// From src/ThirdParty_Scaleform/0x009705A0_FUN_009705A0.cpp
-// FUNCTION: 0x009705A0
-void GFxButtonCharacter::FUN_009705A0(int arg, float time) {
- FUN_0097DD20();
- for (unsigned i = 0; i < unk98->count; ++i) {
-  GFxButtonCharacter* child = unkA0[i];
-  ButtonRecord* rec = &unk98->records[i];
-  if (child) {
-   if (unkB4 == 0) { if (rec->flags & 8) goto invoke; }
-   else if (unkB4 == 1) { if (rec->flags & 2) goto invoke; }
-   else if (unkB4 == 2) { if (rec->flags & 4) goto invoke; }
-   continue;
- invoke: child->v26(arg, time);
-  }
- }
-}
-
-// From src/ThirdParty_Scaleform/0x00972260_FUN_00972260.cpp
-// FUNCTION: 0x00972260
-GFxButtonCharacterDef::~GFxButtonCharacterDef() throw() { Item* p = item; if (p) { p->FUN_0096FA10(); GMemory::Free(p); } GMemory::Free(unk30); }
-
-// From src/ThirdParty_Scaleform/0x009722C0_FUN_009722C0.cpp
-// FUNCTION: 0x009722C0
-GASButtonProto::GASButtonProto(int* a, int b, int c)
-    : GASPrototype<GASButtonObject, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASButtonProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASButtonProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B4DB6C, b);
-    *(char*)&c = 3;
-    Val v;
-    v.t = 2;
-    v.b = 1;
-    vfunction13(a, (int*)(*a + 0x1d4), (char*)&v, (char*)&c);
-    if (v.t >= 5) v.FUN_00983360();
-}
-
 // From src/ThirdParty_Scaleform/0x00972E30_FUN_00972E30.cpp
 // FUNCTION: 0x00972E30
 bool Owner::Move(Guard* guard, Node* node) {

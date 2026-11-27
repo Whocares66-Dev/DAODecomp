@@ -9,6 +9,9 @@ template<> void GTL::ghash_set<GFxResource*, GFxResourceLib::GFxResourcePtrHashF
 // FUNCTION: 0x0090B250 std::ghash_set::find_index_core
 template ptrdiff_t GTL::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::find_index_core<GFxResourceKey>(const GFxResourceKey&, size_t) const;
 
+// FUNCTION: 0x0090B720 remove_alt
+template void GTL::ghash_set<GFxResource*, GFxResourceLib::GFxResourcePtrHashFunc>::remove_alt<GFxResource*>(GFxResource* const&);
+
 // From src/ThirdParty_Scaleform/0x0090BA30_FUN_0090BA30.cpp
 // FUNCTION: 0x0090BA30 std::ghash_set::set_raw_capacity
 template void GTL::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::set_raw_capacity(size_t);

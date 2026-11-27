@@ -1,82 +1,36 @@
-#include <string>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "SpellRimSlots.h"
+#include "ECResMan/ResMan.h"
+#include "ECResMan.h"
+#include "CScriptEvent.h"
+#include "FormPackage.h"
+#include "ECBase/ECString.h"
 
-template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>&);
-template <> std::basic_string<wchar_t>::~basic_string();
+#undef Yield
 
-namespace Multithreading
-{
+namespace Multithreading {
 void __cdecl Yield();
 }
 
-namespace ECResMan
-{
-struct ResMan {
-    int GetRimLoadState(void* name);
-};
-ResMan* __cdecl Manager();
-void __cdecl GpuRimName(void* name);
+namespace FormPackage {
+extern char s_slots[];
 }
 
-namespace SpellRimSlots
-{
-void __cdecl ReleaseById(unsigned int id);
-void __cdecl OnScriptEvent(void* event);
-void __cdecl WaitUntilLoaded(void* name);
-void __cdecl WaitForTemplateRim(void* name);
-}
-
-namespace ECBase
-{
-
-}
-
-namespace FormPackage
-{
-extern char s_slots[1];
-}
-
-extern char DAT_00c06408[];
-
-namespace SpellRimSlots
-{
-void __cdecl ReleaseById(unsigned int id);
-void __cdecl OnScriptEvent(void* event);
-void __cdecl WaitUntilLoaded(void* name);
-void __cdecl WaitForTemplateRim(void* name);
-}
-
-namespace RimRefCount
-{
+namespace RimRefCount {
 void __cdecl Release(void* name);
 }
 
-namespace FormPackage
-{
-extern char s_slots[1];
-}
-
 extern char DAT_00c06408[];
 
-namespace SpellRimSlots
+// FUNCTION: 0x00706360
+void __cdecl SpellRimSlots::Refresh()
 {
-void __cdecl ReleaseById(unsigned int id);
+    unsigned int off = 0;
+    do {
+        void* name = &FormPackage::s_slots[off];
+        FormPackage::s_slots[off + 0x38] = ECResMan::Manager()->IsRimRegistered(name);
+        off += 0x40;
+    } while (off < 0x240);
 }
-
-struct CDataArrays {
-    int GetInteger(int index);
-};
-
-namespace SpellRimSlots
-{
-void __cdecl ReleaseById(unsigned int id);
-void __cdecl OnScriptEvent(void* event);
-}
-
-struct ScriptEvent {
-    int pad0[8];
-    int type;
-};
 
 // From src/Resources/0x00706390_SpellRimSlots_WaitUntilLoaded.cpp
 // FUNCTION: 0x00706390
@@ -86,7 +40,7 @@ void __cdecl SpellRimSlots::WaitUntilLoaded(void* name)
     while (mgr->GetRimLoadState(name) == 1) {
         Multithreading::Yield();
     }
-    std::wstring s(*(std::wstring*)name);
+    ECBase::ECString s(*static_cast<const ECBase::ECString*>(name));
     ECResMan::GpuRimName(&s);
     while (mgr->GetRimLoadState(&s) == 1) {
         Multithreading::Yield();
@@ -97,7 +51,7 @@ void __cdecl SpellRimSlots::WaitUntilLoaded(void* name)
 // FUNCTION: 0x007064F0
 void __cdecl SpellRimSlots::WaitForTemplateRim(void* name)
 {
-    if (((int*)name)[5] == 0) {
+    if (static_cast<ECBase::ECString*>(name)->empty()) {
         return;
     }
     unsigned int i = 0;
@@ -130,9 +84,9 @@ void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
 // FUNCTION: 0x00707000
 void __cdecl SpellRimSlots::OnScriptEvent(void* event)
 {
-    ScriptEvent* e = (ScriptEvent*)event;
-    if (e->type == 0x3f0) {
-        unsigned int id = ((CDataArrays*)e)->GetInteger(0);
+    CScriptEvent* scriptEvent = static_cast<CScriptEvent*>(event);
+    if (scriptEvent->type == 0x3f0) {
+        unsigned int id = scriptEvent->GetInteger(0);
         ReleaseById(id);
     }
 }

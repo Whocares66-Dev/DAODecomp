@@ -170,18 +170,6 @@ void FUN_00928AD0(GRecord* p)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0092A650_FUN_0092A650.cpp
-// FUNCTION: 0x0092A650
-InitData* __fastcall FUN_0092A650(InitData* self) {
-    self->matrix.SetIdentity();
-    self->unk18 = 0.0;
-    self->unk04 = 0;
-    self->unk10 = 100.0;
-    self->unk00 = 0;
-    self->unk08 = 100.0;
-    return self;
-}
-
 // From src/ThirdParty_Scaleform/0x0092A680_FUN_0092A680.cpp
 // FUNCTION: 0x0092A680
 void FUN_0092A680_Target::FUN_0092A680(char value)

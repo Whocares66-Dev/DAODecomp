@@ -39,6 +39,26 @@ ModuleResourceManager::ModuleResourceManager() : packageNames(0)
     rulesLoaded = false;
 }
 
+// FUNCTION: 0x005FB800
+void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString& texturesFolder, ECBase::ECString& patchTexturesFolder)
+{
+    ECBase::ECString qualityName;
+    switch (quality) {
+    case 2:
+        qualityName.Assign(L"high");
+        break;
+    default:
+        qualityName.Assign(L"medium");
+        break;
+    }
+    {
+        texturesFolder = ECBase::ECString(L"textures") + "\\" + qualityName + L"\\";
+    }
+    {
+        patchTexturesFolder = ECBase::ECString(L"textures") + "\\" + L"patch_" + qualityName + L"\\";
+    }
+}
+
 // FUNCTION: 0x005FBAB0
 bool ModuleResourceManager::SetCurrentTree(void* name)
 {
@@ -55,6 +75,27 @@ bool ModuleResourceManager::SetCurrentTree(void* name)
             Update(0.0f);
             return true;
         }
+    }
+    return false;
+}
+
+// FUNCTION: 0x005FBBD0
+bool ModuleResourceManager::GetAreaListName(void* outName)
+{
+    RIMTree* tree = currentTree;
+    if (tree != 0) {
+        *static_cast<ECBase::ECString*>(outName) = tree->name;
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x005FBC10
+bool ModuleResourceManager::IsPackageLoaded(void* name)
+{
+    ECBase::ECString lower = ((ECBase::ECString*)name)->ToLowerAscii();
+    for (unsigned idx=0; idx<packageNames.size(); ++idx) {
+        if (lower == ((ECBase::ECString*)&packageNames[idx])->ToLowerAscii()) return true;
     }
     return false;
 }

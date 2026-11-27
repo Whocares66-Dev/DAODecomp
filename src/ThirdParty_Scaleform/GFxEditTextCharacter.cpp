@@ -11,6 +11,7 @@
 #include "gfx/GFxIMEManager.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxBitmapData.h"
+#include "gfx/GFxAsBroadcaster.h"
 #include "gfx/Text/GFxTextEditorKit.h"
 #include <math.h>
 #include <string.h>
@@ -28,6 +29,8 @@ void (GFxEditTextCharacter::*EmitTextFieldSetIMEDisabledFlag)(bool) = &GFxEditTe
 
 void (GFxEditTextCharacter::*EmitTextFieldDirtyFlag)() = &GFxEditTextCharacter::SetDirtyFlag;
 void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditTextCharacter::ResetBlink;
+
+void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
 
 extern const UInt16 DAT_00B4F58C[];
 
@@ -229,6 +232,16 @@ static __forceinline void ScaleImageRow(Float (&row)[3], Float factor)
 {
     for (unsigned i = 0; i < 3; ++i)
         row[i] *= factor;
+}
+
+// Broadcasts a queued text-field event using the remaining arguments.
+// FUNCTION: 0x00923640
+void FUN_00923640(const GASFnCall& fn)
+{
+    GASString eventName = fn.Arg(0).ToString(fn.Env);
+    GASEnvironment* env = fn.Env;
+    GASAsBroadcaster::BroadcastMessage(env, fn.ThisPtr, eventName, fn.NArgs - 1,
+                                       env->GetTopIndex() - 1);
 }
 
 // FUNCTION: 0x00923710
@@ -609,6 +622,9 @@ bool GFxEditTextCharacter::UpdateTextFromVariable()
 
 // FUNCTION: 0x0092A9F0 GFxEditTextCharacter::SetHandCursor
 
+// FUNCTION: 0x0092AA10 GFxEditTextCharacter::SetNoTranslate
+extern void (GFxEditTextCharacter::*const EmitTextFieldSetNoTranslate)(bool) = &GFxEditTextCharacter::SetNoTranslate;
+
 // FUNCTION: 0x0092AA30 GFxEditTextCharacter::SetUseRichClipboard
 
 // FUNCTION: 0x0092AA50 GFxEditTextCharacter::SetAlwaysShowSelection
@@ -822,6 +838,8 @@ bool GFxEditTextCharacter::IsIMEEnabled() const
 {
     return !IsIMEDisabledFlag() && !IsReadOnly() && !IsPassword();
 }
+
+// FUNCTION: 0x0092B8C0 GFxEditTextCharacter::SetSelectable
 
 // FUNCTION: 0x0092B8F0
 void GFxEditTextCharacter::SetFilters(const GFxTextFilter& filters)

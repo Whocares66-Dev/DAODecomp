@@ -104,14 +104,3 @@ void MemberVisitor::FUN_009332A0(int a, int b, unsigned char flags)
 {
     unk4->unk10.v9(unk8, a, flags | 1);
 }
-
-// From src/ThirdParty_Scaleform/0x00933CB0_FUN_00933CB0.cpp
-// FUNCTION: 0x00933CB0
-void FUN_00933CB0(Stub* s, int msg, ...)
-{
-    if ((unsigned char)FUN_00915B10((const unsigned int*)s)) {
-        Logger* l = s->GetDword_0x4();
-        if (l)
-            l->Log(0x33, msg, (&msg) + 1);
-    }
-}

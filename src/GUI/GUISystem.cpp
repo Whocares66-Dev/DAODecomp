@@ -1,4 +1,5 @@
 #include "GUI/GUISystem.h"
+#include "EclipseGame.h"
 #include "GUI/GUIScene.h"
 #include "GUI/ScaleformManager.h"
 #include "Messages/Message.h"
@@ -22,6 +23,7 @@ bool Send(const Messages::Message& message, GUI::ScaleformManager* target);
 }
 
 extern Eclipse::IGraphicsInternal* g_graphics;
+extern wchar_t DAT_00adef14;
 
 inline Messages::Private::MessageHandler::MessageHandler() {}
 
@@ -84,6 +86,18 @@ bool GUI::GUISystem::HandleMessage_SetCursorMessage(const ::GUI::SetCursorMessag
 {
     SetCursor(const_cast<ECBase::ECString*>(&message.text));
     return true;
+}
+
+// FUNCTION: 0x00523960
+void GUI::GUISystem::SetCursor(ECBase::ECString* name)
+{
+    if (*name == &DAT_00adef14) {
+        EclipseGame* game = EclipseGame::Get();
+        game->platform->SetCursorByName(&defaultCursorName);
+        return;
+    }
+    EclipseGame* game = EclipseGame::Get();
+    game->platform->SetCursorByName(name);
 }
 
 // From src/GUI/0x005239B0_GUI_GUISystem_SetDefaultCursorName.cpp
@@ -232,6 +246,17 @@ void GUI::GUISystem::RegisterHandler_SetCursorMessage() {
     SetCursorType();
     ((MessageRegistry*)this)->Register((unsigned int*)StaticClassInfo(),
         (unsigned int*)&GUI::SetCursorMessage::s_classInfo, (unsigned int)h);
+}
+
+// FUNCTION: 0x00523DD0
+bool GUI::GUISystem::Initialize(void* arg)
+{
+    Messages::MessageReceiver::RegisterMessageHandlers();
+    RegisterClass();
+    scaleformManager = new ScaleformManager();
+    scaleformManager->Initialize(*static_cast<const ECBase::ECString*>(arg));
+    SmartData::TokenManager::Get()->RegisterToken(s_name, this);
+    return GUIManager::Get()->Initialize();
 }
 
 // From src/GUI/0x00523EB0_GUI_GUISystem_RegisterMessageHandlers.cpp

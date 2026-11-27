@@ -13,12 +13,17 @@ template<> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 #include "CClientExoApp.h"
 #include "CGameEffect.h"
 #include "CScriptEvent.h"
+#include "CItem.h"
+#include "CCItem.h"
+#include "CommandParameterBlock.h"
+#include "CRules.h"
 #include "CScriptLocation.h"
 #include "Command.h"
 #include "CooldownEntry.h"
 #include "CooldownManager.h"
 #include "CreatureAbilities.h"
 #include "EclipseGame.h"
+#include "Equipment.h"
 #include "GUI/GUILoading.h"
 #include "MessageRegistry.h"
 #include "OnlineFeatures.h"
@@ -26,6 +31,7 @@ template<> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 #include "ScriptVariableTable.h"
 #include "SetFullScreenGUIMessage.h"
 #include "Stub.h"
+#include "SlotItemLocation.h"
 #include "WorldMap.h"
 #include <intrin.h>
 #include <xmmintrin.h>
@@ -33,10 +39,12 @@ template<> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 
 extern int DAT_00B5940C;
 extern ECBase::ECString g_emptyString;
+extern CRules* g_rules;
 
 template<> ECBase::ECString* ECBase::ECDynArray<ECBase::ECString>::GetOrDefault(unsigned int);
 template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template<> void std::vector<int>::push_back(const int&);  // 0x0049D170, a second folded copy of the 4-byte push_back
 template<> void std::vector<ECBase::ECString>::resize(size_type);
 template<> QuickslotEntry*& Map<int, QuickslotEntry*>::FindValue(const int&);
 template<> ECBase::PoolString& ECBase::PoolString::append(ECBase::PoolString::size_type, wchar_t);
@@ -434,6 +442,63 @@ float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, unsigned i
     if (found != 0)
         return found->timeLeft.Get();
     return 0.0f;
+}
+
+// FUNCTION: 0x0071DA90
+void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int status, bool quiet)
+{
+    if (creature == 0) {
+        return;
+    }
+    int x1;
+    int x2;
+    char allow;
+    int value = (int)0x80000000;
+    ECBase::ECString text;
+    g_rules->GetString(1, id, 0x70f463fa, &text);
+    x1 = 1;
+    Equipment* equipment = creature->equipment.Get();
+    CCItem* item = equipment->slots.ItemIn(0);
+    if (item != 0) {
+        g_rules->GetInt(6, item->GetBaseItem(), 0x74dc804, &x1);
+    }
+    x2 = 1;
+    equipment = creature->equipment.Get();
+    item = equipment->slots.ItemIn(1);
+    if (item != 0) {
+        g_rules->GetInt(6, item->GetBaseItem(), 0x74dc804, &x2);
+    }
+    if (x1 == 1 || ((allow = 0), x2 == 1)) {
+        allow = 1;
+    }
+    if (status == 0) {
+        if (activeModalAbilities.VectorContains(*(int*)&id) == 1) {
+            activeModalAbilities.RemoveValue(*(int*)&id);
+            value = 0;
+            if (text.size() != 0 && allow == 1) {
+                CommandParameterBlock cpb;
+                cpb.unk0 = 0x89;
+                cpb.unk4 = 1;
+                cpb.unk8 = 2;
+                cpb.name = text;
+                creature->QueuePlayAnimation(&cpb, 1, 1, 0);
+            }
+        }
+    } else {
+        if (!activeModalAbilities.VectorContains(*(int*)&id)) {
+            activeModalAbilities.push_back(*(int*)&id);
+            value = 1;
+            if (text.size() != 0 && allow == 1) {
+                CommandParameterBlock cpb;
+                cpb.unk0 = 0x88;
+                cpb.unk4 = 1;
+                cpb.unk8 = (quiet == 0);
+                cpb.name = text;
+                creature->QueuePlayAnimation(&cpb, 1, 1, -1);
+            }
+        }
+    }
+    SetAbilityGuiAttribute(id, value);
 }
 
 // FUNCTION: 0x0071F160

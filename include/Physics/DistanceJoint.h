@@ -9,6 +9,7 @@ namespace Physics {
 namespace Physics {
 class DistanceJoint : public Physics::Joint {
 public:
+    explicit DistanceJoint(void* owner) : Joint(owner) {}
     virtual ~DistanceJoint() {}
     DistanceJoint* ScalarDelete(unsigned char flags);
 };

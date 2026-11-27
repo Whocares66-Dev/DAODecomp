@@ -20,3 +20,14 @@ bool GFxURLBuilder::IsPathAbsolute(const char* path)
     }
     return false;
 }
+
+// FUNCTION: 0x00917570 GFxURLBuilder::LocationInfo::LocationInfo
+
+#pragma inline_depth(0)
+GFxURLBuilder::LocationInfo* EmitLocationInfoConstructor(GFxURLBuilder::LocationInfo* location,
+                                                        GFxURLBuilder::FileUse use,
+                                                        const GFxString& file, const GFxString& path)
+{
+    return new (location) GFxURLBuilder::LocationInfo(use, file, path);
+}
+#pragma inline_depth()

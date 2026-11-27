@@ -11,7 +11,11 @@ template<> void AStarHash::clear();
 template<> Pathfinding::AStarSearch::Node& AStarNodeMap::Base::operator[](const unsigned&);
 template<> Pathfinding::AStarSearch::Node* AStarNodeMap::Find(const unsigned&);
 
+// FUNCTION: 0x00A4AB30
+Pathfinding::AStarSearch::~AStarSearch() throw() { }
+
 // The heap sift routines pass an empty comparison functor in ECX.
+// FUNCTION: 0x00A52350
 __declspec(noinline) bool Pathfinding::AStarSearch::IsWorse::operator()(
     const Pathfinding::AStarSearch::Node& a, const Pathfinding::AStarSearch::Node& b) const
 {
@@ -23,9 +27,6 @@ __declspec(noinline) bool Pathfinding::AStarSearch::IsWorse::operator()(
         return a.costSoFar < b.costSoFar - epsilon;
     return false;
 }
-
-// FUNCTION: 0x00A4AB30
-Pathfinding::AStarSearch::~AStarSearch() throw() { }
 
 // FUNCTION: 0x00A52470
 int Pathfinding::AStarSearch::NodeState(Quad* out)

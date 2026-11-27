@@ -10,8 +10,6 @@ namespace Face {
 void FUN_00A16840(FxAnimCurve::Key* key);
 FxArchive& FUN_00A1C620(FxArchive& arc, float* values);
 
-
-
 template<class T> static __forceinline void SwapStorage(T*& left, T*& right)
 {
     T* saved = left;
@@ -21,17 +19,6 @@ template<class T> static __forceinline void SwapStorage(T*& left, T*& right)
     right = saved;
 }
 
-
-
-template<> __forceinline FxArray<FxAnimCurve::Key>::FxArray(unsigned int reserve)
-{
-    if (reserve == 0)
-        data = 0;
-    else
-        data = static_cast<FxAnimCurve::Key*>(FxAlloc(reserve * sizeof(*data)));
-    capacity = reserve;
-    count = 0;
-}
 
 
 template<> FxArray<FxAnimCurve::Key>::FxArray(unsigned int length);
@@ -48,6 +35,14 @@ FxObject* FUN_00A171C0();
 
 extern FxClass* DAT_00C4BDC8;
 FxClass* CreateFxAnimCurveClass();
+
+// FUNCTION: 0x00A16800
+template<>
+FxArray<FxAnimCurve::Key>::FxArray(unsigned length)
+    : data(length == 0 ? 0 : static_cast<FxAnimCurve::Key*>(FxAlloc(length * sizeof(*data)))),
+      capacity(length), count(0)
+{
+}
 
 // FUNCTION: 0x00A16BF0
 void FxAnimCurve::GetRange(float* minimum, float* maximum)

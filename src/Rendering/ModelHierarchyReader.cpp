@@ -3,6 +3,7 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "Resources.h"
 
 // ReadWStringById exposes the hidden ECString result pointer in the shared header.
@@ -14,6 +15,20 @@ extern int DAT_00AF046C;
 // FUNCTION: 0x00576060
 GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
 {
+}
+
+// FUNCTION: 0x0057A510
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::ModelHierarchyReader::GetBlueprint()
+{
+    return blueprint;
+}
+
+// FUNCTION: 0x0058C1A0
+bool GraphicsStructures::ModelHierarchyReader::VisitChildNodeAndFinish(void* node)
+{
+    VisitNodeChildren(static_cast<ObjectNodeBlueprint*>(node));
+    static_cast<ObjectNodeEmitterBlueprint*>(node)->FinishLoading();
+    return true;
 }
 
 // FUNCTION: 0x0058C1C0

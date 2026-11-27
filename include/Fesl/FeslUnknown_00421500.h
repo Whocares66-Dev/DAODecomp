@@ -7,6 +7,8 @@ namespace Fesl {
 class FeslUnknown_00421500 {
 public:
     explicit FeslUnknown_00421500(unsigned** buffer); // 0x00421500
+explicit FeslUnknown_00421500(char* buffer); // 0x004258F0
+
     void FUN_00421070(char* buffer, unsigned size, unsigned stride,
                      unsigned alignment, int unused); // 0x00421070
 

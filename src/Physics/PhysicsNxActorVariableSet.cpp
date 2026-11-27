@@ -15,12 +15,6 @@ namespace Physics {
 
 void* GetActorOwner(NxActor* actor);
 
-template<class T>
-inline PhysicsNxActorVariableSet<T>::PhysicsNxActorVariableSet()
-    : nxActor(0), unk38(false), muteErrors(false)
-{
-}
-
 template<class T> bool PhysicsNxActorVariableSet<T>::vf08() { return true; }
 template<class T> unsigned int PhysicsNxActorVariableSet<T>::vf0C() { return reinterpret_cast<unsigned int>(nxActor); }
 

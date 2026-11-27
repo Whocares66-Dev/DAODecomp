@@ -7,6 +7,7 @@ namespace Fesl {
 class FeslUnknown_00434E40 {
 public:
     void FUN_00434E40(unsigned count); // 0x00434E40
+    void FUN_00434ED0(int* position, const int& value); // 0x00434ED0
 
 private:
     struct Allocator {

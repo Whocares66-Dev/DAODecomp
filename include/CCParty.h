@@ -78,6 +78,7 @@ public:
     void FillSelectedCreatures( SmartData::Attribute<ECBase::ECDynArray<CCCreature*> >* attr, ECBase::ECDynArray<unsigned int>& ids, unsigned char flag);  // 0x00635A90
     bool FindMemberWithinRange2D(float* pos, float rangeSquared, unsigned int* outId);  // 0x00630120
     void FlipFormationSide();  // 0x0062EB50
+    void SetApprovalEnabled(unsigned int id, bool enabled);  // 0x00635960
     int ForScript_AddNonPartyFollower(unsigned int id);  // 0x006342E0
     unsigned char ForScript_GetFollowPartyLeader(unsigned int key);  // 0x00632A80
     int ForScript_GetFollowerApproval(unsigned int key);  // 0x006341C0

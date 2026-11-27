@@ -1,5 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxTimers.h"
+#include "gfx/GFxCharacter.h"
+template<> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>() { CheckProxy(); return GPtr<GFxASCharacter>(pObject); }
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
@@ -16,6 +19,35 @@ void SetMouseCursorCount(GFxMovieRoot& root, UInt count)
 
 bool FUN_0090C600(GFxString* path);
 float FUN_00920110(float pixels);
+
+// FUNCTION: 0x0092A9B0 GFxMovieRoot::GetMouseState
+extern const GFxMouseState* (GFxMovieRoot::*const EmitMovieRootGetMouseState)(UInt) const = &GFxMovieRoot::GetMouseState;
+
+// FUNCTION: 0x0092B830 GFxMovieRoot::IsFocused
+extern bool (GFxMovieRoot::*const EmitMovieRootIsFocused)(const GFxASCharacter*) const = &GFxMovieRoot::IsFocused;
+
+// FUNCTION: 0x00933EA0 GFxMovieRoot::GetCachedLog
+#pragma inline_depth(0)
+GFxLog* EmitMovieRootGetCachedLog(const GFxMovieRoot& root)
+{
+    return root.GetCachedLog();
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x00933F10 GFxMovieRoot::DragState::DragState
+GFxMovieRoot::DragState MakeEmptyDragState()
+{
+    return GFxMovieRoot::DragState();
+}
+
+// FUNCTION: 0x00935230 GFxMovieRoot::SetDragState
+extern void (GFxMovieRoot::*const EmitMovieRootSetDragState)(const GFxMovieRoot::DragState&) = &GFxMovieRoot::SetDragState;
+
+// FUNCTION: 0x0094D360 GFxMovieRoot::ReturnValueHolder::PreAllocateBuffer
+
+
+// FUNCTION: 0x0094D3A0 GFxMovieRoot::StickyVarNode::StickyVarNode
+
 
 // FUNCTION: 0x0094D430
 SInt GFxMovieRoot::ParseLevelName(const char* s, const char** end, bool sensitive)
@@ -145,6 +177,17 @@ bool GFxMovieRoot::GetDirtyFlag(bool clear)
     if (clear)
         DirtyFlag = false;
     return dirty;
+}
+
+// FUNCTION: 0x0094E080
+GFxSprite* GFxMovieRoot::GetLevelMovie(SInt level) const
+{
+    for (UPInt i = 0; i < MovieLevels.size(); i++)
+    {
+        if (MovieLevels[i].Level == level)
+            return MovieLevels[i].pSprite;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0094E0C0
@@ -340,6 +383,68 @@ bool GFxMovieRoot::GotoLabeledFrame(const char* label, SInt offset)
     if (GetLog())
         GetLog()->LogScriptError("Error: MovieImpl::GotoLabeledFrame('%s') unknown label\n", label);
     return false;
+}
+
+// FUNCTION: 0x00950DB0
+void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext& context)
+{
+    GPtr<GFxASCharacter> focused = LastFocused;
+    if (focused && IsShowingRect && focused->IsFocusRectEnabled())
+    {
+        GRenderer::Matrix worldMat = focused->GetWorldMatrix();
+        GRectF localRect = focused->GetFocusRect();
+
+        if (localRect.IsNull())
+            return;
+
+        if (!VisibleFrameRect.Intersects(worldMat.EncloseTransform(localRect)))
+            if (!(context.GetRenderFlags() & GFxRenderConfig::RF_NoViewCull))
+                return;
+
+        GRenderer* renderer = context.GetRenderer();
+        GRectF worldRect = worldMat.EncloseTransform(localRect);
+
+        renderer->SetCxform(GRenderer::Cxform());
+        renderer->SetMatrix(GRenderer::Matrix());
+
+        static const UInt16 triIndices[24] = {
+            0, 1, 2,  2, 1, 3,  2, 4, 5,  5, 4, 6,
+            7, 3, 8,  8, 3, 9,  5, 9, 10, 10, 9, 11
+        };
+
+#define CLAMP_COORD(c) ((c > 32767) ? 32767.0f : ((c < -32768) ? -32768.0f : c))
+#define CLAMP_PT(p) GPointF(CLAMP_COORD(p.x), CLAMP_COORD(p.y))
+
+        GPointF corners[4];
+        corners[0] = CLAMP_PT(worldRect.TopLeft());
+        corners[1] = CLAMP_PT(worldRect.TopRight());
+        corners[2] = CLAMP_PT(worldRect.BottomRight());
+        corners[3] = CLAMP_PT(worldRect.BottomLeft());
+
+#undef CLAMP_PT
+#undef CLAMP_COORD
+
+        GRenderer::VertexXY16i verts[12];
+        verts[0].x  = (SInt16)corners[0].x;      verts[0].y  = (SInt16)corners[0].y;
+        verts[1].x  = (SInt16)corners[1].x;      verts[1].y  = (SInt16)corners[1].y;
+        verts[2].x  = (SInt16)corners[0].x;      verts[2].y  = (SInt16)corners[0].y + 40;
+        verts[3].x  = (SInt16)corners[1].x;      verts[3].y  = (SInt16)corners[1].y + 40;
+        verts[4].x  = (SInt16)corners[0].x + 40; verts[4].y  = (SInt16)corners[0].y + 40;
+        verts[5].x  = (SInt16)corners[3].x;      verts[5].y  = (SInt16)corners[3].y - 40;
+        verts[6].x  = (SInt16)corners[3].x + 40; verts[6].y  = (SInt16)corners[3].y - 40;
+        verts[7].x  = (SInt16)corners[1].x - 40; verts[7].y  = (SInt16)corners[1].y + 40;
+        verts[8].x  = (SInt16)corners[2].x - 40; verts[8].y  = (SInt16)corners[2].y - 40;
+        verts[9].x  = (SInt16)corners[2].x;      verts[9].y  = (SInt16)corners[2].y - 40;
+        verts[10].x = (SInt16)corners[3].x;      verts[10].y = (SInt16)corners[3].y;
+        verts[11].x = (SInt16)corners[2].x;      verts[11].y = (SInt16)corners[2].y;
+
+        renderer->SetVertexData(verts, 12, GRenderer::Vertex_XY16i);
+        renderer->FillStyleColor(GColor(255, 255, 0, 255));
+        renderer->SetIndexData(triIndices, 24, GRenderer::Index_16);
+        renderer->DrawIndexedTriList(0, 0, 24, 0, 8);
+        renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+        renderer->SetIndexData(0, 0, GRenderer::Index_None);
+    }
 }
 
 // FUNCTION: 0x00951750 std::garray<GFxMovieRoot::LevelInfo>::resize_impl
@@ -907,6 +1012,179 @@ void GFxMovieRoot::AddStickyVariable(const GASString& fullPath, const GASValue &
     }
 }
 
+void FUN_00913CB0(const GFxLogBase<GFxLog>*, const char*, ...);
+
+static GFxString GFx_MakeGfxUrl(const GFxString& url)
+{
+    GFxString res;
+    if (url.GetSize() > 4 && GFxString::CompareNoCase(url.ToCStr() + url.GetSize() - 4, ".swf") == 0)
+    {
+        res = url;
+        res.Resize(res.GetSize() - 4);
+        res += ".gfx";
+    }
+    return res;
+}
+
+// FUNCTION: 0x00958CE0
+void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates* pls, const GFxString& level0Path)
+{
+    GFxString urlStr(pentry->URL), urlStrGfx;
+    GPtr<GFxASCharacter> poldChar;
+    GFxASCharacter* pparent = 0;
+    GFxResourceId newCharId(GFxCharacterDef::CharId_EmptyMovieClip);
+
+    GFxLog* plog = pls->GetLog();
+    UInt loadFlags = pLevel0Def->GetLoadFlags();
+
+    GPtr<GFxMovieDefImpl> pdefImpl;
+    GPtr<GFxSprite> pnewChar;
+
+    bool stripped = false;
+
+    if (pentry->pCharacter)
+    {
+        if (!(poldChar = pentry->pCharacter->ResolveCharacter(this)))
+            return;
+        if ((pparent = poldChar->GetParent()) == 0)
+            return;
+        stripped = (poldChar->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
+        newCharId = poldChar->GetId();
+    }
+    else if (pentry->Level != -1)
+    {
+        if (GetLevelMovie(pentry->Level))
+            stripped = (GetLevelMovie(pentry->Level)->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
+        else if (GetLevelMovie(0))
+            stripped = (GetLevelMovie(0)->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
+
+        ReleaseLevelMovie(pentry->Level);
+        newCharId = GFxResourceId(GFxResourceId::InvalidId);
+    }
+    else
+    {
+        return;
+    }
+
+    UInt fileLength = 0;
+    if (stripped)
+        urlStrGfx = GFx_MakeGfxUrl(urlStr);
+
+    if (urlStr.GetLength())
+    {
+        bool bilinear = false;
+        bool isImage = false;
+        if (urlStr[0] == 'i' || urlStr[0] == 'I')
+        {
+            GFxString lurl = urlStr.ToLower();
+            if (lurl.Substring(0, 6) == "img://")
+            {
+                bilinear = true;
+                isImage = true;
+            }
+            else if (lurl.Substring(0, 8) == "imgps://")
+            {
+                isImage = true;
+            }
+        }
+
+        if (isImage)
+        {
+            GPtr<GFxImageLoader> pimageLoader = pSharedState->GetImageLoader();
+            GPtr<GFxImageResource> pimageRes = *GFxLoaderImpl::LoadMovieImage(urlStr.ToCStr(), pimageLoader, plog);
+            if (pimageRes)
+                pdefImpl = *CreateImageMovieDef(pimageRes, bilinear, urlStr.ToCStr(), pls);
+            else if (plog)
+                FUN_00913CB0(plog, "LoadMovieImageCallback failed to load image \"%s\"\n", urlStr.ToCStr());
+        }
+        else
+        {
+            UInt lf = loadFlags | GFxLoader::LoadImageFiles | GFxLoader::LoadWaitCompletion;
+            if (pentry->QueitOpen)
+                lf |= GFxLoader::LoadQuietOpen;
+
+            if (urlStrGfx.GetLength() > 0)
+            {
+                GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie, urlStrGfx, level0Path);
+                pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
+            }
+            if (!pdefImpl)
+            {
+                GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie, urlStr, level0Path);
+                pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
+            }
+            if (pdefImpl)
+                fileLength = pdefImpl->GetFileBytes();
+            else if (plog && !pentry->QueitOpen)
+                FUN_00913CB0(plog, "Error loading URL \"%s\"\n", urlStr.ToCStr());
+        }
+
+        if (pdefImpl)
+            pnewChar = *new GFxSprite(pdefImpl->GetDataDef(), pdefImpl, this, pparent, newCharId, true);
+    }
+
+    bool loadSuccess = (pnewChar.GetPtr() != 0);
+
+    if (pentry->Level == -1)
+    {
+        if (!pnewChar)
+        {
+            GFxCharacterCreateInfo ccinfo = pparent->GetResourceMovieDef()->GetCharacterCreateInfo(GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip));
+            pnewChar = *static_cast<GFxSprite*>(ccinfo.pCharDef->CreateCharacterInstance(pparent, newCharId, ccinfo.pBindDefImpl));
+        }
+        if (pnewChar)
+        {
+            pnewChar->SetCreateFrame(poldChar->GetCreateFrame());
+            pnewChar->SetDepth(poldChar->GetDepth());
+            if (!poldChar->HasInstanceBasedName())
+                pnewChar->SetName(poldChar->GetName());
+            pparent->ReplaceChildCharacter(poldChar, pnewChar);
+            ResolveStickyVariables(pnewChar);
+        }
+    }
+    else
+    {
+        if (pnewChar)
+        {
+            pnewChar->SetLevel(pentry->Level);
+            SetLevelMovie(pentry->Level, pnewChar);
+            LevelClipsChanged = false;
+            ResolveStickyVariables(pnewChar);
+        }
+        if (!pLevel0Movie && plog)
+        {
+            FUN_00913CB0(plog, "_level0 unloaded - no further playback possible\n");
+            return;
+        }
+    }
+
+    GASEnvironment* penv = pLevel0Movie->GetASEnvironment();
+    GASMovieClipLoader* pmcl = static_cast<GASMovieClipLoader*>(pentry->MovieClipLoaderHolder.ToObject(penv));
+    if (loadSuccess)
+    {
+        if (pmcl)
+        {
+            pmcl->NotifyOnLoadStart(penv, pnewChar);
+            pmcl->NotifyOnLoadProgress(penv, pnewChar, fileLength, fileLength);
+            pmcl->NotifyOnLoadComplete(penv, pnewChar, 0);
+        }
+        pnewChar->ExecuteFrame0Events();
+        DoActions();
+        if (pmcl)
+            pmcl->NotifyOnLoadInit(penv, pnewChar);
+    }
+    else
+    {
+        if (pmcl)
+        {
+            if (urlStr.GetLength())
+                pmcl->NotifyOnLoadError(penv, pnewChar, "URLNotFound", 0);
+            else
+                pmcl->NotifyOnLoadError(penv, pnewChar, "Unknown error", 0);
+        }
+    }
+}
+
 // FUNCTION: 0x0095A3B0
 bool GFxMovieRoot::SetVariable(const char* name, const GFxValue& input, SetVarType mode)
 {
@@ -1104,6 +1382,22 @@ void Emit_GFxMovieRoot_SetUserData(GFxMovieRoot* self, void* data) { return self
 // FUNCTION: 0x0095B090 GFxMovieRoot::ClearNoInvisibleAdvanceFlag
 
 // FUNCTION: 0x0095B0A0 GFxMovieRoot::IsNoInvisibleAdvanceFlagSet
+
+// FUNCTION: 0x0095B0C0 GFxMovieRoot::GetSharedImpl
+#pragma inline_depth(0)
+GFxSharedState* EmitMovieRootGetSharedImpl(const GFxMovieRoot& root)
+{
+    return root.GFxMovieRoot::GetSharedImpl();
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x0095B0E0 GFxMovieRoot::GetVisibleFrameRect
+#pragma inline_depth(0)
+GRectF EmitMovieRootGetVisibleFrameRect(const GFxMovieRoot& root)
+{
+    return root.GFxMovieRoot::GetVisibleFrameRect();
+}
+#pragma inline_depth()
 
 // FUNCTION: 0x0095B140 GFxMovieRoot::GetSafeRect
 

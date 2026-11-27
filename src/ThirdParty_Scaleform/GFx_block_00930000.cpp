@@ -202,13 +202,3 @@ bool FUN_00930D20(PathRef* ref)
     ref->data->flags |= 0x6000000;
     return false;
 }
-
-// From src/ThirdParty_Scaleform/0x00930E00_FUN_00930E00.cpp
-// FUNCTION: 0x00930E00
-unsigned __fastcall FUN_00930E00(unsigned *p) {
- unsigned v = *p;
- if (v <= 0x40000) v = (unsigned char)bitindex(v);
- else { v -= 0x80000; for (unsigned i = 0; i < 20; ++i) ++v; }
- if (v - 1 <= 28) return DAT_00C18308[v];
- return 0x25;
-}

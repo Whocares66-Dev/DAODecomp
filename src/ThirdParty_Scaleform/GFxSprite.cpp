@@ -618,37 +618,6 @@ void GFxSprite::OnEventUnload()
     GFxASCharacter::OnEventUnload();
 }
 
-bool GFxSprite::OnKeyEvent(const GFxEventId& idArg, int* keyMaskArg)
-{
-    bool rvVar = false;
-    if (idArg.Id == GFxEventId::Event_KeyDown)
-    {
-
-        OnEvent(idArg);
-
-        GASSERT(keyMaskArg != 0);
-
-        if (!((*keyMaskArg) & GFxCharacter::KeyMask_KeyPress))
-        {
-            int kcVar = idArg.ConvertToButtonKeyCode();
-            if (kcVar && (rvVar = OnEvent(GFxEventId(GFxEventId::Event_KeyPress, short(kcVar), 0)))!=0)
-            {
-                *keyMaskArg |= GFxCharacter::KeyMask_KeyPress;
-            }
-        }
-
-        if (GetMovieRoot()->IsKeyboardFocused(this) && (idArg.KeyCode == GFxKey::Return || idArg.KeyCode == GFxKey::Space))
-        {
-
-            OnEvent (GFxEventId::Event_Press);
-            OnEvent (GFxEventId::Event_Release);
-        }
-        return rvVar;
-    }
-    else
-    return OnEvent(idArg);
-}
-
 bool GFxSprite::OnEvent(const GFxEventId& idArg)
 {
 
@@ -2124,6 +2093,47 @@ void GFxSprite::CallFrameActions(UInt frameNumberArg)
 
     pRoot->DoActionsForSession(aqCurSessionVar);
 
+}
+
+// FUNCTION: 0x00967B70
+bool GFxSprite::OnKeyEvent(const GFxEventId& idArg, int* keyMaskArg)
+{
+    bool rvVar = false;
+    if (idArg.Id == GFxEventId::Event_KeyDown)
+    {
+
+        OnEvent(idArg);
+
+        GASSERT(keyMaskArg != 0);
+
+        if (!((*keyMaskArg) & GFxCharacter::KeyMask_KeyPress))
+        {
+            int kcVar = idArg.ConvertToButtonKeyCode();
+            if (kcVar)
+            {
+                GFxEventId keyPress;
+                keyPress.KeyCode = short(kcVar);
+                keyPress.Id = GFxEventId::Event_KeyPress;
+                keyPress.WcharCode = 0;
+                keyPress.AsciiCode = 0;
+                keyPress.MouseIndex = 0;
+                keyPress.RollOverCnt = 0;
+                keyPress.SpecialKeysState.Reset();
+                if ((rvVar = OnEvent(keyPress)) != 0)
+                    *keyMaskArg |= GFxCharacter::KeyMask_KeyPress;
+            }
+        }
+
+        if (GetMovieRoot()->IsKeyboardFocused(this) && (idArg.KeyCode == GFxKey::Return || idArg.KeyCode == GFxKey::Space))
+        {
+
+            OnEvent (GFxEventId::Event_Press);
+            OnEvent (GFxEventId::Event_Release);
+        }
+        return rvVar;
+    }
+    else
+    return OnEvent(idArg);
 }
 
 // FUNCTION: 0x00967F10

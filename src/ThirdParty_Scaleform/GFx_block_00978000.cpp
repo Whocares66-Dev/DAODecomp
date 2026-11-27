@@ -88,18 +88,6 @@ public:
     void FUN_00979F00(const Value12& value);
 };
 
-// From src/ThirdParty_Scaleform/0x00979100_ResampleImage.cpp
-// FUNCTION: 0x00979100
-void __stdcall ResampleImage(int a1,int a2,int a3,int a4,int a5,int a6,int a7,int a8,int mode)
-{
-    switch (mode) {
-    case 0: FUN_009E15D0(a1,a2,a3,a4,a5,a6,a7,a8,0); break;
-    case 1: FUN_009E15D0(a1,a2,a3,a4,a5,a6,a7,a8,1); break;
-    case 2: FUN_009E15D0(a1,a2,a3,a4,a5,a6,a7,a8,2); break;
-    case 3: FUN_009E15D0(a1,a2,a3,a4,a5,a6,a7,a8,3); break;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009793E0_FUN_009793E0.cpp
 // FUNCTION: 0x009793E0
 void __fastcall FUN_009793E0(char* self, int, char* volatile rows, int* arg) {

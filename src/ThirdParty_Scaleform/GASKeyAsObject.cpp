@@ -73,3 +73,43 @@ void GASKeyAsObject::NotifyListeners(GASStringContext* scArg, int codeArg, UByte
         }
     }
 }
+
+// FUNCTION: 0x0093A060
+GASObject* GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot* rootArg)
+{
+
+    GPtr<GFxKeyboardState> keyboardVar = rootArg->pKeyboardState;
+    GASKeyAsObject* keyObjVar = new GASKeyAsObject (keyboardVar);
+
+#define KEY_CONST(kname, key) keyObjVar->SetConstMemberRaw(scArg, #kname, GFxKey::key)
+    KEY_CONST(BACKSPACE, Backspace);
+    KEY_CONST(CAPSLOCK, CapsLock);
+    KEY_CONST(CONTROL, Control);
+    KEY_CONST(DELETEKEY, Delete);
+    KEY_CONST(DOWN, Down);
+    KEY_CONST(END, End);
+    KEY_CONST(ENTER, Return);
+    KEY_CONST(ESCAPE, Escape);
+    KEY_CONST(HOME, Home);
+    KEY_CONST(INSERT, Insert);
+    KEY_CONST(LEFT, Left);
+    KEY_CONST(PGDN, PageDown);
+    KEY_CONST(PGUP, PageUp);
+    KEY_CONST(RIGHT, Right);
+    KEY_CONST(SHIFT, Shift);
+    KEY_CONST(SPACE, Space);
+    KEY_CONST(TAB, Tab);
+    KEY_CONST(UP, Up);
+#undef KEY_CONST
+
+    keyObjVar->SetConstMemberRaw(scArg, "addListener", &GASKeyAsObject::KeyAddListener);
+    keyObjVar->SetConstMemberRaw(scArg, "getAscii", &GASKeyAsObject::KeyGetAscii);
+    keyObjVar->SetConstMemberRaw(scArg, "getCode", &GASKeyAsObject::KeyGetCode);
+    keyObjVar->SetConstMemberRaw(scArg, "isDown", &GASKeyAsObject::KeyIsDown);
+    keyObjVar->SetConstMemberRaw(scArg, "isToggled", &GASKeyAsObject::KeyIsToggled);
+    keyObjVar->SetConstMemberRaw(scArg, "removeListener", &GASKeyAsObject::KeyRemoveListener);
+
+    keyboardVar->AddListener (keyObjVar->GetDelegateListener());
+
+    return keyObjVar;
+}

@@ -2,7 +2,7 @@
 // sizeof 0xE8 (structs.csv / matched files), 0 virtual slots own, 1 overrides.
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include <string>
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 class ArmyInfo : public SmartData::SmartObject {
@@ -27,7 +27,7 @@ public:
     int eventType;  // +0xC0
     unsigned int eventSource;  // +0xC4
     unsigned int eventTarget;  // +0xC8
-    std::wstring eventString;  // +0xCC
+    ECBase::ECString eventString;  // +0xCC
 };
 typedef char ArmyInfo_off_actionSet[offsetof(ArmyInfo, actionSet) == 0x58 ? 1 : -1];
 typedef char ArmyInfo_off_armyId[offsetof(ArmyInfo, armyId) == 0x5C ? 1 : -1];

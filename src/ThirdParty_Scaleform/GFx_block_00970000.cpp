@@ -188,16 +188,6 @@ GASButtonObject* GASButtonCtorFunction::vfunction13(int arg)
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009703B0_FUN_009703B0.cpp
-// FUNCTION: 0x009703B0
-bool GFxButtonCharacter::FUN_009703B0(int, int) {
- char* state = vfunction17();
- if (state[0xab4] && state[0xae6] != 1) {
- Event e; e.unk4=0; e.unk8=0; e.unkA=0; e.unkC=0; e.unkD=0; e.type=0x4000; e.unkB=-1; vfunction56(&e);
- }
- return true;
-}
-
 // From src/ThirdParty_Scaleform/0x00970900_FUN_00970900.cpp
 // FUNCTION: 0x00970900
 void GFxUnknown::FUN_00970900(int mode2) {

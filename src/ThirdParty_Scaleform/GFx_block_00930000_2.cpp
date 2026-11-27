@@ -167,15 +167,6 @@ FUN_00933370_State* __fastcall FUN_00933370(FUN_00933370_State* self, int, FUN_0
     return self;
 }
 
-// From src/ThirdParty_Scaleform/0x00933BE0_FUN_00933BE0.cpp
-// FUNCTION: 0x00933BE0
-void FUN_0090CDB0(Stub* object, int value, int extra)
-{
-    Stub* target = object->GetDword_0x4();
-    if (target)
-        target->invoke(34, value, &extra);
-}
-
 // From src/ThirdParty_Scaleform/0x00933C10_FUN_00933C10.cpp
 // FUNCTION: 0x00933C10
 void FUN_00933C10(Args* arg, int value, ...) {

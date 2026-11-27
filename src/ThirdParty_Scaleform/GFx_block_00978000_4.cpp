@@ -188,27 +188,6 @@ void GFxSprite::FUN_0097B3D0(RCPtr* out) {
  }
 }
 
-// From src/ThirdParty_Scaleform/0x0097B4A0_FUN_0097B4A0.cpp
-// FUNCTION: 0x0097B4A0
-void FUN_0097B4A0(char* param_1)
-{
-    unsigned char* pbVar1;
-    char* iVar2;
-    int edi;
-
-    iVar2 = (char*)FUN_0099AD70(*(Interface**)(param_1 + 8));
-    if (iVar2 == 0) {
-        iVar2 = *(char**)(*(char**)(param_1 + 0x18) + 0x74);
-    }
-    pbVar1 = *(unsigned char**)(param_1 + 4);
-    edi = *(int*)(iVar2 + 0x18);
-    if (*pbVar1 >= 5) {
-        FUN_00983360(pbVar1);
-    }
-    *(int*)(pbVar1 + 4) = edi - 0x4000;
-    *pbVar1 = 4;
-}
-
 // From src/ThirdParty_Scaleform/0x0097B4E0_FUN_0097B4E0.cpp
 // FUNCTION: 0x0097B4E0
 void FUN_0097B4E0(float* m, float x, float y, float angle)

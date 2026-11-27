@@ -31,4 +31,10 @@ public:
     bool unk38;        // +0x38 for <NxMat34> (the byte after value; the constructor 0x0082BEE0 clears it): meaning not proven
     bool muteErrors;   // +0x39 for <NxMat34>, the byte after unk38; the library names MuteErrors/UnmuteErrors at 0x00838A20/0x00838A40 (read as the writers of this byte)
 };
+
+template<class T>
+inline PhysicsNxActorVariableSet<T>::PhysicsNxActorVariableSet()
+    : nxActor(0), unk38(false), muteErrors(false)
+{
+}
 }

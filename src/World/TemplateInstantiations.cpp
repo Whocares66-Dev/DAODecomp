@@ -1,3 +1,8 @@
+#include "Map.h"
+#include <string>
+
+template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
+
 
 namespace stdext
 {
@@ -160,3 +165,7 @@ void CCArea::RemoveFromMobileObjectList(unsigned int id)
 {
     mobileObjectIds.VectorRemoveValue<void*>(&id);
 }
+
+// From src/World/0x00686080_Map_Map.cpp
+// FUNCTION: 0x00686080 Map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>>,float>::Map
+template Map<std::wstring, float>::Map(float);

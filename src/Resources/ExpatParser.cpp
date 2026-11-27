@@ -25,6 +25,15 @@ bool XMLParser2::ExpatParser::Parse(void* buffer, int length) {
     return false;
 }
 
+// FUNCTION: 0x00851830
+void XMLParser2::ExpatParser::CharacterData(const wchar_t* text, int len) {
+    XMLParser3000::XMLNodeBuilder* builder =
+        reinterpret_cast<XMLParser3000::XMLNodeBuilder*>(builderStack.Back());
+    if (builder) {
+        builder->AppendText(const_cast<wchar_t*>(text), len);
+    }
+}
+
 // FUNCTION: 0x00851850
 void XMLParser2::ExpatParser::EndElement(const wchar_t* name)
 {

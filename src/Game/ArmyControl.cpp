@@ -175,6 +175,38 @@ void ArmyControl::RegisterMessageHandlers()
     self->RegisterHandler_UsePlotActionMessage();
 }
 
+// FUNCTION: 0x006FD020
+unsigned int ArmyControl::ForScript_GetPlotActionState(unsigned int id)
+{
+    unsigned int result = 0;
+    ArmyInfo* info = FindArmyInfoById(id);
+    if (info != 0) {
+        result = info->state.Get();
+    }
+    return result;
+}
+
+// FUNCTION: 0x006FD050
+void ArmyControl::ForScript_SetPlotActionCount(unsigned int id, unsigned int count)
+{
+    ArmyInfo* info = FindArmyInfoById(id);
+    if (info) {
+        *info->health.GetValueAddress() = count;
+        info->health.NotifyObservers();
+    }
+}
+
+// FUNCTION: 0x006FD080
+int ArmyControl::ForScript_GetPlotActionCount(unsigned int id)
+{
+    int result = 0;
+    ArmyInfo* info = FindArmyInfoById(id);
+    if (info != 0) {
+        result = info->health.Get();
+    }
+    return result;
+}
+
 // FUNCTION: 0x006FD150
 void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
 {

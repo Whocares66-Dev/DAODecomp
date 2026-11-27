@@ -108,31 +108,6 @@ unsigned char GFxConstShapeNoStyles::FUN_00948B90(GFxConstShapeNoStyles* other) 
  return FUN_00947B00(other);
 }
 
-// From src/ThirdParty_Scaleform/0x009495E0_FUN_009495E0.cpp
-// FUNCTION: 0x009495E0
-int GFx_ReadLineStyles(GFxArrayData* array, GFxLoadProcess* load, int tag) {
-    unsigned count = load->ReadU8();
-    char* log = (char*)static_cast<GFxLogBase<GFxLoadProcess>*>(load);
-    FUN_009105E0(log, "  GFx_ReadLineStyles: count = %d\n", count);
-    if (count == 255) {
-        count = load->ReadU16();
-        FUN_009105E0(log, "  GFx_ReadLineStyles: count2 = %d\n", count);
-    }
-
-    int pos = load->GetStream()->Tell();
-    if (array) {
-        unsigned old = array->size;
-        array->FUN_00947970(old + count);
-        for (unsigned i = 0; i < count; ++i) {
-            load->AlignStream();
-            ((GFxArrayData* volatile&)array)->data[old + i].Read(load, (GFxTagType)(int volatile&)tag);
-        }
-    } else if (count > 0) {
-        FUN_00910580(log, "Error: GFx_ReadLineStyles, trying to read %d linestyles into no-style shape\n", count);
-    }
-    return pos;
-}
-
 // From src/ThirdParty_Scaleform/0x0094A5E0_FUN_0094A5E0.cpp
 // FUNCTION: 0x0094A5E0
 void FUN_0094A5E0_Type::FUN_0094A5E0(ScaleformValue* v, float f)

@@ -1,5 +1,14 @@
 #include "Physics/PhysicsContactReport.h"
 #include <vector>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
+
+namespace Physics {
+void* __cdecl GetActorOwner(NxActor* actor);  // 0x0081C4C0
+float* __cdecl ToNxVec3(float* dst, const float* src);  // 0x00837A40
+}
 
 // From src/Physics/0x0083A0D0_Physics_PhysicsContactReport_PhysicsContactReport.cpp
 // FUNCTION: 0x0083A0D0
@@ -9,4 +18,37 @@ Physics::PhysicsContactReport::~PhysicsContactReport() {
 // From src/Physics/0x0083A110_Physics_PhysicsContactReport_PhysicsContactReport.cpp
 // FUNCTION: 0x0083A110
 Physics::PhysicsContactReport::PhysicsContactReport() {
+}
+
+// folded into Stub::ReturnTrue_8 0x00821560
+bool Physics::PhysicsContactReport::AcceptContactPair(NxContactPair& pair, NxU32 events)
+{
+    return true;
+}
+
+// FUNCTION: 0x0083A170
+void Physics::PhysicsContactReport::onContactNotify(NxContactPair& pair, NxU32 events)
+{
+    if (!AcceptContactPair(pair, events)) return;
+    NxContactStreamIterator it(pair.stream);
+    while (it.goNextPair()) {
+        while (it.goNextPatch()) {
+            Contact rec;
+            float normal[3];
+            const float* n = ToNxVec3(normal, &it.getPatchNormal().x);
+            rec.normalX = n[0];
+            rec.normalY = n[1];
+            rec.normalZ = n[2];
+            while (it.goNextPoint()) {
+                rec.ownerA = GetActorOwner(pair.actors[0]);
+                rec.ownerB = GetActorOwner(pair.actors[1]);
+                float point[3];
+                const float* p = ToNxVec3(point, &it.getPoint().x);
+                rec.pointX = p[0];
+                rec.pointY = p[1];
+                rec.pointZ = p[2];
+                contacts.push_back(rec);
+            }
+        }
+    }
 }

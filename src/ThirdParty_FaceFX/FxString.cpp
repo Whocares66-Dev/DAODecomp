@@ -1,3 +1,4 @@
+#include <new>
 #include "OC3Ent/Face/FxString.h"
 
 // From src/ThirdParty_FaceFX/0x0084C8D0_OC3Ent_Face_FxString_FxString.cpp
@@ -51,8 +52,9 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide() {
 }
 
 // FUNCTION: 0x00A08C90
-OC3Ent::Face::FxString& OC3Ent::Face::FxString::FUN_00A08C90(const FxString& src) {
-    unsigned int n = src.buf.length;
+template<>
+OC3Ent::Face::FxArrayBase<char>::FxArrayBase(const FxArrayBase& src) {
+    unsigned int n = src.length;
     char* p;
     if (n == 0) p = 0;
     else {
@@ -60,14 +62,27 @@ OC3Ent::Face::FxString& OC3Ent::Face::FxString::FUN_00A08C90(const FxString& src
         if (n == 0) p = 0;
         else p = (char*)OC3Ent::Face::FxAlloc(n);
     }
-    buf.data = p;
-    buf.size = n;
-    buf.length = 0;
-    memcpy(buf.data, src.buf.data, src.buf.length);
-    buf.length = src.buf.length;
-    if (buf.length)
-        buf.data[buf.length] = 0;
-    return *this;
+    data = p;
+    size = n;
+    length = 0;
+    memcpy(data, src.data, src.length);
+    length = src.length;
+    if (length)
+        data[length] = 0;
+}
+
+// FUNCTION: 0x00A08CF0
+OC3Ent::Face::FxString* OC3Ent::Face::FxString::FUN_00A08CF0(const FxString& source)
+{
+    FxArrayBase<char> pending(source.buf);
+    char* oldData = static_cast<char* volatile&>(buf.data);
+    buf.data = pending.data;
+    unsigned oldSize = buf.size;
+    buf.size = pending.size;
+    buf.length = pending.length;
+    pending.data = oldData;
+    pending.size = oldSize;
+    return this;
 }
 
 // Keep comparisons out of line as in the FaceFX library.
@@ -121,4 +136,11 @@ bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text)
         return memcmp(value.buf.data, text, count) == 0;
     }
     return false;
+}
+
+// FUNCTION: 0x00A13300
+void ConstructAtFxString(OC3Ent::Face::FxString* storage, const OC3Ent::Face::FxString& source)
+{
+    using OC3Ent::Face::FxString;
+    new (storage) FxString(source, FxString::CopyBuffer());
 }

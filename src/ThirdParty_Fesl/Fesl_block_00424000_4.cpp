@@ -124,61 +124,6 @@ void __fastcall FUN_00425580(unsigned char* self)
     *(int*)self = (int)&DAT_00AE1BA4;
 }
 
-// From src/ThirdParty_Fesl/0x004255D0_FUN_004255D0.cpp
-// FUNCTION: 0x004255D0
-void FeslBufferOwner::Set(const char* source, int a, int b)
-{
-    if (text[0] == 0) {
-        if (source == 0) text[0] = 0;
-        else strncpy(text, source, 0x80);
-    }
-    if ((unk88 | unk8C) == 0) { unk88 = a; unk8C = b; }
-}
-
-// From src/ThirdParty_Fesl/0x004258F0_FUN_004258F0.cpp
-// FUNCTION: 0x004258F0
-FUN_004258F0::FUN_004258F0(int param_1) {
-    unsigned* p = (unsigned*)((param_1 + 3) & 0xfffffffc);
-    first = p;
-    while (p < (unsigned*)(param_1 + 0x364)) {
-        *p = (unsigned)(p + 7);
-        p += 7;
-    }
-    *p = 0;
-    buffer = (unsigned*)param_1;
-    end = (unsigned*)(param_1 + 0x380);
-    capacity = 0x1c;
-}
-
-// From src/ThirdParty_Fesl/0x00425AB0_FUN_00425AB0.cpp
-// FUNCTION: 0x00425AB0
-char** __fastcall FUN_00425AB0(char** self, void*, const char* first, const char* last) {
- if (first != last) {
-  size_t count = last - first;
-  size_t length = self[1] - self[0];
-  size_t capacity = self[2] - self[0] - 1;
-  if (length + count > capacity) {
-   size_t needed = length + count;
-   size_t grown = capacity > 8 ? capacity * 2 : 8;
-   size_t n = maxval(grown, needed) + 1;
-   char* dst = (char*)((Allocate)FUN_00421550)(self, n);
-   char* end = copyRange(self[0],self[1],dst);
-   end = copyRange(first,last,end);
-   *end = 0;
-   FUN_00425940(self);
-   self[0] = dst;
-   self[2] = dst + n;
-   self[1] = end;
-  } else {
-   copyRange(first+1,last,self[1]+1);
-   self[1][count] = 0;
-   *self[1] = *first;
-   self[1] += count;
-  }
- }
- return self;
-}
-
 // From src/ThirdParty_Fesl/0x00425BC0_FUN_00425BC0.cpp
 // FUNCTION: 0x00425BC0
 FeslRecord** FUN_00425BC0(FeslRecord** out, FeslRecord* first, FeslRecord* last, FeslRecord* dest)
@@ -193,44 +138,4 @@ FeslRecord** FUN_00425BC0(FeslRecord** out, FeslRecord* first, FeslRecord* last,
         *out = dest;
     }
     return out;
-}
-
-// From src/ThirdParty_Fesl/0x00425C00_FUN_00425C00.cpp
-// FUNCTION: 0x00425C00
-void* FUN_00425C00(void)
-{
-    if ((DAT_00c1da1c & 1) == 0) {
-        DAT_00c1da1c = DAT_00c1da1c | 1;
-        DAT_00c1da18 = DAT_00ae16d4;
-        atexit(FUN_00ad5350);
-    }
-    return DAT_00bf1dec;
-}
-
-// From src/ThirdParty_Fesl/0x00425DA0_FUN_00425DA0.cpp
-// FUNCTION: 0x00425DA0
-void FUN_00425DA0_Class::FUN_00425DA0(void* param, int index, void* data)
-{
-    FUN_00422500(param, index, data, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00425DC0_FUN_00425DC0.cpp
-// FUNCTION: 0x00425DC0
-void Graphics::MaterialParameterBlock::WriteFloatParameter(void* param, void* src)
-{
-    WriteParameter(param, src, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00425DE0_FUN_00425DE0.cpp
-// FUNCTION: 0x00425DE0
-int FeslThing::FUN_00425DE0(const char* field, int fallback)
-{
-    int buffer[32];
-    const char* suffix = unk8;
-    const char* prefix = unk28;
-    _snprintf((char*)buffer, 0x80, DAT_00AE1A84, &unk28, field, &unk8);
-    TagObject* object = unk48;
-    int value = object->Find(buffer);
-    if (value) return DirtySDK::TagFieldGetNumber(value, fallback);
-    return fallback;
 }

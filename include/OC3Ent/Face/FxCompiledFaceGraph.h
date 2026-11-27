@@ -88,6 +88,15 @@ __forceinline FxArray<FxChannelNodeState>::~FxArray()
 
 typedef char FxChannelNodeState_size[sizeof(FxChannelNodeState) == 0x30 ? 1 : -1];
 
+int FUN_00A0B7E0(unsigned int mode);  // 0x00A0B7E0
+
+// One entry in the compiled-node type table at 0x00B57BF0.
+struct FxCompiledNodeType {
+    int type;
+    const char* name;
+    int unk8;
+};
+
 struct FxChannelBank {
     FxChannelNodeState* entries;// +0x00
     unsigned int capacity;      // +0x04

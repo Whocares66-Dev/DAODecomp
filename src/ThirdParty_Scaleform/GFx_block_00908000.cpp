@@ -132,24 +132,6 @@ void FUN_0090A640(void** context)
     longjmp(**(jmp_buf**)(p + 0x14c), 1);
 }
 
-// From src/ThirdParty_Scaleform/0x0090A6B0_FUN_0090A6B0.cpp
-// FUNCTION: 0x0090A6B0
-int GJPEGInputImpl_jpeglib::FUN_0090A6B0() {
-    if (!unk309) {
-        if (setjmp(*unk304)) {
-            jpeg_destroy(&jpeg);
-            unk308 = 0;
-            unk309 = 1;
-            return 0;
-        }
-        if (jpeg.unk14 != 0xca) jpeg_read_header(&jpeg, 1);
-        jpeg_start_decompress(&jpeg);
-        unk308 = 1;
-        return 1;
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0090A760_fill_input_buffer.cpp
 // FUNCTION: 0x0090A760
 bool fill_input_buffer(Decompress* c) {

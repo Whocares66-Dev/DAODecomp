@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DirtySDK/ProtoAries.h"
+#include "Fesl/FeslUnknown_0041CD10.h"
 
 namespace Fesl {
 // 0x00426A80 and 0x00426B80 call this listener at slots 1 through 4.
@@ -23,6 +24,8 @@ struct FeslAriesPacket {
     unsigned subtype;
     const char* payload;
     int size;
+    char unk10;
+    FeslUnknown_0041CD10 fields;
 };
 
 // The ProtoAries transport. Factory 0x00426D60 allocates 0x1C bytes,

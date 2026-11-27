@@ -31,10 +31,6 @@ struct FUN_009C2C90_Class {
 };
 // Passes a source value and its retrieved reference to the target.
 
-// From src/ThirdParty_Scaleform/0x009C0BF0_FUN_009C0BF0.cpp
-// FUNCTION: 0x009C0BF0
-const wchar_t* __stdcall FUN_009C0BF0(int ignored) { return DAT_00B51770; }
-
 // From src/ThirdParty_Scaleform/0x009C2C90_FUN_009C2C90.cpp
 // FUNCTION: 0x009C2C90
 void FUN_009C2C90_Class::FUN_009C2C90(Source* source) {

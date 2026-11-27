@@ -132,10 +132,6 @@ template<> void FxArray<Property>::append(const Property& value) {
 
 }}
 
-// From src/ThirdParty_FaceFX/0x00A16800_FUN_00A16800.cpp
-// FUNCTION: 0x00A16800
-FUN_00A16800_Class::FUN_00A16800_Class(int count) : data(count == 0 ? 0 : OC3Ent::Face::FxAlloc(count * 20)), count(count), unk8(0) {}
-
 // From src/ThirdParty_FaceFX/0x00A16840_FUN_00A16840.cpp
 // FUNCTION: 0x00A16840
 void FUN_00A16840_Construct(void* p) { new (p) FUN_00A1C570; }

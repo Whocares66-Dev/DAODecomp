@@ -301,6 +301,23 @@ bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
     return true;
 }
 
+static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block*& selected, Gff4::Block* child)
+{
+    selected = child;
+    return Gff4::TypeWord(4);
+}
+
+// FUNCTION: 0x004DB2A0
+unsigned int Gff4::BlockRef::GetListCount()
+{
+    Block* child = 0;
+    if (block->FindChild(unk4, &child)) {
+        Block* selected = child;
+        return selected->ReadUint32Checked(0, SelectListCountType(selected, child));
+    }
+    return 0;
+}
+
 // FUNCTION: 0x004DB2E0
 void* Gff4::BlockRef::GetStructListElement(void* out, unsigned int index)
 {

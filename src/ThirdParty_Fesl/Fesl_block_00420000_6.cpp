@@ -142,22 +142,6 @@ FeslDateTime::FeslDateTime() {
     unk20 = 0;
 }
 
-// From src/ThirdParty_Fesl/0x00422500_FUN_00422500.cpp
-// FUNCTION: 0x00422500
-bool FeslTagReader::FUN_00422500(const char* key, char* out, int size, bool raw)
-{
-    int buf[32];
-    if (!raw)
-        _snprintf((char*)buf, 128, "%s%s%s", prefix, key, suffix);
-    int f = owner->FUN_0041FC40(raw ? key : (const char*)buf);
-    if (f != 0) {
-        DirtySDK::TagFieldGetString(f, out, size, "");
-        return true;
-    }
-    *out = 0;
-    return false;
-}
-
 // From src/ThirdParty_Fesl/0x00422640_FUN_00422640.cpp
 // FUNCTION: 0x00422640
 void __fastcall FUN_00422640(char* self, int, int value)

@@ -137,56 +137,7 @@ void Buffer::FUN_0092D880(const Pair& value) {
 // FUNCTION: 0x0092E1E0
 void* Holder::Set(void* p) { if(value != p) { if(value && active) { active = 0; FUN_00928AD0(value); } value = p; } int nonnull = p != 0; __assume(nonnull < 2); active = reinterpret_cast<bool&>(nonnull); return this; }
 
-// From src/ThirdParty_Scaleform/0x0092F920_FUN_0092F920.cpp
-// FUNCTION: 0x0092F920
-bool StrHolder::FUN_0092F920(StrRef* const* other) const
-{
-    return strcmp(ref->text, (*other)->text) < 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0092F970_FUN_0092F970.cpp
-// FUNCTION: 0x0092F970
-bool FUN_0092F970_Type::FUN_0092F970(const StringRef* other) const {
-    return strcmp(ref->text, other->node->text) > 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0092F9F0_FUN_0092F9F0.cpp
 // FUNCTION: 0x0092F9F0
 char __fastcall FUN_0092F9F0(const char* self, void*, const char* other) { char a=*self; char b=*other; if (a != b) return helper(a,b); return true; }
 
-// From src/ThirdParty_Scaleform/0x0092FA20_FUN_0092FA20.cpp
-// FUNCTION: 0x0092FA20
-int GFxTagByte::IsTag8Or11() const {
-    if (tag != 8 && tag != 11) {
-        return 0;
-    }
-    return 1;
-}
-
-// From src/ThirdParty_Scaleform/0x0092FA40_FUN_0092FA40.cpp
-// FUNCTION: 0x0092FA40
-int __fastcall FUN_0092FA40(const unsigned char* value) {
-    if (*value != 3 && *value != 4) return 0;
-    return 1;
-}
-
-// From src/ThirdParty_Scaleform/0x0092FA60_FUN_0092FA60.cpp
-// FUNCTION: 0x0092FA60
-void Thing::FUN_0092FA60(void* a, Thing* b) {
-    double result = FUN_00983A20(a) - b->FUN_00983A20(a);
-    if (state >= 5) FUN_00983360();
-    value = result;
-    state = 3;
-}
-
-// From src/ThirdParty_Scaleform/0x0092FAB0_FUN_0092FAB0.cpp
-// FUNCTION: 0x0092FAB0
-void FUN_0092FAB0_Type::FUN_0092FAB0(int* arg, FUN_0092FAB0_Type* other) {
-    double first = other->FUN_00983A20(arg);
-    double result = FUN_00983A20(arg) * first;
-    if (state >= 5) {
-        FUN_00983360();
-    }
-    value = result;
-    state = 3;
-}

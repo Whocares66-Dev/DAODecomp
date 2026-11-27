@@ -803,6 +803,25 @@ void Physics::PhysicsActor::CreateJoints()
     owner->mutex.Unlock();
 }
 
+// FUNCTION: 0x0081FF00
+void Physics::PhysicsActor::CreateLinkedObjects()
+{
+    PhysicsScene* owner = (PhysicsScene*)scene->nxScene->userData;
+    owner->mutex.Lock(-1);
+    PhysicsManager::Get()->Lock(1);
+
+    unsigned int count = linkedObjectPrototypes.size();
+    for (unsigned int i = 0; i < count; i++) {
+        void* other = object->FindActorBySimulatableNodeName((char*)linkedObjectPrototypes[i] + 8);
+        void* linked = linkedObjectPrototypes[i]->Create(this, other);
+        if (linked != 0)
+            linkedObjects.push_back(linked);
+    }
+    linkedObjectPrototypes.Clear(false);
+    PhysicsManager::Get()->Unlock();
+    owner->mutex.Unlock();
+}
+
 // FUNCTION: 0x00820010
 void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor* actor, void* out)
 {

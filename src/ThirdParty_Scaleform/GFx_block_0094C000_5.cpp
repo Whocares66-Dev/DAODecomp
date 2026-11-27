@@ -271,36 +271,6 @@ bool GFxMovieRoot::FUN_0094D680(const char* name, int arg1, int arg2)
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x0094DD30_FUN_0094DD30.cpp
-// FUNCTION: 0x0094DD30
-Entry94DB90* __fastcall FUN_0094DD30(Owner94DB90* self) {
-    if (!self->unk7D4) {
-        unsigned i = 0;
-        unsigned mask = 1;
-        float* pos = &self->unk7D8[1];
-        for (; i < 4; ++i, mask *= 2) {
-            if (self->unk7F8 & mask) {
-                Entry94DB90* e = FUN_0094DB90(self);
-                e->a = 0;
-                e->unk10 = (char)i;
-                e->b = pos[-1];
-                e->c = pos[0];
-                e->d = 0;
-                e->unkF = 0x40;
-                self->unk7F8 &= ~mask;
-                pos += 2;
-            } else {
-                pos += 2;
-            }
-        }
-        if (!self->unk7D4) return 0;
-    }
-    int index = self->unk7D0++;
-    --self->unk7D4;
-    if (self->unk7D0 == 100) self->unk7D0 = 0;
-    return &self->entries[index];
-}
-
 // From src/ThirdParty_Scaleform/0x0094DDD0_FUN_0094DDD0.cpp
 // FUNCTION: 0x0094DDD0
 GMatrix2D* GMatrix2D::FUN_0094DDD0(GMatrix2D* m) { m->SetIdentity(); FUN_0097B090(m); return m; }
@@ -338,16 +308,6 @@ void Object::FUN_0094E020() {
         result->f3(unk9D4, &arg);
         ((void (__fastcall *)(Result*, int))result->unk8[1])(result, 0);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0094E080_FUN_0094E080.cpp
-// FUNCTION: 0x0094E080
-int LookupData::FUN_0094E080(int key) {
-    for (unsigned i = 0; i < count; ++i) {
-        if (entries[i * 2] == key)
-            return entries[i * 2 + 1];
-    }
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0094E510_FUN_0094E510.cpp

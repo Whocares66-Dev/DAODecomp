@@ -22,6 +22,29 @@ GJPEGInput* GFxJpegSupport::CreateSwfJpeg2HeaderOnly(GFile* pin)
     return GJPEGInput::CreateSwfJpeg2HeaderOnly(pin);
 }
 
+// FUNCTION: 0x0090CB20
+GImage* GFxJpegSupport::ReadSwfJpeg2WithTables(GJPEGInput* jpeg)
+{
+    if (!jpeg || jpeg->IsErrorOccurred())
+        return 0;
+    jpeg->StartImage();
+    GImage* image = GImage::Create(GImageBase::Image_RGB_888, jpeg->GetWidth(), jpeg->GetHeight());
+    if (image)
+    {
+        for (UInt y = 0; y < jpeg->GetHeight(); ++y)
+        {
+            if (!jpeg->ReadScanline(image->GetScanline(y)))
+            {
+                image->Release();
+                image = 0;
+                break;
+            }
+        }
+    }
+    jpeg->FinishImage();
+    return image;
+}
+
 // FUNCTION: 0x0090CBE0
 GImage* GFxJpegSupport::ReadSwfJpeg2(GFile* input)
 {

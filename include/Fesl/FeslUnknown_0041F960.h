@@ -4,6 +4,8 @@
 
 namespace Fesl {
 
+struct FeslAriesPacket;
+
 // The tag buffer has no vptr. 0x00424F10 allocates a 0x40-byte header plus its text.
 class FeslUnknown_0041F960 {
 public:
@@ -32,9 +34,19 @@ public:
     void FUN_004249C0(const char* key, const unsigned char* value, unsigned size); // 0x004249C0
 
     __forceinline void SetMessageType(unsigned type) { messageType = type; }
+    __forceinline char* GetData() const { return data; }
+    __forceinline unsigned GetLength() const { return length; }
+    __forceinline int GetUnk24() const { return unk24; }
+    __forceinline void SetUnk24(int value) { unk24 = value; }
+    __forceinline void SetUnk28(int value) { unk28 = value; }
+    __forceinline int GetMessageType() const { return messageType; }
+
+    __forceinline unsigned GetFlags() const { return unk1C; }
     __forceinline void SetStatus(int value) { status = value; }
 
 private:
+friend unsigned char FUN_004208C0(FeslAriesPacket* out, FeslUnknown_0041F960* source); // 0x004208C0
+
     struct Chunk {
         unsigned size;
         unsigned used;

@@ -114,19 +114,6 @@ struct FUN_00973DE0_Type {
 };
 // Forwards initialization after setting up range fields.
 
-// From src/ThirdParty_Scaleform/0x00970540_FUN_00970540.cpp
-// FUNCTION: 0x00970540
-void GFxButtonCharacter::FUN_00970540() {
-    unsigned count = unkA4;
-    unsigned i = 0;
-    unkAC = 0; unkB0 = 0; unkB4 = 0; unk8F = 0;
-    if (i < count) do {
-        void** child = unkA0[i];
-        ((void (__thiscall *)(void**))((void**)child[0])[25])(child);
-    } while (++i < count);
-    vf16()[0x9ca] = 1;
-}
-
 // From src/ThirdParty_Scaleform/0x00972BA0_FUN_00972BA0.cpp
 // FUNCTION: 0x00972BA0
 void* Pool::Get() {

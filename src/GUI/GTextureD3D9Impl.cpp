@@ -4,6 +4,21 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/TextureInternal.h"
 
+#include "SmartData/Attribute.h"
+#include "TexManager/TextureManager.h"
+
+namespace {
+typedef SmartData::Attribute<void*> TextureAttribute;
+
+__forceinline void RemoveTextureNode(GRendererNode* node)
+{
+    reinterpret_cast<GRendererNode*>(node->pPrev)->pNext = node->pNext;
+    node->pNext->pPrev = node->pPrev;
+    node->pPrev = 0;
+    node->pNext = 0;
+}
+}
+
 // FUNCTION: 0x00A27950
 int Renderer::GTextureD3D9Impl::GetFormat()
 {
@@ -25,6 +40,42 @@ void Renderer::GTextureD3D9Impl::ReleaseTexture()
         driver->DestroyTexture(d3dTexture);
         d3dTexture = 0;
     }
+}
+
+// FUNCTION: 0x00A27C40
+void Renderer::GTextureD3D9Impl::RemoveFromRenderer()
+{
+    if (d3dTexture) {
+        ReleaseTexture();
+        height = 0;
+        width = 0;
+    }
+    renderer = 0;
+    AddRef();
+    CallOnChange(2);
+    if (pNext)
+        RemoveTextureNode(this);
+    Release();
+}
+
+// FUNCTION: 0x00A27CB0
+bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void* textureHandle, int newWidth, int newHeight)
+{
+    if (d3dTexture != 0) {
+        ReleaseTexture();
+        height = 0;
+        width = 0;
+    }
+    Multithreading::SynchSafePointer<void>& handle =
+        *static_cast<Multithreading::SynchSafePointer<void>*>(textureHandle);
+    if (handle.IsValid()) {
+        width = newWidth;
+        height = newHeight;
+        resource = handle;
+        d3dTexture = static_cast<TextureAttribute*>(handle.Get())->Get();
+    }
+    CallOnChange(0);
+    return true;
 }
 
 // FUNCTION: 0x00A28190
@@ -69,3 +120,46 @@ bool Renderer::GTextureD3D9Impl::InitTexture(int sourceWidth, int sourceHeight, 
     return true;
 }
 
+// FUNCTION: 0x00A28240
+bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char* filename, int targetWidth, int targetHeight)
+{
+    if (renderer == 0)
+        return false;
+    float* data = static_cast<float*>(GetUserData());
+    if (data != 0) {
+        uvLeft = data[7];
+        uvTop = data[8];
+        uvRight = data[9];
+        uvBottom = data[10];
+        SetUserData(0);
+    }
+    if (d3dTexture != 0) {
+        ReleaseTexture();
+        height = 0;
+        width = 0;
+    }
+    if (filename == 0) {
+        CallOnChange(0);
+        return true;
+    }
+    resource = reinterpret_cast<const Multithreading::SynchSafePointer<void>&>(
+        TexManager::TextureManager::Get()->Load(ECBase::ECString(filename), 1, 0));
+    if (resource.IsValid()) {
+        if (static_cast<TextureAttribute*>(resource.Get())->Get() != 0) {
+            Graphics::TextureInternal* texture =
+                static_cast<Graphics::TextureInternal*>(static_cast<TextureAttribute*>(resource.Get())->Get());
+            d3dTexture = texture;
+            width = targetWidth;
+            height = targetHeight;
+            if (targetWidth == 0 || targetHeight == 0) {
+                width = texture->GetWidth();
+                height = static_cast<Graphics::TextureInternal*>(d3dTexture)->GetHeight();
+            }
+            CallOnChange(0);
+            return true;
+        }
+    }
+    height = 0;
+    width = 0;
+    return false;
+}

@@ -23,6 +23,7 @@ __forceinline float InverseRoot(float value)
 namespace Animation {
 extern int g_rotationOrder[4][4];
 void InitializeLookAtThresholds();
+void __stdcall AddScaledVector3(void* dest, void* vec, float scale);
 void DecodeRotation32(unsigned int, float*);
 void DecodeRotation48(unsigned short*, float*);
 void DecodeRotation64(unsigned __int64, float*);
@@ -56,6 +57,20 @@ void __cdecl Animation::InitializeLookAtThresholds(void)
 void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString>* self, int, const ECBase::ECString* value)
 {
     self->erase(std::remove(self->begin(), self->end(), *value), self->end());
+}
+
+// FUNCTION: 0x008110F0
+void __stdcall Animation::AddScaledVector3(void* dest, void* vec, float scale)
+{
+    struct ScaledVector {
+        __declspec(align(16)) float components[4];
+    } scaled;
+    const float* source = static_cast<const float*>(vec);
+    float* destination = static_cast<float*>(dest);
+    scaled.components[0] = scale * source[0];
+    scaled.components[1] = source[1] * scale;
+    scaled.components[2] = scale * source[2];
+    _mm_store_ps(destination, _mm_add_ps(_mm_load_ps(destination), _mm_load_ps(scaled.components)));
 }
 
 // FUNCTION: 0x00811370

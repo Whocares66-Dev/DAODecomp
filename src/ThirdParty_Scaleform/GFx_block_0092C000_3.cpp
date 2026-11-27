@@ -79,20 +79,6 @@ void GFxEditTextCharacter::FUN_0092D8C0(Event* arg) {
 end: f27(event); if(arg) ((Node*)arg)->ops->second((Node*)arg,0);
 }
 
-// From src/ThirdParty_Scaleform/0x0092FDA0_FUN_0092FDA0.cpp
-// FUNCTION: 0x0092FDA0
-int FUN_0092FDA0(double value)
-{
-    union Bits {
-        double value;
-        struct { unsigned low, high; } part;
-    } bits;
-    bits.value = value;
-    if (bits.part.low == 0 && bits.part.high == 0xfff00000)
-        return 1;
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0092FDD0_FUN_0092FDD0.cpp
 // FUNCTION: 0x0092FDD0
 void FUN_0092FDD0(char* state, const char* text, ...) {

@@ -267,37 +267,6 @@ void __fastcall FUN_00426F60(int* p)
     p[2]=0; p[3]=0; memset(p+4,0,16); p[0x16]=0;
 }
 
-// From src/ThirdParty_Fesl/0x004272A0_FUN_004272A0.cpp
-// FUNCTION: 0x004272A0
-void __stdcall FUN_004272A0(Receiver* receiver, int reasonCode, const char* message)
-{
-    const char* txnValue = DAT_00BF185C;
-    receiver->FUN_0041FE20();
-    receiver->unk18 = 0x66737973;
-    receiver->FUN_00424690(DAT_00AE31D8, txnValue);
-    const char* reason = reasonCode != 5 ? DAT_00ADFF52 : DAT_00AE3AEC;
-    receiver->FUN_00424690(DAT_00AE2EF0, reason);
-    receiver->FUN_00424690(DAT_00AE3AE4, message);
-}
-
-// From src/ThirdParty_Fesl/0x00427300_FUN_00427300.cpp
-// FUNCTION: 0x00427300
-void __stdcall FUN_00427300(Obj* p) {
-    void* context = DAT_00bf1880;
-    p->FUN_0041fe20();
-    p->unk18 = 0x66737973;
-    p->FUN_00424690("TXN", context);
-}
-
-// From src/ThirdParty_Fesl/0x00427330_FUN_00427330.cpp
-// FUNCTION: 0x00427330
-void __stdcall FUN_00427330(FeslTxn* txn) {
-    int value = DAT_00BF1850;
-    txn->FUN_0041fe20();
-    txn->unk18 = 0x66737973;
-    txn->FUN_00424690("TXN", value);
-}
-
 // From src/ThirdParty_Fesl/0x00427480_FUN_00427480.cpp
 // FUNCTION: 0x00427480
 void __cdecl FUN_00427480(void* value, FUN_00427090* context) {
@@ -315,20 +284,4 @@ int FeslAssert::FUN_00427630(const char* a,const char* b,int c) {
  }
  if (unk8) unk8(a,b,c);
  return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00427EC0_FUN_00427EC0.cpp
-// FUNCTION: 0x00427EC0
-FUN_00427EC0::FUN_00427EC0(ServiceHubImpl* owner) {
-    Path* target = &path;
-    target->components[0][0] = 0;
-    target->components[1][0] = 0;
-    target->components[2][0] = 0;
-    target->FUN_00422E30("");
-    hub = owner;
-    count = 0;
-    host90[0] = 0;
-    hostD0[0] = 0;
-    port114 = 0;
-    port110 = 0;
 }

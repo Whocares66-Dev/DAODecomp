@@ -113,27 +113,6 @@ found:
     return 0;
 }
 
-// FUNCTION: 0x00A0B7E0
-int FUN_00A0B7E0(unsigned int param_1)
-{
-    int result = 3;
-    switch (param_1) {
-    case 0:
-    case 3:
-        return 0;
-    case 1:
-    case 4:
-        return 1;
-    case 2:
-    case 5:
-        result = 2;
-        break;
-    case 6:
-        return 3;
-    }
-    return result;
-}
-
 // FUNCTION: 0x00A0B820
 FxActorInstancePlaybackState::FxActorInstancePlaybackState()
 {
@@ -171,6 +150,31 @@ void FxActorInstance::StopAnim()
     playback.startOffset = -2147483648.0f;
     playback.ignoreNegativeTime = false;
     playback.state = 2;
+}
+
+// FUNCTION: 0x00A0B9E0
+void FxActorInstance::SetChannelTiming(int mode, float toValue, float duration, int nextMode,
+                                       float nextValue, float nextDuration)
+{
+    unsigned remaining = channels.count;
+    if (remaining > 0) {
+        int interpolationMode = FUN_00A0B7E0(mode);
+        float zero = 0.0f;
+        unsigned i = 0;
+        do {
+            channels.data[i].fromValue =
+                mode == 3 || mode == 4 || mode == 5 ? channels.data[i].startValue : channels.data[i].currentValue;
+            channels.data[i].toValue = toValue;
+            channels.data[i].nextValue = nextValue;
+            channels.data[i].rate = zero == duration ? zero : 1.0f / duration;
+            channels.data[i].nextRate = zero == nextDuration ? zero : 1.0f / nextDuration;
+            channels.data[i].startTime = 0.0;
+            channels.data[i].mode = interpolationMode;
+            channels.data[i].nextMode = nextMode;
+            channels.data[i].started = false;
+            ++i;
+        } while (--remaining);
+    }
 }
 
 // FUNCTION: 0x00A0BFC0

@@ -360,6 +360,31 @@ CCTrigger::CCTrigger() : CCObject(DAT_00B593FE, -1), linkedToFlags(0), autoRemov
 }
 
 
+// FUNCTION: 0x0079B6B0
+void CCTrigger::SetLocation(CCArea* area, void* position, int flag)
+{
+    if (area != 0) {
+        if (this->AsTriggerAudioReverb() == 0) {
+            if (this->AsTriggerAudioVolume() == 0) {
+                void* id = (void*)this->CGameObject_data.Get();
+                // pushed through the pointer vector's push_back (0x006F1340, emitted here): ChunkPool.h's out-of-line
+                // vector<unsigned int>::push_back declaration changes this frame
+                reinterpret_cast<std::vector<CCArea*>*>(&area->triggerAndAreaOfEffectIds)->push_back((CCArea*)id);
+            }
+        }
+        int handled = this->spawnHandled;
+        if (!handled) {
+            if (this->IsEventEnabled(3) == 1) {
+                CScriptEvent* ev = new CScriptEvent();
+                ev->type = 3;
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)this->CGameObject_data.Get(), (int)this->CGameObject_data.Get(), 10, (int)ev);
+            }
+        }
+        this->spawnHandled = 1;
+        CCObject::SetLocation(area, position, flag);
+    }
+}
+
 // FUNCTION: 0x0079B840
 void CCTrigger::DefineSaveStruct(void* templ, void* registry)
 {

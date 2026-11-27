@@ -9,6 +9,7 @@
 namespace Physics {
 class RevoluteJoint : public Physics::Joint {
 public:
+    explicit RevoluteJoint(void* owner) : Joint(owner) {}
     virtual ~RevoluteJoint();  // slot 0, 0x00832110 (scalar deleting)
 };
 }

@@ -1,9 +1,11 @@
+#include "Fesl/DomainPartition.h"
 #include <stdio.h>
 #include <string.h>
 
 // FUNCTION: 0x0041E010
-void __fastcall FUN_0041E010(char* p, void*, char* out)
+void Fesl::DomainPartition::FUN_0041E010(char* out)
 {
+    char* p = components[0];
     struct {
         int data[9];
     } storage;
@@ -24,8 +26,9 @@ void __fastcall FUN_0041E010(char* p, void*, char* out)
 }
 
 // FUNCTION: 0x00422E30
-void __fastcall FUN_00422E30(char* self, void*, const char* path)
+void Fesl::DomainPartition::FUN_00422E30(const char* path) throw()
 {
+    char* self = components[0];
     int buffer[25];
     if (!path)
         return;

@@ -138,19 +138,6 @@ void GFxCharacter::FUN_0097C1B0()
     vf40()->FUN_00933EA0();
 }
 
-// From src/ThirdParty_Scaleform/0x0097C1C0_FUN_0097C1C0.cpp
-// FUNCTION: 0x0097C1C0
-void GFxASCharacter::FUN_0097C1C0() {
-    GFxCharacterX::Fn();
-    GFxCharacterX* p = v16();
-    if (p && p->FUN_0092B830(this)) {
-        int* ref = p->unkAC4;
-        p->unkAC8 = 0;
-        if (ref && --*ref == 0) GMemory::Free(ref);
-        p->unkAC4 = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x0097D960_FUN_0097D960.cpp
 // FUNCTION: 0x0097D960
 unsigned Table::Find(Key** key, unsigned index) {

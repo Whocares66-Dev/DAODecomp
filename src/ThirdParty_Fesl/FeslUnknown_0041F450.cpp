@@ -6,12 +6,14 @@
 #include "Fesl/FeslUnknown_0041F830.h"
 #include "Fesl/FeslUnknown_0041F890.h"
 #include "Fesl/Allocator.h"
+#include "Fesl/Debug.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 extern Fesl::Allocator* DAT_00C1D9E0;
+extern Fesl::Debug* DAT_00C1D9E8;
 
 namespace Fesl {
 
@@ -90,6 +92,47 @@ void FeslUnknown_0041F450::FUN_0041F5E0()
 {
     for (FeslUnknown_00421610* node = last; node; node = node->previous)
         node->Shutdown();
+}
+
+// FUNCTION: 0x0041F600
+void FeslUnknown_0041F450::FUN_0041F600()
+{
+    for (FeslUnknown_00421610* node = otherFirst; node; node = node->next)
+        node->Initialize();
+}
+
+// FUNCTION: 0x0041F620
+void FeslUnknown_0041F450::FUN_0041F620()
+{
+    for (FeslUnknown_00421610* node = otherLast; node; node = node->previous)
+        node->Shutdown();
+}
+
+// FUNCTION: 0x0041F640
+void FeslUnknown_0041F450::Dump() const
+{
+    Debug* log = DAT_00C1D9E8;
+    log->Write("  ServiceRegistrar's Registered Services/Managers:\n");
+    log->Write("\tServices Registered for Init-time:\n");
+    FeslUnknown_00421610* node = first;
+    if (!node)
+        log->Write("\t\tNONE\n");
+    else {
+        do {
+            log->Printf(0, "\t\t%s\n", node->Name());
+            node = node->next;
+        } while (node);
+    }
+    log->Write("\tServices Registered for Connect-time:\n");
+    node = otherFirst;
+    if (!node)
+        log->Write("\t\tNONE\n");
+    else {
+        do {
+            log->Printf(0, "\t\t%s\n", node->Name());
+            node = node->next;
+        } while (node);
+    }
 }
 
 // FUNCTION: 0x004241F0

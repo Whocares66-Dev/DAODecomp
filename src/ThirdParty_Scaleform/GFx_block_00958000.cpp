@@ -181,18 +181,6 @@ void GFxMovieRoot::FUN_00959390() {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0095B0C0_FUN_0095B0C0.cpp
-// FUNCTION: 0x0095B0C0
-void* GraphicsStructures::ObjectNode::GetOwnerSimulatable()
-{
-    // This entry point accesses the owner through its original ABI offset relative to ISimulatableNode.
-    char* owner = *reinterpret_cast<char**>(reinterpret_cast<char*>(this) + 0xb4);
-    if (owner != 0) {
-        return owner + 0x10;
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0095BA50_FUN_0095BA50.cpp
 // FUNCTION: 0x0095BA50
 void Vec::FUN_0095BA50(Wrapper* obj) { obj->FUN_009D63C0(a,b,c,d); }

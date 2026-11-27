@@ -4,6 +4,8 @@
 #include "gfx/GFxImageResource.h"
 #include "gfx/GJPEGUtil.h"
 
+extern GFxFontResourceCreator DAT_00C17D28;
+
 GFxImageCreator* GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const
 {
     GFxImageCreator* pimageCreator = 0;
@@ -128,6 +130,31 @@ GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxRe
         ResourceDataCount++;
     }
     return rh;
+}
+
+// FUNCTION: 0x0091EBA0
+GFxResourceHandle GFxLoadProcess::AddFontDataResource(GFxResourceId id, GFxFontData* font)
+{
+    GFxResourceData resource(&DAT_00C17D28, font);
+    GFxResourceHandle handle = AddDataResource(id, resource);
+
+    GFxFontDataUseNode* node = pLoadData->AllocMovieDefClass<GFxFontDataUseNode>();
+    if (node)
+    {
+        GFxMovieDataDef::DefBindingData& binding = pLoadData->BindData;
+        node->Id = id;
+        node->pFontData = font;
+        node->BindIndex = handle.GetBindIndex();
+        if (!pFontData)
+            pFontData = node;
+        if (binding.pFonts)
+            binding.pFontsLast->pNext = node;
+        else
+            binding.pFonts = node;
+        binding.pFontsLast = node;
+        ++FontDataCount;
+    }
+    return handle;
 }
 
 // FUNCTION: 0x0091ECC0

@@ -240,36 +240,6 @@ GArrayDataBase* GArrayDataBase::CopyFrom(const GArrayDataBase* other) {
     return this;
 }
 
-// From src/ThirdParty_Scaleform/0x00936F50_FUN_00936F50.cpp
-// FUNCTION: 0x00936F50
-void Object936F50::FUN_00936F50(const double* value)
-{
-    cursor.current += 0x10;
-    if (cursor.current >= cursor.end)
-        cursor.FUN_00925520();
-    unsigned char* item = cursor.current;
-    if (item) {
-        *(double*)(item + 4) = *value;
-        *item = 3;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00936F80_FUN_00936F80.cpp
-// FUNCTION: 0x00936F80
-void FUN_00936F80_this::FUN_00936F80(ItemHandle* item)
-{
-    current += 0x10;
-    if (current >= capacity)
-        ((CursorRef*)&current)->FUN_00925520();
-    Item* p = *(Item**)&current;
-    if (p) {
-        p->type = 5;
-        Item* ref = item->ptr;
-        p->unk04 = (int)ref;
-        ++ref->refCount;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00937030_FUN_00937030.cpp
 // FUNCTION: 0x00937030
 void HashTable::FUN_00937030(const HashPair& pair, unsigned hash) {

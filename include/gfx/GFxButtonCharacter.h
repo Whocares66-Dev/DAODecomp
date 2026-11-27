@@ -25,7 +25,10 @@ public:
     virtual const GFxScale9Grid* GetScale9Grid() const { return pScale9Grid; }
     virtual void PropagateScale9GridExists(); // 0x009704E0
     virtual GFxCharacterDef* GetCharacterDef() const;
+    virtual void Restart(); // 0x00970540
+    virtual void AdvanceFrame(bool nextFrame, Float framePos); // 0x009705A0
     virtual bool IsTabable() const;
+    virtual bool OnLosingKeyboardFocus(GFxASCharacter* newFocus, GFxFocusMovedType fmt); // 0x009703B0
     virtual void OnGettingKeyboardFocus(); // 0x00970350
     virtual GASObject* GetASObject(); // 0x0042F9C0
     virtual bool OnButtonEvent(const GFxEventId& id);

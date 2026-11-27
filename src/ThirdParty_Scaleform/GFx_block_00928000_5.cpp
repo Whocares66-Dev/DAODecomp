@@ -378,30 +378,3 @@ void FUN_0092B280(State* state) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0092B560_FUN_0092B560.cpp
-// FUNCTION: 0x0092B560
-// Scales a float by 16, rounds it down after adding 0.5, clamps to 255, and stores one byte at +0x130.
-void GFxThing::Set(float value) {
-    unsigned long rounded = (unsigned long)(value * 16.0 + 0.5);
-    if (rounded >= 0xff) rounded = 0xff;
-    unk130 = (unsigned char)rounded;
-}
-
-// From src/ThirdParty_Scaleform/0x0092B650_FUN_0092B650.cpp
-// FUNCTION: 0x0092B650
-void GFxColorTransform::Set(float value) {
-    unsigned rounded = (unsigned)(value * 16.0 + 0.5);
-    if (rounded >= 0xff) rounded = 0xff;
-    unk134 = (unsigned char)rounded;
-}
-
-// From src/ThirdParty_Scaleform/0x0092B740_FUN_0092B740.cpp
-// FUNCTION: 0x0092B740
-void Object0092B740::FUN_0092B740(float value) {
-    value = value * 255.0;
-    float capped = value < 255.0 ? value : 255.0f;
-    value = capped < 0.0 ? 0.0f : capped;
-    unsigned char result = (unsigned char)(int)value;
-    unk137 = result;
-    unk143 = result;
-}

@@ -146,12 +146,6 @@ public:
 
 FeslUnknown_00432CA0::FeslUnknown_00432CA0() {}
 
-struct FeslUnknown_00433250 {
-    int unk00;
-    int* begin;
-    int* end;
-    int FUN_00433250();
-};
 
 // Counts the number of 4-byte elements in [begin, end).
 
@@ -270,16 +264,6 @@ void FeslUnknown_00432C70::FUN_00432C70()
 
 // From src/ThirdParty_Fesl/0x00432CA0_FUN_00432CA0.cpp
 // FUNCTION: 0x00432CA0 FeslUnknown_00432CA0::`scalar deleting destructor'
-
-// From src/ThirdParty_Fesl/0x00433250_FUN_00433250.cpp
-// FUNCTION: 0x00433250
-int FeslUnknown_00433250::FUN_00433250()
-{
-    int count = 0;
-    for (int* p = begin; p != end; ++p)
-        ++count;
-    return count;
-}
 
 // From src/ThirdParty_Fesl/0x004332E0_FUN_004332E0.cpp
 // FUNCTION: 0x004332E0

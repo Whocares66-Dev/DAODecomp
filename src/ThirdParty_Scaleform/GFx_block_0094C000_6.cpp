@@ -275,18 +275,6 @@ bool FUN_0094EFC0(GFile* file, RCPtr* out, int* size) {
  return true;
 }
 
-// From src/ThirdParty_Scaleform/0x0094F110_FUN_0094F110.cpp
-// FUNCTION: 0x0094F110
-void FUN_0094F110(Interface* p, int value, int extra)
-{
-    char* object = p ? (char*)p - 0x14 : 0;
-    char* secondary = object + 0x14;
-    char* base = secondary ? secondary - 0x14 : 0;
-    Interface* iface = (Interface*)(base + 0x14);
-    if (((CheckFn)iface->vtable[1])(iface))
-        ((ActionFn)((Interface*)object)->vtable[1])(object, 0x20, value, &extra);
-}
-
 // From src/ThirdParty_Scaleform/0x0094F160_FUN_0094F160.cpp
 // FUNCTION: 0x0094F160
 CopyRecord& CopyRecord::operator=(const CopyRecord& other) {

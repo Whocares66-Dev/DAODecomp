@@ -40,4 +40,19 @@ FeslUnknown_00421500::FeslUnknown_00421500(unsigned** buffer)
     stride = 0x1c;
 }
 
+// FUNCTION: 0x004258F0
+FeslUnknown_00421500::FeslUnknown_00421500(char* buffer)
+{
+    unsigned* node = reinterpret_cast<unsigned*>((reinterpret_cast<unsigned>(buffer) + 3) & ~3U);
+    first = node;
+    while (node < reinterpret_cast<unsigned*>(buffer + 0x364)) {
+        *node = reinterpret_cast<unsigned>(node + 7);
+        node += 7;
+    }
+    *node = 0;
+    begin = buffer;
+    end = buffer + 0x380;
+    stride = 0x1C;
+}
+
 } // namespace Fesl

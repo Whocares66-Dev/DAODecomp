@@ -1,0 +1,23 @@
+#pragma once
+
+#include "Fesl/FeslUnknown_0041D1B0.h"
+
+namespace Fesl {
+
+// The value interface embedded at TitleParameters +0x1C4 has three slots
+// at 0x00AE19D0. The same subobject occupies +0x14..+0x1F
+// in the Aries receive packet at 0x00426B80.
+class FeslUnknown_0041CD10 : public FeslUnknown_0041D1B0 {
+public:
+    virtual __forceinline ~FeslUnknown_0041CD10() {}
+    __forceinline FeslUnknown_0041CD10() : unk04(0), unk08(0) {}
+    virtual int vf04(void* output); // 0x0041CD10
+    virtual int vf08(void* input); // 0x0041CD40
+
+    int unk04;
+    short unk08;
+};
+
+typedef char FeslUnknown_0041CD10_size[sizeof(FeslUnknown_0041CD10) == 0xC ? 1 : -1];
+
+} // namespace Fesl

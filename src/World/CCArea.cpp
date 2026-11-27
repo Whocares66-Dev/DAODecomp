@@ -125,6 +125,7 @@ template<> __declspec(nothrow) void std::vector<void*>::_Tidy();
 #include "AIMaster.h"
 #include <float.h>
 #include <algorithm>
+#include <fvec.h>
 
 inline Resources::~Resources() { Release(); }
 inline EffectsHolder::~EffectsHolder() {}
@@ -167,6 +168,7 @@ template<> CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map:
 template<> ECBase::ECDynArray<EventListenerEntry*>::ECDynArray(unsigned int);
 template<> __forceinline ECBase::ECDynArray<EventListenerEntry*>::~ECDynArray() {}
 template<> __declspec(nothrow) void std::vector<EventListenerEntry*>::_Tidy();
+template<> inline __declspec(noinline) void std::vector<EventListenerEntry*>::push_back(EventListenerEntry* const&);
 template<> ECBase::ECDynArray<KDCreatureNode*>::ECDynArray(unsigned int);
 template<> __forceinline ECBase::ECDynArray<KDCreatureNode*>::~ECDynArray() {}
 template<> __declspec(nothrow) void std::vector<KDCreatureNode*>::_Tidy();
@@ -704,6 +706,15 @@ int CCArea::ReadStoreList(unsigned int* tree, Gff4::BlockRef* structRef)
         }
     }
     return 1;
+}
+
+// FUNCTION: 0x0067AE60
+void CCArea::DeleteObjectById(unsigned int id)
+{
+    CCObject* object = g_clientExoApp->GetObjectById(id);
+    if (object != 0) {
+        delete object;
+    }
 }
 
 // FUNCTION: 0x0067AE90
@@ -2040,6 +2051,46 @@ void CCArea::AddToObjectLists(volatile unsigned int objectId)
     }
 }
 
+// Out of line in the exe (0x006F1340, 0x006CE860); their bodies are visible here, as in the original unit.
+template<> inline __declspec(noinline)
+void std::vector<EventListenerEntry*>::push_back(EventListenerEntry* const& _Val)
+{
+    if (size() < capacity())
+        _Mylast = _Ufill(_Mylast, 1, _Val);
+    else
+        insert(end(), _Val);
+}
+
+template<> inline __declspec(noinline)
+void ECBase::ECDynArray<EventListenerEntry*>::InsertAt(EventListenerEntry* const& value, unsigned int index)
+{
+    if (index < this->size())
+        this->insert(this->begin() + index, value);
+    else
+        this->push_back(value);
+}
+
+// FUNCTION: 0x00682930
+void CCArea::RegisterEventListener(unsigned int listener, int eventType)
+{
+    EventListenerEntry* entry = FindEventListenerEntry(eventType);
+    if (entry == 0) {
+        entry = reinterpret_cast<EventListenerEntry*>(new EventListener());
+        entry->eventId = eventType;
+        for (unsigned int i = 0; i < eventListeners.size(); ++i) {
+            EventListenerEntry* cur = eventListeners[i];
+            if (cur != 0 && eventType < static_cast<int>(cur->eventId)) {
+                eventListeners.InsertAt(entry, i);
+                goto done;
+            }
+        }
+        eventListeners.push_back(entry);
+    }
+done:
+    // the exe inlines VC8's push_back with an inline size(); this unit has std::vector<int>::size() out of line
+    reinterpret_cast<std::vector<long>&>(entry->objects).push_back(listener);
+}
+
 // FUNCTION: 0x00682A70
 int CCArea::ReadAreaFields(unsigned* are_gff)
 {
@@ -3004,6 +3055,18 @@ void* CCArea::AsEffectsHolder()
     return static_cast<SEffectsHolder*>(this);
 }
 
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// FUNCTION: 0x00689BF0
+int CCArea::RegisterClass()
+{
+    if (*static_cast<int*>(Registration::CCArea::GetClassInfo()) == -1) {
+        SmartData::SmartObject::RegisterClass();
+        CCArea::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
+
 // FUNCTION: 0x0068B050
 int CCArea::RemoveObject(unsigned int param)
 {
@@ -3304,6 +3367,79 @@ int CCArea::GetSafeLocation(const Math::Vector4f* position, float maxRadius, Mov
         ring = ring + cell;
     }
     return 0;
+}
+
+// FUNCTION: 0x0073E7F0
+int CCArea::NearestFree(const Math::Vector4f* pos, const Math::Vector4f* dir, float radius, MovementPath* path, int reachable, Math::Vector4f* out)
+{
+    struct {
+        Math::Vector4f* volatile destination;
+        float distance;
+    } search;
+    search.destination = out;
+    if (path == 0 || out == 0) {
+        return 0;
+    }
+    Math::Vector4f candidate;
+    candidate.x = dir->x;
+    candidate.y = dir->y;
+    candidate.z = 0.0f;
+    __declspec(align(16)) Vector3 heading;
+    Vector3::Normalized(&heading, reinterpret_cast<const Vector3*>(&candidate));
+    float halfCell = GetGridCellSize() * 0.5;
+    Math::Vector4f delta;
+    delta.x = halfCell * heading.x;
+    delta.y = halfCell * heading.y;
+    delta.z = halfCell * heading.z;
+    candidate.v = _mm_add_ps(pos->v, delta.v);
+    candidate.z = GetGroundHeight(&candidate.x);
+    if (IsLocationSafe(&candidate, path, false) == 1) {
+        search.destination->v = candidate.v;
+        return 1;
+    }
+    if (halfCell <= 0.0f) {
+        search.destination->v = candidate.v;
+        return 0;
+    }
+    {
+        Math::Vector4f lateral;
+        lateral.y = -heading.x;
+        search.distance = halfCell;
+        const double limit = radius;
+        if (limit >= search.distance) {
+            do {
+                struct { float forwardZ; float forwardX; } row;
+                int halfWidth = (int)((search.distance + 0.01) / halfCell);
+                int index = -halfWidth;
+                if (index <= halfWidth) {
+                    row.forwardX = static_cast<volatile float&>(heading.x) * search.distance;
+                    float forwardY = static_cast<volatile float&>(heading.y) * search.distance;
+                    row.forwardZ = heading.z * search.distance;
+                    do {
+                        F32vec4 origin(pos->v);
+                        float offset = (float)index;
+                        Math::Vector4f side;
+                        side.x = static_cast<volatile float&>(heading.y) * offset;
+                        side.y = static_cast<volatile float&>(lateral.y) * offset;
+                        side.z = offset * 0.0f;
+                        Math::Vector4f forward;
+                        forward.x = row.forwardX;
+                        forward.y = forwardY;
+                        forward.z = row.forwardZ;
+                        candidate.v = (origin += F32vec4(forward.v)) + F32vec4(side.v);
+                        candidate.z = GetGridHeightAt(&candidate);
+                        if (IsLocationSafe(&candidate, path, false) == 1) {
+                            candidate.z = GroundHeight(&candidate, 0, 0);
+                            search.destination->v = candidate.v;
+                            return 1;
+                        }
+                    } while (++index <= halfWidth);
+                }
+                search.distance = search.distance + halfCell;
+            } while (search.distance <= limit);
+        }
+        return GetSafeLocation(pos, static_cast<volatile float&>(radius), path, reachable, search.destination, true, 0, 0.0f);
+    }
 }
 
 // FUNCTION: 0x0073EFE0

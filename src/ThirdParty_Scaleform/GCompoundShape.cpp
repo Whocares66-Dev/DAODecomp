@@ -1,6 +1,14 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GCompoundShape.h"
 
+// FUNCTION: 0x00947160 GCompoundShape::GCompoundShape
+#pragma inline_depth(0)
+GCompoundShape* ConstructEmptyCompoundShape(GCompoundShape* storage)
+{
+    return ::new (storage) GCompoundShape;
+}
+#pragma inline_depth()
+
 // FUNCTION: 0x009D5830
 void GCompoundShape::RemoveAll()
 {

@@ -85,6 +85,14 @@ void Physics::PhysicsManager::GetMemoryFootprint(int* total, int* other) {
     *total = r;
 }
 
+// FUNCTION: 0x00818C00
+Physics::PhysicsManager::~PhysicsManager() {
+    delete timer;
+    void* vertices = debug8C;
+    ::operator delete(vertices);
+    ::operator delete(debug90);
+}
+
 // FUNCTION: 0x00818C90
 bool Physics::PhysicsManager::IsDebugVisualizationEnabled() {
     return debugVisualization;

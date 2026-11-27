@@ -1,5 +1,27 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxTextDocView.h"
+
+Float (GFxTextDocView::* EmitTextDocViewGetBlurX)() const = &GFxTextDocView::GetBlurX;
+Float (GFxTextDocView::* EmitTextDocViewGetBlurY)() const = &GFxTextDocView::GetBlurY;
+Float (GFxTextDocView::* EmitTextDocViewGetBlurStrength)() const = &GFxTextDocView::GetBlurStrength;
+Float (GFxTextDocView::* EmitTextDocViewGetShadowBlurX)() const = &GFxTextDocView::GetShadowBlurX;
+Float (GFxTextDocView::* EmitTextDocViewGetShadowBlurY)() const = &GFxTextDocView::GetShadowBlurY;
+Float (GFxTextDocView::* EmitTextDocViewGetShadowStrength)() const = &GFxTextDocView::GetShadowStrength;
+void (GFxTextDocView::* EmitTextDocViewSetKnockOut)(bool) = &GFxTextDocView::SetKnockOut;
+void (GFxTextDocView::* EmitTextDocViewSetHideObject)(bool) = &GFxTextDocView::SetHideObject;
+void (GFxTextDocView::* EmitTextDocViewSetShadowQuality)(UInt) = &GFxTextDocView::SetShadowQuality;
+void (GFxTextDocView::* EmitTextDocViewSetShadowAngle)(Float) = &GFxTextDocView::SetShadowAngle;
+Float (GFxTextDocView::* EmitTextDocViewGetShadowAngle)() const = &GFxTextDocView::GetShadowAngle;
+void (GFxTextDocView::* EmitTextDocViewSetShadowDistance)(Float) = &GFxTextDocView::SetShadowDistance;
+Float (GFxTextDocView::* EmitTextDocViewGetShadowDistance)() const = &GFxTextDocView::GetShadowDistance;
+void (GFxTextDocView::* EmitTextDocViewSetShadowColor)(UInt) = &GFxTextDocView::SetShadowColor;
+void (GFxTextDocView::* EmitTextDocViewSetBlurX)(Float) = &GFxTextDocView::SetBlurX;
+void (GFxTextDocView::* EmitTextDocViewSetBlurY)(Float) = &GFxTextDocView::SetBlurY;
+void (GFxTextDocView::* EmitTextDocViewSetBlurStrength)(Float) = &GFxTextDocView::SetBlurStrength;
+void (GFxTextDocView::* EmitTextDocViewSetShadowBlurX)(Float) = &GFxTextDocView::SetShadowBlurX;
+void (GFxTextDocView::* EmitTextDocViewSetShadowBlurY)(Float) = &GFxTextDocView::SetShadowBlurY;
+void (GFxTextDocView::* EmitTextDocViewSetShadowStrength)(Float) = &GFxTextDocView::SetShadowStrength;
+void (GFxTextDocView::* EmitTextDocViewSetShadowAlpha)(Float) = &GFxTextDocView::SetShadowAlpha;
 #include "gfx/Text/GFxTextEditorKit.h"
 
 #include "gfx/GFxFontManager.h"
@@ -1108,6 +1130,51 @@ UPInt GFxTextDocView::GlyphPos2TextPos(UPInt glyphPosArg)
     return pEditorKit->GlyphPos2TextPos(glyphPosArg);
     return glyphPosArg;
 }
+
+// FUNCTION: 0x0092A760 GFxTextDocView::GetBlurX
+
+// FUNCTION: 0x0092A780 GFxTextDocView::GetBlurY
+
+// FUNCTION: 0x0092A7A0 GFxTextDocView::GetBlurStrength
+
+// FUNCTION: 0x0092A7C0 GFxTextDocView::GetShadowBlurX
+
+// FUNCTION: 0x0092A7E0 GFxTextDocView::GetShadowBlurY
+
+// FUNCTION: 0x0092A800 GFxTextDocView::GetShadowStrength
+
+// FUNCTION: 0x0092A820 GFxTextDocView::SetKnockOut
+
+// FUNCTION: 0x0092A840 GFxTextDocView::SetHideObject
+
+// FUNCTION: 0x0092A860 GFxTextDocView::SetShadowQuality
+
+// FUNCTION: 0x0092A880 GFxTextDocView::SetShadowAngle
+
+// FUNCTION: 0x0092A8C0 GFxTextDocView::GetShadowAngle
+
+// FUNCTION: 0x0092A8E0 GFxTextDocView::SetShadowDistance
+
+// FUNCTION: 0x0092A910 GFxTextDocView::GetShadowDistance
+
+// FUNCTION: 0x0092A950 GFxTextDocView::SetVAlignment
+extern void (GFxTextDocView::*const EmitTextDocViewSetVAlignment)(GFxTextDocView::ViewVAlignment) = &GFxTextDocView::SetVAlignment;
+
+// FUNCTION: 0x0092AB30 GFxTextDocView::SetShadowColor
+
+// FUNCTION: 0x0092B560 GFxTextDocView::SetBlurX
+
+// FUNCTION: 0x0092B5B0 GFxTextDocView::SetBlurY
+
+// FUNCTION: 0x0092B600 GFxTextDocView::SetBlurStrength
+
+// FUNCTION: 0x0092B650 GFxTextDocView::SetShadowBlurX
+
+// FUNCTION: 0x0092B6A0 GFxTextDocView::SetShadowBlurY
+
+// FUNCTION: 0x0092B6F0 GFxTextDocView::SetShadowStrength
+
+// FUNCTION: 0x0092B740 GFxTextDocView::SetShadowAlpha
 
 // Out-of-line copies of inline members this unit compiles:
 // FUNCTION: 0x00985180 std::garray_base<ParagraphPtrWrapper>::iterator::IsFinished

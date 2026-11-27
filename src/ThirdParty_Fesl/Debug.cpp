@@ -21,6 +21,8 @@ extern unsigned char DAT_00BF1DE8;
 void __cdecl FUN_0041DF70(int context, const char* text);
 void __cdecl NoOp();
 
+// FUNCTION: 0x0041CAD0 Fesl::FeslUnknown_0041CAD0::`scalar deleting destructor'
+
 // FUNCTION: 0x0041DD90
 void Fesl::Debug::SetOutputCallback(int context, void (__cdecl* callback)(int, const char*))
 {

@@ -14,6 +14,9 @@ public:
     void FUN_0041F530(FeslUnknown_00421610* node); // 0x0041F530
     void FUN_0041F5C0(); // 0x0041F5C0
     void FUN_0041F5E0(); // 0x0041F5E0
+    void FUN_0041F600(); // 0x0041F600
+    void FUN_0041F620(); // 0x0041F620
+    void Dump() const;   // 0x0041F640
     void FUN_004241F0(); // 0x004241F0
     void FUN_00424260(); // 0x00424260
     void FUN_004242D0(); // 0x004242D0

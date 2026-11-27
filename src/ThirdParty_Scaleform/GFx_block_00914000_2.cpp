@@ -207,18 +207,6 @@ void ResourcePair::FUN_009174D0(const Source& other)
     unk8 = (GFxResource*)p[1];
 }
 
-// From src/ThirdParty_Scaleform/0x00917570_FUN_00917570.cpp
-// FUNCTION: 0x00917570
-Result* __fastcall FUN_00917570(Result* self, void*, int value, RefCounted** first, RefCounted** second)
-{
-    self->unk0 = value;
-    self->unk4 = *first;
-    InterlockedExchangeAdd(&self->unk4->unk8, 1);
-    self->unk8 = *second;
-    InterlockedExchangeAdd(&self->unk8->unk8, 1);
-    return self;
-}
-
 // From src/ThirdParty_Scaleform/0x009175B0_FUN_009175B0.cpp
 // FUNCTION: 0x009175B0
 PositionInfo* PositionInfo::FUN_009175B0(volatile ResourceId id, volatile unsigned newDepth,

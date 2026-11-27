@@ -989,6 +989,19 @@ void CCObject::QueueExecuteEffect(CGameEffect* param_1)
     QueueNewCommand(0x20, (int)arr, 1, 1, 0, -1, 1);
 }
 
+// From src/Game/0x00695FE0_CCObject_ApplyCameraShake.cpp
+// FUNCTION: 0x00695FE0
+void CCObject::ApplyCameraShake(void* effect)
+{
+    CGameEffect* e = (CGameEffect*)effect;
+    int durationMs = e->duration;
+    float a = e->GetFloat(0);
+    float b = e->GetFloat(1);
+    float c = e->GetFloat(2);
+    float d = e->GetFloat(3);
+    VfxManager::Get()->StartCameraShake(durationMs, a, b, c, d);
+}
+
 // From src/Game/0x006964D0_CCObject_ReplayEffectAnimation.cpp
 // FUNCTION: 0x006964D0
 void CCObject::ReplayEffectAnimation(unsigned char playPause)
@@ -2101,12 +2114,9 @@ void CCObject::ForScript_SetLocName(const LocString& locName)
 
 // From src/Game/0x00699FA0_CCObject_IsActive.cpp
 // FUNCTION: 0x00699FA0
-int CCObject::IsActive()
+unsigned char CCObject::IsActive()
 {
-    if (active != 0 && deactivationPending == 0) {
-        return 1;
-    }
-    return 0;
+    return (active != 0 && deactivationPending == 0) ? 1 : 0;
 }
 
 // From src/Game/0x00699FC0_CCObject_SetAILevel.cpp

@@ -20,6 +20,12 @@ void FUN_00A186E0(FxMasterBonePose* storage)
     new (storage) FxMasterBonePose;
 }
 
+// FUNCTION: 0x00A18740
+void ConstructMasterBonePose(FxMasterBonePose* destination, const FxMasterBonePose* source)
+{
+    new (destination) FxMasterBonePose(*source);
+}
+
 // FUNCTION: 0x00A18D60
 FxMasterBoneListEntry::FxMasterBoneListEntry(const FxBone& source)
     : bone(source), inverseRotation(FxMasterBoneRotation::Inverse(source.field14)), index(0x7fffffff),

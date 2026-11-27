@@ -23,6 +23,28 @@ __forceinline void* operator new(size_t, Gff4::TemplateView* storage)
     return storage;
 }
 
+// The constructor and destructor are inline in the exe's callers.
+inline Math::CollisionOutputParameter::~CollisionOutputParameter() {}
+
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void*)
+{
+    f8 = 0.0f;
+    fC = 0.0f;
+    i3C = 0;
+    f10 = 0.0f;
+    i20 = 0;
+    f14 = 0.0f;
+    i24 = 0;
+    f18 = 0.0f;
+    i28 = -1;
+    i2C = 0;
+    f1C = 1.0f;
+    const_cast<int&>(unk4) = 0;
+    i34 = -1;
+    i38 = -1;
+    f30 = 0.0f;
+}
+
 static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;
@@ -100,6 +122,21 @@ void __stdcall World::OverlapSphere(void* hits, const float* center, float radiu
     if (scene != 0) {
         scene->OverlapSphere(hits, center, radius, mask, 0);
     }
+}
+
+// Not declared in World.h; defined in the namespace here.
+namespace World {
+// FUNCTION: 0x00648DA0
+bool __stdcall IsRayClear(const float* from, const float* to, float radius, unsigned int mask)
+{
+    Physics::IPhysicsScene* scene = CurrentScene();
+    if (scene == 0) {
+        return false;
+    }
+    Math::CollisionOutputParameter out(0);
+    bool hit = scene->RaycastClosestSegment(&out, from, to, *(unsigned int*)&radius, false);
+    return !hit;
+}
 }
 
 // FUNCTION: 0x0070B1A0

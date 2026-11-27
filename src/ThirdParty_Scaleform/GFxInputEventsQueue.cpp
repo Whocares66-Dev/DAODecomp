@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "stddef.h"
 #include "gfx/GFxPlayerImpl.h"
 
 // FUNCTION: 0x0094DB90
@@ -70,6 +71,41 @@ void GFxInputEventsQueue::PushKey(UInt16 key, UInt8 ascii, UInt character, UInt8
     entry->Key.CharCode = character;
     entry->Key.Flags = flags.States;
     entry->Key.Down = down;
+}
+
+// FUNCTION: 0x0094DD30
+GFxInputEventsQueue::Entry* GFxInputEventsQueue::Pop()
+{
+    if (Count == 0)
+    {
+        UInt i = 0;
+        UInt mask = 1;
+        const char* pos = reinterpret_cast<const char*>(&PendingMousePos) + offsetof(GPointF, y);
+        do
+        {
+            if (PendingMouseMask & mask)
+            {
+                Entry* entry = Append();
+                entry->Type = 0;
+                entry->Mouse.Index = UInt8(i);
+                entry->Mouse.X = *reinterpret_cast<const Float*>(pos - offsetof(GPointF, y));
+                entry->Mouse.Y = *reinterpret_cast<const Float*>(pos);
+                entry->Mouse.Buttons = 0;
+                entry->Mouse.Flags = 0x40;
+                PendingMouseMask &= ~mask;
+            }
+            ++i;
+            pos += sizeof(GPointF);
+            mask <<= 1;
+        } while (i < 4);
+        if (Count == 0)
+            return 0;
+    }
+    UInt index = First++;
+    --Count;
+    if (First == 100)
+        First = 0;
+    return &Entries[index];
 }
 
 // FUNCTION: 0x0094DE70

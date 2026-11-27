@@ -1,0 +1,18 @@
+#include "EC/ChunkViewer.h"
+#include "EC/ChunkManager.h"
+#include "ILayoutPolicy.h"
+
+// FUNCTION: 0x005D3EB0
+void EC::ChunkViewer::DecideRoomState(void* layout, void* room, void* outState)
+{
+    ILayoutPolicy* d = static_cast<ILayoutPolicy*>(decider);
+    if (d == 0) {
+        d = static_cast<ChunkManager*>(layout)->listener4E4;
+    }
+    if (room != 0 && d != 0 && active) {
+        d->Decide(static_cast<Layout*>(layout), reinterpret_cast<int>(this), static_cast<Chunk*>(room),
+                  static_cast<int*>(outState));
+        return;
+    }
+    *static_cast<int*>(outState) = 0;
+}

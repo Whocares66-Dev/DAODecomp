@@ -291,6 +291,25 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString* module, unsigned char 
     return count;
 }
 
+// FUNCTION: 0x0049A640
+void OfferManager::GetDecodedOfferText(const Offer* offer, ECBase::ECString& outText)
+{
+    outText = offer->unk58;
+    if (!outText.empty() && EclipseGame::Get() != 0) {
+        OnlineFeatures* features = EclipseGame::Get()->GetOnlineFeatures();
+        ECBase::ECString key;
+        if (offer->unk171) {
+            key = features->strA;
+            if (key.empty()) {
+                key = features->strB;
+            }
+        } else {
+            key = features->accountName2;
+        }
+        DecodeObfuscatedString(&key, &outText);
+    }
+}
+
 // FUNCTION: 0x0049A730
 void OfferManager::SetOfferSeen(int offerId, bool seen)
 {
@@ -642,6 +661,72 @@ OfferManager::~OfferManager()
 {
     ClearAddInItems();
     addIns.Clear(false);
+}
+
+// FUNCTION: 0x004A2BA0
+void OfferManager::ReleaseAllOfferSources()
+{
+    ECBase::ECString locale;
+    ECBase::ECString quality("high");
+    if (g_ClientOptions != 0) {
+        locale = *g_ClientOptions->attr118.GetValueAddress();
+        if (g_ClientOptions->texturePack.Get() != 2) {
+            quality = "medium";
+        }
+    }
+    int n = addIns0.size();
+    if (n - 1 >= 0) {
+        int i = n - 1;
+        do {
+        ReleaseOfferSource(AtIndex(addIns0, i).w38);
+        ECBase::ECString name = AtIndex(addIns0, i).w38.ToLowerAscii();
+        ReplaceAllStr(name, " ", "");
+        ECBase::ECString tlk = name + L"_c";
+        if (AtIndex(addIns0, i).unk138 == 2 || AtIndex(addIns0, i).unk138 == 1) {
+            if (AtIndex(addIns0, i).unk1a5) {
+                g_tlkTable->UnloadFile(tlk);
+                ECBase::ECString path = AtIndex(addIns0, i).w38 + L"\\" + "core";
+                ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
+                ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
+                ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
+                ReleaseOfferSource(path + FindAlias("CAMP_AUDIO_VO"));
+                ReleaseOfferSource(path + FindAlias("CAMP_AUDIO_SOUND"));
+                ReleaseOfferSource(path + FindAlias("CAMP_ENV"));
+                ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
+                ReleaseOfferSource(path + L"\\");
+            }
+            if (AtIndex(addIns0, i).unk1a6) {
+                g_tlkTable->UnloadFile(name);
+                ECBase::ECString path = AtIndex(addIns0, i).w38 + L"\\" + "module";
+                ReleaseOfferSource(path + FindAlias("CAMP_OVERRIDE"));
+                ReleaseOfferSource(path + FindAlias("CAMP_PATCH"));
+                ReleaseOfferSource(path + FindAlias("CAMP_LOCALE") + locale + L"\\");
+                ReleaseOfferSource(path + FindAlias("CAMP_AUDIO_VO"));
+                ReleaseOfferSource(path + FindAlias("CAMP_AUDIO_SOUND"));
+                ReleaseOfferSource(path + FindAlias("CAMP_ENV"));
+                ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
+                ReleaseOfferSource(path + L"\\");
+            }
+            if (AtIndex(addIns0, i).unk1a7) {
+                ReleaseOfferSource(AtIndex(addIns0, i).w38 + L"\\");
+            }
+        } else if (AtIndex(addIns0, i).unk138 == 0) {
+            if (AtIndex(addIns0, i).unk1a5) {
+                g_tlkTable->UnloadFile(tlk);
+                ReleaseOfferSource(((AddInItem*)addIns0.At(i))->w38);
+            }
+        }
+        ECBase::ECString base(L"core");
+        base = base + "\\" + L"textures" + "\\";
+        ReleaseOfferSource(AtIndex(addIns0, i).w38 + "\\" + base + L"patch_" + quality);
+        ReleaseOfferSource(AtIndex(addIns0, i).w38 + "\\" + base + quality);
+        AtIndex(addIns0, i).unk1ac = 0;
+    } while (--i >= 0);
+    }
+    ClearAddInItems();
+    reinterpret_cast<ECBase::ECDynArray<AddInItem>*>(&addIns2)->Clear(false);
+    addIns.Clear(false);
+    unk98 = 1;
 }
 
 // From src/Online/0x004A3CC0_OfferManager_SnapshotAddInItems.cpp

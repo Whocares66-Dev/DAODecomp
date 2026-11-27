@@ -3473,7 +3473,7 @@ address	name	where	decompiled
 0x004DCB70	Gff4::File::ConvertToType	cpp	no
 0x004DCF00	Gff4::File::ConvertValue	cpp	no
 0x004DD320	Gff4::File::ReadBlockFromImage	cpp	yes
-0x004DD520	Gff4::File::ReadValueFromImage	cpp	no
+0x004DD520	Gff4::File::ReadValueFromImage	cpp	yes
 0x004DD730	Gff4::BlockRef::ResizeList	cpp	yes
 0x004DD810	Gff4::BlockRef::RemoveListElement	cpp	no
 0x004DD910	Gff4::BlockRef::AppendStructListElement	cpp	yes
@@ -7037,7 +7037,7 @@ address	name	where	decompiled
 0x005FBC10	ModuleResourceManager::IsPackageLoaded	cpp	yes
 0x005FBD50	ModuleResourceManager::SwitchTextureQuality	cpp	yes
 0x005FC140	ModuleResourceManager::UnloadModuleResources	cpp	yes
-0x005FCE80	ModuleResourceManager::LoadModuleResources	cpp	no
+0x005FCE80	ModuleResourceManager::LoadModuleResources	cpp	yes
 0x005FE010	LoadModuleResourcesTask::Execute	cpp	yes
 0x005FE060	ArrivalPoint::~ArrivalPoint	cpp	yes
 0x005FE0C0	ArrivalPoint::ArrivalPoint	cpp	yes
@@ -7995,7 +7995,7 @@ address	name	where	decompiled
 0x006355A0	CCParty::AppendToSelection	cpp	yes
 0x00635630	CCParty::SetSelection	cpp	yes
 0x00635860	CCParty::SelectAllControllable	cpp	yes
-0x00635960	CCParty::SetApprovalEnabled	cpp	no
+0x00635960	CCParty::SetApprovalEnabled	cpp	yes
 0x00635A90	CCParty::FillSelectedCreatures	cpp	yes
 0x00635B40	CCParty::RebuildSelectedCreatures	cpp	yes
 0x00635B60	CCParty::RebuildBar	cpp	no
@@ -9965,7 +9965,7 @@ address	name	where	decompiled
 0x006BFC00	CCCreature::RegisterHandler_SetSoundSetMessage	cpp	yes
 0x006BFC80	CCCreature::OnAnimEventDeathblowDieMerge	cpp	yes
 0x006BFCD0	CAppearance::SetupHeadParts	cpp	yes
-0x006C04C0	CCCreature::OnModelLoaded	cpp	no
+0x006C04C0	CCCreature::OnModelLoaded	cpp	yes
 0x006C06F0	CCCreature::ReadFields	cpp	yes
 0x006C0BF0	CCCreature::OnAnimationEvent	cpp	yes
 0x006C0DE0	BuildAppearanceModel	cpp	yes
@@ -20723,7 +20723,7 @@ address	name	where	decompiled
 0x009FC680	FUN_009FC680	cpp	no
 0x009FC720	FUN_009FC720	cpp	no
 0x009FC7B0	FUN_009FC7B0	cpp	yes
-0x009FC7F0	FUN_009FC7F0	cpp	no
+0x009FC7F0	FUN_009FC7F0	cpp	yes
 0x009FC810	FUN_009FC810	cpp	no
 0x009FC860	FUN_009FC860	cpp	no
 0x009FC960	FUN_009FC960	cpp	no
@@ -21587,7 +21587,7 @@ address	name	where	decompiled
 0x00A28840	TreeInstanceArray::Clear	cpp	yes
 0x00A28880	IRoomLayout::GetSceneObject	cpp	yes
 0x00A288E0	World::ReadScatterObject	cpp	yes
-0x00A289C0	TreeInstanceArray::Resize	cpp	no
+0x00A289C0	TreeInstanceArray::Resize	cpp	yes
 0x00A28B30	IRoomLayout::GetSceneObjectCount	cpp	yes
 0x00A28D50	IRoomLayout::ReadTreeInstances	cpp	yes
 0x00A28FC0	IRoomLayout::BuildVisibilityMasks	cpp	yes

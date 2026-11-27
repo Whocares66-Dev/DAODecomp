@@ -17,6 +17,13 @@ extern GASString (GASEnvironment::*const MakeConstActionString)(const char*) con
 // FUNCTION: 0x0091FA50 GASEnvironment::CreateString
 extern GASString (GASEnvironment::*const MakeActionString)(const GFxString&) const = &GASEnvironment::CreateString;
 
+// FUNCTION: 0x00922FA0 GASEnvironment::GetTopIndex
+extern int (GASEnvironment::*const EmitEnvironmentGetTopIndex)() const = &GASEnvironment::GetTopIndex;
+
+// FUNCTION: 0x0092A6A0 GASEnvironment::CreateString
+extern GASString (GASEnvironment::*const MakeActionStringFromBytes)(const char*) const =
+    &GASEnvironment::CreateString;
+
 // FUNCTION: 0x00930C90
 void GASEnvironment::SetTargetOnConstruct(GFxASCharacter* target)
 {
@@ -78,6 +85,52 @@ void GASEnvironment::LogScriptError(const char* format, ...) const
     va_end(args);
 }
 
+// FUNCTION: 0x00933730
+bool GASEnvironment::FindOwnerOfMember(const GASString& varnameArg,
+GASValue* resultArg,
+const GTL::garray<GASWithStackEntry>* withStackArg) const
+{
+    GASSERT(strchr(varnameArg.ToCStr(), ':') == NULL);
+    GASSERT(strchr(varnameArg.ToCStr(), '/') == NULL);
+    GASSERT(strchr(varnameArg.ToCStr(), '.') == NULL);
+
+    if (!resultArg) return false;
+
+    if (withStackArg)
+    {
+
+        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        {
+            GASObjectInterface* objVar = (*withStackArg)[iVar].GetObjectInterface();
+            if (objVar && objVar->HasMember(GetSC(), varnameArg, false))
+            {
+
+                if (objVar->IsASCharacter())
+                resultArg->SetAsCharacter((GFxASCharacter*) objVar);
+                else
+                resultArg->SetAsObject((GASObject*) objVar);
+                return true;
+            }
+        }
+    }
+
+    if (!Target)
+    return false;
+    if (Target->HasMember(GetSC(), varnameArg, false))
+    {
+        resultArg->SetAsCharacter(Target);
+        return true;
+    }
+
+    GASObject* globalVar = GetGC()->pGlobal;
+    if (globalVar && globalVar->HasMember(GetSC(), varnameArg, false))
+    {
+        resultArg->SetAsObject(globalVar);
+        return true;
+    }
+    return false;
+}
+
 // FUNCTION: 0x00933850
 GASLocalFrame* GASEnvironment::GetTopLocalFrame(int offset) const
 {
@@ -112,6 +165,39 @@ GFxASCharacter* GASEnvironment::FindTargetByValue(const GASValue& value)
     return 0;
 }
 
+// FUNCTION: 0x00936EC0 GASEnvironment::Push<int>
+template void GASEnvironment::Push<int>(const int&);
+
+// FUNCTION: 0x00936EF0 GASEnvironment::Push<enum GASValue::type>
+template void GASEnvironment::Push<GASValue::type>(const GASValue::type&);
+
+// FUNCTION: 0x00936F20 GASEnvironment::Push<bool>
+template void GASEnvironment::Push<bool>(const bool&);
+
+// FUNCTION: 0x00936F50 GASEnvironment::Push<double>
+template void GASEnvironment::Push<double>(const double&);
+
+// FUNCTION: 0x00936F80 GASEnvironment::Push<GASString>
+template void GASEnvironment::Push<GASString>(const GASString&);
+
+// FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
+
+
+// FUNCTION: 0x00938CB0
+void GASEnvironment::RecursionGuardEnd(RecursionType typeArg, const void* trArg)
+{
+    GASSERT(int(typeArg) < int(RecursionGuards.size()));
+    RecursionDescr* pVar;
+    if ((pVar = RecursionGuards[typeArg].get(trArg)) != NULL)
+    {
+        GASSERT(pVar->CurLevel);
+        if (--pVar->CurLevel == 0)
+        RecursionGuards[typeArg].remove(trArg);
+    }
+    else
+    GASSERT(0);
+}
+
 // FUNCTION: 0x009391B0
 GASValue* GASEnvironment::FindLocal(const GASString& varnameArg)
 {
@@ -141,6 +227,29 @@ GASObjectInterface* GASWithStackEntry::GetObjectInterface() const
     (GASObjectInterface*) static_cast<GFxASCharacter*>(pObjectOrChar.GetPtr());
 }
 
+
+// FUNCTION: 0x00939400
+bool GASEnvironment::RecursionGuardStart(RecursionType typeArg, const void* trArg, int maxRecursionAllowedArg)
+{
+    if (int(typeArg) >= int(RecursionGuards.size()))
+    {
+        RecursionGuards.resize(typeArg + 1);
+    }
+    RecursionDescr* pVar;
+    if ((pVar = RecursionGuards[typeArg].get(trArg)) == NULL)
+    {
+        RecursionGuards[typeArg].set(trArg, RecursionDescr(maxRecursionAllowedArg));
+    }
+    else
+    {
+        if (pVar->CurLevel >= pVar->MaxRecursionLevel)
+        {
+            return false;
+        }
+        ++pVar->CurLevel;
+    }
+    return true;
+}
 
 // FUNCTION: 0x00939720
 bool GASEnvironment::IsAvailable(const GASString& varnameArg, const GTL::garray<GASWithStackEntry>* withStackArg) const
@@ -338,12 +447,67 @@ GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType typeArg) const
     return resultVar;
 }
 
+// FUNCTION: 0x00939AB0
+void GASEnvironment::SetVariableRaw(
+const GASString& varnameArg, const GASValue& valArg,
+const GTL::garray<GASWithStackEntry>* withStackArg)
+{
+    if (withStackArg)
+    {
+
+        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        {
+            GASObjectInterface* objVar = (*withStackArg)[iVar].GetObjectInterface();
+            GASValue dummyVar;
+            if (objVar && objVar->GetMember(this, varnameArg, &dummyVar))
+            {
+
+                objVar->SetMember(this, varnameArg, valArg);
+                return;
+            }
+        }
+    }
+
+    GASValue* valueVar = FindLocal(varnameArg);
+    if (valueVar)
+    {
+
+        *valueVar = valArg;
+        return;
+    }
+
+    GASSERT(Target);
+    Target->SetMember(this, varnameArg, valArg);
+}
+
 // FUNCTION: 0x0093A830
 void GASEnvironment::AddLocal(const GASString& name, const GASValue& value)
 {
     GPtr<GASLocalFrame> frame = LocalFrames[LocalFrames.size() - 1];
     if (frame)
         frame->Variables.set_CaseCheck(name, value, IsCaseSensitive());
+}
+
+// FUNCTION: 0x0093A890
+void GASEnvironment::DeclareLocal(const GASString& varnameArg)
+{
+    if (LocalFrames.size() == 0)
+    return;
+    if (!LocalFrames[LocalFrames.size()-1])
+    return;
+
+    GASValue* valueVar = FindLocal(varnameArg);
+    if (!valueVar)
+    {
+
+        GASSERT(varnameArg.GetSize() > 0);
+
+        AddLocal(varnameArg, GASValue());
+    }
+    else
+    {
+
+    }
 }
 
 // FUNCTION: 0x0093A8F0

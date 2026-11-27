@@ -17,6 +17,7 @@
 namespace Physics {
 class ErrorStream : public NxUserOutputStream {
 public:
+    virtual ~ErrorStream() {}  // inline: ~PhysicsManager inlines it (its scalar deleting destructor is listed above)
     virtual void reportError(NxErrorCode code, const char* message, const char* file, int line);  // 0x00818870
     virtual NxAssertResponse reportAssertViolation(const char* message, const char* file, int line);  // 0x00818AE0
     virtual void print(const char* message);  // 0x00455850

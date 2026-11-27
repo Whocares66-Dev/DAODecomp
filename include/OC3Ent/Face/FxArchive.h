@@ -39,6 +39,21 @@ public:
     FxArchive& FUN_00A0E2E0(unsigned short& value);  // 0x00A0E2E0
     FxArchive& FUN_00A0E3C0(float& value);  // 0x00A0E3C0
 
+    class HeaderString {
+    public:
+        explicit HeaderString(const char* text);  // 0x00A0DEA0
+        __forceinline ~HeaderString() {
+            if (data) {
+                FxFree(data, size);
+                data = 0;
+                size = 0;
+            }
+        }
+
+        char* data;
+        unsigned int size;
+    };
+
     FxArchiveStore* store;  // +0x0
     int mode;    // +0x4
     int byteOrder;  // +0x8
@@ -51,6 +66,7 @@ public:
     unsigned int unk20;
     int unk24;
     struct NameEntry {
+        NameEntry(const NameEntry& other);  // 0x00A0E710
         NameEntry();  // 0x00A0E4D0
         ~NameEntry();  // 0x00A0E640
         FxString text;
@@ -58,6 +74,10 @@ public:
     };
 
     struct ClassVersion {
+        ClassVersion() : name() {}
+        ClassVersion(const ClassVersion& source)
+            : name(source.name, FxString::CopyBuffer()), version(source.version) {}
+
         FxString name;
         unsigned short version;
     };
@@ -89,7 +109,8 @@ public:
     };
 
     struct Directory {
-        Directory();  // 0x00A0F7F0
+        Directory();
+        ~Directory();  // 0x00A0F850  // 0x00A0F7F0
         struct ObjectReference {
             virtual void vf00();
             virtual void vf04();  // Called before clearing the fields in FxArchive::DiscardObjects.

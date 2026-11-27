@@ -18,6 +18,7 @@ public:
     static void operator delete(void* p, size_t size) { FxFree(p, size); }
     FxClass(const char* name, unsigned short version, FxClass* base, unsigned int size,
             FxObject* (*constructObject)());  // 0x00A0DC40
+    const FxName& GetName() const;  // 0x0079AF30
     unsigned short GetCurrentVersion() const;  // 0x00A0DB80
     FxObject* FUN_00A0DB90() const;  // 0x00A0DB90
     bool IsSameType(const FxClass* other) const;  // 0x00A0DC30

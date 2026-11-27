@@ -16,7 +16,7 @@ public:
  virtual void vf20();
  virtual ~FxArchiveStore();
  virtual void FUN_00A1C480();
- virtual void GetKind();
+ virtual unsigned GetKind();
 };
 class FxArchiveStoreMemoryNoCopy : public FxArchiveStore {
 public:

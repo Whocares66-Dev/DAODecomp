@@ -1,5 +1,7 @@
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_0041CBB0.h"
+#include "Fesl/TitleParameters.h"
 #include "DirtySDK/TagField.h"
 
 extern const char* DAT_00BF1490;
@@ -10,6 +12,27 @@ extern char DAT_00adff52;
 
 extern Fesl::LegacyCommand DAT_00bf1b70[51];
 
+extern const char* DAT_00BF1494;
+extern const char* DAT_00BF1484;
+extern const char* PTR_s_localizedMessage_00bf1488;
+extern Fesl::TitleParameters* DAT_00C1DA08;
+
+// FUNCTION: 0x0041E160
+int FUN_0041E160(unsigned value)
+{
+    switch (value)
+    {
+    case 1: return 0;
+    case 2: return 1;
+    case 4: return 2;
+    case 8: return 3;
+    case 16: return 4;
+    case 32: return 5;
+    case 64: return 6;
+    default: return 0;
+    }
+}
+
 // FUNCTION: 0x00420A30
 int __stdcall FUN_00420A30(Fesl::FeslUnknown_0041F960* fields)
 {
@@ -17,6 +40,53 @@ int __stdcall FUN_00420A30(Fesl::FeslUnknown_0041F960* fields)
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
+}
+
+// FUNCTION: 0x00420A60
+int __stdcall FUN_00420A60(const Fesl::FeslUnknown_0041F960* fields)
+{
+    return fields->GetFlags();
+}
+
+// FUNCTION: 0x00420A80
+int __stdcall FUN_00420A80(int, unsigned char enabled, int)
+{
+    int result = 0;
+    if (enabled != result)
+        result = 0x40000000;
+    return result;
+}
+
+// FUNCTION: 0x00420A90
+int __stdcall FUN_00420A90(Fesl::FeslUnknown_0041F960* fields)
+{
+    const char* value = reinterpret_cast<const char*>(fields->FUN_0041FC40(DAT_00BF1494));
+    if (value)
+        return DirtySDK::TagFieldGetNumber(value, 0);
+    return 0;
+}
+
+// FUNCTION: 0x00420AC0
+unsigned __stdcall FUN_00420AC0(const Fesl::FeslUnknown_0041F960* fields)
+{
+    unsigned value = fields->GetFlags();
+    unsigned mask = (value & 0x40000000u) ? 0xffffffffu : 0u;
+    return ~mask & value;
+}
+
+// FUNCTION: 0x00420AE0
+int __stdcall FUN_00420AE0(const Fesl::FeslUnknown_0041F960* fields, char enabled, int)
+{
+    int value = fields->GetFlags();
+    if (value == 0 && enabled != 0)
+        value = 0x40000000;
+    return value;
+}
+
+// FUNCTION: 0x00420B00
+unsigned __stdcall FUN_00420B00(const Fesl::FeslUnknown_0041F960* fields)
+{
+    return fields->GetFlags() >> 30 & 1;
 }
 
 // FUNCTION: 0x004238B0
@@ -180,4 +250,60 @@ void FUN_004238B0()
         DAT_00bf1b70[50].name = p;
         DAT_00c1da04 = 1;
     }
+}
+
+// FUNCTION: 0x00425230
+void __stdcall FUN_00425230(Fesl::FeslUnknown_0041F960* fields, int value)
+{
+    fields->SetUnk24(value);
+}
+
+// FUNCTION: 0x00425240
+unsigned __stdcall FUN_00425240(const Fesl::FeslUnknown_0041F960* fields)
+{
+    return fields->GetFlags() & 0x00ffffff;
+}
+
+// FUNCTION: 0x00425250
+int __stdcall FUN_00425250(Fesl::FeslUnknown_0041F960* fields)
+{
+    const char* value = reinterpret_cast<const char*>(
+        fields->FUN_0041FC40(DAT_00BF1484));
+    if (value)
+        return DirtySDK::TagFieldGetNumber(value, 0);
+    return 0;
+}
+
+// FUNCTION: 0x00425280
+bool __stdcall FUN_00425280(Fesl::FeslUnknown_0041F960* fields, unsigned char* out, int size)
+{
+    unsigned char* value = fields->FUN_0041FC40(PTR_s_localizedMessage_00bf1488);
+    if (value) {
+        DirtySDK::TagFieldGetString(value, out, size, reinterpret_cast<unsigned char*>(&DAT_00adff52));
+        return true;
+    }
+    *out = 0;
+    return false;
+}
+
+// FUNCTION: 0x00425420
+unsigned int __stdcall FUN_00425420(const Fesl::FeslUnknown_0041F960* fields, char flagA, char flagB)
+{
+    unsigned int v = (fields->GetUnk24() & 0xffffff) | 0x80000000;
+    if (flagB != 0) {
+        v |= 0x30000000;
+    }
+    if (flagA != 0) {
+        v |= 0x40000000;
+    }
+    return v;
+}
+
+// FUNCTION: 0x00425490
+int __stdcall FUN_00425490(const Fesl::FeslUnknown_0041F960* fields)
+{
+    const Fesl::FeslUnknown_0041CBB0* parameters =
+        static_cast<const Fesl::FeslUnknown_0041CBB0*>(DAT_00C1DA08->GetFrameworkParameters());
+    unsigned length = fields->GetLength();
+    return parameters->GetPacketFragmentationSize() < length;
 }

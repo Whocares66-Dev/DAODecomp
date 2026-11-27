@@ -1,6 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxResourceHandle.h"
 
+// FUNCTION: 0x0090D660 GFxResourceBinding::GetResourceData
+extern void (GFxResourceBinding::*const EmitIndexedResourceData)(GFxResourceBindData*, UInt) const =
+    &GFxResourceBinding::GetResourceData;
+
 // FUNCTION: 0x0091D7C0
 GFxResourceBinding::GFxResourceBinding() : ResourceLock(0)
 {
@@ -33,3 +37,7 @@ GFxResourceBinding::~GFxResourceBinding()
 {
     Destroy();
 }
+
+// FUNCTION: 0x00922F10 GFxResourceBinding::GetResourceData
+extern GFxResourceBindData (GFxResourceBinding::*const EmitResourceData)(const GFxResourceHandle&) =
+    &GFxResourceBinding::GetResourceData;

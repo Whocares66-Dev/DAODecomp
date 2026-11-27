@@ -1,7 +1,6 @@
 #include <string.h>
 #include <intrin.h>
 
-typedef void (__thiscall *Callback)(void*, int);
 
 extern char DAT_00AE5504[];
 namespace Physics { struct MemoryReadStream { int unk0; void vfunction8(const char*); }; }
@@ -130,19 +129,6 @@ struct Elem {
 };
 
 // Destroys a range of 32-byte elements, freeing their two buffers.
-
-// From src/ThirdParty_Fesl/0x00438090_FUN_00438090.cpp
-// FUNCTION: 0x00438090
-void __fastcall FUN_00438090(int* self, int, Callback callback, int arg)
-{
-    void** end = (void**)self[2];
-    ++self[15];
-    for (void** p = (void**)self[1]; p != end; ++p) {
-        if (*p) callback(*p, arg);
-    }
-    if (self[14]) callback((void*)self[14], arg);
-    --self[15];
-}
 
 // From src/ThirdParty_Fesl/0x00438140_FUN_00438140.cpp
 // FUNCTION: 0x00438140

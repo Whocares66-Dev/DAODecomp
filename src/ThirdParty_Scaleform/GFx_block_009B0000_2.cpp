@@ -84,26 +84,6 @@ struct Object { int pad[3]; };
 void __fastcall FUN_009B3B40(void* object);
 // Clears 100 bytes at 16-byte intervals from the embedded buffer.
 
-// From src/ThirdParty_Scaleform/0x009B3680_FUN_009B3680.cpp
-// FUNCTION: 0x009B3680
-void GASPrototype<GASNumberObject, GASEnvironment>::FUN_009B3680(Argument* arg, unsigned count, Interface* iface) {
-    if (!(unk48 || iface)) {
-        ArrayData* p = (ArrayData*)GMemory::Alloc(12);
-        if (p) { p->entries = 0; p->unk4 = 0; p->unk8 = 0; p->FUN_00924580(count); } else p = 0;
-        unk48 = p;
-        return;
-    }
-    Value v; v.type = 0; Argument* a = arg; char* name = a->unk0 + 0x11c;
-    if (((Interface*)((char*)iface + 0x10))->f34(a, name, &v)) {
-        RefThing* obj = v.FUN_00983120(0);
-        if (obj) obj->unk8->addref(obj);
-        ArrayEntry* entry = &unk48->entries[count];
-        entry->Assign(obj);
-        if (obj) obj->unk8->release(obj, 0);
-    }
-    if (v.type >= 5) v.FUN_00983360();
-}
-
 // From src/ThirdParty_Scaleform/0x009B3B10_FUN_009B3B10.cpp
 // FUNCTION: 0x009B3B10
 struct FUN_009B3B10 {

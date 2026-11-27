@@ -64,30 +64,6 @@ bool __fastcall FUN_009C2C20(char* self, void*, int** context, Arg arg)
     return true;
 }
 
-// From src/ThirdParty_Scaleform/0x009C33C0_FUN_009C33C0.cpp
-// FUNCTION: 0x009C33C0
-template<class T, class E> void GASPrototype<T,E>::FUN_009C33C0(Argument* arg, unsigned count, Interface* iface) {
-    if (!(unk68 || iface)) {
-        ArrayData* p = (ArrayData*)GMemory::Alloc(12);
-        if (p) { p->entries = 0; p->unk4 = 0; p->unk8 = 0; p->FUN_00924580(count); } else p = 0;
-        unk68 = p;
-        return;
-    }
-    Value v; v.type = 0; Argument* a = arg; char* name = a->unk0 + 0x11c;
-    if (((Interface*)((char*)iface + 0x10))->f34(a, name, &v)) {
-        RefThing* obj = v.FUN_00983120(0);
-        if (obj) obj->unk8->addref(obj);
-        ArrayEntry* entry = &unk68->entries[count];
-        entry->Assign(obj);
-        if (obj) obj->unk8->release(obj, 0);
-    }
-    if (v.type >= 5) v.FUN_00983360();
-}
-
-
-
-template struct GASPrototype<GASDate,GASEnvironment>;
-
 // From src/ThirdParty_Scaleform/0x009C3800_FUN_009C3800.cpp
 // FUNCTION: 0x009C3800
 bool __fastcall FUN_009C3800(char* self, void*, int** context, Arg arg)

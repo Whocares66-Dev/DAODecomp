@@ -100,13 +100,6 @@ struct Wrapper { int pad0[2]; int kind; int pad0c[2]; FxTmp* data; void FUN_00A1
 
 // Replaces the stored three-word value and frees its previous allocation when the type is 3.
 
-// From src/ThirdParty_FaceFX/0x00A13300_FUN_00A13300.cpp
-// FUNCTION: 0x00A13300
-void FUN_00A13EB0_(OC3Ent::Face::FxFaceGraphNodeUserProperty* p, const OC3Ent::Face::FxFaceGraphNodeUserProperty& value)
-{
-    new (p) OC3Ent::Face::FxFaceGraphNodeUserProperty(value);
-}
-
 // From src/ThirdParty_FaceFX/0x00A13350_FUN_00A13350.cpp
 // FUNCTION: 0x00A13350
 void Wrapper::FUN_00A13350(void* p)

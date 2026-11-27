@@ -62,6 +62,12 @@ static volatile int dummyCounter;
 
 __declspec(noinline) EC::TileFade::TileFade() { dummyCounter = dummyCounter + 1; }
 
+// FUNCTION: 0x005CBCF0
+EC::TileFade::~TileFade() throw()
+{
+    End();
+}
+
 // From src/World/0x005CBD00_EC_ChunkTile_SetBounds.cpp
 namespace EC {
 // FUNCTION: 0x005CBD00

@@ -68,25 +68,6 @@ void __fastcall FUN_00420820(void* self)
     ((NotifyCall)(*object)[2])(object, 3, 0);
 }
 
-// From src/ThirdParty_Fesl/0x004208C0_FUN_004208C0.cpp
-// FUNCTION: 0x004208C0
-unsigned char FUN_004208C0(Result* out, FUN_0041FB90* src) {
- unsigned char allocated = 0;
- out->unk0 = src->unk18; out->unk4 = src->unk1C;
- if (src->chunkBegin && src->chunkBegin != src->chunkEnd) {
-  unsigned size = src->count;
-  if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-  unsigned total = size + 1;
-  out->unk8 = DAT_00C1D9E0->alloc(total, 2);
-  src->FUN_0041FBE0(out->unk8, size);
-  out->unk8[size] = 0;
-  out->unkC = total;
-  allocated = true;
- } else { out->unk8 = src->data; out->unkC = src->count + 1; }
- out->unk10 = src->unk2C; out->unk18 = src->unk4; out->unk1C = src->unk8;
- return allocated;
-}
-
 // From src/ThirdParty_Fesl/0x004209F0_FUN_004209F0.cpp
 // FUNCTION: 0x004209F0
 void FeslContext::FUN_004209F0(FeslEntry* entry, unsigned delay) {
@@ -95,59 +76,6 @@ void FeslContext::FUN_004209F0(FeslEntry* entry, unsigned delay) {
     if (!unk1C || entry->unk50 < unk1C) unk1C = entry->unk50;
 }
 
-// From src/ThirdParty_Fesl/0x00420A60_FUN_00420A60.cpp
-// FUNCTION: 0x00420A60
-int __stdcall FUN_00420A60(int* object)
-{
-    return object[7];
-}
-
 // From src/ThirdParty_Fesl/0x00420A70_FUN_00420A70.cpp
 // FUNCTION: 0x00420A70
 int __stdcall FUN_00420A70(FeslThing* p, int unused) { return p->unkB4; }
-
-// From src/ThirdParty_Fesl/0x00420A80_FUN_00420A80.cpp
-// FUNCTION: 0x00420A80
-int __stdcall FUN_00420A80(int unused, unsigned char enabled, int unused2)
-{
-    int result = 0;
-    if (enabled != result)
-        result = 0x40000000;
-    return result;
-}
-
-// From src/ThirdParty_Fesl/0x00420A90_FUN_00420A90.cpp
-// FUNCTION: 0x00420A90
-int __stdcall FUN_00420A90(void* param_1) {
-    FeslObject* obj = static_cast<FeslObject*>(param_1);
-    int value = obj->FUN_0041FC40(DAT_00BF1494);
-    if (value)
-        return DirtySDK::TagFieldGetNumber(value, 0);
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00420AC0_FUN_00420AC0.cpp
-// FUNCTION: 0x00420AC0
-unsigned __stdcall FUN_00420AC0(Obj* p) {
-    unsigned value = p->flags;
-    unsigned mask = (value & 0x40000000u) ? 0xffffffffu : 0u;
-    mask = ~mask;
-    return mask & value;
-}
-
-// From src/ThirdParty_Fesl/0x00420AE0_FUN_00420AE0.cpp
-// FUNCTION: 0x00420AE0
-int __stdcall FUN_00420AE0(void* param_1, char param_2, int param_3)
-{
-    int value = *(int*)((char*)param_1 + 0x1c);
-    if (value == 0 && param_2 != 0)
-        value = 0x40000000;
-    return value;
-}
-
-// From src/ThirdParty_Fesl/0x00420B00_FUN_00420B00.cpp
-// FUNCTION: 0x00420B00
-unsigned __stdcall FUN_00420B00(FUN_00420B00_Arg* param_1)
-{
-    return param_1->flags >> 30 & 1;
-}

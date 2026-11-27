@@ -173,14 +173,3 @@ unsigned char* __fastcall FUN_00422100(unsigned char* p) {
     p[0] = 0;
     return p;
 }
-
-// From src/ThirdParty_Fesl/0x00422230_FUN_00422230.cpp
-// FUNCTION: 0x00422230
-FeslChunkFlag::FeslChunkFlag(FeslTagOwner *owner)
-{
-    m_owner = owner;
-    m_pad = 0;
-    void *tag = owner->FUN_0041fc40("nextChunkFlag");
-    int value = (tag != 0) ? DirtySDK::TagFieldGetNumber(tag, 0) : 0;
-    m_flag = value != 0;
-}

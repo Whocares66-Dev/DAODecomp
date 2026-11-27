@@ -111,23 +111,6 @@ void GFxShapeNoStyles::vfunction7(int param_1, float param_2) {
     FUN_0094A7D0(param_1, param_2);
 }
 
-// From src/ThirdParty_Scaleform/0x0094D360_FUN_0094D360.cpp
-// FUNCTION: 0x0094D360
-void* GMemoryBuffer::Resize(unsigned int requested) {
-    unsigned int newSize = (requested + 0xfffU) & 0xfffff000U;
-    if (capacity < newSize)
-        goto reallocate;
-    if (capacity <= newSize)
-        goto done;
-    if (capacity - newSize <= 0x1000U)
-        goto done;
-reallocate:
-    data = GMemory::Realloc(data, newSize);
-    capacity = newSize;
-done:
-    return data;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D8A0_FUN_0094D8A0.cpp
 // FUNCTION: 0x0094D8A0
 void UnknownObject::FUN_0094D8A0(const Blob44& source) {

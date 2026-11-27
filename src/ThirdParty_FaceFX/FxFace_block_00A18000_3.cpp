@@ -142,12 +142,6 @@ struct FUN_00A1BE10_Type {
 };
 // Initializes the fields and constructs an array of 2048 elements.
 
-// From src/ThirdParty_FaceFX/0x00A18740_FUN_00A18740.cpp
-// FUNCTION: 0x00A18740
-void FUN_00A18740(Wrapper* dst, const Wrapper* src) {
-    new (dst) Wrapper(*src);
-}
-
 // From src/ThirdParty_FaceFX/0x00A19710_FUN_00A19710.cpp
 // FUNCTION: 0x00A19710
 FaceFXObject* Array::FUN_00A19710(FaceFXObject* archive) {
@@ -168,60 +162,3 @@ FaceFXObject* Array::FUN_00A19710(FaceFXObject* archive) {
  }
  return archive;
 }
-
-// From src/ThirdParty_FaceFX/0x00A19AC0_FUN_00A19AC0.cpp
-// FUNCTION: 0x00A19AC0
-int __stdcall FUN_00A19AC0(Stub* object)
-{
-    GraphicsDriver* type = object->Get()->ReturnThis();
-    int i = 0;
-    NameEntry* entry = DAT_00B57BF4;
-    do {
-        if (type->FUN_00A08FE0(entry->name))
-            return DAT_00B57BF0[i].value;
-        ++entry;
-        ++i;
-    } while ((int)entry < (int)(DAT_00B57BF4 + 9));
-    return -1;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1A880_FUN_00A1A880.cpp
-// FUNCTION: 0x00A1A880
-FxTicker* FUN_00A1A880(FxTicker* self, FxData* data) {
-    int count = data->count;
-    FUN_00A118E0(self->FUN_00A0E350((int)data)->FUN_00A0E350((int)&count), &data->buf);
-    data->count = count;
-    if (count == 0) {
-        FxBuf* b = &data->buf;
-        void* oldData = b->ptr;
-        b->ptr = 0;
-        _ReadWriteBarrier();
-        int cap = b->capacity;
-        b->capacity = 0;
-        b->unk10 = 0;
-        OC3Ent::Face::FxFree(oldData, cap * 4);
-    }
-    return self;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1B250_FUN_00A1B250.cpp
-// FUNCTION: 0x00A1B250
-void FaceArray::Release() {
-    FUN_00a1ab80(data, data + capacity * 5);
-    OC3Ent::Face::FxFree(data, count * 20);
-    data = 0;
-    capacity = 0;
-    count = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A1B4A0_FUN_00A1B4A0.cpp
-// FUNCTION: 0x00A1B4A0
-FUN_00A1B4A0_::~FUN_00A1B4A0_() {}
-
-// From src/ThirdParty_FaceFX/0x00A1B720_FUN_00A1B720.cpp
-// FUNCTION: 0x00A1B720
-FxObject::FxObject(const FxObject& other)
-    : unk0(other.unk0), unk4(other.unk4), unk8(other.unk8), unkC(other.unkC),
-      unk10(other.unk10), unk14(other.unk14), unk18(other.unk18), unk1C(other.unk1C),
-      unk20(other.unk20), unk24(other.unk24), unk28(other.unk28), unk2C(other.unk2C),
-      unk30(other.unk30), unk3C(other.unk3C) {}

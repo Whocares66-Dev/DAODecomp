@@ -11,6 +11,7 @@
 class GASLoadVarsLoaderCtorFunction : public GASCFunctionObject
 {
 public:
+    explicit GASLoadVarsLoaderCtorFunction(GASStringContext* context); // 0x009BC8C0
     virtual GASObject* CreateNewObject(GASStringContext*) const;    // slot 12, 0x009BD0A0
 };
 

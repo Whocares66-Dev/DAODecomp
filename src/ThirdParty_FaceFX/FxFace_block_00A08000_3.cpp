@@ -163,25 +163,3 @@ bool FxTable::FUN_00A09250(const char* text, unsigned* value) {
  b->FUN_00A15D40(entry);
  return 1;
 }
-
-// From src/ThirdParty_FaceFX/0x00A0A600_FUN_00A0A600.cpp
-// FUNCTION: 0x00A0A600
-void FxObject::FUN_00A0A600() {
- data.FUN_00A1BE80(&array + 1);
- array.FUN_00A19360(&array + 1, &data);
- if (!head) {
-  FxNode* p = (FxNode*)OC3Ent::Face::FxAlloc(12);
-  head = p;
-  if (p) { p->next = 0; p->prev = 0; }
-  head->next = head; head->prev = head;
- }
- FxNode* node = head->next;
- if (!head) {
-  FxNode* p = (FxNode*)OC3Ent::Face::FxAlloc(12);
-  head = p;
-  if (p) { p->next = 0; p->prev = 0; }
-  head->next = head; head->prev = head;
- }
- FxNode* end = head;
- while (node != end) { node->item->FUN_00A0C5E0(this); node = node->next; }
-}

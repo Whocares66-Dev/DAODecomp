@@ -549,7 +549,7 @@ unsigned char SoundManager::UnloadProject(void* name, unsigned char force)
 {
     unsigned char r = 0;
     if (projects != 0) {
-        r = projects->LoadProject(name, force);
+        r = projects->UnloadProject(name, force);
     }
     return r;
 }
@@ -665,6 +665,18 @@ void SoundManager::StopByPath(ECBase::ECString* path)
             (*liveInstances.GetOrDefault(i))->Stop(false);
         }
     }
+}
+
+// From src/Audio/SoundManager_2.cpp
+// FUNCTION: 0x005BA220
+unsigned char SoundManager::LoadProject(void* name, unsigned char precache)
+{
+    SoundProjectMap* p = projects;
+    unsigned char result = false;
+    if (p) {
+        result = p->LoadProject(name, precache);
+    }
+    return result;
 }
 
 // FUNCTION: 0x005BBBD0

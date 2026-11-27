@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxCharacter.h"
+#include "gfx/GFxSprite.h"
 
 // FUNCTION: 0x0091FBA0 GFxCharacter::GetMovieRoot
 
@@ -12,7 +13,15 @@
 
 // FUNCTION: 0x0091FBF0 GFxCharacter::GetASRootMovie
 
+// FUNCTION: 0x0091FC00 GFxCharacter::OnEventLoad
+
+// FUNCTION: 0x0091FC40 GFxCharacter::OnKeyEvent
+
 // FUNCTION: 0x00922F80 GFxCharacter::GetRectBounds
+
+// FUNCTION: 0x0092AB10 GFxCharacter::GetWorldMatrix
+extern GFxCharacter::Matrix (GFxCharacter::*const EmitCharacterWorldMatrix)() const =
+    &GFxCharacter::GetWorldMatrix;
 
 // FUNCTION: 0x0097B030
 const GASString& GFxCharacter::GetName() const
@@ -66,6 +75,17 @@ GRenderer::BlendType GFxCharacter::GetActiveBlendMode() const
     return blend;
 }
 
+// FUNCTION: 0x0097B180
+GASEnvironment* GFxCharacter::GetASEnvironment()
+{
+    GFxASCharacter* parent = GetParent();
+    while (parent && !parent->GASObjectInterface::IsSprite())
+        parent = parent->GetParent();
+    if (!parent)
+        return 0;
+    return parent->GASObjectInterface::ToSprite()->GetASEnvironment();
+}
+
 // FUNCTION: 0x0097B1D0
 const GASEnvironment* GFxCharacter::GetASEnvironment() const
 {
@@ -90,6 +110,14 @@ bool GFxCharacter::IsVerboseActionErrors() const
 GFxASCharacter* GFxCharacter::ToASCharacter()
 {
     return IsASCharacter() ? static_cast<GFxASCharacter*>(this) : NULL;
+}
+
+// FUNCTION: 0x0097B240
+void GFxCharacter::OnEventUnload()
+{
+    if (IsTopmostLevelFlagSet())
+        GetMovieRoot()->RemoveTopmostLevelCharacter(this);
+    OnEvent(GFxEventId::Event_Unload);
 }
 
 // FUNCTION: 0x0097B310

@@ -96,12 +96,6 @@ void FUN_00A09850();
 namespace OC3Ent { namespace Face { class FxAnimGroup { public: FxAnimGroup(); }; } }
 // Constructs an animation group at the supplied address.
 
-// From src/ThirdParty_FaceFX/0x00A09100_FUN_00A09100.cpp
-// FUNCTION: 0x00A09100
-void fun_00a09100(void* storage, const Obj* src) {
-    new (storage) Obj(*src);
-}
-
 // From src/ThirdParty_FaceFX/0x00A09160_FUN_00A09160.cpp
 // FUNCTION: 0x00A09160
 void FxArray::FUN_00A09160(unsigned index) {
@@ -115,13 +109,4 @@ void FxArray::FUN_00A09160(unsigned index) {
  if (last) last->destroy();
  last = data + size;
  *last = FxString();
-}
-
-// From src/ThirdParty_FaceFX/0x00A09440_FUN_00A09440.cpp
-// FUNCTION: 0x00A09440
-void __fastcall FUN_00A09440(int *p)
-{
-	p[0] = 0;
-	p[1] = 0;
-	p[2] = 0;
 }

@@ -672,6 +672,49 @@ void Fesl::FeslUnknown_00428460::vf24(
     }
 }
 
+// Adds entitlement and date fields to the request.
+// FUNCTION: 0x0042B6D0
+void Fesl::FeslUnknown_00428460::FUN_0042B6D0(
+    FeslUnknown_0041F960* fields, __int64 userId, bool master, const char* id,
+    const char* tag, bool global, const char* status, const char* group,
+    const char* catalog, const char* product, FeslDate* start, FeslDate* end)
+{
+    unsigned storage[8];
+    char* text = reinterpret_cast<char*>(storage);
+    if (id && *id)
+        fields->FUN_00424690("entitlementId", id);
+    if (tag && *tag)
+        fields->FUN_00424690("entitlementTag", tag);
+    if (userId) {
+        if (master) {
+            sprintf(text, "%I64d", userId);
+            fields->FUN_00424690("masterUserId", text);
+        } else {
+            sprintf(text, "%I64d", userId);
+            fields->FUN_00424690("userId", text);
+        }
+    }
+    fields->FUN_00424580("global", global != 0);
+    if (status && *status)
+        fields->FUN_00424690("status", status);
+    if (group && *group)
+        fields->FUN_00424690("groupName", group);
+    if (catalog && *catalog)
+        fields->FUN_00424690("productCatalog", catalog);
+    if (product && *product)
+        fields->FUN_00424690("productId", product);
+    if (start) {
+        text[0] = 0;
+        start->ToString(text, 25);
+        fields->FUN_00424690("grantStartDate", text);
+    }
+    if (end) {
+        text[0] = 0;
+        end->ToString(text, 25);
+        fields->FUN_00424690("grantEndDate", text);
+    }
+}
+
 // FUNCTION: 0x0042E8D0
 void Fesl::FeslUnknown_00428460::vf3C(
     FeslUnknown_0041F960* fields, __int64 userId, bool master,

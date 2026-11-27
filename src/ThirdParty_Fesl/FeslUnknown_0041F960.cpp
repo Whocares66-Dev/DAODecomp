@@ -2,6 +2,7 @@
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
+#include "Fesl/FeslUnknown_00426A80.h"
 #include "Fesl/FeslUnknown_0041CBB0.h"
 #include "Fesl/TitleParameters.h"
 #include "DirtySDK/TagField.h"
@@ -514,6 +515,32 @@ bool FeslUnknown_0041F960::FUN_004202F0(const char* key, void* out, int size)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(buf, 2);
     return false;
+}
+
+// FUNCTION: 0x004208C0
+unsigned char FUN_004208C0(FeslAriesPacket* out, FeslUnknown_0041F960* source)
+{
+    unsigned char allocated = 0;
+    out->type = source->messageType;
+    out->subtype = source->unk1C;
+    if (source->first && source->first != source->last) {
+        unsigned length = source->length;
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        unsigned size = length + 1;
+        out->payload = static_cast<char*>(DAT_00C1D9E0->vf07_Allocate(size, 2));
+        source->FUN_0041FBE0(const_cast<char*>(out->payload), length);
+        const_cast<char*>(out->payload)[length] = 0;
+        out->size = size;
+        allocated = 1;
+    } else {
+        out->payload = source->data;
+        out->size = source->length + 1;
+    }
+    out->unk10 = source->unk2C;
+    out->fields.unk04 = source->unk04;
+    out->fields.unk08 = source->unk08;
+    return allocated;
 }
 
 // FUNCTION: 0x004244D0

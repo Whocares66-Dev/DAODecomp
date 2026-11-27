@@ -1,10 +1,12 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MemoryFootprintTally.h"
 #include "Math/VectorUA4f.h"
+#include <new>
 #include <string.h>
 #include "dao_vc8_intrin.h"
 
@@ -39,6 +41,34 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::SampleSpawnVolume(Vector3* 
 ECBase::ECString* GraphicsStructures::ObjectNodeEmitterBlueprint::GetMaterialName()
 {
     return &materialName;
+}
+
+// FUNCTION: 0x005600E0
+void* GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(void* memory, void* owner, void* blueprint)
+{
+    return new (memory) ObjectNodeEmitterSpriteLinked<SpriteParticle>(
+        static_cast<Object*>(owner), static_cast<ObjectNodeBlueprint*>(blueprint));
+}
+
+// FUNCTION: 0x00560140
+void* GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(void* memory, void* owner, void* blueprint)
+{
+    return new (memory) ObjectNodeEmitterSprite<SpriteParticle>(
+        static_cast<Object*>(owner), static_cast<ObjectNodeBlueprint*>(blueprint));
+}
+
+// FUNCTION: 0x005601A0
+void* GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedPhysicsSpriteNode(void* memory, void* owner, void* blueprint)
+{
+    return new (memory) ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>(
+        static_cast<Object*>(owner), static_cast<ObjectNodeBlueprint*>(blueprint));
+}
+
+// FUNCTION: 0x00560200
+void* __cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSpriteNode(void* memory, void* owner, void* blueprint)
+{
+    return new (memory) ObjectNodeEmitterSprite<PhysicsSpriteParticle>(
+        static_cast<Object*>(owner), static_cast<ObjectNodeBlueprint*>(blueprint));
 }
 
 // FUNCTION: 0x00560370

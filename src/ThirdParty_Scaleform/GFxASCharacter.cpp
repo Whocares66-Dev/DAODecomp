@@ -13,6 +13,7 @@ bool EmitGetScriptMemberRaw(GFxASCharacter& character, GASStringContext* context
     return character.GFxASCharacter::GetMemberRaw(context, name, value);
 }
 #pragma inline_depth()
+#include "gfx/GFxPlayerImpl.h"
 
 // FUNCTION: 0x0091FC90 GFxASCharacter::SetBlendMode
 #pragma inline_depth(0)
@@ -63,6 +64,8 @@ bool GFxASCharacter::vfA0()
     return unk8E;
 }
 
+// FUNCTION: 0x0092A650 GFxASCharacter::GeomDataType::GeomDataType
+
 // FUNCTION: 0x0097B380
 void GFxASCharacter::UpdateAlphaFlag()
 {
@@ -70,6 +73,15 @@ void GFxASCharacter::UpdateAlphaFlag()
         Flags |= Mask_Alpha0;
     else
         Flags &= ~Mask_Alpha0;
+}
+
+// FUNCTION: 0x0097B4A0
+void GFxASCharacter::CharacterGetDepth(const GASFnCall& fn)
+{
+    GFxASCharacter* character = fn.ThisPtr->ToASCharacter();
+    if (!character)
+        character = fn.Env->GetTarget();
+    fn.Result->SetInt(character->GetDepth() - 0x4000);
 }
 
 // FUNCTION: 0x0097B640
@@ -82,6 +94,12 @@ bool GFxASCharacter::IsFocusRectEnabled() const
     if (root != this)
         return root->IsFocusRectEnabled();
     return true;
+}
+
+// FUNCTION: 0x0097BA10
+GASGlobalContext* GFxASCharacter::GetGC() const
+{
+    return GetMovieRoot()->pGlobalContext;
 }
 
 // From src/ThirdParty_Scaleform/0x0097BAB0_FUN_0097BAB0.cpp
@@ -118,12 +136,36 @@ bool GFxASCharacter::InstanceOf(GASEnvironment* penv, const GASObject* prototype
     return false;
 }
 
+// FUNCTION: 0x0097BDC0
+bool GFxASCharacter::Watch(GASStringContext* context, const GASString& name,
+                          const GASFunctionRef& callback, const GASValue& userData)
+{
+    GPtr<GASObject> object = GetASObject();
+    return object ? object->Watch(context, name, callback, userData) : false;
+}
+
+// FUNCTION: 0x0097BE20
+bool GFxASCharacter::Unwatch(GASStringContext* context, const GASString& name)
+{
+    GPtr<GASObject> object = GetASObject();
+    return object ? object->Unwatch(context, name) : false;
+}
+
 // FUNCTION: 0x0097C010 find_index_core
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container EventHandlersContainer;
 
 ptrdiff_t EmitFindIndexCore(const EventHandlersContainer& c, const GFxEventId& key, size_t hash_value)
 {
     return c.get_alt(key) != 0 ? 1 : 0;
+}
+
+// FUNCTION: 0x0097C1C0
+void GFxASCharacter::OnEventUnload()
+{
+    GFxCharacter::OnEventUnload();
+    GFxMovieRoot* root = GetMovieRoot();
+    if (root && root->IsFocused(this))
+        root->ResetFocus();
 }
 
 // From src/ThirdParty_Scaleform/0x0097C2A0_FUN_0097C2A0.cpp
@@ -147,6 +189,29 @@ const GASString& GFxASCharacter::GetName() const
 }
 
 inline GASFnCall::~GASFnCall() {}
+
+// FUNCTION: 0x0097E6C0
+bool GFxASCharacter::ExecuteFunction(const GASFunctionRef& function, const GASValueArray& params)
+{
+    if (!function.IsNull())
+    {
+        GASValue result;
+        GASEnvironment* penv = GetASEnvironment();
+        int nArgs = (int)params.size();
+        if (nArgs > 0)
+        {
+            for (int i = nArgs - 1; i >= 0; --i)
+                penv->Push(params[i]);
+        }
+        function.Invoke(GASFnCall(&result, this, penv, nArgs, penv->GetTopIndex()));
+        if (nArgs > 0)
+        {
+            penv->Drop(nArgs);
+        }
+        return true;
+    }
+    return false;
+}
 
 // FUNCTION: 0x0097E7F0
 bool GFxASCharacter::ExecuteCFunction(const GASCFunctionPtr function, const GASValueArray& params)

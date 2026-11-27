@@ -268,6 +268,26 @@ void MapAbstractionBuilder::SetParentEntrance(
     self->WriteByte(idx, value, bytes);
 }
 
+// FUNCTION: 0x00A4F3C0
+int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction* abstraction, unsigned int block,
+                                                  unsigned int entrance, std::vector<unsigned int>* volatile visited)
+{
+    std::vector<unsigned int>* set = visited;
+    if (((*set)[block] >> entrance) & 1)
+        return 0;
+
+    (*set)[block] |= 1u << entrance;
+    int count = 1;
+    typedef std::pair<unsigned short, unsigned short> Entrance;
+    std::vector<Entrance> neighbours;
+    abstraction->Neighbours(block, entrance, &neighbours);
+    for (unsigned int i = 0; i < neighbours.size(); ++i) {
+        const Entrance& next = neighbours[i];
+        count += CountConnectedEntrances(abstraction, neighbours[i].first, next.second, set);
+    }
+    return count;
+}
+
 // FUNCTION: 0x00A4F500
 int MapAbstractionBuilder::AddEdgeByte(void* bytes, int start, int count, int a4, int a5, int a6, int a7)
 {

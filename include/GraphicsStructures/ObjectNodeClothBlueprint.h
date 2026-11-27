@@ -4,27 +4,27 @@
 // constructor 0x005B35C0. The constructor clears +0x184 and +0x190; the destructor 0x005B3A00 deletes +0x188 (after
 // its own cleanup call 0x005B3980) and +0x18C (through its virtual deleting destructor).
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include <string>
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 namespace GraphicsStructures {
 class ClothDescription;
-class ClothSimObject;
+class MeshChunk;
 
 class ObjectNodeClothBlueprint : public ObjectNodeBlueprint {
 public:
     ObjectNodeClothBlueprint();  // 0x005B35C0
-    virtual ~ObjectNodeClothBlueprint();  // 0x005B3AD0 (scalar deleting), body 0x005B3A00
+    virtual ~ObjectNodeClothBlueprint();  // 0x005B3A00 (scalar deleting 0x005B3AD0)
     virtual ObjectNode* Instantiate(char** cursor, void* auxiliary, Object* owner, Object* target, ObjectBlueprint* objectBlueprint, int* readerWord);  // 0x005B36C0
     virtual unsigned GetNodeSize();  // 0x005B36B0
     void* CookClothMesh(void* meshData, void* points, void* indices);  // 0x00597B20
 
-    std::wstring w130;  // +0x130
-    std::wstring w14C;  // +0x14C
-    std::wstring w168;  // +0x168
+    ECBase::ECString w130;  // +0x130
+    ECBase::ECString w14C;  // +0x14C
+    ECBase::ECString w168;  // +0x168
     bool b184;  // +0x184
     ClothDescription* clothDesc;  // +0x188
-    ClothSimObject* sim;  // +0x18C
+    MeshChunk* sim;  // +0x18C
     int i190;  // +0x190
     char pad_0194[0xC];  // +0x194 to the end, nothing proves a field
 };

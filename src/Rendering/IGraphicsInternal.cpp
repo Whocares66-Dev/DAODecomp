@@ -8,6 +8,7 @@
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "EclipseGame.h"
 #include "FacialAnimation/FacialAnimationManager.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialManager.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -25,6 +26,7 @@
 #include "Renderer/Renderer.h"
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/ShaderParameter.h"
+#include "Renderer/ShadowMaps.h"
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Stub.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -41,6 +43,8 @@ extern unsigned int g_streamingThreadId;
 extern int g_lastAppliedMaterialPass;
 extern double g_aspectRatioSixteenByNine;
 extern GUI::ScaleformManager* g_scaleformManager;
+extern bool g_multiProcessorMode;
+extern bool g_fullscreen;
 
 namespace Multithreading {
 DWORD GetCurrentThreadId();
@@ -52,11 +56,11 @@ void __cdecl SelectDepthPath();
 void __cdecl BindMainRenderTarget(unsigned char flag);
 void ShutdownUmbra();
 void ReleaseDriverManagerObject();
-
-namespace ShadowMaps {
-void SetEnabled(bool enabled);
-void Shutdown();
-}
+void SetLowEndHardwareMode(bool enabled);
+void AutoDetectVideoSettings();
+void InitUmbra(bool toolset);
+Renderer* CreateRenderer(Graphics::GraphicsDriver*, HWND, const ECBase::ECString*, unsigned, unsigned, int, int, bool, bool, bool, int);
+Renderer* CreateOverlayRenderer(Renderer*);
 }
 
 namespace Graphics {
@@ -68,7 +72,9 @@ namespace GraphicsStructures {
 unsigned int __cdecl GetVertexStride(VertexElement* elements);
 void AdvanceFrameStamp();
 void ShutdownPrimitives();
+void CreateParticleVertexPools();
 void DestroyParticleVertexPools();
+void InitializePrimitives(Graphics::GraphicsDriver* driver, Font* font, int segments);
 void __cdecl ResetParticleVertexPools();
 void* __cdecl CreateBoxPrimitive(
     void* corner, void* size, int physics, int ownerId, int flagA, int flagB, float lifetime);
@@ -83,6 +89,16 @@ void EnableTexturePool();
 template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 template<> void ECBase::ECDynArray<IGameRenderOperation*>::GetRange(
     IGameRenderOperation*** first, IGameRenderOperation*** last);
+
+static __forceinline Graphics::MaterialObjectInstance* CreateMaterial(Graphics::MaterialObjectManager* manager, const ECBase::ECString& name)
+{
+    return static_cast<Graphics::MaterialObjectInstance*>(manager->CreateInstance(const_cast<ECBase::ECString*>(&name)));
+}
+
+static __forceinline void SetClearFlags(Renderer::Renderer* renderer, const unsigned& flags)
+{
+    renderer->SetClearFlags(const_cast<unsigned*>(&flags));
+}
 
 inline Eclipse::IGraphics::~IGraphics() { }
 
@@ -805,6 +821,82 @@ void Eclipse::IGraphicsInternal::DeferDelete(unsigned int obj)
 void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 {
     deferredDeletes.DeleteAll(0);
+}
+
+// FUNCTION: 0x00529C70
+bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, unsigned height, bool fullscreen, bool a5, int a6)
+{
+    GraphicsStructures::GraphicsStructuresManager::Create();
+    directDriver = D3DDriver::D3DGraphicsDriverManager::Get()->AcquireGraphicsDriver(
+        reinterpret_cast<HWND>(window), &width, &height, 0, !fullscreen, true, true, a5, 1, a6);
+    if (!directDriver)
+        return false;
+
+    if (!directDriver->vfunction42()->SupportsShaderModel(2))
+        return false;
+
+    bool lowEnd = !directDriver->vfunction42()->SupportsShaderModel(3);
+    Renderer::SetLowEndHardwareMode(lowEnd);
+    Renderer::AutoDetectVideoSettings();
+
+    threadedDriver = new Renderer::ThreadedGraphicsDriver(directDriver);
+    renderThreadDriver = directDriver;
+    if (g_multiProcessorMode)
+        submitDriver = threadedDriver;
+    else
+        submitDriver = directDriver;
+
+    Renderer::InitUmbra(gameRenderingFlag == 0);
+    Renderer::FrameBufferEffects::Startup(directDriver, &g_emptyString);
+    Renderer::ShadowMaps::Create();
+    Graphics::MaterialManager::Get()->LoadStandardMaterials();
+    GraphicsStructures::CreateParticleVertexPools();
+
+    renderer = Renderer::CreateRenderer(
+        directDriver, reinterpret_cast<HWND>(window), &ECBase::ECString(L"MainRenderTexture"), width, height, 0, 0x21, true, true, false, 0);
+
+    GraphicsStructures::Font* font = renderer->unk3C;
+    GraphicsStructures::InitializePrimitives(directDriver, font, 0xf);
+    SetClearFlags(renderer, 3);
+
+    DisplaySettings settings = directDriver->GetDisplaySettings();
+    width = settings.width;
+    height = settings.height;
+
+    overlay60 = Renderer::CreateOverlayRenderer(renderer);
+    if (!renderer)
+        return false;
+
+    SetWindowSize(width, height);
+    g_fullscreen = fullscreen;
+    f_c4 = fullscreen;
+
+    if (gameRenderingFlag != 0) {
+        field158 = new Renderer::SubmissionQueueNULL();
+        fieldF0 = new Renderer::ScaleformRenderer();
+
+        if (objD)
+            delete static_cast<Graphics::MaterialObjectInstance*>(objD);
+        Graphics::MaterialObjectManager* mom = Graphics::MaterialObjectManager::Get();
+        objD = CreateMaterial(mom, L"MixGUI");
+
+        if (vignetteMaterial)
+            delete vignetteMaterial;
+        vignetteMaterial = CreateMaterial(mom, L"VignetteGUI");
+
+        BuildMixGuiQuad();
+        BuildVignetteMesh();
+
+        if (Multithreading::ThreadManager::Get()->IsMultithreaded()) {
+            unk118 = new Renderer::RenderCommandProcessorTask(static_cast<Renderer::ThreadedGraphicsDriver*>(threadedDriver));
+            Multithreading::ThreadManager::Get()->QueueTask(unk118, 0);
+        } else {
+            unk118 = 0;
+        }
+    }
+
+    Renderer::SelectDepthPath();
+    return true;
 }
 
 // FUNCTION: 0x0052A090

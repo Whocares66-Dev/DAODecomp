@@ -1601,6 +1601,39 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
     return 0;
 }
 
+// From src/Scripting/0x00658CC0_ScriptCommand_ENABLEEVENT.cpp
+// FUNCTION: 0x00658CC0
+int ScriptCommand::ENABLEEVENT(int, int)
+{
+    int objId;
+    int enable;
+    int event;
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&enable) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&event) == 0)
+        return -639;
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
+    if (obj != 0) {
+        if (obj->vf18() != 0) {
+            CCObject* r = (CCObject*)obj->vf18();
+            r->SetEventEnabled(event, enable);
+            return 0;
+        }
+        if (obj->objectType == 4) {
+            CCArea* area = (CCArea*)obj->vf08();
+            area->SetEventEnabled(event, enable);
+            return 0;
+        }
+        if (obj->objectType == 3) {
+            CCModule* m = (CCModule*)obj->vf1C();
+            m->SetEventEnabled(event, enable);
+        }
+    }
+    return 0;
+}
+
 // From src/Scripting/0x00658DB0_ScriptCommand_REGISTEREVENTLISTENER.cpp
 // FUNCTION: 0x00658DB0
 int ScriptCommand::REGISTEREVENTLISTENER(int, int)

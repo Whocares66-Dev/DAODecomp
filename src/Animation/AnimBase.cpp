@@ -28,6 +28,7 @@
 #include "AnimBaseParts.h"
 #include "CRules.h"
 #include "ECResMan/ResMan.h"
+#include "LodManager.h"
 #include "Map.h"
 #include "Resources.h"
 #include "Gff4/StructReader.h"
@@ -812,6 +813,30 @@ void AnimBase::LoadTransitionMap(void* name)
         ReleaseTransitionMap();
     }
     transitionMap = tbi;
+}
+
+// FUNCTION: 0x00A5D5D0
+char AnimBase::LodLevelFromBand(int level, int band)
+{
+    bool changed = false;
+    unsigned int unavailable = UnavailableLevels();
+    const int* row = reinterpret_cast<const int*>(LodManager::LevelOrderRow(level));
+    int& selectedLevel = level;
+    int i = 0;
+    do {
+        int candidate = row[i];
+        if ((unavailable & (1 << candidate)) == 0) {
+            selectedLevel = candidate;
+            break;
+        }
+        ++i;
+    } while (i < 4);
+    if (selectedLevel != ownerLodLevel) {
+        ownerLodLevel = selectedLevel;
+        modelLods->ReloadModel(band);
+        changed = true;
+    }
+    return changed;
 }
 
 // From src/Animation/0x00A5D640_AnimBase_SetOwnerLodLevel.cpp

@@ -184,13 +184,6 @@ void FUN_00922C50(Interface* iface, int arg, int value)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00922FA0_FUN_00922FA0.cpp
-// FUNCTION: 0x00922FA0
-int __fastcall FUN_00922FA0(int* p) {
-    unsigned count = (unsigned)p[7] - 1;
-    return ((p[2] - p[3]) >> 4) + (count << 5);
-}
-
 // From src/ThirdParty_Scaleform/0x00922FC0_FUN_00922FC0.cpp
 // FUNCTION: 0x00922FC0
 Word FUN_00922FC0_Object::FUN_00922FC0() {

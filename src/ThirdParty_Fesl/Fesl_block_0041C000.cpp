@@ -51,16 +51,6 @@ public:
 };
 }
 
-// From src/ThirdParty_Fesl/0x0041CAD0_FUN_0041CAD0.cpp
-// FUNCTION: 0x0041CAD0
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041CD10_FUN_0041CD10.cpp
 // FUNCTION: 0x0041CD10
 int FeslObject::FUN_0041CD10(FeslHolder* holder) {

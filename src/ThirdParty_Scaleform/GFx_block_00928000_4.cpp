@@ -150,13 +150,6 @@ int GASTextFieldObject::FUN_00929820() {
     return (int)p;
 }
 
-// From src/ThirdParty_Scaleform/0x0092A800_FUN_0092A800.cpp
-// FUNCTION: 0x0092A800
-float __fastcall FUN_0092A760(unsigned char* param_1)
-{
-    return param_1[0x136] * 0.0625;
-}
-
 // From src/ThirdParty_Scaleform/0x0092AAB0_FUN_0092AAB0.cpp
 // FUNCTION: 0x0092AAB0
 char* GFxEditTextCharacter::vfunction2(int arg)
@@ -164,23 +157,3 @@ char* GFxEditTextCharacter::vfunction2(int arg)
     return &DAT_00adff52;
 }
 
-// From src/ThirdParty_Scaleform/0x0092AAD0_FUN_0092AAD0.cpp
-// FUNCTION: 0x0092AAD0
-unsigned int FUN_0092AAD0(unsigned int value)
-{
-    return value / 20;
-}
-
-// From src/ThirdParty_Scaleform/0x0092AB10_FUN_0092AB10.cpp
-// FUNCTION: 0x0092AB10
-GMatrix2D* GMatrix2D::FUN_0092AB10(GMatrix2D* matrix) {
-    matrix->SetIdentity();
-    FUN_0097B040(matrix);
-    return matrix;
-}
-
-// From src/ThirdParty_Scaleform/0x0092AB30_FUN_0092AB30.cpp
-// FUNCTION: 0x0092AB30
-void ScaleformData::SetPackedValue(unsigned int value) {
-    unk140 = (static_cast<unsigned int>(unk137) << 24) | (value & 0x00ffffff);
-}

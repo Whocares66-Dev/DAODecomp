@@ -166,38 +166,6 @@ void FUN_00933510(GFxHolder* holder, const char* text, ...) {
     va_end(args);
 }
 
-// From src/ThirdParty_Scaleform/0x00933730_FUN_00933730.cpp
-// FUNCTION: 0x00933730
-bool FUN_00933730_Class::FUN_00933730(int arg, GASValue* result, List* list) {
- if (!result) return false;
- if (list) {
-  for (int i = list->count - 1; i >= 0; --i) {
-   Interface* p = (Interface*)list->items[i].GetOffset();
-   if (p && p->vtable->test(p, &context, arg, 0)) {
-    switch (p->vtable->type(p)) {
-    case 2: case 3: case 4: case 5:
-     ((Target*)result)->FUN_00983EA0((Source*)((char*)p - 0x6c)); break;
-    default: result->FUN_00984200((Object*)((char*)p - 0x10)); break;
-    }
-    return true;
-   }
-
-  }
- }
- if (source) {
-  if (source->iface.vtable->test(&source->iface, &context, arg, 0)) {
-   ((Target*)result)->FUN_00983EA0(source);
-   return true;
-  }
-  Object* object = context.vtable->unk290;
-  if (object && object->iface.vtable->test(&object->iface, &context, arg, 0)) {
-   result->FUN_00984200(object);
-   return true;
-  }
- }
- return false;
-}
-
 // From src/ThirdParty_Scaleform/0x00933B10_FUN_00933B10.cpp
 // FUNCTION: 0x00933B10
 void __fastcall FUN_00933B10(ArrayData* self, void*, volatile unsigned requested) {
@@ -223,23 +191,6 @@ void __fastcall FUN_00933B10(ArrayData* self, void*, volatile unsigned requested
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00933CF0_FUN_00933CF0.cpp
-// FUNCTION: 0x00933CF0
-void __cdecl FUN_00933CF0(int* p, int arg, int value)
-{
-    int* base = p ? p - 7 : 0;
-    int* adjusted = base + 7;
-    int* object = adjusted ? adjusted - 7 : 0;
-    unsigned char enabled = (unsigned char)((unsigned)object[8] >> 1) & 1;
-    if (enabled) {
-        int* handler = *(int**)(base[6] + 0x14);
-        if (handler) {
-            typedef void (__thiscall *Callback)(int*, int, int, int*);
-            ((Callback*)*handler)[1](handler, 0x33, arg, &value);
-        }
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00933D40_FUN_00933D40.cpp
 // FUNCTION: 0x00933D40
 FUN_00933D40_T* FUN_00933D40_T::FUN_00933D40(const int* src) {
@@ -260,18 +211,4 @@ char* FUN_00933D90_Context::FUN_00933D90(unsigned int index) {
         result = unk18[offset >> 5] + (offset & 31) * 16;
     }
     return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00933F10_FUN_00933F10.cpp
-// FUNCTION: 0x00933F10
-State32::State32() {
-    unk0 = 0;
-    unk4 = 0;
-    unk5 = 0;
-    unkC = 0.0f;
-    unk8 = 0.0f;
-    unk14 = 0.0f;
-    unk10 = 0.0f;
-    unk1C = 0.0f;
-    unk18 = 0.0f;
 }

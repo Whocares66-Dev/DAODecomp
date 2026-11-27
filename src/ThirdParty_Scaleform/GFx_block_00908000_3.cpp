@@ -73,24 +73,6 @@ struct Owner {
 
 // Updates the state and signals the associated event while holding the lock.
 
-// From src/ThirdParty_Scaleform/0x0090A960_FUN_0090A960.cpp
-// FUNCTION: 0x0090A960
-int GJPEGInputImpl_jpeglib::FUN_0090A960() {
-    if (!unk309) {
-        if (setjmp(*unk304)) {
-            jpeg_destroy(&jpeg);
-            unk308 = 0;
-            unk309 = 1;
-            return 0;
-        }
-        if (jpeg.unk14 != 0xca)
-            jpeg_read_header(&jpeg, 1);
-        unk308 = 1;
-        return 1;
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0090AE50_FUN_0090AE50.cpp
 // FUNCTION: 0x0090AE50
 void** __fastcall FUN_0090AE50(void** self, void*, void** ref) {

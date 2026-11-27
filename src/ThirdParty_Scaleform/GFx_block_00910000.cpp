@@ -91,16 +91,6 @@ void __fastcall FUN_009104C0(void** self, void*, unsigned size) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009106D0_FUN_009106D0.cpp
-// FUNCTION: 0x009106D0
-void __stdcall FUN_009106D0(float* out)
-{
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 0.0f;
-    out[3] = 0.0f;
-}
-
 // From src/ThirdParty_Scaleform/0x00911590_FUN_00911590.cpp
 // FUNCTION: 0x00911590
 void __fastcall FUN_00911590(void** self, void*, unsigned count)

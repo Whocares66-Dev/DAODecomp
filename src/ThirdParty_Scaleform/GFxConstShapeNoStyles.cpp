@@ -179,6 +179,39 @@ UInt32 GFxConstShapeNoStyles::ComputeGeometryHash() const
     return hash;
 }
 
+// FUNCTION: 0x009495E0
+static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle>* stylesArg, GFxLoadProcess* pArg, GFxTagType tagTypeArg)
+{
+    UInt lineStyleCountVar = pArg->ReadU8();
+
+    pArg->LogParse("  GFx_ReadLineStyles: count = %d\n", lineStyleCountVar);
+
+    if (lineStyleCountVar == 0xFF)
+    {
+        lineStyleCountVar = pArg->ReadU16();
+        pArg->LogParse("  GFx_ReadLineStyles: count2 = %d\n", lineStyleCountVar);
+    }
+
+    int offVar = pArg->Tell();
+
+    if (stylesArg)
+    {
+        UInt baseIndexVar = (UInt)stylesArg->size();
+        stylesArg->resize(baseIndexVar + lineStyleCountVar);
+
+        for (UInt iVar = 0; iVar < lineStyleCountVar; iVar++)
+        {
+            pArg->AlignStream();
+            (*stylesArg)[baseIndexVar + iVar].Read(pArg, tagTypeArg);
+        }
+    }
+    else if (lineStyleCountVar > 0)
+    {
+        pArg->LogError("Error: GFx_ReadLineStyles, trying to read %d linestyles into no-style shape\n", lineStyleCountVar);
+    }
+    return offVar;
+}
+
 // Virtual slot 5 thunk of GFxConstShapeNoStyles forwarding to GFxConstShapeNoStyles::ComputeBound (0x00948F80).
 // FUNCTION: 0x00949730
 void __fastcall FUN_00949730(const GFxConstShapeNoStyles* pthis, void*, GRectF* out)
@@ -212,38 +245,6 @@ static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle>* stylesArg, GFxLoadProce
     else if (fillStyleCountVar > 0)
     {
         pArg->LogError("Error: GFx_ReadFillStyles, trying to read %d fillstyles into no-style shape\n", fillStyleCountVar);
-    }
-    return offVar;
-}
-
-static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle>* stylesArg, GFxLoadProcess* pArg, GFxTagType tagTypeArg)
-{
-    UInt lineStyleCountVar = pArg->ReadU8();
-
-    pArg->LogParse("  GFx_ReadLineStyles: count = %d\n", lineStyleCountVar);
-
-    if (lineStyleCountVar == 0xFF)
-    {
-        lineStyleCountVar = pArg->ReadU16();
-        pArg->LogParse("  GFx_ReadLineStyles: count2 = %d\n", lineStyleCountVar);
-    }
-
-    int offVar = pArg->Tell();
-
-    if (stylesArg)
-    {
-        UInt baseIndexVar = (UInt)stylesArg->size();
-        stylesArg->resize(baseIndexVar + lineStyleCountVar);
-
-        for (UInt iVar = 0; iVar < lineStyleCountVar; iVar++)
-        {
-            pArg->AlignStream();
-            (*stylesArg)[baseIndexVar + iVar].Read(pArg, tagTypeArg);
-        }
-    }
-    else if (lineStyleCountVar > 0)
-    {
-        pArg->LogError("Error: GFx_ReadLineStyles, trying to read %d linestyles into no-style shape\n", lineStyleCountVar);
     }
     return offVar;
 }

@@ -106,31 +106,6 @@ __forceinline Arguments* init(Arguments* p, int b) {
 }
 // Builds an argument block and forwards it through virtual slot 2.
 
-// From src/ThirdParty_Fesl/0x00424460_FUN_00424460.cpp
-// FUNCTION: 0x00424460
-void* FeslFields::FUN_00424460(unsigned char* p, int value) {
-    FeslFields* self = this;
-
-    self->unk00 = &DAT_00AE19D0;
-    self->unk04 = 0;
-    self->unk08 = 0;
-    self->unk0c = p;
-    self->unk10 = value;
-    self->unk14 = 0;
-    self->unk24 = 0;
-    self->unk20 = 0;
-    self->unk1c = 0;
-    self->unk18 = 0;
-    if (p) *p = 0;
-    self->unk28 = 4;
-    self->unk2c = 0;
-    self->unk34 = 0;
-    self->unk30 = 0;
-    self->unk38 = 1;
-    self->unk3c = 0;
-    return self;
-}
-
 // From src/ThirdParty_Fesl/0x004244C0_FUN_004244C0.cpp
 // FUNCTION: 0x004244C0
 void FUN_004244C0_Class::Init()

@@ -2,7 +2,6 @@
 #include <new>
 #include "Graphics/IMemoryFootprint.h"  // verified class header (tools/adopt.py)
 
-typedef void (__thiscall *Callback)(void*, int, int, int);
 
 struct FeslKey { int a, b; };
 struct FeslEntry {
@@ -172,18 +171,6 @@ struct Rec {
 };
 
 // Copies a record: two 32-byte arrays, five ints, a FeslDateTime and a sub-object.
-
-// From src/ThirdParty_Fesl/0x004380E0_FUN_004380E0.cpp
-// FUNCTION: 0x004380E0
-void __fastcall FUN_004380E0(int* self, void*, Callback callback, int a, int b, int c)
-{
-    void** end = (void**)self[2];
-    ++self[15];
-    for (void** p = (void**)self[1]; p != end; ++p)
-        if (*p) callback(*p, a, b, c);
-    if (self[14]) callback((void*)self[14], a, b, c);
-    --self[15];
-}
 
 // From src/ThirdParty_Fesl/0x00438300_FUN_00438300.cpp
 // FUNCTION: 0x00438300

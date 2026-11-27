@@ -272,24 +272,6 @@ void* HashSetT::FUN_0099C900(HashKeyObj** key) {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0099D290_FUN_0099D290.cpp
-// FUNCTION: 0x0099D290
-bool GASObject::Set(void* a, void* b, unsigned char flag)
-{
-    GASValue v;
-    if (FindMember(a, b, &v)) {
-        v.b = flag;
-        GASMemberPair p;
-        p.name = b;
-        p.value = &v;
-        tbl.FUN_0099C9C0(&p);
-        if (v.type >= 5) v.FUN_00983360();
-        return true;
-    }
-    if (v.type >= 5) v.FUN_00983360();
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x0099DF80_FUN_0099DF80.cpp
 // FUNCTION: 0x0099DF80
 int Wrapper::FUN_0099DF80(Arg* arg) {

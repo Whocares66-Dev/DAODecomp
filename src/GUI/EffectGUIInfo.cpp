@@ -1,57 +1,15 @@
 #include "EffectGUIInfo.h"
 #include "CGameEffect.h"
-#include "Messages/Observer.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h"  // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h"  // verified class header (tools/adopt.py)
-#define HasMember(args) HasMember(args); static const int hasMemberPureSpecifier
-#define GetMemberId(args) GetMemberId(args); static const int getMemberIdPureSpecifier
-#include "SmartData/IAttribute.h"  // verified class header (tools/adopt.py)
-#undef GetMemberId
-#undef HasMember
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
 
-#define DAO_VDUMMY_21 \
-    virtual void vf00() {} virtual void vf01() {} virtual void vf02() {} virtual void vf03() {} \
-    virtual void vf04() {} virtual void vf05() {} virtual void vf06() {} virtual void vf07() {} \
-    virtual void vf08() {} virtual void vf09() {} virtual void vf0A() {} virtual void vf0B() {} \
-    virtual void vf0C() {} virtual void vf0D() {} virtual void vf0E() {} virtual void vf0F() {} \
-    virtual void vf10() {} virtual void vf11() {} virtual void vf12() {} virtual void vf13() {} \
-    virtual void vf14() {}
-
-struct AttrInt {
-    DAO_VDUMMY_21
-    virtual void Set(int v);
-    int pad[3];
-};
-
-struct AttrFloat {
-    DAO_VDUMMY_21
-    virtual void Set(float v);
-    int pad[3];
-};
-
-struct AttrBool {
-    DAO_VDUMMY_21
-    virtual void Set(bool v);
-    int pad[3];
-};
-
-static __forceinline float RemainingFraction(CGameEffect* e)
+namespace {
+__forceinline void RegisterMember(SmartData::IAttribute* attributes, const ECBase::ECString& name, void* member)
 {
-    if (e->duration == 0)
-        return 0.0f;
-    return (float)(e->duration - e->elapsed) / (float)e->duration;
+    const unsigned int key = Crc32Wide(name.c_str(), name.size());
+    attributes->AddMember(key, member);
+    attributes->SetMemberName(const_cast<ECBase::ECString*>(&name), key);
+}
 }
 
-
-// From src/GUI/0x006A4360_EffectGUIInfo_SyncFromEffect.cpp
 // FUNCTION: 0x006A4360
 void EffectGUIInfo::SyncFromEffect(void* effect)
 {
@@ -64,6 +22,16 @@ void EffectGUIInfo::SyncFromEffect(void* effect)
     }
     a78.Set(e->duration - e->elapsed);
     a88.Set(e->ConsidersHostile());
+}
+
+
+// FUNCTION: 0x006A99F0
+EffectGUIInfo::EffectGUIInfo() : a58(0u), a68(0.0f), a78(0), a88(false)
+{
+    RegisterMember(this, L"AbilityID", &a58);
+    RegisterMember(this, L"RemainingPercent", &a68);
+    RegisterMember(this, L"RemainingTime", &a78);
+    RegisterMember(this, L"IsConsideredHostile", &a88);
 }
 
 // From src/GUI/0x006A9C60_EffectGUIInfo_EffectGUIInfo.cpp

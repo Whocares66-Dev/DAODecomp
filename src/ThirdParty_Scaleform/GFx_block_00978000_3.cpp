@@ -204,24 +204,6 @@ void __fastcall FUN_0097B170(void* object)
     ((Method*)*(void**)result)[3](result);
 }
 
-// From src/ThirdParty_Scaleform/0x0097B240_FUN_0097B240.cpp
-// FUNCTION: 0x0097B240
-void GFxCharacterX::Fn()
-{
-    if (flags6a & 2) {
-        GetHolder()->FUN_00956140(this);
-    }
-    EventData ev;
-    ev.a = 0;
-    ev.b = 0;
-    ev.c = 0;
-    ev.e = 0;
-    ev.f = 0;
-    ev.id = 4;
-    ev.d = (char)0xff;
-    OnEvent(ev);
-}
-
 // From src/ThirdParty_Scaleform/0x0097B2E0_FUN_0097B2E0.cpp
 // FUNCTION: 0x0097B2E0
 void FUN_0097B2E0_Class::FUN_0097B2E0(float a, float b, bool flag) {

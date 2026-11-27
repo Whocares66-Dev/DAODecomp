@@ -1,25 +1,10 @@
 #include "GraphicsStructures/ClothWind.h"
-#include "Graphics.h"  // verified class header (tools/adopt.py)
+#include "Graphics/ISceneInstance.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 #include "GraphicsStructures/ClothWindChannel.h"  // verified class header (tools/adopt.py)
 #include "Math/Vector4f.h"
-
-class WindSamplerOwner {
-public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void ReleaseSampler(void* sampler);
-};
-
-class GraphicsDevice {
-public:
-    char pad0[0x80];
-    WindSamplerOwner* samplerOwner;
-};
 
 extern Eclipse::IGraphicsInternal* g_graphics;
 
@@ -77,11 +62,11 @@ void GraphicsStructures::ClothWind::SetUseWorldWindParameters(bool enabled)
 void GraphicsStructures::ClothWind::ReleaseSampler()
 {
     if (worldWindSampler != 0) {
-        GraphicsDevice* dev = (GraphicsDevice*)g_graphics->GetCurrentScene();
-        if (dev != 0) {
-            WindSamplerOwner* owner = dev->samplerOwner;
-            if (owner != 0) {
-                owner->ReleaseSampler(worldWindSampler);
+        Graphics::ISceneInstance* scene = g_graphics->GetCurrentScene();
+        if (scene != 0) {
+            Graphics::IWindWorld* world = scene->speedTreeWorld;
+            if (world != 0) {
+                world->DestroyWindProxy(worldWindSampler);
             }
         }
         worldWindSampler = 0;
@@ -107,4 +92,26 @@ void GraphicsStructures::ClothWind::Reset()
     channels[1].Reset(direction.x);
     channels[2].Reset(direction.y);
     channels[3].Reset(direction.z);
+}
+
+// FUNCTION: 0x00586570
+void GraphicsStructures::ClothWind::SetDirection(float* direction)
+{
+    this->direction.v = *(__m128*)direction;
+}
+
+// FUNCTION: 0x00586590
+void GraphicsStructures::ClothWind::SetGustDirectionChange(float change, float* axisRatio)
+{
+    gustDirectionChange = change;
+    gustAxisRatio.v = *(__m128*)axisRatio;
+}
+
+// FUNCTION: 0x005865B0
+float* GraphicsStructures::ClothWind::GetWindVector(float* out)
+{
+    out[0] = channels[1].value * channels[0].value;
+    out[1] = channels[2].value * channels[0].value;
+    out[2] = channels[3].value * channels[0].value;
+    return out;
 }

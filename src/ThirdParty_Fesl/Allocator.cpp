@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Allocator.h"
 #include "Fesl/TitleParameters.h"
+#include "Fesl/Debug.h"
+#include "Fesl/FeslUnknown_0042F830.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,6 +12,11 @@ void __cdecl FUN_0041CDE0(void*, int);
 extern Fesl::Allocator* DAT_00C1D9E0;
 extern Fesl::TitleParameters* DAT_00C1DA08;
 extern const char DAT_00ADFF52;
+
+extern Fesl::Debug* DAT_00C1D9E8;
+extern Fesl::FeslUnknown_0042F830* DAT_00C1D9E4;
+extern bool DAT_00C1D9FC, DAT_00C1D9FD;
+void FUN_00434FD0();
 
 // FUNCTION: 0x0041CD80
 void* Fesl::Allocator::vf07_Allocate(unsigned size, int flags)
@@ -71,6 +78,33 @@ void Fesl::Allocator::Init(AllocFn alloc, FreeFn freeFn)
                 return;
             }
         }
+        DAT_00C1D9E0 = 0;
+    }
+}
+
+// FUNCTION: 0x00427E20
+void FUN_00427E20()
+{
+    FUN_00434FD0();
+    if (DAT_00C1D9E4) {
+        delete DAT_00C1D9E4;
+        DAT_00C1D9E4 = 0;
+    }
+    if (DAT_00C1DA08) {
+        delete DAT_00C1DA08;
+        DAT_00C1DA08 = 0;
+    }
+    if (DAT_00C1D9FD) {
+        if (DAT_00C1D9E8)
+            delete DAT_00C1D9E8;
+        DAT_00C1D9E8 = 0;
+    }
+    if (DAT_00C1D9FC && DAT_00C1D9E0) {
+        if (DAT_00C1DA08) {
+            delete DAT_00C1DA08;
+            DAT_00C1DA08 = 0;
+        }
+        DAT_00C1D9E0->GetFreeCallback()(DAT_00C1D9E0, 0);
         DAT_00C1D9E0 = 0;
     }
 }

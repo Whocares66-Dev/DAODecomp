@@ -91,13 +91,3 @@ void* __stdcall FUN_004214A0(unsigned n)
     ((int*)p)[n] = -1;
     return p;
 }
-
-// FUNCTION: 0x00421550
-void* __stdcall FUN_00421550(size_t size)
-{
-    if (DAT_00C1D9E0 == 0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0 != 0)
-        return DAT_00C1D9E0->vf07_Allocate(size, 0);
-    return malloc(size);
-}

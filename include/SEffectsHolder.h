@@ -28,7 +28,7 @@ public:
     virtual AnimBase* GetAnimation();  /* new slot 24, not yet matched, named after CCObject::GetAnimation */
     virtual int GetModelLodLevel();  /* new slot 25, not yet matched, named after CCObject::GetModelLodLevel */
     virtual unsigned char IsNotDeathblowing();  /* new slot 26, not yet matched, named after CCObject::IsNotDeathblowing */
-    virtual int IsActive();  /* new slot 27, not yet matched, named after CCObject::IsActive */
+    virtual unsigned char IsActive();  /* new slot 27, matched, named after CCObject::IsActive */
     virtual void SEffectsHolder_OnSyncEffectApplied(CGameEffect* effect);  /* new slot 28, not yet matched, named after CCCreature::SEffectsHolder_OnSyncEffectApplied */
     virtual void SEffectsHolder_OnSyncEffectRemoved(void* effect);  /* new slot 29, not yet matched, named after CCCreature::SEffectsHolder_OnSyncEffectRemoved */
     virtual void SEffectsHolder_OnDeath();  /* new slot 30, not yet matched, named after CCCreature::SEffectsHolder_OnDeath */

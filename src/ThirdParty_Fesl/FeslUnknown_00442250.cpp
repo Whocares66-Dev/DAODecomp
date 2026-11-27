@@ -1,0 +1,80 @@
+#include "Fesl/FeslUnknown_00442250.h"
+
+namespace Fesl {
+
+// FUNCTION: 0x00442250
+FeslUnknown_00442250::Iterator FeslUnknown_00442250::FUN_00442250(const FeslUnknown_004424B0& key)
+{
+    const FeslUnknown_004424B0* needle = &key;
+    FeslTreeNode* end = &sentinel;
+    FeslTreeNode* node = sentinel.parent;
+    FeslTreeNode* found = &sentinel;
+    while (node) {
+        if (!(static_cast<Node*>(node)->value < *needle)) {
+            found = node;
+            node = node->right;
+        } else {
+            node = node->left;
+        }
+    }
+    if (found != end && !(*needle < static_cast<Node*>(found)->value))
+        return Iterator(found);
+    return Iterator(end);
+}
+
+// FUNCTION: 0x00442400
+FeslUnknown_00442250::InsertResult FeslUnknown_00442250::FUN_00442400(
+    const FeslUnknown_004424B0& key, int unused)
+{
+    FeslTreeNode* node = sentinel.parent;
+    FeslTreeNode* parent = &sentinel;
+    bool less = true;
+    while (node) {
+        less = key < static_cast<Node*>(node)->value;
+        parent = node;
+        node = less ? node->right : node->left;
+    }
+    node = parent;
+    if (less) {
+        if (parent != sentinel.right) {
+            parent = FUN_00421120(parent);
+        } else {
+            Iterator inserted = FUN_00442370(node, key, false);
+            return InsertResult(inserted.node, true);
+        }
+    }
+    if (static_cast<Node*>(parent)->value < key) {
+        Iterator inserted = FUN_00442370(node, key, false);
+        return InsertResult(inserted.node, true);
+    }
+    return InsertResult(parent, false);
+}
+
+// FUNCTION: 0x004433C0
+FeslUnknown_00442250& FeslUnknown_00442250::operator=(const FeslUnknown_00442250& other)
+{
+    if (this != &other) {
+        FUN_00442330(sentinel.parent);
+        sentinel.left = &sentinel;
+        sentinel.right = &sentinel;
+        sentinel.parent = 0;
+        sentinel.color = 0;
+        count = 0;
+        if (other.sentinel.parent) {
+            FeslTreeNode* root = FUN_00442EE0(other.sentinel.parent, &sentinel);
+            sentinel.parent = root;
+            FeslTreeNode* node = sentinel.parent;
+            while (node->left)
+                node = node->left;
+            sentinel.left = node;
+            node = sentinel.parent;
+            while (node->right)
+                node = node->right;
+            sentinel.right = node;
+            count = other.count;
+        }
+    }
+    return *this;
+}
+
+} // namespace Fesl

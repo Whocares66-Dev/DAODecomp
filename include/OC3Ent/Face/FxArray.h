@@ -10,6 +10,8 @@
 namespace OC3Ent {
 namespace Face {
 class FxArchive;
+void* __cdecl FxAlloc(unsigned int);
+void __cdecl FxFree(void*, unsigned int);
 class FxString;
 template<class T> class FxArray {
 public:
@@ -21,6 +23,8 @@ public:
         if (reserve)
             Reserve(reserve);
     }
+    __forceinline FxArray(T* storage, unsigned int reserved, unsigned int length)
+        : data(storage), capacity(reserved), count(length) {}
     void Reserve(unsigned int count);
     void Clear();
     void PushBack(const T& value);
@@ -35,5 +39,46 @@ public:
     unsigned int capacity; // +0x4 elements allocated
     unsigned int count;    // +0x8 elements in use
 };
+
+
+template<class T>
+__forceinline void FxPushBackPointer(FxArray<T*>& array, T* const& value)
+{
+    if (array.count >= array.capacity) {
+        T** storage;
+        unsigned capacity;
+        if (array.capacity == 0)
+            capacity = 1;
+        else {
+            capacity = array.capacity * 2;
+            if (!capacity) {
+                storage = 0;
+                goto copyElements;
+            }
+        }
+        storage = static_cast<T**>(FxAlloc(capacity * sizeof(T*)));
+    copyElements:
+        unsigned count = 0;
+        for (; count < array.count; ++count) {
+            T** destination = reinterpret_cast<T**>(reinterpret_cast<char*>(storage) + count * sizeof(T*));
+            if (destination)
+                *destination = array.data[count];
+        }
+        T** destination = storage + count;
+        if (destination)
+            *destination = value;
+        T** oldData = array.data;
+        array.data = storage;
+        unsigned oldCapacity = array.capacity;
+        static_cast<volatile unsigned&>(array.capacity) = capacity;
+        static_cast<volatile unsigned&>(array.count) = count + 1;
+        FxFree(oldData, oldCapacity * sizeof(T*));
+    } else {
+        T** destination = array.data + array.count;
+        if (destination)
+            *destination = value;
+        ++array.count;
+    }
+}
 }
 }

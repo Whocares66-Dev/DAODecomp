@@ -22,6 +22,8 @@ void FUN_0090ABF0(GJPEGDecompressStruct* cinfo, GFile* input);
 
 extern "C" int __cdecl _setjmp3(void*, int, ...);
 extern "C" void jpeg_destroy(GJPEGDecompressStruct*);
+extern "C" int jpeg_read_header(GJPEGDecompressStruct*, int);
+extern "C" int jpeg_start_decompress(GJPEGDecompressStruct*);
 extern "C" void jpeg_CreateDecompress(GJPEGDecompressStruct*, int, size_t);
 extern "C" int jpeg_finish_decompress(GJPEGDecompressStruct*);
 extern "C" unsigned jpeg_read_scanlines(GJPEGDecompressStruct*, unsigned char**, unsigned);
@@ -66,6 +68,28 @@ struct rw_source_memory : public GNewOverrideBase
     }
 };
 
+// FUNCTION: 0x0090A6B0
+int GJPEGInputImpl_jpeglib::StartImage()
+{
+    if (!ErrorOccurred)
+    {
+        if (setjmp(*JErr.pjmp_buf))
+        {
+            jpeg_destroy(&CInfo);
+            CompressorOpened = false;
+            ErrorOccurred = true;
+            return 0;
+        }
+
+        if (CInfo.global_state != 202)
+            jpeg_read_header(&CInfo, 1);
+        jpeg_start_decompress(&CInfo);
+        CompressorOpened = true;
+        return 1;
+    }
+    return 0;
+}
+
 // Opens a decompressor over an in-memory buffer.
 // FUNCTION: 0x0090A850
 GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, int pbuffer, int bufSize) throw()
@@ -100,6 +124,27 @@ void GJPEGInputImpl_jpeglib::DiscardPartialBuffer()
         source->bytes_in_buffer = 0;
         source->next_input_byte = 0;
     }
+}
+
+// FUNCTION: 0x0090A960
+int GJPEGInputImpl_jpeglib::StartRawImage()
+{
+    if (!ErrorOccurred)
+    {
+        if (setjmp(*JErr.pjmp_buf))
+        {
+            jpeg_destroy(&CInfo);
+            CompressorOpened = false;
+            ErrorOccurred = true;
+            return 0;
+        }
+
+        if (CInfo.global_state != 202)
+            jpeg_read_header(&CInfo, 1);
+        CompressorOpened = true;
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0090A9E0

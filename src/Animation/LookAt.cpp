@@ -1,3 +1,7 @@
+#include <list>
+
+template<> unsigned int& std::list<unsigned int>::front();
+
 #include "LookAt.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"
@@ -5,6 +9,9 @@
 #include "Math/Vector3.h"
 #include "CCObject.h"
 #include "CCCreature.h"
+#include "CCCombatData.h"
+#include "CClientExoApp.h"
+#include "CProjectile.h"
 #include "Graphics/IAnimatableNode.h"
 #include "GraphicsStructures/Object.h"
 #include "LookAt/AimInfo.h"
@@ -491,6 +498,34 @@ void LookAt::GetObjectEyePlacement(CCObject* object, float* outPos, float* outRo
         outUp[2] = p[2];
         outUp[3] = p[3];
     }
+}
+
+// FUNCTION: 0x006CACD0
+unsigned int LookAt::FillAttackTargetSlot(AimInfo* aimInfo)
+{
+    Math::Vector4f* position;
+    const CProjectile* projectile;
+    targetSlots[0] = owner->combatData->attackTargetId;
+    projectile = g_clientExoApp->GetProjectileById(owner->GetProjectileQueue()->front());
+    if (projectile != 0) {
+        if (projectile->targetId != 0xffffffffu) {
+            unsigned int hook = projectile->targetHook;
+            aimInfo->targetHook = hook;
+            targetSlots[0] = projectile->targetId;
+            return hook;
+        }
+        position = new Math::Vector4f;
+        if (position != 0) {
+            position->x = projectile->destination.x;
+            position->y = projectile->destination.y;
+            position->z = projectile->destination.z;
+        } else {
+            position = 0;
+        }
+        aimInfo->buffer = position;
+        return targetSlots[0] = owner->CGameObject_data.Get();
+    }
+    // The original falls through without a return value when no projectile is found.
 }
 
 // From src/Animation/0x007F5FB0_LookAt_ApplyDegreeTuning.cpp

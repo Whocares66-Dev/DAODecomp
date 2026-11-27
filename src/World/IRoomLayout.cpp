@@ -3,6 +3,8 @@
 #include "IAreaLayout.h"
 #include "Multithreading/ThreadManager.h"
 #include "Renderer/FrameBufferEffects.h"
+#include "TreeInstance.h"
+#include "TreeInstanceArray.h"
 #include <string.h>
 
 // FUNCTION: 0x00423E70
@@ -102,6 +104,26 @@ ECBase::ECDynArray<GraphicsStructures::Object*>* IRoomLayout::GetSceneObjectVect
     return (ECBase::ECDynArray<GraphicsStructures::Object*>*)(&sceneObjects);
 }
 
+// FUNCTION: 0x00A287A0
+TreeInstanceArray::TreeInstanceArray(unsigned int n)
+{
+    data = 0;
+    count = n;
+    if (n > 0) {
+        data = new TreeInstance[n];
+    }
+}
+
+// FUNCTION: 0x00A28840
+void TreeInstanceArray::Clear()
+{
+    if (data) {
+        delete[] data;
+    }
+    data = 0;
+    count = 0;
+}
+
 // FUNCTION: 0x00A28880
 void* IRoomLayout::GetSceneObject(unsigned int index)
 {
@@ -150,4 +172,25 @@ void IRoomLayout::BuildVisibilityMasks(IAreaLayout* layout)
 void IRoomLayout::SetSeen(int state, int immediate)
 {
     seenState = state;
+}
+
+// The element at p, checked against the array's end as the exe has it inline: 0 when the array is empty.
+static __forceinline GraphicsStructures::Object** SceneObjectOrNull(
+    ECBase::ECDynArray<GraphicsStructures::Object*>& objects, GraphicsStructures::Object** p)
+{
+    if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0) {
+        if (p > objects.RawLast()) _invalid_parameter_noinfo();
+        if (p >= objects.RawLast()) _invalid_parameter_noinfo();
+        return p;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00A29230
+void* IRoomLayout::GetSceneObjectsBegin()
+{
+    if (!sceneObjects.empty()) {
+        return SceneObjectOrNull(sceneObjects, sceneObjects.RawFirst());
+    }
+    return 0;
 }

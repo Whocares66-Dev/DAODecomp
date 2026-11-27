@@ -807,44 +807,6 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall& fnArg)
     koVar->RemoveListener(listenerRefVar, listenerVar);
 }
 
-GASObject* GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot* rootArg)
-{
-
-    GPtr<GFxKeyboardState> keyboardVar = rootArg->pKeyboardState;
-    GASKeyAsObject* keyObjVar = new GASKeyAsObject (keyboardVar);
-
-#define KEY_CONST(kname, key) keyObjVar->SetConstMemberRaw(scArg, #kname, GFxKey::key)
-    KEY_CONST(BACKSPACE, Backspace);
-    KEY_CONST(CAPSLOCK, CapsLock);
-    KEY_CONST(CONTROL, Control);
-    KEY_CONST(DELETEKEY, Delete);
-    KEY_CONST(DOWN, Down);
-    KEY_CONST(END, End);
-    KEY_CONST(ENTER, Return);
-    KEY_CONST(ESCAPE, Escape);
-    KEY_CONST(HOME, Home);
-    KEY_CONST(INSERT, Insert);
-    KEY_CONST(LEFT, Left);
-    KEY_CONST(PGDN, PageDown);
-    KEY_CONST(PGUP, PageUp);
-    KEY_CONST(RIGHT, Right);
-    KEY_CONST(SHIFT, Shift);
-    KEY_CONST(SPACE, Space);
-    KEY_CONST(TAB, Tab);
-    KEY_CONST(UP, Up);
-
-    keyObjVar->SetConstMemberRaw(scArg, "addListener", &GASKeyAsObject::KeyAddListener);
-    keyObjVar->SetConstMemberRaw(scArg, "getAscii", &GASKeyAsObject::KeyGetAscii);
-    keyObjVar->SetConstMemberRaw(scArg, "getCode", &GASKeyAsObject::KeyGetCode);
-    keyObjVar->SetConstMemberRaw(scArg, "isDown", &GASKeyAsObject::KeyIsDown);
-    keyObjVar->SetConstMemberRaw(scArg, "isToggled", &GASKeyAsObject::KeyIsToggled);
-    keyObjVar->SetConstMemberRaw(scArg, "removeListener", &GASKeyAsObject::KeyRemoveListener);
-
-    keyboardVar->AddListener (keyObjVar->GetDelegateListener());
-
-    return keyObjVar;
-}
-
 static void GAS_GlobalTrace(const GASFnCall& fnArg)
 {
     GASSERT(fnArg.NArgs >= 1);
@@ -2360,51 +2322,6 @@ UInt excludeFlagsArg) const
     return false;
 }
 
-bool GASEnvironment::FindOwnerOfMember(const GASString& varnameArg,
-GASValue* resultArg,
-const GTL::garray<GASWithStackEntry>* withStackArg) const
-{
-    GASSERT(strchr(varnameArg.ToCStr(), ':') == NULL);
-    GASSERT(strchr(varnameArg.ToCStr(), '/') == NULL);
-    GASSERT(strchr(varnameArg.ToCStr(), '.') == NULL);
-
-    if (!resultArg) return false;
-
-    if (withStackArg)
-    {
-
-        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
-        {
-            GASObjectInterface* objVar = (*withStackArg)[iVar].GetObjectInterface();
-            if (objVar && objVar->HasMember(GetSC(), varnameArg, false))
-            {
-
-                if (objVar->IsASCharacter())
-                resultArg->SetAsCharacter((GFxASCharacter*) objVar);
-                else
-                resultArg->SetAsObject((GASObject*) objVar);
-                return true;
-            }
-        }
-    }
-
-    if (!Target)
-    return false;
-    if (Target->HasMember(GetSC(), varnameArg, false))
-    {
-        resultArg->SetAsCharacter(Target);
-        return true;
-    }
-
-    GASObject* globalVar = GetGC()->pGlobal;
-    if (globalVar && globalVar->HasMember(GetSC(), varnameArg, false))
-    {
-        resultArg->SetAsObject(globalVar);
-        return true;
-    }
-    return false;
-}
-
 bool GASEnvironment::SetVariable(
 const GASString& varnameArg,
 const GASValue& valArg,
@@ -2448,38 +2365,6 @@ bool doDisplayErrorsArg)
     return false;
 }
 
-void GASEnvironment::SetVariableRaw(
-const GASString& varnameArg, const GASValue& valArg,
-const GTL::garray<GASWithStackEntry>* withStackArg)
-{
-    if (withStackArg)
-    {
-
-        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
-        {
-            GASObjectInterface* objVar = (*withStackArg)[iVar].GetObjectInterface();
-            GASValue dummyVar;
-            if (objVar && objVar->GetMember(this, varnameArg, &dummyVar))
-            {
-
-                objVar->SetMember(this, varnameArg, valArg);
-                return;
-            }
-        }
-    }
-
-    GASValue* valueVar = FindLocal(varnameArg);
-    if (valueVar)
-    {
-
-        *valueVar = valArg;
-        return;
-    }
-
-    GASSERT(Target);
-    Target->SetMember(this, varnameArg, valArg);
-}
-
 void GASEnvironment::SetLocal(const GASString& varnameArg, const GASValue& valArg)
 {
     if (LocalFrames.size() == 0)
@@ -2511,27 +2396,6 @@ void GASEnvironment::AddLocal(const GASString& varnameArg, const GASValue& valAr
     GPtr<GASLocalFrame> frameVar = LocalFrames[LocalFrames.size()-1];
     if (frameVar)
     frameVar->Variables.set_CaseCheck(varnameArg, valArg, IsCaseSensitive());
-}
-
-void GASEnvironment::DeclareLocal(const GASString& varnameArg)
-{
-    if (LocalFrames.size() == 0)
-    return;
-    if (!LocalFrames[LocalFrames.size()-1])
-    return;
-
-    GASValue* valueVar = FindLocal(varnameArg);
-    if (!valueVar)
-    {
-
-        GASSERT(varnameArg.GetSize() > 0);
-
-        AddLocal(varnameArg, GASValue());
-    }
-    else
-    {
-
-    }
 }
 
 // FUNCTION: 0x009348F0
@@ -3140,42 +3004,6 @@ GASValue GASEnvironment::PrimitiveToTempObject(int indexArg)
     return OperatorNew(GetBuiltin(ctorNameVar), 1, GetTopIndex() - indexArg).GetPtr();
 }
 
-bool GASEnvironment::RecursionGuardStart(RecursionType typeArg, const void* trArg, int maxRecursionAllowedArg)
-{
-    if (int(typeArg) >= int(RecursionGuards.size()))
-    {
-        RecursionGuards.resize(typeArg + 1);
-    }
-    RecursionDescr* pVar;
-    if ((pVar = RecursionGuards[typeArg].get(trArg)) == NULL)
-    {
-        RecursionGuards[typeArg].set(trArg, RecursionDescr(maxRecursionAllowedArg));
-    }
-    else
-    {
-        if (pVar->CurLevel >= pVar->MaxRecursionLevel)
-        {
-            return false;
-        }
-        ++pVar->CurLevel;
-    }
-    return true;
-}
-
-void GASEnvironment::RecursionGuardEnd(RecursionType typeArg, const void* trArg)
-{
-    GASSERT(int(typeArg) < int(RecursionGuards.size()));
-    RecursionDescr* pVar;
-    if ((pVar = RecursionGuards[typeArg].get(trArg)) != NULL)
-    {
-        GASSERT(pVar->CurLevel);
-        if (--pVar->CurLevel == 0)
-        RecursionGuards[typeArg].remove(trArg);
-    }
-    else
-    GASSERT(0);
-}
-
 void GASEnvironment::Reset()
 {
     ForceReleaseLocalFrames();
@@ -3192,92 +3020,6 @@ void GASEnvironment::Reset()
     CallStack.Reset();
     RecursionGuards.resize(0);
     LocalFrames.resize(0);
-}
-
-GASBuiltinType GFxEventId::GetFunctionNameBuiltinType() const
-{
-
-    static GASBuiltinType functionTypes[Event_COUNT] =
-    {
-        GASBuiltin_INVALID,
-        GASBuiltin_onLoad,
-        GASBuiltin_onEnterFrame,
-        GASBuiltin_onUnload,
-        GASBuiltin_onMouseMove,
-        GASBuiltin_onMouseDown,
-        GASBuiltin_onMouseUp,
-        GASBuiltin_onKeyDown,
-        GASBuiltin_onKeyUp,
-        GASBuiltin_onData,
-        GASBuiltin_ainitializea_,
-        GASBuiltin_onPress,
-        GASBuiltin_onRelease,
-        GASBuiltin_onReleaseOutside,
-        GASBuiltin_onRollOver,
-        GASBuiltin_onRollOut,
-        GASBuiltin_onDragOver,
-        GASBuiltin_onDragOut,
-        GASBuiltin_akeyPressa_,
-        GASBuiltin_aconstructa_,
-
-        GASBuiltin_onLoadStart,
-        GASBuiltin_onLoadError,
-        GASBuiltin_onLoadProgress,
-        GASBuiltin_onLoadInit,
-
-        GASBuiltin_onSockClose,
-        GASBuiltin_onSockConnect,
-        GASBuiltin_onSockData,
-        GASBuiltin_onSockXML,
-
-        GASBuiltin_onXMLLoad,
-        GASBuiltin_onXMLData,
-
-    };
-    GASSERT(GetEventsCount() == 1);
-    UInt idxVar;
-    if (Id >= Event_Invalid && Id <= Event_LastCombined)
-    idxVar = GBitsUtil::BitCount32(Id);
-    else
-    idxVar = (Id - Event_NextAfterCombined) + 20;
-    GASSERT(idxVar > Event_Invalid && idxVar < Event_COUNT);
-
-    if (idxVar > Event_Invalid && idxVar < Event_COUNT)
-    return functionTypes[idxVar];
-    return GASBuiltin_unknown_;
-}
-
-GASString GFxEventId::GetFunctionName(GASStringContext *scArg) const
-{
-    return scArg->GetBuiltin(GetFunctionNameBuiltinType());
-}
-
-// FUNCTION: 0x00930FD0
-int GFxEventId::ConvertToButtonKeyCode() const
-{
-    int kcVar = 0;
-
-    switch (KeyCode)
-    {
-        case GFxKey::Left: kcVar = 1; break;
-        case GFxKey::Right: kcVar = 2; break;
-        case GFxKey::Home: kcVar = 3; break;
-        case GFxKey::End: kcVar = 4; break;
-        case GFxKey::Insert: kcVar = 5; break;
-        case GFxKey::Delete: kcVar = 6; break;
-        case GFxKey::Backspace: kcVar = 8; break;
-        case GFxKey::Return: kcVar = 13; break;
-        case GFxKey::Up: kcVar = 14; break;
-        case GFxKey::Down: kcVar = 15; break;
-        case GFxKey::PageUp: kcVar = 16; break;
-        case GFxKey::PageDown: kcVar = 17; break;
-        case GFxKey::Tab: kcVar = 18; break;
-        case GFxKey::Escape: kcVar = 19; break;
-        default:
-        if (AsciiCode >= 32)
-        kcVar = AsciiCode;
-    }
-    return kcVar;
 }
 
 // FUNCTION: 0x00938F40
@@ -3773,7 +3515,6 @@ static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00982910 GASValue::IsPrimitive
 
 // FUNCTION: 0x0091F910 GASString::~GASString
-// FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
 // FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
 
 // FUNCTION: 0x00910170 GFxLoadProcess::GetStream

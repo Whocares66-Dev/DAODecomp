@@ -18,6 +18,12 @@ extern void (GASString::*const AssignActionStringNode)(GASStringNode*) = &GASStr
 // FUNCTION: 0x00929AF0 GASString::CompareBuiltIn_CaseCheck
 extern bool (GASString::*const CompareActionBuiltin)(const GASString&, bool) const = &GASString::CompareBuiltIn_CaseCheck;
 
+// FUNCTION: 0x0092F920 GASString::operator<
+extern bool (GASString::*const EmitActionStringLess)(const GASString&) const = &GASString::operator<;
+
+// FUNCTION: 0x0092F970 GASString::operator>
+extern bool (GASString::*const EmitActionStringGreater)(const GASString&) const = &GASString::operator>;
+
 // FUNCTION: 0x0092F9C0 GASString::CompareBuiltIn_CaseInsensitive
 extern bool (GASString::*const CompareActionBuiltinInsensitive)(const GASString&) const = &GASString::CompareBuiltIn_CaseInsensitive;
 

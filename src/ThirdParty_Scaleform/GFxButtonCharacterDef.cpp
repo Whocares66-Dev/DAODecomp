@@ -4,6 +4,10 @@
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLog.h"
+#include "gfx/GFxButtonCharacter.h"
+#include "gfx/GFxMovieDef.h"
+
+// FUNCTION: 0x009106D0 GFxButtonCharacterDef::GetBoundsLocal
 
 // FUNCTION: 0x0096EE80 std::garray_base<GFxButtonRecord>::reserve
 
@@ -91,6 +95,13 @@ UInt ForceEmit_GFxButtonCharacterDef_GetResourceTypeCode(const GFxButtonCharacte
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x00971E90
+GFxCharacter* GFxButtonCharacterDef::CreateCharacterInstance(GFxASCharacter* parent, GFxResourceId id,
+                                                             GFxMovieDefImpl* binding)
+{
+    return new GFxButtonCharacter(this, binding, parent, id);
+}
+
 // FUNCTION: 0x00972210
 GFxButtonCharacterDef::GFxButtonCharacterDef()
     : Sound(0), pScale9Grid(0)
@@ -99,5 +110,12 @@ GFxButtonCharacterDef::GFxButtonCharacterDef()
 }
 
 // FUNCTION: 0x00972250 GFxButtonCharacterDef::GetResourceTypeCode
+
+// FUNCTION: 0x00972260
+GFxButtonCharacterDef::~GFxButtonCharacterDef()
+{
+    delete Sound;
+    delete pScale9Grid;
+}
 
 // FUNCTION: 0x009724B0 GFxButtonCharacterDef::`scalar deleting destructor'

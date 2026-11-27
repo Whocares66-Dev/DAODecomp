@@ -35,6 +35,10 @@
 #include "ScriptVariableTable.h"
 #include "ModuleResourceManager.h"
 #include "GameModeLoadingData.h"
+#include "EclipseGame.h"
+#include "AddInsManager.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
 
 class EventListenerEntry : public EventListener {};
 
@@ -62,6 +66,9 @@ template<> std::basic_string<wchar_t>::~basic_string();
 
 template<> ECBase::ECDynArray<CCModule::AreaListEntry>::ECDynArray(unsigned int);
 template<> ECBase::ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
+
+// The exe inlines the release (PreloadCifResources 0x00602780).
+inline Resources::~Resources() { Release(); }
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
 template<> std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair>&);
@@ -683,6 +690,40 @@ int CCModule::SetNamedSlot(ECBase::ECString* a, int b)
         tagIndex.push_back(e);
     }
     return 1;
+}
+
+// FUNCTION: 0x00602780
+void CCModule::PreloadCifResources(void* name)
+{
+    ECBase::ECDynArray<ECBase::ECString> unused;
+    if (EclipseGame::Get()) {
+        ECBase::ECDynArray<ECBase::ECString> names;
+        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*(ECBase::ECString*)name, 1, names);
+        unsigned i = 0;
+        while (i < names.size()) {
+            {
+                Resources r;
+                ECBase::ECString str(names[i]);
+                str.append(L".cif");
+                r = Resources::FindNoWait(&str, DAT_00AF0468);
+                if (r.resource) cifs.push_back(r);
+            }
+            ++i;
+        }
+        if (EclipseGame::Get()->GetOnlineFeatures()->offerMgr) {
+            ECBase::ECDynArray<ECBase::ECString> offers;
+            OnlineFeatures* online = EclipseGame::Get()->GetOnlineFeatures();
+            OfferManager* manager = online->offerMgr;
+            manager->GetAddInUidsForModule((ECBase::ECString*)name, true, &offers);
+            for (unsigned i = 0; i < offers.size(); ++i) {
+                Resources r;
+                ECBase::ECString str(offers[i]);
+                str.append(L".cif");
+                r = Resources::FindNoWait(&str, DAT_00AF0468);
+                if (r.resource) cifs.push_back(r);
+            }
+        }
+    }
 }
 
 // From src/World/0x00602AF0_CCModule_ForScript_LinkAreaMiniMaps.cpp

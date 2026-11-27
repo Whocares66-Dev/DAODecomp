@@ -73,6 +73,43 @@ void FxFaceGraphNodeGroup::Clear()
     nodes.capacity = 0;
 }
 
+template<>
+void FxArray<FxFaceGraphNode*>::PushBack(FxFaceGraphNode* const& value)
+{
+    FxPushBackPointer(*this, value);
+}
+
+// FUNCTION: 0x00A15760
+bool FxFaceGraphNodeGroup::AddNode(FxFaceGraphNode* node)
+{
+    FxFaceGraphNode* saved = node;
+    bool added = false;
+    const FxClass* expected = nodeType;
+    const FxClass* actual = saved->vf00();
+    if (actual && actual->IsSameType(expected)) {
+        FxArray<FxFaceGraphNode*>* group = &nodes;
+        unsigned size = group->count;
+        unsigned index = 0;
+        if (size > 0) {
+            FxFaceGraphNode** current = group->data;
+            do {
+                if (saved == *current)
+                    goto found;
+                ++index;
+                ++current;
+            } while (index < size);
+        }
+        goto append;
+    found:
+        if (index == ~0u) {
+    append:
+            group->PushBack(node);
+            added = true;
+        }
+    }
+    return added;
+}
+
 // FUNCTION: 0x00A15800
 void FUN_00A15800(FxFaceGraphNodeGroup* destination, const FxFaceGraphNodeGroup* source)
 {

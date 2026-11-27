@@ -134,10 +134,6 @@ void Object::FUN_0097B5D0(Arg* arg) {
     if (value.type >= 5) value.FUN_00983360();
 }
 
-// From src/ThirdParty_Scaleform/0x0097BA10_FUN_0097BA10.cpp
-// FUNCTION: 0x0097BA10
-int GFxASCharacter::FUN_0097BA10() { int* p = vf40(); p += 0x275; return *p; }
-
 // From src/ThirdParty_Scaleform/0x0097BEB0_FUN_0097BEB0.cpp
 // FUNCTION: 0x0097BEB0
 void GFxGenericCharacter::vfunction25(int param)

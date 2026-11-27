@@ -5,6 +5,8 @@
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "CRules.h"
+#include "Core/Vector.h"
+#include "MapNoteList.h"
 #include "Gff4/BlockRef.h"
 
 extern CRules* g_rules;
@@ -58,6 +60,32 @@ void CCWayPoint::SaveToStruct(void* saveStruct)
     }
     LocString* note = mapNote.GetValueAddress();
     block->SetStringById(0x4148, note->GetText());
+}
+
+typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint*> > MapNotesAttribute;
+
+// FUNCTION: 0x007C4370
+void CCWayPoint::UpdateMapNoteList()
+{
+    if (hasMapNote != 0 && mapNoteEnabled != 0) {
+        unsigned int area = areaId;
+        if (area != (unsigned int)-1 && area == g_clientExoApp->GetControlledCreatureAreaId()) {
+            {
+                CCWayPoint* local = this;
+                ECBase::ECDynArray<CCWayPoint*>* v = static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes())->GetValueAddress();
+                if (reinterpret_cast<Core::Vector*>(v)->VectorIndexOf<unsigned int>((unsigned int*)&local) == -1)
+                    v->push_back(local);
+            }
+            static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes())->NotifyObservers();
+            return;
+        }
+    }
+    {
+        CCWayPoint* local = this;
+        reinterpret_cast<Core::Vector*>(static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes())->GetValueAddress())
+            ->VectorRemoveValue<void*>((void*)&local);
+    }
+    static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes())->NotifyObservers();
 }
 
 // FUNCTION: 0x007C4520

@@ -169,25 +169,6 @@ void* FUN_0090C680(File* file, int type, int mode, Log* log, JPEG* jpeg, PNG* pn
  return result;
 }
 
-// From src/ThirdParty_Scaleform/0x0090CB20_FUN_0090CB20.cpp
-// FUNCTION: 0x0090CB20
-GImage* GFxJpegSupport::FUN_0090CB20(GJPEGInput* p) {
- if (!p || p->vf28()) return 0;
- p->vf08();
- GImage* image = GImage::Create(GImageBase::Image_RGB_888, p->vf18(), p->vf14());
- if (image) {
-  for (unsigned i = 0; i < p->vf14(); ++i) {
-   if (!ReadRow(p, image->GetScanline(i))) {
-    image->Release();
-    image = 0;
-    break;
-   }
-  }
- }
- p->vf10();
- return image;
-}
-
 // From src/ThirdParty_Scaleform/0x0090CDB0_FUN_0090CDB0.cpp
 // FUNCTION: 0x0090CDB0
 void FUN_0090CDB0(Stub* object, int value, int extra)
@@ -207,20 +188,6 @@ void GFxObject::FUN_0090D3B0(GFxUnknown* p) {
   if (p) p->add(&unk10);
   Assign(unk14, p);
  }
-}
-
-// From src/ThirdParty_Scaleform/0x0090D660_FUN_0090D660.cpp
-// FUNCTION: 0x0090D660
-void SlotOwner::FUN_0090D660(GFxResource** out, unsigned index) {
-    if (valid && index < count) {
-        Slot* slot = slots + index;
-        if (slot->ref) slot->ref->AddRef();
-        if (*out) (*out)->Release();
-        *out = (GFxResource*)slot->ref;
-        out[1] = (GFxResource*)slot->value;
-        return;
-    }
-    FUN_0091D7F0(out, index);
 }
 
 // From src/ThirdParty_Scaleform/0x0090DA20_FUN_0090DA20.cpp

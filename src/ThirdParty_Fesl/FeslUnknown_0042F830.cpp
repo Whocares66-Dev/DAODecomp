@@ -2,6 +2,7 @@
 #include "Fesl/FeslUnknown_0042F830.h"
 
 #include "Fesl/Allocator.h"
+#include "Fesl/FeslUnknown_0041F960.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,6 +10,36 @@
 extern Fesl::Allocator* DAT_00C1D9E0;
 extern Fesl::FeslUnknown_0042F830* DAT_00C1D9E4;
 extern Fesl::TitleParameters* DAT_00C1DA08;
+
+// FUNCTION: 0x0041E250
+Fesl::FeslUnknown_0042F830* FUN_0041E250()
+{
+    return DAT_00C1D9E4;
+}
+
+// FUNCTION: 0x004252C0
+void* __stdcall FUN_004252C0(const Fesl::FeslUnknown_0042F830* hub, const Fesl::FeslUnknown_0041F960* fields)
+{
+    switch (fields->GetMessageType()) {
+    case 0x61636869: return hub->services[1];
+    case 0x61636374: return hub->services[0];
+    case 0x6173736f: return hub->services[2];
+    case 0x626c6f62: return hub->services[3];
+    case 0x63686e6b: return hub->services[4];
+    case 0x636c7562: return hub->services[5];
+    case 0x6664626b: return hub->services[8];
+    case 0x66696c74: return hub->services[15];
+    case 0x66706c61: return hub->services[9];
+    case 0x66737973: return hub->services[6];
+    case 0x6773756d: return hub->services[10];
+    case 0x706e6f77: return hub->services[13];
+    case 0x70726573: return hub->services[14];
+    case 0x72616e6b: return hub->services[16];
+    case 0x72656370: return hub->services[17];
+    case 0x786d7367: return hub->services[7];
+    default: return 0;
+    }
+}
 
 // FUNCTION: 0x0042F920
 Fesl::TitleParameters* Fesl::FeslUnknown_0042F830::GetTitleParameters()

@@ -33,6 +33,7 @@ public:
     static void* ConstructMeshNode(void* memory, void* owner, void* blueprint);  // 0x00560080
     static void* __cdecl ConstructPhysicsSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560200
     static void* ConstructSpriteNode(void* memory, void* owner, void* blueprint);  // 0x00560140
+    void FinishLoading();  // 0x00561E30
     void SampleSpawnVolume(Vector3* outPosition, Vector3* outNormal);  // 0x00560010
     ECBase::ECString* GetMaterialName();                         // 0x00560060
     ObjectNode* CreatePhysicsEmitter(char** cursor, void* a2, Object* owner, void* a4, void* a5, void* a6);  // 0x00560E10

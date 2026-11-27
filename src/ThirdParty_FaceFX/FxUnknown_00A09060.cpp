@@ -1,3 +1,4 @@
+#include <new>
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
@@ -22,6 +23,13 @@ bool FxUnknown_00A09060::Find(const char* text, FxRefString**& out) {
         ++p;
     }
     return false;
+}
+
+// FUNCTION: 0x00A09100
+void ConstructInternedNameEntry(FxUnknown_00A09060::Entry* storage,
+                               const FxUnknown_00A09060::Entry* source)
+{
+    new (storage) FxUnknown_00A09060::Entry(*source);
 }
 
 // FUNCTION: 0x00A09390

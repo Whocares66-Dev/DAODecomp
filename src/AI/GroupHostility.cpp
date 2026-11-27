@@ -131,6 +131,21 @@ int GroupHostility::ForScript_IsObjectHostile(unsigned int a, unsigned int b)
     return IsCreatureHostile(first, second);
 }
 
+static __forceinline HostilityRow* CreateDefaultHostilityRow()
+{
+    HostilityRow* storage = static_cast<HostilityRow*>(::operator new(sizeof(HostilityRow)));
+    HostilityRow* row = storage ? &storage->HostilityRow::HostilityRow() : 0;
+    row->unk0 = 0;
+    return row;
+}
+
+// FUNCTION: 0x0064BDE0
+GroupHostility::GroupHostility()
+{
+    hostility = new ECBase::ECDynArray<HostilityRow*>(0);
+    hostility->push_back(CreateDefaultHostilityRow());
+}
+
 // FUNCTION: 0x0064BE80
 void GroupHostility::ClearHostility()
 {

@@ -193,33 +193,6 @@ void __fastcall FUN_00936D10(Owner936D10* self) {
         GMemory::Free(self->data);
 }
 
-// From src/ThirdParty_Scaleform/0x00936EC0_FUN_00936EC0.cpp
-// FUNCTION: 0x00936EC0
-void Owner::FUN_00936EC0(int* value) {
-    cursor.current += 0x10;
-    if ((unsigned)cursor.current >= cursor.end)
-        cursor.FUN_00925520();
-    int* item = (int*)cursor.current;
-    if (item) {
-        int data = *value;
-        *(unsigned char*)item = 4;
-        *(int*)((char*)item + 4) = data;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00936F20_FUN_00936F20.cpp
-// FUNCTION: 0x00936F20
-void ScaleformWriter::FUN_00936F20(unsigned char* value) {
-    buffer.current += 0x10;
-    if (buffer.current >= buffer.end) buffer.FUN_00925520();
-    unsigned char* record = buffer.current;
-    if (record) {
-        unsigned char byte = *value;
-        *record = 2;
-        record[4] = byte;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00936FC0_FUN_00936FC0.cpp
 // FUNCTION: 0x00936FC0
 void Owner936FC0::Method(int* p) {

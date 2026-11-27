@@ -266,6 +266,15 @@ void* Gff4::Block::ReadTlkStringAt(void* out, unsigned int offset, TypeWord type
     return out;
 }
 
+namespace Data {
+// FUNCTION: 0x0062F7F0
+float __cdecl ReadFloatAtOffset(void* buffer, unsigned int offset)
+{
+    Gff4::Block* block = static_cast<Gff4::Block*>(buffer);
+    return *reinterpret_cast<float*>(static_cast<char*>(block->data) + offset);
+}
+}
+
 // FUNCTION: 0x006303C0
 void Gff4::Block::SetLocalisedString(unsigned int fieldId, void* localisedString)
 {

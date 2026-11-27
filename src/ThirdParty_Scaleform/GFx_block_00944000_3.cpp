@@ -90,38 +90,6 @@ struct Array { int first, last; Object** FUN_00946E50(int); };
 struct State { int pad[5]; int unk14; int unk18; Array unk1C; };
 // Releases the objects in the indexed range and resets the limit.
 
-// From src/ThirdParty_Scaleform/0x00946E50_FUN_00946E50.cpp
-// FUNCTION: 0x00946E50
-int* Storage::FUN_00946E50(int index) {
-
- int last=this->last, first=this->first;
- if(index>last) {
-  if(first>last) { this->last=index; this->first=index; return &this->single; }
-  int oldCount=last-first+1;
-  int count=index-first+1;
-  if(count<oldCount+5) count=oldCount+5;
-  int* p=(int*)GMemory::Alloc(count*4);
-  if(this->data) { memcpy(p,this->data,oldCount*4); if(this->data) GMemory::Free(this->data); }
-  else { *p=this->single; this->single=0; }
-  memset(p+oldCount,0,(count-oldCount)*4);
-  this->data=p; this->last=this->first+count-1;
-  return p+(index-this->first);
- }
- if(index<first) {
-  int oldCount=last-first+1;
-  int count=last-index+1;
-  if(count<oldCount+5) count=oldCount+5;
-  int* p=(int*)GMemory::Alloc(count*4);
-  if(this->data) { memcpy(p+(count-oldCount),this->data,oldCount*4); if(this->data) GMemory::Free(this->data); }
-  else { p[count-1]=this->single; this->single=0; }
-  memset(p,0,(count-oldCount)*4);
-  this->first=this->last-count+1; this->data=p;
-  return p+(index-this->first);
- }
- if(first<last) return this->data+(index-first);
- return &this->single;
-}
-
 // From src/ThirdParty_Scaleform/0x00946FD0_FUN_00946FD0.cpp
 // FUNCTION: 0x00946FD0
 void GFxArrayData::FUN_00946FD0(unsigned n) {

@@ -4,6 +4,7 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxButtonCharacter.h"
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxMovieDef.h"
 
 // FUNCTION: 0x0096EBF0
 void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid* grid)
@@ -35,6 +36,15 @@ void GFxButtonCharacter::OnGettingKeyboardFocus()
     GFxMovieRoot* root = GetMovieRoot();
     if (root && !root->DisableFocusRolloverEvent.IsTrue())
         OnButtonEvent(GFxEventId::Event_RollOver);
+}
+
+// FUNCTION: 0x009703B0
+bool GFxButtonCharacter::OnLosingKeyboardFocus(GFxASCharacter*, GFxFocusMovedType)
+{
+    GFxMovieRoot* root = GetMovieRoot();
+    if (root->IsFocusRectShown() && !root->DisableFocusRolloverEvent.IsTrue())
+        OnButtonEvent(GFxEventId::Event_RollOut);
+    return true;
 }
 
 // Returns the standard member bitmask for GFxButtonCharacter (slot 59, +0xEC).
@@ -78,6 +88,33 @@ void GFxButtonCharacter::PropagateScale9GridExists()
                 child->PropagateScale9GridExists();
             }
         }
+    }
+}
+
+// FUNCTION: 0x00970540
+void GFxButtonCharacter::Restart()
+{
+    UPInt count = RecordCharacter.size();
+    UPInt i = 0;
+    LastMousePos.x = 0;
+    LastMousePos.y = 0;
+    MouseState = GFxButtonRecord::Event_MouseUp;
+    RollOverCnt = 0;
+    for (; i < count; ++i)
+        RecordCharacter[i]->Restart();
+    GetMovieRoot()->SetDirtyFlag();
+}
+
+// FUNCTION: 0x009705A0
+void GFxButtonCharacter::AdvanceFrame(bool nextFrame, Float framePos)
+{
+    DoMouseDrag();
+    for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i)
+    {
+        GFxCharacter* child = RecordCharacter[i];
+        const GFxButtonRecord& record = pDef->ButtonRecords[i];
+        if (child && record.MatchMouseState(MouseState))
+            child->AdvanceFrame(nextFrame, framePos);
     }
 }
 

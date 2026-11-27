@@ -13,7 +13,6 @@ typedef GASObject::WatchpointHash::container WatchpointHashContainer;
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
 template<> void GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::operator=(const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref&);
 
-
 // FUNCTION: 0x00920440 GASObject::Set__proto__
 #pragma inline_depth(0)
 void EmitGASObject_SetPrototype(GASObject* object, GASStringContext* context, GASObject* prototype)
@@ -35,6 +34,8 @@ template void GASObject::MemberHash::container::clear();
 // From src/ThirdParty_Scaleform/0x00926390_FUN_00926390.cpp
 // FUNCTION: 0x00926390 std::ghash_set::clear
 template void GASObject::WatchpointHash::container::clear();
+
+// FUNCTION: 0x00981810 GASObject::~GASObject
 
 // FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
 template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(const GASString::RawCompareKey&, size_t) const;
@@ -276,4 +277,33 @@ bool GASObject::SetMemberRaw(GASStringContext* psc, const GASString& name, const
         Members.set(name, GASMember(*pval, flags));
     }
     return true;
+}
+
+// FUNCTION: 0x0099D290
+bool GASObject::SetMemberFlags(GASStringContext* context, const GASString& name, UByte flags)
+{
+    GASMember member;
+    if (FindMember(context, name, &member))
+    {
+        member.SetMemberFlags(GASPropFlags(flags));
+        Members.set(name, member);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0099D320
+bool GASObject::Unwatch(GASStringContext* context, const GASString& name)
+{
+    if (pWatchpoints && pWatchpoints->get_CaseCheck(name, context->IsCaseSensitive()))
+    {
+        pWatchpoints->remove_CaseCheck(name, context->IsCaseSensitive());
+        if (pWatchpoints->size() == 0)
+        {
+            delete pWatchpoints;
+            pWatchpoints = 0;
+        }
+        return true;
+    }
+    return false;
 }

@@ -15,7 +15,8 @@ struct GJPEGErrorMgr {
 
 struct __declspec(align(8)) GJPEGDecompressStruct {
     void* err;
-    char pad4[0x14];
+    char pad4[0x10];
+    int global_state;                // +0x14, read by StartImage and StartRawImage
     void* src;
     char pad1C[0x40];
     UInt output_width;               // +0x5C (+0x64 in GJPEGInputImpl_jpeglib)

@@ -20,6 +20,8 @@ public:
 
     void FUN_00420B10(int first, int second); // 0x00420B10
 
+    void FUN_004255D0(const char* source, int first, int second); // 0x004255D0
+
 private:
     char unk04[0x84];
     unsigned __int64 unk88;

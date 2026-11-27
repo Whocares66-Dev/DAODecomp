@@ -11,6 +11,7 @@
 class GASStyleSheetCtorFunction : public GASCFunctionObject
 {
 public:
+    explicit GASStyleSheetCtorFunction(GASStringContext* context); // 0x009AE540
     virtual GASObject* CreateNewObject(GASStringContext*) const;    // slot 12, 0x009AE560
 };
 

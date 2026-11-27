@@ -24,6 +24,8 @@ public:
     PhysicsContactReport();
     virtual ~PhysicsContactReport();
     virtual void onContactNotify(NxContactPair& pair, NxU32 events);
+    // onContactNotify asks it first; its body (return true) folded into Stub::ReturnTrue_8 0x00821560. Name INFERRED
+    bool AcceptContactPair(NxContactPair& pair, NxU32 events);
     ECBase::ECDynArray<Contact> contacts;  // +0x04
 };
 }

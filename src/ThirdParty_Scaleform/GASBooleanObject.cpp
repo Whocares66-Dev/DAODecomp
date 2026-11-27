@@ -18,3 +18,10 @@ GASValue GASBooleanObject::GetValue() const
 {
     return GASValue(Value);
 }
+
+// FUNCTION: 0x009B9450
+GASBooleanObject::GASBooleanObject(GASEnvironment* env)
+    : Value(false)
+{
+    CommonInit(env);
+}
