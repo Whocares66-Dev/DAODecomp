@@ -364,16 +364,6 @@ Record* Record::FUN_00440950(const Record* other) {
     return this;
 }
 
-// From src/ThirdParty_Fesl/0x00442230_FUN_00442230.cpp
-// FUNCTION: 0x00442230
-Physics::JointPrototype* Physics::JointPrototype::ScalarDeletingDtor(unsigned flags)
-{
-    this->JointPrototype::~JointPrototype();
-    if (flags & 1)
-        ::operator delete(this);
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x004422B0_FUN_004422B0.cpp
 // FUNCTION: 0x004422B0
 void FeslContext::FUN_004422B0(void* node)

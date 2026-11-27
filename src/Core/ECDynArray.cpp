@@ -20,10 +20,12 @@
 #include "Graphics/MaterialShader.h"
 #include "Graphics/MaterialTextureDeclaration.h"
 #include "GraphicsStructures/ModelExport.h"
+#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIScreenshotInfo.h"
 #include "GUI/HeadPreset.h"
 #include "HttpManager.h"
 #include "LockerDownloadRequest.h"
@@ -34,6 +36,7 @@
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "Multithreading/TaskQueue.h"
 #include "Offer.h"
 #include "Online/DatedRecord.h"
 #include "TintBlock.h"
@@ -74,16 +77,17 @@ namespace Physics {
 template<class T> class PhysicsNxActorVariableSet;
 template<class T> class PhysicsNxClothVariableSet;
 }
-namespace GUI { class GUIScreenshotInfo; }
 
 using ECBase::ECDynArray;
 using ECBase::ECString;
 using SmartData::Attribute;
+using Multithreading::TaskQueue;
 
 typedef Attribute<AbilityInstance*, SmartData::PointerMemberLookup> AbilityAttribute;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
+typedef std::pair<int, int> Resolution;
 typedef std::pair<unsigned int, float> LodBand;
 typedef std::pair<unsigned int, unsigned int> IdPair;
 typedef std::pair<unsigned int, CCVisualEffect*> VisualEffectEntry;
@@ -98,10 +102,10 @@ template<> std::vector<Attribute<TlkString> >&
 std::vector<Attribute<TlkString> >::operator=(const std::vector<Attribute<TlkString> >& other);
 template<> std::vector<PrereqItem>&
 std::vector<PrereqItem>::operator=(const std::vector<PrereqItem>& other);
-template<> ECBase::ECDynArray<BlueprintPointer>&
-ECBase::ECDynArray<BlueprintPointer>::operator=(const ECBase::ECDynArray<BlueprintPointer>& other);
 template<> std::pair<unsigned int, float>::pair();
 template<> void std::vector<Resources>::resize(size_type, Resources);
+template<> unsigned int& ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
+extern unsigned int DAT_00c33ae4;
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 template<> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template<> bool std::operator==(const std::vector<Attribute<ECString> >&, const std::vector<Attribute<ECString> >&);
@@ -205,6 +209,13 @@ template unsigned int ECBase::ECDynArray<AddInItem >::GetCount();
 // FUNCTION: 0x00492B80 ECBase::ECDynArray<LockerDownloadRequest >::RemoveAt
 template void ECBase::ECDynArray<LockerDownloadRequest >::RemoveAt(unsigned int);
 
+// FUNCTION: 0x00498490
+template<> void* ECBase::ECDynArray<Offer>::At(unsigned int index)
+{
+    if (index < size()) return &(*this)[index];
+    return &s_default;
+}
+
 // FUNCTION: 0x004A25B0 ECBase::ECDynArray<AddInItem >::RemoveAt
 template void ECBase::ECDynArray<AddInItem >::RemoveAt(unsigned int);
 
@@ -240,6 +251,9 @@ template<> void* ECBase::ECDynArray<AddInItem>::At(unsigned int index)
     }
     return result;
 }
+
+// FUNCTION: 0x004BC4E0 ECBase::ECDynArray<Multithreading::TaskQueue*>::Back
+template TaskQueue*& ECBase::ECDynArray<TaskQueue*>::Back();
 
 // FUNCTION: 0x004C5B30 ECBase::ECDynArray<ECString >::Contains
 template bool ECBase::ECDynArray<ECString >::Contains(const ECString&);
@@ -310,6 +324,18 @@ template<> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGro
     }
 }
 
+// FUNCTION: 0x00535280 ECBase::ECDynArray<Math::Float4>::`default constructor closure'
+void InstantiateFloat4ArrayConstructor()
+{
+    ECBase::ECDynArray<Math::Float4> arrays[5];
+}
+
+// FUNCTION: 0x00535290 ECBase::ECDynArray<float>::`default constructor closure'
+void InstantiateFloatArrayConstructor()
+{
+    ECBase::ECDynArray<float> arrays[5];
+}
+
 // FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled
 template void ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled(unsigned int);
 
@@ -328,11 +354,27 @@ template GraphicsStructures::EmitterPhysicsBindRule* ECBase::ECDynArray<Graphics
 // FUNCTION: 0x00548C40 ECBase::ECDynArray::GetRange
 template void ECBase::ECDynArray<VisualEffectEntry>::GetRange(VisualEffectEntry**, VisualEffectEntry**);
 
+// FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray
+template ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray(unsigned int);
+
 // FUNCTION: 0x0054C9E0 ECBase::ECDynArray<Animation::BlendNode >::ECDynArray
 template ECBase::ECDynArray<Animation::BlendNode >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0054CAB0 ECBase::ECDynArray<Animation::ClipContribution >::ECDynArray
 template ECBase::ECDynArray<Animation::ClipContribution >::ECDynArray(unsigned int);
+
+// FUNCTION: 0x005567E0
+template<> void ECBase::ECDynArray<float>::Clear(bool release)
+{
+    if (release) {
+        erase(begin(), end());
+        std::vector<float>().swap(*this);
+        return;
+    }
+    if (!empty()) {
+        resize(0);
+    }
+}
 
 // FUNCTION: 0x00567D10 ECBase::ECDynArray<GraphicsStructures::ModelExport >::ECDynArray
 template ECBase::ECDynArray<GraphicsStructures::ModelExport >::ECDynArray(unsigned int);
@@ -343,8 +385,15 @@ template<> void ECBase::ECDynArray<BlueprintPointer >::Clear()
     this->erase(this->begin(), this->end());
 }
 
+// FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::operator=
+template std::vector<BlueprintPointer>& std::vector<BlueprintPointer>::operator=(const std::vector<BlueprintPointer>&);
+
 // FUNCTION: 0x00568570 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Assign
-template ECBase::ECDynArray<BlueprintPointer>& ECBase::ECDynArray<BlueprintPointer >::Assign(const ECBase::ECDynArray<BlueprintPointer>&);
+template<> ECBase::ECDynArray<BlueprintPointer>& ECBase::ECDynArray<BlueprintPointer>::Assign(const ECDynArray& other)
+{
+    std::vector<BlueprintPointer>::operator=(other);
+    return *this;
+}
 
 // FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightState* >::At
 template void* ECBase::ECDynArray<Renderer::LightState* >::At(unsigned int);
@@ -391,6 +440,12 @@ template bool ECBase::ECDynArray<Attribute<ECString> >::operator==(const ECBase:
 // FUNCTION: 0x005E0230 ECBase::ECDynArray<Attribute<ECString> >::operator!=
 template bool ECBase::ECDynArray<Attribute<ECString> >::operator!=(const ECBase::ECDynArray<Attribute<ECString> >&);
 
+// FUNCTION: 0x005E06A0
+template<> void* ECBase::ECDynArray<Attribute<int> >::At(unsigned int index)
+{
+    return index < size() ? &(*this)[index] : &s_default;
+}
+
 // FUNCTION: 0x005E0890 ECBase::ECDynArray<Attribute<int> >::operator==
 template bool ECBase::ECDynArray<Attribute<int> >::operator==(const ECBase::ECDynArray<Attribute<int> >&);
 
@@ -431,6 +486,9 @@ template<> void ECBase::ECDynArray<Attribute<ECString> >::Clear(bool release)
     }
 }
 
+// FUNCTION: 0x005E36C0 ECBase::ECDynArray<std::pair<int,int>>::ECDynArray
+template ECBase::ECDynArray<Resolution>::ECDynArray(unsigned int);
+
 // FUNCTION: 0x005E3D00 ECBase::ECDynArray<Attribute<int> >::ECDynArray
 template ECBase::ECDynArray<Attribute<int> >::ECDynArray(unsigned int);
 
@@ -463,6 +521,17 @@ template void ECBase::ECDynArray<TagIndexEntry >::InsertAt(TagIndexEntry const&,
 
 // FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
 template int& ECBase::ECDynArray<int >::Back();
+
+// The out-of-line accessor used by ChunkPool<160> has its own default record.
+// FUNCTION: 0x00616C40 ECBase::ECDynArray<unsigned int>::operator[]
+template<> __declspec(noinline) unsigned int& ECBase::ECDynArray<unsigned int>::operator[](unsigned int index)
+{
+    if (index < InlineSize()) return CheckedAt(index);
+    return DAT_00c33ae4;
+}
+
+extern __declspec(selectany) unsigned int& (ECDynArray<unsigned int>::*const g_chunkRecordAccessor)(unsigned int) =
+    &ECDynArray<unsigned int>::operator[];
 
 // FUNCTION: 0x00616D90 ECBase::ECDynArray<ECString >::RemoveAt
 template void ECBase::ECDynArray<ECString >::RemoveAt(unsigned int);
@@ -577,6 +646,24 @@ template void ECBase::ECDynArray<GameModeRequest >::InsertAt(GameModeRequest con
 
 // FUNCTION: 0x00666EE0 ECBase::ECDynArray<Command* >::At
 template void* ECBase::ECDynArray<Command* >::At(unsigned int);
+
+// FUNCTION: 0x0068F840
+template<> void ECBase::ECDynArray<GUI::GUIScreenshotInfo*>::DestroyAll(char freeStorage)
+{
+    unsigned int count = size();
+    for (unsigned int i = 0; i < count; ++i) {
+        GUI::GUIScreenshotInfo* screenshot = std::vector<GUI::GUIScreenshotInfo*>::operator[](i);
+        if (screenshot != 0) {
+            delete screenshot;
+        }
+    }
+    if (freeStorage) {
+        erase(begin(), end());
+        std::vector<GUI::GUIScreenshotInfo*>().swap(*this);
+        return;
+    }
+    resize(0);
+}
 
 // FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect* >::At
 template void* ECBase::ECDynArray<CCVisualEffect* >::At(unsigned int);
@@ -792,6 +879,9 @@ template void* ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float>* >::
 
 // FUNCTION: 0x008663A0 ECBase::ECDynArray<unsigned int >::VectorContains
 template bool ECBase::ECDynArray<unsigned int >::VectorContains(const unsigned int&);
+
+// FUNCTION: 0x0086B9A0 ECBase::ECDynArray<int>::Clear
+template void ECBase::ECDynArray<int>::Clear(bool);
 
 // FUNCTION: 0x00A2DA80 ECBase::ECDynArray<char >::At
 template void* ECBase::ECDynArray<char >::At(unsigned int);

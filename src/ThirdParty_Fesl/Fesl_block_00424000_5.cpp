@@ -252,35 +252,6 @@ void Builder::FUN_004260E0(Txn* txn, int arg2, unsigned arg3, const char* arg4) 
     txn->AddChunk("chunkSize", (int)arg4);
 }
 
-// From src/ThirdParty_Fesl/0x00426A80_FUN_00426A80.cpp
-// FUNCTION: 0x00426A80
-void __fastcall FUN_00426A80(State* state) {
-    state->unkC = 0;
-    state->unk14 = 0;
-    if (state->unk18) {
-        state->unk18 = 0;
-        state->unk4->f2();
-    }
-    DirtySDK::ProtoAriesClose(state->unk8);
-}
-
-// From src/ThirdParty_Fesl/0x00426AB0_FUN_00426AB0.cpp
-// FUNCTION: 0x00426AB0
-void FeslTimer::SetTimeout(int timeout)
-{
-    unk19 = 1;
-    unk10 = 0x3A980;
-    if ((unsigned int)timeout > 0)
-        unk10 = timeout;
-}
-
-// From src/ThirdParty_Fesl/0x00426AE0_FUN_00426AE0.cpp
-// FUNCTION: 0x00426AE0
-int FUN_00426AE0Class::Send(int* packet) {
-    if (!unk18) return -205;
-    return DirtySDK::ProtoAriesSend(unk8, packet[0], packet[1], packet[2], packet[3]);
-}
-
 // From src/ThirdParty_Fesl/0x00426F00_FUN_00426F00.cpp
 // FUNCTION: 0x00426F00
 void __stdcall FUN_00426F00(FeslTxn* txn) {

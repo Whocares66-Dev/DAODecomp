@@ -247,24 +247,6 @@ Node** FeslTree::FUN_00442250(Node** out, Key* key) {
     return out;
 }
 
-// From src/ThirdParty_Fesl/0x004424B0_FUN_004424B0.cpp
-// FUNCTION: 0x004424B0
-FUN_004424B0::FUN_004424B0(int a, int b, int c, int d) {
-    unk08 = c;
-    unk0C = d;
-    unk00 = (int)&DAT_00AE5858;
-    unk10 = a;
-    unk14 = b;
-}
-
-// From src/ThirdParty_Fesl/0x004424F0_FUN_004424F0.cpp
-// FUNCTION: 0x004424F0
-bool FeslValue::FUN_004424F0(const FeslValue& other) {
-    if (unk10 < other.unk10) return 1;
-    return unk10 == other.unk10 && unk8 < other.unk8;
-
-}
-
 // From src/ThirdParty_Fesl/0x00442550_FUN_00442550.cpp
 // FUNCTION: 0x00442550
 Physics::SphereShapePrototype* Physics::SphereShapePrototype::ScalarDelete(unsigned int flags)
@@ -293,19 +275,6 @@ Unnamed_00442770_entry* Unnamed_00442770::FUN_00442770(const char* name) {
     }
     }
     return result;
-}
-
-// From src/ThirdParty_Fesl/0x004428E0_FUN_004428E0.cpp
-// FUNCTION: 0x004428E0
-void FeslList::FUN_004428E0() {
-    while (unk8 > 0) FUN_004425C0(unk14->f1(), 1);
-    unk10 = 0;
-    unk8 = 0;
-    unk14 = 0;
-    unk18 = 0;
-    unk1C = 0;
-    unkC = 0;
-    FUN_00420D60(nested());
 }
 
 // From src/ThirdParty_Fesl/0x00442930_FUN_00442930.cpp

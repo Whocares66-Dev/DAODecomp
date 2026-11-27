@@ -93,54 +93,6 @@ int __fastcall FUN_0041CF20(void* self, void*, FeslObject* out) {
  return *(int*)(*(char**)((char*)out+4)+0x414);
 }
 
-// From src/ThirdParty_Fesl/0x0041DD90_FUN_0041DD90.cpp
-// FUNCTION: 0x0041DD90
-void D3DDriver::D3DGraphicsDriver::SetTextureLoadSize(int width, int height)
-{
-    textureLoadWidth = height;
-    textureLoadHeight = width;
-}
-
-// From src/ThirdParty_Fesl/0x0041DDB0_FUN_0041DDB0.cpp
-// FUNCTION: 0x0041DDB0
-void __fastcall FUN_0041DDB0(void* self, void*, const char* text)
-{
-    typedef void (__cdecl *Method)(void*, unsigned, const char*, const char*);
-    (*(Method**)self)[5](self, strlen(text), DAT_00AE1B1C, text);
-}
-
-// From src/ThirdParty_Fesl/0x0041DEA0_FUN_0041DEA0.cpp
-// FUNCTION: 0x0041DEA0
-void FUN_0041DEA0(FUN_0041DDF0_context* ctx, unsigned size, const char* format, ...) {
-    if (ctx->unk4) {
-        DirtySDK::NetCritEnter((NetCrit*)ctx->unk18);
-        if (size > ctx->unk14 || !ctx->unk10) ctx->FUN_0041DDF0(size);
-        va_list args;
-        va_start(args, format);
-        vsprintf(ctx->unk10, format, args);
-        ctx->unk4(ctx->unkC, ctx->unk10);
-        DirtySDK::NetCritLeave((NetCrit*)ctx->unk18);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0041DF70_FUN_0041DF70.cpp
-// FUNCTION: 0x0041DF70
-void __cdecl FUN_0041DF70(int unused, char* message)
-{
-    if (DAT_00BF1DE8 == 1 && *message != '\n') {
-        __time64_t now;
-        _time64(&now);
-        char* t = asctime(_localtime64(&now)) + 11;
-        t[strlen(t) - 5] = 0;
-        printf("%s: %s", t, message);
-    } else {
-        printf("%s", message);
-    }
-    int n = strlen(message) - 1;
-    if (n > 0 && message[n] == '\n') DAT_00BF1DE8 = 1;
-    else DAT_00BF1DE8 = 0;
-}
-
 // From src/ThirdParty_Fesl/0x0041E160_FUN_0041E160.cpp
 // FUNCTION: 0x0041E160
 int FUN_0041E160(unsigned value)

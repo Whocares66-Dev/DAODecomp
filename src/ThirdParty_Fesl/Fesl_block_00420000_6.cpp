@@ -124,36 +124,6 @@ struct ObjectConnection { virtual void f00(); virtual void f04(); virtual void f
 typedef struct { char pad[0xdc]; ObjectConnection* unkDC; ObjectOwner* unkE0; int unkE4; int unkE8; short unkEC; void FUN_00423460(short, int); } Unknown;
 // Stores connection details and reports the connection result.
 
-// From src/ThirdParty_Fesl/0x00421A70_FUN_00421A70.cpp
-// FUNCTION: 0x00421A70
-unsigned char FeslContext::Read(char* out, int size) {
-    int local[16];
-    sprintf((char*)local, "names.%d", index);
-    int field = source->FUN_0041FC40((char*)local);
-    if (field != 0) {
-        DirtySDK::TagFieldGetString(field, out, size, (const char*)0x00ADFF52);
-        index++;
-        return 1;
-    }
-    *out = 0;
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00421B20_FUN_00421B20.cpp
-// FUNCTION: 0x00421B20
-bool TagStore::FUN_00421B20(char* out, int size) {
-    int local[16];
-    sprintf((char*)local, DAT_00AE2AAC, index);
-    int field = data->FUN_0041FC40((char*)local);
-    if (field != 0) {
-        DirtySDK::TagFieldGetString(field, out, size, DAT_00ADFF52);
-        index++;
-        return 1;
-    }
-    *out = 0;
-    return 0;
-}
-
 // From src/ThirdParty_Fesl/0x00421F70_FUN_00421F70.cpp
 // FUNCTION: 0x00421F70
 FeslDateTimeData::FeslDateTimeData() { unk00 = 0; unk30 = 0; }
@@ -170,16 +140,6 @@ FeslDateTime::FeslDateTime() {
     minute = 0;
     unk00 = 0;
     unk20 = 0;
-}
-
-// From src/ThirdParty_Fesl/0x00422490_FUN_00422490.cpp
-// FUNCTION: 0x00422490
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
 }
 
 // From src/ThirdParty_Fesl/0x00422500_FUN_00422500.cpp
@@ -203,13 +163,6 @@ bool FeslTagReader::FUN_00422500(const char* key, char* out, int size, bool raw)
 void __fastcall FUN_00422640(char* self, int, int value)
 {
     Dispatch((FeslCallback*)(self + 0x20), value, *(int*)(self + 0x3c));
-}
-
-// From src/ThirdParty_Fesl/0x00422B60_FUN_00422B60.cpp
-// FUNCTION: 0x00422B60
-bool FeslDate::vfunction5(FeslDate* value) {
-    int result = value->FUN_0041DD20(this);
-    return result == 0;
 }
 
 // From src/ThirdParty_Fesl/0x004233C0_FUN_004233C0.cpp

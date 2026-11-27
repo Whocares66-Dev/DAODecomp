@@ -12,6 +12,7 @@
 #include "Offer.h"
 #include "ECResMan/ResMan.h"
 #include "CClientExoApp.h"
+#include "CCParty.h"
 #include "SaveLoadProxy.h"
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -632,6 +633,38 @@ void ContentManager::Refresh(char refresh_wallet, char refresh_content)
         typedef void (__thiscall *ReqWalletFn)(ContentManager*);
         reinterpret_cast<ReqWalletFn>(&OnlineFeatures::RequestWalletBalance)(this);
     }
+}
+
+static __forceinline OfferManager* PurchaseOfferManager(OnlineFeatures* features)
+{
+    return features->offerMgr;
+}
+
+// FUNCTION: 0x004B0690
+bool ContentManager::ConfirmPurchase()
+{
+    if (EclipseGame::Get() != 0) {
+        OfferManager* manager = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
+        if (manager != 0 && EclipseGame::Get()->GetOnlineFeatures()->unkDE != 0) {
+            ECBase::ECDynArray<int>& ids = reinterpret_cast<ECBase::ECDynArray<int>&>(field_0x1F0);
+            if (ids.InlineSize() != 0) {
+                PurchaseOfferManager(EclipseGame::Get()->GetOnlineFeatures())->RequestPurchase(ids);
+                ids.Clear(false);
+                if (g_clientExoApp != 0) {
+                    IGUISystem* guiSystem = g_clientExoApp->guiSystem;
+                    if (guiSystem != 0) {
+                        guiSystem->ShowScene(0x3d);
+                    }
+                    CCParty* party = g_clientExoApp->GetParty();
+                    if (party != 0) {
+                        party = g_clientExoApp->GetParty();
+                        party->notifications.RemoveByType(9);
+                    }
+                }
+            }
+        }
+    }
+    return true;
 }
 
 // From src/Online/0x004B07B0_ContentManager_ClearPurchaseList.cpp

@@ -1,6 +1,8 @@
 #include "Fesl/FeslUnknown_00420B10.h"
 #include <string.h>
 
+extern int DAT_00C1DA0C;
+
 namespace Fesl
 {
 
@@ -17,8 +19,7 @@ void FeslUnknown_00420B10::FUN_00420B10(int first, int second)
 unsigned char FeslUnknown_00420B10::FUN_00420B40(unsigned int* out)
 {
     if (out != 0 && unkB8 != 0) {
-        out[0] = unkB0;
-        out[1] = unkB4;
+        memcpy(out, &unkB0, sizeof(unkB0));
     }
     return unkB8;
 }
@@ -35,6 +36,32 @@ unsigned char FeslUnknown_00420B10::FUN_00420B70(unsigned* out)
 int FeslUnknown_00420B10::FUN_00420BA0(int index) const
 {
     return 0 < unk9C[index];
+}
+
+// FUNCTION: 0x00425500
+FeslUnknown_00420B10::FeslUnknown_00420B10()
+{
+    unk04[0] = 0;
+    unk88 = 0;
+    unk90 = 0;
+    unk94 = 0;
+    unkB8 = 0;
+    active = 0;
+    memset(unk9C, 0, sizeof(unk9C));
+    unk98 = DAT_00C1DA0C;
+    DAT_00C1DA0C = DAT_00C1DA0C + 1;
+}
+
+// FUNCTION: 0x00425560
+unsigned __int64 FeslUnknown_00420B10::GetUnk88() const
+{
+    return unk88;
+}
+
+// FUNCTION: 0x00425570
+unsigned __int64 FeslUnknown_00420B10::GetUnkB0() const
+{
+    return unkB0;
 }
 
 } // namespace Fesl

@@ -1,4 +1,5 @@
 #include "PRCGUIShared.h"
+#include "AddInsManager.h"
 #include "BuyDownloadMessage.h"
 #include "CClientExoApp.h"
 #include "ContentManager.h"
@@ -10,10 +11,12 @@
 #include "LocString.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "OfferManager.h"
 #include "OnlineFeatures.h"
 #include "OpenTechnicalHelpMessage.h"
 #include "PRCDownloadingContent.h"
+#include "PRCInstalledContent.h"
 #include "PRCOffer.h"
 #include "RefreshBalanceAndEntitlementsMessage.h"
 #include "RetryDownloadOrInstallMessage.h"
@@ -31,6 +34,9 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId);
 }
 
 template<> void* ECBase::ECDynArray<PRCDownloadingContent*>::At(unsigned int);
+template<> void* ECBase::ECDynArray<PRCInstalledContent*>::At(unsigned int);
+template<> inline ECBase::ECDynArray<PRCInstalledContent*>::~ECDynArray() {}
+template<> void std::vector<PRCInstalledContent*>::_Tidy();
 template<> void* ECBase::ECDynArray<PRCOffer*>::At(unsigned int);
 template<> void* ECBase::ECDynArray<AddInItem>::At(unsigned int);
 template<> ECBase::ECDynArray<PRCOffer*>::ECDynArray(const ECBase::ECDynArray<PRCOffer*>&);
@@ -41,6 +47,23 @@ static __forceinline void ShowInformationDialog(PRCGUIShared* context, unsigned 
 {
     typedef void (__thiscall *ShowDialog)(PRCGUIShared*, unsigned int);
     reinterpret_cast<ShowDialog>(&GUI::ShowDialogBoxOk)(context, stringId);
+}
+
+inline Messages::Private::MessageHandler::MessageHandler() {}
+
+extern int DAT_00C2B418;
+extern char DAT_00BF3FB4[];
+
+template<class Handler, class Guard, class Info>
+static __forceinline void RegisterPRCHandler(MessageRegistry* registry, Guard& guard, Info& info)
+{
+    Handler* handler = new Handler;
+    if ((guard & 1) == 0) {
+        guard |= 1;
+        info.parent = &Messages::Message::s_classInfo;
+    }
+    registry->Register(reinterpret_cast<unsigned int*>(PRCGUIShared::StaticClassInfo()),
+        reinterpret_cast<unsigned int*>(&info), reinterpret_cast<unsigned int>(handler));
 }
 
 // FUNCTION: 0x004B2890
@@ -58,7 +81,7 @@ Messages::ClassInfo* PRCGUIShared::GetClassInfo()
 }
 
 // FUNCTION: 0x004B2920
-bool __stdcall PRCGUIShared::HandleMessage_RefreshBalanceAndEntitlementsMessage(const RefreshBalanceAndEntitlementsMessage&)
+bool PRCGUIShared::HandleMessage_RefreshBalanceAndEntitlementsMessage(const RefreshBalanceAndEntitlementsMessage&)
 {
     if (EclipseGame::Get() != 0) {
         OnlineFeatures* of = EclipseGame::Get()->GetOnlineFeatures();
@@ -147,6 +170,86 @@ bool PRCGUIShared::HandleMessage_DisplayInformationDialogMessage(const DisplayIn
     return true;
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, RefreshBalanceAndEntitlementsMessage,
+    &PRCGUIShared::HandleMessage> RefreshBalanceAndEntitlementsHandler;
+
+template<> inline RefreshBalanceAndEntitlementsHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const RefreshBalanceAndEntitlementsMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_RefreshBalanceAndEntitlementsMessage;
+}
+
+// FUNCTION: 0x004B3CB0
+void PRCGUIShared::RegisterHandler_RefreshBalanceAndEntitlementsMessage()
+{
+    RegisterPRCHandler<RefreshBalanceAndEntitlementsHandler>(reinterpret_cast<MessageRegistry*>(this),
+        RefreshBalanceAndEntitlementsMessage::GetType::s_guard, RefreshBalanceAndEntitlementsMessage::s_classInfo);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, InstallContentMessage,
+    &PRCGUIShared::HandleMessage> InstallContentHandler;
+
+template<> inline InstallContentHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const InstallContentMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_InstallContentMessage;
+}
+
+// FUNCTION: 0x004B3D10
+void PRCGUIShared::RegisterHandler_InstallContentMessage()
+{
+    RegisterPRCHandler<InstallContentHandler>(reinterpret_cast<MessageRegistry*>(this),
+        InstallContentMessage::GetType::s_guard, InstallContentMessage::s_classInfo);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, DisplayInformationDialogMessage,
+    &PRCGUIShared::HandleMessage> DisplayInformationDialogHandler;
+
+template<> inline DisplayInformationDialogHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const DisplayInformationDialogMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_DisplayInformationDialogMessage;
+}
+
+// FUNCTION: 0x004B3D70
+void PRCGUIShared::RegisterHandler_DisplayInformationDialogMessage()
+{
+    RegisterPRCHandler<DisplayInformationDialogHandler>(reinterpret_cast<MessageRegistry*>(this),
+        DisplayInformationDialogMessage::GetType::s_guard, DisplayInformationDialogMessage::s_classInfo);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, OpenTechnicalHelpMessage,
+    &PRCGUIShared::HandleMessage> OpenTechnicalHelpHandler;
+
+template<> inline OpenTechnicalHelpHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const OpenTechnicalHelpMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage;
+}
+
+// FUNCTION: 0x004B3DD0
+void PRCGUIShared::RegisterHandler_OpenTechnicalHelpMessage()
+{
+    RegisterPRCHandler<OpenTechnicalHelpHandler>(reinterpret_cast<MessageRegistry*>(this),
+        OpenTechnicalHelpMessage::GetType::s_guard, OpenTechnicalHelpMessage::s_classInfo);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, UpdateGameMessage,
+    &PRCGUIShared::HandleMessage> UpdateGameHandler;
+
+template<> inline UpdateGameHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const UpdateGameMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_UpdateGameMessage;
+}
+
+// FUNCTION: 0x004B3E30
+void PRCGUIShared::RegisterHandler_UpdateGameMessage()
+{
+    RegisterPRCHandler<UpdateGameHandler>(reinterpret_cast<MessageRegistry*>(this),
+        DAT_00C2B418, *reinterpret_cast<Messages::ClassInfo*>(DAT_00BF3FB4));
+}
+
 // FUNCTION: 0x004B3E90
 bool PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage(const RetryDownloadOrInstallMessage& message)
 {
@@ -184,6 +287,22 @@ bool PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage(const RetryDownlo
     return false;
 }
 
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, RetryDownloadOrInstallMessage,
+    &PRCGUIShared::HandleMessage> RetryDownloadOrInstallHandler;
+
+template<> inline RetryDownloadOrInstallHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const RetryDownloadOrInstallMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage;
+}
+
+// FUNCTION: 0x004B3F90
+void PRCGUIShared::RegisterHandler_RetryDownloadOrInstallMessage()
+{
+    RegisterPRCHandler<RetryDownloadOrInstallHandler>(reinterpret_cast<MessageRegistry*>(this),
+        RetryDownloadOrInstallMessage::GetType::s_guard, RetryDownloadOrInstallMessage::s_classInfo);
+}
+
 // FUNCTION: 0x004B3FF0
 bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage& message)
 {
@@ -213,6 +332,92 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage& 
         }
     }
     return true;
+}
+
+// 0x00401F30 is the alternate entry point for EclipseGame::Get.
+EclipseGame* FUN_00401F30();
+
+// FUNCTION: 0x004B4190
+bool PRCGUIShared::HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage& message)
+{
+    const SetAddInSeenMessage* request = &message;
+    if (EclipseGame::Get() != 0 && FUN_00401F30() != 0) {
+        AddInsManager* manager = EclipseGame::Get()->GetAddInManager();
+        OnlineFeatures* online = FUN_00401F30()->GetOnlineFeatures();
+        ContentManager* content = online->contentManager;
+        ECBase::ECString name(L"");
+        if (content != 0) {
+            AttrInstalled& installed = content->field_0x88;
+            ECBase::ECDynArray<PRCInstalledContent*> entries(*installed.GetValueAddress());
+            if (entries.InlineSize() > static_cast<unsigned int>(request->unk4)) {
+                if (!(*static_cast<PRCInstalledContent**>(entries.At(request->unk4)))->a78.Get()) {
+                    content->MarkStatusDirty();
+                }
+                (*static_cast<PRCInstalledContent**>(entries.At(request->unk4)))->a78.Set(true);
+                // The installed content UID is the string attribute at +0xF8.
+                typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
+                name = *reinterpret_cast<StringAttribute*>(
+                    (*static_cast<PRCInstalledContent**>(entries.At(request->unk4)))->unkF8)->GetValueAddress();
+                installed.NotifyObservers();
+            }
+        }
+        int count = manager->InlineSize();
+        for (int i = 0; i < count; ++i) {
+            if (manager->GetOrDefault(i)->w1c == name) {
+                manager->GetOrDefault(i)->b174 = 1;
+                break;
+            }
+        }
+    }
+    return true;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, SetOfferSeenMessage,
+    &PRCGUIShared::HandleMessage> SetOfferSeenHandler;
+
+template<> inline SetOfferSeenHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const SetOfferSeenMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_SetOfferSeenMessage;
+}
+
+// FUNCTION: 0x004B43C0
+void PRCGUIShared::RegisterHandler_SetOfferSeenMessage()
+{
+    RegisterPRCHandler<SetOfferSeenHandler>(reinterpret_cast<MessageRegistry*>(this),
+        SetOfferSeenMessage::GetType::s_guard, SetOfferSeenMessage::s_classInfo);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, SetAddInSeenMessage,
+    &PRCGUIShared::HandleMessage> SetAddInSeenHandler;
+
+template<> inline SetAddInSeenHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const SetAddInSeenMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_SetAddInSeenMessage;
+}
+
+// FUNCTION: 0x004B4420
+void PRCGUIShared::RegisterHandler_SetAddInSeenMessage()
+{
+    RegisterPRCHandler<SetAddInSeenHandler>(reinterpret_cast<MessageRegistry*>(this),
+        SetAddInSeenMessage::GetType::s_guard, SetAddInSeenMessage::s_classInfo);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, BuyDownloadMessage,
+    &PRCGUIShared::HandleMessage> BuyDownloadHandler;
+
+template<> inline BuyDownloadHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (PRCGUIShared::*Callback)(const BuyDownloadMessage&);
+    *reinterpret_cast<Callback*>(&handlerFn) = &PRCGUIShared::HandleMessage_BuyDownloadMessage;
+}
+
+// FUNCTION: 0x004B46A0
+void PRCGUIShared::RegisterHandler_BuyDownloadMessage()
+{
+    RegisterPRCHandler<BuyDownloadHandler>(reinterpret_cast<MessageRegistry*>(this),
+        BuyDownloadMessage::GetType::s_guard, BuyDownloadMessage::s_classInfo);
 }
 
 // FUNCTION: 0x004B4DC0

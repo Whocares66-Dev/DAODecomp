@@ -263,4 +263,17 @@ bool FeslUnknown_0041F960::FUN_004202F0(const char* key, void* out, int size)
     return false;
 }
 
+// FUNCTION: 0x00424630
+__int64 FeslUnknown_0041F960::FUN_00424630(const char* key, __int64 fallback)
+{
+    __int64 result = fallback;
+    int storage[16];
+    unsigned char* value = FUN_0041FC40(key);
+    if (value) {
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char*>(storage), 64, DAT_00ADFF52);
+        sscanf(reinterpret_cast<const char*>(storage), "%I64d", &result);
+    }
+    return result;
+}
+
 } // namespace Fesl

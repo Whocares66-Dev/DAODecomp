@@ -139,16 +139,19 @@
 #undef GetObject
 
 template<> void* ECBase::ECDynArray<unsigned int>::At(unsigned int n);
+template<> CCItem*& ECBase::ECDynArray<CCItem*>::Back();
 template<> void* ECBase::ECDynArray<float*>::At(unsigned int index);
 template<> void std::vector<int>::push_back(const int& value);
 template<> void std::vector<unsigned int>::push_back(const unsigned int& value);
 template<> void std::vector<unsigned int>::resize(size_type newSize);
+template<> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template<> std::vector<void*>::size_type std::vector<void*>::size() const;
 
 namespace Geometry {
 char InCone2D(const Math::Vector4f*, float, const Math::Vector4f*, const Math::Vector4f*, float, float);
 }
 
+extern int DAT_00B5940C;
 extern unsigned char DAT_00B593FC;
 extern unsigned char DAT_00B59400;
 extern unsigned char DAT_00B59403;
@@ -7589,6 +7592,29 @@ int ScriptCommand::GETITEMSUBITEMS(int, int)
     return 0;
 }
 
+// FUNCTION: 0x00670D40
+int ScriptCommand::GETPERCEIVEDCREATURELIST(int, int)
+{
+    int objectId;
+    int mode;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
+        return -639;
+    ECBase::ECDynArray<unsigned int> list;
+    CCObject* obj = g_clientExoApp->GetObjectById(objectId);
+    if (obj != 0) {
+        if (obj->GetCreature() != 0) {
+            list = obj->GetCreature()->ForScript_GetPerceivedCreatureList(mode);
+        }
+    }
+    ScriptArray* arr = new ScriptArray(&list);
+    if (g_pVirtualMachine->StackPushArray(arr) == 0)
+        return -638;
+    delete arr;
+    return 0;
+}
+
 // From src/Scripting/0x00670EB0_ScriptCommand_FilterOrGetObjectsInShape.cpp
 // FUNCTION: 0x00670EB0
 int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
@@ -7804,10 +7830,10 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
             found = area->GetNearestObjectsToLocation((Vector3*)&position, flags, count);
     }
 
-    int size = found.size();
+    int size = found.InlineSize();
     int n;
     if (size < count) {
-        size = found.size();
+        size = found.InlineSize();
         n = size;
     } else {
         n = count;
@@ -7856,7 +7882,7 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
             reinterpret_cast<CGameEffect*>(this)->Prepare(effect, durationType, duration, (unsigned int)creatorId, abilityId);
             ECBase::ECDynArray<unsigned int> ids(0);
             ids = party->activePartyIds;
-            for (unsigned int i = 0; i < ids.size(); ++i) {
+            for (unsigned int i = 0; i < ids.InlineSize(); ++i) {
                 CClientExoApp* app = g_clientExoApp;
                 CCObject* obj = app->GetObjectById(*(unsigned int*)ids.At(i));
                 if (obj != 0) {
@@ -8006,6 +8032,26 @@ int ScriptCommand::GETPARTYPOOLLIST(int, int)
     return 0;
 }
 
+// FUNCTION: 0x00672BA0
+int ScriptCommand::GETPARTYLIST(int, int)
+{
+    int objectId;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
+        return -639;
+    ECBase::ECDynArray<unsigned int> ids;
+    CCPlayer* pl = g_clientExoApp->player;
+    if (pl != 0) {
+        CCParty* party = pl->party;
+        if (party != 0)
+            ids = party->activePartyIds;
+    }
+    ScriptArray* p = new ScriptArray(&ids);
+    if (g_pVirtualMachine->StackPushArray(p) == 0)
+        return -638;
+    delete p;
+    return 0;
+}
+
 // From src/Scripting/0x00672CC0_ScriptCommand_GetObjectsInAreaOrAOE.cpp
 // FUNCTION: 0x00672CC0
 int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc)
@@ -8037,6 +8083,22 @@ int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc)
     if (!g_pVirtualMachine->StackPushArray(param))
         return -638;
     delete param;
+    return 0;
+}
+
+// FUNCTION: 0x00672EA0
+int ScriptCommand::SPLITSTRING(int, int)
+{
+    ECBase::ECString s;
+    ECBase::ECDynArray<ECBase::ECString> parts;
+    if (g_pVirtualMachine->StackPopString(&s) == 0)
+        return -639;
+    s.Split((void*)L",", &parts);
+    // the parts are not passed on: the result is a new empty string list (copied by ScriptArray and never freed)
+    ScriptArray* p = new ScriptArray(new ScriptArray::StringArray());
+    if (g_pVirtualMachine->StackPushArray(p) == 0)
+        return -638;
+    delete p;
     return 0;
 }
 
@@ -8074,8 +8136,8 @@ int ScriptCommand::GETABILITYLIST(int, int)
             stats->GetAbilityList(&abilities, a, b);
     }
     ECBase::ECDynArray<int> scriptValues;
-    scriptValues.resize(abilities.size());
-    for (unsigned int i = 0; i < abilities.size(); ++i)
+    scriptValues.resize(abilities.InlineSize());
+    for (unsigned int i = 0; i < abilities.InlineSize(); ++i)
         scriptValues[i] = abilities[i];
     ScriptArray* param = new ScriptArray(&scriptValues);
     if (g_pVirtualMachine->StackPushArray(param) == 0)
@@ -8159,7 +8221,7 @@ int ScriptCommand::GETABILITIESDUETOAOES(int, int)
         ECBase::ECDynArray<unsigned int>* triggers = &creature->triggerSet;
         if (triggers != 0) {
             for (unsigned int i = 0; i < triggers->size(); ++i) {
-                CCAreaOfEffectObject* aoe = (CCAreaOfEffectObject*)g_clientExoApp->GetAreaOfEffectObjectById(*triggers->GetOrDefault(i));
+                CCAreaOfEffectObject* aoe = (CCAreaOfEffectObject*)g_clientExoApp->GetAreaOfEffectObjectById((*triggers)[i]);
                 int ability;
                 if (aoe != 0 && (ability = aoe->abilityId) != 0)
                     list.push_back(ability);
@@ -8170,6 +8232,144 @@ int ScriptCommand::GETABILITIESDUETOAOES(int, int)
     if (g_pVirtualMachine->StackPushArray(param) == 0)
         return -638;
     delete param;
+    return 0;
+}
+
+// FUNCTION: 0x00673630
+int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
+{
+    int args[4];
+    int result;
+    ECBase::ECString resName;
+    if (g_pVirtualMachine->StackPopResource(&resName) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopObject(&args[2]) == 0)
+        return -639;
+    args[0] = 1;
+    if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
+        return -639;
+    ECBase::ECString tag;
+    if (g_pVirtualMachine->StackPopString(&tag) == 0)
+        return -639;
+    args[1] = 0;
+    if (g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
+        return -639;
+    args[3] = 1;
+    if (argc >= 6 && g_pVirtualMachine->StackPopInteger(&args[3]) == 0)
+        return -639;
+    result = DAT_00B5940C;
+    if (selfValid == 1 && args[0] > 0) {
+        ItemPossessor* p = g_clientExoApp->GetItemPossessorById(args[2]);
+        if (p != 0) {
+            ECBase::ECDynArray<CCItem*> bc(0);
+            bool created;
+            {
+                CResRef item(resName);
+                created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc);
+            }
+            if (created) {
+                for (unsigned int i = 0; i < bc.size(); ++i) {
+                    bool interactive = args[3] != 0;
+                    CCItem** e = static_cast<CCItem**>(bc.At(i));
+                    (*e)->droppable = interactive;
+                }
+                unsigned int bits = 0x10;
+                if (args[1] != 0)
+                    bits = 0x14;
+                InventoryFlagsGuard flags(bits);
+                p->MoveItemListIn(&bc);
+                CCItem* last = bc.Back();
+                result = last->CGameObject_data.Get();
+                CCObject* obj = g_clientExoApp->GetObjectById(args[2]);
+                if (obj != 0 && obj->AsPlaceable() != 0)
+                    obj->SetObjectInteractive(1);
+            }
+        }
+    }
+    if (g_pVirtualMachine->StackPushObject(result) == 0)
+        return -638;
+    return 0;
+}
+
+// FUNCTION: 0x00673940
+int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
+{
+    int objectId;
+    int typeValue;
+    int abilityValue;
+    int creatorValue;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&typeValue) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&abilityValue) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopObject(&creatorValue) == 0)
+        return -639;
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objectId);
+    if (obj == 0)
+        return 0;
+    EffectsHolder* holder = static_cast<EffectsHolder*>(obj->AsEffectsHolder());
+    if (holder == 0)
+        return 0;
+    EffectMatcherVector matchers(0);
+    if (typeValue != 0) {
+        EffectMatchRule e;
+        e.fn = (void*)&EffectMatcher::TypeIs;
+        e.value = typeValue;
+        e.flag = false;
+        matchers.PushBack(&e);
+    }
+    if (abilityValue > 0) {
+        EffectMatchRule e;
+        e.fn = (void*)&EffectMatcher::AbilityIs;
+        e.value = abilityValue;
+        e.flag = false;
+        matchers.PushBack(&e);
+    }
+    if (creatorValue != -1) {
+        EffectMatchRule e;
+        e.fn = (void*)&EffectMatcher::CreatorIs;
+        e.value = creatorValue;
+        e.flag = false;
+        matchers.PushBack(&e);
+    }
+    holder->RemoveMatchingEffects(&matchers, false);
+    return 0;
+}
+
+// FUNCTION: 0x00673AB0
+int ScriptCommand::REMOVEALLEFFECTS(int, int)
+{
+    EffectMatchRule e;
+    int ignoreDeath;
+    int injury;
+    int objId;
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+        return -639;
+    injury = 1;
+    if (g_pVirtualMachine->StackPopInteger(&injury) == 0)
+        return -639;
+    ignoreDeath = 0;
+    if (g_pVirtualMachine->StackPopInteger(&ignoreDeath) == 0)
+        return -639;
+    CGameObject* obj = g_clientExoApp->GetGameObjectById(objId);
+    if (obj != 0) {
+        EffectsHolder* holder = static_cast<EffectsHolder*>(obj->AsEffectsHolder());
+        if (holder != 0) {
+            EffectMatcherVector matchers(0);
+            if (ignoreDeath != 0)
+                matchers.PushBackMatcher((void*)EffectMatcher::IgnoreDeathIs, 0, false);
+            if (injury != 0) {
+                EffectMatchRule e;
+                e.fn = (void*)EffectMatcher::AbilityIsInjury;
+                e.value = 0;
+                e.flag = true;
+                matchers.PushBack(&e);
+            }
+            holder->RemoveMatchingEffects(&matchers, false);
+        }
+    }
     return 0;
 }
 
@@ -8246,6 +8446,30 @@ int ScriptCommand::GETITEMPROPERTIES(int, int)
     return 0;
 }
 
+// FUNCTION: 0x006743A0
+int ScriptCommand::GETCONDITIONEDABILITIES(int, int)
+{
+    int creatureId;
+    int conditions;
+    ScriptArray* p;
+    if (g_pVirtualMachine->StackPopObject(&creatureId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&conditions) == 0)
+        return -639;
+    CCCreature* creature = g_clientExoApp->GetCreatureById(creatureId);
+    ECBase::ECDynArray<int> abilities;
+    if (creature != 0) {
+        CCCreatureStats* stats = creature->stats.Get();
+        stats->ForScript_GetConditionedAbilities(
+            reinterpret_cast<std::vector<unsigned int>*>(&abilities), conditions);
+    }
+    p = new ScriptArray(&abilities);
+    if (g_pVirtualMachine->StackPushArray(p) == 0)
+        return -638;
+    delete p;
+    return 0;
+}
+
 // From src/Scripting/0x00674590_ScriptCommand_REMOVEEFFECT.cpp
 // FUNCTION: 0x00674590
 int ScriptCommand::REMOVEEFFECT(int, int)
@@ -8267,6 +8491,56 @@ int ScriptCommand::REMOVEEFFECT(int, int)
     }
     if (obj != 0) {
         delete obj;
+    }
+    return 0;
+}
+
+static __forceinline unsigned int* ElementOrDefault(ECBase::ECDynArray<unsigned int>* objects, unsigned int index)
+{
+    if (index < objects->InlineSize()) {
+        if (!(index < objects->InlineSize()))
+            _invalid_parameter_noinfo();
+        return &objects->RawFirst()[index];
+    }
+    return &ECBase::ECDynArray<unsigned int>::s_default;
+}
+
+// FUNCTION: 0x00674690
+int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
+{
+    int creator;
+    int ability;
+    if (g_pVirtualMachine->StackPopObject(&creator) == 0)
+        return -639;
+    ability = 0;
+    if (g_pVirtualMachine->StackPopInteger(&ability) == 0)
+        return -639;
+    CCObject* obj = g_clientExoApp->GetObjectById(creator);
+    if (obj != 0) {
+        ECBase::ECDynArray<unsigned int>* areaVec = 0;
+        CCArea* area = g_clientExoApp->GetAreaById(obj->areaId);
+        if (area)
+            areaVec = &area->objectIds;
+        unsigned i = 0;
+        if (areaVec->size() > i) {
+            do {
+                unsigned int* elem = ElementOrDefault(areaVec, i);
+                CCObject* o2 = g_clientExoApp->GetObjectById(*elem);
+                if (o2 != 0) {
+                    EffectMatcherVector matchers((EffectMatcher::Fn)EffectMatcher::CreatorIs, creator, false);
+
+                    if (ability != 0) {
+                        EffectMatcher arg;
+                        arg.fn = (void*)EffectMatcher::AbilityIs;
+                        arg.arg = ability;
+                        arg.flag = false;
+                        matchers.PushBack(arg);
+                    }
+                    o2->RemoveMatchingEffects(&matchers, false);
+                }
+                ++i;
+            } while (i < areaVec->size());
+        }
     }
     return 0;
 }
@@ -8304,6 +8578,22 @@ static __forceinline unsigned short GetOriginalType(const CAppearance* a)
 static __forceinline CAppearance* GetCreatureAppearance(const CCCreature* c)
 {
     return c->appearance;
+}
+
+// FUNCTION: 0x006748E0
+int ScriptCommand::REMOVEALLITEMVFXS(int, int)
+{
+    int id;
+    if (!g_pVirtualMachine->StackPopObject(&id))
+        return -639;
+    CCItem* item = g_clientExoApp->GetItemById(id);
+    if (item) {
+        item->immediate = true;
+        item->RemoveMatchingEffects(
+            &EffectMatcherVector((EffectMatcher::Fn)&EffectMatcher::TypeIs, 4, false), false);
+        item->immediate = false;
+    }
+    return 0;
 }
 
 // From src/Scripting/0x00674C80_ScriptCommand_SETAPPEARANCETYPE.cpp

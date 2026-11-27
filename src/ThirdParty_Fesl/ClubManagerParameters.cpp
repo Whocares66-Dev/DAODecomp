@@ -108,4 +108,7 @@ ClubManagerParameters::~ClubManagerParameters() throw()
     }
 }
 
+
+// FUNCTION: 0x004240C0 Fesl::ClubManagerParameters::`scalar deleting destructor'
+
 } // namespace Fesl

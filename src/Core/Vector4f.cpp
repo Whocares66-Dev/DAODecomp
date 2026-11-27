@@ -185,20 +185,6 @@ float __cdecl Math::Vector4f::Dot4(const Vector4f& a, const Vector4f& b)
     return m.m128_f32[0] + m.m128_f32[1] + m.m128_f32[2] + m.m128_f32[3];
 }
 
-// From src/Core/0x004D4E10_Math_Vector4f_DivideByW.cpp
-// FUNCTION: 0x004D4E10
-Math::Vector4f* Math::Vector4f::DivideByW()
-{
-    if (w != 0.0f) {
-        float r = 1.0f / w;
-        x = r * x;
-        y = y * r;
-        z = r * z;
-        w = 1.0f;
-    }
-    return this;
-}
-
 // From src/Core/0x004EADF0_Math_Vector4f_DistanceSquaredXY.cpp
 // FUNCTION: 0x004EADF0
 float __cdecl Math::Vector4f::DistanceSquaredXY(const float* a, const float* b)

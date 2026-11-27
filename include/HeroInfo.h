@@ -7,12 +7,14 @@
 #include "ECBase/ECString.h"
 #include "TlkString.h"
 #include <string>
+#include <utility>
 #include <stddef.h>
 class LocString;
 namespace Gff4 { class StructReader; }
 
 class HeroInfo : public SmartData::SmartObject {
 public:
+    HeroInfo(std::pair<ECBase::ECString, std::pair<unsigned int, int> > info);  // 0x006CCF30
     virtual ~HeroInfo();  // override slot 4, 0x006CD590
     // virtual ~HeroInfo();  // override slot 2 of the table at +8, 0x006CBD50 (not declared: secondary table)
     // virtual ~HeroInfo();  // override slot 1 of the table at +28, 0x006CBD60 (not declared: secondary table)
@@ -22,7 +24,8 @@ public:
     void ReadMetaName(Gff4::StructReader reader, ECBase::ECString* dest);  // 0x006CC090
     void ReadMetaRace(Gff4::StructReader reader, LocString* dest);  // 0x006CC440
 
-    char pad_0058[0x8];  // +0x58 nothing proves a field here
+    unsigned int unk58;  // +0x58
+    int unk5C;           // +0x5C
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m60;  // +0x60
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> m70;  // +0x70
     ECBase::ECString m98;  // +0x98

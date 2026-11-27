@@ -1,12 +1,11 @@
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
 
-namespace Math {
-class UnitWVector : public VectorUA4f {
+namespace {
+class StaticVectorUA4f : public Math::VectorUA4f {
 public:
-    UnitWVector(const void* src) throw() : VectorUA4f(src) {}
-    ~UnitWVector() throw() {}
+    StaticVectorUA4f(const void* src) throw() : VectorUA4f(src) {}
+    ~StaticVectorUA4f() throw() {}
 };
 }
 
@@ -43,6 +42,37 @@ bool __cdecl Math::VectorUA4f::NotEquals4(float* a, float* b)
 float __cdecl Math::VectorUA4f::Dot4(float* a, float* b)
 {
     return a[1] * b[1] + *a * *b + a[2] * b[2] + a[3] * b[3];
+}
+
+// FUNCTION: 0x004CBFE0
+const Math::VectorUA4f* __cdecl Math::VectorUA4f::Zero()
+{
+    static float s_zeroSource[4];
+    static StaticVectorUA4f s_vector(s_zeroSource);
+    return &s_vector;
+}
+
+// From src/Core/0x004CC020_Math_Vector4f_UnitW.cpp
+// FUNCTION: 0x004CC020
+const Math::VectorUA4f* __cdecl Math::VectorUA4f::UnitW() {
+    static const float s_components[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    static StaticVectorUA4f s_vector(s_components);
+    return &s_vector;
+}
+
+// From src/Core/0x004CC060_Math_Vector4f_Vector4f.cpp
+// FUNCTION: 0x004CC060
+Math::VectorUA4f::VectorUA4f(bool unitW) {
+    float* p;
+    if (unitW) {
+        p = (float*)UnitW();
+    } else {
+        p = (float*)Zero();
+    }
+    x = p[0];
+    y = p[1];
+    z = p[2];
+    w = p[3];
 }
 
 // From src/Core/0x004D4880_Math_VectorUA4f_EqualsHomogeneous.cpp
@@ -94,6 +124,20 @@ void Math::VectorUA4f::Set(float x, float y, float z, float w)
     this->w = w;
 }
 
+// From src/Core/0x004D4E10_Math_Vector4f_DivideByW.cpp
+// FUNCTION: 0x004D4E10
+Math::VectorUA4f* Math::VectorUA4f::DivideByW()
+{
+    if (w != 0.0f) {
+        float r = 1.0f / w;
+        x = r * x;
+        y = y * r;
+        z = r * z;
+        w = 1.0f;
+    }
+    return this;
+}
+
 // From src/Core/0x00810EA0_Math_VectorUA4f_Add.cpp
 // FUNCTION: 0x00810EA0
 void* Math::VectorUA4f::Add(void* out, void* other)
@@ -126,28 +170,4 @@ Math::VectorUA4f::VectorUA4f()
     y = 0.0f;
     z = 0.0f;
     w = 0.0f;
-}
-
-// From src/Core/0x004CC020_Math_Vector4f_UnitW.cpp
-// FUNCTION: 0x004CC020
-const Math::VectorUA4f* __cdecl Math::VectorUA4f::UnitW() {
-    static const float s_components[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    static UnitWVector s_vector(s_components);
-    return &s_vector;
-}
-
-// From src/Core/0x004CC060_Math_Vector4f_Vector4f.cpp
-// FUNCTION: 0x004CC060
-#include "Math/VectorUA4f.h"
-Math::VectorUA4f::VectorUA4f(bool unitW) {
-    float* p;
-    if (unitW) {
-        p = (float*)UnitW();
-    } else {
-        p = (float*)Zero();
-    }
-    x = p[0];
-    y = p[1];
-    z = p[2];
-    w = p[3];
 }

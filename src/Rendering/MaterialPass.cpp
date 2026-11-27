@@ -225,6 +225,76 @@ void Graphics::MaterialPass::GetMemoryFootprint(int* size, int* shared)
     }
 }
 
+// FUNCTION: 0x005043B0
+void Graphics::MaterialPass::AssignParameterRegisters(
+    ECBase::ECDynArray<MaterialParam*>* volatile parameters, unsigned int* offset, bool vertex)
+{
+    ECBase::ECDynArray<MaterialParam*>* list = parameters;
+    unsigned int i = 0;
+    unsigned int count;
+    volatile unsigned int& countSlot = count;
+    if (list->RawFirst() == 0) {
+        countSlot = 0;
+    } else {
+        countSlot = (unsigned int)(list->RawLast() - list->RawFirst());
+    }
+    if (i < count) {
+        do {
+            MaterialParam** entry;
+            if (list->RawFirst() && i < list->Count()) {
+                // Preserve the checked access before taking the element's address.
+                unsigned int size = list->Count();
+                switch (unsigned(i < size)) {
+                case 0:
+                    _invalid_parameter_noinfo();
+                    break;
+                }
+                MaterialParam** data = list->RawFirst();
+                _ReadBarrier();
+                entry = &data[i];
+            } else {
+                entry = &ECBase::ECDynArray<MaterialParam*>::s_default;
+            }
+            MaterialParam* parameter = *entry;
+            bool unused;
+            if (vertex) {
+                unused = parameter->unk8 == 0;
+            } else {
+                unused = parameter->unkC == 0;
+            }
+            if (!unused) {
+                unsigned int registerCount;
+                if (vertex) {
+                    registerCount = parameter->s14;
+                } else {
+                    registerCount = parameter->s1A;
+                }
+                switch (parameter->vf18()) {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6: {
+                    unsigned int firstRegister = *offset;
+                    *offset = firstRegister + registerCount;
+                    list = parameters;
+                    if (vertex) {
+                        parameter->s10 = (unsigned short)firstRegister;
+                    } else {
+                        parameter->s16 = (unsigned short)firstRegister;
+                    }
+                    break;
+                }
+                default:
+                    list = parameters;
+                    break;
+                }
+            }
+        } while (++i < count);
+    }
+}
+
 // FUNCTION: 0x005049B0
 void Graphics::MaterialPass::ApplyParameters(void* context, void* block)
 {

@@ -150,13 +150,6 @@ template<> GraphicsStructures::Array<GraphicsStructures::Array<Math::Vector4f> >
     }
 }
 
-// From src/Core/0x005E06A0_ECBase_ECDynArray_GetAt.cpp
-// FUNCTION: 0x005E06A0
-void* ECBase::ECDynArray<SmartData::Attribute>::GetAt(unsigned int index)
-{
-    return index < size() ? &(*this)[index] : &s_default;
-}
-
 // From src/Core/0x005FEAD0_ECBase_ECDynArray_GetCount.cpp
 // FUNCTION: 0x005FEAD0
 unsigned CSAreaList::GetEntryCount()

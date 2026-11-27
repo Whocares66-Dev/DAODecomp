@@ -1,31 +1,8 @@
 #pragma once
 
-#include <stdio.h>
-#include <stdlib.h>
-#include "Fesl/Allocator.h"
-
-extern Fesl::Allocator* DAT_00C1D9E0;
+#include "Fesl/FeslUnknown_0042A150.h"
 
 namespace Fesl {
-
-struct FeslHandlerNode;
-
-// The table at +4 is passed to 0x0042A150 and 0x0042A1B0.
-// The caller at 0x0042C430 reads the next member at +0x24.
-struct FeslUnknown_0042A150 {
-    __forceinline ~FeslUnknown_0042A150() { FUN_0042A150(); }
-    void FUN_00421420(FeslHandlerNode** table, unsigned count); // 0x00421420
-    void FUN_0042A150(); // 0x0042A150
-
-    unsigned unk00;
-    FeslHandlerNode** buckets;
-    unsigned bucketCount;
-    unsigned count;
-    volatile float unk10;
-    volatile float unk14;
-    unsigned unk18;
-    char pad1C[4];
-};
 
 // The executable installs vftable 0x00AE4580. The constructor at
 // 0x00435190 initializes its next base at +0x2C.

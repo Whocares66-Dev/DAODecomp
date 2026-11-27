@@ -11,6 +11,11 @@
 #include <vector>
 #include <string>
 
+// The console name map erases its tree nodes out of line.
+typedef WStringMap<Console::ConsoleFunc*>::Map ConsoleNameMap;
+typedef ConsoleNameMap::_Mybase ConsoleNameTree;
+template<> void ConsoleNameTree::_Erase(_Nodeptr);
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -250,6 +255,16 @@ void Console::Console::ExtendToCommonPrefix()
         }
         ++pos;
     } while (more);
+}
+
+// FUNCTION: 0x00841FD0
+template<> void WStringMap<Console::ConsoleFunc*>::ClearAndDeleteValues()
+{
+    Map& entries = map;
+    for (Map::iterator it = entries.begin(); it != entries.end(); ++it) {
+        delete it->second;
+    }
+    entries.clear();
 }
 
 // FUNCTION: 0x00842460

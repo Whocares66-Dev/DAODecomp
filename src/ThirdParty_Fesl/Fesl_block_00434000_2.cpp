@@ -325,13 +325,3 @@ void __fastcall FUN_00436EC0(FeslState* self, int, const FeslBlock16* src)
         self->data48 = *src;
     }
 }
-
-// From src/ThirdParty_Fesl/0x00436EF0_FUN_00436EF0.cpp
-// FUNCTION: 0x00436EF0
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}

@@ -184,13 +184,3 @@ void FeslCallback::FUN_004213E0(int a, int b)
         plainFn(a, b);
     }
 }
-
-// From src/ThirdParty_Fesl/0x00421930_FUN_00421930.cpp
-// FUNCTION: 0x00421930
-CountryList* CountryList::FUN_00421930(TagField* field) {
-    this->field = field;
-    int value = field->FUN_0041FC40("countryList.[]");
-    number = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
-    unk4 = 0;
-    return this;
-}

@@ -3,8 +3,21 @@
 #include "DirtySDK/ProtoAries.h"
 
 namespace Fesl {
-class FeslAriesConnectionListener;
-struct FeslAriesAddress;
+// 0x00426A80 and 0x00426B80 call this listener at slots 1 through 4.
+class FeslAriesConnectionListener {
+public:
+    virtual void vf00() = 0;
+    virtual void OnConnected() = 0;
+    virtual void OnClosed() = 0;
+    virtual void OnError(int error) = 0;
+    virtual void OnPacket(struct FeslAriesPacket* packet) = 0;
+};
+
+struct FeslAriesAddress {
+    int unk00;
+    unsigned ip;
+    unsigned short port;
+};
 struct FeslAriesPacket {
     unsigned type;
     unsigned subtype;

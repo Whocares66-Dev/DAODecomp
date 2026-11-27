@@ -184,13 +184,6 @@ struct Elem12A {
     Elem12A() : a(0), b(0.0f), c(0), d(0) {}
 };
 
-// From src/Core/0x00498490_ECBase_ECDynArray_At.cpp
-// FUNCTION: 0x00498490
-void* ECBase::ECDynArray<Offer>::At(unsigned int index) {
-    if (index < size()) return &(*this)[index];
-    return &s_default;
-}
-
 // From src/Core/0x00500C20_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x00500C20
 void ECBase::ECDynArray<Online::WStringPair>::Clear(bool release)
@@ -201,20 +194,6 @@ void ECBase::ECDynArray<Online::WStringPair>::Clear(bool release)
     } else {
         if (!empty()) resize(0);
     }
-}
-
-// From src/Core/0x00535280_ECBase_ECDynArray_ECDynArray.cpp
-// FUNCTION: 0x00535280 ECBase::ECDynArray<Math::Float4>::`default constructor closure'
-void InstantiateVector4fArrayConstructor()
-{
-    ECBase::ECDynArray<Math::Float4> arrays[5];
-}
-
-// From src/Core/0x00535290_ECBase_ECDynArray_ECDynArray.cpp
-// FUNCTION: 0x00535290 ECBase::ECDynArray<float>::`default constructor closure'
-void InstantiateFloatArrayConstructor()
-{
-    ECBase::ECDynArray<float> arrays[5];
 }
 
 // From src/Core/0x005404E0_ECBase_ECDynArray_RemoveAt.cpp
@@ -233,10 +212,6 @@ void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index, Graphic
 // FUNCTION: 0x0054C810 ECBase::ECDynArray<Elem8>::ECDynArray
 template ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
 
-// From src/Core/0x0054C960_ECBase_ECDynArray_ECDynArray.cpp
-// FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray
-template ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray(unsigned int count);
-
 // From src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x0054CB50
 void ECBase::ECDynArray<Elem12A>::Clear(bool freeMemory)
@@ -244,20 +219,6 @@ void ECBase::ECDynArray<Elem12A>::Clear(bool freeMemory)
     if (freeMemory) {
         erase(begin(), end());
         std::vector<Elem12A>().swap(*this);
-        return;
-    }
-    if (!empty()) {
-        resize(0);
-    }
-}
-
-// From src/Core/0x005567E0_ECBase_ECDynArray_Clear.cpp
-// FUNCTION: 0x005567E0
-void ECBase::ECDynArray<float>::Clear(bool freeMemory)
-{
-    if (freeMemory) {
-        erase(begin(), end());
-        std::vector<float>().swap(*this);
         return;
     }
     if (!empty()) {

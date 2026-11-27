@@ -1,11 +1,51 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Allocator.h"
+#include "Fesl/TitleParameters.h"
 #include <new>
+#include <stdio.h>
 #include <stdlib.h>
 
 void* __cdecl FUN_0041CDD0(unsigned, const char*, int);
 void __cdecl FUN_0041CDE0(void*, int);
 extern Fesl::Allocator* DAT_00C1D9E0;
+extern Fesl::TitleParameters* DAT_00C1DA08;
+extern const char DAT_00ADFF52;
+
+// FUNCTION: 0x0041CD80
+void* Fesl::Allocator::vf07_Allocate(unsigned size, int flags)
+{
+    if (!pAllocFn)
+        return 0;
+    return pAllocFn(size, &DAT_00ADFF52, flags);
+}
+
+// FUNCTION: 0x0041CDB0
+void Fesl::Allocator::vf08_Free(void* p, int flags)
+{
+    if (pFreeFn && p)
+        pFreeFn(p, flags);
+}
+
+// FUNCTION: 0x00422470
+Fesl::Allocator* Fesl::Allocator::GetInstance()
+{
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    return DAT_00C1D9E0;
+}
+
+// FUNCTION: 0x004269C0
+void Fesl::Allocator::Shutdown()
+{
+    if (DAT_00C1D9E0) {
+        if (DAT_00C1DA08) {
+            delete DAT_00C1DA08;
+            DAT_00C1DA08 = 0;
+        }
+        DAT_00C1D9E0->pFreeFn(DAT_00C1D9E0, 0);
+        DAT_00C1D9E0 = 0;
+    }
+}
 
 // FUNCTION: 0x00426A10
 void Fesl::Allocator::Init(AllocFn alloc, FreeFn freeFn)

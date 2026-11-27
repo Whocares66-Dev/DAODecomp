@@ -7,6 +7,7 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Graphics/ISceneInstance.h"
+#include "EclipseGame.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/ObjectNodeClothBlueprint.h"
@@ -35,6 +36,9 @@ typedef std::pair<unsigned int, unsigned int> RangePair;
 typedef ECBase::ECDynArray<RangePair> RangeVec;
 
 template<> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
+template<> ECBase::ECDynArray<std::pair<unsigned int, unsigned int> >::ECDynArray(unsigned int);
+template<> __declspec(nothrow) void std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
+inline Math::Sphere::~Sphere() {}
 template<> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry&);
 
 static __forceinline bool HasParentData(const Physics::PhysicsCloth* cloth)
@@ -47,6 +51,15 @@ static __forceinline bool HasParentData(const Physics::PhysicsCloth* cloth)
 void GraphicsStructures::ObjectNodeCloth::ClearPhysicsActor()
 {
     physicsCloth = 0;
+}
+
+// FUNCTION: 0x00563510
+void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
+{
+    if (physicsCloth != 0) {
+        Graphics::Batch* batch = static_cast<Graphics::Batch*>(GetDrawBatch());
+        batch->SetElementCount(*static_cast<NxMeshData*>(physicsCloth->meshData)->numIndicesPtr);
+    }
 }
 
 // FUNCTION: 0x00563550
@@ -303,10 +316,38 @@ void GraphicsStructures::ObjectNodeCloth::RenderPasses(void* context, void* pass
     }
 }
 
+// FUNCTION: 0x00564810
+GraphicsStructures::ObjectNodeCloth::~ObjectNodeCloth()
+{
+    if (physicsCloth != 0) {
+        physicsCloth->simulatableNode = 0;
+    }
+    ReleaseRenderBuffers();
+    FreeVertexDeclaration();
+    ObjectNode::ReleaseDrawBatch();
+}
+
 // FUNCTION: 0x00564940
 int GraphicsStructures::ObjectNodeCloth::GetKind()
 {
     return 10;
+}
+
+// FUNCTION: 0x00564EB0
+GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void* owner, void* blueprint)
+    : ObjectNode(static_cast<Object*>(owner), static_cast<ObjectNodeBlueprint*>(blueprint)),
+      unk3D0(false), physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0),
+      simulationWorldMatrix(reinterpret_cast<const float*>(Math::Matrix4x4f::GetIdentity())),
+      vertexStride(0), unk444(false), unk445(false), simulateGate(true), simulationEnabled(true), unk448(false),
+      workingVertices(0), restVertexCount(0), vertexBuffer(0), indexBuffer(0), windEnabled(false), windSpace(1),
+      windWorldMatrix(reinterpret_cast<const float*>(Math::Matrix4x4f::GetIdentity())),
+      unk5B0(false), unk5B1(false), unk5B4(0.0f)
+{
+    if (EclipseGame::Get() != 0) {
+        if (EclipseGame::Get()->f258 != 0) {
+            s_updateDistanceSq = 2147483648.0f;
+        }
+    }
 }
 
 // FUNCTION: 0x005650E0

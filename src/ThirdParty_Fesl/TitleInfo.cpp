@@ -1,5 +1,9 @@
+#include "Fesl/Debug.h"
+
 #include "Fesl/TitleInfo.h"
 #include <string.h>
+
+extern Fesl::Debug* DAT_00C1D9E8;
 
 namespace Fesl
 {
@@ -80,6 +84,29 @@ void TitleInfo::SetXb360MultiSessionsCheck(bool value)
 bool TitleInfo::GetXb360MultiSessionsCheck() const
 {
     return xb360MultiSessionsCheck;
+}
+
+// FUNCTION: 0x004240E0
+void TitleInfo::Dump() const
+{
+    Debug* log = DAT_00C1D9E8;
+    log->Write("  TitleInfo:\n");
+    log->Printf(0, "\tclientVersion: \"%s\"\n", clientVersion);
+    log->Printf(0, "\tSKU: \"%s\"\n", sku);
+    const char* platform;
+    switch (platformOverride) {
+    case 0: platform = "PC"; break;
+    case 1: platform = "XBOX360"; break;
+    case 2: platform = "PS3"; break;
+    default: platform = "PC"; break;
+    }
+    log->Printf(0, "\tplatformOverride: \"%s\"  (Actual Platform: \"%s\")\n", platform, "PC");
+    log->Printf(0, "\t360TitleId: %d (0x%x)\n", xb360TitleId, xb360TitleId);
+    log->Printf(0, "\tPS3TitleId: \"%s\"\n", ps3TitleId);
+    log->Printf(0, "\tPS3CommunicationId: \"%s\"\n", ps3CommunicationId);
+    log->Printf(0, "\tPS3SPID: \"%s\"\n", ps3Spid);
+    log->Printf(0, "\tPS3ContentMinimumAge: %d\n", ps3ContentMinimumAge);
+    log->Printf(0, "\tXb360MultiSessionsCheck: %s\n", xb360MultiSessionsCheck ? "YES" : "NO");
 }
 
 } // namespace Fesl

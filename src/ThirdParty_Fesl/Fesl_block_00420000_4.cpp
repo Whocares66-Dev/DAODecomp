@@ -142,22 +142,6 @@ public:
     FeslChunkFlag(FeslTagOwner *owner);
 };
 
-// From src/ThirdParty_Fesl/0x00421420_FUN_00421420.cpp
-// FUNCTION: 0x00421420
-void __stdcall FUN_00421420(FeslNode** buckets, unsigned count) {
- for (unsigned i = 0; i < count; ++i) {
-  FeslNode* node = buckets[i];
-  while (node) {
-   FeslNode* current = node;
-   node = node->unk8;
-   if (!DAT_00c1d9e0) printf("no FESL allocator defined\n");
-   if (DAT_00c1d9e0) DAT_00c1d9e0->Free(current, 0);
-   else free(current);
-  }
-  buckets[i] = 0;
- }
-}
-
 // From src/ThirdParty_Fesl/0x004215A0_FUN_004215A0.cpp
 // FUNCTION: 0x004215A0
 void __fastcall FUN_004215A0(void* owner, void*, void* p, int unused) {
@@ -166,59 +150,6 @@ void __fastcall FUN_004215A0(void* owner, void*, void* p, int unused) {
         if (DAT_00C1D9E0) ((FeslRelease*)(*DAT_00C1D9E0))[8](DAT_00C1D9E0, p, 0);
         else free(p);
     }
-}
-
-// From src/ThirdParty_Fesl/0x00421970_FUN_00421970.cpp
-// FUNCTION: 0x00421970
-bool __fastcall FUN_00421970(Fields* self, void*, char* name, int* error, int size)
-{
-    int storage[16];
-    char* buf = (char*)storage;
-    sprintf(buf, "errorContainer.%d.fieldName", self->index);
-    if (ReadString(self->owner, buf, name, size)) {
-        sprintf(buf, "errorContainer.%d.fieldError", self->index);
-        *error = ReadNumber(self->owner, buf, -1);
-        ++self->index;
-        return true;
-    }
-    self->index = 0;
-    return false;
-}
-
-// From src/ThirdParty_Fesl/0x00421A30_FUN_00421A30.cpp
-// FUNCTION: 0x00421A30
-TagNumber* TagNumber::FUN_00421A30(void* input) {
-    this->input = input;
-    int* field = ((InputTag*)input)->FUN_0041FC40("names.[]");
-    if (field) {
-        this->number = DirtySDK::TagFieldGetNumber(field, 0);
-        this->value = 0;
-    } else {
-        ZeroPair zero = {};
-        this->number = zero.a; _ReadWriteBarrier();
-        this->value = zero.b;
-    }
-    return this;
-}
-
-// From src/ThirdParty_Fesl/0x00421AE0_FUN_00421AE0.cpp
-// FUNCTION: 0x00421AE0
-FeslTagHolder* FeslTagHolder::FUN_00421AE0(void* p) {
-    this->ptr = p;
-    void* tag = ((FeslTagHolder*)p)->FUN_0041FC40("personas.[]");
-    this->count = tag ? DirtySDK::TagFieldGetNumber(tag, 0) : 0;
-    this->unk4 = 0;
-    return this;
-}
-
-// From src/ThirdParty_Fesl/0x00421D00_FUN_00421D00.cpp
-// FUNCTION: 0x00421D00
-Result* Result::FUN_00421D00(TagField* field) {
-    value = 0;
-    this->field = field;
-    int v = field->FUN_0041FC40("userInfo.[]");
-    value = v ? DirtySDK::TagFieldGetNumber(v, 0) : 0;
-    return this;
 }
 
 // From src/ThirdParty_Fesl/0x00421FB0_FUN_00421FB0.cpp

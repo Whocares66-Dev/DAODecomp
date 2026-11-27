@@ -110,16 +110,6 @@ Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char f
     return this;
 }
 
-// From src/ThirdParty_Fesl/0x0041DDF0_FUN_0041DDF0.cpp
-// FUNCTION: 0x0041DDF0
-void FUN_0041DDF0_context::FUN_0041DDF0(unsigned size) {
-    f28();
-    unk14 = (size & ~7) + 128;
-    if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-    unk10 = DAT_00C1D9E0->allocate(unk14, 0);
-    memset(unk10, 0, unk14);
-}
-
 // From src/ThirdParty_Fesl/0x0041E2D0_FUN_0041E2D0.cpp
 // FUNCTION: 0x0041E2D0
 void FeslObject::FUN_0041E2D0(int value)

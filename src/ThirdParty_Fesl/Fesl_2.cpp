@@ -16,11 +16,6 @@ public:
 
 extern "C" __time64_t __cdecl _mkgmtime64(struct tm*);
 
-namespace Fesl {
-struct Allocator { static int GetInstance(); };
-}
-extern int DAT_00c1d9e0;
-int FID_conflict__wprintf(const char* fmt, ...);
 
 // From src/ThirdParty_Fesl/0x0041DB90_Fesl_FeslDateTime_ToTime64.cpp
 // FUNCTION: 0x0041DB90
@@ -36,14 +31,4 @@ __time64_t FeslDateTime::ToTime64() {
     value.tm_isdst = 0;
     return _mkgmtime64(&value);
 }
-}
-
-// From src/ThirdParty_Fesl/0x00422470_Fesl_Allocator_GetInstance.cpp
-// FUNCTION: 0x00422470
-int Fesl::Allocator::GetInstance()
-{
-    if (DAT_00c1d9e0 == 0) {
-        FID_conflict__wprintf("no FESL allocator defined\n");
-    }
-    return DAT_00c1d9e0;
 }

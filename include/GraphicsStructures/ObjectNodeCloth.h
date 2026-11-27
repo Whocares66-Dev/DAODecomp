@@ -5,6 +5,7 @@
 #include "GraphicsStructures/ClothWind.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Renderer/LightState.h"
+#include "Math/Sphere.h"
 #include <stddef.h>
 #include <utility>
 class NxMeshData;
@@ -15,7 +16,7 @@ namespace Physics { class PhysicsCloth; }
 namespace GraphicsStructures {
 class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::IRenderableNode {
 public:
-    virtual ~ObjectNodeCloth();  // override slot 0, 0x00564A90
+    virtual ~ObjectNodeCloth();  // 0x00564810 (deleting destructor 0x00564A90)
     virtual void* GetName();  // override slot 10, 0x005B0F00
     virtual void vf2C();  // override slot 11, 0x0055B420
     virtual int GetKind();  // override slot 13, 0x00564940
@@ -24,24 +25,26 @@ public:
     virtual void CollectResourceFootprint(void*);  // override slot 28, 0x00563F80
     // virtual ~ObjectNodeCloth();  // override slot 0 of the table at +4, 0x00564900 (not declared: secondary table)
     virtual void ClearPhysicsActor();  // 0x00563500
-    // virtual void Update();  // override slot 6 of the table at +4, 0x00563950 (not declared: secondary table)
+    virtual void Update();  // 0x00563950
     // virtual ~ObjectNodeCloth();  // override slot 0 of the table at +8, 0x00564910 (not declared: secondary table)
     // virtual ~ObjectNodeCloth();  // override slot 0 of the table at +12, 0x00564930 (not declared: secondary table)
-    // virtual int GetPrimitiveCount();  // override slot 0 of the table at +384, 0x00559FA0 (not declared: secondary table)
-    // virtual int GetVertexCount();  // override slot 1 of the table at +384, 0x00563790 (not declared: secondary table)
-    // virtual void GetIdentity();  // override slot 2 of the table at +384, 0x00564980 (not declared: secondary table)
-    // virtual void GetIdentity_slot3();  // override slot 3 of the table at +384, 0x00564980 (not declared: secondary table)
+    virtual int GetPrimitiveCount();  // 0x00559FA0
+    virtual int GetVertexCount();  // 0x00563790
+    // 0x00564980: renderable slots 2 and 3 share the Math::Matrix4x4f::GetIdentity thunk.
+    virtual float* GetWorldMatrix();
+    virtual float* GetModelWorldMatrix();
     virtual void Render(void* context);  // 0x00564700
-    // virtual void* GetMaterialInstance();  // override slot 6 of the table at +384, 0x0055B440 (not declared: secondary table)
-    // virtual IBaseObject* GetOwnerObject();  // override slot 14 of the table at +384, 0x00541610 (not declared: secondary table)
-    // virtual void vf3C();  // override slot 15 of the table at +384, 0x004137C0 (not declared: secondary table)
-    // virtual void UpdateDrawIndexCount();  // override slot 16 of the table at +384, 0x00563510 (not declared: secondary table)
+    virtual void* GetMaterialInstance();  // 0x0055B440
+    virtual Graphics::IBaseObject* GetOwnerObject();  // 0x00541610
+    virtual bool slot0F();  // 0x004137C0
+    // 0x00563510 is indexed as UpdateDrawIndexCount; it overrides IRenderableNode slot 16.
+    virtual void UpdateBonePalette();
     virtual void RenderPasses(void* context, void* pass, void* index);  // 0x00564760
-    // virtual bool SetTextureParameter(void* name, void* texture);  // override slot 22 of the table at +384, 0x005B2260 (not declared: secondary table)
-    // virtual bool RemoveTextureParameter(unsigned int name);  // override slot 23 of the table at +384, 0x005B0CB0 (not declared: secondary table)
-    // virtual Renderer::LightState* GetLightState();  // override slot 26 of the table at +384, 0x0050FC90 (not declared: secondary table)
-    // virtual int GetRoomId();  // override slot 27 of the table at +384, 0x00564950 (not declared: secondary table)
-    // virtual IRenderable* GetOwnerRenderable();  // override slot 33 of the table at +384, 0x0053D9A0 (not declared: secondary table)
+    virtual bool SetTextureParameter(void* name, void* texture);  // 0x005B2260
+    virtual bool RemoveTextureParameter(unsigned int name);  // 0x005B0CB0
+    virtual Renderer::LightState* GetLightState();  // 0x0050FC90
+    virtual int GetRoomId();  // 0x00564950
+    virtual Graphics::IRenderable* GetOwnerRenderable();  // 0x0053D9A0
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384, 0x00564920 (not declared: secondary table)
     bool BuildVertexDeclaration(void* vertexElements);  // 0x00563E20
     static void __stdcall CollectVertexRanges(void* elements, int* outOffset, void* ranges);  // 0x005651F0
@@ -54,6 +57,9 @@ public:
     void DisableSimulation();  // 0x00563590
     void EnableSimulation();  // 0x00563570
     void FreeVertexDeclaration();  // 0x00563720
+    // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and 0x005B2450.
+    virtual void GetWorldTranslationXYZ(float* out);
+    virtual bool slot1E();
     virtual void* GetBoundingSphere();  // 0x00563780 (IRenderableNode slot at +0x70, secondary table at +384)
     ObjectNodeCloth(void* owner, void* blueprint);  // 0x00564EB0
     void ReleaseMeshData(NxMeshData* meshData);  // 0x00563630
@@ -65,7 +71,7 @@ public:
 
     char pad_01AC[4];
     Renderer::LightStateOwner lightState;  // +0x1B0
-    int unk3D0;  // +0x3D0
+    bool unk3D0;  // +0x3D0 (byte store in constructor 0x00564EB0)
     Physics::PhysicsCloth* physicsCloth;  // +0x3D4 structs.csv
     GraphicsStructures::MeshChunk* restMesh;  // +0x3D8 structs.csv
     bool tearable;  // +0x3DC
@@ -81,8 +87,7 @@ public:
     bool simulationEnabled;  // +0x447 structs.csv
     bool unk448;  // +0x448
     char pad_0449[7];
-    int unk450;  // +0x450
-    char pad_0454[0x2C];  // +0x454 nothing proves a field here
+    Math::Sphere clothBounds;  // +0x450
     void* workingVertices;  // +0x480
     unsigned int restVertexCount;  // +0x484 structs.csv
     D3DDriver::D3DVertexStream* vertexBuffer;  // +0x488
@@ -92,7 +97,10 @@ public:
     unsigned int windSpace;  // +0x494
     char pad_0498[0x8];  // +0x498 nothing proves a field here
     GraphicsStructures::ClothWind wind;  // +0x4A0 structs.csv
-    char pad_0570[0x50];  // +0x570 to the end, nothing proves a field
+    Math::Matrix4x4f windWorldMatrix;  // +0x570
+    bool unk5B0, unk5B1;  // +0x5B0
+    float unk5B4;  // +0x5B4
+    static float s_updateDistanceSq;
 };
 }
 typedef char GraphicsStructures__ObjectNodeCloth_off_lightState[offsetof(GraphicsStructures::ObjectNodeCloth, lightState) == 0x1B0 ? 1 : -1];
@@ -107,7 +115,7 @@ typedef char GraphicsStructures__ObjectNodeCloth_off_vertexStride[offsetof(Graph
 typedef char GraphicsStructures__ObjectNodeCloth_off_unk445[offsetof(GraphicsStructures::ObjectNodeCloth, unk445) == 0x445 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_simulateGate[offsetof(GraphicsStructures::ObjectNodeCloth, simulateGate) == 0x446 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_simulationEnabled[offsetof(GraphicsStructures::ObjectNodeCloth, simulationEnabled) == 0x447 ? 1 : -1];
-typedef char GraphicsStructures__ObjectNodeCloth_off_unk450[offsetof(GraphicsStructures::ObjectNodeCloth, unk450) == 0x450 ? 1 : -1];
+typedef char GraphicsStructures__ObjectNodeCloth_off_clothBounds[offsetof(GraphicsStructures::ObjectNodeCloth, clothBounds) == 0x450 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_workingVertices[offsetof(GraphicsStructures::ObjectNodeCloth, workingVertices) == 0x480 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_restVertexCount[offsetof(GraphicsStructures::ObjectNodeCloth, restVertexCount) == 0x484 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_vertexBuffer[offsetof(GraphicsStructures::ObjectNodeCloth, vertexBuffer) == 0x488 ? 1 : -1];

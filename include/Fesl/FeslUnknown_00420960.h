@@ -23,6 +23,9 @@ public:
     Slot* FUN_00420960(); // 0x00420960
     Slot* FUN_004209A0(FeslUnknown_00420780* key); // 0x004209A0
 
+    Slot* FUN_00424A80(const char* name); // 0x00424A80
+    void FUN_00424FC0(FeslUnknown_00420780* key, const int* data, int value); // 0x00424FC0
+
 private:
     char pad00[0x14];
     int count;

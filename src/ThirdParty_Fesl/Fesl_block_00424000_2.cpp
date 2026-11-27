@@ -86,10 +86,6 @@ struct Obj24 {
     unsigned int word24;
 };
 
-// From src/ThirdParty_Fesl/0x00424050_FUN_00424050.cpp
-// FUNCTION: 0x00424050
-void FeslUnknown::Set(int value) { unk4C = value; }
-
 // From src/ThirdParty_Fesl/0x00424260_FUN_00424260.cpp
 // FUNCTION: 0x00424260
 void Holder::FUN_00424260()

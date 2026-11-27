@@ -25,7 +25,7 @@ public:
     virtual void* FUN_00442890(int value);                                              // slot 9, 0x00442890
     virtual void* FUN_004431A0();                                                       // slot 10, 0x004431A0
     virtual char* FUN_004431F0();                                                       // slot 11, 0x004431F0
-    virtual int vf30();                                                                 // slot 12, 0x00443200
+    virtual __int64 vf30();                                                                 // slot 12, 0x00443200
     virtual void vf34(int a, int b, int c, int d);                                      // slot 13, 0x00443D00
     virtual void vf38(int a, int b, int c);                                             // slot 14, 0x004431B0
     virtual void vf3C(int a, int b, int c, int d);                                      // slot 15, 0x00443E60
@@ -40,8 +40,7 @@ public:
     char pad1C[0x14];           // +0x1C
     void* unk30;                // +0x30
     char unk34[0x84];           // +0x34
-    int unkB8;                  // +0xB8
-    int unkBC;                  // +0xBC
+    __int64 unkB8;              // +0xB8
     char padC0[0x70];           // +0xC0..+0x12F (stream + second list)
 };
 

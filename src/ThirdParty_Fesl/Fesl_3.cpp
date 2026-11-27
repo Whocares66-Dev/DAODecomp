@@ -36,20 +36,6 @@ private:
 };
 }
 
-namespace Fesl { struct Allocator { static void Shutdown(); }; }
-extern void* DAT_00C1D9E0;
-extern void* DAT_00C1DA08;
-
-// From src/ThirdParty_Fesl/0x0041D7E0_Fesl_FeslDate_SetDate.cpp
-// FUNCTION: 0x0041D7E0
-int Fesl::FeslDate::SetDate(int month, int day, short year) {
-int result=SetMonth(month);
-if(result != 0) return result;
-result=SetYear(year);
-if(result != 0) return result;
-return FUN_0041D510(day);
-}
-
 // From src/ThirdParty_Fesl/0x0041DC30_Fesl_FeslDateTime_operator.cpp
 // FUNCTION: 0x0041DC30
 namespace Fesl {
@@ -62,18 +48,4 @@ FeslDateTime& FeslDateTime::operator=(const FeslDateTime& rhs) {
     this->fa = rhs.fa;
     return *this;
 }
-}
-
-// From src/ThirdParty_Fesl/0x004269C0_Fesl_Allocator_Shutdown.cpp
-// FUNCTION: 0x004269C0
-void Fesl::Allocator::Shutdown()
-{
-    if (DAT_00C1D9E0) {
-        if (DAT_00C1DA08) {
-            ((void (__thiscall *)(void*, int))(*(void***)DAT_00C1DA08)[15])(DAT_00C1DA08, 1);
-            DAT_00C1DA08 = 0;
-        }
-        ((void (__cdecl *)(void*, int))((void**)DAT_00C1D9E0)[2])(DAT_00C1D9E0, 0);
-        DAT_00C1D9E0 = 0;
-    }
 }

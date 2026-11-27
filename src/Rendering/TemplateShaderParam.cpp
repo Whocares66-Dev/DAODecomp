@@ -8,10 +8,31 @@ namespace Math { class Color4f; }
 
 namespace Graphics {
 
+// The footprint callers keep a pointer in EDX across this out-of-line call.
+__declspec(noinline) void MaterialParam::GetMemoryFootprint(int* own, int* children)
+{
+    *own = 0;
+    *children = 0;
+    *own += 0x24;
+}
+
 // FUNCTION: 0x0050FBB0
 template<>
 TemplateShaderParam<float>::~TemplateShaderParam()
 {
+}
+
+// FUNCTION: 0x0050FC50
+template<>
+void TemplateShaderParam<Math::Matrix4x4f>::GetMemoryFootprint(int* own, int* children)
+{
+    int baseSize;
+    int baseChildren;
+    *own = 0;
+    *children = 0;
+    MaterialParam::GetMemoryFootprint(&baseSize, &baseChildren);
+    *own += baseSize + 0x80;
+    *children += baseChildren;
 }
 
 // FUNCTION: 0x0050FCB0

@@ -30,6 +30,26 @@ public:
     virtual void ReplaceMesh(void* name);  // 0x0055BC10
     virtual void RebuildRenderMesh();
     virtual void* GetName();                                      // both bases' slot (thunk 0x005B2480 in the +0x180 table)
+    virtual int GetPrimitiveCount();                               // 0x00559FA0
+    virtual int GetVertexCount();                                  // 0x00563790
+    virtual float* GetWorldMatrix();                                // 0x0055B430
+    virtual float* GetModelWorldMatrix();                           // 0x005B0EE0
+    virtual void* GetMaterialInstance();                            // 0x0055B440
+    virtual bool slot08();                                          // 0x0055B450
+    virtual bool slot0F();                                          // 0x004137C0
+    virtual bool SetVector4ArrayParameter(int name, void* array);     // 0x00559F20
+    virtual unsigned char SetVectorParameter(void* name, void* value);  // 0x00559EF0
+    virtual unsigned char SetFloatParameter(void* name, float value);   // 0x00559F50
+    virtual bool SetTextureParameter(void* name, void* texture);      // 0x00559F80
+    virtual bool RemoveTextureParameter(unsigned int name);          // 0x005B0CB0
+    virtual bool GetTextureDefaultName(void* name, void* out);       // 0x0055AFA0
+    virtual Renderer::LightState* GetLightState();                  // 0x004F6A90
+    virtual int GetRoomId();                                        // 0x00564950
+    // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and 0x005B2450.
+    virtual void GetWorldTranslationXYZ(float* out);
+    virtual bool slot1E();
+    virtual Graphics::IRenderable* GetOwnerRenderable();            // 0x0053D9A0
+    virtual Graphics::IBaseObject* GetOwnerObject();                 // 0x00541610
     virtual void Render(void*);                                    // 0x00559D80
     virtual int GetKind();                                        // both bases' slot (the +0x180 thunk 0x0055B480)
     virtual bool SetTintColor(void*);                             // 0x0055A970
@@ -58,7 +78,7 @@ public:
     void* lightState1BC;                       // +0x1BC (released through GraphicsStructuresManager::ReleaseLightState)
     Multithreading::SynchSafePointer<void> sp1C0;  // +0x1C0 (released by the destructor: 0x00538F30)
     unsigned char byte1C8;                     // +0x1C8 (ctor 0x0055B860 stores blueprint slot 41)
-    bool byte1C9;                              // +0x1C9 (SetEnvModelCutAwayOverride 0x00546650, GetByte1C9 0x0055B460)
+    unsigned char byte1C9;                     // +0x1C9 (SetEnvModelCutAwayOverride 0x00546650, GetByte1C9 0x0055B460)
     unsigned char byte1CA;                     // +0x1CA (ctor 0x0055B860 stores blueprint slot 43; GetByte1CA 0x0055B470)
 };
 }

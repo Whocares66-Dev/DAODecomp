@@ -1,16 +1,12 @@
 #include "AddInItem.h"
+#include "DateTimeLocalization.h"
 #include "EclipseGame.h"
+#include "OfferManager.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-class OfferManager { public: static ECBase::ECString GetOfferXmlText(TiXmlElement*); };
-
 namespace Online {
 void __cdecl ParseReleaseDate(ECBase::ECString&);
-}
-
-namespace DateTimeLocalization {
-bool __cdecl FormatNumber(ECBase::ECString*, ECBase::ECString*, int);
 }
 
 #include <stddef.h>
@@ -200,7 +196,10 @@ bool AddInItem::ParseOfferFields(void* element) {
 // FUNCTION: 0x004A1080
 bool AddInItem::ParseXml(TiXmlElement* element)
 {
-    if (element) {
+    // Keep the null path explicit to reproduce VC8's register allocation.
+    if (element == 0) {
+        element = 0;
+    } else {
         w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
         w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
 

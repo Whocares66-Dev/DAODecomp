@@ -11,7 +11,7 @@
 #include "SmartData/PointerMemberLookup.h"
 #include <stddef.h>
 class MapLocation; class MapTravelPoint;
-namespace Gff4 { class RootedFile; }
+namespace Gff4 { class RootedFile; class BlockRef; }
 
 class MapObject : public CGameObject, public SmartData::SmartObject {
 public:
@@ -22,6 +22,7 @@ public:
     // virtual ~MapObject();  // override slot 2 of the table at +32, 0x007C7680 (not declared: secondary table)
     // virtual ~MapObject();  // override slot 1 of the table at +52, 0x007C7690 (not declared: secondary table)
     // virtual ~MapObject();  // override slot 0 of the table at +56, 0x007C76B0 (not declared: secondary table)
+    void LoadFromSave(Gff4::BlockRef* save);  // 0x007C7DD0
     void CopyPinsFrom(MapObject* other);  // 0x007C9440
     MapLocation* FindPinByString(void* areaTag);  // 0x007C5E30
     MapLocation* FindPinByTag(const ECBase::ECString& tag);  // 0x007C6110

@@ -372,25 +372,6 @@ FeslEntry* __stdcall FUN_00425EE0(TagFieldOwner* owner) {
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00426B10_FUN_00426B10.cpp
-// FUNCTION: 0x00426B10
-int FeslContext::FUN_00426B10(FeslAddress* __restrict address, bool secure) {
-    if (!proto) {
-        return -202;
-    }
-
-    FeslContext* __restrict state = this;
-    unsigned now = DAT_00BF1DD4.unk0->unk8(&DAT_00BF1DD4);
-    DirtySDK::ProtoAriesRef* session = state->proto;
-    state->connectTime = now;
-    unsigned short port = address->port;
-    int result = Connect(port, address->ip, session);
-    if (secure) {
-        DirtySDK::ProtoAriesSecure(reinterpret_cast<DirtySDK::ProtoAries*>(proto), 1);
-    }
-    return result;
-}
-
 // From src/ThirdParty_Fesl/0x00426F60_FUN_00426F60.cpp
 // FUNCTION: 0x00426F60
 void __fastcall FUN_00426F60(int* p)

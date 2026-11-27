@@ -22,16 +22,14 @@ public:
 
 private:
     char unk04[0x84];
-    unsigned unk88;
-    unsigned unk8C;
+    unsigned __int64 unk88;
     int unk90;
     int unk94;
     int unk98;
     unsigned char unk9C[13];
     char padA9[3];
     unsigned unkAC;
-    unsigned unkB0;
-    unsigned unkB4;
+    unsigned __int64 unkB0;
     unsigned char unkB8;
     unsigned char data[36];
     unsigned char active;

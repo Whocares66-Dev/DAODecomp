@@ -470,6 +470,23 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
 }
 
 // From src/Rendering/0x0055BA50_GraphicsStructures_ObjectNodeMesh_LockVertexBuffer.cpp
+// FUNCTION: 0x0055B860
+GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void* owner, void* blueprint)
+    : ObjectNode(static_cast<Object*>(owner), static_cast<ObjectNodeBlueprint*>(blueprint)),
+      ptr1B0(0), word1B4(0), word1B6(0), ptr1B8(0), lightState1BC(0), sp1C0(0)
+{
+    ObjectNodeMeshBlueprint* meshBlueprint = static_cast<ObjectNodeMeshBlueprint*>(blueprint);
+    byte1C8 = meshBlueprint->GetByte_0x1A4();
+    byte1C9 = meshBlueprint->GetByte_0x1A8();
+    byte1CA = meshBlueprint->GetByte_0x1A9();
+    if (byte1C9 == true) {
+        static_cast<Object*>(owner)->SetFlagBits(8);
+    }
+    if (byte1CA == 1) {
+        static_cast<Object*>(owner)->SetFlagBits(0x10);
+    }
+}
+
 // FUNCTION: 0x0055BA50
 void* GraphicsStructures::ObjectNodeMesh::LockVertexBuffer(void** decl, unsigned int* byte_size)
 {

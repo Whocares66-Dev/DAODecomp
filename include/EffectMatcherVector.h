@@ -12,9 +12,9 @@ class EffectMatcher { public:
  static bool __stdcall IsSync(CGameEffect*, int);  // 0x0079F2C0
  static bool __stdcall EngineFlagIs(CGameEffect*, int);  // 0x0079F2E0
  static bool __stdcall IgnoreDeathIs(CGameEffect*, int);  // 0x00651830
- static int __stdcall AbilityIsInjury(void*, int);  // 0x00651850
- static int TypeIs(void*, int);
- static void AbilityIs();
+ static int __stdcall AbilityIsInjury(CGameEffect*, int);  // 0x00651850
+ static bool __stdcall TypeIs(CGameEffect*, int);  // 0x00651810
+ static bool __stdcall AbilityIs(CGameEffect*, int);  // 0x006517F0
  static bool __stdcall VfxIs(CGameEffect*, int);  // 0x00742D10
  void* fn; int arg; bool flag;
  EffectMatcher() {}

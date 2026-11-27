@@ -375,16 +375,3 @@ void __fastcall FUN_00442DA0(void* object, void*, const int* source) {
     }
     if (source != (int*)z) memcpy(d, source, 28);
 }
-
-// From src/ThirdParty_Fesl/0x004431B0_FUN_004431B0.cpp
-// FUNCTION: 0x004431B0
-void __fastcall FUN_004431B0(FeslVtable** self, void*, int a, int b, int c) {
-    (*self)->invoke(self, a, b, 0, c);
-}
-
-// From src/ThirdParty_Fesl/0x004431D0_FUN_004431D0.cpp
-// FUNCTION: 0x004431D0
-void __fastcall FUN_004431D0(void* self, void*, int a, int b, int c) {
-    FeslVirtualMethod* vtable = *(FeslVirtualMethod**)self;
-    vtable[15](self, a, b, 0, c);
-}

@@ -1,10 +1,12 @@
 #pragma once
 
+#include "Fesl/FeslUnknown_004240A0.h"
+
 namespace Fesl {
 
 // TitleParameters+0x21C has a 0x58-byte game configuration object with vftable 0x00AE3428.
 // Setting names come from the dump at 0x0041F250.
-class GameManagerParameters {
+class GameManagerParameters : public FeslUnknown_004240A0 {
 public:
     virtual void SetTunnelingDisabled(bool enabled); // 0x0041F0F0
     virtual bool IsTunnelingDisabled() const; // 0x00423FE0
@@ -40,7 +42,7 @@ public:
     virtual void SetUnk54(int value); // 0x00424090
     // Slot 31 folds with GraphicsStructures::StreamDataXMLBuilder::GetFrequency at 0x00587390.
     virtual int GetUnk54() const;
-    virtual ~GameManagerParameters(); // 0x004240A0
+    virtual ~GameManagerParameters();
     virtual void SetDemanglerType(int type); // 0x00899FF0
     virtual int GetDemanglerType() const; // 0x00424040
 

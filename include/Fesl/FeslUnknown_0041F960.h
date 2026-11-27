@@ -19,6 +19,8 @@ public:
     void FUN_0041FE20(); // 0x0041FE20
     bool FUN_004202F0(const char* key, void* out, int size); // 0x004202F0
 
+    __int64 FUN_00424630(const char* key, __int64 fallback); // 0x00424630
+
 private:
     struct Chunk {
         unsigned size;

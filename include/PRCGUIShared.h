@@ -27,7 +27,7 @@ public:
     virtual void RegisterMessageHandlers();  // 0x004B4DC0
     virtual ~PRCGUIShared();  // 0x004B28F0
 
-    static bool __stdcall HandleMessage_RefreshBalanceAndEntitlementsMessage(const RefreshBalanceAndEntitlementsMessage& message);  // 0x004B2920
+    bool HandleMessage_RefreshBalanceAndEntitlementsMessage(const RefreshBalanceAndEntitlementsMessage& message);  // 0x004B2920
     bool HandleMessage_UpdateGameMessage(const UpdateGameMessage& message);  // 0x004B2980
     bool HandleMessage_InstallContentMessage(const InstallContentMessage& message);  // 0x004B2A10
     bool HandleMessage_OpenTechnicalHelpMessage(const OpenTechnicalHelpMessage& message);  // 0x004B2AD0

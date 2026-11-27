@@ -215,29 +215,6 @@ void FUN_004420E0_Class::FUN_004420E0() {
  self->FUN_00441FE0();
 }
 
-// From src/ThirdParty_Fesl/0x004425C0_FUN_004425C0.cpp
-// FUNCTION: 0x004425C0
-void FeslList::FUN_004425C0(void* key, bool release) {
-    Node* previous = 0;
-    Node* node = head;
-    while (node) {
-        if (!compare && node->key() != key) {
-        } else if (!compare || memcmp(node->key(), key, 4) == 0) break;
-        previous = node;
-        node = node->next;
-    }
-    if (node) {
-        if (release) node->release();
-        if (previous) previous->next = node->next;
-        else head = node->next;
-        if (tail == node) tail = previous;
-        node->next = freeHead;
-        --count;
-        ++freeCount;
-        freeHead = node;
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00442B40_FUN_00442B40.cpp
 // FUNCTION: 0x00442B40
 void __fastcall FUN_00442B40(char* self, void* unused, unsigned count) {
@@ -314,13 +291,6 @@ void __fastcall FUN_00442F90(Tree* self, void*, Result* out, unsigned* key, int 
   ++self->count; out->node = n; out->inserted = true; return;
  }
  out->node = parent; out->inserted = false;
-}
-
-// From src/ThirdParty_Fesl/0x00443200_FUN_00443200.cpp
-// FUNCTION: 0x00443200
-__int64 FUN_00443200::GetValue() const
-{
-    return *reinterpret_cast<const __int64*>(reinterpret_cast<const char*>(this) + 0xb8);
 }
 
 // From src/ThirdParty_Fesl/0x00443580_FUN_00443580.cpp

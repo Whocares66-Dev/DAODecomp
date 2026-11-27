@@ -9113,7 +9113,7 @@ address	name	where	decompiled
 0x00683C80	CCArea::WriteToSave	cpp	no
 0x00684760	CCArea::DestroyContents	cpp	no
 0x006849C0	CCArea::GetNearestObjects	cpp	no
-0x00684DD0	CCArea::GetNearestObjectsToLocation	cpp	no
+0x00684DD0	CCArea::GetNearestObjectsToLocation	cpp	yes
 0x00685100	CCArea::GetDoorsBetweenRooms	cpp	yes
 0x006851D0	CCArea::RaycastAllSegmentWalk	cpp	yes
 0x00685430	CCArea::GroundHeight	cpp	no
@@ -10146,7 +10146,7 @@ address	name	where	decompiled
 0x006CC6A0	HeroInfo::ReadMetaBackground	cpp	yes
 0x006CC8C0	SaveLoadProxy::FindResumePath	cpp	yes
 0x006CCA00	SaveFileInfo::SaveFileInfo	cpp	yes
-0x006CCF30	HeroInfo::HeroInfo	cpp	no
+0x006CCF30	HeroInfo::HeroInfo	cpp	yes
 0x006CD820	SmartData::IAttribute::SetFromAttribute	cpp	yes
 0x006CDE50	SaveLoadProxy::FindNewestSaveOfKind	cpp	yes
 0x006CE9D0	SaveLoadProxy::ClearHeroList	cpp	yes
@@ -11107,7 +11107,7 @@ address	name	where	decompiled
 0x0071DEE0	CCCreatureStats::CheckModalAbilities	cpp	yes
 0x0071E0D0	CCCreatureStats::RemoveQueuedAbilityCommands	cpp	yes
 0x0071E1D0	CCCreatureStats::RefreshQueuedAbilities	cpp	yes
-0x0071E300	CCCreatureStats::RefreshCreatureAttributes	cpp	no
+0x0071E300	CCCreatureStats::RefreshCreatureAttributes	cpp	yes
 0x0071E940	CCCreatureStats::CCCreatureStats	rename	yes
 0x0071EAC0	CCCreatureStats::AddAbility	cpp	yes
 0x0071ECD0	CCCreatureStats::LoadTemplateAbilityList	cpp	yes
@@ -14916,7 +14916,7 @@ address	name	where	decompiled
 0x00804D40	GUI::GUIPaperdoll::SetEyeShadowColor	cpp	yes
 0x00804F60	GUI::GUIPaperdoll::SetTattooColor	cpp	yes
 0x008051E0	GUI::GUIPaperdoll::SetEyebrowColor	cpp	yes
-0x008052C0	GUI::GUIPaperdoll::SetHair	cpp	no
+0x008052C0	GUI::GUIPaperdoll::SetHair	cpp	yes
 0x008055C0	GUI::GUIPaperdoll::SetBeard	cpp	yes
 0x008056A0	GUI::GUIPaperdoll::SetHairColor	cpp	yes
 0x00805800	GUI::GUIPaperdoll::SetSkinComplexion	cpp	yes

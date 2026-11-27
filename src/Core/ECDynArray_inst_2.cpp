@@ -73,9 +73,6 @@ template struct VecOwner<Elem8>;
 namespace Multithreading
 {
 }
-// FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<int> >::operator=
-template class std::vector<Multithreading::SynchSafePointer<int> >;
-
 // From src/Core/0x005728B0_ECBase_ECDynArray_At.cpp
 // Not an ECDynArray member: the element block is read at +0, unchecked, as GraphicsStructures::Array keeps it
 // (Object::FindTriggerVertexNearSegment 0x00543910 calls it on an Array<Math::Vector4f> whose size it reads at +4).

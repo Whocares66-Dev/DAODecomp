@@ -164,7 +164,7 @@ public:
     virtual void RemoveVfx(int handle, int immediate);  // 0x00695360
     TeamMap* GetTeamMapForType(int object_type);  // 0x006863C0
     void HandleEvent(int type, int a2, void** p, int a4, int a5);  // 0x0067F180 (library name; was EventHandler)
-    int ResortObjectByX(void* object);  // 0x0067F660 (ret 4)
+    int ResortObjectByX(CGameObject* object);  // 0x0067F660 (ret 4)
     void RegisterEventListener(unsigned int listener, int eventType);  // 0x00682930 (ret 8)
     unsigned int PlacePooledVfx(unsigned int owner, void* position, void* orientation);  // 0x00685E50 (ret 0xC)
     void CreatePoolCreatures();  // 0x00687570
@@ -197,7 +197,7 @@ public:
     int ReadAreaFields(unsigned* are_gff);  // 0x00682A70
     void ReadCreatureList(void* areStruct, void* saveStructPtr);  // 0x00683820
     void ReadFromSave(unsigned int* areStruct, Gff4::BlockRef* save);  // 0x006882C0
-    void ReadPlaceableList(void* areStruct, void* saveStructPtr);  // 0x00683380
+    int ReadPlaceableList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x00683380
     // the explored map's bytes as an ECDynArray (0x00681F87: ECDynArray<unsigned char>::ECDynArray(unsigned int) 0x00485630 on the hidden result)
     static ECBase::ECDynArray<unsigned char> __stdcall ReadSavedAreaMap(Gff4::BlockRef saved);  // 0x00681F50
     int ReadSoundList(unsigned int* areStruct, Gff4::BlockRef* saveStructPtr);  // 0x0067DA40
@@ -274,7 +274,7 @@ public:
     int loadedFromSave;  // +0x234
     unsigned short loadScreenId;  // +0x238
     int importanceFilter;  // +0x23C
-    ECBase::ECDynArray<unsigned int*> waitingPlaceables;  // +0x240
+    ECBase::ECDynArray<CCPlaceable*> waitingPlaceables;  // +0x240
     ECBase::ECDynArray<unsigned int*> waitingCreatures;  // +0x250
     ScriptVariableTable variableTable;  // +0x260
     unsigned char isCurrent;  // +0x334 (SetCurrent 0x006880E0 compares the new value with it and stores it, a byte)
