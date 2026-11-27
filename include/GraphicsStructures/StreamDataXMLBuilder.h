@@ -17,7 +17,7 @@ public:
     virtual bool HasSemantic();  // new slot 6, matched, 0x00587350
     virtual void vf1C(int value);  /* new slot 7, not yet matched */
     virtual int vf20();  /* new slot 8, not yet matched */
-    virtual /*?*/ void IsSignaled(/* signature not read: see the disassembly */);  /* new slot 9, not yet matched */
+    virtual bool IsSignaled();  // new slot 9
     virtual void vf28(void* p);  /* new slot 10, not yet matched */
     virtual void vf2C(int value);  /* new slot 11, not yet matched */
     virtual int vf30();  // new slot 12, matched, 0x004F6A80

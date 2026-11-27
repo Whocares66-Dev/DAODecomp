@@ -20,6 +20,7 @@ public:
     // 0x0080E2F0 (<void*>, the address library's ListQueue<?>::DeleteAll): frees every element with operator delete, then
     // clears the list; ecx is the queue (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two queues).
     void DeleteAll() throw();
+    void ExecuteAndDeleteAll();  // 0x004D1F80
 };
 
 template<> void ListQueue<void*>::DeleteAll() throw();
