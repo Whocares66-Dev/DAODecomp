@@ -485,7 +485,7 @@ void GFxEditTextCharacter::TextDocumentListener::View_OnHScroll(GFxTextDocView& 
     FUN_00927F90(view);
 }
 
-void GFxEditTextCharacter::TextDocumentListener::View_OnVScroll(GFxTextDocView& view, UInt)
+inline void GFxEditTextCharacter::TextDocumentListener::View_OnVScroll(GFxTextDocView& view, UInt)
 {
     FUN_00927F90(view);
 }

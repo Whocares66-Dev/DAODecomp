@@ -7,7 +7,7 @@ __declspec(align(16)) struct Vec4f {
     float w;
 };
 
-int ExploredAreaMap::IsCellInGrid(const int* cell)
+inline __declspec(noinline) int ExploredAreaMap::IsCellInGrid(const int* cell)
 {
     if (cell[0] >= 0 && cell[1] >= 0 && cell[0] < width && cell[1] < height) {
         return 1;
@@ -15,7 +15,7 @@ int ExploredAreaMap::IsCellInGrid(const int* cell)
     return 0;
 }
 
-void ExploredAreaMap::CellToBit(const int* cell, int* outByte, int* outBit)
+inline __declspec(noinline) void ExploredAreaMap::CellToBit(const int* cell, int* outByte, int* outBit)
 {
     int v = cell[1] * width + cell[0];
     *outByte = v / 8;
@@ -30,7 +30,7 @@ void ExploredAreaMap::CellToClip(const int* cell, float* clip)
     clip[1] = clip[1] * 2.0 - 1.0;
 }
 
-bool ExploredAreaMap::IsCellExplored(const int* cell)
+inline __declspec(noinline) bool ExploredAreaMap::IsCellExplored(const int* cell)
 {
     bool explored = false;
     int byteIndex;

@@ -80,3 +80,7 @@ unsigned int CScriptLocation::WriteToGff(void* gff, void* gffStruct)
     return g->WriteFieldFLOAT(gffStruct, position.z, "PositionZ") & s;
 }
 
+
+CScriptLocation::~CScriptLocation()
+{
+}

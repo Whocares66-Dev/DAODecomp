@@ -114,3 +114,7 @@ void GFxValueDataStream::ReadFloat(void* out) {
 }
 }
 
+
+Messages::GFxValueDataStream::~GFxValueDataStream()
+{
+}

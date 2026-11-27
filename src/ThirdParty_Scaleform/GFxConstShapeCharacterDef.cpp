@@ -88,7 +88,7 @@ GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
 // FUNCTION: 0x00945EB0
 void GFxConstShapeCharacterDef::f17()
 {
-    ((GFxConstShapeCharacterDef*)&shape)->f19();
+    shape.GetPathsIterator();
 }
 
 // From src/ThirdParty_Scaleform/0x00910940_FUN_00910940.cpp

@@ -6,7 +6,7 @@ class wstring { public: int unk; wchar_t buf[8]; unsigned length, capacity; wstr
 template<class T> class vector { public: int pad[4]; void push_back(const T&); };
 }
 namespace ECBase {
-class ECString: public std::wstring { public: ECString() : std::wstring() {} ECString(const wchar_t* s) : std::wstring(s) {} ECString(const char* s) : std::wstring(s) {} ECString Left(unsigned); ECString Right(unsigned); int Find(const wchar_t*, unsigned=0); void ReplaceAll(ECString*,ECString*); bool operator!=(ECString*); };
+class ECString: public std::wstring { public: ECString(); ~ECString(); ECString(const wchar_t* s) : std::wstring(s) {} ECString(const char* s) : std::wstring(s) {} ECString Left(unsigned); ECString Right(unsigned); int Find(const wchar_t*, unsigned=0); void ReplaceAll(ECString*,ECString*); bool operator!=(ECString*); };
 template<class T> class ECDynArray: public std::vector<T> { public: void Clear(bool); };
 }
 class String { public: float WideToFloat(); long WideToLongSigned(); };

@@ -1,5 +1,11 @@
 #include "TiXmlString.h"
 #include "TiXmlParsingData.h"
+
+inline TiXmlString& TiXmlString::operator+=(const TiXmlString& suffix)
+{
+    return append(suffix.start(), suffix.size());
+}
+
 inline TiXmlString::~TiXmlString() { if (rep_ != nullrep_) delete [] (int*)rep_; }
 class TiXmlDocument { public: void SetError(int,const char*,TiXmlParsingData*,int); };
 namespace NXU { class TiXmlString; class TiXmlBase { public: static const char* ReadName(const char*, TiXmlString*, int); static bool StringEqual(const char*,const char*,bool,int); }; }

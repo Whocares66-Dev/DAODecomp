@@ -1,51 +1,27 @@
-#include "Stub.h"
+#include "ScriptCommand.h"
 #include "ScriptArray.h"
-#include "ECBase/ECDynArray.h"
-
-// out of line in the exe (0x0049D170)
-namespace std {
-template<> void vector<int>::push_back(const int& value);
-}
-
-class CVirtualMachine {
-public:
-    int StackPopObject(unsigned int* out);
-    int StackPushArray(const ScriptArray* array);
-};
-
-extern CVirtualMachine* g_pVirtualMachine;
-
-// the item's effect list (+0x4 of the property block at the item's +0x158), through the linker-folded address getter
-
-class CCItem {
-public:
-    int pad[0x158 / 4];
-    Stub* unk158;  // +0x158
-};
-
+#include "CVirtualMachine.h"
 #include "CClientExoApp.h"
+#include "CCItem.h"
+#include "EffectList.h"
+#include "CGameEffect.h"
 
-
-
-class ScriptCommand {
-public:
-    static int __stdcall GETITEMVFXS(int, int);
-};
+template<> void std::vector<int>::push_back(const int& value);
 
 // FUNCTION: 0x00673BE0
-int __stdcall ScriptCommand::GETITEMVFXS(int, int)
+int ScriptCommand::GETITEMVFXS(int, int)
 {
     ECBase::ECDynArray<int> vfxIds;
-    unsigned int id;
+    int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return -639;
     CCItem* item = g_clientExoApp->GetItemById(id);
-    if (item != 0 && item->unk158 != 0) {
-        ECBase::ECDynArray<char*> effects(*((ECBase::ECDynArray<char*>*)(item->unk158->GetAddress_0x4())));
-        for (unsigned int i = 0; i < effects.Count(); ++i) {
-            char* e = effects[i];
-            if (e != 0 && *(int*)(e + 0x24) == 4) {
-                int value = *(int*)(e + 0x20);
+    if (item != 0 && item->effectList != 0) {
+        ECBase::ECDynArray<CGameEffect*> effects(item->effectList->GetEffects());
+        for (unsigned int i = 0; i < effects.InlineSize(); ++i) {
+            CGameEffect* effect = effects[i];
+            if (effect && effect->effectType == 4) {
+                int value = effect->id;
                 vfxIds.push_back(value);
             }
         }

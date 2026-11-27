@@ -13,3 +13,8 @@ Online::TextTable::TextTable(ECBase::ECString s)
 Online::TextTable::TextTable(const TextTable& other) : entries(other.entries), unk0C(other.unk0C), text(other.text)
 {
 }
+
+// 0x00843F00 destroys text at +0x10, then the entries tree.
+Online::TextTable::~TextTable()
+{
+}

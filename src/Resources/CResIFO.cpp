@@ -7,3 +7,7 @@ CResIFO::CResIFO(ResRef* arg) : CResGFF(0x7de, L"IFO ", arg)
 {
     strncpy((char*)this + 0x58, "IFO ", 4);
 }
+
+CResIFO::~CResIFO()
+{
+}

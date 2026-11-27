@@ -39,8 +39,10 @@ public:
 
 extern float DAT_00C14F18;
 extern float DAT_00C14F14;
+namespace {
 class Vector3 { public: static float Dot3(const float*, const float*); };
 float Vector3::Dot3(const float* a, const float* b) { return a[1]*b[1] + a[0]*b[0] + a[2]*b[2]; }
+}
 float FUN_008D9FD0(const float& a, const float& b) { return a > b ? a : b; }
 float FUN_008DA000(const float& a, const float& b) { return a < b ? a : b; }
 namespace NXU {

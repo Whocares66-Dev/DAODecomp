@@ -13,3 +13,7 @@ ItemLocationKey SlotItemIteratorImpl::CurrentLocation() {
     ItemLocationKeySlotSet ss(MapItemIteratorImpl::Key(), -1);
     return ItemLocationKey(0, 0, ss);
 }
+
+SlotItemIteratorImpl::~SlotItemIteratorImpl()
+{
+}

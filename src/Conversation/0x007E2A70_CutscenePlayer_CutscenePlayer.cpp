@@ -12,7 +12,7 @@ class StructReader;
 namespace Graphics { class ISceneInstance; }
 namespace EC { namespace Cutscene { class Actor; class Curve; } }
 
-#include <vector>
+#include "ECBase/ECDynArray.h"
 extern float g_shadowRangeOverrideSq;
 
 
@@ -57,8 +57,8 @@ public:
     unsigned int stageSize;
     ECBase::ECString endScript;
     int speakingLines;
-    std::vector<BindRecord> bindRecords;
-    std::vector<unsigned int> usedObjectIds;
+    ECBase::ECDynArray<BindRecord> bindRecords;
+    ECBase::ECDynArray<unsigned int> usedObjectIds;
     Resources unk10C;
     bool holdAtEnd;
     bool yieldWhileBinding;
@@ -77,14 +77,14 @@ public:
     int unk178;
     int henchmanCounter;
     __declspec(align(16)) Math::Vector4f conversationTurnOffset;
-    std::vector<float> skipMarkers;
-    std::vector<ECBase::ECString> soundProjects;
+    ECBase::ECDynArray<float> skipMarkers;
+    ECBase::ECDynArray<ECBase::ECString> soundProjects;
     float jumpTarget;
     bool skipped;
-    std::vector<ResourceHandle> preloads;
-    std::vector<EC::Cutscene::Actor*> actors;
+    ECBase::ECDynArray<ResourceHandle> preloads;
+    ECBase::ECDynArray<EC::Cutscene::Actor*> actors;
     EC::Cutscene::Actor* cameraActor;
-    std::vector<EC::Cutscene::Curve*> lodCurves;
+    ECBase::ECDynArray<EC::Cutscene::Curve*> lodCurves;
     __declspec(align(16)) Math::Vector4f lodOriginPos;
     Quaternion lodOriginOri;
     ECBase::ECString henchmanTag;
@@ -127,8 +127,8 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader* gff4Struct, const ECBase::ECS
     lineId = -1;
     ownerId = 0xffffffff;
     if (EclipseGame::Get() != 0) {
-        if (reinterpret_cast<float*>(EclipseGame::Get())[0x254 / 4] != 0.0f) {
-            fps = reinterpret_cast<float*>(EclipseGame::Get())[0x254 / 4];
+        if (EclipseGame::Get()->unk254 != 0.0f) {
+            fps = EclipseGame::Get()->unk254;
         }
     }
     unk2C = name;

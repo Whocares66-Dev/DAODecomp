@@ -1,16 +1,9 @@
 ---
 Language: Cpp
+# Required for VC8 (C++03): prevents collapsing nested template closing brackets `> >` into `>>`.
 Standard: Cpp03
-BasedOnStyle: WebKit
-IndentWidth: 4
-TabWidth: 4
-UseTab: Never
-ColumnLimit: 120
-# NEVER reorder #include lines: VC8 declaration-count sensitivity and macro guards depend on exact include order.
+# Required for VC8: macro guards and declaration-count-sensitive codegen depend on exact include order.
 SortIncludes: Never
-BreakBeforeBraces: Linux
-AllowShortFunctionsOnASingleLine: Inline
-AllowShortIfStatementsOnASingleLine: Never
-PointerAlignment: Left
-SpaceBeforeParens: ControlStatements
+# Required for daocheck.py: prevents 80-column comment reflow from splitting // FUNCTION: or // FLAGS: lines.
+CommentPragmas: '^ *(FUNCTION|FLAGS):'
 ...

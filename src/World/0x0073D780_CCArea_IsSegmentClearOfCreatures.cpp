@@ -11,7 +11,7 @@
 
 // The callee's body in this unit (0x00451990, as in src/Core/Vector3.cpp): the caller folds its SSE operands and
 // keeps the call order only when the compiler sees it.
-float Vector3::Magnitude(const Vector3& v)
+inline __declspec(noinline) float Vector3::Magnitude(const Vector3& v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }

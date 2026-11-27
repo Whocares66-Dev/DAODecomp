@@ -51,6 +51,7 @@ void GSTDCALL GFx_DefineGradientMapLoader(GFxLoadProcess* p, const GFxTagInfo& t
 typedef void (GSTDCALL *GFx_TagLoaderFunction)(GFxLoadProcess*, const GFxTagInfo&);
 
 extern GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd];
-extern GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[GFxTag_GFX_TagTableEnd - GFxTag_GFX_TagTableBegin];
+// GOG dispatches tags 1000 through 1005, including DefineCompactedFont.
+extern GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[6];
 
 #endif

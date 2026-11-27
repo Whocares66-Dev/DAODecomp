@@ -32,7 +32,6 @@ struct ListQueue {
 };
 
 
-void Command::SetSequence(unsigned short s) { sequence = s; }
 
 // From src/Game/0x0066DE30_CommandPool_Release.cpp
 // FUNCTION: 0x0066DE30

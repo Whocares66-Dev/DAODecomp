@@ -83,3 +83,7 @@ int MapItemIteratorImpl::CurrentId() {
 int MapItemIteratorImpl::Key() {
     return ((ItemMapWithDefaults*)map)->GetKey(cursor);
 }
+
+MapItemIteratorImpl::~MapItemIteratorImpl()
+{
+}

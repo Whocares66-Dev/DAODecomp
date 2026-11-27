@@ -1,59 +1,5 @@
-#include <windows.h>
-#include "Multithreading/Mutex.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"
-#include <hash_map>
-
-class Resource;
-
-namespace ECResMan {
-class NameList;
-class ResourceSource {
-public:
-    virtual ~ResourceSource();
-    virtual bool RequestRead(Resource*, unsigned int, unsigned int, bool) = 0;
-    virtual void* Find(void*);
-    virtual bool Empty(bool, bool) = 0;
-    virtual bool Add(void*, unsigned int) = 0;
-    virtual bool ListNames(NameList*, ECBase::ECString*, unsigned char, unsigned int);
-    virtual bool Decrypt(void*, unsigned int);
-    virtual void Close();
-    virtual int GetSortRank() = 0;
-
-    ECBase::ECString GetFileName();
-    bool Lock(bool);
-    bool Unlock();
-
-    ECBase::ECString name; // +0x04
-    int pad20[(0x60 - 0x20) / 4];
-    unsigned int priority; // +0x60
-};
-}
-
-extern int g_invalidCount;
-extern int g_invalidA;
-extern int g_invalidB;
-__declspec(noinline) void __cdecl _invalid_parameter_noinfo() {
-    int a = g_invalidA;
-    int b = g_invalidB;
-    int c = g_invalidCount;
-    g_invalidCount = a * b + c * a + b / c;
-}
-
-namespace ECResMan { struct RimEntry { int unk; }; }
-
-namespace stdext {
-struct FindPairResult {
-    void* first;
-    void* second;
-    bool found;
-};
-template<> class hash_map<ECBase::ECString, ECResMan::RimEntry> {
-public:
-    void find_pair(FindPairResult* out, const ECBase::ECString* key);
-private:
-    int pad[0xa];
-};
-}
+#include "ECResMan/ResMan.h"
+#include "ECResMan/ResourceSource.h"
 
 namespace ECResMan {
 class ErfSource {
@@ -67,21 +13,13 @@ public:
     bool StartLoad(bool noPendingUser, void* continuationTask, void* continuationStatus);
     void Pump();
 };
-
-class ResMan {
-public:
-    bool FinishRimLoad(void* source, int a, int b);
-    void AddSource(void* ptr, unsigned kind, int priority, int x, void** pp, int y, int z);
-private:
-    int pad0[0x17];
-    Multithreading::Mutex mutex;
-    int mapStorage[4];
-    int pad1[1];
-    stdext::hash_map<ECBase::ECString, RimEntry> rimMap;
-    int pad2[(0xe8 - 0x90 - 0x28) / 4];
-    Multithreading::Mutex rimMutex;
-};
 }
+
+// Dereferencing the lookup cursor inlines both VC8 checked-iterator tests.
+typedef ECResMan::RimMap::Map RimTable;
+template __forceinline RimTable::value_type& RimTable::iterator::operator*() const;
+template __forceinline const RimTable::value_type& RimTable::const_iterator::operator*() const;
+template<> __declspec(noalias) ECResMan::RimMap::Cursor StringMap<ECResMan::RimEntry, ECBase::ECString>::FUN_004C5BF0(const ECBase::ECString& key);
 
 // FUNCTION: 0x004C8190
 bool ECResMan::ResMan::FinishRimLoad(void* source, int a, int b) {
@@ -99,33 +37,19 @@ bool ECResMan::ResMan::FinishRimLoad(void* source, int a, int b) {
             }
             src->Unlock();
             if (*(bool*)&ok) {
-                typedef unsigned char (__thiscall *KindFn)(void*);
-                int prio = src->priority;
-                void* local = source;
-                void* ptr = &src->name;
-                AddSource(ptr, src->GetSortRank(),
-                          prio, 0, &local, 0, 0);
+                int priority = src->priority;
+                ResourceSource* local = src;
+                ECBase::ECString* name = &src->name;
+                AddSource(name, src->GetSortRank(), reinterpret_cast<void*>(priority), 0, &local, 0, 0);
                 ECBase::ECString lower;
-                {
-                    ((ECBase::ECString&)src->GetFileName()).ToLowerAscii(lower);
-                }
+                src->GetFileName().ToLowerAscii(lower);
                 rimMutex.Lock(-1);
-                stdext::FindPairResult res;
-                rimMap.find_pair(&res, &lower);
-                if (res.found == 1) {
-                    void* first = res.first;
-                    void* second = res.second;
-                    if (first == 0) _invalid_parameter_noinfo();
-                    if (second == *(void**)((char*)first + 4)) _invalid_parameter_noinfo();
-                    *((char*)second + 0x34) = 1;
-                }
+                RimMap::Cursor result = rimMap.FUN_004C5BF0(lower);
+                if (result.second == true)
+                    (*result.first).second.loaded = true;
                 rimMutex.Unlock();
             }
         }
     }
     return ok;
 }
-
-
-
-

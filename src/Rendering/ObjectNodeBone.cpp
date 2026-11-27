@@ -30,11 +30,7 @@ void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(void* a, void* b, 
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
     Math::Matrix4x4f tmp;
-    Math::Matrix4x4f* p = Math::Matrix4x4f::Multiply(&tmp, &this->modelSpaceMatrix, &this->bindInverse);
-    _mm_store_ps(&this->skinMatrix.m00, _mm_load_ps(&p->m00));
-    _mm_store_ps(&this->skinMatrix.m10, _mm_load_ps(&p->m10));
-    _mm_store_ps(&this->skinMatrix.m20, _mm_load_ps(&p->m20));
-    _mm_store_ps(&this->skinMatrix.m30, _mm_load_ps(&p->m30));
+    skinMatrix = *Math::Matrix4x4f::Multiply(&tmp, &this->modelSpaceMatrix, &this->bindInverse);
 }
 
 // From src/Rendering/0x005B5DB0_GraphicsStructures_ObjectNodeBone_UpdateBindPose.cpp

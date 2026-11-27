@@ -820,3 +820,7 @@ bool __fastcall FUN_0094CA90(const GFxShapeNoStyles* pthis, void*, const GPointF
 {
     return pthis->GFxShapeNoStyles::PointTestLocal(pt, testShape, pinst);
 }
+
+GFxConstShapeNoStyles::~GFxConstShapeNoStyles()
+{
+}

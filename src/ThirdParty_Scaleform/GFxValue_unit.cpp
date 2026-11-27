@@ -803,10 +803,6 @@ bool GASFnCall::IsVerboseAction() const
     return Env->IsVerboseAction();
 }
 
-bool GASFnCall::IsVerboseActionErrors() const
-{
-    return Env->IsVerboseActionErrors();
-}
 
 bool GASFnCall::CheckThisPtr
 (UInt typeArg, const char* classNameArg, const char* srcfileArg, int lineArg) const

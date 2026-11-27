@@ -17,10 +17,9 @@ namespace Core { template<class T> class VectorOps { public: void VectorClear(bo
 class ContentManager { public: void ClearDirtyFlags(); void ShowPendingPopup(); };
 class LockerManager { public: void Update(); }; class OfferManager { public: void Update(); }; class DADM { public: char pad[0x1c]; int state; void Update(); };
 class Stub { public: int unk0,unk4,unk8; float unkC; __declspec(noinline) float GetFloat_0xC(); };
-// Register-clobber stand-in for the existing out-of-line getter, not a replacement
-// implementation. Modeling eax/ecx/edx clobbers lets Update keep the GUI and
-// its vtable in edi/ebx, as in the executable. Only Update is being matched.
-float Stub::GetFloat_0xC() { return ((float*)(unk0 + unk4))[unk8]; } class CClientOptions { public: char pad[0x190]; Stub unk190; }; extern CClientOptions* g_ClientOptions;
+// The getter at 0x00478290 (body also in CCArea.cpp). inline: VC8 compiles it after Update,
+// so Update assumes eax/ecx/edx clobbered and keeps the GUI and its vtable in edi/ebx.
+inline float Stub::GetFloat_0xC() { return unkC; } class CClientOptions { public: char pad[0x190]; Stub unk190; }; extern CClientOptions* g_ClientOptions;
 namespace GUI { class DragonAgeGUISystem { public:
 virtual void vf0();
 virtual void vf1();

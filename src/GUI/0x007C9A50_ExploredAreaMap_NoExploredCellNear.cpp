@@ -15,19 +15,19 @@ public:
     bool NoExploredCellNear(const float* position);
 };
 
-__declspec(noinline) int ExploredAreaMap::IsCellInGrid(const int* cell)
+inline __declspec(noinline) int ExploredAreaMap::IsCellInGrid(const int* cell)
 {
     return cell[0] >= 0 && cell[1] >= 0 && cell[0] < width && cell[1] < height;
 }
 
-__declspec(noinline) void ExploredAreaMap::CellToBit(const int* cell, int* outByte, int* outBit)
+inline __declspec(noinline) void ExploredAreaMap::CellToBit(const int* cell, int* outByte, int* outBit)
 {
     int index = cell[1] * width + cell[0];
     *outByte = index / 8;
     *outBit = index % 8;
 }
 
-__declspec(noinline) bool ExploredAreaMap::IsCellExplored(const int* cell)
+inline __declspec(noinline) bool ExploredAreaMap::IsCellExplored(const int* cell)
 {
     bool explored = false;
     int byteIndex, bitIndex;

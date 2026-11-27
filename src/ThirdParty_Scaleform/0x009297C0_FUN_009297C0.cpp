@@ -22,6 +22,7 @@ class GASTextFieldObject : public GASObject {
 public:
     volatile int unk30; int unk34; volatile int unk38;
     GASTextFieldObject(int, int) throw();
+    virtual ~GASTextFieldObject();
 };
 // Initializes a text field object and its associated object state.
 // FUNCTION: 0x009297C0

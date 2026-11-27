@@ -32,7 +32,7 @@ namespace SmartData {
         int unk08;
         int value;
     };
-    template<> __declspec(noinline)
+    template<> inline __declspec(noinline)
     Attribute<int,NoMemberLookup,InternalStorage,ObserverNotification>::Attribute(const int& v) throw() {
         value = v;
         unk08 = 0;

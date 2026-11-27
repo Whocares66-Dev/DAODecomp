@@ -7,23 +7,12 @@
 #include "Conversation.h"
 #include "GameMode.h"
 #include "GameModeController.h"
-#include "Stub.h"
+#include "SavedBark.h"
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 template<> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw() { return this->value; }
 template<> void std::list<std::pair<const unsigned int, AmbientDialogEntry*> >::_Tidy() throw();
-template<> __forceinline std::vector<std::list<std::pair<const unsigned int, AmbientDialogEntry*> >::iterator>::~vector() throw() {
-    if (_Myfirst) ::operator delete(_Myfirst);
-    _Myfirst = 0; _Mylast = 0; _Myend = 0;
-}
-
-class SavedBark {
-public:
-    unsigned owner, other;
-    ECBase::ECString name;
-    int strref;
-};
 
 static __forceinline bool CanUpdateMode(GameModeController* ctrl) {
     return ctrl->currentModeObject->RunsAmbientDialog();
@@ -40,9 +29,7 @@ static __forceinline bool UpdateGate(CAmbientDialogManager* self, CClientExoApp*
 }
 
 static __forceinline unsigned int BarkCount(ECBase::ECDynArray<SavedBark*>& a) {
-    SavedBark** f = a.RawFirst();
-    if (f == 0) return 0;
-    return (unsigned int)(a.RawLast() - f);
+    return a.RawFirst() ? static_cast<unsigned int>(a.RawLast() - a.RawFirst()) : 0;
 }
 
 static __forceinline unsigned int BarkSize(ECBase::ECDynArray<SavedBark*>& a) {
@@ -66,6 +53,8 @@ typedef ECBase::ECHashMap<unsigned int, AmbientDialogEntry*> EntryMap;
 static __forceinline void CopyEntries(EntryMap& dst, const EntryMap& src) {
     static_cast<EntryMap::Base&>(dst) = src;
 }
+
+template<> EntryMap::Iterator EntryMap::Base::_Mybase::lower_bound(const unsigned int&);
 
 // FUNCTION: 0x006FF570
 void CAmbientDialogManager::Update(float dt) {
@@ -120,8 +109,8 @@ void CAmbientDialogManager::Update(float dt) {
             SavedBark* bark = BarkAt(barks, 0);
             if (bark) {
                 c = new Conversation;
-                if (c && c->Open(bark->owner, bark->other, &bark->name)) {
-                    c->startStrref = bark->strref;
+                if (c && c->Open(reinterpret_cast<unsigned int>(bark->owner), bark->unk4, &bark->text)) {
+                    c->startStrref = bark->unk24;
                     c->Start();
                     c->PlayStartLine();
                 }

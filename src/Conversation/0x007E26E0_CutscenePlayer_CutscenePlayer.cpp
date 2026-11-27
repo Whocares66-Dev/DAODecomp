@@ -10,7 +10,7 @@ class CCArea;
 class Conversation;
 namespace Gff4 { class StructReader; }
 namespace Graphics { class ISceneInstance; }
-#include <vector>
+#include "ECBase/ECDynArray.h"
 namespace EC { namespace Cutscene { class Actor; class Curve; } }
 // Initialize the position components without changing the homogeneous component.
 __forceinline float InitializePosition(Math::Vector4f& position) {
@@ -47,8 +47,8 @@ public:
     unsigned int stageSize;
     ECBase::ECString endScript;
     int speakingLines;
-    std::vector<BindRecord> bindRecords;
-    std::vector<unsigned int> usedObjectIds;
+    ECBase::ECDynArray<BindRecord> bindRecords;
+    ECBase::ECDynArray<unsigned int> usedObjectIds;
     Resources unk10C;
     bool holdAtEnd, yieldWhileBinding;
     int warmUp;
@@ -57,14 +57,14 @@ public:
     ECBase::ECString animatic, blendtree, blendtreeName;
     int unk178, henchmanCounter;
     __declspec(align(16)) Math::Vector4f conversationTurnOffset;
-    std::vector<float> skipMarkers;
-    std::vector<ECBase::ECString> soundProjects;
+    ECBase::ECDynArray<float> skipMarkers;
+    ECBase::ECDynArray<ECBase::ECString> soundProjects;
     float jumpTarget;
     bool skipped;
-    std::vector<ResourceHandle> preloads;
-    std::vector<EC::Cutscene::Actor*> actors;
+    ECBase::ECDynArray<ResourceHandle> preloads;
+    ECBase::ECDynArray<EC::Cutscene::Actor*> actors;
     EC::Cutscene::Actor* cameraActor;
-    std::vector<EC::Cutscene::Curve*> lodCurves;
+    ECBase::ECDynArray<EC::Cutscene::Curve*> lodCurves;
     __declspec(align(16)) Math::Vector4f lodOriginPos;
     Quaternion lodOriginOri;
     ECBase::ECString henchmanTag;
@@ -107,8 +107,8 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString& resourceName)
     lineId = -1;
     ownerId = 0xffffffff;
     if (EclipseGame::Get() != 0) {
-        if (*(float*)((char*)EclipseGame::Get() + 0x254) != 0.0f) {
-            fps = *(float*)((char*)EclipseGame::Get() + 0x254);
+        if (EclipseGame::Get()->unk254 != 0.0f) {
+            fps = EclipseGame::Get()->unk254;
         }
     }
     unk2C = resourceName;

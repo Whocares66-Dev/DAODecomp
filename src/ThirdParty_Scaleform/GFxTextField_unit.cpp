@@ -4064,10 +4064,6 @@ pTextField(textfieldArg)
     pIMECompositionStringStyles = NULL;
 }
 
-GASTextFieldObject::~GASTextFieldObject()
-{
-    delete pIMECompositionStringStyles;
-}
 
 GFxTextIMEStyle* GASTextFieldObject::GetIMECompositionStringStyles()
 {

@@ -1,5 +1,7 @@
+#include <string.h>
 #include <windows.h>
 #include "DirtySDK/ProtoSSL.h"
+#include "DirtySDK/Crypt.h"
 
 namespace DirtySDK {
 struct NetCritT { DWORD threadId; LONG recursion; LONG locked; CRITICAL_SECTION section; };
@@ -19,6 +21,29 @@ Result NetCritTry(NetCritT* crit) {
     }
     Result result = {1}; crit->recursion += result.value; return result;
 }
+}
+
+// From src/ThirdParty_DirtySDK/0x0044CBD0_DirtySDK_ProtoSSLRsaRecoverDigest.cpp
+struct CertKey {
+    char pad00[0x18];
+    const unsigned char* modulus;
+    int modulusLen;
+    unsigned int exponent;
+};
+
+struct CryptRSA {
+    int modLen;
+    int expLen;
+    unsigned int data[387];
+};
+
+// FUNCTION: 0x0044CBD0
+static void ProtoSSLRsaRecoverDigest(const CertKey* key, const unsigned char* sig, unsigned int sigLen, unsigned char* out, int outLen) {
+    CryptRSA rsa;
+    CryptRSAInit(&rsa, key->modulus, key->modulusLen, &key->exponent, 4);
+    CryptRSAInitSignature(&rsa, sig, sigLen);
+    CryptRSAEncrypt(&rsa);
+    memcpy(out, (unsigned char*)rsa.data + ((sigLen & ~1u) - outLen), outLen);
 }
 
 // From src/ThirdParty_DirtySDK/0x0044CC40_DirtySDK_ProtoSSLAsn1ReadLength.cpp
@@ -65,6 +90,8 @@ int ProtoSSLParseCertificate(void* ssl, void* cert, unsigned char* der, int leng
     unsigned int tag = 0;
     unsigned int len = 0;
     const unsigned char* p = ProtoSSLAsn1ReadLength(der, der + length, &tag, &len);
+    unsigned char digest[20];
+    ProtoSSLRsaRecoverDigest((const CertKey*)cert, der, (unsigned int)length, digest, 20);
     return p != 0 ? (int)len : -1;
 }
 

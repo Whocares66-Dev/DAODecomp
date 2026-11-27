@@ -307,7 +307,7 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int* def
 }
 
 // SAMEUNIT: the folded getter's body (0x00478290) is visible here for SetCurrent's stack packing.
-__declspec(noinline) float Stub::GetFloat_0xC()
+inline __declspec(noinline) float Stub::GetFloat_0xC()
 {
     return *(float*)((char*)this + 0xC);
 }

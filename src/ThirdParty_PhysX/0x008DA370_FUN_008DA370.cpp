@@ -40,13 +40,13 @@ Vector3* Vector3::Cross(Vector3* out, const Vector3* a, const Vector3* b)
  out->z=b->y*a->x-b->x*a->y;
  return out;
 }
-void* Vector3::Scale3(void* out, const float* v, float s)
+inline __declspec(noinline) void* Vector3::Scale3(void* out, const float* v, float s)
 {
  float* o=(float*)out;
  o[0]=s*v[0]; o[1]=v[1]*s; o[2]=s*v[2];
  return out;
 }
-float Vector3::Dot3(const float* a, const float* b)
+inline __declspec(noinline) float Vector3::Dot3(const float* a, const float* b)
 { return a[1]*b[1]+a[0]*b[0]+a[2]*b[2]; }
 namespace NXU {
 class float3 {

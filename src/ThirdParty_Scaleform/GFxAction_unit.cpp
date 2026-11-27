@@ -1946,11 +1946,6 @@ GFxASCharacter* GASWithStackEntry::GetCharacter() const
     return IsObject ? 0 : static_cast<GFxASCharacter*>(pObjectOrChar.GetPtr());
 }
 
-GASObjectInterface* GASWithStackEntry::GetObjectInterface() const
-{
-    return IsObject ? (GASObjectInterface*) static_cast<GASObject*>(pObjectOrChar.GetPtr()) :
-    (GASObjectInterface*) static_cast<GFxASCharacter*>(pObjectOrChar.GetPtr());
-}
 
 // FUNCTION: 0x00936A50
 void GASActionBufferData::Read(GFxStream* inArg)
@@ -2967,7 +2962,7 @@ GASObject* GASEnvironment::OperatorNew(const GASFunctionRef& constructorArg, int
     return newObjVar.GetPtr();
 }
 
-GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &classNameArg, int nargsArg, int argsTopOffArg)
+inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &classNameArg, int nargsArg, int argsTopOffArg)
 {
     GASSERT(classNameArg != "");
 

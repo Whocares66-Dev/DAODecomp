@@ -10,7 +10,7 @@ void* GFxFont::GetCharRanges(void* value)
     return value;
 }
 
-GFxFont::GFxFont() : unk10(0), unk14(0), unk18(0), unk1C(0)
+inline GFxFont::GFxFont() : unk10(0), unk14(0), unk18(0), unk1C(0)
 {
     SetRefCountMode(1);
 }

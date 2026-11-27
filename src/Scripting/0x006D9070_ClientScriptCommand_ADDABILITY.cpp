@@ -40,8 +40,6 @@ public:
     int StackPushInteger(int value);
 };
 
-__declspec(noinline) int CVirtualMachineStack::GetDword_0x0() { return pad0[0]; }
-
 int CVirtualMachine::StackPopInteger(int* out)
 {
     int n = stack.GetDword_0x0();
