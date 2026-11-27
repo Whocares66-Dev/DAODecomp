@@ -36,6 +36,7 @@ public:
     static void __stdcall ApplyRemoteMaterial(unsigned int effectHandle);  // 0x0079ECA0
     int Place(VisualEffectParams* params, int id, int mode, const Math::Vector4f* pos, const Math::Vector4f* dir, int arg);  // 0x0079EDC0
     void Update(float dt, bool forceWhilePaused);  // 0x0079EE20
+    void DuplicateAttachedEffects(GraphicsStructures::Object* fromObject, GraphicsStructures::Object* toObject, int ownerId, ECBase::ECDynArray<unsigned int>* idFilter);  // 0x0079EF50
 
     CCVisualEffectPool pool;  // +0x00
     ECBase::ECDynArray<CCVisualEffect*> list44;  // +0x44: the live effects

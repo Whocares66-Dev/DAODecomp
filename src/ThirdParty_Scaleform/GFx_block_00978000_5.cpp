@@ -121,13 +121,6 @@ void Buffer356::FUN_0097AB80(Input* input) {
  if (cleanup.data) GMemory::Free(cleanup.data);
 }
 
-// From src/ThirdParty_Scaleform/0x0097B1F0_FUN_0097B1F0.cpp
-// FUNCTION: 0x0097B1F0
-bool GFxCharacter::FUN_0097B1F0() {
-    GFxCharacter* p = (GFxCharacter*)((char*)this - 0x10);
-    return p->v16()->unkE8 == 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0097B5D0_FUN_0097B5D0.cpp
 // FUNCTION: 0x0097B5D0
 void Object::FUN_0097B5D0(Arg* arg) {

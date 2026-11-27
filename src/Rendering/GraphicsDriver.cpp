@@ -46,6 +46,15 @@ void Graphics::GraphicsDriver::vfunction68(void* object)
     static_cast<D3DDriver::D3DViewport*>(object)->Apply();
 }
 
+// FUNCTION: 0x0053A830
+void Graphics::GraphicsDriver::vfunction69(void* object, int arg)
+{
+    // The executable identifies the operation by slot 10. The object's interface is still unnamed.
+    typedef void (__thiscall *ObjectOperation)(void*, int);
+    ObjectOperation* operations = *static_cast<ObjectOperation**>(object);
+    operations[10](object, arg);
+}
+
 // FUNCTION: 0x0053A850
 void Graphics::GraphicsDriver::SetTexture(void* texture, int stage)
 {

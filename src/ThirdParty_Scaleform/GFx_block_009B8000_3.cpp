@@ -113,12 +113,6 @@ bool GASPrototype<GASArrayObject, GASEnvironment>::FUN_009B8C20(void* arg, GASPr
  return false;
 }
 
-// From src/ThirdParty_Scaleform/0x009B9190_FUN_009B9190.cpp
-// FUNCTION: 0x009B9190
-void GASBooleanObject::vfunction2(int value, GASObject* object) {
-    this->value = object->FUN_00982F20(value);
-}
-
 // From src/ThirdParty_Scaleform/0x009BB230_FUN_009BB230.cpp
 // FUNCTION: 0x009BB230
 int Table::FUN_009BB230(void* data) {

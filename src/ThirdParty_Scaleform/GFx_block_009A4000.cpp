@@ -99,19 +99,6 @@ bool FUN_009A4170(Ctx* ctx, Obj* obj) {
     return true;
 }
 
-// From src/ThirdParty_Scaleform/0x009A4720_FUN_009A4720.cpp
-// FUNCTION: 0x009A4720
-void FUN_009A4720(State* p)
-{
- if (p->count >= 1) {
-  int v = ((RefThingCtor*)p->FUN_00983430(0))->FUN_00983240(p->position);
-  FUN_009A42A0(p->position, ((int*)p)[2], v);
-  char* t = (char*)((int*)p)[1];
-  FUN_00983360(t);
-  t[0] = 2; t[4] = 1;
- }
-}
-
 // From src/ThirdParty_Scaleform/0x009A4920_FUN_009A4920.cpp
 // FUNCTION: 0x009A4920
 // Forwards the same two arguments to both helper functions.
@@ -119,15 +106,6 @@ void FUN_009A4920(int first, int second)
 {
     FUN_009A4170(first, second);
     FUN_009A4200(first, second);
-}
-
-// From src/ThirdParty_Scaleform/0x009A4D00_FUN_009A4D00.cpp
-// FUNCTION: 0x009A4D00
-GASAsBroadcasterProto::GASAsBroadcasterProto(int* p, int a, int b)
-    : GASPrototype<GASAsBroadcaster, int>(p, a, b) {
-    *(int*)this = (int)&GASAsBroadcasterProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASAsBroadcasterProto::vftable_at_10;
-    FUN_009AC430(p, (int*)0x00B4FF54, a);
 }
 
 // From src/ThirdParty_Scaleform/0x009A5FE0_FUN_009A5FE0.cpp

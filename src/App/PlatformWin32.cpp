@@ -51,6 +51,29 @@ bool Eclipse::PlatformWin32::HideMainWindow()
     return true;
 }
 
+// FUNCTION: 0x00413900
+void Eclipse::PlatformWin32::ClipCursorToWindow()
+{
+    RECT windowRect;
+    RECT clientRect;
+    RECT clipRect;
+    GetWindowRect((HWND)unk48, &windowRect);
+    ::GetClientRect((HWND)unk48, &clientRect);
+    int wr = windowRect.right;
+    int half = ((clientRect.left - (windowRect.left + clientRect.right)) + wr) / 2;
+    clipRect.left = windowRect.left + half;
+    clipRect.right = wr - half;
+    clipRect.bottom = windowRect.bottom - half;
+    clipRect.top = ((clientRect.top - clientRect.bottom) - half) + windowRect.bottom;
+    if (cursorHeld) {
+        this->clipRect = clipRect;
+        cursorClipped = true;
+        return;
+    }
+    ClipCursor(&clipRect);
+    cursorClipped = true;
+}
+
 // FUNCTION: 0x004139A0
 void Eclipse::PlatformWin32::UnclipCursor()
 {
@@ -625,3 +648,23 @@ Eclipse::PlatformWin32::~PlatformWin32()
         DestroyCursor((HCURSOR)cursors.Value(i));
     }
 }
+
+namespace Eclipse {
+
+// FUNCTION: 0x0052BD90
+void* __cdecl CreateGraphics()
+{
+    g_graphics = new IGraphicsInternal();
+    return g_graphics;
+}
+
+// FUNCTION: 0x0052BE10
+void __cdecl DestroyGraphics()
+{
+    if (g_graphics) {
+        delete g_graphics;
+        g_graphics = 0;
+    }
+}
+
+}  // namespace Eclipse

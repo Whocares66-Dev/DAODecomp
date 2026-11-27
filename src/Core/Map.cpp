@@ -1,4 +1,5 @@
 #include "Map.h"
+#include "EC/RoomBounds.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Float4.h"
 #include "RefHandle.h"
@@ -6,6 +7,13 @@
 typedef Map<unsigned int, RefHandle> HandleMap;
 typedef ECBase::ECDynArray<Math::Float4> FloatArray;
 typedef std::map<unsigned int, FloatArray>::_Mybase FloatArrayTree;
+typedef Map<int, ECBase::ECDynArray<int>*> SoundSetMap;
+typedef Map<int, ECBase::ECDynArray<void*>*> TeamMap;
+typedef SoundSetMap::Tree::_Mybase SoundSetTree;
+
+template<> void std::vector<int>::_Tidy();
+template<> void std::vector<void*>::_Tidy();
+template<> void SoundSetTree::_Erase(_Nodeptr);
 
 template<> ECBase::ECDynArray<Math::Float4>::ECDynArray(const FloatArray&);
 template<> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int);
@@ -37,6 +45,46 @@ template void FloatArrayTree::_Copy(const FloatArrayTree&);
 
 // FUNCTION: 0x00501F00 Map::Map
 template Map<unsigned int, FloatArray>::Map(FloatArray);
+
+// FUNCTION: 0x0051F4F0
+template<>
+void*& Map<unsigned int, void*>::FindValue(const unsigned int& key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    return found != entries.end() ? found->second : defaultValue;
+}
+
+// FUNCTION: 0x005BDF30
+template<>
+void SoundSetMap::ClearMapOfOwnedVectors()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it) {
+        delete it->second;
+    }
+    entries.clear();
+}
+
+// FUNCTION: 0x005D0B10
+template<>
+EC::RoomBounds& Map<int, EC::RoomBounds>::FindValue(const int& key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    return found != entries.end() ? found->second : defaultValue;
+}
+
+// FUNCTION: 0x00680DE0
+template<>
+void TeamMap::MapEraseDeleteVector(const int& key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    if (found != entries.end()) {
+        delete found->second;
+        entries.erase(found);
+    }
+}
 
 // FUNCTION: 0x007BD920
 template<>

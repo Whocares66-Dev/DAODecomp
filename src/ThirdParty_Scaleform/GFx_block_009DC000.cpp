@@ -94,16 +94,6 @@ void FUN_009DC040(FUN_009DC040_Arg* a, int b, int c)
     FUN_009DBE70(a, a->unk4, b, c);
 }
 
-// From src/ThirdParty_Scaleform/0x009DC060_FUN_009DC060.cpp
-// FUNCTION: 0x009DC060
-void FUN_009DC060_Data::FUN_009DC060(const FUN_009DC060_Data* src)
-{
-    if (src->unkC & 7) { unsigned f = src->GetKind(); __assume(f & 7); kind = f & 7; }
-    if (src->unkC & 8) { unsigned v = src->unk0; unkC |= 8; unk0 = v; }
-    if (src->unkC & 16) { unsigned v = src->unk4; unkC |= 16; unk4 = v; }
-    if (src->unkC & 32) { unsigned v = src->unk8; unkC |= 32; unk8 = v; }
-}
-
 // From src/ThirdParty_Scaleform/0x009DC280_FUN_009DC280.cpp
 // FUNCTION: 0x009DC280
 void FUN_009DC280::Copy(Output* out) {

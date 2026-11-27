@@ -81,41 +81,6 @@ struct Object {
     int FUN_00966FA0(int value);
 };
 
-// From src/ThirdParty_Scaleform/0x00965110_FUN_00965110.cpp
-// FUNCTION: 0x00965110
-void Outer::FUN_00965110(int a, Value b) {
-    sub.FUN_009DB6B0(a, b);
-    FUN_00964E90(this);
-}
-
-// From src/ThirdParty_Scaleform/0x00965190_FUN_00965190.cpp
-// FUNCTION: 0x00965190
-void* GFxSprite::FUN_00965190(Key* key, bool allowIndex) {
- bool sensitive = FUN_0097B170(this) > 6;
- Node* sym = key->symbol;
- if (sym->active()) {
-  if (sensitive) {
-   if (unk13C->unkB0 == sym || unk13C->unkE0 == sym) return this;
-   if (unk13C->unkB4 == sym || unk13C->unkF0 == sym) return unk24;
-   if (unk13C->unkEC == sym) return f21();
-  } else {
-   if (!sym->hash) FUN_009808A0(sym);
-   Arg* context = unk13C;
-   sym = key->symbol;
-   if (context->unkB0 == sym || context->unkE0->hash == sym->hash) return this;
-   if (context->unkB4 == sym || context->unkF0->hash == sym->hash) return unk24;
-   if (context->unkEC->hash == sym->hash) return f21();
-  }
- }
- char* text = GetText(key->symbol);
- if (*text == '_' && allowIndex) {
-  char* end = 0;
-  long index = FUN_0094D430(GetText(sym), &end, sensitive);
-  if (index != -1 && !*end) return (void*)unk9C->FUN_0094E080(index);
- }
- return unkA4.FUN_009DACB0(&unk13C, key);
-}
-
 // From src/ThirdParty_Scaleform/0x00966A80_FUN_00966A80.cpp
 // FUNCTION: 0x00966A80
 void FUN_00966A80_this::FUN_00966A80(float a, float b, float c, float d) {
@@ -155,11 +120,4 @@ Item** __fastcall FUN_00966F30(Context* self, void*, Item** out) {
     *out = item;
     if (item) item->unk8->second(item, 0);
     return out;
-}
-
-// From src/ThirdParty_Scaleform/0x00966FA0_FUN_00966FA0.cpp
-// FUNCTION: 0x00966FA0
-int Object::FUN_00966FA0(int value) {
-    if (FUN_0092B830(value) && unkAB4) return 1;
-    return 0;
 }

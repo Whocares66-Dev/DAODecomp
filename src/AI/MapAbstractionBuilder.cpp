@@ -31,6 +31,9 @@ static __forceinline unsigned char CellKindAt(Grid* grid, CellCoordinates c)
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
 template<> void std::vector<int>::resize(unsigned, int);
+template<> void std::vector<Block>::resize(unsigned int, Block);
+template<> void std::vector<unsigned int>::push_back(const unsigned int&);
+template<> std::vector<unsigned int>::vector(unsigned int, const unsigned int&);
 template<> void std::vector<int>::resize(unsigned);
 template<> void std::vector<EdgeRecord>::push_back(const EdgeRecord&);
 template<> std::vector<int>::vector(unsigned int);
@@ -330,7 +333,7 @@ void MapAbstractionBuilder::AddEdgeRecord(unsigned int fromBlock, unsigned int t
 }
 
 // FUNCTION: 0x00A4FF50
-int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<Entry>* offsets,
+int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction* map, std::vector<Block>* offsets,
     std::vector<unsigned char>* bytes, int offset, int start, int superBlock, int index)
 {
     int edgeCount = 0;
@@ -483,6 +486,35 @@ void MapAbstractionBuilder::ConnectBlockCorner(unsigned blockA, unsigned blockB,
     }
 }
 
+// FUNCTION: 0x00A50AC0
+void MapAbstractionBuilder::EncodeSuperLevel(MapAbstraction* map, std::vector<int>* counts,
+                                             ECBase::ECDynArray<Block>* table, std::vector<unsigned char>* bytes)
+{
+    std::vector<Block>* blocks = table;
+    Block* const first = table->RawFirst();
+    int tableCount = first == 0 ? 0 : table->RawLast() - first;
+    int cursor;
+    static_cast<volatile int&>(cursor) = bytes->size();
+    MapAbstractionBuilder* self = this;
+
+    int oldSize = first == 0 ? 0 : table->RawLast() - first;
+    blocks->resize(self->SuperBlockCount() + oldSize, Block());
+    counts->resize(self->SuperBlockCount(), 0);
+
+    for (unsigned int block = 0; (int)block < self->SuperBlockCount(); ++block) {
+        int start = cursor;
+        int count = (*counts)[block];
+        cursor += count * 2;
+        (*blocks)[block + tableCount].offset = (unsigned short)start;
+        (*blocks)[block + tableCount].entranceCount = (unsigned char)(*counts)[block];
+
+        int pos = start;
+        for (int i = 0; i < (*counts)[block]; ++i, pos += 2) {
+            cursor += self->EncodeSuperEntrance(map, blocks, bytes, pos, cursor, block, i);
+        }
+    }
+}
+
 // FUNCTION: 0x00A50E20
 void MapAbstractionBuilder::ConnectBlockToNeighbours(int col, int row)
 {
@@ -549,6 +581,37 @@ void MapAbstractionBuilder::ConnectAllBlocks()
     }
 }
 
+// FUNCTION: 0x00A51C60
+void MapAbstractionBuilder::BuildSuperLevelFromComponents(std::vector<Block>* table, std::vector<unsigned char>* bytes)
+{
+    std::vector<unsigned int> entrances;
+    std::vector<int> counts;
+    unsigned int maxIndex = 0;
+    // The constructor's shared declaration uses a pointer-sized record for the encoded block table.
+    MapAbstraction abstraction(gridPtr, blockSide, reinterpret_cast<const std::vector<void*>&>(*table), *bytes);
+    union {
+        unsigned int packed;
+        struct { unsigned short block; unsigned short entrance; } parts;
+    } entry;
+    entry.packed = 0;
+    unsigned int visitedCount = abstraction.blockColumns * abstraction.blockRows;
+    std::vector<unsigned int> visited(visitedCount, entry.packed);
+    for (int block = 0; block < abstraction.blockColumns * abstraction.blockRows; ++block) {
+        for (int entrance = 0; entrance < abstraction.EntranceCount(block); ++entrance) {
+            if (!((visited[block] >> entrance) & 1)) {
+                entry.parts.block = static_cast<unsigned short>(block);
+                entry.parts.entrance = static_cast<unsigned short>(entrance);
+                entrances.push_back(entry.packed);
+                int count = CountConnectedEntrances(&abstraction, block, entrance, &visited);
+                counts.push_back(count);
+                if (counts.back() > counts[maxIndex])
+                    maxIndex = counts.size() - 1;
+            }
+        }
+    }
+    BuildSuperLevel(&abstraction, table, bytes, &entrances);
+}
+
 // FUNCTION: 0x00A52110
 MapAbstraction* MapAbstractionBuilder::Build()
 {
@@ -575,9 +638,9 @@ MapAbstraction* MapAbstractionBuilder::Build()
     }
     CountEntrancesPerBlock();
     ConnectAllBlocks();
-    std::vector<void*> blockTable;
+    std::vector<Block> blockTable;
     std::vector<unsigned char> bytes;
     EncodeFirstLevel(&blockTable, &bytes);
     BuildSuperLevelFromComponents(&blockTable, &bytes);
-    return new MapAbstraction(gridPtr, blockSide, blockTable, bytes);
+    return new MapAbstraction(gridPtr, blockSide, reinterpret_cast<const std::vector<void*>&>(blockTable), bytes);
 }

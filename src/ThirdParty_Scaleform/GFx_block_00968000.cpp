@@ -149,20 +149,6 @@ bool GFxSprite::FUN_009680C0() {
  return unk1C9 == 1;
 }
 
-// From src/ThirdParty_Scaleform/0x009691D0_FUN_009691D0.cpp
-// FUNCTION: 0x009691D0
-void FUN_009691D0_This::FUN_009691D0() {
-    FUN_00966B30(1);
-    ((FUN_009DBA80_This*)unk1B4)->FUN_009DBA80();
-}
-
-// From src/ThirdParty_Scaleform/0x00969230_FUN_00969230.cpp
-// FUNCTION: 0x00969230
-void Obj::FUN_00969230(int a, int b, int c) {
-    FUN_00966B30(1);
-    unk1B4->FUN_009DBBB0(a, b, c);
-}
-
 // From src/ThirdParty_Scaleform/0x00969260_FUN_00969260.cpp
 // FUNCTION: 0x00969260
 void FUN_00969260_This::FUN_00969260(float a, float b) {
@@ -179,27 +165,6 @@ void GASMovieClipObject::FUN_0096A1D0(GASStringContext* context, GASObject* obje
         MemberVisitor visitor(context, (GASObject*)((char*)this - 16));
         unk4->iface.f28(context, &visitor, 5);
         if (visitor.object) ((RefObject*)visitor.object)->vtable->release(visitor.object, 0);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0096A4B0_FUN_0096A4B0.cpp
-// FUNCTION: 0x0096A4B0
-void ArrayData::FUN_0096A4B0(unsigned n) {
-    unsigned old = count; unsigned saved = old;
-    count = n;
-    for (unsigned i = n; i < old; ++i) {
-        Release(data[i].unk4);
-    }
-    unsigned flags = capacity;
-    unsigned cap = flags & 0x3fffffff;
-    if (!n) {
-        ClearCapacity(this, flags);
-    } else if (count > cap || count <= (cap >> 1)) {
-        FUN_00933B10((count >> 2) + count);
-    }
-    for (unsigned j = saved; j < n; ++j) {
-        Element* p = data + j;
-        if (p) { p->unk4 = 0; p->unk0 = 1; }
     }
 }
 
@@ -247,29 +212,4 @@ void Data::FUN_0096B5A0(unsigned index) {
     if (entry) entry->unk8->release(entry, 0);
     memmove(self->entries + index, self->entries + index + 1, (self->count - index - 1) * 4);
     --self->count;
-}
-
-// From src/ThirdParty_Scaleform/0x0096BE20_FUN_0096BE20.cpp
-// FUNCTION: 0x0096BE20
-void GFxSpriteDef::FUN_0096BE20(int a, int b, int c)
-{
-    FUN_0091A770(&GFxResource_data, a, b, c);
-}
-
-// From src/ThirdParty_Scaleform/0x0096BEA0_FUN_0096BEA0.cpp
-// FUNCTION: 0x0096BEA0
-Entry8* ArrayHolder::GetEntry(Entry8* __restrict out, int idx) const {
-    Entry8* e = entries + idx;
-    out->first = e->first;
-    out->second = e->second;
-    return out;
-}
-
-// From src/ThirdParty_Scaleform/0x0096BEC0_FUN_0096BEC0.cpp
-// FUNCTION: 0x0096BEC0
-void __stdcall FUN_0096BEC0(float* out) {
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 1.0f;
-    out[3] = 1.0f;
 }

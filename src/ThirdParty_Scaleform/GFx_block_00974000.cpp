@@ -76,25 +76,6 @@ struct FUN_00977FE0_Context {
 };
 // Copies the scalar arguments into a local block and forwards it.
 
-// From src/ThirdParty_Scaleform/0x00974170_FUN_00974170.cpp
-// FUNCTION: 0x00974170
-void __fastcall FUN_00974170(void* self, void*, Item* item, ContextHolder** holder, int arg3, int arg4) {
- if (item && item->parent == self && item->owner && item->owner->count > 0) {
-  EntryOwner* owner = item->owner;
-  Context* ctx = (*holder)->context;
-  ctx->setup(arg4);
-  State state = { &owner->unk1C, 0 };
-  for (unsigned pass = 0; pass < 2; ++pass) {
-   Cursor cur(owner);
-   while (cur.valid()) {
-    int* p = cur.get();
-    if ((unsigned)p[4] == pass) ctx->draw(owner->arg0, owner->count, p[5], p[7], p[8], arg3, &state);
-    cur.Advance();
-   }
-  }
- }
-}
-
 // From src/ThirdParty_Scaleform/0x00974270_FUN_00974270.cpp
 // FUNCTION: 0x00974270
 void HashTable::FUN_00974270(Input* input, unsigned hash) {
@@ -134,26 +115,6 @@ void HashTable::FUN_00974270(Input* input, unsigned hash) {
  }
 }
 
-// From src/ThirdParty_Scaleform/0x00974D90_FUN_00974D90.cpp
-// FUNCTION: 0x00974D90
-void Owner::FUN_00974D90(Node* node) {
-    lock.Lock();
-    if (node) {
-        if (node->owner != this) {
-            if (node->resource) node->resource->FUN_00974AE0(1);
-            node->resource = 0;
-            lock.Unlock();
-            return;
-        }
-        if (node->resource) node->resource->FUN_00974AE0(1);
-        ((Node*)node->next)->prev = node->prev;
-        ((Node*)node->prev)->next = node->next;
-        node->prev = freeList;
-        freeList = node;
-    }
-    lock.Unlock();
-}
-
 // From src/ThirdParty_Scaleform/0x00974E10_FUN_00974E10.cpp
 // FUNCTION: 0x00974E10
 void ScaleformOwner::FUN_00974E10(unsigned* param_1, unsigned param_2) {
@@ -163,36 +124,6 @@ void ScaleformOwner::FUN_00974E10(unsigned* param_1, unsigned param_2) {
     hash ^= param_1[0] >> 6;
     hash ^= param_1[0];
     FUN_00974450(&local, hash);
-}
-
-// From src/ThirdParty_Scaleform/0x00974FC0_FUN_00974FC0.cpp
-// FUNCTION: 0x00974FC0
-void Holder::Set(Obj* o)
-{
-    if (obj != o) {
-        if (obj)
-            Release();
-        obj = o;
-        flag = false;
-        Info info;
-        o->GetInfo(&info);
-        if (info.flags & 0x60000) {
-            flag = true;
-            obj->v31(&unkC);
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009778F0_GMatrix2D_IsValid.cpp
-// FUNCTION: 0x009778F0
-bool GMatrix2D::IsValid() const
-{
-    return -3.4028234663852886e+38 <= M[0][0] && M[0][0] <= 3.4028234663852886e+38 &&
-        -3.4028234663852886e+38 <= M[0][1] && M[0][1] <= 3.4028234663852886e+38 &&
-        -3.4028234663852886e+38 <= M[0][2] && M[0][2] <= 3.4028234663852886e+38 &&
-        -3.4028234663852886e+38 <= M[1][0] && M[1][0] <= 3.4028234663852886e+38 &&
-        -3.4028234663852886e+38 <= M[1][1] && M[1][1] <= 3.4028234663852886e+38 &&
-        -3.4028234663852886e+38 <= M[1][2] && M[1][2] <= 3.4028234663852886e+38;
 }
 
 // From src/ThirdParty_Scaleform/0x00977FE0_FUN_00977FE0.cpp

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxObject.h"
 #include "gfx/GFunctions.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxCharacter.h"
@@ -932,3 +933,17 @@ GASEnvironment::~GASEnvironment()
 }
 
 // FUNCTION: 0x0096C8C0 GASEnvironment::`scalar deleting destructor'
+
+// From src/ThirdParty_Scaleform/0x00981490_FUN_00981490.cpp
+// FUNCTION: 0x00981490
+void GASEnvironment::AddFrameBarrier()
+{
+    LocalFrames.push_back(0);
+}
+
+// From src/ThirdParty_Scaleform/0x009814D0_FUN_009814D0.cpp
+// FUNCTION: 0x009814D0
+void GASEnvironment::CallPush(const GASFunctionObject* funcObjArg)
+{
+    CallStack.Push(GPtr<GASFunctionObject>(const_cast<GASFunctionObject*>(funcObjArg)));
+}

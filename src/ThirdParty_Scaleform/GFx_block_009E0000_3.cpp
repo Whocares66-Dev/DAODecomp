@@ -72,22 +72,6 @@ int FUN_009E38B0(Array* array, void** key, bool (__cdecl *compare)(void*, void*)
     return first;
 }
 
-// From src/ThirdParty_Scaleform/0x009E3900_FUN_009E3900.cpp
-// FUNCTION: 0x009E3900
-bool Iterator::FUN_009E3900(int (__cdecl *callback)(Entry*)) {
-    unk20 = false;
-    if (unk8) {
-        --unk8;
-        unk14 = unk18;
-        int index = unk4++;
-        unk10 = &unk0->unk8[index];
-        unk18 = unk8 ? unk0->unk8[unk4].unk8 : unkC;
-        unk1C = callback(unk10);
-        return true;
-    }
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x009E3BF0_FUN_009E3BF0.cpp
 // FUNCTION: 0x009E3BF0
 void FUN_009E3BF0(Pair24* first, Pair24* second) {

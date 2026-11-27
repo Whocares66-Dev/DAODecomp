@@ -2,6 +2,8 @@
 #include "gfx/GFxNumber.h"
 #include <float.h>
 
+int __cdecl FUN_0090B0D0(char*, size_t, const char*, ...);
+
 // FUNCTION: 0x0091FDE0
 // Tests for infinities and NaNs by checking the binary64 exponent.
 int FUN_0091FDE0(double number)
@@ -52,4 +54,64 @@ GASNumber GASNumberUtil::MIN_VALUE()
 GASNumber GASNumberUtil::MAX_VALUE()
 {
     return DBL_MAX;
+}
+
+// FUNCTION: 0x009B2A10
+bool GASNumberUtil::IsPOSITIVE_ZERO(GASNumber value)
+{
+    extern const UInt64 DAT_00B50E7C;
+    return memcmp(&value, &DAT_00B50E7C, sizeof(value)) == 0;
+}
+
+// FUNCTION: 0x009B2AB0
+bool GASNumberUtil::IsNEGATIVE_ZERO(GASNumber value)
+{
+    extern const UInt64 DAT_00B50E74;
+    return memcmp(&value, &DAT_00B50E74, sizeof(value)) == 0;
+}
+
+// FUNCTION: 0x009B2B50
+const char* GASNumberUtil::IntToString(SInt32 value, GFxString& destStr, int radix) {
+    char buffer[129];
+    char* text = buffer;
+    switch (radix) {
+    case 2: {
+        unsigned mask = 1;
+        char* p = buffer + 128;
+        *p = 0;
+        text = 0;
+        for (int i = 32; i; --i) {
+            --p;
+            if (value & mask) { *p = '1'; text = p; }
+            else *p = '0';
+            if (!(mask <<= 1)) mask = 1;
+        }
+        if (!text) text = buffer + 127;
+        break;
+    }
+    case 8: FUN_0090B0D0(buffer, 129, "%o", value); break;
+    case 16: FUN_0090B0D0(buffer, 129, "%x", value); break;
+    default: FUN_0090B0D0(text, 129, "%d", value); break;
+    }
+    destStr = text;
+    return destStr.ToCStr();
+}
+
+// FUNCTION: 0x009B2E20
+const char* GASNumberUtil::ToString(GASNumber value, GFxString& destStr, int radix) {
+ char fmt[20]; char buf[129];
+ const char* format;
+ if (radix > 0) format = "%.14g";
+ else { FUN_0090B0D0(fmt, 20, "%%.%dg", radix >= -14 ? -radix : 14); format = fmt; radix = 10; }
+ if (IsNaN(value)) destStr = "NaN";
+ else if (IsPOSITIVE_INFINITY(value)) destStr = "Infinity";
+ else if (IsNEGATIVE_INFINITY(value)) destStr = "-Infinity";
+ else {
+  switch(radix) {
+   case 10: FUN_0090B0D0(buf, 129, format, value); break;
+   case 2: case 8: case 16: return IntToString((SInt32)value, destStr, radix);
+  }
+  destStr = buf;
+ }
+ return destStr.ToCStr();
 }

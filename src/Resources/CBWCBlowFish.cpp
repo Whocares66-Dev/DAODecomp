@@ -3,13 +3,28 @@
 #include <intrin.h>
 
 // The byte conversion preserves ECX for the out-of-line round function.
-static __declspec(noinline) unsigned char __stdcall FUN_004E2060(unsigned int word)
+__declspec(noinline) unsigned char CBWCBlowFish::FUN_004E2060(unsigned int word)
 {
     return static_cast<unsigned char>(word);
 }
 
+// FUNCTION: 0x004EF0B0
+__declspec(noinline) CBWCBlowFish::State::State(Block initial)
+    : first(0, 0), second(0, 0)
+{
+    memset(pArray, 0, sizeof(pArray));
+    memset(sBox, 0, sizeof(sBox));
+    first = initial;
+    second = initial;
+}
+
+// FUNCTION: 0x004EF110
+CBWCBlowFish::CBWCBlowFish() : state(Block(0, 0))
+{
+}
+
 // FUNCTION: 0x004EF140
-int CBWCBlowFish::InitTables()
+__declspec(noinline) int CBWCBlowFish::InitTables()
 {
     const unsigned int initialP[18] = {
         0x243F6A88u, 0x85A308D3u, 0x13198A2Eu, 0x03707344u, 0xA4093822u, 0x299F31D0u,
@@ -229,22 +244,32 @@ int CBWCBlowFish::GetState(void* dest)
 }
 
 // FUNCTION: 0x004F1E60
-void CBWCBlowFish::LoadBlock(unsigned char* src, void* block)
+__declspec(noinline) void CBWCBlowFish::LoadBlock(unsigned char* src, Block* block)
 {
     char cVar2;
-    unsigned int* w = (unsigned int*)block;
-    *w = 0;
+    block->a = 0;
     cVar2 = 4;
     do {
         cVar2 = cVar2 + -1;
-        *w = *src++ | (*w << 8);
+        block->a = *src++ | (block->a << 8);
     } while (cVar2 != 0);
-    w[1] = 0;
+    block->b = 0;
     cVar2 = 4;
     do {
         cVar2 = cVar2 + -1;
-        w[1] = *src++ | (w[1] << 8);
+        block->b = *src++ | (block->b << 8);
     } while (cVar2 != 0);
+}
+
+// FUNCTION: 0x004F1EB0
+int CBWCBlowFish::GetEncryptedSize(unsigned int size, unsigned int* out)
+{
+    if ((size & 7) != 0) {
+        *out = (size & 0xfffffff8) + 8;
+        return 1;
+    }
+    *out = size;
+    return 1;
 }
 
 // FUNCTION: 0x004F1EE0
@@ -258,6 +283,7 @@ int CBWCBlowFish::GetDecryptedSize(unsigned int size, unsigned int* out)
 }
 
 // Both block routines keep this in ECX across the calls to F.
+// FUNCTION: 0x004F1F00
 __declspec(noinline) unsigned int CBWCBlowFish::F(unsigned int word)
 {
     unsigned int value;
@@ -273,11 +299,10 @@ __declspec(noinline) unsigned int CBWCBlowFish::F(unsigned int word)
 }
 
 // FUNCTION: 0x004F1F60
-void CBWCBlowFish::EncryptBlock(void* block)
+__declspec(noinline) void CBWCBlowFish::EncryptBlock(Block* block)
 {
-    unsigned int* b = (unsigned int*)block;
-    unsigned int left = state.pArray[0] ^ b[0];
-    unsigned int right = F(left) ^ state.pArray[1] ^ b[1];
+    unsigned int left = state.pArray[0] ^ block->a;
+    unsigned int right = F(left) ^ state.pArray[1] ^ block->b;
     left ^= F(right) ^ state.pArray[2];
     right ^= F(left) ^ state.pArray[3];
     left ^= F(right) ^ state.pArray[4];
@@ -293,16 +318,15 @@ void CBWCBlowFish::EncryptBlock(void* block)
     left ^= F(right) ^ state.pArray[14];
     right ^= F(left) ^ state.pArray[15];
     left ^= F(right) ^ state.pArray[16];
-    b[0] = state.pArray[17] ^ right;
-    b[1] = left;
+    block->a = state.pArray[17] ^ right;
+    block->b = left;
 }
 
 // FUNCTION: 0x004F2030
-unsigned int CBWCBlowFish::DecryptBlock(void* block)
+__declspec(noinline) unsigned int CBWCBlowFish::DecryptBlock(Block* block)
 {
-    unsigned int* b = (unsigned int*)block;
-    unsigned int L = state.pArray[17] ^ b[0];
-    unsigned int R = F(L) ^ state.pArray[16] ^ b[1];
+    unsigned int L = state.pArray[17] ^ block->a;
+    unsigned int R = F(L) ^ state.pArray[16] ^ block->b;
     L ^= F(R) ^ state.pArray[15];
     R ^= F(L) ^ state.pArray[14];
     L ^= F(R) ^ state.pArray[13];
@@ -320,7 +344,183 @@ unsigned int CBWCBlowFish::DecryptBlock(void* block)
     L ^= F(R) ^ state.pArray[1];
     _ReadWriteBarrier();
     unsigned int t = state.pArray[0];
-    b[1] = L;
-    b[0] = t ^ R;
+    block->b = L;
+    block->a = t ^ R;
     return t ^ R;
+}
+
+// FUNCTION: 0x004F2100
+__declspec(noinline) void CBWCBlowFish::StoreBlock(Block* block, unsigned char* end)
+{
+    unsigned int word = block->b;
+    int count = 4;
+    do {
+        --count;
+        --end;
+        *end = FUN_004E2060(word);
+        word >>= 8;
+    } while (count != 0);
+    word = block->a;
+    count = 4;
+    do {
+        --count;
+        --end;
+        *end = FUN_004E2060(word);
+        word >>= 8;
+    } while (count != 0);
+}
+
+// FUNCTION: 0x004F2150
+int CBWCBlowFish::Encrypt(void* src, unsigned int length, void* dest, unsigned int* outLength, unsigned char* status)
+{
+    if ((length & 7) == 0) {
+        unsigned int n;
+        __declspec(align(8)) Block block(0, 0);
+        *outLength = 0;
+        if (length >= 8) {
+            n = length >> 3;
+            do {
+                LoadBlock((unsigned char*)src, &block);
+                EncryptBlock(&block);
+                dest = (char*)dest + 8;
+                StoreBlock(&block, (unsigned char*)dest);
+                *outLength = *outLength + 8;
+                src = (char*)src + 8;
+                n = n - 1;
+            } while (n != 0);
+        }
+        return 1;
+    }
+    *status = 3;
+    return 0;
+}
+
+// FUNCTION: 0x004F21F0
+int CBWCBlowFish::EncryptInPlace(void* data, unsigned int length, unsigned int* doneLength, unsigned char* status)
+{
+    unsigned int count;
+    if ((length & 7) == 0) {
+        __declspec(align(8)) Block block(0, 0);
+        *doneLength = 0;
+        if (length >= 8) {
+            count = length >> 3;
+            do {
+                LoadBlock((unsigned char*)data, &block);
+                EncryptBlock(&block);
+                data = (unsigned char*)data + 8;
+                StoreBlock(&block, (unsigned char*)data);
+                *doneLength += 8;
+                count = count - 1;
+            } while (count != 0);
+        }
+        return 1;
+    }
+    *status = 3;
+    return 0;
+}
+
+// FUNCTION: 0x004F2280
+int CBWCBlowFish::Decrypt(void* src, unsigned int length, void* dest, unsigned int* outLength, unsigned char* status)
+{
+    if ((length & 7) == 0) {
+        unsigned int n;
+        __declspec(align(8)) Block block(0, 0);
+        *outLength = 0;
+        if (length >= 8) {
+            n = length >> 3;
+            do {
+                LoadBlock((unsigned char*)src, &block);
+                DecryptBlock(&block);
+                dest = (char*)dest + 8;
+                StoreBlock(&block, (unsigned char*)dest);
+                *outLength = *outLength + 8;
+                src = (char*)src + 8;
+                n = n - 1;
+            } while (n != 0);
+        }
+        return 1;
+    }
+    *status = 3;
+    return 0;
+}
+
+// FUNCTION: 0x004F2320
+int CBWCBlowFish::DecryptInPlace(void* data, unsigned int length, unsigned int* doneLength, unsigned char* status)
+{
+    unsigned int count;
+    if ((length & 7) == 0) {
+        __declspec(align(8)) Block block(0, 0);
+        *doneLength = 0;
+        if (length >= 8) {
+            count = length >> 3;
+            do {
+                LoadBlock((unsigned char*)data, &block);
+                DecryptBlock(&block);
+                data = (unsigned char*)data + 8;
+                StoreBlock(&block, (unsigned char*)data);
+                *doneLength += 8;
+                count = count - 1;
+            } while (count != 0);
+        }
+        return 1;
+    }
+    *status = 3;
+    return 0;
+}
+
+__forceinline void CBWCBlowFish::ExpandKey()
+{
+    Block blk(0, 0);
+    unsigned int k = 0;
+    do {
+        EncryptBlock(&blk);
+        state.pArray[k++] = blk.a;
+        state.pArray[k++] = blk.b;
+    } while (k < 0x12);
+    unsigned int j = 0;
+    do {
+        k = 0;
+        do {
+            EncryptBlock(&blk);
+            state.sBox[j][k++] = blk.a;
+            state.sBox[j][k++] = blk.b;
+        } while (k < 0x100);
+        ++j;
+    } while (j < 4);
+}
+
+// FUNCTION: 0x004F23B0
+int CBWCBlowFish::SetKey(void* key, unsigned int keyLength, unsigned char* status)
+{
+    unsigned char* st = status;
+    unsigned int len = keyLength;
+    unsigned char buf[0x38];
+    if (len - 1 <= 0x37) {
+        InitTables();
+        memset(buf, 0, 0x38);
+        memcpy(buf, key, len);
+        unsigned char* src = buf;
+        unsigned int idx = 0;
+        unsigned int r = 0;
+        do {
+            unsigned int w = 0;
+            int i = 4;
+            do {
+                ++idx;
+                --i;
+                w = (w << 8) | *src;
+                ++src;
+                if (idx == len) {
+                    idx = 0;
+                    src = buf;
+                }
+            } while (i != 0);
+            state.pArray[r] ^= w;
+            ++r;
+        } while (r < 0x12);
+        ExpandKey();
+        return true;
+    }
+    *st = 2;
+    return false;
 }

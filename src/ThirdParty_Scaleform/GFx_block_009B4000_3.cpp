@@ -71,14 +71,6 @@ static __forceinline void Swap(GASValue*& a, GASValue*& b) {
 
 // Sorts the array by the supplied fields, using insertion sort for small partitions.
 
-// From src/ThirdParty_Scaleform/0x009B4280_FUN_009B4280.cpp
-// FUNCTION: 0x009B4280
-void GASStringObject::vfunction2(Control* value, Source* source) {
- source->FUN_00983980(&value, value, -1);
- owner.FUN_009807E0(value->text);
-Control* current=value; int* p=&current->refs; --current->refs; if (*p == 0) current->FUN_009802B0();
-}
-
 // From src/ThirdParty_Scaleform/0x009B69D0_FUN_009B69D0.cpp
 // FUNCTION: 0x009B69D0
 void __fastcall FUN_009B69D0(ArrayStorage* self, void*, int index, int count) {

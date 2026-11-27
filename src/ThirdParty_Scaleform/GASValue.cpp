@@ -436,6 +436,31 @@ GASString GASValue::ToString(GASEnvironment* envArg, int recisionArg) const
     return ToStringImpl(envArg, recisionArg, 0);
 }
 
+// FUNCTION: 0x009839A0
+GASString GASValue::ToDebugString(GASEnvironment* envArg) const
+{
+    return ToStringImpl(envArg, -1, 1);
+}
+
+// FUNCTION: 0x009839C0
+GASString GASValue::ToStringVersioned(GASEnvironment* envArg, UInt versionArg) const
+{
+    if (GetType() == UNDEFINED)
+    {
+
+        if (versionArg > 0 && versionArg <= 6)
+        {
+            return envArg->GetBuiltin(GASBuiltin_empty_);
+        }
+        else
+        {
+            return envArg->GetBuiltin(GASBuiltin_undefined);
+        }
+    }
+
+    return ToStringImpl(envArg, -1, 0);
+}
+
 // FUNCTION: 0x00983A20
 GASNumber GASValue::ToNumber(GASEnvironment* environment) const
 {
@@ -518,4 +543,223 @@ GASNumber GASValue::ToNumber(GASEnvironment* environment) const
     {
         return GFX_ASNUMBER_ZERO;
     }
+}
+
+// FUNCTION: 0x00984200
+void GASValue::SetAsObject(GASObject* objArg)
+{
+    if (objArg && objArg->IsFunction())
+    {
+        SetAsFunction(objArg->ToFunction());
+    }
+    else if (T.Type != OBJECT || V.pObjectValue != objArg)
+    {
+        DropRefs();
+        T.Type = OBJECT;
+        V.pObjectValue = objArg;
+        if (V.pObjectValue)
+        V.pObjectValue->AddRef();
+    }
+}
+
+// FUNCTION: 0x00984280
+void GASValue::SetAsObjectInterface(GASObjectInterface* objArg)
+{
+
+    if (objArg->IsASCharacter())
+    SetAsCharacter((GFxASCharacter*) objArg);
+    else
+    SetAsObject((GASObject*) objArg);
+}
+
+// FUNCTION: 0x009842C0
+void GASValue::Add(GASEnvironment* envArg, const GASValue& vArg)
+{
+    GASValue v1Var, v2Var;
+
+    v1Var = ToPrimitive (envArg);
+    v2Var = vArg.ToPrimitive (envArg);
+
+    if(v1Var.T.Type == STRING || v2Var.T.Type == STRING)
+    {
+        UInt versionVar = envArg->GetVersion();
+
+        v1Var.ConvertToStringVersioned(envArg, versionVar);
+        v1Var.StringConcat(envArg, v2Var.ToStringVersioned(envArg, versionVar));
+        SetString(v1Var.ToString(envArg));
+    }
+    else
+    {
+        SetNumber(v1Var.ToNumber(envArg) + v2Var.ToNumber(envArg));
+    }
+}
+
+// FUNCTION: 0x00984420
+bool GASValue::IsEqual (GASEnvironment* envArg, const GASValue& vArg) const
+{
+    bool thisNullTypeVar = (T.Type == UNDEFINED) || (T.Type == NULLTYPE);
+    bool vNullTypeVar = (vArg.GetType() == UNDEFINED) || (vArg.GetType() == NULLTYPE);
+
+    if (thisNullTypeVar || vNullTypeVar)
+    {
+        return thisNullTypeVar == vNullTypeVar;
+    }
+
+    switch(T.Type)
+    {
+        case STRING:
+        if (vArg.IsNumber())
+
+        return GASValue(ToNumber(envArg)).IsEqual(envArg, vArg);
+        else if (vArg.T.Type == BOOLEAN)
+
+        return IsEqual(envArg, GASValue(vArg.ToNumber(envArg)));
+        else if (vArg.IsFunction() || vArg.IsObject())
+        {
+
+            GASValue rimValVar = vArg.ToPrimitive(envArg);
+            if (rimValVar.IsPrimitive())
+            return IsEqual(envArg, rimValVar);
+            else
+            return false;
+        }
+        return GASString(V.pStringNode) == vArg.ToString(envArg);
+
+        case NUMBER:
+        {
+            GASNumber pvVar;
+            if (vArg.T.Type == BOOLEAN)
+
+            pvVar = vArg.ToNumber(envArg);
+            else if (vArg.IsFunction() || vArg.IsObject())
+            {
+
+                GASValue rimValVar = vArg.ToPrimitive(envArg);
+                if (rimValVar.IsPrimitive())
+                return IsEqual(envArg, rimValVar);
+                else
+                return false;
+            }
+            else
+            pvVar = vArg.ToNumber(envArg);
+
+            if (GASNumberUtil::IsNaN(NV.NumberValue) && GASNumberUtil::IsNaN(pvVar))
+            return true;
+            else if (GASNumberUtil::IsNaN(NV.NumberValue) || GASNumberUtil::IsNaN(pvVar))
+            return false;
+            return NV.NumberValue == pvVar;
+        }
+        case INTEGER:
+        {
+            if (vArg.T.Type == NUMBER)
+            {
+
+                GASValue dvVar;
+                dvVar.SetNumber((GASNumber)NV.Int32Value);
+                return dvVar.IsEqual(envArg, vArg);
+            }
+            SInt32 pvVar;
+            if (vArg.T.Type == BOOLEAN)
+
+            pvVar = vArg.ToInt32(envArg);
+            else if (vArg.IsFunction() || vArg.IsObject())
+            {
+
+                GASValue rimValVar = vArg.ToPrimitive(envArg);
+                if (rimValVar.IsPrimitive())
+                return IsEqual(envArg, rimValVar);
+                else
+                return false;
+            }
+            else
+            pvVar = vArg.ToInt32(envArg);
+
+            return NV.Int32Value == pvVar;
+        }
+        case BOOLEAN:
+
+        return GASValue(ToNumber(envArg)).IsEqual(envArg, vArg);
+
+        case OBJECT:
+        case FUNCTION:
+        if (vArg.IsNumber() || vArg.T.Type == STRING || vArg.T.Type == BOOLEAN)
+        {
+
+            GASValue rimValVar = ToPrimitive(envArg);
+            if (rimValVar.IsPrimitive())
+            return rimValVar.IsEqual(envArg, vArg);
+            else
+            return false;
+        }
+        if (T.Type == OBJECT && vArg.T.Type == OBJECT)
+        return V.pObjectValue == vArg.V.pObjectValue;
+        else if (T.Type == FUNCTION && vArg.T.Type == FUNCTION)
+        return V.FunctionValue == vArg.V.FunctionValue;
+        return false;
+
+        case CHARACTER:
+        if (vArg.T.Type != CHARACTER)
+        return false;
+        if (!V.pCharHandle || !vArg.V.pCharHandle)
+        return V.pCharHandle == vArg.V.pCharHandle;
+        return GetCharacterNamePath(envArg) == vArg.GetCharacterNamePath(envArg);
+
+        default:
+        break;
+    }
+
+    return T.Type == vArg.T.Type;
+}
+
+// FUNCTION: 0x00984930
+GASValue GASValue::Compare (GASEnvironment* envArg, const GASValue& vArg, int actionArg) const
+{
+    if (actionArg == 0)
+    return GASValue(IsEqual(envArg, vArg));
+
+    GASValue v1Var = ToPrimitive(envArg);
+    GASValue v2Var = vArg.ToPrimitive(envArg);
+    bool resultVar = false;
+    if (v1Var.IsString() && v2Var.IsString())
+    {
+
+        if (actionArg < 0)
+        return (v1Var.ToString(envArg) < v2Var.ToString(envArg));
+        else
+        return (v1Var.ToString(envArg) > v2Var.ToString(envArg));
+    }
+    if (envArg->GetVersion() > 6 && (v1Var.IsUndefined() || v2Var.IsUndefined()))
+    return GASValue();
+
+    GASNumber val1Var, val2Var;
+    if (actionArg < 0)
+    {
+        val1Var = v1Var.ToNumber(envArg);
+        val2Var = v2Var.ToNumber(envArg);
+    }
+    else
+    {
+        val2Var = v1Var.ToNumber(envArg);
+        val1Var = v2Var.ToNumber(envArg);
+    }
+
+    if (GASNumberUtil::IsNaN(val1Var) || GASNumberUtil::IsNaN(val2Var))
+    return GASValue();
+    if (val1Var == val2Var)
+    resultVar = false;
+    else if (GASNumberUtil::IsNEGATIVE_ZERO(val1Var) && GASNumberUtil::IsPOSITIVE_ZERO(val2Var))
+    resultVar = false;
+    else if (GASNumberUtil::IsNEGATIVE_ZERO(val2Var) && GASNumberUtil::IsPOSITIVE_ZERO(val1Var))
+    resultVar = false;
+    else if (GASNumberUtil::IsPOSITIVE_INFINITY(val1Var))
+    resultVar = false;
+    else if (GASNumberUtil::IsPOSITIVE_INFINITY(val2Var))
+    resultVar = true;
+    else if (GASNumberUtil::IsNEGATIVE_INFINITY(val2Var))
+    resultVar = false;
+    else if (GASNumberUtil::IsNEGATIVE_INFINITY(val1Var))
+    resultVar = true;
+    else
+    resultVar = (val1Var < val2Var);
+    return GASValue(resultVar);
 }

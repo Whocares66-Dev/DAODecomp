@@ -177,45 +177,6 @@ void FUN_00964E30_this::FUN_00964E30(float value) {
     *(void**)((char*)result + 0xc) = (char*)result + 4;
 }
 
-// From src/ThirdParty_Scaleform/0x00964F00_FUN_00964F00.cpp
-// FUNCTION: 0x00964F00
-void GFxSprite::vfunction22()
-{
-    Target* t = target;
-    if (t) {
-        unsigned char f = flags;
-        if (!(f & 0x10) || !(f & 0x20)) {
-            if (f & 4)
-                lookup->FUN_0094E080(0);
-            else
-                t->v21();
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00965490_FUN_00965490.cpp
-// FUNCTION: 0x00965490
-void Context::FUN_00965490(void* value)
-{
-    if (FUN_00965460()) {
-        FUN_009665D0(0);
-    }
-    unk1B8 = value;
-    if (value) {
-        flags |= 0x8000;
-    } else {
-        flags &= 0x7fff;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00965B00_FUN_00965B00.cpp
-// FUNCTION: 0x00965B00
-void __fastcall FUN_00965B00(FUN_00965B00_State* p)
-{
-    p->unk39 = 0;
-    p->unk38 = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00965C20_FUN_00965C20.cpp
 // FUNCTION: 0x00965C20
 void FUN_00965C20(ScaleformArgs* args) {
@@ -226,57 +187,6 @@ void FUN_00965C20(ScaleformArgs* args) {
         target->FUN_00983360();
         target->unk0 = 0;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00965D30_FUN_00965D30.cpp
-// FUNCTION: 0x00965D30
-int __fastcall FUN_00965D30(ObjectLayout* self) {
-    EntryLayout* entry = self->unk1AC;
-    if (entry && !entry->unk18)
-        return entry->unk10;
-    return self->unk98->vtable[9](self->unk98);
-}
-
-// From src/ThirdParty_Scaleform/0x00965DE0_FUN_00965DE0.cpp
-// FUNCTION: 0x00965DE0
-void FUN_00965DE0_Context::FUN_00965DE0(int index) {
- if (!flags[index]) {
-  hooks->begin(this);
-  Collection list = {0, 0};
-  if (provider->get(&list, index) && list.count > 0) {
-   for (unsigned i = 0; i < list.count; ++i) list.items[i]->invoke(this);
-   flags[index] = 1;
-  }
-  hooks->end(this, 0);
- }
-}
-
-// From src/ThirdParty_Scaleform/0x00965F90_FUN_00965F90.cpp
-// FUNCTION: 0x00965F90
-Item* Holder::FUN_00965F90(int* index, int a, int b)
-{
-    int i = *index - 1;
-    if (i < 0) goto missing;
-outer: {
-        ItemList list;
-        source->GetItems(&list, i);
-        int j = list.count - 1;
-        if (j >= 0) {
-            do {
-                Item* it = list.data[j];
-                Pair tmp;
-                Pair* p = it->GetPair(&tmp);
-                if (p->b == b && p->a == a) {
-                    *index = i;
-                    return it;
-                }
-            } while (--j >= 0);
-        }
-        if (--i >= 0) goto outer;
-    }
-missing:
-    *index = i;
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x00966150_FUN_00966150.cpp
@@ -302,14 +212,4 @@ void* Data::FUN_00966170(const void* source) {
     retain(src->unk4c);
     self->unk4c = src->unk4c;
     return self;
-}
-
-// From src/ThirdParty_Scaleform/0x00966570_FUN_00966570.cpp
-// FUNCTION: 0x00966570
-unsigned char __fastcall FUN_00966570(char* obj, int, int a, int b, int c, int d) {
-    void* p;
-    if (obj) { (**(FirstCallback**)(obj + 8))(obj); p = obj + 0x6c; } else { p = 0; }
-    unsigned char result = FUN_0093DC70(a, b, p, obj + 0xc4, c, d);
-    if (obj) (*(SecondCallback**)(obj + 8))[1](obj, 0);
-    return result;
 }

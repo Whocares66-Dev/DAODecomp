@@ -118,18 +118,6 @@ struct GASArrayObject {
 
 // Sorts the stored values using a copy of the supplied comparator when nonempty.
 
-// From src/ThirdParty_Scaleform/0x009B56C0_FUN_009B56C0.cpp
-// FUNCTION: 0x009B56C0
-GASStringObject::GASStringObject(int value) : GASObject(0)
-{
-    vftable0 = (int)&GASStringObject::vftable;
-    vftable10 = (int)&GASStringObject::vftable_at_10;
-    GASInput* input = (GASInput*)value;
-    unk30 = input->field78->value;
-    ++unk30[3];
-    FUN_009B4C10(value);
-}
-
 // From src/ThirdParty_Scaleform/0x009B6690_FUN_009B6690.cpp
 // FUNCTION: 0x009B6690
 void Data::FUN_009B6690(unsigned requested)

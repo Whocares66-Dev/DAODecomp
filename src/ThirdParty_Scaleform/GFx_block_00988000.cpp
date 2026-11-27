@@ -256,24 +256,6 @@ void IndexRange::FUN_009886C0(int value, int amount) {
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00988750_FUN_00988750.cpp
-// FUNCTION: 0x00988750
-unsigned int Parser::FUN_00988750() {
- if(state==1) return 1;
- if(!(state & 0x8000)) skip();
- if(state==1) return 1;
- scan: unsigned int result=0;
- while(!cursor.AtEnd() && result==0) {
- switch(cursor.ch) {
- case 0: result=1; break;
- case '<': cursor.step(); if(cursor.ch=='!') FUN_00986FA0(); else if(cursor.ch=='/') {cursor.Advance(); result=4;} else result=2; break;
- case '/': if(state==9 || state==6) { cursor.step(); if(cursor.ch!='>') result=1; else {cursor.step(); result=0x8005;} } else result=3; break;
- default: result=3; break;
- }
- }
- if(result==0) state=0x8000; else state=result; return state;
-}
-
 // From src/ThirdParty_Scaleform/0x00989720_FUN_00989720.cpp
 // FUNCTION: 0x00989720
 void ElemArray::FUN_00989720(int index)

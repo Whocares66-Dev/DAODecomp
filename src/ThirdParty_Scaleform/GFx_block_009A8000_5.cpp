@@ -91,10 +91,3 @@ void __stdcall FUN_009A9650(GTL::garray<GFxTextStyle*>& styles, const GTL::garra
     for (UPInt j = 0; j < styles.size(); ++j)
         styles[j]->mTextFormat.SetColor32(color);
 }
-
-// From src/ThirdParty_Scaleform/0x009ABC50_FUN_009ABC50.cpp
-// FUNCTION: 0x009ABC50
-GFxTextStyleManager::~GFxTextStyleManager()
-{
-    ClearStyles();
-}

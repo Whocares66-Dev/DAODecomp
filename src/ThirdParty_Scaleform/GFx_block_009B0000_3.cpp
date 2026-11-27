@@ -90,20 +90,6 @@ public:
 };
 #pragma pack(pop)
 
-// From src/ThirdParty_Scaleform/0x009B2970_FUN_009B2970.cpp
-// FUNCTION: 0x009B2970
-void Obj::FUN_009B2970()
-{
-    if (unk10)
-        unk10->FUN_00974D90(unkC);
-    flag0 = 1;
-    FUN_009B27E0(0, count);
-    if (unkC4)
-        unkC4->vt->f1(unkC4, 0);
-    FUN_009CEB60((Data*)((char*)this + 0x98));
-    Clear();
-}
-
 // From src/ThirdParty_Scaleform/0x009B2D20_FUN_009B2D20.cpp
 // FUNCTION: 0x009B2D20
 __declspec(nothrow) void FUN_009B2D20(State* s) {
@@ -127,14 +113,6 @@ void FUN_009B2FA0_Class::FUN_009B2FA0(Source* source) {
     source->value->FUN_00939640(&ref, 4);
     target.f3c(&source->value, ref);
     if (ref) ref->vt->release(ref, 0);
-}
-
-// From src/ThirdParty_Scaleform/0x009B3200_FUN_009B3200.cpp
-// FUNCTION: 0x009B3200
-void GASNumberObject::vfunction2(int unused)
-{
-    void* value = (char*)this + 0x28;
-    ((GASObject*)((char*)this - 0x10))->FUN_009B2FF0(value, 10);
 }
 
 // From src/ThirdParty_Scaleform/0x009B3B70_FUN_009B3B70.cpp

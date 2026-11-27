@@ -2,22 +2,14 @@
 #include <intrin.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
-#include "Math/Vector4f.h"
+#include "Math/Vector3.h"
 #include "Pathfinding/MapAbstraction.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern float DAT_00C4C0D0;
 
-struct ECMemory {
-};
-
-void operator delete(void* p);
-
-namespace Pathfinding {
-bool __stdcall FindSubsetShift(unsigned int count, int rows, int columns, int* outShift);
-}
-
+float Pathfinding::Grid::s_defaultCellSize = 0.75f;
 
 // From src/AI/0x00A455A0_Pathfinding_Grid_CanStepOnto.cpp
 // FUNCTION: 0x00A455A0
@@ -27,8 +19,45 @@ bool Pathfinding::Grid::CanStepOnto(unsigned row, unsigned column)
     return kind < 8;
 }
 
+// FUNCTION: 0x00A48F00
+Pathfinding::Grid::Grid()
+{
+    Math::Vector4f tmp;
+    *(volatile float*)&tmp.w = 0.0f;
+    float zero = tmp.w;
+    originX = zero;
+    originY = zero;
+    baseZ = zero;
+    this->normal.x = zero;
+    this->normal.y = zero;
+    this->normal.z = zero;
+    volatile int* __restrict pc = &columns;
+    *pc = 0;
+    this->cellSize = s_defaultCellSize;
+    this->rows = 0;
+    this->clearance = 1.0f;
+    this->cells = 0;
+    this->heights = 0;
+    this->cellPadding = 0.25f;
+    this->soundData = 0;
+    this->lightSubsets8 = 0;
+    this->lightSubsets16 = 0;
+    this->abstraction = 0;
+    this->ownsArrays = false;
+    this->unk59 = true;
+}
+
+// FUNCTION: 0x00A48F70
+void Pathfinding::Grid::SetNormal(Math::Vector4f* normal)
+{
+    *(__m128*)&this->normal = *(__m128*)normal;
+    Math::Vector4f tmp;
+    *(__m128*)&this->normal = *(__m128*)Vector3::Normalized(
+        reinterpret_cast<Vector3*>(&tmp), reinterpret_cast<const Vector3*>(&this->normal));
+}
+
 // FUNCTION: 0x00A48FB0
-bool __stdcall Pathfinding::FindSubsetShift(unsigned int count, int rows, int columns, int* outShift)
+bool Pathfinding::Grid::FindSubsetShift(unsigned int count, int rows, int columns, int* outShift)
 {
     if (rows != -1 && columns != -1) {
         int product = rows * columns;
@@ -239,6 +268,48 @@ int Pathfinding::Grid::ColumnOfPoint(float* point)
     return col < 0 ? 0 : col;
 }
 
+// FUNCTION: 0x00A49470
+void Pathfinding::Grid::SetArrays(unsigned char* cells, short* heights, unsigned char* soundData,
+                                  unsigned char* lightSubsets8, unsigned short* lightSubsets16,
+                                  unsigned int lightCount)
+{
+    if (ownsArrays == true) {
+        ownsArrays = false;
+        if (this->soundData != 0) {
+            ::operator delete(this->soundData);
+            this->soundData = 0;
+        }
+        if (this->lightSubsets8 != 0) {
+            ::operator delete(this->lightSubsets8);
+            this->lightSubsets8 = 0;
+        }
+        if (this->lightSubsets16 != 0) {
+            ::operator delete(this->lightSubsets16);
+            this->lightSubsets16 = 0;
+        }
+        if (this->heights != 0) {
+            ::operator delete(this->heights);
+            this->heights = 0;
+        }
+        if (this->cells != 0) {
+            ::operator delete(this->cells);
+            this->cells = 0;
+        }
+    }
+    this->cells = cells;
+    this->heights = heights;
+    this->soundData = soundData;
+    this->lightSubsets8 = lightSubsets8;
+    this->lightSubsets16 = lightSubsets16;
+    if (!this->FindSubsetShift(lightCount, rows, columns, &lightSubsetShift)) {
+        this->lightSubsets8 = 0;
+        this->lightSubsets16 = 0;
+        return;
+    }
+    lightSubsetRows = rows >> lightSubsetShift;
+    lightSubsetColumns = columns >> lightSubsetShift;
+}
+
 // From src/AI/0x00A49550_Pathfinding_Grid_SetCellKind.cpp
 // FUNCTION: 0x00A49550
 void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
@@ -345,6 +416,26 @@ Pathfinding::Grid::~Grid()
         ::operator delete(p);
         abstraction = 0;
     }
+}
+
+// FUNCTION: 0x00A49B70
+float* Pathfinding::Grid::CellPosition(float* out, int row, int column, bool useTrace, CCArea* area)
+{
+    // The original aligns the stack for the local vector.
+    Math::Vector4f tmp;
+    out[0] = originX;
+    out[1] = originY;
+    out[2] = baseZ;
+    if (row < rows && column < columns && row >= 0 && column >= 0) {
+        out[0] = (float)column * cellSize + cellPadding + out[0];
+        out[1] = (float)row * cellSize + cellPadding + out[1];
+        if (!useTrace) {
+            out[2] = CellHeight(row, column);
+            return out;
+        }
+        TraceGround(out, area, 0);
+    }
+    return out;
 }
 
 // From src/AI/0x00A49BF0_Pathfinding_Grid_CanStepCoarse.cpp

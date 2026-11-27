@@ -66,31 +66,6 @@ struct ScaleformWrapper {
     int FUN_00990D40();
 };
 
-// From src/ThirdParty_Scaleform/0x00990840_FUN_00990840.cpp
-// FUNCTION: 0x00990840
-void Unnamed::FUN_00990840(float value) {
-    if (value < 256.0f) {
-        unsigned int scaled = (unsigned int)(value * 16.0);
-        if (scaled & 15) {
-            unk6 |= 16;
-            unk4 = (unk4 & 0xf000) | ((unsigned short)scaled & 0xfff);
-            return;
-        }
-    }
-    unk6 &= ~16;
-    unk4 = (unk4 & 0xf000) | ((unsigned short)(int)value & 0xfff);
-}
-
-// From src/ThirdParty_Scaleform/0x009908E0_FUN_009908E0.cpp
-// FUNCTION: 0x009908E0
-void ScaleformObject::FUN_009908E0(float value)
-{
-    if ((unsigned char)(flags >> 31) & 1)
-        unk1A = (unsigned short)value;
-    else
-        unk26 = (unsigned short)value;
-}
-
 // From src/ThirdParty_Scaleform/0x00990990_FUN_00990990.cpp
 // FUNCTION: 0x00990990
 void __fastcall FUN_00990990(void* self, void*, unsigned value) {
@@ -110,12 +85,6 @@ int __fastcall FUN_009909F0(unsigned char* param_1)
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x00990B20_FUN_00990B20.cpp
-// FUNCTION: 0x00990B20
-void FUN_00990B20::Update(int, int, int, int) {
-    if (ptr) *(unsigned char*)((char*)ptr + 0x18) = 1;
-}
-
 // From src/ThirdParty_Scaleform/0x00990BD0_FUN_00990BD0.cpp
 // FUNCTION: 0x00990BD0
 int FUN_00990BD0(float x) { return (int)x; }
@@ -131,20 +100,6 @@ int FUN_00990BE0(float value)
 // From src/ThirdParty_Scaleform/0x00990C10_FUN_00990C10.cpp
 // FUNCTION: 0x00990C10
 int FUN_00990C10(int value) { return value * 20; }
-
-// From src/ThirdParty_Scaleform/0x00990C20_FUN_00990C20.cpp
-// FUNCTION: 0x00990C20
-float __fastcall FUN_00990C20(int* p) {
-    unsigned char flag = ((unsigned)*p >> 31) & 1;
-    volatile int a = flag ? *(unsigned short*)((char*)p + 0x16) : p[6];
-
-    if (flag) {
-        volatile float b = (float)*(unsigned short*)((char*)p + 0x1a);
-        return (float)(int&)a - b;
-    }
-    volatile float b = (float)*(unsigned short*)((char*)p + 0x26);
-    return (float)(int&)a - b;
-}
 
 // From src/ThirdParty_Scaleform/0x00990CD0_FUN_00990CD0.cpp
 // FUNCTION: 0x00990CD0

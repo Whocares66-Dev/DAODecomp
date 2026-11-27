@@ -99,14 +99,6 @@ void GArrayData::FUN_0095D220(unsigned n) {
  }
 }
 
-// From src/ThirdParty_Scaleform/0x0095DC60_FUN_0095DC60.cpp
-// FUNCTION: 0x0095DC60
-GRectF* GFxMorphCharacterDef::GetBounds(GRectF* r)
-{
-    GetBoundsInto(r);
-    return r;
-}
-
 // From src/ThirdParty_Scaleform/0x0095F370_FUN_0095F370.cpp
 // FUNCTION: 0x0095F370
 void FUN_0095F310_Data::FUN_0095F370(int start) {

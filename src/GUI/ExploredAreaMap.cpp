@@ -2,10 +2,15 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "MinimapRenderOperation.h"
+#include "MinimapRefreshOperation.h"
+#include "dao_vc8_intrin.h"
 #include <string.h>
 
+#pragma intrinsic(_ReadWriteBarrier)
+
 extern Eclipse::IGraphicsInternal* g_graphics;
+
+void* __cdecl GetFullMapScene();
 
 // FUNCTION: 0x007C9580
 void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
@@ -91,18 +96,40 @@ void ExploredAreaMap::CellToWorld(const int* cell, float* outXY)
     outXY[1] = (top - bottom) * y + bottom;
 }
 
+// FUNCTION: 0x007C9890
+ExploredAreaMap::ExploredAreaMap()
+{
+    left = 0.0f;
+    _ReadWriteBarrier();
+    bottom = 0.0f;
+    bits = 0;
+    _ReadWriteBarrier();
+    right = 0.0f;
+    bitsSize = 0;
+    _ReadWriteBarrier();
+    top = 0.0f;
+    width = 0;
+    height = 0;
+    _ReadWriteBarrier();
+    lastCellX = 0;
+    lastCellY = 0;
+    renderOperation = new MinimapRenderOperation;
+    refreshOperation = new MinimapRefreshOperation;
+    g_graphics->AddEndFrameTask(refreshOperation);
+    g_graphics->AddEndFrameTask(renderOperation);
+}
+
 // FUNCTION: 0x007C9940
 ExploredAreaMap::~ExploredAreaMap()
 {
-    // Both operations have IGameRenderOperation at offset zero.
     g_graphics->RemoveEndFrameTask(renderOperation);
-    g_graphics->RemoveEndFrameTask(reinterpret_cast<IGameRenderOperation*>(refreshOperation));
+    g_graphics->RemoveEndFrameTask(refreshOperation);
     if (renderOperation != 0) {
         delete renderOperation;
         renderOperation = 0;
     }
     if (refreshOperation != 0) {
-        delete reinterpret_cast<IGameRenderOperation*>(refreshOperation);
+        delete refreshOperation;
         refreshOperation = 0;
     }
     if (bits != 0) {
@@ -159,6 +186,21 @@ void ExploredAreaMap::MarkPosition(const float* position)
         lastCellY = cell[1];
         lastCellX = cell[0];
         MarkCell(cell);
+    }
+}
+
+// FUNCTION: 0x007C9D70
+void ExploredAreaMap::RequestMaskRepaint()
+{
+    if (s_current == this) {
+        GUI::GUIMap* scene = static_cast<GUI::GUIMap*>(GetFullMapScene());
+        if (scene != 0) {
+            float brush = (float)((s_exploreRadius / (right - left)) * 2.0 * 2.0 * 1.25);
+            refreshOperation->guiMap = scene;
+            refreshOperation->exploredMap = this;
+            refreshOperation->brushScale = brush;
+            refreshOperation->pending = 1;
+        }
     }
 }
 

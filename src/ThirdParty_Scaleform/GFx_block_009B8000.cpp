@@ -58,13 +58,6 @@ struct Args { int unk0; State* unk4; Object* unk8; int unkC[3]; int unk18; };
 void FUN_009A42A0(int, Object*, Object*);
 // Updates the state based on the attached object's type and status.
 
-// From src/ThirdParty_Scaleform/0x009B9170_FUN_009B9170.cpp
-// FUNCTION: 0x009B9170
-const char* GASBooleanObject::vfunction2(int unused)
-{
-    return value ? "true" : "false";
-}
-
 // From src/ThirdParty_Scaleform/0x009B93E0_FUN_009B93E0.cpp
 // FUNCTION: 0x009B93E0
 void Target::FUN_009B93E0(Arg* arg)
@@ -76,10 +69,6 @@ void Target::FUN_009B93E0(Arg* arg)
         n->owner->release(n, 0);
 }
 
-// From src/ThirdParty_Scaleform/0x009B9430_FUN_009B9430.cpp
-// FUNCTION: 0x009B9430
-GASBooleanCtorFunction::GASBooleanCtorFunction(int) : GASCFunctionObject(&DAT_009B92F0) { unk10 = &GASBooleanCtorFunction::vftable_at_10; }
-
 // From src/ThirdParty_Scaleform/0x009B99D0_FUN_009B99D0.cpp
 // FUNCTION: 0x009B99D0
 void FUN_009B99D0(Record** holder)
@@ -90,15 +79,6 @@ void FUN_009B99D0(Record** holder)
     record->value = 0;
     _ReadWriteBarrier();
     record->type = 4;
-}
-
-// From src/ThirdParty_Scaleform/0x009B9CA0_GASSoundProto_GASSoundProto.cpp
-// FUNCTION: 0x009B9CA0
-GASSoundProto::GASSoundProto(int* a, int b, int c)
-    : GASPrototype<GASSoundObject, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASSoundProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASSoundProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B51E20, b);
 }
 
 // From src/ThirdParty_Scaleform/0x009BAD10_FUN_009BAD10.cpp

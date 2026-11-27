@@ -108,63 +108,6 @@ __forceinline void clear(Table** owner, unsigned count) {
 }
 // Releases live records and their table.
 
-// From src/ThirdParty_Scaleform/0x00990E40_FUN_00990E40.cpp
-// FUNCTION: 0x00990E40
-void* Wrapper::FUN_00990E40(void* param) {
-    Wrapped* wrapped = *(Wrapped**)((char*)this + 0x10);
-    wrapped->FUN_00987AF0(param);
-    return param;
-}
-
-// From src/ThirdParty_Scaleform/0x00991180_FUN_00991180.cpp
-// FUNCTION: 0x00991180
-void ScaleformWrapper::FUN_00991180(unsigned count) {
-    if (composition && (unsigned)composition->text.FUN_00985120() > 0) {
-        unsigned pos = paragraph->start + iterator.index;
-        unsigned end = composition->start;
-        if (pos > end)
-            goto advance;
-        unsigned n = pos + count;
-        if (n >= end) {
-            n = end - pos < count ? end - pos : count;
-            unsigned size = (unsigned)composition->text.FUN_00985120();
-            unsigned total = (volatile unsigned&)unk28 - n;
-            _ReadWriteBarrier();
-            total += count;
-            if (total > size) {
-                GFxTextCompositionString* current = composition;
-                _ReadWriteBarrier();
-                unsigned length = (unsigned)current->text.FUN_00985120();
-                n = unk28 - length;
-                _ReadWriteBarrier();
-                GFxTextCompositionString* currentAgain = composition;
-                _ReadWriteBarrier();
-                n += count;
-                unsigned size2 = (unsigned)currentAgain->text.FUN_00985120();
-                unkA8 += size2;
-                unk28 = size2;
-            } else {
-                unkA8 += count - n;
-                unk28 = total;
-            }
-            count = n;
-        }
-    }
-advance:
-    if (count > 0) {
-        iterator.FUN_00987A10(count);
-        unkA8 += count;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00991610_FUN_00991610.cpp
-// FUNCTION: 0x00991610
-int Owner::FUN_00991610(int value) {
-    if (target)
-        return target->FUN_00998C40(value);
-    return value;
-}
-
 // From src/ThirdParty_Scaleform/0x009916E0_FUN_009916E0.cpp
 // FUNCTION: 0x009916E0
 int FUN_009916E0(Array* array, int count, Key* key, FUN_00990A10_Class* comparator) {
@@ -203,22 +146,6 @@ bool ObjectView::FUN_00991C50(unsigned value)
         changed = true;
     }
     return changed;
-}
-
-// From src/ThirdParty_Scaleform/0x00992100_FUN_00992100.cpp
-// FUNCTION: 0x00992100
-volatile void* __fastcall FUN_00992100(volatile int* p)
-{
-    _ReadWriteBarrier(); p[0] = 0; p[1] = 0; *(volatile float*)&p[4] = 0.0;
-    p[2] = 0; p[3] = 0; p[5] = 0; p[6] = 0; p[7] = 0;
-    *(volatile float*)&p[16] = 0.0; *(volatile float*)&p[17] = 0.0;
-    p[9] = 0; *(volatile float*)&p[18] = 0.0;
-    p[10] = 0; _ReadWriteBarrier(); p[11] = 0; p[12] = 0; p[13] = 0; p[14] = 0; p[15] = 0;
-    p[8] = -1; p[19] = 0; p[20] = 0; *(volatile short*)&p[21] = 0;
-    p[22] = 0; p[23] = 0; p[24] = -1; p[25] = 0; p[26] = 0; p[27] = 0; p[28] = 0;
-    *(volatile short*)&p[29] = 0; p[30] = 0; p[31] = 0; p[32] = 0; p[33] = 0; p[34] = 0; p[35] = 0; p[36] = 0; p[37] = 0;
-    *(volatile float*)&p[40] = 1.0; p[38] = 0; p[39] = 0; *(volatile char*)&p[41] = 0; *((volatile char*)&p[41]+1) = 0; p[42] = 0;
-    return p;
 }
 
 // From src/ThirdParty_Scaleform/0x00992280_FUN_00992280.cpp

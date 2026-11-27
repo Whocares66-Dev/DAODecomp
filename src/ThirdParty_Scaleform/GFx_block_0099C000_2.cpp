@@ -24,22 +24,6 @@ static void __declspec(noinline) FUN_0099E1B0(GFxFontSearchPathInfo* pinfo, cons
 
 // Appends a C-string line to font search path info by wrapping it in GFxString.
 
-// From src/ThirdParty_Scaleform/0x0099C290_FUN_0099C290.cpp
-// FUNCTION: 0x0099C290 std::ghash::get_alt
-template bool GTL::ghash_uncached<GASString, GASMember, GASStringHashFunctor>::base_class::get_alt<GASString::NoCaseKey>(const GASString::NoCaseKey&, GASMember*) const;
-
-// From src/ThirdParty_Scaleform/0x0099C470_FUN_0099C470.cpp
-// FUNCTION: 0x0099C470 std::ghash_set::add
-template void WatchpointHashContainer::add<WatchpointHashNode>(const WatchpointHashNode&, size_t);
-
-// From src/ThirdParty_Scaleform/0x0099C9C0_FUN_0099C9C0.cpp
-// FUNCTION: 0x0099C9C0 std::ghash_set::set
-template void GASObject::MemberHash::container::set<GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref&);
-
-// From src/ThirdParty_Scaleform/0x0099CA40_FUN_0099CA40.cpp
-// FUNCTION: 0x0099CA40 std::ghash_set::add
-template void GASObject::WatchpointHash::container::add<GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref&, size_t);
-
 // From src/ThirdParty_Scaleform/0x0099E250_FUN_0099E250.cpp
 // FUNCTION: 0x0099E250
 static void __declspec(noinline) FUN_0099E250(GFxFontSearchPathInfo* pinfo, const char* line) {

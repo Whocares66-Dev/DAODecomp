@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
 #include "gfx/GFxObject.h"
 
 // Emits GASFunctionObject::GetObjectType (returns Object_Function = 0x17, GASObjectInterface slot 2).
@@ -10,3 +11,14 @@ GASObjectInterface::ObjectType ForceEmit_GASFunctionObject_GetObjectType(const G
 #pragma inline_depth()
 
 // FUNCTION: 0x009206A0 GASFunctionObject::GetObjectType
+
+// From src/ThirdParty_Scaleform/0x00980DE0_FUN_00980DE0.cpp
+// FUNCTION: 0x00980DE0
+GASFunctionRef GASFunctionObject::ToFunction()
+{
+    return GASFunctionRef(this);
+}
+
+// From src/ThirdParty_Scaleform/0x009817E0_FUN_009817E0.cpp
+// FUNCTION: 0x009817E0
+GASFunctionObject::GASFunctionObject(GASStringContext* psc) : GASObject((GASStringContext*)0) {}

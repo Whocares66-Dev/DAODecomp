@@ -31,15 +31,6 @@ struct FUN_009C2C90_Class {
 };
 // Passes a source value and its retrieved reference to the target.
 
-// From src/ThirdParty_Scaleform/0x009C0A50_GASMouseProto_GASMouseProto.cpp
-// FUNCTION: 0x009C0A50
-GASMouseProto::GASMouseProto(int* a, int b, int c)
-    : GASPrototype<GASMouse, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASMouseProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASMouseProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B52F74, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009C0BF0_FUN_009C0BF0.cpp
 // FUNCTION: 0x009C0BF0
 const wchar_t* __stdcall FUN_009C0BF0(int ignored) { return DAT_00B51770; }

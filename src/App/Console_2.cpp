@@ -1,35 +1,4 @@
-#include "ECBase/ECString.h"
-#include "Math/VectorUA4f.h"  // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"  // verified class header (tools/adopt.py)
-
-namespace ECBase {
-
-}
-
-namespace Console {
-class Console {
-public:
-    virtual void vfunction0();
-    virtual void vfunction1();
-    virtual void vfunction2();
-    virtual void vfunction3();
-    virtual void vfunction4();
-    virtual void vfunction5();
-    virtual void vfunction6();
-    virtual void vfunction7();
-    virtual void vfunction8();
-    virtual void vfunction9();
-    virtual void vfunction10();
-    virtual void vfunction11();
-    virtual void vfunction12(void* text, int channel, int flag, float seconds);
-    int pad0[(0xEC - 4) / 4];
-    unsigned char unkEC;
-    unsigned char pad1[11];
-    ECBase::ECString unkF8;
-    static float s_lineDuration;
-    void EchoInput();
-};
-}
+#include "Math/VectorUA4f.h"
 
 namespace Math {
 
@@ -68,29 +37,6 @@ struct V4Local {
     int x, y, z, w;
 };
 
-namespace ECBase {
-
-}
-
-namespace Console {
-class TemplateConsoleFunc {
-public:
-    static ECBase::ECString s_result;
-    static void* ExecuteNoArguments();
-};
-}
-
-// From src/App/0x00840B50_Console_Console_EchoInput.cpp
-// FUNCTION: 0x00840B50
-void Console::Console::EchoInput()
-{
-    if (unkEC != 0) {
-        ECBase::ECString line(L">");
-        line = line + unkF8;
-        vfunction12(&line, 0, 0, s_lineDuration);
-    }
-}
-
 // From src/App/0x00844AA0_Console_ConsoleString_UpdateColor.cpp
 // FUNCTION: 0x00844AA0
 void Console::ConsoleString::UpdateColor()
@@ -121,12 +67,4 @@ void Console::ConsoleString::UpdateColor()
     unk2C = r[1];
     unk30 = r[2];
     unk34 = r[3];
-}
-
-// From src/App/0x00844BF0_Console_TemplateConsoleFunc_ExecuteNoArguments.cpp
-// FUNCTION: 0x00844BF0
-void* Console::TemplateConsoleFunc::ExecuteNoArguments()
-{
-    s_result.Assign(L"");
-    return &s_result;
 }

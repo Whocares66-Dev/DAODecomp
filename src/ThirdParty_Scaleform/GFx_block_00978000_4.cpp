@@ -207,12 +207,6 @@ GFxResourceData* FUN_0097AEE0(GFxResourceData* out, int a, int b, int c) {
     return out;
 }
 
-// From src/ThirdParty_Scaleform/0x0097B1E0_FUN_0097B1E0.cpp
-// FUNCTION: 0x0097B1E0
-unsigned char GFxCharacter::FUN_0097B1E0() {
-    return vf40()[0xe4];
-}
-
 // From src/ThirdParty_Scaleform/0x0097B2A0_FUN_0097B2A0.cpp
 // FUNCTION: 0x0097B2A0
 int ScaleformObject::FUN_0097B2A0(float x, float y) {
@@ -268,19 +262,6 @@ void FUN_0097B4E0(float* m, float x, float y, float angle)
     m[1] = y * (c * b - s * e);
     m[3] = x * (s * a + c * d);
     m[4] = y * (s * b + c * e);
-}
-
-// From src/ThirdParty_Scaleform/0x0097B640_FUN_0097B640.cpp
-// FUNCTION: 0x0097B640
-bool GFxASCharacter::FUN_0097B640()
-{
-    unsigned short flags = unk8C & 0x180;
-    if (unk8C & 0x180)
-        return flags == 0x180;
-    GFxASCharacter* character = vf21();
-    if (character != this)
-        return character->FUN_0097B640();
-    return true;
 }
 
 // From src/ThirdParty_Scaleform/0x0097B680_FUN_0097B680.cpp

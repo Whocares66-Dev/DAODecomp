@@ -131,28 +131,6 @@ void GFxButtonCharacter::FUN_00970540() {
 // FUNCTION: 0x00972210
 GFxButtonCharacterDef::GFxButtonCharacterDef() : GFxCharacterDef(), field_0x14(0), field_0x18(0), field_0x1c(0), field_0x20(0), field_0x24(0), field_0x28(0), field_0x2c(0), field_0x30(0) {}
 
-// From src/ThirdParty_Scaleform/0x009726A0_FUN_009726A0.cpp
-// FUNCTION: 0x009726A0
-bool FUN_009726A0_Class::FUN_009726A0(Rect* r, unsigned n, float scale, Flags* f, float factor) {
- if (f->x || f->y || f->w) return true;
- unsigned v = (unsigned)(n * scale + 0.5);
- if (!(f->flags & 1)) v = FUN_00972670(v);
- float size = (float)v;
- float hi = (float)ceil((float)(r->d * size * 0.0009765625));
- float lo = (float)floor((float)(r->b * size * 0.0009765625));
- unsigned count = (unsigned)hi - (unsigned)lo + 1;
- return (float)count < (float)(width - margin * 2) * factor;
-}
-
-// From src/ThirdParty_Scaleform/0x009729C0_FUN_009729C0.cpp
-// FUNCTION: 0x009729C0
-void Cursor::Advance() {
- if (valid()) {
-  increment();
-  while (valid() && value() == -2) increment();
- }
-}
-
 // From src/ThirdParty_Scaleform/0x00972AB0_FUN_00972AB0.cpp
 // FUNCTION: 0x00972AB0
 void __fastcall FUN_00972AB0(Buffer* self) {
@@ -207,19 +185,6 @@ void __fastcall FUN_00972C10(Holder* h)
         GMemory_Free(h->data);
         h->data = 0;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00972E00_FUN_00972E00.cpp
-// FUNCTION: 0x00972E00
-void Owner::FUN_00972E00(Item* item) {
-    Link* node = item->link;
-    node->next->prev = node->prev;
-    node->prev->next = node->next;
-    Link* sentinel = &head;
-    node->next = sentinel->next;
-    node->prev = sentinel;
-    sentinel->next->prev = node;
-    sentinel->next = node;
 }
 
 // From src/ThirdParty_Scaleform/0x009737B0_FUN_009737B0.cpp

@@ -86,17 +86,6 @@ struct HashTable {
 };
 // Returns the hash-chain index of the entry with the same lowercase string node.
 
-// From src/ThirdParty_Scaleform/0x00998ED0_FUN_00998ED0.cpp
-// FUNCTION: 0x00998ED0
-void __fastcall FUN_00998ED0(State* state) {
- if(state->unk1C.p) {
-  GPtr<Object> p(state->unk1C);
-  state->unk1C.clear();
-  FUN_00998DA0(p.p);
-  p.release();
- }
-}
-
 // From src/ThirdParty_Scaleform/0x0099B640_FUN_0099B640.cpp
 // FUNCTION: 0x0099B640
 bool GASObject::FUN_0099B640(void* a, GASObject* b, bool test)

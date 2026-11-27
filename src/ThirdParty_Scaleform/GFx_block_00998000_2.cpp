@@ -149,26 +149,6 @@ bool GASObject::FUN_0099AE60(int a, GASObject* context, Ref* value) {
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x0099B360_FUN_0099B360.cpp
-// FUNCTION: 0x0099B360
-void FUN_0099B360(Args* a) {
- if (a->object->f2() == 0x17) { Context* c = a->fallback->context; RefThingCtor* r = a->result; if (r->tag >= 5) r->FUN_00983360(); r->tag = 5; r->value = c->unk134; ++r->value->count; return; }
- switch (a->object->f2()) { case 2: case 3: case 4: case 5: {
-  RefThingCtor temp;
-  RefCount* p = a->object ? (RefCount*)((char*)a->object - 0x6c) : 0;
-  ScaleformTarget* target = ((ScaleformCaller*)temp.FUN_00982C00(p))->FUN_00982D00(a->fallback);
-  RefThingCtor* r = a->result; if (r->tag >= 5) r->FUN_00983360(); r->tag = 5; r->value = target->value; ++r->value->count;
-  if (temp.tag >= 5) temp.FUN_00983360();
- break; } default: { Context* c = a->fallback->context; RefThingCtor* r = a->result; if (r->tag >= 5) r->FUN_00983360(); r->tag = 5; r->value = c->unk13C; ++r->value->count; } }
-}
-
-// From src/ThirdParty_Scaleform/0x0099B440_FUN_0099B440.cpp
-// FUNCTION: 0x0099B440
-void FUN_0099B440(Holder* h)
-{
-    h->target->FUN_00984280(h->arg);
-}
-
 // From src/ThirdParty_Scaleform/0x0099B600_FUN_0099B600.cpp
 // FUNCTION: 0x0099B600
 Link* __fastcall FUN_0099B600(Node* p, void*, int a, int b) {
@@ -178,18 +158,4 @@ Link* __fastcall FUN_0099B600(Node* p, void*, int a, int b) {
         p = next ? (Node*)((char*)next + 16) : 0;
     }
     return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0099B7F0_FUN_0099B7F0.cpp
-// FUNCTION: 0x0099B7F0
-int* FUN_0099B7F0::Function(int* out) {
-    int* p = items;
-    FUN_0099B7F0* owner;
-    unsigned n;
-    if (!p) { owner=0; n=0; }
-    else {
-        n=Scan(p);
-        owner=this;
-    }
-    out[1]=n; out[0]=(int)owner; return out;
 }

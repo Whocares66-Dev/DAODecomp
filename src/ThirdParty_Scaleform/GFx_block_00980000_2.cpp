@@ -115,22 +115,6 @@ struct Log { char pad[0x74]; Context* context; };
 bool __fastcall FUN_00983070(Value*, void*, Log*, int, Value*);
 // Resolves a value to its associated object.
 
-// From src/ThirdParty_Scaleform/0x009804E0_FUN_009804E0.cpp
-// FUNCTION: 0x009804E0
-int __fastcall FUN_009804E0(void* self, void*, const wchar_t* text)
-{
-    int* data;
-    FUN_0090F280(&data);
-    ((void (__thiscall *)(int**, const wchar_t*))FUN_0090F7A0)(&data, text);
-    unsigned length = *data & 0x7fffffff;
-    const char* bytes = (const char*)(data + 3);
-    int result = ((int (__thiscall *)(void*, const char*, unsigned))FUN_009803E0)(self, bytes, length);
-    int* p = data;
-    if (InterlockedExchangeAdd((LONG*)(p + 2), -1) - 1 == 0)
-        GMemory::Free(p);
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x00980750_FUN_00980750.cpp
 // FUNCTION: 0x00980750
 Data** Holder::FUN_00980750(Data** volatile out)
@@ -158,17 +142,6 @@ int* X::FUN_00980830(int* out, const char* s) {
     Node* target = p->unk4;
     int* v = target->FUN_00980540(p->unk0, p->unk14, s, n);
     ++v[3]; *out = (int)v; return out;
-}
-
-// From src/ThirdParty_Scaleform/0x00980C80_FUN_00980C80.cpp
-// FUNCTION: 0x00980C80
-void FUN_00980C80_owner::FUN_00980C80(Object* value, bool flag) {
-    if (unk4 && !(unk8 & 1))
-        unk4->unk8->release(unk4, 0);
-    unk4 = value;
-    if (flag) unk8 |= 1; else unk8 &= ~1;
-    if (value && !(unk8 & 1))
-        value->unk8->addRef(value);
 }
 
 // From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp

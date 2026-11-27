@@ -275,19 +275,6 @@ char* GFxCharacter::FUN_0097B030() {
     return vf58()->unk78 + 0x10;
 }
 
-// From src/ThirdParty_Scaleform/0x0097B040_FUN_0097B040.cpp
-// FUNCTION: 0x0097B040
-void AnonymousThis::FUN_0097B040(GMatrix2D* out) {
-    if (parent) {
-        ((AnonymousThis*)parent)->FUN_0097B040(out);
-        out->Prepend(*reinterpret_cast<GMatrix2D*>(matrix));
-        return;
-    }
-    float* dst = reinterpret_cast<float*>(out);
-    dst[0] = matrix[0]; dst[1] = matrix[1]; dst[2] = matrix[2];
-    dst[3] = matrix[3]; dst[4] = matrix[4]; dst[5] = matrix[5];
-}
-
 // From src/ThirdParty_Scaleform/0x0097B100_FUN_0097B100.cpp
 // FUNCTION: 0x0097B100
 void Unknown::FUN_0097B100(Unknown* out)

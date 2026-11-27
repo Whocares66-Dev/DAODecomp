@@ -28,24 +28,6 @@ public:
 };
 // Releases string blocks, reports leaks, and frees associated storage.
 
-// From src/ThirdParty_Scaleform/0x009808A0_FUN_009808A0.cpp
-// FUNCTION: 0x009808A0
-void __fastcall FUN_009808A0(int* self) {
-    Object lower, temp;
-    ((Obj*)temp.FUN_0090F2A0((const char*)self[0]))->FUN_0090FCC0(&lower);
-    Data* d = temp.data;
-    if (InterlockedExchangeAdd(&d->refs, -1) - 1 == 0) GMemory::Free(d);
-    const char* text = lower.data->text;
-    FUN_009804B0Receiver* receiver = (FUN_009804B0Receiver*)self[1];
-    int result = receiver->FUN_009804B0(text);
-    if (result != self[1] + 0x14) {
-        self[2] = result;
-        if (result != (int)self) ++*(int*)(result + 0xc);
-    }
-    d = lower.data;
-    if (InterlockedExchangeAdd(&d->refs, -1) - 1 == 0) GMemory::Free(d);
-}
-
 // From src/ThirdParty_Scaleform/0x009809A0_FUN_009809A0.cpp
 // FUNCTION: 0x009809A0
 void FreeListOwner::FUN_009809A0() {
@@ -93,12 +75,4 @@ void FreeListOwner::FUN_009809A0() {
   GMemory::Free(table);
   table = 0;
  }
-}
-
-// From src/ThirdParty_Scaleform/0x009839A0_FUN_009839A0.cpp
-// FUNCTION: 0x009839A0
-int* __stdcall FUN_009839A0(int* first, int* second)
-{
-    FUN_009835B0(first, second, -1, 1);
-    return first;
 }

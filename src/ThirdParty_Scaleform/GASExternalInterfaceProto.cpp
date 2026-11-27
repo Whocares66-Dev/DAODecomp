@@ -1,0 +1,13 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxExternalInterface.h"
+
+template<> GASPrototype<GASExternalInterface>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
+template<> void GASPrototype<GASExternalInterface>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
+extern const GASNameFunction DAT_00B54C48[];
+
+// FUNCTION: 0x009CBBB0
+GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext* sc, GASObject* prototype, const GASFunctionRef& constructor)
+    : GASPrototype<GASExternalInterface>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, DAT_00B54C48, prototype);
+}

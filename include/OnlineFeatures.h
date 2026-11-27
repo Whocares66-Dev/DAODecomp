@@ -182,7 +182,7 @@ public:
     void ApplyOnlineOptions();                             // 0x00479620
     void ClearAchievementStatus(int index);                // 0x0047A260
     void ResetAchievements();                              // 0x0047A2B0
-    static void SetSaveLoginOptionAndSave();               // 0x0047A480
+    void SetSaveLoginOptionAndSave();                      // 0x0047A480 (DADM::RestartToInstall passes OnlineFeatures in ECX)
     unsigned char HasAchievementByIndex(unsigned int index);  // 0x0047A5C0
     unsigned char HasAchievementByName(const ECBase::ECString& name);  // 0x0047A610
     Achievement GetAchievement(int index);                 // 0x0047A700

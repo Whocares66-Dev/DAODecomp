@@ -2,6 +2,23 @@
 #include "gfx/GTypes2DF.h"
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxPoint.h"
+#include "gfx/GFxValue.h"
+#include "gfx/GFxAction.h"
+
+// FUNCTION: 0x009A5F20
+static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj, GASValue params[GFxRectangle_NumProperties])
+{
+    GASStringContext* psc = penv->GetSC();
+    pobj->GetConstMemberRaw(psc, "x", &params[GFxRectangle_X]);
+    pobj->GetConstMemberRaw(psc, "y", &params[GFxRectangle_Y]);
+    pobj->GetConstMemberRaw(psc, "width", &params[GFxRectangle_Width]);
+    pobj->GetConstMemberRaw(psc, "height", &params[GFxRectangle_Height]);
+}
+
+void EmitRectanglePropertyReader(GASEnvironment* env, GASObject* object, GASValue properties[GFxRectangle_NumProperties])
+{
+    GFxObject_GetRectangleProperties(env, object, properties);
+}
 
 // FUNCTION: 0x009A5F80
 static void GFxRectangle_SetTopLeft(GASEnvironment* penv, const GASValue& val, GASRect& r)
@@ -27,6 +44,26 @@ static void GFxRectangle_SetBottomRight(GASEnvironment* penv, const GASValue& va
     }
 }
 
+// FUNCTION: 0x009A67B0 GFxRectangle_GetSize
+static GASValue GFxRectangle_GetSize(GASEnvironment* penv, GASRect r)
+{
+    GPtr<GASPointObject> pt = *new GASPointObject(penv);
+    pt->SetProperties(penv, GASPoint(r.Width(), r.Height()));
+    return GASValue(pt);
+}
+
+// FUNCTION: 0x009A6820
+static void GFxRectangle_SetSize(GASEnvironment* penv, const GASValue& val, GASRect& r)
+{
+    GASObject* o = val.ToObject(penv);
+    if (o)
+    {
+        GASPoint pt;
+        GFxObject_GetPointProperties(penv, o, pt);
+        r.SetSize(pt.x, pt.y);
+    }
+}
+
 // FUNCTION: 0x009A74B0
 static GASValue GFxRectangle_GetTopLeft(GASEnvironment* penv, GASRect r)
 {
@@ -41,24 +78,6 @@ static GASValue GFxRectangle_GetBottomRight(GASEnvironment* penv, GASRect r)
     GPtr<GASPointObject> pt = *new GASPointObject(penv);
     pt->SetProperties(penv, r.BottomRight());
     return GASValue(pt.GetPtr());
-}
-
-static GASValue GFxRectangle_GetSize(GASEnvironment* penv, GASRect r)
-{
-    GPtr<GASPointObject> pt = *new GASPointObject(penv);
-    pt->SetProperties(penv, GASPoint(r.Width(), r.Height()));
-    return GASValue(pt.GetPtr());
-}
-
-static void GFxRectangle_SetSize(GASEnvironment* penv, const GASValue& val, GASRect& r)
-{
-    GASObject* o = val.ToObject(penv);
-    if (o)
-    {
-        GASPoint pt;
-        GFxObject_GetPointProperties(penv, o, pt);
-        r.SetSize(pt.x, pt.y);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x009A7590_GASRectangleObject_GetMember.cpp

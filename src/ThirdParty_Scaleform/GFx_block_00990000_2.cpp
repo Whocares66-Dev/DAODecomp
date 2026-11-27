@@ -93,24 +93,6 @@ struct Fields {
 struct Embedded { void FUN_00987890(int, int); };
 // Initializes a Scaleform object and its embedded data.
 
-// From src/ThirdParty_Scaleform/0x00990E20_FUN_00990E20.cpp
-// FUNCTION: 0x00990E20
-void* Wrapper::FUN_00990E20(void* param_1) {
-    wrapped->FUN_009884F0(param_1);
-    return param_1;
-}
-
-// From src/ThirdParty_Scaleform/0x00990E60_FUN_00990E60.cpp
-// FUNCTION: 0x00990E60
-void Object::FUN_00990E60(const char* text, int length, char flag, int* arg, int last)
-{
-    unk10->FUN_0098C2B0();
-    if (length == -1)
-        length = strlen(text);
-    unk10->FUN_009907E0(text, length, arg, (unk14D >> 2) & 1, flag, last);
-    vfunction1(0x106);
-}
-
 // From src/ThirdParty_Scaleform/0x00991160_FUN_00991160.cpp
 // FUNCTION: 0x00991160
 void __fastcall FUN_00991160(RefHolder* self) {
@@ -205,13 +187,4 @@ bool ObjectView::FUN_00991C00(unsigned value)
         changed = true;
     }
     return changed;
-}
-
-// From src/ThirdParty_Scaleform/0x009921C0_FUN_009921C0.cpp
-// FUNCTION: 0x009921C0
-Fields* __fastcall FUN_009921C0(Fields* p, int, int a, int b) {
- p->unk0=0; p->unk4=0; p->unk10=0.0; p->unk8=0; p->unkC=0; p->unk14=0; p->unk18=0; p->unk1C=0; p->unk40=0.0; p->unk2C=a; p->unk44=0.0; p->unk48=0.0;
- p->unk20=-1; p->unk24=0; p->unk28=0; p->unk30=b; p->unk34=0; p->unk38=0; p->unk3C=0;
- ((Embedded*)&p->unk4C)->FUN_00987890(b,0);
- p->unk6C=0; p->unk70=0; p->unk74=0; p->unk78=0; p->unk7C=0; p->unk80=0; p->unk84=0; p->unk88=0; p->unk8C=0; p->unk90=0; p->unk94=0; p->unkA0=1.0; p->unk98=0; p->unk9C=0; p->unkA4=0; p->unkA5=0; p->unkA8=0; return p;
 }

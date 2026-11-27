@@ -75,17 +75,6 @@ void ByteWriter::FUN_009D89B0(int value)
     ++b->position;
 }
 
-// From src/ThirdParty_Scaleform/0x009DBBD0_FUN_009DBBD0.cpp
-// FUNCTION: 0x009DBBD0
-GFxDrawingContext::GFxDrawingContext() throw() {
-    unk10 = new GFxShapeWithStyles(0x1fe2);
-    FUN_0094CA60(unk14);
-    FUN_009CED80(unk4c);
-    ((GFxLineStyle*)unk74)->GFxLineStyle::GFxLineStyle();
-    unk8c = 0;
-    unk8d = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009DBE40_FUN_009DBE40.cpp
 // FUNCTION: 0x009DBE40
 bool Obj::FUN_009DBE40(GPoint<float>* point, unsigned flags, GFxSprite* sprite) {

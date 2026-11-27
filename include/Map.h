@@ -49,7 +49,9 @@ public:
     // Core::MapFindValue<unsigned int,void*>; ret 4). Its body is visible to callers: CrustHookMap::AddNode 0x00563450
     // keeps the hook id in a register and reuses the key temporary's slot only when it is (the frame is 4 bytes larger,
     // or the id stays on the stack, when FindValue is only declared).
-    V& FindValue(const K& key);
+    V& FindValue(const K& key);                   // 0x0051F4F0
+    void ClearMapOfOwnedVectors();                 // 0x005BDF30
+    void MapEraseDeleteVector(const K& key);       // 0x00680DE0
     __declspec(noalias)
     V& GetOrDefault(const K& key);   // 0x007B49D0
     __forceinline Iterator Begin() const {

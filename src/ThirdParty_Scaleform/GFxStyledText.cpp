@@ -20,6 +20,7 @@ UPInt GFxTextParagraph::GetLength() const
     return lenVar;
 }
 
+// FUNCTION: 0x00987A30
 GFxStyledText::ParagraphsIterator GFxStyledText::GetParagraphByIndex(UPInt indexArg, UPInt* indexInParagraphArg)
 {
     static ParagraphComparator cmp;
@@ -29,6 +30,23 @@ GFxStyledText::ParagraphsIterator GFxStyledText::GetParagraphByIndex(UPInt index
         ParagraphsIterator itVar(Paragraphs.Begin() + (int)iVar);
         if (indexInParagraphArg)
         *indexInParagraphArg = indexArg - itVar->GetPtr()->GetStartIndex();
+        return itVar;
+    }
+    return ParagraphsIterator();
+}
+
+// FUNCTION: 0x00987A90
+GFxStyledText::ParagraphsIterator GFxStyledText::GetNearestParagraphByIndex(UPInt indexArg, UPInt* indexInParagraphArg)
+{
+    static ParagraphComparator cmp;
+    SPInt iVar = GTL::find_nearest_index_in_sorted_array(Paragraphs, indexArg, cmp);
+    if (iVar != -1)
+    {
+        ParagraphsIterator itVar(Paragraphs.Begin() + (int)iVar);
+        if (indexInParagraphArg)
+        {
+            *indexInParagraphArg = indexArg - (*itVar)->GetStartIndex();
+        }
         return itVar;
     }
     return ParagraphsIterator();
@@ -83,6 +101,46 @@ void GFxStyledText::GetTextAndParagraphFormat
 void DestroyStyledText(GFxStyledText* text)
 {
     text->~GFxStyledText();
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x0098BFC0
+void GFxStyledText::SetDefaultTextFormat(const GFxTextFormat& defaultTextFmtArg)
+{
+    if (defaultTextFmtArg.GetImageDesc())
+    {
+        GFxTextFormat textfmtVar = defaultTextFmtArg;
+        textfmtVar.SetImageDesc(NULL);
+        pDefaultTextFormat = *GetAllocator()->AllocateTextFormat(textfmtVar);
+    }
+    else
+    pDefaultTextFormat = *GetAllocator()->AllocateTextFormat(defaultTextFmtArg);
+    GASSERT(pDefaultTextFormat);
+}
+
+// FUNCTION: 0x0098C0E0
+void GFxStyledText::SetDefaultTextFormat(const GFxTextFormat* defaultTextFmtArg)
+{
+    GASSERT(defaultTextFmtArg);
+    if (defaultTextFmtArg->GetImageDesc())
+    {
+        SetDefaultTextFormat(*defaultTextFmtArg);
+    }
+    else
+    {
+        pDefaultTextFormat = const_cast<GFxTextFormat*>(defaultTextFmtArg);
+    }
+}
+
+// FUNCTION: 0x0098C2F0 std::garray_base<GFxStyledText::ParagraphPtrWrapper>::insert
+template void GTL::garray_base<GFxStyledText::ParagraphPtrWrapper, GTL::garray<GFxStyledText::ParagraphPtrWrapper> >::insert(size_t, const GFxStyledText::ParagraphPtrWrapper&);
+
+// FUNCTION: 0x0098D360 GFxStyledText::AppendString
+#pragma inline_depth(0)
+UPInt AppendStyledText(GFxStyledText& text, const char* value, UPInt length,
+    const GFxTextFormat* textFormat, const GFxTextParagraphFormat* paragraphFormat)
+{
+    return text.AppendString(value, length, textFormat, paragraphFormat);
 }
 #pragma inline_depth()
 

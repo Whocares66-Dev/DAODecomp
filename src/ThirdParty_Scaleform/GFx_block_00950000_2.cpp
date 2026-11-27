@@ -208,32 +208,3 @@ void ScaleformContext::FUN_00953480() {
     FUN_009533A0(&data);
     if (data.unk0) return data.unk0->unk8->unk4(data.unk0, 0);
 }
-
-// From src/ThirdParty_Scaleform/0x009536D0_FUN_009536D0.cpp
-// FUNCTION: 0x009536D0
-void Owner::FUN_009536D0() {
-    if (entries != 0) {
-        unsigned count = entries->count;
-        for (unsigned i = 0; i <= count; ++i) {
-            Entry* entry = (Entry*)((char*)entries + i * 12 + 8);
-            if (entry->value != -2) {
-                RefThing* object = entry->object;
-                --object->refCount;
-                if (object->refCount == 0)
-                    object->FUN_009802B0();
-                entry->value = -2;
-            }
-        }
-        GMemory::Free(entries);
-        entries = 0;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009539F0_FUN_009539F0.cpp
-// FUNCTION: 0x009539F0
-void FUN_009539F0_Object::FUN_009539F0(unsigned value)
-{
-    if (value < 1)
-        value = 1;
-    target.FUN_00934A90(value);
-}

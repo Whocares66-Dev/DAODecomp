@@ -113,13 +113,6 @@ void State::FUN_009B4050(RefThing* value) {
     if (p && --*p == 0) GMemory::Free(p);
 }
 
-// From src/ThirdParty_Scaleform/0x009B41D0_FUN_009B41D0.cpp
-// FUNCTION: 0x009B41D0
-int GASStringObject::vfunction2(int unused)
-{
-    return *unk20;
-}
-
 // From src/ThirdParty_Scaleform/0x009B4790_FUN_009B4790.cpp
 // FUNCTION: 0x009B4790
 int** FUN_009B4790(int** out, ScaleformStringRef* str, int start, int count)

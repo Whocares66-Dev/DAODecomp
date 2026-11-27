@@ -183,12 +183,6 @@ void Object::FUN_009DBD30(int a, Matrix* m, Color* c, int d, int e) {
  }
 }
 
-// From src/ThirdParty_Scaleform/0x009DBE60_FUN_009DBE60.cpp
-// FUNCTION: 0x009DBE60
-bool Stub9DBE60::Check() const {
-    return unk4 >= unk8;
-}
-
 // From src/ThirdParty_Scaleform/0x009DBFD0_FUN_009DBFD0.cpp
 // FUNCTION: 0x009DBFD0
 bool FUN_009DBFD0_Object::Check() {

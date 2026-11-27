@@ -2,6 +2,8 @@
 #include <stddef.h>
 #include "Math/Vector4f.h"
 
+class CCArea;
+
 namespace Pathfinding {
 class MapAbstraction;
 
@@ -20,11 +22,11 @@ public:
     float CellHeight(int row, int column);  // 0x00A492D0
     float CellHeightDifference(int row1, int column1, int row2, int column2);  // 0x00A49320
     unsigned char CellKind(int row, int column);  // 0x00A49070
-    float* CellPosition(float* out, int row, int column, bool useTrace, void* area);  // 0x00A49B70
+    float* CellPosition(float* out, int row, int column, bool useTrace, CCArea* area);  // 0x00A49B70
     int CellRingCounter(int row, int col);  // 0x00A49240
     unsigned char CellSoundData(int row, int column);  // 0x00A49290
     int ColumnOfPoint(float* point);  // 0x00A49440
-    static bool __stdcall FindSubsetShift(unsigned int count, int rows, int columns, int* outShift);  // 0x00A48FB0
+    bool FindSubsetShift(unsigned int count, int rows, int columns, int* outShift);  // 0x00A48FB0
     int GetLightSubset(int row, int column);  // 0x00A49010
     bool HasOpenCellInBox(Math::Vector4f* boxMin, Math::Vector4f* boxMax, float margin, float heightTolerance);  // 0x00A49590
     bool IsWalkableCell(int row, int column);  // 0x00A49C50
@@ -36,6 +38,9 @@ public:
     void SetCellKind(int row, int column, unsigned char kind);  // 0x00A49550
     void SetNormal(Math::Vector4f* normal);  // 0x00A48F70
 
+    bool TraceGround(float* position, CCArea* area, int flags);  // 0x00A49890
+
+    static float s_defaultCellSize;  // 0x00B59310
     static float s_infinityClear;  // 0x00C4C0C0, +infinity copied by the startup initialiser 0x00AD48A0
 
     float originX;  // +0x0

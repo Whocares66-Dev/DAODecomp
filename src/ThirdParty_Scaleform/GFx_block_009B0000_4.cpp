@@ -52,16 +52,6 @@ void FUN_009B3010(State* state) {
     ReleaseText(text);
 }
 
-// From src/ThirdParty_Scaleform/0x009B32A0_FUN_009B32A0.cpp
-// FUNCTION: 0x009B32A0
-GASNumberObject::GASNumberObject(int arg) : GASObject(0) {
-    value = 0.0;
-    *(void**)this = &GASNumberObject::vftable;
-    *(void**)((char*)this + 0x10) = &GASNumberObject::vftable_at_10;
-    FUN_0090F280((int**)((char*)this + 0x38));
-    ((FUN_009B2FA0_Class*)this)->FUN_009B2FA0((Source*)arg);
-}
-
 // From src/ThirdParty_Scaleform/0x009B3D60_FUN_009B3D60.cpp
 // FUNCTION: 0x009B3D60
 void Obj::FUN_009B3D60(int id, int a, int b) {

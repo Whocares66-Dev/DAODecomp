@@ -67,7 +67,7 @@ class CGameEffect;
 class SubAction;
 namespace EC { class ChunkViewer; }
 namespace Graphics { class MaterialBuilderTemp; }
-namespace GraphicsStructures { class ObjectBlueprint; class ObjectNodeCrust; class StreamDataXMLBuilder; class XMLBuilder; }
+namespace GraphicsStructures { class Mesh; class ObjectBlueprint; class ObjectNodeCrust; class StreamDataXMLBuilder; class XMLBuilder; }
 namespace Multithreading { class Thread; }
 namespace Renderer { struct LightState; }
 namespace Physics {
@@ -83,6 +83,7 @@ using SmartData::Attribute;
 typedef Attribute<AbilityInstance*, SmartData::PointerMemberLookup> AbilityAttribute;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
+typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
 typedef std::pair<unsigned int, float> LodBand;
 typedef std::pair<unsigned int, unsigned int> IdPair;
 typedef std::pair<unsigned int, CCVisualEffect*> VisualEffectEntry;
@@ -288,6 +289,9 @@ template Graphics::MaterialBuilderTemp*& ECBase::ECDynArray<Graphics::MaterialBu
 // FUNCTION: 0x005150C0 ECBase::ECDynArray<ECString >::InsertAt
 template void ECBase::ECDynArray<ECString >::InsertAt(ECString const&, unsigned int);
 
+// FUNCTION: 0x0051F550 ECBase::ECDynArray<ECString>::IndexOf
+template int ECBase::ECDynArray<ECString>::IndexOf(const ECString&);
+
 // FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float >::At
 template void* ECBase::ECDynArray<float >::At(unsigned int);
 
@@ -321,6 +325,9 @@ template GraphicsStructures::EmitterPhysicsBindRule* ECBase::ECDynArray<Graphics
 // FUNCTION: 0x00548540 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::End
 template GraphicsStructures::EmitterPhysicsBindRule* ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::End();
 
+// FUNCTION: 0x00548C40 ECBase::ECDynArray::GetRange
+template void ECBase::ECDynArray<VisualEffectEntry>::GetRange(VisualEffectEntry**, VisualEffectEntry**);
+
 // FUNCTION: 0x0054C9E0 ECBase::ECDynArray<Animation::BlendNode >::ECDynArray
 template ECBase::ECDynArray<Animation::BlendNode >::ECDynArray(unsigned int);
 
@@ -341,6 +348,9 @@ template ECBase::ECDynArray<BlueprintPointer>& ECBase::ECDynArray<BlueprintPoint
 
 // FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightState* >::At
 template void* ECBase::ECDynArray<Renderer::LightState* >::At(unsigned int);
+
+// FUNCTION: 0x00574CB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh>>::Back
+template MeshPointer& ECBase::ECDynArray<MeshPointer>::Back();
 
 // FUNCTION: 0x0057F980 ECBase::ECDynArray<GraphicsStructures::XMLBuilder* >::At
 template void* ECBase::ECDynArray<GraphicsStructures::XMLBuilder* >::At(unsigned int);

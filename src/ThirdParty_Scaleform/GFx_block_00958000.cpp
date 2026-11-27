@@ -197,19 +197,6 @@ void* GraphicsStructures::ObjectNode::GetOwnerSimulatable()
 // FUNCTION: 0x0095BA50
 void Vec::FUN_0095BA50(Wrapper* obj) { obj->FUN_009D63C0(a,b,c,d); }
 
-// From src/ThirdParty_Scaleform/0x0095BA80_FUN_0095BA80.cpp
-// FUNCTION: 0x0095BA80
-RefHandle* RefHandle::Assign(const RefHandle& other)
-{
-    if (other.flags == 0 && other.resource != 0)
-        reinterpret_cast<GFxResource*>(other.resource)->AddRef();
-    if (flags == 0 && resource != 0)
-        resource->Release();
-    flags = other.flags;
-    resource = other.resource;
-    return this;
-}
-
 // From src/ThirdParty_Scaleform/0x0095BAC0_FUN_0095BAC0.cpp
 // FUNCTION: 0x0095BAC0
 void* RefHolder::FUN_0095BAC0(GFxResource* value) {

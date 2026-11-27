@@ -193,25 +193,6 @@ public:
 struct ScaleformThing { int pad0[28]; ScaleformThing* unk70; int pad74[6]; volatile unsigned char flags8C; char pad8D[0x1a8-0x8d]; int unk1A8; int pad1AC; ScaleformThing* unk1B0; bool FUN_00967F80(); bool FUN_00966E00(); };
 // Checks the flag and forwards to the selected object when available.
 
-// From src/ThirdParty_Scaleform/0x00965050_FUN_00965050.cpp
-// FUNCTION: 0x00965050
-void Outer::FUN_00965050(int* data) {
-    call.FUN_009dad90(data);
-    FUN_00964e90();
-}
-
-// From src/ThirdParty_Scaleform/0x00965140_FUN_00965140.cpp
-// FUNCTION: 0x00965140
-bool GFxSprite::FUN_00965140(int arg, void* object)
-{
-    if (!vfunction64(arg, object)) return false;
-    typedef void (__thiscall *Method)(void*);
-    (*(Method**)object)[28](object);
-    vfunction17()->DoActions();
-    FUN_00964E90(this);
-    return true;
-}
-
 // From src/ThirdParty_Scaleform/0x00965C90_FUN_00965C90.cpp
 // FUNCTION: 0x00965C90
 void ScaleformObject::FUN_00965C90(Ref* p) {
@@ -297,18 +278,6 @@ void FUN_00965DE0_Context::FUN_00966FD0(unsigned index, bool mode, bool filter, 
   }
   hooks->end(this, 0);
  }
-}
-
-// From src/ThirdParty_Scaleform/0x00967510_FUN_00967510.cpp
-// FUNCTION: 0x00967510
-bool MovieImpl::GotoLabeledFrame(const char* label, int offset) {
- int frame = -1;
- if (lookup->f30(label, &frame, 0)) {
-  f108(frame + offset);
-  return true;
- }
- FUN_00966E90((Holder*)((char*)this + 0x10), "Error: MovieImpl::GotoLabeledFrame('%s') unknown label\n", label);
- return false;
 }
 
 // From src/ThirdParty_Scaleform/0x00967F80_FUN_00967F80.cpp

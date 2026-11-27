@@ -120,23 +120,6 @@ struct Parser {
 };
 // Skips whitespace while advancing the parser state.
 
-// From src/ThirdParty_Scaleform/0x00984930_FUN_00984930.cpp
-// FUNCTION: 0x00984930
-GASValue GASValue::FUN_00984930(GASEnvironment* env,const GASValue* other,int dir) const {
- if(!dir) return GASValue(FUN_00984420(env,other));
- ResolvedValue a=FUN_00983FA0(env,0), b=other->FUN_00983FA0(env,0);
- if(a.type==5 && b.type==5) {
-  if(dir<0) { StrRef y,x; return GASValue(a.FUN_00983980(&x,env,-1)->FUN_0092F920(*b.FUN_00983980(&y,env,-1))); }
-  else { StrRef y,x; return GASValue(a.FUN_00983980(&x,env,-1)->FUN_0092F970(*b.FUN_00983980(&y,env,-1))); }
- }
- if(const_cast<const unsigned char&>(reinterpret_cast<const volatile unsigned char&>(env->unk7c))>6 && (!a.type || !b.type)) return GASValue();
- double x,y;
- if(dir<0) { x=a.FUN_00983A20(env); y=b.FUN_00983A20(env); }
- else { y=a.FUN_00983A20(env); x=b.FUN_00983A20(env); }
- if(IsNaN(x)||FUN_0092A970(y)) return GASValue();
- return GASValue(NumericLess(x,y));
-}
-
 // From src/ThirdParty_Scaleform/0x00986170_FUN_00986170.cpp
 // FUNCTION: 0x00986170
 unsigned __fastcall FUN_00986170(void* self, void*, int value) {
@@ -165,26 +148,6 @@ unsigned __fastcall FUN_00986170(void* self, void*, int value) {
   ++previous;
  }
  return previous;
-}
-
-// From src/ThirdParty_Scaleform/0x00986280_FUN_00986280.cpp
-// FUNCTION: 0x00986280
-bool FUN_00986280(unsigned int* out, const char* s, unsigned int n)
-{
-    if (n == 0) return false;
-    const char* p = s;
-    unsigned int v = 0;
-    for (unsigned int i = 0; i < n; i++, p++) {
-        if (!isxdigit(*p)) return false;
-        v <<= 4;
-        int ch = *p;
-        signed char c = (signed char)_towlower(ch);
-        unsigned char lo = (unsigned char)c;
-        if ((unsigned char)(lo - '0') <= 9) v |= c & 0xf;
-        else if ((unsigned char)(lo - 'a') <= 5) v |= ((c - 1) & 0xf) + 10;
-    }
-    *out = v;
-    return true;
 }
 
 // From src/ThirdParty_Scaleform/0x00986B30_FUN_00986B30.cpp
@@ -217,23 +180,6 @@ Rec* Rec::Assign(const Rec& o)
     g = o.g;
     h = o.h;
     return this;
-}
-
-// From src/ThirdParty_Scaleform/0x00986CD0_FUN_00986CD0.cpp
-// FUNCTION: 0x00986CD0
-void FUN_00986CD0::Update() { unsigned short* p = next; *(unsigned short**)this = p; if (special && *p == 0x26) { ::FUN_009866A0(); return; } if (p < end) { value = *p; next = p + 1; } }
-
-// From src/ThirdParty_Scaleform/0x00986D00_FUN_00986D00.cpp
-// FUNCTION: 0x00986D00
-void StreamCursor::Advance() {
-    cur = buf;
-    if (flag && *cur == '&') {
-        FUN_00986310();
-        return;
-    }
-    if (cur < end) {
-        result = reinterpret_cast<StreamSub*>(&buf)->FUN_0090E7B0(&buf);
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x00986D30_FUN_00986D30.cpp
@@ -284,16 +230,4 @@ int FUN_00986E80(int first, int second, int records, int fourth)
     if (index != -1)
         return (int)((char*)records + index * 12);
     return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00986F40_FUN_00986F40.cpp
-// FUNCTION: 0x00986F40
-void Parser::FUN_00986F40() {
-    ParserState* s = &state;
-    while (s->current < s->end) {
-        unsigned int c = state.character; if (!_iswspace(c)) return;
-        s->current = s->next;
-        if (s->entities && *s->next == '&') s->FUN_00986310();
-        else if (s->next < s->end) s->character = FUN_0090E7B0(&s->next);
-    }
 }

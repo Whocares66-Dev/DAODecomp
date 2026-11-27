@@ -178,42 +178,6 @@ struct Object {
 extern unsigned char __cdecl FUN_0093DDF0(int, int, int*, int*, int, int);
 // Forwards arguments and calculated state to the helper, with callbacks around the call.
 
-// From src/ThirdParty_Scaleform/0x00965320_FUN_00965320.cpp
-// FUNCTION: 0x00965320
-bool GFxSprite::FUN_00965320(GFxSprite* p) {
-    if (!(unk1C8 & 4)) {
-    p->FUN_00943160(v23());
-    return true;
-    }
-    return false;
-}
-
-// From src/ThirdParty_Scaleform/0x00965500_FUN_00965500.cpp
-// FUNCTION: 0x00965500
-void Outer::SetData(const unsigned int* p)
-{
-    unsigned int* old = data;
-    bool changed = (p != 0) != (old != 0);
-    if (p == 0) {
-        GMemory::Free(old);
-        flags &= 0xfe;
-        data = 0;
-    } else {
-        if (old == 0) {
-            data = (unsigned int*)GMemory::Alloc(0x10);
-        }
-        unsigned int* d = data;
-        d[0] = p[0];
-        d[1] = p[1];
-        d[2] = p[2];
-        d[3] = p[3];
-        flags |= 1;
-    }
-    if (changed)
-        OnDataChanged();
-    FUN_00964E90(this);
-}
-
 // From src/ThirdParty_Scaleform/0x00966320_FUN_00966320.cpp
 // FUNCTION: 0x00966320
 bool GFxASCharacter::FUN_00966320(void* p1, void* p2, ScaleformStringRef* key, GASValue* result) {
@@ -252,15 +216,4 @@ bool GFxASCharacter::FUN_00966320(void* p1, void* p2, ScaleformStringRef* key, G
  *(bool*)&p1 = arg.flag > 6;
  if (context->equal.Equal(key, *(int*)&p1)) { result->FUN_00984200(arg.context->obj); return true; }
  return false;
-}
-
-// From src/ThirdParty_Scaleform/0x00967F10_FUN_00967F10.cpp
-// FUNCTION: 0x00967F10
-unsigned char Object::FUN_00967F10(int a, int b, int c) {
- int* p;
- if (this) { unk08->first(this); p = &unk6c; } else { p = 0; }
- int count = unkcc.Count();
- unsigned char result = FUN_0093DDF0(a,b,p,&unkc4,c,count);
- if (this) unk08->second(this,0);
- return result;
 }

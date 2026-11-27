@@ -101,16 +101,6 @@ void Unnamed::FUN_009585D0(Object* object, int arg) {
     FUN_009575E0(value, arg, object->unk28->unk28);
 }
 
-// From src/ThirdParty_Scaleform/0x0095AFC0_FUN_0095AFC0.cpp
-// FUNCTION: 0x0095AFC0
-void GFxMovieRoot::vfunction49(unsigned int v)
-{
-    if (v > 4) {
-        v = 4;
-    }
-    field_0x9B8 = v;
-}
-
 // From src/ThirdParty_Scaleform/0x0095BA00_FUN_0095BA00.cpp
 // FUNCTION: 0x0095BA00
 void __fastcall FUN_0095BA00(Array* array)

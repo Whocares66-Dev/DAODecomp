@@ -187,57 +187,9 @@ void Object00964E00::SetFlag(char enabled) {
     unk1C8 = (unsigned char)value;
 }
 
-// From src/ThirdParty_Scaleform/0x00964E90_FUN_00964E90.cpp
-// FUNCTION: 0x00964E90
-void __fastcall FUN_00964E90(Outer* self) { self->inner->flag = 1; }
-
-// From src/ThirdParty_Scaleform/0x00964EA0_FUN_00964EA0.cpp
-// FUNCTION: 0x00964EA0
-void Wrapper::Update(int value14, unsigned value10) {
-    if (entry) {
-        entry->value14 = value14;
-        entry->value10 = entry->pad18 ? 0 : value10;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00964EF0_FUN_00964EF0.cpp
-// FUNCTION: 0x00964EF0
-void GFxSprite::FUN_00964EF0(int a)
-{
-    this->field_0x9C->FUN_0094E080(a);
-}
-
-// From src/ThirdParty_Scaleform/0x00964F80_FUN_00964F80.cpp
-// FUNCTION: 0x00964F80
-void FUN_00964F80Receiver::FUN_00964F80(int levelNumber) {
- level = levelNumber;
- char name[64] = {0};
- FUN_0090B0D0(name, 64, "_level%d", levelNumber);
- FUN_009802B0Receiver* value = lookup(context, name);
- ++value->refs;
- v9(&value);
- release(value);
-}
-
 // From src/ThirdParty_Scaleform/0x00965020_FUN_00965020.cpp
 // FUNCTION: 0x00965020
 void InitVisitor::FUN_00965020(void* a, void* b, void* c) {
     bool flag = false;
     unk8->target.v4(unk4, a, b, &flag);
-}
-
-// From src/ThirdParty_Scaleform/0x00965460_FUN_00965460.cpp
-// FUNCTION: 0x00965460
-int Context::FUN_00965460() {
-    if (unk1B8 && !f98()) return unk1B8;
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x009654D0_FUN_009654D0.cpp
-// FUNCTION: 0x009654D0
-int __fastcall FUN_009654D0(int* object)
-{
-    if (object[0x6e] && ((bool (__thiscall *)(int*))(*(int**)object)[0x26])(object))
-        return object[0x6e];
-    return 0;
 }

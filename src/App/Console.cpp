@@ -3,6 +3,7 @@
 #include "Inventory.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
+#include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
 #include "Resources.h"
@@ -83,6 +84,16 @@ void Console::Console::ClearInput()
     unkF8.Assign(reinterpret_cast<const wchar_t*>(&DAT_00B190A4));
 }
 
+// FUNCTION: 0x00840B50
+void Console::Console::EchoInput()
+{
+    if (unkEC != 0) {
+        ECBase::ECString line(L">");
+        line = line + unkF8;
+        PrintAt(&line, 0, 0, s_lineDuration);
+    }
+}
+
 // From src/App/0x00840D20_Console_Console_SetField_0x7C.cpp
 // FUNCTION: 0x00840D20
 void Console::Console::SetField_0x7C(int value)
@@ -95,6 +106,12 @@ void Console::Console::SetField_0x7C(int value)
 void Console::Console::SetFont(void* font)
 {
     unk78 = font;
+}
+
+// FUNCTION: 0x00840D60
+void Console::Console::SetViewportHeight(int height)
+{
+    static_cast<GraphicsStructures::Font*>(unk78)->SetSizeA(height);
 }
 
 // From src/App/0x00840D70_Console_Console_SetDisabled.cpp
@@ -264,8 +281,6 @@ const ECBase::ECString& Console::Console::RunCommandWithoutArguments(const ECBas
 template<> std::vector<ECBase::ECString>::~vector();
 template<> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray() {}
 
-template<> void*& std::map<int, void*>::operator[](const int&);
-
 static __forceinline unsigned int ConsoleLineCount(const ECBase::ECDynArray<ECBase::ECString>& lines)
 {
     const ECBase::ECString* first = lines.RawFirst();
@@ -337,6 +352,61 @@ int Console::Console::PrintAt(ECBase::ECString* text, int row, int fromBottom, f
 // Update calls both empty() instantiations out of line.
 template<> bool std::vector<ECBase::ECString>::empty() const;
 template<> bool std::vector<Console::ConsoleString*>::empty() const;
+
+static __forceinline void BeginStrings(Map<int, void*>& strings, Map<int, void*>::Iterator& it)
+{
+    if (strings.entries.size() == 0) {
+        it.valid = false;
+    } else {
+        it.it = strings.entries.begin();
+        it.valid = true;
+    }
+}
+
+// FUNCTION: 0x008435F0
+void Console::Console::ExpireStrings()
+{
+    if (unk114 == 0) {
+        unk114 = new EC::ITimer();
+        unk114->Update(0.0f);
+    }
+    unk114->Update(0.0f);
+    float dt = unk114->GetDeltaSeconds();
+
+    Map<int, void*>::Iterator it;
+    BeginStrings(treeA, it);
+    while (it.valid) {
+        ConsoleString* s = (ConsoleString*)treeA.Value(it);
+        if (s != 0 && !s->Update(dt)) {
+            delete s;
+            int key = treeA.Key(it);
+            treeA.entries[key] = 0;
+        }
+        treeA.Next(it);
+    }
+
+    treeB.Begin(it);
+    while (it.valid) {
+        ConsoleString* s = (ConsoleString*)treeB.Value(it);
+        if (s != 0 && !s->Update(dt)) {
+            delete s;
+            int key = treeB.Key(it);
+            treeB.entries[key] = 0;
+        }
+        treeB.Next(it);
+    }
+
+    for (unsigned int i = 0; i < unk58.size(); ++i) {
+        ConsoleString* s = unk58[i];
+        if (s != 0 && !s->Update(dt)) {
+            void* data = unk68[i];
+            unk68.RemoveAt(i);
+            unk58.RemoveAt(i);
+            ::operator delete(data);
+            delete s;
+        }
+    }
+}
 
 // FUNCTION: 0x00843930
 void Console::Console::Update()
@@ -507,6 +577,8 @@ extern const wchar_t DAT_00B2B1F0[];
 extern const wchar_t DAT_00B2B1B8[];
 extern int DAT_00AF046C;
 
+typedef const wchar_t* (*WideCommand)(const wchar_t*);
+
 namespace Console {
 // FUNCTION: 0x00844640
 const wchar_t* ExecuteFile(const wchar_t* args)
@@ -540,7 +612,40 @@ const wchar_t* ExecuteFile(const wchar_t* args)
     return DAT_00B2B1B8;
 }
 
-typedef const wchar_t* (*WideCommand)(const wchar_t*);
+}
+
+// FUNCTION: 0x00844BC0
+bool Console::ConsoleString::Update(float dt)
+{
+    unk20 = unk20 - dt;
+    if (str.empty()) {
+        return false;
+    }
+    UpdateColor();
+    if (unk20 < 0.0f) {
+        return false;
+    }
+    return true;
+}
+
+namespace Console {
+
+// FUNCTION: 0x00844BF0
+template<> void* TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
+{
+    s_result.Assign(L"");
+    return &s_result;
+}
+
+// FUNCTION: 0x00844CB0
+template<>
+TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(
+    const ECBase::ECString& name, WideCommand function, bool flag)
+    : ConsoleFunc(name)
+{
+    this->flag = flag;
+    this->function = function;
+}
 
 // FUNCTION: 0x00844D80
 template<> void* TemplateConsoleFunc<WideCommand>::Execute(void* args)

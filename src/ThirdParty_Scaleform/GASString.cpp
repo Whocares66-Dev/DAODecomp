@@ -1,5 +1,13 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GUTF8Util.h"
 #include "gfx/GFxASString.h"
+
+#pragma inline_depth(0)
+bool GASStringsDiffer(const GASString& first, const GASString& second)
+{
+    return first.operator!=(second);
+}
+#pragma inline_depth()
 
 // FUNCTION: 0x0091F920 GASString::operator==
 extern bool (GASString::*const CompareActionString)(const char*) const = &GASString::operator==;
@@ -12,3 +20,71 @@ extern bool (GASString::*const CompareActionBuiltin)(const GASString&, bool) con
 
 // FUNCTION: 0x0092F9C0 GASString::CompareBuiltIn_CaseInsensitive
 extern bool (GASString::*const CompareActionBuiltinInsensitive)(const GASString&) const = &GASString::CompareBuiltIn_CaseInsensitive;
+
+// FUNCTION: 0x0097FCF0
+UInt GASString::GetLength() const
+{
+    UInt bytes = pNode->Size;
+    if (pNode->HashFlags & 0x08000000)
+        return bytes;
+
+    UInt length = GUTF8Util::GetLength(pNode->pData, bytes);
+    if (length != bytes)
+        return length;
+    GASStringNode* node = pNode;
+    node->HashFlags |= 0x08000000;
+    return length;
+}
+
+// FUNCTION: 0x00980650
+GASString GASString::AppendChar(UInt32 ch)
+{
+    char bytes[8];
+    SPInt length = 0;
+    GUTF8Util::EncodeChar(bytes, &length, ch);
+    GASStringNode* node = pNode;
+    GASStringManager* manager = node->pManager;
+    return GASString(manager->CreateStringNode(node->pData, node->Size, bytes, length));
+}
+
+// FUNCTION: 0x009806C0
+GASString GASString::Substring(int first, int last) const
+{
+    if (first == last)
+        return GetManager()->CreateEmptyString();
+
+    int index = 0;
+    const char* position = ToCStr();
+    const char* begin = position;
+    const char* end = position;
+    do
+    {
+        if (index == first)
+            begin = position;
+        UInt32 ch = GUTF8Util::DecodeNextChar(&position);
+        ++index;
+        if (index == last)
+        {
+            end = position;
+            break;
+        }
+        if (!ch)
+        {
+            if (index < last)
+                end = position;
+            break;
+        }
+    } while (true);
+    if (end < begin)
+        end = begin;
+
+    return GetManager()->CreateString(begin, end - begin);
+}
+
+// FUNCTION: 0x00980B30
+GASString GASString::ToLower() const
+{
+    ResolveLowercase();
+    GASStringNode* lower = pNode->pLower;
+    return GASString(lower ? lower : GetManager()->GetEmptyStringNode());
+}

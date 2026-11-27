@@ -100,45 +100,6 @@ unsigned Table::FUN_00984160(const char** key, unsigned index) {
     } while (true);
 }
 
-// From src/ThirdParty_Scaleform/0x00984200_FUN_00984200.cpp
-// FUNCTION: 0x00984200
-void GASValue::FUN_00984200(Object* object) {
- if (object && object->iface.vtable->type(&object->iface) == 0x17) {
-  State state;
-  FUN_00983ED0(object->iface.vtable->value(&object->iface, &state));
-  FUN_00980BF0(&state);
-  return;
- }
- if (type != 6 || this->object != object) {
-  FUN_00983360();
-  type = 6;
-  this->object = object;
-  if (object) object->unk8->addref(object);
- }
-}
-
-// From src/ThirdParty_Scaleform/0x00984280_FUN_00984280.cpp
-// FUNCTION: 0x00984280
-void Target::FUN_00984280(Source* source) {
-    switch (source->vf08()) { case 2: case 3: case 4: case 5:
-        FUN_00983EA0((Source*)((char*)source - 0x6c));
-        break;
-    default:
-        FUN_00984200((Source*)((char*)source - 0x10));
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x00984DB0_FUN_00984DB0.cpp
-// FUNCTION: 0x00984DB0
-int Unnamed00984DB0::FUN_00984DB0(const Unnamed00984DB0& other) {
-    if (strcmp(unk40->text, other.unk40->text) == 0 &&
-        strcmp(unk44->text, other.unk44->text) == 0 &&
-        unk48 == other.unk48 && unk4C == other.unk4C &&
-        unk50 == other.unk50 && unk54 == other.unk54)
-        return 1;
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00984E60_FUN_00984E60.cpp
 // FUNCTION: 0x00984E60 FUN_00984E60_object::Set
 void FUN_00984E60_object::Set(unsigned char value) {
@@ -171,71 +132,4 @@ int Fields::FUN_00984EC0(void* other) {
 int FUN_009851A0(int value)
 {
     return value / 20;
-}
-
-// From src/ThirdParty_Scaleform/0x009851C0_FUN_009851C0.cpp
-// FUNCTION: 0x009851C0
-bool FUN_009851C0(unsigned int c)
-{
-    return _iswspace(c) != 0;
-}
-
-// From src/ThirdParty_Scaleform/0x009851E0_FUN_009851E0.cpp
-// FUNCTION: 0x009851E0
-bool FUN_009851E0(int c)
-{
-    return isdigit(c) != 0;
-}
-
-// From src/ThirdParty_Scaleform/0x009852F0_FUN_009852F0.cpp
-// FUNCTION: 0x009852F0
-bool FUN_009852F0(int* out, const char* text, unsigned length)
-{
-    if (!length) return false;
-    int value = 0;
-    int sign = 1;
-    if (*text == '-') { sign = -1; ++text; --length; }
-    else if (*text == '+') { ++text; --length; }
-    for (unsigned i = 0; i < length; ++i) {
-        if (!IsDigit(*text)) return false;
-        value = value * 10 + *text - '0';
-        ++text;
-    }
-    *out = sign * value;
-    return true;
-}
-
-// From src/ThirdParty_Scaleform/0x00985380_FUN_00985380.cpp
-// FUNCTION: 0x00985380
-bool FUN_00985380(float* out, const char* p, int len) {
-    if (!len) return false;
-    const char* end = p + len;
-    int digit;
-    double value = 0.0;
-    double sign = 1.0;
-    if (*p == '-') { sign = -1.0; ++p; }
-    else if (*p == '+') ++p;
-    while (p < end && *p != '.' && *p != ',') {
-        digit = *p;
-        digit = isdigit(digit);
-        if (!digit) return false;
-        digit = *p;
-        value = value * 10.0 + (digit - '0');
-        ++p;
-    }
-    if (p < end && (*p == '.' || *p == ',')) {
-        double fraction = 0.0;
-        ++p;
-        while (p < end) {
-            digit = *p;
-        digit = isdigit(digit);
-        if (!digit) return false;
-        digit = *p;
-            fraction = (fraction + (digit - '0')) * 0.1;
-            ++p;
-        }
-        value += fraction;
-    }
-    *out = (float)(value * sign);
-    return true;
 }

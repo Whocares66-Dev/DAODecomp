@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
@@ -31,6 +32,20 @@ void GASFunctionRefBase::DropRefs()
     LocalFrame = 0;
 }
 
+// FUNCTION: 0x00980C80
+void GASFunctionRefBase::SetLocalFrame(GASLocalFrame* frame, bool internal)
+{
+    if (LocalFrame && !IsInternal())
+        LocalFrame->Release();
+    LocalFrame = frame;
+    if (internal)
+        Flags |= FuncRef_Internal;
+    else
+        Flags &= ~FuncRef_Internal;
+    if (frame && !IsInternal())
+        frame->AddRef();
+}
+
 // FUNCTION: 0x00980CD0
 void GASFunctionRefBase::Invoke(const GASFnCall& fn, const char* methodName) const
 {
@@ -54,4 +69,22 @@ void GASFunctionRefBase::Init(const GASFunctionRefBase& source, UByte flags)
     LocalFrame = 0;
     if (source.LocalFrame)
         SetLocalFrame(source.LocalFrame, source.IsInternal());
+}
+
+// FUNCTION: 0x00980E50
+void GASFunctionRefBase::Assign(const GASFunctionRefBase& other)
+{
+    if (this != &other)
+    {
+        GASFunctionObject* old = Function;
+        if (!(Flags & FuncRef_Weak) && old && old != other.Function)
+            old->Release();
+        Function = other.Function;
+        if (!(Flags & FuncRef_Weak) && Function && old != other.Function)
+            Function->AddRef();
+        if (other.LocalFrame)
+            SetLocalFrame(other.LocalFrame, other.IsInternal());
+        else
+            SetLocalFrame(0, false);
+    }
 }

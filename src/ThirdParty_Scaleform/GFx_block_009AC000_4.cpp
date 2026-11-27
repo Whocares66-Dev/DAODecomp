@@ -92,12 +92,3 @@ int __stdcall FUN_009AF220(Data* p, float value) {
     }
     return (int)(start - value);
 }
-
-// From src/ThirdParty_Scaleform/0x009AF3E0_FUN_009AF3E0.cpp
-// FUNCTION: 0x009AF3E0
-void Obj::Set(int v)
-{
-    m14 = v;
-    _ReadWriteBarrier();
-    m74 |= 1;
-}

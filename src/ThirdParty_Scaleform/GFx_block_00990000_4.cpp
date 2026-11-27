@@ -89,20 +89,6 @@ public:
 };
 // Destroys the embedded drawing context and releases its containing buffer.
 
-// From src/ThirdParty_Scaleform/0x009914D0_FUN_009914D0.cpp
-// FUNCTION: 0x009914D0
-GFxTextEditorKit* GFxEditHost::GetKit() {
- if (!kit) {
-  GFxTextEditorKit* k;
-  int* m = (int*)GMemory::Alloc(0x68);
-  if (m) { m[1] = 0x56471e89; m[2] = 0x9fe1234a; k = ::new(m) GFxTextEditorKit((Arg*)this); }
-  else k = 0;
-  if (kit) { KitRel* o = (KitRel*)kit; o->vt[1](o, 0); }
-  kit = k;
- }
- return kit;
-}
-
 // From src/ThirdParty_Scaleform/0x00991A30_FUN_00991A30.cpp
 // FUNCTION: 0x00991A30
 void GFxArrayData::FUN_00991A30(unsigned n) {
@@ -145,29 +131,6 @@ void Wrapper::Assign(const WrapperSource& source) {
     if (*p) ++(*p)->refCount;
     if (ref) ref->FUN_00924950();
     ref = *p;
-}
-
-// From src/ThirdParty_Scaleform/0x00991E80_FUN_00991E80.cpp
-// FUNCTION: 0x00991E80
-void ObjectView::FUN_00991E80(const Rect& r, int mode) {
- if (r.x1 != unkF8.x1 || r.x2 != unkF8.x2 || r.y1 != unkF8.y1 || r.y2 != unkF8.y2) {
-  unsigned w = cv(unkF8.x2-unkF8.x1);
-  unsigned h = cv(unkF8.y2-unkF8.y1);
-  float a = r.x1, b = r.y1, c = r.x2, d = r.y2;
-  unkF8.x1 = a; unkF8.y1 = b; unkF8.x2 = c; unkF8.y2 = d;
-  volatile Rect tmp; tmp.x1 = unkF8.x1; tmp.y1 = unkF8.y1; tmp.x2 = unkF8.x2; tmp.y2 = unkF8.y2;
-  tmp.x1 += 40.0; tmp.x2 -= 40.0; tmp.y1 += 40.0; tmp.y2 -= 40.0;
-  unk44.x1 = tmp.x1; unk44.y1 = tmp.y1; unk44.x2 = tmp.x2; unk44.y2 = tmp.y2;
-  if (mode == 1) {
-   unsigned char flags = unk14C;
-   if (!(flags & 0x30) && (w == cv(unkF8.x2-unkF8.x1) || (!(unk14D & 8) && !(flags & 3) && !FUN_00991780())) && (h == cv(unkF8.y2-unkF8.y1) || ((flags >> 2 & 3) == 0) || ((flags >> 2 & 3) == 1))) {
-    ++unk148;
-    unsigned n = FUN_00991880(); if (unk54 > n) FUN_00991C00(n);
-    n = FUN_009918A0(); if (unk40 > n) FUN_00991C50(n);
-    unkA0 |= 1;
-   } else unk14E |= 2;
-  }
- }
 }
 
 // From src/ThirdParty_Scaleform/0x00992460_FUN_00992460.cpp

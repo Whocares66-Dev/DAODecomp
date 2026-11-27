@@ -150,15 +150,6 @@ void Context::FUN_009DC0B0() {
     } while (!result.unk4 && end != -1);
 }
 
-// From src/ThirdParty_Scaleform/0x009DC3F0_FUN_009DC3F0.cpp
-// FUNCTION: 0x009DC3F0
-void Stub9DBE60::FUN_009DC3F0(unsigned amount) {
-    if (!Check() && amount > 0) {
-        unk4 += amount;
-        FUN_009DC2F0();
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009DC4C0_FUN_009DC4C0.cpp
 // FUNCTION: 0x009DC4C0
 Receiver* Receiver::FUN_009DC4C0(Receiver* p, void* a, void* b) {

@@ -14,18 +14,6 @@ struct CallbackTable { void* unk0; void (__fastcall *unk4)(CallbackObject*, int)
 struct { int pad0[4]; CallbackObject* unk10; };
 // Lazily allocates a text allocator and releases the previous stored pointer.
 
-// From src/ThirdParty_Scaleform/0x00955160_FUN_00955160.cpp
-// FUNCTION: 0x00955160 std::ghash_set::add
-template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::add<GTL::ghash_node<GASString,
-GFxMovieRoot::StickyVarNode*, GASStringHashFunctor> >(const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode*,
-GASStringHashFunctor>&, size_t);
-
-// From src/ThirdParty_Scaleform/0x00955C70_FUN_00955C70.cpp
-// FUNCTION: 0x00955C70 std::ghash_set::add
-template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::add<GTL::ghash_node<GASString,
-GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString,
-GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref&, size_t);
-
 // From src/ThirdParty_Scaleform/0x00956180_FUN_00956180.cpp
 // FUNCTION: 0x00956180
 GFxTextAllocator* __fastcall FUN_00989E90(void* object) {
@@ -42,9 +30,3 @@ GFxTextAllocator* __fastcall FUN_00989E90(void* object) {
     }
     return (GFxTextAllocator*)*(CallbackObject* volatile*)slot;
 }
-
-// From src/ThirdParty_Scaleform/0x00956380_FUN_00956380.cpp
-// FUNCTION: 0x00956380 std::ghash_set::set
-template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::set<GTL::ghash_node<GASString,
-GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString,
-GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref&);

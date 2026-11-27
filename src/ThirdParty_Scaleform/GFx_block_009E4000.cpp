@@ -251,22 +251,6 @@ void FUN_009E4D20(Array* array, Compare compare)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009E4E50_FUN_009E4E50.cpp
-// FUNCTION: 0x009E4E50
-bool Iterator::FUN_009E4E50(int (__cdecl *fn)(Entry*)) {
-    unk20 = false;
-    if (unk8) {
-        --unk8;
-        unk14 = unk18;
-        unsigned i = unk4++;
-        unk10 = &unk0->unkC[i >> 6][i & 63];
-        unk18 = unk8 ? unk0->unkC[unk4 >> 6][unk4 & 63].unk0 : unkC;
-        unk1C = fn(unk10);
-        return true;
-    }
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x009E4ED0_FUN_009E4ED0.cpp
 // FUNCTION: 0x009E4ED0
 void FUN_009E4ED0(SortArray<unsigned>& arr, SortLess less, int end)

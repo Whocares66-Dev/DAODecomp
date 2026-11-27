@@ -62,71 +62,6 @@ struct Container {
 };
 // Retrieves an element from a segmented collection or marks the result empty.
 
-// From src/ThirdParty_Scaleform/0x00980180_FUN_00980180.cpp
-// FUNCTION: 0x00980180
-void FUN_00980080_Class::FUN_00980180(unsigned size) {
- if (size <= 0) { FUN_0090B3D0(&table); return; }
- unsigned capacity;
- if (size < 8) capacity = 8;
- else { float n = (float)log((float)(size - 1)); n = (float)(n / 0.6931471824645996); n = (float)(n + 1.0); capacity = 1 << (unsigned)n; }
- FUN_00980080_Class result; result.table = 0;
- result.table = (Table*)GMemory::Alloc(capacity * 8 + 8);
- result.table->count = 0;
- result.table->mask = capacity - 1;
- for (unsigned i = 0; i < capacity; ++i) result.table->entries[i].next = -2;
- if (table) {
-  unsigned mask = table->mask;
-  for (unsigned i = 0; i <= mask; ++i) {
-   Entry* e = &table->entries[i];
-   if (e->next != -2) { result.FUN_00980080(e->value, e->value->hash); e->next = -2; }
-  }
-  GMemory::Free(table);
- }
- table = result.table;
-}
-
-// From src/ThirdParty_Scaleform/0x00980650_FUN_00980650.cpp
-// FUNCTION: 0x00980650
-int* ScaleformThing::FUN_00980650(int* out, unsigned int value) {
-    char local[8];
-    int* result = 0;
-    ((SmallObject*)&result)->FUN_0090EA90(local, &result, value);
-    int* vtable = this->vtable;
-    Factory* factory = (Factory*)vtable[1];
-    int* object = factory->FUN_00980540((void*)vtable[0], (void*)vtable[5], local, result);
-    *out = (int)object;
-    ((RefObj*)object)->refs++;
-    return out;
-}
-
-// From src/ThirdParty_Scaleform/0x009806C0_FUN_009806C0.cpp
-// FUNCTION: 0x009806C0
-Node** Object::FUN_009806C0(Node** out, int first, int last) {
-    if (first == last) {
-        Buffer* __restrict b = state->buffer;
-        Node* n = &b->node;
-        ++n->refs;
-        *out = n;
-        return out;
-    }
-    int i = 0;
-    char* pos = state->start;
-    char* begin = pos;
-    char* end = pos;
-    do {
-        if (i == first) begin = pos;
-        int ok = FUN_0090E7B0(&pos);
-        ++i;
-        if (i == last) { end = pos; break; }
-        if (!ok) { if (i < last) end = pos; break; }
-    } while (true);
-    if (end < begin) end = begin;
-    Node* result = state->buffer->FUN_009803E0(begin, end - begin);
-    ++result->refs;
-    *out = result;
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x00980870_FUN_00980870.cpp
 // FUNCTION: 0x00980870
 RefCounted** Owner::FUN_00980870(RefCounted** out, void*** input) {
@@ -136,16 +71,6 @@ RefCounted** Owner::FUN_00980870(RefCounted** out, void*** input) {
     ++value->refs;
     *out = value;
     return out;
-}
-
-// From src/ThirdParty_Scaleform/0x00980B30_FUN_00980B30.cpp
-// FUNCTION: 0x00980B30
-Handle Wrapper::FUN_00980B30() {
-    if (!object->unk8) object->FUN_009808A0();
-    RefObject* q = object;
-    HandleTarget* p = q->unk8;
-    if (!p) p = reinterpret_cast<HandleTarget*>(q->unk4 + 0x14);
-    return Handle(p);
 }
 
 // From src/ThirdParty_Scaleform/0x00980C30_FUN_00980C30.cpp
@@ -191,19 +116,3 @@ Result* __fastcall FUN_00980FA0(Container* self, void*, Result* result, unsigned
     result->FUN_00982B90(*element);
     return result;
 }
-
-// From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
-// FUNCTION: 0x00981020
-void GASSuperObject::ResetAltProto()
-{
-    if (SavedProto)
-    {
-        SuperProto = SavedProto;
-        SavedProto = NULL;
-        pProto = SuperProto;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009817E0_FUN_009817E0.cpp
-// FUNCTION: 0x009817E0
-GASFunctionObject::GASFunctionObject(GASStringContext* psc) : GASObject((GASStringContext*)0) {}

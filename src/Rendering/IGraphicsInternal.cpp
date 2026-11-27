@@ -27,9 +27,16 @@
 #include "Renderer/ShaderParameter.h"
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Stub.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Renderer/VertexStreamList.h"
+#include "ResourceHandle.h"
+#include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
 
+void __cdecl FUN_00542970(bool value);  // 0x00542970, the setter for the graphics option at 0x00BF7B74
+
 extern unsigned char g_gameRenderingEnabled;
+extern ECBase::ECString g_emptyString;
 extern unsigned int g_streamingThreadId;
 extern int g_lastAppliedMaterialPass;
 extern double g_aspectRatioSixteenByNine;
@@ -58,6 +65,7 @@ void __cdecl SelectRenderThreadDriver(bool threaded);
 }
 
 namespace GraphicsStructures {
+unsigned int __cdecl GetVertexStride(VertexElement* elements);
 void AdvanceFrameStamp();
 void ShutdownPrimitives();
 void DestroyParticleVertexPools();
@@ -111,6 +119,13 @@ void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance
     void* manager = scene->GetManager(1);
     if (manager != 0)
         ((Renderer::LightManagerDefault*)manager)->ApplyQuality();
+}
+
+// FUNCTION: 0x00527310
+void Eclipse::IGraphicsInternal::SetClearColor(float* rgba)
+{
+    if (renderer != 0)
+        renderer->SetClearColor(*reinterpret_cast<const Renderer::ClearColor*>(rgba));
 }
 
 // FUNCTION: 0x00527320
@@ -229,6 +244,12 @@ void* Eclipse::IGraphicsInternal::CreateModelNodeFromFile(void* name, void* a2, 
     return result;
 }
 
+// FUNCTION: 0x00527750
+void Eclipse::IGraphicsInternal::SetFlag_BF7B74(bool value)
+{
+    FUN_00542970(value);
+}
+
 // FUNCTION: 0x00527760
 void Eclipse::IGraphicsInternal::SetSimplePixelShaders(bool value)
 {
@@ -316,6 +337,18 @@ void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
             }
         }
     }
+}
+
+// FUNCTION: 0x00527A70
+void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
+{
+    field50 = width;
+    field54 = height;
+    if (scene58 != 0 && reinterpret_cast<Stub*>(scene58)->GetDword_0xC0() != 0) {
+        Graphics::ICamera* camera = static_cast<Graphics::ICamera*>(reinterpret_cast<Stub*>(scene58)->GetDword_0xC0());
+        camera->SetViewport(0, 0, width, height);
+    }
+    static_cast<Console::Console*>(Console::Console::Get())->SetViewportHeight(height);
 }
 
 // FUNCTION: 0x00527AC0
@@ -453,6 +486,28 @@ void* Eclipse::IGraphicsInternal::CreateDebugMesh(void* points)
     return GraphicsStructures::CreateTriangleMeshPrimitive(4, points, 0, 0);
 }
 
+// FUNCTION: 0x00527EF0
+Graphics::IBaseObject* Eclipse::IGraphicsInternal::CreateModelNode(
+    const ECBase::ECString& model, const ECBase::ECString& name, int a3, int a4, int a5)
+{
+    if (g_streamingThreadId != static_cast<unsigned int>(-1)) {
+        if (Multithreading::GetCurrentThreadId() == g_streamingThreadId) {
+            GraphicsStructures::GraphicsStructuresManager* manager = GraphicsStructures::GraphicsStructuresManager::Get();
+            // The original resolves the slot before fetching the pool ID.
+            typedef Graphics::IBaseObject* (__thiscall *CreateDirect)(
+                GraphicsStructures::GraphicsStructuresManager*, const ECBase::ECString*, const ECBase::ECString*,
+                int, unsigned int, int, int, int, const ECBase::ECString*, const ECBase::ECString*, void*);
+            CreateDirect* slot = *reinterpret_cast<CreateDirect**>(manager) + 4;
+            return (*slot)(manager, &model, &name, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(),
+                           a3, a4, a5, &g_emptyString, &g_emptyString, 0);
+        }
+    }
+    GraphicsStructures::GraphicsStructuresManager* manager = GraphicsStructures::GraphicsStructuresManager::Get();
+    return static_cast<Graphics::IBaseObject*>(manager->CreateObjectFromArgs(
+        const_cast<ECBase::ECString*>(&model), const_cast<ECBase::ECString*>(&name), a3, a4, a5,
+        &g_emptyString, &g_emptyString));
+}
+
 // FUNCTION: 0x00527F90
 void Eclipse::IGraphicsInternal::RequestScreenshot(void* request, bool deferred, bool hideInterfaceArg)
 {
@@ -503,6 +558,19 @@ void Eclipse::IGraphicsInternal::ForwardToRenderers(void* x)
         renderer->CollectResourceFootprint(reinterpret_cast<int>(x));
     if (overlay60 != 0)
         overlay60->CollectResourceFootprint(reinterpret_cast<int>(x));
+}
+
+// FUNCTION: 0x00528090
+void Eclipse::IGraphicsInternal::DrawMixGui(const void* arg)
+{
+    typedef void (__thiscall *SetTexture)(Graphics::GraphicsDriver*, void*, int);
+    SetTexture* driverSlots = *reinterpret_cast<SetTexture**>(renderThreadDriver);
+    ResourceHandle* handle = static_cast<ResourceHandle*>(const_cast<void*>(arg));
+    driverSlots[0x11C / 4](renderThreadDriver,
+        static_cast<SmartData::Attribute<void*>*>(handle->GetDword_0x0())->Get(), 0);
+
+    static_cast<Graphics::MaterialObjectInstance*>(objD)->Render(objE, Renderer::GetViewState(), reinterpret_cast<void*>(1));
+    renderThreadDriver->SetTexture(0, 0);
 }
 
 // FUNCTION: 0x00528170
@@ -576,6 +644,155 @@ void Eclipse::IGraphicsInternal::RegisterObject(Graphics::IBaseObject* obj)
 void Eclipse::IGraphicsInternal::AddOffscreenScene(Graphics::ISceneInstance* value)
 {
     offscreenScenes.push_back(value);
+}
+
+// FUNCTION: 0x00529530
+void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
+{
+    if (objE != 0)
+        submitDriver->DestroyBatch(static_cast<Graphics::Batch*>(objE));
+
+    GraphicsStructures::VertexElement* elems = new GraphicsStructures::VertexElement[3];
+    elems[2].stream = -1;
+    elems[0].unk8 = 3;
+    elems[0].usage = 0;
+    elems[0].unk14 = 0;
+    elems[0].unk4 = 0;
+    elems[0].stream = 0;
+    elems[0].usageIndex = 0;
+    elems[1].unk8 = 1;
+    elems[1].usage = 5;
+    elems[1].unk14 = 0;
+    elems[1].unk4 = 0x10;
+    elems[1].stream = 0;
+    elems[1].usageIndex = 0;
+
+    unsigned w = vf40();
+    float hx = (float)(0.5 / (float)w);
+    unsigned h = GetFrequency();
+    float hy = (float)(0.5 / (float)h);
+
+    struct Vertex {
+        float x, y, z, w;
+        float u, v;
+    };
+    Vertex vertices[4];
+    for (int i = 0; i < 4; ++i) {
+        vertices[i].z = 0.0f;
+        vertices[i].w = 1.0f;
+    }
+    vertices[0].x = -1.0f;
+    vertices[0].y = -1.0f;
+    vertices[0].u = 0.0f + hx;
+    vertices[0].v = 1.0f + hy;
+    vertices[1].x =  1.0f;
+    vertices[1].y = -1.0f;
+    vertices[1].u = 1.0f + hx;
+    vertices[1].v = 1.0f + hy;
+    vertices[2].x = -1.0f;
+    vertices[2].y =  1.0f;
+    vertices[2].u = 0.0f + hx;
+    vertices[2].v = 0.0f + hy;
+    vertices[3].x =  1.0f;
+    vertices[3].y =  1.0f;
+    vertices[3].u = 1.0f + hx;
+    vertices[3].v = 0.0f + hy;
+    Graphics::VertexRenderStream* buffer = directDriver->CreateVertexStream(vertices, 0x60, 2, 1, 0, 0);
+
+    Renderer::VertexStreamEntry entry;
+    entry.offset = 0;
+    entry.unk8 = 0;
+    entry.stride = GraphicsStructures::GetVertexStride(elems);
+    entry.stream = buffer;
+
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> v(0);
+    v.push_back(entry);
+    objE = directDriver->CreateBatch(&v, 4, 1, 0, elems, 0);
+}
+
+// FUNCTION: 0x005297B0
+void Eclipse::IGraphicsInternal::BuildVignetteMesh()
+{
+    if (vignetteMesh != 0) {
+        submitDriver->DestroyBatch(static_cast<Graphics::Batch*>(vignetteMesh));
+    }
+
+    GraphicsStructures::VertexElement* elements = new GraphicsStructures::VertexElement[3];
+    elements[0].unk8 = 3;
+    elements[0].usage = 0;
+    elements[0].unk14 = 0;
+    elements[0].unk4 = 0;
+    elements[0].stream = 0;
+    elements[0].usageIndex = 0;
+    elements[1].unk8 = 1;
+    elements[1].usage = 5;
+    elements[1].unk14 = 0;
+    elements[1].unk4 = 16;
+    elements[1].stream = 0;
+    elements[1].usageIndex = 0;
+    elements[2].stream = -1;
+    float vertices[48];
+    vertices[2] = 0.0f;
+    vertices[3] = 1.0f;
+    vertices[9] = 1.0f;
+    vertices[15] = 1.0f;
+    vertices[21] = 1.0f;
+    vertices[27] = 1.0f;
+    vertices[33] = 1.0f;
+    vertices[39] = 1.0f;
+    vertices[45] = 1.0f;
+    vertices[8] = 0.0f;
+    vertices[14] = 0.0f;
+    vertices[20] = 0.0f;
+    vertices[26] = 0.0f;
+    vertices[32] = 0.0f;
+    vertices[38] = 0.0f;
+    vertices[44] = 0.0f;
+    vertices[0] = -1.0f;
+    vertices[1] = 1.0f;
+    vertices[4] = 0.0f;
+    vertices[5] = 0.0f;
+    vertices[6] = -0.5f;
+    vertices[7] = 1.0f;
+    vertices[18] = -0.5f;
+    vertices[10] = 1.0f;
+    vertices[17] = 1.0f;
+    vertices[22] = 1.0f;
+    vertices[23] = 1.0f;
+    vertices[11] = 0.0f;
+    vertices[16] = 0.0f;
+    vertices[12] = -1.0f;
+    vertices[13] = -1.0f;
+    vertices[19] = -1.0f;
+    vertices[24] = 0.5f;
+    vertices[36] = 0.5f;
+    vertices[25] = 1.0f;
+    vertices[28] = 1.0f;
+    vertices[30] = 1.0f;
+    vertices[31] = 1.0f;
+    vertices[40] = 1.0f;
+    vertices[41] = 1.0f;
+    vertices[42] = 1.0f;
+    vertices[47] = 1.0f;
+    vertices[29] = 0.0f;
+    vertices[34] = 0.0f;
+    vertices[35] = 0.0f;
+    vertices[46] = 0.0f;
+    vertices[37] = -1.0f;
+    vertices[43] = -1.0f;
+
+    Graphics::VertexRenderStream* verticesStream = directDriver->CreateVertexStream(vertices, 192, 2, 1, 0, 0);
+    unsigned short indices[12] = {0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7};
+    Graphics::IndexRenderStream* indexStream = directDriver->CreateIndexStream(indices, 24, 2, 0);
+
+    Renderer::VertexStreamEntry stream;
+    stream.offset = 0;
+    stream.unk8 = 0;
+    stream.stride = GraphicsStructures::GetVertexStride(elements);
+    stream.stream = verticesStream;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+    streams.push_back(stream);
+    vignetteMesh = directDriver->CreateIndexedBatch(indexStream, &streams, 12, 0, 0, 0, 0, elements, 8, 0, 0);
 }
 
 // FUNCTION: 0x00529C00

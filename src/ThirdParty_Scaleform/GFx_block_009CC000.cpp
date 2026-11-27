@@ -26,19 +26,6 @@ int FUN_009CC770_this::FUN_009CC770(float* point) {
     return result > 9.999999747378752e-05;
 }
 
-// From src/ThirdParty_Scaleform/0x009CED80_FUN_009CED80.cpp
-// FUNCTION: 0x009CED80
-void* __fastcall FUN_009CED80(void* self, void*) {
-    int* words = (int*)self;
-    words[2] = 0;
-    words[3] = 0;
-    ((GMatrix2D*)((char*)self + 0x10))->SetIdentity();
-    *(unsigned char*)self = 0;
-    *((unsigned char*)self + 1) = 2;
-    words[1] = 0;
-    return self;
-}
-
 // From src/ThirdParty_Scaleform/0x009CFAA0_FUN_009CFAA0.cpp
 // FUNCTION: 0x009CFAA0
 void Owner::Replace(unsigned char* param) {

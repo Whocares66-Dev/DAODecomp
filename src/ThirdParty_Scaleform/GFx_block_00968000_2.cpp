@@ -155,47 +155,6 @@ struct ResourceDetails { int pad0[15]; float value; };
 struct GFxResourceData { int pad0[7]; ResourceDetails* field1c; };
 struct GFxSpriteDef { int pad0[4]; GFxResourceData* resource; float vfunction18(); };
 
-// From src/ThirdParty_Scaleform/0x009681B0_FUN_009681B0.cpp
-// FUNCTION: 0x009681B0
-void GFxSprite::FUN_009681B0() {
- if (FUN_00967F80()) {
-  char* p = vfunction17() + 0xae6;
-  _ReadWriteBarrier();
-  if (*p != 1) {
-   Event e;
-   e.unk4 = 0; e.unk8 = 0; e.unkA = 0; e.unkC = 0; e.unkD = 0;
-   e.type = 0x2000; e.unkB = -1;
-   OnButtonEvent(&e);
-  }
- }
-}
-
-// From src/ThirdParty_Scaleform/0x00968290_FUN_00968290.cpp
-// FUNCTION: 0x00968290
-int ScaleformThing::FUN_00968290() {
- if (FUN_00967F80()) {
- Context* context = f58();
- Value value; value.type = 0;
- void** slot = &context->unk78;
- void* field = *slot;
- if (unk6C.f34(slot, (char*)field + 0x1d4, &value) && !value.FUN_00982F20(context)) {
-  if (value.type >= 5) value.FUN_00983360();
-  return 0;
- }
- if (value.type >= 5) value.FUN_00983360();
- return 1;
- }
- return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00969210_FUN_00969210.cpp
-// FUNCTION: 0x00969210
-void Object::FUN_00969210(int value)
-{
-    First(1);
-    ((Object*)*(int*)((char*)this + 0x1B4))->Second(value);
-}
-
 // From src/ThirdParty_Scaleform/0x0096A330_FUN_0096A330.cpp
 // FUNCTION: 0x0096A330
 void __fastcall FUN_0096A330(char* self, void*, GASEnv* env, Pair* table, int arg) {
@@ -229,16 +188,6 @@ void __fastcall FUN_0096A330(char* self, void*, GASEnv* env, Pair* table, int ar
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0096B120_FUN_0096B120.cpp
-// FUNCTION: 0x0096B120
-void __fastcall FUN_0096B120(Container* self) {
- for(Iterator it = self->Begin(); !it.IsEnd(); it.Next()) {
-  unsigned char* type = &(*it.table)->entries[it.index].type;
-  if (*type == 8 || *type == 11)
-   ((FUN_00980C80_owner*)(type + 4))->FUN_00980C80(0, false);
- }
-}
-
 // From src/ThirdParty_Scaleform/0x0096B4F0_FUN_0096B4F0.cpp
 // FUNCTION: 0x0096B4F0
 unsigned* __fastcall FUN_0096B4F0(unsigned* p) {
@@ -253,7 +202,3 @@ unsigned* __fastcall FUN_0096B4F0(unsigned* p) {
     if (block) *block = 0;
     return p;
 }
-
-// From src/ThirdParty_Scaleform/0x0096BE50_FUN_0096BE50.cpp
-// FUNCTION: 0x0096BE50
-float GFxSpriteDef::vfunction18() { return resource->field1c->value; }

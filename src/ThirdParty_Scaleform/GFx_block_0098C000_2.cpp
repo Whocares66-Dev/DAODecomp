@@ -127,13 +127,6 @@ ScaleformUnknown* __fastcall FUN_0098C630(GFxStyledText* self, void*, const Iter
     return inserted;
 }
 
-// From src/ThirdParty_Scaleform/0x0098D360_FUN_0098D360.cpp
-// FUNCTION: 0x0098D360
-unsigned GFxStyledTextForwarder::FUN_0098D360(const char* text, unsigned length, const GFxTextFormat* format, const GFxTextParagraphFormat* paragraphFormat)
-{
-    return FUN_0098C6F0(text, length, 1, format, paragraphFormat);
-}
-
 // From src/ThirdParty_Scaleform/0x0098D380_FUN_0098D380.cpp
 // FUNCTION: 0x0098D380
 void GFxStyledTextMethods::FUN_0098D380(const wchar_t* text, unsigned length,

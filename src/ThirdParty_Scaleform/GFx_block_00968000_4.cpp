@@ -75,10 +75,3 @@ bool __fastcall FUN_0096A440(void* self, void*, int** env, GASValue* value)
     if (temp.type >= 5) temp.FUN_00983360();
     return true;
 }
-
-// From src/ThirdParty_Scaleform/0x0096BE70_FUN_0096BE70.cpp
-// FUNCTION: 0x0096BE70
-int GFxSpriteDef::vfunction24()
-{
-    return field10->stage1c->value20 + 0xc;
-}

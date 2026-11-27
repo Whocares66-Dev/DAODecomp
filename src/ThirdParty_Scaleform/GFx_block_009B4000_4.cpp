@@ -69,17 +69,6 @@ public:
 namespace GMemory { void* __stdcall Alloc(unsigned); }
 // Assigns an indexed array value or delegates to the object implementation.
 
-// From src/ThirdParty_Scaleform/0x009B42D0_FUN_009B42D0.cpp
-// FUNCTION: 0x009B42D0
-Output* GASStringObject::vfunction3(Output* volatile out) {
-    Output* result = out;
-    GASStringData* data = this->data;
-    data->refCount++;
-    result->type = 5;
-    result->value = data;
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x009B6780_FUN_009B6780.cpp
 // FUNCTION: 0x009B6780
 void Collection::FUN_009B6780(const Collection& other) {

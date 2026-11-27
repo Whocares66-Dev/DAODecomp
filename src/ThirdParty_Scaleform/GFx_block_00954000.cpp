@@ -122,14 +122,6 @@ typedef void (__fastcall *SecondCallback)(void*, int);
 extern unsigned char __cdecl FUN_0093DC70(int, int, void*, void*, int, int);
 unsigned char __fastcall FUN_00966570(char* obj, int, int a, int b, int c, int d);
 
-// From src/ThirdParty_Scaleform/0x00954040_FUN_00954040.cpp
-// FUNCTION: 0x00954040
-GFxLoadQueueEntryMT_LoadCSS::~GFxLoadQueueEntryMT_LoadCSS() throw() {
-    _ReadWriteBarrier();
-    if (unk18) (*(ReleaseFn**)((char*)unk18 + 8))[1](unk18, 0);
-    if (unk14) (*(ReleaseFn**)((char*)unk14 + 8))[1](unk14, 0);
-}
-
 // From src/ThirdParty_Scaleform/0x00954910_FUN_00954910.cpp
 // FUNCTION: 0x00954910
 void FUN_00954910_Object::FUN_00954910(GASEnvironment* env, const GASValue* value, ExternalValue* out) {
@@ -142,27 +134,6 @@ void FUN_00954910_Object::FUN_00954910(GASEnvironment* env, const GASValue* valu
  case 4: { unsigned i=buffer->count++; if(buffer->capacity < buffer->count) buffer->FUN_009539F0(buffer->count); RefObj* s; RefHolder* slot = &buffer->items[i]; slot->Assign(value->FUN_00983980(&s,env,-1)); Release(s); const char* text=buffer->items[i].p->text; out->type=4; out->str=text; return; }
  case 5: { ScaleformStringRef s; value->FUN_00983980(&s.p,env,-1); unsigned short* dst=(unsigned short*)((GMemoryBuffer*)buffer)->Resize(s.GetLengthCached()*2+2); GUTF8Util::DecodeString(dst,s.p->text,-1); out->type=5; out->wstr=dst; Release(s.p); return; }
  }
-}
-
-// From src/ThirdParty_Scaleform/0x00955100_FUN_00955100.cpp
-// FUNCTION: 0x00955100
-void Array::FUN_00955100(unsigned index) {
-    if (count == 1) { FUN_00951750(0); return; }
-    ReleaseRef(&entries[index].unk4);
-    memmove(entries + index, entries + index + 1, (count - index - 1) * sizeof(Entry));
-    --count;
-}
-
-// From src/ThirdParty_Scaleform/0x009559F0_FUN_009559F0.cpp
-// FUNCTION: 0x009559F0
-unsigned int ScaleformObject::Add(Item* param_1) {
-    counter++;
-    GArrayDataBase* array = &entries;
-    param_1->sequence = counter;
-    unsigned int newSize = array->size + 1;
-    array->Resize(newSize);
-    ((Item**)array->data)[newSize - 1] = param_1;
-    return counter;
 }
 
 // From src/ThirdParty_Scaleform/0x00956140_FUN_00956140.cpp
@@ -182,61 +153,6 @@ void Owner::FUN_00956140(int value) {
     } while (i < n);
 }
 
-// From src/ThirdParty_Scaleform/0x00956810_FUN_00956810.cpp
-// FUNCTION: 0x00956810
-void GFxUnkOwner::FUN_00956810()
-{
-	if (unk8 != 0) {
-		unk4->FUN_00956780(unk8);
-	}
-}
-
-// From src/ThirdParty_Scaleform/0x00956830_FUN_00956830.cpp
-// FUNCTION: 0x00956830
-FUN_00927540_t* FUN_00956830_t::FUN_00956830() {
-    FUN_00956780_t* p = owner;
-    if (p->generation != generation) { index = 0; generation = p->generation; }
-    FUN_00927540_t* item = p->buckets[index].head;
-    while (!item) {
-        ++index;
-        if (index >= 7) break;
-        item = p->buckets[index].head;
-    }
-    if (item) {
-        if (item == p->buckets[index].tail) p->buckets[index].tail = item->next;
-        owner->buckets[index].head = item->next;
-        item->next = 0;
-    }
-    if (!owner->buckets[index].head) {
-        owner->buckets[index].tail = 0;
-        owner->buckets[index].count = 0;
-    }
-    if (previous) owner->FUN_00956780(previous);
-    previous = item;
-    return item;
-}
-
 // From src/ThirdParty_Scaleform/0x009568F0_FUN_009568F0.cpp
 // FUNCTION: 0x009568F0
 FUN_009568F0::FUN_009568F0(int value, int field) : Obj(value) { unk10 = field; }
-
-// From src/ThirdParty_Scaleform/0x009570E0_GFxMovieRoot_Invoke.cpp
-// FUNCTION: 0x009570E0
-unsigned char GFxMovieRoot::Invoke(const char* name, void* result, const char* fmt, ...)
-{
- if(!unk24) return 0;
- unsigned saved, temp;
- _controlfp_s(&saved,0,0);
- _controlfp_s(&temp,0,0x30000);
- Value v; v.type=0;
- unsigned char ok;
- void* p;
- if(unk9EC && (p=FUN_009560D0(name)) != 0)
-   ok=FUN_0094E9A0(name,p,&v,fmt,(va_list*)(&fmt+1));
- else
-   ok=FUN_00966570((char*)unk24,(int)&v,(int)name,(int)&v,(int)fmt,(int)(&fmt+1));
- if(ok && result) { unk9D8->unk18=0; FUN_00954910(unk24->f23(),&v,result); }
- if(v.type>=5) v.FUN_00983360();
- _controlfp_s(&temp,saved,0x30000);
- return ok;
-}

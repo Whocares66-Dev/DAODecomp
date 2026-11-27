@@ -80,15 +80,6 @@ GASExternalInterface* GASExternalInterfaceCtorFunction::vfunction13(int arg)
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009CBBB0_FUN_009CBBB0.cpp
-// FUNCTION: 0x009CBBB0
-GASExternalInterfaceProto::GASExternalInterfaceProto(int* a, int b, int c)
-    : GASPrototype<GASExternalInterface, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASExternalInterfaceProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASExternalInterfaceProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B54C48, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009CBF60_FUN_009CBF60.cpp
 // FUNCTION: 0x009CBF60
 char* __fastcall FUN_009CBF60(char* self, void* unused, RefThing* p, int** ref) {

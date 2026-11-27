@@ -206,37 +206,6 @@ void S::FUN_009E2FD0(unsigned a, unsigned b) {
   }
 }
 
-// From src/ThirdParty_Scaleform/0x009E3290_FUN_009E3290.cpp
-// FUNCTION: 0x009E3290
-void __stdcall FUN_009E3290(const short* input, float* x, float* y)
-{
-    *x = (float)input[0];
-    *y = (float)input[1];
-}
-
-// From src/ThirdParty_Scaleform/0x009E3380_FUN_009E3380.cpp
-// FUNCTION: 0x009E3380
-void __stdcall FUN_009E3380(int* param_1, int param_2)
-{
-    param_1[1] = param_2;
-}
-
-// From src/ThirdParty_Scaleform/0x009E33D0_FUN_009E33D0.cpp
-// FUNCTION: 0x009E33D0
-void __fastcall FUN_009E33D0(void* param_1)
-{
-    void* p = *(void**)((char*)param_1 + 8);
-    if (p)
-        GMemory::Free(p);
-}
-
-// From src/ThirdParty_Scaleform/0x009E3560_FUN_009E3560.cpp
-// FUNCTION: 0x009E3560
-void __fastcall FUN_009E3560(int* self, void*, void* target, int value) {
-    Callback fn = (*(Callback**)target)[14];
-    fn(target, self[2], self[0], *(int*)self[3], value);
-}
-
 // From src/ThirdParty_Scaleform/0x009E37A0_FUN_009E37A0.cpp
 // FUNCTION: 0x009E37A0
 int FUN_009E37A0(Outer* param_1)

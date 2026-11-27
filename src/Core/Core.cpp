@@ -18,6 +18,14 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphPointer
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
 typedef ECBase::ECHashMap<ECBase::ECString*, Resource*> ResourceMap;
 
+// The executable also has a separate string-array accessor COMDAT with a different default element.
+// FUNCTION: 0x004560F0
+template<>
+void* ECBase::ECDynArray<ECBase::ECString>::At(unsigned int index)
+{
+    return GetOrDefault(index);
+}
+
 // FUNCTION: 0x0046DCB0
 template<class T>
 void Core::Vector::VectorRemoveValueUnordered(const T& value)

@@ -22,6 +22,12 @@ void GASBooleanCtorFunction::GlobalCtor(const GASFnCall& fn)
     }
 }
 
+// FUNCTION: 0x009B9430
+GASBooleanCtorFunction::GASBooleanCtorFunction(GASStringContext*)
+    : GASCFunctionObject(GlobalCtor)
+{
+}
+
 // From src/ThirdParty_Scaleform/0x009B9870_GASBooleanCtorFunction_Register.cpp
 // FUNCTION: 0x009B9870
 GASFunctionRef GASBooleanCtorFunction::Register(GASGlobalContext* gc)

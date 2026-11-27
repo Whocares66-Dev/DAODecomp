@@ -5,6 +5,11 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxArray.h"
 
+
+template<> GASPrototype<GASStringObject>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
+template<> void GASPrototype<GASStringObject>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
+extern const GASNameFunction DAT_00C1A8C0[];
+
 // FUNCTION: 0x009B42F0
 void GASStringProto::StringCharCodeAt(const GASFnCall& fn)
 {
@@ -367,4 +372,11 @@ void GASStringProto::StringSplit(const GASFnCall& fn)
     }
     GPtr<GASArrayObject> result = StringSplit(fn.Env, object->GetString(), delimiters, limit);
     fn.Result->SetAsObject(result);
+}
+
+// FUNCTION: 0x009B5A60
+GASStringProto::GASStringProto(GASStringContext* sc, GASObject* prototype, const GASFunctionRef& constructor)
+    : GASPrototype<GASStringObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, DAT_00C1A8C0, prototype);
 }

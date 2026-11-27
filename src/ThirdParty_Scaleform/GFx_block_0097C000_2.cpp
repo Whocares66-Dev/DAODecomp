@@ -214,40 +214,6 @@ void UnknownObject::FUN_0097FC40(Data* data, int arg)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0097FCF0_FUN_0097FCF0.cpp
-// FUNCTION: 0x0097FCF0
-int ScaleformStringRef::GetLengthCached()
-{
-    int bytes = node->length;
-    if ((node->flags & 0x08000000) != 0)
-        return bytes;
-    int length = GUTF8Util::GetLength(node->data, bytes);
-    if (length != bytes)
-        return length;
-    SetValid();
-    return length;
-}
-
-// From src/ThirdParty_Scaleform/0x0097FED0_FUN_0097FED0.cpp
-// FUNCTION: 0x0097FED0
-unsigned __fastcall FUN_0097FED0(unsigned** self, void*, const CompareData* key, unsigned bucket)
-{
-    unsigned* table = *self;
-    unsigned* entry = table + 2 + bucket * 2;
-    unsigned index = bucket;
-    if (*entry != (unsigned)-2 && (((CompareRecord*)entry[1])->hash & table[1]) == bucket) {
-        for (;;) {
-            if ((((CompareRecord*)entry[1])->hash & table[1]) == bucket && FUN_0097FEA0((CompareRecord*)entry[1], key))
-                return index;
-            index = *entry;
-            if (index == (unsigned)-1) break;
-            table = *self;
-            entry = table + 2 + index * 2;
-        }
-    }
-    return (unsigned)-1;
-}
-
 // From src/ThirdParty_Scaleform/0x0097FF40_FUN_0097FF40.cpp
 // FUNCTION: 0x0097FF40
 void FreeListOwner::FUN_0097FF40(FreeListBlock* entry) {

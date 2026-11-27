@@ -89,13 +89,6 @@ struct FUN_009966E0_owner {
     int* FUN_009966E0();
 };
 
-// From src/ThirdParty_Scaleform/0x00994110_FUN_00994110.cpp
-// FUNCTION: 0x00994110
-void __fastcall FUN_00994110(Holder* self) {
-    if (!self->object) self->object = new FUN_009DBEF0_t;
-    FUN_00991530(self);
-}
-
 // From src/ThirdParty_Scaleform/0x00994650_FUN_00994650.cpp
 // FUNCTION: 0x00994650
 void HashTable::FUN_00994650(unsigned** key) {
@@ -115,67 +108,4 @@ void HashTable::FUN_00994650(unsigned** key) {
         }
     }
     FUN_009944D0(key, h);
-}
-
-// From src/ThirdParty_Scaleform/0x009946C0_FUN_009946C0.cpp
-// FUNCTION: 0x009946C0
-int* __fastcall FUN_009946C0(int* p, void*, int a, int b)
-{
-    p[0] = a;
-    p[1] = 0;
-    p[2] = 0;
-    p[3] = 0;
-    FUN_00992100(p + 4);
-    *(volatile int*)&p[47] = 0;
-    *(volatile int*)&p[48] = (int)(p + 47);
-    *(volatile int*)&p[51] = 0;
-    *(volatile int*)&p[50] = 0;
-    *(volatile int*)&p[49] = 0;
-    int* q = (int*)*(volatile int*)&p[51];
-    if (q)
-        FUN_00924950(q);
-    p[51] = 0;
-    FUN_00992100(p + 52);
-    FUN_00992100(p + 95);
-    FUN_00992100(p + 138);
-    *(volatile int*)&p[320] = 0;
-    *(volatile float*)&p[589] = 0.0;
-    *(volatile int*)&p[587] = 0;
-    *(volatile float*)&p[588] = 0.0;
-    *((char*)p + 0x948) = 0;
-    *((char*)p + 0x949) = 0;
-    p[590] = b;
-    return p;
-}
-
-// From src/ThirdParty_Scaleform/0x00994770_FUN_00994770.cpp
-// FUNCTION: 0x00994770
-void __fastcall FUN_00994770(State* p) {
- if (p->unk92C) ((Owner*)((char*)p->owner+0xec))->FUN_009B0530(p->unk92C);
- if (p->unk500) FUN_00924950(p->unk500);
- { Obj* q = p->unk294; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unk274; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unk244; if (q) q->ops->release(q, 0); }
- if (p->unk22C) FUN_00924950(p->unk22C);
- { Obj* q = p->unk1E8; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unk1C8; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unk198; if (q) q->ops->release(q, 0); }
- if (p->unk180) FUN_00924950(p->unk180);
- { Obj* q = p->unk13C; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unk11C; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unkEC; if (q) q->ops->release(q, 0); }
- if (p->unkD4) FUN_00924950(p->unkD4);
- if (p->unkCC) FUN_00924950(p->unkCC);
- FUN_00993AD0(&p->unkBC);
- { Obj* q = p->unk7C; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unk5C; if (q) q->ops->release(q, 0); }
- { Obj* q = p->unk2C; if (q) q->ops->release(q, 0); }
- if (p->unk14) FUN_00924950(p->unk14);
-}
-
-// From src/ThirdParty_Scaleform/0x009966E0_FUN_009966E0.cpp
-// FUNCTION: 0x009966E0
-int* FUN_009966E0_owner::FUN_009966E0() {
-    FUN_009966C0();
-    return &pad[62];
 }

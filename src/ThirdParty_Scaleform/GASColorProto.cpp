@@ -4,6 +4,11 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
+
+template<> GASPrototype<GASColorObject>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
+template<> void GASPrototype<GASColorObject>::InitFunctionMembers(GASStringContext*, const GASNameFunction*, GASObject*);
+extern const GASNameFunction DAT_00B520AC[];
+
 // FUNCTION: 0x009B9EA0
 void GASColorProto::setTransform(const GASFnCall& fn)
 {
@@ -131,4 +136,11 @@ void GASColorProto::getRGB(const GASFnCall& fn)
             fn.Result->SetUInt(rgb);
         }
     }
+}
+
+// FUNCTION: 0x009BAB60
+GASColorProto::GASColorProto(GASStringContext* sc, GASObject* prototype, const GASFunctionRef& constructor)
+    : GASPrototype<GASColorObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, DAT_00B520AC, prototype);
 }

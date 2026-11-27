@@ -106,6 +106,41 @@ Gff4::TemplateView* Gff4::File::GetTemplateViewRef(TemplateView* out, unsigned i
     return out;
 }
 
+static __forceinline Gff4::TemplateView MakeTemplateView(Gff4::Template& entry)
+{
+    Gff4::TemplateView view;
+    view.record = reinterpret_cast<Gff4::TemplateRecord*>(&entry);
+    view.fields = const_cast<Gff4::Field*>(entry.fields.GetData());
+    view.unk0 = 0;
+    view.unk4 = 0;
+    return view;
+}
+
+// FUNCTION: 0x004DA210
+unsigned int Gff4::File::ComputeHeaderSize()
+{
+    unsigned int count = templates.size();
+    unsigned int fields = 0;
+    for (unsigned int i = 0; i < count; ++i) {
+        Gff4::TemplateView view = MakeTemplateView(templates[i]);
+        fields += view.GetFieldCount();
+    }
+    unsigned int size = sizeof(FileHeader) + count * sizeof(TemplateRecord) + fields * sizeof(Field);
+    unsigned int alignment = 1;
+    unsigned int n = templates.size();
+    for (unsigned int i = 0; i < n; ++i) {
+        Gff4::TemplateView view = MakeTemplateView(templates[i]);
+        if (alignment <= GetStructAlignment(&view)) {
+            Gff4::TemplateView selected = MakeTemplateView(templates[i]);
+            alignment = GetStructAlignment(&selected);
+        }
+    }
+    unsigned int padded = size + (alignment - size % alignment) % alignment;
+    head.unk14 = templates.size();
+    head.unk18 = padded;
+    return padded;
+}
+
 // FUNCTION: 0x004DA480
 bool Gff4::File::WriteHeader(void* out)
 {
@@ -414,6 +449,77 @@ bool Gff4::File::IsBlockSizeValid(Block* block)
         }
     }
     return true;
+}
+
+// FUNCTION: 0x004DD320
+bool Gff4::File::ReadBlockFromImage(const void* source, unsigned int limit, unsigned int offset, Gff4::TypeWord typeWord, Gff4::Block** out)
+{
+    const unsigned char* image = static_cast<const unsigned char*>(source);
+    const TypeWord tw = typeWord;
+    unsigned int pos = offset;
+    if (pos <= limit) {
+        unsigned int count = 0;
+        Gff4::Block* block = 0;
+        if (tw.value == 0xe || (((unsigned char)(tw.value >> 31)) & 1)) {
+            count = *reinterpret_cast<const unsigned int*>(image + pos);
+        }
+        unsigned int copySize, total, padding, align;
+        {
+            unsigned int size = 0;
+            unsigned int pad = 0;
+            align = 0;
+            GetTypeLayout(this, tw, count, 0, &size, &pad, &align);
+
+            copySize = size;
+            padding = pad;
+            total = padding + copySize;
+        }
+        if (copySize + pos <= limit) {
+            int poolId;
+            if (align != 0) {
+                int bits = 0;
+                int a = align;
+                while ((a = a >> 1) > 0) {
+                    ++bits;
+                }
+                poolId = bits;
+            } else {
+                poolId = 0;
+            }
+            void* base = ECMemory::AllocateSwapped(poolId, total);
+            unsigned char* data = static_cast<unsigned char*>(base) + padding;
+            memset(base, 0xff, total);
+            memcpy(data, image + pos, copySize);
+            block = new Block(this, tw, data, copySize, reinterpret_cast<unsigned int>(base));
+            if (static_cast<unsigned char>(tw.value >> 31) & 1) {
+                unsigned elemType = tw.value & 0x7fffffff;
+                unsigned stride = GetTypeSizeFwd(elemType);
+                unsigned int i = 0;
+                if (i < count) {
+                    unsigned int cur = 4;
+                    do {
+                        if (!ReadValueFromImage(image, limit, block, cur, elemType)) {
+                            if (block) {
+                                block->Clear();
+                                delete block;
+                            }
+                            return false;
+                        }
+                        cur += stride;
+                    } while (++i < count);
+                }
+            } else if ((((unsigned char)(tw.value >> 30)) & 1) && !ReadValueFromImage(image, limit, block, 0, tw)) {
+                if (block) {
+                    block->Clear();
+                    delete block;
+                }
+                return false;
+            }
+            *out = block;
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x004DDE40

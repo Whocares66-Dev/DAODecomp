@@ -198,22 +198,6 @@ bool GFxButtonCharacter::FUN_009703B0(int, int) {
  return true;
 }
 
-// From src/ThirdParty_Scaleform/0x009704E0_FUN_009704E0.cpp
-// FUNCTION: 0x009704E0
-void GFxChar::FUN_009704E0()
-{
-    bool b = v14() != 0;
-    if ((flags6a & 1) || !b) {
-        for (unsigned int i = 0; i < childCount; i++) {
-            GFxChar* c = children[i];
-            if (c) {
-                c->SetBit((flags6a & 1) || b);
-                c->v15();
-            }
-        }
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00970900_FUN_00970900.cpp
 // FUNCTION: 0x00970900
 void GFxUnknown::FUN_00970900(int mode2) {
@@ -264,14 +248,6 @@ Rect* __fastcall FUN_00970E90(Context* self, void*, Rect* out, const GMatrix2D* 
     return out;
 }
 
-// From src/ThirdParty_Scaleform/0x009724F0_FUN_009724F0.cpp
-// FUNCTION: 0x009724F0
-int Value009724F0::FUN_009724F0(const Value009724F0& other) {
-    if (unk0 == other.unk0 && unk4 == other.unk4 && unk6 == other.unk6 && unk7 == other.unk7 && unk8 == other.unk8 && unk9 == other.unk9 && unkA == other.unkA && unkB == other.unkB)
-        return 1;
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x00972550_FUN_00972550.cpp
 // FUNCTION: 0x00972550
 float __fastcall FUN_00972550(SfxStub* self)
@@ -310,17 +286,6 @@ float __fastcall FUN_00972610(unsigned int* p)
     else
         value = (float)*(unsigned short*)((char*)p + 0x26);
     return value;
-}
-
-// From src/ThirdParty_Scaleform/0x009728A0_FUN_009728A0.cpp
-// FUNCTION: 0x009728A0
-void FUN_009728A0::Init(float value) {
- angle = value;
- volatile Matrix tmp;
- tmp.b = (float)tan(-value);
- value = (float)tan(0.0);
- tmp.d = value;
- one0=1.0f; tangent0=tmp.b; zero=0.0f; tangent1=tmp.d; one1=1.0f; zero1=0.0f;
 }
 
 // From src/ThirdParty_Scaleform/0x00972AF0_FUN_00972AF0.cpp

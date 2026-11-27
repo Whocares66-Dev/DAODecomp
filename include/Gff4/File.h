@@ -60,6 +60,7 @@ public:
     TemplateView* GetTemplateViewRef(TemplateView* out, unsigned int index);                   // 0x004D9F10
     bool FieldLess(void* a, void* b);                                                          // 0x004DAB30
     bool WriteBlock(Block* block, unsigned int offset, unsigned char* dest, unsigned int capacity); // 0x004DADD0
+    unsigned int ComputeHeaderSize();  // 0x004DA210
     bool WriteHeader(void* out);                                                               // 0x004DA480
     bool GetTypeLayout(File* file, TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int* outSize,
                        unsigned int* outPadded, unsigned int* outAlign);                       // 0x004DA8E0

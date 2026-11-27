@@ -85,15 +85,6 @@ void FUN_009B5450(State* state) {
  if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0) GMemory::Free(p);
 }
 
-// From src/ThirdParty_Scaleform/0x009B5A60_GASStringProto_GASStringProto.cpp
-// FUNCTION: 0x009B5A60
-GASStringProto::GASStringProto(int* a, int* b, int* c)
-    : GASPrototype<GASStringObject, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASStringProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASStringProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00C1A8C0, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009B5C80_FUN_009B5C80.cpp
 // FUNCTION: 0x009B5C80
 void __fastcall FUN_009B5C80(Entry** entries) {

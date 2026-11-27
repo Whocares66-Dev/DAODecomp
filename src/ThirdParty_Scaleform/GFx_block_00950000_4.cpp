@@ -85,30 +85,6 @@ struct GFxMovieRoot {
 };
 // Renders the active entries using a temporary Scaleform context.
 
-// From src/ThirdParty_Scaleform/0x00951750_FUN_00951750.cpp
-// FUNCTION: 0x00951750
-void ArrayData::FUN_00951750(unsigned newSize) {
-    unsigned oldSize = count;
-    unsigned firstNew = oldSize;
-    count = newSize;
-    for (unsigned i = newSize; i < oldSize; ++i) {
-        Release(data[i].unk4);
-    }
-
-    unsigned packed = capacity;
-    unsigned allocated = packed & 0x3fffffff;
-    if (!newSize) {
-        ClearCapacity(this, packed);
-    } else if (count > allocated || count <= (allocated >> 1)) {
-        FUN_00933B10((count >> 2) + count);
-    }
-
-    for (unsigned i = firstNew; i < newSize; ++i) {
-        Element* element = data + i;
-        if (element) element->unk4 = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00952090_FUN_00952090.cpp
 // FUNCTION: 0x00952090
 Output* __fastcall FUN_00952090(Output* self, void*, Input* in) {

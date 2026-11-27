@@ -6,6 +6,14 @@
 #include <wchar.h>
 #undef RemoveDirectory
 
+template<> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair()
+    : first(), second()
+{
+}
+
+#include "ECFileAccess/Aliases.h"
+#include "EngineServices.h"
+
 template<> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 template<> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 template<> void std::list<ECFileAccess::DirectoryEntry>::push_back(const ECFileAccess::DirectoryEntry&);
@@ -14,6 +22,12 @@ template<> void std::list<ECFileAccess::DirectoryEntry>::sort();
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0) {}
 
 extern ECBase::ECString g_emptyString;
+extern EngineServices* g_services;
+
+__declspec(noinline) ECFileAccess::Aliases* __fastcall GetServiceAliases(EngineServices* services)
+{
+    return services->aliases;
+}
 
 namespace ECFileAccess {
 bool __stdcall FindLanguageEntry(const ECBase::ECString* path, void* unused, ECBase::ECString* wanted,
@@ -72,6 +86,16 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString* path, voi
 
     *out = g_emptyString;
     return false;
+}
+
+// FUNCTION: 0x004C0010
+ECFileAccess::Aliases* ECFileAccess::Aliases::Get()
+{
+    EngineServices* services = g_services;
+    if (services != 0) {
+        return GetServiceAliases(services);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x004C8F60
@@ -213,4 +237,46 @@ bool __cdecl ECFileAccess::DeleteTree(const ECBase::ECString* path, bool a, bool
     if (b && ok == true)
         ok = RemoveDirectory(&dir);
     return ok;
+}
+
+// FUNCTION: 0x004CA620
+bool ECFileAccess::Aliases::Add(void* name, void* path)
+{
+    bool result = false;
+    if (static_cast<ECBase::ECString*>(name)->size() > 0) {
+        AliasNode* cur = head;
+        AliasNode* prev = 0;
+        bool found = false;
+        if (cur != 0) {
+            do {
+                if (found) {
+                    goto done;
+                }
+                if (cur->entry.first == *static_cast<ECBase::ECString*>(name)) {
+                    found = true;
+                } else {
+                    if (cur->entry.first > *static_cast<ECBase::ECString*>(name)) {
+                        break;
+                    }
+                    prev = cur;
+                    cur = cur->next;
+                }
+            } while (cur != 0);
+            if (found) {
+                goto done;
+            }
+        }
+        AliasNode* node = new AliasNode;
+        node->entry.first = *static_cast<ECBase::ECString*>(name);
+        node->entry.second = *static_cast<ECBase::ECString*>(path);
+        node->next = cur;
+        if (prev != 0) {
+            prev->next = node;
+        } else {
+            head = node;
+        }
+        result = true;
+    }
+done:
+    return result;
 }

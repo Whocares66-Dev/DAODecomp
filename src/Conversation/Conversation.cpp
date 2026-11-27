@@ -102,6 +102,12 @@ __forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int>& v, unsigned in
     return v.VectorContains(value);
 }
 
+static __forceinline void ReadCutStruct(const Gff4::GenericRef* value, Gff4::StructReader& reader)
+{
+    Gff4::GenericRef ref = { value->block, value->imageSize, value->a, static_cast<unsigned short>(value->unkC) };
+    ref.GetStructReader(reinterpret_cast<unsigned int*>(&reader));
+}
+
 // From src/Conversation/0x0068CFD0_Conversation_GetVOBank.cpp
 // FUNCTION: 0x0068CFD0
 void* Conversation::GetVOBank()
@@ -433,6 +439,55 @@ bool Conversation::IsLineSkip(int line)
     void* field = ((Gff4::TemplateView*)sr->GetTemplateView(local10))->FindFieldById(0x2fb6);
     unsigned char v = sr->ReadByte(field, &local21);
     return v != 0;
+}
+
+// FUNCTION: 0x007EFCC0
+void Conversation::GetLineCut(void* out, unsigned int line)
+{
+    struct Bufs { int valueOut[4]; int lineOut[4]; } b;
+    Gff4::StructReader sr;
+    int* lineOut = b.lineOut;
+    int* valueOut = b.valueOut;
+    const Gff4::GenericRef* value = static_cast<Gff4::GenericRef*>(
+        static_cast<Gff4::StructReader*>(GetLine(lineOut, line))->GetValueRefById(valueOut, 0x2fb3));
+    ReadCutStruct(value, sr);
+    if (sr.dataPtr != 0) {
+        Gff4::TemplateView* tv = (Gff4::TemplateView*)sr.GetTemplateView(lineOut);
+        if (tv->GetLabel() == 0x20545543) {
+            *(void**)out = sr.image;
+            *((unsigned int*)out + 1) = sr.imageSize;
+            *((unsigned int*)out + 2) = sr.typeIndex;
+            *((void**)((char*)out + 0xc)) = sr.dataPtr;
+            return;
+        }
+    }
+    *((unsigned int*)out + 2) = 0;
+    *(unsigned int*)out = 0;
+    *((unsigned int*)out + 1) = 0;
+    *((unsigned int*)out + 3) = 0;
+}
+
+// FUNCTION: 0x007EFD80
+void* Conversation::GetLineCutResRef(unsigned int line)
+{
+    Gff4::StructReader sr;
+    struct {
+        int local20[4];
+        Gff4::StructReader lineReader;
+    } bufs;
+    Gff4::StructReader& lineReader = bufs.lineReader;
+    const Gff4::GenericRef* value = static_cast<Gff4::GenericRef*>(
+        static_cast<Gff4::StructReader*>(GetLine(&lineReader, line))->GetValueRefById(&bufs.local20, 0x2fb3));
+    ReadCutStruct(value, sr);
+    if (sr.dataPtr != 0) {
+        Gff4::TemplateView* tv = (Gff4::TemplateView*)sr.GetTemplateView(&lineReader);
+        if (tv->GetLabel() == 0x52545543) {
+            line = (unsigned int)&DAT_00adef14;
+            void* field = ((Gff4::TemplateView*)sr.GetTemplateView(&lineReader))->FindFieldById(0x2fb2);
+            return sr.ReadStringPtr(field, &line);
+        }
+    }
+    return &DAT_00adef14;
 }
 
 // From src/Conversation/0x007EFE40_Conversation_GetLineStageAtCurrentLocation.cpp

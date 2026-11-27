@@ -469,6 +469,27 @@ DADM::MessageEntry* DADM::FindMessageByRequestId(int id)
     return result;
 }
 
+// FUNCTION: 0x004A5C50
+void DADM::RestartToInstall()
+{
+    if (EclipseGame::Get() != 0) {
+        EclipseGame::Get()->GetOnlineFeatures()->SetSaveLoginOptionAndSave();
+    }
+    if (EclipseGame::Get() != 0) {
+        ECBase::ECString restartArgs(L"-auto -restartgame -rqst");
+        EclipseGame::Get()->unk1C0 = 1;
+        for (unsigned int i = 0; i < messages.InlineSize(); ++i) {
+            if (*messages.GetOrDefault(i) != 0 && (*messages.GetOrDefault(i))->state == 0xc) {
+                ECBase::ECString::Format(&restartArgs, L"%s %d", restartArgs.c_str(),
+                                         (*messages.GetOrDefault(i))->requestId);
+            }
+        }
+        EclipseGame* game = EclipseGame::Get();
+        game->str1C4 = restartArgs;
+        EclipseGame::Get()->Restart(true);
+    }
+}
+
 // From src/Online/0x004A5DF0_DADM_IsOfferKnown.cpp
 // FUNCTION: 0x004A5DF0
 bool DADM::IsOfferKnown(const ECBase::ECString& name, const ECBase::ECString& key, const ECBase::ECString&)

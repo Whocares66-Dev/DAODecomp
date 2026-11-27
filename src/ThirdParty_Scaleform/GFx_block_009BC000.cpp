@@ -105,15 +105,6 @@ bool Wrapper::FUN_009BD2B0(Node** other, const char* text) {
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x009BE070_GASStageProto_GASStageProto.cpp
-// FUNCTION: 0x009BE070
-GASStageProto::GASStageProto(int* a, int b, int c)
-    : GASPrototype<GASStageObject, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASStageProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASStageProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B52914, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009BE240_FUN_009BE240.cpp
 // FUNCTION: 0x009BE240
 void FUN_009BE240(Outer* o)

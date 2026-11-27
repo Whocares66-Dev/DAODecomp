@@ -21,3 +21,6 @@ template void GASPagedStack<GASValue>::Pop2();
 
 // FUNCTION: 0x00938630 GASPagedStack<GASValue>::Pop3
 template void GASPagedStack<GASValue>::Pop3();
+
+// FUNCTION: 0x0096BC60 GASPagedStack<GASValue>::~GASPagedStack
+template GASPagedStack<GASValue, 32>::~GASPagedStack();

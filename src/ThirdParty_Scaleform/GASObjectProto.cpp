@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxObjectProto.h"
+#include "gfx/GFxCharacter.h"
 
 template<> GASPrototype<GASObject>::GASPrototype(GASStringContext*, GASObject*, const GASFunctionRef&);
 template<> GASPrototype<GASObject>::GASPrototype(GASStringContext*, GASObject*);
@@ -105,6 +106,34 @@ void GASObjectProto::IsPrototypeOf(const GASFnCall& fn)
         }
     }
     fn.Result->SetBool(false);
+}
+
+// FUNCTION: 0x0099B360
+void GASObjectProto::ToString(const GASFnCall& fn)
+{
+    if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_Function)
+    {
+        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_typeFunction_));
+        return;
+    }
+    switch (fn.ThisPtr->GetObjectType())
+    {
+    case GASObjectInterface::Object_Sprite:
+    case GASObjectInterface::Object_Button:
+    case GASObjectInterface::Object_TextField:
+    case GASObjectInterface::Object_Video:
+        fn.Result->SetString(GASValue(static_cast<GFxASCharacter*>(fn.ThisPtr)).GetCharacterNamePath(fn.Env));
+        break;
+    default:
+        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_objectObject_));
+        break;
+    }
+}
+
+// FUNCTION: 0x0099B440
+void GASObjectProto::ValueOf(const GASFnCall& fn)
+{
+    fn.Result->SetAsObjectInterface(fn.ThisPtr);
 }
 
 // FUNCTION: 0x0099DD30

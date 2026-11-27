@@ -1,5 +1,20 @@
-#include "PartyTactics.h"
 #include "ECBase/ECDynArray.h"
+
+// The validation arrays inline destruction through the VC8 vector's out-of-line _Tidy.
+template<> void std::vector<int>::_Tidy() throw();
+template<> inline ECBase::ECDynArray<int>::~ECDynArray() {}
+
+#include "ChunkPool.h"
+
+template<> void std::vector<unsigned int>::_Tidy() throw();
+template<> inline std::vector<unsigned int>::~vector() throw() { _Tidy(); }
+template<> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
+
+#include "PartyTactics.h"
+#include "CCParty.h"
+#include "CCItem.h"
+#include "CResRef.h"
+#include "ItemTemplate.h"
 #include "PartyTacticEntry.h"
 #include "AIMaster.h"
 #include "CClientExoApp.h"
@@ -170,6 +185,43 @@ unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
 
 // FUNCTION: 0x007AC3E0
 DAO_IMPLEMENT_CLASS_INFO(PartyTactics, SmartData::SmartObject::StaticClassInfo())
+
+// FUNCTION: 0x007ACDF0
+void PartyTacticEntry::RefreshItem(bool flag)
+{
+    if (command.Get() == 7) {
+        SmartData::Attribute<unsigned int>* cmdItem = &commandItem;
+        if (cmdItem->Get() != (unsigned int)-1) {
+            CCItem* item = g_clientExoApp->GetItemById(cmdItem->Get());
+            if (item != 0) {
+                itemResRef = item->wsA;
+                itemTag = item->tagText;
+                ECBase::ECString* text = item->nameAttribute.GetValueAddress()->GetText();
+                itemName.Set(*text);
+                itemIcon.Set(item->iconName);
+                commandParam.Set(item->abilityId.Get());
+            } else {
+                cmdItem->Set((unsigned int)-1);
+            }
+        } else if (flag) {
+            ECBase::ECString description;
+            __declspec(align(1)) CResRef ref(itemResRef);
+            int abilityId;
+            ItemTemplate::ReadDisplay(
+                &ref,
+                itemName.GetValueAddress(),
+                itemIcon.GetValueAddress(),
+                &description,
+                &abilityId);
+        }
+    } else {
+        commandItem.Set((unsigned int)-1);
+        itemName.Set(L"");
+        itemIcon.Set(L"");
+        itemResRef.Assign(L"");
+        itemTag.Assign(L"");
+    }
+}
 
 // FUNCTION: 0x007AD070
 void PartyTactics::RefreshAllItems(bool flag)
@@ -342,6 +394,34 @@ void* PartyTactics::EntryOf(int id, int index)
         result = self->GetEntryAt(index);
     }
     return result;
+}
+
+// FUNCTION: 0x007ADD20
+void PartyTacticEntry::ReadFromSave(void* saveStruct)
+{
+    Gff4::BlockRef* block = (Gff4::BlockRef*)saveStruct;
+    if (block->block != 0) {
+        saveStruct = 0;
+        enabled.Set(block->GetUInt8(0x41b9, (unsigned char*)&saveStruct) != 0);
+        saveStruct = 0;
+        target.Set(block->GetUInt8(0x41ba, (unsigned char*)&saveStruct));
+        saveStruct = 0;
+        condition.Set(block->GetUInt16(0x41bb, (short*)&saveStruct));
+        saveStruct = 0;
+        command.Set(block->GetRawDword(0x41bc, (unsigned int*)&saveStruct));
+        saveStruct = 0;
+        commandParam.Set(block->GetRawDword(0x41bd, (unsigned int*)&saveStruct));
+        if (block->HasField(0x41c5)) {
+            saveStruct = 0;
+            itemTag = block->GetStringById(0x41c5, &saveStruct);
+            saveStruct = 0;
+            itemResRef = block->GetStringById(0x41c6, &saveStruct);
+        }
+        saveStruct = (void*)0xffffffff;
+        targetId.Set(block->GetRawDword(0x41b2, (unsigned int*)&saveStruct));
+        saveStruct = (void*)0xffffffff;
+        conditionId.Set(block->GetRawDword(0x41b3, (unsigned int*)&saveStruct));
+    }
 }
 
 // FUNCTION: 0x007AE160
@@ -803,6 +883,32 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
         }
     }
     return local_1d;
+}
+
+// FUNCTION: 0x007B0040
+bool __cdecl PartyTactics::IsCommandValid(unsigned int creature, int target, int conditionBase,
+                                           unsigned int command, unsigned int param, unsigned int item)
+{
+    bool result = false;
+    ECBase::ECDynArray<unsigned int> commands(0);
+    ListCommands(creature, target, conditionBase, &commands);
+    if (commands.VectorContains(command)) {
+        result = true;
+    } else if (command == 4) {
+        ECBase::ECDynArray<unsigned int> abilities(0);
+        ListAbilities(creature, target, conditionBase, &abilities);
+        if (abilities.VectorContains(param)) {
+            result = true;
+        }
+    } else if (command == 7 && item != 0xffffffff) {
+        ECBase::ECDynArray<int> items(0);
+        ListItems(target, reinterpret_cast<std::vector<unsigned int>*>(&items));
+        int ability = param;
+        if (items.VectorContains(ability)) {
+            result = true;
+        }
+    }
+    return result;
 }
 
 // FUNCTION: 0x007B0170

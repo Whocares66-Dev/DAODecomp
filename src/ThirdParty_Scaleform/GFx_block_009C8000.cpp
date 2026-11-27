@@ -74,15 +74,6 @@ void FUN_009C8350(char* a, char* b, char* c)
     registrar->FUN_00920370(a, "alphaOffset", c + 0x70);
 }
 
-// From src/ThirdParty_Scaleform/0x009CB120_GASImeProto_GASImeProto.cpp
-// FUNCTION: 0x009CB120
-GASImeProto::GASImeProto(int* a, int b, int c)
-    : GASPrototype<GASIme, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASImeProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASImeProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B54960, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009CB460_FUN_009CB460.cpp
 // FUNCTION: 0x009CB460
 void FUN_009CB460(FUN_00982E00_type* object, int arg, int value)

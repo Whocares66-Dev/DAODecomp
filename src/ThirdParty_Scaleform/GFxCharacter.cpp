@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxCharacter.h"
 
 // FUNCTION: 0x0091FBA0 GFxCharacter::GetMovieRoot
@@ -13,6 +14,52 @@
 
 // FUNCTION: 0x00922F80 GFxCharacter::GetRectBounds
 
+// FUNCTION: 0x0097B040
+void GFxCharacter::GetWorldMatrix(Matrix* matrix) const
+{
+    if (pParent)
+    {
+        pParent->GetWorldMatrix(matrix);
+        matrix->Prepend(GetMatrix());
+    }
+    else
+    {
+        *matrix = GetMatrix();
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x0097B090_FUN_0097B090.cpp
+// FUNCTION: 0x0097B090
+void GFxCharacter::GetLevelMatrix(Matrix *pm) const
+{
+    GASSERT(pm);
+    if (pParent)
+    {
+        pParent->GetLevelMatrix(pm);
+        pm->Prepend(GetMatrix());
+    }
+    else
+    {
+        *pm = Matrix();
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x0097B140_FUN_0097B140.cpp
+// FUNCTION: 0x0097B140
+GRenderer::BlendType GFxCharacter::GetActiveBlendMode() const
+{
+    GRenderer::BlendType blend = GRenderer::Blend_None;
+    const GFxCharacter* pchar = this;
+    while (pchar)
+    {
+        blend = pchar->GetBlendMode();
+        if (blend > GRenderer::Blend_Layer)
+            return blend;
+        pchar = pchar->GetParent();
+    }
+    return blend;
+}
+
 // FUNCTION: 0x0097B1D0
 const GASEnvironment* GFxCharacter::GetASEnvironment() const
 {
@@ -20,6 +67,19 @@ const GASEnvironment* GFxCharacter::GetASEnvironment() const
 }
 
 // Clears dirty/cached-bounds flags (bits 2 and 3) on GFxCharacter::Flags (+0x6A).
+
+// FUNCTION: 0x0097B1E0
+bool GFxCharacter::IsVerboseAction() const
+{
+    return GetMovieRoot()->VerboseAction;
+}
+
+// FUNCTION: 0x0097B1F0
+bool GFxCharacter::IsVerboseActionErrors() const
+{
+    return !GetMovieRoot()->SuppressActionErrors;
+}
+
 // FUNCTION: 0x0097B310
 void GFxCharacter::SetDirtyFlag()
 {

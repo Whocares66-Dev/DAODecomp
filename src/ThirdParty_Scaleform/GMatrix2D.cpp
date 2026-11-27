@@ -1,8 +1,28 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GMatrix2D.h"
 #include "gfx/GStd.h"
 
+namespace
+{
+    template<class T> __forceinline T Min(T a, T b) { return a < b ? a : b; }
+    template<class T> __forceinline T Max(T a, T b) { return a < b ? b : a; }
+}
+
 // SetInverse needs this body in the same TU for VC8's register allocation.
-// The exe address is already annotated in GFx_block_00974000_2.cpp.
+
+// From src/ThirdParty_Scaleform/0x009778F0_GMatrix2D_IsValid.cpp
+// FUNCTION: 0x009778F0
+bool GMatrix2D::IsValid() const
+{
+    return -3.4028234663852886e+38 <= M_[0][0] && M_[0][0] <= 3.4028234663852886e+38 &&
+        -3.4028234663852886e+38 <= M_[0][1] && M_[0][1] <= 3.4028234663852886e+38 &&
+        -3.4028234663852886e+38 <= M_[0][2] && M_[0][2] <= 3.4028234663852886e+38 &&
+        -3.4028234663852886e+38 <= M_[1][0] && M_[1][0] <= 3.4028234663852886e+38 &&
+        -3.4028234663852886e+38 <= M_[1][1] && M_[1][1] <= 3.4028234663852886e+38 &&
+        -3.4028234663852886e+38 <= M_[1][2] && M_[1][2] <= 3.4028234663852886e+38;
+}
+
+// FUNCTION: 0x009779B0
 void GMatrix2D::SetIdentity()
 {
     M_[0][0] = 1.0f;
@@ -193,4 +213,39 @@ GMatrix2D& GMatrix2D::SetParlToParl(const Float* src, const Float* dst)
     SetInverse(source);
     Append(target);
     return *this;
+}
+
+// FUNCTION: 0x00978020
+void GMatrix2D::EncloseTransform(GRectF* out, const GRectF& rect) const
+{
+    GPointF point, topLeft, topRight, bottomRight, bottomLeft;
+    point.x = rect.Left;
+    point.y = rect.Top;
+    Transform(&topLeft, point);
+    point.x = rect.Right;
+    point.y = rect.Top;
+    Transform(&topRight, point);
+    point.x = rect.Right;
+    point.y = rect.Bottom;
+    Transform(&bottomRight, point);
+    point.x = rect.Left;
+    point.y = rect.Bottom;
+    Transform(&bottomLeft, point);
+
+    out->Left = topLeft.x;
+    out->Top = topLeft.y;
+    out->Right = topLeft.x;
+    out->Bottom = topLeft.y;
+    out->Left = Min(out->Left, topRight.x);
+    out->Top = Min(out->Top, topRight.y);
+    out->Right = Max(topRight.x, out->Right);
+    out->Bottom = Max(topRight.y, out->Bottom);
+    out->Left = Min(out->Left, bottomRight.x);
+    out->Top = Min(out->Top, bottomRight.y);
+    out->Right = Max(bottomRight.x, out->Right);
+    out->Bottom = Max(bottomRight.y, out->Bottom);
+    out->Left = Min(out->Left, bottomLeft.x);
+    out->Top = Min(out->Top, bottomLeft.y);
+    out->Right = Max(bottomLeft.x, out->Right);
+    out->Bottom = Max(bottomLeft.y, out->Bottom);
 }

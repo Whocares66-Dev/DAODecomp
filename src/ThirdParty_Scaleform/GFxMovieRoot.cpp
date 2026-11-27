@@ -1,7 +1,17 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxTimers.h"
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
+
+float FUN_00915B20(float);
+
+#pragma inline_depth(0)
+void SetMouseCursorCount(GFxMovieRoot& root, UInt count)
+{
+    root.GFxMovieRoot::SetMouseCursorCount(count);
+}
+#pragma inline_depth()
 
 bool FUN_0090C600(GFxString* path);
 float FUN_00920110(float pixels);
@@ -148,6 +158,23 @@ void GFxMovieRoot::SetExternalInterfaceRetVal(const GFxValue& value)
     GFxValue2ASValue(value, &ExternalIntfRetVal);
 }
 
+// FUNCTION: 0x009507D0
+void GFxMovieRoot::GetMouseState(UInt index, Float* x, Float* y, UInt* buttons)
+{
+    if (index < MouseCursorCount)
+    {
+        GPointF point = MouseState[index].GetLastPosition();
+        point.x = (FUN_00915B20(point.x) - ViewOffsetX) / ViewScaleX;
+        point.y = (FUN_00915B20(point.y) - ViewOffsetY) / ViewScaleY;
+        if (x)
+            *x = point.x;
+        if (y)
+            *y = point.y;
+        if (buttons)
+            *buttons = MouseState[index].GetButtonsState();
+    }
+}
+
 // FUNCTION: 0x00950870
 bool GFxMovieRoot::HitTest(Float x, Float y, HitTestType type)
 {
@@ -197,6 +224,30 @@ bool GFxMovieRoot::HitTest(Float x, Float y, HitTestType type)
     }
     return false;
 }
+
+// FUNCTION: 0x00951750 std::garray<GFxMovieRoot::LevelInfo>::resize_impl
+template void GTL::garray<GFxMovieRoot::LevelInfo>::resize_impl(size_t);
+
+// FUNCTION: 0x00951820 std::ghashset_entry<GFxMovieRoot::StickyVarNode>::clear
+template void GTL::ghashset_entry<GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>, GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_hashf>::clear();
+
+// From src/ThirdParty_Scaleform/0x00952020_FUN_00952020.cpp
+// FUNCTION: 0x00952020 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
+template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode*>::container::find_index_core<GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref&, size_t) const;
+
+// FUNCTION: 0x009536D0 std::ghash_set<GFxMovieRoot::StickyVarNode>::clear
+template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::clear();
+
+// From src/ThirdParty_Scaleform/0x00953720_FUN_00953720.cpp
+// FUNCTION: 0x00953720 std::ghash_set::remove_alt
+template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::remove_alt<GASString>(const GASString&);
+
+// FUNCTION: 0x00953890 std::ghash_set<GFxMovieRoot::StickyVarNode>::set_raw_capacity
+template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::set_raw_capacity(size_t);
+
+// FUNCTION: 0x009539F0 GFxMovieRoot::ReturnValueHolder::ResizeStringArray
 
 // FUNCTION: 0x00954080
 void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry* pqueueEntry)
@@ -431,6 +482,15 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char* ppathToVar,
     return false;
 }
 
+// FUNCTION: 0x00955100 std::garray_base<GFxMovieRoot::LevelInfo>::remove
+template void GTL::garray_base<GFxMovieRoot::LevelInfo, GTL::garray<GFxMovieRoot::LevelInfo> >::remove(size_t);
+
+// From src/ThirdParty_Scaleform/0x00955160_FUN_00955160.cpp
+// FUNCTION: 0x00955160 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >
+template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::add<GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor> >(const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode*,
+GASStringHashFunctor>&, size_t);
+
 // FUNCTION: 0x009558B0
 GFxSprite* GFxMovieRoot::CreateEmptySprite(GFxLoadStates* pls, SInt level)
 {
@@ -451,6 +511,21 @@ GFxSprite* GFxMovieRoot::CreateEmptySprite(GFxLoadStates* pls, SInt level)
     SetLevelMovie(level, psprite);
     return psprite;
 }
+
+// FUNCTION: 0x009559F0
+int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer* timer)
+{
+    ++LastIntervalTimerId;
+    timer->SetId(LastIntervalTimerId);
+    IntervalTimers.push_back(timer);
+    return LastIntervalTimerId;
+}
+
+// From src/ThirdParty_Scaleform/0x00955C70_FUN_00955C70.cpp
+// FUNCTION: 0x00955C70 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
+template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::add<GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref&, size_t);
 
 // FUNCTION: 0x00955F90
 GFxMovieRoot::ActionEntry* GFxMovieRoot::ActionQueueType::InsertEntry(Priority prio)
@@ -486,6 +561,55 @@ GFxMovieRoot::ActionEntry* GFxMovieRoot::ActionQueueType::InsertEntry(Priority p
     pentry->SessionId = CurrentSessionId;
     ++ModId;
     return pentry;
+}
+
+// From src/ThirdParty_Scaleform/0x00956380_FUN_00956380.cpp
+// FUNCTION: 0x00956380 std::ghash_set::set
+template void GASStringHash<GFxMovieRoot::StickyVarNode*>::container::set<GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref>(const GTL::ghash_node<GASString,
+GFxMovieRoot::StickyVarNode*, GASStringHashFunctor>::node_ref&);
+
+// FUNCTION: 0x00956810
+GFxMovieRoot::ActionQueueIterator::~ActionQueueIterator()
+{
+    if (pLastEntry)
+        pActionQueue->AddToFreeList(pLastEntry);
+}
+
+// FUNCTION: 0x00956830
+const GFxMovieRoot::ActionEntry* GFxMovieRoot::ActionQueueIterator::getNext()
+{
+    ActionQueueType* queue = pActionQueue;
+    if (queue->ModId != ModId)
+    {
+        CurrentPrio = 0;
+        ModId = queue->ModId;
+    }
+
+    ActionEntry* entry = queue->Entries[CurrentPrio].pActionRoot;
+    while (!entry)
+    {
+        ++CurrentPrio;
+        if (CurrentPrio >= AP_Count)
+            break;
+        entry = queue->Entries[CurrentPrio].pActionRoot;
+    }
+    if (entry)
+    {
+        if (entry == queue->Entries[CurrentPrio].pInsertEntry)
+            queue->Entries[CurrentPrio].pInsertEntry = entry->pNextEntry;
+        pActionQueue->Entries[CurrentPrio].pActionRoot = entry->pNextEntry;
+        entry->pNextEntry = 0;
+    }
+    if (!pActionQueue->Entries[CurrentPrio].pActionRoot)
+    {
+        pActionQueue->Entries[CurrentPrio].pInsertEntry = 0;
+        pActionQueue->Entries[CurrentPrio].pLastEntry = 0;
+    }
+    if (pLastEntry)
+        pActionQueue->AddToFreeList(pLastEntry);
+    pLastEntry = entry;
+    return entry;
 }
 
 // FUNCTION: 0x009569D0
@@ -547,6 +671,32 @@ bool GFxMovieRoot::Invoke(const char* name, GFxValue* result, const GFxValue* ar
     {
         pRetValHolder->ResetPos();
         ASValue2GFxValue(env, value, result);
+    }
+    return ok;
+}
+
+// FUNCTION: 0x009570E0
+bool GFxMovieRoot::Invoke(const char* name, GFxValue* result, const char* format, ...)
+{
+    if (!pLevel0Movie)
+        return false;
+
+    GFxDoublePrecisionGuard precision;
+    GASValue value;
+    va_list args;
+    va_start(args, format);
+    void* alias;
+    bool ok;
+    if (unk9EC && (alias = FUN_009560D0(name)) != 0)
+        ok = FUN_0094E9A0(name, alias, &value, format, args);
+    else
+        ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
+    va_end(args);
+
+    if (ok && result)
+    {
+        pRetValHolder->ResetPos();
+        ASValue2GFxValue(pLevel0Movie->GetASEnvironment(), value, result);
     }
     return ok;
 }
@@ -756,6 +906,8 @@ bool GFxMovieRoot::SetVariableArraySize(const char* name, UInt size, SetVarType 
     return result;
 }
 
+// FUNCTION: 0x0095AFC0 GFxMovieRoot::SetMouseCursorCount
+
 // FUNCTION: 0x0095B050
 void* GFxMovieRoot::GetUserData() const
 {
@@ -770,3 +922,11 @@ void GFxMovieRoot::SetBackgroundAlpha(Float alpha)
         value = (UByte)(value | 0xff);
     BackgroundColor.SetAlpha(value);
 }
+
+// FUNCTION: 0x00966FA0 GFxMovieRoot::IsKeyboardFocused
+#pragma inline_depth(0)
+bool IsCharacterKeyboardFocused(const GFxMovieRoot& root, const GFxASCharacter* character)
+{
+    return root.IsKeyboardFocused(character);
+}
+#pragma inline_depth()

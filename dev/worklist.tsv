@@ -3443,7 +3443,7 @@ address	name	where	decompiled
 0x004DA0C0	Gff4::BlockRef::GetGenericRefField	cpp	yes
 0x004DA130	Gff4::BlockRef::GetGenericListField	cpp	yes
 0x004DA1C0	Gff4::BlockRef::GetGenericListElement	cpp	yes
-0x004DA210	Gff4::File::ComputeHeaderSize	cpp	no
+0x004DA210	Gff4::File::ComputeHeaderSize	cpp	yes
 0x004DA480	Gff4::File::WriteHeader	cpp	yes
 0x004DA5C0	Gff4::File::GetTypeAlignment	cpp	yes
 0x004DA630	Gff4::File::GetTypeSize	cpp	yes
@@ -3472,7 +3472,7 @@ address	name	where	decompiled
 0x004DC750	Gff4::Block::ResizeData	cpp	no
 0x004DCB70	Gff4::File::ConvertToType	cpp	no
 0x004DCF00	Gff4::File::ConvertValue	cpp	no
-0x004DD320	Gff4::File::ReadBlockFromImage	cpp	no
+0x004DD320	Gff4::File::ReadBlockFromImage	cpp	yes
 0x004DD520	Gff4::File::ReadValueFromImage	cpp	no
 0x004DD730	Gff4::BlockRef::ResizeList	cpp	yes
 0x004DD810	Gff4::BlockRef::RemoveListElement	cpp	no
@@ -5758,7 +5758,7 @@ address	name	where	decompiled
 0x0057CEF0	GraphicsStructures::ObjectNodeMeshBlueprint::GetByte_0x1A9	header	yes
 0x0057CF00	GraphicsStructures::ObjectNodeMeshBlueprint::GetUseVariationTint	header	yes
 0x0057CF30	GraphicsStructures::ObjectNodeMeshBlueprint::CollectMaterialNames	cpp	yes
-0x0057D010	GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate	cpp	no
+0x0057D010	GraphicsStructures::ObjectNodeMeshBlueprint::Instantiate	cpp	yes
 0x0057D430	GraphicsStructures::ObjectNodeMesh::ApplyMorphVertices	cpp	yes
 0x0057D7D0	GraphicsStructures::ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint	cpp	yes
 0x0057D940	GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph	cpp	no
@@ -7086,7 +7086,7 @@ address	name	where	decompiled
 0x00602DC0	CCModule::AreaListEntry::AreaListEntry	cpp	yes
 0x00602EF0	Gff4::DefineModuleStruct	cpp	yes
 0x00603090	CCModule::OpenCampaignCif	cpp	yes
-0x006031C0	ECResMan::ReloadChangedResources	cpp	no
+0x006031C0	ECResMan::ReloadChangedResources	cpp	yes
 0x00603E70	CCModule::~CCModule	cpp	no
 0x006042C0	CGameObject::ReadFields	header	yes
 0x00604410	CCModule::CCModule	cpp	yes
@@ -11530,7 +11530,7 @@ address	name	where	decompiled
 0x007310F0	GUI::GUIInventory::~GUIInventory	cpp	yes
 0x00731250	GUI::GUIInventory::GetClassInfo	cpp	yes
 0x00731280	GUI::GUIInventory::OnShow	cpp	yes
-0x007315E0	GUI::GUIInventory::Close	cpp	no
+0x007315E0	GUI::GUIInventory::Close	cpp	yes
 0x00731920	GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage	cpp	yes
 0x00731960	GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage	cpp	yes
 0x007319A0	GUI::GUIInventory::HandleMessage_ContainerChangedMessage	cpp	yes
@@ -15677,7 +15677,7 @@ address	name	where	decompiled
 0x00849780	TexManager::TexturePool::~TexturePool	cpp	yes
 0x00849820	TexManager::TexturePool::PreallocateTextures	rename	yes
 0x00849960	TexManager::TexturePool::Initialize	cpp	yes
-0x00849980	TexManager::TexturePool::AcquireTexture	cpp	no
+0x00849980	TexManager::TexturePool::AcquireTexture	cpp	yes
 0x00849B90	TexManager::TexturePool::TexturePool	cpp	yes
 0x00849C80	TexManager::TextureLoadTaskPool::Free	cpp	yes
 0x00849DA0	TexManager::TextureLoadTaskPool::FreeAll	cpp	yes

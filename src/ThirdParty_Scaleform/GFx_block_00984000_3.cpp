@@ -152,53 +152,6 @@ struct HashSet {
     int Find(const Ptr* key);
 };
 
-// From src/ThirdParty_Scaleform/0x00984420_FUN_00984420.cpp
-// FUNCTION: 0x00984420
-bool GASValue::FUN_00984420(GASEnvironment* env, GASValue* other) throw() {
- union { double n; RefObj* temp; };
- unsigned char leftType=type;
- bool a=leftType==0 || leftType==1;
- unsigned char rightType=other->type;
- bool b=rightType==0 || rightType==1;
- if (a || b) { return a==b; }
- switch(leftType) {
- case 5:
-  if(FUN_0092FA40(&other->type)) { return GASValue(FUN_00983A20(env)).FUN_00984420(env,other); }
-  if(rightType==2) { return FUN_00984420(env,&GASValue(other->FUN_00983A20(env))); }
-  if(!((GFxTagByte*)other)->IsTag8Or11() && rightType!=6) {
-   RefObj* p=object; ++p->refs; RefObj** q=(RefObj**)other->FUN_00983980((int*)&temp,env,-1); bool eq=p==*q;
-   p->Release(); temp->Release(); return eq;
-  } else { GASValue t=other->FUN_00983FA0(env,0); if(t.FUN_00982910()) return FUN_00984420(env,&t); return false; }
- case 3:
-  if(rightType==2) { n=other->FUN_00983A20(env); }
-  else if(!((GFxTagByte*)other)->IsTag8Or11() && rightType!=6) { n=other->FUN_00983A20(env); }
-  else { GASValue t=other->FUN_00983FA0(env,0); if(t.FUN_00982910()) return FUN_00984420(env,&t); return false; }
-  if(FUN_0092A970(number) && FUN_0092A970(n)) return true;
-  if(FUN_0092A970(number) || FUN_0092A970(n)) return false;
-  return EqualNumbers(number,n);
- case 4: {
-  if(rightType==3) { GASValue t; t.Set((double)integer); return t.FUN_00984420(env,other); }
-  int converted;
-  if(rightType==2) converted=other->FUN_00983C00(env);
-  else if(!((GFxTagByte*)other)->IsTag8Or11() && rightType!=6) converted=other->FUN_00983C00(env);
-  else { GASValue t=other->FUN_00983FA0(env,0); if(t.FUN_00982910()) return FUN_00984420(env,&t); return false; }
-  return integer==converted;
- }
- case 2: { return GASValue(FUN_00983A20(env)).FUN_00984420(env,other); }
- case 6: case 8:
-  if(!FUN_0092FA40(&other->type) && rightType!=5 && rightType!=2) {
-   if(type==6 && rightType==6) return integer==other->integer;
-   if(type==8 && rightType==8) return safe==other->safe;
-   return false;
-  } else { GASValue t=FUN_00983FA0(env,0); if(t.FUN_00982910()) return t.FUN_00984420(env,other); return false; }
- case 7:
-  if(rightType!=7) return false;
-  if(object && other->object) { int* p=other->FUN_00982D00(env); return *FUN_00982D00(env)==*p; }
-  return EqualValues(object,other->object);
- default: return leftType==rightType;
- }
-}
-
 // From src/ThirdParty_Scaleform/0x00984D40_FUN_00984D40.cpp
 // FUNCTION: 0x00984D40
 bool Object::FUN_00984D40(void* key, Output* out) {
@@ -218,31 +171,6 @@ bool Object::FUN_00984D40(void* key, Output* out) {
         }
     }
     return false;
-}
-
-// From src/ThirdParty_Scaleform/0x009856F0_FUN_009856F0.cpp
-// FUNCTION: 0x009856F0
-void Buffer::Write(unsigned int value)
-{
-    if (used + 6 > capacity) {
-        unsigned int newSize = capacity + 6;
-        capacity = newSize;
-        data = GMemory::Realloc(data, newSize);
-    }
-    unsigned int written = 0;
-    FUN_0090EA90((char*)data + used, &written, value);
-    used += written;
-}
-
-// From src/ThirdParty_Scaleform/0x00985840_FUN_00985840.cpp
-// FUNCTION: 0x00985840
-void FUN_00985840_Class::Append(unsigned short value) {
-    if (count + 6 > capacity) {
-        capacity += 6;
-        data = GMemory::Realloc(data, capacity * 2);
-    }
-    ((unsigned short*)data)[count] = value;
-    count++;
 }
 
 // From src/ThirdParty_Scaleform/0x00985B10_FUN_00985B10.cpp

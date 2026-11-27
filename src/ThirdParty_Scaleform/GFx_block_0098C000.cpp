@@ -61,21 +61,6 @@ struct FUN_0098C2F0_this {
     void FUN_0098C2F0(unsigned index, int* value);
 };
 
-// From src/ThirdParty_Scaleform/0x0098C0E0_FUN_0098C0E0.cpp
-// FUNCTION: 0x0098C0E0
-void Holder::Set(Obj* p)
-{
-    Obj* v = *(p->Has() ? &p->ptr18 : &Ptr(p).ref());
-    if (v) {
-        FUN_0098BFC0(p);
-        return;
-    }
-    p->ops->first(p);
-    if (cur)
-        cur->ops->second(cur, 0);
-    cur = p;
-}
-
 // From src/ThirdParty_Scaleform/0x0098C1B0_FUN_0098C1B0.cpp
 // FUNCTION: 0x0098C1B0
 void Data::FUN_0098C1B0(unsigned count) {
@@ -101,20 +86,5 @@ void Data::FUN_0098C1B0(unsigned count) {
     for (unsigned i = oldSize; i < count; ++i) {
         Entry** p = ptr + i;
         if (p) *p = 0;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0098C2F0_FUN_0098C2F0.cpp
-// FUNCTION: 0x0098C2F0
-void FUN_0098C2F0_this::FUN_0098C2F0(unsigned index, int* value) {
-    FUN_0098C1B0(size + 1);
-    if (index < size - 1) {
-        int* src = data + index;
-        memmove(src + 1, src, (size - index) * 4 - 4);
-    }
-    int* dst = data + index;
-    if (dst != 0) {
-        *dst = *value;
-        *value = 0;
     }
 }

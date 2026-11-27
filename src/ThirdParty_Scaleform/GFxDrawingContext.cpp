@@ -8,3 +8,9 @@ void GFxDrawingContext::SetNoFill()
     PathPacker.SetFill0(0);
     PathPacker.SetFill1(0);
 }
+
+// FUNCTION: 0x009DBBD0
+GFxDrawingContext::GFxDrawingContext()
+    : Shapes(*new GFxShapeWithStyles(0x1fe2)), NewShapeFlag(false), FreshLineStyle(false)
+{
+}

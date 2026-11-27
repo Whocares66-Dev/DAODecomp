@@ -145,41 +145,6 @@ void GFxData::FUN_00998690(const GFxData* other)
     if (other->flags & 16) { flags |= 16; items[4].a = other->items[4].a; items[4].b = other->items[4].b; items[4].c = other->items[4].c; items[4].d = other->items[4].d; }
 }
 
-// From src/ThirdParty_Scaleform/0x009989B0_FUN_009989B0.cpp
-// FUNCTION: 0x009989B0
-void FUN_009989B0::run(unsigned first, unsigned last, bool format) {
- if (holder && !(data->flags & 0x10)) {
-  if (last < first) { unsigned t = last; last = first; first = t; }
-  FUN_0090F140 text = {0, 0, 0, 0};
-  data->allocator->FUN_00989900(&text, first, last);
-  if (format) {
-   GFxTextFormat* f = data->allocator->FUN_0098D5D0(first, last);
-   holder->FUN_00920070(text.ptr ? text.ptr : &DAT_00ADEF14, text.size, f);
-   if (f) ((void (__fastcall*)(GFxTextFormat*, int))f->unk8[1])(f, 0);
-  } else {
-   holder->FUN_00920010(text.ptr ? text.ptr : &DAT_00ADEF14, text.size);
-  }
-  text.Clear();
- }
-}
-
-// From src/ThirdParty_Scaleform/0x00998C40_FUN_00998C40.cpp
-// FUNCTION: 0x00998C40
-unsigned ScaleformUnknownOuter::FUN_00998C40(unsigned param_1) {
-    ScaleformUnknownHolder* holder = unk1C;
-    if (holder != 0) {
-        unsigned value = holder->embedded.FUN_00985120();
-        if (value > 0) {
-            ScaleformUnknownHolder* holder2 = unk1C;
-            if (param_1 > *(unsigned*)((char*)holder2 + 0x38)) {
-            value = holder2->embedded.FUN_00985120();
-            return value + param_1;
-            }
-        }
-    }
-    return param_1;
-}
-
 // From src/ThirdParty_Scaleform/0x00998C80_FUN_00998C80.cpp
 // FUNCTION: 0x00998C80
 void __fastcall FUN_00998C80(State* self) {
@@ -206,44 +171,6 @@ void Vec4Short::Set(const Vec4Short* src, unsigned short v)
     y = fy;
     z = fz;
     w = fw;
-}
-
-// From src/ThirdParty_Scaleform/0x00998E30_FUN_00998E30.cpp
-// FUNCTION: 0x00998E30
-void FUN_00998E30::Set(int value)
-{
-    unk38 = value;
-    ::FUN_00998DA0();
-}
-
-// From src/ThirdParty_Scaleform/0x009992E0_FUN_009992E0.cpp
-// FUNCTION: 0x009992E0
-char FUN_009992E0_owner::FUN_009992E0(unsigned a, float* p, int* c, int* d, char e) {
- char result = FUN_00998FE0(a,p,c,d,e);
- if (result) {
-  Point offset; offset.x = -(float)obj->width;
-  offset.y = -(float)obj->part.FUN_009AF500();
-  p[0] += offset.x; p[2] += offset.x; p[1] += offset.y; p[3] += offset.y;
-  float* q = (float*)obj->FUN_009966E0();
-  Point v1 = adjust(Point(p[0],p[1]), &obj->part, q);
-  p[0]=v1.x; p[1]=v1.y;
-  Point v2 = adjust(Point(p[2],p[3]), &obj->part, q);
-  p[2]=v2.x; p[3]=v2.y;
-  float x1=v1.x, y1=v1.y, x2=v2.x, y2=v2.y;
-  Point delta(q[0], q[1]);
-  p[0] = delta.x + x1; p[2] = delta.x + x2; p[1] = delta.y + y1; p[3] = delta.y + y2;
- }
- return result;
-}
-
-// From src/ThirdParty_Scaleform/0x00999770_FUN_00999770.cpp
-// FUNCTION: 0x00999770
-void ScaleformObject::FUN_00999770(int param)
-{
-    unk44 = param;
-    child->unk2C.decrement();
-    child->FUN_00998740(true, false);
-    child->FUN_009995F0(unk2C.unk38 + unk44, 0, child->unk65 & 0xffffff01);
 }
 
 // From src/ThirdParty_Scaleform/0x0099A040_FUN_0099A040.cpp

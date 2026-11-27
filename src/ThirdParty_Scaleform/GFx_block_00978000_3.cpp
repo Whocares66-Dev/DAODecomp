@@ -246,12 +246,3 @@ void ScaleformOwner::Method(ScaleformTarget* param_1)
         param_1->FUN_0094D400(&unk0C);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0097B380_FUN_0097B380.cpp
-// FUNCTION: 0x0097B380
-void GFxASCharacter::vfunction2() {
-    if (fabsf(x) < 0.0010000000474974513f && fabsf(y) < 1.0f)
-        flags |= 2;
-    else
-        flags &= 0xfffd;
-}

@@ -1,4 +1,14 @@
 #include "Core/PointerArray.h"
+#include "IRoomLayout.h"
+
+// FUNCTION: 0x005C8600
+void Core::PointerArray::DeleteAll()
+{
+    for (unsigned int index = 0; index < count; ++index) {
+        delete static_cast<IRoomLayout**>(data)[index];
+        static_cast<IRoomLayout**>(data)[index] = 0;
+    }
+}
 
 // From src/Core/0x005C8650_Core_PointerArray_Free.cpp
 // FUNCTION: 0x005C8650

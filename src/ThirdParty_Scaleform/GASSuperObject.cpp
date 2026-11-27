@@ -19,3 +19,15 @@ GASSuperObject::GASSuperObject(GASObject* superProtoArg, GASObjectInterface* _th
 // FUNCTION: 0x00939D00 GASSuperObject::GetMember
 
 // FUNCTION: 0x00939D10 GASSuperObject::GetMemberRaw
+
+// From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
+// FUNCTION: 0x00981020
+void GASSuperObject::ResetAltProto()
+{
+    if (SavedProto)
+    {
+        SuperProto = SavedProto;
+        SavedProto = NULL;
+        pProto = SuperProto;
+    }
+}

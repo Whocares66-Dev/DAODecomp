@@ -6,6 +6,8 @@
 namespace ECFileAccess {
 // One alias: name, path, next node (a singly linked list; Clear/Add/Remove walk it).
 struct AliasNode {
+    // The default constructor folds with the pair constructor at 0x005B6E30.
+    __declspec(noinline) AliasNode() {}
     std::pair<ECBase::ECString, ECBase::ECString> entry;  // +0x0
     AliasNode* next;         // +0x38
 };

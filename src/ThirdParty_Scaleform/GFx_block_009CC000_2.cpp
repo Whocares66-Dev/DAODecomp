@@ -29,18 +29,6 @@ void __fastcall FUN_009CE2C0(void* key, void*, GFxResourceData* out)
     out->GFxResourceData::GFxResourceData((GFxResourceData::DataInterface*)&DAT_00C1B7B0, key);
 }
 
-// From src/ThirdParty_Scaleform/0x009CEB60_FUN_009CEB60.cpp
-// FUNCTION: 0x009CEB60
-void __fastcall FUN_009CEB60(Data *p)
-{
-    if (p->flags & 0x10) {
-        Callback *callback = p->callback;
-        if (callback) callback->unk8->unk4(callback, 0);
-    }
-    if (!p->unk8 && p->resource)
-        p->resource->Release();
-}
-
 // From src/ThirdParty_Scaleform/0x009CF450_FUN_009CF450.cpp
 // FUNCTION: 0x009CF450
 FUN_009CF450* FUN_009CF450::Init(unsigned char* param) {

@@ -83,15 +83,6 @@ bool FUN_009BC620(Movie* movie, Handler* handler, FUN_0090EF60* input) {
  return true;
 }
 
-// From src/ThirdParty_Scaleform/0x009BF310_GASSelectionProto_GASSelectionProto.cpp
-// FUNCTION: 0x009BF310
-GASSelectionProto::GASSelectionProto(int* a, int b, int c)
-    : GASPrototype<GASSelection, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASSelectionProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASSelectionProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B52C20, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009BF730_FUN_009BF730.cpp
 // FUNCTION: 0x009BF730
 void FUN_009BF730(State* p) {

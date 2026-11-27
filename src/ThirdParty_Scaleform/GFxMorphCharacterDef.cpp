@@ -268,3 +268,11 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess* load, GFxTagType t
         stream->ReadMatrix(&end.ImageMatrix);
     }
 }
+
+// FUNCTION: 0x0095DC60
+GRectF GFxMorphCharacterDef::GetRectBoundsLocal() const
+{
+    GRectF bounds;
+    vf11_00948CD0(&bounds);
+    return bounds;
+}

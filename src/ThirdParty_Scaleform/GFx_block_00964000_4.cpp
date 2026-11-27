@@ -119,54 +119,6 @@ typedef struct {
 } Object;
 // Walks linked objects until a flag is set or the chain ends.
 
-// From src/ThirdParty_Scaleform/0x00965070_FUN_00965070.cpp
-// FUNCTION: 0x00965070
-void __fastcall FUN_00965070(Outer* self, void*, int a, Node* node, Ref* ref) {
- if (ref->data->value) node->f24(ref);
- for (Node* p = node->next; p; p = p->next) {
-  if (p->f38()) { node->flags |= 1; node->f3c(); break; }
- }
- self->collection.FUN_009DB570(a, node);
- if (ref->data->value) switch (node->f94()) { case 2: case 3: case 4: case 5: {
-  void* p = FUN_0097B210(node);
-  ((Target*)self->v->f40(self))->FUN_00958480(p); break; }
- }
- FUN_00964E90(self);
-}
-
-// From src/ThirdParty_Scaleform/0x009652D0_GFxSprite_OnButtonEvent.cpp
-// FUNCTION: 0x009652D0
-bool GFxSprite::OnButtonEvent(unsigned int* event)
-{
-    if (!((unsigned char)(unk8C >> 4) % 2u)) return false;
-    if (unk1A8 >= 0) return false;
-    if (!OnEvent(event)) {
-        GFxSprite* parent = unk24;
-        if (parent) return parent->OnButtonEvent(event);
-    }
-    return false;
-}
-
-// From src/ThirdParty_Scaleform/0x009665D0_FUN_009665D0.cpp
-// FUNCTION: 0x009665D0
-void Context::FUN_009665D0(Context* p) {
- Context* a = FUN_00965460();
- if (a) a->FUN_00965490(0);
- a = FUN_009654D0();
- if (a) a->FUN_009665D0(0);
- if (unk1B8 && !v98()) unk1B8->unk8->detach(unk1B8, 0);
- unk8C &= 0x7fff;
- unk1B8 = p;
- if (p) {
-  p->unk8->attach(p);
-  unk68 = 0;
-  a = p->FUN_009654D0();
-  if (a) a->FUN_009665D0(0);
-  p->FUN_00965490(this);
- }
- FUN_00964E90(this);
-}
-
 // From src/ThirdParty_Scaleform/0x009669F0_FUN_009669F0.cpp
 // FUNCTION: 0x009669F0
 void ScaleformObject::FUN_009669F0(float x, float y) {
@@ -191,21 +143,4 @@ int Owner::FUN_00966C20() {
         }
     }
     return -1;
-}
-
-// From src/ThirdParty_Scaleform/0x00966E00_FUN_00966E00.cpp
-// FUNCTION: 0x00966E00
-bool Object::FUN_00966E00() {
-    char* p = (char*)this;
-    while (!p[0x39] && !p[0x38]) {
-        char* child = *(char**)(p + 0x14);
-        for (;;) {
-            if (!child) return false;
-            char* base = *(char**)(p + 0x14);
-            if (((Query*)(base + 0x10))->vf08() == 11) break;
-            child = *(char**)(child + 0x14);
-        }
-        p = child;
-    }
-    return true;
 }

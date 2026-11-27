@@ -142,24 +142,3 @@ void Holder::FUN_00974450(Pair* pair, unsigned hash) {
         (volatile int&)e->next = -1;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x00977660_FUN_00977660.cpp
-// FUNCTION: 0x00977660
-int ScaleformObject::FUN_00977660(int a, int b, int c, int d, int e, int f) {
-    lock.Lock();
-    int result = FUN_00975610(a, b, c, d, e, f);
-    lock.Unlock();
-    return result;
-}
-
-// From src/ThirdParty_Scaleform/0x009779B0_SetIdentity_GMatrix2D_QAEXXZ.cpp
-// FUNCTION: 0x009779B0
-void GMatrix2D::SetIdentity()
-{
-    M[0][0] = 1.0f;
-    M[0][1] = 0.0f;
-    M[0][2] = 0.0f;
-    M[1][0] = 0.0f;
-    M[1][2] = 0.0f;
-    M[1][1] = 1.0f;
-}

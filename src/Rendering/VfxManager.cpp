@@ -1,4 +1,16 @@
+#include "ECBase/ECDynArray.h"
+
+// The event array inlines its destructor down to the stock vector's out-of-line _Tidy.
+template<> void std::vector<void*>::_Tidy() throw();
+template<> __forceinline std::vector<void*>::~vector() throw() { _Tidy(); }
+template<> __forceinline ECBase::ECDynArray<void*>::~ECDynArray() {}
+
 #include "VfxManager.h"
+
+// The temporary effect lists use the same destructor shape and call At out of line.
+template<> void std::vector<CCVisualEffect*>::_Tidy() throw();
+template<> __forceinline ECBase::ECDynArray<CCVisualEffect*>::~ECDynArray() {}
+template<> void* ECBase::ECDynArray<CCVisualEffect*>::At(unsigned int);
 
 #include "CameraRig.h"
 #include "CClientExoApp.h"
@@ -7,6 +19,7 @@
 #include "CCObject.h"
 #include "CCArea.h"
 #include "AnimBase.h"
+#include "Animation/AnimationManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
 #include "ECBase/ECString.h"
@@ -16,6 +29,11 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include <string.h>
+
+template<> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+{
+    return this->value;
+}
 
 extern VisualEffectCache g_visualEffectCache;
 extern Eclipse::IGraphicsInternal* g_graphics;
@@ -76,6 +94,47 @@ void __stdcall VfxManager::StartCameraShake(int durationMs, float a, float b, fl
     if (camera != 0) {
         camera->StartShake(a, b, c, d, (float)((double)durationMs / 1000.0));
     }
+}
+
+// FUNCTION: 0x0079D690
+bool __stdcall VfxManager::AttachToOwnerModel(void* effect, unsigned int ownerId, void* ownerModel)
+{
+    CCObject* owner = g_clientExoApp->GetObjectById(ownerId);
+    if (owner != 0) {
+        Graphics::IBaseObject* model = static_cast<Graphics::IBaseObject*>(owner->GetModelObject());
+        if (ownerModel != 0) {
+            model = static_cast<Graphics::IBaseObject*>(ownerModel);
+        }
+        if (model != 0) {
+            CCObject* effectObject = static_cast<CCObject*>(effect);
+            __assume(effectObject != 0);
+            AnimBase* animation = static_cast<SEffectsHolder*>(effectObject)->GetAnimation();
+            Graphics::IBaseObject* effectModel = animation->modelLods->currentModel;
+            if (effectModel != 0) {
+                CCVisualEffect* fx = static_cast<CCVisualEffect*>(effect);
+                unsigned int row = fx->row;
+                VisualEffectCache::VisualEffectEntry* entry =
+                    static_cast<VisualEffectCache::VisualEffectEntry*>(g_visualEffectCache.GetEntry(row));
+                unsigned char crustEffect = entry->crustEffect;
+                // The current IBaseObject header leaves the return type of slot 32 unresolved.
+                typedef bool (__thiscall *IsReady)(Graphics::IBaseObject*);
+                bool ready = (*reinterpret_cast<IsReady**>(effectModel))[32](effectModel);
+                if (crustEffect != 0 && ready) {
+                    bool result = model->AttachEffectObject(effectModel);
+                    *(reinterpret_cast<unsigned char*>(fx) + 0x440) = 1;
+                    return result;
+                }
+                typedef void (__thiscall *BindEmitters)(Graphics::IBaseObject*, Graphics::IBaseObject*);
+                (*reinterpret_cast<BindEmitters**>(model))[53](model, effectModel);
+                Math::Vector4f place;
+                typedef Math::Vector4f* (__thiscall *GetPlace)(Graphics::IBaseObject*, Math::Vector4f*);
+                GetPlace* slots = *reinterpret_cast<GetPlace**>(model);
+                effectModel->SetPlaceTeleport(slots[13](model, &place));
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x0079D780
@@ -306,6 +365,38 @@ void VfxManager::Remove(unsigned int id, bool flag)
     StopEffect(effect, flag);
 }
 
+// FUNCTION: 0x0079EB00
+void VfxManager::DispatchAnimationEvents()
+{
+    struct EventBuffer {
+        ECBase::ECDynArray<void*> events;
+        __forceinline EventBuffer() : events(0) {}
+    } buffer;
+    ECBase::ECDynArray<void*>& events = buffer.events;
+    unsigned int n = list44.InlineSize();
+    if (n != 0) {
+        do {
+            --n;
+            CCVisualEffect* effect = *list44.GetOrDefault(n);
+            if (reinterpret_cast<CCObject*>(effect)->active == 1) {
+                Animation::AnimationManager* manager = Animation::AnimationManager::Get();
+                manager->TakeEventsFor(EffectIdAttr(effect)->Get(), events, reinterpret_cast<void*>(1));
+                unsigned int count = events.InlineSize();
+                unsigned int j = 0;
+                if (count > 0) {
+                    do {
+                        void** event = events.RawFirst() && j < events.InlineSize()
+                            ? events.RawFirst() + j : &ECBase::ECDynArray<void*>::s_default;
+                        HandleAnimationEvent(*event);
+                        ++j;
+                    } while (j < count);
+                }
+                events.DeleteAll(false);
+            }
+        } while (n > 0);
+    }
+}
+
 // FUNCTION: 0x0079EC20
 void VfxManager::RemoveEffectsOfObject(unsigned int objectId, bool stopGracefully)
 {
@@ -382,4 +473,52 @@ void VfxManager::Update(float dt, bool forceWhilePaused)
         }
     }
     DispatchAnimationEvents();
+}
+
+// FUNCTION: 0x0079EF50
+void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object* fromObject, GraphicsStructures::Object* toObject,
+                                          int ownerId, ECBase::ECDynArray<unsigned int>* idFilter)
+{
+    ECBase::ECDynArray<CCVisualEffect*> effects(0);
+    CollectEffectsOfObject(fromObject->slot15(), &effects);
+    int newOwner = ownerId;
+    unsigned int index = 0;
+    for (;;) {
+        if (index >= effects.InlineSize()) {
+            return;
+        }
+        if (idFilter == 0 || (ownerId = (*effects.GetOrDefault(index))->row,
+                              idFilter->VectorContains(reinterpret_cast<const unsigned int&>(ownerId)))) {
+            if (EffectCrustBound(*effects.GetOrDefault(index)) == 1) {
+                CCObject* object = reinterpret_cast<CCObject*>(*effects.GetOrDefault(index));
+                __assume(object != 0);
+                AnimBase* animation = static_cast<SEffectsHolder*>(object)->GetAnimation();
+                if (animation != 0) {
+                    Graphics::IBaseObject* model = animation->modelLods->currentModel;
+                    if (model != 0) {
+                        GraphicsStructures::CrustHookMap* crust = model->GetCrustMap();
+                        if (crust != 0 && crust->followedObject == fromObject) {
+                            struct ScopedParams {
+                                VisualEffectParams value;
+                                __forceinline ScopedParams()
+                                {
+                                    value.f0 = 0;
+                                    value.owner = -1;
+                                    value.scale = 1.0f;
+                                    value.tint = 0;
+                                }
+                                __forceinline ~ScopedParams() { reinterpret_cast<Stub*>(&value)->FreeBuffer_0xC(); }
+                            } params;
+                            CCVisualEffect* effect = *static_cast<CCVisualEffect**>(effects.At(index));
+                            params.value.f0 = effect->row;
+                            params.value.owner = newOwner;
+                            Graphics::IBaseObject* target = toObject;
+                            VfxManager::Get()->Place(&params.value, -1, 2, 0, 0, reinterpret_cast<int>(target));
+                        }
+                    }
+                }
+            }
+        }
+        ++index;
+    }
 }

@@ -62,6 +62,48 @@ bool GFxASCharacter::vfA0()
     return unk8E;
 }
 
+// FUNCTION: 0x0097B380
+void GFxASCharacter::UpdateAlphaFlag()
+{
+    if (fabsf(ColorTransform.M_[3][0]) < 0.001f && fabsf(ColorTransform.M_[3][1]) < 1.0f)
+        Flags |= Mask_Alpha0;
+    else
+        Flags &= ~Mask_Alpha0;
+}
+
+// FUNCTION: 0x0097B640
+bool GFxASCharacter::IsFocusRectEnabled() const
+{
+    const UInt16 flags = Flags & Mask_FocusRect;
+    if (Flags & Mask_FocusRect)
+        return flags == Mask_FocusRect;
+    GFxASCharacter* root = GetASRootMovie();
+    if (root != this)
+        return root->IsFocusRectEnabled();
+    return true;
+}
+
+// From src/ThirdParty_Scaleform/0x0097BAB0_FUN_0097BAB0.cpp
+// FUNCTION: 0x0097BAB0
+GFxASCharacter::GeomDataType& GFxASCharacter::GetGeomData(GeomDataType& geomData) const
+{
+    if (!pGeomData)
+    {
+        const Matrix& m = GetMatrix();
+        geomData.X = int(m.GetX());
+        geomData.Y = int(m.GetY());
+        geomData.XScale = m.GetXScale()*(Double)100.;
+        geomData.YScale = m.GetYScale()*(Double)100.;
+        geomData.Rotation = (m.GetRotation()*(Double)180.)/GFC_MATH_PI;
+        geomData.OrigMatrix = Matrix_1;
+    }
+    else
+    {
+        geomData = *pGeomData;
+    }
+    return geomData;
+}
+
 // FUNCTION: 0x0097BD60
 bool GFxASCharacter::InstanceOf(GASEnvironment* penv, const GASObject* prototype, bool inclInterfaces) const
 {
@@ -71,4 +113,17 @@ bool GFxASCharacter::InstanceOf(GASEnvironment* penv, const GASObject* prototype
         return object->InstanceOf(penv, prototype, inclInterfaces);
     }
     return false;
+}
+
+// From src/ThirdParty_Scaleform/0x0097C2A0_FUN_0097C2A0.cpp
+// FUNCTION: 0x0097C2A0
+void GFxASCharacter::SetAcceptAnimMoves(bool accept)
+{
+    if (!pGeomData)
+    {
+        GeomDataType geomData;
+        SetGeomData(GetGeomData(geomData));
+    }
+    SetAcceptAnimMovesFlag(accept);
+    SetDirtyFlag();
 }

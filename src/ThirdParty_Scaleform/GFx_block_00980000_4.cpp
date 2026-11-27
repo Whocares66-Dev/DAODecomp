@@ -84,20 +84,3 @@ GASValue* __fastcall FUN_00982D40(Input* self, void*, GASValue* out, Context* co
  } else out->FUN_00980BA0(0, 0);
  return out;
 }
-
-// From src/ThirdParty_Scaleform/0x009839C0_FUN_009839C0.cpp
-// FUNCTION: 0x009839C0
-void* Owner::Run(void** out, Param* p, int mode) {
-    if (!flag) {
-        Ref* r;
-        if (mode - 1U <= 5)
-            r = p->inner->at10;
-        else
-            r = p->inner->atB8;
-        *out = r;
-        ++r->count;
-        return out;
-    }
-    FUN_009835B0(out, p, -1, 0);
-    return out;
-}

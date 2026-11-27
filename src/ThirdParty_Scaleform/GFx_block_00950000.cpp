@@ -278,22 +278,6 @@ int GFxMovieRoot::FUN_009503F0(Event* e) {
  return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009507D0_FUN_009507D0.cpp
-// FUNCTION: 0x009507D0
-void FakeRoot::FUN_009507D0(unsigned int index, float* outX, float* outY, unsigned int* outId)
-{
-    if (index < count) {
-        float v[2];
-        v[0] = (&mx)[index * 12];
-        v[1] = (&my)[index * 12];
-        Conv(v[0], v[1]);
-        float px = v[0], py = v[1];
-        if (outX) *outX = px;
-        if (outY) *outY = py;
-        if (outId) *outId = (&mid)[index * 12];
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x00950B90_FUN_00950B90.cpp
 // FUNCTION: 0x00950B90
 int __stdcall FUN_00950B90(TransformNode* a, TransformNode* b) {
@@ -358,16 +342,6 @@ void Color::FUN_00951620(BackgroundState* state) {
     FUN_009105e0((BackgroundState*)((char*)state + 0x1c), DAT_00B4C714, blue, green, red);
 }
 
-// From src/ThirdParty_Scaleform/0x00951820_FUN_00951820.cpp
-// FUNCTION: 0x00951820
-void RefHandle::FUN_00951820() {
-    RefObject* object = this->object;
-    if (--object->unk00[3] == 0) {
-        object->FUN_009802B0();
-    }
-    this->unk00 = -2;
-}
-
 // From src/ThirdParty_Scaleform/0x009520E0_FUN_009520E0.cpp
 // FUNCTION: 0x009520E0
 int HHolder::FindIndex(HKey* const* k, int idx) const
@@ -401,41 +375,4 @@ void FUN_009533A0_class::FUN_009533A0(FUN_009533A0_param* p) {
         if (obj && obj->v94() == 4) { unkAB4 = 0; } else { unkAB4 = 1; }
         unk9CA = 1;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00953890_FUN_00953890.cpp
-// FUNCTION: 0x00953890
-void Owner::FUN_00953890(unsigned size) {
-    if (size <= 0) { FUN_009536D0(); return; }
-    unsigned capacity;
-    if (size < 8) capacity = 8;
-    else {
-        float x = (float)log((float)(size - 1));
-        x = (float)(x / 0.6931471824645996);
-        x = (float)(x + 1.0);
-        capacity = 1 << (unsigned)x;
-    }
-    Owner temp;
-    temp.entries = 0;
-    temp.entries = (Header*)GMemory::Alloc(capacity * 12 + 8);
-    temp.entries->count = 0;
-    temp.entries->mask = capacity - 1;
-    for (unsigned i = 0; i < capacity; ++i) temp.entries->entries[i].value = -2;
-    if (entries) {
-        unsigned count = entries->mask;
-        unsigned offset = 0; for (unsigned i = 0; i <= count; ++i) {
-            Entry* e = &entries->entries[offset];
-            if (e->value != -2) {
-                temp.FUN_00955160(&e->object, e->object->unk10);
-                RefObj* obj = e->object;
-                if (--obj->unkC == 0) obj->FUN_009802B0();
-                e->value = -2;
-            }
-        offset++;
-        }
-        GMemory::Free(entries);
-    }
-    entries = temp.entries;
-    temp.entries = 0;
-    temp.FUN_009536D0();
 }

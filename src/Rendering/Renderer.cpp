@@ -19,11 +19,16 @@
 #include "GraphicsStructures/Font.h"
 #include "Renderer/MoviePlayerInternal.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/ICameraInternal.h"
+#include "Renderer/RenderContext.h"
+#include "SpeedTree.h"
 #include "Renderer/ShaderParameter.h"
 #include "Graphics/MaterialManager.h"
 #include "Physics/DebugLineBatch.h"
 #include "Physics/PhysicsManager.h"
 #include "TexManager/TextureManager.h"
+
+namespace SpeedTree { void SetCameraAndLodFactor(Renderer::ICameraInternal* camera); }
 
 template<> std::vector<Renderer::ShaderParameter>::vector(size_type);
 template<> std::vector<Renderer::ShaderParameter>::~vector();
@@ -118,6 +123,12 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
     }
 }
 
+// FUNCTION: 0x004593D0
+void Renderer::Renderer::Destroy(void* obj)
+{
+    delete static_cast<Renderer*>(obj);
+}
+
 // FUNCTION: 0x004593F0
 void Renderer::Renderer::SetClearFlags(unsigned int* flags)
 {
@@ -140,6 +151,18 @@ void Renderer::Renderer::PresentSurface()
 {
     if (surface0C != 0) {
         static_cast<Graphics::GraphicsDriver*>(Graphics::GetCurrentDriver())->PresentSurface(surface0C);
+    }
+}
+
+// FUNCTION: 0x00459460
+void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, int e)
+{
+    if (surface0C != 0) {
+        device->PresentSurfaceRect(surface0C, a, b, c, d, e);
+    }
+    if (!g_graphics->GetFlag_0xCB()) {
+        TexManager::TextureManager::Get()->ReloadTextures(true);
+        Graphics::MaterialManager::Get()->ReloadShaders();
     }
 }
 
@@ -195,6 +218,27 @@ void Renderer::Renderer::DrawPhysicsDebug()
         void* context = ::Renderer::GetViewState();
         Physics::DebugLineBatch::Get()->Draw(field28, context);
     }
+}
+
+// FUNCTION: 0x004597D0
+void Renderer::Renderer::ApplyCamera(void* camera, void* viewState)
+{
+    ICameraInternal* cam = static_cast<ICameraInternal*>(camera);
+    cam->ApplyViewport();
+    SpeedTree::SetCameraAndLodFactor(cam);
+
+    RenderContext* context = static_cast<RenderContext*>(viewState);
+    Math::Matrix4x4f buffer;
+    // VC8 returns the projection in caller storage and returns the storage address in EAX.
+    typedef Math::Matrix4x4f* (__thiscall *ProjectionGetter)(ICameraInternal*, Math::Matrix4x4f*);
+    ProjectionGetter* slots = *reinterpret_cast<ProjectionGetter**>(cam);
+    Math::Matrix4x4f* projection = slots[34](cam, &buffer);
+    context->projection[0] = projection->row[0];
+    context->projection[1] = projection->row[1];
+    context->projection[2] = projection->row[2];
+    context->projection[3] = projection->row[3];
+    context->SetViewMatrix(cam->GetViewMatrix(buffer.m));
+    static_cast<ICameraInternal*>(viewState)->ICameraInternal::SetFloat13C(cam->GetFloat138());
 }
 
 // FUNCTION: 0x00459860

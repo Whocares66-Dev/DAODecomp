@@ -334,22 +334,6 @@ void __fastcall FUN_009D5860(PointArray* self, void*, float* minX, float* minY, 
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009D5940_FUN_009D5940.cpp
-// FUNCTION: 0x009D5940
-void FUN_009D5940::update(float scaleX, float scaleY, float offsetX, float offsetY) {
-    unsigned i = 0;
-    if (i < count) {
-        do {
-            float* pair = pages[i >> 8] + (i & 0xff) * 2;
-            float x = pair[0] * scaleX;
-            pair[0] = x + offsetX;
-            float y = pair[1] * scaleY;
-            pair[1] = y + offsetY;
-            ++i;
-        } while (i < count);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009D5FB0_FUN_009D5FB0.cpp
 // FUNCTION: 0x009D5FB0
 void FUN_009D5FB0::Run(int a, int b, unsigned c) {

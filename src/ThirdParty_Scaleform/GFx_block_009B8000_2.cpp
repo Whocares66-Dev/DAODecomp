@@ -72,23 +72,6 @@ struct HashArgs { unsigned length; const unsigned char* text; };
 __forceinline unsigned HashText(HashArgs args) { return FUN_0090F100(args.text, args.length, 0x1505); }
 // Computes a case-insensitive hash and inserts a string/progress pair.
 
-// From src/ThirdParty_Scaleform/0x009B91B0_FUN_009B91B0.cpp
-// FUNCTION: 0x009B91B0
-void GASBooleanObject::vfunction3(unsigned char* __restrict out) {
-    unsigned char value = unk30;
-    out[0] = 2;
-    out[4] = value;
-}
-
-// From src/ThirdParty_Scaleform/0x009BAB60_GASColorProto_GASColorProto.cpp
-// FUNCTION: 0x009BAB60
-GASColorProto::GASColorProto(int* a, int b, int c)
-    : GASPrototype<GASColorObject, GASEnvironment>(a, b, c) {
-    *(int*)this = (int)&GASColorProto::vftable;
-    *(int*)((char*)this + 0x10) = (int)&GASColorProto::vftable_at_10;
-    FUN_009AC430(a, &DAT_00B520AC, b);
-}
-
 // From src/ThirdParty_Scaleform/0x009BAD80_FUN_009BAD80.cpp
 // FUNCTION: 0x009BAD80
 void Object::FUN_009BAD80(Input* input) {

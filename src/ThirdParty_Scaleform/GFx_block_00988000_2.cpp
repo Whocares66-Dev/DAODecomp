@@ -77,42 +77,6 @@ Value* __fastcall FUN_009869A0(Value*, void*, const Value*);
 struct TableRef { Table* p; void FUN_00989BD0(unsigned); void FUN_0098AC40(GFxTextFormat* const*, unsigned); };
 // Inserts a text format into the hash table, relocating a displaced entry when needed.
 
-// From src/ThirdParty_Scaleform/0x009889E0_FUN_009889E0.cpp
-// FUNCTION: 0x009889E0
-bool Parser::FUN_009889E0(void* volatile a, void* b) {
- if (state == 1) return false;
- if (state == 8) FUN_00987050();
- bool result = false;
- if (state == 7) {
-  ParserState* c = &cursor;
-  do {
-   if (c->current >= c->end) break;
-   FUN_00987180(a,b);
-   FUN_00986F40();
-   if (c->current < c->end) {
-    if (cursor.value == 0x3d) {
-     char* next = c->next;
-     c->current = next;
-     if (c->flag && *next == '&') {
-      c->FUN_00986310();
-     } else {
-      _ReadWriteBarrier();
-      if (next < c->end) {
-      c->value = FUN_0090E7B0(&c->next);
-      }
-     }
-     FUN_00986F40();
-     state = 8;
-     result = true;
-    } else FUN_00987050();
-   }
-   _ReadWriteBarrier();
-  } while (state == 7);
- }
- if (cursor.current >= cursor.end) state = 1;
- return result;
-}
-
 // From src/ThirdParty_Scaleform/0x00989790_FUN_00989790.cpp
 // FUNCTION: 0x00989790
 void Array::FUN_00989790(unsigned index, const Entry* entry) {
@@ -151,44 +115,4 @@ int Owner_009898A0::FUN_0098A030(int arg)
     }
     if (tmp.unkC) tmp.unkC->unk8->unk4(tmp.unkC, 0);
     return result;
-}
-
-// From src/ThirdParty_Scaleform/0x0098AC40_FUN_0098AC40.cpp
-// FUNCTION: 0x0098AC40
-void TableRef::FUN_0098AC40(GFxTextFormat* const* value, unsigned hash) {
-    if (!p) FUN_00989BD0(8);
-    else if (p->count * 5 > p->mask * 4 + 4) FUN_00989BD0(p->mask * 2 + 2);
-    hash &= p->mask;
-    ++p->count;
-    Value* entry = &p->entries[hash];
-    if (entry->next == -2) {
-        entry->next = -1;
-        if (*value) (*value)->AddRef();
-        entry->format = *value; _ReadWriteBarrier(); entry->bucket = hash;
-        return;
-    }
-    unsigned freeIndex = hash;
-    do { freeIndex = (freeIndex + 1) & p->mask; } while (p->entries[freeIndex].next != -2);
-    Value* freeEntry = &p->entries[freeIndex];
-    unsigned oldBucket = entry->bucket;
-    if (oldBucket == hash) {
-        if (freeEntry) freeEntry->Value::Value(*entry);
-        GFxTextFormat* v = *value;
-        if (v) v->AddRef();
-        if (entry->format) entry->format->Release();
-        entry->format = v;
-        entry->next = freeIndex;
-        entry->bucket = hash;
-    } else {
-        Value* prev = &p->entries[oldBucket];
-        while (prev->next != hash) prev = &p->entries[prev->next];
-        if (freeEntry) freeEntry->Value::Value(*entry);
-        prev->next = freeIndex;
-        GFxTextFormat* v = *value;
-        if (v) v->AddRef();
-        if (entry->format) entry->format->Release();
-        entry->format = v; _ReadWriteBarrier();
-        entry->bucket = hash;
-        entry->next = -1;
-    }
 }

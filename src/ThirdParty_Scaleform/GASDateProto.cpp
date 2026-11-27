@@ -171,6 +171,31 @@ void GASDateProto::getFullYear(const GASFnCall& fn)
     result->SetNumber(year);
 }
 
+// FUNCTION: 0x009C15D0
+void GASDateProto::DateSetYear(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, Date, "Date");
+    GASDate* self = static_cast<GASDate*>(fn.ThisPtr);
+    if (fn.NArgs >= 1)
+    {
+        int year = (int)fn.Arg(0).ToNumber(fn.Env);
+        if ((unsigned)year <= 99)
+            year += 1900;
+        int day = self->LJDate;
+        if (day >= 60)
+        {
+            day -= FUN_009C0C00(self->LYear);
+            day += FUN_009C0C00(year);
+            _ReadWriteBarrier();
+            self->LJDate = day;
+        }
+        SInt64 date = (SInt64)(FUN_009C0C50(year) + self->LJDate) * 86400000 + self->LTime;
+        self->LYear = year;
+        self->LDate = date;
+        self->UpdateGMT();
+    }
+}
+
 // FUNCTION: 0x009C16A0
 void GASDateProto::setFullYear(const GASFnCall& fn)
 {
