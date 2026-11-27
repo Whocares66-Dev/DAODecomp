@@ -8,10 +8,19 @@
 // - Members built (0, 0, 0) inline are not evidence of this type: Vector4f(0, 0, 0) gives the same bytes.
 // - Whether the plain Vector3 is this type, or a 12-byte one whose constructor folded here, is open.
 
+#include <xmmintrin.h>
 #include "Math/Vector3.h"
 
 struct __declspec(align(16)) Vector3f {
-    float x, y, z;
+    union {
+        struct { float x, y, z; };
+        __m128 simd;
+    };
+
+    static __forceinline const Vector3f& Zero() {
+        static Vector3f s_vector;
+        return s_vector;
+    }
     // From a Vector3: ObjectNode's constructor builds its 16-aligned unk120/unk130 from Vector3::Zero()'s static.
     __forceinline Vector3f(const Vector3& v) : x(v.x), y(v.y), z(v.z) {}
     __forceinline Vector3f(const Vector3f& o) { x = o.x; y = o.y; z = o.z; }

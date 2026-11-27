@@ -13,7 +13,7 @@ struct NodeMask8 {
 class KDCreatureBranch : public IKDNode {
 public:
     virtual ~KDCreatureBranch();  // slot 0, 0x0067E3F0
-    virtual void vf04();  /* override slot 1, not yet matched */
+    virtual int vf04();  /* override slot 1, not yet matched */
     void GetSplit(int* outAxis, float* outSplit) const;
     KDCreatureBranch();
     NodeMask8* GetNodeMasks(NodeMask8* out, void* node);

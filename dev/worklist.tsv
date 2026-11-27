@@ -5575,7 +5575,7 @@ address	name	where	decompiled
 0x00567E90	GraphicsStructures::ObjectBlueprint::~ObjectBlueprint	cpp	yes
 0x00567F80	GraphicsStructures::ObjectBlueprint::InstantiateAsCrust	cpp	yes
 0x00568270	GraphicsStructures::Object::ReleaseContents	cpp	stand-ins
-0x00568590	GraphicsStructures::ObjectBlueprint::Instantiate	cpp	no
+0x00568590	GraphicsStructures::ObjectBlueprint::Instantiate	cpp	yes
 0x00568A30	GraphicsStructures::ObjectBlueprint::ObjectBlueprint	cpp	yes
 0x00568BB0	GraphicsStructures::Dependency::Initialize	cpp	yes
 0x00568C00	GraphicsStructures::Dependency::Clear	cpp	yes
@@ -6013,7 +6013,7 @@ address	name	where	decompiled
 0x00599F00	GraphicsStructures::XMLToGff4Converter::PopNodeType	cpp	yes
 0x0059A2E0	GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox	cpp	stand-ins
 0x0059A400	GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6	cpp	no
-0x0059BB60	GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley	cpp	no
+0x0059BB60	GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley	cpp	yes
 0x0059C110	GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute	cpp	stand-ins
 0x0059C740	GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical	cpp	stand-ins
 0x0059D260	GraphicsStructures::XMLToGff4Converter::DeleteAllStreamData	cpp	yes
@@ -9120,7 +9120,7 @@ address	name	where	decompiled
 0x00685790	CCArea::WalkSegment	cpp	stand-ins
 0x00685920	CCArea::WalkLine	cpp	stand-ins
 0x00685A60	CCArea::AllocCreatureTreeNode	cpp	stand-ins
-0x00685B50	CCArea::SpatialQueryNode	cpp	no
+0x00685B50	CCArea::SpatialQueryNode	cpp	yes
 0x00685D20	CCArea::BuildCreatureTreeNode	cpp	stand-ins
 0x00685E50	CCArea::PlacePooledVfx	cpp	no
 0x006861F0	CCArea::CreateObjectFromTemplate	cpp	stand-ins
@@ -9701,7 +9701,7 @@ address	name	where	decompiled
 0x006A53E0	CCCreature::UpdateAILevel	cpp	stand-ins
 0x006A5490	CCCreature::UpdateLightSubsetIndex	cpp	stand-ins
 0x006A5510	CCCreature::UpdateVegetationSound	cpp	stand-ins
-0x006A56B0	CCCreature::UpdateWeaponTrees	cpp	no
+0x006A56B0	CCCreature::UpdateWeaponTrees	cpp	yes
 0x006A59D0	CCCreature::ResetTwitchCountdown	cpp	stand-ins
 0x006A5AD0	CCCreature::MakeBodyfallSoundKey	cpp	stand-ins
 0x006A5B00	CCCreature::MakeAbilityCastSoundKey	cpp	stand-ins

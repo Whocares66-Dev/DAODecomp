@@ -16,6 +16,7 @@
 #undef GetObject
 #endif
 
+namespace Renderer { class LightState; }
 namespace Graphics { class IBaseObject; }
 namespace ECBase { class ECString; }
 
@@ -77,6 +78,7 @@ public:
     static void Destroy();                             // 0x00572510
     static GraphicsStructuresManager* Get();           // 0x00572500: the s_instance pointer
     void ReplaceFirstMeshNode(void* objectIface, void* mesh);  // 0x005725D0
+    Renderer::LightState* AcquireLightState();          // 0x005794E0 (folded adjustor thunk to LightStatePool::AcquireConstructed)
     void ReleaseLightState(void* lightState);          // 0x005752D0 (ret 4)
 
     static GraphicsStructuresManager* s_instance;      // 0x00C31D88

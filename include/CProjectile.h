@@ -6,6 +6,7 @@
 #include "CCObject.h"
 #include "AttackRecordList.h"
 #include "ECBase/ECDynArray.h"
+#include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <vector>
 #include <stddef.h>
@@ -64,6 +65,8 @@ public:
     bool SweepCollision(Math::Vector4f* outHitPoint, unsigned int* outHitObject, Math::Vector4f* from, Math::Vector4f* to);  // 0x007E8C10
     void Arrive(void* position);                                 // 0x007E90B0
     void UpdateFlying(float step);                               // 0x007E9170
+
+    static Vector3 s_gravity;                                    // 0x00C11840
 
     bool launched;                       // +0x440 0x007E83C7
     bool stuckInTarget;                  // +0x441 0x007E7CC6

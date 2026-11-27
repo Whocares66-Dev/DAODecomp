@@ -64,7 +64,7 @@ public:
     virtual int LoadGameDefinedStructure(int,void**,void*,int);
     virtual ECBase::ECString GetGameDefinedStructureName(int);
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int);
-    virtual int DescribeGameDefinedStructure(int,int,int*,int,int);
+    virtual void DescribeGameDefinedStructure(int,void*,int*,void**,void**);
     virtual void DescribeObject(unsigned,int*,void**,void**);
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();

@@ -56,6 +56,7 @@ struct PooledVfx {
 };
 namespace Math { class Sphere; }
 class Room;
+class RoomMask;
 class IRoomLayout;
 class KDCreatureBranch;
 class ECStackInt;
@@ -230,7 +231,7 @@ public:
     unsigned char SetMusicVolumeStateByTag(const ECBase::ECString& tag, int state);  // 0x0067C2E0
     void SetSceneActive(bool active);  // 0x0067C3B0
     void SetSoundsAndMusicActive(bool active);  // 0x0067C160
-    void SpatialQueryNode(void* node, ECBase::ECDynArray<CreatureTreeEntry>* result, int a3, float* center, float radius2);  // 0x00685B50
+    int SpatialQueryNode(IKDNode* node, std::vector<CreatureTreeEntry>* result, RoomMask* roomMask, const Math::Vector4f* center, float radius2);  // 0x00685B50
     std::vector<CreatureTreeEntry>* SpatialQuerySphere(int unused, Math::Sphere* sphere);  // 0x00686F70 (reads the radius at +0x20, passes the center at +0x10)
     void StopVfxByKey(int key);  // 0x0067D110
     void SuspendForCutscene(int emit);  // 0x0067C980

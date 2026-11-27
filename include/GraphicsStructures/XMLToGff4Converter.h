@@ -33,6 +33,9 @@ public:
     int ParseCollisionObjectType(const ECBase::ECString& staticValue, const ECBase::ECString& kinematicValue);  // 0x00596C20
     int ParseCollisionGroup(const ECBase::ECString& groupName);  // 0x00596E40
     void ReadXMLCollisionObject(XML_Document_Node* xmlNode, Gff4::FlatRef* flatRef);  // 0x00598CB0
+    void ReadFloatFromStream(std::wistream* stream, float* out);  // 0x005B4340
+    void* ReadByteFromStream(std::wistream& stream, unsigned char& out);  // 0x005B3E30
+    void ReadXMLJointPulley(XML_Document_Node* node, Gff4::FlatRef* ref);  // 0x0059BB60
     void ReadXMLJointD6(XML_Document_Node* xmlNode, Gff4::FlatRef* ref);  // 0x0059A400
     void ReadXMLNodeEmitter(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x0059FD70
     void ReadXMLNodeCloth(XML_Document_Node* node, Gff4::FlatRef* out);  // 0x005A28B0
