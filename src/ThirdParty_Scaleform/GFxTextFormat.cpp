@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/Text/GFxTextCore.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
 #include <new>
 
 #pragma inline_depth(0)
@@ -106,6 +108,31 @@ const GFxString& GFxTextFormat::GetFontList() const
     return empty;
 }
 
+static __forceinline int CompareFontNames(const GFxString& current, const GFxString& incoming)
+{
+    const char* incomingName = incoming.ToCStr();
+    const char* currentName = current.ToCStr();
+    return GFxString::CompareNoCase(currentName, incomingName);
+}
+
+// FUNCTION: 0x009A0B80
+void GFxTextFormat::SetFontList(const GFxString& fonts)
+{
+    if (IsFontHandleSet() &&
+        (FontList.GetLength() != fonts.GetLength() || CompareFontNames(FontList, fonts)))
+    {
+        pFontHandle = NULL;
+        _ReadWriteBarrier();
+        PresentMask &= ~PresentMask_FontHandle;
+    }
+    FontList = fonts;
+    PresentMask |= PresentMask_FontList;
+    if (strchr(FontList.ToCStr(), ',') == 0)
+        PresentMask |= PresentMask_SingleFontName;
+    else
+        PresentMask &= ~PresentMask_SingleFontName;
+}
+
 // FUNCTION: 0x009A0C20
 void GFxTextFormat::SetFontList(const char* fonts, UPInt length)
 {
@@ -164,6 +191,14 @@ void GFxTextFormat::SetFontName(const char* text, UPInt length)
     SetFontList(text, length);
 }
 
+// FUNCTION: 0x009A0DF0
+void GFxTextFormat::SetFontHandle(GFxFontHandle* fontHandle)
+{
+    pFontHandle = fontHandle;
+    _ReadWriteBarrier();
+    PresentMask |= PresentMask_FontHandle;
+}
+
 // FUNCTION: 0x009A0E20
 void GFxTextFormat::SetBold(bool enabled)
 {
@@ -186,6 +221,72 @@ void GFxTextFormat::SetItalic(bool enabled)
     else
         FormatFlags &= ~Format_Italic;
     PresentMask |= PresentMask_Italic;
+}
+
+// FUNCTION: 0x009A0EE0
+GFxTextFormat GFxTextFormat::Merge(const GFxTextFormat& other) const
+{
+    // VC8 initializes this stack slot before constructing the return value.
+    volatile int returnState = 0;
+    GFxTextFormat result(*this);
+    if (other.IsBoldSet())
+        result.SetBold(other.IsBold());
+    if (other.IsItalicSet())
+        result.SetItalic(other.IsItalic());
+    if (other.IsUnderlineSet())
+        result.SetUnderline(other.IsUnderline());
+    if (other.IsKerningSet())
+        result.SetKerning(other.IsKerning());
+    if (other.IsColorSet())
+        result.SetColor(other.GetColor());
+    if (other.IsAlphaSet())
+        result.SetAlpha(other.GetAlpha());
+    if (other.IsLetterSpacingSet())
+        result.SetLetterSpacingInTwips(other.GetLetterSpacingInTwips());
+    if (other.IsFontSizeSet())
+        result.SetFontSizeInTwips(other.GetFontSizeInTwips());
+    if (other.IsFontListSet())
+        result.SetFontList(other.GetFontList());
+    if (other.IsFontHandleSet())
+        result.SetFontHandle(other.pFontHandle);
+    if (other.IsUrlCleared())
+        result.ClearUrl();
+    else if (other.IsUrlSet())
+        result.SetUrl(other.Url);
+    if (other.IsImageDescSet())
+        result.SetImageDesc(other.pImageDesc);
+    return result;
+}
+
+// FUNCTION: 0x009A10A0
+GFxTextFormat GFxTextFormat::Intersection(const GFxTextFormat& other) const
+{
+    GFxTextFormat result;
+    if (IsBoldSet() && other.IsBoldSet() && IsBold() == other.IsBold())
+        result.SetBold(other.IsBold());
+    if (IsItalicSet() && other.IsItalicSet() && IsItalic() == other.IsItalic())
+        result.SetItalic(other.IsItalic());
+    if (IsUnderlineSet() && other.IsUnderlineSet() && IsUnderline() == other.IsUnderline())
+        result.SetUnderline(other.IsUnderline());
+    if (IsKerningSet() && other.IsKerningSet() && IsKerning() == other.IsKerning())
+        result.SetKerning(other.IsKerning());
+    if (IsColorSet() && other.IsColorSet() && Color == other.Color)
+        result.SetColor(other.GetColor());
+    if (IsAlphaSet() && other.IsAlphaSet() && GetAlpha() == other.GetAlpha())
+        result.SetAlpha(other.GetAlpha());
+    if (IsLetterSpacingSet() && other.IsLetterSpacingSet() && GetLetterSpacing() == other.GetLetterSpacing())
+        result.SetLetterSpacingInTwips(other.GetLetterSpacingInTwips());
+    if (IsFontSizeSet() && other.IsFontSizeSet() && FontSize == other.FontSize)
+        result.SetFontSizeInTwips(other.GetFontSizeInTwips());
+    if (IsFontListSet() && other.IsFontListSet() && FontList.CompareNoCase(other.FontList) == 0)
+        result.SetFontList(other.GetFontList());
+    if (IsFontHandleSet() && other.IsFontHandleSet() && GetFontHandle() == other.GetFontHandle())
+        result.SetFontHandle(other.GetFontHandle());
+    if (IsUrlSet() && other.IsUrlSet() && Url.CompareNoCase(other.Url) == 0)
+        result.SetUrl(other.Url);
+    if (IsImageDescSet() && other.IsImageDescSet() && GetImageDesc() == other.GetImageDesc())
+        result.SetImageDesc(other.GetImageDesc());
+    return result;
 }
 
 // FUNCTION: 0x009A13C0

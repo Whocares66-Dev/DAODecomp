@@ -28,8 +28,16 @@ public:
     unsigned int FUN_00A0E590(FxObject* object, unsigned int index);  // 0x00A0E590
     unsigned short FUN_00A0F520(const char* className, unsigned int arg1, unsigned short arg2);  // 0x00A0F520
     FxArchive& FUN_00A0E350(unsigned int& value);  // 0x00A0E350
+    // Finds a name's string in the name directory, appending it when absent; returns its index (-1 for none).
+    int FUN_00A0F010(const FxString* name);  // 0x00A0F010
 
     __forceinline bool IsLoading() const { return mode == 0 || mode == 1; }
+    __forceinline bool IsSaving() const {
+        if (mode == 4) return true;
+        if (mode == 2) return true;
+        if (mode == 3) return true;
+        return false;
+    }
 
     unsigned int GetArchiveVersion() const;  // 0x0041F050
     void FUN_00A08C00(void* buffer, unsigned int count);  // 0x00A08C00

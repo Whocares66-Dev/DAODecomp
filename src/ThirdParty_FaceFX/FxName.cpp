@@ -1,5 +1,6 @@
 #include "OC3Ent/Face/FxName.h"
 #include "OC3Ent/Face/FxRefString.h"
+#include "OC3Ent/Face/FxArchive.h"
 
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxClass.h"
@@ -149,6 +150,66 @@ void OC3Ent::Face::FxName::FUN_00A09490(const char* text) {
         DAT_00C3FD30.Insert(buffer, entry);
     }
     ++(*entry)->unk4;
+}
+
+static __forceinline const char* TerminatedString(FxString& s)
+{
+    if (!s.buf.data) {
+        FxArrayBase<char> temp(16);
+        s.buf.Swap(temp);
+    }
+    s.buf.data[s.buf.length] = 0;
+    return s.buf.data;
+}
+
+static __forceinline void ReleaseNameKeyed(FxName* name, FxRefString* value, FxRefString*& key)
+{
+    key = value;
+    if (value && value->unk4 == 1) {
+        DAT_00C3FD30.Remove(TerminatedString(value->string));
+        DAT_00C3FD28->RemoveAll(key);
+        name->entry = 0;
+    }
+    if (--value->unk4 == 0) {
+        unsigned int size = value->vf00()->GetSize();
+        value->~FxRefString();
+        FxFree(value, size);
+    }
+}
+
+// Serializes an interned name: saving writes the index of its string in the archive's name directory; loading
+// reads that index back (archives before FxName version 1 hold the string itself).
+// FUNCTION: 0x00A09630
+FxArchive& __cdecl operator<<(FxArchive& arc, FxName& n)
+{
+    FxArchive* archive = &arc;
+    FxName* name = &n;
+    union { FxRefString* key; unsigned int index; } loaded;
+    union { unsigned int version; unsigned int index; } serial;
+
+    serial.version = archive->FUN_00A0F520("FxName", 1, 1);
+    if (archive->IsSaving()) {
+        FxString text;
+        if (name->entry)
+            text.FUN_00A08CF0((*name->entry)->string);
+        serial.index = archive->FUN_00A0F010(&text);
+        archive->FUN_00A0E350(serial.index);
+    } else {
+        if (name->entry)
+            ReleaseNameKeyed(name, *name->entry, loaded.key);
+        if (static_cast<unsigned short>(serial.version) < 1) {
+            FxString text;
+            text.FUN_00A08E60(archive);
+            name->FUN_00A09490(TerminatedString(text));
+        } else {
+            loaded.index = static_cast<unsigned int>(-1);
+            archive->FUN_00A0E350(loaded.index);
+            name->entry = archive->FUN_00A0E250(loaded.index);
+            if (name->entry)
+                ++(*name->entry)->unk4;
+        }
+    }
+    return *archive;
 }
 
 // FUNCTION: 0x00A098E0

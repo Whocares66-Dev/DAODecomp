@@ -20,6 +20,9 @@
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
 
+typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
+template<> __declspec(noalias) VectorDefaultTree::iterator VectorDefaultTree::_Mybase::find(const unsigned int&);
+
 int Graphics::MaterialObject::s_instanceCount;
 
 template <> void std::vector<Math::Float4>::resize(size_type newSize);
@@ -106,6 +109,20 @@ void Graphics::MaterialObject::CollectResourceFootprint(void* collector)
             ++scan.it;
         } while (scan.it != static_cast<const TextureMap::Tree&>(textureDefaults).end() && scan.valid);
     }
+}
+
+// FUNCTION: 0x004FF140
+template<> Map<unsigned int, Math::Float4>::Iterator
+Map<unsigned int, Math::Float4>::Find(const unsigned int& key)
+{
+    Iterator result;
+    Tree::iterator found(entries.find(key));
+    const Tree::iterator end(entries.end());
+    if (found != end) {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
 }
 
 // FUNCTION: 0x004FF220

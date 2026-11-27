@@ -22,6 +22,8 @@ public:
     RoomBoundsMap(RoomBounds value);
     ~RoomBoundsMap();
     bool insert(const int& key, const RoomBounds& value);  // 0x005D1100
+    // find(key)'s value, or the default (ret 4); the library's Core::MapFindValue<int,EC::RoomBounds>
+    RoomBounds& MapFindValue(const int& key);  // 0x005D0B10
     int key;                  // +0x0C, not written by the constructor
     RoomBounds defaultValue;  // +0x10
 };

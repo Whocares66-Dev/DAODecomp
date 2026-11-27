@@ -12134,7 +12134,7 @@ address	name	where	decompiled
 0x00755F60	CCItem::~CCItem	cpp	yes
 0x00756270	CCItem::GetClassInfo	header	yes
 0x007562E0	CCItem::RemoveProperty	cpp	yes
-0x00756540	CCItem::SetMaterialType	cpp	no
+0x00756540	CCItem::SetMaterialType	cpp	yes
 0x00756800	CCItem::AddProperty	cpp	yes
 0x00756950	CCItem::CollectProperties	cpp	yes
 0x00756A40	CCItem::CCItem	cpp	yes
@@ -12204,7 +12204,7 @@ address	name	where	decompiled
 0x0075CA20	Plots::GetFlagAssistAdvancesPlot	cpp	yes
 0x0075CA80	Plots::GetFlagIdByIndex	cpp	yes
 0x0075CB30	PlotManager::GetPlotGuidByResRef	cpp	yes
-0x0075CE00	PlotManager::WriteToSave	cpp	no
+0x0075CE00	PlotManager::WriteToSave	cpp	yes
 0x0075D7F0	PlotManager::BuildSaveTemplate	cpp	yes
 0x0075DAC0	PlotManager::PlotManager	cpp	yes
 0x0075DB30	PlotManager::Clear	cpp	yes
@@ -12377,7 +12377,7 @@ address	name	where	decompiled
 0x00767060	GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage	cpp	yes
 0x00767100	GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage	cpp	no
 0x00767230	GameModePartyPicker::HandleMessage_ClearPartyPickerMessage	cpp	yes
-0x007672C0	GameModePartyPicker::SetStageCamera	cpp	no
+0x007672C0	GameModePartyPicker::SetStageCamera	cpp	yes
 0x007675B0	GameModePartyPicker::PickEntryUnderCursor	cpp	yes
 0x00767830	GameModePartyPicker::ReadEntryRows	cpp	yes
 0x00767AD0	GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage	cpp	yes
@@ -14301,7 +14301,7 @@ address	name	where	decompiled
 0x007D8140	CutscenePlayer::LoadSoundProject	cpp	yes
 0x007D8180	EC::Cutscene::Actor::AddBlendGad	cpp	yes
 0x007D81E0	EC::Cutscene::Actor::AddExtendedGad	cpp	yes
-0x007D8240	EC::Cutscene::Actor::ApplyBlendGads	cpp	no
+0x007D8240	EC::Cutscene::Actor::ApplyBlendGads	cpp	yes
 0x007D84A0	EC::Cutscene::Actor::ApplyExtendedGads	cpp	yes
 0x007D8610	EC::Cutscene::Actor::UpdateBetweenCategories	cpp	no
 0x007D8920	EC::Cutscene::Actor::Reset	cpp	yes

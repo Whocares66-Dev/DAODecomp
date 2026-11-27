@@ -30,6 +30,7 @@ public:
     int GetRoomIdOfCell(int key);  // 0x005D0E20
     ECBase::ECString& GetRoomName(int roomId);  // 0x005D0E00
     void* GetTreeController(int index);  // 0x005CF920
+    unsigned int GetTreeControllerCount();  // 0x005CF910 (folded Stub::GetDword_0x84: mov eax,[ecx+0x84]; ret)
     bool HasPendingRooms();  // 0x005C9170
     void Initialize(Graphics::ISceneInstance* scene);  // 0x005C9690
     void LoadExteriorChunks();  // 0x005C8E50

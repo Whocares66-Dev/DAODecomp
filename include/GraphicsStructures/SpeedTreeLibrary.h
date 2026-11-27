@@ -4,6 +4,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
+#include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
 
 namespace ECBase { class ECString; }
@@ -11,6 +12,20 @@ namespace ECBase { class ECString; }
 namespace GraphicsStructures {
 class Mesh;
 class SpeedTreeModel;
+
+// The wind block LoadWinds (0x005369C0) reads: the direction's x, y, z (+0x0..+0x8), the strength (+0x10, w[4]), the
+// gust strength pair (+0x14, +0x18), the gust duration pair (+0x1C, +0x20) and the gust frequency (+0x24) passed to
+// CSpeedWind::SetGusting; EC::ChunkManager::LoadTrees (0x005C89B0) fills it from the area's CSpeedTreeWind on a
+// 16-aligned frame slot.
+struct WindSettings {
+    Math::Vector4f direction;   // +0x00
+    float strength;             // +0x10
+    float gustStrengthMin;      // +0x14
+    float gustStrengthMax;      // +0x18
+    float gustDurationMin;      // +0x1C
+    float gustDurationMax;      // +0x20
+    float gustFrequency;        // +0x24
+};
 
 // The shared SpeedTree library: the trees' models, wind tables and shared meshes.
 // sizeof 0x21C (exe_class.py: {540: 2}; 0x005C8A09), vftable 0x00AF75E4 (1 slot: scalar deleting dtor 0x005369A0).

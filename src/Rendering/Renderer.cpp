@@ -23,6 +23,8 @@
 #include "GraphicsStructures/Font.h"
 #include "Renderer/MoviePlayerInternal.h"
 #include "Renderer/Renderer.h"
+#include "TexManager/TextureManager.h"
+#include "EclipseGame.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/RenderContext.h"
 #include "SpeedTree.h"
@@ -135,6 +137,22 @@ void SetGraphicsDetailLevel(int level);
 
 namespace Renderer {
 void SetLowEndHardwareMode(bool lowEnd);
+}
+
+extern unsigned char g_textureManagerCreated;
+extern int g_textureQuality;
+
+// FUNCTION: 0x00459060
+void __cdecl SetTextureQuality(int level)
+{
+    g_graphics->WaitForRenderThread();
+    g_textureQuality = level;
+    if (g_textureManagerCreated != 0) {
+        EclipseGame::Get()->SetTextureQuality(level);
+        int skip = 2 + ((level != 0) ? -1 : 0);
+        TexManager::TextureManager::Get()->SetMipSkip(skip);
+        TexManager::TextureManager::Get()->ReloadTextures(false);
+    }
 }
 
 // FUNCTION: 0x004591C0

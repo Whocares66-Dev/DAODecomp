@@ -39,7 +39,7 @@ struct GFxASCharacter {
  virtual void slot22();
  virtual void slot23();
  virtual Context* vfunction23();
- bool vfunction61(int, Value*, int);
+ bool SetStandardMember(int, Value*, int);
 };
 struct GFxSprite : GFxASCharacter {
  char pad[0x1c5]; unsigned char unk1C9, unk1CA;
@@ -75,34 +75,6 @@ struct FUN_0096EBD0_Target {
 
 // Sets or clears flag bit 13 at offset 0x8c.
 
-struct FUN_0096EC80_Input {
-    char pad0[0x30];
-    char stream[0x2b4 - 0x30];
-    char pad2b4[0x310 - 0x2b4];
-    GFxStream* other;
-
-    __forceinline GFxStream* GetStream() {
-        return other ? other : (GFxStream*)stream;
-    }
-};
-
-void FUN_009D6AF0(GFxStream*, int);
-
-class FUN_0096EC80_Object {
-public:
-    GRenderer::Matrix matrix;
-    GRenderer::Cxform cxform;
-    unsigned unk38;
-    unsigned short unk3C;
-    char pad3E[2];
-    unsigned unk40;
-    unsigned char unk44;
-
-    bool FUN_0096EC80(FUN_0096EC80_Input*, int);
-};
-
-// Reads SWF button record flags, character ID, layer, matrix, optional cxform (tag 0x22), filter list, and blend mode from a stream.
-
 struct Element { GMatrix2D matrix; GRenderer::Cxform color; unsigned n; char pad[8]; char unk44; char pad45[3]; };
 class FUN_0096EE80_Context { public: Element* data; unsigned size; unsigned capacity; void FUN_0096EE80(unsigned); void FUN_0096F3B0(unsigned);
  __forceinline void Reserve(unsigned n, unsigned value, unsigned cap) {
@@ -114,26 +86,6 @@ class FUN_0096EE80_Context { public: Element* data; unsigned size; unsigned capa
  else { unsigned bytes=n*72; data=(Element*)GMemory::Alloc(bytes); memset(data,0,bytes); }
  } };
 // Resizes the array and initializes newly added elements.
-
-void FUN_00910540(GFxStream*, const char*, ...);
-struct EnvelopeEntry { unsigned value; unsigned short a, b; };
-struct EnvelopeArray { EnvelopeEntry* entries; unsigned size, capacity; void FUN_0096F340(unsigned); };
-struct SoundInfo {
-    bool flag0, flag1, hasEnvelope, hasLoops, hasOutPoint, hasInPoint;
-    unsigned inPoint, outPoint;
-    unsigned short loopCount;
-    EnvelopeEntry* entries;
-    unsigned size, capacity;
-};
-// Reads sound flags and optional points, loops and envelope from a stream.
-
-int** __fastcall FUN_0090F280(int**);
-class GASActionBufferData : public GRefCountBaseImpl { public: volatile int a; int b,c; int* d; __forceinline GASActionBufferData() throw() : a(0),b(0),c(0) { FUN_0090F280(&d); SetRefCountMode(1); } void FUN_00936A50(void*); };
-class GStream { public: char pad[0x15]; char flag; char pad2[0x12]; int pos,end; char pad3[4]; unsigned char* data; void FUN_00915C40(int); };
-void FUN_00933CB0(GStream*, const char*, ...);
-template<class T> class GArrayDataBase { public: T* data; unsigned size,capacity; void Resize(unsigned); };
-class GFxButton { public: unsigned value; GArrayDataBase<GASActionBufferData*> actions; void FUN_0096F860(GStream*,int); };
-// Reads button actions and appends an action buffer.
 
 struct ScaleformObject {
     int pad00[7];
@@ -161,7 +113,7 @@ struct ScaleformObject {
 // From src/ThirdParty_Scaleform/0x0096C290_FUN_0096C290.cpp
 // FUNCTION: 0x0096C290
 bool GFxSprite::FUN_0096C290(int id, Value* value, int flags) {
- if (GFxASCharacter::vfunction61(id,value,flags)) return true;
+ if (GFxASCharacter::SetStandardMember(id,value,flags)) return true;
  switch(id) {
  case 4: case 5: case 12: return true;
  case 0x1c: FUN_00964E00(value->FUN_00982F20(vfunction23())); return true;
@@ -213,42 +165,6 @@ void FUN_0096EBD0_Target::FUN_0096EBD0(char value)
         flags &= 0xdfff;
 }
 
-// From src/ThirdParty_Scaleform/0x0096EC80_FUN_0096EC80.cpp
-// FUNCTION: 0x0096EC80
-bool FUN_0096EC80_Object::FUN_0096EC80(FUN_0096EC80_Input* input, int type) {
-    unsigned flags = input->GetStream()->ReadU8();
-    if (!flags)
-        return false;
-
-    GFxStream* stream = input->GetStream();
-    unk44 = 0;
-    if (flags & 8)
-        unk44 = 1;
-    if (flags & 4)
-        unk44 |= 2;
-    if (flags & 2)
-        unk44 |= 4;
-    if (flags & 1)
-        unk44 |= 8;
-
-    unk38 = input->GetStream()->ReadU16();
-    unk3C = input->GetStream()->ReadU16();
-    stream->ReadMatrix(&matrix);
-    if (type == 0x22)
-        stream->ReadCxformRgba(&cxform);
-    if (flags & 0x10)
-        FUN_009D6AF0(stream, 0);
-    if (flags & 0x20) {
-        unsigned char value = stream->ReadU8();
-        if (value < 1 || value > 14)
-            value = 1;
-        unk40 = value;
-    } else {
-        unk40 = 0;
-    }
-    return true;
-}
-
 // From src/ThirdParty_Scaleform/0x0096F3B0_FUN_0096F3B0.cpp
 // FUNCTION: 0x0096F3B0
 void FUN_0096EE80_Context::FUN_0096F3B0(unsigned n) {
@@ -265,63 +181,6 @@ void FUN_0096EE80_Context::FUN_0096F3B0(unsigned n) {
    offset += 72;
   } while (--count);
  }
-}
-
-// From src/ThirdParty_Scaleform/0x0096F470_FUN_0096F470.cpp
-// FUNCTION: 0x0096F470
-void __fastcall FUN_0096F470(SoundInfo* self, void*, GFxStream* stream) {
-    self->loopCount = 0;
-    self->outPoint = 0;
-    self->inPoint = 0;
-    stream->ReadUInt(2);
-    self->flag1 = stream->ReadUInt(1) != 0;
-    self->flag0 = stream->ReadUInt(1) != 0;
-    self->hasEnvelope = stream->ReadUInt(1) != 0;
-    self->hasLoops = stream->ReadUInt(1) != 0;
-    self->hasOutPoint = stream->ReadUInt(1) != 0;
-    self->hasInPoint = stream->ReadUInt(1) != 0;
-    if (self->hasInPoint) self->inPoint = stream->ReadU32();
-    if (self->hasOutPoint) self->outPoint = stream->ReadU32();
-    if (self->hasLoops) self->loopCount = stream->ReadU16();
-    if (self->hasEnvelope) {
-        unsigned count = stream->ReadU8();
-        ((EnvelopeArray*)&self->entries)->FUN_0096F340(count);
-        for (int i = 0; i < (int)count; ++i) {
-            self->entries[i].value = stream->ReadU32();
-            self->entries[i].a = stream->ReadU16();
-            self->entries[i].b = stream->ReadU16();
-        }
-    } else {
-        unsigned flags = self->capacity;
-        unsigned capacity = flags & 0x3fffffff;
-        self->size = 0;
-        unsigned mode = flags >> 30;
-        if (!mode || ((((unsigned char)(mode >> 1) & 1) == 0) || capacity <= 0) && !(mode & 1)) {
-            self->capacity = flags & 0xc0000000;
-            if (self->entries) GMemory::Free(self->entries);
-            self->entries = 0;
-        }
-    }
-    FUN_00910540(stream,"  HasEnvelope = %d\n", self->hasEnvelope);
-    FUN_00910540(stream,"  HasLoops = %d\n", self->hasLoops);
-    FUN_00910540(stream,"  HasOutPoint = %d\n", self->hasOutPoint);
-    FUN_00910540(stream,"  HasInPoint = %d\n", self->hasInPoint);
-    FUN_00910540(stream,"  InPoint = %d\n", self->inPoint);
-    FUN_00910540(stream,"  OutPoint = %d\n", self->outPoint);
-    FUN_00910540(stream,"  LoopCount = %d\n", self->loopCount);
-    FUN_00910540(stream,"  envelope size = %d\n", self->size);
-}
-
-// From src/ThirdParty_Scaleform/0x0096F860_FUN_0096F860.cpp
-// FUNCTION: 0x0096F860
-void GFxButton::FUN_0096F860(GStream* stream, int type) {
- if(type == 7) value=8;
- else { stream->flag=0; if(stream->end-stream->pos<2) stream->FUN_00915C40(2); unsigned short v=(stream->data[stream->pos+1]<<8)|stream->data[stream->pos]; stream->pos+=2; value=v; }
- FUN_00933CB0(stream,"-- actions in button\n");
- GASActionBufferData* p=(GASActionBufferData*)GMemory::Alloc(0x20);
- if(p) { ((int*)p)[1]=0x56471e89; ((int*)p)[2]=0x9fe1234a; p=::new(p) GASActionBufferData; } else p=0;
- p->FUN_00936A50(stream);
- GArrayDataBase<GASActionBufferData*>* a=&actions; unsigned n=a->size+1; a->Resize(n); a->data[n-1]=p;
 }
 
 // From src/ThirdParty_Scaleform/0x0096FA80_FUN_0096FA80.cpp

@@ -48,6 +48,14 @@ Float GetSpriteDefFrameRate(const GFxSpriteDef& sprite)
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x0096BE60 GFxSpriteDef::GetFileBytes
+#pragma inline_depth(0)
+UInt32 EmitSpriteDefGetFileBytes(const GFxSpriteDef& sprite)
+{
+    return sprite.GFxSpriteDef::GetFileBytes();
+}
+#pragma inline_depth()
+
 // FUNCTION: 0x0096BE70 GFxSpriteDef::GetFileURL
 #pragma inline_depth(0)
 const char* GetSpriteDefFileURL(const GFxSpriteDef& sprite)
@@ -75,6 +83,11 @@ const GFxSpriteDef::Frame GetSpriteDefPlaylist(const GFxSpriteDef& sprite, int f
 // FUNCTION: 0x0096BEC0 GFxSpriteDef::GetFrameRect
 
 // FUNCTION: 0x0096C6C0 GFxSpriteDef::`scalar deleting destructor'
+
+// FUNCTION: 0x0096C6E0 std::ghash_set::set
+template void GFxStringHash<UInt>::container::set<GTL::ghash_node<GFxString, UInt,
+    GFxString::NoCaseHashFunctor>::node_ref>(
+    const GTL::ghash_node<GFxString, UInt, GFxString::NoCaseHashFunctor>::node_ref&);
 
 // FUNCTION: 0x0096D530
 GFxCharacter* GFxSpriteDef::CreateCharacterInstance(GFxASCharacter* arentArg, GFxResourceId idArg,

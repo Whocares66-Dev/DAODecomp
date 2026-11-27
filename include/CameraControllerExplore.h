@@ -74,6 +74,9 @@ public:
     static float s_wheelStepScale;
     static float g_closeDistance;
     static float g_farDistance;
+    static float s_focusEaseSeconds;  // 0x00C0E044
+    static float s_focusEaseMinSeconds;  // 0x00C0E048
+    static float s_focusEaseMaxDistance;  // 0x00C0E04C
 
     struct Point2i { int x; int y; };
     static Point2i s_noPanDragPoint;

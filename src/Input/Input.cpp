@@ -19,6 +19,18 @@ extern CRules* g_rules;
 // The executable calls this instantiation out of line.
 template<> void std::list<unsigned int>::push_back(const unsigned int&);
 template<> unsigned int& std::list<unsigned int>::front();
+template<> __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+template<> __declspec(noalias) unsigned int* ECBase::ECList<unsigned int>::GetFirst(Cursor* cursor);
+template<> __declspec(noalias) unsigned int* ECBase::ECList<unsigned int>::GetNext_0xC(Cursor* cursor);
+
+static __forceinline unsigned int& CurrentBindingIndex(Input::BindingList* list,
+                                                       const Input::BindingList::Cursor* __restrict cursor)
+{
+    if (cursor->second)
+        return *cursor->first;
+    return list->unkC;
+}
+
 
 // FUNCTION: 0x006DC880
 void Input::AllowModes(const ECBase::ECString& text, const ECBase::ECString* names, unsigned int count)
@@ -572,6 +584,37 @@ int Input::AppendBindingPair(int* key1, int* key2, int* input)
     key2 = (int*)(bindings.InlineSize() - 1);
     map[*input].push_back(*(unsigned int*)&key2);
     return bindings.InlineSize() - 1;
+}
+
+// True when any binding of the input is down (a pair binding needs both keys); false when the input modes block it.
+// FUNCTION: 0x00892340
+bool Input::IsDown(int* key)
+{
+    if (!InputModes::Get()->AllowsInput((unsigned int*)key))
+        return false;
+    BindingList* list = &map[*key];
+    BindingList::Cursor it;
+    bool result = false;
+    list->GetFirst(&it);
+    while (it.second) {
+        InputBinding* b = &bindings[CurrentBindingIndex(list, &it)];
+        if (b->unk9) {
+            StateAnswer a, c;
+            int k1, k2;
+            ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->FirstKey(&k1), &a);
+            ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->SecondKey(&k2), &c);
+            result = result || (a.AsBool() && c.AsBool());
+        } else {
+            StateAnswer a;
+            int k1, k2;
+            if (*b->FirstKey(&k1)) {
+                ((DeviceStates*)DeviceStates::Get())->GetInputState((unsigned*)b->FirstKey(&k2), &a);
+                result = result || a.AsBool();
+            }
+        }
+        list->GetNext_0xC(&it);
+    }
+    return result;
 }
 
 // FUNCTION: 0x008924F0

@@ -96,6 +96,44 @@ void VfxManager::StartCameraShake(int durationMs, float a, float b, float c, flo
     }
 }
 
+// FUNCTION: 0x0079D580
+bool VfxManager::SyncEffectToOwner(CCVisualEffect* effect)
+{
+    CCVisualEffect* eff = effect;
+    unsigned int ownerId = eff->owner;
+    CCObject* owner = g_clientExoApp->GetObjectById(ownerId);
+    if (owner == 0) {
+        return false;
+    }
+    if (!owner->vf14()) {
+        Math::Vector4f pos;
+        pos.x = owner->position.x;
+        pos.y = owner->position.y;
+        pos.z = owner->position.z;
+        eff->CCObject::SetPosition(&pos, false);
+        unsigned int key = eff->row;
+        VisualEffectCache::VisualEffectEntry* entry = static_cast<VisualEffectCache::VisualEffectEntry*>(g_visualEffectCache.GetEntry(key));
+        if (entry->fixedOrientation == 0) {
+            eff->SetOrientation(&owner->orientation.v);
+        }
+        return true;
+    }
+    else {
+        Graphics::IBaseObject* model = static_cast<Graphics::IBaseObject*>(owner->GetModelObject());
+        if (model == 0) {
+            return false;
+        }
+        Math::Vector4f homogeneous;
+        eff->CCObject::SetPosition(static_cast<Math::Vector4f*>(reinterpret_cast<Vector3*>(&homogeneous)->FromHomogeneous(&model->GetPlace())), false);
+        unsigned int key = eff->row;
+        VisualEffectCache::VisualEffectEntry* entry = static_cast<VisualEffectCache::VisualEffectEntry*>(g_visualEffectCache.GetEntry(key));
+        if (entry->fixedOrientation == 0) {
+            eff->SetOrientation(&owner->orientation.v);
+        }
+        return true;
+    }
+}
+
 // FUNCTION: 0x0079D690
 bool __stdcall VfxManager::AttachToOwnerModel(void* effect, unsigned int ownerId, void* ownerModel)
 {
@@ -152,6 +190,23 @@ CCVisualEffect* VfxManager::Find(unsigned int id)
         ++i;
     }
     return result;
+}
+
+// FUNCTION: 0x0079D810
+void VfxManager::StartHeldEffect(unsigned int handle)
+{
+    CCVisualEffect* effect = Find(handle);
+    if (effect != 0) {
+        if (effect->placement == 3) {
+            if (effect->phase == 0) {
+                effect->AdvancePhase();
+                return;
+            }
+        }
+        else {
+            effect->placement = 2;
+        }
+    }
 }
 
 // FUNCTION: 0x0079D850
@@ -271,6 +326,43 @@ void VfxManager::DestroyAllEffects()
             --count;
         } while (count > 0);
     }
+}
+
+// FUNCTION: 0x0079E3A0
+bool VfxManager::DestroyEffectIfFinished(void* message)
+{
+    unsigned int id = static_cast<unsigned int*>(message)[5];
+    CCVisualEffect* effect = Find(id);
+    if (effect != 0) {
+        if (effect->AdvancePhase() == 5) {
+            DestroyEffect(effect);
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x0079E3E0
+bool VfxManager::StopEffect(CCVisualEffect* effect, bool immediate)
+{
+    if (effect != 0) {
+        if (effect->phase != 5 && !immediate && effect->phase != 0) {
+            if (effect->GetStopMode() == 1) {
+                return true;
+            }
+            if (effect->phase == 4) {
+                return true;
+            }
+            effect->StopPhaseAnimation(500);
+            effect->StopPhaseAnimation(0x1f6);
+            effect->FadeOutPhaseAnimation(0x1f5);
+            if (effect->SetPhase(4)) {
+                return true;
+            }
+        }
+        DestroyEffect(effect);
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0079E460

@@ -72,10 +72,6 @@ struct FeslObj : FeslBaseA, FeslBaseB {
 
 // Creates a 12-byte object through the FESL allocator.
 
-struct FeslGlobal { int pad0[0x70/4]; int unk70; int pad74[(0xb8-0x74)/4]; int unkB8; };
-extern FeslGlobal* DAT_00C1D9E4;
-int FUN_00426140(FeslGlobal*);
-int FUN_004405D0(FeslGlobal*);
 // Initializes two fields of the shared Fesl object.
 
 struct FeslFields { int a0,a1,a2,a3,a4,a5,a6,a7; int unk20; int b0,b1,b2,b3,b4,b5,b6; void* FUN_00424460(unsigned char*, int); };
@@ -220,10 +216,6 @@ FeslObj* FUN_004297C0(int param)
         return new (mem) FeslObj(param);
     return 0;
 }
-
-// From src/ThirdParty_Fesl/0x00429B60_FUN_00429B60.cpp
-// FUNCTION: 0x00429B60
-void FUN_00429B60() { FeslGlobal* p = DAT_00C1D9E4; int a = FUN_00426140(DAT_00C1D9E4); p->unk70 = a; p = DAT_00C1D9E4; int b = FUN_004405D0(DAT_00C1D9E4); p->unkB8 = b; }
 
 // From src/ThirdParty_Fesl/0x00429F00_FUN_00429F00.cpp
 // FUNCTION: 0x00429F00

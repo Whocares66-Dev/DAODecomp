@@ -15,5 +15,8 @@ public:
     virtual void InitType();
     static Messages::ClassInfo s_classInfo;
     static Messages::Message* Create();
+    struct GetType {
+        static unsigned int s_guard;  // 0x00C37AB0
+    };
 };
 

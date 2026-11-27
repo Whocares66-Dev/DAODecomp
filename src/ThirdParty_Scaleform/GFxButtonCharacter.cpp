@@ -6,6 +6,13 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxMovieDef.h"
 
+// Returns pASButtonObj at +0xB8 (GFxButtonCharacter vftable slot 53, GetASObject).
+// FUNCTION: 0x0042F9C0
+GASObject* GFxButtonCharacter::GetASObject()
+{
+    return pASButtonObj;
+}
+
 // FUNCTION: 0x0096EBF0
 void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid* grid)
 {

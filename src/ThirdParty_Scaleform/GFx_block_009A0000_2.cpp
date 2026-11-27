@@ -50,25 +50,6 @@ unsigned __stdcall FUN_0090F100(const unsigned char*, unsigned, unsigned);
 unsigned __fastcall FUN_009A0420(unsigned char*);
 // Hashes the value's packed fields and optional strings.
 
-struct RCPtr {
-    char* p;
-    int FUN_0090EEA0();
-    void Assign(const RCPtr& other);
-};
-int __stdcall FUN_0090F000(char*, char*);
-void __fastcall FUN_00924950(int*);
-__forceinline int compareStrings(char* a, char* b) { char* y = b + 12; char* x = a + 12; return FUN_0090F000(x,y); }
-struct GFxUnknown {
-    char pad0[0x10];
-    RCPtr unk10;
-    char pad14[8];
-    int* unk1C;
-    char pad20[10];
-    unsigned short unk2A;
-    void FUN_009A0B80(const RCPtr&);
-};
-// Updates the stored string and its associated flags.
-
 struct Owner {
     void FUN_009A0C20(const char* text, unsigned length);
     void FUN_009A0DC0(const char* text, unsigned length);
@@ -160,23 +141,6 @@ unsigned __stdcall FUN_009A0530(Value* v) {
  if (((unsigned char)(v->flags >> 2)) & 1) { StringView view=View(v->p10); hash ^= FUN_0090F100(view.text,view.length,0x1505); }
  if ((v->flags & 0x100) && v->p14.FUN_0090EEA0()) { StringView view=View(v->p14.p); hash ^= FUN_0090F100(view.text,view.length,0x1505); }
  return hash;
-}
-
-// From src/ThirdParty_Scaleform/0x009A0B80_FUN_009A0B80.cpp
-// FUNCTION: 0x009A0B80
-void GFxUnknown::FUN_009A0B80(const RCPtr& value) {
-    if ((unsigned char)(unk2A >> 11) & 1) {
-        if (unk10.FUN_0090EEA0() != const_cast<RCPtr&>(value).FUN_0090EEA0() ||
-            compareStrings(unk10.p, value.p)) {
-            if (unk1C) FUN_00924950(unk1C);
-            unk1C = 0; _ReadWriteBarrier();
-            unk2A &= 0xf7ff;
-        }
-    }
-    unk10.Assign(value);
-    unk2A |= 4;
-    if (strchr(unk10.p + 12, ',' ) == 0) unk2A |= 0x1000;
-    else unk2A &= 0xefff;
 }
 
 // From src/ThirdParty_Scaleform/0x009A1440_FUN_009A1440.cpp

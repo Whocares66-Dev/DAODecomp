@@ -1,28 +1,5 @@
 #include "Renderer/RenderContext.h"
-// The two headers provide independent vector declarations.
 #include "Math/Matrix4x4f.h"
-
-namespace Math {
-__declspec(align(16)) struct Row4 {
-    float x, y, z, w;
-};
-}
-
-struct ZeroVec4 {
-    float x;
-    float y;
-    float z;
-    float w;
-    ZeroVec4() : x(0), y(0), z(0), w(0) {}
-};
-
-struct IdentityQuat {
-    float x;
-    float y;
-    float z;
-    float w;
-    IdentityQuat() : x(0), y(0), z(0), w(1) {}
-};
 
 namespace Stub {
 void __cdecl NoOp();
@@ -37,6 +14,16 @@ extern Vector4f s_vector;
 namespace Stub {
 namespace Vector4One {
 extern int s_guard;
+}
+}
+
+extern Renderer::RenderContext g_viewState;
+
+namespace Renderer {
+// FUNCTION: 0x0045B000
+void* __cdecl GetViewState()
+{
+    return &g_viewState;
 }
 }
 
@@ -66,12 +53,9 @@ int Renderer::RenderContext::GetCurrentShaderParam()
 void* Renderer::RenderContext::GetCameraPosition()
 {
     if (!unk140) {
-        Math::Row4 neg;
-        union MatrixStorage { struct { __m128 r0, r1, r2, r3; }; void* alignmentOnly; };
-        MatrixStorage trStorage;
-        MatrixStorage mStorage;
-        Math::Matrix4x4f& tr = *(Math::Matrix4x4f*)&trStorage;
-        Math::Matrix4x4f& m = *(Math::Matrix4x4f*)&mStorage;
+        Math::Vector4f neg;
+        Math::Matrix4x4f tr;
+        Math::Matrix4x4f m;
         float saved = cameraPos.w;
         *(__m128*)&m.row0 = viewRows[0];
         *(__m128*)&m.row1 = viewRows[1];
@@ -95,14 +79,14 @@ void* Renderer::RenderContext::GetCameraPosition()
         neg.y = -pos->y;
         neg.z = -pos->z;
         neg.w = *(volatile float*)&pos->w;
-        if (pos != (Math::Vector4f*)&neg) {
-            *pos = *(Math::Vector4f*)&neg;
+        if (pos != &neg) {
+            *pos = neg;
         }
-        Math::Vector4f* p = (Math::Vector4f*)((void* (__cdecl *)(float*, float*, float*))Math::Matrix4x4f::MultiplyVector4)((float*)&neg, (float*)&m, (float*)pos);
+        Math::Vector4f* p = reinterpret_cast<Math::Vector4f*>(Math::Matrix4x4f::MultiplyVector4(&neg.x, m.Floats(), &pos->x));
         if (pos != p) {
             *pos = *p;
         }
-        Math::Vector4f* d = (Math::Vector4f*)Math::Vector4f::DivideXYZ((Math::Vector4f*)&neg, pos, cameraPos.w);
+        Math::Vector4f* d = (Math::Vector4f*)Math::Vector4f::DivideXYZ(&neg, pos, cameraPos.w);
         if (pos != d) {
             *pos = *d;
         }
@@ -146,7 +130,11 @@ Renderer::RenderContext::RenderContext()
     partMatrix[2] = m[2];
     partMatrix[3] = m[3];
 
-    ((ZeroVec4*)&unkC0)->ZeroVec4::ZeroVec4();
+    float* values = reinterpret_cast<float*>(unkC0);
+    values[0] = 0.0f;
+    values[1] = 0.0f;
+    values[2] = 0.0f;
+    values[3] = 0.0f;
 
     if ((Stub::Vector4One::s_guard & 1) == 0) {
         Stub::Vector4One::s_guard |= 1;
@@ -176,7 +164,7 @@ Renderer::RenderContext::RenderContext()
     viewMatrix[2] = m[2];
     viewMatrix[3] = m[3];
 
-    ((IdentityQuat*)&cameraPos)->IdentityQuat::IdentityQuat();
+    cameraPos.Math::Vector4f::Vector4f(0.0f, 0.0f, 0.0f, 1.0f);
     unk140 = false;
 }
 

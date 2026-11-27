@@ -1,3 +1,5 @@
+#include "Graphics/MaterialObjectInstance.h"
+#include "TintBlock.h"
 #include "CAppearance.h"
 
 #include "AnimBase.h"
@@ -214,6 +216,34 @@ void CAppearance::UpdateHeadPartVisibility(void* appearance, void* model)
                     SetNodeHidden(n, true);
                 else
                     SetNodeHidden(n, false);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x006AB170
+void __cdecl ApplyTattooTintParameters(AnimBase* model, const ECBase::ECString* part, TintBlock* tintBlock)
+{
+    static ECBase::ECString s_tattooParametersParamName(L"mml_vTattooParameters");
+
+    Graphics::IBaseObject* obj = model->modelLods->currentModel;
+    Graphics::IRenderableNode* node = obj->FindRenderableNodeByName(part);
+    if (node != 0) {
+        ECBase::ECDynArray<Math::VectorUA4f>* arr = static_cast<ECBase::ECDynArray<Math::VectorUA4f>*>(
+            static_cast<Graphics::MaterialObjectInstance*>(node->GetMaterialInstance())->GetVector4ArrayParameter(&s_tattooParametersParamName));
+        if (arr != 0 && arr->RawFirst() != 0) {
+            int n = ((char*)arr->RawLast() - (char*)arr->RawFirst()) >> 4;
+            if ((unsigned)n > 1) {
+                static_cast<Math::VectorUA4f*>(arr->At(1))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(3));
+            }
+            if ((unsigned)n > 2) {
+                static_cast<Math::VectorUA4f*>(arr->At(2))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(4));
+            }
+            if ((unsigned)n > 3) {
+                static_cast<Math::VectorUA4f*>(arr->At(3))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(5));
+            }
+            if ((unsigned)n > 4) {
+                static_cast<Math::VectorUA4f*>(arr->At(4))->Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
             }
         }
     }

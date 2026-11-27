@@ -6,6 +6,14 @@
 
 int __cdecl rand();
 
+#include <string.h>
+
+static __forceinline void Accumulate(float* dest, double value)
+{
+    value += *dest;
+    *dest = static_cast<float>(value);
+}
+
 // FUNCTION: 0x00A3C030
 void __cdecl CutsceneShake_FillRandom(float* out, int count)
 {
@@ -67,6 +75,46 @@ void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float* noise, fl
 void CutsceneShake_FillRandom(float*, int);
 void CutsceneShake_GaussianSmooth(int, int, float*, float*);
 void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float*, int);
+
+// FUNCTION: 0x00A3C1E0
+void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, bool correlated, float persistence, int octaves, float duration, float* table, int count)
+{
+    srand(seed);
+    int* seeds = new int[octaves + 1];
+    for (int i = 0; i <= octaves; ++i) seeds[i] = rand();
+    memset(table, 0, count * sizeof(float));
+    for (int k = 0; k <= octaves; ++k) {
+        srand(seeds[k]);
+        float freq = frequency * (float)pow(2.0, k);
+        float amp = (float)pow(persistence, k);
+        float step = 1.0f / freq;
+        int n = (int)(duration / step) + 2;
+        float* out = new float[n];
+        CutsceneShake_FillRandom(out, n);
+        if (correlated) {
+            float* copy = new float[n];
+            memcpy(copy, out, n * sizeof(float));
+            for (int j = 1; j < n - 1; ++j) {
+                const double right = copy[j + 1] * 0.25;
+                const double middle = copy[j] * 0.5;
+                const double left = copy[j - 1] * 0.25;
+                out[j] = left + middle + right;
+            }
+            out[0] = copy[0] * 0.75 + copy[1] * 0.25;
+            out[n - 1] = copy[n - 2] * 0.25 + copy[n - 1] * 0.75;
+            delete[] copy;
+        }
+        for (int j = 0; j < count; ++j) {
+            float t = (float)(j * 0.009999999776482582);
+            int idx = (int)(t / step);
+            volatile float value = amp * CutsceneShake_CosineInterpolate(out[idx], out[idx + 1], (t - idx * step) / step);
+            Accumulate(table + j, value);
+        }
+        delete[] out;
+    }
+    delete[] seeds;
+}
+
 // FUNCTION: 0x00A3C530
 void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,
     bool correlated, float roughness, float rampIn, float rampOut, float** table, unsigned int* count)

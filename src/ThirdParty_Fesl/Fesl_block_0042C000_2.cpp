@@ -145,17 +145,6 @@ extern Manager* DAT_00C1D9E4;
 
 // Fills a Fesl TAGD-style message: UID (64-bit decimal) and TYPE ("G" or "P").
 
-struct FeslMsg {
-    char pad0[0x18];
-    int tag;
-    char pad1[0x4];
-    int unk20;
-    int unk24;
-    int kind;
-    void FUN_0041FE20();
-    void FUN_00424690(const char* key, const char* value);
-};
-
 struct FeslRequest {
     int pad[8];
     int unk20;
@@ -167,25 +156,7 @@ struct FeslVTable {
 };
 // Forwards the request and sets its status and type.
 
-extern const char DAT_00AE39A0[];
-extern const char DAT_00AE4044[];
-extern const char DAT_00AE4048[];
-struct FeslTypeObject {
-    char pad0[0x18]; int unk18; char pad1[0x0c]; int unk28;
-    void FUN_0041FE20();
-    void FUN_00424690(const char*, const char*);
-};
-
 // Sets a tag and three named values on a Fesl object.
-struct DaoObj {
-    char pad0[0x18];
-    int tag18;
-    char pad1[0xc];
-    int val28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char* key, int value);
-};
-
 struct Transaction { int id; char pad04[0x20]; int unk24; char pad28[0x34]; };
 struct Logger;
 struct LoggerVTable { void* pad[5]; void (__cdecl *log)(Logger*, int, const char*, ...); };
@@ -281,26 +252,6 @@ void __fastcall FUN_0042D3B0(void* self) {
     FUN_0041F960(&message);
 }
 
-// From src/ThirdParty_Fesl/0x0042D670_FUN_0042D670.cpp
-// FUNCTION: 0x0042D670
-void __stdcall FUN_0042D670(FeslMsg* msg, __int64 uid, int type)
-{
-    int buf[8];
-    msg->FUN_0041FE20();
-    msg->tag = 0x47444154;
-    msg->kind = 3;
-    sprintf((char*)buf, "%I64d", uid);
-    msg->FUN_00424690("UID", (char*)buf);
-    switch (type) {
-    case 0:
-        msg->FUN_00424690("TYPE", "G");
-        break;
-    case 1:
-        msg->FUN_00424690("TYPE", "P");
-        break;
-    }
-}
-
 // From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
 // FUNCTION: 0x0042DE80
 void __fastcall FUN_0042DE80(FeslVTable** self, void*, FeslRequest* req, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11) {
@@ -310,31 +261,6 @@ void __fastcall FUN_0042DE80(FeslVTable** self, void*, FeslRequest* req, int a2,
     case 0: req->FUN_00424690("TYPE", "G"); break;
     case 1: req->FUN_00424690("TYPE", "P"); break;
     }
-}
-
-// From src/ThirdParty_Fesl/0x0042DF00_FUN_0042DF00.cpp
-// FUNCTION: 0x0042DF00
-void __stdcall FUN_0042DF00(FeslTypeObject* object, int type)
-{
-    object->FUN_0041FE20();
-    object->unk18 = 0x5247414d;
-    object->unk28 = 3;
-    switch (type) {
-    case 0: object->FUN_00424690(DAT_00AE39A0, DAT_00AE4044); break;
-    case 1: object->FUN_00424690(DAT_00AE39A0, DAT_00AE4048); break;
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0042DF60_FUN_0042DF60.cpp
-// FUNCTION: 0x0042DF60
-void __stdcall FUN_0042DF60(DaoObj* param_1, int param_2, int param_3, int param_4)
-{
-    param_1->FUN_0041FE20();
-    param_1->tag18 = 0x484c5354;
-    param_1->val28 = 3;
-    param_1->FUN_00424580("LID", param_2);
-    param_1->FUN_00424580("GID", param_3);
-    param_1->FUN_00424580("HPID", param_4);
 }
 
 // From src/ThirdParty_Fesl/0x0042E390_FUN_0042E390.cpp

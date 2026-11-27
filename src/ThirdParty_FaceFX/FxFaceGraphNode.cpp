@@ -2,6 +2,7 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include <intrin.h>
+#include <new>
 
 namespace Stub { OC3Ent::Face::FxObject* ReturnZero(); }
 
@@ -262,6 +263,43 @@ template<> void FxArray<FxFaceGraphNodeLink>::PushBack(const FxFaceGraphNodeLink
         FxSwap(count, temp.count);
     } else {
         CopyGraphNodeLink(data + count, value);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A14270
+template<>
+void FxArray<FxFaceGraphNodeUserProperty>::PushBack(const FxFaceGraphNodeUserProperty& value)
+{
+    if (count >= capacity) {
+        unsigned length;
+        if (capacity == 0)
+            length = 1;
+        else
+            length = capacity * 2;
+        FxArray replacement(length);
+        FxFaceGraphNodeUserProperty* storage = replacement.data;
+        while (replacement.count < count) {
+            unsigned i = replacement.count;
+            const FxFaceGraphNodeUserProperty& source = data[i];
+            FxFaceGraphNodeUserProperty* destination = storage + i;
+            new (destination) FxFaceGraphNodeUserProperty(source);
+            replacement.count = i + 1;
+        }
+        unsigned i = replacement.count;
+        CopyGraphNodeProperty(storage + i, value);
+
+        FxFaceGraphNodeUserProperty* oldData = data;
+        static_cast<FxFaceGraphNodeUserProperty* volatile&>(data) = storage;
+        static_cast<FxFaceGraphNodeUserProperty* volatile&>(replacement.data) = oldData;
+        unsigned oldCapacity = capacity;
+        static_cast<volatile unsigned&>(capacity) = length;
+        static_cast<volatile unsigned&>(replacement.capacity) = oldCapacity;
+        unsigned oldCount = count;
+        count = i + 1;
+        replacement.count = oldCount;
+    } else {
+        CopyGraphNodeProperty(data + count, value);
         ++count;
     }
 }

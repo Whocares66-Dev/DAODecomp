@@ -72,6 +72,48 @@ Offer& Offer::operator=(const Offer& other)
     return *this;
 }
 
+// FUNCTION: 0x00498130
+bool Offer::ParseDate(SYSTEMTIME* systemTime)
+{
+    if (!systemTime || !unk11C.length()) {
+        return false;
+    }
+
+    unsigned int pos = unk11C.find(L'-', 0);
+    systemTime->wYear = (WORD)unk11C.CheckedSubstring(0, pos).WideToLong();
+    unsigned start = pos + 1;
+    bool result = true;
+    result &= (systemTime->wYear != 0) & (pos != -1);
+    pos = unk11C.find(L'-', start);
+    ECBase::ECString month = unk11C.CheckedSubstring(start, pos - start);
+    if (month.find(L'0', 0) == 0) {
+        month = month.Right(month.length() - 1);
+    }
+    systemTime->wMonth = (WORD)month.WideToLong();
+    start = pos + 1;
+    result &= (systemTime->wMonth != 0) & (pos != -1);
+    pos = unk11C.find(L'T', start);
+    ECBase::ECString day = unk11C.CheckedSubstring(start, pos - start);
+    if (day.find(L'0', 0) == 0) {
+        day = day.Right(day.length() - 1);
+    }
+    systemTime->wDay = (WORD)day.WideToLong();
+    start = pos + 1;
+    result &= (systemTime->wDay != 0) & (pos != -1);
+    pos = unk11C.find(L':', start);
+    ECBase::ECString hour = unk11C.CheckedSubstring(start, pos - start);
+    if (hour.find(L'0', 0) == 0) {
+        hour = hour.Right(hour.length() - 1);
+    }
+    systemTime->wHour = (WORD)hour.WideToLong();
+    result &= (systemTime->wHour != 0) & (pos != -1);
+    systemTime->wMinute = 0;
+    systemTime->wSecond = 0;
+    systemTime->wMilliseconds = 0;
+    systemTime->wDayOfWeek = 0;
+    return result;
+}
+
 // FUNCTION: 0x00498830
 void Offer::MarkStaleIfOlderThanADay()
 {

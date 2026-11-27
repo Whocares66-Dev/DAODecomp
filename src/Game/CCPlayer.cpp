@@ -174,6 +174,37 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void* templateName, CCCreature* 
     return 0xf917;
 }
 
+// FUNCTION: 0x0069DA70
+void CCPlayer::RaiseEntryEvents(void* creature)
+{
+    CCModule* module = g_clientExoApp->GetModule();
+    CScriptEvent* ev = 0;
+    if (module != 0) {
+        // This call site checks the full EAX result from IsEventEnabled.
+        typedef int (CCModule::*EventEnabled)(unsigned int);
+        EventEnabled enabled = reinterpret_cast<EventEnabled>(&CCModule::IsEventEnabled);
+        if ((module->*enabled)(8) == 1) {
+            ev = new CScriptEvent();
+            ev->type = 8;
+            ev->creator = ((CCObject*)creature)->CGameObject_data.Get();
+            int a = module->CGameObject_data.Get();
+            int pid = playerId;
+            AIMaster* am = g_clientExoApp->aiMaster;
+            am->AddEventDeltaTime(0, 0, pid, a, 10, (int)ev);
+        }
+        CCObject* obj = (CCObject*)creature;
+        if (obj->ForScript_IsDead() == 1) {
+            if (obj->IsEventEnabled(4) == 1) {
+                CScriptEvent* ev2 = new CScriptEvent();
+                ev2->type = 4;
+                CCCreature* c = GetControlledCreature();
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, -1,
+                    c->CGameObject_data.Get(), 10, (int)ev2);
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x0069DBB0
 int CCPlayer::LoadFromSavegame(int arg)
 {

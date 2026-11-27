@@ -1,3 +1,13 @@
+#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+#include "dao_x87.h"
+#include "WideStringStream.h"
+
+template<> std::wistream& std::wistream::get(wchar_t& ch);
+
+namespace Math { void __cdecl FloatsToHalfFloats(unsigned short*, const float*, unsigned int); }
+
 #include <stdlib.h>
 #include <wchar.h>
 #include <hash_map>
@@ -10,7 +20,7 @@ template<> ECBase::ECString& StreamAttrMap::operator[](const ECBase::ECString&);
 template<> StreamAttrMap::iterator StreamAttrMap::_Mybase::lower_bound(const ECBase::ECString&);
 
 namespace GraphicsStructures {
-int __cdecl ParseVertexElement(unsigned char* out, int declType, const wchar_t* text);
+int __cdecl ParseVertexElement(const wchar_t* text, int declType, unsigned char* out);
 int __cdecl ParseIndexList(const wchar_t* text, int indexType, void* out);
 }
 
@@ -47,6 +57,278 @@ static __forceinline bool StreamAttrContains(StreamAttrMap& m, const ECBase::ECS
 namespace GraphicsStructures {
 __forceinline const XMLBuilder& InitializeXMLBuilder(XMLBuilder* builder) { builder->unk4=4; return *builder; }
 }
+
+namespace GraphicsStructures {
+
+// FUNCTION: 0x0057F4C0
+int __cdecl ParseFloatList(const wchar_t* text, float* out, int stride)
+{
+    float* cur = out;
+    int count;
+    wchar_t buf[128];
+    const wchar_t* walk = text;
+    const wchar_t* src = text;
+    bool inNum = false;
+    buf[0] = 0;
+    memset(buf + 1, 0, 254);
+    wchar_t c = *text;
+    count = 0;
+    while (c) {
+        bool isNum = (c >= L'0' && c <= L'9') || c == L'-' || c == L'+' || c == L'.' || c == L'e' || c == L'E';
+        if (isNum) {
+            if (!inNum) {
+                inNum = true;
+                src = walk;
+            }
+        }
+        if ((!isNum && inNum) || (isNum && !walk[1])) {
+            int n = walk - src;
+            if (n >= 127) n = 127;
+            memcpy(buf, src, n * 2);
+            buf[n] = 0;
+            double d = _wtof(buf);
+            *cur = (float)d;
+            ++count;
+            ++cur;
+            inNum = false;
+        }
+        c = *++walk;
+    }
+    int rem = count % stride;
+    if (rem > 0) { wprintf(L"Incorrect num of floats in input buffer!"); cur -= rem; }
+    return (char*)cur - (char*)out;
+}
+
+// FUNCTION: 0x005802C0
+int __cdecl ParseIndexList(const wchar_t* text, int indexType, void* out)
+{
+    WideStringStream ss;
+    ss.stream.clear();
+    ss.stream << text;
+    int n = 0;
+
+    for (;;) {
+        char c = (char)ss.AtEnd();
+        while (c == 0) {
+            int d = isdigit(ss.FUN_004D29C0());
+            if (d != 0) break;
+            wchar_t ch;
+            ss.stream.get(ch);
+            c = (char)ss.AtEnd();
+        }
+        c = (char)ss.AtEnd();
+        if (c == 1) {
+            n = n * ((indexType != 0) ? 4 : 2);
+            return n;
+        }
+        if (indexType == 0) {
+            unsigned short v;
+            ss.stream >> v;
+            ((unsigned short*)out)[n] = v;
+            n = n + 1;
+        } else {
+            if (indexType == 1) {
+                unsigned int u;
+                ss.stream >> u;
+                ((unsigned int*)out)[n] = u;
+            }
+            n = n + 1;
+        }
+    }
+}
+
+// FUNCTION: 0x00580410
+int __cdecl ParseVertexD3DColor(void* text, void* out)
+{
+    WideStringStream ss;
+    ss.stream.clear();
+    ss.stream << (const wchar_t*)text;
+    int count = 0;
+    for (;;) {
+        float a, r, g, b;
+        wchar_t ch;
+        if (ss.AtEnd() == 0) {
+            do {
+                if (isdigit(ss.FUN_004D29C0()) != 0 || (wchar_t)ss.FUN_004D29C0() == L'.') break;
+                ss.stream.get(ch);
+            } while (ss.AtEnd() == 0);
+        }
+        if (ss.AtEnd() == 1) {
+            return count * 4;
+        }
+        ss.stream >> r;
+        ss.stream >> g;
+        ss.stream >> b;
+        ss.stream >> a;
+        unsigned int ia = DAO_FloatToInt(a);
+        unsigned int ir = DAO_FloatToInt(r);
+        unsigned int ig = DAO_FloatToInt(g);
+        unsigned int ib = DAO_FloatToInt(b);
+        ((unsigned int*)out)[count] = (((((ir & 0xff) | (ia << 8)) << 8) | (ig & 0xff)) << 8) | (ib & 0xff);
+        count++;
+    }
+}
+
+// FUNCTION: 0x005805A0
+int __cdecl ParseVertexUDec3(void* text, void* out)
+{
+    WideStringStream ss;
+    ss.stream.clear();
+    ss.stream << (const wchar_t*)text;
+    int count = 0;
+    for (;;) {
+        if (ss.AtEnd() == 0) {
+            do {
+                if (isdigit(ss.FUN_004D29C0()) != 0 || (wchar_t)ss.FUN_004D29C0() == L'.') break;
+                wchar_t ch;
+                ss.stream.get(ch);
+            } while (ss.AtEnd() == 0);
+        }
+        if (ss.AtEnd() == 1) {
+            return count * 4;
+        }
+        int p = 0, q = 0, r = 0;
+        ss.stream >> p;
+        ss.stream >> q;
+        ss.stream >> r;
+        ((int*)out)[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
+        count++;
+    }
+}
+
+// FUNCTION: 0x00580720
+int __cdecl ParseVertexFloat16(const wchar_t* text, void* out, int count)
+{
+    int n;
+    WideStringStream ss;
+    ss.stream.clear();
+    ss.stream << text;
+    int i = count;
+    n = 0;
+    for (;;) {
+        while (!ss.AtEnd()) {
+            if (isdigit(ss.FUN_004D29C0()) || (wchar_t)ss.FUN_004D29C0() == L'.' ||
+                (wchar_t)ss.FUN_004D29C0() == L'-') {
+                break;
+            }
+            wchar_t ch;
+            ss.stream.get(ch);
+        }
+        if (ss.AtEnd() == 1) {
+            return n * i * 2;
+        }
+        int bytes;
+        if (i > 0) {
+            unsigned short* p = static_cast<unsigned short*>(out);
+            do {
+                float value;
+                ss.stream >> value;
+                Math::FloatsToHalfFloats(p, &value, 1);
+                ++p;
+            } while (--i);
+            i = static_cast<volatile int&>(count);
+            bytes = i * 2;
+        } else {
+            bytes = i * 2;
+        }
+        ++n;
+        out = static_cast<char*>(out) + bytes;
+    }
+}
+
+// FUNCTION: 0x00580890
+int __cdecl ParseVertexInt16(const wchar_t* text, void* out, int count)
+{
+    int n;
+    WideStringStream ss;
+    ss.stream.clear();
+    ss.stream << text;
+    int i = count;
+    n = 0;
+    for (;;) {
+        while (!ss.AtEnd()) {
+            if (isdigit(ss.FUN_004D29C0()) || (wchar_t)ss.FUN_004D29C0() == L'.' ||
+                (wchar_t)ss.FUN_004D29C0() == L'-') {
+                break;
+            }
+            wchar_t ch;
+            ss.stream.get(ch);
+        }
+        if (ss.AtEnd() == 1) {
+            return n * i * 2;
+        }
+        int bytes;
+        if (i > 0) {
+            short* p = static_cast<short*>(out);
+            do {
+                short value;
+                ss.stream >> value;
+                *p++ = value;
+            } while (--i);
+            i = static_cast<volatile int&>(count);
+            bytes = i * 2;
+        } else {
+            bytes = i * 2;
+        }
+        ++n;
+        out = static_cast<char*>(out) + bytes;
+    }
+}
+
+// FUNCTION: 0x005809F0
+int __cdecl ParseVertexByte4(void* volatile text, void* out) {
+    WideStringStream ss;
+    ss.stream.clear();
+    ss.stream << (const wchar_t*)text;
+    int count = 0;
+    for (;;) {
+        while (ss.AtEnd() == 0) {
+            if (isdigit(ss.FUN_004D29C0()) || (short)ss.FUN_004D29C0() == 0x2e) break;
+            wchar_t ch; ss.stream.get(ch);
+        }
+        if (ss.AtEnd() == 1) return count * 4;
+        int i = 0;
+        do { unsigned short v; ss.stream >> v; ((unsigned char*)out)[count * 4 + i] = (unsigned char)v; i++; } while (i < 4);
+        count++;
+    }
+}
+
+// FUNCTION: 0x00580FB0
+int __cdecl ParseVertexElement(const wchar_t* text, int declType, unsigned char* out)
+{
+    switch (declType) {
+    case 0:
+        return ParseFloatList(text, reinterpret_cast<float*>(out), 1);
+    case 1:
+        return ParseFloatList(text, reinterpret_cast<float*>(out), 2);
+    case 2:
+        return ParseFloatList(text, reinterpret_cast<float*>(out), 3);
+    case 3:
+        return ParseFloatList(text, reinterpret_cast<float*>(out), 4);
+    case 4:
+        return ParseVertexD3DColor(const_cast<wchar_t*>(text), out);
+    case 5:
+    case 8:
+        return ParseVertexByte4(const_cast<wchar_t*>(text), out);
+    case 6:
+    case 9:
+        return ParseVertexInt16(text, out, 2);
+    case 7:
+    case 10:
+        return ParseVertexInt16(text, out, 4);
+    default:
+        return 0;
+    case 0xd:
+    case 0xe:
+        return ParseVertexUDec3(const_cast<wchar_t*>(text), out);
+    case 0xf:
+        return ParseVertexFloat16(text, out, 2);
+    case 0x10:
+        return ParseVertexFloat16(text, out, 4);
+    }
+}
+
+}  // namespace GraphicsStructures
 
 // From src/Rendering/0x00586B20_GraphicsStructures_StreamDataXMLBuilder_EndElement.cpp
 // FUNCTION: 0x00586B20
@@ -210,7 +492,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     }
     if (HasSemantic()) {
         int base = vf5C() + GetColumnCount();
-        int n = ParseVertexElement((unsigned char*)text, vf20(), (wchar_t*)base);
+        int n = ParseVertexElement(text, vf20(), reinterpret_cast<unsigned char*>(base));
         AddDataSize(n);
     } else {
         int base = vf5C() + GetColumnCount();

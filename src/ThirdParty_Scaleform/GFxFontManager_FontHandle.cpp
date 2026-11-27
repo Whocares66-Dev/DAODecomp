@@ -1,6 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFontManager.h"
+#include "GFxFontManagerStates.h"
 #include "gfx/GFxMovieDef.h"
+
+// FUNCTION: 0x0094DDF0 [thunk]:GFxFontManagerStates::`vector deleting destructor'
+
+GFxFontManagerStates::GFxFontManagerStates() {}
 
 // From src/ThirdParty_Scaleform/0x00990800_FUN_00990800.cpp
 // FUNCTION: 0x00990800 GFxFontManager::CreateFontHandle
@@ -39,6 +44,19 @@ static __declspec(noinline) const char* GetFontFlagsStr(UInt flags)
     if (flags & GFxFont::FF_Italic)
         return pstr[0][2];
     return pstr[0][0];
+}
+
+// Compares two font handle wrapper nodes by pointer identity, flags, and case-insensitive name.
+// FUNCTION: 0x0099DEE0 GFxFontManager::NodePtr::operator==
+
+// Returns a cached state, or delegates to the underlying state provider.
+// FUNCTION: 0x0099E070 GFxFontManagerStates::GetStateAddRef
+GFxState* GFxFontManagerStates::GetStateAddRef(GFxState::StateType type) const {
+ if (type == 0x12) { GFxState* p = unk14; if (p) p->pRefCountImpl->pAddRef(p); return unk14; }
+ if (type == 0x14) { GFxState* p = unk18; if (p) p->pRefCountImpl->pAddRef(p); return unk18; }
+ if (type == 0x13) { GFxState* p = unk1C; if (p) p->pRefCountImpl->pAddRef(p); return unk1C; }
+ if (type == 3) { GFxState* p = unk20; if (p) p->pRefCountImpl->pAddRef(p); return unk20; }
+ return unk24->GetStateAddRef(type);
 }
 
 // Appends an indented line to the font search log.
@@ -254,4 +272,38 @@ GFxFontHandle* GFxFontManager::CreateFontHandle(const char* pfontName, UInt matc
         }
     }
     return phandle;
+}
+
+// FUNCTION: 0x009A00F0
+GFxFontHandle* GFxFontManager::CreateFontHandle(const char* __restrict name, UInt flags,
+                                              bool allowListOfFonts, FontSearchPathInfo* __restrict info)
+{
+    char buffer[128];
+    if (!allowListOfFonts)
+        return CreateFontHandle(name, flags, info);
+
+    GFxFontHandle* result = 0;
+    const char* comma;
+    do
+    {
+        comma = strchr(name, ',');
+        const char* part;
+        if (comma)
+        {
+            UInt length = UInt(comma - name);
+            if (length > 127)
+                continue;
+            strncpy_s(buffer, 127, name, length);
+            buffer[length] = 0;
+            part = buffer;
+            name += length + 1;
+        }
+        else
+            part = name;
+
+        result = CreateFontHandle(part, flags, info);
+        if (result)
+            break;
+    } while (comma);
+    return result;
 }

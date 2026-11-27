@@ -54,7 +54,7 @@ struct PooledVfx {
     int key;
     unsigned char free;
 };
-class QuerySphere;
+namespace Math { class Sphere; }
 class Room;
 class IRoomLayout;
 class KDCreatureBranch;
@@ -231,7 +231,7 @@ public:
     void SetSceneActive(bool active);  // 0x0067C3B0
     void SetSoundsAndMusicActive(bool active);  // 0x0067C160
     void SpatialQueryNode(void* node, ECBase::ECDynArray<CreatureTreeEntry>* result, int a3, float* center, float radius2);  // 0x00685B50
-    std::vector<CreatureTreeEntry>* SpatialQuerySphere(int unused, QuerySphere* sphere);  // 0x00686F70
+    std::vector<CreatureTreeEntry>* SpatialQuerySphere(int unused, Math::Sphere* sphere);  // 0x00686F70 (reads the radius at +0x20, passes the center at +0x10)
     void StopVfxByKey(int key);  // 0x0067D110
     void SuspendForCutscene(int emit);  // 0x0067C980
     void UnloadRooms();  // 0x0067B390

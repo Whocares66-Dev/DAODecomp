@@ -17,6 +17,8 @@ bool FUN_00A08D30(OC3Ent::Face::FxString& lhs, OC3Ent::Face::FxString& rhs);
 namespace OC3Ent {
 namespace Face {
 
+class FxLinkFn;
+
 template<> __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve)
 {
     if (reserve == 0)
@@ -577,13 +579,6 @@ void FxArray<FxArchive::NameEntry>::Clear()
     capacity = 0;
 }
 
-// FUNCTION: 0x00A0F000
-template<>
-FxArray<FxArchive::NameEntry>::~FxArray()
-{
-    Clear();
-}
-
 // FUNCTION: 0x00A10880
 void CopyConstructNamedValue(FxAnim::NamedValue* destination, const FxAnim::NamedValue& source)
 {
@@ -628,33 +623,52 @@ template<> void FxArray<FxAnim::NamedValue>::PushBack(const FxAnim::NamedValue& 
     }
 }
 
+template<class T>
+static __forceinline void ReserveWordArray(FxArray<T>& array, unsigned length)
+{
+    if (length > array.capacity) {
+        struct { T* storage; unsigned copied; } copy;
+        T*& storage = copy.storage;
+        if (!length)
+            storage = 0;
+        else
+            storage = static_cast<T*>(FxAlloc(length * sizeof(*storage)));
+        unsigned& i = copy.copied;
+        i = 0;
+        for (; i < array.count; ++i) {
+            T* destination =
+                reinterpret_cast<T*>(reinterpret_cast<char*>(storage) + i * sizeof(*storage));
+            if (destination)
+                *destination = array.data[i];
+        }
+        T* oldData = array.data;
+        array.data = storage;
+        unsigned oldCapacity = array.capacity;
+        array.capacity = length;
+        _ReadWriteBarrier();
+        array.count = i;
+        FxFree(oldData, oldCapacity * sizeof(*storage));
+    }
+}
+
 // FUNCTION: 0x00A10B20
 template<>
 void FxArray<unsigned int>::Reserve(unsigned length)
 {
-    if (length > capacity) {
-        struct { unsigned int* storage; unsigned copied; } copy;
-        unsigned int*& storage = copy.storage;
-        if (!length)
-            storage = 0;
-        else
-            storage = static_cast<unsigned int*>(FxAlloc(length * sizeof(*storage)));
-        unsigned& i = copy.copied;
-        i = 0;
-        for (; i < count; ++i) {
-            unsigned int* destination =
-                reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(storage) + i * sizeof(*storage));
-            if (destination)
-                *destination = data[i];
-        }
-        unsigned int* oldData = data;
-        data = storage;
-        unsigned oldCapacity = capacity;
-        capacity = length;
-        _ReadWriteBarrier();
-        count = i;
-        FxFree(oldData, oldCapacity * sizeof(*storage));
-    }
+    ReserveWordArray(*this, length);
+}
+
+// The executable folds these two pointer-sized element instantiations.
+template<>
+void FxArray<FxLinkFn*>::Reserve(unsigned length)
+{
+    ReserveWordArray(*this, length);
+}
+
+template<>
+__declspec(noalias) void FxArray<FxLinkFn*>::PushBack(FxLinkFn* const& value)
+{
+    FxPushBackPointer(*this, value);
 }
 
 // FUNCTION: 0x00A10B90

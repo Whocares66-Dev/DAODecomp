@@ -1,3 +1,4 @@
+#include "CCVisualEffect.h"
 #include "EffectsManager.h"
 #include "CClientExoApp.h"
 #include "SEffectsHolder.h"
@@ -188,6 +189,51 @@ int EffectsManager::RemoveAlpha(SEffectsHolder* holder, CGameEffect* effect)
     holder->SetFadeScale(alpha);
     return 1;
 }
+
+#define DAO_MAX(a, b) ((a) < (b) ? (b) : (a))
+#define DAO_MIN(a, b) ((a) < (b) ? (a) : (b))
+
+// FUNCTION: 0x0079FA70
+void EffectsManager::FitDurationToVisual(SEffectsHolder* holder, CGameEffect* effect, unsigned char flag)
+{
+    unsigned int id = effect->vfxHandle;
+    CCObject* obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0 && obj->vf2C() != 0) {
+        CCVisualEffect* vis = reinterpret_cast<CCVisualEffect*>(obj->vf2C());
+        bool stop1 = vis->GetStopMode() == 1;
+        int mode = effect->durationType;
+        if (mode == 1) {
+            if (stop1) {
+                return;
+            }
+        } else if (mode != 2 && !stop1) {
+            return;
+        }
+        if (!flag) {
+            int dur = effect->duration;
+            int total = DAO_MAX(obj->AnimationLength(0x1f6), 0);
+            total += DAO_MAX(obj->AnimationLength(0x1f5), 0);
+            int newDur;
+            if (mode == 2) {
+                int t3 = DAO_MAX(obj->AnimationLength(0x1f7), 0);
+                if (stop1) {
+                    newDur = DAO_MAX(DAO_MIN(dur, total) - t3, 0);
+                } else {
+                    newDur = DAO_MAX(dur - t3, 0);
+                }
+            } else {
+                effect->durationType = 2;
+                newDur = total;
+            }
+            effect->duration = newDur;
+        } else if (!stop1 && mode == 1) {
+            holder->RemoveVfx(id, holder->immediate);
+            SelectTopEffectVisual(holder, effect, false);
+        }
+    }
+}
+#undef DAO_MAX
+#undef DAO_MIN
 
 // From src/Game/0x0079FC10_EffectsManager_StartEffectVisual.cpp
 // FUNCTION: 0x0079FC10

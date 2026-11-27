@@ -1,3 +1,7 @@
+#include "TexManager/TextureManager.h"
+
+extern int g_terrainMaskTextureCounter;
+
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/ObjectNodeTerrain.h"
 #include "Graphics/Texture.h"
@@ -178,6 +182,33 @@ Renderer::LightState* GraphicsStructures::ObjectNodeTerrain::GetLightState()
 {
     return &lightState;
 }
+
+#pragma inline_depth(0)
+// FUNCTION: 0x005B24A0
+bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int height, void* nameV, void* nameA, void* nameA2)
+{
+    ObjectNodeTerrain* terrain = TerrainFromInterface(this);
+    if (terrain->materialInstance != 0) {
+        terrain->maskWidth = width;
+        terrain->maskHeight = height;
+        ECBase::ECString text;
+        ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d V", g_terrainMaskTextureCounter);
+        Multithreading::SynchSafePointer<Graphics::Texture> hV = TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
+        ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A", g_terrainMaskTextureCounter++);
+        Multithreading::SynchSafePointer<Graphics::Texture> hA = TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
+        ECBase::ECString::Format(&text, L"ObjectNodeTerrain Mask %d A2", g_terrainMaskTextureCounter++);
+        Multithreading::SynchSafePointer<Graphics::Texture> hA2 = TexManager::TextureManager::Get()->CreateTexture(text, width, height, 1, 0, 3);
+        terrain->materialInstance->SetTextureParameterFromHandle(nameV, &hV);
+        terrain->materialInstance->SetTextureParameterFromHandle(nameA, &hA);
+        terrain->materialInstance->SetTextureParameterFromHandle(nameA2, &hA2);
+        terrain->maskNameV = *(const ECBase::ECString*)nameV;
+        terrain->maskNameA = *(const ECBase::ECString*)nameA;
+        terrain->maskNameA2 = *(const ECBase::ECString*)nameA2;
+        return true;
+    }
+    return false;
+}
+#pragma inline_depth()
 
 // FUNCTION: 0x005B2690
 void GraphicsStructures::ObjectNodeTerrain::SetMaskTexture(void* name, Multithreading::SynchSafePointer<ResourceHandle> texture)

@@ -11,6 +11,7 @@ typedef stdext::_Hash<WorldObjectHashTraits> WorldObjectHash;
 
 // Keep the executable's out-of-line STL calls and inline the vector append.
 template<> void WorldObjectHash::clear();
+template<> WorldObjectHash::size_type WorldObjectHash::erase(const key_type& key);
 template<> std::pair<WorldObjectHash::iterator, bool>
 WorldObjectHash::insert(const value_type& value);
 template<> std::vector<unsigned int>::iterator
@@ -302,6 +303,22 @@ unsigned int WorldDatabase::AddObject(unsigned int id, void* obj)
     EC::GameObjectProxy* proxy = new EC::GameObjectProxy(id);
     ((Stub*)proxy)->SetDword_0xC(obj);
     return AddObjectWithId(proxy, id);
+}
+
+// FUNCTION: 0x004D67E0
+void WorldDatabase::ReleaseObjectById(unsigned int id)
+{
+    if (id != 0xffffffff) {
+        EC::WDObject* object = *Find(id);
+        if (object != 0) {
+            if (object->vf10() > 1) {
+                object->DecrementRefCount();
+                return;
+            }
+            erase(id);
+            delete object;
+        }
+    }
 }
 
 // FUNCTION: 0x004D68A0

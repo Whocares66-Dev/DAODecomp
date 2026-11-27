@@ -11,6 +11,8 @@
 #include "LocString.h"
 #include "WStringMap.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECList.h"
+#include "InputModes.h"
 
 #include "dao_vc8_intrin.h"
 
@@ -38,6 +40,15 @@ template<> Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper:
 template<> Map<InputMapper::KeyWord, InputMapper::MappingList>::Tree::mapped_type&
 std::map<InputMapper::KeyWord, InputMapper::MappingList>::operator[](const InputMapper::KeyWord&);
 template<> void std::vector<Messages::Message*>::_Tidy() throw();
+template<> std::vector<Messages::Message*>::iterator
+std::vector<Messages::Message*>::insert(iterator, Messages::Message* const&);
+template<> __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+template<> __declspec(noalias) unsigned int* ECBase::ECList<unsigned int>::GetFirst(Cursor* cursor);
+template<> __declspec(noalias) unsigned int* ECBase::ECList<unsigned int>::GetNext_0xC(Cursor* cursor);
+
+namespace Messages {
+Message* __cdecl FromBindingText(const ECBase::ECString& text);
+}
 template<> void std::vector<ECInput::Event>::_Tidy() throw();
 template<> inline ECBase::ECDynArray<Messages::Message*>::~ECDynArray() {}
 template<> inline ECBase::ECDynArray<ECInput::Event>::~ECDynArray() {}
@@ -92,6 +103,32 @@ int InputMapper::IsKeyValidForEntry(unsigned index, unsigned* key)
             return 0;
     }
     return 1;
+}
+
+static __forceinline unsigned int& CurrentIndex(ECBase::ECList<unsigned int>* list,
+                                                const ECBase::ECList<unsigned int>::Cursor* __restrict cursor)
+{
+    if (cursor->second)
+        return *cursor->first;
+    return list->unkC;
+}
+
+// Turns each listed mapping whose text the active input modes allow into its message; stops at a text that names none.
+// FUNCTION: 0x0087C950
+void InputMapper::CollectMessages(ECBase::ECList<unsigned int>* entries, std::vector<Messages::Message*>* out)
+{
+    ECBase::ECList<unsigned int>::Cursor it;
+    entries->GetFirst(&it);
+    while (it.second) {
+        ECBase::ECString text(texts.GetOrDefault(CurrentIndex(entries, &it))->text);
+        if (InputModes::Get()->AllowsText(text)) {
+            Messages::Message* message = Messages::FromBindingText(text);
+            if (!message)
+                break;
+            out->push_back(message);
+        }
+        entries->GetNext_0xC(&it);
+    }
 }
 
 // FUNCTION: 0x0087D280

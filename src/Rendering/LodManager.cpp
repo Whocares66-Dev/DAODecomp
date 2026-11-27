@@ -1,3 +1,12 @@
+#include "CCCombatData.h"
+#include "CCParty.h"
+
+static __forceinline float StoreCost(volatile float* out, float value)
+{
+    *out = value;
+    return value;
+}
+
 #include "LodManager.h"
 
 template<> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
@@ -128,6 +137,73 @@ int LodManager::BandOfObject(CCObject* obj, bool flag)
         band = 0;
     }
     return band;
+}
+
+// FUNCTION: 0x006184E0
+void LodManager::PutInBand(DistanceEntry* entry, int band, CCObject* obj)
+{
+    int entryId = entry->first;
+    if (entryId == -1) {
+        return;
+    }
+    float* totalCost = &bands[band].fC;
+    do {
+        if (obj == 0) {
+            return;
+        }
+        if (obj->CGameObject_data.Get() != entryId) {
+            return;
+        }
+        float previousCost = *totalCost;
+        float sum;
+        *totalCost = StoreCost(&sum, obj->unk244 + *totalCost);
+        if (band == 3) {
+            goto placed;
+        }
+        if (totalCost[1] + (volatile float&)sum > totalCost[-1]) {
+            reinterpret_cast<LodBand*>(reinterpret_cast<char*>(totalCost) - offsetof(LodBand, fC))->EvictOverBudget();
+        }
+        if (*totalCost <= totalCost[-1]) {
+            goto placed;
+        }
+        *totalCost = previousCost;
+        band++;
+        totalCost += sizeof(LodBand) / sizeof(float);
+        entryId = entry->first;
+    } while (entryId != -1);
+    return;
+placed:
+    obj->SetModelLodLevel(band);
+    obj->UpdateModelLoads();
+    if (!updatePending) {
+        AnimBase* a = static_cast<SEffectsHolder*>(obj)->GetAnimation();
+        if (a != 0 && a->HasAnyLodSlot()) {
+            updatePending = true;
+        }
+    }
+    unsigned int objectId = obj->CGameObject_data.Get();
+    if (!g_clientExoApp->IsObjectInDialogOrCutscene(objectId)) {
+        bool visible;
+        CCCreature* creature = obj->GetCreature();
+        if (creature != 0) {
+            if (entry->second < g_creatureShowDistance) {
+                visible = true;
+            } else {
+                visible = false;
+                if (entry->second < 60.0 && (creature = obj->GetCreature(), creature->combatData != 0) &&
+                    g_clientExoApp->GetParty() != 0) {
+                    creature = obj->GetCreature();
+                    objectId = creature->combatData->attackTargetId;
+                    visible = g_clientExoApp->GetParty()->IsInParty(objectId) != 0;
+                }
+            }
+        } else {
+            visible = entry->second < g_objectShowDistance;
+        }
+        obj->SetVisible(visible);
+    }
+    ++bands[band].unk14;
+    return;
 }
 
 // FUNCTION: 0x006186E0

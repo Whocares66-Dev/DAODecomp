@@ -1,3 +1,7 @@
+#include "ECBase/ECStaticArray.h"
+#include "Math/Vector3f.h"
+#include <math.h>
+
 #include "Geometry.h"
 #include "Math/Vector3.h"
 
@@ -5,6 +9,50 @@ static __forceinline float LenSq2D(const __m128& v)
 {
     float dz = 0.0f;
     return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
+}
+
+// FUNCTION: 0x004EB100
+bool Geometry::PointInPolygon2D(float* point, void* polygon)
+{
+    ECBase::ECStaticArray<Math::Vector4f>* poly = static_cast<ECBase::ECStaticArray<Math::Vector4f>*>(polygon);
+    unsigned n = poly->count;
+    if (n < 3) {
+        return false;
+    }
+    {
+        float sum = 0.0f;
+        unsigned i = 0;
+        Vector3f a;
+        Vector3f b;
+        if (i < n) {
+            int off = 0;
+            do {
+                unsigned cnt = poly->count;
+                a.x = ((i >= cnt)
+                    ? &ECBase::ECStaticArray<Math::Vector4f>::s_default
+                    : reinterpret_cast<Math::Vector4f*>(static_cast<char*>(poly->data) + off))->x - point[0];
+                a.y = ((i >= cnt)
+                    ? &ECBase::ECStaticArray<Math::Vector4f>::s_default
+                    : reinterpret_cast<Math::Vector4f*>(static_cast<char*>(poly->data) + off))->y - point[1];
+                unsigned j = (i + 1) % n;
+                b.x = ((j >= cnt)
+                    ? &ECBase::ECStaticArray<Math::Vector4f>::s_default
+                    : &static_cast<Math::Vector4f*>(poly->data)[j])->x - point[0];
+                b.y = ((j >= cnt)
+                    ? &ECBase::ECStaticArray<Math::Vector4f>::s_default
+                    : &static_cast<Math::Vector4f*>(poly->data)[j])->y - point[1];
+                sum = Vector3::AngleBetweenRadians(&a, &b) + sum;
+                off += 0x10;
+                ++i;
+            } while (i < n);
+        }
+        float s = fabs(sum);
+        if (s < 3.1415927410125732) {
+            return false;
+        }
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x004EB240

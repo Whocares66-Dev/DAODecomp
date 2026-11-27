@@ -9,7 +9,101 @@
 
 // FUNCTION: 0x009106D0 GFxButtonCharacterDef::GetBoundsLocal
 
+// FUNCTION: 0x0096EC80
+bool GFxButtonRecord::Read(GFxLoadProcess* load, GFxTagType tagType)
+{
+    const UInt flags = load->ReadU8();
+    if (!flags)
+        return false;
+
+    GFxStream* stream = load->GetStream();
+    Flags = 0;
+    if (flags & 8) Flags = Flag_HitTest;
+    if (flags & 4) Flags |= Flag_Down;
+    if (flags & 2) Flags |= Flag_Over;
+    if (flags & 1) Flags |= Flag_Up;
+
+    CharacterId = GFxResourceId(load->ReadU16());
+    ButtonLayer = load->ReadU16();
+    stream->ReadMatrix(&ButtonMatrix);
+    if (tagType == GFxTag_ButtonCharacter2)
+        stream->ReadCxformRgba(&ButtonCxform);
+    if (flags & 0x10)
+        GFx_LoadFilters(stream, 0);
+    if (flags & 0x20) {
+        UByte blend = stream->ReadU8();
+        if (blend < 1 || blend > 14)
+            blend = 1;
+        BlendMode = GRenderer::BlendType(blend);
+    } else {
+        BlendMode = GRenderer::BlendType(0);
+    }
+    return true;
+}
+
 // FUNCTION: 0x0096EE80 std::garray_base<GFxButtonRecord>::reserve
+
+// FUNCTION: 0x0096F470
+void GFxButtonCharacterDef::GFxSoundInfo::Read(GFxStream* stream)
+{
+    LoopCount = 0;
+    OutPoint = 0;
+    InPoint = 0;
+    stream->ReadUInt(2);
+    StopPlayback = stream->ReadUInt(1) != 0;
+    NoMultiple = stream->ReadUInt(1) != 0;
+    HasEnvelope = stream->ReadUInt(1) != 0;
+    HasLoops = stream->ReadUInt(1) != 0;
+    HasOutPoint = stream->ReadUInt(1) != 0;
+    HasInPoint = stream->ReadUInt(1) != 0;
+    if (HasInPoint) InPoint = stream->ReadU32();
+    if (HasOutPoint) OutPoint = stream->ReadU32();
+    if (HasLoops) LoopCount = stream->ReadU16();
+    if (HasEnvelope) {
+        int count = stream->ReadU8();
+        Envelopes.resize(count);
+        for (int i = 0; i < count; ++i) {
+            Envelopes[i].Mark44 = stream->ReadU32();
+            Envelopes[i].Level0 = stream->ReadU16();
+            Envelopes[i].Level1 = stream->ReadU16();
+        }
+    } else {
+        Envelopes.resize(0);
+    }
+    stream->LogParse("  HasEnvelope = %d\n", HasEnvelope);
+    stream->LogParse("  HasLoops = %d\n", HasLoops);
+    stream->LogParse("  HasOutPoint = %d\n", HasOutPoint);
+    stream->LogParse("  HasInPoint = %d\n", HasInPoint);
+    stream->LogParse("  InPoint = %d\n", InPoint);
+    stream->LogParse("  OutPoint = %d\n", OutPoint);
+    stream->LogParse("  LoopCount = %d\n", LoopCount);
+    stream->LogParse("  envelope size = %d\n", Envelopes.size());
+}
+
+// FUNCTION: 0x0096F7A0
+GFxButtonAction::~GFxButtonAction()
+{
+    UInt count = Actions.size();
+    for (UInt i = 0; i < count; ++i)
+        Actions[i]->Release();
+    Actions.resize(0);
+}
+
+// FUNCTION: 0x0096F860
+void GFxButtonAction::Read(GFxStream* stream, GFxTagType tagType)
+{
+    if (tagType == GFxTag_ButtonCharacter)
+        Conditions = OVER_DOWN_TO_OVER_UP;
+    else
+        Conditions = stream->ReadU16();
+    stream->LogParseAction("-- actions in button\n");
+    GASActionBufferData* action = new GASActionBufferData;
+    action->Read(stream);
+    GTL::garray<GASActionBufferData*>* actions = &Actions;
+    UPInt count = actions->size() + 1;
+    actions->resize(count);
+    (*actions)[count - 1] = action;
+}
 
 // FUNCTION: 0x0096F930 std::garray<GFxButtonAction>::resize_impl
 

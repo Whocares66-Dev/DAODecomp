@@ -110,6 +110,12 @@ done:
     return current.slot == requested.slot && equal;
 }
 
+// FUNCTION: 0x00797410
+unsigned int Equipment::GetActiveWeaponSet()
+{
+    return activeWeaponSet.Get();
+}
+
 // From src/Game/0x00797660_Equipment_RemoveItem.cpp
 // FUNCTION: 0x00797660
 void Equipment::RemoveItem(CCItem* item)

@@ -15,15 +15,6 @@ void __stdcall FUN_00427C70(FeslObject*, const char*, unsigned, unsigned, Pair*,
 
 // Sets a tag and two named values on an object (the LID and GID slots).
 
-struct DaoObj {
-    char pad0[0x18];
-    int tag18;
-    char pad1[0xc];
-    int val28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char* key, int value);
-};
-
 struct Param { int unk00; char pad04[0x58]; };
 struct Owner {
  char pad0[0x2c]; Param* first; Param* last;
@@ -186,17 +177,6 @@ void FeslObject::FUN_0042C620(FeslObject* obj, const char* session, Data* data, 
  sprintf(time, "%u", data->finish);
  pair.key = key; pair.value = time;
  FUN_00427C70(obj, "attributes", attributes[1], attributes[0], &pair, 1);
-}
-
-// From src/ThirdParty_Fesl/0x0042DFC0_FUN_0042DFC0.cpp
-// FUNCTION: 0x0042DFC0
-void __stdcall FUN_0042DFC0(DaoObj* param_1, int param_2, int param_3)
-{
-    param_1->FUN_0041FE20();
-    param_1->tag18 = 0x4841434b;
-    param_1->val28 = 3;
-    param_1->FUN_00424580("LID", param_2);
-    param_1->FUN_00424580("GID", param_3);
 }
 
 // From src/ThirdParty_Fesl/0x0042E340_FUN_0042E340.cpp

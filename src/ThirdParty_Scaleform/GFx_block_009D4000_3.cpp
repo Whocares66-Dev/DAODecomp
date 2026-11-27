@@ -37,18 +37,6 @@ struct ScaleformThing {
 };
 // Forwards initialization values after clearing state and setting its matrix identity.
 
-// Hashes a serialized stream: reads a count, then chunks, h = h*33 ^ byte.
-struct Reader {
-    int FUN_0095DEE0(unsigned int src, unsigned int* outCount);
-    unsigned int FUN_0095E230(unsigned int src, unsigned char* outBuf);
-};
-
-struct Owner {
-    char pad[0x14];
-    Reader reader;
-    unsigned int FUN_009D7830(unsigned int src);
-};
-
 struct Entry { unsigned short pad; unsigned short value; int tail; };
 struct FUN_009D78C0 { int pad0[24]; unsigned size; int pad64[2]; Entry** chunks; void Set(unsigned index, unsigned short value); };
 
@@ -166,25 +154,6 @@ ScaleformThing* ScaleformThing::FUN_009D6A60(int a, int b, int c, float d, int e
     matrix.SetIdentity();
     FUN_009D68A0(a, b, c, d, e);
     return this;
-}
-
-// From src/ThirdParty_Scaleform/0x009D7830_FUN_009D7830.cpp
-// FUNCTION: 0x009D7830
-unsigned int Owner::FUN_009D7830(unsigned int src)
-{
-    unsigned int count;
-    unsigned char buf[12];
-    unsigned int h = 0;
-    src += reader.FUN_0095DEE0(src, &count);
-    count >>= 1;
-    while (count != 0) {
-        count--;
-        unsigned int n = reader.FUN_0095E230(src, buf);
-        src += n;
-        for (unsigned int i = 0; i < n; i++)
-            h = buf[i] ^ (h * 0x21);
-    }
-    return h;
 }
 
 // From src/ThirdParty_Scaleform/0x009D78C0_FUN_009D78C0.cpp

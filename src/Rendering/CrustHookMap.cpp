@@ -41,6 +41,25 @@ unsigned int GraphicsStructures::CrustHookMap::GetNodeCount(unsigned int hookId)
     return count;
 }
 
+// FUNCTION: 0x00562E50
+bool GraphicsStructures::CrustHookMap::HasSameNodeCounts(const CrustHookMap& otherMap) const
+{
+    bool same = true;
+    Hooks::Iterator i;
+    Hooks::Tree::const_iterator first, second;
+    for (hooks.Begin(i); i.valid; hooks.Next(i)) {
+        unsigned key = hooks.Key(i);
+        NodeList* nodes = FindOrDefault(hooks, key, first);
+        NodeList* otherNodes = FindOrDefault(otherMap.hooks, key, second);
+        if (nodes && otherNodes && nodes->size() != otherNodes->size())
+        {
+            same = false;
+            break;
+        }
+    }
+    return same;
+}
+
 // From src/Rendering/0x00562FE0_GraphicsStructures_CrustHookMap_AttachObject.cpp
 // FUNCTION: 0x00562FE0
 bool GraphicsStructures::CrustHookMap::AttachObject(Object* childObject)

@@ -38,6 +38,22 @@ FxObject* FUN_00A13C70();
 extern FxClass* DAT_00C4BDAC;
 FxClass* CreateFxFaceGraphNodeUserPropertyClass();
 
+template<>
+__forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n) {
+    if (n == 0)
+        data = 0;
+    else
+        data = static_cast<FxString*>(FxAlloc(n * sizeof(FxString)));
+    size = n;
+    length = 0;
+}
+
+template<>
+__forceinline FxArrayBase<FxString>::~FxArrayBase() {
+    DestroyStrings(data, data + length);
+    FxFree(data, size * sizeof(FxString));
+}
+
 // FUNCTION: 0x00A132F0
 void FxFaceGraphNodeUserProperty::FUN_00A132F0(unsigned int value)
 {
@@ -62,6 +78,23 @@ void FxFaceGraphNodeUserProperty::FUN_00A13350(const FxString& value)
         destination->buf.size = capacity;
         destination->buf.length = static_cast<volatile unsigned&>(replacement->length);
         FxFree(oldData, oldCapacity);
+    }
+}
+
+// FUNCTION: 0x00A134E0
+template<>
+void FxArray<FxString>::Reserve(unsigned n) {
+    if (n > capacity) {
+        FxArrayBase<FxString> temp(n);
+        while (temp.length < count) {
+            const FxString& source = data[temp.length];
+            FxString* destination = temp.data + temp.length;
+            new (destination) FxString(source);
+            ++temp.length;
+        }
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.size);
+        FxSwap(count, temp.length);
     }
 }
 
@@ -158,6 +191,19 @@ FxArray<FxString>& FxArray<FxString>::operator=(const FxArray& source)
     local.count = oldCount;
     local.data = oldData;
     return *this;
+}
+
+// FUNCTION: 0x00A13B00
+FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(int type)
+    : unk8(type), unkC(0), unk10(0.0f)
+{
+    if (unk8 == 3) {
+        strings.Reserve(1);
+        FxString value;
+        strings.PushBack(value);
+        // PushBack copies its argument, leaving this empty string unchanged.
+        __assume(!value.buf.data && !value.buf.size);
+    }
 }
 
 // FUNCTION: 0x00A13BB0 OC3Ent::Face::FxFaceGraphNodeUserProperty::`scalar deleting destructor'

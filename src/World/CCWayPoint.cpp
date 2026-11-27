@@ -88,6 +88,24 @@ void CCWayPoint::UpdateMapNoteList()
     static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes())->NotifyObservers();
 }
 
+// FUNCTION: 0x007C4420
+CCWayPoint::~CCWayPoint()
+{
+    if (Area() != 0) {
+        RemoveFromArea();
+    }
+    CCModule* module = g_clientExoApp->GetModule();
+    if (module != 0) {
+        module->RemoveNamedSlot(&tagText, CGameObject_data.Get());
+    }
+    {
+        CCWayPoint* local = this;
+        reinterpret_cast<Core::Vector*>(static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes())->GetValueAddress())
+            ->VectorRemoveValue<void*>((void*)&local);
+    }
+    static_cast<MapNotesAttribute*>(MapNoteList::GetMapNotes())->NotifyObservers();
+}
+
 // FUNCTION: 0x007C4520
 int CCWayPoint::Load(CResGFF* gff3, unsigned int* structId, Gff4::BlockRef* saveStruct)
 {

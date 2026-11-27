@@ -17,7 +17,12 @@ extern int DAT_00AF046C;
 namespace OC3Ent { namespace Face {
 void FxSDKStartup(const FxMemoryAllocationPolicy* policy);
 void FxSDKShutdown();
+unsigned char __cdecl FxLoadFromMemory(FxObject* object, void* data, int size, void (*callback)(float), float interval);
 } }
+
+namespace FacialAnimation {
+OC3Ent::Face::FxAnimSet* __cdecl CreateFxAnimSet();
+}
 
 typedef StringMap<OC3Ent::Face::FxAnimSet*, ECBase::ECString> FacialAnimSetMap;
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint*, ECBase::ECString> FacialBlueprintMap;
@@ -124,6 +129,14 @@ bool FacialAnimation::FacialAnimationManager::Update(double dt)
     return UpdatePlayers(dt);
 }
 
+// FUNCTION: 0x0084CBF0
+template<class T, class K>
+__declspec(noalias) void StringMap<T, K>::Advance(Cursor* cursor)
+{
+    Next(*cursor);
+}
+template void StringMap<FacialAnimation::FacialAnimationBlueprint*, ECBase::ECString>::Advance(Cursor*);
+
 // FUNCTION: 0x0084CD70
 void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int* bytes, int* other)
 {
@@ -188,6 +201,29 @@ void FacialAnimation::FacialAnimationManager::EraseBlueprint(const ECBase::ECStr
     }
 }
 
+// FUNCTION: 0x0084D1A0
+bool FacialAnimation::FacialAnimationManager::UnloadBlueprint(ECBase::ECString* name)
+{
+    Multithreading::ScopedLock lock(&mutexA8, false);
+    lock.Lock(-1);
+    ECBase::ECString key;
+    if (name->EndsWithNoCase(s_fxaExtension, s_fxaExtension.size())) {
+        unsigned length = name->size() - s_fxaExtension.size();
+        name->Left(length).ToLowerAscii(key);
+    } else {
+        name->ToLowerAscii(key);
+    }
+    FacialAnimationBlueprint* blueprint = *unk60.FindOrDefault(key);
+    if (!blueprint)
+        return false;
+    OC3Ent::Face::FxActor* actor = blueprint->actor;
+    reinterpret_cast<FacialAnimationManager*>(&unk60)->EraseBlueprint(key);
+    bool removed = OC3Ent::Face::FxActor::RemoveActor(actor);
+    if (removed == false)
+        return false;
+    return true;
+}
+
 // FUNCTION: 0x0084D2F0
 FacialAnimation::FacialAnimationManager::~FacialAnimationManager()
 {
@@ -219,6 +255,33 @@ void* FacialAnimation::FacialAnimationManager::CreatePlayer(void* blueprint)
 FacialAnimation::FacialAnimationManager::FacialAnimationManager()
     : flag4(0), flag5(0), unk8(0), players(0), unk60(0), mutexA8(true, 0), ignoreVoicePosition(0)
 {
+}
+
+// Loads an animation set from a resource's bytes, files it under the name and mounts it on every blueprint's actor.
+// FUNCTION: 0x0084DBA0
+bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(void* name, Resources* res)
+{
+    if (!res->resource)
+        return false;
+    OC3Ent::Face::FxAnimSet* set = CreateFxAnimSet();
+    OC3Ent::Face::FxAnimSet* entry = set;
+    if (!set)
+        return false;
+    if (OC3Ent::Face::FxLoadFromMemory(set, res->Data(), res->Size(), 0, 0.01f) != 1) {
+        delete set;
+        return false;
+    }
+    if (!unk8.Insert(*static_cast<ECBase::ECString*>(name), entry)) {
+        delete set;
+        return false;
+    }
+    FacialBlueprintMap::Cursor it;
+    unk60.GetFirst(&it);
+    while (it.second) {
+        unk60.GetValue(it)->actor->MountAnimSet(*set, 0);
+        unk60.Advance(&it);
+    }
+    return true;
 }
 
 // From src/Animation/0x0084DCB0_FacialAnimation_FacialAnimationManager_Get.cpp

@@ -23,6 +23,14 @@ void EmitGFxASCharacter_SetBlendMode(GFxASCharacter* character, GRenderer::Blend
 }
 #pragma inline_depth()
 
+// FUNCTION: 0x0091FCA0 GFxASCharacter::SetVisible
+#pragma inline_depth(0)
+void EmitGFxASCharacter_SetVisible(GFxASCharacter* character, bool visible)
+{
+    character->GFxASCharacter::SetVisible(visible);
+}
+#pragma inline_depth()
+
 // FUNCTION: 0x0091FCD0 GFxASCharacter::GetVisible
 #pragma inline_depth(0)
 bool EmitGFxASCharacter_GetVisible(const GFxASCharacter* character)

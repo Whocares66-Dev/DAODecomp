@@ -1,4 +1,5 @@
 #include "Multithreading/TaskQueue.h"
+#include "Multithreading/ThreadManager.h"
 
 // FUNCTION: 0x004BC080
 bool Multithreading::TaskPriorityMap::IsEmpty()
@@ -14,5 +15,21 @@ bool Multithreading::TaskPriorityMap::IsEmpty()
         } else {
             return true;
         }
+    }
+}
+
+// FUNCTION: 0x004BE350
+void Multithreading::TaskQueueVector::DeleteAll(bool erase)
+{
+    unsigned int count = (unsigned int)size();
+    for (unsigned int i = 0; i < count; ++i) {
+        TaskQueue* slot = (*this)[i];
+        delete slot;
+    }
+    if (erase) {
+        clear();
+        std::vector<TaskQueue*>().swap(*this);
+    } else {
+        resize(0, 0);
     }
 }

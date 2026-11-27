@@ -3,6 +3,7 @@
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/FeslUnknown_0042F830.h"
 #include "Fesl/LegacyCommand.h"
+#include "DirtySDK/NetConn.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -12,6 +13,9 @@ extern const char DAT_00AE32BC[];
 extern const char DAT_00AE32B8[];
 extern const char DAT_00AE3FC4[];
 extern const char* PTR_DAT_00bf13ac;
+extern const char DAT_00AE39A0[];
+extern const char DAT_00AE4044[];
+extern const char DAT_00AE4048[];
 
 // FUNCTION: 0x00428B40
 int Fesl::FeslUnknown_00428B40::vf00()
@@ -309,4 +313,101 @@ void Fesl::FeslUnknown_00428B40::FUN_004296C0(FeslUnknown_0041F960* obj, unsigne
         strcat(queue, temp);
     }
     if (count > 0) obj->FUN_00424690("QUEUE", queue);
+}
+
+// FUNCTION: 0x0042D600
+void Fesl::FeslUnknown_00428B40::FUN_0042D600(FeslUnknown_0041F960* object, const char* user, int type)
+{
+    object->FUN_0041FE20();
+    object->SetMessageType(0x47444154);
+    object->SetUnk28(3);
+    object->FUN_00424690("USER", user);
+    switch (type) {
+    case 0: object->FUN_00424690("TYPE", "G"); break;
+    case 1: object->FUN_00424690("TYPE", "P"); break;
+    }
+}
+
+// FUNCTION: 0x0042D670
+void Fesl::FeslUnknown_00428B40::FUN_0042D670(FeslUnknown_0041F960* msg, __int64 uid, int type)
+{
+    int buf[8];
+    msg->FUN_0041FE20();
+    msg->SetMessageType(0x47444154);
+    msg->SetUnk28(3);
+    sprintf((char*)buf, "%I64d", uid);
+    msg->FUN_00424690("UID", (char*)buf);
+    switch (type) {
+    case 0:
+        msg->FUN_00424690("TYPE", "G");
+        break;
+    case 1:
+        msg->FUN_00424690("TYPE", "P");
+        break;
+    }
+}
+
+// FUNCTION: 0x0042DF00
+void Fesl::FeslUnknown_00428B40::FUN_0042DF00(FeslUnknown_0041F960* object, int type)
+{
+    object->FUN_0041FE20();
+    object->SetMessageType(0x5247414d);
+    object->SetUnk28(3);
+    switch (type) {
+    case 0: object->FUN_00424690(DAT_00AE39A0, DAT_00AE4044); break;
+    case 1: object->FUN_00424690(DAT_00AE39A0, DAT_00AE4048); break;
+    }
+}
+
+// FUNCTION: 0x0042DF60
+void Fesl::FeslUnknown_00428B40::FUN_0042DF60(FeslUnknown_0041F960* fields, int lobbyId, int gameId, int hostPlayerId)
+{
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x484c5354);
+    fields->SetUnk28(3);
+    fields->FUN_00424580("LID", lobbyId);
+    fields->FUN_00424580("GID", gameId);
+    fields->FUN_00424580("HPID", hostPlayerId);
+}
+
+// FUNCTION: 0x0042DFC0
+void Fesl::FeslUnknown_00428B40::FUN_0042DFC0(FeslUnknown_0041F960* fields, int lobbyId, int gameId)
+{
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x4841434b);
+    fields->SetUnk28(3);
+    fields->FUN_00424580("LID", lobbyId);
+    fields->FUN_00424580("GID", gameId);
+}
+
+// FUNCTION: 0x0042E000
+void Fesl::FeslUnknown_00428B40::FUN_0042E000(FeslUnknown_0041F960* object, int lid, int gid, int pid, char keep)
+{
+    object->FUN_0041FE20();
+    object->SetMessageType(0x48584652);
+    object->SetUnk28(3);
+    object->FUN_00424580("LID", lid);
+    object->FUN_00424580("GID", gid);
+    object->FUN_00424580("PID", pid);
+    object->FUN_00424580("HKEEP", keep != 0);
+}
+
+// FUNCTION: 0x0042E070
+void Fesl::FeslUnknown_00428B40::FUN_0042E070(FeslUnknown_0041F960* object, int lid, int gid, int intPort, int port, int)
+{
+    int buf[16];
+    object->FUN_0041FE20();
+    object->SetMessageType(0x48545253);
+    object->SetUnk28(3);
+    object->FUN_00424580("LID", lid);
+    object->FUN_00424580("GID", gid);
+    object->FUN_00424580("PORT", port);
+    unsigned addr = DirtySDK::NetConnStatus(0x61646472, 0, 0, 0);
+    if (addr != 0) {
+        sprintf(reinterpret_cast<char*>(buf), "%hu.%hu.%hu.%hu", addr >> 24,
+            static_cast<unsigned char>(addr >> 16), static_cast<unsigned char>(addr >> 8),
+            static_cast<unsigned char>(addr));
+        object->FUN_00424580("INT-PORT", intPort);
+        object->FUN_00424690("INT-IP", reinterpret_cast<char*>(buf));
+    }
 }

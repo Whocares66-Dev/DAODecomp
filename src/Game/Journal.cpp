@@ -1222,6 +1222,26 @@ void Journal::RegisterMessageHandlers()
 // tail-call to RegisterMessageHandlers conflicts with MessageReceiver's int
 // RegisterClass() declaration.
 
+// FUNCTION: 0x006F6130
+void Journal::AddPlotDestination(ECBase::ECString* tag, ECBase::ECString* plotGuid, bool refresh)
+{
+    if (tag->size() > 0) {
+        MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > found =
+            reinterpret_cast<Journal*>(&plotDestinationMap)->MapTryFind<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >(*tag);
+        if (found.found) {
+            const PlotDestinationMap::Map::iterator& it = found.it;
+            PlotDestinationMap::Value* __restrict guids = &it->second;
+            guids->push_back(*plotGuid);
+        } else {
+            ECBase::ECDynArray<ECBase::ECString> guids(0);
+            guids.push_back(*plotGuid);
+            plotDestinationMap.Insert(*tag, guids);
+        }
+        if (refresh)
+            RebuildPlotDestinations();
+    }
+}
+
 // FUNCTION: 0x006F6350
 Journal::Journal()
     : plotList(ECBase::ECDynArray<JournalEntry*>(0)),

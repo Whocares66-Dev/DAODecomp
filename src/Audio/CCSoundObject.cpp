@@ -113,6 +113,20 @@ void CCSoundObject::SetActive(unsigned char inWorld)
     }
 }
 
+// FUNCTION: 0x007C20F0
+void CCSoundObject::Play()
+{
+    if (eventInstance != 0) {
+        playingAsked = 1;
+        CCArea* area = GetArea();
+        if (area != 0) {
+            area->GetReverbPresetAtPoint(reinterpret_cast<float*>(&position), &reverbPreset);
+            eventInstance->SetReverbPresetName(reverbPreset);
+        }
+        eventInstance->Start(0, false);
+    }
+}
+
 // From src/Audio/0x007C2150_CCSoundObject_AIUpdate.cpp
 // FUNCTION: 0x007C2150
 void CCSoundObject::AIUpdate(float dt)

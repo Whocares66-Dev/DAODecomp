@@ -10,33 +10,6 @@ UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)
     return hashed & Flag_HashMask;
 }
 
-// FUNCTION: 0x009807E0
-void GASString::operator = (const char* strArg)
-{
-    size_t len = strlen(strArg);
-    GASStringNode* made = GetManager()->CreateStringNode(strArg, len);
-    AssignNode(made);
-}
-
-// FUNCTION: 0x009802B0
-void GASStringNode::ReleaseNode()
-{
-    GASStringNode* lowered = pLower;
-    if (lowered != this && lowered != 0)
-        lowered->Release();
-    pManager->StringSet.remove(this);
-    pManager->FreeStringNode(this);
-}
-
-// FUNCTION: 0x0097FF80
-void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
-{
-    pLog = logArg;
-    if (filenameArg == 0)
-        filenameArg = "";
-    FileName = filenameArg;
-}
-
 // FUNCTION: 0x0097FD70
 void GASStringManager::AllocateStringNodes()
 {
@@ -125,6 +98,25 @@ bool operator == (GASStringNode* nodeArg, const GASStringKey &strArg)
     if (nodeArg->Size != strArg.Length)
         return false;
     return strncmp(nodeArg->pData, strArg.pStr, strArg.Length) == 0;
+}
+
+// FUNCTION: 0x0097FF80
+void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
+{
+    pLog = logArg;
+    if (filenameArg == 0)
+        filenameArg = "";
+    FileName = filenameArg;
+}
+
+// FUNCTION: 0x009802B0
+void GASStringNode::ReleaseNode()
+{
+    GASStringNode* lowered = pLower;
+    if (lowered != this && lowered != 0)
+        lowered->Release();
+    pManager->StringSet.remove(this);
+    pManager->FreeStringNode(this);
 }
 
 // FUNCTION: 0x00980310
@@ -224,3 +216,10 @@ const char* str2Arg, size_t l2Arg)
     return &EmptyStringNode;
 }
 
+// FUNCTION: 0x009807E0
+void GASString::operator = (const char* strArg)
+{
+    size_t len = strlen(strArg);
+    GASStringNode* made = GetManager()->CreateStringNode(strArg, len);
+    AssignNode(made);
+}

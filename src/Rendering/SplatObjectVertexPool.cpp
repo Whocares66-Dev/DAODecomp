@@ -66,6 +66,53 @@ GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
     delete[] unk64;
 }
 
+// FUNCTION: 0x00562B40
+void* GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int* outId)
+{
+    if (unk3C <= unk40) {
+        *outId = 0;
+        return 0;
+    }
+    unsigned int stride = unk34 * unk2C;
+    if (unk48 >= unk3C) {
+        unsigned int key;
+        struct { SplatSlotMap::const_iterator iter; bool valid; } it;
+        SplatSlotMap* map = &unk4C;
+        if (!map->empty()) {
+            bool valid = true;
+            it.iter = map->begin();
+            it.valid = valid;
+            do {
+                bool c = valid;
+                const unsigned int* p;
+                if (c) {
+                    p = &it.iter->first;
+                } else p = &unk58;
+                key = *p;
+                void** a = &(*map)[key];
+                void** b = &(*map)[key];
+                *b = reinterpret_cast<void*>(reinterpret_cast<unsigned int>(*a) - unk44);
+                if (!c) break;
+                ++it.iter;
+                if (it.iter == map->end()) break;
+                valid = it.valid;
+            } while (valid);
+        }
+        memmove(unk64, unk64 + unk44 * stride, unk40 * stride);
+        unk44 = 0;
+        unk48 = unk40;
+    }
+    void* base = unk64 + unk48 * stride;
+    unsigned& id = reinterpret_cast<unsigned&>(unk60);
+    void*& slot = unk4C[id];
+    slot = reinterpret_cast<void*>(unk48);
+    *outId = id;
+    ++id;
+    unk40 = unk40 + 1;
+    unk48 = unk48 + 1;
+    return base;
+}
+
 // FUNCTION: 0x00562C90
 void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, unsigned int argb, float frame)
 {

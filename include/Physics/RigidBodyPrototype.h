@@ -43,6 +43,8 @@ public:
     virtual ~RigidBodyPrototype();
     virtual void GetMemoryFootprint(int*, int*);
     void SetName(const ECBase::ECString& name);
+    // the name at +0x64, out of line: PhysicsParticleActor::Create 0x0081AD50 calls the folded Stub::GetAddress_0x64
+    const ECBase::ECString& GetName() const;
     void AddJoint(JointPrototype* joint);
     // shapes.push_back(shape), out of line (ret 4; ecx = this, +4 inside): folded with Eclipse::IGraphicsInternal::RegisterObject
     // 0x00529510; PhysicsSpriteParticle::CreatePhysicsActor 0x00554170 calls it on its local prototype

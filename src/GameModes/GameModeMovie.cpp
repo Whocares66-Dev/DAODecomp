@@ -13,6 +13,11 @@
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
 
+static __forceinline void PlayMovieDuckCue(const ECBase::ECString& cue)
+{
+    SoundManager::Get()->PlayOneShot(const_cast<ECBase::ECString*>(&cue), 0, false, 0);
+}
+
 extern CClientOptions* g_ClientOptions;
 extern Eclipse::IGraphicsInternal* g_graphics;
 
@@ -210,6 +215,19 @@ void GameModeMovie::QueueMovie(ECBase::ECString* name)
 {
     if (name->size() > 0u) {
         movieQueue.push_back(*name);
+    }
+}
+
+// FUNCTION: 0x006DC680
+void GameModeMovie::PlayMovie(ECBase::ECString* name)
+{
+    if (!disabled) {
+        if (name->size() > 0u) {
+            QueueMovie(name);
+        }
+        g_clientExoApp->gameModeController->SetGameMode(10, 0, 0);
+        PlayMovieDuckCue(L"audio_categories/ducking/OnMovie");
+        playing = true;
     }
 }
 

@@ -9,8 +9,15 @@ template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Strin
 #include <vector>
 #include "EC/ModelPlacement.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+#include <hash_map>
+#include <intrin.h>
 __forceinline Math::VectorUA4f::VectorUA4f() {}
 template<> void std::vector<EC::ModelPlacement::LightmapAtlas>::push_back(const EC::ModelPlacement::LightmapAtlas&);
+// The map at +0x5C as ReadModelPlacement indexes it (0x00A299B0: wstring keys, values at node+0x24, unaligned).
+typedef stdext::hash_map<ECBase::ECString, Math::VectorUA4f> PlacementColors;
+template<> Math::VectorUA4f& PlacementColors::operator[](const ECBase::ECString&);
 #define unkC4 unkB0.name.size()
 #define unk10 unk0.unk10
 #define unk14 unk0.unk14
@@ -123,4 +130,90 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader* reader) {
             atlases.push_back(atlas);
         } while (++i < count);
     }
+}
+
+// From src/World/0x00A29A80_EC_ReadModelPlacement.cpp
+namespace EC {
+// FUNCTION: 0x00A29A80
+void __stdcall ReadModelPlacement(Gff4::StructReader* reader, ModelPlacement* record)
+{
+    ModelPlacement* rec = record;
+    Gff4::StructReader* rd = reader;
+    struct __declspec(align(16)) { float x,y,z,w; } defaults;
+    const wchar_t* stringDefault;
+    struct __declspec(align(16)) Aligned4 { float x,y,z,w; };
+    Aligned4 v80;
+
+    defaults.x = 0.0f; defaults.y = 0.0f; defaults.z = 0.0f;
+
+    void* fld;
+    rd->ReadFloatVector3(&v80, rd->GetTemplateView().FindFieldById(4), &defaults.x);
+    defaults.x = 0.0f; defaults.y = 0.0f; defaults.z = 0.0f; defaults.w = 1.0f;
+    *(__m128*)&rec->unk0 = *(__m128*)&v80;
+
+    const Math::VectorUA4f* q = (const Math::VectorUA4f*)rd->ReadFloatVector4ById(&Math::VectorUA4f(), 5, &defaults.x);
+    float* d = &rec->unk10;
+    d[0] = q->x;
+    d[1] = q->y;
+    d[2] = q->z;
+    d[3] = q->w;
+
+    rec->unk13d = (rec->unkB0.name.size() > 4 && rec->unkB0.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_")) ? 1 : 0;
+
+    rec->unk20 = 1.0f;
+    fld = rd->GetTemplateView().FindFieldById(0xbf3);
+    if (fld != 0) {
+        float d8 = 0.0f;
+        fld = rd->GetTemplateView().FindFieldById(0xbf3);
+        rec->unk20 = rd->ReadFloat(fld, &d8);
+    }
+
+    fld = rd->GetTemplateView().FindFieldById(0xdb0);
+    if (fld != 0) {
+        const wchar_t* def = 0;
+        fld = rd->GetTemplateView().FindFieldById(0xdb0);
+        rec->unk24.Assign((const wchar_t*)rd->ReadStringPtr(fld, &def));
+    }
+
+    fld = rd->GetTemplateView().FindFieldById(0xdb1);
+    if (fld != 0) {
+        const wchar_t* def = 0;
+        fld = rd->GetTemplateView().FindFieldById(0xdb1);
+        rec->unk40.Assign((const wchar_t*)rd->ReadStringPtr(fld, &def));
+    }
+
+    fld = rd->GetTemplateView().FindFieldById(0xc25);
+    if (fld != 0) {
+        unsigned char d1 = 0;
+        fld = rd->GetTemplateView().FindFieldById(0xc25);
+        rec->unk13c = rd->ReadByte(fld, &d1);
+    }
+
+    fld = rd->GetTemplateView().FindFieldById(0xdb2);
+    Gff4::ListReader list;
+    rd->ReadList(&list, fld);
+    unsigned int count;
+    count = list.first ? *list.first : 0;
+    _ReadWriteBarrier();
+
+    unsigned int i = 0;
+    if (i < count) {
+        defaults.x = 0.0f; defaults.y = 0.0f; defaults.z = 0.0f; defaults.w = 1.0f; stringDefault = 0;
+        do {
+            Gff4::StructReader elem = list.GetStructElement(i);
+            fld = elem.GetTemplateView().FindFieldById(0xdb3);
+            const wchar_t* ps = (const wchar_t*)elem.ReadStringPtr(fld, &stringDefault);
+            {
+            ECBase::ECString key(ps);
+            Aligned4 value;
+            elem.ReadFloatVector4(&value, elem.GetTemplateView().FindFieldById(0xdb4), &defaults.x);
+            Math::VectorUA4f src((const void*)&value);
+            reinterpret_cast<PlacementColors&>(rec->overrides)[key].Math::VectorUA4f::VectorUA4f((const void*)&src);
+            }
+            ++i;
+        } while (i < count);
+    }
+
+    rec->ReadLightmapAtlases(rd);
+}
 }

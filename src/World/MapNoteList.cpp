@@ -1,6 +1,14 @@
 #include "MapNoteList.h"
+#include "SmartData/TokenManager.h"
 
 template<> void ECBase::ECDynArray<CCWayPoint*>::Clear(bool);
+
+// FUNCTION: 0x007C3F90
+MapNoteList::MapNoteList() : mapNotes(ECBase::ECDynArray<CCWayPoint*>(0))
+{
+    AddNamedMember(L"MapNotes", &mapNotes);
+    SmartData::TokenManager::Get()->RegisterToken(L"MapNoteList", this);
+}
 
 // FUNCTION: 0x007C4120
 MapNoteList::~MapNoteList()

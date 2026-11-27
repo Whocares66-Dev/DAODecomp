@@ -76,6 +76,11 @@ public:
         }
     }
 
+    // The same walk out of line (FacialAnimationManager::LoadAnimSetFromResource 0x0084DBA0 calls both with the map
+    // in ecx and the cursor's address): the first position, else an invalid cursor; then the next position.
+    __declspec(noalias) void GetFirst(Cursor* cursor);  // 0x004CD5E0
+    __declspec(noalias) void Advance(Cursor* cursor);  // 0x0084CBF0
+
     Map map;                                     // +0x00
     K name;                                      // +0x28 (default-constructed; not read yet)
     T defaultValue;                              // +0x44

@@ -276,18 +276,6 @@ GRectF GFxSprite::GetBounds(const Matrix &transformArg) const
     return rVar;
 }
 
-void GFxSprite::Restart()
-{
-    CurrentFrame = 0;
-    SetUpdateFrame();
-    SetHasLoopedPriv(false);
-    PlayStatePriv = GFxMovie::Playing;
-
-    ExecuteFrameTags(CurrentFrame);
-    DisplayList.RemoveMarkedObjects();
-    SetDirtyFlag();
-}
-
 void GFxSprite::IncrementFrameAndCheckForLoop()
 {
     CurrentFrame++;
@@ -708,16 +696,6 @@ bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString& nameArg)
     return GFxASCharacter::DeleteMember(scArg, nameArg);
 }
 
-GASObject* GFxSprite::GetASObject ()
-{
-    return ASMovieClipObj;
-}
-
-GASObject* GFxSprite::GetASObject () const
-{
-    return ASMovieClipObj;
-}
-
 bool GFxSprite::IsTabable() const
 {
     if (!GetVisible()) return false;
@@ -733,16 +711,6 @@ bool GFxSprite::IsFocusEnabled() const
     return (ActsAsButton());
     else
     return FocusEnabled.IsTrue();
-}
-
-bool GFxSprite::OnLosingKeyboardFocus(GFxASCharacter*, GFxFocusMovedType)
-{
-    if (ActsAsButton() && GetMovieRoot()->IsFocusRectShown() &&
-    !GetMovieRoot()->DisableFocusRolloverEvent.IsTrue())
-    {
-        OnButtonEvent(GFxEventId::Event_RollOut);
-    }
-    return true;
 }
 
 void GFxSprite::OnInsertionAsLevel(int levelArg)
@@ -2152,6 +2120,17 @@ void GFxSprite::OnGettingKeyboardFocus()
     OnButtonEvent(GFxEventId::Event_RollOver);
 }
 
+// FUNCTION: 0x00968210
+bool GFxSprite::OnLosingKeyboardFocus(GFxASCharacter*, GFxFocusMovedType)
+{
+    if (ActsAsButton() && GetMovieRoot()->IsFocusRectShown() &&
+    !GetMovieRoot()->DisableFocusRolloverEvent.IsTrue())
+    {
+        OnButtonEvent(GFxEventId::Event_RollOut);
+    }
+    return true;
+}
+
 // FUNCTION: 0x00968290
 UInt GFxSprite::GetCursorType() const
 {
@@ -2845,6 +2824,19 @@ GRectF GFxSprite::GetRectBounds(const Matrix &transformArg) const
         }
     }
     return rVar;
+}
+
+// FUNCTION: 0x0096AB20
+void GFxSprite::Restart()
+{
+    CurrentFrame = 0;
+    RollOverCnt = 0;
+    PlayStatePriv = GFxMovie::Playing;
+    Flags = (Flags & ~Flags_HasLoopedPriv) | Flags_UpdateFrame;
+
+    ExecuteFrameTags(0, false, false, GFxActionPriority::AP_Frame);
+    DisplayList.RemoveMarkedObjects();
+    SetDirtyFlag();
 }
 
 // FUNCTION: 0x0096AB70

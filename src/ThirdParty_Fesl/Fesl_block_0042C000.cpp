@@ -104,15 +104,6 @@ struct Service { virtual void unk0(); virtual void idle(unsigned); };
 void __fastcall FUN_00428900(void*);
 class ServiceHubImpl { public: char pad0[8]; Service* services[16]; char pad48[0x20]; unsigned unk68; void Idle(); };
 
-struct DaoObj {
-    char pad0[0x18];
-    int tag18;
-    char pad1[0xc];
-    int val28;
-    void FUN_0041FE20();
-    void FUN_00424690(const char* key, const char* value);
-};
-
 // Sets a tag and adds the USER and TYPE values to the object.
 
 struct FeslRequest {
@@ -266,20 +257,6 @@ void ServiceHubImpl::Idle() {
  FUN_00428900(this);
  Service** p = services; for (int i=16; i; ++p, --i) if (*p) { unsigned t = PTR_PTR_00bf1dd4.vtable->time(&PTR_PTR_00bf1dd4); (*p)->idle(t); }
  PTR_PTR_00bf1dd4.vtable->end(&PTR_PTR_00bf1dd4);
-}
-
-// From src/ThirdParty_Fesl/0x0042D600_FUN_0042D600.cpp
-// FUNCTION: 0x0042D600
-void __stdcall FUN_0042D600(DaoObj* object, const char* user, int type)
-{
-    object->FUN_0041FE20();
-    object->tag18 = 0x47444154;
-    object->val28 = 3;
-    object->FUN_00424690("USER", user);
-    switch (type) {
-    case 0: object->FUN_00424690("TYPE", "G"); break;
-    case 1: object->FUN_00424690("TYPE", "P"); break;
-    }
 }
 
 // From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp

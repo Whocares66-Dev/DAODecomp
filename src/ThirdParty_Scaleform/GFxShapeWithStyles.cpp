@@ -79,3 +79,5 @@ void* GFxShapeWithStyles::vf09_004137B0()
         pCachedMeshesS9g = new GTL::garray<GFxMeshSet*>;
     return pCachedMeshesS9g;
 }
+
+// FUNCTION: 0x0094D280 GFxShapeWithStyles::`scalar deleting destructor'

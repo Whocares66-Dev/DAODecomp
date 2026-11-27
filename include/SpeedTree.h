@@ -21,6 +21,7 @@ void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance* instan
 
 extern Math::VectorUA4f s_lightProbeIrradiance[12];
 extern Math::VectorUA4f LightDirection;
+extern Math::VectorUA4f LightDiffuse;  // 0x00C31728 (EC::ChunkManager::LoadTrees copies the sun's colour into it)
 extern float LightAzimuth;
 extern float LightElevation;
 extern float s_lodFactorSquared;

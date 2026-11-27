@@ -502,7 +502,7 @@ GameModePartyPicker::StageEntry* GameModePartyPicker::PickEntryUnderCursor()
     query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
     Vector3::Normalized(reinterpret_cast<Vector3*>(&query.dir), reinterpret_cast<const Vector3*>(&query.vD));
     void* scene = static_cast<Graphics::ISceneInstance*>(stageScene)->GetPhysicsScene(0);
-    int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, reinterpret_cast<int>(scene));
+    int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, static_cast<Physics::IPhysicsScene*>(scene));
     if (n <= 0)
         return 0;
     qsort(hits, n, sizeof(World::RaycastHit), &World::CompareHitsByCameraDistance);
@@ -675,6 +675,30 @@ template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
     typedef bool (GameModePartyPicker::*Callback)(const SelectPartyMemberUnderCursorMessage&);
     *reinterpret_cast<Callback*>(&handlerFn)
         = reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
+}
+
+// FUNCTION: 0x00768AE0
+bool GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage(void* msg)
+{
+    if (showing || leaving)
+        return true;
+    if (g_clientExoApp->GetParty()->partyPickerGuiStatus.Get() != 2)
+        return true;
+    if (g_clientExoApp->guiSystem->MouseOverInterface())
+        return true;
+    StageEntry* entry = PickEntryUnderCursor();
+    if (entry == 0 || entry->isLeader)
+        return true;
+    switch (entry->state) {
+    case 1:
+        DeselectEntry(entry);
+        break;
+    case 2:
+        SelectEntry(entry);
+        break;
+    }
+    RedrawMouseOverTint(entry);
+    return true;
 }
 
 // FUNCTION: 0x00768C10

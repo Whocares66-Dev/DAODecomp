@@ -336,6 +336,21 @@ ECBase::ECString ECBase::ECString::Trim(const wchar_t* chars)
     return CheckedSubstring(first, count);
 }
 
+// FUNCTION: 0x004C3800
+ECBase::ECString ECBase::ECString::ToUpperAscii() const
+{
+    ECString result;
+    result.resize(size());
+    for (unsigned i = 0; i < size(); ++i) {
+        wchar_t c = (*this)[i];
+        if (c >= L'a' && c <= L'z') {
+            c -= 32;
+        }
+        result[i] = c;
+    }
+    return result;
+}
+
 // From src/Core/0x004C3CF0_ECBase_ECString_RemoveInvalidCharacters.cpp
 // FUNCTION: 0x004C3CF0
 bool ECBase::ECString::RemoveInvalidCharacters(bool lowercase, bool addAtDot, bool addPunctuation)

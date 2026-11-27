@@ -5,7 +5,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
 
-namespace Graphics { class IBaseObject; class IRenderableNode; class ISceneInstance; }
+namespace Graphics { class IBaseObject; class ICamera; class IRenderableNode; class ISceneInstance; }
 namespace GraphicsStructures { class ObjectNodeEmitter; class ObjectNodeMesh; }
 namespace Math { class AABB; }
 namespace Umbra { class Camera; class Cell; class Object; class OBBModel; class ReferenceCount; class SphereModel; }
@@ -47,7 +47,7 @@ public:
     Umbra::Cell* unk1C;                                             // +0x1C
     Umbra::Cell* unk20;                                             // +0x20
     Umbra::Camera* camera;                                          // +0x24
-    int unk28;                                                      // +0x28
+    Graphics::ICamera* unk28;  // +0x28 the view camera: EclipseUmbraCommander::command 0x0045C8E0 calls GetPosition, GetForward, GetUp
     Umbra::SphereModel* unk2C;                                      // +0x2C
     Math::Vector4f unk30;                                           // +0x30
     unsigned int unk40;                                             // +0x40

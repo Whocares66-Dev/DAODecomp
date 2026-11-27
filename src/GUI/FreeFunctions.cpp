@@ -14,6 +14,12 @@
 #include "CRules.h" // verified class header (tools/adopt.py)
 #include "GUI/GUISystem.h"
 #include "CClientExoApp.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "ECBase/ECDynArray.h"
+#include "GUI/HighlightInfo.h"
+#include "ECResMan/ResMan.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -21,6 +27,18 @@
 extern unsigned int g_crc32Table[256];
 
 extern CClientOptions* g_ClientOptions;
+
+extern GUI::ScaleformManager* g_scaleformManager;
+
+template<> void std::vector<GUI::HighlightInfo*>::_Tidy() throw();
+template<> ECBase::ECDynArray<GUI::HighlightInfo*>::ECDynArray(unsigned int);
+template<> ECBase::ECDynArray<GUI::HighlightInfo*>& ECBase::ECDynArray<GUI::HighlightInfo*>::operator=(const ECBase::ECDynArray<GUI::HighlightInfo*>&);
+
+namespace CharGen {
+extern wchar_t* s_rimNames[2];
+extern unsigned s_rimCount;
+void ReleaseRims();
+}
 
 // FUNCTION: 0x004CA960
 unsigned int Crc32(const unsigned char* data, unsigned int len)
@@ -236,6 +254,36 @@ void ReplaceDesignerTags(ECBase::ECString* param_1)
 // Candidate for 0x007C9C40 GetFullMapScene. Check: python tools/daocheck.py <this file>
 
 extern CClientExoApp* g_clientExoApp;
+
+namespace GUI {
+// FUNCTION: 0x0068CC60
+void InvokeConversationOnNPCLineFinished()
+{
+    GuiMovie* movie = g_scaleformManager->FindMovie("conversation");
+    if (movie != 0) {
+        GFxValue result;
+        movie->Invoke("Conversation.OnNPCLineFinished", &result, 0, 0);
+    }
+}
+
+}
+
+namespace GUI {
+// FUNCTION: 0x00726B80
+void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo*>* array)
+{
+    *array = ECBase::ECDynArray<HighlightInfo*>(0);
+}
+
+}
+
+// FUNCTION: 0x007B1880
+void CharGen::ReleaseRims()
+{
+    for (unsigned i = 0; i < s_rimCount; ++i) {
+        ECResMan::Manager()->ReleaseRim(static_cast<const ECBase::ECString&>(s_rimNames[i]));
+    }
+}
 
 // FUNCTION: 0x007C9C40
 void* GetFullMapScene(void)

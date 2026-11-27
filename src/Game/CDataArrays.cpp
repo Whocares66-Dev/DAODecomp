@@ -437,6 +437,44 @@ CDataArrays::~CDataArrays()
     }
 }
 
+// FUNCTION: 0x00A5B4A0
+CDataArrays::CDataArrays(const CDataArrays& other)
+{
+    integers = 0;
+    floats = 0;
+    flags = 0;
+    objects = 0;
+    strings = 0;
+    vectors = 0;
+    quaternions = 0;
+    if (other.integers != 0)
+        integers = new ECBase::ECDynArray<int>(*other.integers);
+    if (other.floats != 0) {
+        delete floats;
+        floats = new ECBase::ECDynArray<float>(*other.floats);
+    }
+    if (other.flags != 0) {
+        delete flags;
+        flags = new ECBase::ECDynArray<int>(*other.flags);
+    }
+    if (other.objects != 0) {
+        delete objects;
+        objects = new ECBase::ECDynArray<unsigned int>(*other.objects);
+    }
+    if (other.strings != 0) {
+        delete strings;
+        strings = new ECBase::ECDynArray<ECBase::ECString>(*other.strings);
+    }
+    if (other.vectors != 0) {
+        delete vectors;
+        vectors = new GraphicsStructures::Array<Math::Vector4f>(*other.vectors);
+    }
+    if (other.quaternions != 0) {
+        delete quaternions;
+        quaternions = new GraphicsStructures::Array<Math::PointUA4f>(*other.quaternions);
+    }
+}
+
 // FUNCTION: 0x00A5B710
 void CDataArrays::SetInteger(unsigned int index, int value)
 {

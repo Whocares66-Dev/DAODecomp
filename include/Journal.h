@@ -103,6 +103,7 @@ public:
     void RegisterHandler_SetActiveQuestMessage();  // 0x006F5D20
     void CompletePlotGroup(const ECBase::ECString& groupName, bool postEvent);  // 0x006F5DA0
     void AddPlotDestination(ECBase::ECString* tag, ECBase::ECString* plotGuid, bool refresh);  // 0x006F6130
+    void WriteToSave(Gff4::BlockRef* saveStruct);  // 0x006ED770
     void ReadFromSave(Gff4::BlockRef* save);  // 0x006F7290
     ECBase::ECString GetStoryPlotResRef();  // 0x0075BC10
 

@@ -1,4 +1,5 @@
 #include "GraphicsStructures/Array.h"
+#include "Math/PointUA4f.h"
 #include "Math/Vector4f.h"
 
 // FUNCTION: 0x00A59F60
@@ -6,6 +7,12 @@ template<> GraphicsStructures::Array<Math::Vector4f>::Array(const Array& other)
 {
     data = 0;
     *this = other;
+}
+
+// FUNCTION: 0x00A59F80
+template<> GraphicsStructures::Array<Math::PointUA4f>::~Array()
+{
+    delete[] data;
 }
 
 // FUNCTION: 0x00A5A0B0
@@ -23,3 +30,9 @@ template<> void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::
     dest->w = value.w;
 }
 
+// FUNCTION: 0x00A5A840
+template<> GraphicsStructures::Array<Math::PointUA4f>::Array(const Array& other)
+{
+    data = 0;
+    *this = other;
+}

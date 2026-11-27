@@ -79,6 +79,60 @@ int Fesl::FeslUnknown_00426A80::FUN_00426B10(FeslAriesAddress* __restrict addres
     return result;
 }
 
+// Updates the connection and dispatches received messages and timeout events.
+// FUNCTION: 0x00426B80
+int Fesl::FeslUnknown_00426A80::FUN_00426B80(unsigned now)
+{
+    if (!aries)
+        return -202;
+    DirtySDK::ProtoAriesUpdate(aries);
+
+    const char* payload;
+    // Initialize the wire fields before constructing the packet in place.
+    unsigned storage[sizeof(FeslAriesPacket) / sizeof(unsigned)];
+    storage[0] = 0;
+    storage[1] = 0;
+    storage[2] = 0;
+    storage[3] = 0;
+    reinterpret_cast<unsigned char*>(storage)[offsetof(FeslAriesPacket, unk10)] = 0;
+    FeslAriesPacket* packet = new (storage) FeslAriesPacket;
+    int size = DirtySDK::ProtoAriesPeek(aries, &packet->type, &packet->subtype, &payload);
+    if (size >= 0) {
+        connectTime = 0;
+        if (packet->type == 0xffffffff) {
+            if (packet->subtype == 0xffffffff) {
+                if (!connected) {
+                    connected = true;
+                    listener->OnConnected();
+                }
+            } else if (packet->subtype == 0xfefefefe && connected) {
+                listener->OnClosed();
+                connected = false;
+            }
+        } else if (connected) {
+            packet->payload = payload;
+            packet->size = size;
+            listener->OnPacket(packet);
+        }
+        DirtySDK::ProtoAriesRecv(aries, &packet->type, &packet->subtype, 0, 0);
+        lastReceiveTime = now;
+    }
+    if (connectTime && now - connectTime > 16000) {
+        listener->OnError(-201);
+        FUN_00426A80();
+    }
+    if (connected && timeoutEnabled && timeout > 0 && now - lastReceiveTime > timeout) {
+        listener->OnError(-206);
+        FUN_00426A80();
+    }
+    if (disconnectPending) {
+        disconnectPending = false;
+        listener->OnError(-206);
+        FUN_00426A80();
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00426D60
 Fesl::FeslUnknown_00426A80* FUN_00426D60(int size)
 {

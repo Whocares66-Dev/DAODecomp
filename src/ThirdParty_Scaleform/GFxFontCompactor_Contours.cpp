@@ -1,6 +1,56 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxFontCompactor.h"
 
+// FUNCTION: 0x009D76C0
+bool GFxFontCompactor::contoursEqual(UInt pos, const GFxFontCompactor* other, UInt otherPos) const
+{
+    struct
+    {
+        UInt otherCount;
+        UInt count;
+    } edges;
+    UByte left[12];
+    UByte right[12];
+    const GFxPathDataDecoder<ContainerType>* decoders[2];
+    decoders[0] = &Decoder;
+    UInt next = decoders[0]->ReadUInt30(pos, &edges.count) + pos;
+    decoders[1] = &other->Decoder;
+    UInt otherNext = decoders[1]->ReadUInt30(otherPos, &edges.otherCount) + otherPos;
+    if (edges.count != edges.otherCount)
+        return false;
+
+    edges.count >>= 1;
+    while (edges.count--)
+    {
+        UInt length = decoders[0]->ReadRawEdge(next, left);
+        edges.otherCount = decoders[1]->ReadRawEdge(otherNext, right);
+        if (length != edges.otherCount || memcmp(left, right, length) != 0)
+            return false;
+        next += length;
+        otherNext += edges.otherCount;
+    }
+    return true;
+}
+
+// FUNCTION: 0x009D7830
+UPInt GFxFontCompactor::computeContourHash(UInt pos) const
+{
+    UInt count;
+    UByte bytes[12];
+    UPInt hash = 0;
+    pos += Decoder.ReadUInt30(pos, &count);
+    count >>= 1;
+    while (count != 0)
+    {
+        --count;
+        UInt size = Decoder.ReadRawEdge(pos, bytes);
+        pos += size;
+        for (UInt i = 0; i < size; ++i)
+            hash = bytes[i] ^ (hash * 33);
+    }
+    return hash;
+}
+
 // Normalizes the most recently added glyph contour in GFxFontCompactor.
 // FUNCTION: 0x009D9AC0
 void GFxFontCompactor::normalizeLastContour()

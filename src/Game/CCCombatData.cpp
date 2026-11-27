@@ -1,3 +1,4 @@
+#include "WeaponSetRecord.h"
 #include "CCCombatData.h"
 
 #include "CClientExoApp.h"
@@ -55,6 +56,49 @@ unsigned char CCCombatData::WeaponsDrawn()
         return 0;
     }
     return result;
+}
+
+extern ECBase::ECString DAT_00C38C08;
+extern ECBase::ECString DAT_00C38C24;
+extern ECBase::ECString DAT_00C38CBC;
+extern ECBase::ECString DAT_00C38CD8;
+
+// FUNCTION: 0x007C3500
+void __stdcall CCCombatData::ChooseWeaponSetRecord(void* outRecord, void* equipment)
+{
+    WeaponSetRecord* r = static_cast<WeaponSetRecord*>(outRecord);
+    r->styleId = s_weaponSetNone;
+    r->nameA = DAT_00C38C08;
+    r->nameB = DAT_00C38C24;
+    typedef SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup> EquipmentAttribute;
+    EquipmentAttribute* attribute = static_cast<EquipmentAttribute*>(equipment);
+    Equipment* a = attribute->Get();
+    CCItem* item = a->slots.ItemIn(0);
+    if (item != 0) {
+        if (item->GetBaseItemType() == 2) {
+            if (item->IsTwoHanded()) {
+                r->styleId = s_weaponSetTW;
+                r->nameA = DAT_00C38CBC;
+                r->nameB = DAT_00C38CD8;
+                return;
+            }
+            a = attribute->Get();
+            item = a->slots.ItemIn(1);
+            if (item != 0) {
+                int t = item->GetBaseItemType();
+                if (t == 3) {
+                    ((StringPairEntry*)outRecord)->operator=(s_weaponSetWS);
+                    return;
+                }
+                if (t == 2) {
+                    ((StringPairEntry*)outRecord)->operator=(s_weaponSetDW);
+                    return;
+                }
+                return;
+            }
+            ((StringPairEntry*)outRecord)->operator=(s_weaponSetOW);
+        }
+    }
 }
 
 // FUNCTION: 0x007C3600

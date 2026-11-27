@@ -3461,7 +3461,7 @@ void CCArea::ObjectsNearCreature(CGameObject* creature, float radius, bool filte
 
     int room = RoomAt((float*)((char*)creature + 0x120));
     if (room != 0) {
-        Hdr* q = (Hdr*)(SpatialQuerySphere(room + 0x278, (QuerySphere*)((Math::Sphere*)wrapper.storage)));
+        Hdr* q = (Hdr*)(SpatialQuerySphere(room + 0x278, (Math::Sphere*)wrapper.storage));
         unsigned int count = q->size();
         Entry* base = q->data();
         for (unsigned int i = 0; i < count; ++i) {

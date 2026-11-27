@@ -55,6 +55,17 @@ ThreatEntry* ThreatTable::GetEntry(unsigned int index)
     return GetThreatEntryInline(entries, index);
 }
 
+// FUNCTION: 0x00740CC0
+unsigned int ThreatTable::ForScript_GetThreatEnemy(unsigned int index)
+{
+    unsigned int result = 0xffffffff;
+    if (index < entries.size()) {
+        const volatile ThreatEntry* entry = &entries[index];
+        result = entry->id;
+    }
+    return result;
+}
+
 // FUNCTION: 0x00740D10
 float ThreatTable::ForScript_GetThreatValueByIndex(unsigned int index)
 {
