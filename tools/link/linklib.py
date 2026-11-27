@@ -30,9 +30,10 @@ CRT_LIB = Path(os.environ.get('DAO_CRT_ROOT', r'C:\toolchains\msvc8-kb971090')) 
 DXSDK_LIB = Path(os.environ.get('DAO_DXSDK_ROOT', r'C:\toolchains\dxsdk-nov2007\x')) / 'Lib' / 'x86'
 PHYSX_LIB = daocheck.PHYSX / 'SDKs' / 'lib' / 'Win32'
 # the third-party libraries the game links, built by tools/third_party/ into the ignored third_party/built/
+# Note: nxustream2-2.8.1-O2Ob1.lib already embeds TinyXML 2.4.3 inside namespace NXU (357 NXU::TiXml* symbols),
+# while tinyxml-2.5.3-nostl-O2Ob1.lib provides the global-namespace TiXml* symbols.
 THIRD_PARTY_LIBS = ('nxustream2-2.8.1-O2Ob1.lib', 'expat-1.95.7-wchar-dtd-ns-O2Ob1.lib', 'libjpeg-6b-jmemnobs.lib',
-                    'ezlcd-g15ping-O2Ob1.lib', 'zlib-1.2.3.lib', 'tinyxml-2.4.3-nostl-O2Ob1.lib',
-                    'tinyxml-2.5.3-nostl-O2Ob1.lib')
+                    'ezlcd-g15ping-O2Ob1.lib', 'zlib-1.2.3.lib', 'tinyxml-2.5.3-nostl-O2Ob1.lib')
 SYSLIBS = ('kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib', 'ole32.lib', 'oleaut32.lib',
            'winmm.lib', 'ws2_32.lib', 'wsock32.lib', 'version.lib', 'dbghelp.lib', 'd3d9.lib', 'dinput8.lib',
            'dxguid.lib', 'shlwapi.lib', 'winhttp.lib', 'wininet.lib', 'setupapi.lib', 'imm32.lib', 'comctl32.lib',
@@ -277,7 +278,7 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
     strptr = symptr + nsym * 18
     size, = struct.unpack_from('<I', data, strptr)
     strtab = bytearray(data[strptr:strptr + size])
-    defined_dao, referenced_dao, zeroed = set(), set(), set()
+    defined_dao, referenced_dao, zeroed, renamed_defs = set(), set(), set(), {}
     i = 0
     while i < nsym:
         off = symptr + i * 18
@@ -307,9 +308,10 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
             if sec > 0 and name in annotated:
                 new = dao(annotated[name])
                 defined_dao.add(new)
+                renamed_defs[name] = new
                 stats['definitions renamed'] += 1
             elif sec == 0 and value == 0:
-                a = binds.get(name)
+                a = annotated.get(name) or binds.get(name)
                 if name.startswith('__imp_') or name in libsyms:
                     stats['references left to a library or import'] += 1
                 elif a:
@@ -318,6 +320,10 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
                     stats['references renamed'] += 1
                 else:
                     stats['references unbound (name kept)'] += 1
+        elif storage == 3 and sec > 0 and typ == 0x20 and name in annotated:
+            new = dao(annotated[name])
+            defined_dao.add(new)
+            stats['static definitions renamed'] += 1
         if new:
             pos = len(strtab)
             strtab += new.encode('latin-1') + b'\0'
@@ -350,7 +356,33 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
                 stats['externals left unreferenced by dropped copies'] += 1
             i += 1 + aux
     struct.pack_into('<I', strtab, 0, len(strtab))
-    dst_path.write_bytes(bytes(data[:strptr]) + bytes(strtab))
+    tail = bytearray()
+    if renamed_defs:
+        # Rewrite /EXPORT:<name> directives in .drectve to /EXPORT:<name>=<__dao_addr> so exported definitions
+        # keep their original export name while resolving to the renamed symbol.
+        base_end = strptr + len(strtab)
+        for k in range(nsec):
+            hdr = 20 + opt + k * 40
+            if data[hdr:hdr + 8].rstrip(b'\0') == b'.drectve':
+                sz, ptr = struct.unpack_from('<II', data, hdr + 16)
+                if sz and ptr:
+                    text = data[ptr:ptr + sz].decode('latin-1')
+                    def _sub_export(m):
+                        q, sym = m.group(1), m.group(2)
+                        target = renamed_defs.get(sym)
+                        if not target:
+                            return m.group(0)
+                        stats['export directives rewritten'] += 1
+                        # On x86, link.exe prepends '_' to non-C++ /EXPORT internal names, so
+                        # `_dao_<ADDR>` resolves to our COFF symbol `__dao_<ADDR>`.
+                        internal = target[1:] if target.startswith('_') else target
+                        return '/EXPORT:%s%s=%s%s' % (q, sym, internal, q)
+                    new_text = re.sub(r'/EXPORT:("?)([^\s"=,]+)\1(?![=,])', _sub_export, text)
+                    if new_text != text:
+                        encoded = new_text.encode('latin-1')
+                        struct.pack_into('<II', data, hdr + 16, len(encoded), base_end + len(tail))
+                        tail += encoded
+    dst_path.write_bytes(bytes(data[:strptr]) + bytes(strtab) + bytes(tail))
     return defined_dao, referenced_dao
 
 
@@ -421,15 +453,19 @@ def _norm(insns, start, size):
     return out
 
 
-def _tables(code, start, size):
-    """Switch tables inside a function hold absolute addresses of its own code: each 4-aligned dword pointing into the
-    function becomes its offset from the start, on both sides, so a table compares by where it jumps."""
-    b = bytearray(code)
-    for k in range((-start) % 4, len(b) - 3, 4):
-        v, = struct.unpack_from('<I', b, k)
-        if start <= v < start + size:
-            struct.pack_into('<I', b, k, v - start)
-    return bytes(b)
+def _tables_pair(exe_code, exe_start, our_code, our_start, size):
+    """Switch tables inside a function hold absolute addresses of its own code: normalize a 4-aligned dword
+    only when BOTH the exe's dword and ours point into their respective function ranges, so an immediate
+    operand whose bytes happen to fall in one image's range is never corrupted."""
+    eb, ob = bytearray(exe_code), bytearray(our_code)
+    n = min(len(eb), len(ob))
+    for k in range((-exe_start) % 4, n - 3, 4):
+        ev, = struct.unpack_from('<I', eb, k)
+        ov, = struct.unpack_from('<I', ob, k)
+        if exe_start <= ev < exe_start + size and our_start <= ov < our_start + size:
+            struct.pack_into('<I', eb, k, ev - exe_start)
+            struct.pack_into('<I', ob, k, ov - our_start)
+    return bytes(eb), bytes(ob)
 
 
 class Comparer:
@@ -473,8 +509,11 @@ class Comparer:
         if len(set(hits)) > 1:
             return 'duplicate', '%d definitions' % len(set(hits))
         a = hits[0]
-        orig = [i for i in self.md.disasm(_tables(self._read(self.exe, address, size), address, size), address)]
-        mine = list(self.md.disasm(_tables(self._read(self.ours, a, size), a, size), a))
+        exe_raw = self._read(self.exe, address, size)
+        our_raw = self._read(self.ours, a, size)
+        exe_norm, our_norm = _tables_pair(exe_raw, address, our_raw, a, size)
+        orig = list(self.md.disasm(exe_norm, address))
+        mine = list(self.md.disasm(our_norm, a))
         no, nm = _norm(orig, address, size), _norm(mine, a, size)
         if no != nm:
             k = next((j for j, (x, y) in enumerate(zip(no, nm)) if x != y), min(len(no), len(nm)))

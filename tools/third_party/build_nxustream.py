@@ -32,7 +32,9 @@ def func_count(lib):
     return '%d (%d unique)' % (n, len(names))
 
 def build(variant, opt):
-    files = sorted(os.path.basename(f) for f in glob.glob(SRC + r'\*.cpp'))
+    # NXU_hull.cpp is already decompiled in src/ThirdParty_PhysX/ (PhysX_block_008D8000* + 0x008DA370);
+    # excluding it from the prebuilt lib avoids 66 LNK4006 duplicate symbol warnings.
+    files = sorted(os.path.basename(f) for f in glob.glob(SRC + r'\*.cpp') if os.path.basename(f) != 'NXU_hull.cpp')
     wd = os.path.join(TP, 'build', 'nxustream2' + ('' if variant == 'O2Ob1' else '-' + variant))
     if os.path.exists(wd): shutil.rmtree(wd)
     os.makedirs(wd)
