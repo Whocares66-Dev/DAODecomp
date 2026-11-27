@@ -17,6 +17,13 @@ extern GASString (GASEnvironment::*const MakeConstActionString)(const char*) con
 // FUNCTION: 0x0091FA50 GASEnvironment::CreateString
 extern GASString (GASEnvironment::*const MakeActionString)(const GFxString&) const = &GASEnvironment::CreateString;
 
+// FUNCTION: 0x00930C90
+void GASEnvironment::SetTargetOnConstruct(GFxASCharacter* target)
+{
+    SetTarget(target);
+    StringContext.pContext = target->GetGC();
+}
+
 // FUNCTION: 0x00930CC0
 GFxLog* GASEnvironment::GetLog() const
 {

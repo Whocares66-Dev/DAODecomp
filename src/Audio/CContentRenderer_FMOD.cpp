@@ -262,6 +262,19 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECStrin
     return false;
 }
 
+// FUNCTION: 0x005C17A0
+bool EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText(void* out)
+{
+    for (unsigned i = 1; i < g_reverbChannelGroups.InlineSize(); ++i) {
+        ECBase::ECString sys;
+        ReverbChannelGroup** p = i < g_reverbChannelGroups.InlineSize()
+            ? &g_reverbChannelGroups.RawFirst()[i] : &g_nullReverbChannelGroup;
+        ECBase::ECString::Format((void*)&sys, L"<%s>SYS, ", (*p)->GetName().c_str());
+        ((ECBase::ECString*)out)->append(sys);
+    }
+    return true;
+}
+
 // FUNCTION: 0x005C19A0
 void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
 {
@@ -334,6 +347,52 @@ void EclipsePrivate::CContentRenderer_FMOD::GetCategoryDebugText(void* output)
         g_audioCategoryTable.Next(iter);
     }
 }
+
+#pragma inline_depth(0)
+// FUNCTION: 0x005C35F0
+bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(void* nameWString, float unused, float time)
+{
+    const ECBase::ECString& name = *(const ECBase::ECString*)nameWString;
+    if (g_reverbChannelGroups.InlineSize() >= 2) {
+        ReverbChannelGroup* primary = ReverbGroupAt(1);
+        ECBase::ECString previous = primary->GetName();
+        if (SetReverbChannelGroupPreset(1, name, unused, time)) {
+            unsigned channel = 2;
+            for (int i = 1; i < 3; ++i, ++channel) {
+                ReverbChannelGroup* group = ReverbGroupAt(channel);
+                ECBase::ECString current = group->GetName();
+                if (((ECBase::ECString&)current) == name) {
+                    int j = 0;
+                    ECBase::ECString* preset = names;
+                    bool found = false;
+                    for (; j < 3; ++j, ++preset) {
+                        if (*preset == (const ECBase::ECString&)previous) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        preset = names;
+                        int nextChannel = 2;
+                        for (int j = 0; j < 3; ++j, ++preset) {
+                            if (!(*preset == name)) {
+                                SetReverbChannelGroupPreset(nextChannel, *preset, unused, time);
+                                ++nextChannel;
+                                if (nextChannel > 3) break;
+                            }
+                        }
+                    } else {
+                        SetReverbChannelGroupPreset(i + 1, (const ECBase::ECString&)previous, 0.0f, -1.0f);
+                    }
+                    return true;
+                }
+            }
+            return true;
+        }
+    }
+    return false;
+}
+#pragma inline_depth()
 
 // FUNCTION: 0x005C37F0
 void EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets(void* namesArg)

@@ -704,6 +704,52 @@ void CProjectile::SetWeaponTrailsActive(bool active)
     }
 }
 
+// FUNCTION: 0x007E80E0
+void CProjectile::Launch()
+{
+    g_rules->GetFloat(4, projectileRow, 0x90fc93bb, &mass);
+    g_rules->GetFloat(4, projectileRow, 0x883650aa, &initialSpeed);
+    GraphicsStructures::ObjectNode* holdNode;
+    Graphics::IBaseObject* model;
+    if (g_clientExoApp->GetObjectById(casterId) != 0
+        && (holdNode = GetCasterHoldNode(), (model = animBase->modelLods->currentModel) != 0)) {
+        // the scratch vectors are 16-aligned temporaries (the frame packs them with the velocity's and the launch rotation's)
+        Math::Vector4f place = model->GetPlace();
+        Quaternion rotation = model->GetOrientation();
+        model->DetachFromNode(holdNode);
+        SetPosition(static_cast<Math::Vector4f*>(((Vector3*)&Math::Vector4f())->FromHomogeneous(&place)), false);
+        SetModelRotation(&rotation);
+    } else {
+        SetPosition(GetSourcePosition(&Math::Vector4f()), false);
+        SetModelRotation(&GetLaunchRotation());
+        animBase->SetPosition((Vector3*)&position);
+    }
+    if (GetAttackRecord()->result == 3) {
+        ScatterMissAim();
+    }
+    animBase->SetOpacity(1.0f, false);
+    Graphics::IBaseObject* model2 = animBase->modelLods->currentModel;
+    if (model2 != 0) {
+        model2->SetFlagBits(1);
+    }
+    SetWeaponTrailsActive(true);
+    Play(0x1f5, 1.0f, -1.0f, 1);
+    float speed = initialSpeed;
+    Vector3* d = GetModelRotation(&Quaternion())->GetYAxis((Vector3*)&Math::Vector4f());
+    velocity.v = Math::Vector4f(speed * d->x, d->y * speed, speed * d->z).v;
+    std::wstring sound;
+    if (g_rules->GetString(4, projectileRow, 0xe9d96d07, &sound) && sound.size() != 0) {
+        if (flyingSound == 0) {
+            flyingSound = new SoundEventInstance();
+        }
+        flyingSound->Stop(false);
+        flyingSound->Set3DPosition(&position);
+        flyingSound->Resolve(sound, false, false, 0);
+        flyingSound->Start(0, false);
+    }
+    launched = true;
+}
+
 // From src/Game/0x007E8410_CProjectile_CProjectile.cpp
 // FUNCTION: 0x007E8410
 CProjectile::CProjectile()

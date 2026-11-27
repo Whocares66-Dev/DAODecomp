@@ -109,16 +109,6 @@ template<class T> __forceinline int Forward(T* p, int a, int b, int c)
 
 // Forwards three arguments to the interface at offset 0xd4 when present.
 
-// From src/ThirdParty_Fesl/0x0041CC50_FUN_0041CC50.cpp
-// FUNCTION: 0x0041CC50
-Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041D080_FUN_0041D080.cpp
 // FUNCTION: 0x0041D080
 int __fastcall FUN_0041D080(void* self, void*, FeslBufferOwner* in) {

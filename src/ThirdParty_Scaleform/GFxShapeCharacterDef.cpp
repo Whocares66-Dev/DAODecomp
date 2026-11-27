@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxShapeCharacterDef.h"
+#include "gfx/GFxCharacter.h"
 
 // Returns MakeTypeCode(RT_ShapeDef) == 0x8500 for GFxShapeCharacterDef / GFxConstShapeCharacterDef slot 2.
 // FUNCTION: 0x009106F0
@@ -33,4 +34,16 @@ GRectF GFxShapeCharacterDef::GetRectBoundsLocal() const
     GRectF bounds;
     shape.vf01_00948970(&bounds);
     return bounds;
+}
+
+// FUNCTION: 0x00948CF0
+bool GFxShapeCharacterDef::vf14_00948CF0(const GFxShapeCharacterDef* other) const
+{
+    return shape.FUN_00947F50(*const_cast<GFxShapeCharacterDef*>(other)->vf15_00818630());
+}
+
+// FUNCTION: 0x0095B9C0
+GFxCharacter* GFxShapeCharacterDef::CreateCharacterInstance(GFxASCharacter* parent, GFxResourceId id, GFxMovieDefImpl*)
+{
+    return new GFxGenericCharacter(this, parent, id);
 }

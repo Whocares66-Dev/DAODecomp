@@ -103,14 +103,6 @@ struct Unknown {
     unsigned long long FUN_00425560();
 };
 
-// From src/ThirdParty_Fesl/0x004242D0_FUN_004242D0.cpp
-// FUNCTION: 0x004242D0
-void Holder::FUN_004242D0()
-{
-    void* mem = FeslAlloc(12);
-    FUN_0041F530(mem ? new (mem) FeslObj : 0);
-}
-
 // From src/ThirdParty_Fesl/0x004250D0_FUN_004250D0.cpp
 // FUNCTION: 0x004250D0
 void Owner::FUN_004250D0() {

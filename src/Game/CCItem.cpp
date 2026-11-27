@@ -1433,6 +1433,91 @@ void __cdecl CCItem::SaveSchema(Gff4::Template* schema, void* arg2)
 
 // 0x007572D0 CCItem::ReadFields left standalone: address library misnames 0x00756510 as std::vector::ReserveIfLarger.
 
+// FUNCTION: 0x007572D0
+int CCItem::ReadFields(CResGFF* gff, unsigned int* gffStruct, unsigned int flags)
+{
+    int success;
+    ECBase::ECString initialName(L"<CCItem>");
+    nameAttribute.GetValueAddress()->SetText(initialName);
+    nameAttribute.NotifyObservers();
+    CCObject::ReadFields(gff, gffStruct, flags);
+    SetBaseItem(gff->ReadFieldINT(gffStruct, "BaseItem", &success, GetBaseItem()));
+    ForScript_SetLocName(gff->ReadFieldCExoLocString(gffStruct, "LocalizedName", &success, *nameAttribute.GetValueAddress()));
+    SetDescription(gff->ReadFieldCExoLocString(gffStruct, "Description", &success, *description.GetValueAddress()));
+    SetInvSubgroup(gff->ReadFieldINT(gffStruct, "InvSubgroup", &success, GetInvSubgroup()));
+    C2DASource* table = g_rules->gdaStore->FindTable(6);
+    if (!table || table->FindRow(GetBaseItem()) == -1) {
+        return 0;
+    } else {
+        unsigned int entry;
+        ECBase::ECString tag;
+        ECBase::ECString::Format(&tag, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
+        vf70(tag.c_str());
+        int defaultStackSize = stackSize.Get();
+        SetStackSize(gff->ReadFieldINT(gffStruct, "StackSize", &success, defaultStackSize));
+        SetVariation(gff->ReadFieldBYTE(gffStruct, "ModelVariation", &success, GetVariation()));
+        SetMaterialType(gff->ReadFieldINT(gffStruct, "Material", &success, materialType.Get()));
+        int progression = gff->ReadFieldINT(gffStruct, "MaterialProgress", &success, materialProgression.Get());
+        materialProgression.Set(progression);
+        heraldry = gff->ReadFieldBYTE(gffStruct, "Heraldry", &success, GetHeraldry());
+        tintOverride = gff->ReadFieldINT(gffStruct, "TintOverride", &success, GetTintOverride());
+        int ability = gff->ReadFieldINT(gffStruct, "AbilityID", &success, abilityId.Get());
+        if (ability < 0) {
+            ability = 200000;
+        }
+        SetAbilityId(ability);
+        int recipe = gff->ReadFieldINT(gffStruct, "CraftingRecipeID", &success, recipeId.Get());
+        recipeId.Set(recipe);
+        int onHit = gff->ReadFieldINT(gffStruct, "OnHitEffectID", &success, 200000);
+        int onHitPower = gff->ReadFieldINT(gffStruct, "OnHitPower", &success, 0);
+        unsigned int hasOnHit = onHit != 200000 && onHitPower > 0;
+        char list[20];
+        if (gff->GetList(list, gffStruct, "PropertiesList")) {
+            PropertyArray* ids = properties.GetValueAddress();
+            ids->Clear(false);
+            properties.NotifyObservers();
+            PropertyArray* powers = propertyPowers.GetValueAddress();
+            powers->Clear(false);
+            propertyPowers.NotifyObservers();
+            propertyEffectIds.Clear(false);
+            propertyVfxIds.Clear(false);
+            unsigned int count = gff->GetListCount(list) + hasOnHit;
+            static_cast<PropertyArrayReserve*>(ids)->FUN_00756510(count);
+            static_cast<PropertyArrayReserve*>(powers)->FUN_00756510(count);
+            propertyEffectIds.ReserveIfAboveSize(count);
+            propertyVfxIds.ReserveIfAboveSize(count);
+            for (unsigned int i = 0; i < count; ++i) {
+                if (gff->GetListElement(&entry, list, i)) {
+                    int id = gff->ReadFieldINT(&entry, "PropertyID", &success, -1);
+                    int power = gff->ReadFieldINT(&entry, "PropertyPower", &success, -1);
+                    if (id != -1 && power != -1) {
+                        AddProperty(id, power, -1, -1);
+                    }
+                }
+            }
+            if (hasOnHit > 0) {
+                AddProperty(onHit, onHitPower, -1, -1);
+            }
+        }
+        ECBase::ECString iconText = gff->ReadFieldCExoString(gffStruct, "Icon", &success, L"");
+        if (iconText.size()) {
+            iconText = iconText.Left(iconText.rfind(L'.'));
+            iconName = iconText;
+        }
+        SetDroppable(gff->ReadFieldBYTE(gffStruct, "Droppable", &success, 0) != 0);
+        stealable = gff->ReadFieldBYTE(gffStruct, "Stealable", &success, 0) != 0;
+        SetDamaged(gff->ReadFieldBYTE(gffStruct, "Damaged", &success, 0));
+        baseCost = gff->ReadFieldINT(gffStruct, "Cost", &success, cost.Get());
+        SetUnique(gff->ReadFieldBYTE(gffStruct, "Unique", &success, 0));
+        bodyTintMaskOverride = gff->ReadFieldINT(gffStruct, "BodyTintMask", &success, bodyTintMaskOverride);
+        bodyTintOverride = gff->ReadFieldINT(gffStruct, "BodyTint", &success, bodyTintOverride);
+        RegisterDataTree();
+        RecalculateCost();
+        vf64();
+        return 1;
+    }
+}
+
 // FUNCTION: 0x007579F0
 void CCItem::RemovePropertyVfx(CCItem* item)
 {

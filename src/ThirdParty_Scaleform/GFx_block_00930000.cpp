@@ -184,13 +184,6 @@ void __fastcall FUN_00930BF0(void* param_1)
     FUN_0097F310(param_1);
 }
 
-// From src/ThirdParty_Scaleform/0x00930C00_FUN_00930C00.cpp
-// FUNCTION: 0x00930C00
-Holder::Holder(Target* p, int v) : target(p), saved(p->field)
-{
-    p->field = v;
-}
-
 // From src/ThirdParty_Scaleform/0x00930C30_FUN_00930C30.cpp
 // FUNCTION: 0x00930C30
 EnumerateOpVisitor::EnumerateOpVisitor(void* a, void* b) : first(a), second(b) {}

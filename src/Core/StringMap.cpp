@@ -1,6 +1,7 @@
 #include "StringMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Morph.h"
 #include "Math/VectorUA4f.h"
 #include "VC8StringOperations.h"
@@ -8,6 +9,20 @@
 typedef StringMap<unsigned int, ECBase::ECString> UIntStringMap;
 typedef ECBase::ECDynArray<Math::VectorUA4f> MorphParameterArray;
 typedef StringMap<MorphParameterArray, ECBase::ECString> MorphParameterMap;
+
+typedef Core::ListQueue<ECResMan::ResourceSource*> ResourceSourceQueue;
+typedef StringMap<ResourceSourceQueue*, ECBase::ECString> ResourceSourceMap;
+
+// The two constructor families call separate out-of-line VC8 hash table constructors.
+typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int,
+    UIntStringMap::Map::key_compare, UIntStringMap::Map::allocator_type, false> UIntStringMapTraits;
+typedef stdext::_Hmap_traits<ECBase::ECString, ResourceSourceQueue*,
+    ResourceSourceMap::Map::key_compare, ResourceSourceMap::Map::allocator_type, false> ResourceSourceMapTraits;
+
+template __declspec(noinline) stdext::_Hash<UIntStringMapTraits>::_Hash(
+    const UIntStringMap::Map::key_compare&, const UIntStringMap::Map::allocator_type&);
+template __declspec(noinline) stdext::_Hash<ResourceSourceMapTraits>::_Hash(
+    const ResourceSourceMap::Map::key_compare&, const ResourceSourceMap::Map::allocator_type&);
 
 template<> UIntStringMap::Cursor UIntStringMap::Map::_Mybase::insert(const UIntStringMap::Map::value_type&);
 template<> MorphParameterMap::Cursor MorphParameterMap::Map::_Mybase::insert(const MorphParameterMap::Map::value_type&);
@@ -36,9 +51,21 @@ bool MorphParameterMap::Insert(const ECBase::ECString& key, const MorphParameter
     return map.insert(Map::value_type(key, value)).second;
 }
 
+// FUNCTION: 0x005CB3F0
+template<> ResourceSourceMap::StringMap(ResourceSourceQueue* value)
+    : defaultValue(value)
+{
+}
+
 // FUNCTION: 0x005CB460
 template<>
 bool UIntStringMap::Insert(const ECBase::ECString& key, const unsigned int& value)
 {
     return map.insert(Map::value_type(key, value)).second;
+}
+
+// FUNCTION: 0x0084A7D0
+template<> UIntStringMap::StringMap(unsigned int value)
+    : defaultValue(value)
+{
 }

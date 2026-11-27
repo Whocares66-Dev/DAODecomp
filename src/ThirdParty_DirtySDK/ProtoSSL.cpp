@@ -408,6 +408,57 @@ ProtoSSLRef* ProtoSSLAccept(ProtoSSLRef* listener, int secure, void* address, in
     return result;
 }
 
+// FUNCTION: 0x0044DC80
+unsigned int __cdecl ProtoSSLConnect(ProtoSSLRef* ref, int secure, const char* host, unsigned int address, int port) {
+    unsigned int result = ProtoSSLReset(ref, secure);
+    if (result != 0) {
+        return result;
+    }
+    ref->sock = SocketOpen(2, 1, 0);
+    if (ref->sock == 0) {
+        return -9;
+    }
+    *(unsigned short*)(ref->addr) = 2;
+    *(unsigned short*)(ref->addr + 2) = 0;
+    *(int*)(ref->addr + 4) = 0;
+    *(int*)(ref->addr + 8) = 0;
+    *(int*)(ref->addr + 12) = 0;
+
+    if (host == 0) {
+        host = "";
+    }
+    unsigned int i;
+    for (i = 0; host[i] != '\0' && host[i] != ':' && i < sizeof(ref->hostName) - 1; ++i) {
+        ref->hostName[i] = host[i];
+    }
+    ref->hostName[i] = '\0';
+
+    SocketParseDottedQuad(ref->addr, ref->hostName);
+    if (((((((unsigned int)ref->addr[4] << 8) | ref->addr[5]) << 8) | ref->addr[6]) << 8 | ref->addr[7]) == 0) {
+        ref->addr[7] = (unsigned char)address;
+        address >>= 8;
+        ref->addr[6] = (unsigned char)address;
+        address >>= 8;
+        ref->addr[5] = (unsigned char)address;
+        address >>= 8;
+        ref->addr[4] = (unsigned char)address;
+    }
+    if (host[i] == ':') {
+        ref->addr[2] = (unsigned char)(atoi(host + i + 1) >> 8);
+        ref->addr[3] = (unsigned char)(atoi(host + i + 1));
+    } else {
+        ref->addr[2] = (unsigned char)(port >> 8);
+        ref->addr[3] = (unsigned char)(port);
+    }
+    if (((((((unsigned int)ref->addr[4] << 8) | ref->addr[5]) << 8) | ref->addr[6]) << 8 | ref->addr[7]) == 0) {
+        ref->lookup = SocketLookup(ref->hostName, 30000);
+        ref->state = 1;
+    } else {
+        ref->state = 2;
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0044DE00
 int ProtoSSLDisconnect(ProtoSSLRef* ref) {
     ProtoSSLReset(ref, ref->session != 0);

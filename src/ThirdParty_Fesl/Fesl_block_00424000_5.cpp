@@ -159,13 +159,6 @@ struct FeslTxnObj {
 
 // Starts a transaction object with the "knhc" tag and TXN name.
 
-// From src/ThirdParty_Fesl/0x004243B0_FUN_004243B0.cpp
-// FUNCTION: 0x004243B0
-void FeslContext::FUN_004243B0() {
-    void* mem = FeslAlloc(12);
-    FUN_0041F4A0(mem ? new (mem) FeslObj : 0);
-}
-
 // From src/ThirdParty_Fesl/0x00425E50_FUN_00425E50.cpp
 // FUNCTION: 0x00425E50
 float FeslFields::FUN_00425E50(const char* key, float fallback) {
@@ -177,70 +170,4 @@ float FeslFields::FUN_00425E50(const char* key, float fallback) {
     if (value) return (float)atof(value);
     volatile float result = fallback;
     return result;
-}
-
-// From src/ThirdParty_Fesl/0x00425F90_FUN_00425F90.cpp
-// FUNCTION: 0x00425F90
-void __stdcall FUN_00425F90(FeslConfig* cfg, const char** values, unsigned int count, const char* name)
-{
-    int key[16];
-    int idx[16];
-    sprintf((char*)key, "%s.[]", name);
-    cfg->FUN_00424580((char*)key, count);
-    for (unsigned int i = 0; i < count; i++) {
-        sprintf((char*)idx, "%s.%d", name, i);
-        cfg->FUN_00424690((char*)idx, values[i]);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00426020_FUN_00426020.cpp
-// FUNCTION: 0x00426020
-void TransactionOwner::FUN_00426020(Request* request, int a, unsigned b, int chunkSize) {
-    char* value = DAT_00BF161C;
-    request->FUN_0041FE20();
-    request->unk18 = 0x61636869;
-    request->FUN_00424690(DAT_00AE31D8, value);
-    FUN_00425F90(request, a, b, DAT_00AE3810);
-    request->FUN_00424580(DAT_00AE3600, chunkSize);
-}
-
-// From src/ThirdParty_Fesl/0x00426080_FUN_00426080.cpp
-// FUNCTION: 0x00426080
-void Object::FUN_00426080(Object* param_1, int param_2, unsigned param_3, int param_4) {
-    char* p = DAT_00BF1628;
-    param_1->FUN_0041FE20();
-    *(int*)((char*)param_1 + 0x18) = 0x61636869;
-    param_1->FUN_00424690(DAT_00AE31D8, p);
-    FUN_00425F90(param_1, param_2, param_3, DAT_00AE3810);
-    param_1->FUN_00424580(DAT_00AE3600, param_4);
-}
-
-// From src/ThirdParty_Fesl/0x004260E0_FUN_004260E0.cpp
-// FUNCTION: 0x004260E0
-void Builder::FUN_004260E0(Txn* txn, int arg2, unsigned arg3, const char* arg4) {
-    char* global = DAT_00BF1634;
-    txn->Init();
-    txn->signature = 0x61636869;
-    txn->AddTxn("TXN", global);
-    this->FUN_00425F90(txn, arg2, arg3, "names");
-    txn->AddChunk("chunkSize", (int)arg4);
-}
-
-// From src/ThirdParty_Fesl/0x00426F00_FUN_00426F00.cpp
-// FUNCTION: 0x00426F00
-void __stdcall FUN_00426F00(FeslTxn* txn) {
-    void* chunks = DAT_00BF1760;
-    txn->FUN_0041FE20();
-    txn->unk18 = 0x63686e6b;
-    txn->FUN_00424690(DAT_00AE31D8, chunks);
-}
-
-// From src/ThirdParty_Fesl/0x00426F30_FUN_00426F30.cpp
-// FUNCTION: 0x00426F30
-void __stdcall FUN_00426F30(FeslTxnObj* param_1)
-{
-    char* value = DAT_00BF176C;
-    param_1->FUN_0041FE20();
-    param_1->tag = 0x63686e6b;
-    param_1->FUN_00424690("TXN", value);
 }

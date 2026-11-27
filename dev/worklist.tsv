@@ -2594,7 +2594,7 @@ address	name	where	decompiled
 0x00498DC0	OfferManager::ApplyTextureQuality	cpp	yes
 0x00499880	OfferManager::SendAddInTelemetry	cpp	yes
 0x00499A30	OfferManager::SetAddInModuleSources	cpp	yes
-0x0049A640	OfferManager::GetDecodedOfferText	cpp	no
+0x0049A640	OfferManager::GetDecodedOfferText	cpp	yes
 0x0049A730	OfferManager::SetOfferSeen	cpp	yes
 0x0049A7C0	OfferManager::ResolveAddInImage	cpp	yes
 0x0049AA90	OfferManager::RegisterAddInSources	cpp	yes
@@ -2623,7 +2623,7 @@ address	name	where	decompiled
 0x004A1EB0	OfferManager::ProcessResponses	cpp	yes
 0x004A2850	OfferManager::ClearAddInItems	cpp	yes
 0x004A2AE0	OfferManager::~OfferManager	cpp	yes
-0x004A2BA0	OfferManager::ReleaseAllOfferSources	cpp	no
+0x004A2BA0	OfferManager::ReleaseAllOfferSources	cpp	yes
 0x004A3CC0	OfferManager::SnapshotAddInItems	cpp	yes
 0x004A3D40	OfferManager::LoadOffers	cpp	no
 0x004A48A0	OfferManager::ReloadOffers	cpp	yes
@@ -6249,7 +6249,7 @@ address	name	where	decompiled
 0x005B24A0	GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures	cpp	yes
 0x005B2690	GraphicsStructures::ObjectNodeTerrain::SetMaskTexture	cpp	yes
 0x005B2720	GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain	cpp	yes
-0x005B2860	GraphicsStructures::ObjectNodeTerrain::CreateMesh	cpp	no
+0x005B2860	GraphicsStructures::ObjectNodeTerrain::CreateMesh	cpp	yes
 0x005B2B30	GraphicsStructures::ObjectNodeTerrain::Create	cpp	yes
 0x005B2B90	GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate	cpp	yes
 0x005B2CC0	GraphicsStructures::ObjectNodeTerrain::LockMaskTextures	cpp	yes
@@ -12379,7 +12379,7 @@ address	name	where	decompiled
 0x00767230	GameModePartyPicker::HandleMessage_ClearPartyPickerMessage	cpp	yes
 0x007672C0	GameModePartyPicker::SetStageCamera	cpp	no
 0x007675B0	GameModePartyPicker::PickEntryUnderCursor	cpp	yes
-0x00767830	GameModePartyPicker::ReadEntryRows	cpp	no
+0x00767830	GameModePartyPicker::ReadEntryRows	cpp	yes
 0x00767AD0	GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage	cpp	yes
 0x00767B60	GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage	cpp	yes
 0x00767BF0	GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage	cpp	yes
@@ -13749,7 +13749,7 @@ address	name	where	decompiled
 0x007A9130	CSSubActionHandler::MoveUpdate	cpp	no
 0x007A98C0	SubActionPool::SubActionPool	cpp	yes
 0x007A99B0	CSSubActionHandler::MoveToLocation	cpp	yes
-0x007A9BD0	CSSubActionHandler::MoveToMultiLocations	cpp	no
+0x007A9BD0	CSSubActionHandler::MoveToMultiLocations	cpp	yes
 0x007AA200	CSSubActionHandler::ApproachRanged	cpp	yes
 0x007AA560	CSSubActionHandler::ApproachMelee	cpp	yes
 0x007AAA50	CombatAnimPicker::CombatAnimPicker	cpp	yes

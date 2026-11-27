@@ -10,7 +10,7 @@ public:
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
     virtual void Stop();
-    virtual void vf18();
+    virtual bool vf18();  // 0x004137C0
     ECBase::ECString path;
     unsigned char unk44;
 };

@@ -69,18 +69,6 @@ void Target::FUN_009B93E0(Arg* arg)
         n->owner->release(n, 0);
 }
 
-// From src/ThirdParty_Scaleform/0x009B99D0_FUN_009B99D0.cpp
-// FUNCTION: 0x009B99D0
-void FUN_009B99D0(Record** holder)
-{
-    Record* record = holder[1];
-    if (record->type >= 5)
-        record->FUN_00983360();
-    record->value = 0;
-    _ReadWriteBarrier();
-    record->type = 4;
-}
-
 // From src/ThirdParty_Scaleform/0x009BAD10_FUN_009BAD10.cpp
 // FUNCTION: 0x009BAD10
 void FUN_009BAD10(Args* a) {

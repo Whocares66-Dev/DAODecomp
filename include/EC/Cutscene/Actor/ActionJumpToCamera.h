@@ -16,7 +16,6 @@ namespace EC { namespace Cutscene {
 class Actor::ActionJumpToCamera : public Actor::Action {
 public:
     ActionJumpToCamera(void* reader, void* actor);  // 0x007DC450
-    virtual ~ActionJumpToCamera();  // slot 0, 0x007DD0B0 (scalar deleting), body 0x007DD050
     virtual void Update(float dt, float tLocal);  // slot 1, 0x007DF2F0
     void ApplyLookAtHeight(ECBase::ECString& primaryPlace, ECBase::ECDynArray<ECBase::ECString>& secondaryPlaces, int* lookingAtType);  // 0x007DE060
     void ApplyLookAtPitch(ECBase::ECString& placeA, ECBase::ECString& placeB, ECBase::ECDynArray<ECBase::ECString>& secondaryPlaces);  // 0x007DE220

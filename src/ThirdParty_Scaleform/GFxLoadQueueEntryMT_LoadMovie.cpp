@@ -14,6 +14,13 @@ static GINLINE void SetNoAdvanceLocal(GFxASCharacter* ch, bool v)
         flags &= ~0x4;
 }
 
+// FUNCTION: 0x00953BA0
+GFxLoadQueueEntryMT_LoadMovie::~GFxLoadQueueEntryMT_LoadMovie()
+{
+}
+
+// FUNCTION: 0x009552C0 GFxLoadQueueEntryMT_LoadMovie::`scalar deleting destructor'
+
 // FUNCTION: 0x00958780
 bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
 {

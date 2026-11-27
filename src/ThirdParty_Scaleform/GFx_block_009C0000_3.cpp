@@ -22,7 +22,7 @@ struct GASValue {
     void FUN_00980E50(GASValue*);
     void FUN_00983360();
 };
-struct GASObject { void vfunction13(void*, void*, GASValue*, void*); };
+struct GASObject { void SetMemberRaw(void*, void*, GASValue*, void*); };
 union Arg { GASValue* value; unsigned char type; };
 // Copies a value and invokes the object operation with a temporary value.
 
@@ -50,18 +50,6 @@ struct Argument { char* unk0; };
 struct GASDate; struct GASEnvironment; template<class T, class E> struct GASPrototype { char pad[0x68]; ArrayData* unk68; void FUN_009C33C0(Argument*, unsigned, Interface*); };
 // Initializes the array or resolves and stores a referenced object.
 
-// From src/ThirdParty_Scaleform/0x009C19A0_GASDateProto_setTime.cpp
-// FUNCTION: 0x009C19A0
-void GASDateProto::setTime(DateArg* arg) {
-    if (!arg->FUN_00982E20(0x22)) {
-        arg->FUN_00982E40(DAT_00B51770, 0, 0);
-        return;
-    }
-    GASDate* date = arg->date ? (GASDate*)(arg->date - 4) : 0;
-    if (arg->count >= 1)
-        date->FUN_009C0E00((__int64)arg->FUN_00983430(0)->FUN_00983A20(arg->env));
-}
-
 // From src/ThirdParty_Scaleform/0x009C2C20_FUN_009C2C20.cpp
 // FUNCTION: 0x009C2C20
 bool __fastcall FUN_009C2C20(char* self, void*, int** context, Arg arg)
@@ -71,7 +59,7 @@ bool __fastcall FUN_009C2C20(char* self, void*, int** context, Arg arg)
     FUN_00980BF0((State*)&temp);
     arg.type = 3;
     temp.type = 10;
-    ((GASObject*)(self + 0x10))->vfunction13(context, (char*)*context + 0x124, &temp, &arg);
+    ((GASObject*)(self + 0x10))->SetMemberRaw(context, (char*)*context + 0x124, &temp, &arg);
     if (temp.type >= 5) temp.FUN_00983360();
     return true;
 }
@@ -109,7 +97,7 @@ bool __fastcall FUN_009C3800(char* self, void*, int** context, Arg arg)
     FUN_00980BF0((State*)&temp);
     arg.type = 3;
     temp.type = 10;
-    ((GASObject*)(self + 0x10))->vfunction13(context, (char*)*context + 0x124, &temp, &arg);
+    ((GASObject*)(self + 0x10))->SetMemberRaw(context, (char*)*context + 0x124, &temp, &arg);
     if (temp.type >= 5) temp.FUN_00983360();
     return true;
 }

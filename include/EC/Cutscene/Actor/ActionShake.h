@@ -24,6 +24,11 @@ public:
     float rampIn;  // +0x3C: ReadFloat, field 0x15E8
     float rampOut;  // +0x40: ReadFloat, field 0x15E9
     ECBase::ECDynArray<float*> noiseTables;  // +0x44: ctor 0x005D27A0, float* tables read by Update
+    __forceinline float** CurveTable(unsigned int i)
+    {
+        if (i < noiseTables.size()) return &noiseTables.RawFirst()[i];
+        return &ECBase::ECDynArray<float*>::s_default;
+    }
 };
 } }
 typedef char EC__Cutscene__ActionShake_size[sizeof(EC::Cutscene::Actor::ActionShake) == 0x54 ? 1 : -1];

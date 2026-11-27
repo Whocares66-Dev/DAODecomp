@@ -45,31 +45,6 @@ GASAsBroadcaster* GASAsBroadcasterCtorFunction::vfunction13(int arg) {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009A5210_FUN_009A5210.cpp
-// FUNCTION: 0x009A5210
-bool GASBitmapData::FUN_009A5210(void* a, const char*** name, GASValue* value) {
-    Bitmap* bitmap = (Bitmap*)unk20;
-    if (bitmap) {
-        if (strcmp(**name, "width") == 0) {
-            Image* image = bitmap->image;
-            unsigned n = image ? image->width() : 0;
-            if (value->type >= 5) value->FUN_00983360();
-            value->type = 3;
-            value->number = (double)n;
-            return true;
-        }
-        if (strcmp(**name, "height") == 0) {
-            Image* image = bitmap->image;
-            unsigned n = image ? image->height() : 0;
-            if (value->type >= 5) value->FUN_00983360();
-            value->type = 3;
-            value->number = (double)n;
-            return true;
-        }
-    }
-    return FUN_009C7860(a, name, value);
-}
-
 // From src/ThirdParty_Scaleform/0x009A54E0_FUN_009A54E0.cpp
 // FUNCTION: 0x009A54E0
 bool GASPrototype<GASBitmapData,GASEnvironment>::FUN_009A54E0(void* a, GASPrototype* b) {

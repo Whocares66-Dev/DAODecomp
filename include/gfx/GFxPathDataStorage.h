@@ -32,6 +32,11 @@ class GFxPathDataDecoder
 public:
     const ContainerType* Data;
 
+    UInt ReadUInt32fixlen(UInt pos) const;              // 0x0095DDF0 (paged)
+    UInt ReadSInt15(UInt pos, SInt* value) const;      // 0x0095DE70 (paged)
+    UInt ReadUInt15(UInt pos, UInt* value) const;      // 0x0095E1D0 (paged)
+    UInt ReadRawEdge(UInt pos, UByte* bytes) const;   // 0x0095E230 (paged)
+    UInt ReadEdge(UInt pos, SInt* edge) const;        // 0x0095F3D0 (paged)
     UInt ReadUInt30(UInt pos, UInt* v) const;
 
     UInt ReadUInt16fixlen(UInt pos) const

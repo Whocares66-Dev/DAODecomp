@@ -90,40 +90,6 @@ struct Array { int first, last; Object** FUN_00946E50(int); };
 struct State { int pad[5]; int unk14; int unk18; Array unk1C; };
 // Releases the objects in the indexed range and resets the limit.
 
-// From src/ThirdParty_Scaleform/0x00945FE0_FUN_00945FE0.cpp
-// FUNCTION: 0x00945FE0
-bool FUN_00945FE0(float x0,float y0,float x1,float y1,float x2,float y2,float x,float y)
-{
-    if (y1 >= y0 && y1 <= y2)
-        return FUN_00944630(x0,y0,x1,y1,x2,y2,x,y);
-    float t = y1+y1-y0-y2;
-    if (t == 0.0f) t = (float)DAT_00AF0E48;
-    else t = (y1-y0)/t;
-    Curve a,b;
-    FUN_00945EC0(x0,y0,x1,y1,x2,y2,t,&a.x0,&b.x0);
-    if (a.y0 > a.y2) {
-        float tmp=a.x0; a.x0=a.x2; a.x2=tmp;
-        tmp=a.y0; a.y0=a.y2; a.y2=tmp;
-    }
-    if (b.y0 > b.y2) {
-        float tmp=b.x0; b.x0=b.x2; b.x2=tmp;
-        tmp=b.y0; b.y0=b.y2; b.y2=tmp;
-    }
-    bool c=FUN_00944630(b.x0,b.y0,b.x1,b.y1,b.x2,b.y2,x,y);
-    bool d=FUN_00944630(a.x0,a.y0,a.x1,a.y1,a.x2,a.y2,x,y);
-    return d != c;
-}
-
-// From src/ThirdParty_Scaleform/0x00946A80_FUN_00946A80.cpp
-// FUNCTION: 0x00946A80
-int Context::FUN_00946A80()
-{
-    int local_14[5];
-    while (ShouldProcessStatus(unk0->unk20) != 0)
-        FUN_009459B0(local_14);
-    return unk4;
-}
-
 // From src/ThirdParty_Scaleform/0x00946E50_FUN_00946E50.cpp
 // FUNCTION: 0x00946E50
 int* Storage::FUN_00946E50(int index) {
@@ -185,13 +151,6 @@ void __fastcall FUN_00947070(ArrayData* self, void*, unsigned index) {
     }
     self->unkC[index] = GMemory::Alloc(0x800);
     ++self->unk4;
-}
-
-// From src/ThirdParty_Scaleform/0x009471C0_FUN_009471C0.cpp
-// FUNCTION: 0x009471C0
-void GRefCountedObject::AddRef()
-{
-    InterlockedExchangeAdd(&refCount, 1);
 }
 
 // From src/ThirdParty_Scaleform/0x009471D0_FUN_009471D0.cpp

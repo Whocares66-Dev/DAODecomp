@@ -51,6 +51,16 @@ static bool FUN_004232B0(FeslUnknown_0041F960* owner, const char* prefix, volati
     return true;
 }
 
+// FUNCTION: 0x004233C0
+FeslUnknown_00423400* FeslUnknown_00423400::FUN_004233C0(FeslUnknown_0041F960* fields)
+{
+    owner = fields;
+    index = 0;
+    const char* value = reinterpret_cast<const char*>(fields->FUN_0041FC40("stats.[]"));
+    count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
+    return this;
+}
+
 // FUNCTION: 0x00423400
 bool FeslUnknown_00423400::FUN_00423400(unsigned int index, Stat* out)
 {
@@ -63,6 +73,14 @@ bool FeslUnknown_00423400::FUN_00423400(unsigned int index, Stat* out)
     sprintf(prefix, "stats.%d.", index);
     FeslStatEntryOut outArg = { out };
     return FUN_004232B0(owner, prefix, outArg);
+}
+
+// FUNCTION: 0x004288E0
+void FeslUnknown_00423400::FUN_004288E0(Stat* out)
+{
+    const unsigned current = index;
+    index = current + 1;
+    FUN_00423400(current, out);
 }
 
 } // namespace Fesl

@@ -157,11 +157,17 @@ public:
         return ReadUInt16(GlyphTableOffset + glyphIndex * 8);
     }
 
+    SInt GetGlyphIndex(UInt16 code) const; // 0x0095EE90 (contiguous)
+    Float GetAdvance(UInt glyphIndex) const; // 0x0095ECE0 (paged)
     Float GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
 
     struct GlyphReader
     {
-        const ContainerType* pContainer;
+        union
+        {
+            const ContainerType* pContainer;
+            GFxPathDataDecoder<ContainerType> PathDecoder;
+        };
         UInt pos;
         SInt16 x1, y1, x2, y2;
         SInt x, y;
@@ -172,7 +178,9 @@ public:
 
         GlyphReader(const ContainerType* c);
         void ReadEdge(SInt* edge);
-        void NextContour();
+        void NextContour();      // 0x0095E000 (paged), 0x0095E110 (contiguous)
+        void ReadBounds(UInt start); // 0x0095F1A0 (paged), 0x0095F220 (contiguous)
+        void GetBounds(GRectF* bounds) const; // 0x0095F310 (contiguous)
     };
 
     void AcquirePath(UInt glyphIndex, GlyphReader* reader) const;

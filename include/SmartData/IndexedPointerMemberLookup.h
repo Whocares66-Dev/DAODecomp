@@ -8,4 +8,7 @@ public:
     void* GetMemberName(A* array, unsigned int index);
     int GetMemberId(void* name);  // 0x007268E0: the name text as a signed number
 };
+
+// A pointer-valued attribute delegates lookup to the pointed-to collection.
+template<class A> class IndexedPointerMemberLookup<A*> : public IndexedPointerMemberLookup<A> {};
 }

@@ -91,6 +91,23 @@ FxFaceGraphNodeUserProperty::~FxFaceGraphNodeUserProperty()
 {
 }
 
+// FUNCTION: 0x00A13A90
+template<>
+FxArray<FxString>& FxArray<FxString>::operator=(const FxArray& source)
+{
+    FxArray local(source);
+    FxString* oldData = data;
+    data = local.data;
+    unsigned oldCapacity = capacity;
+    capacity = local.capacity;
+    static_cast<volatile unsigned&>(local.capacity) = oldCapacity;
+    unsigned oldCount = count;
+    count = local.count;
+    local.count = oldCount;
+    local.data = oldData;
+    return *this;
+}
+
 // FUNCTION: 0x00A13BB0 OC3Ent::Face::FxFaceGraphNodeUserProperty::`scalar deleting destructor'
 
 // FUNCTION: 0x00A13BD0

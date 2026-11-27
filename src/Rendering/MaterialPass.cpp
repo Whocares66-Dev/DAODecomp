@@ -28,6 +28,12 @@ ECBase::ECDynArray<void*> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 template<> void std::vector<void*>::push_back(void* const& _Val);
 template<> bool std::vector<void*>::empty() const;
 
+// FUNCTION: 0x00503950
+ResourceHandle* Graphics::MaterialPass::GetStateBlockRef()
+{
+    return reinterpret_cast<ResourceHandle*>(&state);
+}
+
 // FUNCTION: 0x00503960
 Graphics::VertexStreamMask* Graphics::MaterialPass::GetVertexStreamMask()
 {

@@ -1,19 +1,17 @@
 #pragma once
-// Drafted by tools/gen_headers.py for EC::Cutscene::ActorMember168: verify and fix; every line is from what matched files prove.
-// sizeof 0x4C (structs.csv / matched files), 0 virtual slots own, 0 overrides.
-#include "Multithreading/SynchSafePointer.h"
-#include <string>
+// 0x4C bytes. The constructor 0x007DF4A0 builds the core at offset 0,
+// then the name at +0x28 and the safe pointer at +0x44.
+#include "EC/Cutscene/ActorMember168Core.h"
 #include <stddef.h>
 
 namespace EC {
 namespace Cutscene {
-class ActorMember168 {
+class ActorMember168 : public ActorMember168Core {
 public:
     ActorMember168(Multithreading::SynchSafePointer<int> a);  // 0x007DF4A0
     ~ActorMember168();  // 0x007DF530
 
-    char pad_0000[0x28];  // +0x0 nothing proves a field here
-    std::wstring name;  // +0x28
+    ECBase::ECString name;  // +0x28
     Multithreading::SynchSafePointer<int> ptr;  // +0x44
 };
 }

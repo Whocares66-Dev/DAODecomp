@@ -95,13 +95,6 @@ public:
 };
 // Initializes the shape base's reference count, bounds, and state.
 
-// From src/ThirdParty_Scaleform/0x00948970_FUN_00948970.cpp
-// FUNCTION: 0x00948970
-Math::Vector4f GraphicsStructures::Object::GetPlace()
-{
-    return place;
-}
-
 // From src/ThirdParty_Scaleform/0x00948B90_FUN_00948B90.cpp
 // FUNCTION: 0x00948B90
 unsigned char GFxConstShapeNoStyles::FUN_00948B90(GFxConstShapeNoStyles* other) {

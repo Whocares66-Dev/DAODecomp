@@ -3,6 +3,7 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
+#include <stdlib.h>
 
 float FUN_00915B20(float);
 
@@ -15,6 +16,52 @@ void SetMouseCursorCount(GFxMovieRoot& root, UInt count)
 
 bool FUN_0090C600(GFxString* path);
 float FUN_00920110(float pixels);
+
+// FUNCTION: 0x0094D430
+SInt GFxMovieRoot::ParseLevelName(const char* s, const char** end, bool sensitive)
+{
+    if (*s >= '0' && *s <= '9') {
+        const char* original = s;
+        s = 0;
+        long value = strtol(original, const_cast<char**>(&s), 10);
+        *end = s;
+        return value;
+    }
+    if (*s == '_') {
+        if (sensitive) {
+            if (s[1] != 'l' || s[2] != 'e' || s[3] != 'v' || s[4] != 'e' || s[5] != 'l') return -1;
+        } else {
+            if ((s[1] != 'l' && s[1] != 'L') || (s[2] != 'e' && s[2] != 'E') || (s[3] != 'v' && s[3] != 'V') || (s[4] != 'e' && s[4] != 'E') || (s[5] != 'l' && s[5] != 'L')) return -1;
+        }
+        const char* digits = s + 6;
+        if (s[6] >= '0' && s[6] <= '9') {
+            char* p = 0;
+            long value = strtol(digits, &p, 10);
+            *end = p;
+            return value;
+        }
+    }
+    return -1;
+}
+
+// FUNCTION: 0x0094D5E0
+UInt GFxMovieRoot::ActionQueueType::StartNewSession(UInt* previous)
+{
+    if (previous)
+        *previous = CurrentSessionId;
+    ++LastSessionId;
+    CurrentSessionId = LastSessionId;
+    return CurrentSessionId;
+}
+
+// FUNCTION: 0x0094D600
+GFxMovieRoot::ActionQueueIterator::ActionQueueIterator(ActionQueueType* queue)
+{
+    pActionQueue = queue;
+    ModId = 0;
+    CurrentPrio = 0;
+    pLastEntry = 0;
+}
 
 // FUNCTION: 0x0094D620
 void GFxMovieRoot::GetViewport(GViewport* viewport) const
@@ -34,6 +81,15 @@ void GFxMovieRoot::SetViewAlignment(AlignType alignment)
 {
     ViewAlignment = alignment;
     SetViewport(Viewport);
+}
+
+// FUNCTION: 0x0094D750
+UInt GFxMovieRoot::GetCurrentFrame() const { return pLevel0Movie ? pLevel0Movie->GetCurrentFrame() : 0; }
+
+// FUNCTION: 0x0094D770
+bool GFxMovieRoot::HasLooped() const
+{
+    return pLevel0Movie ? pLevel0Movie->HasLooped() : 0;
 }
 
 // FUNCTION: 0x0094D790
@@ -63,6 +119,12 @@ void GFxMovieRoot::SetVisible(bool visible)
 {
     if (pLevel0Movie)
         pLevel0Movie->SetVisible(visible);
+}
+
+// FUNCTION: 0x0094D810
+bool GFxMovieRoot::GetVisible() const
+{
+    return pLevel0Movie ? pLevel0Movie->GetVisible() : 0;
 }
 
 // FUNCTION: 0x0094D830
@@ -134,6 +196,17 @@ GFxASCharacter* GFxMovieRoot::GetTopMostEntity(const GPointF& point, bool testAl
     return result;
 }
 
+// FUNCTION: 0x0094E750
+void GFxMovieRoot::ClearIntervalTimer(int id)
+{
+    for (UPInt i = 0; i < IntervalTimers.size(); ++i)
+        if (IntervalTimers[i] && IntervalTimers[i]->GetId() == id)
+        {
+            IntervalTimers[i]->Clear();
+            return;
+        }
+}
+
 // FUNCTION: 0x0094E8B0
 UInt GFxMovieRoot::GetVariableArraySize(const char* name)
 {
@@ -156,6 +229,34 @@ UInt GFxMovieRoot::GetVariableArraySize(const char* name)
 void GFxMovieRoot::SetExternalInterfaceRetVal(const GFxValue& value)
 {
     GFxValue2ASValue(value, &ExternalIntfRetVal);
+}
+
+// FUNCTION: 0x009506F0
+void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
+{
+    GPointF pos;
+    pos.x = FUN_00920110(ViewScaleX * x + ViewOffsetX);
+    pos.y = FUN_00920110(ViewScaleY * y + ViewOffsetY);
+    if (index < MouseCursorCount)
+    {
+        unkF8.PushMouseMove(index, pos);
+        UInt old = MouseState[index].GetButtonsState();
+        UInt bit = 1;
+        int count = 16;
+        do
+        {
+            UInt current = bit & buttons;
+            if (!current || (old & bit))
+            {
+                UInt previous = bit & old;
+                if (previous && !current)
+                    unkF8.PushMouseButtons(index, pos, UInt16(previous), 0x80);
+            }
+            else
+                unkF8.PushMouseButtons(index, pos, UInt16(current), 0);
+            bit *= 2;
+        } while (--count);
+    }
 }
 
 // FUNCTION: 0x009507D0
@@ -222,6 +323,22 @@ bool GFxMovieRoot::HitTest(Float x, Float y, HitTestType type)
             }
         } while (--level);
     }
+    return false;
+}
+
+// FUNCTION: 0x009509E0
+bool GFxMovieRoot::GotoLabeledFrame(const char* label, SInt offset)
+{
+    if (!pLevel0Movie)
+        return false;
+    UInt frame = UInt(-1);
+    if (pLevel0Def->GetDataDef()->GetLabeledFrame(label, &frame, false))
+    {
+        GotoFrame(frame + offset);
+        return true;
+    }
+    if (GetLog())
+        GetLog()->LogScriptError("Error: MovieImpl::GotoLabeledFrame('%s') unknown label\n", label);
     return false;
 }
 
@@ -612,6 +729,12 @@ const GFxMovieRoot::ActionEntry* GFxMovieRoot::ActionQueueIterator::getNext()
     return entry;
 }
 
+// FUNCTION: 0x009568F0
+GFxMovieRoot::ActionQueueSessionIterator::ActionQueueSessionIterator(ActionQueueType* queue, UInt sessionId)
+    : ActionQueueIterator(queue), SessionId(sessionId)
+{
+}
+
 // FUNCTION: 0x009569D0
 void GFxMovieRoot::DoActions()
 {
@@ -908,11 +1031,83 @@ bool GFxMovieRoot::SetVariableArraySize(const char* name, UInt size, SetVarType 
 
 // FUNCTION: 0x0095AFC0 GFxMovieRoot::SetMouseCursorCount
 
+#pragma inline_depth(0)
+Float Emit_GFxMovieRoot_GetBackgroundAlpha(const GFxMovieRoot* self) { return self->GFxMovieRoot::GetBackgroundAlpha(); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+void Emit_GFxMovieRoot_SetBackgroundColor(GFxMovieRoot* self, GColor color) { return self->GFxMovieRoot::SetBackgroundColor(color); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+void Emit_GFxMovieRoot_SetActionErrorsSuppress(GFxMovieRoot* self, bool flag) { return self->GFxMovieRoot::SetActionErrorsSuppress(flag); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+void Emit_GFxMovieRoot_SetVerboseAction(GFxMovieRoot* self, bool flag) { return self->GFxMovieRoot::SetVerboseAction(flag); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+UInt Emit_GFxMovieRoot_GetMouseCursorCount(const GFxMovieRoot* self) { return self->GFxMovieRoot::GetMouseCursorCount(); }
+#pragma inline_depth()
+
+// FUNCTION: 0x0095AFE0 GFxMovieRoot::GetMouseCursorCount
+
+// FUNCTION: 0x0095B000 GFxMovieRoot::SetVerboseAction
+
+// FUNCTION: 0x0095B010 GFxMovieRoot::SetActionErrorsSuppress
+
+// FUNCTION: 0x0095B020 GFxMovieRoot::SetBackgroundColor
+
+// FUNCTION: 0x0095B030 GFxMovieRoot::GetBackgroundAlpha
+
 // FUNCTION: 0x0095B050
 void* GFxMovieRoot::GetUserData() const
 {
     return UserData;
 }
+
+#pragma inline_depth(0)
+void Emit_GFxMovieRoot_SetSafeRect(GFxMovieRoot* self, const GRectF& rect) { return self->GFxMovieRoot::SetSafeRect(rect); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+GRectF Emit_GFxMovieRoot_GetSafeRect(const GFxMovieRoot* self) { return self->GFxMovieRoot::GetSafeRect(); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+bool Emit_GFxMovieRoot_IsNoInvisibleAdvanceFlagSet(const GFxMovieRoot* self) { return self->GFxMovieRoot::IsNoInvisibleAdvanceFlagSet(); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+void Emit_GFxMovieRoot_ClearNoInvisibleAdvanceFlag(GFxMovieRoot* self) { return self->GFxMovieRoot::ClearNoInvisibleAdvanceFlag(); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+void Emit_GFxMovieRoot_SetNoInvisibleAdvanceFlag(GFxMovieRoot* self, bool flag) { return self->GFxMovieRoot::SetNoInvisibleAdvanceFlag(flag); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+bool Emit_GFxMovieRoot_IsMovieFocused(const GFxMovieRoot* self) { return self->GFxMovieRoot::IsMovieFocused(); }
+#pragma inline_depth()
+
+#pragma inline_depth(0)
+void Emit_GFxMovieRoot_SetUserData(GFxMovieRoot* self, void* data) { return self->GFxMovieRoot::SetUserData(data); }
+#pragma inline_depth()
+
+// FUNCTION: 0x0095B060 GFxMovieRoot::SetUserData
+
+// FUNCTION: 0x0095B070 GFxMovieRoot::IsMovieFocused
+
+// FUNCTION: 0x0095B080 GFxMovieRoot::SetNoInvisibleAdvanceFlag
+
+// FUNCTION: 0x0095B090 GFxMovieRoot::ClearNoInvisibleAdvanceFlag
+
+// FUNCTION: 0x0095B0A0 GFxMovieRoot::IsNoInvisibleAdvanceFlagSet
+
+// FUNCTION: 0x0095B140 GFxMovieRoot::GetSafeRect
+
+// FUNCTION: 0x0095B170 GFxMovieRoot::SetSafeRect
 
 // FUNCTION: 0x0095B1C0
 void GFxMovieRoot::SetBackgroundAlpha(Float alpha)

@@ -68,7 +68,8 @@ public:
     static bool __cdecl ListTargets(unsigned int creature, std::vector<unsigned int>* ids, std::vector<unsigned int>* objects);  // 0x007B0A80
     void ResizeEntries(ECBase::ECDynArray<PartyTacticEntry*>* entries, unsigned n);  // 0x007AF2E0
     static unsigned int TargetTypeToAbilityTargetBit(unsigned int targetType);  // 0x007AC000
-    static void __stdcall WriteEntriesToSave(Gff4::BlockRef* saveBlock, ECBase::ECDynArray<PartyTacticEntry*>* entryVector);  // 0x007AD9B0
+    // thiscall: Save 0x007ADF40 passes this in ecx (the body does not read it)
+    void WriteEntriesToSave(Gff4::BlockRef* saveBlock, ECBase::ECDynArray<PartyTacticEntry*>* entryVector);  // 0x007AD9B0
 
     unsigned int ownerId;                                        // +0x58: the creature's object id
     SmartData::Attribute<bool> enabled;                          // +0x5C

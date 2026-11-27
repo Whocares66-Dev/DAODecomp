@@ -21,12 +21,16 @@
 #include "Messages/Observer.h"
 #include <stddef.h>
 
+namespace ECBase {
+template<class T> class ECDynArray;
+}
+
 namespace SmartData {
 class TokenStringObserver : public Messages::Observer {
 public:
     // 0x005C7A20, ret 8: the first argument goes to the pool string's copy constructor 0x004C2510 on +0x14 (an ECString
     // passed by address), the second is stored as the float at +0x3C (0x005C7A67 fld [esp+0x24], fstp [esi+0x3C])
-    TokenStringObserver(void* path, float delay);
+    TokenStringObserver(void* path, float delay);           // 0x005C7A20
     TokenStringObserver(const TokenStringObserver& other);  // 0x0072A0C0, ret 4
     virtual void OnNotify(void* attribute);                 // slot 0, 0x005C7550
     virtual void OnNotifierDestroyed(void* attribute);      // slot 1, 0x005C7580
@@ -36,8 +40,9 @@ public:
     void Refresh();                    // 0x005C7CE0
     void Resolve(Messages::Observable* skipOwner);  // 0x005C7AC0, ret 4
     void Update(float dt);             // 0x005C7CF0, ret 4: adds dt to elapsed (+0x40) and compares with delay (+0x3C)
-    static void UpdateAll(float dt);   // 0x005C6430, ret 4: walks s_all (0x00C32628), calling Update on each
+    void UpdateAll(float dt);          // 0x005C6430
     static bool s_updateEnabled;       // 0x00BF9B50: tested first by Update and UpdateAll; the constructor sets the byte after it (0x00BF9B51)
+    static ECBase::ECDynArray<void*> s_all;  // 0x00C32628
 
     ECBase::ECString text;    // +0x14: copy constructor 0x004C2510 at 0x005C7A62 (structs.csv)
     bool resolved;            // +0x30: 0 in the constructor (0x005C7A82); set at the end of Resolve (0x005C7C80)

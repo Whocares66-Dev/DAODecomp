@@ -57,8 +57,25 @@ void GFxShapeWithStyles::vf12_009445C0(GFxDisplayParams* params) const
     params->pLineStyles = params->LineStylesNum > 0 ? &LineStyles[0] : NULL;
 }
 
+// FUNCTION: 0x0094CE80
+void GFxShapeWithStyles::vf01_00948970(GRectF* __restrict out) const
+{
+    out->Left = RectBound.Left;
+    out->Top = RectBound.Top;
+    out->Right = RectBound.Right;
+    out->Bottom = RectBound.Bottom;
+}
+
 // FUNCTION: 0x0094CEB0
 void GFxShapeWithStyles::vf02_00455850(const GRectF* in)
 {
     RectBound = *in;
+}
+
+// FUNCTION: 0x0094CEF0
+void* GFxShapeWithStyles::vf09_004137B0()
+{
+    if (!pCachedMeshesS9g)
+        pCachedMeshesS9g = new GTL::garray<GFxMeshSet*>;
+    return pCachedMeshesS9g;
 }

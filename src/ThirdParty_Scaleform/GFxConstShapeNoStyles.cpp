@@ -10,6 +10,8 @@
 #include "gfx/GCompoundShape.h"
 #include "gfx/GFxScale9Grid.h"
 
+extern double DAT_00AF0E48;
+
 static UInt32 GFx_ComputeBernsteinHash(const void* bufArg, UInt sizeArg, UInt32 seedArg = 5381)
 {
     const UByte* dataVar = (const UByte*)bufArg;
@@ -20,6 +22,114 @@ static UInt32 GFx_ComputeBernsteinHash(const void* bufArg, UInt sizeArg, UInt32 
         hashVar = ((hashVar << 5) + hashVar) ^ (UInt)dataVar[sizeArg];
     }
     return hashVar;
+}
+
+// Evaluates a quadratic Bezier coordinate at t.
+// FUNCTION: 0x009445E0
+float FUN_009445E0(float start, float control, float end, float t)
+{
+    start = t * (control - start) + start;
+    control = (end - control) * t + control;
+    return start + (control - start) * t;
+}
+
+// Tests the crossing of a Y-monotone quadratic edge to the left of the point.
+// FUNCTION: 0x00944630
+bool FUN_00944630(float x1, float y1, float x2, float y2, float x3, float y3, float x, float y)
+{
+    if (!(y >= y1) || !(y < y3))
+        return false;
+
+    volatile float determinant = (y2 - y1) * (x - x2) - (y - y2) * (x2 - x1);
+    int first = determinant > 0.0f;
+    double dx = x - x3, dy = y - y3;
+    determinant = (y3 - y2) * dx - (x3 - x2) * dy;
+    int second = determinant > 0.0f;
+    double height = y3 - y1;
+    determinant = height * dx - (x3 - x1) * dy;
+    int third = determinant > 0.0f;
+    if (first & second & third)
+        return true;
+    if ((first ^ 1) & (second ^ 1) & (third ^ 1))
+        return false;
+
+    determinant = (y1 - y2 * 2.0) + y3;
+    float t = -1.0f;
+    if (const_cast<float&>(determinant) == 0.0f)
+    {
+        const_cast<float&>(determinant) = float(height);
+        if (const_cast<float&>(determinant) != 0.0f)
+            t = (y - y1) / const_cast<float&>(determinant);
+    }
+    else
+    {
+        t = (float(sqrt(float((y2 * y2 - (y3 - y) * y1) - y * 2.0 * y2 + y3 * y))) + y1 - y2)
+            / determinant;
+    }
+    return FUN_009445E0(x1, x2, x3, t) < x;
+}
+
+// Splits a quadratic Bezier into two three-point curves.
+// FUNCTION: 0x00945EC0
+void FUN_00945EC0(float x0, float y0, float x1, float y1, float x2, float y2, float t, float* first, float* second)
+{
+    float y1copy = y1;
+    float ax = x0 + t * (x1 - x0);
+    float ay = y0 + t * (y1copy - y0);
+    x1 = (x2 - x1) * t + x1;
+    y1copy = (y2 - y1copy) * t + y1copy;
+    float bx = ax + t * (x1 - ax);
+    float by = ay + (y1copy - ay) * t;
+    first[0] = x0;
+    first[1] = y0;
+    first[2] = ax;
+    first[3] = ay;
+    first[4] = bx;
+    first[5] = by;
+    second[0] = bx;
+    second[1] = by;
+    second[2] = x1;
+    second[3] = y1copy;
+    second[4] = x2;
+    second[5] = y2;
+}
+
+// Splits at an interior Y extremum before testing the two crossings.
+// FUNCTION: 0x00945FE0
+bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, float x, float y)
+{
+    if (y1 >= y0 && y1 <= y2)
+        return FUN_00944630(x0, y0, x1, y1, x2, y2, x, y);
+
+    float t = y1 + y1 - y0 - y2;
+    if (t == 0.0f)
+        t = float(DAT_00AF0E48);
+    else
+        t = (y1 - y0) / t;
+
+    Float first[6], second[6];
+    FUN_00945EC0(x0, y0, x1, y1, x2, y2, t, first, second);
+    if (first[1] > first[5])
+    {
+        float tmp = first[0];
+        first[0] = first[4];
+        first[4] = tmp;
+        tmp = first[1];
+        first[1] = first[5];
+        first[5] = tmp;
+    }
+    if (second[1] > second[5])
+    {
+        float tmp = second[0];
+        second[0] = second[4];
+        second[4] = tmp;
+        tmp = second[1];
+        second[1] = second[5];
+        second[5] = tmp;
+    }
+    bool crossSecond = FUN_00944630(second[0], second[1], second[2], second[3], second[4], second[5], x, y);
+    bool crossFirst = FUN_00944630(first[0], first[1], first[2], first[3], first[4], first[5], x, y);
+    return crossFirst != crossSecond;
 }
 
 // FUNCTION: 0x009469F0
@@ -563,8 +673,6 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess* pArg, GFxTagType tagTypeArg, UI
         SetMaxStrokeExtent(maxStrokeExtentVar);
     }
 }
-
-bool FUN_00945FE0(Float x1, Float y1, Float x2, Float y2, Float x3, Float y3, Float x, Float y);
 
 // FUNCTION: 0x0094ACA0
 bool GFxConstShapeNoStyles::PointInShape(GFxSwfPathData::PathsIterator& it, const GFxScale9GridInfo* s9g, Float x, Float y) const

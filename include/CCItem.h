@@ -132,6 +132,15 @@ public:
     char pad_4B2[0x4B4 - 0x4B2];
     unsigned int bodyTintMaskOverride;      // +0x4B4 (CAppearance::SetSlotFromItem 0x00748E2C)
     unsigned int bodyTintOverride;          // +0x4B8 (0x00748E36)
+    // inline accessors ReadFields 0x007572D0 reads and writes through (the register and stack-slot choices there
+    // match only with them): invSubgroup 0x00757433, droppable 0x0075789D, CItem's tint 0x007575AE, heraldry
+    // 0x00757587 and variation 0x0075750A
+    __forceinline int GetInvSubgroup() const { return invSubgroup; }
+    __forceinline void SetInvSubgroup(int value) { invSubgroup = value; }
+    __forceinline void SetDroppable(bool value) { droppable = value; }
+    __forceinline int GetTintOverride() const { return tintOverride; }
+    __forceinline unsigned char GetHeraldry() const { return heraldry; }
+    __forceinline unsigned char GetVariation() const { return variation; }
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> runeSlots;  // +0x4BC "RuneSlots", constructor 0x00635000
     SmartData::Attribute<unsigned int> runeSlotMask;       // +0x4D8 "RuneSlotMask"
     ItemLocation* location;                 // +0x4E8: the location holding it (InitDefaults 0x00752F56; SetDamaged 0x00753283 calls its slot 0x28)

@@ -57,8 +57,33 @@ typedef SmartData::Attribute<short> ShortAttribute;
 typedef SmartData::Attribute<int> IntAttribute;
 typedef ECBase::ECDynArray<IntAttribute> IntArray;
 typedef SmartData::Attribute<bool> BoolAttribute;
+typedef SmartData::Attribute<TlkString> TlkAttribute;
+typedef SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup> CreatureAttribute;
+typedef SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup> ObjectIDAttribute;
 typedef SmartData::Attribute<unsigned int> UnsignedAttribute;
 typedef SmartData::Attribute<float> FloatAttribute;
+typedef SmartData::Attribute<ECBase::ECDynArray<UnsignedAttribute>, SmartData::IndexedMemberLookup> UnsignedAttributeArray;
+typedef SmartData::Attribute<ECBase::ECDynArray<FloatAttribute>, SmartData::IndexedMemberLookup> FloatAttributeArray;
+// These two attribute arrays copy through the VC8 vector copy constructor.
+template<> std::vector<UnsignedAttribute>::vector(const vector&);
+template<> std::vector<FloatAttribute>::vector(const vector&);
+template<> void std::vector<UnsignedAttribute>::_Tidy();
+template<> void std::vector<FloatAttribute>::_Tidy();
+
+template<>
+__forceinline ECBase::ECDynArray<UnsignedAttribute>::ECDynArray(const ECDynArray& other)
+    : std::vector<UnsignedAttribute>(other)
+{
+}
+
+template<>
+__forceinline ECBase::ECDynArray<FloatAttribute>::ECDynArray(const ECDynArray& other)
+    : std::vector<FloatAttribute>(other)
+{
+}
+
+template<> __forceinline ECBase::ECDynArray<UnsignedAttribute>::~ECDynArray() {}
+template<> __forceinline ECBase::ECDynArray<FloatAttribute>::~ECDynArray() {}
 typedef SmartData::Attribute<ECBase::ECDynArray<BoolAttribute>, SmartData::IndexedMemberLookup> BoolAttributeArray;
 typedef SmartData::Attribute<ECBase::ECDynArray<ShortAttribute>, SmartData::IndexedMemberLookup> ShortAttributeArray;
 typedef SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup> AbilityInstanceAttribute;
@@ -76,7 +101,9 @@ template<> bool ECBase::ECDynArray<ShortAttribute>::operator==(const ECDynArray&
 template<> bool ECBase::ECDynArray<SmartData::Attribute<TlkString> >::operator==(const ECDynArray&);
 
 template<> void std::vector<void*>::_Tidy() throw();
+template<> void std::vector<CCreatureAttribute*>::_Tidy() throw();
 template<> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_string();
+
 
 class Alert;
 class ArmyInfo;
@@ -213,6 +240,15 @@ void* SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::GetText
     ECBase::ECString& (ECBase::ECString::*copy)(const ECBase::ECString&) = &ECBase::ECString::operator=;
     (((ECBase::ECString*)out)->*copy)(*p);
     return out;
+}
+
+// FUNCTION: 0x00403480
+template<>
+ECBase::ECString SmartData::Attribute<ECBase::ECString>::GetText()
+{
+    ECBase::ECString result;
+    result = *GetValueAddress();
+    return result;
 }
 
 // FUNCTION: 0x004039F0
@@ -750,6 +786,13 @@ SmartData::Attribute<float, SmartData::NoMemberLookup>::~Attribute()
 {
 }
 
+// FUNCTION: 0x005DDCD0
+template<>
+TlkAttribute::Attribute(const TlkString& value)
+    : InternalStorage<TlkString>(value)
+{
+}
+
 // FUNCTION: 0x005DDD70
 template<>
 void SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::SetFromText(void* text)
@@ -1012,6 +1055,23 @@ void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::FindM
     return &SmartData::g_nullAttribute;
 }
 
+// FUNCTION: 0x0060C180
+template<>
+ObjectIDAttribute::~Attribute()
+{
+}
+
+// FUNCTION: 0x0060C210
+template<>
+void ObjectIDAttribute::AddMember(unsigned int id, void* member)
+{
+    CCObject* object = g_clientExoApp->GetObjectById(*GetValueAddress());
+    if (object != 0) {
+        static_cast<SmartObject*>(object)->AddMember(id, static_cast<void* const volatile&>(member));
+    }
+    NotifyObservers();
+}
+
 // FUNCTION: 0x0060C250
 template<>
 void SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::RemoveMember(unsigned int key)
@@ -1068,6 +1128,18 @@ void* SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::Creat
     CCObject* object = g_clientExoApp->GetObjectById(id);
     if (object != 0) {
         return object->CreateMemberIterator();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0060C360
+template<>
+void* ObjectIDAttribute::GetOwner()
+{
+    unsigned int id = value;
+    CCObject* object = g_clientExoApp->GetObjectById(id);
+    if (object != 0) {
+        return static_cast<IAttribute*>(object)->GetOwner();
     }
     return 0;
 }
@@ -1481,6 +1553,19 @@ SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup>::~Attribute()
 {
 }
 
+// FUNCTION: 0x0062F7C0
+template<>
+void CreatureAttribute::AddMember(unsigned int id, void* member)
+{
+    CCCreature* creature = *GetValueAddress();
+    if (creature != 0) {
+        // CCObject is the primary base of CCCreature.
+        SmartObject* members = reinterpret_cast<CCObject*>(creature);
+        members->AddMember(id, static_cast<void* const volatile&>(member));
+    }
+    NotifyObservers();
+}
+
 // FUNCTION: 0x00631910
 template<>
 SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::~Attribute()
@@ -1760,6 +1845,15 @@ template <> void* ExternalStringAttribute::GetTextInto(void* out)
     return out;
 }
 
+// FUNCTION: 0x00696820
+template<>
+ECBase::ECString ExternalStringAttribute::GetText()
+{
+    ECBase::ECString result;
+    result = *Get();
+    return result;
+}
+
 // FUNCTION: 0x00696950
 template<>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage, SmartData::ObserverNotification>::~Attribute()
@@ -1903,6 +1997,13 @@ SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>::~Attrib
 {
 }
 
+// FUNCTION: 0x006A4AC0
+template<>
+void* SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<Equipment>::GetMemberName(Get(), id);
+}
+
 // FUNCTION: 0x006A4AE0
 template <>
 void* SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>::CreateMemberIterator()
@@ -1925,6 +2026,13 @@ void* SmartData::Attribute<Equipment*, SmartData::IndexedPointerMemberLookup>::C
 template<>
 SmartData::Attribute<Inventory*, SmartData::IndexedPointerMemberLookup>::~Attribute()
 {
+}
+
+// FUNCTION: 0x006A4B70
+template<>
+void* SmartData::Attribute<Inventory*, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<Inventory>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x006A4B90
@@ -1962,6 +2070,12 @@ void SmartData::Attribute<AbilityInstance*, SmartData::PointerMemberLookup>::Add
         (*p)->AddMember(key, value);
     }
     this->NotifyObservers();
+}
+
+// FUNCTION: 0x006AED50
+template<>
+SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute*>, SmartData::IndexedPointerMemberLookup>::~Attribute()
+{
 }
 
 // FUNCTION: 0x006AEE50
@@ -2276,6 +2390,13 @@ SmartData::Attribute<ChanterBoard*, SmartData::PointerMemberLookup>::Attribute(C
 // FUNCTION: 0x006EB1F0
 template<>
 SmartData::Attribute<ChanterBoard*, SmartData::PointerMemberLookup>::~Attribute()
+{
+}
+
+// FUNCTION: 0x006EB390
+template<>
+TlkAttribute::Attribute(const Attribute& other)
+    : InternalStorage<TlkString>(other.value)
 {
 }
 
@@ -2814,6 +2935,24 @@ int SmartData::Attribute<CCCreature*, SmartData::PointerMemberLookup>::GetMember
         return static_cast<SmartData::SmartObject*>(reinterpret_cast<CCObject*>(value))->GetMemberCount();
     }
     return 0;
+}
+
+// FUNCTION: 0x007005D0
+template<>
+void* CreatureAttribute::GetOwner()
+{
+    CCCreature* creature = value;
+    if (creature != 0) {
+        return static_cast<SmartObject*>(reinterpret_cast<CCObject*>(creature))->GetOwner();
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00709640
+template<>
+ObjectIDAttribute::Attribute(const Attribute& other) throw()
+    : InternalStorage<unsigned int>(other.value)
+{
 }
 
 // FUNCTION: 0x007218C0
@@ -3388,10 +3527,24 @@ SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup>::~Attribu
 {
 }
 
+// FUNCTION: 0x0073FAB0
+template<>
+void* SmartData::Attribute<Backpack*, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<Backpack>::GetMemberName(Get(), id);
+}
+
 // FUNCTION: 0x0073FAD0
 template<>
 SmartData::Attribute<PlotItems*, SmartData::IndexedPointerMemberLookup>::~Attribute()
 {
+}
+
+// FUNCTION: 0x0073FB30
+template<>
+void* SmartData::Attribute<PlotItems*, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<PlotItems>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x0073FB50
@@ -3404,6 +3557,13 @@ SmartData::Attribute<Money*, SmartData::PointerMemberLookup>::~Attribute()
 template<>
 SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup>::~Attribute()
 {
+}
+
+// FUNCTION: 0x0074D510
+template<>
+void* SmartData::Attribute<ItemRepository*, SmartData::IndexedPointerMemberLookup>::GetMemberName(unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<ItemRepository>::GetMemberName(Get(), id);
 }
 
 // FUNCTION: 0x007510E0
@@ -3470,6 +3630,20 @@ int SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, S
     return (reinterpret_cast<const char*>(value.RawLast()) - first) >> 4;
 }
 
+// FUNCTION: 0x0076B6F0
+template<>
+UnsignedAttributeArray::Attribute(const Attribute& other)
+    : InternalStorage<T>(other.value)
+{
+}
+
+// FUNCTION: 0x0076B770
+template<>
+UnsignedAttributeArray::Attribute(const T& value)
+    : InternalStorage<T>(value)
+{
+}
+
 // FUNCTION: 0x0076B7F0
 template<>
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >, SmartData::IndexedMemberLookup>*
@@ -3481,6 +3655,15 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, Smart
         (this->*notify)(this);
     }
     return this;
+}
+
+// FUNCTION: 0x0076C620
+template<>
+void UnsignedAttributeArray::SetFromText(void* text)
+{
+    T values(*GetValueAddress());
+    ArrayFromText(text, &values);
+    Set(values);
 }
 
 // FUNCTION: 0x007AE950
@@ -3536,6 +3719,20 @@ void* SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float, SmartD
     return IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup> >>::GetMemberName(GetValueAddress(), key);
 }
 
+// FUNCTION: 0x007B7720
+template<>
+FloatAttributeArray::Attribute(const Attribute& other)
+    : InternalStorage<T>(other.value)
+{
+}
+
+// FUNCTION: 0x007B77A0
+template<>
+FloatAttributeArray::Attribute(const T& value)
+    : InternalStorage<T>(value)
+{
+}
+
 // FUNCTION: 0x007B7820
 template<>
 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup> >, SmartData::IndexedMemberLookup>*
@@ -3554,6 +3751,15 @@ template<>
 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>, SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*> const& value)
     : InternalStorage<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>>(value)
 {
+}
+
+// FUNCTION: 0x007BAE00
+template<>
+void FloatAttributeArray::SetFromText(void* text)
+{
+    T values(*GetValueAddress());
+    ArrayFromText(text, &values);
+    Set(values);
 }
 
 // FUNCTION: 0x007BCFB0
@@ -3648,5 +3854,10 @@ SmartData::Attribute<ECBase::ECDynArray<MapLocation*>, SmartData::IndexedPointer
 template<>
 SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint*>, SmartData::IndexedPointerMemberLookup>::Attribute(ECBase::ECDynArray<MapTravelPoint*> const& value)
     : InternalStorage<ECBase::ECDynArray<MapTravelPoint*>>(value)
+{
+}
+// FUNCTION: 0x00895130
+SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Attribute(const Attribute& other)
+    : InternalStorage<AttributeMembers>(other.value)
 {
 }

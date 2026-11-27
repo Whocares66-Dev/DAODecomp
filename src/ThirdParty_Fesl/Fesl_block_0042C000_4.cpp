@@ -220,18 +220,6 @@ void __stdcall FUN_0042E000(DaoObj* object, int lid, int gid, int pid, char keep
     object->FUN_00424580("HKEEP", keep != 0);
 }
 
-// From src/ThirdParty_Fesl/0x0042E950_FUN_0042E950.cpp
-// FUNCTION: 0x0042E950
-void FeslWrapper::Build(FeslTxn* txn, int a1, int a2, int a3, int a4, int a5,
-                       int a6, int a7, int a8, int a9, int a10, int a11, int a12)
-{
-    int value = DAT_00BF15D4;
-    txn->Init();
-    txn->unk18 = 0x61636374;
-    txn->SetTxn("TXN", value);
-    Forward(txn, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12);
-}
-
 // From src/ThirdParty_Fesl/0x0042EBD0_FUN_0042EBD0.cpp
 // FUNCTION: 0x0042EBD0
 void FUN_0042EBD0() {
@@ -292,18 +280,6 @@ void __fastcall FUN_0042EE30(FeslArray* self, void*, FeslRecord* pos, FeslRecord
         self->end = allocation + capacity;
         self->last = pos;
     }
-}
-
-// From src/ThirdParty_Fesl/0x0042EFB0_FUN_0042EFB0.cpp
-// FUNCTION: 0x0042EFB0
-void FeslHashOwner::FUN_0042EFB0(unsigned key, FeslHashEntry* entry) {
-    Pair8 pair;
-    pair.key = key;
-    pair.value = entry;
-    BoolTag tag;
-    tag.value = false;
-    table.FUN_0042E620(&pair, tag);
-    entry->key = key;
 }
 
 // From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp

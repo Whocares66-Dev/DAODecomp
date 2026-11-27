@@ -79,25 +79,6 @@ public:
 };
 // Updates the state at +0xab8 using the selected target or target list.
 
-// From src/ThirdParty_Scaleform/0x009509E0_FUN_009509E0.cpp
-// FUNCTION: 0x009509E0
-bool GFxMovieRoot::FUN_009509E0(const char* label, int offset) {
- if (!unk24) return false;
- int frame = -1;
- if (unk28->def->lookup->Find(label, &frame, 0)) {
-   GotoFrame(frame + offset);
-   return true;
- }
- GFxLog* first = (GFxLog*)state.GetStateAddRef(GFxState::State_Log);
- if (first) {
-   first->Release();
-   GFxLog* log = (GFxLog*)state.GetStateAddRef(GFxState::State_Log);
-   FUN_0094F110((char*)log + 0x14, "Error: MovieImpl::GotoLabeledFrame('%s') unknown label\n", label);
-   if (log) log->Release();
- }
- return false;
-}
-
 // From src/ThirdParty_Scaleform/0x00951960_FUN_00951960.cpp
 // FUNCTION: 0x00951960
 void FUN_00951960(Array* array, int, int end)

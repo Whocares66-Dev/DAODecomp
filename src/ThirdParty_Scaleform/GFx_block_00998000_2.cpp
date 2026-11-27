@@ -138,17 +138,6 @@ void* __fastcall FUN_0099AD90(Interface* p) {
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0099AE60_FUN_0099AE60.cpp
-// FUNCTION: 0x0099AE60
-bool GASObject::FUN_0099AE60(int a, GASObject* context, Ref* value) {
-    bool result = f6(a, context->FUN_00983980(&value, a, -1), value);
-    Ref* p = value;
-    --p->count;
-    _ReadWriteBarrier();
-    if (p->count == 0) p->FUN_009802B0();
-    return result;
-}
-
 // From src/ThirdParty_Scaleform/0x0099B600_FUN_0099B600.cpp
 // FUNCTION: 0x0099B600
 Link* __fastcall FUN_0099B600(Node* p, void*, int a, int b) {

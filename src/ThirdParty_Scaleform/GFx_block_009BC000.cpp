@@ -105,15 +105,6 @@ bool Wrapper::FUN_009BD2B0(Node** other, const char* text) {
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x009BE240_FUN_009BE240.cpp
-// FUNCTION: 0x009BE240
-void FUN_009BE240(Outer* o)
-{
-    Inner* p = o->ptr;
-    p->FUN_00983360();
-    p->flag = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009BE3E0_FUN_009BE3E0.cpp
 // FUNCTION: 0x009BE3E0
 void FUN_009BE3E0(State* param_1)

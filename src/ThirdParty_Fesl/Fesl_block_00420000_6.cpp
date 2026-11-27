@@ -165,22 +165,6 @@ void __fastcall FUN_00422640(char* self, int, int value)
     Dispatch((FeslCallback*)(self + 0x20), value, *(int*)(self + 0x3c));
 }
 
-// From src/ThirdParty_Fesl/0x004233C0_FUN_004233C0.cpp
-// FUNCTION: 0x004233C0
-StatIter* StatIter::FUN_004233C0(FeslObject* field) {
-    this->field = field;
-    this->unk8 = 0;
-    int v = field->FUN_0041FC40("stats.[]");
-    int result;
-    if (v) {
-        result = DirtySDK::TagFieldGetNumber(v, 0);
-    } else {
-        result = 0;
-    }
-    this->value = result;
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x00423460_FUN_00423460.cpp
 // FUNCTION: 0x00423460
 void Unknown::FUN_00423460(short a, int b) {

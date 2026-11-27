@@ -114,13 +114,6 @@ void GFxShapeCharacterDef::vfunction13(int value, float amount) {
     resource.FUN_0094A7D0(value, amount);
 }
 
-// From src/ThirdParty_Scaleform/0x0094CB70_FUN_0094CB70.cpp
-// FUNCTION: 0x0094CB70
-Value Object::FUN_0094CB70()
-{
-    return unk4C;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D0E0_FUN_0094D0E0.cpp
 // FUNCTION: 0x0094D0E0
 void FUN_0094D0E0(GArrayDataBase<void*>** array) {

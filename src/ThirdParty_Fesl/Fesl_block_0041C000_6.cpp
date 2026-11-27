@@ -100,16 +100,6 @@ public:
 };
 }
 
-// From src/ThirdParty_Fesl/0x0041CC70_FUN_0041CC70.cpp
-// FUNCTION: 0x0041CC70
-Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041E2D0_FUN_0041E2D0.cpp
 // FUNCTION: 0x0041E2D0
 void FeslObject::FUN_0041E2D0(int value)

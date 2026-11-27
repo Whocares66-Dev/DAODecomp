@@ -307,15 +307,6 @@ void __stdcall FUN_00428810(FeslObj *param_1, const char *param_2, unsigned para
 	param_1->FUN_00424580("periodId", uVar2);
 }
 
-// From src/ThirdParty_Fesl/0x004288E0_FUN_004288E0.cpp
-// FUNCTION: 0x004288E0
-void FeslStandIn::FUN_004288E0(unsigned char* value)
-{
-    unsigned int old = this->unk08;
-    this->unk08 = old + 1;
-    this->FUN_00423400(old, value);
-}
-
 // From src/ThirdParty_Fesl/0x00428BC0_FUN_00428BC0.cpp
 // FUNCTION: 0x00428BC0
 void __stdcall FUN_00428BC0(FeslPacket* packet)

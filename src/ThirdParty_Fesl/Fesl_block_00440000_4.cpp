@@ -263,14 +263,6 @@ FESL::Object* FESL::Object::Destroy(unsigned char flags)
     return this;
 }
 
-// From src/ThirdParty_Fesl/0x004437C0_FUN_004437C0.cpp
-// FUNCTION: 0x004437C0
-void __fastcall FUN_004437C0(void* context, __int64 a, __int64 b)
-{
-    FUN_00443630(context, a, b);
-    _ReadWriteBarrier();
-}
-
 // From src/ThirdParty_Fesl/0x00443A90_FUN_00443A90.cpp
 // FUNCTION: 0x00443A90
 void __fastcall FUN_00443A90(void* self)

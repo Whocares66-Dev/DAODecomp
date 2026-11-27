@@ -14,6 +14,12 @@ const GFxFillStyle* GFxShapeBase::vf10_00944580(UInt* count) const
     return 0;
 }
 
+// FUNCTION: 0x009471C0
+void GFxShapeBase::AddRef()
+{
+    InterlockedExchangeAdd(&RefCount, 1);
+}
+
 // FUNCTION: 0x00948960
 Float GFxShapeBase::vf15_00948960() const
 {
@@ -38,6 +44,15 @@ static GINLINE int GFx_ComputeShapeScaleKey(Float scaleArg, bool useEdgeAAArg)
     }
 
     return GFx_GetFloatExponent(scaleArg) / 2;
+}
+
+// FUNCTION: 0x00948970
+void GFxShapeBase::vf01_00948970(GRectF* __restrict out) const
+{
+    out->Left = Bound.Left;
+    out->Top = Bound.Top;
+    out->Right = Bound.Right;
+    out->Bottom = Bound.Bottom;
 }
 
 // FUNCTION: 0x00948990

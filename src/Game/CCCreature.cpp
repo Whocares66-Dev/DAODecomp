@@ -3124,6 +3124,14 @@ void CCCreature::UpdateInteractionMarker(bool force, bool highlightHeld)
     }
 }
 
+// From src/Game/0x006A53D0_CCCreature_OnAnimationPlayed.cpp
+// FUNCTION: 0x006A53D0
+void CCCreature::OnAnimationPlayed()
+{
+    CCObject::OnAnimationPlayed();
+    ResumeLookAt();
+}
+
 // From src/Game/0x006A53E0_CCCreature_UpdateAILevel.cpp
 // FUNCTION: 0x006A53E0
 void CCCreature::UpdateAILevel()
@@ -6330,6 +6338,13 @@ void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
     ((MessageRegistry*)this)->Register(reinterpret_cast<unsigned int*>(CCCreature::StaticClassInfo()),
         reinterpret_cast<unsigned int*>(&ShowAbilityHeaderMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
+}
+
+// From src/Game/0x006B0F10_CCCreatureMember9A4_CCCreatureMember9A4.cpp (the library's CCCreatureMember9A4 is
+// CCCreature::SoundSetData, the member at +0x9A4)
+// FUNCTION: 0x006B0F10
+CCCreature::SoundSetData::~SoundSetData()
+{
 }
 
 // From src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp

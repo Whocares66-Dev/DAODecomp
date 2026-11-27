@@ -485,7 +485,7 @@ bool CSSubActionHandler::HasCreatureAndSubAction(CCCreature* creature, SubAction
 }
 
 // FUNCTION: 0x007A2260
-bool __stdcall CSSubActionHandler::HasData(CDataArrays* data, CCCreature* creature)
+bool CSSubActionHandler::HasData(CDataArrays* data, CCCreature* creature)
 {
     return data ? true : false;
 }

@@ -61,37 +61,6 @@ Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestruct
     return this;
 }
 
-// From src/ThirdParty_Fesl/0x0041CC90_FUN_0041CC90.cpp
-// FUNCTION: 0x0041CC90
-unsigned char* __fastcall FUN_0041CC90(unsigned char* p) {
-    *(unsigned int*)(p + 0x50) = 0;
-    *(unsigned int*)(p + 0x54) = 0;
-    *p = 0;
-    p[0x40] = 0;
-    *(unsigned int*)(p + 0x60) = 0;
-    *(unsigned int*)(p + 0x64) = 0;
-    *(unsigned int*)(p + 0x58) = 0;
-    *(unsigned int*)(p + 0x5c) = 0;
-    return p;
-}
-
-// From src/ThirdParty_Fesl/0x0041CCB0_FUN_0041CCB0.cpp
-// FUNCTION: 0x0041CCB0
-char* __fastcall FUN_0041CCB0(char* dst)
-{
-    if (!DAT_00BF1084)
-        *dst = 0;
-    else
-        strncpy(dst, DAT_00BF1084, 32);
-    *(int*)(dst + 0x20) = 0;
-    *(int*)(dst + 0x24) = 0;
-    return dst;
-}
-
-// From src/ThirdParty_Fesl/0x0041CCF0_FUN_0041CCF0.cpp
-// FUNCTION: 0x0041CCF0
-FUN_0041CCF0::FUN_0041CCF0(int value) : unk0(value), unk4(0) {}
-
 // From src/ThirdParty_Fesl/0x0041CD10_FUN_0041CD10.cpp
 // FUNCTION: 0x0041CD10
 int FeslObject::FUN_0041CD10(FeslHolder* holder) {

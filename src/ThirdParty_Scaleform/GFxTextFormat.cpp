@@ -125,6 +125,57 @@ void GFxTextFormat::SetFontList(const char* fonts, UPInt length)
         PresentMask &= ~PresentMask_SingleFontName;
 }
 
+// FUNCTION:0x009A0CE0
+void GFxTextFormat::SetFontList(const wchar_t* pfontList, UPInt fontListSz)
+{
+    if (fontListSz == GFC_MAX_UPINT)
+        fontListSz = gfc_wcslen(pfontList);
+
+    if (IsFontHandleSet())
+    {
+        if (FontList.GetLength() == fontListSz)
+        {
+            for (UPInt i = 0; i < fontListSz; ++i)
+            {
+                if (gfc_towlower((wchar_t)FontList[i]) != gfc_towlower(pfontList[i]))
+                {
+                    ClearFontHandle();
+                    break;
+                }
+            }
+        }
+        else
+            ClearFontHandle();
+    }
+    FontList.Resize(0);
+    FontList.AppendString(pfontList, fontListSz);
+    PresentMask |= PresentMask_FontList;
+    if (strchr(FontList.ToCStr(), ',') == NULL)
+        PresentMask |= PresentMask_SingleFontName;
+    else
+        PresentMask &= ~PresentMask_SingleFontName;
+}
+
+// FUNCTION: 0x009A0DC0
+void GFxTextFormat::SetFontName(const char* text, UPInt length)
+{
+    if (length == GFC_MAX_UPINT)
+        length = gfc_strlen(text);
+    SetFontList(text, length);
+}
+
+// FUNCTION: 0x009A0E20
+void GFxTextFormat::SetBold(bool enabled)
+{
+    if (IsFontHandleSet() && IsBold() != enabled)
+        ClearFontHandle();
+    if (enabled)
+        FormatFlags |= Format_Bold;
+    else
+        FormatFlags &= ~Format_Bold;
+    PresentMask |= PresentMask_Bold;
+}
+
 // FUNCTION: 0x009A0E80
 void GFxTextFormat::SetItalic(bool enabled)
 {
@@ -135,4 +186,19 @@ void GFxTextFormat::SetItalic(bool enabled)
     else
         FormatFlags &= ~Format_Italic;
     PresentMask |= PresentMask_Italic;
+}
+
+// FUNCTION: 0x009A13C0
+void GFxTextFormat::InitByDefaultValues()
+{
+    SetColor32(0);
+    SetFontList("Times New Roman");
+    SetFontSize(12.0f);
+    SetBold(false);
+    SetItalic(false);
+    SetUnderline(false);
+    SetKerning(false);
+    ClearAlpha();
+    ClearLetterSpacing();
+    ClearUrl();
 }

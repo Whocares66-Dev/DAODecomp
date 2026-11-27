@@ -106,16 +106,6 @@ __forceinline Arguments* init(Arguments* p, int b) {
 }
 // Builds an argument block and forwards it through virtual slot 2.
 
-// From src/ThirdParty_Fesl/0x004241F0_FUN_004241F0.cpp
-// FUNCTION: 0x004241F0
-void Receiver::FUN_004241F0() {
-    if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-    int* p;
-    if (DAT_00C1D9E0) p = (int*)DAT_00C1D9E0->allocate(12, 0);
-    else p = (int*)malloc(12);
-    FUN_0041F530(p ? Init(p) : 0);
-}
-
 // From src/ThirdParty_Fesl/0x00424460_FUN_00424460.cpp
 // FUNCTION: 0x00424460
 void* FeslFields::FUN_00424460(unsigned char* p, int value) {

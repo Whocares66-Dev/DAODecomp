@@ -8,10 +8,21 @@ bool FUN_00A08DE0(OC3Ent::Face::FxString& value, const char* text);
 namespace OC3Ent {
 namespace Face {
 
+extern FxArray<FxArchive*>* DAT_00C4BD64;
+
+static __forceinline void DestroyArchiveRegistry(FxArray<FxArchive*>* registry)
+{
+    if (registry) {
+        FxFree(registry->data, registry->capacity * sizeof(*registry->data));
+        registry->capacity = 0;
+        registry->data = 0;
+        registry->count = 0;
+    }
+}
+
 void FUN_00A0FDB0(bool);
 
 FxClass* FUN_00A0DBC0(const FxName& name);
-extern FxArray<FxArchive*>* DAT_00C4BD64;
 
 static __forceinline const char* ArchiveNameCString(FxString& text)
 {
@@ -290,6 +301,27 @@ void FxArchive::NameDirectory::InternNames()
     }
 }
 
+// FUNCTION: 0x00A0E8A0
+void FxArchive::DiscardObjects(bool destroy)
+{
+    unsigned count = directory->references.count;
+    for (unsigned i = 0; i < count; ++i) {
+        Directory::ObjectReference* entry = directory->references.data[i];
+        if (destroy)
+            entry->vf04();
+        entry->unk4 = 0;
+        entry->unk8 = 0;
+    }
+    Directory* current = directory;
+    FxArray<Directory::ObjectReference*>* references = &current->references;
+    Directory::ObjectReference** data = references->data;
+    static_cast<Directory::ObjectReference** volatile&>(references->data) = 0;
+    unsigned capacity = static_cast<volatile unsigned&>(references->capacity);
+    references->capacity = 0;
+    references->count = 0;
+    FxFree(data, capacity * sizeof(*data));
+}
+
 // FUNCTION: 0x00A0EA20
 bool FxArchive::ClassVersions::Find(const char* text, unsigned short& out) {
     unsigned int hash = 0x1505;
@@ -420,6 +452,15 @@ void FUN_00A0FDB0(bool destroy) {
         (volatile unsigned int&)a->count = 0;
         OC3Ent::Face::FxFree(p, n * 4);
     }
+}
+
+// FUNCTION: 0x00A0FE40
+void FUN_00A0FE40()
+{
+    FUN_00A0FDB0(false);
+    DestroyArchiveRegistry(DAT_00C4BD64);
+    FxFree(DAT_00C4BD64, sizeof(*DAT_00C4BD64));
+    DAT_00C4BD64 = 0;
 }
 
 // FUNCTION: 0x00A19920

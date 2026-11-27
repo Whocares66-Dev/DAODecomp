@@ -297,6 +297,72 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECSt
     return true;
 }
 
+// FUNCTION: 0x0084E3F0
+float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString* name)
+{
+    FacialAnimationManager* self = this;
+    float result = -1.0f;
+    ECBase::ECString* nm = name;
+    Multithreading::ScopedLock lock(&self->mutexA8, false);
+    lock.Lock(-1);
+    ECBase::ECString key;
+    if (name->EndsWithNoCase(s_fxeExtension, s_fxeExtension.length())) {
+        unsigned length = name->length() - s_fxeExtension.length();
+        name->Left(length).ToLowerAscii(key);
+    } else {
+        name->ToLowerAscii(key);
+    }
+    OC3Ent::Face::FxAnimSet** slot = unk8.FindOrDefault(key);
+    OC3Ent::Face::FxAnimSet* set = *slot;
+    bool loaded = false;
+    if (set == 0) {
+        loaded = true;
+        LoadAnimSetInternal(name);
+        slot = unk8.FindOrDefault(key);
+        set = *slot;
+        if (set == 0) {
+            return -1.0f;
+        }
+    }
+    OC3Ent::Face::FxName fx(key.ToNarrow().c_str());
+    const OC3Ent::Face::FxAnimGroup& a = set->GetAnimGroup();
+    unsigned found = (unsigned)-1;
+    unsigned num = a.anims.count;
+    for (unsigned i = 0; i < num; ++i) {
+        const OC3Ent::Face::FxAnim* e = &a.anims.data[i];
+        bool match;
+        if (e->name.entry != 0) {
+            match = *e->name.entry == *fx.entry;
+        } else {
+            OC3Ent::Face::FxRefString** n = OC3Ent::Face::FxName::NullName.entry;
+            e->name.entry = n;
+            match = *e->name.entry == *fx.entry;
+        }
+        if (match) {
+            found = i;
+            break;
+        }
+    }
+    if (found != -1) {
+        const OC3Ent::Face::FxAnimGroup* b = &set->GetAnimGroup();
+        const OC3Ent::Face::FxAnim& e = b->anims.data[found];
+        result = e.unk1C - e.unk18;
+        float temp = set->GetAnimGroup().anims.data[found].unk1C;
+        if (result > temp) {
+            const OC3Ent::Face::FxAnim& c = set->GetAnimGroup().anims.data[found];
+            float duration = c.unk1C - c.unk18;
+            _ReadWriteBarrier();
+            result = duration;
+        } else {
+            result = set->GetAnimGroup().anims.data[found].unk1C;
+        }
+    }
+    if (loaded) {
+        UnloadAnimSetInternal(name);
+    }
+    return result;
+}
+
 // FUNCTION: 0x0084E6C0
 bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void* name)
 {

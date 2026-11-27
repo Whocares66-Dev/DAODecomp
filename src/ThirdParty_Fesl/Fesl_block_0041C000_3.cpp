@@ -61,16 +61,6 @@ class FeslDateTime { public: FeslDate_data FeslDate_data; char* FUN_0041D730(int
 int _snprintf(char*, unsigned, const char*, char*, int, int, int, int, int);
 // Formats the date and time as a UTC string.
 
-// From src/ThirdParty_Fesl/0x0041CBB0_FUN_0041CBB0.cpp
-// FUNCTION: 0x0041CBB0
-Physics::ISimulatable* Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041D480_FUN_0041D480.cpp
 // FUNCTION: 0x0041D480
 int __fastcall FUN_0041D460(void* self)

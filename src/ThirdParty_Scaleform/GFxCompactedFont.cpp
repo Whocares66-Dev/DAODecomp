@@ -1,6 +1,104 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxFontCompactor.h"
 
+static __forceinline UInt ReadCompactSInt15(const GPodVector<UByte>& bytes, UInt pos, SInt& value)
+{
+    const SByte* current = reinterpret_cast<const SByte*>(&bytes[pos]);
+    SInt first = *current;
+    if (!(first & 1))
+    {
+        value = first >> 1;
+        return 1;
+    }
+    value = (SInt(SByte(bytes[pos + 1])) << 7) | ((first >> 1) & 0x7f);
+    return 2;
+}
+
+// FUNCTION: 0x0095E000
+template<>
+void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::NextContour()
+{
+    if (contours)
+    {
+        pos += PathDecoder.ReadSInt15(pos, &x);
+        pos += PathDecoder.ReadSInt15(pos, &y);
+        pos += PathDecoder.ReadUInt30(pos, &edges);
+        edgePos = pos;
+        inlineEdges = true;
+        if (edges & 1)
+        {
+            UInt offset = edges >> 1;
+            edgePos = offset;
+            edgePos += PathDecoder.ReadUInt30(offset, &edges);
+            inlineEdges = false;
+        }
+        edges >>= 1;
+    }
+}
+
+// FUNCTION: 0x0095ECE0
+template<>
+Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetAdvance(UInt glyphIndex) const
+{
+    UInt pos = GlyphTableOffset + glyphIndex * 8 + 2;
+    UInt next = pos + 1;
+    const GPodBVector<UByte, 12>& bytes = *pContainer;
+    UInt high = bytes.valueAt(next);
+    UInt low = bytes.valueAt(pos);
+    return Float(UInt(SInt16((high << 8) | low)));
+}
+
+// FUNCTION: 0x0095ED40
+template<>
+Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
+{
+    int end = (int)NumKerningPairs - 1;
+    int beg = 0;
+    while (beg <= end)
+    {
+        int  mid   = (end + beg) / 2;
+        UInt pos   = KerningTablePos + mid * (2+2+2);
+        UInt char1 = Decoder.ReadUInt16fixlen(pos);
+        UInt char2 = Decoder.ReadUInt16fixlen(pos + 2);
+        if (char1 == lastCode && char2 == thisCode)
+        {
+            return Float(Decoder.ReadSInt16fixlen(pos + 4));
+        }
+        else
+        {
+            bool pairLess = (lastCode != char1) ? (lastCode < char1) : (thisCode < char2);
+            if (pairLess) end = mid - 1;
+            else          beg = mid + 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0095EE90
+template<>
+SInt GFxCompactedFont<GPodVector<UByte> >::GetGlyphIndex(UInt16 code) const
+{
+    SInt high = NumGlyphs - 1;
+    SInt low = 0;
+    if (high >= 0)
+    {
+        UInt table = GlyphTableOffset;
+        do
+        {
+            SInt mid = (high + low) / 2;
+            UInt pos = table + mid * 8;
+            UInt value = ((*pContainer)[pos + 1] << 8) | (*pContainer)[pos];
+            if (code == value)
+                return mid;
+            if (code < value)
+                high = mid - 1;
+            else
+                low = mid + 1;
+        } while (low <= high);
+    }
+    return -1;
+}
+
 // Binary search of the sorted 6-byte kerning records (char1, char2, adjustment) of a compacted font.
 // FUNCTION: 0x0095EEF0
 template<class ContainerType>
@@ -29,3 +127,55 @@ Float GFxCompactedFont<ContainerType>::GetKerningAdjustment(UInt lastCode, UInt 
 }
 
 template Float GFxCompactedFont<GPodVector<UByte> >::GetKerningAdjustment(UInt lastCode, UInt thisCode) const;
+
+// FUNCTION: 0x0095F1A0
+template<>
+void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::ReadBounds(UInt start)
+{
+    SInt value;
+    pos = start;
+    start += PathDecoder.ReadSInt15(start, &value);
+    pos = start;
+    x1 = SInt16(value);
+    start += PathDecoder.ReadSInt15(start, &value);
+    pos = start;
+    y1 = SInt16(value);
+    start += PathDecoder.ReadSInt15(start, &value);
+    pos = start;
+    x2 = SInt16(value);
+    start += PathDecoder.ReadSInt15(start, &value);
+    pos = start;
+    y2 = SInt16(value);
+}
+
+// FUNCTION: 0x0095F220
+template<>
+void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadBounds(UInt start)
+{
+    const GPodVector<UByte>& bytes = *pContainer;
+    pos = start;
+    SInt value;
+    pos += ReadCompactSInt15(bytes, pos, value);
+    x1 = SInt16(value);
+    pos += ReadCompactSInt15(bytes, pos, value);
+    y1 = SInt16(value);
+    pos += ReadCompactSInt15(bytes, pos, value);
+    x2 = SInt16(value);
+    pos += ReadCompactSInt15(bytes, pos, value);
+    y2 = SInt16(value);
+}
+
+// FUNCTION: 0x0095F310
+template<>
+void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::GetBounds(GRectF* bounds) const
+{
+    Float values[4];
+    values[0] = Float(x1);
+    values[1] = Float(y1);
+    values[2] = Float(x2);
+    values[3] = Float(y2);
+    bounds->Left = values[0];
+    bounds->Top = values[1];
+    bounds->Right = values[2];
+    bounds->Bottom = values[3];
+}

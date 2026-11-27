@@ -13,6 +13,7 @@ typedef ECBase::ECDynArray<Attribute<AbilityInstance*, PointerMemberLookup> > Ab
 typedef ECBase::ECDynArray<Attribute<bool> > BoolAttributes;
 typedef ECBase::ECDynArray<Attribute<short> > ShortAttributes;
 typedef ECBase::ECDynArray<Attribute<TlkString> > TlkStringAttributes;
+typedef ECBase::ECDynArray<Attribute<unsigned int> > UnsignedAttributes;
 typedef ECBase::ECDynArray<Attribute<float> > FloatAttributes;
 
 
@@ -64,6 +65,15 @@ void* IndexedMemberLookup<ShortAttributes>::GetMemberName(ShortAttributes*, int 
 // FUNCTION: 0x006F0C70
 template<>
 void* IndexedMemberLookup<TlkStringAttributes>::GetMemberName(TlkStringAttributes*, int index)
+{
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
+}
+
+// FUNCTION: 0x0076A180
+template<>
+void* IndexedMemberLookup<UnsignedAttributes>::GetMemberName(UnsignedAttributes*, int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);

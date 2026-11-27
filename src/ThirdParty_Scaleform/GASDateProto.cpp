@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxDate.h"
 
+extern const char DAT_00B51770[];
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -263,6 +265,15 @@ void GASDateProto::setDate(const GASFnCall& fn)
             }
         }
     }
+}
+
+// FUNCTION: 0x009C19A0
+void GASDateProto::DateSetTime(const GASFnCall& fn)
+{
+    CHECK_THIS_PTR(fn, Date, DAT_00B51770);
+    GASDate* date = static_cast<GASDate*>(fn.ThisPtr);
+    if (fn.NArgs >= 1)
+        date->SetDate(SInt64(fn.Arg(0).ToNumber(fn.Env)));
 }
 
 // FUNCTION: 0x009C1A00

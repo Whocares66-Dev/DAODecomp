@@ -142,7 +142,7 @@ public:
     DAO_DECLARE_CLASS_INFO(&Messages::MessageReceiver::s_classInfo)
 
     GUIPaperdoll(int arg1, int arg2);                // 0x007BFE10
-    GUIPaperdoll(const GUIPaperdoll& other);
+    GUIPaperdoll(const GUIPaperdoll& other);         // 0x007BDEE0
     virtual Messages::ClassInfo* GetClassInfo();     // override slot 0, 0x007BCD10
     virtual SmartData::SmartObject* Clone();         // override slot 1, 0x007BE420
     virtual int RegisterClass();                     // override slot 2, 0x007BD8F0

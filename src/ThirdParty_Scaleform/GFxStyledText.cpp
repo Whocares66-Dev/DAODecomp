@@ -168,3 +168,19 @@ pTextAllocator(allocatorArg),Paragraphs(), RTFlags(0)
     pDefaultParagraphFormat = *allocatorArg->AllocateParagraphFormat(GFxTextParagraphFormat());
     pDefaultTextFormat = *allocatorArg->AllocateTextFormat(GFxTextFormat());
 }
+
+// Parses UTF-8 HTML into styled text paragraphs via ParseHtmlImpl<char>.
+// FUNCTION: 0x009907E0
+bool GFxStyledText::ParseHtml(const char* phtml, UPInt htmlSize, HTMLImageTagInfoArray* pimgInfoArr,
+    bool multiline, bool condenseWhite, const GFxTextStyleManager* pstyleMgr)
+{
+    return ParseHtmlImpl(phtml, htmlSize, pimgInfoArr, multiline, condenseWhite, pstyleMgr);
+}
+
+// Parses wide-character HTML into styled text paragraphs via ParseHtmlImpl<wchar_t>.
+// FUNCTION: 0x009907F0
+bool GFxStyledText::ParseHtml(const wchar_t* phtml, UPInt htmlSize, HTMLImageTagInfoArray* pimgInfoArr,
+    bool multiline, bool condenseWhite, const GFxTextStyleManager* pstyleMgr)
+{
+    return ParseHtmlImpl(phtml, htmlSize, pimgInfoArr, multiline, condenseWhite, pstyleMgr);
+}

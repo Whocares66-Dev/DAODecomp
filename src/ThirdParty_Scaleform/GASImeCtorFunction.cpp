@@ -3,6 +3,19 @@
 #include "gfx/GFxIMEManager.h"
 #include "gfx/GFxPlayerImpl.h"
 
+// FUNCTION: 0x009CAC90
+void GASImeCtorFunction::getConversionMode(const GASFnCall& fn)
+{
+    if (fn.Env)
+    {
+        GPtr<GFxIMEManager> ime = fn.Env->GetMovieRoot()->GetIMEManager();
+        GASString mode = fn.Env->GetGC()->GetStringManager()->CreateConstString("UNKNOWN", 7);
+        if (ime)
+            mode = ime->GetConversionMode();
+        fn.Result->SetString(mode);
+    }
+}
+
 // FUNCTION: 0x009CAD40
 void GASImeCtorFunction::setCompositionString(const GASFnCall& fn)
 {

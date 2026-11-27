@@ -139,13 +139,6 @@ void GFxShapeBase::FUN_0094C8F0(Context** context, AnonymousThis* display) {
  Display(&p, display->unk68 > 0, display);
 }
 
-// From src/ThirdParty_Scaleform/0x0094CE80_FUN_0094CE80.cpp
-// FUNCTION: 0x0094CE80
-Value Object::FUN_0094CE80()
-{
-    return unk78;
-}
-
 // From src/ThirdParty_Scaleform/0x0094D540_FUN_0094D540.cpp
 // FUNCTION: 0x0094D540
 void __fastcall FUN_0094D540(State* s) {
@@ -163,26 +156,6 @@ void __fastcall FUN_0094D540(State* s) {
  }
 }
 
-// From src/ThirdParty_Scaleform/0x0094D5E0_FUN_0094D5E0.cpp
-// FUNCTION: 0x0094D5E0
-void UnknownObject::FUN_0094D5E0(unsigned* out)
-{
-    if (out != 0)
-        *out = value;
-    ++counter;
-    value = counter;
-}
-
-// From src/ThirdParty_Scaleform/0x0094D600_FUN_0094D600.cpp
-// FUNCTION: 0x0094D600
-Obj::Obj(int value)
-{
-    unk4 = value;
-    unk0 = 0;
-    unkC = 0;
-    unk8 = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0094DAD0_FUN_0094DAD0.cpp
 // FUNCTION: 0x0094DAD0
 void __fastcall FUN_0094DAD0(Result* self, void*, Input* input, int type) {
@@ -194,20 +167,4 @@ void __fastcall FUN_0094DAD0(Result* self, void*, Input* input, int type) {
     Stream* s = input->unk310;
     if (!s) s = &input->unk30;
     self->unk4 = ReadWord(s);
-}
-
-// From src/ThirdParty_Scaleform/0x0094DB90_FUN_0094DB90.cpp
-// FUNCTION: 0x0094DB90
-Entry94DB90* __fastcall FUN_0094DB90(Owner94DB90* self) {
-    if (self->unk7D4 == 100) {
-        ++self->unk7D0;
-        self->unk7D4 = 99;
-        if (self->unk7D0 == 100)
-            self->unk7D0 = 0;
-    }
-    unsigned index = self->unk7D0 + self->unk7D4;
-    if (index >= 100)
-        index -= 100;
-    ++self->unk7D4;
-    return (Entry94DB90*)((char*)self + index * 20);
 }

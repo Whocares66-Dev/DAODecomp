@@ -37,8 +37,12 @@ public:
         int chunkSize); // slot 12, 0x0042B1B0
     virtual void vf34(FeslUnknown_0041F960* fields); // slot 13, 0x0042B330
     virtual void vf38(FeslUnknown_0041F960* fields); // slot 14, 0x0042ACA0
-    virtual void vf3C(); // slot 15, 0x0042E8D0
-    virtual void vf40(); // slot 16, 0x0042E950
+    virtual void vf3C(FeslUnknown_0041F960* fields, __int64 userId, bool master,
+        const char* id, const char* tag, bool global, const char* status, const char* group,
+        const char* catalog, const char* product, FeslDate* start, FeslDate* end); // slot 15, 0x0042E8D0
+    virtual void vf40(FeslUnknown_0041F960* fields, __int64 userId, bool master,
+        const char* id, const char* tag, bool global, const char* status, const char* group,
+        const char* catalog, const char* product, FeslDate* start, FeslDate* end); // slot 16, 0x0042E950
     virtual void vf44(FeslUnknown_0041F960* fields, const char* key, const char* productId); // slot 17, 0x0042B2D0
     virtual void vf48(FeslUnknown_0041F960* fields, const char* nuid, const char* password, char encrypted,
         const char* info, const char* tos); // slot 18, 0x0042A4A0
@@ -81,6 +85,11 @@ public:
         __int64* xuids, unsigned nxuids); // slot 35, 0x0042B390
     virtual void vf90(FeslUnknown_0041F960* fields, const char* nuid, const char* password, const char* encrypted,
         const char* key, const char* product); // slot 36, 0x0042B230
+
+private:
+    void FUN_0042B6D0(FeslUnknown_0041F960* fields, __int64 userId, bool master,
+        const char* id, const char* tag, bool global, const char* status, const char* group,
+        const char* catalog, const char* product, FeslDate* start, FeslDate* end); // 0x0042B6D0
 };
 
 typedef char Fesl__FeslUnknown_00428460_size[sizeof(FeslUnknown_00428460) == 0xC ? 1 : -1];

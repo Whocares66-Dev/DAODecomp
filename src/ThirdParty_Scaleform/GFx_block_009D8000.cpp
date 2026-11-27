@@ -256,20 +256,3 @@ void __fastcall FUN_009DB760(void* param)
     *(int*)((char*)param + 0x1c) = 0;
     *((char*)param + 0x8d) = 0;
 }
-
-// From src/ThirdParty_Scaleform/0x009DB780_FUN_009DB780.cpp
-// FUNCTION: 0x009DB780
-void ScaleformOwnerStub::FUN_009DB780(float a, float b)
-{
-    sub.FUN_00946840((int)a, (int)b, 0);
-}
-
-// From src/ThirdParty_Scaleform/0x009DB7B0_FUN_009DB7B0.cpp
-// FUNCTION: 0x009DB7B0
-void ScaleformObject::FUN_009DB7B0(float first, float second) {
-    int secondInt = (int)second;
-    int firstInt = (int)first;
-    ScaleformObject* subobject = (ScaleformObject*)((char*)this + 0x14);
-    subobject->FUN_0094C290(firstInt, secondInt);
-    unk8D = 0;
-}

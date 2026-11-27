@@ -9,7 +9,6 @@ namespace EC { namespace Cutscene {
 class Actor::ActionJumpToPlace : public Actor::Action {
 public:
     ActionJumpToPlace(Gff4::StructReader* reader, Actor* actor);  // 0x007DC580
-    virtual ~ActionJumpToPlace();  // 0x007DC690
     virtual void Update(float dt, float tLocal);  // 0x007DC720
     virtual void OnBind();  // 0x007CD3C0
 

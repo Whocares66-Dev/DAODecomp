@@ -152,7 +152,3 @@ void Owner::FUN_00956140(int value) {
         ++p;
     } while (i < n);
 }
-
-// From src/ThirdParty_Scaleform/0x009568F0_FUN_009568F0.cpp
-// FUNCTION: 0x009568F0
-FUN_009568F0::FUN_009568F0(int value, int field) : Obj(value) { unk10 = field; }

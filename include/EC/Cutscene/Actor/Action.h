@@ -13,7 +13,7 @@ public:
     virtual void Stop();
     virtual void SetPaused(bool paused);
     virtual void CollectDependencies(void* actorList);
-    virtual void vf18();
+    virtual bool vf18();  // 0x005C5E80
     virtual int WantsSubsteps();
     virtual void OnBind();
     float EvalCurve(int curveIndex, float tLocal);

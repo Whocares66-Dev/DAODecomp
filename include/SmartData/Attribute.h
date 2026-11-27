@@ -101,6 +101,8 @@ public:
     Attribute(const Attribute&);
     ECBase::ECString& GetRef() { return this->value; }
     ECBase::ECString* GetValueAddress();
+    // GetText's by-value form is 0x00403480 for internal storage.
+    ECBase::ECString GetText();
     // out of line in the exe, the shared 0x0053CC40 (mov eax, [ecx+0xC]): the string an ExternalStorage attribute points at
     // (Attribute<ECString, NoMemberLookup, ExternalStorage> 0x00696760 SetFromText, 0x00696800 GetTextInto)
     ECBase::ECString* Get();
@@ -152,6 +154,8 @@ public:
     virtual int GetMemberCount();
     virtual void* CreateMemberIterator();
     virtual void vf48();
+    // 0x00895130 copies the named member table.
+    Attribute(const Attribute& other);
     virtual void* Set(void*);
     // out of line: SetFromText 0x00413590 copies the map from the address it returns (0x00403C70, this+0xC)
     ECBase::ECHashMap<unsigned int, IAttribute*, ECBase::ECHashParams<unsigned int> >* GetValueAddress();

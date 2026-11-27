@@ -53,3 +53,29 @@ Fesl::FeslUnknown_0042A150::Iterator Fesl::FeslUnknown_0042A150::FUN_0042A1B0(co
     }
     return entry ? Iterator(entry, slot) : Iterator(array[count], &array[count]);
 }
+
+// FUNCTION: 0x0042E620
+Fesl::FeslUnknown_0042A150::InsertResult Fesl::FeslUnknown_0042A150::FUN_0042E620(
+    const InsertValue& value, InsertHint insertHint)
+{
+    unsigned key = value.key;
+    unsigned bucket = key % bucketCount;
+    FeslHandlerNode** slot = &buckets[bucket];
+    FeslHandlerNode* node = *slot;
+    while (node) {
+        if (key == node->key)
+            return InsertResult(node, slot, false);
+        node = node->next;
+    }
+    GrowthPolicy::Result resize;
+    growth.FUN_0042E400(&resize, bucketCount, count, 1);
+    node = FUN_00425990(value);
+    if (resize.changed) {
+        bucket = key % resize.count;
+        FUN_004259F0(resize.count);
+    }
+    node->next = buckets[bucket];
+    buckets[bucket] = node;
+    ++count;
+    return InsertResult(node, &buckets[bucket], true);
+}

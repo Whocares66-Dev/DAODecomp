@@ -28,6 +28,7 @@ struct FxFaceGraphNodeHash {
     unsigned collisions;
     unsigned hits;
     FxArray<FxFaceGraphNodeHashEntry> buckets[2048];
+    ~FxFaceGraphNodeHash();  // 0x00A1B900
     FxFaceGraphNodeHash();  // 0x00A16270
     bool FUN_00A16010(const char*, FxFaceGraphNode**);  // 0x00A16010
     void Clear();  // 0x00A1B690
@@ -39,7 +40,7 @@ public:
     virtual FxClass* vf00();  // 0x00A166D0
     virtual void vf04();  // 0x00A166F0
     FxFaceGraph();  // 0x00A16150
-    virtual ~FxFaceGraph();  // 0x00A167E0
+    virtual ~FxFaceGraph();  // body 0x00A16710, deleting 0x00A167E0
     virtual void Serialize(FxArchive& arc);  // 0x00A16450
 
     void RegisterNodeType(FxFaceGraphNode* node);  // 0x00A15F20

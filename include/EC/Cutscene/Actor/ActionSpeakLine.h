@@ -3,26 +3,27 @@
 #include "EC/Cutscene/Actor/Action.h"
 #include "SoundEventInstance.h"
 #include "LocString.h"
-#include <string>
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 namespace EC { namespace Cutscene {
 class Actor::ActionSpeakLine : public Actor::Action {
 public:
     ActionSpeakLine(Gff4::StructReader* reader, Actor* actor);  // 0x007DC0D0
-    virtual ~ActionSpeakLine();  // 0x007DC430
+    virtual ~ActionSpeakLine();  // body 0x007D9760, scalar deleting destructor 0x007DC430
     virtual void Update(float dt, float tLocal);  // 0x007CF840
     virtual void Stop();  // 0x007CE660
     virtual void SetPaused(bool paused);  // 0x007CE6B0
+    virtual bool vf18();  // 0x004137C0
 
-    std::wstring unk28;  // +0x28
-    std::wstring unk44;  // +0x44
+    ECBase::ECString unk28;  // +0x28
+    ECBase::ECString unk44;  // +0x44
     unsigned char unk60;  // +0x60
-    unsigned char unk61;  // +0x61
+    bool unk61;  // +0x61
     unsigned char unk62;  // +0x62
     SoundEventInstance* unk64;  // +0x64
     int unk68;  // +0x68
-    char unk6c;  // +0x6C
+    bool unk6c;  // +0x6C
     LocString text;  // +0x70
 };
 } }

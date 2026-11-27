@@ -193,12 +193,3 @@ void* __fastcall FUN_0099AD70(Interface* object)
         return 0;
     }
 }
-
-// From src/ThirdParty_Scaleform/0x0099AE10_FUN_0099AE10.cpp
-// FUNCTION: 0x0099AE10
-bool Obj::Run(int a1, Ctx* a2, int a3, StrNode* a4)
-{
-    bool r = v4(a1, a2->FUN_00983980(&a4, a1, -1), a3, a4);
-    a4->Release();
-    return r;
-}

@@ -14,7 +14,7 @@
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
 
-namespace Renderer { class FrameBufferEffect; class FrameBufferResource; }
+namespace Renderer { class FrameBufferEffect; class FrameBufferResource; class FBFloat32Resource; class FBVector4fResource; }
 
 namespace EC { namespace Cutscene {
 class Actor::ActionFrameBufferEffect : public Actor::Action {
@@ -24,15 +24,24 @@ public:
     virtual void Update(float dt, float tLocal);  // slot 1, 0x007D4500
     virtual void Reset();  // slot 2, 0x007D4800
 
+    struct Key {
+        Renderer::FBFloat32Resource* res;
+        float def;
+        signed char curve;
+    };
+    static Key s_emptyKey;
+
     // One effect parameter's value, 0x18 bytes (ActionFrameBufferEffect::s_emptyParameter 0x00C38ED4's size; the
     // vector at +0x44 is walked with a 24-byte stride in Update 0x007D4500; ParameterSet's constructor 0x007D99B0 copies
     // six dwords into its +0x28). Members from Update: the target object (a 4-float value is stored at target+0x2C),
     // four floats, four signed curve indices (-1 = none; otherwise v[c] = EvalCurve(c, t)).
     struct ParameterValue {
-        void* target;          // +0x00
+        Renderer::FBVector4fResource* target;          // +0x00
         float v[4];            // +0x04
         signed char curve[4];  // +0x14
     };
+    static ParameterValue s_emptyParameter;
+
     // The parameters by name plus one name and value (constructor 0x007D99B0, destructor 0x007D9A80, size 0x40:
     // std::map head at +4 made by _Buynode 0x007CFF10, the name's constructor 0x004C0D90 at +0x0C, six dwords stored at
     // +0x28..+0x3C from the by-value ParameterValue argument at esp+0x44..0x58).
@@ -49,10 +58,12 @@ public:
     Renderer::FrameBufferResource* timeResource;  // +0x2C
     unsigned char addedToScreenList;  // +0x30: cleared in the constructor
     char pad31[3];  // +0x31
-    std::vector<void*> field34;  // +0x34: constructor 0x006827E0
-    ECBase::ECDynArray<ParameterValue> field44;  // +0x44: ECDynArray<ParameterValue>(unsigned int) 0x007D77A0 (the library's name)
+    ECBase::ECDynArray<Key> keys;  // +0x34: constructor 0x006827E0
+    ECBase::ECDynArray<ParameterValue> parameters;  // +0x44: ECDynArray<ParameterValue>(unsigned int) 0x007D77A0 (the library's name)
 };
 } }
 typedef char EC__Cutscene__ActionFrameBufferEffect_size[sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect) == 0x54 ? 1 : -1];
-typedef char EC__Cutscene__ActionFrameBufferEffect_off[offsetof(EC::Cutscene::Actor::ActionFrameBufferEffect, field44) == 0x44 ? 1 : -1];
+typedef char EC__Cutscene__ActionFrameBufferEffect_off[offsetof(EC::Cutscene::Actor::ActionFrameBufferEffect, parameters) == 0x44 ? 1 : -1];
+typedef char EC__Cutscene__ActionFrameBufferEffect_Key_size[sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect::Key) == 0xC ? 1 : -1];
+typedef char EC__Cutscene__ActionFrameBufferEffect_ParameterValue_size[sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue) == 0x18 ? 1 : -1];
 typedef char EC__Cutscene__ActionFrameBufferEffect_ParameterSet_size[sizeof(EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterSet) == 0x40 ? 1 : -1];

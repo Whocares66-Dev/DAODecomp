@@ -5,3 +5,5 @@
 GFxLoadQueueEntryMT_LoadCSS::~GFxLoadQueueEntryMT_LoadCSS()
 {
 }
+
+// FUNCTION: 0x00955320 GFxLoadQueueEntryMT_LoadCSS::`scalar deleting destructor'

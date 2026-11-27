@@ -131,7 +131,7 @@ struct GASValue {
     void FUN_00980E50(GASValue*);
     void FUN_00983360();
 };
-struct GASObject { void vfunction13(void*, void*, GASValue*, void*); };
+struct GASObject { void SetMemberRaw(void*, void*, GASValue*, void*); };
 union Arg { GASValue* value; unsigned char type; };
 // Copies a value and invokes the object operation with a temporary value.
 
@@ -212,46 +212,6 @@ void GFxUnknown::FUN_009A0B80(const RCPtr& value) {
     else unk2A &= 0xefff;
 }
 
-// From src/ThirdParty_Scaleform/0x009A0DC0_FUN_009A0DC0.cpp
-// FUNCTION: 0x009A0DC0
-void Owner::FUN_009A0DC0(const char* text, unsigned length) {
-    if (length == 0xffffffffu) length = strlen(text);
-    FUN_009A0C20(text, length);
-}
-
-// From src/ThirdParty_Scaleform/0x009A0E20_FUN_009A0E20.cpp
-// FUNCTION: 0x009A0E20
-void Obj::FUN_009A0E20(unsigned char value) {
-    unsigned short f = flags2A >> 11;
-    if ((unsigned char)f & 1) {
-        if ((flags28 & 1) != value) {
-            if (unk1C) unk1C->FUN_00924950();
-            unk1C = 0; _ReadWriteBarrier();
-            flags2A &= 0xf7ff;
-        }
-    }
-    if (value) { flags28 |= 1; flags2A |= 0x10; }
-    else { flags28 &= 0xfe; flags2A |= 0x10; }
-}
-
-// From src/ThirdParty_Scaleform/0x009A13C0_FUN_009A13C0.cpp
-// FUNCTION: 0x009A13C0
-void Fields::FUN_009A13C0() {
- unk20 &= 0xff000000;
- unk2A |= 1;
- FUN_009A0C20("Times New Roman", -1);
- FUN_00985A80(12.0f);
- FUN_009A0E20(0);
- FUN_009A0E80(0);
- FUN_009A0280(0);
- FUN_009A02A0(0);
- unk20 |= 0xff000000;
- unk2A &= 0xfbfd;
- unk24 = 0;
- sub.FUN_0090F390(0);
- unk2A &= 0xfeff;
-}
-
 // From src/ThirdParty_Scaleform/0x009A1440_FUN_009A1440.cpp
 // FUNCTION: 0x009A1440
 Ref* Receiver::FUN_009A1440(Ref* out, ItemRef* ref) {
@@ -270,7 +230,7 @@ bool __fastcall FUN_009200A0(char* self, void*, int** context, Arg arg)
     FUN_00980BF0((State*)&temp);
     arg.type = 3;
     temp.type = 10;
-    ((GASObject*)(self + 0x10))->vfunction13(context, (char*)*context + 0x124, &temp, &arg);
+    ((GASObject*)(self + 0x10))->SetMemberRaw(context, (char*)*context + 0x124, &temp, &arg);
     if (temp.type >= 5) temp.FUN_00983360();
     return true;
 }

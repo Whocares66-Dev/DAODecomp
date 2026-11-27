@@ -1,11 +1,27 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00442710.h"
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00422490.h"
 #include "Fesl/FeslUnknown_004424B0.h"
+#include <intrin.h>
+#include <new>
 #include <string.h>
 
+void* FUN_0041E210(unsigned size);
+
 namespace Fesl {
+
+// FUNCTION: 0x00442580
+void FeslUnknown_00442710::FUN_00442580(const char* source, unsigned __int64 id)
+{
+    char* name = unk34;
+    if (!source)
+        *name = 0;
+    else
+        strncpy(name, source, 0x80);
+    _ReadWriteBarrier();
+    unkB8 = id;
+}
 
 // FUNCTION: 0x00442710
 FeslUnknown_0041E270* FeslUnknown_00442710::FUN_00442710(__int64 id)
@@ -100,11 +116,31 @@ __int64 FeslUnknown_00442710::vf30()
 }
 
 
+} // namespace Fesl
+
+// FUNCTION: 0x00443550
+Fesl::FeslUnknown_00442710* FUN_00443550(Fesl::FeslUnknown_0042F830* hub)
+{
+    void* memory = FUN_0041E210(sizeof(Fesl::FeslUnknown_00442710));
+    if (memory)
+        return new (memory) Fesl::FeslUnknown_00442710(hub);
+    return 0;
+}
+
+namespace Fesl {
+
 // FUNCTION: 0x00443790
 void FeslUnknown_00442710::vf10(FeslUnknown_004424B0* value, FeslUnknown_0041E270* entry)
 {
     if (value->unk10 >= 0x10000)
         FUN_004432C0(value, entry);
+}
+
+// FUNCTION: 0x004437C0
+void FeslUnknown_00442710::FUN_004437C0(FeslUnknown_004424B0* value, __int64 id, const char* name)
+{
+    FUN_00443630(value, id, name);
+    _ReadWriteBarrier();
 }
 
 // FUNCTION: 0x00443AC0

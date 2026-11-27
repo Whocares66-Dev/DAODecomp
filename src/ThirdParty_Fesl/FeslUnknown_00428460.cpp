@@ -13,6 +13,9 @@ extern unsigned char DAT_00ADFF52[];
 extern const char* DAT_00BF14A8;
 extern char* DAT_00BF14C0;
 
+extern const char* DAT_00BF15C8;
+extern const char* DAT_00BF15D4;
+
 extern char* DAT_00BF14CC;
 extern char* DAT_00BF14D8;
 extern char* DAT_00BF14E4;
@@ -667,4 +670,30 @@ void Fesl::FeslUnknown_00428460::vf24(
             fields->FUN_00424690(key, names[i * 2]);
         }
     }
+}
+
+// FUNCTION: 0x0042E8D0
+void Fesl::FeslUnknown_00428460::vf3C(
+    FeslUnknown_0041F960* fields, __int64 userId, bool master,
+    const char* id, const char* tag, bool global, const char* status, const char* group,
+    const char* catalog, const char* product, FeslDate* start, FeslDate* end)
+{
+    const char* transaction = DAT_00BF15C8;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", transaction);
+    FUN_0042B6D0(fields, userId, master, id, tag, global, status, group, catalog, product, start, end);
+}
+
+// FUNCTION: 0x0042E950
+void Fesl::FeslUnknown_00428460::vf40(
+    FeslUnknown_0041F960* fields, __int64 userId, bool master,
+    const char* id, const char* tag, bool global, const char* status, const char* group,
+    const char* catalog, const char* product, FeslDate* start, FeslDate* end)
+{
+    const char* transaction = DAT_00BF15D4;
+    fields->FUN_0041FE20();
+    fields->SetMessageType(0x61636374);
+    fields->FUN_00424690("TXN", transaction);
+    FUN_0042B6D0(fields, userId, master, id, tag, global, status, group, catalog, product, start, end);
 }

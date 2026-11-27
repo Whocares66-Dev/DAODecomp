@@ -222,24 +222,6 @@ public:
 };
 // Recursively releases the left branches and iterates through the right branches.
 
-// From src/ThirdParty_Fesl/0x0042C430_FUN_0042C430.cpp
-// FUNCTION: 0x0042C430
-void FeslState::FUN_0042C430(unsigned key, int arg) {
-
-    if (unk24) {
-        unk28 = unk24->unk8data;
-        unk24->unk8(key);
-        unk24 = 0;
-    }
-    unsigned saved = key;
-    FeslNode* result[2];
-    FeslMap* map = &unk4;
-    map->FUN_0042A1B0(result, &saved);
-    FeslHandler* handler = result[0] == map->unk4[map->unk8] ? 0 : result[0]->unk4;
-    unk24 = handler;
-    if (handler) handler->unk4(arg);
-}
-
 // From src/ThirdParty_Fesl/0x0042C580_FUN_0042C580.cpp
 // FUNCTION: 0x0042C580
 void __fastcall FUN_0042C580(void* self, void*, FeslBuf* buf, char* session, Team* team, unsigned* attributes) {

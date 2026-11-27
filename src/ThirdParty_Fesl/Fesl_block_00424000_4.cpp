@@ -106,14 +106,6 @@ struct FeslThing { int pad0[2]; const char* unk8; int pad0C[7]; const char* unk2
 extern const char DAT_00AE1A84[];
 namespace DirtySDK { int __cdecl TagFieldGetNumber(int value, int fallback); }
 
-// From src/ThirdParty_Fesl/0x00424340_FUN_00424340.cpp
-// FUNCTION: 0x00424340
-void Holder::FUN_00424340()
-{
-    void* mem = FeslAlloc(12);
-    FUN_0041F4A0(mem ? new (mem) FeslObj : 0);
-}
-
 // From src/ThirdParty_Fesl/0x00425580_FUN_00425580.cpp
 // FUNCTION: 0x00425580
 void __fastcall FUN_00425580(unsigned char* self)
@@ -213,29 +205,6 @@ void* FUN_00425C00(void)
         atexit(FUN_00ad5350);
     }
     return DAT_00bf1dec;
-}
-
-// From src/ThirdParty_Fesl/0x00425C60_FUN_00425C60.cpp
-// FUNCTION: 0x00425C60
-bool FeslState::FUN_00425C60(unsigned index, UserInfo* out) {
- int buffer[16]; char* key = (char*)buffer;
- if (!out || index >= count) return false;
- sprintf(key,"userInfo.%i.userName",index);
- TagFieldOwner* obj = owner;
- int value = obj->FUN_0041FC40(key);
- if (value) DirtySDK::TagFieldGetString(value,out->name,64,""); else out->name[0]=0;
- sprintf(key,"userInfo.%i.userId",index);
- out->unk50=owner->FUN_00424630(key,0);
- sprintf(key,"userInfo.%i.masterUserId",index);
- obj=owner; out->unk58=obj->FUN_00424630(key,0);
- sprintf(key,"userInfo.%i.xuid",index);
- out->unk60=owner->FUN_00424630(key,0);
- sprintf(key,"userInfo.%i.namespace",index);
- obj=owner;
- char* ns=out->unk40;
- value=obj->FUN_0041FC40(key);
- if (value) DirtySDK::TagFieldGetString(value,ns,16,""); else ns[0]=0;
- return true;
 }
 
 // From src/ThirdParty_Fesl/0x00425DA0_FUN_00425DA0.cpp

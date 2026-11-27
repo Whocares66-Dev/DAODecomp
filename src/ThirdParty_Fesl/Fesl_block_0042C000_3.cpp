@@ -205,33 +205,6 @@ void Owner::FUN_0042E340(int value) {
  FUN_00429F00(Find(value), -0x68);
 }
 
-// From src/ThirdParty_Fesl/0x0042E620_FUN_0042E620.cpp
-// FUNCTION: 0x0042E620
-Result Table::FUN_0042E620(const Pair12* value, int unused)
-{
-    unsigned key = value->a;
-    unsigned bucket = key % count;
-    Pair12** slot = &buckets[bucket];
-    Pair12* node = *slot;
-    while (node) {
-        if (key == node->a) {
-            return Result(node, slot, false);
-        }
-        node = node->next;
-    }
-    Growth growth;
-    policy.FUN_0042E400(&growth, count, size, 1);
-    node = FUN_00425990(value);
-    if (growth.changed) {
-        bucket = key % growth.count;
-        FUN_004259F0(growth.count);
-    }
-    node->next = buckets[bucket];
-    buckets[bucket] = node;
-    ++size;
-    return Result(node, &buckets[bucket], true);
-}
-
 // From src/ThirdParty_Fesl/0x0042E6E0_FUN_0042E6E0.cpp
 // FUNCTION: 0x0042E6E0
 char** __fastcall FUN_0042E6E0(char** self, void*, const char* first, const char* last) {
@@ -283,18 +256,6 @@ void __stdcall FUN_0042E7F0(Item* first, Item* end) {
   ++first; p += 23;
  } while (first < end);
  }
-}
-
-// From src/ThirdParty_Fesl/0x0042E8D0_FUN_0042E8D0.cpp
-// FUNCTION: 0x0042E8D0
-void FeslNet::FUN_0042E8D0(FeslTxn* a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8,
-                           int a9, int a10, int a11, int a12, int a13)
-{
-    char* tag = DAT_00BF15C8;
-    a1->FUN_0041FE20();
-    a1->unk18 = 0x61636374;
-    a1->FUN_00424690("TXN", tag);
-    FUN_0042B6D0(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13);
 }
 
 // From src/ThirdParty_Fesl/0x0042E9D0_FUN_0042E9D0.cpp

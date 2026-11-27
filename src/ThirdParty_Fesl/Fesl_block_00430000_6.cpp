@@ -212,20 +212,6 @@ struct CopyRecord {
 };
 // Copies a record's text and associated fields into a type 7 record.
 
-// From src/ThirdParty_Fesl/0x00430B10_FUN_00430B10.cpp
-// FUNCTION: 0x00430B10
-void* FUN_00430B10() {
-    if (!DAT_00C1D9E4) {
-        if (!DAT_00C1D9E0) printf("no FESL allocator defined\n");
-        void* p;
-        if (DAT_00C1D9E0) p = DAT_00C1D9E0->Allocate(0x764, 0);
-        else p = malloc(0x764);
-        if (p) DAT_00C1D9E4 = ((FeslObject*)p)->FUN_0042FE80();
-        else DAT_00C1D9E4 = 0;
-    }
-    return DAT_00C1D9E4;
-}
-
 // From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
 // FUNCTION: 0x00431F10
 int __fastcall FUN_00431F10(FeslOuter* self)

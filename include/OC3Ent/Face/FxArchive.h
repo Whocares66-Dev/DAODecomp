@@ -90,7 +90,12 @@ public:
 
     struct Directory {
         Directory();  // 0x00A0F7F0
-        struct ObjectReference;
+        struct ObjectReference {
+            virtual void vf00();
+            virtual void vf04();  // Called before clearing the fields in FxArchive::DiscardObjects.
+            unsigned unk4;  // +0x04
+            unsigned unk8;  // +0x08
+        };
         FxArray<FxObject*> objects;  // +0x00
         FxArray<ObjectReference*> references;  // +0x0C
         NameDirectory names;  // +0x18

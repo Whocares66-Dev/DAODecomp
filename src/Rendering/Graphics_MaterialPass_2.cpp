@@ -3,15 +3,6 @@
 #include <string.h>
 
 namespace Graphics {
-class MaterialPass {
-public:
-    char pad0[0x54];
-    int unk54;
-    int* GetStateBlockRef();
-};
-}
-
-namespace Graphics {
 
 struct ShaderParameterRecord {
     std::string name;
@@ -32,13 +23,6 @@ static bool FindParameterRecord(const ECBase::ECDynArray<ShaderParameterRecord>&
         }
     }
     return false;
-}
-
-// From src/Rendering/0x00503950_Graphics_MaterialPass_GetStateBlockRef.cpp
-// FUNCTION: 0x00503950
-int* Graphics::MaterialPass::GetStateBlockRef()
-{
-    return &unk54;
 }
 
 // From src/Rendering/0x00504660_Graphics_MaterialPass_FindParameterRecord.cpp

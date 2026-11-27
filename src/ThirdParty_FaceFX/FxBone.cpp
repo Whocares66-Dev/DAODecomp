@@ -17,6 +17,21 @@ FxObject* FUN_00A149D0();
 extern FxClass* DAT_00C4BDB4;
 FxClass* CreateFxBoneClass();
 
+// FUNCTION: 0x00A148D0
+FxBone::FxBone()
+{
+    static_cast<volatile float&>(field8[0]) = 0.0f;
+    field8[1] = 0.0f;
+    field8[2] = 0.0f;
+    field14[0] = 1.0f;
+    field14[1] = 0.0f;
+    field14[2] = 0.0f;
+    field14[3] = 0.0f;
+    field24[0] = 0.0f;
+    field24[1] = 0.0f;
+    field24[2] = 0.0f;
+}
+
 // FUNCTION: 0x00A14910
 FxBone::FxBone(const FxName& name, const float* translation, const float* rotation, const float* scale)
     : FxNamedObject(name)

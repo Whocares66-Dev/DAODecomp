@@ -266,17 +266,6 @@ Result* FeslTree::FUN_00442400(Result* out, FeslValue* value, int unused) {
     out->node = parent; out->inserted = false; return out;
 }
 
-// From src/ThirdParty_Fesl/0x00442580_FUN_00442580.cpp
-// FUNCTION: 0x00442580
-void FUN_00442580::Set(char* source, unsigned first, unsigned second) {
-    char* dest = unk34;
-    if (source == 0) *dest = 0;
-    else strncpy(dest, source, 0x80);
-    _ReadWriteBarrier();
-    unkB8 = first;
-    unkBC = second;
-}
-
 // From src/ThirdParty_Fesl/0x00442950_FUN_00442950.cpp
 // FUNCTION: 0x00442950
 Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {

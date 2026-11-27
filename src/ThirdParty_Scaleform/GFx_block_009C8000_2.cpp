@@ -7,7 +7,7 @@ struct GASValue {
     void FUN_00980E50(GASValue*);
     void FUN_00983360();
 };
-struct GASObject { void vfunction13(void*, void*, GASValue*, void*); };
+struct GASObject { void SetMemberRaw(void*, void*, GASValue*, void*); };
 union Arg { GASValue* value; unsigned char type; };
 // Copies a value and invokes the object operation with a temporary value.
 
@@ -96,7 +96,7 @@ bool __fastcall FUN_009C82E0(char* self, void*, int** context, Arg arg)
     FUN_00980BF0((State*)&temp);
     arg.type = 3;
     temp.type = 10;
-    ((GASObject*)(self + 0x10))->vfunction13(context, (char*)*context + 0x124, &temp, &arg);
+    ((GASObject*)(self + 0x10))->SetMemberRaw(context, (char*)*context + 0x124, &temp, &arg);
     if (temp.type >= 5) temp.FUN_00983360();
     return true;
 }
@@ -137,23 +137,6 @@ GASColorTransformObject* GASColorTransformCtorFunction::vfunction13(int arg)
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009CAC90_GASImeCtorFunction_getConversionMode.cpp
-// FUNCTION: 0x009CAC90
-void GASImeCtorFunction::getConversionMode(Args* args) {
- if (args->context) {
-  Context* context = FUN_00930D10((char*)args->context);
-  State* state = &context->state;
-  Ime* ime = state->get(0x1a);
-  Owner s; s.p = makeString(args->context->env, "UNKNOWN"); ++s.p->unkC;
-  if (ime) s.FUN_009807E0(ime->vtable->getConversionMode(ime));
-  Value* result = args->result;
-  if (result->type >= 5) FUN_00983360(result);
-  result->type = 5; result->value = s.p; ++s.p->unkC;
-  RefObj* q = s.p; if (--q->unkC == 0) q->FUN_009802B0();
-  if (ime) ime->unk8->release(ime, 0);
- }
-}
-
 // From src/ThirdParty_Scaleform/0x009CB2C0_FUN_009CB2C0.cpp
 // FUNCTION: 0x009CB2C0
 bool __fastcall FUN_009CB2C0(char* self, void*, int** context, Arg arg)
@@ -163,7 +146,7 @@ bool __fastcall FUN_009CB2C0(char* self, void*, int** context, Arg arg)
     FUN_00980BF0((State*)&temp);
     arg.type = 3;
     temp.type = 10;
-    ((GASObject*)(self + 0x10))->vfunction13(context, (char*)*context + 0x124, &temp, &arg);
+    ((GASObject*)(self + 0x10))->SetMemberRaw(context, (char*)*context + 0x124, &temp, &arg);
     if (temp.type >= 5) temp.FUN_00983360();
     return true;
 }

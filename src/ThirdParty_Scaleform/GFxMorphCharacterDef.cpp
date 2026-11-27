@@ -192,6 +192,39 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter* ins
     pMesh->Display(params, s9g.GetPtr() != NULL);
 }
 
+// FUNCTION: 0x0095C640
+void GFxMorphCharacterDef::vf11_00948CD0(GRectF* bounds) const
+{
+    bounds->SetRect(1e10f, 1e10f, -1e10f, -1e10f);
+    for (UPInt i = 0, count = Paths.size(); i < count; ++i)
+    {
+        const Path& path = Paths[i];
+        Float x = path.Ax, y = path.Ay;
+        bounds->ExpandToPoint(x, y);
+        for (UPInt j = 0, edgeCount = path.Edges.size(); j < edgeCount; ++j)
+        {
+            const Edge& edge = path.Edges[j];
+            Float t = GMath2D::CalcQuadCurveExtremum(x, edge.Cx, edge.Ax);
+            if (t > 0.0f && t < 1.0f)
+            {
+                Float px, py;
+                GMath2D::CalcPointOnQuadCurve(x, y, edge.Cx, edge.Cy, edge.Ax, edge.Ay, t, &px, &py);
+                bounds->ExpandToPoint(px, py);
+            }
+            t = GMath2D::CalcQuadCurveExtremum(y, edge.Cy, edge.Ay);
+            if (t > 0.0f && t < 1.0f)
+            {
+                Float px, py;
+                GMath2D::CalcPointOnQuadCurve(x, y, edge.Cx, edge.Cy, edge.Ax, edge.Ay, t, &px, &py);
+                bounds->ExpandToPoint(px, py);
+            }
+            bounds->ExpandToPoint(edge.Ax, edge.Ay);
+            x = edge.Ax;
+            y = edge.Ay;
+        }
+    }
+}
+
 // FUNCTION: 0x0095CB70
 void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess* load, GFxTagType tagType,
                                              GFxFillStyle& start, GFxFillStyle& end)

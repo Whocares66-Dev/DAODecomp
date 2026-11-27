@@ -6,6 +6,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Achievement.h"
+#include "AnimationEvent.h"
 #include "AddInItem.h"
 #include "AddInRecord.h"
 #include "CCModule.h"
@@ -39,6 +40,7 @@
 #include "Multithreading/TaskQueue.h"
 #include "Offer.h"
 #include "Online/DatedRecord.h"
+#include "PartyMemberRecord.h"
 #include "TintBlock.h"
 #include "PRCDownloadingContent.h"
 #include "PrereqItem.h"
@@ -49,6 +51,9 @@
 #include "TlkString.h"
 #include "Animation/BlendNode.h"
 #include "Animation/ClipContribution.h"
+#include "GraphicsStructures/ExportValue.h"
+#include "Multithreading/Thread.h"
+#include "Renderer/FrameBufferFilter.h"
 #include <utility>
 
 class AchievementRecord;
@@ -63,6 +68,7 @@ class MessageFloaty;
 class OffscreenIndicatorFloaty;
 class ActionBarFloaty;
 class StatsFloaty;
+class SoundEventInstance;
 class DebugWorldSpaceTextFloaty;
 class PartyTacticEntry;
 class PRCOffer;
@@ -92,6 +98,8 @@ typedef std::pair<unsigned int, float> LodBand;
 typedef std::pair<unsigned int, unsigned int> IdPair;
 typedef std::pair<unsigned int, CCVisualEffect*> VisualEffectEntry;
 typedef std::pair<ECString, ECString> StringPair;
+typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
+typedef GraphicsStructures::ExportValue ExportValue;
 
 // The executable calls these VC8 vector members out of line.
 template<> std::vector<ECString>::~vector();
@@ -187,6 +195,14 @@ template<> void ECBase::ECDynArray<Attribute<ECString> >::Resize(unsigned int co
 template<> void ECBase::ECDynArray<Attribute<TlkString> >::Resize(unsigned int count);
 template<> ECBase::ECDynArray<Math::VectorUA4f>&
 ECBase::ECDynArray<Math::VectorUA4f>::Assign(const ECDynArray& other);
+
+template<> void std::vector<AttachmentShape>::resize(size_type, AttachmentShape);
+// These vector destructors share the executable body at 0x0046C760.
+template<> __declspec(nothrow) std::vector<AttachmentShape>::~vector();
+template<> __declspec(nothrow) std::vector<void*>::~vector();
+template<> ECDynArray<void*>::~ECDynArray();
+template<> void ECDynArray<void*>::DeleteAll(bool);
+template<> void ECDynArray<Multithreading::Thread*>::DeleteAllVirtual(unsigned char);
 
 // FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
 template Multithreading::Thread*& ECBase::ECDynArray<Multithreading::Thread* >::Back();
@@ -336,11 +352,25 @@ void InstantiateFloatArrayConstructor()
     ECBase::ECDynArray<float> arrays[5];
 }
 
+// FUNCTION: 0x00541A10
+template<> ECDynArray<AttachmentShape>::ECDynArray(unsigned int count)
+{
+    if (count > 0) {
+        resize(count);
+    }
+}
+
 // FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled
 template void ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled(unsigned int);
 
+// FUNCTION: 0x00544C60 ECBase::ECDynArray<ExportValue>::At
+template void* ECDynArray<ExportValue>::At(unsigned int);
+
 // FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
 template void* ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At(unsigned int);
+
+// FUNCTION: 0x00546850 ECBase::ECDynArray<ExportValue>::GetSize
+template unsigned int ECDynArray<ExportValue>::GetSize();
 
 // FUNCTION: 0x00546870 ECBase::ECDynArray<ScriptVariable >::GetSize
 template unsigned int ECBase::ECDynArray<ScriptVariable >::GetSize();
@@ -353,6 +383,9 @@ template GraphicsStructures::EmitterPhysicsBindRule* ECBase::ECDynArray<Graphics
 
 // FUNCTION: 0x00548C40 ECBase::ECDynArray::GetRange
 template void ECBase::ECDynArray<VisualEffectEntry>::GetRange(VisualEffectEntry**, VisualEffectEntry**);
+
+// FUNCTION: 0x00549A00 ECBase::ECDynArray<ExportValue>::Back
+template ExportValue& ECDynArray<ExportValue>::Back();
 
 // FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray
 template ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray(unsigned int);
@@ -614,11 +647,40 @@ template ECBase::ECDynArray<Attribute<bool> >::ECDynArray(const ECBase::ECDynArr
 // FUNCTION: 0x00633DF0 ECBase::ECDynArray<Attribute<bool> >::operator=
 template ECBase::ECDynArray<Attribute<bool> >& ECBase::ECDynArray<Attribute<bool> >::operator=(const ECBase::ECDynArray<Attribute<bool> >&);
 
+// SoundEmitter's instance list uses the executable's folded Clear for 4-byte elements.
+// FUNCTION: 0x00634F20
+template<> void ECDynArray<SoundEventInstance*>::Clear(bool freeMemory)
+{
+    if (freeMemory) {
+        clear();
+        std::vector<SoundEventInstance*>().swap(*this);
+    } else if (!empty()) {
+        resize(0);
+    }
+}
+
 // FUNCTION: 0x00635100 ECBase::ECDynArray<Attribute<bool> >::ECDynArray
 template ECBase::ECDynArray<Attribute<bool> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00635180 ECBase::ECDynArray<Attribute<bool> >::Resize
 template void ECBase::ECDynArray<Attribute<bool> >::Resize(unsigned int);
+
+// CCParty releases its member records through this folded pointer-array implementation.
+// FUNCTION: 0x006352C0
+template<> void ECDynArray<PartyMemberRecord*>::DeleteAll(bool release)
+{
+    const size_t count = size();
+    for (size_t i = 0; i < count; ++i) {
+        PartyMemberRecord* member = ElementAt(i);
+        delete member;
+    }
+    if (release) {
+        clear();
+        std::vector<PartyMemberRecord*>().swap(*this);
+    } else {
+        resize(0, 0);
+    }
+}
 
 // FUNCTION: 0x0063C140 ECBase::ECDynArray<StatsFloaty* >::operator[]
 template __declspec(noinline) StatsFloaty*& ECBase::ECDynArray<StatsFloaty* >::operator[](unsigned int);
@@ -667,6 +729,24 @@ template<> void ECBase::ECDynArray<GUI::GUIScreenshotInfo*>::DestroyAll(char fre
 
 // FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect* >::At
 template void* ECBase::ECDynArray<CCVisualEffect* >::At(unsigned int);
+
+// FUNCTION: 0x00699560
+template<> void ECDynArray<AnimationEvent*>::DeleteAll(bool release)
+{
+    const size_t count = size();
+    for (size_t i = 0; i < count; ++i) {
+        AnimationEvent* event = ElementAt(i);
+        if (event != 0) {
+            delete event;
+        }
+    }
+    if (release) {
+        clear();
+        std::vector<AnimationEvent*>().swap(*this);
+    } else {
+        resize(0, 0);
+    }
+}
 
 // FUNCTION: 0x0069BD60 ECBase::ECDynArray<ECString >::GetOrDefault
 template ECString* ECBase::ECDynArray<ECString >::GetOrDefault(unsigned int);
@@ -791,6 +871,12 @@ template ECBase::ECDynArray<Attribute<unsigned int> >::ECDynArray(unsigned int);
 // FUNCTION: 0x0076B610 ECBase::ECDynArray<Attribute<unsigned int> >::Clear
 template void ECBase::ECDynArray<Attribute<unsigned int> >::Clear(bool);
 
+// FUNCTION: 0x00770FA0
+template<> ECDynArray<void*>::~ECDynArray()
+{
+    DeleteAll(false);
+}
+
 // FUNCTION: 0x00796940
 void ECBase::ECDynArray<CreatureProperty*>::DeleteAllVirtual(unsigned char freeStorage)
 {
@@ -840,6 +926,24 @@ template bool ECBase::ECDynArray<Attribute<float> >::operator!=(const ECBase::EC
 // FUNCTION: 0x007B6F20 ECBase::ECDynArray<Attribute<float> >::operator=
 template ECBase::ECDynArray<Attribute<float> >& ECBase::ECDynArray<Attribute<float> >::operator=(const ECBase::ECDynArray<Attribute<float> >&);
 
+// FUNCTION: 0x007B7440
+template<> void ECDynArray<Multithreading::Thread*>::DeleteAllVirtual(unsigned char release)
+{
+    const size_t count = size();
+    for (size_t i = 0; i < count; ++i) {
+        Multithreading::Thread* thread = ElementAt(i);
+        if (thread != 0) {
+            delete thread;
+        }
+    }
+    if (release) {
+        clear();
+        std::vector<Multithreading::Thread*>().swap(*this);
+    } else {
+        resize(0, 0);
+    }
+}
+
 // FUNCTION: 0x007CEE30 ECBase::ECDynArray<EC::Cutscene::Actor::Action* >::At
 template void* ECBase::ECDynArray<EC::Cutscene::Actor::Action* >::At(unsigned int);
 
@@ -864,6 +968,25 @@ template __declspec(noinline) MapLocationConnection& ECBase::ECDynArray<MapLocat
 
 // FUNCTION: 0x0080D430 ECBase::ECDynArray<MapTrailPoint >::At
 template void* ECBase::ECDynArray<MapTrailPoint >::At(unsigned int);
+
+// FrameBufferStage deletes its filters through this folded pointer-array implementation.
+// FUNCTION: 0x0081EEB0
+template<> void ECDynArray<Renderer::FrameBufferFilter*>::DeleteAll(bool release)
+{
+    const size_t count = size();
+    for (size_t i = 0; i < count; ++i) {
+        Renderer::FrameBufferFilter* filter = ElementAt(i);
+        if (filter != 0) {
+            delete filter;
+        }
+    }
+    if (release) {
+        clear();
+        std::vector<Renderer::FrameBufferFilter*>().swap(*this);
+    } else {
+        resize(0, 0);
+    }
+}
 
 // FUNCTION: 0x008227D0 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34>* >::At
 template void* ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34>* >::At(unsigned int);

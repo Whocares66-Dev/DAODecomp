@@ -56,16 +56,6 @@ struct FeslFilter {
 };
 // Finds a matching field and copies its value into the output buffer.
 
-// From src/ThirdParty_Fesl/0x0041CB30_FUN_0041CB30.cpp
-// FUNCTION: 0x0041CB30
-Physics::IPhysicsTriggerReport* Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags) {
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0041CD40_FUN_0041CD40.cpp
 // FUNCTION: 0x0041CD40
 int FeslObject::FUN_0041CD40(FeslObject* arg) {

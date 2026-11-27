@@ -662,6 +662,14 @@ TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(
     this->function = function;
 }
 
+// FUNCTION: 0x00844D10
+template<> void* TemplateConsoleFunc<WideCommand>::Create(const wchar_t* name, WideCommand function)
+{
+    // The factory's name argument points to the engine string passed to AddFunction.
+    const ECBase::ECString& commandName = *reinterpret_cast<const ECBase::ECString*>(name);
+    return new TemplateConsoleFunc(commandName, function, false);
+}
+
 // FUNCTION: 0x00844D80
 template<> void* TemplateConsoleFunc<WideCommand>::Execute(void* args)
 {

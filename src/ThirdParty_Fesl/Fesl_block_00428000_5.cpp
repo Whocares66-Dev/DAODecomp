@@ -306,19 +306,3 @@ FUN_0042A0F0::FUN_0042A0F0() {
     } while (count>=0);
     unk00=-1;
 }
-
-// From src/ThirdParty_Fesl/0x0042A250_FUN_0042A250.cpp
-// FUNCTION: 0x0042A250
-FeslStorage* FeslStorage::FUN_0042A250(char* first, char* last) {
-    unsigned count = last - first;
-    if (count <= (unsigned)(end - begin)) {
-        memmove(begin, first, count);
-        char* oldEnd = end;
-        char* dst = begin + count;
-        eraseRange(this, dst, oldEnd, end);
-    } else {
-        memmove(begin, first, end - begin);
-        FUN_00425AB0(first + (end - begin), last);
-    }
-    return this;
-}

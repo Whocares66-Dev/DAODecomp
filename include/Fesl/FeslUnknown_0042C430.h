@@ -4,6 +4,8 @@
 
 namespace Fesl {
 
+class FeslUnknown_004311C0;
+
 // The executable installs vftable 0x00AE4580. The constructor at
 // 0x00435190 initializes its next base at +0x2C.
 class FeslUnknown_0042C430 {
@@ -11,6 +13,8 @@ public:
     FeslUnknown_0042C430();                            // 0x0042EF70
     virtual __forceinline ~FeslUnknown_0042C430() {}   // 0x0042EB70 (scalar deleting)
     virtual void FUN_0042C430(unsigned key, int arg);  // 0x0042C430
+
+    void FUN_0042EFB0(unsigned key, FeslUnknown_004311C0* handler); // 0x0042EFB0
 
     static __forceinline void operator delete(void* p)
     {
@@ -24,7 +28,7 @@ public:
 
 private:
     FeslUnknown_0042A150 table;
-    void* activeHandler;                              // +0x24
+    FeslUnknown_004311C0* activeHandler;                              // +0x24
     int unk28;
 };
 

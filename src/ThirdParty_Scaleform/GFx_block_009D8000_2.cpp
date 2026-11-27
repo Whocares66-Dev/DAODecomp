@@ -353,17 +353,6 @@ bool Container::FUN_009DB280(int oldKey, int newKey) {
  return true;
 }
 
-// From src/ThirdParty_Scaleform/0x009DB7E0_FUN_009DB7E0.cpp
-// FUNCTION: 0x009DB7E0
-void FUN_009DB7E0_this::FUN_009DB7E0(float a, float b, float c, float d) {
-    int ia = (int)a;
-    int ib = (int)b;
-    int ic = (int)c;
-    int id = (int)d;
-    file.FUN_0094C2B0(ia, ib, ic, id);
-    *(unsigned char*)((char*)this + 0x8d) = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009DB930_FUN_009DB930.cpp
 // FUNCTION: 0x009DB930
 bool __fastcall FUN_009DB930(State* self)

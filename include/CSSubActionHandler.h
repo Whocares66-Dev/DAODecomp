@@ -89,7 +89,7 @@ public:
     int FilterMoveResult(void* creature, int result);    // 0x007A3190
     static int __cdecl GetInteractionAnimation(unsigned int param1, char param2, int param3, int param4, int param5);  // 0x007A4BC0
     bool HasCreatureAndSubAction(CCCreature* creature, SubAction* subAction);  // 0x007A2240
-    static bool __stdcall HasData(CDataArrays* data, CCCreature* creature);  // 0x007A2260
+    bool HasData(CDataArrays* data, CCCreature* creature);  // 0x007A2260
     static void __cdecl KeepWalkerOutOfConversation(CCCreature* __restrict creature, float* param);  // 0x007A3B90
     static bool __stdcall MoveBlockedByHoldPosition(void* creature);      // 0x007A2AE0
     Vector3* PlainApproachGoal(Vector3* out, CCArea* area, CCCreature* creature, const Vector3* place, float distance, float minimum);  // 0x007A31C0

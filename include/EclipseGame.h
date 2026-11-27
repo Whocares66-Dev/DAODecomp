@@ -25,7 +25,7 @@ public:
     static EclipseGame* Get();             // 0x00401F30: mov eax,[0x00C1D0A0]
     AddInsManager* GetAddInManager();      // 0x004028F0: the AddInsManager global's address
     OnlineFeatures* GetOnlineFeatures();   // 0x00402900: the OnlineFeatures global's address
-    static void DispatchInput();           // 0x004025B0
+    void DispatchInput();                  // 0x004025B0
 
     int Run(void* commandLine);            // 0x00410D30
     bool Update();                         // 0x00412EB0

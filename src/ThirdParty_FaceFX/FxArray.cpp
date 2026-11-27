@@ -220,6 +220,28 @@ void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
     }
 }
 
+// FUNCTION: 0x00A0BED0
+template<>
+void FxArray<FxChannelNodeState>::PushBack(const FxChannelNodeState& item)
+{
+    if (count >= capacity) {
+        FxArray replacement(capacity == 0 ? 1 : capacity * 2);
+        for (; replacement.count < count; ++replacement.count) {
+            const FxChannelNodeState* source = static_cast<FxChannelNodeState* volatile&>(data) + replacement.count;
+            FxChannelNodeState* destination = replacement.data + replacement.count;
+            new (destination) FxChannelNodeState(*source);
+        }
+        new (replacement.data + replacement.count) FxChannelNodeState(item);
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    } else {
+        new (data + count) FxChannelNodeState(item);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A0BF90
 template<>
 void FxArray<FxChannelNodeState>::Clear()
@@ -521,6 +543,20 @@ template<>
 FxArray<char>::~FxArray()
 {
     FxFree(data, capacity);
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// FUNCTION: 0x00A187A0
+template<>
+FxArray<FxMasterBonePose>::~FxArray()
+{
+    FxMasterBonePose* end = data + count;
+    for (FxMasterBonePose* pose = data; pose != end; ++pose)
+        if (pose)
+            pose->~FxMasterBonePose();
+    FxFree(data, capacity * sizeof(FxMasterBonePose));
     data = 0;
     count = 0;
     capacity = 0;

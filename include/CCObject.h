@@ -61,6 +61,7 @@ public:
     virtual int IsActive();                                        // 0x00699FA0
     virtual void SetFadeScale(float value);                        // slot 23, 0x00699F60 (table 0x00B1FDCC; stores fadeScale +0x198 through the +0x70 this)
     virtual AnimBase* GetAnimation();                              // slot 24, 0x0069A000 (table 0x00B1FDCC; returns animBase +0x154 through the +0x70 this)
+    virtual unsigned char IsNotDeathblowing();                     // slot 26, 0x006953C0 (table 0x00B1FDCC; through the +0x70 this)
     virtual Math::Vector4f* GetStrikePoint(Math::Vector4f* out, int unused);   // slot 29, 0x0069A090
     virtual void SetFacingAngle(float angle);
     virtual void OnPositionChanged(void* position, int flag);      // slot 31, 0x00697AE0

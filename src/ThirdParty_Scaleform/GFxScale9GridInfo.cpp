@@ -139,6 +139,9 @@ void GFxScale9GridInfo::Compute()
     ResultingGrid.Bottom = y2;
 }
 
+// FUNCTION: 0x009D5070 std::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl
+template void GTL::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl(UPInt);
+
 // From src/ThirdParty_Scaleform/0x009D56B0_GFxScale9GridInfo_GFxScale9GridInfo.cpp
 // FUNCTION: 0x009D56B0
 GFxScale9GridInfo::GFxScale9GridInfo(const GFxScale9Grid* gr, const GMatrix2D& s9gMtx, const GMatrix2D& shapeMtx, Float pixelScale, const GRectF& bounds) throw()

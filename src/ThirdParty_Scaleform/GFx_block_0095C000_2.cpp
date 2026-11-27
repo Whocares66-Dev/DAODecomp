@@ -190,19 +190,6 @@ struct Reader { Data* data; int pos; short values[4]; void FUN_0095F220(int p); 
 typedef struct { unsigned FUN_0095E230(unsigned, unsigned char*) const; unsigned FUN_0095F3D0(unsigned, int*) const; } Unnamed;
 // Decodes a packed set of signed values.
 
-// From src/ThirdParty_Scaleform/0x0095C640_FUN_0095C640.cpp
-// FUNCTION: 0x0095C640
-void GFxMorphCharacterDef::FUN_0095C640(float* b) {
- b[0]=10000000000.0f; b[1]=10000000000.0f; b[2]=-10000000000.0f; b[3]=-10000000000.0f;
- for(unsigned i=0,n=count;i<n;i++) { Curve& c=curves[i]; float x=c.x,y=c.y; bounds(b,x,y);
- for(unsigned j=0,n=c.count;j<n;j++) { float* p=c.points+j*4; float t=extremum(x,p[0],p[2]);
- if(t>0.0 && t<1.0) { evaluate(b,x,y,p[0],p[1],p,t); }
- t=extremum(y,p[1],p[3]);
- if(t>0.0 && t<1.0) { evaluate(b,x,y,p[0],p[1],p,t); }
- bounds(b,p[2],p[3]); x=p[2]; y=p[3]; }
- }
-}
-
 // From src/ThirdParty_Scaleform/0x0095CEE0_FUN_0095CEE0.cpp
 // FUNCTION: 0x0095CEE0
 void GFxArrayData::FUN_0095CEE0(unsigned n) {
@@ -211,28 +198,6 @@ void GFxArrayData::FUN_0095CEE0(unsigned n) {
  if(!n) ClearCapacity();
  else if(n>count || n<=count/2) FUN_009229C0(n+n/4);
  for(unsigned i=old;i<n;++i) { Math::VectorUA4f* p=data+i; if(p) p->VectorUA4f::VectorUA4f(); }
-}
-
-// From src/ThirdParty_Scaleform/0x0095E000_FUN_0095E000.cpp
-// FUNCTION: 0x0095E000
-void PagedByteCursor::FUN_0095E000()
-{
-    if (flag18 != 0)
-    {
-        pos += Read(pos, &v10);
-        pos += Read(pos, &v14);
-        pos += FUN_0095DEE0(pos, &v1c);
-        v20 = pos;
-        b24 = 1;
-        if (v1c & 1)
-        {
-            unsigned u = v1c >> 1;
-            v20 = u;
-            v20 += FUN_0095DEE0(u, &v1c);
-            b24 = 0;
-        }
-        v1c = v1c >> 1;
-    }
 }
 
 // From src/ThirdParty_Scaleform/0x0095E110_FUN_0095E110.cpp
@@ -252,19 +217,6 @@ void FUN_0095F310_Data::FUN_0095E110() {
         }
         edgesLeft >>= 1;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0095E1D0_FUN_0095E1D0.cpp
-// FUNCTION: 0x0095E1D0
-int Decoder::decode(unsigned value, unsigned* out) {
-    unsigned first = table->pages[value >> 12][value & 0xfff];
-    if ((first & 1) == 0) {
-        *out = first >> 1;
-        return 1;
-    }
-    unsigned second = table->pages[(value + 1) >> 12][(value + 1) & 0xfff];
-    *out = (second << 7) | (first >> 1);
-    return 2;
 }
 
 // From src/ThirdParty_Scaleform/0x0095E830_FUN_0095E830.cpp
@@ -325,38 +277,6 @@ int __fastcall FUN_0095EC40(int* self, void*, unsigned short key)
     return -1;
 }
 
-// From src/ThirdParty_Scaleform/0x0095ED40_FUN_0095ED40.cpp
-// FUNCTION: 0x0095ED40
-template<> float GFxCompactedFont<PageStore>::FUN_0095ED40(unsigned first, unsigned second)
-{
-    int high = count - 1;
-    int low = 0;
-    if (low <= high) {
-        unsigned base = dataOffset;
-        unsigned char** cachedPages = store->pages;
-        while (low <= high) {
-            int mid = (low + high) / 2;
-            unsigned offset = base + mid * 6;
-            unsigned key1 = ReadWord((PageStore* volatile&)store, offset);
-            unsigned key2 = ReadPages(cachedPages, offset + 2);
-            if (key1 == first && key2 == second) {
-                PageStore* source = store;
-                unsigned at = offset + 4;
-                unsigned hi = source->pages[(at + 1) >> 12][(at + 1) & 0xfff];
-                unsigned lo = source->pages[at >> 12][at & 0xfff];
-                return (float)(short)((hi << 8) | lo);
-            }
-
-            bool less = first != key1 ? first < key1 : second < key2;
-            if (less)
-                high = mid - 1;
-            else
-                low = mid + 1;
-        }
-    }
-    return 0.0f;
-}
-
 // From src/ThirdParty_Scaleform/0x0095EFC0_FUN_0095EFC0.cpp
 // FUNCTION: 0x0095EFC0
 void FUN_0095EFC0(Array* a, int unused, int end) {
@@ -398,41 +318,4 @@ void FUN_0095EFC0(Array* a, int unused, int end) {
             top -= 2; end = top[1]; start = top[0];
         } while (true);
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0095F220_FUN_0095F220.cpp
-// FUNCTION: 0x0095F220
-void Reader::FUN_0095F220(int p) {
- Data* d = data; pos=p;
- int v;
- pos += d->Decode(pos, v); values[0]=(short)v;
- pos += d->Decode(pos, v); values[1]=(short)v;
- pos += d->Decode(pos, v); values[2]=(short)v;
- pos += d->Decode(pos, v); values[3]=(short)v;
-}
-
-// From src/ThirdParty_Scaleform/0x0095F3D0_FUN_0095F3D0.cpp
-// FUNCTION: 0x0095F3D0
-unsigned Unnamed::FUN_0095F3D0(unsigned pos, int* p) const {
- unsigned char b[10];
- unsigned r=FUN_0095E230(pos,b);
- switch(b[0]&15) {
- case 0: p[0]=0; p[1]=((signed char)b[1]<<4)|(b[0]>>4); break;
- case 1: p[0]=0; p[1]=(((signed char)b[2]<<8)|b[1])<<4|(b[0]>>4); break;
- case 2: p[0]=1; p[1]=((signed char)b[1]<<4)|(b[0]>>4); break;
- case 3: p[0]=1; p[1]=(((signed char)b[2]<<8)|b[1])<<4|(b[0]>>4); break;
- case 4: p[0]=2; p[1]=((signed char)(b[1]<<6)|(b[0]>>2))>>2; p[2]=(signed char)b[1]>>2; break;
- case 5: p[0]=2; p[1]=((signed char)(b[1]<<2)<<2)|(b[0]>>4); p[2]=(b[1]>>6)|((signed char)b[2]<<2); break;
- case 6: p[0]=2; p[1]=(((signed char)(b[2]<<6)<<2)|b[1])<<4|(b[0]>>4); p[2]=(b[2]>>2)|((signed char)b[3]<<6); break;
- case 7: p[1]=(((signed char)(b[2]<<2)<<6)|b[1])<<4|(b[0]>>4); p[0]=2; p[2]=((((signed char)b[4]<<8)|b[3])<<2)|(b[2]>>6); break;
- case 8: p[1]=((signed char)(b[1]<<7)|(b[0]>>1))>>3; p[2]=(signed char)(b[1]<<2)>>3; p[0]=3; p[3]=((b[1]>>3)|(signed char)(b[2]<<5))>>3; p[4]=(signed char)b[2]>>3; break;
- case 9: p[1]=((signed char)(b[1]<<5)|(b[0]>>3))>>1; p[2]=((b[1]>>2)|(signed char)(b[2]<<6))>>1; p[0]=3; p[3]=((b[2]>>1)|(signed char)(b[3]<<7))>>1; p[4]=(signed char)b[3]>>1; break;
- case 10: p[0]=3; p[1]=((signed char)(b[1]<<3)<<1)|(b[0]>>4); p[2]=((signed char)(b[2]<<2)<<1)|(b[1]>>5); p[3]=((signed char)(b[3]<<1)<<1)|(b[2]>>6); p[4]=(b[3]>>7)|((signed char)b[4]<<1); break;
- case 11: p[0]=3; p[1]=((signed char)(b[1]<<1)<<3)|(b[0]>>4); p[2]=(((signed char)(b[3]<<6)<<2)|b[2])<<1|(b[1]>>7); p[3]=((signed char)(b[4]<<3)<<3)|(b[3]>>2); p[4]=(b[4]>>5)|((signed char)b[5]<<3); break;
- case 12: p[0]=3; p[1]=(((signed char)(b[2]<<7)<<1)|b[1])<<4|(b[0]>>4); p[2]=((signed char)(b[3]<<2)<<5)|(b[2]>>1); p[3]=(((signed char)(b[5]<<5)<<3)|b[4])<<2|(b[3]>>6); p[4]=(b[5]>>3)|((signed char)b[6]<<5); break;
- case 13: p[0]=3; p[1]=(((signed char)(b[2]<<5)<<3)|b[1])<<4|(b[0]>>4); p[2]=(((signed char)(b[4]<<6)<<2)|b[3])<<5|(b[2]>>3); p[3]=(((signed char)(b[6]<<7)<<1)|b[5])<<6|(b[4]>>2); p[4]=(b[6]>>1)|((signed char)b[7]<<7); break;
- case 14: p[0]=3; p[1]=(((signed char)(b[2]<<3)<<5)|b[1])<<4|(b[0]>>4); p[2]=(((signed char)(b[4]<<2)<<6)|b[3])<<3|(b[2]>>5); p[3]=(((signed char)(b[6]<<1)<<7)|b[5])<<2|(b[4]>>6); p[4]=((((signed char)b[8]<<8)|b[7])<<1)|(b[6]>>7); break;
- case 15: p[0]=3; p[1]=(((signed char)(b[2]<<1)<<7)|b[1])<<4|(b[0]>>4); p[2]=(((((signed char)(b[5]<<6)<<2)|b[4])<<8)|b[3])<<1|(b[2]>>7); p[3]=(((signed char)(b[7]<<3)<<5)|b[6])<<6|(b[5]>>2); p[4]=((((signed char)b[9]<<8)|b[8])<<3)|(b[7]>>5); break;
- }
- return r;
 }

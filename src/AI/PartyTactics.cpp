@@ -4,6 +4,11 @@
 template<> void std::vector<int>::_Tidy() throw();
 template<> inline ECBase::ECDynArray<int>::~ECDynArray() {}
 
+// ListItems 0x007AF6C0's item array destructs through the vector's out-of-line _Tidy (folded with the pointer vectors').
+class CCItem;
+template<> void std::vector<CCItem*>::_Tidy() throw();
+template<> inline ECBase::ECDynArray<CCItem*>::~ECDynArray() {}
+
 #include "ChunkPool.h"
 
 template<> void std::vector<unsigned int>::_Tidy() throw();
@@ -13,6 +18,7 @@ template<> inline ECBase::ECDynArray<unsigned int>::~ECDynArray() {}
 #include "PartyTactics.h"
 #include "CCParty.h"
 #include "CCItem.h"
+#include "Inventory.h"
 #include "CResRef.h"
 #include "ItemTemplate.h"
 #include "PartyTacticEntry.h"
@@ -424,6 +430,54 @@ void PartyTacticEntry::ReadFromSave(void* saveStruct)
     }
 }
 
+// FUNCTION: 0x007ADF40
+void PartyTactics::Save(Gff4::BlockRef* gffStruct)
+{
+    if (gffStruct->block) {
+        Gff4::BlockRef local_30 = gffStruct->GetStructField(0x41b6);
+        if (local_30.block) {
+            *(unsigned char*)&gffStruct = enabled.Get();
+            local_30.SetUInt8(0x41b7, &gffStruct);
+            if (local_30.HasField(0x41c0)) {
+                *(unsigned char*)&gffStruct = dirty.Get();
+                local_30.SetUInt8(0x41c0, &gffStruct);
+                *(unsigned char*)&gffStruct = presetType.Get();
+                local_30.SetUInt8(0x41c1, &gffStruct);
+                *(unsigned char*)&gffStruct = presetIndex.Get();
+                local_30.SetUInt8(0x41c2, &gffStruct);
+                unsigned count, j;
+                Gff4::BlockRef local_24;
+                local_30.GetStructFieldRef(&local_24, 0x41c3);
+                if (local_24.block) {
+                    ECBase::ECDynArray<SmartData::Attribute<int> >* pv = presetIdList.GetValueAddress();
+                    if (!pv->RawFirst()) count = 0; else count = pv->InlineSize();
+                    local_24.ResizeList(count);
+                    j = 0;
+                    if (j < count) {
+                    do {
+                        *(volatile unsigned char*)&gffStruct = (unsigned char)(*pv)[j].Get();
+                        local_24.SetListUInt8(j, (unsigned char*)&gffStruct);
+                        ++j;
+                    } while (j < count);
+                    }
+                }
+                Gff4::BlockRef local_18;
+                local_30.GetStructListField(&local_18, 0x41c4);
+                if (local_18.block) {
+                    count = customPresets.InlineSize();
+                    local_18.ResizeList(count);
+                    for (j = 0; j < count; j++) {
+                        Gff4::BlockRef local_c;
+                        local_18.GetStructListElement(&local_c, j);
+                        if (local_c.block) WriteEntriesToSave(&local_c, &customPresets[j]);
+                    }
+                }
+            }
+            WriteEntriesToSave(&local_30, tacticsList.GetValueAddress());
+        }
+    }
+}
+
 // FUNCTION: 0x007AE160
 void PartyTactics::CopyEntryValues(TacticArray* destination, TacticArray* source)
 {
@@ -729,6 +783,48 @@ bool PartyTactics::ListBaseConditions(int target, void* out)
         }
     }
     return result;
+}
+
+// Attribute::Get's body, visible from here on as the original's was: ListItems 0x007AF6C0 keeps the item array's
+// start in a register across abilityId.Get(), which the compiler does only when it can see Get leaves the array alone.
+namespace SmartData {
+template<class T, template<class> class L, template<class> class S, class N>
+__declspec(noinline) T Attribute<T, L, S, N>::Get() throw() { return this->value; }
+}
+
+// FUNCTION: 0x007AF6C0
+bool __cdecl PartyTactics::ListItems(int target, std::vector<unsigned int>* out)
+{
+    C2DASource* table = g_rules->gdaStore->FindTable(1);
+    unsigned int index = 0;
+    if (table) {
+        unsigned int bit = PartyTactics::TargetTypeToAbilityTargetBit(target);
+        ECBase::ECDynArray<CCItem*> items(0);
+        CCParty* party = g_clientExoApp->GetParty();
+        party->inventory->AppendItemsTo(&items);
+        for (; index < items.InlineSize(); ++index) {
+            if (items[index] != 0) {
+                CCItem* item = items[index];
+                int rowId = item->abilityId.Get();
+                if (rowId != 0) {
+                    int col1;
+                    int col2;
+                    bool ok1 = table->GetIntByRowId(rowId, 0xf642429, &col1);
+                    bool ok2 = table->GetIntByRowId(rowId, 0x50a30845, &col2);
+                    if ((ok1 & ok2) && col2 != 0 && (col1 & bit) != 0) {
+                        if (out == 0) {
+                            return true;
+                        }
+                        CCItem& current = **static_cast<CCItem**>(items.At(index));
+                        const unsigned int& id = current.CGameObject_data.Get();
+                        // the callers' arrays are of int (GuiFSCommand, IsCommandValid): the int vector's push_back
+                        reinterpret_cast<std::vector<int>*>(out)->push_back(reinterpret_cast<const int&>(id));
+                    }
+                }
+            }
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x007AF850

@@ -209,14 +209,6 @@ struct GFxLoadQueueEntryMT_LoadMovie {
 
 bool __fastcall FUN_0094F6E0(int self);
 
-// From src/ThirdParty_Scaleform/0x0094D750_FUN_0094D750.cpp
-// FUNCTION: 0x0094D750
-unsigned int GFxMovieRoot::FUN_0094D750()
-{
-    if (unk24) return unk24->unk100();
-    return 0;
-}
-
 // From src/ThirdParty_Scaleform/0x0094E5F0_FUN_0094E5F0.cpp
 // FUNCTION: 0x0094E5F0
 void ScaleformCommand::FUN_0094E5F0(ScaleformTarget* p) {

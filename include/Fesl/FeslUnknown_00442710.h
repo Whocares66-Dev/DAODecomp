@@ -12,11 +12,12 @@ namespace Fesl
 class FeslUnknown_0041E270;
 class FeslUnknown_00422490;
 class FeslUnknown_004424B0;
+class FeslUnknown_0042F830;
 
 class FeslUnknown_00442710 : public FeslUnknown_0041CC30
 {
 public:
-    FeslUnknown_00442710(int arg); // 0x004430B0
+    FeslUnknown_00442710(FeslUnknown_0042F830* hub); // 0x004430B0
     virtual ~FeslUnknown_00442710(); // slot 0, 0x00443580 (scalar deleting; body 0x00443210)
     virtual FeslUnknown_0041E270* vf04(
         FeslUnknown_004424B0* value, __int64 id, const char* name, float unused); // slot 1, 0x00443B40
@@ -41,6 +42,8 @@ public:
     virtual void FUN_00443350(const unsigned char** packets, unsigned count); // slot 19, 0x00443350
     virtual void FUN_004435B0(FeslUnknown_004424B0* key, void* out); // slot 20, 0x004435B0
 
+    void FUN_00442580(const char* source, unsigned __int64 id); // 0x00442580
+    void FUN_004437C0(FeslUnknown_004424B0* value, __int64 id, const char* name); // 0x004437C0
     void FUN_004432C0(FeslUnknown_004424B0* value, FeslUnknown_0041E270* entry); // 0x004432C0
     FeslUnknown_0041E270* FUN_00443630(FeslUnknown_004424B0* value, __int64 id,
         const char* name); // 0x00443630

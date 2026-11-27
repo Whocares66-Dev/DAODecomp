@@ -42,24 +42,6 @@ int __fastcall FUN_00428B40(int* object)
     return (((Method*)object[1])[3])(object + 1)[0x3d];
 }
 
-// From src/ThirdParty_Fesl/0x00429B20_FUN_00429B20.cpp
-// FUNCTION: 0x00429B20
-void FUN_00429B20()
-{
-    int* object = DAT_00C1D9E4;
-    int result = FUN_00427DB0(DAT_00C1D9E4);
-    object[0x94 / 4] = result;
-}
-
-// From src/ThirdParty_Fesl/0x00429B40_FUN_00429B40.cpp
-// FUNCTION: 0x00429B40
-void FUN_00429B40()
-{
-    int* object = DAT_00C1D9E4;
-    int result = FUN_00428870(DAT_00C1D9E4);
-    object[0xAC / 4] = result;
-}
-
 // From src/ThirdParty_Fesl/0x0042A210_FUN_0042A210.cpp
 // FUNCTION: 0x0042A210
 unsigned int* LowerBoundU32(unsigned int* first, unsigned int* last, const unsigned int& val)

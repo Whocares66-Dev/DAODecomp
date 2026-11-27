@@ -8,6 +8,8 @@ extern Fesl::Allocator* DAT_00C1D9E0;
 
 namespace Fesl {
 
+class FeslUnknown_004311C0;
+
 // 0x00421420 walks each bucket by following the link at +8.
 struct FeslHandlerNode {
     unsigned key;
@@ -27,18 +29,55 @@ struct FeslUnknown_0042A150 {
             : entry(other.entry), slot(other.slot) {}
     };
 
+    struct InsertValue {
+        unsigned key;
+        FeslUnknown_004311C0* handler;
+    };
+
+    struct InsertHint {
+        bool enabled;
+    };
+
+    struct InsertResult {
+        FeslHandlerNode* node;
+        FeslHandlerNode** slot;
+        bool inserted;
+
+        InsertResult() {}
+        InsertResult(FeslHandlerNode* node, FeslHandlerNode** slot, bool inserted)
+            : node(node), slot(slot), inserted(inserted) {}
+    };
+
+    struct GrowthPolicy {
+        struct Result {
+            bool changed;
+            unsigned count;
+        };
+
+        void FUN_0042E400(Result* result, unsigned buckets, unsigned entries, unsigned added); // 0x0042E400
+
+        volatile float loadFactor;
+        volatile float growthFactor;
+        unsigned threshold;
+    };
+
     __forceinline ~FeslUnknown_0042A150() { FUN_0042A150(); }
     void FUN_00421420(FeslHandlerNode** table, unsigned count); // 0x00421420
     void FUN_0042A150(); // 0x0042A150
     Iterator FUN_0042A1B0(const unsigned& key); // 0x0042A1B0
 
+    InsertResult FUN_0042E620(const InsertValue& value, InsertHint insertHint); // 0x0042E620
+
+private:
+    FeslHandlerNode* FUN_00425990(const InsertValue& value); // 0x00425990
+    void FUN_004259F0(unsigned count); // 0x004259F0
+
+public:
     unsigned unk00;
     FeslHandlerNode** buckets;
     unsigned bucketCount;
     unsigned count;
-    volatile float unk10;
-    volatile float unk14;
-    unsigned unk18;
+    GrowthPolicy growth;
     char pad1C[4];
 };
 

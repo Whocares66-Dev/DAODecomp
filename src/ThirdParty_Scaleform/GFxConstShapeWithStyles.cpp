@@ -55,10 +55,27 @@ void GFxConstShapeWithStyles::vf14_00455850(Float value)
     MaxStrokeExtent = value;
 }
 
+// FUNCTION: 0x0094CB70
+void GFxConstShapeWithStyles::vf01_00948970(GRectF* __restrict out) const
+{
+    out->Left = RectBound.Left;
+    out->Top = RectBound.Top;
+    out->Right = RectBound.Right;
+    out->Bottom = RectBound.Bottom;
+}
+
 // FUNCTION: 0x0094CB90
 void GFxConstShapeWithStyles::vf02_00455850(const GRectF* in)
 {
     RectBound = *in;
+}
+
+// FUNCTION: 0x0094CBD0
+void* GFxConstShapeWithStyles::vf09_004137B0()
+{
+    if (!pCachedMeshesS9g)
+        pCachedMeshesS9g = new GTL::garray<GFxMeshSet*>;
+    return pCachedMeshesS9g;
 }
 
 // FUNCTION: 0x0094D180

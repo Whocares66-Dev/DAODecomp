@@ -6,6 +6,17 @@
 namespace OC3Ent {
 namespace Face {
 
+template<>
+__forceinline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxFaceGraphNodeGroup*>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
 template<> FxArray<FxFaceGraphNodeHashEntry>::FxArray();
 
 void DestroyNodeGroups(FxFaceGraphNodeGroup* first, FxFaceGraphNodeGroup* last);
@@ -20,6 +31,16 @@ template<>
 __forceinline FxArray<FxFaceGraphNode*>::~FxArray()
 {
     FxFree(data, capacity * sizeof(FxFaceGraphNode*));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+template<>
+__forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
+{
+    DestroyNodeGroups(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
     data = 0;
     count = 0;
     capacity = 0;
@@ -64,6 +85,31 @@ void DestroyNodeGroups(FxFaceGraphNodeGroup* first, FxFaceGraphNodeGroup* last)
     for (; first != last; ++first) {
         if (first)
             first->~FxFaceGraphNodeGroup();
+    }
+}
+
+// FUNCTION: 0x00A15BF0
+template<>
+void FxArray<FxFaceGraphNodeGroup>::PushBack(const FxFaceGraphNodeGroup& item)
+{
+    if (count >= capacity) {
+        unsigned length = capacity == 0 ? 1 : capacity * 2;
+        FxArray replacement(length);
+        FxFaceGraphNodeGroup* data = replacement.data;
+        while (replacement.count < count) {
+            const FxFaceGraphNodeGroup& source = this->data[replacement.count];
+            FxFaceGraphNodeGroup* destination = data + replacement.count;
+            new (destination) FxFaceGraphNodeGroup(source);
+            ++replacement.count;
+        }
+        FUN_00A15800(data + replacement.count, &item);
+        ++replacement.count;
+        FxSwap(this->data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    } else {
+        FUN_00A15800(data + count, &item);
+        ++count;
     }
 }
 
@@ -178,6 +224,16 @@ void FxFaceGraph::vf04()
     if (!type)
         DAT_00C4BDC4 = type = CreateFxFaceGraphClass();
     type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A16710
+FxFaceGraph::~FxFaceGraph()
+{
+    FUN_00A163A0();
+    if (hash) {
+        delete hash;
+        hash = 0;
+    }
 }
 
 // FUNCTION: 0x00A167E0 OC3Ent::Face::FxFaceGraph::`scalar deleting destructor'

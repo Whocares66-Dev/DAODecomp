@@ -151,6 +151,7 @@ static __forceinline void SetGameLogFile(const ECBase::ECString& name)
     static_cast<ECLog*>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
 }
 extern unsigned char DAT_00C1D078;
+extern unsigned char g_removeQueuedSceneObjectsEnabled;
 template<> std::pair<std::list<void*>::iterator, bool>::pair();
 namespace Console { const wchar_t* __cdecl ExecuteFile(const wchar_t* args); }
 static __forceinline void AssignCommandText(ECBase::ECString& target, const ECBase::ECString& source)
@@ -1158,6 +1159,78 @@ void EclipseGame::RemoveQueuedSceneObjects()
         delete object;
     }
     vec1F8.Clear(false);
+}
+
+// FUNCTION: 0x00412EB0
+bool EclipseGame::Update()
+{
+    if (unkCD == 1) {
+        return false;
+    }
+    OnlineFeatures* p = GetOnlineFeatures();
+    OnlineFeatures* volatile of = p;
+    p->Update();
+    GetAddInManager()->WriteAddInsXmlIfDirty();
+    if (unkCE != 0) {
+        D3DDriver::D3DGraphicsDriverManager* m = D3DDriver::D3DGraphicsDriverManager::Get();
+        m->GetCurrentDriver()->ApplyBrightnessContrastGamma(0.0f, 0.0f, g_ClientOptions->GetGamma());
+        unkCE = 0;
+    }
+    bool pumped = platform->PumpMessages(&exitCodeField);
+    if (!IsInputSuspended()) {
+        DispatchInput();
+    }
+    ECResMan::Manager()->SweepClosedSources(1);
+    if (unk1ED == 1) {
+        unk1ED = 0;
+        g_graphics->RequestRendererReload();
+    }
+    platform->ApplyPendingDisplayMode();
+    bool bl = UpdateRenderTimer();
+    if (g_removeQueuedSceneObjectsEnabled == 1) {
+        RemoveQueuedSceneObjects();
+    }
+    if (bl) {
+        if (g_clientExoApp->FrameUpdate()) goto quit;
+        bool shutdown = Multithreading::ThreadManager::Get()->IsShuttingDown();
+        if (!shutdown) pumped = shutdown; else goto quit;
+    }
+    FrameStep();
+    if (bl) {
+        g_graphics->UpdateFrame(true);
+    }
+    PauseWhileChunksPending();
+    if (!platform->IsWindowActive()) {
+        if (g_graphics->IsFullScreen()) {
+            goto skip;
+        }
+    }
+    if (!IsInputSuspended()) {
+        g_graphics->RenderFrame(true);
+    }
+skip:
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(0);
+    if (unk19C == 1) {
+        unk19C = 0;
+        g_clientExoApp->SendResumeGame();
+        f1E8 = 1;
+    } else if (unk19C == 2) {
+        unk19C = 0;
+        g_clientExoApp->SendLoadExternalSave(&str1A0);
+        f1E8 = 1;
+    } else if (unk19C == 3) {
+        unk19C = 0;
+        if (of->unkED != 0 && g_clientExoApp != 0) {
+            IGUISystem* gui = g_clientExoApp->guiSystem;
+            if (gui) gui->ShowScene(0x31);
+        }
+    }
+    list260.ExecuteAndDeleteAll();
+    field25c = field25c + 1;
+    return pumped == false;
+quit:
+    unkCD = 1;
+    return false;
 }
 
 // FUNCTION: 0x005DD7D0

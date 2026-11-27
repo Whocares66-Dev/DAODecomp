@@ -1,5 +1,8 @@
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
+#include "Gff4/Block.h"
+#include "StringTable.h"
+#include "ECBase/ECString.h"
 
 // From src/Resources/0x00456140_Gff4_ReadStringPtrAt.cpp
 extern char DAT_00adef14;
@@ -19,24 +22,36 @@ void* Gff4::ReadStringPtrAt(void* base, int offset)
     return &DAT_00adef14;
 }
 
+// From src/Resources/0x004753C0_Gff4_ReadChildString.cpp
+namespace Gff4
+{
+void* __cdecl ReadChildString(void* out, void* block, unsigned int offset);
+}
+
+// FUNCTION: 0x004753C0
+void* __cdecl Gff4::ReadChildString(void* out, void* block, unsigned int offset)
+{
+    Gff4::Block* volatile local = 0;
+    local = 0;
+    Gff4::Block* b = (Gff4::Block*)block;
+    if (b->FindChild(offset, (Gff4::Block**)&local)) {
+        StringTable::GetStringAtOffset(out, local, 0);
+        return out;
+    }
+    static_cast<ECBase::ECString*>(out)->ECString::ECString();
+    return out;
+}
+
 // From src/Resources/0x004785E0_Gff4_ReadUint32.cpp
 // Candidate for 0x004785E0 Gff4::ReadUint32. Check: python tools/daocheck.py <this file>
 // Put the declarations it needs above (classes, callees, globals), then the function.
-
-namespace Gff4
-{
-struct Block {
-    int pad0[2];
-    int base; // +0x8
-};
-}
 
 // FUNCTION: 0x004785E0
 namespace Gff4
 {
 unsigned int ReadUint32(void* block, unsigned int offset)
 {
-    return *(unsigned int*)(offset + ((Block*)block)->base);
+    return *(unsigned int*)(offset + (int)((Block*)block)->data);
 }
 }
 

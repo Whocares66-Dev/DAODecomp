@@ -63,12 +63,6 @@
 
 // The callees take the name by address; the exe passes a temporary bound to a reference, whose address is taken
 // again at the call (lea), not the constructor's returned this.
-// These callers use the register information VC8 derives from the setter's body.
-__declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
-{
-    forceUpdate = force;
-}
-
 static __forceinline const ECBase::ECString* NameArgument(const ECBase::ECString& name)
 {
     return &name;
@@ -484,6 +478,20 @@ void* GraphicsStructures::Object::DetachPhysicsObject()
     return p;
 }
 
+// FUNCTION: 0x005427B0
+bool GraphicsStructures::Object::AttachToObjectNodeByHandle(unsigned int handle, const ECBase::ECString* nodeName)
+{
+    Object* object = static_cast<Object*>(GraphicsStructuresManager::Get()->GetObject(handle));
+    if (object == 0) {
+        return false;
+    }
+    ObjectNode* target = object->FindNodeByName(nodeName);
+    if (target == 0) {
+        return false;
+    }
+    return AttachToObjectNode(object, target, nodeName, 0, 0);
+}
+
 // From src/Rendering/0x00542810_GraphicsStructures_Object_DetachFromObjectNodeByHandle.cpp
 // FUNCTION: 0x00542810
 bool GraphicsStructures::Object::DetachFromObjectNodeByHandle(unsigned int handle, const void* nodeName)
@@ -564,6 +572,13 @@ void GraphicsStructures::Object::SetGroupsMask(unsigned int mask)
 bool GraphicsStructures::Object::HasTriggerSubObject()
 {
     return triggerSubObject != 0;
+}
+
+// Nearby callers depend on the register information VC8 derives from this definition.
+// FUNCTION: 0x00542960
+__declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
+{
+    forceUpdate = force;
 }
 
 // From src/Rendering/0x00542980_GraphicsStructures_Object_MarkDirtyIfShown.cpp
@@ -903,6 +918,13 @@ void GraphicsStructures::Object::DetachEffectObject(void* effectObject)
     }
 }
 
+// FUNCTION: 0x00543D70
+void GraphicsStructures::Object::SetCrustFollowedObject(void* target)
+{
+    if (crustMap != 0 && target != 0)
+        crustMap->followedObject = static_cast<Object*>(target);
+}
+
 // From src/Rendering/0x00543DC0_GraphicsStructures_Object_GetFaceFXActor.cpp
 // FUNCTION: 0x00543DC0
 void* GraphicsStructures::Object::GetFaceFXActor()
@@ -951,6 +973,26 @@ void GraphicsStructures::Object::CollectResourceFootprint(void* visitor)
     Multithreading::SynchSafePointer<Morph>& morph = morphRef;
     if (morph.IsValid()) {
         morph.Get()->VisitResources(visitor);
+    }
+}
+
+static __forceinline GraphicsStructures::ObjectNode* GetRootNode(GraphicsStructures::ObjectNode* node)
+{
+    while (node->parent)
+        node = node->parent;
+    return node;
+}
+
+// FUNCTION: 0x00543E70
+void GraphicsStructures::Object::CacheSoundMaterial()
+{
+    unsigned char material = 0;
+    ObjectNode* node = rootNode;
+    if (node != 0) {
+        node = GetRootNode(node);
+        if (node->blueprint != 0)
+            material = node->blueprint->soundMaterial;
+        soundMaterial = material;
     }
 }
 
@@ -2951,6 +2993,19 @@ bool GraphicsStructures::Object::BindCrustEmittersToPhysics(Object* effectObject
         }
     }
     return bound;
+}
+
+// FUNCTION: 0x0054BAC0
+unsigned GraphicsStructures::Object::GetSnapToPointCount()
+{
+    if (!snapToPointsBuilt) {
+        for (ObjectNode** it = ChildrenBegin(rootNode->children); it != ChildrenEnd(rootNode->children); ++it) {
+            if ((*it)->GetKind() == 0x10)
+                snapToPointNodes.push_back(*it);
+        }
+        snapToPointsBuilt = true;
+    }
+    return snapToPointNodes.InlineSize();
 }
 
 // FUNCTION: 0x0054BBC0
