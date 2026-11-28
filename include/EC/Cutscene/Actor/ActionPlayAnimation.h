@@ -6,6 +6,7 @@
 #include "FixedArray.h"
 #include "Quaternion.h"
 #include "WStringArray.h"
+#include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <stddef.h>
 
@@ -27,7 +28,7 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     void UndoAppliedGad();                         // 0x007D10B0
 
     ECBase::ECString name28; // +0x28
-    std::wstring name44;     // +0x44
+    ECBase::ECString name44; // +0x44
     float clipTimeScale;
     float clipTimeOffset;
     unsigned char isOverrideOrAdditive;
@@ -41,7 +42,7 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     unsigned char includeInExtendedGadOrientation; // +0x83
     bool extendedGadApplied;                       // +0x84
     char pad85[11];
-    __m128 gad;                         // +0x90
+    Math::Vector4f gad;                 // +0x90
     Quaternion appliedGadRotation;      // +0xA0
     char pad_00B0[0x4];                 // +0xB0 unproven
     unsigned char *gadPositionData;     // +0xB4

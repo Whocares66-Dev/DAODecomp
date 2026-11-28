@@ -61,12 +61,15 @@
 #include "CAppearance.h"
 #include "CutscenePlayer.h"
 #include "SoundEmitter.h"
+#include "WStringMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Quaternion.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include <list>
+#include <map>
+#include <vector>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -2267,6 +2270,165 @@ EC::Cutscene::Actor::~Actor()
         delete br;
         bindRecord = 0;
     }
+}
+
+typedef EC::Cutscene::Actor::FollowerAniHackEntry FollowerEntry;
+typedef WStringMap<FollowerEntry> FollowerMap;
+static FollowerMap s_followerAniHackEntries((FollowerEntry()));
+template <> FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
+template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
+{
+    return i <= s.size() ? s.c_str()[i] : s.c_str()[s.size()];
+}
+
+static __forceinline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
+                                                  const ECBase::ECString &name, bool wildcard)
+{
+    if (wildcard)
+    {
+        std::vector<ECBase::ECString> &list = entries.map[key].list1;
+        list.push_back(name);
+    }
+    else
+    {
+        std::vector<ECBase::ECString> &list = entries.map[key].list0;
+        list.push_back(name);
+    }
+}
+static __forceinline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
+{
+    dst.it = src.it;
+    dst.found = src.found;
+}
+
+// FUNCTION: 0x007E2210
+bool EC::Cutscene::Actor::FindFollowerAniHackEntry(void **outEntry)
+{
+    static unsigned char s_loaded;
+
+    if (!s_loaded)
+    {
+        C2DASource *table = g_rules->gdaStore->FindTable(0x121);
+        if (table != 0)
+        {
+            int colTag = table->FindColumn(0x88578372);
+            int colTable = table->FindColumn(0x30420c44);
+            int colAni = table->FindColumn(0x60b54bc5);
+            int row = 0;
+            if (0 < table->vf14())
+            {
+                do
+                {
+                    ECBase::ECString keyA, tableName, value;
+                    if (table->GetStringByIndices(row, colTag, &keyA) &&
+                        table->GetStringByIndices(row, colTable, &tableName) &&
+                        table->GetStringByIndices(row, colAni, &value))
+                    {
+                        s_followerAniHackEntries.map[keyA].name = value;
+                        GdaStore *store = g_rules->gdaStore;
+                        C2DASource *sub = store->FindTableByName(&tableName);
+                        if (sub != 0)
+                        {
+                            int colName = sub->FindColumn(0x43c8d895);
+                            int j = 0;
+                            if (0 < sub->vf14())
+                            {
+                                do
+                                {
+                                    ECBase::ECString cell;
+                                    if (sub->GetStringByIndices(j, colName, &cell) && cell.size() != 0)
+                                    {
+                                        if (FollowerCharAt(cell, cell.size() - 1) == L'*')
+                                        {
+                                            AppendFollowerAnimation(
+                                                s_followerAniHackEntries, keyA,
+                                                cell.ToLowerAscii().CheckedSubstring(0, cell.size() - 1), true);
+                                        }
+                                        else
+                                        {
+                                            AppendFollowerAnimation(s_followerAniHackEntries, keyA,
+                                                                    cell.ToLowerAscii() + L".ani", false);
+                                        }
+                                    }
+                                } while (++j < sub->vf14());
+                            }
+                        }
+                    }
+                } while (++row < table->vf14());
+            }
+        }
+        s_loaded = 1;
+    }
+
+    CCCreature *creature = GetMappedCreature();
+    if (creature)
+    {
+        FollowerMap::FindResult entry;
+        CopyFollowerLookup(entry, s_followerAniHackEntries.Find(creature->tagText.ToLowerAscii()));
+        if (entry.found)
+        {
+            *outEntry = &entry.it->second;
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x007E33C0
+void EC::Cutscene::Actor::ApplyFollowerAniHack()
+{
+    void *result = 0;
+    if (FindFollowerAniHackEntry(&result))
+    {
+        followerEntryFound = true;
+    }
+    else
+    {
+        if (!usesPose || !poseHumanoid || appearanceType == 0xffff)
+            return;
+        unsigned char rule;
+        g_rules->GetBool(2, appearanceType, 0x469e64c4, &rule);
+        if (rule)
+            return;
+    }
+
+    followerRuleApplied = true;
+    const int count = actions.InlineSize();
+    FollowerAniHackEntry *entry = static_cast<FollowerAniHackEntry *>(result);
+    for (int i = count - 1; i >= 0; --i)
+    {
+        if (actions[i]->type != 4)
+            continue;
+        ActionPlayAnimation *anim = static_cast<ActionPlayAnimation *>(actions[i]);
+        if (entry)
+        {
+            if (entry->list0.Contains(anim->name44))
+                continue;
+            for (unsigned k = 0; k < entry->list1.size(); ++k)
+            {
+                const ECBase::ECString &prefix = entry->list1[k];
+                if (anim->name44.size() >= prefix.size() &&
+                    anim->name44.CheckedSubstring(0, prefix.size()).EqualsNoCase(prefix))
+                {
+                    goto keepAction;
+                }
+            }
+        }
+        actions.RemoveAt(i);
+    keepAction:;
+    }
+
+    pose = -1;
+    previousPose = -1;
+    treeName.Assign(L"");
+    poseClip = !entry ? ECBase::ECString(L"pause") : entry->name;
+    previousPoseClip.Assign(L"");
+    transitionClip.Assign(L"");
+    transitionLength = 0.0f;
+    poseSpeed = 1.0f;
+    transitionDelay = 0.0f;
 }
 
 // FUNCTION: 0x007E36B0

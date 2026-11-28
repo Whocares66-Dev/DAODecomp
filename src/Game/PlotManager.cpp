@@ -1,3 +1,4 @@
+#include "ECBase/ECStringHashParams.h"
 #include "PlotManager.h"
 #include "Plots.h"
 #include "Gff4/StructReader.h"
@@ -532,6 +533,7 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
 }
 
 // From src/Game/0x00760250_PlotManager_ShowAllCodexEntries.cpp
+#include "ECBase/ECStringHashParams.h"
 #include "PlotManager.h"
 #include "Plots.h"
 #include "Gff4/StructReader.h"
@@ -634,6 +636,37 @@ DefaultHashMap<ECBase::ECString, PlotEntry>::DefaultHashMap(PlotEntry value)
 // FUNCTION: 0x0075DAC0
 PlotManager::PlotManager()
 {
+}
+
+// FUNCTION: 0x0075E850
+void *PlotManager::FindPlot(void *key)
+{
+    ECBase::ECString *k = static_cast<ECBase::ECString *>(key);
+    ECBase::ECHashMap<ECBase::ECString, PlotEntry> &plotMap =
+        reinterpret_cast<ECBase::ECHashMap<ECBase::ECString, PlotEntry> &>(plots);
+    if (!plotMap.empty())
+    {
+        if (plotMap.find(*k) != plotMap.end())
+        {
+            return &plotMap[*k];
+        }
+    }
+    PlotMap::Cursor cur = plots.First();
+    while (cur.second)
+    {
+        PlotEntry *entry = &plots.GetValue(cur);
+        if (entry->a0 != -1)
+        {
+            Resources res(resources[entry->a0]);
+            Plots p(res.Data(), res.Size());
+            if (*k == p.GetPlotTemplateResRef(entry->a1))
+            {
+                return entry;
+            }
+        }
+        plots.Next(cur);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0075E9F0

@@ -23,7 +23,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ResetAppliedGad()
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
-    gad = *(__m128 *)&zero;
+    gad.v = *(__m128 *)&zero;
     const Math::VectorUA4f *u = Math::VectorUA4f::UnitW();
     appliedGadRotation.x = u->x;
     appliedGadRotation.y = u->y;

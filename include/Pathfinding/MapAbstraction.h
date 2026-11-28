@@ -114,7 +114,7 @@ class MapAbstraction
     std::vector<Block> blocks;
     std::vector<unsigned char> memory;
     const Grid *grid;
-    FloodBits floodVisited;
+    std::vector<bool> floodVisited;
     std::vector<Pathfinding::SavedPlace> savedPlaces;
     std::vector<Pathfinding::SavedPlace> savedSuperPlaces;
 };
