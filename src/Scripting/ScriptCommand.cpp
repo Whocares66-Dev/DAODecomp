@@ -8355,6 +8355,18 @@ int ScriptCommand::SETTAG(int, int)
     return 0;
 }
 
+// Creates an object of the template at a script location. Inline in
+// CREATEOBJECT 0x00669550: the caller's CResRef is made first, then the
+// position is filled in between the pushes.
+static inline void *CreateObjectAt(CCArea *area, int type, const CResRef &templateRef, const CScriptLocation *location)
+{
+    Math::Vector4f pos;
+    pos.x = location->position.x;
+    pos.y = location->position.y;
+    pos.z = location->position.z;
+    return area->CreateObject(type, (ResRef *)&templateRef, &pos);
+}
+
 // From src/Scripting/0x00669550_ScriptCommand_CREATEOBJECT.cpp
 // FUNCTION: 0x00669550
 int ScriptCommand::CREATEOBJECT(int, int argc)
@@ -8385,12 +8397,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
     if (area)
     {
         a = (int)(log((double)a) / log(2.0)) + 1;
-        __declspec(align(1)) CResRef ref(resource);
-        Math::Vector4f pos;
-        pos.x = p->position.x;
-        pos.y = p->position.y;
-        pos.z = p->position.z;
-        CCObject *obj = (CCObject *)area->CreateObject(a, (ResRef *)&ref, &pos);
+        CCObject *obj = (CCObject *)CreateObjectAt(area, a, resource, p);
         if (obj)
         {
             Math::Vector4f ori;
@@ -11768,12 +11775,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0)
         {
             ECBase::ECDynArray<CCItem *> bc(0);
-            bool created;
-            {
-                CResRef item(resName);
-                created = CCItem::CreateItemsFromTemplate(&item, &tag, args[0], &bc);
-            }
-            if (created)
+            if (CCItem::CreateItemsFromTemplate((void *)&static_cast<const CResRef &>(resName), &tag, args[0], &bc))
             {
                 for (unsigned int i = 0; i < bc.size(); ++i)
                 {

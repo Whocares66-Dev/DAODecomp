@@ -612,3 +612,96 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
 }
 
 } // namespace Renderer
+
+unsigned long __stdcall FUN_0041E870();
+extern float g_emitterLodDistance0[];
+
+static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB &bounds)
+{
+    const Math::Vector4f &upper = bounds.max;
+    const Math::Vector4f &lower = bounds.min;
+    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&upper), reinterpret_cast<const Vector3 *>(&lower)))
+    {
+        object->set(7, false);
+        Math::Matrix4x4f matrix;
+        memset(&matrix, 0, sizeof(matrix));
+
+        static const volatile float minimumExtent = 0.001f;
+        double x = static_cast<float>(upper.x - lower.x);
+        double minimum;
+        if (x < static_cast<double>(0.001f))
+        {
+            minimum = minimumExtent;
+            matrix.m[0] = static_cast<float>(minimum);
+        }
+        else
+        {
+            matrix.m[0] = static_cast<float>(x);
+            minimum = minimumExtent;
+        }
+        double y = static_cast<float>(upper.y - lower.y);
+        if (y < static_cast<double>(0.001f))
+            matrix.m[5] = static_cast<float>(minimum);
+        else
+            matrix.m[5] = static_cast<float>(y);
+        double z = static_cast<float>(upper.z - lower.z);
+        matrix.m[10] = static_cast<float>(z < static_cast<double>(0.001f) ? minimum : z);
+        matrix.m[12] = lower.x;
+        matrix.m[13] = lower.y;
+        matrix.m[14] = lower.z;
+        matrix.m[15] = 1.0f;
+        object->setObjectToCellMatrix(matrix.m);
+    }
+}
+
+// FUNCTION: 0x00467380
+void Renderer::EclipseUmbraScene::UpdateEmitters()
+{
+    GraphicsStructures::ObjectNodeEmitter **begin;
+    GraphicsStructures::ObjectNodeEmitter **end;
+    unsigned long now = FUN_0041E870();
+    unsigned long elapsedTicks = now - unk70;
+    const unsigned long &ticks = elapsedTicks;
+    double elapsed = static_cast<float>(ticks) * static_cast<double>(0.001f);
+    if (elapsed > static_cast<double>(0.1f))
+        elapsed = static_cast<double>(0.1f);
+    unk70 = now;
+    float fadeStep = static_cast<float>(elapsed);
+    emitters.GetRange(&begin, &end);
+    for (; begin < end; ++begin)
+    {
+        GraphicsStructures::ObjectNodeEmitter *node = *begin;
+        if (node->flags & 0x200)
+            continue;
+        UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
+        Umbra::Object *object = binding->object;
+        if (!object)
+            continue;
+        node->UpdateDistanceFade(fadeStep);
+        Math::AABB *bounds;
+        if (node->b4ec && (bounds = &node->collision) != 0)
+        {
+            bool visible = true;
+            if (!object->test(7))
+            {
+                float distanceSquared = bounds->DistanceSquared(&viewPosition);
+                int lod = node->index;
+                float thresholdSquared = g_emitterLodDistance0[lod] * g_emitterLodDistance0[lod];
+                visible = distanceSquared < thresholdSquared;
+            }
+            if (visible)
+            {
+                node->FadeIn();
+                UpdateEmitterBounds(object, *bounds);
+            }
+            else
+            {
+                node->FadeOut();
+            }
+        }
+        else
+        {
+            object->set(7, true);
+        }
+    }
+}

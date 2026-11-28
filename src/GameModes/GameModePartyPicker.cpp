@@ -50,6 +50,7 @@
 #include "SharedCharacterStage.h"
 #include "CCObject.h"
 #include "PartyPickerEntryLess.h"
+#include "GUI/GUIManager.h"
 #include <stdlib.h>
 #include <emmintrin.h>
 #include <intrin.h>
@@ -452,6 +453,40 @@ bool GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage(void *msg)
         ExitPartyPickerMessage exitMessage;
         return HandleMessage_ExitPartyPickerMessage(exitMessage);
     }
+    return true;
+}
+
+// A field's value taken as a copy of its bytes. VC8 lowers the copy to a plain
+// load only late, so the slot is compared register against register and the
+// state's `== 1` is not yet a memory-immediate compare when constants are
+// considered for registers (with `entry.state == 1` written directly the
+// constant 1, shared with `return true`, reserves ebx and the message and the
+// element offset swap ebx and ebp).
+template <class T> static __forceinline T FieldValue(const T &field)
+{
+    T value;
+    memcpy(&value, &field, sizeof(T));
+    return value;
+}
+
+// FUNCTION: 0x00767100
+bool GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage(const ::UnselectPartyMemberMessage &message)
+{
+    if (g_clientExoApp->GetParty()->partyPickerGuiStatus.Get() == 2)
+    {
+        for (unsigned int i = 0; i < entries.size(); ++i)
+        {
+            StageEntry &entry = GetStageEntry(entries, i);
+            if (FieldValue(entry.slot) == message.field4 && !FieldValue(entry.isLeader) &&
+                FieldValue(entry.state) == 1)
+            {
+                DeselectEntry(&entry);
+                return true;
+            }
+        }
+    }
+
+    GUI::GUIManager::Get()->PlayGUISound(0x40, L"Click");
     return true;
 }
 

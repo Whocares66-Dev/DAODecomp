@@ -1617,8 +1617,7 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem *launcher, int weaponSe
         g_rules->GetString(6, item->GetBaseItem(), 0x575cb751, &str);
         if (!str.empty())
         {
-            __declspec(align(1)) CResRef resref(str);
-            item->LoadTemplate(&resref, false, 0);
+            item->LoadTemplate((void *)&static_cast<const CResRef &>(str), false, 0);
         }
         int tableId;
         g_rules->GetInt(6, launcher->GetBaseItem(), 0x43b54707, &tableId);
@@ -8876,13 +8875,7 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
     int total = inventoryAttribute->Get()->money.Get()->total.Get();
     if (total > 0)
     {
-        bool made;
-        {
-            CResRef r;
-            r.FromWideCString((unsigned short *)L"gen_im_copper.uti");
-            made = CCItem::CreateItemsFromTemplate(&r, &g_emptyString, total, &vec);
-        }
-        if (made)
+        if (CCItem::CreateItemsFromTemplate(&CResRef(L"gen_im_copper.uti"), &g_emptyString, total, &vec))
         {
             bag->MoveItemListIn(&vec);
             inventoryAttribute->Get()->money.Get()->Subtract(total);

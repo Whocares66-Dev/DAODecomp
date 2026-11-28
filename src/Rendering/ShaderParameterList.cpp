@@ -10,14 +10,14 @@ void Renderer::ShaderParameterList::Clear(bool releaseMemory)
 {
     if (releaseMemory)
     {
-        items.erase(items.begin(), items.end());
-        std::vector<ShaderParameter>().swap(items);
+        erase(begin(), end());
+        std::vector<ShaderParameter>().swap(*this);
     }
     else
     {
-        if (!items.empty())
+        if (!empty())
         {
-            items.resize(0);
+            resize(0);
         }
     }
 }

@@ -69,10 +69,17 @@ class IRoomLayout
 {
   public:
     IRoomLayout();                                    // 0x00A29400
+    // The name setter, inline: its by-value parameter is a CResRef of the
+    // caller, made from the room name and passed to CopyLowered
+    // (EC::ChunkManager::LoadInteriorRooms 0x005C8F90, at esp+0x18).
+    void SetName(CResRef value)
+    {
+        name.CopyLowered(value);
+    }
     virtual ~IRoomLayout();                           // slot 0, 0x00A29290 (body 0x00A290xx)
     virtual bool IsLoaded() = 0;                      // slot 1 (CRoom: Stub::ReturnTrue 0x004137C0)
     virtual void EnsureFrameBufferEffects();          // slot 2, 0x00A28550
-    virtual bool LoadRml(void *arg1, void *arg2) = 0; // slot 3 (CRoom 0x005D3750)
+    virtual bool LoadRml(const CResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
     virtual void *GetSceneObject(unsigned int index); // slot 4, 0x00A28880
     virtual unsigned int GetSceneObjectCount();       // slot 5, 0x00A28B30
     virtual void Load(int index, void *layout,

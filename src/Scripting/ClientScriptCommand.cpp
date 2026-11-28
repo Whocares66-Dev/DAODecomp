@@ -980,12 +980,6 @@ int ClientScriptCommand::GETCOMBATSTATE(int commandId, int argumentCount)
 // FUNCTION: 0x006D4E00
 int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
 {
-    struct
-    {
-        unsigned short unused;
-        CResRef source;
-        CResRef lowered;
-    } refs;
     ECBase::ECString result;
     CCObject *obj = (CCObject *)g_clientExoApp->GetControlledCreature();
     if (obj != 0)
@@ -994,8 +988,7 @@ int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
         if (area != 0)
         {
             ResRef ref;
-            refs.source = reinterpret_cast<const CResRef &>(area->ref68);
-            reinterpret_cast<CResRef &>(ref).CopyLowered(&refs.lowered, &refs.source);
+            reinterpret_cast<CResRef &>(ref).CopyLowered(CResRef(reinterpret_cast<const CResRef &>(area->ref68)));
             char *text = ref.ToCString();
             result = text;
         }

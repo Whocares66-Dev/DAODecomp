@@ -470,3 +470,37 @@ int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString 
     }
     return offset;
 }
+
+// FUNCTION: 0x00A2B800
+unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int elementAlignment, const void *source,
+                                        bool hasCount, int count)
+{
+    ECBase::ECDynArray<unsigned char> &bytes = data;
+    unsigned int padding = 0;
+    unsigned int start = bytes.size();
+    padding = 0;
+    unsigned int countSize = 0;
+    unsigned int payloadSize = elementSize;
+    if (hasCount)
+    {
+        padding = (0u - start) & (sizeof(count) - 1);
+        countSize = sizeof(count);
+        alignment = countSize < alignment ? alignment : countSize;
+        payloadSize = elementSize * count;
+    }
+
+    padding += (elementAlignment - (start + countSize + padding) % elementAlignment) % elementAlignment;
+    alignment = alignment > elementAlignment ? alignment : elementAlignment;
+    bytes.resize(bytes.size() + payloadSize + countSize + padding, 0xff);
+
+    unsigned int offset = start + padding;
+    unsigned char *destination = bytes.Begin() + offset;
+    if (hasCount)
+    {
+        memcpy(destination, &count, sizeof(count));
+        destination += sizeof(count);
+    }
+    if (source)
+        memcpy(destination, source, payloadSize);
+    return offset;
+}

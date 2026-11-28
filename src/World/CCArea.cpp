@@ -4201,3 +4201,37 @@ void CCArea::RebuildReverbPresetList()
         }
     }
 }
+
+// FUNCTION: 0x00687570
+void CCArea::CreatePoolCreatures()
+{
+    Math::Vector4f position(65505.0f, 65505.0f, 0.0f);
+    CreaturePoolMap::Cursor cursor = creaturePools.First();
+    while (cursor.second)
+    {
+        ECBase::ECDynArray<unsigned int> *ids = creaturePools.GetValue(cursor);
+        if (ids)
+        {
+            ECBase::ECString name(cursor.first->first);
+            ECBase::ECString stem = name.Left(name.size() - 4);
+            CResRef resource(name);
+            for (unsigned i = 0; i < ids->size(); ++i)
+            {
+                if ((*ids)[i] == ~0u)
+                {
+                    CCObject *object = CreateObjectFromTemplate(6, resource, &position);
+                    if (object && object->GetCreature())
+                    {
+                        unsigned id = object->CGameObject_data.Get();
+                        (*ids)[i] = id;
+                        CCCreature *creature = object->GetCreature();
+                        creature->creaturePoolRef.Ensure(name);
+                        object->SetTag(&((L"pool_" + stem) + static_cast<unsigned long>(i)));
+                        object->SetActive(false);
+                    }
+                }
+            }
+        }
+        creaturePools.Next(cursor);
+    }
+}

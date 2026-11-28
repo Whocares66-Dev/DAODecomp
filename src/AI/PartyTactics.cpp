@@ -253,9 +253,8 @@ void PartyTacticEntry::RefreshItem(bool flag)
         else if (flag)
         {
             ECBase::ECString description;
-            __declspec(align(1)) CResRef ref(itemResRef);
             int abilityId;
-            ItemTemplate::ReadDisplay(&ref, itemName.GetValueAddress(), itemIcon.GetValueAddress(), &description,
+            ItemTemplate::ReadDisplay(itemResRef, itemName.GetValueAddress(), itemIcon.GetValueAddress(), &description,
                                       &abilityId);
         }
     }

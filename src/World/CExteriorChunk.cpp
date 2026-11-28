@@ -550,7 +550,7 @@ void EC::CExteriorChunk::SetSeen(int, int)
 }
 
 // FUNCTION: 0x00821560
-bool EC::CExteriorChunk::LoadRml(void *, void *)
+bool EC::CExteriorChunk::LoadRml(const CResRef &, void *)
 {
     return true;
 }

@@ -22,15 +22,7 @@ GUI::Ingredient::Ingredient(const ECBase::ECString &name, int count)
     AddNamedMember(L"Have", &attrD4);
 
     int abilityId;
-#pragma pack(push, 1)
-    struct DisplayData
-    {
-        unsigned char pad0, pad1, pad2;
-        CResRef ref;
-        ECBase::ECString text;
-    } display;
-#pragma pack(pop)
-    display.ref.CResRef::CResRef(name);
-    ItemTemplate::ReadDisplay(&display.ref, attr74.GetValueAddress(), attr9C.GetValueAddress(), &display.text,
+    ECBase::ECString description;
+    ItemTemplate::ReadDisplay(name, attr74.GetValueAddress(), attr9C.GetValueAddress(), &description,
                               &abilityId);
 }

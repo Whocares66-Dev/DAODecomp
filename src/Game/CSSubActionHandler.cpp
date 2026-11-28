@@ -24,6 +24,9 @@
 #include "SubActionPool.h"
 #include "SubActionProgress.h"
 #include "SubActions.h"
+#include "Abilities.h"
+#include "ClampedUnitFloat.h"
+#include "FormPackage.h"
 #include "CDataArrays.h"
 #include "CCObject.h"
 #include "CCCreature.h"
@@ -3943,4 +3946,111 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
         return FilterMoveResult(creature, result);
     }
     return FilterMoveResult(creature, 0);
+}
+
+static __forceinline CDataArrays *ActionData(SubAction *subAction)
+{
+    return subAction->data;
+}
+
+int __cdecl GetAbilityType(unsigned int ability, int hint);
+
+static __forceinline void SetPendingItem(CCCreature *creature, CScriptEvent *event, int ability, int itemId)
+{
+    typedef bool(__thiscall * SetItemWithContext)(CCCreature *, void *, int, int, int);
+    reinterpret_cast<SetItemWithContext>(&Abilities::SetItemObjectForAbility)(creature, event, ability, itemId, 2);
+}
+
+// FUNCTION: 0x007A83F0
+int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
+{
+    CCCreature *creature = owner->GetCreature();
+    if (creature == 0)
+    {
+        return -3;
+    }
+
+    int command = ActionData(subAction)->GetInteger(0);
+    int ability = ActionData(subAction)->GetInteger(1);
+    Math::Vector4f *position = ActionData(subAction)->GetVector(0);
+    Math::Vector4f targetPosition;
+    targetPosition.x = position->x;
+    targetPosition.y = position->y;
+    targetPosition.z = position->z;
+    int targetId = ActionData(subAction)->GetObject(0);
+    int itemId = ActionData(subAction)->GetObject(1);
+
+    CScriptEvent *created = new CScriptEvent();
+    CScriptEvent *event = created;
+    unsigned int ownerId = owner->CGameObject_data.Get();
+    created->creator = ownerId;
+    event->type = 0x23;
+    event->SetInteger(0, command);
+    event->SetInteger(1, ability);
+    event->SetVector(0, &targetPosition);
+    event->SetObject(0, ownerId);
+    event->SetObject(1, targetId);
+    SetPendingItem(creature, event, ability, itemId);
+    creature->RunEventScript(event);
+
+    int result = creature->commandResult;
+    CCCreatureStats *stats = creature->stats.Get();
+    if (stats != 0)
+    {
+        stats->SetAbilityGuiAttribute(ability, 0);
+        if (GetAbilityType(ability, 0) == 4)
+        {
+            CCItem *item = g_clientExoApp->GetItemById(itemId);
+            if (item != 0)
+            {
+                unsigned int itemOwner = item->ownerId;
+                if (itemOwner != creature->CGameObject_data.Get())
+                {
+                    CCParty *party = g_clientExoApp->GetParty();
+                    if (itemOwner != party->CGameObject_data.Get() || !creature->IsActivePartyMember())
+                    {
+                        return -1;
+                    }
+                }
+                int stackSize = item->stackSize.Get();
+                if (item->GetReservationCount() >= stackSize)
+                {
+                    if (!item->HasReservation(creature->CGameObject_data.Get()))
+                    {
+                        return -1;
+                    }
+                }
+                item->AddReservationIfAbsent(creature->CGameObject_data.Get());
+            }
+        }
+    }
+
+    if (result == 1)
+    {
+        int flags = 0;
+        g_rules->GetInt(1, ability, 0xd97c90c5, &flags);
+        CDataArrays *preparation = new CDataArrays(*ActionData(subAction));
+        preparation->SetFlag(0, 0);
+        creature->AddSubAction(7, reinterpret_cast<int>(preparation), 0, 1, 0);
+        CDataArrays *useAbility = new CDataArrays(*ActionData(subAction));
+        useAbility->SetFlag(0, 0);
+        useAbility->SetFlag(1, (~flags) & 1);
+        creature->AddSubAction(8, reinterpret_cast<int>(useAbility), 0, 1, 0);
+        SubActionProgress *progress = owner->GetOrCreateSubActionProgress();
+        if (progress != 0)
+        {
+            progress->subActionType = 0;
+            reinterpret_cast<ClampedUnitFloat *>(progress)->SetValue(0.0f);
+            progress->interrupted = 0;
+        }
+        if (flags & 1)
+        {
+            CCObject *target = g_clientExoApp->GetObjectById(targetId);
+            QueueAimFireIfSeen(creature, target, &targetPosition.x);
+        }
+        FormPackage::AcquireForAbility(ability);
+        return 1;
+    }
+
+    return -1;
 }

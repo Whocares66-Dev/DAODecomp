@@ -982,3 +982,40 @@ void Renderer::ProcessFBEffectRequests()
         }
     }
 }
+
+namespace Renderer
+{
+static __forceinline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
+{
+    if (index < queue.size())
+        return queue[index];
+    return VectorAtOrEmpty<ShaderParameter>::s_default;
+}
+
+static __forceinline void SaveRenderTarget(Renderer *renderer, Graphics::GraphicsDriver *driver, unsigned i,
+                                           const ECBase::ECString &name)
+{
+    driver->SaveToFileOther(renderer->GetRenderTarget(), name, ScreenshotAt(renderer->vec2C, i).imageFormat,
+                            ScreenshotAt(renderer->vec2C, i).crop, ScreenshotAt(renderer->vec2C, i).imageInfo);
+}
+
+// FUNCTION: 0x0045A500
+void Renderer::SaveQueuedScreenshots()
+{
+    for (unsigned i = 0; i < vec2C.size(); ++i)
+    {
+        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        if (GetRenderTarget())
+        {
+            SaveRenderTarget(this, driver, i, ScreenshotAt(vec2C, i).name.c_str());
+        }
+        else
+        {
+            driver->SaveToFile(GetSwapChain(), ScreenshotAt(vec2C, i).name, ScreenshotAt(vec2C, i).imageFormat,
+                               ScreenshotAt(vec2C, i).captureMode, ScreenshotAt(vec2C, i).crop,
+                               ScreenshotAt(vec2C, i).imageInfo, ScreenshotAt(vec2C, i).saveAsynchronously);
+        }
+    }
+    vec2C.Clear(false);
+}
+} // namespace Renderer

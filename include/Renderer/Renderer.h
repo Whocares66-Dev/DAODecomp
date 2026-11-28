@@ -9,6 +9,7 @@
 #include <vector>
 #include "Multithreading/SynchSafePointer.h"
 #include "Renderer/ClearColor.h"
+#include "Renderer/ShaderParameterList.h"
 #include "Renderer/FrameBufferEffects.h"
 
 namespace D3DDriver
@@ -88,7 +89,7 @@ class Renderer
     Graphics::RenderTarget *unk1C;                          // +0x1C
     Multithreading::SynchSafePointer<void> synch20;         // +0x20
     Graphics::MaterialObjectInstance *physicsDebugMaterial; // +0x28
-    std::vector<ShaderParameter> vec2C;                     // +0x2C
+    ShaderParameterList vec2C;                              // +0x2C
     GraphicsStructures::Font *consoleFont;                  // +0x3C
     bool flag40;                                            // +0x40
     unsigned char flag41;                                   // +0x41

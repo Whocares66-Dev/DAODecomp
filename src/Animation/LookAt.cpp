@@ -725,3 +725,175 @@ LookAt::LookAt(AnimBase *model)
     targetRotation.z = zero;
     InitState();
 }
+
+namespace Lod
+{
+unsigned char __cdecl IsModelLevelAtMost2OrNull(void *object);
+}
+unsigned int RandomBelow(unsigned int limit);
+float RandomUnitFloat();
+extern float g_lookDistanceLimitsSquared[4];
+
+inline LookAt::AimInfo::~AimInfo()
+{
+    if (buffer != 0)
+    {
+        ::operator delete(buffer);
+        buffer = 0;
+    }
+}
+
+// SAMEUNIT 0x0045B080: Math::Vector4f::DistanceSquared's body, visible here as a COMDAT.
+inline __declspec(noinline) float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
+{
+    __m128 va = _mm_load_ps(&a->x);
+    __m128 vb = _mm_load_ps(&b->x);
+    __m128 d = _mm_sub_ps(va, vb);
+    __declspec(align(16)) float r[4];
+    _mm_store_ps(r, d);
+    float s = (r[1] * r[1] + r[0] * r[0]) + r[2] * r[2];
+    return s;
+}
+
+// FUNCTION: 0x006CAD80
+void LookAt::Update(float dt)
+{
+    static unsigned s_randomSeed;
+    if (!enabled || (owner && owner->IsDead()))
+        return;
+    if (!Lod::IsModelLevelAtMost2OrNull(owner))
+    {
+        if (state != 1 || !hasTarget)
+            return;
+        SetTargetPosition(0, 0);
+        Apply(9999.0f, false);
+        return;
+    }
+
+    Math::Vector4f pos;
+    struct __declspec(align(16))
+    {
+        Quaternion rot;
+        Math::Vector4f target;
+        Quaternion offset;
+    } eyes;
+    Quaternion &rot = eyes.rot;
+    Math::Vector4f &target = eyes.target;
+    Quaternion &offset = eyes.offset;
+    bool found;
+    found = false;
+    target.x = 0.0f;
+    target.y = 0.0f;
+    target.z = 0.0f;
+    if (state == 1)
+    {
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        rot.x = 0.0f;
+        rot.y = 0.0f;
+        rot.z = 0.0f;
+        rot.w = 1.0f;
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = 0.0f;
+        offset.w = 1.0f;
+        Quaternion *off = keepEyeOffsetRotation ? 0 : &offset;
+        GetObjectEyePlacement(owner, &pos.x, &rot.x, off ? &off->x : 0, 0);
+        SetEyePlacement(&pos, &rot, off);
+
+        Math::Vector4f forward;
+        __declspec(align(16)) Vector3 tmp;
+        {
+            AxisVector3 axis = {0, 1, 0};
+            Vector3 *direction = Quaternion::RotateVector(
+                &tmp, Quaternion::Multiply(reinterpret_cast<Quaternion *>(&forward), rot, offset), (Vector3 *)&axis);
+            forward.v = _mm_load_ps(&direction->x);
+        }
+
+        unsigned controlled = (unsigned)-1;
+        if (g_clientExoApp->GetParty())
+        {
+            if (!g_clientExoApp)
+                controlled = (unsigned)-1;
+            else
+                controlled = g_clientExoApp->GetControlledCreatureId();
+        }
+        if (controlled != owner->CGameObject_data.Get())
+        {
+            if (targetSlots[3] == -1 || targetSlots[3] == controlled)
+            {
+                if (glanceCountdownMs > 0)
+                {
+                    glanceCountdownMs -= (int)(dt * 1000.0);
+                }
+                else
+                {
+                    int roll = RandomBelow(100);
+                    if ((targetSlots[3] == -1 && roll < (int)CRules::GetGlobalFloat(2, 0x3fc13de1, 0)) ||
+                        (targetSlots[3] == controlled && roll < ((int)CRules::GetGlobalFloat(2, 0x3fc13de1, 0) >> 1)))
+                    {
+                        targetSlots[3] = controlled;
+                    }
+                    else
+                    {
+                        targetSlots[3] = -1;
+                    }
+                    glanceCountdownMs = RandomBelow((unsigned)CRules::GetGlobalFloat(1, 0x3fc13de1, 0) -
+                                                    (unsigned)CRules::GetGlobalFloat(0, 0x3fc13de1, 0)) +
+                                        (unsigned)CRules::GetGlobalFloat(0, 0x3fc13de1, 0);
+                }
+            }
+        }
+        else
+        {
+            targetSlots[3] = -1;
+        }
+
+        AimInfo aim = {0, 0};
+        FillAttackTargetSlot(&aim);
+        for (int slot = 0; slot < 4; ++slot)
+        {
+            if (targetSlots[slot] != -1)
+            {
+                CCObject *object = g_clientExoApp->GetObjectById(targetSlots[slot]);
+                if (object && (!object->GetCreature() || !object->GetCreature()->stealthMode))
+                {
+                    GetObjectEyePlacement(object, &target.x, 0, 0, &aim);
+                    if (Math::Vector4f::DistanceSquared((Math::Vector4f *)&pos, (Math::Vector4f *)&target) <
+                        g_lookDistanceLimitsSquared[slot])
+                    {
+                        Math::Vector4f diff;
+                        diff.v = _mm_sub_ps(target.v, pos.v);
+                        Vector3::Normalized(&tmp, (Vector3 *)&diff);
+                        if (Vector3::Dot3(&forward.x, &tmp.x) > 0.0f)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (!hasTarget && found)
+    {
+        unsigned seed = s_randomSeed * 0x343fd + 0x269ec3;
+        s_randomSeed = seed;
+        double hi = CRules::GetGlobalFloat(4, 0x3fc13de1, 0);
+        double range = hi - CRules::GetGlobalFloat(3, 0x3fc13de1, 0);
+        float random = (float)(int)((seed >> 16) & 0x7fff) * 3.0518509447574615e-05;
+        double scaled = range * random;
+        SetTurnSpeedMultiplier((float)(CRules::GetGlobalFloat(3, 0x3fc13de1, 0) + scaled));
+    }
+    else if (hasTarget && !found)
+    {
+        double hi = CRules::GetGlobalFloat(6, 0x3fc13de1, 0);
+        double range = hi - CRules::GetGlobalFloat(5, 0x3fc13de1, 0);
+        double scaled = RandomUnitFloat() * range;
+        SetTurnSpeedMultiplier((float)(CRules::GetGlobalFloat(5, 0x3fc13de1, 0) + scaled));
+    }
+    SetTargetPosition(found, &target);
+    Apply(dt, false);
+}

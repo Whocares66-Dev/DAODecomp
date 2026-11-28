@@ -13,13 +13,18 @@
 class CResRef
 {
   public:
-    // 0x41 bytes, no character array: EC::ChunkManager::LoadInteriorRooms
-    // 0x005C8F90 (a /GS function) keeps its CResRef locals below its string
-    // temporary (roomName at esp+0x18, the string at esp+0xE0), where VC8 would
-    // move a character array up to the cookie; CopyLowered 0x00A2A090 copies it
-    // as 0x10 dwords and one byte
-    unsigned int words[16]; // +0x0
-    unsigned char last;     // +0x40
+    // 0x41 bytes with character arrays (ResRef's layout: name at +0x21). /GS
+    // treats a named local CResRef as a buffer and moves it up to the cookie,
+    // above the function's strings (CCArea::CreatePoolCreatures 0x00687570: the
+    // CResRef at esp+0xA4, above its two ECStrings at 0x6C and 0x88). A
+    // temporary one stays below them and brings no cookie of its own
+    // (EC::ChunkManager::LoadInteriorRooms 0x005C8F90: three temporaries at
+    // esp+0x18, 0x5E and 0x9F under the string at 0xE0; GUI::Recipe::Recipe
+    // 0x00726BE0 has one and no cookie). CopyLowered 0x00A2A090 copies it as
+    // 0x10 dwords and one byte.
+    char pad_0000[0x20]; // +0x0
+    unsigned char unk20; // +0x20
+    char name[0x20];     // +0x21
 
     CResRef()
     {
@@ -27,6 +32,12 @@ class CResRef
     __forceinline CResRef(const char *s)
     {
         FromCString((char *)s);
+    }
+    // CResRef::FromWideCString 0x00A2A1E0 over the default one
+    // (CCCreature 0x006B9620, from L"gen_im_copper.uti")
+    __forceinline CResRef(const wchar_t *s)
+    {
+        FromWideCString((unsigned short *)s);
     }
     // CResRef::FromWString 0x00A2A2B0, from the engine string
     // (EC::ChunkManager::LoadInteriorRooms 0x005C906F passes GetRoomName's, and

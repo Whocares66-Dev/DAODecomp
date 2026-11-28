@@ -6,6 +6,7 @@
 // has a different layout). The destructor is the implicit one: the vector's
 // destroy loop calls only the string destructor (0x004C0DB0) on each element.
 #include "ECBase/ECString.h"
+#include "Graphics/Rect.h"
 #include <stddef.h>
 
 namespace ECFileAccess
@@ -27,24 +28,21 @@ class ShaderParameter
     };
     // The string and screenshot save arguments are passed by value.
     ShaderParameter(ECBase::ECString name, int a7, int a8, int a9, int a10, int a11, int a12, int a13,
-                    unsigned char a14,
+                    bool a14,
                     int a15); // 0x005279D0, ret 0x40
-    ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, int a13, unsigned char a14,
+    ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, int a13, bool a14,
                     int a15); // 0x005279D0, ret 0x40
 
     ECBase::ECString name;                  // +0x00
-    int cropX;                              // +0x1C: a9
-    int cropY;                              // +0x20: a10
-    int cropWidth;                          // +0x24: a11
-    int cropHeight;                         // +0x28: a12
+    Graphics::Rect crop;                    // +0x1C: a9..a12 (x, y, width, height)
     int imageFormat;                        // +0x2C: a7
     int captureMode;                        // +0x30: a8
     ECFileAccess::ImageTextInfo *imageInfo; // +0x34: a13
-    unsigned char saveAsynchronously;       // +0x38: a14
+    bool saveAsynchronously;                // +0x38: a14
     // +0x39..+0x3B: nothing proves a field
     int unk3C; // +0x3C: a15
 };
-typedef char Renderer_ShaderParameter_off_cropX[offsetof(ShaderParameter, cropX) == 0x1C ? 1 : -1];
+typedef char Renderer_ShaderParameter_off_crop[offsetof(ShaderParameter, crop) == 0x1C ? 1 : -1];
 typedef char Renderer_ShaderParameter_off_unk3C[offsetof(ShaderParameter, unk3C) == 0x3C ? 1 : -1];
 typedef char Renderer_ShaderParameter_size[sizeof(ShaderParameter) == 0x40 ? 1 : -1];
 } // namespace Renderer
