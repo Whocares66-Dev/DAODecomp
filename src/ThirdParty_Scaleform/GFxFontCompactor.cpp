@@ -103,3 +103,26 @@ unsigned int EntryTable::FUN_009D9F10(short a, short b) {
   ++*p;
   return (unsigned int)p;
 }
+
+struct CompactorArray {
+  void FUN_009D0C90();
+};
+struct CompactorHash {
+  void FUN_0099E960();
+};
+struct CompactorTable {
+  void FUN_009D78F0();
+};
+
+// The body is 0x009D87C0 (called by the deleting destructor 0x009D9AA0): the
+// containers, last first.
+GFxFontCompactor::~GFxFontCompactor() throw() {
+  ((CompactorArray *)&unk74)->FUN_009D0C90();
+  ((CompactorArray *)&unk60)->FUN_009D0C90();
+  ((CompactorHash *)&unk5C)->FUN_0099E960();
+  ((CompactorArray *)&unk48)->FUN_009D0C90();
+  ((CompactorArray *)&unk34)->FUN_009D0C90();
+  ((CompactorArray *)&unk20)->FUN_009D0C90();
+  ((CompactorTable *)&unk1C)->FUN_009D78F0();
+  ((CompactorTable *)&unk18)->FUN_009D78F0();
+}

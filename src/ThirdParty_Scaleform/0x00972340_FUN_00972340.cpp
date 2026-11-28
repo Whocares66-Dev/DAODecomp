@@ -109,7 +109,7 @@ public:
   void operator delete(void *) throw() {}
   void *operator new(unsigned size) throw() { return Allocate(size); }
   GASButtonCtorFunction() throw() : GASCFunctionObject((int *)Stub::NoOp) {}
-  virtual ~GASButtonCtorFunction() throw();
+  virtual ~GASButtonCtorFunction() throw() {}
 };
 
 class GASButtonProto : public GASObject {

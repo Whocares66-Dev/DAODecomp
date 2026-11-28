@@ -15,7 +15,7 @@ struct Parent {
   int pad[23];
   Buffer buffer;
 };
-struct State {
+struct GFxDrawingContext {
   int pad0[4];
   Parent *parent;
   int unk14;
@@ -23,15 +23,15 @@ struct State {
   int pad1[12];
   RefState ref;
   int unk50;
-  void FUN_009DBB50(Parent *param);
+  void SetFill(unsigned int color);
 };
 // Maintains a state object's backing buffer and initializes the next entry.
 // FUNCTION: 0x009DBB50
-void State::FUN_009DBB50(Parent *param) {
+void GFxDrawingContext::SetFill(unsigned int color) {
   RefState *ref = (RefState *)((char *)this + 0x4C);
   ref->FUN_009CEB90(0);
-  this->unk50 = (int)param;
-  param = this->parent;
+  this->unk50 = (int)color;
+  Parent *param = this->parent;
   Buffer *buffer = &param->buffer;
   int size = buffer->size + 1;
   buffer->FUN_009478A0(size);

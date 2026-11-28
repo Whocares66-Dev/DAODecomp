@@ -378,3 +378,9 @@ template <> Array<Math::PointUA4f>::Array(unsigned int n) {
 }
 
 } // namespace GraphicsStructures
+
+template <> GraphicsStructures::Array<Math::Vector4f>::~Array() {
+  if (data != 0) {
+    delete[] data;
+  }
+}

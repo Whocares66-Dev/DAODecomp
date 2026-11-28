@@ -88,6 +88,6 @@ const char *NXU::TiXmlBase::ReadName(const char *p, NXU::TiXmlString *name,
   return 0;
 }
 
-NXU::TiXmlBase::TiXmlBase() : row(-1), col(-1), userData(0) {}
+__declspec(noinline) inline NXU::TiXmlBase::TiXmlBase() : row(-1), col(-1), userData(0) {}
 
 inline NXU::TiXmlBase::~TiXmlBase() {}

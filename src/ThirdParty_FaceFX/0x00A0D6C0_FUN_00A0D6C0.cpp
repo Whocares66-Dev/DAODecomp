@@ -3,12 +3,14 @@
 namespace OC3Ent {
 namespace Face {
 void *__cdecl FxAlloc(unsigned int);
+void __cdecl FxFree(void *, unsigned int);
 }
 } // namespace OC3Ent
 
 struct FxElem54 {
-  char data[0x54];
+  char data[0x50];
   FxElem54(const FxElem54 &other);
+  virtual ~FxElem54();
 };
 
 struct FxArrayBase54 {
@@ -28,6 +30,19 @@ struct FxArrayBase54 {
   unsigned int Size() const { return count; }
   ~FxArrayBase54();
 };
+
+// The exe's unwind action for this base is 0x00A0C980 (the same code as
+// FxArray<FxAnim>::Clear): destroy each element, free, zero the three words.
+FxArrayBase54::~FxArrayBase54() {
+  FxElem54 *end = items + count;
+  for (FxElem54 *element = items; element != end; ++element)
+    if (element)
+      element->~FxElem54();
+  OC3Ent::Face::FxFree(items, capacity * sizeof(FxElem54));
+  items = 0;
+  count = 0;
+  capacity = 0;
+}
 
 // Copy constructor of an array of 0x54-byte elements (FaceFX FxArray):
 // allocates and copy-constructs each.

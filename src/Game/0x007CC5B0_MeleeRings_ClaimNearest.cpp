@@ -8,7 +8,7 @@ struct LodLess {
   }
 };
 
-void Core::PointerArray::Free() throw() {
+__declspec(noinline) inline void Core::PointerArray::Free() throw() {
   ::operator delete(data);
   data = 0;
   count = 0;
@@ -48,7 +48,7 @@ __forceinline float Distance(Math::Vector4f *point,
   return sqrtf(q);
 }
 
-void MeleeRings::BuildEdgeDistanceKeys(
+__declspec(noinline) inline void MeleeRings::BuildEdgeDistanceKeys(
     FixedArray<std::pair<unsigned, float> > *keys, Math::Vector4f *point) {
   keys->Resize(rings.InlineSize());
   unsigned count = keys->count;

@@ -1,8 +1,10 @@
+#include <d3d9.h>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "TlkString.h"
 #include "Math/CollisionOutputParameter.h"
 #include "SmartData/Attribute.h"
+#include "SmartData/TokenPath.h"
 
 class CCCreature;
 class CCItem;
@@ -19,6 +21,10 @@ struct unk_ptr {
 } // namespace ECBase
 
 namespace ECBase {
+template <>
+D3DMULTISAMPLE_TYPE ECDynArray<D3DMULTISAMPLE_TYPE>::s_default =
+    D3DMULTISAMPLE_NONE;
+template <> SmartData::TokenPath ECDynArray<SmartData::TokenPath>::s_default;
 template <> char *ECDynArray<char *>::s_default = 0;
 template <> CCCreature *ECDynArray<CCCreature *>::s_default = 0;
 template <> CCItem *ECDynArray<CCItem *>::s_default = 0;

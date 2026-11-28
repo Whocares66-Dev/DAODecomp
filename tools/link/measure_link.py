@@ -27,7 +27,7 @@ import json
 import re
 import sys
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -57,16 +57,90 @@ def annotated_functions(plain):
 
 def _symbols_job(path):
     try:
-        return path, L.object_symbols(path)
+        return L.object_symbols(path)
     except Exception:  # noqa: BLE001  (an object that is not plain COFF: nothing to rename)
-        return path, (set(), set())
+        return L.ObjectSymbols(set(), set(), set(), set())
 
 
 def _rewrite_job(args):
-    src, dst, binds, annotated, libsyms, vft = args
+    src, dst, binds, annotated, libsyms, vft, skip_exports = args
     stats = Counter()
-    d, r = L.rewrite(Path(src), Path(dst), binds, annotated, libsyms, stats, vft)
+    d, r = L.rewrite(Path(src), Path(dst), binds, annotated, libsyms, stats, vft, skip_exports)
     return d, r, stats
+
+
+def exact_addresses(symbols, data_only=False):
+    """Unique qualified names in the address table, preserving namespace and template arguments."""
+    table = L.daodb.table()
+    by_name = defaultdict(list)
+    for addr, row in table.items():
+        if row['kind'] == 'data' and row['name']:
+            by_name[row['name']].append(addr)
+        elif not data_only and row['kind'] == 'function' and row['name']:
+            # A row can spell out its parameters. Count all overloads before accepting a name-only match.
+            name = re.sub(r'(?<!operator)\([^()]*\)(?:\s*const)?$', '', row['name'])
+            by_name[name].append(addr)
+    out = {}
+    for sym in symbols:
+        name = L.undecorate(sym) if sym.startswith('?') else L.daodb.demangle(sym)
+        hits = by_name.get(name, [])
+        if not hits and data_only and re.fullmatch(r'DAT_[0-9a-fA-F]{8}', name or ''):
+            addr = int(name[4:], 16)
+            if table.get(addr, {}).get('kind') == 'data':
+                hits = [addr]
+        if len(hits) == 1:
+            out[sym] = hits[0]
+    return out
+
+
+def bind_data(syms, annotated, libsyms, code_addrs):
+    """Require one defining object for the symbol and one eligible symbol for its address before renaming it."""
+    owners = Counter(n for obj in syms.values() for n in obj.defined)
+    candidates = {n for obj in syms.values() for n in obj.data}
+    mapped = exact_addresses(candidates, data_only=True)
+    per_address = Counter(mapped.values())
+    bound = {}
+    for src, obj in syms.items():
+        for sym in obj.data & mapped.keys():
+            addr = mapped[sym]
+            if owners[sym] == per_address[addr] == 1 and sym not in libsyms and addr not in code_addrs:
+                bound[sym] = '0x%08X' % addr
+                annotated.setdefault(src, {})[sym] = bound[sym]
+    return bound
+
+
+def duplicate_exports(syms, annotated):
+    """Keep exactly one emitting object per export, preferring its annotated definition."""
+    emitters = defaultdict(list)
+    for src, obj in syms.items():
+        for sym in obj.exports:
+            emitters[sym].append(src)
+    skip = defaultdict(set)
+    for sym, sources in emitters.items():
+        if len(sources) > 1:
+            owner = min(sources, key=lambda s: (sym not in annotated.get(s, {}), sym not in syms[s].defined, s))
+            for src in sources:
+                if src != owner:
+                    skip[src].add(sym)
+    return skip
+
+
+def library_gaps(log, all_def, libsyms, own_addr, linked_defs):
+    """Supply only actual unresolved archive-member references. Prefer measured definitions at the same address."""
+    lines = [line for line in log.splitlines() if re.match(r'^.*\.lib\([^)]+\)\s*:', line, re.I)]
+    _, unresolved, _ = L.link_summary('\n'.join(lines))
+    missing = {n for n in unresolved - libsyms if not n.startswith('__imp_')}
+    absolute, alternates = {}, {}
+    mapped = exact_addresses(missing - own_addr.keys())
+    # Archives can also reference the original decorated name of a definition that rewrite() renamed.
+    mapped.update({n: int(own_addr[n], 16) for n in missing & own_addr.keys()})
+    for name, addr in mapped.items():
+        target = '__dao_%08X' % addr
+        if target in linked_defs:
+            alternates[name] = target
+        elif name not in all_def and name not in own_addr:
+            absolute[name] = addr
+    return absolute, alternates
 
 
 def compare_all(mode_dir, funcs, name_of):
@@ -125,12 +199,10 @@ def plain_mode(a):
     print('[plain] %d objects, %d annotated functions; %d libraries + %d system (missing: %s); %d library symbols' % (
         len(srcs), len(funcs), len(libs), len(syslibs), missing, len(libsyms)), flush=True)
     paths = [objdir / (s + '.obj') for s in srcs]
-    syms = {}
     with ProcessPoolExecutor(a.jobs) as ex:
-        for p, v in ex.map(_symbols_job, paths, chunksize=64):
-            syms[p] = v
-    all_def = set().union(*(d for d, _ in syms.values())) if syms else set()
-    unresolved = {r for _, refs in syms.values() for r in refs} - all_def - libsyms
+        syms = dict(zip(srcs, ex.map(_symbols_job, paths, chunksize=64)))
+    all_def = {n for obj in syms.values() for n in obj.defined}
+    unresolved = {r for obj in syms.values() for r in obj.refs} - all_def - libsyms
     unresolved = {s for s in unresolved if not s.startswith('__imp_')}
     aliases, how = L.alias_table(unresolved, at_addr)
     print('[plain] %d names referenced and defined by no object: %s' % (len(unresolved), dict(how)), flush=True)
@@ -140,34 +212,38 @@ def plain_mode(a):
         for r in plain[s].get('results') or []:
             b.update(r.get('learned') or {})
         learned[s] = b
-    vft, vkinds = L.vftable_map({n for d, _ in syms.values() for n in d if n.startswith('??_7')})
+    vft, vkinds = L.vftable_map({n for n in all_def if n.startswith('??_7')})
     # a reference to one of our own annotated functions by its name: that function's address (its definition is
     # renamed to __dao_<address>, so the name alone would no longer resolve)
     sym_addrs = {}
     for src, addr, sym, r in funcs:
         sym_addrs.setdefault(sym, set()).add(addr)
     own_addr = {sym: '0x%08X' % next(iter(v)) for sym, v in sym_addrs.items() if len(v) == 1}
+    data_addrs = bind_data(syms, annotated_by_src, libsyms, at_addr)
+    own_addr.update(data_addrs)
+    skip_exports = duplicate_exports(syms, annotated_by_src)
     bind_how = Counter()
     jobs = []
     for s, p in zip(srcs, paths):
-        defined, refs = syms[p]
+        obj = syms[s]
         mine, binds = learned.get(s, {}), {}
-        for r in refs:
+        for r in obj.refs:
             if r in mine:
                 binds[r] = mine[r]
                 bind_how['proven by the object\'s matched code'] += 1
             elif r in own_addr:
                 binds[r] = own_addr[r]
-                bind_how['an annotated function of ours'] += 1
+                bind_how['a global of ours' if r in data_addrs else 'an annotated function of ours'] += 1
             elif r in aliases and aliases[r]['address']:
                 binds[r] = aliases[r]['address']
                 bind_how['alias table'] += 1
             else:
                 bind_how['unbound'] += 1
-        for n in defined:
+        for n in obj.defined:
             if n.startswith('??_7') and mine.get(n):
                 binds[n] = mine[n]
-        jobs.append((str(p), str(objs2 / (s + '.obj')), binds, annotated_by_src.get(s, {}), libsyms, vft))
+        jobs.append((str(p), str(objs2 / (s + '.obj')), binds, annotated_by_src.get(s, {}), libsyms, vft,
+                     skip_exports.get(s, ())))
     stats, defined_dao, referenced_dao = Counter(), set(), set()
     with ProcessPoolExecutor(a.jobs) as ex:
         for d, r, st in ex.map(_rewrite_job, jobs, chunksize=32):
@@ -183,9 +259,28 @@ def plain_mode(a):
         sec = next((x.Name.rstrip(b'\0').decode() for x in pe.sections
                     if x.VirtualAddress <= addr - base < x.VirtualAddress + max(x.Misc_VirtualSize, x.SizeOfRawData)), '?')
         kinds[addr] = 'code' if sec == '.text' else 'data'
-    L.gap_object(dict(gaps, __dao_unreferenced=0), kinds, outdir / 'gaps.obj')
-    rc, log, dropped = link_dropping_corrupt(outdir, [objs2 / (s + '.obj') for s in srcs] + [outdir / 'gaps.obj'],
-                                             libs, syslibs, BASE_FLAGS + ['/OPT:NOREF', '/OPT:NOICF'])
+    gap_path = outdir / 'gaps.obj'
+    gap_names = dict(gaps, __dao_unreferenced=0)
+    L.gap_object(gap_names, kinds, gap_path)
+    objects = [objs2 / (s + '.obj') for s in srcs] + [gap_path]
+    flags = BASE_FLAGS + ['/OPT:NOREF', '/OPT:NOICF']
+    # VC8 roots some dynamically initialized COMDAT globals with /INCLUDE:<original name>.
+    # Like a library reference, that directive has no COFF relocation for rewrite() to rename.
+    flags += ['/ALTERNATENAME:%s=%s' % (sym, L.dao(addr)) for sym, addr in sorted(data_addrs.items())]
+    rc, log, dropped = link_dropping_corrupt(outdir, objects, libs, syslibs, flags)
+    left_out = {Path(row['object']) for row in dropped}
+    linked_defs = {L.dao(addr) for s, defs in annotated_by_src.items() if objs2 / (s + '.obj') not in left_out
+                   for sym, addr in defs.items() if sym in syms[s].defined}
+    absolute, alternates = library_gaps(log, all_def, libsyms, own_addr, linked_defs)
+    if absolute or alternates:
+        if absolute:
+            for addr in absolute.values():
+                kinds[addr] = 'code' if L.daodb.table()[addr]['kind'] == 'function' else 'data'
+            L.gap_object({**gap_names, **absolute}, kinds, gap_path)
+        flags += ['/ALTERNATENAME:%s=%s' % item for item in sorted(alternates.items())]
+        rc, log, extra_drops = link_dropping_corrupt(outdir, [p for p in objects if p not in left_out],
+                                                    libs, syslibs, flags)
+        dropped += extra_drops
     summary, unres, dups = L.link_summary(log)
     summary['left_out_corrupt'] = dropped
     causes = Counter()
@@ -199,7 +294,9 @@ def plain_mode(a):
         else:
             causes['other'] += 1
     summary.update(mode='plain', exit=rc, objects=len(srcs), rename=dict(stats), bindings=dict(bind_how),
-                   vftables=dict(vkinds), gaps=len(gaps), unresolved_by_cause=dict(causes.most_common()),
+                   vftables=dict(vkinds), gaps=len(gaps), data_definitions=len(data_addrs),
+                   absolute_library_aliases=absolute, linked_library_aliases=alternates,
+                   unresolved_by_cause=dict(causes.most_common()),
                    seconds_link=round(time.time() - t0))
     print('[plain] link exit %d: %s' % (rc, json.dumps({k: summary[k] for k in ('codes', 'unresolved_symbols', 'duplicate_symbols')})), flush=True)
     res = compare_all(outdir, funcs, lambda sym, addr: ('__dao_%08X' % addr, sym))

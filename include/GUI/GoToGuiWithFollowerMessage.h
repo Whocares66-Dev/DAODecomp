@@ -1,6 +1,6 @@
 #pragma once
 #include "Messages/Message.h"
-#include <xstring>
+#include "ECBase/ECString.h"
 namespace GUI {
 class GoToGuiWithFollowerMessage : public Messages::Message {
 public:
@@ -10,14 +10,13 @@ public:
   virtual void *Clone();
   virtual void InitType();
   virtual void vf0C();
-  virtual ~GoToGuiWithFollowerMessage();
   virtual void Read(void *stream);
   virtual void *GetName();
   static Messages::ClassInfo s_classInfo;
   struct GetType {
     static unsigned int s_guard;
   };
-  std::wstring name;
+  ECBase::ECString name;
   int unk20;
   static void *Create();
 };

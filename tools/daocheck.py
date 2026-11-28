@@ -142,6 +142,7 @@ class Checker:
         self.learned_where = {}
         self.learned_by = {}                           # symbol -> labels of the functions referencing it
         self.thunk_alternative = {}                    # all uses so far called this same thunk
+        self.section_offsets = {}                      # SECREL symbol offsets in the linked output section
         self.problems = []                             # (symbol, message)
         self.aux_done = set()
         self.warnings = []
@@ -348,7 +349,11 @@ class Checker:
             elif kind == SECREL:
                 add, = struct.unpack_from('<I', compiled, off)
                 observed, = struct.unpack_from('<I', original, off)
-                want = observed  # thread-local offsets: accept, rare in this game
+                # COFF stores the field addend. The linker supplies the symbol's section-relative offset
+                # (e.g. a TLS object's position after _tls_start). All uses must agree on that offset.
+                base = self.section_offsets.setdefault(symidx, (observed - add) & 0xffffffff)
+                want = (base + add) & 0xffffffff
+                struct.pack_into('<I', patched, off, want)
             else:
                 errors.append('%s: relocation kind %d not handled' % (where, kind))
                 continue

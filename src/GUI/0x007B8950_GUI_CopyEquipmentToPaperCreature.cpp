@@ -12,54 +12,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #pragma inline_depth(255)
 #undef __forceinline
 #undef throw
-namespace std {
-template <class T> class vector<T, allocator<T> > {
-public:
-  int unk0;
-  T *first;
-  T *last;
-  T *end;
-  vector(unsigned);
-  void _Tidy() throw();
-  ~vector() { _Tidy(); }
-  void push_back(const T &);
-  void resize(unsigned);
-  static T s_default;
-  T &ElementAt(unsigned i) {
-    if (!(i < size()))
-      _invalid_parameter_noinfo();
-    return first[i];
-  }
-  T &operator[](unsigned i) {
-    if (i < size())
-      return ElementAt(i);
-    return s_default;
-  }
-  unsigned size() const {
-    if (first == 0)
-      return 0;
-    return (unsigned)(last - first);
-  }
-};
-} // namespace std
-namespace ECBase {
-template <class T> class ECDynArray {
-public:
-  int unk0;
-  T *begin;
-  T *end;
-  T *cap;
-  ECDynArray(unsigned);
-  ~ECDynArray() throw();
-  void resize(unsigned);
-  T *At(unsigned);
-  static T s_default;
-};
-} // namespace ECBase
-class String : public std::wstring {
-public:
-  std::wstring ToLowerAscii();
-};
+#include "ECBase/ECDynArray.h"
 
 extern CRules *g_rules;
 namespace Graphics {
@@ -129,10 +82,10 @@ class ObjectNodeEmitter;
 class VfxManager {
 public:
   static VfxManager *Get();
-  void CollectEffectsOfObject(int, std::vector<CCVisualEffect *> *);
+  void CollectEffectsOfObject(int, ECBase::ECDynArray<CCVisualEffect *> *);
   void DuplicateAttachedEffects(GraphicsStructures::Object *,
                                 GraphicsStructures::Object *, int,
-                                std::vector<unsigned> *);
+                                ECBase::ECDynArray<unsigned> *);
 };
 namespace Graphics {
 class IBaseObject {
@@ -190,7 +143,7 @@ class Object : public Graphics::IAnimatable,
                public FacialAnimation::IFaceAnimatable {
 public:
   int pad14[(0xa0 - 0x14) / 4];
-  std::vector<ObjectNodeEmitter *> emitters;
+  ECBase::ECDynArray<ObjectNodeEmitter *> emitters;
 };
 } // namespace GraphicsStructures
 namespace GraphicsStructures {
@@ -259,27 +212,26 @@ namespace GUI {
 void CopyEquipmentToPaperCreature(GraphicsStructures::Object *,
                                   GraphicsStructures::Object *, CCCreature *);
 }
+template <> void std::vector<CCVisualEffect *>::resize(unsigned int);
+
 // FUNCTION: 0x007B8950
 void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src,
                                        GraphicsStructures::Object *prev,
                                        CCCreature *creature) {
   if (src && prev && creature) {
-    std::vector<CCVisualEffect *> effects(0);
+    ECBase::ECDynArray<CCVisualEffect *> effects(0);
     VfxManager::Get()->CollectEffectsOfObject(src->vf3c(), &effects);
     if (effects.size() > 0) {
       C2DASource *table = g_rules->gdaStore->FindTable(8);
       if (table) {
-        std::vector<unsigned> ids(0);
+        ECBase::ECDynArray<unsigned> ids(0);
         unsigned hash =
-            ((ECBase::ECString *)&((String *)&std::wstring(L"ShowInPaperdoll"))
-                 ->ToLowerAscii())
-                ->Crc32();
+            ECBase::ECString(L"ShowInPaperdoll").ToLowerAscii().Crc32();
         for (unsigned i = 0; i < effects.size(); ++i) {
           unsigned char flag;
           unsigned rowId = effects[i]->unk44c;
           if (table->GetBoolByRowId(rowId, hash, &flag) && flag) {
-            CCVisualEffect *fx =
-                *((ECBase::ECDynArray<CCVisualEffect *> *)&effects)->At(i);
+            CCVisualEffect *fx = *static_cast<CCVisualEffect **>(effects.At(i));
             unsigned id = fx->unk44c;
             ids.push_back(id);
           }
@@ -296,7 +248,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src,
             if (effects[i]->GetModelObject()) {
               CCVisualEffect **p =
                   i < effects.size()
-                      ? effects.first + i
+                      ? effects.RawFirst() + i
                       : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
               Graphics::IBaseObject *model = (*p)->GetModelObject();
               model->SetFlagBits(0x3020);
@@ -307,7 +259,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src,
                 if (j >= GetEffectObject(*p)->emitters.size())
                   break;
                 p = i < effects.size()
-                        ? effects.first + i
+                        ? effects.RawFirst() + i
                         : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
                 GraphicsStructures::ObjectNodeEmitter *emitter =
                     GetEffectObject(*p)->emitters[j];

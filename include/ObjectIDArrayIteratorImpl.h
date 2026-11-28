@@ -22,7 +22,7 @@ public:
                                int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned
                                int>>>::GetKey */
   virtual void *GetValue(); // override slot 4, matched, 0x00631A60
-  virtual ~ObjectIDArrayIteratorImpl();
+  virtual ~ObjectIDArrayIteratorImpl() {}
   ECBase::ECDynArray<unsigned int> *arr;
   unsigned int index;
 };

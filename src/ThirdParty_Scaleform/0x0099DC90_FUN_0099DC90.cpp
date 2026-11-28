@@ -23,15 +23,24 @@ struct Context {
   int a;
   unsigned char b;
 };
+class GASStringContext;
+class GASString;
+class GASFunctionRef;
+class GASValue;
 struct GASObject {
-  int pad[6];
+  int pad[5];
   Table *table;
-  bool FUN_0099DC90(Context *, Key **, const Value *, const void *);
+  virtual bool Watch(GASStringContext *, const GASString &,
+                     const GASFunctionRef &, const GASValue &);
 };
 // Copies a value and associates it with a key in the object's table.
 // FUNCTION: 0x0099DC90
-bool GASObject::FUN_0099DC90(Context *context, Key **key, const Value *value,
-                             const void *data) {
+bool GASObject::Watch(GASStringContext *psc, const GASString &name,
+                      const GASFunctionRef &callback, const GASValue &user) {
+  Context *context = (Context *)psc;
+  Key **key = (Key **)&name;
+  const Value *value = (const Value *)&callback;
+  const void *data = &user;
   Value local;
   Data d;
   local.FUN_00980BA0(0, 0);

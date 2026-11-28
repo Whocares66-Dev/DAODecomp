@@ -224,10 +224,16 @@ void ScaleformObject::SetFlag(char enabled) {
 }
 
 // From src/ThirdParty_Scaleform/0x0097B170_FUN_0097B170.cpp
+typedef unsigned(__thiscall *VersionGetter)(void *);
+class GFxCharacter {
+public:
+  unsigned GetVersion() const;
+};
 // FUNCTION: 0x0097B170
-void __fastcall FUN_0097B170(void *object) {
+unsigned GFxCharacter::GetVersion() const {
+  void *object = (void *)this;
   void *result = ((Getter *)*(void **)object)[18](object);
-  ((Method *)*(void **)result)[3](result);
+  return ((VersionGetter *)*(void **)result)[3](result);
 }
 
 // From src/ThirdParty_Scaleform/0x0097B2E0_FUN_0097B2E0.cpp

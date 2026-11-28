@@ -1,4 +1,6 @@
 struct GFxASCharacter;
+class GASStringContext;
+class GASString;
 struct Handler {
   char pad0[8];
   struct Lock {
@@ -82,12 +84,14 @@ struct GFxASCharacter {
   char pad4[0x88];
   unsigned short unk8C;
   int FUN_0097ED00(unsigned *);
-  bool FUN_0097EE60(void *, unsigned *);
+  virtual bool DeleteMember(GASStringContext *, const GASString &);
 };
 bool __cdecl FUN_0097BA20(unsigned *, int);
 // Handles a character property and delegates to its associated handler.
 // FUNCTION: 0x0097EE60
-bool GFxASCharacter::FUN_0097EE60(void *a, unsigned *b) {
+bool GFxASCharacter::DeleteMember(GASStringContext *psc, const GASString &name) {
+  void *a = psc;
+  unsigned *b = (unsigned *)&name;
 
   if (FUN_0097BA20(b, 0)) {
     GFxASCharacter *character = (GFxASCharacter *)((char *)this - 0x6c);

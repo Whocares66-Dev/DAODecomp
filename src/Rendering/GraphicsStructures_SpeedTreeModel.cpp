@@ -68,7 +68,7 @@ GraphicsDriver *__cdecl GetCurrentDriver();
 
 namespace GraphicsStructures {}
 
-void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level,
+__declspec(noinline) inline void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level,
                                                        float *alpha, int slot) {
   switch (kind) {
   case 1:

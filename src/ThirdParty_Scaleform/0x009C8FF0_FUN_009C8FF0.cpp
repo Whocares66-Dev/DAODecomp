@@ -64,6 +64,22 @@ struct FunctionState {
   int pad[3];
 };
 void __fastcall FUN_00980BF0(FunctionState *);
+struct InterfaceList {
+  void *data;
+  void FUN_00924580(int);
+};
+// Frees the interface list and drops both constructor references.
+template <class T, class U> GASPrototype<T, U>::~GASPrototype() throw() {
+  InterfaceList *p = (InterfaceList *)pad50[6];
+  if (p) {
+    p->FUN_00924580(0);
+    if (p->data)
+      GMemory::Free(p->data);
+    GMemory::Free(p);
+  }
+  FUN_00980BF0((FunctionState *)&pad50[3]);
+  FUN_00980BF0((FunctionState *)&pad50[0]);
+}
 struct FUN_00982C80 {
   void *Run(int *);
 };
@@ -100,7 +116,7 @@ class GASColorTransformProto
     : public GASPrototype<GASColorTransformObject, GASEnvironment> {
 public:
   GASColorTransformProto(GASEnvironment *, GASObject *, int *) throw();
-  virtual ~GASColorTransformProto() throw();
+  virtual ~GASColorTransformProto() throw() {}
 };
 // Initializes the color transform prototype and its property names.
 // FUNCTION: 0x009C8FF0

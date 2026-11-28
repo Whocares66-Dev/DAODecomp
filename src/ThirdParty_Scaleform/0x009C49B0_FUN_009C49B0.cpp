@@ -61,7 +61,7 @@ class GASTransformCtorFunction : public GASCFunctionObject {
 public:
   __forceinline GASTransformCtorFunction() throw()
       : GASCFunctionObject(FUN_009C4360) {}
-  virtual ~GASTransformCtorFunction();
+  virtual ~GASTransformCtorFunction() {}
 };
 
 struct GASFunctionRef {

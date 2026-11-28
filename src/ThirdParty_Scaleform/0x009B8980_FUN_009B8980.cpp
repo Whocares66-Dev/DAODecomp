@@ -1,4 +1,5 @@
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
+#include "gfx/GMemory.h"
 template <class T> class GRefCountBase {
 public:
   virtual ~GRefCountBase() throw();
@@ -24,6 +25,7 @@ class GASArrayObject : public GASObject {
 public:
   int pad30[6];
   GASArrayObject(int **, int) throw();
+  virtual ~GASArrayObject() throw();
 };
 struct FUN_00982B90 {
   GASValue *Run(GASObject *);
@@ -53,6 +55,24 @@ public:
 typedef void(__thiscall *DispatchFn)(GASObjectInterface *, int **, void *,
                                      void *, void *);
 class GASEnvironment;
+struct Members {
+  void *table;
+  void FUN_00924580(int);
+};
+void __fastcall FUN_00980BF0(State *);
+// Releases the interface table and the constructor references (inlined in the
+// exe's scalar deleting destructor at 0x009B9110).
+template <class T, class U> GASPrototype<T, U>::~GASPrototype() throw() {
+  Members *p = (Members *)unk60;
+  if (p) {
+    p->FUN_00924580(0);
+    if (p->table)
+      GMemory::Free(p->table);
+    GMemory::Free(p);
+  }
+  FUN_00980BF0(&unk54);
+  FUN_00980BF0(&unk48);
+}
 // Initializes the array prototype and installs its object value.
 // FUNCTION: 0x009B8980
 template <>

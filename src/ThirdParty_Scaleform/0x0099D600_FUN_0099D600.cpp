@@ -43,7 +43,7 @@ public:
 class GASObjectCtorFunction : public GASCFunctionObject {
 public:
   GASObjectCtorFunction(int **);
-  virtual ~GASObjectCtorFunction() throw();
+  virtual ~GASObjectCtorFunction() throw() {}
 };
 Entry *__fastcall FUN_00980310(unsigned **, void *, const char *, int,
                                unsigned) throw();

@@ -2,12 +2,13 @@
 namespace OC3Ent {
 namespace Face {
 void *__cdecl FxAlloc(unsigned);
+void __cdecl FxFree(void *, unsigned);
 class FxFaceGraphNodeUserProperty {
-  char pad[32];
+  char pad[28];
 
 public:
   FxFaceGraphNodeUserProperty(const FxFaceGraphNodeUserProperty &);
-  ~FxFaceGraphNodeUserProperty();
+  virtual ~FxFaceGraphNodeUserProperty();
 };
 template <class T> __forceinline T *allocate(unsigned n) {
   if (n == 0)
@@ -25,6 +26,18 @@ template <class T> class FxArray {
 public:
   FxArray(const FxArray &other);
 };
+// The exe's unwind action for the storage is 0x00A140E0 (the same code as
+// FxArray<FxFaceGraphNodeUserProperty>::Clear).
+template <class T> FxArray<T>::Storage::~Storage() {
+  T *end = data + size;
+  for (T *element = data; element != end; ++element)
+    if (element)
+      element->~T();
+  FxFree(data, capacity * sizeof(T));
+  data = 0;
+  size = 0;
+  capacity = 0;
+}
 template <class T> __forceinline void construct(T *p, const T &v) {
   new (p) T(v);
 }

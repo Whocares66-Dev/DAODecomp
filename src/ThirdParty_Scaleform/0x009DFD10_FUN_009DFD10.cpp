@@ -12,7 +12,8 @@ struct Stub9DEEE0 {
 };
 // Initializes cache entries and related state.
 // FUNCTION: 0x009DFD10
-int *__fastcall FUN_009DFD10(int *self) {
+GFxGlyphRasterCache::GFxGlyphRasterCache() {
+  int *self = (int *)this;
   ((float *)self)[5] = 0.0f;
   ((float *)self)[6] = 0.0f;
   ((volatile int &)self[0]) = 0;
@@ -88,5 +89,4 @@ int *__fastcall FUN_009DFD10(int *self) {
     q[0xf + k * 5] = 0;
     q[0x13 + k * 5] = 0;
   }
-  return self;
 }

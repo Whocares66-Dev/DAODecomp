@@ -32,7 +32,7 @@ struct BlobRef {
 } // namespace Gff4
 
 namespace Gff4 {
-void *StructReader::MakeListReader(void *out, void *valueRef) {
+__declspec(noinline) inline void *StructReader::MakeListReader(void *out, void *valueRef) {
   Field *field = static_cast<Field *>(valueRef);
   BlobRef &ref = *static_cast<BlobRef *>(out);
   if (field) {

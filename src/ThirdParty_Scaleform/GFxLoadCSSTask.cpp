@@ -73,3 +73,19 @@ void GFxLoadCSSTask::FUN_009524F0() {
   if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
     GMemory::Free(p);
 }
+
+__forceinline void ReleaseInner(GFxRCInner *p) {
+  if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
+    GMemory::Free(p);
+}
+
+// The body is 0x0094F9B0 (called by the deleting destructor 0x0094FA20): the
+// target object, the two strings, then the owner.
+GFxLoadCSSTask::~GFxLoadCSSTask() throw() {
+  if (p24)
+    p24->vt->second(p24, 0);
+  ReleaseInner(p20);
+  ReleaseInner(p1C);
+  if (p18)
+    p18->vt->second(p18, 0);
+}

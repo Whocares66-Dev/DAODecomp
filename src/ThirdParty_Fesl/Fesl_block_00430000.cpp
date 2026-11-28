@@ -546,11 +546,11 @@ void __cdecl Free(void *p, unsigned int size);
 }
 
 struct FeslBase_00AE4B64 {
-  virtual void vf00() = 0;
-  virtual void vf04() = 0;
-  virtual void vf08() = 0;
-  virtual void vf0C() = 0;
-  virtual void vf10() = 0;
+  virtual void FUN_00433E40() = 0;
+  virtual void FUN_00433A80() = 0;
+  virtual void FUN_00431BC0() = 0;
+  virtual void FUN_00431C20() = 0;
+  virtual void FUN_00435C60() = 0;
   virtual ~FeslBase_00AE4B64() {}
   static void operator delete(void *p, size_t size) { FESL::Free(p, size); }
 };
@@ -563,11 +563,11 @@ struct FeslArrayHolder_00433800 {
 
 struct FeslUnknown_00433E80 : FeslBase_00AE4B64, FeslArrayHolder_00433800 {
   FeslUnknown_00433E80() {}
-  virtual void vf00();
-  virtual void vf04();
-  virtual void vf08();
-  virtual void vf0C();
-  virtual void vf10();
+  virtual void FUN_00433E40(); // 0x00433E40
+  virtual void FUN_00433A80(); // 0x00433A80
+  virtual void FUN_00431BC0(); // 0x00431BC0
+  virtual void FUN_00431C20(); // 0x00431C20
+  virtual void FUN_00435C60(); // 0x00435C60
 };
 
 // From src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp

@@ -1,3 +1,8 @@
+#include "Graphics/MaterialPixelShader.h"
+#include "Graphics/MaterialState.h"
+#include "Graphics/Texture.h"
+#include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -102,3 +107,50 @@ bool Multithreading::SynchSafePointer<int>::operator==(
 // FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
 template void
 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong();
+
+// The +4 vbptr family uses the const AddHolder at 0x004F45B0 and Remove at
+// 0x00538C90. The pixel shader uses the +0x30 family like the vertex shader.
+namespace Multithreading {
+template <class T>
+static __forceinline void RegisterStrong(SynchSafePointer<T> *holder,
+                                         void *object) {
+  holder->target = static_cast<T *>(object);
+  holder->weak = false;
+  if (holder->target)
+    static_cast<const T *>(holder->target)->AddHolder(holder, false);
+}
+
+template <class T>
+static __forceinline void Unregister(SynchSafePointer<T> *holder) {
+  T *target = holder->target;
+  if (target)
+    target->Remove(reinterpret_cast<unsigned int>(holder), holder->weak);
+  holder->target = 0;
+}
+
+template <>
+SynchSafePointer<GraphicsStructures::Mesh>::SynchSafePointer(void *object) {
+  RegisterStrong(this, object);
+}
+
+template <>
+SynchSafePointer<GraphicsStructures::ObjectBlueprint>::SynchSafePointer(
+    void *object) {
+  RegisterStrong(this, object);
+}
+
+template <> void SynchSafePointer<GraphicsStructures::Mesh>::Release() {
+  Unregister(this);
+}
+template <>
+void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Release() {
+  Unregister(this);
+}
+template <> void SynchSafePointer<Graphics::MaterialState>::Release() {
+  Unregister(this);
+}
+template <> void SynchSafePointer<Graphics::Texture>::Release() {
+  Unregister(this);
+}
+template void SynchSafePointer<Graphics::MaterialPixelShader>::Release();
+} // namespace Multithreading

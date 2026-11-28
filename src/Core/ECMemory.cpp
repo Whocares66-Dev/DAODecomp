@@ -25,7 +25,6 @@ struct PoolInitEntry {
 };
 
 struct PoolTls {
-  unsigned int reserved[2];
   unsigned int ids[32];
   unsigned int count;
 };

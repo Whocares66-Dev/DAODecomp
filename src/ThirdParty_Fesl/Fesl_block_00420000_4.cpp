@@ -214,8 +214,8 @@ namespace Fesl {
 class FeslBase_00AE5558 {
 public:
   virtual ~FeslBase_00AE5558() {}
-  virtual void vf04() = 0;
-  virtual void vf08() = 0;
+  virtual void FUN_0041CF20() = 0;
+  virtual void FUN_0041D080() = 0;
   virtual void vf0C();
 
   static void operator delete(void *p) {
@@ -231,8 +231,8 @@ public:
 class FeslUnknown_004224B0 : public FeslBase_00AE5558 {
 public:
   FeslUnknown_004224B0();
-  virtual void vf04();
-  virtual void vf08();
+  virtual void FUN_0041CF20(); // 0x0041CF20
+  virtual void FUN_0041D080(); // 0x0041D080
   virtual void vf0C();
 };
 } // namespace Fesl

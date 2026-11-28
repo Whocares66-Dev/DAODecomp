@@ -16,16 +16,20 @@ struct Value {
   int pad;
   unsigned char type;
 };
+class GASStringContext;
+class GASString;
 class GASObject {
 public:
-  char pad[8];
+  char pad[4];
   Result *FUN_00938E40(Result *, unsigned *, int);
   void FUN_0099BB80(unsigned *);
-  bool FUN_0099CD30(Value *, unsigned *);
+  virtual bool DeleteMember(GASStringContext *, const GASString &);
 };
 // Removes a property when its entry is present and permits removal.
 // FUNCTION: 0x0099CD30
-bool GASObject::FUN_0099CD30(Value *value, unsigned *key) {
+bool GASObject::DeleteMember(GASStringContext *psc, const GASString &name) {
+  Value *value = (Value *)psc;
+  unsigned *key = (unsigned *)&name;
   Result result;
   bool mode = value->type > 6;
   GASObject *members = (GASObject *)((char *)this + 8);

@@ -88,3 +88,18 @@ void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask() {
   if (decoded)
     decoded->Release();
 }
+
+typedef void(__fastcall *FileReleaseFn)(void *, int);
+
+// Inlined into the deleting destructor 0x00915150: the image resource, the
+// file, the two owners, then the loader task.
+GFxMovieImageLoadTask::~GFxMovieImageLoadTask() throw() {
+  if (imageResource)
+    imageResource->Release();
+  if (file)
+    (*(FileReleaseFn **)((char *)file + 8))[1](file, 0);
+  if (unk20)
+    ((GFxResource *)unk20)->Release();
+  if (unk1C)
+    ((GFxResource *)unk1C)->Release();
+}

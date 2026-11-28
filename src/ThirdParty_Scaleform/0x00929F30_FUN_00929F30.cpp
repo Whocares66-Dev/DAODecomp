@@ -64,7 +64,7 @@ class GASTextFieldCtorFunction : public GASCFunctionObject {
 public:
   __forceinline GASTextFieldCtorFunction() throw()
       : GASCFunctionObject(Stub::NoOp) {}
-  virtual ~GASTextFieldCtorFunction();
+  virtual ~GASTextFieldCtorFunction() {}
 };
 
 struct GASFunctionRef {

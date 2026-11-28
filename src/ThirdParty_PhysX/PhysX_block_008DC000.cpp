@@ -41,45 +41,6 @@ TiXmlString operator+(const TiXmlString &, const char *);
 }
 // Constructs a string by appending a C string to an existing string.
 
-extern char DAT_00ADFF52[];
-
-namespace NXU {
-
-typedef int TiXmlEncoding;
-
-class TiXmlDocument {
-public:
-  void SetError(int err, const char *p, void *data, TiXmlEncoding enc);
-};
-
-__declspec(noinline) void TiXmlParsingData::Stamp(const char *p,
-                                                  TiXmlEncoding enc) {
-  cursor.row = enc;
-  cursor.col = (int)p;
-}
-
-class TiXmlBase {
-public:
-  virtual void vf0();
-  TiXmlCursor location;
-  static const char *SkipWhiteSpace(const char *p, TiXmlEncoding enc);
-};
-
-class TiXmlNode : public TiXmlBase {
-public:
-  TiXmlDocument *GetDocument();
-};
-
-class TiXmlUnknown : public TiXmlNode {
-public:
-  char pad1[0x14];
-  TiXmlString value;
-  const char *Parse(const char *p, TiXmlParsingData *data,
-                    TiXmlEncoding encoding);
-};
-
-} // namespace NXU
-
 class TiXmlParsingData;
 class TiXmlDocument;
 class TiXmlBase {
@@ -160,42 +121,6 @@ NXU::TiXmlString operator+(const char *a, const NXU::TiXmlString &b) {
   tmp.append(a, n);
   tmp.append(b.data(), b.length());
   return tmp;
-}
-
-// From src/ThirdParty_PhysX/0x008DE750_NXU_TiXmlUnknown_Parse.cpp
-// FUNCTION: 0x008DE750
-const char *NXU::TiXmlUnknown::Parse(const char *p, NXU::TiXmlParsingData *data,
-                                     NXU::TiXmlEncoding encoding) {
-  NXU::TiXmlDocument *doc = GetDocument();
-  p = SkipWhiteSpace(p, encoding);
-  if (data) {
-    data->Stamp(p, encoding);
-    location = data->cursor;
-  }
-  if (!p || !*p || *p != '<') {
-    if (doc)
-      doc->SetError(10, p, data, encoding);
-    return 0;
-  }
-  p++;
-  value.assign(DAT_00ADFF52, 0);
-  while (p) {
-    if (*p == 0)
-      goto e4;
-    if (*p == '>')
-      goto e5;
-    char c = *p;
-    value.append(&c, 1);
-    p++;
-  }
-  if (doc)
-    doc->SetError(10, 0, 0, encoding);
-e4:
-  if (*p == '>')
-    return p + 1;
-  return p;
-e5:
-  return p + 1;
 }
 
 // From src/ThirdParty_PhysX/0x008DEC80_FUN_008DEC80.cpp

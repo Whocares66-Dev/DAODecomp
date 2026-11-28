@@ -1,4 +1,5 @@
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
+#include "gfx/GMemory.h"
 template <class T> class GRefCountBase {
 public:
   virtual ~GRefCountBase() throw();
@@ -46,6 +47,24 @@ public:
   GASPrototype(int **, int, int *) throw();
   virtual ~GASPrototype() throw();
 };
+struct ProtoInterfaces {
+  void *table;
+  void FUN_00924580(int);
+};
+void __fastcall FUN_00980BF0(State *);
+// Frees the interface table and drops both constructor references; the base
+// destructor runs after (inlined in the scalar deleting destructor at 0x0092F8C0).
+template <class T, class U> GASPrototype<T, U>::~GASPrototype() throw() {
+  ProtoInterfaces *p = (ProtoInterfaces *)unk54;
+  if (p) {
+    p->FUN_00924580(0);
+    if (p->table)
+      GMemory::Free(p->table);
+    GMemory::Free(p);
+  }
+  FUN_00980BF0(&unk48);
+  FUN_00980BF0(&unk3c);
+}
 typedef void(__thiscall *DispatchFn)(GASObjectInterface *, int **, void *,
                                      void *, void *);
 class GASEnvironment;

@@ -28,8 +28,17 @@ struct FeslListFirst : FeslList {
 struct FeslListDerived : FeslList {
   virtual ~FeslListDerived() throw();
 };
+struct Fesl_BufferAllocator {
+  void FUN_0041CEC0(void *memory, unsigned size); // 0x0041CEC0
+  unsigned unk00;
+  void **storage;
+};
 struct Fesl_Buffer {
-  char pad[0x34];
+  void **first;
+  void **last;
+  void **limit;
+  Fesl_BufferAllocator allocator;
+  void *inlineStorage[8];
   Fesl_Buffer *Reset();
 };
 struct FeslStream {
@@ -53,6 +62,23 @@ struct FeslObject {
   FeslListDerived list2;
   FeslObject(int) throw();
 };
+// The lists' own destructors leave the work to ~FeslList (0x00442A50,
+// 0x00442BF0 restore the FeslList table).
+inline FeslListFirst::~FeslListFirst() throw() {}
+inline FeslListDerived::~FeslListDerived() throw() {}
+// Empties the pointer buffer and frees heap storage; inlined into 0x00433920.
+inline FeslStream::~FeslStream() throw() {
+  void **p = buffer.first;
+  buffer.last = p;
+  if (p && p != buffer.allocator.storage)
+    buffer.allocator.FUN_0041CEC0(p, (buffer.limit - p) * sizeof(void *));
+}
+// 0x00443210: clears both lists, then the members are destroyed.
+inline FeslObject::~FeslObject() throw() {
+  list2.FUN_004428E0();
+  list.FUN_004428E0();
+  unk30 = 0;
+}
 // Initializes two lists and a stream.
 // FUNCTION: 0x004430B0
 FeslObject::FeslObject(int) throw() {

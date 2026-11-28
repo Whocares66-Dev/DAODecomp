@@ -113,7 +113,7 @@ void CLCDOutput::Shutdown() {
     FUN_00908F9E();
 }
 
-void CLCDOutput::HandleButtonState(DWORD state, DWORD button) {
+inline void CLCDOutput::HandleButtonState(DWORD state, DWORD button) {
   if ((m_dwButtonState & button) && !(state & button))
     OnLCDButtonUp(button);
   if (!(m_dwButtonState & button) && (state & button))

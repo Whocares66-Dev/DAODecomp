@@ -6,6 +6,7 @@ unsigned __fastcall FUN_0097C0A0(unsigned **self, void *, unsigned **key,
 bool __fastcall FUN_0097E140(unsigned **self, unsigned **, unsigned **key,
                              unsigned char *value);
 
+class GFxLog;
 class GFxCharacter {
 public:
   virtual void vf00();
@@ -25,8 +26,8 @@ public:
   virtual void vf38();
   virtual void vf3C();
   virtual GFxCharacter *vf40();
-  void FUN_00933EA0();
-  void FUN_0097C1B0();
+  GFxLog *FUN_00933EA0();
+  virtual GFxLog *GetLog() const;
 };
 
 // Forwards the virtual slot 0x40 result to FUN_00933EA0.
@@ -290,7 +291,9 @@ unsigned __fastcall FUN_0097C0A0(unsigned **self, void *, unsigned **key,
 
 // From src/ThirdParty_Scaleform/0x0097C1B0_FUN_0097C1B0.cpp
 // FUNCTION: 0x0097C1B0
-void GFxCharacter::FUN_0097C1B0() { vf40()->FUN_00933EA0(); }
+GFxLog *GFxCharacter::GetLog() const {
+  return ((GFxCharacter *)this)->vf40()->FUN_00933EA0();
+}
 
 // From src/ThirdParty_Scaleform/0x0097D960_FUN_0097D960.cpp
 // FUNCTION: 0x0097D960

@@ -16,6 +16,9 @@ public:
   ECBase::ECString GetSegment(unsigned index);
   void SplitText(ECBase::ECString *source, unsigned short sep, void *pairs,
                  void *count);
+  // The count constructor of ECDynArray<TokenPath> (0x005C79EF) constructs
+  // only the string in its default element. Static storage zeroes the segments.
+  TokenPath() {}
   TokenPath(const ECBase::ECString &path, int separatorMode);
 };
 } // namespace SmartData

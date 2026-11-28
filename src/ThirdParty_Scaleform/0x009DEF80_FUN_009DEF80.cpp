@@ -8,9 +8,10 @@ class ScaleformObject {
 public:
   void FUN_009DD6E0(int, int, int, unsigned, unsigned);
 };
-struct Object;
-void __fastcall FUN_009DEF50(Object *);
-struct Object {
+class GFxGlyphRasterCache;
+void __fastcall FUN_009DEF50(GFxGlyphRasterCache *);
+class GFxGlyphRasterCache {
+public:
   unsigned unk0, unk4, unk8, unkC, unk10;
   float unk14, unk18;
   char pad1c[0x2bc - 0x1c];
@@ -18,13 +19,13 @@ struct Object {
   unsigned unk2c0, unk2c4, unk2c8, unk2cc, unk2d0;
   char pad2d4[0x72c - 0x2d4];
   ScaleformObject unk72c;
-  void FUN_009DEF80(unsigned, unsigned, unsigned, unsigned, int, unsigned,
-                    unsigned);
+  void Init(unsigned, unsigned, unsigned, unsigned, unsigned, unsigned,
+            unsigned);
 };
 // Initializes dimensions and creates an image and associated storage.
 // FUNCTION: 0x009DEF80
-void Object::FUN_009DEF80(unsigned a, unsigned b, unsigned c, unsigned d, int e,
-                          unsigned f, unsigned g) {
+void GFxGlyphRasterCache::Init(unsigned a, unsigned b, unsigned c, unsigned d,
+                               unsigned e, unsigned f, unsigned g) {
   FUN_009DEF50(this);
   unsigned x = a < 64 ? 63 : a - 1, y = b < 64 ? 63 : b - 1;
   unsigned i = 0, j = 0;

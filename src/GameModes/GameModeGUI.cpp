@@ -126,7 +126,7 @@ bool GameModeGUI::HandleMessage_AreaTransitionMessage(
   WorldMap *wm = g_clientExoApp->GetWorldMap();
   if (wm != 0) {
     wm->BeginTravelFromAreaTransition(
-        const_cast<std::wstring *>(&messageRef.fromAreaTag),
+        const_cast<ECBase::ECString *>(&messageRef.fromAreaTag),
         messageRef.toPinIndex);
   }
   return true;

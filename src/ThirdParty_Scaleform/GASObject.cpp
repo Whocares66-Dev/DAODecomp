@@ -342,3 +342,7 @@ bool GASObject::GetMember(GASEnvironment *penv, const GASString &name,
                           GASValue *val) {
   return GetMemberRaw(penv->GetSC(), name, val);
 }
+
+// Empty in the exe: folded with the other two-argument no-op virtuals at
+// 0x00738C90.
+void GASObject::SetValue(GASEnvironment *, const GASValue &) {}

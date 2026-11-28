@@ -25,3 +25,14 @@ GFxImageFileInfoKeyData::GFxImageFileInfoKeyData(Ref *a, Ref *b,
     unk14->ops->release(unk14, 0);
   unk14 = c;
 }
+
+// Inlined into the deleting destructor 0x0097AF50: the three references in
+// reverse order.
+GFxImageFileInfoKeyData::~GFxImageFileInfoKeyData() throw() {
+  if (unk18)
+    unk18->ops->release(unk18, 0);
+  if (unk14)
+    unk14->ops->release(unk14, 0);
+  if (unk10)
+    unk10->ops->release(unk10, 0);
+}

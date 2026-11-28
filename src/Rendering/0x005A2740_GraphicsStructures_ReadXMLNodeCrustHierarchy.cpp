@@ -10,7 +10,7 @@ public:
   void ReadXMLNodeCrustHierarchy(void *node, void *out);
 };
 
-void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
+__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
   if (field)
     *(unsigned char *)GetFieldPtr(field) = *value;
 }

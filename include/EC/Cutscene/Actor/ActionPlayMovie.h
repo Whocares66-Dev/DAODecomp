@@ -7,7 +7,6 @@ namespace Cutscene {
 class Actor::ActionPlayMovie : public Actor::Action {
 public:
   ActionPlayMovie(void *reader, void *actor);
-  virtual ~ActionPlayMovie();
   virtual void Update(float dt, float tLocal);
   virtual void Reset();
   virtual void Stop();

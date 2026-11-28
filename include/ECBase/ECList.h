@@ -12,7 +12,7 @@ public:
   typedef std::pair<typename std::list<T>::iterator, bool> Cursor;
 
   __forceinline ECList() {}
-  __declspec(noinline) ~ECList() {}
+  ~ECList();
   // The list's head node (std::list::_Buynode, out of line), the fallback
   // element and the size, one COMDAT per T
   // (<ECInput::Event> 0x0087DAC0: thiscall, the 16-byte fallback by value, ret
@@ -45,4 +45,9 @@ public:
 
   T unkC; // the fallback element
 };
+
+// Keep the primary destructor out of line in callers that use the list
+// directly.
+template <class T> __declspec(noinline) ECList<T>::~ECList() {}
+
 } // namespace ECBase

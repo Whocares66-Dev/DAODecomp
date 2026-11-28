@@ -21,7 +21,7 @@ namespace Gff4 {
 void *ReadStringPtrAt(void *base, int offset);
 }
 
-__declspec(noinline) void *
+__declspec(noinline) inline void *
 Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue) {
   if (field != 0) {
     int *p = (int *)image;

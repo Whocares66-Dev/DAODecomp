@@ -97,3 +97,6 @@ void GFxConstShapeCharacterDef::f18() {
   ShapeMethod *methods = *reinterpret_cast<ShapeMethod **>(&shape);
   methods[16](&shape);
 }
+
+// Inlined into the deleting destructor 0x00910970: the shape member.
+GFxConstShapeCharacterDef::~GFxConstShapeCharacterDef() throw() {}

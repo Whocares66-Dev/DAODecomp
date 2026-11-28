@@ -5,48 +5,12 @@
 #include <vector>
 #define _HASH_MAP_
 #include "SmartData/IAttribute.h"
+#include "ECBase/ECDynArray.h"
 namespace ECBase {
-template <class T> class vector {
-public:
-  int unk0;
-  T *first;
-  T *last;
-  T *end;
-  explicit vector(unsigned);
-  void _Tidy() throw();
-  ~vector() { ((vector<void *> *)this)->_Tidy(); }
-  static T s_default;
-  __forceinline unsigned size() const { return unsigned(last - first); }
-  __forceinline T &checked(unsigned i) {
-    if (!(i < size()))
-      _invalid_parameter_noinfo();
-    return first[i];
-  }
-  __forceinline T &operator[](unsigned i) {
-    return i < size() ? checked(i) : s_default;
-  }
-};
 template <class T> class ECHashParams;
 template <class K, class V, class H> class ECHashMap;
-template <class T> class ECDynArray : public std::vector<T> {
-public:
-  T *At(unsigned);
-};
 } // namespace ECBase
-namespace Core {
-template <class T> class Vector : public ECBase::vector<T> {
-public:
-  __forceinline Vector(unsigned n) : ECBase::vector<T>(n) {}
-  __forceinline unsigned size() const {
-    return first == 0 ? 0 : ECBase::vector<T>::size();
-  }
-  __forceinline T *At(unsigned i) {
-    if (i < size())
-      return &checked(i);
-    return &ECBase::vector<T>::s_default;
-  }
-};
-} // namespace Core
+
 // Raw output storage avoids constructing a string before GetText constructs it.
 class OptionText {
   int data[7];
@@ -245,7 +209,7 @@ public:
   char pad4D0[0x4f0 - 0x4d0];
   SmartData::IntAttribute graphicsDetail;
   char pad500[0x56c - 0x500];
-  Core::Vector<SmartData::SmartObject *> tabs;
+  ECBase::ECDynArray<SmartData::SmartObject *> tabs;
   void ApplyChangedOptions();
   void ApplyAudioOptions();
 };
@@ -344,17 +308,16 @@ public:
 bool __cdecl ReturnFalse();
 
 __forceinline SmartData::IAttribute *
-FindOption(Core::Vector<SmartData::SmartObject *> *groups, unsigned tab,
+FindOption(ECBase::ECDynArray<SmartData::SmartObject *> *groups, unsigned tab,
            const ECBase::ECString &name) {
   SmartData::ObjectAttribute *a =
-      (SmartData::ObjectAttribute *)((char *)*groups->At(tab) + 0x1c);
+      (SmartData::ObjectAttribute *)((char *)*groups->GetOrDefault(tab) + 0x1c);
   return a->GetMember(a->GetMemberId((void *)&name));
 }
-__forceinline void FindOptions(Core::Vector<SmartData::SmartObject *> *groups,
-                               unsigned tab, const ECBase::ECString &name,
-                               const ECBase::ECString &savedName,
-                               SmartData::IAttribute *&oldAttr,
-                               SmartData::IAttribute *&attr) {
+__forceinline void
+FindOptions(ECBase::ECDynArray<SmartData::SmartObject *> *groups, unsigned tab,
+            const ECBase::ECString &name, const ECBase::ECString &savedName,
+            SmartData::IAttribute *&oldAttr, SmartData::IAttribute *&attr) {
   oldAttr = FindOption(&g_ClientOptionsSaved->tabs, tab, savedName);
   attr = FindOption(groups, tab, name);
 }
@@ -367,7 +330,7 @@ __forceinline void FindOptions(Core::Vector<SmartData::SmartObject *> *groups,
 __forceinline SmartData::IAttribute *
 FindOptionThis(CClientOptions *o, unsigned tab, const ECBase::ECString &name) {
   SmartData::ObjectAttribute *a =
-      (SmartData::ObjectAttribute *)((char *)*o->tabs.At(tab) + 0x1c);
+      (SmartData::ObjectAttribute *)((char *)*o->tabs.GetOrDefault(tab) + 0x1c);
   return a->GetMember(a->GetMemberId((void *)&name));
 }
 __forceinline void FindOptionsThis(CClientOptions *o, unsigned tab,
@@ -387,7 +350,7 @@ __forceinline void
 InitOptions(CClientOptions *o, unsigned tab, const ECBase::ECString &name,
             const ECBase::ECString &savedName, SmartData::IAttribute *&oldAttr,
             SmartData::IAttribute *&attr,
-            Core::Vector<SmartData::SmartObject *> *&groups) {
+            ECBase::ECDynArray<SmartData::SmartObject *> *&groups) {
   oldAttr = FindOption(&g_ClientOptionsSaved->tabs, tab, savedName);
   groups = &o->tabs;
   attr = FindOption(groups, tab, name);
@@ -398,12 +361,11 @@ InitOptions(CClientOptions *o, unsigned tab, const ECBase::ECString &name,
    OptionText(attr, newText)                                                   \
        .CompareText(OptionText(oldAttr, oldText), newText, oldText))
 __forceinline SmartData::IAttribute *
-FindOptionExternal(Core::Vector<SmartData::SmartObject *> *groups, unsigned tab,
-                   const ECBase::ECString &name) {
+FindOptionExternal(ECBase::ECDynArray<SmartData::SmartObject *> *groups,
+                   unsigned tab, const ECBase::ECString &name) {
   SmartData::ObjectAttribute *a =
       (SmartData::ObjectAttribute
-           *)((char *)*((ECBase::ECDynArray<SmartData::SmartObject *> *)groups)
-                  ->At(tab) +
+           *)((char *)*static_cast<SmartData::SmartObject **>(groups->At(tab)) +
               0x1c);
   return a->GetMember(a->GetMemberId((void *)&name));
 }
@@ -412,14 +374,12 @@ FindSavedOptionExternal(CClientOptions *o, unsigned tab,
                         const ECBase::ECString &name) {
   SmartData::ObjectAttribute *a =
       (SmartData::ObjectAttribute
-           *)((char *)*(
-                  (ECBase::ECDynArray<SmartData::SmartObject *> *)&o->tabs)
-                  ->At(tab) +
+           *)((char *)*static_cast<SmartData::SmartObject **>(o->tabs.At(tab)) +
               0x1c);
   return a->GetMember(a->GetMemberId((void *)&name));
 }
 __forceinline void FindOptionsExternal(
-    Core::Vector<SmartData::SmartObject *> *groups, unsigned tab,
+    ECBase::ECDynArray<SmartData::SmartObject *> *groups, unsigned tab,
     const ECBase::ECString &name, const ECBase::ECString &savedName,
     SmartData::IAttribute *&oldAttr, SmartData::IAttribute *&attr) {
   oldAttr = FindSavedOptionExternal(g_ClientOptionsSaved, tab, savedName);
@@ -438,7 +398,7 @@ void CClientOptions::ApplyChangedOptions() {
   ECBase::ECString *newText;
 
   if (WorldDatabase::Get()) {
-    Core::Vector<unsigned> ids(0);
+    ECBase::ECDynArray<unsigned> ids(0);
     WorldDatabase::Get()->GetObjectIds((std::vector<unsigned> *)&ids);
     if (CHANGED_THIS(0, "ShowGore")) {
       for (unsigned i = 0; i < ids.size(); ++i) {
@@ -459,7 +419,7 @@ void CClientOptions::ApplyChangedOptions() {
       }
     }
   }
-  Core::Vector<SmartData::SmartObject *> *groups;
+  ECBase::ECDynArray<SmartData::SmartObject *> *groups;
   if (CHANGED_INIT(4, "EnableShadows"))
     Renderer::ShadowMaps::SetEnabled(shadows.Get());
   if (CHANGED(4, "EnableFrameBufferEffects"))

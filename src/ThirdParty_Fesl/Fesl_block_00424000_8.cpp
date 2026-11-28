@@ -37,7 +37,7 @@ extern Fesl::Allocator *DAT_00C1D9E0;
 struct __declspec(novtable) FeslTransactionInterface {
   virtual void *vf00() = 0;
   virtual void *vf04(void *) = 0;
-  virtual ~FeslTransactionInterface() throw();
+  virtual ~FeslTransactionInterface() throw() {}
   virtual void vf0C() = 0;
   virtual void vf10(void *, const char *, const char *, const char *,
                     const char *, const char *, const char *, const char *) = 0;
@@ -52,7 +52,7 @@ struct __declspec(novtable) FeslTransactionInterface {
 struct FeslServiceInterface {
   virtual void *vf00() = 0;
   virtual void *vf04(void *) = 0;
-  virtual ~FeslServiceInterface() throw();
+  virtual ~FeslServiceInterface() throw() {} // 0x00421660 frees only
   virtual ServiceHubImpl *GetHub() { return hub; }
 
   ServiceHubImpl *hub;
@@ -63,7 +63,7 @@ struct FeslServiceInterface {
 // At +0x0C the constructor installs 0x00AE1A8C, then 0x00AE3A08.
 // Its callback at 0x0042E9D0 reads the state and returns with ret 0x0C.
 struct FeslStateListener {
-  virtual ~FeslStateListener() throw();
+  virtual ~FeslStateListener() throw() {} // 0x0041D440 frees only
   virtual void OnState(int state, unsigned, unsigned) = 0;
 };
 
@@ -72,7 +72,7 @@ struct FeslObject : FeslTransactionInterface,
                     FeslStateListener {
   virtual void *vf00();
   virtual void *vf04(void *);
-  virtual ~FeslObject() throw();
+  virtual ~FeslObject() throw() {} // 0x00427390 restores the bases only
   virtual void vf0C();
   virtual void vf10(void *, const char *, const char *, const char *,
                     const char *, const char *, const char *, const char *);

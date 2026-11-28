@@ -830,3 +830,9 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(
     break;
   }
 }
+
+// Folded with Stub::GetAddress_0x4 (0x006EF100).
+Multithreading::SynchSafePointer<Graphics::MaterialObject> *
+Graphics::MaterialObjectInstance::GetMaterialObjectHandle() {
+  return &materialObject;
+}

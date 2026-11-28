@@ -257,9 +257,9 @@ inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler() {
 
 // These callers use the folded, out-of-line array accessor. Keeping the body
 // opaque preserves the separate reads of attributes across calls.
-template <class T>
+template <class T, template <class> class Lookup>
 static __forceinline ECBase::ECDynArray<T> *
-GetArrayValue(SmartData::Attribute<ECBase::ECDynArray<T> > &attribute) {
+GetArrayValue(SmartData::Attribute<ECBase::ECDynArray<T>, Lookup> &attribute) {
   return static_cast<ECBase::ECDynArray<T> *>(
       reinterpret_cast<Stub *>(&attribute)->GetAddress_0xC());
 }
@@ -1420,8 +1420,8 @@ void CCParty::GetFollowerFormationPositionForControlled(float *a,
 // FUNCTION: 0x00633E10
 void CCParty::UpdateHostileIndicators(float dt) {
   ECBase::ECDynArray<unsigned int> tracked(0);
-  SmartData::Attribute<ECBase::ECDynArray<unsigned int> > *attr =
-      &trackedCreatures;
+  SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                       ObjectIDArrayMemberLookup> *attr = &trackedCreatures;
   ECBase::ECDynArray<unsigned int> *old = attr->GetValueAddress();
   tracked.ReserveIfAboveSize(old->InlineSize());
 
@@ -1514,14 +1514,16 @@ int CCParty::ForScript_GetFollowerApproval(unsigned int key) {
 
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<CCCreature *> *
-SmartData::Attribute<ECBase::ECDynArray<CCCreature *> >::GetValueAddress() {
+SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
+                     SmartData::IndexedPointerMemberLookup>::GetValueAddress() {
   return &this->value;
 }
 
 // FUNCTION: 0x00634260
 void __stdcall CCParty::RebuildSelectionIds(
     ECBase::ECDynArray<unsigned int> &ids,
-    SmartData::Attribute<ECBase::ECDynArray<CCCreature *> > &objects) {
+    SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
+                         SmartData::IndexedPointerMemberLookup> &objects) {
   ids.FUN_005198D0(false);
   unsigned int i = 0;
   ECBase::ECDynArray<CCCreature *> *src = objects.GetValueAddress();
@@ -1654,7 +1656,8 @@ void CCParty::SelectAllControllable() {
 
 // FUNCTION: 0x00635A90
 void CCParty::FillSelectedCreatures(
-    SmartData::Attribute<ECBase::ECDynArray<CCCreature *> > *attr,
+    SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
+                         SmartData::IndexedPointerMemberLookup> *attr,
     ECBase::ECDynArray<unsigned int> &ids, unsigned char flag) {
   ECBase::ECDynArray<CCCreature *> *selected = attr->GetValueAddress();
   selected->Clear(false);
@@ -1839,7 +1842,8 @@ void CCParty::SelectFirstControllable() {
 
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *
-SmartData::Attribute<ECBase::ECDynArray<unsigned int> >::GetValueAddress() {
+SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                     ObjectIDArrayMemberLookup>::GetValueAddress() {
   return &this->value;
 }
 

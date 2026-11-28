@@ -13,7 +13,7 @@ import struct
 import subprocess
 import sys
 import zlib
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, namedtuple
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -135,12 +135,22 @@ def library_symbols(libs, syslibs):
     return names
 
 
+ObjectSymbols = namedtuple('ObjectSymbols', 'defined refs data exports')
+# Bare compiler-generated exports, including data exports. Leave explicit aliases and other directives alone.
+EXPORT = re.compile(r'(?<!\S)/EXPORT:("?)([^\s"=,\0]+)\1((?:,[^\s"\0]+)?)(?=[\s\0]|$)', re.I)
+
+
 def object_symbols(path):
-    """(defined externals, referenced externals) of a plain COFF object."""
+    """Inventory one plain COFF object before deciding which definitions and export directives it owns."""
     c = Coff(path)
-    defined = {s['name'] for s in c.symbols.values() if s['storage'] == 2 and s['section'] > 0}
-    refs = {s['name'] for s in c.symbols.values() if s['storage'] == 2 and s['section'] == 0 and s['value'] == 0}
-    return defined, refs - defined
+    external = [s for s in c.symbols.values() if s['storage'] == 2]
+    defined = {s['name'] for s in external if s['section'] != 0 or s['value']}  # includes absolute and common
+    refs = {s['name'] for s in external if s['section'] == 0 and not s['value']}
+    data = {s['name'] for s in external if s['section'] > 0 and not c.sections[s['section']]['flags'] & 0x20
+            and not s['name'].startswith(('??_', '$', '__real@', '__xmm@')) and not re.match(r'\?\$S\d+@', s['name'])}
+    exports = {m[2] for sec in c.sections[1:] if sec['name'] == '.drectve'
+               for m in EXPORT.finditer(sec['data'].decode('latin-1'))}
+    return ObjectSymbols(defined, refs - defined, data, exports)
 
 
 def code_definitions(path):
@@ -261,11 +271,11 @@ def dao(addr):
     return '__dao_%08X' % int(addr, 16)
 
 
-def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
+def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_exports=()):
     """Copy a plain object, renaming symbols only:
     - an external reference the object's bindings bind to an address becomes __dao_<ADDRESS>, unless a linked library
       defines that name or it is a DLL import;
-    - an annotated function the object defines becomes __dao_<its address>;
+    - an annotated function or uniquely identified global the object defines becomes __dao_<its address>;
     - its own copy of a vftable the exe has becomes an unreferenced section (relocations dropped), and references to
       it point at the exe's table.
     Returns (__dao_ names defined, __dao_ names referenced)."""
@@ -357,7 +367,7 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
             i += 1 + aux
     struct.pack_into('<I', strtab, 0, len(strtab))
     tail = bytearray()
-    if renamed_defs:
+    if renamed_defs or skip_exports:
         # Rewrite /EXPORT:<name> directives in .drectve to /EXPORT:<name>=<__dao_addr> so exported definitions
         # keep their original export name while resolving to the renamed symbol.
         base_end = strptr + len(strtab)
@@ -368,16 +378,24 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
                 if sz and ptr:
                     text = data[ptr:ptr + sz].decode('latin-1')
                     def _sub_export(m):
-                        q, sym = m.group(1), m.group(2)
+                        q, sym, flags = m.groups()
+                        if sym in skip_exports:
+                            stats['duplicate export directives removed'] += 1
+                            return ''
                         target = renamed_defs.get(sym)
                         if not target:
                             return m.group(0)
                         stats['export directives rewritten'] += 1
+                        if sym.startswith('?'):
+                            # With a C internal name VC8 truncates the public C++ name at its first '@'.
+                            # A decorated internal alias keeps the full public name and the annotated body.
+                            alias = '?%s@@' % target
+                            return '/EXPORT:%s%s=%s%s%s /ALTERNATENAME:%s=%s' % (q, sym, alias, q, flags, alias, target)
                         # On x86, link.exe prepends '_' to non-C++ /EXPORT internal names, so
                         # `_dao_<ADDR>` resolves to our COFF symbol `__dao_<ADDR>`.
                         internal = target[1:] if target.startswith('_') else target
-                        return '/EXPORT:%s%s=%s%s' % (q, sym, internal, q)
-                    new_text = re.sub(r'/EXPORT:("?)([^\s"=,]+)\1(?![=,])', _sub_export, text)
+                        return '/EXPORT:%s%s=%s%s%s' % (q, sym, internal, q, flags)
+                    new_text = EXPORT.sub(_sub_export, text)
                     if new_text != text:
                         encoded = new_text.encode('latin-1')
                         struct.pack_into('<II', data, hdr + 16, len(encoded), base_end + len(tail))
@@ -387,8 +405,7 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft):
 
 
 def gap_object(addrs, kinds, path):
-    """A COFF object with no sections, defining each __dao_ address as an absolute external symbol: a placeholder for
-    code and data the exe will supply."""
+    """Define gap names (address labels or library externals) as absolute symbols at their exe addresses."""
     syms, strtab = bytearray(), bytearray(4)
     for name, a in sorted(addrs.items()):
         pos = len(strtab)

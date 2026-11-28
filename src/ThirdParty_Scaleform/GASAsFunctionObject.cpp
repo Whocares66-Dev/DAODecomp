@@ -20,6 +20,10 @@ GASAsFunctionObject::GetEnvironment(const GASFnCall &fn,
   return penv;
 }
 
+// Members release themselves: the argument specs, the with-stack, the action
+// buffer, the target handle and the root reference, in that order.
+GASAsFunctionObject::~GASAsFunctionObject() throw() {}
+
 // From src/ThirdParty_Scaleform/0x00981AA0_FUN_00981AA0.cpp
 // FUNCTION: 0x00981AA0
 GASObject *GASAsFunctionObject::CreateNewObject(GASStringContext *psc) const

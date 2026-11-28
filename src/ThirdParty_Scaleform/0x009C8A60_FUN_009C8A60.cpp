@@ -28,7 +28,7 @@ public:
 } // namespace GRenderer
 class GASColorTransformObject : public GASObject {
 public:
-  virtual ~GASColorTransformObject() throw();
+  virtual ~GASColorTransformObject() throw() {}
   GRenderer::Cxform cxform;
   __forceinline GASColorTransformObject(GASEnvironment *&env,
                                         GASObject *&obj) throw()
@@ -66,6 +66,24 @@ public:
   GASPrototype(GASEnvironment *, GASObject *, int *) throw();
   virtual ~GASPrototype() throw();
 };
+struct ProtoInterfaces {
+  void *table;
+  void FUN_00924580(int);
+};
+void __fastcall FUN_00980BF0(State *);
+// Frees the interface table and drops both constructor references; the base
+// destructor runs after (out of line at 0x009C8F10).
+template <class T, class U> GASPrototype<T, U>::~GASPrototype() throw() {
+  ProtoInterfaces *p = (ProtoInterfaces *)unk68;
+  if (p) {
+    p->FUN_00924580(0);
+    if (p->table)
+      GMemory::Free(p->table);
+    GMemory::Free(p);
+  }
+  FUN_00980BF0(&unk5c);
+  FUN_00980BF0(&unk50);
+}
 typedef void(__thiscall *DispatchFn)(GASObjectInterface *, GASEnvironment *,
                                      void *, void *, void *);
 // Initializes the color transform prototype and installs its object value.

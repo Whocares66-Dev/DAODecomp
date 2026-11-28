@@ -1,89 +1,30 @@
-extern "C" void __cdecl _invalid_parameter_noinfo();
+#include <d3d9.h>
+#include "ECBase/ECDynArray.h"
 
+struct ResolutionEntry {
+  unsigned int width, height, refreshRate;
+};
+
+typedef ECBase::ECDynArray<unsigned int> UIntVec;
+typedef ECBase::ECDynArray<ResolutionEntry> BindingVec;
+template <> void UIntVec::Clear(bool);
 class Core {
 public:
   template <class T> void VectorClear(bool release);
 };
+template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+template <>
+__declspec(noalias) void
+std::vector<ResolutionEntry>::push_back(const ResolutionEntry &);
+template <>
+std::vector<D3DMULTISAMPLE_TYPE>::vector(
+    const std::vector<D3DMULTISAMPLE_TYPE> &);
+template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
 
-struct ResolutionEntry {
-  int d[3];
-};
-
-namespace std {
-template <class T> struct vector {
-  int pad;
-  T *first;
-  T *last;
-  T *end;
-  vector(const vector &o);
-  ~vector() { _Tidy(); }
-  void _Tidy() throw();
-  void push_back(const T &v);
-  static T s_default;
-  unsigned size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-  __forceinline T &ElementAt(unsigned i) {
-    if (!(i < size()))
-      _invalid_parameter_noinfo();
-    T *p = first;
-    return p[i];
-  }
-  __forceinline T *ElementPointer(unsigned i) {
-    if (!(i < size()))
-      _invalid_parameter_noinfo();
-    return first + i;
-  }
-  __forceinline T &at(unsigned i) {
-    if (first && i < size())
-      return *ElementPointer(i);
-    return s_default;
-  }
-  __forceinline T &atOff(unsigned i, unsigned off) { return at(i); }
-
-  T &operator[](unsigned i) { return first[i]; }
-};
-template <> struct vector<unsigned int> {
-  int pad;
-  unsigned *first;
-  unsigned *last;
-  unsigned *end;
-  void _Tidy(bool built);
-  void push_back(const unsigned &v);
-};
-template <> struct vector<ResolutionEntry> {
-  int pad;
-  ResolutionEntry *first;
-  ResolutionEntry *last;
-  ResolutionEntry *end;
-  __declspec(noalias) void push_back(const ResolutionEntry &v);
-  void VectorClear(char c);
-};
-} // namespace std
-typedef std::vector<unsigned int> UIntVec;
-typedef std::vector<ResolutionEntry> BindingVec;
-
-struct D3DDeviceCombo {
-  char pad0[0x24];
-  std::vector<void *> multisample;
-};
-
-struct D3DDeviceInfo {
-  char pad0[0x138];
-  std::vector<D3DDeviceCombo *> combos;
-};
-
-#include <d3d9.h>
-
-struct D3DAdapterInfo {
-  int ordinal;
-  char pad4[0x450 - 4];
-  std::vector<D3DDISPLAYMODE> modes;
-  std::vector<D3DDeviceInfo *> devices;
-};
-
-struct CD3DEnumeration {
-  char pad0[0x5c];
-  std::vector<D3DAdapterInfo *> adapters;
-};
+#include "CD3DEnumeration.h"
+#include "D3DAdapterInfo.h"
+#include "D3DDeviceInfo.h"
+#include "D3DDeviceCombo.h"
 
 struct DriverCaps {
   virtual void v0();
@@ -137,6 +78,14 @@ public:
 
 } // namespace Graphics
 
+static __forceinline D3DMULTISAMPLE_TYPE &
+SampleAt(std::vector<D3DMULTISAMPLE_TYPE> &samples, unsigned int index) {
+  if (index < samples.size()) {
+    return samples[index];
+  }
+  return ECBase::ECDynArray<D3DMULTISAMPLE_TYPE>::s_default;
+}
+
 namespace D3DDriver {
 
 class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager {
@@ -175,33 +124,33 @@ public:
 Graphics::ExternalDeviceCaps *
 D3DGraphicsDriverManager::BuildExternalDeviceCaps() {
   Graphics::ExternalDeviceCaps *c = &caps;
-  c->levels._Tidy(false);
+  c->levels.Clear(false);
   ((Core *)&c->resolutions)->VectorClear<ResolutionEntry>(false);
   c->unk24 = 0;
   caps.unk24 = driver->GetCaps()->v5();
   if (enumeration != 0) {
-    for (unsigned ai = 0; ai < enumeration->adapters.size(); ai++) {
+    for (unsigned ai = 0; ai < enumeration->adapterInfoList.size(); ai++) {
       int *adapterOrdinal = driver->adapterOrdinal;
-      if (*adapterOrdinal == enumeration->adapters.at(ai)->ordinal) {
-        unsigned n = enumeration->adapters.at(ai)->modes.size();
-        unsigned off = 0;
+      if (*adapterOrdinal == enumeration->adapterInfoList[ai]->AdapterOrdinal) {
+        unsigned n = enumeration->adapterInfoList[ai]->displayModeList.size();
         for (unsigned j = 0; j < n; j++) {
           ResolutionEntry b;
-          b.d[0] = enumeration->adapters.at(ai)->modes.atOff(j, off).Width;
-          b.d[1] = enumeration->adapters.at(ai)->modes.atOff(j, off).Height;
-          b.d[2] =
-              enumeration->adapters.at(ai)->modes.atOff(j, off).RefreshRate;
+          b.width = enumeration->adapterInfoList[ai]->displayModeList[j].Width;
+          b.height =
+              enumeration->adapterInfoList[ai]->displayModeList[j].Height;
+          b.refreshRate =
+              enumeration->adapterInfoList[ai]->displayModeList[j].RefreshRate;
           caps.resolutions.push_back(b);
-          off += 16;
         }
       }
     }
-    std::vector<void *> ms(enumeration->adapters.at(bestAdapterIndex)
-                               ->devices.at(bestDeviceIndex)
-                               ->combos.at(bestComboIndex)
-                               ->multisample);
+    std::vector<D3DMULTISAMPLE_TYPE> ms(
+        enumeration->adapterInfoList[bestAdapterIndex]
+            ->deviceInfoList[bestDeviceIndex]
+            ->combos[bestComboIndex]
+            ->multiSampleTypeList);
     for (unsigned i = 0; i < ms.size(); i++) {
-      switch ((unsigned)ms.at(i)) {
+      switch ((unsigned)SampleAt(ms, i)) {
 #define CASE(n)                                                                \
   case n: {                                                                    \
     unsigned v = n;                                                            \

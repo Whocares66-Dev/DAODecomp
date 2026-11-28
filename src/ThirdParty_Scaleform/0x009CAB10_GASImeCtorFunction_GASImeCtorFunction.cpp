@@ -67,7 +67,7 @@ public:
 class GASImeCtorFunction : public GASCFunctionObject {
 public:
   explicit GASImeCtorFunction(Ctx *) throw();
-  virtual ~GASImeCtorFunction() throw();
+  virtual ~GASImeCtorFunction() throw() {}
 };
 
 void FUN_0099CDA0(Args *);

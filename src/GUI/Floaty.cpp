@@ -1,10 +1,21 @@
 #include "FloatyLayer.h"
 #include "CClientExoApp.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ICamera.h"
+#include "Graphics/ISceneInstance.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
 #include "Stub.h"
 #include "Floaty.h"
 #include "StatsFloaty.h"
+#include "MessageFloaty.h"
+#include "IconFloaty.h"
 #include "ActionBarFloaty.h"
+#include "DebugWorldSpaceTextFloaty.h"
+#include "CCObject.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include <string.h>
 #include "World.h"
 
@@ -22,6 +33,15 @@ template <>
 __declspec(noinline) void std::vector<void *>::push_back(void *const &);
 template <>
 __declspec(noinline) void std::vector<int *>::push_back(int *const &);
+template <> void std::vector<int>::push_back(const int &value);
+template <> void std::vector<float>::push_back(const float &value);
+template <>
+void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &value);
+
+// The executable calls the VC8 string constructor and destructor out of line.
+// Declare specializations only; their implementations belong to the library.
+template <> __declspec(noinline) std::basic_string<wchar_t>::basic_string();
+template <> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 
 extern std::vector<void *> g_floatyBatchCreateIDs;
 
@@ -33,7 +53,21 @@ extern std::vector<void *> g_floatyBatchShowIDs;
 
 extern std::vector<void *> g_floatyBatchHideIDs;
 
-extern void *g_graphics;
+extern ECBase::ECDynArray<void *> g_floatyBatchUpdateMessageIDs;
+
+extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
+
+extern ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles;
+
+extern ECBase::ECDynArray<void *> g_floatyBatchUpdateMessageColours;
+
+extern ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations;
+
+extern std::vector<void *> g_floatyBatchUpdateIconIDs;
+
+extern std::vector<ECBase::ECString> g_floatyBatchUpdateIconNames;
+
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -71,57 +105,9 @@ extern std::vector<unsigned int> g_floatyBatchUpdateOffscreenXs;
 
 extern std::vector<unsigned int> g_floatyBatchUpdateOffscreenYs;
 
-class GFxValue {
-public:
-  enum ValueType {
-    VT_Undefined = 0,
-    VT_Null = 1,
-    VT_Boolean = 2,
-    VT_Number = 3
-  };
-  GFxValue();
-  void SetNumber(double v) {
-    Type = VT_Number;
-    Value.NValue = v;
-  }
-  void SetBoolean(bool v) {
-    Type = VT_Boolean;
-    Value.BValue = v;
-  }
-  ValueType Type;
-  union ValueUnion {
-    double NValue;
-    bool BValue;
-  } Value;
-};
-
-class GuiMovie {
-public:
-  void Invoke(const char *method, GFxValue *result, GFxValue *args, int count);
-};
-
-namespace GUI {
-class ScaleformManager {
-public:
-  GuiMovie *FindMovie(const std::wstring &name);
-};
-} // namespace GUI
-
-#define V10(n)                                                                 \
-  virtual void vf##n##0();                                                     \
-  virtual void vf##n##1();                                                     \
-  virtual void vf##n##2();                                                     \
-  virtual void vf##n##3();                                                     \
-  virtual void vf##n##4();                                                     \
-  virtual void vf##n##5();                                                     \
-  virtual void vf##n##6();                                                     \
-  virtual void vf##n##7();                                                     \
-  virtual void vf##n##8();                                                     \
-  virtual void vf##n##9();
-
 extern GUI::ScaleformManager *g_scaleformManager;
 
-extern std::wstring g_floatyLayerMovieName;
+extern ECBase::ECString g_floatyLayerMovieName;
 
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550
@@ -153,6 +139,26 @@ StatsFloaty::StatsFloaty() {}
 // FUNCTION: 0x007645D0
 bool StatsFloaty::IsKind(int kind) { return kind == 1; }
 
+// From src/GUI/0x007645E0_MessageFloaty_MessageFloaty.cpp
+// FUNCTION: 0x007645E0
+MessageFloaty::MessageFloaty() {}
+
+// From src/GUI/0x007645F0_MessageFloaty_IsKind.cpp
+// FUNCTION: 0x007645F0
+bool MessageFloaty::IsKind(int kind) { return kind == 2; }
+
+// From src/GUI/0x00764600_MessageFloaty_HasStyle.cpp
+// FUNCTION: 0x00764600
+bool MessageFloaty::HasStyle(int style) { return style == unk50; }
+
+// From src/GUI/0x00764610_IconFloaty_IconFloaty.cpp
+// FUNCTION: 0x00764610
+IconFloaty::IconFloaty() {}
+
+// From src/GUI/0x00764620_IconFloaty_IsKind.cpp
+// FUNCTION: 0x00764620
+bool IconFloaty::IsKind(int kind) { return kind == 3; }
+
 // From src/GUI/0x00764630_ActionBarFloaty_ActionBarFloaty.cpp
 // FUNCTION: 0x00764630
 ActionBarFloaty::ActionBarFloaty() : Floaty() {}
@@ -168,6 +174,17 @@ OffscreenIndicatorFloaty::OffscreenIndicatorFloaty() : Floaty() {}
 // From src/GUI/0x00764660_OffscreenIndicatorFloaty_IsKind.cpp
 // FUNCTION: 0x00764660
 bool OffscreenIndicatorFloaty::IsKind(int kind) { return kind == 5; }
+
+// FUNCTION: 0x00764670
+DebugWorldSpaceTextFloaty::DebugWorldSpaceTextFloaty() {}
+
+// FUNCTION: 0x007646E0
+bool DebugWorldSpaceTextFloaty::IsKind(int kind) { return kind == 6; }
+
+class __declspec(novtable) DebugWorldSpaceTextFloaty;
+
+// FUNCTION: 0x007646F0
+DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty() {}
 
 // From src/GUI/0x00764760_OffscreenIndicatorFloaty_OnSignalDamage.cpp
 // FUNCTION: 0x00764760
@@ -307,6 +324,25 @@ void StatsFloaty::Init(bool announce, void *obj, unsigned int id) {
   }
 }
 
+// From src/GUI/0x00764A80_MessageFloaty_Init.cpp
+// FUNCTION: 0x00764A80
+void MessageFloaty::Init(bool announce, void *obj, unsigned int id) {
+  Floaty::Init(announce, obj, id);
+  unk1C = 4.0f;
+  if (announce) {
+    QueueCreate(1);
+  }
+}
+
+// From src/GUI/0x00764AB0_IconFloaty_Init.cpp
+// FUNCTION: 0x00764AB0
+void IconFloaty::Init(bool announce, void *obj, unsigned int id) {
+  Floaty::Init(announce, obj, id);
+  if (announce) {
+    Floaty::QueueCreate(2);
+  }
+}
+
 // From src/GUI/0x00764AE0_ActionBarFloaty_Init.cpp
 // FUNCTION: 0x00764AE0
 void ActionBarFloaty::Init(bool announce, void *obj, unsigned int id) {
@@ -350,6 +386,116 @@ void OffscreenIndicatorFloaty::Init(bool announce, void *obj, unsigned int id) {
   if (announce) {
     Floaty::QueueCreate(4);
   }
+}
+
+// FUNCTION: 0x00764C60
+void DebugWorldSpaceTextFloaty::Init(bool show, void *target,
+                                     unsigned int extra) {
+  Floaty::Init(show, target, extra);
+  if (show) {
+    Floaty::QueueCreate(5);
+  }
+}
+
+// FUNCTION: 0x00764C90
+void DebugWorldSpaceTextFloaty::Update(float dt) {
+  float x = 0.0f;
+  float y = 0.0f;
+  bool onScreen = false;
+  Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(
+      static_cast<Graphics::ISceneInstance *>(g_graphics->GetCurrentScene())
+          ->GetCamera());
+  if (camera != 0) {
+    FloatyLayer::Get()->WorldToStage((const float *)&data, &x, &y, &onScreen);
+    if (onScreen)
+      Show();
+    else
+      Hide();
+
+    if (unk18 != 0) {
+      GuiMovie *movie;
+      {
+        float distance;
+        Math::Vector4f position;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+        camera->GetPosition(&position.x);
+        distance =
+            Math::Vector4f::Distance(*(const Math::Vector4f *)&data, position);
+        movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
+        if (movie != 0) {
+          {
+            GFxValue result;
+            GFxValue args[4];
+            double id = (double)unk14;
+            args[0].SetNumber(id);
+            args[1].SetNumber((double)x);
+            args[2].SetNumber((double)y);
+            args[3].SetNumber((double)distance);
+            movie->Invoke("FloatyLayer.SetFloatyPosition", &result, args, 4);
+          }
+        }
+      }
+
+      if (movie != 0) {
+        GFxValue args[2];
+        double id = (double)unk14;
+        args[0].SetNumber(id);
+        args[1].SetStringW(text.c_str());
+        movie->Invoke("FloatyLayer.UpdateDebugWorldSpaceTextFloatyData", 0,
+                      args, 2);
+      }
+    }
+  }
+}
+
+// From src/GUI/0x00765120_MessageFloaty_SetMessage.cpp
+// FUNCTION: 0x00765120
+void MessageFloaty::SetMessage(std::wstring *text, int style,
+                               unsigned int colour, float duration) {
+  this->style50 = style;
+  if ((unsigned int)style > 0) {
+    if ((unsigned int)style > 2) {
+      if (style == 3) {
+        this->duration = 0.0f;
+        duration = 2147483648.0f;
+        goto done;
+      }
+    } else {
+      this->duration = 1.25f;
+      if (this->target != 0) {
+        CCObject *object = static_cast<CCObject *>(this->target);
+        *reinterpret_cast<__m128 *>(&this->Floaty::unk30) = object->position.v;
+        void *volatile &targetAfterPosition = unk10;
+        double t =
+            static_cast<CCObject *>(targetAfterPosition)->GetHeight(false) +
+            0.10000000149011612;
+        this->flag22 = 1;
+        this->unk38 = (float)(t + this->unk38);
+      }
+      goto done;
+    }
+  }
+  this->duration = (float)(duration + 2.0);
+done:
+  g_floatyBatchUpdateMessageIDs.push_back(
+      reinterpret_cast<void *const &>(unk14));
+  g_floatyBatchUpdateMessageStrings.push_back(
+      *reinterpret_cast<const ECBase::ECString *>(text));
+  g_floatyBatchUpdateMessageStyles.push_back(style);
+  g_floatyBatchUpdateMessageColours.push_back(
+      reinterpret_cast<void *const &>(colour));
+  g_floatyBatchUpdateMessageDurations.push_back(duration);
+}
+
+// From src/GUI/0x007651F0_IconFloaty_SetIcon.cpp
+// FUNCTION: 0x007651F0
+void IconFloaty::SetIcon(const std::wstring *name) {
+  g_floatyBatchUpdateIconIDs.push_back(
+      reinterpret_cast<void *const &>(this->unk14));
+  g_floatyBatchUpdateIconNames.push_back(
+      *reinterpret_cast<const ECBase::ECString *>(name));
 }
 
 // From src/GUI/0x00765210_OffscreenIndicatorFloaty_Update.cpp

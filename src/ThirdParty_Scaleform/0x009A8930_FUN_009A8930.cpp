@@ -61,7 +61,7 @@ class GASRectangleCtorFunction : public GASCFunctionObject {
 public:
   __forceinline GASRectangleCtorFunction() throw()
       : GASCFunctionObject(FUN_009A8030) {}
-  virtual ~GASRectangleCtorFunction();
+  virtual ~GASRectangleCtorFunction() {}
 };
 
 struct GASFunctionRef {

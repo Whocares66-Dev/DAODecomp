@@ -121,6 +121,20 @@ struct FeslBaseObj {
     unk38 = 0;
   }
 };
+// Destroys the element range and releases its storage; inlined into the
+// deleting destructor 0x0043A4C0.
+struct FeslBaseObjRange {
+  void FUN_00438ED0(int first, int last); // 0x00438ED0
+};
+struct FeslBaseObjAllocator {
+  void FUN_0041CEC0(void *memory, unsigned size); // 0x0041CEC0
+};
+FeslBaseObj::~FeslBaseObj() {
+  ((FeslBaseObjRange *)&unk04)->FUN_00438ED0(unk04, unk08);
+  if (unk04)
+    ((FeslBaseObjAllocator *)pad10)
+        ->FUN_0041CEC0((void *)unk04, (unsigned)((unk0C - unk04) >> 5 << 5));
+}
 namespace Fesl {
 class FeslDate : public FeslBaseObj {
 public:

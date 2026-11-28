@@ -8,7 +8,7 @@ typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
 inline Resources::~Resources() { Release(); }
 
-void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue) {
+__declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue) {
   if (field != 0) {
     unsigned int buf[2];
     int *p = *(int **)GetQword_0x0(buf);

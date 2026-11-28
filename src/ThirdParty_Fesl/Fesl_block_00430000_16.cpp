@@ -32,8 +32,9 @@ struct FeslOuter {
   void FUN_00432680();
 };
 
+// Its table never survives in the exe (0x00432A00 overwrites it at once).
 struct FeslBase {
-  virtual void vf00();
+  virtual void vf00() = 0;
   int unk04, unk08, unk0C;
   FeslBase(int value) {
     unk04 = value;

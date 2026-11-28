@@ -281,3 +281,7 @@ GRectF GFxMorphCharacterDef::GetRectBoundsLocal() const {
   vf11_00948CD0(&bounds);
   return bounds;
 }
+
+// An edge's coordinates are left unset (the paths' edge arrays construct their
+// new elements without code).
+GFxMorphCharacterDef::Edge::Edge() {}

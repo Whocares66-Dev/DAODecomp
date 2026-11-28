@@ -5,7 +5,7 @@ class CreatureProperties;
 
 class DerivedFunctionality {
 public:
-  virtual ~DerivedFunctionality(); // slot 0, 0x00795970
+  virtual ~DerivedFunctionality() {} // slot 0, 0x00795970
   DerivedFunctionality(void *stats, int linkIndex);
   DerivedFunctionality(void *source, void *stats);
   float Evaluate();

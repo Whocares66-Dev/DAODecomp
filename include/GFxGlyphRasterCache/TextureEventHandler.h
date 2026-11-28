@@ -14,6 +14,7 @@ public:
 };
 class GFxGlyphRasterCache {
 public:
+  GFxGlyphRasterCache();
   class TextureEventHandler : public GTexture::ChangeHandler {
   public:
     virtual void vfunction2(int unused, int event);

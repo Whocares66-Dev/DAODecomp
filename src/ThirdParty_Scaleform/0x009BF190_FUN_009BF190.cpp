@@ -49,6 +49,24 @@ public:
   virtual ~GASPrototype() throw();
   void FUN_009CB2C0(int **, GASValue *);
 };
+struct ProtoInterfaces {
+  void *table;
+  void FUN_00924580(int);
+};
+void __fastcall FUN_00980BF0(State *);
+// Frees the interface table and drops both constructor references; the base
+// destructor runs after (out of line at 0x009BF280).
+template <class T, class U> GASPrototype<T, U>::~GASPrototype() throw() {
+  ProtoInterfaces *p = (ProtoInterfaces *)unk48;
+  if (p) {
+    p->FUN_00924580(0);
+    if (p->table)
+      GMemory::Free(p->table);
+    GMemory::Free(p);
+  }
+  FUN_00980BF0(&unk3C);
+  FUN_00980BF0(&unk30);
+}
 typedef void(__thiscall *DispatchFn)(GASObjectInterface *, int **, void *,
                                      void *, void *);
 // Initializes a selection prototype and installs its object value.

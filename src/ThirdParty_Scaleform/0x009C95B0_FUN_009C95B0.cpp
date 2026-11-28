@@ -71,7 +71,7 @@ class GASColorTransformCtorFunction : public GASCFunctionObject {
 public:
   __forceinline GASColorTransformCtorFunction() throw()
       : GASCFunctionObject(&FUN_009C88C0) {}
-  virtual ~GASColorTransformCtorFunction();
+  virtual ~GASColorTransformCtorFunction() {}
   virtual void vf00();
 };
 class GASColorTransformProto {

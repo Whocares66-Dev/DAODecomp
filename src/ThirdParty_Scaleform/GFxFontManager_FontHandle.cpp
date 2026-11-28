@@ -347,3 +347,18 @@ GFxFontManager::CreateFontHandle(const char *__restrict name, UInt flags,
   } while (comma);
   return result;
 }
+
+typedef void(__fastcall *StateReleaseFn)(void *, int);
+__forceinline void ReleaseState(void *p) {
+  if (p)
+    (*(StateReleaseFn **)((char *)p + 8))[1](p, 0);
+}
+
+// The body is 0x0094DE00 (called by the deleting destructors 0x0094F260 and
+// 0x0094DDF0): four of the states, last first, then the bases.
+GFxFontManagerStates::~GFxFontManagerStates() throw() {
+  ReleaseState(unk20);
+  ReleaseState(unk1C);
+  ReleaseState(unk18);
+  ReleaseState(unk14);
+}

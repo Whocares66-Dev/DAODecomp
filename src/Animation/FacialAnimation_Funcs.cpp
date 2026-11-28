@@ -5,6 +5,7 @@
 namespace OC3Ent {
 namespace Face {
 void *__cdecl FxAlloc(unsigned int size);
+void __cdecl FxFree(void *p, unsigned int size);
 
 class FxActor {
 public:
@@ -88,3 +89,18 @@ void *__cdecl CreateFxActorInstance(void *actor);
 void *__cdecl FacialAnimation::CreateFxActorInstance(void *actor) {
   return new OC3Ent::Face::FxActorInstance(actor);
 }
+
+// The new-expressions' unwind actions call the class operator delete: one
+// out-of-line copy in the exe (0x0084C650, a jump to FxFree), passing the
+// object's size.
+void OC3Ent::Face::FxActor::operator delete(void *p, unsigned int size) {
+  FxFree(p, size);
+}
+
+void OC3Ent::Face::FxActorInstance::operator delete(void *p,
+                                                    unsigned int size) {
+  FxFree(p, size);
+}
+
+// FxAnimSet's unwind action passes its size, 0x20.
+void OC3Ent::Face::FxAnimSet::operator delete(void *p) { FxFree(p, 0x20); }

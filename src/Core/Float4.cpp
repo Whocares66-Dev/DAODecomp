@@ -10,3 +10,5 @@ const Math::Float4 *__cdecl Math::Float4::Zero() {
   static Math::Float4 s_vector = MakeZero();
   return &s_vector;
 }
+
+Math::Float4::Float4(const Float4 &other) { *this = other; }

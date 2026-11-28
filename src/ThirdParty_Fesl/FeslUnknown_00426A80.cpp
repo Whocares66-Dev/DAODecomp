@@ -25,6 +25,14 @@ __forceinline Fesl::FeslUnknown_00426A80::FeslUnknown_00426A80(int size) {
   timeout = 240000;
 }
 
+// Destroys the ProtoAries object and drops the listener; inlined into the
+// deleting destructor 0x00426CF0.
+Fesl::FeslUnknown_00426A80::~FeslUnknown_00426A80() {
+  DirtySDK::ProtoAriesDestroy(aries);
+  aries = 0;
+  listener = 0;
+}
+
 // FUNCTION: 0x00426A80
 void Fesl::FeslUnknown_00426A80::FUN_00426A80() {
   connectTime = 0;

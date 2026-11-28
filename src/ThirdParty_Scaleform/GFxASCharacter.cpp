@@ -312,3 +312,10 @@ template void EventHandlersHash::container::add<GTL::ghash_node<
     const GTL::ghash_node<GFxEventId, GTL::garray<GASValue>,
                           GFxEventIdHashFunctor>::node_ref &,
     size_t);
+
+// Folded with GASObject::GetMember (0x0099AE60): the same body through the
+// same vftable slot.
+bool GFxASCharacter::GetMember(GASEnvironment *penv, const GASValue &name,
+                               GASValue *val) {
+  return GetMember(penv, name.ToString(penv), val);
+}

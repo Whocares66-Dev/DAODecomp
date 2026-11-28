@@ -20,7 +20,7 @@ public:
   // declared: secondary table)
   Ability(); // 0x0075AD40
 
-  SmartData::Attribute<int> abilityId; // +0x58
+  SmartData::Attribute<unsigned int> abilityId; // +0x58
   SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
                        SmartData::InternalStorage,
                        SmartData::ObserverNotification>

@@ -12,7 +12,7 @@
 namespace GUI {
 class TournamentScoreboardEntry : public SmartData::SmartObject {
 public:
-  virtual ~TournamentScoreboardEntry() {} // override slot 4, 0x0072C560
+  // Slot 4 (0x0072C560) calls the implicit destructor at 0x0072C4E0.
   // virtual ~TournamentScoreboardEntry();  // override slot 2 of the table at
   // +8, 0x0072C4D0 (not declared: secondary table) virtual
   // ~TournamentScoreboardEntry();  // override slot 1 of the table at +28,
@@ -21,7 +21,7 @@ public:
   // 0x0072C4C0 (not declared: secondary table)
   TournamentScoreboardEntry(); // 0x0072B750
 
-  char field58[40]; // +0x58
+  SmartData::Attribute<ECBase::ECString> field58; // +0x58
   SmartData::Attribute<bool, SmartData::NoMemberLookup,
                        SmartData::InternalStorage,
                        SmartData::ObserverNotification>

@@ -5,6 +5,7 @@
 
 class CLCDGfx {
 public:
+  CLCDGfx(); // 0x0089B680
   virtual ~CLCDGfx(); // slot 0, 0x0089B960
   void Shutdown();
   HRESULT Initialize(int width, int height);

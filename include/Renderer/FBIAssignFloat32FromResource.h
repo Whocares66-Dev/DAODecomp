@@ -8,12 +8,6 @@
 #include "Renderer/FrameBufferInstruction.h"
 
 namespace Renderer {
-float FBFloat32Resource::GetValue() {
-  if (ramp.active)
-    return ramp.current;
-  return value;
-}
-
 class FBIAssignFloat32FromResource : public FrameBufferInstruction {
 public:
   unsigned char EnabledFlag() const { return enabled; }

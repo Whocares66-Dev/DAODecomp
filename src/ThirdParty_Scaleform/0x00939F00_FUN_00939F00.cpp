@@ -16,6 +16,25 @@ struct RefObject {
   int pad[2];
   RefVTable *vtable;
 };
+struct KeyArray {
+  void *data;
+  int size, capacity;
+  void FUN_00924580(int);
+  void FUN_009738F0();
+};
+// Releases the listener and the shared string, then both key arrays.
+GASKeyAsObject::~GASKeyAsObject() throw() {
+  if (unk5C)
+    ((RefObject *)unk5C)->vtable->release(unk5C, 0);
+  int *old = unk54;
+  if (old && --*old == 0)
+    GMemory::Free(old);
+  ((KeyArray *)&unk3C)->FUN_009738F0();
+  KeyArray *keys = (KeyArray *)&unk30;
+  keys->FUN_00924580(0);
+  if (keys->data)
+    GMemory::Free(keys->data);
+}
 // Initializes key state and creates its listener.
 // FUNCTION: 0x00939F00
 GASKeyAsObject::GASKeyAsObject(RefThing *p) throw() : GASObject(0) {

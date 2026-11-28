@@ -3,6 +3,12 @@
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FBIAssignFloat32FromResource.h"
 
+float Renderer::FBFloat32Resource::GetValue() {
+  if (ramp.active)
+    return ramp.current;
+  return value;
+}
+
 // From
 // src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp
 // FUNCTION: 0x0045F3A0

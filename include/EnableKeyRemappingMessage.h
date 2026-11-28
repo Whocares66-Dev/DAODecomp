@@ -1,7 +1,7 @@
 #pragma once
 #include "Messages/GameMessage.h"
 
-#include <xstring>
+#include "ECBase/ECString.h"
 
 class EnableKeyRemappingMessage : public Messages::GameMessage {
 public:
@@ -15,10 +15,9 @@ public:
   virtual void *GetType();
   virtual void *Clone();
   virtual void InitType();
-  virtual ~EnableKeyRemappingMessage();
   virtual void Read(void *stream);
   static Messages::ClassInfo s_classInfo;
-  std::wstring name;
+  ECBase::ECString name;
   int unk20;
   static void *Create();
   struct GetType {

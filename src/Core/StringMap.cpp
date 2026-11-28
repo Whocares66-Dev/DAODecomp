@@ -78,3 +78,10 @@ bool UIntStringMap::Insert(const ECBase::ECString &key,
 // FUNCTION: 0x0084A7D0
 template <>
 UIntStringMap::StringMap(unsigned int value) : defaultValue(value) {}
+
+// The out-of-line destructors used by the resource, area and movie maps.
+template ResourceSourceMap::~StringMap();
+template UIntStringMap::~StringMap();
+template StringMap<ECBase::ECDynArray<unsigned int> *,
+                   ECBase::ECString>::~StringMap();
+template StringMap<ECResMan::RimEntry, ECBase::ECString>::~StringMap();

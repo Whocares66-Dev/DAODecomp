@@ -78,3 +78,21 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(
       COPY(unk2C)
 #undef COPY
 }
+
+__forceinline void ReleaseState(RefObject *p) {
+  if (p)
+    p->ops->release(p, 0);
+}
+
+// The body is 0x0091DC20 (called by the deleting destructor 0x0091E090): the
+// eight states, last first.
+GFxMovieDefBindStates::~GFxMovieDefBindStates() throw() {
+  ReleaseState(unk2C);
+  ReleaseState(unk28);
+  ReleaseState(unk24);
+  ReleaseState(unk20);
+  ReleaseState(unk1C);
+  ReleaseState(unk18);
+  ReleaseState(unk14);
+  ReleaseState(unk10);
+}

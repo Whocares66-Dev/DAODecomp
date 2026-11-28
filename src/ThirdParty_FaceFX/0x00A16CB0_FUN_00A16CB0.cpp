@@ -21,6 +21,7 @@ struct FUN_00A1C5C0 {
 namespace OC3Ent {
 namespace Face {
 void *__cdecl FxAlloc(unsigned int);
+void __cdecl FxFree(void *, unsigned int);
 }
 } // namespace OC3Ent
 
@@ -43,6 +44,14 @@ struct FxArrayBase {
   }
   ~FxArrayBase();
 };
+// The exe's unwind action for this base is 0x00A16C50 (the same code as
+// FxArray<FxAnimCurve::Key>::~FxArray; the elements' destructor is empty).
+FxArrayBase::~FxArrayBase() {
+  OC3Ent::Face::FxFree(data, capacity * sizeof(FUN_00A1C5C0));
+  data = 0;
+  size = 0;
+  capacity = 0;
+}
 struct FUN_00A16CB0 : FxArrayBase {
   FUN_00A16CB0(const FUN_00A16CB0 &other);
 };

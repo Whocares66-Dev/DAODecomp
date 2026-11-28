@@ -124,6 +124,17 @@ int FeslUnknown_00427EC0::Lookup(const char *host, int port,
   return -1;
 }
 
+// Unregisters the listener base from the hub while lookups are outstanding;
+// inlined into the deleting destructor 0x00428380.
+struct FUN_0041E300 {
+  void Remove(int value); // 0x0041E300
+};
+FeslUnknown_00427EC0::~FeslUnknown_00427EC0() {
+  if (count > 0)
+    reinterpret_cast<FUN_0041E300 *>(hub)->Remove(
+        (int)static_cast<FeslUnknown_0041D440 *>(this));
+}
+
 } // namespace Fesl
 
 // Creates the hostname lookup manager for the service hub.

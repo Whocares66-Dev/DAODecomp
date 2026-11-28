@@ -75,7 +75,8 @@ void std::vector<SmartData::Attribute<int> >::push_back(
 
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<unsigned> *
-SmartData::Attribute<ECBase::ECDynArray<unsigned> >::GetValueAddress() {
+SmartData::Attribute<ECBase::ECDynArray<unsigned>,
+                     ObjectIDArrayMemberLookup>::GetValueAddress() {
   return &value;
 }
 

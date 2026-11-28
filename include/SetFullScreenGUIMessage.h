@@ -9,7 +9,6 @@ public:
   virtual void *GetType();
   virtual void *Clone();
   virtual void InitType();
-  virtual ~SetFullScreenGUIMessage();
   virtual void Read(void *stream);
   virtual void *GetName();
   virtual void vf1C();

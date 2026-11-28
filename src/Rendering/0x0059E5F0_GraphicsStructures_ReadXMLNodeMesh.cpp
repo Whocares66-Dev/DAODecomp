@@ -32,7 +32,7 @@ public:
   void ReadXMLNodeMesh(XML_Document_Node *, Gff4::FlatRef *, bool);
   void ParseVector4Text(const ECBase::ECString &, float *);
 };
-void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
+__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
   if (field)
     *(unsigned char *)GetFieldPtr(field) = *value;
 }

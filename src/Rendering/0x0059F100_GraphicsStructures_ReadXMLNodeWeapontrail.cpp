@@ -13,7 +13,7 @@ void Gff4::FlatRef::SetFloatField(void *field, const float *value) {
   if (field)
     *(float *)GetFieldPtr(field) = *value;
 }
-void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
+__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
   if (field)
     *(unsigned char *)GetFieldPtr(field) = *value;
 }

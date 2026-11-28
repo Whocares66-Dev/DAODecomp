@@ -1,19 +1,6 @@
 #pragma once
 #include "Floaty.h"
 
-__declspec(noinline) void Floaty::Init(bool announce, void *obj,
-                                       unsigned int id) {
-  unk1C = -1.0f;
-  unk10 = obj;
-  unk14 = id;
-  unk18 = false;
-  unk20 = false;
-  unk21 = false;
-  unk22 = false;
-  unk24 = 0;
-  ClearUnk40();
-}
-
 class IconFloaty : public Floaty {
 public:
   IconFloaty();

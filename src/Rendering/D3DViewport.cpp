@@ -50,3 +50,5 @@ D3DDriver::D3DViewport::D3DViewport() {
   unk14 = 0;
   unk18 = 0;
 }
+
+Graphics::IViewport::~IViewport() {}

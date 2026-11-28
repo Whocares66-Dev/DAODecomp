@@ -93,7 +93,7 @@ __declspec(noinline) const T &DefaultSet<T>::Begin(MovieIter *it) {
   it->ok = true;
   return *it->position;
 }
-__declspec(noinline) void *GuiMovieSet::Advance(void *iterator) {
+__declspec(noinline) inline void *GuiMovieSet::Advance(void *iterator) {
   MovieIter *it = static_cast<MovieIter *>(iterator);
   std::set<GuiMovieEntry> &tree =
       *reinterpret_cast<std::set<GuiMovieEntry> *>(this);

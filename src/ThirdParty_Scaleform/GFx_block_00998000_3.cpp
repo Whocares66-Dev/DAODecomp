@@ -34,6 +34,7 @@ struct State {
 void __fastcall FUN_00998DA0(Object *);
 // Releases the object held at offset 0x1c.
 
+class GASEnvironment;
 class GASObject {
 public:
   virtual void vf0();
@@ -42,7 +43,7 @@ public:
   virtual bool vfC(void *, GASObject *);
   int pad4[4];
   GASObject *next;
-  bool FUN_0099B640(void *, GASObject *, bool);
+  virtual bool InstanceOf(GASEnvironment *, const GASObject *, bool) const;
 };
 // Walks the linked object chain, testing identity or a virtual predicate.
 
@@ -130,7 +131,11 @@ struct HashTable {
 
 // From src/ThirdParty_Scaleform/0x0099B640_FUN_0099B640.cpp
 // FUNCTION: 0x0099B640
-bool GASObject::FUN_0099B640(void *a, GASObject *b, bool test) {
+bool GASObject::InstanceOf(GASEnvironment *penv, const GASObject *prototype,
+                           bool inclInterfaces) const {
+  void *a = penv;
+  GASObject *b = (GASObject *)prototype;
+  bool test = inclInterfaces;
   GASObject *p = (GASObject *)((char *)this - 0x10);
   while (p) {
     if (test) {

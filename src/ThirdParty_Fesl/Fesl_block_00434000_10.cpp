@@ -118,8 +118,6 @@ public:
   virtual void vf39();
   virtual void vf40();
   virtual void vf41();
-  virtual void vf42();
-  virtual void vf43();
 
   static void operator delete(void *p, unsigned int size) {
     FESL::Free(p, size);

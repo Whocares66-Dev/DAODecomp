@@ -5,6 +5,17 @@ extern int DAT_00C1DA0C;
 
 namespace Fesl {
 
+// Clears the cached state; inlined into the deleting destructor 0x0042A090.
+FeslUnknown_00420B10::~FeslUnknown_00420B10() {
+  unk04[0] = 0;
+  unk88 = 0;
+  unk90 = 0;
+  unk94 = 0;
+  unkB8 = 0;
+  active = 0;
+  memset(unk9C, 0, sizeof(unk9C));
+}
+
 // FUNCTION: 0x00420B10
 void FeslUnknown_00420B10::FUN_00420B10(int first, int second) {
   if (!(unk90 | unk94)) {

@@ -110,7 +110,7 @@ public:
   void operator delete(void *) throw() {}
   void *operator new(unsigned size) throw() { return Allocate(size); }
   GASSoundCtorFunction() throw() : GASCFunctionObject((int *)Stub::NoOp) {}
-  virtual ~GASSoundCtorFunction() throw();
+  virtual ~GASSoundCtorFunction() throw() {}
 };
 
 class GASSoundProto : public GASObject {

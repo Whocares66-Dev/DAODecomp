@@ -6,7 +6,7 @@ extern int DAT_00aeed98[];
 
 // From src/ThirdParty_TinyXML/0x004B7160_TiXmlParsingData_Stamp.cpp
 
-void TiXmlParsingData::Stamp(const char *now, int encoding) {
+__declspec(noinline) inline void TiXmlParsingData::Stamp(const char *now, int encoding) {
   if (tabsize < 1)
     return;
 

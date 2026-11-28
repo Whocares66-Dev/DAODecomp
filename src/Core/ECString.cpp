@@ -13,8 +13,9 @@ std::use_facet<std::ctype<wchar_t> >(const std::locale &);
 
 #pragma intrinsic(wcslen)
 
+// FUNCTION: 0x004C0D90
 __declspec(noinline) ECBase::ECString::ECString() {}
-ECBase::ECString::~ECString() {}
+__declspec(noinline) inline ECBase::ECString::~ECString() {}
 
 // From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
 // FUNCTION: 0x004BF350

@@ -132,3 +132,7 @@ GFxScale9GridInfo *GFxCharacter::GetScale9GridInfo(Float pixelScale) const {
   return new GFxScale9GridInfo(parent->GetScale9Grid(), parent->GetMatrix(),
                                matrix, pixelScale, bounds);
 }
+
+// Empty in the exe: folded with the other two-argument no-op virtuals at
+// 0x00738C90.
+void GFxCharacterDef::Display(GFxDisplayContext &, GFxCharacter *) {}

@@ -83,3 +83,15 @@ void GFxLoadVarsTask::Execute() {
   release(args.a);
   _ReadWriteBarrier();
 }
+
+typedef void(__fastcall *OwnerReleaseFn)(Owner *, int);
+
+// The body is 0x0094DFB0 (called by the deleting destructor 0x0094F7A0): the
+// three strings' references, then the owner's.
+GFxLoadVarsTask::~GFxLoadVarsTask() throw() {
+  release((Ref *)unk24);
+  release(unk20);
+  release(unk1C);
+  if (unk18)
+    ((OwnerReleaseFn *)unk18->unk8)[1](unk18, 0);
+}

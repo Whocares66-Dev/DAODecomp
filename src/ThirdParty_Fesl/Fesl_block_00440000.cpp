@@ -11,6 +11,8 @@ class FeslObject {
 public:
   void FUN_0041E2D0(int) throw();
   void FUN_004362B0(int) throw();
+  void FUN_0041E300(int) throw(); // 0x0041E300
+  void FUN_00433310(int) throw(); // 0x00433310
 };
 class Fesl_Buffer {
 public:
@@ -395,6 +397,15 @@ int FUN_004405D0(int param) {
   if (p != 0)
     return p->FUN_00440070(param);
   return 0;
+}
+
+// Unregisters both receivers and clears the counters (0x00440450).
+FeslObjectCtor::~FeslObjectCtor() throw() {
+  DAT_00C1D9E4->FUN_0041E300((int)(FeslInterfaces::Table00AE1A8C *)this);
+  DAT_00C1DA20->FUN_00433310((int)(FeslInterfaces::Table00AE199C *)this);
+  unk38 = 0;
+  unk3C = 0;
+  unk40 = 0;
 }
 
 // From src/ThirdParty_Fesl/0x00440880_FUN_00440880.cpp

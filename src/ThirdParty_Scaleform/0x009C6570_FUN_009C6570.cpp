@@ -71,7 +71,7 @@ class GASMatrixCtorFunction : public GASCFunctionObject {
 public:
   __forceinline GASMatrixCtorFunction() throw()
       : GASCFunctionObject(&FUN_009C61F0) {}
-  virtual ~GASMatrixCtorFunction();
+  virtual ~GASMatrixCtorFunction() {}
   virtual void vf00();
 };
 class GASMatrixProto {

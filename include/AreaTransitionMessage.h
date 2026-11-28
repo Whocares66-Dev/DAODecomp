@@ -1,6 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
-#include <xstring>
+#include "ECBase/ECString.h"
 class AreaTransitionMessage : public Messages::GameMessage {
 public:
   AreaTransitionMessage();
@@ -13,13 +13,12 @@ public:
   virtual void *GetType();
   virtual void *Clone();
   virtual void InitType();
-  virtual ~AreaTransitionMessage();
   virtual void Read(void *stream);
   static Messages::ClassInfo s_classInfo;
   struct GetType {
     static unsigned int s_guard;
   };
   static void *Create();
-  std::wstring fromAreaTag;
+  ECBase::ECString fromAreaTag;
   int toPinIndex;
 };

@@ -72,6 +72,7 @@ public:
   static void *Scale3(void *out, const float *v, float scale);
 };
 
+// FUNCTION: 0x008D8B00
 void *Vector3::Scale3(void *out, const float *v, float scale) {
   Vector3 *product = static_cast<Vector3 *>(out);
   product->coordinates[0] = scale * v[0];

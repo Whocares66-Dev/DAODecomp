@@ -107,7 +107,7 @@ public:
   void operator delete(void *) throw() {}
   void *operator new(unsigned size) throw() { return Allocate(size); }
   GASColorCtorFunction() throw() : GASCFunctionObject((int *)FUN_009BA730) {}
-  virtual ~GASColorCtorFunction() throw();
+  virtual ~GASColorCtorFunction() throw() {}
 };
 
 class GASColorProto : public GASObject {

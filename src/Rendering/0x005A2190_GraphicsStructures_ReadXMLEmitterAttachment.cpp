@@ -24,7 +24,7 @@ SetDwordField(Gff4::FlatRef *ref, unsigned fieldId, unsigned value,
                      &value);
 }
 
-void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
+__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value) {
   if (field)
     *static_cast<unsigned char *>(GetFieldPtr(field)) = *value;
 }

@@ -88,7 +88,13 @@ struct GASMouseCtorFunction : GASFunctionObject, GFxASMouseListener {
   virtual void vf0C();
   virtual void vf10();
   virtual void vf14();
-  virtual ~GASMouseCtorFunction() throw();
+  // Releases both listener arrays; the callback slot goes with its member.
+  virtual ~GASMouseCtorFunction() throw() {
+    unk44.Clear();
+    unk38.FUN_00924580(0);
+    if (unk38.value)
+      GMemory::Free(unk38.value);
+  }
 };
 
 // Installs the mouse listener, registers the native methods, and stores the

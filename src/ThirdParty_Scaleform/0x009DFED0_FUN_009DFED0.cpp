@@ -6,8 +6,8 @@ struct FUN_009D0C90 {
 };
 struct Holder;
 struct Buffer;
-struct Object;
-void __fastcall FUN_009DEF50(Object *);
+class GFxGlyphRasterCache;
+void __fastcall FUN_009DEF50(GFxGlyphRasterCache *);
 void __fastcall FUN_009D78F0(Holder *);
 void __fastcall FUN_009DD130(Buffer *);
 void __fastcall FUN_009DD1E0(Buffer *);
@@ -21,14 +21,16 @@ struct Entry {
   void *pad[2];
   void(__fastcall **vtable)(Entry *, int);
 };
-struct Object {
+class GFxGlyphRasterCache {
+public:
+  ~GFxGlyphRasterCache();
   char data[0x7ac];
 };
 // Releases the object's owned buffers and embedded resources.
 // FUNCTION: 0x009DFED0
-void __fastcall FUN_009DFED0(Object *self) {
-  char *p = (char *)self;
-  FUN_009DEF50(self);
+GFxGlyphRasterCache::~GFxGlyphRasterCache() {
+  char *p = (char *)this;
+  FUN_009DEF50(this);
   FUN_009D78F0((Holder *)(p + 0x7a8));
   if (*(void **)(p + 0x7a4))
     GMemory::Free(*(void **)(p + 0x7a4));

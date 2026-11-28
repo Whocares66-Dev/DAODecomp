@@ -89,7 +89,8 @@ public:
   bool Deselect(unsigned int id);                         // 0x00639DB0
   int EnsurePlotManager();                                // 0x0062EBC0
   void FillSelectedCreatures(
-      SmartData::Attribute<ECBase::ECDynArray<CCCreature *> > *attr,
+      SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
+                           SmartData::IndexedPointerMemberLookup> *attr,
       ECBase::ECDynArray<unsigned int> &ids, unsigned char flag); // 0x00635A90
   bool FindMemberWithinRange2D(float *pos, float rangeSquared,
                                unsigned int *outId);              // 0x00630120
@@ -171,10 +172,11 @@ public:
   void LoadFromSave(void *savedParty);                            // 0x0062F320
   void ModifyFollowerApproval(int param_1, int param_2);          // 0x006311A0
   void OnSelectionChanged();                                      // 0x00637220
-  static void __stdcall
-  RebuildSelectionIds(ECBase::ECDynArray<unsigned int> &ids,
-                      SmartData::Attribute<ECBase::ECDynArray<CCCreature *> >
-                          &objects);                     // 0x00634260
+  static void __stdcall RebuildSelectionIds(
+      ECBase::ECDynArray<unsigned int> &ids,
+      SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
+                           SmartData::IndexedPointerMemberLookup>
+          &objects);                                     // 0x00634260
   void RebuildBar();                                     // 0x00635B60
   void RebuildSelectedCreatures();                       // 0x00635B40
   void RefreshMembers();                                 // 0x00630040
@@ -226,11 +228,17 @@ public:
   SmartData::Attribute<bool> holdPositions;                // +0xA4
   SmartData::Attribute<float> quickbarExpandValue;         // +0xB4
   int unkC4;
-  SmartData::Attribute<ECBase::ECDynArray<unsigned int> > members; // +0xC8
-  SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> > >
-      memberSelected;                                              // +0xE4
-  SmartData::Attribute<ECBase::ECDynArray<unsigned int> > summons; // +0x100
-  SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> > >
+  SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                       ObjectIDArrayMemberLookup>
+      members; // +0xC8
+  SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
+                       SmartData::IndexedMemberLookup>
+      memberSelected; // +0xE4
+  SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                       ObjectIDArrayMemberLookup>
+      summons; // +0x100
+  SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,
+                       SmartData::IndexedMemberLookup>
       summonSelected; // +0x11C
   SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
                        ObjectIDArrayMemberLookup>
@@ -240,7 +248,8 @@ public:
   SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>
       selectedChar;                             // +0x174
   ECBase::ECDynArray<unsigned int> selectedIds; // +0x184
-  SmartData::Attribute<ECBase::ECDynArray<CCCreature *> >
+  SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
+                       SmartData::IndexedPointerMemberLookup>
       selectedCreatures;                         // +0x194
   SmartData::Attribute<unsigned int> maxMembers; // +0x1B0
   SmartData::Attribute<int> survivalSkill;       // +0x1C0
@@ -260,16 +269,21 @@ public:
   PartyFollow *partyFollow;                              // +0x22C
   unsigned char unk230[0x4];
   ECBase::ECDynArray<unsigned int> activePartyIds;                     // +0x234
-  SmartData::Attribute<ECBase::ECDynArray<unsigned int> > poolMembers; // +0x244
+  SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                       ObjectIDArrayMemberLookup>
+      poolMembers;                                                     // +0x244
   ECBase::ECDynArray<unsigned int> nonPartyFollowerIds;                // +0x260
-  SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *> >
+  SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,
+                       SmartData::IndexedPointerMemberLookup>
       partyPickerList; // +0x270
-  SmartData::Attribute<ECBase::ECDynArray<unsigned int> >
+  SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                       ObjectIDArrayMemberLookup>
       trackedCreatures;                                         // +0x28C
   ECBase::ECHashMap<unsigned int, FollowerInfo> followerStates; // +0x2A8
   SmartData::Attribute<bool> inCamp;                            // +0x2E0
   ECBase::ECDynArray<unsigned int> seenLines;                   // +0x2F0
-  SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *> >
+  SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,
+                       SmartData::IndexedPointerMemberLookup>
       approval; // +0x300
   int unk31C;   // +0x31C
   float unk320; // +0x320

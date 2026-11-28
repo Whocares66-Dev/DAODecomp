@@ -1,6 +1,6 @@
 #include "ItemFilterBuybackSellback.h"
 
-ItemFilterBuybackSellback::ItemFilterBuybackSellback() {}
+inline ItemFilterBuybackSellback::ItemFilterBuybackSellback() {}
 
 namespace SmartData {
 class Attribute {

@@ -17,6 +17,12 @@ SOURCES = {
     'g15ping': (['include', r'include\LCDGUI'], ['src', r'src\LCDGUI']),   # jakubsuchybio/Util-G15-ping
 }
 
+# name -> sources left out: decompiled in src/ThirdParty_LogitechLCD (the same translation unit), so the library's
+# copy would only define those functions a second time
+EXCLUDE = {
+    'g15ping': {'LCDOutput.cpp'},   # src/ThirdParty_LogitechLCD/CLCDOutput.cpp
+}
+
 env = dict(os.environ)
 env['INCLUDE'] = T + r'\VC\INCLUDE;' + T + r'\SDK\Include'
 env['LIB'] = T + r'\VC\LIB;' + T + r'\SDK\Lib'
@@ -32,6 +38,7 @@ def build(name, variant, opt):
     files = []
     for d in cdirs:
         files += sorted(glob.glob(os.path.join(base, d, '*.cpp')))
+    files = [f for f in files if os.path.basename(f) not in EXCLUDE.get(name, ())]
     wd = os.path.join(TP, 'build', 'ezlcd-' + name + ('' if variant == 'O2Ob1' else '-' + variant))
     if os.path.exists(wd): shutil.rmtree(wd)
     os.makedirs(wd)

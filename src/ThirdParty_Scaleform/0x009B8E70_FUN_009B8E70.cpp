@@ -64,7 +64,7 @@ public:
 class GASArrayCtorFunction : public GASCFunctionObject {
 public:
   GASArrayCtorFunction(Environment *) throw();
-  virtual ~GASArrayCtorFunction() throw();
+  virtual ~GASArrayCtorFunction() throw() {}
   virtual void vf12();
 };
 // Initializes array constructor properties from the static table.

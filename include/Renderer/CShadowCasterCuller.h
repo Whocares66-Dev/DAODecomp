@@ -7,7 +7,7 @@ class CShadowCasterCuller : public IGenericMeshFrustumCuller {
 public:
   CShadowCasterCuller();
   virtual void SetCamera(ICameraInternal *);
-  virtual ~CShadowCasterCuller();
+  virtual ~CShadowCasterCuller() {}
   virtual bool TestNode(IRenderable *);
   virtual bool TestObject(IObjectStandIn *);
   virtual bool TestSphere(float *, float);

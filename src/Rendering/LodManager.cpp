@@ -31,7 +31,10 @@ extern float g_creatureShowDistance;
 
 unsigned long __stdcall FUN_0041E870(); // GetTickCount import thunk
 
-__declspec(noinline) bool LodEntry::IsIdSet() const { return id != ~0u; }
+LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f) {}
+
+// FUNCTION: 0x00616FE0
+bool LodEntry::IsIdSet() const { return id != ~0u; }
 
 inline ILodRecycler::~ILodRecycler() {}
 
@@ -131,6 +134,67 @@ int LodManager::BandOfObject(CCObject *obj, bool flag) {
   return band;
 }
 
+// FUNCTION: 0x006182F0
+void LodBand::RemoveObject(unsigned int id, unsigned char notify) {
+  double t = f10;
+  f10 = (float)(t - (double)entries.FindValue(id).cost);
+  entries.entries.erase(id);
+  if (notify != 0) {
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0) {
+      AnimBase *t2 = static_cast<SEffectsHolder *>(obj)->GetAnimation();
+      if (t2 != 0) {
+        t2->ReleaseModelLod(unk18);
+      }
+    }
+  }
+}
+
+// FUNCTION: 0x00618370
+void LodBand::EvictOverBudget() {
+  LodBand *self = this;
+  float diff = self->f8 - self->fC;
+  double d = diff;
+  while (self->f10 > d) {
+    if (!(self->f10 > 0.0f))
+      return;
+    LodEntry best;
+    best.weight = -1.0f;
+    struct {
+      LodMap::const_iterator it;
+      bool valid;
+    } it;
+    const LodMap *map = &self->entries.entries;
+    if (map->size() != 0) {
+      bool valid = true;
+      it.it = map->begin();
+      it.valid = valid;
+      do {
+        bool c = it.valid;
+        const LodEntry *entry;
+        if (c)
+          entry = &it.it->second;
+        else
+          entry = &self->entries.defaultValue;
+        LodEntry cur = *entry;
+        if (cur.weight > best.weight)
+          best = *entry;
+        if (!c)
+          goto done;
+        ++it.it;
+        if (it.it == map->end())
+          goto exhausted;
+      } while (it.valid);
+      goto done;
+    }
+  exhausted:
+    it.valid = false;
+  done:
+    if (best.IsIdSet())
+      self->RemoveObject(best.id, 1);
+  }
+}
+
 // FUNCTION: 0x006184E0
 void LodManager::PutInBand(DistanceEntry *entry, int band, CCObject *obj) {
   int entryId = entry->first;
@@ -208,6 +272,22 @@ void LodManager::ReleaseObject(unsigned int level, unsigned int id) {
   }
 }
 
+// FUNCTION: 0x006188F0
+LodBand::LodBand()
+    : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), unk14(0), unk18(-1),
+      entries(LodEntry()) {}
+
+// FUNCTION: 0x00618950
+void LodBand::Add(const void *entry) {
+  const LodEntry *e = (const LodEntry *)entry;
+  entries.entries.insert(LodMap::value_type(e->id, *e));
+  f10 = e->cost + f10;
+  EvictOverBudget();
+}
+
+// FUNCTION: 0x006189C0
+LodBand::~LodBand() {}
+
 // FUNCTION: 0x00618A00
 LodManager::~LodManager() {}
 
@@ -237,6 +317,36 @@ void LodManager::BandOfDistance(DistanceEntry *entry) {
     }
     PutInBand(entry, band, obj);
   }
+}
+
+// FUNCTION: 0x00618BF0
+bool LodManager::AcquireObject(unsigned int level, unsigned int id) {
+  bool result = false;
+  unsigned int id_00 = id;
+  if (level <= 2 && id_00 != 0xffffffff) {
+    {
+      LodBand *band =
+          (LodBand *)((char *)this + 0x5c + (level * 16 - level) * 4);
+      CCObject *obj = g_clientExoApp->GetObjectById(id_00);
+      if (obj != 0 && obj->lodClass < 2) {
+        LodEntry *e = &band->entries.FindValue(id);
+        if (!e->IsIdSet()) {
+          LodEntry buf;
+          buf.cost = obj->unk244;
+          buf.id = id_00;
+          buf.count = 1;
+          band->Add(&buf);
+          result = true;
+        } else {
+          e->count = e->count + 1;
+          result = true;
+        }
+      } else {
+        band->RemoveObject(id_00, 1);
+      }
+    }
+  }
+  return result;
 }
 
 static __forceinline void ClearOrigin(float *origin) {

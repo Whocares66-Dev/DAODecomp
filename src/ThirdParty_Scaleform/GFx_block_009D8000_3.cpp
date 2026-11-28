@@ -71,12 +71,12 @@ class GFxShapeWithStyles {
 public:
   GFxShapeWithStyles(unsigned int value) throw();
 };
-struct Inner {
+struct GFxDrawingContext {
   int unk0, unk4, unk8, unkC;
   GFxShapeWithStyles *unk10;
   int pad14[0x78 / 4];
   unsigned char unk8C;
-  void FUN_009DB820();
+  void Clear();
 };
 
 struct Temp28 {
@@ -234,7 +234,7 @@ void __fastcall FUN_009D88D0(ChunkedByteBuffer **self, void *,
 
 // From src/ThirdParty_Scaleform/0x009DB820_FUN_009DB820.cpp
 // FUNCTION: 0x009DB820
-void Inner::FUN_009DB820() {
+void GFxDrawingContext::Clear() {
   FUN_009449A0((unsigned int *)((char *)this + 0x14));
   GFxShapeWithStyles *shape;
   void *memory = GMemory::Alloc(0x88);

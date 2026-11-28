@@ -32,6 +32,12 @@ public:
     unk2C = 0;
   }
 };
+// The compacted glyph data's own block (both instantiations share the deleting
+// destructor 0x00960550).
+template <class T> GFxCompactedFont<T>::~GFxCompactedFont() throw() {
+  if (unk2C)
+    GMemory::Free((void *)unk2C);
+}
 class GFxFontDataCompactedGfx : public GFxFont {
 public:
   int unk20;

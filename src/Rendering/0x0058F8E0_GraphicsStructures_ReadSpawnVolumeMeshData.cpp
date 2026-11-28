@@ -11,7 +11,7 @@ unsigned short ReadUInt16At(unsigned char *base, int offset);
 
 // stand-in body (copied from its matched file) so the compiler sees the list
 // does not escape
-void *StructReader::MakeListReader(void *valueRef, void *result) {
+__declspec(noinline) inline void *StructReader::MakeListReader(void *valueRef, void *result) {
   unsigned int local_8[2];
   if (result != 0) {
     unsigned int idx =

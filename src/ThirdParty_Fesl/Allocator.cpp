@@ -18,6 +18,10 @@ extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
 void FUN_00434FD0();
 
+// The body is empty: the deleting destructor 0x0041CB70 only restores the
+// unmodelled base's vftable before freeing.
+Fesl::Allocator::~Allocator() {}
+
 // FUNCTION: 0x0041CD80
 void *Fesl::Allocator::vf07_Allocate(unsigned size, int flags) {
   if (!pAllocFn)

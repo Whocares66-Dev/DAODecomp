@@ -22,7 +22,7 @@ public:
   void SetAttribute(const char *, const char *);
 };
 } // namespace NXU
-NXU::TiXmlString::TiXmlString(const char *str) {
+__declspec(noinline) inline NXU::TiXmlString::TiXmlString(const char *str) {
   unsigned len = strlen(str);
   if (len) {
     rep = (char *)new unsigned[(len + 15) / 4];

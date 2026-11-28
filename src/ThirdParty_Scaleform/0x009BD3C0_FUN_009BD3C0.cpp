@@ -37,7 +37,12 @@ void FUN_009A4920(int *, GASObject *) throw();
 extern int FUN_009BE430;
 class GASStageCtorFunction : public GASCFunctionObject {
 public:
-  virtual ~GASStageCtorFunction() throw();
+  // Drops the shared reference before the function object goes.
+  virtual ~GASStageCtorFunction() throw() {
+    int *old = unk34;
+    if (old && --*old == 0)
+      GMemory::Free(old);
+  }
   GASStageCtorFunction(int *, RefThing *);
 };
 // Initializes the stage constructor and its properties.

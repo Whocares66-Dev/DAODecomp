@@ -4,31 +4,29 @@ struct MemberTable {
   bool FUN_0099C240(int *a, int *b);
   bool FUN_0099C290(int **a, int *b);
 };
+class GASStringContext;
+class GASString;
+class GASMember;
 struct GASObject {
-  int unk0[2];
+  int unk0[1];
   MemberTable memberTable;
-  void vfunction8(int *, int *, int *);
+  virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
 };
 void __fastcall FUN_009808A0(int *self);
 // Selects the member-table lookup path based on the environment byte at +4.
 // FUNCTION: 0x0099D240
-void GASObject::vfunction8(int *param_1, int *param_2, int *param_3) {
+bool GASObject::FindMember(GASStringContext *psc, const GASString &name,
+                           GASMember *pmember) {
   MemberTable *object = &memberTable;
-  if (*((unsigned char *)param_1 + 4) > 6) {
-    object->FUN_0099C240(param_2, param_3);
-    return;
-  }
-  int *volatile *pp = (int *volatile *)&param_2;
-  int *v = *pp;
-  int *node = (int *)*v;
+  if (*((unsigned char *)psc + 4) > 6)
+    return object->FUN_0099C240((int *)&name, (int *)pmember);
+  int *node = *(int **)&name;
+  int *key;
   if (node[2] == 0) {
-    *pp = v;
+    key = (int *)&name;
     FUN_009808A0(node);
   } else {
-    *pp = v;
+    key = (int *)&name;
   }
-  int *p3 = param_3;
-  int *volatile *q = (int *volatile *)&param_2;
-  int **a = (int **)q;
-  object->FUN_0099C290(a, p3);
+  return object->FUN_0099C290(&key, (int *)pmember);
 }
