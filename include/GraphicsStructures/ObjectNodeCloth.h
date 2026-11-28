@@ -13,7 +13,10 @@ class IRenderableNode;
 #include "Math/Sphere.h"
 #include <stddef.h>
 #include <utility>
-class NxMeshData;
+namespace Physics
+{
+struct MeshFootprint;
+}
 namespace D3DDriver
 {
 class D3DVertexStream;
@@ -72,28 +75,26 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384,
     // 0x00564920 (not declared: secondary table)
     bool BuildVertexDeclaration(void *vertexElements); // 0x00563E20
-    static void __stdcall CollectVertexRanges(void *elements, int *outOffset,
-                                              void *ranges); // 0x005651F0
     void CollectVertexRanges(VertexElement *elements, int *outOffset,
-                             ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > *ranges);
-    bool CopyParentVertexData();                     // 0x005641B0
-    bool CreateDrawBatch(NxMeshData *meshData);      // 0x005650E0
-    bool CreateMaterialInstance(void *materialName); // 0x00563740
-    NxMeshData *CreateMeshData();                    // 0x005653A0
-    bool CreateRenderBuffers(NxMeshData *meshData);  // 0x00563D60
-    void DisableSimulation();                        // 0x00563590
-    void EnableSimulation();                         // 0x00563570
-    void FreeVertexDeclaration();                    // 0x00563720
+                             ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > *ranges); // 0x005651F0
+    bool CopyParentVertexData();                                                                  // 0x005641B0
+    bool CreateDrawBatch(Physics::MeshFootprint *meshData);                                       // 0x005650E0
+    bool CreateMaterialInstance(void *materialName);                                              // 0x00563740
+    Physics::MeshFootprint *CreateMeshData();                                                     // 0x005653A0
+    bool CreateRenderBuffers(Physics::MeshFootprint *meshData);                                   // 0x00563D60
+    void DisableSimulation();                                                                     // 0x00563590
+    void EnableSimulation();                                                                      // 0x00563570
+    void FreeVertexDeclaration();                                                                 // 0x00563720
     // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and
     // 0x005B2450.
     virtual void GetWorldTranslationXYZ(float *out);
     virtual bool slot1E();
-    const Math::Sphere *GetBoundingSphere() const; // 0x00563780
-    virtual void *GetBoundingSphere();             // 0x00563780 (IRenderableNode slot at
-                                                   // +0x70, secondary table at +384)
-    ObjectNodeCloth(void *owner, void *blueprint); // 0x00564EB0
-    void ReleaseMeshData(NxMeshData *meshData);    // 0x00563630
-    void ReleaseRenderBuffers();                   // 0x005636D0
+    const Math::Sphere *GetBoundingSphere() const;          // 0x00563780
+    virtual void *GetBoundingSphere();                      // 0x00563780 (IRenderableNode slot at
+                                                            // +0x70, secondary table at +384)
+    ObjectNodeCloth(void *owner, void *blueprint);          // 0x00564EB0
+    void ReleaseMeshData(Physics::MeshFootprint *meshData); // 0x00563630
+    void ReleaseRenderBuffers();                            // 0x005636D0
     bool SetRestMesh(int unused, MeshChunk *prototype,
                      bool tearable);   // 0x00563550
     void SetWindEnabled(bool enabled); // 0x005635B0

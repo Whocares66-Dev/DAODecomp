@@ -271,17 +271,22 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                  // (0x0063A81E call Notifications::Notifications, ecx =
                                  // esi+0x330); ADJUSTFOLLOWERAPPROVAL 0x006610D0 calls
                                  // AddApprovalChange on party+0x330
-    int survivalLevel;           // +0x414
-    DefaultSet<int> survivalSet; // +0x418
-    int survivalTotal;           // +0x428
-    float survivalRangeScaled;   // +0x42C
-    struct
+    struct Survival
     {
-        unsigned char low5 : 5;
-        unsigned char hasTrack : 1;
-        unsigned char unused : 2;
-    } survivalFlags; // +0x430
-    unsigned char unk431[0x3];
+        __forceinline Survival() : survivalSet(0)
+        {
+        }
+        int survivalLevel;
+        DefaultSet<int> survivalSet;
+        int survivalTotal;
+        float survivalRangeScaled;
+        struct
+        {
+            unsigned char low5 : 5;
+            unsigned char hasTrack : 1;
+            unsigned char unused : 2;
+        } survivalFlags;
+    } survival;                                     // +0x414, shared base of the fields used by FindPerceptionNewcomers
     Map<unsigned int, PartyStoredItem> storedItems; // +0x434
     unsigned char formationSide;                    // +0x450
     unsigned char unk451[0x3];
@@ -348,11 +353,11 @@ typedef char CCParty_inCamp_at_0x2E0[offsetof(CCParty, inCamp) == 0x2E0 ? 1 : -1
 typedef char CCParty_seenLines_at_0x2F0[offsetof(CCParty, seenLines) == 0x2F0 ? 1 : -1];
 typedef char CCParty_approval_at_0x300[offsetof(CCParty, approval) == 0x300 ? 1 : -1];
 typedef char CCParty_notifications_at_0x330[offsetof(CCParty, notifications) == 0x330 ? 1 : -1];
-typedef char CCParty_survivalLevel_at_0x414[offsetof(CCParty, survivalLevel) == 0x414 ? 1 : -1];
-typedef char CCParty_survivalSet_at_0x418[offsetof(CCParty, survivalSet) == 0x418 ? 1 : -1];
-typedef char CCParty_survivalTotal_at_0x428[offsetof(CCParty, survivalTotal) == 0x428 ? 1 : -1];
-typedef char CCParty_survivalRangeScaled_at_0x42C[offsetof(CCParty, survivalRangeScaled) == 0x42C ? 1 : -1];
-typedef char CCParty_survivalFlags_at_0x430[offsetof(CCParty, survivalFlags) == 0x430 ? 1 : -1];
+typedef char CCParty_survivalLevel_at_0x414[offsetof(CCParty, survival.survivalLevel) == 0x414 ? 1 : -1];
+typedef char CCParty_survivalSet_at_0x418[offsetof(CCParty, survival.survivalSet) == 0x418 ? 1 : -1];
+typedef char CCParty_survivalTotal_at_0x428[offsetof(CCParty, survival.survivalTotal) == 0x428 ? 1 : -1];
+typedef char CCParty_survivalRangeScaled_at_0x42C[offsetof(CCParty, survival.survivalRangeScaled) == 0x42C ? 1 : -1];
+typedef char CCParty_survivalFlags_at_0x430[offsetof(CCParty, survival.survivalFlags) == 0x430 ? 1 : -1];
 typedef char CCParty_storedItems_at_0x434[offsetof(CCParty, storedItems) == 0x434 ? 1 : -1];
 typedef char CCParty_formationSide_at_0x450[offsetof(CCParty, formationSide) == 0x450 ? 1 : -1];
 typedef char CCParty_firstName_at_0x454[offsetof(CCParty, firstName) == 0x454 ? 1 : -1];

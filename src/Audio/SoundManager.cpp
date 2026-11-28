@@ -1435,3 +1435,102 @@ void SoundManager::Update(int mode, float dt)
         renderer->Update(dt);
     }
 }
+
+#include "ECResMan/ResMan.h"
+
+static const unsigned int projectNameColumn = 0xb49ca166;
+static const unsigned int precacheColumn = 0x0c64ddba;
+
+typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
+typedef ECBase::ECDynArray<ProjectPair> ProjectList;
+template __forceinline ProjectPair::pair(const ECBase::ECString &, const ECBase::ECString &);
+template __forceinline ProjectPair::~pair();
+template <> void std::vector<ProjectPair>::push_back(const ProjectPair &);
+
+static __forceinline const ECBase::ECString &PathCopySource(const ECBase::ECString &name)
+{
+    return name;
+}
+
+static __forceinline bool HasProject(ProjectList &projects, const ECBase::ECString &name)
+{
+    for (unsigned i = 0; i < projects.InlineSize(); ++i)
+    {
+        _ReadWriteBarrier();
+        if (projects[i].first == name)
+            return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x005BB040
+bool SoundManager::SyncProjects()
+{
+    if (!g_rules)
+        return false;
+    C2DASource *table = g_rules->gdaStore->FindTable(0x9d);
+    if (!table)
+        return false;
+
+    int current = 0, next = 0;
+    GetMemoryStats(&current, 0);
+    ECBase::ECString name;
+    for (unsigned i = 0; i < tableProjects.InlineSize();)
+    {
+        ECBase::ECString project(tableProjects[i].first);
+        bool found = false;
+        int rows = table->vf14();
+        for (int row = 0; row < rows; ++row)
+        {
+            if (table->GetStringByRowIndex(row, projectNameColumn, &name) && name == project)
+            {
+                found = true;
+                break;
+            }
+        }
+
+        bool changed = false;
+        if (found)
+        {
+            ECBase::ECString oldPath(tableProjects[i].second);
+            ECBase::ECString path(PathCopySource(project + L".fev"));
+            ECResMan::Manager()->ResolveFilePath(&path);
+            if (oldPath != &path)
+                changed = true;
+        }
+        if (!found || changed)
+        {
+            if (UnloadProject(&project, 0))
+            {
+                GetMemoryStats(&next, 0);
+                current = next;
+            }
+            tableProjects.RemoveAt(i);
+        }
+        else
+        {
+            ++i;
+        }
+    }
+
+    int rows = table->vf14();
+    for (int row = 0; row < rows; ++row)
+    {
+        if (!table->GetStringByRowIndex(row, projectNameColumn, &name) || name.empty())
+            continue;
+        if (HasProject(tableProjects, name))
+            continue;
+
+        unsigned char precache = 0;
+        table->GetBoolByRowIndex(row, precacheColumn, &precache);
+        if (LoadProject(&name, precache))
+        {
+            ECBase::ECString path(PathCopySource(name + L".fev"));
+            ECResMan::Manager()->ResolveFilePath(&path);
+            tableProjects.push_back(ProjectPair(name, path));
+            GetMemoryStats(&next, 0);
+            current = next;
+        }
+    }
+    return true;
+}

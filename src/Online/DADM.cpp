@@ -1525,3 +1525,78 @@ void DADM::ShowDownloadFailedPopup()
         }
     }
 }
+
+#include "TiXmlDocument.h"
+
+__forceinline TiXmlString::~TiXmlString()
+{
+    if (rep_ != nullrep_)
+    {
+        ::operator delete(rep_);
+    }
+}
+
+__forceinline TiXmlDocument::~TiXmlDocument()
+{
+}
+
+static __forceinline void ReadOfferField(TiXmlElement *offer, const char *key, DADM::OfferEntry *entry,
+                                         ECBase::ECString DADM::OfferEntry::*field)
+{
+    TiXmlNode *node = offer->FirstChild(key);
+    if (node && node->ToElement())
+        entry->*field = node->ToElement()->GetText();
+}
+
+static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXmlElement *offer)
+{
+    ReadOfferField(offer, "ParentContentID", entry, &DADM::OfferEntry::first);
+    ReadOfferField(offer, "ContentID", entry, &DADM::OfferEntry::second);
+    ReadOfferField(offer, "Version", entry, &DADM::OfferEntry::third);
+    ReadOfferField(offer, "DADMP", entry, &DADM::OfferEntry::fourth);
+
+    if (EclipseGame::Get())
+    {
+        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+        if (features->offerMgr)
+        {
+            ECBase::ECDynArray<AddInItem> *items = features->offerMgr->GetAddInItems();
+            if (items)
+            {
+                for (unsigned i = 0; i < items->GetCount(); ++i)
+                {
+                    if (static_cast<AddInItem *>(items->At(i))->w38 == entry->second)
+                        return;
+                }
+            }
+        }
+    }
+
+    service.offers.push_back(entry);
+}
+
+// FUNCTION: 0x004A71E0
+bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
+{
+    TiXmlDocument doc("DADMOfferXml");
+    doc.Parse(xmlText->ToNarrow().c_str(), 0, 0);
+    TiXmlElement *root = doc.FirstChildElement();
+    if (root && root->firstChild)
+    {
+        if (strcmp(root->Value(), "DADMOffers") != 0)
+        {
+            ECBase::ECString error(
+                L"ParseOfferXmlQueryResponse() is not parsing a valid offer xml query. Must contain DADMOffers.");
+            return false;
+        }
+        for (TiXmlElement *offer = root->FirstChildElement("DADMOffer"); offer;
+             offer = offer->NextSiblingElement("DADMOffer"))
+            ReadOffer(*this, new OfferEntry, offer);
+        unk15f = true;
+        return true;
+    }
+    if (!Stub::ReturnFalse() && EngineServices::Get())
+        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x957, 0,
+                   L"ParseOfferXmlQueryResponse() : No Offers XML, maybe no internet connection?");
+    return false;
+}

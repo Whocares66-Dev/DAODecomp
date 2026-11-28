@@ -1666,7 +1666,7 @@ void CCParty::UpdateHostileIndicators(float dt)
     {
         DefaultSet<int>::Iterator cursor;
         cursor.second = false;
-        unsigned int value = (unsigned int)survivalSet.Begin(cursor);
+        unsigned int value = (unsigned int)survival.survivalSet.Begin(cursor);
         unsigned int id = value;
         while (cursor.second == 1)
         {
@@ -1683,7 +1683,7 @@ void CCParty::UpdateHostileIndicators(float dt)
                     tracked.insert(tracked.end(), id);
                 }
             }
-            value = (unsigned int)survivalSet.Next(cursor);
+            value = (unsigned int)survival.survivalSet.Next(cursor);
             id = value;
         }
     }
@@ -2770,7 +2770,7 @@ CCParty::CCParty(const CCParty &)
       leader(0), hero(0), memberRecords(0), activePartyIds(0), poolMembers(ECBase::ECDynArray<unsigned int>(0)),
       nonPartyFollowerIds(0), partyPickerList(ECBase::ECDynArray<PartyPickerEntry *>(0)),
       trackedCreatures(ECBase::ECDynArray<unsigned int>(0)), inCamp(false), seenLines(0),
-      approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f), unk324(0.0f), unk328(0.0f), survivalSet(0)
+      approval(ECBase::ECDynArray<PartyMemberApproval *>(0)), unk320(0.0f), unk324(0.0f), unk328(0.0f), survival()
 {
 }
 
@@ -3153,16 +3153,16 @@ void CCParty::UpdateSurvival()
             }
         }
     }
-    survivalLevel = level;
+    survival.survivalLevel = level;
     survivalSkill.Set(level);
-    survivalFlags.hasTrack = hasTrack;
-    if (survivalLevel <= 0)
+    survival.survivalFlags.hasTrack = hasTrack;
+    if (survival.survivalLevel <= 0)
     {
-        survivalRangeScaled = 0.0f;
-        survivalTotal = -1;
-        survivalSet.set.clear();
-        survivalFlags.low5 = 0;
-        if (!survivalFlags.hasTrack)
+        survival.survivalRangeScaled = 0.0f;
+        survival.survivalTotal = -1;
+        survival.survivalSet.set.clear();
+        survival.survivalFlags.low5 = 0;
+        if (!survival.survivalFlags.hasTrack)
         {
             return;
         }
@@ -3170,12 +3170,12 @@ void CCParty::UpdateSurvival()
     scale = 0.0f;
     g_rules->GetFloat(0x86, 0x10, 0x45bd822c, &scale);
     C2DASource *table = g_rules->gdaStore->FindTable(0x70);
-    int n = survivalLevel;
+    int n = survival.survivalLevel;
     unsigned char a, b, c, d, e;
     double range;
     int skillRange;
     int bonusValue;
-    if (n <= 0 && survivalFlags.hasTrack)
+    if (n <= 0 && survival.survivalFlags.hasTrack)
     {
         int trackRange;
         table->GetIntByRowId(1, 0x81f2a384, &trackRange);
@@ -3191,10 +3191,10 @@ void CCParty::UpdateSurvival()
         table->GetBoolByRowId(n, 0xa891ef11, &d);
         table->GetBoolByRowId(n, 0x7d392386, &e);
         range = (double)skillRange * scale;
-        survivalTotal = bonusValue + total;
-        survivalFlags.low5 = ((e & 1) << 4) | ((d & 1) << 3) | ((c & 1) << 2) | ((b & 1) << 1) | (a & 1);
+        survival.survivalTotal = bonusValue + total;
+        survival.survivalFlags.low5 = ((e & 1) << 4) | ((d & 1) << 3) | ((c & 1) << 2) | ((b & 1) << 1) | (a & 1);
     }
-    survivalRangeScaled = (float)(range / 100.0);
+    survival.survivalRangeScaled = (float)(range / 100.0);
 }
 
 // Out of line in the exe (0x0053CC40, one folded body for every 4-byte

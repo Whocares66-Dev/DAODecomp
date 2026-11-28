@@ -14,6 +14,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Physics/IPhysicsScene.h"
 #include "Physics/PhysicsCloth.h"
+#include "Physics/MeshFootprint.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/PhysicsScene.h"
 #include "Renderer/VertexStreamList.h"
@@ -39,7 +40,11 @@ typedef ECBase::ECDynArray<RangePair> RangeVec;
 
 template <> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<std::pair<unsigned int, unsigned int> >::ECDynArray(unsigned int);
+template <> void std::vector<RangePair>::resize(size_type);
 template <> __declspec(nothrow) void std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
+template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
+{
+}
 inline Math::Sphere::~Sphere()
 {
 }
@@ -47,7 +52,7 @@ template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Rende
 
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {
-    const NxMeshData *mesh = static_cast<const NxMeshData *>(cloth->meshData);
+    const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);
     return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
 
@@ -63,7 +68,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
     if (physicsCloth != 0)
     {
         Graphics::Batch *batch = static_cast<Graphics::Batch *>(GetDrawBatch());
-        batch->SetElementCount(*static_cast<NxMeshData *>(physicsCloth->meshData)->numIndicesPtr);
+        batch->SetElementCount(*static_cast<Physics::MeshFootprint *>(physicsCloth->meshData)->numIndicesPtr);
     }
 }
 
@@ -108,7 +113,7 @@ void GraphicsStructures::ObjectNodeCloth::SetWindSpace(int space)
 }
 
 // FUNCTION: 0x00563630
-void GraphicsStructures::ObjectNodeCloth::ReleaseMeshData(NxMeshData *meshData)
+void GraphicsStructures::ObjectNodeCloth::ReleaseMeshData(Physics::MeshFootprint *meshData)
 {
     if (meshData != 0)
     {
@@ -223,7 +228,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *ma
 }
 
 // FUNCTION: 0x00563D60
-bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(NxMeshData *meshData)
+bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(Physics::MeshFootprint *meshData)
 {
     ReleaseRenderBuffers();
     if (meshData->verticesPosBegin != 0 && meshData->verticesNormalBegin != 0 && meshData->indicesBegin != 0 &&
@@ -311,7 +316,7 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
 {
     if (HasParentData(physicsCloth))
     {
-        NxMeshData *mesh = static_cast<NxMeshData *>(physicsCloth->meshData);
+        Physics::MeshFootprint *mesh = static_cast<Physics::MeshFootprint *>(physicsCloth->meshData);
         unsigned int numVertices = *mesh->numVerticesPtr;
         char *dst = static_cast<char *>(workingVertices);
         const unsigned int *parentPtr = static_cast<const unsigned int *>(mesh->parentIndicesBegin) + restVertexCount;
@@ -397,7 +402,7 @@ GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner, void *blueprin
 }
 
 // FUNCTION: 0x005650E0
-bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(NxMeshData *meshData)
+bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(Physics::MeshFootprint *meshData)
 {
     ObjectNode::ReleaseDrawBatch();
     if (meshData != 0 && vertexBuffer != 0 && indexBuffer != 0)
@@ -418,7 +423,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(NxMeshData *meshData)
 }
 
 // FUNCTION: 0x005651F0
-void __stdcall GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(void *elements, int *outOffset, void *ranges)
+void GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(VertexElement *elements, int *outOffset, RangeVec *ranges)
 {
     if (outOffset != 0)
     {
@@ -476,7 +481,7 @@ void __stdcall GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(void *el
 void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObject)
 {
     ObjectNode::CreatePhysicsActors(physicsObject);
-    NxMeshData *meshData = CreateMeshData();
+    Physics::MeshFootprint *meshData = CreateMeshData();
     if (meshData != 0)
     {
         if (!CreateRenderBuffers(meshData))
@@ -512,4 +517,95 @@ void *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere()
 const Math::Sphere *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere() const
 {
     return &clothBounds;
+}
+
+namespace GraphicsStructures
+{
+unsigned int __cdecl GetVertexStride(void *elements);
+}
+
+static __forceinline GraphicsStructures::VertexElement *GetVertexElements(const GraphicsStructures::MeshChunk &mesh)
+{
+    return mesh.vertexElements;
+}
+
+// FUNCTION: 0x005653A0
+Physics::MeshFootprint *GraphicsStructures::ObjectNodeCloth::CreateMeshData()
+{
+    int normalOffset;
+    if (!BuildVertexDeclaration(GetVertexElements(*restMesh)))
+    {
+        return 0;
+    }
+
+    vertexStride = GetVertexStride(vertexDeclaration);
+    uvRanges.resize(0);
+    {
+        int collectedOffset;
+        CollectVertexRanges(vertexDeclaration, &collectedOffset, &uvRanges);
+        normalOffset = collectedOffset;
+    }
+
+    unsigned int restCount = restMesh->vertexCount;
+    unsigned int maxVertices = ((tearable != 0) + 1) * restCount;
+    unsigned int bytes = vertexStride * maxVertices;
+    workingVertices = new unsigned char[bytes];
+    memset(workingVertices, 0, vertexStride * maxVertices);
+
+    Physics::MeshFootprint *meshData = new Physics::MeshFootprint;
+    meshData->verticesPosBegin = workingVertices;
+    meshData->verticesNormalBegin = (normalOffset == -1) ? 0 : (static_cast<char *>(workingVertices) + normalOffset);
+    meshData->verticesPosByteStride = vertexStride;
+    meshData->verticesNormalByteStride = normalOffset == -1 ? 0 : vertexStride;
+    meshData->maxVertices = maxVertices;
+    meshData->numVerticesPtr = new unsigned int(0);
+
+    unsigned int indexCount = restMesh->indexCount;
+    meshData->indicesBegin = new unsigned int[indexCount];
+    meshData->indicesByteStride = sizeof(unsigned int);
+    meshData->maxIndices = indexCount;
+    meshData->numIndicesPtr = new unsigned int(0);
+
+    if (meshData->verticesPosBegin == 0 || meshData->numVerticesPtr == 0 || meshData->indicesBegin == 0 ||
+        meshData->numIndicesPtr == 0)
+    {
+        ReleaseMeshData(meshData);
+        return 0;
+    }
+
+    if (tearable)
+    {
+        meshData->parentIndicesBegin = new unsigned int[maxVertices];
+        meshData->parentIndicesByteStride = sizeof(unsigned int);
+        meshData->maxParentIndices = maxVertices;
+        meshData->numParentIndicesPtr = new unsigned int(0);
+        if (meshData->parentIndicesBegin == 0 || meshData->numParentIndicesPtr == 0)
+        {
+            ReleaseMeshData(meshData);
+            return 0;
+        }
+    }
+
+    RangeVec srcRanges(0);
+    CollectVertexRanges(GetVertexElements(*restMesh), 0, &srcRanges);
+    unsigned int srcStride = GetVertexStride(GetVertexElements(*restMesh));
+
+    char *dst = static_cast<char *>(workingVertices);
+    const char *src = static_cast<const char *>(restMesh->indexData);
+    unsigned int copyCount = restMesh->vertexCount;
+    for (unsigned int v = 0; v < copyCount; ++v)
+    {
+        unsigned int rangeCount = uvRanges.size();
+        for (unsigned int r = 0; r < rangeCount; ++r)
+        {
+            memcpy(dst + uvRanges[r].first, src + srcRanges[r].first, srcRanges[r].second);
+        }
+        dst += vertexStride;
+        src += srcStride;
+    }
+
+    restVertexCount = restMesh->vertexCount;
+    *meshData->numVerticesPtr = 0;
+    *meshData->numIndicesPtr = 0;
+    return meshData;
 }

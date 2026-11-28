@@ -43,26 +43,7 @@ namespace ECMemory
 {
 }
 
-namespace Physics
-{
-struct MeshFootprint
-{
-    void *p0;
-    int u4;
-    int u8;
-    int u0C;
-    int u10;
-    void *p14;
-    void *p18;
-    int u1C;
-    int u20;
-    void *p24;
-    void *p28;
-    int u2C;
-    int u30;
-    void *p34;
-};
-} // namespace Physics
+#include "Physics/MeshFootprint.h"
 
 struct DescOwner
 {
@@ -272,12 +253,12 @@ void Physics::PhysicsCloth::FreeMeshData()
 {
     if (footprint != 0)
     {
-        ::operator delete(footprint->p0);
-        ::operator delete(footprint->p14);
-        ::operator delete(footprint->p18);
-        ::operator delete(footprint->p24);
-        ::operator delete(footprint->p28);
-        ::operator delete(footprint->p34);
+        ::operator delete(footprint->verticesPosBegin);
+        ::operator delete(footprint->numVerticesPtr);
+        ::operator delete(footprint->indicesBegin);
+        ::operator delete(footprint->numIndicesPtr);
+        ::operator delete(footprint->parentIndicesBegin);
+        ::operator delete(footprint->numParentIndicesPtr);
         ::operator delete(footprint);
         footprint = 0;
     }

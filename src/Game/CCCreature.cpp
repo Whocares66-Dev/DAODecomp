@@ -10736,3 +10736,145 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
         }
     }
 }
+
+#include "Math/Sphere.h"
+
+__forceinline Math::Sphere::~Sphere()
+{
+}
+
+__forceinline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
+{
+    const float *xyz = static_cast<const float *>(centerPosition);
+    center.x = xyz[0];
+    center.y = xyz[1];
+    center.z = xyz[2];
+    radius = *static_cast<const float *>(radiusValue);
+}
+
+template <> void std::set<int>::_Mybase::clear();
+
+static __forceinline bool CanTrack(CCCreature *other, CCParty::Survival *party)
+{
+    if (!other->trackable)
+        return false;
+    ECBase::ECDynArray<CCreatureAttribute *> *attributes = other->attributes.GetValueAddress();
+    int level = static_cast<int>((*attributes)[15]->total.Get());
+    return level <= party->survivalTotal || (other->stats.Get()->GetRacialType() == 7 && party->survivalFlags.hasTrack);
+}
+
+// FUNCTION: 0x006B8540
+void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsigned char *stealthed)
+{
+    struct
+    {
+        bool force;
+        CreatureTreeEntry *entries;
+    } query;
+    struct
+    {
+        volatile float normalRangeSquared;
+        CCParty::Survival *party;
+    } tracking;
+    tracking.party = &GetParty()->survival;
+    CCParty *clientParty = g_clientExoApp->GetParty();
+    unsigned leader = clientParty->leader.Get();
+    bool survival = leader == CGameObject_data.Get() && tracking.party->survivalRangeScaled > 0.0f;
+    float range;
+    tracking.normalRangeSquared = 0.0f;
+    if (survival)
+    {
+        range = tracking.party->survivalRangeScaled;
+        float normalRange = stats.Get()->perceptionRange;
+        tracking.normalRangeSquared = stats.Get()->perceptionRange;
+        tracking.normalRangeSquared *= normalRange;
+        tracking.party->survivalSet.set.clear();
+    }
+    else
+    {
+        range = stats.Get()->perceptionRange;
+    }
+
+    Math::Sphere sphere(&position, &range);
+
+    std::vector<CreatureTreeEntry> *results = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
+    unsigned count = results->size();
+    query.entries = results->size() ? &*results->begin() : 0;
+    struct
+    {
+        __declspec(align(16)) Vector3 to, from;
+    } sight;
+    Vector3 &to = sight.to;
+    Vector3 &from = sight.from;
+    from.x = position.x;
+    from.y = position.y;
+    from.z = position.z;
+    unsigned own = CGameObject_data.Get();
+    from.z += 1.7999999523162842;
+    *stealthed = false;
+
+    for (unsigned i = 0; i < count; ++i)
+    {
+        CCCreature *other = query.entries[i].creature;
+        int otherId = other->CGameObject_data.Get();
+        bool tracked, visible;
+        volatile bool &sightTest = visible;
+        volatile bool &trackingTest = tracked;
+        sightTest = true;
+        trackingTest = false;
+        if (survival)
+        {
+            __declspec(align(16)) Math::Vector4f delta;
+            delta.v = _mm_sub_ps(other->position.v, position.v);
+            float distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+            sightTest = true;
+            if (!(distance <= tracking.normalRangeSquared))
+                sightTest = false;
+            if (CanTrack(other, tracking.party))
+                trackingTest = true;
+            else
+                trackingTest = false;
+        }
+
+        if (otherId != own && !perceivedIds.Contains(&otherId) && (visible || tracked))
+        {
+            bool perceived = visible;
+            if (IsHostileTo(query.entries[i].creature->CGameObject_data.Get()))
+            {
+                if (visible)
+                {
+                    unsigned otherRoom = other->roomId;
+                    to.x = static_cast<const volatile float &>(other->position.x);
+                    to.y = other->position.y;
+                    to.z = other->position.z;
+                    to.z = to.z + 1.7999999523162842;
+                    if ((room->roomId != otherRoom && !area->RoomsConnectedForSight(room, otherRoom)) ||
+                        !area->IsSegmentClear(&from, &to))
+                    {
+                        if (!tracked)
+                            continue;
+                        perceived = false;
+                    }
+                }
+
+                if (other->stealthMode)
+                {
+                    *stealthed = true;
+                    if (perceived)
+                    {
+                        query.force = survival && (tracking.party->survivalFlags.low5 & 0x10);
+                        ResetStealthCheckCountdown(otherId, false);
+                        if (stealthCheckDue || query.force)
+                            SendPerceptionAppear(other, 0, query.force);
+                    }
+                    continue;
+                }
+            }
+
+            if (perceived)
+                AddPerceived(other, false);
+            else
+                tracking.party->survivalSet.Insert(&otherId);
+        }
+    }
+}

@@ -53,6 +53,7 @@
 #include "EC/ITimer.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Quaternion.h"
 #include "Math/CollisionOutputParameter.h"
 #include "CClientOptions.h"
 #include "Gff4/StructReader.h"
@@ -105,6 +106,7 @@ float *__cdecl ToNxVec3(float *dst, const float *src);
 NxVec3 __cdecl ToNxVec3(const AlignedVec3 &src);
 AlignedVec3 __cdecl ToNxVec3(const NxVec3 &src);
 NxVec3 __cdecl ToNxVec3(const StaticVec3 &src);
+NxQuat __cdecl ToNxQuat(const Quaternion &q);
 } // namespace Physics
 
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Physics::AlignedVec3 &v)
@@ -2276,6 +2278,72 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
     PopFilter();
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
+    NxSweepQueryHit *finish;
+    NxSweepQueryHit *begin;
+    report.entities.GetRange(&begin, &finish);
+    while (begin != finish)
+    {
+        if (begin->hitShape->userData)
+        {
+            Math::CollisionOutputParameter e;
+            NxActor *actor = &begin->hitShape->getActor();
+            PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+            if (owner)
+            {
+                e.ownerSimulatable = owner->GetOwnerSimulatable();
+                e.writtenFields |= 8;
+            }
+            SetHitPoint(&e, ToNxVec3(begin->point));
+            SetHitNormal(&e, ToNxVec3(begin->normal));
+            e.collisionMask = mask;
+            e.writtenFields |= 4;
+            e.objectId = GetActorObjectId(actor);
+            e.writtenFields |= 16;
+            e.roomId = GetActorRoomId(actor);
+            e.soundMaterial = GetActorSoundMaterial(actor);
+            static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->push_back(e);
+        }
+        ++begin;
+    }
+    return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
+}
+
+// FUNCTION: 0x0082FA20
+bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const float *endPtr, float height,
+                                     float width, unsigned mask, void *filterArg)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    PhysicsEntityReport<NxSweepQueryHit> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    const Math::Vector4f &start = *reinterpret_cast<const Math::Vector4f *>(startPtr);
+    const Math::Vector4f &end = *reinterpret_cast<const Math::Vector4f *>(endPtr);
+    Math::Vector4f extents(width, width, height * 0.5f);
+    Math::Vector4f dir;
+    SweepCapsuleMotion(start, end, dir);
+    Math::Vector4f center;
+    float *xyz = &center.x;
+    xyz[0] = start.x;
+    xyz[1] = start.y;
+    xyz[2] = start.z;
+    xyz[2] += extents.z;
+    Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
+    NxMat33 rotation(ToNxQuat(orientation));
+    NxBox box(ToNxVec3(reinterpret_cast<const ::Vector3 &>(center)),
+              ToNxVec3(reinterpret_cast<const ::Vector3 &>(extents)), rotation);
+    NxGroupsMask filter;
+    filter.bits0 = mask;
+    filter.bits1 = 0;
+    filter.bits2 = 0;
+    filter.bits3 = 0;
+    report.entities.Clear(false);
+    PushFilter(true, filter, filter);
+    PushFilterOps(0, 0, 0);
+    unsigned int n = report.entities.InlineSize();
+    nxScene->linearOBBSweep(
+        box, ToNxVec3(reinterpret_cast<const ::Vector3 &>(SweepCapsuleMotion(start, end, Math::Vector4f()))),
+        NX_SF_STATICS | NX_SF_DYNAMICS | NX_SF_ALL_HITS, 0, n, 0, &report, 0xffffffff, &filter);
+    PopFilterOps();
+    PopFilter();
     NxSweepQueryHit *finish;
     NxSweepQueryHit *begin;
     report.entities.GetRange(&begin, &finish);

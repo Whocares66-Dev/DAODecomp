@@ -115,7 +115,7 @@ class SoundManager
     unsigned char UnloadProject(void *name, unsigned char force);  // 0x005B8630
     void StopAllEmitters();                                        // 0x005BA090
     unsigned char LoadProject(void *name, unsigned char precache); // 0x005BA220
-    void SyncProjects();                                           // 0x005BB040
+    bool SyncProjects();                                           // 0x005BB040
     bool EventExists(void *name);                                  // 0x005BBBD0
     void Shutdown();                                               // 0x005BBF60
     void UpdatePlaybackLimits();                                   // 0x005BBFF0
