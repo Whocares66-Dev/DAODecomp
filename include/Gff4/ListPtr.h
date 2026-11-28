@@ -11,6 +11,11 @@ struct ListPtr
     const unsigned int *list; // +0x0
     Block *block;             // +0x4
     unsigned int imageSize;   // +0x8
+
+    __forceinline unsigned Count() const
+    {
+        return list ? *list : 0;
+    }
 };
 } // namespace Gff4
 typedef char Gff4__ListPtr_size[sizeof(Gff4::ListPtr) == 0xC ? 1 : -1];

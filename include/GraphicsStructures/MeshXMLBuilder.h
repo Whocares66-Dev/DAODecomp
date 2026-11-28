@@ -42,7 +42,6 @@ class MeshXMLBuilder : public GraphicsStructures::XMLBuilder
     Multithreading::SynchSafePointer<Mesh> model; // +0x28
     std::vector<MeshChunkXMLBuilder *> chunks;    // +0x30
     Gff4::FlatRef flatRef40;                      // +0x40
-    char pad_tail[0x60];                          // +0x4C to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
 typedef char
@@ -57,4 +56,4 @@ typedef char GraphicsStructures__MeshXMLBuilder_off_chunks[offsetof(GraphicsStru
                                                                : -1];
 typedef char GraphicsStructures__MeshXMLBuilder_off_flatRef40
     [offsetof(GraphicsStructures::MeshXMLBuilder, flatRef40) == 0x40 ? 1 : -1];
-typedef char GraphicsStructures__MeshXMLBuilder_size[sizeof(GraphicsStructures::MeshXMLBuilder) == 0xAC ? 1 : -1];
+typedef char GraphicsStructures__MeshXMLBuilder_size[sizeof(GraphicsStructures::MeshXMLBuilder) == 0x4C ? 1 : -1];

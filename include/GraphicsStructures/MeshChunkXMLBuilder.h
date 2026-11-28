@@ -57,7 +57,7 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     bool LogOptimization();
     void WriteBounds(const float *, const float *, const float *);
     void WriteVertexDeclarators(const VertexDeclarator *, unsigned int);
-    MeshChunkXMLBuilder(void *, Gff4::FlatRef, int, S3);
+    MeshChunkXMLBuilder(void *meshChunk, Gff4::FlatRef flatRef, int index, int a, int b, int c); // 0x005800F0
     void WriteChunkHeader();
     ChunkElement *meshChunk; // +18
     ECBase::ECString name;   // +1C

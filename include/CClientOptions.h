@@ -41,7 +41,6 @@ class CClientOptions : public SmartData::SmartObject
     static void __cdecl DestroyGlobals();                     // 0x005DD600
     static bool __cdecl CompareResolutions(void *a, void *b); // 0x005DD660
     static int GetCorpseLimit();                              // 0x007C4BD0
-    static void __stdcall SetLastPlayedGame(void *path);      // 0x006CB8D0
     static const wchar_t *s_groupNames[6];                    // 0x00BFA340
     void ApplyAudioOptions();                                 // 0x005DDA30
     void ApplyChangedOptions();                               // 0x005E1370

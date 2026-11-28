@@ -16,6 +16,10 @@ namespace GraphicsStructures
 class SpawnVolumeCylinder : public SpawnVolume
 {
   public:
+    SpawnVolumeCylinder(float radius_, float height_, float x, float y, float z)
+        : radius(radius_), height(height_), axisX(x), axisY(y), axisZ(z)
+    {
+    }
     virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
                         bool normalsAsDirection); // slot 2, 0x0053E540
 

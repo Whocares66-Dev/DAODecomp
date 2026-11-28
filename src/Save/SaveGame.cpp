@@ -4,6 +4,7 @@
 #include "Gff4/BlockRef.h"
 #include "Stub.h"
 #include "CClientExoApp.h"
+#include "SaveLoadProxy.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
@@ -1240,4 +1241,98 @@ unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(void *writer)
     Gff4::Template t(0x31505041);
     AddAppearanceHeroFields(&t, writer);
     return ((Gff4::RootedFile *)writer)->AddTemplate(&t);
+}
+
+#ifdef CopyFile
+#undef CopyFile
+#endif
+namespace ECFileAccess
+{
+bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
+}
+extern unsigned int DAT_00AF0444;
+extern unsigned int DAT_00AF0458;
+
+// FUNCTION: 0x006454D0
+bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
+{
+    const unsigned int *p = (const unsigned int *)data;
+    bool valid = p && size > 28 && p[0] == 0x20464647 && p[1] == 0x302e3456;
+    if (!valid)
+        return valid;
+    bool r = p[2] == 0x20204350;
+    return r;
+}
+
+// FUNCTION: 0x00645650
+bool SaveGame::Read(ECBase::ECString *path)
+{
+    bool ok = false;
+    unsigned char *buffer = 0;
+    unsigned int size = 0;
+    {
+        ECFileAccess::FileAccess file(*path, DAT_00AF0444, DAT_00AF0458, 2);
+        if (file.handle != INVALID_HANDLE_VALUE)
+        {
+            size = file.Size();
+            buffer = static_cast<unsigned char *>(::operator new(size));
+            ok = file.Read(buffer, 1, size) == size;
+            if (!ok)
+            {
+                if (buffer)
+                {
+                    ::operator delete(buffer);
+                    buffer = 0;
+                }
+                size = 0;
+            }
+        }
+    }
+    if (!ok || !(ok = HasPcV40Header(buffer, size)) || !(ok = IsSupportedVersion(buffer, size)))
+    {
+        if (buffer)
+            ::operator delete(buffer);
+        return ok;
+    }
+    if (saveFile)
+    {
+        delete saveFile;
+        saveFile = 0;
+    }
+    if (fileBuffer)
+    {
+        ::operator delete(fileBuffer);
+        fileBuffer = 0;
+    }
+    fileBuffer = buffer;
+    fileSize = size;
+    g_clientExoApp->saveLoadProxy->SetLastPlayedGame(path);
+    ECBase::ECString prefix(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")));
+    if (path->PrefixEqualsNoCase(&prefix, prefix.size()))
+    {
+        characterFolderName = path->CheckedSubstring(prefix.size(), -1);
+        if (static_cast<int>(characterFolderName.find(L'\\', 0)) >= 0)
+        {
+            unsigned end = characterFolderName.find(L'\\', 0);
+            characterFolderName = characterFolderName.CheckedSubstring(0, end);
+            ECBase::ECString folder = path->CheckedSubstring(0, path->rfind(L'\\'));
+            ECBase::ECString source;
+            ECBase::ECString destination;
+            ECBase::ECString::Format(&source, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
+            ECBase::ECString::Format(
+                &destination, L"%ls%ls\\%ls.jpg",
+                ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
+                characterFolderName.c_str(), characterFolderName.c_str());
+            ECFileAccess::CopyFile(source, destination, false);
+        }
+        else
+        {
+            characterFolderName.Assign(L"");
+        }
+    }
+    else
+    {
+        characterFolderName.Assign(L"");
+    }
+    return ok;
 }

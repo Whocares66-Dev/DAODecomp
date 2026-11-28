@@ -11,6 +11,11 @@
 #include "Gff4/StructReader.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/SpawnVolumeSphere.h"
+#include "GraphicsStructures/SpawnVolumeCylinder.h"
+#include "GraphicsStructures/SpawnVolumeBox.h"
+#include "GraphicsStructures/SpawnVolumeMesh.h"
+#include "Gff4/ListPtr.h"
 #include "Resources.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
@@ -2206,4 +2211,88 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     if (path->InlineSize() > 0)
         path->RawLastRef() = path->RawLast() - 1;
     return node;
+}
+
+static __forceinline unsigned char ReadSpawnByte(Gff4::StructReader *reader, unsigned id, const unsigned char &fallback)
+{
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
+    return reader->ReadByte(field, const_cast<unsigned char *>(&fallback));
+}
+static __forceinline float ReadSpawnFloat(Gff4::StructReader *reader, unsigned id, const float &fallback)
+{
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
+    return reader->ReadFloat(field, const_cast<float *>(&fallback));
+}
+static __forceinline Math::Vector4f ReadSpawnVector(Gff4::StructReader *reader, unsigned id,
+                                                    const Math::Vector4f &fallback)
+{
+    Math::Vector4f value;
+    reader->ReadFloatVector3(&value, reader->GetTemplateView().FindFieldById(id), &fallback.x);
+    return value;
+}
+
+// FUNCTION: 0x00590740
+bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReader *reader,
+                                                               ObjectNodeEmitterBlueprint *emitter)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 11;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    emitter->b130_6 = true;
+    emitter->b130_7 = ReadSpawnByte(reader, 0x179d, 0) != 0;
+    emitter->b131_0 = ReadSpawnByte(reader, 0x179e, 0) != 0;
+    emitter->b131_4 = ReadSpawnByte(reader, 0x1893, 1) != 0;
+    float radius = ReadSpawnFloat(reader, 0x188e, 1.0f);
+    float height = ReadSpawnFloat(reader, 0x188f, 1.0f);
+    Math::Vector4f axis, minimum, maximum;
+    axis = ReadSpawnVector(reader, 0x1890, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    minimum = ReadSpawnVector(reader, 0x1891, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    maximum = ReadSpawnVector(reader, 0x1892, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    unsigned char kind = ReadSpawnByte(reader, 0x188d, 0);
+    SpawnVolumeMesh *mesh = 0;
+    SpawnVolume *volume;
+    switch (kind)
+    {
+    case 1:
+        volume = new SpawnVolumeSphere(radius);
+        break;
+    case 2:
+        volume = new SpawnVolumeCylinder(radius, height, axis.x, axis.y, axis.z);
+        break;
+    case 3:
+        volume = new SpawnVolumeBox(minimum.x, minimum.y, minimum.z, maximum.x, maximum.y, maximum.z);
+        break;
+    default:
+        mesh = new SpawnVolumeMesh;
+        volume = mesh;
+        break;
+    }
+    emitter->spawnVolume = volume;
+
+    Gff4::ListPtr list;
+    reader->GetListPtrById(&list, 0x1b57);
+    unsigned count = list.list ? *list.list : 0;
+    _ReadBarrier();
+    if (count > 0)
+    {
+        Block *block = list.block;
+        unsigned imageSize = list.imageSize;
+        const unsigned short *element = reinterpret_cast<const unsigned short *>(list.list + 1);
+        unsigned remaining = count;
+        do
+        {
+            int dataOffset = *reinterpret_cast<const int *>(element + 2);
+            _ReadBarrier();
+            Gff4::StructReader child;
+            ChildRef(block, imageSize, dataOffset, *element).GetStructReader(reinterpret_cast<unsigned *>(&child));
+            if (child.GetTemplateView().GetLabel() == 'atad' && mesh)
+                ReadSpawnVolumeMeshData(&child, mesh);
+            element += 4;
+        } while (--remaining);
+    }
+    path->pop_back();
+    return true;
 }

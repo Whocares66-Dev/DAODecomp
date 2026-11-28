@@ -6,11 +6,12 @@
 #include "ECBase/ECString.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/GenericRef.h"
+#include "Gff4/ListPtr.h"
 #include "Gff4/ImageView.h"
 #include "Resources.h" // verified class header (tools/adopt.py)
 #include "dao_vc8_intrin.h"
 
-#pragma intrinsic(_WriteBarrier)
+#pragma intrinsic(_WriteBarrier, _ReadBarrier)
 
 template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
@@ -25,18 +26,6 @@ inline Resources::~Resources()
 
 namespace Gff4
 {
-struct ListPtr
-{
-    const unsigned *list;
-    Block *block;
-    unsigned imageSize;
-
-    __forceinline unsigned Count() const
-    {
-        return list ? *list : 0;
-    }
-};
-
 __forceinline GenericRef MakeRef(Block *block, unsigned imageSize, unsigned offset, unsigned type)
 {
     GenericRef ref;
@@ -188,4 +177,77 @@ bool PHYLoader::LoadFromResource(const void *name, int unused)
         return LoadPHY(res.Data(), res.Size(), unused);
     }
     return false;
+}
+
+static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)
+{
+    const unsigned offset = entry[1];
+    _ReadBarrier();
+    ref.block = list.block;
+    ref.imageSize = list.imageSize;
+    ref.a = offset;
+    ref.unkC = static_cast<unsigned short>(entry[0]);
+}
+
+static __forceinline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
+{
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
+    return reader->ReadFloat(field, &initial);
+}
+
+static __forceinline unsigned int ReadPhyDwordField(Gff4::StructReader *reader, unsigned int id, unsigned int initial)
+{
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);
+    return reader->ReadDword(field, &initial);
+}
+
+// FUNCTION: 0x0058B7E0
+void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *reader)
+{
+    const float density = ReadPhyFloatField(reader, 0x17a8, 10.0f);
+    const float volume = ReadPhyFloatField(reader, 0x185c, 0.0f);
+    const unsigned int objectType = ReadPhyDwordField(reader, 0x17a9, 0);
+    const unsigned int collisionGroup = ReadPhyDwordField(reader, 0x1865, 0);
+
+    part->BeginCollisionObject();
+    part->SetCollisionObjectDensity(density);
+    part->SetCollisionObjectVolume(volume);
+    part->SetCollisionObjectType(objectType);
+    part->SetCollisionObjectCollisionGroup(collisionGroup);
+
+    Gff4::ListPtr listRef;
+    {
+        Gff4::ListPtr output;
+        reader->GetListPtrById(&output, 0x1b57);
+        listRef = output;
+    }
+    const unsigned *list = listRef.list;
+    const unsigned count = list ? *list : 0;
+    _WriteBarrier();
+    if (count > 0)
+    {
+        const unsigned *entry = list + 1;
+        unsigned remaining = count;
+        const Gff4::ListPtr listView = listRef;
+        do
+        {
+            Gff4::GenericRef genericRef;
+            ReadPhyListEntry(genericRef, listView, entry);
+            Gff4::StructReader child;
+            genericRef.GetStructReader(reinterpret_cast<unsigned int *>(&child));
+            const int label = child.GetTemplateView().GetLabel();
+            switch (label)
+            {
+            case 0x20746e6a: // "jnt "
+                ReadPHYJoint(&child);
+                break;
+            case 0x70616873: // "shap"
+                ReadPHYShape(&child);
+                break;
+            }
+            entry += 2;
+            --remaining;
+        } while (remaining != 0);
+    }
+    part->EndCollisionObject();
 }

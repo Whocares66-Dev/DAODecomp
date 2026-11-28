@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "dao_vc8_intrin.h"
 #include <windows.h>
+#include <float.h>
 #include <math.h>
 #include <xmmintrin.h>
 #include <new>
@@ -2386,4 +2387,51 @@ void CCPlaceable::FinishLoad(unsigned int param_1)
         CCObject::RemoveInteractiveEffect();
     }
     vf64();
+}
+
+static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<unsigned int> &points, unsigned index)
+{
+    const void *slot;
+    if (index < points.InlineSize())
+        slot = &points.CheckedAt(index);
+    else
+        slot = &ECBase::ECDynArray<Math::Vector4f *>::s_default;
+    Math::Vector4f *vertex;
+    memcpy(&vertex, slot, sizeof vertex);
+    return vertex;
+}
+
+// FUNCTION: 0x0074F650
+void *CCPlaceable::GetNearestPointInList(void *out, void *query)
+{
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    result->x = 0.0f;
+    result->y = 0.0f;
+    result->z = 0.0f;
+    int count = positionList.size();
+    if (count == 0)
+    {
+        result->v = position.v;
+        return result;
+    }
+    float bestDistance = FLT_MAX;
+    unsigned bestIndex = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
+        __m128 vertexValue = vertex->v;
+        Math::Vector4f delta;
+        delta.v = _mm_sub_ps(static_cast<Math::Vector4f *>(query)->v, vertexValue);
+        float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
+        volatile float root = static_cast<float>(sqrt(static_cast<double>(squared)));
+        float distance = root;
+        if (distance < bestDistance)
+        {
+            bestIndex = i;
+            bestDistance = distance;
+        }
+    }
+    const Math::Vector4f &nearest = *PlaceablePointAt(positionList, bestIndex);
+    result->v = nearest.v;
+    return result;
 }

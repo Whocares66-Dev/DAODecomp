@@ -3,6 +3,7 @@
 #include "IGUISystem.h"
 #include "CCParty.h"
 #include "CCCreature.h"
+#include "GdaTables.h"
 #include "CCWayPoint.h"
 #include "CCModule.h"
 #include "CRules.h"
@@ -1184,4 +1185,38 @@ void GameModePartyPicker::GatherStageMarks()
     SortStageMarks(v0e4, Pred());
     SortStageMarks(v0f4, Pred());
     SortStageMarks(v104, Pred());
+}
+
+// FUNCTION: 0x00766AB0
+void GameModePartyPicker::SetOpeningPoses()
+{
+    for (unsigned int i = 0; i < entries.size(); ++i)
+    {
+        StageEntry *entry = &GetStageEntry(entries, i);
+        entry->RefreshTint();
+        int transition;
+        void *treeName;
+        if (entry->state == 1 || entry->state == 7)
+        {
+            const unsigned int animation = entry->addAnimation;
+            transition = GdaTables::GetAnimTransitionTo(animation);
+            if (entry->addAnimation == 100)
+                treeName = entry->clone->GetAnimation()->GetClipRootTreeName(100);
+            else
+                treeName = entry->clone->GetAnimation()->GetClipRootTreeName(transition);
+            entry->PlaceEffect();
+            entry->EndEffect(1);
+        }
+        else
+        {
+            const unsigned int animation = entry->removeAnimation;
+            transition = GdaTables::GetAnimTransitionTo(animation);
+            treeName = entry->clone->GetAnimation()->GetClipRootTreeName(transition);
+        }
+        if (treeName)
+        {
+            entry->clone->GetAnimation()->SetBlendTreePriority(treeName, 0);
+        }
+        entry->clone->Play(transition == 0 ? 1 : transition, 1.0f, -1.0f, 1);
+    }
 }

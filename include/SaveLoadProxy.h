@@ -64,17 +64,20 @@ class SaveLoadProxy : public SmartData::SmartObject
     virtual void RegisterMessageHandlers();
     virtual ~SaveLoadProxy(); // 0x006D02C0
 
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()   // StaticClassInfo 0x006CB690
-    static bool CanSaveOrLoad();           // 0x006CB740
-    bool CanOpenForRead(void *path);       // 0x006CB910
-    unsigned char KeyFrameTimer(float dt); // 0x006CB330
-    void PublishSavingEnabled();           // 0x006CB6F0
-    void SetFlag_0x170(bool value);        // 0x006CBA90
-    void SetMode(int value);               // 0x006D1A50
-    void ResetForPregame();                // 0x006D0720
-    void ChooseHero();                     // 0x006CBF10
-    void ChooseHeroAndRefreshSaves();      // 0x006D15D0
-    void ClearHeroList();                  // 0x006CE9D0
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x006CB690
+    static bool CanSaveOrLoad();         // 0x006CB740
+    // SaveGame::Read 0x00645650: ecx = g_clientExoApp->saveLoadProxy, ret 4;
+    // the body reads g_ClientOptions, not this.
+    void SetLastPlayedGame(ECBase::ECString *path); // 0x006CB8D0
+    bool CanOpenForRead(void *path);                // 0x006CB910
+    unsigned char KeyFrameTimer(float dt);          // 0x006CB330
+    void PublishSavingEnabled();                    // 0x006CB6F0
+    void SetFlag_0x170(bool value);                 // 0x006CBA90
+    void SetMode(int value);                        // 0x006D1A50
+    void ResetForPregame();                         // 0x006D0720
+    void ChooseHero();                              // 0x006CBF10
+    void ChooseHeroAndRefreshSaves();               // 0x006D15D0
+    void ClearHeroList();                           // 0x006CE9D0
     void AddHero(const ECBase::ECString &name, __int64 time, Gff4::StructReader reader, int slot,
                  int kind);                                              // 0x006CEA00
     void GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &folders); // 0x006CEFF0

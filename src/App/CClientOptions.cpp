@@ -838,18 +838,6 @@ void __cdecl CClientOptions::CreateGlobals(void)
     g_ClientOptions->CopyToSaved(false);
 }
 
-// FUNCTION: 0x006CB8D0
-void CClientOptions::SetLastPlayedGame(void *path)
-{
-    CClientOptions *self = g_ClientOptions;
-    if (self != 0)
-    {
-        self->attr1A0.Set(*(const ECBase::ECString *)path);
-        self->SaveToDragonAgeIni();
-        self->CopyToSaved(true);
-    }
-}
-
 // FUNCTION: 0x006DBFE0
 ECBase::ECString &CClientOptions::GetStartupMovie(unsigned int index)
 {

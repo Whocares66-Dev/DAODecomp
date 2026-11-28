@@ -10,8 +10,13 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/MeshXMLBuilder.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/MeshChunk.h"
+#include "GraphicsStructures/Mesh.h"
 #include "Gff4/Template.h"
 #include <string.h>
+#include <wchar.h>
+
+extern int g_meshChunkTemplate;
 
 template <> std::vector<void *>::vector(size_type count);
 template <> std::vector<void *>::iterator std::vector<void *>::begin();
@@ -201,6 +206,39 @@ void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
     AddMeshField(root, 0x1f61, 0);
     AddMeshField(root, 0x1f57, 0x80000000);
     mesh.SetRootTemplate(&root);
+}
+
+// FUNCTION: 0x005812B0
+void GraphicsStructures::MeshBuilderXML2::StartElement(unsigned short *element, unsigned short **attributeList)
+{
+    const wchar_t *name = reinterpret_cast<const wchar_t *>(element);
+    const wchar_t **attributes = (const wchar_t **)attributeList;
+    Gff4::FlatRef ref;
+    if (_wcsicmp(name, L"Meta") == 0)
+    {
+        field2C = true;
+    }
+    else if (_wcsicmp(name, L"MODELMESHDATA") == 0)
+    {
+        field1C.push_back(new MeshXMLBuilder(
+            Multithreading::SynchSafePointer<Mesh>(new Mesh(reinterpret_cast<int>(device))), *mesh.GetRootRef(&ref)));
+        field1C.Back()->ReadAttributes(attributes);
+    }
+    else if (_wcsicmp(name, L"MESHGROUP") == 0)
+    {
+        void *offset = reinterpret_cast<void *>(mesh.AllocStruct(g_meshChunkTemplate, 0));
+        field_F0.push_back(offset);
+        field1C.push_back(new MeshChunkXMLBuilder(new MeshChunk,
+                                                  *mesh.GetRefAtOffset(&ref, reinterpret_cast<unsigned int>(offset)),
+                                                  field30, field34, field38, field3C));
+        ++field30;
+        field1C.Back()->ReadAttributes(attributes);
+    }
+    else if (_wcsicmp(name, L"DATA") == 0)
+    {
+        field1C.push_back(new StreamDataXMLBuilder);
+        field1C.Back()->ReadAttributes(attributes);
+    }
 }
 
 // FUNCTION: 0x005831F0

@@ -1,4 +1,6 @@
 #include "Quaternion.h"
+#include <xmmintrin.h>
+#include <math.h>
 
 static __forceinline float TwiceDiffTimes(float a, float b, float c)
 {
@@ -19,44 +21,120 @@ struct __declspec(align(16)) Vec4f
 
 namespace Math
 {
-__declspec(noinline) float __cdecl FastAtan2(float y, float x)
+// FUNCTION: 0x004CB3E0
+float __cdecl FastSin(float x)
 {
-    return y + x;
+    float a = x * x;
+    float b = (float)(a * -2.3900000201138027e-08);
+    b = (float)(b + 2.7526000394573202e-06);
+    b = (float)(b * a);
+    b = (float)(b - 0.00019840900495182723);
+    b = (float)(b * a);
+    b = (float)(b + 0.008333331905305386);
+    b = (float)(b * a);
+    b = (float)(b - 0.1666666716337204);
+    b = (float)(a * b);
+    b = (float)(b + 1.0);
+    return x * b;
 }
-__declspec(noinline) float __cdecl FastSin(float x)
-{
-    return x;
-}
-} // namespace Math
 
-static void SlerpImpl(Quaternion *out, const Quaternion *a, const Quaternion *b, float t)
+// FUNCTION: 0x004CB930
+float __cdecl FastAtan2(float a, float b)
 {
-    float dot = b->x * a->x + a->y * b->y + a->z * b->z + a->w * b->w;
-    float absDot = (float)fabs(dot);
-    float scale0, scale1;
-    if (1.0 - absDot > 1.0e-4)
+    float r;
+    float off;
+    if (a > b)
     {
-        float sinSq = 1.0f - absDot * absDot;
-        float rsqrt;
-        _mm_store_ss(&rsqrt, _mm_rsqrt_ss(_mm_load_ss(&sinSq)));
-        float invSin = (float)((3.0 - rsqrt * rsqrt * sinSq) * 0.5 * rsqrt);
-        float angle = Math::FastAtan2(sinSq * invSin, absDot);
-        scale0 = Math::FastSin((1.0f - t) * angle) * invSin;
-        scale1 = Math::FastSin(t * angle) * invSin;
+        float y;
+        _mm_store_ss(&y, _mm_rcp_ss(_mm_load_ss(&a)));
+        y = (float)((2.0 - a * y) * y);
+        r = -b * y;
+        off = 1.5707950592041016f;
     }
     else
     {
-        scale0 = 1.0f - t;
-        scale1 = t;
+        float y;
+        _mm_store_ss(&y, _mm_rcp_ss(_mm_load_ss(&b)));
+        y = (float)((2.0 - b * y) * y);
+        r = a * y;
+        off = 0.0f;
     }
-    if (dot < 0.0f)
+    float s = r * r;
+    float t = (float)(s * 0.0028662257827818394);
+    t = (float)(t - 0.016165737062692642);
+    t = (float)(t * s);
+    t = (float)(t + 0.042909614741802216);
+    t = (float)(t * s);
+    t = (float)(t - 0.07528963685035706);
+    t = (float)(t * s);
+    t = (float)(t + 0.10656263679265976);
+    t = (float)(t * s);
+    t = (float)(t - 0.14208899438381195);
+    t = (float)(t * s);
+    t = (float)(t + 0.19993551075458527);
+    t = (float)(t * s);
+    t = (float)(t - 0.33333146572113037);
+    t = (float)(t * s);
+    t = (float)(t + 1.0);
+    t = (float)(r * t);
+    return (float)(t + off);
+}
+} // namespace Math
+
+static __forceinline float RotationDot(const Quaternion &a, const Quaternion &b)
+{
+    const double ax = a.x;
+    const double bw = b.w;
+    return ax * b.x + a.y * b.y + a.z * b.z + a.w * bw;
+}
+
+static __forceinline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
+                                         float toWeight)
+{
+    const double aX = fromWeight * a->x;
+    const double bX = b->x * toWeight;
+    out->x = bX + aX;
+    out->y = fromWeight * a->y + toWeight * b->y;
+
+    const double bZ = toWeight * b->z;
+    out->z = a->z * fromWeight + bZ;
+
+    const float &aW = a->w;
+    const double bW = toWeight * b->w;
+    out->w = bW + fromWeight * aW;
+}
+
+// FUNCTION: 0x004CBAA0
+static void SlerpImpl(Quaternion *out, const Quaternion *a, const Quaternion *b, float t)
+{
+    float dot = RotationDot(*a, *b);
+    float absDot = (float)fabs(dot);
+
+    float fromWeight;
+    float toWeight;
+    if (1.0 - absDot > 1.0e-6f)
     {
-        scale1 = -scale1;
+        float sineSquared = 1.0 - absDot * absDot;
+        float estimate;
+        __m128 squaredInput = _mm_load_ss(&sineSquared);
+        _mm_store_ss(&estimate, _mm_rsqrt_ss(squaredInput));
+        float inverseSine = (3.0 - estimate * estimate * sineSquared) * 0.5 * estimate;
+        float theta = Math::FastAtan2(sineSquared * inverseSine, absDot);
+        fromWeight = Math::FastSin((1.0 - t) * theta) * inverseSine;
+        toWeight = Math::FastSin(theta * t) * inverseSine;
     }
-    out->x = scale1 * b->x + scale0 * a->x;
-    out->y = scale1 * b->y + scale0 * a->y;
-    out->z = scale1 * b->z + scale0 * a->z;
-    out->w = scale1 * b->w + scale0 * a->w;
+    else
+    {
+        fromWeight = 1.0 - t;
+        toWeight = t;
+    }
+
+    bool flipDestination = !(dot >= 0.0f);
+    if (flipDestination)
+    {
+        toWeight = -toWeight;
+    }
+    BlendRotations(out, a, b, fromWeight, toWeight);
 }
 
 // FUNCTION: 0x004CB640

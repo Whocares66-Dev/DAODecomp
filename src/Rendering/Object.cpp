@@ -1,4 +1,8 @@
 #include "GraphicsStructures/Object.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
+#include "Animation/KeyTrack.h"
+#include "GraphicsStructures/ExportValue.h"
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Physics/PhysicsObject.h"
@@ -415,7 +419,7 @@ __forceinline GraphicsStructures::ExportValue &GetExportValueOrNull(GraphicsStru
 {
     if (index < self->exportValues.InlineSize())
         return self->exportValues.RawFirst()[index];
-    return GraphicsStructures::Object::s_nullExportValue;
+    return ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
 }
 
 static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
@@ -2477,7 +2481,7 @@ void GraphicsStructures::Object::GetMemoryFootprint(int *system, int *other)
             }
             else
             {
-                e = &s_nullExportValue;
+                e = &ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
             }
             GetExportFootprint(*e, &sys, &oth);
             *ps += sys;
@@ -4539,4 +4543,56 @@ void *GraphicsStructures::Object::GetAnimationNodeClipName(void *treeName, void 
         }
     }
     return result;
+}
+
+static __forceinline void UpdateExportController(GraphicsStructures::ExportValue &value, Animation::BlendNode *nodes,
+                                                 unsigned int nodeCount, Animation::ClipContribution *overrides,
+                                                 unsigned int overrideCount, Animation::ClipContribution *additives,
+                                                 unsigned int additiveCount, unsigned __int64 *tracks,
+                                                 unsigned int trackCount, int trackStride,
+                                                 const Math::Vector4f &animationScale, unsigned int trackBase)
+{
+    Animation::Animation &controller = reinterpret_cast<Animation::Animation &>(value);
+    const int scale = reinterpret_cast<int>(&animationScale);
+    switch (value.valueType)
+    {
+    case 0:
+        controller.UpdateFloatController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                         trackCount, trackStride, scale, trackBase);
+        break;
+    case 1:
+        controller.UpdateVectorController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                          trackCount, trackStride, scale, trackBase);
+        break;
+    case 2:
+        controller.UpdateRotationController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount,
+                                            tracks, trackCount, trackStride, scale, trackBase);
+        break;
+    case 3:
+        controller.UpdateVector4Controller(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
+                                           trackCount, trackStride, scale, trackBase);
+        break;
+    }
+}
+
+// FUNCTION: 0x00549E30
+void GraphicsStructures::Object::UpdateAnimationControllers(double)
+{
+    if (!HasAnimationTrees())
+        return;
+
+    const unsigned int overrideCount = overrideClips.InlineSize();
+    const unsigned int blendCount = blendNodes.InlineSize();
+    const unsigned int additiveCount = additiveClips.InlineSize();
+    if (blendCount > 0)
+    {
+        const unsigned int exportCount = exportValues.InlineSize();
+        for (unsigned int index = 0; index < exportCount; ++index)
+        {
+            UpdateExportController(exportValues[index], blendNodes.Begin(), blendCount, overrideClips.Begin(),
+                                   overrideCount, additiveClips.Begin(), additiveCount, clipKeyCursors.Begin(),
+                                   trackRowsInUse.InlineSize(), exportCount, animationScale, index);
+        }
+        placeChanged = true;
+    }
 }

@@ -310,9 +310,13 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
 // From
 // src/Rendering/0x005800F0_GraphicsStructures_MeshChunkXMLBuilder_MeshChunkXMLBuilder.cpp
 // FUNCTION: 0x005800F0
-GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(void *meshChunk_, Gff4::FlatRef flatRef_, int a5, S3 s3_)
-    : XMLBuilder(2), meshChunk((ChunkElement *)meshChunk_), a5Field(a5), s3(s3_)
+GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(void *meshChunk_, Gff4::FlatRef flatRef_, int a5, int a,
+                                                             int b, int c)
+    : XMLBuilder(2), meshChunk((ChunkElement *)meshChunk_), a5Field(a5)
 {
+    s3.a = a;
+    s3.b = b;
+    s3.c = c;
     // The reference occupies +0x78..+0x83; its offset was formerly a separate a4.
     flatRef.file = flatRef_.file;
     // Preserve the executable's ordered file/index stores without making every

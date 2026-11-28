@@ -5,7 +5,12 @@
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/VertexElement.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DBatch.h"
+#include "D3DDriver/D3DViewport.h"
+#include "TexManager/TextureManager.h"
 #include "Renderer/RenderContext.h"
 #include "Quaternion.h"
 #include "Math/Matrix4x4f.h"
@@ -192,4 +197,84 @@ GUI::GUIMap::GUIMap() : GUIScene(L"Map", L"Map", 3, 10, 0), maskActive(false), b
     maskViewport = 0;
     brushRenderContext = 0;
     CreateMaskResources();
+}
+
+struct MaskVertex
+{
+    float x, y, z;
+    unsigned color;
+    float u, v;
+};
+
+// FUNCTION: 0x0072F5D0
+void GUI::GUIMap::CreateMaskResources()
+{
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    maskViewport = driver->CreateViewport();
+    static_cast<D3DDriver::D3DViewport *>(maskViewport)->Set(0, 0, 256, 256, 0.0f, 1.0f);
+    visibilityBrushMaterial =
+        static_cast<Graphics::MaterialObjectInstance *>(Graphics::MaterialObjectManager::Get()->CreateInstance(
+            (void *)&static_cast<const ECBase::ECString &>(L"mapvisbrush")));
+    fogBrushMaterial =
+        static_cast<Graphics::MaterialObjectInstance *>(Graphics::MaterialObjectManager::Get()->CreateInstance(
+            (void *)&static_cast<const ECBase::ECString &>(L"mapfogbrush")));
+    static const wchar_t *s_maskName = L"mapmask";
+    holder = TexManager::TextureManager::Get()->CreateRenderTarget(&static_cast<const ECBase::ECString &>(s_maskName),
+                                                                   256, 256, 1, 3, 1, 0, 0);
+    brushRenderContext = new Renderer::RenderContext();
+    GraphicsStructures::VertexElement elems[4];
+    MaskVertex vertices[4];
+    vertices[0].x = -0.5f;
+    vertices[0].y = -0.5f;
+    vertices[0].z = 0.0f;
+    elems[0].type = 2;
+    vertices[0].u = 0.0f;
+    elems[0].usage = 0;
+    vertices[0].v = 0.0f;
+    elems[0].method = 0;
+    vertices[1].x = 0.5f;
+    elems[0].offset = 0;
+    elems[0].stream = 0;
+    elems[0].usageIndex = 0;
+    vertices[1].y = -0.5f;
+    elems[1].type = 4;
+    elems[1].usage = 10;
+    vertices[1].z = 0.0f;
+    elems[1].offset = 12;
+    elems[1].method = 0;
+    vertices[1].u = 1.0f;
+    elems[1].stream = 0;
+    vertices[1].v = 0.0f;
+    elems[1].usageIndex = 0;
+    elems[2].type = 1;
+    vertices[2].z = 0.0f;
+    elems[2].usage = 5;
+    elems[2].offset = 16;
+    vertices[2].x = -0.5f;
+    elems[2].method = 0;
+    elems[2].stream = 0;
+    vertices[2].y = 0.5f;
+    elems[2].usageIndex = 0;
+    elems[3].stream = -1;
+    vertices[2].u = 0.0f;
+    vertices[0].color = -1;
+    vertices[3].z = 0.0f;
+    vertices[1].color = -1;
+    vertices[2].color = -1;
+    vertices[2].v = 1.0f;
+    vertices[3].x = 0.5f;
+    vertices[3].y = 0.5f;
+    vertices[3].color = -1;
+    vertices[3].u = 1.0f;
+    vertices[3].v = 1.0f;
+    brushVertexStream = driver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
+
+    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> streams(0);
+    D3DDriver::VertexStreamBinding binding;
+    binding.offset = 0;
+    binding.number = 0;
+    binding.stride = sizeof(MaskVertex);
+    binding.stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(brushVertexStream);
+    streams.push_back(binding);
+    brushBatch = driver->CreateBatch(&streams, 4, 1, 0, elems, 0);
 }

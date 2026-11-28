@@ -1581,3 +1581,15 @@ SaveLoadProxy::SaveLoadProxy()
         SaveLoadProxy::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x006CB8D0
+void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
+{
+    CClientOptions *self = g_ClientOptions;
+    if (self != 0)
+    {
+        self->attr1A0.Set(*path);
+        self->SaveToDragonAgeIni();
+        self->CopyToSaved(true);
+    }
+}
