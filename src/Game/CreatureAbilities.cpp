@@ -12,6 +12,8 @@
 #include "Gff4/BlockRef.h"
 #include "QuickslotEntry.h"
 #include "Ability.h"
+#include "GuiAbilityRecords.h"
+#include "CCItem.h"
 #include "AbilityChains.h"
 #include "EclipseGame.h"
 #include "Destroyer/DestroyerHelper.h"
@@ -715,4 +717,46 @@ void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std:
         delete it->second;
     }
     entries.clear();
+}
+
+template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
+{
+    return &this->value;
+}
+
+// FUNCTION: 0x0062D760
+void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned int itemId, void *cooldown)
+{
+    Ability *ability = GuiAbilityRecords::Find(abilityId);
+    if (!ability)
+        return;
+
+    ECBase::ECDynArray<AbilityInstance *> *instances = GetInstanceList(type)->GetValueAddress();
+    ECBase::ECString itemTag;
+    CCItem *item = g_clientExoApp->GetItemById(itemId);
+    if (item)
+        itemTag = item->tagText;
+
+    AbilityInstance *instance = reinterpret_cast<AbilityInstance *>(this)->FindInList(abilityId, instances, &itemTag);
+    if (!instance)
+    {
+        instance = new AbilityInstance();
+        SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *> > *list = GetInstanceList(type);
+        ECBase::ECDynArray<AbilityInstance *> *values = list->GetValueAddressForChange();
+        values->push_back(instance);
+        list->NotifyObservers();
+    }
+
+    instance->abilityTemplate.Set(ability);
+    instance->itemIcon.Set(*ability->m0D0.GetValueAddress());
+    if (item)
+    {
+        instance->sourceItem.Set(itemId);
+        instance->sourceItemTag.Set(item->tagText);
+        instance->refTemplate.Set(item->wsA);
+        instance->itemIcon.Set(item->iconName);
+        TlkString *itemName = item->nameAttribute.GetValueAddress();
+        instance->sourceItemName.Set(*itemName->GetText());
+    }
+    instance->SetCooldownEntry(static_cast<CooldownEntry *>(cooldown));
 }

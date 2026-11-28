@@ -1,6 +1,9 @@
 #include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/Morph.h"
 #include "TintBlock.h"
 #include "CAppearance.h"
+
+template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 
 #include "AnimBase.h"
 #include "AnimModelLods.h"
@@ -1626,4 +1629,79 @@ int CAppearance::LoadFromStruct(void *saveStruct)
         }
     }
     return 1;
+}
+
+static __forceinline ECBase::ECDynArray<ECBase::ECString> *MorphPartNames(GraphicsStructures::Morph *morph)
+{
+    return &morph->partNames;
+}
+
+// FUNCTION: 0x0074AB40
+ECBase::ECString CAppearance::PartModelName(unsigned int partIndex, int head, bool useDefault)
+{
+    unsigned char part = static_cast<unsigned char>(partIndex);
+    ECBase::ECString name, race;
+    if (head == 1)
+    {
+        typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphHandle;
+        MorphHandle morph(*static_cast<const MorphHandle *>(GetHeadMorph(useDefault)));
+        if (morph.target)
+        {
+            ECBase::ECDynArray<ECBase::ECString> *names = MorphPartNames(morph.Get());
+            unsigned count = names->InlineSize();
+            if (part < count)
+            {
+                name = *static_cast<ECBase::ECString *>(names->At(part));
+                if (name.EndsWithNoCase(L"_0", 2) || name.EndsWithNoCase(L"_1", 2) || name.EndsWithNoCase(L"_2", 2) ||
+                    name.EndsWithNoCase(L"_3", 2))
+                    name.resize(name.size() - 2);
+                return name;
+            }
+        }
+    }
+    if (g_rules->GetString(2, GetAppearanceType(), 0x5d092182, &race) == true)
+    {
+        switch (race.ToLowerAscii()[0])
+        {
+        case L's':
+        case L'w':
+            g_rules->GetString(2, GetAppearanceType(), 0xfd8403d5, &name);
+            break;
+        case L'h':
+            if (head == 0)
+            {
+                g_rules->GetString(2, GetAppearanceType(), 0xfd8403d5, &name);
+            }
+            else
+            {
+                C2DASource *table = HeadVariationTable(part);
+                unsigned char variation = GetHeadPartVariation(part);
+                if (table && variation != 0xff)
+                    name = VariationModelName(table, variation);
+            }
+            break;
+        case L'p':
+            if (part != 0xff)
+            {
+                C2DASource *table;
+                unsigned char variation;
+                if (head == 1)
+                {
+                    table = HeadVariationTable(part);
+                    variation = GetHeadPartVariation(part);
+                }
+                else
+                {
+                    table = EquipmentVariationTable(partIndex);
+                    variation = GetSlotVariation(part);
+                    if (variation == 0xff)
+                        variation = part;
+                }
+                if (table)
+                    name = VariationModelName(table, variation);
+            }
+            break;
+        }
+    }
+    return name;
 }

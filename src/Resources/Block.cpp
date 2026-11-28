@@ -3,6 +3,7 @@
 #include "Gff4/File.h"
 #include "LocString.h"
 #include "Map.h"
+#include "ECMemory/Pools.h"
 #include <string.h>
 #include <wchar.h>
 
@@ -428,4 +429,89 @@ unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord type
         return ReadUInt16(this, offset);
     }
     return 0;
+}
+
+struct BlockChildMap : Map<unsigned int, Gff4::Block *>
+{
+    __declspec(noinline) Iterator FUN_004DB5C0(Iterator &current)
+    {
+        Iterator next;
+        if (current.valid)
+        {
+            current.valid = false;
+            next.it = entries.erase(current.it);
+            if (next.it != entries.end())
+                next.valid = true;
+        }
+        return next;
+    }
+};
+
+template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
+{
+    dst.it = src.it;
+    dst.valid = src.valid;
+}
+
+// FUNCTION: 0x004DC750
+bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned int alignment)
+{
+    char *oldData = static_cast<char *>(data);
+    unsigned int oldSize = size;
+    char *oldBuffer = static_cast<char *>(buffer);
+    if (oldSize != newSize || oldData - oldBuffer != prefix ||
+        reinterpret_cast<unsigned int>(oldBuffer) % alignment != 0)
+    {
+        int pool;
+        if (alignment)
+        {
+            int bits = 0;
+            int remaining = alignment;
+            while ((remaining >>= 1) > 0)
+                ++bits;
+            pool = bits;
+        }
+        else
+        {
+            pool = 0;
+        }
+
+        char *allocation = static_cast<char *>(ECMemory::AllocateSwapped(pool, newSize + prefix));
+        char *payload = allocation + prefix;
+        memset(allocation, 0xff, newSize + prefix);
+        memmove(payload, oldData, oldSize < newSize ? oldSize : newSize);
+        data = payload;
+        size = newSize;
+        buffer = allocation;
+        ::operator delete(oldBuffer);
+
+        if (oldSize > newSize && children)
+        {
+            BlockChildMap::Iterator i = static_cast<BlockChildMap *>(children)->Begin();
+            while (i.valid)
+            {
+                if (static_cast<BlockChildMap *>(children)->Key(i) >= newSize)
+                {
+                    Block *child = static_cast<BlockChildMap *>(children)->Value(i);
+                    if (child)
+                    {
+                        child->Clear();
+                        delete child;
+                    }
+                    BlockChildMap *map = static_cast<BlockChildMap *>(children);
+                    AssignBlockMapIterator(i, map->FUN_004DB5C0(i));
+                }
+                else
+                {
+                    static_cast<BlockChildMap *>(children)->Next(i);
+                }
+            }
+            if (static_cast<BlockChildMap *>(children)->entries.empty())
+            {
+                delete static_cast<BlockChildMap *>(children);
+                children = 0;
+            }
+        }
+    }
+    return true;
 }
