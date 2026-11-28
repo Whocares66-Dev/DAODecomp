@@ -218,3 +218,92 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
         }
     }
 }
+
+#include "Math/Vector3.h"
+
+extern const double g_randomScale15;
+namespace GraphicsStructures
+{
+extern unsigned int ClothWindRandomSeed;
+}
+
+float __fastcall RandomFloatInRange(GraphicsStructures::ClothWind *wind, float lo, float hi);
+
+static __forceinline unsigned int NextWindSeed(unsigned int seed)
+{
+    return seed * 0x343FDU + 0x269EC3U;
+}
+
+static __forceinline float SignedWindSample(unsigned int seed)
+{
+    const int sample = static_cast<int>((seed >> 16) & 0x7fff);
+    return static_cast<float>(static_cast<float>(sample) * g_randomScale15 - 1.0);
+}
+
+static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+// FUNCTION: 0x00586850
+void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
+{
+    gustTimer -= dt;
+    if (useWorldWindDirection || scaleStrengthByWorldWind || useWorldWindParameters)
+    {
+        worldWindTimer -= dt;
+        if (worldWindTimer < 0.0f)
+        {
+            SampleWorldWind(const_cast<Vector3 *>(position));
+            worldWindTimer = worldWindSamplePeriod;
+        }
+    }
+
+    if (gustTimer < 0.0f)
+    {
+        if (gusting)
+        {
+            gustStrength = 0.0f;
+            channels[1].target = direction.x;
+            channels[2].target = direction.y;
+            channels[3].target = direction.z;
+            SetXYZ(gustDirectionOffset, 0.0f, 0.0f, 0.0f);
+            gustTimer = RandomFloatInRange(this, gustIntervalMin, gustIntervalMax);
+        }
+        else
+        {
+            ClothWind *__restrict wind = this;
+            wind->gustStrength = RandomFloatInRange(wind, wind->gustStrengthMin, wind->gustStrengthMax);
+            wind->gustTimer = RandomFloatInRange(wind, wind->gustDurationMin, wind->gustDurationMax);
+
+            const unsigned int seedZ = NextWindSeed(ClothWindRandomSeed);
+            const unsigned int seedY = NextWindSeed(seedZ);
+            const unsigned int seedX = NextWindSeed(seedY);
+            ClothWindRandomSeed = seedX;
+            SetXYZ(wind->gustDirectionOffset, SignedWindSample(seedX) * wind->gustAxisRatio.x,
+                   SignedWindSample(seedY) * wind->gustAxisRatio.y, SignedWindSample(seedZ) * wind->gustAxisRatio.z);
+
+            Math::Vector4f targetDirection;
+            _mm_store_ps(&wind->gustDirectionOffset.x,
+                         Vector3::Normalized(&targetDirection, &wind->gustDirectionOffset)->v);
+            const float scale = wind->gustDirectionChange;
+            SetXYZ(targetDirection, scale, scale, scale);
+            _mm_store_ps(&wind->gustDirectionOffset.x, _mm_mul_ps(wind->gustDirectionOffset.v, targetDirection.v));
+            targetDirection.v = _mm_add_ps(_mm_load_ps(&wind->gustDirectionOffset.x), wind->direction.v);
+            Math::Vector4f normalized;
+            targetDirection.v = Vector3::Normalized(&normalized, &targetDirection)->v;
+            wind->channels[1].target = targetDirection.x;
+            wind->channels[2].target = targetDirection.y;
+            wind->channels[3].target = targetDirection.z;
+        }
+        gusting = !gusting;
+    }
+
+    channels[0].target = gustStrength + currentStrength;
+    channels[0].Advance(dt, channelResponse, channelRateLimit);
+    channels[1].Advance(dt, channelResponse, channelRateLimit);
+    channels[2].Advance(dt, channelResponse, channelRateLimit);
+    channels[3].Advance(dt, channelResponse, channelRateLimit);
+}

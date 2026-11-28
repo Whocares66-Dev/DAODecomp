@@ -321,3 +321,74 @@ void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(in
     main += baseMain;
     other += baseOther;
 }
+
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ModelExport.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "GraphicsStructures/ExportValue.h"
+
+// FUNCTION: 0x00571F90
+void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, ObjectNode *node)
+{
+    unsigned int count = exportValues.InlineSize();
+    unsigned char isObjectLevel = 0;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ModelExport &entry = exportValues[i];
+        if (entry.valueIndex < target->exportValues.InlineSize())
+        {
+            bool bound = false;
+            ExportValue &value = target->exportValues[entry.valueIndex];
+            if (value.valueType != 4)
+                bound = true;
+            switch (entry.controllerType)
+            {
+            case 0: {
+                void *source = node->GetExportValue(entry.variableType, &isObjectLevel);
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 1;
+                }
+                break;
+            }
+            case 2: {
+                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 2;
+                }
+                break;
+            }
+            case 3: {
+                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 4);
+                else
+                {
+                    value.InitScalar2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 0;
+                }
+                break;
+            }
+            case 9: {
+                int *source = static_cast<int *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 3;
+                }
+                break;
+            }
+            }
+        }
+    }
+}

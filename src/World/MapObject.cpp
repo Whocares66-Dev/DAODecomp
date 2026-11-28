@@ -685,3 +685,81 @@ void MapObject::RegisterObjects()
         } while (i < vec->size());
     }
 }
+
+#include "MapLocation.h"
+#include "Resources.h"
+#include "CRules.h"
+#include "CClientOptions.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
+
+extern CClientOptions *g_ClientOptions;
+extern CRules *g_rules;
+
+static __forceinline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Field *field)
+{
+    if (field)
+    {
+        int fieldOffset = field->unk08;
+        char *fields = root.dataPtr;
+        int listOffset = *reinterpret_cast<int *>(fields + fieldOffset);
+        if (listOffset != -1)
+        {
+            unsigned elementType = static_cast<unsigned short>(field->typeWord);
+            char *list = reinterpret_cast<char *>(root.image) + root.image->dataBase + listOffset;
+            return Gff4::ListReader(reinterpret_cast<unsigned>(list), reinterpret_cast<unsigned>(root.image),
+                                    root.imageSize, elementType);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, -1);
+}
+
+static __forceinline Gff4::Field *FindField(Gff4::StructReader &root, unsigned id)
+{
+    Gff4::TemplateView view;
+    return root.GetTemplateView(&view)->FindFieldById(id);
+}
+
+// FUNCTION: 0x007C8E40
+void MapObject::LoadFromResource(Resources *resource)
+{
+    const unsigned size = resource->Size();
+    Gff4::ImageView image(resource->Data(), size);
+    Gff4::StructReader root = image.GetRootStructReader();
+    tag.Set(root.ReadWStringById(0x5dc0, ECBase::ECString()));
+    parentMapName = root.ReadWStringById(0x5dcc, ECBase::ECString());
+    if (!parentMapName.empty())
+        parentMapName.append(L".map");
+
+    unsigned char zero = 0;
+    unsigned char value = root.ReadByte(FindField(root, 0x5dc1), &zero);
+    type.Set(value);
+    C2DASource *table = g_rules->gdaStore->FindTable(0xab);
+    ECBase::ECString base;
+    table->GetStringByRowId(type.Get(), 0xa90d54b7, &base);
+    ECBase::ECString language(*g_ClientOptions->attr118.GetValueAddress());
+    resourceName.Set(base + "_" + language + ".dds");
+    if (!ECResMan::Manager()->HasResource(resourceName.GetValueAddress()))
+        resourceName.Set(base + "_en-us.dds");
+
+    Gff4::ListReader pins = ReadListField(root, FindField(root, 0x5dc2));
+    for (unsigned i = 0; i < (pins.first ? *pins.first : 0); ++i)
+    {
+        Gff4::StructReader element = pins.GetStructElement(i);
+        MapLocation *pin = new MapLocation(CGameObject_data.Get());
+        pin->LoadFromResource(&element);
+        locations.GetValueAddress()->push_back(pin);
+    }
+    locations.NotifyObservers();
+
+    Gff4::ListReader paths = ReadListField(root, FindField(root, 0x5dce));
+    for (unsigned j = 0; j < (paths.first ? *paths.first : 0); ++j)
+    {
+        Gff4::StructReader element = paths.GetStructElement(j);
+        MapTrail trail;
+        trail.LoadFromResource(&element);
+        trails.push_back(trail);
+    }
+}

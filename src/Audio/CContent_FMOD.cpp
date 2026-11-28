@@ -1008,7 +1008,7 @@ bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
 
 // From src/Audio/0x005C3390_EclipsePrivate_CContent_FMOD_LoadEvent.cpp
 // FUNCTION: 0x005C3390
-bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, unsigned int flag, unsigned char b)
+bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, bool flag, unsigned char b)
 {
     FMOD::EventCategory *cat;
     if (g_fmodEventSystem != 0 && g_fmodUp)
@@ -1016,7 +1016,7 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, unsi
         soundDefIndex = -1;
         eventPath = *name;
         int needCh = 0;
-        if ((unsigned char)flag)
+        if (flag)
             needCh = 1;
         if (!GetEventFromSystem(needCh))
         {
@@ -1036,11 +1036,11 @@ bool EclipsePrivate::CContent_FMOD::LoadEvent(const ECBase::ECString *name, unsi
             r = event->getCategory(&cat);
             if (!r)
             {
-
-                r = cat->getInfo((int *)r, (char **)&flag);
+                char *label;
+                r = cat->getInfo(0, &label);
                 if (!r)
                 {
-                    categoryName = (const char *)flag;
+                    categoryName = label;
                 }
             }
             return r == 0 ? 1 : 0;

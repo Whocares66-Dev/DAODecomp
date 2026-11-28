@@ -112,3 +112,27 @@ void Gff4::GenericRef::SetUInt32(unsigned int value)
     value = 4;
     block->WriteUint32(imageSize, &value);
 }
+
+#include <wchar.h>
+#include "VC8StringOperations.h"
+
+namespace Gff4
+{
+static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
+{
+    return file->NewBlockFwd(14, count, const_cast<wchar_t *>(text));
+}
+} // namespace Gff4
+
+// FUNCTION: 0x00702AC0
+void Gff4::GenericRef::SetWideString(std::wstring value)
+{
+    Block *owner = block;
+    File *file = owner->file;
+    const wchar_t *text = value.c_str();
+    unsigned int count = wcslen(text) + 1;
+    Block *child = NewWideStringBlock(file, count, text);
+    block->SetChild(imageSize + 4, child);
+    unsigned int type = 14;
+    block->WriteUint32(imageSize, &type);
+}

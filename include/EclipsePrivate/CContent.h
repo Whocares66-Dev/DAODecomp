@@ -22,7 +22,7 @@ class CContent
 {
   public:
     virtual ~CContent(); // slot 0, 0x005BDF10
-    virtual bool LoadEvent(const ECBase::ECString *name, unsigned int flag,
+    virtual bool LoadEvent(const ECBase::ECString *name, bool flag,
                            unsigned char wantsCallback); // new slot 1, matched, 0x005BDE20
     virtual bool EnsureEventLoaded();                    /* new slot 2, not yet matched, named after
                                                             EclipsePrivate::CContent_FMOD::EnsureEventLoaded */

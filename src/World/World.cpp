@@ -279,3 +279,68 @@ void __stdcall World::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPla
     placement->objectParams.word.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
     placement->objectParams.pool.Assign(L"-1");
 }
+
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include "Physics/IPhysicsScene.h"
+
+// FUNCTION: 0x006497A0
+int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math::Vector4f *dir, int mask, bool flag,
+                   Physics::IPhysicsScene *scene)
+{
+    const unsigned capacity = static_cast<unsigned>(maxHits);
+    unsigned count = 0;
+    if (!scene)
+    {
+        scene = CurrentScene();
+        if (!scene)
+            return 0;
+    }
+
+    static ECBase::ECDynArray<Math::CollisionOutputParameter> g_raycastResults(0);
+    g_raycastResults.Reserve(32);
+    if (flag)
+        mask |= 0x20000;
+    scene->RaycastAllRay(&g_raycastResults, &from->x, &dir->x, mask, 0);
+
+    for (unsigned i = 0; i < g_raycastResults.size(); ++i)
+    {
+        Math::CollisionOutputParameter &hit = g_raycastResults[i];
+
+        bool duplicate = false;
+        for (unsigned j = 0; j < count; ++j)
+        {
+            const RaycastHit &prior = results[j];
+            if (prior.objectId != -1 && hit.objectId == prior.objectId &&
+                (!flag || (!(hit.collisionMask & 0x20000) && !(prior.collisionFlags & 0x20000))))
+            {
+                duplicate = true;
+                break;
+            }
+        }
+
+        if (duplicate)
+            continue;
+
+        RaycastHit &result = results[count];
+        Math::Vector4f position;
+        Vector3 xyz;
+        xyz.x = hit.pointX;
+        xyz.y = hit.pointY;
+        xyz.z = hit.pointZ;
+        reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+        result.position.v = position.v;
+        ClassifyHit(reinterpret_cast<HitResult *>(&result), &hit);
+        result.ownerSimulatable = reinterpret_cast<Physics::ISimulatable *>(hit.ownerSimulatable);
+        result.objectId = hit.objectId;
+        result.unk1C = 0;
+        result.isWalkable = static_cast<unsigned char>(~(hit.collisionMask >> 24) & 1);
+        result.collisionFlags = hit.collisionMask;
+        result.soundMaterial = hit.soundMaterial;
+        if (++count >= capacity)
+            break;
+    }
+
+    g_raycastResults.Clear(false);
+    return count;
+}

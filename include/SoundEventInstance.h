@@ -14,11 +14,26 @@ struct Vector3;
 // bytes.
 struct EventProperties
 {
-    char pad00[0x14];
+    const char *name;
+    float volume;
+    float pitch;
+    int priority;
+    int maxPlaybacks;
     int is3D;
-    char pad18[0x08];
+    int rolloff;
+    float minDistance;
     float maxDistance;
-    char pad24[0x2C];
+    int headRelative;
+    float coneInsideAngle;
+    float coneOutsideAngle;
+    float coneOutsideVolume;
+    float dopplerScale;
+    float panLevel;
+    float reverbWetLevel;
+    float reverbDryLevel;
+    int fadeInMs;
+    int fadeOutMs;
+    unsigned int positionRandomization;
 };
 
 // One playing (or pending) sound event. Size 0xC8 (operator new in

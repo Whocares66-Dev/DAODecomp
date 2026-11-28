@@ -41,7 +41,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
 {
   public:
     virtual ~CContent_FMOD(); // slot 0, 0x005C1220
-    virtual bool LoadEvent(const ECBase::ECString *name, unsigned int flag,
+    virtual bool LoadEvent(const ECBase::ECString *name, bool flag,
                            unsigned char b);                       // override slot 1, matched, 0x005C3390
     virtual bool EnsureEventLoaded();                              // override slot 2, matched, 0x005C1D30
     virtual bool Play(bool startPaused);                           // override slot 3, matched, 0x005BF130
