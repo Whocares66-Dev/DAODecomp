@@ -2,22 +2,25 @@
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
-namespace GUI {
-class GoToJournalPRCTabMessage : public Messages::Message {
-public:
-  GoToJournalPRCTabMessage();
-  GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &);
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream);
-  ECBase::ECString name; // +4: HandleMessage_GoToJournalPRCTabMessage passes it
-                         // to GUIJournal::GoToJournalPRCTab, an ECString setter
-  static void *Create();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
+namespace GUI
+{
+class GoToJournalPRCTabMessage : public Messages::Message
+{
+  public:
+    GoToJournalPRCTabMessage();
+    GoToJournalPRCTabMessage(const GoToJournalPRCTabMessage &);
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream);
+    ECBase::ECString name; // +4: HandleMessage_GoToJournalPRCTabMessage passes it
+                           // to GUIJournal::GoToJournalPRCTab, an ECString setter
+    static void *Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };
 } // namespace GUI

@@ -11,17 +11,20 @@
 #include "OC3Ent/Face/FxRefObject.h"
 #include "OC3Ent/Face/FxString.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxRefString : public FxRefObject {
-public:
-  FxRefString();                // 0x00A0FEA0
-  FxRefString(const char *str); // 0x00A0FEF0
-  virtual FxClass *vf00();      // 0x00A100E0
-  virtual void vf04();          // 0x00A10100
-  virtual ~FxRefString();       // body 0x00A0FF50, deleting 0x00A100C0
+namespace OC3Ent
+{
+namespace Face
+{
+class FxRefString : public FxRefObject
+{
+  public:
+    FxRefString();                // 0x00A0FEA0
+    FxRefString(const char *str); // 0x00A0FEF0
+    virtual FxClass *vf00();      // 0x00A100E0
+    virtual void vf04();          // 0x00A10100
+    virtual ~FxRefString();       // body 0x00A0FF50, deleting 0x00A100C0
 
-  FxString string; // +0x8
+    FxString string; // +0x8
 };
 } // namespace Face
 } // namespace OC3Ent

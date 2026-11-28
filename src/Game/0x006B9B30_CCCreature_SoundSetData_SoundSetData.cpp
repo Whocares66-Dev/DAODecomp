@@ -10,19 +10,21 @@
 // const allocator_type&) 0x006B0FB0 (the library's
 // stdext::hash_map<std::wstring,Resources>::hash_map).
 typedef ECBase::ECHashParams<ECBase::ECString> SoundSetCompare;
-typedef stdext::hash_map<ECBase::ECString, Resources, SoundSetCompare>
-    SoundSetMap;
+typedef stdext::hash_map<ECBase::ECString, Resources, SoundSetCompare> SoundSetMap;
 
-namespace CCCreature {
-class SoundSetData {
-public:
-  SoundSetData(Resources unused);
-  SoundSetMap map;
-  ECBase::ECString name;
-  Resources res;
+namespace CCCreature
+{
+class SoundSetData
+{
+  public:
+    SoundSetData(Resources unused);
+    SoundSetMap map;
+    ECBase::ECString name;
+    Resources res;
 };
 } // namespace CCCreature
 
 // FUNCTION: 0x006B9B30
-CCCreature::SoundSetData::SoundSetData(Resources unused)
-    : map(), name(), res(unused) {}
+CCCreature::SoundSetData::SoundSetData(Resources unused) : map(), name(), res(unused)
+{
+}

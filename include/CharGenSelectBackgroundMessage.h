@@ -1,22 +1,24 @@
 #pragma once
 #include "Messages/GameMessage.h"
-class CharGenSelectBackgroundMessage : public Messages::GameMessage {
-public:
-  CharGenSelectBackgroundMessage();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void vf0C();
-  virtual void Read(void *stream);
-  virtual void *GetName();
-  virtual void vf1C();
-  virtual void vf20();
-  virtual void vf24();
-  virtual void vf28();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
-  static void *Create();
-  int unk4, unk8, unkC, unk10;
+class CharGenSelectBackgroundMessage : public Messages::GameMessage
+{
+  public:
+    CharGenSelectBackgroundMessage();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void vf0C();
+    virtual void Read(void *stream);
+    virtual void *GetName();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
+    static void *Create();
+    int unk4, unk8, unkC, unk10;
 };

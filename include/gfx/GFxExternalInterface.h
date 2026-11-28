@@ -12,37 +12,46 @@ class GASExternalInterfaceCtorFunction;
 
 class GASValue;
 
-class GASExternalInterface : public GASObject {
-  friend class GASExternalInterfaceProto;
+class GASExternalInterface : public GASObject
+{
+    friend class GASExternalInterfaceProto;
 
-protected:
-  GASExternalInterface() {}
-  GASExternalInterface(GASStringContext *) {}
+  protected:
+    GASExternalInterface()
+    {
+    }
+    GASExternalInterface(GASStringContext *)
+    {
+    }
 
-public:
-  GASExternalInterface(GASEnvironment *penv);
+  public:
+    GASExternalInterface(GASEnvironment *penv);
 
-  virtual ObjectType GetObjectType() const { return Object_Stage; }
+    virtual ObjectType GetObjectType() const
+    {
+        return Object_Stage;
+    }
 };
 
-class GASExternalInterfaceProto : public GASPrototype<GASExternalInterface> {
-public:
-  GASExternalInterfaceProto(GASStringContext *psc, GASObject *prototype,
-                            const GASFunctionRef &constructor);
+class GASExternalInterfaceProto : public GASPrototype<GASExternalInterface>
+{
+  public:
+    GASExternalInterfaceProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor);
 
-  static void GlobalCtor(const GASFnCall &fn);
+    static void GlobalCtor(const GASFnCall &fn);
 };
 
-class GASExternalInterfaceCtorFunction : public GASCFunctionObject {
-  static const GASNameFunction StaticFunctionTable[];
+class GASExternalInterfaceCtorFunction : public GASCFunctionObject
+{
+    static const GASNameFunction StaticFunctionTable[];
 
-public:
-  GASExternalInterfaceCtorFunction(GASStringContext *psc);
+  public:
+    GASExternalInterfaceCtorFunction(GASStringContext *psc);
 
-  bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
+    bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
 
-  static void AddCallback(const GASFnCall &fn);
-  static void Call(const GASFnCall &fn);
+    static void AddCallback(const GASFnCall &fn);
+    static void Call(const GASFnCall &fn);
 };
 
 #endif

@@ -4,95 +4,96 @@
 // The PHY file reader's builder interface: 78 slots, named by the address
 // library; the matched overrides in PHYToXMLBuilder (and PHYToBlueprintBuilder)
 // fix the signatures.
-namespace ECBase {
+namespace ECBase
+{
 class ECString;
 }
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ObjectBlueprint;
-class PHYBuilder {
-public:
-  virtual ~PHYBuilder() {
-  } // inline (the builders inline it); the out-of-line copy is 0x005ACEC0
-  virtual void GetXml(ECBase::ECString *outWString) = 0;
-  virtual Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint() = 0;
-  virtual void BeginRoot(void *wideName) = 0;
-  virtual void SetObjectVolume(float value) = 0;
-  virtual void BeginNode(const ECBase::ECString &node) = 0;
-  virtual void EndNode() = 0;
-  virtual void BeginCollisionObject() = 0;
-  virtual void SetCollisionObjectDensity(float density) = 0;
-  virtual void SetCollisionObjectVolume(float volume) = 0;
-  virtual void SetCollisionObjectType(int type) = 0;
-  virtual void SetCollisionObjectCollisionGroup(unsigned int group) = 0;
-  virtual void EndCollisionObject() = 0;
-  virtual void BeginShape() = 0;
-  virtual void SetShapeName(void *target) = 0;
-  virtual void SetShapeType(int shape) = 0;
-  virtual void SetShapeAllowEmitterSpawn(bool allow) = 0;
-  virtual void SetShapeFadeable(bool fadeable) = 0;
-  virtual void SetShapeRadius(float radius) = 0;
-  virtual void SetShapeHeight(float height) = 0;
-  virtual void SetShapeBoxDimensions(float x, float y, float z) = 0;
-  virtual void SetShapePose(void *param_1, void *param_2) = 0;
-  virtual void SetShapeCollisionMask(unsigned mask) = 0;
-  virtual void SetShapePhysicsMaterialName(void *wideName) = 0;
-  virtual void SetShapeVolume(float volume) = 0;
-  virtual void SetShapeCollisionGroup(unsigned int group) = 0;
-  virtual void SetShapeMeshHeightFieldAxis(int axis) = 0;
-  virtual void SetShapeMeshHeightFieldExtent(float extent) = 0;
-  virtual void SetShapeCookedData(void *cookedStream) = 0;
-  virtual void AddShape() = 0;
-  virtual void CancelShape() = 0;
-  virtual void BeginJoint() = 0;
-  virtual void SetJointType(int type) = 0;
-  virtual void SetJointTarget(void *target) = 0;
-  virtual void SetJointLocalAnchors(void *param_1, void *param_2) = 0;
-  virtual void SetJointLocalAxes(void *a, void *b) = 0;
-  virtual void SetJointLocalNormals(void *param_1, void *param_2) = 0;
-  virtual void SetJointMaxForce(float maxForce) = 0;
-  virtual void SetJointMaxTorque(float torque) = 0;
-  virtual void SetJointCollisionEnabled(bool enabled) = 0;
-  virtual void AddJoint() = 0;
-  virtual void CancelJoint() = 0;
-  virtual void SetD6LinearMotion(int a, int b, int c) = 0;
-  virtual void SetD6SwingMotion(int a, int b) = 0;
-  virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion) = 0;
-  virtual void SetD6LinearLimit(float *desc) = 0;
-  virtual void SetD6SwingLimits(float *a, float *b) = 0;
-  virtual void SetD6TwistLimits(float *a, float *b) = 0;
-  virtual void SetD6DriveOrientation(const float *orientation) = 0;
-  virtual void SetD6DrivePosition(const __m128 *position) = 0;
-  virtual void SetD6Drive(unsigned int index, unsigned int driveType,
-                          float spring, float damping, float forceLimit) = 0;
-  virtual void SetD6DriveLinearVelocity(const __m128 &v) = 0;
-  virtual void SetD6DriveAngularVelocity(const __m128 *v) = 0;
-  virtual void SetD6Projection(unsigned int projectionMode, float distance,
-                               float angle) = 0;
-  virtual void SetD6GearRatio(float gearRatio) = 0;
-  virtual void SetD6Flags(int value) = 0;
-  virtual void SetDistanceLimits(float a, float b) = 0;
-  virtual void SetDistanceFlags(unsigned flags) = 0;
-  virtual void SetDistanceSpring(void *param) = 0;
-  virtual void SetPulleyPoints(const __m128 *a, const __m128 *b) = 0;
-  virtual void SetPulleyDistance(float distance) = 0;
-  virtual void SetPulleyStiffness(float v) = 0;
-  virtual void SetPulleyRatio(float ratio) = 0;
-  virtual void SetPulleyMotor(float velocityTarget, float maxForce,
-                              bool freeSpin) = 0;
-  virtual void SetPulleyFlags(unsigned int flags) = 0;
-  virtual void SetRevoluteLimits(float *a, float *b) = 0;
-  virtual void SetRevoluteProjection(int mode, float a, float b) = 0;
-  virtual void SetRevoluteSpring(void *param) = 0;
-  virtual void SetRevoluteMotor(float velocityTarget, float maxForce,
-                                bool freeSpin) = 0;
-  virtual void SetRevoluteFlags(unsigned flags) = 0;
-  virtual void SetSphericalSwingAxis(void *param) = 0;
-  virtual void SetSphericalProjectionMode(float value, int mode) = 0;
-  virtual void SetSphericalTwistLimits(float *a, float *b) = 0;
-  virtual void SetSphericalSwingLimit(void *param) = 0;
-  virtual void SetSphericalTwistSpring(void *param) = 0;
-  virtual void SetSphericalSwingSpring(void *param) = 0;
-  virtual void SetSphericalJointSpring(void *param) = 0;
-  virtual void SetSphericalFlags(unsigned flags) = 0;
+class PHYBuilder
+{
+  public:
+    virtual ~PHYBuilder()
+    {
+    } // inline (the builders inline it); the out-of-line copy is 0x005ACEC0
+    virtual void GetXml(ECBase::ECString *outWString) = 0;
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint() = 0;
+    virtual void BeginRoot(void *wideName) = 0;
+    virtual void SetObjectVolume(float value) = 0;
+    virtual void BeginNode(const ECBase::ECString &node) = 0;
+    virtual void EndNode() = 0;
+    virtual void BeginCollisionObject() = 0;
+    virtual void SetCollisionObjectDensity(float density) = 0;
+    virtual void SetCollisionObjectVolume(float volume) = 0;
+    virtual void SetCollisionObjectType(int type) = 0;
+    virtual void SetCollisionObjectCollisionGroup(unsigned int group) = 0;
+    virtual void EndCollisionObject() = 0;
+    virtual void BeginShape() = 0;
+    virtual void SetShapeName(void *target) = 0;
+    virtual void SetShapeType(int shape) = 0;
+    virtual void SetShapeAllowEmitterSpawn(bool allow) = 0;
+    virtual void SetShapeFadeable(bool fadeable) = 0;
+    virtual void SetShapeRadius(float radius) = 0;
+    virtual void SetShapeHeight(float height) = 0;
+    virtual void SetShapeBoxDimensions(float x, float y, float z) = 0;
+    virtual void SetShapePose(void *param_1, void *param_2) = 0;
+    virtual void SetShapeCollisionMask(unsigned mask) = 0;
+    virtual void SetShapePhysicsMaterialName(void *wideName) = 0;
+    virtual void SetShapeVolume(float volume) = 0;
+    virtual void SetShapeCollisionGroup(unsigned int group) = 0;
+    virtual void SetShapeMeshHeightFieldAxis(int axis) = 0;
+    virtual void SetShapeMeshHeightFieldExtent(float extent) = 0;
+    virtual void SetShapeCookedData(void *cookedStream) = 0;
+    virtual void AddShape() = 0;
+    virtual void CancelShape() = 0;
+    virtual void BeginJoint() = 0;
+    virtual void SetJointType(int type) = 0;
+    virtual void SetJointTarget(void *target) = 0;
+    virtual void SetJointLocalAnchors(void *param_1, void *param_2) = 0;
+    virtual void SetJointLocalAxes(void *a, void *b) = 0;
+    virtual void SetJointLocalNormals(void *param_1, void *param_2) = 0;
+    virtual void SetJointMaxForce(float maxForce) = 0;
+    virtual void SetJointMaxTorque(float torque) = 0;
+    virtual void SetJointCollisionEnabled(bool enabled) = 0;
+    virtual void AddJoint() = 0;
+    virtual void CancelJoint() = 0;
+    virtual void SetD6LinearMotion(int a, int b, int c) = 0;
+    virtual void SetD6SwingMotion(int a, int b) = 0;
+    virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion) = 0;
+    virtual void SetD6LinearLimit(float *desc) = 0;
+    virtual void SetD6SwingLimits(float *a, float *b) = 0;
+    virtual void SetD6TwistLimits(float *a, float *b) = 0;
+    virtual void SetD6DriveOrientation(const float *orientation) = 0;
+    virtual void SetD6DrivePosition(const __m128 *position) = 0;
+    virtual void SetD6Drive(unsigned int index, unsigned int driveType, float spring, float damping,
+                            float forceLimit) = 0;
+    virtual void SetD6DriveLinearVelocity(const __m128 &v) = 0;
+    virtual void SetD6DriveAngularVelocity(const __m128 *v) = 0;
+    virtual void SetD6Projection(unsigned int projectionMode, float distance, float angle) = 0;
+    virtual void SetD6GearRatio(float gearRatio) = 0;
+    virtual void SetD6Flags(int value) = 0;
+    virtual void SetDistanceLimits(float a, float b) = 0;
+    virtual void SetDistanceFlags(unsigned flags) = 0;
+    virtual void SetDistanceSpring(void *param) = 0;
+    virtual void SetPulleyPoints(const __m128 *a, const __m128 *b) = 0;
+    virtual void SetPulleyDistance(float distance) = 0;
+    virtual void SetPulleyStiffness(float v) = 0;
+    virtual void SetPulleyRatio(float ratio) = 0;
+    virtual void SetPulleyMotor(float velocityTarget, float maxForce, bool freeSpin) = 0;
+    virtual void SetPulleyFlags(unsigned int flags) = 0;
+    virtual void SetRevoluteLimits(float *a, float *b) = 0;
+    virtual void SetRevoluteProjection(int mode, float a, float b) = 0;
+    virtual void SetRevoluteSpring(void *param) = 0;
+    virtual void SetRevoluteMotor(float velocityTarget, float maxForce, bool freeSpin) = 0;
+    virtual void SetRevoluteFlags(unsigned flags) = 0;
+    virtual void SetSphericalSwingAxis(void *param) = 0;
+    virtual void SetSphericalProjectionMode(float value, int mode) = 0;
+    virtual void SetSphericalTwistLimits(float *a, float *b) = 0;
+    virtual void SetSphericalSwingLimit(void *param) = 0;
+    virtual void SetSphericalTwistSpring(void *param) = 0;
+    virtual void SetSphericalSwingSpring(void *param) = 0;
+    virtual void SetSphericalJointSpring(void *param) = 0;
+    virtual void SetSphericalFlags(unsigned flags) = 0;
 };
 } // namespace GraphicsStructures

@@ -11,18 +11,24 @@
 //       exe, so the two enums are declared empty.
 // Library is only ever used through these statics; nothing of its layout is
 // visible.
-namespace Umbra {
-namespace LibraryDefs {
-enum MatrixFormat {};
-enum Configuration {};
+namespace Umbra
+{
+namespace LibraryDefs
+{
+enum MatrixFormat
+{
+};
+enum Configuration
+{
+};
 class Services;
 } // namespace LibraryDefs
 
-class Library {
-public:
-  static void exit(); // 0x00A1C6E4 (imported)
-  static void init(LibraryDefs::MatrixFormat matrixFormat,
-                   LibraryDefs::Configuration configuration,
-                   LibraryDefs::Services *services); // 0x00A1C6EA (imported)
+class Library
+{
+  public:
+    static void exit(); // 0x00A1C6E4 (imported)
+    static void init(LibraryDefs::MatrixFormat matrixFormat, LibraryDefs::Configuration configuration,
+                     LibraryDefs::Services *services); // 0x00A1C6EA (imported)
 };
 } // namespace Umbra

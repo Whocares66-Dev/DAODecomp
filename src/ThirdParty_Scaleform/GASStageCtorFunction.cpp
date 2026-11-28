@@ -3,74 +3,82 @@
 #include "gfx/GFxAction.h"
 
 // Stage resolves the weak reference inline before reading the viewport.
-template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>() {
-  CheckProxy();
-  return GPtr<GFxMovieRoot>(pObject);
+template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
+{
+    CheckProxy();
+    return GPtr<GFxMovieRoot>(pObject);
 }
 
 // FUNCTION: 0x009BD560
-bool GASStageCtorFunction::GetMemberRaw(GASStringContext *psc,
-                                        const GASString &name, GASValue *val) {
-  GPtr<GFxMovieRoot> proot = MovieRoot;
-  if (psc->GetBuiltin(GASBuiltin_width)
-          .CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive())) {
-    val->SetInt(int(TwipsToPixels(proot->VisibleFrameRect.Width())));
-    return true;
-  } else if (psc->GetBuiltin(GASBuiltin_height)
-                 .CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive())) {
-    val->SetInt(int(TwipsToPixels(proot->VisibleFrameRect.Height())));
-    return true;
-  } else if (psc->CompareConstString_CaseCheck(name, "scaleMode")) {
-    const char *pmode;
-    switch (proot->GetViewScaleMode()) {
-    case GFxMovieView::SM_NoScale:
-      pmode = "noScale";
-      break;
-    case GFxMovieView::SM_ExactFit:
-      pmode = "exactFit";
-      break;
-    case GFxMovieView::SM_NoBorder:
-      pmode = "noBorder";
-      break;
-    default:
-      pmode = "showAll";
-      break;
+bool GASStageCtorFunction::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val)
+{
+    GPtr<GFxMovieRoot> proot = MovieRoot;
+    if (psc->GetBuiltin(GASBuiltin_width).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive()))
+    {
+        val->SetInt(int(TwipsToPixels(proot->VisibleFrameRect.Width())));
+        return true;
     }
-    val->SetString(psc->CreateConstString(pmode));
-    return true;
-  } else if (psc->CompareConstString_CaseCheck(name, "align")) {
-    const char *palign;
-    switch (proot->GetViewAlignment()) {
-    case GFxMovieView::Align_TopCenter:
-      palign = "T";
-      break;
-    case GFxMovieView::Align_BottomCenter:
-      palign = "B";
-      break;
-    case GFxMovieView::Align_CenterLeft:
-      palign = "L";
-      break;
-    case GFxMovieView::Align_CenterRight:
-      palign = "R";
-      break;
-    case GFxMovieView::Align_TopLeft:
-      palign = "LT";
-      break;
-    case GFxMovieView::Align_TopRight:
-      palign = "TR";
-      break;
-    case GFxMovieView::Align_BottomLeft:
-      palign = "LB";
-      break;
-    case GFxMovieView::Align_BottomRight:
-      palign = "RB";
-      break;
-    default:
-      palign = "";
-      break;
+    else if (psc->GetBuiltin(GASBuiltin_height).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive()))
+    {
+        val->SetInt(int(TwipsToPixels(proot->VisibleFrameRect.Height())));
+        return true;
     }
-    val->SetString(psc->CreateConstString(palign));
-    return true;
-  }
-  return GASObject::GetMemberRaw(psc, name, val);
+    else if (psc->CompareConstString_CaseCheck(name, "scaleMode"))
+    {
+        const char *pmode;
+        switch (proot->GetViewScaleMode())
+        {
+        case GFxMovieView::SM_NoScale:
+            pmode = "noScale";
+            break;
+        case GFxMovieView::SM_ExactFit:
+            pmode = "exactFit";
+            break;
+        case GFxMovieView::SM_NoBorder:
+            pmode = "noBorder";
+            break;
+        default:
+            pmode = "showAll";
+            break;
+        }
+        val->SetString(psc->CreateConstString(pmode));
+        return true;
+    }
+    else if (psc->CompareConstString_CaseCheck(name, "align"))
+    {
+        const char *palign;
+        switch (proot->GetViewAlignment())
+        {
+        case GFxMovieView::Align_TopCenter:
+            palign = "T";
+            break;
+        case GFxMovieView::Align_BottomCenter:
+            palign = "B";
+            break;
+        case GFxMovieView::Align_CenterLeft:
+            palign = "L";
+            break;
+        case GFxMovieView::Align_CenterRight:
+            palign = "R";
+            break;
+        case GFxMovieView::Align_TopLeft:
+            palign = "LT";
+            break;
+        case GFxMovieView::Align_TopRight:
+            palign = "TR";
+            break;
+        case GFxMovieView::Align_BottomLeft:
+            palign = "LB";
+            break;
+        case GFxMovieView::Align_BottomRight:
+            palign = "RB";
+            break;
+        default:
+            palign = "";
+            break;
+        }
+        val->SetString(psc->CreateConstString(palign));
+        return true;
+    }
+    return GASObject::GetMemberRaw(psc, name, val);
 }

@@ -6,5 +6,4 @@ template <> std::basic_string<wchar_t>::basic_string();
 template <> std::basic_string<wchar_t>::basic_string(const wchar_t *);
 template <> std::basic_string<wchar_t>::basic_string(const std::wstring &);
 template <> std::basic_string<wchar_t>::~basic_string();
-template <>
-std::wstring &std::basic_string<wchar_t>::operator=(const std::wstring &);
+template <> std::wstring &std::basic_string<wchar_t>::operator=(const std::wstring &);

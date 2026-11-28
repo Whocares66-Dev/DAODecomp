@@ -5,10 +5,9 @@
 #include <map>
 #include <string>
 
-namespace std {
-template <>
-GuiMovieIter __cdecl find_if(GuiMovieIter first, GuiMovieIter last,
-                             SameViewPred pred);
+namespace std
+{
+template <> GuiMovieIter __cdecl find_if(GuiMovieIter first, GuiMovieIter last, SameViewPred pred);
 }
 
 // 0x00528890: std::find_if<GuiMovieSet::iterator, MoviePred> taking predicate
@@ -20,121 +19,129 @@ void __cdecl _invalid_parameter_noinfo();
 
 typedef std::multimap<std::wstring, void *>::_Mybase DAO_WStringMultimapTree;
 
-struct GuiMovieAdvanceIterator {
-  DAO_WStringMultimapTree::const_iterator position;
-  unsigned char valid;
+struct GuiMovieAdvanceIterator
+{
+    DAO_WStringMultimapTree::const_iterator position;
+    unsigned char valid;
 };
 
-struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase {
-  typedef _Nodeptr NodePointer;
+struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase
+{
+    typedef _Nodeptr NodePointer;
 };
 
-template <>
-void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
+template <> void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
+
+template <> std::pair<GuiMovieSet::Set::iterator, bool> GuiMovieSet::Set::_Mybase::insert(GuiMovie *const &);
 
 template <>
-std::pair<GuiMovieSet::Set::iterator, bool>
-GuiMovieSet::Set::_Mybase::insert(GuiMovie *const &);
+GuiMovieSet::Set::iterator GuiMovieSet::Set::_Mybase::erase(GuiMovieSet::Set::iterator, GuiMovieSet::Set::iterator);
 
-template <>
-GuiMovieSet::Set::iterator
-    GuiMovieSet::Set::_Mybase::erase(GuiMovieSet::Set::iterator,
-                                     GuiMovieSet::Set::iterator);
-
-static __forceinline void CheckSame(void *c, void *self) {
-  if (c == 0 || c != self)
-    _invalid_parameter_noinfo();
+static __forceinline void CheckSame(void *c, void *self)
+{
+    if (c == 0 || c != self)
+        _invalid_parameter_noinfo();
 }
 
 // From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
 // FUNCTION: 0x00510900
-bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const {
-  return a->layer < b->layer;
+bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const
+{
+    return a->layer < b->layer;
 }
 
 // From src/GUI/0x00511810_GuiMovieSet_FindByView.cpp
 // FUNCTION: 0x00511810
-GuiMovieIter *__cdecl GuiMovieSet::FindByView(GuiMovieIter *__restrict out,
-                                              GuiMovieIter first,
-                                              GuiMovieIter last,
-                                              SameViewPred pred) {
-  *out = std::find_if(first, last, pred);
-  return out;
+GuiMovieIter *__cdecl GuiMovieSet::FindByView(GuiMovieIter *__restrict out, GuiMovieIter first, GuiMovieIter last,
+                                              SameViewPred pred)
+{
+    *out = std::find_if(first, last, pred);
+    return out;
 }
 
 // From src/GUI/0x00512000_GuiMovieSet_DeleteAll.cpp
 // FUNCTION: 0x00512000
-void GuiMovieSet::DeleteAll() {
-  for (iterator it = movies.begin(); it != movies.end(); ++it) {
-    GuiMovie *m = *it;
-    delete m;
-  }
-  movies.clear();
+void GuiMovieSet::DeleteAll()
+{
+    for (iterator it = movies.begin(); it != movies.end(); ++it)
+    {
+        GuiMovie *m = *it;
+        delete m;
+    }
+    movies.clear();
 }
 
 // From src/GUI/0x00512100_GuiMovieSet_Find.cpp
 // FUNCTION: 0x00512100
-PairIB GuiMovieSet::Find(ViewRef view) {
-  void *buf[2];
-  PairIB r;
-  Iter *pr = (Iter *)FindByView(
-      buf, Iter(this, *(void **)reinterpret_cast<void **>(this)[1]),
-      Iter(this, reinterpret_cast<void **>(this)[1]), view);
-  r.first = pr->cont;
-  r.second = pr->node;
-  Iter e(this, reinterpret_cast<void **>(this)[1]);
-  CheckSame(r.first, this);
-  if (r.second != e.node)
-    r.flag = true;
-  return r;
+PairIB GuiMovieSet::Find(ViewRef view)
+{
+    void *buf[2];
+    PairIB r;
+    Iter *pr = (Iter *)FindByView(buf, Iter(this, *(void **)reinterpret_cast<void **>(this)[1]),
+                                  Iter(this, reinterpret_cast<void **>(this)[1]), view);
+    r.first = pr->cont;
+    r.second = pr->node;
+    Iter e(this, reinterpret_cast<void **>(this)[1]);
+    CheckSame(r.first, this);
+    if (r.second != e.node)
+        r.flag = true;
+    return r;
 }
 
 // From src/GUI/0x005145C0_GuiMovieSet_Insert.cpp
 // FUNCTION: 0x005145C0
-template <> void DefaultSet<GuiMovie *>::Insert(GuiMovie *const *record) {
-  reinterpret_cast<GuiMovieSet::Set *>(&set)->insert(*record);
+template <> void DefaultSet<GuiMovie *>::Insert(GuiMovie *const *record)
+{
+    reinterpret_cast<GuiMovieSet::Set *>(&set)->insert(*record);
 }
 
 // From src/GUI/0x00528380_GuiMovieSet_Advance.cpp
 // FUNCTION: 0x00528380
-void *GuiMovieSet::Advance(void *iterator) {
-  GuiMovieAdvanceIterator *state = (GuiMovieAdvanceIterator *)iterator;
-  DAO_WStringMultimapTree::const_iterator *it = &state->position;
-  if (state->valid != 0) {
-    it->_Inc();
-    void *head = reinterpret_cast<void **>(this)[1];
-    if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base *)this)
-      _invalid_parameter_noinfo();
-    if ((void *)it->_Mynode() == head) {
-      state->valid = 0;
-    } else {
-      if (it->_Mycont == 0)
-        _invalid_parameter_noinfo();
-      if (it->_Mynode() == reinterpret_cast<void *const *>(it->_Mycont)[1])
-        _invalid_parameter_noinfo();
-      return (char *)it->_Mynode() + 0xc;
+void *GuiMovieSet::Advance(void *iterator)
+{
+    GuiMovieAdvanceIterator *state = (GuiMovieAdvanceIterator *)iterator;
+    DAO_WStringMultimapTree::const_iterator *it = &state->position;
+    if (state->valid != 0)
+    {
+        it->_Inc();
+        void *head = reinterpret_cast<void **>(this)[1];
+        if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base *)this)
+            _invalid_parameter_noinfo();
+        if ((void *)it->_Mynode() == head)
+        {
+            state->valid = 0;
+        }
+        else
+        {
+            if (it->_Mycont == 0)
+                _invalid_parameter_noinfo();
+            if (it->_Mynode() == reinterpret_cast<void *const *>(it->_Mycont)[1])
+                _invalid_parameter_noinfo();
+            return (char *)it->_Mynode() + 0xc;
+        }
     }
-  }
-  return unkC;
+    return unkC;
 }
 
 // From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
 // FUNCTION: 0x00528A30
-PairIB GuiMovieSet::Find(MovieRef movie) {
-  void *buf[2];
-  PairIB r;
-  Iter *pr = (Iter *)FUN_00528890(
-      buf, Iter(this, *(void **)reinterpret_cast<void **>(this)[1]),
-      Iter(this, reinterpret_cast<void **>(this)[1]), movie);
-  r.first = pr->cont;
-  r.second = pr->node;
-  Iter e(this, reinterpret_cast<void **>(this)[1]);
-  CheckSame(r.first, this);
-  if (r.second != e.node)
-    r.flag = true;
-  return r;
+PairIB GuiMovieSet::Find(MovieRef movie)
+{
+    void *buf[2];
+    PairIB r;
+    Iter *pr = (Iter *)FUN_00528890(buf, Iter(this, *(void **)reinterpret_cast<void **>(this)[1]),
+                                    Iter(this, reinterpret_cast<void **>(this)[1]), movie);
+    r.first = pr->cont;
+    r.second = pr->node;
+    Iter e(this, reinterpret_cast<void **>(this)[1]);
+    CheckSame(r.first, this);
+    if (r.second != e.node)
+        r.flag = true;
+    return r;
 }
 
 // From src/GUI/0x0052A7B0_GuiMovieSet_GuiMovieSet.cpp
 // FUNCTION: 0x0052A7B0
-GuiMovieSet::~GuiMovieSet() {}
+GuiMovieSet::~GuiMovieSet()
+{
+}

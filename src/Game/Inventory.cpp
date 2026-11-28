@@ -28,329 +28,373 @@ extern CRules *g_rules;
 
 // out of line in the exe
 template <> __declspec(noalias) RecipeAttr::Attribute(const int &value) throw();
+template <> __declspec(nothrow) bool RecipeArray::Contains(const RecipeAttr &value);
 template <>
-__declspec(nothrow) bool RecipeArray::Contains(const RecipeAttr &value);
-template <>
-inline __declspec(noinline) RecipeArray *
-SmartData::Attribute<RecipeArray,
-                     SmartData::IndexedMemberLookup>::GetValueAddress() {
-  return &GetRef();
+inline __declspec(noinline) RecipeArray *SmartData::Attribute<RecipeArray,
+                                                              SmartData::IndexedMemberLookup>::GetValueAddress()
+{
+    return &GetRef();
 }
 
 template <>
-inline __declspec(noinline) Backpack **
-SmartData::Attribute<Backpack *,
-                     SmartData::IndexedPointerMemberLookup>::GetValueAddress() {
-  return &GetRef();
+inline __declspec(noinline) Backpack **SmartData::Attribute<Backpack *,
+                                                            SmartData::IndexedPointerMemberLookup>::GetValueAddress()
+{
+    return &GetRef();
 }
 
 template <>
-inline __declspec(noinline) PlotItems **
-SmartData::Attribute<PlotItems *,
-                     SmartData::IndexedPointerMemberLookup>::GetValueAddress() {
-  return &GetRef();
+inline __declspec(noinline) PlotItems **SmartData::Attribute<PlotItems *,
+                                                             SmartData::IndexedPointerMemberLookup>::GetValueAddress()
+{
+    return &GetRef();
 }
 
 template <>
-inline __declspec(noinline) Money **
-SmartData::Attribute<Money *,
-                     SmartData::PointerMemberLookup>::GetValueAddress() {
-  return &GetRef();
+inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetValueAddress()
+{
+    return &GetRef();
 }
 
 template <> std::vector<void *>::vector(size_type);
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 
-static __forceinline bool IsPartyInventory(unsigned int owner) {
-  CCParty *party = g_clientExoApp->GetParty();
-  return owner == party->CGameObject_data.Get();
+static __forceinline bool IsPartyInventory(unsigned int owner)
+{
+    CCParty *party = g_clientExoApp->GetParty();
+    return owner == party->CGameObject_data.Get();
 }
 
 // FUNCTION: 0x0073F5C0
-bool Inventory::SameKey(const ItemLocationKey &current,
-                        const ItemLocationKey &requested) const {
-  return const_cast<Inventory *>(this)->backpack.Get()->SameKey(current,
-                                                                requested);
+bool Inventory::SameKey(const ItemLocationKey &current, const ItemLocationKey &requested) const
+{
+    return const_cast<Inventory *>(this)->backpack.Get()->SameKey(current, requested);
 }
 
 // FUNCTION: 0x0073F5E0
-CCItem *Inventory::GetItemByIndex(unsigned int index) {
-  return backpack.Get()->GetItemByIndex(index);
+CCItem *Inventory::GetItemByIndex(unsigned int index)
+{
+    return backpack.Get()->GetItemByIndex(index);
 }
 
 // FUNCTION: 0x0073F600
-bool Inventory::CanAdd(CCItem *item, const ItemLocationKey &location) {
-  if (item->plot != 0)
-    return true;
-  if (item->GetBaseItem() == 0x11)
-    return true;
-  return backpack.Get()->CanAddChecked(item, location);
+bool Inventory::CanAdd(CCItem *item, const ItemLocationKey &location)
+{
+    if (item->plot != 0)
+        return true;
+    if (item->GetBaseItem() == 0x11)
+        return true;
+    return backpack.Get()->CanAddChecked(item, location);
 }
 
 // FUNCTION: 0x0073F640
-bool Inventory::CanRemove(CCItem *item) {
-  if (item->plot != 0)
-    return true;
-  if (item->GetBaseItem() == 0x11)
-    return true;
-  return backpack.Get()->CanRemoveChecked(item);
+bool Inventory::CanRemove(CCItem *item)
+{
+    if (item->plot != 0)
+        return true;
+    if (item->GetBaseItem() == 0x11)
+        return true;
+    return backpack.Get()->CanRemoveChecked(item);
 }
 
 // FUNCTION: 0x0073F670
-int Inventory::GetItemCount() {
-  return backpack.Get()->ItemLocation::GetItemCount();
+int Inventory::GetItemCount()
+{
+    return backpack.Get()->ItemLocation::GetItemCount();
 }
 
 // FUNCTION: 0x0073F680
-unsigned char Inventory::ContainsItem(void *item) {
-  if (((CCItem *)item)->plot != 0)
-    return plotItems.Get()->ContainsItemOrFalse(item);
-  if (((CCItem *)item)->GetBaseItem() == 0x11)
-    return 0;
-  return backpack.Get()->ContainsItemOrFalse(item);
+unsigned char Inventory::ContainsItem(void *item)
+{
+    if (((CCItem *)item)->plot != 0)
+        return plotItems.Get()->ContainsItemOrFalse(item);
+    if (((CCItem *)item)->GetBaseItem() == 0x11)
+        return 0;
+    return backpack.Get()->ContainsItemOrFalse(item);
 }
 
 // FUNCTION: 0x0073F6D0
-CCItem *Inventory::GetItemAtLocation(const ItemLocationKey &location) {
-  return backpack.Get()->GetItemAt(location);
+CCItem *Inventory::GetItemAtLocation(const ItemLocationKey &location)
+{
+    return backpack.Get()->GetItemAt(location);
 }
 
 // FUNCTION: 0x0073F6F0
-ItemLocationKey *Inventory::FindItemLocation(ItemLocationKey *out,
-                                             CCItem *item) {
-  // Pass the existing result buffer as the callee's hidden return slot.
-  typedef ItemLocationKey *(ItemLocation::*Find)(ItemLocationKey *, CCItem *);
-  Find find = reinterpret_cast<Find>(&ItemLocation::FindItemLocationOrInvalid);
-  (backpack.Get()->*find)(out, item);
-  return out;
+ItemLocationKey *Inventory::FindItemLocation(ItemLocationKey *out, CCItem *item)
+{
+    // Pass the existing result buffer as the callee's hidden return slot.
+    typedef ItemLocationKey *(ItemLocation::*Find)(ItemLocationKey *, CCItem *);
+    Find find = reinterpret_cast<Find>(&ItemLocation::FindItemLocationOrInvalid);
+    (backpack.Get()->*find)(out, item);
+    return out;
 }
 
 // FUNCTION: 0x0073F710
-ItemLocationKey Inventory::FindLocationFor(CCItem *item) {
-  if (item->plot != 0)
-    return plotItems.Get()->FindLocationForOrInvalid(item);
-  if (item->GetBaseItem() == 0x11)
-    return ItemLocation::s_invalidLocation;
-  return backpack.Get()->FindLocationForOrInvalid(item);
+ItemLocationKey Inventory::FindLocationFor(CCItem *item)
+{
+    if (item->plot != 0)
+        return plotItems.Get()->FindLocationForOrInvalid(item);
+    if (item->GetBaseItem() == 0x11)
+        return ItemLocation::s_invalidLocation;
+    return backpack.Get()->FindLocationForOrInvalid(item);
 }
 
 // FUNCTION: 0x0073F7A0
-void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct) {
-  backpack.Get()->SaveEmpty(saveStruct);
-  plotItems.Get()->SaveEmpty(saveStruct);
-  money.Get()->SaveEmpty(saveStruct);
+void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct)
+{
+    backpack.Get()->SaveEmpty(saveStruct);
+    plotItems.Get()->SaveEmpty(saveStruct);
+    money.Get()->SaveEmpty(saveStruct);
 }
 
 // FUNCTION: 0x0073FE00
-CCItem *Inventory::CraftRecipe(int recipe) {
-  int counts[4];
-  bool missing;
-  {
-    RecipeAttr key(recipe);
-    missing = !craftingRecipes.GetValueAddress()->Contains(key);
-  }
-
-  if (!missing) {
-    C2DASource *table = g_rules->gdaStore->FindTable(0x90);
-    if (table) {
-      const int rowId = recipe;
-      table->GetIntByRowId(rowId, 0xf0bbe6cd, &counts[0]);
-      table->GetIntByRowId(rowId, 0xdb96b50e, &counts[1]);
-      table->GetIntByRowId(rowId, 0xc28d844f, &counts[2]);
-      table->GetIntByRowId(rowId, 0x8dcc1288, &counts[3]);
-
-      ECBase::ECString tags[4];
-      table->GetStringByRowId(rowId, 0xaa61c415, &tags[0]);
-      table->GetStringByRowId(rowId, 0x814c97d6, &tags[1]);
-      table->GetStringByRowId(rowId, 0x9857a697, &tags[2]);
-      table->GetStringByRowId(rowId, 0xd7163050, &tags[3]);
-
-      ItemLocation *loc = backpack.Get();
-      for (unsigned i = 0; i < 4; ++i) {
-        if (counts[i] > 0 && loc->CountByTag(tags[i]) < counts[i])
-          return 0;
-      }
-
-      {
-        ECBase::ECString name;
-        table->GetStringByRowId(rowId, 0x781ea8e1, &name);
-        CCItem *item = new CCItem(-1, 0);
-        if (item) {
-          int loaded;
-          {
-            CResRef ref(name);
-            loaded = item->LoadTemplate(&ref, false, 0);
-          }
-          if (!loaded) {
-            delete item;
-            return 0;
-          }
-
-          item->wsD = name;
-          for (unsigned j = 0; j < 4; ++j) {
-            int remaining = counts[j];
-            while (remaining > 0) {
-              CCItem *ingredient = loc->FindByTag(tags[j]);
-              if (!ingredient)
-                break;
-
-              if (ingredient->IsStackable()) {
-                int take = ingredient->stackSize.Get();
-                if (take >= remaining)
-                  take = remaining;
-                if (take)
-                  remaining -= take;
-                ItemMove move = loc->Remove(ingredient, take);
-                if (move.item)
-                  move.item->ForScript_DestroyObject(0);
-              } else {
-                --remaining;
-                ItemMove move = loc->Remove(ingredient, -1);
-                if (move.item)
-                  move.item->ForScript_DestroyObject(0);
-              }
-            }
-          }
-          loc->AddItemFindingPlace(item);
-          return item;
-        }
-      }
+CCItem *Inventory::CraftRecipe(int recipe)
+{
+    int counts[4];
+    bool missing;
+    {
+        RecipeAttr key(recipe);
+        missing = !craftingRecipes.GetValueAddress()->Contains(key);
     }
-  }
-  return 0;
+
+    if (!missing)
+    {
+        C2DASource *table = g_rules->gdaStore->FindTable(0x90);
+        if (table)
+        {
+            const int rowId = recipe;
+            table->GetIntByRowId(rowId, 0xf0bbe6cd, &counts[0]);
+            table->GetIntByRowId(rowId, 0xdb96b50e, &counts[1]);
+            table->GetIntByRowId(rowId, 0xc28d844f, &counts[2]);
+            table->GetIntByRowId(rowId, 0x8dcc1288, &counts[3]);
+
+            ECBase::ECString tags[4];
+            table->GetStringByRowId(rowId, 0xaa61c415, &tags[0]);
+            table->GetStringByRowId(rowId, 0x814c97d6, &tags[1]);
+            table->GetStringByRowId(rowId, 0x9857a697, &tags[2]);
+            table->GetStringByRowId(rowId, 0xd7163050, &tags[3]);
+
+            ItemLocation *loc = backpack.Get();
+            for (unsigned i = 0; i < 4; ++i)
+            {
+                if (counts[i] > 0 && loc->CountByTag(tags[i]) < counts[i])
+                    return 0;
+            }
+
+            {
+                ECBase::ECString name;
+                table->GetStringByRowId(rowId, 0x781ea8e1, &name);
+                CCItem *item = new CCItem(-1, 0);
+                if (item)
+                {
+                    int loaded;
+                    {
+                        CResRef ref(name);
+                        loaded = item->LoadTemplate(&ref, false, 0);
+                    }
+                    if (!loaded)
+                    {
+                        delete item;
+                        return 0;
+                    }
+
+                    item->wsD = name;
+                    for (unsigned j = 0; j < 4; ++j)
+                    {
+                        int remaining = counts[j];
+                        while (remaining > 0)
+                        {
+                            CCItem *ingredient = loc->FindByTag(tags[j]);
+                            if (!ingredient)
+                                break;
+
+                            if (ingredient->IsStackable())
+                            {
+                                int take = ingredient->stackSize.Get();
+                                if (take >= remaining)
+                                    take = remaining;
+                                if (take)
+                                    remaining -= take;
+                                ItemMove move = loc->Remove(ingredient, take);
+                                if (move.item)
+                                    move.item->ForScript_DestroyObject(0);
+                            }
+                            else
+                            {
+                                --remaining;
+                                ItemMove move = loc->Remove(ingredient, -1);
+                                if (move.item)
+                                    move.item->ForScript_DestroyObject(0);
+                            }
+                        }
+                    }
+                    loc->AddItemFindingPlace(item);
+                    return item;
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00740200
-Inventory::~Inventory() {
-  delete backpack.Get();
-  delete plotItems.Get();
-  delete money.Get();
+Inventory::~Inventory()
+{
+    delete backpack.Get();
+    delete plotItems.Get();
+    delete money.Get();
 }
 
 // FUNCTION: 0x00740300
-ItemMove Inventory::Remove(CCItem *item, int count) {
-  ItemMove result;
-  if (item != 0) {
-    if (item->plot != 0) {
-      result = (*plotItems.GetValueAddress())->Remove(item, count);
-    } else if (item->GetBaseItem() == 0x11) {
-      (*money.GetValueAddress())->Subtract(count);
-      result.item = item;
-      result.success = 1;
-      result.itemChanged = 1;
-    } else {
-      result = (*backpack.GetValueAddress())->Remove(item, count);
+ItemMove Inventory::Remove(CCItem *item, int count)
+{
+    ItemMove result;
+    if (item != 0)
+    {
+        if (item->plot != 0)
+        {
+            result = (*plotItems.GetValueAddress())->Remove(item, count);
+        }
+        else if (item->GetBaseItem() == 0x11)
+        {
+            (*money.GetValueAddress())->Subtract(count);
+            result.item = item;
+            result.success = 1;
+            result.itemChanged = 1;
+        }
+        else
+        {
+            result = (*backpack.GetValueAddress())->Remove(item, count);
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x00740430
-ItemMove Inventory::RemoveByTag(const ECBase::ECString &tag, int count) {
-  ItemMove result = (*backpack.GetValueAddress())->RemoveByTag(tag, count);
-  if (!result.success || count == -1) {
-    ItemMove more = (*plotItems.GetValueAddress())->RemoveByTag(tag, count);
-    result.displaced.append(&more.displaced);
-    result.success |= more.success;
-  }
-  return result;
+ItemMove Inventory::RemoveByTag(const ECBase::ECString &tag, int count)
+{
+    ItemMove result = (*backpack.GetValueAddress())->RemoveByTag(tag, count);
+    if (!result.success || count == -1)
+    {
+        ItemMove more = (*plotItems.GetValueAddress())->RemoveByTag(tag, count);
+        result.displaced.append(&more.displaced);
+        result.success |= more.success;
+    }
+    return result;
 }
 
 // FUNCTION: 0x00740530
-void *Inventory::CreateIterator() {
-  std::vector<void *> items(0);
-  backpack.Get()->AppendItemsTo(&items);
-  plotItems.Get()->AppendItemsTo(&items);
-  return new ListItemIteratorImpl(&items);
+void *Inventory::CreateIterator()
+{
+    std::vector<void *> items(0);
+    backpack.Get()->AppendItemsTo(&items);
+    plotItems.Get()->AppendItemsTo(&items);
+    return new ListItemIteratorImpl(&items);
 }
 
 // FUNCTION: 0x007405E0
 Inventory::Inventory(unsigned int ownerId, int arg2, int arg3)
-    : ItemLocation(ownerId), backpack((Backpack *)0), plotItems((PlotItems *)0),
-      money((Money *)0), craftingRecipes(RecipeArray(0)) {
-  Inventory *self = this;
-  self->backpack.Set(new Backpack(ownerId, arg2, arg3));
-  self->plotItems.Set(new PlotItems(ownerId));
-  self->money.Set(new Money(ownerId));
+    : ItemLocation(ownerId), backpack((Backpack *)0), plotItems((PlotItems *)0), money((Money *)0),
+      craftingRecipes(RecipeArray(0))
+{
+    Inventory *self = this;
+    self->backpack.Set(new Backpack(ownerId, arg2, arg3));
+    self->plotItems.Set(new PlotItems(ownerId));
+    self->money.Set(new Money(ownerId));
 }
 
 // FUNCTION: 0x00740750
-void __cdecl Inventory::SaveSchema(Gff4::Template *schema, void *arg2) {
-  Backpack::SaveSchema(schema, arg2);
-  DeclarePlotItemsField(schema, arg2);
-  // The original call passes the registry as a second cdecl argument.
-  reinterpret_cast<void(__cdecl *)(void *, void *)>(&Money::SaveSchema)(schema,
-                                                                        arg2);
-  schema->AddField(0x3f63, Gff4::FieldType(0x80000005));
+void __cdecl Inventory::SaveSchema(Gff4::Template *schema, void *arg2)
+{
+    Backpack::SaveSchema(schema, arg2);
+    DeclarePlotItemsField(schema, arg2);
+    // The original call passes the registry as a second cdecl argument.
+    reinterpret_cast<void(__cdecl *)(void *, void *)>(&Money::SaveSchema)(schema, arg2);
+    schema->AddField(0x3f63, Gff4::FieldType(0x80000005));
 }
 
 // FUNCTION: 0x00740790
-void Inventory::Load(Gff4::BlockRef *saveStruct) {
-  backpack.Get()->Load(saveStruct);
-  plotItems.Get()->Load(saveStruct);
-  money.Get()->Load(saveStruct);
-  if (saveStruct->HasField(0x3f63)) {
-    Gff4::BlockRef list;
-    saveStruct->GetStructFieldRef(&list, 0x3f63);
-    if (list.block != 0) {
-      RecipeArray *recipes = craftingRecipes.GetValueAddress();
-      recipes->Clear(false);
-      unsigned int count = list.GetListCount();
-      unsigned int n = 0;
-      if (count > 0) {
-        do {
-          {
-            int value = list.GetListElementDword(n);
-            RecipeAttr attr(value);
-            if (recipes->IndexOf(attr) == -1)
-              recipes->push_back(attr);
-          }
-          n = n + 1;
-        } while (n < count);
-      }
+void Inventory::Load(Gff4::BlockRef *saveStruct)
+{
+    backpack.Get()->Load(saveStruct);
+    plotItems.Get()->Load(saveStruct);
+    money.Get()->Load(saveStruct);
+    if (saveStruct->HasField(0x3f63))
+    {
+        Gff4::BlockRef list;
+        saveStruct->GetStructFieldRef(&list, 0x3f63);
+        if (list.block != 0)
+        {
+            RecipeArray *recipes = craftingRecipes.GetValueAddress();
+            recipes->Clear(false);
+            unsigned int count = list.GetListCount();
+            unsigned int n = 0;
+            if (count > 0)
+            {
+                do
+                {
+                    {
+                        int value = list.GetListElementDword(n);
+                        RecipeAttr attr(value);
+                        if (recipes->IndexOf(attr) == -1)
+                            recipes->push_back(attr);
+                    }
+                    n = n + 1;
+                } while (n < count);
+            }
+        }
     }
-  }
 }
 
 // FUNCTION: 0x007408B0
-void Inventory::LearnRecipe(int recipe) {
-  {
-    RecipeAttr attr(recipe);
-    RecipeArray *recipes = craftingRecipes.GetValueAddress();
-    if (recipes->IndexOf(attr) == -1)
-      recipes->push_back(attr);
-  }
-  craftingRecipes.NotifyObservers();
+void Inventory::LearnRecipe(int recipe)
+{
+    {
+        RecipeAttr attr(recipe);
+        RecipeArray *recipes = craftingRecipes.GetValueAddress();
+        if (recipes->IndexOf(attr) == -1)
+            recipes->push_back(attr);
+    }
+    craftingRecipes.NotifyObservers();
 }
 
 // FUNCTION: 0x00740950
-ItemMove Inventory::Add(CCItem *item, const ItemLocationKey &location) {
-  ItemMove result;
-  if (item != 0) {
-    if (item->plot != 0) {
-      result = (*plotItems.GetValueAddress())->Add(item, location);
-    } else if (item->GetBaseItem() == 0x11 && IsPartyInventory(ownerId)) {
-      int amount = item->stackSize.Get();
-      (*money.GetValueAddress())->Add(amount);
-      delete item;
-      result.item = 0;
-      result.success = 1;
-      result.itemChanged = 1;
-    } else if (item->baseItemId.Get() == 0x6c) {
-      LearnRecipe(item->recipeId.Get());
-      delete item;
-      result.item = 0;
-      result.success = 1;
-      result.itemChanged = 1;
-    } else {
-      result = (*backpack.GetValueAddress())->Add(item, location);
+ItemMove Inventory::Add(CCItem *item, const ItemLocationKey &location)
+{
+    ItemMove result;
+    if (item != 0)
+    {
+        if (item->plot != 0)
+        {
+            result = (*plotItems.GetValueAddress())->Add(item, location);
+        }
+        else if (item->GetBaseItem() == 0x11 && IsPartyInventory(ownerId))
+        {
+            int amount = item->stackSize.Get();
+            (*money.GetValueAddress())->Add(amount);
+            delete item;
+            result.item = 0;
+            result.success = 1;
+            result.itemChanged = 1;
+        }
+        else if (item->baseItemId.Get() == 0x6c)
+        {
+            LearnRecipe(item->recipeId.Get());
+            delete item;
+            result.item = 0;
+            result.success = 1;
+            result.itemChanged = 1;
+        }
+        else
+        {
+            result = (*backpack.GetValueAddress())->Add(item, location);
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x0080CFB0
-void __cdecl Inventory::DeclarePlotItemsField(void *a, void *b) {
-  ItemLocation::AddItemListToSchema((Gff4::Template *)a, (Gff4::RootedFile *)b,
-                                    0x3f53);
+void __cdecl Inventory::DeclarePlotItemsField(void *a, void *b)
+{
+    ItemLocation::AddItemListToSchema((Gff4::Template *)a, (Gff4::RootedFile *)b, 0x3f53);
 }

@@ -5,17 +5,19 @@
 // constructor the folded 0x00A12A40 (copies the dword): FxAnim::FxAnim
 // 0x00A0D270 calls 0x00451780 on +8, the copy constructor 0x00A0D020 calls
 // 0x00A12A40 on +8.
-namespace OC3Ent {
-namespace Face {
-class FxDataContainer {
-public:
-  FxDataContainer();                             // 0x00451780
-  FxDataContainer(const FxDataContainer &other); // 0x00A12A40
+namespace OC3Ent
+{
+namespace Face
+{
+class FxDataContainer
+{
+  public:
+    FxDataContainer();                             // 0x00451780
+    FxDataContainer(const FxDataContainer &other); // 0x00A12A40
 
-  void *userData; // +0x0
+    void *userData; // +0x0
 };
 } // namespace Face
 } // namespace OC3Ent
 
-typedef char
-    FxDataContainer_size[sizeof(OC3Ent::Face::FxDataContainer) == 4 ? 1 : -1];
+typedef char FxDataContainer_size[sizeof(OC3Ent::Face::FxDataContainer) == 4 ? 1 : -1];

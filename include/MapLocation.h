@@ -11,44 +11,41 @@
 #include "ECBase/ECString.h"
 #include "MapLocationConnection.h"
 
-class MapLocation : public CGameObject, public SmartData::SmartObject {
-public:
-  MapLocation(unsigned int owner);            // 0x007F7AE0
-  virtual ~MapLocation();                     // 0x007F73E0
-  virtual void SaveToStruct(void *saveBlock); // slot 21, 0x007F6B60
+class MapLocation : public CGameObject, public SmartData::SmartObject
+{
+  public:
+    MapLocation(unsigned int owner);            // 0x007F7AE0
+    virtual ~MapLocation();                     // 0x007F73E0
+    virtual void SaveToStruct(void *saveBlock); // slot 21, 0x007F6B60
 
-  void SetLocName(void *update);                     // 0x00652600
-  void SetStatus(int status, bool flag);             // 0x0066DA00
-  unsigned int GetConnectionCount();                 // 0x007C5A70
-  void RegisterObject(int ownerMapId);               // 0x007F6A80
-  bool GetConnection(unsigned int index, void *out); // 0x007F6C60
-  void LoadFromResource(void *resourceStruct);       // 0x007F6CE0
-  void LoadFromSave(void *saveStruct);               // 0x007F7090
-  void AddConnection(int a, int b, int c);           // 0x007F82C0
+    void SetLocName(void *update);                     // 0x00652600
+    void SetStatus(int status, bool flag);             // 0x0066DA00
+    unsigned int GetConnectionCount();                 // 0x007C5A70
+    void RegisterObject(int ownerMapId);               // 0x007F6A80
+    bool GetConnection(unsigned int index, void *out); // 0x007F6C60
+    void LoadFromResource(void *resourceStruct);       // 0x007F6CE0
+    void LoadFromSave(void *saveStruct);               // 0x007F7090
+    void AddConnection(int a, int b, int c);           // 0x007F82C0
 
-  unsigned int ownerMapId;                                 // +0x70
-  SmartData::Attribute<int> type;                          // +0x74
-  int terrain;                                             // +0x84
-  SmartData::Attribute<int> state;                         // +0x88
-  SmartData::Attribute<int> lastState;                     // +0x98
-  SmartData::Attribute<float> x;                           // +0xA8
-  SmartData::Attribute<float> y;                           // +0xB8
-  SmartData::Attribute<TlkString> name;                    // +0xC8
-  SmartData::Attribute<TlkString> tooltip;                 // +0xFC
-  SmartData::Attribute<ECBase::ECString> tag;              // +0x130
-  SmartData::Attribute<ECBase::ECString> areaTag;          // +0x158
-  SmartData::Attribute<ECBase::ECString> waypointOverride; // +0x180
-  SmartData::Attribute<bool> recentlyActivated;            // +0x1A8
-  unsigned char activatedOnce;                             // +0x1B8
-  unsigned char pad1B9[3];
-  ECBase::ECDynArray<MapLocationConnection> connections; // +0x1BC
+    unsigned int ownerMapId;                                 // +0x70
+    SmartData::Attribute<int> type;                          // +0x74
+    int terrain;                                             // +0x84
+    SmartData::Attribute<int> state;                         // +0x88
+    SmartData::Attribute<int> lastState;                     // +0x98
+    SmartData::Attribute<float> x;                           // +0xA8
+    SmartData::Attribute<float> y;                           // +0xB8
+    SmartData::Attribute<TlkString> name;                    // +0xC8
+    SmartData::Attribute<TlkString> tooltip;                 // +0xFC
+    SmartData::Attribute<ECBase::ECString> tag;              // +0x130
+    SmartData::Attribute<ECBase::ECString> areaTag;          // +0x158
+    SmartData::Attribute<ECBase::ECString> waypointOverride; // +0x180
+    SmartData::Attribute<bool> recentlyActivated;            // +0x1A8
+    unsigned char activatedOnce;                             // +0x1B8
+    unsigned char pad1B9[3];
+    ECBase::ECDynArray<MapLocationConnection> connections; // +0x1BC
 };
 
-typedef char
-    MapLocation_off_ownerMapId[offsetof(MapLocation, ownerMapId) == 0x70 ? 1
-                                                                         : -1];
-typedef char
-    MapLocation_off_areaTag[offsetof(MapLocation, areaTag) == 0x158 ? 1 : -1];
-typedef char MapLocation_off_connections
-    [offsetof(MapLocation, connections) == 0x1BC ? 1 : -1];
+typedef char MapLocation_off_ownerMapId[offsetof(MapLocation, ownerMapId) == 0x70 ? 1 : -1];
+typedef char MapLocation_off_areaTag[offsetof(MapLocation, areaTag) == 0x158 ? 1 : -1];
+typedef char MapLocation_off_connections[offsetof(MapLocation, connections) == 0x1BC ? 1 : -1];
 typedef char MapLocation_size[sizeof(MapLocation) == 0x1CC ? 1 : -1];

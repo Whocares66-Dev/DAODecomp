@@ -2,25 +2,27 @@
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
 
-class SetClientOptionMessage : public Messages::GameMessage {
-public:
-  SetClientOptionMessage();
-  SetClientOptionMessage(const SetClientOptionMessage &other);
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual ~SetClientOptionMessage();
-  virtual void Read(void *stream);
-  virtual void *GetName();
-  virtual void vf1C();
-  virtual void vf20();
-  virtual void vf24();
-  virtual void vf28();
-  struct GetType {
-    static unsigned int s_guard;
-  };
-  static Messages::ClassInfo s_classInfo;
-  static void *Create();
-  ECBase::ECString name;
-  ECBase::ECString value;
+class SetClientOptionMessage : public Messages::GameMessage
+{
+  public:
+    SetClientOptionMessage();
+    SetClientOptionMessage(const SetClientOptionMessage &other);
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual ~SetClientOptionMessage();
+    virtual void Read(void *stream);
+    virtual void *GetName();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
+    static Messages::ClassInfo s_classInfo;
+    static void *Create();
+    ECBase::ECString name;
+    ECBase::ECString value;
 };

@@ -2,146 +2,156 @@
 #include "gfx/GFxObjectProto.h"
 #include "gfx/GFxCharacter.h"
 
-template <>
-GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject *,
-                                      const GASFunctionRef &);
-template <>
-GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject *);
-template <>
-GASPrototype<GASObject>::GASPrototype(GASStringContext *,
-                                      const GASFunctionRef &);
-template <>
-void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *,
-                                                  const GASNameFunction *,
-                                                  GASObject *);
-template <>
-void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *,
-                                                  const GASNameFunction *);
+template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
+template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, GASObject *);
+template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *, const GASFunctionRef &);
+template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
+template <> void GASPrototype<GASObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *);
 
 extern const GASNameFunction DAT_00B4F618[];
 
 // FUNCTION: 0x0099AEB0
-void GASObjectProto::AddProperty(const GASFnCall &fn) {
-  if (fn.NArgs >= 2) {
-    GASString name = fn.Arg(0).ToString(fn.Env);
-    GASFunctionRef getter = fn.Arg(1).ToFunction(fn.Env);
-    if (!getter.IsNull()) {
-      GASFunctionRef setter;
-      if (fn.NArgs >= 3) {
-        UByte type = fn.Arg(2).GetType();
-        if (type == GASValue::FUNCTION || type == GASValue::FUNCTION_11)
-          setter = fn.Arg(2).ToFunction(fn.Env);
-      }
-      GASValue property(getter, setter);
-      fn.ThisPtr->SetMemberRaw(fn.Env->GetSC(), name, property, GASPropFlags());
-      fn.Result->SetBool(true);
-    } else
-      fn.Result->SetBool(false);
-  } else
-    fn.Result->SetBool(false);
+void GASObjectProto::AddProperty(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 2)
+    {
+        GASString name = fn.Arg(0).ToString(fn.Env);
+        GASFunctionRef getter = fn.Arg(1).ToFunction(fn.Env);
+        if (!getter.IsNull())
+        {
+            GASFunctionRef setter;
+            if (fn.NArgs >= 3)
+            {
+                UByte type = fn.Arg(2).GetType();
+                if (type == GASValue::FUNCTION || type == GASValue::FUNCTION_11)
+                    setter = fn.Arg(2).ToFunction(fn.Env);
+            }
+            GASValue property(getter, setter);
+            fn.ThisPtr->SetMemberRaw(fn.Env->GetSC(), name, property, GASPropFlags());
+            fn.Result->SetBool(true);
+        }
+        else
+            fn.Result->SetBool(false);
+    }
+    else
+        fn.Result->SetBool(false);
 }
 
 // FUNCTION: 0x0099B010
-void GASObjectProto::HasOwnProperty(const GASFnCall &fn) {
-  fn.Result->SetBool(fn.ThisPtr->HasMember(fn.Env->GetSC(),
-                                           fn.Arg(0).ToString(fn.Env), false));
+void GASObjectProto::HasOwnProperty(const GASFnCall &fn)
+{
+    fn.Result->SetBool(fn.ThisPtr->HasMember(fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env), false));
 }
 
 // FUNCTION: 0x0099B080
-void GASObjectProto::Watch(const GASFnCall &fn) {
-  if (fn.NArgs >= 2) {
-    GASFunctionRef callback = fn.Arg(1).ToFunction(fn.Env);
-    if (!callback.IsNull()) {
-      GASValue userData;
-      if (fn.NArgs >= 3)
-        userData = fn.Arg(2);
-      fn.Result->SetBool(fn.ThisPtr->Watch(
-          fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env), callback, userData));
-    } else
-      fn.Result->SetBool(false);
-  } else
-    fn.Result->SetBool(false);
+void GASObjectProto::Watch(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 2)
+    {
+        GASFunctionRef callback = fn.Arg(1).ToFunction(fn.Env);
+        if (!callback.IsNull())
+        {
+            GASValue userData;
+            if (fn.NArgs >= 3)
+                userData = fn.Arg(2);
+            fn.Result->SetBool(fn.ThisPtr->Watch(fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env), callback, userData));
+        }
+        else
+            fn.Result->SetBool(false);
+    }
+    else
+        fn.Result->SetBool(false);
 }
 
 // FUNCTION: 0x0099B190
-void GASObjectProto::Unwatch(const GASFnCall &fn) {
-  if (fn.NArgs >= 1)
-    fn.Result->SetBool(
-        fn.ThisPtr->Unwatch(fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env)));
-  else
-    fn.Result->SetBool(false);
+void GASObjectProto::Unwatch(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+        fn.Result->SetBool(fn.ThisPtr->Unwatch(fn.Env->GetSC(), fn.Arg(0).ToString(fn.Env)));
+    else
+        fn.Result->SetBool(false);
 }
 
 // FUNCTION: 0x0099B210
-void GASObjectProto::IsPropertyEnumerable(const GASFnCall &fn) {
-  if (fn.NArgs >= 1) {
-    GASString name = fn.Arg(0).ToString(fn.Env);
-    bool result = fn.ThisPtr->HasMember(fn.Env->GetSC(), name, false);
-    if (result) {
-      GASMember member;
-      fn.ThisPtr->FindMember(fn.Env->GetSC(), name, &member);
-      if (member.GetMemberFlags().GetDontEnum())
-        result = false;
+void GASObjectProto::IsPropertyEnumerable(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GASString name = fn.Arg(0).ToString(fn.Env);
+        bool result = fn.ThisPtr->HasMember(fn.Env->GetSC(), name, false);
+        if (result)
+        {
+            GASMember member;
+            fn.ThisPtr->FindMember(fn.Env->GetSC(), name, &member);
+            if (member.GetMemberFlags().GetDontEnum())
+                result = false;
+        }
+        fn.Result->SetBool(result);
     }
-    fn.Result->SetBool(result);
-  } else
-    fn.Result->SetBool(false);
+    else
+        fn.Result->SetBool(false);
 }
 
 // FUNCTION: 0x0099B2E0
-void GASObjectProto::IsPrototypeOf(const GASFnCall &fn) {
-  if (fn.NArgs >= 1 && !fn.ThisPtr->IsASCharacter()) {
-    const GASObject *prototype = static_cast<GASObject *>(fn.ThisPtr);
-    GASObjectInterface *object = fn.Arg(0).ToObjectInterface(fn.Env);
-    if (object) {
-      fn.Result->SetBool(object->InstanceOf(fn.Env, prototype, false));
-      return;
+void GASObjectProto::IsPrototypeOf(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1 && !fn.ThisPtr->IsASCharacter())
+    {
+        const GASObject *prototype = static_cast<GASObject *>(fn.ThisPtr);
+        GASObjectInterface *object = fn.Arg(0).ToObjectInterface(fn.Env);
+        if (object)
+        {
+            fn.Result->SetBool(object->InstanceOf(fn.Env, prototype, false));
+            return;
+        }
     }
-  }
-  fn.Result->SetBool(false);
+    fn.Result->SetBool(false);
 }
 
 // FUNCTION: 0x0099B360
-void GASObjectProto::ToString(const GASFnCall &fn) {
-  if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_Function) {
-    fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_typeFunction_));
-    return;
-  }
-  switch (fn.ThisPtr->GetObjectType()) {
-  case GASObjectInterface::Object_Sprite:
-  case GASObjectInterface::Object_Button:
-  case GASObjectInterface::Object_TextField:
-  case GASObjectInterface::Object_Video:
-    fn.Result->SetString(GASValue(static_cast<GFxASCharacter *>(fn.ThisPtr))
-                             .GetCharacterNamePath(fn.Env));
-    break;
-  default:
-    fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_objectObject_));
-    break;
-  }
+void GASObjectProto::ToString(const GASFnCall &fn)
+{
+    if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_Function)
+    {
+        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_typeFunction_));
+        return;
+    }
+    switch (fn.ThisPtr->GetObjectType())
+    {
+    case GASObjectInterface::Object_Sprite:
+    case GASObjectInterface::Object_Button:
+    case GASObjectInterface::Object_TextField:
+    case GASObjectInterface::Object_Video:
+        fn.Result->SetString(GASValue(static_cast<GFxASCharacter *>(fn.ThisPtr)).GetCharacterNamePath(fn.Env));
+        break;
+    default:
+        fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_objectObject_));
+        break;
+    }
 }
 
 // FUNCTION: 0x0099B440
-void GASObjectProto::ValueOf(const GASFnCall &fn) {
-  fn.Result->SetAsObjectInterface(fn.ThisPtr);
+void GASObjectProto::ValueOf(const GASFnCall &fn)
+{
+    fn.Result->SetAsObjectInterface(fn.ThisPtr);
 }
 
 // FUNCTION: 0x0099DD30
-GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype,
-                               const GASFunctionRef &constructor)
-    : GASPrototype<GASObject>(sc, prototype, constructor) {
-  InitFunctionMembers(sc, DAT_00B4F618, prototype);
+GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, DAT_00B4F618, prototype);
 }
 
 // FUNCTION: 0x0099DD80
-GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype)
-    : GASPrototype<GASObject>(sc, prototype) {
-  InitFunctionMembers(sc, DAT_00B4F618, prototype);
+GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype) : GASPrototype<GASObject>(sc, prototype)
+{
+    InitFunctionMembers(sc, DAT_00B4F618, prototype);
 }
 
 // FUNCTION: 0x0099DDC0
-GASObjectProto::GASObjectProto(GASStringContext *sc,
-                               const GASFunctionRef &constructor)
-    : GASPrototype<GASObject>(sc, constructor) {
-  InitFunctionMembers(sc, DAT_00B4F618);
+GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &constructor)
+    : GASPrototype<GASObject>(sc, constructor)
+{
+    InitFunctionMembers(sc, DAT_00B4F618);
 }

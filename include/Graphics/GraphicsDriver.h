@@ -4,11 +4,13 @@
 
 struct HWND__;
 struct tagRECT;
-namespace ECBase {
+namespace ECBase
+{
 class ECString;
 }
 
-namespace Graphics {
+namespace Graphics
+{
 class RenderTarget;
 class GraphicsCapabilitiesDriver;
 class SwapChain;
@@ -32,186 +34,165 @@ class TextureVolume;
 // counts are the `ret N` of the D3D overrides. Objects the driver creates are
 // returned as their abstract classes; objects it is handed are `void*` where
 // the abstract class is not known to the exe. Slot offsets are beside each.
-class GraphicsDriver {
-public:
-  virtual ~GraphicsDriver();       // 0x00, 0x00868140
-  virtual bool ToggleFullscreen(); // 0x04 (base: ReturnFalse)
-  virtual bool SetDisplayMode(int *width, int *height,
-                              bool windowed); // 0x08 (base: ReturnFalse_12)
-  virtual SwapChain *CreateSwapChain(HWND__ *hwnd, int p2, int p3, bool p4,
-                                     int p5, bool p6) = 0; // 0x0C
-  virtual SwapChain *CreateDefaultSwapChain(bool p) = 0;   // 0x10
-  virtual void DestroySwapChain(SwapChain *swapChain) = 0; // 0x14
-  virtual DisplaySettings GetDisplaySettings() = 0;        // 0x18
-  virtual int vfunction7() = 0;                            // 0x1C
-  virtual void vfunction8();                               // 0x20 (base: NoOp)
-  virtual void vfunction9();                               // 0x24 (base: NoOp)
-  virtual bool Present() = 0;                              // 0x28
-  virtual void Clear(unsigned int flags) = 0;              // 0x2C
-  virtual void SetClearColor(float r, float g, float b, float a) = 0; // 0x30
-  virtual void SetClearDepth(float depth) = 0;                        // 0x34
-  virtual void SetClearStencil(unsigned int stencil) = 0;             // 0x38
-  virtual IViewport *CreateViewport() = 0;                            // 0x3C
-  virtual void DestroyViewport(IViewport *viewport) = 0;              // 0x40
-  virtual void SetScissorRect(const tagRECT *rect) = 0;               // 0x44
-  virtual void BeginScene() = 0;                                      // 0x48
-  virtual void EndScene() = 0;                                        // 0x4C
-  virtual bool IsInScene() = 0;                                       // 0x50
-  virtual VertexRenderStream *CreateVertexStream(void *data, unsigned int size,
-                                                 unsigned int flags, int a4,
-                                                 bool a5, bool a6) = 0; // 0x54
-  virtual IndexRenderStream *
-  CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
-                    unsigned int formatIndex) = 0;      // 0x58
-  virtual void DestroyStream(RenderStream *stream) = 0; // 0x5C
-  virtual Batch *CreateIndexedBatch(void *indexBuffer, void *streams,
-                                    unsigned int indexCount,
-                                    unsigned int primitiveType, int p5, int p6,
-                                    int p7, void *elements, int vertexCount,
-                                    int unused, bool alternateType) = 0; // 0x60
-  virtual Batch *CreateBatch(void *streams, unsigned int vertexCount,
-                             unsigned int primitiveType,
-                             unsigned int firstVertex, void *elements,
-                             int unused) = 0; // 0x64
-  virtual Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4,
-                                          int a5, int a6, int a7) = 0; // 0x68
-  virtual void DestroyBatch(Batch *batch) = 0;                         // 0x6C
-  virtual void DrawBatch(Batch *batch, int p2, int p3, int p4,
-                         int p5) = 0; // 0x70
-  virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5,
-                              int p6, int p7) = 0; // 0x74
-  virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5,
-                                     int p6, int p7, int p8, int p9,
-                                     int p10) = 0; // 0x78
-  virtual RenderFX *CreateEffectFromMemory(const void *data,
-                                           unsigned int size) = 0; // 0x7C
-  virtual PixelShader *
-  CreatePixelShaderFromSource(const ECBase::ECString &a,
-                              const ECBase::ECString &b,
-                              const ECBase::ECString &c) = 0; // 0x80
-  virtual PixelShader *
-  CreatePixelShaderFromBytecode(void *bytecode) = 0; // 0x84
-  virtual VertexShader *
-  CreateVertexShaderFromSource(const ECBase::ECString &a,
-                               const ECBase::ECString &b,
-                               const ECBase::ECString &c) = 0; // 0x88
-  virtual VertexShader *
-  CreateVertexShaderFromBytecode(void *bytecode) = 0; // 0x8C
-  virtual void DestroyShader(void *shader) = 0;       // 0x90
-  virtual void SetPixelShader(void *shader) = 0;      // 0x94
-  virtual void SetVertexShader(void *shader) = 0;     // 0x98
-  virtual void SetRenderState(unsigned int state,
-                              unsigned int value) = 0; // 0x9C
-  virtual void SetSamplerStateUnchecked(int sampler, int state,
-                                        int value) = 0;                // 0xA0
-  virtual void SetSamplerState(int sampler, int state, int value) = 0; // 0xA4
-  virtual GraphicsCapabilitiesDriver *
-  vfunction42() = 0; // 0xA8 (D3D: GetMesh/caps driver)
-  virtual Texture2D *CreateTexture2D(int width, int height, int levels,
-                                     unsigned int usage, int formatIndex,
-                                     int pool) = 0; // 0xAC
-  virtual TextureCubeMap *CreateTextureCubeMap(unsigned int edge,
-                                               unsigned int levels,
-                                               unsigned int flags,
-                                               unsigned int format,
-                                               unsigned int pool) = 0; // 0xB0
-  virtual TextureVolume *
-  CreateVolumeTexture(unsigned int width, unsigned int height,
-                      unsigned int depth, unsigned int levels,
-                      unsigned int usage, int format) = 0; // 0xB4
-  virtual TextureVolume *CreateVolumeTextureFromMemory(
-      unsigned int width, unsigned int height, unsigned int depth,
-      unsigned int mips, unsigned int flags, int formatIndex, const void *data,
-      unsigned int dataSize) = 0;                             // 0xB8
-  virtual void SetTextureLoadSize(int width, int height) = 0; // 0xBC
-  virtual Texture2D *CreateTextureFromMemory(const void *data,
-                                             unsigned int size) = 0; // 0xC0
-  virtual void DestroyTexture(void *texture) = 0;                    // 0xC4
-  virtual void UpdateTexture(void *src, void *dst) = 0;              // 0xC8
-  virtual void CopyBackBufferToSurface(void *target, int index) = 0; // 0xCC
-  virtual RenderTarget *CreateBackBufferRenderTarget(int index,
-                                                     int a2) = 0; // 0xD0
-  virtual RenderTarget *CreateTextureRenderTarget(void *texture, int depthMode,
-                                                  int formatIndex) = 0; // 0xD4
-  virtual void DestroyRenderTarget(RenderTarget *target) = 0;           // 0xD8
-  virtual void UnbindRenderTarget(unsigned int index) = 0;              // 0xDC
-  virtual void StretchRect(void *src, void *dst, const tagRECT *srcRect,
-                           const tagRECT *dstRect, int filter) = 0; // 0xE0
-  virtual void *CreateFontGlyphBatch(int a, int b, int c,
-                                     int d);              // 0xE4 (0x0053A970)
-  virtual void DestroyFontGlyphBatch(void *batch);        // 0xE8 (0x0053AC50)
-  virtual unsigned int PackColor(const float *color) = 0; // 0xEC
-  virtual void GetClearColor(float *r, float *g, float *b,
-                             float *a); // 0xF0 (0x0041D430)
-  virtual void LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
-                                 int a7);      // 0xF4 (0x00868150, ret 28)
-  virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
-  virtual GraphicsDriver *vfunction62();       // 0xFC (base: ReturnThis)
-  virtual void BindSwapSurface(void *surface); // 0x100 (0x0053A7A0)
-  virtual void PresentSurfaceRect(void *surface, int a, int b, int c, int d,
-                                  int e);     // 0x104 (0x0053A7E0)
-  virtual void PresentSurface(void *surface); // 0x108 (0x0053A7B0)
-  virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
-                                      bool b);       // 0x10C (0x0053AA80)
-  virtual void vfunction68(void *object);            // 0x110 (0x0053A820)
-  virtual void vfunction69(void *object, int a);     // 0x114 (0x0053A830)
-  virtual void vfunction70(void *object, int a);     // 0x118 (0x0053A870)
-  virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
-  virtual void vfunction72(void *texture,
-                           int sampler); // 0x120 (folded with slot 70)
-  virtual void SetShaderConstants(int startRegister, void *data, int count,
-                                  bool vertex, bool isFloat) = 0; // 0x124
-  virtual void SetShaderParameterBool(void *param, int index,
-                                      bool value); // 0x128 (0x0053A910)
-  virtual void SetShaderParameterMatrix(void *param, int index,
-                                        void *data); // 0x12C (0x0053A8F0)
-  virtual void SetShaderParameterVector(void *param, int index,
-                                        void *data); // 0x130 (0x0053A8D0)
-  virtual void SetShaderParameterFloat4(void *param, int index,
-                                        float *data); // 0x134 (0x0053A8B0)
-  virtual void SetShaderParameterScalar(void *param, int index,
-                                        void *data); // 0x138 (0x0053A890)
-  virtual void SetShaderParameterData(void *param, int index, void *data,
-                                      int size); // 0x13C (0x0053A930)
-  virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
-                                             int count) = 0; // 0x140
-  virtual void SetVertexShaderConstantsInt(int startRegister, void *data,
-                                           int count) = 0; // 0x144
-  virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
-                                            int count) = 0; // 0x148
-  virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
-                                          int count) = 0; // 0x14C
-  virtual void SaveToFile(int p1, const ECBase::ECString &path, int p3, int p4,
-                          int p5, int p6, int p7, int p8, int p9,
-                          bool p10); // 0x150 (0x0053AC70)
-  virtual void SaveToFileOther(int p1, const ECBase::ECString &path, int p3,
-                               int p4, int p5, int p6, int p7,
-                               int p8); // 0x154 (0x0053ACD0)
-  virtual void *LockBuffer(void *buffer, unsigned int offset, unsigned int size,
-                           unsigned int flags);      // 0x158 (0x0053AA00)
-  virtual void UnlockBuffer(void *buffer);           // 0x15C (0x0053AA50)
-  virtual bool ResetDevice();                        // 0x160 (base: ReturnTrue)
-  virtual void *GetUmbraRenderer();                  // 0x164 (base: ReturnZero)
-  virtual void DestroyUmbraRenderer(void *renderer); // 0x168 (base: NoOp_4)
-  virtual void vfunction91(void *texture, void *a2, void *a3, void *a4,
-                           void *a5); // 0x16C (0x0053A950)
-  virtual void UploadTextureLevel(void *texture, int level, int *rect,
-                                  int unused, void *data); // 0x170 (0x0053AAB0)
-  virtual void SetGammaRamp(const int *red, const int *green,
-                            const int *blue); // 0x174 (base: NoOp_12)
-  virtual void SetMaxAnisotropy(int value);   // 0x178 (base: NoOp_4)
-  virtual int GetMaxAnisotropy();             // 0x17C (base: ReturnOne)
-  virtual void FlushUmbraLines();             // 0x180 (base: NoOp)
-  virtual float GetAspectCorrection();        // 0x184
+class GraphicsDriver
+{
+  public:
+    virtual ~GraphicsDriver();       // 0x00, 0x00868140
+    virtual bool ToggleFullscreen(); // 0x04 (base: ReturnFalse)
+    virtual bool SetDisplayMode(int *width, int *height,
+                                bool windowed); // 0x08 (base: ReturnFalse_12)
+    virtual SwapChain *CreateSwapChain(HWND__ *hwnd, int p2, int p3, bool p4, int p5, bool p6) = 0; // 0x0C
+    virtual SwapChain *CreateDefaultSwapChain(bool p) = 0;                                          // 0x10
+    virtual void DestroySwapChain(SwapChain *swapChain) = 0;                                        // 0x14
+    virtual DisplaySettings GetDisplaySettings() = 0;                                               // 0x18
+    virtual int vfunction7() = 0;                                                                   // 0x1C
+    virtual void vfunction8();                                                                      // 0x20 (base: NoOp)
+    virtual void vfunction9();                                                                      // 0x24 (base: NoOp)
+    virtual bool Present() = 0;                                                                     // 0x28
+    virtual void Clear(unsigned int flags) = 0;                                                     // 0x2C
+    virtual void SetClearColor(float r, float g, float b, float a) = 0;                             // 0x30
+    virtual void SetClearDepth(float depth) = 0;                                                    // 0x34
+    virtual void SetClearStencil(unsigned int stencil) = 0;                                         // 0x38
+    virtual IViewport *CreateViewport() = 0;                                                        // 0x3C
+    virtual void DestroyViewport(IViewport *viewport) = 0;                                          // 0x40
+    virtual void SetScissorRect(const tagRECT *rect) = 0;                                           // 0x44
+    virtual void BeginScene() = 0;                                                                  // 0x48
+    virtual void EndScene() = 0;                                                                    // 0x4C
+    virtual bool IsInScene() = 0;                                                                   // 0x50
+    virtual VertexRenderStream *CreateVertexStream(void *data, unsigned int size, unsigned int flags, int a4, bool a5,
+                                                   bool a6) = 0; // 0x54
+    virtual IndexRenderStream *CreateIndexStream(const void *initial, unsigned int size, unsigned int flags,
+                                                 unsigned int formatIndex) = 0; // 0x58
+    virtual void DestroyStream(RenderStream *stream) = 0;                       // 0x5C
+    virtual Batch *CreateIndexedBatch(void *indexBuffer, void *streams, unsigned int indexCount,
+                                      unsigned int primitiveType, int p5, int p6, int p7, void *elements,
+                                      int vertexCount, int unused, bool alternateType) = 0; // 0x60
+    virtual Batch *CreateBatch(void *streams, unsigned int vertexCount, unsigned int primitiveType,
+                               unsigned int firstVertex, void *elements,
+                               int unused) = 0;                                                            // 0x64
+    virtual Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5, int a6, int a7) = 0; // 0x68
+    virtual void DestroyBatch(Batch *batch) = 0;                                                           // 0x6C
+    virtual void DrawBatch(Batch *batch, int p2, int p3, int p4,
+                           int p5) = 0;                                                            // 0x70
+    virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7) = 0; // 0x74
+    virtual void DrawBatchIndexedRange(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
+                                       int p10) = 0; // 0x78
+    virtual RenderFX *CreateEffectFromMemory(const void *data,
+                                             unsigned int size) = 0; // 0x7C
+    virtual PixelShader *CreatePixelShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
+                                                     const ECBase::ECString &c) = 0; // 0x80
+    virtual PixelShader *CreatePixelShaderFromBytecode(void *bytecode) = 0;          // 0x84
+    virtual VertexShader *CreateVertexShaderFromSource(const ECBase::ECString &a, const ECBase::ECString &b,
+                                                       const ECBase::ECString &c) = 0; // 0x88
+    virtual VertexShader *CreateVertexShaderFromBytecode(void *bytecode) = 0;          // 0x8C
+    virtual void DestroyShader(void *shader) = 0;                                      // 0x90
+    virtual void SetPixelShader(void *shader) = 0;                                     // 0x94
+    virtual void SetVertexShader(void *shader) = 0;                                    // 0x98
+    virtual void SetRenderState(unsigned int state,
+                                unsigned int value) = 0; // 0x9C
+    virtual void SetSamplerStateUnchecked(int sampler, int state,
+                                          int value) = 0;                // 0xA0
+    virtual void SetSamplerState(int sampler, int state, int value) = 0; // 0xA4
+    virtual GraphicsCapabilitiesDriver *vfunction42() = 0;               // 0xA8 (D3D: GetMesh/caps driver)
+    virtual Texture2D *CreateTexture2D(int width, int height, int levels, unsigned int usage, int formatIndex,
+                                       int pool) = 0; // 0xAC
+    virtual TextureCubeMap *CreateTextureCubeMap(unsigned int edge, unsigned int levels, unsigned int flags,
+                                                 unsigned int format,
+                                                 unsigned int pool) = 0; // 0xB0
+    virtual TextureVolume *CreateVolumeTexture(unsigned int width, unsigned int height, unsigned int depth,
+                                               unsigned int levels, unsigned int usage, int format) = 0; // 0xB4
+    virtual TextureVolume *CreateVolumeTextureFromMemory(unsigned int width, unsigned int height, unsigned int depth,
+                                                         unsigned int mips, unsigned int flags, int formatIndex,
+                                                         const void *data,
+                                                         unsigned int dataSize) = 0; // 0xB8
+    virtual void SetTextureLoadSize(int width, int height) = 0;                      // 0xBC
+    virtual Texture2D *CreateTextureFromMemory(const void *data,
+                                               unsigned int size) = 0; // 0xC0
+    virtual void DestroyTexture(void *texture) = 0;                    // 0xC4
+    virtual void UpdateTexture(void *src, void *dst) = 0;              // 0xC8
+    virtual void CopyBackBufferToSurface(void *target, int index) = 0; // 0xCC
+    virtual RenderTarget *CreateBackBufferRenderTarget(int index,
+                                                       int a2) = 0; // 0xD0
+    virtual RenderTarget *CreateTextureRenderTarget(void *texture, int depthMode,
+                                                    int formatIndex) = 0; // 0xD4
+    virtual void DestroyRenderTarget(RenderTarget *target) = 0;           // 0xD8
+    virtual void UnbindRenderTarget(unsigned int index) = 0;              // 0xDC
+    virtual void StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
+                             int filter) = 0; // 0xE0
+    virtual void *CreateFontGlyphBatch(int a, int b, int c,
+                                       int d);              // 0xE4 (0x0053A970)
+    virtual void DestroyFontGlyphBatch(void *batch);        // 0xE8 (0x0053AC50)
+    virtual unsigned int PackColor(const float *color) = 0; // 0xEC
+    virtual void GetClearColor(float *r, float *g, float *b,
+                               float *a); // 0xF0 (0x0041D430)
+    virtual void LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
+                                   int a7);      // 0xF4 (0x00868150, ret 28)
+    virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
+    virtual GraphicsDriver *vfunction62();       // 0xFC (base: ReturnThis)
+    virtual void BindSwapSurface(void *surface); // 0x100 (0x0053A7A0)
+    virtual void PresentSurfaceRect(void *surface, int a, int b, int c, int d,
+                                    int e);     // 0x104 (0x0053A7E0)
+    virtual void PresentSurface(void *surface); // 0x108 (0x0053A7B0)
+    virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
+                                        bool b);       // 0x10C (0x0053AA80)
+    virtual void vfunction68(void *object);            // 0x110 (0x0053A820)
+    virtual void vfunction69(void *object, int a);     // 0x114 (0x0053A830)
+    virtual void vfunction70(void *object, int a);     // 0x118 (0x0053A870)
+    virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
+    virtual void vfunction72(void *texture,
+                             int sampler); // 0x120 (folded with slot 70)
+    virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124
+    virtual void SetShaderParameterBool(void *param, int index,
+                                        bool value); // 0x128 (0x0053A910)
+    virtual void SetShaderParameterMatrix(void *param, int index,
+                                          void *data); // 0x12C (0x0053A8F0)
+    virtual void SetShaderParameterVector(void *param, int index,
+                                          void *data); // 0x130 (0x0053A8D0)
+    virtual void SetShaderParameterFloat4(void *param, int index,
+                                          float *data); // 0x134 (0x0053A8B0)
+    virtual void SetShaderParameterScalar(void *param, int index,
+                                          void *data); // 0x138 (0x0053A890)
+    virtual void SetShaderParameterData(void *param, int index, void *data,
+                                        int size); // 0x13C (0x0053A930)
+    virtual void SetVertexShaderConstantsFloat(int startRegister, void *data,
+                                               int count) = 0; // 0x140
+    virtual void SetVertexShaderConstantsInt(int startRegister, void *data,
+                                             int count) = 0; // 0x144
+    virtual void SetPixelShaderConstantsFloat(int startRegister, void *data,
+                                              int count) = 0; // 0x148
+    virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
+                                            int count) = 0; // 0x14C
+    virtual void SaveToFile(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7, int p8,
+                            int p9,
+                            bool p10); // 0x150 (0x0053AC70)
+    virtual void SaveToFileOther(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7,
+                                 int p8); // 0x154 (0x0053ACD0)
+    virtual void *LockBuffer(void *buffer, unsigned int offset, unsigned int size,
+                             unsigned int flags);      // 0x158 (0x0053AA00)
+    virtual void UnlockBuffer(void *buffer);           // 0x15C (0x0053AA50)
+    virtual bool ResetDevice();                        // 0x160 (base: ReturnTrue)
+    virtual void *GetUmbraRenderer();                  // 0x164 (base: ReturnZero)
+    virtual void DestroyUmbraRenderer(void *renderer); // 0x168 (base: NoOp_4)
+    virtual void vfunction91(void *texture, void *a2, void *a3, void *a4,
+                             void *a5);                                                           // 0x16C (0x0053A950)
+    virtual void UploadTextureLevel(void *texture, int level, int *rect, int unused, void *data); // 0x170 (0x0053AAB0)
+    virtual void SetGammaRamp(const int *red, const int *green,
+                              const int *blue); // 0x174 (base: NoOp_12)
+    virtual void SetMaxAnisotropy(int value);   // 0x178 (base: NoOp_4)
+    virtual int GetMaxAnisotropy();             // 0x17C (base: ReturnOne)
+    virtual void FlushUmbraLines();             // 0x180 (base: NoOp)
+    virtual float GetAspectCorrection();        // 0x184
 
-  void ApplyBrightnessContrastGamma(float brightness, float contrast,
-                                    float gamma); // 0x0053AB10 (ret 0xC)
+    void ApplyBrightnessContrastGamma(float brightness, float contrast,
+                                      float gamma); // 0x0053AB10 (ret 0xC)
 };
 
 // Derived drivers inline the empty base destructor. GraphicsDriver.cpp emits
 // its standalone body.
 #ifndef GRAPHICS_DRIVER_OUT_OF_LINE_DESTRUCTOR
-inline GraphicsDriver::~GraphicsDriver() {}
+inline GraphicsDriver::~GraphicsDriver()
+{
+}
 #endif
 
 GraphicsDriver *GetSubmitDriver(); // the driver the submit side draws through

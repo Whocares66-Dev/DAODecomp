@@ -4,5 +4,6 @@
 void FUN_00982560(const GASFnCall &);
 
 // FUNCTION: 0x009825B0
-GASFunctionCtorFunction::GASFunctionCtorFunction(GASStringContext *)
-    : GASCFunctionObject(FUN_00982560) {}
+GASFunctionCtorFunction::GASFunctionCtorFunction(GASStringContext *) : GASCFunctionObject(FUN_00982560)
+{
+}

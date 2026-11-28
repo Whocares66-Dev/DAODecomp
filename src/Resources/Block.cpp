@@ -6,15 +6,18 @@
 #include <string.h>
 #include <wchar.h>
 
-namespace Data {
+namespace Data
+{
 float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
 
-namespace StructAccessor {
+namespace StructAccessor
+{
 void *ReadFieldNameSet(void *out, void *block, unsigned int offset);
 }
 } // namespace Data
 
-namespace Gff4 {
+namespace Gff4
+{
 void *__cdecl ReadChildString(void *out, void *block, unsigned int offset);
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
 void __cdecl CopyVector3(void *out, void *block, unsigned int offset);
@@ -25,356 +28,404 @@ extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;
 
 // FUNCTION: 0x00474E10
-void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value) {
-  *(unsigned int *)((unsigned char *)this->data + offset) = *value;
+void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+{
+    *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
 
 // FUNCTION: 0x00475930
-void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str) {
-  wchar_t *data = *str;
-  File *f = this->file;
-  int len = wcslen(data) + 1;
-  void *blk = f->NewBlockFwd(TypeWord(0xe), len, data);
-  this->SetChild(offset, blk);
+void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str)
+{
+    wchar_t *data = *str;
+    File *f = this->file;
+    int len = wcslen(data) + 1;
+    void *blk = f->NewBlockFwd(TypeWord(0xe), len, data);
+    this->SetChild(offset, blk);
 }
 
 // FUNCTION: 0x004784F0
-void *Gff4::Block::ReadStringChecked(void *out, unsigned int offset,
-                                     TypeWord typeWord) {
-  volatile int result = 0;
-  if (offset + 4 <= this->size) {
-    ReadChildString(out, this, offset);
+void *Gff4::Block::ReadStringChecked(void *out, unsigned int offset, TypeWord typeWord)
+{
+    volatile int result = 0;
+    if (offset + 4 <= this->size)
+    {
+        ReadChildString(out, this, offset);
+        return out;
+    }
+    static_cast<ECBase::ECString *>(out)->ECString::ECString();
     return out;
-  }
-  static_cast<ECBase::ECString *>(out)->ECString::ECString();
-  return out;
 }
 
 // FUNCTION: 0x00478A40
-void Gff4::Block::SetString(unsigned int field, std::wstring *text) {
-  const wchar_t *data = text->c_str();
-  Gff4::File *file = this->file;
-  unsigned int count = wcslen(data) + 1;
-  Block *block = file->NewBlockFwd(Gff4::TypeWord(0xe), count, (void *)data);
-  this->SetChild(field, block);
+void Gff4::Block::SetString(unsigned int field, std::wstring *text)
+{
+    const wchar_t *data = text->c_str();
+    Gff4::File *file = this->file;
+    unsigned int count = wcslen(data) + 1;
+    Block *block = file->NewBlockFwd(Gff4::TypeWord(0xe), count, (void *)data);
+    this->SetChild(field, block);
 }
 
 // FUNCTION: 0x00479A90
-unsigned int Gff4::Block::ReadUint32Checked(unsigned int offset,
-                                            TypeWord typeWord) {
-  if (offset + 4 <= this->size) {
-    return ReadUint32(this, offset);
-  }
-  return 0;
+unsigned int Gff4::Block::ReadUint32Checked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 4 <= this->size)
+    {
+        return ReadUint32(this, offset);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00479AB0
-unsigned char Gff4::Block::ReadByteChecked(unsigned int offset,
-                                           TypeWord typeWord) {
-  if (offset + 1 <= this->size) {
-    return ReadByte(this, offset);
-  }
-  return 0;
+unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 1 <= this->size)
+    {
+        return ReadByte(this, offset);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x004D9450
-Gff4::Block::Block(File *file, unsigned int typeWord, void *data,
-                   unsigned int size, unsigned int count) {
-  this->file = file;
-  this->typeWord = typeWord;
-  this->data = data;
-  this->size = size;
-  this->buffer = (void *)count;
-  this->children = 0;
+Gff4::Block::Block(File *file, unsigned int typeWord, void *data, unsigned int size, unsigned int count)
+{
+    this->file = file;
+    this->typeWord = typeWord;
+    this->data = data;
+    this->size = size;
+    this->buffer = (void *)count;
+    this->children = 0;
 }
 
 // FUNCTION: 0x004D9DB0
-bool Gff4::Block::FindChild(unsigned int offset, Block **child) {
-  Block *result = 0;
-  if (children) {
-    Map<unsigned int, Block *>::Iterator i =
-        static_cast<Map<unsigned int, Block *> *>(children)->TryFind(offset);
-    if (i.valid)
-      result = i.it->second;
-  }
-  *child = result;
-  return result != 0;
+bool Gff4::Block::FindChild(unsigned int offset, Block **child)
+{
+    Block *result = 0;
+    if (children)
+    {
+        Map<unsigned int, Block *>::Iterator i = static_cast<Map<unsigned int, Block *> *>(children)->TryFind(offset);
+        if (i.valid)
+            result = i.it->second;
+    }
+    *child = result;
+    return result != 0;
 }
 
 // FUNCTION: 0x004D9E10
-bool Gff4::Block::FindChild(unsigned int offset, const Block **child) const {
-  const Block *result = 0;
-  if (children) {
-    typedef Map<unsigned int, Block *> ChildMap;
-    ChildMap::Iterator found((ChildMap::Iterator::UninitTag()));
-    found = static_cast<ChildMap *>(children)->TryFind(offset);
-    if (found.valid) {
-      result = found.it->second;
+bool Gff4::Block::FindChild(unsigned int offset, const Block **child) const
+{
+    const Block *result = 0;
+    if (children)
+    {
+        typedef Map<unsigned int, Block *> ChildMap;
+        ChildMap::Iterator found((ChildMap::Iterator::UninitTag()));
+        found = static_cast<ChildMap *>(children)->TryFind(offset);
+        if (found.valid)
+        {
+            result = found.it->second;
+        }
     }
-  }
-  *child = result;
-  return result != 0;
+    *child = result;
+    return result != 0;
 }
 
 // FUNCTION: 0x004DACD0
-bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord) {
-  unsigned int length = file->GetTypeSizeFwd(typeWord);
-  if (data) {
-    unsigned char *p = (unsigned char *)data + offset;
-    for (unsigned int i = 0; i < length; ++i, ++p) {
-      if (*p != 0xff)
-        return false;
+bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
+{
+    unsigned int length = file->GetTypeSizeFwd(typeWord);
+    if (data)
+    {
+        unsigned char *p = (unsigned char *)data + offset;
+        for (unsigned int i = 0; i < length; ++i, ++p)
+        {
+            if (*p != 0xff)
+                return false;
+        }
     }
-  }
-  typedef Map<unsigned int, Block *> Children;
-  Children *owner = static_cast<Children *>(children);
-  if (owner) {
-    Children::Iterator i = owner->Begin();
-    for (; i.valid; static_cast<Children *>(children)->Next(i)) {
-      unsigned int key = static_cast<Children *>(children)->Key(i);
-      if (key >= offset && key < offset + length)
-        return false;
+    typedef Map<unsigned int, Block *> Children;
+    Children *owner = static_cast<Children *>(children);
+    if (owner)
+    {
+        Children::Iterator i = owner->Begin();
+        for (; i.valid; static_cast<Children *>(children)->Next(i))
+        {
+            unsigned int key = static_cast<Children *>(children)->Key(i);
+            if (key >= offset && key < offset + length)
+                return false;
+        }
     }
-  }
-  return true;
+    return true;
 }
 
 // FUNCTION: 0x004DC430
-void Gff4::Block::Clear() {
-  typedef Map<unsigned int, Block *> Children;
-  if (children) {
-    Children::Iterator i = static_cast<Children *>(children)->Begin();
-    if (i.valid) {
-      for (;;) {
-        bool cur = i.valid;
-        Block *child = static_cast<Children *>(children)->Value(i);
-        if (child) {
-          child->Clear();
-          delete child;
+void Gff4::Block::Clear()
+{
+    typedef Map<unsigned int, Block *> Children;
+    if (children)
+    {
+        Children::Iterator i = static_cast<Children *>(children)->Begin();
+        if (i.valid)
+        {
+            for (;;)
+            {
+                bool cur = i.valid;
+                Block *child = static_cast<Children *>(children)->Value(i);
+                if (child)
+                {
+                    child->Clear();
+                    delete child;
+                }
+                Children::Tree *t = &static_cast<Children *>(children)->entries;
+                if (!cur)
+                    break;
+                ++i.it;
+                if (i.it == t->end() || !i.valid)
+                    break;
+            }
         }
-        Children::Tree *t = &static_cast<Children *>(children)->entries;
-        if (!cur)
-          break;
-        ++i.it;
-        if (i.it == t->end() || !i.valid)
-          break;
-      }
+        delete static_cast<Children *>(children);
+        children = 0;
     }
-    delete static_cast<Children *>(children);
-    children = 0;
-  }
-  ::operator delete(buffer);
-  buffer = 0;
-  data = 0;
+    ::operator delete(buffer);
+    buffer = 0;
+    data = 0;
 }
 
 // FUNCTION: 0x004DC680
-bool Gff4::Block::RemoveChild(unsigned int offset) {
-  typedef Map<unsigned int, Block *> ChildMap;
-  if (this->children != 0) {
-    ChildMap::Tree::iterator it;
-    bool found = false;
+bool Gff4::Block::RemoveChild(unsigned int offset)
+{
+    typedef Map<unsigned int, Block *> ChildMap;
+    if (this->children != 0)
     {
-      ChildMap::Iterator result =
-          static_cast<ChildMap *>(this->children)->TryFind(offset);
-      if (result.valid) {
-        it = result.it;
-        found = true;
-      }
+        ChildMap::Tree::iterator it;
+        bool found = false;
+        {
+            ChildMap::Iterator result = static_cast<ChildMap *>(this->children)->TryFind(offset);
+            if (result.valid)
+            {
+                it = result.it;
+                found = true;
+            }
+        }
+        if (found)
+        {
+            Block *child = it->second;
+            if (child != 0)
+            {
+                child->Clear();
+                delete child;
+            }
+            static_cast<ChildMap *>(this->children)->entries.erase(it);
+        }
+        if (static_cast<ChildMap *>(this->children)->entries.size() == 0)
+        {
+            delete static_cast<ChildMap *>(this->children);
+            this->children = 0;
+        }
     }
-    if (found) {
-      Block *child = it->second;
-      if (child != 0) {
-        child->Clear();
-        delete child;
-      }
-      static_cast<ChildMap *>(this->children)->entries.erase(it);
-    }
-    if (static_cast<ChildMap *>(this->children)->entries.size() == 0) {
-      delete static_cast<ChildMap *>(this->children);
-      this->children = 0;
-    }
-  }
-  WriteUint32(offset, &DAT_00AF0F9C);
-  return true;
+    WriteUint32(offset, &DAT_00AF0F9C);
+    return true;
 }
 
 // FUNCTION: 0x004EF090
-CBWCBlowFish::Block::Block(unsigned int a, unsigned int b) {
-  this->a = a;
-  this->b = b;
+CBWCBlowFish::Block::Block(unsigned int a, unsigned int b)
+{
+    this->a = a;
+    this->b = b;
 }
 
 // FUNCTION: 0x005FE3E0
-void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source) {
-  *(__m128 *)((unsigned char *)this->data + offset) = *source;
+void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source)
+{
+    *(__m128 *)((unsigned char *)this->data + offset) = *source;
 }
 
 // FUNCTION: 0x005FEA20
-void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset,
-                                      TypeWord typeWord) {
-  if (offset + 0x10 <= this->size) {
-    CopyVector3(out, this, offset);
+void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 0x10 <= this->size)
+    {
+        CopyVector3(out, this, offset);
+        return out;
+    }
+    float *f = (float *)out;
+    f[0] = 0.0f;
+    f[1] = 0.0f;
+    f[2] = 0.0f;
     return out;
-  }
-  float *f = (float *)out;
-  f[0] = 0.0f;
-  f[1] = 0.0f;
-  f[2] = 0.0f;
-  return out;
 }
 
 // FUNCTION: 0x0062A040
-void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value) {
-  ((unsigned char *)data)[offset] = *value;
+void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
+{
+    ((unsigned char *)data)[offset] = *value;
 }
 
 // FUNCTION: 0x0062A060
-void *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset) {
-  const Block *block = static_cast<const Block *>(file);
-  const Block *child = 0;
-  if (block->FindChild(offset, &child)) {
-    return (char *)child->data + 4;
-  }
-  return 0;
+void *__cdecl Gff4::Block::GetBlockData(void *file, unsigned int offset)
+{
+    const Block *block = static_cast<const Block *>(file);
+    const Block *child = 0;
+    if (block->FindChild(offset, &child))
+    {
+        return (char *)child->data + 4;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0062A180
-void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord) {
-  if (offset + 4 <= this->size) {
-    return GetBlockData(this, offset);
-  }
-  return 0;
+void *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 4 <= this->size)
+    {
+        return GetBlockData(this, offset);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0062A1A0
-unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset) {
-  Gff4::Block *block = (Gff4::Block *)file;
-  return ((unsigned char *)block->data)[offset];
+unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
+{
+    Gff4::Block *block = (Gff4::Block *)file;
+    return ((unsigned char *)block->data)[offset];
 }
 
 // FUNCTION: 0x0062F700
-void *Gff4::Block::ReadTlkStringAt(void *out, unsigned int offset,
-                                   TypeWord typeWord) {
-  volatile unsigned int local = 0;
-  if (offset + 8 <= this->size) {
-    Data::StructAccessor::ReadFieldNameSet(out, this, offset);
+void *Gff4::Block::ReadTlkStringAt(void *out, unsigned int offset, TypeWord typeWord)
+{
+    volatile unsigned int local = 0;
+    if (offset + 8 <= this->size)
+    {
+        Data::StructAccessor::ReadFieldNameSet(out, this, offset);
+        return out;
+    }
+    static_cast<LocString *>(out)->LocString::LocString();
     return out;
-  }
-  static_cast<LocString *>(out)->LocString::LocString();
-  return out;
 }
 
-namespace Data {
+namespace Data
+{
 // FUNCTION: 0x0062F7F0
-float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset) {
-  Gff4::Block *block = static_cast<Gff4::Block *>(buffer);
-  return *reinterpret_cast<float *>(static_cast<char *>(block->data) + offset);
+float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset)
+{
+    Gff4::Block *block = static_cast<Gff4::Block *>(buffer);
+    return *reinterpret_cast<float *>(static_cast<char *>(block->data) + offset);
 }
 } // namespace Data
 
 // FUNCTION: 0x006303C0
-void Gff4::Block::SetLocalisedString(unsigned int fieldId,
-                                     void *localisedString) {
-  LocString *value = static_cast<LocString *>(localisedString);
-  unsigned int stringId = value->stringId;
-  WriteUint32(fieldId, &stringId);
-  bool isLiteral;
-  memcpy(&isLiteral, &value->isLiteral, sizeof(isLiteral));
-  if (isLiteral) {
-    const wchar_t *text = value->GetText()->c_str();
-    File *owner = file;
-    unsigned int count = wcslen(text) + 1;
-    Block *child =
-        owner->NewBlockFwd(TypeWord(0xe), count, const_cast<wchar_t *>(text));
-    SetChild(fieldId + 4, child);
-    return;
-  }
-  RemoveChild(fieldId + 4);
-  WriteUint32(fieldId + 4, &DAT_00B0577C);
+void Gff4::Block::SetLocalisedString(unsigned int fieldId, void *localisedString)
+{
+    LocString *value = static_cast<LocString *>(localisedString);
+    unsigned int stringId = value->stringId;
+    WriteUint32(fieldId, &stringId);
+    bool isLiteral;
+    memcpy(&isLiteral, &value->isLiteral, sizeof(isLiteral));
+    if (isLiteral)
+    {
+        const wchar_t *text = value->GetText()->c_str();
+        File *owner = file;
+        unsigned int count = wcslen(text) + 1;
+        Block *child = owner->NewBlockFwd(TypeWord(0xe), count, const_cast<wchar_t *>(text));
+        SetChild(fieldId + 4, child);
+        return;
+    }
+    RemoveChild(fieldId + 4);
+    WriteUint32(fieldId + 4, &DAT_00B0577C);
 }
 
 // FUNCTION: 0x00630AE0
-float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord) {
-  if (offset + 4 <= this->size) {
-    return Data::ReadFloatAtOffset(this, offset);
-  }
-  return 0.0f;
+float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 4 <= this->size)
+    {
+        return Data::ReadFloatAtOffset(this, offset);
+    }
+    return 0.0f;
 }
 
 // FUNCTION: 0x00642DF0
-void Gff4::Block::WriteUInt64(unsigned int offset, unsigned long long *value) {
-  *(unsigned long long *)((unsigned char *)this->data + offset) = *value;
+void Gff4::Block::WriteUInt64(unsigned int offset, unsigned long long *value)
+{
+    *(unsigned long long *)((unsigned char *)this->data + offset) = *value;
 }
 
 // FUNCTION: 0x00643400
-unsigned long long Gff4::Block::ReadUInt64(void *file, int offset) {
-  Gff4::Block *block = (Gff4::Block *)file;
-  return *(unsigned long long *)((unsigned char *)block->data + offset);
+unsigned long long Gff4::Block::ReadUInt64(void *file, int offset)
+{
+    Gff4::Block *block = (Gff4::Block *)file;
+    return *(unsigned long long *)((unsigned char *)block->data + offset);
 }
 
 // FUNCTION: 0x00643980
-unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset,
-                                                  TypeWord typeWord) {
-  if (offset + 8 <= this->size) {
-    return Gff4::Block::ReadUInt64(this, offset);
-  }
-  return 0;
+unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 8 <= this->size)
+    {
+        return Gff4::Block::ReadUInt64(this, offset);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00695470
-void Gff4::Block::WriteVector4At(unsigned int offset, float *q) {
-  float *p = (float *)((unsigned char *)this->data + offset);
-  p[0] = q[0];
-  p[1] = q[1];
-  p[2] = q[2];
-  p[3] = q[3];
+void Gff4::Block::WriteVector4At(unsigned int offset, float *q)
+{
+    float *p = (float *)((unsigned char *)this->data + offset);
+    p[0] = q[0];
+    p[1] = q[1];
+    p[2] = q[2];
+    p[3] = q[3];
 }
 
 // FUNCTION: 0x006954A0
-float *__cdecl Gff4::Block::ReadFloatVector4At(float *out, void *structPtr,
-                                               unsigned int offset) {
-  Gff4::CopyFloatVector4At(out, ((Gff4::Block *)structPtr)->data, offset);
-  return out;
+float *__cdecl Gff4::Block::ReadFloatVector4At(float *out, void *structPtr, unsigned int offset)
+{
+    Gff4::CopyFloatVector4At(out, ((Gff4::Block *)structPtr)->data, offset);
+    return out;
 }
 
 // FUNCTION: 0x006969D0
-void *__cdecl Gff4::Block::ReadQuaternion(void *out, void *file, int offset) {
-  ReadFloatVector4At((float *)out, file, offset);
-  return out;
+void *__cdecl Gff4::Block::ReadQuaternion(void *out, void *file, int offset)
+{
+    ReadFloatVector4At((float *)out, file, offset);
+    return out;
 }
 
 // FUNCTION: 0x00697AA0
-void *Gff4::Block::ReadQuaternionChecked(void *out, unsigned int offset,
-                                         TypeWord typeWord) {
-  if (offset + 0x10 <= this->size) {
-    ReadQuaternion(out, this, offset);
+void *Gff4::Block::ReadQuaternionChecked(void *out, unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 0x10 <= this->size)
+    {
+        ReadQuaternion(out, this, offset);
+        return out;
+    }
+    float *f = (float *)out;
+    f[0] = 0.0f;
+    f[1] = 0.0f;
+    f[2] = 0.0f;
+    f[3] = 1.0f;
     return out;
-  }
-  float *f = (float *)out;
-  f[0] = 0.0f;
-  f[1] = 0.0f;
-  f[2] = 0.0f;
-  f[3] = 1.0f;
-  return out;
 }
 
 // FUNCTION: 0x006A4D50
-unsigned short Gff4::Block::ReadUInt16(void *file, int offset) {
-  Gff4::Block *block = (Gff4::Block *)file;
-  return *(unsigned short *)((unsigned char *)block->data + offset);
+unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
+{
+    Gff4::Block *block = (Gff4::Block *)file;
+    return *(unsigned short *)((unsigned char *)block->data + offset);
 }
 
 // FUNCTION: 0x006EACE0
-void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value) {
-  *(unsigned short *)((unsigned char *)this->data + offset) = *value;
+void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
+{
+    *(unsigned short *)((unsigned char *)this->data + offset) = *value;
 }
 
 // FUNCTION: 0x006EB700
-unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset,
-                                              TypeWord typeWord) {
-  if (offset + 2 <= this->size) {
-    return ReadUInt16(this, offset);
-  }
-  return 0;
+unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 2 <= this->size)
+    {
+        return ReadUInt16(this, offset);
+    }
+    return 0;
 }

@@ -4,12 +4,15 @@
 // Element of the array at GASEnvironment+0xB4: 12 bytes, trivial destructor,
 // its default constructor clears only the third word (garray resize
 // 0x00934B50).
-struct GASUnknown_00934B50 {
-  int unk0;
-  int unk4;
-  int unk8;
+struct GASUnknown_00934B50
+{
+    int unk0;
+    int unk4;
+    int unk8;
 
-  GASUnknown_00934B50() : unk8(0) {}
+    GASUnknown_00934B50() : unk8(0)
+    {
+    }
 };
 
 #endif

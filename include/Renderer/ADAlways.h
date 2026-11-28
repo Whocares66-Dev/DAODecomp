@@ -10,14 +10,26 @@
 // 0x004137B0 (all folded stubs).
 #include "Renderer/IAffinityDirective.h"
 
-namespace Renderer {
-class ADAlways : public IAffinityDirective {
-public:
-  virtual bool Matches(void *node) { return true; } // slot 1
-  virtual void vf08() {} // slot 2: the exe's body returns true (ReturnTrue
-                         // 0x004137C0); the base declares void
-  virtual void Merge(void *other) {}  // slot 3
-  virtual int GetKind() { return 0; } // slot 4
+namespace Renderer
+{
+class ADAlways : public IAffinityDirective
+{
+  public:
+    virtual bool Matches(void *node)
+    {
+        return true;
+    } // slot 1
+    virtual void vf08()
+    {
+    } // slot 2: the exe's body returns true (ReturnTrue
+      // 0x004137C0); the base declares void
+    virtual void Merge(void *other)
+    {
+    } // slot 3
+    virtual int GetKind()
+    {
+        return 0;
+    } // slot 4
 };
 } // namespace Renderer
 typedef char Renderer__ADAlways_size[sizeof(Renderer::ADAlways) == 4 ? 1 : -1];

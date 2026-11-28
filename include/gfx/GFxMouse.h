@@ -13,71 +13,76 @@ class GASAsBroadcasterCtorFunction;
 class GASArrayObject;
 class GASEnvironment;
 
-class GASMouse : public GASObject {
-protected:
-  void commonInit(GASEnvironment *penv);
+class GASMouse : public GASObject
+{
+  protected:
+    void commonInit(GASEnvironment *penv);
 
-public:
-  GASMouse(GASStringContext *scArg = 0) : GASObject() { GUNUSED(scArg); }
-  GASMouse(GASEnvironment *penv);
+  public:
+    GASMouse(GASStringContext *scArg = 0) : GASObject()
+    {
+        GUNUSED(scArg);
+    }
+    GASMouse(GASEnvironment *penv);
 };
 
-class GASMouseProto : public GASPrototype<GASMouse> {
-public:
-  GASMouseProto(GASStringContext *psc, GASObject *pprototype,
-                const GASFunctionRef &constructor);
+class GASMouseProto : public GASPrototype<GASMouse>
+{
+  public:
+    GASMouseProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor);
 
-  static void GlobalCtor(const GASFnCall &fn);
+    static void GlobalCtor(const GASFnCall &fn);
 };
 
-class GASMouseCtorFunction : public GASCFunctionObject,
-                             public GFxASMouseListener {
-  void CleanupListeners();
-  void NotifyListeners(GASEnvironment *penv, UInt mouseIndex,
-                       GASBuiltinType eventName,
-                       const GASString *ptargetName = 0, UInt button = 0,
-                       int delta = 0) const; // 0x009C0300
-protected:
-  enum { Mouse_LEFT = 1, Mouse_RIGHT = 2, Mouse_MIDDLE = 3 };
+class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListener
+{
+    void CleanupListeners();
+    void NotifyListeners(GASEnvironment *penv, UInt mouseIndex, GASBuiltinType eventName,
+                         const GASString *ptargetName = 0, UInt button = 0,
+                         int delta = 0) const; // 0x009C0300
+  protected:
+    enum
+    {
+        Mouse_LEFT = 1,
+        Mouse_RIGHT = 2,
+        Mouse_MIDDLE = 3
+    };
 
-  GTL::garray<GWeakPtr<GRefCountBaseImpl> > ListenerWeakRefs;
-  GTL::garray<GASObjectInterface *> Listeners;
-  GASFunctionRef SetCursorTypeFunc;
-  bool MouseExtensions;
+    GTL::garray<GWeakPtr<GRefCountBaseImpl> > ListenerWeakRefs;
+    GTL::garray<GASObjectInterface *> Listeners;
+    GASFunctionRef SetCursorTypeFunc;
+    bool MouseExtensions;
 
-  virtual void OnMouseMove(GASEnvironment *penv) const;
-  virtual void OnMouseDown(GASEnvironment *penv, UInt button,
-                           GFxASCharacter *ptarget) const;
-  virtual void OnMouseUp(GASEnvironment *penv, UInt button,
-                         GFxASCharacter *ptarget) const;
-  virtual void OnMouseWheel(GASEnvironment *penv, int sdelta,
-                            GFxASCharacter *ptarget) const;
-  virtual bool IsEmpty() const { return Listeners.size() == 0; }
+    virtual void OnMouseMove(GASEnvironment *penv) const;
+    virtual void OnMouseDown(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const;
+    virtual void OnMouseUp(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const;
+    virtual void OnMouseWheel(GASEnvironment *penv, int sdelta, GFxASCharacter *ptarget) const;
+    virtual bool IsEmpty() const
+    {
+        return Listeners.size() == 0;
+    }
 
-  static const GASNameFunction StaticFunctionTable[];
+    static const GASNameFunction StaticFunctionTable[];
 
-  static void AddListener(const GASFnCall &fn);
-  static void RemoveListener(const GASFnCall &fn);
-  static void Hide(const GASFnCall &fn);
-  static void Show(const GASFnCall &fn);
+    static void AddListener(const GASFnCall &fn);
+    static void RemoveListener(const GASFnCall &fn);
+    static void Hide(const GASFnCall &fn);
+    static void Show(const GASFnCall &fn);
 
-  static void SetCursorType(const GASFnCall &fn);
+    static void SetCursorType(const GASFnCall &fn);
 
-  static void GetTopMostEntity(const GASFnCall &fn);
+    static void GetTopMostEntity(const GASFnCall &fn);
 
-public:
-  GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *proot);
+  public:
+    GASMouseCtorFunction(GASStringContext *psc, GFxMovieRoot *proot);
 
-  virtual bool GetMember(GASEnvironment *penv, const GASString &name,
-                         GASValue *val);
-  virtual bool SetMember(GASEnvironment *penv, const GASString &name,
-                         const GASValue &val,
-                         const GASPropFlags &flags = GASPropFlags());
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
+    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                           const GASPropFlags &flags = GASPropFlags());
 
-  // 0x009BF6E0, cdecl with three arguments: the mouse index goes to the cursor
-  // event's MouseIndex.
-  static bool SetCursorType(GFxMovieRoot *proot, UInt mouseIndex,
-                            UInt cursorType);
+    // 0x009BF6E0, cdecl with three arguments: the mouse index goes to the cursor
+    // event's MouseIndex.
+    static bool SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, UInt cursorType);
 };
 
 #endif

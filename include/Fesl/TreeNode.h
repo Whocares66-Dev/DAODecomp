@@ -1,11 +1,12 @@
 #pragma once
 
 // Links and color for the null-leaf red-black tree used by FESL.
-struct FeslTreeNode {
-  FeslTreeNode *left;
-  FeslTreeNode *right;
-  FeslTreeNode *parent;
-  unsigned char color;
+struct FeslTreeNode
+{
+    FeslTreeNode *left;
+    FeslTreeNode *right;
+    FeslTreeNode *parent;
+    unsigned char color;
 };
 
 FeslTreeNode *FUN_004210E0(FeslTreeNode *node); // 0x004210E0

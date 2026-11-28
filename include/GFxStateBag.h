@@ -11,13 +11,13 @@
 class GFxState;
 class GFxRenderConfig;
 
-class GFxStateBag {
-public:
-  virtual void vf00(); // slot 0
-  virtual void vf04(); // slot 1
-  virtual void vf08(); // slot 2
-  virtual GFxState *
-  GetState(int type); // slot 3, called by GetRenderConfig with type 1
+class GFxStateBag
+{
+  public:
+    virtual void vf00();                  // slot 0
+    virtual void vf04();                  // slot 1
+    virtual void vf08();                  // slot 2
+    virtual GFxState *GetState(int type); // slot 3, called by GetRenderConfig with type 1
 
-  GFxRenderConfig **GetRenderConfig(GFxRenderConfig **out); // 0x00510EE0
+    GFxRenderConfig **GetRenderConfig(GFxRenderConfig **out); // 0x00510EE0
 };

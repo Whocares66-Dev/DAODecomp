@@ -7,7 +7,8 @@
 
 struct tm;
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 void __cdecl Base64Encode(unsigned int length, const unsigned char *input,
                           char *output); // 0x00445D20

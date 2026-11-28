@@ -6,15 +6,18 @@
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECString.h"
 
-namespace ECBase {
-template <>
-class ECHashParams<ECString> : public stdext::hash_compare<ECString> {
-public:
-  size_t operator()(const ECString &key) const {
-    return Crc32Wide(const_cast<wchar_t *>(key.c_str()), key.length());
-  }
-  bool operator()(const ECString &left, const ECString &right) const {
-    return left < right;
-  }
+namespace ECBase
+{
+template <> class ECHashParams<ECString> : public stdext::hash_compare<ECString>
+{
+  public:
+    size_t operator()(const ECString &key) const
+    {
+        return Crc32Wide(const_cast<wchar_t *>(key.c_str()), key.length());
+    }
+    bool operator()(const ECString &left, const ECString &right) const
+    {
+        return left < right;
+    }
 };
 } // namespace ECBase

@@ -8,110 +8,124 @@ extern "C" void _ReadWriteBarrier();
 #include <new>
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FrameBufferInstruction.h"
-#define FBICopyBackbufferToTarget(target)                                      \
-  FBICopyBackbufferToTarget(target) throw()
+#define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
 #include "Renderer/FBICopyBackbufferToTarget.h"
 #undef FBICopyBackbufferToTarget
 #define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
 #include "Renderer/FBICopyTargetToTarget.h"
 #undef FBICopyTargetToTarget
 #include "Renderer/FBBackbufferResource.h"
-namespace Graphics {
-class Driver {
-public:
-  virtual void slot0();
-  virtual void slot1();
-  virtual void slot2();
-  virtual void slot3();
-  virtual void slot4();
-  virtual void slot5();
-  virtual void GetDisplaySettings(void *);
+namespace Graphics
+{
+class Driver
+{
+  public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void GetDisplaySettings(void *);
 };
 Driver *__cdecl GetCurrentDriver();
 } // namespace Graphics
 class RenderTargetObj;
-namespace Renderer {}
-namespace Renderer {
+namespace Renderer
+{
+}
+namespace Renderer
+{
 void *__cdecl GetPreallocatedResource(int);
-__forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r) {
-  switch (r->kind) {
-  case 0:
-    return r;
-  case 1: {
-    register int index = ((FBBackbufferResource *)r)->sizeClass;
-    return (FrameBufferResource *)GetPreallocatedResource(index);
-  }
-  default:
-    return 0;
-  }
+__forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
+{
+    switch (r->kind)
+    {
+    case 0:
+        return r;
+    case 1: {
+        register int index = ((FBBackbufferResource *)r)->sizeClass;
+        return (FrameBufferResource *)GetPreallocatedResource(index);
+    }
+    default:
+        return 0;
+    }
 }
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 } // namespace Renderer
 // FUNCTION: 0x00460A40
-bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter,
-                                   FrameBufferEffect *effect) {
-  FrameBufferFilter *f = (FrameBufferFilter *)filter;
-  FrameBufferEffect *e = (FrameBufferEffect *)effect;
-  ECBase::ECString source(wcstok(0, L" \t"));
-  int mode = 5;
-  wchar_t *token = wcstok(0, L" \t");
-  while (_wcsicmp(token, L"to") == 0) {
-    token = wcstok(0, L" \t");
-    if (!token)
-      return false;
-  }
-  ECBase::ECString dest(token);
-  int state = 0;
-  token = wcstok(0, L" \t");
-  while (token && state != 2) {
-    switch (state) {
-    case 0:
-      state = _wcsicmp(token, L"filter") ? 2 : 1;
-      break;
-    case 1:
-      if (!_wcsicmp(token, L"point"))
-        mode = 6;
-      else if (!_wcsicmp(token, L"linear"))
-        mode = 7;
-      state = 2;
-      break;
+bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
+{
+    FrameBufferFilter *f = (FrameBufferFilter *)filter;
+    FrameBufferEffect *e = (FrameBufferEffect *)effect;
+    ECBase::ECString source(wcstok(0, L" \t"));
+    int mode = 5;
+    wchar_t *token = wcstok(0, L" \t");
+    while (_wcsicmp(token, L"to") == 0)
+    {
+        token = wcstok(0, L" \t");
+        if (!token)
+            return false;
     }
+    ECBase::ECString dest(token);
+    int state = 0;
     token = wcstok(0, L" \t");
-  }
-  register FrameBufferInstruction *instruction;
-  if (source.EqualsNoCase(L"backbuffer")) {
-    FrameBufferResource *dst = e->FindResource(&dest);
-    if (!dst)
-      return false;
-    if (dst->kind != 0 && dst->kind != 1)
-      return false;
-    ResolveTarget(dst);
-    int out[3];
-    Graphics::GetCurrentDriver()->GetDisplaySettings(out);
-    FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(dst);
-    instruction = reinterpret_cast<FrameBufferInstruction *>(created);
-  } else {
-    FrameBufferResource *src = e->FindResource(&source);
-    if (!src)
-      return false;
-    FrameBufferResource *dst = e->FindResource(&dest);
-    if (!dst)
-      return false;
-    int srcKind = src->kind;
-    int dstKind = dst->kind;
-    if (srcKind != 0 || dstKind != 0)
-      return false;
-    FBICopyTargetToTarget *created = new FBICopyTargetToTarget(
-        (RenderTargetObj *)src, (RenderTargetObj *)dst, mode);
-    instruction = reinterpret_cast<FrameBufferInstruction *>(created);
-  }
-  _ReadWriteBarrier();
-  if (instruction) {
-    if (instruction->enabled) {
-      f->AddInstruction(instruction);
-      return true;
+    while (token && state != 2)
+    {
+        switch (state)
+        {
+        case 0:
+            state = _wcsicmp(token, L"filter") ? 2 : 1;
+            break;
+        case 1:
+            if (!_wcsicmp(token, L"point"))
+                mode = 6;
+            else if (!_wcsicmp(token, L"linear"))
+                mode = 7;
+            state = 2;
+            break;
+        }
+        token = wcstok(0, L" \t");
     }
-    delete instruction;
-  }
-  return false;
+    register FrameBufferInstruction *instruction;
+    if (source.EqualsNoCase(L"backbuffer"))
+    {
+        FrameBufferResource *dst = e->FindResource(&dest);
+        if (!dst)
+            return false;
+        if (dst->kind != 0 && dst->kind != 1)
+            return false;
+        ResolveTarget(dst);
+        int out[3];
+        Graphics::GetCurrentDriver()->GetDisplaySettings(out);
+        FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(dst);
+        instruction = reinterpret_cast<FrameBufferInstruction *>(created);
+    }
+    else
+    {
+        FrameBufferResource *src = e->FindResource(&source);
+        if (!src)
+            return false;
+        FrameBufferResource *dst = e->FindResource(&dest);
+        if (!dst)
+            return false;
+        int srcKind = src->kind;
+        int dstKind = dst->kind;
+        if (srcKind != 0 || dstKind != 0)
+            return false;
+        FBICopyTargetToTarget *created =
+            new FBICopyTargetToTarget((RenderTargetObj *)src, (RenderTargetObj *)dst, mode);
+        instruction = reinterpret_cast<FrameBufferInstruction *>(created);
+    }
+    _ReadWriteBarrier();
+    if (instruction)
+    {
+        if (instruction->enabled)
+        {
+            f->AddInstruction(instruction);
+            return true;
+        }
+        delete instruction;
+    }
+    return false;
 }

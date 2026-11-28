@@ -12,61 +12,69 @@
 #include "ECBase/ECString.h"
 #include "PRCDownloadingContent.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
-#include "Math/VectorUA4f.h"
 
 // From src/Conversation/0x007D38B0_EC_Cutscene_VectorBackOrDefault.cpp
 void __cdecl _invalid_parameter_noinfo();
 
-namespace Multithreading {
+namespace Multithreading
+{
 class Thread;
 }
 
-namespace ECBase {
+namespace ECBase
+{
 template <class T> class ECDynArray;
 
 // Checked iterator in the shape of the sibling 0x00814460 / 0x008143F0
 // (_SECURE_SCL style)
-template <class T> struct CheckedDynIter {
-  const ECDynArray<T> *_Mycont;
-  T *_Myptr;
+template <class T> struct CheckedDynIter
+{
+    const ECDynArray<T> *_Mycont;
+    T *_Myptr;
 
-  __forceinline CheckedDynIter(T *p, const ECDynArray<T> *c) {
-    if (!(c != 0 && (T *)c->first <= p && p <= (T *)c->last)) {
-      _invalid_parameter_noinfo();
+    __forceinline CheckedDynIter(T *p, const ECDynArray<T> *c)
+    {
+        if (!(c != 0 && (T *)c->first <= p && p <= (T *)c->last))
+        {
+            _invalid_parameter_noinfo();
+        }
+        _Mycont = c;
+        _Myptr = p;
     }
-    _Mycont = c;
-    _Myptr = p;
-  }
 
-  __forceinline CheckedDynIter operator-(int off) const {
-    CheckedDynIter tmp = *this;
-    if (!(tmp._Mycont != 0)) {
-      _invalid_parameter_noinfo();
+    __forceinline CheckedDynIter operator-(int off) const
+    {
+        CheckedDynIter tmp = *this;
+        if (!(tmp._Mycont != 0))
+        {
+            _invalid_parameter_noinfo();
+        }
+        if (!(tmp._Myptr - off <= (T *)tmp._Mycont->last && tmp._Myptr - off >= (T *)tmp._Mycont->first))
+        {
+            _invalid_parameter_noinfo();
+        }
+        tmp._Myptr -= off;
+        return tmp;
     }
-    if (!(tmp._Myptr - off <= (T *)tmp._Mycont->last &&
-          tmp._Myptr - off >= (T *)tmp._Mycont->first)) {
-      _invalid_parameter_noinfo();
-    }
-    tmp._Myptr -= off;
-    return tmp;
-  }
 
-  T &operator*() const {
-    if (!(_Mycont != 0)) {
-      _invalid_parameter_noinfo();
+    T &operator*() const
+    {
+        if (!(_Mycont != 0))
+        {
+            _invalid_parameter_noinfo();
+        }
+        if (!(_Myptr < (T *)_Mycont->last))
+        {
+            _invalid_parameter_noinfo();
+        }
+        return *_Myptr;
     }
-    if (!(_Myptr < (T *)_Mycont->last)) {
-      _invalid_parameter_noinfo();
-    }
-    return *_Myptr;
-  }
 };
 
 } // namespace ECBase
 
 // FUNCTION: 0x007D38B0 ECBase::ECDynArray<Multithreading::Thread*>::Back
-template Multithreading::Thread *&
-ECBase::ECDynArray<Multithreading::Thread *>::Back();
+template Multithreading::Thread *&ECBase::ECDynArray<Multithreading::Thread *>::Back();
 
 // From src/Conversation/0x007EEF00_Conversation_VectorAtOrEmpty.cpp
 // FUNCTION: 0x007EEF00 ECBase::ECDynArray<Conversation::Participant>::At
@@ -75,8 +83,9 @@ template void *ECBase::ECDynArray<Conversation::Participant>::At(unsigned int);
 // From src/Core/0x00474F20_ECBase_ECDynArray_GetCount.cpp
 // ECDynArray<unsigned char>::GetCount: VC8's size() out of line, one COMDAT per
 // element type (as <AddInItem> 0x00479930).
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount() {
-  return this->size();
+template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
+{
+    return this->size();
 }
 
 // FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount
@@ -84,22 +93,26 @@ template unsigned int ECBase::ECDynArray<unsigned char>::GetCount();
 
 // From src/Core/0x004780F0_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
-namespace ECBase {
+namespace ECBase
+{
 template <class T> T ECDynArray<T>::s_default;
 }
 // FUNCTION: 0x004780F0
-template <> void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int index) {
-  if (index < size())
-    return &(*this)[index];
-  return &s_default;
+template <> void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int index)
+{
+    if (index < size())
+        return &(*this)[index];
+    return &s_default;
 }
 
 // From src/Core/0x00478140_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-struct AddInItem {
-  int pad[0x74];
+namespace ECBase
+{
+struct AddInItem
+{
+    int pad[0x74];
 };
 
 } // namespace ECBase
@@ -110,9 +123,11 @@ template void *ECBase::ECDynArray<ECBase::AddInItem>::At(unsigned int n);
 // From src/Core/0x00478240_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-struct Achievement {
-  int pad[73];
+namespace ECBase
+{
+struct Achievement
+{
+    int pad[73];
 };
 
 } // namespace ECBase
@@ -136,35 +151,39 @@ template void *ECBase::ECDynArray<AddInRecord>::At(unsigned int);
 extern LockerUploadRequest g_defaultLockerUploadRequest;
 
 // FUNCTION: 0x00491DA0
-template <> void *ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int n) {
-  if (n < this->size())
-    return &std::vector<LockerUploadRequest>::operator[](n);
-  return &g_defaultLockerUploadRequest;
+template <> void *ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int n)
+{
+    if (n < this->size())
+        return &std::vector<LockerUploadRequest>::operator[](n);
+    return &g_defaultLockerUploadRequest;
 }
 
 // From src/Core/0x00491DE0_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-struct LockerDownloadRequest {
-  int pad[18];
+namespace ECBase
+{
+struct LockerDownloadRequest
+{
+    int pad[18];
 };
 
 } // namespace ECBase
 
 // FUNCTION: 0x00491DE0 ECBase::ECDynArray<ECBase::LockerDownloadRequest>::At
-template void *
-ECBase::ECDynArray<ECBase::LockerDownloadRequest>::At(unsigned int n);
+template void *ECBase::ECDynArray<ECBase::LockerDownloadRequest>::At(unsigned int n);
 
 // From src/Core/0x00492AC0_ECBase_ECDynArray_RemoveAt.cpp
 // ECDynArray<LockerUploadRequest>::RemoveAt (the library's OnlineRec68: the
 // 0x68-byte upload request, LockerManager +0x2904): erases the element at index
 // when the index is in range (the start tested first).
 
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index) {
-  if (this->_Myfirst != 0 && index < this->size()) {
-    this->erase(this->begin() + index, this->begin() + index + 1);
-  }
+template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
+{
+    if (this->_Myfirst != 0 && index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
 }
 
 // FUNCTION: 0x00492AC0 ECBase::ECDynArray<LockerUploadRequest>::RemoveAt
@@ -178,10 +197,12 @@ template void *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // From src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp
 // FUNCTION: 0x0049BC70
-template <> void ECBase::ECDynArray<OfferTag>::RemoveAt(unsigned int index) {
-  if (index < size()) {
-    erase(begin() + index, begin() + index + 1);
-  }
+template <> void ECBase::ECDynArray<OfferTag>::RemoveAt(unsigned int index)
+{
+    if (index < size())
+    {
+        erase(begin() + index, begin() + index + 1);
+    }
 }
 
 // From src/Core/0x0049C7E0_ECBase_ECDynArray_operator.cpp
@@ -189,30 +210,33 @@ template <> void ECBase::ECDynArray<OfferTag>::RemoveAt(unsigned int index) {
 // here.
 
 // FUNCTION: 0x0049C7E0 ECBase::ECDynArray<PrereqItem>::operator=
-template ECBase::ECDynArray<PrereqItem> &
-ECBase::ECDynArray<PrereqItem>::operator=(
+template ECBase::ECDynArray<PrereqItem> &ECBase::ECDynArray<PrereqItem>::operator=(
     const ECBase::ECDynArray<PrereqItem> &);
 
 // From src/Core/0x0049C800_ECBase_ECDynArray_operator.cpp
 // ECDynArray<PRCItem>::operator=, the header's template body instantiated here.
 
 // FUNCTION: 0x0049C800 ECBase::ECDynArray<PRCItem>::operator=
-template ECBase::ECDynArray<PRCItem> &
-ECBase::ECDynArray<PRCItem>::operator=(const ECBase::ECDynArray<PRCItem> &);
+template ECBase::ECDynArray<PRCItem> &ECBase::ECDynArray<PRCItem>::operator=(const ECBase::ECDynArray<PRCItem> &);
 
 // From src/Core/0x0049DA50_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x0049DA50
-template <> void ECBase::ECDynArray<Offer>::Clear(bool release) {
-  std::vector<Offer> &v = *(std::vector<Offer> *)this;
-  if (release) {
-    v.erase(v.begin(), v.end());
-    std::vector<Offer> tmp;
-    tmp.swap(v);
-  } else {
-    if (!v.empty()) {
-      v.resize(0);
+template <> void ECBase::ECDynArray<Offer>::Clear(bool release)
+{
+    std::vector<Offer> &v = *(std::vector<Offer> *)this;
+    if (release)
+    {
+        v.erase(v.begin(), v.end());
+        std::vector<Offer> tmp;
+        tmp.swap(v);
     }
-  }
+    else
+    {
+        if (!v.empty())
+        {
+            v.resize(0);
+        }
+    }
 }
 
 // From src/Core/0x004A29E0_ECBase_ECDynArray_Clear.cpp
@@ -223,7 +247,8 @@ template <> void ECBase::ECDynArray<Offer>::Clear(bool release) {
 template void ECBase::ECDynArray<AddInItem>::Clear(bool);
 
 // From src/Core/0x004A56F0_ECBase_ECDynArray_At.cpp
-namespace DADM {
+namespace DADM
+{
 struct ContentEntry;
 }
 
@@ -233,47 +258,54 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 template void *ECBase::ECDynArray<DADM::ContentEntry *>::At(unsigned int n);
 
 // From src/Core/0x004A5720_ECBase_ECDynArray_At.cpp
-namespace DADM {
+namespace DADM
+{
 class MessageEntry;
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
+namespace ECBase
+{
 
-template <> class ECDynArray<DADM::MessageEntry *> {
-public:
-  virtual void unk0();
-  virtual void unk1();
-  virtual void unk2();
-  virtual void unk3();
-  virtual void unk4();
-  virtual void unk5();
-  virtual void unk6();
-  virtual void unk7();
-  virtual void unk8();
-  virtual void unk9();
-  unsigned int size() const {
-    return first == 0 ? 0 : (unsigned int)(last - first);
-  }
-  DADM::MessageEntry *&operator[](unsigned int n) {
-    if (!(n < size()))
-      _invalid_parameter_noinfo();
-    return *(first + n);
-  }
-  void *At(unsigned int index);
-  DADM::MessageEntry **first;
-  DADM::MessageEntry **last;
-  static void *s_default;
+template <> class ECDynArray<DADM::MessageEntry *>
+{
+  public:
+    virtual void unk0();
+    virtual void unk1();
+    virtual void unk2();
+    virtual void unk3();
+    virtual void unk4();
+    virtual void unk5();
+    virtual void unk6();
+    virtual void unk7();
+    virtual void unk8();
+    virtual void unk9();
+    unsigned int size() const
+    {
+        return first == 0 ? 0 : (unsigned int)(last - first);
+    }
+    DADM::MessageEntry *&operator[](unsigned int n)
+    {
+        if (!(n < size()))
+            _invalid_parameter_noinfo();
+        return *(first + n);
+    }
+    void *At(unsigned int index);
+    DADM::MessageEntry **first;
+    DADM::MessageEntry **last;
+    static void *s_default;
 };
 } // namespace ECBase
 
 // FUNCTION: 0x004A5720
-void *ECBase::ECDynArray<DADM::MessageEntry *>::At(unsigned int index) {
-  if (index < size()) {
-    return &(*this)[index];
-  }
-  return &s_default;
+void *ECBase::ECDynArray<DADM::MessageEntry *>::At(unsigned int index)
+{
+    if (index < size())
+    {
+        return &(*this)[index];
+    }
+    return &s_default;
 }
 
 // From src/Core/0x004A62E0_ECBase_ECDynArray_RemoveAt.cpp
@@ -282,11 +314,12 @@ void *ECBase::ECDynArray<DADM::MessageEntry *>::At(unsigned int index) {
 // <AddInItem> copy 0x004A25B0).
 
 // FUNCTION: 0x004A62E0 ECBase::ECDynArray<unsigned int>::RemoveAt
-template <>
-void ECBase::ECDynArray<unsigned int>::RemoveAt(unsigned int index) {
-  if (index < this->size()) {
-    this->erase(this->begin() + index, this->begin() + index + 1);
-  }
+template <> void ECBase::ECDynArray<unsigned int>::RemoveAt(unsigned int index)
+{
+    if (index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
 }
 
 // From src/Core/0x004A68B0_ECBase_ECDynArray_Clear.cpp
@@ -314,16 +347,14 @@ template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int n);
 // ECBase/ECDynArray.h.
 
 // FUNCTION: 0x004ABFB0 ECBase::ECDynArray<ECBase::ECString>::operator==
-template bool ECBase::ECDynArray<ECBase::ECString>::operator==(
-    const ECBase::ECDynArray<ECBase::ECString> &);
+template bool ECBase::ECDynArray<ECBase::ECString>::operator==(const ECBase::ECDynArray<ECBase::ECString> &);
 
 // From src/Core/0x004ABFD0_ECBase_ECDynArray_operator.cpp
 // ECDynArray<ECBase::ECString>::operator!=: not operator== (0x004ABFB0, out of
 // line); the template is in ECBase/ECDynArray.h.
 
 // FUNCTION: 0x004ABFD0 ECBase::ECDynArray<ECBase::ECString>::operator!=
-template bool ECBase::ECDynArray<ECBase::ECString>::operator!=(
-    const ECBase::ECDynArray<ECBase::ECString> &);
+template bool ECBase::ECDynArray<ECBase::ECString>::operator!=(const ECBase::ECDynArray<ECBase::ECString> &);
 
 // From
 // src/Core/0x004AC430_ECBase_ECDynArray_ECDynArray_constECBase_ECDynArray.cpp
@@ -331,22 +362,20 @@ template bool ECBase::ECDynArray<ECBase::ECString>::operator!=(
 // instantiated here.
 
 // FUNCTION: 0x004AC430 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
-template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(
-    const ECBase::ECDynArray<ECBase::ECString> &);
+template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArray<ECBase::ECString> &);
 
 // From src/Core/0x004AC490_ECBase_ECDynArray_operator.cpp
-namespace std {
-template <>
-vector<ECBase::ECString> &
-vector<ECBase::ECString>::operator=(const vector<ECBase::ECString> &);
+namespace std
+{
+template <> vector<ECBase::ECString> &vector<ECBase::ECString>::operator=(const vector<ECBase::ECString> &);
 }
 
 // FUNCTION: 0x004AC490
 template <>
-ECBase::ECDynArray<ECBase::ECString> &
-ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &other) {
-  std::vector<ECString>::operator=(other);
-  return *this;
+ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &other)
+{
+    std::vector<ECString>::operator=(other);
+    return *this;
 }
 
 // From src/Core/0x004AC7F0_ECBase_ECDynArray_DeleteAll.cpp
@@ -356,26 +385,29 @@ ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &other) {
 // every element, then frees the storage or empties it.
 
 // FUNCTION: 0x004AC7F0 ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll
-template <>
-void ECBase::ECDynArray<PRCDownloadingContent *>::DeleteAll(bool freeStorage) {
-  unsigned int count = this->size();
-  for (unsigned int i = 0; i < count; ++i) {
-    delete ElementAt(i);
-  }
-  if (freeStorage) {
-    this->clear();
-    std::vector<PRCDownloadingContent *>().swap(*this);
-  } else {
-    this->resize(0, 0);
-  }
+template <> void ECBase::ECDynArray<PRCDownloadingContent *>::DeleteAll(bool freeStorage)
+{
+    unsigned int count = this->size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        delete ElementAt(i);
+    }
+    if (freeStorage)
+    {
+        this->clear();
+        std::vector<PRCDownloadingContent *>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
+    }
 }
 
 // From src/Core/0x004ACAC0_ECBase_ECDynArray_Reset.cpp
 // FUNCTION: 0x004ACAC0
-template <>
-void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int first, void *vec) {
-  *(ECBase::ECDynArray<ECBase::ECString> *)vec =
-      ECBase::ECDynArray<ECBase::ECString>(0);
+template <> void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int first, void *vec)
+{
+    *(ECBase::ECDynArray<ECBase::ECString> *)vec = ECBase::ECDynArray<ECBase::ECString>(0);
 }
 
 // From src/Core/0x004ACB30_ECBase_ECDynArray_Reset.cpp
@@ -384,16 +416,16 @@ void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int first, void *vec) {
 // second, as the <ECBase::ECString> copy 0x004ACAC0.
 
 // FUNCTION: 0x004ACB30 ECBase::ECDynArray<unsigned int>::Reset
-template <>
-void __cdecl ECBase::ECDynArray<unsigned int>::Reset(int first, void *vec) {
-  *(ECBase::ECDynArray<unsigned int> *)vec =
-      ECBase::ECDynArray<unsigned int>(0);
+template <> void __cdecl ECBase::ECDynArray<unsigned int>::Reset(int first, void *vec)
+{
+    *(ECBase::ECDynArray<unsigned int> *)vec = ECBase::ECDynArray<unsigned int>(0);
 }
 
 // From src/Core/0x004E9640_Core_VectorRemoveValue.cpp
 // FUNCTION: 0x004E9640
-template <class T> void ECBase::ECDynArray<T>::RemoveValue(const T &value) {
-  this->erase(std::remove(this->begin(), this->end(), value), this->end());
+template <class T> void ECBase::ECDynArray<T>::RemoveValue(const T &value)
+{
+    this->erase(std::remove(this->begin(), this->end(), value), this->end());
 }
 
 template void ECBase::ECDynArray<void *>::RemoveValue(void *const &);
@@ -401,7 +433,9 @@ template void ECBase::ECDynArray<void *>::RemoveValue(void *const &);
 // From src/Core/0x004F28A0_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace Math {}
+namespace Math
+{
+}
 
 // FUNCTION: 0x004F28A0 ECBase::ECDynArray<Math::VectorUA4f>::At
 template void *ECBase::ECDynArray<Math::VectorUA4f>::At(unsigned int n);

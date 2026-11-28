@@ -12,27 +12,28 @@
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxString.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxFaceGraphNodeUserProperty : public FxNamedObject {
-public:
-  void FUN_00A132F0(unsigned int value);    // 0x00A132F0
-  void FUN_00A13350(const FxString &value); // 0x00A13350
-  FxFaceGraphNodeUserProperty &
-  operator=(const FxFaceGraphNodeUserProperty &other); // 0x00A13BD0
-  explicit FxFaceGraphNodeUserProperty(int type);      // 0x00A13B00
-  virtual void Serialize(FxArchive &arc);              // 0x00A13C10
-  virtual FxClass *vf00();                             // 0x00A13D70
-  virtual void vf04();                                 // 0x00A13D90
-  FxFaceGraphNodeUserProperty(
-      const FxFaceGraphNodeUserProperty &); // 0x00A13980
-  virtual ~FxFaceGraphNodeUserProperty();   // 0x00A13A00 (body), deleting
-                                            // 0x00A13BB0
+namespace OC3Ent
+{
+namespace Face
+{
+class FxFaceGraphNodeUserProperty : public FxNamedObject
+{
+  public:
+    void FUN_00A132F0(unsigned int value);                                            // 0x00A132F0
+    void FUN_00A13350(const FxString &value);                                         // 0x00A13350
+    FxFaceGraphNodeUserProperty &operator=(const FxFaceGraphNodeUserProperty &other); // 0x00A13BD0
+    explicit FxFaceGraphNodeUserProperty(int type);                                   // 0x00A13B00
+    virtual void Serialize(FxArchive &arc);                                           // 0x00A13C10
+    virtual FxClass *vf00();                                                          // 0x00A13D70
+    virtual void vf04();                                                              // 0x00A13D90
+    FxFaceGraphNodeUserProperty(const FxFaceGraphNodeUserProperty &);                 // 0x00A13980
+    virtual ~FxFaceGraphNodeUserProperty();                                           // 0x00A13A00 (body), deleting
+                                                                                      // 0x00A13BB0
 
-  unsigned int unk8;         // +0x8 copied as a dword
-  unsigned int unkC;         // +0xC copied as a dword
-  float unk10;               // +0x10 copied through the x87 stack: a float
-  FxArray<FxString> strings; // +0x14 (data, capacity, count); 12-byte elements
+    unsigned int unk8;         // +0x8 copied as a dword
+    unsigned int unkC;         // +0xC copied as a dword
+    float unk10;               // +0x10 copied through the x87 stack: a float
+    FxArray<FxString> strings; // +0x14 (data, capacity, count); 12-byte elements
 };
 } // namespace Face
 } // namespace OC3Ent

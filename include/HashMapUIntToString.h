@@ -5,12 +5,12 @@
 #include <string>
 #include <stddef.h>
 
-class HashMapUIntToString {
-public:
-  unsigned char TryInsert(unsigned int *key,
-                          const std::wstring &text); // 0x00412E20
+class HashMapUIntToString
+{
+  public:
+    unsigned char TryInsert(unsigned int *key,
+                            const std::wstring &text); // 0x00412E20
 
-  char pad_0000[0x1]; // +0x0 to the end, nothing proves a field
+    char pad_0000[0x1]; // +0x0 to the end, nothing proves a field
 };
-typedef char
-    HashMapUIntToString_size[sizeof(HashMapUIntToString) == 0x1 ? 1 : -1];
+typedef char HashMapUIntToString_size[sizeof(HashMapUIntToString) == 0x1 ? 1 : -1];

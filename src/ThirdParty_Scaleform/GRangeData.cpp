@@ -5,5 +5,4 @@
 typedef GRangeData<GPtr<GFxTextFormat> > TextFormatRange;
 
 // FUNCTION: 0x00985F10 GRangeData<GPtr<GFxTextFormat> >::operator=
-TextFormatRange &(TextFormatRange::*EmitAssignTextFormatRange)(
-    const TextFormatRange &) = &TextFormatRange::operator=;
+TextFormatRange &(TextFormatRange::*EmitAssignTextFormatRange)(const TextFormatRange &) = &TextFormatRange::operator=;

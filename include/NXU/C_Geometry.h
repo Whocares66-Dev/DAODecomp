@@ -8,17 +8,19 @@
 #include "NXU/C_Base.h"
 #include <stddef.h>
 
-namespace NXU {
-class C_Geometry : public C_Base {
-public:
-  virtual ~C_Geometry();
-  virtual int GetKind();          // slot 1
-  virtual void setText(int, int); // slot 2
-  unsigned m18;                   // +0x18 ctor 0x8CF1A0
-  unsigned m1C;                   // +0x1C ctor 0x8CF1A0
-  unsigned m20;                   // +0x20 ctor 0x8CF1A0
-  unsigned m24;                   // +0x24 ctor 0x8CF1A0
-  char pad_0028[0x4];             // +0x28 to the proven end
+namespace NXU
+{
+class C_Geometry : public C_Base
+{
+  public:
+    virtual ~C_Geometry();
+    virtual int GetKind();          // slot 1
+    virtual void setText(int, int); // slot 2
+    unsigned m18;                   // +0x18 ctor 0x8CF1A0
+    unsigned m1C;                   // +0x1C ctor 0x8CF1A0
+    unsigned m20;                   // +0x20 ctor 0x8CF1A0
+    unsigned m24;                   // +0x24 ctor 0x8CF1A0
+    char pad_0028[0x4];             // +0x28 to the proven end
 };
 typedef char C_Geometry_size[sizeof(C_Geometry) == 0x2C ? 1 : -1];
 } // namespace NXU

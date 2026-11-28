@@ -7,25 +7,25 @@
 
 class CCTrigger;
 
-class CCSoundObjectPannable : public CCSoundObject {
-public:
-  CCSoundObjectPannable(void *owner, int objectId); // 0x007C2B20
-  virtual ~CCSoundObjectPannable() {}
-  virtual void AIUpdate(float seconds); // slot 88, 0x007C2EE0
-  virtual void vf44(); // CGameObject slot, folded Stub::ReturnThis 0x0079AF30
-  virtual int CreateEventInstance(); // slot 112, 0x007C2750
+class CCSoundObjectPannable : public CCSoundObject
+{
+  public:
+    CCSoundObjectPannable(void *owner, int objectId); // 0x007C2B20
+    virtual ~CCSoundObjectPannable()
+    {
+    }
+    virtual void AIUpdate(float seconds); // slot 88, 0x007C2EE0
+    virtual void vf44();                  // CGameObject slot, folded Stub::ReturnThis 0x0079AF30
+    virtual int CreateEventInstance();    // slot 112, 0x007C2750
 
-  float unk4B0;   // +0x4B0
-  float unk4B4;   // +0x4B4
-  void *owner4B8; // +0x4B8
-  int pad4BC;
-  Vector3f
-      vec4C0;   // +0x4C0 (its default constructor zeroes x, y, z: 0x007C2B63..)
-  float unk4D0; // +0x4D0
-  int pad4D4[3];
+    float unk4B0;   // +0x4B0
+    float unk4B4;   // +0x4B4
+    void *owner4B8; // +0x4B8
+    int pad4BC;
+    Vector3f vec4C0; // +0x4C0 (its default constructor zeroes x, y, z: 0x007C2B63..)
+    float unk4D0;    // +0x4D0
+    int pad4D4[3];
 };
 
-typedef char CCSoundObjectPannable_vec4C0_at_0x4C0
-    [offsetof(CCSoundObjectPannable, vec4C0) == 0x4C0 ? 1 : -1];
-typedef char CCSoundObjectPannable_unk4D0_at_0x4D0
-    [offsetof(CCSoundObjectPannable, unk4D0) == 0x4D0 ? 1 : -1];
+typedef char CCSoundObjectPannable_vec4C0_at_0x4C0[offsetof(CCSoundObjectPannable, vec4C0) == 0x4C0 ? 1 : -1];
+typedef char CCSoundObjectPannable_unk4D0_at_0x4D0[offsetof(CCSoundObjectPannable, unk4D0) == 0x4D0 ? 1 : -1];

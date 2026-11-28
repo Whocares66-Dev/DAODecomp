@@ -1,11 +1,13 @@
 #pragma once
 
-namespace ECBase {
+namespace ECBase
+{
 class ECString;
 }
 class EclipseGame;
 
-namespace ECResMan {
+namespace ECResMan
+{
 class ResMan;
 
 bool __fastcall SetUpSources(EclipseGame *game); // 0x0040DFF0

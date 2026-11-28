@@ -4,166 +4,199 @@ template <> void std::vector<void *>::push_back(void *const &value);
 template <> void std::vector<Command *>::resize(size_type n); // 0x0063D330
 // ~CommandPool reads the blocks' count through the unsigned vector's size
 // 0x0067D390 (one body for every element type).
-template <>
-std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-struct PoolOwner {
-  int unk0;
-  CommandPool pool;
+struct PoolOwner
+{
+    int unk0;
+    CommandPool pool;
 };
 
-struct ServiceHolder {
-  char pad0[0x6c];
-  PoolOwner *owner;
+struct ServiceHolder
+{
+    char pad0[0x6c];
+    PoolOwner *owner;
 };
 
-struct ClientExoApp {
-  char pad0[0x1ac];
-  ServiceHolder *holder;
+struct ClientExoApp
+{
+    char pad0[0x1ac];
+    ServiceHolder *holder;
 };
 
 extern ClientExoApp *g_clientExoApp;
 
-struct ListQueue {
-  int unk0;
-  int unk4;
-  int count;
-  unsigned int PopFront();
+struct ListQueue
+{
+    int unk0;
+    int unk4;
+    int count;
+    unsigned int PopFront();
 };
 
 // From src/Game/0x0066DE30_CommandPool_Release.cpp
 // FUNCTION: 0x0066DE30
-void CommandPool::Release(unsigned int *param_1) {
-  Multithreading::ScopedLock lock(&mutex, false);
-  lock.Lock(-1);
-  unsigned int idx = records.IndexOf(*(Command **)param_1);
-  if (idx == 0xffffffff) {
-    return;
-  }
-  if (idx >= usedCount) {
-    return;
-  }
-  ((Command *)*param_1)->FreeData();
-  usedCount = usedCount - 1;
-  *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
-  *records.GetOrDefault(usedCount) = (Command *)*param_1;
-  *param_1 = 0;
+void CommandPool::Release(unsigned int *param_1)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = records.IndexOf(*(Command **)param_1);
+    if (idx == 0xffffffff)
+    {
+        return;
+    }
+    if (idx >= usedCount)
+    {
+        return;
+    }
+    ((Command *)*param_1)->FreeData();
+    usedCount = usedCount - 1;
+    *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
+    *records.GetOrDefault(usedCount) = (Command *)*param_1;
+    *param_1 = 0;
 }
 
 // From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
 // FUNCTION: 0x0066E3A0
-void CommandPool::ReleaseCommand(void *command) {
-  if (*(int *)command != 0) {
-    ServiceHolder *h = g_clientExoApp->holder;
-    h->owner->pool.Release(command);
-    return;
-  }
+void CommandPool::ReleaseCommand(void *command)
+{
+    if (*(int *)command != 0)
+    {
+        ServiceHolder *h = g_clientExoApp->holder;
+        h->owner->pool.Release(command);
+        return;
+    }
 }
 
 // From src/Game/0x006744E0_CommandPool_AddBlock.cpp
 // FUNCTION: 0x006744E0
-bool CommandPool::AddBlock(unsigned int count) {
-  unsigned int n = count;
-  if (n <= 1) {
-    n = 1;
-  }
-  Command *block = static_cast<Command *>(::operator new(n * sizeof(Command)));
-  if (block == 0) {
-    return false;
-  }
-  blocks.push_back(static_cast<void *>(block));
-  ECBase::ECDynArray<Command *> *list = &records;
-  int used = list->size();
-  list->resize(used + n);
-  for (unsigned int i = 0; i < n; ++i) {
-    *list->GetOrDefault(used + i) = block + i;
-  }
-  return true;
+bool CommandPool::AddBlock(unsigned int count)
+{
+    unsigned int n = count;
+    if (n <= 1)
+    {
+        n = 1;
+    }
+    Command *block = static_cast<Command *>(::operator new(n * sizeof(Command)));
+    if (block == 0)
+    {
+        return false;
+    }
+    blocks.push_back(static_cast<void *>(block));
+    ECBase::ECDynArray<Command *> *list = &records;
+    int used = list->size();
+    list->resize(used + n);
+    for (unsigned int i = 0; i < n; ++i)
+    {
+        *list->GetOrDefault(used + i) = block + i;
+    }
+    return true;
 }
 
 // From src/Game/0x006749A0_CommandPool_TakeFreeCommand.cpp
 // FUNCTION: 0x006749A0
-void *CommandPool::TakeFreeCommand() {
-  Command *result = 0;
-  Multithreading::ScopedLock lock(&mutex, false);
-  if (lock.Lock(-1)) {
-    unsigned int count = records.size();
-    unsigned int idx = usedCount;
-    if (idx < count) {
-      usedCount = idx + 1;
-      result = *records.GetOrDefault(idx);
-    } else {
-      if (count <= 1) {
-        count = 1;
-      }
-      if (AddBlock(count)) {
-        idx = usedCount;
-        usedCount = idx + 1;
-        result = *(Command **)records.At(idx);
-      }
+void *CommandPool::TakeFreeCommand()
+{
+    Command *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int count = records.size();
+        unsigned int idx = usedCount;
+        if (idx < count)
+        {
+            usedCount = idx + 1;
+            result = *records.GetOrDefault(idx);
+        }
+        else
+        {
+            if (count <= 1)
+            {
+                count = 1;
+            }
+            if (AddBlock(count))
+            {
+                idx = usedCount;
+                usedCount = idx + 1;
+                result = *(Command **)records.At(idx);
+            }
+        }
+        lock.Unlock();
     }
-    lock.Unlock();
-  }
-  return result;
+    return result;
 }
 
 // From src/Game/0x00674A90_CommandPool_AllocateCommand.cpp
 // FUNCTION: 0x00674A90
-void *CommandPool::AllocateCommand() {
-  Command *c = (Command *)TakeFreeCommand();
-  if (c != 0) {
-    new (c) Command();
-  }
-  return c;
+void *CommandPool::AllocateCommand()
+{
+    Command *c = (Command *)TakeFreeCommand();
+    if (c != 0)
+    {
+        new (c) Command();
+    }
+    return c;
 }
 
 // From src/Game/0x00698420_CommandPool_ReleaseQueue.cpp
 // FUNCTION: 0x00698420
-void CommandPool::ReleaseQueue(void *listQueue) {
-  ListQueue *q = (ListQueue *)listQueue;
-  while (q->count != 0) {
-    unsigned int item = q->PopFront();
-    Release(&item);
-  }
+void CommandPool::ReleaseQueue(void *listQueue)
+{
+    ListQueue *q = (ListQueue *)listQueue;
+    while (q->count != 0)
+    {
+        unsigned int item = q->PopFront();
+        Release(&item);
+    }
 }
 
 // From src/Game/0x00745A90_CommandPool_ReleaseAll.cpp
 // FUNCTION: 0x00745A90
-void CommandPool::ReleaseAll() {
-  unsigned int i = 0;
-  if (usedCount > 0) {
-    do {
-      Command **ref;
-      if (i < records.Count()) {
-        ref = records.RawFirst() + i;
-      } else {
-        ref = &ECBase::ECDynArray<Command *>::s_default;
-      }
-      Release(ref);
-      ++i;
-    } while (i < usedCount);
-  }
-  usedCount = 0;
+void CommandPool::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (usedCount > 0)
+    {
+        do
+        {
+            Command **ref;
+            if (i < records.Count())
+            {
+                ref = records.RawFirst() + i;
+            }
+            else
+            {
+                ref = &ECBase::ECDynArray<Command *>::s_default;
+            }
+            Release(ref);
+            ++i;
+        } while (i < usedCount);
+    }
+    usedCount = 0;
 }
 
 // From src/Game/0x00745BA0_CommandPool_CommandPool.cpp
 // FUNCTION: 0x00745BA0
-CommandPool::~CommandPool() {
-  ReleaseAll();
-  unsigned int i = 0;
-  if (((std::vector<unsigned int> *)this)->size() > 0) {
-    do {
-      ::operator delete(blocks[i]);
-      ++i;
-    } while (i < ((std::vector<unsigned int> *)this)->size());
-  }
+CommandPool::~CommandPool()
+{
+    ReleaseAll();
+    unsigned int i = 0;
+    if (((std::vector<unsigned int> *)this)->size() > 0)
+    {
+        do
+        {
+            ::operator delete(blocks[i]);
+            ++i;
+        } while (i < ((std::vector<unsigned int> *)this)->size());
+    }
 }
 
 // From src/Game/0x00746490_CommandPool_CommandPool.cpp
 // FUNCTION: 0x00746490
-CommandPool::CommandPool(unsigned int initialBlocks)
-    : blocks(0), records(0), usedCount(0), mutex(false, 0) {
-  if (initialBlocks > 0) {
-    AddBlock(initialBlocks);
-  }
+CommandPool::CommandPool(unsigned int initialBlocks) : blocks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (initialBlocks > 0)
+    {
+        AddBlock(initialBlocks);
+    }
 }

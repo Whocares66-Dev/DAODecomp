@@ -4,13 +4,12 @@
 // virtual slots own, 0 overrides.
 #include <stddef.h>
 
-class GRendererNode {
-public:
-  int pPrev;            // +0x0
-  GRendererNode *pNext; // +0x4
+class GRendererNode
+{
+  public:
+    int pPrev;            // +0x0
+    GRendererNode *pNext; // +0x4
 };
-typedef char
-    GRendererNode_off_pPrev[offsetof(GRendererNode, pPrev) == 0x0 ? 1 : -1];
-typedef char
-    GRendererNode_off_pNext[offsetof(GRendererNode, pNext) == 0x4 ? 1 : -1];
+typedef char GRendererNode_off_pPrev[offsetof(GRendererNode, pPrev) == 0x0 ? 1 : -1];
+typedef char GRendererNode_off_pNext[offsetof(GRendererNode, pNext) == 0x4 ? 1 : -1];
 typedef char GRendererNode_size[sizeof(GRendererNode) == 0x8 ? 1 : -1];

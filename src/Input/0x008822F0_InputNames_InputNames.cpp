@@ -8,4 +8,6 @@
 struct Elem;
 
 // FUNCTION: 0x008822F0
-InputNames::~InputNames() {}
+InputNames::~InputNames()
+{
+}

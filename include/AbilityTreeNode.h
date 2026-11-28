@@ -5,15 +5,14 @@
 #include <stddef.h>
 class Ability;
 
-class AbilityTreeNode {
-public:
-  void DestroyChildren();             // 0x0062D000
-  void FreeChildren(char keepBuffer); // 0x0062CDF0
+class AbilityTreeNode
+{
+  public:
+    void DestroyChildren();             // 0x0062D000
+    void FreeChildren(char keepBuffer); // 0x0062CDF0
 
-  char children[16]; // +0x0
-  Ability *data;     // +0x10
+    char children[16]; // +0x0
+    Ability *data;     // +0x10
 };
-typedef char AbilityTreeNode_off_children
-    [offsetof(AbilityTreeNode, children) == 0x0 ? 1 : -1];
-typedef char
-    AbilityTreeNode_off_data[offsetof(AbilityTreeNode, data) == 0x10 ? 1 : -1];
+typedef char AbilityTreeNode_off_children[offsetof(AbilityTreeNode, children) == 0x0 ? 1 : -1];
+typedef char AbilityTreeNode_off_data[offsetof(AbilityTreeNode, data) == 0x10 ? 1 : -1];

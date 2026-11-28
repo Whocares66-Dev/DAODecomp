@@ -18,385 +18,360 @@ class LockerManager;
 class HttpManager;
 class LockerUploadRequest;
 class ReConnectMessage;
-namespace ECFileAccess {
+namespace ECFileAccess
+{
 class FileAccess;
 }
-namespace ECResMan {
+namespace ECResMan
+{
 class ErfSource;
 }
-namespace Gff4 {
+namespace Gff4
+{
 class BlockRef;
 class RootedFile;
 } // namespace Gff4
 
 // One half of an OnlineRec84 game record (0x40 bytes, ctor 0x0041E120, Set
 // 0x0041E130).
-class OnlineRecPart {
-public:
-  OnlineRecPart();
-  void Set(void *value);
-  char d[0x40];
+class OnlineRecPart
+{
+  public:
+    OnlineRecPart();
+    void Set(void *value);
+    char d[0x40];
 };
 
 // One queued game record in OnlineFeatures::vec6CE8 (0x84 bytes).
-struct OnlineRec84 {
-  OnlineRecPart first;  // +0x00
-  OnlineRecPart second; // +0x40
-  int value;            // +0x80
+struct OnlineRec84
+{
+    OnlineRecPart first;  // +0x00
+    OnlineRecPart second; // +0x40
+    int value;            // +0x80
 };
 
 // One entry in OnlineFeatures::definitions (0x44 bytes; 400 * 0x44 = 0x6A40).
-struct OnlineAchievementDefEntry {
-  unsigned char unk0;        // +0x00
-  unsigned char pad1[0x1F];  // +0x01
-  unsigned char unk20;       // +0x20
-  unsigned char pad21[0x1F]; // +0x21
-  int unk40;                 // +0x40
-  OnlineAchievementDefEntry() {
-    unk0 = 0;
-    unk40 = -1;
-    unk20 = 0;
-  }
+struct OnlineAchievementDefEntry
+{
+    unsigned char unk0;        // +0x00
+    unsigned char pad1[0x1F];  // +0x01
+    unsigned char unk20;       // +0x20
+    unsigned char pad21[0x1F]; // +0x21
+    int unk40;                 // +0x40
+    OnlineAchievementDefEntry()
+    {
+        unk0 = 0;
+        unk40 = -1;
+        unk20 = 0;
+    }
 };
 
-struct OnlineAchievementDefTable {
-  OnlineAchievementDefEntry entries[400];
+struct OnlineAchievementDefTable
+{
+    OnlineAchievementDefEntry entries[400];
 };
 
-struct OnlineDwordBlock6CA0 {
-  OnlineDwordBlock6CA0(); // 0x0041E120
-  unsigned int d[16];
+struct OnlineDwordBlock6CA0
+{
+    OnlineDwordBlock6CA0(); // 0x0041E120
+    unsigned int d[16];
 };
 
 class OnlineFeatures : public Fesl::ConnectionListener,
                        public Fesl::AchievementManagerListener,
-                       public SmartData::SmartObject {
-public:
-  // Nested achievement record (0x124 bytes; ctors 0x00474290 / 0x00474A90, dtor
-  // 0x004743A0, operator= 0x00475410).
-  class Achievement {
+                       public SmartData::SmartObject
+{
   public:
-    Achievement();                                  // 0x00474290
-    ~Achievement();                                 // 0x004743A0
-    Achievement(const Achievement &src);            // 0x00474A90
-    Achievement &operator=(const Achievement &src); // 0x00475410
+    // Nested achievement record (0x124 bytes; ctors 0x00474290 / 0x00474A90, dtor
+    // 0x004743A0, operator= 0x00475410).
+    class Achievement
+    {
+      public:
+        Achievement();                                  // 0x00474290
+        ~Achievement();                                 // 0x004743A0
+        Achievement(const Achievement &src);            // 0x00474A90
+        Achievement &operator=(const Achievement &src); // 0x00475410
 
-    ECBase::ECString str00; // +0x00
-    ECBase::ECString str1C; // +0x1C
-    unsigned char unk38;    // +0x38
-    char pad39[3];
-    int unk3C;              // +0x3C
-    unsigned int unk40;     // +0x40
-    unsigned int unk44;     // +0x44
-    ECBase::ECString str48; // +0x48
-    ECBase::ECString str64; // +0x64
-    ECBase::ECString str80; // +0x80
-    ECBase::ECString str9C; // +0x9C
-    ECBase::ECString strB8; // +0xB8
-    ECBase::ECString strD4; // +0xD4
-    ECBase::ECString strF0; // +0xF0
-    unsigned char unk10C;   // +0x10C
-    unsigned char unk10D;   // +0x10D
-    unsigned char unk10E;   // +0x10E
-    unsigned char unk10F;   // +0x10F
-    int unk110;             // +0x110
-    unsigned int unk114;    // +0x114
-    unsigned char unk118;   // +0x118
-    char pad119[3];
-    unsigned int unk11C; // +0x11C
-    unsigned int unk120; // +0x120
-  };
+        ECBase::ECString str00; // +0x00
+        ECBase::ECString str1C; // +0x1C
+        unsigned char unk38;    // +0x38
+        char pad39[3];
+        int unk3C;              // +0x3C
+        unsigned int unk40;     // +0x40
+        unsigned int unk44;     // +0x44
+        ECBase::ECString str48; // +0x48
+        ECBase::ECString str64; // +0x64
+        ECBase::ECString str80; // +0x80
+        ECBase::ECString str9C; // +0x9C
+        ECBase::ECString strB8; // +0xB8
+        ECBase::ECString strD4; // +0xD4
+        ECBase::ECString strF0; // +0xF0
+        unsigned char unk10C;   // +0x10C
+        unsigned char unk10D;   // +0x10D
+        unsigned char unk10E;   // +0x10E
+        unsigned char unk10F;   // +0x10F
+        int unk110;             // +0x110
+        unsigned int unk114;    // +0x114
+        unsigned char unk118;   // +0x118
+        char pad119[3];
+        unsigned int unk11C; // +0x11C
+        unsigned int unk120; // +0x120
+    };
 
-  DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x00474500
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x00474500
 
-  OnlineFeatures();                            // 0x0048F200
-  OnlineFeatures(const OnlineFeatures &other); // 0x0048EC80
+    OnlineFeatures();                            // 0x0048F200
+    OnlineFeatures(const OnlineFeatures &other); // 0x0048EC80
 
-  // Fesl::ConnectionListener overrides (primary vftable +0x0)
-  virtual void vf00();
-  virtual void OnLoginSuccess(void *name); // 0x0048C040
-  virtual void vf08();
-  virtual void OnAuthNotReady();              // 0x004748B0
-  virtual void OnConnectionClosed();          // 0x00486830
-  virtual void OnDisconnected(int errorCode); // 0x0047A4C0
-  virtual void vf18();
-  virtual void OnConnectionLost(int code);                  // 0x004866D0
-  virtual void OnTermsOfServiceError(int code);             // 0x00478D00
-  virtual void OnLoginFailed(int code, int arg1, int arg2); // 0x00480FB0
-  virtual void OnPersonaListFailed(int errorCode);          // 0x0047E370
-  virtual void OnAuthFailed(int a, int b, int c);           // 0x004869D0
-  virtual void OnLoginError(int code);                      // 0x00478DF0
-  virtual void vf34();
-  virtual void OnConnected();                            // 0x0048C5A0
-  virtual void OnStoreAvailable();                       // 0x004749A0
-  virtual void OnCountryListReceived(void *countryList); // 0x0047E560
-  virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
-  virtual void OnAccountCreated(int a);                  // 0x004749B0
-  virtual void vf4C();
-  virtual void vf50();
-  virtual void vf54();
-  virtual void OnPersonaListReceived(void *personaList); // 0x0047E780
-  virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
-  virtual void vf60();
-  virtual void GetClearColor();
-  virtual ~OnlineFeatures(); // 0x0048CE60
+    // Fesl::ConnectionListener overrides (primary vftable +0x0)
+    virtual void vf00();
+    virtual void OnLoginSuccess(void *name); // 0x0048C040
+    virtual void vf08();
+    virtual void OnAuthNotReady();              // 0x004748B0
+    virtual void OnConnectionClosed();          // 0x00486830
+    virtual void OnDisconnected(int errorCode); // 0x0047A4C0
+    virtual void vf18();
+    virtual void OnConnectionLost(int code);                  // 0x004866D0
+    virtual void OnTermsOfServiceError(int code);             // 0x00478D00
+    virtual void OnLoginFailed(int code, int arg1, int arg2); // 0x00480FB0
+    virtual void OnPersonaListFailed(int errorCode);          // 0x0047E370
+    virtual void OnAuthFailed(int a, int b, int c);           // 0x004869D0
+    virtual void OnLoginError(int code);                      // 0x00478DF0
+    virtual void vf34();
+    virtual void OnConnected();                            // 0x0048C5A0
+    virtual void OnStoreAvailable();                       // 0x004749A0
+    virtual void OnCountryListReceived(void *countryList); // 0x0047E560
+    virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
+    virtual void OnAccountCreated(int a);                  // 0x004749B0
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void OnPersonaListReceived(void *personaList); // 0x0047E780
+    virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
+    virtual void vf60();
+    virtual void GetClearColor();
+    virtual ~OnlineFeatures(); // 0x0048CE60
 
-  // Fesl::AchievementManagerListener overrides (secondary vftable +0x4)
-  virtual void vf04();
-  virtual void vf0C();
-  virtual void vf10();
-  virtual void OnAwardGranted(void *award, int errorCode); // 0x00478E60
-  virtual void OnAwardRemoved(void *award, int errorCode); // 0x00478F70
-  virtual void vf1C();
-  virtual void OnAwardsRetrieved(int errorCode); // 0x00480300
-  virtual void vf24();
-  virtual void OnAchievementListReceived(void *list, int result,
-                                         int unused); // 0x0048C610
-  virtual void OnClientError(int code, int a, int b); // 0x00477E60
-  virtual void vf30();
+    // Fesl::AchievementManagerListener overrides (secondary vftable +0x4)
+    virtual void vf04();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void OnAwardGranted(void *award, int errorCode); // 0x00478E60
+    virtual void OnAwardRemoved(void *award, int errorCode); // 0x00478F70
+    virtual void vf1C();
+    virtual void OnAwardsRetrieved(int errorCode); // 0x00480300
+    virtual void vf24();
+    virtual void OnAchievementListReceived(void *list, int result,
+                                           int unused); // 0x0048C610
+    virtual void OnClientError(int code, int a, int b); // 0x00477E60
+    virtual void vf30();
 
-  // SmartData::SmartObject overrides (secondary vftable +0x8)
-  virtual Messages::ClassInfo *GetClassInfo(); // 0x0048D090
-  virtual OnlineFeatures *Clone(); // 0x0048F190 (covariant thunk 0x0048F710)
-  virtual int RegisterClass();     // 0x0048D4B0
-  virtual void RegisterMessageHandlers(); // 0x0047FC70
+    // SmartData::SmartObject overrides (secondary vftable +0x8)
+    virtual Messages::ClassInfo *GetClassInfo(); // 0x0048D090
+    virtual OnlineFeatures *Clone();             // 0x0048F190 (covariant thunk 0x0048F710)
+    virtual int RegisterClass();                 // 0x0048D4B0
+    virtual void RegisterMessageHandlers();      // 0x0047FC70
 
-  // Message handler overload (used by MemberFunctionMessageHandler) and named
-  // implementation
-  bool HandleMessage(const ::ReConnectMessage &message);
-  bool HandleMessage_ReConnectMessage(void *message); // 0x00479610
-  void RegisterHandler_ReConnectMessage();            // 0x00479AD0
+    // Message handler overload (used by MemberFunctionMessageHandler) and named
+    // implementation
+    bool HandleMessage(const ::ReConnectMessage &message);
+    bool HandleMessage_ReConnectMessage(void *message); // 0x00479610
+    void RegisterHandler_ReConnectMessage();            // 0x00479AD0
 
-  // Non-virtual methods
-  void BeginConnect();                                    // 0x004746C0
-  void BeginAccountCreationFlow();                        // 0x00474700
-  unsigned char SendOnlineRecords(void *data, int count); // 0x00474770
-  void SetPrcRebootFlag(unsigned char connecting);        // 0x00474870
-  void AcceptTermsOfService(bool termsAccepted);          // 0x00474940
-  ECBase::ECDynArray<unsigned int> *GetAchievementList(); // 0x00474C10
-  bool CanShowOnlineScreen(int scene);                    // 0x00474C20
-  ECBase::ECString GetOnlineToken();                      // 0x00474CE0
-  void ApplyAddInChanges(int unused);                     // 0x00474DD0
-  void SaveTermsOfService(void *text);                    // 0x00475A60
-  ECBase::ECString GetFeslErrorText(int code, int count,
-                                    void *entries);          // 0x00475BF0
-  void FormatFeslResultError(void *result, int unused);      // 0x00477EB0
-  void SetCurrentAccountName(const ECBase::ECString &name);  // 0x00477F10
-  void Disconnect();                                         // 0x00478AA0
-  void OnTermsOfServiceDownloaded(void *response, int a);    // 0x00478AE0
-  void SaveLogin();                                          // 0x00478BB0
-  void LoadSavedLogin();                                     // 0x00478C70
-  void LogError(int code, int arg1, int arg2);               // 0x00479010
-  void HandleContentInstallerComplete(void *uid, int error); // 0x004790D0
-  static const char *GetLocaleLanguageCode();                // 0x004791B0
-  void BeginReconnect();                                     // 0x004794B0
-  void ClearSavedLogin();                                    // 0x00479530
-  void ApplyOnlineOptions();                                 // 0x00479620
-  void ClearAchievementStatus(int index);                    // 0x0047A260
-  void ResetAchievements();                                  // 0x0047A2B0
-  void SetSaveLoginOptionAndSave(); // 0x0047A480 (DADM::RestartToInstall passes
-                                    // OnlineFeatures in ECX)
-  unsigned char HasAchievementByIndex(unsigned int index); // 0x0047A5C0
-  unsigned char
-  HasAchievementByName(const ECBase::ECString &name);         // 0x0047A610
-  Achievement GetAchievement(int index);                      // 0x0047A700
-  ECBase::ECString GetErrorMessage(int code, int a3, int a4); // 0x0047A7F0
-  unsigned char AddProfileAccount(Gff4::BlockRef *root,
-                                  ECBase::ECString *name);  // 0x0047BD60
-  bool RemoveCurrentAccountProfile();                       // 0x0047BDF0
-  void SaveProfileAddinList(Gff4::BlockRef *root);          // 0x0047BF60
-  void SaveProfileOfferList(Gff4::BlockRef *root);          // 0x0047C180
-  bool BindDefaultProfileToAccount(ECBase::ECString *name); // 0x0047C260
-  bool SaveProfile(Gff4::BlockRef *profile,
-                   ECBase::ECString *name); // 0x0047C410
-  void RequestTermsOfService();             // 0x0047D3B0
-  void SendOnlineTelemetry(int a, int b, ECBase::ECString *s,
-                           int d); // 0x0047D4D0
-  __forceinline void SendOnlineTelemetry(int a, int b,
-                                         const ECBase::ECString &s, int d) {
-    SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
-  }
-  unsigned char
-  UnlockAchievementByName(const ECBase::ECString &name);      // 0x0047D7C0
-  unsigned char UnlockAchievementByIndex(unsigned int index); // 0x0047DAC0
-  void MergeOnlineAchievements();                             // 0x0047DC60
-  void SyncAchievementsFromAwards();                          // 0x0047E150
-  void LogAwardList(void *awardList);                         // 0x0047E960
-  bool ForScript_IncrementAchievementCountByID(unsigned int index,
-                                               int inc);  // 0x0047EB30
-  void LoadAchievementDefinitions(void *sink);            // 0x0047EC00
-  void *ImportLocalAchievementData(char *buf, int len);   // 0x0047EE30
-  void LoadProfileAddinList();                            // 0x0047F160
-  void LoadProfileOfferList();                            // 0x0047F3B0
-  void OnStatisticReceived(void *result, void *userData); // 0x0047FA60
-  void SendHardwareTelemetry();                           // 0x0047FF00
-  unsigned char LoadProfile(Gff4::BlockRef *root, ECBase::ECString *name,
-                            unsigned char useDefault); // 0x00480440
-  bool ForScript_UpdateOnlineStatistic(ECBase::ECString name, int type,
-                                       int flags, float value,
-                                       ECBase::ECString text); // 0x0047F5F0
-  bool ForScript_GetOnlineStatistic(ECBase::ECString name,
-                                    int flags); // 0x00480980
-  unsigned char LoadProfileFile(ECFileAccess::FileAccess *file,
-                                int a2);                       // 0x00481030
-  bool LoadProfile();                                          // 0x00481D30
-  void Shutdown();                                             // 0x00486350
-  void QueueGameRecord(void *first, void *second, int *value); // 0x00486640
-  void InitializeOfflineAchievements();                        // 0x00486B80
-  static void __cdecl OnGameRecordCallback(void *response,
-                                           void *owner); // 0x00487730
-  ECBase::ECString GetResultText(int key);               // 0x004877D0
-  bool UnlockErfSource(ECResMan::ErfSource *erfSource);  // 0x00487840
-  void UnlockPendingErfSources();                        // 0x004885D0
-  void ProcessHttpResponses();                           // 0x00488CF0
-  void Update();                                         // 0x004896D0
-  bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
-  void LoadOrCreateProfile();                            // 0x0048A030
-  bool SelectProfileForAccount();                        // 0x0048A770
-  bool Initialize(void *arg);                            // 0x0048AA40
-  void Login();                                          // 0x0048B940
-  void Logout();                                         // 0x0048BB70
-  bool CreateAccount(ECBase::ECString a, ECBase::ECString b, int day,
-                     char month, int year, ECBase::ECString c,
-                     ECBase::ECString d, int flag1, int flag2); // 0x0048BD00
-  void LogoutByPlayer();                                        // 0x0048C590
-  void CancelLogin();                                           // 0x0048C9B0
-  static void RequestWalletBalance();                           // 0x004A9510
-  ECBase::ECString GetSku();                                    // 0x004B1C80
-  int QueueLockerUpload(LockerUploadRequest req);               // 0x004E2AC0
+    // Non-virtual methods
+    void BeginConnect();                                    // 0x004746C0
+    void BeginAccountCreationFlow();                        // 0x00474700
+    unsigned char SendOnlineRecords(void *data, int count); // 0x00474770
+    void SetPrcRebootFlag(unsigned char connecting);        // 0x00474870
+    void AcceptTermsOfService(bool termsAccepted);          // 0x00474940
+    ECBase::ECDynArray<unsigned int> *GetAchievementList(); // 0x00474C10
+    bool CanShowOnlineScreen(int scene);                    // 0x00474C20
+    ECBase::ECString GetOnlineToken();                      // 0x00474CE0
+    void ApplyAddInChanges(int unused);                     // 0x00474DD0
+    void SaveTermsOfService(void *text);                    // 0x00475A60
+    ECBase::ECString GetFeslErrorText(int code, int count,
+                                      void *entries);                 // 0x00475BF0
+    void FormatFeslResultError(void *result, int unused);             // 0x00477EB0
+    void SetCurrentAccountName(const ECBase::ECString &name);         // 0x00477F10
+    void Disconnect();                                                // 0x00478AA0
+    void OnTermsOfServiceDownloaded(void *response, int a);           // 0x00478AE0
+    void SaveLogin();                                                 // 0x00478BB0
+    void LoadSavedLogin();                                            // 0x00478C70
+    void LogError(int code, int arg1, int arg2);                      // 0x00479010
+    void HandleContentInstallerComplete(void *uid, int error);        // 0x004790D0
+    static const char *GetLocaleLanguageCode();                       // 0x004791B0
+    void BeginReconnect();                                            // 0x004794B0
+    void ClearSavedLogin();                                           // 0x00479530
+    void ApplyOnlineOptions();                                        // 0x00479620
+    void ClearAchievementStatus(int index);                           // 0x0047A260
+    void ResetAchievements();                                         // 0x0047A2B0
+    void SetSaveLoginOptionAndSave();                                 // 0x0047A480 (DADM::RestartToInstall passes
+                                                                      // OnlineFeatures in ECX)
+    unsigned char HasAchievementByIndex(unsigned int index);          // 0x0047A5C0
+    unsigned char HasAchievementByName(const ECBase::ECString &name); // 0x0047A610
+    Achievement GetAchievement(int index);                            // 0x0047A700
+    ECBase::ECString GetErrorMessage(int code, int a3, int a4);       // 0x0047A7F0
+    unsigned char AddProfileAccount(Gff4::BlockRef *root,
+                                    ECBase::ECString *name);  // 0x0047BD60
+    bool RemoveCurrentAccountProfile();                       // 0x0047BDF0
+    void SaveProfileAddinList(Gff4::BlockRef *root);          // 0x0047BF60
+    void SaveProfileOfferList(Gff4::BlockRef *root);          // 0x0047C180
+    bool BindDefaultProfileToAccount(ECBase::ECString *name); // 0x0047C260
+    bool SaveProfile(Gff4::BlockRef *profile,
+                     ECBase::ECString *name); // 0x0047C410
+    void RequestTermsOfService();             // 0x0047D3B0
+    void SendOnlineTelemetry(int a, int b, ECBase::ECString *s,
+                             int d); // 0x0047D4D0
+    __forceinline void SendOnlineTelemetry(int a, int b, const ECBase::ECString &s, int d)
+    {
+        SendOnlineTelemetry(a, b, const_cast<ECBase::ECString *>(&s), d);
+    }
+    unsigned char UnlockAchievementByName(const ECBase::ECString &name); // 0x0047D7C0
+    unsigned char UnlockAchievementByIndex(unsigned int index);          // 0x0047DAC0
+    void MergeOnlineAchievements();                                      // 0x0047DC60
+    void SyncAchievementsFromAwards();                                   // 0x0047E150
+    void LogAwardList(void *awardList);                                  // 0x0047E960
+    bool ForScript_IncrementAchievementCountByID(unsigned int index,
+                                                 int inc);  // 0x0047EB30
+    void LoadAchievementDefinitions(void *sink);            // 0x0047EC00
+    void *ImportLocalAchievementData(char *buf, int len);   // 0x0047EE30
+    void LoadProfileAddinList();                            // 0x0047F160
+    void LoadProfileOfferList();                            // 0x0047F3B0
+    void OnStatisticReceived(void *result, void *userData); // 0x0047FA60
+    void SendHardwareTelemetry();                           // 0x0047FF00
+    unsigned char LoadProfile(Gff4::BlockRef *root, ECBase::ECString *name,
+                              unsigned char useDefault); // 0x00480440
+    bool ForScript_UpdateOnlineStatistic(ECBase::ECString name, int type, int flags, float value,
+                                         ECBase::ECString text); // 0x0047F5F0
+    bool ForScript_GetOnlineStatistic(ECBase::ECString name,
+                                      int flags); // 0x00480980
+    unsigned char LoadProfileFile(ECFileAccess::FileAccess *file,
+                                  int a2);                       // 0x00481030
+    bool LoadProfile();                                          // 0x00481D30
+    void Shutdown();                                             // 0x00486350
+    void QueueGameRecord(void *first, void *second, int *value); // 0x00486640
+    void InitializeOfflineAchievements();                        // 0x00486B80
+    static void __cdecl OnGameRecordCallback(void *response,
+                                             void *owner); // 0x00487730
+    ECBase::ECString GetResultText(int key);               // 0x004877D0
+    bool UnlockErfSource(ECResMan::ErfSource *erfSource);  // 0x00487840
+    void UnlockPendingErfSources();                        // 0x004885D0
+    void ProcessHttpResponses();                           // 0x00488CF0
+    void Update();                                         // 0x004896D0
+    bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
+    void LoadOrCreateProfile();                            // 0x0048A030
+    bool SelectProfileForAccount();                        // 0x0048A770
+    bool Initialize(void *arg);                            // 0x0048AA40
+    void Login();                                          // 0x0048B940
+    void Logout();                                         // 0x0048BB70
+    bool CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year, ECBase::ECString c,
+                       ECBase::ECString d, int flag1, int flag2); // 0x0048BD00
+    void LogoutByPlayer();                                        // 0x0048C590
+    void CancelLogin();                                           // 0x0048C9B0
+    static void RequestWalletBalance();                           // 0x004A9510
+    ECBase::ECString GetSku();                                    // 0x004B1C80
+    int QueueLockerUpload(LockerUploadRequest req);               // 0x004E2AC0
 
-  // Fields (all offsets proven by ctors/dtor/member_witness/subobject_witness)
-  unsigned char unk60; // +0x0060
-  unsigned char unk61; // +0x0061
-  unsigned char unk62; // +0x0062
-  char pad_0063;       // +0x0063
-  SmartData::Attribute<bool, SmartData::NoMemberLookup,
-                       SmartData::InternalStorage,
-                       SmartData::ObserverNotification>
-      attr64; // +0x0064
-  SmartData::Attribute<bool, SmartData::NoMemberLookup,
-                       SmartData::InternalStorage,
-                       SmartData::ObserverNotification>
-      attr74; // +0x0074
-  SmartData::Attribute<bool, SmartData::NoMemberLookup,
-                       SmartData::InternalStorage,
-                       SmartData::ObserverNotification>
-      attr84; // +0x0084
-  SmartData::Attribute<bool, SmartData::NoMemberLookup,
-                       SmartData::InternalStorage,
-                       SmartData::ObserverNotification>
-      attr94; // +0x0094
-  SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                       SmartData::InternalStorage,
-                       SmartData::ObserverNotification>
-      attrA4; // +0x00A4
-  SmartData::Attribute<bool, SmartData::NoMemberLookup,
-                       SmartData::InternalStorage,
-                       SmartData::ObserverNotification>
-      attrCC;                                        // +0x00CC
-  unsigned char unkDC;                               // +0x00DC
-  unsigned char unkDD;                               // +0x00DD
-  unsigned char unkDE;                               // +0x00DE
-  unsigned char unkDF;                               // +0x00DF
-  unsigned char unkE0;                               // +0x00E0
-  unsigned char unkE1;                               // +0x00E1
-  unsigned char unkE2;                               // +0x00E2
-  unsigned char unkE3;                               // +0x00E3
-  unsigned char unkE4;                               // +0x00E4
-  unsigned char unkE5;                               // +0x00E5
-  unsigned char unkE6;                               // +0x00E6
-  char pad_00E7;                                     // +0x00E7
-  unsigned int unkE8;                                // +0x00E8
-  unsigned char unkEC;                               // +0x00EC
-  unsigned char unkED;                               // +0x00ED
-  char pad_00EE[2];                                  // +0x00EE
-  Online::TextTable textTable;                       // +0x00F0
-  ECBase::ECDynArray<int> vec11C;                    // +0x011C
-  ECBase::ECDynArray<unsigned int> vec12C;           // +0x012C
-  unsigned char unk13C;                              // +0x013C
-  char pad_013D[3];                                  // +0x013D
-  OnlineAchievementDefTable definitions;             // +0x0140..+0x6B80
-  ECBase::ECDynArray<int> vec6B80;                   // +0x6B80
-  unsigned char unk6B90;                             // +0x6B90
-  char pad_6B91[3];                                  // +0x6B91
-  ECBase::ECString strA;                             // +0x6B94
-  ECBase::ECString str6BB0;                          // +0x6BB0
-  ECBase::ECString str6BCC;                          // +0x6BCC
-  ECBase::ECString str6BE8;                          // +0x6BE8
-  ECBase::ECString accountName2;                     // +0x6C04
-  ECBase::ECString str6C20;                          // +0x6C20
-  ECBase::ECString strB;                             // +0x6C3C
-  ECBase::ECString str6C58;                          // +0x6C58
-  ECBase::ECString str6C74;                          // +0x6C74
-  ECBase::ECDynArray<ECResMan::ErfSource *> vec6C90; // +0x6C90
-  OnlineDwordBlock6CA0 unk6CA0;                      // +0x6CA0..+0x6CE0
-  void *p6CE0;                                       // +0x6CE0
-  void *p6CE4;                                       // +0x6CE4
-  ECBase::ECDynArray<OnlineRec84> vec6CE8;           // +0x6CE8
-  ECBase::ECDynArray<Online::DatedRecord> vec6CF8;   // +0x6CF8
-  unsigned char unk6D08;                             // +0x6D08
-  char pad_6D09[3];                                  // +0x6D09
-  void *p6D0C;                                       // +0x6D0C
-  void *p6D10;                                       // +0x6D10
-  void *p6D14;                                       // +0x6D14
-  LockerManager *lockerManager;                      // +0x6D18
-  OfferManager *offerMgr;                            // +0x6D1C
-  ContentManager *contentManager;                    // +0x6D20
-  ContentManager *contentManager2;                   // +0x6D24
-  HttpManager *httpManager;                          // +0x6D28
-  DADM dadm;                                         // +0x6D2C..+0x6EE8
-  void *p6EE8;                                       // +0x6EE8
-  unsigned char unk6EEC;                             // +0x6EEC
-  char pad_6EED[3];                                  // +0x6EED
-  ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
-  ECBase::ECDynArray<unsigned int> vec6F00;          // +0x6F00
-  Gff4::RootedFile *file6F10;                        // +0x6F10
+    // Fields (all offsets proven by ctors/dtor/member_witness/subobject_witness)
+    unsigned char unk60; // +0x0060
+    unsigned char unk61; // +0x0061
+    unsigned char unk62; // +0x0062
+    char pad_0063;       // +0x0063
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>
+        attr64; // +0x0064
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>
+        attr74; // +0x0074
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>
+        attr84; // +0x0084
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>
+        attr94; // +0x0094
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>
+        attrA4; // +0x00A4
+    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>
+        attrCC;                                        // +0x00CC
+    unsigned char unkDC;                               // +0x00DC
+    unsigned char unkDD;                               // +0x00DD
+    unsigned char unkDE;                               // +0x00DE
+    unsigned char unkDF;                               // +0x00DF
+    unsigned char unkE0;                               // +0x00E0
+    unsigned char unkE1;                               // +0x00E1
+    unsigned char unkE2;                               // +0x00E2
+    unsigned char unkE3;                               // +0x00E3
+    unsigned char unkE4;                               // +0x00E4
+    unsigned char unkE5;                               // +0x00E5
+    unsigned char unkE6;                               // +0x00E6
+    char pad_00E7;                                     // +0x00E7
+    unsigned int unkE8;                                // +0x00E8
+    unsigned char unkEC;                               // +0x00EC
+    unsigned char unkED;                               // +0x00ED
+    char pad_00EE[2];                                  // +0x00EE
+    Online::TextTable textTable;                       // +0x00F0
+    ECBase::ECDynArray<int> vec11C;                    // +0x011C
+    ECBase::ECDynArray<unsigned int> vec12C;           // +0x012C
+    unsigned char unk13C;                              // +0x013C
+    char pad_013D[3];                                  // +0x013D
+    OnlineAchievementDefTable definitions;             // +0x0140..+0x6B80
+    ECBase::ECDynArray<int> vec6B80;                   // +0x6B80
+    unsigned char unk6B90;                             // +0x6B90
+    char pad_6B91[3];                                  // +0x6B91
+    ECBase::ECString strA;                             // +0x6B94
+    ECBase::ECString str6BB0;                          // +0x6BB0
+    ECBase::ECString str6BCC;                          // +0x6BCC
+    ECBase::ECString str6BE8;                          // +0x6BE8
+    ECBase::ECString accountName2;                     // +0x6C04
+    ECBase::ECString str6C20;                          // +0x6C20
+    ECBase::ECString strB;                             // +0x6C3C
+    ECBase::ECString str6C58;                          // +0x6C58
+    ECBase::ECString str6C74;                          // +0x6C74
+    ECBase::ECDynArray<ECResMan::ErfSource *> vec6C90; // +0x6C90
+    OnlineDwordBlock6CA0 unk6CA0;                      // +0x6CA0..+0x6CE0
+    void *p6CE0;                                       // +0x6CE0
+    void *p6CE4;                                       // +0x6CE4
+    ECBase::ECDynArray<OnlineRec84> vec6CE8;           // +0x6CE8
+    ECBase::ECDynArray<Online::DatedRecord> vec6CF8;   // +0x6CF8
+    unsigned char unk6D08;                             // +0x6D08
+    char pad_6D09[3];                                  // +0x6D09
+    void *p6D0C;                                       // +0x6D0C
+    void *p6D10;                                       // +0x6D10
+    void *p6D14;                                       // +0x6D14
+    LockerManager *lockerManager;                      // +0x6D18
+    OfferManager *offerMgr;                            // +0x6D1C
+    ContentManager *contentManager;                    // +0x6D20
+    ContentManager *contentManager2;                   // +0x6D24
+    HttpManager *httpManager;                          // +0x6D28
+    DADM dadm;                                         // +0x6D2C..+0x6EE8
+    void *p6EE8;                                       // +0x6EE8
+    unsigned char unk6EEC;                             // +0x6EEC
+    char pad_6EED[3];                                  // +0x6EED
+    ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
+    ECBase::ECDynArray<unsigned int> vec6F00;          // +0x6F00
+    Gff4::RootedFile *file6F10;                        // +0x6F10
 };
 
-typedef char OnlineFeatures_Achievement_size
-    [sizeof(OnlineFeatures::Achievement) == 0x124 ? 1 : -1];
-typedef char
-    OnlineFeatures_off_unk60[offsetof(OnlineFeatures, unk60) == 0x60 ? 1 : -1];
-typedef char OnlineFeatures_off_attr64[offsetof(OnlineFeatures, attr64) == 0x64
-                                           ? 1
-                                           : -1];
-typedef char OnlineFeatures_off_attrA4[offsetof(OnlineFeatures, attrA4) == 0xA4
-                                           ? 1
-                                           : -1];
-typedef char OnlineFeatures_off_attrCC[offsetof(OnlineFeatures, attrCC) == 0xCC
-                                           ? 1
-                                           : -1];
-typedef char
-    OnlineFeatures_off_unkDC[offsetof(OnlineFeatures, unkDC) == 0xDC ? 1 : -1];
-typedef char OnlineFeatures_off_textTable
-    [offsetof(OnlineFeatures, textTable) == 0xF0 ? 1 : -1];
-typedef char OnlineFeatures_off_vec11C[offsetof(OnlineFeatures, vec11C) == 0x11C
-                                           ? 1
-                                           : -1];
-typedef char OnlineFeatures_off_definitions
-    [offsetof(OnlineFeatures, definitions) == 0x140 ? 1 : -1];
-typedef char OnlineFeatures_off_vec6B80
-    [offsetof(OnlineFeatures, vec6B80) == 0x6B80 ? 1 : -1];
-typedef char
-    OnlineFeatures_off_strA[offsetof(OnlineFeatures, strA) == 0x6B94 ? 1 : -1];
-typedef char OnlineFeatures_off_accountName2
-    [offsetof(OnlineFeatures, accountName2) == 0x6C04 ? 1 : -1];
-typedef char
-    OnlineFeatures_off_strB[offsetof(OnlineFeatures, strB) == 0x6C3C ? 1 : -1];
-typedef char OnlineFeatures_off_vec6C90
-    [offsetof(OnlineFeatures, vec6C90) == 0x6C90 ? 1 : -1];
-typedef char OnlineFeatures_off_p6CE0[offsetof(OnlineFeatures, p6CE0) == 0x6CE0
-                                          ? 1
-                                          : -1];
-typedef char OnlineFeatures_off_offerMgr
-    [offsetof(OnlineFeatures, offerMgr) == 0x6D1C ? 1 : -1];
-typedef char
-    OnlineFeatures_off_dadm[offsetof(OnlineFeatures, dadm) == 0x6D2C ? 1 : -1];
-typedef char OnlineFeatures_off_p6EE8[offsetof(OnlineFeatures, p6EE8) == 0x6EE8
-                                          ? 1
-                                          : -1];
-typedef char OnlineFeatures_off_vec6EF0
-    [offsetof(OnlineFeatures, vec6EF0) == 0x6EF0 ? 1 : -1];
-typedef char OnlineFeatures_off_file6F10
-    [offsetof(OnlineFeatures, file6F10) == 0x6F10 ? 1 : -1];
+typedef char OnlineFeatures_Achievement_size[sizeof(OnlineFeatures::Achievement) == 0x124 ? 1 : -1];
+typedef char OnlineFeatures_off_unk60[offsetof(OnlineFeatures, unk60) == 0x60 ? 1 : -1];
+typedef char OnlineFeatures_off_attr64[offsetof(OnlineFeatures, attr64) == 0x64 ? 1 : -1];
+typedef char OnlineFeatures_off_attrA4[offsetof(OnlineFeatures, attrA4) == 0xA4 ? 1 : -1];
+typedef char OnlineFeatures_off_attrCC[offsetof(OnlineFeatures, attrCC) == 0xCC ? 1 : -1];
+typedef char OnlineFeatures_off_unkDC[offsetof(OnlineFeatures, unkDC) == 0xDC ? 1 : -1];
+typedef char OnlineFeatures_off_textTable[offsetof(OnlineFeatures, textTable) == 0xF0 ? 1 : -1];
+typedef char OnlineFeatures_off_vec11C[offsetof(OnlineFeatures, vec11C) == 0x11C ? 1 : -1];
+typedef char OnlineFeatures_off_definitions[offsetof(OnlineFeatures, definitions) == 0x140 ? 1 : -1];
+typedef char OnlineFeatures_off_vec6B80[offsetof(OnlineFeatures, vec6B80) == 0x6B80 ? 1 : -1];
+typedef char OnlineFeatures_off_strA[offsetof(OnlineFeatures, strA) == 0x6B94 ? 1 : -1];
+typedef char OnlineFeatures_off_accountName2[offsetof(OnlineFeatures, accountName2) == 0x6C04 ? 1 : -1];
+typedef char OnlineFeatures_off_strB[offsetof(OnlineFeatures, strB) == 0x6C3C ? 1 : -1];
+typedef char OnlineFeatures_off_vec6C90[offsetof(OnlineFeatures, vec6C90) == 0x6C90 ? 1 : -1];
+typedef char OnlineFeatures_off_p6CE0[offsetof(OnlineFeatures, p6CE0) == 0x6CE0 ? 1 : -1];
+typedef char OnlineFeatures_off_offerMgr[offsetof(OnlineFeatures, offerMgr) == 0x6D1C ? 1 : -1];
+typedef char OnlineFeatures_off_dadm[offsetof(OnlineFeatures, dadm) == 0x6D2C ? 1 : -1];
+typedef char OnlineFeatures_off_p6EE8[offsetof(OnlineFeatures, p6EE8) == 0x6EE8 ? 1 : -1];
+typedef char OnlineFeatures_off_vec6EF0[offsetof(OnlineFeatures, vec6EF0) == 0x6EF0 ? 1 : -1];
+typedef char OnlineFeatures_off_file6F10[offsetof(OnlineFeatures, file6F10) == 0x6F10 ? 1 : -1];
 typedef char OnlineFeatures_size[sizeof(OnlineFeatures) == 0x6F14 ? 1 : -1];

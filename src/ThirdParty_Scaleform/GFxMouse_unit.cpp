@@ -10,151 +10,179 @@ template <> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
 
 // The exe calls the twips conversion of a Double out of line (x * 20.0).
 // FUNCTION: 0x00920140
-template <> inline __declspec(noinline) Double PixelsToTwips<Double>(Double x) {
-  return Double((x)*Double(20.));
+template <> inline __declspec(noinline) Double PixelsToTwips<Double>(Double x)
+{
+    return Double((x)*Double(20.));
 }
 
 // FUNCTION: 0x0092B7C0
-template <> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>() {
-  CheckProxy();
-  GPtr<GFxASCharacter> retained(pObject);
-  return GPtr<GFxASCharacter>(retained);
+template <> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
+{
+    CheckProxy();
+    GPtr<GFxASCharacter> retained(pObject);
+    return GPtr<GFxASCharacter>(retained);
 }
 
-GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity() { return ActiveEntity; }
+GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
+{
+    return ActiveEntity;
+}
 
 // FUNCTION: 0x0096EF90
-void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg) {
-  GPtr<GFxASCharacter> activeEntityVar = msArg->GetActiveEntity();
-  GPtr<GFxASCharacter> topmostEntityVar =
-      msArg->TopmostEntity.operator GPtr<GFxASCharacter>();
+void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg)
+{
+    GPtr<GFxASCharacter> activeEntityVar = msArg->GetActiveEntity();
+    GPtr<GFxASCharacter> topmostEntityVar = msArg->TopmostEntity.operator GPtr<GFxASCharacter>();
 
-  if (msArg->PrevButtonsState & 1) {
-    if (!msArg->MouseInsideEntityLast) {
-      if (topmostEntityVar == activeEntityVar) {
-        if (activeEntityVar) {
-          activeEntityVar->OnButtonEvent(GFxEventId(
-              GFxEventId::Event_DragOver, GFxKey::VoidSymbol, 0, 0,
-              (UInt8)mouseIndexArg, activeEntityVar->IncrementRollOverCnt()));
+    if (msArg->PrevButtonsState & 1)
+    {
+        if (!msArg->MouseInsideEntityLast)
+        {
+            if (topmostEntityVar == activeEntityVar)
+            {
+                if (activeEntityVar)
+                {
+                    activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOver, GFxKey::VoidSymbol, 0, 0,
+                                                              (UInt8)mouseIndexArg,
+                                                              activeEntityVar->IncrementRollOverCnt()));
+                }
+                msArg->MouseInsideEntityLast = true;
+            }
         }
-        msArg->MouseInsideEntityLast = true;
-      }
-    } else if (topmostEntityVar != activeEntityVar) {
-      if (activeEntityVar) {
-        activeEntityVar->OnButtonEvent(GFxEventId(
-            GFxEventId::Event_DragOut, GFxKey::VoidSymbol, 0, 0,
-            (UInt8)mouseIndexArg, activeEntityVar->DecrementRollOverCnt()));
-      }
-      msArg->MouseInsideEntityLast = false;
-    }
-
-    if ((!activeEntityVar || activeEntityVar->GetTrackAsMenu()) &&
-        topmostEntityVar && topmostEntityVar != activeEntityVar &&
-        topmostEntityVar->GetTrackAsMenu()) {
-      activeEntityVar = topmostEntityVar;
-      activeEntityVar->OnButtonEvent(GFxEventId(
-          GFxEventId::Event_DragOver, GFxKey::VoidSymbol, 0, 0,
-          (UInt8)mouseIndexArg, activeEntityVar->IncrementRollOverCnt()));
-      msArg->MouseInsideEntityLast = true;
-    }
-
-    if (!(msArg->CurButtonsState & 1) && activeEntityVar) {
-      if (msArg->MouseInsideEntityLast) {
-        activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_Release,
-                                                  GFxKey::VoidSymbol, 0, 0,
-                                                  (UInt8)mouseIndexArg));
-      } else {
-        if (!activeEntityVar->GetTrackAsMenu()) {
-          activeEntityVar->OnButtonEvent(
-              GFxEventId(GFxEventId::Event_ReleaseOutside, GFxKey::VoidSymbol,
-                         0, 0, (UInt8)mouseIndexArg));
+        else if (topmostEntityVar != activeEntityVar)
+        {
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOut, GFxKey::VoidSymbol, 0, 0,
+                                                          (UInt8)mouseIndexArg,
+                                                          activeEntityVar->DecrementRollOverCnt()));
+            }
+            msArg->MouseInsideEntityLast = false;
         }
-        activeEntityVar = NULL;
-      }
-    }
-  }
 
-  if (!(msArg->PrevButtonsState & 1)) {
-    if (topmostEntityVar != activeEntityVar) {
-      if (activeEntityVar) {
-        activeEntityVar->OnButtonEvent(GFxEventId(
-            GFxEventId::Event_RollOut, GFxKey::VoidSymbol, 0, 0,
-            (UInt8)mouseIndexArg, activeEntityVar->DecrementRollOverCnt()));
-      }
-      activeEntityVar = topmostEntityVar;
-      if (activeEntityVar) {
-        activeEntityVar->OnButtonEvent(GFxEventId(
-            GFxEventId::Event_RollOver, GFxKey::VoidSymbol, 0, 0,
-            (UInt8)mouseIndexArg, activeEntityVar->IncrementRollOverCnt()));
-      }
-      msArg->MouseInsideEntityLast = true;
+        if ((!activeEntityVar || activeEntityVar->GetTrackAsMenu()) && topmostEntityVar &&
+            topmostEntityVar != activeEntityVar && topmostEntityVar->GetTrackAsMenu())
+        {
+            activeEntityVar = topmostEntityVar;
+            activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_DragOver, GFxKey::VoidSymbol, 0, 0,
+                                                      (UInt8)mouseIndexArg, activeEntityVar->IncrementRollOverCnt()));
+            msArg->MouseInsideEntityLast = true;
+        }
+
+        if (!(msArg->CurButtonsState & 1) && activeEntityVar)
+        {
+            if (msArg->MouseInsideEntityLast)
+            {
+                activeEntityVar->OnButtonEvent(
+                    GFxEventId(GFxEventId::Event_Release, GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+            }
+            else
+            {
+                if (!activeEntityVar->GetTrackAsMenu())
+                {
+                    activeEntityVar->OnButtonEvent(
+                        GFxEventId(GFxEventId::Event_ReleaseOutside, GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+                }
+                activeEntityVar = NULL;
+            }
+        }
     }
 
-    if (msArg->CurButtonsState & 1) {
-      if (activeEntityVar) {
-        activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_Press,
-                                                  GFxKey::VoidSymbol, 0, 0,
-                                                  (UInt8)mouseIndexArg));
-      }
-      msArg->MouseInsideEntityLast = true;
-    }
-  }
+    if (!(msArg->PrevButtonsState & 1))
+    {
+        if (topmostEntityVar != activeEntityVar)
+        {
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_RollOut, GFxKey::VoidSymbol, 0, 0,
+                                                          (UInt8)mouseIndexArg,
+                                                          activeEntityVar->DecrementRollOverCnt()));
+            }
+            activeEntityVar = topmostEntityVar;
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(GFxEventId(GFxEventId::Event_RollOver, GFxKey::VoidSymbol, 0, 0,
+                                                          (UInt8)mouseIndexArg,
+                                                          activeEntityVar->IncrementRollOverCnt()));
+            }
+            msArg->MouseInsideEntityLast = true;
+        }
 
-  msArg->SetActiveEntity(activeEntityVar);
+        if (msArg->CurButtonsState & 1)
+        {
+            if (activeEntityVar)
+            {
+                activeEntityVar->OnButtonEvent(
+                    GFxEventId(GFxEventId::Event_Press, GFxKey::VoidSymbol, 0, 0, (UInt8)mouseIndexArg));
+            }
+            msArg->MouseInsideEntityLast = true;
+        }
+    }
+
+    msArg->SetActiveEntity(activeEntityVar);
 }
 
 // Sends the cursor shape for one mouse to the movie's user event handler.
 // FUNCTION: 0x009BF6E0
-bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex,
-                                         UInt cursorType) {
-  if (proot->pUserEventHandler) {
-    proot->pUserEventHandler->HandleEvent(
-        proot,
-        GFxMouseCursorEvent(GFxMouseCursorEvent::CursorShapeType(cursorType),
-                            mouseIndex));
-    return true;
-  }
-  return false;
+bool GASMouseCtorFunction::SetCursorType(GFxMovieRoot *proot, UInt mouseIndex, UInt cursorType)
+{
+    if (proot->pUserEventHandler)
+    {
+        proot->pUserEventHandler->HandleEvent(
+            proot, GFxMouseCursorEvent(GFxMouseCursorEvent::CursorShapeType(cursorType), mouseIndex));
+        return true;
+    }
+    return false;
 }
 
 // Mouse.getTopMostEntity([testAll [, mouseIndex]]) or ([mouseIndex]) or (x, y
 // [, testAll]).
 // FUNCTION: 0x009BF800
-void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn) {
-  fn.Result->SetUndefined();
-  GFxMovieRoot *proot = fn.Env->GetMovieRoot();
-  UInt mouseIndex = 0;
-  bool testAll = true;
-  bool useMouse = true;
-  if (fn.NArgs >= 1) {
-    if (fn.Arg(0).GetType() == GASValue::BOOLEAN) {
-      testAll = fn.Arg(0).ToBool(fn.Env);
-      if (fn.NArgs >= 2)
-        mouseIndex = (UInt)fn.Arg(1).ToNumber(fn.Env);
-    } else if (fn.NArgs == 1) {
-      mouseIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
-    } else if (fn.NArgs >= 2) {
-      if (fn.NArgs >= 3)
-        testAll = fn.Arg(2).ToBool(fn.Env);
-      useMouse = false;
+void GASMouseCtorFunction::GetTopMostEntity(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    GFxMovieRoot *proot = fn.Env->GetMovieRoot();
+    UInt mouseIndex = 0;
+    bool testAll = true;
+    bool useMouse = true;
+    if (fn.NArgs >= 1)
+    {
+        if (fn.Arg(0).GetType() == GASValue::BOOLEAN)
+        {
+            testAll = fn.Arg(0).ToBool(fn.Env);
+            if (fn.NArgs >= 2)
+                mouseIndex = (UInt)fn.Arg(1).ToNumber(fn.Env);
+        }
+        else if (fn.NArgs == 1)
+        {
+            mouseIndex = (UInt)fn.Arg(0).ToNumber(fn.Env);
+        }
+        else if (fn.NArgs >= 2)
+        {
+            if (fn.NArgs >= 3)
+                testAll = fn.Arg(2).ToBool(fn.Env);
+            useMouse = false;
+        }
     }
-  }
-  GPointF mousePos;
-  if (useMouse) {
-    if (mouseIndex >= proot->GetMouseCursorCount())
-      return;
-    const GFxMouseState *pms = proot->GetMouseState(mouseIndex);
-    mousePos = pms->GetLastPosition();
-  } else {
-    Float x = (Float)PixelsToTwips(fn.Arg(0).ToNumber(fn.Env));
-    Float y = (Float)PixelsToTwips(fn.Arg(1).ToNumber(fn.Env));
-    GFxSprite *pmainMovie = proot->pLevel0Movie;
-    if (!pmainMovie)
-      return;
-    GRenderer::Matrix m = pmainMovie->GetWorldMatrix();
-    m.Transform(&mousePos, GPointF(x, y));
-  }
-  GFxASCharacter *ptopCh = proot->GetTopMostEntity(mousePos, testAll);
-  if (ptopCh)
-    fn.Result->SetAsCharacter(ptopCh);
+    GPointF mousePos;
+    if (useMouse)
+    {
+        if (mouseIndex >= proot->GetMouseCursorCount())
+            return;
+        const GFxMouseState *pms = proot->GetMouseState(mouseIndex);
+        mousePos = pms->GetLastPosition();
+    }
+    else
+    {
+        Float x = (Float)PixelsToTwips(fn.Arg(0).ToNumber(fn.Env));
+        Float y = (Float)PixelsToTwips(fn.Arg(1).ToNumber(fn.Env));
+        GFxSprite *pmainMovie = proot->pLevel0Movie;
+        if (!pmainMovie)
+            return;
+        GRenderer::Matrix m = pmainMovie->GetWorldMatrix();
+        m.Transform(&mousePos, GPointF(x, y));
+    }
+    GFxASCharacter *ptopCh = proot->GetTopMostEntity(mousePos, testAll);
+    if (ptopCh)
+        fn.Result->SetAsCharacter(ptopCh);
 }

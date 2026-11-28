@@ -7,142 +7,170 @@ void operator delete(void *p) throw();
 #include "Gff4/Template.h"
 
 // out of line in the exe
-template <>
-void std::vector<unsigned int>::push_back(const unsigned int &value);
+template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 
 // From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
 // FUNCTION: 0x0064B570
-HostilityRow::HostilityRow() {
-  unk0 = -1;
-  groups = 0;
+HostilityRow::HostilityRow()
+{
+    unk0 = -1;
+    groups = 0;
 }
 
 // From src/AI/0x0064B5B0_HostilityRow_FindGroupIndex.cpp
 // FUNCTION: 0x0064B5B0
-int HostilityRow::FindGroupIndex(unsigned int group) {
-  if (groups == 0 || groups->empty()) {
-    return -1;
-  }
-  int lo = -1;
-  int hi = groups->size() - 1;
-  while (hi - lo > 1) {
-    int mid = (hi + lo) / 2;
-    if (group <= (*groups)[mid]) {
-      hi = mid;
-    } else {
-      lo = mid;
+int HostilityRow::FindGroupIndex(unsigned int group)
+{
+    if (groups == 0 || groups->empty())
+    {
+        return -1;
     }
-  }
-  if ((*groups)[hi] == group) {
-    return hi;
-  }
-  return -1;
+    int lo = -1;
+    int hi = groups->size() - 1;
+    while (hi - lo > 1)
+    {
+        int mid = (hi + lo) / 2;
+        if (group <= (*groups)[mid])
+        {
+            hi = mid;
+        }
+        else
+        {
+            lo = mid;
+        }
+    }
+    if ((*groups)[hi] == group)
+    {
+        return hi;
+    }
+    return -1;
 }
 
 // From src/AI/0x0064B690_HostilityRow_Save.cpp
 // FUNCTION: 0x0064B690
-void HostilityRow::Save(void *saveStruct) {
-  Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
-  if (block->block) {
-    Gff4::BlockRef local;
-    saveStruct = (void *)unk0;
-    block->SetUInt32(0x4043, &saveStruct);
-    block->GetStructFieldRef(&local, 0x4044);
-    if (local.block) {
-      unsigned int count = groups ? groups->size() : 0;
-      local.ResizeList(count);
-      for (unsigned int i = 0; i < count; ++i) {
-        saveStruct = (void *)(*groups)[i];
-        local.SetListElementDword(i, (int *)&saveStruct);
-      }
+void HostilityRow::Save(void *saveStruct)
+{
+    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    if (block->block)
+    {
+        Gff4::BlockRef local;
+        saveStruct = (void *)unk0;
+        block->SetUInt32(0x4043, &saveStruct);
+        block->GetStructFieldRef(&local, 0x4044);
+        if (local.block)
+        {
+            unsigned int count = groups ? groups->size() : 0;
+            local.ResizeList(count);
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                saveStruct = (void *)(*groups)[i];
+                local.SetListElementDword(i, (int *)&saveStruct);
+            }
+        }
     }
-  }
 }
 
 // From src/AI/0x0064B810_HostilityRow_IsHostileTo.cpp
 // FUNCTION: 0x0064B810
-int HostilityRow::IsHostileTo(unsigned int group) {
-  return FindGroupIndex(group) != -1;
+int HostilityRow::IsHostileTo(unsigned int group)
+{
+    return FindGroupIndex(group) != -1;
 }
 
 // From src/AI/0x0064BB10_HostilityRow_RemoveHostileGroup.cpp
 // FUNCTION: 0x0064BB10
-int HostilityRow::RemoveHostileGroup(unsigned int group) {
-  if (groups != 0) {
-    int index = FindGroupIndex(group);
-    if (index != -1) {
-      groups->RemoveAt(index);
-      return true;
+int HostilityRow::RemoveHostileGroup(unsigned int group)
+{
+    if (groups != 0)
+    {
+        int index = FindGroupIndex(group);
+        if (index != -1)
+        {
+            groups->RemoveAt(index);
+            return true;
+        }
     }
-  }
-  return false;
+    return false;
 }
 
 // From src/AI/0x0064BB80_HostilityRow_Clear.cpp
 // FUNCTION: 0x0064BB80
-void HostilityRow::Clear() {
-  if (groups != 0) {
-    while (!groups->empty()) {
-      RemoveHostileGroup((*groups)[0]);
+void HostilityRow::Clear()
+{
+    if (groups != 0)
+    {
+        while (!groups->empty())
+        {
+            RemoveHostileGroup((*groups)[0]);
+        }
+        delete groups;
+        groups = 0;
     }
-    delete groups;
-    groups = 0;
-  }
 }
 
 // From src/AI/0x0064BC00_HostilityRow_AddHostileGroup.cpp
 // FUNCTION: 0x0064BC00
-int HostilityRow::AddHostileGroup(unsigned int group) {
-  unsigned int index = 0;
-  if (!groups)
-    groups = new ECBase::ECDynArray<unsigned int>(0);
-  if (!groups->size()) {
+int HostilityRow::AddHostileGroup(unsigned int group)
+{
+    unsigned int index = 0;
+    if (!groups)
+        groups = new ECBase::ECDynArray<unsigned int>(0);
+    if (!groups->size())
+    {
+        groups->push_back(group);
+        return 1;
+    }
+    {
+        unsigned int value = group;
+        while (index < (unsigned int)groups->size())
+        {
+            if (value == (*groups)[index])
+                return 0;
+            if (value < (*groups)[index])
+            {
+                groups->InsertAt(group, index);
+                return 1;
+            }
+            ++index;
+        }
+    }
     groups->push_back(group);
     return 1;
-  }
-  {
-    unsigned int value = group;
-    while (index < (unsigned int)groups->size()) {
-      if (value == (*groups)[index])
-        return 0;
-      if (value < (*groups)[index]) {
-        groups->InsertAt(group, index);
-        return 1;
-      }
-      ++index;
-    }
-  }
-  groups->push_back(group);
-  return 1;
 }
 
 // From src/AI/0x0064BD20_HostilityRow_Load.cpp
 // FUNCTION: 0x0064BD20
-void HostilityRow::Load(void *saveStruct) {
-  Gff4::BlockRef *r = (Gff4::BlockRef *)saveStruct;
-  if (*(int *)saveStruct != 0) {
-    unsigned int tmp = (unsigned int)unk0;
-    unk0 = (int)r->GetRawDword(0x4043, &tmp);
-    int sub[3];
-    r->GetStructFieldRef(sub, 0x4044);
-    if (sub[0] != 0) {
-      Gff4::BlockRef *list = (Gff4::BlockRef *)sub;
-      unsigned int count = list->GetListCount();
-      unsigned int n = 0;
-      if (count > 0) {
-        do {
-          unsigned int group = list->GetListElementDword(n);
-          AddHostileGroup(group);
-          n = n + 1;
-        } while (n < count);
-      }
+void HostilityRow::Load(void *saveStruct)
+{
+    Gff4::BlockRef *r = (Gff4::BlockRef *)saveStruct;
+    if (*(int *)saveStruct != 0)
+    {
+        unsigned int tmp = (unsigned int)unk0;
+        unk0 = (int)r->GetRawDword(0x4043, &tmp);
+        int sub[3];
+        r->GetStructFieldRef(sub, 0x4044);
+        if (sub[0] != 0)
+        {
+            Gff4::BlockRef *list = (Gff4::BlockRef *)sub;
+            unsigned int count = list->GetListCount();
+            unsigned int n = 0;
+            if (count > 0)
+            {
+                do
+                {
+                    unsigned int group = list->GetListElementDword(n);
+                    AddHostileGroup(group);
+                    n = n + 1;
+                } while (n < count);
+            }
+        }
     }
-  }
 }
 
 // From src/AI/0x0064BDA0_HostilityRow_DefineSaveStruct.cpp
 // FUNCTION: 0x0064BDA0
-void HostilityRow::DefineSaveStruct(void *schema) {
-  ((Gff4::Template *)schema)->AddField(0x4043, Gff4::FieldType(4));
-  ((Gff4::Template *)schema)->AddField(0x4044, Gff4::FieldType(0x80000004));
+void HostilityRow::DefineSaveStruct(void *schema)
+{
+    ((Gff4::Template *)schema)->AddField(0x4043, Gff4::FieldType(4));
+    ((Gff4::Template *)schema)->AddField(0x4044, Gff4::FieldType(0x80000004));
 }

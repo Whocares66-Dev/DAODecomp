@@ -2,15 +2,18 @@
 
 // From src/GUI/0x007C9840_MinimapRenderOperation_Execute.cpp
 // FUNCTION: 0x007C9840
-void MinimapRenderOperation::Execute() {
-  if (this->guiMap != 0) {
-    this->guiMap->BeginMaskRender(false);
-    this->guiMap->StampBrush(this->unk10);
-    this->guiMap->EndMaskRender();
-  }
-  this->pending = 0;
+void MinimapRenderOperation::Execute()
+{
+    if (this->guiMap != 0)
+    {
+        this->guiMap->BeginMaskRender(false);
+        this->guiMap->StampBrush(this->unk10);
+        this->guiMap->EndMaskRender();
+    }
+    this->pending = 0;
 }
 
-MinimapRenderOperation *CreateMinimapRenderOperationForVtable() {
-  return new MinimapRenderOperation;
+MinimapRenderOperation *CreateMinimapRenderOperationForVtable()
+{
+    return new MinimapRenderOperation;
 }

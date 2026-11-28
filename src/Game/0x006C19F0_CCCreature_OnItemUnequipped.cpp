@@ -16,96 +16,110 @@ class CClientExoApp;
 class AIMaster;
 class Equipment;
 
-class CCItem {
-public:
-  int pad0;
-  SmartData::Attribute<unsigned int> id; // 0x04
-  int pad1[(0x70 - 0x14) / 4];
-  unsigned char
-      effects[sizeof(SEffectsHolder)]; // 0x70, abstract subobject storage
-  int pad2[(0x4a8 - 0x70 - sizeof(SEffectsHolder)) / 4];
-  unsigned int wearer; // 0x4a8
-  int pad3[(0x5d0 - 0x4ac) / 4];
-  SmartData::Attribute<bool> unk5D0; // 0x5d0
-  void RemoveCreatedEffects(CCCreature *wearer, unsigned int creatorId);
+class CCItem
+{
+  public:
+    int pad0;
+    SmartData::Attribute<unsigned int> id; // 0x04
+    int pad1[(0x70 - 0x14) / 4];
+    unsigned char effects[sizeof(SEffectsHolder)]; // 0x70, abstract subobject storage
+    int pad2[(0x4a8 - 0x70 - sizeof(SEffectsHolder)) / 4];
+    unsigned int wearer; // 0x4a8
+    int pad3[(0x5d0 - 0x4ac) / 4];
+    SmartData::Attribute<bool> unk5D0; // 0x5d0
+    void RemoveCreatedEffects(CCCreature *wearer, unsigned int creatorId);
 };
 
-class CCCreatureStats {
-public:
-  void ApplyItemStats(CCItem *item, float scale);
-  void ReapplyPassivesForCondition();
+class CCCreatureStats
+{
+  public:
+    void ApplyItemStats(CCItem *item, float scale);
+    void ReapplyPassivesForCondition();
 };
 
-class CAppearance {
-public:
-  void ClearInventorySlot(int invSlot, CCItem *item);
+class CAppearance
+{
+  public:
+    void ClearInventorySlot(int invSlot, CCItem *item);
 };
 
 extern CClientExoApp *g_clientExoApp;
 
-class CCObject {
-public:
-  int IsEventEnabled(unsigned int key);
+class CCObject
+{
+  public:
+    int IsEventEnabled(unsigned int key);
 };
 
-class CCCreature : public CCObject {
-public:
-  int pad0;
-  SmartData::Attribute<unsigned int> id; // 0x04
-  int pad1[(0x7b0 - 0x14) / 4];
-  CAppearance *appearance; // 0x7b0
-  int pad2[(0x7c4 - 0x7b4) / 4];
-  SmartData::Attribute<CCCreatureStats *> stats; // 0x7c4
-  int pad3[(0xbe0 - 0x7d4) / 4];
-  SmartData::Attribute<Equipment *> equipment; // 0xbe0
+class CCCreature : public CCObject
+{
+  public:
+    int pad0;
+    SmartData::Attribute<unsigned int> id; // 0x04
+    int pad1[(0x7b0 - 0x14) / 4];
+    CAppearance *appearance; // 0x7b0
+    int pad2[(0x7c4 - 0x7b4) / 4];
+    SmartData::Attribute<CCCreatureStats *> stats; // 0x7c4
+    int pad3[(0xbe0 - 0x7d4) / 4];
+    SmartData::Attribute<Equipment *> equipment; // 0xbe0
 
-  bool HasLootableBodyBag();
-  void RefreshWeaponStyleTrees();
-  void ApplyWieldModelTrees(CCItem *item, int kind);
-  void RefreshWieldedWeapons(int slot);
-  bool SetAppearance(CAppearance *current, bool async, bool hand, bool force);
-  __forceinline CAppearance *GetAppearance() const { return appearance; }
-  void OnItemUnequipped(CCItem *item, int slot);
+    bool HasLootableBodyBag();
+    void RefreshWeaponStyleTrees();
+    void ApplyWieldModelTrees(CCItem *item, int kind);
+    void RefreshWieldedWeapons(int slot);
+    bool SetAppearance(CAppearance *current, bool async, bool hand, bool force);
+    __forceinline CAppearance *GetAppearance() const
+    {
+        return appearance;
+    }
+    void OnItemUnequipped(CCItem *item, int slot);
 };
 
 // FUNCTION: 0x006C19F0
-void CCCreature::OnItemUnequipped(CCItem *item, int slot) {
-  if (item != 0) {
-    item->wearer = 0xffffffff;
-    equipment.NotifyObservers();
-    item->RemoveCreatedEffects(this, 0xffffffff);
-    stats.Get()->ApplyItemStats(item, -1.0f);
-    reinterpret_cast<SEffectsHolder *>(item->effects)->RemoveAllEffects();
-    if (!HasLootableBodyBag()) {
-      appearance->ClearInventorySlot(slot, item);
-      RefreshWeaponStyleTrees();
-      ApplyWieldModelTrees(item, 2);
-      SetAppearance(GetAppearance(), false, slot == 0 || slot == 1 || slot == 2,
-                    false);
-      RefreshWieldedWeapons(slot);
-    }
-    stats.Get()->ReapplyPassivesForCondition();
-    if (IsEventEnabled(0xc) == 1) {
-      if (!item->unk5D0.Get()) {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->type = 0xc;
-        ev->creator = id.Get();
-        ev->SetObject(0, item->id.Get());
-        ev->SetInteger(0, slot);
-        g_clientExoApp->aiMaster->DeliverNow(item->id.Get(), id.Get(), 10, ev);
-      }
-    }
-    if (g_clientExoApp->GetParty() != 0) {
-      CClientExoApp *app = g_clientExoApp;
-      unsigned int hero = g_clientExoApp->GetParty()->GetHero();
-      CCCreature *creature = app->GetCreatureById(hero);
-      if (creature != 0) {
-        unsigned int heroId = creature->id.Get();
-        unsigned int ownId = id.Get();
-        if (heroId == ownId) {
-          g_clientExoApp->GetParty()->heroEquipmentChanged = 1;
+void CCCreature::OnItemUnequipped(CCItem *item, int slot)
+{
+    if (item != 0)
+    {
+        item->wearer = 0xffffffff;
+        equipment.NotifyObservers();
+        item->RemoveCreatedEffects(this, 0xffffffff);
+        stats.Get()->ApplyItemStats(item, -1.0f);
+        reinterpret_cast<SEffectsHolder *>(item->effects)->RemoveAllEffects();
+        if (!HasLootableBodyBag())
+        {
+            appearance->ClearInventorySlot(slot, item);
+            RefreshWeaponStyleTrees();
+            ApplyWieldModelTrees(item, 2);
+            SetAppearance(GetAppearance(), false, slot == 0 || slot == 1 || slot == 2, false);
+            RefreshWieldedWeapons(slot);
         }
-      }
+        stats.Get()->ReapplyPassivesForCondition();
+        if (IsEventEnabled(0xc) == 1)
+        {
+            if (!item->unk5D0.Get())
+            {
+                CScriptEvent *ev = new CScriptEvent();
+                ev->type = 0xc;
+                ev->creator = id.Get();
+                ev->SetObject(0, item->id.Get());
+                ev->SetInteger(0, slot);
+                g_clientExoApp->aiMaster->DeliverNow(item->id.Get(), id.Get(), 10, ev);
+            }
+        }
+        if (g_clientExoApp->GetParty() != 0)
+        {
+            CClientExoApp *app = g_clientExoApp;
+            unsigned int hero = g_clientExoApp->GetParty()->GetHero();
+            CCCreature *creature = app->GetCreatureById(hero);
+            if (creature != 0)
+            {
+                unsigned int heroId = creature->id.Get();
+                unsigned int ownId = id.Get();
+                if (heroId == ownId)
+                {
+                    g_clientExoApp->GetParty()->heroEquipmentChanged = 1;
+                }
+            }
+        }
     }
-  }
 }

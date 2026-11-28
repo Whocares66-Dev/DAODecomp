@@ -8,11 +8,12 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
-namespace ECResMan {
-class TypeList : public ECBase::ECDynArray<ECBase::ECString> {
-public:
-  unsigned int
-  AddUnique(ECBase::ECString *type); // 0x004D0060, ret 4: the index of *type,
-                                     // appending it first when absent
+namespace ECResMan
+{
+class TypeList : public ECBase::ECDynArray<ECBase::ECString>
+{
+  public:
+    unsigned int AddUnique(ECBase::ECString *type); // 0x004D0060, ret 4: the index of *type,
+                                                    // appending it first when absent
 };
 } // namespace ECResMan

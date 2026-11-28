@@ -1,89 +1,99 @@
 #include "MeleeRings.h"
 #include <algorithm>
 
-struct LodLess {
-  bool operator()(const std::pair<unsigned int, float> &a,
-                  const std::pair<unsigned int, float> &b) const {
-    return a.second < b.second;
-  }
+struct LodLess
+{
+    bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const
+    {
+        return a.second < b.second;
+    }
 };
 
-__declspec(noinline) inline void Core::PointerArray::Free() throw() {
-  ::operator delete(data);
-  data = 0;
-  count = 0;
+__declspec(noinline) inline void Core::PointerArray::Free() throw()
+{
+    ::operator delete(data);
+    data = 0;
+    count = 0;
 }
 
-template <class T> FixedArray<T>::FixedArray(unsigned int n) {
-  data = 0;
-  count = n;
-  if (n > 0) {
-    data = new T[n]();
-  }
-}
-
-template <class T> void FixedArray<T>::Resize(unsigned int n) {
-  T *next = 0;
-  if (n > 0) {
-    next = new T[n]();
-    unsigned int copy = count < n ? count : n;
-    for (unsigned int i = 0; i < copy; ++i) {
-      next[i] = static_cast<T *>(data)[i];
+template <class T> FixedArray<T>::FixedArray(unsigned int n)
+{
+    data = 0;
+    count = n;
+    if (n > 0)
+    {
+        data = new T[n]();
     }
-  }
-  delete[] static_cast<T *>(data);
-  data = next;
-  count = n;
 }
 
-__forceinline float Distance(Math::Vector4f *point,
-                             const Math::Vector4f &position) {
-  __declspec(align(16)) Math::Vector4f p;
-  p.x = position.x;
-  p.y = position.y;
-  p.z = position.z;
-  __declspec(align(16)) Math::Vector4f d;
-  *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
-  float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
-  return sqrtf(q);
+template <class T> void FixedArray<T>::Resize(unsigned int n)
+{
+    T *next = 0;
+    if (n > 0)
+    {
+        next = new T[n]();
+        unsigned int copy = count < n ? count : n;
+        for (unsigned int i = 0; i < copy; ++i)
+        {
+            next[i] = static_cast<T *>(data)[i];
+        }
+    }
+    delete[] static_cast<T *>(data);
+    data = next;
+    count = n;
 }
 
-float __stdcall MeleeRing::ArcLength(float start, float end) {
-  float d = end - start;
-  if (end < start)
-    d = (360.0 - start) + end;
-  return d;
+__forceinline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
+{
+    __declspec(align(16)) Math::Vector4f p;
+    p.x = position.x;
+    p.y = position.y;
+    p.z = position.z;
+    __declspec(align(16)) Math::Vector4f d;
+    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
+    float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
+    return sqrtf(q);
 }
 
-__declspec(noinline) inline void MeleeRings::BuildEdgeDistanceKeys(
-    FixedArray<std::pair<unsigned, float> > *keys, Math::Vector4f *point) {
-  keys->Resize(rings.InlineSize());
-  unsigned count = keys->count;
-  for (unsigned i = 0; i < count; ++i) {
-    (i >= count ? s_emptyEdgeKey : keys->Data()[i]).first = i;
-    float dist = Distance(point, Slot(i)->centre);
-    float radius = Slot(i)->radius;
-    (i >= keys->count ? s_emptyEdgeKey : keys->Data()[i]).second =
-        dist - radius;
-    count = keys->count;
-  }
+float __stdcall MeleeRing::ArcLength(float start, float end)
+{
+    float d = end - start;
+    if (end < start)
+        d = (360.0 - start) + end;
+    return d;
+}
+
+__declspec(noinline) inline void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *keys,
+                                                                   Math::Vector4f *point)
+{
+    keys->Resize(rings.InlineSize());
+    unsigned count = keys->count;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        (i >= count ? s_emptyEdgeKey : keys->Data()[i]).first = i;
+        float dist = Distance(point, Slot(i)->centre);
+        float radius = Slot(i)->radius;
+        (i >= keys->count ? s_emptyEdgeKey : keys->Data()[i]).second = dist - radius;
+        count = keys->count;
+    }
 }
 
 // FUNCTION: 0x007CC1A0
-MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1) {
-  unsigned int i = 0;
-  FixedArray<std::pair<unsigned int, float> > keys(i);
-  BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
-  std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
-  for (; i < keys.Size(); ++i) {
-    std::pair<unsigned int, float> *e =
-        (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
-    MeleeRing *ring = Slot(e->first);
-    typedef float(__thiscall * ArcLengthCall)(MeleeRing *, float, float);
-    if (!(((ArcLengthCall)&MeleeRing::ArcLength)(
-              ring, ring->disabledStart, ring->disabledEnd) >= 360.0f)) {
-      return ring;
+MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1)
+{
+    unsigned int i = 0;
+    FixedArray<std::pair<unsigned int, float> > keys(i);
+    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
+    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
+    for (; i < keys.Size(); ++i)
+    {
+        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
+        MeleeRing *ring = Slot(e->first);
+        typedef float(__thiscall * ArcLengthCall)(MeleeRing *, float, float);
+        if (!(((ArcLengthCall)&MeleeRing::ArcLength)(ring, ring->disabledStart, ring->disabledEnd) >= 360.0f))
+        {
+            return ring;
+        }
     }
-  }
-  return 0;
+    return 0;
 }

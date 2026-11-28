@@ -11,21 +11,21 @@
 // +0x1C are never read or written in the loader or in Sample: pad.
 #include "SpawnVolume.h"
 
-namespace GraphicsStructures {
-class SpawnVolumeCylinder : public SpawnVolume {
-public:
-  virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
-                      bool invertNormals,
-                      bool normalsAsDirection); // slot 2, 0x0053E540
+namespace GraphicsStructures
+{
+class SpawnVolumeCylinder : public SpawnVolume
+{
+  public:
+    virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
+                        bool normalsAsDirection); // slot 2, 0x0053E540
 
-  float unk04;   // +0x04
-  float unk08;   // +0x08
-  char pad0C[4]; // +0x0C
-  float unk10;   // +0x10
-  float unk14;   // +0x14
-  float unk18;   // +0x18
-  char pad1C[4]; // +0x1C
+    float unk04;   // +0x04
+    float unk08;   // +0x08
+    char pad0C[4]; // +0x0C
+    float unk10;   // +0x10
+    float unk14;   // +0x14
+    float unk18;   // +0x18
+    char pad1C[4]; // +0x1C
 };
-typedef char
-    SpawnVolumeCylinder_size[sizeof(SpawnVolumeCylinder) == 0x20 ? 1 : -1];
+typedef char SpawnVolumeCylinder_size[sizeof(SpawnVolumeCylinder) == 0x20 ? 1 : -1];
 } // namespace GraphicsStructures

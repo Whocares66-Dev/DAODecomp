@@ -29,50 +29,43 @@
 #include <stddef.h>
 #include <stdio.h>
 
-class TiXmlDocument : public TiXmlNode {
-public:
-  TiXmlDocument();                         // 0x004B6090
-  TiXmlDocument(const char *documentName); // 0x004B6120
-  virtual ~TiXmlDocument(); // slot 0, 0x004980F0 (body 0x004980C0)
-  virtual void Print();     // slot 1 override, TiXmlDocument::Print 0x004B5710
-  virtual const char *
-  Parse(const char *text, void *prevData,
-        int encoding); // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
-  virtual void vf1C(); // slot 7
-  virtual void vf20(); // slot 8
-  virtual void vf24(); // slot 9
-  virtual void vf28(); // slot 10
-  virtual void vf2C(); // slot 11
-  virtual void vf30(); // slot 12
-  virtual void vf34(); // slot 13
-  virtual void vf38(); // slot 14
-  virtual TiXmlNode *Clone(); // slot 15, 0x004B6460
-  virtual void Accept();      // slot 16, 0x004B5750
+class TiXmlDocument : public TiXmlNode
+{
+  public:
+    TiXmlDocument();                         // 0x004B6090
+    TiXmlDocument(const char *documentName); // 0x004B6120
+    virtual ~TiXmlDocument();                // slot 0, 0x004980F0 (body 0x004980C0)
+    virtual void Print();                    // slot 1 override, TiXmlDocument::Print 0x004B5710
+    virtual const char *Parse(const char *text, void *prevData,
+                              int encoding); // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
+    virtual void vf1C();                     // slot 7
+    virtual void vf20();                     // slot 8
+    virtual void vf24();                     // slot 9
+    virtual void vf28();                     // slot 10
+    virtual void vf2C();                     // slot 11
+    virtual void vf30();                     // slot 12
+    virtual void vf34();                     // slot 13
+    virtual void vf38();                     // slot 14
+    virtual TiXmlNode *Clone();              // slot 15, 0x004B6460
+    virtual void Accept();                   // slot 16, 0x004B5750
 
-  bool LoadFile(FILE *file, int encoding); // 0x004B61D0
-  bool SaveFile(const char *filename);     // 0x004B63B0
-  bool SaveFile(FILE *fp);                 // 0x004B56B0
-  void SetError(int err, const char *loc, TiXmlParsingData *data,
-                int enc); // 0x004B7410
+    bool LoadFile(FILE *file, int encoding); // 0x004B61D0
+    bool SaveFile(const char *filename);     // 0x004B63B0
+    bool SaveFile(FILE *fp);                 // 0x004B56B0
+    void SetError(int err, const char *loc, TiXmlParsingData *data,
+                  int enc); // 0x004B7410
 
-  bool error;                // +0x2C
-  int errorId;               // +0x30
-  TiXmlString str;           // +0x34
-  int unk38;                 // +0x38
-  TiXmlCursor errorLocation; // +0x3C
-  bool unk44;                // +0x44
+    bool error;                // +0x2C
+    int errorId;               // +0x30
+    TiXmlString str;           // +0x34
+    int unk38;                 // +0x38
+    TiXmlCursor errorLocation; // +0x3C
+    bool unk44;                // +0x44
 };
-typedef char
-    TiXmlDocument_off_error[offsetof(TiXmlDocument, error) == 0x2C ? 1 : -1];
-typedef char TiXmlDocument_off_errorId[offsetof(TiXmlDocument, errorId) == 0x30
-                                           ? 1
-                                           : -1];
-typedef char
-    TiXmlDocument_off_str[offsetof(TiXmlDocument, str) == 0x34 ? 1 : -1];
-typedef char
-    TiXmlDocument_off_unk38[offsetof(TiXmlDocument, unk38) == 0x38 ? 1 : -1];
-typedef char TiXmlDocument_off_errorLocation
-    [offsetof(TiXmlDocument, errorLocation) == 0x3C ? 1 : -1];
-typedef char
-    TiXmlDocument_off_unk44[offsetof(TiXmlDocument, unk44) == 0x44 ? 1 : -1];
+typedef char TiXmlDocument_off_error[offsetof(TiXmlDocument, error) == 0x2C ? 1 : -1];
+typedef char TiXmlDocument_off_errorId[offsetof(TiXmlDocument, errorId) == 0x30 ? 1 : -1];
+typedef char TiXmlDocument_off_str[offsetof(TiXmlDocument, str) == 0x34 ? 1 : -1];
+typedef char TiXmlDocument_off_unk38[offsetof(TiXmlDocument, unk38) == 0x38 ? 1 : -1];
+typedef char TiXmlDocument_off_errorLocation[offsetof(TiXmlDocument, errorLocation) == 0x3C ? 1 : -1];
+typedef char TiXmlDocument_off_unk44[offsetof(TiXmlDocument, unk44) == 0x44 ? 1 : -1];
 typedef char TiXmlDocument_size[sizeof(TiXmlDocument) == 0x48 ? 1 : -1];

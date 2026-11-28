@@ -15,35 +15,37 @@
 #include "Physics/PhysicsNxClothVariableSet.h"
 class NxActor;
 
-namespace Physics {
-template <class T>
-class PhysicsNxActorVariableSet : public IPhysicsVariableSet {
-public:
-  PhysicsNxActorVariableSet(); // Inlined into VariableSetPool::Acquire.
-  virtual void Apply(); // slot 1: <NxMat34> 0x00838C50, <NxQuat> 0x00838AD0,
-                        // <NxVec3> 0x00838A60
-  virtual bool vf08();
-  virtual unsigned int vf0C();
-  virtual bool vf18();
-  virtual bool vf1C();
-  virtual bool vf20();
-  bool ShouldSkipApply(); // 0x008388B0 (folded across all three instantiations)
-  void MuteErrors();      // <NxVec3> 0x008389A0, <NxQuat> 0x008389E0, <NxMat34>
-                          // 0x00838A20
-  void UnmuteErrors();    // <NxVec3> 0x008389C0, <NxQuat> 0x00838A00, <NxMat34>
-                          // 0x00838A40
+namespace Physics
+{
+template <class T> class PhysicsNxActorVariableSet : public IPhysicsVariableSet
+{
+  public:
+    PhysicsNxActorVariableSet(); // Inlined into VariableSetPool::Acquire.
+    virtual void Apply();        // slot 1: <NxMat34> 0x00838C50, <NxQuat> 0x00838AD0,
+                                 // <NxVec3> 0x00838A60
+    virtual bool vf08();
+    virtual unsigned int vf0C();
+    virtual bool vf18();
+    virtual bool vf1C();
+    virtual bool vf20();
+    bool ShouldSkipApply(); // 0x008388B0 (folded across all three instantiations)
+    void MuteErrors();      // <NxVec3> 0x008389A0, <NxQuat> 0x008389E0, <NxMat34>
+                            // 0x00838A20
+    void UnmuteErrors();    // <NxVec3> 0x008389C0, <NxQuat> 0x00838A00, <NxMat34>
+                            // 0x00838A40
 
-  NxActor *nxActor; // +0x4: the actor (Apply reads it with slots
-                    // 0x18/0x20/0x34/0x14 on the actor)
-  T value;          // +0x8: the pending pose / quaternion / position
-  bool unk38;      // +0x38 for <NxMat34> (the byte after value; the constructor
-                   // 0x0082BEE0 clears it): meaning not proven
-  bool muteErrors; // +0x39 for <NxMat34>, the byte after unk38; the library
-                   // names MuteErrors/UnmuteErrors at 0x00838A20/0x00838A40
-                   // (read as the writers of this byte)
+    NxActor *nxActor; // +0x4: the actor (Apply reads it with slots
+                      // 0x18/0x20/0x34/0x14 on the actor)
+    T value;          // +0x8: the pending pose / quaternion / position
+    bool unk38;       // +0x38 for <NxMat34> (the byte after value; the constructor
+                      // 0x0082BEE0 clears it): meaning not proven
+    bool muteErrors;  // +0x39 for <NxMat34>, the byte after unk38; the library
+                      // names MuteErrors/UnmuteErrors at 0x00838A20/0x00838A40
+                      // (read as the writers of this byte)
 };
 
 template <class T>
-inline PhysicsNxActorVariableSet<T>::PhysicsNxActorVariableSet()
-    : nxActor(0), unk38(false), muteErrors(false) {}
+inline PhysicsNxActorVariableSet<T>::PhysicsNxActorVariableSet() : nxActor(0), unk38(false), muteErrors(false)
+{
+}
 } // namespace Physics

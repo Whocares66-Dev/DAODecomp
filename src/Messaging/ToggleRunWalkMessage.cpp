@@ -5,52 +5,61 @@ extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00771860_ToggleRunWalkMessage_GetType.cpp
 // FUNCTION: 0x00771860
-void *ToggleRunWalkMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void *ToggleRunWalkMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  return &s_classInfo;
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x007718A0_ToggleRunWalkMessage_InitType.cpp
 // FUNCTION: 0x007718A0
-void ToggleRunWalkMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard =
-          Messages::GameMessage::GetType::s_guard | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void ToggleRunWalkMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  if (s_classInfo.id == -1 &&
-      (Messages::GameMessage::GetType::s_guard & 1) == 0) {
-    Messages::GameMessage::GetType::s_guard =
-        Messages::GameMessage::GetType::s_guard | 1;
-    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // From src/Messaging/0x00776CC0_ToggleRunWalkMessage_Create.cpp
 // FUNCTION: 0x00776CC0
-void *ToggleRunWalkMessage::Create() { return new ToggleRunWalkMessage(); }
+void *ToggleRunWalkMessage::Create()
+{
+    return new ToggleRunWalkMessage();
+}
 
 // From src/Messaging/0x00779ED0_ToggleRunWalkMessage_Clone.cpp
 // FUNCTION: 0x00779ED0
-void *ToggleRunWalkMessage::Clone() { return new ToggleRunWalkMessage(*this); }
+void *ToggleRunWalkMessage::Clone()
+{
+    return new ToggleRunWalkMessage(*this);
+}
 
 // From src/Messaging/0x00779F40_ToggleRunWalkMessage_GetName.cpp
 // FUNCTION: 0x00779F40
-void *ToggleRunWalkMessage::GetName() {
-  static ECBase::ECString s_name(L"ToggleRunWalkMessage");
-  return &s_name;
+void *ToggleRunWalkMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ToggleRunWalkMessage");
+    return &s_name;
 }

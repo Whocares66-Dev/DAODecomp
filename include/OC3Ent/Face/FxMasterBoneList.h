@@ -3,19 +3,22 @@
 #include "dao_vc8_intrin.h"
 #include "OC3Ent/Face/FxMasterBoneListEntry.h"
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 class FxCompiledFaceGraph;
 class FxFaceGraph;
 
-class FxMasterBoneList {
-public:
-  virtual ~FxMasterBoneList(); // slot 0, 0x00A198D0
-  FxMasterBoneList();
-  void FUN_00A19360(FxFaceGraph *graph,
-                    FxCompiledFaceGraph *compiled); // 0x00A19360
+class FxMasterBoneList
+{
+  public:
+    virtual ~FxMasterBoneList(); // slot 0, 0x00A198D0
+    FxMasterBoneList();
+    void FUN_00A19360(FxFaceGraph *graph,
+                      FxCompiledFaceGraph *compiled); // 0x00A19360
 
-  FxArray<FxMasterBoneListEntry> bones; // +0x4
+    FxArray<FxMasterBoneListEntry> bones; // +0x4
 };
 
 class FxArchive;

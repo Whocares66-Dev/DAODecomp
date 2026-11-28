@@ -5,54 +5,61 @@ extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007719A0_CursorMovedMessage_GetType.cpp
 // FUNCTION: 0x007719A0
-void *CursorMovedMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void *CursorMovedMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  return &s_classInfo;
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x007719E0_CursorMovedMessage_InitType.cpp
 // FUNCTION: 0x007719E0
-void CursorMovedMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard =
-          Messages::GameMessage::GetType::s_guard | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void CursorMovedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  if ((s_classInfo.id == -1) &&
-      ((Messages::GameMessage::GetType::s_guard & 1) == 0)) {
-    Messages::GameMessage::GetType::s_guard =
-        Messages::GameMessage::GetType::s_guard | 1;
-    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // From src/Messaging/0x00776E00_CursorMovedMessage_Create.cpp
 // FUNCTION: 0x00776E00
-Messages::Message *CursorMovedMessage::Create() {
-  return new CursorMovedMessage();
+Messages::Message *CursorMovedMessage::Create()
+{
+    return new CursorMovedMessage();
 }
 
 // From src/Messaging/0x0077A090_CursorMovedMessage_Clone.cpp
 // FUNCTION: 0x0077A090
-void *CursorMovedMessage::Clone() { return new CursorMovedMessage(*this); }
+void *CursorMovedMessage::Clone()
+{
+    return new CursorMovedMessage(*this);
+}
 
 // From src/Messaging/0x0077A100_CursorMovedMessage_GetName.cpp
 // FUNCTION: 0x0077A100
-void *CursorMovedMessage::GetName() {
-  static ECBase::ECString s_name(L"CursorMovedMessage");
-  return &s_name;
+void *CursorMovedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CursorMovedMessage");
+    return &s_name;
 }

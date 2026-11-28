@@ -11,42 +11,51 @@
 // called as the wstring copy constructor (ecx = this, one const wstring&
 // argument), so it should be std::wstring::wstring (copy ctor).
 #include "Graphics/IMemoryFootprint.h" // verified class header (tools/adopt.py)
-namespace std {
-class wstring {
-public:
-  wstring(const wstring &source);
-  ~wstring();
-  int pad0[7];
+namespace std
+{
+class wstring
+{
+  public:
+    wstring(const wstring &source);
+    ~wstring();
+    int pad0[7];
 };
-template <class A, class B> struct pair {
-  A first;
-  B second;
-  pair(const pair &r);
+template <class A, class B> struct pair
+{
+    A first;
+    B second;
+    pair(const pair &r);
 };
 } // namespace std
 
-namespace Graphics {}
+namespace Graphics
+{
+}
 
-namespace GraphicsStructures {
-namespace Morph {
-class NodeInfo : public Graphics::IMemoryFootprint {
-public:
-  virtual ~NodeInfo();
-  virtual void GetMemoryFootprint(int *a, int *b);
-  float unk4;
-  float unk8;
-  float unkC;
-  int unk10;
-  int unk14;
-  int unk18;
-  bool unk1C;
-  int unk20;
+namespace GraphicsStructures
+{
+namespace Morph
+{
+class NodeInfo : public Graphics::IMemoryFootprint
+{
+  public:
+    virtual ~NodeInfo();
+    virtual void GetMemoryFootprint(int *a, int *b);
+    float unk4;
+    float unk8;
+    float unkC;
+    int unk10;
+    int unk14;
+    int unk18;
+    bool unk1C;
+    int unk20;
 };
 } // namespace Morph
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005694B0
 template <>
-std::pair<const std::wstring, GraphicsStructures::Morph::NodeInfo>::pair(
-    const pair &r)
-    : first(r.first), second(r.second) {}
+std::pair<const std::wstring, GraphicsStructures::Morph::NodeInfo>::pair(const pair &r)
+    : first(r.first), second(r.second)
+{
+}

@@ -5,23 +5,27 @@
 #include "GFxResource.h"
 #undef LoadBitmap
 void *FUN_00416D80(unsigned);
-struct StringData {
-  unsigned length, capacity;
-  volatile LONG refs;
-  char text[1];
+struct StringData
+{
+    unsigned length, capacity;
+    volatile LONG refs;
+    char text[1];
 };
-struct Object {
-  StringData *p;
-  Object *FUN_0090F2A0(const char *);
-  Object *FUN_0090FB90(Object *, unsigned, unsigned);
+struct Object
+{
+    StringData *p;
+    Object *FUN_0090F2A0(const char *);
+    Object *FUN_0090FB90(Object *, unsigned, unsigned);
 };
-struct Obj {
-  StringData *p;
-  void *FUN_0090FCC0(void *);
+struct Obj
+{
+    StringData *p;
+    void *FUN_0090FCC0(void *);
 };
-struct StringHolder {
-  StringData *p;
-  bool FUN_0091F8C0(const char *);
+struct StringHolder
+{
+    StringData *p;
+    bool FUN_0091F8C0(const char *);
 };
 struct Image;
 struct Log;
@@ -29,177 +33,206 @@ struct Wrapper;
 struct GFxHolder;
 Wrapper *FUN_00914E70(const char *, Image *, Log *);
 void FUN_00933510(GFxHolder *, const char *, ...);
-struct Interface {
-  virtual void f0();
-  virtual void f1();
-  virtual void f2();
-  virtual void *f3(int);
+struct Interface
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void *f3(int);
 };
-struct State {
-  char pad[16];
-  Interface iface;
+struct State
+{
+    char pad[16];
+    Interface iface;
 };
-struct StatePtr {
-  State *p;
-  __forceinline operator Interface *() { return p ? &p->iface : 0; }
+struct StatePtr
+{
+    State *p;
+    __forceinline operator Interface *()
+    {
+        return p ? &p->iface : 0;
+    }
 };
-struct Context {
-  char pad[0xc0];
-  StatePtr state;
+struct Context
+{
+    char pad[0xc0];
+    StatePtr state;
 };
 Context *__fastcall FUN_00930D10(char *);
 struct Ref;
-struct ReleaseInterface {
-  void *f0;
-  void(__fastcall *f1)(Ref *, int);
+struct ReleaseInterface
+{
+    void *f0;
+    void(__fastcall *f1)(Ref *, int);
 };
-struct Ref {
-  char pad[8];
-  ReleaseInterface *iface;
+struct Ref
+{
+    char pad[8];
+    ReleaseInterface *iface;
 };
-struct ResourceProvider {
-  virtual void f0();
-  virtual void f1();
-  virtual void f2();
-  virtual void f3();
-  virtual void f4();
-  virtual void f5();
-  virtual void f6();
-  virtual void f7();
-  virtual void f8();
-  virtual void f9();
-  virtual void f10();
-  virtual void f11();
-  virtual void f12();
-  virtual void f13();
-  virtual void f14();
-  virtual void f15();
-  virtual void f16();
-  virtual void f17();
-  virtual GFxResource *f18();
+struct ResourceProvider
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5();
+    virtual void f6();
+    virtual void f7();
+    virtual void f8();
+    virtual void f9();
+    virtual void f10();
+    virtual void f11();
+    virtual void f12();
+    virtual void f13();
+    virtual void f14();
+    virtual void f15();
+    virtual void f16();
+    virtual void f17();
+    virtual GFxResource *f18();
 };
-struct Holder {
-  char pad[0x74];
-  ResourceProvider *provider;
+struct Holder
+{
+    char pad[0x74];
+    ResourceProvider *provider;
 };
-struct Binding {
-  GFxResource *resource;
-  int other;
+struct Binding
+{
+    GFxResource *resource;
+    int other;
 };
-struct ResourceOwner : GFxResource {
-  bool FUN_0091AB00(Binding *, Object *);
+struct ResourceOwner : GFxResource
+{
+    bool FUN_0091AB00(Binding *, Object *);
 };
-struct GASBitmapData {
-  char pad[0x34];
-  GASBitmapData(int) throw();
-  void FUN_009A5020(int, GFxResource *);
-  static GASBitmapData *LoadBitmap(Holder *, Obj *);
+struct GASBitmapData
+{
+    char pad[0x34];
+    GASBitmapData(int) throw();
+    void FUN_009A5020(int, GFxResource *);
+    static GASBitmapData *LoadBitmap(Holder *, Obj *);
 };
 
-__forceinline void ReleaseStringData(StringData *data) {
-  if (InterlockedExchangeAdd(&data->refs, -1) - 1 == 0)
-    GMemory::Free(data);
+__forceinline void ReleaseStringData(StringData *data)
+{
+    if (InterlockedExchangeAdd(&data->refs, -1) - 1 == 0)
+        GMemory::Free(data);
 }
 
 // Loads a bitmap through the image callback or looks up an exported bitmap by
 // name.
 // FUNCTION: 0x009A5610
-GASBitmapData *GASBitmapData::LoadBitmap(Holder *holder, Obj *name) {
-  GASBitmapData *volatile result = 0;
-  ResourceOwner *owner = (ResourceOwner *)holder->provider->f18();
-  if (owner) {
-    ((GFxResource *)owner)->AddRef();
-    const char *text = name->p->text;
-    __declspec(align(2)) struct {
-      bool image, match;
-    } flags;
-    flags.image = false;
-
-    if (*text != 'i' && *text != 'I')
-      goto Lookup;
+GASBitmapData *GASBitmapData::LoadBitmap(Holder *holder, Obj *name)
+{
+    GASBitmapData *volatile result = 0;
+    ResourceOwner *owner = (ResourceOwner *)holder->provider->f18();
+    if (owner)
     {
-      Object lower;
-      name->FUN_0090FCC0(&lower);
-      Object prefix;
-      Object *part = lower.FUN_0090FB90(&prefix, 0, 6);
-      flags.match = strcmp(part->p->text, "img://") == 0;
-      ReleaseStringData(prefix.p);
-      if (!flags.match) {
-        Object longPrefix;
-        flags.match = ((StringHolder *)lower.FUN_0090FB90(&longPrefix, 0, 8))
-                          ->FUN_0091F8C0("imgps://");
-        ReleaseStringData(longPrefix.p);
-      }
-      if (flags.match)
-        flags.image = true;
-      ReleaseStringData(lower.p);
-    }
+        ((GFxResource *)owner)->AddRef();
+        const char *text = name->p->text;
+        __declspec(align(2)) struct
+        {
+            bool image, match;
+        } flags;
+        flags.image = false;
 
-    if (flags.image) {
-      Context *context = FUN_00930D10((char *)holder);
-      Interface *iface = context->state;
-      Ref *log = (Ref *)iface->f3(4);
-      Ref *loader = (Ref *)iface->f3(5);
-      GFxResource *resource =
-          (GFxResource *)FUN_00914E70(text, (Image *)loader, (Log *)log);
-      if (loader)
-        loader->iface->f1(loader, 0);
-      if (log)
-        log->iface->f1(log, 0);
+        if (*text != 'i' && *text != 'I')
+            goto Lookup;
+        {
+            Object lower;
+            name->FUN_0090FCC0(&lower);
+            Object prefix;
+            Object *part = lower.FUN_0090FB90(&prefix, 0, 6);
+            flags.match = strcmp(part->p->text, "img://") == 0;
+            ReleaseStringData(prefix.p);
+            if (!flags.match)
+            {
+                Object longPrefix;
+                flags.match = ((StringHolder *)lower.FUN_0090FB90(&longPrefix, 0, 8))->FUN_0091F8C0("imgps://");
+                ReleaseStringData(longPrefix.p);
+            }
+            if (flags.match)
+                flags.image = true;
+            ReleaseStringData(lower.p);
+        }
 
-      if (resource) {
-        void *mem = GMemory::Alloc(sizeof(GASBitmapData));
-        if (mem) {
-          ((int *)mem)[1] = 0x56471e89;
-          ((int *)mem)[2] = 0x9fe1234a;
-          result = new (mem) GASBitmapData((int)holder);
-        } else {
-          result = 0;
+        if (flags.image)
+        {
+            Context *context = FUN_00930D10((char *)holder);
+            Interface *iface = context->state;
+            Ref *log = (Ref *)iface->f3(4);
+            Ref *loader = (Ref *)iface->f3(5);
+            GFxResource *resource = (GFxResource *)FUN_00914E70(text, (Image *)loader, (Log *)log);
+            if (loader)
+                loader->iface->f1(loader, 0);
+            if (log)
+                log->iface->f1(log, 0);
+
+            if (resource)
+            {
+                void *mem = GMemory::Alloc(sizeof(GASBitmapData));
+                if (mem)
+                {
+                    ((int *)mem)[1] = 0x56471e89;
+                    ((int *)mem)[2] = 0x9fe1234a;
+                    result = new (mem) GASBitmapData((int)holder);
+                }
+                else
+                {
+                    result = 0;
+                }
+                result->FUN_009A5020((int)holder, resource);
+                resource->Release();
+            }
+            else
+            {
+                FUN_00933510((GFxHolder *)holder,
+                             "GASBitmapData::LoadBitmap: LoadMovieImageCallback failed "
+                             "to load image \"%s\"\n",
+                             text);
+            }
         }
-        result->FUN_009A5020((int)holder, resource);
-        resource->Release();
-      } else {
-        FUN_00933510((GFxHolder *)holder,
-                     "GASBitmapData::LoadBitmap: LoadMovieImageCallback failed "
-                     "to load image \"%s\"\n",
-                     text);
-      }
-    } else {
-      // Only the path that checked the prefix reloads the name here.
-      name = (Obj *volatile &)name;
-    Lookup:
-      Binding binding = {0, 0};
-      Object key;
-      key.FUN_0090F2A0(name->p->text);
-      bool failed = !owner->FUN_0091AB00(&binding, &key);
-      ReleaseStringData(key.p);
-      if (failed) {
-        if (binding.resource)
-          binding.resource->Release();
-        owner->Release();
-        return 0;
-      }
-      if ((binding.resource->GetResourceTypeCode() & 0xff00) != 0x100) {
-        if (binding.resource)
-          binding.resource->Release();
-        owner->Release();
-        return 0;
-      }
-      {
-        GFxResource *resource = binding.resource;
-        if (resource) {
-          void *mem = FUN_00416D80(sizeof(GASBitmapData));
-          if (mem)
-            result = new (mem) GASBitmapData((int)holder);
-          else
-            result = 0;
-          result->FUN_009A5020((int)holder, resource);
+        else
+        {
+            // Only the path that checked the prefix reloads the name here.
+            name = (Obj *volatile &)name;
+        Lookup:
+            Binding binding = {0, 0};
+            Object key;
+            key.FUN_0090F2A0(name->p->text);
+            bool failed = !owner->FUN_0091AB00(&binding, &key);
+            ReleaseStringData(key.p);
+            if (failed)
+            {
+                if (binding.resource)
+                    binding.resource->Release();
+                owner->Release();
+                return 0;
+            }
+            if ((binding.resource->GetResourceTypeCode() & 0xff00) != 0x100)
+            {
+                if (binding.resource)
+                    binding.resource->Release();
+                owner->Release();
+                return 0;
+            }
+            {
+                GFxResource *resource = binding.resource;
+                if (resource)
+                {
+                    void *mem = FUN_00416D80(sizeof(GASBitmapData));
+                    if (mem)
+                        result = new (mem) GASBitmapData((int)holder);
+                    else
+                        result = 0;
+                    result->FUN_009A5020((int)holder, resource);
+                }
+            }
+            if (binding.resource)
+                binding.resource->Release();
         }
-      }
-      if (binding.resource)
-        binding.resource->Release();
+        owner->Release();
     }
-    owner->Release();
-  }
-  return result;
+    return result;
 }

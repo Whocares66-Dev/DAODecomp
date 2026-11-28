@@ -1,9 +1,9 @@
 #include "ECBase/ECDynArray.h"
 template <> __declspec(nothrow) void std::vector<int>::_Tidy();
-template <>
-ECBase::ECDynArray<int>::ECDynArray(
-    unsigned int count); // 0x0040D610 (out of line)
-template <> inline ECBase::ECDynArray<int>::~ECDynArray() {}
+template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int count); // 0x0040D610 (out of line)
+template <> inline ECBase::ECDynArray<int>::~ECDynArray()
+{
+}
 #include "CSCommandHandler.h"
 #include "CRules.h"
 #include "CCObject.h"
@@ -36,10 +36,9 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray() {}
 #include "GameModeController.h"
 #include "CameraControllerExplore.h"
 #include <ostream>
-namespace std {
-template <>
-wostream &operator<< <wchar_t, char_traits<wchar_t> >(
-    wostream &, const char *); // 0x0051FEF0 (out of line)
+namespace std
+{
+template <> wostream &operator<< <wchar_t, char_traits<wchar_t> >(wostream &, const char *); // 0x0051FEF0 (out of line)
 }
 #include "WideStringStream.h"
 #include "Stub.h"
@@ -48,1155 +47,1334 @@ wostream &operator<< <wchar_t, char_traits<wchar_t> >(
 
 extern CRules *g_rules;
 
-WideStringStream &__cdecl operator<<(WideStringStream &stream,
-                                     const Vector3 &position);
+WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
 
 float __fastcall ClampReach60(CCCreature *creature, float value);
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-namespace FormPackage {
+namespace FormPackage
+{
 void __cdecl ReleaseForAbility(int ability);
 }
 
-template <>
-void std::vector<unsigned int>::push_back(
-    const unsigned int &value); // 0x006F1340 (out of line)
+template <> void std::vector<unsigned int>::push_back(const unsigned int &value); // 0x006F1340 (out of line)
 
-static __forceinline CDataArrays *CommandData(Command *c) { return c->data; }
-static __forceinline CurrentActionQueue *GetCurrentActionQueue(CCObject *o) {
-  return o->currentActionQueue;
+static __forceinline CDataArrays *CommandData(Command *c)
+{
+    return c->data;
 }
-static __forceinline void ClearCurrentActionQueue(CurrentActionQueue *q) {
-  q->command = 0;
+static __forceinline CurrentActionQueue *GetCurrentActionQueue(CCObject *o)
+{
+    return o->currentActionQueue;
 }
-static __forceinline void SetVector3(Vector3 &v, float a, float b, float c) {
-  v.x = a;
-  v.y = b;
-  v.z = c;
+static __forceinline void ClearCurrentActionQueue(CurrentActionQueue *q)
+{
+    q->command = 0;
 }
-static __forceinline void SetAttackDuration(CCCombatData *d, int duration) {
-  d->attackDuration = duration;
+static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
+{
+    v.x = a;
+    v.y = b;
+    v.z = c;
 }
-static __forceinline void SetAimLoopDuration(CCCombatData *d, int duration) {
-  d->aimLoopDuration = duration;
+static __forceinline void SetAttackDuration(CCCombatData *d, int duration)
+{
+    d->attackDuration = duration;
 }
-void Command::SetSequence(unsigned short s) { sequence = s; }
+static __forceinline void SetAimLoopDuration(CCCombatData *d, int duration)
+{
+    d->aimLoopDuration = duration;
+}
+void Command::SetSequence(unsigned short s)
+{
+    sequence = s;
+}
 
 // FUNCTION: 0x00742190
-int CSCommandHandler::End(void *object, void *command, int result, int extra) {
-  unsigned int idx = 0;
-  if (command != 0) {
-    idx = ((Command *)command)->type;
-  }
-  endImmediate = extra;
-  endResult = result;
-  if (endHandlers[idx] != 0) {
-    return (this->*endHandlers[idx])((Command *)command, (CCObject *)object);
-  }
-  return 0;
+int CSCommandHandler::End(void *object, void *command, int result, int extra)
+{
+    unsigned int idx = 0;
+    if (command != 0)
+    {
+        idx = ((Command *)command)->type;
+    }
+    endImmediate = extra;
+    endResult = result;
+    if (endHandlers[idx] != 0)
+    {
+        return (this->*endHandlers[idx])((Command *)command, (CCObject *)object);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x007421E0
-int CSCommandHandler::ExamineStart(Command *command, CCObject *object) {
-  object->GetCreature();
-  return 1;
+int CSCommandHandler::ExamineStart(Command *command, CCObject *object)
+{
+    object->GetCreature();
+    return 1;
 }
 
 // FUNCTION: 0x00742200
-int CSCommandHandler::TurnStart(Command *command, CCObject *object) {
-  CDataArrays *p = new CDataArrays(*CommandData(command));
-  object->AddSubAction(0x2a, (int)p, 0, 0, 0);
-  return 1;
+int CSCommandHandler::TurnStart(Command *command, CCObject *object)
+{
+    CDataArrays *p = new CDataArrays(*CommandData(command));
+    object->AddSubAction(0x2a, (int)p, 0, 0, 0);
+    return 1;
 }
 
 // FUNCTION: 0x00742280
-int CSCommandHandler::DropItemStart(Command *command, CCObject *object) {
-  CCObject *o = object->GetCreature();
-  if (o != 0) {
-    CDataArrays *d = new CDataArrays();
-    CDataArrays *src = command->data;
-    d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-    o->AddSubAction(0xe, (int)d, 0, 0, 0);
+int CSCommandHandler::DropItemStart(Command *command, CCObject *object)
+{
+    CCObject *o = object->GetCreature();
+    if (o != 0)
+    {
+        CDataArrays *d = new CDataArrays();
+        CDataArrays *src = command->data;
+        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        o->AddSubAction(0xe, (int)d, 0, 0, 0);
 
-    d = new CDataArrays();
-    src = command->data;
-    d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-    o->AddSubAction(0x28, (int)d, 0, 0, 0);
+        d = new CDataArrays();
+        src = command->data;
+        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        o->AddSubAction(0x28, (int)d, 0, 0, 0);
 
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    o->AddSubAction(0x11, (int)b, 0, 0, 0);
-  }
-  return 1;
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        o->AddSubAction(0x11, (int)b, 0, 0, 0);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x007423C0
-int CSCommandHandler::PickupItemStart(Command *command, CCObject *object) {
-  CCObject *o = object->GetCreature();
-  if (o != 0) {
-    CDataArrays *d = new CDataArrays();
-    CDataArrays *src = command->data;
-    d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-    o->AddSubAction(0xe, (int)d, 0, 0, 0);
+int CSCommandHandler::PickupItemStart(Command *command, CCObject *object)
+{
+    CCObject *o = object->GetCreature();
+    if (o != 0)
+    {
+        CDataArrays *d = new CDataArrays();
+        CDataArrays *src = command->data;
+        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        o->AddSubAction(0xe, (int)d, 0, 0, 0);
 
-    d = new CDataArrays();
-    src = command->data;
-    d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-    o->AddSubAction(0x28, (int)d, 0, 0, 0);
+        d = new CDataArrays();
+        src = command->data;
+        d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
+        o->AddSubAction(0x28, (int)d, 0, 0, 0);
 
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    o->AddSubAction(0x12, (int)b, 0, 0, 0);
-  }
-  return 1;
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        o->AddSubAction(0x12, (int)b, 0, 0, 0);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00742500
-int CSCommandHandler::ForceFollowObjectStart(Command *command,
-                                             CCObject *object) {
-  if (object != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x1b, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::ForceFollowObjectStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x1b, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x007425A0
-int CSCommandHandler::DefaultStart(Command *command, CCObject *object) {
-  return object != 0;
+int CSCommandHandler::DefaultStart(Command *command, CCObject *object)
+{
+    return object != 0;
 }
 
 // FUNCTION: 0x007425B0
-int CSCommandHandler::DoFunctionStart(Command *command, CCObject *object) {
-  CDataArrays *pv = 0;
-  if (object != 0) {
-    pv = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x1d, (int)pv, 0, 0, 0);
-  }
-  return 1;
+int CSCommandHandler::DoFunctionStart(Command *command, CCObject *object)
+{
+    CDataArrays *pv = 0;
+    if (object != 0)
+    {
+        pv = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x1d, (int)pv, 0, 0, 0);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00742640
-int CSCommandHandler::DoEventStart(Command *command, CCObject *object) {
-  CDataArrays *pv = 0;
-  if (object != 0) {
-    pv = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x31, (int)pv, 0, 0, 0);
-  }
-  return 1;
+int CSCommandHandler::DoEventStart(Command *command, CCObject *object)
+{
+    CDataArrays *pv = 0;
+    if (object != 0)
+    {
+        pv = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x31, (int)pv, 0, 0, 0);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x007426D0
-int CSCommandHandler::JumpToObjectStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x20, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::JumpToObjectStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x20, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00742770
-int CSCommandHandler::JumpToLocationStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x21, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::JumpToLocationStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x21, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00742810
-int CSCommandHandler::SpeakStringStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x22, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::SpeakStringStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x22, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x007428B0
-int CSCommandHandler::SpeakStrrefStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x23, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::SpeakStrrefStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x23, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00742950
-int CSCommandHandler::WaitStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x24, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::WaitStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x24, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x007429F0
-int CSCommandHandler::SheathingStart(Command *command, CCObject *object) {
-  CDataArrays *a = new CDataArrays();
-  int v = command->data->GetInteger(1);
-  a->SetInteger(0, v);
-  object->AddSubAction(0x24, (int)a, 0, 0, 0);
-  CDataArrays *b =
-      new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-  object->AddSubAction(0x30, (int)b, 0, 1, 0);
-  return 1;
+int CSCommandHandler::SheathingStart(Command *command, CCObject *object)
+{
+    CDataArrays *a = new CDataArrays();
+    int v = command->data->GetInteger(1);
+    a->SetInteger(0, v);
+    object->AddSubAction(0x24, (int)a, 0, 0, 0);
+    CDataArrays *b = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+    object->AddSubAction(0x30, (int)b, 0, 1, 0);
+    return 1;
 }
 
 // FUNCTION: 0x00742AD0
-int CSCommandHandler::PlaySoundStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x26, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::PlaySoundStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x26, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00742B70
-int CSCommandHandler::ExecuteEffectStart(Command *command, CCObject *object) {
-  if (object->GetCreature() != 0 && command != 0) {
-    CDataArrays *q = new CDataArrays(*CommandData(command));
-    q->SetInteger(0, 0);
-    object->AddSubAction(0x33, (int)q, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::ExecuteEffectStart(Command *command, CCObject *object)
+{
+    if (object->GetCreature() != 0 && command != 0)
+    {
+        CDataArrays *q = new CDataArrays(*CommandData(command));
+        q->SetInteger(0, 0);
+        object->AddSubAction(0x33, (int)q, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00742C30
-int CSCommandHandler::FlyStart(Command *command, CCObject *object) {
-  if (object->GetCreature() != 0) {
-    CDataArrays *b = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x2f, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+int CSCommandHandler::FlyStart(Command *command, CCObject *object)
+{
+    if (object->GetCreature() != 0)
+    {
+        CDataArrays *b = new CDataArrays(*CommandData(command));
+        object->AddSubAction(0x2f, (int)b, 0, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00742DA0
-int CSCommandHandler::Start(void *object, void *command) {
-  if (command != 0 && object != 0) {
-    unsigned int idx = ((Command *)command)->type;
-    if (startHandlers[idx] != 0) {
-      CCObject *obj = (CCObject *)object;
-      if (obj->currentActionQueue != 0) {
-        obj->currentActionQueue->command = (Command *)command;
-      }
-      obj->OnCommandStarted(((Command *)command)->type);
-      return (this->*startHandlers[idx])((Command *)command, obj);
+int CSCommandHandler::Start(void *object, void *command)
+{
+    if (command != 0 && object != 0)
+    {
+        unsigned int idx = ((Command *)command)->type;
+        if (startHandlers[idx] != 0)
+        {
+            CCObject *obj = (CCObject *)object;
+            if (obj->currentActionQueue != 0)
+            {
+                obj->currentActionQueue->command = (Command *)command;
+            }
+            obj->OnCommandStarted(((Command *)command)->type);
+            return (this->*startHandlers[idx])((Command *)command, obj);
+        }
     }
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00742E00
-bool CSCommandHandler::IsValidAbilityTarget(int userId, int targetId,
-                                            char flags) {
-  if ((flags & 0x20) != 0 && targetId == -1) {
-    return true;
-  }
-  CCObject *obj = g_clientExoApp->GetObjectById(targetId);
-  if (obj == 0) {
-    return false;
-  }
-  int t = obj->typeId;
-  if (t == 6) {
-    if (userId == targetId) {
-      if ((flags & 1) == 0) {
+bool CSCommandHandler::IsValidAbilityTarget(int userId, int targetId, char flags)
+{
+    if ((flags & 0x20) != 0 && targetId == -1)
+    {
+        return true;
+    }
+    CCObject *obj = g_clientExoApp->GetObjectById(targetId);
+    if (obj == 0)
+    {
         return false;
-      }
-    } else {
-      CCCreature *o2 = obj->GetCreature();
-      int r = o2->GetHealth();
-      if (r == 0) {
-        if ((flags & 0x40) == 0) {
-          return false;
+    }
+    int t = obj->typeId;
+    if (t == 6)
+    {
+        if (userId == targetId)
+        {
+            if ((flags & 1) == 0)
+            {
+                return false;
+            }
         }
-      } else {
-        int h = g_clientExoApp->groupHostility->ForScript_IsObjectHostile(
-            targetId, userId);
-        if (h == 0) {
-          if ((flags & 2) == 0) {
+        else
+        {
+            CCCreature *o2 = obj->GetCreature();
+            int r = o2->GetHealth();
+            if (r == 0)
+            {
+                if ((flags & 0x40) == 0)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                int h = g_clientExoApp->groupHostility->ForScript_IsObjectHostile(targetId, userId);
+                if (h == 0)
+                {
+                    if ((flags & 2) == 0)
+                    {
+                        return false;
+                    }
+                }
+                else
+                {
+                    if (g_clientExoApp->GetParty()->IsInParty(userId) == 1 &&
+                        g_clientExoApp->GetParty()->IsInParty(targetId) == 1)
+                    {
+                        if (!(flags & 0x80))
+                        {
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        h = g_clientExoApp->groupHostility->ForScript_IsObjectHostile(targetId, userId);
+                        if (h != 0 && (flags & 4) == 0)
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    else if (t == 10)
+    {
+        if ((flags & 8) == 0)
+        {
             return false;
-          }
-        } else {
-          if (g_clientExoApp->GetParty()->IsInParty(userId) == 1 &&
-              g_clientExoApp->GetParty()->IsInParty(targetId) == 1) {
-            if (!(flags & 0x80)) {
-              return false;
-            }
-          } else {
-            h = g_clientExoApp->groupHostility->ForScript_IsObjectHostile(
-                targetId, userId);
-            if (h != 0 && (flags & 4) == 0) {
-              return false;
-            }
-          }
         }
-      }
     }
-  } else if (t == 10) {
-    if ((flags & 8) == 0) {
-      return false;
+    else if (t == 12 && (flags & 0x10) == 0)
+    {
+        return false;
     }
-  } else if (t == 12 && (flags & 0x10) == 0) {
-    return false;
-  }
-  return true;
+    return true;
 }
 
 // FUNCTION: 0x00742F20
-int CSCommandHandler::GetAbilityAutoDraw(CCCreature *creature, int ability) {
-  int out[2] = {0, 0};
-  Equipment *h = creature->equipment.Get();
-  CCItem *iVar1 = h->slots.ItemIn(0);
-  if (iVar1 != 0) {
-    g_rules->GetInt(6, iVar1->baseItemRow, 0x12a02374, &out[1]);
-  }
-  if (out[1] == 5) {
-    creature = 0;
-    g_rules->GetInt(1, ability, 0xe1a8f4ea, (int *)&creature);
-    if (creature == (CCCreature *)2) {
-      return 1;
+int CSCommandHandler::GetAbilityAutoDraw(CCCreature *creature, int ability)
+{
+    int out[2] = {0, 0};
+    Equipment *h = creature->equipment.Get();
+    CCItem *iVar1 = h->slots.ItemIn(0);
+    if (iVar1 != 0)
+    {
+        g_rules->GetInt(6, iVar1->baseItemRow, 0x12a02374, &out[1]);
     }
-  } else {
-    g_rules->GetInt(1, ability, 0xe35112c1, &out[0]);
-  }
-  return out[0];
+    if (out[1] == 5)
+    {
+        creature = 0;
+        g_rules->GetInt(1, ability, 0xe1a8f4ea, (int *)&creature);
+        if (creature == (CCCreature *)2)
+        {
+            return 1;
+        }
+    }
+    else
+    {
+        g_rules->GetInt(1, ability, 0xe35112c1, &out[0]);
+    }
+    return out[0];
 }
 
 // FUNCTION: 0x00742FD0
-int CSCommandHandler::AttackStart(Command *command, CCObject *object) {
-  CCCreature *self = object->GetCreature();
-  if (self != 0) {
-    unsigned int id = command->data->GetObject(0);
-    CCObject *target = g_clientExoApp->GetObjectById(id);
-    if (target != 0) {
-      self->combatData->attackTargetId = id;
-      float f = command->data->GetFloat(5);
-      int ranged = self->HasRangedWeapon();
-      if (ranged == 1) {
-        float reach = 65505.0f;
-        Equipment *p = self->equipment.Get();
-        CCItem *item = p->slots.ItemIn(0);
-        if (item != 0) {
-          unsigned short row = item->baseItemRow;
-          g_rules->GetFloat(6, row, 0x81f2a384, &reach);
+int CSCommandHandler::AttackStart(Command *command, CCObject *object)
+{
+    CCCreature *self = object->GetCreature();
+    if (self != 0)
+    {
+        unsigned int id = command->data->GetObject(0);
+        CCObject *target = g_clientExoApp->GetObjectById(id);
+        if (target != 0)
+        {
+            self->combatData->attackTargetId = id;
+            float f = command->data->GetFloat(5);
+            int ranged = self->HasRangedWeapon();
+            if (ranged == 1)
+            {
+                float reach = 65505.0f;
+                Equipment *p = self->equipment.Get();
+                CCItem *item = p->slots.ItemIn(0);
+                if (item != 0)
+                {
+                    unsigned short row = item->baseItemRow;
+                    g_rules->GetFloat(6, row, 0x81f2a384, &reach);
+                }
+                reach = ClampReach60(self, reach);
+                float pers = CCObject::PersonalSpaces((int *)self, (int *)target);
+                CDataArrays *a = new CDataArrays();
+                a->SetObject(0, id);
+                a->SetFloat(0, reach);
+                a->SetFloat(1, pers);
+                a->SetFlag(7, 1);
+                a->SetInteger(2, 1);
+                a->SetFloat(5, f);
+                self->AddSubAction(0xf, (int)a, 0, 0, 0);
+            }
+            else
+            {
+                CDataArrays *p = new CDataArrays();
+                p->SetObject(0, id);
+                p->SetFloat(1, 0.0f);
+                p->SetFloat(0, 0.0f);
+                p->SetFloat(3, self->PersonalSpace());
+                p->SetFlag(1, 1);
+                p->SetInteger(2, 1);
+                p->SetFloat(5, f);
+                self->AddSubAction(4, (int)p, 0, 0, 0);
+            }
+            CDataArrays *b = new CDataArrays(*CommandData(command));
+            b->SetInteger(0, command->type);
+            b->SetInteger(1, ranged);
+            b->SetInteger(2, CommandData(command)->GetInteger(2));
+            b->SetObject(0, id);
+            self->AddSubAction(0x32, (int)b, 0, 0, 0);
+            return 1;
         }
-        reach = ClampReach60(self, reach);
-        float pers = CCObject::PersonalSpaces((int *)self, (int *)target);
-        CDataArrays *a = new CDataArrays();
-        a->SetObject(0, id);
-        a->SetFloat(0, reach);
-        a->SetFloat(1, pers);
-        a->SetFlag(7, 1);
-        a->SetInteger(2, 1);
-        a->SetFloat(5, f);
-        self->AddSubAction(0xf, (int)a, 0, 0, 0);
-      } else {
-        CDataArrays *p = new CDataArrays();
-        p->SetObject(0, id);
-        p->SetFloat(1, 0.0f);
-        p->SetFloat(0, 0.0f);
-        p->SetFloat(3, self->PersonalSpace());
-        p->SetFlag(1, 1);
-        p->SetInteger(2, 1);
-        p->SetFloat(5, f);
-        self->AddSubAction(4, (int)p, 0, 0, 0);
-      }
-      CDataArrays *b = new CDataArrays(*CommandData(command));
-      b->SetInteger(0, command->type);
-      b->SetInteger(1, ranged);
-      b->SetInteger(2, CommandData(command)->GetInteger(2));
-      b->SetObject(0, id);
-      self->AddSubAction(0x32, (int)b, 0, 0, 0);
-      return 1;
     }
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00743290
-int CSCommandHandler::GiveItemStart(Command *command, CCObject *object) {
-  CDataArrays *p = 0;
-  CDataArrays *b = 0;
-  if (object != 0) {
-    if (object->objectType == 6) {
-      p = new CDataArrays();
-      p->SetObject(0, command->data->GetObject(1));
-      p->SetFloat(1, 0.0f);
-      p->SetFloat(0, 0.1f);
-      p->SetFloat(3, 0.5f);
-      object->AddSubAction(4, (int)p, 0, 0, 0);
-      p = new CDataArrays();
-      p->SetObject(0, command->data->GetObject(1));
-      object->AddSubAction(0x27, (int)p, 0, 0, 0);
+int CSCommandHandler::GiveItemStart(Command *command, CCObject *object)
+{
+    CDataArrays *p = 0;
+    CDataArrays *b = 0;
+    if (object != 0)
+    {
+        if (object->objectType == 6)
+        {
+            p = new CDataArrays();
+            p->SetObject(0, command->data->GetObject(1));
+            p->SetFloat(1, 0.0f);
+            p->SetFloat(0, 0.1f);
+            p->SetFloat(3, 0.5f);
+            object->AddSubAction(4, (int)p, 0, 0, 0);
+            p = new CDataArrays();
+            p->SetObject(0, command->data->GetObject(1));
+            object->AddSubAction(0x27, (int)p, 0, 0, 0);
+        }
+        b = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+        object->AddSubAction(0x1e, (int)b, 0, 0, 0);
+        return 1;
     }
-    b = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-    object->AddSubAction(0x1e, (int)b, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00743420
-int CSCommandHandler::TakeItemStart(Command *command, CCObject *object) {
-  CDataArrays *p = 0;
-  if (object != 0) {
-    if (object->objectType == 6) {
-      p = new CDataArrays();
-      p->SetObject(0, command->data->GetObject(0));
-      object->AddSubAction(0xf, (int)p, 0, 0, 0);
-      p = new CDataArrays();
-      p->SetObject(0, command->data->GetObject(0));
-      object->AddSubAction(0x27, (int)p, 0, 0, 0);
+int CSCommandHandler::TakeItemStart(Command *command, CCObject *object)
+{
+    CDataArrays *p = 0;
+    if (object != 0)
+    {
+        if (object->objectType == 6)
+        {
+            p = new CDataArrays();
+            p->SetObject(0, command->data->GetObject(0));
+            object->AddSubAction(0xf, (int)p, 0, 0, 0);
+            p = new CDataArrays();
+            p->SetObject(0, command->data->GetObject(0));
+            object->AddSubAction(0x27, (int)p, 0, 0, 0);
+        }
+        p = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+        object->AddSubAction(0x1f, (int)p, 0, 0, 0);
+        return 1;
     }
-    p = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-    object->AddSubAction(0x1f, (int)p, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00743570
-int CSCommandHandler::SwitchWeaponSetsStart(Command *command,
-                                            CCObject *object) {
-  CCCreature *creature = object->GetCreature();
-  if (creature != 0) {
-    CDataArrays *arr = new CDataArrays();
-    int v = command->data->GetInteger(0);
-    arr->SetInteger(0, v);
-    object->AddSubAction(0x16, (int)arr, 0, 1, 0);
-    if (creature->combatData->WeaponsDrawn() == 1) {
-      CDataArrays *arr2 = new CDataArrays();
-      arr2->SetInteger(0, 1);
-      creature->AddSubAction(0x30, (int)arr2, 0, 1, 0);
+int CSCommandHandler::SwitchWeaponSetsStart(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0)
+    {
+        CDataArrays *arr = new CDataArrays();
+        int v = command->data->GetInteger(0);
+        arr->SetInteger(0, v);
+        object->AddSubAction(0x16, (int)arr, 0, 1, 0);
+        if (creature->combatData->WeaponsDrawn() == 1)
+        {
+            CDataArrays *arr2 = new CDataArrays();
+            arr2->SetInteger(0, 1);
+            creature->AddSubAction(0x30, (int)arr2, 0, 1, 0);
+        }
+        return 1;
     }
-    return 1;
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00743690
-int CSCommandHandler::InteractStart(Command *command,
-                                    CCObject *volatile ownerArg) {
-  CDataArrays *data = 0;
-  CCObject *object = ownerArg;
+int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerArg)
+{
+    CDataArrays *data = 0;
+    CCObject *object = ownerArg;
 
-  if (object == 0 || command == 0) {
-    return 0;
-  }
-  data = command->data;
-  if (data == 0) {
-    return 0;
-  }
-  if (!data->GetFlag(1)) {
-    CClientExoApp *app = g_clientExoApp;
-    unsigned int id = data->GetObject(0);
-    CCPlaceable *pl = app->GetPlaceableById(id);
-    Math::Vector4f position, facing;
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    facing.x = 0.0f;
-    facing.y = 0.0f;
-    facing.z = 0.0f;
-    bool placed = false;
-    if (pl != 0) {
-      int row = data->GetInteger(0);
-      placed = GdaTables::ComputeSyncPlacement(0x7b, row, &pl->position.x,
-                                               &pl->orientation.x, &position.x,
-                                               &facing.x);
-    }
-    if (placed) {
-      float distance = Math::Vector4f::Distance2D(&position, &object->position);
-      if ((double)distance > (double)object->PersonalSpace()) {
-        CDataArrays *a = new CDataArrays();
-        a->SetFloat(0, 0.1f);
-        a->SetFloat(1, 0.0f);
-        a->SetVector(0, &position);
-        object->AddSubAction(0x0e, (int)a, 0, 0, 0);
-        CDataArrays *b = new CDataArrays();
-        b->SetVector(0, &facing);
-        object->AddSubAction(0x2a, (int)b, 0, 0, 0);
-      }
-      goto copyAction;
-    }
+    if (object == 0 || command == 0)
     {
-      CDataArrays *c = new CDataArrays();
-      c->SetFloat(0, 0.1f);
-      c->SetFloat(1, 0.0f);
-      c->SetObject(0, data->GetObject(0));
-      object->AddSubAction(0x0f, (int)c, 0, 0, 0);
-      CDataArrays *dd = new CDataArrays();
-      dd->SetObject(0, command->data->GetObject(0));
-      object->AddSubAction(0x27, (int)dd, 0, 0, 0);
+        return 0;
     }
-  }
+    data = command->data;
+    if (data == 0)
+    {
+        return 0;
+    }
+    if (!data->GetFlag(1))
+    {
+        CClientExoApp *app = g_clientExoApp;
+        unsigned int id = data->GetObject(0);
+        CCPlaceable *pl = app->GetPlaceableById(id);
+        Math::Vector4f position, facing;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+        facing.x = 0.0f;
+        facing.y = 0.0f;
+        facing.z = 0.0f;
+        bool placed = false;
+        if (pl != 0)
+        {
+            int row = data->GetInteger(0);
+            placed =
+                GdaTables::ComputeSyncPlacement(0x7b, row, &pl->position.x, &pl->orientation.x, &position.x, &facing.x);
+        }
+        if (placed)
+        {
+            float distance = Math::Vector4f::Distance2D(&position, &object->position);
+            if ((double)distance > (double)object->PersonalSpace())
+            {
+                CDataArrays *a = new CDataArrays();
+                a->SetFloat(0, 0.1f);
+                a->SetFloat(1, 0.0f);
+                a->SetVector(0, &position);
+                object->AddSubAction(0x0e, (int)a, 0, 0, 0);
+                CDataArrays *b = new CDataArrays();
+                b->SetVector(0, &facing);
+                object->AddSubAction(0x2a, (int)b, 0, 0, 0);
+            }
+            goto copyAction;
+        }
+        {
+            CDataArrays *c = new CDataArrays();
+            c->SetFloat(0, 0.1f);
+            c->SetFloat(1, 0.0f);
+            c->SetObject(0, data->GetObject(0));
+            object->AddSubAction(0x0f, (int)c, 0, 0, 0);
+            CDataArrays *dd = new CDataArrays();
+            dd->SetObject(0, command->data->GetObject(0));
+            object->AddSubAction(0x27, (int)dd, 0, 0, 0);
+        }
+    }
 copyAction: {
-  CDataArrays *e = new CDataArrays(*data);
-  object->AddSubAction(0x35, (int)e, 0, 0, 0);
+    CDataArrays *e = new CDataArrays(*data);
+    object->AddSubAction(0x35, (int)e, 0, 0, 0);
 }
-  return 1;
+    return 1;
 }
 
 // FUNCTION: 0x00743DD0
-void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object) {
-  if (object != 0) {
-    SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
-                         SmartData::InternalStorage,
-                         SmartData::ObserverNotification> *attr =
-        &object->CGameObject_data;
-    unsigned int creator = attr->Get();
-    Command *src = command;
-    CDataArrays *integers = src->data;
-    int obj = -1;
-    if (integers != 0) {
-      obj = integers->GetObject(0);
+void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                             SmartData::ObserverNotification> *attr = &object->CGameObject_data;
+        unsigned int creator = attr->Get();
+        Command *src = command;
+        CDataArrays *integers = src->data;
+        int obj = -1;
+        if (integers != 0)
+        {
+            obj = integers->GetObject(0);
+        }
+        command = (Command *)new CScriptEvent();
+        ((CScriptEvent *)command)->type = 0x24;
+        ((CScriptEvent *)command)->creator = creator;
+        ((CDataArrays *)command)->SetObject(0, creator);
+        ((CDataArrays *)command)->SetObject(1, obj);
+        ((CDataArrays *)command)->SetInteger(0, src->type);
+        ((CDataArrays *)command)->SetInteger(1, endResult);
+        if (src->type == 0x19)
+        {
+            ((CDataArrays *)command)->SetInteger(2, integers->GetInteger(0));
+        }
+        if (endResult == -9)
+        {
+            CCCreature *c = object->GetCreature();
+            if (c != 0)
+            {
+                ((CDataArrays *)command)->SetObject(2, c->PathBlocker());
+            }
+        }
+        if (endImmediate == 1)
+        {
+            object->RunEventScript(*(CScriptEvent **)&command);
+        }
+        else
+        {
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr->Get(), attr->Get(), 10, (int)command);
+        }
     }
-    command = (Command *)new CScriptEvent();
-    ((CScriptEvent *)command)->type = 0x24;
-    ((CScriptEvent *)command)->creator = creator;
-    ((CDataArrays *)command)->SetObject(0, creator);
-    ((CDataArrays *)command)->SetObject(1, obj);
-    ((CDataArrays *)command)->SetInteger(0, src->type);
-    ((CDataArrays *)command)->SetInteger(1, endResult);
-    if (src->type == 0x19) {
-      ((CDataArrays *)command)->SetInteger(2, integers->GetInteger(0));
-    }
-    if (endResult == -9) {
-      CCCreature *c = object->GetCreature();
-      if (c != 0) {
-        ((CDataArrays *)command)->SetObject(2, c->PathBlocker());
-      }
-    }
-    if (endImmediate == 1) {
-      object->RunEventScript(*(CScriptEvent **)&command);
-    } else {
-      g_clientExoApp->aiMaster->AddEventDeltaTime(
-          0, 0, attr->Get(), attr->Get(), 10, (int)command);
-    }
-  }
 }
 
 // FUNCTION: 0x00744870
-int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *anim = new CDataArrays();
-    anim->SetInteger(0, command->data->GetInteger(0));
-    anim->SetInteger(2, command->data->GetInteger(2));
-    anim->SetInteger(4, command->data->GetInteger(4));
-    anim->SetInteger(5, command->data->GetInteger(5));
-    anim->SetInteger(7, command->data->GetInteger(7));
-    anim->SetFloat(3, command->data->GetFloat(3));
-    anim->SetFlag(4, command->data->GetFlag(4));
-    unsigned char noFlag = command->data->GetFlag(7) == 0;
-    object->AddSubAction(0x25, (int)anim, 0, noFlag, 0);
-    int mode = command->data->GetInteger(1);
-    ECBase::ECString name(*(ECBase::ECString *)command->data->GetString(0));
-    if (name.size() != 0) {
-      CDataArrays *second = new CDataArrays();
-      second->SetString(0, &name);
-      second->SetInteger(1, mode);
-      if (mode == 0 || mode == 1) {
-        object->AddSubAction(5, (int)second, 1, 0, 0);
-      } else if (mode == 2) {
-        object->AddSubAction(5, (int)second, 0, 0, 0);
-      } else {
-        delete second;
-      }
+int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *anim = new CDataArrays();
+        anim->SetInteger(0, command->data->GetInteger(0));
+        anim->SetInteger(2, command->data->GetInteger(2));
+        anim->SetInteger(4, command->data->GetInteger(4));
+        anim->SetInteger(5, command->data->GetInteger(5));
+        anim->SetInteger(7, command->data->GetInteger(7));
+        anim->SetFloat(3, command->data->GetFloat(3));
+        anim->SetFlag(4, command->data->GetFlag(4));
+        unsigned char noFlag = command->data->GetFlag(7) == 0;
+        object->AddSubAction(0x25, (int)anim, 0, noFlag, 0);
+        int mode = command->data->GetInteger(1);
+        ECBase::ECString name(*(ECBase::ECString *)command->data->GetString(0));
+        if (name.size() != 0)
+        {
+            CDataArrays *second = new CDataArrays();
+            second->SetString(0, &name);
+            second->SetInteger(1, mode);
+            if (mode == 0 || mode == 1)
+            {
+                object->AddSubAction(5, (int)second, 1, 0, 0);
+            }
+            else if (mode == 2)
+            {
+                object->AddSubAction(5, (int)second, 0, 0, 0);
+            }
+            else
+            {
+                delete second;
+            }
+        }
+        return 1;
     }
-    return 1;
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00745250
-int CSCommandHandler::GetMovementMode(void *creature,
-                                      unsigned int commandType) {
-  int mode = 0;
-  if (movingCommandTypes.VectorContains(commandType)) {
-    CCCreature *c = (CCCreature *)creature;
-    if (c->IsInCombat()) {
-      mode = 1;
-    } else {
-      unsigned char flag = c->combatData->templateWeaponsDrawn;
-      mode = flag ? 1 : 2;
+int CSCommandHandler::GetMovementMode(void *creature, unsigned int commandType)
+{
+    int mode = 0;
+    if (movingCommandTypes.VectorContains(commandType))
+    {
+        CCCreature *c = (CCCreature *)creature;
+        if (c->IsInCombat())
+        {
+            mode = 1;
+        }
+        else
+        {
+            unsigned char flag = c->combatData->templateWeaponsDrawn;
+            mode = flag ? 1 : 2;
+        }
     }
-  }
-  return mode;
+    return mode;
 }
 
 // FUNCTION: 0x00745630
-int CSCommandHandler::MoveToLocationStart(Command *command, CCObject *object) {
-  CCObject *self = object->GetCreature();
-  CDataArrays *arr = 0;
-  if (self != 0) {
-    CDataArrays *a = new CDataArrays();
-    arr = a;
-    int v = command->data->GetInteger(0);
-    a->SetInteger(0, v);
-    self->AddSubAction(0x24, (int)a, 0, 0, 0);
+int CSCommandHandler::MoveToLocationStart(Command *command, CCObject *object)
+{
+    CCObject *self = object->GetCreature();
+    CDataArrays *arr = 0;
+    if (self != 0)
+    {
+        CDataArrays *a = new CDataArrays();
+        arr = a;
+        int v = command->data->GetInteger(0);
+        a->SetInteger(0, v);
+        self->AddSubAction(0x24, (int)a, 0, 0, 0);
 
-    CDataArrays *b = new CDataArrays(*command->data);
-    unsigned int mt = command->type;
-    int mode = GetMovementMode(self, mt);
-    b->SetInteger(2, mode);
-    self->AddSubAction(0x0e, (int)b, 0, 0, 0);
+        CDataArrays *b = new CDataArrays(*command->data);
+        unsigned int mt = command->type;
+        int mode = GetMovementMode(self, mt);
+        b->SetInteger(2, mode);
+        self->AddSubAction(0x0e, (int)b, 0, 0, 0);
 
-    CDataArrays *c = new CDataArrays();
-    Math::Vector4f *vec = command->data->GetVector(1);
-    c->SetVector(0, vec);
-    self->AddSubAction(0x2a, (int)c, 0, 0, 0);
+        CDataArrays *c = new CDataArrays();
+        Math::Vector4f *vec = command->data->GetVector(1);
+        c->SetVector(0, vec);
+        self->AddSubAction(0x2a, (int)c, 0, 0, 0);
 
-    if (command->data->GetFlag(10) != 0) {
-      self->deactivationPending = 1;
+        if (command->data->GetFlag(10) != 0)
+        {
+            self->deactivationPending = 1;
+        }
     }
-  }
-  return 1;
+    return 1;
 }
 
 // FUNCTION: 0x007457C0
-int CSCommandHandler::MoveToPointsStart(Command *command, CCObject *object) {
-  CDataArrays *arr = 0;
-  CCCreature *creature = object->GetCreature();
-  if (creature != 0) {
-    arr = new CDataArrays(*command->data);
-    unsigned int t = command->type;
-    int mode = GetMovementMode(creature, t);
-    arr->SetInteger(2, mode);
-    creature->AddSubAction(0x34, (int)arr, 0, 0, 0);
-  }
-  return 1;
+int CSCommandHandler::MoveToPointsStart(Command *command, CCObject *object)
+{
+    CDataArrays *arr = 0;
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0)
+    {
+        arr = new CDataArrays(*command->data);
+        unsigned int t = command->type;
+        int mode = GetMovementMode(creature, t);
+        arr->SetInteger(2, mode);
+        creature->AddSubAction(0x34, (int)arr, 0, 0, 0);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00745870
-int CSCommandHandler::DriveStart(Command *command, CCObject *object) {
-  CCObject *obj = object->GetCreature();
-  CDataArrays *arr = 0;
-  if (obj != 0) {
-    arr = new CDataArrays(*command->data);
-    unsigned int type = command->type;
-    int mode = GetMovementMode(obj, type);
-    arr->SetInteger(2, mode);
-    obj->AddSubAction(0x10, (int)arr, 0, 0, 0);
-  }
-  return 1;
+int CSCommandHandler::DriveStart(Command *command, CCObject *object)
+{
+    CCObject *obj = object->GetCreature();
+    CDataArrays *arr = 0;
+    if (obj != 0)
+    {
+        arr = new CDataArrays(*command->data);
+        unsigned int type = command->type;
+        int mode = GetMovementMode(obj, type);
+        arr->SetInteger(2, mode);
+        obj->AddSubAction(0x10, (int)arr, 0, 0, 0);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00745920
-int CSCommandHandler::UseObjectStart(Command *command, CCObject *object) {
-  if (object != 0) {
-    CCCreature *creature = object->GetCreature();
-    if (creature != 0) {
-      float f = object->PersonalSpace();
-      int v = command->data->GetObject(0);
-      CDataArrays *arr = new CDataArrays();
-      arr->SetObject(0, v);
-      arr->SetFlag(1, 1);
-      arr->SetFlag(2, 1);
-      arr->SetFloat(1, 0.0f);
-      arr->SetFloat(0, 0.0f);
-      arr->SetFloat(3, f);
-      int mode = GetMovementMode(creature, command->type);
-      arr->SetInteger(2, mode);
-      creature->AddSubAction(4, (int)arr, 0, 0, 0);
+int CSCommandHandler::UseObjectStart(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CCCreature *creature = object->GetCreature();
+        if (creature != 0)
+        {
+            float f = object->PersonalSpace();
+            int v = command->data->GetObject(0);
+            CDataArrays *arr = new CDataArrays();
+            arr->SetObject(0, v);
+            arr->SetFlag(1, 1);
+            arr->SetFlag(2, 1);
+            arr->SetFloat(1, 0.0f);
+            arr->SetFloat(0, 0.0f);
+            arr->SetFloat(3, f);
+            int mode = GetMovementMode(creature, command->type);
+            arr->SetInteger(2, mode);
+            creature->AddSubAction(4, (int)arr, 0, 0, 0);
+        }
+        // the original reuses the command's register for its data (ebp)
+        CDataArrays *copy = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
+        object->AddSubAction(0x15, (int)copy, 0, 0, 0);
+        return 1;
     }
-    // the original reuses the command's register for its data (ebp)
-    CDataArrays *copy =
-        new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-    object->AddSubAction(0x15, (int)copy, 0, 0, 0);
-    return 1;
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00745CC0
-CSCommandHandler::~CSCommandHandler() {
-  if (startHandlers != 0) {
-    operator delete(startHandlers);
-    startHandlers = 0;
-  }
-  if (endHandlers != 0) {
-    operator delete(endHandlers);
-    endHandlers = 0;
-  }
-  pool.ReleaseAll();
+CSCommandHandler::~CSCommandHandler()
+{
+    if (startHandlers != 0)
+    {
+        operator delete(startHandlers);
+        startHandlers = 0;
+    }
+    if (endHandlers != 0)
+    {
+        operator delete(endHandlers);
+        endHandlers = 0;
+    }
+    pool.ReleaseAll();
 }
 
 // FUNCTION: 0x00745D70
-void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature) {
-  LookAt *lookAt = creature->GetLookAt();
-  lookAt->shotLoaded = 0;
-  std::list<unsigned int> *queue = creature->GetProjectileQueue();
-  unsigned int i = 0;
-  unsigned int n = ((Stub *)queue)->GetDword_0x8();
-  while (i < n) {
-    unsigned int id = ((CCObject *)queue)->ListPopFront();
-    ((Stub *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
-    i = i + 1;
-    n = ((Stub *)queue)->GetDword_0x8();
-  }
+void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
+{
+    LookAt *lookAt = creature->GetLookAt();
+    lookAt->shotLoaded = 0;
+    std::list<unsigned int> *queue = creature->GetProjectileQueue();
+    unsigned int i = 0;
+    unsigned int n = ((Stub *)queue)->GetDword_0x8();
+    while (i < n)
+    {
+        unsigned int id = ((CCObject *)queue)->ListPopFront();
+        ((Stub *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
+        i = i + 1;
+        n = ((Stub *)queue)->GetDword_0x8();
+    }
 }
 
 // FUNCTION: 0x00746840
-CSCommandHandler::CSCommandHandler()
-    : pool(0x20), movingCommandTypes(0), combatAnimTable() {
-  nextSequence = 1;
-  endImmediate = 0;
+CSCommandHandler::CSCommandHandler() : pool(0x20), movingCommandTypes(0), combatAnimTable()
+{
+    nextSequence = 1;
+    endImmediate = 0;
 }
 
 // FUNCTION: 0x007468C0
-Command *CSCommandHandler::NewCommand() {
-  Command *cmd = (Command *)pool.AllocateCommand();
-  unsigned short seq = nextSequence;
-  unsigned short use;
-  if (seq > 0) {
-    use = seq;
-    nextSequence = seq + 1;
-  } else {
-    use = 1;
-    nextSequence = use;
-  }
-  cmd->SetSequence(use);
-  return cmd;
+Command *CSCommandHandler::NewCommand()
+{
+    Command *cmd = (Command *)pool.AllocateCommand();
+    unsigned short seq = nextSequence;
+    unsigned short use;
+    if (seq > 0)
+    {
+        use = seq;
+        nextSequence = seq + 1;
+    }
+    else
+    {
+        use = 1;
+        nextSequence = use;
+    }
+    cmd->SetSequence(use);
+    return cmd;
 }
 
 // FUNCTION: 0x00746900
-int CSCommandHandler::EndShared(Command *command, CCObject *object) {
-  if (object == 0) {
-    return 0;
-  }
-  WideStringStream ss;
-  ss << "Server: Clearing Command (Generic)";
-  object->DebugTraceByTag(0x20, object->tagText, ss.str());
+int CSCommandHandler::EndShared(Command *command, CCObject *object)
+{
+    if (object == 0)
+    {
+        return 0;
+    }
+    WideStringStream ss;
+    ss << "Server: Clearing Command (Generic)";
+    object->DebugTraceByTag(0x20, object->tagText, ss.str());
 
-  GetCurrentActionQueue(object)->ReleaseSubActions();
-  ClearCurrentActionQueue(GetCurrentActionQueue(object));
-  object->SetPreviousCommand(command);
-  if (command->signalComplete != 0) {
-    SendCommandComplete(command, object);
-  }
-  CCCreature *creature = object->GetCreature();
-  if (creature != 0) {
-    MovementController *const movement = &creature->movementController;
-    if (!creature->movementController.driven) {
-      movement->RequestStop();
-      movement->moveTargetId = -1;
-      movement->aimAtStrikePoint = false;
-      SetVector3(movement->moveTargetPoint, 0.0f, 0.0f, 0.0f);
-      movement->hasMoveTarget = false;
+    GetCurrentActionQueue(object)->ReleaseSubActions();
+    ClearCurrentActionQueue(GetCurrentActionQueue(object));
+    object->SetPreviousCommand(command);
+    if (command->signalComplete != 0)
+    {
+        SendCommandComplete(command, object);
     }
-    movement->SelectPrimaryPath();
-    int targetId = CommandData(command)->GetObject(0);
-    creature->ReleaseMeleeRingClaim(targetId);
-    ReleaseLookAtAndProjectiles(creature);
-    SetAttackDuration(creature->combatData, 0);
-    SetAimLoopDuration(creature->combatData, 0);
-    creature->ResumeLookAt();
-    creature->ResetTwitchCountdown(0);
-    AttackRecord *record = (AttackRecord *)creature->GetMainHandAttackRecord();
-    record->result = 0;
-    record->targetId = -1;
-    record->effectId = -1;
-    record = (AttackRecord *)creature->GetOffHandAttackRecord();
-    record->result = 0;
-    record->targetId = -1;
-    record->effectId = -1;
-    creature->GetCastRecord()->Reset();
-    AnimBase *anim = static_cast<SEffectsHolder *>(creature)->GetAnimation();
-    if (anim != 0) {
-      anim->rootMotion.hasTargetPosition = 0;
-      anim->rootMotion.hasTargetYaw = 0;
-      anim->rootMotion.runWithoutClip = 0;
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0)
+    {
+        MovementController *const movement = &creature->movementController;
+        if (!creature->movementController.driven)
+        {
+            movement->RequestStop();
+            movement->moveTargetId = -1;
+            movement->aimAtStrikePoint = false;
+            SetVector3(movement->moveTargetPoint, 0.0f, 0.0f, 0.0f);
+            movement->hasMoveTarget = false;
+        }
+        movement->SelectPrimaryPath();
+        int targetId = CommandData(command)->GetObject(0);
+        creature->ReleaseMeleeRingClaim(targetId);
+        ReleaseLookAtAndProjectiles(creature);
+        SetAttackDuration(creature->combatData, 0);
+        SetAimLoopDuration(creature->combatData, 0);
+        creature->ResumeLookAt();
+        creature->ResetTwitchCountdown(0);
+        AttackRecord *record = (AttackRecord *)creature->GetMainHandAttackRecord();
+        record->result = 0;
+        record->targetId = -1;
+        record->effectId = -1;
+        record = (AttackRecord *)creature->GetOffHandAttackRecord();
+        record->result = 0;
+        record->targetId = -1;
+        record->effectId = -1;
+        creature->GetCastRecord()->Reset();
+        AnimBase *anim = static_cast<SEffectsHolder *>(creature)->GetAnimation();
+        if (anim != 0)
+        {
+            anim->rootMotion.hasTargetPosition = 0;
+            anim->rootMotion.hasTargetYaw = 0;
+            anim->rootMotion.runWithoutClip = 0;
+        }
     }
-  }
-  ((Stub *)object)->NoOp();
-  return 1;
+    ((Stub *)object)->NoOp();
+    return 1;
 }
 
 // FUNCTION: 0x00746B30
-int CSCommandHandler::AttackEnd(Command *command, CCObject *object) {
-  CCCreature *c = object->GetCreature();
-  if (c != 0) {
-    if (endResult != 1) {
-      if (c->HasRangedWeapon() == 1) {
-        c->Play(1, 1.0f, -2.0f, 1);
-      }
+int CSCommandHandler::AttackEnd(Command *command, CCObject *object)
+{
+    CCCreature *c = object->GetCreature();
+    if (c != 0)
+    {
+        if (endResult != 1)
+        {
+            if (c->HasRangedWeapon() == 1)
+            {
+                c->Play(1, 1.0f, -2.0f, 1);
+            }
+        }
+        c->ClearRootMotionFlags();
     }
-    c->ClearRootMotionFlags();
-  }
-  return EndShared(command, object);
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00746BA0
-int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object) {
-  register CCCreature *creature = object->GetCreature();
-  if (creature != 0) {
-    int state = *(volatile int *)&endResult;
-    if (state != 1) {
-      unsigned int row = command->data->GetInteger(0);
-      int vfx = 0;
-      if (g_rules != 0) {
-        g_rules->GetInt(1, row, 0x2b6bdc9f, &vfx);
-        if (vfx != 0) {
-          EffectMatcherVector vec(0);
-          EffectMatcher m;
-          m.fn = (void *)EffectMatcher::AbilityIs;
-          m.arg = row;
-          m.flag = false;
-          vec.PushBack(&m);
-          m.arg = vfx;
-          m.fn = (void *)EffectMatcher::VfxIs;
-          m.flag = false;
-          vec.PushBack(&m);
-          static_cast<SEffectsHolder *>(object)->RemoveMatchingEffects(&vec,
-                                                                       false);
+int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
+{
+    register CCCreature *creature = object->GetCreature();
+    if (creature != 0)
+    {
+        int state = *(volatile int *)&endResult;
+        if (state != 1)
+        {
+            unsigned int row = command->data->GetInteger(0);
+            int vfx = 0;
+            if (g_rules != 0)
+            {
+                g_rules->GetInt(1, row, 0x2b6bdc9f, &vfx);
+                if (vfx != 0)
+                {
+                    EffectMatcherVector vec(0);
+                    EffectMatcher m;
+                    m.fn = (void *)EffectMatcher::AbilityIs;
+                    m.arg = row;
+                    m.flag = false;
+                    vec.PushBack(&m);
+                    m.arg = vfx;
+                    m.fn = (void *)EffectMatcher::VfxIs;
+                    m.flag = false;
+                    vec.PushBack(&m);
+                    static_cast<SEffectsHolder *>(object)->RemoveMatchingEffects(&vec, false);
+                }
+            }
+            CastRecord *rec = creature->GetCastRecord();
+            if (GetAbilityType(rec->ability, 0) == 4)
+            {
+                CCItem *item = g_clientExoApp->GetItemById(rec->itemId);
+                if (item != 0)
+                {
+                    unsigned int v = creature->CGameObject_data.Get();
+                    item->reservations.RemoveValue(v);
+                }
+            }
+            object->Play(1, 1.0f, -2.0f, 1);
+            FormPackage::ReleaseForAbility(row);
         }
-      }
-      CastRecord *rec = creature->GetCastRecord();
-      if (GetAbilityType(rec->ability, 0) == 4) {
-        CCItem *item = g_clientExoApp->GetItemById(rec->itemId);
-        if (item != 0) {
-          unsigned int v = creature->CGameObject_data.Get();
-          item->reservations.RemoveValue(v);
+        if (creature->InPartyByte())
+        {
+            if (!creature->IsInCombat())
+            {
+                creature->combatData->attackTargetId = -1;
+            }
         }
-      }
-      object->Play(1, 1.0f, -2.0f, 1);
-      FormPackage::ReleaseForAbility(row);
     }
-    if (creature->InPartyByte()) {
-      if (!creature->IsInCombat()) {
-        creature->combatData->attackTargetId = -1;
-      }
-    }
-  }
-  return EndShared(command, object);
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00746D60
-int CSCommandHandler::MoveToLocationEnd(Command *command, CCObject *object) {
-  CCCreature *creature = object->GetCreature();
-  if (creature != 0 && endResult != 1) {
-    creature->DropWalk();
-  }
-  unsigned char shared = object->deactivationPending;
-  int result = EndShared(command, object);
-  if (shared != 0) {
-    object->SetActive(0);
-  }
-  return result;
+int CSCommandHandler::MoveToLocationEnd(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0 && endResult != 1)
+    {
+        creature->DropWalk();
+    }
+    unsigned char shared = object->deactivationPending;
+    int result = EndShared(command, object);
+    if (shared != 0)
+    {
+        object->SetActive(0);
+    }
+    return result;
 }
 
 // FUNCTION: 0x00746DC0
-int CSCommandHandler::MoveToPointsEnd(Command *command, CCObject *object) {
-  return MoveToLocationEnd(command, object);
+int CSCommandHandler::MoveToPointsEnd(Command *command, CCObject *object)
+{
+    return MoveToLocationEnd(command, object);
 }
 
 // FUNCTION: 0x00746DD0
-int CSCommandHandler::MoveToObjectEnd(Command *command, CCObject *object) {
-  CCCreature *creature = object->GetCreature();
-  if (creature != 0 && endResult != 1) {
-    creature->DropWalk();
-  }
-  return EndShared(command, object);
+int CSCommandHandler::MoveToObjectEnd(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0 && endResult != 1)
+    {
+        creature->DropWalk();
+    }
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00746E10
-int CSCommandHandler::TurnEnd(Command *command, CCObject *object) {
-  CCCreature *creature = object->GetCreature();
-  if (creature != 0) {
-    Math::Vector4f facing;
-    facing.x = 0.0f;
-    facing.y = 0.0f;
-    facing.z = 0.0f;
-    creature->movementController.SetDesiredFacing(&facing.x);
-    creature->movementController.SetState(0);
-  }
-  return EndShared(command, object);
+int CSCommandHandler::TurnEnd(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0)
+    {
+        Math::Vector4f facing;
+        facing.x = 0.0f;
+        facing.y = 0.0f;
+        facing.z = 0.0f;
+        creature->movementController.SetDesiredFacing(&facing.x);
+        creature->movementController.SetState(0);
+    }
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00746E70
-int CSCommandHandler::EquipItemEnd(Command *command, CCObject *object) {
-  return EndShared(command, object);
+int CSCommandHandler::EquipItemEnd(Command *command, CCObject *object)
+{
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00746E80
-int CSCommandHandler::PlayAnimationEnd(Command *command, CCObject *object) {
-  if (object != 0) {
-    CDataArrays *arr = command->data;
-    if (arr != 0) {
-      CCCreature *creature = object->GetCreature();
-      if (creature != 0) {
-        if (arr->GetFlag(5) == 1) {
-          creature->SetControllerInteractionCount(1);
+int CSCommandHandler::PlayAnimationEnd(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        CDataArrays *arr = command->data;
+        if (arr != 0)
+        {
+            CCCreature *creature = object->GetCreature();
+            if (creature != 0)
+            {
+                if (arr->GetFlag(5) == 1)
+                {
+                    creature->SetControllerInteractionCount(1);
+                }
+                creature->syncAlign.ReverseIfPositive();
+            }
         }
-        creature->syncAlign.ReverseIfPositive();
-      }
     }
-  }
-  unsigned char flag = object->deactivationPending;
-  int result = EndShared(command, object);
-  if (flag != 0) {
-    object->SetActive(0);
-  }
-  return result;
+    unsigned char flag = object->deactivationPending;
+    int result = EndShared(command, object);
+    if (flag != 0)
+    {
+        object->SetActive(0);
+    }
+    return result;
 }
 
 // FUNCTION: 0x00746F00
-int CSCommandHandler::MoveToObjectStart(Command *command, CCObject *object) {
-  CCCreature *self = object->GetCreature();
-  if (self) {
-    WideStringStream trace;
+int CSCommandHandler::MoveToObjectStart(Command *command, CCObject *object)
+{
+    CCCreature *self = object->GetCreature();
+    if (self)
     {
-      struct {
-        Vector3 position;
-        float padding;
-      } tracePosition;
-      tracePosition.position.x = self->position.x;
-      tracePosition.position.y = self->position.y;
-      tracePosition.position.z = self->position.z;
-      trace << "Position before command: ";
-      trace.stream.clear();
-      trace << tracePosition.position;
-    }
-    {
-      self->DebugTraceByTag(0x20, self->tagText, trace.str());
-    }
+        WideStringStream trace;
+        {
+            struct
+            {
+                Vector3 position;
+                float padding;
+            } tracePosition;
+            tracePosition.position.x = self->position.x;
+            tracePosition.position.y = self->position.y;
+            tracePosition.position.z = self->position.z;
+            trace << "Position before command: ";
+            trace.stream.clear();
+            trace << tracePosition.position;
+        }
+        {
+            self->DebugTraceByTag(0x20, self->tagText, trace.str());
+        }
 
-    CDataArrays *actionData = new CDataArrays(*CommandData(command));
-    actionData->SetInteger(2, GetMovementMode(self, command->type));
+        CDataArrays *actionData = new CDataArrays(*CommandData(command));
+        actionData->SetInteger(2, GetMovementMode(self, command->type));
 
-    unsigned int targetId = actionData->GetObject(0);
-    CCObject *target = g_clientExoApp->GetObjectById(targetId);
-    if (target) {
-      if (target->AsPlaceable())
-        self->AddSubAction(4, (int)actionData, 0, 0, 0);
-      else
-        self->AddSubAction(15, (int)actionData, 0, 0, 0);
-    } else {
-      return 0;
+        unsigned int targetId = actionData->GetObject(0);
+        CCObject *target = g_clientExoApp->GetObjectById(targetId);
+        if (target)
+        {
+            if (target->AsPlaceable())
+                self->AddSubAction(4, (int)actionData, 0, 0, 0);
+            else
+                self->AddSubAction(15, (int)actionData, 0, 0, 0);
+        }
+        else
+        {
+            return 0;
+        }
     }
-  }
-  return 1;
+    return 1;
 }
 
 // FUNCTION: 0x00747250
-int CSCommandHandler::ExecuteEffectEnd(Command *command, CCObject *object) {
-  if (object != 0) {
-    if (command != 0 && command->data != 0) {
-      CCCreature *c = object->GetCreature();
-      if (c != 0) {
-        c->SetControllerInteractionCount(1);
-        c->EndManualPlacement();
-        c->syncAlign.ReverseIfPositive();
-        c->syncAlign.StopPartnerRate();
-      }
+int CSCommandHandler::ExecuteEffectEnd(Command *command, CCObject *object)
+{
+    if (object != 0)
+    {
+        if (command != 0 && command->data != 0)
+        {
+            CCCreature *c = object->GetCreature();
+            if (c != 0)
+            {
+                c->SetControllerInteractionCount(1);
+                c->EndManualPlacement();
+                c->syncAlign.ReverseIfPositive();
+                c->syncAlign.StopPartnerRate();
+            }
+        }
+        if (object->effectList != 0)
+        {
+            int *p = (int *)(object->effectList->GetDword_0x0());
+            if (p != 0 && p[9] == 8)
+            {
+                static_cast<SEffectsHolder *>(object)->SetAnimationPaused(0);
+            }
+        }
     }
-    if (object->effectList != 0) {
-      int *p = (int *)(object->effectList->GetDword_0x0());
-      if (p != 0 && p[9] == 8) {
-        static_cast<SEffectsHolder *>(object)->SetAnimationPaused(0);
-      }
-    }
-  }
-  return EndShared(command, object);
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x007472E0
-int CSCommandHandler::InteractEnd(Command *command, CCObject *object) {
-  if (object != 0 && command != 0) {
-    CCCreature *c = object->GetCreature();
-    if (c != 0) {
-      c->SetControllerInteractionCount(1);
-      c->EndManualPlacement();
+int CSCommandHandler::InteractEnd(Command *command, CCObject *object)
+{
+    if (object != 0 && command != 0)
+    {
+        CCCreature *c = object->GetCreature();
+        if (c != 0)
+        {
+            c->SetControllerInteractionCount(1);
+            c->EndManualPlacement();
+        }
     }
-  }
-  return EndShared(command, object);
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00747330
-int CSCommandHandler::FlyEnd(Command *command, CCObject *object) {
-  CCCreature *c = object->GetCreature();
-  if (c != 0) {
-    c->EnableControllerCollision();
-  }
-  return EndShared(command, object);
+int CSCommandHandler::FlyEnd(Command *command, CCObject *object)
+{
+    CCCreature *c = object->GetCreature();
+    if (c != 0)
+    {
+        c->EnableControllerCollision();
+    }
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00747360
-int CSCommandHandler::DeathblowEnd(Command *command, CCObject *object) {
-  if (command != 0 && object != 0) {
-    CDataArrays *arr = command->data;
-    if (arr != 0) {
-      CCCreature *c = object->GetCreature();
-      if (c != 0) {
-        if (arr->GetFlag(1)) {
-          g_clientExoApp->gameModeController->cameraController
-              ->SetObjectFollowed(c->CGameObject_data.Get(), false);
+int CSCommandHandler::DeathblowEnd(Command *command, CCObject *object)
+{
+    if (command != 0 && object != 0)
+    {
+        CDataArrays *arr = command->data;
+        if (arr != 0)
+        {
+            CCCreature *c = object->GetCreature();
+            if (c != 0)
+            {
+                if (arr->GetFlag(1))
+                {
+                    g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(c->CGameObject_data.Get(),
+                                                                                            false);
+                }
+                g_clientExoApp->ReleaseTimeScale(c->CGameObject_data.Get());
+                c->SetControllerInteractionCount(1);
+                c->EndManualPlacement();
+                c->syncAlign.ReverseIfPositive();
+                Math::Vector4f pos;
+                pos.x = 0.0f;
+                pos.y = 0.0f;
+                pos.z = 0.0f;
+                float minRadius = 0.0f;
+                int ok = c->GetArea()->GetSafeLocation(&c->position, 5.0f, c->Movement(), 0, &pos, false, 0, minRadius);
+                if (ok != 0)
+                {
+                    c->SetPosition(&pos, false);
+                }
+            }
         }
-        g_clientExoApp->ReleaseTimeScale(c->CGameObject_data.Get());
-        c->SetControllerInteractionCount(1);
-        c->EndManualPlacement();
-        c->syncAlign.ReverseIfPositive();
-        Math::Vector4f pos;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        float minRadius = 0.0f;
-        int ok = c->GetArea()->GetSafeLocation(
-            &c->position, 5.0f, c->Movement(), 0, &pos, false, 0, minRadius);
-        if (ok != 0) {
-          c->SetPosition(&pos, false);
-        }
-      }
     }
-  }
-  return EndShared(command, object);
+    return EndShared(command, object);
 }
 
 // FUNCTION: 0x00747480
-void CSCommandHandler::Initialize() {
-  startHandlers = (CSEndHandler *)::operator new(0xac);
-  endHandlers = (CSEndHandler *)::operator new(0xac);
-  int i = 0;
-  do {
-    *(int *)((char *)startHandlers + i) = 0;
-    *(int *)((char *)endHandlers + i) = 0;
-    i = i + 4;
-  } while (i < 0xac);
-  startHandlers[1] = &CSCommandHandler::AttackStart;
-  endHandlers[1] = &CSCommandHandler::AttackEnd;
-  startHandlers[0x19] = &CSCommandHandler::UseAbilityStart;
-  endHandlers[0x19] = &CSCommandHandler::UseAbilityEnd;
-  startHandlers[0x1a] = &CSCommandHandler::FUN_007421D0;
-  endHandlers[0x1a] = &CSCommandHandler::EndShared;
-  startHandlers[0x12] = &CSCommandHandler::StartConversationStart;
-  endHandlers[0x12] = &CSCommandHandler::EndShared;
-  startHandlers[0x13] = &CSCommandHandler::ExamineStart;
-  endHandlers[0x13] = &CSCommandHandler::EndShared;
-  startHandlers[0x14] = &CSCommandHandler::MoveToLocationStart;
-  endHandlers[0x14] = &CSCommandHandler::MoveToLocationEnd;
-  startHandlers[0x16] = &CSCommandHandler::MoveToPointsStart;
-  endHandlers[0x16] = &CSCommandHandler::MoveToPointsEnd;
-  startHandlers[0x15] = &CSCommandHandler::MoveToObjectStart;
-  endHandlers[0x15] = (CSEndHandler)(int (CSCommandHandler::*)(
-      Command *, CCObject *))&CSCommandHandler::MoveToObjectEnd;
-  startHandlers[0x21] = &CSCommandHandler::DriveStart;
-  endHandlers[0x21] = (CSEndHandler)(int (CSCommandHandler::*)(
-      int *, CCObject *))&CSCommandHandler::MoveToObjectEnd;
-  startHandlers[0x29] = &CSCommandHandler::TurnStart;
-  endHandlers[0x29] = &CSCommandHandler::TurnEnd;
-  startHandlers[0x1b] = &CSCommandHandler::DropItemStart;
-  endHandlers[0x1b] = &CSCommandHandler::EndShared;
-  startHandlers[0x1c] = &CSCommandHandler::PickupItemStart;
-  endHandlers[0x1c] = &CSCommandHandler::EndShared;
-  startHandlers[0x1d] = &CSCommandHandler::EquipItemStart;
-  endHandlers[0x1d] = (CSEndHandler)(int (CSCommandHandler::*)(
-      Command *, CCObject *))&CSCommandHandler::EquipItemEnd;
-  startHandlers[0x1e] = &CSCommandHandler::UnequipItemStart;
-  endHandlers[0x1e] = (CSEndHandler)(int (CSCommandHandler::*)(
-      void *, CCObject *))&CSCommandHandler::EquipItemEnd;
-  startHandlers[0x1f] = &CSCommandHandler::UseObjectStart;
-  endHandlers[0x1f] = &CSCommandHandler::EndShared;
-  startHandlers[0x17] = (CSEndHandler)(int (CSCommandHandler::*)(
-      Command *, void *))&CSCommandHandler::DefaultStart;
-  endHandlers[0x17] = &CSCommandHandler::EndShared;
-  startHandlers[0x18] = (CSEndHandler)(int (CSCommandHandler::*)(
-      void *, CCObject *))&CSCommandHandler::DefaultStart;
-  endHandlers[0x18] = &CSCommandHandler::EndShared;
-  startHandlers[0x20] = &CSCommandHandler::ExecuteEffectStart;
-  endHandlers[0x20] = &CSCommandHandler::ExecuteEffectEnd;
-  startHandlers[2] = &CSCommandHandler::AppearStart;
-  endHandlers[2] = &CSCommandHandler::EndShared;
-  startHandlers[3] = &CSCommandHandler::DisappearStart;
-  endHandlers[3] = &CSCommandHandler::EndShared;
-  startHandlers[4] = &CSCommandHandler::ForceFollowObjectStart;
-  endHandlers[4] = &CSCommandHandler::EndShared;
-  startHandlers[5] = (CSEndHandler)(int (CSCommandHandler::*)(
-      void *, void *))&CSCommandHandler::DefaultStart;
-  endHandlers[5] = &CSCommandHandler::EndShared;
-  startHandlers[6] = &CSCommandHandler::DoFunctionStart;
-  endHandlers[6] = &CSCommandHandler::EndShared;
-  startHandlers[7] = &CSCommandHandler::GiveItemStart;
-  endHandlers[7] = &CSCommandHandler::EndShared;
-  startHandlers[8] = &CSCommandHandler::TakeItemStart;
-  endHandlers[8] = &CSCommandHandler::EndShared;
-  startHandlers[9] = &CSCommandHandler::JumpToObjectStart;
-  endHandlers[9] = &CSCommandHandler::EndShared;
-  startHandlers[10] = &CSCommandHandler::JumpToLocationStart;
-  endHandlers[10] = &CSCommandHandler::EndShared;
-  startHandlers[0xb] = &CSCommandHandler::SpeakStringStart;
-  endHandlers[0xb] = &CSCommandHandler::EndShared;
-  startHandlers[0xc] = &CSCommandHandler::SpeakStrrefStart;
-  endHandlers[0xc] = &CSCommandHandler::EndShared;
-  startHandlers[0xd] = &CSCommandHandler::WaitStart;
-  endHandlers[0xd] = &CSCommandHandler::EndShared;
-  startHandlers[0xe] = &CSCommandHandler::PlayAnimationStart;
-  endHandlers[0xe] = &CSCommandHandler::PlayAnimationEnd;
-  startHandlers[0xf] = &CSCommandHandler::PlaySoundStart;
-  endHandlers[0xf] = &CSCommandHandler::EndShared;
-  startHandlers[0x10] = (CSEndHandler)(int (CSCommandHandler::*)(
-      Command *, CCObject *))&CSCommandHandler::DefaultStart;
-  endHandlers[0x10] = &CSCommandHandler::EndShared;
-  startHandlers[0x11] = (CSEndHandler)(int (CSCommandHandler::*)(
-      Command *, CCObject *))&CSCommandHandler::DefaultStart;
-  endHandlers[0x11] = &CSCommandHandler::EndShared;
-  startHandlers[0x24] = &CSCommandHandler::DoEventStart;
-  endHandlers[0x24] = &CSCommandHandler::EndShared;
-  startHandlers[0x26] = &CSCommandHandler::DeathblowStart;
-  endHandlers[0x26] = &CSCommandHandler::DeathblowEnd;
-  startHandlers[0x27] = &CSCommandHandler::SheathingStart;
-  endHandlers[0x27] = &CSCommandHandler::EndShared;
-  startHandlers[0x28] = &CSCommandHandler::SwitchWeaponSetsStart;
-  endHandlers[0x28] = &CSCommandHandler::EndShared;
-  startHandlers[0x25] = &CSCommandHandler::InteractStart;
-  endHandlers[0x25] = &CSCommandHandler::InteractEnd;
-  startHandlers[0x2a] = &CSCommandHandler::FlyStart;
-  endHandlers[0x2a] = &CSCommandHandler::FlyEnd;
+void CSCommandHandler::Initialize()
+{
+    startHandlers = (CSEndHandler *)::operator new(0xac);
+    endHandlers = (CSEndHandler *)::operator new(0xac);
+    int i = 0;
+    do
+    {
+        *(int *)((char *)startHandlers + i) = 0;
+        *(int *)((char *)endHandlers + i) = 0;
+        i = i + 4;
+    } while (i < 0xac);
+    startHandlers[1] = &CSCommandHandler::AttackStart;
+    endHandlers[1] = &CSCommandHandler::AttackEnd;
+    startHandlers[0x19] = &CSCommandHandler::UseAbilityStart;
+    endHandlers[0x19] = &CSCommandHandler::UseAbilityEnd;
+    startHandlers[0x1a] = &CSCommandHandler::FUN_007421D0;
+    endHandlers[0x1a] = &CSCommandHandler::EndShared;
+    startHandlers[0x12] = &CSCommandHandler::StartConversationStart;
+    endHandlers[0x12] = &CSCommandHandler::EndShared;
+    startHandlers[0x13] = &CSCommandHandler::ExamineStart;
+    endHandlers[0x13] = &CSCommandHandler::EndShared;
+    startHandlers[0x14] = &CSCommandHandler::MoveToLocationStart;
+    endHandlers[0x14] = &CSCommandHandler::MoveToLocationEnd;
+    startHandlers[0x16] = &CSCommandHandler::MoveToPointsStart;
+    endHandlers[0x16] = &CSCommandHandler::MoveToPointsEnd;
+    startHandlers[0x15] = &CSCommandHandler::MoveToObjectStart;
+    endHandlers[0x15] =
+        (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::MoveToObjectEnd;
+    startHandlers[0x21] = &CSCommandHandler::DriveStart;
+    endHandlers[0x21] = (CSEndHandler)(int (CSCommandHandler::*)(int *, CCObject *))&CSCommandHandler::MoveToObjectEnd;
+    startHandlers[0x29] = &CSCommandHandler::TurnStart;
+    endHandlers[0x29] = &CSCommandHandler::TurnEnd;
+    startHandlers[0x1b] = &CSCommandHandler::DropItemStart;
+    endHandlers[0x1b] = &CSCommandHandler::EndShared;
+    startHandlers[0x1c] = &CSCommandHandler::PickupItemStart;
+    endHandlers[0x1c] = &CSCommandHandler::EndShared;
+    startHandlers[0x1d] = &CSCommandHandler::EquipItemStart;
+    endHandlers[0x1d] = (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::EquipItemEnd;
+    startHandlers[0x1e] = &CSCommandHandler::UnequipItemStart;
+    endHandlers[0x1e] = (CSEndHandler)(int (CSCommandHandler::*)(void *, CCObject *))&CSCommandHandler::EquipItemEnd;
+    startHandlers[0x1f] = &CSCommandHandler::UseObjectStart;
+    endHandlers[0x1f] = &CSCommandHandler::EndShared;
+    startHandlers[0x17] = (CSEndHandler)(int (CSCommandHandler::*)(Command *, void *))&CSCommandHandler::DefaultStart;
+    endHandlers[0x17] = &CSCommandHandler::EndShared;
+    startHandlers[0x18] = (CSEndHandler)(int (CSCommandHandler::*)(void *, CCObject *))&CSCommandHandler::DefaultStart;
+    endHandlers[0x18] = &CSCommandHandler::EndShared;
+    startHandlers[0x20] = &CSCommandHandler::ExecuteEffectStart;
+    endHandlers[0x20] = &CSCommandHandler::ExecuteEffectEnd;
+    startHandlers[2] = &CSCommandHandler::AppearStart;
+    endHandlers[2] = &CSCommandHandler::EndShared;
+    startHandlers[3] = &CSCommandHandler::DisappearStart;
+    endHandlers[3] = &CSCommandHandler::EndShared;
+    startHandlers[4] = &CSCommandHandler::ForceFollowObjectStart;
+    endHandlers[4] = &CSCommandHandler::EndShared;
+    startHandlers[5] = (CSEndHandler)(int (CSCommandHandler::*)(void *, void *))&CSCommandHandler::DefaultStart;
+    endHandlers[5] = &CSCommandHandler::EndShared;
+    startHandlers[6] = &CSCommandHandler::DoFunctionStart;
+    endHandlers[6] = &CSCommandHandler::EndShared;
+    startHandlers[7] = &CSCommandHandler::GiveItemStart;
+    endHandlers[7] = &CSCommandHandler::EndShared;
+    startHandlers[8] = &CSCommandHandler::TakeItemStart;
+    endHandlers[8] = &CSCommandHandler::EndShared;
+    startHandlers[9] = &CSCommandHandler::JumpToObjectStart;
+    endHandlers[9] = &CSCommandHandler::EndShared;
+    startHandlers[10] = &CSCommandHandler::JumpToLocationStart;
+    endHandlers[10] = &CSCommandHandler::EndShared;
+    startHandlers[0xb] = &CSCommandHandler::SpeakStringStart;
+    endHandlers[0xb] = &CSCommandHandler::EndShared;
+    startHandlers[0xc] = &CSCommandHandler::SpeakStrrefStart;
+    endHandlers[0xc] = &CSCommandHandler::EndShared;
+    startHandlers[0xd] = &CSCommandHandler::WaitStart;
+    endHandlers[0xd] = &CSCommandHandler::EndShared;
+    startHandlers[0xe] = &CSCommandHandler::PlayAnimationStart;
+    endHandlers[0xe] = &CSCommandHandler::PlayAnimationEnd;
+    startHandlers[0xf] = &CSCommandHandler::PlaySoundStart;
+    endHandlers[0xf] = &CSCommandHandler::EndShared;
+    startHandlers[0x10] =
+        (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::DefaultStart;
+    endHandlers[0x10] = &CSCommandHandler::EndShared;
+    startHandlers[0x11] =
+        (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::DefaultStart;
+    endHandlers[0x11] = &CSCommandHandler::EndShared;
+    startHandlers[0x24] = &CSCommandHandler::DoEventStart;
+    endHandlers[0x24] = &CSCommandHandler::EndShared;
+    startHandlers[0x26] = &CSCommandHandler::DeathblowStart;
+    endHandlers[0x26] = &CSCommandHandler::DeathblowEnd;
+    startHandlers[0x27] = &CSCommandHandler::SheathingStart;
+    endHandlers[0x27] = &CSCommandHandler::EndShared;
+    startHandlers[0x28] = &CSCommandHandler::SwitchWeaponSetsStart;
+    endHandlers[0x28] = &CSCommandHandler::EndShared;
+    startHandlers[0x25] = &CSCommandHandler::InteractStart;
+    endHandlers[0x25] = &CSCommandHandler::InteractEnd;
+    startHandlers[0x2a] = &CSCommandHandler::FlyStart;
+    endHandlers[0x2a] = &CSCommandHandler::FlyEnd;
 
-  unsigned int type;
-  type = 0x12;
-  if (movingCommandTypes.IndexOf(type) == -1)
-    movingCommandTypes.push_back(type);
-  type = 0x14;
-  if (movingCommandTypes.IndexOf(type) == -1)
-    movingCommandTypes.push_back(type);
-  type = 0x16;
-  if (movingCommandTypes.IndexOf(type) == -1)
-    movingCommandTypes.push_back(type);
-  type = 0x15;
-  if (movingCommandTypes.IndexOf(type) == -1)
-    movingCommandTypes.push_back(type);
-  type = 0x1f;
-  if (movingCommandTypes.IndexOf(type) == -1)
-    movingCommandTypes.push_back(type);
-  type = 0x21;
-  if (movingCommandTypes.IndexOf(type) == -1)
-    movingCommandTypes.push_back(type);
+    unsigned int type;
+    type = 0x12;
+    if (movingCommandTypes.IndexOf(type) == -1)
+        movingCommandTypes.push_back(type);
+    type = 0x14;
+    if (movingCommandTypes.IndexOf(type) == -1)
+        movingCommandTypes.push_back(type);
+    type = 0x16;
+    if (movingCommandTypes.IndexOf(type) == -1)
+        movingCommandTypes.push_back(type);
+    type = 0x15;
+    if (movingCommandTypes.IndexOf(type) == -1)
+        movingCommandTypes.push_back(type);
+    type = 0x1f;
+    if (movingCommandTypes.IndexOf(type) == -1)
+        movingCommandTypes.push_back(type);
+    type = 0x21;
+    if (movingCommandTypes.IndexOf(type) == -1)
+        movingCommandTypes.push_back(type);
 
-  C2DASource *table =
-      reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(0x5e));
-  int column = table->FindColumn(0x2e34881);
-  unsigned char flag;
-  for (int row = 0; row < 0x2b; ++row)
-    table->GetBoolByIndices(row, column, &flag);
-  ECBase::ECDynArray<int> third(0);
-  ECBase::ECDynArray<int> first(0);
-  ECBase::ECDynArray<int> second(0);
-  type = 0x79d3e5b1;
-  third.push_back(*(int *)&type);
-  type = 0x0868dfa9;
-  second.push_back(*(int *)&type);
-  type = 0x052bea01;
-  second.push_back(*(int *)&type);
-  type = 0x1de44006;
-  second.push_back(*(int *)&type);
-  type = 0x97f088c1;
-  first.push_back(*(int *)&type);
-  combatAnimTable.Load(0x66, &first, &second, &third);
+    C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(0x5e));
+    int column = table->FindColumn(0x2e34881);
+    unsigned char flag;
+    for (int row = 0; row < 0x2b; ++row)
+        table->GetBoolByIndices(row, column, &flag);
+    ECBase::ECDynArray<int> third(0);
+    ECBase::ECDynArray<int> first(0);
+    ECBase::ECDynArray<int> second(0);
+    type = 0x79d3e5b1;
+    third.push_back(*(int *)&type);
+    type = 0x0868dfa9;
+    second.push_back(*(int *)&type);
+    type = 0x052bea01;
+    second.push_back(*(int *)&type);
+    type = 0x1de44006;
+    second.push_back(*(int *)&type);
+    type = 0x97f088c1;
+    first.push_back(*(int *)&type);
+    combatAnimTable.Load(0x66, &first, &second, &third);
 }

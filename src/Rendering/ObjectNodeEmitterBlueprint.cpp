@@ -13,340 +13,352 @@
 #pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0055FFE0
-unsigned GraphicsStructures::ObjectNodeEmitterBlueprint::GetNodeSize() {
-  if (!meshParticleModel) {
-    unsigned int size;
-    if (flags130 & 1) {
-      if (flags130 & 32)
-        size = 0xa60;
-      else
-        size = 0xa40;
-    } else {
-      if (flags130 & 32)
-        size = 0xa60;
-      else
-        size = 0xa40;
+unsigned GraphicsStructures::ObjectNodeEmitterBlueprint::GetNodeSize()
+{
+    if (!meshParticleModel)
+    {
+        unsigned int size;
+        if (flags130 & 1)
+        {
+            if (flags130 & 32)
+                size = 0xa60;
+            else
+                size = 0xa40;
+        }
+        else
+        {
+            if (flags130 & 32)
+                size = 0xa60;
+            else
+                size = 0xa40;
+        }
+        return size / 2;
     }
-    return size / 2;
-  }
-  return (flags130 & 1) ? 0 : 0x570;
+    return (flags130 & 1) ? 0 : 0x570;
 }
 
 // FUNCTION: 0x00560010
-void GraphicsStructures::ObjectNodeEmitterBlueprint::SampleSpawnVolume(
-    Vector3 *outPosition, Vector3 *outNormal) {
-  unsigned char flags = flags131;
-  spawnVolume->Sample(outPosition, outNormal, (flags130 >> 7) != 0,
-                      (flags & 1) != 0, ((flags >> 4) & 1) != 0);
+void GraphicsStructures::ObjectNodeEmitterBlueprint::SampleSpawnVolume(Vector3 *outPosition, Vector3 *outNormal)
+{
+    unsigned char flags = flags131;
+    spawnVolume->Sample(outPosition, outNormal, (flags130 >> 7) != 0, (flags & 1) != 0, ((flags >> 4) & 1) != 0);
 }
 
 // FUNCTION: 0x00560060
-ECBase::ECString *
-GraphicsStructures::ObjectNodeEmitterBlueprint::GetMaterialName() {
-  return &materialName;
+ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMaterialName()
+{
+    return &materialName;
 }
 
 // FUNCTION: 0x005600E0
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(
-    void *memory, void *owner, void *blueprint) {
-  return new (memory) ObjectNodeEmitterSpriteLinked<SpriteParticle>(
-      static_cast<Object *>(owner),
-      static_cast<ObjectNodeBlueprint *>(blueprint));
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(void *memory, void *owner,
+                                                                                void *blueprint)
+{
+    return new (memory) ObjectNodeEmitterSpriteLinked<SpriteParticle>(static_cast<Object *>(owner),
+                                                                      static_cast<ObjectNodeBlueprint *>(blueprint));
 }
 
 // FUNCTION: 0x00560140
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(
-    void *memory, void *owner, void *blueprint) {
-  return new (memory) ObjectNodeEmitterSprite<SpriteParticle>(
-      static_cast<Object *>(owner),
-      static_cast<ObjectNodeBlueprint *>(blueprint));
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(void *memory, void *owner, void *blueprint)
+{
+    return new (memory) ObjectNodeEmitterSprite<SpriteParticle>(static_cast<Object *>(owner),
+                                                                static_cast<ObjectNodeBlueprint *>(blueprint));
 }
 
 // FUNCTION: 0x005601A0
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::
-    ConstructLinkedPhysicsSpriteNode(void *memory, void *owner,
-                                     void *blueprint) {
-  return new (memory) ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>(
-      static_cast<Object *>(owner),
-      static_cast<ObjectNodeBlueprint *>(blueprint));
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedPhysicsSpriteNode(void *memory, void *owner,
+                                                                                       void *blueprint)
+{
+    return new (memory) ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>(
+        static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint));
 }
 
 // FUNCTION: 0x00560200
-void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::
-    ConstructPhysicsSpriteNode(void *memory, void *owner, void *blueprint) {
-  return new (memory) ObjectNodeEmitterSprite<PhysicsSpriteParticle>(
-      static_cast<Object *>(owner),
-      static_cast<ObjectNodeBlueprint *>(blueprint));
+void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSpriteNode(void *memory, void *owner,
+                                                                                         void *blueprint)
+{
+    return new (memory) ObjectNodeEmitterSprite<PhysicsSpriteParticle>(static_cast<Object *>(owner),
+                                                                       static_cast<ObjectNodeBlueprint *>(blueprint));
 }
 
 // FUNCTION: 0x00560370
-void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(
-    void *model, void *emitter) {
-  if ((flags131 & 0x40) != 0) {
-    ObjectNode *target = static_cast<Object *>(model)->FindRootNodeByName(&wsC);
-    if (target != 0 && target->GetKind() == 0x12) {
-      static_cast<ObjectNodeEmitter *>(emitter)->targetNode = target;
+void GraphicsStructures::ObjectNodeEmitterBlueprint::AttachToObject(void *model, void *emitter)
+{
+    if ((flags131 & 0x40) != 0)
+    {
+        ObjectNode *target = static_cast<Object *>(model)->FindRootNodeByName(&wsC);
+        if (target != 0 && target->GetKind() == 0x12)
+        {
+            static_cast<ObjectNodeEmitter *>(emitter)->targetNode = target;
+        }
     }
-  }
 }
 
 // FUNCTION: 0x005603B0
-void GraphicsStructures::ObjectNodeEmitterBlueprint::CollectResourceFootprint(
-    void *context) {
-  Graphics::MemoryFootprintTally *tally =
-      static_cast<Graphics::MemoryFootprintTally *>(context);
-  unsigned int saved = tally->flags;
-  tally->flags = 4;
-  if (meshParticleModel) {
-    meshParticleModel->CollectResourceFootprint(tally);
-  }
-  tally->flags = saved;
+void GraphicsStructures::ObjectNodeEmitterBlueprint::CollectResourceFootprint(void *context)
+{
+    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(context);
+    unsigned int saved = tally->flags;
+    tally->flags = 4;
+    if (meshParticleModel)
+    {
+        meshParticleModel->CollectResourceFootprint(tally);
+    }
+    tally->flags = saved;
 }
 
 // FUNCTION: 0x005604D0
-void GraphicsStructures::ObjectNodeEmitterBlueprint::GetMemoryFootprint(
-    int *sizeA, int *sizeB) {
-  int *own = sizeA;
-  *own = 0;
-  int *other = sizeB;
-  *other = 0;
-  *own += sizeof(ObjectNodeEmitterBlueprint);
-  *own += materialName.size() * sizeof(wchar_t);
-  *own += wsB.size() * sizeof(wchar_t);
-  *own += wsC.size() * sizeof(wchar_t);
-  int baseOwn;
-  int baseOther;
-  ObjectNodeBlueprint::GetMemoryFootprint(&baseOwn, &baseOther);
-  *own += baseOwn;
-  *other += baseOther;
+void GraphicsStructures::ObjectNodeEmitterBlueprint::GetMemoryFootprint(int *sizeA, int *sizeB)
+{
+    int *own = sizeA;
+    *own = 0;
+    int *other = sizeB;
+    *other = 0;
+    *own += sizeof(ObjectNodeEmitterBlueprint);
+    *own += materialName.size() * sizeof(wchar_t);
+    *own += wsB.size() * sizeof(wchar_t);
+    *own += wsC.size() * sizeof(wchar_t);
+    int baseOwn;
+    int baseOther;
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseOwn, &baseOther);
+    *own += baseOwn;
+    *other += baseOther;
 }
 
 // FUNCTION: 0x005609E0
-GraphicsStructures::ObjectNode *
-GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(
-    char **cursor, void *a2, Object *owner, void *a4, void *a5, void *a6) {
-  ObjectNodeEmitter *node =
-      (ObjectNodeEmitter
-           *)(meshParticleModel != 0
-                  ? ConstructMeshNode(**(char **volatile *)&cursor,
-                                      *(Object *volatile *)&owner, this)
-              : (flags130 & 0x20) != 0
-                  ? ConstructLinkedSpriteNode(**(char **volatile *)&cursor,
-                                              *(Object *volatile *)&owner, this)
-                  : ConstructSpriteNode(**(char **volatile *)&cursor,
-                                        *(Object *volatile *)&owner, this));
-  int size = GetNodeSize();
-  **(char **volatile *)&cursor += size;
-  node->emitterBlueprint = this;
-  memcpy(&node->params.flags0, &flags130, 3);
-  node->params.unk68 = 0.0;
-  node->unk414 = i174;
-  node->params.unk0C = f178;
-  node->params.unk10 = unk17C;
-  node->params.unk14 = unk180;
-  node->params.unk18 = unk184;
-  node->params.unk1C = unk18C;
-  node->params.unk20 = f190;
-  node->params.unk24 = unk194;
-  node->params.unk28 = unk198;
-  node->params.v90.v = unk1B0;
-  node->params.unk2C = unk1A4;
-  node->params.unk30 = unk1A8;
-  node->params.unk34 = unk1AC;
-  node->params.unk3C = unk1C0;
-  node->params.unk40 = unk1C4;
-  node->params.unk44 = unk1C8;
-  node->params.unk48 = unk1CC;
-  node->params.unk4C = unk1D0;
-  node->params.unk38 = unk188;
-  node->params.unk04 = unk16C;
-  node->params.unk08 = unk170;
-  node->params.unk60 = unk280;
-  node->params.unk64 = unk284;
-  int *colour = (int *)&node->params.unk6C;
-  colour[0] = unk1E4;
-  colour[1] = unk1E8;
-  colour[2] = unk1EC;
-  colour[3] = unk1F0;
-  node->params.unk7C = unk1F4;
-  node->params.unk80 = unk1F8;
-  node->params.vC0.v = unk2E0;
-  node->params.vD0.v = unk2D0;
-  node->index = i2B8;
-  if (f2B4 == 1) {
-    Graphics::IRenderableNode *r = node;
-    unsigned int v = r->flags;
-    r->flags = v | 0x40000;
-    if ((v | 0x40000) != v) {
-      r->SyncUmbraProperties(v);
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(
+    char **cursor, void *a2, Object *owner, void *a4, void *a5, void *a6)
+{
+    ObjectNodeEmitter *node =
+        (ObjectNodeEmitter *)(meshParticleModel != 0
+                                  ? ConstructMeshNode(**(char **volatile *)&cursor, *(Object *volatile *)&owner, this)
+                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(char **volatile *)&cursor,
+                                                                                   *(Object *volatile *)&owner, this)
+                                                       : ConstructSpriteNode(**(char **volatile *)&cursor,
+                                                                             *(Object *volatile *)&owner, this));
+    int size = GetNodeSize();
+    **(char **volatile *)&cursor += size;
+    node->emitterBlueprint = this;
+    memcpy(&node->params.flags0, &flags130, 3);
+    node->params.unk68 = 0.0;
+    node->unk414 = i174;
+    node->params.unk0C = f178;
+    node->params.unk10 = unk17C;
+    node->params.unk14 = unk180;
+    node->params.unk18 = unk184;
+    node->params.unk1C = unk18C;
+    node->params.unk20 = f190;
+    node->params.unk24 = unk194;
+    node->params.unk28 = unk198;
+    node->params.v90.v = unk1B0;
+    node->params.unk2C = unk1A4;
+    node->params.unk30 = unk1A8;
+    node->params.unk34 = unk1AC;
+    node->params.unk3C = unk1C0;
+    node->params.unk40 = unk1C4;
+    node->params.unk44 = unk1C8;
+    node->params.unk48 = unk1CC;
+    node->params.unk4C = unk1D0;
+    node->params.unk38 = unk188;
+    node->params.unk04 = unk16C;
+    node->params.unk08 = unk170;
+    node->params.unk60 = unk280;
+    node->params.unk64 = unk284;
+    int *colour = (int *)&node->params.unk6C;
+    colour[0] = unk1E4;
+    colour[1] = unk1E8;
+    colour[2] = unk1EC;
+    colour[3] = unk1F0;
+    node->params.unk7C = unk1F4;
+    node->params.unk80 = unk1F8;
+    node->params.vC0.v = unk2E0;
+    node->params.vD0.v = unk2D0;
+    node->index = i2B8;
+    if (f2B4 == 1)
+    {
+        Graphics::IRenderableNode *r = node;
+        unsigned int v = r->flags;
+        r->flags = v | 0x40000;
+        if ((v | 0x40000) != v)
+        {
+            r->SyncUmbraProperties(v);
+        }
     }
-  }
-  Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-  delete node->materialInstance;
-  Graphics::MaterialObjectInstance *inst =
-      (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
-  node->materialInstance = inst;
-  if (inst != 0 && unk200 != 0) {
-    int b202 = unk202;
-    int b201 = unk201;
-    Math::VectorUA4f vStack((float)b202, (float)b201,
-                            (float)((double)b201 * (double)b202), 0.0);
-    node->materialInstance->SetParameter(L"mml_vContactSheetParams", vStack,
-                                         false);
-  }
-  node->InitializeDrawBatch();
-  InitNode(*(Object *volatile *)&owner, a2, node, a6);
-  unsigned int count = children.size();
-  for (unsigned int i = 0; i < count; ++i) {
-    ObjectNodeBlueprint *bp = *children.GetOrDefault(i);
-    _ReadWriteBarrier();
-    GraphicsStructures::ObjectNode *child = bp->Instantiate(
-        cursor, a2, owner, (Object *)a4, (ObjectBlueprint *)a5, (int *)a6);
-    if (child != 0) {
-      node->AddChild(child);
+    Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
+    delete node->materialInstance;
+    Graphics::MaterialObjectInstance *inst = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
+    node->materialInstance = inst;
+    if (inst != 0 && unk200 != 0)
+    {
+        int b202 = unk202;
+        int b201 = unk201;
+        Math::VectorUA4f vStack((float)b202, (float)b201, (float)((double)b201 * (double)b202), 0.0);
+        node->materialInstance->SetParameter(L"mml_vContactSheetParams", vStack, false);
     }
-  }
-  Object *obj = *(Object *volatile *)&owner;
-  obj->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
-  obj->AddEmitterNode(node);
-  EmitterPhysicsBindRule *first = physicsBindRules.RawFirst();
-  if (first != 0) {
-    int bytes = (int)physicsBindRules.RawLast() - (int)first;
-    if (bytes / 36 != 0) {
-      obj->hasEmitterBindRules = true;
+    node->InitializeDrawBatch();
+    InitNode(*(Object *volatile *)&owner, a2, node, a6);
+    unsigned int count = children.size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ObjectNodeBlueprint *bp = *children.GetOrDefault(i);
+        _ReadWriteBarrier();
+        GraphicsStructures::ObjectNode *child =
+            bp->Instantiate(cursor, a2, owner, (Object *)a4, (ObjectBlueprint *)a5, (int *)a6);
+        if (child != 0)
+        {
+            node->AddChild(child);
+        }
     }
-  }
-  return node;
+    Object *obj = *(Object *volatile *)&owner;
+    obj->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
+    obj->AddEmitterNode(node);
+    EmitterPhysicsBindRule *first = physicsBindRules.RawFirst();
+    if (first != 0)
+    {
+        int bytes = (int)physicsBindRules.RawLast() - (int)first;
+        if (bytes / 36 != 0)
+        {
+            obj->hasEmitterBindRules = true;
+        }
+    }
+    return node;
 }
 
 // FUNCTION: 0x00560E10
-GraphicsStructures::ObjectNode *
-GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter(
-    char **cursor, void *a2, Object *owner, void *a4, void *a5, void *a6) {
-  static int s_splatGridDimension = 5;
-  unsigned int count;
-  ObjectNodeEmitter *node;
-  if ((flags130 & 0x20) != 0) {
-    node = static_cast<ObjectNodeEmitter *>(
-        ConstructLinkedPhysicsSpriteNode(*cursor, owner, this));
-  } else {
-    node = static_cast<ObjectNodeEmitter *>(
-        ConstructPhysicsSpriteNode(*cursor, owner, this));
-  }
-  int size = GetNodeSize();
-  *cursor += size;
-  node->emitterBlueprint = this;
-  node->unk414 = i174;
-  memcpy(&node->params.flags0, &flags130, 3);
-  node->params.unk68 = 0.0f;
-  node->params.unk0C = f178;
-  node->params.unk10 = unk17C;
-  node->params.unk14 = unk180;
-  node->params.unk18 = unk184;
-  node->params.unk1C = unk18C;
-  node->params.unk20 = f190;
-  node->params.unk28 = unk198;
-  node->params.unk2C = unk1A4;
-  node->params.unk30 = unk1A8;
-  node->params.unk3C = unk1C0;
-  node->params.unk40 = unk1C4;
-  node->params.unk44 = 0.0f;
-  node->params.unk48 = 0.0f;
-  node->params.unk4C = unk1D0;
-  node->params.unk38 = unk188;
-  Math::Vector4f direction;
-  direction.v = unk1B0;
-  node->params.v90.v = direction.v;
-  node->params.unk04 = unk16C;
-  node->params.unk08 = unk170;
-  node->params.unk60 = unk280;
-  node->params.unk64 = unk284;
-  int *colour = reinterpret_cast<int *>(&node->params.unk6C);
-  colour[0] = unk1E4;
-  colour[1] = unk1E8;
-  colour[2] = unk1EC;
-  colour[3] = unk1F0;
-  node->params.unk7C = unk1F4;
-  node->params.unk80 = unk1F8;
-  node->params.unkB0 = f2A4;
-  node->params.unkB4 = f2A8;
-  node->index = i2B8;
-  if (f2B4 == 1) {
-    Graphics::IRenderableNode &renderable = *node;
-    unsigned int old = renderable.flags;
-    renderable.flags |= 0x40000;
-    if (renderable.flags != old)
-      renderable.SyncUmbraProperties(old);
-  }
-  node->InitializeDrawBatch();
-  Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-  if (node->materialInstance != 0) {
-    delete node->materialInstance;
-  }
-  node->materialInstance =
-      (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
-  if (unk200 != 0) {
-    int w = unk202;
-    int h = unk201;
-    Math::VectorUA4f vec(w, h, h * w, 0.0f);
-    node->materialInstance->SetParameter(L"mml_vContactSheetParams", vec,
-                                         false);
-  }
-  if (splat.unk04 > 0.0f) {
-    node->splatObject =
-        new SplatObject(reinterpret_cast<int>(&splat.name), splat.unk0c,
-                        splat.unk10, s_splatGridDimension, &splat.unk54);
-    if (splat.flip.flag0 != 0) {
-      int w = splat.flip.flag2;
-      int h = splat.flip.flag1;
-      Math::VectorUA4f vec(w, h, h * w, 0.0f);
-      static_cast<Graphics::MaterialObjectInstance *>(
-          node->splatObject->materialInstance)
-          ->SetParameter(L"mml_vContactSheetParams", vec, false);
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter(
+    char **cursor, void *a2, Object *owner, void *a4, void *a5, void *a6)
+{
+    static int s_splatGridDimension = 5;
+    unsigned int count;
+    ObjectNodeEmitter *node;
+    if ((flags130 & 0x20) != 0)
+    {
+        node = static_cast<ObjectNodeEmitter *>(ConstructLinkedPhysicsSpriteNode(*cursor, owner, this));
     }
-  }
-  InitNode(owner, a2, node, a6);
-  count = children.size();
-  unsigned int i = 0;
-  _ReadWriteBarrier();
-  while (i < count) {
-    ObjectNodeBlueprint *bp = children[i];
-    ObjectNode *child = bp->Instantiate(
-        cursor, a2, owner, static_cast<Object *>(a4),
-        static_cast<ObjectBlueprint *>(a5), static_cast<int *>(a6));
-    if (child != 0) {
-      node->AddChild(child);
+    else
+    {
+        node = static_cast<ObjectNodeEmitter *>(ConstructPhysicsSpriteNode(*cursor, owner, this));
     }
-    ++i;
-  }
-  owner->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
-  owner->AddEmitterNode(node);
-  unsigned int rules = physicsBindRules.InlineSize();
-  if (rules > 0) {
-    owner->hasEmitterBindRules = true;
-  }
-  return node;
+    int size = GetNodeSize();
+    *cursor += size;
+    node->emitterBlueprint = this;
+    node->unk414 = i174;
+    memcpy(&node->params.flags0, &flags130, 3);
+    node->params.unk68 = 0.0f;
+    node->params.unk0C = f178;
+    node->params.unk10 = unk17C;
+    node->params.unk14 = unk180;
+    node->params.unk18 = unk184;
+    node->params.unk1C = unk18C;
+    node->params.unk20 = f190;
+    node->params.unk28 = unk198;
+    node->params.unk2C = unk1A4;
+    node->params.unk30 = unk1A8;
+    node->params.unk3C = unk1C0;
+    node->params.unk40 = unk1C4;
+    node->params.unk44 = 0.0f;
+    node->params.unk48 = 0.0f;
+    node->params.unk4C = unk1D0;
+    node->params.unk38 = unk188;
+    Math::Vector4f direction;
+    direction.v = unk1B0;
+    node->params.v90.v = direction.v;
+    node->params.unk04 = unk16C;
+    node->params.unk08 = unk170;
+    node->params.unk60 = unk280;
+    node->params.unk64 = unk284;
+    int *colour = reinterpret_cast<int *>(&node->params.unk6C);
+    colour[0] = unk1E4;
+    colour[1] = unk1E8;
+    colour[2] = unk1EC;
+    colour[3] = unk1F0;
+    node->params.unk7C = unk1F4;
+    node->params.unk80 = unk1F8;
+    node->params.unkB0 = f2A4;
+    node->params.unkB4 = f2A8;
+    node->index = i2B8;
+    if (f2B4 == 1)
+    {
+        Graphics::IRenderableNode &renderable = *node;
+        unsigned int old = renderable.flags;
+        renderable.flags |= 0x40000;
+        if (renderable.flags != old)
+            renderable.SyncUmbraProperties(old);
+    }
+    node->InitializeDrawBatch();
+    Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
+    if (node->materialInstance != 0)
+    {
+        delete node->materialInstance;
+    }
+    node->materialInstance = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
+    if (unk200 != 0)
+    {
+        int w = unk202;
+        int h = unk201;
+        Math::VectorUA4f vec(w, h, h * w, 0.0f);
+        node->materialInstance->SetParameter(L"mml_vContactSheetParams", vec, false);
+    }
+    if (splat.unk04 > 0.0f)
+    {
+        node->splatObject = new SplatObject(reinterpret_cast<int>(&splat.name), splat.unk0c, splat.unk10,
+                                            s_splatGridDimension, &splat.unk54);
+        if (splat.flip.flag0 != 0)
+        {
+            int w = splat.flip.flag2;
+            int h = splat.flip.flag1;
+            Math::VectorUA4f vec(w, h, h * w, 0.0f);
+            static_cast<Graphics::MaterialObjectInstance *>(node->splatObject->materialInstance)
+                ->SetParameter(L"mml_vContactSheetParams", vec, false);
+        }
+    }
+    InitNode(owner, a2, node, a6);
+    count = children.size();
+    unsigned int i = 0;
+    _ReadWriteBarrier();
+    while (i < count)
+    {
+        ObjectNodeBlueprint *bp = children[i];
+        ObjectNode *child = bp->Instantiate(cursor, a2, owner, static_cast<Object *>(a4),
+                                            static_cast<ObjectBlueprint *>(a5), static_cast<int *>(a6));
+        if (child != 0)
+        {
+            node->AddChild(child);
+        }
+        ++i;
+    }
+    owner->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
+    owner->AddEmitterNode(node);
+    unsigned int rules = physicsBindRules.InlineSize();
+    if (rules > 0)
+    {
+        owner->hasEmitterBindRules = true;
+    }
+    return node;
 }
 
 // FUNCTION: 0x005613D0
-GraphicsStructures::ObjectNode *
-GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(
-    char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5,
-    int *a6) {
-  if ((flags130 & 1) != 0) {
-    return CreatePhysicsEmitter(cursor, a2, owner, a4, a5, a6);
-  }
-  return CreateStandardEmitter(cursor, a2, owner, a4, a5, a6);
+GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate(char **cursor, void *a2,
+                                                                                            Object *owner, Object *a4,
+                                                                                            ObjectBlueprint *a5,
+                                                                                            int *a6)
+{
+    if ((flags130 & 1) != 0)
+    {
+        return CreatePhysicsEmitter(cursor, a2, owner, a4, a5, a6);
+    }
+    return CreateStandardEmitter(cursor, a2, owner, a4, a5, a6);
 }
 
 // FUNCTION: 0x00561980
-GraphicsStructures::ObjectNodeEmitterBlueprint::~ObjectNodeEmitterBlueprint() {
-  if (spawnVolume)
-    delete spawnVolume;
+GraphicsStructures::ObjectNodeEmitterBlueprint::~ObjectNodeEmitterBlueprint()
+{
+    if (spawnVolume)
+        delete spawnVolume;
 }
 
 // FUNCTION: 0x00561A60
-unsigned char
-GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTint() {
-  return b2BC;
+unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTint()
+{
+    return b2BC;
 }

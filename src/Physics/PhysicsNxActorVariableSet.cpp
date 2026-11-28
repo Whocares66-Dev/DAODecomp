@@ -11,21 +11,44 @@
 
 extern bool g_physicsReportErrors;
 
-namespace Physics {
+namespace Physics
+{
 
 void *GetActorOwner(NxActor *actor);
 
-template <class T> bool PhysicsNxActorVariableSet<T>::vf08() { return true; }
-template <class T> unsigned int PhysicsNxActorVariableSet<T>::vf0C() {
-  return reinterpret_cast<unsigned int>(nxActor);
+template <class T> bool PhysicsNxActorVariableSet<T>::vf08()
+{
+    return true;
+}
+template <class T> unsigned int PhysicsNxActorVariableSet<T>::vf0C()
+{
+    return reinterpret_cast<unsigned int>(nxActor);
 }
 
-template <class T> bool PhysicsNxActorVariableSet<T>::vf18() { return false; }
-template <class T> bool PhysicsNxActorVariableSet<T>::vf1C() { return false; }
-template <class T> bool PhysicsNxActorVariableSet<T>::vf20() { return false; }
-template <> bool PhysicsNxActorVariableSet<NxVec3>::vf18() { return true; }
-template <> bool PhysicsNxActorVariableSet<NxQuat>::vf1C() { return true; }
-template <> bool PhysicsNxActorVariableSet<NxMat34>::vf20() { return true; }
+template <class T> bool PhysicsNxActorVariableSet<T>::vf18()
+{
+    return false;
+}
+template <class T> bool PhysicsNxActorVariableSet<T>::vf1C()
+{
+    return false;
+}
+template <class T> bool PhysicsNxActorVariableSet<T>::vf20()
+{
+    return false;
+}
+template <> bool PhysicsNxActorVariableSet<NxVec3>::vf18()
+{
+    return true;
+}
+template <> bool PhysicsNxActorVariableSet<NxQuat>::vf1C()
+{
+    return true;
+}
+template <> bool PhysicsNxActorVariableSet<NxMat34>::vf20()
+{
+    return true;
+}
 
 template <> void PhysicsNxActorVariableSet<NxVec3>::Apply();
 template <> void PhysicsNxActorVariableSet<NxQuat>::Apply();
@@ -36,42 +59,48 @@ template PhysicsNxActorVariableSet<NxVec3>::PhysicsNxActorVariableSet();
 template PhysicsNxActorVariableSet<NxQuat>::PhysicsNxActorVariableSet();
 template PhysicsNxActorVariableSet<NxMat34>::PhysicsNxActorVariableSet();
 
-template <class T> bool PhysicsNxActorVariableSet<T>::ShouldSkipApply() {
-  if (nxActor->isDynamic()) {
-    return false;
-  }
-  ECBase::ECString description;
-  PhysicsActor *owner = static_cast<PhysicsActor *>(GetActorOwner(nxActor));
-  if (owner != 0) {
-    if (owner->GetOwnerSimulatable() != 0) {
-      if (reinterpret_cast<ISimulatable *>(owner->GetOwnerSimulatable())
-              ->GetAnimatable() != 0) {
-        Graphics::IAnimatable *animatable =
-            reinterpret_cast<ISimulatable *>(owner->GetOwnerSimulatable())
-                ->GetAnimatable();
-        GraphicsStructures::Object *object =
-            static_cast<GraphicsStructures::Object *>(animatable);
-        // IBaseObject slot 2 returns the model name at Object +0x14.
-        description = *static_cast<ECBase::ECString *>(object->slot02());
-      }
+template <class T> bool PhysicsNxActorVariableSet<T>::ShouldSkipApply()
+{
+    if (nxActor->isDynamic())
+    {
+        return false;
     }
-  }
-  return true;
+    ECBase::ECString description;
+    PhysicsActor *owner = static_cast<PhysicsActor *>(GetActorOwner(nxActor));
+    if (owner != 0)
+    {
+        if (owner->GetOwnerSimulatable() != 0)
+        {
+            if (reinterpret_cast<ISimulatable *>(owner->GetOwnerSimulatable())->GetAnimatable() != 0)
+            {
+                Graphics::IAnimatable *animatable =
+                    reinterpret_cast<ISimulatable *>(owner->GetOwnerSimulatable())->GetAnimatable();
+                GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(animatable);
+                // IBaseObject slot 2 returns the model name at Object +0x14.
+                description = *static_cast<ECBase::ECString *>(object->slot02());
+            }
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x008388B0 Physics::PhysicsNxActorVariableSet<NxVec3>::ShouldSkipApply
 template bool PhysicsNxActorVariableSet<NxVec3>::ShouldSkipApply();
 
-template <class T> void PhysicsNxActorVariableSet<T>::MuteErrors() {
-  if (!nxActor->isDynamic() && muteErrors) {
-    g_physicsReportErrors = false;
-  }
+template <class T> void PhysicsNxActorVariableSet<T>::MuteErrors()
+{
+    if (!nxActor->isDynamic() && muteErrors)
+    {
+        g_physicsReportErrors = false;
+    }
 }
 
-template <class T> void PhysicsNxActorVariableSet<T>::UnmuteErrors() {
-  if (!nxActor->isDynamic() && muteErrors) {
-    g_physicsReportErrors = true;
-  }
+template <class T> void PhysicsNxActorVariableSet<T>::UnmuteErrors()
+{
+    if (!nxActor->isDynamic() && muteErrors)
+    {
+        g_physicsReportErrors = true;
+    }
 }
 
 // FUNCTION: 0x008389A0 Physics::PhysicsNxActorVariableSet<NxVec3>::MuteErrors
@@ -93,43 +122,52 @@ template void PhysicsNxActorVariableSet<NxMat34>::MuteErrors();
 template void PhysicsNxActorVariableSet<NxMat34>::UnmuteErrors();
 
 // FUNCTION: 0x00838A60
-template <> void PhysicsNxActorVariableSet<NxVec3>::Apply() {
-  if (!ShouldSkipApply()) {
-    MuteErrors();
-    NxVec3 position = nxActor->getGlobalPosition();
-    position.x = value.x + position.x;
-    position.y = value.y + position.y;
-    position.z = value.z + position.z;
-    nxActor->setGlobalPosition(position);
-    UnmuteErrors();
-  }
+template <> void PhysicsNxActorVariableSet<NxVec3>::Apply()
+{
+    if (!ShouldSkipApply())
+    {
+        MuteErrors();
+        NxVec3 position = nxActor->getGlobalPosition();
+        position.x = value.x + position.x;
+        position.y = value.y + position.y;
+        position.z = value.z + position.z;
+        nxActor->setGlobalPosition(position);
+        UnmuteErrors();
+    }
 }
 
 // FUNCTION: 0x00838AD0
-template <> void PhysicsNxActorVariableSet<NxQuat>::Apply() {
-  if (!ShouldSkipApply()) {
-    MuteErrors();
-    NxQuat orientation = nxActor->getGlobalOrientationQuat();
-    orientation = value * orientation;
-    orientation.normalize();
-    nxActor->setGlobalOrientationQuat(orientation);
-    UnmuteErrors();
-  }
+template <> void PhysicsNxActorVariableSet<NxQuat>::Apply()
+{
+    if (!ShouldSkipApply())
+    {
+        MuteErrors();
+        NxQuat orientation = nxActor->getGlobalOrientationQuat();
+        orientation = value * orientation;
+        orientation.normalize();
+        nxActor->setGlobalOrientationQuat(orientation);
+        UnmuteErrors();
+    }
 }
 
 // FUNCTION: 0x00838C50
-template <> void PhysicsNxActorVariableSet<NxMat34>::Apply() {
-  if (ShouldSkipApply()) {
-    return;
-  }
-  MuteErrors();
-  NxActor *actor = nxActor;
-  if (unk38) {
-    actor->moveGlobalPose(value);
-  } else {
-    actor->setGlobalPose(value);
-  }
-  UnmuteErrors();
+template <> void PhysicsNxActorVariableSet<NxMat34>::Apply()
+{
+    if (ShouldSkipApply())
+    {
+        return;
+    }
+    MuteErrors();
+    NxActor *actor = nxActor;
+    if (unk38)
+    {
+        actor->moveGlobalPose(value);
+    }
+    else
+    {
+        actor->setGlobalPose(value);
+    }
+    UnmuteErrors();
 }
 
 } // namespace Physics

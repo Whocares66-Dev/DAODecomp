@@ -8,17 +8,17 @@
 // the base's).
 #include "GFxLoadQueueEntryMT.h"
 
-class GFxLoadQueueEntryMT_LoadCSS : public GFxLoadQueueEntryMT {
-public:
-  GFxLoadQueueEntryMT_LoadCSS(LoadRequest *entry,
-                              GFxMovieRoot *movie); // 0x00953EF0
-  virtual ~GFxLoadQueueEntryMT_LoadCSS() throw();   // slot 0, 0x00955320
-  virtual bool Run();                               // slot 1, 0x0094FA50
+class GFxLoadQueueEntryMT_LoadCSS : public GFxLoadQueueEntryMT
+{
+  public:
+    GFxLoadQueueEntryMT_LoadCSS(LoadRequest *entry,
+                                GFxMovieRoot *movie); // 0x00953EF0
+    virtual ~GFxLoadQueueEntryMT_LoadCSS() throw();   // slot 0, 0x00955320
+    virtual bool Run();                               // slot 1, 0x0094FA50
 
-  void *field_0x14; // +0x14: zeroed by the constructor; Run passes it to
-                    // 0x0094FA40
-  void *field_0x18; // +0x18: zeroed by the constructor; an object released
-                    // through the function at index 1 of the table at its +8
+    void *field_0x14; // +0x14: zeroed by the constructor; Run passes it to
+                      // 0x0094FA40
+    void *field_0x18; // +0x18: zeroed by the constructor; an object released
+                      // through the function at index 1 of the table at its +8
 };
-typedef char GFxLoadQueueEntryMT_LoadCSS_size
-    [sizeof(GFxLoadQueueEntryMT_LoadCSS) == 0x1C ? 1 : -1];
+typedef char GFxLoadQueueEntryMT_LoadCSS_size[sizeof(GFxLoadQueueEntryMT_LoadCSS) == 0x1C ? 1 : -1];

@@ -8,93 +8,107 @@
 template <> std::basic_string<wchar_t>::basic_string();
 
 // FUNCTION: 0x004D53E0
-unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out) {
-  int size = a;
-  if (size != -1) {
-    const FileHeader *header = (const FileHeader *)block;
-    unsigned int lo = imageSize;
-    out[2] = unkC;
-    unsigned int end = (unsigned int)(header->unk18 + size);
-    out[1] = lo;
-    end += (unsigned int)header;
-    out[0] = (unsigned int)header;
-    out[3] = end;
-    lo += (unsigned int)header;
-    if ((end > lo) || (end <= (unsigned int)header)) {
-      volatile unsigned int *v = out;
-      v[3] = 0;
-      v[1] = 0;
-      v[0] = 0;
+unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
+{
+    int size = a;
+    if (size != -1)
+    {
+        const FileHeader *header = (const FileHeader *)block;
+        unsigned int lo = imageSize;
+        out[2] = unkC;
+        unsigned int end = (unsigned int)(header->unk18 + size);
+        out[1] = lo;
+        end += (unsigned int)header;
+        out[0] = (unsigned int)header;
+        out[3] = end;
+        lo += (unsigned int)header;
+        if ((end > lo) || (end <= (unsigned int)header))
+        {
+            volatile unsigned int *v = out;
+            v[3] = 0;
+            v[1] = 0;
+            v[0] = 0;
+        }
     }
-  } else {
-    volatile unsigned int *v = out;
-    v[2] = 0;
-    v[3] = 0;
-    v[1] = 0;
-    v[0] = 0;
-  }
-  return out;
+    else
+    {
+        volatile unsigned int *v = out;
+        v[2] = 0;
+        v[3] = 0;
+        v[1] = 0;
+        v[0] = 0;
+    }
+    return out;
 }
 
 // FUNCTION: 0x00702560
-void *Gff4::GenericRef::GetWideString(void *outWString) {
-  int result = 0;
-  Block *volatile local = 0;
-  _ReadWriteBarrier();
+void *Gff4::GenericRef::GetWideString(void *outWString)
+{
+    int result = 0;
+    Block *volatile local = 0;
+    _ReadWriteBarrier();
 
-  if (block->FindChild(imageSize + 4, (Block **)&(local = 0))) {
-    StringTable::GetStringAtOffset(outWString, local, result);
+    if (block->FindChild(imageSize + 4, (Block **)&(local = 0)))
+    {
+        StringTable::GetStringAtOffset(outWString, local, result);
+        return outWString;
+    }
+    ((std::wstring *)outWString)->std::basic_string<wchar_t>::basic_string();
     return outWString;
-  }
-  ((std::wstring *)outWString)->std::basic_string<wchar_t>::basic_string();
-  return outWString;
 }
 
 // FUNCTION: 0x007027C0
-void Gff4::GenericRef::SetInt32(int value) {
-  File *f = block->file;
-  void *child = f->NewInt32Value(&value);
-  block->SetChild(imageSize + 4, child);
-  value = 5;
-  block->WriteUint32(imageSize, (unsigned int *)&value);
+void Gff4::GenericRef::SetInt32(int value)
+{
+    File *f = block->file;
+    void *child = f->NewInt32Value(&value);
+    block->SetChild(imageSize + 4, child);
+    value = 5;
+    block->WriteUint32(imageSize, (unsigned int *)&value);
 }
 
 // FUNCTION: 0x00702800
-void Gff4::GenericRef::SetFloat(float value) {
-  void *child;
-  {
-    File *f = block->file;
-    float *pv = &value;
-    child = f->NewFloatValue(pv);
-  }
-  block->SetChild(imageSize + 4, child);
-  *(unsigned int *)&value = 8;
-  block->WriteUint32(imageSize, (unsigned int *)&value);
+void Gff4::GenericRef::SetFloat(float value)
+{
+    void *child;
+    {
+        File *f = block->file;
+        float *pv = &value;
+        child = f->NewFloatValue(pv);
+    }
+    block->SetChild(imageSize + 4, child);
+    *(unsigned int *)&value = 8;
+    block->WriteUint32(imageSize, (unsigned int *)&value);
 }
 
 // FUNCTION: 0x00702840
-float Gff4::GenericRef::GetFloat() {
-  Block *local = 0;
-  if (block->FindChild(imageSize + 4, &local)) {
-    return **(float **)((char *)local + 8);
-  }
-  return 0.0f;
+float Gff4::GenericRef::GetFloat()
+{
+    Block *local = 0;
+    if (block->FindChild(imageSize + 4, &local))
+    {
+        return **(float **)((char *)local + 8);
+    }
+    return 0.0f;
 }
 
 // FUNCTION: 0x00702870
-int Gff4::GenericRef::GetInt32() {
-  Block *local = 0;
-  if (block->FindChild(imageSize + 4, &local)) {
-    return **(int **)((char *)local + 8);
-  }
-  return 0;
+int Gff4::GenericRef::GetInt32()
+{
+    Block *local = 0;
+    if (block->FindChild(imageSize + 4, &local))
+    {
+        return **(int **)((char *)local + 8);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00702B80
-void Gff4::GenericRef::SetUInt32(unsigned int value) {
-  File *f = block->file;
-  void *child = f->NewUInt32Value(&value);
-  block->SetChild(imageSize + 4, child);
-  value = 4;
-  block->WriteUint32(imageSize, &value);
+void Gff4::GenericRef::SetUInt32(unsigned int value)
+{
+    File *f = block->file;
+    void *child = f->NewUInt32Value(&value);
+    block->SetChild(imageSize + 4, child);
+    value = 4;
+    block->WriteUint32(imageSize, &value);
 }

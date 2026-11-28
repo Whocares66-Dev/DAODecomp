@@ -16,29 +16,36 @@
 #include <xmmintrin.h>
 #include "Math/Vector3.h"
 
-struct __declspec(align(16)) Vector3f {
-  union {
-    struct {
-      float x, y, z;
+struct __declspec(align(16)) Vector3f
+{
+    union {
+        struct
+        {
+            float x, y, z;
+        };
+        __m128 simd;
     };
-    __m128 simd;
-  };
 
-  static __forceinline const Vector3f &Zero() {
-    static Vector3f s_vector;
-    return s_vector;
-  }
-  // From a Vector3: ObjectNode's constructor builds its 16-aligned
-  // unk120/unk130 from Vector3::Zero()'s static.
-  __forceinline Vector3f(const Vector3 &v) : x(v.x), y(v.y), z(v.z) {}
-  __forceinline Vector3f(const Vector3f &o) {
-    x = o.x;
-    y = o.y;
-    z = o.z;
-  }
-  __forceinline Vector3f() {
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-  } // 0x00451950 out of line
+    static __forceinline const Vector3f &Zero()
+    {
+        static Vector3f s_vector;
+        return s_vector;
+    }
+    // From a Vector3: ObjectNode's constructor builds its 16-aligned
+    // unk120/unk130 from Vector3::Zero()'s static.
+    __forceinline Vector3f(const Vector3 &v) : x(v.x), y(v.y), z(v.z)
+    {
+    }
+    __forceinline Vector3f(const Vector3f &o)
+    {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+    }
+    __forceinline Vector3f()
+    {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+    } // 0x00451950 out of line
 };

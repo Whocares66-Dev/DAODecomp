@@ -8,16 +8,18 @@
 #include "NXU/C_Base.h"
 #include <stddef.h>
 
-namespace NXU {
-class C_VisualScene : public C_Base {
-public:
-  virtual ~C_VisualScene();
-  virtual int GetKind();          // slot 1
-  virtual void setText(int, int); // slot 2
-  unsigned m18;                   // +0x18 ctor 0x8CFDB0
-  unsigned m1C;                   // +0x1C ctor 0x8CFDB0
-  unsigned m20;                   // +0x20 ctor 0x8CFDB0
-  char pad_0024[0x4];             // +0x24 to the proven end
+namespace NXU
+{
+class C_VisualScene : public C_Base
+{
+  public:
+    virtual ~C_VisualScene();
+    virtual int GetKind();          // slot 1
+    virtual void setText(int, int); // slot 2
+    unsigned m18;                   // +0x18 ctor 0x8CFDB0
+    unsigned m1C;                   // +0x1C ctor 0x8CFDB0
+    unsigned m20;                   // +0x20 ctor 0x8CFDB0
+    char pad_0024[0x4];             // +0x24 to the proven end
 };
 typedef char C_VisualScene_size[sizeof(C_VisualScene) == 0x28 ? 1 : -1];
 } // namespace NXU

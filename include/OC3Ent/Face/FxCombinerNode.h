@@ -11,18 +11,25 @@
 // and stores the vftable: no member of its own.
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxCombinerNode : public FxFaceGraphNode {
-public:
-  static FxObject *Create();        // 0x00A152C0
-  virtual FxFaceGraphNode *Clone(); // 0x00A15220
-  FxCombinerNode() {}
-  virtual void Serialize(FxArchive &arc);        // 0x00A152A0
-  virtual FxClass *vf00();                       // 0x00A153E0
-  virtual void vf04();                           // 0x00A15400
-  virtual ~FxCombinerNode() {}                   // deleting 0x00A153B0
-  virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A15420 (slot 5)
+namespace OC3Ent
+{
+namespace Face
+{
+class FxCombinerNode : public FxFaceGraphNode
+{
+  public:
+    static FxObject *Create();        // 0x00A152C0
+    virtual FxFaceGraphNode *Clone(); // 0x00A15220
+    FxCombinerNode()
+    {
+    }
+    virtual void Serialize(FxArchive &arc); // 0x00A152A0
+    virtual FxClass *vf00();                // 0x00A153E0
+    virtual void vf04();                    // 0x00A15400
+    virtual ~FxCombinerNode()
+    {
+    }                                              // deleting 0x00A153B0
+    virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A15420 (slot 5)
 };
 } // namespace Face
 } // namespace OC3Ent

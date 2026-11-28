@@ -2,14 +2,21 @@
 #include "gfx/GFxDate.h"
 
 // FUNCTION: 0x009C0BF0
-const char *GASDate::GetTextValue(GASEnvironment *) const { return "Date"; }
+const char *GASDate::GetTextValue(GASEnvironment *) const
+{
+    return "Date";
+}
 
 // FUNCTION: 0x009C2CE0 GASDate::GetObjectType
 #pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASDateGetObjectType(const GASDate *p) {
-  return p->GASDate::GetObjectType();
+GASObjectInterface::ObjectType EmitGASDateGetObjectType(const GASDate *p)
+{
+    return p->GASDate::GetObjectType();
 }
 #pragma inline_depth()
 
 // FUNCTION: 0x009C2CF0
-GASDate::GASDate(GASEnvironment *env) { commonInit(env); }
+GASDate::GASDate(GASEnvironment *env)
+{
+    commonInit(env);
+}

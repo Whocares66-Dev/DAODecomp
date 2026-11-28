@@ -2,25 +2,25 @@
 
 // From src/ThirdParty_Scaleform/0x009CED40_FUN_009CED40.cpp
 // FUNCTION: 0x009CED40
-GFxResourceKey::KeyType
-GFxGradientImageResourceKey::GetKeyType(GFxResourceKey::KeyHandle) const {
-  return GFxResourceKey::Key_Gradient;
+GFxResourceKey::KeyType GFxGradientImageResourceKey::GetKeyType(GFxResourceKey::KeyHandle) const
+{
+    return GFxResourceKey::Key_Gradient;
 }
 
 // From src/ThirdParty_Scaleform/0x009CED50_FUN_009CED50.cpp
 // FUNCTION: 0x009CED50
-void GFxGradientImageResourceKey::Release(GFxResourceKey::KeyHandle hdata) {
-  ((GFxGradientImageResourceValue *)hdata)->FUN_009CE260();
+void GFxGradientImageResourceKey::Release(GFxResourceKey::KeyHandle hdata)
+{
+    ((GFxGradientImageResourceValue *)hdata)->FUN_009CE260();
 }
 
 // From src/ThirdParty_Scaleform/0x009CED60_FUN_009CED60.cpp
 // FUNCTION: 0x009CED60
-bool GFxGradientImageResourceKey::KeyEquals(GFxResourceKey::KeyHandle hdata,
-                                            const GFxResourceKey &other) {
-  if (this != other.GetKeyInterface())
-    return false;
-  return ((GFxGradientImageResourceValue *)hdata)
-      ->FUN_009CECB0((int)other.GetKeyData());
+bool GFxGradientImageResourceKey::KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey &other)
+{
+    if (this != other.GetKeyInterface())
+        return false;
+    return ((GFxGradientImageResourceValue *)hdata)->FUN_009CECB0((int)other.GetKeyData());
 }
 
 // The gradient key interface object (0x00C1B7B0). Its class has the implicit

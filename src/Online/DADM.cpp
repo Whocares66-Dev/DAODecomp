@@ -30,39 +30,43 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace ECResMan {
+namespace ECResMan
+{
 void __cdecl ReloadChangedResources(bool flag);
 }
 
-namespace GUI {
+namespace GUI
+{
 void __stdcall ShowDialogBoxOk(unsigned int stringId);
 }
 
-#define LOG(line, ...)                                                         \
-  if (!Stub::ReturnFalse() && EngineServices::Get())                           \
-  ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14,      \
-             __VA_ARGS__)
+#define LOG(line, ...)                                                                                                 \
+    if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
+    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
 
-inline StartDADMServiceTask::StartDADMServiceTask(DADM *service)
-    : Multithreading::Task(4) {
-  dadm = service;
-  started = 0;
+inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreading::Task(4)
+{
+    dadm = service;
+    started = 0;
 }
 
-__declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value) {
-  *cursor = value;
-  cursor += 1;
-  consumed += 1;
+__declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
+{
+    *cursor = value;
+    cursor += 1;
+    consumed += 1;
 }
 
-__declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value) {
-  *dwordCursor = value;
-  dwordCursor += 1;
-  consumed += 4;
+__declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
+{
+    *dwordCursor = value;
+    dwordCursor += 1;
+    consumed += 4;
 }
 
-__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi) {
-  return min(max(x, lo), hi);
+__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
+{
+    return min(max(x, lo), hi);
 }
 
 extern CClientExoApp *g_clientExoApp;
@@ -72,1244 +76,1450 @@ extern wchar_t DAT_00AEE7CC[];
 extern wchar_t DAT_00AEB32C[];
 
 template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
-template <>
-std::deque<unsigned int>::deque(const std::deque<unsigned int> &other);
+template <> std::deque<unsigned int>::deque(const std::deque<unsigned int> &other);
 template <> std::deque<unsigned int>::~deque() throw();
 template <> void std::vector<DADM::ContentEntry *>::_Tidy() throw();
 template <> void std::vector<DADM::MessageEntry *>::_Tidy() throw();
 template <> void std::vector<DADM::OfferEntry *>::_Tidy() throw();
-template <>
-ECBase::ECDynArray<DADM::ContentEntry *>::ECDynArray(
-    const ECBase::ECDynArray<DADM::ContentEntry *> &other);
-template <>
-ECBase::ECDynArray<DADM::MessageEntry *>::ECDynArray(
-    const ECBase::ECDynArray<DADM::MessageEntry *> &other);
-template <>
-ECBase::ECDynArray<DADM::OfferEntry *>::ECDynArray(
-    const ECBase::ECDynArray<DADM::OfferEntry *> &other);
+template <> ECBase::ECDynArray<DADM::ContentEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::ContentEntry *> &other);
+template <> ECBase::ECDynArray<DADM::MessageEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::MessageEntry *> &other);
+template <> ECBase::ECDynArray<DADM::OfferEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::OfferEntry *> &other);
 
 // The members perform all cleanup in reverse declaration order.
 // FUNCTION: 0x00481CF0
-DADM::~DADM() {}
+DADM::~DADM()
+{
+}
 
 // FUNCTION: 0x0048E840
 DADM::DADM(const DADM &other)
-    : unk0(other.unk0), state(other.state), unk20(other.unk20),
-      unk21(other.unk21), heartBeatSocket(other.heartBeatSocket),
-      address(other.address), addressLen(other.addressLen),
-      controlSocket(
-          (memcpy(heartbeat, other.heartbeat, 10), other.controlSocket)),
-      unk14c((memcpy(recvBuffer, other.recvBuffer, sizeof(recvBuffer)),
-              other.unk14c)),
-      unk150(other.unk150), packet(other.packet), unk158(other.unk158),
-      unk159(other.unk159), unk15a(other.unk15a), unk15b(other.unk15b),
-      unk15c(other.unk15c), unk15d(other.unk15d), unk15e(other.unk15e),
-      unk15f(other.unk15f), unk160(other.unk160), unk161(other.unk161),
-      unk162(other.unk162), unk163(other.unk163), unk164(other.unk164),
-      queue(other.queue), tcpPort(other.tcpPort), udpPort(other.udpPort),
-      unk184(other.unk184), unk188(other.unk188),
-      contentEntries(other.contentEntries), messages(other.messages),
-      offers(other.offers) {}
+    : unk0(other.unk0), state(other.state), unk20(other.unk20), unk21(other.unk21),
+      heartBeatSocket(other.heartBeatSocket), address(other.address), addressLen(other.addressLen),
+      controlSocket((memcpy(heartbeat, other.heartbeat, 10), other.controlSocket)),
+      unk14c((memcpy(recvBuffer, other.recvBuffer, sizeof(recvBuffer)), other.unk14c)), unk150(other.unk150),
+      packet(other.packet), unk158(other.unk158), unk159(other.unk159), unk15a(other.unk15a), unk15b(other.unk15b),
+      unk15c(other.unk15c), unk15d(other.unk15d), unk15e(other.unk15e), unk15f(other.unk15f), unk160(other.unk160),
+      unk161(other.unk161), unk162(other.unk162), unk163(other.unk163), unk164(other.unk164), queue(other.queue),
+      tcpPort(other.tcpPort), udpPort(other.udpPort), unk184(other.unk184), unk188(other.unk188),
+      contentEntries(other.contentEntries), messages(other.messages), offers(other.offers)
+{
+}
 
 // FUNCTION: 0x004A4AD0
-void DADM::CloseHeartBeatSocket() {
-  if (state == 2 && heartBeatSocket != INVALID_SOCKET) {
-    closesocket(heartBeatSocket);
-  }
+void DADM::CloseHeartBeatSocket()
+{
+    if (state == 2 && heartBeatSocket != INVALID_SOCKET)
+    {
+        closesocket(heartBeatSocket);
+    }
 }
 
 // From src/Online/DADM.cpp
 // FUNCTION: 0x004A4AF0
-bool DADM::ConnectControlSocket() {
-  if (state == 4) {
-    return true;
-  }
-  controlSocket = socket(2, 1, 0);
-  unsigned long ip = inet_addr("127.0.0.1");
-  sockaddr sa;
-  memset(&sa, 0, sizeof(sa));
-  sa.sa_family = 2;
-  unsigned short port = htons((unsigned short)tcpPort);
-  *(unsigned short *)sa.sa_data = port;
-  *(unsigned long *)&sa.sa_data[2] = ip;
-  int r = connect(controlSocket, &sa, 16);
-  if (r != 0) {
-    if (controlSocket != INVALID_SOCKET) {
-      closesocket(controlSocket);
-      controlSocket = INVALID_SOCKET;
+bool DADM::ConnectControlSocket()
+{
+    if (state == 4)
+    {
+        return true;
     }
-    return false;
-  }
-  u_long mode = 1;
-  int r2 = ioctlsocket(controlSocket, 0x8004667E, &mode);
-  bool ok = r2 == 0;
-  return ok;
+    controlSocket = socket(2, 1, 0);
+    unsigned long ip = inet_addr("127.0.0.1");
+    sockaddr sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_family = 2;
+    unsigned short port = htons((unsigned short)tcpPort);
+    *(unsigned short *)sa.sa_data = port;
+    *(unsigned long *)&sa.sa_data[2] = ip;
+    int r = connect(controlSocket, &sa, 16);
+    if (r != 0)
+    {
+        if (controlSocket != INVALID_SOCKET)
+        {
+            closesocket(controlSocket);
+            controlSocket = INVALID_SOCKET;
+        }
+        return false;
+    }
+    u_long mode = 1;
+    int r2 = ioctlsocket(controlSocket, 0x8004667E, &mode);
+    bool ok = r2 == 0;
+    return ok;
 }
 
 // From src/Online/0x004A4BD0_DADM_CloseControlSocket.cpp
 // FUNCTION: 0x004A4BD0
-void DADM::CloseControlSocket() {
-  if (state == 4 && controlSocket != 1) {
-    closesocket(controlSocket);
-  }
+void DADM::CloseControlSocket()
+{
+    if (state == 4 && controlSocket != 1)
+    {
+        closesocket(controlSocket);
+    }
 }
 
 // From src/Online/0x004A4BF0_DADM_ShutdownHeartBeat.cpp
 // FUNCTION: 0x004A4BF0
-void DADM::ShutdownHeartBeat() {
-  if (state == 2) {
-    if (!Stub::ReturnFalse() && EngineServices::Get())
-      ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35e, 0xe,
-                 L"Received DADM HeartBeat!");
-    if (!Stub::ReturnFalse() && EngineServices::Get())
-      ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35f, 0xe,
-                 L"Shutting Down DADM HeartBeat!");
-    CloseHeartBeatSocket();
-    state = 3;
-  }
+void DADM::ShutdownHeartBeat()
+{
+    if (state == 2)
+    {
+        if (!Stub::ReturnFalse() && EngineServices::Get())
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35e, 0xe, L"Received DADM HeartBeat!");
+        if (!Stub::ReturnFalse() && EngineServices::Get())
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35f, 0xe, L"Shutting Down DADM HeartBeat!");
+        CloseHeartBeatSocket();
+        state = 3;
+    }
 }
 
 // From src/Online/0x004A4CD0_DADM_SendToControlSocket.cpp
 // FUNCTION: 0x004A4CD0
-bool DADM::SendToControlSocket(void *data, unsigned int length) {
-  bool result = false;
-  if (state == 4 && controlSocket != INVALID_SOCKET) {
-    int n = send(controlSocket, (const char *)data, (int)length, 0);
-    if (n != -1) {
-      result = true;
+bool DADM::SendToControlSocket(void *data, unsigned int length)
+{
+    bool result = false;
+    if (state == 4 && controlSocket != INVALID_SOCKET)
+    {
+        int n = send(controlSocket, (const char *)data, (int)length, 0);
+        if (n != -1)
+        {
+            result = true;
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // From src/Online/0x004A4D00_DADM_QueueStartServiceTask.cpp
 // FUNCTION: 0x004A4D00
-bool DADM::QueueStartServiceTask() {
-  bool ok = false;
-  Multithreading::Task *task = 0;
-  if (EclipseGame::Get() != 0) {
-    EclipseGame *g = EclipseGame::Get();
-    OnlineFeatures *f = g->GetOnlineFeatures();
-    DADM *edi = (DADM *)((char *)f + 0x6d2c);
-    if (edi != 0) {
-      StartDADMServiceTask *t = new StartDADMServiceTask(edi);
-      reinterpret_cast<Multithreading::ThreadManager *>(
-          Multithreading::ThreadManager::Get())
-          ->QueueTask(t, task);
-      ok = true;
+bool DADM::QueueStartServiceTask()
+{
+    bool ok = false;
+    Multithreading::Task *task = 0;
+    if (EclipseGame::Get() != 0)
+    {
+        EclipseGame *g = EclipseGame::Get();
+        OnlineFeatures *f = g->GetOnlineFeatures();
+        DADM *edi = (DADM *)((char *)f + 0x6d2c);
+        if (edi != 0)
+        {
+            StartDADMServiceTask *t = new StartDADMServiceTask(edi);
+            reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(t, task);
+            ok = true;
+        }
     }
-  }
-  return ok;
+    return ok;
 }
 
 // From src/Online/0x004A4DC0_DADM_StartService.cpp
 // FUNCTION: 0x004A4DC0
-bool DADM::StartService() {
-  SC_HANDLE manager = OpenSCManagerW(0, 0, 0x20015);
-  if (!manager) {
-    LOG(0x6c4, L"OpenSCManager failed (%d)", GetLastError());
-    return false;
-  }
-  SC_HANDLE service = OpenServiceW(manager, L"DAUpdaterSvc", 0x20015);
-  if (!service) {
-    LOG(0x6ce, L"OpenService failed (%d)", GetLastError());
-    CloseServiceHandle(manager);
-    return false;
-  }
-  SERVICE_STATUS_PROCESS status;
-  DWORD needed;
-  if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status,
-                            sizeof(status), &needed)) {
-    LOG(0x6dc, L"QueryServiceStatusEx failed (%d)", GetLastError());
-    CloseServiceHandle(service);
-    CloseServiceHandle(manager);
-    return false;
-  }
-  if (status.dwCurrentState != SERVICE_STOPPED) {
-    if (status.dwCurrentState != SERVICE_STOP_PENDING) {
-      LOG(0x6e5, L"Cannot start the service because it is already running");
-      CloseServiceHandle(service);
-      CloseServiceHandle(manager);
-      return true;
+bool DADM::StartService()
+{
+    SC_HANDLE manager = OpenSCManagerW(0, 0, 0x20015);
+    if (!manager)
+    {
+        LOG(0x6c4, L"OpenSCManager failed (%d)", GetLastError());
+        return false;
     }
-    do {
-      DWORD start = GetTickCount();
-      DWORD checkpoint = status.dwCheckPoint;
-      DWORD wait = status.dwWaitHint / 10;
-      if (wait < 1000)
-        wait = 1000;
-      else if (wait > 10000)
-        wait = 10000;
-      Sleep(wait);
-      if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO,
-                                (BYTE *)&status, sizeof(status), &needed)) {
-        LOG(0x70d, L"QueryServiceStatusEx failed (%d)", GetLastError());
+    SC_HANDLE service = OpenServiceW(manager, L"DAUpdaterSvc", 0x20015);
+    if (!service)
+    {
+        LOG(0x6ce, L"OpenService failed (%d)", GetLastError());
+        CloseServiceHandle(manager);
+        return false;
+    }
+    SERVICE_STATUS_PROCESS status;
+    DWORD needed;
+    if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+    {
+        LOG(0x6dc, L"QueryServiceStatusEx failed (%d)", GetLastError());
         CloseServiceHandle(service);
         CloseServiceHandle(manager);
         return false;
-      }
-      if (status.dwCheckPoint > checkpoint) {
-        start = GetTickCount();
-        checkpoint = status.dwCheckPoint;
-      } else if (GetTickCount() - start > status.dwWaitHint) {
-        LOG(0x71d, L"Timeout waiting for service to stop");
+    }
+    if (status.dwCurrentState != SERVICE_STOPPED)
+    {
+        if (status.dwCurrentState != SERVICE_STOP_PENDING)
+        {
+            LOG(0x6e5, L"Cannot start the service because it is already running");
+            CloseServiceHandle(service);
+            CloseServiceHandle(manager);
+            return true;
+        }
+        do
+        {
+            DWORD start = GetTickCount();
+            DWORD checkpoint = status.dwCheckPoint;
+            DWORD wait = status.dwWaitHint / 10;
+            if (wait < 1000)
+                wait = 1000;
+            else if (wait > 10000)
+                wait = 10000;
+            Sleep(wait);
+            if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+            {
+                LOG(0x70d, L"QueryServiceStatusEx failed (%d)", GetLastError());
+                CloseServiceHandle(service);
+                CloseServiceHandle(manager);
+                return false;
+            }
+            if (status.dwCheckPoint > checkpoint)
+            {
+                start = GetTickCount();
+                checkpoint = status.dwCheckPoint;
+            }
+            else if (GetTickCount() - start > status.dwWaitHint)
+            {
+                LOG(0x71d, L"Timeout waiting for service to stop");
+                CloseServiceHandle(service);
+                CloseServiceHandle(manager);
+                return false;
+            }
+        } while (status.dwCurrentState == SERVICE_STOP_PENDING);
+    }
+    if (!StartServiceW(service, 0, 0))
+    {
+        LOG(0x72a, L"StartService failed (%d)", GetLastError());
         CloseServiceHandle(service);
         CloseServiceHandle(manager);
         return false;
-      }
-    } while (status.dwCurrentState == SERVICE_STOP_PENDING);
-  }
-  if (!StartServiceW(service, 0, 0)) {
-    LOG(0x72a, L"StartService failed (%d)", GetLastError());
-    CloseServiceHandle(service);
-    CloseServiceHandle(manager);
-    return false;
-  }
-  LOG(0x731, L"Service start pending...");
-  if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status,
-                            sizeof(status), &needed)) {
-    LOG(0x73b, L"QueryServiceStatusEx failed (%d)", GetLastError());
-    CloseServiceHandle(service);
-    CloseServiceHandle(manager);
-    return false;
-  }
-  DWORD start = GetTickCount();
-  DWORD checkpoint = status.dwCheckPoint;
-  while (status.dwCurrentState == SERVICE_START_PENDING) {
-    DWORD wait = status.dwWaitHint / 10;
-    if (wait < 1000)
-      wait = 1000;
-    else if (wait > 10000)
-      wait = 10000;
-    Sleep(wait);
-    if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status,
-                              sizeof(status), &needed)) {
-      LOG(0x75e, L"QueryServiceStatusEx failed (%d)", GetLastError());
-      break;
     }
-    if (status.dwCheckPoint > checkpoint) {
-      start = GetTickCount();
-      checkpoint = status.dwCheckPoint;
-    } else if (GetTickCount() - start > status.dwWaitHint)
-      break;
-  }
-  bool result = false;
-  if (status.dwCurrentState == SERVICE_RUNNING) {
-    LOG(0x777, L"Service started successfully.");
-    result = true;
-  } else {
-    LOG(0x780,
-        L"Service not started. Current State: %d - Exit Code: %d - Check "
-        L"Point: %d - Wait Hint: %d",
-        status.dwCurrentState, status.dwWin32ExitCode, status.dwCheckPoint,
-        status.dwWaitHint);
-  }
-  CloseServiceHandle(service);
-  CloseServiceHandle(manager);
-  return result;
+    LOG(0x731, L"Service start pending...");
+    if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+    {
+        LOG(0x73b, L"QueryServiceStatusEx failed (%d)", GetLastError());
+        CloseServiceHandle(service);
+        CloseServiceHandle(manager);
+        return false;
+    }
+    DWORD start = GetTickCount();
+    DWORD checkpoint = status.dwCheckPoint;
+    while (status.dwCurrentState == SERVICE_START_PENDING)
+    {
+        DWORD wait = status.dwWaitHint / 10;
+        if (wait < 1000)
+            wait = 1000;
+        else if (wait > 10000)
+            wait = 10000;
+        Sleep(wait);
+        if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+        {
+            LOG(0x75e, L"QueryServiceStatusEx failed (%d)", GetLastError());
+            break;
+        }
+        if (status.dwCheckPoint > checkpoint)
+        {
+            start = GetTickCount();
+            checkpoint = status.dwCheckPoint;
+        }
+        else if (GetTickCount() - start > status.dwWaitHint)
+            break;
+    }
+    bool result = false;
+    if (status.dwCurrentState == SERVICE_RUNNING)
+    {
+        LOG(0x777, L"Service started successfully.");
+        result = true;
+    }
+    else
+    {
+        LOG(0x780,
+            L"Service not started. Current State: %d - Exit Code: %d - Check "
+            L"Point: %d - Wait Hint: %d",
+            status.dwCurrentState, status.dwWin32ExitCode, status.dwCheckPoint, status.dwWaitHint);
+    }
+    CloseServiceHandle(service);
+    CloseServiceHandle(manager);
+    return result;
 }
 
 // FUNCTION: 0x004A52B0
-void DADM::RequestOfferReset() {
-  unk158 = 1;
-  unk15f = 0;
+void DADM::RequestOfferReset()
+{
+    unk158 = 1;
+    unk15f = 0;
 }
 
 // From src/Online/0x004A52C0_DADM_RequestEntitlementRefresh.cpp
 // FUNCTION: 0x004A52C0
-void DADM::RequestEntitlementRefresh() { unk159 = 1; }
+void DADM::RequestEntitlementRefresh()
+{
+    unk159 = 1;
+}
 
 // FUNCTION: 0x004A52D0
-bool DADM::LastContentOperationSucceeded() { return unk162 == 0; }
+bool DADM::LastContentOperationSucceeded()
+{
+    return unk162 == 0;
+}
 
 // From src/Online/0x004A52E0_DADM_IsIdle.cpp
 // FUNCTION: 0x004A52E0
-bool DADM::IsIdle() { return unk21 == 0; }
+bool DADM::IsIdle()
+{
+    return unk21 == 0;
+}
 
 // From src/Online/0x004A52F0_DADM_IsGameModePregame.cpp
 // FUNCTION: 0x004A52F0
-bool DADM::IsGameModePregame() {
-  bool result = false;
-  if (g_clientExoApp != 0) {
-    GameModeController *gm = g_clientExoApp->gameModeController;
-    if (gm != 0) {
-      result = (gm->currentMode == 8);
+bool DADM::IsGameModePregame()
+{
+    bool result = false;
+    if (g_clientExoApp != 0)
+    {
+        GameModeController *gm = g_clientExoApp->gameModeController;
+        if (gm != 0)
+        {
+            result = (gm->currentMode == 8);
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // From src/Online/0x004A54E0_DADM_SetBusy.cpp
 // FUNCTION: 0x004A54E0
-void DADM::SetBusy() { unk21 = true; }
+void DADM::SetBusy()
+{
+    unk21 = true;
+}
 
 // FUNCTION: 0x004A54F0
-void DADM::ClearBusy(int a0) { unk21 = false; }
+void DADM::ClearBusy(int a0)
+{
+    unk21 = false;
+}
 
 // From src/Online/0x004A5500_DADM_BeginContentEvent.cpp
 // FUNCTION: 0x004A5500
-void DADM::BeginContentEvent(bool installed) {
-  if (ECResMan::Manager() != 0) {
-    ECResMan::ResMan *p = ECResMan::Manager();
-    p->field0 = p->field0 + 1;
-  }
-  if (!installed) {
-    unk162 = true;
-  }
+void DADM::BeginContentEvent(bool installed)
+{
+    if (ECResMan::Manager() != 0)
+    {
+        ECResMan::ResMan *p = ECResMan::Manager();
+        p->field0 = p->field0 + 1;
+    }
+    if (!installed)
+    {
+        unk162 = true;
+    }
 }
 
 // From src/Online/0x004A5790_DADM_Initialize.cpp
 // FUNCTION: 0x004A5790
-bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e) {
-  WSADATA wsa;
-  wchar_t path[260];
-  unk15a = a;
-  unk15b = b;
-  unk15c = c;
-  unk15d = d;
-  unk15e = e;
-  unk15f = 0;
-  if (state == 1) {
-    if (QueueStartServiceTask()) {
-      if (!Stub::ReturnFalse()) {
-        if (EngineServices::Get())
-          ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x168,
-                     0xe, L"Service was started!");
-      }
-    } else {
-      if (!Stub::ReturnFalse()) {
-        if (EngineServices::Get())
-          ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x16c,
-                     0xe, L"Service was not started!");
-      }
-      unk188++;
-    }
-    if (WSAStartup(0x202, &wsa) != 0) {
-      state = 1;
-      if (!Stub::ReturnFalse()) {
-        if (EngineServices::Get()) {
-          int err = WSAGetLastError();
-          ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x176,
-                     0xe, L"WSAStarup failed! [%d]", err);
+bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
+{
+    WSADATA wsa;
+    wchar_t path[260];
+    unk15a = a;
+    unk15b = b;
+    unk15c = c;
+    unk15d = d;
+    unk15e = e;
+    unk15f = 0;
+    if (state == 1)
+    {
+        if (QueueStartServiceTask())
+        {
+            if (!Stub::ReturnFalse())
+            {
+                if (EngineServices::Get())
+                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x168, 0xe, L"Service was started!");
+            }
         }
-      }
-      return false;
+        else
+        {
+            if (!Stub::ReturnFalse())
+            {
+                if (EngineServices::Get())
+                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x16c, 0xe,
+                               L"Service was not started!");
+            }
+            unk188++;
+        }
+        if (WSAStartup(0x202, &wsa) != 0)
+        {
+            state = 1;
+            if (!Stub::ReturnFalse())
+            {
+                if (EngineServices::Get())
+                {
+                    int err = WSAGetLastError();
+                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x176, 0xe, L"WSAStarup failed! [%d]",
+                               err);
+                }
+            }
+            return false;
+        }
+        state = 3;
     }
-    state = 3;
-  }
-  if (SHGetFolderPathW(0, 5, 0, 0, path) == 0) {
-    unk0.Assign(path);
-    unsigned int len = unk0.length();
-    unsigned int idx = len - 1;
-    const wchar_t *ps =
-        (idx <= len) ? (unk0.c_str() + idx) : (unk0.c_str() + len);
-    if (*ps != L'\\')
-      unk0.append(L"\\");
-    unk0.append(L"BioWare\\Dragon Age");
-  }
-  return true;
+    if (SHGetFolderPathW(0, 5, 0, 0, path) == 0)
+    {
+        unk0.Assign(path);
+        unsigned int len = unk0.length();
+        unsigned int idx = len - 1;
+        const wchar_t *ps = (idx <= len) ? (unk0.c_str() + idx) : (unk0.c_str() + len);
+        if (*ps != L'\\')
+            unk0.append(L"\\");
+        unk0.append(L"BioWare\\Dragon Age");
+    }
+    return true;
 }
 
 // From src/Online/0x004A5980_DADM_UpdateContentProgress.cpp
 // FUNCTION: 0x004A5980
-void DADM::UpdateContentProgress(bool isNew, int index) {
-  if (*contentEntries.GetOrDefault(index) != 0) {
-    if ((*contentEntries.GetOrDefault(index))->unk0 != 0)
-      return;
-  }
-  if (EclipseGame::Get() != 0) {
-    ContentManager *cm =
-        EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-    if (cm != 0) {
-      int status = 3;
-      float ratio = (float)(*contentEntries.GetOrDefault(index))->unk60 /
-                    (float)(*contentEntries.GetOrDefault(index))->unk68;
-      int percent = (int)(ratio * 100.0);
-      if (percent >= 100)
-        status = 2;
-      cm->UpdateDownloadProgress(
-          &(*contentEntries.GetOrDefault(index))->name24, status, percent,
-          (*contentEntries.GetOrDefault(index))->requestId, true, true);
+void DADM::UpdateContentProgress(bool isNew, int index)
+{
+    if (*contentEntries.GetOrDefault(index) != 0)
+    {
+        if ((*contentEntries.GetOrDefault(index))->unk0 != 0)
+            return;
     }
-  }
+    if (EclipseGame::Get() != 0)
+    {
+        ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
+        if (cm != 0)
+        {
+            int status = 3;
+            float ratio = (float)(*contentEntries.GetOrDefault(index))->unk60 /
+                          (float)(*contentEntries.GetOrDefault(index))->unk68;
+            int percent = (int)(ratio * 100.0);
+            if (percent >= 100)
+                status = 2;
+            cm->UpdateDownloadProgress(&(*contentEntries.GetOrDefault(index))->name24, status, percent,
+                                       (*contentEntries.GetOrDefault(index))->requestId, true, true);
+        }
+    }
 }
 
 // From src/Online/0x004A5B00_DADM_SendConfiguration.cpp
 // FUNCTION: 0x004A5B00
-bool DADM::SendConfiguration(const ECBase::PoolString &idString) {
-  PacketBuffer *a = new PacketBuffer();
-  unsigned int len = idString.size() * 2 + 5;
-  a->Allocate(len);
-  a->WriteByte(0x0c);
-  a->WriteWString(idString);
-  PacketBuffer *b = new PacketBuffer();
-  b->Allocate(len + 4);
-  b->WriteDword(a->unk8);
-  b->WriteBytes((void *)a->unk0, a->unk8);
-  unsigned int n = b->unk8;
-  void *data = (void *)b->unk0;
-  return SendToControlSocket(data, n);
+bool DADM::SendConfiguration(const ECBase::PoolString &idString)
+{
+    PacketBuffer *a = new PacketBuffer();
+    unsigned int len = idString.size() * 2 + 5;
+    a->Allocate(len);
+    a->WriteByte(0x0c);
+    a->WriteWString(idString);
+    PacketBuffer *b = new PacketBuffer();
+    b->Allocate(len + 4);
+    b->WriteDword(a->unk8);
+    b->WriteBytes((void *)a->unk0, a->unk8);
+    unsigned int n = b->unk8;
+    void *data = (void *)b->unk0;
+    return SendToControlSocket(data, n);
 }
 
 // From src/Online/0x004A5BA0_DADM_FindMessageByRequestId.cpp
 // FUNCTION: 0x004A5BA0
-DADM::MessageEntry *DADM::FindMessageByRequestId(int id) {
-  MessageEntry *result = 0;
-  unsigned count = messages.size();
-  for (unsigned i = 0; i < count; ++i) {
-    if (messages[i]->requestId == id) {
-      result = messages[i];
-      break;
+DADM::MessageEntry *DADM::FindMessageByRequestId(int id)
+{
+    MessageEntry *result = 0;
+    unsigned count = messages.size();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        if (messages[i]->requestId == id)
+        {
+            result = messages[i];
+            break;
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x004A5C50
-void DADM::RestartToInstall() {
-  if (EclipseGame::Get() != 0) {
-    EclipseGame::Get()->GetOnlineFeatures()->SetSaveLoginOptionAndSave();
-  }
-  if (EclipseGame::Get() != 0) {
-    ECBase::ECString restartArgs(L"-auto -restartgame -rqst");
-    EclipseGame::Get()->unk1C0 = 1;
-    for (unsigned int i = 0; i < messages.InlineSize(); ++i) {
-      if (*messages.GetOrDefault(i) != 0 &&
-          (*messages.GetOrDefault(i))->state == 0xc) {
-        ECBase::ECString::Format(&restartArgs, L"%s %d", restartArgs.c_str(),
-                                 (*messages.GetOrDefault(i))->requestId);
-      }
+void DADM::RestartToInstall()
+{
+    if (EclipseGame::Get() != 0)
+    {
+        EclipseGame::Get()->GetOnlineFeatures()->SetSaveLoginOptionAndSave();
     }
-    EclipseGame *game = EclipseGame::Get();
-    game->str1C4 = restartArgs;
-    EclipseGame::Get()->Restart(true);
-  }
+    if (EclipseGame::Get() != 0)
+    {
+        ECBase::ECString restartArgs(L"-auto -restartgame -rqst");
+        EclipseGame::Get()->unk1C0 = 1;
+        for (unsigned int i = 0; i < messages.InlineSize(); ++i)
+        {
+            if (*messages.GetOrDefault(i) != 0 && (*messages.GetOrDefault(i))->state == 0xc)
+            {
+                ECBase::ECString::Format(&restartArgs, L"%s %d", restartArgs.c_str(),
+                                         (*messages.GetOrDefault(i))->requestId);
+            }
+        }
+        EclipseGame *game = EclipseGame::Get();
+        game->str1C4 = restartArgs;
+        EclipseGame::Get()->Restart(true);
+    }
 }
 
 // From src/Online/0x004A5DF0_DADM_IsOfferKnown.cpp
 // FUNCTION: 0x004A5DF0
-bool DADM::IsOfferKnown(const ECBase::ECString &name,
-                        const ECBase::ECString &key, const ECBase::ECString &) {
-  bool known = false;
-  for (unsigned int i = 0; i < offers.InlineSize(); ++i) {
-    OfferEntry *entry = offers[i];
-    if (entry && entry->first == name && entry->second == key) {
-      known = true;
-      break;
-    }
-  }
-  if (!known && EclipseGame::Get() != 0) {
-    OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-    if (features->offerMgr != 0) {
-      ECBase::ECDynArray<AddInItem> *items =
-          features->offerMgr->GetAddInItems();
-      if (items) {
-        for (unsigned int i = 0; i < items->GetCount(); ++i) {
-          if ((*items)[i].w38 == key) {
+bool DADM::IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &key, const ECBase::ECString &)
+{
+    bool known = false;
+    for (unsigned int i = 0; i < offers.InlineSize(); ++i)
+    {
+        OfferEntry *entry = offers[i];
+        if (entry && entry->first == name && entry->second == key)
+        {
             known = true;
             break;
-          }
         }
-      }
     }
-  }
-  return known;
+    if (!known && EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+        if (features->offerMgr != 0)
+        {
+            ECBase::ECDynArray<AddInItem> *items = features->offerMgr->GetAddInItems();
+            if (items)
+            {
+                for (unsigned int i = 0; i < items->GetCount(); ++i)
+                {
+                    if ((*items)[i].w38 == key)
+                    {
+                        known = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return known;
 }
 
 // From src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp
 // FUNCTION: 0x004A61A0
-int DADM::CountMessagesOfKind(int kind, bool onlyUnknown) {
-  int count = 0;
-  for (unsigned i = 0; i < messages.InlineSize(); ++i) {
-    if (messages[i] && messages[i]->state == kind) {
-      if (!onlyUnknown || !IsOfferKnown(messages[i]->name4, messages[i]->name20,
-                                        messages[i]->name3c))
-        ++count;
+int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)
+{
+    int count = 0;
+    for (unsigned i = 0; i < messages.InlineSize(); ++i)
+    {
+        if (messages[i] && messages[i]->state == kind)
+        {
+            if (!onlyUnknown || !IsOfferKnown(messages[i]->name4, messages[i]->name20, messages[i]->name3c))
+                ++count;
+        }
     }
-  }
-  return count;
+    return count;
 }
 
 // From src/Online/0x004A63D0_DADM_RemoveContentEntry.cpp
 // FUNCTION: 0x004A63D0
-void DADM::RemoveContentEntry(int requestId, int kind) {
-  if (kind != 1 && kind != 4 && kind != 6) {
-    unsigned i = 0;
-    while (i < contentEntries.size()) {
-      if ((*contentEntries.GetOrDefault(i))->requestId == requestId) {
-        ((ECBase::ECDynArray<unsigned int> *)&contentEntries)->RemoveAt(i);
-        break;
-      }
-      ++i;
-    }
-    if (EclipseGame::Get()) {
-      ContentManager *cm =
-          EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-      if (cm) {
-        AttrDownloading *field = &cm->field_0xA4;
-        ECBase::ECDynArray<PRCDownloadingContent *> *arr =
-            field->GetValueAddress();
-        unsigned j = 0;
-        if (((std::vector<unsigned int> *)arr)->size() > 0) {
-          do {
-            if ((*arr->GetOrDefault(j))->a0d0.Get() == requestId) {
-              ((ECBase::ECDynArray<unsigned int> *)arr)->RemoveAt(j);
-              break;
+void DADM::RemoveContentEntry(int requestId, int kind)
+{
+    if (kind != 1 && kind != 4 && kind != 6)
+    {
+        unsigned i = 0;
+        while (i < contentEntries.size())
+        {
+            if ((*contentEntries.GetOrDefault(i))->requestId == requestId)
+            {
+                ((ECBase::ECDynArray<unsigned int> *)&contentEntries)->RemoveAt(i);
+                break;
             }
-            ++j;
-          } while (j < ((std::vector<unsigned int> *)arr)->size());
+            ++i;
         }
-        field->NotifyObservers();
-      }
+        if (EclipseGame::Get())
+        {
+            ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
+            if (cm)
+            {
+                AttrDownloading *field = &cm->field_0xA4;
+                ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
+                unsigned j = 0;
+                if (((std::vector<unsigned int> *)arr)->size() > 0)
+                {
+                    do
+                    {
+                        if ((*arr->GetOrDefault(j))->a0d0.Get() == requestId)
+                        {
+                            ((ECBase::ECDynArray<unsigned int> *)arr)->RemoveAt(j);
+                            break;
+                        }
+                        ++j;
+                    } while (j < ((std::vector<unsigned int> *)arr)->size());
+                }
+                field->NotifyObservers();
+            }
+        }
     }
-  }
 }
 
 // FUNCTION: 0x004A69B0
 DADM::DADM()
-    : state(1), unk21(0), heartBeatSocket(-1), unk14c(0), unk150(0), unk158(0),
-      unk159(0), unk15a(1), unk15b(1), unk15c(0), unk15d(1), unk15e(0),
-      unk160(0), unk161(0), unk162(0), unk163(0), unk164(0), tcpPort(8000),
-      udpPort(8001), unk184(0), unk188(0) {
-  DWORD size;
-  DWORD type;
-  HKEY key;
-  DWORD tcp;
-  DWORD udp;
-  addressLen = 0x10;
-  type = 4;
-  size = 4;
-  LONG r1;
-  LONG r2;
-  if (RegOpenKeyExW((HKEY)0x80000002, L"SOFTWARE\\BioWare\\Dragon Age", 0, 1,
-                    &key) == 0) {
-    r1 =
-        RegQueryValueExW(key, L"DAUGameTCPPort", 0, &type, (LPBYTE)&tcp, &size);
-    r2 =
-        RegQueryValueExW(key, L"DAUGameUDPPort", 0, &type, (LPBYTE)&udp, &size);
-    RegCloseKey(key);
-    if (r1 == 0) {
-      tcpPort = ClampPort(tcp, 1, 65535);
+    : state(1), unk21(0), heartBeatSocket(-1), unk14c(0), unk150(0), unk158(0), unk159(0), unk15a(1), unk15b(1),
+      unk15c(0), unk15d(1), unk15e(0), unk160(0), unk161(0), unk162(0), unk163(0), unk164(0), tcpPort(8000),
+      udpPort(8001), unk184(0), unk188(0)
+{
+    DWORD size;
+    DWORD type;
+    HKEY key;
+    DWORD tcp;
+    DWORD udp;
+    addressLen = 0x10;
+    type = 4;
+    size = 4;
+    LONG r1;
+    LONG r2;
+    if (RegOpenKeyExW((HKEY)0x80000002, L"SOFTWARE\\BioWare\\Dragon Age", 0, 1, &key) == 0)
+    {
+        r1 = RegQueryValueExW(key, L"DAUGameTCPPort", 0, &type, (LPBYTE)&tcp, &size);
+        r2 = RegQueryValueExW(key, L"DAUGameUDPPort", 0, &type, (LPBYTE)&udp, &size);
+        RegCloseKey(key);
+        if (r1 == 0)
+        {
+            tcpPort = ClampPort(tcp, 1, 65535);
+        }
+        if (r2 == 0)
+        {
+            udpPort = ClampPort(udp, 1, 65535);
+        }
     }
-    if (r2 == 0) {
-      udpPort = ClampPort(udp, 1, 65535);
-    }
-  }
 }
 
 // From src/Online/0x004A6BA0_DADM_HandleDisconnect.cpp
 // FUNCTION: 0x004A6BA0
-void DADM::HandleDisconnect() {
-  unk184 = unk184 + 1;
-  if (!Stub::ReturnFalse() && EngineServices::Get() != 0) {
-    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x241, 0xe,
-               L"Disconnected from DADM Control Server!");
-  }
-  CloseControlSocket();
-  state = 3;
-  messages.Clear(false);
-  if (EclipseGame::Get() != 0) {
-    OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-    ContentManager *cm = f->contentManager;
-    if (cm != 0) {
-      AttrDownloading *s = &cm->field_0xA4;
-      s->GetValueAddress()->DeleteAll(false);
-      s->NotifyObservers();
-      cm->MarkProgressDirty();
+void DADM::HandleDisconnect()
+{
+    unk184 = unk184 + 1;
+    if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+    {
+        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x241, 0xe,
+                   L"Disconnected from DADM Control Server!");
     }
-  }
-  if (ECResMan::Manager() != 0) {
-    int n = ECResMan::Manager()->field0;
-    while (0 < n) {
-      ECResMan::Manager()->field0 += -1;
-      n = ECResMan::Manager()->field0;
+    CloseControlSocket();
+    state = 3;
+    messages.Clear(false);
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+        ContentManager *cm = f->contentManager;
+        if (cm != 0)
+        {
+            AttrDownloading *s = &cm->field_0xA4;
+            s->GetValueAddress()->DeleteAll(false);
+            s->NotifyObservers();
+            cm->MarkProgressDirty();
+        }
     }
-  }
-  unk21 = 0;
+    if (ECResMan::Manager() != 0)
+    {
+        int n = ECResMan::Manager()->field0;
+        while (0 < n)
+        {
+            ECResMan::Manager()->field0 += -1;
+            n = ECResMan::Manager()->field0;
+        }
+    }
+    unk21 = 0;
 }
 
 // From src/Online/0x004A6C70_DADM_QueueDownloadRequest.cpp
 // FUNCTION: 0x004A6C70
-bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4,
-                                bool flag) {
-  PacketBuffer *a = new PacketBuffer();
-  unsigned int total = *(unsigned int *)((char *)s1 + 0x14) +
-                       *(unsigned int *)((char *)s2 + 0x14) +
-                       *(unsigned int *)((char *)s3 + 0x14) +
-                       *(unsigned int *)((char *)s4 + 0x14);
-  unsigned int size = total * 2 + 0x12;
-  a->Allocate(size);
-  a->WriteByte(1);
-  a->WriteWString(*(const ECBase::PoolString *)s1);
-  a->WriteWString(*(const ECBase::PoolString *)s2);
-  a->WriteWString(*(const ECBase::PoolString *)s3);
-  a->WriteWString(*(const ECBase::PoolString *)s4);
-  a->WriteByte(flag);
-  PacketBuffer *b = new PacketBuffer();
-  s3 = b;
-  b->Allocate(size + 4);
-  b->WriteDword(a->unk8);
-  b->WriteBytes((void *)a->unk0, a->unk8);
-  queue.push_back((unsigned int &)s3);
-  return true;
+bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
+{
+    PacketBuffer *a = new PacketBuffer();
+    unsigned int total = *(unsigned int *)((char *)s1 + 0x14) + *(unsigned int *)((char *)s2 + 0x14) +
+                         *(unsigned int *)((char *)s3 + 0x14) + *(unsigned int *)((char *)s4 + 0x14);
+    unsigned int size = total * 2 + 0x12;
+    a->Allocate(size);
+    a->WriteByte(1);
+    a->WriteWString(*(const ECBase::PoolString *)s1);
+    a->WriteWString(*(const ECBase::PoolString *)s2);
+    a->WriteWString(*(const ECBase::PoolString *)s3);
+    a->WriteWString(*(const ECBase::PoolString *)s4);
+    a->WriteByte(flag);
+    PacketBuffer *b = new PacketBuffer();
+    s3 = b;
+    b->Allocate(size + 4);
+    b->WriteDword(a->unk8);
+    b->WriteBytes((void *)a->unk0, a->unk8);
+    queue.push_back((unsigned int &)s3);
+    return true;
 }
 
 // From src/Online/0x004A6D60_DADM_QueueCommand5.cpp
 // FUNCTION: 0x004A6D60
-bool DADM::QueueCommand5(int value) {
-  PacketBuffer *a = new PacketBuffer();
-  a->Allocate(5);
-  a->WriteByte(5);
-  a->WriteDword(value);
-  PacketBuffer *b = new PacketBuffer();
-  value = (int)b;
-  b->Allocate(9);
-  b->WriteDword(a->size);
-  b->WriteBytes(a->data, a->size);
-  queue.push_back(*(unsigned int *)&value);
-  return true;
+bool DADM::QueueCommand5(int value)
+{
+    PacketBuffer *a = new PacketBuffer();
+    a->Allocate(5);
+    a->WriteByte(5);
+    a->WriteDword(value);
+    PacketBuffer *b = new PacketBuffer();
+    value = (int)b;
+    b->Allocate(9);
+    b->WriteDword(a->size);
+    b->WriteBytes(a->data, a->size);
+    queue.push_back(*(unsigned int *)&value);
+    return true;
 }
 
 // From src/Online/0x004A6E00_DADM_QueueCommand8.cpp
 // FUNCTION: 0x004A6E00
-bool DADM::QueueCommand8(int value, int unused, bool flag) {
-  PacketBuffer *a = new PacketBuffer();
-  a->Allocate(6);
-  a->WriteByte(0x08);
-  a->WriteDword(value);
-  a->WriteByte(flag);
-  PacketBuffer *b = new PacketBuffer();
-  value = (int)b;
-  b->Allocate(10);
-  b->WriteDword(a->size);
-  b->WriteBytes(a->data, a->size);
-  queue.push_back(*(unsigned int *)&value);
-  return true;
+bool DADM::QueueCommand8(int value, int unused, bool flag)
+{
+    PacketBuffer *a = new PacketBuffer();
+    a->Allocate(6);
+    a->WriteByte(0x08);
+    a->WriteDword(value);
+    a->WriteByte(flag);
+    PacketBuffer *b = new PacketBuffer();
+    value = (int)b;
+    b->Allocate(10);
+    b->WriteDword(a->size);
+    b->WriteBytes(a->data, a->size);
+    queue.push_back(*(unsigned int *)&value);
+    return true;
 }
 
 // From src/Online/0x004A6EB0_DADM_QueueCommand10.cpp
 // FUNCTION: 0x004A6EB0
-bool DADM::QueueCommand10(int value, int unused) {
-  PacketBuffer *a = new PacketBuffer();
-  a->Allocate(5);
-  a->WriteByte(0x0a);
-  a->WriteDword(value);
-  PacketBuffer *b = new PacketBuffer();
-  value = (int)b;
-  b->Allocate(9);
-  b->WriteDword(a->size);
-  b->WriteBytes(a->data, a->size);
-  queue.push_back(*(unsigned int *)&value);
-  return true;
+bool DADM::QueueCommand10(int value, int unused)
+{
+    PacketBuffer *a = new PacketBuffer();
+    a->Allocate(5);
+    a->WriteByte(0x0a);
+    a->WriteDword(value);
+    PacketBuffer *b = new PacketBuffer();
+    value = (int)b;
+    b->Allocate(9);
+    b->WriteDword(a->size);
+    b->WriteBytes(a->data, a->size);
+    queue.push_back(*(unsigned int *)&value);
+    return true;
 }
 
 // From src/Online/0x004A6F50_DADM_ClearContentEntries.cpp
 // FUNCTION: 0x004A6F50
-void DADM::ClearContentEntries() {
-  for (unsigned i = 0; i < contentEntries.InlineSize(); ++i) {
-    if (contentEntries[i] != 0) {
-      delete contentEntries[i];
-      contentEntries[i] = 0;
+void DADM::ClearContentEntries()
+{
+    for (unsigned i = 0; i < contentEntries.InlineSize(); ++i)
+    {
+        if (contentEntries[i] != 0)
+        {
+            delete contentEntries[i];
+            contentEntries[i] = 0;
+        }
     }
-  }
-  reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&contentEntries)
-      ->Clear(false);
+    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&contentEntries)->Clear(false);
 }
 
 // From src/Online/0x004A7020_DADM_ClearMessageEntries.cpp
 // FUNCTION: 0x004A7020
-void DADM::ClearMessageEntries() {
-  for (unsigned i = 0; i < messages.InlineSize(); ++i) {
-    if (messages[i] != 0) {
-      delete messages[i];
-      messages[i] = 0;
+void DADM::ClearMessageEntries()
+{
+    for (unsigned i = 0; i < messages.InlineSize(); ++i)
+    {
+        if (messages[i] != 0)
+        {
+            delete messages[i];
+            messages[i] = 0;
+        }
     }
-  }
-  reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&messages)->Clear(false);
-  if (EclipseGame::Get() != 0) {
-    OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-    if (f->contentManager != 0) {
-      f->contentManager->MarkProgressDirty();
+    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&messages)->Clear(false);
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+        if (f->contentManager != 0)
+        {
+            f->contentManager->MarkProgressDirty();
+        }
     }
-  }
 }
 
 // From src/Online/0x004A7110_DADM_ClearOfferEntries.cpp
 // FUNCTION: 0x004A7110
-void DADM::ClearOfferEntries() {
-  for (unsigned i = 0; i < offers.InlineSize(); ++i) {
-    if (offers[i] != 0) {
-      delete offers[i];
-      offers[i] = 0;
+void DADM::ClearOfferEntries()
+{
+    for (unsigned i = 0; i < offers.InlineSize(); ++i)
+    {
+        if (offers[i] != 0)
+        {
+            delete offers[i];
+            offers[i] = 0;
+        }
     }
-  }
-  reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&offers)->Clear(false);
+    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&offers)->Clear(false);
 }
 
-static __forceinline DADM::MessageEntry *NewMessageEntry() {
-  return new DADM::MessageEntry();
+static __forceinline DADM::MessageEntry *NewMessageEntry()
+{
+    return new DADM::MessageEntry();
 }
 
 // FUNCTION: 0x004A7620
-void DADM::ApplyInstalledContent(bool apply, bool success) {
-  if (ECResMan::Manager() != 0 && ECResMan::Manager()->field0 > 0) {
-    ECResMan::Manager()->field0--;
-  }
-  if (apply && EclipseGame::Get() != 0 && ECResMan::Manager() != 0) {
-    OnlineFeatures *of = EclipseGame::Get()->GetOnlineFeatures();
-    OfferManager *om = of->offerMgr;
-    if (om != 0) {
-      om->SnapshotAddInItems();
+void DADM::ApplyInstalledContent(bool apply, bool success)
+{
+    if (ECResMan::Manager() != 0 && ECResMan::Manager()->field0 > 0)
+    {
+        ECResMan::Manager()->field0--;
     }
-    if (EclipseGame::Get() != 0 && EclipseGame::Get()->unk1BC == 0 &&
-        EclipseGame::Get()->unk1E0 == 0) {
-      ECBase::ECDynArray<ECBase::ECString> names(0);
-      names.push_back(L"WRITE_OVERRIDE:");
-      names.push_back(L"WRITE_DATA:");
-      ECResMan::Manager()->RescanDirectorySources(&names);
-      ECResMan::ReloadChangedResources(1);
-    }
-    if (success) {
-      if (om != 0) {
-        om->unk90 = true;
-      }
-    } else {
-      if (!unk163 && EclipseGame::Get() != 0 && EclipseGame::Get() != 0) {
-        AddInsManager *arr = EclipseGame::Get()->GetAddInManager();
-        unsigned int index = 0;
-        unsigned int count = arr->GetCount();
-        if (count > 0) {
-          do {
-            AddInRecord *rec = static_cast<AddInRecord *>(arr->At(index));
-            if (rec->unk177 == false) {
-              OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
-              ContentManager *t = of2->contentManager2;
-              _ReadWriteBarrier();
-              if (t != 0) {
-                typedef void(__thiscall * DialogCallback)(ContentManager *,
-                                                          unsigned int);
-                reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(
-                    t, 0x63591);
-                unk163 = true;
-              }
-              break;
+    if (apply && EclipseGame::Get() != 0 && ECResMan::Manager() != 0)
+    {
+        OnlineFeatures *of = EclipseGame::Get()->GetOnlineFeatures();
+        OfferManager *om = of->offerMgr;
+        if (om != 0)
+        {
+            om->SnapshotAddInItems();
+        }
+        if (EclipseGame::Get() != 0 && EclipseGame::Get()->unk1BC == 0 && EclipseGame::Get()->unk1E0 == 0)
+        {
+            ECBase::ECDynArray<ECBase::ECString> names(0);
+            names.push_back(L"WRITE_OVERRIDE:");
+            names.push_back(L"WRITE_DATA:");
+            ECResMan::Manager()->RescanDirectorySources(&names);
+            ECResMan::ReloadChangedResources(1);
+        }
+        if (success)
+        {
+            if (om != 0)
+            {
+                om->unk90 = true;
             }
-            index++;
-            count = arr->GetCount();
-          } while (index < count);
         }
-      }
-      OnlineFeatures *of3 = EclipseGame::Get()->GetOnlineFeatures();
-      if (of3->contentManager != 0) {
-        of3->contentManager->Refresh(1, 1);
-        if (g_clientExoApp != 0) {
-          GameModeController *gmc = g_clientExoApp->gameModeController;
-          if (gmc != 0 && gmc->currentMode == 8) {
-            g_clientExoApp->moduleInfos.GetValueAddress()->DeleteAll(false);
-            CClientExoApp *app = g_clientExoApp;
-            app->RefreshModuleInfoList(app->moduleInfos.GetValueAddress());
-            g_clientExoApp->moduleInfos.NotifyObservers();
-          }
+        else
+        {
+            if (!unk163 && EclipseGame::Get() != 0 && EclipseGame::Get() != 0)
+            {
+                AddInsManager *arr = EclipseGame::Get()->GetAddInManager();
+                unsigned int index = 0;
+                unsigned int count = arr->GetCount();
+                if (count > 0)
+                {
+                    do
+                    {
+                        AddInRecord *rec = static_cast<AddInRecord *>(arr->At(index));
+                        if (rec->unk177 == false)
+                        {
+                            OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
+                            ContentManager *t = of2->contentManager2;
+                            _ReadWriteBarrier();
+                            if (t != 0)
+                            {
+                                typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
+                                reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(t, 0x63591);
+                                unk163 = true;
+                            }
+                            break;
+                        }
+                        index++;
+                        count = arr->GetCount();
+                    } while (index < count);
+                }
+            }
+            OnlineFeatures *of3 = EclipseGame::Get()->GetOnlineFeatures();
+            if (of3->contentManager != 0)
+            {
+                of3->contentManager->Refresh(1, 1);
+                if (g_clientExoApp != 0)
+                {
+                    GameModeController *gmc = g_clientExoApp->gameModeController;
+                    if (gmc != 0 && gmc->currentMode == 8)
+                    {
+                        g_clientExoApp->moduleInfos.GetValueAddress()->DeleteAll(false);
+                        CClientExoApp *app = g_clientExoApp;
+                        app->RefreshModuleInfoList(app->moduleInfos.GetValueAddress());
+                        g_clientExoApp->moduleInfos.NotifyObservers();
+                    }
+                }
+            }
         }
-      }
     }
-  }
-  unk162 = false;
+    unk162 = false;
 }
 
 // From src/Online/0x004A78A0_DADM_AddMessageEntry.cpp
 // FUNCTION: 0x004A78A0
-DADM::MessageEntry *DADM::AddMessageEntry(int requestId, void *s1, void *s2,
-                                          void *s3, int kind) {
-  DADM::MessageEntry *entry;
-  {
-    entry = NewMessageEntry();
-  }
-  {
-    unsigned id = (unsigned)entry;
-    entry->requestId = requestId;
-    entry->name4 = *(const ECBase::ECString *)s1;
-    entry->name20 = *(const ECBase::ECString *)s2;
-    entry->name3c = *(const ECBase::ECString *)s3;
-    entry->state = kind;
-    reinterpret_cast<std::vector<unsigned int> *>(&messages)->push_back(id);
-  }
-  return entry;
+DADM::MessageEntry *DADM::AddMessageEntry(int requestId, void *s1, void *s2, void *s3, int kind)
+{
+    DADM::MessageEntry *entry;
+    {
+        entry = NewMessageEntry();
+    }
+    {
+        unsigned id = (unsigned)entry;
+        entry->requestId = requestId;
+        entry->name4 = *(const ECBase::ECString *)s1;
+        entry->name20 = *(const ECBase::ECString *)s2;
+        entry->name3c = *(const ECBase::ECString *)s3;
+        entry->state = kind;
+        reinterpret_cast<std::vector<unsigned int> *>(&messages)->push_back(id);
+    }
+    return entry;
 }
 
 // From src/Online/0x004A7950_DADM_Shutdown.cpp
 // FUNCTION: 0x004A7950
-void DADM::Shutdown() {
-  if (state == 2) {
-    CloseHeartBeatSocket();
-  } else if (state == 4) {
-    CloseControlSocket();
-  }
-  if (state != 1) {
-    WSACleanup();
-  }
-  ClearContentEntries();
-  ClearMessageEntries();
-  if (EclipseGame::Get() != 0) {
-    OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-    ContentManager *cm = f->contentManager;
-    if (cm != 0) {
-      AttrDownloading *arr = &cm->field_0xA4;
-      arr->GetValueAddress()->DeleteAll(false);
-      arr->NotifyObservers();
-      cm->MarkProgressDirty();
+void DADM::Shutdown()
+{
+    if (state == 2)
+    {
+        CloseHeartBeatSocket();
     }
-  }
-  state = 1;
+    else if (state == 4)
+    {
+        CloseControlSocket();
+    }
+    if (state != 1)
+    {
+        WSACleanup();
+    }
+    ClearContentEntries();
+    ClearMessageEntries();
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+        ContentManager *cm = f->contentManager;
+        if (cm != 0)
+        {
+            AttrDownloading *arr = &cm->field_0xA4;
+            arr->GetValueAddress()->DeleteAll(false);
+            arr->NotifyObservers();
+            cm->MarkProgressDirty();
+        }
+    }
+    state = 1;
 }
 
 // From src/Online/0x004A79F0_DADM_OpenHeartBeatSocket.cpp
 // FUNCTION: 0x004A79F0
-bool DADM::OpenHeartBeatSocket() {
-  if (state == 2) {
-    return true;
-  }
-  ClearContentEntries();
-  ClearMessageEntries();
-  if (EclipseGame::Get() != 0) {
-    OnlineFeatures *of = EclipseGame::Get()->GetOnlineFeatures();
-    ContentManager *cm = of->contentManager;
-    if (cm != 0) {
-      cm->field_0xA4.GetValueAddress()->DeleteAll(false);
-      cm->field_0xA4.NotifyObservers();
-      cm->MarkProgressDirty();
+bool DADM::OpenHeartBeatSocket()
+{
+    if (state == 2)
+    {
+        return true;
     }
-  }
-  heartBeatSocket = socket(2, 2, 0);
-  unsigned *p = (unsigned *)malloc(16);
-  memset(p, 0, 16);
-  *(unsigned short *)p = 2;
-  ((unsigned short *)p)[1] = htons((unsigned short)udpPort);
-  if (bind(heartBeatSocket, (sockaddr *)p, 16) == -1) {
+    ClearContentEntries();
+    ClearMessageEntries();
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *of = EclipseGame::Get()->GetOnlineFeatures();
+        ContentManager *cm = of->contentManager;
+        if (cm != 0)
+        {
+            cm->field_0xA4.GetValueAddress()->DeleteAll(false);
+            cm->field_0xA4.NotifyObservers();
+            cm->MarkProgressDirty();
+        }
+    }
+    heartBeatSocket = socket(2, 2, 0);
+    unsigned *p = (unsigned *)malloc(16);
+    memset(p, 0, 16);
+    *(unsigned short *)p = 2;
+    ((unsigned short *)p)[1] = htons((unsigned short)udpPort);
+    if (bind(heartBeatSocket, (sockaddr *)p, 16) == -1)
+    {
+        free(p);
+        return false;
+    }
     free(p);
+    unsigned long mode = 1;
+    if (ioctlsocket(heartBeatSocket, 0x8004667e, &mode) == 0)
+    {
+        QueueStartServiceTask();
+        return true;
+    }
     return false;
-  }
-  free(p);
-  unsigned long mode = 1;
-  if (ioctlsocket(heartBeatSocket, 0x8004667e, &mode) == 0) {
-    QueueStartServiceTask();
-    return true;
-  }
-  return false;
 }
 
 // From src/Online/0x004A7AF0_DADM_RequestDownloadOf.cpp
 // FUNCTION: 0x004A7AF0
-void DADM::RequestDownloadOf(void *message) {
-  if (message) {
-    SetBusy();
-    bool ok = QueueCommand10(*(int *)message, (int)this);
-    if (!ok) {
-      ClearBusy(0);
+void DADM::RequestDownloadOf(void *message)
+{
+    if (message)
+    {
+        SetBusy();
+        bool ok = QueueCommand10(*(int *)message, (int)this);
+        if (!ok)
+        {
+            ClearBusy(0);
+        }
     }
-  }
 }
 
 // From src/Online/0x004A7B20_DADM_RequestInstall.cpp
 // FUNCTION: 0x004A7B20
-void DADM::RequestInstall(void *message) {
-  if (message != 0) {
-    bool installed =
-        IsOfferKnown(*(const ECBase::ECString *)((char *)message + 4),
-                     *(const ECBase::ECString *)((char *)message + 0x20),
-                     *(const ECBase::ECString *)((char *)message + 0x3c));
-    BeginContentEvent(installed);
-    bool ok = QueueCommand8(*(int *)message, (int)this, false);
-    if (!ok) {
-      ApplyInstalledContent(false, installed);
+void DADM::RequestInstall(void *message)
+{
+    if (message != 0)
+    {
+        bool installed = IsOfferKnown(*(const ECBase::ECString *)((char *)message + 4),
+                                      *(const ECBase::ECString *)((char *)message + 0x20),
+                                      *(const ECBase::ECString *)((char *)message + 0x3c));
+        BeginContentEvent(installed);
+        bool ok = QueueCommand8(*(int *)message, (int)this, false);
+        if (!ok)
+        {
+            ApplyInstalledContent(false, installed);
+        }
     }
-  }
 }
 
 // From src/Online/0x004A8360_DADM_RequestFullStatus.cpp
 // FUNCTION: 0x004A8360
-bool DADM::RequestFullStatus() {
-  ClearMessageEntries();
-  PacketBuffer *first;
-  void *p = ::operator new(0x10);
-  if (p != 0) {
-    first = new (p) PacketBuffer();
-  } else {
-    first = 0;
-  }
-  first->Allocate(5);
-  first->WriteByte(9);
-  PacketBuffer *second;
-  void *q = ::operator new(0x10);
-  if (q != 0) {
-    second = new (q) PacketBuffer();
-  } else {
-    second = 0;
-  }
-  unsigned int local = (unsigned int)second;
-  second->Allocate(9);
-  second->WriteDword(first->size);
-  second->WriteBytes(first->data, first->size);
-  queue.push_back(local);
-  return true;
+bool DADM::RequestFullStatus()
+{
+    ClearMessageEntries();
+    PacketBuffer *first;
+    void *p = ::operator new(0x10);
+    if (p != 0)
+    {
+        first = new (p) PacketBuffer();
+    }
+    else
+    {
+        first = 0;
+    }
+    first->Allocate(5);
+    first->WriteByte(9);
+    PacketBuffer *second;
+    void *q = ::operator new(0x10);
+    if (q != 0)
+    {
+        second = new (q) PacketBuffer();
+    }
+    else
+    {
+        second = 0;
+    }
+    unsigned int local = (unsigned int)second;
+    second->Allocate(9);
+    second->WriteDword(first->size);
+    second->WriteBytes(first->data, first->size);
+    queue.push_back(local);
+    return true;
 }
 
 // From src/Online/0x004A83F0_DADM_AddOfferRequest.cpp
 // FUNCTION: 0x004A83F0
-bool DADM::AddOfferRequest(void *s1, void *s2, void *s3, void *s4, bool flag) {
-  AddMessageEntry(-1, s1, s2, s3, flag ? 3 : 1);
-  return QueueDownloadRequest(s1, s2, s3, s4, flag);
+bool DADM::AddOfferRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
+{
+    AddMessageEntry(-1, s1, s2, s3, flag ? 3 : 1);
+    return QueueDownloadRequest(s1, s2, s3, s4, flag);
 }
 
 // From src/Online/0x004A8440_DADM_StartQueuedDownloads.cpp
 // FUNCTION: 0x004A8440
-void DADM::StartQueuedDownloads() {
-  for (unsigned int i = 0; i < messages.size(); ++i) {
-    if (!IsIdle())
-      return;
-    if (messages[i]->state == 4)
-      RequestDownloadOf(messages[i]);
-  }
+void DADM::StartQueuedDownloads()
+{
+    for (unsigned int i = 0; i < messages.size(); ++i)
+    {
+        if (!IsIdle())
+            return;
+        if (messages[i]->state == 4)
+            RequestDownloadOf(messages[i]);
+    }
 }
 
 // From src/Online/0x004A84F0_DADM_StartQueuedInstalls.cpp
 // FUNCTION: 0x004A84F0
-void DADM::StartQueuedInstalls() {
-  if (unk15d == 0)
-    return;
-  if (ECResMan::Manager() == 0)
-    return;
-  if (ECResMan::Manager()->field0 > 0)
-    return;
-  for (unsigned int index = 0; index < messages.size(); ++index) {
-    if (messages[index]->state == 0xc) {
-      if (ECResMan::Manager() == 0)
+void DADM::StartQueuedInstalls()
+{
+    if (unk15d == 0)
         return;
-      if (ECResMan::Manager()->field0 > 0)
+    if (ECResMan::Manager() == 0)
         return;
-      RequestInstall(*(void **)messages.At(index));
+    if (ECResMan::Manager()->field0 > 0)
+        return;
+    for (unsigned int index = 0; index < messages.size(); ++index)
+    {
+        if (messages[index]->state == 0xc)
+        {
+            if (ECResMan::Manager() == 0)
+                return;
+            if (ECResMan::Manager()->field0 > 0)
+                return;
+            RequestInstall(*(void **)messages.At(index));
+        }
     }
-  }
 }
 
 // From src/Online/0x004A8590_DADM_RetryInstall.cpp
 // FUNCTION: 0x004A8590
-void DADM::RetryInstall(int contentId) {
-  if (state == 4) {
-    MessageEntry *entry = FindMessageByRequestId(contentId);
-    if (entry && (entry->state == 6 || entry->state == 13)) {
-      ProcessStatusMessage(contentId, &entry->name4, &entry->name20,
-                           &entry->name3c, 3);
-      QueueCommand5(contentId);
+void DADM::RetryInstall(int contentId)
+{
+    if (state == 4)
+    {
+        MessageEntry *entry = FindMessageByRequestId(contentId);
+        if (entry && (entry->state == 6 || entry->state == 13))
+        {
+            ProcessStatusMessage(contentId, &entry->name4, &entry->name20, &entry->name3c, 3);
+            QueueCommand5(contentId);
+        }
     }
-  } else if (EclipseGame::Get()) {
-    OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-    ContentManager *context = features->contentManager2;
-    if (context) {
-      typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
-      reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(context, 0x61daf);
+    else if (EclipseGame::Get())
+    {
+        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+        ContentManager *context = features->contentManager2;
+        if (context)
+        {
+            typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
+            reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(context, 0x61daf);
+        }
     }
-  }
 }
 
 // From src/Online/0x004A8610_DADM_RetryDownload.cpp
 // FUNCTION: 0x004A8610
-void DADM::RetryDownload(int contentId) {
-  if (state == 4) {
-    MessageEntry *msg = FindMessageByRequestId(contentId);
-    if (msg && (msg->state == 1 || msg->state == 10)) {
-      ProcessStatusMessage(contentId, &msg->name4, &msg->name20, &msg->name3c,
-                           3);
-      QueueCommand5(contentId);
+void DADM::RetryDownload(int contentId)
+{
+    if (state == 4)
+    {
+        MessageEntry *msg = FindMessageByRequestId(contentId);
+        if (msg && (msg->state == 1 || msg->state == 10))
+        {
+            ProcessStatusMessage(contentId, &msg->name4, &msg->name20, &msg->name3c, 3);
+            QueueCommand5(contentId);
+        }
     }
-  } else if (EclipseGame::Get()) {
-    OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-    if (features->contentManager2) {
-      typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
-      reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(
-          features->contentManager2, 0x61daf);
+    else if (EclipseGame::Get())
+    {
+        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+        if (features->contentManager2)
+        {
+            typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
+            reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(features->contentManager2, 0x61daf);
+        }
     }
-  }
 }
 
 // From src/Online/0x004A8B10_DADM_RequestOfferXml.cpp
 // FUNCTION: 0x004A8B10
-void DADM::RequestOfferXml() {
-  ClearOfferEntries();
-  EclipseGame *game = EclipseGame::Get();
-  OnlineFeatures *features = game->GetOnlineFeatures();
-  HttpManager *mgr = features->httpManager;
-  Online::HttpRequest req(0xb, true);
-  if (mgr != 0) {
-    mgr->QueueRequest(&req);
-  }
+void DADM::RequestOfferXml()
+{
+    ClearOfferEntries();
+    EclipseGame *game = EclipseGame::Get();
+    OnlineFeatures *features = game->GetOnlineFeatures();
+    HttpManager *mgr = features->httpManager;
+    Online::HttpRequest req(0xb, true);
+    if (mgr != 0)
+    {
+        mgr->QueueRequest(&req);
+    }
 }
 
 // From src/Online/0x004A8BC0_DADM_AddRequestsForOfferEntries.cpp
 // FUNCTION: 0x004A8BC0
-void DADM::AddRequestsForOfferEntries() {
-  for (unsigned int i = 0; i < offers.size(); ++i) {
-    OfferEntry *e = offers[i];
-    if (e != 0)
-      AddOfferRequest(&e->first, &e->second, &e->third, &e->fourth, true);
-  }
+void DADM::AddRequestsForOfferEntries()
+{
+    for (unsigned int i = 0; i < offers.size(); ++i)
+    {
+        OfferEntry *e = offers[i];
+        if (e != 0)
+            AddOfferRequest(&e->first, &e->second, &e->third, &e->fourth, true);
+    }
 }
 
 // A by-value inline parameter gives the region string its own temporary
 // lifetime.
-static __forceinline void QueueStoreOffer(DADM *manager,
-                                          ECBase::ECString region,
-                                          ECBase::ECDynArray<Offer> *offers,
-                                          unsigned index,
-                                          ECBase::ECString &name, bool flag) {
-  manager->AddOfferRequest(
-      &region, &static_cast<Offer *>(offers->At(index))->unk00,
-      &static_cast<Offer *>(offers->At(index))->unk1C, &name, flag);
+static __forceinline void QueueStoreOffer(DADM *manager, ECBase::ECString region, ECBase::ECDynArray<Offer> *offers,
+                                          unsigned index, ECBase::ECString &name, bool flag)
+{
+    manager->AddOfferRequest(&region, &static_cast<Offer *>(offers->At(index))->unk00,
+                             &static_cast<Offer *>(offers->At(index))->unk1C, &name, flag);
 }
 
 // From src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp
 // FUNCTION: 0x004A8C30
-void DADM::AddRequestsForStoreOffers() {
-  if (!EclipseGame::Get() || !EclipseGame::Get())
-    return;
-  OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-  if (!features->offerMgr)
-    return;
-  ECBase::ECDynArray<Offer> *offersList =
-      (ECBase::ECDynArray<Offer> *)features->offerMgr->GetOfferList();
-  if (!offersList)
-    return;
+void DADM::AddRequestsForStoreOffers()
+{
+    if (!EclipseGame::Get() || !EclipseGame::Get())
+        return;
+    OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+    if (!features->offerMgr)
+        return;
+    ECBase::ECDynArray<Offer> *offersList = (ECBase::ECDynArray<Offer> *)features->offerMgr->GetOfferList();
+    if (!offersList)
+        return;
 
-  for (unsigned int index = 0; index < offersList->size(); ++index) {
-    bool flag = true;
-    unsigned char available =
-        static_cast<Offer *>(offersList->At(index))->unk173;
-    bool notAvailable = available == 0;
-    if ((available && !unk15c) || (notAvailable && !unk15b))
-      flag = false;
+    for (unsigned int index = 0; index < offersList->size(); ++index)
+    {
+        bool flag = true;
+        unsigned char available = static_cast<Offer *>(offersList->At(index))->unk173;
+        bool notAvailable = available == 0;
+        if ((available && !unk15c) || (notAvailable && !unk15b))
+            flag = false;
 
-    if (IsOfferAvailable(static_cast<Offer *>(offersList->At(index)))) {
-      ECBase::ECDynArray<ECBase::ECString> parts(0);
-      static_cast<Offer *>(offersList->At(index))
-          ->unk38.Split((void *)L"##", &parts);
-      if (parts.RawFirst()) {
-        int count = parts.RawLast() - parts.RawFirst();
-        if ((unsigned int)count >= 1) {
-          ECBase::ECString name(
-              *static_cast<ECBase::ECString *>(parts.At(count - 1)));
-          parts.Clear(false);
-          name.Split((void *)L"?", &parts);
-          name = *static_cast<ECBase::ECString *>(parts.At(0));
-          QueueStoreOffer(this, L"dragonage_na", offersList, index, name, flag);
+        if (IsOfferAvailable(static_cast<Offer *>(offersList->At(index))))
+        {
+            ECBase::ECDynArray<ECBase::ECString> parts(0);
+            static_cast<Offer *>(offersList->At(index))->unk38.Split((void *)L"##", &parts);
+            if (parts.RawFirst())
+            {
+                int count = parts.RawLast() - parts.RawFirst();
+                if ((unsigned int)count >= 1)
+                {
+                    ECBase::ECString name(*static_cast<ECBase::ECString *>(parts.At(count - 1)));
+                    parts.Clear(false);
+                    name.Split((void *)L"?", &parts);
+                    name = *static_cast<ECBase::ECString *>(parts.At(0));
+                    QueueStoreOffer(this, L"dragonage_na", offersList, index, name, flag);
+                }
+            }
         }
-      }
     }
-  }
 }
 
 // From src/Online/0x004A8E60_DADM_ProcessReceivedData.cpp
 // FUNCTION: 0x004A8E60
-void DADM::ProcessReceivedData() {
-  while (packet != 0) {
-    if (unk14c == 0 && packet->Size() >= 4) {
-      unk14c = packet->ReadDword();
-      unk150 = true;
-    } else if (!unk150) {
-      return;
+void DADM::ProcessReceivedData()
+{
+    while (packet != 0)
+    {
+        if (unk14c == 0 && packet->Size() >= 4)
+        {
+            unk14c = packet->ReadDword();
+            unk150 = true;
+        }
+        else if (!unk150)
+        {
+            return;
+        }
+        if (packet->Size() < unk14c)
+            return;
+        if (unk14c == packet->Size())
+        {
+            ProcessPacket();
+            packet->Free();
+            PacketBuffer *q = packet;
+            if (q != 0)
+            {
+                q->~PacketBuffer();
+                ::operator delete(q);
+            }
+            packet = 0;
+        }
+        else
+        {
+            if (unk14c >= packet->Size())
+                return;
+            if (!ProcessPacket())
+            {
+                unsigned int n = unk14c;
+                PacketBuffer *b = packet;
+                b->cursor += n;
+                b->consumed += n;
+            }
+        }
+        unk150 = false;
+        unk14c = 0;
     }
-    if (packet->Size() < unk14c)
-      return;
-    if (unk14c == packet->Size()) {
-      ProcessPacket();
-      packet->Free();
-      PacketBuffer *q = packet;
-      if (q != 0) {
-        q->~PacketBuffer();
-        ::operator delete(q);
-      }
-      packet = 0;
-    } else {
-      if (unk14c >= packet->Size())
-        return;
-      if (!ProcessPacket()) {
-        unsigned int n = unk14c;
-        PacketBuffer *b = packet;
-        b->cursor += n;
-        b->consumed += n;
-      }
-    }
-    unk150 = false;
-    unk14c = 0;
-  }
 }
 
 // From src/Online/0x004A8F50_DADM_RequestStoreOffersIfEnabled.cpp
 // FUNCTION: 0x004A8F50
-void DADM::RequestStoreOffersIfEnabled() {
-  if (unk15b || unk15c) {
-    AddRequestsForStoreOffers();
-  }
+void DADM::RequestStoreOffersIfEnabled()
+{
+    if (unk15b || unk15c)
+    {
+        AddRequestsForStoreOffers();
+    }
 }
 
 // From src/Online/0x004A8F70_DADM_HandleOfferResponses.cpp
 // FUNCTION: 0x004A8F70
-void DADM::HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses) {
-  if (responses != 0) {
-    int count;
-    if (VC8VectorFirst(*(responses)) == 0) {
-      count = 0;
-    } else {
-      count = VC8VectorLast(*(responses)) - VC8VectorFirst(*(responses));
-    }
-    for (int i = count - 1; i >= 0; i--) {
-      if (responses->GetOrDefault(i)->id == 0xb) {
-        if (ParseOfferXmlQueryResponse(&responses->GetOrDefault(i)->payload) &&
-            unk15a != 0) {
-          AddRequestsForOfferEntries();
+void DADM::HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses)
+{
+    if (responses != 0)
+    {
+        int count;
+        if (VC8VectorFirst(*(responses)) == 0)
+        {
+            count = 0;
         }
-        responses->RemoveAt(i);
-      }
+        else
+        {
+            count = VC8VectorLast(*(responses)) - VC8VectorFirst(*(responses));
+        }
+        for (int i = count - 1; i >= 0; i--)
+        {
+            if (responses->GetOrDefault(i)->id == 0xb)
+            {
+                if (ParseOfferXmlQueryResponse(&responses->GetOrDefault(i)->payload) && unk15a != 0)
+                {
+                    AddRequestsForOfferEntries();
+                }
+                responses->RemoveAt(i);
+            }
+        }
     }
-  }
 }
 
-bool Stub::ReturnTrue() { return true; }
+bool Stub::ReturnTrue()
+{
+    return true;
+}
 
 // From src/Online/0x004A9060_DADM_Update.cpp
 // FUNCTION: 0x004A9060
-void DADM::Update() {
-  if (state != 4 && (unk184 > 20 || unk188 > 20)) {
-    if (!unk164) {
-      HandleDisconnect();
-      unk164 = 1;
-    }
-    return;
-  }
-  if (state == 1)
-    return;
-  if (state == 0)
-    return;
-
-  if (state == 3) {
-    LOG(0x285, L"Attempting to connect to DADM Control Server!");
-    if (ConnectControlSocket()) {
-      LOG(0x288, L"Connected to DADM Control Server!");
-      state = 4;
-      unk161 = 0;
-      if (SendConfiguration(
-              *reinterpret_cast<const ECBase::PoolString *>(this))) {
-        LOG(0x28f, L"Successfully configured DADM!");
-      } else {
-        LOG(0x293, L"Failed to configure DADM!");
-      }
-    } else {
-      if (OpenHeartBeatSocket()) {
-        LOG(0x298, L"Could not connect to DADM Control Server!");
-        LOG(0x299, L"Restarting DADM HeartBeat!");
-        state = 2;
-        ++unk188;
-      } else {
-        LOG(0x2a0, L"Could not connect to DADM Control Server or HeartBeat!");
-        LOG(0x2a1, L"Going into offline mode!");
-        state = 0;
-        ++unk188;
-      }
-    }
-  }
-
-  if (state == 2) {
-    int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (sockaddr *)(&address),
-                     &addressLen);
-    if (n < 0) {
-      if (WSAGetLastError() != 0x2733) {
-        CloseHeartBeatSocket();
-        state = 0;
-      }
-    } else if (n > 0) {
-      if (n != 10) {
-        LOG(0x2b8, L"bytesReceived is not 10! This should not happen!");
-      }
-      heartbeat[9] = 0;
-      if (strcmp(heartbeat, "DADMALIVE") == 0)
-        ShutdownHeartBeat();
-    }
-  } else if (state == 4) {
-    int n = recv(controlSocket, recvBuffer, 256, 0);
-    if (n < 0) {
-      if (WSAGetLastError() != 0x2733)
-        HandleDisconnect();
-    } else if (!n) {
-      HandleDisconnect();
-    } else {
-      PacketBuffer *old = packet;
-      if (!old) {
-        packet = new PacketBuffer();
-        packet->Allocate(n);
-        memcpy(packet->data, recvBuffer, n);
-      } else {
-        PacketBuffer *next = old->Append(recvBuffer, n);
-        packet = next;
-        int consumed = old->consumed;
-        next->cursor += consumed;
-        next->consumed += consumed;
-        old->Free();
-        delete old;
-      }
-      ProcessReceivedData();
-    }
-  }
-
-  if (state == 4) {
-    if (((Stub *)this)->ReturnTrue()) {
-      if (unk158) {
-        unk158 = 0;
-        RequestOfferXml();
-      }
-      if (unk159 && EclipseGame::Get()) {
-        OnlineFeatures *__restrict online =
-            EclipseGame::Get()->GetOnlineFeatures();
-        OfferManager *mgr = online->offerMgr;
-        if (mgr) {
-          unk159 = 0;
-          mgr->RequestEntitlements();
+void DADM::Update()
+{
+    if (state != 4 && (unk184 > 20 || unk188 > 20))
+    {
+        if (!unk164)
+        {
+            HandleDisconnect();
+            unk164 = 1;
         }
-      }
-      if (unk160) {
-        RequestStoreOffersIfEnabled();
-        unk160 = 0;
-      }
+        return;
     }
-    if (state == 4) {
-      if (IsIdle())
-        StartQueuedDownloads();
-      if (state == 4) {
-        if (IsGameModePregame())
-          StartQueuedInstalls();
-        if (state == 4 && unk161 && queue.size() > 0 && unk15f) {
-          PacketBuffer *p = (PacketBuffer *)queue.PopFront();
-          SendToControlSocket(p->data, p->size);
-          delete p;
+    if (state == 1)
+        return;
+    if (state == 0)
+        return;
+
+    if (state == 3)
+    {
+        LOG(0x285, L"Attempting to connect to DADM Control Server!");
+        if (ConnectControlSocket())
+        {
+            LOG(0x288, L"Connected to DADM Control Server!");
+            state = 4;
+            unk161 = 0;
+            if (SendConfiguration(*reinterpret_cast<const ECBase::PoolString *>(this)))
+            {
+                LOG(0x28f, L"Successfully configured DADM!");
+            }
+            else
+            {
+                LOG(0x293, L"Failed to configure DADM!");
+            }
         }
-      }
+        else
+        {
+            if (OpenHeartBeatSocket())
+            {
+                LOG(0x298, L"Could not connect to DADM Control Server!");
+                LOG(0x299, L"Restarting DADM HeartBeat!");
+                state = 2;
+                ++unk188;
+            }
+            else
+            {
+                LOG(0x2a0, L"Could not connect to DADM Control Server or HeartBeat!");
+                LOG(0x2a1, L"Going into offline mode!");
+                state = 0;
+                ++unk188;
+            }
+        }
     }
-  }
+
+    if (state == 2)
+    {
+        int n = recvfrom(heartBeatSocket, heartbeat, 10, 0, (sockaddr *)(&address), &addressLen);
+        if (n < 0)
+        {
+            if (WSAGetLastError() != 0x2733)
+            {
+                CloseHeartBeatSocket();
+                state = 0;
+            }
+        }
+        else if (n > 0)
+        {
+            if (n != 10)
+            {
+                LOG(0x2b8, L"bytesReceived is not 10! This should not happen!");
+            }
+            heartbeat[9] = 0;
+            if (strcmp(heartbeat, "DADMALIVE") == 0)
+                ShutdownHeartBeat();
+        }
+    }
+    else if (state == 4)
+    {
+        int n = recv(controlSocket, recvBuffer, 256, 0);
+        if (n < 0)
+        {
+            if (WSAGetLastError() != 0x2733)
+                HandleDisconnect();
+        }
+        else if (!n)
+        {
+            HandleDisconnect();
+        }
+        else
+        {
+            PacketBuffer *old = packet;
+            if (!old)
+            {
+                packet = new PacketBuffer();
+                packet->Allocate(n);
+                memcpy(packet->data, recvBuffer, n);
+            }
+            else
+            {
+                PacketBuffer *next = old->Append(recvBuffer, n);
+                packet = next;
+                int consumed = old->consumed;
+                next->cursor += consumed;
+                next->consumed += consumed;
+                old->Free();
+                delete old;
+            }
+            ProcessReceivedData();
+        }
+    }
+
+    if (state == 4)
+    {
+        if (((Stub *)this)->ReturnTrue())
+        {
+            if (unk158)
+            {
+                unk158 = 0;
+                RequestOfferXml();
+            }
+            if (unk159 && EclipseGame::Get())
+            {
+                OnlineFeatures *__restrict online = EclipseGame::Get()->GetOnlineFeatures();
+                OfferManager *mgr = online->offerMgr;
+                if (mgr)
+                {
+                    unk159 = 0;
+                    mgr->RequestEntitlements();
+                }
+            }
+            if (unk160)
+            {
+                RequestStoreOffersIfEnabled();
+                unk160 = 0;
+            }
+        }
+        if (state == 4)
+        {
+            if (IsIdle())
+                StartQueuedDownloads();
+            if (state == 4)
+            {
+                if (IsGameModePregame())
+                    StartQueuedInstalls();
+                if (state == 4 && unk161 && queue.size() > 0 && unk15f)
+                {
+                    PacketBuffer *p = (PacketBuffer *)queue.PopFront();
+                    SendToControlSocket(p->data, p->size);
+                    delete p;
+                }
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x004B2DF0
-void DADM::ShowDownloadFailedPopup() {
-  PopupData popup;
+void DADM::ShowDownloadFailedPopup()
+{
+    PopupData popup;
 
-  popup.first.SetStringId(0x61484);
-  *(volatile char *)&popup.pad138 = 0;
-  popup.locs28[0].SetStringId(0x4f76b);
-  ((ECBase::ECString &)popup.slots[0]).Assign(DAT_00AEE7CC);
-  popup.locs28[1].SetStringId(0x4f76c);
-  ((ECBase::ECString &)popup.slots[1]).Assign(DAT_00AEB32C);
-  if (g_clientExoApp != 0) {
-    GUI::DragonAgeGUISystem *gui =
-        (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
-    if (gui != 0) {
-      gui->ShowPopup(&popup);
+    popup.first.SetStringId(0x61484);
+    *(volatile char *)&popup.pad138 = 0;
+    popup.locs28[0].SetStringId(0x4f76b);
+    ((ECBase::ECString &)popup.slots[0]).Assign(DAT_00AEE7CC);
+    popup.locs28[1].SetStringId(0x4f76c);
+    ((ECBase::ECString &)popup.slots[1]).Assign(DAT_00AEB32C);
+    if (g_clientExoApp != 0)
+    {
+        GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
+        if (gui != 0)
+        {
+            gui->ShowPopup(&popup);
+        }
     }
-  }
 }

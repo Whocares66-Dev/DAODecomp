@@ -6,7 +6,8 @@
 // Emit the inline destructor so this translation unit can check its original
 // body.
 #pragma inline_depth(0)
-void dao_emit_IWindInstance_destructor(Graphics::IWindInstance *instance) {
-  instance->Graphics::IWindInstance::~IWindInstance();
+void dao_emit_IWindInstance_destructor(Graphics::IWindInstance *instance)
+{
+    instance->Graphics::IWindInstance::~IWindInstance();
 }
 #pragma inline_depth()

@@ -4,107 +4,114 @@
 class GASEnvironment;
 class GASObject;
 
-class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface {
-public:
-  virtual void vf3();
-  virtual void vf4();
-  virtual void vf5();
-  virtual void vf6();
-  virtual void vf7();
-  virtual void vf8();
-  virtual void vf9();
-  virtual void vf10();
-  virtual void vf11();
-  virtual void vf12();
-  virtual bool vf13(GASEnvironment *, char *, GASValue *);
-  virtual void vf15();
-  int pad18[6];
-  GASObject(int) throw();
-  void vfunction16(GASEnvironment *, GASObject *);
+class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
+{
+  public:
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual bool vf13(GASEnvironment *, char *, GASValue *);
+    virtual void vf15();
+    int pad18[6];
+    GASObject(int) throw();
+    void vfunction16(GASEnvironment *, GASObject *);
 };
 
-struct GASRefVTable {
-  void(__thiscall *AddRef)(GASObject *);
-  void(__fastcall *Release)(GASObject *, int);
+struct GASRefVTable
+{
+    void(__thiscall *AddRef)(GASObject *);
+    void(__fastcall *Release)(GASObject *, int);
 };
 
-struct GFxASCharacter {
-  int *FUN_00419080();
+struct GFxASCharacter
+{
+    int *FUN_00419080();
 
-  virtual void vf00();
-  virtual void vf04();
-  virtual void vf08();
-  virtual void vf0c();
-  virtual void vf10();
-  virtual void vf14();
-  virtual void vf18();
-  virtual void vf1c();
-  virtual void vf20();
-  virtual void vf24();
-  virtual void vf28();
-  virtual void vf2c();
-  virtual void vf30();
-  virtual void vf34();
-  virtual void vf38();
-  virtual void vf3c();
-  virtual void vf40();
-  virtual void vf44();
-  virtual void vf48();
-  virtual void vf4c();
-  virtual void vf50();
-  virtual void vf54();
-  virtual void vf58();
-  virtual char *vf5c();
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0c();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1c();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2c();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3c();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4c();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual char *vf5c();
 };
 
 GASObject **__fastcall FUN_00939640(void *, void *, GASObject **, int);
 
-struct CounterPtr {
-  int *counter;
+struct CounterPtr
+{
+    int *counter;
 
-  __forceinline CounterPtr() : counter(0) {}
-
-  __forceinline GFxASCharacter *Set(GFxASCharacter *character) {
-    int *next = character ? character->FUN_00419080() : 0;
-    if (character) {
-      int *old = counter;
-      if (old && --*old == 0)
-        GMemory::Free(old);
+    __forceinline CounterPtr() : counter(0)
+    {
     }
-    counter = next;
-    return character;
-  }
+
+    __forceinline GFxASCharacter *Set(GFxASCharacter *character)
+    {
+        int *next = character ? character->FUN_00419080() : 0;
+        if (character)
+        {
+            int *old = counter;
+            if (old && --*old == 0)
+                GMemory::Free(old);
+        }
+        counter = next;
+        return character;
+    }
 };
 
-class GASButtonObject : public GASObject {
-public:
-  CounterPtr unk30;
-  GFxASCharacter *unk34;
+class GASButtonObject : public GASObject
+{
+  public:
+    CounterPtr unk30;
+    GFxASCharacter *unk34;
 
-  GASButtonObject(GASGlobalContext *, GFxASCharacter *) throw();
+    GASButtonObject(GASGlobalContext *, GFxASCharacter *) throw();
 };
 
 // Binds the button character and installs its ActionScript prototype.
 // FUNCTION: 0x0096FF90
-GASButtonObject::GASButtonObject(GASGlobalContext *context,
-                                 GFxASCharacter *volatile input) throw()
-    : GASObject(0) {
-  GFxASCharacter *character = input;
-  unk34 = character;
-  GFxASCharacter *saved = unk30.Set(character);
-  char *env = saved->vf5c();
+GASButtonObject::GASButtonObject(GASGlobalContext *context, GFxASCharacter *volatile input) throw() : GASObject(0)
+{
+    GFxASCharacter *character = input;
+    unk34 = character;
+    GFxASCharacter *saved = unk30.Set(character);
+    char *env = saved->vf5c();
 
-  // The prototype lookup reuses the character argument's stack slot.
-  GASObject **prototype =
-      ((GASObject * *(__thiscall *)(GASGlobalContext *, GASObject **, int))
-           FUN_00939640)(context, (GASObject **)&input, 9);
-  GASObjectInterface *iface = this;
-  reinterpret_cast<GASObject *>(iface)->GASObject::vfunction16(
-      (GASEnvironment *)(env + 0x78), *prototype);
+    // The prototype lookup reuses the character argument's stack slot.
+    GASObject **prototype = ((GASObject * *(__thiscall *)(GASGlobalContext *, GASObject **, int))
+                                 FUN_00939640)(context, (GASObject **)&input, 9);
+    GASObjectInterface *iface = this;
+    reinterpret_cast<GASObject *>(iface)->GASObject::vfunction16((GASEnvironment *)(env + 0x78), *prototype);
 
-  GASObject *ref = (GASObject *)input;
-  if (ref) {
-    GASRefVTable *refs = *(GASRefVTable **)((char *)ref + 8);
-    refs->Release(ref, 0);
-  }
+    GASObject *ref = (GASObject *)input;
+    if (ref)
+    {
+        GASRefVTable *refs = *(GASRefVTable **)((char *)ref + 8);
+        refs->Release(ref, 0);
+    }
 }

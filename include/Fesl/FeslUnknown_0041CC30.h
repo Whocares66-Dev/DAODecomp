@@ -7,15 +7,16 @@
 // etc.
 #include <stddef.h>
 
-namespace Fesl {
+namespace Fesl
+{
 
-class FeslUnknown_0041CC30 {
-public:
-  virtual ~FeslUnknown_0041CC30(); // 0x0041E4A0 (slot 0: 0x0041CC30 scalar
-                                   // deleting destructor)
+class FeslUnknown_0041CC30
+{
+  public:
+    virtual ~FeslUnknown_0041CC30(); // 0x0041E4A0 (slot 0: 0x0041CC30 scalar
+                                     // deleting destructor)
 };
 
-typedef char
-    Fesl__FeslUnknown_0041CC30_size[sizeof(FeslUnknown_0041CC30) == 4 ? 1 : -1];
+typedef char Fesl__FeslUnknown_0041CC30_size[sizeof(FeslUnknown_0041CC30) == 4 ? 1 : -1];
 
 } // namespace Fesl

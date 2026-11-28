@@ -5,17 +5,21 @@ extern ECBase::ECString g_morphNameAttribute;
 // From
 // src/Rendering/0x00587D50_GraphicsStructures_MorphPartXMLBuilder_MorphPartXMLBuilder.cpp
 // FUNCTION: 0x00587D50
-GraphicsStructures::MorphPartXMLBuilder::MorphPartXMLBuilder() {}
+GraphicsStructures::MorphPartXMLBuilder::MorphPartXMLBuilder()
+{
+}
 
 // From
 // src/Rendering/0x00587DB0_GraphicsStructures_MorphPartXMLBuilder_MorphPartXMLBuilder.cpp
 // FUNCTION: 0x00587DB0
-GraphicsStructures::MorphPartXMLBuilder::~MorphPartXMLBuilder() {}
+GraphicsStructures::MorphPartXMLBuilder::~MorphPartXMLBuilder()
+{
+}
 
 // From
 // src/Rendering/0x00589C70_GraphicsStructures_MorphPartXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00589C70
-void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(
-    AttributeMap *attributeMap) {
-  morphName = (*attributeMap)[g_morphNameAttribute];
+void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(AttributeMap *attributeMap)
+{
+    morphName = (*attributeMap)[g_morphNameAttribute];
 }

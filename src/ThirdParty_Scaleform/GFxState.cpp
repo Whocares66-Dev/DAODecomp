@@ -10,6 +10,7 @@
 // destructor.
 // FUNCTION: 0x00510E10 GFxState::GFxState
 // FUNCTION: 0x00510E70 GFxState::~GFxState
-GFxState *EmitGFxState(void *where) {
-  return ::new (where) GFxState(GFxState::State_None);
+GFxState *EmitGFxState(void *where)
+{
+    return ::new (where) GFxState(GFxState::State_None);
 }

@@ -3,243 +3,270 @@
 #include "gfx/GFxPoint.h"
 
 // FUNCTION: 0x009C5070
-void GASMatrixProto::ToString(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self) {
-    GASMatrixObject::GASMatrixArray values;
-    self->GetMatrixAsValuesArray(fn.Env->GetSC(), &values);
+void GASMatrixProto::ToString(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self)
+    {
+        GASMatrixObject::GASMatrixArray values;
+        self->GetMatrixAsValuesArray(fn.Env->GetSC(), &values);
 
-    GASString strings[] = {values[0].ToPrimitive(fn.Env).ToString(fn.Env, 6),
-                           values[1].ToPrimitive(fn.Env).ToString(fn.Env, 6),
-                           values[2].ToPrimitive(fn.Env).ToString(fn.Env, 6),
-                           values[3].ToPrimitive(fn.Env).ToString(fn.Env, 6),
-                           values[4].ToPrimitive(fn.Env).ToString(fn.Env, 6),
-                           values[5].ToPrimitive(fn.Env).ToString(fn.Env, 6)};
-    GFxString text;
-    text += "(a=";
-    text += strings[0].ToCStr();
-    text += ", b=";
-    text += strings[1].ToCStr();
-    text += ", c=";
-    text += strings[2].ToCStr();
-    text += ", d=";
-    text += strings[3].ToCStr();
-    text += ", tx=";
-    text += strings[4].ToCStr();
-    text += ", ty=";
-    text += strings[5].ToCStr();
-    text += ")";
-    fn.Result->SetString(fn.Env->CreateString(text));
-  }
+        GASString strings[] = {
+            values[0].ToPrimitive(fn.Env).ToString(fn.Env, 6), values[1].ToPrimitive(fn.Env).ToString(fn.Env, 6),
+            values[2].ToPrimitive(fn.Env).ToString(fn.Env, 6), values[3].ToPrimitive(fn.Env).ToString(fn.Env, 6),
+            values[4].ToPrimitive(fn.Env).ToString(fn.Env, 6), values[5].ToPrimitive(fn.Env).ToString(fn.Env, 6)};
+        GFxString text;
+        text += "(a=";
+        text += strings[0].ToCStr();
+        text += ", b=";
+        text += strings[1].ToCStr();
+        text += ", c=";
+        text += strings[2].ToCStr();
+        text += ", d=";
+        text += strings[3].ToCStr();
+        text += ", tx=";
+        text += strings[4].ToCStr();
+        text += ", ty=";
+        text += strings[5].ToCStr();
+        text += ")";
+        fn.Result->SetString(fn.Env->CreateString(text));
+    }
 }
 
 // FUNCTION: 0x009C5380
-void GASMatrixProto::Concat(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 0) {
-    GASObject *other = fn.Arg(0).ToObject(fn.Env);
-    if (other->GetObjectType() == Object_Matrix) {
-      GMatrix2D matrix = self->GetMatrix(fn.Env);
-      matrix.Append(static_cast<GASMatrixObject *>(other)->GetMatrix(fn.Env));
-      self->SetMatrix(fn.Env, matrix);
+void GASMatrixProto::Concat(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 0)
+    {
+        GASObject *other = fn.Arg(0).ToObject(fn.Env);
+        if (other->GetObjectType() == Object_Matrix)
+        {
+            GMatrix2D matrix = self->GetMatrix(fn.Env);
+            matrix.Append(static_cast<GASMatrixObject *>(other)->GetMatrix(fn.Env));
+            self->SetMatrix(fn.Env, matrix);
+        }
     }
-  }
 }
 
 // FUNCTION: 0x009C5430
-void GASMatrixProto::CreateBox(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 1) {
-    GMatrix2D matrix;
-    Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
-    Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
-    Float angle = 0.0f, tx = 0.0f, ty = 0.0f;
-    if (fn.NArgs > 2) {
-      angle = (Float)fn.Arg(2).ToNumber(fn.Env);
-      if (fn.NArgs > 3) {
-        tx = (Float)fn.Arg(3).ToNumber(fn.Env);
-        if (fn.NArgs > 4)
-          ty = (Float)fn.Arg(4).ToNumber(fn.Env);
-      }
+void GASMatrixProto::CreateBox(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 1)
+    {
+        GMatrix2D matrix;
+        Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
+        Float angle = 0.0f, tx = 0.0f, ty = 0.0f;
+        if (fn.NArgs > 2)
+        {
+            angle = (Float)fn.Arg(2).ToNumber(fn.Env);
+            if (fn.NArgs > 3)
+            {
+                tx = (Float)fn.Arg(3).ToNumber(fn.Env);
+                if (fn.NArgs > 4)
+                    ty = (Float)fn.Arg(4).ToNumber(fn.Env);
+            }
+        }
+        matrix.AppendRotation(angle);
+        matrix.AppendScaling(sx, sy);
+        matrix.AppendTranslation(tx, ty);
+        self->SetMatrix(fn.Env, matrix);
     }
-    matrix.AppendRotation(angle);
-    matrix.AppendScaling(sx, sy);
-    matrix.AppendTranslation(tx, ty);
-    self->SetMatrix(fn.Env, matrix);
-  }
 }
 
 // FUNCTION: 0x009C55F0
-void GASMatrixProto::CreateGradientBox(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 1) {
-    GMatrix2D matrix;
-    Float width = (Float)fn.Arg(0).ToNumber(fn.Env);
-    Float height = (Float)fn.Arg(1).ToNumber(fn.Env);
-    Float angle = 0.0f, tx = width * 0.5f, ty = height * 0.5f;
-    if (fn.NArgs > 2) {
-      angle = (Float)fn.Arg(2).ToNumber(fn.Env);
-      if (fn.NArgs > 3) {
-        tx += (Float)fn.Arg(3).ToNumber(fn.Env);
-        if (fn.NArgs > 4)
-          ty += (Float)fn.Arg(4).ToNumber(fn.Env);
-      }
+void GASMatrixProto::CreateGradientBox(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 1)
+    {
+        GMatrix2D matrix;
+        Float width = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float height = (Float)fn.Arg(1).ToNumber(fn.Env);
+        Float angle = 0.0f, tx = width * 0.5f, ty = height * 0.5f;
+        if (fn.NArgs > 2)
+        {
+            angle = (Float)fn.Arg(2).ToNumber(fn.Env);
+            if (fn.NArgs > 3)
+            {
+                tx += (Float)fn.Arg(3).ToNumber(fn.Env);
+                if (fn.NArgs > 4)
+                    ty += (Float)fn.Arg(4).ToNumber(fn.Env);
+            }
+        }
+        width *= GASGradientBoxMagicNumber;
+        height *= GASGradientBoxMagicNumber;
+        matrix.AppendRotation(angle);
+        matrix.AppendScaling(width, height);
+        matrix.AppendTranslation(tx, ty);
+        self->SetMatrix(fn.Env, matrix);
     }
-    width *= GASGradientBoxMagicNumber;
-    height *= GASGradientBoxMagicNumber;
-    matrix.AppendRotation(angle);
-    matrix.AppendScaling(width, height);
-    matrix.AppendTranslation(tx, ty);
-    self->SetMatrix(fn.Env, matrix);
-  }
 }
 
 // FUNCTION: 0x009C5800
-void GASMatrixProto::Identity(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self) {
-    GMatrix2D matrix;
-    self->SetMatrix(fn.Env, matrix);
-  }
+void GASMatrixProto::Identity(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self)
+    {
+        GMatrix2D matrix;
+        self->SetMatrix(fn.Env, matrix);
+    }
 }
 
 // FUNCTION: 0x009C5860
-void GASMatrixProto::Invert(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self) {
-    self->SetMatrix(fn.Env, self->GetMatrix(fn.Env).Invert());
-  }
+void GASMatrixProto::Invert(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self)
+    {
+        self->SetMatrix(fn.Env, self->GetMatrix(fn.Env).Invert());
+    }
 }
 
 // FUNCTION: 0x009C5900
-void GASMatrixProto::Rotate(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 0) {
-    Float angle = (Float)fn.Arg(0).ToNumber(fn.Env);
-    GMatrix2D matrix = self->GetMatrix(fn.Env);
-    matrix.AppendRotation(angle);
-    self->SetMatrix(fn.Env, matrix);
-  }
+void GASMatrixProto::Rotate(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 0)
+    {
+        Float angle = (Float)fn.Arg(0).ToNumber(fn.Env);
+        GMatrix2D matrix = self->GetMatrix(fn.Env);
+        matrix.AppendRotation(angle);
+        self->SetMatrix(fn.Env, matrix);
+    }
 }
 
 // FUNCTION: 0x009C59F0
-void GASMatrixProto::Scale(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 1) {
-    Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
-    Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
-    GMatrix2D matrix = self->GetMatrix(fn.Env);
-    matrix.AppendScaling(sx, sy);
-    self->SetMatrix(fn.Env, matrix);
-  }
+void GASMatrixProto::Scale(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 1)
+    {
+        Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
+        GMatrix2D matrix = self->GetMatrix(fn.Env);
+        matrix.AppendScaling(sx, sy);
+        self->SetMatrix(fn.Env, matrix);
+    }
 }
 
 // FUNCTION: 0x009C5AE0
-void GASMatrixProto::Translate(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 1) {
-    Float tx = (Float)fn.Arg(0).ToNumber(fn.Env);
-    Float ty = (Float)fn.Arg(1).ToNumber(fn.Env);
-    GMatrix2D matrix = self->GetMatrix(fn.Env);
-    matrix.AppendTranslation(tx, ty);
-    self->SetMatrix(fn.Env, matrix);
-  }
+void GASMatrixProto::Translate(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 1)
+    {
+        Float tx = (Float)fn.Arg(0).ToNumber(fn.Env);
+        Float ty = (Float)fn.Arg(1).ToNumber(fn.Env);
+        GMatrix2D matrix = self->GetMatrix(fn.Env);
+        matrix.AppendTranslation(tx, ty);
+        self->SetMatrix(fn.Env, matrix);
+    }
 }
 
 // FUNCTION: 0x009C5B90
-void GASMatrixProto::TransformPoint(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 0) {
-    GASObject *object = fn.Arg(0).ToObject(fn.Env);
-    if (object && object->GetObjectType() == Object_Point) {
-      GMatrix2D matrix = self->GetMatrix(fn.Env);
-      GASValue input[GFxPoint_NumProperties];
-      static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(),
-                                                           input);
-      GPtr<GASPointObject> result = *new GASPointObject(fn.Env);
-      GASValue output[GFxPoint_NumProperties];
+void GASMatrixProto::TransformPoint(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 0)
+    {
+        GASObject *object = fn.Arg(0).ToObject(fn.Env);
+        if (object && object->GetObjectType() == Object_Point)
+        {
+            GMatrix2D matrix = self->GetMatrix(fn.Env);
+            GASValue input[GFxPoint_NumProperties];
+            static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(), input);
+            GPtr<GASPointObject> result = *new GASPointObject(fn.Env);
+            GASValue output[GFxPoint_NumProperties];
 
-      GASValue x(matrix.M_[0][0]);
-      x.Mul(fn.Env, input[GFxPoint_X]);
-      GASValue y(matrix.M_[0][1]);
-      y.Mul(fn.Env, input[GFxPoint_Y]);
-      output[GFxPoint_X] = GASValue(matrix.M_[0][2]);
-      output[GFxPoint_X].Add(fn.Env, x);
-      output[GFxPoint_X].Add(fn.Env, y);
+            GASValue x(matrix.M_[0][0]);
+            x.Mul(fn.Env, input[GFxPoint_X]);
+            GASValue y(matrix.M_[0][1]);
+            y.Mul(fn.Env, input[GFxPoint_Y]);
+            output[GFxPoint_X] = GASValue(matrix.M_[0][2]);
+            output[GFxPoint_X].Add(fn.Env, x);
+            output[GFxPoint_X].Add(fn.Env, y);
 
-      x = GASValue(matrix.M_[1][0]);
-      x.Mul(fn.Env, input[GFxPoint_X]);
-      y = GASValue(matrix.M_[1][1]);
-      y.Mul(fn.Env, input[GFxPoint_Y]);
-      output[GFxPoint_Y] = GASValue(matrix.M_[1][2]);
-      output[GFxPoint_Y].Add(fn.Env, x);
-      output[GFxPoint_Y].Add(fn.Env, y);
-      result->SetProperties(fn.Env->GetSC(), output);
-      fn.Result->SetAsObject(result.GetPtr());
+            x = GASValue(matrix.M_[1][0]);
+            x.Mul(fn.Env, input[GFxPoint_X]);
+            y = GASValue(matrix.M_[1][1]);
+            y.Mul(fn.Env, input[GFxPoint_Y]);
+            output[GFxPoint_Y] = GASValue(matrix.M_[1][2]);
+            output[GFxPoint_Y].Add(fn.Env, x);
+            output[GFxPoint_Y].Add(fn.Env, y);
+            result->SetProperties(fn.Env->GetSC(), output);
+            fn.Result->SetAsObject(result.GetPtr());
+        }
     }
-  }
 }
 
 // FUNCTION: 0x009C5E60
-void GASMatrixProto::DeltaTransformPoint(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (self && fn.NArgs > 0) {
-    GASObject *object = fn.Arg(0).ToObject(fn.Env);
-    if (object && object->GetObjectType() == Object_Point) {
-      GMatrix2D matrix = self->GetMatrix(fn.Env);
-      GASValue input[GFxPoint_NumProperties];
-      static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(),
-                                                           input);
-      GPtr<GASPointObject> result = *new GASPointObject(fn.Env);
-      GASValue output[GFxPoint_NumProperties];
+void GASMatrixProto::DeltaTransformPoint(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (self && fn.NArgs > 0)
+    {
+        GASObject *object = fn.Arg(0).ToObject(fn.Env);
+        if (object && object->GetObjectType() == Object_Point)
+        {
+            GMatrix2D matrix = self->GetMatrix(fn.Env);
+            GASValue input[GFxPoint_NumProperties];
+            static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(), input);
+            GPtr<GASPointObject> result = *new GASPointObject(fn.Env);
+            GASValue output[GFxPoint_NumProperties];
 
-      GASValue x(matrix.M_[0][0]);
-      x.Mul(fn.Env, input[GFxPoint_X]);
-      output[GFxPoint_X] = GASValue(matrix.M_[0][1]);
-      output[GFxPoint_X].Mul(fn.Env, input[GFxPoint_Y]);
-      output[GFxPoint_X].Add(fn.Env, x);
+            GASValue x(matrix.M_[0][0]);
+            x.Mul(fn.Env, input[GFxPoint_X]);
+            output[GFxPoint_X] = GASValue(matrix.M_[0][1]);
+            output[GFxPoint_X].Mul(fn.Env, input[GFxPoint_Y]);
+            output[GFxPoint_X].Add(fn.Env, x);
 
-      x = GASValue(matrix.M_[1][0]);
-      x.Mul(fn.Env, input[GFxPoint_X]);
-      output[GFxPoint_Y] = GASValue(matrix.M_[1][1]);
-      output[GFxPoint_Y].Mul(fn.Env, input[GFxPoint_Y]);
-      output[GFxPoint_Y].Add(fn.Env, x);
-      result->SetProperties(fn.Env->GetSC(), output);
-      fn.Result->SetAsObject(result.GetPtr());
+            x = GASValue(matrix.M_[1][0]);
+            x.Mul(fn.Env, input[GFxPoint_X]);
+            output[GFxPoint_Y] = GASValue(matrix.M_[1][1]);
+            output[GFxPoint_Y].Mul(fn.Env, input[GFxPoint_Y]);
+            output[GFxPoint_Y].Add(fn.Env, x);
+            result->SetProperties(fn.Env->GetSC(), output);
+            fn.Result->SetAsObject(result.GetPtr());
+        }
     }
-  }
 }
 
 // FUNCTION: 0x009C6130
-void GASMatrixProto::Clone(const GASFnCall &fn) {
-  CHECK_THIS_PTR(fn, Matrix, "Matrix");
-  GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
-  if (!self) {
-    fn.Result->SetUndefined();
-    return;
-  }
+void GASMatrixProto::Clone(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Matrix, "Matrix");
+    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    if (!self)
+    {
+        fn.Result->SetUndefined();
+        return;
+    }
 
-  GPtr<GASMatrixObject> result = *new GASMatrixObject(fn.Env);
-  result->SetMatrix(fn.Env, self->GetMatrix(fn.Env));
-  fn.Result->SetAsObject(result.GetPtr());
+    GPtr<GASMatrixObject> result = *new GASMatrixObject(fn.Env);
+    result->SetMatrix(fn.Env, self->GetMatrix(fn.Env));
+    fn.Result->SetAsObject(result.GetPtr());
 }
 
 extern const GASNameFunction DAT_00B53CE8[];
 
 // FUNCTION: 0x009C6530
-GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype,
-                               const GASFunctionRef &constructor)
-    : GASPrototype<GASMatrixObject>(psc, prototype, constructor) {
-  InitFunctionMembers(psc, DAT_00B53CE8, prototype);
+GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASMatrixObject>(psc, prototype, constructor)
+{
+    InitFunctionMembers(psc, DAT_00B53CE8, prototype);
 }

@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
-struct lgLcdBitmapHeader {
-  DWORD Format;
+struct lgLcdBitmapHeader
+{
+    DWORD Format;
 };

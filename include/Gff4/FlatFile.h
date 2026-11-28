@@ -36,70 +36,72 @@
 
 // out of line in the exe: the template array's push_back (the constructor
 // 0x00A2C3C0 and AddSortedTemplate 0x0056F010 call 0x004DEC40)
-template <>
-void std::vector<Gff4::Template>::push_back(const Gff4::Template &value);
+template <> void std::vector<Gff4::Template>::push_back(const Gff4::Template &value);
 
-namespace Gff4 {
+namespace Gff4
+{
 class FlatRef;
 struct FlatListRef;
 
-class FlatFile : public File {
-public:
-  typedef ECBase::ECHashMap<
-      unsigned int, unsigned int,
-      stdext::hash_compare<unsigned int, std::less<unsigned int> > >
-      RefMap;
+class FlatFile : public File
+{
+  public:
+    typedef ECBase::ECHashMap<unsigned int, unsigned int, stdext::hash_compare<unsigned int, std::less<unsigned int> > >
+        RefMap;
 
-  FlatFile(unsigned int platform, unsigned int fileType); // 0x00A2C3C0
-  ~FlatFile();                                            // 0x0056CE50
+    FlatFile(unsigned int platform, unsigned int fileType); // 0x00A2C3C0
+    ~FlatFile();                                            // 0x0056CE50
 
-  // the reference is built in the caller's buffer and its address returned
-  // (callers keep the returned pointer: MeshBuilderXML2::EndElement 0x00580D60)
-  FlatRef *GetRootRef(FlatRef *out); // 0x00A2A410
-  struct FieldAlignmentGreater {
-    explicit FieldAlignmentGreater(FlatFile *file) : file(file) {}
-    bool operator()(const Field &a, const Field &b) const {
-      return file->FieldAlignmentGreater(a, b);
-    }
-    FlatFile *file;
-  };
-  typedef struct FieldAlignmentGreater FieldAlignmentOrder;
-  bool FieldAlignmentGreater(const Field &a, const Field &b); // 0x00A2A630
-  FlatRef *GetRefAtOffset(FlatRef *out, unsigned int offset); // 0x00A2AEB0
-  FlatListRef *GetOffsetFirstRefAt(FlatListRef *out,
-                                   unsigned int offset); // 0x00A2AEE0
-  Template MakeAlignedStruct(Template def);              // 0x00A2BB00
-  unsigned int AppendData(unsigned int size, unsigned int alignment,
-                          const void *data, bool hasCount,
-                          int count); // 0x00A2B800
-  unsigned int AllocStruct(unsigned int templateIndex,
-                           const void *data); // 0x00A2BD90
-  unsigned int AllocStructArray(unsigned int templateIndex, int count,
-                                const void *data); // 0x00A2BE00
-  int AddDwordArray(unsigned int typeId, unsigned int count,
-                    void *data);                    // 0x00A2BE90
-  int AddCountedBlock(int count, const void *data); // 0x00A2BEF0
-  void BuildImage(unsigned int platform, unsigned char **outData,
-                  int *outSize);                                  // 0x00A2BF50
-  int Reset(const Template &root);                                // 0x00A2C240
-  unsigned int SetRootTemplate(void *tmpl);                       // 0x0056AE80
-  unsigned int AppendArray(unsigned int count, const void *data); // 0x0056B160
-  int AddBlob16(unsigned int count, void *src);                   // 0x0056B1C0
-  int AddString(void *name);                                      // 0x0056B220
-  int AddSortedTemplate(const Template *def);                     // 0x0056F010
-  int AddAlignedTemplate(const Template *def);                    // 0x0056F0D0
-  unsigned int AppendByteArray(unsigned int count,
-                               const void *src);               // 0x00580260
-  int AppendUIntArray(unsigned int count, unsigned int *data); // 0x0059D440
-  int AppendUShortArray(unsigned int count, const void *src);  // 0x0059D4A0
-  int AppendVector4Array(unsigned int count, const void *src); // 0x0059D500
-  unsigned int WriteUIntList(unsigned int count, void *data);  // 0x007BAE90
+    // the reference is built in the caller's buffer and its address returned
+    // (callers keep the returned pointer: MeshBuilderXML2::EndElement 0x00580D60)
+    FlatRef *GetRootRef(FlatRef *out); // 0x00A2A410
+    struct FieldAlignmentGreater
+    {
+        explicit FieldAlignmentGreater(FlatFile *file) : file(file)
+        {
+        }
+        bool operator()(const Field &a, const Field &b) const
+        {
+            return file->FieldAlignmentGreater(a, b);
+        }
+        FlatFile *file;
+    };
+    typedef struct FieldAlignmentGreater FieldAlignmentOrder;
+    bool FieldAlignmentGreater(const Field &a, const Field &b); // 0x00A2A630
+    FlatRef *GetRefAtOffset(FlatRef *out, unsigned int offset); // 0x00A2AEB0
+    FlatListRef *GetOffsetFirstRefAt(FlatListRef *out,
+                                     unsigned int offset); // 0x00A2AEE0
+    Template MakeAlignedStruct(Template def);              // 0x00A2BB00
+    unsigned int AppendData(unsigned int size, unsigned int alignment, const void *data, bool hasCount,
+                            int count); // 0x00A2B800
+    unsigned int AllocStruct(unsigned int templateIndex,
+                             const void *data); // 0x00A2BD90
+    unsigned int AllocStructArray(unsigned int templateIndex, int count,
+                                  const void *data); // 0x00A2BE00
+    int AddDwordArray(unsigned int typeId, unsigned int count,
+                      void *data);                    // 0x00A2BE90
+    int AddCountedBlock(int count, const void *data); // 0x00A2BEF0
+    void BuildImage(unsigned int platform, unsigned char **outData,
+                    int *outSize);                                  // 0x00A2BF50
+    int Reset(const Template &root);                                // 0x00A2C240
+    unsigned int SetRootTemplate(void *tmpl);                       // 0x0056AE80
+    unsigned int AppendArray(unsigned int count, const void *data); // 0x0056B160
+    int AddBlob16(unsigned int count, void *src);                   // 0x0056B1C0
+    int AddString(void *name);                                      // 0x0056B220
+    int AddSortedTemplate(const Template *def);                     // 0x0056F010
+    int AddAlignedTemplate(const Template *def);                    // 0x0056F0D0
+    unsigned int AppendByteArray(unsigned int count,
+                                 const void *src);               // 0x00580260
+    int AppendUIntArray(unsigned int count, unsigned int *data); // 0x0059D440
+    int AppendUShortArray(unsigned int count, const void *src);  // 0x0059D4A0
+    int AppendVector4Array(unsigned int count, const void *src); // 0x0059D500
+    unsigned int WriteUIntList(unsigned int count, void *data);  // 0x007BAE90
 
-  ECBase::ECDynArray<unsigned char> data;  // +0x2C
-  unsigned int alignment;                  // +0x3C
-  RefMap refs;                             // +0x40
-  ECBase::ECDynArray<unsigned char> image; // +0x70
-  WStringMap<unsigned int> strings;        // +0x80
+    ECBase::ECDynArray<unsigned char> data;  // +0x2C
+    unsigned int alignment;                  // +0x3C
+    RefMap refs;                             // +0x40
+    ECBase::ECDynArray<unsigned char> image; // +0x70
+    WStringMap<unsigned int> strings;        // +0x80
 };
 typedef char FlatFile_size_check[sizeof(FlatFile) == 0xAC ? 1 : -1];
 } // namespace Gff4

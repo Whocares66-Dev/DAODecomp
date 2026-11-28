@@ -5,4 +5,7 @@
 // vector parameter's slot 9.
 
 // FUNCTION: 0x00920030
-void *Graphics::MaterialArtVector4f::GetValuePointer() { return &values; }
+void *Graphics::MaterialArtVector4f::GetValuePointer()
+{
+    return &values;
+}

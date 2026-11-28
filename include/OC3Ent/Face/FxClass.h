@@ -13,29 +13,37 @@
 #include "OC3Ent/Face/FxName.h"
 #include "OC3Ent/Face/FxObject.h"
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 class FxObject;
-class FxClass {
-public:
-  static void *operator new(size_t size) { return FxAlloc(size); }
-  static void operator delete(void *p, size_t size) { FxFree(p, size); }
-  FxClass(const char *name, unsigned short version, FxClass *base,
-          unsigned int size,
-          FxObject *(*constructObject)());          // 0x00A0DC40
-  const FxName &GetName() const;                    // 0x0079AF30
-  unsigned short GetCurrentVersion() const;         // 0x00A0DB80
-  FxObject *FUN_00A0DB90() const;                   // 0x00A0DB90
-  bool IsSameType(const FxClass *other) const;      // 0x00A0DC30
-  bool FUN_00A0DBA0(const FxClass *ancestor) const; // 0x00A0DBA0
-  unsigned int GetSize() const;                     // 0x0041F050
+class FxClass
+{
+  public:
+    static void *operator new(size_t size)
+    {
+        return FxAlloc(size);
+    }
+    static void operator delete(void *p, size_t size)
+    {
+        FxFree(p, size);
+    }
+    FxClass(const char *name, unsigned short version, FxClass *base, unsigned int size,
+            FxObject *(*constructObject)());          // 0x00A0DC40
+    const FxName &GetName() const;                    // 0x0079AF30
+    unsigned short GetCurrentVersion() const;         // 0x00A0DB80
+    FxObject *FUN_00A0DB90() const;                   // 0x00A0DB90
+    bool IsSameType(const FxClass *other) const;      // 0x00A0DC30
+    bool FUN_00A0DBA0(const FxClass *ancestor) const; // 0x00A0DBA0
+    unsigned int GetSize() const;                     // 0x0041F050
 
-  FxName name;                    // +0x00
-  unsigned short version;         // +0x04
-  FxClass *base;                  // +0x08
-  unsigned int numChildren;       // +0x0C
-  unsigned int size;              // +0x10
-  FxObject *(*constructObject)(); // +0x14
+    FxName name;                    // +0x00
+    unsigned short version;         // +0x04
+    FxClass *base;                  // +0x08
+    unsigned int numChildren;       // +0x0C
+    unsigned int size;              // +0x10
+    FxObject *(*constructObject)(); // +0x14
 };
 } // namespace Face
 } // namespace OC3Ent

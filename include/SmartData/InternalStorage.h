@@ -1,13 +1,19 @@
 #pragma once
 
-namespace SmartData {
+namespace SmartData
+{
 
-template <class T> class InternalStorage {
-public:
-  InternalStorage() {}
-  explicit InternalStorage(const T &initialValue) : value(initialValue) {}
+template <class T> class InternalStorage
+{
+  public:
+    InternalStorage()
+    {
+    }
+    explicit InternalStorage(const T &initialValue) : value(initialValue)
+    {
+    }
 
-  T value;
+    T value;
 };
 
 } // namespace SmartData

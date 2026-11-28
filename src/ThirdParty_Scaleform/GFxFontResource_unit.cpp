@@ -10,98 +10,108 @@
 
 #include "gfx/GFxLoadProcess.h"
 
-GImageInfoBase *
-GFxTextureGlyph::GetImageInfo(const GFxResourceBinding *bindingArg) const {
-  GFxImageResource *imageResVar = (*bindingArg)[pImage];
-  return imageResVar ? imageResVar->GetImageInfo() : 0;
+GImageInfoBase *GFxTextureGlyph::GetImageInfo(const GFxResourceBinding *bindingArg) const
+{
+    GFxImageResource *imageResVar = (*bindingArg)[pImage];
+    return imageResVar ? imageResVar->GetImageInfo() : 0;
 }
 
-const GFxTextureGlyph &
-GFxTextureGlyphData::GetTextureGlyph(UInt glyphIndexArg) const {
-  if (glyphIndexArg >= TextureGlyphs.size()) {
-    static const GFxTextureGlyph dummyTextureGlyph;
-    return dummyTextureGlyph;
-  }
-  return TextureGlyphs[glyphIndexArg];
+const GFxTextureGlyph &GFxTextureGlyphData::GetTextureGlyph(UInt glyphIndexArg) const
+{
+    if (glyphIndexArg >= TextureGlyphs.size())
+    {
+        static const GFxTextureGlyph dummyTextureGlyph;
+        return dummyTextureGlyph;
+    }
+    return TextureGlyphs[glyphIndexArg];
 }
 
 // FUNCTION: 0x009619B0
-void GFxTextureGlyphData::AddTextureGlyph(UInt glyphIndexArg,
-                                          const GFxTextureGlyph &glyphArg) {
-  GASSERT(glyphIndexArg != (UInt)-1);
+void GFxTextureGlyphData::AddTextureGlyph(UInt glyphIndexArg, const GFxTextureGlyph &glyphArg)
+{
+    GASSERT(glyphIndexArg != (UInt)-1);
 
-  if (TextureGlyphs.size() <= glyphIndexArg) {
-    TextureGlyphs.resize(glyphIndexArg + 1);
     if (TextureGlyphs.size() <= glyphIndexArg)
-      return;
-  }
+    {
+        TextureGlyphs.resize(glyphIndexArg + 1);
+        if (TextureGlyphs.size() <= glyphIndexArg)
+            return;
+    }
 
-  GASSERT(glyphArg.HasImageResource());
-  GASSERT(TextureGlyphs[glyphIndexArg].HasImageResource() == false);
-  TextureGlyphs[glyphIndexArg] = glyphArg;
+    GASSERT(glyphArg.HasImageResource());
+    GASSERT(TextureGlyphs[glyphIndexArg].HasImageResource() == false);
+    TextureGlyphs[glyphIndexArg] = glyphArg;
 }
 
-void GFxTextureGlyphData::WipeTextureGlyphs() {
+void GFxTextureGlyphData::WipeTextureGlyphs()
+{
 
-  GFxTextureGlyph defaultTgVar;
-  for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; iVar++)
-    TextureGlyphs[iVar] = defaultTgVar;
+    GFxTextureGlyph defaultTgVar;
+    for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; iVar++)
+        TextureGlyphs[iVar] = defaultTgVar;
 }
 
-void GFxTextureGlyphData::VisitTextureGlyphs(TextureGlyphVisitor *visitorArg) {
-  GASSERT(visitorArg);
+void GFxTextureGlyphData::VisitTextureGlyphs(TextureGlyphVisitor *visitorArg)
+{
+    GASSERT(visitorArg);
 
-  for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; ++iVar)
-    visitorArg->Visit((UInt)iVar, &TextureGlyphs[iVar]);
+    for (UPInt iVar = 0, nVar = TextureGlyphs.size(); iVar < nVar; ++iVar)
+        visitorArg->Visit((UInt)iVar, &TextureGlyphs[iVar]);
 }
 
 // FUNCTION: 0x0095DD70
-Float GFxTextureGlyphData::GetTextureGlyphScale() const {
-  return GFxFontPackParams::GlyphBoundBox / PackTextureConfig.NominalSize;
+Float GFxTextureGlyphData::GetTextureGlyphScale() const
+{
+    return GFxFontPackParams::GlyphBoundBox / PackTextureConfig.NominalSize;
 }
 
-void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg,
-                                     GFxImageResource *imageResArg) {
-  GFxResourcePtr<GFxImageResource> resVar = imageResArg;
-  GlyphsTextures.set(textureIdArg, resVar);
+void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, GFxImageResource *imageResArg)
+{
+    GFxResourcePtr<GFxImageResource> resVar = imageResArg;
+    GlyphsTextures.set(textureIdArg, resVar);
 }
-void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg,
-                                     const GFxResourceHandle &rhArg) {
-  GFxResourcePtr<GFxImageResource> resVar;
-  resVar.SetFromHandle(rhArg);
-  GlyphsTextures.set(textureIdArg, resVar);
-}
-
-void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg,
-                                        GFxResourceBinding *bindingArg) {
-  GASSERT(visitorArg);
-
-  ImageResourceHash::const_iterator iterVar = GlyphsTextures.begin();
-  for (; iterVar != GlyphsTextures.end(); ++iterVar) {
-    GFxResource *resVar = (*bindingArg)[iterVar->second];
-    GASSERT(resVar->GetResourceType() == GFxResource::RT_Image);
-    visitorArg->Visit(iterVar->first, (GFxImageResource *)resVar);
-  }
+void GFxTextureGlyphData::AddTexture(GFxResourceId textureIdArg, const GFxResourceHandle &rhArg)
+{
+    GFxResourcePtr<GFxImageResource> resVar;
+    resVar.SetFromHandle(rhArg);
+    GlyphsTextures.set(textureIdArg, resVar);
 }
 
-GFxFontData::GFxFontData() : GFxFont(), Name(NULL) {}
+void GFxTextureGlyphData::VisitTextures(TexturesVisitor *visitorArg, GFxResourceBinding *bindingArg)
+{
+    GASSERT(visitorArg);
 
-GFxFontData::GFxFontData(const char *nameArg, UInt fontFlagsArg)
-    : GFxFont(fontFlagsArg), Name(NULL) {
-  Name = (char *)GALLOC(gfc_strlen(nameArg) + 1);
-  if (Name)
-    gfc_strcpy(Name, gfc_strlen(nameArg) + 1, nameArg);
-
-  SetHasLayout(1);
+    ImageResourceHash::const_iterator iterVar = GlyphsTextures.begin();
+    for (; iterVar != GlyphsTextures.end(); ++iterVar)
+    {
+        GFxResource *resVar = (*bindingArg)[iterVar->second];
+        GASSERT(resVar->GetResourceType() == GFxResource::RT_Image);
+        visitorArg->Visit(iterVar->first, (GFxImageResource *)resVar);
+    }
 }
 
-GFxFontData::~GFxFontData() {
-  Glyphs.resize(0);
+GFxFontData::GFxFontData() : GFxFont(), Name(NULL)
+{
+}
 
-  if (Name) {
-    GFREE(Name);
-    Name = NULL;
-  }
+GFxFontData::GFxFontData(const char *nameArg, UInt fontFlagsArg) : GFxFont(fontFlagsArg), Name(NULL)
+{
+    Name = (char *)GALLOC(gfc_strlen(nameArg) + 1);
+    if (Name)
+        gfc_strcpy(Name, gfc_strlen(nameArg) + 1, nameArg);
+
+    SetHasLayout(1);
+}
+
+GFxFontData::~GFxFontData()
+{
+    Glyphs.resize(0);
+
+    if (Name)
+    {
+        GFREE(Name);
+        Name = NULL;
+    }
 }
 
 // The function below uses the older SDK shape layout (GFxShapeCharacterDef /
@@ -396,145 +406,170 @@ void GFxFontData::Read(GFxLoadProcess* pArg, const GFxTagInfo& tagInfoArg)
 #endif
 
 // FUNCTION: 0x009649E0
-void GFxFontData::ReadFontInfo(GFxStream *inArg, GFxTagType tagTypeArg) {
-  if (Name) {
-    GFREE(Name);
-    Name = NULL;
-  }
+void GFxFontData::ReadFontInfo(GFxStream *inArg, GFxTagType tagTypeArg)
+{
+    if (Name)
+    {
+        GFREE(Name);
+        Name = NULL;
+    }
 
-  Name = inArg->ReadStringWithLength();
+    Name = inArg->ReadStringWithLength();
 
-  UByte flagsVar = inArg->ReadU8();
+    UByte flagsVar = inArg->ReadU8();
 
-  UByte langCodeVar = 0;
-  if (tagTypeArg == GFxTag_DefineFontInfo2) {
-    langCodeVar = inArg->ReadU8();
-    langCodeVar = langCodeVar;
-  }
-
-  bool ixelAlignedCharsVar = ((flagsVar & 0x20) != 0);
-  bool shiftJisFlagVar = ((flagsVar & 0x10) != 0);
-  bool ansiFlagVar = ((flagsVar & 0x08) != 0);
-
-  if (shiftJisFlagVar)
-    SetCodePage(FF_CodePage_ShiftJis);
-  else if (ansiFlagVar)
-    SetCodePage(FF_CodePage_Ansi);
-  else
-    SetCodePage(FF_CodePage_Unicode);
-  GUNUSED(ixelAlignedCharsVar);
-
-  SetItalic((flagsVar & 0x04) != 0);
-  SetBold((flagsVar & 0x02) != 0);
-  SetWideCodes((flagsVar & 0x01) != 0);
-
-  if (inArg->IsVerboseParse()) {
-    if (tagTypeArg == GFxTag_DefineFontInfo)
-      inArg->LogParse("reading DefineFontInfo\n");
-    else
-      inArg->LogParse("reading DefineFontInfo2\n");
-    inArg->LogParse("  Name = %s\n", Name ? Name : "(none)");
-
-    char *codePageVar = "Unicode";
-    if (GetCodePage() == FF_CodePage_ShiftJis)
-      codePageVar = "ShiftJIS";
-    else if (GetCodePage() == FF_CodePage_Ansi)
-      codePageVar = "ANSI";
-
-    inArg->LogParse("  CodePage = %s, Italic = %d, Bold = %d\n", codePageVar,
-                    IsItalic(), IsBold());
+    UByte langCodeVar = 0;
     if (tagTypeArg == GFxTag_DefineFontInfo2)
-      inArg->LogParse("  LangCode = %d\n", langCodeVar);
-  }
+    {
+        langCodeVar = inArg->ReadU8();
+        langCodeVar = langCodeVar;
+    }
 
-  ReadCodeTable(inArg);
+    bool ixelAlignedCharsVar = ((flagsVar & 0x20) != 0);
+    bool shiftJisFlagVar = ((flagsVar & 0x10) != 0);
+    bool ansiFlagVar = ((flagsVar & 0x08) != 0);
+
+    if (shiftJisFlagVar)
+        SetCodePage(FF_CodePage_ShiftJis);
+    else if (ansiFlagVar)
+        SetCodePage(FF_CodePage_Ansi);
+    else
+        SetCodePage(FF_CodePage_Unicode);
+    GUNUSED(ixelAlignedCharsVar);
+
+    SetItalic((flagsVar & 0x04) != 0);
+    SetBold((flagsVar & 0x02) != 0);
+    SetWideCodes((flagsVar & 0x01) != 0);
+
+    if (inArg->IsVerboseParse())
+    {
+        if (tagTypeArg == GFxTag_DefineFontInfo)
+            inArg->LogParse("reading DefineFontInfo\n");
+        else
+            inArg->LogParse("reading DefineFontInfo2\n");
+        inArg->LogParse("  Name = %s\n", Name ? Name : "(none)");
+
+        char *codePageVar = "Unicode";
+        if (GetCodePage() == FF_CodePage_ShiftJis)
+            codePageVar = "ShiftJIS";
+        else if (GetCodePage() == FF_CodePage_Ansi)
+            codePageVar = "ANSI";
+
+        inArg->LogParse("  CodePage = %s, Italic = %d, Bold = %d\n", codePageVar, IsItalic(), IsBold());
+        if (tagTypeArg == GFxTag_DefineFontInfo2)
+            inArg->LogParse("  LangCode = %d\n", langCodeVar);
+    }
+
+    ReadCodeTable(inArg);
 }
 
-void GFxFontData::ReadCodeTable(GFxStream *inArg) {
-  inArg->LogParse("reading code table at offset %d\n", inArg->Tell());
+void GFxFontData::ReadCodeTable(GFxStream *inArg)
+{
+    inArg->LogParse("reading code table at offset %d\n", inArg->Tell());
 
-  GASSERT(CodeTable.is_empty());
+    GASSERT(CodeTable.is_empty());
 
-  if (AreWideCodes()) {
+    if (AreWideCodes())
+    {
 
-    for (UPInt iVar = 0, nVar = Glyphs.size(); iVar < nVar; iVar++)
-      CodeTable.add(inArg->ReadU16(), (UInt)iVar);
-  } else {
+        for (UPInt iVar = 0, nVar = Glyphs.size(); iVar < nVar; iVar++)
+            CodeTable.add(inArg->ReadU16(), (UInt)iVar);
+    }
+    else
+    {
 
-    for (UPInt iVar = 0, nVar = Glyphs.size(); iVar < nVar; iVar++)
-      CodeTable.add(inArg->ReadU8(), (UInt)iVar);
-  }
+        for (UPInt iVar = 0, nVar = Glyphs.size(); iVar < nVar; iVar++)
+            CodeTable.add(inArg->ReadU8(), (UInt)iVar);
+    }
 }
 
-int GFxFontData::GetGlyphIndex(UInt16 codeArg) {
-  UInt16 glyphIndexVar;
-  if (CodeTable.get(codeArg, &glyphIndexVar)) {
-    return glyphIndexVar;
-  }
-  return -1;
+int GFxFontData::GetGlyphIndex(UInt16 codeArg)
+{
+    UInt16 glyphIndexVar;
+    if (CodeTable.get(codeArg, &glyphIndexVar))
+    {
+        return glyphIndexVar;
+    }
+    return -1;
 }
 
-GFxShapeCharacterDef *GFxFontData::GetGlyphShape(UInt indexArg, UInt) {
-  if (indexArg < Glyphs.size()) {
-    return Glyphs[indexArg].GetPtr();
-  } else {
-    return NULL;
-  }
+GFxShapeCharacterDef *GFxFontData::GetGlyphShape(UInt indexArg, UInt)
+{
+    if (indexArg < Glyphs.size())
+    {
+        return Glyphs[indexArg].GetPtr();
+    }
+    else
+    {
+        return NULL;
+    }
 }
 
 // FUNCTION: 0x0095E3D0
-Float GFxFontData::GetAdvance(UInt glyphIndexArg) const {
+Float GFxFontData::GetAdvance(UInt glyphIndexArg) const
+{
 
-  if (glyphIndexArg == (UInt)-1)
-    return GetDefaultGlyphWidth();
+    if (glyphIndexArg == (UInt)-1)
+        return GetDefaultGlyphWidth();
 
-  if (AdvanceTable.size() == 0) {
+    if (AdvanceTable.size() == 0)
+    {
 
-    static bool Logged = false;
-    if (Logged == false) {
-      Logged = true;
-      GFC_DEBUG_ERROR1(1, "Empty advance table in font %s", GetName());
+        static bool Logged = false;
+        if (Logged == false)
+        {
+            Logged = true;
+            GFC_DEBUG_ERROR1(1, "Empty advance table in font %s", GetName());
+        }
+
+        return GetDefaultGlyphWidth();
     }
 
-    return GetDefaultGlyphWidth();
-  }
+    if (glyphIndexArg < AdvanceTable.size())
+    {
+        GASSERT(glyphIndexArg != (UInt)-1);
+        return AdvanceTable[glyphIndexArg].Advance;
+    }
+    else
+    {
 
-  if (glyphIndexArg < AdvanceTable.size()) {
-    GASSERT(glyphIndexArg != (UInt)-1);
-    return AdvanceTable[glyphIndexArg].Advance;
-  } else {
-
-    GASSERT(0);
-    return 0;
-  }
+        GASSERT(0);
+        return 0;
+    }
 }
 
-Float GFxFontData::GetGlyphWidth(UInt glyphIndexArg) const {
-  if (glyphIndexArg == (UInt)-1)
-    return GetDefaultGlyphWidth();
+Float GFxFontData::GetGlyphWidth(UInt glyphIndexArg) const
+{
+    if (glyphIndexArg == (UInt)-1)
+        return GetDefaultGlyphWidth();
 
-  if (glyphIndexArg < AdvanceTable.size()) {
-    GASSERT(glyphIndexArg != (UInt)-1);
-    Float wVar = Float(AdvanceTable[glyphIndexArg].Width) / 20.f;
-    if (wVar != 0)
-      return wVar;
-  }
-  return GetAdvance(glyphIndexArg);
+    if (glyphIndexArg < AdvanceTable.size())
+    {
+        GASSERT(glyphIndexArg != (UInt)-1);
+        Float wVar = Float(AdvanceTable[glyphIndexArg].Width) / 20.f;
+        if (wVar != 0)
+            return wVar;
+    }
+    return GetAdvance(glyphIndexArg);
 }
 
-Float GFxFontData::GetGlyphHeight(UInt glyphIndexArg) const {
+Float GFxFontData::GetGlyphHeight(UInt glyphIndexArg) const
+{
 
-  if (glyphIndexArg == (UInt)-1 || AdvanceTable.size() == 0)
-    return GetDefaultGlyphHeight();
+    if (glyphIndexArg == (UInt)-1 || AdvanceTable.size() == 0)
+        return GetDefaultGlyphHeight();
 
-  if (glyphIndexArg < AdvanceTable.size()) {
-    GASSERT(glyphIndexArg != (UInt)-1);
-    return Float(AdvanceTable[glyphIndexArg].Height) / 20.f;
-  } else {
+    if (glyphIndexArg < AdvanceTable.size())
+    {
+        GASSERT(glyphIndexArg != (UInt)-1);
+        return Float(AdvanceTable[glyphIndexArg].Height) / 20.f;
+    }
+    else
+    {
 
-    GASSERT(AdvanceTable.size() == 0);
-    return 0;
-  }
+        GASSERT(AdvanceTable.size() == 0);
+        return 0;
+    }
 }
 
 // The function below uses the older SDK shape layout (GFxShapeCharacterDef /
@@ -598,20 +633,23 @@ GRectF& GFxFontData::GetGlyphBounds(UInt glyphIndexArg, GRectF* rectArg) const
 }
 #endif
 
-Float GFxFontData::GetKerningAdjustment(UInt lastCodeArg, UInt codeArg) const {
-  Float adjustmentVar;
-  KerningPair kVar;
-  kVar.Char0 = (UInt16)lastCodeArg;
-  kVar.Char1 = (UInt16)codeArg;
-  if (KerningPairs.get(kVar, &adjustmentVar)) {
-    return adjustmentVar;
-  }
-  return 0;
+Float GFxFontData::GetKerningAdjustment(UInt lastCodeArg, UInt codeArg) const
+{
+    Float adjustmentVar;
+    KerningPair kVar;
+    kVar.Char0 = (UInt16)lastCodeArg;
+    kVar.Char1 = (UInt16)codeArg;
+    if (KerningPairs.get(kVar, &adjustmentVar))
+    {
+        return adjustmentVar;
+    }
+    return 0;
 }
 
 static GFxFontResourceCreator static_inst;
-GFxResourceData GFxFontData::CreateFontResourceData() {
-  return GFxResourceData(&static_inst, this);
+GFxResourceData GFxFontData::CreateFontResourceData()
+{
+    return GFxResourceData(&static_inst, this);
 }
 
 // The constructors emit the class's vftable here, with its inline GetKey and
@@ -619,27 +657,26 @@ GFxResourceData GFxFontData::CreateFontResourceData() {
 // FUNCTION: 0x0095EA00 GFxFontResource::GetKey
 // FUNCTION: 0x00960310 GFxFontResource::`scalar deleting destructor'
 // FUNCTION: 0x00960270
-GFxFontResource::GFxFontResource(GFxFont *fontArg,
-                                 GFxResourceBinding *bindingArg)
-    : pBinding(bindingArg) {
-  pFont = fontArg;
-  pTGData = fontArg ? fontArg->GetTextureGlyphData() : 0;
-  HandlerArrayFlag = 0;
-  pHandler = 0;
-  LowerCaseTop = 0;
-  UpperCaseTop = 0;
+GFxFontResource::GFxFontResource(GFxFont *fontArg, GFxResourceBinding *bindingArg) : pBinding(bindingArg)
+{
+    pFont = fontArg;
+    pTGData = fontArg ? fontArg->GetTextureGlyphData() : 0;
+    HandlerArrayFlag = 0;
+    pHandler = 0;
+    LowerCaseTop = 0;
+    UpperCaseTop = 0;
 }
 
 // FUNCTION: 0x00960330
-GFxFontResource::GFxFontResource(GFxFont *fontArg, const GFxResourceKey &keyArg)
-    : pBinding(0) {
-  pFont = fontArg;
-  pTGData = fontArg ? fontArg->GetTextureGlyphData() : 0;
-  HandlerArrayFlag = 0;
-  pHandler = 0;
-  FontKey = keyArg;
-  LowerCaseTop = 0;
-  UpperCaseTop = 0;
+GFxFontResource::GFxFontResource(GFxFont *fontArg, const GFxResourceKey &keyArg) : pBinding(0)
+{
+    pFont = fontArg;
+    pTGData = fontArg ? fontArg->GetTextureGlyphData() : 0;
+    HandlerArrayFlag = 0;
+    pHandler = 0;
+    FontKey = keyArg;
+    LowerCaseTop = 0;
+    UpperCaseTop = 0;
 }
 
 // The function below uses the older SDK shape layout (GFxShapeCharacterDef /
@@ -665,224 +702,252 @@ UInt16 GFxFontResource::calcTopBound(UInt16 codeArg)
 }
 #endif
 
-void GFxFontResource::calcLowerUpperTop(GFxLog *logArg) {
-  SInt16 lowerCaseTopVar = 0;
-  SInt16 upperCaseTopVar = 0;
-  if (pFont && LowerCaseTop == 0 && UpperCaseTop == 0) {
-    const UByte upperCaseCandidatesVar[] = "HEFTUVWXZ";
-    const UByte lowerCaseCandidatesVar[] = "zxvwy";
+void GFxFontResource::calcLowerUpperTop(GFxLog *logArg)
+{
+    SInt16 lowerCaseTopVar = 0;
+    SInt16 upperCaseTopVar = 0;
+    if (pFont && LowerCaseTop == 0 && UpperCaseTop == 0)
+    {
+        const UByte upperCaseCandidatesVar[] = "HEFTUVWXZ";
+        const UByte lowerCaseCandidatesVar[] = "zxvwy";
 
-    const UByte *pVar;
-    for (pVar = upperCaseCandidatesVar; *pVar; ++pVar) {
-      upperCaseTopVar = calcTopBound(*pVar);
-      if (upperCaseTopVar)
-        break;
-    }
+        const UByte *pVar;
+        for (pVar = upperCaseCandidatesVar; *pVar; ++pVar)
+        {
+            upperCaseTopVar = calcTopBound(*pVar);
+            if (upperCaseTopVar)
+                break;
+        }
 
-    if (upperCaseTopVar) {
-      for (pVar = lowerCaseCandidatesVar; *pVar; ++pVar) {
-        lowerCaseTopVar = calcTopBound(*pVar);
-        if (lowerCaseTopVar)
-          break;
-      }
+        if (upperCaseTopVar)
+        {
+            for (pVar = lowerCaseCandidatesVar; *pVar; ++pVar)
+            {
+                lowerCaseTopVar = calcTopBound(*pVar);
+                if (lowerCaseTopVar)
+                    break;
+            }
+        }
     }
-  }
-  if (lowerCaseTopVar && upperCaseTopVar) {
-    LowerCaseTop = lowerCaseTopVar;
-    UpperCaseTop = upperCaseTopVar;
-  } else {
-    if (logArg)
-      logArg->LogWarning(
-          "Warning: Font '%s%s%s': No hinting chars "
-          "(any of 'HEFTUVWXZ' and 'zxvwy'). Auto-Hinting is disabled\n",
-          GetName(), IsBold() ? " Bold" : "", IsItalic() ? " Italic" : "");
-    LowerCaseTop = -1;
-    UpperCaseTop = -1;
-  }
+    if (lowerCaseTopVar && upperCaseTopVar)
+    {
+        LowerCaseTop = lowerCaseTopVar;
+        UpperCaseTop = upperCaseTopVar;
+    }
+    else
+    {
+        if (logArg)
+            logArg->LogWarning("Warning: Font '%s%s%s': No hinting chars "
+                               "(any of 'HEFTUVWXZ' and 'zxvwy'). Auto-Hinting is disabled\n",
+                               GetName(), IsBold() ? " Bold" : "", IsItalic() ? " Italic" : "");
+        LowerCaseTop = -1;
+        UpperCaseTop = -1;
+    }
 }
 
 // FUNCTION: 0x0095E960
-GFxFontResource::~GFxFontResource() {
-  if (HandlerArrayFlag) {
-    for (UInt iVar = 0; iVar < pHandlerArray->size(); iVar++)
-      (*pHandlerArray)[iVar]->OnDispose(this);
-  } else if (pHandler) {
-    pHandler->OnDispose(this);
-  }
+GFxFontResource::~GFxFontResource()
+{
+    if (HandlerArrayFlag)
+    {
+        for (UInt iVar = 0; iVar < pHandlerArray->size(); iVar++)
+            (*pHandlerArray)[iVar]->OnDispose(this);
+    }
+    else if (pHandler)
+    {
+        pHandler->OnDispose(this);
+    }
 }
 
-void GFxFontResource::AddDisposeHandler(DisposeHandler *handlerArg) {
-  if (pHandler) {
-    if (!HandlerArrayFlag) {
-      DisposeHandler *oldHandlerVar = handlerArg;
-      if ((pHandlerArray = new GTL::garray<DisposeHandler *>) != 0) {
-        pHandlerArray->push_back(oldHandlerVar);
-        HandlerArrayFlag = 1;
-      } else
+void GFxFontResource::AddDisposeHandler(DisposeHandler *handlerArg)
+{
+    if (pHandler)
+    {
+        if (!HandlerArrayFlag)
+        {
+            DisposeHandler *oldHandlerVar = handlerArg;
+            if ((pHandlerArray = new GTL::garray<DisposeHandler *>) != 0)
+            {
+                pHandlerArray->push_back(oldHandlerVar);
+                HandlerArrayFlag = 1;
+            }
+            else
+                return;
+        }
+        pHandlerArray->push_back(handlerArg);
         return;
     }
-    pHandlerArray->push_back(handlerArg);
-    return;
-  }
 
-  pHandler = handlerArg;
+    pHandler = handlerArg;
 }
 
 // FUNCTION: 0x00964BB0
-void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg) {
-  if (HandlerArrayFlag) {
-    for (UInt iVar = 0; iVar < pHandlerArray->size(); iVar++) {
-      if ((*pHandlerArray)[iVar] == handlerArg) {
+void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg)
+{
+    if (HandlerArrayFlag)
+    {
+        for (UInt iVar = 0; iVar < pHandlerArray->size(); iVar++)
+        {
+            if ((*pHandlerArray)[iVar] == handlerArg)
+            {
 
-        pHandlerArray->remove(iVar);
-        if (pHandlerArray->size() == 1) {
-          DisposeHandler *oldHandlerVar = (*pHandlerArray)[0];
-          delete pHandlerArray;
-          pHandler = oldHandlerVar;
-          HandlerArrayFlag = 0;
-          return;
+                pHandlerArray->remove(iVar);
+                if (pHandlerArray->size() == 1)
+                {
+                    DisposeHandler *oldHandlerVar = (*pHandlerArray)[0];
+                    delete pHandlerArray;
+                    pHandler = oldHandlerVar;
+                    HandlerArrayFlag = 0;
+                    return;
+                }
+            }
         }
-      }
     }
-  } else if (pHandler == handlerArg) {
-    pHandler = 0;
-  }
+    else if (pHandler == handlerArg)
+    {
+        pHandler = 0;
+    }
 }
 
-class GFxSystemFontResourceKey
-    : public GRefCountBase<GFxSystemFontResourceKey> {
+class GFxSystemFontResourceKey : public GRefCountBase<GFxSystemFontResourceKey>
+{
 
-  GPtr<GFxFontProvider> pFontProvider;
-  GFxString FontName;
-  UInt CreateFontFlags;
+    GPtr<GFxFontProvider> pFontProvider;
+    GFxString FontName;
+    UInt CreateFontFlags;
 
-public:
-  GFxSystemFontResourceKey(const char *nameArg, UInt fontFlagsArg,
-                           GFxFontProvider *fontProviderArg) {
-    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-    FontName = GFxString(nameArg).ToLower();
-    CreateFontFlags = fontFlagsArg & GFxFont::FF_Style_Mask;
-    pFontProvider = fontProviderArg;
-  }
+  public:
+    GFxSystemFontResourceKey(const char *nameArg, UInt fontFlagsArg, GFxFontProvider *fontProviderArg)
+    {
+        SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+        FontName = GFxString(nameArg).ToLower();
+        CreateFontFlags = fontFlagsArg & GFxFont::FF_Style_Mask;
+        pFontProvider = fontProviderArg;
+    }
 
-  // FUNCTION: 0x0095EAF0
-  bool operator==(GFxSystemFontResourceKey &otherArg) const {
-    return (FontName == otherArg.FontName &&
-            pFontProvider == otherArg.pFontProvider &&
-            CreateFontFlags == otherArg.CreateFontFlags);
-  }
+    // FUNCTION: 0x0095EAF0
+    bool operator==(GFxSystemFontResourceKey &otherArg) const
+    {
+        return (FontName == otherArg.FontName && pFontProvider == otherArg.pFontProvider &&
+                CreateFontFlags == otherArg.CreateFontFlags);
+    }
 
-  size_t GetHashCode() const {
-    size_t hashCodeVar = GFxString::BernsteinHashFunctionCIS(
-        FontName.ToCStr(), FontName.GetSize());
-    return CreateFontFlags ^ hashCodeVar ^ ((size_t)pFontProvider.GetPtr()) ^
-           (((size_t)pFontProvider.GetPtr()) >> 7);
-  }
+    size_t GetHashCode() const
+    {
+        size_t hashCodeVar = GFxString::BernsteinHashFunctionCIS(FontName.ToCStr(), FontName.GetSize());
+        return CreateFontFlags ^ hashCodeVar ^ ((size_t)pFontProvider.GetPtr()) ^
+               (((size_t)pFontProvider.GetPtr()) >> 7);
+    }
 };
 
-class GFxSystemFontResourceKeyInterface : public GFxResourceKey::KeyInterface {
-public:
-  typedef GFxResourceKey::KeyHandle KeyHandle;
+class GFxSystemFontResourceKeyInterface : public GFxResourceKey::KeyInterface
+{
+  public:
+    typedef GFxResourceKey::KeyHandle KeyHandle;
 
-  virtual void AddRef(KeyHandle hdataArg) {
-    ((GFxSystemFontResourceKey *)hdataArg)->AddRef();
-  }
-  virtual void Release(KeyHandle hdataArg) {
-    ((GFxSystemFontResourceKey *)hdataArg)->Release();
-  }
+    virtual void AddRef(KeyHandle hdataArg)
+    {
+        ((GFxSystemFontResourceKey *)hdataArg)->AddRef();
+    }
+    virtual void Release(KeyHandle hdataArg)
+    {
+        ((GFxSystemFontResourceKey *)hdataArg)->Release();
+    }
 
-  virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdataArg) const {
-    GUNUSED(hdataArg);
-    return GFxResourceKey::Key_None;
-  }
-  virtual size_t GetHashCode(KeyHandle hdataArg) const {
-    return ((GFxSystemFontResourceKey *)hdataArg)->GetHashCode();
-  }
+    virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdataArg) const
+    {
+        GUNUSED(hdataArg);
+        return GFxResourceKey::Key_None;
+    }
+    virtual size_t GetHashCode(KeyHandle hdataArg) const
+    {
+        return ((GFxSystemFontResourceKey *)hdataArg)->GetHashCode();
+    }
 
-  virtual bool KeyEquals(KeyHandle hdata, const GFxResourceKey &other);
+    virtual bool KeyEquals(KeyHandle hdata, const GFxResourceKey &other);
 };
 
-static GFxSystemFontResourceKeyInterface
-    GFxSystemFontResourceKeyInterface_Instance;
+static GFxSystemFontResourceKeyInterface GFxSystemFontResourceKeyInterface_Instance;
 
-bool GFxSystemFontResourceKeyInterface::KeyEquals(
-    KeyHandle hdataArg, const GFxResourceKey &otherArg) {
-  if (this != otherArg.GetKeyInterface())
-    return 0;
+bool GFxSystemFontResourceKeyInterface::KeyEquals(KeyHandle hdataArg, const GFxResourceKey &otherArg)
+{
+    if (this != otherArg.GetKeyInterface())
+        return 0;
 
-  GFxSystemFontResourceKey *thisDataVar = (GFxSystemFontResourceKey *)hdataArg;
-  GFxSystemFontResourceKey *otherDataVar =
-      (GFxSystemFontResourceKey *)otherArg.GetKeyData();
-  GASSERT(thisDataVar && otherDataVar);
-  return (*thisDataVar == *otherDataVar);
+    GFxSystemFontResourceKey *thisDataVar = (GFxSystemFontResourceKey *)hdataArg;
+    GFxSystemFontResourceKey *otherDataVar = (GFxSystemFontResourceKey *)otherArg.GetKeyData();
+    GASSERT(thisDataVar && otherDataVar);
+    return (*thisDataVar == *otherDataVar);
 }
 
 // FUNCTION: 0x0095EBD0
-GFxResourceKey
-GFxFontResource::CreateFontResourceKey(const char *nameArg, UInt fontFlagsArg,
-                                       GFxFontProvider *fontProviderArg) {
-  GPtr<GFxSystemFontResourceKey> dataVar =
-      *new GFxSystemFontResourceKey(nameArg, fontFlagsArg, fontProviderArg);
+GFxResourceKey GFxFontResource::CreateFontResourceKey(const char *nameArg, UInt fontFlagsArg,
+                                                      GFxFontProvider *fontProviderArg)
+{
+    GPtr<GFxSystemFontResourceKey> dataVar = *new GFxSystemFontResourceKey(nameArg, fontFlagsArg, fontProviderArg);
 
-  return GFxResourceKey(&GFxSystemFontResourceKeyInterface_Instance,
-                        (GFxResourceKey::KeyHandle)dataVar.GetPtr());
+    return GFxResourceKey(&GFxSystemFontResourceKeyInterface_Instance, (GFxResourceKey::KeyHandle)dataVar.GetPtr());
 }
 
 // FUNCTION: 0x00960450
-GFxFontResource *
-GFxFontResource::CreateFontResource(const char *nameArg, UInt fontFlagsArg,
-                                    GFxFontProvider *providerArg,
-                                    GFxResourceWeakLib *libArg) {
-  GASSERT(nameArg && providerArg && libArg);
+GFxFontResource *GFxFontResource::CreateFontResource(const char *nameArg, UInt fontFlagsArg,
+                                                     GFxFontProvider *providerArg, GFxResourceWeakLib *libArg)
+{
+    GASSERT(nameArg && providerArg && libArg);
 
-  GFxResourceKey fontKeyVar =
-      CreateFontResourceKey(nameArg, fontFlagsArg, providerArg);
-  GFxResourceLib::BindHandle bhVar;
-  GFxFontResource *fontResVar = 0;
+    GFxResourceKey fontKeyVar = CreateFontResourceKey(nameArg, fontFlagsArg, providerArg);
+    GFxResourceLib::BindHandle bhVar;
+    GFxFontResource *fontResVar = 0;
 
-  if (libArg->BindResourceKey(&bhVar, fontKeyVar) ==
-      GFxResourceLib::RS_NeedsResolve) {
+    if (libArg->BindResourceKey(&bhVar, fontKeyVar) == GFxResourceLib::RS_NeedsResolve)
+    {
 
-    GPtr<GFxFont> externalFontVar =
-        *providerArg->CreateFont(nameArg, fontFlagsArg);
-    if (externalFontVar)
-      fontResVar = new GFxFontResource(externalFontVar, fontKeyVar);
+        GPtr<GFxFont> externalFontVar = *providerArg->CreateFont(nameArg, fontFlagsArg);
+        if (externalFontVar)
+            fontResVar = new GFxFontResource(externalFontVar, fontKeyVar);
 
-    if (fontResVar) {
-      bhVar.ResolveResource(fontResVar);
-    } else {
-      bhVar.CancelResolve("");
+        if (fontResVar)
+        {
+            bhVar.ResolveResource(fontResVar);
+        }
+        else
+        {
+            bhVar.CancelResolve("");
+        }
     }
-  } else {
+    else
+    {
 
-    fontResVar = (GFxFontResource *)bhVar.WaitForResolve();
-    GASSERT(fontResVar->GetResourceType() == RT_Font);
-  }
+        fontResVar = (GFxFontResource *)bhVar.WaitForResolve();
+        GASSERT(fontResVar->GetResourceType() == RT_Font);
+    }
 
-  return fontResVar;
+    return fontResVar;
 }
 
-bool GFxFont::IsCJK(UInt16 codeArg) {
-  static const UInt16 ranges[] = {0x1100, 0x11FF,
+bool GFxFont::IsCJK(UInt16 codeArg)
+{
+    static const UInt16 ranges[] = {0x1100, 0x11FF,
 
-                                  0x2E80, 0x2FDF,
+                                    0x2E80, 0x2FDF,
 
-                                  0x2FF0, 0x4DB5,
+                                    0x2FF0, 0x4DB5,
 
-                                  0x4DC0, 0x9FBB,
+                                    0x4DC0, 0x9FBB,
 
-                                  0xAC00, 0xD7A3,
+                                    0xAC00, 0xD7A3,
 
-                                  0xF900, 0xFAFF,
+                                    0xF900, 0xFAFF,
 
-                                  0xFF62, 0xFFDC,
+                                    0xFF62, 0xFFDC,
 
-                                  0,      0};
-  for (UInt iVar = 0; ranges[iVar]; iVar += 2) {
-    if (codeArg >= ranges[iVar] && codeArg <= ranges[iVar + 1])
-      return true;
-  }
-  return false;
+                                    0,      0};
+    for (UInt iVar = 0; ranges[iVar]; iVar += 2)
+    {
+        if (codeArg >= ranges[iVar] && codeArg <= ranges[iVar + 1])
+            return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0095E9F0 GFxFontResource::GetResourceTypeCode

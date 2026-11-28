@@ -9,107 +9,76 @@
 #include "Multithreading/SynchSafePointer.h"
 #include <stddef.h>
 
-namespace Gff4 {
+namespace Gff4
+{
 class StructReader;
 }
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ObjectBlueprint;
 class ObjectNodeBlueprint;
 class ObjectNodeClothBlueprint;
 class ObjectNodeEmitterBlueprint;
 class ObjectNodeLightProbeBlueprint;
 
-class ModelHierarchyReader {
-public:
-  ModelHierarchyReader(unsigned int arg); // 0x00590C80
-  ~ModelHierarchyReader();                // 0x00576060
-  ObjectBlueprint *
-  ReadObjectBlueprint(Gff4::StructReader *structReader); // 0x00595E90
-  bool ReadGff4(const void *image, unsigned int size);   // 0x00596830
-  bool LoadModelHierarchy(void *id);                     // 0x005968B0
-  bool ReadExport(Gff4::StructReader *structReader,
-                  void *nodeBlueprint); // 0x0058F690
-  bool ReadLightProbeEnvMapNode(
-      Gff4::StructReader *structReader,
-      ObjectNodeLightProbeBlueprint *blueprint); // 0x0058E5D0
-  bool
-  ReadClothAttachment(Gff4::StructReader *structReader,
-                      ObjectNodeClothBlueprint *clothBlueprint); // 0x0058F3E0
-  bool ReadClothAttachmentList(
-      Gff4::StructReader *structReader,
-      ObjectNodeClothBlueprint *clothBlueprint); // 0x00590B90
-  bool ReadEmitterAttachments(Gff4::StructReader *structReader,
-                              ObjectNodeEmitterBlueprint *node); // 0x0058E8F0
-  bool ReadNodeAgeMaps(Gff4::StructReader *structReader,
-                       ObjectNodeEmitterBlueprint *node,
-                       void *ageMapVector); // 0x0058EB90
-  bool ReadEmitterSplatParams(
-      Gff4::StructReader *structReader,
-      ObjectNodeEmitterBlueprint *emitterBlueprint); // 0x005902D0
-  bool
-  ReadSpawnVolume(Gff4::StructReader *structReader,
-                  ObjectNodeEmitterBlueprint *emitterBlueprint); // 0x00590740
-  bool ReadNodeTranslation(Gff4::StructReader *structReader,
-                           ObjectNodeBlueprint *node); // 0x0058CB40
-  bool ReadNodeRotation(Gff4::StructReader *structReader,
-                        ObjectNodeBlueprint *node); // 0x0058CF60
-  ObjectNodeBlueprint *
-  ReadWeapontrailBlueprint(Gff4::StructReader *structReader); // 0x0058FAC0
-  ObjectNodeBlueprint *
-  ReadSnaptoPointBlueprint(Gff4::StructReader *structReader); // 0x0058FF50
-  ObjectNodeBlueprint *
-  ReadUsePointBlueprint(Gff4::StructReader *structReader); // 0x00590CF0
-  ObjectNodeBlueprint *
-  ReadEmitterGroupBlueprint(Gff4::StructReader *structReader); // 0x00591070
-  ObjectNodeBlueprint *
-  ReadCrustBlueprint(Gff4::StructReader *structReader); // 0x00591460
-  ObjectNodeBlueprint *
-  ReadClothBlueprint(Gff4::StructReader *structReader); // 0x005918A0
-  ObjectNodeBlueprint *
-  ReadTerrainBlueprint(Gff4::StructReader *structReader); // 0x005927B0
-  ObjectNodeBlueprint *
-  ReadEmitterBlueprint(Gff4::StructReader *structReader); // 0x00592C60
-  ObjectNodeBlueprint *
-  ReadLightProbeBlueprint(Gff4::StructReader *structReader); // 0x00593F20
-  ObjectNodeBlueprint *
-  ReadAmbientLightBlueprint(Gff4::StructReader *structReader); // 0x005942F0
-  ObjectNodeBlueprint *
-  ReadPointLightBlueprint(Gff4::StructReader *structReader); // 0x005946F0
-  ObjectNodeBlueprint *
-  ReadMeshBlueprint(Gff4::StructReader *structReader); // 0x00594D40
-  ObjectNodeBlueprint *
-  ReadBoneBlueprint(Gff4::StructReader *structReader); // 0x00595610
-  ObjectNodeBlueprint *
-  ReadEmitterTargetBlueprint(Gff4::StructReader *structReader); // 0x00595A90
-  Multithreading::SynchSafePointer<ObjectBlueprint>
-  GetBlueprint(); // 0x0057A510: the pointer at +0x24
-  bool FinishBlueprint(
-      Multithreading::SynchSafePointer<ObjectBlueprint> *handle); // 0x00596540
-  bool FinishOwnBlueprint();                                      // 0x00596820
-  bool VisitChildNode(ObjectNodeBlueprint *node);                 // 0x0058C1C0
-  bool VisitChildNodeAndFinish(void *node);                       // 0x0058C1A0
-  bool
-  VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode); // 0x0058C940
-  bool VisitMeshNode(void *meshNode);                            // 0x0058C850
-  bool VisitNodeChildren(ObjectNodeBlueprint *volatile node);    // 0x0058CBD0
+class ModelHierarchyReader
+{
+  public:
+    ModelHierarchyReader(unsigned int arg);                                 // 0x00590C80
+    ~ModelHierarchyReader();                                                // 0x00576060
+    ObjectBlueprint *ReadObjectBlueprint(Gff4::StructReader *structReader); // 0x00595E90
+    bool ReadGff4(const void *image, unsigned int size);                    // 0x00596830
+    bool LoadModelHierarchy(void *id);                                      // 0x005968B0
+    bool ReadExport(Gff4::StructReader *structReader,
+                    void *nodeBlueprint); // 0x0058F690
+    bool ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
+                                  ObjectNodeLightProbeBlueprint *blueprint); // 0x0058E5D0
+    bool ReadClothAttachment(Gff4::StructReader *structReader,
+                             ObjectNodeClothBlueprint *clothBlueprint); // 0x0058F3E0
+    bool ReadClothAttachmentList(Gff4::StructReader *structReader,
+                                 ObjectNodeClothBlueprint *clothBlueprint); // 0x00590B90
+    bool ReadEmitterAttachments(Gff4::StructReader *structReader,
+                                ObjectNodeEmitterBlueprint *node); // 0x0058E8F0
+    bool ReadNodeAgeMaps(Gff4::StructReader *structReader, ObjectNodeEmitterBlueprint *node,
+                         void *ageMapVector); // 0x0058EB90
+    bool ReadEmitterSplatParams(Gff4::StructReader *structReader,
+                                ObjectNodeEmitterBlueprint *emitterBlueprint); // 0x005902D0
+    bool ReadSpawnVolume(Gff4::StructReader *structReader,
+                         ObjectNodeEmitterBlueprint *emitterBlueprint); // 0x00590740
+    bool ReadNodeTranslation(Gff4::StructReader *structReader,
+                             ObjectNodeBlueprint *node); // 0x0058CB40
+    bool ReadNodeRotation(Gff4::StructReader *structReader,
+                          ObjectNodeBlueprint *node);                                  // 0x0058CF60
+    ObjectNodeBlueprint *ReadWeapontrailBlueprint(Gff4::StructReader *structReader);   // 0x0058FAC0
+    ObjectNodeBlueprint *ReadSnaptoPointBlueprint(Gff4::StructReader *structReader);   // 0x0058FF50
+    ObjectNodeBlueprint *ReadUsePointBlueprint(Gff4::StructReader *structReader);      // 0x00590CF0
+    ObjectNodeBlueprint *ReadEmitterGroupBlueprint(Gff4::StructReader *structReader);  // 0x00591070
+    ObjectNodeBlueprint *ReadCrustBlueprint(Gff4::StructReader *structReader);         // 0x00591460
+    ObjectNodeBlueprint *ReadClothBlueprint(Gff4::StructReader *structReader);         // 0x005918A0
+    ObjectNodeBlueprint *ReadTerrainBlueprint(Gff4::StructReader *structReader);       // 0x005927B0
+    ObjectNodeBlueprint *ReadEmitterBlueprint(Gff4::StructReader *structReader);       // 0x00592C60
+    ObjectNodeBlueprint *ReadLightProbeBlueprint(Gff4::StructReader *structReader);    // 0x00593F20
+    ObjectNodeBlueprint *ReadAmbientLightBlueprint(Gff4::StructReader *structReader);  // 0x005942F0
+    ObjectNodeBlueprint *ReadPointLightBlueprint(Gff4::StructReader *structReader);    // 0x005946F0
+    ObjectNodeBlueprint *ReadMeshBlueprint(Gff4::StructReader *structReader);          // 0x00594D40
+    ObjectNodeBlueprint *ReadBoneBlueprint(Gff4::StructReader *structReader);          // 0x00595610
+    ObjectNodeBlueprint *ReadEmitterTargetBlueprint(Gff4::StructReader *structReader); // 0x00595A90
+    Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();                // 0x0057A510: the pointer at +0x24
+    bool FinishBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle); // 0x00596540
+    bool FinishOwnBlueprint();                                                       // 0x00596820
+    bool VisitChildNode(ObjectNodeBlueprint *node);                                  // 0x0058C1C0
+    bool VisitChildNodeAndFinish(void *node);                                        // 0x0058C1A0
+    bool VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode);              // 0x0058C940
+    bool VisitMeshNode(void *meshNode);                                              // 0x0058C850
+    bool VisitNodeChildren(ObjectNodeBlueprint *volatile node);                      // 0x0058CBD0
 
-  ECBase::ECDynArray<ECBase::ECString> names; // +0x0 (0x10 bytes)
-  ECBase::ECDynArray<unsigned int> fieldIds;  // +0x10 (0x10 bytes)
-  int unk20; // +0x20: the constructor's argument
-  Multithreading::SynchSafePointer<ObjectBlueprint>
-      blueprint; // +0x24 (8 bytes)
+    ECBase::ECDynArray<ECBase::ECString> names;                  // +0x0 (0x10 bytes)
+    ECBase::ECDynArray<unsigned int> fieldIds;                   // +0x10 (0x10 bytes)
+    int unk20;                                                   // +0x20: the constructor's argument
+    Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x24 (8 bytes)
 };
 } // namespace GraphicsStructures
-typedef char ModelHierarchyReader_size
-    [sizeof(GraphicsStructures::ModelHierarchyReader) == 0x2C ? 1 : -1];
-typedef char ModelHierarchyReader_o10
-    [offsetof(GraphicsStructures::ModelHierarchyReader, fieldIds) == 0x10 ? 1
-                                                                          : -1];
-typedef char ModelHierarchyReader_o20
-    [offsetof(GraphicsStructures::ModelHierarchyReader, unk20) == 0x20 ? 1
-                                                                       : -1];
-typedef char
-    ModelHierarchyReader_o24[offsetof(GraphicsStructures::ModelHierarchyReader,
-                                      blueprint) == 0x24
-                                 ? 1
-                                 : -1];
+typedef char ModelHierarchyReader_size[sizeof(GraphicsStructures::ModelHierarchyReader) == 0x2C ? 1 : -1];
+typedef char ModelHierarchyReader_o10[offsetof(GraphicsStructures::ModelHierarchyReader, fieldIds) == 0x10 ? 1 : -1];
+typedef char ModelHierarchyReader_o20[offsetof(GraphicsStructures::ModelHierarchyReader, unk20) == 0x20 ? 1 : -1];
+typedef char ModelHierarchyReader_o24[offsetof(GraphicsStructures::ModelHierarchyReader, blueprint) == 0x24 ? 1 : -1];

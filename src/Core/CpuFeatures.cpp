@@ -9,54 +9,67 @@
 #include "CpuFeatures.h"
 
 // FUNCTION: 0x004D2480
-bool CpuFeatures::DetectSSE() {
-  __asm {
+bool CpuFeatures::DetectSSE()
+{
+    __asm {
         mov eax, 1
         cpuid
         test edx, 0x2000000
         jnz has
-  }
-  return false;
+    }
+    return false;
 has:
-  __try {
-    __asm xorps xmm0, xmm0
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
-    if (GetExceptionCode() == 0xc000001d)
-      return false;
-  }
-  return true;
+    __try
+    {
+        __asm xorps xmm0, xmm0
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        if (GetExceptionCode() == 0xc000001d)
+            return false;
+    }
+    return true;
 }
 
 // FUNCTION: 0x004D2530
-bool CpuFeatures::DetectSSE2() {
-  __asm {
+bool CpuFeatures::DetectSSE2()
+{
+    __asm {
         mov eax, 1
         cpuid
         test edx, 0x4000000
         jnz has
-  }
-  return false;
+    }
+    return false;
 has:
-  __try {
-    __asm xorpd xmm0, xmm0
-  } __except (EXCEPTION_EXECUTE_HANDLER) {
-    if (GetExceptionCode() == 0xc000001d)
-      return false;
-  }
-  return true;
+    __try
+    {
+        __asm xorpd xmm0, xmm0
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        if (GetExceptionCode() == 0xc000001d)
+            return false;
+    }
+    return true;
 }
 
 // FUNCTION: 0x004D25E0
-void CpuFeatures::Detect() {
-  hasSSE = DetectSSE();
-  hasSSE2 = DetectSSE2();
+void CpuFeatures::Detect()
+{
+    hasSSE = DetectSSE();
+    hasSSE2 = DetectSSE2();
 }
 
 // FUNCTION: 0x004D2600
-CpuFeatures::CpuFeatures() throw() { Detect(); }
+CpuFeatures::CpuFeatures() throw()
+{
+    Detect();
+}
 
 // FUNCTION: 0x004D2610
-void *CpuFeatures::Get() {
-  static CpuFeatures s_instance;
-  return &s_instance;
+void *CpuFeatures::Get()
+{
+    static CpuFeatures s_instance;
+    return &s_instance;
 }

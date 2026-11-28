@@ -3,40 +3,42 @@
 #include <xmmintrin.h>
 #include "Math/CollisionObject.h"
 
-namespace Math {
+namespace Math
+{
 
 // The address library calls slot 4 CollisionObject::IntersectSegment. The base
 // table holds __purecall, and the AABB table supplies the segment test.
-class AABB : public CollisionObject {
-public:
-  virtual bool vf0C(void *a, void *b, void *c);
-  virtual bool IntersectSegment(void *from, void *to, void *hit, void *params,
-                                void *p5);
+class AABB : public CollisionObject
+{
+  public:
+    virtual bool vf0C(void *a, void *b, void *c);
+    virtual bool IntersectSegment(void *from, void *to, void *hit, void *params, void *p5);
 
-  Vector4f min;
-  Vector4f max;
-  Vector4f center;
+    Vector4f min;
+    Vector4f max;
+    Vector4f center;
 
-  AABB();
-  AABB(void *points, unsigned int count) throw();
-  void *operator=(void *source);
-  void UpdateCenter();
-  float DistanceSquared(const Vector4f *p);
-  void Merge(float *min3, float *max3);
-  void GetCenter(void *out);
-  static float s_infinity;
-  void SetFromPoints(void *points, unsigned int stride, unsigned int count);
+    AABB();
+    AABB(void *points, unsigned int count) throw();
+    void *operator=(void *source);
+    void UpdateCenter();
+    float DistanceSquared(const Vector4f *p);
+    void Merge(float *min3, float *max3);
+    void GetCenter(void *out);
+    static float s_infinity;
+    void SetFromPoints(void *points, unsigned int stride, unsigned int count);
 };
 } // namespace Math
 
-inline Math::AABB::AABB() {
-  min.x = 0.0f;
-  min.y = 0.0f;
-  min.z = 0.0f;
-  max.x = 0.0f;
-  max.y = 0.0f;
-  max.z = 0.0f;
-  center.x = 0.0f;
-  center.y = 0.0f;
-  center.z = 0.0f;
+inline Math::AABB::AABB()
+{
+    min.x = 0.0f;
+    min.y = 0.0f;
+    min.z = 0.0f;
+    max.x = 0.0f;
+    max.y = 0.0f;
+    max.z = 0.0f;
+    center.x = 0.0f;
+    center.y = 0.0f;
+    center.z = 0.0f;
 }

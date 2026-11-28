@@ -12,40 +12,45 @@
 #include "gfx/GMatrix2D.h"
 struct Data;
 void __fastcall FUN_009CEB60(Data *p);
-struct FUN_009CF450 {
-  unsigned char unk0;
-  unsigned char pad1[7];
-  int unk8;
-  int unkC;
-  GMatrix2D matrix;
-  FUN_009CF450 *Init(unsigned char *);
+struct FUN_009CF450
+{
+    unsigned char unk0;
+    unsigned char pad1[7];
+    int unk8;
+    int unkC;
+    GMatrix2D matrix;
+    FUN_009CF450 *Init(unsigned char *);
 };
-struct FUN_009CFA20 {
-  int unk0;
-  short unk4;
-  int unk8;
-  FUN_009CF450 *unkC;
-  volatile short unk10;
-  short pad12;
-  float unk14;
-  FUN_009CFA20 *Assign(FUN_009CFA20 *o);
+struct FUN_009CFA20
+{
+    int unk0;
+    short unk4;
+    int unk8;
+    FUN_009CF450 *unkC;
+    volatile short unk10;
+    short pad12;
+    float unk14;
+    FUN_009CFA20 *Assign(FUN_009CFA20 *o);
 };
 // Copies the fields from another record, recreating the owned sub-record.
 // FUNCTION: 0x009CFA20
-FUN_009CFA20 *FUN_009CFA20::Assign(FUN_009CFA20 *o) {
-  unk4 = o->unk4;
-  unk8 = o->unk8;
-  unk10 = o->unk10;
-  FUN_009CF450 *old = unkC;
-  unk14 = o->unk14;
-  if (old) {
-    FUN_009CEB60((Data *)old);
-    GMemory::Free(old);
-    unkC = 0;
-  }
-  if (o->unkC) {
-    void *mem = GMemory::Alloc(0x28);
-    unkC = mem ? ((FUN_009CF450 *)mem)->Init((unsigned char *)o->unkC) : 0;
-  }
-  return this;
+FUN_009CFA20 *FUN_009CFA20::Assign(FUN_009CFA20 *o)
+{
+    unk4 = o->unk4;
+    unk8 = o->unk8;
+    unk10 = o->unk10;
+    FUN_009CF450 *old = unkC;
+    unk14 = o->unk14;
+    if (old)
+    {
+        FUN_009CEB60((Data *)old);
+        GMemory::Free(old);
+        unkC = 0;
+    }
+    if (o->unkC)
+    {
+        void *mem = GMemory::Alloc(0x28);
+        unkC = mem ? ((FUN_009CF450 *)mem)->Init((unsigned char *)o->unkC) : 0;
+    }
+    return this;
 }

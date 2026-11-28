@@ -18,21 +18,23 @@
 // Core::MapFindValue<int,EC::RoomBounds>).
 #include "EC/RoomBounds.h"
 #include <map>
-namespace EC {
+namespace EC
+{
 
-inline RoomBounds::RoomBounds()
-    : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f),
-      name(L"") {}
+inline RoomBounds::RoomBounds() : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f), name(L"")
+{
+}
 
-class RoomBoundsMap : public std::map<int, RoomBounds> {
-public:
-  RoomBoundsMap(RoomBounds value);
-  ~RoomBoundsMap();
-  bool insert(const int &key, const RoomBounds &value); // 0x005D1100
-  // find(key)'s value, or the default (ret 4); the library's
-  // Core::MapFindValue<int,EC::RoomBounds>
-  RoomBounds &MapFindValue(const int &key); // 0x005D0B10
-  int key;                 // +0x0C, not written by the constructor
-  RoomBounds defaultValue; // +0x10
+class RoomBoundsMap : public std::map<int, RoomBounds>
+{
+  public:
+    RoomBoundsMap(RoomBounds value);
+    ~RoomBoundsMap();
+    bool insert(const int &key, const RoomBounds &value); // 0x005D1100
+    // find(key)'s value, or the default (ret 4); the library's
+    // Core::MapFindValue<int,EC::RoomBounds>
+    RoomBounds &MapFindValue(const int &key); // 0x005D0B10
+    int key;                                  // +0x0C, not written by the constructor
+    RoomBounds defaultValue;                  // +0x10
 };
 } // namespace EC

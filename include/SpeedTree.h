@@ -1,20 +1,24 @@
 #pragma once
 
 #include "ECBase/ECDynArray.h"
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class SpeedTreeInstance;
 }
 
 class Quaternion;
-namespace ECBase {
+namespace ECBase
+{
 class ECString;
 }
-namespace Math {
+namespace Math
+{
 class VectorUA4f;
 }
 
 // Engine-side SpeedTree operations shared by the forest, library, and renderer.
-namespace SpeedTree {
+namespace SpeedTree
+{
 void __cdecl PackVec3ToHalf4(void *destination, void *source,
                              int count);                   // 0x0052BE60
 void __stdcall EnsureSptExtension(ECBase::ECString &path); // 0x0052BFA0
@@ -24,12 +28,10 @@ void SetLightDirection(const float *direction);         // 0x0052D6D0
 void __cdecl SetShaderMatrices(void *matrixA, void *matrixB,
                                void *matrixC); // 0x0052D780
 Quaternion *QuaternionFromAngles(Quaternion *out, float x, float y,
-                                 float z); // 0x0052E6D0
-void __cdecl GetShaderMatrices(
-    ECBase::ECDynArray<Math::VectorUA4f> *destination); // 0x0052EA80
-void __cdecl
-GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance,
-                      void **outData, unsigned int *outSize); // 0x0052ED30
+                                 float z);                                         // 0x0052E6D0
+void __cdecl GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *destination); // 0x0052EA80
+void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                   unsigned int *outSize); // 0x0052ED30
 
 extern Math::VectorUA4f s_lightProbeIrradiance[12];
 extern Math::VectorUA4f LightDirection;

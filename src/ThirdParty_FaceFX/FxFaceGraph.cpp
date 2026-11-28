@@ -3,40 +3,45 @@
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include <new>
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 
-template <>
-__forceinline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length) {
-  if (length == 0)
-    data = 0;
-  else
-    data = static_cast<FxFaceGraphNodeGroup *>(FxAlloc(length * sizeof(*data)));
-  capacity = length;
-  count = 0;
+template <> __forceinline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxFaceGraphNodeGroup *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
 }
 
 template <> FxArray<FxFaceGraphNodeHashEntry>::FxArray();
 
 void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last);
 
-template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray() {
-  FxFree(data, capacity * sizeof(FxFaceGraphNode *));
-  data = 0;
-  count = 0;
-  capacity = 0;
+template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(FxFaceGraphNode *));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
-__forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(
-    const FxFaceGraphNodeGroup &other)
-    : nodeType(other.nodeType), nodes(other.nodes) {}
+__forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup &other)
+    : nodeType(other.nodeType), nodes(other.nodes)
+{
+}
 
-template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray() {
-  DestroyNodeGroups(data, data + count);
-  FxFree(data, capacity * sizeof(*data));
-  data = 0;
-  count = 0;
-  capacity = 0;
+template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
+{
+    DestroyNodeGroups(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 extern FxClass *DAT_00C4BDA0;
@@ -47,214 +52,243 @@ extern FxClass *DAT_00C4BDC4;
 FxClass *CreateFxFaceGraphClass();
 
 // FUNCTION: 0x00A15690
-int FxFaceGraph::FUN_00A15690(FxClass *key) {
-  if (key) {
-    for (unsigned int i = 0; i < entries.count; ++i)
-      if (entries.data[i].nodeType == key)
-        return i;
-  }
-  return -1;
+int FxFaceGraph::FUN_00A15690(FxClass *key)
+{
+    if (key)
+    {
+        for (unsigned int i = 0; i < entries.count; ++i)
+            if (entries.data[i].nodeType == key)
+                return i;
+    }
+    return -1;
 }
 
 // FUNCTION: 0x00A15730
-void FxFaceGraphNodeGroup::Clear() {
-  FxFree(nodes.data, nodes.capacity * sizeof(FxFaceGraphNode *));
-  nodes.data = 0;
-  nodes.count = 0;
-  nodes.capacity = 0;
+void FxFaceGraphNodeGroup::Clear()
+{
+    FxFree(nodes.data, nodes.capacity * sizeof(FxFaceGraphNode *));
+    nodes.data = 0;
+    nodes.count = 0;
+    nodes.capacity = 0;
 }
 
-template <>
-void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value) {
-  FxPushBackPointer(*this, value);
+template <> void FxArray<FxFaceGraphNode *>::PushBack(FxFaceGraphNode *const &value)
+{
+    FxPushBackPointer(*this, value);
 }
 
 // FUNCTION: 0x00A15760
-bool FxFaceGraphNodeGroup::AddNode(FxFaceGraphNode *node) {
-  FxFaceGraphNode *saved = node;
-  bool added = false;
-  const FxClass *expected = nodeType;
-  const FxClass *actual = saved->vf00();
-  if (actual && actual->IsSameType(expected)) {
-    FxArray<FxFaceGraphNode *> *group = &nodes;
-    unsigned size = group->count;
-    unsigned index = 0;
-    if (size > 0) {
-      FxFaceGraphNode **current = group->data;
-      do {
-        if (saved == *current)
-          goto found;
-        ++index;
-        ++current;
-      } while (index < size);
+bool FxFaceGraphNodeGroup::AddNode(FxFaceGraphNode *node)
+{
+    FxFaceGraphNode *saved = node;
+    bool added = false;
+    const FxClass *expected = nodeType;
+    const FxClass *actual = saved->vf00();
+    if (actual && actual->IsSameType(expected))
+    {
+        FxArray<FxFaceGraphNode *> *group = &nodes;
+        unsigned size = group->count;
+        unsigned index = 0;
+        if (size > 0)
+        {
+            FxFaceGraphNode **current = group->data;
+            do
+            {
+                if (saved == *current)
+                    goto found;
+                ++index;
+                ++current;
+            } while (index < size);
+        }
+        goto append;
+    found:
+        if (index == ~0u)
+        {
+        append:
+            group->PushBack(node);
+            added = true;
+        }
     }
-    goto append;
-  found:
-    if (index == ~0u) {
-    append:
-      group->PushBack(node);
-      added = true;
-    }
-  }
-  return added;
+    return added;
 }
 
 // FUNCTION: 0x00A15800
-void FUN_00A15800(FxFaceGraphNodeGroup *destination,
-                  const FxFaceGraphNodeGroup *source) {
-  new (destination) FxFaceGraphNodeGroup(*source);
+void FUN_00A15800(FxFaceGraphNodeGroup *destination, const FxFaceGraphNodeGroup *source)
+{
+    new (destination) FxFaceGraphNodeGroup(*source);
 }
 
 // FUNCTION: 0x00A15960
-void DestroyNodeGroups(FxFaceGraphNodeGroup *first,
-                       FxFaceGraphNodeGroup *last) {
-  for (; first != last; ++first) {
-    if (first)
-      first->~FxFaceGraphNodeGroup();
-  }
+void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last)
+{
+    for (; first != last; ++first)
+    {
+        if (first)
+            first->~FxFaceGraphNodeGroup();
+    }
 }
 
 // FUNCTION: 0x00A15BF0
-template <>
-void FxArray<FxFaceGraphNodeGroup>::PushBack(const FxFaceGraphNodeGroup &item) {
-  if (count >= capacity) {
-    unsigned length = capacity == 0 ? 1 : capacity * 2;
-    FxArray replacement(length);
-    FxFaceGraphNodeGroup *data = replacement.data;
-    while (replacement.count < count) {
-      const FxFaceGraphNodeGroup &source = this->data[replacement.count];
-      FxFaceGraphNodeGroup *destination = data + replacement.count;
-      new (destination) FxFaceGraphNodeGroup(source);
-      ++replacement.count;
+template <> void FxArray<FxFaceGraphNodeGroup>::PushBack(const FxFaceGraphNodeGroup &item)
+{
+    if (count >= capacity)
+    {
+        unsigned length = capacity == 0 ? 1 : capacity * 2;
+        FxArray replacement(length);
+        FxFaceGraphNodeGroup *data = replacement.data;
+        while (replacement.count < count)
+        {
+            const FxFaceGraphNodeGroup &source = this->data[replacement.count];
+            FxFaceGraphNodeGroup *destination = data + replacement.count;
+            new (destination) FxFaceGraphNodeGroup(source);
+            ++replacement.count;
+        }
+        FUN_00A15800(data + replacement.count, &item);
+        ++replacement.count;
+        FxSwap(this->data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
     }
-    FUN_00A15800(data + replacement.count, &item);
-    ++replacement.count;
-    FxSwap(this->data, replacement.data);
-    FxSwap(capacity, replacement.capacity);
-    FxSwap(count, replacement.count);
-  } else {
-    FUN_00A15800(data + count, &item);
-    ++count;
-  }
+    else
+    {
+        FUN_00A15800(data + count, &item);
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A15EE0
-template <> void FxArray<FxFaceGraphNodeGroup>::Clear() {
-  DestroyNodeGroups(data, data + count);
-  FxFree(data, capacity * sizeof(*data));
-  data = 0;
-  count = 0;
-  capacity = 0;
+template <> void FxArray<FxFaceGraphNodeGroup>::Clear()
+{
+    DestroyNodeGroups(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 // FUNCTION: 0x00A16150
-FxFaceGraph::FxFaceGraph() {
-  hash = 0;
-  try {
-  } catch (...) {
-    throw;
-  }
+FxFaceGraph::FxFaceGraph()
+{
+    hash = 0;
+    try
+    {
+    }
+    catch (...)
+    {
+        throw;
+    }
 }
 
 // FUNCTION: 0x00A161B0
-void FxFaceGraph::FUN_00A161B0(bool clear) {
-  if (clear) {
-    FxFaceGraphNodeGroup *old =
-        *(FxFaceGraphNodeGroup *volatile *)&entries.data;
-    *(FxFaceGraphNodeGroup *volatile *)&entries.data = 0;
-    unsigned oldCapacity = *(volatile unsigned *)&entries.capacity;
-    *(volatile unsigned *)&entries.capacity = 0;
-    unsigned oldCount = *(volatile unsigned *)&entries.count;
-    *(volatile unsigned *)&entries.count = 0;
-    DestroyNodeGroups(old, old + oldCount);
-    FxFree(old, oldCapacity * 16);
-  }
-  unsigned n = nodes.count;
-  for (unsigned i = 0; i < n; ++i) {
-    FxFaceGraphNode *node = nodes.data[i];
-    RegisterNodeType(node);
-    const FxClass *type = node->vf00();
-    if (type) {
-      unsigned size = entries.count;
-      for (unsigned j = 0; j < size; ++j) {
-        if (entries.data[j].nodeType == type) {
-          if (j != (unsigned)-1)
-            entries.data[j].AddNode(node);
-          break;
-        }
-      }
+void FxFaceGraph::FUN_00A161B0(bool clear)
+{
+    if (clear)
+    {
+        FxFaceGraphNodeGroup *old = *(FxFaceGraphNodeGroup *volatile *)&entries.data;
+        *(FxFaceGraphNodeGroup *volatile *)&entries.data = 0;
+        unsigned oldCapacity = *(volatile unsigned *)&entries.capacity;
+        *(volatile unsigned *)&entries.capacity = 0;
+        unsigned oldCount = *(volatile unsigned *)&entries.count;
+        *(volatile unsigned *)&entries.count = 0;
+        DestroyNodeGroups(old, old + oldCount);
+        FxFree(old, oldCapacity * 16);
     }
-  }
+    unsigned n = nodes.count;
+    for (unsigned i = 0; i < n; ++i)
+    {
+        FxFaceGraphNode *node = nodes.data[i];
+        RegisterNodeType(node);
+        const FxClass *type = node->vf00();
+        if (type)
+        {
+            unsigned size = entries.count;
+            for (unsigned j = 0; j < size; ++j)
+            {
+                if (entries.data[j].nodeType == type)
+                {
+                    if (j != (unsigned)-1)
+                        entries.data[j].AddNode(node);
+                    break;
+                }
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x00A16270
-FxFaceGraphNodeHash::FxFaceGraphNodeHash()
-    : count(0), removed(0), collisions(0), hits(0) {}
+FxFaceGraphNodeHash::FxFaceGraphNodeHash() : count(0), removed(0), collisions(0), hits(0)
+{
+}
 
 // FUNCTION: 0x00A162A0
-FxObject *FUN_00A162A0() { return new FxFaceGraph; }
+FxObject *FUN_00A162A0()
+{
+    return new FxFaceGraph;
+}
 
 // FUNCTION: 0x00A16310
-FxClass *CreateFxFaceGraphClass() {
-  return new FxClass("FxFaceGraph", 1,
-                     DAT_00C4BDA0 ? DAT_00C4BDA0
-                                  : (DAT_00C4BDA0 = CreateFxObjectClass()),
-                     sizeof(FxFaceGraph), FUN_00A162A0);
+FxClass *CreateFxFaceGraphClass()
+{
+    return new FxClass("FxFaceGraph", 1, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = CreateFxObjectClass()),
+                       sizeof(FxFaceGraph), FUN_00A162A0);
 }
 
 // FUNCTION: 0x00A163A0
-void FxFaceGraph::FUN_00A163A0() {
-  unsigned int count = nodes.count;
-  for (unsigned int i = 0; i < count; ++i) {
-    FxFaceGraphNode *node = nodes.data[i];
-    unsigned int size = node->vf00()->GetSize();
-    node->~FxFaceGraphNode();
-    FxFree(node, size);
-  }
-  FxFaceGraphNode **data =
-      static_cast<FxFaceGraphNode **volatile &>(nodes.data);
-  static_cast<FxFaceGraphNode **volatile &>(nodes.data) = 0;
-  unsigned int capacity = static_cast<volatile unsigned int &>(nodes.capacity);
-  static_cast<volatile unsigned int &>(nodes.capacity) = 0;
-  static_cast<volatile unsigned int &>(nodes.count) = 0;
-  FxFree(data, capacity * sizeof(*data));
-  if (hash)
-    hash->Clear();
-  FxFaceGraphNodeGroup *groups =
-      static_cast<FxFaceGraphNodeGroup *volatile &>(entries.data);
-  static_cast<FxFaceGraphNodeGroup *volatile &>(entries.data) = 0;
-  unsigned int groupCapacity =
-      static_cast<volatile unsigned int &>(entries.capacity);
-  static_cast<volatile unsigned int &>(entries.capacity) = 0;
-  unsigned int groupCount = static_cast<volatile unsigned int &>(entries.count);
-  static_cast<volatile unsigned int &>(entries.count) = 0;
-  DestroyNodeGroups(groups, groups + groupCount);
-  FxFree(groups, groupCapacity * sizeof(*groups));
+void FxFaceGraph::FUN_00A163A0()
+{
+    unsigned int count = nodes.count;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        FxFaceGraphNode *node = nodes.data[i];
+        unsigned int size = node->vf00()->GetSize();
+        node->~FxFaceGraphNode();
+        FxFree(node, size);
+    }
+    FxFaceGraphNode **data = static_cast<FxFaceGraphNode **volatile &>(nodes.data);
+    static_cast<FxFaceGraphNode **volatile &>(nodes.data) = 0;
+    unsigned int capacity = static_cast<volatile unsigned int &>(nodes.capacity);
+    static_cast<volatile unsigned int &>(nodes.capacity) = 0;
+    static_cast<volatile unsigned int &>(nodes.count) = 0;
+    FxFree(data, capacity * sizeof(*data));
+    if (hash)
+        hash->Clear();
+    FxFaceGraphNodeGroup *groups = static_cast<FxFaceGraphNodeGroup *volatile &>(entries.data);
+    static_cast<FxFaceGraphNodeGroup *volatile &>(entries.data) = 0;
+    unsigned int groupCapacity = static_cast<volatile unsigned int &>(entries.capacity);
+    static_cast<volatile unsigned int &>(entries.capacity) = 0;
+    unsigned int groupCount = static_cast<volatile unsigned int &>(entries.count);
+    static_cast<volatile unsigned int &>(entries.count) = 0;
+    DestroyNodeGroups(groups, groups + groupCount);
+    FxFree(groups, groupCapacity * sizeof(*groups));
 }
 
 // FUNCTION: 0x00A166D0
-FxClass *FxFaceGraph::vf00() {
-  FxClass *type = DAT_00C4BDC4;
-  if (!type)
-    DAT_00C4BDC4 = type = CreateFxFaceGraphClass();
-  return type;
+FxClass *FxFaceGraph::vf00()
+{
+    FxClass *type = DAT_00C4BDC4;
+    if (!type)
+        DAT_00C4BDC4 = type = CreateFxFaceGraphClass();
+    return type;
 }
 
 // FUNCTION: 0x00A166F0
-void FxFaceGraph::vf04() {
-  FxClass *type = DAT_00C4BDC4;
-  if (!type)
-    DAT_00C4BDC4 = type = CreateFxFaceGraphClass();
-  type->GetCurrentVersion();
+void FxFaceGraph::vf04()
+{
+    FxClass *type = DAT_00C4BDC4;
+    if (!type)
+        DAT_00C4BDC4 = type = CreateFxFaceGraphClass();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A16710
-FxFaceGraph::~FxFaceGraph() {
-  FUN_00A163A0();
-  if (hash) {
-    delete hash;
-    hash = 0;
-  }
+FxFaceGraph::~FxFaceGraph()
+{
+    FUN_00A163A0();
+    if (hash)
+    {
+        delete hash;
+        hash = 0;
+    }
 }
 
 // FUNCTION: 0x00A167E0 OC3Ent::Face::FxFaceGraph::`scalar deleting destructor'

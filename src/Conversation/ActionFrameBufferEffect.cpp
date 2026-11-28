@@ -14,127 +14,139 @@ typedef FrameAction::ParameterValue ParameterValue;
 template <> void std::vector<Key>::_Tidy() throw();
 template <> void std::vector<ParameterValue>::_Tidy() throw();
 
-static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i,
-                                int off) {
-  _ReadWriteBarrier();
-  if (i < keys.InlineSize()) {
+static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
     _ReadWriteBarrier();
-    return (Key *)((char *)keys.RawFirst() + off);
-  }
-  return &FrameAction::s_emptyKey;
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (Key *)((char *)keys.RawFirst() + off);
+    }
+    return &FrameAction::s_emptyKey;
 }
-static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i,
-                                    int off) {
-  _ReadWriteBarrier();
-  if (i < keys.InlineSize()) {
+static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
     _ReadWriteBarrier();
-    Key *found = (Key *)((char *)keys.RawFirst() + off);
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        Key *found = (Key *)((char *)keys.RawFirst() + off);
+        _ReadWriteBarrier();
+        return found;
+    }
     _ReadWriteBarrier();
-    return found;
-  }
-  _ReadWriteBarrier();
-  return &FrameAction::s_emptyKey;
+    return &FrameAction::s_emptyKey;
 }
-static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys,
-                                        unsigned i, int off) {
-  if (i < keys.InlineSize()) {
+static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (Key *)((char *)keys.RawFirst() + off);
+    }
+    return &FrameAction::s_emptyKey;
+}
+static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+{
     _ReadWriteBarrier();
-    return (Key *)((char *)keys.RawFirst() + off);
-  }
-  return &FrameAction::s_emptyKey;
-}
-static __forceinline ParameterValue *
-ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off) {
-  _ReadWriteBarrier();
-  if (parameters.RawFirst() == 0 ||
-      j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
-    return &FrameAction::s_emptyParameter;
-  _ReadWriteBarrier();
-  return (ParameterValue *)((char *)parameters.RawFirst() + off);
-}
-static __forceinline ParameterValue *
-ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j,
-              int off) {
-  _ReadWriteBarrier();
-  if (j < parameters.InlineSize()) {
+    if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
+        return &FrameAction::s_emptyParameter;
     _ReadWriteBarrier();
     return (ParameterValue *)((char *)parameters.RawFirst() + off);
-  }
-  return &FrameAction::s_emptyParameter;
+}
+static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+{
+    _ReadWriteBarrier();
+    if (j < parameters.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (ParameterValue *)((char *)parameters.RawFirst() + off);
+    }
+    return &FrameAction::s_emptyParameter;
 }
 
 // From
 // src/Conversation/0x007D4500_EC_Cutscene_Actor_ActionFrameBufferEffect_Update.cpp
 // FUNCTION: 0x007D4500
-void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt,
-                                                          float tLocal) {
-  if (effect == 0)
-    return;
-  if (addedToScreenList == 0) {
-    g_screenFrameBufferEffects.Add(effect, 1);
-    addedToScreenList = 1;
-  }
-  Actor *ac = actor;
-  effect->SetEnabled(ac->master != 0 || ac->player->cameraActor == actor);
-
-  unsigned i = 0;
-  int off = 0;
-  for (; i < keys.InlineSize(); i++, off += 12) {
-    Key *valueKey = DefaultAt(keys, i, off);
-    float value = valueKey->def;
-    if (KeyAtUncached(keys, i, off)->curve != -1) {
-      value = EvalCurve(KeyAt(keys, i, off)->curve, tLocal);
+void EC::Cutscene::Actor::ActionFrameBufferEffect::Update(float dt, float tLocal)
+{
+    if (effect == 0)
+        return;
+    if (addedToScreenList == 0)
+    {
+        g_screenFrameBufferEffects.Add(effect, 1);
+        addedToScreenList = 1;
     }
-    KeyAt(keys, i, off)->res->SetValue(value);
-  }
+    Actor *ac = actor;
+    effect->SetEnabled(ac->master != 0 || ac->player->cameraActor == actor);
 
-  unsigned j = 0;
-  int off2 = 0;
-  for (; j < parameters.InlineSize(); j++, off2 += 24) {
-    ParameterValue p = *ParamAt(parameters, j, off2);
-    for (int k = 0; k < 4; k++) {
-      int c = p.curve[k];
-      if (c != -1)
-        p.v[c] = EvalCurve(c, tLocal);
+    unsigned i = 0;
+    int off = 0;
+    for (; i < keys.InlineSize(); i++, off += 12)
+    {
+        Key *valueKey = DefaultAt(keys, i, off);
+        float value = valueKey->def;
+        if (KeyAtUncached(keys, i, off)->curve != -1)
+        {
+            value = EvalCurve(KeyAt(keys, i, off)->curve, tLocal);
+        }
+        KeyAt(keys, i, off)->res->SetValue(value);
     }
-    Math::VectorUA4f tmp(p.v);
-    reinterpret_cast<Math::VectorUA4f *>(
-        ParamAtTarget(parameters, j, off2)->target->vecRaw)
-        ->Math::VectorUA4f::VectorUA4f((const void *)&tmp);
-  }
 
-  if (timeResource != 0) {
-    switch (timeResource->kind) {
-    case 3:
-      ((Renderer::FBFloat32Resource *)timeResource)->SetValue(tLocal);
-      break;
-    case 5:
-      ((Renderer::FBFloat32Resource *)timeResource)->rangeMin = tLocal;
-      break;
+    unsigned j = 0;
+    int off2 = 0;
+    for (; j < parameters.InlineSize(); j++, off2 += 24)
+    {
+        ParameterValue p = *ParamAt(parameters, j, off2);
+        for (int k = 0; k < 4; k++)
+        {
+            int c = p.curve[k];
+            if (c != -1)
+                p.v[c] = EvalCurve(c, tLocal);
+        }
+        Math::VectorUA4f tmp(p.v);
+        reinterpret_cast<Math::VectorUA4f *>(ParamAtTarget(parameters, j, off2)->target->vecRaw)
+            ->Math::VectorUA4f::VectorUA4f((const void *)&tmp);
     }
-  }
-  float duration = stop - start;
-  if (tLocal >= duration) {
-    Renderer::FrameBufferEffect *e = effect;
-    g_screenFrameBufferEffects.effects.RemoveValue(e);
-    addedToScreenList = 0;
-  }
+
+    if (timeResource != 0)
+    {
+        switch (timeResource->kind)
+        {
+        case 3:
+            ((Renderer::FBFloat32Resource *)timeResource)->SetValue(tLocal);
+            break;
+        case 5:
+            ((Renderer::FBFloat32Resource *)timeResource)->rangeMin = tLocal;
+            break;
+        }
+    }
+    float duration = stop - start;
+    if (tLocal >= duration)
+    {
+        Renderer::FrameBufferEffect *e = effect;
+        g_screenFrameBufferEffects.effects.RemoveValue(e);
+        addedToScreenList = 0;
+    }
 }
 
 // From
 // src/Conversation/0x007D4800_EC_Cutscene_Actor_ActionFrameBufferEffect_Reset.cpp
 // FUNCTION: 0x007D4800
-void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset() {
-  Renderer::FrameBufferEffect *entry = effect;
-  g_screenFrameBufferEffects.effects.RemoveValue(entry);
-  addedToScreenList = 0;
+void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
+{
+    Renderer::FrameBufferEffect *entry = effect;
+    g_screenFrameBufferEffects.effects.RemoveValue(entry);
+    addedToScreenList = 0;
 }
 
 // FUNCTION: 0x007D96D0
-EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect() {
-  Renderer::FrameBufferEffect *e = effect;
-  g_screenFrameBufferEffects.effects.RemoveValue(e);
-  if (effect) {
-    delete effect;
-  }
+EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
+{
+    Renderer::FrameBufferEffect *e = effect;
+    g_screenFrameBufferEffects.effects.RemoveValue(e);
+    if (effect)
+    {
+        delete effect;
+    }
 }

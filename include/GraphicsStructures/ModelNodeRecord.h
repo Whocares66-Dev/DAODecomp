@@ -9,19 +9,19 @@
 #include "Math/VectorUA4f.h"
 #include <stddef.h>
 
-namespace GraphicsStructures {
-class ModelNodeRecord {
-public:
-  ModelNodeRecord(const ModelNodeRecord &other); // 0x0058C230, ret 4
+namespace GraphicsStructures
+{
+class ModelNodeRecord
+{
+  public:
+    ModelNodeRecord(const ModelNodeRecord &other); // 0x0058C230, ret 4
 
-  int unk0;              // +0x00
-  int unk4;              // +0x04
-  ECBase::ECString name; // +0x08
-  int unk24;             // +0x24
-  Math::VectorUA4f vec;  // +0x28
+    int unk0;              // +0x00
+    int unk4;              // +0x04
+    ECBase::ECString name; // +0x08
+    int unk24;             // +0x24
+    Math::VectorUA4f vec;  // +0x28
 };
-typedef char GraphicsStructures_ModelNodeRecord_off_vec
-    [offsetof(ModelNodeRecord, vec) == 0x28 ? 1 : -1];
-typedef char GraphicsStructures_ModelNodeRecord_size
-    [sizeof(ModelNodeRecord) == 0x38 ? 1 : -1];
+typedef char GraphicsStructures_ModelNodeRecord_off_vec[offsetof(ModelNodeRecord, vec) == 0x28 ? 1 : -1];
+typedef char GraphicsStructures_ModelNodeRecord_size[sizeof(ModelNodeRecord) == 0x38 ? 1 : -1];
 } // namespace GraphicsStructures

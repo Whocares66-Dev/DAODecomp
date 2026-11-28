@@ -6,15 +6,19 @@
 #include "Messages/Observer.h"
 #include "SmartData/TokenStringObserver.h"
 
-namespace SmartData {
-class TokenStringReplacer : public TokenStringObserver {
-public:
-  TokenStringReplacer(void *path, float period);
-  virtual ~TokenStringReplacer();
-  virtual void UpdateValue();
-  virtual void OnTokenChanged(void *value) {}
-  void RefreshText();
-  void RefreshEmbeddedText(std::vector<TokenPath> *paths);
-  ECBase::ECString text44;
+namespace SmartData
+{
+class TokenStringReplacer : public TokenStringObserver
+{
+  public:
+    TokenStringReplacer(void *path, float period);
+    virtual ~TokenStringReplacer();
+    virtual void UpdateValue();
+    virtual void OnTokenChanged(void *value)
+    {
+    }
+    void RefreshText();
+    void RefreshEmbeddedText(std::vector<TokenPath> *paths);
+    ECBase::ECString text44;
 };
 } // namespace SmartData

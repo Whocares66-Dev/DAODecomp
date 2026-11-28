@@ -13,56 +13,46 @@
 #include "Quaternion.h"
 #include "Pathfinding/Pathfinder.h"
 struct Location;
-namespace Pathfinding {
-class World {
-public:
-  World();
-  ~World();
-  static World *s_instance;
-  static World *CreateInstance();
-  static void DestroyInstance();
-  bool AddAreaGrid(unsigned int areaId, unsigned int arg2,
-                   AreaGridBounds bounds, unsigned int arg7);
-  bool RemoveAreaGrid(int a0);
-  bool CanWalkStraight(void *location, void *goal, int flagA, int flagB);
-  bool CanWalkStraightInArea(int areaId, void *from, void *to, int flagA,
-                             int flagB);
-  int StepPath(void *start, void *goal, unsigned int params, Path **pathPtr,
-               float timeLimit);
-  float GetClearance(int *areaId);
-  bool GetCellData(void *location, void *soundOut, void *lightSubsetOut);
-  // The call in CCCreature::OnPositionChanged 0x006B5EF0 is a noalias call (the
-  // other callers are not): this typed form of the same function
-  __declspec(noalias) bool GetCellData(::Location *location,
-                                       unsigned char *soundOut,
-                                       int *lightSubsetOut);
-  int GetStampRecordSize(int areaId, float radius);
-  float GetCellSize(int areaId);
-  void StampCreature(bool lift, void *position, float radius,
-                     unsigned char ghost, unsigned char soft, void *record);
-  void StampPatch(int a1, unsigned int areaId, void *position, void *facing,
-                  Grid *extra, int mode);
-  void StampPlaceablePatch(int a1, int areaId, void *position,
-                           void *orientation, void *patch, int mode);
-  bool CircleClear(int areaId, void *position, float radius,
-                   unsigned char flagA, unsigned char flagB);
-  bool TriangleClear(int areaId, float *p0, void *p1, void *p2);
-  float GetCellHeight(int areaId, void *position);
-  int StepPath(void *start, void *goal, unsigned int params, void **pathPtr,
-               float timeLimit);
-  int Step(void *start, void *goal, unsigned int params, void **pathPtr,
-           float timeLimit);
-  union {
-    AreaGridMap *areaGrids;
-    AreaGridMap *p;
-  }; // +0x0 own, 6 files; also: ? areaGrids (own, 10 files), ? p (own, 1
-     // files), ? f0 (own, 1 files)
-  Pathfinder
-      pathfinder; // +0x4 own, 6 files [width from tsv]; also: float f4 (own, 1
-                  // files), Pathfinding::Pathfinder pathfinder (structs.csv, 1
-                  // files); overlapped by weaker: ECBase::ECString name0 +0xB0,
-                  // float f8 +0x8, float f10 +0x10
-  EC::ITimer *timer; // +0xE0 decided (dev/member-type-decisions.tsv); also: ?
-                     // timer (used, 17 files)
+namespace Pathfinding
+{
+class World
+{
+  public:
+    World();
+    ~World();
+    static World *s_instance;
+    static World *CreateInstance();
+    static void DestroyInstance();
+    bool AddAreaGrid(unsigned int areaId, unsigned int arg2, AreaGridBounds bounds, unsigned int arg7);
+    bool RemoveAreaGrid(int a0);
+    bool CanWalkStraight(void *location, void *goal, int flagA, int flagB);
+    bool CanWalkStraightInArea(int areaId, void *from, void *to, int flagA, int flagB);
+    int StepPath(void *start, void *goal, unsigned int params, Path **pathPtr, float timeLimit);
+    float GetClearance(int *areaId);
+    bool GetCellData(void *location, void *soundOut, void *lightSubsetOut);
+    // The call in CCCreature::OnPositionChanged 0x006B5EF0 is a noalias call (the
+    // other callers are not): this typed form of the same function
+    __declspec(noalias) bool GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut);
+    int GetStampRecordSize(int areaId, float radius);
+    float GetCellSize(int areaId);
+    void StampCreature(bool lift, void *position, float radius, unsigned char ghost, unsigned char soft, void *record);
+    void StampPatch(int a1, unsigned int areaId, void *position, void *facing, Grid *extra, int mode);
+    void StampPlaceablePatch(int a1, int areaId, void *position, void *orientation, void *patch, int mode);
+    bool CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB);
+    bool TriangleClear(int areaId, float *p0, void *p1, void *p2);
+    float GetCellHeight(int areaId, void *position);
+    int StepPath(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit);
+    int Step(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit);
+    union {
+        AreaGridMap *areaGrids;
+        AreaGridMap *p;
+    }; // +0x0 own, 6 files; also: ? areaGrids (own, 10 files), ? p (own, 1
+       // files), ? f0 (own, 1 files)
+    Pathfinder pathfinder; // +0x4 own, 6 files [width from tsv]; also: float f4 (own, 1
+                           // files), Pathfinding::Pathfinder pathfinder (structs.csv, 1
+                           // files); overlapped by weaker: ECBase::ECString name0 +0xB0,
+                           // float f8 +0x8, float f10 +0x10
+    EC::ITimer *timer;     // +0xE0 decided (dev/member-type-decisions.tsv); also: ?
+                           // timer (used, 17 files)
 };
 } // namespace Pathfinding

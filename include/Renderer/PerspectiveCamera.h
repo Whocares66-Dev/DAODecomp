@@ -5,39 +5,35 @@
 #include <stddef.h>
 #include "Renderer/ICameraInternal.h"
 
-namespace Renderer {
-class PerspectiveCamera : public ICameraInternal {
-public:
-  PerspectiveCamera(const ECBase::ECString &name, bool applyAspectCorrection,
-                    int queueType); // 0x00A25B30
-  virtual ~PerspectiveCamera();     // slot 0, 0x00A25BE0 (body 0x00A259E0)
-  virtual void SetViewport(int x, int y, int width,
-                           int height);           // slot 2, 0x00A25A10
-  virtual void SetFieldOfView(float fieldOfView); // slot 3, 0x00A25A50
-  virtual float GetAspectRatio();                 // slot 7, 0x00A25A00
-  virtual void
-  UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint,
-                       Math::Vector4f *farPoint); // slot 17, 0x00A262D0
-  virtual void GetFrustumCorners(Math::Vector4f *outCorners); // slot 20
-  virtual void GetFrustumPlanes(void *planesOut); // slot 21, 0x00A25FF0
-  virtual float GetFieldOfView();                 // slot 33, 0x00A259F0
-  virtual void BuildProjection();                 // slot 40, 0x00A25AD0
-  virtual void
-  SetProjectionParameters(float fieldOfView, float aspect, float nearDistance,
-                          float farDistance); // slot 41, 0x00A25A70
-  float GetAspectCorrection();                // 0x00A25AA0
+namespace Renderer
+{
+class PerspectiveCamera : public ICameraInternal
+{
+  public:
+    PerspectiveCamera(const ECBase::ECString &name, bool applyAspectCorrection,
+                      int queueType); // 0x00A25B30
+    virtual ~PerspectiveCamera();     // slot 0, 0x00A25BE0 (body 0x00A259E0)
+    virtual void SetViewport(int x, int y, int width,
+                             int height);           // slot 2, 0x00A25A10
+    virtual void SetFieldOfView(float fieldOfView); // slot 3, 0x00A25A50
+    virtual float GetAspectRatio();                 // slot 7, 0x00A25A00
+    virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint,
+                                      Math::Vector4f *farPoint); // slot 17, 0x00A262D0
+    virtual void GetFrustumCorners(Math::Vector4f *outCorners);  // slot 20
+    virtual void GetFrustumPlanes(void *planesOut);              // slot 21, 0x00A25FF0
+    virtual float GetFieldOfView();                              // slot 33, 0x00A259F0
+    virtual void BuildProjection();                              // slot 40, 0x00A25AD0
+    virtual void SetProjectionParameters(float fieldOfView, float aspect, float nearDistance,
+                                         float farDistance); // slot 41, 0x00A25A70
+    float GetAspectCorrection();                             // 0x00A25AA0
 
-  float fieldOfView;             // +0x140
-  float aspectRatio;             // +0x144
-  unsigned char useDriverAspect; // +0x148
-  char pad_0149[0x7];            // +0x149
+    float fieldOfView;             // +0x140
+    float aspectRatio;             // +0x144
+    unsigned char useDriverAspect; // +0x148
+    char pad_0149[0x7];            // +0x149
 };
-typedef char PerspectiveCamera_off_fieldOfView
-    [offsetof(PerspectiveCamera, fieldOfView) == 0x140 ? 1 : -1];
-typedef char PerspectiveCamera_off_aspectRatio
-    [offsetof(PerspectiveCamera, aspectRatio) == 0x144 ? 1 : -1];
-typedef char PerspectiveCamera_off_useDriverAspect
-    [offsetof(PerspectiveCamera, useDriverAspect) == 0x148 ? 1 : -1];
-typedef char
-    PerspectiveCamera_size[sizeof(PerspectiveCamera) == 0x150 ? 1 : -1];
+typedef char PerspectiveCamera_off_fieldOfView[offsetof(PerspectiveCamera, fieldOfView) == 0x140 ? 1 : -1];
+typedef char PerspectiveCamera_off_aspectRatio[offsetof(PerspectiveCamera, aspectRatio) == 0x144 ? 1 : -1];
+typedef char PerspectiveCamera_off_useDriverAspect[offsetof(PerspectiveCamera, useDriverAspect) == 0x148 ? 1 : -1];
+typedef char PerspectiveCamera_size[sizeof(PerspectiveCamera) == 0x150 ? 1 : -1];
 } // namespace Renderer

@@ -22,60 +22,60 @@
 
 class GFxLoaderImpl;
 
-class GFxLoader : public GFxSharedState {
-  class GFxLoaderImpl *pImpl;
-  GFxResourceLib *pStrongResourceLib;
+class GFxLoader : public GFxSharedState
+{
+    class GFxLoaderImpl *pImpl;
+    GFxResourceLib *pStrongResourceLib;
 
-protected:
-  virtual GFxSharedState *GetSharedImpl() const;
+  protected:
+    virtual GFxSharedState *GetSharedImpl() const;
 
-  // An int in the game (the SDK's returns bool).
-  virtual int CheckTagLoader(int tagType) const;
+    // An int in the game (the SDK's returns bool).
+    virtual int CheckTagLoader(int tagType) const;
 
-public:
-  // The game's constructor takes the file opener, the zlib support and the jpeg
-  // support states (the SDK's takes the file opener and the verbose parse
-  // flags): 0x0090C7A0, ret 0xC.
-  GFxLoader(const GPtr<GFxFileOpener> &fileOpener,
-            const GPtr<GFxZlibSupport> &zlibSupport,
-            const GPtr<GFxJpegSupport> &jpegSupport);
+  public:
+    // The game's constructor takes the file opener, the zlib support and the jpeg
+    // support states (the SDK's takes the file opener and the verbose parse
+    // flags): 0x0090C7A0, ret 0xC.
+    GFxLoader(const GPtr<GFxFileOpener> &fileOpener, const GPtr<GFxZlibSupport> &zlibSupport,
+              const GPtr<GFxJpegSupport> &jpegSupport);
 
-  virtual ~GFxLoader();
+    virtual ~GFxLoader();
 
-  void SetResourceLib(GFxResourceLib *plib);
-  GFxResourceLib *GetResourceLib() const;
+    void SetResourceLib(GFxResourceLib *plib);
+    GFxResourceLib *GetResourceLib() const;
 
-  enum LoadConstants {
+    enum LoadConstants
+    {
 
-    LoadAll = 0x00000000,
+        LoadAll = 0x00000000,
 
-    LoadWaitCompletion = 0x00000001,
-    LoadWaitFrame1 = 0x00000002,
+        LoadWaitCompletion = 0x00000001,
+        LoadWaitFrame1 = 0x00000002,
 
-    LoadOrdered = 0x00000010,
+        LoadOrdered = 0x00000010,
 
-    LoadThreadedBinding = 0x00000020,
+        LoadThreadedBinding = 0x00000020,
 
-    LoadOnThread = 0x00000040,
+        LoadOnThread = 0x00000040,
 
-    LoadKeepBindData = 0x00000080,
+        LoadKeepBindData = 0x00000080,
 
-    LoadImageFiles = 0x00010000,
+        LoadImageFiles = 0x00010000,
 
-    LoadDisableSWF = 0x00080000,
+        LoadDisableSWF = 0x00080000,
 
-    LoadDisableImports = 0x00100000,
+        LoadDisableImports = 0x00100000,
 
-    LoadQuietOpen = 0x00200000,
+        LoadQuietOpen = 0x00200000,
+    };
 
-  };
+    bool GetMovieInfo(const char *pfilename, GFxMovieInfo *pinfo, bool getTagCount = 0,
+                      UInt loadLibConstants = LoadAll);
 
-  bool GetMovieInfo(const char *pfilename, GFxMovieInfo *pinfo,
-                    bool getTagCount = 0, UInt loadLibConstants = LoadAll);
+    GFxMovieDef *CreateMovie(const char *pfilename, UInt loadConstants = LoadAll);
 
-  GFxMovieDef *CreateMovie(const char *pfilename, UInt loadConstants = LoadAll);
+    void UnpinAll();
 
-  void UnpinAll();
-
-  void CancelLoading();
+    void CancelLoading();
 };

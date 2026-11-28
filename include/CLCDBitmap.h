@@ -7,18 +7,18 @@
 // 0x0089B5B0; every other slot is CLCDBase's.
 #include "CLCDBase.h"
 
-class CLCDBitmap : public CLCDBase {
-public:
-  CLCDBitmap();          // 0x0089B550
-  virtual ~CLCDBitmap(); // slot 0, 0x0089B620
-  virtual void
-  OnDraw(CLCDGfx &); // slot 25, 0x0089B5B0: tests +0x34, selects it into a DC
-                     // and blits with the ROP at +0x38
+class CLCDBitmap : public CLCDBase
+{
+  public:
+    CLCDBitmap();                   // 0x0089B550
+    virtual ~CLCDBitmap();          // slot 0, 0x0089B620
+    virtual void OnDraw(CLCDGfx &); // slot 25, 0x0089B5B0: tests +0x34, selects it into a DC
+                                    // and blits with the ROP at +0x38
 
-protected:
-  HBITMAP m_hBitmap; // +0x34: OnDraw skips when it is 0, passes it to
-                     // SelectObject (0x00ADA078)
-  DWORD m_dwROP; // +0x38: constructor stores 0x00CC0020; OnDraw pushes it as
-                 // the last argument of the blit
+  protected:
+    HBITMAP m_hBitmap; // +0x34: OnDraw skips when it is 0, passes it to
+                       // SelectObject (0x00ADA078)
+    DWORD m_dwROP;     // +0x38: constructor stores 0x00CC0020; OnDraw pushes it as
+                       // the last argument of the blit
 };
 typedef char CLCDBitmap_size_0x3C[sizeof(CLCDBitmap) == 0x3C ? 1 : -1];

@@ -5,61 +5,59 @@
 // From
 // src/Rendering/0x005B0920_GraphicsStructures_ObjectNodeBone_ObjectNodeBone.cpp
 // FUNCTION: 0x005B0920
-void *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, void *owner,
-                                                      void *blueprint) {
-  GraphicsStructures::ObjectNodeBone *p = new (where)
-      GraphicsStructures::ObjectNodeBone((Object *)owner,
-                                         (ObjectNodeBlueprint *)blueprint);
-  return p;
+void *GraphicsStructures::ObjectNodeBone::ConstructAt(void *where, void *owner, void *blueprint)
+{
+    GraphicsStructures::ObjectNodeBone *p =
+        new (where) GraphicsStructures::ObjectNodeBone((Object *)owner, (ObjectNodeBlueprint *)blueprint);
+    return p;
 }
 
 // From
 // src/Rendering/0x005B5D00_GraphicsStructures_ObjectNodeBone_GetMemoryFootprint.cpp
 // FUNCTION: 0x005B5D00
-void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int *size,
-                                                            int *shared) {
-  int *s = size;
-  int *h = shared;
-  *s = 0;
-  *h = 0;
-  *s += 0x200;
-  ObjectNode::GetMemoryFootprint((int *)&size, (int *)&shared);
-  *s += (unsigned int)size;
-  *h += (unsigned int)shared;
+void GraphicsStructures::ObjectNodeBone::GetMemoryFootprint(int *size, int *shared)
+{
+    int *s = size;
+    int *h = shared;
+    *s = 0;
+    *h = 0;
+    *s += 0x200;
+    ObjectNode::GetMemoryFootprint((int *)&size, (int *)&shared);
+    *s += (unsigned int)size;
+    *h += (unsigned int)shared;
 }
 
 // From
 // src/Rendering/0x005B5D40_GraphicsStructures_ObjectNodeBone_UpdateWorldTransform.cpp
 // FUNCTION: 0x005B5D40
-void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(void *a, void *b,
-                                                              void *c) {
-  ObjectNode::UpdateWorldTransform(a, b, c);
-  Math::Matrix4x4f tmp;
-  skinMatrix = *Math::Matrix4x4f::Multiply(&tmp, &this->modelSpaceMatrix,
-                                           &this->bindInverse);
+void GraphicsStructures::ObjectNodeBone::UpdateWorldTransform(void *a, void *b, void *c)
+{
+    ObjectNode::UpdateWorldTransform(a, b, c);
+    Math::Matrix4x4f tmp;
+    skinMatrix = *Math::Matrix4x4f::Multiply(&tmp, &this->modelSpaceMatrix, &this->bindInverse);
 }
 
 // From
 // src/Rendering/0x005B5DB0_GraphicsStructures_ObjectNodeBone_UpdateBindPose.cpp
 // FUNCTION: 0x005B5DB0
-void GraphicsStructures::ObjectNodeBone::UpdateBindPose(void *parentBind) {
-  Math::Matrix4x4f local90;
-  Math::Matrix4x4f local50;
-  Math::Matrix4x4f inv;
-  Math::Matrix4x4f::FromQuaternionTranslation(
-      local90.m, (float *)&localRotation, (float *)&restTranslation);
-  Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f *)parentBind,
-                             &local90);
-  Math::Matrix4x4f *r = (Math::Matrix4x4f *)local50.InverseRigid(inv.m);
-  *(__m128 *)&bindInverse.m[0] = *(__m128 *)&r->m[0];
-  *(__m128 *)&bindInverse.m[4] = *(__m128 *)&r->m[4];
-  *(__m128 *)&bindInverse.m[8] = *(__m128 *)&r->m[8];
-  *(__m128 *)&bindInverse.m[12] = *(__m128 *)&r->m[12];
-  ObjectNode **p;
-  ObjectNode **e;
-  children.GetRange(&p, &e);
-  while (p != e) {
-    (*p)->UpdateBindPose(&local50);
-    ++p;
-  }
+void GraphicsStructures::ObjectNodeBone::UpdateBindPose(void *parentBind)
+{
+    Math::Matrix4x4f local90;
+    Math::Matrix4x4f local50;
+    Math::Matrix4x4f inv;
+    Math::Matrix4x4f::FromQuaternionTranslation(local90.m, (float *)&localRotation, (float *)&restTranslation);
+    Math::Matrix4x4f::Multiply(&local50, (Math::Matrix4x4f *)parentBind, &local90);
+    Math::Matrix4x4f *r = (Math::Matrix4x4f *)local50.InverseRigid(inv.m);
+    *(__m128 *)&bindInverse.m[0] = *(__m128 *)&r->m[0];
+    *(__m128 *)&bindInverse.m[4] = *(__m128 *)&r->m[4];
+    *(__m128 *)&bindInverse.m[8] = *(__m128 *)&r->m[8];
+    *(__m128 *)&bindInverse.m[12] = *(__m128 *)&r->m[12];
+    ObjectNode **p;
+    ObjectNode **e;
+    children.GetRange(&p, &e);
+    while (p != e)
+    {
+        (*p)->UpdateBindPose(&local50);
+        ++p;
+    }
 }

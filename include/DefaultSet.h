@@ -15,28 +15,29 @@
 //   is set).
 #include <set>
 
-template <class T> class DefaultSet {
-public:
-  typedef std::set<T> Set;
-  typedef std::pair<typename Set::const_iterator, bool> Iterator;
-  // Out of line in the exe (each owner calls them); defined per instantiation
-  // in the file the exe places them in: `DefaultSet(T defaultValue) :
-  // defaultValue(new T(defaultValue)) {}` and `~DefaultSet() { delete
-  // defaultValue; }`.
-  explicit DefaultSet(T defaultValue);
-  ~DefaultSet();
-  DefaultSet &operator=(const DefaultSet &other);
-  const T &Begin(Iterator &i);
-  const T &Next(Iterator &i);
-  // thiscall, out of line (the library names them for <unsigned int>; they were
-  // filed under a second name, ECSet, until 2026-11-25): Insert passes the
-  // value to the tree's insert 0x00870710 and drops the returned pair (ret 4)
-  bool Contains(const T *key);  // 0x008704D0 (<unsigned int>)
-  void Insert(const T *value);  // 0x00870780 (<unsigned int>)
-  Iterator find(const T &key);  // 0x00823190 (<Physics::PhysicsActor*>)
-  Iterator Erase(Iterator &it); // 0x00824B30 (<Physics::PhysicsActor*>)
-  Set set;                      // +0x00
-  T *defaultValue;              // +0x0C
+template <class T> class DefaultSet
+{
+  public:
+    typedef std::set<T> Set;
+    typedef std::pair<typename Set::const_iterator, bool> Iterator;
+    // Out of line in the exe (each owner calls them); defined per instantiation
+    // in the file the exe places them in: `DefaultSet(T defaultValue) :
+    // defaultValue(new T(defaultValue)) {}` and `~DefaultSet() { delete
+    // defaultValue; }`.
+    explicit DefaultSet(T defaultValue);
+    ~DefaultSet();
+    DefaultSet &operator=(const DefaultSet &other);
+    const T &Begin(Iterator &i);
+    const T &Next(Iterator &i);
+    // thiscall, out of line (the library names them for <unsigned int>; they were
+    // filed under a second name, ECSet, until 2026-11-25): Insert passes the
+    // value to the tree's insert 0x00870710 and drops the returned pair (ret 4)
+    bool Contains(const T *key);  // 0x008704D0 (<unsigned int>)
+    void Insert(const T *value);  // 0x00870780 (<unsigned int>)
+    Iterator find(const T &key);  // 0x00823190 (<Physics::PhysicsActor*>)
+    Iterator Erase(Iterator &it); // 0x00824B30 (<Physics::PhysicsActor*>)
+    Set set;                      // +0x00
+    T *defaultValue;              // +0x0C
 };
 
 // Begin 0x006AD480 / Next 0x006AD4D0 (one body each for every 4-byte T):
@@ -44,24 +45,31 @@ public:
 // their bodies are visible to callers. A caller's iterator pair whose address
 // goes to them then does not escape, and its words are read when needed and
 // kept in registers (FetchResults 0x00822E20; dev/2026-11-24-pattern-RI.md).
-template <class T> const T &DefaultSet<T>::Begin(Iterator &i) {
-  if (set.empty()) {
-    i.second = false;
-    return *defaultValue;
-  }
-  i.first = set.begin();
-  i.second = true;
-  return *i.first;
+template <class T> const T &DefaultSet<T>::Begin(Iterator &i)
+{
+    if (set.empty())
+    {
+        i.second = false;
+        return *defaultValue;
+    }
+    i.first = set.begin();
+    i.second = true;
+    return *i.first;
 }
 
-template <class T> const T &DefaultSet<T>::Next(Iterator &i) {
-  if (i.second) {
-    ++i.first;
-    if (i.first == set.end()) {
-      i.second = false;
-    } else {
-      return *i.first;
+template <class T> const T &DefaultSet<T>::Next(Iterator &i)
+{
+    if (i.second)
+    {
+        ++i.first;
+        if (i.first == set.end())
+        {
+            i.second = false;
+        }
+        else
+        {
+            return *i.first;
+        }
     }
-  }
-  return *defaultValue;
+    return *defaultValue;
 }

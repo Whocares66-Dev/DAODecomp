@@ -4,5 +4,6 @@
 void FUN_009BC410(const GASFnCall &fn);
 
 // FUNCTION: 0x009BC8C0
-GASLoadVarsLoaderCtorFunction::GASLoadVarsLoaderCtorFunction(GASStringContext *)
-    : GASCFunctionObject(FUN_009BC410) {}
+GASLoadVarsLoaderCtorFunction::GASLoadVarsLoaderCtorFunction(GASStringContext *) : GASCFunctionObject(FUN_009BC410)
+{
+}

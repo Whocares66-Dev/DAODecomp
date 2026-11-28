@@ -88,7 +88,7 @@ def listing_procs(asm, src):
         if m:
             curfile = Path(m.group(1).strip()).as_posix().lower()
             continue
-        m = re.match(r'^; (\d+)\s+:', line) or re.match(r'^; Line (\d+)', line)
+        m = re.match(r'^; (\d+)\s*:', line) or re.match(r'^; Line (\d+)', line)
         if m and cur is not None and cur[2] is None and (curfile is None or curfile == main):
             cur[2] = int(m.group(1))
     return procs

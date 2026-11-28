@@ -7,20 +7,22 @@
 #include "OC3Ent/Face/FxName.h"
 #include "OC3Ent/Face/FxAnimGroup.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxAnimSet : public FxNamedObject {
-public:
-  FxAnimSet();             // 0x00A0B560
-  virtual FxClass *vf00(); // 0x00A0B7A0
-  virtual void vf04();     // 0x00A0B7C0
-  virtual ~FxAnimSet();    // body 0x00A0B5D0, deleting 0x00A0B780
-  virtual void Serialize(FxArchive &arc); // 0x00A0B640
-  const FxAnimGroup &
-  GetAnimGroup() const; // 0x00403C70 (lea eax, [ecx+0xC]; ret: a folded getter)
+namespace OC3Ent
+{
+namespace Face
+{
+class FxAnimSet : public FxNamedObject
+{
+  public:
+    FxAnimSet();                             // 0x00A0B560
+    virtual FxClass *vf00();                 // 0x00A0B7A0
+    virtual void vf04();                     // 0x00A0B7C0
+    virtual ~FxAnimSet();                    // body 0x00A0B5D0, deleting 0x00A0B780
+    virtual void Serialize(FxArchive &arc);  // 0x00A0B640
+    const FxAnimGroup &GetAnimGroup() const; // 0x00403C70 (lea eax, [ecx+0xC]; ret: a folded getter)
 
-  FxName owningActorName; // +0x8
-  FxAnimGroup animGroup;  // +0xC
+    FxName owningActorName; // +0x8
+    FxAnimGroup animGroup;  // +0xC
 };
 } // namespace Face
 } // namespace OC3Ent

@@ -1,17 +1,19 @@
 #include <string.h>
 #include <intrin.h>
 
-struct FUN_0090F390_Object {
-  void FUN_0090F390(int);
-  void FUN_0090F610(const char *, unsigned);
-  int pad[5];
-  unsigned short unk14;
-  unsigned short unk16;
+struct FUN_0090F390_Object
+{
+    void FUN_0090F390(int);
+    void FUN_0090F610(const char *, unsigned);
+    int pad[5];
+    unsigned short unk14;
+    unsigned short unk16;
 };
-struct FUN_009A01D0_Object {
-  int pad[5];
-  FUN_0090F390_Object unk14;
-  void FUN_009A01D0(const char *, unsigned);
+struct FUN_009A01D0_Object
+{
+    int pad[5];
+    FUN_0090F390_Object unk14;
+    void FUN_009A01D0(const char *, unsigned);
 };
 // Replaces the string contents and sets its flag.
 
@@ -20,161 +22,181 @@ struct FUN_009A01D0_Object {
 
 int FUN_0091F8A0(unsigned short *p);
 
-class Sub14 {
-public:
-  void FUN_0090F390(int flag);
-  void FUN_0090F560(unsigned short *p, int n);
+class Sub14
+{
+  public:
+    void FUN_0090F390(int flag);
+    void FUN_0090F560(unsigned short *p, int n);
 };
 
-class Obj {
-public:
-  char pad0[0x14];
-  Sub14 sub14;
-  char pad1[0x2a - 0x15];
-  unsigned short flags;
-  void FUN_009A0220(unsigned short *p, int n);
+class Obj
+{
+  public:
+    char pad0[0x14];
+    Sub14 sub14;
+    char pad1[0x2a - 0x15];
+    unsigned short flags;
+    void FUN_009A0220(unsigned short *p, int n);
 };
 
-struct FUN_0090F830_this {
-  void FUN_0090F830(int *value);
+struct FUN_0090F830_this
+{
+    void FUN_0090F830(int *value);
 };
-struct GFxTextFormat {
-  char pad14[0x14];
-  FUN_0090F830_this inner;
-  char pad28[0x16];
-  void FUN_009A0260(int *value);
+struct GFxTextFormat
+{
+    char pad14[0x14];
+    FUN_0090F830_this inner;
+    char pad28[0x16];
+    void FUN_009A0260(int *value);
 };
 
 // Sets the embedded object's value, then marks the format flag at +0x2a.
 
-struct FUN_009A0280_Class {
-  int pad0[10];
-  unsigned char unk28;
-  unsigned char unk29;
-  unsigned short unk2A;
-  void FUN_009A0280(unsigned char value);
+struct FUN_009A0280_Class
+{
+    int pad0[10];
+    unsigned char unk28;
+    unsigned char unk29;
+    unsigned short unk2A;
+    void FUN_009A0280(unsigned char value);
 };
 
-struct FUN_009A02A0_Class {
-  int pad0[10];
-  unsigned char unk28;
-  unsigned char unk29;
-  unsigned short unk2A;
-  void FUN_009A02A0(unsigned char value);
+struct FUN_009A02A0_Class
+{
+    int pad0[10];
+    unsigned char unk28;
+    unsigned char unk29;
+    unsigned short unk2A;
+    void FUN_009A02A0(unsigned char value);
 };
 
-struct UnnamedScaleformObject {
-  char pad0[0x10];
-  unsigned *unk10;
+struct UnnamedScaleformObject
+{
+    char pad0[0x10];
+    unsigned *unk10;
 
-  unsigned *FUN_009A02D0(unsigned *out);
+    unsigned *FUN_009A02D0(unsigned *out);
 };
 
 // Copies the first word from the object at +0x10 when out is non-null, then
 // returns +4.
 
-struct FUN_009A0300_Owner {
-  int pad0[4];
-  unsigned *values;
-  void Set(unsigned index, unsigned value);
+struct FUN_009A0300_Owner
+{
+    int pad0[4];
+    unsigned *values;
+    void Set(unsigned index, unsigned value);
 };
 
 // Stores a value in the indexed array at +0x10 when the index is in range.
 
-class GMemory {
-public:
-  static void __stdcall Free(void *ptr);
+class GMemory
+{
+  public:
+    static void __stdcall Free(void *ptr);
 };
 
-struct Holder {
-  char pad0[0x10];
-  void *ptr;
-  void Release();
+struct Holder
+{
+    char pad0[0x10];
+    void *ptr;
+    void Release();
 };
 
 unsigned __stdcall FUN_0090F100(const unsigned char *, unsigned, unsigned);
-struct HashData {
-  unsigned a, b, c, d;
+struct HashData
+{
+    unsigned a, b, c, d;
 };
-__forceinline unsigned Hash(const unsigned char *data, unsigned i) {
-  unsigned hash = 0x1505;
-  do {
-    --i;
-    hash = hash * 0x1003f + data[i];
-  } while (i > 0);
-  return hash;
+__forceinline unsigned Hash(const unsigned char *data, unsigned i)
+{
+    unsigned hash = 0x1505;
+    do
+    {
+        --i;
+        hash = hash * 0x1003f + data[i];
+    } while (i > 0);
+    return hash;
 }
-struct StringView {
-  unsigned length;
-  const unsigned char *text;
+struct StringView
+{
+    unsigned length;
+    const unsigned char *text;
 };
-__forceinline StringView View(const unsigned *p) {
-  StringView v;
-  v.length = *p & 0x7fffffff;
-  v.text = (const unsigned char *)(p + 3);
-  return v;
+__forceinline StringView View(const unsigned *p)
+{
+    StringView v;
+    v.length = *p & 0x7fffffff;
+    v.text = (const unsigned char *)(p + 3);
+    return v;
 }
 // Hashes a 16-byte value and two strings.
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-struct Data {
-  char pad0[0x10];
-  unsigned *unk10;
-  unsigned short unk14;
-  short unk16, unk18;
-  unsigned short unk1A, unk1C;
-  char pad1E[2];
-  unsigned unk20, unk24;
-  unsigned char unk28;
-  char pad29;
-  unsigned short flags;
+struct Data
+{
+    char pad0[0x10];
+    unsigned *unk10;
+    unsigned short unk14;
+    short unk16, unk18;
+    unsigned short unk1A, unk1C;
+    char pad1E[2];
+    unsigned unk20, unk24;
+    unsigned char unk28;
+    char pad29;
+    unsigned short flags;
 };
 // Hashes the fields selected by the flags.
 
 // From src/ThirdParty_Scaleform/0x009A0420_FUN_009A0420.cpp
 // FUNCTION: 0x009A0420
-unsigned __fastcall FUN_009A0420(unsigned char *p) {
-  HashData data;
-  data.a = *(unsigned *)(p + 0x48);
-  data.b = *(unsigned *)(p + 0x4c);
-  data.c = *(unsigned *)(p + 0x50);
-  data.d = p[0x54];
-  unsigned hash = Hash((unsigned char *)&data, 16);
-  unsigned *a = *(unsigned **)(p + 0x40);
-  StringView av = View(a);
-  unsigned h = FUN_0090F100(av.text, av.length, 0x1505) ^ hash;
-  unsigned *b = *(unsigned **)(p + 0x44);
-  StringView bv = View(b);
-  return FUN_0090F100(bv.text, bv.length, 0x1505) ^ h;
+unsigned __fastcall FUN_009A0420(unsigned char *p)
+{
+    HashData data;
+    data.a = *(unsigned *)(p + 0x48);
+    data.b = *(unsigned *)(p + 0x4c);
+    data.c = *(unsigned *)(p + 0x50);
+    data.d = p[0x54];
+    unsigned hash = Hash((unsigned char *)&data, 16);
+    unsigned *a = *(unsigned **)(p + 0x40);
+    StringView av = View(a);
+    unsigned h = FUN_0090F100(av.text, av.length, 0x1505) ^ hash;
+    unsigned *b = *(unsigned **)(p + 0x44);
+    StringView bv = View(b);
+    return FUN_0090F100(bv.text, bv.length, 0x1505) ^ h;
 }
 
 // From src/ThirdParty_Scaleform/0x009A0770_FUN_009A0770.cpp
 // FUNCTION: 0x009A0770
-unsigned __stdcall FUN_009A0770(Data *x) {
-  unsigned short flags = x->flags;
-  unsigned hash = 0;
-  if (((unsigned char)(flags >> 6) & 1) && x->unk10) {
-    _ReadWriteBarrier();
-    unsigned n = *x->unk10 * 4 + 4;
-    unsigned *p = x->unk10;
-    hash = 0x1505;
-    while (n > 0) {
-      unsigned c = ((unsigned char *)p)[--n];
-      hash = hash * 0x1003f + c;
+unsigned __stdcall FUN_009A0770(Data *x)
+{
+    unsigned short flags = x->flags;
+    unsigned hash = 0;
+    if (((unsigned char)(flags >> 6) & 1) && x->unk10)
+    {
+        _ReadWriteBarrier();
+        unsigned n = *x->unk10 * 4 + 4;
+        unsigned *p = x->unk10;
+        hash = 0x1505;
+        while (n > 0)
+        {
+            unsigned c = ((unsigned char *)p)[--n];
+            hash = hash * 0x1003f + c;
+        }
     }
-  }
-  if ((unsigned char)(flags >> 1) & 1)
-    hash ^= x->unk14;
-  if ((unsigned char)(flags >> 2) & 1)
-    hash ^= x->unk16 << 8;
-  if ((unsigned char)(flags >> 3) & 1)
-    hash ^= x->unk18 << 12;
-  if ((unsigned char)(flags >> 4) & 1)
-    hash ^= x->unk1A << 16;
-  if ((unsigned char)(flags >> 5) & 1)
-    hash ^= x->unk1C << 18;
-  unsigned f = x->unk20;
-  unsigned v = (unsigned)(((unsigned char)(flags >> 7) & 1) && x->unk28);
-  return (((flags << 8) | f) * 2 | (unsigned char)v) ^ (x->unk24 << 10) ^ hash;
+    if ((unsigned char)(flags >> 1) & 1)
+        hash ^= x->unk14;
+    if ((unsigned char)(flags >> 2) & 1)
+        hash ^= x->unk16 << 8;
+    if ((unsigned char)(flags >> 3) & 1)
+        hash ^= x->unk18 << 12;
+    if ((unsigned char)(flags >> 4) & 1)
+        hash ^= x->unk1A << 16;
+    if ((unsigned char)(flags >> 5) & 1)
+        hash ^= x->unk1C << 18;
+    unsigned f = x->unk20;
+    unsigned v = (unsigned)(((unsigned char)(flags >> 7) & 1) && x->unk28);
+    return (((flags << 8) | f) * 2 | (unsigned char)v) ^ (x->unk24 << 10) ^ hash;
 }

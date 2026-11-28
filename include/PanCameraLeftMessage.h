@@ -1,19 +1,26 @@
 #pragma once
 #include "Messages/Message.h"
 
-class PanCameraLeftMessage : public Messages::Message {
-public:
-  PanCameraLeftMessage() {}
-  PanCameraLeftMessage(const PanCameraLeftMessage &other)
-      : Messages::Message(other) {}
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream) {}
-  static void *Create();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
+class PanCameraLeftMessage : public Messages::Message
+{
+  public:
+    PanCameraLeftMessage()
+    {
+    }
+    PanCameraLeftMessage(const PanCameraLeftMessage &other) : Messages::Message(other)
+    {
+    }
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream)
+    {
+    }
+    static void *Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

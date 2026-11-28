@@ -1,19 +1,21 @@
 #pragma once
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
-class AddInDetailsMessage : public Messages::Message {
-public:
-  AddInDetailsMessage();
-  AddInDetailsMessage(const AddInDetailsMessage &other);
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
+class AddInDetailsMessage : public Messages::Message
+{
+  public:
+    AddInDetailsMessage();
+    AddInDetailsMessage(const AddInDetailsMessage &other);
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
 
-  std::wstring name;
-  static Messages::ClassInfo s_classInfo;
-  static void *Create();
-  struct GetType {
-    static unsigned int s_guard;
-  };
+    std::wstring name;
+    static Messages::ClassInfo s_classInfo;
+    static void *Create();
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

@@ -9,17 +9,21 @@
 // Candidate for 0x004D4F10 Vector3::Zero. Check: python tools/daocheck.py <this
 // file>
 
-class Vector3 {
-public:
-  float x;
-  float y;
-  float z;
-  Vector3() : x(0.0f), y(0.0f), z(0.0f) {}
-  static void *Zero();
+class Vector3
+{
+  public:
+    float x;
+    float y;
+    float z;
+    Vector3() : x(0.0f), y(0.0f), z(0.0f)
+    {
+    }
+    static void *Zero();
 };
 
 // FUNCTION: 0x004D4F10
-void *Vector3::Zero() {
-  static Vector3 s_vector2;
-  return &s_vector2;
+void *Vector3::Zero()
+{
+    static Vector3 s_vector2;
+    return &s_vector2;
 }

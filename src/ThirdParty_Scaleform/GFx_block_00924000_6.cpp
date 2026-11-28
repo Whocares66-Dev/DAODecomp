@@ -5,32 +5,32 @@
 #include "gfx/Text/GFxStyledText.h"
 #include "gfx/GFxAction.h"
 
-struct GFxTextLinkFormat {
-  GPtr<GFxTextFormat> pFormat;
-  UInt32 unk4;
-  UInt32 unk8;
+struct GFxTextLinkFormat
+{
+    GPtr<GFxTextFormat> pFormat;
+    UInt32 unk4;
+    UInt32 unk8;
 
-  bool operator==(const GFxTextLinkFormat &o) const {
-    return pFormat == o.pFormat && unk4 == o.unk4 && unk8 == o.unk8;
-  }
+    bool operator==(const GFxTextLinkFormat &o) const
+    {
+        return pFormat == o.pFormat && unk4 == o.unk4 && unk8 == o.unk8;
+    }
 };
 
-struct GASLazyClassFactory {
-  typedef GASFunctionRef (*CreateFunc)(GASGlobalContext *);
-  CreateFunc pCreateFunc;
-  GPtr<GASObject> pOwner;
+struct GASLazyClassFactory
+{
+    typedef GASFunctionRef (*CreateFunc)(GASGlobalContext *);
+    CreateFunc pCreateFunc;
+    GPtr<GASObject> pOwner;
 };
 
 typedef GASStringHash<GASLazyClassFactory> LazyClassHash;
-typedef GTL::ghash_node<GASString, GASLazyClassFactory, GASStringHashFunctor>
-    LazyClassNode;
+typedef GTL::ghash_node<GASString, GASLazyClassFactory, GASStringHashFunctor> LazyClassNode;
 
 // From src/ThirdParty_Scaleform/0x00927730_FUN_00927730.cpp
 // FUNCTION: 0x00927730 GRangeDataArray<GFxTextLinkFormat>::SetRange
-template void
-GRangeDataArray<GFxTextLinkFormat>::SetRange(const GTypedRangeData &range);
+template void GRangeDataArray<GFxTextLinkFormat>::SetRange(const GTypedRangeData &range);
 
 // From src/ThirdParty_Scaleform/0x00927C90_FUN_00927C90.cpp
 // FUNCTION: 0x00927C90 std::ghash_set::add
-template void LazyClassHash::container::add<LazyClassNode::node_ref>(
-    const LazyClassNode::node_ref &, size_t);
+template void LazyClassHash::container::add<LazyClassNode::node_ref>(const LazyClassNode::node_ref &, size_t);

@@ -7,28 +7,39 @@
 #include <wchar.h>
 #include <xutility>
 #include "ECBase/ECDynArray.h"
-namespace GraphicsStructures {
-struct Vec4f {
-  float x, y, z, w;
-  Vec4f() : x(0.0f), y(0.0f), z(0.0f), w(1.0f) {}
+namespace GraphicsStructures
+{
+struct Vec4f
+{
+    float x, y, z, w;
+    Vec4f() : x(0.0f), y(0.0f), z(0.0f), w(1.0f)
+    {
+    }
 };
-struct Vec3f {
-  float x, y, z;
-  Vec3f() : x(0.0f), y(0.0f), z(0.0f) {}
+struct Vec3f
+{
+    float x, y, z;
+    Vec3f() : x(0.0f), y(0.0f), z(0.0f)
+    {
+    }
 };
-class TransformBuilder : public XMLParser3000::XMLNodeBuilder {
-public:
-  TransformBuilder(bool a, bool b);
-  virtual ~TransformBuilder();
-  virtual void EndElement(const wchar_t *name);
-  void ApplyToMatrix(float *, float *, float *, float *);
-  __forceinline unsigned size() { return TransformBuilder_data.size(); }
-  void ParseFloatList();
-  ECBase::ECDynArray<float> TransformBuilder_data;
-  bool flagA, flagB;
-  char pad_0022[0x4e];
-  Vec4f rot;
-  Vec3f vec;
-  char pad_008c[0x14];
+class TransformBuilder : public XMLParser3000::XMLNodeBuilder
+{
+  public:
+    TransformBuilder(bool a, bool b);
+    virtual ~TransformBuilder();
+    virtual void EndElement(const wchar_t *name);
+    void ApplyToMatrix(float *, float *, float *, float *);
+    __forceinline unsigned size()
+    {
+        return TransformBuilder_data.size();
+    }
+    void ParseFloatList();
+    ECBase::ECDynArray<float> TransformBuilder_data;
+    bool flagA, flagB;
+    char pad_0022[0x4e];
+    Vec4f rot;
+    Vec3f vec;
+    char pad_008c[0x14];
 };
 } // namespace GraphicsStructures

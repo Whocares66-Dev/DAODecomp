@@ -1,7 +1,8 @@
 #include "HttpManager.h"
 #include "ECBase/ECString.h"
 #include "Online/HttpRequest.h"
-namespace DirtySDK {
+namespace DirtySDK
+{
 void ProtoHttpAbort(ProtoHttpRef *);
 ProtoHttpRef *ProtoHttpCreate(int);
 void ProtoHttpControl(ProtoHttpRef *, int, int, int, int);
@@ -15,382 +16,422 @@ void ProtoHttpUpdate(ProtoHttpRef *);
 int ProtoHttpRecv(ProtoHttpRef *, void *, int, int);
 void ProtoHttpDestroy(ProtoHttpRef *) throw();
 } // namespace DirtySDK
-namespace Stub {
+namespace Stub
+{
 void NoOp(int, const char *);
 void NoOp(int, void *);
 void NoOp(int, const wchar_t *);
 } // namespace Stub
-class OnlineFeatures {
-public:
-  ECBase::ECString GetResultText(int);
+class OnlineFeatures
+{
+  public:
+    ECBase::ECString GetResultText(int);
 };
-class EclipseGame {
-public:
-  static EclipseGame *Get();
-  OnlineFeatures *GetOnlineFeatures();
+class EclipseGame
+{
+  public:
+    static EclipseGame *Get();
+    OnlineFeatures *GetOnlineFeatures();
 };
-__forceinline void LOG(ECBase::ECString &s) {
-  Stub::NoOp(0, s.ToNarrow().c_str());
+__forceinline void LOG(ECBase::ECString &s)
+{
+    Stub::NoOp(0, s.ToNarrow().c_str());
 }
 // From src/Online/0x0048F720_HttpManager_Abort.cpp
 // FUNCTION: 0x0048F720
-void HttpManager::Abort() {
-  if (proto != 0) {
-    DirtySDK::ProtoHttpAbort(proto);
-  }
+void HttpManager::Abort()
+{
+    if (proto != 0)
+    {
+        DirtySDK::ProtoHttpAbort(proto);
+    }
 }
 
 // From src/Online/0x0048F730_HttpManager_CreateSession.cpp
 // FUNCTION: 0x0048F730
-void HttpManager::CreateSession() {
-  if (proto == 0) {
-    proto = DirtySDK::ProtoHttpCreate(0x2000);
-    tick = GetTickCount();
-    DirtySDK::ProtoHttpControl(proto, 0x74696d65, 0x61a8, 0, 0);
-    DirtySDK::ProtoHttpControl(proto, 0x7370616d, field20, 0, 0);
-  }
+void HttpManager::CreateSession()
+{
+    if (proto == 0)
+    {
+        proto = DirtySDK::ProtoHttpCreate(0x2000);
+        tick = GetTickCount();
+        DirtySDK::ProtoHttpControl(proto, 0x74696d65, 0x61a8, 0, 0);
+        DirtySDK::ProtoHttpControl(proto, 0x7370616d, field20, 0, 0);
+    }
 }
 
 // From src/Online/0x0048F7C0_HttpManager_GetResponseStatusCode.cpp
 // FUNCTION: 0x0048F7C0
-int HttpManager::GetResponseStatusCode() {
-  char buf[1024];
-  int result = 0;
-  if (DirtySDK::ProtoHttpStatus(proto, 0x68747874, buf, 0x400) >= 0) {
-    ECBase::ECString text(buf);
-    ECBase::ECString space;
-    ECBase::ECString unused;
+int HttpManager::GetResponseStatusCode()
+{
+    char buf[1024];
+    int result = 0;
+    if (DirtySDK::ProtoHttpStatus(proto, 0x68747874, buf, 0x400) >= 0)
     {
-      ECBase::ECString sep(" ");
-      space = sep;
+        ECBase::ECString text(buf);
+        ECBase::ECString space;
+        ECBase::ECString unused;
+        {
+            ECBase::ECString sep(" ");
+            space = sep;
+        }
+        int idx = text.Find(space.c_str(), 0);
+        if (idx >= 0)
+        {
+            ECBase::ECString sub;
+            sub = text.CheckedSubstring(space.length() + idx, (unsigned)-1);
+            result = ((ECBase::ECString *)&sub)->WideToLongSigned();
+        }
     }
-    int idx = text.Find(space.c_str(), 0);
-    if (idx >= 0) {
-      ECBase::ECString sub;
-      sub = text.CheckedSubstring(space.length() + idx, (unsigned)-1);
-      result = ((ECBase::ECString *)&sub)->WideToLongSigned();
-    }
-  }
-  return result;
+    return result;
 }
 
 // From src/Online/0x0048F980_HttpManager_IsQueued.cpp
 // FUNCTION: 0x0048F980
-bool HttpManager::IsQueued(Online::HttpRecord *record) {
-  bool result = false;
-  int count = queue.size();
-  for (int i = 0; i < count; ++i) {
-    if (queue.GetOrDefault(i)->type == record->type &&
-        queue.GetOrDefault(i)->headers == record->headers &&
-        queue.GetOrDefault(i)->body == record->body &&
-        queue.GetOrDefault(i)->isPost == record->isPost) {
-      result = true;
-      break;
+bool HttpManager::IsQueued(Online::HttpRecord *record)
+{
+    bool result = false;
+    int count = queue.size();
+    for (int i = 0; i < count; ++i)
+    {
+        if (queue.GetOrDefault(i)->type == record->type && queue.GetOrDefault(i)->headers == record->headers &&
+            queue.GetOrDefault(i)->body == record->body && queue.GetOrDefault(i)->isPost == record->isPost)
+        {
+            result = true;
+            break;
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // From src/Online/0x0048FA90_HttpManager_InitiateRequest.cpp
 // FUNCTION: 0x0048FA90
-int HttpManager::InitiateRequest(Online::HttpRecord *request) {
-  if (!proto)
-    return -1;
-  ECBase::ECString text;
-  switch (request->type) {
-  case 0xb:
-    text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(6);
-    break;
-  case 0x15:
-    text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(2);
-    break;
-  case 0x16:
-    text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(3);
-    break;
-  case 0x17:
-    text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(5);
-    break;
-  case 0x18:
-    text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(4);
-    break;
-  case 0x19:
-    text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(7);
-    break;
-  case 0x1a:
-    text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(8);
-    break;
-  default:
-    return -1;
-  }
-  unk50 = 1;
-  field48 = request->type;
-  DirtySDK::ProtoHttpControl(proto, 0x61706e64, 0, 0,
-                             request->headers.ToNarrow().c_str());
-  int result;
-  if (request->isPost) {
-    result = DirtySDK::ProtoHttpPost(proto, text.ToNarrow().c_str(),
-                                     request->body.ToNarrow().c_str(),
-                                     request->body.length(), 0);
-    if (result != request->body.length()) {
-      ECBase::ECString msg;
-      ECBase::ECString::Format(
-          &msg, L"InitiateRequest(): ProtoHttpPost() returned an error (%d)",
-          result);
-      Stub::NoOp(0, msg.ToNarrow().c_str());
+int HttpManager::InitiateRequest(Online::HttpRecord *request)
+{
+    if (!proto)
+        return -1;
+    ECBase::ECString text;
+    switch (request->type)
+    {
+    case 0xb:
+        text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(6);
+        break;
+    case 0x15:
+        text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(2);
+        break;
+    case 0x16:
+        text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(3);
+        break;
+    case 0x17:
+        text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(5);
+        break;
+    case 0x18:
+        text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(4);
+        break;
+    case 0x19:
+        text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(7);
+        break;
+    case 0x1a:
+        text = EclipseGame::Get()->GetOnlineFeatures()->GetResultText(8);
+        break;
+    default:
+        return -1;
     }
-  } else {
-    text.append(request->body);
-    result = DirtySDK::ProtoHttpGet(proto, text.ToNarrow().c_str(), 0);
-  }
-  return result;
+    unk50 = 1;
+    field48 = request->type;
+    DirtySDK::ProtoHttpControl(proto, 0x61706e64, 0, 0, request->headers.ToNarrow().c_str());
+    int result;
+    if (request->isPost)
+    {
+        result = DirtySDK::ProtoHttpPost(proto, text.ToNarrow().c_str(), request->body.ToNarrow().c_str(),
+                                         request->body.length(), 0);
+        if (result != request->body.length())
+        {
+            ECBase::ECString msg;
+            ECBase::ECString::Format(&msg, L"InitiateRequest(): ProtoHttpPost() returned an error (%d)", result);
+            Stub::NoOp(0, msg.ToNarrow().c_str());
+        }
+    }
+    else
+    {
+        text.append(request->body);
+        result = DirtySDK::ProtoHttpGet(proto, text.ToNarrow().c_str(), 0);
+    }
+    return result;
 }
 
 // From src/Online/0x0048FF50_HttpManager_CheckDone.cpp
 // FUNCTION: 0x0048FF50
-int HttpManager::CheckDone(ProtoHttpRef *&ref, const char *label) {
-  ECBase::ECString msg;
-  int result = DirtySDK::ProtoHttpStatus(ref, 0x646f6e65, 0, 0);
-  if (result == 0) {
-    return 0;
-  }
-  int code = DirtySDK::ProtoHttpStatus(ref, 0x636f6465, 0, 0);
-  switch ((code / 100) * 100) {
-  case 200:
-    ECBase::ECString::Format(&msg, L"%s: success (%d)", label, code);
-    Stub::NoOp(0, msg.ToNarrow().c_str());
-    break;
-  case 400:
-    ECBase::ECString::Format(&msg, L"%s: client error %d", label, code);
-    Stub::NoOp(0, msg.ToNarrow().c_str());
-    break;
-  case 500:
-    ECBase::ECString::Format(&msg, L"%s: server error %d", label, code);
-    Stub::NoOp(0, msg.ToNarrow().c_str());
-    break;
-  default:
-    ECBase::ECString::Format(&msg, L"%s: unexpected result code %d", label,
-                             code);
-    Stub::NoOp(0, msg.ToNarrow().c_str());
-    break;
-  }
-  return result;
+int HttpManager::CheckDone(ProtoHttpRef *&ref, const char *label)
+{
+    ECBase::ECString msg;
+    int result = DirtySDK::ProtoHttpStatus(ref, 0x646f6e65, 0, 0);
+    if (result == 0)
+    {
+        return 0;
+    }
+    int code = DirtySDK::ProtoHttpStatus(ref, 0x636f6465, 0, 0);
+    switch ((code / 100) * 100)
+    {
+    case 200:
+        ECBase::ECString::Format(&msg, L"%s: success (%d)", label, code);
+        Stub::NoOp(0, msg.ToNarrow().c_str());
+        break;
+    case 400:
+        ECBase::ECString::Format(&msg, L"%s: client error %d", label, code);
+        Stub::NoOp(0, msg.ToNarrow().c_str());
+        break;
+    case 500:
+        ECBase::ECString::Format(&msg, L"%s: server error %d", label, code);
+        Stub::NoOp(0, msg.ToNarrow().c_str());
+        break;
+    default:
+        ECBase::ECString::Format(&msg, L"%s: unexpected result code %d", label, code);
+        Stub::NoOp(0, msg.ToNarrow().c_str());
+        break;
+    }
+    return result;
 }
 
 // From src/Online/0x00490220_HttpManager_UpdateUpload.cpp
 // FUNCTION: 0x00490220
-void HttpManager::UpdateUpload() {
-  ECBase::ECString label(name);
-  ECBase::ECString msg;
-  if (state == 2) {
-    if (sent < total) {
-      int n = DirtySDK::ProtoHttpSend(proto, data + sent, total - sent);
-      if (n > 0) {
-        sent += n;
-        ECBase::ECString::Format(&msg, L"%s: uploaded %d bytes", label.c_str(),
-                                 sent);
-        LOG(msg);
-      }
-    }
-    if (flag25 == 1 && sent == total) {
-      DirtySDK::ProtoHttpSend(proto, 0, 0);
-      flag25 = 0;
-    }
-    DirtySDK::ProtoHttpUpdate(proto);
-    char buf[0x400];
-    int status = DirtySDK::ProtoHttpStatus(proto, 0x696e666f, buf, 0x400);
-    if ((status / 100) * 100 == 100) {
-      ECBase::ECString hdr(buf);
-      ECBase::ECString::Format(&msg,
-                               L"http: received %d response "
-                               L"header\n----------------------------------\n%"
-                               L"s----------------------------------\n",
-                               status, hdr.c_str());
-      LOG(msg);
-    }
-    int done = CheckDone(proto, name);
-    if (done != 0) {
-      if (done > 0) {
-        int elapsed = GetTickCount() - tick;
-        ECBase::ECString::Format(&msg, L"%s: upload complete (%d bytes)",
-                                 label.c_str(), sent);
-        LOG(msg);
-        int bytes = sent;
-        float fe = (float)elapsed;
-        ECBase::ECString::Format(
-            &msg, L"pload time: %d bytes in %.2f seconds (%.3f k/sec)", bytes,
-            fe / 1000.0, (bytes * 1000.0) / (fe * 1024.0));
-        LOG(msg);
-        memset(buf, 0, 0x400);
-        if (DirtySDK::ProtoHttpRecv(proto, buf, 1, 0x400) > 0) {
-          ECBase::ECString res(buf);
-          ECBase::ECString::Format(&msg, L"http result:\n%s", res.c_str());
-          Stub::NoOp(0, msg.ToNarrow().c_str());
+void HttpManager::UpdateUpload()
+{
+    ECBase::ECString label(name);
+    ECBase::ECString msg;
+    if (state == 2)
+    {
+        if (sent < total)
+        {
+            int n = DirtySDK::ProtoHttpSend(proto, data + sent, total - sent);
+            if (n > 0)
+            {
+                sent += n;
+                ECBase::ECString::Format(&msg, L"%s: uploaded %d bytes", label.c_str(), sent);
+                LOG(msg);
+            }
         }
-      }
-      state = 0;
+        if (flag25 == 1 && sent == total)
+        {
+            DirtySDK::ProtoHttpSend(proto, 0, 0);
+            flag25 = 0;
+        }
+        DirtySDK::ProtoHttpUpdate(proto);
+        char buf[0x400];
+        int status = DirtySDK::ProtoHttpStatus(proto, 0x696e666f, buf, 0x400);
+        if ((status / 100) * 100 == 100)
+        {
+            ECBase::ECString hdr(buf);
+            ECBase::ECString::Format(&msg,
+                                     L"http: received %d response "
+                                     L"header\n----------------------------------\n%"
+                                     L"s----------------------------------\n",
+                                     status, hdr.c_str());
+            LOG(msg);
+        }
+        int done = CheckDone(proto, name);
+        if (done != 0)
+        {
+            if (done > 0)
+            {
+                int elapsed = GetTickCount() - tick;
+                ECBase::ECString::Format(&msg, L"%s: upload complete (%d bytes)", label.c_str(), sent);
+                LOG(msg);
+                int bytes = sent;
+                float fe = (float)elapsed;
+                ECBase::ECString::Format(&msg, L"pload time: %d bytes in %.2f seconds (%.3f k/sec)", bytes, fe / 1000.0,
+                                         (bytes * 1000.0) / (fe * 1024.0));
+                LOG(msg);
+                memset(buf, 0, 0x400);
+                if (DirtySDK::ProtoHttpRecv(proto, buf, 1, 0x400) > 0)
+                {
+                    ECBase::ECString res(buf);
+                    ECBase::ECString::Format(&msg, L"http result:\n%s", res.c_str());
+                    Stub::NoOp(0, msg.ToNarrow().c_str());
+                }
+            }
+            state = 0;
+        }
     }
-  }
 }
 
 // From src/Online/0x004908A0_HttpManager_HttpManager.cpp
 // FUNCTION: 0x004908A0
-HttpManager::~HttpManager() {
-  if (proto != 0) {
-    DirtySDK::ProtoHttpDestroy(proto);
-    proto = 0;
-  }
+HttpManager::~HttpManager()
+{
+    if (proto != 0)
+    {
+        DirtySDK::ProtoHttpDestroy(proto);
+        proto = 0;
+    }
 }
 
 // From src/Online/0x00490B20_HttpManager_HttpManager.cpp
 // FUNCTION: 0x00490B20
-HttpManager::HttpManager() : queue(0), records(0) {
-  flag24 = 0;
-  flag25 = 0;
-  unk8 = 0;
-  proto = 0;
-  unk10[1] = 0;
-  field20 = 5;
-  unk10[3] = 0;
-  unk10[2] = 0;
-  unk10[0] = 0;
-  unk4 = 0;
-  unk50 = 0;
-  tick = 0;
-  unk4c = 0;
-  ECBase::ECString key("Dragon Age : HttpManager");
-  strncpy(name, key.ToNarrow().c_str(), 0x20);
+HttpManager::HttpManager() : queue(0), records(0)
+{
+    flag24 = 0;
+    flag25 = 0;
+    unk8 = 0;
+    proto = 0;
+    unk10[1] = 0;
+    field20 = 5;
+    unk10[3] = 0;
+    unk10[2] = 0;
+    unk10[0] = 0;
+    unk4 = 0;
+    unk50 = 0;
+    tick = 0;
+    unk4c = 0;
+    ECBase::ECString key("Dragon Age : HttpManager");
+    strncpy(name, key.ToNarrow().c_str(), 0x20);
 }
 
 // From src/Online/0x00490C20_HttpManager_Shutdown.cpp
 // FUNCTION: 0x00490C20
-void HttpManager::Shutdown() {
-  queue.Clear(false);
-  if (proto != 0) {
-    DirtySDK::ProtoHttpDestroy(proto);
-    proto = 0;
-  }
+void HttpManager::Shutdown()
+{
+    queue.Clear(false);
+    if (proto != 0)
+    {
+        DirtySDK::ProtoHttpDestroy(proto);
+        proto = 0;
+    }
 }
 
 // From src/Online/0x00490C50_HttpManager_QueueRequest.cpp
 // FUNCTION: 0x00490C50
-void HttpManager::QueueRequest(Online::HttpRequest *request) {
-  Online::HttpRecord rec;
-  rec.isPost = request->enabled;
-  rec.type = request->type;
-  request->BuildHeaders(rec.headers);
-  request->BuildQueryString(rec.body);
-  if (!IsQueued(&rec)) {
-    queue.push_back(rec);
-  }
+void HttpManager::QueueRequest(Online::HttpRequest *request)
+{
+    Online::HttpRecord rec;
+    rec.isPost = request->enabled;
+    rec.type = request->type;
+    request->BuildHeaders(rec.headers);
+    request->BuildQueryString(rec.body);
+    if (!IsQueued(&rec))
+    {
+        queue.push_back(rec);
+    }
 }
 
 // From src/Online/0x00490D10_HttpManager_QueueResponse.cpp
 // FUNCTION: 0x00490D10
-void HttpManager::QueueResponse(void *body, int length) {
-  ECBase::ECString text((const char *)body, length);
-  OnlineRec24 rec;
-  rec.id = field48;
-  rec.payload = text;
-  rec.status = GetResponseStatusCode();
-  records.push_back(rec);
+void HttpManager::QueueResponse(void *body, int length)
+{
+    ECBase::ECString text((const char *)body, length);
+    OnlineRec24 rec;
+    rec.id = field48;
+    rec.payload = text;
+    rec.status = GetResponseStatusCode();
+    records.push_back(rec);
 }
 
 // From src/Online/0x00490DE0_HttpManager_UpdateDownload.cpp
 // FUNCTION: 0x00490DE0
-void HttpManager::UpdateDownload() {
-  if (unk50 == 1) {
-    ECBase::ECString label(name);
-    ECBase::ECString text;
-    DirtySDK::ProtoHttpUpdate(proto);
-    char recv[0x400];
-    int n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
-    while (n > 0) {
-      char *dst;
-      if (unk4c == 0) {
-        dst = (char *)::operator new(n + 1);
-        memset(dst, 0, n + 1);
-        strncpy(dst, recv, n);
-      } else {
-        dst = (char *)::operator new(unk8 + n + 1);
-        memset(dst, 0, unk8 + n + 1);
-        strncpy(dst, (char *)unk4c, unk8);
-        strncat(dst + unk8, recv, n);
-        if (unk4c != 0) {
-          ::operator delete((void *)unk4c);
-          unk4c = 0;
+void HttpManager::UpdateDownload()
+{
+    if (unk50 == 1)
+    {
+        ECBase::ECString label(name);
+        ECBase::ECString text;
+        DirtySDK::ProtoHttpUpdate(proto);
+        char recv[0x400];
+        int n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
+        while (n > 0)
+        {
+            char *dst;
+            if (unk4c == 0)
+            {
+                dst = (char *)::operator new(n + 1);
+                memset(dst, 0, n + 1);
+                strncpy(dst, recv, n);
+            }
+            else
+            {
+                dst = (char *)::operator new(unk8 + n + 1);
+                memset(dst, 0, unk8 + n + 1);
+                strncpy(dst, (char *)unk4c, unk8);
+                strncat(dst + unk8, recv, n);
+                if (unk4c != 0)
+                {
+                    ::operator delete((void *)unk4c);
+                    unk4c = 0;
+                }
+            }
+            unk8 += n;
+            unk4c = (int)dst;
+            ECBase::ECString::Format(&text, L"%s: http response - length(%d)\n", label.c_str(), n);
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            Stub::NoOp(0, recv);
+            n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
         }
-      }
-      unk8 += n;
-      unk4c = (int)dst;
-      ECBase::ECString::Format(&text, L"%s: http response - length(%d)\n",
-                               label.c_str(), n);
-      Stub::NoOp(0, text.ToNarrow().c_str());
-      Stub::NoOp(0, recv);
-      n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
+        if (n < 0 && n != -3)
+        {
+            int elapsed = (int)(GetTickCount() - tick);
+            const wchar_t *labelText = label.c_str();
+            ECBase::ECString::Format(&text, L"%s: download complete (%d bytes)", labelText, unk8);
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            const wchar_t *labelText2 = label.c_str();
+            int bytes = unk8;
+            float secs = (float)elapsed;
+            ECBase::ECString::Format(&text, L"%s: download time: %d bytes in %.2f seconds (%.3f k/sec)", labelText2,
+                                     bytes, (double)secs / 1000.0, ((double)bytes * 1000.0) / ((double)secs * 1024.0));
+            Stub::NoOp(0, text.ToNarrow().c_str());
+            QueueResponse((void *)unk4c, unk8);
+            unk8 = 0;
+            unk10[1] = 0;
+            unk10[3] = 0;
+            unk10[2] = 0;
+            if (unk10[0] != 0)
+            {
+                ::operator delete((void *)unk10[0]);
+                unk10[0] = 0;
+            }
+            unk4 = 0;
+            tick = 0;
+            if (unk4c != 0)
+            {
+                ::operator delete((void *)unk4c);
+                unk4c = 0;
+            }
+            unk50 = 0;
+        }
     }
-    if (n < 0 && n != -3) {
-      int elapsed = (int)(GetTickCount() - tick);
-      const wchar_t *labelText = label.c_str();
-      ECBase::ECString::Format(&text, L"%s: download complete (%d bytes)",
-                               labelText, unk8);
-      Stub::NoOp(0, text.ToNarrow().c_str());
-      const wchar_t *labelText2 = label.c_str();
-      int bytes = unk8;
-      float secs = (float)elapsed;
-      ECBase::ECString::Format(
-          &text, L"%s: download time: %d bytes in %.2f seconds (%.3f k/sec)",
-          labelText2, bytes, (double)secs / 1000.0,
-          ((double)bytes * 1000.0) / ((double)secs * 1024.0));
-      Stub::NoOp(0, text.ToNarrow().c_str());
-      QueueResponse((void *)unk4c, unk8);
-      unk8 = 0;
-      unk10[1] = 0;
-      unk10[3] = 0;
-      unk10[2] = 0;
-      if (unk10[0] != 0) {
-        ::operator delete((void *)unk10[0]);
-        unk10[0] = 0;
-      }
-      unk4 = 0;
-      tick = 0;
-      if (unk4c != 0) {
-        ::operator delete((void *)unk4c);
-        unk4c = 0;
-      }
-      unk50 = 0;
-    }
-  }
 }
 
 // From src/Online/0x00491180_HttpManager_Update.cpp
 // FUNCTION: 0x00491180
-void HttpManager::Update() {
-  if (proto == 0)
-    return;
-  if (unk50 != 0) {
-    if (unk50 == 1) {
-      UpdateDownload();
-      return;
+void HttpManager::Update()
+{
+    if (proto == 0)
+        return;
+    if (unk50 != 0)
+    {
+        if (unk50 == 1)
+        {
+            UpdateDownload();
+            return;
+        }
+        if (unk50 == 2)
+        {
+            UpdateUpload();
+        }
+        return;
     }
-    if (unk50 == 2) {
-      UpdateUpload();
+    if (queue.size() > 0)
+    {
+        InitiateRequest(&queue[0]);
+        queue.RemoveAt(0);
     }
-    return;
-  }
-  if (queue.size() > 0) {
-    InitiateRequest(&queue[0]);
-    queue.RemoveAt(0);
-  }
 }
 
 // This element type's element-or-default access: out of line in the exe, with
 // HttpManager's code (HttpManager.h declares the specialization). Defined after
 // Update, its caller, which calls it rather than inlining it.
 // FUNCTION: 0x0048F780
-template <>
-__declspec(noinline) Online::HttpRecord &
-ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n) {
-  if (n < this->size())
-    return CheckedAt(n);
-  return s_default;
+template <> __declspec(noinline) Online::HttpRecord &ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n)
+{
+    if (n < this->size())
+        return CheckedAt(n);
+    return s_default;
 }

@@ -17,29 +17,28 @@ template <> void SoundSetTree::_Erase(_Nodeptr);
 
 template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(const FloatArray &);
 template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int);
-template <>
-FloatArray &ECBase::ECDynArray<Math::Float4>::operator=(const FloatArray &);
+template <> FloatArray &ECBase::ECDynArray<Math::Float4>::operator=(const FloatArray &);
 
 // FUNCTION: 0x004FF0E0
-template <> HandleMap::Iterator HandleMap::Find(const unsigned int &key) {
-  Iterator result;
-  Tree::iterator found = entries.find(key);
-  if (found != entries.end()) {
-    result.valid = true;
-    result.it = found;
-  }
-  return result;
+template <> HandleMap::Iterator HandleMap::Find(const unsigned int &key)
+{
+    Iterator result;
+    Tree::iterator found = entries.find(key);
+    if (found != entries.end())
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
 }
 
 // FUNCTION: 0x005016E0 std::_Tree::_Buynode
-template FloatArrayTree::_Nodeptr
-FloatArrayTree::_Buynode(FloatArrayTree::_Nodeptr, FloatArrayTree::_Nodeptr,
-                         FloatArrayTree::_Nodeptr,
-                         const FloatArrayTree::value_type &, char);
+template FloatArrayTree::_Nodeptr FloatArrayTree::_Buynode(FloatArrayTree::_Nodeptr, FloatArrayTree::_Nodeptr,
+                                                           FloatArrayTree::_Nodeptr, const FloatArrayTree::value_type &,
+                                                           char);
 
 // FUNCTION: 0x00501790 std::_Tree::_Copy
-template FloatArrayTree::_Nodeptr
-    FloatArrayTree::_Copy(FloatArrayTree::_Nodeptr, FloatArrayTree::_Nodeptr);
+template FloatArrayTree::_Nodeptr FloatArrayTree::_Copy(FloatArrayTree::_Nodeptr, FloatArrayTree::_Nodeptr);
 
 // FUNCTION: 0x00501D00 std::_Tree::_Copy
 template void FloatArrayTree::_Copy(const FloatArrayTree &);
@@ -48,41 +47,45 @@ template void FloatArrayTree::_Copy(const FloatArrayTree &);
 template Map<unsigned int, FloatArray>::Map(FloatArray);
 
 // FUNCTION: 0x0051F4F0
-template <>
-void *&Map<unsigned int, void *>::FindValue(const unsigned int &key) {
-  Tree::iterator found;
-  found = entries.find(key);
-  return found != entries.end() ? found->second : defaultValue;
+template <> void *&Map<unsigned int, void *>::FindValue(const unsigned int &key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    return found != entries.end() ? found->second : defaultValue;
 }
 
 // FUNCTION: 0x005BDF30
-template <> void SoundSetMap::ClearMapOfOwnedVectors() {
-  for (Tree::iterator it = entries.begin(); it != entries.end(); ++it) {
-    delete it->second;
-  }
-  entries.clear();
+template <> void SoundSetMap::ClearMapOfOwnedVectors()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
 }
 
 // FUNCTION: 0x005D0B10
-template <>
-EC::RoomBounds &Map<int, EC::RoomBounds>::FindValue(const int &key) {
-  Tree::iterator found;
-  found = entries.find(key);
-  return found != entries.end() ? found->second : defaultValue;
+template <> EC::RoomBounds &Map<int, EC::RoomBounds>::FindValue(const int &key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    return found != entries.end() ? found->second : defaultValue;
 }
 
 // FUNCTION: 0x00680DE0
-template <> void TeamMap::MapEraseDeleteVector(const int &key) {
-  Tree::iterator found;
-  found = entries.find(key);
-  if (found != entries.end()) {
-    delete found->second;
-    entries.erase(found);
-  }
+template <> void TeamMap::MapEraseDeleteVector(const int &key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    if (found != entries.end())
+    {
+        delete found->second;
+        entries.erase(found);
+    }
 }
 
 // FUNCTION: 0x007BD920
-template <>
-bool HandleMap::Insert(const unsigned int &key, const RefHandle &value) {
-  return entries.insert(Tree::value_type(key, value)).second;
+template <> bool HandleMap::Insert(const unsigned int &key, const RefHandle &value)
+{
+    return entries.insert(Tree::value_type(key, value)).second;
 }

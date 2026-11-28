@@ -42,45 +42,48 @@
 #include "GroupHostility.h"
 #include "CAmbientDialogManager.h"
 
-class EventListenerEntry : public EventListener {};
+class EventListenerEntry : public EventListener
+{
+};
 
 template <>
-inline __declspec(noinline) void
-std::vector<EventListenerEntry *>::push_back(EventListenerEntry *const &_Val) {
-  if (size() < capacity())
-    _Mylast = _Ufill(_Mylast, 1, _Val);
-  else
-    insert(end(), _Val);
+inline __declspec(noinline) void std::vector<EventListenerEntry *>::push_back(EventListenerEntry *const &_Val)
+{
+    if (size() < capacity())
+        _Mylast = _Ufill(_Mylast, 1, _Val);
+    else
+        insert(end(), _Val);
 }
 
 template <>
-inline __declspec(noinline) void
-ECBase::ECDynArray<EventListenerEntry *>::InsertAt(
-    EventListenerEntry *const &value, unsigned int index) {
-  if (index < this->size())
-    this->insert(this->begin() + index, value);
-  else
-    this->push_back(value);
+inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
+                                                                                    unsigned int index)
+{
+    if (index < this->size())
+        this->insert(this->begin() + index, value);
+    else
+        this->push_back(value);
 }
 
-template <>
-std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
+template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
 
 template <> std::basic_string<wchar_t>::~basic_string();
 
-template <>
-ECBase::ECDynArray<CCModule::AreaListEntry>::ECDynArray(unsigned int);
+template <> ECBase::ECDynArray<CCModule::AreaListEntry>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
 
 // The exe inlines the release (PreloadCifResources 0x00602780).
-inline Resources::~Resources() { Release(); }
+inline Resources::~Resources()
+{
+    Release();
+}
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
 template <> std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
 template <>
-__forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(
-    const ECDynArray &other)
-    : std::vector<MiniMapPair>(other) {}
+__forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other) : std::vector<MiniMapPair>(other)
+{
+}
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -92,806 +95,902 @@ extern int DAT_00AF0468;
 extern unsigned int g_timeBeforeDecay;
 extern ECBase::ECString g_emptyString;
 
-template <class T>
-static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr,
-                                           unsigned int i) {
-  if (i < arr.InlineSize()) {
-    _ReadWriteBarrier();
-    return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
-  }
-  return ECBase::ECDynArray<T>::s_default;
+template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
+{
+    if (i < arr.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
+    }
+    return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T>
-static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr,
-                                          unsigned int i) {
-  return arr.RawFirst() != 0 && i < arr.InlineSize();
+template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
+{
+    return arr.RawFirst() != 0 && i < arr.InlineSize();
 }
 
-template <class T>
-static __forceinline unsigned
-VolatileDynSize(volatile ECBase::ECDynArray<T> *arr) {
-  ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
-  T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
-  return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
+template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
+{
+    ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
+    T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
+    return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
 }
 
-template <class T>
-static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr,
-                                      unsigned index) {
-  if (index < VolatileDynSize(arr))
-    return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
-  return ECBase::ECDynArray<T>::s_default;
+template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
+{
+    if (index < VolatileDynSize(arr))
+        return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
+    return ECBase::ECDynArray<T>::s_default;
 }
 
-struct SmallImage {
-  unsigned char *data;
-  unsigned size;
-  SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s) {}
+struct SmallImage
+{
+    unsigned char *data;
+    unsigned size;
+    SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s)
+    {
+    }
 };
 
 // ReadWStringById constructs a string in caller-provided storage.
-struct ReadStringResult {
-  wchar_t storage[14];
-  __forceinline ReadStringResult(Gff4::StructReader &reader, unsigned id,
-                                 const ECBase::ECString &defaultText) {
-    reader.ReadWStringById(this, id, (void *)&defaultText);
-  }
-  __forceinline ~ReadStringResult() { ((ECBase::ECString *)this)->~ECString(); }
+struct ReadStringResult
+{
+    wchar_t storage[14];
+    __forceinline ReadStringResult(Gff4::StructReader &reader, unsigned id, const ECBase::ECString &defaultText)
+    {
+        reader.ReadWStringById(this, id, (void *)&defaultText);
+    }
+    __forceinline ~ReadStringResult()
+    {
+        ((ECBase::ECString *)this)->~ECString();
+    }
 };
 
-struct TagStringStorage {
-  unsigned char bytes[sizeof(ECBase::ECString)];
-  TagStringStorage(ECBase::ECString *tag);
-  __forceinline ~TagStringStorage() {
-    ((ECBase::ECString *)bytes)->~ECString();
-  }
+struct TagStringStorage
+{
+    unsigned char bytes[sizeof(ECBase::ECString)];
+    TagStringStorage(ECBase::ECString *tag);
+    __forceinline ~TagStringStorage()
+    {
+        ((ECBase::ECString *)bytes)->~ECString();
+    }
 };
-inline void *operator new(size_t, TagStringStorage &storage) throw() {
-  return storage.bytes;
+inline void *operator new(size_t, TagStringStorage &storage) throw()
+{
+    return storage.bytes;
 }
-__forceinline TagStringStorage::TagStringStorage(ECBase::ECString *tag) {
-  new (*this) ECBase::ECString(tag->Left(0x40));
+__forceinline TagStringStorage::TagStringStorage(ECBase::ECString *tag)
+{
+    new (*this) ECBase::ECString(tag->Left(0x40));
 }
 
-struct __declspec(align(16)) Align16 {
-  float x, y, z, w;
+struct __declspec(align(16)) Align16
+{
+    float x, y, z, w;
 };
 
-struct ModuleIdInfo {
-  char id[32];
-  int creator;
-  unsigned version;
+struct ModuleIdInfo
+{
+    char id[32];
+    int creator;
+    unsigned version;
 };
 
 // FUNCTION: 0x0051B370
-ECBase::ECString CCModule::ForScript_GetName() { return name; }
+ECBase::ECString CCModule::ForScript_GetName()
+{
+    return name;
+}
 
 // From src/World/0x005FE140_CCModule_DropAreaList.cpp
 // FUNCTION: 0x005FE140
-void CCModule::DropAreaList() {
-  if (areaList != 0) {
-    delete areaList;
-    areaList = 0;
-  }
+void CCModule::DropAreaList()
+{
+    if (areaList != 0)
+    {
+        delete areaList;
+        areaList = 0;
+    }
 }
 
 // From src/World/0x005FE170_CCModule_CreateAreaList.cpp
 // FUNCTION: 0x005FE170
-void CCModule::CreateAreaList(ResRef *name) {
-  if (areaList == 0) {
-    areaList = new CSAreaList(*name);
-  }
+void CCModule::CreateAreaList(ResRef *name)
+{
+    if (areaList == 0)
+    {
+        areaList = new CSAreaList(*name);
+    }
 }
 
 // From src/World/0x005FE200_CCModule_UpdateAreaList.cpp
 // FUNCTION: 0x005FE200
-void CCModule::UpdateAreaList() {
-  if (areaList != 0) {
-    if (areaList->UpdateStep() == 0) {
-      timer->Update();
-      return;
+void CCModule::UpdateAreaList()
+{
+    if (areaList != 0)
+    {
+        if (areaList->UpdateStep() == 0)
+        {
+            timer->Update();
+            return;
+        }
     }
-  }
 }
 
 // From src/World/0x005FE230_CCModule_LoadAreas.cpp
 // FUNCTION: 0x005FE230
-int CCModule::LoadAreas() { return areaList->LoadAreas(); }
+int CCModule::LoadAreas()
+{
+    return areaList->LoadAreas();
+}
 
 // From src/World/0x005FE240_CCModule_GetDebugString.cpp
 // FUNCTION: 0x005FE240
-void CCModule::GetDebugString(void *out) {
-  CGameObject::GetDebugString(out);
-  *(ECBase::ECString *)out =
-      ((ECBase::ECString *)out)->operator+(L" ResRef:") + name;
+void CCModule::GetDebugString(void *out)
+{
+    CGameObject::GetDebugString(out);
+    *(ECBase::ECString *)out = ((ECBase::ECString *)out)->operator+(L" ResRef:") + name;
 }
 
 // From src/World/0x005FE460_CCModule_RestoreStateOnAreas.cpp
 // FUNCTION: 0x005FE460
-void CCModule::RestoreStateOnAreas() { areaList->RestoreStateOnAreas(); }
+void CCModule::RestoreStateOnAreas()
+{
+    areaList->RestoreStateOnAreas();
+}
 
 // From src/World/0x005FE470_CCModule_CurrentArea.cpp
 // FUNCTION: 0x005FE470
-CCArea *CCModule::CurrentArea() {
-  CCArea *area = overrideArea;
-  if (area == 0 || area->sceneActive == 0) {
-    CCPlayer *p = g_clientExoApp->player;
-    if (p != 0) {
-      CCCreature *c = p->GetControlledCreature();
-      if (c != 0) {
-        return c->GetArea();
-      }
+CCArea *CCModule::CurrentArea()
+{
+    CCArea *area = overrideArea;
+    if (area == 0 || area->sceneActive == 0)
+    {
+        CCPlayer *p = g_clientExoApp->player;
+        if (p != 0)
+        {
+            CCCreature *c = p->GetControlledCreature();
+            if (c != 0)
+            {
+                return c->GetArea();
+            }
+        }
+        return 0;
     }
-    return 0;
-  }
-  return area;
+    return area;
 }
 
 // From src/World/0x005FE800_CCModule_Update.cpp
 // FUNCTION: 0x005FE800
-int CCModule::Update(float dt) {
-  CCArea *area = CurrentArea();
-  if (area != 0) {
-    area->Update(dt);
-  }
-  if (armyControl != 0) {
-    armyControl->UpdateCooldowns(dt);
-  }
-  return 1;
+int CCModule::Update(float dt)
+{
+    CCArea *area = CurrentArea();
+    if (area != 0)
+    {
+        area->Update(dt);
+    }
+    if (armyControl != 0)
+    {
+        armyControl->UpdateCooldowns(dt);
+    }
+    return 1;
 }
 
 // From src/World/0x005FE840_CCModule_RunEventScript.cpp
 // FUNCTION: 0x005FE840
-void CCModule::RunEventScript(CScriptEvent *ev, void *script, bool fire) {
-  CScriptEvent *prev = currentEvent;
-  currentEvent = ev;
-  g_pVirtualMachine->RunScript((ECBase::ECString *)script,
-                               CGameObject_data.Get(), 1, ev->type);
-  if (fire) {
-    delete ev;
-  }
-  currentEvent = prev;
+void CCModule::RunEventScript(CScriptEvent *ev, void *script, bool fire)
+{
+    CScriptEvent *prev = currentEvent;
+    currentEvent = ev;
+    g_pVirtualMachine->RunScript((ECBase::ECString *)script, CGameObject_data.Get(), 1, ev->type);
+    if (fire)
+    {
+        delete ev;
+    }
+    currentEvent = prev;
 }
 
 // From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
 // FUNCTION: 0x005FE8A0
-EventListenerEntry *CCModule::FindEventListener(unsigned int eventId) {
-  for (unsigned int i = 0;; ++i) {
-    if (!(i < eventListeners.size()))
-      return 0;
-    EventListenerEntry *e = (*eventListeners.GetOrDefault(i));
-    if (e && e->eventType == (int)eventId)
-      return e;
-  }
+EventListenerEntry *CCModule::FindEventListener(unsigned int eventId)
+{
+    for (unsigned int i = 0;; ++i)
+    {
+        if (!(i < eventListeners.size()))
+            return 0;
+        EventListenerEntry *e = (*eventListeners.GetOrDefault(i));
+        if (e && e->eventType == (int)eventId)
+            return e;
+    }
 }
 
 // FUNCTION: 0x005FE900
-int CCModule::OnGameLoaded() {
-  RestoreStateOnAreas();
-  unk170 = 1;
-  vf64();
-  return 0;
+int CCModule::OnGameLoaded()
+{
+    RestoreStateOnAreas();
+    unk170 = 1;
+    vf64();
+    return 0;
 }
 
 // From src/World/0x005FEB00_CCModule_RunEventScripts.cpp
 // FUNCTION: 0x005FEB00
-void CCModule::RunEventScripts(void *event) {
-  RunEventScript((CScriptEvent *)event, &eventScriptName, false);
-  unsigned i = 0;
-  int off = 0;
-  while (i < extraEventScriptNames.InlineSize()) {
-    ECBase::ECString *p;
-    if (i < extraEventScriptNames.InlineSize())
-      p = (ECBase::ECString *)((char *)extraEventScriptNames.RawFirst() + off);
-    else
-      p = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-    if (p->size() != 0) {
-      ECBase::ECString *q;
-      if (i < extraEventScriptNames.InlineSize())
-        q = (ECBase::ECString *)((char *)extraEventScriptNames.RawFirst() +
-                                 off);
-      else
-        q = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-      RunEventScript((CScriptEvent *)event, q, false);
+void CCModule::RunEventScripts(void *event)
+{
+    RunEventScript((CScriptEvent *)event, &eventScriptName, false);
+    unsigned i = 0;
+    int off = 0;
+    while (i < extraEventScriptNames.InlineSize())
+    {
+        ECBase::ECString *p;
+        if (i < extraEventScriptNames.InlineSize())
+            p = (ECBase::ECString *)((char *)extraEventScriptNames.RawFirst() + off);
+        else
+            p = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+        if (p->size() != 0)
+        {
+            ECBase::ECString *q;
+            if (i < extraEventScriptNames.InlineSize())
+                q = (ECBase::ECString *)((char *)extraEventScriptNames.RawFirst() + off);
+            else
+                q = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+            RunEventScript((CScriptEvent *)event, q, false);
+        }
+        i++;
+        off += 0x1c;
     }
-    i++;
-    off += 0x1c;
-  }
-  if (event != 0) {
-    delete (CScriptEvent *)event;
-  }
+    if (event != 0)
+    {
+        delete (CScriptEvent *)event;
+    }
 }
 
 // From src/World/0x005FF010_CCModule_ReadScriptVariablesFromCifs.cpp
 // FUNCTION: 0x005FF010
-void CCModule::ReadScriptVariablesFromCifs() {
-  int count = cifs.size();
-  if (count > 0) {
-    for (int i = count - 1; i >= 0; --i) {
-      Gff4::ImageView v(cifs[i].Data(), cifs[i].Size());
-      if (v.IsValid()) {
-        Gff4::StructReader reader;
-        v.GetRootStructReader(&reader);
-        variableTable.ReadFromListField17000(&reader, 1, false);
-      }
+void CCModule::ReadScriptVariablesFromCifs()
+{
+    int count = cifs.size();
+    if (count > 0)
+    {
+        for (int i = count - 1; i >= 0; --i)
+        {
+            Gff4::ImageView v(cifs[i].Data(), cifs[i].Size());
+            if (v.IsValid())
+            {
+                Gff4::StructReader reader;
+                v.GetRootStructReader(&reader);
+                variableTable.ReadFromListField17000(&reader, 1, false);
+            }
+        }
     }
-  }
 }
 
 // From src/World/0x005FF100_CCModule_ReadRimTreesFromCifs.cpp
 // FUNCTION: 0x005FF100
-void CCModule::ReadRimTreesFromCifs(void *reader) {
-  bool notSame = true;
-  ModuleResourceManager *mrm = g_clientExoApp->moduleResourceManager;
-  void *root = mrm->rootTree;
-  if (root != 0) {
-    ReadStringResult text(unk30C, 0xcdd, ECBase::ECString());
-    if (((ECBase::ECString *)&text)->EqualsNoCase(&mrm->loadedModuleName) ==
-        notSame)
-      notSame = false;
-  }
-  if (notSame)
-    mrm->ReadTree((Gff4::StructReader *)reader, 0);
-  for (unsigned int i = 0; i < cifs.size(); ++i) {
-    SmallImage v(cifs.GetOrDefault(i)->Data(), cifs.GetOrDefault(i)->Size());
-    if (v.data != 0 && v.size > 0x1c && *(unsigned int *)v.data == 0x20464647 &&
-        ((unsigned int *)v.data)[1] == 0x302e3456) {
-      Gff4::StructReader buf;
-      ((Gff4::ImageView *)&v)->GetRootStructReader(&buf);
-      ECBase::ECString name = cifs.GetOrDefault(i)->GetSourceName();
-      name = name.CheckedSubstring(0, name.Find(DAT_00ade368, 0));
-      mrm->ReadTree(&buf, &name);
+void CCModule::ReadRimTreesFromCifs(void *reader)
+{
+    bool notSame = true;
+    ModuleResourceManager *mrm = g_clientExoApp->moduleResourceManager;
+    void *root = mrm->rootTree;
+    if (root != 0)
+    {
+        ReadStringResult text(unk30C, 0xcdd, ECBase::ECString());
+        if (((ECBase::ECString *)&text)->EqualsNoCase(&mrm->loadedModuleName) == notSame)
+            notSame = false;
     }
-  }
+    if (notSame)
+        mrm->ReadTree((Gff4::StructReader *)reader, 0);
+    for (unsigned int i = 0; i < cifs.size(); ++i)
+    {
+        SmallImage v(cifs.GetOrDefault(i)->Data(), cifs.GetOrDefault(i)->Size());
+        if (v.data != 0 && v.size > 0x1c && *(unsigned int *)v.data == 0x20464647 &&
+            ((unsigned int *)v.data)[1] == 0x302e3456)
+        {
+            Gff4::StructReader buf;
+            ((Gff4::ImageView *)&v)->GetRootStructReader(&buf);
+            ECBase::ECString name = cifs.GetOrDefault(i)->GetSourceName();
+            name = name.CheckedSubstring(0, name.Find(DAT_00ade368, 0));
+            mrm->ReadTree(&buf, &name);
+        }
+    }
 }
 
 // From src/World/0x005FF370_CCModule_FindTagIndex.cpp
 // FUNCTION: 0x005FF370
-unsigned int CCModule::FindTagIndex(const wchar_t *tag) {
-  int size = tagIndex.InlineSize();
-  int lo = 0;
-  int lastIndex = size - 1;
-  int hi = lastIndex;
-  while (lo < hi || lo == lastIndex) {
-    int mid = (lo + hi) >> 1;
-    if (wcscmp(tagIndex[mid].name, tag) >= 0) {
-      if (mid == hi)
-        return mid;
-      hi = mid;
-    } else {
-      lo = mid + 1;
+unsigned int CCModule::FindTagIndex(const wchar_t *tag)
+{
+    int size = tagIndex.InlineSize();
+    int lo = 0;
+    int lastIndex = size - 1;
+    int hi = lastIndex;
+    while (lo < hi || lo == lastIndex)
+    {
+        int mid = (lo + hi) >> 1;
+        if (wcscmp(tagIndex[mid].name, tag) >= 0)
+        {
+            if (mid == hi)
+                return mid;
+            hi = mid;
+        }
+        else
+        {
+            lo = mid + 1;
+        }
     }
-  }
-  return lo;
+    return lo;
 }
 
 // From src/World/0x005FF450_CCModule_ForScript_GetObjectByTag.cpp
 // FUNCTION: 0x005FF450
-int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset) {
-  ECBase::ECString s = tag->Left(0x40);
-  const wchar_t *p = s.c_str();
-  unsigned idx = FindTagIndex(p);
-  idx += offset;
-  if (DynArrayIsValid(tagIndex, idx)) {
-    if (((ECBase::ECString *)&s)
-            ->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx))) {
-      return ((TagIndexEntry *)tagIndex.At(idx))->unk84;
+int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
+{
+    ECBase::ECString s = tag->Left(0x40);
+    const wchar_t *p = s.c_str();
+    unsigned idx = FindTagIndex(p);
+    idx += offset;
+    if (DynArrayIsValid(tagIndex, idx))
+    {
+        if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
+        {
+            return ((TagIndexEntry *)tagIndex.At(idx))->unk84;
+        }
     }
-  }
-  return -1;
+    return -1;
 }
 
 // From src/World/0x005FF580_CCModule_GetObjectIdByTag.cpp
 // FUNCTION: 0x005FF580
-int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType,
-                               unsigned skip) {
-  TagStringStorage storage(tag);
-  ECBase::ECString &s = *(ECBase::ECString *)storage.bytes;
-  CGameObjectArray *objects = 0;
-  const wchar_t *p = s.c_str();
-  unsigned index = FindTagIndex(p);
-  volatile unsigned skipLeft = skip;
-  for (; DynArrayIsValid(tagIndex, index); ++index) {
-    if (!s.EqualsNoCase(DynArrayGetNoCheck(tagIndex, index).name))
-      break;
-    if (!objects)
-      objects = g_clientExoApp->objectArray;
-    int obj;
-    if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).unk84,
-                               &obj) == DAT_00B59409 &&
-        objectType == ((CGameObject *)obj)->objectType) {
-      if (!(unsigned &)skipLeft)
-        return ((TagIndexEntry *)tagIndex.At(index))->unk84;
-      --(unsigned &)skipLeft;
+int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsigned skip)
+{
+    TagStringStorage storage(tag);
+    ECBase::ECString &s = *(ECBase::ECString *)storage.bytes;
+    CGameObjectArray *objects = 0;
+    const wchar_t *p = s.c_str();
+    unsigned index = FindTagIndex(p);
+    volatile unsigned skipLeft = skip;
+    for (; DynArrayIsValid(tagIndex, index); ++index)
+    {
+        if (!s.EqualsNoCase(DynArrayGetNoCheck(tagIndex, index).name))
+            break;
+        if (!objects)
+            objects = g_clientExoApp->objectArray;
+        int obj;
+        if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).unk84, &obj) == DAT_00B59409 &&
+            objectType == ((CGameObject *)obj)->objectType)
+        {
+            if (!(unsigned &)skipLeft)
+                return ((TagIndexEntry *)tagIndex.At(index))->unk84;
+            --(unsigned &)skipLeft;
+        }
     }
-  }
-  return -1;
+    return -1;
 }
 
 // FUNCTION: 0x005FF740
-void CCModule::ReleaseResources() {
-  res.Release();
-  for (unsigned i = 0; i < cifs.size(); ++i) {
-    cifs[i].Release();
-  }
+void CCModule::ReleaseResources()
+{
+    res.Release();
+    for (unsigned i = 0; i < cifs.size(); ++i)
+    {
+        cifs[i].Release();
+    }
 }
 
 // From src/World/0x005FF850_CCModule_EventHandler.cpp
 // FUNCTION: 0x005FF850
-void CCModule::EventHandler(int type, int a2, void **p, int a4, int a5) {
-  if (type == 1) {
-    if (p != 0) {
-      g_pVirtualMachine->RunScriptSituation(p, CGameObject_data.Get(), 1);
+void CCModule::EventHandler(int type, int a2, void **p, int a4, int a5)
+{
+    if (type == 1)
+    {
+        if (p != 0)
+        {
+            g_pVirtualMachine->RunScriptSituation(p, CGameObject_data.Get(), 1);
+        }
     }
-  } else if (p != 0) {
-    RunEventScripts(p);
-  }
+    else if (p != 0)
+    {
+        RunEventScripts(p);
+    }
 }
 
 // FUNCTION: 0x005FF890
-int CCModule::GetWaypointIdByTag(void *tag) {
-  return GetObjectIdByTag((ECBase::ECString *)(tag), DAT_00B59402, 0);
+int CCModule::GetWaypointIdByTag(void *tag)
+{
+    return GetObjectIdByTag((ECBase::ECString *)(tag), DAT_00B59402, 0);
 }
 
 // FUNCTION: 0x005FF8B0
-bool CCModule::ReadFromSave() {
-  bool result = false;
-  if (g_clientExoApp->saveGame != 0) {
-    Gff4::BlockRef saveStruct;
-    g_clientExoApp->saveGame->GetCampaignStruct(&saveStruct);
-    if (saveStruct.block != 0) {
-      ECBase::ECString defaultArea(arrival.areaResRef.ToCString());
-      reinterpret_cast<CResRef *>(&arrival.areaResRef)
-          ->SetFromWString(saveStruct.GetStringById(0x42cc, defaultArea));
-      ECBase::ECString defaultTag(arrival.areaTag);
-      arrival.areaTag = saveStruct.GetStringById(0x42cd, defaultTag);
-      unsigned int tmp;
-      Math::Vector4f v;
-      v.x = 0.0f;
-      v.y = 0.0f;
-      v.z = 0.0f;
-      arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(
-          &Math::Vector4f(), 0x42ce, &v);
-      v.x = 1.0f;
-      v.y = 0.0f;
-      v.z = 0.0f;
-      arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(
-          &Math::Vector4f(), 0x42cf, &v);
-      if (!saveStruct.IsFieldUnset(0x4073)) {
-        tmp = g_timeBeforeDecay;
-        g_timeBeforeDecay = saveStruct.GetRawDword(0x4073, &tmp);
-      } else {
-        g_timeBeforeDecay = 60000;
-      }
-      variableTable.ReadFromSave(&saveStruct, 0, true);
-      GroupHostility *hostility = g_clientExoApp->groupHostility;
-      hostility->Load(saveStruct);
-      Gff4::BlockRef journalStruct = saveStruct.GetStructField(0x4078);
-      if (journalStruct.block != 0 && journal != 0)
-        journal->ReadFromSave(&journalStruct);
-      Gff4::BlockRef worldMapStruct = saveStruct.GetStructField(0x418c);
-      if (worldMapStruct.block != 0 && worldMap != 0)
-        worldMap->ReadFromSave(&worldMapStruct);
-      Gff4::BlockRef armyStruct = saveStruct.GetStructField(0x41c8);
-      if (armyStruct.block != 0 && armyControl != 0)
-        armyControl->ReadFromSave(&armyStruct);
-      tmp = 0;
-      ECBase::ECString savedName =
-          saveStruct.GetStringById(0x3e8e, (void **)&tmp);
-      if (savedName != &g_emptyString)
-        result = true;
-      CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
+bool CCModule::ReadFromSave()
+{
+    bool result = false;
+    if (g_clientExoApp->saveGame != 0)
+    {
+        Gff4::BlockRef saveStruct;
+        g_clientExoApp->saveGame->GetCampaignStruct(&saveStruct);
+        if (saveStruct.block != 0)
+        {
+            ECBase::ECString defaultArea(arrival.areaResRef.ToCString());
+            reinterpret_cast<CResRef *>(&arrival.areaResRef)
+                ->SetFromWString(saveStruct.GetStringById(0x42cc, defaultArea));
+            ECBase::ECString defaultTag(arrival.areaTag);
+            arrival.areaTag = saveStruct.GetStringById(0x42cd, defaultTag);
+            unsigned int tmp;
+            Math::Vector4f v;
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42ce, &v);
+            v.x = 1.0f;
+            v.y = 0.0f;
+            v.z = 0.0f;
+            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42cf, &v);
+            if (!saveStruct.IsFieldUnset(0x4073))
+            {
+                tmp = g_timeBeforeDecay;
+                g_timeBeforeDecay = saveStruct.GetRawDword(0x4073, &tmp);
+            }
+            else
+            {
+                g_timeBeforeDecay = 60000;
+            }
+            variableTable.ReadFromSave(&saveStruct, 0, true);
+            GroupHostility *hostility = g_clientExoApp->groupHostility;
+            hostility->Load(saveStruct);
+            Gff4::BlockRef journalStruct = saveStruct.GetStructField(0x4078);
+            if (journalStruct.block != 0 && journal != 0)
+                journal->ReadFromSave(&journalStruct);
+            Gff4::BlockRef worldMapStruct = saveStruct.GetStructField(0x418c);
+            if (worldMapStruct.block != 0 && worldMap != 0)
+                worldMap->ReadFromSave(&worldMapStruct);
+            Gff4::BlockRef armyStruct = saveStruct.GetStructField(0x41c8);
+            if (armyStruct.block != 0 && armyControl != 0)
+                armyControl->ReadFromSave(&armyStruct);
+            tmp = 0;
+            ECBase::ECString savedName = saveStruct.GetStringById(0x3e8e, (void **)&tmp);
+            if (savedName != &g_emptyString)
+                result = true;
+            CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x005FFD50
-void CCModule::UnregisterEventListener(void *listener, int eventId) {
-  void *pvVar1 = FindEventListener(eventId);
-  if (pvVar1 != 0) {
-    eventId = (int)listener;
-    ((Core::Vector *)((char *)pvVar1 + 4))
-        ->VectorRemoveValue<void *>((void *)&eventId);
-  }
+void CCModule::UnregisterEventListener(void *listener, int eventId)
+{
+    void *pvVar1 = FindEventListener(eventId);
+    if (pvVar1 != 0)
+    {
+        eventId = (int)listener;
+        ((Core::Vector *)((char *)pvVar1 + 4))->VectorRemoveValue<void *>((void *)&eventId);
+    }
 }
 
 // From src/World/0x005FFE90_CCModule_IsEventEnabled.cpp
 // FUNCTION: 0x005FFE90
-bool CCModule::IsEventEnabled(unsigned int eventType) {
-  return disabledEvents.count(*(int *)&eventType) == 0;
+bool CCModule::IsEventEnabled(unsigned int eventType)
+{
+    return disabledEvents.count(*(int *)&eventType) == 0;
 }
 
 // From src/World/0x00600270_CCModule_RemoveNamedSlot.cpp
 // FUNCTION: 0x00600270
-int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId) {
-  unsigned index;
-  if (tag->size() <= 0x40) {
-    index = FindTagIndex(tag->c_str());
-  } else {
-    index = FindTagIndex(tag->Left(0x40).c_str());
-  }
-
-  // Preserve the independent size and bounds reads emitted by the game.
-  volatile ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
-  for (; index < VolatileDynSize(arr); ++index) {
-    if (VolatileDynAt(arr, index).unk84 == (int)objectId)
-      break;
-  }
-  if (index < VolatileDynSize(arr)) {
-    TagIndexEntry *entry = &VolatileDynAt(arr, index);
-    if (!wcsncmp(tag->c_str(), entry->name, 0x40)) {
-      tagIndex.RemoveAt(index);
-      return 1;
+int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
+{
+    unsigned index;
+    if (tag->size() <= 0x40)
+    {
+        index = FindTagIndex(tag->c_str());
     }
-  }
-  return 0;
+    else
+    {
+        index = FindTagIndex(tag->Left(0x40).c_str());
+    }
+
+    // Preserve the independent size and bounds reads emitted by the game.
+    volatile ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
+    for (; index < VolatileDynSize(arr); ++index)
+    {
+        if (VolatileDynAt(arr, index).unk84 == (int)objectId)
+            break;
+    }
+    if (index < VolatileDynSize(arr))
+    {
+        TagIndexEntry *entry = &VolatileDynAt(arr, index);
+        if (!wcsncmp(tag->c_str(), entry->name, 0x40))
+        {
+            tagIndex.RemoveAt(index);
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // From src/World/0x00600A40_CCModule_ForScript_DoAreaTransition.cpp
 // FUNCTION: 0x00600A40
-bool CCModule::ForScript_DoAreaTransition(ArrivalPoint *arrival) {
-  bool found = false;
-  if (areaMap.map.find(arrival->areaTag) == areaMap.map.end()) {
-    for (unsigned int i = 0; i < addInAreaMaps.size(); ++i) {
-      AreaListEntry &row = addInAreaMaps[i];
-      if (row.map.find(arrival->areaTag) != row.map.end()) {
-        found = true;
-      }
+bool CCModule::ForScript_DoAreaTransition(ArrivalPoint *arrival)
+{
+    bool found = false;
+    if (areaMap.map.find(arrival->areaTag) == areaMap.map.end())
+    {
+        for (unsigned int i = 0; i < addInAreaMaps.size(); ++i)
+        {
+            AreaListEntry &row = addInAreaMaps[i];
+            if (row.map.find(arrival->areaTag) != row.map.end())
+            {
+                found = true;
+            }
+        }
+        if (!found)
+        {
+            return false;
+        }
     }
-    if (!found) {
-      return false;
-    }
-  }
-  GameModeLoadingData *data = new GameModeLoadingData(7, arrival);
-  g_clientExoApp->SetGameMode(9, 1, data);
-  return true;
+    GameModeLoadingData *data = new GameModeLoadingData(7, arrival);
+    g_clientExoApp->SetGameMode(9, 1, data);
+    return true;
 }
 
 // From src/World/0x00600BD0_CCModule_GetAreaRowByTag.cpp
 // FUNCTION: 0x00600BD0
-Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag) {
-  Gff4::StructReader result;
-  result.image = 0;
-  result.imageSize = 0;
-  result.dataPtr = 0;
+Gff4::StructReader CCModule::GetAreaRowByTag(ECBase::ECString tag)
+{
+    Gff4::StructReader result;
+    result.image = 0;
+    result.imageSize = 0;
+    result.dataPtr = 0;
 
-  if (areaMap.map.find(tag) != areaMap.map.end()) {
-    int idx = areaMap.GetOrDefault(tag);
-    if (idx != -1) {
-      result = areaListReader.GetStructElement((unsigned int)idx);
+    if (areaMap.map.find(tag) != areaMap.map.end())
+    {
+        int idx = areaMap.GetOrDefault(tag);
+        if (idx != -1)
+        {
+            result = areaListReader.GetStructElement((unsigned int)idx);
+        }
     }
-  } else {
-    for (unsigned int i = 0; i < addInAreaMaps.size(); ++i) {
-      AreaListEntry &row = addInAreaMaps[i];
-      if (row.map.find(tag) != row.map.end()) {
-        int idx = addInAreaMaps[i].GetOrDefault(tag);
-        Gff4::StructReader found;
-        found = unk32C[i].GetStructElement((unsigned int)idx);
-        return found;
-      }
+    else
+    {
+        for (unsigned int i = 0; i < addInAreaMaps.size(); ++i)
+        {
+            AreaListEntry &row = addInAreaMaps[i];
+            if (row.map.find(tag) != row.map.end())
+            {
+                int idx = addInAreaMaps[i].GetOrDefault(tag);
+                Gff4::StructReader found;
+                found = unk32C[i].GetStructElement((unsigned int)idx);
+                return found;
+            }
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // From src/World/0x00601610_CCModule_SetEventEnabled.cpp
 // FUNCTION: 0x00601610
-void CCModule::SetEventEnabled(int eventId, int bEnable) {
-  if (bEnable == 0) {
-    disabledEvents.insert(eventId);
-    return;
-  }
-  disabledEvents.erase(eventId);
+void CCModule::SetEventEnabled(int eventId, int bEnable)
+{
+    if (bEnable == 0)
+    {
+        disabledEvents.insert(eventId);
+        return;
+    }
+    disabledEvents.erase(eventId);
 }
 
 #pragma inline_depth(2)
 // From src/World/0x00601860_CCModule_GetObjectsInAreaByTag.cpp
 // FUNCTION: 0x00601860
-void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId,
-                                     std::vector<unsigned int> *out) {
-  ECBase::ECString *savedTag = tag;
-  std::vector<unsigned int> *savedOut = out;
-  ECBase::ECString s = savedTag->Left(0x40);
-  const wchar_t *str = s.c_str();
-  unsigned i = FindTagIndex(str);
-  int off = i * 0x88;
-  while (i < tagIndex.InlineSize() &&
-         (ECBase::ECString(
-             (i < tagIndex.InlineSize()
-                  ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
-                  : &ECBase::ECDynArray<TagIndexEntry>::s_default)
-                 ->name)) == *tag) {
-    TagIndexEntry *e =
-        (i < tagIndex.InlineSize())
-            ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
-            : &ECBase::ECDynArray<TagIndexEntry>::s_default;
-    CCObject *obj = g_clientExoApp->GetObjectById(e->unk84);
-    if (obj && (int)obj->GetArea() == typeId) {
-      TagIndexEntry *e2 =
-          (i < tagIndex.InlineSize())
-              ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
-              : &ECBase::ECDynArray<TagIndexEntry>::s_default;
-      out->push_back(*(const unsigned int *)&e2->unk84);
+void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId, std::vector<unsigned int> *out)
+{
+    ECBase::ECString *savedTag = tag;
+    std::vector<unsigned int> *savedOut = out;
+    ECBase::ECString s = savedTag->Left(0x40);
+    const wchar_t *str = s.c_str();
+    unsigned i = FindTagIndex(str);
+    int off = i * 0x88;
+    while (i < tagIndex.InlineSize() &&
+           (ECBase::ECString((i < tagIndex.InlineSize() ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
+                                                        : &ECBase::ECDynArray<TagIndexEntry>::s_default)
+                                 ->name)) == *tag)
+    {
+        TagIndexEntry *e = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
+                                                       : &ECBase::ECDynArray<TagIndexEntry>::s_default;
+        CCObject *obj = g_clientExoApp->GetObjectById(e->unk84);
+        if (obj && (int)obj->GetArea() == typeId)
+        {
+            TagIndexEntry *e2 = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
+                                                            : &ECBase::ECDynArray<TagIndexEntry>::s_default;
+            out->push_back(*(const unsigned int *)&e2->unk84);
+        }
+        ++i;
+        off += 0x88;
     }
-    ++i;
-    off += 0x88;
-  }
 }
 #pragma inline_depth()
 
 // FUNCTION: 0x00601D00
-void CCModule::RegisterEventListener(unsigned int listener, int eventType) {
-  EventListenerEntry *entry = FindEventListener(eventType);
-  if (entry == 0) {
-    entry = reinterpret_cast<EventListenerEntry *>(new EventListener());
-    entry->eventType = eventType;
-    for (unsigned int i = 0; i < eventListeners.size(); ++i) {
-      EventListenerEntry *cur =
-          (*reinterpret_cast<ECBase::ECDynArray<EventListenerEntry *> *>(
-              &eventListeners))[i];
-      if (cur != 0 && eventType < cur->eventType) {
-        reinterpret_cast<ECBase::ECDynArray<EventListenerEntry *> *>(
-            &eventListeners)
-            ->InsertAt(entry, i);
-        goto done;
-      }
+void CCModule::RegisterEventListener(unsigned int listener, int eventType)
+{
+    EventListenerEntry *entry = FindEventListener(eventType);
+    if (entry == 0)
+    {
+        entry = reinterpret_cast<EventListenerEntry *>(new EventListener());
+        entry->eventType = eventType;
+        for (unsigned int i = 0; i < eventListeners.size(); ++i)
+        {
+            EventListenerEntry *cur =
+                (*reinterpret_cast<ECBase::ECDynArray<EventListenerEntry *> *>(&eventListeners))[i];
+            if (cur != 0 && eventType < cur->eventType)
+            {
+                reinterpret_cast<ECBase::ECDynArray<EventListenerEntry *> *>(&eventListeners)->InsertAt(entry, i);
+                goto done;
+            }
+        }
+        eventListeners.push_back(entry);
     }
-    eventListeners.push_back(entry);
-  }
 done:
-  entry->objects.push_back(listener);
+    entry->objects.push_back(listener);
 }
 
-static __forceinline void ReadListener(CCModule *self, EventListener *listener,
-                                       unsigned &element) {
-  EventListener *entry = listener;
-  listener->ReadFromGff3((CResGFF *)self, &element);
-  std::vector<EventListener *> *entries =
-      reinterpret_cast<std::vector<EventListener *> *>(&self->eventListeners);
-  entries->push_back(entry);
+static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
+{
+    EventListener *entry = listener;
+    listener->ReadFromGff3((CResGFF *)self, &element);
+    std::vector<EventListener *> *entries = reinterpret_cast<std::vector<EventListener *> *>(&self->eventListeners);
+    entries->push_back(entry);
 }
 
 // From src/World/0x00601E40_CCModule_LoadModuleIFO.cpp
 // FUNCTION: 0x00601E40
-int CCModule::LoadModuleIFO() {
-  unsigned root;
-  int success;
-  int eventStruct;
-  unsigned element;
-  struct {
-    unsigned handle;
-    char label[16];
-  } list;
-  ECBase::ECString unused;
-  ResRef ref;
-  ECBase::ECString unused2;
+int CCModule::LoadModuleIFO()
+{
+    unsigned root;
+    int success;
+    int eventStruct;
+    unsigned element;
+    struct
+    {
+        unsigned handle;
+        char label[16];
+    } list;
+    ECBase::ECString unused;
+    ResRef ref;
+    ECBase::ECString unused2;
 
-  GetRootStruct(&root);
-  ReadFieldVOID(&root, ((ModuleIdInfo *)unk468)->id, 32, "Mod_ID", &success, 0);
-  ((ModuleIdInfo *)unk468)->creator =
-      ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
-  ((ModuleIdInfo *)unk468)->version =
-      ReadFieldDWORD(&root, "Mod_Version", &success, 0);
+    GetRootStruct(&root);
+    ReadFieldVOID(&root, ((ModuleIdInfo *)unk468)->id, 32, "Mod_ID", &success, 0);
+    ((ModuleIdInfo *)unk468)->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
+    ((ModuleIdInfo *)unk468)->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
 
-  ECBase::ECString minVersion =
-      ReadFieldCExoString(&root, "Mod_MinGameVer", &success, L"");
-  if (success == 1 && minVersion > "1.30") {
-    return 34;
-  }
+    ECBase::ECString minVersion = ReadFieldCExoString(&root, "Mod_MinGameVer", &success, L"");
+    if (success == 1 && minVersion > "1.30")
+    {
+        return 34;
+    }
 
-  reinterpret_cast<CResRef *>(&unk288)->CopyLowered(
-      (const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success,
-                                        CResRef("")));
-  ECBase::ECString modTag =
-      ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
-  unk24C = modTag.ToIdentifier();
-  reinterpret_cast<CResRef *>(&arrival.areaResRef)
-      ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst",
-                                                      &success, CResRef("")));
-  ResRef entryArea =
-      ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
-  entryArea.ToString(&arrival.areaTag);
+    reinterpret_cast<CResRef *>(&unk288)->CopyLowered(
+        (const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
+    ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
+    unk24C = modTag.ToIdentifier();
+    reinterpret_cast<CResRef *>(&arrival.areaResRef)
+        ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
+    ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
+    entryArea.ToString(&arrival.areaTag);
 
-  arrival.position.x = ReadFieldFLOAT(&root, "Mod_Entry_X", &success, 0.0f);
-  arrival.position.y = ReadFieldFLOAT(&root, "Mod_Entry_Y", &success, 0.0f);
-  arrival.position.z = ReadFieldFLOAT(&root, "Mod_Entry_Z", &success, 0.0f);
-  arrival.facing.x = ReadFieldFLOAT(&root, "Mod_Entry_Dir_X", &success, 0.0f);
-  arrival.facing.y = ReadFieldFLOAT(&root, "Mod_Entry_Dir_Y", &success, 0.0f);
-  if (!success) {
-    arrival.facing.x = 1.0f;
-    arrival.facing.y = 0.0f;
-  }
-  unk196 = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
+    arrival.position.x = ReadFieldFLOAT(&root, "Mod_Entry_X", &success, 0.0f);
+    arrival.position.y = ReadFieldFLOAT(&root, "Mod_Entry_Y", &success, 0.0f);
+    arrival.position.z = ReadFieldFLOAT(&root, "Mod_Entry_Z", &success, 0.0f);
+    arrival.facing.x = ReadFieldFLOAT(&root, "Mod_Entry_Dir_X", &success, 0.0f);
+    arrival.facing.y = ReadFieldFLOAT(&root, "Mod_Entry_Dir_Y", &success, 0.0f);
+    if (!success)
+    {
+        arrival.facing.x = 1.0f;
+        arrival.facing.y = 0.0f;
+    }
+    unk196 = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
 
-  GetStruct(&eventStruct, &root, "EventScripts");
-  GetList(&list, (unsigned *)&eventStruct, "EnabledEvents");
-  for (int i = 0; i < (int)GetListCount(&list); ++i) {
-    GetListElement(&element, &list.handle, i);
-    int id = ReadFieldINT(&element, "EventId", &success, 0);
-    disabledEvents.insert(--disabledEvents.end(), id);
-  }
+    GetStruct(&eventStruct, &root, "EventScripts");
+    GetList(&list, (unsigned *)&eventStruct, "EnabledEvents");
+    for (int i = 0; i < (int)GetListCount(&list); ++i)
+    {
+        GetListElement(&element, &list.handle, i);
+        int id = ReadFieldINT(&element, "EventId", &success, 0);
+        disabledEvents.insert(--disabledEvents.end(), id);
+    }
 
-  GetList(&list, (unsigned *)&eventStruct, "EventListeners");
-  for (int j = 0; j < (int)GetListCount(&list); ++j) {
-    GetListElement(&element, &list.handle, j);
-    ReadListener(this, new EventListener, element);
-  }
+    GetList(&list, (unsigned *)&eventStruct, "EventListeners");
+    for (int j = 0; j < (int)GetListCount(&list); ++j)
+    {
+        GetListElement(&element, &list.handle, j);
+        ReadListener(this, new EventListener, element);
+    }
 
-  variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
-  ResRef entryScript =
-      ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
-  entryScript.ToString(&eventScriptName);
-  ResRef entryClientScript =
-      ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
-  entryClientScript.ToString(&unk214);
+    variableTable.ReadFromGff3((CResGFF *)this, (unsigned int)&root, 1, false);
+    ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
+    entryScript.ToString(&eventScriptName);
+    ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
+    entryClientScript.ToString(&unk214);
 
-  GetList(&list, &root, "Mod_CacheNSSList");
-  ECBase::ECString script;
-  for (int k = 0; k < (int)GetListCount(&list); ++k) {
-    GetListElement((unsigned *)&eventStruct, &list.handle, k);
-    ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, CResRef(""))
-        .ToString(&script);
-    CVirtualMachine *vm = g_pVirtualMachine;
-    ScriptCache *scriptCache = vm->scriptCache;
-    scriptCache->Preload(&script);
-  }
-  return 0;
+    GetList(&list, &root, "Mod_CacheNSSList");
+    ECBase::ECString script;
+    for (int k = 0; k < (int)GetListCount(&list); ++k)
+    {
+        GetListElement((unsigned *)&eventStruct, &list.handle, k);
+        ReadFieldCResRef((unsigned *)&eventStruct, "ResRef", &success, CResRef("")).ToString(&script);
+        CVirtualMachine *vm = g_pVirtualMachine;
+        ScriptCache *scriptCache = vm->scriptCache;
+        scriptCache->Preload(&script);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00602650
-int CCModule::SetNamedSlot(ECBase::ECString *a, int b) {
-  ECBase::ECString s = a->Left(0x40);
-  const wchar_t *tag = s.c_str();
-  unsigned int index = FindTagIndex(tag);
-  TagIndexEntry e;
-  e.unk84 = b;
-  const wchar_t *p = s.c_str();
-  wchar_t *d = e.name;
-  wchar_t c;
-  do {
-    c = *p;
-    *d = c;
-    ++p;
-    ++d;
-  } while (c != 0);
-  if ((int)index < (int)tagIndex.size()) {
-    tagIndex.InsertAt(e, index);
-  } else {
-    tagIndex.push_back(e);
-  }
-  return 1;
+int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
+{
+    ECBase::ECString s = a->Left(0x40);
+    const wchar_t *tag = s.c_str();
+    unsigned int index = FindTagIndex(tag);
+    TagIndexEntry e;
+    e.unk84 = b;
+    const wchar_t *p = s.c_str();
+    wchar_t *d = e.name;
+    wchar_t c;
+    do
+    {
+        c = *p;
+        *d = c;
+        ++p;
+        ++d;
+    } while (c != 0);
+    if ((int)index < (int)tagIndex.size())
+    {
+        tagIndex.InsertAt(e, index);
+    }
+    else
+    {
+        tagIndex.push_back(e);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x00602780
-void CCModule::PreloadCifResources(void *name) {
-  ECBase::ECDynArray<ECBase::ECString> unused;
-  if (EclipseGame::Get()) {
-    ECBase::ECDynArray<ECBase::ECString> names;
-    EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(
-        *(ECBase::ECString *)name, 1, names);
-    unsigned i = 0;
-    while (i < names.size()) {
-      {
-        Resources r;
-        ECBase::ECString str(names[i]);
-        str.append(L".cif");
-        r = Resources::FindNoWait(&str, DAT_00AF0468);
-        if (r.resource)
-          cifs.push_back(r);
-      }
-      ++i;
+void CCModule::PreloadCifResources(void *name)
+{
+    ECBase::ECDynArray<ECBase::ECString> unused;
+    if (EclipseGame::Get())
+    {
+        ECBase::ECDynArray<ECBase::ECString> names;
+        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*(ECBase::ECString *)name, 1, names);
+        unsigned i = 0;
+        while (i < names.size())
+        {
+            {
+                Resources r;
+                ECBase::ECString str(names[i]);
+                str.append(L".cif");
+                r = Resources::FindNoWait(&str, DAT_00AF0468);
+                if (r.resource)
+                    cifs.push_back(r);
+            }
+            ++i;
+        }
+        if (EclipseGame::Get()->GetOnlineFeatures()->offerMgr)
+        {
+            ECBase::ECDynArray<ECBase::ECString> offers;
+            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
+            OfferManager *manager = online->offerMgr;
+            manager->GetAddInUidsForModule((ECBase::ECString *)name, true, &offers);
+            for (unsigned i = 0; i < offers.size(); ++i)
+            {
+                Resources r;
+                ECBase::ECString str(offers[i]);
+                str.append(L".cif");
+                r = Resources::FindNoWait(&str, DAT_00AF0468);
+                if (r.resource)
+                    cifs.push_back(r);
+            }
+        }
     }
-    if (EclipseGame::Get()->GetOnlineFeatures()->offerMgr) {
-      ECBase::ECDynArray<ECBase::ECString> offers;
-      OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
-      OfferManager *manager = online->offerMgr;
-      manager->GetAddInUidsForModule((ECBase::ECString *)name, true, &offers);
-      for (unsigned i = 0; i < offers.size(); ++i) {
-        Resources r;
-        ECBase::ECString str(offers[i]);
-        str.append(L".cif");
-        r = Resources::FindNoWait(&str, DAT_00AF0468);
-        if (r.resource)
-          cifs.push_back(r);
-      }
-    }
-  }
 }
 
 // From src/World/0x00602AF0_CCModule_ForScript_LinkAreaMiniMaps.cpp
 // FUNCTION: 0x00602AF0
-bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a,
-                                          const ECBase::ECString &b) {
-  linkedMiniMaps.push_back(std::pair<ECBase::ECString, ECBase::ECString>(a, b));
-  return true;
+bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBase::ECString &b)
+{
+    linkedMiniMaps.push_back(std::pair<ECBase::ECString, ECBase::ECString>(a, b));
+    return true;
 }
 
 // From src/World/0x00603090_CCModule_OpenCampaignCif.cpp
 // FUNCTION: 0x00603090
-void CCModule::OpenCampaignCif(const ECBase::ECString &name) {
-  ECBase::ECString local2c(name);
-  local2c.RemoveInvalidCharacters(true, false, false);
-  local2c.append(L".cif");
-  res = Resources::FindNoWait(&local2c, DAT_00AF0468);
-  if (res.resource == 0) {
-    local2c.Assign(L"campaign.cif");
-    res.Release();
+void CCModule::OpenCampaignCif(const ECBase::ECString &name)
+{
+    ECBase::ECString local2c(name);
+    local2c.RemoveInvalidCharacters(true, false, false);
+    local2c.append(L".cif");
     res = Resources::FindNoWait(&local2c, DAT_00AF0468);
-  }
-  PreloadCifResources((void *)&name);
+    if (res.resource == 0)
+    {
+        local2c.Assign(L"campaign.cif");
+        res.Release();
+        res = Resources::FindNoWait(&local2c, DAT_00AF0468);
+    }
+    PreloadCifResources((void *)&name);
 }
 
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1),
-      CResIFO(reinterpret_cast<ResRef *>(&CResRef("CAMPAIGN"))), unk174(false),
-      eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0),
-      areaMap(-1), addInAreaMaps(0), unk30C(0, 0, 0),
-      areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0),
-      cifs(0), worldMap(0), journal(0), armyControl(0), field_0x498(0) {
-  unk468 = ::operator new(0x28);
-  arrival.areaTag.Assign(L"");
-  reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWideCString(L"");
-  arrival.waypointTag.Assign(L"");
-  Align16 v;
-  v.x = 0.0;
-  v.y = 0.0;
-  v.z = 0.0;
-  _mm_store_ps(reinterpret_cast<float *>(&arrival.facing),
-               _mm_load_ps(reinterpret_cast<float *>(&v)));
-  v.x = 0.0;
-  v.y = 0.0;
-  v.z = 0.0;
-  _mm_store_ps(reinterpret_cast<float *>(&arrival.position),
-               _mm_load_ps(reinterpret_cast<float *>(&v)));
-  name = n;
-  flag194 = 1;
-  unk170 = 1;
-  unk195 = 2;
-  unk196 = 10;
-  unk480 = 0;
-  unk484 = 0;
-  if (g_clientExoApp->saveGame) {
-    Gff4::BlockRef b;
-    g_clientExoApp->saveGame->GetCampaignStruct(&b);
-    if (b.block) {
-      CGameObject_data.Set(b.GetRawDword(0x17, CGameObject_data.Get()));
+    : CGameObject(DAT_00B593FA, -1), CResIFO(reinterpret_cast<ResRef *>(&CResRef("CAMPAIGN"))), unk174(false),
+      eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
+      unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
+      journal(0), armyControl(0), field_0x498(0)
+{
+    unk468 = ::operator new(0x28);
+    arrival.areaTag.Assign(L"");
+    reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWideCString(L"");
+    arrival.waypointTag.Assign(L"");
+    Align16 v;
+    v.x = 0.0;
+    v.y = 0.0;
+    v.z = 0.0;
+    _mm_store_ps(reinterpret_cast<float *>(&arrival.facing), _mm_load_ps(reinterpret_cast<float *>(&v)));
+    v.x = 0.0;
+    v.y = 0.0;
+    v.z = 0.0;
+    _mm_store_ps(reinterpret_cast<float *>(&arrival.position), _mm_load_ps(reinterpret_cast<float *>(&v)));
+    name = n;
+    flag194 = 1;
+    unk170 = 1;
+    unk195 = 2;
+    unk196 = 10;
+    unk480 = 0;
+    unk484 = 0;
+    if (g_clientExoApp->saveGame)
+    {
+        Gff4::BlockRef b;
+        g_clientExoApp->saveGame->GetCampaignStruct(&b);
+        if (b.block)
+        {
+            CGameObject_data.Set(b.GetRawDword(0x17, CGameObject_data.Get()));
+        }
     }
-  }
-  CGameObjectArray *objects = g_clientExoApp->objectArray;
-  CGameObject_data.Set(objects->AddObject(
-      CGameObject_data.Get(), reinterpret_cast<GameObject *>(this)));
-  currentEvent = 0;
-  redirectedEvent = 0;
-  overrideArea = 0;
-  areaList = 0;
-  timer = new ObjectTimer;
-  worldMap = new WorldMap;
-  journal = new Journal;
-  armyControl = new ArmyControl;
-  field_0x498 = new TutorialControl;
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), reinterpret_cast<GameObject *>(this)));
+    currentEvent = 0;
+    redirectedEvent = 0;
+    overrideArea = 0;
+    areaList = 0;
+    timer = new ObjectTimer;
+    worldMap = new WorldMap;
+    journal = new Journal;
+    armyControl = new ArmyControl;
+    field_0x498 = new TutorialControl;
 }
 
 // From src/World/0x0062EE20_CCModule_GetPartyPicker.cpp
 // FUNCTION: 0x0062EE20
-ECBase::ECString CCModule::GetPartyPicker() { return partyPicker; }
+ECBase::ECString CCModule::GetPartyPicker()
+{
+    return partyPicker;
+}
 
 // FUNCTION: 0x00652370
-void CCModule::SetSharedCharAreaName(ECBase::ECString name) {
-  sharedCharAreaName = name;
+void CCModule::SetSharedCharAreaName(ECBase::ECString name)
+{
+    sharedCharAreaName = name;
 }
 
 // FUNCTION: 0x006523D0
-void CCModule::SetSharedChar2DAName(ECBase::ECString name) {
-  partyPicker = name;
+void CCModule::SetSharedChar2DAName(ECBase::ECString name)
+{
+    partyPicker = name;
 }
 
 // From src/World/0x006825E0_CCModule_GetLinkAreaMiniMaps.cpp
 // FUNCTION: 0x006825E0
-ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> >
-CCModule::GetLinkAreaMiniMaps() {
-  return linkedMiniMaps;
+ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::GetLinkAreaMiniMaps()
+{
+    return linkedMiniMaps;
 }

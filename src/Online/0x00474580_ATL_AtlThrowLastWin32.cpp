@@ -10,19 +10,22 @@
 // windows.h; address is right.
 #include <windows.h>
 
-namespace ATL {
+namespace ATL
+{
 
 __declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
 // FUNCTION: 0x00474580
-void __cdecl AtlThrowLastWin32(void) {
-  int hr;
+void __cdecl AtlThrowLastWin32(void)
+{
+    int hr;
 
-  hr = GetLastError();
-  if (hr > 0) {
-    hr = (hr & 0xffff) | 0x80070000;
-  }
-  AtlThrowImpl(hr);
+    hr = GetLastError();
+    if (hr > 0)
+    {
+        hr = (hr & 0xffff) | 0x80070000;
+    }
+    AtlThrowImpl(hr);
 }
 
 } // namespace ATL

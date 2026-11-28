@@ -2,323 +2,367 @@
 #include <algorithm>
 #include <vector>
 
-namespace ECBase {
-template <class T> class ECDynArray : public std::vector<T> {
-public:
-  ECDynArray(unsigned int count = 0);
-  ECDynArray(const ECDynArray &other);
-  ECDynArray(const T *items, unsigned int count);
-  ECDynArray &operator=(const ECDynArray &other);
-  void ReserveIfAboveSize(unsigned int n);
-  // 0x0079DE70 (<std::pair<unsigned int,CCVisualEffect*>>): grow the capacity
-  // to n when above the current size
-  void Reserve(unsigned int n);
-  // 0x00825E90 (<Physics::Contact>): address-library name for Reserve on the
-  // contact vector
-  void ReserveContactVector(unsigned int n);
-  void FUN_005198D0(bool releaseMemory);
-  ~ECDynArray();
-  static T s_default;
-  // the vector's first and last words as engine code reads them (e.g.
-  // GameModeCutscene::Update 0x00692C60 copies the start before adding the
-  // index, which no vector member does): a derived class can read the protected
-  // words
-  __forceinline T *RawFirst() const { return this->_Myfirst; }
-  __forceinline T *RawLast() const { return this->_Mylast; }
-  __forceinline T *&RawFirstRef() { return this->_Myfirst; }
-  __forceinline T *&RawLastRef() { return this->_Mylast; }
-  __forceinline T &ElementAt(unsigned int n) {
-    return std::vector<T>::operator[](n);
-  }
-  // The element count as engine code computes it inline: the start is tested,
-  // then the end is read into the result (`first ? last - first : 0`; e.g.
-  // CCArea::RaycastAllSegmentWalk 0x006851D0). VC8's own size()
-  // (`_Myfirst == 0 ? 0 : _Mylast - _Myfirst`) allocates the registers the
-  // other way round. The name is INFERRED; the out-of-line copies with this
-  // body are GetCount (e.g. <unsigned char> 0x00474F20).
-  __forceinline unsigned int Count() const {
-    return this->_Myfirst ? (unsigned int)(this->_Mylast - this->_Myfirst) : 0;
-  }
-  // checked as the exe has it (e.g.
-  // GraphicsStructures::SetNodeTreeFloatParameter 0x00555D30): the element by
-  // pointer arithmetic when the index is in range (size() tests the null
-  // start), else the static default vector::size()'s body, written out: the
-  // exe's inline element access stays inline in functions that call the
-  // out-of-line std::vector<T>::size (e.g. ChunkPool<160>::~ChunkPool
-  // 0x006C3A30 calls size out of line in its loop condition and tests the index
-  // inline in the same iteration)
-  __forceinline unsigned int InlineSize() const {
-    return this->_Myfirst == 0 ? 0
-                               : (unsigned int)(this->_Mylast - this->_Myfirst);
-  }
-  __forceinline T &operator[](unsigned int n) {
-    if (n < InlineSize())
-      return CheckedAt(n);
-    return s_default;
-  }
-  __forceinline T &CheckedAt(unsigned int n) {
-    if (!(n < InlineSize()))
-      _invalid_parameter_noinfo();
-    return *(this->_Myfirst + n);
-  }
+namespace ECBase
+{
+template <class T> class ECDynArray : public std::vector<T>
+{
+  public:
+    ECDynArray(unsigned int count = 0);
+    ECDynArray(const ECDynArray &other);
+    ECDynArray(const T *items, unsigned int count);
+    ECDynArray &operator=(const ECDynArray &other);
+    void ReserveIfAboveSize(unsigned int n);
+    // 0x0079DE70 (<std::pair<unsigned int,CCVisualEffect*>>): grow the capacity
+    // to n when above the current size
+    void Reserve(unsigned int n);
+    // 0x00825E90 (<Physics::Contact>): address-library name for Reserve on the
+    // contact vector
+    void ReserveContactVector(unsigned int n);
+    void FUN_005198D0(bool releaseMemory);
+    ~ECDynArray();
+    static T s_default;
+    // the vector's first and last words as engine code reads them (e.g.
+    // GameModeCutscene::Update 0x00692C60 copies the start before adding the
+    // index, which no vector member does): a derived class can read the protected
+    // words
+    __forceinline T *RawFirst() const
+    {
+        return this->_Myfirst;
+    }
+    __forceinline T *RawLast() const
+    {
+        return this->_Mylast;
+    }
+    __forceinline T *&RawFirstRef()
+    {
+        return this->_Myfirst;
+    }
+    __forceinline T *&RawLastRef()
+    {
+        return this->_Mylast;
+    }
+    __forceinline T &ElementAt(unsigned int n)
+    {
+        return std::vector<T>::operator[](n);
+    }
+    // The element count as engine code computes it inline: the start is tested,
+    // then the end is read into the result (`first ? last - first : 0`; e.g.
+    // CCArea::RaycastAllSegmentWalk 0x006851D0). VC8's own size()
+    // (`_Myfirst == 0 ? 0 : _Mylast - _Myfirst`) allocates the registers the
+    // other way round. The name is INFERRED; the out-of-line copies with this
+    // body are GetCount (e.g. <unsigned char> 0x00474F20).
+    __forceinline unsigned int Count() const
+    {
+        return this->_Myfirst ? (unsigned int)(this->_Mylast - this->_Myfirst) : 0;
+    }
+    // checked as the exe has it (e.g.
+    // GraphicsStructures::SetNodeTreeFloatParameter 0x00555D30): the element by
+    // pointer arithmetic when the index is in range (size() tests the null
+    // start), else the static default vector::size()'s body, written out: the
+    // exe's inline element access stays inline in functions that call the
+    // out-of-line std::vector<T>::size (e.g. ChunkPool<160>::~ChunkPool
+    // 0x006C3A30 calls size out of line in its loop condition and tests the index
+    // inline in the same iteration)
+    __forceinline unsigned int InlineSize() const
+    {
+        return this->_Myfirst == 0 ? 0 : (unsigned int)(this->_Mylast - this->_Myfirst);
+    }
+    __forceinline T &operator[](unsigned int n)
+    {
+        if (n < InlineSize())
+            return CheckedAt(n);
+        return s_default;
+    }
+    __forceinline T &CheckedAt(unsigned int n)
+    {
+        if (!(n < InlineSize()))
+            _invalid_parameter_noinfo();
+        return *(this->_Myfirst + n);
+    }
 
-  __forceinline const T &operator[](unsigned int n) const {
-    if (n < size())
-      return std::vector<T>::operator[](n);
-    return s_default;
-  }
-  // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770,
-  // <std::wstring*> 0x00A2DAB0; thiscall, ret 4): the element's address when
-  // the index is in range (size() tests the null start), else s_default's.
-  void *At(unsigned int n);
-  // At's body inline: the callers the exe inlines it in
-  // (Console::GetMatchingNames 0x00843AF0, IsObjectBound 0x007D05B0,
-  // ReadRimTreesFromCifs 0x005FF100, ...) match with this, not with At.
-  __forceinline T *GetOrDefault(unsigned int n) {
-    if (this->_Myfirst != 0 && n < this->size())
-      return &ElementAt(n); // the null test is in the exe (0x0060FDA0)
-    return &s_default;
-  }
-  __forceinline const T *GetData() const {
-    if (!this->empty())
-      return &*this->begin();
-    return 0;
-  }
-  // the first element or 0 (inline in the scene code: ISceneInstance
-  // 0x00538E50's light walk, CRoom::TakeInObjects)
-  __forceinline T *Begin() {
-    if (!this->empty())
-      return &this->front();
-    return 0;
-  }
-  // one past the last element or 0 (inline in Object::AddMorphTargets
-  // 0x0054EE40's child walks, 0x0054F000)
-  __forceinline T *End() {
-    if (!this->empty())
-      return &this->back() + 1;
-    return 0;
-  }
-  // Appends and returns the new element's index, inline. For 4-byte elements:
-  // the exe pushes through std::vector<unsigned int>::push_back (0x0049D170,
-  // the library's name for the one folded body) with the value as an unsigned
-  // temporary, which shares the new expression's slot
-  // (MaterialBuilderXML2::StartElement 0x0050D090 matches only so; a plain
-  // push_back(value) moves its cleanup-state stores).
-  __forceinline unsigned int Add(T value) {
-    reinterpret_cast<std::vector<unsigned int> *>(this)->push_back(
-        reinterpret_cast<unsigned int>(value));
-    return Count() - 1;
-  }
-  void DeleteAllVirtual(
-      unsigned char freeStorage); // e.g. <CreatureProperty*> 0x00796940:
-                                  // deletes through the vftable
-  T &Back();
-  T *GetLast(); // 0x006EF030 (<ConversationRecord*>)
-  bool Contains(const T &value);
-  // 0x008663A0 (<unsigned int>): __thiscall on the array, a linear search
-  // returning bool: Conversation::WasLineUsedThisConversation 0x007F05B0
-  // returns it with no conversion (PassesRoomTest 0x0053D210's test al,al;
-  // setne al is its own `? true : false`)
-  bool VectorContains(const T &value);
-  // 0x004E9640 (<void*>, one folded body): removes the first element equal to
-  // value; __thiscall on the array, the value passed by address
-  // (Object::RemoveDependency 0x0054A280).
-  void RemoveValue(const T &value);
-  // 0x006EEB10 (<ECBase::ECString>): out-of-line Vector_RemoveValue in
-  // Journal::RemovePlotDestination.
-  void Vector_RemoveValue(const T &value);
-  void DeleteAll(bool deleteElements);
-  // 0x0068F840 (one folded body for pointer elements; the address library's
-  // ECDynArray<unk_ptr>::DestroyAll, signature `char freeStorage`): deletes
-  // every non-null element through its virtual deleting destructor, then frees
-  // the storage (erase and swap with an empty vector) or empties it
-  // (resize(0)). Out of line; callers only call it.
-  void DestroyAll(char freeStorage);
-  void Remove(const T &value);
-  void InsertAt(const T &value,
-                unsigned int index); // 0x006CE860 (void*): insert before index,
-                                     // or push_back past the end
-  // 0x005D2480 (one folded body for 4-byte elements): *first = &front, *last =
-  // &back + 1, or both 0 when empty. Defined below, so every caller's unit sees
-  // the body, as the original's template header gave it: EndFrame 0x00528BB0
-  // schedules its loop and frame only with the body in its unit.
-  void GetRange(T **first, T **last);
-  // engine methods the exe has out of line (from the generated header's exe
-  // evidence)
-  unsigned int GetSize();
-  unsigned int GetCount();
-  void *GetAt(unsigned int index);
-  void Clear();
-  void Clear(bool release);
-  void Resize(unsigned int count);
-  void RemoveAt(unsigned int index); // 0x00A478E0 (<Vector3>)
-  void FUN_00807AE0(
-      unsigned int index); // 0x00807AE0 (<GUI::HeadPreset::ModelWeight>):
-                           // addr-lib names this std::vector::erase
-  void VectorEraseAt(unsigned int index); // 0x00847E80
-  // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out
-  // of line, erases `count` elements from index (clamped to the end) when the
-  // start is set and the index is below the size
-  void RemoveRange(unsigned int index, unsigned int count);
-  // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>>
-  // 0x0062B140 has the same body with an 8-byte stride): __thiscall, ret 4, the
-  // value passed by address; the index of the first equal element, or -1.
-  int IndexOf(const T &value);
-  // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address:
-  // IndexOf, else the count (null start tested first) and push_back; returns
-  // the element's index
-  int FindOrAppend(const T &value);
-  static void __cdecl
-  Reset(int first, void *vec); // the first argument is unused (0x004ACAC0: vec
-                               // is read at +0x28 past its own frame)
-  // 0x0071D410 (one folded body; the library calls it std::vector<unsigned
-  // int>::append): __thiscall, ret 4, the other array by address; appends its
-  // elements (ItemLocation::MoveItemList adds a move's displaced items to its
-  // own).
-  void append(const ECDynArray *other);
-  // 0x00541AA0 (<GraphicsStructures::EmitterAttachmentShape>,
-  // ObjectNodeEmitter::BindToPhysicsShapes 0x005420F0):
-  // __thiscall, ret 4: the vector's resize(count, T()) with a value-initialized
-  // pad element
-  void ResizeZeroFilled(unsigned int count);
-  template <class Pred> void Sort(const Pred &pred);
-  // 0x00568570
-  // (<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>,
-  // ObjectBlueprint::Instantiate 0x00568590): __thiscall, ret 4: operator=
-  // 0x00568430 from the other array, then returns this
-  ECDynArray &Assign(const ECDynArray &other);
-  // 0x0062A150 (<std::pair<unsigned int,unsigned int>>): the null start tested,
-  // then the count compared with 0
-  bool IsEmpty();
-  // 0x004ABFB0 / 0x005E01B0 / 0x005E0890 (<ECBase::ECString>,
-  // <SmartData::Attribute<ECBase::ECString>>, <SmartData::Attribute<int>>):
-  // __thiscall, ret 4, the other array by address; the vectors' std::operator==
-  // (out of line: 0x004ABEF0, 0x005E0100, 0x005E0800)
-  bool operator==(const ECDynArray &other);
-  // 0x004ABFD0 / 0x005E0230 / 0x0076A2A0: the same 20-byte body in all three,
-  // __thiscall, ret 4: operator== out of line, its result negated (neg al; sbb
-  // eax,eax; add eax,1). Declared bool: all three match so
-  // (Attribute<ECDynArray<ECString>>::Set 0x004AC7B0 calls it)
-  bool operator!=(const ECDynArray &other);
-  // 0x0050BA70 (<void*>; MaterialPassTemp::AddParam 0x0050BD20,
-  // Object::RemoveAnimationTree 0x0054D320): __thiscall, ret 4; when the start
-  // is set and the index in range, the last element moves into index and the
-  // size drops by one (resize through std::vector<int>::resize 0x004A66D0)
-  void RemoveAtSwap(unsigned int index);
-  void SwapRemoveAt(unsigned int index); // 0x007D7AC0 (<Resources>)
-  // 0x004F2EC0 (<Math::VectorUA4f>): out of line, the first element's address
-  // or 0 when empty (Begin's body)
-  T *DataOrNull();
+    __forceinline const T &operator[](unsigned int n) const
+    {
+        if (n < size())
+            return std::vector<T>::operator[](n);
+        return s_default;
+    }
+    // Out of line, one COMDAT per element type (e.g. <unsigned int> 0x005C1770,
+    // <std::wstring*> 0x00A2DAB0; thiscall, ret 4): the element's address when
+    // the index is in range (size() tests the null start), else s_default's.
+    void *At(unsigned int n);
+    // At's body inline: the callers the exe inlines it in
+    // (Console::GetMatchingNames 0x00843AF0, IsObjectBound 0x007D05B0,
+    // ReadRimTreesFromCifs 0x005FF100, ...) match with this, not with At.
+    __forceinline T *GetOrDefault(unsigned int n)
+    {
+        if (this->_Myfirst != 0 && n < this->size())
+            return &ElementAt(n); // the null test is in the exe (0x0060FDA0)
+        return &s_default;
+    }
+    __forceinline const T *GetData() const
+    {
+        if (!this->empty())
+            return &*this->begin();
+        return 0;
+    }
+    // the first element or 0 (inline in the scene code: ISceneInstance
+    // 0x00538E50's light walk, CRoom::TakeInObjects)
+    __forceinline T *Begin()
+    {
+        if (!this->empty())
+            return &this->front();
+        return 0;
+    }
+    // one past the last element or 0 (inline in Object::AddMorphTargets
+    // 0x0054EE40's child walks, 0x0054F000)
+    __forceinline T *End()
+    {
+        if (!this->empty())
+            return &this->back() + 1;
+        return 0;
+    }
+    // Appends and returns the new element's index, inline. For 4-byte elements:
+    // the exe pushes through std::vector<unsigned int>::push_back (0x0049D170,
+    // the library's name for the one folded body) with the value as an unsigned
+    // temporary, which shares the new expression's slot
+    // (MaterialBuilderXML2::StartElement 0x0050D090 matches only so; a plain
+    // push_back(value) moves its cleanup-state stores).
+    __forceinline unsigned int Add(T value)
+    {
+        reinterpret_cast<std::vector<unsigned int> *>(this)->push_back(reinterpret_cast<unsigned int>(value));
+        return Count() - 1;
+    }
+    void DeleteAllVirtual(unsigned char freeStorage); // e.g. <CreatureProperty*> 0x00796940:
+                                                      // deletes through the vftable
+    T &Back();
+    T *GetLast(); // 0x006EF030 (<ConversationRecord*>)
+    bool Contains(const T &value);
+    // 0x008663A0 (<unsigned int>): __thiscall on the array, a linear search
+    // returning bool: Conversation::WasLineUsedThisConversation 0x007F05B0
+    // returns it with no conversion (PassesRoomTest 0x0053D210's test al,al;
+    // setne al is its own `? true : false`)
+    bool VectorContains(const T &value);
+    // 0x004E9640 (<void*>, one folded body): removes the first element equal to
+    // value; __thiscall on the array, the value passed by address
+    // (Object::RemoveDependency 0x0054A280).
+    void RemoveValue(const T &value);
+    // 0x006EEB10 (<ECBase::ECString>): out-of-line Vector_RemoveValue in
+    // Journal::RemovePlotDestination.
+    void Vector_RemoveValue(const T &value);
+    void DeleteAll(bool deleteElements);
+    // 0x0068F840 (one folded body for pointer elements; the address library's
+    // ECDynArray<unk_ptr>::DestroyAll, signature `char freeStorage`): deletes
+    // every non-null element through its virtual deleting destructor, then frees
+    // the storage (erase and swap with an empty vector) or empties it
+    // (resize(0)). Out of line; callers only call it.
+    void DestroyAll(char freeStorage);
+    void Remove(const T &value);
+    void InsertAt(const T &value,
+                  unsigned int index); // 0x006CE860 (void*): insert before index,
+                                       // or push_back past the end
+    // 0x005D2480 (one folded body for 4-byte elements): *first = &front, *last =
+    // &back + 1, or both 0 when empty. Defined below, so every caller's unit sees
+    // the body, as the original's template header gave it: EndFrame 0x00528BB0
+    // schedules its loop and frame only with the body in its unit.
+    void GetRange(T **first, T **last);
+    // engine methods the exe has out of line (from the generated header's exe
+    // evidence)
+    unsigned int GetSize();
+    unsigned int GetCount();
+    void *GetAt(unsigned int index);
+    void Clear();
+    void Clear(bool release);
+    void Resize(unsigned int count);
+    void RemoveAt(unsigned int index);      // 0x00A478E0 (<Vector3>)
+    void FUN_00807AE0(unsigned int index);  // 0x00807AE0 (<GUI::HeadPreset::ModelWeight>):
+                                            // addr-lib names this std::vector::erase
+    void VectorEraseAt(unsigned int index); // 0x00847E80
+    // 0x00A479A0 (<Vector3>; 0x00617B30 for <std::pair<unsigned int,float>>): out
+    // of line, erases `count` elements from index (clamped to the end) when the
+    // start is set and the index is below the size
+    void RemoveRange(unsigned int index, unsigned int count);
+    // 0x0063C4B0 (<unsigned int>; <std::pair<unsigned int,unsigned int>>
+    // 0x0062B140 has the same body with an 8-byte stride): __thiscall, ret 4, the
+    // value passed by address; the index of the first equal element, or -1.
+    int IndexOf(const T &value);
+    // 0x0076B540 (<unsigned int>): __thiscall, ret 4, the value by address:
+    // IndexOf, else the count (null start tested first) and push_back; returns
+    // the element's index
+    int FindOrAppend(const T &value);
+    static void __cdecl Reset(int first, void *vec); // the first argument is unused (0x004ACAC0: vec
+                                                     // is read at +0x28 past its own frame)
+    // 0x0071D410 (one folded body; the library calls it std::vector<unsigned
+    // int>::append): __thiscall, ret 4, the other array by address; appends its
+    // elements (ItemLocation::MoveItemList adds a move's displaced items to its
+    // own).
+    void append(const ECDynArray *other);
+    // 0x00541AA0 (<GraphicsStructures::EmitterAttachmentShape>,
+    // ObjectNodeEmitter::BindToPhysicsShapes 0x005420F0):
+    // __thiscall, ret 4: the vector's resize(count, T()) with a value-initialized
+    // pad element
+    void ResizeZeroFilled(unsigned int count);
+    template <class Pred> void Sort(const Pred &pred);
+    // 0x00568570
+    // (<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>,
+    // ObjectBlueprint::Instantiate 0x00568590): __thiscall, ret 4: operator=
+    // 0x00568430 from the other array, then returns this
+    ECDynArray &Assign(const ECDynArray &other);
+    // 0x0062A150 (<std::pair<unsigned int,unsigned int>>): the null start tested,
+    // then the count compared with 0
+    bool IsEmpty();
+    // 0x004ABFB0 / 0x005E01B0 / 0x005E0890 (<ECBase::ECString>,
+    // <SmartData::Attribute<ECBase::ECString>>, <SmartData::Attribute<int>>):
+    // __thiscall, ret 4, the other array by address; the vectors' std::operator==
+    // (out of line: 0x004ABEF0, 0x005E0100, 0x005E0800)
+    bool operator==(const ECDynArray &other);
+    // 0x004ABFD0 / 0x005E0230 / 0x0076A2A0: the same 20-byte body in all three,
+    // __thiscall, ret 4: operator== out of line, its result negated (neg al; sbb
+    // eax,eax; add eax,1). Declared bool: all three match so
+    // (Attribute<ECDynArray<ECString>>::Set 0x004AC7B0 calls it)
+    bool operator!=(const ECDynArray &other);
+    // 0x0050BA70 (<void*>; MaterialPassTemp::AddParam 0x0050BD20,
+    // Object::RemoveAnimationTree 0x0054D320): __thiscall, ret 4; when the start
+    // is set and the index in range, the last element moves into index and the
+    // size drops by one (resize through std::vector<int>::resize 0x004A66D0)
+    void RemoveAtSwap(unsigned int index);
+    void SwapRemoveAt(unsigned int index); // 0x007D7AC0 (<Resources>)
+    // 0x004F2EC0 (<Math::VectorUA4f>): out of line, the first element's address
+    // or 0 when empty (Begin's body)
+    T *DataOrNull();
 };
 
-template <class T> bool ECDynArray<T>::operator==(const ECDynArray &other) {
-  return static_cast<const std::vector<T> &>(*this) ==
-         static_cast<const std::vector<T> &>(other);
+template <class T> bool ECDynArray<T>::operator==(const ECDynArray &other)
+{
+    return static_cast<const std::vector<T> &>(*this) == static_cast<const std::vector<T> &>(other);
 }
 
-template <class T> bool ECDynArray<T>::operator!=(const ECDynArray &other) {
-  return !operator==(other);
+template <class T> bool ECDynArray<T>::operator!=(const ECDynArray &other)
+{
+    return !operator==(other);
 }
 
-template <class T> ECDynArray<T>::~ECDynArray() {}
+template <class T> ECDynArray<T>::~ECDynArray()
+{
+}
 
 // Defined here, as the original's template header gave it (the body is the
 // proven 0x0050BA70 one); the exe emits it out of line.
-template <class T> void ECDynArray<T>::RemoveAtSwap(unsigned int index) {
-  if (this->_Myfirst == 0) {
-    return;
-  }
-  if (!(index < this->size())) {
-    return;
-  }
-  T &last = *(this->end() - 1);
-  *(this->begin() + index) = last;
-  this->resize(InlineSize() - 1, 0);
+template <class T> void ECDynArray<T>::RemoveAtSwap(unsigned int index)
+{
+    if (this->_Myfirst == 0)
+    {
+        return;
+    }
+    if (!(index < this->size()))
+    {
+        return;
+    }
+    T &last = *(this->end() - 1);
+    *(this->begin() + index) = last;
+    this->resize(InlineSize() - 1, 0);
 }
 
-template <class T> void ECDynArray<T>::ResizeZeroFilled(unsigned int count) {
-  this->resize(count, T());
+template <class T> void ECDynArray<T>::ResizeZeroFilled(unsigned int count)
+{
+    this->resize(count, T());
 }
 
-template <class T>
-ECDynArray<T> &ECDynArray<T>::Assign(const ECDynArray &other) {
-  this->operator=(other);
-  return *this;
+template <class T> ECDynArray<T> &ECDynArray<T>::Assign(const ECDynArray &other)
+{
+    this->operator=(other);
+    return *this;
 }
 
-template <class T> T *ECDynArray<T>::DataOrNull() {
-  if (!this->empty())
-    return &this->front();
-  return 0;
+template <class T> T *ECDynArray<T>::DataOrNull()
+{
+    if (!this->empty())
+        return &this->front();
+    return 0;
 }
 
-template <class T> void *ECDynArray<T>::At(unsigned int n) {
-  if (n < this->size())
-    return &std::vector<T>::operator[](n);
-  return &s_default;
+template <class T> void *ECDynArray<T>::At(unsigned int n)
+{
+    if (n < this->size())
+        return &std::vector<T>::operator[](n);
+    return &s_default;
 }
 
 // Out of line, one COMDAT per element type (e.g. ECDynArray<Math::Float4>
 // 0x0046C3B0, <ECBase::ECString> 0x0040D670): the base vector starts empty and
 // the count is filled through resize, which VC8's own vector(n) never calls.
-template <class T> ECDynArray<T>::ECDynArray(unsigned int count) {
-  if (count > 0) {
-    this->resize(count);
-  }
+template <class T> ECDynArray<T>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
 }
 
 // Out of line (e.g. ECDynArray<ECBase::ECString> 0x004AC430): an empty vector,
 // then the vector's assignment.
-template <class T> ECDynArray<T>::ECDynArray(const ECDynArray &other) {
-  std::vector<T>::operator=(other);
+template <class T> ECDynArray<T>::ECDynArray(const ECDynArray &other)
+{
+    std::vector<T>::operator=(other);
 }
 
 // Out of line, one COMDAT per element type (e.g. ECDynArray<PrereqItem>
 // 0x0049C7E0, <ECBase::ECString> 0x004AC490, <Gff4::Template> 0x004DE3A0; about
 // 30 in the exe): the vector's assignment, then this.
-template <class T>
-ECDynArray<T> &ECDynArray<T>::operator=(const ECDynArray &other) {
-  std::vector<T>::operator=(other);
-  return *this;
+template <class T> ECDynArray<T> &ECDynArray<T>::operator=(const ECDynArray &other)
+{
+    std::vector<T>::operator=(other);
+    return *this;
 }
 
 // Out of line (e.g. ECDynArray<unsigned int> 0x00634F20,
 // ECDynArray<Math::Float4> 0x00507F00).
-template <class T> void ECDynArray<T>::Clear(bool release) {
-  if (release) {
-    this->clear();
-    std::vector<T>().swap(*this);
-  } else if (!this->empty()) {
-    this->resize(0);
-  }
+template <class T> void ECDynArray<T>::Clear(bool release)
+{
+    if (release)
+    {
+        this->clear();
+        std::vector<T>().swap(*this);
+    }
+    else if (!this->empty())
+    {
+        this->resize(0);
+    }
 }
 
-template <class T> T &ECDynArray<T>::Back() {
-  return this->size() ? this->back() : s_default;
+template <class T> T &ECDynArray<T>::Back()
+{
+    return this->size() ? this->back() : s_default;
 }
 
 // Out of line (0x008663A0 for <unsigned int>), its body visible to its callers:
 // a caller's value then stays its own (CProjectileManager::RemoveProjectile
 // 0x00679B90 tail-calls through its id's slot afterwards).
-template <class T> bool ECDynArray<T>::VectorContains(const T &value) {
-  return std::find(this->begin(), this->end(), value) != this->end();
+template <class T> bool ECDynArray<T>::VectorContains(const T &value)
+{
+    return std::find(this->begin(), this->end(), value) != this->end();
 }
 
-template <class T> bool ECDynArray<T>::Contains(const T &value) {
-  return std::find(this->begin(), this->end(), value) != this->end();
+template <class T> bool ECDynArray<T>::Contains(const T &value)
+{
+    return std::find(this->begin(), this->end(), value) != this->end();
 }
 
-template <class T> void ECDynArray<T>::Remove(const T &value) {
-  this->erase(std::remove(this->begin(), this->end(), value), this->end());
+template <class T> void ECDynArray<T>::Remove(const T &value)
+{
+    this->erase(std::remove(this->begin(), this->end(), value), this->end());
 }
 
-template <class T> void ECDynArray<T>::GetRange(T **first, T **last) {
-  if (this->size() != 0) {
-    *first = &*this->begin();
-    *last = &*(this->end() - 1) + 1;
-  } else {
-    *first = 0;
-    *last = 0;
-  }
+template <class T> void ECDynArray<T>::GetRange(T **first, T **last)
+{
+    if (this->size() != 0)
+    {
+        *first = &*this->begin();
+        *last = &*(this->end() - 1) + 1;
+    }
+    else
+    {
+        *first = 0;
+        *last = 0;
+    }
 }
 } // namespace ECBase

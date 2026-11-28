@@ -6,12 +6,17 @@ struct CSpeedTreeAllocator;
 
 extern CSpeedTreeAllocator g_speedTreeAllocator;
 
-class CSpeedTreeRT {
-public:
-  static void SetAllocator(CSpeedTreeAllocator *allocator);
+class CSpeedTreeRT
+{
+  public:
+    static void SetAllocator(CSpeedTreeAllocator *allocator);
 };
 
 // FUNCTION: 0x0052BF80
-namespace SpeedTree {
-void SetAllocator() { CSpeedTreeRT::SetAllocator(&g_speedTreeAllocator); }
+namespace SpeedTree
+{
+void SetAllocator()
+{
+    CSpeedTreeRT::SetAllocator(&g_speedTreeAllocator);
+}
 } // namespace SpeedTree

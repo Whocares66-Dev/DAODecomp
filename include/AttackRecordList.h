@@ -13,14 +13,15 @@
 #include <string.h>
 #include "FixedArray.h"
 
-class AttackRecordList {
-public:
-  AttackRecordList();
-  ~AttackRecordList();
-  AttackRecord *Get(unsigned int index);
-  CastRecord *GetCastRecord(); // 0x006972A0
-  FixedArray<AttackRecord *> hands;
-  CastRecord *castRecord;
+class AttackRecordList
+{
+  public:
+    AttackRecordList();
+    ~AttackRecordList();
+    AttackRecord *Get(unsigned int index);
+    CastRecord *GetCastRecord(); // 0x006972A0
+    FixedArray<AttackRecord *> hands;
+    CastRecord *castRecord;
 };
 
 #pragma pop_macro("CastRecord")

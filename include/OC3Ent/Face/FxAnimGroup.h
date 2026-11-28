@@ -11,24 +11,27 @@
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxAnim.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxAnimGroup : public FxNamedObject {
-public:
-  FxAnimGroup();                         // 0x00A0CC80
-  FxAnimGroup(const FxAnimGroup &other); // 0x00A0D910
-  virtual FxClass *vf00();               // 0x00A0D230
-  virtual void vf04();                   // 0x00A0D250
-  virtual ~FxAnimGroup();                // body 0x00A0CC20, deleting 0x00A0CCD0
-  virtual void Serialize(FxArchive &arc);           // 0x00A0DB50
-  FxAnimGroup &operator=(const FxAnimGroup &other); // 0x00A0D980
+namespace OC3Ent
+{
+namespace Face
+{
+class FxAnimGroup : public FxNamedObject
+{
+  public:
+    FxAnimGroup();                                    // 0x00A0CC80
+    FxAnimGroup(const FxAnimGroup &other);            // 0x00A0D910
+    virtual FxClass *vf00();                          // 0x00A0D230
+    virtual void vf04();                              // 0x00A0D250
+    virtual ~FxAnimGroup();                           // body 0x00A0CC20, deleting 0x00A0CCD0
+    virtual void Serialize(FxArchive &arc);           // 0x00A0DB50
+    FxAnimGroup &operator=(const FxAnimGroup &other); // 0x00A0D980
 
-  FxArray<FxAnim> anims; // +0x8
+    FxArray<FxAnim> anims; // +0x8
 
-  // 0x00C4BD5C: the name FxActor::FxActor 0x00A0AF20 gives the actor's default
-  // group; FxActor::Serialize 0x00A0AD00 moves the group of this name out of an
-  // old archive's array into the default group.
-  static FxName Default;
+    // 0x00C4BD5C: the name FxActor::FxActor 0x00A0AF20 gives the actor's default
+    // group; FxActor::Serialize 0x00A0AD00 moves the group of this name out of an
+    // old archive's array into the default group.
+    static FxName Default;
 };
 } // namespace Face
 } // namespace OC3Ent

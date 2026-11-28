@@ -11,13 +11,12 @@
 // +0x00 and the +0x10 one). The 14-slot vftable 0x00B53BD4 equals
 // GASCFunctionObject's except slot 12, CreateNewObject (0x009C4780), a
 // class-specific slot (this class has no own members).
-class GASTransformCtorFunction : public GASCFunctionObject {
-public:
-  virtual GASObject *
-  CreateNewObject(GASStringContext *) const; // slot 12, 0x009C4780
+class GASTransformCtorFunction : public GASCFunctionObject
+{
+  public:
+    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x009C4780
 };
 
-typedef char GASTransformCtorFunction_size_check
-    [sizeof(GASTransformCtorFunction) == 0x34 ? 1 : -1];
+typedef char GASTransformCtorFunction_size_check[sizeof(GASTransformCtorFunction) == 0x34 ? 1 : -1];
 
 #endif

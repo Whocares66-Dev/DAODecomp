@@ -8,12 +8,17 @@
 // Joint::SetProperty 0x0083A760 (both inherited).
 #include "Physics/Joint.h"
 
-namespace Physics {
-class RevoluteJoint : public Physics::Joint {
-public:
-  explicit RevoluteJoint(void *owner) : Joint(owner) {}
-  virtual ~RevoluteJoint() {} // slot 0, 0x00832110 (scalar deleting)
+namespace Physics
+{
+class RevoluteJoint : public Physics::Joint
+{
+  public:
+    explicit RevoluteJoint(void *owner) : Joint(owner)
+    {
+    }
+    virtual ~RevoluteJoint()
+    {
+    } // slot 0, 0x00832110 (scalar deleting)
 };
 } // namespace Physics
-typedef char
-    Physics__RevoluteJoint_size[sizeof(Physics::RevoluteJoint) == 8 ? 1 : -1];
+typedef char Physics__RevoluteJoint_size[sizeof(Physics::RevoluteJoint) == 8 ? 1 : -1];

@@ -2,30 +2,32 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "ECBase/ECString.h"
 
-namespace Graphics {
+namespace Graphics
+{
 
 // vftable 0x00AF5060, 10 slots: GetType is Stub::ReturnZero; slot 9
 // HasSameStage 0x0050F130. 0x34 bytes (GetMemoryFootprint 0x0050F160).
 // SetSamplerName 0x0050F3B0 assigns ECString::ToNarrow's pool char string
 // through that string's assign 0x004C1670.
-class MaterialArtTexture : public MaterialArtParameter {
-public:
-  MaterialArtTexture();
-  virtual ~MaterialArtTexture();
-  virtual void GetMemoryFootprint(int *own, int *children);
-  virtual int GetType();
-  virtual void SetStage(unsigned short stage);
-  virtual void SetSamplerName(void *name);
-  virtual void SetDefault(void *textureName);
-  virtual bool Validate();
-  virtual int HasSameStage(void *other);
-  void *GetDefaultName();
-  unsigned short GetStage();
+class MaterialArtTexture : public MaterialArtParameter
+{
+  public:
+    MaterialArtTexture();
+    virtual ~MaterialArtTexture();
+    virtual void GetMemoryFootprint(int *own, int *children);
+    virtual int GetType();
+    virtual void SetStage(unsigned short stage);
+    virtual void SetSamplerName(void *name);
+    virtual void SetDefault(void *textureName);
+    virtual bool Validate();
+    virtual int HasSameStage(void *other);
+    void *GetDefaultName();
+    unsigned short GetStage();
 
-  unsigned short stage;               // +0x10, 0xFFFF when unset
-  ECBase::PoolCharString samplerName; // +0x14
-  int defaultId; // +0x30, MaterialParameterNames id, s_invalidId when unset
-  static int s_invalidId;
+    unsigned short stage;               // +0x10, 0xFFFF when unset
+    ECBase::PoolCharString samplerName; // +0x14
+    int defaultId;                      // +0x30, MaterialParameterNames id, s_invalidId when unset
+    static int s_invalidId;
 };
 
 } // namespace Graphics

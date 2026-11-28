@@ -11,17 +11,22 @@
 // (0x00A15460), the vftable, +0x34 = 1: no member of its own.
 #include "OC3Ent/Face/FxGenericTargetNode.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxMorphTargetNode : public FxGenericTargetNode {
-public:
-  virtual FxFaceGraphNode *Clone();              // 0x00A17EF0
-  FxMorphTargetNode();                           // 0x00A17E00
-  virtual void Serialize(FxArchive &arc);        // 0x00A17DB0
-  virtual FxClass *vf00();                       // 0x00A18060
-  virtual void vf04();                           // 0x00A18080
-  virtual ~FxMorphTargetNode() {}                // deleting 0x00A17DD0
-  virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A180A0 (slot 5)
+namespace OC3Ent
+{
+namespace Face
+{
+class FxMorphTargetNode : public FxGenericTargetNode
+{
+  public:
+    virtual FxFaceGraphNode *Clone();       // 0x00A17EF0
+    FxMorphTargetNode();                    // 0x00A17E00
+    virtual void Serialize(FxArchive &arc); // 0x00A17DB0
+    virtual FxClass *vf00();                // 0x00A18060
+    virtual void vf04();                    // 0x00A18080
+    virtual ~FxMorphTargetNode()
+    {
+    }                                              // deleting 0x00A17DD0
+    virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A180A0 (slot 5)
 };
 } // namespace Face
 } // namespace OC3Ent

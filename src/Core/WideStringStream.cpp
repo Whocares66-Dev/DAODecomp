@@ -3,31 +3,36 @@
 template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
 
 // FUNCTION: 0x00454F20
-WideStringStream *
-WideStringStream::WideIostreamClearAndWrite(const wchar_t *text) {
-  stream.clear();
-  std::operator<<(stream, text);
-  return this;
+WideStringStream *WideStringStream::WideIostreamClearAndWrite(const wchar_t *text)
+{
+    stream.clear();
+    std::operator<<(stream, text);
+    return this;
 }
 
 // FUNCTION: 0x004D2640
-WideStringStream::~WideStringStream() {}
+WideStringStream::~WideStringStream()
+{
+}
 
 // FUNCTION: 0x004D2660
-ECBase::ECString WideStringStream::str() const {
-  ECBase::ECString text;
-  text.Assign(stream.str().c_str());
-  return text;
+ECBase::ECString WideStringStream::str() const
+{
+    ECBase::ECString text;
+    text.Assign(stream.str().c_str());
+    return text;
 }
 
 // FUNCTION: 0x004D2A20
-WideStringStream::WideStringStream() {}
+WideStringStream::WideStringStream()
+{
+}
 
 // FUNCTION: 0x0050F440
-WideStringStream *
-WideStringStream::ResetWideStringStream(ECBase::ECString text) {
-  stream.clear();
-  std::wostream &os = stream;
-  text.WriteTo(os);
-  return this;
+WideStringStream *WideStringStream::ResetWideStringStream(ECBase::ECString text)
+{
+    stream.clear();
+    std::wostream &os = stream;
+    text.WriteTo(os);
+    return this;
 }

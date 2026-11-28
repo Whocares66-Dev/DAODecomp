@@ -9,8 +9,8 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias(                                                         \
-    "NxMat34.h",                                                               \
+#pragma include_alias(                                                                                                 \
+    "NxMat34.h",                                                                                                       \
     "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 // PhysX's NxMath.h refuses windows.h's min/max macros (Multithreading/Mutex.h
 // brings windows.h): set them aside
@@ -23,15 +23,17 @@
 #pragma pop_macro("min")
 #include "ECBase/ECDynArray.h"
 #include "Physics/Contact.h"
-namespace Physics {
-class PhysicsContactReport : public NxUserContactReport {
-public:
-  PhysicsContactReport();
-  virtual ~PhysicsContactReport();
-  virtual void onContactNotify(NxContactPair &pair, NxU32 events);
-  // onContactNotify asks it first; its body (return true) folded into
-  // Stub::ReturnTrue_8 0x00821560. Name INFERRED
-  bool AcceptContactPair(NxContactPair &pair, NxU32 events);
-  ECBase::ECDynArray<Contact> contacts; // +0x04
+namespace Physics
+{
+class PhysicsContactReport : public NxUserContactReport
+{
+  public:
+    PhysicsContactReport();
+    virtual ~PhysicsContactReport();
+    virtual void onContactNotify(NxContactPair &pair, NxU32 events);
+    // onContactNotify asks it first; its body (return true) folded into
+    // Stub::ReturnTrue_8 0x00821560. Name INFERRED
+    bool AcceptContactPair(NxContactPair &pair, NxU32 events);
+    ECBase::ECDynArray<Contact> contacts; // +0x04
 };
 } // namespace Physics

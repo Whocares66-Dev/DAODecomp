@@ -18,23 +18,28 @@
 // All of them are calls in the exe; the destructor is inline (Reset), as
 // LightSlot's owners show. The bodies are in General/SafePointerBodies.h for
 // the units that instantiate them.
-namespace General {
+namespace General
+{
 
 template <class T> class SafePointerList;
 
-template <class T> class SafePointer {
-public:
-  T *target;          // +0
-  unsigned char weak; // +4
+template <class T> class SafePointer
+{
+  public:
+    T *target;          // +0
+    unsigned char weak; // +4
 
-  SafePointer(T *p = 0);
-  SafePointer(const SafePointer &other);
-  ~SafePointer() { Reset(); }
-  SafePointer &operator=(const SafePointer &other);
-  SafePointer &operator=(T *p);
-  void Reset();
-  void MakeWeak();
-  T *Get(); // 0x004621C0: mov eax,[ecx]; ret (folded, Stub::GetDword_0x0)
+    SafePointer(T *p = 0);
+    SafePointer(const SafePointer &other);
+    ~SafePointer()
+    {
+        Reset();
+    }
+    SafePointer &operator=(const SafePointer &other);
+    SafePointer &operator=(T *p);
+    void Reset();
+    void MakeWeak();
+    T *Get(); // 0x004621C0: mov eax,[ecx]; ret (folded, Stub::GetDword_0x0)
 };
 
 } // namespace General

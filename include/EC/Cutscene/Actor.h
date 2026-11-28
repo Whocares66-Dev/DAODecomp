@@ -23,279 +23,280 @@
 class AnimBase;
 class CCCreature;
 class LookAt;
-namespace FacialAnimation {
+namespace FacialAnimation
+{
 class FacialAnimationPlayer;
 }
-namespace Graphics {
+namespace Graphics
+{
 class IBaseObject;
 }
 
-namespace EC {
-namespace Cutscene {
+namespace EC
+{
+namespace Cutscene
+{
 class Creature;
 
-class __declspec(align(16)) Actor {
-public:
-  class Action;
-  class ActionAnimateFace;
-  class ActionAutoAdjustHeight;
-  class ActionCameraFOV;
-  class ActionChangeVisibility;
-  class ActionDrawWeapon;
-  class ActionFrameBufferEffect;
-  class ActionHeadtracking;
-  class ActionJumpToCamera;
-  class ActionJumpToPlace;
-  class ActionLightColor;
-  class ActionLightIntensity;
-  class ActionLightRadius;
-  class ActionLinkToActor;
-  class ActionMakeActiveCamera;
-  class ActionMoveSpline;
-  class ActionOrientationFollowsCurve;
-  class ActionPlayAnimation;
-  class ActionPlayMovie;
-  class ActionRotate;
-  class ActionSetFog;
-  class ActionSetGore;
-  class ActionShake;
-  class ActionSkipMarker;
-  class ActionSnapToWalkmesh;
-  class ActionSound;
-  class ActionSpeakLine;
-  class ActionTogglePhysics;
-  class ModelHandle;
-  class HookItem;
-
-  class ClipRecord {
+class __declspec(align(16)) Actor
+{
   public:
-    ClipRecord();
-    ClipRecord(const ECBase::ECString &name, const ECBase::ECString &clipName,
-               float start, float stop, void *action);
-    ClipRecord(const ClipRecord &src);
-    ECBase::ECString name; // +0x00
-    ECBase::ECString desc; // +0x1C
-    float f38;             // +0x38
-    float f3c;             // +0x3C
-    int i40;               // +0x40
-  };
+    class Action;
+    class ActionAnimateFace;
+    class ActionAutoAdjustHeight;
+    class ActionCameraFOV;
+    class ActionChangeVisibility;
+    class ActionDrawWeapon;
+    class ActionFrameBufferEffect;
+    class ActionHeadtracking;
+    class ActionJumpToCamera;
+    class ActionJumpToPlace;
+    class ActionLightColor;
+    class ActionLightIntensity;
+    class ActionLightRadius;
+    class ActionLinkToActor;
+    class ActionMakeActiveCamera;
+    class ActionMoveSpline;
+    class ActionOrientationFollowsCurve;
+    class ActionPlayAnimation;
+    class ActionPlayMovie;
+    class ActionRotate;
+    class ActionSetFog;
+    class ActionSetGore;
+    class ActionShake;
+    class ActionSkipMarker;
+    class ActionSnapToWalkmesh;
+    class ActionSound;
+    class ActionSpeakLine;
+    class ActionTogglePhysics;
+    class ModelHandle;
+    class HookItem;
 
-  class BlendGadRecord {
-  public:
-    float weight;           // +0x00
-    float position[3];      // +0x04
-    Quaternion orientation; // +0x10
-    unsigned char flag;     // +0x20
-  };
+    class ClipRecord
+    {
+      public:
+        ClipRecord();
+        ClipRecord(const ECBase::ECString &name, const ECBase::ECString &clipName, float start, float stop,
+                   void *action);
+        ClipRecord(const ClipRecord &src);
+        ECBase::ECString name; // +0x00
+        ECBase::ECString desc; // +0x1C
+        float f38;             // +0x38
+        float f3c;             // +0x3C
+        int i40;               // +0x40
+    };
 
-  // One row of GDA table 0x121 (FindFollowerAniHackEntry 0x007E2210 fills a
-  // std::map keyed by the name (s_entries): the map value type of
-  // std::map<ECString, FollowerAniHackEntry>. Size 0x3C: the copy constructor
-  // 0x007D7640 copies the name (0x004C2510, 0x1C bytes) and two
-  // ECDynArray<ECString> at +0x1C and +0x2C (0x004AC430); the default
-  // constructor 0x007D7CE0 builds the name (0x004C0D90) and the two arrays with
-  // count 0 (0x0040D670).
-  class FollowerAniHackEntry {
-  public:
-    FollowerAniHackEntry();                                // 0x007D7CE0
-    FollowerAniHackEntry(const FollowerAniHackEntry &src); // 0x007D7640
-    ECBase::ECString name;                                 // +0x00
-    ECBase::ECDynArray<ECBase::ECString> list0;            // +0x1C
-    ECBase::ECDynArray<ECBase::ECString> list1;            // +0x2C
-  };
+    class BlendGadRecord
+    {
+      public:
+        float weight;           // +0x00
+        float position[3];      // +0x04
+        Quaternion orientation; // +0x10
+        unsigned char flag;     // +0x20
+    };
 
-  Actor(Gff4::StructReader *reader, CutscenePlayer *player); // 0x007DFC60
-  ~Actor();                                                  // 0x007E04E0
+    // One row of GDA table 0x121 (FindFollowerAniHackEntry 0x007E2210 fills a
+    // std::map keyed by the name (s_entries): the map value type of
+    // std::map<ECString, FollowerAniHackEntry>. Size 0x3C: the copy constructor
+    // 0x007D7640 copies the name (0x004C2510, 0x1C bytes) and two
+    // ECDynArray<ECString> at +0x1C and +0x2C (0x004AC430); the default
+    // constructor 0x007D7CE0 builds the name (0x004C0D90) and the two arrays with
+    // count 0 (0x0040D670).
+    class FollowerAniHackEntry
+    {
+      public:
+        FollowerAniHackEntry();                                // 0x007D7CE0
+        FollowerAniHackEntry(const FollowerAniHackEntry &src); // 0x007D7640
+        ECBase::ECString name;                                 // +0x00
+        ECBase::ECDynArray<ECBase::ECString> list0;            // +0x1C
+        ECBase::ECDynArray<ECBase::ECString> list1;            // +0x2C
+    };
 
-  void *AddAction(void *reader); // 0x007DEAC0
-  void AddAnimation(ECBase::ECString *treeName, ECBase::ECString *clipName,
-                    float time);         // 0x007CDF30
-  void AddAnimationTree(void *animName); // 0x007DD8D0
-  void AddBlendGad(float weight, float *position,
-                   float *orientation); // 0x007D8180
-  void AddExtendedGad(float time, float *position, float *orientation,
-                      unsigned char flag);    // 0x007D81E0
-  void AddOverlayTree();                      // 0x007DDA00
-  void Advance(float dt, float t, bool flag); // 0x007DA1E0
-  void ApplyBlendGads();                      // 0x007D8240
-  void ApplyExtendedGads();                   // 0x007D84A0
-  void ApplyFollowerAniHack();                // 0x007E33C0
-  bool Bind();                                // 0x007E36B0
-  void ClearUnmaskedSlots(void *appearance);  // 0x007CD1C0
-  void CollectDependencies(void *list);       // 0x007D7180
-  void CollectStepTimes(float prev, float time,
-                        std::vector<float> &outTimes); // 0x007D8B00
-  Action *CreateAction(Gff4::StructReader *reader);    // 0x007DDAA0
-  void DetachCrust(int hostActorId, int crustActorId); // 0x007D4410
-  void DispatchMappedCreatureAnimationSounds();        // 0x007CE560
-  void *FindConversationParticipant();                 // 0x007CD250
-  bool FindFollowerAniHackEntry(void **outEntry);      // 0x007E2210
-  void ForceModelLevel(AnimBase *modelHolder);         // 0x007CD160
-  CAppearance *GetAppearanceRecord();                  // 0x007CE5A0
-  AnimBase *GetEntity();                               // 0x007CF410
-  void *GetExtendedGadOrientation(void *outQuat);      // 0x007D3A90
-  FacialAnimation::FacialAnimationPlayer *
-  GetFacialAnimationPlayer();      // 0x007CE3A0
-  float GetHeight();               // 0x007CE5E0
-  LookAt *GetLookAt();             // 0x007CF730
-  CCCreature *GetMappedCreature(); // 0x007CDD10: CClientExoApp::GetCreatureById
-                                   // 0x005D58C0's result
-  void *GetModelComponents();      // 0x007CD270
-  Graphics::IBaseObject *GetModelHandle(); // 0x007D0640
-  void GetModelPlacement(float *position, float *rotation, float *third,
-                         bool resetFirst);                // 0x007D07A0
-  void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
-  Math::Vector4f GetPosition();                           // 0x007CDD30
-  float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
-  float *GetStageLocalPosition(float *out);               // 0x007CF640
-  void *GetStagePlacePosition(void *out, void *placeTag); // 0x007D3600
-  bool HasHeadtrackingAction();                           // 0x007D09C0
-  bool HasRealignContAt(float time);                      // 0x007D0A50
-  void PlayOrUpdateAnimation(bool *playing, void *treeName, void *clipName,
-                             float clipTime, float weight); // 0x007CE330
-  void RealignOrientation(float time);                      // 0x007D0850
-  void ReleaseModelHandle();                                // 0x007D0750
-  void RemoveAnimation(ECBase::ECString *treeName,
-                       ECBase::ECString *clipName); // 0x007CE290
-  void UpdateBetweenCategories(int fromCategory, int toCategory, float t);
-  void RemoveAnimationsNotCovering(float time); // 0x007D6080
-  void Reset();                                 // 0x007D8920
-  void ResetClipGads();                         // 0x007D3BC0
-  void ResetModel();                            // 0x007CE410
-  void ResetModelAnimation();                   // 0x007CE600
-  void SetAnimationTime(void *treeName, void *clipName,
-                        float clipTime); // 0x007CE1B0
-  void SetAnimationWeight(ECBase::ECString *treeName,
-                          ECBase::ECString *clipName,
-                          float weight);                         // 0x007CE0D0
-  void SetClothPhysics(bool enable);                             // 0x007CF800
-  void SetLightColor(const float *rgba);                         // 0x007D0C00
-  void SetLightIntensity(float intensity);                       // 0x007D0C80
-  void SetLightRadius(float radius);                             // 0x007D0B80
-  void SetMappedObject(unsigned int objectId);                   // 0x007CD140
-  void SetModel(Graphics::IBaseObject *newModel, bool borrowed); // 0x007DE970
-  void SetModelPlace(Math::Vector4f *position,
-                     unsigned char storeBase); // 0x007CF450
-  void SetOrientation(const Quaternion &quaternion,
-                      bool storeAlso); // 0x007CDDE0
-  void SetStageLocalOrientation(const Quaternion &orientation,
-                                bool storeBase); // 0x007CF6B0
-  void SetStagePlace(const Math::Vector4f *localPosition,
-                     int flag);                         // 0x007D0660
-  void SetVisible(bool visible);                        // 0x007D4220
-  bool SnapToWalkmesh(float *position);                 // 0x007DA4F0
-  void StopActions();                                   // 0x007D0B20
-  bool TraceGroundHeight(float *position, float range); // 0x007D8EB0
-  void UpdatePose(float t);                             // 0x007D6140
-  void UpdatePoseTransition();                          // 0x007CE490
-  void UpdateRoom();                                    // 0x007D06C0
+    Actor(Gff4::StructReader *reader, CutscenePlayer *player); // 0x007DFC60
+    ~Actor();                                                  // 0x007E04E0
 
-  ECBase::ECString name; // +0x0
-  int actorId;           // +0x1C
-  int room;              // +0x20
-  bool master;           // +0x24
-  char pad_0025[0x3];
-  ECBase::ECString modelResRef; // +0x28
-  ECBase::ECString mappingTag;  // +0x44
-  char mappingRequired;         // +0x60
-  char pad_0061[0x3];
-  float fov; // +0x64
-  char pad_0068[0x8];
-  Math::Vector4f travelSlope; // +0x70
-  int cameraTarget;           // +0x80
-  Actor *cameraTargetActor;   // +0x84 (structs.csv: EC::Cutscene::Actor*)
-  char pad_0088[0x8];
-  Math::Vector4f basePosition;      // +0x90
-  Quaternion baseOrientation;       // +0xA0
-  Math::Vector4f position;          // +0xB0
-  Quaternion orientation;           // +0xC0
-  Math::Vector4f stepStartPosition; // +0xD0
-  Math::Vector4f originPos;         // +0xE0
-  Quaternion originOri;             // +0xF0
-  Math::Vector4f finalPos;          // +0x100
-  Quaternion finalOri;              // +0x110
-  unsigned char unk120;             // +0x120
-  char pad_0121[0xF];
-  Math::Vector4f clipTravelPosition; // +0x130
-  Quaternion clipTravelOrientation;  // +0x140
-  CutscenePlayer *player;            // +0x150
-  Graphics::IBaseObject
-      *model; // +0x154: ResetModelAnimation 0x007CE600 calls its slot 19
-              // (+0x4C, AsAnimatable) and that IAnimatable's slot 39 (+0x9C)
-  LookAt *lookAt;                 // +0x158
-  bool hasHeadtrackingAction;     // +0x15C
-  bool headtrackingCacheValid;    // +0x15D
-  bool realignWanted;             // +0x15E
-  bool realignSkipsToleranceTest; // +0x15F
-  bool realigned;                 // +0x160
-  bool realignForced;             // +0x161
-  bool movedThisStep;             // +0x162
-  char pad_0163[0x1];
-  float unk164;                    // +0x164
-  ActorMember168 member168;        // +0x168 (StringMap<SynchSafePointer>, 0x4C)
-  unsigned int playAnimationCount; // +0x1B4
-  bool bound;                      // +0x1B8
-  bool modelNotOwned;              // +0x1B9
-  char pad_01BA[0x2];
-  int boundPlaceableId;            // +0x1BC
-  unsigned int mappedCreatureId;   // +0x1C0
-  ECBase::ECString creatureResRef; // +0x1C4
-  AnimBase *assembledEntity;       // +0x1E0
-  char pad_01E4[0xC];
-  CAppearance appearance;        // +0x1F0, 0x1F0 bytes
-  unsigned short appearanceType; // +0x3E0
-  char pad_03E2[0xE];
-  SoundEmitter soundEmitter; // +0x3F0, 0x60 bytes
-  bool usesPose;             // +0x450
-  char poseHumanoid;         // +0x451
-  char pad_0452[0x2];
-  int pose;                          // +0x454
-  int previousPose;                  // +0x458
-  ECBase::ECString treeName;         // +0x45C
-  ECBase::ECString poseClip;         // +0x478
-  ECBase::ECString previousPoseClip; // +0x494
-  ECBase::ECString transitionClip;   // +0x4B0
-  float poseTimeIn;                  // +0x4CC
-  float transitionLength;            // +0x4D0
-  float poseSpeed;                   // +0x4D4
-  float transitionDelay;             // +0x4D8
-  bool posePlaying;                  // +0x4DC
-  bool transitionPlaying;            // +0x4DD
-  bool previousPosePlaying;          // +0x4DE
-  bool followerRuleApplied;          // +0x4DF
-  bool followerEntryFound;           // +0x4E0
-  char pad_04E1[0x3];
-  float animationWeightSum;    // +0x4E4
-  int lod;                     // +0x4E8
-  int ambientAnimPattern;      // +0x4EC
-  unsigned char inventoryMask; // +0x4F0
-  char pad_04F1[0x3];
-  CutscenePlayer::BindRecord *bindRecord;  // +0x4F4
-  std::vector<unsigned int> crustActorIds; // +0x4F8
-  int crustTarget;                         // +0x508
-  unsigned char crustApplied;              // +0x50C
-  char pad_050D[0x3];
-  float modelScale;                                // +0x510
-  int lightSubsetCell;                             // +0x514
-  ECBase::ECDynArray<Action *> actions;            // +0x518
-  ECBase::ECDynArray<ClipRecord> clipRecords;      // +0x528
-  ECBase::ECDynArray<BlendGadRecord> blendList;    // +0x538
-  ECBase::ECDynArray<BlendGadRecord> extendedList; // +0x548
-  char pad_0558[0x8];
+    void *AddAction(void *reader); // 0x007DEAC0
+    void AddAnimation(ECBase::ECString *treeName, ECBase::ECString *clipName,
+                      float time);         // 0x007CDF30
+    void AddAnimationTree(void *animName); // 0x007DD8D0
+    void AddBlendGad(float weight, float *position,
+                     float *orientation); // 0x007D8180
+    void AddExtendedGad(float time, float *position, float *orientation,
+                        unsigned char flag);    // 0x007D81E0
+    void AddOverlayTree();                      // 0x007DDA00
+    void Advance(float dt, float t, bool flag); // 0x007DA1E0
+    void ApplyBlendGads();                      // 0x007D8240
+    void ApplyExtendedGads();                   // 0x007D84A0
+    void ApplyFollowerAniHack();                // 0x007E33C0
+    bool Bind();                                // 0x007E36B0
+    void ClearUnmaskedSlots(void *appearance);  // 0x007CD1C0
+    void CollectDependencies(void *list);       // 0x007D7180
+    void CollectStepTimes(float prev, float time,
+                          std::vector<float> &outTimes);                // 0x007D8B00
+    Action *CreateAction(Gff4::StructReader *reader);                   // 0x007DDAA0
+    void DetachCrust(int hostActorId, int crustActorId);                // 0x007D4410
+    void DispatchMappedCreatureAnimationSounds();                       // 0x007CE560
+    void *FindConversationParticipant();                                // 0x007CD250
+    bool FindFollowerAniHackEntry(void **outEntry);                     // 0x007E2210
+    void ForceModelLevel(AnimBase *modelHolder);                        // 0x007CD160
+    CAppearance *GetAppearanceRecord();                                 // 0x007CE5A0
+    AnimBase *GetEntity();                                              // 0x007CF410
+    void *GetExtendedGadOrientation(void *outQuat);                     // 0x007D3A90
+    FacialAnimation::FacialAnimationPlayer *GetFacialAnimationPlayer(); // 0x007CE3A0
+    float GetHeight();                                                  // 0x007CE5E0
+    LookAt *GetLookAt();                                                // 0x007CF730
+    CCCreature *GetMappedCreature();                                    // 0x007CDD10: CClientExoApp::GetCreatureById
+                                                                        // 0x005D58C0's result
+    void *GetModelComponents();                                         // 0x007CD270
+    Graphics::IBaseObject *GetModelHandle();                            // 0x007D0640
+    void GetModelPlacement(float *position, float *rotation, float *third,
+                           bool resetFirst);                // 0x007D07A0
+    void *GetOrientation(void *outQuaternion);              // 0x007CDEA0
+    Math::Vector4f GetPosition();                           // 0x007CDD30
+    float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
+    float *GetStageLocalPosition(float *out);               // 0x007CF640
+    void *GetStagePlacePosition(void *out, void *placeTag); // 0x007D3600
+    bool HasHeadtrackingAction();                           // 0x007D09C0
+    bool HasRealignContAt(float time);                      // 0x007D0A50
+    void PlayOrUpdateAnimation(bool *playing, void *treeName, void *clipName, float clipTime,
+                               float weight); // 0x007CE330
+    void RealignOrientation(float time);      // 0x007D0850
+    void ReleaseModelHandle();                // 0x007D0750
+    void RemoveAnimation(ECBase::ECString *treeName,
+                         ECBase::ECString *clipName); // 0x007CE290
+    void UpdateBetweenCategories(int fromCategory, int toCategory, float t);
+    void RemoveAnimationsNotCovering(float time); // 0x007D6080
+    void Reset();                                 // 0x007D8920
+    void ResetClipGads();                         // 0x007D3BC0
+    void ResetModel();                            // 0x007CE410
+    void ResetModelAnimation();                   // 0x007CE600
+    void SetAnimationTime(void *treeName, void *clipName,
+                          float clipTime); // 0x007CE1B0
+    void SetAnimationWeight(ECBase::ECString *treeName, ECBase::ECString *clipName,
+                            float weight);                         // 0x007CE0D0
+    void SetClothPhysics(bool enable);                             // 0x007CF800
+    void SetLightColor(const float *rgba);                         // 0x007D0C00
+    void SetLightIntensity(float intensity);                       // 0x007D0C80
+    void SetLightRadius(float radius);                             // 0x007D0B80
+    void SetMappedObject(unsigned int objectId);                   // 0x007CD140
+    void SetModel(Graphics::IBaseObject *newModel, bool borrowed); // 0x007DE970
+    void SetModelPlace(Math::Vector4f *position,
+                       unsigned char storeBase); // 0x007CF450
+    void SetOrientation(const Quaternion &quaternion,
+                        bool storeAlso); // 0x007CDDE0
+    void SetStageLocalOrientation(const Quaternion &orientation,
+                                  bool storeBase); // 0x007CF6B0
+    void SetStagePlace(const Math::Vector4f *localPosition,
+                       int flag);                         // 0x007D0660
+    void SetVisible(bool visible);                        // 0x007D4220
+    bool SnapToWalkmesh(float *position);                 // 0x007DA4F0
+    void StopActions();                                   // 0x007D0B20
+    bool TraceGroundHeight(float *position, float range); // 0x007D8EB0
+    void UpdatePose(float t);                             // 0x007D6140
+    void UpdatePoseTransition();                          // 0x007CE490
+    void UpdateRoom();                                    // 0x007D06C0
+
+    ECBase::ECString name; // +0x0
+    int actorId;           // +0x1C
+    int room;              // +0x20
+    bool master;           // +0x24
+    char pad_0025[0x3];
+    ECBase::ECString modelResRef; // +0x28
+    ECBase::ECString mappingTag;  // +0x44
+    char mappingRequired;         // +0x60
+    char pad_0061[0x3];
+    float fov; // +0x64
+    char pad_0068[0x8];
+    Math::Vector4f travelSlope; // +0x70
+    int cameraTarget;           // +0x80
+    Actor *cameraTargetActor;   // +0x84 (structs.csv: EC::Cutscene::Actor*)
+    char pad_0088[0x8];
+    Math::Vector4f basePosition;      // +0x90
+    Quaternion baseOrientation;       // +0xA0
+    Math::Vector4f position;          // +0xB0
+    Quaternion orientation;           // +0xC0
+    Math::Vector4f stepStartPosition; // +0xD0
+    Math::Vector4f originPos;         // +0xE0
+    Quaternion originOri;             // +0xF0
+    Math::Vector4f finalPos;          // +0x100
+    Quaternion finalOri;              // +0x110
+    unsigned char unk120;             // +0x120
+    char pad_0121[0xF];
+    Math::Vector4f clipTravelPosition; // +0x130
+    Quaternion clipTravelOrientation;  // +0x140
+    CutscenePlayer *player;            // +0x150
+    Graphics::IBaseObject *model;      // +0x154: ResetModelAnimation 0x007CE600 calls its slot 19
+                                       // (+0x4C, AsAnimatable) and that IAnimatable's slot 39 (+0x9C)
+    LookAt *lookAt;                    // +0x158
+    bool hasHeadtrackingAction;        // +0x15C
+    bool headtrackingCacheValid;       // +0x15D
+    bool realignWanted;                // +0x15E
+    bool realignSkipsToleranceTest;    // +0x15F
+    bool realigned;                    // +0x160
+    bool realignForced;                // +0x161
+    bool movedThisStep;                // +0x162
+    char pad_0163[0x1];
+    float unk164;                    // +0x164
+    ActorMember168 member168;        // +0x168 (StringMap<SynchSafePointer>, 0x4C)
+    unsigned int playAnimationCount; // +0x1B4
+    bool bound;                      // +0x1B8
+    bool modelNotOwned;              // +0x1B9
+    char pad_01BA[0x2];
+    int boundPlaceableId;            // +0x1BC
+    unsigned int mappedCreatureId;   // +0x1C0
+    ECBase::ECString creatureResRef; // +0x1C4
+    AnimBase *assembledEntity;       // +0x1E0
+    char pad_01E4[0xC];
+    CAppearance appearance;        // +0x1F0, 0x1F0 bytes
+    unsigned short appearanceType; // +0x3E0
+    char pad_03E2[0xE];
+    SoundEmitter soundEmitter; // +0x3F0, 0x60 bytes
+    bool usesPose;             // +0x450
+    char poseHumanoid;         // +0x451
+    char pad_0452[0x2];
+    int pose;                          // +0x454
+    int previousPose;                  // +0x458
+    ECBase::ECString treeName;         // +0x45C
+    ECBase::ECString poseClip;         // +0x478
+    ECBase::ECString previousPoseClip; // +0x494
+    ECBase::ECString transitionClip;   // +0x4B0
+    float poseTimeIn;                  // +0x4CC
+    float transitionLength;            // +0x4D0
+    float poseSpeed;                   // +0x4D4
+    float transitionDelay;             // +0x4D8
+    bool posePlaying;                  // +0x4DC
+    bool transitionPlaying;            // +0x4DD
+    bool previousPosePlaying;          // +0x4DE
+    bool followerRuleApplied;          // +0x4DF
+    bool followerEntryFound;           // +0x4E0
+    char pad_04E1[0x3];
+    float animationWeightSum;    // +0x4E4
+    int lod;                     // +0x4E8
+    int ambientAnimPattern;      // +0x4EC
+    unsigned char inventoryMask; // +0x4F0
+    char pad_04F1[0x3];
+    CutscenePlayer::BindRecord *bindRecord;  // +0x4F4
+    std::vector<unsigned int> crustActorIds; // +0x4F8
+    int crustTarget;                         // +0x508
+    unsigned char crustApplied;              // +0x50C
+    char pad_050D[0x3];
+    float modelScale;                                // +0x510
+    int lightSubsetCell;                             // +0x514
+    ECBase::ECDynArray<Action *> actions;            // +0x518
+    ECBase::ECDynArray<ClipRecord> clipRecords;      // +0x528
+    ECBase::ECDynArray<BlendGadRecord> blendList;    // +0x538
+    ECBase::ECDynArray<BlendGadRecord> extendedList; // +0x548
+    char pad_0558[0x8];
 };
 
 typedef char chk_Actor_size[sizeof(Actor) == 0x560 ? 1 : -1];
 typedef char chk_Actor_member168[offsetof(Actor, member168) == 0x168 ? 1 : -1];
-typedef char
-    chk_Actor_appearance[offsetof(Actor, appearance) == 0x1F0 ? 1 : -1];
-typedef char
-    chk_Actor_soundEmitter[offsetof(Actor, soundEmitter) == 0x3F0 ? 1 : -1];
+typedef char chk_Actor_appearance[offsetof(Actor, appearance) == 0x1F0 ? 1 : -1];
+typedef char chk_Actor_soundEmitter[offsetof(Actor, soundEmitter) == 0x3F0 ? 1 : -1];
 typedef char chk_Actor_usesPose[offsetof(Actor, usesPose) == 0x450 ? 1 : -1];
 typedef char chk_Actor_treeName[offsetof(Actor, treeName) == 0x45C ? 1 : -1];
-typedef char
-    chk_Actor_bindRecord[offsetof(Actor, bindRecord) == 0x4F4 ? 1 : -1];
+typedef char chk_Actor_bindRecord[offsetof(Actor, bindRecord) == 0x4F4 ? 1 : -1];
 typedef char chk_Actor_actions[offsetof(Actor, actions) == 0x518 ? 1 : -1];
-typedef char
-    chk_Actor_extendedList[offsetof(Actor, extendedList) == 0x548 ? 1 : -1];
+typedef char chk_Actor_extendedList[offsetof(Actor, extendedList) == 0x548 ? 1 : -1];
 } // namespace Cutscene
 } // namespace EC

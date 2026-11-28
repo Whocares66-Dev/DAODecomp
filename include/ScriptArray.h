@@ -20,91 +20,99 @@
 #include <string>
 #include "ECMemory/StringAllocator.h"
 
-namespace ECBase {
+namespace ECBase
+{
 template <class T> class ECDynArray;
 class ECString;
-typedef std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                          ECMemory::StringAllocator<wchar_t> >
-    PoolString;
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > PoolString;
 } // namespace ECBase
 
 // The shared elements of a script array: {elements, refCount}, one copy per
 // element type, all folded by the linker (constructor 0x00A2DFD0, scalar
 // deleting destructor 0x00A2E060). When the count cannot be allocated the
 // constructor frees the elements and rethrows.
-template <class T> class ScriptArrayRef {
-public:
-  ScriptArrayRef(T *vector) : elements(vector) {
-    try {
-      refCount = new int(1);
-    } catch (...) {
-      delete vector;
-      throw;
+template <class T> class ScriptArrayRef
+{
+  public:
+    ScriptArrayRef(T *vector) : elements(vector)
+    {
+        try
+        {
+            refCount = new int(1);
+        }
+        catch (...)
+        {
+            delete vector;
+            throw;
+        }
     }
-  }
-  __forceinline ScriptArrayRef(const ScriptArrayRef &other)
-      : elements(other.elements), refCount(other.refCount) {
-    ++*refCount;
-  }
-  ~ScriptArrayRef() {
-    if (--*refCount == 0) {
-      delete elements;
-      delete refCount;
+    __forceinline ScriptArrayRef(const ScriptArrayRef &other) : elements(other.elements), refCount(other.refCount)
+    {
+        ++*refCount;
     }
-  }
-  T *elements;   // +0x0
-  int *refCount; // +0x4
+    ~ScriptArrayRef()
+    {
+        if (--*refCount == 0)
+        {
+            delete elements;
+            delete refCount;
+        }
+    }
+    T *elements;   // +0x0
+    int *refCount; // +0x4
 };
 
-class ScriptArray {
-public:
-  enum {
-    kInt = 0x40,
-    kFloat = 0x41,
-    kString = 0x42,
-    kObject = 0x43,
-    kResource = 0x44,
-    kStructure = 0x50 // 0x50..0x59: engine structure n
-  };
-  typedef ECBase::ECDynArray<int> IntArray;
-  typedef ECBase::ECDynArray<float> FloatArray;
-  // strings and resource names are two element types: each has its own At
-  // (0x00A2DAB0, 0x00A2DAE0), and ReadArrayElement copies a string element with
-  // the pool string's copy constructor (0x004C2510) and a resource name with a
-  // conversion from ECString (0x0069BBD0)
-  typedef ECBase::ECDynArray<ECBase::PoolString *> StringArray;
-  typedef ECBase::ECDynArray<ECBase::ECString *> ResourceArray;
-  typedef ECBase::ECDynArray<unsigned int> ObjectArray;
-  typedef ECBase::ECDynArray<void *> StructureArray;
+class ScriptArray
+{
+  public:
+    enum
+    {
+        kInt = 0x40,
+        kFloat = 0x41,
+        kString = 0x42,
+        kObject = 0x43,
+        kResource = 0x44,
+        kStructure = 0x50 // 0x50..0x59: engine structure n
+    };
+    typedef ECBase::ECDynArray<int> IntArray;
+    typedef ECBase::ECDynArray<float> FloatArray;
+    // strings and resource names are two element types: each has its own At
+    // (0x00A2DAB0, 0x00A2DAE0), and ReadArrayElement copies a string element with
+    // the pool string's copy constructor (0x004C2510) and a resource name with a
+    // conversion from ECString (0x0069BBD0)
+    typedef ECBase::ECDynArray<ECBase::PoolString *> StringArray;
+    typedef ECBase::ECDynArray<ECBase::ECString *> ResourceArray;
+    typedef ECBase::ECDynArray<unsigned int> ObjectArray;
+    typedef ECBase::ECDynArray<void *> StructureArray;
 
-  static int ElementType(int type);      // 0x00A2D010
-  ScriptArray(const ScriptArray &other); // 0x00A2D260
-  IntArray *GetIntVector();              // 0x00A2D330
-  FloatArray *GetFloatVector();          // 0x00A2D350
-  StringArray *GetStringVector();        // 0x00A2D370
-  ResourceArray *GetResourceVector();    // 0x00A2D390
-  ObjectArray *GetObjectVector();        // 0x00A2D3B0
-  StructureArray *GetStructureVector();  // 0x00A2D3D0
-  int Size();                            // 0x00A2DB80
-  // copies of the given elements (ret 4 / ret 8); the callers pass the address
-  // of their own array
-  ScriptArray(const IntArray *ints);       // 0x00A2E3E0
-  ScriptArray(const ObjectArray *objects); // 0x00A2E490
-  ScriptArray(const StringArray *strings); // 0x00A2E5B0
-  ScriptArray(int structureType,
-              const StructureArray *structures); // 0x00A2E660
-  ~ScriptArray();                                // 0x00A2E830
-  ScriptArray(int type); // 0x00A2E920: an empty array of the type
-  static void __stdcall Delete(ScriptArray *array); // 0x00A2F1D0
+    static int ElementType(int type);      // 0x00A2D010
+    ScriptArray(const ScriptArray &other); // 0x00A2D260
+    IntArray *GetIntVector();              // 0x00A2D330
+    FloatArray *GetFloatVector();          // 0x00A2D350
+    StringArray *GetStringVector();        // 0x00A2D370
+    ResourceArray *GetResourceVector();    // 0x00A2D390
+    ObjectArray *GetObjectVector();        // 0x00A2D3B0
+    StructureArray *GetStructureVector();  // 0x00A2D3D0
+    int Size();                            // 0x00A2DB80
+    // copies of the given elements (ret 4 / ret 8); the callers pass the address
+    // of their own array
+    ScriptArray(const IntArray *ints);       // 0x00A2E3E0
+    ScriptArray(const ObjectArray *objects); // 0x00A2E490
+    ScriptArray(const StringArray *strings); // 0x00A2E5B0
+    ScriptArray(int structureType,
+                const StructureArray *structures);    // 0x00A2E660
+    ~ScriptArray();                                   // 0x00A2E830
+    ScriptArray(int type);                            // 0x00A2E920: an empty array of the type
+    static void __stdcall Delete(ScriptArray *array); // 0x00A2F1D0
 
-  int type; // +0x0
-  union {   // +0x4, by type
-    ScriptArrayRef<IntArray> *ints;
-    ScriptArrayRef<FloatArray> *floats;
-    ScriptArrayRef<StringArray> *strings;
-    ScriptArrayRef<ResourceArray> *resources;
-    ScriptArrayRef<ObjectArray> *objects;
-    ScriptArrayRef<StructureArray> *structures;
-  };
+    int type; // +0x0
+    union {   // +0x4, by type
+        ScriptArrayRef<IntArray> *ints;
+        ScriptArrayRef<FloatArray> *floats;
+        ScriptArrayRef<StringArray> *strings;
+        ScriptArrayRef<ResourceArray> *resources;
+        ScriptArrayRef<ObjectArray> *objects;
+        ScriptArrayRef<StructureArray> *structures;
+    };
 };
 typedef char ScriptArray_size_must_be_8[sizeof(ScriptArray) == 8 ? 1 : -1];

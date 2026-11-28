@@ -9,48 +9,40 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ClothDescription;
 class MeshChunk;
 
-class ObjectNodeClothBlueprint : public ObjectNodeBlueprint {
-public:
-  ObjectNodeClothBlueprint();          // 0x005B35C0
-  virtual ~ObjectNodeClothBlueprint(); // 0x005B3A00 (scalar deleting
-                                       // 0x005B3AD0)
-  virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner,
-                                  Object *target,
-                                  ObjectBlueprint *objectBlueprint,
-                                  int *readerWord); // 0x005B36C0
-  virtual unsigned GetNodeSize();                   // 0x005B36B0
-  void *CookClothMesh(void *meshData, void *points,
-                      void *indices); // 0x00597B20
+class ObjectNodeClothBlueprint : public ObjectNodeBlueprint
+{
+  public:
+    ObjectNodeClothBlueprint();          // 0x005B35C0
+    virtual ~ObjectNodeClothBlueprint(); // 0x005B3A00 (scalar deleting
+                                         // 0x005B3AD0)
+    virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
+                                    ObjectBlueprint *objectBlueprint,
+                                    int *readerWord); // 0x005B36C0
+    virtual unsigned GetNodeSize();                   // 0x005B36B0
+    void *CookClothMesh(void *meshData, void *points,
+                        void *indices); // 0x00597B20
 
-  ECBase::ECString w130;       // +0x130
-  ECBase::ECString w14C;       // +0x14C
-  ECBase::ECString w168;       // +0x168
-  bool b184;                   // +0x184
-  ClothDescription *clothDesc; // +0x188
-  MeshChunk *sim;              // +0x18C
-  int i190;                    // +0x190
-  char pad_0194[0xC];          // +0x194 to the end, nothing proves a field
+    ECBase::ECString w130;       // +0x130
+    ECBase::ECString w14C;       // +0x14C
+    ECBase::ECString w168;       // +0x168
+    bool b184;                   // +0x184
+    ClothDescription *clothDesc; // +0x188
+    MeshChunk *sim;              // +0x18C
+    int i190;                    // +0x190
+    char pad_0194[0xC];          // +0x194 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
-typedef char ObjectNodeClothBlueprint_size
-    [sizeof(GraphicsStructures::ObjectNodeClothBlueprint) == 0x1A0 ? 1 : -1];
-typedef char ObjectNodeClothBlueprint_o130
-    [offsetof(GraphicsStructures::ObjectNodeClothBlueprint, w130) == 0x130
-         ? 1
-         : -1];
-typedef char ObjectNodeClothBlueprint_o184
-    [offsetof(GraphicsStructures::ObjectNodeClothBlueprint, b184) == 0x184
-         ? 1
-         : -1];
-typedef char ObjectNodeClothBlueprint_o188
-    [offsetof(GraphicsStructures::ObjectNodeClothBlueprint, clothDesc) == 0x188
-         ? 1
-         : -1];
-typedef char ObjectNodeClothBlueprint_o190
-    [offsetof(GraphicsStructures::ObjectNodeClothBlueprint, i190) == 0x190
-         ? 1
-         : -1];
+typedef char ObjectNodeClothBlueprint_size[sizeof(GraphicsStructures::ObjectNodeClothBlueprint) == 0x1A0 ? 1 : -1];
+typedef char
+    ObjectNodeClothBlueprint_o130[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, w130) == 0x130 ? 1 : -1];
+typedef char
+    ObjectNodeClothBlueprint_o184[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, b184) == 0x184 ? 1 : -1];
+typedef char
+    ObjectNodeClothBlueprint_o188[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, clothDesc) == 0x188 ? 1 : -1];
+typedef char
+    ObjectNodeClothBlueprint_o190[offsetof(GraphicsStructures::ObjectNodeClothBlueprint, i190) == 0x190 ? 1 : -1];

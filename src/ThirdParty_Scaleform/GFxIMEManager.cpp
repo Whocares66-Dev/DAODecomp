@@ -3,4 +3,7 @@
 
 // Forwards IME status window acquisition to FUN_009AED90.
 // FUNCTION: 0x009AF210
-bool GFxIMEManager::FUN_009AF210() { return FUN_009AED90(); }
+bool GFxIMEManager::FUN_009AF210()
+{
+    return FUN_009AED90();
+}

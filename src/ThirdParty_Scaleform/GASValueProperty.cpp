@@ -3,6 +3,7 @@
 #include "GASValueProperty.h"
 
 // FUNCTION: 0x00982E60
-GASValueProperty::GASValueProperty(const GASFunctionRef &getterMethod,
-                                   const GASFunctionRef &setterMethod)
-    : GetterMethod(getterMethod), SetterMethod(setterMethod) {}
+GASValueProperty::GASValueProperty(const GASFunctionRef &getterMethod, const GASFunctionRef &setterMethod)
+    : GetterMethod(getterMethod), SetterMethod(setterMethod)
+{
+}

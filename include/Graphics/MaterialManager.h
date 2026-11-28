@@ -16,31 +16,34 @@
 #include "ECBase/ECString.h"
 #include "Graphics/Material.h"
 
-namespace ECBase {
+namespace ECBase
+{
 class ECString;
 }
-namespace Graphics {
+namespace Graphics
+{
 typedef Multithreading::SynchSafePointer<Material> MaterialHandle;
 
-class MaterialManager : public IMemoryFootprint {
-public:
-  MaterialManager();                             // 0x004F7FF0
-  virtual ~MaterialManager();                    // 0x004F7DB0
-  virtual void GetMemoryFootprint(int *, int *); // 0x004F7CA0
-  virtual void PurgeExpired();                   // 0x004F7E40
-  void ReloadShaders();                          // 0x004F7B20
-  void RebindMaterials();                        // 0x004F7BF0
-  void ReleaseAll();                             // 0x004F8060
-  static MaterialManager *Get();                 // 0x004F8080
-  void AddMaterial(MaterialHandle handle);       // 0x004F80F0
-  MaterialHandle LoadMaterial(ECBase::ECString *name,
-                              void *resourceContext); // 0x004F8150
-  MaterialHandle GetMaterial(ECBase::ECString *name,
-                             void *resourceContext); // 0x004F8370
-  void LoadStandardMaterials();                      // 0x004F8500
-  static ECBase::ECString s_defaultMaterialName;
+class MaterialManager : public IMemoryFootprint
+{
+  public:
+    MaterialManager();                             // 0x004F7FF0
+    virtual ~MaterialManager();                    // 0x004F7DB0
+    virtual void GetMemoryFootprint(int *, int *); // 0x004F7CA0
+    virtual void PurgeExpired();                   // 0x004F7E40
+    void ReloadShaders();                          // 0x004F7B20
+    void RebindMaterials();                        // 0x004F7BF0
+    void ReleaseAll();                             // 0x004F8060
+    static MaterialManager *Get();                 // 0x004F8080
+    void AddMaterial(MaterialHandle handle);       // 0x004F80F0
+    MaterialHandle LoadMaterial(ECBase::ECString *name,
+                                void *resourceContext); // 0x004F8150
+    MaterialHandle GetMaterial(ECBase::ECString *name,
+                               void *resourceContext); // 0x004F8370
+    void LoadStandardMaterials();                      // 0x004F8500
+    static ECBase::ECString s_defaultMaterialName;
 
-  ECBase::ECDynArray<MaterialHandle> materials; // +0x04
-  Multithreading::Mutex lock;                   // +0x14
+    ECBase::ECDynArray<MaterialHandle> materials; // +0x04
+    Multithreading::Mutex lock;                   // +0x14
 };
 } // namespace Graphics

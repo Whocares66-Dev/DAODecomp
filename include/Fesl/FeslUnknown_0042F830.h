@@ -7,63 +7,61 @@
 #include <stddef.h>
 #include <Fesl/TitleParameters.h>
 
-namespace Fesl {
+namespace Fesl
+{
 
-class FeslUnknown_0042F830 {
-public:
-  FeslUnknown_0042F830(); // 0x0042FE80
+class FeslUnknown_0042F830
+{
+  public:
+    FeslUnknown_0042F830(); // 0x0042FE80
 
-  virtual ~FeslUnknown_0042F830(); // slot 0, 0x0042FFB0 (scalar deleting; body
-                                   // 0x0042F830)
-  virtual void *GetService0();     // slot 1, 0x0042F930
-  virtual void *GetService8();     // slot 2, 0x00866CA0
-  virtual void *GetService5();     // slot 3 (folded getter of +0x80)
-  virtual void *GetService10();    // slot 4, 0x0086E100
-  virtual void *GetService11();    // slot 5, 0x0042F980
-  virtual void *GetService4();     // slot 6, 0x0042F950
-  virtual void *GetService16();    // slot 7, 0x00844F90
-  virtual void *GetService17();    // slot 8, 0x0042F9B0
-  virtual void *GetService9();     // slot 9, 0x0042F970
-  virtual void *GetService18();    // slot 10 (folded getter of +0xB4)
-  virtual void *GetService7();     // slot 11, 0x0042F960
-  virtual void *GetManager3();     // slot 12, 0x0042F9E0
-  virtual void *GetManager4();     // slot 13, 0x0042F9F0
-  virtual void *GetManager6();     // slot 14, 0x0042FA20
-  virtual void *GetManager0();     // slot 15, 0x0042F9C0
-  virtual void *GetManager7();     // slot 16 (folded getter of +0xD4)
-  virtual void *GetManager1();     // slot 17, 0x0042F9D0
-  virtual void *GetManager5();     // slot 18, 0x0042FA00
-  virtual void *GetManager8();     // slot 19, 0x0042FA10
-  virtual void *GetManager2();     // slot 20, 0x0086E0F0
-  virtual unsigned int vf54();     // slot 21, 0x0041E2B0
-  virtual TitleParameters *GetTitleParameters(); // slot 22, 0x0042F920
-  virtual void Idle();                           // slot 23, 0x00430B70
-  virtual void *GetService1();  // slot 24 (folded getter of +0x70)
-  virtual void *GetService2();  // slot 25, 0x0042F940
-  virtual void *GetService3();  // slot 26 (folded getter of +0x78)
-  virtual void *GetService6();  // slot 27, 0x005CF910
-  virtual void *GetService12(); // slot 28, 0x0042F990
-  virtual void *GetService13(); // slot 29, 0x00844FA0
-  virtual void *GetService14(); // slot 30, 0x0042F9A0
-  virtual void *GetService15(); // slot 31 (folded getter of +0xA8)
+    virtual ~FeslUnknown_0042F830();               // slot 0, 0x0042FFB0 (scalar deleting; body
+                                                   // 0x0042F830)
+    virtual void *GetService0();                   // slot 1, 0x0042F930
+    virtual void *GetService8();                   // slot 2, 0x00866CA0
+    virtual void *GetService5();                   // slot 3 (folded getter of +0x80)
+    virtual void *GetService10();                  // slot 4, 0x0086E100
+    virtual void *GetService11();                  // slot 5, 0x0042F980
+    virtual void *GetService4();                   // slot 6, 0x0042F950
+    virtual void *GetService16();                  // slot 7, 0x00844F90
+    virtual void *GetService17();                  // slot 8, 0x0042F9B0
+    virtual void *GetService9();                   // slot 9, 0x0042F970
+    virtual void *GetService18();                  // slot 10 (folded getter of +0xB4)
+    virtual void *GetService7();                   // slot 11, 0x0042F960
+    virtual void *GetManager3();                   // slot 12, 0x0042F9E0
+    virtual void *GetManager4();                   // slot 13, 0x0042F9F0
+    virtual void *GetManager6();                   // slot 14, 0x0042FA20
+    virtual void *GetManager0();                   // slot 15, 0x0042F9C0
+    virtual void *GetManager7();                   // slot 16 (folded getter of +0xD4)
+    virtual void *GetManager1();                   // slot 17, 0x0042F9D0
+    virtual void *GetManager5();                   // slot 18, 0x0042FA00
+    virtual void *GetManager8();                   // slot 19, 0x0042FA10
+    virtual void *GetManager2();                   // slot 20, 0x0086E0F0
+    virtual unsigned int vf54();                   // slot 21, 0x0041E2B0
+    virtual TitleParameters *GetTitleParameters(); // slot 22, 0x0042F920
+    virtual void Idle();                           // slot 23, 0x00430B70
+    virtual void *GetService1();                   // slot 24 (folded getter of +0x70)
+    virtual void *GetService2();                   // slot 25, 0x0042F940
+    virtual void *GetService3();                   // slot 26 (folded getter of +0x78)
+    virtual void *GetService6();                   // slot 27, 0x005CF910
+    virtual void *GetService12();                  // slot 28, 0x0042F990
+    virtual void *GetService13();                  // slot 29, 0x00844FA0
+    virtual void *GetService14();                  // slot 30, 0x0042F9A0
+    virtual void *GetService15();                  // slot 31 (folded getter of +0xA8)
 
-  void *unk04;           // +0x004
-  char unk08[0x40];      // +0x008
-  char macAddress[0x20]; // +0x048
-  int unk68;             // +0x068
-  void *services[19];    // +0x06C..+0x0B7
-  void *managers[9];     // +0x0B8..+0x0DB
-  char padDC[4];         // +0x0DC
-  int unkE0;             // +0x0E0
-  char padE4[0x680];     // +0x0E4..+0x763
+    void *unk04;           // +0x004
+    char unk08[0x40];      // +0x008
+    char macAddress[0x20]; // +0x048
+    int unk68;             // +0x068
+    void *services[19];    // +0x06C..+0x0B7
+    void *managers[9];     // +0x0B8..+0x0DB
+    char padDC[4];         // +0x0DC
+    int unkE0;             // +0x0E0
+    char padE4[0x680];     // +0x0E4..+0x763
 };
 
-typedef char Fesl__FeslUnknown_0042F830_off_services
-    [offsetof(FeslUnknown_0042F830, services) == 0x6C ? 1 : -1];
-typedef char Fesl__FeslUnknown_0042F830_off_managers
-    [offsetof(FeslUnknown_0042F830, managers) == 0xB8 ? 1 : -1];
-typedef char
-    Fesl__FeslUnknown_0042F830_size[sizeof(FeslUnknown_0042F830) == 0x764 ? 1
-                                                                          : -1];
+typedef char Fesl__FeslUnknown_0042F830_off_services[offsetof(FeslUnknown_0042F830, services) == 0x6C ? 1 : -1];
+typedef char Fesl__FeslUnknown_0042F830_off_managers[offsetof(FeslUnknown_0042F830, managers) == 0xB8 ? 1 : -1];
+typedef char Fesl__FeslUnknown_0042F830_size[sizeof(FeslUnknown_0042F830) == 0x764 ? 1 : -1];
 
 } // namespace Fesl

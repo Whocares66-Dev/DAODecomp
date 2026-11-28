@@ -3,6 +3,8 @@
 
 // Destructor for GJPEGOutput; restores the base vftable pointer.
 // FUNCTION: 0x0041B7E0
-GJPEGOutput::~GJPEGOutput() {}
+GJPEGOutput::~GJPEGOutput()
+{
+}
 
 // FUNCTION: 0x0041B7F0 GJPEGOutput::`scalar deleting destructor'

@@ -13,31 +13,35 @@
 // virtual).
 #include "OC3Ent/Face/FxNamedObject.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxAnimCurve : public FxNamedObject, public FxDataContainer {
-public:
-  void GetRange(float *minimum, float *maximum); // 0x00A16BF0
+namespace OC3Ent
+{
+namespace Face
+{
+class FxAnimCurve : public FxNamedObject, public FxDataContainer
+{
+  public:
+    void GetRange(float *minimum, float *maximum); // 0x00A16BF0
 
-  struct Key {
-    float time, value, inSlope, outSlope;
-    unsigned int unk10;
+    struct Key
+    {
+        float time, value, inSlope, outSlope;
+        unsigned int unk10;
 
-    Key(float time, float value, float inSlope, float outSlope); // 0x00A1C590
-    Key(const Key &other);                                       // 0x00A1C5C0
-    ~Key();                                                      // 0x005BDCF0
-    Key &operator=(const Key &key);                              // 0x00A1C5F0
-  };
-  virtual void Serialize(FxArchive &arc); // 0x00A17160
-  virtual FxClass *vf00();                // 0x00A172C0
-  virtual void vf04();                    // 0x00A172E0
-  FxAnimCurve();                          // 0x00A170D0
-  FxAnimCurve(const FxAnimCurve &);       // 0x00A16ED0
-  virtual ~FxAnimCurve(); // body 0x00A16F50, deleting 0x00A17140
+        Key(float time, float value, float inSlope, float outSlope); // 0x00A1C590
+        Key(const Key &other);                                       // 0x00A1C5C0
+        ~Key();                                                      // 0x005BDCF0
+        Key &operator=(const Key &key);                              // 0x00A1C5F0
+    };
+    virtual void Serialize(FxArchive &arc); // 0x00A17160
+    virtual FxClass *vf00();                // 0x00A172C0
+    virtual void vf04();                    // 0x00A172E0
+    FxAnimCurve();                          // 0x00A170D0
+    FxAnimCurve(const FxAnimCurve &);       // 0x00A16ED0
+    virtual ~FxAnimCurve();                 // body 0x00A16F50, deleting 0x00A17140
 
-  FxArray<Key> keys;     // +0xC
-  unsigned int pad_0018; // +0x18 cached key index, reset to -1
-  unsigned int unk1C;    // +0x1C zeroed and copied
+    FxArray<Key> keys;     // +0xC
+    unsigned int pad_0018; // +0x18 cached key index, reset to -1
+    unsigned int unk1C;    // +0x1C zeroed and copied
 };
 } // namespace Face
 } // namespace OC3Ent

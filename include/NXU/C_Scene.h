@@ -8,20 +8,22 @@
 #include "NXU/C_Base.h"
 #include <stddef.h>
 
-namespace NXU {
-class C_Scene : public C_Base {
-public:
-  virtual ~C_Scene();
-  virtual int GetKind();          // slot 1
-  virtual void setText(int, int); // slot 2
-  unsigned m18;                   // +0x18 ctor 0x8D00D0
-  unsigned m1C;                   // +0x1C ctor 0x8D00D0
-  unsigned m20;                   // +0x20 ctor 0x8D00D0
-  char pad_0024[0x4];             // +0x24 not stored by the constructor
-  unsigned m28;                   // +0x28 ctor 0x8D00D0
-  unsigned m2C;                   // +0x2C ctor 0x8D00D0
-  unsigned m30;                   // +0x30 ctor 0x8D00D0
-  char pad_0034[0x4];             // +0x34 to the proven end
+namespace NXU
+{
+class C_Scene : public C_Base
+{
+  public:
+    virtual ~C_Scene();
+    virtual int GetKind();          // slot 1
+    virtual void setText(int, int); // slot 2
+    unsigned m18;                   // +0x18 ctor 0x8D00D0
+    unsigned m1C;                   // +0x1C ctor 0x8D00D0
+    unsigned m20;                   // +0x20 ctor 0x8D00D0
+    char pad_0024[0x4];             // +0x24 not stored by the constructor
+    unsigned m28;                   // +0x28 ctor 0x8D00D0
+    unsigned m2C;                   // +0x2C ctor 0x8D00D0
+    unsigned m30;                   // +0x30 ctor 0x8D00D0
+    char pad_0034[0x4];             // +0x34 to the proven end
 };
 typedef char C_Scene_size[sizeof(C_Scene) == 0x38 ? 1 : -1];
 } // namespace NXU

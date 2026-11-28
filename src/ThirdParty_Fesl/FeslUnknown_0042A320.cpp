@@ -7,51 +7,58 @@
 extern Fesl::Allocator *DAT_00C1D9E0;
 
 // FUNCTION: 0x0042A320
-int *Fesl::FeslUnknown_0042A320::FUN_0042A320(int count) {
-  if (count != 0) {
-    unsigned int size = count * sizeof(int);
-    if (DAT_00C1D9E0 == 0) {
-      printf("no FESL allocator defined\n");
+int *Fesl::FeslUnknown_0042A320::FUN_0042A320(int count)
+{
+    if (count != 0)
+    {
+        unsigned int size = count * sizeof(int);
+        if (DAT_00C1D9E0 == 0)
+        {
+            printf("no FESL allocator defined\n");
+        }
+        if (DAT_00C1D9E0 != 0)
+            return static_cast<int *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
+        return static_cast<int *>(malloc(size));
     }
-    if (DAT_00C1D9E0 != 0)
-      return static_cast<int *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
-    return static_cast<int *>(malloc(size));
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x0042FD90
-void Fesl::FeslUnknown_0042A320::FUN_0042FD90(int *position, const int &value) {
-  if (last != end) {
-    const int *source = &value;
-    if (&value >= position && &value < last)
-      source = &value + 1;
-    if (last)
-      *last = last[-1];
+void Fesl::FeslUnknown_0042A320::FUN_0042FD90(int *position, const int &value)
+{
+    if (last != end)
+    {
+        const int *source = &value;
+        if (&value >= position && &value < last)
+            source = &value + 1;
+        if (last)
+            *last = last[-1];
 
-    int *previous = last - 1;
-    int count = previous - position;
-    memmove(last - count, position, (char *)previous - (char *)position);
-    *position = *source;
-    ++last;
-  } else {
-    int capacity = last - first;
-    if (capacity)
-      capacity *= 2;
+        int *previous = last - 1;
+        int count = previous - position;
+        memmove(last - count, position, (char *)previous - (char *)position);
+        *position = *source;
+        ++last;
+    }
     else
-      capacity = 1;
+    {
+        int capacity = last - first;
+        if (capacity)
+            capacity *= 2;
+        else
+            capacity = 1;
 
-    int *storage = FUN_0042A320(capacity);
-    int bytes = (char *)position - (char *)first;
-    int *dest = (int *)memmove(storage, first, bytes) + (bytes >> 2);
-    if (dest)
-      *dest = value;
-    bytes = (char *)last - (char *)position;
-    dest = (int *)memmove(dest + 1, position, bytes) + (bytes >> 2);
+        int *storage = FUN_0042A320(capacity);
+        int bytes = (char *)position - (char *)first;
+        int *dest = (int *)memmove(storage, first, bytes) + (bytes >> 2);
+        if (dest)
+            *dest = value;
+        bytes = (char *)last - (char *)position;
+        dest = (int *)memmove(dest + 1, position, bytes) + (bytes >> 2);
 
-    FUN_004215A0(first, end - first);
-    last = dest;
-    first = storage;
-    end = storage + capacity;
-  }
+        FUN_004215A0(first, end - first);
+        last = dest;
+        first = storage;
+        end = storage + capacity;
+    }
 }

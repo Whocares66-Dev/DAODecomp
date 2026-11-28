@@ -3,33 +3,36 @@
 #include "gfx/GFxASString.h"
 
 // FUNCTION: 0x0097B320
-GFxCharacterHandle::~GFxCharacterHandle() {}
+GFxCharacterHandle::~GFxCharacterHandle()
+{
+}
 
 // FUNCTION: 0x0097B880
-GFxCharacterHandle::GFxCharacterHandle(const GASString &name,
-                                       GFxASCharacter *parent,
-                                       GFxASCharacter *character)
-    : Name(name), NamePath(name.GetManager()->CreateEmptyString()) {
-  pCharacter = character;
-  RefCount = 1;
-  GFxString path;
-  if (parent) {
-    parent->GetAbsolutePath(&path);
-    path += ".";
-  }
-  path += Name.ToCStr();
-  NamePath = name.GetManager()->CreateString(path);
+GFxCharacterHandle::GFxCharacterHandle(const GASString &name, GFxASCharacter *parent, GFxASCharacter *character)
+    : Name(name), NamePath(name.GetManager()->CreateEmptyString())
+{
+    pCharacter = character;
+    RefCount = 1;
+    GFxString path;
+    if (parent)
+    {
+        parent->GetAbsolutePath(&path);
+        path += ".";
+    }
+    path += Name.ToCStr();
+    NamePath = name.GetManager()->CreateString(path);
 }
 
 // FUNCTION: 0x0097B950
-void GFxCharacterHandle::ChangeName(const GASString &name,
-                                    GFxASCharacter *parent) {
-  Name = name;
-  GFxString path;
-  if (parent) {
-    parent->GetAbsolutePath(&path);
-    path += ".";
-  }
-  path += Name.ToCStr();
-  NamePath = name.GetManager()->CreateString(path);
+void GFxCharacterHandle::ChangeName(const GASString &name, GFxASCharacter *parent)
+{
+    Name = name;
+    GFxString path;
+    if (parent)
+    {
+        parent->GetAbsolutePath(&path);
+        path += ".";
+    }
+    path += Name.ToCStr();
+    NamePath = name.GetManager()->CreateString(path);
 }

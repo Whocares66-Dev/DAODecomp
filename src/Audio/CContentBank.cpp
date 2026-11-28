@@ -5,21 +5,25 @@ typedef Map<int, int>::Tree IntTree;
 
 template <> OwnedVectorTree::_Nodeptr OwnedVectorTree::_Buynode();
 template <> IntTree::_Nodeptr IntTree::_Buynode();
-template <>
-OwnedVectorTree::iterator OwnedVectorTree::erase(iterator, iterator);
+template <> OwnedVectorTree::iterator OwnedVectorTree::erase(iterator, iterator);
 template <> IntTree::iterator IntTree::erase(iterator, iterator);
 template <> void IntTree::_Erase(_Nodeptr);
 
-namespace Core {
+namespace Core
+{
 template <class T> void __fastcall ClearMapOfOwnedVectors(T *map);
 }
 
 // FUNCTION: 0x005BDFD0
-EclipsePrivate::CContentBank::CContentBank() { users = 1; }
+EclipsePrivate::CContentBank::CContentBank()
+{
+    users = 1;
+}
 
 // FUNCTION: 0x005BE080
-EclipsePrivate::CContentBank::~CContentBank() {
-  users--;
-  Core::ClearMapOfOwnedVectors(&soundSets);
-  lastPlayed.entries.clear();
+EclipsePrivate::CContentBank::~CContentBank()
+{
+    users--;
+    Core::ClearMapOfOwnedVectors(&soundSets);
+    lastPlayed.entries.clear();
 }

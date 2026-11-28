@@ -8,23 +8,25 @@
 // allocates or embeds one in the matched code).
 #include <stddef.h>
 
-namespace OC3Ent {
-namespace Face {
-class FxMemoryAllocationPolicy {
-public:
-  typedef void *(__cdecl *Allocate)(size_t);
-  typedef void(__cdecl *Free)(void *, size_t);
+namespace OC3Ent
+{
+namespace Face
+{
+class FxMemoryAllocationPolicy
+{
+  public:
+    typedef void *(__cdecl *Allocate)(size_t);
+    typedef void(__cdecl *Free)(void *, size_t);
 
-  FxMemoryAllocationPolicy(unsigned int kind, unsigned char usePools,
-                           Allocate allocate, Allocate allocateDebug,
-                           Free free); // 0x00A08470
-  ~FxMemoryAllocationPolicy();         // folded Stub::NoOp (0x005BDCF0)
+    FxMemoryAllocationPolicy(unsigned int kind, unsigned char usePools, Allocate allocate, Allocate allocateDebug,
+                             Free free); // 0x00A08470
+    ~FxMemoryAllocationPolicy();         // folded Stub::NoOp (0x005BDCF0)
 
-  unsigned int unk00;  // +0x00
-  unsigned char unk04; // +0x04
-  Allocate unk08;      // +0x08
-  Allocate unk0C;      // +0x0C
-  Free unk10;          // +0x10
+    unsigned int unk00;  // +0x00
+    unsigned char unk04; // +0x04
+    Allocate unk08;      // +0x08
+    Allocate unk0C;      // +0x0C
+    Free unk10;          // +0x10
 };
 } // namespace Face
 } // namespace OC3Ent

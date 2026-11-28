@@ -6,16 +6,19 @@
 
 void *__fastcall FUN_009CED80(void *self);
 
-struct Owner {
-  char pad0[0xc];
-  void *object; // +0x0C
+struct Owner
+{
+    char pad0[0xc];
+    void *object; // +0x0C
 };
 
 // FUNCTION: 0x009CEF90
-void *__fastcall FUN_009CEF90(Owner *self) {
-  if (self->object == 0) {
-    void *mem = GMemory::Alloc(0x28);
-    self->object = mem ? FUN_009CED80(mem) : 0;
-  }
-  return self->object;
+void *__fastcall FUN_009CEF90(Owner *self)
+{
+    if (self->object == 0)
+    {
+        void *mem = GMemory::Alloc(0x28);
+        self->object = mem ? FUN_009CED80(mem) : 0;
+    }
+    return self->object;
 }

@@ -1,8 +1,10 @@
 #include "OC3Ent/Face/FxRefString.h"
 #include "OC3Ent/Face/FxClass.h"
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 
 extern FxClass *DAT_00C4BDD4;
 FxClass *CreateFxRefObjectClass();
@@ -13,41 +15,51 @@ FxClass *FUN_00A10030();
 extern FxClass *DAT_00C4BD68;
 
 // FUNCTION: 0x00A0FEA0
-FxRefString::FxRefString() {}
+FxRefString::FxRefString()
+{
+}
 
 // FUNCTION: 0x00A0FEF0
-FxRefString::FxRefString(const char *str) : string(str, (unsigned int)-1) {}
+FxRefString::FxRefString(const char *str) : string(str, (unsigned int)-1)
+{
+}
 
 // FUNCTION: 0x00A0FF50
-FxRefString::~FxRefString() {}
+FxRefString::~FxRefString()
+{
+}
 
 // FUNCTION: 0x00A0FFC0
-FxObject *FUN_00A0FFC0() { return new FxRefString; }
+FxObject *FUN_00A0FFC0()
+{
+    return new FxRefString;
+}
 
 // FUNCTION: 0x00A10030
-FxClass *FUN_00A10030() {
-  return new FxClass("FxRefString", 0,
-                     DAT_00C4BDD4 ? DAT_00C4BDD4
-                                  : (DAT_00C4BDD4 = CreateFxRefObjectClass()),
-                     sizeof(FxRefString), FUN_00A0FFC0);
+FxClass *FUN_00A10030()
+{
+    return new FxClass("FxRefString", 0, DAT_00C4BDD4 ? DAT_00C4BDD4 : (DAT_00C4BDD4 = CreateFxRefObjectClass()),
+                       sizeof(FxRefString), FUN_00A0FFC0);
 }
 
 // FUNCTION: 0x00A100C0 OC3Ent::Face::FxRefString::`scalar deleting destructor'
 
 // FUNCTION: 0x00A100E0
-FxClass *FxRefString::vf00() {
-  FxClass *type = DAT_00C4BD68;
-  if (!type)
-    DAT_00C4BD68 = type = FUN_00A10030();
-  return type;
+FxClass *FxRefString::vf00()
+{
+    FxClass *type = DAT_00C4BD68;
+    if (!type)
+        DAT_00C4BD68 = type = FUN_00A10030();
+    return type;
 }
 
 // FUNCTION: 0x00A10100
-void FxRefString::vf04() {
-  FxClass *type = DAT_00C4BD68;
-  if (!type)
-    DAT_00C4BD68 = type = FUN_00A10030();
-  type->GetCurrentVersion();
+void FxRefString::vf04()
+{
+    FxClass *type = DAT_00C4BD68;
+    if (!type)
+        DAT_00C4BD68 = type = FUN_00A10030();
+    type->GetCurrentVersion();
 }
 
 } // namespace Face

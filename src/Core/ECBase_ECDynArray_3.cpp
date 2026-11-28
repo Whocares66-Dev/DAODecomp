@@ -14,41 +14,44 @@
 
 // ECDynArray<Achievement>::GetCount: VC8's size() out of line, one COMDAT per
 // element type (as <AddInItem> 0x00479930).
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount() {
-  return this->size();
+template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
+{
+    return this->size();
 }
 
 // ECDynArray<AddInItem>::RemoveAt: erases the element at index when the index
 // is in range (the start tested first).
 
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index) {
-  if (this->_Myfirst != 0 && index < this->size()) {
-    this->erase(this->begin() + index, this->begin() + index + 1);
-  }
+template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
+{
+    if (this->_Myfirst != 0 && index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
 }
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ObjectBlueprint;
 }
 
-typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>
-    BlueprintPointer;
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
 // the vector's erase is out of line (0x0057A680)
-template <>
-std::vector<BlueprintPointer>::iterator
-std::vector<BlueprintPointer>::erase(iterator first, iterator last);
+template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 
 // ECDynArray<SynchSafePointer<?>>::operator= 0x00568430 calls it;
 // ObjectBlueprint::Instantiate 0x00568590 assigns the <ObjectBlueprint> array
 // through that operator= (Assign 0x00568570)
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ObjectBlueprint;
 }
 
 // ObjectBlueprint::Instantiate 0x00568590
 
-namespace Renderer {
+namespace Renderer
+{
 struct LightState;
 }
 
@@ -58,67 +61,81 @@ struct PRCDownloadingContent;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class XMLBuilder;
 }
 
-namespace SmartData {
-struct Attribute {
-  int pad[4];
+namespace SmartData
+{
+struct Attribute
+{
+    int pad[4];
 };
 } // namespace SmartData
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-struct Elem8 {
-  unsigned lo, hi;
+struct Elem8
+{
+    unsigned lo, hi;
 };
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct ScriptVariable {
-  int pad[5];
+struct ScriptVariable
+{
+    int pad[5];
 };
 
-namespace ECBase {
+namespace ECBase
+{
 
 // Checked iterator in the shape of the sibling 0x00401740 (_SECURE_SCL style)
 template <class T> class ECDynArray;
 
-template <class T> struct CheckedDynIter {
-  const ECDynArray<T> *_Mycont;
-  T *_Myptr;
+template <class T> struct CheckedDynIter
+{
+    const ECDynArray<T> *_Mycont;
+    T *_Myptr;
 
-  __forceinline CheckedDynIter(T *p, const ECDynArray<T> *c) {
-    if (!(c != 0 && (T *)c->first <= p && p <= (T *)c->last)) {
-      _invalid_parameter_noinfo();
+    __forceinline CheckedDynIter(T *p, const ECDynArray<T> *c)
+    {
+        if (!(c != 0 && (T *)c->first <= p && p <= (T *)c->last))
+        {
+            _invalid_parameter_noinfo();
+        }
+        _Mycont = c;
+        _Myptr = p;
     }
-    _Mycont = c;
-    _Myptr = p;
-  }
 
-  __forceinline CheckedDynIter operator-(int off) const {
-    CheckedDynIter tmp = *this;
-    if (!(tmp._Mycont != 0)) {
-      _invalid_parameter_noinfo();
+    __forceinline CheckedDynIter operator-(int off) const
+    {
+        CheckedDynIter tmp = *this;
+        if (!(tmp._Mycont != 0))
+        {
+            _invalid_parameter_noinfo();
+        }
+        if (!(tmp._Myptr - off <= (T *)tmp._Mycont->last && tmp._Myptr - off >= (T *)tmp._Mycont->first))
+        {
+            _invalid_parameter_noinfo();
+        }
+        tmp._Myptr -= off;
+        return tmp;
     }
-    if (!(tmp._Myptr - off <= (T *)tmp._Mycont->last &&
-          tmp._Myptr - off >= (T *)tmp._Mycont->first)) {
-      _invalid_parameter_noinfo();
-    }
-    tmp._Myptr -= off;
-    return tmp;
-  }
 
-  T &operator*() const {
-    if (!(_Mycont != 0)) {
-      _invalid_parameter_noinfo();
+    T &operator*() const
+    {
+        if (!(_Mycont != 0))
+        {
+            _invalid_parameter_noinfo();
+        }
+        if (!(_Myptr < (T *)_Mycont->last))
+        {
+            _invalid_parameter_noinfo();
+        }
+        return *_Myptr;
     }
-    if (!(_Myptr < (T *)_Mycont->last)) {
-      _invalid_parameter_noinfo();
-    }
-    return *_Myptr;
-  }
 };
 
 } // namespace ECBase
@@ -127,53 +144,62 @@ class CGameEffect;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
+namespace ECBase
+{
 
-template <> class ECDynArray<CGameEffect *> {
-public:
-  void *At(unsigned int index);
-  unsigned int size() const {
-    return unk4 == 0 ? 0 : (unsigned int)(unk8 - unk4);
-  }
-  CGameEffect *&operator[](unsigned int n) {
-    if (!(n < size()))
-      _invalid_parameter_noinfo();
-    return *(unk4 + n);
-  }
-  static ECDynArray s_default;
-  int pad0;
-  CGameEffect **unk4;
-  CGameEffect **unk8;
+template <> class ECDynArray<CGameEffect *>
+{
+  public:
+    void *At(unsigned int index);
+    unsigned int size() const
+    {
+        return unk4 == 0 ? 0 : (unsigned int)(unk8 - unk4);
+    }
+    CGameEffect *&operator[](unsigned int n)
+    {
+        if (!(n < size()))
+            _invalid_parameter_noinfo();
+        return *(unk4 + n);
+    }
+    static ECDynArray s_default;
+    int pad0;
+    CGameEffect **unk4;
+    CGameEffect **unk8;
 };
 } // namespace ECBase
 
 // From
 // src/Core/0x00573200_ECBase_ECDynArray_ECDynArray_constECBase_ECDynArray.cpp
 // FUNCTION: 0x00573200
-template <>
-GraphicsStructures::Array<Math::Point4f>::Array(const Array &other) : data(0) {
-  operator=(other);
+template <> GraphicsStructures::Array<Math::Point4f>::Array(const Array &other) : data(0)
+{
+    operator=(other);
 }
 
 // From src/Core/0x00573250_ECBase_ECDynArray_ECDynArray.cpp
 // FUNCTION: 0x00573250
-template <>
-GraphicsStructures::Array<
-    GraphicsStructures::Array<Math::Vector4f> >::~Array() {
-  if (data) {
-    delete[] data;
-  }
+template <> GraphicsStructures::Array<GraphicsStructures::Array<Math::Vector4f> >::~Array()
+{
+    if (data)
+    {
+        delete[] data;
+    }
 }
 
 // From src/Core/0x005FEAD0_ECBase_ECDynArray_GetCount.cpp
 // FUNCTION: 0x005FEAD0
-unsigned CSAreaList::GetEntryCount() { return entries.InlineSize(); }
+unsigned CSAreaList::GetEntryCount()
+{
+    return entries.InlineSize();
+}
 
 // From src/Core/0x0062D2A0_ECBase_ECDynArray_ECDynArray.cpp
 // FUNCTION: 0x0062D2A0
-template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count) {
-  if (count > 0) {
-    Elem8 value = {0, 0xffffffff};
-    resize(count, value);
-  }
+template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        Elem8 value = {0, 0xffffffff};
+        resize(count, value);
+    }
 }

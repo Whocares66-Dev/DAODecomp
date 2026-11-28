@@ -16,39 +16,37 @@
 #include "gfx/GFxScale9Grid.h"
 
 // FUNCTION: 0x009D09B0 GFxMesh::Display
-void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills,
-                      UInt fillsSize, UInt vertexStartIndex, UInt vertexCount,
-                      Float scaleMultiplier,
-                      const GRenderer::Matrix *imgAdjustMatrices,
-                      bool useEdgeAA) {
-  GRenderer *prenderer = dc.GetRenderer();
-  if (TriangleIndices.size() > 0) {
-    if (useEdgeAA) {
-      GRenderer::FillTexture textures[3];
-      const GRenderer::FillTexture *ptextures[3] = {0, 0, 0};
-      if (fillsSize) {
-        for (UInt i = 0; i < StyleCount; i++) {
-          const GRenderer::Matrix *m =
-              imgAdjustMatrices ? &imgAdjustMatrices[Styles[i]] : 0;
-          if (Styles[i] != GFC_MAX_UINT &&
-              pfills[Styles[i]].GetFillTexture(&textures[i], dc,
-                                               scaleMultiplier, m))
-            ptextures[i] = &textures[i];
+void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, UInt fillsSize, UInt vertexStartIndex,
+                      UInt vertexCount, Float scaleMultiplier, const GRenderer::Matrix *imgAdjustMatrices,
+                      bool useEdgeAA)
+{
+    GRenderer *prenderer = dc.GetRenderer();
+    if (TriangleIndices.size() > 0)
+    {
+        if (useEdgeAA)
+        {
+            GRenderer::FillTexture textures[3];
+            const GRenderer::FillTexture *ptextures[3] = {0, 0, 0};
+            if (fillsSize)
+            {
+                for (UInt i = 0; i < StyleCount; i++)
+                {
+                    const GRenderer::Matrix *m = imgAdjustMatrices ? &imgAdjustMatrices[Styles[i]] : 0;
+                    if (Styles[i] != GFC_MAX_UINT &&
+                        pfills[Styles[i]].GetFillTexture(&textures[i], dc, scaleMultiplier, m))
+                        ptextures[i] = &textures[i];
+                }
+            }
+            prenderer->FillStyleGouraud(FillType, ptextures[0], ptextures[1], ptextures[2]);
         }
-      }
-      prenderer->FillStyleGouraud(FillType, ptextures[0], ptextures[1],
-                                  ptextures[2]);
-    } else if (fillsSize) {
-      pfills[Styles[0]].Apply(dc, scaleMultiplier,
-                              imgAdjustMatrices ? &imgAdjustMatrices[Styles[0]]
-                                                : 0);
+        else if (fillsSize)
+        {
+            pfills[Styles[0]].Apply(dc, scaleMultiplier, imgAdjustMatrices ? &imgAdjustMatrices[Styles[0]] : 0);
+        }
+        GRenderer::CacheProvider cacheProvider(&TriangleIndicesCache);
+        prenderer->SetIndexData(&TriangleIndices[0], (int)TriangleIndices.size(), GRenderer::Index_16, &cacheProvider);
+        prenderer->DrawIndexedTriList(vertexStartIndex, 0, vertexCount, 0, (int)(TriangleIndices.size() / 3));
     }
-    GRenderer::CacheProvider cacheProvider(&TriangleIndicesCache);
-    prenderer->SetIndexData(&TriangleIndices[0], (int)TriangleIndices.size(),
-                            GRenderer::Index_16, &cacheProvider);
-    prenderer->DrawIndexedTriList(vertexStartIndex, 0, vertexCount, 0,
-                                  (int)(TriangleIndices.size() / 3));
-  }
 }
 
 // FUNCTION: 0x009D0CD0 std::garray_base::reserve

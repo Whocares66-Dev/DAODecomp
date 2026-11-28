@@ -21,452 +21,507 @@ extern CRules *g_rules;
 
 typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
-static __forceinline const wchar_t *
-ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue) {
-  Gff4::TemplateView view;
-  void *field = reader.GetTemplateView(&view)->FindFieldById(3);
-  return static_cast<const wchar_t *>(
-      reader.ReadStringPtr(field, &defaultValue));
+static __forceinline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
+{
+    Gff4::TemplateView view;
+    void *field = reader.GetTemplateView(&view)->FindFieldById(3);
+    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &defaultValue));
 }
 
-inline const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex) {
-  const wchar_t *defaultValue = 0;
-  return ReadStringField3(GetPlotStruct(plotIndex), defaultValue);
+inline const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
+{
+    const wchar_t *defaultValue = 0;
+    return ReadStringField3(GetPlotStruct(plotIndex), defaultValue);
 }
 
-inline Resources::~Resources() { Release(); }
-
-static __forceinline unsigned int ReadPlotDword(Gff4::StructReader &reader,
-                                                unsigned int id,
-                                                unsigned int fallback) {
-  Gff4::TemplateView view;
-  void *field = reader.GetTemplateView(&view)->FindFieldById(id);
-  return reader.ReadDword(field, &fallback);
+inline Resources::~Resources()
+{
+    Release();
 }
 
-static __forceinline const wchar_t *ReadPlotString(Gff4::StructReader &reader,
-                                                   unsigned int id,
-                                                   const wchar_t *fallback) {
-  Gff4::TemplateView view;
-  void *field = reader.GetTemplateView(&view)->FindFieldById(id);
-  return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
+static __forceinline unsigned int ReadPlotDword(Gff4::StructReader &reader, unsigned int id, unsigned int fallback)
+{
+    Gff4::TemplateView view;
+    void *field = reader.GetTemplateView(&view)->FindFieldById(id);
+    return reader.ReadDword(field, &fallback);
 }
 
-static __forceinline bool PlotsHasFlag(Plots &plots, unsigned int plotIndex,
-                                       int flagId) {
-  return plots.FindFlagStruct(plotIndex, flagId).dataPtr != 0;
+static __forceinline const wchar_t *ReadPlotString(Gff4::StructReader &reader, unsigned int id, const wchar_t *fallback)
+{
+    Gff4::TemplateView view;
+    void *field = reader.GetTemplateView(&view)->FindFieldById(id);
+    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
 }
 
-static __forceinline bool
-PlotsHasFlagViaReader(Plots &plots, unsigned int plotIndex, int flagId) {
-  bool result = false;
-  Gff4::StructReader reader;
-  result = plots.FindFlagStruct(&reader, plotIndex, flagId)->dataPtr != 0;
-  return result;
+static __forceinline bool PlotsHasFlag(Plots &plots, unsigned int plotIndex, int flagId)
+{
+    return plots.FindFlagStruct(plotIndex, flagId).dataPtr != 0;
 }
 
-static __forceinline TutorialControl *ModuleTutorialControl(CCModule *module) {
-  return module->field_0x498;
+static __forceinline bool PlotsHasFlagViaReader(Plots &plots, unsigned int plotIndex, int flagId)
+{
+    bool result = false;
+    Gff4::StructReader reader;
+    result = plots.FindFlagStruct(&reader, plotIndex, flagId)->dataPtr != 0;
+    return result;
 }
 
-namespace std {
+static __forceinline TutorialControl *ModuleTutorialControl(CCModule *module)
+{
+    return module->field_0x498;
+}
+
+namespace std
+{
 template <> void vector<unsigned int>::_Tidy() throw();
 }
 
-struct VectorCleanup : std::vector<unsigned int> {
-  using std::vector<unsigned int>::_Tidy;
+struct VectorCleanup : std::vector<unsigned int>
+{
+    using std::vector<unsigned int>::_Tidy;
 };
 
-static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id,
-                                       unsigned int word) {
-  typedef void (Gff4::Template::*RealMethod)(unsigned int, Gff4::FieldType);
-  typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::FieldType);
-  (t.*reinterpret_cast<WordMethod>(static_cast<RealMethod>(
-          &Gff4::Template::AddField)))(id, Gff4::FieldType(word));
+static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
+{
+    typedef void (Gff4::Template::*RealMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*WordMethod)(unsigned int, Gff4::FieldType);
+    (t.*reinterpret_cast<WordMethod>(static_cast<RealMethod>(&Gff4::Template::AddField)))(id, Gff4::FieldType(word));
 }
 
 // FUNCTION: 0x0075CB30
-bool PlotManager::GetPlotGuidByResRef(void *resRef, void *guidOut) {
-  ECBase::ECString *ref = static_cast<ECBase::ECString *>(resRef);
-  ECBase::ECString *out = static_cast<ECBase::ECString *>(guidOut);
-  PlotMap::Cursor cur = plots.First();
-  while (cur.second) {
-    int resIdx = plots.GetValue(cur).a0;
-    if (resIdx != -1) {
-      Resources res(resources[resIdx]);
-      Plots p(res.Data(), res.Size());
-      if (*ref == ECBase::ECString(p.GetPlotTemplateResRef(0))) {
-        *out = plots.GetKey(cur);
-        return true;
-      }
+bool PlotManager::GetPlotGuidByResRef(void *resRef, void *guidOut)
+{
+    ECBase::ECString *ref = static_cast<ECBase::ECString *>(resRef);
+    ECBase::ECString *out = static_cast<ECBase::ECString *>(guidOut);
+    PlotMap::Cursor cur = plots.First();
+    while (cur.second)
+    {
+        int resIdx = plots.GetValue(cur).a0;
+        if (resIdx != -1)
+        {
+            Resources res(resources[resIdx]);
+            Plots p(res.Data(), res.Size());
+            if (*ref == ECBase::ECString(p.GetPlotTemplateResRef(0)))
+            {
+                *out = plots.GetKey(cur);
+                return true;
+            }
+        }
+        plots.Next(cur);
     }
-    plots.Next(cur);
-  }
-  return false;
+    return false;
 }
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 template <> std::vector<ECBase::ECString>::~vector();
-template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray() {}
+template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
+{
+}
 
-static __forceinline void CopyBlockRef(Gff4::BlockRef &dest,
-                                       const Gff4::BlockRef &src) {
-  Gff4::Block *block = src.block;
-  unsigned int offset = src.unk4;
-  unsigned int type = src.offset;
-  dest.block = block;
-  dest.unk4 = offset;
-  dest.offset = type;
+static __forceinline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
+{
+    Gff4::Block *block = src.block;
+    unsigned int offset = src.unk4;
+    unsigned int type = src.offset;
+    dest.block = block;
+    dest.unk4 = offset;
+    dest.offset = type;
 }
 
 // FUNCTION: 0x0075CE00
-void PlotManager::WriteToSave(Gff4::BlockRef *plmr) {
-  unsigned int index = 0;
-  if (!plmr->block)
-    return;
-  Gff4::BlockRef list;
-  plmr->GetStructListField(&list, 0x4011);
-  if (list.block) {
-    list.ResizeList(plots.size());
-    typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry>::Cursor Cursor;
-    Cursor cursor;
-    if (plots.empty()) {
-      cursor.second = false;
-    } else {
-      cursor.first = plots.begin();
-      cursor.second = true;
+void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
+{
+    unsigned int index = 0;
+    if (!plmr->block)
+        return;
+    Gff4::BlockRef list;
+    plmr->GetStructListField(&list, 0x4011);
+    if (list.block)
+    {
+        list.ResizeList(plots.size());
+        typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry>::Cursor Cursor;
+        Cursor cursor;
+        if (plots.empty())
+        {
+            cursor.second = false;
+        }
+        else
+        {
+            cursor.first = plots.begin();
+            cursor.second = true;
+        }
+        _ReadWriteBarrier();
+        while (cursor.second)
+        {
+            PlotEntry &entry = plots.GetValue(cursor);
+            ECBase::ECString name(plots.GetKey(cursor));
+            Gff4::BlockRef element;
+            CopyBlockRef(element, *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&Gff4::BlockRef(), index)));
+            element.SetStringById(0x4012, &name);
+            element.SetUInt32(0x4013, &entry.a2);
+            element.SetUInt32(0x4014, &entry.a3);
+            element.SetUInt32(0x4015, &entry.a4);
+            element.SetUInt32(0x4016, &entry.a5);
+            ++index;
+            plots.Next(cursor);
+        }
     }
-    _ReadWriteBarrier();
-    while (cursor.second) {
-      PlotEntry &entry = plots.GetValue(cursor);
-      ECBase::ECString name(plots.GetKey(cursor));
-      Gff4::BlockRef element;
-      CopyBlockRef(element,
-                   *static_cast<Gff4::BlockRef *>(
-                       list.GetStructListElement(&Gff4::BlockRef(), index)));
-      element.SetStringById(0x4012, &name);
-      element.SetUInt32(0x4013, &entry.a2);
-      element.SetUInt32(0x4014, &entry.a3);
-      element.SetUInt32(0x4015, &entry.a4);
-      element.SetUInt32(0x4016, &entry.a5);
-      ++index;
-      plots.Next(cursor);
+    if (plmr->HasField(0x4089))
+    {
+        ECBase::ECDynArray<ECBase::ECString> names(0);
+        g_clientExoApp->GetJournal()->GetUnreadCodexEntryNames(names);
+        Gff4::BlockRef field;
+        plmr->GetStructFieldRef(&field, 0x4089);
+        unsigned int count = names.size();
+        field.ResizeList(count);
+        for (unsigned int i = 0; i < count; ++i)
+            field.SetListElementString(i, &names[i]);
     }
-  }
-  if (plmr->HasField(0x4089)) {
-    ECBase::ECDynArray<ECBase::ECString> names(0);
-    g_clientExoApp->GetJournal()->GetUnreadCodexEntryNames(names);
-    Gff4::BlockRef field;
-    plmr->GetStructFieldRef(&field, 0x4089);
-    unsigned int count = names.size();
-    field.ResizeList(count);
-    for (unsigned int i = 0; i < count; ++i)
-      field.SetListElementString(i, &names[i]);
-  }
 }
 
 // FUNCTION: 0x0075D7F0
-unsigned int PlotManager::BuildSaveTemplate(void *registry) {
-  Gff4::Template t2(0x524d4c50);
-  Gff4::Template t1(0x4e454c50);
-  AddSaveField(t1, 0x4012, 0xe);
-  AddSaveField(t1, 0x4013, 4);
-  AddSaveField(t1, 0x4014, 4);
-  AddSaveField(t1, 0x4015, 4);
-  AddSaveField(t1, 0x4016, 4);
-  AddSaveField(t2, 0x4011,
-               ((Gff4::RootedFile *)registry)->AddTemplate(&t1) | 0xc0000000);
-  AddSaveField(t2, 0x4089, 0x8000000e);
-  return ((Gff4::RootedFile *)registry)->AddTemplate(&t2);
+unsigned int PlotManager::BuildSaveTemplate(void *registry)
+{
+    Gff4::Template t2(0x524d4c50);
+    Gff4::Template t1(0x4e454c50);
+    AddSaveField(t1, 0x4012, 0xe);
+    AddSaveField(t1, 0x4013, 4);
+    AddSaveField(t1, 0x4014, 4);
+    AddSaveField(t1, 0x4015, 4);
+    AddSaveField(t1, 0x4016, 4);
+    AddSaveField(t2, 0x4011, ((Gff4::RootedFile *)registry)->AddTemplate(&t1) | 0xc0000000);
+    AddSaveField(t2, 0x4089, 0x8000000e);
+    return ((Gff4::RootedFile *)registry)->AddTemplate(&t2);
 }
 
 // FUNCTION: 0x0075DB30
-void PlotManager::Clear() {
-  plots.clear();
-  resources.Clear(false);
+void PlotManager::Clear()
+{
+    plots.clear();
+    resources.Clear(false);
 }
 
 // FUNCTION: 0x0075EA60
-bool PlotManager::GetPlotFlag(void *guid, int flag, char runScript, int owner) {
-  PlotEntry *entry = static_cast<PlotEntry *>(FindPlot(guid));
-  if (entry) {
-    unsigned int idx = static_cast<unsigned int>(entry->a0);
-    if (idx == 0xffffffff)
-      return reinterpret_cast<Plots *>(this)->GetStoredFlag(
-          reinterpret_cast<const unsigned int *>(&entry->a2), flag);
-    Resources res(resources[idx]);
-    Plots pl(res.Data(), res.Size());
-    const wchar_t *script = pl.GetPlotScript(entry->a1);
-    const wchar_t *tmpl = pl.GetPlotTemplateResRef(entry->a1);
-    const wchar_t *guidStr = pl.GetPlotGuid(entry->a1);
-    int entryType = pl.GetPlotEntryType(entry->a1);
-    if (flag > 0x7f) {
-      if (script && *script) {
-        return reinterpret_cast<Plots *>(this)->RunPlotScript(
-            0x1c, script, tmpl, guidStr, entryType, flag, owner, 0, 0);
-      }
-    } else {
-      if (script && *script && runScript) {
-        reinterpret_cast<Plots *>(this)->RunPlotScript(
-            0x1c, script, tmpl, guidStr, entryType, flag, owner, 0, 0);
-      }
-      return reinterpret_cast<Plots *>(this)->GetStoredFlag(
-          reinterpret_cast<const unsigned int *>(&entry->a2), flag);
+bool PlotManager::GetPlotFlag(void *guid, int flag, char runScript, int owner)
+{
+    PlotEntry *entry = static_cast<PlotEntry *>(FindPlot(guid));
+    if (entry)
+    {
+        unsigned int idx = static_cast<unsigned int>(entry->a0);
+        if (idx == 0xffffffff)
+            return reinterpret_cast<Plots *>(this)->GetStoredFlag(reinterpret_cast<const unsigned int *>(&entry->a2),
+                                                                  flag);
+        Resources res(resources[idx]);
+        Plots pl(res.Data(), res.Size());
+        const wchar_t *script = pl.GetPlotScript(entry->a1);
+        const wchar_t *tmpl = pl.GetPlotTemplateResRef(entry->a1);
+        const wchar_t *guidStr = pl.GetPlotGuid(entry->a1);
+        int entryType = pl.GetPlotEntryType(entry->a1);
+        if (flag > 0x7f)
+        {
+            if (script && *script)
+            {
+                return reinterpret_cast<Plots *>(this)->RunPlotScript(0x1c, script, tmpl, guidStr, entryType, flag,
+                                                                      owner, 0, 0);
+            }
+        }
+        else
+        {
+            if (script && *script && runScript)
+            {
+                reinterpret_cast<Plots *>(this)->RunPlotScript(0x1c, script, tmpl, guidStr, entryType, flag, owner, 0,
+                                                               0);
+            }
+            return reinterpret_cast<Plots *>(this)->GetStoredFlag(reinterpret_cast<const unsigned int *>(&entry->a2),
+                                                                  flag);
+        }
     }
-  }
-  return false;
+    return false;
 }
 
 // FUNCTION: 0x0075ED50
-LocString PlotManager::GetPlotName(void *plotGuid) {
-  LocString name;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
-  if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources r(resources[plot->a0]);
-    Plots plots(r.Data(), r.Size());
-    name = plots.GetPlotName(plot->a1);
-  }
-  return name;
+LocString PlotManager::GetPlotName(void *plotGuid)
+{
+    LocString name;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        name = plots.GetPlotName(plot->a1);
+    }
+    return name;
 }
 
 // FUNCTION: 0x0075EE60
-LocString PlotManager::GetRootPlotName(void *guid) {
-  LocString name;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(guid));
-  while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources resource(resources[plot->a0]);
-    Plots plots(resource.Data(), resource.Size());
-    unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
-    if (ReadPlotDword(plots.GetPlotStruct(plotIndex), 0x32de, 0) != 0xe) {
-      plots.GetPlotName(plot->a1).CopyTo(&name);
+LocString PlotManager::GetRootPlotName(void *guid)
+{
+    LocString name;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(guid));
+    while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources resource(resources[plot->a0]);
+        Plots plots(resource.Data(), resource.Size());
+        unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
+        if (ReadPlotDword(plots.GetPlotStruct(plotIndex), 0x32de, 0) != 0xe)
+        {
+            plots.GetPlotName(plot->a1).CopyTo(&name);
+        }
+        ECBase::ECString parent = plots.GetParentPlot(plot->a1);
+        plot = static_cast<PlotEntry *>(FindPlot(&parent));
     }
-    ECBase::ECString parent = plots.GetParentPlot(plot->a1);
-    plot = static_cast<PlotEntry *>(FindPlot(&parent));
-  }
-  return name;
+    return name;
 }
 
 // FUNCTION: 0x0075F070
-ECBase::ECString PlotManager::GetPlotResRef(void *plotGuid) {
-  ECBase::ECString resRef;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
-  if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources r(resources[plot->a0]);
-    Plots plots(r.Data(), r.Size());
-    resRef.Assign(plots.GetPlotTemplateResRef(plot->a1));
-  }
-  return resRef;
+ECBase::ECString PlotManager::GetPlotResRef(void *plotGuid)
+{
+    ECBase::ECString resRef;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        resRef.Assign(plots.GetPlotTemplateResRef(plot->a1));
+    }
+    return resRef;
 }
 
 // FUNCTION: 0x0075F160
-ECBase::ECString PlotManager::GetRootPlotResRef(void *guid) {
-  ECBase::ECString result;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(guid));
-  while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources resource(resources[plot->a0]);
-    Plots plots(resource.Data(), resource.Size());
-    unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
-    if (ReadPlotDword(plots.GetPlotStruct(plotIndex), 0x32de, 0) != 0xe) {
-      int index2 = plot->a1;
-      result.Assign(ReadPlotString(plots.GetPlotStruct(index2), 3, 0));
+ECBase::ECString PlotManager::GetRootPlotResRef(void *guid)
+{
+    ECBase::ECString result;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(guid));
+    while (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources resource(resources[plot->a0]);
+        Plots plots(resource.Data(), resource.Size());
+        unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
+        if (ReadPlotDword(plots.GetPlotStruct(plotIndex), 0x32de, 0) != 0xe)
+        {
+            int index2 = plot->a1;
+            result.Assign(ReadPlotString(plots.GetPlotStruct(index2), 3, 0));
+        }
+        ECBase::ECString parent = plots.GetParentPlot(plot->a1);
+        plot = static_cast<PlotEntry *>(FindPlot(&parent));
     }
-    ECBase::ECString parent = plots.GetParentPlot(plot->a1);
-    plot = static_cast<PlotEntry *>(FindPlot(&parent));
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x0075F350
-bool PlotManager::GetPlotAllowPausing(void *plotGuid) {
-  bool result = false;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
-  if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources r(resources[plot->a0]);
-    Plots plots(r.Data(), r.Size());
-    result = plots.GetPlotAllowPausing(plot->a1);
-  }
-  return result;
+bool PlotManager::GetPlotAllowPausing(void *plotGuid)
+{
+    bool result = false;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        result = plots.GetPlotAllowPausing(plot->a1);
+    }
+    return result;
 }
 
 // FUNCTION: 0x0075F420
-ECBase::ECString PlotManager::GetFlagName(void *plotGuid, int flagId) {
-  ECBase::ECString ret;
-  PlotEntry *p = static_cast<PlotEntry *>(FindPlot(plotGuid));
-  unsigned int index;
-  if (p != 0 && (index = static_cast<unsigned int>(p->a0)) != 0xffffffff) {
-    Resources local(resources[index]);
-    ret.Assign(Plots(local.Data(), local.Size()).GetFlagName(p->a1, flagId));
-  }
-  return ret;
+ECBase::ECString PlotManager::GetFlagName(void *plotGuid, int flagId)
+{
+    ECBase::ECString ret;
+    PlotEntry *p = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    unsigned int index;
+    if (p != 0 && (index = static_cast<unsigned int>(p->a0)) != 0xffffffff)
+    {
+        Resources local(resources[index]);
+        ret.Assign(Plots(local.Data(), local.Size()).GetFlagName(p->a1, flagId));
+    }
+    return ret;
 }
 
 // FUNCTION: 0x0075F520
-LocString PlotManager::GetFlagJournalText(void *plotGuid, int flagId) {
-  LocString text;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
-  if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources r(resources[plot->a0]);
-    Plots plots(r.Data(), r.Size());
-    text = plots.GetFlagJournalText(plot->a1, flagId);
-  }
-  return text;
+LocString PlotManager::GetFlagJournalText(void *plotGuid, int flagId)
+{
+    LocString text;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        text = plots.GetFlagJournalText(plot->a1, flagId);
+    }
+    return text;
 }
 
 // FUNCTION: 0x0075F640
-bool PlotManager::HasFlag(void *plotGuid, int flag) {
-  bool result = false;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
-  if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources r(resources[plot->a0]);
-    Plots plots(r.Data(), r.Size());
-    result = PlotsHasFlag(plots, plot->a1, flag);
-  }
-  return result;
+bool PlotManager::HasFlag(void *plotGuid, int flag)
+{
+    bool result = false;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        result = PlotsHasFlag(plots, plot->a1, flag);
+    }
+    return result;
 }
 
 // FUNCTION: 0x0075F710
-int PlotManager::GetFlagRewardId(void *plotGuid, int flag) {
-  int result = 0;
-  PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
-  if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff) {
-    Resources r(resources[plot->a0]);
-    Plots plots(r.Data(), r.Size());
-    result = plots.GetFlagReward(plot->a1, flag);
-  }
-  return result;
+int PlotManager::GetFlagRewardId(void *plotGuid, int flag)
+{
+    int result = 0;
+    PlotEntry *plot = static_cast<PlotEntry *>(FindPlot(plotGuid));
+    if (plot != 0 && static_cast<unsigned int>(plot->a0) != 0xffffffff)
+    {
+        Resources r(resources[plot->a0]);
+        Plots plots(r.Data(), r.Size());
+        result = plots.GetFlagReward(plot->a1, flag);
+    }
+    return result;
 }
 
 // FUNCTION: 0x0075F7E0
-void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
-                              unsigned owner) {
-  bool old;
-  Journal *journal = g_clientExoApp->GetJournal();
-  PlotEntry *entry = static_cast<PlotEntry *>(FindPlot(guid));
-  if (!entry || static_cast<unsigned int>(entry->a0) == 0xffffffff)
-    return;
-  unsigned int index = static_cast<unsigned int>(entry->a0);
-  Resources resource(resources[index]);
-  Plots plots(resource.Data(), resource.Size());
-  if (!PlotsHasFlagViaReader(plots, entry->a1, flag))
-    return;
-  const wchar_t *script = plots.GetPlotScript(entry->a1);
-  const wchar_t *plotGuid = plots.GetPlotGuid(entry->a1);
-  ECBase::ECString resref(plots.GetPlotTemplateResRef(entry->a1));
-  int type = plots.GetPlotEntryType(entry->a1);
-  int priority = plots.GetPlotPriority(entry->a1);
-  unsigned int *words = reinterpret_cast<unsigned int *>(&entry->a2);
-  old = reinterpret_cast<Plots *>(this)->GetStoredFlag(words, flag);
-  if (flag > 127) {
-    if (script && *script)
-      reinterpret_cast<Plots *>(this)->RunPlotScript(
-          27, script, resref, plotGuid, type, flag, owner, value, 0);
-  } else {
-    if (script && *script && callScript)
-      reinterpret_cast<Plots *>(this)->RunPlotScript(
-          27, script, resref, plotGuid, type, flag, owner, value, old);
-    if (value) {
-      int count = plots.GetFlagAssistCount(entry->a1, flag);
-      for (int i = 0; i < count; ++i) {
-        ECBase::ECString tag = plots.GetFlagAssistTag(entry->a1, flag, i);
-        if (static_cast<unsigned char>(
-                plots.GetFlagAssistAdvancesPlot(entry->a1, flag, i))) {
-          ECBase::ECString g(plots.GetPlotGuid(entry->a1));
-          journal->AddPlotDestination(&tag, &g, true);
-        } else {
-          ECBase::ECString g(plots.GetPlotGuid(entry->a1));
-          journal->RemovePlotDestination(&tag, &g);
-        }
-      }
+void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript, unsigned owner)
+{
+    bool old;
+    Journal *journal = g_clientExoApp->GetJournal();
+    PlotEntry *entry = static_cast<PlotEntry *>(FindPlot(guid));
+    if (!entry || static_cast<unsigned int>(entry->a0) == 0xffffffff)
+        return;
+    unsigned int index = static_cast<unsigned int>(entry->a0);
+    Resources resource(resources[index]);
+    Plots plots(resource.Data(), resource.Size());
+    if (!PlotsHasFlagViaReader(plots, entry->a1, flag))
+        return;
+    const wchar_t *script = plots.GetPlotScript(entry->a1);
+    const wchar_t *plotGuid = plots.GetPlotGuid(entry->a1);
+    ECBase::ECString resref(plots.GetPlotTemplateResRef(entry->a1));
+    int type = plots.GetPlotEntryType(entry->a1);
+    int priority = plots.GetPlotPriority(entry->a1);
+    unsigned int *words = reinterpret_cast<unsigned int *>(&entry->a2);
+    old = reinterpret_cast<Plots *>(this)->GetStoredFlag(words, flag);
+    if (flag > 127)
+    {
+        if (script && *script)
+            reinterpret_cast<Plots *>(this)->RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, 0);
     }
-    reinterpret_cast<Plots *>(this)->SetStoredFlag(words, flag, value);
-  }
-  if (value) {
-    if (type == 2) {
-      ECBase::ECString story(plots.GetPlotTemplateResRef(entry->a1));
-      if (story == journal->GetStoryPlotResRef()) {
-        LocString text = plots.GetFlagJournalText(entry->a1, flag);
-        journal->SetStoryText(&text);
-      }
-    }
-    if (value != old) {
-      ECBase::ECString area(static_cast<const wchar_t *>(
-          plots.GetFlagAreaLocationTag(entry->a1, flag)));
-      LocString text = plots.GetFlagJournalText(entry->a1, flag);
-      bool normal = true;
-      if (type == 12) {
-        C2DASource *table = g_rules->gdaStore->FindTable(0x74);
-        if (table) {
-          int count = table->vf14();
-          for (int i = 0; i < count; ++i) {
-            ECBase::ECString s;
-            int n;
-            if (table->GetStringByRowIndex(i, 0x67cf4c46, &s) && resref == s &&
-                (n = 0, table->GetIntByRowIndex(i, 0x9623699d, &n)) &&
-                n == flag)
-              normal = false;
-          }
-        }
-      }
-      if (type == 1 || (type == 12 && normal)) {
-        ECBase::ECString parent = plots.GetParentPlot(entry->a1);
-        LocString name = plots.GetPlotName(entry->a1);
-        ECBase::ECString offer(static_cast<const wchar_t *>(
-            plots.GetFlagOfferID(entry->a1, flag)));
-        if (static_cast<ECBase::ECString *>(name.GetText())->empty())
-          name.SetText(resref);
-        bool group = parent.empty() || journal->IsInPlotGroups(&parent);
-        bool alerted = false;
-        bool ends = plots.GetFlagEndsPlot(entry->a1, flag);
-        if (!journal->IsInPlotList(resref) && group && type != 12 &&
-            (priority == 1 || priority == 0) &&
-            static_cast<unsigned char>(text.HasText()) && !ends) {
-          CCParty *party = g_clientExoApp->GetParty();
-          party->notifications.AddUberQuestAlert(&resref, name.GetText(),
-                                                 priority);
-          alerted = true;
-        }
-        if (group || journal->IsInPlotList(parent)) {
-          if (static_cast<unsigned char>(text.HasText())) {
-            journal->UpdateEntry(resref, name, text, parent, area, offer, L"",
-                                 false, true);
-            if (!alerted && !ends && !journal->IsInCompletedPlots(resref)) {
-              CCParty *party = g_clientExoApp->GetParty();
-              party->notifications.AddJournalAlert((unsigned int)&resref,
-                                                   (unsigned int)name.GetText(),
-                                                   false, 0);
+    else
+    {
+        if (script && *script && callScript)
+            reinterpret_cast<Plots *>(this)->RunPlotScript(27, script, resref, plotGuid, type, flag, owner, value, old);
+        if (value)
+        {
+            int count = plots.GetFlagAssistCount(entry->a1, flag);
+            for (int i = 0; i < count; ++i)
+            {
+                ECBase::ECString tag = plots.GetFlagAssistTag(entry->a1, flag, i);
+                if (static_cast<unsigned char>(plots.GetFlagAssistAdvancesPlot(entry->a1, flag, i)))
+                {
+                    ECBase::ECString g(plots.GetPlotGuid(entry->a1));
+                    journal->AddPlotDestination(&tag, &g, true);
+                }
+                else
+                {
+                    ECBase::ECString g(plots.GetPlotGuid(entry->a1));
+                    journal->RemovePlotDestination(&tag, &g);
+                }
             }
-          }
-          if (ends) {
-            if (journal->IsInPlotList(resref)) {
-              CCParty *party = g_clientExoApp->GetParty();
-              party->notifications.AddJournalAlert((unsigned int)&resref,
-                                                   (unsigned int)name.GetText(),
-                                                   group, 0);
-            }
-            journal->CompletePlot(resref, true);
-          }
-        } else if (static_cast<unsigned char>(text.HasText())) {
-          journal->AddEntry(resref, reinterpret_cast<const TlkString &>(name),
-                            reinterpret_cast<const TlkString &>(text), parent,
-                            area, offer);
         }
-      } else if (reinterpret_cast<Plots *>(this)->IsCodexType(type) &&
-                 static_cast<unsigned char>(text.HasText())) {
-        bool notify = !reinterpret_cast<Plots *>(this)->IsTutorialType(type);
-        bool uber = priority == 1 || priority == 0;
-        journal->UpdateCodexEntry(&resref, flag,
-                                  reinterpret_cast<const TlkString *>(&text),
-                                  true, notify, uber);
-      }
-      if (reinterpret_cast<Plots *>(this)->IsTutorialType(type)) {
-        if (g_ClientOptions->attr98.Get())
-          ModuleTutorialControl(g_clientExoApp->GetModule())
-              ->AddTutorial(*static_cast<ECBase::ECString *>(guid), flag);
-        if (HasFlag(guid, flag + 1))
-          SetPlotFlag(guid, flag + 1, true, false, 0xffffffff);
-      }
+        reinterpret_cast<Plots *>(this)->SetStoredFlag(words, flag, value);
     }
-  }
+    if (value)
+    {
+        if (type == 2)
+        {
+            ECBase::ECString story(plots.GetPlotTemplateResRef(entry->a1));
+            if (story == journal->GetStoryPlotResRef())
+            {
+                LocString text = plots.GetFlagJournalText(entry->a1, flag);
+                journal->SetStoryText(&text);
+            }
+        }
+        if (value != old)
+        {
+            ECBase::ECString area(static_cast<const wchar_t *>(plots.GetFlagAreaLocationTag(entry->a1, flag)));
+            LocString text = plots.GetFlagJournalText(entry->a1, flag);
+            bool normal = true;
+            if (type == 12)
+            {
+                C2DASource *table = g_rules->gdaStore->FindTable(0x74);
+                if (table)
+                {
+                    int count = table->vf14();
+                    for (int i = 0; i < count; ++i)
+                    {
+                        ECBase::ECString s;
+                        int n;
+                        if (table->GetStringByRowIndex(i, 0x67cf4c46, &s) && resref == s &&
+                            (n = 0, table->GetIntByRowIndex(i, 0x9623699d, &n)) && n == flag)
+                            normal = false;
+                    }
+                }
+            }
+            if (type == 1 || (type == 12 && normal))
+            {
+                ECBase::ECString parent = plots.GetParentPlot(entry->a1);
+                LocString name = plots.GetPlotName(entry->a1);
+                ECBase::ECString offer(static_cast<const wchar_t *>(plots.GetFlagOfferID(entry->a1, flag)));
+                if (static_cast<ECBase::ECString *>(name.GetText())->empty())
+                    name.SetText(resref);
+                bool group = parent.empty() || journal->IsInPlotGroups(&parent);
+                bool alerted = false;
+                bool ends = plots.GetFlagEndsPlot(entry->a1, flag);
+                if (!journal->IsInPlotList(resref) && group && type != 12 && (priority == 1 || priority == 0) &&
+                    static_cast<unsigned char>(text.HasText()) && !ends)
+                {
+                    CCParty *party = g_clientExoApp->GetParty();
+                    party->notifications.AddUberQuestAlert(&resref, name.GetText(), priority);
+                    alerted = true;
+                }
+                if (group || journal->IsInPlotList(parent))
+                {
+                    if (static_cast<unsigned char>(text.HasText()))
+                    {
+                        journal->UpdateEntry(resref, name, text, parent, area, offer, L"", false, true);
+                        if (!alerted && !ends && !journal->IsInCompletedPlots(resref))
+                        {
+                            CCParty *party = g_clientExoApp->GetParty();
+                            party->notifications.AddJournalAlert((unsigned int)&resref, (unsigned int)name.GetText(),
+                                                                 false, 0);
+                        }
+                    }
+                    if (ends)
+                    {
+                        if (journal->IsInPlotList(resref))
+                        {
+                            CCParty *party = g_clientExoApp->GetParty();
+                            party->notifications.AddJournalAlert((unsigned int)&resref, (unsigned int)name.GetText(),
+                                                                 group, 0);
+                        }
+                        journal->CompletePlot(resref, true);
+                    }
+                }
+                else if (static_cast<unsigned char>(text.HasText()))
+                {
+                    journal->AddEntry(resref, reinterpret_cast<const TlkString &>(name),
+                                      reinterpret_cast<const TlkString &>(text), parent, area, offer);
+                }
+            }
+            else if (reinterpret_cast<Plots *>(this)->IsCodexType(type) && static_cast<unsigned char>(text.HasText()))
+            {
+                bool notify = !reinterpret_cast<Plots *>(this)->IsTutorialType(type);
+                bool uber = priority == 1 || priority == 0;
+                journal->UpdateCodexEntry(&resref, flag, reinterpret_cast<const TlkString *>(&text), true, notify,
+                                          uber);
+            }
+            if (reinterpret_cast<Plots *>(this)->IsTutorialType(type))
+            {
+                if (g_ClientOptions->attr98.Get())
+                    ModuleTutorialControl(g_clientExoApp->GetModule())
+                        ->AddTutorial(*static_cast<ECBase::ECString *>(guid), flag);
+                if (HasFlag(guid, flag + 1))
+                    SetPlotFlag(guid, flag + 1, true, false, 0xffffffff);
+            }
+        }
+    }
 }

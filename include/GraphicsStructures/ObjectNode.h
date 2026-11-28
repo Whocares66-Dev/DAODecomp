@@ -25,26 +25,34 @@
 
 #include "Math/Matrix4x4f.h"
 
-namespace Physics {
+namespace Physics
+{
 class PhysicsObject;
 class PhysicsActor;
 } // namespace Physics
 
 #include "Graphics/GraphicsDriver.h"
-namespace Umbra {
-class Object {
-public:
-  bool test(int) const;
-  void set(int, bool);
-  void setObjectToCellMatrix(const float *);
+namespace Umbra
+{
+class Object
+{
+  public:
+    bool test(int) const;
+    void set(int, bool);
+    void setObjectToCellMatrix(const float *);
 };
 } // namespace Umbra
 
-namespace ObjectNodeStorage {
+namespace ObjectNodeStorage
+{
 typedef std::wstring WideString;
-struct Name {
-  unsigned storage[7];
-  WideString &value() { return *reinterpret_cast<WideString *>(this); }
+struct Name
+{
+    unsigned storage[7];
+    WideString &value()
+    {
+        return *reinterpret_cast<WideString *>(this);
+    }
 };
 } // namespace ObjectNodeStorage
 
@@ -53,104 +61,106 @@ struct Name {
 
 // The Object view below stays until the ObjectNode cluster moves its
 // Object-method units onto Object.h.
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class Object;
 class ObjectNodeBlueprint;
 // No headers yet: kept as on master (PhysicsDescription with the blueprint;
 // Mat16 with the matrix question).
-class PhysicsDescription {
-public:
-  void *GetAddress_0x64();
+class PhysicsDescription
+{
+  public:
+    void *GetAddress_0x64();
 };
-struct __declspec(align(16)) Mat16 {
-  float m[16];
+struct __declspec(align(16)) Mat16
+{
+    float m[16];
 };
 class ObjectNode : public Graphics::IAnimatableNode,
                    public Physics::ISimulatableNode,
                    public FacialAnimation::IFaceAnimatableNode,
-                   public Graphics::IMemoryFootprint {
-public:
-  ObjectNode(Object *, ObjectNodeBlueprint *);
-  virtual ~ObjectNode();
-  virtual int *GetModelSpaceMatrix();
-  virtual void GetWorldTranslation(float *);
-  virtual void GetWorldRotation(float *);
-  virtual void UpdateAndGetWorldTranslation(float *);
-  virtual void UpdateAndGetWorldRotation(float *);
-  virtual void EnsureTransformsUpdated();
-  virtual int *GetVertexStreamMask();
-  virtual int *GetLocalTranslation();
-  virtual void GetBindMatrices(float *, float *);
-  virtual void *GetName();
-  virtual int GetKind();
-  virtual void *GetExportValue(int, unsigned char *);
-  virtual void SetRoom(void *);
-  virtual void vf40();
-  virtual void UpdateWorldTransform(void *, void *, void *);
-  virtual void UpdateBindPose(void *);
-  virtual bool ApplyMorph(void *, int, int);
-  virtual void BakeWorldPlacement();
-  virtual void CreatePhysicsActors(void *);
-  virtual void AttachPhysicsActors(void *);
-  virtual void DetachPhysicsActors(void *);
-  virtual bool IsWorldPlacementBaked();
-  virtual void AttachToObject();
-  virtual void ClearAttachDependency();
-  virtual void DeleteAttachDependency();
-  virtual void CollectResourceFootprint(void *);
-  virtual void GetWorldTranslationXYZ(float *);
-  virtual void CopyLocalTransformFrom(const void *);
-  virtual void *GetSimulatableNode();
-  virtual void SetOwner(Object *);
-  virtual void GetWorldMatrix(void *);
-  virtual int GetPhysicsActor();
-  virtual void *GetOwnerSimulatable();
-  virtual void ClearPhysicsActor();
-  virtual void MarkPhysicsMoved();
-  virtual void SetFaceFXTransform(const float *, const float *, int);
-  virtual ECBase::ECDynArray<Math::Float4> *
-  GetOrCreateVector4ArrayParameter(const ECBase::ECString &name); // 0x0055F080
-  virtual void *SetVector4ArrayParameter(void *name,
-                                         void *values); // 0x0055DCB0
-  virtual void GetMemoryFootprint(int *, int *);
-  void ReleaseDrawBatch();
-  void SetPhysicsActor(void *);
-  void *GetDrawBatch();
-  void UpdateUmbraObjectBounds(void **);
-  void *GetChild(unsigned);
-  int GetChildCount();
-  void ResetToRestPose();
-  ObjectNode *FindNodeByName(const ECBase::ECString *);
-  void *FindSimulatableNodeByName(const ECBase::ECString *);
-  void AddChild(ObjectNode *);
-  void CollectAttachmentEmitters(
-      std::vector<ObjectNode *, std::allocator<ObjectNode *> > *);
+                   public Graphics::IMemoryFootprint
+{
+  public:
+    ObjectNode(Object *, ObjectNodeBlueprint *);
+    virtual ~ObjectNode();
+    virtual int *GetModelSpaceMatrix();
+    virtual void GetWorldTranslation(float *);
+    virtual void GetWorldRotation(float *);
+    virtual void UpdateAndGetWorldTranslation(float *);
+    virtual void UpdateAndGetWorldRotation(float *);
+    virtual void EnsureTransformsUpdated();
+    virtual int *GetVertexStreamMask();
+    virtual int *GetLocalTranslation();
+    virtual void GetBindMatrices(float *, float *);
+    virtual void *GetName();
+    virtual int GetKind();
+    virtual void *GetExportValue(int, unsigned char *);
+    virtual void SetRoom(void *);
+    virtual void vf40();
+    virtual void UpdateWorldTransform(void *, void *, void *);
+    virtual void UpdateBindPose(void *);
+    virtual bool ApplyMorph(void *, int, int);
+    virtual void BakeWorldPlacement();
+    virtual void CreatePhysicsActors(void *);
+    virtual void AttachPhysicsActors(void *);
+    virtual void DetachPhysicsActors(void *);
+    virtual bool IsWorldPlacementBaked();
+    virtual void AttachToObject();
+    virtual void ClearAttachDependency();
+    virtual void DeleteAttachDependency();
+    virtual void CollectResourceFootprint(void *);
+    virtual void GetWorldTranslationXYZ(float *);
+    virtual void CopyLocalTransformFrom(const void *);
+    virtual void *GetSimulatableNode();
+    virtual void SetOwner(Object *);
+    virtual void GetWorldMatrix(void *);
+    virtual int GetPhysicsActor();
+    virtual void *GetOwnerSimulatable();
+    virtual void ClearPhysicsActor();
+    virtual void MarkPhysicsMoved();
+    virtual void SetFaceFXTransform(const float *, const float *, int);
+    virtual ECBase::ECDynArray<Math::Float4> *GetOrCreateVector4ArrayParameter(
+        const ECBase::ECString &name); // 0x0055F080
+    virtual void *SetVector4ArrayParameter(void *name,
+                                           void *values); // 0x0055DCB0
+    virtual void GetMemoryFootprint(int *, int *);
+    void ReleaseDrawBatch();
+    void SetPhysicsActor(void *);
+    void *GetDrawBatch();
+    void UpdateUmbraObjectBounds(void **);
+    void *GetChild(unsigned);
+    int GetChildCount();
+    void ResetToRestPose();
+    ObjectNode *FindNodeByName(const ECBase::ECString *);
+    void *FindSimulatableNodeByName(const ECBase::ECString *);
+    void AddChild(ObjectNode *);
+    void CollectAttachmentEmitters(std::vector<ObjectNode *, std::allocator<ObjectNode *> > *);
 
-  ECBase::ECDynArray<ObjectNode *> children;          // +0x10
-  Math::Matrix4x4f unk20;                             // +0x20
-  Math::Matrix4x4f worldMatrix;                       // +0x60
-  Math::Matrix4x4f modelSpaceMatrix;                  // +0xA0
-  Math::Vector4f localRotation;                       // +0xE0
-  Math::Vector4f faceRotation;                        // +0xF0
-  Math::Vector4f restTranslation;                     // +0x100
-  Math::Vector4f localScale;                          // +0x110
-  Vector3f unk120;                                    // +0x120
-  Vector3f unk130;                                    // +0x130
-  Vector3f localTranslationSum;                       // +0x140
-  Graphics::MaterialObjectInstance *materialInstance; // +0x150
-  Object *owner;                                      // +0x154
-  int unk158;
-  Physics::PhysicsActor
-      *physicsActor; // +0x15C (the node's actor:
-                     // Object::CreateNodePhysicsActors attaches a PhysicsActor)
-  char dirty;
-  Math::Sphere *boundSphere; // +0x164
-  int roomId;
-  Graphics::Batch *drawBatch;
-  ObjectNode *parent;
-  ObjectNodeBlueprint *blueprint;
-  char instantiated;
-  bool baked;
+    ECBase::ECDynArray<ObjectNode *> children;          // +0x10
+    Math::Matrix4x4f unk20;                             // +0x20
+    Math::Matrix4x4f worldMatrix;                       // +0x60
+    Math::Matrix4x4f modelSpaceMatrix;                  // +0xA0
+    Math::Vector4f localRotation;                       // +0xE0
+    Math::Vector4f faceRotation;                        // +0xF0
+    Math::Vector4f restTranslation;                     // +0x100
+    Math::Vector4f localScale;                          // +0x110
+    Vector3f unk120;                                    // +0x120
+    Vector3f unk130;                                    // +0x130
+    Vector3f localTranslationSum;                       // +0x140
+    Graphics::MaterialObjectInstance *materialInstance; // +0x150
+    Object *owner;                                      // +0x154
+    int unk158;
+    Physics::PhysicsActor *physicsActor; // +0x15C (the node's actor:
+                                         // Object::CreateNodePhysicsActors attaches a PhysicsActor)
+    char dirty;
+    Math::Sphere *boundSphere; // +0x164
+    int roomId;
+    Graphics::Batch *drawBatch;
+    ObjectNode *parent;
+    ObjectNodeBlueprint *blueprint;
+    char instantiated;
+    bool baked;
 };
 class ObjectNodeEmitterBlueprint;
 class ObjectNodeEmitter;

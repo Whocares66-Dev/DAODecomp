@@ -4,13 +4,18 @@
 
 void __cdecl XML_ParserFree(void *parser);
 
-namespace XMLParser2 {
-class ExpatParser {
-public:
-  void *parser;
-  ~ExpatParser();
+namespace XMLParser2
+{
+class ExpatParser
+{
+  public:
+    void *parser;
+    ~ExpatParser();
 };
 } // namespace XMLParser2
 
 // FUNCTION: 0x00851510
-XMLParser2::ExpatParser::~ExpatParser() { XML_ParserFree(parser); }
+XMLParser2::ExpatParser::~ExpatParser()
+{
+    XML_ParserFree(parser);
+}

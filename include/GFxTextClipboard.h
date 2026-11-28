@@ -4,31 +4,35 @@
 #include "GFxLoaderForward.h"
 #include "GFxString.h"
 
-class GFxTextClipboard : public GFxState {
-protected:
-  GFxWStringBuffer PlainText;
-  class GFxStyledText *pStyledText;
+class GFxTextClipboard : public GFxState
+{
+  protected:
+    GFxWStringBuffer PlainText;
+    class GFxStyledText *pStyledText;
 
-protected:
-  void SetPlainText(const wchar_t *ptext, UPInt len);
-  void SetStyledText(class GFxStyledText *);
-  void ReleaseStyledText();
+  protected:
+    void SetPlainText(const wchar_t *ptext, UPInt len);
+    void SetStyledText(class GFxStyledText *);
+    void ReleaseStyledText();
 
-public:
-  GFxTextClipboard();
-  virtual ~GFxTextClipboard();
+  public:
+    GFxTextClipboard();
+    virtual ~GFxTextClipboard();
 
-  void SetText(const GFxString &);
-  void SetText(const wchar_t *ptext, UPInt len = GFC_MAX_UPINT);
-  const GFxWStringBuffer &GetText() const;
+    void SetText(const GFxString &);
+    void SetText(const wchar_t *ptext, UPInt len = GFC_MAX_UPINT);
+    const GFxWStringBuffer &GetText() const;
 
-  void SetTextAndStyledText(const wchar_t *ptext, UPInt len,
-                            class GFxStyledText *);
-  class GFxStyledText *GetStyledText() const;
+    void SetTextAndStyledText(const wchar_t *ptext, UPInt len, class GFxStyledText *);
+    class GFxStyledText *GetStyledText() const;
 
-  bool ContainsRichText() const { return pStyledText != NULL; }
+    bool ContainsRichText() const
+    {
+        return pStyledText != NULL;
+    }
 
-  virtual void OnTextStore(const wchar_t *textArg, UPInt lenArg) {
-    GUNUSED2(textArg, lenArg);
-  }
+    virtual void OnTextStore(const wchar_t *textArg, UPInt lenArg)
+    {
+        GUNUSED2(textArg, lenArg);
+    }
 };

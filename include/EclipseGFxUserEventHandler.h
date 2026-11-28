@@ -8,11 +8,11 @@
 // the event). No members.
 #include "GFxUserEventHandler.h"
 
-class EclipseGFxUserEventHandler : public GFxUserEventHandler {
-public:
-  virtual ~EclipseGFxUserEventHandler() throw(); // slot 0, 0x00511370
-  virtual void HandleEvent(GFxMovieView *pmovie,
-                           const GFxEvent &event); // slot 1, 0x00738C90
+class EclipseGFxUserEventHandler : public GFxUserEventHandler
+{
+  public:
+    virtual ~EclipseGFxUserEventHandler() throw(); // slot 0, 0x00511370
+    virtual void HandleEvent(GFxMovieView *pmovie,
+                             const GFxEvent &event); // slot 1, 0x00738C90
 };
-typedef char EclipseGFxUserEventHandler_size
-    [sizeof(EclipseGFxUserEventHandler) == 0x14 ? 1 : -1];
+typedef char EclipseGFxUserEventHandler_size[sizeof(EclipseGFxUserEventHandler) == 0x14 ? 1 : -1];

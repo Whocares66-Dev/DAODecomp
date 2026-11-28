@@ -5,17 +5,16 @@
 #include <string>
 #include <stddef.h>
 
-class WStringPair {
-public:
-  WStringPair(); // 0x004F26B0
+class WStringPair
+{
+  public:
+    WStringPair(); // 0x004F26B0
 
-  int unk0;            // +0x0
-  std::wstring first;  // +0x4
-  std::wstring second; // +0x20
+    int unk0;            // +0x0
+    std::wstring first;  // +0x4
+    std::wstring second; // +0x20
 };
 typedef char WStringPair_off_unk0[offsetof(WStringPair, unk0) == 0x0 ? 1 : -1];
-typedef char
-    WStringPair_off_first[offsetof(WStringPair, first) == 0x4 ? 1 : -1];
-typedef char
-    WStringPair_off_second[offsetof(WStringPair, second) == 0x20 ? 1 : -1];
+typedef char WStringPair_off_first[offsetof(WStringPair, first) == 0x4 ? 1 : -1];
+typedef char WStringPair_off_second[offsetof(WStringPair, second) == 0x20 ? 1 : -1];
 typedef char WStringPair_size[sizeof(WStringPair) == 0x3C ? 1 : -1];

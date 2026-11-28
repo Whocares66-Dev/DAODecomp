@@ -5,8 +5,8 @@
 // GASExternalInterface).
 // FUNCTION: 0x009CB7A0 GASStageObject::GetObjectType
 #pragma inline_depth(0)
-GASObjectInterface::ObjectType
-EmitGASStageObjectGetObjectType(const GASStageObject *p) {
-  return p->GASStageObject::GetObjectType();
+GASObjectInterface::ObjectType EmitGASStageObjectGetObjectType(const GASStageObject *p)
+{
+    return p->GASStageObject::GetObjectType();
 }
 #pragma inline_depth()

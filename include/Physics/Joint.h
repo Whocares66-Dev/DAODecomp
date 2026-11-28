@@ -7,24 +7,26 @@
 #define NX_DISABLE_CLOTH
 #define NX_DISABLE_SOFTBODY
 #include <string.h>
-namespace nx_header_workaround {
+namespace nx_header_workaround
+{
 #include <NxMat34.h>
 }
 #include <NxPhysics.h>
 #include "ECBase/ECString.h"
-namespace Physics {
+namespace Physics
+{
 class JointOwner;
-class Joint : public IPhysicsJoint {
-public:
-  Joint(void *owner);
-  virtual ~Joint();
-  virtual void GetActors(void **out1, void **out2);
-  virtual const wchar_t *SetProperty(ECBase::ECString &name,
-                                     const ECBase::ECString &value);
-  Joint *ScalarDelete(unsigned char flags);
-  union {
-    JointOwner *field4;
-    NxJoint *nxJoint;
-  };
+class Joint : public IPhysicsJoint
+{
+  public:
+    Joint(void *owner);
+    virtual ~Joint();
+    virtual void GetActors(void **out1, void **out2);
+    virtual const wchar_t *SetProperty(ECBase::ECString &name, const ECBase::ECString &value);
+    Joint *ScalarDelete(unsigned char flags);
+    union {
+        JointOwner *field4;
+        NxJoint *nxJoint;
+    };
 };
 } // namespace Physics

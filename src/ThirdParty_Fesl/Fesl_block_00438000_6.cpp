@@ -2,262 +2,302 @@
 #include <string.h>
 
 struct Node;
-struct FeslAllocator {
-  void *FUN_0041CE80(unsigned, int);
+struct FeslAllocator
+{
+    void *FUN_0041CE80(unsigned, int);
 };
-namespace Fesl {
-class FeslDateTime {
-public:
-  void *FUN_00437920(const void *);
-  void FUN_00438740(Node *, Node *, Node *, int);
+namespace Fesl
+{
+class FeslDateTime
+{
+  public:
+    void *FUN_00437920(const void *);
+    void FUN_00438740(Node *, Node *, Node *, int);
 };
 } // namespace Fesl
-struct Node {
-  Node *next;
-  Node *prev;
-  Fesl::FeslDateTime value;
+struct Node
+{
+    Node *next;
+    Node *prev;
+    Fesl::FeslDateTime value;
 };
 // Copies a range of linked records before the given position.
 
-namespace Fesl {
-struct FeslDate {
-  void FeslDate_Constructor_or_Destructor();
-  FeslDate *next;
-  FeslDate *prev;
+namespace Fesl
+{
+struct FeslDate
+{
+    void FeslDate_Constructor_or_Destructor();
+    FeslDate *next;
+    FeslDate *prev;
 };
 } // namespace Fesl
-struct FeslContainer {
-  int pad[26];
-  Fesl::FeslDate date;
-  void Init();
+struct FeslContainer
+{
+    int pad[26];
+    Fesl::FeslDate date;
+    void Init();
 };
 
-struct ListNode {
-  ListNode *next;
-  ListNode *prev;
+struct ListNode
+{
+    ListNode *next;
+    ListNode *prev;
 };
 void __fastcall FUN_00438500(ListNode *);
-struct FeslFields {
-  int data[16];
-  void *FUN_00424460(unsigned char *, int);
+struct FeslFields
+{
+    int data[16];
+    void *FUN_00424460(unsigned char *, int);
 };
-struct FUN_004244C0_Class {
-  void Init();
+struct FUN_004244C0_Class
+{
+    void Init();
 };
 void FUN_00437B40();
 struct FUN_00439350_Class;
 typedef void (FUN_00439350_Class::*Method)(int, int);
-struct FUN_00439350_Class {
-  void FUN_00438C30(int, int);
+struct FUN_00439350_Class
+{
+    void FUN_00438C30(int, int);
 };
-struct MethodStorage {
-  int pad0[2];
-  int data[4];
-  MethodStorage(Method m) {
-    memset(data, 0, sizeof(data));
-    memcpy(data, &m, sizeof(m));
-  }
+struct MethodStorage
+{
+    int pad0[2];
+    int data[4];
+    MethodStorage(Method m)
+    {
+        memset(data, 0, sizeof(data));
+        memcpy(data, &m, sizeof(m));
+    }
 };
-struct Callback {
-  void (*fn)();
-  void *obj;
-  int data[4];
-  Callback(void *p, Method m) {
-    MethodStorage storage(m);
-    memcpy(data, storage.data, sizeof(data));
-    fn = FUN_00437B40;
-    obj = p;
-  }
+struct Callback
+{
+    void (*fn)();
+    void *obj;
+    int data[4];
+    Callback(void *p, Method m)
+    {
+        MethodStorage storage(m);
+        memcpy(data, storage.data, sizeof(data));
+        fn = FUN_00437B40;
+        obj = p;
+    }
 };
-struct Service2 {
-  virtual void f0();
-  virtual void f4();
-  virtual void f8(void *, Callback *, int, int);
+struct Service2
+{
+    virtual void f0();
+    virtual void f4();
+    virtual void f8(void *, Callback *, int, int);
 };
-struct Service {
-  virtual Service2 *Get();
-  virtual void f4();
-  virtual void f8();
-  virtual void fc();
-  virtual void f10();
-  virtual void f14();
-  virtual void f18();
-  virtual void f1c();
-  virtual void f20();
-  virtual void f24(FeslFields *, void *, void **, int, int, int);
+struct Service
+{
+    virtual Service2 *Get();
+    virtual void f4();
+    virtual void f8();
+    virtual void fc();
+    virtual void f10();
+    virtual void f14();
+    virtual void f18();
+    virtual void f1c();
+    virtual void f20();
+    virtual void f24(FeslFields *, void *, void **, int, int, int);
 };
-struct Manager {
-  virtual void f00();
-  virtual void f04();
-  virtual void f08();
-  virtual void f0c();
-  virtual void f10();
-  virtual void f14();
-  virtual void f18();
-  virtual void f1c();
-  virtual void f20();
-  virtual void f24();
-  virtual void f28();
-  virtual void f2c();
-  virtual void f30();
-  virtual void f34();
-  virtual void f38();
-  virtual void f3c();
-  virtual void f40();
-  virtual void f44();
-  virtual void f48();
-  virtual void f4c();
-  virtual void f50();
-  virtual void f54();
-  virtual void f58();
-  virtual void f5c();
-  virtual Service *Get();
+struct Manager
+{
+    virtual void f00();
+    virtual void f04();
+    virtual void f08();
+    virtual void f0c();
+    virtual void f10();
+    virtual void f14();
+    virtual void f18();
+    virtual void f1c();
+    virtual void f20();
+    virtual void f24();
+    virtual void f28();
+    virtual void f2c();
+    virtual void f30();
+    virtual void f34();
+    virtual void f38();
+    virtual void f3c();
+    virtual void f40();
+    virtual void f44();
+    virtual void f48();
+    virtual void f4c();
+    virtual void f50();
+    virtual void f54();
+    virtual void f58();
+    virtual void f5c();
+    virtual Service *Get();
 };
 extern Manager *DAT_00C1D9E4;
 // Resets a list, registers fields, and schedules a callback.
 
 extern char DAT_00AE5504[];
-namespace Physics {
-struct MemoryReadStream {
-  int unk0;
-  void vfunction8(const char *);
+namespace Physics
+{
+struct MemoryReadStream
+{
+    int unk0;
+    void vfunction8(const char *);
 };
 } // namespace Physics
-struct FixedPool {
-  int mpHead;
-  Physics::MemoryReadStream stream;
-  char *mpBufferBegin;
-  char *mpBufferEnd;
-  int nodeSize;
-  void FUN_00421070(char *, int, int, int, int);
+struct FixedPool
+{
+    int mpHead;
+    Physics::MemoryReadStream stream;
+    char *mpBufferBegin;
+    char *mpBufferEnd;
+    int nodeSize;
+    void FUN_00421070(char *, int, int, int, int);
 };
-struct Params {
-  FixedPool pool;
+struct Params
+{
+    FixedPool pool;
 };
-struct Obj {
-  char pad0[0x2c];
-  char buffer[0x4b0];
-  Obj(Params *);
-  Obj *FUN_00439420();
+struct Obj
+{
+    char pad0[0x2c];
+    char buffer[0x4b0];
+    Obj(Params *);
+    Obj *FUN_00439420();
 };
 // Initializes the object using a fixed pool backed by its internal buffer.
 
 bool FUN_00436E80();
-struct FeslInterface {
-  virtual void unused();
-  virtual int count();
-  virtual int find(const char *);
+struct FeslInterface
+{
+    virtual void unused();
+    virtual int count();
+    virtual int find(const char *);
 };
-struct FeslObject {
-  int pad[28];
-  FeslInterface interfaceObject;
-  void FUN_0043B6F0();
-  int FUN_0043B950(const char *);
+struct FeslObject
+{
+    int pad[28];
+    FeslInterface interfaceObject;
+    void FUN_0043B6F0();
+    int FUN_0043B950(const char *);
 };
 // Checks the string and queries the embedded interface, initializing it if
 // necessary.
 
-namespace Fesl {
+namespace Fesl
+{
 
-class FeslUnknown_00422490 {
-public:
-  virtual ~FeslUnknown_00422490() {}
-  virtual int vf04() = 0;
-  virtual void *vf08(int) = 0;
-  virtual void vf0C(void *) = 0;
+class FeslUnknown_00422490
+{
+  public:
+    virtual ~FeslUnknown_00422490()
+    {
+    }
+    virtual int vf04() = 0;
+    virtual void *vf08(int) = 0;
+    virtual void vf0C(void *) = 0;
 };
 
-class FeslUnknown_004384C0 {
-public:
-  ~FeslUnknown_004384C0();
+class FeslUnknown_004384C0
+{
+  public:
+    ~FeslUnknown_004384C0();
 };
 
-class FeslUnknown_00438F80 : public FeslUnknown_00422490 {
-public:
-  FeslUnknown_00438F80();
-  virtual ~FeslUnknown_00438F80() {}
-  virtual int vf04();
-  virtual void *vf08(int);
-  virtual void vf0C(void *);
+class FeslUnknown_00438F80 : public FeslUnknown_00422490
+{
+  public:
+    FeslUnknown_00438F80();
+    virtual ~FeslUnknown_00438F80()
+    {
+    }
+    virtual int vf04();
+    virtual void *vf08(int);
+    virtual void vf0C(void *);
 
-  FeslUnknown_004384C0 unk4;
+    FeslUnknown_004384C0 unk4;
 };
 } // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00438740_FUN_00438740.cpp
 // FUNCTION: 0x00438740
-void Fesl::FeslDateTime::FUN_00438740(Node *pos, Node *first, Node *last,
-                                      int unused) {
-  for (; first != last; first = first->next) {
-    Node *node =
-        (Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x78, 0);
-    if (&node->value)
-      node->value.FUN_00437920(&first->value);
-    node->next = pos;
-    node->prev = pos->prev;
-    pos->prev->next = node;
-    pos->prev = node;
-  }
+void Fesl::FeslDateTime::FUN_00438740(Node *pos, Node *first, Node *last, int unused)
+{
+    for (; first != last; first = first->next)
+    {
+        Node *node = (Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x78, 0);
+        if (&node->value)
+            node->value.FUN_00437920(&first->value);
+        node->next = pos;
+        node->prev = pos->prev;
+        pos->prev->next = node;
+        pos->prev = node;
+    }
 }
 
 // From src/ThirdParty_Fesl/0x00438F80_FUN_00438F80.cpp
 // Scalar deleting destructor of FeslUnknown_00438F80 (vftable 0x00AE5664, base
 // 0x00AE1A0C).
 // FUNCTION: 0x00438F80 Fesl::FeslUnknown_00438F80::`scalar deleting destructor'
-namespace Fesl {
-FeslUnknown_00438F80::FeslUnknown_00438F80() {}
+namespace Fesl
+{
+FeslUnknown_00438F80::FeslUnknown_00438F80()
+{
+}
 
 } // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00439030_FUN_00439030.cpp
 // FUNCTION: 0x00439030
-void FeslContainer::Init() {
-  Fesl::FeslDate *p = &date;
-  p->FeslDate_Constructor_or_Destructor();
-  p->next = p;
-  p->prev = p;
+void FeslContainer::Init()
+{
+    Fesl::FeslDate *p = &date;
+    p->FeslDate_Constructor_or_Destructor();
+    p->next = p;
+    p->prev = p;
 }
 
 // From src/ThirdParty_Fesl/0x00439350_FUN_00439350.cpp
 // FUNCTION: 0x00439350
-void __fastcall FUN_00439350(char *self, void *, int arg) {
-  ListNode *list = (ListNode *)(self + 0x80);
-  FUN_00438500(list);
-  list->next = list;
-  list->prev = list;
-  int buffer[64];
-  FeslFields fields;
-  fields.FUN_00424460((unsigned char *)buffer, 256);
-  void *p = self + 4;
-  DAT_00C1D9E4->Get()->f24(&fields, self + 0x68, &p, 1, arg, 0);
-  Service2 *service = DAT_00C1D9E4->Get()->Get();
-  service->f8(&fields, &Callback(self, &FUN_00439350_Class::FUN_00438C30), 0,
-              10000);
-  ((FUN_004244C0_Class *)&fields)->Init();
+void __fastcall FUN_00439350(char *self, void *, int arg)
+{
+    ListNode *list = (ListNode *)(self + 0x80);
+    FUN_00438500(list);
+    list->next = list;
+    list->prev = list;
+    int buffer[64];
+    FeslFields fields;
+    fields.FUN_00424460((unsigned char *)buffer, 256);
+    void *p = self + 4;
+    DAT_00C1D9E4->Get()->f24(&fields, self + 0x68, &p, 1, arg, 0);
+    Service2 *service = DAT_00C1D9E4->Get()->Get();
+    service->f8(&fields, &Callback(self, &FUN_00439350_Class::FUN_00438C30), 0, 10000);
+    ((FUN_004244C0_Class *)&fields)->Init();
 }
 
 // From src/ThirdParty_Fesl/0x00439420_FUN_00439420.cpp
 // FUNCTION: 0x00439420
-Obj *Obj::FUN_00439420() {
-  char *base = buffer;
-  Params p;
-  p.pool.mpHead = 0;
-  p.pool.stream.vfunction8(DAT_00AE5504);
-  p.pool.FUN_00421070(base, 0x4b0, 0x18, 4, 0);
-  p.pool.mpBufferBegin = base;
-  p.pool.mpBufferEnd = base + 0x4b0;
-  p.pool.nodeSize = 0x18;
-  this->Obj::Obj(&p);
-  return this;
+Obj *Obj::FUN_00439420()
+{
+    char *base = buffer;
+    Params p;
+    p.pool.mpHead = 0;
+    p.pool.stream.vfunction8(DAT_00AE5504);
+    p.pool.FUN_00421070(base, 0x4b0, 0x18, 4, 0);
+    p.pool.mpBufferBegin = base;
+    p.pool.mpBufferEnd = base + 0x4b0;
+    p.pool.nodeSize = 0x18;
+    this->Obj::Obj(&p);
+    return this;
 }
 
 // From src/ThirdParty_Fesl/0x0043B950_FUN_0043B950.cpp
 // FUNCTION: 0x0043B950
-int FeslObject::FUN_0043B950(const char *s) {
-  if (s && *s && FUN_00436E80()) {
-    if (interfaceObject.count() <= 0)
-      FUN_0043B6F0();
-    return interfaceObject.find(s);
-  }
-  return 0;
+int FeslObject::FUN_0043B950(const char *s)
+{
+    if (s && *s && FUN_00436E80())
+    {
+        if (interfaceObject.count() <= 0)
+            FUN_0043B6F0();
+        return interfaceObject.find(s);
+    }
+    return 0;
 }

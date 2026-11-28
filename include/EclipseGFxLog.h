@@ -9,10 +9,11 @@
 // own.
 #include "GFxLog.h"
 
-class EclipseGFxLog : public GFxLog {
-public:
-  virtual ~EclipseGFxLog() throw(); // slot 0, 0x00510FE0
-  virtual void LogMessageVarg(LogMessageType messageType, const char *pfmt,
-                              va_list argList); // slot 1, 0x0048D0A0
+class EclipseGFxLog : public GFxLog
+{
+  public:
+    virtual ~EclipseGFxLog() throw(); // slot 0, 0x00510FE0
+    virtual void LogMessageVarg(LogMessageType messageType, const char *pfmt,
+                                va_list argList); // slot 1, 0x0048D0A0
 };
 typedef char EclipseGFxLog_size[sizeof(EclipseGFxLog) == 0x18 ? 1 : -1];

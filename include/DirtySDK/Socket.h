@@ -7,15 +7,16 @@
 
 struct sockaddr;
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 struct SocketState;
 struct SocketRec;
 struct SocketLookupRec;
 
-void __cdecl SocketIdle(SocketState *state); // 0x00448660
-void __cdecl SocketRecvThread(); // 0x00448850; thread routine started by
-                                 // SocketCreate; plain ret
+void __cdecl SocketIdle(SocketState *state);                       // 0x00448660
+void __cdecl SocketRecvThread();                                   // 0x00448850; thread routine started by
+                                                                   // SocketCreate; plain ret
 unsigned int __cdecl SocketCreate(int priority);                   // 0x00448A10
 SocketRec *__cdecl SocketOpen(int family, int type, int protocol); // 0x00448B40
 void __cdecl SocketClose(SocketRec *sock);                         // 0x00448C20
@@ -25,21 +26,18 @@ int __cdecl SocketConnect(SocketRec *sock, const sockaddr *name,
                           int nameLength); // 0x00448D80
 SocketRec *__cdecl SocketAccept(SocketRec *sock, sockaddr *name,
                                 int *nameLength); // 0x00448E30
-int __cdecl SocketSendto(SocketRec *sock, const char *buffer, int length,
-                         int flags, const sockaddr *to,
+int __cdecl SocketSendto(SocketRec *sock, const char *buffer, int length, int flags, const sockaddr *to,
                          int toLength); // 0x00448E90
-int __cdecl SocketRecvfrom(SocketRec *sock, char *buffer, int length, int flags,
-                           sockaddr *from, int *fromLength); // 0x00448F60
+int __cdecl SocketRecvfrom(SocketRec *sock, char *buffer, int length, int flags, sockaddr *from,
+                           int *fromLength); // 0x00448F60
 int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer,
-                       int length); // 0x004490E0
-int __cdecl SocketControl(SocketRec *sock, int selector, int value,
-                          void *buffer, void *extra);    // 0x004493B0
-void __cdecl SocketLookupFree(SocketLookupRec *lookup);  // 0x00449BE0
-int __cdecl SocketLookupThread(SocketLookupRec *lookup); // 0x00449C20
-SocketLookupRec *__cdecl
-SocketLookup(const char *name,
-             int timeout); // 0x00449CA0; also reached through the thunk
-                           // 0x00447F50 (jmp 0x00449CA0)
+                       int length);                                                             // 0x004490E0
+int __cdecl SocketControl(SocketRec *sock, int selector, int value, void *buffer, void *extra); // 0x004493B0
+void __cdecl SocketLookupFree(SocketLookupRec *lookup);                                         // 0x00449BE0
+int __cdecl SocketLookupThread(SocketLookupRec *lookup);                                        // 0x00449C20
+SocketLookupRec *__cdecl SocketLookup(const char *name,
+                                      int timeout); // 0x00449CA0; also reached through the thunk
+                                                    // 0x00447F50 (jmp 0x00449CA0)
 int __cdecl SocketGetLocalAddress(sockaddr *out, int outLength, sockaddr *dest,
                                   int destLength); // 0x00449DD0
 int __cdecl SocketDestroy(int flags);              // 0x00449FB0

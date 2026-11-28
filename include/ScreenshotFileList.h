@@ -11,19 +11,19 @@
 // size assert (the default ends at +0x3D).
 #include "ECBase/ECString.h"
 
-class ScreenshotFileList {
-public:
-  ScreenshotFileList(); // 0x00624CD0, plain ret
+class ScreenshotFileList
+{
+  public:
+    ScreenshotFileList(); // 0x00624CD0, plain ret
 
-  char pad0[4];       // +0x00
-  void *head;         // +0x04: the list's head node (0x004C5530)
-  unsigned int count; // +0x08: 0
-  char padC[4];       // +0x0C
-  ECBase::ECString
-      defaultText;  // +0x10: the default element's string (0x1C bytes)
-  char pad2C[4];    // +0x2C: element +0x1C, not written by the constructors
-  int defaultUnk20; // +0x30: default element +0x20, 0
-  int defaultUnk24; // +0x34: default element +0x24, 0
-  int defaultUnk28; // +0x38: default element +0x28, 0
-  unsigned char defaultUnk2C; // +0x3C: default element +0x2C, 0
+    char pad0[4];                 // +0x00
+    void *head;                   // +0x04: the list's head node (0x004C5530)
+    unsigned int count;           // +0x08: 0
+    char padC[4];                 // +0x0C
+    ECBase::ECString defaultText; // +0x10: the default element's string (0x1C bytes)
+    char pad2C[4];                // +0x2C: element +0x1C, not written by the constructors
+    int defaultUnk20;             // +0x30: default element +0x20, 0
+    int defaultUnk24;             // +0x34: default element +0x24, 0
+    int defaultUnk28;             // +0x38: default element +0x28, 0
+    unsigned char defaultUnk2C;   // +0x3C: default element +0x2C, 0
 };

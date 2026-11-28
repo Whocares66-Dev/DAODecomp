@@ -15,14 +15,16 @@
 #include "ECBase/ECString.h"
 #include "WStringMap.h"
 
-namespace EclipsePrivate {
-struct CategoryData {
-  ECBase::ECString name;                // +0x00
-  float volume;                         // +0x1C
-  float duckVolume;                     // +0x20
-  float pitch;                          // +0x24
-  float duckPitch;                      // +0x28
-  WStringMap<CategoryData *> *children; // +0x2C
+namespace EclipsePrivate
+{
+struct CategoryData
+{
+    ECBase::ECString name;                // +0x00
+    float volume;                         // +0x1C
+    float duckVolume;                     // +0x20
+    float pitch;                          // +0x24
+    float duckPitch;                      // +0x28
+    WStringMap<CategoryData *> *children; // +0x2C
 };
 typedef char CategoryData_size_check[sizeof(CategoryData) == 0x30 ? 1 : -1];
 } // namespace EclipsePrivate

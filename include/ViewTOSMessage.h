@@ -1,18 +1,26 @@
 #pragma once
 #include "Messages/Message.h"
 
-class ViewTOSMessage : public Messages::Message {
-public:
-  ViewTOSMessage() : Messages::Message() {}
-  ViewTOSMessage(const ViewTOSMessage &other) : Messages::Message(other) {}
-  static void *__cdecl Create();
-  virtual void Read(void *stream) {}
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
+class ViewTOSMessage : public Messages::Message
+{
+  public:
+    ViewTOSMessage() : Messages::Message()
+    {
+    }
+    ViewTOSMessage(const ViewTOSMessage &other) : Messages::Message(other)
+    {
+    }
+    static void *__cdecl Create();
+    virtual void Read(void *stream)
+    {
+    }
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

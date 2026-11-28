@@ -9,12 +9,13 @@
 // 0x00865210, slot 1 __purecall (0x008E17D6); the derived vftable 0x00B2DAD8
 // fills slot 1 with Stub::ReturnTrue 0x004137C0 (`mov al,1; ret`: a bool, no
 // arguments).
-namespace Graphics {
-class GraphicsCapabilitiesDriverManager {
-public:
-  virtual ~GraphicsCapabilitiesDriverManager(); // slot 0, 0x00865210
-  virtual bool vf04() = 0; // slot 1 (the library leaves it unnamed)
+namespace Graphics
+{
+class GraphicsCapabilitiesDriverManager
+{
+  public:
+    virtual ~GraphicsCapabilitiesDriverManager(); // slot 0, 0x00865210
+    virtual bool vf04() = 0;                      // slot 1 (the library leaves it unnamed)
 };
-typedef char GraphicsCapabilitiesDriverManager_size
-    [sizeof(GraphicsCapabilitiesDriverManager) == 4 ? 1 : -1];
+typedef char GraphicsCapabilitiesDriverManager_size[sizeof(GraphicsCapabilitiesDriverManager) == 4 ? 1 : -1];
 } // namespace Graphics

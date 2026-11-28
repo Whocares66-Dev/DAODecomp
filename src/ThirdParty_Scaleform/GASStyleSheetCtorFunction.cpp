@@ -4,5 +4,6 @@
 void FUN_009AE1D0(const GASFnCall &fn);
 
 // FUNCTION: 0x009AE540
-GASStyleSheetCtorFunction::GASStyleSheetCtorFunction(GASStringContext *)
-    : GASCFunctionObject(FUN_009AE1D0) {}
+GASStyleSheetCtorFunction::GASStyleSheetCtorFunction(GASStringContext *) : GASCFunctionObject(FUN_009AE1D0)
+{
+}

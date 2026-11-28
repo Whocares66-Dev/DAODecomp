@@ -4,10 +4,11 @@
 // slots own, 0 overrides.
 #include <stddef.h>
 
-class Items {
-public:
-  int entries; // +0x0
-  int count;   // +0x4
+class Items
+{
+  public:
+    int entries; // +0x0
+    int count;   // +0x4
 };
 typedef char Items_off_entries[offsetof(Items, entries) == 0x0 ? 1 : -1];
 typedef char Items_off_count[offsetof(Items, count) == 0x4 ? 1 : -1];

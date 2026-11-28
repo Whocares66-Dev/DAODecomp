@@ -7,152 +7,158 @@
 #include "Gff4/TypeWord.h"
 #include "EffectsHolder.h"
 
-class CreatureEffects : public SEffectsHolder {
-public:
-  virtual unsigned int Get();
-  virtual unsigned char GetObjectType();
-  virtual void RunEventScript(int);
-  virtual void *GetObjectTimer();
+class CreatureEffects : public SEffectsHolder
+{
+  public:
+    virtual unsigned int Get();
+    virtual unsigned char GetObjectType();
+    virtual void RunEventScript(int);
+    virtual void *GetObjectTimer();
 };
 
-namespace EffectFlags {
-class CDataArrays : public ::CDataArrays {
-public:
-  void SetFlag(int, int);
+namespace EffectFlags
+{
+class CDataArrays : public ::CDataArrays
+{
+  public:
+    void SetFlag(int, int);
 };
 } // namespace EffectFlags
 
-class CCCreature {
-public:
-  virtual void vf0();
-  virtual void vf1();
-  virtual void vf2();
-  virtual void vf3();
-  virtual void vf4();
-  virtual void vf5();
-  virtual void vf6();
-  virtual void vf7();
-  virtual void vf8();
-  virtual void vf9();
-  virtual void vf10();
-  virtual void vf11();
-  virtual void vf12();
-  virtual void vf13();
-  virtual void vf14();
-  virtual void vf15();
-  virtual void vf16();
-  virtual void vf17();
-  virtual void vf18();
-  virtual void vf19();
-  virtual void vf20();
-  virtual void vf21();
-  virtual void vf22();
-  virtual void vf23();
-  virtual void vf24();
-  virtual void vf25();
-  virtual void vf26();
-  virtual void vf27();
-  virtual void vf28();
-  virtual void vf29();
-  virtual void vf30();
-  virtual void vf31();
-  virtual void vf32();
-  virtual void vf33();
-  virtual void vf34();
-  virtual void vf35();
-  virtual void vf36();
-  virtual void vf37();
-  virtual void vf38();
-  virtual void vf39();
-  virtual void vf40();
-  virtual void vf41();
-  virtual void vf42();
-  virtual void vf43();
-  virtual void vf44();
-  virtual void vf45();
-  virtual void vf46();
-  virtual void vf47();
-  virtual void vf48();
-  virtual void vf49();
-  virtual void vf50();
-  virtual void vf51();
-  virtual void vf52();
-  virtual void vf53();
-  virtual void vf54();
-  virtual void vf55();
-  virtual void vf56();
-  virtual void vf57();
-  virtual void vf58();
-  virtual void vf59();
-  virtual void vf60();
-  virtual void vf61();
-  virtual void vf62();
-  virtual void vf63();
-  virtual void vf64();
-  virtual void vf65();
-  virtual void vf66();
-  virtual void vf67();
-  virtual void vf68();
-  virtual void vf69();
-  virtual void vf70();
-  virtual void vf71();
-  virtual void vf72();
-  virtual void SetCurrentHealth(int value, int flag); // slot 73 (+0x124)
+class CCCreature
+{
+  public:
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual void vf29();
+    virtual void vf30();
+    virtual void vf31();
+    virtual void vf32();
+    virtual void vf33();
+    virtual void vf34();
+    virtual void vf35();
+    virtual void vf36();
+    virtual void vf37();
+    virtual void vf38();
+    virtual void vf39();
+    virtual void vf40();
+    virtual void vf41();
+    virtual void vf42();
+    virtual void vf43();
+    virtual void vf44();
+    virtual void vf45();
+    virtual void vf46();
+    virtual void vf47();
+    virtual void vf48();
+    virtual void vf49();
+    virtual void vf50();
+    virtual void vf51();
+    virtual void vf52();
+    virtual void vf53();
+    virtual void vf54();
+    virtual void vf55();
+    virtual void vf56();
+    virtual void vf57();
+    virtual void vf58();
+    virtual void vf59();
+    virtual void vf60();
+    virtual void vf61();
+    virtual void vf62();
+    virtual void vf63();
+    virtual void vf64();
+    virtual void vf65();
+    virtual void vf66();
+    virtual void vf67();
+    virtual void vf68();
+    virtual void vf69();
+    virtual void vf70();
+    virtual void vf71();
+    virtual void vf72();
+    virtual void SetCurrentHealth(int value, int flag); // slot 73 (+0x124)
 
-  char pad0[0x70 - 4];
-  CreatureEffects effects; // 0x70
-  char pad1[0x2c5 - 0x78];
-  unsigned char active; // 0x2C5
-  char pad2[0x2e0 - 0x2c6];
-  ScriptVariableTable scriptVariables; // 0x2E0
-  char pad3[0x421 - 0x3b4];
-  unsigned char deactivationPending; // 0x421
+    char pad0[0x70 - 4];
+    CreatureEffects effects; // 0x70
+    char pad1[0x2c5 - 0x78];
+    unsigned char active; // 0x2C5
+    char pad2[0x2e0 - 0x2c6];
+    ScriptVariableTable scriptVariables; // 0x2E0
+    char pad3[0x421 - 0x3b4];
+    unsigned char deactivationPending; // 0x421
 
-  bool ApplySpawnDead();
+    bool ApplySpawnDead();
 };
 
 // FUNCTION: 0x006BF710
-bool CCCreature::ApplySpawnDead() {
-  CGameEffect *eff = 0;
-  int result = 0;
-  ScriptVariableTable *vars = &scriptVariables;
-  unsigned char savedActive = active;
-  unsigned char savedDeact = deactivationPending;
-  active = 1;
-  deactivationPending = 0;
-  if (vars != 0) {
+bool CCCreature::ApplySpawnDead()
+{
+    CGameEffect *eff = 0;
+    int result = 0;
+    ScriptVariableTable *vars = &scriptVariables;
+    unsigned char savedActive = active;
+    unsigned char savedDeact = deactivationPending;
+    active = 1;
+    deactivationPending = 0;
+    if (vars != 0)
     {
-      int key[2] = {0, 4};
-      result = vars->ForScript_GetLocalInt((const ScriptVariableKey *)key);
+        {
+            int key[2] = {0, 4};
+            result = vars->ForScript_GetLocalInt((const ScriptVariableKey *)key);
+        }
+        switch (result)
+        {
+        case -1: {
+            effects.immediate = 1;
+            effects.RemoveDeathEffects();
+            EffectMatcherVector filter((EffectMatcher::Fn)&EffectMatcher::TypeIs, 0x415, false);
+            effects.RemoveMatchingEffects(&filter, true);
+            effects.immediate = 0;
+        }
+        break;
+        case 1:
+            SetCurrentHealth(0, 1);
+            break;
+        case 2:
+            if (!reinterpret_cast<EffectsHolder *>(&effects)->HasSimulateDeath(true))
+            {
+                eff = new CGameEffect(0x415);
+                unsigned int id = effects.Get();
+                eff->SetCreator(id);
+                eff->durationType = 3;
+                static_cast<EffectFlags::CDataArrays *>(&eff->engineParams)->SetFlag(4, 1);
+                effects.AddEffect(eff);
+                effects.SEffectsHolder_OnDeath();
+            }
+            break;
+        }
     }
-    switch (result) {
-    case -1: {
-      effects.immediate = 1;
-      effects.RemoveDeathEffects();
-      EffectMatcherVector filter((EffectMatcher::Fn)&EffectMatcher::TypeIs,
-                                 0x415, false);
-      effects.RemoveMatchingEffects(&filter, true);
-      effects.immediate = 0;
-    } break;
-    case 1:
-      SetCurrentHealth(0, 1);
-      break;
-    case 2:
-      if (!reinterpret_cast<EffectsHolder *>(&effects)->HasSimulateDeath(
-              true)) {
-        eff = new CGameEffect(0x415);
-        unsigned int id = effects.Get();
-        eff->SetCreator(id);
-        eff->durationType = 3;
-        static_cast<EffectFlags::CDataArrays *>(&eff->engineParams)
-            ->SetFlag(4, 1);
-        effects.AddEffect(eff);
-        effects.SEffectsHolder_OnDeath();
-      }
-      break;
-    }
-  }
-  active = savedActive;
-  deactivationPending = savedDeact;
-  return result != 0;
+    active = savedActive;
+    deactivationPending = savedDeact;
+    return result != 0;
 }

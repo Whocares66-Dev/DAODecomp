@@ -12,186 +12,199 @@
 extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
 
-static __forceinline void SetString(Gff4::BlockRef &block, unsigned int id,
-                                    const ECBase::ECString &value) {
-  block.SetStringById(id, const_cast<ECBase::ECString *>(&value));
+static __forceinline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBase::ECString &value)
+{
+    block.SetStringById(id, const_cast<ECBase::ECString *>(&value));
 }
 
 // FUNCTION: 0x007C3950
-void CCWayPoint::SetMapNoteText(ECBase::ECString arg) {
-  mapNote.GetValueAddress()->SetText(arg);
-  mapNote.NotifyObservers();
+void CCWayPoint::SetMapNoteText(ECBase::ECString arg)
+{
+    mapNote.GetValueAddress()->SetText(arg);
+    mapNote.NotifyObservers();
 }
 
 // FUNCTION: 0x007C39C0
-void CCWayPoint::SetMapNoteLocString(LocString arg) { mapNote.Set(arg); }
+void CCWayPoint::SetMapNoteLocString(LocString arg)
+{
+    mapNote.Set(arg);
+}
 
 // FUNCTION: 0x007C3A30
-CCWayPoint::CCWayPoint(unsigned int objectId)
-    : CCObject(0xd, objectId), mapNote(LocString()), icon(ECBase::ECString()) {
-  visible = 0;
-  hasMapNote = 0;
-  mapNoteEnabled = 0;
-  mapNoteType = 0;
-  AddNamedMember(L"MapNote", &mapNote);
-  AddNamedMember(L"Icon", &icon);
+CCWayPoint::CCWayPoint(unsigned int objectId) : CCObject(0xd, objectId), mapNote(LocString()), icon(ECBase::ECString())
+{
+    visible = 0;
+    hasMapNote = 0;
+    mapNoteEnabled = 0;
+    mapNoteType = 0;
+    AddNamedMember(L"MapNote", &mapNote);
+    AddNamedMember(L"Icon", &icon);
 }
 
 // FUNCTION: 0x007C3C30
-void CCWayPoint::SaveToStruct(void *saveStruct) {
-  Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
-  CCObject::SaveToStruct(saveStruct);
-  *reinterpret_cast<unsigned char *>(&saveStruct) =
-      static_cast<unsigned char>(hasMapNote);
-  block->SetUInt8(0x4146, &saveStruct);
-  *reinterpret_cast<unsigned char *>(&saveStruct) =
-      static_cast<unsigned char>(mapNoteEnabled);
-  block->SetUInt8(0x4147, &saveStruct);
-  saveStruct = reinterpret_cast<void *>(mapNoteType);
-  block->SetUInt32(0x4149, &saveStruct);
-  if (block->HasField(0x414a)) {
-    block->SetTlkString(0x414a, mapNote.GetValueAddress());
-    SetString(*block, 0x4148, L"");
-    return;
-  }
-  LocString *note = mapNote.GetValueAddress();
-  block->SetStringById(0x4148, note->GetText());
+void CCWayPoint::SaveToStruct(void *saveStruct)
+{
+    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    CCObject::SaveToStruct(saveStruct);
+    *reinterpret_cast<unsigned char *>(&saveStruct) = static_cast<unsigned char>(hasMapNote);
+    block->SetUInt8(0x4146, &saveStruct);
+    *reinterpret_cast<unsigned char *>(&saveStruct) = static_cast<unsigned char>(mapNoteEnabled);
+    block->SetUInt8(0x4147, &saveStruct);
+    saveStruct = reinterpret_cast<void *>(mapNoteType);
+    block->SetUInt32(0x4149, &saveStruct);
+    if (block->HasField(0x414a))
+    {
+        block->SetTlkString(0x414a, mapNote.GetValueAddress());
+        SetString(*block, 0x4148, L"");
+        return;
+    }
+    LocString *note = mapNote.GetValueAddress();
+    block->SetStringById(0x4148, note->GetText());
 }
 
-typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *> >
-    MapNotesAttribute;
+typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *> > MapNotesAttribute;
 
 // FUNCTION: 0x007C4370
-void CCWayPoint::UpdateMapNoteList() {
-  if (hasMapNote != 0 && mapNoteEnabled != 0) {
-    unsigned int area = areaId;
-    if (area != (unsigned int)-1 &&
-        area == g_clientExoApp->GetControlledCreatureAreaId()) {
-      {
-        CCWayPoint *local = this;
-        ECBase::ECDynArray<CCWayPoint *> *v =
-            static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())
-                ->GetValueAddress();
-        if (reinterpret_cast<Core::Vector *>(v)->VectorIndexOf<unsigned int>(
-                (unsigned int *)&local) == -1)
-          v->push_back(local);
-      }
-      static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())
-          ->NotifyObservers();
-      return;
+void CCWayPoint::UpdateMapNoteList()
+{
+    if (hasMapNote != 0 && mapNoteEnabled != 0)
+    {
+        unsigned int area = areaId;
+        if (area != (unsigned int)-1 && area == g_clientExoApp->GetControlledCreatureAreaId())
+        {
+            {
+                CCWayPoint *local = this;
+                ECBase::ECDynArray<CCWayPoint *> *v =
+                    static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress();
+                if (reinterpret_cast<Core::Vector *>(v)->VectorIndexOf<unsigned int>((unsigned int *)&local) == -1)
+                    v->push_back(local);
+            }
+            static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
+            return;
+        }
     }
-  }
-  {
-    CCWayPoint *local = this;
-    reinterpret_cast<Core::Vector *>(
-        static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())
-            ->GetValueAddress())
-        ->VectorRemoveValue<void *>((void *)&local);
-  }
-  static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())
-      ->NotifyObservers();
+    {
+        CCWayPoint *local = this;
+        reinterpret_cast<Core::Vector *>(
+            static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress())
+            ->VectorRemoveValue<void *>((void *)&local);
+    }
+    static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
 }
 
 // FUNCTION: 0x007C4420
-CCWayPoint::~CCWayPoint() {
-  if (Area() != 0) {
-    RemoveFromArea();
-  }
-  CCModule *module = g_clientExoApp->GetModule();
-  if (module != 0) {
-    module->RemoveNamedSlot(&tagText, CGameObject_data.Get());
-  }
-  {
-    CCWayPoint *local = this;
-    reinterpret_cast<Core::Vector *>(
-        static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())
-            ->GetValueAddress())
-        ->VectorRemoveValue<void *>((void *)&local);
-  }
-  static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())
-      ->NotifyObservers();
+CCWayPoint::~CCWayPoint()
+{
+    if (Area() != 0)
+    {
+        RemoveFromArea();
+    }
+    CCModule *module = g_clientExoApp->GetModule();
+    if (module != 0)
+    {
+        module->RemoveNamedSlot(&tagText, CGameObject_data.Get());
+    }
+    {
+        CCWayPoint *local = this;
+        reinterpret_cast<Core::Vector *>(
+            static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress())
+            ->VectorRemoveValue<void *>((void *)&local);
+    }
+    static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
 }
 
 // FUNCTION: 0x007C4520
-int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId,
-                     Gff4::BlockRef *saveStruct) {
-  if (gff3) {
-    int ok;
-    int hasNote;
-    CCObject::ReadFields(gff3, structId, 2);
-    hasNote = gff3->ReadFieldBYTE(structId, "HasMapNote", &ok, 0);
-    if (ok != 0 && hasNote != 0) {
-      int enabled = gff3->ReadFieldBYTE(structId, "MapNoteEnabled", &ok, 0);
-      int noteType = gff3->ReadFieldINT(structId, "MapNoteType", &ok, 0);
-      LocString ls;
-      ls = gff3->ReadFieldCExoLocString(structId, "MapNote", &ok, ls);
-      if (ok != 0) {
-        hasMapNote = hasNote;
-        mapNoteEnabled = enabled;
-        mapNoteType = noteType;
-        SetMapNoteLocString(ls);
-        int mt = mapNoteType;
-        if (mt != 0) {
-          void *address = icon.GetValueAddress();
-          g_rules->GetString(0x6a, mt, 0xbcddb871, address);
-          icon.NotifyObservers();
+int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *saveStruct)
+{
+    if (gff3)
+    {
+        int ok;
+        int hasNote;
+        CCObject::ReadFields(gff3, structId, 2);
+        hasNote = gff3->ReadFieldBYTE(structId, "HasMapNote", &ok, 0);
+        if (ok != 0 && hasNote != 0)
+        {
+            int enabled = gff3->ReadFieldBYTE(structId, "MapNoteEnabled", &ok, 0);
+            int noteType = gff3->ReadFieldINT(structId, "MapNoteType", &ok, 0);
+            LocString ls;
+            ls = gff3->ReadFieldCExoLocString(structId, "MapNote", &ok, ls);
+            if (ok != 0)
+            {
+                hasMapNote = hasNote;
+                mapNoteEnabled = enabled;
+                mapNoteType = noteType;
+                SetMapNoteLocString(ls);
+                int mt = mapNoteType;
+                if (mt != 0)
+                {
+                    void *address = icon.GetValueAddress();
+                    g_rules->GetString(0x6a, mt, 0xbcddb871, address);
+                    icon.NotifyObservers();
+                }
+            }
         }
-      }
     }
-  } else {
-    unsigned char defaultByte;
-    Gff4::BlockRef *r = saveStruct;
-    if (saveStruct->block != 0) {
-      CCObject::LoadFromStruct(saveStruct);
-      hasMapNote = (defaultByte = 0, r->GetUInt8(0x4146, &defaultByte));
-      if (hasMapNote != 0) {
-        mapNoteEnabled = (defaultByte = 0, r->GetUInt8(0x4147, &defaultByte));
-        unsigned int t =
-            r->GetRawDword(0x4149, static_cast<const unsigned int &>(0));
-        mapNoteType = t;
-        if (t != 0) {
-          void *address = icon.GetValueAddress();
-          g_rules->GetString(0x6a, t, 0xbcddb871, address);
-          icon.NotifyObservers();
+    else
+    {
+        unsigned char defaultByte;
+        Gff4::BlockRef *r = saveStruct;
+        if (saveStruct->block != 0)
+        {
+            CCObject::LoadFromStruct(saveStruct);
+            hasMapNote = (defaultByte = 0, r->GetUInt8(0x4146, &defaultByte));
+            if (hasMapNote != 0)
+            {
+                mapNoteEnabled = (defaultByte = 0, r->GetUInt8(0x4147, &defaultByte));
+                unsigned int t = r->GetRawDword(0x4149, static_cast<const unsigned int &>(0));
+                mapNoteType = t;
+                if (t != 0)
+                {
+                    void *address = icon.GetValueAddress();
+                    g_rules->GetString(0x6a, t, 0xbcddb871, address);
+                    icon.NotifyObservers();
+                }
+                if (r->HasField(0x414a) && !r->IsFieldUnset(0x414a))
+                {
+                    LocString ls;
+                    ls = r->GetTlkString(0x414a, ls);
+                    SetMapNoteLocString(ls);
+                }
+                else
+                {
+                    ECBase::ECString s = r->GetStringById(0x4148, g_emptyString);
+                    SetMapNoteText(s);
+                }
+            }
         }
-        if (r->HasField(0x414a) && !r->IsFieldUnset(0x414a)) {
-          LocString ls;
-          ls = r->GetTlkString(0x414a, ls);
-          SetMapNoteLocString(ls);
-        } else {
-          ECBase::ECString s = r->GetStringById(0x4148, g_emptyString);
-          SetMapNoteText(s);
-        }
-      }
     }
-  }
-  typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup,
-                               SmartData::InternalStorage,
-                               SmartData::ObserverNotification>
-      IdAttr;
-  IdAttr *at = &CGameObject_data;
-  unsigned int id = at->Get();
-  ECBase::ECString *tag = &tagText;
-  g_clientExoApp->GetModule()->SetNamedSlot(tag, id);
-  UpdateMapNoteList();
-  ECBase::ECString str;
-  const wchar_t *p = tag->c_str();
-  ECBase::ECString::Format(&str, (unsigned short *)L"(%u)%ls", at->Get(), p);
-  vf70(str.c_str());
-  vf64();
-  return true;
+    typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                 SmartData::ObserverNotification>
+        IdAttr;
+    IdAttr *at = &CGameObject_data;
+    unsigned int id = at->Get();
+    ECBase::ECString *tag = &tagText;
+    g_clientExoApp->GetModule()->SetNamedSlot(tag, id);
+    UpdateMapNoteList();
+    ECBase::ECString str;
+    const wchar_t *p = tag->c_str();
+    ECBase::ECString::Format(&str, (unsigned short *)L"(%u)%ls", at->Get(), p);
+    vf70(str.c_str());
+    vf64();
+    return true;
 }
 
 // From src/World/0x007C4910_CCWayPoint_RequestAILevelUpdate.cpp
 // FUNCTION: 0x007C4910
-void CCWayPoint::RequestAILevelUpdate(bool current) {
-  CCObject::RequestAILevelUpdate(current);
-  UpdateMapNoteList();
+void CCWayPoint::RequestAILevelUpdate(bool current)
+{
+    CCObject::RequestAILevelUpdate(current);
+    UpdateMapNoteList();
 }
 
 // From src/World/0x007C4930_CCWayPoint_ForScript_SetMapPinState.cpp
 // FUNCTION: 0x007C4930
-void CCWayPoint::ForScript_SetMapPinState(int enabled) {
-  mapNoteEnabled = enabled;
-  UpdateMapNoteList();
+void CCWayPoint::ForScript_SetMapPinState(int enabled)
+{
+    mapNoteEnabled = enabled;
+    UpdateMapNoteList();
 }

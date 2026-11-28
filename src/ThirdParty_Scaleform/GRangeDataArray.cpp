@@ -10,8 +10,7 @@ template UPInt TextFormatRanges::FindNearestRangeIndex(SPInt) const;
 // FUNCTION: 0x00986B80 std::garray<GRangeData<GPtr<GFxTextFormat>>>::resize_impl
 
 // FUNCTION: 0x00986DF0 GRangeDataArray<GPtr<GFxTextFormat> >::GetIteratorByNearestIndex
-template TextFormatRanges::ConstIterator
-    TextFormatRanges::GetIteratorByNearestIndex(SPInt) const;
+template TextFormatRanges::ConstIterator TextFormatRanges::GetIteratorByNearestIndex(SPInt) const;
 
 // FUNCTION: 0x009886C0 GRangeDataArray<GPtr<GFxTextFormat> >::ExpandRange
 template void TextFormatRanges::ExpandRange(SPInt, UPInt);
@@ -20,5 +19,4 @@ template void TextFormatRanges::ExpandRange(SPInt, UPInt);
 template void TextFormatRanges::Iterator::Remove();
 
 // FUNCTION: 0x0098AFE0 GRangeDataArray<GPtr<GFxTextFormat> >::SetRange
-template void TextFormatRanges::SetRange(SPInt, UPInt,
-                                         const GPtr<GFxTextFormat> &);
+template void TextFormatRanges::SetRange(SPInt, UPInt, const GPtr<GFxTextFormat> &);

@@ -10,45 +10,51 @@ class TiXmlElement;
 
 // 0x2C bytes: TiXmlBase (vftable, row, col, userData), then the node's links
 // and value.
-class TiXmlNode {
-public:
-  virtual ~TiXmlNode();
-  virtual void Print(); // slot 1 (exe library name)
-  virtual const char *Parse(const char *text, void *prevData,
-                            int encoding); // slot 2 (exe library name)
-  virtual void vf0C();
-  virtual void vf10();
-  virtual void vf14();
-  virtual TiXmlElement *ToElement(); // slot 6 (0 unless the node is an element)
+class TiXmlNode
+{
+  public:
+    virtual ~TiXmlNode();
+    virtual void Print(); // slot 1 (exe library name)
+    virtual const char *Parse(const char *text, void *prevData,
+                              int encoding); // slot 2 (exe library name)
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual TiXmlElement *ToElement(); // slot 6 (0 unless the node is an element)
 
-  TiXmlNode *LinkEndChild(TiXmlNode *addThis);         // 0x004B5CD0
-  TiXmlNode *FirstChild(const char *value);            // 0x004B54E0
-  TiXmlElement *FirstChildElement();                   // 0x004B5580
-  TiXmlElement *FirstChildElement(const char *value);  // 0x004B55B0
-  TiXmlElement *NextSiblingElement(const char *value); // 0x004B55F0
-  const char *Value() const { return value.data(); }
+    TiXmlNode *LinkEndChild(TiXmlNode *addThis);         // 0x004B5CD0
+    TiXmlNode *FirstChild(const char *value);            // 0x004B54E0
+    TiXmlElement *FirstChildElement();                   // 0x004B5580
+    TiXmlElement *FirstChildElement(const char *value);  // 0x004B55B0
+    TiXmlElement *NextSiblingElement(const char *value); // 0x004B55F0
+    const char *Value() const
+    {
+        return value.data();
+    }
 
-  int row;                // +0x04
-  int col;                // +0x08
-  void *userData;         // +0x0C
-  TiXmlNode *parent;      // +0x10
-  int type;               // +0x14
-  TiXmlNode *firstChild;  // +0x18
-  TiXmlNode *lastChild;   // +0x1C
-  NXU::TiXmlString value; // +0x20 (the element's tag)
-  TiXmlNode *prev;        // +0x24
-  TiXmlNode *next;        // +0x28
+    int row;                // +0x04
+    int col;                // +0x08
+    void *userData;         // +0x0C
+    TiXmlNode *parent;      // +0x10
+    int type;               // +0x14
+    TiXmlNode *firstChild;  // +0x18
+    TiXmlNode *lastChild;   // +0x1C
+    NXU::TiXmlString value; // +0x20 (the element's tag)
+    TiXmlNode *prev;        // +0x24
+    TiXmlNode *next;        // +0x28
 };
 
-class TiXmlElement : public TiXmlNode {
-public:
-  TiXmlElement(const char *value);                        // 0x004B6D90
-  void SetAttribute(const char *name, const char *value); // 0x004B5DE0
-  void SetAttribute(const char *name, int value);         // 0x004B6E90
-  const char *GetText();                                  // 0x004B5690
-  const char *Attribute(const char *name);                // 0x004B5D80
-  __forceinline NXU::TiXmlAttribute *FirstAttribute() {
-    return attributeSet.First();
-  }
-  NXU::TiXmlAttributeSet attributeSet; // +0x2C
+class TiXmlElement : public TiXmlNode
+{
+  public:
+    TiXmlElement(const char *value);                        // 0x004B6D90
+    void SetAttribute(const char *name, const char *value); // 0x004B5DE0
+    void SetAttribute(const char *name, int value);         // 0x004B6E90
+    const char *GetText();                                  // 0x004B5690
+    const char *Attribute(const char *name);                // 0x004B5D80
+    __forceinline NXU::TiXmlAttribute *FirstAttribute()
+    {
+        return attributeSet.First();
+    }
+    NXU::TiXmlAttributeSet attributeSet; // +0x2C
 };

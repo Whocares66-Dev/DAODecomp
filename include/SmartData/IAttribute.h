@@ -1,52 +1,67 @@
 #pragma once
 #include <hash_map>
 #include "Stub.h"
-namespace SmartData {
-class IAttribute {
-public:
-  virtual void *FindMember(unsigned int token) = 0;
-  virtual ~IAttribute();
+namespace SmartData
+{
+class IAttribute
+{
+  public:
+    virtual void *FindMember(unsigned int token) = 0;
+    virtual ~IAttribute();
 // These attribute tables inherit the out-of-line IAttribute implementations.
-#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||   \
+#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||                                           \
     defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
-  virtual int HasMember(unsigned int id);
+    virtual int HasMember(unsigned int id);
 #else
-  virtual int HasMember(unsigned int id) = 0;
+    virtual int HasMember(unsigned int id) = 0;
 #endif
-  virtual void AddMember(unsigned int key, void *value) = 0;
-  virtual void RemoveMember(unsigned int key) = 0;
-  virtual unsigned char SetMemberName(void *name, unsigned int key) = 0;
-#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||   \
+    virtual void AddMember(unsigned int key, void *value) = 0;
+    virtual void RemoveMember(unsigned int key) = 0;
+    virtual unsigned char SetMemberName(void *name, unsigned int key) = 0;
+#if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||                                           \
     defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
-  virtual unsigned int GetMemberId(void *name);
+    virtual unsigned int GetMemberId(void *name);
 #else
-  virtual unsigned int GetMemberId(void *name) = 0;
+    virtual unsigned int GetMemberId(void *name) = 0;
 #endif
-  virtual void *GetMemberName(unsigned int key) = 0;
-  virtual void vf20() = 0;
+    virtual void *GetMemberName(unsigned int key) = 0;
+    virtual void vf20() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
-  virtual void NotifyObservers();
+    virtual void NotifyObservers();
 #else
-  virtual void NotifyObservers() = 0;
+    virtual void NotifyObservers() = 0;
 #endif
-  virtual void SetFromText(void *text) = 0;
-  virtual void *GetTextInto(void *outText) = 0;
-  virtual void *GetText(void *out) = 0;
-  virtual double GetNumber() = 0;
+    virtual void SetFromText(void *text) = 0;
+    virtual void *GetTextInto(void *outText) = 0;
+    virtual void *GetText(void *out) = 0;
+    virtual double GetNumber() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
-  virtual int *GetTypeTag();
+    virtual int *GetTypeTag();
 #else
-  virtual int *GetTypeTag() = 0;
+    virtual int *GetTypeTag() = 0;
 #endif
 #ifdef DAO_GUI_WSTRING_OPERATIONS
-  virtual bool SetFromAttribute(void *other);
+    virtual bool SetFromAttribute(void *other);
 #else
-  virtual bool SetFromAttribute(void *other) = 0;
+    virtual bool SetFromAttribute(void *other) = 0;
 #endif
-  virtual int GetMemberCount() { return 0; }
-  virtual void *CreateMemberIterator() { return 0; }
-  virtual void vf48() {}
-  virtual void *GetOwner() { return 0; }
-  virtual void RefreshData() {}
+    virtual int GetMemberCount()
+    {
+        return 0;
+    }
+    virtual void *CreateMemberIterator()
+    {
+        return 0;
+    }
+    virtual void vf48()
+    {
+    }
+    virtual void *GetOwner()
+    {
+        return 0;
+    }
+    virtual void RefreshData()
+    {
+    }
 };
 } // namespace SmartData

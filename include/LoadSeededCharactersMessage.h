@@ -1,19 +1,26 @@
 #pragma once
 #include "Messages/Message.h"
 
-class LoadSeededCharactersMessage : public Messages::Message {
-public:
-  LoadSeededCharactersMessage() {}
-  LoadSeededCharactersMessage(const LoadSeededCharactersMessage &other)
-      : Messages::Message(other) {}
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream) {}
-  static void *Create();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
+class LoadSeededCharactersMessage : public Messages::Message
+{
+  public:
+    LoadSeededCharactersMessage()
+    {
+    }
+    LoadSeededCharactersMessage(const LoadSeededCharactersMessage &other) : Messages::Message(other)
+    {
+    }
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream)
+    {
+    }
+    static void *Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

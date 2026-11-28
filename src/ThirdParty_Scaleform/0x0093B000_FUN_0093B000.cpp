@@ -8,79 +8,86 @@ struct GASStringContext;
 struct GASFunctionRef;
 GASFunctionRef *FUN_009B9CE0(GASFunctionRef *, GASGlobalContext *);
 
-struct GASStringNode {
-  int unk0[3];
-  int refs;
-  unsigned hash;
+struct GASStringNode
+{
+    int unk0[3];
+    int refs;
+    unsigned hash;
 };
-struct GASString {
-  GASStringNode *node;
+struct GASString
+{
+    GASStringNode *node;
 };
 
 struct RefObject;
-struct RefOps {
-  void(__thiscall *addRef)(RefObject *);
-  void(__fastcall *release)(RefObject *, int);
+struct RefOps
+{
+    void(__thiscall *addRef)(RefObject *);
+    void(__fastcall *release)(RefObject *, int);
 };
-struct RefObject {
-  int unk0[2];
-  RefOps *ops;
+struct RefObject
+{
+    int unk0[2];
+    RefOps *ops;
 };
 
 typedef GASFunctionRef *(*Factory)(GASFunctionRef *, GASGlobalContext *);
-struct Binding {
-  Factory create;
-  RefObject *owner;
+struct Binding
+{
+    Factory create;
+    RefObject *owner;
 };
-struct Pair {
-  const GASString *key;
-  const Binding *binding;
+struct Pair
+{
+    const GASString *key;
+    const Binding *binding;
 };
 union Local {
-  Pair pair;
-  GASValue value;
+    Pair pair;
+    GASValue value;
 };
 
-struct GASObject : GRefCountBase<GASObject>, GASObjectInterface {};
-struct FactoryTable {
-  void FUN_00927C90(const Pair &, unsigned);
+struct GASObject : GRefCountBase<GASObject>, GASObjectInterface
+{
+};
+struct FactoryTable
+{
+    void FUN_00927C90(const Pair &, unsigned);
 };
 
 // Registers the Sound factory and sets the class-name value on the package
 // object.
 // FUNCTION: 0x0093B000
-void __fastcall FUN_0093B000(GASGlobalContext *context, void *,
-                             GASStringContext *sc, GASObject *package) {
-  FactoryTable &factories = *reinterpret_cast<FactoryTable *>(&context->m278);
-  const GASString *name =
-      reinterpret_cast<const GASString *>(context->pad14 + 0x1c);
-  Local temp;
-  Binding binding;
-  binding.create = FUN_009B9CE0;
-  binding.owner = 0;
-  temp.pair.key = reinterpret_cast<const GASString *>(context->pad14 + 0x1c);
-  const GASString *__restrict key = temp.pair.key;
-  _WriteBarrier();
-  temp.pair.binding = &binding;
-  unsigned hash = key->node->hash;
-  factories.FUN_00927C90(temp.pair, hash);
-  if (binding.owner) {
-    RefObject *owner = binding.owner;
-    owner->ops->release(owner, 0);
-  }
+void __fastcall FUN_0093B000(GASGlobalContext *context, void *, GASStringContext *sc, GASObject *package)
+{
+    FactoryTable &factories = *reinterpret_cast<FactoryTable *>(&context->m278);
+    const GASString *name = reinterpret_cast<const GASString *>(context->pad14 + 0x1c);
+    Local temp;
+    Binding binding;
+    binding.create = FUN_009B9CE0;
+    binding.owner = 0;
+    temp.pair.key = reinterpret_cast<const GASString *>(context->pad14 + 0x1c);
+    const GASString *__restrict key = temp.pair.key;
+    _WriteBarrier();
+    temp.pair.binding = &binding;
+    unsigned hash = key->node->hash;
+    factories.FUN_00927C90(temp.pair, hash);
+    if (binding.owner)
+    {
+        RefObject *owner = binding.owner;
+        owner->ops->release(owner, 0);
+    }
 
-  temp.value.data0 = reinterpret_cast<int>(name->node);
-  char flags = 0;
-  temp.value.type = 11;
-  ++reinterpret_cast<GASStringNode *>(temp.value.data0)->refs;
-  typedef void(__thiscall * SetClassName)(GASObjectInterface *,
-                                          GASStringContext *, const GASString *,
-                                          const GASValue *, char *);
-  GASObjectInterface *interface = reinterpret_cast<GASObjectInterface *>(
-      reinterpret_cast<char *>(package) + sizeof(GRefCountBase<GASObject>));
-  SetClassName setClassName = (*reinterpret_cast<SetClassName **>(
-      interface))[12]; // GASObjectInterface::vf12
-  setClassName(interface, sc, name, &temp.value, &flags);
-  if (temp.value.type >= 5)
-    temp.value.FUN_00983360();
+    temp.value.data0 = reinterpret_cast<int>(name->node);
+    char flags = 0;
+    temp.value.type = 11;
+    ++reinterpret_cast<GASStringNode *>(temp.value.data0)->refs;
+    typedef void(__thiscall * SetClassName)(GASObjectInterface *, GASStringContext *, const GASString *,
+                                            const GASValue *, char *);
+    GASObjectInterface *interface =
+        reinterpret_cast<GASObjectInterface *>(reinterpret_cast<char *>(package) + sizeof(GRefCountBase<GASObject>));
+    SetClassName setClassName = (*reinterpret_cast<SetClassName **>(interface))[12]; // GASObjectInterface::vf12
+    setClassName(interface, sc, name, &temp.value, &flags);
+    if (temp.value.type >= 5)
+        temp.value.FUN_00983360();
 }

@@ -5,10 +5,12 @@
 #include <windows.h>
 
 // FUNCTION: 0x0089A440
-CLCDStreamingText::~CLCDStreamingText() {
-  RemoveAllText();
-  if (m_hFont) {
-    DeleteObject(m_hFont);
-    m_hFont = 0;
-  }
+CLCDStreamingText::~CLCDStreamingText()
+{
+    RemoveAllText();
+    if (m_hFont)
+    {
+        DeleteObject(m_hFont);
+        m_hFont = 0;
+    }
 }

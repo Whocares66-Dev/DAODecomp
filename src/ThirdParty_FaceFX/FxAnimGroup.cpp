@@ -3,74 +3,92 @@
 #include "OC3Ent/Face/FxAnimGroup.h"
 #include "OC3Ent/Face/FxArchive.h"
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 
 extern FxClass *DAT_00C4BD58;
 extern FxClass *DAT_00C4BDA4;
 FxClass *FUN_00A12DC0();
 
 // FUNCTION: 0x00A0A0C0
-void ConstructAtFxAnimGroup(FxAnimGroup *object) { new (object) FxAnimGroup; }
+void ConstructAtFxAnimGroup(FxAnimGroup *object)
+{
+    new (object) FxAnimGroup;
+}
 
 // FUNCTION: 0x00A0A110
-void __fastcall DestroyFxAnimGroup(FxAnimGroup *group) {
-  group->FxAnimGroup::~FxAnimGroup();
+void __fastcall DestroyFxAnimGroup(FxAnimGroup *group)
+{
+    group->FxAnimGroup::~FxAnimGroup();
 }
 
 // FUNCTION: 0x00A0CC20
-FxAnimGroup::~FxAnimGroup() {}
+FxAnimGroup::~FxAnimGroup()
+{
+}
 
 // FUNCTION: 0x00A0CC80
-FxAnimGroup::FxAnimGroup() : anims(0) {}
+FxAnimGroup::FxAnimGroup() : anims(0)
+{
+}
 
 // FUNCTION: 0x00A0CCD0 OC3Ent::Face::FxAnimGroup::`scalar deleting destructor'
 
 // FUNCTION: 0x00A0CFA0
-FxObject *FUN_00A0CFA0() { return new FxAnimGroup; }
+FxObject *FUN_00A0CFA0()
+{
+    return new FxAnimGroup;
+}
 
 // FUNCTION: 0x00A0D1A0
-FxClass *FUN_00A0D1A0() {
-  return new FxClass("FxAnimGroup", 0,
-                     DAT_00C4BDA4 ? DAT_00C4BDA4
-                                  : (DAT_00C4BDA4 = FUN_00A12DC0()),
-                     sizeof(FxAnimGroup), FUN_00A0CFA0);
+FxClass *FUN_00A0D1A0()
+{
+    return new FxClass("FxAnimGroup", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()),
+                       sizeof(FxAnimGroup), FUN_00A0CFA0);
 }
 
 // FUNCTION: 0x00A0D230
-FxClass *FxAnimGroup::vf00() {
-  FxClass *type = DAT_00C4BD58;
-  if (!type)
-    DAT_00C4BD58 = type = FUN_00A0D1A0();
-  return type;
+FxClass *FxAnimGroup::vf00()
+{
+    FxClass *type = DAT_00C4BD58;
+    if (!type)
+        DAT_00C4BD58 = type = FUN_00A0D1A0();
+    return type;
 }
 
 // FUNCTION: 0x00A0D250
-void FxAnimGroup::vf04() {
-  FxClass *type = DAT_00C4BD58;
-  if (!type)
-    DAT_00C4BD58 = type = FUN_00A0D1A0();
-  type->GetCurrentVersion();
+void FxAnimGroup::vf04()
+{
+    FxClass *type = DAT_00C4BD58;
+    if (!type)
+        DAT_00C4BD58 = type = FUN_00A0D1A0();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A0D910
-FxAnimGroup::FxAnimGroup(const FxAnimGroup &other)
-    : FxNamedObject(other), anims(other.anims) {}
+FxAnimGroup::FxAnimGroup(const FxAnimGroup &other) : FxNamedObject(other), anims(other.anims)
+{
+}
 
 // FUNCTION: 0x00A0D980
-FxAnimGroup &FxAnimGroup::operator=(const FxAnimGroup &other) {
-  if (this != &other) {
-    FxNamedObject::operator=(other);
-    anims = other.anims;
-  }
-  return *this;
+FxAnimGroup &FxAnimGroup::operator=(const FxAnimGroup &other)
+{
+    if (this != &other)
+    {
+        FxNamedObject::operator=(other);
+        anims = other.anims;
+    }
+    return *this;
 }
 
 // FUNCTION: 0x00A0DB50
-void FxAnimGroup::Serialize(FxArchive &arc) {
-  FxNamedObject::Serialize(arc);
-  arc.FUN_00A0F520("FxAnimGroup", 0, 0);
-  anims.Serialize(arc);
+void FxAnimGroup::Serialize(FxArchive &arc)
+{
+    FxNamedObject::Serialize(arc);
+    arc.FUN_00A0F520("FxAnimGroup", 0, 0);
+    anims.Serialize(arc);
 }
 
 } // namespace Face

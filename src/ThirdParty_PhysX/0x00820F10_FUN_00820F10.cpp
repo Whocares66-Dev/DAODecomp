@@ -5,4 +5,7 @@
 #include <NxCapsuleController.h>
 // Resets the capsule controller descriptor to its defaults.
 // FUNCTION: 0x00820F10 NxCapsuleControllerDesc::setToDefault
-void force() { NxCapsuleControllerDesc d; }
+void force()
+{
+    NxCapsuleControllerDesc d;
+}

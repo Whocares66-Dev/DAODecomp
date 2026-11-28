@@ -7,15 +7,17 @@
 // virtual slot 0x18, then by an index word (+0x12 or +0x18, picked by the same
 // flag), then by address. No virtual functions; one byte of state, instances
 // are stack temporaries, so no allocation proves the size; no size assert.
-namespace Graphics {
+namespace Graphics
+{
 class MaterialParam;
 
-class MaterialPassParameterLess {
-public:
-  bool operator()(MaterialParam *a,
-                  MaterialParam *b) const; // 0x005039C0, ret 8
+class MaterialPassParameterLess
+{
+  public:
+    bool operator()(MaterialParam *a,
+                    MaterialParam *b) const; // 0x005039C0, ret 8
 
-  bool stage; // +0x00: which of the two slots (+8 or +0xC) decides whether a
-              // parameter is bound
+    bool stage; // +0x00: which of the two slots (+8 or +0xC) decides whether a
+                // parameter is bound
 };
 } // namespace Graphics

@@ -14,34 +14,36 @@
 // Size 8 bytes (vptr + DirtySDK::NetCrit* crit).
 #include <stddef.h>
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 struct NetCrit;
 }
 
-namespace Fesl {
+namespace Fesl
+{
 
-class FeslUnknown_0041E810 {
-public:
-  virtual ~FeslUnknown_0041E810(); // slot 0, 0x00423D00 (scalar deleting
-                                   // destructor)
-  virtual void Sleep(unsigned long ms) = 0; // slot 1, _purecall
-  virtual unsigned long GetTickCount() = 0; // slot 2, _purecall
-  virtual void Enter();                     // slot 3, 0x0041E810
-  virtual bool TryEnter();                  // slot 4, 0x0041E820
-  virtual void Leave();                     // slot 5, 0x0041E840
+class FeslUnknown_0041E810
+{
+  public:
+    virtual ~FeslUnknown_0041E810();          // slot 0, 0x00423D00 (scalar deleting
+                                              // destructor)
+    virtual void Sleep(unsigned long ms) = 0; // slot 1, _purecall
+    virtual unsigned long GetTickCount() = 0; // slot 2, _purecall
+    virtual void Enter();                     // slot 3, 0x0041E810
+    virtual bool TryEnter();                  // slot 4, 0x0041E820
+    virtual void Leave();                     // slot 5, 0x0041E840
 
-  DirtySDK::NetCrit *crit; // +0x04
+    DirtySDK::NetCrit *crit; // +0x04
 };
 
-class FeslUnknown_0041E860 : public FeslUnknown_0041E810 {
-public:
-  virtual void Sleep(unsigned long ms); // slot 1, 0x0041E860
-  virtual unsigned long GetTickCount(); // slot 2, 0x0041E870
+class FeslUnknown_0041E860 : public FeslUnknown_0041E810
+{
+  public:
+    virtual void Sleep(unsigned long ms); // slot 1, 0x0041E860
+    virtual unsigned long GetTickCount(); // slot 2, 0x0041E870
 };
 
-typedef char
-    Fesl__FeslUnknown_0041E810_size[sizeof(FeslUnknown_0041E810) == 8 ? 1 : -1];
-typedef char
-    Fesl__FeslUnknown_0041E860_size[sizeof(FeslUnknown_0041E860) == 8 ? 1 : -1];
+typedef char Fesl__FeslUnknown_0041E810_size[sizeof(FeslUnknown_0041E810) == 8 ? 1 : -1];
+typedef char Fesl__FeslUnknown_0041E860_size[sizeof(FeslUnknown_0041E860) == 8 ? 1 : -1];
 
 } // namespace Fesl

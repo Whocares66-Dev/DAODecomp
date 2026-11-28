@@ -6,271 +6,299 @@
 #include <algorithm>
 #include <string.h>
 
-namespace Gff4 {
-static __forceinline void InitializeField(Field &field, unsigned int id,
-                                          unsigned int type,
-                                          unsigned int offset) {
-  memset(&field, 0, sizeof(field));
-  field.unk0 = id;
-  field.typeWord = type;
-  field.unk08 = offset;
+namespace Gff4
+{
+static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
+{
+    memset(&field, 0, sizeof(field));
+    field.unk0 = id;
+    field.typeWord = type;
+    field.unk08 = offset;
 }
 
-static __forceinline int
-AddUniqueTemplate(ECBase::ECDynArray<Template> &templates,
-                  const Template &sorted) {
-  int idx = templates.IndexOf(sorted);
-  if (idx == -1) {
-    idx = templates.size();
-    templates.push_back(sorted);
-  }
-  return idx;
+static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
+{
+    int idx = templates.IndexOf(sorted);
+    if (idx == -1)
+    {
+        idx = templates.size();
+        templates.push_back(sorted);
+    }
+    return idx;
 }
 } // namespace Gff4
 
 // From src/Resources/0x0056AE80_Gff4_FlatFile_SetRootTemplate.cpp
 // FUNCTION: 0x0056AE80
-unsigned int Gff4::FlatFile::SetRootTemplate(void *tmpl) {
-  // the aligned copy is the call's temporary, destroyed after Reset
-  return Reset(MakeAlignedStruct(*(Template *)tmpl));
+unsigned int Gff4::FlatFile::SetRootTemplate(void *tmpl)
+{
+    // the aligned copy is the call's temporary, destroyed after Reset
+    return Reset(MakeAlignedStruct(*(Template *)tmpl));
 }
 
 // From src/Resources/0x0056B160_Gff4_FlatFile_AppendArray.cpp
 // FUNCTION: 0x0056B160
-unsigned int Gff4::FlatFile::AppendArray(unsigned int count, const void *data) {
-  if (count == 0) {
-    return 0xffffffff;
-  }
-  unsigned int r = AppendData(4, 4, data, true, count);
-  refs.insert(RefMap::value_type(r, 0x80000008));
-  return r;
+unsigned int Gff4::FlatFile::AppendArray(unsigned int count, const void *data)
+{
+    if (count == 0)
+    {
+        return 0xffffffff;
+    }
+    unsigned int r = AppendData(4, 4, data, true, count);
+    refs.insert(RefMap::value_type(r, 0x80000008));
+    return r;
 }
 
 // From src/Resources/0x0056B1C0_Gff4_FlatFile_AddBlob16.cpp
 // FUNCTION: 0x0056B1C0
-int Gff4::FlatFile::AddBlob16(unsigned int count, void *src) {
-  if (count == 0) {
-    return -1;
-  }
-  int r = AppendData(0x10, 0x10, src, true, count);
-  refs.insert(RefMap::value_type(r, 0x8000000c));
-  return r;
+int Gff4::FlatFile::AddBlob16(unsigned int count, void *src)
+{
+    if (count == 0)
+    {
+        return -1;
+    }
+    int r = AppendData(0x10, 0x10, src, true, count);
+    refs.insert(RefMap::value_type(r, 0x8000000c));
+    return r;
 }
 
 // From src/Resources/0x0056B220_Gff4_FlatFile_AddString.cpp
 // FUNCTION: 0x0056B220
-int Gff4::FlatFile::AddString(void *name) {
-  wchar_t *s = *(wchar_t **)name;
-  if (s == 0 || *s == L'\0') {
-    return -1;
-  }
-  ECBase::ECString key(s);
-  unsigned int result;
-  if (strings.Contains(key)) {
-    unsigned int *v = &strings.GetOrDefault(key);
-    return *v;
-  }
-  short *data = *(short **)name;
-  unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t *)data) + 1);
-  unsigned int value = r;
-  refs.insert(RefMap::value_type(r, 0xE));
-  strings.Insert(key, value);
-  result = r;
-  return result;
+int Gff4::FlatFile::AddString(void *name)
+{
+    wchar_t *s = *(wchar_t **)name;
+    if (s == 0 || *s == L'\0')
+    {
+        return -1;
+    }
+    ECBase::ECString key(s);
+    unsigned int result;
+    if (strings.Contains(key))
+    {
+        unsigned int *v = &strings.GetOrDefault(key);
+        return *v;
+    }
+    short *data = *(short **)name;
+    unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t *)data) + 1);
+    unsigned int value = r;
+    refs.insert(RefMap::value_type(r, 0xE));
+    strings.Insert(key, value);
+    result = r;
+    return result;
 }
 
 // From src/Resources/0x0056CE50_Gff4_FlatFile_FlatFile.cpp
 // FUNCTION: 0x0056CE50
-Gff4::FlatFile::~FlatFile() {}
+Gff4::FlatFile::~FlatFile()
+{
+}
 
 // From src/Resources/0x0056F010_Gff4_FlatFile_AddSortedTemplate.cpp
 // FUNCTION: 0x0056F010
-int Gff4::FlatFile::AddSortedTemplate(const Template *def) {
-  return AddUniqueTemplate(templates, MakeSortedStruct(*def));
+int Gff4::FlatFile::AddSortedTemplate(const Template *def)
+{
+    return AddUniqueTemplate(templates, MakeSortedStruct(*def));
 }
 
 // From src/Resources/0x0056F0D0_Gff4_FlatFile_AddAlignedTemplate.cpp
 // FUNCTION: 0x0056F0D0
-int Gff4::FlatFile::AddAlignedTemplate(const Template *def) {
-  // the aligned copy is the call's temporary: its address is the returned
-  // pointer, and it dies after the add
-  return AddSortedTemplate(&(const Template &)MakeAlignedStruct(*def));
+int Gff4::FlatFile::AddAlignedTemplate(const Template *def)
+{
+    // the aligned copy is the call's temporary: its address is the returned
+    // pointer, and it dies after the add
+    return AddSortedTemplate(&(const Template &)MakeAlignedStruct(*def));
 }
 
 // From src/Resources/0x00580260_Gff4_FlatFile_AppendByteArray.cpp
 // FUNCTION: 0x00580260
-unsigned int Gff4::FlatFile::AppendByteArray(unsigned int count,
-                                             const void *src) {
-  if (count == 0) {
-    return (unsigned int)-1;
-  }
-  unsigned int r = AppendData(1, 1, src, true, count);
-  refs.insert(RefMap::value_type(r, 0x80000000));
-  return r;
+unsigned int Gff4::FlatFile::AppendByteArray(unsigned int count, const void *src)
+{
+    if (count == 0)
+    {
+        return (unsigned int)-1;
+    }
+    unsigned int r = AppendData(1, 1, src, true, count);
+    refs.insert(RefMap::value_type(r, 0x80000000));
+    return r;
 }
 
 // From src/Resources/0x0059D440_Gff4_FlatFile_AppendUIntArray.cpp
 // FUNCTION: 0x0059D440
-int Gff4::FlatFile::AppendUIntArray(unsigned int count, unsigned int *data) {
-  if (count == 0) {
-    return -1;
-  }
-  int r = AppendData(4, 4, data, true, count);
-  refs.insert(RefMap::value_type(r, 0x80000004));
-  return r;
+int Gff4::FlatFile::AppendUIntArray(unsigned int count, unsigned int *data)
+{
+    if (count == 0)
+    {
+        return -1;
+    }
+    int r = AppendData(4, 4, data, true, count);
+    refs.insert(RefMap::value_type(r, 0x80000004));
+    return r;
 }
 
 // From src/Resources/0x0059D4A0_Gff4_FlatFile_AppendUShortArray.cpp
 // FUNCTION: 0x0059D4A0
-int Gff4::FlatFile::AppendUShortArray(unsigned int count, const void *src) {
-  if (count == 0) {
-    return -1;
-  }
-  int r = AppendData(2, 2, src, true, count);
-  refs.insert(RefMap::value_type(r, 0x80000002));
-  return r;
+int Gff4::FlatFile::AppendUShortArray(unsigned int count, const void *src)
+{
+    if (count == 0)
+    {
+        return -1;
+    }
+    int r = AppendData(2, 2, src, true, count);
+    refs.insert(RefMap::value_type(r, 0x80000002));
+    return r;
 }
 
 // From src/Resources/0x0059D500_Gff4_FlatFile_AppendVector4Array.cpp
 // FUNCTION: 0x0059D500
-int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src) {
-  if (count == 0) {
-    return -1;
-  }
-  int r = AppendData(0x10, 0x10, src, true, count);
-  refs.insert(RefMap::value_type(r, 0x8000000a));
-  return r;
+int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
+{
+    if (count == 0)
+    {
+        return -1;
+    }
+    int r = AppendData(0x10, 0x10, src, true, count);
+    refs.insert(RefMap::value_type(r, 0x8000000a));
+    return r;
 }
 
 // From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
 // FUNCTION: 0x007BAE90
-unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data) {
-  if (count == 0) {
-    return (unsigned int)-1;
-  }
-  unsigned int r = AppendData(4, 4, data, true, count);
-  refs.insert(RefMap::value_type(r, 0x80000005));
-  return r;
+unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
+{
+    if (count == 0)
+    {
+        return (unsigned int)-1;
+    }
+    unsigned int r = AppendData(4, 4, data, true, count);
+    refs.insert(RefMap::value_type(r, 0x80000005));
+    return r;
 }
 
 // From src/Resources/0x00A2A410_Gff4_FlatFile_GetRootRef.cpp
 // FUNCTION: 0x00A2A410
-Gff4::FlatRef *Gff4::FlatFile::GetRootRef(FlatRef *out) {
-  out->Set(this, 0, 0);
-  return out;
+Gff4::FlatRef *Gff4::FlatFile::GetRootRef(FlatRef *out)
+{
+    out->Set(this, 0, 0);
+    return out;
 }
 
 // FUNCTION: 0x00A2A630
-bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b) {
-  unsigned int alignA = GetTypeAlignment(TypeWord(a.typeWord));
-  unsigned int alignB = GetTypeAlignment(TypeWord(b.typeWord));
-  return alignB < alignA;
+bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b)
+{
+    unsigned int alignA = GetTypeAlignment(TypeWord(a.typeWord));
+    unsigned int alignB = GetTypeAlignment(TypeWord(b.typeWord));
+    return alignB < alignA;
 }
 
 // From src/Resources/0x00A2AEB0_Gff4_FlatFile_GetRefAtOffset.cpp
 // FUNCTION: 0x00A2AEB0
-Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out,
-                                              unsigned int offset) {
-  // the block's template index is the low word of the type word recorded when
-  // it was appended
-  out->Set(this, *(unsigned short *)refs.Find(offset), offset);
-  return out;
+Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
+{
+    // the block's template index is the low word of the type word recorded when
+    // it was appended
+    out->Set(this, *(unsigned short *)refs.Find(offset), offset);
+    return out;
 }
 
 // FUNCTION: 0x00A2BB00
-Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value) {
-  std::sort(value.fields.begin(), value.fields.end(),
-            FieldAlignmentOrder(this));
+Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
+{
+    std::sort(value.fields.begin(), value.fields.end(), FieldAlignmentOrder(this));
 
-  unsigned total = 0;
-  unsigned i = 0;
-  if (value.fieldCount > 0) {
-    do {
-      Field &field = value.fields[i];
-      unsigned alignment =
-          GetTypeAlignment(reinterpret_cast<const TypeWord &>(field.typeWord));
-      total += (alignment - total % alignment) % alignment;
-      field.unk08 = total;
-      total += GetTypeSize(reinterpret_cast<const TypeWord &>(field.typeWord));
-      ++i;
-    } while (i < value.fieldCount);
-  }
+    unsigned total = 0;
+    unsigned i = 0;
+    if (value.fieldCount > 0)
+    {
+        do
+        {
+            Field &field = value.fields[i];
+            unsigned alignment = GetTypeAlignment(reinterpret_cast<const TypeWord &>(field.typeWord));
+            total += (alignment - total % alignment) % alignment;
+            field.unk08 = total;
+            total += GetTypeSize(reinterpret_cast<const TypeWord &>(field.typeWord));
+            ++i;
+        } while (i < value.fieldCount);
+    }
 
-  if (value.fieldCount) {
-    Field &firstField = value.fields[0];
-    unsigned alignment = GetTypeAlignment(
-        reinterpret_cast<const TypeWord &>(firstField.typeWord));
-    total += (alignment - total % alignment) % alignment;
-  }
+    if (value.fieldCount)
+    {
+        Field &firstField = value.fields[0];
+        unsigned alignment = GetTypeAlignment(reinterpret_cast<const TypeWord &>(firstField.typeWord));
+        total += (alignment - total % alignment) % alignment;
+    }
 
-  const Field *data = value.fields.GetData();
-  TemplateView view;
-  view.unk0 = 0;
-  view.unk4 = 0;
-  view.record = (TemplateRecord *)&value;
-  view.fields = const_cast<Field *>(data);
+    const Field *data = value.fields.GetData();
+    TemplateView view;
+    view.unk0 = 0;
+    view.unk4 = 0;
+    view.record = (TemplateRecord *)&value;
+    view.fields = const_cast<Field *>(data);
 
-  Template result;
-  ECBase::ECDynArray<Field> &fields = result.fields;
-  result.templateId = view.GetLabel();
-  result.unkC = total;
-  for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i) {
-    Field *source = (Field *)view.GetFieldByIndex(i);
-    Field field;
-    InitializeField(field, source->unk0, source->typeWord, source->unk08);
-    fields.push_back(field);
-    result.fieldCount = result.fields.size();
-  }
-  return result;
+    Template result;
+    ECBase::ECDynArray<Field> &fields = result.fields;
+    result.templateId = view.GetLabel();
+    result.unkC = total;
+    for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i)
+    {
+        Field *source = (Field *)view.GetFieldByIndex(i);
+        Field field;
+        InitializeField(field, source->unk0, source->typeWord, source->unk08);
+        fields.push_back(field);
+        result.fieldCount = result.fields.size();
+    }
+    return result;
 }
 
 // From src/Resources/0x00A2BD90_Gff4_File_AllocStruct.cpp
 // FUNCTION: 0x00A2BD90
-unsigned int Gff4::FlatFile::AllocStruct(unsigned int templateIndex,
-                                         const void *data) {
-  TemplateView view;
-  GetTemplateView(&view, templateIndex);
-  unsigned int size = view.GetStructSize();
-  unsigned int alignment = GetStructAlignment(&view);
-  unsigned int r = AppendData(size, alignment, data, false, 0);
-  refs.insert(RefMap::value_type(r, templateIndex | 0x40000000));
-  return r;
+unsigned int Gff4::FlatFile::AllocStruct(unsigned int templateIndex, const void *data)
+{
+    TemplateView view;
+    GetTemplateView(&view, templateIndex);
+    unsigned int size = view.GetStructSize();
+    unsigned int alignment = GetStructAlignment(&view);
+    unsigned int r = AppendData(size, alignment, data, false, 0);
+    refs.insert(RefMap::value_type(r, templateIndex | 0x40000000));
+    return r;
 }
 
 // From src/Resources/0x00A2BE00_Gff4_File_AllocStructArray.cpp
 // FUNCTION: 0x00A2BE00
-unsigned int Gff4::FlatFile::AllocStructArray(unsigned int templateIndex,
-                                              int count, const void *data) {
-  if (count == 0) {
-    return 0xffffffff;
-  }
-  TemplateView view;
-  GetTemplateView(&view, templateIndex);
-  unsigned int size = (unsigned int)view.GetStructSize();
-  unsigned int alignment = GetStructAlignment(&view);
-  unsigned int r = AppendData(size, alignment, data, true, count);
-  refs.insert(RefMap::value_type(r, templateIndex | 0xc0000000));
-  return r;
+unsigned int Gff4::FlatFile::AllocStructArray(unsigned int templateIndex, int count, const void *data)
+{
+    if (count == 0)
+    {
+        return 0xffffffff;
+    }
+    TemplateView view;
+    GetTemplateView(&view, templateIndex);
+    unsigned int size = (unsigned int)view.GetStructSize();
+    unsigned int alignment = GetStructAlignment(&view);
+    unsigned int r = AppendData(size, alignment, data, true, count);
+    refs.insert(RefMap::value_type(r, templateIndex | 0xc0000000));
+    return r;
 }
 
 // From src/Resources/0x00A2BE90_Gff4_File_AddDwordArray.cpp
 // FUNCTION: 0x00A2BE90
-int Gff4::FlatFile::AddDwordArray(unsigned int typeId, unsigned int count,
-                                  void *data) {
-  if (count == 0) {
-    return -1;
-  }
-  unsigned int r = AppendData(4, 4, data, true, count);
-  refs.insert(RefMap::value_type(r, typeId | 0xe0000000));
-  return r;
+int Gff4::FlatFile::AddDwordArray(unsigned int typeId, unsigned int count, void *data)
+{
+    if (count == 0)
+    {
+        return -1;
+    }
+    unsigned int r = AppendData(4, 4, data, true, count);
+    refs.insert(RefMap::value_type(r, typeId | 0xe0000000));
+    return r;
 }
 
 // From src/Resources/0x00A2BEF0_Gff4_File_AddCountedBlock.cpp
 // FUNCTION: 0x00A2BEF0
-int Gff4::FlatFile::AddCountedBlock(int count, const void *data) {
-  if (count == 0)
-    return -1;
-  unsigned int r = AppendData(8, 4, data, true, count);
-  refs.insert(RefMap::value_type(r, 0xa000ffff));
-  return r;
+int Gff4::FlatFile::AddCountedBlock(int count, const void *data)
+{
+    if (count == 0)
+        return -1;
+    unsigned int r = AppendData(8, 4, data, true, count);
+    refs.insert(RefMap::value_type(r, 0xa000ffff));
+    return r;
 }

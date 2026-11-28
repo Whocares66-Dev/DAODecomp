@@ -13,18 +13,20 @@
 // (+0x1C), 0xB18190 (+0x20).
 #include "GUI/GUIScene.h"
 
-namespace GUI {
-class GUIFloatyLayer : public GUI::GUIScene {
-public:
-  DAO_DECLARE_CLASS_INFO_MEMBER(
-      static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
-  GUIFloatyLayer();                            // 0x00724FE0
-  virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x00725110
-  virtual SmartData::SmartObject *Clone();     // slot 1, 0x00725180
-  virtual int RegisterClass();                 // slot 2, 0x00725140
-  virtual ~GUIFloatyLayer() {} // slot 4, 0x007250A0 (scalar deleting)
-  virtual void OnShow();       // slot 5, 0x00725200
+namespace GUI
+{
+class GUIFloatyLayer : public GUI::GUIScene
+{
+  public:
+    DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
+    GUIFloatyLayer();                            // 0x00724FE0
+    virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x00725110
+    virtual SmartData::SmartObject *Clone();     // slot 1, 0x00725180
+    virtual int RegisterClass();                 // slot 2, 0x00725140
+    virtual ~GUIFloatyLayer()
+    {
+    }                      // slot 4, 0x007250A0 (scalar deleting)
+    virtual void OnShow(); // slot 5, 0x00725200
 };
 } // namespace GUI
-typedef char
-    GUI__GUIFloatyLayer_size[sizeof(GUI::GUIFloatyLayer) == 0xC0 ? 1 : -1];
+typedef char GUI__GUIFloatyLayer_size[sizeof(GUI::GUIFloatyLayer) == 0xC0 ? 1 : -1];

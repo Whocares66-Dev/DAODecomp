@@ -3,7 +3,8 @@
 // keep the spell effect rim files loaded; signatures from the matched
 // definitions (src/*/0x00706360..0x00707000). ReleaseAll 0x00706C00 has no
 // matched definition yet (its arguments are not read).
-namespace SpellRimSlots {
+namespace SpellRimSlots
+{
 void Refresh();                      // 0x00706360
 void WaitUntilLoaded(void *name);    // 0x00706390
 void WaitForTemplateRim(void *name); // 0x007064F0

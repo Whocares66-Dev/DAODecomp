@@ -12,18 +12,19 @@
 // arrays are ECDynArrays: the constructor 0x007A98C0 builds them with
 // ECDynArray(unsigned int) 0x005D27A0, and ReleaseAll 0x007A73F0 falls back to
 // ECDynArray<SubAction*>::s_default.
-class SubActionPool {
-public:
-  void Release(unsigned int *record);
-  SubActionPool(unsigned int count);
-  ~SubActionPool();
-  unsigned char Grow(unsigned int count);
-  void *AllocateSubAction();
-  void *New();
-  void ReleaseAll();
-  ECBase::ECDynArray<void *> blocks;       // +0x00
-  ECBase::ECDynArray<SubAction *> records; // +0x10
-  unsigned int usedCount;                  // +0x20
-  Multithreading::Mutex mutex;             // +0x24
+class SubActionPool
+{
+  public:
+    void Release(unsigned int *record);
+    SubActionPool(unsigned int count);
+    ~SubActionPool();
+    unsigned char Grow(unsigned int count);
+    void *AllocateSubAction();
+    void *New();
+    void ReleaseAll();
+    ECBase::ECDynArray<void *> blocks;       // +0x00
+    ECBase::ECDynArray<SubAction *> records; // +0x10
+    unsigned int usedCount;                  // +0x20
+    Multithreading::Mutex mutex;             // +0x24
 };
 #pragma pop_macro("SubAction")

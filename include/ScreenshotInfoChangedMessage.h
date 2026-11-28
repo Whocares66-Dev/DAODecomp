@@ -1,17 +1,21 @@
 #pragma once
 #include "Messages/Message.h"
-class ScreenshotInfoChangedMessage : public Messages::Message {
-public:
-  ScreenshotInfoChangedMessage() : unk4(0) {}
-  static void *Create();
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream);
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
-  int unk4;
+class ScreenshotInfoChangedMessage : public Messages::Message
+{
+  public:
+    ScreenshotInfoChangedMessage() : unk4(0)
+    {
+    }
+    static void *Create();
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream);
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
+    int unk4;
 };

@@ -2,29 +2,30 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/SynchSafePointerList.h"
-namespace Graphics {
+namespace Graphics
+{
 
 class NativeTexture;
 class TextureInternal;
-class Texture : public Multithreading::SynchSafePointerList<Texture>,
-                public IMemoryFootprint {
-public:
-  Texture();
-  virtual ~Texture();
-  virtual void GetMemoryFootprint(int *first, int *second);
-  virtual void CollectResourceFootprint(int arg);
-  int GetType();
-  void BindToStage(int stage, void *driver);
-  void LockMutex();
-  bool Lock(void *a, void *b, void *c, void *d);
-  bool Unlock();
-  void UnlockMutex();
-  void ReleaseNative();
-  TextureInternal *GetNativeTexture();
-  void SetNativeTexture(TextureInternal *tex);
-  bool ownsNative;
-  NativeTexture *nativeTexture;
-  void *overrideTexture;
-  Multithreading::Mutex mutex14;
+class Texture : public Multithreading::SynchSafePointerList<Texture>, public IMemoryFootprint
+{
+  public:
+    Texture();
+    virtual ~Texture();
+    virtual void GetMemoryFootprint(int *first, int *second);
+    virtual void CollectResourceFootprint(int arg);
+    int GetType();
+    void BindToStage(int stage, void *driver);
+    void LockMutex();
+    bool Lock(void *a, void *b, void *c, void *d);
+    bool Unlock();
+    void UnlockMutex();
+    void ReleaseNative();
+    TextureInternal *GetNativeTexture();
+    void SetNativeTexture(TextureInternal *tex);
+    bool ownsNative;
+    NativeTexture *nativeTexture;
+    void *overrideTexture;
+    Multithreading::Mutex mutex14;
 };
 } // namespace Graphics

@@ -5,25 +5,28 @@
 #include "LocString.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
 
-namespace EC {
-namespace Cutscene {
+namespace EC
+{
+namespace Cutscene
+{
 typedef FacialAnimation::FacialAnimationPlayer FacialAnimationPlayer;
 typedef ::CutscenePlayer CutscenePlayer;
-class Actor::ActionAnimateFace : public Actor::Action {
-public:
-  ActionAnimateFace(Gff4::StructReader *, Actor *);
-  virtual ~ActionAnimateFace();
-  virtual void Update(float, float);
-  virtual void Reset();
-  virtual void Stop();
-  virtual void SetPaused(bool);
-  virtual bool vf18(); // 0x004137C0
-  ECBase::ECString wsA;
-  ECBase::ECString wsB;
-  unsigned char field_0x60;
-  char pad_0061[3];
-  int field_0x64;
-  LocString loc68;
+class Actor::ActionAnimateFace : public Actor::Action
+{
+  public:
+    ActionAnimateFace(Gff4::StructReader *, Actor *);
+    virtual ~ActionAnimateFace();
+    virtual void Update(float, float);
+    virtual void Reset();
+    virtual void Stop();
+    virtual void SetPaused(bool);
+    virtual bool vf18(); // 0x004137C0
+    ECBase::ECString wsA;
+    ECBase::ECString wsB;
+    unsigned char field_0x60;
+    char pad_0061[3];
+    int field_0x64;
+    LocString loc68;
 };
 } // namespace Cutscene
 } // namespace EC

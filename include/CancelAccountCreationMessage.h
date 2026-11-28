@@ -1,17 +1,23 @@
 #pragma once
 #include "Messages/Message.h"
 
-class CancelAccountCreationMessage : public Messages::Message {
-public:
-  CancelAccountCreationMessage() {}
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream) {}
-  virtual void *GetName();
-  static void *Create();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
+class CancelAccountCreationMessage : public Messages::Message
+{
+  public:
+    CancelAccountCreationMessage()
+    {
+    }
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream)
+    {
+    }
+    virtual void *GetName();
+    static void *Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

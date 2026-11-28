@@ -26,27 +26,29 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 
-namespace FMOD {
+namespace FMOD
+{
 class EventProject;
 }
 
-namespace EclipsePrivate {
-class CContentBank {
-public:
-  CContentBank();
-  virtual ~CContentBank();
-  virtual bool Load();
-  virtual bool PrecacheGroup(ECBase::ECString *group, bool precache);
-  virtual bool Precache(bool precache);
-  virtual unsigned GetMemoryUsedKB();
-  virtual bool GetGroupProperty(ECBase::ECString *group,
-                                ECBase::ECString *property, int *value);
+namespace EclipsePrivate
+{
+class CContentBank
+{
+  public:
+    CContentBank();
+    virtual ~CContentBank();
+    virtual bool Load();
+    virtual bool PrecacheGroup(ECBase::ECString *group, bool precache);
+    virtual bool Precache(bool precache);
+    virtual unsigned GetMemoryUsedKB();
+    virtual bool GetGroupProperty(ECBase::ECString *group, ECBase::ECString *property, int *value);
 
-  ECBase::ECString name;                         // +0x04
-  int users;                                     // +0x20
-  Map<int, ECBase::ECDynArray<int> *> soundSets; // +0x24
-  Map<int, int> lastPlayed;                      // +0x38
-  FMOD::EventProject *handle;                    // +0x4C
+    ECBase::ECString name;                         // +0x04
+    int users;                                     // +0x20
+    Map<int, ECBase::ECDynArray<int> *> soundSets; // +0x24
+    Map<int, int> lastPlayed;                      // +0x38
+    FMOD::EventProject *handle;                    // +0x4C
 };
 
 typedef char CContentBank_size_check[sizeof(CContentBank) == 0x50 ? 1 : -1];

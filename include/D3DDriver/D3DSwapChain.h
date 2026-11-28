@@ -8,31 +8,32 @@
 #include "Graphics/SwapChain.h"
 #include "D3DDriver/D3DResetable.h"
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 class D3DGraphicsDriver;
 
-class D3DSwapChain : public Graphics::SwapChain, private D3DResetable {
-public:
-  D3DSwapChain(IDirect3DSwapChain9 *sc, D3DGraphicsDriver *drv, HWND wnd,
-               IDirect3DSurface9 *depth, bool flag); // 0x00869DA0
-  virtual ~D3DSwapChain();                           // 0x00869E60
+class D3DSwapChain : public Graphics::SwapChain, private D3DResetable
+{
+  public:
+    D3DSwapChain(IDirect3DSwapChain9 *sc, D3DGraphicsDriver *drv, HWND wnd, IDirect3DSurface9 *depth,
+                 bool flag); // 0x00869DA0
+    virtual ~D3DSwapChain(); // 0x00869E60
 
-  virtual bool PresentSurfaceRect(int left, int right, int top, int bottom,
-                                  HWND hwndOverride); // 0x008791A0
-  virtual bool Present();                             // 0x00879180
-  virtual bool BindSwapSurface();                     // 0x00879210
-  virtual void SaveToFile();                          // slot 4
-  virtual void
-  OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable, 0x00879260
-  virtual void OnDeviceLost(int unused);   // D3DResetable, 0x008793F0
+    virtual bool PresentSurfaceRect(int left, int right, int top, int bottom,
+                                    HWND hwndOverride);   // 0x008791A0
+    virtual bool Present();                               // 0x00879180
+    virtual bool BindSwapSurface();                       // 0x00879210
+    virtual void SaveToFile();                            // slot 4
+    virtual void OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable, 0x00879260
+    virtual void OnDeviceLost(int unused);                // D3DResetable, 0x008793F0
 
-  IDirect3DSwapChain9 *d3dSwapChain; // +0x10
-  HWND hwnd;                         // +0x14 (0 for the default chain)
-  D3DGraphicsDriver *driver2;        // +0x18
-  IDirect3DSurface9 *backBuffer;     // +0x1C
-  IDirect3DSurface9 *depthStencil;   // +0x20
-  bool hasDepthStencil;              // +0x24
-  bool flag25;                       // +0x25
-  char pad_0026[2];                  // +0x26
+    IDirect3DSwapChain9 *d3dSwapChain; // +0x10
+    HWND hwnd;                         // +0x14 (0 for the default chain)
+    D3DGraphicsDriver *driver2;        // +0x18
+    IDirect3DSurface9 *backBuffer;     // +0x1C
+    IDirect3DSurface9 *depthStencil;   // +0x20
+    bool hasDepthStencil;              // +0x24
+    bool flag25;                       // +0x25
+    char pad_0026[2];                  // +0x26
 };
 } // namespace D3DDriver

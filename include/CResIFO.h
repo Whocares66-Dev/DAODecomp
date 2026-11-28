@@ -2,8 +2,9 @@
 
 #include "CResGFF.h"
 
-class CResIFO : public CResGFF {
-public:
-  CResIFO(ResRef *arg);
-  virtual ~CResIFO();
+class CResIFO : public CResGFF
+{
+  public:
+    CResIFO(ResRef *arg);
+    virtual ~CResIFO();
 };

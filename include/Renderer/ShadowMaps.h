@@ -1,20 +1,25 @@
 #pragma once
 
-namespace ECBase {
+namespace ECBase
+{
 template <class T> class ECDynArray;
 }
-namespace Graphics {
+namespace Graphics
+{
 class ISceneInstance;
 }
 
-namespace Renderer {
+namespace Renderer
+{
 class ICameraInternal;
 
-namespace ShadowMaps {
-struct PartitionDescription {
-  float range;
-  int mapSize;
-  int format;
+namespace ShadowMaps
+{
+struct PartitionDescription
+{
+    float range;
+    int mapSize;
+    int format;
 };
 
 void SetEnabled(unsigned char enabled);        // 0x00451800

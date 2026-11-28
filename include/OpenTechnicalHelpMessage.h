@@ -1,15 +1,17 @@
 #pragma once
 #include "Messages/Message.h"
 
-class OpenTechnicalHelpMessage : public Messages::Message {
-public:
-  static Messages::ClassInfo s_classInfo;
-  static void *Create();
-  struct GetType {
-    static unsigned int s_guard;
-  };
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
+class OpenTechnicalHelpMessage : public Messages::Message
+{
+  public:
+    static Messages::ClassInfo s_classInfo;
+    static void *Create();
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
 };

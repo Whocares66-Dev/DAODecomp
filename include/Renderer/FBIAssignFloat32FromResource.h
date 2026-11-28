@@ -7,18 +7,24 @@
 #include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FrameBufferInstruction.h"
 
-namespace Renderer {
-class FBIAssignFloat32FromResource : public FrameBufferInstruction {
-public:
-  unsigned char EnabledFlag() const { return enabled; }
-  void SetEnabledFlag(unsigned char value) { enabled = value; }
-  __declspec(property(get = EnabledFlag,
-                      put = SetEnabledFlag)) unsigned char field4;
-  float *field0C;
-  FBFloat32Resource *field10;
-  FBIAssignFloat32FromResource(void *resource, void *filter,
-                               const wchar_t *param);
-  virtual void Execute();
+namespace Renderer
+{
+class FBIAssignFloat32FromResource : public FrameBufferInstruction
+{
+  public:
+    unsigned char EnabledFlag() const
+    {
+        return enabled;
+    }
+    void SetEnabledFlag(unsigned char value)
+    {
+        enabled = value;
+    }
+    __declspec(property(get = EnabledFlag, put = SetEnabledFlag)) unsigned char field4;
+    float *field0C;
+    FBFloat32Resource *field10;
+    FBIAssignFloat32FromResource(void *resource, void *filter, const wchar_t *param);
+    virtual void Execute();
 };
 } // namespace Renderer
 

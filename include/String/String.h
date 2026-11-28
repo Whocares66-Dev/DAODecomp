@@ -1,7 +1,8 @@
 #pragma once
 #include "ECBase/ECString.h"
 
-namespace String {
+namespace String
+{
 void __cdecl TextToInt(const ECBase::ECString &text, int *value); // 0x00413170
 void __cdecl IntToText(int *value, ECBase::ECString *out);        // 0x00413220
 void __cdecl ToFloat(const ECBase::ECString &text, float *value); // 0x00458470

@@ -4,12 +4,14 @@
 // address library files them as SaveSchema::* (namespace of free functions: no
 // class, no vftable, no RTTI); signatures from the matched definitions in
 // src/Save/SaveSchema.cpp.
-namespace Gff4 {
+namespace Gff4
+{
 class Template;
 class RootedFile;
 } // namespace Gff4
 
-namespace SaveSchema {
+namespace SaveSchema
+{
 // The object field helpers receive the registry from callers even when unused.
 void AddObjectEventScriptField(void *builder, void *unused); // 0x0069B780
 void AddCommandListAndActionQueueFields(Gff4::Template *builder,

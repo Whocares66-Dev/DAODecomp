@@ -3,4 +3,6 @@
 
 // From src/ThirdParty_Scaleform/0x00913D00_FUN_00913D00.cpp
 // FUNCTION: 0x00913D00
-GFxSWFProcessInfo::GFxSWFProcessInfo() throw() : Stream(0, 0, 0) {}
+GFxSWFProcessInfo::GFxSWFProcessInfo() throw() : Stream(0, 0, 0)
+{
+}

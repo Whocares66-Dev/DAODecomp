@@ -1,66 +1,72 @@
 #pragma once
 #include "GFxLoaderTask.h"
 
-namespace GFxBind {
+namespace GFxBind
+{
 class FUN_009173F0_owner;
 typedef FUN_009173F0_owner Ref;
-struct RefVtable {
-  void(__fastcall *addRef)(Ref *);
+struct RefVtable
+{
+    void(__fastcall *addRef)(Ref *);
 };
-struct Resource {
-  virtual void f00();
-  virtual void f04();
-  virtual void f08();
-  virtual void f0c();
-  virtual void f10();
-  virtual void f14();
-  virtual void f18();
-  virtual void f1c();
-  virtual void f20();
-  virtual void f24();
-  virtual void f28();
-  virtual void f2c();
-  virtual void f30();
-  virtual void f34();
-  virtual unsigned f38() throw();
+struct Resource
+{
+    virtual void f00();
+    virtual void f04();
+    virtual void f08();
+    virtual void f0c();
+    virtual void f10();
+    virtual void f14();
+    virtual void f18();
+    virtual void f1c();
+    virtual void f20();
+    virtual void f24();
+    virtual void f28();
+    virtual void f2c();
+    virtual void f30();
+    virtual void f34();
+    virtual unsigned f38() throw();
 };
-class FUN_009173F0_owner {
-public:
-  int pad[2];
-  union {
-    RefVtable *vt;
-    void **unk8;
-  };
-  int padC;
-  Resource *resource;
-  char pad14[0x58];
-  volatile int unk6C;
-  char pad70[0x28];
-  unsigned char flag;
-  void FUN_009173F0(int);
+class FUN_009173F0_owner
+{
+  public:
+    int pad[2];
+    union {
+        RefVtable *vt;
+        void **unk8;
+    };
+    int padC;
+    Resource *resource;
+    char pad14[0x58];
+    volatile int unk6C;
+    char pad70[0x28];
+    unsigned char flag;
+    void FUN_009173F0(int);
 };
-struct Input {
-  int pad[7];
-  Ref *ref;
+struct Input
+{
+    int pad[7];
+    Ref *ref;
 };
 } // namespace GFxBind
 using GFxBind::FUN_009173F0_owner;
-class GFxMovieBindProcess : public GFxLoaderTask {
-public:
-  typedef GFxBind::Ref Ref;
-  typedef GFxBind::Input Input;
-  typedef GFxBind::Resource Resource;
-  GFxMovieBindProcess(int, Input *, int) throw();
-  virtual ~GFxMovieBindProcess() throw();
-  virtual void vf08(char param);
-  int FUN_0091C8D0();
-  virtual void vfunction2_for_GFxLoaderTask();
-  int unk1C, unk20;
-  union {
-    Ref *volatile unk24;
-    FUN_009173F0_owner *task;
-  };
-  Resource *unk28;
-  bool unk2C;
-  int unk30;
+class GFxMovieBindProcess : public GFxLoaderTask
+{
+  public:
+    typedef GFxBind::Ref Ref;
+    typedef GFxBind::Input Input;
+    typedef GFxBind::Resource Resource;
+    GFxMovieBindProcess(int, Input *, int) throw();
+    virtual ~GFxMovieBindProcess() throw();
+    virtual void vf08(char param);
+    int FUN_0091C8D0();
+    virtual void vfunction2_for_GFxLoaderTask();
+    int unk1C, unk20;
+    union {
+        Ref *volatile unk24;
+        FUN_009173F0_owner *task;
+    };
+    Resource *unk28;
+    bool unk2C;
+    int unk30;
 };

@@ -2,9 +2,10 @@
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxTimers.h"
 #include "gfx/GFxCharacter.h"
-template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>() {
-  CheckProxy();
-  return GPtr<GFxASCharacter>(pObject);
+template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
+{
+    CheckProxy();
+    return GPtr<GFxASCharacter>(pObject);
 }
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
@@ -16,8 +17,9 @@ void FUN_009BDBA0(const GASFnCall &);
 float FUN_00915B20(float);
 
 #pragma inline_depth(0)
-void SetMouseCursorCount(GFxMovieRoot &root, UInt count) {
-  root.GFxMovieRoot::SetMouseCursorCount(count);
+void SetMouseCursorCount(GFxMovieRoot &root, UInt count)
+{
+    root.GFxMovieRoot::SetMouseCursorCount(count);
 }
 #pragma inline_depth()
 
@@ -25,1296 +27,1404 @@ bool FUN_0090C600(GFxString *path);
 float FUN_00920110(float pixels);
 
 // FUNCTION: 0x0092A9B0 GFxMovieRoot::GetMouseState
-extern const GFxMouseState *(GFxMovieRoot::*const EmitMovieRootGetMouseState)(
-    UInt) const = &GFxMovieRoot::GetMouseState;
+extern const GFxMouseState *(GFxMovieRoot::*const EmitMovieRootGetMouseState)(UInt) const =
+    &GFxMovieRoot::GetMouseState;
 
 // FUNCTION: 0x0092B830 GFxMovieRoot::IsFocused
-extern bool (GFxMovieRoot::*const EmitMovieRootIsFocused)(
-    const GFxASCharacter *) const = &GFxMovieRoot::IsFocused;
+extern bool (GFxMovieRoot::*const EmitMovieRootIsFocused)(const GFxASCharacter *) const = &GFxMovieRoot::IsFocused;
 
 // FUNCTION: 0x00933EA0 GFxMovieRoot::GetCachedLog
 #pragma inline_depth(0)
-GFxLog *EmitMovieRootGetCachedLog(const GFxMovieRoot &root) {
-  return root.GetCachedLog();
+GFxLog *EmitMovieRootGetCachedLog(const GFxMovieRoot &root)
+{
+    return root.GetCachedLog();
 }
 #pragma inline_depth()
 
 // FUNCTION: 0x00933F10 GFxMovieRoot::DragState::DragState
-GFxMovieRoot::DragState MakeEmptyDragState() {
-  return GFxMovieRoot::DragState();
+GFxMovieRoot::DragState MakeEmptyDragState()
+{
+    return GFxMovieRoot::DragState();
 }
 
 // FUNCTION: 0x00935230 GFxMovieRoot::SetDragState
-extern void (GFxMovieRoot::*const EmitMovieRootSetDragState)(
-    const GFxMovieRoot::DragState &) = &GFxMovieRoot::SetDragState;
+extern void (GFxMovieRoot::*const EmitMovieRootSetDragState)(const GFxMovieRoot::DragState &) =
+    &GFxMovieRoot::SetDragState;
 
 // FUNCTION: 0x0094D360 GFxMovieRoot::ReturnValueHolder::PreAllocateBuffer
 
 // FUNCTION: 0x0094D3A0 GFxMovieRoot::StickyVarNode::StickyVarNode
 
 // FUNCTION: 0x0094D430
-SInt GFxMovieRoot::ParseLevelName(const char *s, const char **end,
-                                  bool sensitive) {
-  if (*s >= '0' && *s <= '9') {
-    const char *original = s;
-    s = 0;
-    long value = strtol(original, const_cast<char **>(&s), 10);
-    *end = s;
-    return value;
-  }
-  if (*s == '_') {
-    if (sensitive) {
-      if (s[1] != 'l' || s[2] != 'e' || s[3] != 'v' || s[4] != 'e' ||
-          s[5] != 'l')
-        return -1;
-    } else {
-      if ((s[1] != 'l' && s[1] != 'L') || (s[2] != 'e' && s[2] != 'E') ||
-          (s[3] != 'v' && s[3] != 'V') || (s[4] != 'e' && s[4] != 'E') ||
-          (s[5] != 'l' && s[5] != 'L'))
-        return -1;
+SInt GFxMovieRoot::ParseLevelName(const char *s, const char **end, bool sensitive)
+{
+    if (*s >= '0' && *s <= '9')
+    {
+        const char *original = s;
+        s = 0;
+        long value = strtol(original, const_cast<char **>(&s), 10);
+        *end = s;
+        return value;
     }
-    const char *digits = s + 6;
-    if (s[6] >= '0' && s[6] <= '9') {
-      char *p = 0;
-      long value = strtol(digits, &p, 10);
-      *end = p;
-      return value;
+    if (*s == '_')
+    {
+        if (sensitive)
+        {
+            if (s[1] != 'l' || s[2] != 'e' || s[3] != 'v' || s[4] != 'e' || s[5] != 'l')
+                return -1;
+        }
+        else
+        {
+            if ((s[1] != 'l' && s[1] != 'L') || (s[2] != 'e' && s[2] != 'E') || (s[3] != 'v' && s[3] != 'V') ||
+                (s[4] != 'e' && s[4] != 'E') || (s[5] != 'l' && s[5] != 'L'))
+                return -1;
+        }
+        const char *digits = s + 6;
+        if (s[6] >= '0' && s[6] <= '9')
+        {
+            char *p = 0;
+            long value = strtol(digits, &p, 10);
+            *end = p;
+            return value;
+        }
     }
-  }
-  return -1;
+    return -1;
 }
 
 // FUNCTION: 0x0094D5E0
-UInt GFxMovieRoot::ActionQueueType::StartNewSession(UInt *previous) {
-  if (previous)
-    *previous = CurrentSessionId;
-  ++LastSessionId;
-  CurrentSessionId = LastSessionId;
-  return CurrentSessionId;
+UInt GFxMovieRoot::ActionQueueType::StartNewSession(UInt *previous)
+{
+    if (previous)
+        *previous = CurrentSessionId;
+    ++LastSessionId;
+    CurrentSessionId = LastSessionId;
+    return CurrentSessionId;
 }
 
 // FUNCTION: 0x0094D600
-GFxMovieRoot::ActionQueueIterator::ActionQueueIterator(ActionQueueType *queue) {
-  pActionQueue = queue;
-  ModId = 0;
-  CurrentPrio = 0;
-  pLastEntry = 0;
+GFxMovieRoot::ActionQueueIterator::ActionQueueIterator(ActionQueueType *queue)
+{
+    pActionQueue = queue;
+    ModId = 0;
+    CurrentPrio = 0;
+    pLastEntry = 0;
 }
 
 // FUNCTION: 0x0094D620
-void GFxMovieRoot::GetViewport(GViewport *viewport) const {
-  *viewport = Viewport;
+void GFxMovieRoot::GetViewport(GViewport *viewport) const
+{
+    *viewport = Viewport;
 }
 
 // FUNCTION: 0x0094D640
-void GFxMovieRoot::SetViewScaleMode(ScaleModeType scaleMode) {
-  ViewScaleMode = scaleMode;
-  SetViewport(Viewport);
+void GFxMovieRoot::SetViewScaleMode(ScaleModeType scaleMode)
+{
+    ViewScaleMode = scaleMode;
+    SetViewport(Viewport);
 }
 
 // FUNCTION: 0x0094D660
-void GFxMovieRoot::SetViewAlignment(AlignType alignment) {
-  ViewAlignment = alignment;
-  SetViewport(Viewport);
+void GFxMovieRoot::SetViewAlignment(AlignType alignment)
+{
+    ViewAlignment = alignment;
+    SetViewport(Viewport);
 }
 
 // FUNCTION: 0x0094D750
-UInt GFxMovieRoot::GetCurrentFrame() const {
-  return pLevel0Movie ? pLevel0Movie->GetCurrentFrame() : 0;
+UInt GFxMovieRoot::GetCurrentFrame() const
+{
+    return pLevel0Movie ? pLevel0Movie->GetCurrentFrame() : 0;
 }
 
 // FUNCTION: 0x0094D770
-bool GFxMovieRoot::HasLooped() const {
-  return pLevel0Movie ? pLevel0Movie->HasLooped() : 0;
+bool GFxMovieRoot::HasLooped() const
+{
+    return pLevel0Movie ? pLevel0Movie->HasLooped() : 0;
 }
 
 // FUNCTION: 0x0094D790
-void GFxMovieRoot::GotoFrame(UInt frame) {
-  if (pLevel0Movie)
-    pLevel0Movie->GotoFrame(frame);
+void GFxMovieRoot::GotoFrame(UInt frame)
+{
+    if (pLevel0Movie)
+        pLevel0Movie->GotoFrame(frame);
 }
 
 // FUNCTION: 0x0094D7B0
-void GFxMovieRoot::SetPlayState(PlayState state) {
-  if (pLevel0Movie)
-    pLevel0Movie->SetPlayState(state);
+void GFxMovieRoot::SetPlayState(PlayState state)
+{
+    if (pLevel0Movie)
+        pLevel0Movie->SetPlayState(state);
 }
 
 // FUNCTION: 0x0094D7D0
-GFxMovie::PlayState GFxMovieRoot::GetPlayState() const {
-  if (!pLevel0Movie)
-    return Stopped;
-  return pLevel0Movie->GetPlayState();
+GFxMovie::PlayState GFxMovieRoot::GetPlayState() const
+{
+    if (!pLevel0Movie)
+        return Stopped;
+    return pLevel0Movie->GetPlayState();
 }
 
 // FUNCTION: 0x0094D7F0
-void GFxMovieRoot::SetVisible(bool visible) {
-  if (pLevel0Movie)
-    pLevel0Movie->SetVisible(visible);
+void GFxMovieRoot::SetVisible(bool visible)
+{
+    if (pLevel0Movie)
+        pLevel0Movie->SetVisible(visible);
 }
 
 // FUNCTION: 0x0094D810
-bool GFxMovieRoot::GetVisible() const {
-  return pLevel0Movie ? pLevel0Movie->GetVisible() : 0;
+bool GFxMovieRoot::GetVisible() const
+{
+    return pLevel0Movie ? pLevel0Movie->GetVisible() : 0;
 }
 
 // FUNCTION: 0x0094D830
-bool GFxMovieRoot::IsAvailable(const char *name) const {
-  if (!pLevel0Movie)
-    return false;
+bool GFxMovieRoot::IsAvailable(const char *name) const
+{
+    if (!pLevel0Movie)
+        return false;
 
-  GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-  GASString path = env->CreateString(name);
-  return env->IsAvailable(path);
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    GASString path = env->CreateString(name);
+    return env->IsAvailable(path);
 }
 
 // FUNCTION: 0x0094D930
-bool GFxMovieRoot::GetDirtyFlag(bool clear) {
-  bool dirty = DirtyFlag;
-  if (clear)
-    DirtyFlag = false;
-  return dirty;
+bool GFxMovieRoot::GetDirtyFlag(bool clear)
+{
+    bool dirty = DirtyFlag;
+    if (clear)
+        DirtyFlag = false;
+    return dirty;
 }
 
 // FUNCTION: 0x0094E080
-GFxSprite *GFxMovieRoot::GetLevelMovie(SInt level) const {
-  for (UPInt i = 0; i < MovieLevels.size(); i++) {
-    if (MovieLevels[i].Level == level)
-      return MovieLevels[i].pSprite;
-  }
-  return 0;
+GFxSprite *GFxMovieRoot::GetLevelMovie(SInt level) const
+{
+    for (UPInt i = 0; i < MovieLevels.size(); i++)
+    {
+        if (MovieLevels[i].Level == level)
+            return MovieLevels[i].pSprite;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0094E0C0
-GASString GFxMovieRoot::CreateNewInstanceName() {
-  unsigned number = ++InstanceNameCount;
-  char name[48] = {0};
-  gfc_sprintf(name, sizeof(name), "instance%u", number);
-  return pGlobalContext->CreateString(name);
+GASString GFxMovieRoot::CreateNewInstanceName()
+{
+    unsigned number = ++InstanceNameCount;
+    char name[48] = {0};
+    gfc_sprintf(name, sizeof(name), "instance%u", number);
+    return pGlobalContext->CreateString(name);
 }
 
 // FUNCTION: 0x0094E4C0
-bool GFxMovieRoot::GetLevel0Path(GFxString *path) const {
-  if (!pLevel0Movie) {
-    path->Clear();
-    return false;
-  }
+bool GFxMovieRoot::GetLevel0Path(GFxString *path) const
+{
+    if (!pLevel0Movie)
+    {
+        path->Clear();
+        return false;
+    }
 
-  const GFxMovieDef *def = pLevel0Def;
-  *path = def->GetFileURL();
-  if (!FUN_0090C600(path)) {
-    path->Clear();
-    return false;
-  }
-  return true;
+    const GFxMovieDef *def = pLevel0Def;
+    *path = def->GetFileURL();
+    if (!FUN_0090C600(path))
+    {
+        path->Clear();
+        return false;
+    }
+    return true;
 }
 
 // FUNCTION: 0x0094E6D0
-GFxASCharacter *GFxMovieRoot::GetTopMostEntity(const GPointF &point,
-                                               bool testAll,
-                                               const GFxASCharacter *ignore) {
-  GFxASCharacter *result = 0;
-  for (int i = (int)TopmostLevelCharacters.size() - 1; i >= 0; --i) {
-    result = TopmostLevelCharacters[i]->GetTopMostMouseEntity(point, testAll,
-                                                              ignore);
-    if (result)
-      return result;
-  }
-  for (int i = (int)MovieLevels.size(); i > 0; --i) {
-    GFxCharacter *character = MovieLevels[i - 1].pSprite;
-    result = character->GetTopMostMouseEntity(point, testAll, ignore);
-    if (result)
-      break;
-  }
-  return result;
+GFxASCharacter *GFxMovieRoot::GetTopMostEntity(const GPointF &point, bool testAll, const GFxASCharacter *ignore)
+{
+    GFxASCharacter *result = 0;
+    for (int i = (int)TopmostLevelCharacters.size() - 1; i >= 0; --i)
+    {
+        result = TopmostLevelCharacters[i]->GetTopMostMouseEntity(point, testAll, ignore);
+        if (result)
+            return result;
+    }
+    for (int i = (int)MovieLevels.size(); i > 0; --i)
+    {
+        GFxCharacter *character = MovieLevels[i - 1].pSprite;
+        result = character->GetTopMostMouseEntity(point, testAll, ignore);
+        if (result)
+            break;
+    }
+    return result;
 }
 
 // FUNCTION: 0x0094E750
-void GFxMovieRoot::ClearIntervalTimer(int id) {
-  for (UPInt i = 0; i < IntervalTimers.size(); ++i)
-    if (IntervalTimers[i] && IntervalTimers[i]->GetId() == id) {
-      IntervalTimers[i]->Clear();
-      return;
-    }
+void GFxMovieRoot::ClearIntervalTimer(int id)
+{
+    for (UPInt i = 0; i < IntervalTimers.size(); ++i)
+        if (IntervalTimers[i] && IntervalTimers[i]->GetId() == id)
+        {
+            IntervalTimers[i]->Clear();
+            return;
+        }
 }
 
 // FUNCTION: 0x0094E7A0
-void GFxMovieRoot::GFxValue2ASValue(const GFxValue &input,
-                                    GASValue *output) const {
-  switch (input.GetType()) {
-  case GFxValue::VT_Undefined:
-    output->SetUndefined();
-    break;
-  case GFxValue::VT_Boolean:
-    output->SetBool(input.GetBool());
-    break;
-  case GFxValue::VT_Null:
-    output->SetNull();
-    break;
-  case GFxValue::VT_Number:
-    output->SetNumber(input.GetNumber());
-    break;
-  case GFxValue::VT_String:
-    output->SetString(pGlobalContext->CreateString(input.GetString()));
-    break;
-  case GFxValue::VT_StringW:
-    output->SetString(pGlobalContext->CreateString(input.GetStringW()));
-    break;
-  }
+void GFxMovieRoot::GFxValue2ASValue(const GFxValue &input, GASValue *output) const
+{
+    switch (input.GetType())
+    {
+    case GFxValue::VT_Undefined:
+        output->SetUndefined();
+        break;
+    case GFxValue::VT_Boolean:
+        output->SetBool(input.GetBool());
+        break;
+    case GFxValue::VT_Null:
+        output->SetNull();
+        break;
+    case GFxValue::VT_Number:
+        output->SetNumber(input.GetNumber());
+        break;
+    case GFxValue::VT_String:
+        output->SetString(pGlobalContext->CreateString(input.GetString()));
+        break;
+    case GFxValue::VT_StringW:
+        output->SetString(pGlobalContext->CreateString(input.GetStringW()));
+        break;
+    }
 }
 
 // FUNCTION: 0x0094E8B0
-UInt GFxMovieRoot::GetVariableArraySize(const char *name) {
-  if (!pLevel0Movie)
-    return 0;
+UInt GFxMovieRoot::GetVariableArraySize(const char *name)
+{
+    if (!pLevel0Movie)
+        return 0;
 
-  GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-  GASString path = env->CreateString(name);
-  GASValue value;
-  if (env->GetVariable(path, &value) && value.IsObject()) {
-    GASObject *object = value.ToObject(env);
-    if (object && object->GetObjectType() == GASObjectInterface::Object_Array)
-      return static_cast<GASArrayObject *>(object)->GetSize();
-  }
-  return 0;
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    GASString path = env->CreateString(name);
+    GASValue value;
+    if (env->GetVariable(path, &value) && value.IsObject())
+    {
+        GASObject *object = value.ToObject(env);
+        if (object && object->GetObjectType() == GASObjectInterface::Object_Array)
+            return static_cast<GASArrayObject *>(object)->GetSize();
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0094EA90
-void GFxMovieRoot::SetExternalInterfaceRetVal(const GFxValue &value) {
-  GFxValue2ASValue(value, &ExternalIntfRetVal);
+void GFxMovieRoot::SetExternalInterfaceRetVal(const GFxValue &value)
+{
+    GFxValue2ASValue(value, &ExternalIntfRetVal);
 }
 
 // FUNCTION: 0x009506F0
-void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons,
-                                    UInt index) {
-  GPointF pos;
-  pos.x = FUN_00920110(ViewScaleX * x + ViewOffsetX);
-  pos.y = FUN_00920110(ViewScaleY * y + ViewOffsetY);
-  if (index < MouseCursorCount) {
-    unkF8.PushMouseMove(index, pos);
-    UInt old = MouseState[index].GetButtonsState();
-    UInt bit = 1;
-    int count = 16;
-    do {
-      UInt current = bit & buttons;
-      if (!current || (old & bit)) {
-        UInt previous = bit & old;
-        if (previous && !current)
-          unkF8.PushMouseButtons(index, pos, UInt16(previous), 0x80);
-      } else
-        unkF8.PushMouseButtons(index, pos, UInt16(current), 0);
-      bit *= 2;
-    } while (--count);
-  }
+void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
+{
+    GPointF pos;
+    pos.x = FUN_00920110(ViewScaleX * x + ViewOffsetX);
+    pos.y = FUN_00920110(ViewScaleY * y + ViewOffsetY);
+    if (index < MouseCursorCount)
+    {
+        unkF8.PushMouseMove(index, pos);
+        UInt old = MouseState[index].GetButtonsState();
+        UInt bit = 1;
+        int count = 16;
+        do
+        {
+            UInt current = bit & buttons;
+            if (!current || (old & bit))
+            {
+                UInt previous = bit & old;
+                if (previous && !current)
+                    unkF8.PushMouseButtons(index, pos, UInt16(previous), 0x80);
+            }
+            else
+                unkF8.PushMouseButtons(index, pos, UInt16(current), 0);
+            bit *= 2;
+        } while (--count);
+    }
 }
 
 // FUNCTION: 0x009507D0
-void GFxMovieRoot::GetMouseState(UInt index, Float *x, Float *y,
-                                 UInt *buttons) {
-  if (index < MouseCursorCount) {
-    GPointF point = MouseState[index].GetLastPosition();
-    point.x = (FUN_00915B20(point.x) - ViewOffsetX) / ViewScaleX;
-    point.y = (FUN_00915B20(point.y) - ViewOffsetY) / ViewScaleY;
-    if (x)
-      *x = point.x;
-    if (y)
-      *y = point.y;
-    if (buttons)
-      *buttons = MouseState[index].GetButtonsState();
-  }
+void GFxMovieRoot::GetMouseState(UInt index, Float *x, Float *y, UInt *buttons)
+{
+    if (index < MouseCursorCount)
+    {
+        GPointF point = MouseState[index].GetLastPosition();
+        point.x = (FUN_00915B20(point.x) - ViewOffsetX) / ViewScaleX;
+        point.y = (FUN_00915B20(point.y) - ViewOffsetY) / ViewScaleY;
+        if (x)
+            *x = point.x;
+        if (y)
+            *y = point.y;
+        if (buttons)
+            *buttons = MouseState[index].GetButtonsState();
+    }
 }
 
 // FUNCTION: 0x00950870
-bool GFxMovieRoot::HitTest(Float x, Float y, HitTestType type) {
-  GPointF point;
-  point.x = ViewScaleX * x + ViewOffsetX;
-  point.y = ViewScaleY * y + ViewOffsetY;
-  UPInt level = MovieLevels.size();
-  if (level > 0) {
-    point.x = FUN_00920110(point.x);
-    point.y = FUN_00920110(point.y);
-    do {
-      GFxCharacter *character = MovieLevels[level - 1].pSprite;
-      Matrix transform;
-      GRectF bounds = character->GetBounds(transform);
-      GPointF local;
-      GPointF position(point.x, point.y);
-      transform.SetIdentity();
-      character->GetWorldMatrix(&transform);
-      transform.TransformByInverse(&local, position);
-      if (local.x <= bounds.Right && local.x >= bounds.Left &&
-          local.y <= bounds.Bottom && local.y >= bounds.Top) {
-        switch (type) {
-        case HitTest_Bounds:
-          if (character->PointTestLocal(local, 0))
-            return true;
-          break;
-        case HitTest_Shapes:
-          if (character->PointTestLocal(local, GFxCharacter::HitTest_TestShape))
-            return true;
-          break;
-        case HitTest_ButtonEvents:
-          if (character->GetTopMostMouseEntity(local, false, 0))
-            return true;
-          break;
-        case HitTest_ShapesNoInvisible:
-          if (character->PointTestLocal(
-                  local, GFxCharacter::HitTest_TestShape |
-                             GFxCharacter::HitTest_IgnoreInvisible))
-            return true;
-          break;
-        }
-      }
-    } while (--level);
-  }
-  return false;
+bool GFxMovieRoot::HitTest(Float x, Float y, HitTestType type)
+{
+    GPointF point;
+    point.x = ViewScaleX * x + ViewOffsetX;
+    point.y = ViewScaleY * y + ViewOffsetY;
+    UPInt level = MovieLevels.size();
+    if (level > 0)
+    {
+        point.x = FUN_00920110(point.x);
+        point.y = FUN_00920110(point.y);
+        do
+        {
+            GFxCharacter *character = MovieLevels[level - 1].pSprite;
+            Matrix transform;
+            GRectF bounds = character->GetBounds(transform);
+            GPointF local;
+            GPointF position(point.x, point.y);
+            transform.SetIdentity();
+            character->GetWorldMatrix(&transform);
+            transform.TransformByInverse(&local, position);
+            if (local.x <= bounds.Right && local.x >= bounds.Left && local.y <= bounds.Bottom && local.y >= bounds.Top)
+            {
+                switch (type)
+                {
+                case HitTest_Bounds:
+                    if (character->PointTestLocal(local, 0))
+                        return true;
+                    break;
+                case HitTest_Shapes:
+                    if (character->PointTestLocal(local, GFxCharacter::HitTest_TestShape))
+                        return true;
+                    break;
+                case HitTest_ButtonEvents:
+                    if (character->GetTopMostMouseEntity(local, false, 0))
+                        return true;
+                    break;
+                case HitTest_ShapesNoInvisible:
+                    if (character->PointTestLocal(local, GFxCharacter::HitTest_TestShape |
+                                                             GFxCharacter::HitTest_IgnoreInvisible))
+                        return true;
+                    break;
+                }
+            }
+        } while (--level);
+    }
+    return false;
 }
 
 // FUNCTION: 0x009509E0
-bool GFxMovieRoot::GotoLabeledFrame(const char *label, SInt offset) {
-  if (!pLevel0Movie)
+bool GFxMovieRoot::GotoLabeledFrame(const char *label, SInt offset)
+{
+    if (!pLevel0Movie)
+        return false;
+    UInt frame = UInt(-1);
+    if (pLevel0Def->GetDataDef()->GetLabeledFrame(label, &frame, false))
+    {
+        GotoFrame(frame + offset);
+        return true;
+    }
+    if (GetLog())
+        GetLog()->LogScriptError("Error: MovieImpl::GotoLabeledFrame('%s') unknown label\n", label);
     return false;
-  UInt frame = UInt(-1);
-  if (pLevel0Def->GetDataDef()->GetLabeledFrame(label, &frame, false)) {
-    GotoFrame(frame + offset);
-    return true;
-  }
-  if (GetLog())
-    GetLog()->LogScriptError(
-        "Error: MovieImpl::GotoLabeledFrame('%s') unknown label\n", label);
-  return false;
 }
 
 // FUNCTION: 0x00950DB0
-void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context) {
-  GPtr<GFxASCharacter> focused = LastFocused;
-  if (focused && IsShowingRect && focused->IsFocusRectEnabled()) {
-    GRenderer::Matrix worldMat = focused->GetWorldMatrix();
-    GRectF localRect = focused->GetFocusRect();
+void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
+{
+    GPtr<GFxASCharacter> focused = LastFocused;
+    if (focused && IsShowingRect && focused->IsFocusRectEnabled())
+    {
+        GRenderer::Matrix worldMat = focused->GetWorldMatrix();
+        GRectF localRect = focused->GetFocusRect();
 
-    if (localRect.IsNull())
-      return;
+        if (localRect.IsNull())
+            return;
 
-    if (!VisibleFrameRect.Intersects(worldMat.EncloseTransform(localRect)))
-      if (!(context.GetRenderFlags() & GFxRenderConfig::RF_NoViewCull))
-        return;
+        if (!VisibleFrameRect.Intersects(worldMat.EncloseTransform(localRect)))
+            if (!(context.GetRenderFlags() & GFxRenderConfig::RF_NoViewCull))
+                return;
 
-    GRenderer *renderer = context.GetRenderer();
-    GRectF worldRect = worldMat.EncloseTransform(localRect);
+        GRenderer *renderer = context.GetRenderer();
+        GRectF worldRect = worldMat.EncloseTransform(localRect);
 
-    renderer->SetCxform(GRenderer::Cxform());
-    renderer->SetMatrix(GRenderer::Matrix());
+        renderer->SetCxform(GRenderer::Cxform());
+        renderer->SetMatrix(GRenderer::Matrix());
 
-    static const UInt16 triIndices[24] = {0, 1, 2, 2, 1,  3,  2, 4,
-                                          5, 5, 4, 6, 7,  3,  8, 8,
-                                          3, 9, 5, 9, 10, 10, 9, 11};
+        static const UInt16 triIndices[24] = {0, 1, 2, 2, 1, 3, 2, 4, 5,  5,  4, 6,
+                                              7, 3, 8, 8, 3, 9, 5, 9, 10, 10, 9, 11};
 
-#define CLAMP_COORD(c) ((c > 32767) ? 32767.0f : ((c < -32768) ? -32768.0f : c))
-#define CLAMP_PT(p) GPointF(CLAMP_COORD(p.x), CLAMP_COORD(p.y))
+#define CLAMP_COORD(c) (((c) > 32767) ? 32767.0f : (((c) < -32768) ? -32768.0f : (c)))
+#define CLAMP_PT(p) GPointF(CLAMP_COORD((p).x), CLAMP_COORD((p).y))
 
-    GPointF corners[4];
-    corners[0] = CLAMP_PT(worldRect.TopLeft());
-    corners[1] = CLAMP_PT(worldRect.TopRight());
-    corners[2] = CLAMP_PT(worldRect.BottomRight());
-    corners[3] = CLAMP_PT(worldRect.BottomLeft());
+        GPointF corners[4];
+        corners[0] = CLAMP_PT(worldRect.TopLeft());
+        corners[1] = CLAMP_PT(worldRect.TopRight());
+        corners[2] = CLAMP_PT(worldRect.BottomRight());
+        corners[3] = CLAMP_PT(worldRect.BottomLeft());
 
 #undef CLAMP_PT
 #undef CLAMP_COORD
 
-    GRenderer::VertexXY16i verts[12];
-    verts[0].x = (SInt16)corners[0].x;
-    verts[0].y = (SInt16)corners[0].y;
-    verts[1].x = (SInt16)corners[1].x;
-    verts[1].y = (SInt16)corners[1].y;
-    verts[2].x = (SInt16)corners[0].x;
-    verts[2].y = (SInt16)corners[0].y + 40;
-    verts[3].x = (SInt16)corners[1].x;
-    verts[3].y = (SInt16)corners[1].y + 40;
-    verts[4].x = (SInt16)corners[0].x + 40;
-    verts[4].y = (SInt16)corners[0].y + 40;
-    verts[5].x = (SInt16)corners[3].x;
-    verts[5].y = (SInt16)corners[3].y - 40;
-    verts[6].x = (SInt16)corners[3].x + 40;
-    verts[6].y = (SInt16)corners[3].y - 40;
-    verts[7].x = (SInt16)corners[1].x - 40;
-    verts[7].y = (SInt16)corners[1].y + 40;
-    verts[8].x = (SInt16)corners[2].x - 40;
-    verts[8].y = (SInt16)corners[2].y - 40;
-    verts[9].x = (SInt16)corners[2].x;
-    verts[9].y = (SInt16)corners[2].y - 40;
-    verts[10].x = (SInt16)corners[3].x;
-    verts[10].y = (SInt16)corners[3].y;
-    verts[11].x = (SInt16)corners[2].x;
-    verts[11].y = (SInt16)corners[2].y;
+        GRenderer::VertexXY16i verts[12];
+        verts[0].x = (SInt16)corners[0].x;
+        verts[0].y = (SInt16)corners[0].y;
+        verts[1].x = (SInt16)corners[1].x;
+        verts[1].y = (SInt16)corners[1].y;
+        verts[2].x = (SInt16)corners[0].x;
+        verts[2].y = (SInt16)corners[0].y + 40;
+        verts[3].x = (SInt16)corners[1].x;
+        verts[3].y = (SInt16)corners[1].y + 40;
+        verts[4].x = (SInt16)corners[0].x + 40;
+        verts[4].y = (SInt16)corners[0].y + 40;
+        verts[5].x = (SInt16)corners[3].x;
+        verts[5].y = (SInt16)corners[3].y - 40;
+        verts[6].x = (SInt16)corners[3].x + 40;
+        verts[6].y = (SInt16)corners[3].y - 40;
+        verts[7].x = (SInt16)corners[1].x - 40;
+        verts[7].y = (SInt16)corners[1].y + 40;
+        verts[8].x = (SInt16)corners[2].x - 40;
+        verts[8].y = (SInt16)corners[2].y - 40;
+        verts[9].x = (SInt16)corners[2].x;
+        verts[9].y = (SInt16)corners[2].y - 40;
+        verts[10].x = (SInt16)corners[3].x;
+        verts[10].y = (SInt16)corners[3].y;
+        verts[11].x = (SInt16)corners[2].x;
+        verts[11].y = (SInt16)corners[2].y;
 
-    renderer->SetVertexData(verts, 12, GRenderer::Vertex_XY16i);
-    renderer->FillStyleColor(GColor(255, 255, 0, 255));
-    renderer->SetIndexData(triIndices, 24, GRenderer::Index_16);
-    renderer->DrawIndexedTriList(0, 0, 24, 0, 8);
-    renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
-    renderer->SetIndexData(0, 0, GRenderer::Index_None);
-  }
+        renderer->SetVertexData(verts, 12, GRenderer::Vertex_XY16i);
+        renderer->FillStyleColor(GColor(255, 255, 0, 255));
+        renderer->SetIndexData(triIndices, 24, GRenderer::Index_16);
+        renderer->DrawIndexedTriList(0, 0, 24, 0, 8);
+        renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
+        renderer->SetIndexData(0, 0, GRenderer::Index_None);
+    }
 }
 
 // FUNCTION: 0x00951750 std::garray<GFxMovieRoot::LevelInfo>::resize_impl
 template void GTL::garray<GFxMovieRoot::LevelInfo>::resize_impl(size_t);
 
 // FUNCTION: 0x00951820 std::ghashset_entry<GFxMovieRoot::StickyVarNode>::clear
-template void
-GTL::ghashset_entry<GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *,
-                                    GASStringHashFunctor>,
-                    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *,
-                                    GASStringHashFunctor>::node_hashf>::clear();
+template void GTL::ghashset_entry<
+    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>,
+    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_hashf>::clear();
 
 // From src/ThirdParty_Scaleform/0x00952020_FUN_00952020.cpp
 // FUNCTION: 0x00952020 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
-template ptrdiff_t
-GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find_index_core<
-    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *,
-                    GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *,
-                          GASStringHashFunctor>::node_ref &,
-    size_t) const;
+template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find_index_core<
+    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
+    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t) const;
 
 // FUNCTION: 0x009536D0 std::ghash_set<GFxMovieRoot::StickyVarNode>::clear
 template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::clear();
 
 // From src/ThirdParty_Scaleform/0x00953720_FUN_00953720.cpp
 // FUNCTION: 0x00953720 std::ghash_set::remove_alt
-template void
-GASStringHash<GFxMovieRoot::StickyVarNode *>::container::remove_alt<GASString>(
-    const GASString &);
+template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::remove_alt<GASString>(const GASString &);
 
 // FUNCTION: 0x00953890 std::ghash_set<GFxMovieRoot::StickyVarNode>::set_raw_capacity
-template void
-GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set_raw_capacity(
-    size_t);
+template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009539F0 GFxMovieRoot::ReturnValueHolder::ResizeStringArray
 
 // FUNCTION: 0x00954080
-void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry) {
-  GFxLoadQueueEntryMT *pentryMT = NULL;
-  if (pqueueEntry->Type & GFxLoadQueueEntry::LTF_VarsFlag) {
-    pentryMT = new GFxLoadQueueEntryMT_LoadVars(pqueueEntry, this);
-  } else if (pqueueEntry->Type & GFxLoadQueueEntry::LTF_XMLFlag) {
-    if (pqueueEntry->URL.GetLength()) {
-      pentryMT = new GFxLoadQueueEntryMT_LoadXML(pqueueEntry, this);
-      if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ToObject()) {
-        GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ToObject();
-        GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
-        while (pcur) {
-          pcur->pQueueEntry->CancelByXML(pxmlObj);
-          pcur = pcur->pNext;
+void GFxMovieRoot::AddLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry)
+{
+    GFxLoadQueueEntryMT *pentryMT = NULL;
+    if (pqueueEntry->Type & GFxLoadQueueEntry::LTF_VarsFlag)
+    {
+        pentryMT = new GFxLoadQueueEntryMT_LoadVars(pqueueEntry, this);
+    }
+    else if (pqueueEntry->Type & GFxLoadQueueEntry::LTF_XMLFlag)
+    {
+        if (pqueueEntry->URL.GetLength())
+        {
+            pentryMT = new GFxLoadQueueEntryMT_LoadXML(pqueueEntry, this);
+            if (pentryMT && pentryMT->pQueueEntry->XMLHolder.ToObject())
+            {
+                GASObject *pxmlObj = pentryMT->pQueueEntry->XMLHolder.ToObject();
+                GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
+                while (pcur)
+                {
+                    pcur->pQueueEntry->CancelByXML(pxmlObj);
+                    pcur = pcur->pNext;
+                }
+            }
         }
-      }
     }
-  } else if (pqueueEntry->Type & GFxLoadQueueEntry::LTF_CSSFlag) {
-    if (pqueueEntry->URL.GetLength()) {
-      pentryMT = new GFxLoadQueueEntryMT_LoadCSS(pqueueEntry, this);
-      if (pentryMT && pentryMT->pQueueEntry->CSSHolder.ToObject()) {
-        GASObject *pcssObj = pentryMT->pQueueEntry->CSSHolder.ToObject();
-        GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
-        while (pcur) {
-          pcur->pQueueEntry->CancelByCSS(pcssObj);
-          pcur = pcur->pNext;
+    else if (pqueueEntry->Type & GFxLoadQueueEntry::LTF_CSSFlag)
+    {
+        if (pqueueEntry->URL.GetLength())
+        {
+            pentryMT = new GFxLoadQueueEntryMT_LoadCSS(pqueueEntry, this);
+            if (pentryMT && pentryMT->pQueueEntry->CSSHolder.ToObject())
+            {
+                GASObject *pcssObj = pentryMT->pQueueEntry->CSSHolder.ToObject();
+                GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
+                while (pcur)
+                {
+                    pcur->pQueueEntry->CancelByCSS(pcssObj);
+                    pcur = pcur->pNext;
+                }
+            }
         }
-      }
     }
-  } else {
-    pentryMT = new GFxLoadQueueEntryMT_LoadMovie(pqueueEntry, this);
-    if (pentryMT) {
-      GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
-      while (pcur) {
-        if (pentryMT->pQueueEntry->pCharacter)
-          pcur->pQueueEntry->CancelByNamePath(
-              pentryMT->pQueueEntry->pCharacter->GetNamePath());
-        else
-          pcur->pQueueEntry->CancelByLevel(pentryMT->pQueueEntry->Level);
-        pcur = pcur->pNext;
-      }
+    else
+    {
+        pentryMT = new GFxLoadQueueEntryMT_LoadMovie(pqueueEntry, this);
+        if (pentryMT)
+        {
+            GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
+            while (pcur)
+            {
+                if (pentryMT->pQueueEntry->pCharacter)
+                    pcur->pQueueEntry->CancelByNamePath(pentryMT->pQueueEntry->pCharacter->GetNamePath());
+                else
+                    pcur->pQueueEntry->CancelByLevel(pentryMT->pQueueEntry->Level);
+                pcur = pcur->pNext;
+            }
+        }
     }
-  }
 
-  if (!pentryMT) {
-    delete pqueueEntry;
-    return;
-  }
+    if (!pentryMT)
+    {
+        delete pqueueEntry;
+        return;
+    }
 
-  if (pLoadQueueMTHead == NULL) {
-    pLoadQueueMTHead = pentryMT;
-  } else {
-    GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
-    while (pcur->pNext != NULL)
-      pcur = pcur->pNext;
-    pcur->pNext = pentryMT;
-    pentryMT->pPrev = pcur;
-  }
+    if (pLoadQueueMTHead == NULL)
+    {
+        pLoadQueueMTHead = pentryMT;
+    }
+    else
+    {
+        GFxLoadQueueEntryMT *pcur = pLoadQueueMTHead;
+        while (pcur->pNext != NULL)
+            pcur = pcur->pNext;
+        pcur->pNext = pentryMT;
+        pentryMT->pPrev = pcur;
+    }
 }
 
 // FUNCTION: 0x00954AD0
-bool GFxMovieRoot::GetVariable(GFxValue *result, const char *name) const {
-  if (!pLevel0Movie || !result)
+bool GFxMovieRoot::GetVariable(GFxValue *result, const char *name) const
+{
+    if (!pLevel0Movie || !result)
+        return false;
+
+    GFxDoublePrecisionGuard precision;
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    GASString path = env->CreateString(name);
+    pRetValHolder->ResetPos();
+    pRetValHolder->ResizeStringArray(0);
+
+    GASValue value;
+    if (env->GetVariable(path, &value))
+    {
+        ASValue2GFxValue(env, value, result);
+        return true;
+    }
     return false;
-
-  GFxDoublePrecisionGuard precision;
-  GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-  GASString path = env->CreateString(name);
-  pRetValHolder->ResetPos();
-  pRetValHolder->ResizeStringArray(0);
-
-  GASValue value;
-  if (env->GetVariable(path, &value)) {
-    ASValue2GFxValue(env, value, result);
-    return true;
-  }
-  return false;
 }
 
 // FUNCTION: 0x00954C20
-bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar,
-                                    UInt index, void *pdata, UInt count) {
-  if (!pLevel0Movie)
-    return false;
+bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, UInt index, void *pdata, UInt count)
+{
+    if (!pLevel0Movie)
+        return false;
 
-  GFxDoublePrecisionGuard dpg;
-  GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-  GASString path = penv->CreateString(ppathToVar);
-  GASValue val;
-  if (penv->GetVariable(path, &val) && val.IsObject()) {
-    GASObject *pobj = val.ToObject(penv);
-    if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array) {
-      GASArrayObject *parr = (GASArrayObject *)pobj;
-      pRetValHolder->ResetPos();
-      pRetValHolder->ResizeStringArray(0);
-      UInt sz = (UInt)parr->GetSize();
-      switch (type) {
-      case SA_Int: {
-        int *pvals = (int *)pdata;
-        for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i) {
-          GASValue *pval = parr->GetElementPtr(index + i);
-          if (pval)
-            pvals[i] = (int)pval->ToNumber(penv);
-          else
-            pvals[i] = 0;
+    GFxDoublePrecisionGuard dpg;
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    GASString path = penv->CreateString(ppathToVar);
+    GASValue val;
+    if (penv->GetVariable(path, &val) && val.IsObject())
+    {
+        GASObject *pobj = val.ToObject(penv);
+        if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array)
+        {
+            GASArrayObject *parr = (GASArrayObject *)pobj;
+            pRetValHolder->ResetPos();
+            pRetValHolder->ResizeStringArray(0);
+            UInt sz = (UInt)parr->GetSize();
+            switch (type)
+            {
+            case SA_Int: {
+                int *pvals = (int *)pdata;
+                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
+                {
+                    GASValue *pval = parr->GetElementPtr(index + i);
+                    if (pval)
+                        pvals[i] = (int)pval->ToNumber(penv);
+                    else
+                        pvals[i] = 0;
+                }
+            }
+            break;
+            case SA_Float: {
+                Float *pvals = (Float *)pdata;
+                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
+                {
+                    GASValue *pval = parr->GetElementPtr(index + i);
+                    if (pval)
+                        pvals[i] = (Float)pval->ToNumber(penv);
+                    else
+                        pvals[i] = 0.0f;
+                }
+            }
+            break;
+            case SA_Double: {
+                Double *pvals = (Double *)pdata;
+                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
+                {
+                    GASValue *pval = parr->GetElementPtr(index + i);
+                    if (pval)
+                        pvals[i] = (Double)pval->ToNumber(penv);
+                    else
+                        pvals[i] = 0.0;
+                }
+            }
+            break;
+            case SA_Value: {
+                GFxValue *pvals = (GFxValue *)pdata;
+                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
+                {
+                    GASValue *pval = parr->GetElementPtr(index + i);
+                    pvals[i].SetUndefined();
+                    if (pval)
+                        ASValue2GFxValue(penv, *pval, &pvals[i]);
+                    else
+                        pvals[i].SetUndefined();
+                }
+            }
+            break;
+            case SA_String: {
+                const char **pvals = (const char **)pdata;
+                UInt n = GTL::gmin(sz, count);
+                pRetValHolder->ResizeStringArray(n);
+                for (UInt i = 0; i < n; ++i)
+                {
+                    GASValue *pval = parr->GetElementPtr(index + i);
+                    if (pval)
+                    {
+                        GASString str = pval->ToString(penv);
+                        pvals[i] = str.ToCStr();
+                        pRetValHolder->StringArray[pRetValHolder->StringArrayPos++] = str;
+                    }
+                    else
+                        pvals[i] = 0;
+                }
+            }
+            break;
+            case SA_StringW: {
+                const wchar_t **pvals = (const wchar_t **)pdata;
+                UInt bufSize = 0;
+                UInt n = GTL::gmin(sz, count);
+                pRetValHolder->ResizeStringArray(n);
+                for (UInt i = 0; i < sz; ++i)
+                {
+                    GASValue *pval = parr->GetElementPtr(index + i);
+                    if (pval)
+                    {
+                        GASString str = pval->ToString(penv);
+                        pRetValHolder->StringArray[i] = str;
+                        bufSize += str.GetLength() + 1;
+                    }
+                }
+                wchar_t *pbuf = (wchar_t *)pRetValHolder->PreAllocateBuffer(bufSize * sizeof(wchar_t));
+                for (UInt i = 0; i < n; ++i)
+                {
+                    const char *pstr = pRetValHolder->StringArray[i].ToCStr();
+                    wchar_t *pdst = pbuf;
+                    UInt32 ch;
+                    while ((ch = GUTF8Util::DecodeNextChar(&pstr)) != 0)
+                    {
+                        *pbuf++ = (wchar_t)ch;
+                    }
+                    *pbuf++ = 0;
+                    pvals[i] = pdst;
+                }
+                pRetValHolder->ResizeStringArray(0);
+            }
+            break;
+            }
+            return true;
         }
-      } break;
-      case SA_Float: {
-        Float *pvals = (Float *)pdata;
-        for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i) {
-          GASValue *pval = parr->GetElementPtr(index + i);
-          if (pval)
-            pvals[i] = (Float)pval->ToNumber(penv);
-          else
-            pvals[i] = 0.0f;
-        }
-      } break;
-      case SA_Double: {
-        Double *pvals = (Double *)pdata;
-        for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i) {
-          GASValue *pval = parr->GetElementPtr(index + i);
-          if (pval)
-            pvals[i] = (Double)pval->ToNumber(penv);
-          else
-            pvals[i] = 0.0;
-        }
-      } break;
-      case SA_Value: {
-        GFxValue *pvals = (GFxValue *)pdata;
-        for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i) {
-          GASValue *pval = parr->GetElementPtr(index + i);
-          pvals[i].SetUndefined();
-          if (pval)
-            ASValue2GFxValue(penv, *pval, &pvals[i]);
-          else
-            pvals[i].SetUndefined();
-        }
-      } break;
-      case SA_String: {
-        const char **pvals = (const char **)pdata;
-        UInt n = GTL::gmin(sz, count);
-        pRetValHolder->ResizeStringArray(n);
-        for (UInt i = 0; i < n; ++i) {
-          GASValue *pval = parr->GetElementPtr(index + i);
-          if (pval) {
-            GASString str = pval->ToString(penv);
-            pvals[i] = str.ToCStr();
-            pRetValHolder->StringArray[pRetValHolder->StringArrayPos++] = str;
-          } else
-            pvals[i] = 0;
-        }
-      } break;
-      case SA_StringW: {
-        const wchar_t **pvals = (const wchar_t **)pdata;
-        UInt bufSize = 0;
-        UInt n = GTL::gmin(sz, count);
-        pRetValHolder->ResizeStringArray(n);
-        for (UInt i = 0; i < sz; ++i) {
-          GASValue *pval = parr->GetElementPtr(index + i);
-          if (pval) {
-            GASString str = pval->ToString(penv);
-            pRetValHolder->StringArray[i] = str;
-            bufSize += str.GetLength() + 1;
-          }
-        }
-        wchar_t *pbuf = (wchar_t *)pRetValHolder->PreAllocateBuffer(
-            bufSize * sizeof(wchar_t));
-        for (UInt i = 0; i < n; ++i) {
-          const char *pstr = pRetValHolder->StringArray[i].ToCStr();
-          wchar_t *pdst = pbuf;
-          UInt32 ch;
-          while ((ch = GUTF8Util::DecodeNextChar(&pstr)) != 0) {
-            *pbuf++ = (wchar_t)ch;
-          }
-          *pbuf++ = 0;
-          pvals[i] = pdst;
-        }
-        pRetValHolder->ResizeStringArray(0);
-      } break;
-      }
-      return true;
     }
-  }
-  return false;
+    return false;
 }
 
 // FUNCTION: 0x00955100 std::garray_base<GFxMovieRoot::LevelInfo>::remove
-template void
-GTL::garray_base<GFxMovieRoot::LevelInfo,
-                 GTL::garray<GFxMovieRoot::LevelInfo> >::remove(size_t);
+template void GTL::garray_base<GFxMovieRoot::LevelInfo, GTL::garray<GFxMovieRoot::LevelInfo> >::remove(size_t);
 
 // From src/ThirdParty_Scaleform/0x00955160_FUN_00955160.cpp
 // FUNCTION: 0x00955160 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >
-template void
-GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<GTL::ghash_node<
-    GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> >(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *,
-                          GASStringHashFunctor> &,
-    size_t);
+template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
+    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> >(
+    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &, size_t);
 
 // FUNCTION: 0x009558B0
-GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level) {
-  GFxResourceKey key = GFxMovieDataDef::CreateMovieFileKey("", 0, 0, 0, 0);
-  GPtr<GFxMovieDataDef> pdataDef =
-      *new GFxMovieDataDef(key, GFxMovieDataDef::MT_Empty, "");
-  GPtr<GFxMovieDefImpl> pdefImpl;
-  if (pdataDef) {
-    pdataDef->InitEmptyMovieDef();
-    pls->SetRelativePathForDataDef(pdataDef);
-    pdefImpl =
-        *new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl,
-                             0, pSharedState->GetDelegate(), true);
-  }
-  if (!pdefImpl)
-    return 0;
-  GFxSprite *psprite =
-      new GFxSprite(pdataDef, pdefImpl, this, 0, GFxResourceId(0x40000), true);
-  psprite->SetLevel(level);
-  SetLevelMovie(level, psprite);
-  return psprite;
+GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
+{
+    GFxResourceKey key = GFxMovieDataDef::CreateMovieFileKey("", 0, 0, 0, 0);
+    GPtr<GFxMovieDataDef> pdataDef = *new GFxMovieDataDef(key, GFxMovieDataDef::MT_Empty, "");
+    GPtr<GFxMovieDefImpl> pdefImpl;
+    if (pdataDef)
+    {
+        pdataDef->InitEmptyMovieDef();
+        pls->SetRelativePathForDataDef(pdataDef);
+        pdefImpl = *new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0,
+                                        pSharedState->GetDelegate(), true);
+    }
+    if (!pdefImpl)
+        return 0;
+    GFxSprite *psprite = new GFxSprite(pdataDef, pdefImpl, this, 0, GFxResourceId(0x40000), true);
+    psprite->SetLevel(level);
+    SetLevelMovie(level, psprite);
+    return psprite;
 }
 
 // FUNCTION: 0x009559F0
-int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer *timer) {
-  ++LastIntervalTimerId;
-  timer->SetId(LastIntervalTimerId);
-  IntervalTimers.push_back(timer);
-  return LastIntervalTimerId;
+int GFxMovieRoot::AddIntervalTimer(GASIntervalTimer *timer)
+{
+    ++LastIntervalTimerId;
+    timer->SetId(LastIntervalTimerId);
+    IntervalTimers.push_back(timer);
+    return LastIntervalTimerId;
 }
 
 // From src/ThirdParty_Scaleform/0x00955C70_FUN_00955C70.cpp
 // FUNCTION: 0x00955C70 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
-template void
-GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<GTL::ghash_node<
-    GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *,
-                          GASStringHashFunctor>::node_ref &,
-    size_t);
+template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
+    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
+    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t);
 
 // FUNCTION: 0x00955F90
-GFxMovieRoot::ActionEntry *
-GFxMovieRoot::ActionQueueType::InsertEntry(Priority prio) {
-  ActionEntry *pentry = pFreeEntry;
-  if (pentry) {
-    pFreeEntry = pentry->pNextEntry;
-    pentry->pNextEntry = 0;
-    --FreeEntriesCount;
-  } else {
-    pentry = new ActionEntry;
-    if (!pentry)
-      return 0;
-  }
+GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueType::InsertEntry(Priority prio)
+{
+    ActionEntry *pentry = pFreeEntry;
+    if (pentry)
+    {
+        pFreeEntry = pentry->pNextEntry;
+        pentry->pNextEntry = 0;
+        --FreeEntriesCount;
+    }
+    else
+    {
+        pentry = new ActionEntry;
+        if (!pentry)
+            return 0;
+    }
 
-  ActionQueueEntry &queue = Entries[prio];
-  if (queue.pInsertEntry == 0) {
-    pentry->pNextEntry = queue.pActionRoot;
-    queue.pActionRoot = pentry;
-  } else {
-    pentry->pNextEntry = queue.pInsertEntry->pNextEntry;
-    queue.pInsertEntry->pNextEntry = pentry;
-  }
-  queue.pInsertEntry = pentry;
-  if (pentry->pNextEntry == 0)
-    queue.pLastEntry = pentry;
-  pentry->SessionId = CurrentSessionId;
-  ++ModId;
-  return pentry;
+    ActionQueueEntry &queue = Entries[prio];
+    if (queue.pInsertEntry == 0)
+    {
+        pentry->pNextEntry = queue.pActionRoot;
+        queue.pActionRoot = pentry;
+    }
+    else
+    {
+        pentry->pNextEntry = queue.pInsertEntry->pNextEntry;
+        queue.pInsertEntry->pNextEntry = pentry;
+    }
+    queue.pInsertEntry = pentry;
+    if (pentry->pNextEntry == 0)
+        queue.pLastEntry = pentry;
+    pentry->SessionId = CurrentSessionId;
+    ++ModId;
+    return pentry;
 }
 
 // From src/ThirdParty_Scaleform/0x00956380_FUN_00956380.cpp
 // FUNCTION: 0x00956380 std::ghash_set::set
-template void
-GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set<GTL::ghash_node<
-    GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *,
-                          GASStringHashFunctor>::node_ref &);
+template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::set<
+    GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
+    const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &);
 
 // FUNCTION: 0x00956810
-GFxMovieRoot::ActionQueueIterator::~ActionQueueIterator() {
-  if (pLastEntry)
-    pActionQueue->AddToFreeList(pLastEntry);
+GFxMovieRoot::ActionQueueIterator::~ActionQueueIterator()
+{
+    if (pLastEntry)
+        pActionQueue->AddToFreeList(pLastEntry);
 }
 
 // FUNCTION: 0x00956830
-const GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueIterator::getNext() {
-  ActionQueueType *queue = pActionQueue;
-  if (queue->ModId != ModId) {
-    CurrentPrio = 0;
-    ModId = queue->ModId;
-  }
+const GFxMovieRoot::ActionEntry *GFxMovieRoot::ActionQueueIterator::getNext()
+{
+    ActionQueueType *queue = pActionQueue;
+    if (queue->ModId != ModId)
+    {
+        CurrentPrio = 0;
+        ModId = queue->ModId;
+    }
 
-  ActionEntry *entry = queue->Entries[CurrentPrio].pActionRoot;
-  while (!entry) {
-    ++CurrentPrio;
-    if (CurrentPrio >= AP_Count)
-      break;
-    entry = queue->Entries[CurrentPrio].pActionRoot;
-  }
-  if (entry) {
-    if (entry == queue->Entries[CurrentPrio].pInsertEntry)
-      queue->Entries[CurrentPrio].pInsertEntry = entry->pNextEntry;
-    pActionQueue->Entries[CurrentPrio].pActionRoot = entry->pNextEntry;
-    entry->pNextEntry = 0;
-  }
-  if (!pActionQueue->Entries[CurrentPrio].pActionRoot) {
-    pActionQueue->Entries[CurrentPrio].pInsertEntry = 0;
-    pActionQueue->Entries[CurrentPrio].pLastEntry = 0;
-  }
-  if (pLastEntry)
-    pActionQueue->AddToFreeList(pLastEntry);
-  pLastEntry = entry;
-  return entry;
+    ActionEntry *entry = queue->Entries[CurrentPrio].pActionRoot;
+    while (!entry)
+    {
+        ++CurrentPrio;
+        if (CurrentPrio >= AP_Count)
+            break;
+        entry = queue->Entries[CurrentPrio].pActionRoot;
+    }
+    if (entry)
+    {
+        if (entry == queue->Entries[CurrentPrio].pInsertEntry)
+            queue->Entries[CurrentPrio].pInsertEntry = entry->pNextEntry;
+        pActionQueue->Entries[CurrentPrio].pActionRoot = entry->pNextEntry;
+        entry->pNextEntry = 0;
+    }
+    if (!pActionQueue->Entries[CurrentPrio].pActionRoot)
+    {
+        pActionQueue->Entries[CurrentPrio].pInsertEntry = 0;
+        pActionQueue->Entries[CurrentPrio].pLastEntry = 0;
+    }
+    if (pLastEntry)
+        pActionQueue->AddToFreeList(pLastEntry);
+    pLastEntry = entry;
+    return entry;
 }
 
 // FUNCTION: 0x009568F0
-GFxMovieRoot::ActionQueueSessionIterator::ActionQueueSessionIterator(
-    ActionQueueType *queue, UInt sessionId)
-    : ActionQueueIterator(queue), SessionId(sessionId) {}
+GFxMovieRoot::ActionQueueSessionIterator::ActionQueueSessionIterator(ActionQueueType *queue, UInt sessionId)
+    : ActionQueueIterator(queue), SessionId(sessionId)
+{
+}
 
 // FUNCTION: 0x009569D0
-void GFxMovieRoot::DoActions() {
-  ActionQueueIterator iterator(&ActionQueue);
-  const ActionEntry *entry = iterator.getNext();
-  while (entry) {
-    entry->Execute(this);
-    entry = iterator.getNext();
-  }
+void GFxMovieRoot::DoActions()
+{
+    ActionQueueIterator iterator(&ActionQueue);
+    const ActionEntry *entry = iterator.getNext();
+    while (entry)
+    {
+        entry->Execute(this);
+        entry = iterator.getNext();
+    }
 }
 
 // FUNCTION: 0x00956A20
-void GFxMovieRoot::SetViewport(const GViewport &view) {
-  const int top = Viewport.Top;
-  const int width = Viewport.Width;
-  const int height = Viewport.Height;
-  const int left = Viewport.Left;
-  const Float scale = Viewport.Scale;
-  const Float aspect = Viewport.AspectRatio;
+void GFxMovieRoot::SetViewport(const GViewport &view)
+{
+    const int top = Viewport.Top;
+    const int width = Viewport.Width;
+    const int height = Viewport.Height;
+    const int left = Viewport.Left;
+    const Float scale = Viewport.Scale;
+    const Float aspect = Viewport.AspectRatio;
 
-  ViewportSet = true;
-  Viewport = view;
-  const GRectF oldRect = VisibleFrameRect;
-  UpdateViewport();
+    ViewportSet = true;
+    Viewport = view;
+    const GRectF oldRect = VisibleFrameRect;
+    UpdateViewport();
 
-  if (oldRect.Left != VisibleFrameRect.Left ||
-      oldRect.Right != VisibleFrameRect.Right ||
-      oldRect.Top != VisibleFrameRect.Top ||
-      oldRect.Bottom != VisibleFrameRect.Bottom ||
-      (ViewScaleMode == SM_NoScale &&
-       (width != Viewport.Width || height != Viewport.Height ||
-        left != Viewport.Left || top != Viewport.Top ||
-        scale != Viewport.Scale || aspect != Viewport.AspectRatio)) ||
-      (ViewScaleMode != SM_ExactFit &&
-       (width != Viewport.Width || height != Viewport.Height ||
-        aspect != Viewport.AspectRatio))) {
-    if (GetLevelMovie(0)) {
-      ActionEntry *action = InsertEmptyAction(AP_Frame);
-      if (action)
-        action->SetAction(GetLevelMovie(0), FUN_009BDBA0);
+    if (oldRect.Left != VisibleFrameRect.Left || oldRect.Right != VisibleFrameRect.Right ||
+        oldRect.Top != VisibleFrameRect.Top || oldRect.Bottom != VisibleFrameRect.Bottom ||
+        (ViewScaleMode == SM_NoScale &&
+         (width != Viewport.Width || height != Viewport.Height || left != Viewport.Left || top != Viewport.Top ||
+          scale != Viewport.Scale || aspect != Viewport.AspectRatio)) ||
+        (ViewScaleMode != SM_ExactFit &&
+         (width != Viewport.Width || height != Viewport.Height || aspect != Viewport.AspectRatio)))
+    {
+        if (GetLevelMovie(0))
+        {
+            ActionEntry *action = InsertEmptyAction(AP_Frame);
+            if (action)
+                action->SetAction(GetLevelMovie(0), FUN_009BDBA0);
+        }
     }
-  }
 }
 
 // FUNCTION: 0x00956E80
-bool GFxMovieRoot::Invoke(const char *name, GFxValue *result,
-                          const GFxValue *args, UInt count) {
-  if (!pLevel0Movie)
-    return false;
+bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const GFxValue *args, UInt count)
+{
+    if (!pLevel0Movie)
+        return false;
 
-  GFxDoublePrecisionGuard precision;
-  GASValue value;
-  GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-  for (int i = (int)count - 1; i >= 0; --i) {
-    const GFxValue &arg = args[i];
-    switch (arg.GetType()) {
-    case GFxValue::VT_Boolean:
-      env->Push(arg.GetBool());
-      break;
-    case GFxValue::VT_Null:
-      env->Push(GASValue::NULLTYPE);
-      break;
-    case GFxValue::VT_Number:
-      env->Push(arg.GetNumber());
-      break;
-    case GFxValue::VT_String:
-      env->Push(pGlobalContext->CreateString(arg.GetString()));
-      break;
-    case GFxValue::VT_StringW:
-      env->Push(pGlobalContext->CreateString(arg.GetStringW()));
-      break;
-    default:
-      env->Push(GASValue::UNDEFINED);
-      break;
-    }
-  }
-
-  void *alias;
-  bool ok;
-  if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-    ok = FUN_00950A90(name, alias, &value, count);
-  else
-    ok = pLevel0Movie->Invoke(name, &value, count);
-
-  env->Drop(count);
-  if (ok && result) {
-    pRetValHolder->ResetPos();
-    ASValue2GFxValue(env, value, result);
-  }
-  return ok;
-}
-
-// FUNCTION: 0x009570E0
-bool GFxMovieRoot::Invoke(const char *name, GFxValue *result,
-                          const char *format, ...) {
-  if (!pLevel0Movie)
-    return false;
-
-  GFxDoublePrecisionGuard precision;
-  GASValue value;
-  va_list args;
-  va_start(args, format);
-  void *alias;
-  bool ok;
-  if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-    ok = FUN_0094E9A0(name, alias, &value, format, args);
-  else
-    ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
-  va_end(args);
-
-  if (ok && result) {
-    pRetValHolder->ResetPos();
-    ASValue2GFxValue(pLevel0Movie->GetASEnvironment(), value, result);
-  }
-  return ok;
-}
-
-// FUNCTION: 0x009571D0
-bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result,
-                              const char *format, va_list args) {
-  if (pLevel0Movie) {
     GFxDoublePrecisionGuard precision;
     GASValue value;
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    for (int i = (int)count - 1; i >= 0; --i)
+    {
+        const GFxValue &arg = args[i];
+        switch (arg.GetType())
+        {
+        case GFxValue::VT_Boolean:
+            env->Push(arg.GetBool());
+            break;
+        case GFxValue::VT_Null:
+            env->Push(GASValue::NULLTYPE);
+            break;
+        case GFxValue::VT_Number:
+            env->Push(arg.GetNumber());
+            break;
+        case GFxValue::VT_String:
+            env->Push(pGlobalContext->CreateString(arg.GetString()));
+            break;
+        case GFxValue::VT_StringW:
+            env->Push(pGlobalContext->CreateString(arg.GetStringW()));
+            break;
+        default:
+            env->Push(GASValue::UNDEFINED);
+            break;
+        }
+    }
+
     void *alias;
     bool ok;
     if (unk9EC && (alias = FUN_009560D0(name)) != 0)
-      ok = FUN_0094E9A0(name, alias, &value, format, args);
+        ok = FUN_00950A90(name, alias, &value, count);
     else
-      ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
+        ok = pLevel0Movie->Invoke(name, &value, count);
 
-    if (ok && result) {
-      pRetValHolder->ResetPos();
-      ASValue2GFxValue(pLevel0Movie->GetASEnvironment(), value, result);
+    env->Drop(count);
+    if (ok && result)
+    {
+        pRetValHolder->ResetPos();
+        ASValue2GFxValue(env, value, result);
     }
     return ok;
-  }
-  return false;
+}
+
+// FUNCTION: 0x009570E0
+bool GFxMovieRoot::Invoke(const char *name, GFxValue *result, const char *format, ...)
+{
+    if (!pLevel0Movie)
+        return false;
+
+    GFxDoublePrecisionGuard precision;
+    GASValue value;
+    va_list args;
+    va_start(args, format);
+    void *alias;
+    bool ok;
+    if (unk9EC && (alias = FUN_009560D0(name)) != 0)
+        ok = FUN_0094E9A0(name, alias, &value, format, args);
+    else
+        ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
+    va_end(args);
+
+    if (ok && result)
+    {
+        pRetValHolder->ResetPos();
+        ASValue2GFxValue(pLevel0Movie->GetASEnvironment(), value, result);
+    }
+    return ok;
+}
+
+// FUNCTION: 0x009571D0
+bool GFxMovieRoot::InvokeArgs(const char *name, GFxValue *result, const char *format, va_list args)
+{
+    if (pLevel0Movie)
+    {
+        GFxDoublePrecisionGuard precision;
+        GASValue value;
+        void *alias;
+        bool ok;
+        if (unk9EC && (alias = FUN_009560D0(name)) != 0)
+            ok = FUN_0094E9A0(name, alias, &value, format, args);
+        else
+            ok = pLevel0Movie->InvokeArgs(name, &value, format, args);
+
+        if (ok && result)
+        {
+            pRetValHolder->ResetPos();
+            ASValue2GFxValue(pLevel0Movie->GetASEnvironment(), value, result);
+        }
+        return ok;
+    }
+    return false;
 }
 
 // FUNCTION: 0x00958090
-void GFxMovieRoot::AddStickyVariable(const GASString &fullPath,
-                                     const GASValue &val, SetVarType setType) {
-  GASStringContext sc(pGlobalContext, 8);
-  GASString path(sc.GetBuiltin(GASBuiltin_empty_));
-  GASString var(sc.GetBuiltin(GASBuiltin_empty_));
-  if (!GASEnvironment::ParsePath(&sc, fullPath, &path, &var)) {
-    if (var.IsEmpty())
-      return;
-    path = sc.GetBuiltin(GASBuiltin__level0);
-  } else {
-    bool isLevel = false;
-    if (path.GetSize() >= 5) {
-      if (memcmp(path.ToCStr(), "_root", 5) == 0) {
-        path = sc.GetBuiltin(GASBuiltin__level0) +
-               path.Substring(5, path.GetLength());
-      }
-      if (memcmp(path.ToCStr(), "_level", 6) == 0)
-        isLevel = true;
+void GFxMovieRoot::AddStickyVariable(const GASString &fullPath, const GASValue &val, SetVarType setType)
+{
+    GASStringContext sc(pGlobalContext, 8);
+    GASString path(sc.GetBuiltin(GASBuiltin_empty_));
+    GASString var(sc.GetBuiltin(GASBuiltin_empty_));
+    if (!GASEnvironment::ParsePath(&sc, fullPath, &path, &var))
+    {
+        if (var.IsEmpty())
+            return;
+        path = sc.GetBuiltin(GASBuiltin__level0);
     }
-    if (!isLevel)
-      path = sc.GetBuiltin(GASBuiltin__level0dot_) + path;
-  }
+    else
+    {
+        bool isLevel = false;
+        if (path.GetSize() >= 5)
+        {
+            if (memcmp(path.ToCStr(), "_root", 5) == 0)
+            {
+                path = sc.GetBuiltin(GASBuiltin__level0) + path.Substring(5, path.GetLength());
+            }
+            if (memcmp(path.ToCStr(), "_level", 6) == 0)
+                isLevel = true;
+        }
+        if (!isLevel)
+            path = sc.GetBuiltin(GASBuiltin__level0dot_) + path;
+    }
 
-  StickyVarNode *pnode = 0;
-  StickyVarNode *phead = 0;
-  if (StickyVariables.get(path, &phead) && phead) {
-    pnode = phead;
-    while (pnode) {
-      if (pnode->Name == var) {
-        pnode->Value = val;
-        if (!pnode->Permanent)
-          pnode->Permanent = (setType == SV_Permanent);
-        return;
-      }
-      pnode = pnode->pNext;
+    StickyVarNode *pnode = 0;
+    StickyVarNode *phead = 0;
+    if (StickyVariables.get(path, &phead) && phead)
+    {
+        pnode = phead;
+        while (pnode)
+        {
+            if (pnode->Name == var)
+            {
+                pnode->Value = val;
+                if (!pnode->Permanent)
+                    pnode->Permanent = (setType == SV_Permanent);
+                return;
+            }
+            pnode = pnode->pNext;
+        }
+        pnode = new StickyVarNode(var, val, setType == SV_Permanent);
+        if (pnode)
+        {
+            pnode->pNext = phead->pNext;
+            phead->pNext = pnode;
+        }
     }
-    pnode = new StickyVarNode(var, val, setType == SV_Permanent);
-    if (pnode) {
-      pnode->pNext = phead->pNext;
-      phead->pNext = pnode;
+    else
+    {
+        pnode = new StickyVarNode(var, val, setType == SV_Permanent);
+        if (pnode)
+            StickyVariables.set(path, pnode);
     }
-  } else {
-    pnode = new StickyVarNode(var, val, setType == SV_Permanent);
-    if (pnode)
-      StickyVariables.set(path, pnode);
-  }
 }
 
 void FUN_00913CB0(const GFxLogBase<GFxLog> *, const char *, ...);
 
-static GFxString GFx_MakeGfxUrl(const GFxString &url) {
-  GFxString res;
-  if (url.GetSize() > 4 &&
-      GFxString::CompareNoCase(url.ToCStr() + url.GetSize() - 4, ".swf") == 0) {
-    res = url;
-    res.Resize(res.GetSize() - 4);
-    res += ".gfx";
-  }
-  return res;
+static GFxString GFx_MakeGfxUrl(const GFxString &url)
+{
+    GFxString res;
+    if (url.GetSize() > 4 && GFxString::CompareNoCase(url.ToCStr() + url.GetSize() - 4, ".swf") == 0)
+    {
+        res = url;
+        res.Resize(res.GetSize() - 4);
+        res += ".gfx";
+    }
+    return res;
 }
 
 // FUNCTION: 0x00958CE0
-void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry,
-                                        GFxLoadStates *pls,
-                                        const GFxString &level0Path) {
-  GFxString urlStr(pentry->URL), urlStrGfx;
-  GPtr<GFxASCharacter> poldChar;
-  GFxASCharacter *pparent = 0;
-  GFxResourceId newCharId(GFxCharacterDef::CharId_EmptyMovieClip);
+void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
+{
+    GFxString urlStr(pentry->URL), urlStrGfx;
+    GPtr<GFxASCharacter> poldChar;
+    GFxASCharacter *pparent = 0;
+    GFxResourceId newCharId(GFxCharacterDef::CharId_EmptyMovieClip);
 
-  GFxLog *plog = pls->GetLog();
-  UInt loadFlags = pLevel0Def->GetLoadFlags();
+    GFxLog *plog = pls->GetLog();
+    UInt loadFlags = pLevel0Def->GetLoadFlags();
 
-  GPtr<GFxMovieDefImpl> pdefImpl;
-  GPtr<GFxSprite> pnewChar;
+    GPtr<GFxMovieDefImpl> pdefImpl;
+    GPtr<GFxSprite> pnewChar;
 
-  bool stripped = false;
+    bool stripped = false;
 
-  if (pentry->pCharacter) {
-    if (!(poldChar = pentry->pCharacter->ResolveCharacter(this)))
-      return;
-    if ((pparent = poldChar->GetParent()) == 0)
-      return;
-    stripped = (poldChar->GetResourceMovieDef()->GetSWFFlags() &
-                GFxMovieInfo::SWF_Stripped) != 0;
-    newCharId = poldChar->GetId();
-  } else if (pentry->Level != -1) {
-    if (GetLevelMovie(pentry->Level))
-      stripped =
-          (GetLevelMovie(pentry->Level)->GetResourceMovieDef()->GetSWFFlags() &
-           GFxMovieInfo::SWF_Stripped) != 0;
-    else if (GetLevelMovie(0))
-      stripped = (GetLevelMovie(0)->GetResourceMovieDef()->GetSWFFlags() &
-                  GFxMovieInfo::SWF_Stripped) != 0;
+    if (pentry->pCharacter)
+    {
+        if (!(poldChar = pentry->pCharacter->ResolveCharacter(this)))
+            return;
+        if ((pparent = poldChar->GetParent()) == 0)
+            return;
+        stripped = (poldChar->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
+        newCharId = poldChar->GetId();
+    }
+    else if (pentry->Level != -1)
+    {
+        if (GetLevelMovie(pentry->Level))
+            stripped =
+                (GetLevelMovie(pentry->Level)->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
+        else if (GetLevelMovie(0))
+            stripped = (GetLevelMovie(0)->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
 
-    ReleaseLevelMovie(pentry->Level);
-    newCharId = GFxResourceId(GFxResourceId::InvalidId);
-  } else {
-    return;
-  }
-
-  UInt fileLength = 0;
-  if (stripped)
-    urlStrGfx = GFx_MakeGfxUrl(urlStr);
-
-  if (urlStr.GetLength()) {
-    bool bilinear = false;
-    bool isImage = false;
-    if (urlStr[0] == 'i' || urlStr[0] == 'I') {
-      GFxString lurl = urlStr.ToLower();
-      if (lurl.Substring(0, 6) == "img://") {
-        bilinear = true;
-        isImage = true;
-      } else if (lurl.Substring(0, 8) == "imgps://") {
-        isImage = true;
-      }
+        ReleaseLevelMovie(pentry->Level);
+        newCharId = GFxResourceId(GFxResourceId::InvalidId);
+    }
+    else
+    {
+        return;
     }
 
-    if (isImage) {
-      GPtr<GFxImageLoader> pimageLoader = pSharedState->GetImageLoader();
-      GPtr<GFxImageResource> pimageRes =
-          *GFxLoaderImpl::LoadMovieImage(urlStr.ToCStr(), pimageLoader, plog);
-      if (pimageRes)
-        pdefImpl =
-            *CreateImageMovieDef(pimageRes, bilinear, urlStr.ToCStr(), pls);
-      else if (plog)
-        FUN_00913CB0(plog,
-                     "LoadMovieImageCallback failed to load image \"%s\"\n",
-                     urlStr.ToCStr());
-    } else {
-      UInt lf =
-          loadFlags | GFxLoader::LoadImageFiles | GFxLoader::LoadWaitCompletion;
-      if (pentry->QueitOpen)
-        lf |= GFxLoader::LoadQuietOpen;
+    UInt fileLength = 0;
+    if (stripped)
+        urlStrGfx = GFx_MakeGfxUrl(urlStr);
 
-      if (urlStrGfx.GetLength() > 0) {
-        GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie,
-                                        urlStrGfx, level0Path);
-        pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
-      }
-      if (!pdefImpl) {
-        GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie, urlStr,
-                                        level0Path);
-        pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
-      }
-      if (pdefImpl)
-        fileLength = pdefImpl->GetFileBytes();
-      else if (plog && !pentry->QueitOpen)
-        FUN_00913CB0(plog, "Error loading URL \"%s\"\n", urlStr.ToCStr());
+    if (urlStr.GetLength())
+    {
+        bool bilinear = false;
+        bool isImage = false;
+        if (urlStr[0] == 'i' || urlStr[0] == 'I')
+        {
+            GFxString lurl = urlStr.ToLower();
+            if (lurl.Substring(0, 6) == "img://")
+            {
+                bilinear = true;
+                isImage = true;
+            }
+            else if (lurl.Substring(0, 8) == "imgps://")
+            {
+                isImage = true;
+            }
+        }
+
+        if (isImage)
+        {
+            GPtr<GFxImageLoader> pimageLoader = pSharedState->GetImageLoader();
+            GPtr<GFxImageResource> pimageRes = *GFxLoaderImpl::LoadMovieImage(urlStr.ToCStr(), pimageLoader, plog);
+            if (pimageRes)
+                pdefImpl = *CreateImageMovieDef(pimageRes, bilinear, urlStr.ToCStr(), pls);
+            else if (plog)
+                FUN_00913CB0(plog, "LoadMovieImageCallback failed to load image \"%s\"\n", urlStr.ToCStr());
+        }
+        else
+        {
+            UInt lf = loadFlags | GFxLoader::LoadImageFiles | GFxLoader::LoadWaitCompletion;
+            if (pentry->QueitOpen)
+                lf |= GFxLoader::LoadQuietOpen;
+
+            if (urlStrGfx.GetLength() > 0)
+            {
+                GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie, urlStrGfx, level0Path);
+                pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
+            }
+            if (!pdefImpl)
+            {
+                GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadMovie, urlStr, level0Path);
+                pdefImpl = *GFxLoaderImpl::CreateMovie_LoadState(pls, loc, lf);
+            }
+            if (pdefImpl)
+                fileLength = pdefImpl->GetFileBytes();
+            else if (plog && !pentry->QueitOpen)
+                FUN_00913CB0(plog, "Error loading URL \"%s\"\n", urlStr.ToCStr());
+        }
+
+        if (pdefImpl)
+            pnewChar = *new GFxSprite(pdefImpl->GetDataDef(), pdefImpl, this, pparent, newCharId, true);
     }
 
-    if (pdefImpl)
-      pnewChar = *new GFxSprite(pdefImpl->GetDataDef(), pdefImpl, this, pparent,
-                                newCharId, true);
-  }
+    bool loadSuccess = (pnewChar.GetPtr() != 0);
 
-  bool loadSuccess = (pnewChar.GetPtr() != 0);
+    if (pentry->Level == -1)
+    {
+        if (!pnewChar)
+        {
+            GFxCharacterCreateInfo ccinfo = pparent->GetResourceMovieDef()->GetCharacterCreateInfo(
+                GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip));
+            pnewChar = *static_cast<GFxSprite *>(
+                ccinfo.pCharDef->CreateCharacterInstance(pparent, newCharId, ccinfo.pBindDefImpl));
+        }
+        if (pnewChar)
+        {
+            pnewChar->SetCreateFrame(poldChar->GetCreateFrame());
+            pnewChar->SetDepth(poldChar->GetDepth());
+            if (!poldChar->HasInstanceBasedName())
+                pnewChar->SetName(poldChar->GetName());
+            pparent->ReplaceChildCharacter(poldChar, pnewChar);
+            ResolveStickyVariables(pnewChar);
+        }
+    }
+    else
+    {
+        if (pnewChar)
+        {
+            pnewChar->SetLevel(pentry->Level);
+            SetLevelMovie(pentry->Level, pnewChar);
+            LevelClipsChanged = false;
+            ResolveStickyVariables(pnewChar);
+        }
+        if (!pLevel0Movie && plog)
+        {
+            FUN_00913CB0(plog, "_level0 unloaded - no further playback possible\n");
+            return;
+        }
+    }
 
-  if (pentry->Level == -1) {
-    if (!pnewChar) {
-      GFxCharacterCreateInfo ccinfo =
-          pparent->GetResourceMovieDef()->GetCharacterCreateInfo(
-              GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip));
-      pnewChar =
-          *static_cast<GFxSprite *>(ccinfo.pCharDef->CreateCharacterInstance(
-              pparent, newCharId, ccinfo.pBindDefImpl));
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    GASMovieClipLoader *pmcl = static_cast<GASMovieClipLoader *>(pentry->MovieClipLoaderHolder.ToObject(penv));
+    if (loadSuccess)
+    {
+        if (pmcl)
+        {
+            pmcl->NotifyOnLoadStart(penv, pnewChar);
+            pmcl->NotifyOnLoadProgress(penv, pnewChar, fileLength, fileLength);
+            pmcl->NotifyOnLoadComplete(penv, pnewChar, 0);
+        }
+        pnewChar->ExecuteFrame0Events();
+        DoActions();
+        if (pmcl)
+            pmcl->NotifyOnLoadInit(penv, pnewChar);
     }
-    if (pnewChar) {
-      pnewChar->SetCreateFrame(poldChar->GetCreateFrame());
-      pnewChar->SetDepth(poldChar->GetDepth());
-      if (!poldChar->HasInstanceBasedName())
-        pnewChar->SetName(poldChar->GetName());
-      pparent->ReplaceChildCharacter(poldChar, pnewChar);
-      ResolveStickyVariables(pnewChar);
+    else
+    {
+        if (pmcl)
+        {
+            if (urlStr.GetLength())
+                pmcl->NotifyOnLoadError(penv, pnewChar, "URLNotFound", 0);
+            else
+                pmcl->NotifyOnLoadError(penv, pnewChar, "Unknown error", 0);
+        }
     }
-  } else {
-    if (pnewChar) {
-      pnewChar->SetLevel(pentry->Level);
-      SetLevelMovie(pentry->Level, pnewChar);
-      LevelClipsChanged = false;
-      ResolveStickyVariables(pnewChar);
-    }
-    if (!pLevel0Movie && plog) {
-      FUN_00913CB0(plog, "_level0 unloaded - no further playback possible\n");
-      return;
-    }
-  }
-
-  GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-  GASMovieClipLoader *pmcl = static_cast<GASMovieClipLoader *>(
-      pentry->MovieClipLoaderHolder.ToObject(penv));
-  if (loadSuccess) {
-    if (pmcl) {
-      pmcl->NotifyOnLoadStart(penv, pnewChar);
-      pmcl->NotifyOnLoadProgress(penv, pnewChar, fileLength, fileLength);
-      pmcl->NotifyOnLoadComplete(penv, pnewChar, 0);
-    }
-    pnewChar->ExecuteFrame0Events();
-    DoActions();
-    if (pmcl)
-      pmcl->NotifyOnLoadInit(penv, pnewChar);
-  } else {
-    if (pmcl) {
-      if (urlStr.GetLength())
-        pmcl->NotifyOnLoadError(penv, pnewChar, "URLNotFound", 0);
-      else
-        pmcl->NotifyOnLoadError(penv, pnewChar, "Unknown error", 0);
-    }
-  }
 }
 
 // FUNCTION: 0x0095A3B0
-bool GFxMovieRoot::SetVariable(const char *name, const GFxValue &input,
-                               SetVarType mode) {
-  if (!pLevel0Movie)
-    return false;
+bool GFxMovieRoot::SetVariable(const char *name, const GFxValue &input, SetVarType mode)
+{
+    if (!pLevel0Movie)
+        return false;
 
-  if (!name) {
-    if (GetLog())
-      GetLog()->LogError(
-          "Error: NULL pathToVar passed to SetVariable/SetDouble()\n");
-    return false;
-  }
+    if (!name)
+    {
+        if (GetLog())
+            GetLog()->LogError("Error: NULL pathToVar passed to SetVariable/SetDouble()\n");
+        return false;
+    }
 
-  GFxDoublePrecisionGuard precision;
-  GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-  GASString path = env->CreateString(name);
-  GASValue value;
-  GFxValue2ASValue(input, &value);
+    GFxDoublePrecisionGuard precision;
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    GASString path = env->CreateString(name);
+    GASValue value;
+    GFxValue2ASValue(input, &value);
 
-  bool result = pLevel0Movie->GetASEnvironment()->SetVariable(
-      path, value, 0, mode == SV_Normal);
-  if ((!result && mode != SV_Normal) || mode == SV_Permanent)
-    AddStickyVariable(path, value, mode);
-  return result;
+    bool result = pLevel0Movie->GetASEnvironment()->SetVariable(path, value, 0, mode == SV_Normal);
+    if ((!result && mode != SV_Normal) || mode == SV_Permanent)
+        AddStickyVariable(path, value, mode);
+    return result;
 }
 
 // FUNCTION: 0x0095A510
-bool GFxMovieRoot::SetVariableArray(SetArrayType type, const char *name,
-                                    UInt index, const void *data, UInt count,
-                                    SetVarType mode) {
-  if (!pLevel0Movie)
-    return false;
+bool GFxMovieRoot::SetVariableArray(SetArrayType type, const char *name, UInt index, const void *data, UInt count,
+                                    SetVarType mode)
+{
+    if (!pLevel0Movie)
+        return false;
 
-  GFxDoublePrecisionGuard precision;
-  GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-  GASString path = env->CreateString(name);
-  GPtr<GASArrayObject> array;
-  GASValue existing;
-  GASObject *object;
-  if (env->GetVariable(path, &existing) && existing.IsObject() &&
-      (object = existing.ToObject(env)) &&
-      object->GetObjectType() == GASObjectInterface::Object_Array) {
-    array = static_cast<GASArrayObject *>(object);
-  } else {
-    array = *new GASArrayObject(pLevel0Movie->GetASEnvironment());
-  }
-  if (index + count > (UInt)array->GetSize())
-    array->Resize(index + count);
-
-  switch (type) {
-  case SA_Int:
-    for (UInt i = 0; i < count; ++i)
-      array->SetElement(index + i, GASValue(static_cast<const int *>(data)[i]));
-    break;
-  case SA_Float:
-    for (UInt i = 0; i < count; ++i)
-      array->SetElement(index + i,
-                        GASValue(static_cast<const Float *>(data)[i]));
-    break;
-  case SA_Double:
-    for (UInt i = 0; i < count; ++i)
-      array->SetElement(index + i,
-                        GASValue(static_cast<const Double *>(data)[i]));
-    break;
-  case SA_Value:
-    for (UInt i = 0; i < count; ++i) {
-      GASValue value;
-      GFxValue2ASValue(static_cast<const GFxValue *>(data)[i], &value);
-      array->SetElement(index + i, value);
+    GFxDoublePrecisionGuard precision;
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    GASString path = env->CreateString(name);
+    GPtr<GASArrayObject> array;
+    GASValue existing;
+    GASObject *object;
+    if (env->GetVariable(path, &existing) && existing.IsObject() && (object = existing.ToObject(env)) &&
+        object->GetObjectType() == GASObjectInterface::Object_Array)
+    {
+        array = static_cast<GASArrayObject *>(object);
     }
-    break;
-  case SA_String:
-    for (UInt i = 0; i < count; ++i)
-      array->SetElement(index + i,
-                        GASValue(pGlobalContext->CreateString(
-                            static_cast<const char *const *>(data)[i])));
-    break;
-  case SA_StringW:
-    for (UInt i = 0; i < count; ++i)
-      array->SetElement(index + i,
-                        GASValue(pGlobalContext->CreateString(
-                            static_cast<const wchar_t *const *>(data)[i])));
-    break;
-  }
+    else
+    {
+        array = *new GASArrayObject(pLevel0Movie->GetASEnvironment());
+    }
+    if (index + count > (UInt)array->GetSize())
+        array->Resize(index + count);
 
-  GASValue value;
-  value.SetAsObject(array);
-  bool result = pLevel0Movie->GetASEnvironment()->SetVariable(
-      path, value, 0, mode == SV_Normal);
-  if ((!result && mode != SV_Normal) || mode == SV_Permanent)
-    AddStickyVariable(path, value, mode);
-  return result;
+    switch (type)
+    {
+    case SA_Int:
+        for (UInt i = 0; i < count; ++i)
+            array->SetElement(index + i, GASValue(static_cast<const int *>(data)[i]));
+        break;
+    case SA_Float:
+        for (UInt i = 0; i < count; ++i)
+            array->SetElement(index + i, GASValue(static_cast<const Float *>(data)[i]));
+        break;
+    case SA_Double:
+        for (UInt i = 0; i < count; ++i)
+            array->SetElement(index + i, GASValue(static_cast<const Double *>(data)[i]));
+        break;
+    case SA_Value:
+        for (UInt i = 0; i < count; ++i)
+        {
+            GASValue value;
+            GFxValue2ASValue(static_cast<const GFxValue *>(data)[i], &value);
+            array->SetElement(index + i, value);
+        }
+        break;
+    case SA_String:
+        for (UInt i = 0; i < count; ++i)
+            array->SetElement(index + i,
+                              GASValue(pGlobalContext->CreateString(static_cast<const char *const *>(data)[i])));
+        break;
+    case SA_StringW:
+        for (UInt i = 0; i < count; ++i)
+            array->SetElement(index + i,
+                              GASValue(pGlobalContext->CreateString(static_cast<const wchar_t *const *>(data)[i])));
+        break;
+    }
+
+    GASValue value;
+    value.SetAsObject(array);
+    bool result = pLevel0Movie->GetASEnvironment()->SetVariable(path, value, 0, mode == SV_Normal);
+    if ((!result && mode != SV_Normal) || mode == SV_Permanent)
+        AddStickyVariable(path, value, mode);
+    return result;
 }
 
 // FUNCTION: 0x0095A990
-bool GFxMovieRoot::SetVariableArraySize(const char *name, UInt size,
-                                        SetVarType mode) {
-  if (!pLevel0Movie)
-    return false;
+bool GFxMovieRoot::SetVariableArraySize(const char *name, UInt size, SetVarType mode)
+{
+    if (!pLevel0Movie)
+        return false;
 
-  GASEnvironment *env = pLevel0Movie->GetASEnvironment();
-  GASString path = env->CreateString(name);
-  GPtr<GASArrayObject> array;
-  GASValue existing;
-  if (env->GetVariable(path, &existing) && existing.IsObject()) {
-    GASObject *object = existing.ToObject(env);
-    if (object && object->GetObjectType() == GASObjectInterface::Object_Array) {
-      array = static_cast<GASArrayObject *>(object);
-      if (size != (UInt)array->GetSize())
-        array->Resize(size);
-      return true;
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    GASString path = env->CreateString(name);
+    GPtr<GASArrayObject> array;
+    GASValue existing;
+    if (env->GetVariable(path, &existing) && existing.IsObject())
+    {
+        GASObject *object = existing.ToObject(env);
+        if (object && object->GetObjectType() == GASObjectInterface::Object_Array)
+        {
+            array = static_cast<GASArrayObject *>(object);
+            if (size != (UInt)array->GetSize())
+                array->Resize(size);
+            return true;
+        }
     }
-  }
 
-  array = *new GASArrayObject(pLevel0Movie->GetASEnvironment());
-  array->Resize(size);
-  GASValue value;
-  value.SetAsObject(array);
-  bool result = pLevel0Movie->GetASEnvironment()->SetVariable(
-      path, value, 0, mode == SV_Normal);
-  if ((!result && mode != SV_Normal) || mode == SV_Permanent)
-    AddStickyVariable(path, value, mode);
-  return result;
+    array = *new GASArrayObject(pLevel0Movie->GetASEnvironment());
+    array->Resize(size);
+    GASValue value;
+    value.SetAsObject(array);
+    bool result = pLevel0Movie->GetASEnvironment()->SetVariable(path, value, 0, mode == SV_Normal);
+    if ((!result && mode != SV_Normal) || mode == SV_Permanent)
+        AddStickyVariable(path, value, mode);
+    return result;
 }
 
 // FUNCTION: 0x0095AFC0 GFxMovieRoot::SetMouseCursorCount
 
 #pragma inline_depth(0)
-Float Emit_GFxMovieRoot_GetBackgroundAlpha(const GFxMovieRoot *self) {
-  return self->GFxMovieRoot::GetBackgroundAlpha();
+Float Emit_GFxMovieRoot_GetBackgroundAlpha(const GFxMovieRoot *self)
+{
+    return self->GFxMovieRoot::GetBackgroundAlpha();
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-void Emit_GFxMovieRoot_SetBackgroundColor(GFxMovieRoot *self, GColor color) {
-  return self->GFxMovieRoot::SetBackgroundColor(color);
+void Emit_GFxMovieRoot_SetBackgroundColor(GFxMovieRoot *self, GColor color)
+{
+    return self->GFxMovieRoot::SetBackgroundColor(color);
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-void Emit_GFxMovieRoot_SetActionErrorsSuppress(GFxMovieRoot *self, bool flag) {
-  return self->GFxMovieRoot::SetActionErrorsSuppress(flag);
+void Emit_GFxMovieRoot_SetActionErrorsSuppress(GFxMovieRoot *self, bool flag)
+{
+    return self->GFxMovieRoot::SetActionErrorsSuppress(flag);
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-void Emit_GFxMovieRoot_SetVerboseAction(GFxMovieRoot *self, bool flag) {
-  return self->GFxMovieRoot::SetVerboseAction(flag);
+void Emit_GFxMovieRoot_SetVerboseAction(GFxMovieRoot *self, bool flag)
+{
+    return self->GFxMovieRoot::SetVerboseAction(flag);
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-UInt Emit_GFxMovieRoot_GetMouseCursorCount(const GFxMovieRoot *self) {
-  return self->GFxMovieRoot::GetMouseCursorCount();
+UInt Emit_GFxMovieRoot_GetMouseCursorCount(const GFxMovieRoot *self)
+{
+    return self->GFxMovieRoot::GetMouseCursorCount();
 }
 #pragma inline_depth()
 
@@ -1329,48 +1439,57 @@ UInt Emit_GFxMovieRoot_GetMouseCursorCount(const GFxMovieRoot *self) {
 // FUNCTION: 0x0095B030 GFxMovieRoot::GetBackgroundAlpha
 
 // FUNCTION: 0x0095B050
-void *GFxMovieRoot::GetUserData() const { return UserData; }
+void *GFxMovieRoot::GetUserData() const
+{
+    return UserData;
+}
 
 #pragma inline_depth(0)
-void Emit_GFxMovieRoot_SetSafeRect(GFxMovieRoot *self, const GRectF &rect) {
-  return self->GFxMovieRoot::SetSafeRect(rect);
+void Emit_GFxMovieRoot_SetSafeRect(GFxMovieRoot *self, const GRectF &rect)
+{
+    return self->GFxMovieRoot::SetSafeRect(rect);
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-GRectF Emit_GFxMovieRoot_GetSafeRect(const GFxMovieRoot *self) {
-  return self->GFxMovieRoot::GetSafeRect();
+GRectF Emit_GFxMovieRoot_GetSafeRect(const GFxMovieRoot *self)
+{
+    return self->GFxMovieRoot::GetSafeRect();
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-bool Emit_GFxMovieRoot_IsNoInvisibleAdvanceFlagSet(const GFxMovieRoot *self) {
-  return self->GFxMovieRoot::IsNoInvisibleAdvanceFlagSet();
+bool Emit_GFxMovieRoot_IsNoInvisibleAdvanceFlagSet(const GFxMovieRoot *self)
+{
+    return self->GFxMovieRoot::IsNoInvisibleAdvanceFlagSet();
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-void Emit_GFxMovieRoot_ClearNoInvisibleAdvanceFlag(GFxMovieRoot *self) {
-  return self->GFxMovieRoot::ClearNoInvisibleAdvanceFlag();
+void Emit_GFxMovieRoot_ClearNoInvisibleAdvanceFlag(GFxMovieRoot *self)
+{
+    return self->GFxMovieRoot::ClearNoInvisibleAdvanceFlag();
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-void Emit_GFxMovieRoot_SetNoInvisibleAdvanceFlag(GFxMovieRoot *self,
-                                                 bool flag) {
-  return self->GFxMovieRoot::SetNoInvisibleAdvanceFlag(flag);
+void Emit_GFxMovieRoot_SetNoInvisibleAdvanceFlag(GFxMovieRoot *self, bool flag)
+{
+    return self->GFxMovieRoot::SetNoInvisibleAdvanceFlag(flag);
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-bool Emit_GFxMovieRoot_IsMovieFocused(const GFxMovieRoot *self) {
-  return self->GFxMovieRoot::IsMovieFocused();
+bool Emit_GFxMovieRoot_IsMovieFocused(const GFxMovieRoot *self)
+{
+    return self->GFxMovieRoot::IsMovieFocused();
 }
 #pragma inline_depth()
 
 #pragma inline_depth(0)
-void Emit_GFxMovieRoot_SetUserData(GFxMovieRoot *self, void *data) {
-  return self->GFxMovieRoot::SetUserData(data);
+void Emit_GFxMovieRoot_SetUserData(GFxMovieRoot *self, void *data)
+{
+    return self->GFxMovieRoot::SetUserData(data);
 }
 #pragma inline_depth()
 
@@ -1386,15 +1505,17 @@ void Emit_GFxMovieRoot_SetUserData(GFxMovieRoot *self, void *data) {
 
 // FUNCTION: 0x0095B0C0 GFxMovieRoot::GetSharedImpl
 #pragma inline_depth(0)
-GFxSharedState *EmitMovieRootGetSharedImpl(const GFxMovieRoot &root) {
-  return root.GFxMovieRoot::GetSharedImpl();
+GFxSharedState *EmitMovieRootGetSharedImpl(const GFxMovieRoot &root)
+{
+    return root.GFxMovieRoot::GetSharedImpl();
 }
 #pragma inline_depth()
 
 // FUNCTION: 0x0095B0E0 GFxMovieRoot::GetVisibleFrameRect
 #pragma inline_depth(0)
-GRectF EmitMovieRootGetVisibleFrameRect(const GFxMovieRoot &root) {
-  return root.GFxMovieRoot::GetVisibleFrameRect();
+GRectF EmitMovieRootGetVisibleFrameRect(const GFxMovieRoot &root)
+{
+    return root.GFxMovieRoot::GetVisibleFrameRect();
 }
 #pragma inline_depth()
 
@@ -1403,17 +1524,18 @@ GRectF EmitMovieRootGetVisibleFrameRect(const GFxMovieRoot &root) {
 // FUNCTION: 0x0095B170 GFxMovieRoot::SetSafeRect
 
 // FUNCTION: 0x0095B1C0
-void GFxMovieRoot::SetBackgroundAlpha(Float alpha) {
-  UByte value = (UByte)(int)(alpha * 255.0);
-  if (value >= 255)
-    value = (UByte)(value | 0xff);
-  BackgroundColor.SetAlpha(value);
+void GFxMovieRoot::SetBackgroundAlpha(Float alpha)
+{
+    UByte value = (UByte)(int)(alpha * 255.0);
+    if (value >= 255)
+        value = (UByte)(value | 0xff);
+    BackgroundColor.SetAlpha(value);
 }
 
 // FUNCTION: 0x00966FA0 GFxMovieRoot::IsKeyboardFocused
 #pragma inline_depth(0)
-bool IsCharacterKeyboardFocused(const GFxMovieRoot &root,
-                                const GFxASCharacter *character) {
-  return root.IsKeyboardFocused(character);
+bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *character)
+{
+    return root.IsKeyboardFocused(character);
 }
 #pragma inline_depth()

@@ -69,8 +69,7 @@ template void GFxLogBase<GASEnvironment>::LogAction(const char *, ...) const;
 template void GFxLogBase<GFxStream>::LogParseAction(const char *, ...) const;
 
 // FUNCTION: 0x00933CF0 GFxLogBase<GFxLoadProcess>::LogParseAction
-template void GFxLogBase<GFxLoadProcess>::LogParseAction(const char *,
-                                                         ...) const;
+template void GFxLogBase<GFxLoadProcess>::LogParseAction(const char *, ...) const;
 
 // FUNCTION: 0x00934020 GFxLogBase<GFxActionLogger>::`scalar deleting destructor'
 // FUNCTION: 0x009470E0 GFxLogBase<GFxStream>::LogParseShape

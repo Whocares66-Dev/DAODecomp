@@ -5,12 +5,12 @@
 #include <stddef.h>
 class MovieRefPtr;
 
-class GuiMovieRef {
-public:
-  GuiMovieRef(MovieRefPtr m); // 0x00528100
+class GuiMovieRef
+{
+  public:
+    GuiMovieRef(MovieRefPtr m); // 0x00528100
 
-  int movie; // +0x0
+    int movie; // +0x0
 };
-typedef char
-    GuiMovieRef_off_movie[offsetof(GuiMovieRef, movie) == 0x0 ? 1 : -1];
+typedef char GuiMovieRef_off_movie[offsetof(GuiMovieRef, movie) == 0x0 ? 1 : -1];
 typedef char GuiMovieRef_size[sizeof(GuiMovieRef) == 0x4 ? 1 : -1];

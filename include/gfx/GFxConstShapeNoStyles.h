@@ -8,46 +8,46 @@
 
 #include "GFxShapeBase.h"
 
-class GFxConstShapeNoStyles : public GFxShapeBase {
-public:
-  GFxConstShapeNoStyles() : pPaths(0) {}
-  virtual ~GFxConstShapeNoStyles(); // slot 0, 0x00949710 (shared with the base)
+class GFxConstShapeNoStyles : public GFxShapeBase
+{
+  public:
+    GFxConstShapeNoStyles() : pPaths(0)
+    {
+    }
+    virtual ~GFxConstShapeNoStyles(); // slot 0, 0x00949710 (shared with the base)
 
-  virtual bool PointTestLocal(
-      const GPointF &pt, bool testShape,
-      const GFxCharacter *pinst) const; // slot 3, 0x0094C540 (via 0x0094CA80)
-  virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                    GFxScale9GridInfo *s9g) const; // 0x0094C300
-  virtual void ComputeBound(GRectF *out) const;    // 0x00949730 -> 0x00948F80
-  virtual void MakeCompoundShape(GCompoundShape *cs,
-                                 Float tolerance) const; // 0x0094C330
-  virtual UInt32 vf07() const;                           // 0x009469F0
-  virtual bool vf08(const GFxShapeBase &other) const;    // 0x00948B90
-  virtual const UByte *vf16() const;         // 0x004431A0: returns pPaths
-  virtual UInt vf17() const;                 // 0x004137B0 (Stub::ReturnZero)
-  virtual void vf18(UInt *a, UInt *b) const; // 0x00946A10
-  virtual PathsIterator *GetPathsIterator() const; // 0x0094A1E0
+    virtual bool PointTestLocal(const GPointF &pt, bool testShape,
+                                const GFxCharacter *pinst) const; // slot 3, 0x0094C540 (via 0x0094CA80)
+    virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                      GFxScale9GridInfo *s9g) const; // 0x0094C300
+    virtual void ComputeBound(GRectF *out) const;    // 0x00949730 -> 0x00948F80
+    virtual void MakeCompoundShape(GCompoundShape *cs,
+                                   Float tolerance) const; // 0x0094C330
+    virtual UInt32 vf07() const;                           // 0x009469F0
+    virtual bool vf08(const GFxShapeBase &other) const;    // 0x00948B90
+    virtual const UByte *vf16() const;                     // 0x004431A0: returns pPaths
+    virtual UInt vf17() const;                             // 0x004137B0 (Stub::ReturnZero)
+    virtual void vf18(UInt *a, UInt *b) const;             // 0x00946A10
+    virtual PathsIterator *GetPathsIterator() const;       // 0x0094A1E0
 
-  GFxSwfPathData::PathsIterator GetNativePathsIterator() const {
-    return GFxSwfPathData::PathsIterator(this);
-  }
-  UInt32 ComputeGeometryHash() const; // 0x00948830
-  // PointTestLocal's worker (its only caller): the even-odd fill test over the
-  // native paths and, when the shape has line styles, the generated strokes
-  // (ret 0x10).
-  bool PointInShape(GFxSwfPathData::PathsIterator &it,
-                    const GFxScale9GridInfo *s9g, Float x,
-                    Float y) const; // 0x0094ACA0
-  void Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes,
-            bool withStyle,
-            GFxPathAllocator *pathAllocator = NULL); // 0x0094C350
-  void Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes,
-            bool withStyle, GFxFillStyleArray *fillStyles,
-            GFxLineStyleArray *lineStyles,
-            GFxPathAllocator *pathAllocator = NULL); // 0x00949740
+    GFxSwfPathData::PathsIterator GetNativePathsIterator() const
+    {
+        return GFxSwfPathData::PathsIterator(this);
+    }
+    UInt32 ComputeGeometryHash() const; // 0x00948830
+    // PointTestLocal's worker (its only caller): the even-odd fill test over the
+    // native paths and, when the shape has line styles, the generated strokes
+    // (ret 0x10).
+    bool PointInShape(GFxSwfPathData::PathsIterator &it, const GFxScale9GridInfo *s9g, Float x,
+                      Float y) const; // 0x0094ACA0
+    void Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes, bool withStyle,
+              GFxPathAllocator *pathAllocator = NULL); // 0x0094C350
+    void Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes, bool withStyle, GFxFillStyleArray *fillStyles,
+              GFxLineStyleArray *lineStyles,
+              GFxPathAllocator *pathAllocator = NULL); // 0x00949740
 
-protected:
-  const UByte *pPaths; // +0x30
+  protected:
+    const UByte *pPaths; // +0x30
 };
 
 #endif

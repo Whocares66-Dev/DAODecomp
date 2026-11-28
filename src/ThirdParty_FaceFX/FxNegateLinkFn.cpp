@@ -1,12 +1,15 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxNegateLinkFn.h"
 
-namespace Stub {
+namespace Stub
+{
 OC3Ent::Face::FxObject *ReturnZero();
 }
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 
 extern FxClass *DAT_00C4BD6C;
 FxClass *CreateFxLinkFnClass();
@@ -15,36 +18,40 @@ extern FxClass *DAT_00C4BD88;
 FxClass *CreateFxNegateLinkFnClass();
 
 // FUNCTION: 0x00A10520
-FxClass *CreateFxNegateLinkFnClass() {
-  return new FxClass("FxNegateLinkFn", 0,
-                     DAT_00C4BD6C ? DAT_00C4BD6C
-                                  : (DAT_00C4BD6C = CreateFxLinkFnClass()),
-                     sizeof(FxNegateLinkFn), Stub::ReturnZero);
+FxClass *CreateFxNegateLinkFnClass()
+{
+    return new FxClass("FxNegateLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+                       sizeof(FxNegateLinkFn), Stub::ReturnZero);
 }
 
 // FUNCTION: 0x00A11170
-FxNegateLinkFn::~FxNegateLinkFn() {}
+FxNegateLinkFn::~FxNegateLinkFn()
+{
+}
 
 // FUNCTION: 0x00A11210
-FxClass *FxNegateLinkFn::vf00() {
-  FxClass *type = DAT_00C4BD88;
-  if (!type)
-    DAT_00C4BD88 = type = CreateFxNegateLinkFnClass();
-  return type;
+FxClass *FxNegateLinkFn::vf00()
+{
+    FxClass *type = DAT_00C4BD88;
+    if (!type)
+        DAT_00C4BD88 = type = CreateFxNegateLinkFnClass();
+    return type;
 }
 
 // FUNCTION: 0x00A11230
-void FxNegateLinkFn::vf04() {
-  FxClass *type = DAT_00C4BD88;
-  if (!type)
-    DAT_00C4BD88 = type = CreateFxNegateLinkFnClass();
-  type->GetCurrentVersion();
+void FxNegateLinkFn::vf04()
+{
+    FxClass *type = DAT_00C4BD88;
+    if (!type)
+        DAT_00C4BD88 = type = CreateFxNegateLinkFnClass();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A11E90
-FxNegateLinkFn::FxNegateLinkFn() : description(" y = - x ", -1) {
-  FxName linkName("negate");
-  SetName(linkName);
+FxNegateLinkFn::FxNegateLinkFn() : description(" y = - x ", -1)
+{
+    FxName linkName("negate");
+    SetName(linkName);
 }
 
 // FUNCTION: 0x00A11F30 OC3Ent::Face::FxNegateLinkFn::`scalar deleting destructor'

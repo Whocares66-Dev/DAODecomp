@@ -7,13 +7,13 @@
 // of Alloc (the address-library signature row has one parameter, hence the
 // variadic tail) and the pointer of Free; the extras are caller-cleaned.
 
-namespace FESL {
+namespace FESL
+{
 
 void *__cdecl Alloc(unsigned int size,
                     ...); // 0x0041CDF0; callers pass (size, tag, group)
-void __cdecl Free(
-    void *p,
-    unsigned int size); // 0x0041CE30 (2-arg form used by class operator delete)
+void __cdecl Free(void *p,
+                  unsigned int size); // 0x0041CE30 (2-arg form used by class operator delete)
 void __cdecl Free(void *p, unsigned int tag, unsigned int group); // 0x0041CE30
 
 } // namespace FESL

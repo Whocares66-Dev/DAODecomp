@@ -2,157 +2,190 @@
 #include "GUI/ScaleformResourceFile.h"
 #include <string.h>
 
-namespace GUI {
-typedef ECBase::ECString *(__thiscall *ReplaceExtensionProc)(
-    const ScaleformResourceFile *, void *, const ECBase::ECString &,
-    const ECBase::ECString &);
+namespace GUI
+{
+typedef ECBase::ECString *(__thiscall *ReplaceExtensionProc)(const ScaleformResourceFile *, void *,
+                                                             const ECBase::ECString &, const ECBase::ECString &);
 template <class T> struct FunctionType;
-template <class T> struct FunctionType<T *> {
-  typedef T type;
+template <class T> struct FunctionType<T *>
+{
+    typedef T type;
 };
 extern FunctionType<ReplaceExtensionProc>::type ReplaceExtension;
 
 // Owns the string constructed in the caller-supplied return buffer.
-class ExtensionResult {
-public:
-  __forceinline ExtensionResult(ECBase::ECString *&result,
-                                const ScaleformResourceFile *file,
-                                const ECBase::ECString &path,
-                                const ECBase::ECString &ext) {
-    result = ReplaceExtension(file, storage, path, ext);
-  }
-  __forceinline ~ExtensionResult() {
-    reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-  }
+class ExtensionResult
+{
+  public:
+    __forceinline ExtensionResult(ECBase::ECString *&result, const ScaleformResourceFile *file,
+                                  const ECBase::ECString &path, const ECBase::ECString &ext)
+    {
+        result = ReplaceExtension(file, storage, path, ext);
+    }
+    __forceinline ~ExtensionResult()
+    {
+        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
+    }
 
-private:
-  ExtensionResult(const ExtensionResult &);
-  ExtensionResult &operator=(const ExtensionResult &);
+  private:
+    ExtensionResult(const ExtensionResult &);
+    ExtensionResult &operator=(const ExtensionResult &);
 
-  union {
-    unsigned alignment;
-    unsigned char storage[sizeof(ECBase::ECString)];
-  };
+    union {
+        unsigned alignment;
+        unsigned char storage[sizeof(ECBase::ECString)];
+    };
 };
 } // namespace GUI
 
 extern const unsigned DAT_00AF046C;
 
-inline Resources::~Resources() { Release(); }
+inline Resources::~Resources()
+{
+    Release();
+}
 
-namespace GUI {
+namespace GUI
+{
 
 // FUNCTION: 0x00522F50
-ScaleformResourceFile::~ScaleformResourceFile() {}
+ScaleformResourceFile::~ScaleformResourceFile()
+{
+}
 
 // FUNCTION: 0x00522FC0
-bool ScaleformResourceFile::IsValid() { return begin != 0; }
+bool ScaleformResourceFile::IsValid()
+{
+    return begin != 0;
+}
 
 // FUNCTION: 0x00522FD0
-SInt ScaleformResourceFile::Tell() { return cursor - begin; }
+SInt ScaleformResourceFile::Tell()
+{
+    return cursor - begin;
+}
 
 // FUNCTION: 0x00522FE0
-SInt64 ScaleformResourceFile::LGetLength() { return GetLength(); }
+SInt64 ScaleformResourceFile::LGetLength()
+{
+    return GetLength();
+}
 
 // FUNCTION: 0x00522FF0
-int ScaleformResourceFile::Read(unsigned char *buf, int count) {
-  int avail = BytesAvailable();
-  if (count >= avail) {
-    count = BytesAvailable();
-  }
-  memcpy(buf, cursor, count);
-  cursor += count;
-  return count;
+int ScaleformResourceFile::Read(unsigned char *buf, int count)
+{
+    int avail = BytesAvailable();
+    if (count >= avail)
+    {
+        count = BytesAvailable();
+    }
+    memcpy(buf, cursor, count);
+    cursor += count;
+    return count;
 }
 
 // FUNCTION: 0x00523030
-int ScaleformResourceFile::SkipBytes(int count) {
-  int avail = BytesAvailable();
-  int n = (count < avail) ? count : BytesAvailable();
-  cursor += n;
-  return n;
+int ScaleformResourceFile::SkipBytes(int count)
+{
+    int avail = BytesAvailable();
+    int n = (count < avail) ? count : BytesAvailable();
+    cursor += n;
+    return n;
 }
 
 // FUNCTION: 0x00523060
-SInt ScaleformResourceFile::BytesAvailable() {
-  SInt length = GetLength();
-  SInt position = Tell();
-  return length - position;
+SInt ScaleformResourceFile::BytesAvailable()
+{
+    SInt length = GetLength();
+    SInt position = Tell();
+    return length - position;
 }
 
 // FUNCTION: 0x00523080
-SInt ScaleformResourceFile::Seek(SInt offset, SInt origin) {
-  SInt base = 0;
-  switch (origin) {
-  case Seek_Set:
-    base = 0;
-    break;
-  case Seek_Cur:
-    base = Tell();
-    break;
-  case Seek_End:
-    base = GetLength();
-    break;
-  }
-  SInt position = base + offset;
-  SInt length = GetLength();
-  SInt result = (position < length) ? position : GetLength();
-  cursor = begin + result;
-  return Tell();
+SInt ScaleformResourceFile::Seek(SInt offset, SInt origin)
+{
+    SInt base = 0;
+    switch (origin)
+    {
+    case Seek_Set:
+        base = 0;
+        break;
+    case Seek_Cur:
+        base = Tell();
+        break;
+    case Seek_End:
+        base = GetLength();
+        break;
+    }
+    SInt position = base + offset;
+    SInt length = GetLength();
+    SInt result = (position < length) ? position : GetLength();
+    cursor = begin + result;
+    return Tell();
 }
 
 // FUNCTION: 0x005230F0
-SInt ScaleformResourceFile::CopyFromStream(GFile *, SInt) { return -1; }
+SInt ScaleformResourceFile::CopyFromStream(GFile *, SInt)
+{
+    return -1;
+}
 
 // FUNCTION: 0x00523100
-bool ScaleformResourceFile::Close() {
-  res.Release();
-  begin = 0;
-  cursor = 0;
-  return true;
+bool ScaleformResourceFile::Close()
+{
+    res.Release();
+    begin = 0;
+    cursor = 0;
+    return true;
 }
 
 // FUNCTION: 0x00523140
-SInt ScaleformResourceFile::GetLength() {
-  if (res.resource != 0) {
-    return res.Size();
-  }
-  return 0;
+SInt ScaleformResourceFile::GetLength()
+{
+    if (res.resource != 0)
+    {
+        return res.Size();
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00523150
-SInt ScaleformResourceFile::GetErrorCode() {
-  if (res.resource != 0 && begin != 0) {
-    return 0;
-  }
-  return Error_FileNotFound;
+SInt ScaleformResourceFile::GetErrorCode()
+{
+    if (res.resource != 0 && begin != 0)
+    {
+        return 0;
+    }
+    return Error_FileNotFound;
 }
 
 // FUNCTION: 0x00523220
-ScaleformResourceFile::ScaleformResourceFile(const char *path)
-    : name(path), begin(0), cursor(0) {
-  ECBase::ECString fileName(path);
-  res = Resources::Find(&fileName, DAT_00AF046C);
-  (void)(res.resource && fileName.Right(4) == L".swf");
-  if (!res.resource) {
-    if (fileName.Right(4) == L".swf") {
-      ECBase::ECString *result;
-      res = Resources::Find(
-          (ExtensionResult(result, this, fileName, L".gfx"), result),
-          DAT_00AF046C);
+ScaleformResourceFile::ScaleformResourceFile(const char *path) : name(path), begin(0), cursor(0)
+{
+    ECBase::ECString fileName(path);
+    res = Resources::Find(&fileName, DAT_00AF046C);
+    (void)(res.resource && fileName.Right(4) == L".swf");
+    if (!res.resource)
+    {
+        if (fileName.Right(4) == L".swf")
+        {
+            ECBase::ECString *result;
+            res = Resources::Find((ExtensionResult(result, this, fileName, L".gfx"), result), DAT_00AF046C);
+        }
     }
-  }
-  if (res.resource) {
-    const unsigned char *data = static_cast<const unsigned char *>(res.Data());
-    begin = data;
-    cursor = data;
-  }
+    if (res.resource)
+    {
+        const unsigned char *data = static_cast<const unsigned char *>(res.Data());
+        begin = data;
+        cursor = data;
+    }
 }
 
 // FUNCTION: 0x00523460
-const char *ScaleformResourceFile::GetFilePath() {
-  s_path = name.ToNarrow();
-  return s_path.c_str();
+const char *ScaleformResourceFile::GetFilePath()
+{
+    s_path = name.ToNarrow();
+    return s_path.c_str();
 }
 
 } // namespace GUI

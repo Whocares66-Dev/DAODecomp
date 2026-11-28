@@ -10,48 +10,49 @@
 #include <windows.h>
 #include <string.h>
 
-typedef BOOL(WINAPI *EnumDisplayDevicesAFn)(LPCSTR, DWORD, DISPLAY_DEVICEA *,
-                                            DWORD);
+typedef BOOL(WINAPI *EnumDisplayDevicesAFn)(LPCSTR, DWORD, DISPLAY_DEVICEA *, DWORD);
 typedef int(WINAPI *OpenAdapterFromHdcFn)(unsigned int *);
 
 // FUNCTION: 0x00A1E2D0
-static __declspec(noinline) int FUN_00A1E2D0(EnumDisplayDevicesAFn enumDevices,
-                                             unsigned int *outAdapter,
-                                             unsigned int *outSourceId,
-                                             OpenAdapterFromHdcFn openAdapter) {
-  DISPLAY_DEVICEA dd;
-  unsigned int open[5];
+static __declspec(noinline) int FUN_00A1E2D0(EnumDisplayDevicesAFn enumDevices, unsigned int *outAdapter,
+                                             unsigned int *outSourceId, OpenAdapterFromHdcFn openAdapter)
+{
+    DISPLAY_DEVICEA dd;
+    unsigned int open[5];
 
-  *outAdapter = 0;
-  *outSourceId = 0;
-  memset(&dd, 0, sizeof(dd));
-  dd.cb = sizeof(dd);
-  int i = 0;
-  BOOL ok = enumDevices(NULL, 0, &dd, 0);
-  while (ok && !(dd.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE)) {
-    i++;
-    ok = enumDevices(NULL, i, &dd, 0);
-  }
-  HDC hdc = CreateDCA(NULL, dd.DeviceName, NULL, NULL);
-  if (hdc != NULL) {
-    open[0] = (unsigned int)hdc;
-    if (openAdapter(open) >= 0) {
-      DeleteDC(hdc);
-      *outAdapter = open[1];
-      *outSourceId = open[4];
-      return 0;
+    *outAdapter = 0;
+    *outSourceId = 0;
+    memset(&dd, 0, sizeof(dd));
+    dd.cb = sizeof(dd);
+    int i = 0;
+    BOOL ok = enumDevices(NULL, 0, &dd, 0);
+    while (ok && !(dd.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE))
+    {
+        i++;
+        ok = enumDevices(NULL, i, &dd, 0);
     }
-    DeleteDC(hdc);
-  }
-  return 0x80004005;
+    HDC hdc = CreateDCA(NULL, dd.DeviceName, NULL, NULL);
+    if (hdc != NULL)
+    {
+        open[0] = (unsigned int)hdc;
+        if (openAdapter(open) >= 0)
+        {
+            DeleteDC(hdc);
+            *outAdapter = open[1];
+            *outSourceId = open[4];
+            return 0;
+        }
+        DeleteDC(hdc);
+    }
+    return 0x80004005;
 }
 
 // Caller (0x00A1E480 in the original), reduced to the part that matters.
-int Caller(EnumDisplayDevicesAFn enumDevices,
-           OpenAdapterFromHdcFn openAdapter) {
-  unsigned int adapter;
-  unsigned int sourceId;
-  if (FUN_00A1E2D0(enumDevices, &adapter, &sourceId, openAdapter) != 0)
-    return 0;
-  return adapter + sourceId;
+int Caller(EnumDisplayDevicesAFn enumDevices, OpenAdapterFromHdcFn openAdapter)
+{
+    unsigned int adapter;
+    unsigned int sourceId;
+    if (FUN_00A1E2D0(enumDevices, &adapter, &sourceId, openAdapter) != 0)
+        return 0;
+    return adapter + sourceId;
 }

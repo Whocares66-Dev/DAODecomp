@@ -24,46 +24,54 @@
 
 class GASTextFormatObject;
 
-class CSSTextFormatLoader : public GASObjectInterface::MemberVisitor {
-public:
-  GASEnvironment *pEnv;
-  GASTextFormatObject *pTextFormatObj;
+class CSSTextFormatLoader : public GASObjectInterface::MemberVisitor
+{
+  public:
+    GASEnvironment *pEnv;
+    GASTextFormatObject *pTextFormatObj;
 
-  CSSTextFormatLoader(GASEnvironment *penv, GASTextFormatObject *ptf)
-      : pEnv(penv), pTextFormatObj(ptf) {}
+    CSSTextFormatLoader(GASEnvironment *penv, GASTextFormatObject *ptf) : pEnv(penv), pTextFormatObj(ptf)
+    {
+    }
 
-  virtual void Visit(const GASString &name, const GASValue &val,
-                     UByte flags); // 0x009AD710
+    virtual void Visit(const GASString &name, const GASValue &val,
+                       UByte flags); // 0x009AD710
 };
 
-class GASStyleSheetObject : public GASObject {
-public:
-  virtual ~GASStyleSheetObject(); // slot 0, 0x009AE4E0 (scalar deleting
-                                  // destructor)
-  virtual ObjectType GetObjectType()
-      const; // 0x009AE0D0 (the library calls it GetKind), returns 0x1F
+class GASStyleSheetObject : public GASObject
+{
+  public:
+    virtual ~GASStyleSheetObject();           // slot 0, 0x009AE4E0 (scalar deleting
+                                              // destructor)
+    virtual ObjectType GetObjectType() const; // 0x009AE0D0 (the library calls it GetKind), returns 0x1F
 
-  const GFxTextStyleManager *GetTextStyleManager() const { return &CSS; }
-  GFxTextStyleManager *GetTextStyleManager() { return &CSS; }
+    const GFxTextStyleManager *GetTextStyleManager() const
+    {
+        return &CSS;
+    }
+    GFxTextStyleManager *GetTextStyleManager()
+    {
+        return &CSS;
+    }
 
-protected:
-  GFxTextStyleManager CSS; // +0x30
+  protected:
+    GFxTextStyleManager CSS; // +0x30
 };
 
-class GASStyleSheetProto
-    : public GASPrototype<GASStyleSheetObject, GASEnvironment> {
-public:
-  GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype,
-                     const GASFunctionRef &constructor); // 0x009AE500
+class GASStyleSheetProto : public GASPrototype<GASStyleSheetObject, GASEnvironment>
+{
+  public:
+    GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype,
+                       const GASFunctionRef &constructor); // 0x009AE500
 
-  // Natives from the table at 0x00B508E0 (ActionScript names in the library):
-  static void clear(const GASFnCall &fn);         // 0x009AC310
-  static void parseCSS(const GASFnCall &fn);      // 0x009AC350
-  static void getStyle(const GASFnCall &fn);      // 0x009AC6A0
-  static void load(const GASFnCall &fn);          // 0x009AD2E0
-  static void setStyle(const GASFnCall &fn);      // 0x009AD560
-  static void transform(const GASFnCall &fn);     // 0x009ADC30
-  static void getStyleNames(const GASFnCall &fn); // 0x009ADD70
+    // Natives from the table at 0x00B508E0 (ActionScript names in the library):
+    static void clear(const GASFnCall &fn);         // 0x009AC310
+    static void parseCSS(const GASFnCall &fn);      // 0x009AC350
+    static void getStyle(const GASFnCall &fn);      // 0x009AC6A0
+    static void load(const GASFnCall &fn);          // 0x009AD2E0
+    static void setStyle(const GASFnCall &fn);      // 0x009AD560
+    static void transform(const GASFnCall &fn);     // 0x009ADC30
+    static void getStyleNames(const GASFnCall &fn); // 0x009ADD70
 };
 
 #endif

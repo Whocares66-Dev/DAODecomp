@@ -7,57 +7,70 @@
 
 #include "XMLParser3000/XMLNodeBuilder.h"
 #include "Gff4/FlatRef.h"
-class ChunkElement {
-public:
-  virtual ~ChunkElement();
+class ChunkElement
+{
+  public:
+    virtual ~ChunkElement();
 };
-struct StreamList {
-  unsigned int unk0;
-  std::vector<ChunkElement *> ids;
-  StreamList() : unk0(1) {}
+struct StreamList
+{
+    unsigned int unk0;
+    std::vector<ChunkElement *> ids;
+    StreamList() : unk0(1)
+    {
+    }
 };
-struct S3 {
-  int a, b, c;
+struct S3
+{
+    int a, b, c;
 };
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class StreamDataXMLBuilder;
-enum DeclType { DECLTYPE_FORCE_DWORD = 0x7fffffff };
-enum DeclUsage { DECLUSAGE_FORCE_DWORD = 0x7fffffff };
-struct VertexDeclarator {
-  unsigned int stream, offset;
-  DeclType type;
-  DeclUsage usage;
-  unsigned int usageIndex, method;
+enum DeclType
+{
+    DECLTYPE_FORCE_DWORD = 0x7fffffff
 };
-class MeshChunkXMLBuilder : public XMLBuilder,
-                            public XMLParser3000::XMLNodeBuilder {
-public:
-  virtual ~MeshChunkXMLBuilder();
-  virtual void ReadAttributes(const wchar_t **);
-  virtual void Finish();
-  virtual void vf0C(const ECBase::ECString &);
-  virtual void *TakeMeshChunk();
-  virtual void AddStream(ChunkElement *);
-  virtual void ReadAttributes(void *);
-  virtual void *StartChildElement(const wchar_t *, void *);
-  virtual bool EndChildElement(const wchar_t *, void *, bool *);
-  bool LogOptimization();
-  void WriteBounds(const float *, const float *, const float *);
-  void WriteVertexDeclarators(const VertexDeclarator *, unsigned int);
-  MeshChunkXMLBuilder(void *, Gff4::FlatRef, int, S3);
-  void WriteChunkHeader();
-  ChunkElement *meshChunk; // +18
-  ECBase::ECString name;   // +1C
-  StreamList streams;      // +38
-  unsigned int unk4C, unk50;
-  int a5Field;
-  char *buf58;
-  char *buf5c;
-  unsigned int unk60;
-  S3 s3;
-  int optimizationMode;
-  bool unk74;
-  Gff4::FlatRef flatRef; // +78, includes the offset at +80
-  bool unk84;
+enum DeclUsage
+{
+    DECLUSAGE_FORCE_DWORD = 0x7fffffff
+};
+struct VertexDeclarator
+{
+    unsigned int stream, offset;
+    DeclType type;
+    DeclUsage usage;
+    unsigned int usageIndex, method;
+};
+class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuilder
+{
+  public:
+    virtual ~MeshChunkXMLBuilder();
+    virtual void ReadAttributes(const wchar_t **);
+    virtual void Finish();
+    virtual void vf0C(const ECBase::ECString &);
+    virtual void *TakeMeshChunk();
+    virtual void AddStream(ChunkElement *);
+    virtual void ReadAttributes(void *);
+    virtual void *StartChildElement(const wchar_t *, void *);
+    virtual bool EndChildElement(const wchar_t *, void *, bool *);
+    bool LogOptimization();
+    void WriteBounds(const float *, const float *, const float *);
+    void WriteVertexDeclarators(const VertexDeclarator *, unsigned int);
+    MeshChunkXMLBuilder(void *, Gff4::FlatRef, int, S3);
+    void WriteChunkHeader();
+    ChunkElement *meshChunk; // +18
+    ECBase::ECString name;   // +1C
+    StreamList streams;      // +38
+    unsigned int unk4C, unk50;
+    int a5Field;
+    char *buf58;
+    char *buf5c;
+    unsigned int unk60;
+    S3 s3;
+    int optimizationMode;
+    bool unk74;
+    Gff4::FlatRef flatRef; // +78, includes the offset at +80
+    bool unk84;
 };
 } // namespace GraphicsStructures

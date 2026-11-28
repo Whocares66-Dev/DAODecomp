@@ -3,6 +3,7 @@
 #include "gfx/GRefCount.h"
 
 // FUNCTION: 0x00980F50 GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>
-GPtr<GFxMovieRoot> LockMovieRoot(GWeakPtr<GFxMovieRoot> &root) {
-  return root.operator GPtr<GFxMovieRoot>();
+GPtr<GFxMovieRoot> LockMovieRoot(GWeakPtr<GFxMovieRoot> &root)
+{
+    return root.operator GPtr<GFxMovieRoot>();
 }

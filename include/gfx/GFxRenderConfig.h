@@ -7,138 +7,178 @@
 
 class GRenderer;
 
-class GFxRenderConfig : public GFxState {
-protected:
-  GPtr<GRenderer> pRenderer;
-  Float MaxCurvePixelError;
-  UInt32 RenderFlags;
+class GFxRenderConfig : public GFxState
+{
+  protected:
+    GPtr<GRenderer> pRenderer;
+    Float MaxCurvePixelError;
+    UInt32 RenderFlags;
 
-  Float StrokerAAWidth;
+    Float StrokerAAWidth;
 
-  UInt32 RendererCapBits;
-  UInt32 RendererVtxFmts;
+    UInt32 RendererCapBits;
+    UInt32 RendererVtxFmts;
 
-public:
-  enum RenderFlagType {
+  public:
+    enum RenderFlagType
+    {
 
-    RF_StrokeNormal = 0x00,
-    RF_StrokeCorrect = 0x01,
-    RF_StrokeHairline = 0x02,
-    RF_StrokeMask = 0x03,
+        RF_StrokeNormal = 0x00,
+        RF_StrokeCorrect = 0x01,
+        RF_StrokeHairline = 0x02,
+        RF_StrokeMask = 0x03,
 
-    RF_Dynamic_Tessellation = 0x04,
+        RF_Dynamic_Tessellation = 0x04,
 
-    RF_EdgeAA = 0x10,
+        RF_EdgeAA = 0x10,
 
-    RF_OptimizeTriangles = 0x20,
+        RF_OptimizeTriangles = 0x20,
 
-    RF_NoViewCull = 0x100
-  };
+        RF_NoViewCull = 0x100
+    };
 
-  GFxRenderConfig();
+    GFxRenderConfig();
 
-  GFxRenderConfig(UInt rendererFlags, UInt rendererCapBits,
-                  UInt rendererVtxFmts);
+    GFxRenderConfig(UInt rendererFlags, UInt rendererCapBits, UInt rendererVtxFmts);
 
-  GFxRenderConfig(GRenderer *prenderer, UInt rendererFlags = 0);
-  GFxRenderConfig(const GFxRenderConfig &src);
+    GFxRenderConfig(GRenderer *prenderer, UInt rendererFlags = 0);
+    GFxRenderConfig(const GFxRenderConfig &src);
 
-  GFxRenderConfig &operator=(const GFxRenderConfig &src);
+    GFxRenderConfig &operator=(const GFxRenderConfig &src);
 
-  inline bool IsUsingEdgeAA() const {
-    return (RenderFlags & RF_EdgeAA) &&
-           (RendererCapBits & GRenderer::Cap_FillGouraud);
-  }
-  inline bool IsEdgeAATextured() const {
-    return (RendererCapBits & GRenderer::Cap_FillGouraudTex) != 0;
-  }
-  inline bool IsOptimizingTriangles() const {
-    return (RenderFlags & RF_OptimizeTriangles) != 0;
-  }
-  inline bool HasCxformAddAlpha() const {
-    return (RendererCapBits & GRenderer::Cap_CxformAdd) != 0;
-  }
-  inline bool HasVertexFormat(int vArg) const {
-    return (RendererVtxFmts & (1 << vArg)) != 0;
-  }
-  inline bool DoDynamicTessellation() const {
-    return (RenderFlags & RF_Dynamic_Tessellation) != 0;
-  }
+    inline bool IsUsingEdgeAA() const
+    {
+        return (RenderFlags & RF_EdgeAA) && (RendererCapBits & GRenderer::Cap_FillGouraud);
+    }
+    inline bool IsEdgeAATextured() const
+    {
+        return (RendererCapBits & GRenderer::Cap_FillGouraudTex) != 0;
+    }
+    inline bool IsOptimizingTriangles() const
+    {
+        return (RenderFlags & RF_OptimizeTriangles) != 0;
+    }
+    inline bool HasCxformAddAlpha() const
+    {
+        return (RendererCapBits & GRenderer::Cap_CxformAdd) != 0;
+    }
+    inline bool HasVertexFormat(int vArg) const
+    {
+        return (RendererVtxFmts & (1 << vArg)) != 0;
+    }
+    inline bool DoDynamicTessellation() const
+    {
+        return (RenderFlags & RF_Dynamic_Tessellation) != 0;
+    }
 
-  inline RenderFlagType GetStrokeRenderFlags() const {
-    return (RenderFlagType)(RenderFlags & RF_StrokeMask);
-  }
+    inline RenderFlagType GetStrokeRenderFlags() const
+    {
+        return (RenderFlagType)(RenderFlags & RF_StrokeMask);
+    }
 
-  inline UInt32 GetRendererCapBits() const { return RendererCapBits; }
+    inline UInt32 GetRendererCapBits() const
+    {
+        return RendererCapBits;
+    }
 
-  void SetRenderer(GRenderer *prenderer);
-  inline GRenderer *GetRenderer() const { return pRenderer.GetPtr(); }
+    void SetRenderer(GRenderer *prenderer);
+    inline GRenderer *GetRenderer() const
+    {
+        return pRenderer.GetPtr();
+    }
 
-  void SetRenderFlags(UInt32 flagsArg) { RenderFlags = flagsArg; }
-  inline UInt32 GetRenderFlags() const { return RenderFlags; }
+    void SetRenderFlags(UInt32 flagsArg)
+    {
+        RenderFlags = flagsArg;
+    }
+    inline UInt32 GetRenderFlags() const
+    {
+        return RenderFlags;
+    }
 
-  inline void SetMaxCurvePixelError(Float ixelErrorArg) {
-    MaxCurvePixelError = GTL::gclamp<Float>(ixelErrorArg, 1e-6f, 1e6f);
-  }
-  inline Float GetMaxCurvePixelError() const { return MaxCurvePixelError; }
+    inline void SetMaxCurvePixelError(Float ixelErrorArg)
+    {
+        MaxCurvePixelError = GTL::gclamp<Float>(ixelErrorArg, 1e-6f, 1e6f);
+    }
+    inline Float GetMaxCurvePixelError() const
+    {
+        return MaxCurvePixelError;
+    }
 
-  inline Float GetStrokerAAWidth() const { return StrokerAAWidth; }
-  inline void SetStrokerAAWidth(Float aawidthArg) {
-    StrokerAAWidth = aawidthArg;
-  }
+    inline Float GetStrokerAAWidth() const
+    {
+        return StrokerAAWidth;
+    }
+    inline void SetStrokerAAWidth(Float aawidthArg)
+    {
+        StrokerAAWidth = aawidthArg;
+    }
 };
 
-inline void GFxSharedState::SetRenderConfig(GFxRenderConfig *riArg) {
-  SetState(GFxState::State_RenderConfig, riArg);
+inline void GFxSharedState::SetRenderConfig(GFxRenderConfig *riArg)
+{
+    SetState(GFxState::State_RenderConfig, riArg);
 }
-inline GPtr<GFxRenderConfig> GFxSharedState::GetRenderConfig() const {
-  return *(GFxRenderConfig *)GetStateAddRef(GFxState::State_RenderConfig);
-}
-
-inline void GFxSharedState::SetRenderConfig(GRenderer *rendererArg,
-                                            Float maxErrorArg,
-                                            UInt rendererFlagsArg) {
-  GPtr<GFxRenderConfig> piVar =
-      *new GFxRenderConfig(rendererArg, rendererFlagsArg);
-  if (piVar)
-    piVar->SetMaxCurvePixelError(maxErrorArg);
-  SetState(GFxState::State_RenderConfig, piVar.GetPtr());
+inline GPtr<GFxRenderConfig> GFxSharedState::GetRenderConfig() const
+{
+    return *(GFxRenderConfig *)GetStateAddRef(GFxState::State_RenderConfig);
 }
 
-inline GPtr<GRenderer> GFxSharedState::GetRenderer() const {
-  GPtr<GFxRenderConfig> pVar = GetRenderConfig();
-  return pVar ? pVar->GetRenderer() : 0;
+inline void GFxSharedState::SetRenderConfig(GRenderer *rendererArg, Float maxErrorArg, UInt rendererFlagsArg)
+{
+    GPtr<GFxRenderConfig> piVar = *new GFxRenderConfig(rendererArg, rendererFlagsArg);
+    if (piVar)
+        piVar->SetMaxCurvePixelError(maxErrorArg);
+    SetState(GFxState::State_RenderConfig, piVar.GetPtr());
 }
 
-class GFxRenderStats : public GFxState {
-protected:
-  UInt32 TessTriangles;
+inline GPtr<GRenderer> GFxSharedState::GetRenderer() const
+{
+    GPtr<GFxRenderConfig> pVar = GetRenderConfig();
+    return pVar ? pVar->GetRenderer() : 0;
+}
 
-public:
-  GFxRenderStats() : GFxState(State_RenderStats) { TessTriangles = 0; }
+class GFxRenderStats : public GFxState
+{
+  protected:
+    UInt32 TessTriangles;
 
-  GFxRenderStats(const GFxRenderStats &srcArg) : GFxState(State_RenderStats) {
-    TessTriangles = srcArg.TessTriangles;
-  }
-  GFxRenderStats &operator=(const GFxRenderStats &srcArg) {
-    TessTriangles = srcArg.TessTriangles;
-    return *this;
-  }
+  public:
+    GFxRenderStats() : GFxState(State_RenderStats)
+    {
+        TessTriangles = 0;
+    }
 
-  inline UInt GetTessStatistics() {
-    UInt triCountVar = TessTriangles;
-    TessTriangles = 0;
-    return triCountVar;
-  }
+    GFxRenderStats(const GFxRenderStats &srcArg) : GFxState(State_RenderStats)
+    {
+        TessTriangles = srcArg.TessTriangles;
+    }
+    GFxRenderStats &operator=(const GFxRenderStats &srcArg)
+    {
+        TessTriangles = srcArg.TessTriangles;
+        return *this;
+    }
 
-  void AddTessTriangles(UInt countArg) { TessTriangles += countArg; }
+    inline UInt GetTessStatistics()
+    {
+        UInt triCountVar = TessTriangles;
+        TessTriangles = 0;
+        return triCountVar;
+    }
+
+    void AddTessTriangles(UInt countArg)
+    {
+        TessTriangles += countArg;
+    }
 };
 
-inline void GFxSharedState::SetRenderStats(GFxRenderStats *rsArg) {
-  SetState(GFxState::State_RenderStats, rsArg);
+inline void GFxSharedState::SetRenderStats(GFxRenderStats *rsArg)
+{
+    SetState(GFxState::State_RenderStats, rsArg);
 }
-inline GPtr<GFxRenderStats> GFxSharedState::GetRenderStats() const {
-  return *(GFxRenderStats *)GetStateAddRef(GFxState::State_RenderStats);
+inline GPtr<GFxRenderStats> GFxSharedState::GetRenderStats() const
+{
+    return *(GFxRenderStats *)GetStateAddRef(GFxState::State_RenderStats);
 }
 
 #endif

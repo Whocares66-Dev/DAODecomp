@@ -29,32 +29,30 @@
 #include "Multithreading/Mutex.h"
 #include <stddef.h>
 
-namespace Physics {
-template <class T> class VariableSetPool {
-public:
-  explicit VariableSetPool(
-      unsigned int capacity); // 0x0082BE50, 0x0082BF30, 0x0082BFE0, 0x0082C090,
-                              // 0x0082C120
-  ~VariableSetPool();         // 0x008240A0, 0x00824150, 0x00824200, 0x008242B0,
-                              // 0x00824360
-  bool Grow(unsigned int count); // 0x00827C50, 0x00827E00, 0x00827FB0,
-                                 // 0x00828150, 0x00828200
-  T *Allocate(); // 0x00827D10, 0x00827EC0, 0x00828060, 0x008282B0
-  // <NxMat34> 0x0082BEE0, <NxVec3> 0x0082C070,
-  // <PhysicsNxClothVariableSet<float>> 0x0082C1B0 (library names): Allocate,
-  // then T's constructor in what it returned; PhysicsScene's
-  // SetActorGlobal*/MoveActorGlobalPose/SetClothParameter call it on the static
-  // pools
-  T *Acquire(); // 0x0082BEE0, 0x0082C070, 0x0082C1B0
-  void Release(
-      T **item); // 0x00823460, 0x00823580, 0x008236A0, 0x008237C0, 0x008238E0
-  void
-  ReleaseAll(); // 0x00823B90, 0x00823BE0, 0x00823C30, 0x00823C80, 0x00823CD0
+namespace Physics
+{
+template <class T> class VariableSetPool
+{
+  public:
+    explicit VariableSetPool(unsigned int capacity); // 0x0082BE50, 0x0082BF30, 0x0082BFE0, 0x0082C090,
+                                                     // 0x0082C120
+    ~VariableSetPool();                              // 0x008240A0, 0x00824150, 0x00824200, 0x008242B0,
+                                                     // 0x00824360
+    bool Grow(unsigned int count);                   // 0x00827C50, 0x00827E00, 0x00827FB0,
+                                                     // 0x00828150, 0x00828200
+    T *Allocate();                                   // 0x00827D10, 0x00827EC0, 0x00828060, 0x008282B0
+    // <NxMat34> 0x0082BEE0, <NxVec3> 0x0082C070,
+    // <PhysicsNxClothVariableSet<float>> 0x0082C1B0 (library names): Allocate,
+    // then T's constructor in what it returned; PhysicsScene's
+    // SetActorGlobal*/MoveActorGlobalPose/SetClothParameter call it on the static
+    // pools
+    T *Acquire();           // 0x0082BEE0, 0x0082C070, 0x0082C1B0
+    void Release(T **item); // 0x00823460, 0x00823580, 0x008236A0, 0x008237C0, 0x008238E0
+    void ReleaseAll();      // 0x00823B90, 0x00823BE0, 0x00823C30, 0x00823C80, 0x00823CD0
 
-  ECBase::ECDynArray<void *> blocks; // +0x00: the blocks Grow allocated
-  ECBase::ECDynArray<T *>
-      items;                   // +0x10: every set; the first `count` are in use
-  unsigned int count;          // +0x20
-  Multithreading::Mutex mutex; // +0x24
+    ECBase::ECDynArray<void *> blocks; // +0x00: the blocks Grow allocated
+    ECBase::ECDynArray<T *> items;     // +0x10: every set; the first `count` are in use
+    unsigned int count;                // +0x20
+    Multithreading::Mutex mutex;       // +0x24
 };
 } // namespace Physics

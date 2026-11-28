@@ -16,14 +16,21 @@ Messages::ClassInfo *IGUISystem::StaticClassIdPtr() throw(){
     // From src/GUI/0x00401E10_IGUISystem_GetClassInfo.cpp
     // FUNCTION: 0x00401E10
     Messages::ClassInfo
-    * IGUISystem::GetClassInfo() {
-  return (Messages::ClassInfo *)StaticClassIdPtr();
+    * IGUISystem::GetClassInfo()
+{
+    return (Messages::ClassInfo *)StaticClassIdPtr();
 }
 
 // From src/GUI/0x00401E20_IGUISystem_IGUISystem.cpp
 // FUNCTION: 0x00401E20 IGUISystem::~IGUISystem
-IGUISystem *MakeIGUISystem() { return new IGUISystem(); }
+IGUISystem *MakeIGUISystem()
+{
+    return new IGUISystem();
+}
 
 // From src/GUI/0x00402B90_IGUISystem_Clone.cpp
 // FUNCTION: 0x00402B90
-SmartData::SmartObject *IGUISystem::Clone() { return new IGUISystem(); }
+SmartData::SmartObject *IGUISystem::Clone()
+{
+    return new IGUISystem();
+}

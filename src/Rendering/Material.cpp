@@ -6,201 +6,238 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
-namespace std {
-template <>
-void vector<Graphics::MaterialSemantic *>::push_back(
-    Graphics::MaterialSemantic *const &value);
+namespace std
+{
+template <> void vector<Graphics::MaterialSemantic *>::push_back(Graphics::MaterialSemantic *const &value);
 }
 
 // folded getters (the address library's Stub::*): the semantic's name at +4,
 // its valid flag at +0x38 and id at +0x3C
-class Stub {
-public:
-  void *GetAddress_0x4();
-  unsigned char GetByte_0x38();
-  int GetDword_0x3C();
+class Stub
+{
+  public:
+    void *GetAddress_0x4();
+    unsigned char GetByte_0x38();
+    int GetDword_0x3C();
 };
 
-__forceinline bool validateMaterial(Graphics::Material *m) {
-  int count = m->semantics.size();
-  if (count == 0)
-    m->unk38 = false;
-  if (m->unk18 == 0)
-    m->unk38 = false;
-  if (m->unk38) {
-    unsigned int n = m->semantics.size();
-    bool r = false;
-    while (n != 0) {
-      --n;
-      if (!((Stub *)*m->semantics.GetOrDefault(n))->GetByte_0x38())
+__forceinline bool validateMaterial(Graphics::Material *m)
+{
+    int count = m->semantics.size();
+    if (count == 0)
         m->unk38 = false;
-      else
-        r = true;
+    if (m->unk18 == 0)
+        m->unk38 = false;
+    if (m->unk38)
+    {
+        unsigned int n = m->semantics.size();
+        bool r = false;
+        while (n != 0)
+        {
+            --n;
+            if (!((Stub *)*m->semantics.GetOrDefault(n))->GetByte_0x38())
+                m->unk38 = false;
+            else
+                r = true;
+        }
+        m->unk38 = r;
+        return r;
     }
-    m->unk38 = r;
-    return r;
-  }
-  return *(volatile bool *)&m->unk38;
+    return *(volatile bool *)&m->unk38;
 }
 
-class Core {
-public:
-  template <class T> void VectorClear(bool release);
+class Core
+{
+  public:
+    template <class T> void VectorClear(bool release);
 };
 
 int Graphics::Material::s_nextSerial;
 
 // FUNCTION: 0x00503110
-bool Graphics::Material::SetDefaultSemantic(void *semantic) {
-  unk18 = semantic;
-  return true;
+bool Graphics::Material::SetDefaultSemantic(void *semantic)
+{
+    unk18 = semantic;
+    return true;
 }
 
 // FUNCTION: 0x00503140
-void *Graphics::Material::FindSemanticByName(void *name) {
-  Stub *result = 0;
-  if (semantics.RawFirst() != 0) {
-    unsigned int i = semantics.RawLast() - semantics.RawFirst();
-    if (i != 0) {
-      do {
-        --i;
-        Stub *sem = (Stub *)*semantics.GetOrDefault(i);
-        if (((ECBase::ECString *)sem->GetAddress_0x4())
-                ->EqualsNoCase((ECBase::ECString *)name)) {
-          result = sem;
-          break;
+void *Graphics::Material::FindSemanticByName(void *name)
+{
+    Stub *result = 0;
+    if (semantics.RawFirst() != 0)
+    {
+        unsigned int i = semantics.RawLast() - semantics.RawFirst();
+        if (i != 0)
+        {
+            do
+            {
+                --i;
+                Stub *sem = (Stub *)*semantics.GetOrDefault(i);
+                if (((ECBase::ECString *)sem->GetAddress_0x4())->EqualsNoCase((ECBase::ECString *)name))
+                {
+                    result = sem;
+                    break;
+                }
+            } while (i != 0);
         }
-      } while (i != 0);
     }
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x005031C0
-void *Graphics::Material::FindSemanticById(int id) {
-  MaterialSemantic *result = 0;
-  if (semantics.RawFirst() != 0) {
-    unsigned int i = semantics.RawLast() - semantics.RawFirst();
-    if (i != 0) {
-      do {
-        --i;
-        MaterialSemantic *sem = *semantics.GetOrDefault(i);
-        if (((Stub *)sem)->GetDword_0x3C() == id) {
-          result = sem;
-          break;
+void *Graphics::Material::FindSemanticById(int id)
+{
+    MaterialSemantic *result = 0;
+    if (semantics.RawFirst() != 0)
+    {
+        unsigned int i = semantics.RawLast() - semantics.RawFirst();
+        if (i != 0)
+        {
+            do
+            {
+                --i;
+                MaterialSemantic *sem = *semantics.GetOrDefault(i);
+                if (((Stub *)sem)->GetDword_0x3C() == id)
+                {
+                    result = sem;
+                    break;
+                }
+            } while (i != 0);
         }
-      } while (i != 0);
     }
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x00503240
-bool Graphics::Material::Validate() { return validateMaterial(this); }
+bool Graphics::Material::Validate()
+{
+    return validateMaterial(this);
+}
 
 // FUNCTION: 0x005032D0
-void Graphics::Material::RebindPasses() {
-  int n = semantics.size();
-  for (int i = 0; i < n; ++i) {
-    if ((*semantics.GetOrDefault(i))->GetTechnique()) {
-      ECBase::ECDynArray<MaterialPass *> *passes =
-          (ECBase::ECDynArray<MaterialPass *>
-               *)((MaterialTechnique *)(*semantics.GetOrDefault(i))
-                      ->GetTechnique())
-              ->vf0C();
-      for (unsigned int j = 0; j < passes->size(); ++j) {
-        (*passes->GetOrDefault(j))->Rebind();
-      }
+void Graphics::Material::RebindPasses()
+{
+    int n = semantics.size();
+    for (int i = 0; i < n; ++i)
+    {
+        if ((*semantics.GetOrDefault(i))->GetTechnique())
+        {
+            ECBase::ECDynArray<MaterialPass *> *passes =
+                (ECBase::ECDynArray<MaterialPass *> *)((MaterialTechnique *)(*semantics.GetOrDefault(i))
+                                                           ->GetTechnique())
+                    ->vf0C();
+            for (unsigned int j = 0; j < passes->size(); ++j)
+            {
+                (*passes->GetOrDefault(j))->Rebind();
+            }
+        }
     }
-  }
 }
 
 // FUNCTION: 0x005033B0
-void Graphics::Material::SelectTechniques() {
-  int i;
-  int n = semantics.size();
-  for (i = 0; i < n; ++i) {
-    (*semantics.GetOrDefault(i))->SelectTechnique();
-  }
-  RebindPasses();
+void Graphics::Material::SelectTechniques()
+{
+    int i;
+    int n = semantics.size();
+    for (i = 0; i < n; ++i)
+    {
+        (*semantics.GetOrDefault(i))->SelectTechnique();
+    }
+    RebindPasses();
 }
 
 // FUNCTION: 0x00503410
-void Graphics::Material::GetMemoryFootprint(int *systemBytes, int *otherBytes) {
-  int *piVar2 = systemBytes;
-  *piVar2 = 0;
-  *otherBytes = 0;
-  *piVar2 = *piVar2 + GetListByteSize() + 0x78;
-  *piVar2 = *piVar2 + unk1C.size() * 2;
-  int count = semantics.size();
-  int i = 0;
-  if (count > 0) {
-    do {
-      Graphics::MaterialSemantic **elem = semantics.GetOrDefault(i);
-      int a, b;
-      (*elem)->GetMemoryFootprint(&a, &b);
-      *piVar2 = *piVar2 + a;
-      *otherBytes = *otherBytes + b;
-      i = i + 1;
-    } while (i < count);
-  }
+void Graphics::Material::GetMemoryFootprint(int *systemBytes, int *otherBytes)
+{
+    int *piVar2 = systemBytes;
+    *piVar2 = 0;
+    *otherBytes = 0;
+    *piVar2 = *piVar2 + GetListByteSize() + 0x78;
+    *piVar2 = *piVar2 + unk1C.size() * 2;
+    int count = semantics.size();
+    int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            Graphics::MaterialSemantic **elem = semantics.GetOrDefault(i);
+            int a, b;
+            (*elem)->GetMemoryFootprint(&a, &b);
+            *piVar2 = *piVar2 + a;
+            *otherBytes = *otherBytes + b;
+            i = i + 1;
+        } while (i < count);
+    }
 }
 
 // FUNCTION: 0x005034C0
-void Graphics::Material::VisitPassShaders(void *device) {
-  for (unsigned int i = 0; i < (unsigned int)semantics.size(); ++i) {
-    (*semantics.GetOrDefault(i))->NotifyPasses(device);
-  }
+void Graphics::Material::VisitPassShaders(void *device)
+{
+    for (unsigned int i = 0; i < (unsigned int)semantics.size(); ++i)
+    {
+        (*semantics.GetOrDefault(i))->NotifyPasses(device);
+    }
 }
 
 // FUNCTION: 0x00503520
-void Graphics::Material::AddSemantic(MaterialSemantic *semantic) {
-  if (semantic != 0) {
-    unsigned count = semantics.size();
-    unsigned i = count;
-    while (i != 0) {
-      --i;
-      void *elem = (void *)*semantics.GetOrDefault(i);
-      if (((ECBase::ECString *)((Stub *)elem)->GetAddress_0x4())
-              ->operator==(
-                  *(ECBase::ECString *)((Stub *)semantic)->GetAddress_0x4())) {
-        return;
-      }
+void Graphics::Material::AddSemantic(MaterialSemantic *semantic)
+{
+    if (semantic != 0)
+    {
+        unsigned count = semantics.size();
+        unsigned i = count;
+        while (i != 0)
+        {
+            --i;
+            void *elem = (void *)*semantics.GetOrDefault(i);
+            if (((ECBase::ECString *)((Stub *)elem)->GetAddress_0x4())
+                    ->operator==(*(ECBase::ECString *)((Stub *)semantic)->GetAddress_0x4()))
+            {
+                return;
+            }
+        }
+        bool isDefault = ((ECBase::ECString *)((Stub *)semantic)->GetAddress_0x4())->operator==(s_defaultSemanticName);
+        if (isDefault || count == 0)
+        {
+            SetDefaultSemantic(semantic);
+        }
+        semantics.push_back(semantic);
     }
-    bool isDefault = ((ECBase::ECString *)((Stub *)semantic)->GetAddress_0x4())
-                         ->operator==(s_defaultSemanticName);
-    if (isDefault || count == 0) {
-      SetDefaultSemantic(semantic);
-    }
-    semantics.push_back(semantic);
-  }
 }
 
 // FUNCTION: 0x005035E0
-void Graphics::Material::DeleteSemantics() {
-  ECBase::ECDynArray<MaterialSemantic *> *v = &semantics;
-  if (v->RawFirst() != 0) {
-    int n = v->RawLast() - v->RawFirst();
-    if (n != 0) {
-      do {
-        n = n - 1;
-        Graphics::MaterialSemantic *s = *v->GetOrDefault(n);
-        if (s)
-          delete s;
-        *v->GetOrDefault(n) = 0;
-      } while (n != 0);
+void Graphics::Material::DeleteSemantics()
+{
+    ECBase::ECDynArray<MaterialSemantic *> *v = &semantics;
+    if (v->RawFirst() != 0)
+    {
+        int n = v->RawLast() - v->RawFirst();
+        if (n != 0)
+        {
+            do
+            {
+                n = n - 1;
+                Graphics::MaterialSemantic *s = *v->GetOrDefault(n);
+                if (s)
+                    delete s;
+                *v->GetOrDefault(n) = 0;
+            } while (n != 0);
+        }
     }
-  }
-  ((Core *)v)->VectorClear<Graphics::MaterialSemantic *>(false);
-  this->unk38 = true;
+    ((Core *)v)->VectorClear<Graphics::MaterialSemantic *>(false);
+    this->unk38 = true;
 }
 
 // FUNCTION: 0x00503780
-Graphics::Material::Material()
-    : Multithreading::SynchSafePointerListBase(), unk18(0) {
-  unk38 = true;
-  serial = s_nextSerial++;
+Graphics::Material::Material() : Multithreading::SynchSafePointerListBase(), unk18(0)
+{
+    unk38 = true;
+    serial = s_nextSerial++;
 }
 
 // FUNCTION: 0x00503860
-Graphics::Material::~Material() { DeleteSemantics(); }
+Graphics::Material::~Material()
+{
+    DeleteSemantics();
+}

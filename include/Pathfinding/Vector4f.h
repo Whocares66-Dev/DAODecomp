@@ -10,21 +10,28 @@
 // - It is a Math::Vector4f in layout and is passed as one.
 #include "Math/Vector4f.h"
 
-namespace Pathfinding {
+namespace Pathfinding
+{
 
-class Vector4f : public Math::Vector4f {
-public:
-  __forceinline Vector4f() {}
-  __forceinline Vector4f(float x_, float y_, float z_)
-      : Math::Vector4f(x_, y_, z_) {}
-  __forceinline Vector4f &operator=(const Vector4f &o) {
-    v = o.v;
-    return *this;
-  }
-  __forceinline Vector4f &operator=(const Math::Vector4f &o) {
-    v = o.v;
-    return *this;
-  }
+class Vector4f : public Math::Vector4f
+{
+  public:
+    __forceinline Vector4f()
+    {
+    }
+    __forceinline Vector4f(float x_, float y_, float z_) : Math::Vector4f(x_, y_, z_)
+    {
+    }
+    __forceinline Vector4f &operator=(const Vector4f &o)
+    {
+        v = o.v;
+        return *this;
+    }
+    __forceinline Vector4f &operator=(const Math::Vector4f &o)
+    {
+        v = o.v;
+        return *this;
+    }
 };
 
 } // namespace Pathfinding

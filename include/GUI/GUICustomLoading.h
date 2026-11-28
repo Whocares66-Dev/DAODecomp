@@ -10,22 +10,23 @@
 #include "GUI/GUIScene.h"
 #include <stddef.h>
 
-namespace GUI {
-class GUICustomLoading : public GUI::GUIScene {
-public:
-  virtual ~GUICustomLoading(); // override slot 4, 0x00728D90
-  virtual void Close();        // override slot 6, 0x007281D0
-  // virtual ~GUICustomLoading();  // override slot 2 of the table at +8,
-  // 0x007287B0 (not declared: secondary table) virtual ~GUICustomLoading();  //
-  // override slot 1 of the table at +28, 0x00728790 (not declared: secondary
-  // table) virtual ~GUICustomLoading();  // override slot 0 of the table at
-  // +32, 0x007287A0 (not declared: secondary table)
-  GUICustomLoading(); // 0x00728BC0
+namespace GUI
+{
+class GUICustomLoading : public GUI::GUIScene
+{
+  public:
+    virtual ~GUICustomLoading(); // override slot 4, 0x00728D90
+    virtual void Close();        // override slot 6, 0x007281D0
+    // virtual ~GUICustomLoading();  // override slot 2 of the table at +8,
+    // 0x007287B0 (not declared: secondary table) virtual ~GUICustomLoading();  //
+    // override slot 1 of the table at +28, 0x00728790 (not declared: secondary
+    // table) virtual ~GUICustomLoading();  // override slot 0 of the table at
+    // +32, 0x007287A0 (not declared: secondary table)
+    GUICustomLoading(); // 0x00728BC0
 
-  SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                       SmartData::InternalStorage,
-                       SmartData::ObserverNotification>
-      GUICustomLoading_data; // +0xC0
+    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                         SmartData::ObserverNotification>
+        GUICustomLoading_data; // +0xC0
 };
 } // namespace GUI
 typedef char GUI__GUICustomLoading_off_GUICustomLoading_data

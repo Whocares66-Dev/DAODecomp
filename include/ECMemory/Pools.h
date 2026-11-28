@@ -4,7 +4,8 @@
 // 0x004B8xxx..0x004B93xx, A28600. Signatures are those of the matched
 // definitions in src/Core (each compiles to its function's bytes). Free
 // (0x004B9080) is declared in ECMemory.h.
-namespace ECMemory {
+namespace ECMemory
+{
 void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size); // 0x004136A0
 void *__cdecl AllocateSwapped(int poolId, unsigned int size);     // 0x004136D0
 void *__cdecl AllocateInPool(unsigned int size, int poolId, const wchar_t *file,

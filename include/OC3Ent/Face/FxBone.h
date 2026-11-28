@@ -11,22 +11,25 @@
 // floats (the first 1.0f, the rest 0.0f), +0x24 three floats (0.0f).
 #include "OC3Ent/Face/FxNamedObject.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxBone : public FxNamedObject {
-public:
-  FxBone(const FxName &name, const float *translation, const float *rotation,
-         const float *scale);             // 0x00A14910
-  virtual void Serialize(FxArchive &arc); // 0x00A14980
-  virtual FxClass *vf00();                // 0x00A14B10
-  virtual void vf04();                    // 0x00A14B30
-  FxBone(const FxBone &other);            // 0x00A14B50
-  FxBone();                               // 0x00A148D0
-  virtual ~FxBone(); // body 0x00A14970, deleting 0x00A14AE0
+namespace OC3Ent
+{
+namespace Face
+{
+class FxBone : public FxNamedObject
+{
+  public:
+    FxBone(const FxName &name, const float *translation, const float *rotation,
+           const float *scale);             // 0x00A14910
+    virtual void Serialize(FxArchive &arc); // 0x00A14980
+    virtual FxClass *vf00();                // 0x00A14B10
+    virtual void vf04();                    // 0x00A14B30
+    FxBone(const FxBone &other);            // 0x00A14B50
+    FxBone();                               // 0x00A148D0
+    virtual ~FxBone();                      // body 0x00A14970, deleting 0x00A14AE0
 
-  float field8[3];  // +0x8  (0.0f x3)
-  float field14[4]; // +0x14 (1.0f, 0, 0, 0)
-  float field24[3]; // +0x24 (0.0f x3)
+    float field8[3];  // +0x8  (0.0f x3)
+    float field14[4]; // +0x14 (1.0f, 0, 0, 0)
+    float field24[3]; // +0x24 (0.0f x3)
 };
 } // namespace Face
 } // namespace OC3Ent

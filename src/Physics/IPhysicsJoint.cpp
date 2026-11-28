@@ -2,9 +2,11 @@
 
 // Emit the inline destructor for the owner-unit byte and vftable checks.
 #pragma inline_depth(0)
-namespace Physics {
-void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint) {
-  joint->IPhysicsJoint::~IPhysicsJoint();
+namespace Physics
+{
+void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
+{
+    joint->IPhysicsJoint::~IPhysicsJoint();
 }
 } // namespace Physics
 

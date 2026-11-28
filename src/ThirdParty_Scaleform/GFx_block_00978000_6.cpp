@@ -4,12 +4,11 @@
 
 // From src/ThirdParty_Scaleform/0x0097BE70_FUN_0097BE70.cpp
 // FUNCTION: 0x0097BE70
-GFxGenericCharacter::GFxGenericCharacter(GFxCharacterDef *pdef,
-                                         GFxASCharacter *pparent,
-                                         GFxResourceId id)
-    : GFxCharacter(pparent, id) {
-  pDef = pdef;
-  GASSERT(pDef);
+GFxGenericCharacter::GFxGenericCharacter(GFxCharacterDef *pdef, GFxASCharacter *pparent, GFxResourceId id)
+    : GFxCharacter(pparent, id)
+{
+    pDef = pdef;
+    GASSERT(pDef);
 }
 
 // The bounds slots are emitted with the vftable stored by the constructor

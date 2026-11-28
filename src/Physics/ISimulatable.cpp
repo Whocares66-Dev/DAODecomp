@@ -7,11 +7,12 @@ void operator delete(void *) throw();
 
 // From src/Physics/0x0052D130_Physics_ISimulatable_scalardeletingdestructor.cpp
 // FUNCTION: 0x0052D130
-Physics::ISimulatable *
-Physics::ISimulatable::DeletingDestructor(unsigned char flags) {
-  this->ISimulatable::~ISimulatable();
-  if (flags & 1) {
-    operator delete(this);
-  }
-  return this;
+Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char flags)
+{
+    this->ISimulatable::~ISimulatable();
+    if (flags & 1)
+    {
+        operator delete(this);
+    }
+    return this;
 }

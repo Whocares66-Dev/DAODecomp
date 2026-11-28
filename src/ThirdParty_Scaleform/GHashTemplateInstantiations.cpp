@@ -37,19 +37,15 @@ template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::clear();
 
 // From src/ThirdParty_Scaleform/0x00926410_FUN_00926410.cpp
 // FUNCTION: 0x00926410 std::ghash_set::set_raw_capacity
-template void
-GTL::ghash_uncached<GASBuiltinType,
-                    GPtr<GASObject> >::container::set_raw_capacity(size_t);
+template void GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> >::container::set_raw_capacity(size_t);
 
 // The hash's owner is not identified; the instantiation is the one whose layout
 // and calls the exe shows. GFxStringHash of a GPtr: replaces a key's value or
 // inserts the pair.
 // FUNCTION: 0x00928730 std::ghash_set::set
 template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set<
-    GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>,
-                    GFxString::NoCaseHashFunctor>::node_ref>(
-    const GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>,
-                          GFxString::NoCaseHashFunctor>::node_ref &);
+    GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref>(
+    const GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref &);
 
 // GASObject::MemberHash: steps an iterator to the next occupied entry.
 // FUNCTION: 0x00933AC0 std::ghash_set::const_iterator::operator++
@@ -61,46 +57,38 @@ template void GASObject::MemberHash::container::const_iterator::operator++();
 // FUNCTION: 0x00936560 std::ghash_set::find_index_core
 template ptrdiff_t GTL::ghash<UInt, UInt>::container::find_index_core<
     GTL::ghash_node<UInt, UInt, GTL::gfixed_size_hash<UInt> >::node_ref>(
-    const GTL::ghash_node<UInt, UInt, GTL::gfixed_size_hash<UInt> >::node_ref &,
-    size_t) const;
+    const GTL::ghash_node<UInt, UInt, GTL::gfixed_size_hash<UInt> >::node_ref &, size_t) const;
 
-class GASEnvironmentAccess : public GASEnvironment {
-public:
-  typedef RecursionGuardHash Hash;
-  typedef RecursionDescr Descr;
+class GASEnvironmentAccess : public GASEnvironment
+{
+  public:
+    typedef RecursionGuardHash Hash;
+    typedef RecursionDescr Descr;
 };
 
-template <>
-void GASEnvironmentAccess::Hash::container::set_raw_capacity(size_t);
+template <> void GASEnvironmentAccess::Hash::container::set_raw_capacity(size_t);
 
 // GASEnvironment::RecursionGuardHash (ghash_uncached<const void*,
 // RecursionDescr, gidentity_hash<const void*>>): inserts an entry with its
 // hash.
 // FUNCTION: 0x00936910 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::add<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> > >
 template void GASEnvironmentAccess::Hash::container::add<
-    GTL::ghash_node<const void *, GASEnvironmentAccess::Descr,
-                    GTL::gidentity_hash<const void *> > >(
-    const GTL::ghash_node<const void *, GASEnvironmentAccess::Descr,
-                          GTL::gidentity_hash<const void *> > &,
-    size_t);
+    GTL::ghash_node<const void *, GASEnvironmentAccess::Descr, GTL::gidentity_hash<const void *> > >(
+    const GTL::ghash_node<const void *, GASEnvironmentAccess::Descr, GTL::gidentity_hash<const void *> > &, size_t);
 
 // GASGlobalContext::RegisteredClasses (GASStringHash<GASFunctionRef>): inserts
 // a key and value with their hash.
 // FUNCTION: 0x009372E0 std::ghash_set::add
 template void GASStringHash<GASFunctionRef>::container::add<
     GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GASFunctionRef,
-                          GASStringHashFunctor>::node_ref &,
-    size_t);
+    const GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor>::node_ref &, size_t);
 
 // GASStringHash<GASValue> (GASLocalFrame::Variables's type): inserts a key and
 // value with their hash.
 // FUNCTION: 0x009388A0 std::ghash_set::add
 template void GASStringHash<GASValue>::container::add<
     GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref
-        &,
-    size_t);
+    const GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref &, size_t);
 
 // From src/ThirdParty_Scaleform/0x00961140_FUN_00961140.cpp
 // FUNCTION: 0x00961140 std::ghash_set::begin
@@ -108,41 +96,32 @@ template HashSet8::const_iterator HashSet8::base_class::begin() const;
 
 // From src/ThirdParty_Scaleform/0x009616A0_FUN_009616A0.cpp
 // FUNCTION: 0x009616A0 std::ghash_set::set_raw_capacity
-template void
-GTL::ghash<GFxFontData::KerningPair, Float>::container::set_raw_capacity(
-    size_t);
+template void GTL::ghash<GFxFontData::KerningPair, Float>::container::set_raw_capacity(size_t);
 
 // From src/ThirdParty_Scaleform/0x009618A0_FUN_009618A0.cpp
 // FUNCTION: 0x009618A0 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::add<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> > >
 template void GTL::ghash_identity<UInt16, UInt16>::container::add<
     GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> > >(
-    const GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> > &,
-    size_t);
+    const GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> > &, size_t);
 
 // From src/ThirdParty_Scaleform/0x00961C40_FUN_00961C40.cpp
 // FUNCTION: 0x00961C40 std::ghash_set<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_althashf,std::ghashset_entry<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >,std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_hashf> >::add<std::ghash_node<unsigned short,unsigned short,std::gidentity_hash<unsigned short> >::node_ref>
 template void GTL::ghash_identity<UInt16, UInt16>::container::add<
     GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> >::node_ref>(
-    const GTL::ghash_node<UInt16, UInt16,
-                          GTL::gidentity_hash<UInt16> >::node_ref &,
-    size_t);
+    const GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> >::node_ref &, size_t);
 
 // From src/ThirdParty_Scaleform/0x00972C50_FUN_00972C50.cpp
 // FUNCTION: 0x00972C50 std::ghash_set::remove_alt
-template void
-GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::remove_alt<GFxFontResource *>(
-    GFxFontResource *const &);
+template void GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::remove_alt<GFxFontResource *>(GFxFontResource *const &);
 
 // From src/ThirdParty_Scaleform/0x00972D00_FUN_00972D00.cpp
 // FUNCTION: 0x00972D00 std::ghash_set::add
-template void
-GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::add<GFxFontResource *>(
-    GFxFontResource *const &, size_t);
+template void GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::add<GFxFontResource *>(GFxFontResource *const &,
+                                                                                       size_t);
 
 // From src/ThirdParty_Scaleform/0x00973510_FUN_00973510.cpp
 // FUNCTION: 0x00973510 std::ghash_set::set_raw_capacity
-template void
-GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::set_raw_capacity(size_t);
+template void GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::set_raw_capacity(size_t);
 
 // From src/ThirdParty_Scaleform/0x0097E1A0_FUN_0097E1A0.cpp
 // FUNCTION: 0x0097E1A0 std::ghash_set::set_raw_capacity

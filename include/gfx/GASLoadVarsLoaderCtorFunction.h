@@ -12,15 +12,13 @@
 // vftable 0x00B526AC equals GASCFunctionObject's except slot 12,
 // CreateNewObject (0x009BD0A0), a class-specific slot (this class has no own
 // members).
-class GASLoadVarsLoaderCtorFunction : public GASCFunctionObject {
-public:
-  explicit GASLoadVarsLoaderCtorFunction(
-      GASStringContext *context); // 0x009BC8C0
-  virtual GASObject *
-  CreateNewObject(GASStringContext *) const; // slot 12, 0x009BD0A0
+class GASLoadVarsLoaderCtorFunction : public GASCFunctionObject
+{
+  public:
+    explicit GASLoadVarsLoaderCtorFunction(GASStringContext *context); // 0x009BC8C0
+    virtual GASObject *CreateNewObject(GASStringContext *) const;      // slot 12, 0x009BD0A0
 };
 
-typedef char GASLoadVarsLoaderCtorFunction_size_check
-    [sizeof(GASLoadVarsLoaderCtorFunction) == 0x34 ? 1 : -1];
+typedef char GASLoadVarsLoaderCtorFunction_size_check[sizeof(GASLoadVarsLoaderCtorFunction) == 0x34 ? 1 : -1];
 
 #endif

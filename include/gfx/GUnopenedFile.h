@@ -14,33 +14,95 @@
 
 #include "GFile.h"
 
-class GUnopenedFile : public GFile {
-public:
-  GUnopenedFile() {}
-  virtual ~GUnopenedFile() {} // slot 0, 0x0041BA70 (scalar deleting destructor)
-  virtual const char *GetFilePath() { return 0; }
-  virtual bool IsValid() { return false; }
-  virtual bool IsWritable() { return false; }
-  virtual SInt Tell() { return 0; }
-  virtual SInt64 LTell() { return 0; }
-  virtual SInt GetLength() { return 0; }
-  virtual SInt64 LGetLength() { return 0; }
-  virtual SInt GetErrorCode() { return Error_FileNotFound; }
-  virtual SInt Write(const UByte *, SInt) { return -1; }
-  virtual SInt Read(UByte *, SInt) { return -1; }
-  virtual SInt SkipBytes(SInt) { return 0; }
-  virtual SInt BytesAvailable() { return 0; }
-  virtual bool Flush() { return false; }
-  virtual SInt Seek(SInt, SInt) { return -1; }
-  virtual SInt64 LSeek(SInt64, SInt) { return -1; }
-  virtual bool ChangeSize(SInt) { return false; }
-  virtual SInt CopyFromStream(GFile *, SInt) { return -1; }
-  virtual bool Close() { return false; }
-  // slot 19, 0x005C5E80 (ReturnFalse): GFile ends at slot 18
-  // (GFile/GSysFile/GFILEFile vftables have 19 slots), but this class's table
-  // has a 20th entry. The word after it (0x00AE0B54) is 0 and the locator
-  // pointer follows at 0x00AE0B58.
-  virtual bool vf19_005C5E80() { return false; }
+class GUnopenedFile : public GFile
+{
+  public:
+    GUnopenedFile()
+    {
+    }
+    virtual ~GUnopenedFile()
+    {
+    } // slot 0, 0x0041BA70 (scalar deleting destructor)
+    virtual const char *GetFilePath()
+    {
+        return 0;
+    }
+    virtual bool IsValid()
+    {
+        return false;
+    }
+    virtual bool IsWritable()
+    {
+        return false;
+    }
+    virtual SInt Tell()
+    {
+        return 0;
+    }
+    virtual SInt64 LTell()
+    {
+        return 0;
+    }
+    virtual SInt GetLength()
+    {
+        return 0;
+    }
+    virtual SInt64 LGetLength()
+    {
+        return 0;
+    }
+    virtual SInt GetErrorCode()
+    {
+        return Error_FileNotFound;
+    }
+    virtual SInt Write(const UByte *, SInt)
+    {
+        return -1;
+    }
+    virtual SInt Read(UByte *, SInt)
+    {
+        return -1;
+    }
+    virtual SInt SkipBytes(SInt)
+    {
+        return 0;
+    }
+    virtual SInt BytesAvailable()
+    {
+        return 0;
+    }
+    virtual bool Flush()
+    {
+        return false;
+    }
+    virtual SInt Seek(SInt, SInt)
+    {
+        return -1;
+    }
+    virtual SInt64 LSeek(SInt64, SInt)
+    {
+        return -1;
+    }
+    virtual bool ChangeSize(SInt)
+    {
+        return false;
+    }
+    virtual SInt CopyFromStream(GFile *, SInt)
+    {
+        return -1;
+    }
+    virtual bool Close()
+    {
+        return false;
+    }
+    // slot 19, 0x005C5E80 (ReturnFalse): GFile ends at slot 18
+    // (GFile/GSysFile/GFILEFile vftables have 19 slots), but this class's table
+    // has a 20th entry. The word after it (0x00AE0B54) is 0 and the locator
+    // pointer follows at 0x00AE0B58.
+    virtual bool vf19_005C5E80()
+    {
+        return false;
+    }
 };
 
 #endif

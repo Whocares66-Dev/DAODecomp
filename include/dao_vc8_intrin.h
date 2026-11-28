@@ -8,10 +8,8 @@
 #pragma push_macro("_interlockedbittestandreset")
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#define _interlockedbittestandset(base, bit)                                   \
-  _interlockedbittestandset(volatile base, bit)
-#define _interlockedbittestandreset(base, bit)                                 \
-  _interlockedbittestandreset(volatile base, bit)
+#define _interlockedbittestandset(base, bit) _interlockedbittestandset(volatile base, bit)
+#define _interlockedbittestandreset(base, bit) _interlockedbittestandreset(volatile base, bit)
 #include <intrin.h>
 #pragma pop_macro("_interlockedbittestandreset")
 #pragma pop_macro("_interlockedbittestandset")

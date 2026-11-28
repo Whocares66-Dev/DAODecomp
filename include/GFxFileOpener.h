@@ -14,16 +14,19 @@ class GFxLog;
 // the global 0x00C3FAE8. The SDK's GFxFileOpener constructor does that
 // (GFx_Compile_with_GFC_BUILD_DEBUG = 0), so the global has the SDK's name.
 extern "C" int GFx_Compile_with_GFC_BUILD_DEBUG;
-class __declspec(novtable) GFxFileOpenerBase : public GFxState {
-public:
-  GFxFileOpenerBase() : GFxState(State_FileOpener) {
-    GFx_Compile_with_GFC_BUILD_DEBUG = 0;
-  }
+class __declspec(novtable) GFxFileOpenerBase : public GFxState
+{
+  public:
+    GFxFileOpenerBase() : GFxState(State_FileOpener)
+    {
+        GFx_Compile_with_GFC_BUILD_DEBUG = 0;
+    }
 };
 
-class GFxFileOpener : public GFxFileOpenerBase {
-public:
-  virtual GFile *OpenFile(const char *purl);
-  virtual __int64 GetFileModifyTime(const char *purl);
-  virtual GFile *OpenFileEx(const char *purl, GFxLog *plog);
+class GFxFileOpener : public GFxFileOpenerBase
+{
+  public:
+    virtual GFile *OpenFile(const char *purl);
+    virtual __int64 GetFileModifyTime(const char *purl);
+    virtual GFile *OpenFileEx(const char *purl, GFxLog *plog);
 };

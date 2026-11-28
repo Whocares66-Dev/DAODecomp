@@ -2,15 +2,18 @@
 #include "gfx/GFxShape.h"
 
 // FUNCTION: 0x00944880
-GFxPathAllocator::~GFxPathAllocator() {
-  for (Page *curPageVar = pFirstPage; curPageVar;) {
-    Page *nextPageVar = curPageVar->pNext;
-    GFREE(curPageVar);
-    curPageVar = nextPageVar;
-  }
+GFxPathAllocator::~GFxPathAllocator()
+{
+    for (Page *curPageVar = pFirstPage; curPageVar;)
+    {
+        Page *nextPageVar = curPageVar->pNext;
+        GFREE(curPageVar);
+        curPageVar = nextPageVar;
+    }
 }
 
 // FUNCTION: 0x00946320
-UByte *GFxPathAllocator::AllocRawPath(UInt32 sizeInBytesArg) {
-  return AllocMemoryBlock(sizeInBytesArg, sizeInBytesArg);
+UByte *GFxPathAllocator::AllocRawPath(UInt32 sizeInBytesArg)
+{
+    return AllocMemoryBlock(sizeInBytesArg, sizeInBytesArg);
 }

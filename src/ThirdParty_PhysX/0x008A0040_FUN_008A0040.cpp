@@ -7,5 +7,6 @@
 // Initializes the cloth attachment descriptor before it is loaded or compared.
 // FUNCTION: 0x008A0040
 NXU::NxClothAttachDesc::NxClothAttachDesc()
-    : mAttachActor(0), mAttachShapeIndex(0), mTwoWay(false), mTearable(false),
-      mCore(false), mInstance(0) {}
+    : mAttachActor(0), mAttachShapeIndex(0), mTwoWay(false), mTearable(false), mCore(false), mInstance(0)
+{
+}

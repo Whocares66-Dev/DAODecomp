@@ -1,32 +1,42 @@
 #include "Multithreading/SynchSafePointer.h"
-namespace Multithreading {}
+namespace Multithreading
+{
+}
 
 struct Map;
 
-struct TreeIter {
-  Map *tree;
-  void *node;
-  TreeIter(Map *t, void *n) : tree(t), node(n) {}
+struct TreeIter
+{
+    Map *tree;
+    void *node;
+    TreeIter(Map *t, void *n) : tree(t), node(n)
+    {
+    }
 };
 
-struct TreeBase {
-  int unk0;
-  void *head;
-  int size;
-  int pad0[1];
-  TreeIter erase(TreeIter first, TreeIter last);
-  ~TreeBase() {
-    erase(TreeIter((Map *)this, *(void **)head), TreeIter((Map *)this, head));
-    ::operator delete(head);
-    head = 0;
-    size = 0;
-  }
+struct TreeBase
+{
+    int unk0;
+    void *head;
+    int size;
+    int pad0[1];
+    TreeIter erase(TreeIter first, TreeIter last);
+    ~TreeBase()
+    {
+        erase(TreeIter((Map *)this, *(void **)head), TreeIter((Map *)this, head));
+        ::operator delete(head);
+        head = 0;
+        size = 0;
+    }
 };
 
-struct Map : TreeBase {
-  Multithreading::SynchSafePointer<void> sync;
-  ~Map();
+struct Map : TreeBase
+{
+    Multithreading::SynchSafePointer<void> sync;
+    ~Map();
 };
 
 // FUNCTION: 0x007BD760
-Map::~Map() {}
+Map::~Map()
+{
+}

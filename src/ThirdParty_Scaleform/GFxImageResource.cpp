@@ -12,12 +12,10 @@
 // FUNCTION: 0x00913DD0 GFxImageResource::GetKey
 // FUNCTION: 0x0091DE90 GFxImageResource::GFxImageResource
 #pragma inline_depth(0)
-UInt EmitGFxImageResource(void *p, void *q, GImageInfoBase *image,
-                          const GFxResourceKey &key) {
-  GFxImageResource *a =
-      ::new (p) GFxImageResource(image, GFxResource::Use_Bitmap);
-  GFxImageResource *b =
-      ::new (q) GFxImageResource(image, key, GFxResource::Use_Bitmap);
-  return a->GetWidth() + b->GetHeight();
+UInt EmitGFxImageResource(void *p, void *q, GImageInfoBase *image, const GFxResourceKey &key)
+{
+    GFxImageResource *a = ::new (p) GFxImageResource(image, GFxResource::Use_Bitmap);
+    GFxImageResource *b = ::new (q) GFxImageResource(image, key, GFxResource::Use_Bitmap);
+    return a->GetWidth() + b->GetHeight();
 }
 #pragma inline_depth()

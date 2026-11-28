@@ -1,21 +1,26 @@
 #pragma once
 #include "Messages/GameMessage.h"
-class CameraZoomOutMessage : public Messages::GameMessage {
-public:
-  CameraZoomOutMessage() {}
-  CameraZoomOutMessage(const CameraZoomOutMessage &other)
-      : Messages::GameMessage(other) {}
-  virtual void *GetName();
-  virtual void vf1C();
-  virtual void vf20();
-  virtual void vf24();
-  virtual void vf28();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  static void *Create();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
+class CameraZoomOutMessage : public Messages::GameMessage
+{
+  public:
+    CameraZoomOutMessage()
+    {
+    }
+    CameraZoomOutMessage(const CameraZoomOutMessage &other) : Messages::GameMessage(other)
+    {
+    }
+    virtual void *GetName();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    static void *Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

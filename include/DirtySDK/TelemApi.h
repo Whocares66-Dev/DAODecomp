@@ -5,14 +5,15 @@
 // that take values in registers (LTCG register conventions) cannot be declared
 // in C++; they are listed at the end.
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 struct TelemApiRef;
 struct TelemRecord;
 
-int __fastcall TelemApiEventCount(TelemApiRef *ref); // 0x00444FB0; ring in ecx
-void __cdecl TelemApiCheckCountryList(TelemApiRef *ref); // 0x004450C0
-int __fastcall TelemApiIsEnabled(TelemApiRef *ref); // 0x00445140; ref in ecx
+int __fastcall TelemApiEventCount(TelemApiRef *ref);             // 0x00444FB0; ring in ecx
+void __cdecl TelemApiCheckCountryList(TelemApiRef *ref);         // 0x004450C0
+int __fastcall TelemApiIsEnabled(TelemApiRef *ref);              // 0x00445140; ref in ecx
 TelemApiRef *__cdecl TelemApiCreate(int ringSize, int userData); // 0x00445170
 int __cdecl TelemApiAuthorize(TelemApiRef *ref,
                               const char *grant); // 0x00445230

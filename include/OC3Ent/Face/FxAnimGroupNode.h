@@ -8,25 +8,29 @@
 // the node's own address in both (0x00A0C11A, 0x00A0C126) for the sentinel.
 #include "OC3Ent/Face/FxAnimGroup.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxAnimGroupNode {
-public:
-  FxAnimGroup group;     // +0x00 (0x14)
-  FxAnimGroupNode *next; // +0x14 (FxList node order: element, next, prev;
-                         // FxList::Remove 0x00A0A8A0)
-  FxAnimGroupNode *prev; // +0x18
+namespace OC3Ent
+{
+namespace Face
+{
+class FxAnimGroupNode
+{
+  public:
+    FxAnimGroup group;     // +0x00 (0x14)
+    FxAnimGroupNode *next; // +0x14 (FxList node order: element, next, prev;
+                           // FxList::Remove 0x00A0A8A0)
+    FxAnimGroupNode *prev; // +0x18
 
-  FxAnimGroupNode() : next(0), prev(0) {}
-  __forceinline FxAnimGroupNode(const FxAnimGroup &value, FxAnimGroupNode *next,
-                                FxAnimGroupNode *prev)
-      : group(value), next(next), prev(prev) {}
-  static void CopyConstruct(FxAnimGroupNode *dest,
-                            const FxAnimGroupNode &source); // 0x00A0A1A0
-  static void __cdecl Construct(
-      void *node); // 0x0084E900 (library name): placement-constructs a node
+    FxAnimGroupNode() : next(0), prev(0)
+    {
+    }
+    __forceinline FxAnimGroupNode(const FxAnimGroup &value, FxAnimGroupNode *next, FxAnimGroupNode *prev)
+        : group(value), next(next), prev(prev)
+    {
+    }
+    static void CopyConstruct(FxAnimGroupNode *dest,
+                              const FxAnimGroupNode &source); // 0x00A0A1A0
+    static void __cdecl Construct(void *node);                // 0x0084E900 (library name): placement-constructs a node
 };
-typedef char
-    FxAnimGroupNode_size_0x1C[sizeof(FxAnimGroupNode) == 0x1C ? 1 : -1];
+typedef char FxAnimGroupNode_size_0x1C[sizeof(FxAnimGroupNode) == 0x1C ? 1 : -1];
 } // namespace Face
 } // namespace OC3Ent

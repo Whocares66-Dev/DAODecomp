@@ -19,33 +19,37 @@
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxAnimCurve.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxAnim : public FxNamedObject, public FxDataContainer {
-public:
-  struct NamedValue {
-    FxName name;
-    float value;
-  };
+namespace OC3Ent
+{
+namespace Face
+{
+class FxAnim : public FxNamedObject, public FxDataContainer
+{
+  public:
+    struct NamedValue
+    {
+        FxName name;
+        float value;
+    };
 
-  void FUN_00A0C7E0();     // 0x00A0C7E0
-  FxAnim();                // 0x00A0D270
-  FxAnim(const FxAnim &);  // 0x00A0D020
-  virtual FxClass *vf00(); // 0x00A0DB10
-  virtual void vf04();     // 0x00A0DB30
-  virtual ~FxAnim();       // body 0x00A0D0F0, deleting 0x00A0D310
-  virtual void Serialize(FxArchive &arc); // 0x00A0D330
+    void FUN_00A0C7E0();                    // 0x00A0C7E0
+    FxAnim();                               // 0x00A0D270
+    FxAnim(const FxAnim &);                 // 0x00A0D020
+    virtual FxClass *vf00();                // 0x00A0DB10
+    virtual void vf04();                    // 0x00A0DB30
+    virtual ~FxAnim();                      // body 0x00A0D0F0, deleting 0x00A0D310
+    virtual void Serialize(FxArchive &arc); // 0x00A0D330
 
-  FxArray<FxAnimCurve> curves; // +0xC
-  float unk18;                 // +0x18 (0.0f)
-  float unk1C;                 // +0x1C (1.0f)
-  float unk20;                 // +0x20 (0.16f)
-  float unk24;                 // +0x24 (0.22f)
-  FxArray<NamedValue> values;  // +0x28
-  FxString unk34;              // +0x34
-  FxString unk40;              // +0x40
-  int unk4C;                   // +0x4C (-1)
-  unsigned int unk50;          // +0x50
+    FxArray<FxAnimCurve> curves; // +0xC
+    float unk18;                 // +0x18 (0.0f)
+    float unk1C;                 // +0x1C (1.0f)
+    float unk20;                 // +0x20 (0.16f)
+    float unk24;                 // +0x24 (0.22f)
+    FxArray<NamedValue> values;  // +0x28
+    FxString unk34;              // +0x34
+    FxString unk40;              // +0x40
+    int unk4C;                   // +0x4C (-1)
+    unsigned int unk50;          // +0x50
 };
 } // namespace Face
 } // namespace OC3Ent

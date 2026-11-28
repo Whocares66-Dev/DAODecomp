@@ -5,53 +5,61 @@ extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007717C0_MoveCharacterToLocationMessage_GetType.cpp
 // FUNCTION: 0x007717C0
-void *MoveCharacterToLocationMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void *MoveCharacterToLocationMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  return &s_classInfo;
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x00771800_MoveCharacterToLocationMessage_InitType.cpp
 // FUNCTION: 0x00771800
-void MoveCharacterToLocationMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void MoveCharacterToLocationMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
-    DAT_00C1D264 = DAT_00C1D264 | 1;
-    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // From src/Messaging/0x00776C60_MoveCharacterToLocationMessage_Create.cpp
 // FUNCTION: 0x00776C60
-void *MoveCharacterToLocationMessage::Create() {
-  return new MoveCharacterToLocationMessage();
+void *MoveCharacterToLocationMessage::Create()
+{
+    return new MoveCharacterToLocationMessage();
 }
 
 // From src/Messaging/0x00779DF0_MoveCharacterToLocationMessage_Clone.cpp
 // FUNCTION: 0x00779DF0
-void *MoveCharacterToLocationMessage::Clone() {
-  return new MoveCharacterToLocationMessage(*this);
+void *MoveCharacterToLocationMessage::Clone()
+{
+    return new MoveCharacterToLocationMessage(*this);
 }
 
 // From src/Messaging/0x00779E60_MoveCharacterToLocationMessage_GetName.cpp
 // FUNCTION: 0x00779E60
-void *MoveCharacterToLocationMessage::GetName() {
-  static ECBase::ECString s_name(L"MoveCharacterToLocationMessage");
-  return &s_name;
+void *MoveCharacterToLocationMessage::GetName()
+{
+    static ECBase::ECString s_name(L"MoveCharacterToLocationMessage");
+    return &s_name;
 }

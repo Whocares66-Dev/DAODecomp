@@ -8,13 +8,17 @@
 // Joint::SetProperty 0x0083A760 (both inherited).
 #include "Physics/Joint.h"
 
-namespace Physics {
-class CylindricalJoint : public Physics::Joint {
-public:
-  CylindricalJoint(void *owner) : Joint(owner) {}
-  virtual ~CylindricalJoint() {} // slot 0, 0x00831F90 (scalar deleting)
+namespace Physics
+{
+class CylindricalJoint : public Physics::Joint
+{
+  public:
+    CylindricalJoint(void *owner) : Joint(owner)
+    {
+    }
+    virtual ~CylindricalJoint()
+    {
+    } // slot 0, 0x00831F90 (scalar deleting)
 };
 } // namespace Physics
-typedef char
-    Physics__CylindricalJoint_size[sizeof(Physics::CylindricalJoint) == 8 ? 1
-                                                                          : -1];
+typedef char Physics__CylindricalJoint_size[sizeof(Physics::CylindricalJoint) == 8 ? 1 : -1];

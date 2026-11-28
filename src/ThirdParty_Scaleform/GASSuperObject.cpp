@@ -4,11 +4,10 @@
 #include "gfx/GFxObjectProto.h"
 
 // FUNCTION: 0x00939C30
-GASSuperObject::GASSuperObject(GASObject *superProtoArg,
-                               GASObjectInterface *_thisArg,
-                               const GASFunctionRef &ctorArg)
-    : SuperProto(superProtoArg), RealThis(_thisArg), Constructor(ctorArg) {
-  pProto = superProtoArg;
+GASSuperObject::GASSuperObject(GASObject *superProtoArg, GASObjectInterface *_thisArg, const GASFunctionRef &ctorArg)
+    : SuperProto(superProtoArg), RealThis(_thisArg), Constructor(ctorArg)
+{
+    pProto = superProtoArg;
 }
 
 // FUNCTION: 0x00939CB0 GASSuperObject::Get__constructor__
@@ -35,10 +34,12 @@ GASSuperObject::GASSuperObject(GASObject *superProtoArg,
 
 // From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
 // FUNCTION: 0x00981020
-void GASSuperObject::ResetAltProto() {
-  if (SavedProto) {
-    SuperProto = SavedProto;
-    SavedProto = NULL;
-    pProto = SuperProto;
-  }
+void GASSuperObject::ResetAltProto()
+{
+    if (SavedProto)
+    {
+        SuperProto = SavedProto;
+        SavedProto = NULL;
+        pProto = SuperProto;
+    }
 }

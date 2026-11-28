@@ -3,8 +3,9 @@
 #include "gfx/GMemory.h"
 
 #pragma inline_depth(0)
-GFxIMEImm32Dll *EmitGFxIMEImm32DllConstructor(void *storage) {
-  return new (storage) GFxIMEImm32Dll;
+GFxIMEImm32Dll *EmitGFxIMEImm32DllConstructor(void *storage)
+{
+    return new (storage) GFxIMEImm32Dll;
 }
 #pragma inline_depth()
 

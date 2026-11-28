@@ -7,11 +7,15 @@
 
 // From src/Rendering/0x00A24220_Renderer_ICuller_Create.cpp
 // FUNCTION: 0x00A24220
-void *__cdecl Renderer::ICuller::Create(int kind) {
-  if (kind == 0) {
-    return new Renderer::IGenericMeshFrustumCuller(0);
-  } else if (kind == 1) {
-    return new Renderer::CShadowCasterCuller();
-  }
-  return 0;
+void *__cdecl Renderer::ICuller::Create(int kind)
+{
+    if (kind == 0)
+    {
+        return new Renderer::IGenericMeshFrustumCuller(0);
+    }
+    else if (kind == 1)
+    {
+        return new Renderer::CShadowCasterCuller();
+    }
+    return 0;
 }

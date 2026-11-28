@@ -6,25 +6,28 @@
 #include "Graphics.h" // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
 
-namespace Renderer {
+namespace Renderer
+{
 extern std::map<ECBase::ECString, int> s_sharedTargets;
 }
 
-struct Vec3i {
-  int x;
-  int y;
-  int z;
+struct Vec3i
+{
+    int x;
+    int y;
+    int z;
 };
 
-class GraphicsDriver {
-public:
-  virtual void vf00();
-  virtual void vf04();
-  virtual void vf08();
-  virtual void vf0C();
-  virtual void vf10();
-  virtual void vf14();
-  virtual Vec3i vf18();
+class GraphicsDriver
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual Vec3i vf18();
 };
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -33,112 +36,130 @@ extern float g_sceneFocalPlane;
 
 // From src/Rendering/0x00457150_Renderer_FBEclipseResource_IsRegistered.cpp
 // FUNCTION: 0x00457150
-int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key) {
-  return s_sharedTargets.find(*reinterpret_cast<const ECBase::ECString *>(
-             key)) != s_sharedTargets.end();
+int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key)
+{
+    return s_sharedTargets.find(*reinterpret_cast<const ECBase::ECString *>(key)) != s_sharedTargets.end();
 }
 
 // From
 // src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
 // FUNCTION: 0x0045D080
-Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString &name)
-    : ::Renderer::FrameBufferResource(name, 5) {
-  this->value = 0.0f;
-  this->held = false;
-  this->dirty = false;
-  this->engineValue = 4;
+Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString &name) : ::Renderer::FrameBufferResource(name, 5)
+{
+    this->value = 0.0f;
+    this->held = false;
+    this->dirty = false;
+    this->engineValue = 4;
 }
 
 // From src/Rendering/0x0045DF70_Renderer_FBEclipseResource_SetAttribute.cpp
 // FUNCTION: 0x0045DF70
-void Renderer::FBEclipseResource::SetAttribute(const wchar_t *name,
-                                               const wchar_t *value) {
-  if (_wcsicmp(name, L"value") == 0) {
-    this->engineValue = 4;
-    if (_wcsicmp(value, L"backbuffer_width") == 0)
-      this->engineValue = 0;
-    if (_wcsicmp(value, L"backbuffer_height") == 0)
-      this->engineValue = 1;
-    if (_wcsicmp(value, L"effect_time") == 0)
-      this->engineValue = 2;
-    if (_wcsicmp(value, L"scene_focalplane") == 0)
-      this->engineValue = 3;
-    if (this->engineValue != 4) {
-      this->dirty = 1;
-      return;
+void Renderer::FBEclipseResource::SetAttribute(const wchar_t *name, const wchar_t *value)
+{
+    if (_wcsicmp(name, L"value") == 0)
+    {
+        this->engineValue = 4;
+        if (_wcsicmp(value, L"backbuffer_width") == 0)
+            this->engineValue = 0;
+        if (_wcsicmp(value, L"backbuffer_height") == 0)
+            this->engineValue = 1;
+        if (_wcsicmp(value, L"effect_time") == 0)
+            this->engineValue = 2;
+        if (_wcsicmp(value, L"scene_focalplane") == 0)
+            this->engineValue = 3;
+        if (this->engineValue != 4)
+        {
+            this->dirty = 1;
+            return;
+        }
+        return;
     }
-    return;
-  }
-  if (_wcsicmp(name, L"expose") == 0) {
-    if (_wcsicmp(value, L"true") == 0) {
-      this->exposed = 1;
-      this->exposeMode = 0;
-      return;
+    if (_wcsicmp(name, L"expose") == 0)
+    {
+        if (_wcsicmp(value, L"true") == 0)
+        {
+            this->exposed = 1;
+            this->exposeMode = 0;
+            return;
+        }
+        this->exposed = 0;
+        return;
     }
-    this->exposed = 0;
-    return;
-  }
-  if (_wcsicmp(name, L"range") == 0) {
-    swscanf(value, L"%f %f", &this->pad34[0], &this->pad34[1]);
-  }
+    if (_wcsicmp(name, L"range") == 0)
+    {
+        swscanf(value, L"%f %f", &this->pad34[0], &this->pad34[1]);
+    }
 }
 
 // From src/Rendering/0x0045EEE0_Renderer_FBEclipseResource_OnEvent.cpp
 // FUNCTION: 0x0045EEE0
-void Renderer::FBEclipseResource::OnEvent(int event) {
-  if (held) {
-    return;
-  }
-  if (event == 2) {
-    int e = engineValue;
-    if (e == 0) {
-      Vec3i r;
-      GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-      r = d->vf18();
-      value = (float)(unsigned)r.x;
-      return;
+void Renderer::FBEclipseResource::OnEvent(int event)
+{
+    if (held)
+    {
+        return;
     }
-    if (e == 1) {
-      Vec3i r;
-      GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-      r = d->vf18();
-      value = (float)(unsigned)r.y;
-      return;
+    if (event == 2)
+    {
+        int e = engineValue;
+        if (e == 0)
+        {
+            Vec3i r;
+            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->vf18();
+            value = (float)(unsigned)r.x;
+            return;
+        }
+        if (e == 1)
+        {
+            Vec3i r;
+            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->vf18();
+            value = (float)(unsigned)r.y;
+            return;
+        }
+        if (e == 2)
+        {
+            value = g_graphics->frameSeconds + value;
+            return;
+        }
+        if (e == 3)
+        {
+            value = g_sceneFocalPlane;
+            return;
+        }
+        return;
     }
-    if (e == 2) {
-      value = g_graphics->frameSeconds + value;
-      return;
+    if (event == 0)
+    {
+        if (engineValue == 2)
+        {
+            value = 0.0f;
+        }
+        int e = engineValue;
+        if (e == 0)
+        {
+            Vec3i r;
+            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->vf18();
+            value = (float)(unsigned)r.x;
+            return;
+        }
+        if (e == 1)
+        {
+            Vec3i r;
+            GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->vf18();
+            value = (float)(unsigned)r.y;
+            return;
+        }
+        return;
     }
-    if (e == 3) {
-      value = g_sceneFocalPlane;
-      return;
+    if (event == 4)
+    {
+        if (engineValue == 2)
+        {
+            value = 0.0f;
+        }
     }
-    return;
-  }
-  if (event == 0) {
-    if (engineValue == 2) {
-      value = 0.0f;
-    }
-    int e = engineValue;
-    if (e == 0) {
-      Vec3i r;
-      GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-      r = d->vf18();
-      value = (float)(unsigned)r.x;
-      return;
-    }
-    if (e == 1) {
-      Vec3i r;
-      GraphicsDriver *d = (GraphicsDriver *)Graphics::GetCurrentDriver();
-      r = d->vf18();
-      value = (float)(unsigned)r.y;
-      return;
-    }
-    return;
-  }
-  if (event == 4) {
-    if (engineValue == 2) {
-      value = 0.0f;
-    }
-  }
 }

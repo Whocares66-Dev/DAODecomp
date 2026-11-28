@@ -11,11 +11,12 @@
 // touched by it. The nested class's own size is not proven: it lies inside
 // CSpeedTreeWind (224 bytes, allocated at 0x00A57490's callers), between
 // OscillationParameters and the instance array.
-class ClothParameters {
-public:
-  float values[10];
-  char padB8[8];
-  ClothDirection direction;
-  ClothParameters(); // 0x00A55E30
+class ClothParameters
+{
+  public:
+    float values[10];
+    char padB8[8];
+    ClothDirection direction;
+    ClothParameters(); // 0x00A55E30
 };
 #endif

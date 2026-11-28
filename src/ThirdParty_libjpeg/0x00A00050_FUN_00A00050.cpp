@@ -3,4 +3,7 @@
 // the function.
 
 // FUNCTION: 0x00A00050
-void FUN_00A00050(int, int, int value, int *out) { *out = value; }
+void FUN_00A00050(int, int, int value, int *out)
+{
+    *out = value;
+}

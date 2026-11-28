@@ -1,7 +1,8 @@
 #pragma once
 #include "ResourceHandle.h"
 
-namespace Graphics {
+namespace Graphics
+{
 // MaterialPassStateArray::PassBinding (the library's name, addr-lib 32a5e03):
 // one pass's binding in a MaterialPassStateArray
 // (MaterialStateOverride::passBindings): 0xC bytes, no virtual functions. The
@@ -14,23 +15,23 @@ namespace Graphics {
 // class, held by MaterialPassStateArray::data. `states` is a ResourceHandle
 // (target + weak flag), the same two fields as SynchSafePointer<void>.
 
-class MaterialPassStateArray {
-public:
-  class PassBinding {
+class MaterialPassStateArray
+{
   public:
-    PassBinding();  // 0x004F4BC0, plain ret
-    ~PassBinding(); // 0x004F3330, plain ret
-    int pass;
-    ResourceHandle states;
-  };
-  MaterialPassStateArray(unsigned int count);
-  void Clear();
-  void
-  Clear() const; // 0x004F3500: the const overload the override's Rebuild calls
-  void *
-  GetDword_0x0(); // 0x004621C0: folded `mov eax,[ecx]` getter (reads data)
-  void Resize(unsigned int count);
-  PassBinding *data;
-  unsigned int count;
+    class PassBinding
+    {
+      public:
+        PassBinding();  // 0x004F4BC0, plain ret
+        ~PassBinding(); // 0x004F3330, plain ret
+        int pass;
+        ResourceHandle states;
+    };
+    MaterialPassStateArray(unsigned int count);
+    void Clear();
+    void Clear() const;   // 0x004F3500: the const overload the override's Rebuild calls
+    void *GetDword_0x0(); // 0x004621C0: folded `mov eax,[ecx]` getter (reads data)
+    void Resize(unsigned int count);
+    PassBinding *data;
+    unsigned int count;
 };
 } // namespace Graphics

@@ -5,8 +5,9 @@
 #include <intrin.h>
 
 // FUNCTION: 0x0094FA40
-bool __fastcall FUN_0094F6E0(int self) {
-  int v = *(int *)(self + 0x28);
-  _ReadWriteBarrier();
-  return v == 1;
+bool __fastcall FUN_0094F6E0(int self)
+{
+    int v = *(int *)(self + 0x28);
+    _ReadWriteBarrier();
+    return v == 1;
 }

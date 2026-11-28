@@ -23,350 +23,388 @@
 
 extern CClientOptions *g_ClientOptions;
 
-static __forceinline void PushInputMode(const ECBase::ECString &name) {
-  InputModes::Get()->Push(&name);
+static __forceinline void PushInputMode(const ECBase::ECString &name)
+{
+    InputModes::Get()->Push(&name);
 }
 
-static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev,
-                                       const ECBase::ECString &script) {
-  creature->DeliverEventScript(ev, const_cast<ECBase::ECString *>(&script));
+static __forceinline void DeliverEvent(CCObject *creature, CScriptEvent *&ev, const ECBase::ECString &script)
+{
+    creature->DeliverEventScript(ev, const_cast<ECBase::ECString *>(&script));
 }
 
-static __forceinline void MarkAsSeen(CClientOptions *opt, int mode) {
-  unsigned bit = 1u << (mode - 1);
-  int marked = opt->attr1C8.Get() | bit;
-  opt->attr1C8.Set(marked);
+static __forceinline void MarkAsSeen(CClientOptions *opt, int mode)
+{
+    unsigned bit = 1u << (mode - 1);
+    int marked = opt->attr1C8.Get() | bit;
+    opt->attr1C8.Set(marked);
 }
 
-static __forceinline void InvokePopup(IGUISystem *gui,
-                                      const ECBase::ECString &function,
-                                      const ECBase::ECString &argument) {
-  gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function),
-                     const_cast<ECBase::ECString *>(&argument));
+static __forceinline void InvokePopup(IGUISystem *gui, const ECBase::ECString &function,
+                                      const ECBase::ECString &argument)
+{
+    gui->InvokeOnScene(0x1e, const_cast<ECBase::ECString *>(&function), const_cast<ECBase::ECString *>(&argument));
 }
 
-static __forceinline void ClearTokenObject(const ECBase::ECString &name) {
-  SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-  manager->ClearObject(
-      manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
 
 extern unsigned int DAT_00C35034;
 
 extern unsigned int DAT_00C1D264;
 
-typedef Messages::Private::MemberFunctionMessageHandler<
-    TutorialControl, ConsumeTutorialMessage, &TutorialControl::HandleMessage>
+typedef Messages::Private::MemberFunctionMessageHandler<TutorialControl, ConsumeTutorialMessage,
+                                                        &TutorialControl::HandleMessage>
     TutorialHandler;
 
-template <> inline TutorialHandler::MemberFunctionMessageHandler() {
-  typedef bool (TutorialControl::*Callback)(const ConsumeTutorialMessage &);
-  *reinterpret_cast<Callback *>(&handlerFn) =
-      &TutorialControl::HandleMessage_ConsumeTutorialMessage;
+template <> inline TutorialHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (TutorialControl::*Callback)(const ConsumeTutorialMessage &);
+    *reinterpret_cast<Callback *>(&handlerFn) = &TutorialControl::HandleMessage_ConsumeTutorialMessage;
 }
 
 // FUNCTION: 0x00692E00
-Messages::ClassInfo *TutorialControl::StaticClassInfo() {
-  DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+Messages::ClassInfo *TutorialControl::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
 // FUNCTION: 0x00692E60
-void TutorialControl::SetEnabled(bool enabled) {
-  if (enabled != attr74.Get()) {
-    attr74.Set(enabled);
-  }
+void TutorialControl::SetEnabled(bool enabled)
+{
+    if (enabled != attr74.Get())
+    {
+        attr74.Set(enabled);
+    }
 }
 
 // FUNCTION: 0x00692E90
-void TutorialControl::ForScript_SetTrainingMode(int mode) {
-  while (mode != 0) {
-    CClientOptions *opt = g_ClientOptions;
-    if (!opt->attr98.Get()) {
-      mode = 0;
-    } else if (mode > 32) {
-      mode = 0;
-      break;
+void TutorialControl::ForScript_SetTrainingMode(int mode)
+{
+    while (mode != 0)
+    {
+        CClientOptions *opt = g_ClientOptions;
+        if (!opt->attr98.Get())
+        {
+            mode = 0;
+        }
+        else if (mode > 32)
+        {
+            mode = 0;
+            break;
+        }
+        unsigned bit = 1u << (mode - 1);
+        if (!(bit & opt->attr1C8.Get()))
+            break;
+        mode = 0;
     }
-    unsigned bit = 1u << (mode - 1);
-    if (!(bit & opt->attr1C8.Get()))
-      break;
-    mode = 0;
-  }
-  if (mode == i88)
-    return;
+    if (mode == i88)
+        return;
 
-  attr8c.Set(0);
-  i9c = 0;
-  ia0 = 0;
-  if (i88) {
-    MarkAsSeen(g_ClientOptions, i88);
-    g_ClientOptions->SaveToDragonAgeIni();
-    g_ClientOptions->CopyToSaved(true);
-  }
-  if (mode) {
-    int gm = g_clientExoApp->GetGameMode();
-    if (gm == 0 || gm == 1) {
-      g_clientExoApp->SetPaused(true, false);
-      PushInputMode(L"TrainingTutorialMode");
+    attr8c.Set(0);
+    i9c = 0;
+    ia0 = 0;
+    if (i88)
+    {
+        MarkAsSeen(g_ClientOptions, i88);
+        g_ClientOptions->SaveToDragonAgeIni();
+        g_ClientOptions->CopyToSaved(true);
     }
-    i88 = mode;
-    CCCreature *creature = g_clientExoApp->GetControlledCreature();
-    if (creature) {
-      CScriptEvent *ev = new CScriptEvent;
-      ev->type = 0x423;
-      ev->SetInteger(0, mode);
-      DeliverEvent(creature, ev, L"genev_tutorial");
+    if (mode)
+    {
+        int gm = g_clientExoApp->GetGameMode();
+        if (gm == 0 || gm == 1)
+        {
+            g_clientExoApp->SetPaused(true, false);
+            PushInputMode(L"TrainingTutorialMode");
+        }
+        i88 = mode;
+        CCCreature *creature = g_clientExoApp->GetControlledCreature();
+        if (creature)
+        {
+            CScriptEvent *ev = new CScriptEvent;
+            ev->type = 0x423;
+            ev->SetInteger(0, mode);
+            DeliverEvent(creature, ev, L"genev_tutorial");
+        }
     }
-  } else {
-    i88 = 0;
-    GUI::DragonAgeGUISystem *gui =
-        static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-    if (gui)
-      gui->SetAllGuiHighlights(false);
-    InputModes::Get()->Pop(L"TrainingTutorialMode");
-    int gm = g_clientExoApp->GetGameMode();
-    if (gm == 0 || gm == 1) {
-      g_clientExoApp->SetPaused(false, false);
-    } else if (gm == 3) {
-      GameModeGUI *m = static_cast<GameModeGUI *>(
-          g_clientExoApp->gameModeController->modes[3]);
-      if (m)
-        m->wasPaused = false;
-    } else if (gm == 11) {
-      GameModeCharGen *m = static_cast<GameModeCharGen *>(
-          g_clientExoApp->gameModeController->modes[11]);
-      if (m)
-        m->wasPaused = false;
-    } else if (gm == 12) {
-      GUI::GUIPartyPicker *window = static_cast<GUI::GUIPartyPicker *>(
-          g_clientExoApp->guiSystem->Scene(0x1b));
-      if (window)
-        window->unkC0 = 0;
+    else
+    {
+        i88 = 0;
+        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+        if (gui)
+            gui->SetAllGuiHighlights(false);
+        InputModes::Get()->Pop(L"TrainingTutorialMode");
+        int gm = g_clientExoApp->GetGameMode();
+        if (gm == 0 || gm == 1)
+        {
+            g_clientExoApp->SetPaused(false, false);
+        }
+        else if (gm == 3)
+        {
+            GameModeGUI *m = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[3]);
+            if (m)
+                m->wasPaused = false;
+        }
+        else if (gm == 11)
+        {
+            GameModeCharGen *m = static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[11]);
+            if (m)
+                m->wasPaused = false;
+        }
+        else if (gm == 12)
+        {
+            GUI::GUIPartyPicker *window = static_cast<GUI::GUIPartyPicker *>(g_clientExoApp->guiSystem->Scene(0x1b));
+            if (window)
+                window->unkC0 = 0;
+        }
     }
-  }
-  g_clientExoApp->saveLoadProxy->PublishSavingEnabled();
-  g_clientExoApp->guiSystem->OnGameModeChanged();
+    g_clientExoApp->saveLoadProxy->PublishSavingEnabled();
+    g_clientExoApp->guiSystem->OnGameModeChanged();
 }
 
 // FUNCTION: 0x00693190
-void TutorialControl::ForScript_BeginTrainingStep(int step, int eventType,
-                                                  int eventArg) {
-  i9c = eventType;
-  ia0 = eventArg;
-  attr8c.Set(step);
-  GUI::DragonAgeGUISystem *gui =
-      static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-  if (gui != 0) {
-    gui->SetAllGuiHighlights(false);
-  }
+void TutorialControl::ForScript_BeginTrainingStep(int step, int eventType, int eventArg)
+{
+    i9c = eventType;
+    ia0 = eventArg;
+    attr8c.Set(step);
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    if (gui != 0)
+    {
+        gui->SetAllGuiHighlights(false);
+    }
 }
 
 // FUNCTION: 0x006931E0
-void TutorialControl::RefreshPopup() {
-  IGUISystem *gui = g_clientExoApp->guiSystem;
-  if (gui != 0) {
-    InvokePopup(gui, L"PopupLayer.RefreshTrainingTutorial", L"");
-  }
+void TutorialControl::RefreshPopup()
+{
+    IGUISystem *gui = g_clientExoApp->guiSystem;
+    if (gui != 0)
+    {
+        InvokePopup(gui, L"PopupLayer.RefreshTrainingTutorial", L"");
+    }
 }
 
 // FUNCTION: 0x00693290
-void TutorialControl::SendEvent(int type, CScriptEvent *ev) {
-  if (ev == 0 || reinterpret_cast<int>(ev) == ia0) {
-    if (i88 != 0 && i9c == type) {
-      CCObject *creature = g_clientExoApp->GetControlledCreature();
-      if (creature != 0) {
-        ev = new CScriptEvent();
-        ev->type = type;
-        ev->SetInteger(0, i88);
-        DeliverEvent(creature, ev, L"genev_tutorial");
-      }
+void TutorialControl::SendEvent(int type, CScriptEvent *ev)
+{
+    if (ev == 0 || reinterpret_cast<int>(ev) == ia0)
+    {
+        if (i88 != 0 && i9c == type)
+        {
+            CCObject *creature = g_clientExoApp->GetControlledCreature();
+            if (creature != 0)
+            {
+                ev = new CScriptEvent();
+                ev->type = type;
+                ev->SetInteger(0, i88);
+                DeliverEvent(creature, ev, L"genev_tutorial");
+            }
+        }
     }
-  }
 }
 
-static __forceinline unsigned int
-TutorialCount(const ECBase::ECDynArray<Tutorial *> &tutorials,
-              Tutorial **first) {
-  return first == 0 ? 0
-                    : static_cast<unsigned int>(tutorials.RawLast() - first);
+static __forceinline unsigned int TutorialCount(const ECBase::ECDynArray<Tutorial *> &tutorials, Tutorial **first)
+{
+    return first == 0 ? 0 : static_cast<unsigned int>(tutorials.RawLast() - first);
 }
 
 typedef ECBase::ECDynArray<Tutorial *> TutorialArray;
 
-static __forceinline unsigned PendingTutorialCount(Tutorial **const &first,
-                                                   Tutorial **const &last) {
-  return first == 0 ? 0 : static_cast<unsigned>(last - first);
+static __forceinline unsigned PendingTutorialCount(Tutorial **const &first, Tutorial **const &last)
+{
+    return first == 0 ? 0 : static_cast<unsigned>(last - first);
 }
 
-static __forceinline unsigned PendingTutorialCountFrom(Tutorial **const &last,
-                                                       Tutorial **first) {
-  return first == 0 ? 0 : static_cast<unsigned>(last - first);
+static __forceinline unsigned PendingTutorialCountFrom(Tutorial **const &last, Tutorial **first)
+{
+    return first == 0 ? 0 : static_cast<unsigned>(last - first);
 }
 
-static __forceinline Tutorial *&
-PendingTutorialAt(TutorialArray *tutorials, unsigned index, Tutorial **first) {
-  Tutorial **const &last = tutorials->RawLastRef();
-  if (first && index < PendingTutorialCountFrom(last, first)) {
-    if (!(index < PendingTutorialCountFrom(last, first))) {
-      _invalid_parameter_noinfo();
+static __forceinline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsigned index, Tutorial **first)
+{
+    Tutorial **const &last = tutorials->RawLastRef();
+    if (first && index < PendingTutorialCountFrom(last, first))
+    {
+        if (!(index < PendingTutorialCountFrom(last, first)))
+        {
+            _invalid_parameter_noinfo();
+        }
+        return tutorials->RawFirstRef()[index];
     }
-    return tutorials->RawFirstRef()[index];
-  }
-  return TutorialArray::s_default;
+    return TutorialArray::s_default;
 }
 
 // Consume queued tutorials, notifying observers and clearing the tutorial pause
 // when empty.
 // FUNCTION: 0x00693630
-bool TutorialControl::HandleMessage_ConsumeTutorialMessage(
-    const ConsumeTutorialMessage &message) {
-  TutorialControl *self = this;
-  SmartData::IAttribute *attr = &attr58;
-  TutorialArray *pending = attr58.GetValueAddress();
-  Tutorial *tutorial;
-  do {
-    if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) ==
-        0) {
-      break;
-    }
-    tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
-    attr58.GetValueAddress()->RemoveAt(0);
-    attr->NotifyObservers();
-    if (tutorial != 0) {
-      delete tutorial;
-    }
-    if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) ==
-            0 &&
-        self->b84 != 0) {
-      self->b84 = 0;
-      int mode = g_clientExoApp->GetGameMode();
-      if (mode == 0 || mode == 1) {
-        g_clientExoApp->SetPaused(false, false);
-      }
-    }
-  } while (message.flag4 != 0);
-  return true;
+bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorialMessage &message)
+{
+    TutorialControl *self = this;
+    SmartData::IAttribute *attr = &attr58;
+    TutorialArray *pending = attr58.GetValueAddress();
+    Tutorial *tutorial;
+    do
+    {
+        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0)
+        {
+            break;
+        }
+        tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
+        attr58.GetValueAddress()->RemoveAt(0);
+        attr->NotifyObservers();
+        if (tutorial != 0)
+        {
+            delete tutorial;
+        }
+        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0 && self->b84 != 0)
+        {
+            self->b84 = 0;
+            int mode = g_clientExoApp->GetGameMode();
+            if (mode == 0 || mode == 1)
+            {
+                g_clientExoApp->SetPaused(false, false);
+            }
+        }
+    } while (message.flag4 != 0);
+    return true;
 }
 
 // FUNCTION: 0x006938D0
-void TutorialControl::RegisterHandler_ConsumeTutorialMessage() {
-  TutorialHandler *handler = new TutorialHandler();
-  if ((DAT_00C35034 & 1) == 0) {
-    DAT_00C35034 |= 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
+{
+    TutorialHandler *handler = new TutorialHandler();
+    if ((DAT_00C35034 & 1) == 0)
+    {
+        DAT_00C35034 |= 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ConsumeTutorialMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ConsumeTutorialMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  reinterpret_cast<MessageRegistry *>(this)->Register(
-      reinterpret_cast<unsigned int *>(StaticClassInfo()),
-      reinterpret_cast<unsigned int *>(&ConsumeTutorialMessage::s_classInfo),
-      reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(
+        reinterpret_cast<unsigned int *>(StaticClassInfo()),
+        reinterpret_cast<unsigned int *>(&ConsumeTutorialMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(handler));
 }
 
 // FUNCTION: 0x00693950
-void TutorialControl::RegisterMessageHandlers() {
-  TutorialControl *self = (TutorialControl *)MessageRegistry::Get();
-  self->RegisterHandler_ConsumeTutorialMessage();
+void TutorialControl::RegisterMessageHandlers()
+{
+    TutorialControl *self = (TutorialControl *)MessageRegistry::Get();
+    self->RegisterHandler_ConsumeTutorialMessage();
 }
 
 // FUNCTION: 0x006939E0
 TutorialControl::TutorialControl()
-    : attr58(ECBase::ECDynArray<Tutorial *>(0)), attr74(false), b84(0), i88(0),
-      attr8c(0), i9c(0), ia0(0) {
-  AddNamedMember(L"TutorialList", &attr58);
-  AddNamedMember(L"Enabled", &attr74);
-  AddNamedMember(L"TrainingStep", &attr8c);
-  SmartData::TokenManager::Get()->RegisterToken(L"Tutorials", this);
+    : attr58(ECBase::ECDynArray<Tutorial *>(0)), attr74(false), b84(0), i88(0), attr8c(0), i9c(0), ia0(0)
+{
+    AddNamedMember(L"TutorialList", &attr58);
+    AddNamedMember(L"Enabled", &attr74);
+    AddNamedMember(L"TrainingStep", &attr8c);
+    SmartData::TokenManager::Get()->RegisterToken(L"Tutorials", this);
 }
 
 // FUNCTION: 0x00693C60
-Messages::ClassInfo *TutorialControl::GetClassInfo() {
-  return StaticClassInfo();
+Messages::ClassInfo *TutorialControl::GetClassInfo()
+{
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00693D10
 TutorialControl::TutorialControl(const TutorialControl &other)
-    : SmartObject(other), attr58(other.attr58), attr74(other.attr74),
-      b84(other.b84), i88(other.i88), attr8c(other.attr8c), i9c(other.i9c),
-      ia0(other.ia0) {}
+    : SmartObject(other), attr58(other.attr58), attr74(other.attr74), b84(other.b84), i88(other.i88),
+      attr8c(other.attr8c), i9c(other.i9c), ia0(other.ia0)
+{
+}
 
 // FUNCTION: 0x00693DE0
-TutorialControl::~TutorialControl() {
-  attr58.GetValueAddress()->DestroyAll(0);
-  attr58.NotifyObservers();
-  ClearTokenObject(L"Tutorials");
-  InputModes::Get()->Pop(L"TrainingTutorialMode");
+TutorialControl::~TutorialControl()
+{
+    attr58.GetValueAddress()->DestroyAll(0);
+    attr58.NotifyObservers();
+    ClearTokenObject(L"Tutorials");
+    InputModes::Get()->Pop(L"TrainingTutorialMode");
 }
 
-template <>
-std::vector<Tutorial *>::size_type std::vector<Tutorial *>::size() const;
+template <> std::vector<Tutorial *>::size_type std::vector<Tutorial *>::size() const;
 
-static __forceinline Tutorial *&TutorialElement(Tutorial **&first,
-                                                unsigned int index) {
-  return first[index];
+static __forceinline Tutorial *&TutorialElement(Tutorial **&first, unsigned int index)
+{
+    return first[index];
 }
 
-static __forceinline Tutorial *&
-TutorialAt(ECBase::ECDynArray<Tutorial *> &tutorials, unsigned int index) {
-  unsigned int count = TutorialCount(tutorials, tutorials.RawFirst());
-  if (index < count) {
-    Tutorial **&first = tutorials.RawFirstRef();
-    return TutorialElement(first, index);
-  }
-  return ECBase::ECDynArray<Tutorial *>::s_default;
+static __forceinline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutorials, unsigned int index)
+{
+    unsigned int count = TutorialCount(tutorials, tutorials.RawFirst());
+    if (index < count)
+    {
+        Tutorial **&first = tutorials.RawFirstRef();
+        return TutorialElement(first, index);
+    }
+    return ECBase::ECDynArray<Tutorial *>::s_default;
 }
 
-__forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial,
-                                                   ECBase::ECString &resRef,
-                                                   unsigned int index) {
-  ECBase::ECDynArray<Tutorial *> *tutorials = attr58.GetValueAddress();
-  if (tutorials->size() > 0) {
-    do {
-      if (TutorialAt(*tutorials, index)
-              ->attrC0.GetValueAddress()
-              ->operator!=(&resRef)) {
-        tutorials->InsertAt(tutorial, index);
-        return;
-      }
-      ++index;
-    } while (index < tutorials->size());
-  }
-  tutorials->push_back(tutorial);
+__forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
+{
+    ECBase::ECDynArray<Tutorial *> *tutorials = attr58.GetValueAddress();
+    if (tutorials->size() > 0)
+    {
+        do
+        {
+            if (TutorialAt(*tutorials, index)->attrC0.GetValueAddress()->operator!=(&resRef))
+            {
+                tutorials->InsertAt(tutorial, index);
+                return;
+            }
+            ++index;
+        } while (index < tutorials->size());
+    }
+    tutorials->push_back(tutorial);
 }
 
 #pragma inline_depth(1)
 // FUNCTION: 0x00693F10
-void TutorialControl::AddTutorial(ECBase::ECString guid, int flag) {
-  unsigned int index = 0;
-  PlotManager *plotManager = g_clientExoApp->GetParty()->plotManager;
-  if (plotManager) {
-    LocString name = plotManager->GetPlotName(&guid);
-    LocString text = plotManager->GetFlagJournalText(&guid, flag);
-    bool allowPausing = plotManager->GetPlotAllowPausing(&guid);
-    ECBase::ECString resRef = plotManager->GetPlotResRef(&guid);
-    InsertTutorial(new Tutorial(&name, &text, &resRef), resRef, index);
-    attr58.NotifyObservers();
-    GUI::GUIScene *popup = g_clientExoApp->guiSystem->Scene(0x1e);
-    if (popup && !popup->shown)
-      popup->OnShow();
-    if (allowPausing) {
-      int mode = g_clientExoApp->GetGameMode();
-      if (mode == 0 || mode == 1) {
-        b84 = 1;
-        g_clientExoApp->SetPaused(true, false);
-      }
+void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
+{
+    unsigned int index = 0;
+    PlotManager *plotManager = g_clientExoApp->GetParty()->plotManager;
+    if (plotManager)
+    {
+        LocString name = plotManager->GetPlotName(&guid);
+        LocString text = plotManager->GetFlagJournalText(&guid, flag);
+        bool allowPausing = plotManager->GetPlotAllowPausing(&guid);
+        ECBase::ECString resRef = plotManager->GetPlotResRef(&guid);
+        InsertTutorial(new Tutorial(&name, &text, &resRef), resRef, index);
+        attr58.NotifyObservers();
+        GUI::GUIScene *popup = g_clientExoApp->guiSystem->Scene(0x1e);
+        if (popup && !popup->shown)
+            popup->OnShow();
+        if (allowPausing)
+        {
+            int mode = g_clientExoApp->GetGameMode();
+            if (mode == 0 || mode == 1)
+            {
+                b84 = 1;
+                g_clientExoApp->SetPaused(true, false);
+            }
+        }
     }
-  }
 }
 #pragma inline_depth()
 
 // FUNCTION: 0x00694180
-SmartData::SmartObject *TutorialControl::Clone() {
-  return (SmartData::SmartObject *)(new TutorialControl(*this));
+SmartData::SmartObject *TutorialControl::Clone()
+{
+    return (SmartData::SmartObject *)(new TutorialControl(*this));
 }

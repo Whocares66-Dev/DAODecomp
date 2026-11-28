@@ -5,17 +5,17 @@
 // that take values in registers (LTCG register conventions) cannot be declared
 // in C++; they are listed at the end.
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 struct ProtoUpnpRef;
 
-int __cdecl ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref); // 0x0044A8C0
-int __cdecl ProtoUpnpControl(ProtoUpnpRef *ref, int select, int value,
-                             int value2, void *ptr); // 0x0044ADB0
-void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref);     // 0x0044B290
-void __cdecl ProtoUpnpIdle();                        // 0x0044B680
-ProtoUpnpRef *__cdecl ProtoUpnpCreate();             // 0x0044B690
-void __cdecl ProtoUpnpDestroy(ProtoUpnpRef *ref);    // 0x0044B7D0
+int __cdecl ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref);                                // 0x0044A8C0
+int __cdecl ProtoUpnpControl(ProtoUpnpRef *ref, int select, int value, int value2, void *ptr); // 0x0044ADB0
+void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref);                                               // 0x0044B290
+void __cdecl ProtoUpnpIdle();                                                                  // 0x0044B680
+ProtoUpnpRef *__cdecl ProtoUpnpCreate();                                                       // 0x0044B690
+void __cdecl ProtoUpnpDestroy(ProtoUpnpRef *ref);                                              // 0x0044B7D0
 
 // Register-convention functions (arguments in registers, set by their callers;
 // not declarable):

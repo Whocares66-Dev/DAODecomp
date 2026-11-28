@@ -8,7 +8,10 @@
 // novtable.
 #include "gfx/GFxCharacterDef.h"
 
-class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef {
-public:
-  GFxShapeBaseCharacterDef() throw() {}
+class __declspec(novtable) GFxShapeBaseCharacterDef : public GFxCharacterDef
+{
+  public:
+    GFxShapeBaseCharacterDef() throw()
+    {
+    }
 };

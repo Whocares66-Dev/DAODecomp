@@ -21,336 +21,350 @@ typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 typedef ECBase::ECDynArray<Graphics::IRenderableNode *> RenderableNodes;
 
 // These template members are called out of line in the executable.
+template <> std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
 template <>
-std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
-template <>
-__declspec(noalias) void
-RenderableNodes::GetRange(Graphics::IRenderableNode ***first,
-                          Graphics::IRenderableNode ***last);
-template <>
-RenderableNodes::size_type
-std::vector<Graphics::IRenderableNode *>::size() const;
+__declspec(noalias) void RenderableNodes::GetRange(Graphics::IRenderableNode ***first,
+                                                   Graphics::IRenderableNode ***last);
+template <> RenderableNodes::size_type std::vector<Graphics::IRenderableNode *>::size() const;
 template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int count);
-template <>
-ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::ECDynArray(
-    unsigned int count);
+template <> ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::ECDynArray(unsigned int count);
 template <> __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
-template <>
-__declspec(nothrow)
-ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::~ECDynArray();
+template <> __declspec(nothrow) ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::~ECDynArray();
 
 extern Eclipse::IGraphics *g_graphics;
 
-namespace Renderer {
+namespace Renderer
+{
 
 unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
-static __forceinline SceneObjectList *
-GetSceneObjects(Graphics::ISceneInstance *scene) {
-  // ISceneInstance::GetObjects is folded with this address accessor.
-  return reinterpret_cast<SceneObjectList *>(
-      reinterpret_cast<Stub *>(scene)->GetAddress_0x90());
+static __forceinline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
+{
+    // ISceneInstance::GetObjects is folded with this address accessor.
+    return reinterpret_cast<SceneObjectList *>(reinterpret_cast<Stub *>(scene)->GetAddress_0x90());
 }
 
-static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node,
-                                             unsigned int flags) {
-  unsigned int oldFlags = node->flags;
-  node->flags = flags;
-  if (flags != oldFlags) {
-    node->SyncUmbraProperties(oldFlags);
-  }
+static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)
+{
+    unsigned int oldFlags = node->flags;
+    node->flags = flags;
+    if (flags != oldFlags)
+    {
+        node->SyncUmbraProperties(oldFlags);
+    }
 }
 
 // FUNCTION: 0x00466820
-void EclipseUmbraScene::ClearObjectVisibleFlag(Graphics::IBaseObject *object) {
-  object->ClearFlagBits(0x20);
+void EclipseUmbraScene::ClearObjectVisibleFlag(Graphics::IBaseObject *object)
+{
+    object->ClearFlagBits(0x20);
 }
 
 // FUNCTION: 0x00466840
-void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding) {
-  if (binding != 0) {
-    Umbra::ReferenceCount *ref = binding->ref4;
-    if (ref != 0) {
-      void *user = ref->getUserPointer();
-      if (user != 0) {
-        ::operator delete(user);
-      }
-      ref->release();
-      binding->ref4 = 0;
+void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
+{
+    if (binding != 0)
+    {
+        Umbra::ReferenceCount *ref = binding->ref4;
+        if (ref != 0)
+        {
+            void *user = ref->getUserPointer();
+            if (user != 0)
+            {
+                ::operator delete(user);
+            }
+            ref->release();
+            binding->ref4 = 0;
+        }
     }
-  }
 }
 
 // FUNCTION: 0x00466880
-void EclipseUmbraScene::BuildSceneDatabase() {
-  class NullCommander : public Umbra::Commander {
-  public:
-    virtual void command(unsigned int) {}
-  } commander;
+void EclipseUmbraScene::BuildSceneDatabase()
+{
+    class NullCommander : public Umbra::Commander
+    {
+      public:
+        virtual void command(unsigned int)
+        {
+        }
+    } commander;
 
-  Eclipse::IGraphics *graphics = g_graphics;
-  camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f,
-                        1.0f);
-  camera->resolveVisibility(&commander, 1, 0.0f);
+    Eclipse::IGraphics *graphics = g_graphics;
+    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
+    camera->resolveVisibility(&commander, 1, 0.0f);
 }
 
 // FUNCTION: 0x00466930
-bool EclipseUmbraScene::ApplyCutoffToMesh(
-    GraphicsStructures::ObjectNodeMesh *meshNode) {
-  __assume(meshNode != 0);
-  Graphics::IRenderableNode *node = meshNode;
-  Graphics::MaterialObjectInstance *material =
-      static_cast<Graphics::MaterialObjectInstance *>(
-          node->GetMaterialInstance());
-  Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
-  SetRenderableFlags(node, node->flags & ~1u);
-  if (unk48 >= 1.0f) {
-    return false;
-  }
-  if (unk48 <= 0.0f) {
-    SetRenderableFlags(node, node->flags | 1u);
-    return true;
-  }
-  if (!overrideState->SetMaterialOpacity(0, unk48)) {
-    if (!overrideState->IsIdle()) {
-      return false;
+bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
+{
+    __assume(meshNode != 0);
+    Graphics::IRenderableNode *node = meshNode;
+    Graphics::MaterialObjectInstance *material =
+        static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+    Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
+    SetRenderableFlags(node, node->flags & ~1u);
+    if (unk48 >= 1.0f)
+    {
+        return false;
     }
-    overrideState->Reset(0);
-    overrideState->AddState(0xb, 1);
-    overrideState->AddState(5, 0xc);
-    overrideState->AddState(6, 0xd);
-    overrideState->SetMaterialOpacity(0, unk48);
-  }
-  SetRenderableFlags(node, node->flags | 1u);
-  return false;
+    if (unk48 <= 0.0f)
+    {
+        SetRenderableFlags(node, node->flags | 1u);
+        return true;
+    }
+    if (!overrideState->SetMaterialOpacity(0, unk48))
+    {
+        if (!overrideState->IsIdle())
+        {
+            return false;
+        }
+        overrideState->Reset(0);
+        overrideState->AddState(0xb, 1);
+        overrideState->AddState(5, 0xc);
+        overrideState->AddState(6, 0xd);
+        overrideState->SetMaterialOpacity(0, unk48);
+    }
+    SetRenderableFlags(node, node->flags | 1u);
+    return false;
 }
 
 // FUNCTION: 0x00466EB0
-Umbra::OBBModel *EclipseUmbraScene::CreateObbModel(const Math::AABB &bounds) {
-  Vector3 lowerBound(bounds.min.x, bounds.min.y, bounds.min.z);
-  Vector3 upperBound(bounds.max.x, bounds.max.y, bounds.max.z);
-  return Umbra::OBBModel::create(
-      reinterpret_cast<const Umbra::Vector3 &>(lowerBound),
-      reinterpret_cast<const Umbra::Vector3 &>(upperBound));
+Umbra::OBBModel *EclipseUmbraScene::CreateObbModel(const Math::AABB &bounds)
+{
+    Vector3 lowerBound(bounds.min.x, bounds.min.y, bounds.min.z);
+    Vector3 upperBound(bounds.max.x, bounds.max.y, bounds.max.z);
+    return Umbra::OBBModel::create(reinterpret_cast<const Umbra::Vector3 &>(lowerBound),
+                                   reinterpret_cast<const Umbra::Vector3 &>(upperBound));
 }
 
 // FUNCTION: 0x00466F40
-bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node) {
-  using namespace GraphicsStructures;
-  Graphics::IRenderableNode *renderable = node;
-  if (renderable->GetMaterialInstance() != 0) {
-    int kind = renderable->GetKind();
-    if (kind == 1) {
-      ObjectNodeMesh *mesh = reinterpret_cast<ObjectNodeMesh *>(
-          reinterpret_cast<char *>(node) - 0x180);
-      if (mesh->GetByte1C9()) {
-        return ApplyCutoffToMesh(mesh);
-      }
-    } else if (kind == 6 || kind == 7 || kind == 0x13 || kind == 0x14) {
-      ObjectNodeEmitter *emitter = reinterpret_cast<ObjectNodeEmitter *>(
-          reinterpret_cast<char *>(node) - 0x180);
-      Object *owner = emitter->owner;
-      __assume(owner != 0);
-      if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8) {
-        emitter->opacity = unk48;
-      }
-    } else if (kind == 0x16) {
-      ObjectNodeEmitterGroup *group =
-          reinterpret_cast<ObjectNodeEmitterGroup *>(
-              reinterpret_cast<char *>(node) - 0x180);
-      Object *owner = group->owner;
-      __assume(owner != 0);
-      if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8) {
-        group->SetEmitterCutoffOpacity(unk48);
-        return false;
-      }
+bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
+{
+    using namespace GraphicsStructures;
+    Graphics::IRenderableNode *renderable = node;
+    if (renderable->GetMaterialInstance() != 0)
+    {
+        int kind = renderable->GetKind();
+        if (kind == 1)
+        {
+            ObjectNodeMesh *mesh = reinterpret_cast<ObjectNodeMesh *>(reinterpret_cast<char *>(node) - 0x180);
+            if (mesh->GetByte1C9())
+            {
+                return ApplyCutoffToMesh(mesh);
+            }
+        }
+        else if (kind == 6 || kind == 7 || kind == 0x13 || kind == 0x14)
+        {
+            ObjectNodeEmitter *emitter = reinterpret_cast<ObjectNodeEmitter *>(reinterpret_cast<char *>(node) - 0x180);
+            Object *owner = emitter->owner;
+            __assume(owner != 0);
+            if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
+            {
+                emitter->opacity = unk48;
+            }
+        }
+        else if (kind == 0x16)
+        {
+            ObjectNodeEmitterGroup *group =
+                reinterpret_cast<ObjectNodeEmitterGroup *>(reinterpret_cast<char *>(node) - 0x180);
+            Object *owner = group->owner;
+            __assume(owner != 0);
+            if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
+            {
+                group->SetEmitterCutoffOpacity(unk48);
+                return false;
+            }
+        }
     }
-  }
-  return false;
+    return false;
 }
 
-static __forceinline void ClearList(EclipseUmbraScene *scene,
-                                    SceneObjectList *list,
-                                    SceneObjectList::Cursor *cursor,
-                                    GraphicsStructures::Object **object) {
-  for (;;) {
-    if (!*object)
-      return;
-    scene->ClearObjectVisibleFlag(
-        static_cast<Graphics::IBaseObject *>(*object));
-    if (*(object = list->GetNext_0xC(cursor)))
-      continue;
-    break;
-  }
+static __forceinline void ClearList(EclipseUmbraScene *scene, SceneObjectList *list, SceneObjectList::Cursor *cursor,
+                                    GraphicsStructures::Object **object)
+{
+    for (;;)
+    {
+        if (!*object)
+            return;
+        scene->ClearObjectVisibleFlag(static_cast<Graphics::IBaseObject *>(*object));
+        if (*(object = list->GetNext_0xC(cursor)))
+            continue;
+        break;
+    }
 }
 
 // FUNCTION: 0x00467000
-void EclipseUmbraScene::ClearObjectsVisibleFlag() {
-  SceneObjectList *list = GetSceneObjects(scene);
-  SceneObjectList::Cursor cursor;
-  GraphicsStructures::Object **object = list->GetFirst(&cursor);
-  ClearList(this, list, &cursor, object);
+void EclipseUmbraScene::ClearObjectsVisibleFlag()
+{
+    SceneObjectList *list = GetSceneObjects(scene);
+    SceneObjectList::Cursor cursor;
+    GraphicsStructures::Object **object = list->GetFirst(&cursor);
+    ClearList(this, list, &cursor, object);
 }
 
 // FUNCTION: 0x004671F0
-void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value) {
-  SceneObjectList *list = GetSceneObjects(scene);
-  SceneObjectList::Cursor cursor;
-  for (GraphicsStructures::Object *object = *list->GetFirst(&cursor);
-       object != 0; object = *list->GetNext_0xC(&cursor)) {
-    Graphics::IRenderableNode **begin;
-    Graphics::IRenderableNode **end;
-    Graphics::IRenderable *renderable = object;
-    RenderableNodes *nodes = renderable->GetRenderableNodes();
-    nodes->GetRange(&begin, &end);
-    Graphics::IRenderableNode **it =
-        *static_cast<Graphics::IRenderableNode **volatile *>(&begin);
-    Graphics::IRenderableNode **last =
-        *static_cast<Graphics::IRenderableNode **volatile *>(&end);
-    if (it < last) {
-      do {
-        if ((*it)->GetKind() == 1) {
-          GraphicsStructures::ObjectNodeMesh *mesh =
-              *it ? reinterpret_cast<GraphicsStructures::ObjectNodeMesh *>(
-                        reinterpret_cast<char *>(
-                            *static_cast<Graphics::IRenderableNode *volatile *>(
-                                it)) -
-                        0x180)
-                  : 0;
-          if (mesh->GetByte1CA()) {
-            UmbraBinding *binding =
-                static_cast<UmbraBinding *>((*it)->umbraBlock);
-            if (binding != 0 && binding->enabled) {
-              binding->object->set(0, value);
-            }
-          }
+void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
+{
+    SceneObjectList *list = GetSceneObjects(scene);
+    SceneObjectList::Cursor cursor;
+    for (GraphicsStructures::Object *object = *list->GetFirst(&cursor); object != 0;
+         object = *list->GetNext_0xC(&cursor))
+    {
+        Graphics::IRenderableNode **begin;
+        Graphics::IRenderableNode **end;
+        Graphics::IRenderable *renderable = object;
+        RenderableNodes *nodes = renderable->GetRenderableNodes();
+        nodes->GetRange(&begin, &end);
+        Graphics::IRenderableNode **it = *static_cast<Graphics::IRenderableNode **volatile *>(&begin);
+        Graphics::IRenderableNode **last = *static_cast<Graphics::IRenderableNode **volatile *>(&end);
+        if (it < last)
+        {
+            do
+            {
+                if ((*it)->GetKind() == 1)
+                {
+                    GraphicsStructures::ObjectNodeMesh *mesh =
+                        *it ? reinterpret_cast<GraphicsStructures::ObjectNodeMesh *>(
+                                  reinterpret_cast<char *>(*static_cast<Graphics::IRenderableNode *volatile *>(it)) -
+                                  0x180)
+                            : 0;
+                    if (mesh->GetByte1CA())
+                    {
+                        UmbraBinding *binding = static_cast<UmbraBinding *>((*it)->umbraBlock);
+                        if (binding != 0 && binding->enabled)
+                        {
+                            binding->object->set(0, value);
+                        }
+                    }
+                }
+            } while (++it < last);
+            begin = it;
         }
-      } while (++it < last);
-      begin = it;
     }
-  }
 }
 
 // FUNCTION: 0x004672D0
-EclipseUmbraScene::~EclipseUmbraScene() {
-  reinterpret_cast<Umbra::ReferenceCount *>(unk2C)->release();
-  unk2C = 0;
-  reinterpret_cast<Umbra::ReferenceCount *>(camera)->release();
-  camera = 0;
-  reinterpret_cast<Umbra::ReferenceCount *>(unk18)->release();
-  unk18 = 0;
-  reinterpret_cast<Umbra::ReferenceCount *>(unk1C)->release();
-  unk1C = 0;
-  reinterpret_cast<Umbra::ReferenceCount *>(unk20)->release();
-  EclipseUmbraCommander *commander = unk14;
-  unk20 = 0;
-  if (commander != 0) {
-    delete commander;
-  }
-  unk14 = 0;
+EclipseUmbraScene::~EclipseUmbraScene()
+{
+    reinterpret_cast<Umbra::ReferenceCount *>(unk2C)->release();
+    unk2C = 0;
+    reinterpret_cast<Umbra::ReferenceCount *>(camera)->release();
+    camera = 0;
+    reinterpret_cast<Umbra::ReferenceCount *>(unk18)->release();
+    unk18 = 0;
+    reinterpret_cast<Umbra::ReferenceCount *>(unk1C)->release();
+    unk1C = 0;
+    reinterpret_cast<Umbra::ReferenceCount *>(unk20)->release();
+    EclipseUmbraCommander *commander = unk14;
+    unk20 = 0;
+    if (commander != 0)
+    {
+        delete commander;
+    }
+    unk14 = 0;
 }
 
 // FUNCTION: 0x004675D0
-void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node) {
-  GraphicsStructures::ObjectNodeEmitter *emitter;
-  int kind = node->GetKind();
-  switch (kind) {
-  case 6:
-  case 7:
-    emitter = reinterpret_cast<GraphicsStructures::ObjectNodeEmitter *>(
-        reinterpret_cast<char *>(node) - 0x180);
-    emitters.RemoveValue(emitter);
-    break;
-  }
-  UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
-  if (binding != 0) {
-    Umbra::ReferenceCount *ref =
-        reinterpret_cast<Umbra::ReferenceCount *>(binding->object);
-    if (ref != 0) {
-      ::operator delete(ref->getUserPointer());
-      ref->setUserPointer(0);
-      ref->release();
+void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
+{
+    GraphicsStructures::ObjectNodeEmitter *emitter;
+    int kind = node->GetKind();
+    switch (kind)
+    {
+    case 6:
+    case 7:
+        emitter = reinterpret_cast<GraphicsStructures::ObjectNodeEmitter *>(reinterpret_cast<char *>(node) - 0x180);
+        emitters.RemoveValue(emitter);
+        break;
     }
-    ReleaseUmbraBinding(static_cast<UmbraBinding *>(node->umbraBlock));
-    Umbra::ReferenceCount *ref8 =
-        static_cast<UmbraBinding *>(node->umbraBlock)->ref8;
-    if (ref8 != 0) {
-      ref8->release();
+    UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
+    if (binding != 0)
+    {
+        Umbra::ReferenceCount *ref = reinterpret_cast<Umbra::ReferenceCount *>(binding->object);
+        if (ref != 0)
+        {
+            ::operator delete(ref->getUserPointer());
+            ref->setUserPointer(0);
+            ref->release();
+        }
+        ReleaseUmbraBinding(static_cast<UmbraBinding *>(node->umbraBlock));
+        Umbra::ReferenceCount *ref8 = static_cast<UmbraBinding *>(node->umbraBlock)->ref8;
+        if (ref8 != 0)
+        {
+            ref8->release();
+        }
+        ::operator delete(node->umbraBlock);
+        node->umbraBlock = 0;
     }
-    ::operator delete(node->umbraBlock);
-    node->umbraBlock = 0;
-  }
 }
 
 // FUNCTION: 0x00467670
-void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface) {
-  GraphicsStructures::Object *object =
-      static_cast<GraphicsStructures::Object *>(objectInterface);
-  char *objectData = reinterpret_cast<char *>(object);
-  Graphics::IBaseObject *base =
-      reinterpret_cast<Graphics::IBaseObject *>(objectData + 8);
-  unsigned int flags = base->GetFlags();
-  if ((flags & 0x100) != 0 && object->umbraProxy != 0) {
-    UmbraBinding *binding = static_cast<UmbraBinding *>(object->umbraProxy);
-    Umbra::ReferenceCount *ref =
-        reinterpret_cast<Umbra::ReferenceCount *>(binding->object);
-    if (ref != 0) {
-      ::operator delete(ref->getUserPointer());
-      ref->setUserPointer(0);
-      ref->release();
+void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
+{
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
+    char *objectData = reinterpret_cast<char *>(object);
+    Graphics::IBaseObject *base = reinterpret_cast<Graphics::IBaseObject *>(objectData + 8);
+    unsigned int flags = base->GetFlags();
+    if ((flags & 0x100) != 0 && object->umbraProxy != 0)
+    {
+        UmbraBinding *binding = static_cast<UmbraBinding *>(object->umbraProxy);
+        Umbra::ReferenceCount *ref = reinterpret_cast<Umbra::ReferenceCount *>(binding->object);
+        if (ref != 0)
+        {
+            ::operator delete(ref->getUserPointer());
+            ref->setUserPointer(0);
+            ref->release();
+        }
+        ReleaseUmbraBinding(static_cast<UmbraBinding *>(object->umbraProxy));
+        ::operator delete(object->umbraProxy);
+        object->umbraProxy = 0;
+        return;
     }
-    ReleaseUmbraBinding(static_cast<UmbraBinding *>(object->umbraProxy));
-    ::operator delete(object->umbraProxy);
-    object->umbraProxy = 0;
-    return;
-  }
-  Graphics::IRenderable *renderable =
-      reinterpret_cast<Graphics::IRenderable *>(objectData + 4);
-  RenderableNodes *nodes = renderable->GetRenderableNodes();
-  unsigned int index = 0;
-  if (nodes->size() > 0) {
-    do {
-      Graphics::IRenderableNode **entry = index < nodes->InlineSize()
-                                              ? &nodes->CheckedAt(index)
-                                              : &RenderableNodes::s_default;
-      RemoveNode(*entry);
-      ++index;
-    } while (index < nodes->size());
-  }
+    Graphics::IRenderable *renderable = reinterpret_cast<Graphics::IRenderable *>(objectData + 4);
+    RenderableNodes *nodes = renderable->GetRenderableNodes();
+    unsigned int index = 0;
+    if (nodes->size() > 0)
+    {
+        do
+        {
+            Graphics::IRenderableNode **entry =
+                index < nodes->InlineSize() ? &nodes->CheckedAt(index) : &RenderableNodes::s_default;
+            RemoveNode(*entry);
+            ++index;
+        } while (index < nodes->size());
+    }
 }
 
 // FUNCTION: 0x00467750
 EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
-    : scene(owner), unk30(0.0f, 0.0f, 0.0f), unk48(1.0f), unk4C(1), unk4D(0),
-      unk50(0), emitters(0), unk70(0) {
-  unk14 = new EclipseUmbraCommander(this);
-  unk18 = Umbra::Cell::create();
-  unk1C = Umbra::Cell::create();
-  unk20 = Umbra::Cell::create();
-  camera = Umbra::Camera::create();
-  camera->setBitMask(1);
-  camera->setCell(unk18);
-  Vector3 center;
-  center.z = 0.0f;
-  center.y = 0.0f;
-  center.x = 0.0f;
-  D3DMATRIX matrix =
-      *static_cast<const D3DMATRIX *>(Math::Matrix4x4f::GetIdentity());
-  const Umbra::Matrix4x4 &transform =
-      reinterpret_cast<const Umbra::Matrix4x4 &>(matrix);
-  camera->setCameraToCellMatrix(transform);
-  unk18->setCellToWorldMatrix(transform);
-  unk2C = Umbra::SphereModel::create(
-      reinterpret_cast<const Umbra::Vector3 &>(center), 1.0f);
-  unk40 = 0;
-  unk44 = 0;
-  unsigned __int64 mask = Graphics::ParseMaterialCategory(L"3dgui");
-  unk40 |= static_cast<unsigned int>(mask);
-  unk44 |= static_cast<unsigned int>(mask >> 32);
-  s_nonOpaquePassMask = 0;
-  s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"3dgui");
-  s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"transparent");
-  s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"PunchThrough");
+    : scene(owner), unk30(0.0f, 0.0f, 0.0f), unk48(1.0f), unk4C(1), unk4D(0), unk50(0), emitters(0), unk70(0)
+{
+    unk14 = new EclipseUmbraCommander(this);
+    unk18 = Umbra::Cell::create();
+    unk1C = Umbra::Cell::create();
+    unk20 = Umbra::Cell::create();
+    camera = Umbra::Camera::create();
+    camera->setBitMask(1);
+    camera->setCell(unk18);
+    Vector3 center;
+    center.z = 0.0f;
+    center.y = 0.0f;
+    center.x = 0.0f;
+    D3DMATRIX matrix = *static_cast<const D3DMATRIX *>(Math::Matrix4x4f::GetIdentity());
+    const Umbra::Matrix4x4 &transform = reinterpret_cast<const Umbra::Matrix4x4 &>(matrix);
+    camera->setCameraToCellMatrix(transform);
+    unk18->setCellToWorldMatrix(transform);
+    unk2C = Umbra::SphereModel::create(reinterpret_cast<const Umbra::Vector3 &>(center), 1.0f);
+    unk40 = 0;
+    unk44 = 0;
+    unsigned __int64 mask = Graphics::ParseMaterialCategory(L"3dgui");
+    unk40 |= static_cast<unsigned int>(mask);
+    unk44 |= static_cast<unsigned int>(mask >> 32);
+    s_nonOpaquePassMask = 0;
+    s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"3dgui");
+    s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"transparent");
+    s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"PunchThrough");
 }
 
 } // namespace Renderer

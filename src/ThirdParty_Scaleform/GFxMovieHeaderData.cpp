@@ -2,7 +2,7 @@
 
 #include "gfx/GFxLoaderImpl.h"
 
-GFxMovieHeaderData &(GFxMovieHeaderData::*EmitMovieHeaderAssignment)(
-    const GFxMovieHeaderData &) = &GFxMovieHeaderData::operator=;
+GFxMovieHeaderData &(GFxMovieHeaderData::*EmitMovieHeaderAssignment)(const GFxMovieHeaderData &) =
+    &GFxMovieHeaderData::operator=;
 
 // FUNCTION: 0x00918390 GFxMovieHeaderData::operator=

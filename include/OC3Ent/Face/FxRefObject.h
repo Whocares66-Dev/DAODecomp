@@ -7,17 +7,20 @@
 // 0x00A12A00, vftable, +4 = 0): a dword, zero at construction.
 #include "OC3Ent/Face/FxObject.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxRefObject : public FxObject {
-public:
-  FxRefObject();           // 0x00A17C00
-  virtual FxClass *vf00(); // 0x00A17D70
-  virtual void vf04();     // 0x00A17D90
-  virtual ~FxRefObject();  // body 0x00A17C20, deleting 0x00A17D40
-  virtual void Serialize(FxArchive &arc); // 0x00455850 (the folded empty body)
+namespace OC3Ent
+{
+namespace Face
+{
+class FxRefObject : public FxObject
+{
+  public:
+    FxRefObject();                          // 0x00A17C00
+    virtual FxClass *vf00();                // 0x00A17D70
+    virtual void vf04();                    // 0x00A17D90
+    virtual ~FxRefObject();                 // body 0x00A17C20, deleting 0x00A17D40
+    virtual void Serialize(FxArchive &arc); // 0x00455850 (the folded empty body)
 
-  unsigned int unk4; // +0x4 zeroed by the constructor
+    unsigned int unk4; // +0x4 zeroed by the constructor
 };
 } // namespace Face
 } // namespace OC3Ent

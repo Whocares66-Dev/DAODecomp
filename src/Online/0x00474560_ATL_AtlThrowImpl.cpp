@@ -14,9 +14,13 @@
 void __stdcall _CxxThrowException(void *pExceptionObject, void *pThrowInfo);
 extern char DAT_00B96CD4;
 
-namespace ATL {
+namespace ATL
+{
 
 // FUNCTION: 0x00474560
-void __cdecl AtlThrowImpl(int hr) { throw hr; }
+void __cdecl AtlThrowImpl(int hr)
+{
+    throw hr;
+}
 
 } // namespace ATL

@@ -8,163 +8,238 @@ class GCompoundShape;
 
 const GCoordType G_CollinearCurveEpsilon = (GCoordType)1e-4;
 
-class GCompoundShape {
-public:
-  class SPath {
-    friend class GCompoundShape;
-
+class GCompoundShape
+{
   public:
-    typedef GPointType ValueType;
+    class SPath
+    {
+        friend class GCompoundShape;
 
-    SPath() {}
+      public:
+        typedef GPointType ValueType;
 
-    int GetLeftStyle() const { return LStyle; }
-    int GetRightStyle() const { return RStyle; }
-    int GetLineStyle() const { return LineStyle; }
+        SPath()
+        {
+        }
 
-    unsigned GetNumVertices() const { return NumVertices; }
+        int GetLeftStyle() const
+        {
+            return LStyle;
+        }
+        int GetRightStyle() const
+        {
+            return RStyle;
+        }
+        int GetLineStyle() const
+        {
+            return LineStyle;
+        }
 
-    const GPointType &GetVertex(unsigned iArg) const {
-      return Shape->GetVertex(StartVertex + iArg);
+        unsigned GetNumVertices() const
+        {
+            return NumVertices;
+        }
+
+        const GPointType &GetVertex(unsigned iArg) const
+        {
+            return Shape->GetVertex(StartVertex + iArg);
+        }
+
+      private:
+        SPath(const GCompoundShape *sArg, unsigned startArg, int lStyleArg, int rStyleArg, int lineStyleArg)
+            : Shape(sArg), NumVertices(0), StartVertex(startArg), LStyle(lStyleArg), RStyle(rStyleArg),
+              LineStyle(lineStyleArg)
+        {
+        }
+
+        const GCompoundShape *Shape;
+        unsigned NumVertices;
+        unsigned StartVertex;
+        int LStyle;
+        int RStyle;
+        int LineStyle;
+    };
+
+    GCompoundShape()
+        : CurveTolerance(1), ToleranceSquare((GCoordType)0.0625), Vertices(), Paths(), CurrPath(0),
+          MinStyle(0x7FFFFFFF), MaxStyle(-0x7FFFFFFF), MinX(1), MinY(1), MaxX(0), MaxY(0), NonZeroFill(false)
+    {
     }
 
-  private:
-    SPath(const GCompoundShape *sArg, unsigned startArg, int lStyleArg,
-          int rStyleArg, int lineStyleArg)
-        : Shape(sArg), NumVertices(0), StartVertex(startArg), LStyle(lStyleArg),
-          RStyle(rStyleArg), LineStyle(lineStyleArg) {}
+    void RemoveAll();
 
-    const GCompoundShape *Shape;
-    unsigned NumVertices;
-    unsigned StartVertex;
-    int LStyle;
-    int RStyle;
-    int LineStyle;
-  };
+    void SetCurveTolerance(GCoordType t);
+    GCoordType GetCurveTolerance() const
+    {
+        return CurveTolerance;
+    }
 
-  GCompoundShape()
-      : CurveTolerance(1), ToleranceSquare((GCoordType)0.0625), Vertices(),
-        Paths(), CurrPath(0), MinStyle(0x7FFFFFFF), MaxStyle(-0x7FFFFFFF),
-        MinX(1), MinY(1), MaxX(0), MaxY(0), NonZeroFill(false) {}
+    void BeginPath(int lStyle, int rStyle, int lineStyle);
 
-  void RemoveAll();
+    void BeginPath(int lStyle, int rStyle, int lineStyle, GCoordType x, GCoordType y);
 
-  void SetCurveTolerance(GCoordType t);
-  GCoordType GetCurveTolerance() const { return CurveTolerance; }
+    void AddVertex(GCoordType x, GCoordType y);
 
-  void BeginPath(int lStyle, int rStyle, int lineStyle);
+    void AddCurve(GCoordType cx, GCoordType cy, GCoordType ax, GCoordType ay);
 
-  void BeginPath(int lStyle, int rStyle, int lineStyle, GCoordType x,
-                 GCoordType y);
+    void ClosePath();
 
-  void AddVertex(GCoordType x, GCoordType y);
+    void SetNonZeroFill(bool flagArg)
+    {
+        NonZeroFill = flagArg;
+    }
+    bool IsNonZeroFill() const
+    {
+        return NonZeroFill;
+    }
 
-  void AddCurve(GCoordType cx, GCoordType cy, GCoordType ax, GCoordType ay);
+    unsigned GetNumPaths() const
+    {
+        return Paths.size();
+    }
+    const SPath &GetPath(unsigned nArg) const
+    {
+        return Paths[nArg];
+    }
+    SPath &GetPath(unsigned nArg)
+    {
+        return Paths[nArg];
+    }
 
-  void ClosePath();
+    unsigned GetNumVertices() const
+    {
+        return Vertices.size();
+    }
+    const GPointType &GetVertex(unsigned nArg) const
+    {
+        return Vertices[nArg];
+    }
+    GPointType &GetVertex(unsigned nArg)
+    {
+        return Vertices[nArg];
+    }
 
-  void SetNonZeroFill(bool flagArg) { NonZeroFill = flagArg; }
-  bool IsNonZeroFill() const { return NonZeroFill; }
+    int GetMinStyle() const
+    {
+        return MinStyle;
+    }
+    int GetMaxStyle() const
+    {
+        return MaxStyle;
+    }
 
-  unsigned GetNumPaths() const { return Paths.size(); }
-  const SPath &GetPath(unsigned nArg) const { return Paths[nArg]; }
-  SPath &GetPath(unsigned nArg) { return Paths[nArg]; }
+    void PerceiveBounds(GCoordType *x1, GCoordType *y1, GCoordType *x2, GCoordType *y2) const;
 
-  unsigned GetNumVertices() const { return Vertices.size(); }
-  const GPointType &GetVertex(unsigned nArg) const { return Vertices[nArg]; }
-  GPointType &GetVertex(unsigned nArg) { return Vertices[nArg]; }
+    static void ExpandPathBounds(const SPath &path, GCoordType *x1, GCoordType *y1, GCoordType *x2, GCoordType *y2);
 
-  int GetMinStyle() const { return MinStyle; }
-  int GetMaxStyle() const { return MaxStyle; }
+    bool PointInShape(GCoordType x, GCoordType y, bool nonZero = true) const;
 
-  void PerceiveBounds(GCoordType *x1, GCoordType *y1, GCoordType *x2,
-                      GCoordType *y2) const;
+    void PerceiveBounds();
+    bool HasValidBounds() const
+    {
+        return MinX < MaxX && MinY < MaxY;
+    }
 
-  static void ExpandPathBounds(const SPath &path, GCoordType *x1,
-                               GCoordType *y1, GCoordType *x2, GCoordType *y2);
+    GCoordType GetMinX() const
+    {
+        return MinX;
+    }
+    GCoordType GetMinY() const
+    {
+        return MinY;
+    }
+    GCoordType GetMaxX() const
+    {
+        return MaxX;
+    }
+    GCoordType GetMaxY() const
+    {
+        return MaxY;
+    }
 
-  bool PointInShape(GCoordType x, GCoordType y, bool nonZero = true) const;
+    static bool PathsEqual(const SPath &a, const SPath &b);
 
-  void PerceiveBounds();
-  bool HasValidBounds() const { return MinX < MaxX && MinY < MaxY; }
+    void ScaleAndTranslate(GCoordType kx, GCoordType ky, GCoordType dx, GCoordType dy);
 
-  GCoordType GetMinX() const { return MinX; }
-  GCoordType GetMinY() const { return MinY; }
-  GCoordType GetMaxX() const { return MaxX; }
-  GCoordType GetMaxY() const { return MaxY; }
-
-  static bool PathsEqual(const SPath &a, const SPath &b);
-
-  void ScaleAndTranslate(GCoordType kx, GCoordType ky, GCoordType dx,
-                         GCoordType dy);
-
-  void RemoveShortSegments(GCoordType maxLen);
+    void RemoveShortSegments(GCoordType maxLen);
 
 #ifdef GCONTAINERS_STANDALONE
-  template <class VertexSource>
-  void AppendPath(VertexSource &vs, unsigned path_id = 0) {
-    double x;
-    double y;
+    template <class VertexSource> void AppendPath(VertexSource &vs, unsigned path_id = 0)
+    {
+        double x;
+        double y;
 
-    unsigned cmd;
-    vs.rewind(path_id);
-    while ((cmd = vs.vertex(&x, &y)) != 0) {
-      if (cmd < 3) {
-        AddVertex(GCoordType(x), GCoordType(y));
-      } else if (cmd == 3) {
-        double x2, y2;
-        vs.vertex(&x2, &y2);
-        AddCurve(GCoordType(x), GCoordType(y), GCoordType(x2), GCoordType(y2));
-      }
-    }
-  }
-
-  template <class VertexSource>
-  void AppendMultiPath(VertexSource &vs, int lStyle, int rStyle, int lineStyle,
-                       unsigned path_id = 0) {
-    double x;
-    double y;
-
-    unsigned cmd;
-    vs.rewind(path_id);
-    while ((cmd = vs.vertex(&x, &y)) != 0) {
-      if (cmd < 3) {
-        if (cmd == 1) {
-          BeginPath(lStyle, rStyle, lineStyle);
+        unsigned cmd;
+        vs.rewind(path_id);
+        while ((cmd = vs.vertex(&x, &y)) != 0)
+        {
+            if (cmd < 3)
+            {
+                AddVertex(GCoordType(x), GCoordType(y));
+            }
+            else if (cmd == 3)
+            {
+                double x2, y2;
+                vs.vertex(&x2, &y2);
+                AddCurve(GCoordType(x), GCoordType(y), GCoordType(x2), GCoordType(y2));
+            }
         }
-        AddVertex(GCoordType(x), GCoordType(y));
-      } else if (cmd == 3) {
-        double x2, y2;
-        vs.vertex(&x2, &y2);
-        AddCurve(GCoordType(x), GCoordType(y), GCoordType(x2), GCoordType(y2));
-      } else if ((cmd & 0x4F) == 0x4F) {
-        ClosePath();
-      }
     }
-  }
+
+    template <class VertexSource>
+    void AppendMultiPath(VertexSource &vs, int lStyle, int rStyle, int lineStyle, unsigned path_id = 0)
+    {
+        double x;
+        double y;
+
+        unsigned cmd;
+        vs.rewind(path_id);
+        while ((cmd = vs.vertex(&x, &y)) != 0)
+        {
+            if (cmd < 3)
+            {
+                if (cmd == 1)
+                {
+                    BeginPath(lStyle, rStyle, lineStyle);
+                }
+                AddVertex(GCoordType(x), GCoordType(y));
+            }
+            else if (cmd == 3)
+            {
+                double x2, y2;
+                vs.vertex(&x2, &y2);
+                AddCurve(GCoordType(x), GCoordType(y), GCoordType(x2), GCoordType(y2));
+            }
+            else if ((cmd & 0x4F) == 0x4F)
+            {
+                ClosePath();
+            }
+        }
+    }
 #endif
 
-private:
-  void flattenQuadraticCurve(GCoordType x1, GCoordType y1, GCoordType x2,
-                             GCoordType y2, GCoordType x3, GCoordType y3);
+  private:
+    void flattenQuadraticCurve(GCoordType x1, GCoordType y1, GCoordType x2, GCoordType y2, GCoordType x3,
+                               GCoordType y3);
 
-  GCoordType CurveTolerance;
-  GCoordType ToleranceSquare;
-  GPodBVector<GPointType, 8> Vertices;
-  GPodBVector<SPath, 6> Paths;
-  SPath *CurrPath;
-  int MinStyle;
-  int MaxStyle;
-  GCoordType MinX;
-  GCoordType MinY;
-  GCoordType MaxX;
-  GCoordType MaxY;
-  bool NonZeroFill;
+    GCoordType CurveTolerance;
+    GCoordType ToleranceSquare;
+    GPodBVector<GPointType, 8> Vertices;
+    GPodBVector<SPath, 6> Paths;
+    SPath *CurrPath;
+    int MinStyle;
+    int MaxStyle;
+    GCoordType MinX;
+    GCoordType MinY;
+    GCoordType MaxX;
+    GCoordType MaxY;
+    bool NonZeroFill;
 };
 
-GINLINE void GCompoundShape::AddVertex(GCoordType x, GCoordType y) {
-  Vertices.add(GPointType(x, y));
-  CurrPath->NumVertices++;
+GINLINE void GCompoundShape::AddVertex(GCoordType x, GCoordType y)
+{
+    Vertices.add(GPointType(x, y));
+    CurrPath->NumVertices++;
 }
 
 #endif

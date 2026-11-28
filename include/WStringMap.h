@@ -25,74 +25,86 @@
 #include <map>
 #include "ECBase/ECString.h"
 
-template <class T> class WStringMap {
-public:
-  typedef std::map<ECBase::ECString, T> Map;
-  explicit WStringMap(T defaultValue);
-  WStringMap(const WStringMap &other);
-  ~WStringMap();
-  // Inline, with the self check around the whole copy
-  // (InputModeGroup::operator= 0x0088FA20).
-  __forceinline WStringMap &operator=(const WStringMap &other) {
-    if (this != &other) {
-      map = other.map;
-      name = other.name;
-      defaultValue = other.defaultValue;
+template <class T> class WStringMap
+{
+  public:
+    typedef std::map<ECBase::ECString, T> Map;
+    explicit WStringMap(T defaultValue);
+    WStringMap(const WStringMap &other);
+    ~WStringMap();
+    // Inline, with the self check around the whole copy
+    // (InputModeGroup::operator= 0x0088FA20).
+    __forceinline WStringMap &operator=(const WStringMap &other)
+    {
+        if (this != &other)
+        {
+            map = other.map;
+            name = other.name;
+            defaultValue = other.defaultValue;
+        }
+        return *this;
     }
-    return *this;
-  }
-  T &GetOrDefault(const ECBase::ECString &key);
-  bool Insert(const ECBase::ECString &key, const T &value);
-  // Find (0x00A5E9F0, ret 8; the library's std::map<std::wstring,?>::find): the
-  // result is cleared, the tree's find (std::map::find 0x00512A10) runs, and
-  // when it is not end() found is set and the iterator stored.
-  struct FindResult {
-    typename Map::iterator it;
-    bool found;
-  };
-  FindResult Find(const ECBase::ECString &key);
-  // GetFoundValue (0x005B78D0, ret 4): the found entry's value (node +0x28,
-  // through the checked iterator), else the default; a reference (its callers
-  // read through the returned address: CContent_FMOD::ApplyVolumeAndPitch
-  // 0x005C3D10).
-  T &GetFoundValue(const FindResult &result);
-  // FindValue (0x005B8060, ret 4; INFERRED name upstream): Find, then the found
-  // value or 0. For pointer values.
-  T FindValue(const ECBase::ECString &key);
-  // Contains (0x00569F00, ret 4; INFERRED name upstream): the tree's find
-  // (0x00512A10) != end().
-  bool Contains(const ECBase::ECString &key);
-  // ClearAndDeleteValues (0x005B7BC0; 0x005B8120 and 0x005B8330 are jmp thunks
-  // to it): deletes every value through its virtual destructor (`push 1; call
-  // [vftable]`), walking a checked const_iterator, then the tree's clear()
-  // (_Erase of the root, head relinked, size 0). For pointer values;
-  // ~SoundProjectMap 0x005B8B50 calls it.
-  void ClearAndDeleteValues();
-  struct Iterator {
-    typename Map::const_iterator it;
-    bool valid;
-  };
-  __forceinline void Begin(Iterator &i) {
-    if (map.size() != 0) {
-      i.it = map.begin();
-      i.valid = true;
-    } else {
-      i.valid = false;
+    T &GetOrDefault(const ECBase::ECString &key);
+    bool Insert(const ECBase::ECString &key, const T &value);
+    // Find (0x00A5E9F0, ret 8; the library's std::map<std::wstring,?>::find): the
+    // result is cleared, the tree's find (std::map::find 0x00512A10) runs, and
+    // when it is not end() found is set and the iterator stored.
+    struct FindResult
+    {
+        typename Map::iterator it;
+        bool found;
+    };
+    FindResult Find(const ECBase::ECString &key);
+    // GetFoundValue (0x005B78D0, ret 4): the found entry's value (node +0x28,
+    // through the checked iterator), else the default; a reference (its callers
+    // read through the returned address: CContent_FMOD::ApplyVolumeAndPitch
+    // 0x005C3D10).
+    T &GetFoundValue(const FindResult &result);
+    // FindValue (0x005B8060, ret 4; INFERRED name upstream): Find, then the found
+    // value or 0. For pointer values.
+    T FindValue(const ECBase::ECString &key);
+    // Contains (0x00569F00, ret 4; INFERRED name upstream): the tree's find
+    // (0x00512A10) != end().
+    bool Contains(const ECBase::ECString &key);
+    // ClearAndDeleteValues (0x005B7BC0; 0x005B8120 and 0x005B8330 are jmp thunks
+    // to it): deletes every value through its virtual destructor (`push 1; call
+    // [vftable]`), walking a checked const_iterator, then the tree's clear()
+    // (_Erase of the root, head relinked, size 0). For pointer values;
+    // ~SoundProjectMap 0x005B8B50 calls it.
+    void ClearAndDeleteValues();
+    struct Iterator
+    {
+        typename Map::const_iterator it;
+        bool valid;
+    };
+    __forceinline void Begin(Iterator &i)
+    {
+        if (map.size() != 0)
+        {
+            i.it = map.begin();
+            i.valid = true;
+        }
+        else
+        {
+            i.valid = false;
+        }
     }
-  }
-  __forceinline const T &Value(const Iterator &i) const {
-    return i.valid ? i.it->second : defaultValue;
-  }
-  __forceinline void Next(Iterator &i) {
-    if (i.valid) {
-      ++i.it;
-      if (i.it == map.end())
-        i.valid = false;
+    __forceinline const T &Value(const Iterator &i) const
+    {
+        return i.valid ? i.it->second : defaultValue;
     }
-  }
-  Map map;               // +0x00
-  ECBase::ECString name; // +0x0C
-  T defaultValue;        // +0x28
+    __forceinline void Next(Iterator &i)
+    {
+        if (i.valid)
+        {
+            ++i.it;
+            if (i.it == map.end())
+                i.valid = false;
+        }
+    }
+    Map map;               // +0x00
+    ECBase::ECString name; // +0x0C
+    T defaultValue;        // +0x28
 };
 
 // The unsigned-keyed form (formerly UIntMap here) is the engine Map<unsigned
@@ -106,15 +118,15 @@ public:
 // them in callee-saved registers across the checked iterator's
 // _invalid_parameter_noinfo calls (FindValue 0x005B8060). Declared only, the
 // slot is treated as escaped and the words are re-read after every call.
-template <class T>
-typename WStringMap<T>::FindResult
-WStringMap<T>::Find(const ECBase::ECString &key) {
-  FindResult r;
-  r.found = false;
-  typename Map::iterator it = map.find(key);
-  if (it != map.end()) {
-    r.found = true;
-    r.it = it;
-  }
-  return r;
+template <class T> typename WStringMap<T>::FindResult WStringMap<T>::Find(const ECBase::ECString &key)
+{
+    FindResult r;
+    r.found = false;
+    typename Map::iterator it = map.find(key);
+    if (it != map.end())
+    {
+        r.found = true;
+        r.it = it;
+    }
+    return r;
 }

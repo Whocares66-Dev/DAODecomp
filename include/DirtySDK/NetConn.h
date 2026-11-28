@@ -5,7 +5,8 @@
 // Functions that take values in registers (LTCG register conventions) cannot be
 // declared in C++; they are listed at the end.
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 typedef void(__cdecl *NetConnIdleCallback)(void *, unsigned int);
 

@@ -16,46 +16,52 @@ class GASTransformObject;
 class GASTransformProto;
 class GASEnvironment;
 
-class GASTransformObject : public GASObject {
-  friend class GASTransformProto;
-  GWeakPtr<GFxMovieRoot> MovieRoot;
-  GPtr<GFxCharacterHandle> TargetHandle;
+class GASTransformObject : public GASObject
+{
+    friend class GASTransformProto;
+    GWeakPtr<GFxMovieRoot> MovieRoot;
+    GPtr<GFxCharacterHandle> TargetHandle;
 
 #ifndef GFC_NO_FXPLAYER_AS_MATRIX
-  GPtr<GASMatrixObject> Matrix;
+    GPtr<GASMatrixObject> Matrix;
 #endif
 
 #ifndef GFC_NO_FXPLAYER_AS_COLORTRANSFORM
-  GPtr<GASColorTransformObject> ColorTransform;
+    GPtr<GASColorTransformObject> ColorTransform;
 #endif
 
 #ifndef GFC_NO_FXPLAYER_AS_RECTANGLE
-  GPtr<GASRectangleObject> PixelBounds;
+    GPtr<GASRectangleObject> PixelBounds;
 #endif
 
-protected:
-  GASTransformObject(GASStringContext *scArg) { GUNUSED(scArg); }
+  protected:
+    GASTransformObject(GASStringContext *scArg)
+    {
+        GUNUSED(scArg);
+    }
 
-public:
-  GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter);
+  public:
+    GASTransformObject(GASEnvironment *penv, GFxASCharacter *pcharacter);
 
-  virtual ObjectType GetObjectType() const { return Object_Transform; }
+    virtual ObjectType GetObjectType() const
+    {
+        return Object_Transform;
+    }
 
-  virtual bool GetMember(GASEnvironment *penv, const GASString &name,
-                         GASValue *val); // 0x009C3B60
-  virtual bool SetMember(GASEnvironment *penv, const GASString &name,
-                         const GASValue &val,
-                         const GASPropFlags &flags = GASPropFlags());
+    virtual bool GetMember(GASEnvironment *penv, const GASString &name,
+                           GASValue *val); // 0x009C3B60
+    virtual bool SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                           const GASPropFlags &flags = GASPropFlags());
 };
 
-class GASTransformProto : public GASPrototype<GASTransformObject> {
-public:
-  GASTransformProto(GASStringContext *psc, GASObject *prototype,
-                    const GASFunctionRef &constructor);
+class GASTransformProto : public GASPrototype<GASTransformObject>
+{
+  public:
+    GASTransformProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor);
 
-  static void GlobalCtor(const GASFnCall &fn);
+    static void GlobalCtor(const GASFnCall &fn);
 
-  static const GASNameFunction FunctionTable[];
+    static const GASNameFunction FunctionTable[];
 };
 
 #endif

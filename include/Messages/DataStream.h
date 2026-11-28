@@ -1,28 +1,32 @@
 #pragma once
 
-namespace Messages {
-class DataStream {
-public:
+namespace Messages
+{
+class DataStream
+{
+  public:
 // VC8 inlines this empty body in the input stream destructor. The owner and
 // FromGFxValues request the out-of-line form to preserve their executable code.
 #ifdef DAO_DATASTREAM_OUT_OF_LINE
-  virtual ~DataStream();
+    virtual ~DataStream();
 #else
-  virtual ~DataStream() {}
+    virtual ~DataStream()
+    {
+    }
 #endif
-  virtual void vf04() = 0;
-  virtual void ReadFloat4(void *out) = 0;
-  virtual void ReadInt4(void *out) = 0;
-  virtual void ReadInt2(void *out) = 0;
-  virtual void ReadString(void *out) = 0;
-  virtual void ReadWChar(void *out) = 0;
-  virtual void ReadFloat(void *out) = 0;
-  virtual void ReadUInt32(void *out) = 0;
-  virtual void ReadInt32(void *out) = 0;
-  virtual void ReadUInt16(void *out) = 0;
-  virtual void ReadInt16(void *out) = 0;
-  virtual void ReadUInt8(void *out) = 0;
-  virtual void ReadBool(void *out) = 0;
-  virtual void ReadLine(void *out) = 0;
+    virtual void vf04() = 0;
+    virtual void ReadFloat4(void *out) = 0;
+    virtual void ReadInt4(void *out) = 0;
+    virtual void ReadInt2(void *out) = 0;
+    virtual void ReadString(void *out) = 0;
+    virtual void ReadWChar(void *out) = 0;
+    virtual void ReadFloat(void *out) = 0;
+    virtual void ReadUInt32(void *out) = 0;
+    virtual void ReadInt32(void *out) = 0;
+    virtual void ReadUInt16(void *out) = 0;
+    virtual void ReadInt16(void *out) = 0;
+    virtual void ReadUInt8(void *out) = 0;
+    virtual void ReadBool(void *out) = 0;
+    virtual void ReadLine(void *out) = 0;
 };
 } // namespace Messages

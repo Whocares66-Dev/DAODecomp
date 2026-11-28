@@ -3,30 +3,30 @@
 #include "gfx/GFxObject.h"
 #include "gfx/GFxAction.h"
 
-GASObjectInterface::GASObjectInterface() {}
+GASObjectInterface::GASObjectInterface()
+{
+}
 
 extern const GASValue UnsetValue;
 
 typedef GASObject::WatchpointHash::container WatchpointHashContainer;
-typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>
-    WatchpointHashNode;
+typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
 template <>
-void GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::
-operator=(const GTL::ghash_node<GASString, GASObject::Watchpoint,
-                                GASStringHashFunctor>::node_ref &);
+void GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::operator=(
+    const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &);
 
 // FUNCTION: 0x00920440 GASObject::Set__proto__
 #pragma inline_depth(0)
-void EmitGASObject_SetPrototype(GASObject *object, GASStringContext *context,
-                                GASObject *prototype) {
-  object->GASObject::Set__proto__(context, prototype);
+void EmitGASObject_SetPrototype(GASObject *object, GASStringContext *context, GASObject *prototype)
+{
+    object->GASObject::Set__proto__(context, prototype);
 }
 #pragma inline_depth()
 
 // FUNCTION: 0x00920690
-bool GASObject::DoesImplement(GASEnvironment *,
-                              const GASObject *rototypeArg) const {
-  return this == rototypeArg;
+bool GASObject::DoesImplement(GASEnvironment *, const GASObject *rototypeArg) const
+{
+    return this == rototypeArg;
 }
 
 // From src/ThirdParty_Scaleform/0x00924F90_FUN_00924F90.cpp
@@ -40,220 +40,221 @@ template void GASObject::WatchpointHash::container::clear();
 // FUNCTION: 0x00981810 GASObject::~GASObject
 
 // FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
-template ptrdiff_t
-GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(
+template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(
     const GASString::RawCompareKey &, size_t) const;
 
 // FUNCTION: 0x00984D40 std::ghash<GASMember>::get_alt<GASString::RawCompareKey>
-template bool
-GTL::ghash<GASString, GASMember, GASStringHashFunctor,
-           GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>,
-           GTL::ghashset_entry<GASString, GASStringHashFunctor> >::
-    get_alt<GASString::RawCompareKey>(const GASString::RawCompareKey &,
-                                      GASMember *) const;
+template bool GTL::ghash<GASString, GASMember, GASStringHashFunctor,
+                         GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>,
+                         GTL::ghashset_entry<GASString, GASStringHashFunctor> >::
+    get_alt<GASString::RawCompareKey>(const GASString::RawCompareKey &, GASMember *) const;
 
 // Initializes the listener flag on a GASObject.
 // FUNCTION: 0x0099ADF0
-void GASObject::Init() { IsListenerSet = false; }
+void GASObject::Init()
+{
+    IsListenerSet = false;
+}
 
 // FUNCTION: 0x0099AE00
-GASValue GASObject::GetValue() const { return GASValue(); }
+GASValue GASObject::GetValue() const
+{
+    return GASValue();
+}
 
 // FUNCTION: 0x0099AE10
-bool GASObject::SetMember(GASEnvironment *env, const GASValue &name,
-                          const GASValue &value, const GASPropFlags &flags) {
-  return SetMember(env, name.ToString(env), value, flags);
+bool GASObject::SetMember(GASEnvironment *env, const GASValue &name, const GASValue &value, const GASPropFlags &flags)
+{
+    return SetMember(env, name.ToString(env), value, flags);
 }
 
 // FUNCTION: 0x0099AE60
-bool GASObject::GetMember(GASEnvironment *env, const GASValue &name,
-                          GASValue *value) {
-  return GetMember(env, name.ToString(env), value);
+bool GASObject::GetMember(GASEnvironment *env, const GASValue &name, GASValue *value)
+{
+    return GetMember(env, name.ToString(env), value);
 }
 
 // FUNCTION: 0x0099B690 std::ghash_node<GASString,GASMember,GASStringHashFunctor>::operator=
-template void
-GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::operator=(
-    const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref
-        &);
+template void GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::operator=(
+    const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &);
 
 // FUNCTION: 0x0099B710
-template <>
-void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source) {
-  first = *source.pfirst;
-  second = *source.psecond;
+template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source)
+{
+    first = *source.pfirst;
+    second = *source.psecond;
 }
 
 // FUNCTION: 0x0099B790 std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::operator=
 
 // FUNCTION: 0x0099B7F0 std::ghash_set::begin
-template GASObject::MemberHash::container::iterator
-GASObject::MemberHash::container::begin();
+template GASObject::MemberHash::container::iterator GASObject::MemberHash::container::begin();
 
 // FUNCTION: 0x0099B830 std::ghashset_entry<Watchpoint>::ghashset_entry
 
 // FUNCTION: 0x0099B870 std::ghash_set::find_index_core
 template ptrdiff_t GASObject::MemberHash::container::find_index_core<
     GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref
-        &,
-    size_t) const;
+    const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &, size_t) const;
 
 // FUNCTION: 0x0099B8E0 std::ghash_set::remove_alt
-template void
-GASObject::WatchpointHash::container::remove_alt<GASString::NoCaseKey>(
-    const GASString::NoCaseKey &);
+template void GASObject::WatchpointHash::container::remove_alt<GASString::NoCaseKey>(const GASString::NoCaseKey &);
 
 // FUNCTION: 0x0099B9D0 std::ghash_set::find_index_core
-template ptrdiff_t
-GASObject::WatchpointHash::container::find_index_core<GASString>(
-    const GASString &, size_t) const;
+template ptrdiff_t GASObject::WatchpointHash::container::find_index_core<GASString>(const GASString &, size_t) const;
 
 // FUNCTION: 0x0099BA40 std::ghash_set::find_index_core
-template ptrdiff_t
-GASObject::MemberHash::container::find_index_core<GASString::NoCaseKey>(
-    const GASString::NoCaseKey &, size_t) const;
+template ptrdiff_t GASObject::MemberHash::container::find_index_core<GASString::NoCaseKey>(const GASString::NoCaseKey &,
+                                                                                           size_t) const;
 
 // FUNCTION: 0x0099BC40 std::ghash_set::remove_alt
-template void
-GASObject::WatchpointHash::container::remove_alt<GASString>(const GASString &);
+template void GASObject::WatchpointHash::container::remove_alt<GASString>(const GASString &);
 
 // FUNCTION: 0x0099BD00 std::ghash_set<GASMember>::set_raw_capacity
 
 // FUNCTION: 0x0099BE70
-void GASObject::VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor,
-                             UInt visitFlags) const {
-  for (MemberHash::const_iterator it = Members.begin(); !it.is_end(); ++it) {
-    GASPropFlags flags = it->second.GetMemberFlags();
-    if (!flags.GetDontEnum() || (visitFlags & VisitMember_DontEnum)) {
-      if (it->second.GetMemberValue().IsSet()) {
-        pvisitor->Visit(it->first, it->second.GetMemberValue(),
-                        flags.GetFlags());
-      } else {
-        GASValue val;
-        const_cast<GASObject *>(this)->GetMemberRaw(psc, it->first, &val);
-        pvisitor->Visit(it->first, val, flags.GetFlags());
-      }
+void GASObject::VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UInt visitFlags) const
+{
+    for (MemberHash::const_iterator it = Members.begin(); !it.is_end(); ++it)
+    {
+        GASPropFlags flags = it->second.GetMemberFlags();
+        if (!flags.GetDontEnum() || (visitFlags & VisitMember_DontEnum))
+        {
+            if (it->second.GetMemberValue().IsSet())
+            {
+                pvisitor->Visit(it->first, it->second.GetMemberValue(), flags.GetFlags());
+            }
+            else
+            {
+                GASValue val;
+                const_cast<GASObject *>(this)->GetMemberRaw(psc, it->first, &val);
+                pvisitor->Visit(it->first, val, flags.GetFlags());
+            }
+        }
     }
-  }
 
-  if ((visitFlags & VisitMember_Prototype) && pProto)
-    pProto->VisitMembers(psc, pvisitor, visitFlags);
+    if ((visitFlags & VisitMember_Prototype) && pProto)
+        pProto->VisitMembers(psc, pvisitor, visitFlags);
 }
 
 // FUNCTION: 0x0099C290 std::ghash::get_alt
-template bool GTL::ghash_uncached<GASString, GASMember, GASStringHashFunctor>::
-    base_class::get_alt<GASString::NoCaseKey>(const GASString::NoCaseKey &,
-                                              GASMember *) const;
+template bool GTL::ghash_uncached<GASString, GASMember, GASStringHashFunctor>::base_class::get_alt<
+    GASString::NoCaseKey>(const GASString::NoCaseKey &, GASMember *) const;
 
 // FUNCTION: 0x0099C470 std::ghash_set::add
-template void
-WatchpointHashContainer::add<WatchpointHashNode>(const WatchpointHashNode &,
-                                                 size_t);
+template void WatchpointHashContainer::add<WatchpointHashNode>(const WatchpointHashNode &, size_t);
 
 // FUNCTION: 0x0099C5A0
-bool GASObject::GetMemberRaw(GASStringContext *psc, const GASString &name,
-                             GASValue *val) {
-  GASObject *pobj = this;
-  bool resolveHandlerFound = false;
+bool GASObject::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val)
+{
+    GASObject *pobj = this;
+    bool resolveHandlerFound = false;
 
-  if (psc->IsCaseSensitive()) {
-    while (pobj != NULL) {
-      if (name == psc->GetBuiltin(GASBuiltin___proto__)) {
-        if (pobj->pProto)
-          val->SetAsObject(pobj->pProto);
-        else
-          val->SetUndefined();
-        return true;
-      }
-      if (name == psc->GetBuiltin(GASBuiltin___resolve)) {
-        if (!pobj->ResolveHandler.IsNull())
-          val->SetAsFunction(pobj->ResolveHandler);
-        else
-          val->SetUndefined();
-        return true;
-      }
-      MemberHash::const_iterator it = pobj->Members.find(name);
-      if (it != pobj->Members.end()) {
-        const GASMember &m = it->second;
-        if (m.Value.GetType() == GASValue::UNSET && pobj != this)
-          return pobj->GetMemberRaw(psc, name, val);
-        *val = m.Value;
-        return true;
-      }
-      if (!resolveHandlerFound && !pobj->ResolveHandler.IsNull()) {
-        val->SetAsResolveHandler(pobj->ResolveHandler);
-        resolveHandlerFound = true;
-      }
-      pobj = pobj->pProto;
+    if (psc->IsCaseSensitive())
+    {
+        while (pobj != NULL)
+        {
+            if (name == psc->GetBuiltin(GASBuiltin___proto__))
+            {
+                if (pobj->pProto)
+                    val->SetAsObject(pobj->pProto);
+                else
+                    val->SetUndefined();
+                return true;
+            }
+            if (name == psc->GetBuiltin(GASBuiltin___resolve))
+            {
+                if (!pobj->ResolveHandler.IsNull())
+                    val->SetAsFunction(pobj->ResolveHandler);
+                else
+                    val->SetUndefined();
+                return true;
+            }
+            MemberHash::const_iterator it = pobj->Members.find(name);
+            if (it != pobj->Members.end())
+            {
+                const GASMember &m = it->second;
+                if (m.Value.GetType() == GASValue::UNSET && pobj != this)
+                    return pobj->GetMemberRaw(psc, name, val);
+                *val = m.Value;
+                return true;
+            }
+            if (!resolveHandlerFound && !pobj->ResolveHandler.IsNull())
+            {
+                val->SetAsResolveHandler(pobj->ResolveHandler);
+                resolveHandlerFound = true;
+            }
+            pobj = pobj->pProto;
+        }
     }
-  } else {
-    name.ResolveLowercase();
-    GASString::NoCaseKey ikey(name);
-    while (pobj != NULL) {
-      if (psc->GetBuiltin(GASBuiltin___proto__)
-              .CompareBuiltIn_CaseInsensitive_Unchecked(name)) {
-        if (pobj->pProto)
-          val->SetAsObject(pobj->pProto);
-        else
-          val->SetUndefined();
-        return true;
-      }
-      if (psc->GetBuiltin(GASBuiltin___resolve)
-              .CompareBuiltIn_CaseInsensitive_Unchecked(name)) {
-        if (!pobj->ResolveHandler.IsNull())
-          val->SetAsFunction(pobj->ResolveHandler);
-        else
-          val->SetUndefined();
-        return true;
-      }
-      MemberHash::const_iterator it = pobj->Members.find_alt(ikey);
-      if (it != pobj->Members.end()) {
-        const GASMember &m = it->second;
-        if (m.Value.GetType() == GASValue::UNSET && pobj != this)
-          return pobj->GetMemberRaw(psc, name, val);
-        *val = m.Value;
-        return true;
-      }
-      if (!resolveHandlerFound && !pobj->ResolveHandler.IsNull()) {
-        val->SetAsResolveHandler(pobj->ResolveHandler);
-        resolveHandlerFound = true;
-      }
-      pobj = pobj->pProto;
+    else
+    {
+        name.ResolveLowercase();
+        GASString::NoCaseKey ikey(name);
+        while (pobj != NULL)
+        {
+            if (psc->GetBuiltin(GASBuiltin___proto__).CompareBuiltIn_CaseInsensitive_Unchecked(name))
+            {
+                if (pobj->pProto)
+                    val->SetAsObject(pobj->pProto);
+                else
+                    val->SetUndefined();
+                return true;
+            }
+            if (psc->GetBuiltin(GASBuiltin___resolve).CompareBuiltIn_CaseInsensitive_Unchecked(name))
+            {
+                if (!pobj->ResolveHandler.IsNull())
+                    val->SetAsFunction(pobj->ResolveHandler);
+                else
+                    val->SetUndefined();
+                return true;
+            }
+            MemberHash::const_iterator it = pobj->Members.find_alt(ikey);
+            if (it != pobj->Members.end())
+            {
+                const GASMember &m = it->second;
+                if (m.Value.GetType() == GASValue::UNSET && pobj != this)
+                    return pobj->GetMemberRaw(psc, name, val);
+                *val = m.Value;
+                return true;
+            }
+            if (!resolveHandlerFound && !pobj->ResolveHandler.IsNull())
+            {
+                val->SetAsResolveHandler(pobj->ResolveHandler);
+                resolveHandlerFound = true;
+            }
+            pobj = pobj->pProto;
+        }
     }
-  }
-  return false;
+    return false;
 }
 
 // FUNCTION: 0x0099C840
-bool GASObject::HasMember(GASStringContext *psc, const GASString &name,
-                          bool inclPrototypes) {
-  GASMember member;
-  if (Members.get(name, &member))
-    return true;
-  if (inclPrototypes && pProto)
-    return pProto->HasMember(psc, name, true);
-  return false;
+bool GASObject::HasMember(GASStringContext *psc, const GASString &name, bool inclPrototypes)
+{
+    GASMember member;
+    if (Members.get(name, &member))
+        return true;
+    if (inclPrototypes && pProto)
+        return pProto->HasMember(psc, name, true);
+    return false;
 }
 
 // FUNCTION: 0x0099C9C0 std::ghash_set::set
 template void GASObject::MemberHash::container::set<
     GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref
-        &);
+    const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &);
 
 // FUNCTION: 0x0099CA40 std::ghash_set::add
-template void GASObject::WatchpointHash::container::add<GTL::ghash_node<
-    GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref>(
-    const GTL::ghash_node<GASString, GASObject::Watchpoint,
-                          GASStringHashFunctor>::node_ref &,
-    size_t);
+template void GASObject::WatchpointHash::container::add<
+    GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref>(
+    const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &, size_t);
 
 // FUNCTION: 0x0099CBE0
-GASObject::GASObject(GASStringContext *psc)
-    : pWatchpoints(0), ArePropertiesSet(false) {
-  Init();
-  pProto = 0;
+GASObject::GASObject(GASStringContext *psc) : pWatchpoints(0), ArePropertiesSet(false)
+{
+    Init();
+    pProto = 0;
 }
 
 // FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
@@ -261,88 +262,104 @@ GASObject::GASObject(GASStringContext *psc)
 // Sets a raw member property on GASObject, handling special __proto__,
 // __resolve, and _listeners properties.
 // FUNCTION: 0x0099D040
-bool GASObject::SetMemberRaw(GASStringContext *psc, const GASString &name,
-                             const GASValue &val, const GASPropFlags &flags) {
-  const GASValue *pval = &val;
+bool GASObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                             const GASPropFlags &flags)
+{
+    const GASValue *pval = &val;
 
-  if (!IsListenerSet && val.IsObject() &&
-      name == psc->GetBuiltin(GASBuiltin__listeners)) {
-    GASObject *pobj = val.ToObject(NULL);
-    if (pobj && pobj->GetObjectType() == Object_Array)
-      IsListenerSet = true;
-  }
-
-  MemberHash::iterator it;
-  if (psc->IsCaseSensitive()) {
-    if (name == psc->GetBuiltin(GASBuiltin___proto__)) {
-      if (val.IsSet())
-        Set__proto__(psc, val.ToObject(NULL));
-      pval = &UnsetValue;
-    } else if (name == psc->GetBuiltin(GASBuiltin___resolve)) {
-      if (val.IsSet())
-        ResolveHandler = val.ToFunction(NULL);
-      pval = &UnsetValue;
+    if (!IsListenerSet && val.IsObject() && name == psc->GetBuiltin(GASBuiltin__listeners))
+    {
+        GASObject *pobj = val.ToObject(NULL);
+        if (pobj && pobj->GetObjectType() == Object_Array)
+            IsListenerSet = true;
     }
-    it = Members.find(name);
-  } else {
-    name.ResolveLowercase();
-    if (psc->GetBuiltin(GASBuiltin___proto__)
-            .CompareBuiltIn_CaseInsensitive_Unchecked(name)) {
-      if (val.IsSet())
-        Set__proto__(psc, val.ToObject(NULL));
-      pval = &UnsetValue;
-    } else if (psc->GetBuiltin(GASBuiltin___resolve)
-                   .CompareBuiltIn_CaseInsensitive_Unchecked(name)) {
-      if (val.IsSet())
-        ResolveHandler = val.ToFunction(NULL);
-      pval = &UnsetValue;
+
+    MemberHash::iterator it;
+    if (psc->IsCaseSensitive())
+    {
+        if (name == psc->GetBuiltin(GASBuiltin___proto__))
+        {
+            if (val.IsSet())
+                Set__proto__(psc, val.ToObject(NULL));
+            pval = &UnsetValue;
+        }
+        else if (name == psc->GetBuiltin(GASBuiltin___resolve))
+        {
+            if (val.IsSet())
+                ResolveHandler = val.ToFunction(NULL);
+            pval = &UnsetValue;
+        }
+        it = Members.find(name);
     }
-    it = Members.find_CaseInsensitive(name);
-  }
+    else
+    {
+        name.ResolveLowercase();
+        if (psc->GetBuiltin(GASBuiltin___proto__).CompareBuiltIn_CaseInsensitive_Unchecked(name))
+        {
+            if (val.IsSet())
+                Set__proto__(psc, val.ToObject(NULL));
+            pval = &UnsetValue;
+        }
+        else if (psc->GetBuiltin(GASBuiltin___resolve).CompareBuiltIn_CaseInsensitive_Unchecked(name))
+        {
+            if (val.IsSet())
+                ResolveHandler = val.ToFunction(NULL);
+            pval = &UnsetValue;
+        }
+        it = Members.find_CaseInsensitive(name);
+    }
 
-  if (val.IsProperty())
-    ArePropertiesSet = true;
+    if (val.IsProperty())
+        ArePropertiesSet = true;
 
-  if (!it.is_end()) {
-    it->second.SetMemberValue(*pval);
-  } else {
-    Members.set(name, GASMember(*pval, flags));
-  }
-  return true;
+    if (!it.is_end())
+    {
+        it->second.SetMemberValue(*pval);
+    }
+    else
+    {
+        Members.set(name, GASMember(*pval, flags));
+    }
+    return true;
 }
 
 // FUNCTION: 0x0099D290
-bool GASObject::SetMemberFlags(GASStringContext *context, const GASString &name,
-                               UByte flags) {
-  GASMember member;
-  if (FindMember(context, name, &member)) {
-    member.SetMemberFlags(GASPropFlags(flags));
-    Members.set(name, member);
-    return true;
-  }
-  return false;
+bool GASObject::SetMemberFlags(GASStringContext *context, const GASString &name, UByte flags)
+{
+    GASMember member;
+    if (FindMember(context, name, &member))
+    {
+        member.SetMemberFlags(GASPropFlags(flags));
+        Members.set(name, member);
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0099D320
-bool GASObject::Unwatch(GASStringContext *context, const GASString &name) {
-  if (pWatchpoints &&
-      pWatchpoints->get_CaseCheck(name, context->IsCaseSensitive())) {
-    pWatchpoints->remove_CaseCheck(name, context->IsCaseSensitive());
-    if (pWatchpoints->size() == 0) {
-      delete pWatchpoints;
-      pWatchpoints = 0;
+bool GASObject::Unwatch(GASStringContext *context, const GASString &name)
+{
+    if (pWatchpoints && pWatchpoints->get_CaseCheck(name, context->IsCaseSensitive()))
+    {
+        pWatchpoints->remove_CaseCheck(name, context->IsCaseSensitive());
+        if (pWatchpoints->size() == 0)
+        {
+            delete pWatchpoints;
+            pWatchpoints = 0;
+        }
+        return true;
     }
-    return true;
-  }
-  return false;
+    return false;
 }
 
 // FUNCTION: 0x009C7860
-bool GASObject::GetMember(GASEnvironment *penv, const GASString &name,
-                          GASValue *val) {
-  return GetMemberRaw(penv->GetSC(), name, val);
+bool GASObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    return GetMemberRaw(penv->GetSC(), name, val);
 }
 
 // Empty in the exe: folded with the other two-argument no-op virtuals at
 // 0x00738C90.
-void GASObject::SetValue(GASEnvironment *, const GASValue &) {}
+void GASObject::SetValue(GASEnvironment *, const GASValue &)
+{
+}

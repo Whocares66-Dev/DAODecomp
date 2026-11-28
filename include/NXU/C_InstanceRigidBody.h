@@ -8,21 +8,22 @@
 #include "NXU/C_Base.h"
 #include <stddef.h>
 
-namespace NXU {
-class C_InstanceRigidBody : public C_Base {
-public:
-  virtual ~C_InstanceRigidBody();
-  virtual int GetKind();          // slot 1
-  virtual void setText(int, int); // slot 2
-  const char *m18;                // +0x18 ctor 0x8CCC40
-  unsigned m1C;                   // +0x1C ctor 0x8CCC40
-  float m20;                      // +0x20 ctor 0x8CCC40
-  float m24;                      // +0x24 ctor 0x8CCC40
-  float m28;                      // +0x28 ctor 0x8CCC40
-  float m2C;                      // +0x2C ctor 0x8CCC40
-  float m30;                      // +0x30 ctor 0x8CCC40
-  float m34;                      // +0x34 ctor 0x8CCC40
+namespace NXU
+{
+class C_InstanceRigidBody : public C_Base
+{
+  public:
+    virtual ~C_InstanceRigidBody();
+    virtual int GetKind();          // slot 1
+    virtual void setText(int, int); // slot 2
+    const char *m18;                // +0x18 ctor 0x8CCC40
+    unsigned m1C;                   // +0x1C ctor 0x8CCC40
+    float m20;                      // +0x20 ctor 0x8CCC40
+    float m24;                      // +0x24 ctor 0x8CCC40
+    float m28;                      // +0x28 ctor 0x8CCC40
+    float m2C;                      // +0x2C ctor 0x8CCC40
+    float m30;                      // +0x30 ctor 0x8CCC40
+    float m34;                      // +0x34 ctor 0x8CCC40
 };
-typedef char
-    C_InstanceRigidBody_size[sizeof(C_InstanceRigidBody) == 0x38 ? 1 : -1];
+typedef char C_InstanceRigidBody_size[sizeof(C_InstanceRigidBody) == 0x38 ? 1 : -1];
 } // namespace NXU

@@ -3,7 +3,8 @@
 // from the matched definitions (src/*/0x006F4D90, 0x006F4E40).
 #include "ECBase/ECString.h"
 
-namespace Convert {
+namespace Convert
+{
 void StringToUint16(const ECBase::ECString &text,
                     unsigned short *value); // 0x006F4D90
 void Uint16ToString(unsigned short *value,

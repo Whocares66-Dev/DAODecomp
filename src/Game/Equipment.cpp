@@ -25,319 +25,384 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 extern CRules *g_rules;
 extern unsigned int g_inventoryFlags;
 
-namespace {
-class IteratorAccess : public ItemIteratorHandle {
-  __forceinline ItemIteratorImpl *Impl() const {
-    return reinterpret_cast<ItemIteratorImpl *>(handle);
-  }
+namespace
+{
+class IteratorAccess : public ItemIteratorHandle
+{
+    __forceinline ItemIteratorImpl *Impl() const
+    {
+        return reinterpret_cast<ItemIteratorImpl *>(handle);
+    }
 
-public:
-  __forceinline IteratorAccess(ItemContainer *c) : ItemIteratorHandle(c) {}
-  __forceinline bool IsValid() const {
-    if (handle)
-      return Impl()->IsValidBool();
-    return false;
-  }
-  __forceinline void Next() {
-    if (handle)
-      Impl()->Next();
-  }
-  __forceinline CCItem *Current() {
-    if (handle)
-      return Impl()->Current();
-    return 0;
-  }
+  public:
+    __forceinline IteratorAccess(ItemContainer *c) : ItemIteratorHandle(c)
+    {
+    }
+    __forceinline bool IsValid() const
+    {
+        if (handle)
+            return Impl()->IsValidBool();
+        return false;
+    }
+    __forceinline void Next()
+    {
+        if (handle)
+            Impl()->Next();
+    }
+    __forceinline CCItem *Current()
+    {
+        if (handle)
+            return Impl()->Current();
+        return 0;
+    }
 };
 
 // These two scoped layouts reproduce VC8's stack slots for the iterator
 // handles.
-struct IteratorWorkspace {
-  unsigned int pad0;
-  IteratorAccess first;
-  __forceinline IteratorWorkspace(ItemContainer *c) : first(c) {}
+struct IteratorWorkspace
+{
+    unsigned int pad0;
+    IteratorAccess first;
+    __forceinline IteratorWorkspace(ItemContainer *c) : first(c)
+    {
+    }
 };
 #pragma pack(push, 1)
-struct TargetIteratorWorkspace {
-  IteratorAccess first;
-  unsigned char pad4;
-  __forceinline TargetIteratorWorkspace(ItemContainer *c) : first(c) {}
+struct TargetIteratorWorkspace
+{
+    IteratorAccess first;
+    unsigned char pad4;
+    __forceinline TargetIteratorWorkspace(ItemContainer *c) : first(c)
+    {
+    }
 };
 #pragma pack(pop)
-struct InventoryFlagGuard {
-  unsigned int saved;
-  __forceinline InventoryFlagGuard(unsigned int flags)
-      : saved(g_inventoryFlags) {
-    g_inventoryFlags |= flags;
-  }
-  __forceinline ~InventoryFlagGuard() { g_inventoryFlags = saved; }
+struct InventoryFlagGuard
+{
+    unsigned int saved;
+    __forceinline InventoryFlagGuard(unsigned int flags) : saved(g_inventoryFlags)
+    {
+        g_inventoryFlags |= flags;
+    }
+    __forceinline ~InventoryFlagGuard()
+    {
+        g_inventoryFlags = saved;
+    }
 };
 } // namespace
 
-template <>
-EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
+template <> EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
 
-template <>
-void Core::VectorBase::VectorRemoveValue<void *>(void **value) throw();
+template <> void Core::VectorBase::VectorRemoveValue<void *>(void **value) throw();
 
-template <class T>
-static __forceinline void RemoveRegistryValue(const T &value) throw() {
-  DirtyFlaggable::s_registry.VectorRemoveValue<T>(const_cast<T *>(&value));
+template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
+{
+    DirtyFlaggable::s_registry.VectorRemoveValue<T>(const_cast<T *>(&value));
 }
 
-inline DirtyFlaggable::~DirtyFlaggable() { RemoveRegistryValue<void *>(this); }
+inline DirtyFlaggable::~DirtyFlaggable()
+{
+    RemoveRegistryValue<void *>(this);
+}
 
 // FUNCTION: 0x007970D0
-bool Equipment::CanAdd(CCItem *item, const ItemLocationKey &location) {
-  if (owner != 0) {
-    int slot = location.slot;
-    return owner->CanEquipItemInSlot(item, slot, 0);
-  }
-  return false;
+bool Equipment::CanAdd(CCItem *item, const ItemLocationKey &location)
+{
+    if (owner != 0)
+    {
+        int slot = location.slot;
+        return owner->CanEquipItemInSlot(item, slot, 0);
+    }
+    return false;
 }
 
 // From src/Game/0x00797100_Equipment_GetItemCount.cpp
 // FUNCTION: 0x00797100
-int Equipment::GetItemCount() { return slots.ItemLocation::GetItemCount(); }
+int Equipment::GetItemCount()
+{
+    return slots.ItemLocation::GetItemCount();
+}
 
 // FUNCTION: 0x007973A0
-bool Equipment::SameKey(const ItemLocationKey &current,
-                        const ItemLocationKey &requested) const {
-  unsigned int a = current.set, b, c;
-  bool equal;
-  if (a == 0xffffffff) {
-    b = const_cast<Equipment *>(this)->activeWeaponSet.Get();
-    if ((unsigned int)requested.set != b)
-      goto other;
-    goto same;
-  } else {
-  other:
-    b = requested.set;
-    if (b == 0xffffffff) {
-      c = const_cast<Equipment *>(this)->activeWeaponSet.Get();
-      if (a == c)
+bool Equipment::SameKey(const ItemLocationKey &current, const ItemLocationKey &requested) const
+{
+    unsigned int a = current.set, b, c;
+    bool equal;
+    if (a == 0xffffffff)
+    {
+        b = const_cast<Equipment *>(this)->activeWeaponSet.Get();
+        if ((unsigned int)requested.set != b)
+            goto other;
         goto same;
     }
-    equal = (a == b);
-    goto done;
-  }
+    else
+    {
+    other:
+        b = requested.set;
+        if (b == 0xffffffff)
+        {
+            c = const_cast<Equipment *>(this)->activeWeaponSet.Get();
+            if (a == c)
+                goto same;
+        }
+        equal = (a == b);
+        goto done;
+    }
 same:
-  equal = true;
+    equal = true;
 done:
-  return current.slot == requested.slot && equal;
+    return current.slot == requested.slot && equal;
 }
 
 // FUNCTION: 0x00797410
-unsigned int Equipment::GetActiveWeaponSet() { return activeWeaponSet.Get(); }
+unsigned int Equipment::GetActiveWeaponSet()
+{
+    return activeWeaponSet.Get();
+}
 
 // From src/Game/0x00797660_Equipment_RemoveItem.cpp
 // FUNCTION: 0x00797660
-void Equipment::RemoveItem(CCItem *item) {
-  void *it = item;
-  ItemLocationKey key = FindItemLocationOrInvalid((CCItem *)(it));
-  if (key.slot != 0xff) {
-    unsigned int active = activeWeaponSet.Get();
-    unsigned int idx = key.set;
-    if (idx == active) {
-      slots.Remove((CCItem *)(it), -1);
-      return;
+void Equipment::RemoveItem(CCItem *item)
+{
+    void *it = item;
+    ItemLocationKey key = FindItemLocationOrInvalid((CCItem *)(it));
+    if (key.slot != 0xff)
+    {
+        unsigned int active = activeWeaponSet.Get();
+        unsigned int idx = key.set;
+        if (idx == active)
+        {
+            slots.Remove((CCItem *)(it), -1);
+            return;
+        }
+        weaponSets.GetOrDefault(idx)->Remove((CCItem *)(it), -1);
     }
-    weaponSets.GetOrDefault(idx)->Remove((CCItem *)(it), -1);
-  }
 }
 
 // FUNCTION: 0x00797700
-void Equipment::Save(Gff4::BlockRef *saveStruct) {
-  if (saveStruct->block != 0) {
-    unsigned int value = activeWeaponSet.Get();
-    saveStruct->SetUInt32(0x3f5a, &value);
-    ItemLocation::SaveItemList(saveStruct, 0x3f5b);
-  }
+void Equipment::Save(Gff4::BlockRef *saveStruct)
+{
+    if (saveStruct->block != 0)
+    {
+        unsigned int value = activeWeaponSet.Get();
+        saveStruct->SetUInt32(0x3f5a, &value);
+        ItemLocation::SaveItemList(saveStruct, 0x3f5b);
+    }
 }
 
 // FUNCTION: 0x00797740
-void *Equipment::CreateIterator() {
-  return new EquipmentItemIteratorImpl(this);
+void *Equipment::CreateIterator()
+{
+    return new EquipmentItemIteratorImpl(this);
 }
 
 // FUNCTION: 0x007977B0
-int Equipment::GetSetCount() { return weaponSets.InlineSize(); }
+int Equipment::GetSetCount()
+{
+    return weaponSets.InlineSize();
+}
 
 // FUNCTION: 0x007977D0
-void Equipment::SwitchToSet(unsigned int setIndex) {
-  if (setIndex < (unsigned int)GetSetCount()) {
-    if (setIndex != activeWeaponSet.Get()) {
-      switching = true;
-      InventoryFlagGuard guard(0x202);
-      {
-        IteratorWorkspace workspace(reinterpret_cast<ItemContainer *>(
-            weaponSets.GetOrDefault(setIndex)));
-        IteratorAccess &it = workspace.first;
-        while (it.IsValid()) {
-          CCItem *equipped = ItemLocation::GetItemAt(it.GetLocation());
-          if (equipped != 0) {
-            ItemLocation::RemoveItemFromItsLocation(equipped, -1);
-            EquipmentSet *previousSet =
-                weaponSets.GetOrDefault(activeWeaponSet.Get());
-            ItemLocation::TryAddItem(equipped, previousSet, it.GetLocation());
-          }
-          it.Next();
-        }
-      }
-      {
-        TargetIteratorWorkspace destination(reinterpret_cast<ItemContainer *>(
-            weaponSets.GetOrDefault(setIndex)));
-        IteratorAccess &target = destination.first;
-        while (target.IsValid()) {
-          CCItem *item = target.Current();
-          if (item != 0) {
-            unsigned char ok = owner->Equip(item, target.GetLocation().slot,
-                                            target.GetLocation().set);
-            if (!ok) {
-              InventoryFlagGuard innerGuard(0x10);
-              ItemLocation::MoveItemFindingPlace(
-                  item, *owner->inventory.GetValueAddress());
+void Equipment::SwitchToSet(unsigned int setIndex)
+{
+    if (setIndex < (unsigned int)GetSetCount())
+    {
+        if (setIndex != activeWeaponSet.Get())
+        {
+            switching = true;
+            InventoryFlagGuard guard(0x202);
+            {
+                IteratorWorkspace workspace(reinterpret_cast<ItemContainer *>(weaponSets.GetOrDefault(setIndex)));
+                IteratorAccess &it = workspace.first;
+                while (it.IsValid())
+                {
+                    CCItem *equipped = ItemLocation::GetItemAt(it.GetLocation());
+                    if (equipped != 0)
+                    {
+                        ItemLocation::RemoveItemFromItsLocation(equipped, -1);
+                        EquipmentSet *previousSet = weaponSets.GetOrDefault(activeWeaponSet.Get());
+                        ItemLocation::TryAddItem(equipped, previousSet, it.GetLocation());
+                    }
+                    it.Next();
+                }
             }
-          }
-          target.Next();
+            {
+                TargetIteratorWorkspace destination(
+                    reinterpret_cast<ItemContainer *>(weaponSets.GetOrDefault(setIndex)));
+                IteratorAccess &target = destination.first;
+                while (target.IsValid())
+                {
+                    CCItem *item = target.Current();
+                    if (item != 0)
+                    {
+                        unsigned char ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
+                        if (!ok)
+                        {
+                            InventoryFlagGuard innerGuard(0x10);
+                            ItemLocation::MoveItemFindingPlace(item, *owner->inventory.GetValueAddress());
+                        }
+                    }
+                    target.Next();
+                }
+            }
+            switching = false;
+            activeWeaponSet.Set(setIndex);
         }
-      }
-      switching = false;
-      activeWeaponSet.Set(setIndex);
     }
-  }
 }
 
 // FUNCTION: 0x00797AA0
-void Equipment::AddAt(CCItem *item, const ItemLocationKey &location) {
-  unsigned int set = location.set;
-  if (set >= (unsigned int)GetSetCount())
-    set = activeWeaponSet.Get();
-  unsigned int active = activeWeaponSet.Get();
-  const ItemLocationKey &loc = location;
-  if (set == active) {
-    ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(loc.slot, set));
-    slots.Add(item, key);
-  } else {
-    ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(loc.slot, set));
-    weaponSets.GetOrDefault(set)->Add(item, key);
-  }
+void Equipment::AddAt(CCItem *item, const ItemLocationKey &location)
+{
+    unsigned int set = location.set;
+    if (set >= (unsigned int)GetSetCount())
+        set = activeWeaponSet.Get();
+    unsigned int active = activeWeaponSet.Get();
+    const ItemLocationKey &loc = location;
+    if (set == active)
+    {
+        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(loc.slot, set));
+        slots.Add(item, key);
+    }
+    else
+    {
+        ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(loc.slot, set));
+        weaponSets.GetOrDefault(set)->Add(item, key);
+    }
 }
 
 // FUNCTION: 0x00797B80
-unsigned char Equipment::ContainsItem(void *item) {
-  if ((unsigned char)slots.ContainsItemOrFalse(item))
-    return true;
-  unsigned int i = 0;
-  while (i < weaponSets.InlineSize()) {
-    if ((unsigned char)weaponSets.GetOrDefault(i)->ContainsItemOrFalse(item))
-      return true;
-    ++i;
-  }
-  return false;
+unsigned char Equipment::ContainsItem(void *item)
+{
+    if ((unsigned char)slots.ContainsItemOrFalse(item))
+        return true;
+    unsigned int i = 0;
+    while (i < weaponSets.InlineSize())
+    {
+        if ((unsigned char)weaponSets.GetOrDefault(i)->ContainsItemOrFalse(item))
+            return true;
+        ++i;
+    }
+    return false;
 }
 
 // FUNCTION: 0x00797C00
-CCItem *Equipment::GetItemAtLocation(const ItemLocationKey &location) {
-  unsigned int idx = location.set;
-  if (idx >= (unsigned int)GetSetCount())
-    idx = activeWeaponSet.Get();
-  if (idx == activeWeaponSet.Get())
-    return slots.ItemLocation::GetItemAt(location);
-  return weaponSets.GetOrDefault(idx)->ItemIn(location.slot);
+CCItem *Equipment::GetItemAtLocation(const ItemLocationKey &location)
+{
+    unsigned int idx = location.set;
+    if (idx >= (unsigned int)GetSetCount())
+        idx = activeWeaponSet.Get();
+    if (idx == activeWeaponSet.Get())
+        return slots.ItemLocation::GetItemAt(location);
+    return weaponSets.GetOrDefault(idx)->ItemIn(location.slot);
 }
 
 // FUNCTION: 0x00797C80
-ItemLocationKey *Equipment::FindItemLocation(ItemLocationKey *out,
-                                             CCItem *item) {
-  // Forward the caller's result buffer through VC8's hidden return parameter.
-  typedef ItemLocationKey *(ItemLocation::*FindLocation)(ItemLocationKey *,
-                                                         CCItem *);
-  FindLocation findLocation =
-      reinterpret_cast<FindLocation>(&ItemLocation::FindItemLocationOrInvalid);
-  (slots.*findLocation)(out, item);
-  if (out->slot != 0xff) {
-    out->set = activeWeaponSet.Get();
-    return out;
-  }
-  for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i) {
-    int slot = weaponSets.GetOrDefault(i)->GetSlotOfItem(item);
-    if (slot != 0xff) {
-      out->slot = slot;
-      out->set = i;
+ItemLocationKey *Equipment::FindItemLocation(ItemLocationKey *out, CCItem *item)
+{
+    // Forward the caller's result buffer through VC8's hidden return parameter.
+    typedef ItemLocationKey *(ItemLocation::*FindLocation)(ItemLocationKey *, CCItem *);
+    FindLocation findLocation = reinterpret_cast<FindLocation>(&ItemLocation::FindItemLocationOrInvalid);
+    (slots.*findLocation)(out, item);
+    if (out->slot != 0xff)
+    {
+        out->set = activeWeaponSet.Get();
+        return out;
     }
-  }
-  return out;
+    for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i)
+    {
+        int slot = weaponSets.GetOrDefault(i)->GetSlotOfItem(item);
+        if (slot != 0xff)
+        {
+            out->slot = slot;
+            out->set = i;
+        }
+    }
+    return out;
 }
 
 // FUNCTION: 0x00797D10
-void Equipment::OnItemAdded(void *event) {
-  CCCreature *creature = owner;
-  if (creature != 0) {
-    const ItemMove *move = static_cast<const ItemMove *>(event);
-    unsigned int set = move->key.set;
-    if (set >= (unsigned int)GetSetCount())
-      set = activeWeaponSet.Get();
-    if (set == activeWeaponSet.Get()) {
-      if (move->itemChanged == 0)
-        creature->OnItemEquipped(move->item, move->key.slot);
-    } else if (set < (unsigned int)GetSetCount()) {
-      move->item->location = &weaponSets[set];
-    }
+void Equipment::OnItemAdded(void *event)
+{
+    CCCreature *creature = owner;
+    if (creature != 0)
+    {
+        const ItemMove *move = static_cast<const ItemMove *>(event);
+        unsigned int set = move->key.set;
+        if (set >= (unsigned int)GetSetCount())
+            set = activeWeaponSet.Get();
+        if (set == activeWeaponSet.Get())
+        {
+            if (move->itemChanged == 0)
+                creature->OnItemEquipped(move->item, move->key.slot);
+        }
+        else if (set < (unsigned int)GetSetCount())
+        {
+            move->item->location = &weaponSets[set];
+        }
 
-    int ammo = 0;
-    g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
-    if (ammo != 0) {
-      ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(2, set));
-      CCItem *item = GetItemAt(key);
-      if (item == 0 || item->baseItemRow != ammo)
-        owner->MakeAmmunition(ammo, move->item, set);
+        int ammo = 0;
+        g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
+        if (ammo != 0)
+        {
+            ItemLocationKey key(0u, 0u, ItemLocationKeySlotSet(2, set));
+            CCItem *item = GetItemAt(key);
+            if (item == 0 || item->baseItemRow != ammo)
+                owner->MakeAmmunition(ammo, move->item, set);
+        }
     }
-  }
-  dirty = true;
+    dirty = true;
 }
 
 // FUNCTION: 0x00797E20
-void Equipment::OnItemRemoved(void *event) {
-  CCCreature *creature = owner;
-  if (creature != 0) {
-    const ItemMove *move = static_cast<const ItemMove *>(event);
-    unsigned int set = move->key.set;
-    if (set >= (unsigned int)GetSetCount())
-      set = activeWeaponSet.Get();
-    if (set == activeWeaponSet.Get() && move->itemChanged == 0)
-      creature->OnItemUnequipped(move->item, move->key.slot);
+void Equipment::OnItemRemoved(void *event)
+{
+    CCCreature *creature = owner;
+    if (creature != 0)
+    {
+        const ItemMove *move = static_cast<const ItemMove *>(event);
+        unsigned int set = move->key.set;
+        if (set >= (unsigned int)GetSetCount())
+            set = activeWeaponSet.Get();
+        if (set == activeWeaponSet.Get() && move->itemChanged == 0)
+            creature->OnItemUnequipped(move->item, move->key.slot);
 
-    int ammo = 0;
-    g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
-    if (ammo != 0)
-      owner->DestroyMadeAmmo(set);
-  }
-  dirty = true;
+        int ammo = 0;
+        g_rules->GetInt(6, move->item->baseItemRow, 0xe6203b7e, &ammo);
+        if (ammo != 0)
+            owner->DestroyMadeAmmo(set);
+    }
+    dirty = true;
 }
 
 // FUNCTION: 0x00797F70
-void Equipment::Load(Gff4::BlockRef *saveStruct) {
-  if (saveStruct->block != 0) {
-    unsigned int value = activeWeaponSet.Get();
-    activeWeaponSet.Set(saveStruct->GetRawDword(0x3f5a, &value));
-    ItemLocation::LoadItemList(saveStruct, 0x3f5b);
-  }
+void Equipment::Load(Gff4::BlockRef *saveStruct)
+{
+    if (saveStruct->block != 0)
+    {
+        unsigned int value = activeWeaponSet.Get();
+        activeWeaponSet.Set(saveStruct->GetRawDword(0x3f5a, &value));
+        ItemLocation::LoadItemList(saveStruct, 0x3f5b);
+    }
 }
 
 // From src/Game/0x007980B0_Equipment_Equipment.cpp
 // FUNCTION: 0x007980B0
-Equipment::~Equipment() {}
+Equipment::~Equipment()
+{
+}
 
 // From src/Game/0x00798150_Equipment_GetItemByIndex.cpp
 // FUNCTION: 0x00798150
-CCItem *Equipment::GetItemByIndex(unsigned int index) {
-  return (CCItem *)(slots.GetItemByIndex(index));
+CCItem *Equipment::GetItemByIndex(unsigned int index)
+{
+    return (CCItem *)(slots.GetItemByIndex(index));
 }
 
 // FUNCTION: 0x007982C0
-void Equipment::SaveSchema(void *builder, int itemListField) {
-  Gff4::Template *t = static_cast<Gff4::Template *>(builder);
-  t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
-  ItemLocation::AddItemListToSchema(
-      t, reinterpret_cast<Gff4::RootedFile *>(itemListField), 0x3f5b);
+void Equipment::SaveSchema(void *builder, int itemListField)
+{
+    Gff4::Template *t = static_cast<Gff4::Template *>(builder);
+    t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
+    ItemLocation::AddItemListToSchema(t, reinterpret_cast<Gff4::RootedFile *>(itemListField), 0x3f5b);
 }

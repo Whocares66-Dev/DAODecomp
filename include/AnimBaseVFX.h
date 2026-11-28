@@ -5,11 +5,12 @@
 #include "AnimBase.h"
 #include <stddef.h>
 
-class AnimBaseVFX : public AnimBase {
-public:
-  virtual ~AnimBaseVFX(); // override slot 0, 0x00A67900
-  AnimBaseVFX();          // 0x00A67830
-  bool LoadModel(void *modelName, unsigned int a2, unsigned int a3, int zero,
-                 void *crustTarget, bool useCrust); // 0x00A67860
+class AnimBaseVFX : public AnimBase
+{
+  public:
+    virtual ~AnimBaseVFX(); // override slot 0, 0x00A67900
+    AnimBaseVFX();          // 0x00A67830
+    bool LoadModel(void *modelName, unsigned int a2, unsigned int a3, int zero, void *crustTarget,
+                   bool useCrust); // 0x00A67860
 };
 typedef char AnimBaseVFX_size[sizeof(AnimBaseVFX) == 0x230 ? 1 : -1];

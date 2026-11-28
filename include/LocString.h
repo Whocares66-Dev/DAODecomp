@@ -27,88 +27,89 @@
 //   LOCSTRING_ASSIGN  (0x00401E90)
 #include "ECBase/ECString.h"
 
-class LocString {
-public:
-  LocString();                      // 0x004D1BD0
-  LocString(unsigned int stringId); // 0x004D1C70
-  LocString(const wchar_t *s);      // 0x004D1CD0
+class LocString
+{
+  public:
+    LocString();                      // 0x004D1BD0
+    LocString(unsigned int stringId); // 0x004D1C70
+    LocString(const wchar_t *s);      // 0x004D1CD0
 #ifdef LOCSTRING_COPY_CTOR
-  LocString(const LocString &other); // 0x005D40D0 (out of line)
+    LocString(const LocString &other); // 0x005D40D0 (out of line)
 #else
-  // Inline member-wise copy (as 0x006F8320 wrote it). The implicit one would
-  // also copy pad0/pad27 and the compiler then emits different code for callers
-  // that inline the copy (e.g. 0x006B23B0).
-  LocString(const LocString &o)
-      : resolved(o.resolved), stringId(o.stringId), text(o.text),
-        tlkFlag(o.tlkFlag), hasText(o.hasText), isLiteral(o.isLiteral) {}
+    // Inline member-wise copy (as 0x006F8320 wrote it). The implicit one would
+    // also copy pad0/pad27 and the compiler then emits different code for callers
+    // that inline the copy (e.g. 0x006B23B0).
+    LocString(const LocString &o)
+        : resolved(o.resolved), stringId(o.stringId), text(o.text), tlkFlag(o.tlkFlag), hasText(o.hasText),
+          isLiteral(o.isLiteral)
+    {
+    }
 #endif
 #ifdef LOCSTRING_DTOR
-  ~LocString(); // 0x00401C90
+    ~LocString(); // 0x00401C90
 #endif
 #ifdef LOCSTRING_ASSIGN
-  LocString &operator=(const LocString &other); // 0x00401E90
+    LocString &operator=(const LocString &other); // 0x00401E90
 #endif
-  bool operator==(LocString &other); // 0x004D1F00
-  bool operator==(const LocString &other) const;
-  bool operator!=(const LocString &other) const; // 0x004D1F60
-  void Reset();                                  // 0x004D1B80
-  void SetText(const ECBase::ECString
-                   &text); // 0x004D1BB0: assigns through
-                           // ECString::operator=(const ECString&) 0x004C2AB0
-  LocString &
-  AssignText(const ECBase::ECString
-                 &text); // 0x004D1C30: Reset, then SetText(text), return *this
-  void *SetStringId(unsigned int stringId); // 0x004D1C50
-  void Resolve();                           // 0x004D1D50
-  unsigned char EnsureResolved();           // 0x004D1E90
+    bool operator==(LocString &other); // 0x004D1F00
+    bool operator==(const LocString &other) const;
+    bool operator!=(const LocString &other) const;       // 0x004D1F60
+    void Reset();                                        // 0x004D1B80
+    void SetText(const ECBase::ECString &text);          // 0x004D1BB0: assigns through
+                                                         // ECString::operator=(const ECString&) 0x004C2AB0
+    LocString &AssignText(const ECBase::ECString &text); // 0x004D1C30: Reset, then SetText(text), return *this
+    void *SetStringId(unsigned int stringId);            // 0x004D1C50
+    void Resolve();                                      // 0x004D1D50
+    unsigned char EnsureResolved();                      // 0x004D1E90
 #ifdef LOCSTRING_GETTEXT_VOID
-  void *GetText();
+    void *GetText();
 #elif defined(LOCSTRING_GETTEXT_REF)
-  const ECBase::ECString &GetText();
+    const ECBase::ECString &GetText();
 #else
-  ECBase::ECString *GetText(); // 0x004D1EB0
+    ECBase::ECString *GetText(); // 0x004D1EB0
 #endif
-  int HasText(); // 0x004D1ED0
+    int HasText(); // 0x004D1ED0
 
-  union {
-    unsigned char resolved;
-    unsigned char unk0;
-  };
-  unsigned char unk1; // 0x01..0x03 padding; separate bytes, not char[3], so /GS
-                      // sees no character array
-  unsigned char unk2;
-  unsigned char unk3;
-  union {
-    unsigned int stringId;
-    int talkTableId;
-    int unk04; // alias used by 0x005DDF60
-  };
-  ECBase::ECString text;
-  union {
-    unsigned char tlkFlag;
-    unsigned char b24;
-  };
-  union {
-    unsigned char hasText;
-    unsigned char b25;
-  };
-  union {
-    unsigned char isLiteral;
-    unsigned char b26;
-  };
-  char pad27;
+    union {
+        unsigned char resolved;
+        unsigned char unk0;
+    };
+    unsigned char unk1; // 0x01..0x03 padding; separate bytes, not char[3], so /GS
+                        // sees no character array
+    unsigned char unk2;
+    unsigned char unk3;
+    union {
+        unsigned int stringId;
+        int talkTableId;
+        int unk04; // alias used by 0x005DDF60
+    };
+    ECBase::ECString text;
+    union {
+        unsigned char tlkFlag;
+        unsigned char b24;
+    };
+    union {
+        unsigned char hasText;
+        unsigned char b25;
+    };
+    union {
+        unsigned char isLiteral;
+        unsigned char b26;
+    };
+    char pad27;
 
-  // From 0x006CC570 (HeroInfo::ReadMetaGender): the compiler-inlined
-  // member-wise copy.
-  __forceinline LocString *CopyTo(LocString *d) const {
-    d->resolved = resolved;
-    d->stringId = stringId;
-    d->text = text;
-    d->tlkFlag = tlkFlag;
-    d->hasText = hasText;
-    d->isLiteral = isLiteral;
-    return d;
-  }
+    // From 0x006CC570 (HeroInfo::ReadMetaGender): the compiler-inlined
+    // member-wise copy.
+    __forceinline LocString *CopyTo(LocString *d) const
+    {
+        d->resolved = resolved;
+        d->stringId = stringId;
+        d->text = text;
+        d->tlkFlag = tlkFlag;
+        d->hasText = hasText;
+        d->isLiteral = isLiteral;
+        return d;
+    }
 };
 
 #endif

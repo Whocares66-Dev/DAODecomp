@@ -4,8 +4,9 @@
 // KDCreatureNode (both IKDNode).
 class IKDNode;
 
-class KDCreatureTree {
-public:
-  static void __stdcall RemoveCreature(IKDNode *root,
-                                       void *creature); // 0x0067B4F0, ret 8
+class KDCreatureTree
+{
+  public:
+    static void __stdcall RemoveCreature(IKDNode *root,
+                                         void *creature); // 0x0067B4F0, ret 8
 };

@@ -11,46 +11,49 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-class TlkFile {
-public:
-  void *data;
-  int size;
-  ECBase::ECString fileName;
-  TlkFile(ECBase::ECString);
-  void *FindString(unsigned);
-  TlkFile *Create(ECBase::ECString);
+class TlkFile
+{
+  public:
+    void *data;
+    int size;
+    ECBase::ECString fileName;
+    TlkFile(ECBase::ECString);
+    void *FindString(unsigned);
+    TlkFile *Create(ECBase::ECString);
 }; // Create: the exe passes ecx (the caller's this) and ignores it
 
-class CTlkTable : public Messages::MessageObserver {
-public:
-  struct TlkEntry {
-    TlkFile *file;
-    Resources res;
-    bool female;
-  };
-  static Messages::ClassInfo s_classInfo;
-  CTlkTable();
-  CTlkTable(const CTlkTable &);
-  virtual Messages::ClassInfo *GetClassInfo();
-  virtual Messages::MessageObserver *Clone();
-  virtual int RegisterClass();
-  virtual void RegisterMessageHandlers();
-  virtual ~CTlkTable();
-  bool GetString(unsigned, ECBase::ECString *, int);
-  bool UnloadFile(const ECBase::ECString &);
-  bool HandleMessage(const RimLoadedMessage &);
-  bool HandleMessage(const RimUnloadedMessage &);
-  bool HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &);
-  void RegisterHandler_RimUnloadedMessage();
-  bool HandleMessage_RimLoadedMessage(const RimLoadedMessage &);
-  void RegisterHandler_RimLoadedMessage();
-  bool LoadFile(const ECBase::ECString &, const ECBase::ECString &, bool);
-  bool LoadTables(const ECBase::ECString &);
-  static void CreateGlobal();
-  void SetGender(bool);
-  char unk1C;
-  int unk20;
-  // +0x24: RemoveAt 0x004E4B10, InsertAt 0x004E56E0, s_default 0x00C2C0D0
-  // (ECDynArray<TlkEntry>)
-  ECBase::ECDynArray<TlkEntry> entries;
+class CTlkTable : public Messages::MessageObserver
+{
+  public:
+    struct TlkEntry
+    {
+        TlkFile *file;
+        Resources res;
+        bool female;
+    };
+    static Messages::ClassInfo s_classInfo;
+    CTlkTable();
+    CTlkTable(const CTlkTable &);
+    virtual Messages::ClassInfo *GetClassInfo();
+    virtual Messages::MessageObserver *Clone();
+    virtual int RegisterClass();
+    virtual void RegisterMessageHandlers();
+    virtual ~CTlkTable();
+    bool GetString(unsigned, ECBase::ECString *, int);
+    bool UnloadFile(const ECBase::ECString &);
+    bool HandleMessage(const RimLoadedMessage &);
+    bool HandleMessage(const RimUnloadedMessage &);
+    bool HandleMessage_RimUnloadedMessage(const RimUnloadedMessage &);
+    void RegisterHandler_RimUnloadedMessage();
+    bool HandleMessage_RimLoadedMessage(const RimLoadedMessage &);
+    void RegisterHandler_RimLoadedMessage();
+    bool LoadFile(const ECBase::ECString &, const ECBase::ECString &, bool);
+    bool LoadTables(const ECBase::ECString &);
+    static void CreateGlobal();
+    void SetGender(bool);
+    char unk1C;
+    int unk20;
+    // +0x24: RemoveAt 0x004E4B10, InsertAt 0x004E56E0, s_default 0x00C2C0D0
+    // (ECDynArray<TlkEntry>)
+    ECBase::ECDynArray<TlkEntry> entries;
 };

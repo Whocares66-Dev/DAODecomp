@@ -9,24 +9,25 @@
 class CProjectile;
 class CCArea;
 
-class CProjectileManager {
-public:
-  CProjectileManager();                           // 0x00679C80
-  virtual void RemoveProjectile(unsigned int id); // slot 0: 0x00679B90
-  virtual void RemoveAllProjectiles();            // slot 1: 0x006799A0
-  virtual ~CProjectileManager();                  // slot 2: 0x00679A90
-  virtual void Update(float dt);                  // slot 3: 0x00679D20
+class CProjectileManager
+{
+  public:
+    CProjectileManager();                           // 0x00679C80
+    virtual void RemoveProjectile(unsigned int id); // slot 0: 0x00679B90
+    virtual void RemoveAllProjectiles();            // slot 1: 0x006799A0
+    virtual ~CProjectileManager();                  // slot 2: 0x00679A90
+    virtual void Update(float dt);                  // slot 3: 0x00679D20
 
-  CProjectile *NewProjectile(); // 0x00679670: new CProjectile (this unused)
-  unsigned int PickTargetHook(int result);                     // 0x006797D0
-  void InitTargetHookTables();                                 // 0x00679840
-  void RemoveProjectilesStuckInTarget(unsigned int targetId);  // 0x00679A00
-  void StartProjectile(CProjectile *projectile, CCArea *area); // 0x00679B10
-  void AddProjectile(CProjectile *projectile, CCArea *area);   // 0x00679EA0
+    CProjectile *NewProjectile();                                // 0x00679670: new CProjectile (this unused)
+    unsigned int PickTargetHook(int result);                     // 0x006797D0
+    void InitTargetHookTables();                                 // 0x00679840
+    void RemoveProjectilesStuckInTarget(unsigned int targetId);  // 0x00679A00
+    void StartProjectile(CProjectile *projectile, CCArea *area); // 0x00679B10
+    void AddProjectile(CProjectile *projectile, CCArea *area);   // 0x00679EA0
 
-  FixedArray<unsigned int> hitHooks;        // +0x04 0x00679CAA
-  FixedArray<unsigned int> missHooks;       // +0x0C 0x00679CBA
-  FixedArray<unsigned int> result4Hooks;    // +0x14 0x00679CCC
-  Core::ListQueue<unsigned int> active;     // +0x1C 0x00679CE3
-  ECBase::ECDynArray<unsigned int> loading; // +0x2C 0x00679CF2
+    FixedArray<unsigned int> hitHooks;        // +0x04 0x00679CAA
+    FixedArray<unsigned int> missHooks;       // +0x0C 0x00679CBA
+    FixedArray<unsigned int> result4Hooks;    // +0x14 0x00679CCC
+    Core::ListQueue<unsigned int> active;     // +0x1C 0x00679CE3
+    ECBase::ECDynArray<unsigned int> loading; // +0x2C 0x00679CF2
 };

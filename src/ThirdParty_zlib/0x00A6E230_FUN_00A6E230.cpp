@@ -3,6 +3,7 @@
 // the function.
 
 // FUNCTION: 0x00A6E230
-void *FUN_00A6E230(int unused, int count, int width) {
-  return ::operator new(count * width * 2);
+void *FUN_00A6E230(int unused, int count, int width)
+{
+    return ::operator new(count * width * 2);
 }

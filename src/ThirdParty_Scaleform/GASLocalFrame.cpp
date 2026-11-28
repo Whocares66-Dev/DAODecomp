@@ -2,6 +2,7 @@
 #include "gfx/GFxAction.h"
 
 // FUNCTION: 0x00933DD0
-const GASValue *GASLocalFrame::GetArg(int index) const {
-  return &CallEnv->Bottom(CallFirstArgBottomIndex - index);
+const GASValue *GASLocalFrame::GetArg(int index) const
+{
+    return &CallEnv->Bottom(CallFirstArgBottomIndex - index);
 }

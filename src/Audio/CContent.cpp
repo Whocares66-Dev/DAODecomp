@@ -2,66 +2,73 @@
 
 // From src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDDB0
-EclipsePrivate::CContent::CContent() {
-  position.x = 0.0f;
-  position.y = 0.0f;
-  position.z = 0.0f;
-  orientation.x = 0.0f;
-  orientation.y = 0.0f;
-  orientation.z = 0.0f;
-  velocity.x = 0.0f;
-  velocity.y = 0.0f;
-  velocity.z = 0.0f;
-  panLevel = 0.0f;
-  directOcclusion = 0.0f;
-  reverbOcclusion = 0.0f;
-  Math::Vector4f tmp;
-  tmp.x = 0.0f;
-  tmp.y = -1.0f;
-  tmp.z = 0.0f;
-  orientation.v = tmp.v;
+EclipsePrivate::CContent::CContent()
+{
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    orientation.x = 0.0f;
+    orientation.y = 0.0f;
+    orientation.z = 0.0f;
+    velocity.x = 0.0f;
+    velocity.y = 0.0f;
+    velocity.z = 0.0f;
+    panLevel = 0.0f;
+    directOcclusion = 0.0f;
+    reverbOcclusion = 0.0f;
+    Math::Vector4f tmp;
+    tmp.x = 0.0f;
+    tmp.y = -1.0f;
+    tmp.z = 0.0f;
+    orientation.v = tmp.v;
 }
 
 // From src/Audio/0x005BDE20_EclipsePrivate_CContent_LoadEvent.cpp
 // FUNCTION: 0x005BDE20
-bool EclipsePrivate::CContent::LoadEvent(const ECBase::ECString *name,
-                                         unsigned int flag,
-                                         unsigned char wantsCallback) {
-  eventPath = *name;
-  return false;
+bool EclipsePrivate::CContent::LoadEvent(const ECBase::ECString *name, unsigned int flag, unsigned char wantsCallback)
+{
+    eventPath = *name;
+    return false;
 }
 
 // From src/Audio/0x005BDE40_EclipsePrivate_CContent_GetOcclusion.cpp
 // FUNCTION: 0x005BDE40
-void EclipsePrivate::CContent::GetOcclusion(float *direct, float *reverb) {
-  *direct = this->directOcclusion;
-  *reverb = this->reverbOcclusion;
+void EclipsePrivate::CContent::GetOcclusion(float *direct, float *reverb)
+{
+    *direct = this->directOcclusion;
+    *reverb = this->reverbOcclusion;
 }
 
 // From src/Audio/0x005BDE80_EclipsePrivate_CContent_GetPanLevel.cpp
 // FUNCTION: 0x005BDE80
-void EclipsePrivate::CContent::GetPanLevel(float *panLevel) {
-  *panLevel = this->panLevel;
+void EclipsePrivate::CContent::GetPanLevel(float *panLevel)
+{
+    *panLevel = this->panLevel;
 }
 
 // From src/Audio/0x005BDE90_EclipsePrivate_CContent_Set3DPanLevel.cpp
 // FUNCTION: 0x005BDE90
-void EclipsePrivate::CContent::Set3DPanLevel(float panLevel) {
-  this->panLevel = panLevel;
+void EclipsePrivate::CContent::Set3DPanLevel(float panLevel)
+{
+    this->panLevel = panLevel;
 }
 
 // From src/Audio/0x005BDEA0_EclipsePrivate_CContent_Set3DVelocity.cpp
 // FUNCTION: 0x005BDEA0
-void EclipsePrivate::CContent::Set3DVelocity(const float *v) {
-  velocity.v = _mm_load_ps(v);
+void EclipsePrivate::CContent::Set3DVelocity(const float *v)
+{
+    velocity.v = _mm_load_ps(v);
 }
 
 // From src/Audio/0x005BDEC0_EclipsePrivate_CContent_Set3DPosition.cpp
 // FUNCTION: 0x005BDEC0
-void EclipsePrivate::CContent::Set3DPosition(const float *pos) {
-  position.v = *(const __m128 *)pos;
+void EclipsePrivate::CContent::Set3DPosition(const float *pos)
+{
+    position.v = *(const __m128 *)pos;
 }
 
 // From src/Audio/0x005BDEE0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDEE0
-EclipsePrivate::CContent::~CContent() {}
+EclipsePrivate::CContent::~CContent()
+{
+}

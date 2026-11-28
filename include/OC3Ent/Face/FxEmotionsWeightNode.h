@@ -11,17 +11,22 @@
 // (0x00A15460), the vftable, +0x34 = 1: no member of its own.
 #include "OC3Ent/Face/FxGenericTargetNode.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxEmotionsWeightNode : public FxGenericTargetNode {
-public:
-  virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A180A0
-  virtual FxFaceGraphNode *Clone();              // 0x00A18320
-  FxEmotionsWeightNode();                        // 0x00A18100
-  virtual void Serialize(FxArchive &arc);        // 0x00A180B0
-  virtual FxClass *vf00();                       // 0x00A18490
-  virtual void vf04();                           // 0x00A184B0
-  virtual ~FxEmotionsWeightNode() {}             // deleting 0x00A180D0
+namespace OC3Ent
+{
+namespace Face
+{
+class FxEmotionsWeightNode : public FxGenericTargetNode
+{
+  public:
+    virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A180A0
+    virtual FxFaceGraphNode *Clone();              // 0x00A18320
+    FxEmotionsWeightNode();                        // 0x00A18100
+    virtual void Serialize(FxArchive &arc);        // 0x00A180B0
+    virtual FxClass *vf00();                       // 0x00A18490
+    virtual void vf04();                           // 0x00A184B0
+    virtual ~FxEmotionsWeightNode()
+    {
+    } // deleting 0x00A180D0
 };
 } // namespace Face
 } // namespace OC3Ent

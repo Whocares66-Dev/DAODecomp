@@ -32,18 +32,19 @@
 #include "Graphics/MaterialManager.h"
 #include "Physics/DebugLineBatch.h"
 #include "Physics/PhysicsManager.h"
-#include "TexManager/TextureManager.h"
 #include "CClientOptions.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 
-namespace SpeedTree {
+namespace SpeedTree
+{
 void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
 }
 
 template <> std::vector<Renderer::ShaderParameter>::vector(size_type);
 template <> std::vector<Renderer::ShaderParameter>::~vector();
 
-namespace Renderer {
+namespace Renderer
+{
 void ReleaseRenderTargets(unsigned char release);
 extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
@@ -52,95 +53,103 @@ class ObjectNodeLightReference;
 void *__cdecl GetViewState();
 } // namespace Renderer
 
-namespace Graphics {
+namespace Graphics
+{
 class MaterialPass;
 }
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 extern unsigned char g_rendererSceneEnabled;
 extern bool g_finalScenePass;
 
-namespace Graphics {
+namespace Graphics
+{
 void __cdecl SelectRenderThreadDriver(bool threaded);
 }
 
 extern unsigned int g_multisampleRequest;
 extern unsigned int g_multisampleLimit;
 
-static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i) {
-  if (!(i < Renderer::s_boundTargets.Size())) {
-    return &FixedArray<Graphics::RenderTarget *>::s_default;
-  }
-  return reinterpret_cast<Graphics::RenderTarget **>(
-             Renderer::s_boundTargets.Data()) +
-         i;
+static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
+{
+    if (!(i < Renderer::s_boundTargets.Size()))
+    {
+        return &FixedArray<Graphics::RenderTarget *>::s_default;
+    }
+    return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
 }
 
-static __forceinline void InitializeClearColor(Renderer::ClearColor &color) {
-  color.r = 0.0f;
-  color.g = 0.0f;
-  color.b = 0.0f;
-  color.a = 1.0f;
+static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
+{
+    color.r = 0.0f;
+    color.g = 0.0f;
+    color.b = 0.0f;
+    color.a = 1.0f;
 }
 
 // FUNCTION: 0x00455EC0
-void __cdecl Renderer::ReleaseRenderTargets(unsigned char release) {
-  g_renderTargetMutex.Lock(-1);
-  unsigned i = 0;
-  do {
-    if (*BoundSlot(i) != 0 && release != 0) {
-      (*BoundSlot(i))->MarkUnbound();
-    }
-    Graphics::RenderTarget **p = BoundSlot(i);
-    i = i + 1;
-    *p = 0;
-  } while (i < 5);
-  g_renderTargetMutex.Unlock();
+void __cdecl Renderer::ReleaseRenderTargets(unsigned char release)
+{
+    g_renderTargetMutex.Lock(-1);
+    unsigned i = 0;
+    do
+    {
+        if (*BoundSlot(i) != 0 && release != 0)
+        {
+            (*BoundSlot(i))->MarkUnbound();
+        }
+        Graphics::RenderTarget **p = BoundSlot(i);
+        i = i + 1;
+        *p = 0;
+    } while (i < 5);
+    g_renderTargetMutex.Unlock();
 }
 
 // FUNCTION: 0x00456280
-bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name) {
-  unsigned i = 0;
-  bool found = false;
-  unsigned count = s_loadedFBEffectFileNames.InlineSize();
-  while (!found) {
-    ECBase::ECString *begin = s_loadedFBEffectFileNames.RawFirst();
-    ECBase::ECString *end = s_loadedFBEffectFileNames.RawLast();
-    if (i >= count)
-      break;
-    ECBase::ECString *other;
-    if (begin == 0 || i >= (unsigned)(end - begin))
-      other = &ECBase::ECDynArray<ECBase::ECString>::s_default;
-    else
-      other = begin + i;
-    if (name->EqualsNoCase(other))
-      found = true;
-    ++i;
-  }
-  return found;
+bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
+{
+    unsigned i = 0;
+    bool found = false;
+    unsigned count = s_loadedFBEffectFileNames.InlineSize();
+    while (!found)
+    {
+        ECBase::ECString *begin = s_loadedFBEffectFileNames.RawFirst();
+        ECBase::ECString *end = s_loadedFBEffectFileNames.RawLast();
+        if (i >= count)
+            break;
+        ECBase::ECString *other;
+        if (begin == 0 || i >= (unsigned)(end - begin))
+            other = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+        else
+            other = begin + i;
+        if (name->EqualsNoCase(other))
+            found = true;
+        ++i;
+    }
+    return found;
 }
 
 // FUNCTION: 0x004569F0
-void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size) {
-  Graphics::GetSubmitDriver()->DestroyRenderTarget(g_mainRenderTarget);
-  Graphics::RenderTarget *t =
-      FrameBufferEffects::s_driver->CreateBackBufferRenderTarget(
-          0, (size << 16) | 2);
-  g_mainRenderTarget = t;
-  if (t != 0) {
-    t->unk8 = 1.0f;
-    ((Graphics::RenderTarget *volatile &)g_mainRenderTarget)->unkC = 1.0f;
-    ReleaseRenderTargets(0);
-    FrameBufferEffects::OnResize(
-        FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
-        g_mainRenderTarget->vf04(), g_mainRenderTarget->vf08(), 1);
-  }
+void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
+{
+    Graphics::GetSubmitDriver()->DestroyRenderTarget(g_mainRenderTarget);
+    Graphics::RenderTarget *t = FrameBufferEffects::s_driver->CreateBackBufferRenderTarget(0, (size << 16) | 2);
+    g_mainRenderTarget = t;
+    if (t != 0)
+    {
+        t->unk8 = 1.0f;
+        ((Graphics::RenderTarget *volatile &)g_mainRenderTarget)->unkC = 1.0f;
+        ReleaseRenderTargets(0);
+        FrameBufferEffects::OnResize(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
+                                     g_mainRenderTarget->vf04(), g_mainRenderTarget->vf08(), 1);
+    }
 }
 
 extern CClientOptions *g_ClientOptions;
 extern bool g_lowEndHardwareMode;
 void SetGraphicsDetailLevel(int level);
 
-namespace Renderer {
+namespace Renderer
+{
 void SetLowEndHardwareMode(bool lowEnd);
 }
 
@@ -148,434 +157,490 @@ extern unsigned char g_textureManagerCreated;
 extern int g_textureQuality;
 
 // FUNCTION: 0x00459060
-void __cdecl SetTextureQuality(int level) {
-  g_graphics->WaitForRenderThread();
-  g_textureQuality = level;
-  if (g_textureManagerCreated != 0) {
-    EclipseGame::Get()->SetTextureQuality(level);
-    int skip = 2 + ((level != 0) ? -1 : 0);
-    TexManager::TextureManager::Get()->SetMipSkip(skip);
-    TexManager::TextureManager::Get()->ReloadTextures(false);
-  }
+void __cdecl SetTextureQuality(int level)
+{
+    g_graphics->WaitForRenderThread();
+    g_textureQuality = level;
+    if (g_textureManagerCreated != 0)
+    {
+        EclipseGame::Get()->SetTextureQuality(level);
+        int skip = 2 + ((level != 0) ? -1 : 0);
+        TexManager::TextureManager::Get()->SetMipSkip(skip);
+        TexManager::TextureManager::Get()->ReloadTextures(false);
+    }
 }
 
 // FUNCTION: 0x004591C0
-void Renderer::SetLowEndHardwareMode(bool lowEnd) {
-  CClientOptions *options = g_ClientOptions;
-  g_lowEndHardwareMode = lowEnd;
-  if (lowEnd) {
-    SetGraphicsDetailLevel(0);
-    if (options != 0) {
-      options->graphicsDetailLevel.Set(0);
-      options->forceLowSettings.Set(true);
-      return;
+void Renderer::SetLowEndHardwareMode(bool lowEnd)
+{
+    CClientOptions *options = g_ClientOptions;
+    g_lowEndHardwareMode = lowEnd;
+    if (lowEnd)
+    {
+        SetGraphicsDetailLevel(0);
+        if (options != 0)
+        {
+            options->graphicsDetailLevel.Set(0);
+            options->forceLowSettings.Set(true);
+            return;
+        }
     }
-  } else if (options != 0) {
-    options->forceLowSettings.Set(false);
-  }
+    else if (options != 0)
+    {
+        options->forceLowSettings.Set(false);
+    }
 }
 
-namespace Renderer {
+namespace Renderer
+{
 FrameBufferEffect *FindFrameBufferEffect(const ECBase::ECString &name);
-void QueueFBEffectRequest(FrameBufferEffect *owner,
-                          const ECBase::ECString &file,
-                          const ECBase::ECString &effect);
+void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void ProcessFBEffectRequests();
 void SetDepthPassColorWrite(unsigned char enable);
 void SelectDepthPath();
 } // namespace Renderer
 
 // FUNCTION: 0x00459230
-void Renderer::SelectDepthPath() {
-  FrameBufferEffect *fx;
-  {
-    fx = FindFrameBufferEffect(L"da_depth");
-  }
-  if (fx == 0) {
+void Renderer::SelectDepthPath()
+{
+    FrameBufferEffect *fx;
     {
-      QueueFBEffectRequest(fx, L"da_depth", L"da_depth");
+        fx = FindFrameBufferEffect(L"da_depth");
     }
-    ProcessFBEffectRequests();
+    if (fx == 0)
     {
-      fx = FindFrameBufferEffect(L"da_depth");
+        {
+            QueueFBEffectRequest(fx, L"da_depth", L"da_depth");
+        }
+        ProcessFBEffectRequests();
+        {
+            fx = FindFrameBufferEffect(L"da_depth");
+        }
+        if (fx == 0)
+        {
+            return;
+        }
     }
-    if (fx == 0) {
-      return;
+    D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
+    Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
+    Graphics::GraphicsCapabilitiesDriver *caps = dev->vfunction42();
+    bool cond = (g_ClientOptions != 0) && g_ClientOptions->disableMRT.Get();
+    if ((g_multisampleRequest > 0u || cond || caps->unk14 != 0) == true)
+    {
+        SetDepthPassColorWrite(1);
+        fx->SetEnabled(false);
     }
-  }
-  D3DDriver::D3DGraphicsDriverManager *m =
-      D3DDriver::D3DGraphicsDriverManager::Get();
-  Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
-  Graphics::GraphicsCapabilitiesDriver *caps = dev->vfunction42();
-  bool cond = (g_ClientOptions != 0) && g_ClientOptions->disableMRT.Get();
-  if ((g_multisampleRequest > 0u || cond || caps->unk14 != 0) == true) {
-    SetDepthPassColorWrite(1);
-    fx->SetEnabled(false);
-  } else {
-    SetDepthPassColorWrite(0);
-    fx->SetEnabled(true);
-  }
+    else
+    {
+        SetDepthPassColorWrite(0);
+        fx->SetEnabled(true);
+    }
 }
 
 // FUNCTION: 0x004593D0
-void Renderer::Renderer::Destroy(void *obj) {
-  delete static_cast<Renderer *>(obj);
+void Renderer::Renderer::Destroy(void *obj)
+{
+    delete static_cast<Renderer *>(obj);
 }
 
 // FUNCTION: 0x004593F0
-void Renderer::Renderer::SetClearFlags(unsigned int *flags) { unk48 = *flags; }
+void Renderer::Renderer::SetClearFlags(unsigned int *flags)
+{
+    unk48 = *flags;
+}
 
 // FUNCTION: 0x00459400
-void Renderer::Renderer::RecoverDevice() {
-  device->ResetDevice();
-  TexManager::TextureManager::Get()->ReloadTextures(true);
-  CreateMainRenderTarget(1);
-  if (g_graphics != 0) {
-    g_graphics->MarkMixGuiMoviesDirty();
-  }
+void Renderer::Renderer::RecoverDevice()
+{
+    device->ResetDevice();
+    TexManager::TextureManager::Get()->ReloadTextures(true);
+    CreateMainRenderTarget(1);
+    if (g_graphics != 0)
+    {
+        g_graphics->MarkMixGuiMoviesDirty();
+    }
 }
 
 // FUNCTION: 0x00459440
-void Renderer::Renderer::PresentSurface() {
-  if (surface0C != 0) {
-    static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())
-        ->PresentSurface(surface0C);
-  }
+void Renderer::Renderer::PresentSurface()
+{
+    if (surface0C != 0)
+    {
+        static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->PresentSurface(surface0C);
+    }
 }
 
 // FUNCTION: 0x00459460
-void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, int e) {
-  if (surface0C != 0) {
-    device->PresentSurfaceRect(surface0C, a, b, c, d, e);
-  }
-  if (!g_graphics->GetFlag_0xCB()) {
-    TexManager::TextureManager::Get()->ReloadTextures(true);
-    Graphics::MaterialManager::Get()->ReloadShaders();
-  }
+void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, int e)
+{
+    if (surface0C != 0)
+    {
+        device->PresentSurfaceRect(surface0C, a, b, c, d, e);
+    }
+    if (!g_graphics->GetFlag_0xCB())
+    {
+        TexManager::TextureManager::Get()->ReloadTextures(true);
+        Graphics::MaterialManager::Get()->ReloadShaders();
+    }
 }
 
 // FUNCTION: 0x004594D0
-void Renderer::Renderer::ResetDisplay() {
-  if (vf34() != 0) {
-    vf34()->SetHidden(true);
-  }
-  device->ToggleFullscreen();
-  TexManager::TextureManager::Get()->ReloadTextures(true);
-  CreateMainRenderTarget(2);
-  if (g_graphics != 0) {
-    g_graphics->MarkMixGuiMoviesDirty();
-  }
-  Graphics::MaterialManager::Get()->ReloadShaders();
-  if (vf34() != 0) {
-    vf34()->OnDeviceReset();
-    vf34()->SetHidden(false);
-  }
+void Renderer::Renderer::ResetDisplay()
+{
+    if (vf34() != 0)
+    {
+        vf34()->SetHidden(true);
+    }
+    device->ToggleFullscreen();
+    TexManager::TextureManager::Get()->ReloadTextures(true);
+    CreateMainRenderTarget(2);
+    if (g_graphics != 0)
+    {
+        g_graphics->MarkMixGuiMoviesDirty();
+    }
+    Graphics::MaterialManager::Get()->ReloadShaders();
+    if (vf34() != 0)
+    {
+        vf34()->OnDeviceReset();
+        vf34()->SetHidden(false);
+    }
 }
 
 // FUNCTION: 0x00459570
-bool Renderer::Renderer::AttachWindow(void *hwnd, int *width, int *height,
-                                      int flag) {
-  Graphics::GetSubmitDriver()->DestroySwapChain(
-      (Graphics::SwapChain *)surface0C);
-  g_graphics->WaitForRenderThread();
-  surface0C = 0;
-  ShowWindow((HWND)hwnd, 1);
-  if (flag46 == 0) {
-    device->SetDisplayMode(width, height, *reinterpret_cast<bool *>(&flag));
-    TexManager::TextureManager::Get()->ReloadTextures(true);
-  }
-  if (flag46 == 1) {
-    surface0C =
-        device->CreateSwapChain((HWND__ *)hwnd, *width, *height, 1, 1, 0);
-  } else {
-    surface0C = device->CreateDefaultSwapChain(0);
-  }
-  return true;
+bool Renderer::Renderer::AttachWindow(void *hwnd, int *width, int *height, int flag)
+{
+    Graphics::GetSubmitDriver()->DestroySwapChain((Graphics::SwapChain *)surface0C);
+    g_graphics->WaitForRenderThread();
+    surface0C = 0;
+    ShowWindow((HWND)hwnd, 1);
+    if (flag46 == 0)
+    {
+        device->SetDisplayMode(width, height, *reinterpret_cast<bool *>(&flag));
+        TexManager::TextureManager::Get()->ReloadTextures(true);
+    }
+    if (flag46 == 1)
+    {
+        surface0C = device->CreateSwapChain((HWND__ *)hwnd, *width, *height, 1, 1, 0);
+    }
+    else
+    {
+        surface0C = device->CreateDefaultSwapChain(0);
+    }
+    return true;
 }
 
 // FUNCTION: 0x00459610
-void Renderer::Renderer::AddFrameBufferEffect(void *effect) {
-  frameEffects.Add(effect, 1);
+void Renderer::Renderer::AddFrameBufferEffect(void *effect)
+{
+    frameEffects.Add(effect, 1);
 }
 
 // FUNCTION: 0x00459630
-void Renderer::Renderer::DrawPhysicsDebug() {
-  Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
-  if (mgr->IsDebugVisualizationEnabled()) {
-    void *context = ::Renderer::GetViewState();
-    Physics::DebugLineBatch::Get()->Draw(field28, context);
-  }
+void Renderer::Renderer::DrawPhysicsDebug()
+{
+    Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
+    if (mgr->IsDebugVisualizationEnabled())
+    {
+        void *context = ::Renderer::GetViewState();
+        Physics::DebugLineBatch::Get()->Draw(field28, context);
+    }
 }
 
 // FUNCTION: 0x004597D0
-void Renderer::Renderer::ApplyCamera(void *camera, void *viewState) {
-  ICameraInternal *cam = static_cast<ICameraInternal *>(camera);
-  cam->ApplyViewport();
-  SpeedTree::SetCameraAndLodFactor(cam);
+void Renderer::Renderer::ApplyCamera(void *camera, void *viewState)
+{
+    ICameraInternal *cam = static_cast<ICameraInternal *>(camera);
+    cam->ApplyViewport();
+    SpeedTree::SetCameraAndLodFactor(cam);
 
-  RenderContext *context = static_cast<RenderContext *>(viewState);
-  Math::Matrix4x4f buffer;
-  // VC8 returns the projection in caller storage and returns the storage
-  // address in EAX.
-  typedef Math::Matrix4x4f *(__thiscall * ProjectionGetter)(ICameraInternal *,
-                                                            Math::Matrix4x4f *);
-  ProjectionGetter *slots = *reinterpret_cast<ProjectionGetter **>(cam);
-  Math::Matrix4x4f *projection = slots[34](cam, &buffer);
-  context->projection[0] = projection->row[0];
-  context->projection[1] = projection->row[1];
-  context->projection[2] = projection->row[2];
-  context->projection[3] = projection->row[3];
-  context->SetViewMatrix(cam->GetViewMatrix(buffer.m));
-  static_cast<ICameraInternal *>(viewState)->ICameraInternal::SetFloat13C(
-      cam->GetFloat138());
+    RenderContext *context = static_cast<RenderContext *>(viewState);
+    Math::Matrix4x4f buffer;
+    // VC8 returns the projection in caller storage and returns the storage
+    // address in EAX.
+    typedef Math::Matrix4x4f *(__thiscall * ProjectionGetter)(ICameraInternal *, Math::Matrix4x4f *);
+    ProjectionGetter *slots = *reinterpret_cast<ProjectionGetter **>(cam);
+    Math::Matrix4x4f *projection = slots[34](cam, &buffer);
+    context->projection[0] = projection->row[0];
+    context->projection[1] = projection->row[1];
+    context->projection[2] = projection->row[2];
+    context->projection[3] = projection->row[3];
+    context->SetViewMatrix(cam->GetViewMatrix(buffer.m));
+    static_cast<ICameraInternal *>(viewState)->ICameraInternal::SetFloat13C(cam->GetFloat138());
 }
 
 // FUNCTION: 0x00459860
-void Renderer::Renderer::CollectResourceFootprint(int arg) {
-  if (synch14.IsValid()) {
-    static_cast<Graphics::Texture *>(synch14.Get())
-        ->CollectResourceFootprint(arg);
-  }
-  if (synch20.IsValid()) {
-    static_cast<Graphics::Texture *>(synch20.Get())
-        ->CollectResourceFootprint(arg);
-  }
+void Renderer::Renderer::CollectResourceFootprint(int arg)
+{
+    if (synch14.IsValid())
+    {
+        static_cast<Graphics::Texture *>(synch14.Get())->CollectResourceFootprint(arg);
+    }
+    if (synch20.IsValid())
+    {
+        static_cast<Graphics::Texture *>(synch20.Get())->CollectResourceFootprint(arg);
+    }
 }
 
 // FUNCTION: 0x004598A0
-void Renderer::Renderer::Clear() {
-  if (unk48 != 0) {
-    Graphics::GraphicsDriver *drv =
-        (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-    drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
-    drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-    drv->Clear(unk48);
-  }
+void Renderer::Renderer::Clear()
+{
+    if (unk48 != 0)
+    {
+        Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
+        drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        drv->Clear(unk48);
+    }
 }
 
 // FUNCTION: 0x004598F0
-void Renderer::Renderer::EndRender(void *camera) {
-  if (camera != 0) {
-    g_currentFrameBufferEffects = savedFrameEffects;
-    if (flag45 != 0) {
-      void *resolved = ResolveCamera(camera);
-      ApplyCamera(resolved, GetViewState());
-      DrawPhysicsDebug();
+void Renderer::Renderer::EndRender(void *camera)
+{
+    if (camera != 0)
+    {
+        g_currentFrameBufferEffects = savedFrameEffects;
+        if (flag45 != 0)
+        {
+            void *resolved = ResolveCamera(camera);
+            ApplyCamera(resolved, GetViewState());
+            DrawPhysicsDebug();
+        }
     }
-  }
-  if (r10 != 0) {
-    r10->MarkUnbound();
-    if (r10 != 0) {
-      r10->vf18();
+    if (r10 != 0)
+    {
+        r10->MarkUnbound();
+        if (r10 != 0)
+        {
+            r10->vf18();
+        }
     }
-  }
-  g_lastAppliedMaterialPass = 0;
+    g_lastAppliedMaterialPass = 0;
 }
 
 // FUNCTION: 0x00459B00
-void Renderer::Renderer::BeginRender(void *camera) {
-  Graphics::GraphicsDriver *drv =
-      static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-  g_rendererSceneEnabled = flag7C;
-  void *cam = ResolveCamera(camera);
-  if (surface0C != 0) {
-    drv->BindSwapSurface(surface0C);
-  } else {
-    drv->SetRenderTargetTexture(r10, 0, true, true);
-  }
-  if (camera != 0) {
-    ApplyCamera(cam, GetViewState());
-    savedFrameEffects = g_currentFrameBufferEffects;
-    FrameBufferEffects *fe = &frameEffects;
-    unsigned count = fe->effects.RawLast() - fe->effects.RawFirst();
-    if (fe->effects.RawFirst() != 0 && count > 0) {
-      g_currentFrameBufferEffects = fe;
+void Renderer::Renderer::BeginRender(void *camera)
+{
+    Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    g_rendererSceneEnabled = flag7C;
+    void *cam = ResolveCamera(camera);
+    if (surface0C != 0)
+    {
+        drv->BindSwapSurface(surface0C);
     }
-  }
+    else
+    {
+        drv->SetRenderTargetTexture(r10, 0, true, true);
+    }
+    if (camera != 0)
+    {
+        ApplyCamera(cam, GetViewState());
+        savedFrameEffects = g_currentFrameBufferEffects;
+        FrameBufferEffects *fe = &frameEffects;
+        unsigned count = fe->effects.RawLast() - fe->effects.RawFirst();
+        if (fe->effects.RawFirst() != 0 && count > 0)
+        {
+            g_currentFrameBufferEffects = fe;
+        }
+    }
 }
 
 // FUNCTION: 0x00459B90
-void Renderer::Renderer::RenderMovieFrame() {
-  if (moviePlayer78 != 0) {
-    moviePlayer78->Update(false);
-    BeginRender(0);
-    moviePlayer78->Draw();
-    EndRender(0);
-  }
+void Renderer::Renderer::RenderMovieFrame()
+{
+    if (moviePlayer78 != 0)
+    {
+        moviePlayer78->Update(false);
+        BeginRender(0);
+        moviePlayer78->Draw();
+        EndRender(0);
+    }
 }
 
 // FUNCTION: 0x00459D90
-void Renderer::Renderer::RemoveFrameBufferEffect(void *effect) {
-  FrameBufferEffect *value = static_cast<FrameBufferEffect *>(effect);
-  frameEffects.effects.RemoveValue(value);
+void Renderer::Renderer::RemoveFrameBufferEffect(void *effect)
+{
+    FrameBufferEffect *value = static_cast<FrameBufferEffect *>(effect);
+    frameEffects.effects.RemoveValue(value);
 }
 
 // FUNCTION: 0x0045A4F0
-void Renderer::Renderer::QueueScreenshot(const ShaderParameter &param) {
-  vec2C.push_back(param);
+void Renderer::Renderer::QueueScreenshot(const ShaderParameter &param)
+{
+    vec2C.push_back(param);
 }
 
 // FUNCTION: 0x0045A7E0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3,
-                             int a4, unsigned char a5, unsigned char a6,
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6,
                              unsigned char a7, unsigned char a8, bool a9)
-    : device(dev), synch14(0), synch20(0), field28(0), vec2C(0), unk3C(0),
-      flag41(1), flag44(1), flag45(a5), flag46(a6),
-      frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
-      moviePlayer78(0), flag7C(1) {
-  unk4 = D3DDriver::D3DGraphicsDriverManager::Get();
-  if (unk4 != 0 && device != 0) {
-    if (flag46 == 1) {
-      surface0C = device->CreateSwapChain(reinterpret_cast<HWND>(a2), a3, a4,
-                                          true, 1, a9);
-    } else {
-      surface0C = device->CreateDefaultSwapChain(a9);
+    : device(dev), synch14(0), synch20(0), field28(0), vec2C(0), unk3C(0), flag41(1), flag44(1), flag45(a5), flag46(a6),
+      frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0), moviePlayer78(0), flag7C(1)
+{
+    unk4 = D3DDriver::D3DGraphicsDriverManager::Get();
+    if (unk4 != 0 && device != 0)
+    {
+        if (flag46 == 1)
+        {
+            surface0C = device->CreateSwapChain(reinterpret_cast<HWND>(a2), a3, a4, true, 1, a9);
+        }
+        else
+        {
+            surface0C = device->CreateDefaultSwapChain(a9);
+        }
+        unk48 = 1;
+        if (a7 != 0)
+        {
+            unk48 = 3;
+            device->SetClearDepth(1.0f);
+        }
+        if (a8 != 0)
+        {
+            unk48 |= 4;
+            device->SetClearStencil(0x7f);
+        }
+        synch14 = static_cast<void *>(0);
+        r10 = 0;
+        synch20 = static_cast<void *>(0);
+        unk1C = 0;
+        flag40 = true;
+        if (device != 0 && a5 == 1)
+        {
+            Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
+            delete field28;
+            field28 = static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
+            if (field28 != 0)
+            {
+                field28->SelectSemantic(&s_physicsSemanticName);
+            }
+            moviePlayer78 = new MoviePlayerInternal(device);
+        }
     }
-    unk48 = 1;
-    if (a7 != 0) {
-      unk48 = 3;
-      device->SetClearDepth(1.0f);
-    }
-    if (a8 != 0) {
-      unk48 |= 4;
-      device->SetClearStencil(0x7f);
-    }
-    synch14 = static_cast<void *>(0);
-    r10 = 0;
-    synch20 = static_cast<void *>(0);
-    unk1C = 0;
-    flag40 = true;
-    if (device != 0 && a5 == 1) {
-      Graphics::MaterialObjectManager *manager =
-          Graphics::MaterialObjectManager::Get();
-      delete field28;
-      field28 = static_cast<Graphics::MaterialObjectInstance *>(
-          manager->CreateInstance(&s_physicsMaterialName));
-      if (field28 != 0) {
-        field28->SelectSemantic(&s_physicsSemanticName);
-      }
-      moviePlayer78 = new MoviePlayerInternal(device);
-    }
-  }
 }
 
 // FUNCTION: 0x0045A9C0
-bool Renderer::Renderer::IsValid() { return flag40; }
+bool Renderer::Renderer::IsValid()
+{
+    return flag40;
+}
 
 // FUNCTION: 0x0045A9D0
-bool Renderer::Renderer::IsFullScreen() {
-  const DisplaySettings *s =
-      &static_cast<const DisplaySettings &>(device->GetDisplaySettings());
-  return s->windowed == false;
+bool Renderer::Renderer::IsFullScreen()
+{
+    const DisplaySettings *s = &static_cast<const DisplaySettings &>(device->GetDisplaySettings());
+    return s->windowed == false;
 }
 
 // FUNCTION: 0x0045A9F0
-Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev,
-                             Multithreading::SynchSafePointer<void> target)
-    : unk4(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0),
-      synch20(0), field28(0), vec2C(0), unk3C(0), flag40(false), flag41(1),
-      flag42(0), flag43(0), flag44(1), flag45(0), flag46(0), unk48(3), unk4C(0),
-      frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0),
-      flag7C(1) {
-  r10 = device->CreateTextureRenderTarget(
-      static_cast<Graphics::Texture *>(synch14.Get())->GetNativeTexture(), 2,
-      0x1c);
-  device->SetClearDepth(1.0f);
-  flag40 = true;
+Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<void> target)
+    : unk4(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0), field28(0), vec2C(0), unk3C(0),
+      flag40(false), flag41(1), flag42(0), flag43(0), flag44(1), flag45(0), flag46(0), unk48(3), unk4C(0),
+      frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), flag7C(1)
+{
+    r10 =
+        device->CreateTextureRenderTarget(static_cast<Graphics::Texture *>(synch14.Get())->GetNativeTexture(), 2, 0x1c);
+    device->SetClearDepth(1.0f);
+    flag40 = true;
 }
 
 // FUNCTION: 0x0045AB20
 Renderer::Renderer::Renderer(void *dev)
-    : unk4(0), device(static_cast<Graphics::GraphicsDriver *>(dev)), synch14(0),
-      unk1C(0), synch20(0), field28(0), vec2C(0), unk3C(0), flag40(true),
-      flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
-      frameEffects((InitializeClearColor(clearColor), 3)) {
-  moviePlayer78 = 0;
-  flag7C = 1;
-  unk48 = 6;
-  r10 = device->CreateBackBufferRenderTarget(0, 0);
-  surface0C = device->CreateDefaultSwapChain(false);
-  unk3C = new GraphicsStructures::Font(device, r10->vf08(), r10->vf04());
-  static_cast<Console::Console *>(Console::Console::Get())->SetFont(unk3C);
+    : unk4(0), device(static_cast<Graphics::GraphicsDriver *>(dev)), synch14(0), unk1C(0), synch20(0), field28(0),
+      vec2C(0), unk3C(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
+      frameEffects((InitializeClearColor(clearColor), 3))
+{
+    moviePlayer78 = 0;
+    flag7C = 1;
+    unk48 = 6;
+    r10 = device->CreateBackBufferRenderTarget(0, 0);
+    surface0C = device->CreateDefaultSwapChain(false);
+    unk3C = new GraphicsStructures::Font(device, r10->vf08(), r10->vf04());
+    static_cast<Console::Console *>(Console::Console::Get())->SetFont(unk3C);
 }
 
 // FUNCTION: 0x0045AC70
-Renderer::Renderer::~Renderer() {
-  if (moviePlayer78 != 0) {
-    delete moviePlayer78;
-    moviePlayer78 = 0;
-  }
-  delete field28;
-  field28 = 0;
-  if (surface0C != 0) {
-    Graphics::GetSubmitDriver()->DestroySwapChain(surface0C);
-  }
-  Graphics::GetSubmitDriver()->DestroyRenderTarget(r10);
-  Graphics::GetSubmitDriver()->DestroyRenderTarget(unk1C);
-  r10 = 0;
-  synch14 = static_cast<void *>(0);
-  unk1C = 0;
-  synch20 = static_cast<void *>(0);
-  delete unk3C;
-  device = 0;
+Renderer::Renderer::~Renderer()
+{
+    if (moviePlayer78 != 0)
+    {
+        delete moviePlayer78;
+        moviePlayer78 = 0;
+    }
+    delete field28;
+    field28 = 0;
+    if (surface0C != 0)
+    {
+        Graphics::GetSubmitDriver()->DestroySwapChain(surface0C);
+    }
+    Graphics::GetSubmitDriver()->DestroyRenderTarget(r10);
+    Graphics::GetSubmitDriver()->DestroyRenderTarget(unk1C);
+    r10 = 0;
+    synch14 = static_cast<void *>(0);
+    unk1C = 0;
+    synch20 = static_cast<void *>(0);
+    delete unk3C;
+    device = 0;
 }
 
 // FUNCTION: 0x0045AD90
-void *Renderer::Renderer::GetTargetTexture(void *out) {
-  volatile int dummy = 0;
-  Multithreading::SynchSafePointer<void> *p =
-      (Multithreading::SynchSafePointer<void> *)out;
-  p->CopyFrom(synch14);
-  return out;
+void *Renderer::Renderer::GetTargetTexture(void *out)
+{
+    volatile int dummy = 0;
+    Multithreading::SynchSafePointer<void> *p = (Multithreading::SynchSafePointer<void> *)out;
+    p->CopyFrom(synch14);
+    return out;
 }
 
-namespace Renderer {
+namespace Renderer
+{
 // FUNCTION: 0x0045ADB0
-Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, void *window,
-                                 void *name, int width, int height, int unused1,
-                                 int unused2, int depth, int stencil,
-                                 int offscreen, bool flags) {
-  Renderer *renderer =
-      new Renderer(driver, reinterpret_cast<int>(window), width, height, 1,
-                   offscreen, depth, stencil, flags);
-  if (!renderer->IsValid()) {
-    delete renderer;
-    return 0;
-  }
-  return renderer;
+Renderer *__cdecl CreateRenderer(Graphics::GraphicsDriver *driver, void *window, void *name, int width, int height,
+                                 int unused1, int unused2, int depth, int stencil, int offscreen, bool flags)
+{
+    Renderer *renderer =
+        new Renderer(driver, reinterpret_cast<int>(window), width, height, 1, offscreen, depth, stencil, flags);
+    if (!renderer->IsValid())
+    {
+        delete renderer;
+        return 0;
+    }
+    return renderer;
 }
 } // namespace Renderer
 
 // FUNCTION: 0x0045AE70
 ::Renderer::Renderer *__cdecl Renderer::Renderer::CreateForTexture(
-    Graphics::GraphicsDriver *device,
-    const Multithreading::SynchSafePointer<void> &smartPtr) {
-  ::Renderer::Renderer *r = new ::Renderer::Renderer(device, smartPtr);
-  if (!r->IsValid()) {
-    delete r;
-    return 0;
-  }
-  return r;
+    Graphics::GraphicsDriver *device, const Multithreading::SynchSafePointer<void> &smartPtr)
+{
+    ::Renderer::Renderer *r = new ::Renderer::Renderer(device, smartPtr);
+    if (!r->IsValid())
+    {
+        delete r;
+        return 0;
+    }
+    return r;
 }
 
-namespace Renderer {
+namespace Renderer
+{
 // FUNCTION: 0x0045AF20
-Renderer *__cdecl CreateOverlayRenderer(Renderer *mainRenderer) {
-  Renderer *renderer = new Renderer(mainRenderer->device);
-  if (!renderer->IsValid()) {
-    delete renderer;
-    return 0;
-  }
-  return renderer;
+Renderer *__cdecl CreateOverlayRenderer(Renderer *mainRenderer)
+{
+    Renderer *renderer = new Renderer(mainRenderer->device);
+    if (!renderer->IsValid())
+    {
+        delete renderer;
+        return 0;
+    }
+    return renderer;
 }
 
 // FUNCTION: 0x0045AFE0
-unsigned int GetMinOfLimits(void) {
-  unsigned int a = g_multisampleLimit;
-  unsigned int b = g_multisampleRequest;
-  if (a < b)
-    return a;
-  return b;
+unsigned int GetMinOfLimits(void)
+{
+    unsigned int a = g_multisampleLimit;
+    unsigned int b = g_multisampleRequest;
+    if (a < b)
+        return a;
+    return b;
 }
 } // namespace Renderer
 
@@ -583,107 +648,119 @@ extern bool g_umbraInitialized;
 extern bool g_umbraDrawDisabled;
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
 extern Renderer::EclipseUmbraServices *g_umbraServices;
-namespace Renderer {
+namespace Renderer
+{
 extern SubmissionQueueNULL *g_umbraSubmissionQueue;
 void ShutdownUmbra();
 } // namespace Renderer
 
 // FUNCTION: 0x0045B010
-void Renderer::ShutdownUmbra() {
-  if (g_umbraInitialized != false) {
-    g_umbraInitialized = false;
-    Umbra::Library::exit();
-    Graphics::GraphicsDriver *dev =
-        D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+void Renderer::ShutdownUmbra()
+{
+    if (g_umbraInitialized != false)
+    {
+        g_umbraInitialized = false;
+        Umbra::Library::exit();
+        Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
 
-    dev->DestroyUmbraRenderer(g_pUmbraRenderer);
-    g_pUmbraRenderer = 0;
-    if (g_umbraServices != 0) {
-      delete g_umbraServices;
+        dev->DestroyUmbraRenderer(g_pUmbraRenderer);
+        g_pUmbraRenderer = 0;
+        if (g_umbraServices != 0)
+        {
+            delete g_umbraServices;
+        }
+        g_umbraServices = 0;
+        if (g_umbraSubmissionQueue != 0)
+        {
+            delete g_umbraSubmissionQueue;
+        }
+        g_umbraSubmissionQueue = 0;
     }
-    g_umbraServices = 0;
-    if (g_umbraSubmissionQueue != 0) {
-      delete g_umbraSubmissionQueue;
-    }
-    g_umbraSubmissionQueue = 0;
-  }
 }
 
-namespace Renderer {
+namespace Renderer
+{
 // FUNCTION: 0x0045B1E0
-void __cdecl ResolveUmbraDepthPassIds(bool flag) {
-  g_umbraDrawDisabled = flag;
-  ECBase::ECString depthWrite(L"DepthWrite");
-  ECBase::ECString opaque(L"OpaqueDepthWrite");
-  ECBase::ECString lowLod(L"DepthWriteLowLOD");
-  int a = Graphics::MaterialSemantic::NameToId(depthWrite);
-  int b = Graphics::MaterialSemantic::NameToId(opaque);
-  int c = Graphics::MaterialSemantic::NameToId(lowLod);
-  g_umbraSubmissionQueue->f8 = a;
-  g_umbraSubmissionQueue->fC = b;
-  g_umbraSubmissionQueue->f10 = c;
+void __cdecl ResolveUmbraDepthPassIds(bool flag)
+{
+    g_umbraDrawDisabled = flag;
+    ECBase::ECString depthWrite(L"DepthWrite");
+    ECBase::ECString opaque(L"OpaqueDepthWrite");
+    ECBase::ECString lowLod(L"DepthWriteLowLOD");
+    int a = Graphics::MaterialSemantic::NameToId(depthWrite);
+    int b = Graphics::MaterialSemantic::NameToId(opaque);
+    int c = Graphics::MaterialSemantic::NameToId(lowLod);
+    g_umbraSubmissionQueue->f8 = a;
+    g_umbraSubmissionQueue->fC = b;
+    g_umbraSubmissionQueue->f10 = c;
 }
 } // namespace Renderer
 
 // FUNCTION: 0x0045BEE0
-void Renderer::Renderer::DrawVisibleOnDirectDriver() {
-  if (g_finalScenePass) {
-    Graphics::SelectRenderThreadDriver(true);
-  }
-  DrawVisible();
+void Renderer::Renderer::DrawVisibleOnDirectDriver()
+{
+    if (g_finalScenePass)
+    {
+        Graphics::SelectRenderThreadDriver(true);
+    }
+    DrawVisible();
 }
 
 // FUNCTION: 0x00461990
-void *__cdecl Renderer::CreateFrameBufferResource(const wchar_t *name,
-                                                  int kind) {
-  void *pvVar2 = 0;
-  if (name != 0) {
-    ECBase::ECString s(name);
-    switch (kind) {
-    case 0: {
-      FBRenderTargetResource *r = new FBRenderTargetResource(s);
-      pvVar2 = r;
-      break;
+void *__cdecl Renderer::CreateFrameBufferResource(const wchar_t *name, int kind)
+{
+    void *pvVar2 = 0;
+    if (name != 0)
+    {
+        ECBase::ECString s(name);
+        switch (kind)
+        {
+        case 0: {
+            FBRenderTargetResource *r = new FBRenderTargetResource(s);
+            pvVar2 = r;
+            break;
+        }
+        case 2: {
+            FBTextureResource *r = new FBTextureResource(s);
+            pvVar2 = r;
+            break;
+        }
+        case 3: {
+            FBFloat32Resource *r = new FBFloat32Resource(s);
+            pvVar2 = r;
+            break;
+        }
+        case 4: {
+            FBVector4fResource *r = new FBVector4fResource(s);
+            pvVar2 = r;
+            break;
+        }
+        case 5: {
+            FBEclipseResource *r = new FBEclipseResource(s);
+            pvVar2 = r;
+            break;
+        }
+        case 1: {
+            FBBackbufferResource *r = new FBBackbufferResource(s, 1);
+            pvVar2 = r;
+            break;
+        }
+        }
     }
-    case 2: {
-      FBTextureResource *r = new FBTextureResource(s);
-      pvVar2 = r;
-      break;
-    }
-    case 3: {
-      FBFloat32Resource *r = new FBFloat32Resource(s);
-      pvVar2 = r;
-      break;
-    }
-    case 4: {
-      FBVector4fResource *r = new FBVector4fResource(s);
-      pvVar2 = r;
-      break;
-    }
-    case 5: {
-      FBEclipseResource *r = new FBEclipseResource(s);
-      pvVar2 = r;
-      break;
-    }
-    case 1: {
-      FBBackbufferResource *r = new FBBackbufferResource(s, 1);
-      pvVar2 = r;
-      break;
-    }
-    }
-  }
-  return pvVar2;
+    return pvVar2;
 }
 
-namespace Renderer {
+namespace Renderer
+{
 typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
 // FUNCTION: 0x004622F0 Renderer::VectorAtOrEmpty::AtOrEmpty
-template <>
-LightReference *VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned int index) {
-  if (index < size()) {
-    return &(*this)[index];
-  }
-  return &s_default;
+template <> LightReference *VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned int index)
+{
+    if (index < size())
+    {
+        return &(*this)[index];
+    }
+    return &s_default;
 }
 } // namespace Renderer

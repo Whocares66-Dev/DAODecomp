@@ -7,12 +7,14 @@
 // Object::create takes a `Model*`; the exe does not show whether SphereModel
 // derives from Model, so no base is declared. Opaque: no member, size or
 // vftable is visible.
-namespace Umbra {
+namespace Umbra
+{
 class Vector3;
 
-class SphereModel {
-public:
-  static SphereModel *create(const Vector3 &center,
-                             float radius); // 0x00A1C73E (imported)
+class SphereModel
+{
+  public:
+    static SphereModel *create(const Vector3 &center,
+                               float radius); // 0x00A1C73E (imported)
 };
 } // namespace Umbra

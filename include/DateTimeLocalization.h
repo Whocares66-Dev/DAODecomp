@@ -5,7 +5,8 @@
 // (src/*/0x0061FBA0..0x006208D0).
 #include "ECBase/ECString.h"
 
-namespace DateTimeLocalization {
+namespace DateTimeLocalization
+{
 bool ReadColumnForTag(const ECBase::ECString &tag, unsigned int columnHash,
                       void *outString);                           // 0x0061FBA0
 bool ReadColumn(unsigned int columnHash, void *outString);        // 0x0061FCC0

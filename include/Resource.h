@@ -8,7 +8,8 @@
 // 0x004BE890..0x004BF060 are one source file (src/Resources/Resource.cpp).
 #include "ECBase/ECString.h"
 
-namespace ECResMan {
+namespace ECResMan
+{
 class ResourceSource;
 class ReadRequest;
 } // namespace ECResMan
@@ -21,64 +22,63 @@ class Resource;
 // bytes, their size, the resource and two out pointers, and slot 3; ~Resource
 // 0x004BEAC0 and FreeWhenUnused 0x004BEDE0 call slot 2 with (bytes, length,
 // resource), then slot 3. Slot 3 true: the processor kept the bytes in place.
-class ResourceProcessor {
-public:
-  virtual void vf0();
-  virtual char Process(void *bytes, unsigned int size, Resource *resource,
-                       void **out1, void **out2);
-  virtual void Release(void *bytes, unsigned int length, Resource *resource);
-  virtual bool InPlace();
+class ResourceProcessor
+{
+  public:
+    virtual void vf0();
+    virtual char Process(void *bytes, unsigned int size, Resource *resource, void **out1, void **out2);
+    virtual void Release(void *bytes, unsigned int length, Resource *resource);
+    virtual bool InPlace();
 };
 
-class Resource {
-public:
-  Resource();                      // 0x004BE890
-  Resource(const Resource &other); // 0x004CC430
-  ~Resource();                     // 0x004BEAC0
-  void AddReference();             // 0x004BE8D0
-  void *GetReadRequest();          // 0x004BE8E0
-  void ReadOnFirstUse();           // 0x004BE950
-  void FreeReadRequest();          // 0x004BEA90
-  int UpdateLoadState(); // 0x004BEBC0: 0 none, 1 loading, 2 loaded, 3 failed
-  // inline, no out-of-line copy (name INFERRED): an unreferenced or
-  // still-loading resource may be closed. Its own inline call shapes
-  // ResourceSource::Close 0x004E6740 (the same condition written in the caller
-  // does not)
-  bool CanClose() {
-    if (referenceCount > 0 && UpdateLoadState() != 1)
-      return false;
-    return true;
-  }
-  void StartLoad(int a, int b, bool wait); // 0x004BECD0
-  bool FreeWhenUnused();                   // 0x004BEDE0
-  bool ReplaceBuffer(unsigned int length, unsigned int fileSize,
-                     void *bytes);                  // 0x004BEF40
-  void DropReference();                             // 0x004BF010
-  void AttachMemory(void *data, unsigned int size); // 0x004BF030
-  void *GetBuffer();                                // 0x004BF060
-  void SetName(ECBase::ECString *name);             // 0x004CEB90
-  static bool __stdcall ReplaceBufferIfValid(Resource *resource, unsigned int a,
-                                             unsigned int b,
-                                             unsigned int c); // 0x004E6550
-  static void *FindProcessor(void *extension); // 0x004E6F30 (cdecl)
-  static void RegisterProcessor(const void *extension,
-                                void *processor); // 0x004E6FC0 (cdecl)
+class Resource
+{
+  public:
+    Resource();                      // 0x004BE890
+    Resource(const Resource &other); // 0x004CC430
+    ~Resource();                     // 0x004BEAC0
+    void AddReference();             // 0x004BE8D0
+    void *GetReadRequest();          // 0x004BE8E0
+    void ReadOnFirstUse();           // 0x004BE950
+    void FreeReadRequest();          // 0x004BEA90
+    int UpdateLoadState();           // 0x004BEBC0: 0 none, 1 loading, 2 loaded, 3 failed
+    // inline, no out-of-line copy (name INFERRED): an unreferenced or
+    // still-loading resource may be closed. Its own inline call shapes
+    // ResourceSource::Close 0x004E6740 (the same condition written in the caller
+    // does not)
+    bool CanClose()
+    {
+        if (referenceCount > 0 && UpdateLoadState() != 1)
+            return false;
+        return true;
+    }
+    void StartLoad(int a, int b, bool wait); // 0x004BECD0
+    bool FreeWhenUnused();                   // 0x004BEDE0
+    bool ReplaceBuffer(unsigned int length, unsigned int fileSize,
+                       void *bytes);                  // 0x004BEF40
+    void DropReference();                             // 0x004BF010
+    void AttachMemory(void *data, unsigned int size); // 0x004BF030
+    void *GetBuffer();                                // 0x004BF060
+    void SetName(ECBase::ECString *name);             // 0x004CEB90
+    static bool __stdcall ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
+                                               unsigned int c); // 0x004E6550
+    static void *FindProcessor(void *extension);                // 0x004E6F30 (cdecl)
+    static void RegisterProcessor(const void *extension,
+                                  void *processor); // 0x004E6FC0 (cdecl)
 
-  ECBase::ECString name;            // +0x00
-  ECResMan::ResourceSource *source; // +0x1C
-  void *bytes;                      // +0x20
-  ECResMan::ReadRequest *request;   // +0x24
-  unsigned int
-      offset; // +0x28: where the bytes begin in the source's file, -1 for none
-  unsigned int fileSize; // +0x2C
-  unsigned int length;   // +0x30
-  int state;             // +0x34
-  unsigned short
-      referenceCount;  // +0x38: AddReference 0x004BE8D0 `add word [ecx+0x38],1`
-  unsigned char unk3A; // +0x3A
-  bool unk3B;          // +0x3B
-  bool borrowed;       // +0x3C: the buffer is not the resource's to free
-  bool read;           // +0x3D: ReadOnFirstUse has run
+    ECBase::ECString name;            // +0x00
+    ECResMan::ResourceSource *source; // +0x1C
+    void *bytes;                      // +0x20
+    ECResMan::ReadRequest *request;   // +0x24
+    unsigned int offset;              // +0x28: where the bytes begin in the source's file, -1 for none
+    unsigned int fileSize;            // +0x2C
+    unsigned int length;              // +0x30
+    int state;                        // +0x34
+    unsigned short referenceCount;    // +0x38: AddReference 0x004BE8D0 `add word [ecx+0x38],1`
+    unsigned char unk3A;              // +0x3A
+    bool unk3B;                       // +0x3B
+    bool borrowed;                    // +0x3C: the buffer is not the resource's to free
+    bool read;                        // +0x3D: ReadOnFirstUse has run
 };
 
 typedef char Resource_size_must_be_0x40[sizeof(Resource) == 0x40 ? 1 : -1];

@@ -14,303 +14,259 @@
 #include "Physics/PointOnLineJointPrototype.h"
 #include "Physics/PrismaticJointPrototype.h"
 
-namespace PHYBuilderStorage {
+namespace PHYBuilderStorage
+{
 template <class T> class vector;
 // The constructor, resize and push_back declarations are independently proven.
-template <> class vector<unsigned int> {
-public:
-  vector(unsigned int);
-  void _Tidy() throw();
-  ~vector() { _Tidy(); }
-  void resize(unsigned int);
-  void push_back(unsigned int);
-  __forceinline unsigned size() const {
-    return first == 0 ? 0 : unsigned(last - first);
-  }
-  int proxy;
-  unsigned int *first;
-  unsigned int *last;
-  unsigned int *end;
+template <> class vector<unsigned int>
+{
+  public:
+    vector(unsigned int);
+    void _Tidy() throw();
+    ~vector()
+    {
+        _Tidy();
+    }
+    void resize(unsigned int);
+    void push_back(unsigned int);
+    __forceinline unsigned size() const
+    {
+        return first == 0 ? 0 : unsigned(last - first);
+    }
+    int proxy;
+    unsigned int *first;
+    unsigned int *last;
+    unsigned int *end;
 };
 } // namespace PHYBuilderStorage
-namespace GraphicsStructures {
-class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint {
-public:
-  ObjectNodeMeshBlueprint();
-  virtual ObjectNode *Instantiate(char **, void *, Object *, Object *,
-                                  ObjectBlueprint *, int *);
-  virtual unsigned GetNodeSize();
-  char pad130[0x1D0 - 0x130];
+namespace GraphicsStructures
+{
+class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
+{
+  public:
+    ObjectNodeMeshBlueprint();
+    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, int *);
+    virtual unsigned GetNodeSize();
+    char pad130[0x1D0 - 0x130];
 };
 } // namespace GraphicsStructures
-namespace Physics {
+namespace Physics
+{
 class ShapePrototype;
-class CylindricalJointPrototype {
-public:
-  CylindricalJointPrototype();
-  int pad[0xa0 / 4];
+class CylindricalJointPrototype
+{
+  public:
+    CylindricalJointPrototype();
+    int pad[0xa0 / 4];
 };
-class D6JointPrototype {
-public:
-  D6JointPrototype();
-  int pad[0x1d0 / 4];
+class D6JointPrototype
+{
+  public:
+    D6JointPrototype();
+    int pad[0x1d0 / 4];
 };
-class DistanceJointPrototype {
-public:
-  DistanceJointPrototype();
-  int pad[0xc0 / 4];
+class DistanceJointPrototype
+{
+  public:
+    DistanceJointPrototype();
+    int pad[0xc0 / 4];
 };
-class PulleyJointPrototype {
-public:
-  PulleyJointPrototype();
-  int pad[0xe0 / 4];
+class PulleyJointPrototype
+{
+  public:
+    PulleyJointPrototype();
+    int pad[0xe0 / 4];
 };
-class RevoluteJointPrototype {
-public:
-  RevoluteJointPrototype();
-  int pad[0xe0 / 4];
+class RevoluteJointPrototype
+{
+  public:
+    RevoluteJointPrototype();
+    int pad[0xe0 / 4];
 };
-class SphericalJointPrototype {
-public:
-  SphericalJointPrototype();
-  int pad[0x110 / 4];
+class SphericalJointPrototype
+{
+  public:
+    SphericalJointPrototype();
+    int pad[0x110 / 4];
 };
 } // namespace Physics
-struct PHYBlueprintJointData {
-  int pad[0x50 / 4];
-  __m128 localAnchorA, localAnchorB;
+struct PHYBlueprintJointData
+{
+    int pad[0x50 / 4];
+    __m128 localAnchorA, localAnchorB;
 };
-struct PHYToBlueprintBuilderData {
-  int pad[0x170 / 4];
-  __m128 d6Position;
+struct PHYToBlueprintBuilderData
+{
+    int pad[0x170 / 4];
+    __m128 d6Position;
 };
-struct PHYD6Drive {
-  int pad[0x1a0 / 4];
-  __m128 angularVelocity;
+struct PHYD6Drive
+{
+    int pad[0x1a0 / 4];
+    __m128 angularVelocity;
 };
-namespace GraphicsStructures {
-struct PHYToBlueprintData {
-  int unk0;
-  int pad4[0x70 / 4 - 1];
-  float maxForce, maxTorque;
-  unsigned char unk78;
-  char pad79[3];
-  ECBase::ECString target;
-  int pad98[2];
-  union {
-    int unkA0;
-    float distanceMax;
-  };
-  union {
-    int unkA4;
-    float distanceMin;
-  };
-  int unkA8, unkAC;
-  union {
-    int unkB0;
-    float sphericalProjection;
-  };
-  unsigned d6TwistFlags;
-  float revoluteVelocityTarget, revoluteMaxForce;
-  union {
-    bool revoluteFreeSpin;
-    float pulleyDistance;
-  };
-  float pulleyStiffness, pulleyRatio;
-  unsigned pulleyFlags;
-  union {
-    float velocityTarget;
-    float projectionA;
-  };
-  union {
-    float maxForceMotor;
-    float projectionB;
-  };
-  union {
-    bool freeSpin;
-    unsigned revoluteFlags;
-  };
-  int projectionModeRevolute;
-  int padE0[8];
-  int unk100;
-  int pad104[(0x170 - 0x104) / 4];
-  __m128 d6Position;
-  float d6Orientation[4];
-  __m128 d6LinearVelocity, angularVelocity;
-  unsigned projectionMode;
-  float distance, angle, gearRatio;
-  int unk1C0;
-  int sphericalFlags;
+namespace GraphicsStructures
+{
+struct PHYToBlueprintData
+{
+    int unk0;
+    int pad4[0x70 / 4 - 1];
+    float maxForce, maxTorque;
+    unsigned char unk78;
+    char pad79[3];
+    ECBase::ECString target;
+    int pad98[2];
+    union {
+        int unkA0;
+        float distanceMax;
+    };
+    union {
+        int unkA4;
+        float distanceMin;
+    };
+    int unkA8, unkAC;
+    union {
+        int unkB0;
+        float sphericalProjection;
+    };
+    unsigned d6TwistFlags;
+    float revoluteVelocityTarget, revoluteMaxForce;
+    union {
+        bool revoluteFreeSpin;
+        float pulleyDistance;
+    };
+    float pulleyStiffness, pulleyRatio;
+    unsigned pulleyFlags;
+    union {
+        float velocityTarget;
+        float projectionA;
+    };
+    union {
+        float maxForceMotor;
+        float projectionB;
+    };
+    union {
+        bool freeSpin;
+        unsigned revoluteFlags;
+    };
+    int projectionModeRevolute;
+    int padE0[8];
+    int unk100;
+    int pad104[(0x170 - 0x104) / 4];
+    __m128 d6Position;
+    float d6Orientation[4];
+    __m128 d6LinearVelocity, angularVelocity;
+    unsigned projectionMode;
+    float distance, angle, gearRatio;
+    int unk1C0;
+    int sphericalFlags;
 };
-class PHYToBlueprintBuilder : public PHYBuilder {
-public:
-  virtual ~PHYToBlueprintBuilder(); // slot 0, 0x005B01D0
-  virtual void
-  GetXml(ECBase::ECString *outWString); // override slot 1, matched, 0x005AED20
-  virtual Multithreading::SynchSafePointer<ObjectBlueprint>
-  GetBlueprint(); // override slot 2, matched, 0x0057F3F0
-  virtual void
-  BeginRoot(void *wideName); // override slot 3, matched, 0x005B04A0
-  virtual void
-  SetObjectVolume(float value); // override slot 4, matched, 0x005AF520
-  virtual void BeginNode(
-      const ECBase::ECString &name);   // override slot 5, matched, 0x005B01F0
-  virtual void EndNode();              // override slot 6, matched, 0x005B0370
-  virtual void BeginCollisionObject(); // override slot 7, matched, 0x005AED30
-  virtual void SetCollisionObjectDensity(
-      float density); // override slot 8, matched, 0x005AF540
-  virtual void SetCollisionObjectVolume(
-      float volume); // override slot 9, matched, 0x005AF550
-  virtual void
-  SetCollisionObjectType(int type); // override slot 10, matched, 0x005AF560
-  virtual void SetCollisionObjectCollisionGroup(
-      unsigned int group);           // override slot 11, matched, 0x005AF570
-  virtual void EndCollisionObject(); // override slot 12, matched, 0x005B00D0
-  virtual void BeginShape();         // override slot 13, matched, 0x005AEDB0
-  virtual void
-  SetShapeName(void *wideName);        // override slot 14, matched, 0x005AF580
-  virtual void SetShapeType(int type); // override slot 15, matched, 0x005AF600
-  virtual void SetShapeAllowEmitterSpawn(
-      bool allow); // override slot 16, matched, 0x005AF730
-  virtual void SetShapeFadeable(
-      bool
-          fadeable); /* override slot 17, not yet matched, named after
-                        GraphicsStructures::PHYToXMLBuilder::SetShapeFadeable */
-  virtual void
-  SetShapeRadius(float radius); // override slot 18, matched, 0x005AF750
-  virtual void
-  SetShapeHeight(float height); // override slot 19, matched, 0x005AF7E0
-  virtual void
-  SetShapeBoxDimensions(float x, float y,
-                        float z); // override slot 20, matched, 0x005AF860
-  virtual void SetShapePose(void *a,
-                            void *b); // override slot 21, matched, 0x005AEDC0
-  virtual void SetShapeCollisionMask(
-      unsigned int maskBits0); // override slot 22, matched, 0x005AF8A0
-  virtual void SetShapePhysicsMaterialName(
-      void *wideName); // override slot 23, matched, 0x005AF8C0
-  virtual void
-  SetShapeVolume(float volume); // override slot 24, matched, 0x005AF940
-  virtual void SetShapeCollisionGroup(
-      unsigned int group); // override slot 25, matched, 0x005AF960
-  virtual void SetShapeMeshHeightFieldAxis(
-      int axis); // override slot 26, matched, 0x005AF980
-  virtual void SetShapeMeshHeightFieldExtent(
-      float extent); // override slot 27, matched, 0x005AF9B0
-  virtual void SetShapeCookedData(
-      void *cookedStream);             // override slot 28, matched, 0x005AEDD0
-  virtual void AddShape();             // override slot 29, matched, 0x005AEE20
-  virtual void CancelShape();          // override slot 30, matched, 0x005AEE40
-  virtual void BeginJoint();           // override slot 31, matched, 0x005AEE70
-  virtual void SetJointType(int type); // override slot 32, matched, 0x005AF9D0
-  virtual void
-  SetJointTarget(void *wideTarget); // override slot 33, matched, 0x005AFC30
-  virtual void
-  SetJointLocalAnchors(void *a,
-                       void *b); // override slot 34, matched, 0x005AFC50
-  virtual void
-  SetJointLocalAxes(void *a, void *b); // override slot 35, matched, 0x005AFC80
-  virtual void
-  SetJointLocalNormals(void *a,
-                       void *b); // override slot 36, matched, 0x005AFCB0
-  virtual void
-  SetJointMaxForce(float maxForce); // override slot 37, matched, 0x005AFCE0
-  virtual void
-  SetJointMaxTorque(float torque); // override slot 38, matched, 0x005AFD00
-  virtual void SetJointCollisionEnabled(
-      bool enabled);          // override slot 39, matched, 0x005AFD20
-  virtual void AddJoint();    // override slot 40, matched, 0x005AEE80
-  virtual void CancelJoint(); // override slot 41, matched, 0x005AEEA0
-  virtual void
-  SetD6LinearMotion(int a, int b,
-                    int c); // override slot 42, matched, 0x005AEED0
-  virtual void SetD6SwingMotion(int a,
-                                int b); // override slot 43, matched, 0x005AEF00
-  virtual void SetD6TwistMotionOrDistanceFlags(
-      unsigned int motion); // override slot 44, matched, 0x005AEF30
-  virtual void
-  SetD6LinearLimit(float *desc); // override slot 45, matched, 0x005AFE90
-  virtual void
-  SetD6SwingLimits(float *a, float *b); // override slot 46, matched, 0x005AFEB0
-  virtual void
-  SetD6TwistLimits(float *a, float *b); // override slot 47, matched, 0x005AFEF0
-  virtual void SetD6DriveOrientation(
-      const float *orientation); // override slot 48, matched, 0x005AFD40
-  virtual void SetD6DrivePosition(
-      const __m128 *position); // override slot 49, matched, 0x005AFD80
-  virtual void
-  SetD6Drive(unsigned int index, unsigned int driveType, float spring,
-             float damping,
-             float forceLimit); // override slot 50, matched, 0x005AEF50
-  virtual void SetD6DriveLinearVelocity(
-      const __m128 &v); // override slot 51, matched, 0x005AFDA0
-  virtual void SetD6DriveAngularVelocity(
-      const __m128 *v); // override slot 52, matched, 0x005AFDC0
-  virtual void
-  SetD6Projection(unsigned int projectionMode, float distance,
-                  float angle); // override slot 53, matched, 0x005AEFD0
-  virtual void
-  SetD6GearRatio(float gearRatio);    // override slot 54, matched, 0x005AF000
-  virtual void SetD6Flags(int value); // override slot 55, matched, 0x005AF020
-  virtual void
-  SetDistanceLimits(float a, float b); // override slot 56, matched, 0x005AF040
-  virtual void SetDistanceFlags(unsigned int flags);
-  virtual void
-  SetDistanceSpring(void *desc); // override slot 58, matched, 0x005AFF30
-  virtual void
-  SetPulleyPoints(const __m128 *a,
-                  const __m128 *b); // override slot 59, matched, 0x005AFDE0
-  virtual void
-  SetPulleyDistance(float distance); // override slot 60, matched, 0x005AF070
-  virtual void
-  SetPulleyStiffness(float v); // override slot 61, matched, 0x005AF090
-  virtual void
-  SetPulleyRatio(float ratio); // override slot 62, matched, 0x005AF0B0
-  virtual void
-  SetPulleyMotor(float velocityTarget, float maxForce,
-                 bool freeSpin); // override slot 63, matched, 0x005AF0D0
-  virtual void
-  SetPulleyFlags(unsigned int flags); // override slot 64, matched, 0x005AF100
-  virtual void
-  SetRevoluteLimits(float *a,
-                    float *b); // override slot 65, matched, 0x005AFF50
-  virtual void
-  SetRevoluteProjection(int mode, float a,
-                        float b); // override slot 66, matched, 0x005AF120
-  virtual void
-  SetRevoluteSpring(void *desc); // override slot 67, matched, 0x005AFF90
-  virtual void
-  SetRevoluteMotor(float velocityTarget, float maxForce,
-                   bool freeSpin); // override slot 68, matched, 0x005AF150
-  virtual void
-  SetRevoluteFlags(unsigned flags); // override slot 69, matched, 0x005AF180
-  virtual void
-  SetSphericalSwingAxis(void *axis); // override slot 70, matched, 0x005AFE20
-  virtual void
-  SetSphericalProjectionMode(float value,
-                             int mode); // override slot 71, matched, 0x005AF1A0
-  virtual void
-  SetSphericalTwistLimits(float *a,
-                          float *b); // override slot 72, matched, 0x005AFFB0
-  virtual void
-  SetSphericalSwingLimit(void *desc); // override slot 73, matched, 0x005AFFF0
-  virtual void
-  SetSphericalTwistSpring(void *desc); // override slot 74, matched, 0x005B0010
-  virtual void
-  SetSphericalSwingSpring(void *desc); // override slot 75, matched, 0x005B0030
-  virtual void
-  SetSphericalJointSpring(void *desc); // override slot 76, matched, 0x005B0050
-  virtual void
-  SetSphericalFlags(unsigned flags); // override slot 77, matched, 0x005AF1D0
+class PHYToBlueprintBuilder : public PHYBuilder
+{
+  public:
+    virtual ~PHYToBlueprintBuilder();                                         // slot 0, 0x005B01D0
+    virtual void GetXml(ECBase::ECString *outWString);                        // override slot 1, matched, 0x005AED20
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint(); // override slot 2, matched, 0x0057F3F0
+    virtual void BeginRoot(void *wideName);                                   // override slot 3, matched, 0x005B04A0
+    virtual void SetObjectVolume(float value);                                // override slot 4, matched, 0x005AF520
+    virtual void BeginNode(const ECBase::ECString &name);                     // override slot 5, matched, 0x005B01F0
+    virtual void EndNode();                                                   // override slot 6, matched, 0x005B0370
+    virtual void BeginCollisionObject();                                      // override slot 7, matched, 0x005AED30
+    virtual void SetCollisionObjectDensity(float density);                    // override slot 8, matched, 0x005AF540
+    virtual void SetCollisionObjectVolume(float volume);                      // override slot 9, matched, 0x005AF550
+    virtual void SetCollisionObjectType(int type);                            // override slot 10, matched, 0x005AF560
+    virtual void SetCollisionObjectCollisionGroup(unsigned int group);        // override slot 11, matched, 0x005AF570
+    virtual void EndCollisionObject();                                        // override slot 12, matched, 0x005B00D0
+    virtual void BeginShape();                                                // override slot 13, matched, 0x005AEDB0
+    virtual void SetShapeName(void *wideName);                                // override slot 14, matched, 0x005AF580
+    virtual void SetShapeType(int type);                                      // override slot 15, matched, 0x005AF600
+    virtual void SetShapeAllowEmitterSpawn(bool allow);                       // override slot 16, matched, 0x005AF730
+    virtual void SetShapeFadeable(bool fadeable); /* override slot 17, not yet matched, named after
+                                                     GraphicsStructures::PHYToXMLBuilder::SetShapeFadeable */
+    virtual void SetShapeRadius(float radius);    // override slot 18, matched, 0x005AF750
+    virtual void SetShapeHeight(float height);    // override slot 19, matched, 0x005AF7E0
+    virtual void SetShapeBoxDimensions(float x, float y,
+                                       float z); // override slot 20, matched, 0x005AF860
+    virtual void SetShapePose(void *a,
+                              void *b);                         // override slot 21, matched, 0x005AEDC0
+    virtual void SetShapeCollisionMask(unsigned int maskBits0); // override slot 22, matched, 0x005AF8A0
+    virtual void SetShapePhysicsMaterialName(void *wideName);   // override slot 23, matched, 0x005AF8C0
+    virtual void SetShapeVolume(float volume);                  // override slot 24, matched, 0x005AF940
+    virtual void SetShapeCollisionGroup(unsigned int group);    // override slot 25, matched, 0x005AF960
+    virtual void SetShapeMeshHeightFieldAxis(int axis);         // override slot 26, matched, 0x005AF980
+    virtual void SetShapeMeshHeightFieldExtent(float extent);   // override slot 27, matched, 0x005AF9B0
+    virtual void SetShapeCookedData(void *cookedStream);        // override slot 28, matched, 0x005AEDD0
+    virtual void AddShape();                                    // override slot 29, matched, 0x005AEE20
+    virtual void CancelShape();                                 // override slot 30, matched, 0x005AEE40
+    virtual void BeginJoint();                                  // override slot 31, matched, 0x005AEE70
+    virtual void SetJointType(int type);                        // override slot 32, matched, 0x005AF9D0
+    virtual void SetJointTarget(void *wideTarget);              // override slot 33, matched, 0x005AFC30
+    virtual void SetJointLocalAnchors(void *a,
+                                      void *b);       // override slot 34, matched, 0x005AFC50
+    virtual void SetJointLocalAxes(void *a, void *b); // override slot 35, matched, 0x005AFC80
+    virtual void SetJointLocalNormals(void *a,
+                                      void *b);          // override slot 36, matched, 0x005AFCB0
+    virtual void SetJointMaxForce(float maxForce);       // override slot 37, matched, 0x005AFCE0
+    virtual void SetJointMaxTorque(float torque);        // override slot 38, matched, 0x005AFD00
+    virtual void SetJointCollisionEnabled(bool enabled); // override slot 39, matched, 0x005AFD20
+    virtual void AddJoint();                             // override slot 40, matched, 0x005AEE80
+    virtual void CancelJoint();                          // override slot 41, matched, 0x005AEEA0
+    virtual void SetD6LinearMotion(int a, int b,
+                                   int c); // override slot 42, matched, 0x005AEED0
+    virtual void SetD6SwingMotion(int a,
+                                  int b);                              // override slot 43, matched, 0x005AEF00
+    virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion); // override slot 44, matched, 0x005AEF30
+    virtual void SetD6LinearLimit(float *desc);                        // override slot 45, matched, 0x005AFE90
+    virtual void SetD6SwingLimits(float *a, float *b);                 // override slot 46, matched, 0x005AFEB0
+    virtual void SetD6TwistLimits(float *a, float *b);                 // override slot 47, matched, 0x005AFEF0
+    virtual void SetD6DriveOrientation(const float *orientation);      // override slot 48, matched, 0x005AFD40
+    virtual void SetD6DrivePosition(const __m128 *position);           // override slot 49, matched, 0x005AFD80
+    virtual void SetD6Drive(unsigned int index, unsigned int driveType, float spring, float damping,
+                            float forceLimit);               // override slot 50, matched, 0x005AEF50
+    virtual void SetD6DriveLinearVelocity(const __m128 &v);  // override slot 51, matched, 0x005AFDA0
+    virtual void SetD6DriveAngularVelocity(const __m128 *v); // override slot 52, matched, 0x005AFDC0
+    virtual void SetD6Projection(unsigned int projectionMode, float distance,
+                                 float angle);        // override slot 53, matched, 0x005AEFD0
+    virtual void SetD6GearRatio(float gearRatio);     // override slot 54, matched, 0x005AF000
+    virtual void SetD6Flags(int value);               // override slot 55, matched, 0x005AF020
+    virtual void SetDistanceLimits(float a, float b); // override slot 56, matched, 0x005AF040
+    virtual void SetDistanceFlags(unsigned int flags);
+    virtual void SetDistanceSpring(void *desc); // override slot 58, matched, 0x005AFF30
+    virtual void SetPulleyPoints(const __m128 *a,
+                                 const __m128 *b);  // override slot 59, matched, 0x005AFDE0
+    virtual void SetPulleyDistance(float distance); // override slot 60, matched, 0x005AF070
+    virtual void SetPulleyStiffness(float v);       // override slot 61, matched, 0x005AF090
+    virtual void SetPulleyRatio(float ratio);       // override slot 62, matched, 0x005AF0B0
+    virtual void SetPulleyMotor(float velocityTarget, float maxForce,
+                                bool freeSpin);      // override slot 63, matched, 0x005AF0D0
+    virtual void SetPulleyFlags(unsigned int flags); // override slot 64, matched, 0x005AF100
+    virtual void SetRevoluteLimits(float *a,
+                                   float *b); // override slot 65, matched, 0x005AFF50
+    virtual void SetRevoluteProjection(int mode, float a,
+                                       float b); // override slot 66, matched, 0x005AF120
+    virtual void SetRevoluteSpring(void *desc);  // override slot 67, matched, 0x005AFF90
+    virtual void SetRevoluteMotor(float velocityTarget, float maxForce,
+                                  bool freeSpin);   // override slot 68, matched, 0x005AF150
+    virtual void SetRevoluteFlags(unsigned flags);  // override slot 69, matched, 0x005AF180
+    virtual void SetSphericalSwingAxis(void *axis); // override slot 70, matched, 0x005AFE20
+    virtual void SetSphericalProjectionMode(float value,
+                                            int mode); // override slot 71, matched, 0x005AF1A0
+    virtual void SetSphericalTwistLimits(float *a,
+                                         float *b);   // override slot 72, matched, 0x005AFFB0
+    virtual void SetSphericalSwingLimit(void *desc);  // override slot 73, matched, 0x005AFFF0
+    virtual void SetSphericalTwistSpring(void *desc); // override slot 74, matched, 0x005B0010
+    virtual void SetSphericalSwingSpring(void *desc); // override slot 75, matched, 0x005B0030
+    virtual void SetSphericalJointSpring(void *desc); // override slot 76, matched, 0x005B0050
+    virtual void SetSphericalFlags(unsigned flags);   // override slot 77, matched, 0x005AF1D0
 
-  PHYToBlueprintBuilder();
-  void SetBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> bp);
-  Multithreading::SynchSafePointer<ObjectBlueprint> data; // +4, 8 bytes
-  PHYBuilderStorage::vector<unsigned int> list;           // +C, 16 bytes
-  Physics::RigidBodyPrototype *unk1C;
-  Physics::ShapePrototype *shape;
-  int unk24;
-  PHYToBlueprintData *data28;
-  int unk2C;
+    PHYToBlueprintBuilder();
+    void SetBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> bp);
+    Multithreading::SynchSafePointer<ObjectBlueprint> data; // +4, 8 bytes
+    PHYBuilderStorage::vector<unsigned int> list;           // +C, 16 bytes
+    Physics::RigidBodyPrototype *unk1C;
+    Physics::ShapePrototype *shape;
+    int unk24;
+    PHYToBlueprintData *data28;
+    int unk2C;
 };
 } // namespace GraphicsStructures

@@ -11,22 +11,25 @@
 // 0x00A0CCF0, zeroed by the constructor).
 #include "OC3Ent/Face/FxLinkFn.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxOneClampLinkFn : public FxLinkFn {
-public:
-  virtual FxClass *vf00();              // 0x00A113A0
-  virtual void vf04();                  // 0x00A113C0
-  FxOneClampLinkFn();                   // 0x00A12010
-  virtual ~FxOneClampLinkFn();          // body 0x00A11310, deleting 0x00A120B0
-  virtual const FxString &vf10() const; // 0x00A11390
-  virtual unsigned int vf14();          // 0x00870300
-  virtual FxString &vf18(unsigned int index); // 0x00A111F0
-  virtual float vf1C(unsigned int index);     // 0x00A11050
-  virtual int vf20();                         // 0x008CC510
+namespace OC3Ent
+{
+namespace Face
+{
+class FxOneClampLinkFn : public FxLinkFn
+{
+  public:
+    virtual FxClass *vf00();                    // 0x00A113A0
+    virtual void vf04();                        // 0x00A113C0
+    FxOneClampLinkFn();                         // 0x00A12010
+    virtual ~FxOneClampLinkFn();                // body 0x00A11310, deleting 0x00A120B0
+    virtual const FxString &vf10() const;       // 0x00A11390
+    virtual unsigned int vf14();                // 0x00870300
+    virtual FxString &vf18(unsigned int index); // 0x00A111F0
+    virtual float vf1C(unsigned int index);     // 0x00A11050
+    virtual int vf20();                         // 0x008CC510
 
-  FxString description;       // +0x24
-  FxArray<Param> extraParams; // +0x30
+    FxString description;       // +0x24
+    FxArray<Param> extraParams; // +0x30
 };
 } // namespace Face
 } // namespace OC3Ent

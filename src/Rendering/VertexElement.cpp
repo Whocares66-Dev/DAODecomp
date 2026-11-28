@@ -6,155 +6,171 @@ typedef ECBase::ECDynArray<unsigned int> StreamIndices;
 // element type.
 template <> void std::vector<StreamIndices>::_Tidy() throw();
 template <> void std::vector<StreamIndices>::resize(size_type);
-template <> __forceinline ECBase::ECDynArray<StreamIndices>::~ECDynArray() {}
+template <> __forceinline ECBase::ECDynArray<StreamIndices>::~ECDynArray()
+{
+}
 
-namespace GraphicsStructures {
-bool __cdecl GetVertexElementMasks(void *, unsigned int *, unsigned int *,
-                                   unsigned char *);
+namespace GraphicsStructures
+{
+bool __cdecl GetVertexElementMasks(void *, unsigned int *, unsigned int *, unsigned char *);
 unsigned int __cdecl CountVertexElements(void *);
 unsigned int __cdecl GetVertexStride(VertexElement *);
-VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *,
-                                                   unsigned int);
+VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *, unsigned int);
 } // namespace GraphicsStructures
 
 // From
 // src/Rendering/0x0053AF00_GraphicsStructures_VertexElement_VertexElement.cpp
 // FUNCTION: 0x0053AF00
-GraphicsStructures::VertexElement::VertexElement() {
-  stream = 0;
-  unk4 = 0;
-  unk8 = -1;
-  usage = -1;
-  usageIndex = 0;
-  unk14 = 0;
+GraphicsStructures::VertexElement::VertexElement()
+{
+    stream = 0;
+    unk4 = 0;
+    unk8 = -1;
+    usage = -1;
+    usageIndex = 0;
+    unk14 = 0;
 }
 
 // From src/Rendering/0x0053AF20_GraphicsStructures_VertexElement_operator.cpp
 // FUNCTION: 0x0053AF20
-GraphicsStructures::VertexElement &
-GraphicsStructures::VertexElement::operator=(const VertexElement &source) {
-  if (this != &source) {
-    stream = source.stream;
-    unk4 = source.unk4;
-    unk8 = source.unk8;
-    usage = source.usage;
-    usageIndex = source.usageIndex;
-    unk14 = source.unk14;
-  }
-  return *this;
+GraphicsStructures::VertexElement &GraphicsStructures::VertexElement::operator=(const VertexElement &source)
+{
+    if (this != &source)
+    {
+        stream = source.stream;
+        unk4 = source.unk4;
+        unk8 = source.unk8;
+        usage = source.usage;
+        usageIndex = source.usageIndex;
+        unk14 = source.unk14;
+    }
+    return *this;
 }
 
 // FUNCTION: 0x0053AF50
-bool __cdecl GraphicsStructures::GetVertexElementMasks(
-    void *declaration, unsigned int *usageMask, unsigned int *texcoordMask,
-    unsigned char *colorMask) {
-  static const unsigned int s_usageMask[11] = {1,  2,   4,   8,   16,  32,
-                                               64, 128, 256, 512, 1024};
-  const VertexElement *elements =
-      static_cast<const VertexElement *>(declaration);
-  *usageMask = 0;
-  *texcoordMask = 0;
-  *colorMask = 0;
-  if (elements == 0) {
-    return false;
-  }
-  if (elements->stream == -1) {
+bool __cdecl GraphicsStructures::GetVertexElementMasks(void *declaration, unsigned int *usageMask,
+                                                       unsigned int *texcoordMask, unsigned char *colorMask)
+{
+    static const unsigned int s_usageMask[11] = {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024};
+    const VertexElement *elements = static_cast<const VertexElement *>(declaration);
+    *usageMask = 0;
+    *texcoordMask = 0;
+    *colorMask = 0;
+    if (elements == 0)
+    {
+        return false;
+    }
+    if (elements->stream == -1)
+    {
+        return true;
+    }
+    const VertexElement *p = elements;
+    do
+    {
+        *usageMask = *usageMask | s_usageMask[p->usage];
+        if (p->usage == 5)
+        {
+            *texcoordMask = *texcoordMask | (1u << p->usageIndex);
+        }
+        if (p->usage == 10)
+        {
+            *colorMask = (unsigned char)(*colorMask | (1 << p->usageIndex));
+        }
+        ++p;
+    } while (p->stream != -1);
     return true;
-  }
-  const VertexElement *p = elements;
-  do {
-    *usageMask = *usageMask | s_usageMask[p->usage];
-    if (p->usage == 5) {
-      *texcoordMask = *texcoordMask | (1u << p->usageIndex);
-    }
-    if (p->usage == 10) {
-      *colorMask = (unsigned char)(*colorMask | (1 << p->usageIndex));
-    }
-    ++p;
-  } while (p->stream != -1);
-  return true;
 }
 
 // FUNCTION: 0x0053AFD0
-__declspec(noinline) unsigned int __cdecl GraphicsStructures::
-    CountVertexElements(void *elements) {
-  if (elements == 0) {
-    return 0;
-  }
-  unsigned int count = 0;
-  const VertexElement *p = static_cast<const VertexElement *>(elements);
-  while (p->stream != -1) {
-    ++p;
-    count++;
-  }
-  return count + 1;
+__declspec(noinline) unsigned int __cdecl GraphicsStructures::CountVertexElements(void *elements)
+{
+    if (elements == 0)
+    {
+        return 0;
+    }
+    unsigned int count = 0;
+    const VertexElement *p = static_cast<const VertexElement *>(elements);
+    while (p->stream != -1)
+    {
+        ++p;
+        count++;
+    }
+    return count + 1;
 }
 
 // FUNCTION: 0x0053AFF0
-unsigned int __cdecl GraphicsStructures::GetVertexStride(
-    VertexElement *elements) {
-  unsigned int count = CountVertexElements(elements);
-  unsigned int r;
-  if (count == 0) {
-    r = 0;
-  } else {
-    VertexElement *e = elements + (count - 2);
-    r = e->unk4;
-    switch (e->unk8) {
-    case 0:
-    case 4:
-    case 5:
-    case 6:
-    case 8:
-    case 9:
-    case 0xb:
-    case 0xd:
-    case 0xe:
-    case 0xf:
-      r += 4;
-      break;
-    case 1:
-    case 7:
-    case 10:
-    case 0xc:
-    case 0x10:
-      r += 8;
-      break;
-    case 2:
-      r += 0xc;
-      break;
-    case 3:
-      r += 0x10;
-      break;
-    default:
-      r = 0;
+unsigned int __cdecl GraphicsStructures::GetVertexStride(VertexElement *elements)
+{
+    unsigned int count = CountVertexElements(elements);
+    unsigned int r;
+    if (count == 0)
+    {
+        r = 0;
     }
-  }
-  return r;
+    else
+    {
+        VertexElement *e = elements + (count - 2);
+        r = e->unk4;
+        switch (e->unk8)
+        {
+        case 0:
+        case 4:
+        case 5:
+        case 6:
+        case 8:
+        case 9:
+        case 0xb:
+        case 0xd:
+        case 0xe:
+        case 0xf:
+            r += 4;
+            break;
+        case 1:
+        case 7:
+        case 10:
+        case 0xc:
+        case 0x10:
+            r += 8;
+            break;
+        case 2:
+            r += 0xc;
+            break;
+        case 3:
+            r += 0x10;
+            break;
+        default:
+            r = 0;
+        }
+    }
+    return r;
 }
 
 // FUNCTION: 0x0053B750
-GraphicsStructures::VertexElement
-    *__cdecl GraphicsStructures::GroupVertexElementsByStream(
-        VertexElement *elements, unsigned int count) {
-  VertexElement *out = new VertexElement[count + 1];
-  ECBase::ECDynArray<StreamIndices> groups(0);
-  for (unsigned int i = 0; i < count; ++i) {
-    unsigned int sz = groups.size();
-    if (static_cast<unsigned int>(elements[i].stream) >= sz) {
-      groups.resize(elements[i].stream + 1);
+GraphicsStructures::VertexElement *__cdecl GraphicsStructures::GroupVertexElementsByStream(VertexElement *elements,
+                                                                                           unsigned int count)
+{
+    VertexElement *out = new VertexElement[count + 1];
+    ECBase::ECDynArray<StreamIndices> groups(0);
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        unsigned int sz = groups.size();
+        if (static_cast<unsigned int>(elements[i].stream) >= sz)
+        {
+            groups.resize(elements[i].stream + 1);
+        }
+        groups[elements[i].stream].push_back(i);
     }
-    groups[elements[i].stream].push_back(i);
-  }
-  unsigned int outIndex = 0;
-  unsigned int groupCount = groups.size();
-  for (unsigned int g = 0; g < groupCount; ++g) {
-    unsigned int n = groups[g].size();
-    for (unsigned int j = 0; j < n; ++j) {
-      out[outIndex++] = elements[groups[g][j]];
+    unsigned int outIndex = 0;
+    unsigned int groupCount = groups.size();
+    for (unsigned int g = 0; g < groupCount; ++g)
+    {
+        unsigned int n = groups[g].size();
+        for (unsigned int j = 0; j < n; ++j)
+        {
+            out[outIndex++] = elements[groups[g][j]];
+        }
     }
-  }
-  out[count] = elements[count];
-  delete[] elements;
-  return out;
+    out[count] = elements[count];
+    delete[] elements;
+    return out;
 }

@@ -9,32 +9,33 @@
 // ObjectNodeEmitterSpriteLinked.h.
 #include "GraphicsStructures/SpriteParticle.h"
 
-namespace Physics {
+namespace Physics
+{
 class PhysicsParticleActor;
 class PhysicsScene;
 } // namespace Physics
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ObjectNodeEmitter;
 class EmitterParameters;
 
-class PhysicsSpriteParticle : public SpriteParticle {
-public:
-  PhysicsSpriteParticle();           // 0x00553F40
-  ~PhysicsSpriteParticle();          // 0x00553FF0
-  void ReleasePhysicsActor();        // 0x00553F60
-  void SetActorRadius(float radius); // 0x00553FB0
-  void RebindActorUserData();        // 0x00553FD0
-  PhysicsSpriteParticle *
-  CopyActorFrom(const PhysicsSpriteParticle *other); // 0x00554050
-  void CreatePhysicsActor(Physics::PhysicsScene *scene,
-                          ObjectNodeEmitter *emitter); // 0x00554080
-  void UpdateFromPhysics(void *updateContext, EmitterParameters *params,
-                         float dt);                        // 0x00554220
-  void OnContact(void *contactPoint, void *contactNormal); // 0x00554280
+class PhysicsSpriteParticle : public SpriteParticle
+{
+  public:
+    PhysicsSpriteParticle();                                                  // 0x00553F40
+    ~PhysicsSpriteParticle();                                                 // 0x00553FF0
+    void ReleasePhysicsActor();                                               // 0x00553F60
+    void SetActorRadius(float radius);                                        // 0x00553FB0
+    void RebindActorUserData();                                               // 0x00553FD0
+    PhysicsSpriteParticle *CopyActorFrom(const PhysicsSpriteParticle *other); // 0x00554050
+    void CreatePhysicsActor(Physics::PhysicsScene *scene,
+                            ObjectNodeEmitter *emitter); // 0x00554080
+    void UpdateFromPhysics(void *updateContext, EmitterParameters *params,
+                           float dt);                        // 0x00554220
+    void OnContact(void *contactPoint, void *contactNormal); // 0x00554280
 
-  Physics::PhysicsParticleActor *actor; // +0x80
-  Physics::PhysicsScene *physicsScene;  // +0x84
+    Physics::PhysicsParticleActor *actor; // +0x80
+    Physics::PhysicsScene *physicsScene;  // +0x84
 };
 } // namespace GraphicsStructures
-typedef char PhysicsSpriteParticle_size_0x90
-    [sizeof(GraphicsStructures::PhysicsSpriteParticle) == 0x90 ? 1 : -1];
+typedef char PhysicsSpriteParticle_size_0x90[sizeof(GraphicsStructures::PhysicsSpriteParticle) == 0x90 ? 1 : -1];

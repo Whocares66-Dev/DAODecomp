@@ -2,27 +2,30 @@
 
 struct PfltContext;
 
-struct PfltEntry {
-  unsigned char count;
-  unsigned char active;
-  short pad02;
-  int value;
+struct PfltEntry
+{
+    unsigned char count;
+    unsigned char active;
+    short pad02;
+    int value;
 };
 
-struct PfltEvent {
-  int value;
-  int type;
-  int extra;
+struct PfltEvent
+{
+    int value;
+    int type;
+    int extra;
 };
 
 typedef int(__cdecl *PfltCallback)(PfltContext *, PfltEvent *, int);
 
-struct PfltContext {
-  int memGroup;
-  PfltCallback callback;
-  int unk8;
-  char replacement[32];
-  PfltEntry entries[2];
+struct PfltContext
+{
+    int memGroup;
+    PfltCallback callback;
+    int unk8;
+    char replacement[32];
+    PfltEntry entries[2];
 };
 
 PfltContext *__cdecl FUN_00A1DFE0(); // 0x00A1DFE0

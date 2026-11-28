@@ -3,9 +3,8 @@
 #include "gfx/GFxCharacter.h"
 
 // FUNCTION: 0x009333B0
-GASObjectInterface *GASWithStackEntry::GetObjectInterface() const {
-  return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(
-                        pObjectOrChar.GetPtr())
-                  : (GASObjectInterface *)static_cast<GFxASCharacter *>(
-                        pObjectOrChar.GetPtr());
+GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
+{
+    return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
+                    : (GASObjectInterface *)static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
 }

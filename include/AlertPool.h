@@ -12,17 +12,18 @@
 // out (freeList, the first count in use), guarded by a mutex; both are
 // ECDynArrays (the constructor 0x00629430 builds them with the count
 // constructor).
-class AlertPool {
-public:
-  ECBase::ECDynArray<void *> items;
-  ECBase::ECDynArray<Alert *> freeList;
-  unsigned int count;
-  Multithreading::Mutex mutex;
-  void Release(void **);
-  ~AlertPool();
-  void ReleaseAll();
-  bool Grow(unsigned int);
-  Alert *Acquire();
-  AlertPool(unsigned int);
-  Alert *NewAlert();
+class AlertPool
+{
+  public:
+    ECBase::ECDynArray<void *> items;
+    ECBase::ECDynArray<Alert *> freeList;
+    unsigned int count;
+    Multithreading::Mutex mutex;
+    void Release(void **);
+    ~AlertPool();
+    void ReleaseAll();
+    bool Grow(unsigned int);
+    Alert *Acquire();
+    AlertPool(unsigned int);
+    Alert *NewAlert();
 };

@@ -3,37 +3,42 @@
 #include "Graphics/IWindWorld.h"
 #include "Graphics/IWindProxy.h"
 #include "Graphics/IWindInstanceContainer.h"
-namespace GraphicsStructures {
-class SpeedTreeWorld : public Graphics::IWindWorld {
-public:
-  class WindProxy : public Graphics::IWindProxy {
+namespace GraphicsStructures
+{
+class SpeedTreeWorld : public Graphics::IWindWorld
+{
   public:
-    WindProxy(SpeedTreeWorld *, void *);
-    virtual ~WindProxy() {}
-    virtual void SetPosition(void *);
-    virtual void vf08();
-    void UpdateWind();
-    SpeedTreeWorld *world;
-    void *wind;
-    int unk0C;
-    float position[4];
-    float fraction;
-    int unk24[3];
-  };
-  SpeedTreeWorld();
-  virtual ~SpeedTreeWorld();
-  virtual void SetWind(void *);
-  virtual void Update();
-  virtual void *CreateWindProxy(void *);
-  virtual void DestroyWindProxy(void *);
-  void DestroyWindProxy(WindProxy *);
-  void *GetWindByFraction(void *, float);
-  void UpdateWindProxies();
-  union {
-    Graphics::IWindInstanceContainer *windWorld;
-    void *unk4;
-  }; // +4: the wind set by SetWind (a CSpeedTreeWind)
-  float unk8;
-  ECBase::ECDynArray<WindProxy *> windProxies;
+    class WindProxy : public Graphics::IWindProxy
+    {
+      public:
+        WindProxy(SpeedTreeWorld *, void *);
+        virtual ~WindProxy()
+        {
+        }
+        virtual void SetPosition(void *);
+        virtual void vf08();
+        void UpdateWind();
+        SpeedTreeWorld *world;
+        void *wind;
+        int unk0C;
+        float position[4];
+        float fraction;
+        int unk24[3];
+    };
+    SpeedTreeWorld();
+    virtual ~SpeedTreeWorld();
+    virtual void SetWind(void *);
+    virtual void Update();
+    virtual void *CreateWindProxy(void *);
+    virtual void DestroyWindProxy(void *);
+    void DestroyWindProxy(WindProxy *);
+    void *GetWindByFraction(void *, float);
+    void UpdateWindProxies();
+    union {
+        Graphics::IWindInstanceContainer *windWorld;
+        void *unk4;
+    }; // +4: the wind set by SetWind (a CSpeedTreeWind)
+    float unk8;
+    ECBase::ECDynArray<WindProxy *> windProxies;
 };
 } // namespace GraphicsStructures

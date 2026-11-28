@@ -2,14 +2,16 @@
 // tools/daocheck.py <this file>
 
 #include "AbilityTreeNode.h"
-class DeletingMap {
-public:
-  void DeleteAll();
+class DeletingMap
+{
+  public:
+    void DeleteAll();
 };
 
 extern DeletingMap g_guiAbilityRecords;
 
-namespace AbilityChains {
+namespace AbilityChains
+{
 extern AbilityTreeNode s_skillRoot;
 extern AbilityTreeNode s_spellRoot;
 extern AbilityTreeNode s_talentRoot;
@@ -18,10 +20,11 @@ void Clear();
 } // namespace AbilityChains
 
 // FUNCTION: 0x0062DA80
-void AbilityChains::Clear() {
-  g_guiAbilityRecords.DeleteAll();
-  s_skillRoot.DestroyChildren();
-  s_spellRoot.DestroyChildren();
-  s_talentRoot.DestroyChildren();
-  s_built = 0;
+void AbilityChains::Clear()
+{
+    g_guiAbilityRecords.DeleteAll();
+    s_skillRoot.DestroyChildren();
+    s_spellRoot.DestroyChildren();
+    s_talentRoot.DestroyChildren();
+    s_built = 0;
 }

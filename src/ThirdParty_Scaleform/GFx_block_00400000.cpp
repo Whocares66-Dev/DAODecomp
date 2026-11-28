@@ -15,10 +15,11 @@
 // and an extra stack temporary (GEvent::GEvent(false,false) as a statement)
 // changes the bytes.
 
-class GEvent {
-public:
-  GEvent(bool a, bool b);
-  void DefaultConstructorClosure();
+class GEvent
+{
+  public:
+    GEvent(bool a, bool b);
+    void DefaultConstructorClosure();
 };
 
 // best attempt, score 4 (0 = match), Claude Haiku (subscription): score 4: 0
@@ -37,59 +38,69 @@ public:
 // a placeholder (__dtor_closure_placeholder); the checker did not flag it.
 // PROPOSE: none.
 
-class GThread {
-public:
-  GThread(unsigned int flags, int id) throw();
-  static __forceinline void *operator new(size_t, void *p) { return p; }
-  void __dtor_closure_placeholder();
+class GThread
+{
+  public:
+    GThread(unsigned int flags, int id) throw();
+    static __forceinline void *operator new(size_t, void *p)
+    {
+        return p;
+    }
+    void __dtor_closure_placeholder();
 };
 
-class GMatrix2D {
-public:
-  float M[2][3];
-  void Swap(GMatrix2D *other);
+class GMatrix2D
+{
+  public:
+    float M[2][3];
+    void Swap(GMatrix2D *other);
 };
 
 // From src/ThirdParty_Scaleform/0x00401D50_GEvent_defaultconstructorclosure.cpp
 // FUNCTION: 0x00401D50
-void GEvent::DefaultConstructorClosure() { this->GEvent::GEvent(false, false); }
+void GEvent::DefaultConstructorClosure()
+{
+    this->GEvent::GEvent(false, false);
+}
 
 // From
 // src/ThirdParty_Scaleform/0x00401D70_GThread_defaultconstructorclosure.cpp
 // FUNCTION: 0x00401D70
-void GThread::__dtor_closure_placeholder() {
-  this->GThread::GThread(0x20000, -1);
+void GThread::__dtor_closure_placeholder()
+{
+    this->GThread::GThread(0x20000, -1);
 }
 
 // From src/ThirdParty_Scaleform/0x00402AB0_GMatrix2D_Swap.cpp
 // FUNCTION: 0x00402AB0
-void GMatrix2D::Swap(GMatrix2D *other) {
-  float first = M[0][0];
-  M[0][0] = other->M[0][0];
-  other->M[0][0] = first;
-  {
-    float t = M[0][1];
-    M[0][1] = other->M[0][1];
-    other->M[0][1] = t;
-  }
-  {
-    float t = M[0][2];
-    M[0][2] = other->M[0][2];
-    other->M[0][2] = t;
-  }
-  {
-    float t = M[1][0];
-    M[1][0] = other->M[1][0];
-    other->M[1][0] = t;
-  }
-  {
-    float t = M[1][1];
-    M[1][1] = other->M[1][1];
-    other->M[1][1] = t;
-  }
-  {
-    float t = M[1][2];
-    M[1][2] = other->M[1][2];
-    other->M[1][2] = t;
-  }
+void GMatrix2D::Swap(GMatrix2D *other)
+{
+    float first = M[0][0];
+    M[0][0] = other->M[0][0];
+    other->M[0][0] = first;
+    {
+        float t = M[0][1];
+        M[0][1] = other->M[0][1];
+        other->M[0][1] = t;
+    }
+    {
+        float t = M[0][2];
+        M[0][2] = other->M[0][2];
+        other->M[0][2] = t;
+    }
+    {
+        float t = M[1][0];
+        M[1][0] = other->M[1][0];
+        other->M[1][0] = t;
+    }
+    {
+        float t = M[1][1];
+        M[1][1] = other->M[1][1];
+        other->M[1][1] = t;
+    }
+    {
+        float t = M[1][2];
+        M[1][2] = other->M[1][2];
+        other->M[1][2] = t;
+    }
 }

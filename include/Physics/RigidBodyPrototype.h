@@ -17,50 +17,53 @@
 #include "Math/Vector3f.h"
 #include <vector>
 
-namespace Physics {
+namespace Physics
+{
 class ShapePrototype;
 struct JointPrototype;
 class PhysicsActor;
-class LinkedObjectPrototype {
-public:
-  virtual ~LinkedObjectPrototype();
-  virtual void *
-  Create(PhysicsActor *actor,
-         void *nxActor); // slot 1, called by PhysicsActor::CreateLinkedObjects
-  // the footprint interface follows the 4-byte linked-object base
-  // (GetMemoryFootprint 0x0081BE20 adds 4)
-  Graphics::IMemoryFootprint *Footprint() {
-    return reinterpret_cast<Graphics::IMemoryFootprint *>(this + 1);
-  }
+class LinkedObjectPrototype
+{
+  public:
+    virtual ~LinkedObjectPrototype();
+    virtual void *Create(PhysicsActor *actor,
+                         void *nxActor); // slot 1, called by PhysicsActor::CreateLinkedObjects
+    // the footprint interface follows the 4-byte linked-object base
+    // (GetMemoryFootprint 0x0081BE20 adds 4)
+    Graphics::IMemoryFootprint *Footprint()
+    {
+        return reinterpret_cast<Graphics::IMemoryFootprint *>(this + 1);
+    }
 };
 
-class RigidBodyPrototype : public Graphics::IMemoryFootprint {
-public:
-  ECBase::ECDynArray<ShapePrototype *> shapes;        // +0x04
-  ECBase::ECDynArray<JointPrototype *> joints;        // +0x14
-  ECBase::ECDynArray<LinkedObjectPrototype *> linked; // +0x24
-  int unk34[3];                                       // +0x34
-  Vector3f position;     // +0x40, 16 bytes, 16-aligned
-  int unk50;             // +0x50, -1 at construction (PhysicsObject reads it)
-  bool unk54;            // +0x54, true at construction
-  float unk58;           // +0x58, 10.0 at construction
-  float unk5C;           // +0x5C
-  int unk60;             // +0x60
-  ECBase::ECString name; // +0x64
+class RigidBodyPrototype : public Graphics::IMemoryFootprint
+{
+  public:
+    ECBase::ECDynArray<ShapePrototype *> shapes;        // +0x04
+    ECBase::ECDynArray<JointPrototype *> joints;        // +0x14
+    ECBase::ECDynArray<LinkedObjectPrototype *> linked; // +0x24
+    int unk34[3];                                       // +0x34
+    Vector3f position;                                  // +0x40, 16 bytes, 16-aligned
+    int unk50;                                          // +0x50, -1 at construction (PhysicsObject reads it)
+    bool unk54;                                         // +0x54, true at construction
+    float unk58;                                        // +0x58, 10.0 at construction
+    float unk5C;                                        // +0x5C
+    int unk60;                                          // +0x60
+    ECBase::ECString name;                              // +0x64
 
-  RigidBodyPrototype();
-  virtual ~RigidBodyPrototype();
-  virtual void GetMemoryFootprint(int *, int *);
-  void SetName(const ECBase::ECString &name);
-  // the name at +0x64, out of line: PhysicsParticleActor::Create 0x0081AD50
-  // calls the folded Stub::GetAddress_0x64
-  const ECBase::ECString &GetName() const;
-  void AddJoint(JointPrototype *joint);
-  // shapes.push_back(shape), out of line (ret 4; ecx = this, +4 inside): folded
-  // with Eclipse::IGraphicsInternal::RegisterObject 0x00529510;
-  // PhysicsSpriteParticle::CreatePhysicsActor 0x00554170 calls it on its local
-  // prototype
-  void AddShape(ShapePrototype *shape);
-  bool SplitByShape(std::vector<RigidBodyPrototype *> &out);
+    RigidBodyPrototype();
+    virtual ~RigidBodyPrototype();
+    virtual void GetMemoryFootprint(int *, int *);
+    void SetName(const ECBase::ECString &name);
+    // the name at +0x64, out of line: PhysicsParticleActor::Create 0x0081AD50
+    // calls the folded Stub::GetAddress_0x64
+    const ECBase::ECString &GetName() const;
+    void AddJoint(JointPrototype *joint);
+    // shapes.push_back(shape), out of line (ret 4; ecx = this, +4 inside): folded
+    // with Eclipse::IGraphicsInternal::RegisterObject 0x00529510;
+    // PhysicsSpriteParticle::CreatePhysicsActor 0x00554170 calls it on its local
+    // prototype
+    void AddShape(ShapePrototype *shape);
+    bool SplitByShape(std::vector<RigidBodyPrototype *> &out);
 };
 } // namespace Physics

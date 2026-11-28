@@ -15,12 +15,10 @@
 #include "GFxMovieView.h"
 
 template <>
-StringMap<void *, ECBase::ECString>::Map::iterator
-StringMap<void *, ECBase::ECString>::Map::_Mybase::lower_bound(
+StringMap<void *, ECBase::ECString>::Map::iterator StringMap<void *, ECBase::ECString>::Map::_Mybase::lower_bound(
     const ECBase::ECString &);
 template <>
-StringMap<void *, ECBase::ECString>::Map::size_type
-StringMap<void *, ECBase::ECString>::Map::_Mybase::erase(
+StringMap<void *, ECBase::ECString>::Map::size_type StringMap<void *, ECBase::ECString>::Map::_Mybase::erase(
     const ECBase::ECString &);
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -33,409 +31,466 @@ template <> void std::vector<int>::resize(size_type);
 
 template <> void std::vector<GFxValue>::resize(unsigned int);
 
-static __forceinline GFxValue &
-BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
-             GFxValue &fallback) {
-  if (index < values.InlineSize()) {
-    return values.CheckedAt(index);
-  }
-  return fallback;
+static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
+                                            GFxValue &fallback)
+{
+    if (index < values.InlineSize())
+    {
+        return values.CheckedAt(index);
+    }
+    return fallback;
 }
 
 // Zero-initialized fallback referenced by the original batch reader.
 extern GFxValue DAT_00C313D0;
 
 // FUNCTION: 0x00510FA0
-GPtr<GFxMovieView> GuiMovie::GetMovieView() { return movieView; }
+GPtr<GFxMovieView> GuiMovie::GetMovieView()
+{
+    return movieView;
+}
 
 // FUNCTION: 0x005184D0
-bool GuiMovie::IsShown() const { return state == 2; }
+bool GuiMovie::IsShown() const
+{
+    return state == 2;
+}
 
 // FUNCTION: 0x005184E0
-void GuiMovie::SetTimeScale(float scale) {
-  timeScale = scale;
-  if (scale > 5.0f) {
-    timeScale = 5.0f;
-  }
+void GuiMovie::SetTimeScale(float scale)
+{
+    timeScale = scale;
+    if (scale > 5.0f)
+    {
+        timeScale = 5.0f;
+    }
 }
 
 // FUNCTION: 0x00518510
-bool GuiMovie::IsHoldingButton() const { return flags34 != 0; }
+bool GuiMovie::IsHoldingButton() const
+{
+    return flags34 != 0;
+}
 
 // FUNCTION: 0x005187A0
-void GuiMovie::AddToRenderer() {
-  outroFlag = true;
-  Eclipse::IGraphicsInternal *graphics = g_graphics;
-  graphics->AddGuiMovie(movieView, layer, (int)&renderTarget);
+void GuiMovie::AddToRenderer()
+{
+    outroFlag = true;
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
+    graphics->AddGuiMovie(movieView, layer, (int)&renderTarget);
 }
 
 // FUNCTION: 0x005187F0
-void GuiMovie::RemoveFromRenderer() {
-  outroFlag = false;
-  Eclipse::IGraphicsInternal *graphics = g_graphics;
-  if (graphics) {
-    graphics->RemoveGuiMovie(movieView);
-  }
+void GuiMovie::RemoveFromRenderer()
+{
+    outroFlag = false;
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
+    if (graphics)
+    {
+        graphics->RemoveGuiMovie(movieView);
+    }
 }
 
 // FUNCTION: 0x00518830
-void GuiMovie::SetFSCommandReturnValue(const GFxValue &value) {
-  movieView->SetVariable(s_fscRetvalPath, value, GFxMovie::SV_Sticky);
+void GuiMovie::SetFSCommandReturnValue(const GFxValue &value)
+{
+    movieView->SetVariable(s_fscRetvalPath, value, GFxMovie::SV_Sticky);
 }
 
 // FUNCTION: 0x00518850
-bool GuiMovie::Invoke(const char *methodName, GFxValue *result,
-                      const GFxValue *args, unsigned int numArgs) {
-  return movieView->Invoke(methodName, result, args, numArgs);
+bool GuiMovie::Invoke(const char *methodName, GFxValue *result, const GFxValue *args, unsigned int numArgs)
+{
+    return movieView->Invoke(methodName, result, args, numArgs);
 }
 
 // FUNCTION: 0x00518860
-void GuiMovie::SendMouseMove(int *pos, bool usePosition) {
-  if (usePosition && state != 1 && pos[0] != -1 && pos[1] != -1) {
-    int x = pos[0];
-    int y = pos[1];
-    GFxMouseEvent event(GFxEvent::MouseMove, 0, (Float)x, (Float)y);
+void GuiMovie::SendMouseMove(int *pos, bool usePosition)
+{
+    if (usePosition && state != 1 && pos[0] != -1 && pos[1] != -1)
+    {
+        int x = pos[0];
+        int y = pos[1];
+        GFxMouseEvent event(GFxEvent::MouseMove, 0, (Float)x, (Float)y);
+        GetMovieView()->HandleEvent(event);
+        return;
+    }
+    GFxMouseEvent event(GFxEvent::MouseMove, 0, -999.0f, -999.0f);
     GetMovieView()->HandleEvent(event);
-    return;
-  }
-  GFxMouseEvent event(GFxEvent::MouseMove, 0, -999.0f, -999.0f);
-  GetMovieView()->HandleEvent(event);
 }
 
 // FUNCTION: 0x00518970
-void GuiMovie::MouseDown(int button, int *pos, bool doubleClick) {
-  unsigned int index = doubleClick ? button + 4 : button;
-  int y = pos[1];
-  int x = pos[0];
-  GFxMouseEvent event(GFxEvent::MouseDown, index, (Float)x, (Float)y);
-  GetMovieView()->HandleEvent(event);
-  flags34 |= 1u << (doubleClick ? button + 4 : button);
+void GuiMovie::MouseDown(int button, int *pos, bool doubleClick)
+{
+    unsigned int index = doubleClick ? button + 4 : button;
+    int y = pos[1];
+    int x = pos[0];
+    GFxMouseEvent event(GFxEvent::MouseDown, index, (Float)x, (Float)y);
+    GetMovieView()->HandleEvent(event);
+    flags34 |= 1u << (doubleClick ? button + 4 : button);
 }
 
 // FUNCTION: 0x00518A50
-void GuiMovie::MouseUp(int button, int *pos) {
-  unsigned int bit = 1u << button;
-  unsigned int doubleBit = 1u << (button + 4);
-  if (flags34 & doubleBit) {
+void GuiMovie::MouseUp(int button, int *pos)
+{
+    unsigned int bit = 1u << button;
+    unsigned int doubleBit = 1u << (button + 4);
+    if (flags34 & doubleBit)
+    {
+        int y = pos[1];
+        int x = pos[0];
+        GFxMouseEvent event(GFxEvent::MouseUp, button + 4, (Float)x, (Float)y);
+        GetMovieView()->HandleEvent(event);
+        flags34 &= (doubleBit == 0);
+    }
     int y = pos[1];
     int x = pos[0];
-    GFxMouseEvent event(GFxEvent::MouseUp, button + 4, (Float)x, (Float)y);
+    GFxMouseEvent event(GFxEvent::MouseUp, button, (Float)x, (Float)y);
     GetMovieView()->HandleEvent(event);
-    flags34 &= (doubleBit == 0);
-  }
-  int y = pos[1];
-  int x = pos[0];
-  GFxMouseEvent event(GFxEvent::MouseUp, button, (Float)x, (Float)y);
-  GetMovieView()->HandleEvent(event);
-  flags34 &= (bit == 0);
+    flags34 &= (bit == 0);
 }
 
 // FUNCTION: 0x00518BD0
-void GuiMovie::SyncButtons(bool left, bool middle, bool right, int *pos) {
-  if (left) {
-    if ((flags34 & 0x11) == 0) {
-      MouseDown(0, pos, false);
+void GuiMovie::SyncButtons(bool left, bool middle, bool right, int *pos)
+{
+    if (left)
+    {
+        if ((flags34 & 0x11) == 0)
+        {
+            MouseDown(0, pos, false);
+        }
     }
-  } else if ((flags34 & 0x11) != 0) {
-    MouseUp(0, pos);
-  }
-  if (middle) {
-    if ((flags34 & 0x44) == 0) {
-      MouseDown(2, pos, false);
+    else if ((flags34 & 0x11) != 0)
+    {
+        MouseUp(0, pos);
     }
-  } else if ((flags34 & 0x44) != 0) {
-    MouseUp(2, pos);
-  }
-  if (right) {
-    if ((flags34 & 0x22) == 0) {
-      MouseDown(1, pos, false);
-      return;
+    if (middle)
+    {
+        if ((flags34 & 0x44) == 0)
+        {
+            MouseDown(2, pos, false);
+        }
     }
-  } else if ((flags34 & 0x22) != 0) {
-    MouseUp(1, pos);
-  }
+    else if ((flags34 & 0x44) != 0)
+    {
+        MouseUp(2, pos);
+    }
+    if (right)
+    {
+        if ((flags34 & 0x22) == 0)
+        {
+            MouseDown(1, pos, false);
+            return;
+        }
+    }
+    else if ((flags34 & 0x22) != 0)
+    {
+        MouseUp(1, pos);
+    }
 }
 
 // FUNCTION: 0x00518CB0
-void GuiMovie::SetActive(bool active) {
-  this->active = active;
-  if (!active) {
-    RemoveFromRenderer();
-  }
+void GuiMovie::SetActive(bool active)
+{
+    this->active = active;
+    if (!active)
+    {
+        RemoveFromRenderer();
+    }
 }
 
 // FUNCTION: 0x00518CD0
-void GuiMovie::FinishSceneFromGame() {
-  int pos[2];
-  pos[0] = 0;
-  pos[1] = 0;
-  SendMouseMove(pos, false);
-  if (movieView != (GFxMovieView *)0) {
-    Invoke("_root.FinishSceneFromGame", 0, 0, 0);
-  }
-  outroStarted = false;
-  state = 1;
+void GuiMovie::FinishSceneFromGame()
+{
+    int pos[2];
+    pos[0] = 0;
+    pos[1] = 0;
+    SendMouseMove(pos, false);
+    if (movieView != (GFxMovieView *)0)
+    {
+        Invoke("_root.FinishSceneFromGame", 0, 0, 0);
+    }
+    outroStarted = false;
+    state = 1;
 }
 
 // FUNCTION: 0x00518D20
-void GuiMovie::StartSceneFromGame() {
-  if (movieView != (GFxMovieView *)0) {
-    Invoke("_root.StartSceneFromGame", 0, 0, 0);
-  }
+void GuiMovie::StartSceneFromGame()
+{
+    if (movieView != (GFxMovieView *)0)
+    {
+        Invoke("_root.StartSceneFromGame", 0, 0, 0);
+    }
 }
 
 // FUNCTION: 0x00518E00
-void GuiMovie::Rewind() {
-  if (state != 2 || (flags & 4) != 0) {
-    StartSceneFromGame();
-  }
-  if (outroStarted) {
-    Invoke("_root.Rewind", 0, 0, 0);
-  }
-  state = 2;
-  outroStarted = false;
+void GuiMovie::Rewind()
+{
+    if (state != 2 || (flags & 4) != 0)
+    {
+        StartSceneFromGame();
+    }
+    if (outroStarted)
+    {
+        Invoke("_root.Rewind", 0, 0, 0);
+    }
+    state = 2;
+    outroStarted = false;
 }
 
 // FUNCTION: 0x005191E0
-bool GuiMovie::HasTokenObserverWithID(unsigned int id) {
-  return observersById.entries.find(id) != observersById.entries.end();
+bool GuiMovie::HasTokenObserverWithID(unsigned int id)
+{
+    return observersById.entries.find(id) != observersById.entries.end();
 }
 
 // FUNCTION: 0x00519340
-bool GuiMovie::HasTokenObserver(ECBase::ECString *label) {
-  return observersByLabel.HasKey(*label);
+bool GuiMovie::HasTokenObserver(ECBase::ECString *label)
+{
+    return observersByLabel.HasKey(*label);
 }
 
 // FUNCTION: 0x00519AA0
-void GuiMovie::QueueTokenValue(unsigned int id, ECBase::ECString *value) {
-  int index = pendingTokenIds.IndexOf(id);
-  if (index == -1) {
-    pendingTokenIds.push_back(id);
-    pendingTokenValues.push_back(*value);
-    return;
-  }
-  *(ECBase::ECString *)pendingTokenValues.At(index) = *value;
+void GuiMovie::QueueTokenValue(unsigned int id, ECBase::ECString *value)
+{
+    int index = pendingTokenIds.IndexOf(id);
+    if (index == -1)
+    {
+        pendingTokenIds.push_back(id);
+        pendingTokenValues.push_back(*value);
+        return;
+    }
+    *(ECBase::ECString *)pendingTokenValues.At(index) = *value;
 }
 
 // FUNCTION: 0x00519B00
-void GuiMovie::DeliverTokens(bool force) {
-  if (!force || (flags & 0x10)) {
-    int batches = 0;
-    unsigned start = 0;
-    unsigned total;
-    total = pendingTokenIds.size();
-    _ReadWriteBarrier();
-    while (total - start > 0) {
-      unsigned count = total - start;
-      ECBase::ECDynArray<const wchar_t *> names(count);
-      for (unsigned i = start; i < total; ++i) {
-        names[i - start] = pendingTokenValues[i].c_str();
-      }
-      GetMovieView()->SetVariableArray(
-          GFxMovie::SA_Int, "TokenManager.BatchTokenReplacementCallbackIDs", 0,
-          &pendingTokenIds[start], count, GFxMovie::SV_Sticky);
-      GetMovieView()->SetVariableArray(
-          GFxMovie::SA_StringW, "TokenManager.BatchTokenReplacementValues", 0,
-          names.GetData(), names.size(), GFxMovie::SV_Sticky);
-      Invoke("TokenManager.PerformBatchTokenReplacements", 0, 0, 0);
-      ++batches;
-      start = total;
-      total = pendingTokenIds.size();
-      if (batches > 10)
-        break;
+void GuiMovie::DeliverTokens(bool force)
+{
+    if (!force || (flags & 0x10))
+    {
+        int batches = 0;
+        unsigned start = 0;
+        unsigned total;
+        total = pendingTokenIds.size();
+        _ReadWriteBarrier();
+        while (total - start > 0)
+        {
+            unsigned count = total - start;
+            ECBase::ECDynArray<const wchar_t *> names(count);
+            for (unsigned i = start; i < total; ++i)
+            {
+                names[i - start] = pendingTokenValues[i].c_str();
+            }
+            GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "TokenManager.BatchTokenReplacementCallbackIDs", 0,
+                                             &pendingTokenIds[start], count, GFxMovie::SV_Sticky);
+            GetMovieView()->SetVariableArray(GFxMovie::SA_StringW, "TokenManager.BatchTokenReplacementValues", 0,
+                                             names.GetData(), names.size(), GFxMovie::SV_Sticky);
+            Invoke("TokenManager.PerformBatchTokenReplacements", 0, 0, 0);
+            ++batches;
+            start = total;
+            total = pendingTokenIds.size();
+            if (batches > 10)
+                break;
+        }
+        pendingTokenIds.Clear(false);
+        pendingTokenValues.Clear(false);
     }
-    pendingTokenIds.Clear(false);
-    pendingTokenValues.Clear(false);
-  }
 }
 
 // FUNCTION: 0x00519EC0
-GuiMovie::~GuiMovie() { renderTarget = (int *)0; }
+GuiMovie::~GuiMovie()
+{
+    renderTarget = (int *)0;
+}
 
 // FUNCTION: 0x0051A3C0
-unsigned int GuiMovie::AddTokenObserver(ECBase::ECString *label,
-                                        ECBase::ECString *tokenPath,
-                                        ECBase::ECString *extra) {
-  ECBase::ECString *lbl = label;
-  unsigned int result;
-  if (HasTokenObserver(lbl)) {
-    void **p = observersByLabel.FindOrDefault(*label);
-    GUI::ScaleformTokenObserver *o = (GUI::ScaleformTokenObserver *)*p;
-    result = o->id;
-    o->Rebind(*extra);
-  } else {
-    unsigned int id = --nextObserverId;
-    result = id;
-    unsigned int key = id;
-    GUI::ScaleformTokenObserver *obs =
-        new GUI::ScaleformTokenObserver(this, lbl, id, tokenPath, extra, 0.0f);
-    observersByLabel.map[*lbl] = obs;
-    observersById.entries[key] = obs;
-    ((SmartData::TokenStringObserver *)obs)->Refresh();
-  }
-  return result;
+unsigned int GuiMovie::AddTokenObserver(ECBase::ECString *label, ECBase::ECString *tokenPath, ECBase::ECString *extra)
+{
+    ECBase::ECString *lbl = label;
+    unsigned int result;
+    if (HasTokenObserver(lbl))
+    {
+        void **p = observersByLabel.FindOrDefault(*label);
+        GUI::ScaleformTokenObserver *o = (GUI::ScaleformTokenObserver *)*p;
+        result = o->id;
+        o->Rebind(*extra);
+    }
+    else
+    {
+        unsigned int id = --nextObserverId;
+        result = id;
+        unsigned int key = id;
+        GUI::ScaleformTokenObserver *obs = new GUI::ScaleformTokenObserver(this, lbl, id, tokenPath, extra, 0.0f);
+        observersByLabel.map[*lbl] = obs;
+        observersById.entries[key] = obs;
+        ((SmartData::TokenStringObserver *)obs)->Refresh();
+    }
+    return result;
 }
 
 // FUNCTION: 0x0051A4A0
-unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id,
-                                              ECBase::ECString *tokenPath,
-                                              float delay) {
-  ECBase::ECString *tp = tokenPath;
-  unsigned int arg = id;
-  if (!HasTokenObserverWithID(arg)) {
-    ECBase::ECString label(L"_cb");
-    label.append((unsigned long)arg);
-    GUI::ScaleformTokenObserver *obj =
-        new GUI::ScaleformTokenObserver(this, &label, arg, tp, &label, delay);
-    observersByLabel.map[label] = obj;
-    observersById.entries[id] = obj;
-    ((SmartData::TokenStringObserver *)obj)->Refresh();
-  } else {
-    void **p = &observersById.FindValue(id);
-    GUI::ScaleformTokenObserver *o = (GUI::ScaleformTokenObserver *)*p;
-    if (o != 0) {
-      o->text = *tp;
-      o->Refresh();
+unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString *tokenPath, float delay)
+{
+    ECBase::ECString *tp = tokenPath;
+    unsigned int arg = id;
+    if (!HasTokenObserverWithID(arg))
+    {
+        ECBase::ECString label(L"_cb");
+        label.append((unsigned long)arg);
+        GUI::ScaleformTokenObserver *obj = new GUI::ScaleformTokenObserver(this, &label, arg, tp, &label, delay);
+        observersByLabel.map[label] = obj;
+        observersById.entries[id] = obj;
+        ((SmartData::TokenStringObserver *)obj)->Refresh();
     }
-  }
-  return arg;
+    else
+    {
+        void **p = &observersById.FindValue(id);
+        GUI::ScaleformTokenObserver *o = (GUI::ScaleformTokenObserver *)*p;
+        if (o != 0)
+        {
+            o->text = *tp;
+            o->Refresh();
+        }
+    }
+    return arg;
 }
 
 // FUNCTION: 0x0051A5D0
-Multithreading::SynchSafePointer<int>
-GuiMovie::BindRenderTargetImage(const ECBase::ECString &imageName, int width,
-                                int height) {
-  static int s_nameCounter;
-  Multithreading::SynchSafePointer<int> handle(0);
-  GFxImageResource *image =
-      (GFxImageResource *)movieView->GetMovieDef()->GetResource(
-          imageName.ToNarrow().c_str());
-  if (image != 0 && (image->GetResourceTypeCode() & 0xFF00) == 0x100) {
-    if (width == -1) {
-      width = image->GetWidth();
+Multithreading::SynchSafePointer<int> GuiMovie::BindRenderTargetImage(const ECBase::ECString &imageName, int width,
+                                                                      int height)
+{
+    static int s_nameCounter;
+    Multithreading::SynchSafePointer<int> handle(0);
+    GFxImageResource *image = (GFxImageResource *)movieView->GetMovieDef()->GetResource(imageName.ToNarrow().c_str());
+    if (image != 0 && (image->GetResourceTypeCode() & 0xFF00) == 0x100)
+    {
+        if (width == -1)
+        {
+            width = image->GetWidth();
+        }
+        if (height == -1)
+        {
+            height = image->GetHeight();
+        }
+        ECBase::ECString label;
+        ECBase::ECString::Format(&label, L"%s%d", imageName.ToNarrow().c_str(), s_nameCounter++);
+        handle = TexManager::TextureManager::Get()->CreateRenderTarget(label, width, height, 1, 3, 1, 0, 1);
+        GPtr<Renderer::GTextureD3D9Impl> texture =
+            *(Renderer::GTextureD3D9Impl *)g_graphics->GetScaleformRenderer()->CreateTexture();
+        texture->InitTextureFromResource(&handle, image->GetWidth(), image->GetHeight());
+        GImageInfo *info = (GImageInfo *)image->GetImageInfo();
+        info->SetTexture(texture, info->GetWidth(), info->GetHeight());
     }
-    if (height == -1) {
-      height = image->GetHeight();
-    }
-    ECBase::ECString label;
-    ECBase::ECString::Format(&label, L"%s%d", imageName.ToNarrow().c_str(),
-                             s_nameCounter++);
-    handle = TexManager::TextureManager::Get()->CreateRenderTarget(
-        label, width, height, 1, 3, 1, 0, 1);
-    GPtr<Renderer::GTextureD3D9Impl> texture =
-        *(Renderer::GTextureD3D9Impl *)g_graphics->GetScaleformRenderer()
-             ->CreateTexture();
-    texture->InitTextureFromResource(&handle, image->GetWidth(),
-                                     image->GetHeight());
-    GImageInfo *info = (GImageInfo *)image->GetImageInfo();
-    info->SetTexture(texture, info->GetWidth(), info->GetHeight());
-  }
-  return handle;
+    return handle;
 }
 
 // FUNCTION: 0x0051A8B0
-void GuiMovie::ProcessAddTokenObserverBatch() {
-  GFxValue &fallback = DAT_00C313D0;
-  unsigned count = GetMovieView()->GetVariableArraySize(
-                       "TokenManager.AddTokenObserverBatchData") /
-                   3;
-  if (count > 0) {
-    unkC4.resize(count * 3);
-    GetMovieView()->GetVariableArray(GFxMovie::SA_Value,
-                                     "TokenManager.AddTokenObserverBatchData",
-                                     0, unkC4.Begin(), unkC4.size());
-    for (unsigned i = 0; i < count; ++i) {
-      unsigned id = static_cast<unsigned>(
-          BatchValueAt(unkC4, 3 * i, fallback).GetNumber());
-      if (BatchValueAt(unkC4, 3 * i + 1, fallback).GetType() ==
-          GFxValue::VT_String) {
-        ECBase::ECString label(
-            BatchValueAt(unkC4, 3 * i + 1, fallback).GetString());
-        AddTokenObserverWithID(
-            id, &label,
-            static_cast<float>(
-                BatchValueAt(unkC4, 3 * i + 2, fallback).GetNumber()));
-      }
+void GuiMovie::ProcessAddTokenObserverBatch()
+{
+    GFxValue &fallback = DAT_00C313D0;
+    unsigned count = GetMovieView()->GetVariableArraySize("TokenManager.AddTokenObserverBatchData") / 3;
+    if (count > 0)
+    {
+        unkC4.resize(count * 3);
+        GetMovieView()->GetVariableArray(GFxMovie::SA_Value, "TokenManager.AddTokenObserverBatchData", 0, unkC4.Begin(),
+                                         unkC4.size());
+        for (unsigned i = 0; i < count; ++i)
+        {
+            unsigned id = static_cast<unsigned>(BatchValueAt(unkC4, 3 * i, fallback).GetNumber());
+            if (BatchValueAt(unkC4, 3 * i + 1, fallback).GetType() == GFxValue::VT_String)
+            {
+                ECBase::ECString label(BatchValueAt(unkC4, 3 * i + 1, fallback).GetString());
+                AddTokenObserverWithID(id, &label,
+                                       static_cast<float>(BatchValueAt(unkC4, 3 * i + 2, fallback).GetNumber()));
+            }
+        }
+        GetMovieView()->SetVariableArraySize("TokenManager.AddTokenObserverBatchData", 0);
     }
-    GetMovieView()->SetVariableArraySize(
-        "TokenManager.AddTokenObserverBatchData", 0);
-  }
 }
 
 // FUNCTION: 0x0051AB70
-void GuiMovie::RemoveTokenObserver(ECBase::ECString *label) {
-  GUI::ScaleformTokenObserver *observer =
-      (GUI::ScaleformTokenObserver *)*observersByLabel.FindOrDefault(*label);
-  if (observer != 0) {
-    unsigned int id = observer->id;
-    observersById.entries.erase(id);
-    observersByLabel.map.erase(*label);
-    delete observer;
-  }
+void GuiMovie::RemoveTokenObserver(ECBase::ECString *label)
+{
+    GUI::ScaleformTokenObserver *observer = (GUI::ScaleformTokenObserver *)*observersByLabel.FindOrDefault(*label);
+    if (observer != 0)
+    {
+        unsigned int id = observer->id;
+        observersById.entries.erase(id);
+        observersByLabel.map.erase(*label);
+        delete observer;
+    }
 }
 
 // FUNCTION: 0x0051ABC0
-void GuiMovie::RemoveTokenObserverByID(unsigned int id) {
-  GUI::ScaleformTokenObserver *observer =
-      (GUI::ScaleformTokenObserver *)observersById.FindValue(id);
-  if (observer != 0) {
-    observersByLabel.map.erase(observer->other80);
-    observersById.entries.erase(id);
-    delete observer;
-  }
+void GuiMovie::RemoveTokenObserverByID(unsigned int id)
+{
+    GUI::ScaleformTokenObserver *observer = (GUI::ScaleformTokenObserver *)observersById.FindValue(id);
+    if (observer != 0)
+    {
+        observersByLabel.map.erase(observer->other80);
+        observersById.entries.erase(id);
+        delete observer;
+    }
 }
 
 // FUNCTION: 0x0051AC10
-void GuiMovie::ProcessRemoveTokenObserverBatch() {
-  unsigned int count = GetMovieView()->GetVariableArraySize(
-      "TokenManager.RemoveTokenObserverBatchData");
-  if (count > 0) {
-    unkD4.resize(count);
-    GetMovieView()->GetVariableArray(
-        GFxMovie::SA_Int, "TokenManager.RemoveTokenObserverBatchData", 0,
-        unkD4.Begin(), unkD4.size());
-    for (unsigned int i = 0; i < count; ++i) {
-      RemoveTokenObserverByID(unkD4[i]);
+void GuiMovie::ProcessRemoveTokenObserverBatch()
+{
+    unsigned int count = GetMovieView()->GetVariableArraySize("TokenManager.RemoveTokenObserverBatchData");
+    if (count > 0)
+    {
+        unkD4.resize(count);
+        GetMovieView()->GetVariableArray(GFxMovie::SA_Int, "TokenManager.RemoveTokenObserverBatchData", 0,
+                                         unkD4.Begin(), unkD4.size());
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            RemoveTokenObserverByID(unkD4[i]);
+        }
+        GetMovieView()->SetVariableArraySize("TokenManager.RemoveTokenObserverBatchData", 0, GFxMovie::SV_Sticky);
     }
-    GetMovieView()->SetVariableArraySize(
-        "TokenManager.RemoveTokenObserverBatchData", 0, GFxMovie::SV_Sticky);
-  }
 }
 
 // FUNCTION: 0x0051ADA0
-void GuiMovie::Step(float dt, float dt2, bool gated) {
-  if (!active) {
-    return;
-  }
-  if (gated && !(flags & 0x10)) {
-    return;
-  }
-  if (movieView != (GFxMovieView *)0) {
-    float delta = (flags & 8) ? dt2 : dt;
-    bool catchUp = (flags & 2) == 0;
-    if (delta > 1.0f) {
-      catchUp = false;
+void GuiMovie::Step(float dt, float dt2, bool gated)
+{
+    if (!active)
+    {
+        return;
     }
-    movieView->IsNoInvisibleAdvanceFlagSet();
-    movieView->Advance(timeScale * delta, catchUp);
-    unk104 = 0;
-    ProcessRemoveTokenObserverBatch();
-    ProcessAddTokenObserverBatch();
-  }
-  if (!outroFlag) {
-    AddToRenderer();
-  }
-  if (!gated && outroStarted) {
-    GFxValue waiting;
-    GetMovieView()->GetVariable(&waiting, "_root.WaitingToBeStopped");
-    if (waiting.GetType() == GFxValue::VT_String) {
-      const char *screen = waiting.GetString();
-      if (strlen(screen) != 0) {
-        GUI::GUISystem *guiSystem = g_GUISystem;
-        guiSystem->CloseScreen(ECBase::ECString(screen));
-        GetMovieView()->SetVariable("_root.WaitingToBeStopped", GFxValue(),
-                                    GFxMovie::SV_Sticky);
-      }
+    if (gated && !(flags & 0x10))
+    {
+        return;
     }
-  }
+    if (movieView != (GFxMovieView *)0)
+    {
+        float delta = (flags & 8) ? dt2 : dt;
+        bool catchUp = (flags & 2) == 0;
+        if (delta > 1.0f)
+        {
+            catchUp = false;
+        }
+        movieView->IsNoInvisibleAdvanceFlagSet();
+        movieView->Advance(timeScale * delta, catchUp);
+        unk104 = 0;
+        ProcessRemoveTokenObserverBatch();
+        ProcessAddTokenObserverBatch();
+    }
+    if (!outroFlag)
+    {
+        AddToRenderer();
+    }
+    if (!gated && outroStarted)
+    {
+        GFxValue waiting;
+        GetMovieView()->GetVariable(&waiting, "_root.WaitingToBeStopped");
+        if (waiting.GetType() == GFxValue::VT_String)
+        {
+            const char *screen = waiting.GetString();
+            if (strlen(screen) != 0)
+            {
+                GUI::GUISystem *guiSystem = g_GUISystem;
+                guiSystem->CloseScreen(ECBase::ECString(screen));
+                GetMovieView()->SetVariable("_root.WaitingToBeStopped", GFxValue(), GFxMovie::SV_Sticky);
+            }
+        }
+    }
 }

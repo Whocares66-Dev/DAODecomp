@@ -9,17 +9,20 @@
 // 0x004E64D0 Multithreading::Semaphore::Semaphore.
 #include <windows.h>
 
-namespace Multithreading {
-class Semaphore {
-public:
-  Semaphore(int initial, int maximum);
-  ~Semaphore();
-  bool Wait(unsigned int timeoutMs);
-  HANDLE handle;
+namespace Multithreading
+{
+class Semaphore
+{
+  public:
+    Semaphore(int initial, int maximum);
+    ~Semaphore();
+    bool Wait(unsigned int timeoutMs);
+    HANDLE handle;
 };
 } // namespace Multithreading
 
 // FUNCTION: 0x004E64D0
-Multithreading::Semaphore::Semaphore(int initial, int maximum) {
-  handle = CreateSemaphoreW(NULL, initial, maximum, NULL);
+Multithreading::Semaphore::Semaphore(int initial, int maximum)
+{
+    handle = CreateSemaphoreW(NULL, initial, maximum, NULL);
 }

@@ -8,8 +8,9 @@ void __cdecl operator delete(void *) throw();
 bool __cdecl WideEqualNoCase(const wchar_t *, const wchar_t *, unsigned);
 unsigned int __cdecl Crc32Wide(void *, int);
 
-namespace ECBase {}
+namespace ECBase
+{
+}
 
 // Attribute<ECString> spacing proves a 0x1C-byte value with no extra fields.
-typedef char
-    ECString_size_must_be_0x1C[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];
+typedef char ECString_size_must_be_0x1C[sizeof(ECBase::ECString) == 0x1C ? 1 : -1];

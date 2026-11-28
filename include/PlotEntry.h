@@ -2,14 +2,15 @@
 // sizeof 0x18 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 
-class PlotEntry {
-public:
-  int a0; // +0x0
-  int a1; // +0x4
-  int a2; // +0x8
-  int a3; // +0xC
-  int a4; // +0x10
-  int a5; // +0x14
+class PlotEntry
+{
+  public:
+    int a0; // +0x0
+    int a1; // +0x4
+    int a2; // +0x8
+    int a3; // +0xC
+    int a4; // +0x10
+    int a5; // +0x14
 };
 typedef char PlotEntry_off_a0[offsetof(PlotEntry, a0) == 0x0 ? 1 : -1];
 typedef char PlotEntry_off_a1[offsetof(PlotEntry, a1) == 0x4 ? 1 : -1];

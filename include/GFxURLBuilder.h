@@ -4,41 +4,51 @@
 #include "GFxLoaderForward.h"
 #include "GFxString.h"
 
-class GFxURLBuilder : public GFxState {
-public:
-  GFxURLBuilder() : GFxState(State_URLBuilder) {}
+class GFxURLBuilder : public GFxState
+{
+  public:
+    GFxURLBuilder() : GFxState(State_URLBuilder)
+    {
+    }
 
-  enum FileUse {
-    File_Regular,
-    File_Import,
-    File_ImageImport,
-    File_LoadMovie,
-    File_LoadVars
-  };
+    enum FileUse
+    {
+        File_Regular,
+        File_Import,
+        File_ImageImport,
+        File_LoadMovie,
+        File_LoadVars
+    };
 
-  struct LocationInfo {
-    FileUse Use;
-    GFxString FileName;
-    GFxString ParentPath;
+    struct LocationInfo
+    {
+        FileUse Use;
+        GFxString FileName;
+        GFxString ParentPath;
 
-    LocationInfo(FileUse useArg, const GFxString &filenameArg)
-        : Use(useArg), FileName(filenameArg) {}
-    LocationInfo(FileUse useArg, const char *filenameArg)
-        : Use(useArg), FileName(filenameArg) {}
-    LocationInfo(FileUse useArg, const GFxString &filenameArg,
-                 const GFxString &athArg)
-        : Use(useArg), FileName(filenameArg), ParentPath(athArg) {}
-    LocationInfo(FileUse useArg, const char *filenameArg, const char *pathArg)
-        : Use(useArg), FileName(filenameArg), ParentPath(pathArg) {}
-  };
+        LocationInfo(FileUse useArg, const GFxString &filenameArg) : Use(useArg), FileName(filenameArg)
+        {
+        }
+        LocationInfo(FileUse useArg, const char *filenameArg) : Use(useArg), FileName(filenameArg)
+        {
+        }
+        LocationInfo(FileUse useArg, const GFxString &filenameArg, const GFxString &athArg)
+            : Use(useArg), FileName(filenameArg), ParentPath(athArg)
+        {
+        }
+        LocationInfo(FileUse useArg, const char *filenameArg, const char *pathArg)
+            : Use(useArg), FileName(filenameArg), ParentPath(pathArg)
+        {
+        }
+    };
 
-  virtual void BuildURL(GFxString *ppath, const LocationInfo &loc);
+    virtual void BuildURL(GFxString *ppath, const LocationInfo &loc);
 
-  static bool IsPathAbsolute(const char *putf8str);
+    static bool IsPathAbsolute(const char *putf8str);
 
-  static bool ExtractFilePath(GFxString *ppath);
+    static bool ExtractFilePath(GFxString *ppath);
 
-private:
-  friend class GFxLoadStates;
-  static void DefaultBuildURL(GFxString *ppath, const LocationInfo &loc);
+  private:
+    friend class GFxLoadStates;
+    static void DefaultBuildURL(GFxString *ppath, const LocationInfo &loc);
 };

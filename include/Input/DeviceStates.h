@@ -11,26 +11,29 @@
 #include "ECInput/IRawInput.h"
 #include "ECInput/Event.h"
 
-class Input::DeviceStates : public ECBase::ECList<ECInput::Event> {
-public:
-  DeviceStates();                          // 0x0087DD00
-  ~DeviceStates();                         // 0x0087DB00
-  static void *Get();                      // 0x00402C30
-  ECInput::IRawInput *GetRawInputDevice(); // 0x004145A0
-  // the raw input device's index, reserved once (inline: AddRawInputDevice
-  // 0x0087DC50)
-  __forceinline unsigned GetRawInputDevice(int) {
-    static int s_guard = 0;
-    if (!(s_guard & 1)) {
-      s_guard |= 1;
-      s_rawInputDeviceIndex = s_nextDeviceIndex++;
+class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
+{
+  public:
+    DeviceStates();                          // 0x0087DD00
+    ~DeviceStates();                         // 0x0087DB00
+    static void *Get();                      // 0x00402C30
+    ECInput::IRawInput *GetRawInputDevice(); // 0x004145A0
+    // the raw input device's index, reserved once (inline: AddRawInputDevice
+    // 0x0087DC50)
+    __forceinline unsigned GetRawInputDevice(int)
+    {
+        static int s_guard = 0;
+        if (!(s_guard & 1))
+        {
+            s_guard |= 1;
+            s_rawInputDeviceIndex = s_nextDeviceIndex++;
+        }
+        return s_rawInputDeviceIndex;
     }
-    return s_rawInputDeviceIndex;
-  }
-  void Poll(void *sink);                              // 0x0087D9E0
-  void GetInputState(unsigned int *word, void *out);  // 0x0087DA50
-  void AddRawInputDevice();                           // 0x0087DC50
-  static int s_nextDeviceIndex;                       // 0x00C1D260
-  static unsigned s_rawInputDeviceIndex;              // 0x00C1D26C
-  ECBase::ECDynArray<ECInput::IRawInput *> rawInputs; // +0x1C
+    void Poll(void *sink);                              // 0x0087D9E0
+    void GetInputState(unsigned int *word, void *out);  // 0x0087DA50
+    void AddRawInputDevice();                           // 0x0087DC50
+    static int s_nextDeviceIndex;                       // 0x00C1D260
+    static unsigned s_rawInputDeviceIndex;              // 0x00C1D26C
+    ECBase::ECDynArray<ECInput::IRawInput *> rawInputs; // +0x1C
 };

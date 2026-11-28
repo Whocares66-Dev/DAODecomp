@@ -1,23 +1,26 @@
 #pragma once
 #include "Messages/Message.h"
-class SellItemMessage : public Messages::Message {
-public:
-  SellItemMessage() : Messages::Message() {
-    creatureId = 0;
-    itemId = 0;
-    count = 0;
-  }
-  static void *Create();
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream);
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
-  unsigned int creatureId;
-  unsigned int itemId;
-  int count;
+class SellItemMessage : public Messages::Message
+{
+  public:
+    SellItemMessage() : Messages::Message()
+    {
+        creatureId = 0;
+        itemId = 0;
+        count = 0;
+    }
+    static void *Create();
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream);
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
+    unsigned int creatureId;
+    unsigned int itemId;
+    int count;
 };

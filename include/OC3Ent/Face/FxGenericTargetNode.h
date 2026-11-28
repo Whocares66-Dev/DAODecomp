@@ -10,18 +10,21 @@
 // inherited byte at +0x34 to 0 (the base sets 1): no member of its own.
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxGenericTargetNode : public FxFaceGraphNode {
-public:
-  static FxObject *Create();                     // 0x00A15490
-  virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A15420
-  virtual FxFaceGraphNode *Clone();              // 0x00A155A0
-  virtual void Serialize(FxArchive &arc);        // 0x00A15440
-  virtual FxClass *vf00();                       // 0x00A15650
-  virtual void vf04();                           // 0x00A15670
-  FxGenericTargetNode();                         // 0x00A15460
-  virtual ~FxGenericTargetNode();                // deleting 0x00A15620
+namespace OC3Ent
+{
+namespace Face
+{
+class FxGenericTargetNode : public FxFaceGraphNode
+{
+  public:
+    static FxObject *Create();                     // 0x00A15490
+    virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A15420
+    virtual FxFaceGraphNode *Clone();              // 0x00A155A0
+    virtual void Serialize(FxArchive &arc);        // 0x00A15440
+    virtual FxClass *vf00();                       // 0x00A15650
+    virtual void vf04();                           // 0x00A15670
+    FxGenericTargetNode();                         // 0x00A15460
+    virtual ~FxGenericTargetNode();                // deleting 0x00A15620
 };
 } // namespace Face
 } // namespace OC3Ent

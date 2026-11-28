@@ -24,447 +24,480 @@
 #include <utility>
 #include <vector>
 
-namespace ECMemory {
+namespace ECMemory
+{
 void __cdecl Free(void *memory);
 }
 
-namespace D3DDriver {
+namespace D3DDriver
+{
 unsigned int __cdecl GetVertexElementTypeSize(int type);
 }
 
 typedef std::pair<unsigned int, unsigned int> RangePair;
 typedef ECBase::ECDynArray<RangePair> RangeVec;
 
-template <>
-ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
-template <>
-ECBase::ECDynArray<std::pair<unsigned int, unsigned int> >::ECDynArray(
-    unsigned int);
-template <>
-__declspec(nothrow) void
-std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
-inline Math::Sphere::~Sphere() {}
-template <>
-void std::vector<Renderer::VertexStreamEntry>::push_back(
-    const Renderer::VertexStreamEntry &);
+template <> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
+template <> ECBase::ECDynArray<std::pair<unsigned int, unsigned int> >::ECDynArray(unsigned int);
+template <> __declspec(nothrow) void std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
+inline Math::Sphere::~Sphere()
+{
+}
+template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
 
-static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth) {
-  const NxMeshData *mesh = static_cast<const NxMeshData *>(cloth->meshData);
-  return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
+static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
+{
+    const NxMeshData *mesh = static_cast<const NxMeshData *>(cloth->meshData);
+    return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
 
 // FUNCTION: 0x00563500
-void GraphicsStructures::ObjectNodeCloth::ClearPhysicsActor() {
-  physicsCloth = 0;
+void GraphicsStructures::ObjectNodeCloth::ClearPhysicsActor()
+{
+    physicsCloth = 0;
 }
 
 // FUNCTION: 0x00563510
-void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette() {
-  if (physicsCloth != 0) {
-    Graphics::Batch *batch = static_cast<Graphics::Batch *>(GetDrawBatch());
-    batch->SetElementCount(
-        *static_cast<NxMeshData *>(physicsCloth->meshData)->numIndicesPtr);
-  }
+void GraphicsStructures::ObjectNodeCloth::UpdateBonePalette()
+{
+    if (physicsCloth != 0)
+    {
+        Graphics::Batch *batch = static_cast<Graphics::Batch *>(GetDrawBatch());
+        batch->SetElementCount(*static_cast<NxMeshData *>(physicsCloth->meshData)->numIndicesPtr);
+    }
 }
 
 // FUNCTION: 0x00563550
-bool GraphicsStructures::ObjectNodeCloth::SetRestMesh(int unused,
-                                                      MeshChunk *prototype,
-                                                      bool tearable) {
-  restMesh = prototype;
-  this->tearable = tearable;
-  return true;
+bool GraphicsStructures::ObjectNodeCloth::SetRestMesh(int unused, MeshChunk *prototype, bool tearable)
+{
+    restMesh = prototype;
+    this->tearable = tearable;
+    return true;
 }
 
 // FUNCTION: 0x00563570
-void GraphicsStructures::ObjectNodeCloth::EnableSimulation() {
-  physicsCloth->ClearStatic();
-  simulationEnabled = true;
+void GraphicsStructures::ObjectNodeCloth::EnableSimulation()
+{
+    physicsCloth->ClearStatic();
+    simulationEnabled = true;
 }
 
 // FUNCTION: 0x00563590
-void GraphicsStructures::ObjectNodeCloth::DisableSimulation() {
-  physicsCloth->SetStatic();
-  simulationEnabled = false;
+void GraphicsStructures::ObjectNodeCloth::DisableSimulation()
+{
+    physicsCloth->SetStatic();
+    simulationEnabled = false;
 }
 
 // FUNCTION: 0x005635B0
-void GraphicsStructures::ObjectNodeCloth::SetWindEnabled(bool enabled) {
-  windEnabled = enabled;
-  if (!enabled && physicsCloth != 0) {
-    physicsCloth->physicsObject->scene->SetClothParameter(physicsCloth->nxCloth,
-                                                          0.0f, 0xc);
-    physicsCloth->physicsObject->scene->SetClothParameter(physicsCloth->nxCloth,
-                                                          0.0f, 0xd);
-    physicsCloth->physicsObject->scene->SetClothParameter(physicsCloth->nxCloth,
-                                                          0.0f, 0xe);
-  }
+void GraphicsStructures::ObjectNodeCloth::SetWindEnabled(bool enabled)
+{
+    windEnabled = enabled;
+    if (!enabled && physicsCloth != 0)
+    {
+        physicsCloth->physicsObject->scene->SetClothParameter(physicsCloth->nxCloth, 0.0f, 0xc);
+        physicsCloth->physicsObject->scene->SetClothParameter(physicsCloth->nxCloth, 0.0f, 0xd);
+        physicsCloth->physicsObject->scene->SetClothParameter(physicsCloth->nxCloth, 0.0f, 0xe);
+    }
 }
 
 // FUNCTION: 0x00563620
-void GraphicsStructures::ObjectNodeCloth::SetWindSpace(int space) {
-  windSpace = space;
+void GraphicsStructures::ObjectNodeCloth::SetWindSpace(int space)
+{
+    windSpace = space;
 }
 
 // FUNCTION: 0x00563630
-void GraphicsStructures::ObjectNodeCloth::ReleaseMeshData(
-    NxMeshData *meshData) {
-  if (meshData != 0) {
-    if (meshData->verticesPosBegin != 0) {
-      ECMemory::Free(meshData->verticesPosBegin);
-      meshData->verticesPosBegin = 0;
+void GraphicsStructures::ObjectNodeCloth::ReleaseMeshData(NxMeshData *meshData)
+{
+    if (meshData != 0)
+    {
+        if (meshData->verticesPosBegin != 0)
+        {
+            ECMemory::Free(meshData->verticesPosBegin);
+            meshData->verticesPosBegin = 0;
+        }
+        if (meshData->numVerticesPtr != 0)
+        {
+            ECMemory::Free(meshData->numVerticesPtr);
+            meshData->numVerticesPtr = 0;
+        }
+        if (meshData->indicesBegin != 0)
+        {
+            ECMemory::Free(meshData->indicesBegin);
+            meshData->indicesBegin = 0;
+        }
+        if (meshData->numIndicesPtr != 0)
+        {
+            ECMemory::Free(meshData->numIndicesPtr);
+            meshData->numIndicesPtr = 0;
+        }
+        if (meshData->parentIndicesBegin != 0)
+        {
+            ECMemory::Free(meshData->parentIndicesBegin);
+            meshData->parentIndicesBegin = 0;
+        }
+        if (meshData->numParentIndicesPtr != 0)
+        {
+            ECMemory::Free(meshData->numParentIndicesPtr);
+            meshData->numParentIndicesPtr = 0;
+        }
+        ECMemory::Free(meshData);
+        workingVertices = 0;
+        unk445 = false;
     }
-    if (meshData->numVerticesPtr != 0) {
-      ECMemory::Free(meshData->numVerticesPtr);
-      meshData->numVerticesPtr = 0;
-    }
-    if (meshData->indicesBegin != 0) {
-      ECMemory::Free(meshData->indicesBegin);
-      meshData->indicesBegin = 0;
-    }
-    if (meshData->numIndicesPtr != 0) {
-      ECMemory::Free(meshData->numIndicesPtr);
-      meshData->numIndicesPtr = 0;
-    }
-    if (meshData->parentIndicesBegin != 0) {
-      ECMemory::Free(meshData->parentIndicesBegin);
-      meshData->parentIndicesBegin = 0;
-    }
-    if (meshData->numParentIndicesPtr != 0) {
-      ECMemory::Free(meshData->numParentIndicesPtr);
-      meshData->numParentIndicesPtr = 0;
-    }
-    ECMemory::Free(meshData);
-    workingVertices = 0;
-    unk445 = false;
-  }
 }
 
 // FUNCTION: 0x005636D0
-void GraphicsStructures::ObjectNodeCloth::ReleaseRenderBuffers() {
-  Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-  if (vertexBuffer != 0) {
-    driver->DestroyStream(vertexBuffer);
-    vertexBuffer = 0;
-  }
-  if (indexBuffer != 0) {
-    driver->DestroyStream(indexBuffer);
-    indexBuffer = 0;
-  }
+void GraphicsStructures::ObjectNodeCloth::ReleaseRenderBuffers()
+{
+    Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
+    if (vertexBuffer != 0)
+    {
+        driver->DestroyStream(vertexBuffer);
+        vertexBuffer = 0;
+    }
+    if (indexBuffer != 0)
+    {
+        driver->DestroyStream(indexBuffer);
+        indexBuffer = 0;
+    }
 }
 
 // FUNCTION: 0x00563720
-void GraphicsStructures::ObjectNodeCloth::FreeVertexDeclaration() {
-  if (vertexDeclaration) {
-    delete[] vertexDeclaration;
-  }
+void GraphicsStructures::ObjectNodeCloth::FreeVertexDeclaration()
+{
+    if (vertexDeclaration)
+    {
+        delete[] vertexDeclaration;
+    }
 }
 
 // FUNCTION: 0x00563740
-bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(
-    void *materialName) {
-  if (materialInstance != 0) {
-    delete materialInstance;
-  }
-  Graphics::MaterialObjectManager *manager =
-      Graphics::MaterialObjectManager::Get();
-  Graphics::MaterialObjectInstance *instance =
-      static_cast<Graphics::MaterialObjectInstance *>(
-          manager->CreateInstance(materialName));
-  materialInstance = instance;
-  if (instance != 0) {
-    return true;
-  }
-  return false;
+bool GraphicsStructures::ObjectNodeCloth::CreateMaterialInstance(void *materialName)
+{
+    if (materialInstance != 0)
+    {
+        delete materialInstance;
+    }
+    Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
+    Graphics::MaterialObjectInstance *instance =
+        static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(materialName));
+    materialInstance = instance;
+    if (instance != 0)
+    {
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x005637B0
-void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a,
-                                                               void *matrix,
-                                                               void *c) {
-  ObjectNode::UpdateWorldTransform(a, matrix, c);
-  if (!physicsCloth) {
-    return;
-  }
-  if (physicsCloth->IsDynamic() || simulationEnabled) {
-    if (static_cast<Physics::IPhysicsScene *>(
-            owner->GetScene()->GetPhysicsScene(0))
-            ->vfunction28()) {
-      return;
+void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *matrix, void *c)
+{
+    ObjectNode::UpdateWorldTransform(a, matrix, c);
+    if (!physicsCloth)
+    {
+        return;
     }
-  }
-  Math::Matrix4x4f *world = static_cast<Math::Matrix4x4f *>(matrix);
-  if (memcmp(world, &simulationWorldMatrix, 64)) {
-    Math::Matrix4x4f copy;
-    Math::Matrix4x4f inverse;
-    Math::Matrix4x4f result;
-    simulationWorldMatrix.InverseRigid(&inverse.m00);
-    copy = *world;
-    Math::Matrix4x4f::Multiply(&result, &copy, &inverse);
-    simulationWorldMatrix = copy;
-    physicsCloth->ClearStatic();
-    physicsCloth->WakeUp();
-    unk448 = true;
-  }
+    if (physicsCloth->IsDynamic() || simulationEnabled)
+    {
+        if (static_cast<Physics::IPhysicsScene *>(owner->GetScene()->GetPhysicsScene(0))->vfunction28())
+        {
+            return;
+        }
+    }
+    Math::Matrix4x4f *world = static_cast<Math::Matrix4x4f *>(matrix);
+    if (memcmp(world, &simulationWorldMatrix, 64) != 0)
+    {
+        Math::Matrix4x4f copy;
+        Math::Matrix4x4f inverse;
+        Math::Matrix4x4f result;
+        simulationWorldMatrix.InverseRigid(&inverse.m00);
+        copy = *world;
+        Math::Matrix4x4f::Multiply(&result, &copy, &inverse);
+        simulationWorldMatrix = copy;
+        physicsCloth->ClearStatic();
+        physicsCloth->WakeUp();
+        unk448 = true;
+    }
 }
 
 // FUNCTION: 0x00563D60
-bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(
-    NxMeshData *meshData) {
-  ReleaseRenderBuffers();
-  if (meshData->verticesPosBegin != 0 && meshData->verticesNormalBegin != 0 &&
-      meshData->indicesBegin != 0 && vertexStride != 0) {
-    vertexBuffer = 0;
-    indexBuffer = 0;
-    D3DDriver::D3DGraphicsDriverManager *mgr =
-        D3DDriver::D3DGraphicsDriverManager::Get();
-    Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-    vertexBuffer =
-        static_cast<D3DDriver::D3DVertexStream *>(dev->CreateVertexStream(
-            0, meshData->maxVertices * vertexStride, 3, 1, 0, 0));
-    indexBuffer = dev->CreateIndexStream(0, meshData->maxIndices * 4, 3, 1);
-    if (indexBuffer != 0 && vertexBuffer != 0) {
-      return true;
-    }
+bool GraphicsStructures::ObjectNodeCloth::CreateRenderBuffers(NxMeshData *meshData)
+{
     ReleaseRenderBuffers();
-  }
-  return false;
+    if (meshData->verticesPosBegin != 0 && meshData->verticesNormalBegin != 0 && meshData->indicesBegin != 0 &&
+        vertexStride != 0)
+    {
+        vertexBuffer = 0;
+        indexBuffer = 0;
+        D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
+        vertexBuffer = static_cast<D3DDriver::D3DVertexStream *>(
+            dev->CreateVertexStream(0, meshData->maxVertices * vertexStride, 3, 1, 0, 0));
+        indexBuffer = dev->CreateIndexStream(0, meshData->maxIndices * 4, 3, 1);
+        if (indexBuffer != 0 && vertexBuffer != 0)
+        {
+            return true;
+        }
+        ReleaseRenderBuffers();
+    }
+    return false;
 }
 
 // FUNCTION: 0x00563E20
-bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(
-    void *vertexElements) {
-  FreeVertexDeclaration();
-  unsigned int count = CountVertexElements(vertexElements);
-  vertexDeclaration = new VertexElement[count];
-  if (vertexDeclaration == 0) {
-    return false;
-  }
-  memcpy((void *)vertexDeclaration, vertexElements,
-         count * sizeof(VertexElement));
-  if (count - 1 > 0) {
-    unsigned int nextElement = 1;
-    for (unsigned int offset = 0; offset < count - 1; ++offset) {
-      if (vertexDeclaration[offset].usage == 0 ||
-          vertexDeclaration[offset].usage == 3) {
-        int diff = D3DDriver::GetVertexElementTypeSize(
-                       vertexDeclaration[offset].unk8) -
-                   D3DDriver::GetVertexElementTypeSize(2);
-        vertexDeclaration[offset].unk8 = 2;
-        if (nextElement < count) {
-          unsigned int remaining = count - nextElement;
-          unsigned int next = offset + 1;
-          do {
-            VertexElement *element = vertexDeclaration + next;
-            if (element->stream != -1) {
-              element->unk4 -= diff;
-            }
-            ++next;
-            --remaining;
-          } while (remaining != 0);
-        }
-      }
-      ++nextElement;
+bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexElements)
+{
+    FreeVertexDeclaration();
+    unsigned int count = CountVertexElements(vertexElements);
+    vertexDeclaration = new VertexElement[count];
+    if (vertexDeclaration == 0)
+    {
+        return false;
     }
-  }
-  return true;
+    memcpy((void *)vertexDeclaration, vertexElements, count * sizeof(VertexElement));
+    if (count - 1 > 0)
+    {
+        unsigned int nextElement = 1;
+        for (unsigned int offset = 0; offset < count - 1; ++offset)
+        {
+            if (vertexDeclaration[offset].usage == 0 || vertexDeclaration[offset].usage == 3)
+            {
+                int diff = D3DDriver::GetVertexElementTypeSize(vertexDeclaration[offset].unk8) -
+                           D3DDriver::GetVertexElementTypeSize(2);
+                vertexDeclaration[offset].unk8 = 2;
+                if (nextElement < count)
+                {
+                    unsigned int remaining = count - nextElement;
+                    unsigned int next = offset + 1;
+                    do
+                    {
+                        VertexElement *element = vertexDeclaration + next;
+                        if (element->stream != -1)
+                        {
+                            element->unk4 -= diff;
+                        }
+                        ++next;
+                        --remaining;
+                    } while (remaining != 0);
+                }
+            }
+            ++nextElement;
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x00563F80
-void GraphicsStructures::ObjectNodeCloth::CollectResourceFootprint(
-    void *visitor) {
-  Graphics::MemoryFootprintTally *tally =
-      static_cast<Graphics::MemoryFootprintTally *>(visitor);
-  unsigned int saved = tally->flags;
-  tally->flags = 0x10;
-  ObjectNode::CollectResourceFootprint(visitor);
-  if (vertexBuffer != 0) {
-    vertexBuffer->CollectResourceFootprint(tally);
-  }
-  if (indexBuffer != 0) {
-    indexBuffer->CollectResourceFootprint(tally);
-  }
-  tally->flags = saved;
+void GraphicsStructures::ObjectNodeCloth::CollectResourceFootprint(void *visitor)
+{
+    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    unsigned int saved = tally->flags;
+    tally->flags = 0x10;
+    ObjectNode::CollectResourceFootprint(visitor);
+    if (vertexBuffer != 0)
+    {
+        vertexBuffer->CollectResourceFootprint(tally);
+    }
+    if (indexBuffer != 0)
+    {
+        indexBuffer->CollectResourceFootprint(tally);
+    }
+    tally->flags = saved;
 }
 
 // FUNCTION: 0x005641B0
-bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData() {
-  if (HasParentData(physicsCloth)) {
-    NxMeshData *mesh = static_cast<NxMeshData *>(physicsCloth->meshData);
-    unsigned int numVertices = *mesh->numVerticesPtr;
-    char *dst = static_cast<char *>(workingVertices);
-    const unsigned int *parentPtr =
-        static_cast<const unsigned int *>(mesh->parentIndicesBegin) +
-        restVertexCount;
-    for (unsigned int v = 0; v < numVertices; ++v) {
-      char *src =
-          static_cast<char *>(workingVertices) + (*parentPtr) * vertexStride;
-      unsigned int rangeCount = uvRanges.size();
-      for (unsigned int i = 0; i < rangeCount; ++i) {
-        memcpy(dst + uvRanges[i].first, src + uvRanges[i].first,
-               uvRanges[i].second);
-      }
+bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
+{
+    if (HasParentData(physicsCloth))
+    {
+        NxMeshData *mesh = static_cast<NxMeshData *>(physicsCloth->meshData);
+        unsigned int numVertices = *mesh->numVerticesPtr;
+        char *dst = static_cast<char *>(workingVertices);
+        const unsigned int *parentPtr = static_cast<const unsigned int *>(mesh->parentIndicesBegin) + restVertexCount;
+        for (unsigned int v = 0; v < numVertices; ++v)
+        {
+            char *src = static_cast<char *>(workingVertices) + (*parentPtr) * vertexStride;
+            unsigned int rangeCount = uvRanges.size();
+            for (unsigned int i = 0; i < rangeCount; ++i)
+            {
+                memcpy(dst + uvRanges[i].first, src + uvRanges[i].first, uvRanges[i].second);
+            }
+        }
+        restVertexCount = numVertices;
     }
-    restVertexCount = numVertices;
-  }
-  return true;
+    return true;
 }
 
 // FUNCTION: 0x00564700
-void GraphicsStructures::ObjectNodeCloth::Render(void *context) {
-  if (unk444) {
-    UploadSimulationResults();
-  }
-  if (unk445) {
-    UpdateBonePalette();
-    materialInstance->Render(GetDrawBatch(), context,
-                             reinterpret_cast<void *>(unk158));
-  }
+void GraphicsStructures::ObjectNodeCloth::Render(void *context)
+{
+    if (unk444)
+    {
+        UploadSimulationResults();
+    }
+    if (unk445)
+    {
+        UpdateBonePalette();
+        materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void *>(unk158));
+    }
 }
 
 // FUNCTION: 0x00564760
-void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context,
-                                                       void *pass,
-                                                       void *index) {
-  if (unk444) {
-    UploadSimulationResults();
-  }
-  if (unk445) {
-    materialInstance->RenderPasses(GetDrawBatch(), context,
-                                   reinterpret_cast<void *>(unk158),
-                                   static_cast<Graphics::MaterialPass *>(pass),
-                                   reinterpret_cast<unsigned int>(index));
-  }
+void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context, void *pass, void *index)
+{
+    if (unk444)
+    {
+        UploadSimulationResults();
+    }
+    if (unk445)
+    {
+        materialInstance->RenderPasses(GetDrawBatch(), context, reinterpret_cast<void *>(unk158),
+                                       static_cast<Graphics::MaterialPass *>(pass),
+                                       reinterpret_cast<unsigned int>(index));
+    }
 }
 
 // FUNCTION: 0x00564810
-GraphicsStructures::ObjectNodeCloth::~ObjectNodeCloth() {
-  if (physicsCloth != 0) {
-    physicsCloth->simulatableNode = 0;
-  }
-  ReleaseRenderBuffers();
-  FreeVertexDeclaration();
-  ObjectNode::ReleaseDrawBatch();
+GraphicsStructures::ObjectNodeCloth::~ObjectNodeCloth()
+{
+    if (physicsCloth != 0)
+    {
+        physicsCloth->simulatableNode = 0;
+    }
+    ReleaseRenderBuffers();
+    FreeVertexDeclaration();
+    ObjectNode::ReleaseDrawBatch();
 }
 
 // FUNCTION: 0x00564940
-int GraphicsStructures::ObjectNodeCloth::GetKind() { return 10; }
+int GraphicsStructures::ObjectNodeCloth::GetKind()
+{
+    return 10;
+}
 
 // FUNCTION: 0x00564EB0
-GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner,
-                                                     void *blueprint)
-    : ObjectNode(static_cast<Object *>(owner),
-                 static_cast<ObjectNodeBlueprint *>(blueprint)),
-      unk3D0(false), physicsCloth(0), restMesh(0), tearable(false), uvRanges(0),
-      vertexDeclaration(0),
-      simulationWorldMatrix(
-          reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())),
-      vertexStride(0), unk444(false), unk445(false), simulateGate(true),
-      simulationEnabled(true), unk448(false), workingVertices(0),
-      restVertexCount(0), vertexBuffer(0), indexBuffer(0), windEnabled(false),
-      windSpace(1), windWorldMatrix(reinterpret_cast<const float *>(
-                        Math::Matrix4x4f::GetIdentity())),
-      unk5B0(false), unk5B1(false), unk5B4(0.0f) {
-  if (EclipseGame::Get() != 0) {
-    if (EclipseGame::Get()->f258 != 0) {
-      s_updateDistanceSq = 2147483648.0f;
+GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner, void *blueprint)
+    : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), unk3D0(false),
+      physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0),
+      simulationWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), vertexStride(0),
+      unk444(false), unk445(false), simulateGate(true), simulationEnabled(true), unk448(false), workingVertices(0),
+      restVertexCount(0), vertexBuffer(0), indexBuffer(0), windEnabled(false), windSpace(1),
+      windWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), unk5B0(false), unk5B1(false),
+      unk5B4(0.0f)
+{
+    if (EclipseGame::Get() != 0)
+    {
+        if (EclipseGame::Get()->f258 != 0)
+        {
+            s_updateDistanceSq = 2147483648.0f;
+        }
     }
-  }
 }
 
 // FUNCTION: 0x005650E0
-bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(
-    NxMeshData *meshData) {
-  ObjectNode::ReleaseDrawBatch();
-  if (meshData != 0 && vertexBuffer != 0 && indexBuffer != 0) {
-    Renderer::VertexStreamEntry elem;
-    elem.stream = vertexBuffer;
-    elem.offset = 0;
-    elem.unk8 = 0;
-    elem.stride = meshData->verticesPosByteStride;
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
-    streams.push_back(elem);
-    Graphics::GraphicsDriver *device =
-        D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    drawBatch = device->CreateIndexedBatch(indexBuffer, &streams, 0, 0, 0, 0, 0,
-                                           vertexDeclaration,
-                                           meshData->maxVertices, 0, 1);
-    return true;
-  }
-  return false;
+bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(NxMeshData *meshData)
+{
+    ObjectNode::ReleaseDrawBatch();
+    if (meshData != 0 && vertexBuffer != 0 && indexBuffer != 0)
+    {
+        Renderer::VertexStreamEntry elem;
+        elem.stream = vertexBuffer;
+        elem.offset = 0;
+        elem.unk8 = 0;
+        elem.stride = meshData->verticesPosByteStride;
+        ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+        streams.push_back(elem);
+        Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+        drawBatch = device->CreateIndexedBatch(indexBuffer, &streams, 0, 0, 0, 0, 0, vertexDeclaration,
+                                               meshData->maxVertices, 0, 1);
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x005651F0
-void __stdcall GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(
-    void *elements, int *outOffset, void *ranges) {
-  if (outOffset != 0) {
-    *outOffset = -1;
-  }
-
-  int *elem = (int *)elements;
-  RangeVec *vec = (RangeVec *)ranges;
-  bool found = false;
-
-  if (*elem != -1) {
-    elem += 3;
-    do {
-      int usage = elem[0];
-      if (usage == 3) {
-        if (!found) {
-          if (outOffset != 0) {
-            *outOffset = elem[-2];
-          }
-          found = true;
-        }
-      } else if (usage == 5 && elem[-3] == 0) {
-        RangePair pr;
-        pr.second = D3DDriver::GetVertexElementTypeSize(elem[-1]);
-        pr.first = elem[-2];
-        vec->push_back(pr);
-      }
-      elem += 6;
-    } while (elem[-3] != -1);
-  }
-
-  if (vec->size() > 0) {
-    std::sort(vec->begin(), vec->end(), std::less<RangePair>());
-    int count = (int)vec->size();
-    for (int i = 0; i < count - 1; ++i) {
-      if ((*vec)[i + 1].first == (*vec)[i].first + (*vec)[i].second) {
-        (*vec)[i].second += (*vec)[i + 1].second;
-        vec->VectorEraseAt(i + 1);
-      }
+void __stdcall GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(void *elements, int *outOffset, void *ranges)
+{
+    if (outOffset != 0)
+    {
+        *outOffset = -1;
     }
-  }
+
+    int *elem = (int *)elements;
+    RangeVec *vec = (RangeVec *)ranges;
+    bool found = false;
+
+    if (*elem != -1)
+    {
+        elem += 3;
+        do
+        {
+            int usage = elem[0];
+            if (usage == 3)
+            {
+                if (!found)
+                {
+                    if (outOffset != 0)
+                    {
+                        *outOffset = elem[-2];
+                    }
+                    found = true;
+                }
+            }
+            else if (usage == 5 && elem[-3] == 0)
+            {
+                RangePair pr;
+                pr.second = D3DDriver::GetVertexElementTypeSize(elem[-1]);
+                pr.first = elem[-2];
+                vec->push_back(pr);
+            }
+            elem += 6;
+        } while (elem[-3] != -1);
+    }
+
+    if (vec->size() > 0)
+    {
+        std::sort(vec->begin(), vec->end(), std::less<RangePair>());
+        int count = (int)vec->size();
+        for (int i = 0; i < count - 1; ++i)
+        {
+            if ((*vec)[i + 1].first == (*vec)[i].first + (*vec)[i].second)
+            {
+                (*vec)[i].second += (*vec)[i + 1].second;
+                vec->VectorEraseAt(i + 1);
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x00565740
-void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(
-    void *physicsObject) {
-  ObjectNode::CreatePhysicsActors(physicsObject);
-  NxMeshData *meshData = CreateMeshData();
-  if (meshData != 0) {
-    if (!CreateRenderBuffers(meshData)) {
-      ReleaseMeshData(meshData);
-      return;
+void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObject)
+{
+    ObjectNode::CreatePhysicsActors(physicsObject);
+    NxMeshData *meshData = CreateMeshData();
+    if (meshData != 0)
+    {
+        if (!CreateRenderBuffers(meshData))
+        {
+            ReleaseMeshData(meshData);
+            return;
+        }
+        if (!CreateDrawBatch(meshData))
+        {
+            ReleaseMeshData(meshData);
+            return;
+        }
+        ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
+        physicsCloth = static_cast<Physics::PhysicsObject *>(physicsObject)
+                           ->CreateCloth(reinterpret_cast<Physics::ClothDesc *>(clothBlueprint->clothDesc),
+                                         static_cast<Physics::PhysicsCloth *>(GetName()), meshData);
     }
-    if (!CreateDrawBatch(meshData)) {
-      ReleaseMeshData(meshData);
-      return;
-    }
-    ObjectNodeClothBlueprint *clothBlueprint = blueprint->GetClothBlueprint();
-    physicsCloth =
-        static_cast<Physics::PhysicsObject *>(physicsObject)
-            ->CreateCloth(reinterpret_cast<Physics::ClothDesc *>(
-                              clothBlueprint->clothDesc),
-                          static_cast<Physics::PhysicsCloth *>(GetName()),
-                          meshData);
-  }
 }
 
 // FUNCTION: 0x005B3650
-GraphicsStructures::ObjectNodeCloth *__cdecl
-CreateObjectNodeCloth(void *memory, GraphicsStructures::Object *owner,
-                      GraphicsStructures::ObjectNodeClothBlueprint *blueprint) {
-  return new (memory) GraphicsStructures::ObjectNodeCloth(owner, blueprint);
+GraphicsStructures::ObjectNodeCloth *__cdecl CreateObjectNodeCloth(
+    void *memory, GraphicsStructures::Object *owner, GraphicsStructures::ObjectNodeClothBlueprint *blueprint)
+{
+    return new (memory) GraphicsStructures::ObjectNodeCloth(owner, blueprint);
 }

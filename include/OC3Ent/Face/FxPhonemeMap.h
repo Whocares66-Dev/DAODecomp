@@ -12,24 +12,28 @@
 #include "OC3Ent/Face/FxObject.h"
 #include "OC3Ent/Face/FxArray.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxPhonemeMap : public FxObject {
-public:
-  virtual void Serialize(FxArchive &arc); // 0x00A17820
-  virtual FxClass *vf00();                // 0x00A17960
-  virtual void vf04();                    // 0x00A17980
-  struct Record {
-    unsigned int unk0;
-    FxName name;
-    float weight; // +0x8 serialized by 0x00A17400
-  };
+namespace OC3Ent
+{
+namespace Face
+{
+class FxPhonemeMap : public FxObject
+{
+  public:
+    virtual void Serialize(FxArchive &arc); // 0x00A17820
+    virtual FxClass *vf00();                // 0x00A17960
+    virtual void vf04();                    // 0x00A17980
+    struct Record
+    {
+        unsigned int unk0;
+        FxName name;
+        float weight; // +0x8 serialized by 0x00A17400
+    };
 
-  FxPhonemeMap();          // 0x00A177A0
-  virtual ~FxPhonemeMap(); // body 0x00A17730, deleting 0x00A17800
+    FxPhonemeMap();          // 0x00A177A0
+    virtual ~FxPhonemeMap(); // body 0x00A17730, deleting 0x00A17800
 
-  FxArray<Record> records; // +0x4
-  FxArray<FxName> names;   // +0x10
+    FxArray<Record> records; // +0x4
+    FxArray<FxName> names;   // +0x10
 };
 } // namespace Face
 } // namespace OC3Ent

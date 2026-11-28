@@ -9,63 +9,75 @@
 // and this file matches as-is (best.cpp).
 #include <map>
 
-struct FloatyRef {
-  int pad[4];
-  void *owner;
+struct FloatyRef
+{
+    int pad[4];
+    void *owner;
 };
 
-namespace GUI {
-class GUIFloatyLayer {
-public:
-  void RemoveFloaty(unsigned int *floatyId);
+namespace GUI
+{
+class GUIFloatyLayer
+{
+  public:
+    void RemoveFloaty(unsigned int *floatyId);
 };
 } // namespace GUI
 
-class ObjectMap {
-public:
-  typedef std::map<unsigned int *, FloatyRef *> Map;
-  Map m_map;
-  unsigned int *m_defaultKey;
-  FloatyRef *m_defaultValue;
+class ObjectMap
+{
+  public:
+    typedef std::map<unsigned int *, FloatyRef *> Map;
+    Map m_map;
+    unsigned int *m_defaultKey;
+    FloatyRef *m_defaultValue;
 
-  struct Iterator {
-    Map::const_iterator it;
-    bool valid;
-  };
+    struct Iterator
+    {
+        Map::const_iterator it;
+        bool valid;
+    };
 
-  unsigned int *const &Key(const Iterator &i) const {
-    if (i.valid)
-      return i.it->first;
-    return m_defaultKey;
-  }
-  FloatyRef *const &Value(const Iterator &i) const {
-    if (i.valid)
-      return i.it->second;
-    return m_defaultValue;
-  }
-  void Next(Iterator &i) const {
-    if (i.valid) {
-      ++i.it;
-      if (i.it == m_map.end())
-        i.valid = false;
+    unsigned int *const &Key(const Iterator &i) const
+    {
+        if (i.valid)
+            return i.it->first;
+        return m_defaultKey;
     }
-  }
+    FloatyRef *const &Value(const Iterator &i) const
+    {
+        if (i.valid)
+            return i.it->second;
+        return m_defaultValue;
+    }
+    void Next(Iterator &i) const
+    {
+        if (i.valid)
+        {
+            ++i.it;
+            if (i.it == m_map.end())
+                i.valid = false;
+        }
+    }
 
-  void EraseAllWithValue(void *owner);
+    void EraseAllWithValue(void *owner);
 };
 
 // FUNCTION: 0x0063DD70
-void ObjectMap::EraseAllWithValue(void *owner) {
-  Iterator i;
-  if (m_map.size() != 0) {
-    i.it = m_map.begin();
-    i.valid = true;
-    do {
-      unsigned int *id = Key(i);
-      FloatyRef *v = Value(i);
-      Next(i);
-      if (v && v->owner == owner)
-        ((GUI::GUIFloatyLayer *)this)->RemoveFloaty(id);
-    } while (i.valid);
-  }
+void ObjectMap::EraseAllWithValue(void *owner)
+{
+    Iterator i;
+    if (m_map.size() != 0)
+    {
+        i.it = m_map.begin();
+        i.valid = true;
+        do
+        {
+            unsigned int *id = Key(i);
+            FloatyRef *v = Value(i);
+            Next(i);
+            if (v && v->owner == owner)
+                ((GUI::GUIFloatyLayer *)this)->RemoveFloaty(id);
+        } while (i.valid);
+    }
 }

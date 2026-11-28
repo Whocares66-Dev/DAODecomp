@@ -17,17 +17,21 @@
 #include "Multithreading/Task.h"
 #include <stddef.h>
 
-namespace GraphicsStructures {
-class ConstructTask : public Multithreading::Task {
-public:
-  ConstructTask() : Multithreading::Task(5) { unk18 = 0; }
-  // +0x18: the object the subclass's Execute builds
-  // (ConstructObjectTask::Execute 0x00572C40 stores the manager's result here,
-  // MorphMerge's 0x00572E3B `mov [esi+0x18],eax`); its class differs per
-  // subclass and the exe does not show a common one.
-  void *unk18;
+namespace GraphicsStructures
+{
+class ConstructTask : public Multithreading::Task
+{
+  public:
+    ConstructTask() : Multithreading::Task(5)
+    {
+        unk18 = 0;
+    }
+    // +0x18: the object the subclass's Execute builds
+    // (ConstructObjectTask::Execute 0x00572C40 stores the manager's result here,
+    // MorphMerge's 0x00572E3B `mov [esi+0x18],eax`); its class differs per
+    // subclass and the exe does not show a common one.
+    void *unk18;
 };
 typedef char ConstructTask_size[sizeof(ConstructTask) == 0x1C ? 1 : -1];
-typedef char
-    ConstructTask_off_unk18[offsetof(ConstructTask, unk18) == 0x18 ? 1 : -1];
+typedef char ConstructTask_off_unk18[offsetof(ConstructTask, unk18) == 0x18 ? 1 : -1];
 } // namespace GraphicsStructures

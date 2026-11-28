@@ -4,46 +4,52 @@
 #include <stddef.h>
 #include <stdarg.h>
 
-struct Value {
-  double FUN_00983A20(unsigned value);
-  void FUN_00983360();
+struct Value
+{
+    double FUN_00983A20(unsigned value);
+    void FUN_00983360();
 };
-struct State {
-  int unk0;
-  unsigned char *target;
-  int pad8[4];
-  unsigned index;
-  char *FUN_00983430(unsigned offset);
+struct State
+{
+    int unk0;
+    unsigned char *target;
+    int pad8[4];
+    unsigned index;
+    char *FUN_00983430(unsigned offset);
 };
 // Calculates atan of a value and stores it in the context's buffer.
 
-struct MemberVisitor {
-  virtual void Visit();
-  void *unk4;
-  void *unk8;
-  MemberVisitor(void *, void *);
+struct MemberVisitor
+{
+    virtual void Visit();
+    void *unk4;
+    void *unk8;
+    MemberVisitor(void *, void *);
 };
 
 // Initializes a visitor and invokes the supplied object's callback when
 // present.
 
-struct GFxLogTarget {
-  virtual void unk0();
-  virtual void Log(int, const char *, va_list);
+struct GFxLogTarget
+{
+    virtual void unk0();
+    virtual void Log(int, const char *, va_list);
 };
-struct GFxLogState {
-  int unk0;
-  GFxLogTarget *target;
-  char unk8[2];
-  char unkA;
-  char unkB;
-  const char *unkC;
+struct GFxLogState
+{
+    int unk0;
+    GFxLogTarget *target;
+    char unk8[2];
+    char unkA;
+    char unkB;
+    const char *unkC;
 };
-class GFxHolder {
-public:
-  char pad0[0xa4];
-  GFxLogState *state;
-  GFxLogTarget *Forward();
+class GFxHolder
+{
+  public:
+    char pad0[0xa4];
+    GFxLogState *state;
+    GFxLogTarget *Forward();
 };
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 // Forwards a warning to the configured log target, adding the context when
@@ -51,229 +57,271 @@ int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 
 struct Source;
 struct Object;
-struct Target {
-  void FUN_00983EA0(Source *);
+struct Target
+{
+    void FUN_00983EA0(Source *);
 };
-struct GASValue {
-  void FUN_00984200(Object *);
+struct GASValue
+{
+    void FUN_00984200(Object *);
 };
-struct Holder09333B0 {
-  char *ptr;
-  char flag;
-  char pad[7];
-  char *GetOffset();
+struct Holder09333B0
+{
+    char *ptr;
+    char flag;
+    char pad[7];
+    char *GetOffset();
 };
-char *Holder09333B0::GetOffset() {
-  if (flag) {
-    if (ptr)
-      return ptr + 0x10;
-  } else if (ptr)
-    return ptr + 0x6c;
-  return 0;
+char *Holder09333B0::GetOffset()
+{
+    if (flag)
+    {
+        if (ptr)
+            return ptr + 0x10;
+    }
+    else if (ptr)
+        return ptr + 0x6c;
+    return 0;
 }
 struct Interface;
-struct ContextVtable {
-  char pad[0x290];
-  Object *unk290;
+struct ContextVtable
+{
+    char pad[0x290];
+    Object *unk290;
 };
-struct Context {
-  ContextVtable *vtable;
+struct Context
+{
+    ContextVtable *vtable;
 };
-struct InterfaceVtable {
-  void *p0;
-  void *p4;
-  int(__thiscall *type)(Interface *);
-  void *pad[8];
-  bool(__thiscall *test)(Interface *, Context *, int, int);
+struct InterfaceVtable
+{
+    void *p0;
+    void *p4;
+    int(__thiscall *type)(Interface *);
+    void *pad[8];
+    bool(__thiscall *test)(Interface *, Context *, int, int);
 };
-struct Interface {
-  InterfaceVtable *vtable;
+struct Interface
+{
+    InterfaceVtable *vtable;
 };
-struct Source {
-  char pad[0x6c];
-  Interface iface;
+struct Source
+{
+    char pad[0x6c];
+    Interface iface;
 };
-struct Object {
-  char pad[0x10];
-  Interface iface;
+struct Object
+{
+    char pad[0x10];
+    Interface iface;
 };
-struct List {
-  Holder09333B0 *items;
-  int count;
+struct List
+{
+    Holder09333B0 *items;
+    int count;
 };
-struct FUN_00933730_Class {
-  char pad[0x74];
-  Source *source;
-  Context context;
-  bool FUN_00933730(int, GASValue *, List *);
+struct FUN_00933730_Class
+{
+    char pad[0x74];
+    Source *source;
+    Context context;
+    bool FUN_00933730(int, GASValue *, List *);
 };
 // Searches the list and fallback objects for a matching interface.
 
-struct ArrayData {
-  void *data;
-  unsigned unk4;
-  unsigned unk8;
+struct ArrayData
+{
+    void *data;
+    unsigned unk4;
+    unsigned unk8;
 };
 
 // Resizes an eight-byte element buffer subject to its capacity flags.
 
-struct RefCounted {
-  int pad0;
-  int unk4;
-  int unk8;
-  int refs;
+struct RefCounted
+{
+    int pad0;
+    int unk4;
+    int unk8;
+    int refs;
 };
-struct FUN_00980E00_T {
-  void FUN_00980E00(const void *src, int zero);
+struct FUN_00980E00_T
+{
+    void FUN_00980E00(const void *src, int zero);
 };
-struct FUN_00933D40_T {
-  int unk0;
-  RefCounted *unk4;
-  int unk8;
-  FUN_00933D40_T *FUN_00933D40(const int *src);
+struct FUN_00933D40_T
+{
+    int unk0;
+    RefCounted *unk4;
+    int unk8;
+    FUN_00933D40_T *FUN_00933D40(const int *src);
 };
 // Forwards a referenced payload into the embedded object at +8.
 
 // Finds an element in a segmented sequence by its reverse index.
-struct FUN_00933D90_Context {
-  int pad00[2];
-  char *unk08;
-  char *unk0C;
-  int pad10[2];
-  char **unk18;
-  unsigned int unk1C;
-  char *FUN_00933D90(unsigned int index);
+struct FUN_00933D90_Context
+{
+    int pad00[2];
+    char *unk08;
+    char *unk0C;
+    int pad10[2];
+    char **unk18;
+    unsigned int unk1C;
+    char *FUN_00933D90(unsigned int index);
 };
 
-struct Array {
-  int begin;
-  int end;
-  int pad8[2];
-  char **values;
-  unsigned count;
+struct Array
+{
+    int begin;
+    int end;
+    int pad8[2];
+    char **values;
+    unsigned count;
 };
-struct Inner {
-  int pad0[2];
-  Array array;
+struct Inner
+{
+    int pad0[2];
+    Array array;
 };
-struct FUN_00933DD0_this {
-  int pad0[8];
-  Inner *inner;
-  int pad24;
-  unsigned index;
-  char *FUN_00933DD0(unsigned value);
+struct FUN_00933DD0_this
+{
+    int pad0[8];
+    Inner *inner;
+    int pad24;
+    unsigned index;
+    char *FUN_00933DD0(unsigned value);
 };
 // Returns the indexed entry in a segmented array after subtracting the
 // argument.
 
-struct State32 {
-  volatile int unk0;
-  volatile unsigned char unk4;
-  volatile unsigned char unk5;
-  unsigned char pad6[2];
-  volatile float unk8;
-  volatile float unkC;
-  volatile float unk10;
-  volatile float unk14;
-  volatile float unk18;
-  volatile float unk1C;
-  State32();
+struct State32
+{
+    volatile int unk0;
+    volatile unsigned char unk4;
+    volatile unsigned char unk5;
+    unsigned char pad6[2];
+    volatile float unk8;
+    volatile float unkC;
+    volatile float unk10;
+    volatile float unk14;
+    volatile float unk18;
+    volatile float unk1C;
+    State32();
 };
 
 // From src/ThirdParty_Scaleform/0x009300B0_FUN_009300B0.cpp
 // FUNCTION: 0x009300B0
-void FUN_009300B0(State *self) {
-  double result =
-      atan(((Value *)self->FUN_00983430(0))->FUN_00983A20(self->index));
-  unsigned char *target = self->target;
-  if (*target >= 5) {
-    ((Value *)target)->FUN_00983360();
-  }
-  *target = 3;
-  *(volatile double *)(target + 4) = result;
+void FUN_009300B0(State *self)
+{
+    double result = atan(((Value *)self->FUN_00983430(0))->FUN_00983A20(self->index));
+    unsigned char *target = self->target;
+    if (*target >= 5)
+    {
+        ((Value *)target)->FUN_00983360();
+    }
+    *target = 3;
+    *(volatile double *)(target + 4) = result;
 }
 
 // From src/ThirdParty_Scaleform/0x00933270_FUN_00933270.cpp
 // FUNCTION: 0x00933270
-MemberVisitor::MemberVisitor(void *a, void *b) {
-  if (b) {
-    void **table = *(void ***)((char *)b + 8);
-    ((void(__thiscall *)(void *))table[0])(b);
-  }
-  unk4 = b;
-  unk8 = a;
+MemberVisitor::MemberVisitor(void *a, void *b)
+{
+    if (b)
+    {
+        void **table = *(void ***)((char *)b + 8);
+        ((void(__thiscall *)(void *))table[0])(b);
+    }
+    unk4 = b;
+    unk8 = a;
 }
 
 // From src/ThirdParty_Scaleform/0x00933510_FUN_00933510.cpp
 // FUNCTION: 0x00933510
-void FUN_00933510(GFxHolder *holder, const char *text, ...) {
-  char buffer[256];
-  va_list args;
-  va_start(args, text);
-  GFxLogState *state = holder->state;
-  if (state) {
-    if (state->target) {
-      if (state->unkA) {
-        strcpy_s(buffer, 256, text);
-        if (buffer[strlen(buffer) - 1] == '\n')
-          buffer[strlen(buffer) - 1] = 0;
-        FUN_0090B0D0(buffer, 256, "%s : %s\n", buffer, state->unkC);
-        state->target->Log(0x21, buffer, args);
-      } else
-        state->target->Log(0x21, text, args);
+void FUN_00933510(GFxHolder *holder, const char *text, ...)
+{
+    char buffer[256];
+    va_list args;
+    va_start(args, text);
+    GFxLogState *state = holder->state;
+    if (state)
+    {
+        if (state->target)
+        {
+            if (state->unkA)
+            {
+                strcpy_s(buffer, 256, text);
+                if (buffer[strlen(buffer) - 1] == '\n')
+                    buffer[strlen(buffer) - 1] = 0;
+                FUN_0090B0D0(buffer, 256, "%s : %s\n", buffer, state->unkC);
+                state->target->Log(0x21, buffer, args);
+            }
+            else
+                state->target->Log(0x21, text, args);
+        }
     }
-  } else if (holder->Forward())
-    holder->Forward()->Log(0x21, text, args);
-  va_end(args);
+    else if (holder->Forward())
+        holder->Forward()->Log(0x21, text, args);
+    va_end(args);
 }
 
 // From src/ThirdParty_Scaleform/0x00933B10_FUN_00933B10.cpp
 // FUNCTION: 0x00933B10
-void __fastcall FUN_00933B10(ArrayData *self, void *,
-                             volatile unsigned requested) {
-  const unsigned packed = self->unk8;
-  unsigned count = requested;
-  unsigned flags = packed >> 30;
-  if (flags) {
-    if ((unsigned char)(flags >> 1) & 1) {
-      if (count < (packed & 0x3fffffff))
-        return;
+void __fastcall FUN_00933B10(ArrayData *self, void *, volatile unsigned requested)
+{
+    const unsigned packed = self->unk8;
+    unsigned count = requested;
+    unsigned flags = packed >> 30;
+    if (flags)
+    {
+        if ((unsigned char)(flags >> 1) & 1)
+        {
+            if (count < (packed & 0x3fffffff))
+                return;
+        }
+        if ((flags & 1) && !count)
+            return;
     }
-    if ((flags & 1) && !count)
-      return;
-  }
-  self->unk8 = (packed & 0xc0000000) | count;
-  if (!count) {
-    if (self->data)
-      GMemory::Free(self->data);
-    self->data = 0;
-  } else if (self->data) {
-    self->data = GMemory::Realloc(self->data, count * 8);
-  } else {
-    unsigned size = count * 8;
-    self->data = GMemory::Alloc(size);
-    memset(self->data, 0, size);
-  }
+    self->unk8 = (packed & 0xc0000000) | count;
+    if (!count)
+    {
+        if (self->data)
+            GMemory::Free(self->data);
+        self->data = 0;
+    }
+    else if (self->data)
+    {
+        self->data = GMemory::Realloc(self->data, count * 8);
+    }
+    else
+    {
+        unsigned size = count * 8;
+        self->data = GMemory::Alloc(size);
+        memset(self->data, 0, size);
+    }
 }
 
 // From src/ThirdParty_Scaleform/0x00933D40_FUN_00933D40.cpp
 // FUNCTION: 0x00933D40
-FUN_00933D40_T *FUN_00933D40_T::FUN_00933D40(const int *src) {
-  unk0 = src[0];
-  unk4 = (RefCounted *)src[1];
-  ++unk4->refs;
-  ((FUN_00980E00_T *)&unk8)->FUN_00980E00(src + 2, 0);
-  return this;
+FUN_00933D40_T *FUN_00933D40_T::FUN_00933D40(const int *src)
+{
+    unk0 = src[0];
+    unk4 = (RefCounted *)src[1];
+    ++unk4->refs;
+    ((FUN_00980E00_T *)&unk8)->FUN_00980E00(src + 2, 0);
+    return this;
 }
 
 // From src/ThirdParty_Scaleform/0x00933D90_FUN_00933D90.cpp
 // FUNCTION: 0x00933D90
-char *FUN_00933D90_Context::FUN_00933D90(unsigned int index) {
-  char *result = 0;
-  unsigned int limit = ((unk08 - unk0C) >> 4) + (unk1C - 1) * 32;
-  if (index <= limit) {
-    unsigned int offset = limit - index;
-    result = unk18[offset >> 5] + (offset & 31) * 16;
-  }
-  return result;
+char *FUN_00933D90_Context::FUN_00933D90(unsigned int index)
+{
+    char *result = 0;
+    unsigned int limit = ((unk08 - unk0C) >> 4) + (unk1C - 1) * 32;
+    if (index <= limit)
+    {
+        unsigned int offset = limit - index;
+        result = unk18[offset >> 5] + (offset & 31) * 16;
+    }
+    return result;
 }

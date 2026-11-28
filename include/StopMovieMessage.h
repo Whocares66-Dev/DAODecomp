@@ -1,19 +1,21 @@
 #pragma once
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
-class StopMovieMessage : public Messages::Message {
-public:
-  StopMovieMessage(const ECBase::ECString &source);
-  StopMovieMessage(const StopMovieMessage &source);
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
+class StopMovieMessage : public Messages::Message
+{
+  public:
+    StopMovieMessage(const ECBase::ECString &source);
+    StopMovieMessage(const StopMovieMessage &source);
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
 
-  virtual void Read(void *stream);
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
-  ECBase::ECString text;
+    virtual void Read(void *stream);
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
+    ECBase::ECString text;
 };

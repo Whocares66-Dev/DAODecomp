@@ -35,17 +35,20 @@ extern unsigned int DAT_00c1e7d8;
 extern unsigned int DAT_00c1e7dc;
 extern ECBase::ECString g_emptyString;
 
-namespace SpeedTree {
+namespace SpeedTree
+{
 void __cdecl SetLightDirection(float *direction);
 }
 
-namespace Renderer {
+namespace Renderer
+{
 
 void BindMainRenderTarget(unsigned char flag);
 void AddClearedResource(void *resource);
 void *CreateFrameBufferResource(const wchar_t *name, int kind);
 
-namespace ShadowMaps {
+namespace ShadowMaps
+{
 
 extern unsigned int s_flags;
 extern int s_nearPartitionIndex;
@@ -78,580 +81,640 @@ extern FBRenderTargetResource *s_temporaryTarget;
 // StopPartition passes the active partition in ECX. The target binding itself
 // uses global state.
 // FUNCTION: 0x004517C0
-void __fastcall RestoreTarget(Partition *) { BindMainRenderTarget(0); }
+void __fastcall RestoreTarget(Partition *)
+{
+    BindMainRenderTarget(0);
+}
 
 // FUNCTION: 0x00451800
-void SetEnabled(unsigned char enabled) {
-  if (enabled != 0) {
-    s_flags = s_flags | 2;
-    return;
-  }
-  s_flags = s_flags & 0xfffffffd;
+void SetEnabled(unsigned char enabled)
+{
+    if (enabled != 0)
+    {
+        s_flags = s_flags | 2;
+        return;
+    }
+    s_flags = s_flags & 0xfffffffd;
 }
 
 // FUNCTION: 0x00451820
-bool IsEnabled() {
-  unsigned char enabled = (unsigned char)((s_flags >> 1) & 1);
-  return enabled;
+bool IsEnabled()
+{
+    unsigned char enabled = (unsigned char)((s_flags >> 1) & 1);
+    return enabled;
 }
 
 // FUNCTION: 0x00451830
-void *GetNearPartition() {
-  if (s_nearPartitionIndex != -1) {
-    return s_partitions + s_nearPartitionIndex;
-  }
-  return 0;
+void *GetNearPartition()
+{
+    if (s_nearPartitionIndex != -1)
+    {
+        return s_partitions + s_nearPartitionIndex;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00451850
-void *GetFarPartition() {
-  if (s_farPartitionIndex != -1) {
-    return s_partitions + s_farPartitionIndex;
-  }
-  return 0;
+void *GetFarPartition()
+{
+    if (s_farPartitionIndex != -1)
+    {
+        return s_partitions + s_farPartitionIndex;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00451870
-void *GetCurrentPartition() {
-  if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1) {
-    return s_partitions + s_currentPartitionIndex;
-  }
-  return 0;
+void *GetCurrentPartition()
+{
+    if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
+    {
+        return s_partitions + s_currentPartitionIndex;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x004518A0
-unsigned int GetPartitionMask(int index) {
-  if (index != -1) {
-    return 1u << index;
-  }
-  return 0xffffffff;
+unsigned int GetPartitionMask(int index)
+{
+    if (index != -1)
+    {
+        return 1u << index;
+    }
+    return 0xffffffff;
 }
 
 // FUNCTION: 0x004518C0
-void GetFrameStamp(int *out) {
-  *out = 0;
-  out[1] = s_frameStamp;
+void GetFrameStamp(int *out)
+{
+    *out = 0;
+    out[1] = s_frameStamp;
 }
 
 // FUNCTION: 0x004518E0
-void BlurPartition(int index) {
-  if (g_graphicsDetailLevel >= 2 && index == 0 && (s_flags & 3) != 0) {
-    FrameBufferStage *stage =
-        static_cast<FrameBufferStage *>(s_partitions->blurStage);
-    stage->RunOwnEvent();
-  }
+void BlurPartition(int index)
+{
+    if (g_graphicsDetailLevel >= 2 && index == 0 && (s_flags & 3) != 0)
+    {
+        FrameBufferStage *stage = static_cast<FrameBufferStage *>(s_partitions->blurStage);
+        stage->RunOwnEvent();
+    }
 }
 
 // FUNCTION: 0x00451910
-void BindBackbuffer() {
-  if ((s_flags & 3) != 0) {
-    BindMainRenderTarget(0);
-  }
+void BindBackbuffer()
+{
+    if ((s_flags & 3) != 0)
+    {
+        BindMainRenderTarget(0);
+    }
 }
 
 // FUNCTION: 0x00451930
-void ReleaseCommander() {
-  if (g_pIPartitionUmbraCommander) {
-    delete g_pIPartitionUmbraCommander;
-    g_pIPartitionUmbraCommander = 0;
-  }
+void ReleaseCommander()
+{
+    if (g_pIPartitionUmbraCommander)
+    {
+        delete g_pIPartitionUmbraCommander;
+        g_pIPartitionUmbraCommander = 0;
+    }
 }
 
 // FUNCTION: 0x00452910
-void ResetPartitions() {
-  if (s_partitions != 0) {
-    unsigned int i = 0;
-    if (i < (unsigned int)s_partitionCount) {
-      do {
-        s_partitions[i].Reset();
-        ++i;
-      } while (i < (unsigned int)s_partitionCount);
+void ResetPartitions()
+{
+    if (s_partitions != 0)
+    {
+        unsigned int i = 0;
+        if (i < (unsigned int)s_partitionCount)
+        {
+            do
+            {
+                s_partitions[i].Reset();
+                ++i;
+            } while (i < (unsigned int)s_partitionCount);
+        }
     }
-  }
 }
 
 // FUNCTION: 0x00452960
-void SetCamera(ICameraInternal *camera) {
-  static float s_cameraMoveThresholdSq = 25.0f;
-  static float s_cameraTurnThresholdCos = 0.95f;
-  static __m128 s_previousCameraPosition;
-  static __m128 s_previousCameraForward;
-  Math::Vector4f pos;
-  pos.x = 0.0f;
-  pos.y = 0.0f;
-  pos.z = 0.0f;
-  s_camera = camera;
-  s_camera->GetPosition(&pos.x);
+void SetCamera(ICameraInternal *camera)
+{
+    static float s_cameraMoveThresholdSq = 25.0f;
+    static float s_cameraTurnThresholdCos = 0.95f;
+    static __m128 s_previousCameraPosition;
+    static __m128 s_previousCameraForward;
+    Math::Vector4f pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    s_camera = camera;
+    s_camera->GetPosition(&pos.x);
 
-  Math::Vector4f fwd;
-  fwd.x = 0.0f;
-  fwd.y = 0.0f;
-  fwd.z = 0.0f;
-  Math::Vector4f delta;
-  delta.v = _mm_sub_ps(pos.v, s_previousCameraPosition);
-  s_camera->GetForward(&fwd.x);
+    Math::Vector4f fwd;
+    fwd.x = 0.0f;
+    fwd.y = 0.0f;
+    fwd.z = 0.0f;
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(pos.v, s_previousCameraPosition);
+    s_camera->GetForward(&fwd.x);
 
-  float dist = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
-  const Math::Vector4f &previous =
-      reinterpret_cast<const Math::Vector4f &>(s_previousCameraForward);
-  float dot = (previous.y * fwd.y + previous.x * fwd.x) + previous.z * fwd.z;
-  if (dist > s_cameraMoveThresholdSq || dot < s_cameraTurnThresholdCos) {
-    s_partitions[0].Invalidate();
-    s_partitions[1].Invalidate();
-  }
+    float dist = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+    const Math::Vector4f &previous = reinterpret_cast<const Math::Vector4f &>(s_previousCameraForward);
+    float dot = (previous.y * fwd.y + previous.x * fwd.x) + previous.z * fwd.z;
+    if (dist > s_cameraMoveThresholdSq || dot < s_cameraTurnThresholdCos)
+    {
+        s_partitions[0].Invalidate();
+        s_partitions[1].Invalidate();
+    }
 
-  s_previousCameraPosition = pos.v;
-  s_previousCameraForward = fwd.v;
-  s_cameraNear = s_camera->GetNear();
-  s_cameraFar = s_camera->GetFar();
+    s_previousCameraPosition = pos.v;
+    s_previousCameraForward = fwd.v;
+    s_cameraNear = s_camera->GetNear();
+    s_cameraFar = s_camera->GetFar();
 }
 
 // FUNCTION: 0x00452A90
-void SetLightDirection(float *direction) {
-  static volatile float s_lightAngleLimit = 0.6f;
-  Math::Vector4f out, in;
-  in.x = direction[0];
-  in.y = direction[1];
-  in.z = direction[2];
-  Vector3 *n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&out),
-                                   reinterpret_cast<Vector3 *>(&in));
-  float limit = s_lightAngleLimit;
-  s_lightDirection.v = *reinterpret_cast<__m128 *>(n);
-  float angle = (float)acos((double)s_lightDirection.z);
-  if (angle > limit) {
-    s_lightDirection.z = -(float)cos((double)limit);
-    n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&out),
-                            reinterpret_cast<Vector3 *>(&s_lightDirection));
+void SetLightDirection(float *direction)
+{
+    static volatile float s_lightAngleLimit = 0.6f;
+    Math::Vector4f out, in;
+    in.x = direction[0];
+    in.y = direction[1];
+    in.z = direction[2];
+    Vector3 *n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<Vector3 *>(&in));
+    float limit = s_lightAngleLimit;
     s_lightDirection.v = *reinterpret_cast<__m128 *>(n);
-  }
+    float angle = (float)acos((double)s_lightDirection.z);
+    if (angle > limit)
+    {
+        s_lightDirection.z = -(float)cos((double)limit);
+        n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<Vector3 *>(&s_lightDirection));
+        s_lightDirection.v = *reinterpret_cast<__m128 *>(n);
+    }
 
-  Math::Vector4f d;
-  d.x = s_lightDirection.x;
-  d.y = s_lightDirection.y;
-  d.z = s_lightDirection.z;
-  out.x = d.z * 0.0f - d.y * 0.0f;
-  out.y = d.x * 0.0f - d.z;
-  out.z = d.y - d.x * 0.0f;
-  Vector3::Normalized(reinterpret_cast<Vector3 *>(&in),
-                      reinterpret_cast<Vector3 *>(&out));
-  out.x = in.z * d.y - in.y * d.z;
-  out.y = in.x * d.z - d.x * in.z;
-  out.z = d.x * in.y - in.x * d.y;
-  Math::Vector4f r;
-  n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&r),
-                          reinterpret_cast<Vector3 *>(&out));
-  out.v = *reinterpret_cast<__m128 *>(n);
+    Math::Vector4f d;
+    d.x = s_lightDirection.x;
+    d.y = s_lightDirection.y;
+    d.z = s_lightDirection.z;
+    out.x = d.z * 0.0f - d.y * 0.0f;
+    out.y = d.x * 0.0f - d.z;
+    out.z = d.y - d.x * 0.0f;
+    Vector3::Normalized(reinterpret_cast<Vector3 *>(&in), reinterpret_cast<Vector3 *>(&out));
+    out.x = in.z * d.y - in.y * d.z;
+    out.y = in.x * d.z - d.x * in.z;
+    out.z = d.x * in.y - in.x * d.y;
+    Math::Vector4f r;
+    n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&r), reinterpret_cast<Vector3 *>(&out));
+    out.v = *reinterpret_cast<__m128 *>(n);
 
-  Math::Matrix4x4f::Row rows[4];
-  rows[0].x = out.x;
-  rows[0].y = out.y;
-  rows[0].z = out.z;
-  rows[0].w = 0.0f;
-  rows[1].x = in.x;
-  rows[1].y = in.y;
-  rows[1].z = in.z;
-  rows[1].w = 0.0f;
-  rows[2].x = -d.x;
-  rows[2].y = -d.y;
-  rows[2].z = -d.z;
-  rows[2].w = 0.0f;
-  rows[3].x = 0.0f;
-  rows[3].y = 0.0f;
-  rows[3].z = 0.0f;
-  rows[3].w = 1.0f;
-  Math::Matrix4x4f temp;
-  Math::Matrix4x4f &matrix = temp = &rows[0].x;
-  s_lightViewMatrix.row[0] = matrix.row[0];
-  s_lightViewMatrix.row[1] = matrix.row[1];
-  s_lightViewMatrix.row[2] = matrix.row[2];
-  s_lightViewMatrix.row[3] = matrix.row[3];
+    Math::Matrix4x4f::Row rows[4];
+    rows[0].x = out.x;
+    rows[0].y = out.y;
+    rows[0].z = out.z;
+    rows[0].w = 0.0f;
+    rows[1].x = in.x;
+    rows[1].y = in.y;
+    rows[1].z = in.z;
+    rows[1].w = 0.0f;
+    rows[2].x = -d.x;
+    rows[2].y = -d.y;
+    rows[2].z = -d.z;
+    rows[2].w = 0.0f;
+    rows[3].x = 0.0f;
+    rows[3].y = 0.0f;
+    rows[3].z = 0.0f;
+    rows[3].w = 1.0f;
+    Math::Matrix4x4f temp;
+    Math::Matrix4x4f &matrix = temp = &rows[0].x;
+    s_lightViewMatrix.row[0] = matrix.row[0];
+    s_lightViewMatrix.row[1] = matrix.row[1];
+    s_lightViewMatrix.row[2] = matrix.row[2];
+    s_lightViewMatrix.row[3] = matrix.row[3];
 }
 
 // FUNCTION: 0x00452CB0
-void ResetMatrices() {
-  Math::Matrix4x4f temp;
-  const Math::Matrix4x4f *identity =
-      static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-  temp.row[0] = identity->row[0];
-  temp.row[1] = identity->row[1];
-  temp.row[2] = identity->row[2];
-  float zero = 0.0f;
-  temp.m22 = zero;
-  temp.row[3] = identity->row[3];
-  memcpy((void *)&s_shaderBuffer, &temp, sizeof(temp));
-  memcpy((void *)&DAT_00c1e790, &temp, sizeof(temp));
-  if (g_shadowRangeOverrideSq > zero) {
-    s_farReachSquared = g_shadowRangeOverrideSq;
-    s_reachWhenOverridden = s_overrideReach;
-  }
+void ResetMatrices()
+{
+    Math::Matrix4x4f temp;
+    const Math::Matrix4x4f *identity = static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    temp.row[0] = identity->row[0];
+    temp.row[1] = identity->row[1];
+    temp.row[2] = identity->row[2];
+    float zero = 0.0f;
+    temp.m22 = zero;
+    temp.row[3] = identity->row[3];
+    memcpy((void *)&s_shaderBuffer, &temp, sizeof(temp));
+    memcpy((void *)&DAT_00c1e790, &temp, sizeof(temp));
+    if (g_shadowRangeOverrideSq > zero)
+    {
+        s_farReachSquared = g_shadowRangeOverrideSq;
+        s_reachWhenOverridden = s_overrideReach;
+    }
 }
 
 // FUNCTION: 0x00452D40
-void StopPartition() {
-  if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1) {
-    RestoreTarget(s_partitions + s_currentPartitionIndex);
-    s_flags = s_flags & 0xfffffff7;
-    Partition *nearPartition = s_partitions + s_nearPartitionIndex;
-    s_currentPartitionIndex = -1;
-    memcpy((void *)&s_shaderBuffer, &nearPartition->textureMatrix,
-           sizeof(s_shaderBuffer));
-    memcpy(&DAT_00c1e7d0, &nearPartition->endPlane.normal.x,
-           sizeof(DAT_00c1e7d0));
-    memcpy(&DAT_00c1e7d4, &nearPartition->endPlane.normal.y,
-           sizeof(DAT_00c1e7d4));
-    memcpy(&DAT_00c1e7d8, &nearPartition->endPlane.normal.z,
-           sizeof(DAT_00c1e7d8));
-    unsigned int distance;
-    memcpy(&distance, &nearPartition->endPlane.normal.w, sizeof(distance));
-    Math::Matrix4x4f *farMatrix =
-        &s_partitions[s_farPartitionIndex].textureMatrix;
-    DAT_00c1e7dc = distance;
-    memcpy((void *)&DAT_00c1e790, farMatrix, sizeof(*farMatrix));
-    DAT_00c1e7cc = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
-    g_shadowPartitionActive = false;
-  }
+void StopPartition()
+{
+    if ((s_flags & 3) != 0 && s_currentPartitionIndex != -1)
+    {
+        RestoreTarget(s_partitions + s_currentPartitionIndex);
+        s_flags = s_flags & 0xfffffff7;
+        Partition *nearPartition = s_partitions + s_nearPartitionIndex;
+        s_currentPartitionIndex = -1;
+        memcpy((void *)&s_shaderBuffer, &nearPartition->textureMatrix, sizeof(s_shaderBuffer));
+        memcpy(&DAT_00c1e7d0, &nearPartition->endPlane.normal.x, sizeof(DAT_00c1e7d0));
+        memcpy(&DAT_00c1e7d4, &nearPartition->endPlane.normal.y, sizeof(DAT_00c1e7d4));
+        memcpy(&DAT_00c1e7d8, &nearPartition->endPlane.normal.z, sizeof(DAT_00c1e7d8));
+        unsigned int distance;
+        memcpy(&distance, &nearPartition->endPlane.normal.w, sizeof(distance));
+        Math::Matrix4x4f *farMatrix = &s_partitions[s_farPartitionIndex].textureMatrix;
+        DAT_00c1e7dc = distance;
+        memcpy((void *)&DAT_00c1e790, farMatrix, sizeof(*farMatrix));
+        DAT_00c1e7cc = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
+        g_shadowPartitionActive = false;
+    }
 }
 
 // FUNCTION: 0x00452E90
-void ResolveCasterVisibility(void *value) {
-  if (g_pIPartitionUmbraCommander) {
-    Partition *partition = static_cast<Partition *>(value);
-    if (partition) {
-      Umbra::Camera *camera = partition->umbraCamera;
-      if (camera) {
-        GetFrameStamp(
-            reinterpret_cast<int *>(&g_pIPartitionUmbraCommander->unkC));
-        g_pIPartitionUmbraCommander->partition8 = partition;
-        g_pIPartitionUmbraCommander->unkC = partition->unk670;
-        camera->resolveVisibility(g_pIPartitionUmbraCommander, 1, 0.0f);
-      }
+void ResolveCasterVisibility(void *value)
+{
+    if (g_pIPartitionUmbraCommander)
+    {
+        Partition *partition = static_cast<Partition *>(value);
+        if (partition)
+        {
+            Umbra::Camera *camera = partition->umbraCamera;
+            if (camera)
+            {
+                GetFrameStamp(reinterpret_cast<int *>(&g_pIPartitionUmbraCommander->unkC));
+                g_pIPartitionUmbraCommander->partition8 = partition;
+                g_pIPartitionUmbraCommander->unkC = partition->unk670;
+                camera->resolveVisibility(g_pIPartitionUmbraCommander, 1, 0.0f);
+            }
+        }
     }
-  }
 }
 
 // FUNCTION: 0x00453440
-void StartPartition(unsigned int index) {
-  if ((s_flags & 3) != 0 && s_currentPartitionIndex == -1) {
-    unsigned int first = (0u < index) ? index : 0u;
-    unsigned int last = (unsigned int)(s_activePartitionCount - 1);
-    s_currentPartitionIndex = (int)((first < last) ? first : last);
-    s_partitions[s_currentPartitionIndex].FitProjection(&s_unusedArgument);
-    s_flags = s_flags | 8;
-    g_shadowPartitionActive = true;
-  }
+void StartPartition(unsigned int index)
+{
+    if ((s_flags & 3) != 0 && s_currentPartitionIndex == -1)
+    {
+        unsigned int first = (0u < index) ? index : 0u;
+        unsigned int last = (unsigned int)(s_activePartitionCount - 1);
+        s_currentPartitionIndex = (int)((first < last) ? first : last);
+        s_partitions[s_currentPartitionIndex].FitProjection(&s_unusedArgument);
+        s_flags = s_flags | 8;
+        g_shadowPartitionActive = true;
+    }
 }
 
 // FUNCTION: 0x00453740
-void UpdateSplits(void *camera) {
-  float blend = s_camera->GetFloat138();
-  float nearEnd = s_partitionDescriptions[0].range;
-  float farEnd = sqrtf(s_farReachSquared);
-  if (blend > 0.4f) {
-    float increase = (s_splitBlendReach - nearEnd) * blend;
-    nearEnd = nearEnd + increase;
-    farEnd = farEnd + increase;
-  }
-  s_partitions[0].sliceStart = s_cameraNear;
-  s_partitions[0].sliceEnd = nearEnd;
-  s_partitions[1].sliceStart = nearEnd;
-  s_partitions[1].sliceEnd =
-      ((farEnd > nearEnd ? farEnd : nearEnd) < s_cameraFar)
-          ? (farEnd > nearEnd ? farEnd : nearEnd)
-          : s_cameraFar;
-  s_partitions[0].BeginFrame(camera);
-  s_partitions[1].BeginFrame(camera);
+void UpdateSplits(void *camera)
+{
+    float blend = s_camera->GetFloat138();
+    float nearEnd = s_partitionDescriptions[0].range;
+    float farEnd = sqrtf(s_farReachSquared);
+    if (blend > 0.4f)
+    {
+        float increase = (s_splitBlendReach - nearEnd) * blend;
+        nearEnd = nearEnd + increase;
+        farEnd = farEnd + increase;
+    }
+    s_partitions[0].sliceStart = s_cameraNear;
+    s_partitions[0].sliceEnd = nearEnd;
+    s_partitions[1].sliceStart = nearEnd;
+    s_partitions[1].sliceEnd =
+        ((farEnd > nearEnd ? farEnd : nearEnd) < s_cameraFar) ? (farEnd > nearEnd ? farEnd : nearEnd) : s_cameraFar;
+    s_partitions[0].BeginFrame(camera);
+    s_partitions[1].BeginFrame(camera);
 }
 
 extern float DAT_00bf20f4;
 extern float DAT_00bf20f8;
 
 // FUNCTION: 0x00453900
-void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera) {
-  static float s_speedTreeLightSwitch;
-  static volatile float s_speedTreeLightDirection;
-  static volatile float s_blurWidth = 0.35f;
-  if (s_flags & 0x10) {
-    SetEnabled(1);
-    s_flags = s_flags & 0xffffffef;
-  }
-  if (camera == 0 || !(s_flags & 1)) {
-    if (s_flags & 2) {
-      return;
+void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
+{
+    static float s_speedTreeLightSwitch;
+    static volatile float s_speedTreeLightDirection;
+    static volatile float s_blurWidth = 0.35f;
+    if (s_flags & 0x10)
+    {
+        SetEnabled(1);
+        s_flags = s_flags & 0xffffffef;
     }
-  } else if (s_flags & 2) {
-    s_flags = s_flags | 4;
-    if (s_frameStamp < 50000) {
-      s_frameStamp = s_frameStamp + 1;
-    } else {
-      s_frameStamp = 0;
+    if (camera == 0 || !(s_flags & 1))
+    {
+        if (s_flags & 2)
+        {
+            return;
+        }
     }
-    SetCamera(camera);
-    Math::Float4 direction;
-    direction.x = 0.0f;
-    direction.y = 0.0f;
-    direction.z = 0.0f;
-    direction.w = 1.0f;
-    LightManagerDefault *mgr =
-        static_cast<LightManagerDefault *>(scene->GetManager(1));
-    if (mgr == 0 || !mgr->GetShadowDirection(&direction.x)) {
-      direction.x = 0.0f;
-      direction.y = 0.0f;
-      direction.z = -1.0f;
-      direction.w = 0.0f;
+    else if (s_flags & 2)
+    {
+        s_flags = s_flags | 4;
+        if (s_frameStamp < 50000)
+        {
+            s_frameStamp = s_frameStamp + 1;
+        }
+        else
+        {
+            s_frameStamp = 0;
+        }
+        SetCamera(camera);
+        Math::Float4 direction;
+        direction.x = 0.0f;
+        direction.y = 0.0f;
+        direction.z = 0.0f;
+        direction.w = 1.0f;
+        LightManagerDefault *mgr = static_cast<LightManagerDefault *>(scene->GetManager(1));
+        if (mgr == 0 || !mgr->GetShadowDirection(&direction.x))
+        {
+            direction.x = 0.0f;
+            direction.y = 0.0f;
+            direction.z = -1.0f;
+            direction.w = 0.0f;
+        }
+        float zero = 0.0f;
+        if (s_speedTreeLightSwitch > zero)
+        {
+            direction.x = s_speedTreeLightDirection;
+            direction.y = DAT_00bf20f4;
+            direction.z = DAT_00bf20f8;
+            direction.w = 0.0f;
+            __declspec(align(16)) Math::VectorUA4f speedTreeDirection(-direction.x, -direction.y, -direction.z, 1.0f);
+            SpeedTree::SetLightDirection(&speedTreeDirection.x);
+        }
+        SetLightDirection(&direction.x);
+        UpdateSplits(camera);
+        ResetMatrices();
+        unsigned int i = 0;
+        if (static_cast<unsigned int>(s_activePartitionCount) <= 0u)
+        {
+            return;
+        }
+        Partition *partition = s_partitions;
+        do
+        {
+            FBIAssignFloat32 *vertical = partition->verticalBlurWidth;
+            FBIAssignFloat32 *horizontal = static_cast<FBIAssignFloat32 *volatile &>(partition->horizontalBlurWidth);
+            horizontal->value = s_blurWidth;
+            ++i;
+            vertical->value = s_blurWidth;
+            ++partition;
+        } while (i < static_cast<unsigned int>(s_activePartitionCount));
+        return;
     }
-    float zero = 0.0f;
-    if (s_speedTreeLightSwitch > zero) {
-      direction.x = s_speedTreeLightDirection;
-      direction.y = DAT_00bf20f4;
-      direction.z = DAT_00bf20f8;
-      direction.w = 0.0f;
-      __declspec(align(16)) Math::VectorUA4f speedTreeDirection(
-          -direction.x, -direction.y, -direction.z, 1.0f);
-      SpeedTree::SetLightDirection(&speedTreeDirection.x);
+    if (s_flags & 4)
+    {
+        ResetMatrices();
+        s_flags = s_flags & 0xfffffffb;
     }
-    SetLightDirection(&direction.x);
-    UpdateSplits(camera);
-    ResetMatrices();
-    unsigned int i = 0;
-    if (static_cast<unsigned int>(s_activePartitionCount) <= 0u) {
-      return;
-    }
-    Partition *partition = s_partitions;
-    do {
-      FBIAssignFloat32 *vertical = partition->verticalBlurWidth;
-      FBIAssignFloat32 *horizontal = static_cast<FBIAssignFloat32 *volatile &>(
-          partition->horizontalBlurWidth);
-      horizontal->value = s_blurWidth;
-      ++i;
-      vertical->value = s_blurWidth;
-      ++partition;
-    } while (i < static_cast<unsigned int>(s_activePartitionCount));
-    return;
-  }
-  if (s_flags & 4) {
-    ResetMatrices();
-    s_flags = s_flags & 0xfffffffb;
-  }
 }
 
 // FUNCTION: 0x00453AB0
-void Shutdown() {
-  if (s_flags & 1) {
-    if (s_partitions != 0) {
-      delete[] s_partitions;
+void Shutdown()
+{
+    if (s_flags & 1)
+    {
+        if (s_partitions != 0)
+        {
+            delete[] s_partitions;
+        }
+        s_partitions = 0;
+        if (s_effect != 0)
+        {
+            delete s_effect;
+        }
+        s_effect = 0;
+        s_temporaryTarget = 0;
+        delete[] s_partitionDescriptions;
+        s_partitionDescriptions = 0;
+        ReleaseCommander();
+        s_flags = s_flags & 0xfffffffe;
+        s_partitionCount = 0;
+        s_activePartitionCount = 0;
     }
-    s_partitions = 0;
-    if (s_effect != 0) {
-      delete s_effect;
-    }
-    s_effect = 0;
-    s_temporaryTarget = 0;
-    delete[] s_partitionDescriptions;
-    s_partitionDescriptions = 0;
-    ReleaseCommander();
-    s_flags = s_flags & 0xfffffffe;
-    s_partitionCount = 0;
-    s_activePartitionCount = 0;
-  }
 }
 
 // FUNCTION: 0x00453E50
-void CollectCasters(ECBase::ECDynArray<unsigned int> *out) {
-  for (unsigned int i = 0; i < 2; ++i) {
-    unsigned int *begin;
-    unsigned int *end;
-    ECBase::ECDynArray<unsigned int> *casters =
-        &s_partitions[i].invisibleCasters;
-    casters->GetRange(&begin, &end);
-    for (; begin < end; ++begin) {
-      out->push_back(*begin);
+void CollectCasters(ECBase::ECDynArray<unsigned int> *out)
+{
+    for (unsigned int i = 0; i < 2; ++i)
+    {
+        unsigned int *begin;
+        unsigned int *end;
+        ECBase::ECDynArray<unsigned int> *casters = &s_partitions[i].invisibleCasters;
+        casters->GetRange(&begin, &end);
+        for (; begin < end; ++begin)
+        {
+            out->push_back(*begin);
+        }
+        casters->Clear(false);
     }
-    casters->Clear(false);
-  }
 }
 
 // FUNCTION: 0x00453F20
-void UpdatePartitionCells(void *cell) {
-  static int s_freezePartitionCells;
-  if (cell != 0 && s_freezePartitionCells == 0 && s_partitionCount == 2) {
-    s_partitions[0].SetCellAndCamera(&s_unusedArgument, cell);
-    s_partitions[1].SetCellAndCamera(&s_unusedArgument, cell);
-  }
+void UpdatePartitionCells(void *cell)
+{
+    static int s_freezePartitionCells;
+    if (cell != 0 && s_freezePartitionCells == 0 && s_partitionCount == 2)
+    {
+        s_partitions[0].SetCellAndCamera(&s_unusedArgument, cell);
+        s_partitions[1].SetCellAndCamera(&s_unusedArgument, cell);
+    }
 }
 
-static __forceinline Math::PointUA4f &Vector4One() {
-  static Math::PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
-  return s_vector;
+static __forceinline Math::PointUA4f &Vector4One()
+{
+    static Math::PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
+    return s_vector;
 }
 
-static __forceinline void SetShadowWidth(FBRenderTargetResource *resource,
-                                         int width) {
-  resource->unk2C = width;
+static __forceinline void SetShadowWidth(FBRenderTargetResource *resource, int width)
+{
+    resource->unk2C = width;
 }
 
-static __forceinline void SetShadowHeight(FBRenderTargetResource *resource,
-                                          int height) {
-  resource->unk30 = height;
+static __forceinline void SetShadowHeight(FBRenderTargetResource *resource, int height)
+{
+    resource->unk30 = height;
 }
 
 // FUNCTION: 0x00454F60
-void CreateTargets() {
-  if (s_partitions != 0) {
-    if (s_effect != 0) {
-      delete s_effect;
-      ResetPartitions();
+void CreateTargets()
+{
+    if (s_partitions != 0)
+    {
+        if (s_effect != 0)
+        {
+            delete s_effect;
+            ResetPartitions();
+        }
+        ECBase::ECString name;
+        s_effect = FrameBufferEffect::Create(L"ShadowMap effect");
+        FrameBufferStage *stage = new FrameBufferStage(L"Binding filters", 11);
+        s_effect->AddStage(stage);
+        for (unsigned int i = 0; i < (unsigned int)s_partitionCount; ++i)
+        {
+            ECBase::ECString::Format(&name, L"ShadowTexture%d", i);
+            const wchar_t *textureName = name.c_str();
+            FBRenderTargetResource *resource =
+                static_cast<FBRenderTargetResource *>(CreateFrameBufferResource(textureName, 0));
+            SetShadowWidth(resource, s_partitionDescriptions[i].mapSize);
+            SetShadowHeight(resource, s_partitionDescriptions[i].mapSize);
+            resource->SetFormat(s_partitionDescriptions[i].format);
+            resource->SetDepthFormat(0x1c);
+            if (resource->Create())
+            {
+                s_effect->AddResource(resource);
+                s_partitions[i].clearFilter = new FrameBufferFilter(
+                    const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(L"Binding filter")),
+                    &g_emptyString);
+                s_partitions[i].shadowTarget = resource;
+                FBIBindTarget *bind = new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), 0, 0);
+                s_partitions[i].clearFilter->AddInstruction(bind);
+                resource->SetAutoClear(&Vector4One().x);
+                resource->unk70 = 3;
+                stage->AddFilter(s_partitions[i].clearFilter);
+            }
+            s_partitions[i].unk670 = GetPartitionMask(i);
+            s_partitions[i].unk674 = i;
+        }
+        CreateBlurFilters();
     }
-    ECBase::ECString name;
-    s_effect = FrameBufferEffect::Create(L"ShadowMap effect");
-    FrameBufferStage *stage = new FrameBufferStage(L"Binding filters", 11);
-    s_effect->AddStage(stage);
-    for (unsigned int i = 0; i < (unsigned int)s_partitionCount; ++i) {
-      ECBase::ECString::Format(&name, L"ShadowTexture%d", i);
-      const wchar_t *textureName = name.c_str();
-      FBRenderTargetResource *resource = static_cast<FBRenderTargetResource *>(
-          CreateFrameBufferResource(textureName, 0));
-      SetShadowWidth(resource, s_partitionDescriptions[i].mapSize);
-      SetShadowHeight(resource, s_partitionDescriptions[i].mapSize);
-      resource->SetFormat(s_partitionDescriptions[i].format);
-      resource->SetDepthFormat(0x1c);
-      if (resource->Create()) {
-        s_effect->AddResource(resource);
-        s_partitions[i].clearFilter = new FrameBufferFilter(
-            const_cast<ECBase::ECString *>(
-                &static_cast<const ECBase::ECString &>(L"Binding filter")),
-            &g_emptyString);
-        s_partitions[i].shadowTarget = resource;
-        FBIBindTarget *bind =
-            new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), 0, 0);
-        s_partitions[i].clearFilter->AddInstruction(bind);
-        resource->SetAutoClear(&Vector4One().x);
-        resource->unk70 = 3;
-        stage->AddFilter(s_partitions[i].clearFilter);
-      }
-      s_partitions[i].unk670 = GetPartitionMask(i);
-      s_partitions[i].unk674 = i;
-    }
-    CreateBlurFilters();
-  }
 }
 
 // FUNCTION: 0x00455420
-void SetPartitions(PartitionDescription *descs, unsigned int count) {
-  if (s_partitions != 0) {
-    delete[] s_partitions;
-    delete[] s_partitionDescriptions;
-  }
-  s_partitions = new Partition[count];
-  s_partitionCount = count;
-  s_activePartitionCount = count;
-  s_partitionDescriptions = new PartitionDescription[count];
-  unsigned int i = 0;
-  if (0 < (unsigned int)s_partitionCount) {
-    int offset = 0;
-    do {
-      s_partitionDescriptions[i] = descs[i];
-      reinterpret_cast<Partition *>(reinterpret_cast<char *>(s_partitions) +
-                                    offset)
-          ->SetUmbraCameraParameters(&s_unusedArgument,
-                                     &s_partitionDescriptions[i]);
-      ++i;
-      offset += sizeof(Partition);
-    } while (i < (unsigned int)s_partitionCount);
-  }
-  CreateTargets();
+void SetPartitions(PartitionDescription *descs, unsigned int count)
+{
+    if (s_partitions != 0)
+    {
+        delete[] s_partitions;
+        delete[] s_partitionDescriptions;
+    }
+    s_partitions = new Partition[count];
+    s_partitionCount = count;
+    s_activePartitionCount = count;
+    s_partitionDescriptions = new PartitionDescription[count];
+    unsigned int i = 0;
+    if (0 < (unsigned int)s_partitionCount)
+    {
+        int offset = 0;
+        do
+        {
+            s_partitionDescriptions[i] = descs[i];
+            reinterpret_cast<Partition *>(reinterpret_cast<char *>(s_partitions) + offset)
+                ->SetUmbraCameraParameters(&s_unusedArgument, &s_partitionDescriptions[i]);
+            ++i;
+            offset += sizeof(Partition);
+        } while (i < (unsigned int)s_partitionCount);
+    }
+    CreateTargets();
 }
 
 // FUNCTION: 0x00455580
-void Create() {
-  if (FrameBufferEffects::s_started != 0 && (s_flags & 1) == 0) {
-    switch (s_detailLevel) {
-    case 3:
-      s_mapSize = 0x400;
-      break;
-    case 1:
-    case 2:
-      s_mapSize = 0x200;
-      break;
-    case 0:
-      s_flags = s_flags | 1;
-      s_partitionCount = 0;
-      s_activePartitionCount = 0;
-      return;
+void Create()
+{
+    if (FrameBufferEffects::s_started != 0 && (s_flags & 1) == 0)
+    {
+        switch (s_detailLevel)
+        {
+        case 3:
+            s_mapSize = 0x400;
+            break;
+        case 1:
+        case 2:
+            s_mapSize = 0x200;
+            break;
+        case 0:
+            s_flags = s_flags | 1;
+            s_partitionCount = 0;
+            s_activePartitionCount = 0;
+            return;
+        }
+        D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver *driver = driverManager->GetCurrentDriver();
+        Graphics::GraphicsCapabilitiesDriver *caps = driver->vfunction42();
+        int format, nearFormat;
+        switch (caps->vendor)
+        {
+        case 1:
+            format = 0x20;
+            nearFormat = 0x20;
+            break;
+        default:
+            format = 9;
+            nearFormat = 9;
+        }
+        int mapSize = s_mapSize;
+        s_mapFormat = nearFormat;
+        s_mapFormatCopy = format;
+        PartitionDescription descs[2] = {{10.0f, mapSize, nearFormat}, {sqrtf(s_farReachSquared), mapSize, format}};
+        SetPartitions(descs, 2);
+        s_nearPartitionIndex = 0;
+        s_farPartitionIndex = 1;
+        IPartitionUmbraCommander::EnsureInstance();
+        s_flags = s_flags | 5;
+        AddClearedResource(s_partitions[0].shadowTarget);
+        AddClearedResource(s_partitions[1].shadowTarget);
     }
-    D3DDriver::D3DGraphicsDriverManager *driverManager =
-        D3DDriver::D3DGraphicsDriverManager::Get();
-    Graphics::GraphicsDriver *driver = driverManager->GetCurrentDriver();
-    Graphics::GraphicsCapabilitiesDriver *caps = driver->vfunction42();
-    int format, nearFormat;
-    switch (caps->vendor) {
-    case 1:
-      format = 0x20;
-      nearFormat = 0x20;
-      break;
-    default:
-      format = 9;
-      nearFormat = 9;
-    }
-    int mapSize = s_mapSize;
-    s_mapFormat = nearFormat;
-    s_mapFormatCopy = format;
-    PartitionDescription descs[2] = {
-        {10.0f, mapSize, nearFormat},
-        {sqrtf(s_farReachSquared), mapSize, format}};
-    SetPartitions(descs, 2);
-    s_nearPartitionIndex = 0;
-    s_farPartitionIndex = 1;
-    IPartitionUmbraCommander::EnsureInstance();
-    s_flags = s_flags | 5;
-    AddClearedResource(s_partitions[0].shadowTarget);
-    AddClearedResource(s_partitions[1].shadowTarget);
-  }
-  s_partitionMask = GetPartitionMask(1) | GetPartitionMask(0);
+    s_partitionMask = GetPartitionMask(1) | GetPartitionMask(0);
 }
 
 // FUNCTION: 0x004556E0
-void SetDetailLevel(int level) {
-  if (s_flags & 1) {
-    int prev = s_detailLevel;
-    if (level == prev) {
-      return;
+void SetDetailLevel(int level)
+{
+    if (s_flags & 1)
+    {
+        int prev = s_detailLevel;
+        if (level == prev)
+        {
+            return;
+        }
+        s_detailLevel = level;
+        switch (level)
+        {
+        case 1:
+        case 2:
+            if (prev == 1 || prev == 2)
+            {
+                break;
+            }
+            // Fall through.
+        case 0:
+        case 3:
+            Shutdown();
+            Create();
+            break;
+        default:
+            break;
+        }
+        if (s_partitionDescriptions == 0)
+        {
+            return;
+        }
+        float ranges[8];
+        ranges[0] = 0.0f;
+        ranges[1] = 5.0f;
+        ranges[2] = 7.0f;
+        ranges[3] = 10.0f;
+        ranges[4] = 0.0f;
+        ranges[5] = 15.0f;
+        ranges[6] = 20.0f;
+        ranges[7] = 30.0f;
+        s_partitionDescriptions[0].range = ranges[level];
+        float reach = ranges[level + 4];
+        s_partitionDescriptions[1].range = reach;
+        s_farReachSquared = reach * reach;
+        ResetMatrices();
     }
-    s_detailLevel = level;
-    switch (level) {
-    case 1:
-    case 2:
-      if (prev == 1 || prev == 2) {
-        break;
-      }
-      // Fall through.
-    case 0:
-    case 3:
-      Shutdown();
-      Create();
-      break;
-    default:
-      break;
+    else
+    {
+        s_detailLevel = level;
     }
-    if (s_partitionDescriptions == 0) {
-      return;
-    }
-    float ranges[8];
-    ranges[0] = 0.0f;
-    ranges[1] = 5.0f;
-    ranges[2] = 7.0f;
-    ranges[3] = 10.0f;
-    ranges[4] = 0.0f;
-    ranges[5] = 15.0f;
-    ranges[6] = 20.0f;
-    ranges[7] = 30.0f;
-    s_partitionDescriptions[0].range = ranges[level];
-    float reach = ranges[level + 4];
-    s_partitionDescriptions[1].range = reach;
-    s_farReachSquared = reach * reach;
-    ResetMatrices();
-  } else {
-    s_detailLevel = level;
-  }
 }
 
 } // namespace ShadowMaps

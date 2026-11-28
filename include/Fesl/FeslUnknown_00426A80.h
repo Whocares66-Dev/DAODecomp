@@ -3,56 +3,60 @@
 #include "DirtySDK/ProtoAries.h"
 #include "Fesl/FeslUnknown_0041CD10.h"
 
-namespace Fesl {
+namespace Fesl
+{
 // 0x00426A80 and 0x00426B80 call this listener at slots 1 through 4.
-class FeslAriesConnectionListener {
-public:
-  virtual void vf00() = 0;
-  virtual void OnConnected() = 0;
-  virtual void OnClosed() = 0;
-  virtual void OnError(int error) = 0;
-  virtual void OnPacket(struct FeslAriesPacket *packet) = 0;
+class FeslAriesConnectionListener
+{
+  public:
+    virtual void vf00() = 0;
+    virtual void OnConnected() = 0;
+    virtual void OnClosed() = 0;
+    virtual void OnError(int error) = 0;
+    virtual void OnPacket(struct FeslAriesPacket *packet) = 0;
 };
 
-struct FeslAriesAddress {
-  int unk00;
-  unsigned ip;
-  unsigned short port;
+struct FeslAriesAddress
+{
+    int unk00;
+    unsigned ip;
+    unsigned short port;
 };
-struct FeslAriesPacket {
-  unsigned type;
-  unsigned subtype;
-  const char *payload;
-  int size;
-  char unk10;
-  FeslUnknown_0041CD10 fields;
+struct FeslAriesPacket
+{
+    unsigned type;
+    unsigned subtype;
+    const char *payload;
+    int size;
+    char unk10;
+    FeslUnknown_0041CD10 fields;
 };
 
 // The ProtoAries transport. Factory 0x00426D60 allocates 0x1C bytes,
 // installs the vftable at 0x00AE3974, and initializes its ProtoAries object.
-class FeslUnknown_00426A80 {
-public:
-  explicit __forceinline FeslUnknown_00426A80(int size);
-  virtual ~FeslUnknown_00426A80();                           // 0x00426CF0
-  virtual void SetListener(FeslAriesConnectionListener *);   // 0x00837BF0
-  virtual int FUN_00426B80(unsigned now);                    // 0x00426B80
-  virtual int Send(const FeslAriesPacket *packet);           // 0x00426AE0
-  virtual int FUN_00426B10(FeslAriesAddress *, bool secure); // 0x00426B10
-  virtual void FUN_00426A80();                               // 0x00426A80
-  virtual void FUN_00426AB0(unsigned timeout);               // 0x00426AB0
-  virtual void FUN_00426AD0();                               // 0x00426AD0
+class FeslUnknown_00426A80
+{
+  public:
+    explicit __forceinline FeslUnknown_00426A80(int size);
+    virtual ~FeslUnknown_00426A80();                           // 0x00426CF0
+    virtual void SetListener(FeslAriesConnectionListener *);   // 0x00837BF0
+    virtual int FUN_00426B80(unsigned now);                    // 0x00426B80
+    virtual int Send(const FeslAriesPacket *packet);           // 0x00426AE0
+    virtual int FUN_00426B10(FeslAriesAddress *, bool secure); // 0x00426B10
+    virtual void FUN_00426A80();                               // 0x00426A80
+    virtual void FUN_00426AB0(unsigned timeout);               // 0x00426AB0
+    virtual void FUN_00426AD0();                               // 0x00426AD0
 
-private:
-  FeslAriesConnectionListener *listener; // +0x04
-  DirtySDK::ProtoAriesRef *aries;        // +0x08
-  unsigned connectTime;                  // +0x0C
-  unsigned timeout;                      // +0x10
-  unsigned lastReceiveTime;              // +0x14
-  bool connected;                        // +0x18
-  bool timeoutEnabled;                   // +0x19
-  bool disconnectPending;                // +0x1A
+  private:
+    FeslAriesConnectionListener *listener; // +0x04
+    DirtySDK::ProtoAriesRef *aries;        // +0x08
+    unsigned connectTime;                  // +0x0C
+    unsigned timeout;                      // +0x10
+    unsigned lastReceiveTime;              // +0x14
+    bool connected;                        // +0x18
+    bool timeoutEnabled;                   // +0x19
+    bool disconnectPending;                // +0x1A
 };
 
-typedef char
-    FeslUnknown_00426A80Size[sizeof(FeslUnknown_00426A80) == 0x1C ? 1 : -1];
+typedef char FeslUnknown_00426A80Size[sizeof(FeslUnknown_00426A80) == 0x1C ? 1 : -1];
 } // namespace Fesl

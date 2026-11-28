@@ -15,47 +15,53 @@ class GASMatrixProto;
 
 class GASValue;
 
-class GASMatrixObject : public GASObject {
-  friend class GASMatrixProto;
+class GASMatrixObject : public GASObject
+{
+    friend class GASMatrixProto;
 
-protected:
-  GASMatrixObject(GASStringContext *scArg = 0) { GUNUSED(scArg); }
+  protected:
+    GASMatrixObject(GASStringContext *scArg = 0)
+    {
+        GUNUSED(scArg);
+    }
 
-public:
-  typedef GASValue GASMatrixArray[6];
+  public:
+    typedef GASValue GASMatrixArray[6];
 
-  GASMatrixObject(GASEnvironment *penv);
+    GASMatrixObject(GASEnvironment *penv);
 
-  virtual ObjectType GetObjectType() const { return Object_Matrix; }
+    virtual ObjectType GetObjectType() const
+    {
+        return Object_Matrix;
+    }
 
-  GASMatrixArray *GetMatrixAsValuesArray(GASStringContext *psc,
-                                         GASMatrixArray *marr);
+    GASMatrixArray *GetMatrixAsValuesArray(GASStringContext *psc, GASMatrixArray *marr);
 
-  GMatrix2D GetMatrix(GASEnvironment *env);
-  void SetMatrix(GASEnvironment *env, const GMatrix2D &m);
+    GMatrix2D GetMatrix(GASEnvironment *env);
+    void SetMatrix(GASEnvironment *env, const GMatrix2D &m);
 
-  void SetMatrixTwips(GASStringContext *psc, const GMatrix2D &m);
+    void SetMatrixTwips(GASStringContext *psc, const GMatrix2D &m);
 };
 
-class GASMatrixProto : public GASPrototype<GASMatrixObject> {
-public:
-  GASMatrixProto(GASStringContext *psc, GASObject *prototype,
-                 const GASFunctionRef &constructor);
+class GASMatrixProto : public GASPrototype<GASMatrixObject>
+{
+  public:
+    GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor);
 
-  static void GlobalCtor(const GASFnCall &fn);
+    static void GlobalCtor(const GASFnCall &fn);
 
-  static void ToString(const GASFnCall &fn);
-  static void Clone(const GASFnCall &fn);
-  static void Concat(const GASFnCall &fn);
-  static void CreateBox(const GASFnCall &fn);
-  static void CreateGradientBox(const GASFnCall &fn);
-  static void DeltaTransformPoint(const GASFnCall &fn);
-  static void Identity(const GASFnCall &fn);
-  static void Invert(const GASFnCall &fn);
-  static void Rotate(const GASFnCall &fn);
-  static void Scale(const GASFnCall &fn);
-  static void TransformPoint(const GASFnCall &fn);
-  static void Translate(const GASFnCall &fn);
+    static void ToString(const GASFnCall &fn);
+    static void Clone(const GASFnCall &fn);
+    static void Concat(const GASFnCall &fn);
+    static void CreateBox(const GASFnCall &fn);
+    static void CreateGradientBox(const GASFnCall &fn);
+    static void DeltaTransformPoint(const GASFnCall &fn);
+    static void Identity(const GASFnCall &fn);
+    static void Invert(const GASFnCall &fn);
+    static void Rotate(const GASFnCall &fn);
+    static void Scale(const GASFnCall &fn);
+    static void TransformPoint(const GASFnCall &fn);
+    static void Translate(const GASFnCall &fn);
 };
 
 #endif

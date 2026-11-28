@@ -52,277 +52,308 @@ extern float DAT_00b0e6b0;
 
 extern float DAT_00b0e6b4;
 
-namespace ECBase {
+namespace ECBase
+{
 class ECString;
 }
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
 
-typedef Messages::Private::MemberFunctionMessageHandler<
-    GameModeCutscene, SkipCutsceneMessage, &GameModeCutscene::HandleMessage>
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeCutscene, SkipCutsceneMessage,
+                                                        &GameModeCutscene::HandleMessage>
     Handler;
 
-template <> inline Handler::MemberFunctionMessageHandler() {
-  typedef bool (GameModeCutscene::*Callback)(const SkipCutsceneMessage &);
-  *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(
-      &GameModeCutscene::HandleMessage_SkipCutsceneMessage);
+template <> inline Handler::MemberFunctionMessageHandler()
+{
+    typedef bool (GameModeCutscene::*Callback)(const SkipCutsceneMessage &);
+    *reinterpret_cast<Callback *>(&handlerFn) =
+        reinterpret_cast<Callback>(&GameModeCutscene::HandleMessage_SkipCutsceneMessage);
 }
 
 // The names below are the caller's temporaries, built from the literals at the
 // call.
-static __forceinline void CopyCameraXYZ(float *dst, const Math::Vector4f &src) {
-  dst[0] = src.x;
-  dst[1] = src.y;
-  dst[2] = src.z;
+static __forceinline void CopyCameraXYZ(float *dst, const Math::Vector4f &src)
+{
+    dst[0] = src.x;
+    dst[1] = src.y;
+    dst[2] = src.z;
 }
 
-static __forceinline void CopyCameraOrientation(Quaternion &dst,
-                                                const Quaternion &src) {
-  dst.x = src.x;
-  dst.y = src.y;
-  dst.z = src.z;
-  dst.w = src.w;
+static __forceinline void CopyCameraOrientation(Quaternion &dst, const Quaternion &src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.w = src.w;
 }
 
-static __forceinline void
-ActivateCutsceneInputMode(const ECBase::ECString &name) {
-  int slot = 0;
-  InputModes::Get()->Activate(&slot, name);
+static __forceinline void ActivateCutsceneInputMode(const ECBase::ECString &name)
+{
+    int slot = 0;
+    InputModes::Get()->Activate(&slot, name);
 }
 
 // From src/GameModes/0x00691D20_GameModeCutscene_AcceptData.cpp
 // FUNCTION: 0x00691D20
-bool GameModeCutscene::AcceptData(void *data) {
-  GameModeData *src = static_cast<GameModeData *>(data);
-  GameModeCutsceneData *request =
-      reinterpret_cast<GameModeCutsceneData *>(src->vf08());
-  if (request == 0) {
-    src->FreeContents();
-    return false;
-  }
-  CutscenePlayer *p = request->player4;
-  pendingPlayer = p;
-  if (p == 0)
-    return false;
-  return true;
+bool GameModeCutscene::AcceptData(void *data)
+{
+    GameModeData *src = static_cast<GameModeData *>(data);
+    GameModeCutsceneData *request = reinterpret_cast<GameModeCutsceneData *>(src->vf08());
+    if (request == 0)
+    {
+        src->FreeContents();
+        return false;
+    }
+    CutscenePlayer *p = request->player4;
+    pendingPlayer = p;
+    if (p == 0)
+        return false;
+    return true;
 }
 
 // FUNCTION: 0x00691D60
-bool GameModeCutscene::HandleMessage_SkipCutsceneMessage(void *m) {
-  if (player != 0) {
-    if (!skipTelemetrySent) {
-      ECBase::ECString text;
-      float v = player->accumulator;
-      ECBase::ECString::Format(&text, L"%f", (double)v);
-      EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(
-          0x47414d45, 0x4d54494d, &text, 0);
-      skipTelemetrySent = true;
+bool GameModeCutscene::HandleMessage_SkipCutsceneMessage(void *m)
+{
+    if (player != 0)
+    {
+        if (!skipTelemetrySent)
+        {
+            ECBase::ECString text;
+            float v = player->accumulator;
+            ECBase::ECString::Format(&text, L"%f", (double)v);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d54494d, &text, 0);
+            skipTelemetrySent = true;
+        }
+        bool found = player->SeekToNextSkipMarker();
+        if (!found)
+        {
+            player->skipped = true;
+            player->Skip();
+        }
     }
-    bool found = player->SeekToNextSkipMarker();
-    if (!found) {
-      player->skipped = true;
-      player->Skip();
-    }
-  }
-  return true;
+    return true;
 }
 
 // From src/GameModes/0x00691E70_GameModeCutscene_SetLodBandEdges.cpp
 // FUNCTION: 0x00691E70
-void GameModeCutscene::SetLodBandEdges() {
-  g_lodManager.SetBandEdge(0, DAT_00b0e6b4, DAT_00ae72f8);
-  g_lodManager.SetBandEdge(1, 0.0f, 0.0f);
-  g_lodManager.SetBandEdge(2, DAT_00b0e6b0, DAT_00ae72f8);
-  g_lodManager.skipDistanceScale = false;
+void GameModeCutscene::SetLodBandEdges()
+{
+    g_lodManager.SetBandEdge(0, DAT_00b0e6b4, DAT_00ae72f8);
+    g_lodManager.SetBandEdge(1, 0.0f, 0.0f);
+    g_lodManager.SetBandEdge(2, DAT_00b0e6b0, DAT_00ae72f8);
+    g_lodManager.skipDistanceScale = false;
 }
 
 // From src/GameModes/0x00691EE0_GameModeCutscene_HasActor.cpp
 // FUNCTION: 0x00691EE0
-int GameModeCutscene::HasActor(unsigned int objectId) {
-  CutscenePlayer *p = player;
-  if (p != 0) {
-    if (p->IsObjectBound(objectId)) {
-      return 1;
+int GameModeCutscene::HasActor(unsigned int objectId)
+{
+    CutscenePlayer *p = player;
+    if (p != 0)
+    {
+        if (p->IsObjectBound(objectId))
+        {
+            return 1;
+        }
     }
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00691F40
-void GameModeCutscene::MarkFinished() {
-  CameraRig *rig = cameraRig;
-  Math::Vector4f pos;
-  pos.x = rig->finalPosition.x;
-  pos.y = rig->finalPosition.y;
-  pos.z = rig->finalPosition.z;
-  Quaternion q;
-  q.x = rig->orientation.x;
-  q.y = rig->orientation.y;
-  q.z = rig->orientation.z;
-  q.w = rig->orientation.w;
-  float fov = rig->fieldOfViewDegrees;
-  rig->SetPosition(&pos, 0.0f, 0);
-  cameraRig->SetOrientation(&q, 0.0f, 0);
-  cameraRig->SetFOV(fov, 0.0f, 0);
-  finished = true;
+void GameModeCutscene::MarkFinished()
+{
+    CameraRig *rig = cameraRig;
+    Math::Vector4f pos;
+    pos.x = rig->finalPosition.x;
+    pos.y = rig->finalPosition.y;
+    pos.z = rig->finalPosition.z;
+    Quaternion q;
+    q.x = rig->orientation.x;
+    q.y = rig->orientation.y;
+    q.z = rig->orientation.z;
+    q.w = rig->orientation.w;
+    float fov = rig->fieldOfViewDegrees;
+    rig->SetPosition(&pos, 0.0f, 0);
+    cameraRig->SetOrientation(&q, 0.0f, 0);
+    cameraRig->SetFOV(fov, 0.0f, 0);
+    finished = true;
 }
 
 // FUNCTION: 0x00691FF0
-void GameModeCutscene::SetSubtitle(const ECBase::ECString &text, bool hasVO) {
-  if (hasVO) {
-    if (g_ClientOptions->attr78.Get() <= 0) {
-      subtitleText.Set(L"");
-      return;
+void GameModeCutscene::SetSubtitle(const ECBase::ECString &text, bool hasVO)
+{
+    if (hasVO)
+    {
+        if (g_ClientOptions->attr78.Get() <= 0)
+        {
+            subtitleText.Set(L"");
+            return;
+        }
     }
-  }
-  subtitleText.Set(text);
+    subtitleText.Set(text);
 }
 
 // FUNCTION: 0x006920B0
-void GameModeCutscene::ClearSubtitle(const ECBase::ECString &text) {
-  if (!text.empty()) {
-    if (!(const_cast<ECBase::ECString &>(text) ==
-          *subtitleText.GetValueAddress()))
-      return;
-  }
-  subtitleText.Set(L"");
+void GameModeCutscene::ClearSubtitle(const ECBase::ECString &text)
+{
+    if (!text.empty())
+    {
+        if (!(const_cast<ECBase::ECString &>(text) == *subtitleText.GetValueAddress()))
+            return;
+    }
+    subtitleText.Set(L"");
 }
 
 // From src/GameModes/0x00692250_GameModeCutscene_GameModeCutscene.cpp
 // FUNCTION: 0x00692250
-GameModeCutscene::~GameModeCutscene() {}
+GameModeCutscene::~GameModeCutscene()
+{
+}
 
 // FUNCTION: 0x006922D0
-bool GameModeCutscene::IsFinished() { return finished; }
+bool GameModeCutscene::IsFinished()
+{
+    return finished;
+}
 
 // From src/GameModes/0x00692310_GameModeCutscene_GetClassInfo.cpp
 // FUNCTION: 0x00692310
-Messages::ClassInfo *GameModeCutscene::GetClassInfo() {
-  return StaticClassInfo();
+Messages::ClassInfo *GameModeCutscene::GetClassInfo()
+{
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x00692340
 GameModeCutscene::GameModeCutscene(const GameModeCutscene &other)
     : GameMode(other),
-      savedCameraOrientation(
-          (savedCameraPosition[0] = other.savedCameraPosition[0],
-           savedCameraPosition[1] = other.savedCameraPosition[1],
-           savedCameraPosition[2] = other.savedCameraPosition[2],
-           other.savedCameraOrientation)),
-      savedCameraFov(other.savedCameraFov), subtitleText(other.subtitleText),
-      finished(other.finished), skipTelemetrySent(other.skipTelemetrySent),
-      player(other.player), pendingPlayer(other.pendingPlayer) {}
+      savedCameraOrientation((savedCameraPosition[0] = other.savedCameraPosition[0],
+                              savedCameraPosition[1] = other.savedCameraPosition[1],
+                              savedCameraPosition[2] = other.savedCameraPosition[2], other.savedCameraOrientation)),
+      savedCameraFov(other.savedCameraFov), subtitleText(other.subtitleText), finished(other.finished),
+      skipTelemetrySent(other.skipTelemetrySent), player(other.player), pendingPlayer(other.pendingPlayer)
+{
+}
 
 // From
 // src/GameModes/0x00692720_GameModeCutscene_RegisterHandler_SkipCutsceneMessage.cpp
 // FUNCTION: 0x00692720
-void GameModeCutscene::RegisterHandler_SkipCutsceneMessage() {
-  Handler *h = new Handler();
-  if ((SkipCutsceneMessage::GetType::s_guard & 1) == 0) {
-    SkipCutsceneMessage::GetType::s_guard =
-        SkipCutsceneMessage::GetType::s_guard | 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard =
-          Messages::GameMessage::GetType::s_guard | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void GameModeCutscene::RegisterHandler_SkipCutsceneMessage()
+{
+    Handler *h = new Handler();
+    if ((SkipCutsceneMessage::GetType::s_guard & 1) == 0)
+    {
+        SkipCutsceneMessage::GetType::s_guard = SkipCutsceneMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SkipCutsceneMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    SkipCutsceneMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)StaticClassInfo(),
-                 (unsigned int *)&SkipCutsceneMessage::s_classInfo,
-                 (unsigned int)h);
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SkipCutsceneMessage::s_classInfo,
+                   (unsigned int)h);
 }
 
 // FUNCTION: 0x006927B0
-SmartData::SmartObject *GameModeCutscene::Clone() {
-  return (SmartData::SmartObject *)(new GameModeCutscene(*this));
+SmartData::SmartObject *GameModeCutscene::Clone()
+{
+    return (SmartData::SmartObject *)(new GameModeCutscene(*this));
 }
 
 // FUNCTION: 0x00692840
 GameModeCutscene::GameModeCutscene(int arg1, void *camera)
-    : GameMode(arg1, camera), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f),
-      subtitleText(ECBase::ECString()) {
-  finished = false;
-  skipTelemetrySent = false;
-  player = 0;
-  pendingPlayer = 0;
-  modeNumber = 5;
-  disablesSaving = true;
-  enablesSaving = false;
-  AddNamedMember(L"SubtitleText", &subtitleText);
+    : GameMode(arg1, camera), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), subtitleText(ECBase::ECString())
+{
+    finished = false;
+    skipTelemetrySent = false;
+    player = 0;
+    pendingPlayer = 0;
+    modeNumber = 5;
+    disablesSaving = true;
+    enablesSaving = false;
+    AddNamedMember(L"SubtitleText", &subtitleText);
 }
 
 // FUNCTION: 0x00692980
-void GameModeCutscene::Enter() {
-  g_graphics->BeginPillarbox();
-  int zero = 0;
-  finished = false;
-  skipTelemetrySent = false;
-  player = pendingPlayer;
-  pendingPlayer = (CutscenePlayer *)zero;
-  GameMode::Enter();
-  g_clientExoApp->gameModeController->ShowRoofsForScene(false);
-  subtitleText.Set(L"");
-  CCCreature *creature = (CCCreature *)GetControlledCreature();
-  if (creature != 0) {
-    creature->movementController.HardStop();
-  }
-  CopyCameraXYZ(savedCameraPosition, cameraRig->finalPosition);
-  CopyCameraOrientation(savedCameraOrientation, cameraRig->orientation);
-  float fov = cameraRig->fieldOfViewDegrees;
-  savedCameraFov = fov;
-  CutscenePlayer *p = player;
-  if (p != 0) {
-    float camFov;
-    Math::Vector4f pos(0.0f, 0.0f, 0.0f);
-    Quaternion orient(0.0f, 0.0f, 0.0f, 1.0f);
-    p->GetCameraView(&pos, &orient, &camFov);
-    cameraRig->SetCutscenePlayer(player);
-    cameraRig->SetCollisionMode(0, true);
-    g_clientExoApp->SetWorldClocksStopped(true);
-    Animation::AnimationManager::Get()->SetPaused(false);
-    Eclipse::IGraphicsInternal *graphics = g_graphics;
-    Graphics::ISceneInstance *scene = graphics->GetCurrentScene();
-    if (scene != 0) {
-      Physics::PhysicsScene *phys =
-          (Physics::PhysicsScene *)scene->GetPhysicsScene(0);
-      if (phys != 0) {
-        phys->Resume();
-      }
+void GameModeCutscene::Enter()
+{
+    g_graphics->BeginPillarbox();
+    int zero = 0;
+    finished = false;
+    skipTelemetrySent = false;
+    player = pendingPlayer;
+    pendingPlayer = (CutscenePlayer *)zero;
+    GameMode::Enter();
+    g_clientExoApp->gameModeController->ShowRoofsForScene(false);
+    subtitleText.Set(L"");
+    CCCreature *creature = (CCCreature *)GetControlledCreature();
+    if (creature != 0)
+    {
+        creature->movementController.HardStop();
     }
-    graphics->SetApplicationTimePaused(false);
-    player->Start();
-  }
-  SmartData::TokenManager::Get()->RegisterToken(L"Cutscene", this);
-  g_clientExoApp->guiSystem->ShowConversation();
-  CCParty *party = g_clientExoApp->GetParty();
-  if (party != 0) {
-    party->RemoveMembersAreaEntries();
-  }
-  GameModes::ClearType2EffectVisualsInArea();
-  ActivateCutsceneInputMode(L"GameModeCutscene");
+    CopyCameraXYZ(savedCameraPosition, cameraRig->finalPosition);
+    CopyCameraOrientation(savedCameraOrientation, cameraRig->orientation);
+    float fov = cameraRig->fieldOfViewDegrees;
+    savedCameraFov = fov;
+    CutscenePlayer *p = player;
+    if (p != 0)
+    {
+        float camFov;
+        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
+        Quaternion orient(0.0f, 0.0f, 0.0f, 1.0f);
+        p->GetCameraView(&pos, &orient, &camFov);
+        cameraRig->SetCutscenePlayer(player);
+        cameraRig->SetCollisionMode(0, true);
+        g_clientExoApp->SetWorldClocksStopped(true);
+        Animation::AnimationManager::Get()->SetPaused(false);
+        Eclipse::IGraphicsInternal *graphics = g_graphics;
+        Graphics::ISceneInstance *scene = graphics->GetCurrentScene();
+        if (scene != 0)
+        {
+            Physics::PhysicsScene *phys = (Physics::PhysicsScene *)scene->GetPhysicsScene(0);
+            if (phys != 0)
+            {
+                phys->Resume();
+            }
+        }
+        graphics->SetApplicationTimePaused(false);
+        player->Start();
+    }
+    SmartData::TokenManager::Get()->RegisterToken(L"Cutscene", this);
+    g_clientExoApp->guiSystem->ShowConversation();
+    CCParty *party = g_clientExoApp->GetParty();
+    if (party != 0)
+    {
+        party->RemoveMembersAreaEntries();
+    }
+    GameModes::ClearType2EffectVisualsInArea();
+    ActivateCutsceneInputMode(L"GameModeCutscene");
 }
 
 // From src/GameModes/0x00692D90_GameModeCutscene_RegisterMessageHandlers.cpp
 // FUNCTION: 0x00692D90
-void GameModeCutscene::RegisterMessageHandlers() {
-  GameModeCutscene *self = (GameModeCutscene *)MessageRegistry::Get();
-  self->RegisterHandler_SkipCutsceneMessage();
+void GameModeCutscene::RegisterMessageHandlers()
+{
+    GameModeCutscene *self = (GameModeCutscene *)MessageRegistry::Get();
+    self->RegisterHandler_SkipCutsceneMessage();
 }
 
 #pragma warning(push)
 #pragma warning(disable : 4716)
 // FUNCTION: 0x00692DA0
-int GameModeCutscene::RegisterClass() {
-  if (StaticClassInfo()->id == -1) {
-    if (GameMode::StaticClassInfo()->id == -1) {
-      SmartData::SmartObject::RegisterClass();
-      GameMode::RegisterMessageHandlers();
+int GameModeCutscene::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (GameMode::StaticClassInfo()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+        GameModeCutscene::RegisterMessageHandlers();
     }
-    GameModeCutscene::RegisterMessageHandlers();
-  }
 }
 #pragma warning(pop)

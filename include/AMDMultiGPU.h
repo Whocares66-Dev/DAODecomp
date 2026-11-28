@@ -1,6 +1,7 @@
 #pragma once
 
-class AMDMultiGPU {
-public:
-  static int GetGPUCount();
+class AMDMultiGPU
+{
+  public:
+    static int GetGPUCount();
 };

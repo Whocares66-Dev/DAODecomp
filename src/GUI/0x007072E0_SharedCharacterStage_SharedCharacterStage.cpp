@@ -6,82 +6,98 @@
 #define _HASH_MAP_
 #include "SmartData/IAttribute.h"
 
-class __declspec(novtable) CResRef {
-public:
-  CResRef(const ECBase::ECString &);
-  CResRef(const CResRef &);
-  ~CResRef();
-  void *FromWString(const ECBase::ECString *wstring);
-  int pad[0x11];
+class __declspec(novtable) CResRef
+{
+  public:
+    CResRef(const ECBase::ECString &);
+    CResRef(const CResRef &);
+    ~CResRef();
+    void *FromWString(const ECBase::ECString *wstring);
+    int pad[0x11];
 };
 
-struct __declspec(align(16)) AlignedPos {
-  float x;
-  float y;
-  float z;
+struct __declspec(align(16)) AlignedPos
+{
+    float x;
+    float y;
+    float z;
 };
 
-class __declspec(novtable) CGameObject {
-public:
-  virtual ~CGameObject();
-  int pad0[5];
+class __declspec(novtable) CGameObject
+{
+  public:
+    virtual ~CGameObject();
+    int pad0[5];
 };
 
-class __declspec(novtable) CResGFF {
-public:
-  virtual ~CResGFF();
-  char pad0[0xb0];
+class __declspec(novtable) CResGFF
+{
+  public:
+    virtual ~CResGFF();
+    char pad0[0xb0];
 };
 
-class __declspec(novtable) CResARE : public CResGFF {
-public:
+class __declspec(novtable) CResARE : public CResGFF
+{
+  public:
 };
 
-class __declspec(novtable) SEffectsHolder {
-public:
-  virtual ~SEffectsHolder();
-  unsigned char notify;
-  unsigned char immediate;
-  char pad0[2];
+class __declspec(novtable) SEffectsHolder
+{
+  public:
+    virtual ~SEffectsHolder();
+    unsigned char notify;
+    unsigned char immediate;
+    char pad0[2];
 };
 
-namespace Messages {
-class __declspec(novtable) MessageReceiver {
-public:
-  virtual ~MessageReceiver();
-  int pad0;
+namespace Messages
+{
+class __declspec(novtable) MessageReceiver
+{
+  public:
+    virtual ~MessageReceiver();
+    int pad0;
 };
-class __declspec(novtable) Observer {
-public:
-  virtual void OnNotify(void *message);
-  virtual void OnNotifierDestroyed(void *attribute);
-  virtual ~Observer();
-  char pad0[0x10];
+class __declspec(novtable) Observer
+{
+  public:
+    virtual void OnNotify(void *message);
+    virtual void OnNotifierDestroyed(void *attribute);
+    virtual ~Observer();
+    char pad0[0x10];
 };
-class __declspec(novtable) MessageObserver : public MessageReceiver,
-                                             public Observer {
-public:
-  virtual ~MessageObserver();
-  virtual void OnNotify(void *message);
+class __declspec(novtable) MessageObserver : public MessageReceiver, public Observer
+{
+  public:
+    virtual ~MessageObserver();
+    virtual void OnNotify(void *message);
 };
 } // namespace Messages
 
-namespace SmartData {
-class __declspec(novtable) SmartObject : public Messages::MessageObserver {
-public:
-  virtual ~SmartObject();
+namespace SmartData
+{
+class __declspec(novtable) SmartObject : public Messages::MessageObserver
+{
+  public:
+    virtual ~SmartObject();
 };
-class NamedMemberLookup {};
-class InternalStorage {};
-template <class T, class L, class S, class N>
-class __declspec(novtable) Attribute {
-public:
-  virtual void FindMember();
-  virtual ~Attribute();
+class NamedMemberLookup
+{
 };
-class __declspec(novtable) AttrMap2 {
-public:
-  virtual ~AttrMap2();
+class InternalStorage
+{
+};
+template <class T, class L, class S, class N> class __declspec(novtable) Attribute
+{
+  public:
+    virtual void FindMember();
+    virtual ~Attribute();
+};
+class __declspec(novtable) AttrMap2
+{
+  public:
+    virtual ~AttrMap2();
 };
 } // namespace SmartData
 
@@ -91,63 +107,69 @@ class __declspec(novtable) CCArea
       public SEffectsHolder,
       public SmartData::SmartObject,
       public SmartData::Attribute<
-          ECBase::ECHashMap<unsigned int, SmartData::IAttribute *,
-                            ECBase::ECHashParams<unsigned int> >,
-          SmartData::NamedMemberLookup, SmartData::InternalStorage,
-          SmartData::ObserverNotification>,
-      public SmartData::AttrMap2 {
-public:
-  CCArea(CResRef res, int a, int b);
-  CCArea(const CCArea &) {}
-  __forceinline CCArea &Init(const ECBase::ECString &s) {
-    this->CCArea::CCArea(CResRef(s), 1, -1);
-    return *this;
-  }
-  virtual ~CCArea();
-  void LoadStaticPhysicsFile(void *position);
-  void Load();
-  char pad0[0x6e8 - 0xf8];
+          ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+          SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>,
+      public SmartData::AttrMap2
+{
+  public:
+    CCArea(CResRef res, int a, int b);
+    CCArea(const CCArea &)
+    {
+    }
+    __forceinline CCArea &Init(const ECBase::ECString &s)
+    {
+        this->CCArea::CCArea(CResRef(s), 1, -1);
+        return *this;
+    }
+    virtual ~CCArea();
+    void LoadStaticPhysicsFile(void *position);
+    void Load();
+    char pad0[0x6e8 - 0xf8];
 };
 
-class __declspec(novtable) CClientExoApp {
-public:
-  char pad0[0xc0];
-  RIMTreeManager *moduleResourceManager;
+class __declspec(novtable) CClientExoApp
+{
+  public:
+    char pad0[0xc0];
+    RIMTreeManager *moduleResourceManager;
 };
 
 extern CClientExoApp *g_clientExoApp;
 
-class SharedCharacterStage : public CCArea {
-public:
-  SharedCharacterStage(void *name);
-  virtual ~SharedCharacterStage();
-  void GatherWaypoints();
-  int pad1;
-  ECBase::ECDynArray<unsigned int> objects;
+class SharedCharacterStage : public CCArea
+{
+  public:
+    SharedCharacterStage(void *name);
+    virtual ~SharedCharacterStage();
+    void GatherWaypoints();
+    int pad1;
+    ECBase::ECDynArray<unsigned int> objects;
 };
 
 // FUNCTION: 0x007072E0
 SharedCharacterStage::SharedCharacterStage(void *name)
-    : CCArea(
-          ((CCArea *)this)
-              ->Init(*static_cast<const ECBase::ECString *>(name) + L".are")) {
-  ((char *)this)[0x45c] = 0;
-  ((char *)this)[0x3fc] = 0;
-  RIMTreeManager *mrm = g_clientExoApp->moduleResourceManager;
-  if (mrm->rootTree != 0) {
-    RIMTree *node = mrm->FindNode(name);
-    if (node != 0) {
-      if (!node->AreAllRimsLoaded()) {
-        mrm->RequestLoad(node->parent);
-        mrm->Update(0.0);
-      }
+    : CCArea(((CCArea *)this)->Init(*static_cast<const ECBase::ECString *>(name) + L".are"))
+{
+    ((char *)this)[0x45c] = 0;
+    ((char *)this)[0x3fc] = 0;
+    RIMTreeManager *mrm = g_clientExoApp->moduleResourceManager;
+    if (mrm->rootTree != 0)
+    {
+        RIMTree *node = mrm->FindNode(name);
+        if (node != 0)
+        {
+            if (!node->AreAllRimsLoaded())
+            {
+                mrm->RequestLoad(node->parent);
+                mrm->Update(0.0);
+            }
+        }
     }
-  }
-  Load();
-  AlignedPos pos;
-  pos.x = 0.0;
-  pos.y = 0.0;
-  pos.z = 0.0;
-  LoadStaticPhysicsFile(&pos);
-  GatherWaypoints();
+    Load();
+    AlignedPos pos;
+    pos.x = 0.0;
+    pos.y = 0.0;
+    pos.z = 0.0;
+    LoadStaticPhysicsFile(&pos);
+    GatherWaypoints();
 }

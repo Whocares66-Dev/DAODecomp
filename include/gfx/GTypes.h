@@ -7,9 +7,7 @@
 
 #define GFC_FX_VERSION_STRING "2.1.57"
 
-#if (defined(__APPLE__) &&                                                     \
-     (defined(__GNUC__) || defined(__xlC__) || defined(__xlc__))) ||           \
-    defined(__MACOS__)
+#if (defined(__APPLE__) && (defined(__GNUC__) || defined(__xlC__) || defined(__xlc__))) || defined(__MACOS__)
 #define GFC_OS_DARWIN
 #define GFC_OS_MAC
 #elif defined(_XBOX)
@@ -23,8 +21,7 @@
 #define GFC_OS_WINCE
 #elif (defined(WIN64) || defined(_WIN64) || defined(__WIN64__))
 #define GFC_OS_WIN32
-#elif (defined(WIN32) || defined(_WIN32) || defined(__WIN32__) ||              \
-       defined(__NT__))
+#elif (defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__))
 #define GFC_OS_WIN32
 #elif defined(__MWERKS__) && defined(__INTEL__)
 #define GFC_OS_WIN32
@@ -32,8 +29,7 @@
 #define GFC_OS_LINUX
 #elif (defined(_PSP) || defined(__psp__))
 #define GFC_OS_PSP
-#elif (defined(_EE) && defined(_MIPSEL)) ||                                    \
-    (defined(__mips__) && defined(__R5900__)) || defined(__MIPS_PSX2__)
+#elif (defined(_EE) && defined(_MIPSEL)) || (defined(__mips__) && defined(__R5900__)) || defined(__MIPS_PSX2__)
 #define GFC_OS_PS2
 #elif defined(__PPU__)
 #define GFC_OS_PS3
@@ -49,14 +45,12 @@
 #define GFC_OS_OTHER
 #endif
 
-#if defined(__x86_64__) || defined(WIN64) || defined(_WIN64) ||                \
-    defined(__WIN64__)
+#if defined(__x86_64__) || defined(WIN64) || defined(_WIN64) || defined(__WIN64__)
 #define GFC_CPU_X86_64
 #define GFC_64BIT_POINTERS
 #elif defined(__i386__) || defined(GFC_OS_WIN32) || defined(GFC_OS_XBOX)
 #define GFC_CPU_X86
-#elif defined(__powerpc64__) || defined(GFC_OS_PS3) ||                         \
-    defined(GFC_OS_XBOX360) || defined(GFC_OS_WII)
+#elif defined(__powerpc64__) || defined(GFC_OS_PS3) || defined(GFC_OS_XBOX360) || defined(GFC_OS_WII)
 #define GFC_CPU_PPC64
 
 #elif defined(__ppc__)
@@ -218,13 +212,17 @@
 
 #if defined(GFC_BUILD_STATICLIB)
 
-#define GFC_STATICLIB_LINK(libname)                                            \
-  extern "C" void GFC_ForceLink_##libname();                                   \
-  class GForceLink_##libname {                                                 \
-  public:                                                                      \
-    GForceLink_##libname() { GFC_ForceLink_##libname(); }                      \
-  };                                                                           \
-  static GForceLink_##libname GFC_ForceLinkLib_##libname;
+#define GFC_STATICLIB_LINK(libname)                                                                                    \
+    extern "C" void GFC_ForceLink_##libname();                                                                         \
+    class GForceLink_##libname                                                                                         \
+    {                                                                                                                  \
+      public:                                                                                                          \
+        GForceLink_##libname()                                                                                         \
+        {                                                                                                              \
+            GFC_ForceLink_##libname();                                                                                 \
+        }                                                                                                              \
+    };                                                                                                                 \
+    static GForceLink_##libname GFC_ForceLinkLib_##libname;
 #else
 #define GFC_STATICLIB_LINK(libname)
 #endif
@@ -238,8 +236,7 @@ typedef unsigned int UInt;
 typedef size_t UPInt;
 typedef ptrdiff_t SPInt;
 
-#if defined(GFC_OS_WIN32) || defined(GFC_OS_XBOX) ||                           \
-    defined(GFC_OS_XBOX360) || defined(GFC_OS_WINCE)
+#if defined(GFC_OS_WIN32) || defined(GFC_OS_XBOX) || defined(GFC_OS_XBOX360) || defined(GFC_OS_WINCE)
 
 #ifdef GFC_BUILD_STATICLIB
 
@@ -343,11 +340,9 @@ typedef double Double;
 
 #if (defined(GFC_OS_PSP) || defined(GFC_OS_PS2))
 #define GFC_BYTE_ORDER GFC_LITTLE_ENDIAN
-#elif (defined(BYTE_ORDER) && (BYTE_ORDER == BIG_ENDIAN)) ||                   \
-    (defined(_BYTE_ORDER) && (_BYTE_ORDER == _BIG_ENDIAN))
+#elif (defined(BYTE_ORDER) && (BYTE_ORDER == BIG_ENDIAN)) || (defined(_BYTE_ORDER) && (_BYTE_ORDER == _BIG_ENDIAN))
 #define GFC_BYTE_ORDER GFC_BIG_ENDIAN
-#elif (defined(GFC_OS_PS3) || defined(__ARMEB__) || defined(GFC_CPU_PPC) ||    \
-       defined(GFC_CPU_PPC64))
+#elif (defined(GFC_OS_PS3) || defined(__ARMEB__) || defined(GFC_CPU_PPC) || defined(GFC_CPU_PPC64))
 #define GFC_BYTE_ORDER GFC_BIG_ENDIAN
 #elif defined(GFC_OS_WII)
 #define GFC_BYTE_ORDER GFC_BIG_ENDIAN
@@ -478,37 +473,38 @@ typedef UInt UFix8;
 
 #include "GDebug.h"
 
-#define GCOMPILER_ASSERT(x)                                                    \
-  switch (0) {                                                                 \
-  case 0:                                                                      \
-  case x:;                                                                     \
-  }
+#define GCOMPILER_ASSERT(x)                                                                                            \
+    switch (0)                                                                                                         \
+    {                                                                                                                  \
+    case 0:                                                                                                            \
+    case x:;                                                                                                           \
+    }
 
 #if defined(GFC_CC_GNU)
 #define GUNUSED(a) ({ __typeof__(&a) __attribute__((unused)) __tmp = &a; })
-#define GUNUSED2(a, b)                                                         \
-  GUNUSED(a);                                                                  \
-  GUNUSED(b)
-#define GUNUSED3(a, b, c)                                                      \
-  GUNUSED2(a, c);                                                              \
-  GUNUSED(b)
-#define GUNUSED4(a, b, c, d)                                                   \
-  GUNUSED3(a, c, d);                                                           \
-  GUNUSED(b)
+#define GUNUSED2(a, b)                                                                                                 \
+    GUNUSED(a);                                                                                                        \
+    GUNUSED(b)
+#define GUNUSED3(a, b, c)                                                                                              \
+    GUNUSED2(a, c);                                                                                                    \
+    GUNUSED(b)
+#define GUNUSED4(a, b, c, d)                                                                                           \
+    GUNUSED3(a, c, d);                                                                                                 \
+    GUNUSED(b)
 #else
 #define GUNUSED(a) (a)
-#define GUNUSED2(a, b)                                                         \
-  (a);                                                                         \
-  (b)
-#define GUNUSED3(a, b, c)                                                      \
-  (a);                                                                         \
-  (b);                                                                         \
-  (c)
-#define GUNUSED4(a, b, c, d)                                                   \
-  (a);                                                                         \
-  (b);                                                                         \
-  (c);                                                                         \
-  (d)
+#define GUNUSED2(a, b)                                                                                                 \
+    (a);                                                                                                               \
+    (b)
+#define GUNUSED3(a, b, c)                                                                                              \
+    (a);                                                                                                               \
+    (b);                                                                                                               \
+    (c)
+#define GUNUSED4(a, b, c, d)                                                                                           \
+    (a);                                                                                                               \
+    (b);                                                                                                               \
+    (c);                                                                                                               \
+    (d)
 #endif
 
 #if defined(GFC_CC_MSVC)
@@ -583,48 +579,73 @@ typedef UInt UFix8;
 #define SYSTEMALIGNMENT 4
 #endif
 
-namespace GTL {
+namespace GTL
+{
 
-template <typename T> GINLINE const T gmin(const T a, const T b) {
-  return (a < b) ? a : b;
+template <typename T> GINLINE const T gmin(const T a, const T b)
+{
+    return (a < b) ? a : b;
 }
-template <typename T> GINLINE const T gmax(const T a, const T b) {
-  return (b < a) ? a : b;
+template <typename T> GINLINE const T gmax(const T a, const T b)
+{
+    return (b < a) ? a : b;
 }
-template <typename T>
-GINLINE const T gclamp(const T v, const T minVal, const T maxVal) {
-  return gmax<T>(minVal, gmin<T>(v, maxVal));
-}
-
-template <typename T> GINLINE void gswap(T &a, T &b) {
-  T temp(a);
-  a = b;
-  b = temp;
+template <typename T> GINLINE const T gclamp(const T v, const T minVal, const T maxVal)
+{
+    return gmax<T>(minVal, gmin<T>(v, maxVal));
 }
 
-template <typename T> GINLINE const T gpmin(const T a, const T b) {
-  GCOMPILER_ASSERT(sizeof(T) == sizeof(UPInt));
-  return (a < b) ? a : b;
-}
-template <typename T> GINLINE const T gpmax(const T a, const T b) {
-  GCOMPILER_ASSERT(sizeof(T) == sizeof(UPInt));
-  return (b < a) ? a : b;
+template <typename T> GINLINE void gswap(T &a, T &b)
+{
+    T temp(a);
+    a = b;
+    b = temp;
 }
 
-template <typename T> GINLINE const T gabs(const T v) {
-  return (v >= 0) ? v : -v;
+template <typename T> GINLINE const T gpmin(const T a, const T b)
+{
+    GCOMPILER_ASSERT(sizeof(T) == sizeof(UPInt));
+    return (a < b) ? a : b;
+}
+template <typename T> GINLINE const T gpmax(const T a, const T b)
+{
+    GCOMPILER_ASSERT(sizeof(T) == sizeof(UPInt));
+    return (b < a) ? a : b;
+}
+
+template <typename T> GINLINE const T gabs(const T v)
+{
+    return (v >= 0) ? v : -v;
 }
 
 #if defined(_XBOX)
 
-inline float gabs(float a) { return (float)__fabs(a); }
-inline double gabs(double a) { return __fabs(a); }
+inline float gabs(float a)
+{
+    return (float)__fabs(a);
+}
+inline double gabs(double a)
+{
+    return __fabs(a);
+}
 
-inline float gmax(float a, float b) { return (float)__fsel(a - b, a, b); }
-inline double gmax(double a, double b) { return __fsel(a - b, a, b); }
+inline float gmax(float a, float b)
+{
+    return (float)__fsel(a - b, a, b);
+}
+inline double gmax(double a, double b)
+{
+    return __fsel(a - b, a, b);
+}
 
-inline float gmin(float a, float b) { return (float)__fsel(b - a, a, b); }
-inline double gmin(double a, double b) { return __fsel(b - a, a, b); }
+inline float gmin(float a, float b)
+{
+    return (float)__fsel(b - a, a, b);
+}
+inline double gmin(double a, double b)
+{
+    return __fsel(b - a, a, b);
+}
 
 #endif
 

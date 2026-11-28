@@ -4,16 +4,19 @@
 
 #include "EC/Cutscene/Actor/Action.h"
 
-namespace EC {
-namespace Cutscene {
-class Actor::ActionDrawWeapon : public Actor::Action {
-public:
-  ActionDrawWeapon(void *gffStruct, void *actor);
-  virtual void Update(float dt, float tLocal);
-  virtual void Reset();
-  void AttachSlot(unsigned int slot, unsigned int columnHash);
-  bool unk28;
-  bool unk29;
+namespace EC
+{
+namespace Cutscene
+{
+class Actor::ActionDrawWeapon : public Actor::Action
+{
+  public:
+    ActionDrawWeapon(void *gffStruct, void *actor);
+    virtual void Update(float dt, float tLocal);
+    virtual void Reset();
+    void AttachSlot(unsigned int slot, unsigned int columnHash);
+    bool unk28;
+    bool unk29;
 };
 } // namespace Cutscene
 } // namespace EC

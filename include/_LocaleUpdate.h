@@ -16,20 +16,17 @@
 
 struct _tiddata;
 
-class _LocaleUpdate {
-public:
-  _LocaleUpdate(_locale_t plocinfo); // 0x008E18C1
+class _LocaleUpdate
+{
+  public:
+    _LocaleUpdate(_locale_t plocinfo); // 0x008E18C1
 
-  pthreadlocinfo locinfo; // +0x00
-  pthreadmbcinfo mbcinfo; // +0x04
-  _tiddata *ptd;          // +0x08
-  bool updated;           // +0x0C
+    pthreadlocinfo locinfo; // +0x00
+    pthreadmbcinfo mbcinfo; // +0x04
+    _tiddata *ptd;          // +0x08
+    bool updated;           // +0x0C
 };
-typedef char
-    _LocaleUpdate_off_locinfo[offsetof(_LocaleUpdate, locinfo) == 0x0 ? 1 : -1];
-typedef char
-    _LocaleUpdate_off_mbcinfo[offsetof(_LocaleUpdate, mbcinfo) == 0x4 ? 1 : -1];
-typedef char
-    _LocaleUpdate_off_ptd[offsetof(_LocaleUpdate, ptd) == 0x8 ? 1 : -1];
-typedef char
-    _LocaleUpdate_off_updated[offsetof(_LocaleUpdate, updated) == 0xC ? 1 : -1];
+typedef char _LocaleUpdate_off_locinfo[offsetof(_LocaleUpdate, locinfo) == 0x0 ? 1 : -1];
+typedef char _LocaleUpdate_off_mbcinfo[offsetof(_LocaleUpdate, mbcinfo) == 0x4 ? 1 : -1];
+typedef char _LocaleUpdate_off_ptd[offsetof(_LocaleUpdate, ptd) == 0x8 ? 1 : -1];
+typedef char _LocaleUpdate_off_updated[offsetof(_LocaleUpdate, updated) == 0xC ? 1 : -1];

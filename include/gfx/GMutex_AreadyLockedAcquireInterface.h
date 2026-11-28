@@ -15,23 +15,33 @@
 
 #ifndef GFC_NO_THREADSUPPORT
 
-class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface {
-public:
-  GMutex *pMutex; // +4: the locker stores its mutex argument here (0x0041817A)
+class GMutex_AreadyLockedAcquireInterface : public GAcquireInterface
+{
+  public:
+    GMutex *pMutex; // +4: the locker stores its mutex argument here (0x0041817A)
 
-  GMutex_AreadyLockedAcquireInterface() { pMutex = 0; }
+    GMutex_AreadyLockedAcquireInterface()
+    {
+        pMutex = 0;
+    }
 
-  virtual bool TryAcquire();       // 0x00418130
-  virtual bool CanAcquire();       // slot 1, returns true
-  virtual bool TryAcquireCommit(); // 0x00418140
-  virtual bool TryAcquireCancel(); // 0x00418150
+    virtual bool TryAcquire();       // 0x00418130
+    virtual bool CanAcquire();       // slot 1, returns true
+    virtual bool TryAcquireCommit(); // 0x00418140
+    virtual bool TryAcquireCancel(); // 0x00418150
 
-  virtual void AddRef() {}
-  virtual void Release(UInt flagsArg = 0) { GUNUSED(flagsArg); }
-  virtual bool SetRefCountMode(UInt refCountFlagsArg) {
-    GUNUSED(refCountFlagsArg);
-    return true;
-  }
+    virtual void AddRef()
+    {
+    }
+    virtual void Release(UInt flagsArg = 0)
+    {
+        GUNUSED(flagsArg);
+    }
+    virtual bool SetRefCountMode(UInt refCountFlagsArg)
+    {
+        GUNUSED(refCountFlagsArg);
+        return true;
+    }
 };
 
 #endif

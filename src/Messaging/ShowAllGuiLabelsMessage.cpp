@@ -5,53 +5,61 @@ extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x00775AF0_ShowAllGuiLabelsMessage_GetType.cpp
 // FUNCTION: 0x00775AF0
-void *ShowAllGuiLabelsMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void *ShowAllGuiLabelsMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  return &s_classInfo;
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x00775B30_ShowAllGuiLabelsMessage_InitType.cpp
 // FUNCTION: 0x00775B30
-void ShowAllGuiLabelsMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void ShowAllGuiLabelsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
-    DAT_00C1D264 = DAT_00C1D264 | 1;
-    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // From src/Messaging/0x007795A0_ShowAllGuiLabelsMessage_Create.cpp
 // FUNCTION: 0x007795A0
-void *ShowAllGuiLabelsMessage::Create() {
-  return new ShowAllGuiLabelsMessage();
+void *ShowAllGuiLabelsMessage::Create()
+{
+    return new ShowAllGuiLabelsMessage();
 }
 
 // From src/Messaging/0x0077FB00_ShowAllGuiLabelsMessage_Clone.cpp
 // FUNCTION: 0x0077FB00
-void *ShowAllGuiLabelsMessage::Clone() {
-  return new ShowAllGuiLabelsMessage(*this);
+void *ShowAllGuiLabelsMessage::Clone()
+{
+    return new ShowAllGuiLabelsMessage(*this);
 }
 
 // From src/Messaging/0x0077FB70_ShowAllGuiLabelsMessage_GetName.cpp
 // FUNCTION: 0x0077FB70
-void *ShowAllGuiLabelsMessage::GetName() {
-  static ECBase::ECString s_name(L"ShowAllGuiLabelsMessage");
-  return &s_name;
+void *ShowAllGuiLabelsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowAllGuiLabelsMessage");
+    return &s_name;
 }

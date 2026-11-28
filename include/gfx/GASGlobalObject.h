@@ -8,9 +8,10 @@
 // destructor 0x009C09F0 is GASObject's own), so no virtual is declared here.
 #include "gfx/GFxObject.h"
 
-class GASGlobalObject : public GASObject {
-public:
-  void *field_0x30; // +0x30: stored by the creator (0x0093BFB2) with its own
-                    // `this` (the object whose +0x290 receives the global)
+class GASGlobalObject : public GASObject
+{
+  public:
+    void *field_0x30; // +0x30: stored by the creator (0x0093BFB2) with its own
+                      // `this` (the object whose +0x290 receives the global)
 };
 typedef char GASGlobalObject_size[sizeof(GASGlobalObject) == 0x34 ? 1 : -1];

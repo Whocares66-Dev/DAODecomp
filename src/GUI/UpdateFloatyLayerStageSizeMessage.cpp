@@ -4,47 +4,54 @@
 
 // From src/GUI/0x006074A0_GUI_UpdateFloatyLayerStageSizeMessage_Create.cpp
 // FUNCTION: 0x006074A0
-GUI::UpdateFloatyLayerStageSizeMessage *
-GUI::UpdateFloatyLayerStageSizeMessage::Create() {
-  return new UpdateFloatyLayerStageSizeMessage();
+GUI::UpdateFloatyLayerStageSizeMessage *GUI::UpdateFloatyLayerStageSizeMessage::Create()
+{
+    return new UpdateFloatyLayerStageSizeMessage();
 }
 
 // From src/GUI/0x00608F50_GUI_UpdateFloatyLayerStageSizeMessage_GetType.cpp
 // FUNCTION: 0x00608F50
-void *GUI::UpdateFloatyLayerStageSizeMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
-  return &s_classInfo;
+void *GUI::UpdateFloatyLayerStageSizeMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
 }
 
 // From src/GUI/0x00608F80_GUI_UpdateFloatyLayerStageSizeMessage_Clone.cpp
 // FUNCTION: 0x00608F80
-void *GUI::UpdateFloatyLayerStageSizeMessage::Clone() {
-  return new UpdateFloatyLayerStageSizeMessage(*this);
+void *GUI::UpdateFloatyLayerStageSizeMessage::Clone()
+{
+    return new UpdateFloatyLayerStageSizeMessage(*this);
 }
 
 // From src/GUI/0x00608FF0_GUI_UpdateFloatyLayerStageSizeMessage_InitType.cpp
 // FUNCTION: 0x00608FF0
-void GUI::UpdateFloatyLayerStageSizeMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+void GUI::UpdateFloatyLayerStageSizeMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // From src/GUI/0x00609010_GUI_UpdateFloatyLayerStageSizeMessage_Read.cpp
 // FUNCTION: 0x00609010
-void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar) {
-  ((Messages::DataStream *)ar)->ReadInt32(&this->unk4);
-  ((Messages::DataStream *)ar)->ReadInt32(&this->unk8);
+void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
+{
+    ((Messages::DataStream *)ar)->ReadInt32(&this->unk4);
+    ((Messages::DataStream *)ar)->ReadInt32(&this->unk8);
 }
 
 // From src/GUI/0x00609040_GUI_UpdateFloatyLayerStageSizeMessage_GetName.cpp
 // FUNCTION: 0x00609040
-void *GUI::UpdateFloatyLayerStageSizeMessage::GetName() {
-  static ECBase::ECString s_name(L"UpdateFloatyLayerStageSizeMessage");
-  return &s_name;
+void *GUI::UpdateFloatyLayerStageSizeMessage::GetName()
+{
+    static ECBase::ECString s_name(L"UpdateFloatyLayerStageSizeMessage");
+    return &s_name;
 }

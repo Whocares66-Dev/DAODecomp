@@ -13,16 +13,19 @@
 // passed as one.
 #include "Math/Vector4f.h"
 
-namespace Math {
+namespace Math
+{
 
-class Point4f : public Vector4f {
-public:
-  __forceinline Point4f() {
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    w = 1.0f;
-  } // 0x00462180 out of line
+class Point4f : public Vector4f
+{
+  public:
+    __forceinline Point4f()
+    {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+        w = 1.0f;
+    } // 0x00462180 out of line
 };
 
 } // namespace Math

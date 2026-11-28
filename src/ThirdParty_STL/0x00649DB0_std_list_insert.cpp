@@ -22,17 +22,20 @@ template <> void std::list<void *>::push_back(void *const &);
 // Inserts before an optional iterator, or appends when no position was
 // supplied.
 // FUNCTION: 0x00649DB0
-InsertResult *__fastcall
-InsertAtOptionalPosition(PointerList *items, void *, InsertResult *result,
-                         void *const &value, const InsertResult &position) {
-  result->std::pair<PointerList::iterator, bool>::pair();
-  if (position.second) {
-    result->first = items->insert(position.first, value);
-  } else {
-    items->push_back(value);
-    result->first = items->end();
-    --result->first;
-  }
-  result->second = true;
-  return result;
+InsertResult *__fastcall InsertAtOptionalPosition(PointerList *items, void *, InsertResult *result, void *const &value,
+                                                  const InsertResult &position)
+{
+    result->std::pair<PointerList::iterator, bool>::pair();
+    if (position.second)
+    {
+        result->first = items->insert(position.first, value);
+    }
+    else
+    {
+        items->push_back(value);
+        result->first = items->end();
+        --result->first;
+    }
+    result->second = true;
+    return result;
 }

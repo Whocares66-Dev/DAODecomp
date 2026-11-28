@@ -9,10 +9,12 @@
 // not written, only the vptr at +0.
 #include "Physics/SCtrlDesc.h"
 
-namespace Physics {
-struct SCtrlCapsuleDesc : public SCtrlDesc {
-public:
-  virtual /*?*/ void _purecall(); // slot 1, 0x004137B0 (Stub::ReturnZero);
-                                  // named as the base declares it
+namespace Physics
+{
+struct SCtrlCapsuleDesc : public SCtrlDesc
+{
+  public:
+    virtual /*?*/ void _purecall(); // slot 1, 0x004137B0 (Stub::ReturnZero);
+                                    // named as the base declares it
 };
 } // namespace Physics

@@ -56,7 +56,9 @@
 #include "ECFileAccess/FileAccess.h"
 #include <string.h>
 
-inline Messages::Private::MessageHandler::MessageHandler() {}
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
 
 #undef GetClassInfo
 #undef RegisterClass
@@ -67,820 +69,878 @@ extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry()
-    : unk20(0), unk28(0), unk2C(false) {}
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
+{
+}
 
-template <>
-ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
+template <> ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
 
 template <> void std::list<ECFileAccess::DirectoryEntry>::clear();
 
 template <>
-inline __declspec(noinline)
-std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second() {}
-
-template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *
-ECBase::ECList<ECFileAccess::DirectoryEntry>::front(Cursor *cursor) {
-  cursor->first = begin();
-  cursor->second = (cursor->first != end());
-  return cursor->second ? &*cursor->first : &unkC;
+inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
+    : first(), second()
+{
 }
 
 template <>
-inline __declspec(noinline) ECFileAccess::DirectoryEntry *
-ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(Cursor *cursor) {
-  if (cursor->second) {
-    ++cursor->first;
+inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::front(
+    Cursor *cursor)
+{
+    cursor->first = begin();
     cursor->second = (cursor->first != end());
-  }
-  return cursor->second ? &*cursor->first : &unkC;
+    return cursor->second ? &*cursor->first : &unkC;
 }
 
-namespace ECFileAccess {
-bool __cdecl FindFiles(const ECBase::ECString &path,
-                       const ECBase::ECString &pattern,
+template <>
+inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
+    Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        cursor->second = (cursor->first != end());
+    }
+    return cursor->second ? &*cursor->first : &unkC;
+}
+
+namespace ECFileAccess
+{
+bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
-bool __cdecl DeleteTree(const ECBase::ECString *path, bool a, bool b, bool c,
-                        bool d);
+bool __cdecl DeleteTree(const ECBase::ECString *path, bool a, bool b, bool c, bool d);
 } // namespace ECFileAccess
 
-__forceinline const wchar_t *WideText(const ECBase::ECString &text) {
-  return text.c_str();
+__forceinline const wchar_t *WideText(const ECBase::ECString &text)
+{
+    return text.c_str();
 }
 
 // FUNCTION: 0x006CB330
-unsigned char SaveLoadProxy::KeyFrameTimer(float dt) {
-  unsigned char r = 0;
-  keyFrameSeconds = keyFrameSeconds + dt;
-  if (keyFrameSeconds > 0.5f) {
-    keyFrameSeconds = 0;
-    r = 1;
-  }
-  return r;
+unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
+{
+    unsigned char r = 0;
+    keyFrameSeconds = keyFrameSeconds + dt;
+    if (keyFrameSeconds > 0.5f)
+    {
+        keyFrameSeconds = 0;
+        r = 1;
+    }
+    return r;
 }
 
 // From src/Save/0x006CB370_SaveLoadProxy_HandleMessage_SaveKeyFrameMessage.cpp
 // FUNCTION: 0x006CB370
-bool SaveLoadProxy::HandleMessage_SaveKeyFrameMessage(
-    const SaveKeyFrameMessage &) {
-  keyFrameSeconds = 0;
-  return true;
+bool SaveLoadProxy::HandleMessage_SaveKeyFrameMessage(const SaveKeyFrameMessage &)
+{
+    keyFrameSeconds = 0;
+    return true;
 }
 
 // From src/Save/0x006CB380_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB380
-__forceinline SaveLoadProxy::SaveEntry::SaveEntry() {}
+__forceinline SaveLoadProxy::SaveEntry::SaveEntry()
+{
+}
 
 // From src/Save/0x006CB3D0_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB3D0
-__forceinline SaveLoadProxy::SaveEntry::~SaveEntry() {}
+__forceinline SaveLoadProxy::SaveEntry::~SaveEntry()
+{
+}
 
 // From
 // src/Save/0x006CB4F0_SaveLoadProxy_SaveEntry_SaveEntry_constSaveLoadProxy_SaveEntry.cpp
 // FUNCTION: 0x006CB4F0
 SaveLoadProxy::SaveEntry::SaveEntry(const SaveEntry &other)
-    : first(other.first), unk1C(other.unk1C), unk20(other.unk20),
-      unk28(other.unk28), unk2C(other.unk2C), second(other.second) {}
+    : first(other.first), unk1C(other.unk1C), unk20(other.unk20), unk28(other.unk28), unk2C(other.unk2C),
+      second(other.second)
+{
+}
 
 // From src/Save/0x006CB690_SaveLoadProxy_StaticClassInfo.cpp
 // FUNCTION: 0x006CB690
-DAO_IMPLEMENT_CLASS_INFO(SaveLoadProxy,
-                         SmartData::SmartObject::StaticClassInfo())
+DAO_IMPLEMENT_CLASS_INFO(SaveLoadProxy, SmartData::SmartObject::StaticClassInfo())
 
 // From src/Save/0x006CB6F0_SaveLoadProxy_PublishSavingEnabled.cpp
 // FUNCTION: 0x006CB6F0
-void SaveLoadProxy::PublishSavingEnabled() {
-  savingEnabled.Set(savingAllowed);
-  CCModule *m = g_clientExoApp->GetModule();
-  if (m != 0) {
-    m = g_clientExoApp->GetModule();
-    if (m->field_0x498 != 0 && m->field_0x498->i88 != 0) {
-      savingEnabled.Set(0);
+void SaveLoadProxy::PublishSavingEnabled()
+{
+    savingEnabled.Set(savingAllowed);
+    CCModule *m = g_clientExoApp->GetModule();
+    if (m != 0)
+    {
+        m = g_clientExoApp->GetModule();
+        if (m->field_0x498 != 0 && m->field_0x498->i88 != 0)
+        {
+            savingEnabled.Set(0);
+        }
     }
-  }
 }
 
 // From src/Save/0x006CB740_SaveLoadProxy_CanSaveOrLoad.cpp
 // FUNCTION: 0x006CB740
-bool SaveLoadProxy::CanSaveOrLoad() {
-  bool result = false;
-  GameModeController *gmc = g_clientExoApp->gameModeController;
-  if (gmc != 0) {
-    if (!gmc->HasLoadingRequest()) {
-      if (!gmc->IsLoading()) {
-        result = true;
-      } else {
-        GameMode *m = gmc->modes[9];
-        if (m != 0) {
-          short k = m->GetLoadKind();
-          if (k != 2 && k != 3) {
-            result = true;
-          }
+bool SaveLoadProxy::CanSaveOrLoad()
+{
+    bool result = false;
+    GameModeController *gmc = g_clientExoApp->gameModeController;
+    if (gmc != 0)
+    {
+        if (!gmc->HasLoadingRequest())
+        {
+            if (!gmc->IsLoading())
+            {
+                result = true;
+            }
+            else
+            {
+                GameMode *m = gmc->modes[9];
+                if (m != 0)
+                {
+                    short k = m->GetLoadKind();
+                    if (k != 2 && k != 3)
+                    {
+                        result = true;
+                    }
+                }
+            }
         }
-      }
     }
-  }
-  return result;
+    return result;
 }
 
 // From src/Save/0x006CB7A0_SaveLoadProxy_ScreenshotPath.cpp
 // FUNCTION: 0x006CB7A0
-ECBase::ECString __stdcall SaveLoadProxy::ScreenshotPath(
-    const ECBase::ECString &character, int slot, int kind, bool checkExists) {
-  ECBase::ECString result =
-      SaveGame::SlotFolder(character, slot, kind) + L"\\" + L"screen.dds";
-  if (checkExists) {
-    ECFileAccess::FileAccess fa(result, DAT_00AF0444, DAT_00AF0458, 2);
-    if (fa.handle == INVALID_HANDLE_VALUE) {
-      result.Assign(L"");
+ECBase::ECString __stdcall SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character, int slot, int kind,
+                                                         bool checkExists)
+{
+    ECBase::ECString result = SaveGame::SlotFolder(character, slot, kind) + L"\\" + L"screen.dds";
+    if (checkExists)
+    {
+        ECFileAccess::FileAccess fa(result, DAT_00AF0444, DAT_00AF0458, 2);
+        if (fa.handle == INVALID_HANDLE_VALUE)
+        {
+            result.Assign(L"");
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 // From src/Save/0x006CB910_SaveLoadProxy_CanOpenForRead.cpp
 // FUNCTION: 0x006CB910
-bool SaveLoadProxy::CanOpenForRead(void *path) {
-  ECFileAccess::FileAccess local(path, DAT_00AF0444, DAT_00AF0458, 2);
-  return local.handle != (void *)0xffffffff;
+bool SaveLoadProxy::CanOpenForRead(void *path)
+{
+    ECFileAccess::FileAccess local(path, DAT_00AF0444, DAT_00AF0458, 2);
+    return local.handle != (void *)0xffffffff;
 }
 
 // From src/Save/0x006CBA90_SaveLoadProxy_SetFlag_0x170.cpp
 // FUNCTION: 0x006CBA90
-void SaveLoadProxy::SetFlag_0x170(bool value) {
-  *importItemIssues.GetValueAddress() = value;
-  importItemIssues.NotifyObservers();
+void SaveLoadProxy::SetFlag_0x170(bool value)
+{
+    *importItemIssues.GetValueAddress() = value;
+    importItemIssues.NotifyObservers();
 }
 
 // From
 // src/Save/0x006CBAC0_SaveLoadProxy_HandleMessage_LoadExternalSaveMessage.cpp
 // FUNCTION: 0x006CBAC0
-bool SaveLoadProxy::HandleMessage_LoadExternalSaveMessage(
-    const LoadExternalSaveMessage &message) {
-  if (CanSaveOrLoad()) {
-    if (mode.Get() != 1) {
-      g_clientExoApp->LoadGameFromFile(
-          const_cast<ECBase::ECString *>(&message.name));
+bool SaveLoadProxy::HandleMessage_LoadExternalSaveMessage(const LoadExternalSaveMessage &message)
+{
+    if (CanSaveOrLoad())
+    {
+        if (mode.Get() != 1)
+        {
+            g_clientExoApp->LoadGameFromFile(const_cast<ECBase::ECString *>(&message.name));
+        }
     }
-  }
-  return true;
+    return true;
 }
 
 // From
 // src/Save/0x006CBD70_SaveLoadProxy_RegisterHandler_LoadExternalSaveMessage.cpp
 // FUNCTION: 0x006CBD70
-void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, LoadExternalSaveMessage,
-      &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage>
-      Handler;
-  Handler *h = (Handler *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler::MemberFunctionMessageHandler();
-    struct MemberPointer {
-      void *fn;
-      int adj;
-    } v;
-    bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage &) =
-        &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage;
-    v.fn = *(void **)&pm;
-    v.adj = 0;
-    *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
-  } else {
-    h = 0;
-  }
-  if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0) {
-    LoadExternalSaveMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadExternalSaveMessage,
+                                                            &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler::MemberFunctionMessageHandler();
+        struct MemberPointer
+        {
+            void *fn;
+            int adj;
+        } v;
+        bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage &) =
+            &SaveLoadProxy::HandleMessage_LoadExternalSaveMessage;
+        v.fn = *(void **)&pm;
+        v.adj = 0;
+        *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
     }
-    LoadExternalSaveMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&LoadExternalSaveMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((LoadExternalSaveMessage::GetType::s_guard & 1) == 0)
+    {
+        LoadExternalSaveMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        LoadExternalSaveMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
+                   (unsigned int *)&LoadExternalSaveMessage::s_classInfo, (unsigned int)h);
 }
 
 // From
 // src/Save/0x006CBDF0_SaveLoadProxy_RegisterHandler_SaveKeyFrameMessage.cpp
 // FUNCTION: 0x006CBDF0
-void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, SaveKeyFrameMessage, &SaveLoadProxy::HandleMessage>
-      Handler_0x006CBDF0;
-  Handler_0x006CBDF0 *h = (Handler_0x006CBDF0 *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler_0x006CBDF0::MemberFunctionMessageHandler();
-    bool (SaveLoadProxy::*pm)(const SaveKeyFrameMessage &) =
-        &SaveLoadProxy::HandleMessage;
-    memcpy(&h->handlerFn, &pm, sizeof(pm));
-  } else {
-    h = 0;
-  }
-  if ((SaveKeyFrameMessage::GetType::s_guard & 1) == 0) {
-    SaveKeyFrameMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage,
+                                                            &SaveLoadProxy::HandleMessage>
+        Handler_0x006CBDF0;
+    Handler_0x006CBDF0 *h = (Handler_0x006CBDF0 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006CBDF0::MemberFunctionMessageHandler();
+        bool (SaveLoadProxy::*pm)(const SaveKeyFrameMessage &) = &SaveLoadProxy::HandleMessage;
+        memcpy(&h->handlerFn, &pm, sizeof(pm));
     }
-    SaveKeyFrameMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&SaveKeyFrameMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((SaveKeyFrameMessage::GetType::s_guard & 1) == 0)
+    {
+        SaveKeyFrameMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SaveKeyFrameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&SaveKeyFrameMessage::s_classInfo,
+                   (unsigned int)h);
 }
 
-template <class T> struct DynArrayBounds {
-  T *first;
-  T *last;
+template <class T> struct DynArrayBounds
+{
+    T *first;
+    T *last;
 };
 
-template <class T>
-__forceinline const DynArrayBounds<T> &
-GetDynArrayBounds(const ECBase::ECDynArray<T> &arr) {
-  return reinterpret_cast<const DynArrayBounds<T> &>(
-      const_cast<ECBase::ECDynArray<T> &>(arr).RawFirstRef());
+template <class T> __forceinline const DynArrayBounds<T> &GetDynArrayBounds(const ECBase::ECDynArray<T> &arr)
+{
+    return reinterpret_cast<const DynArrayBounds<T> &>(const_cast<ECBase::ECDynArray<T> &>(arr).RawFirstRef());
 }
 
-template <class T>
-__forceinline unsigned DynArrayGetCount(const DynArrayBounds<T> &range) {
-  return range.first == 0 ? 0 : static_cast<unsigned>(range.last - range.first);
+template <class T> __forceinline unsigned DynArrayGetCount(const DynArrayBounds<T> &range)
+{
+    return range.first == 0 ? 0 : static_cast<unsigned>(range.last - range.first);
 }
 
-template <class T>
-__forceinline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr,
-                                        T *begin) {
-  return begin == 0 ? 0 : static_cast<unsigned>(arr.RawLast() - begin);
+template <class T> __forceinline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr, T *begin)
+{
+    return begin == 0 ? 0 : static_cast<unsigned>(arr.RawLast() - begin);
 }
 
-template <class T>
-__forceinline T &DynArrayElementAt(ECBase::ECDynArray<T> &arr, unsigned index,
-                                   T *begin) {
-  if (!(index < DynArrayGetCount(arr, begin)))
-    _invalid_parameter_noinfo();
-  return arr.RawFirst()[index];
+template <class T> __forceinline T &DynArrayElementAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
+{
+    if (!(index < DynArrayGetCount(arr, begin)))
+        _invalid_parameter_noinfo();
+    return arr.RawFirst()[index];
 }
 
-template <class T>
-__forceinline T &DynArrayAt(ECBase::ECDynArray<T> &arr, unsigned index,
-                            T *begin) {
-  if (begin && index < DynArrayGetCount(arr, begin))
-    return DynArrayElementAt(arr, index, begin);
-  return ECBase::ECDynArray<T>::s_default;
+template <class T> __forceinline T &DynArrayAt(ECBase::ECDynArray<T> &arr, unsigned index, T *begin)
+{
+    if (begin && index < DynArrayGetCount(arr, begin))
+        return DynArrayElementAt(arr, index, begin);
+    return ECBase::ECDynArray<T>::s_default;
 }
 
-template <class T>
-__forceinline T *AttrValuePtr(SmartData::Attribute<T> *attr) {
-  return attr ? &attr->value : 0;
+template <class T> __forceinline T *AttrValuePtr(SmartData::Attribute<T> *attr)
+{
+    return attr ? &attr->value : 0;
 }
 
-template <class T>
-__forceinline const Messages::Observable *
-AttrObsPtr(const SmartData::Attribute<T> *attr) {
-  return attr ? static_cast<const Messages::Observable *>(attr) : 0;
+template <class T> __forceinline const Messages::Observable *AttrObsPtr(const SmartData::Attribute<T> *attr)
+{
+    return attr ? static_cast<const Messages::Observable *>(attr) : 0;
 }
 
 // From src/Save/0x006CBF10_SaveLoadProxy_ChooseHero.cpp
 // FUNCTION: 0x006CBF10
-void SaveLoadProxy::ChooseHero() {
-  ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
-  if (DynArrayGetCount(GetDynArrayBounds(*heroes)) != 0) {
-    SmartData::Attribute<ECBase::ECString> *source =
-        &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
-    currentHero.value = *AttrValuePtr(source);
-    currentHero.observers = AttrObsPtr(source)->observers;
-    currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
-  }
-  CCParty *party = g_clientExoApp->GetParty();
-  if (party != 0) {
-    CClientExoApp *app = g_clientExoApp;
-    CCObject *obj = app->GetObjectById(party->GetHero());
-    if (obj != 0) {
-      ECBase::ECString *name = obj->nameAttribute.GetValueAddress()->GetText();
-      currentHero.Set(*name);
-      currentHeroDir.Set(g_clientExoApp->saveGame->characterFolderName);
+void SaveLoadProxy::ChooseHero()
+{
+    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
+    if (DynArrayGetCount(GetDynArrayBounds(*heroes)) != 0)
+    {
+        SmartData::Attribute<ECBase::ECString> *source = &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
+        currentHero.value = *AttrValuePtr(source);
+        currentHero.observers = AttrObsPtr(source)->observers;
+        currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
     }
-  }
+    CCParty *party = g_clientExoApp->GetParty();
+    if (party != 0)
+    {
+        CClientExoApp *app = g_clientExoApp;
+        CCObject *obj = app->GetObjectById(party->GetHero());
+        if (obj != 0)
+        {
+            ECBase::ECString *name = obj->nameAttribute.GetValueAddress()->GetText();
+            currentHero.Set(*name);
+            currentHeroDir.Set(g_clientExoApp->saveGame->characterFolderName);
+        }
+    }
 }
 
 // From src/Save/0x006CC040_SaveLoadProxy_ReadMetaTimePlayed.cpp
 // FUNCTION: 0x006CC040
-void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest) {
-  unsigned int local_14;
-  unsigned int local_10[4];
-  local_14 = 0;
-  void *field = reader.GetTemplateView(&local_10[0])->FindFieldById(0x41a1);
-  int seconds = reader.ReadDword((unsigned int *)field, &local_14);
-  DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
+void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
+{
+    unsigned int local_14;
+    unsigned int local_10[4];
+    local_14 = 0;
+    void *field = reader.GetTemplateView(&local_10[0])->FindFieldById(0x41a1);
+    int seconds = reader.ReadDword((unsigned int *)field, &local_14);
+    DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
 }
 
-struct ECStringStorage {
-  int storage[sizeof(ECBase::ECString) / sizeof(int)];
-  __forceinline ECStringStorage() { value().ECBase::ECString::ECString(); }
-  __forceinline ECStringStorage(const wchar_t *text) {
-    value().ECBase::ECString::ECString(text);
-  }
-  __forceinline ~ECStringStorage() { value().~ECString(); }
-  __forceinline ECBase::ECString &value() {
-    return *reinterpret_cast<ECBase::ECString *>(storage);
-  }
+struct ECStringStorage
+{
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline ECStringStorage()
+    {
+        value().ECBase::ECString::ECString();
+    }
+    __forceinline ECStringStorage(const wchar_t *text)
+    {
+        value().ECBase::ECString::ECString(text);
+    }
+    __forceinline ~ECStringStorage()
+    {
+        value().~ECString();
+    }
+    __forceinline ECBase::ECString &value()
+    {
+        return *reinterpret_cast<ECBase::ECString *>(storage);
+    }
 };
 
-struct ReadECStringStorage {
-  int storage[sizeof(ECBase::ECString) / sizeof(int)];
-  __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id,
-                                    const ECBase::ECString &fallback,
-                                    ECBase::ECString *&result) {
-    result = (ECBase::ECString *)reader->ReadWStringById(storage, id,
-                                                         (void *)&fallback);
-  }
-  __forceinline ~ReadECStringStorage() {
-    reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-  }
+struct ReadECStringStorage
+{
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback,
+                                      ECBase::ECString *&result)
+    {
+        result = (ECBase::ECString *)reader->ReadWStringById(storage, id, (void *)&fallback);
+    }
+    __forceinline ~ReadECStringStorage()
+    {
+        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
+    }
 };
 
 // From src/Save/0x006CC130_SaveLoadProxy_ReadMetaAreaName.cpp
 // FUNCTION: 0x006CC130
-void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, void *dest) {
-  ECStringStorage def(L"");
-  ECBase::ECString *result;
-  *static_cast<ECBase::ECString *>(dest) =
-      (ReadECStringStorage(&reader, 0x41a0, def.value(), result), *result);
+void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, void *dest)
+{
+    ECStringStorage def(L"");
+    ECBase::ECString *result;
+    *static_cast<ECBase::ECString *>(dest) = (ReadECStringStorage(&reader, 0x41a0, def.value(), result), *result);
 }
 
 // From src/Save/0x006CC1D0_SaveLoadProxy_ReadMetaSaveName.cpp
 // FUNCTION: 0x006CC1D0
-void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, void *dest) {
-  ECStringStorage defaultText(L"");
-  ECBase::ECString *result;
-  *static_cast<ECBase::ECString *>(dest) =
-      (ReadECStringStorage(&reader, 0x41a8, defaultText.value(), result),
-       *result);
+void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, void *dest)
+{
+    ECStringStorage defaultText(L"");
+    ECBase::ECString *result;
+    *static_cast<ECBase::ECString *>(dest) =
+        (ReadECStringStorage(&reader, 0x41a8, defaultText.value(), result), *result);
 }
 
 // From src/Save/0x006CC270_SaveLoadProxy_ReadMetaStoryText.cpp
 // FUNCTION: 0x006CC270
-void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest) {
-  ECBase::ECString *result;
-  *static_cast<ECBase::ECString *>(dest) =
-      (ReadECStringStorage(&reader, 0x407f, ECBase::ECString(), result),
-       *result);
+void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest)
+{
+    ECBase::ECString *result;
+    *static_cast<ECBase::ECString *>(dest) =
+        (ReadECStringStorage(&reader, 0x407f, ECBase::ECString(), result), *result);
 }
 
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
 // FUNCTION: 0x006CC300
-void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader,
-                                  void *destLocString,
-                                  unsigned int *volatile outClassId) {
-  int buf[4];
-  LocString *d;
-  d = LocString().CopyTo((LocString *)destLocString);
-  destLocString = 0;
-  void *field = reader.GetTemplateView(buf)->FindFieldById(0x41a3);
-  unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
-  unsigned int *id = outClassId;
-  *id = value;
-  C2DASource *table = g_rules->gdaStore->FindTable(3);
-  if (table != 0) {
-    if (table->GetIntByRowId(*id, 0x3273f70d, (int *)&outClassId)) {
-      *d = LocString((unsigned int)outClassId);
+void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outClassId)
+{
+    int buf[4];
+    LocString *d;
+    d = LocString().CopyTo((LocString *)destLocString);
+    destLocString = 0;
+    void *field = reader.GetTemplateView(buf)->FindFieldById(0x41a3);
+    unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
+    unsigned int *id = outClassId;
+    *id = value;
+    C2DASource *table = g_rules->gdaStore->FindTable(3);
+    if (table != 0)
+    {
+        if (table->GetIntByRowId(*id, 0x3273f70d, (int *)&outClassId))
+        {
+            *d = LocString((unsigned int)outClassId);
+        }
     }
-  }
 }
 
-template <class T> struct SaveArrayView {
-  struct Bounds {
-    T *first;
-    T *last;
-  };
-  int unk0;
-  Bounds storage;
+template <class T> struct SaveArrayView
+{
+    struct Bounds
+    {
+        T *first;
+        T *last;
+    };
+    int unk0;
+    Bounds storage;
 
-  __forceinline unsigned GetCount(const Bounds &range) const {
-    return range.first == 0 ? 0
-                            : static_cast<unsigned>(range.last - range.first);
-  }
+    __forceinline unsigned GetCount(const Bounds &range) const
+    {
+        return range.first == 0 ? 0 : static_cast<unsigned>(range.last - range.first);
+    }
 
-  __forceinline unsigned GetCount(T *begin) const {
-    return begin == 0 ? 0 : static_cast<unsigned>(storage.last - begin);
-  }
+    __forceinline unsigned GetCount(T *begin) const
+    {
+        return begin == 0 ? 0 : static_cast<unsigned>(storage.last - begin);
+    }
 
-  __forceinline T &ElementAt(unsigned index, T *begin) {
-    if (!(index < GetCount(begin)))
-      _invalid_parameter_noinfo();
-    return storage.first[index];
-  }
+    __forceinline T &ElementAt(unsigned index, T *begin)
+    {
+        if (!(index < GetCount(begin)))
+            _invalid_parameter_noinfo();
+        return storage.first[index];
+    }
 
-  __forceinline T &At(unsigned index, T *begin) {
-    if (begin && index < GetCount(begin))
-      return ElementAt(index, begin);
-    return ECBase::ECDynArray<T>::s_default;
-  }
+    __forceinline T &At(unsigned index, T *begin)
+    {
+        if (begin && index < GetCount(begin))
+            return ElementAt(index, begin);
+        return ECBase::ECDynArray<T>::s_default;
+    }
 };
 
 // From src/Save/0x006CC8C0_SaveLoadProxy_FindResumePath.cpp
 #pragma inline_depth(0)
 // FUNCTION: 0x006CC8C0
-bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath) {
-  bool found = false;
-  if (g_ClientOptions) {
-    *outPath = *g_ClientOptions->attr1A0.GetValueAddress();
-    found = CanOpenForRead(outPath);
-  }
-  if (!found) {
-    __pragma(inline_depth(255)) SaveArrayView<SaveFileInfo *> &saves =
-        reinterpret_cast<SaveArrayView<SaveFileInfo *> &>(
-            *saveFileList.GetValueAddress());
-    if (saves.GetCount(saves.storage)) {
-      int slot = saves.At(0, saves.storage.first)->slot.Get();
-      int kind = saves.At(0, saves.storage.first)->saveType.Get();
-      __pragma(inline_depth(0)) *outPath =
-          SaveGame::FindSave(*currentHeroDir.GetValueAddress(), slot, kind);
-      return CanOpenForRead(outPath);
+bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
+{
+    bool found = false;
+    if (g_ClientOptions)
+    {
+        *outPath = *g_ClientOptions->attr1A0.GetValueAddress();
+        found = CanOpenForRead(outPath);
     }
-  }
-  return found;
+    if (!found)
+    {
+        __pragma(inline_depth(255)) SaveArrayView<SaveFileInfo *> &saves =
+            reinterpret_cast<SaveArrayView<SaveFileInfo *> &>(*saveFileList.GetValueAddress());
+        if (saves.GetCount(saves.storage))
+        {
+            int slot = saves.At(0, saves.storage.first)->slot.Get();
+            int kind = saves.At(0, saves.storage.first)->saveType.Get();
+            __pragma(inline_depth(0)) *outPath = SaveGame::FindSave(*currentHeroDir.GetValueAddress(), slot, kind);
+            return CanOpenForRead(outPath);
+        }
+    }
+    return found;
 }
 #pragma inline_depth(255)
 
 // FUNCTION: 0x006CDE50
-void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind,
-                                         long *outSlot, int *outKind,
-                                         unsigned __int64 *bestTime,
-                                         ECBase::ECString *outPath) {
-  ECBase::ECString prefix = SaveGame::SlotPrefix(kind);
-  unsigned int prefixLen = prefix.length();
-  ECBase::ECList<ECFileAccess::DirectoryEntry> files(
-      (ECFileAccess::DirectoryEntry()));
-  ECFileAccess::FindFiles(dir, prefix + L"*", files, true);
+void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
+                                         unsigned __int64 *bestTime, ECBase::ECString *outPath)
+{
+    ECBase::ECString prefix = SaveGame::SlotPrefix(kind);
+    unsigned int prefixLen = prefix.length();
+    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    ECFileAccess::FindFiles(dir, prefix + L"*", files, true);
 
-  ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
-  files.front(&it);
-  while (it.second) {
-    ECBase::ECString folder;
-    ECBase::ECList<ECFileAccess::DirectoryEntry> innerFiles(
-        (ECFileAccess::DirectoryEntry()));
-    ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : files.unkC;
-    if (dirEntry.unk2C) {
-      innerFiles.clear();
-      ECBase::ECString::Format(&folder, L"%ls\\%ls", dir.c_str(),
-                               dirEntry.name.c_str());
-      ECFileAccess::FindFiles(folder, L"*.das", innerFiles, true);
-      ECFileAccess::DirectoryEntry &fileEntry = innerFiles.front();
-      if (!fileEntry.unk2C && fileEntry.unk28 > 0 &&
-          fileEntry.unk20 > *bestTime) {
-        ECBase::ECString slotStr =
-            dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
-        *outSlot = slotStr.WideToLongSigned();
-        *outKind = kind;
-        *bestTime = fileEntry.unk20;
-        *outPath = folder + L"\\" + fileEntry.name;
-      }
+    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
+    files.front(&it);
+    while (it.second)
+    {
+        ECBase::ECString folder;
+        ECBase::ECList<ECFileAccess::DirectoryEntry> innerFiles((ECFileAccess::DirectoryEntry()));
+        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : files.unkC;
+        if (dirEntry.unk2C)
+        {
+            innerFiles.clear();
+            ECBase::ECString::Format(&folder, L"%ls\\%ls", dir.c_str(), dirEntry.name.c_str());
+            ECFileAccess::FindFiles(folder, L"*.das", innerFiles, true);
+            ECFileAccess::DirectoryEntry &fileEntry = innerFiles.front();
+            if (!fileEntry.unk2C && fileEntry.unk28 > 0 && fileEntry.unk20 > *bestTime)
+            {
+                ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
+                *outSlot = slotStr.WideToLongSigned();
+                *outKind = kind;
+                *bestTime = fileEntry.unk20;
+                *outPath = folder + L"\\" + fileEntry.name;
+            }
+        }
+        files.GetNext(&it);
     }
-    files.GetNext(&it);
-  }
 }
 
 // FUNCTION: 0x006CE9D0
-void SaveLoadProxy::ClearHeroList() {
-  heroList.GetValueAddress()->DestroyAll(0);
-  heroList.NotifyObservers();
+void SaveLoadProxy::ClearHeroList()
+{
+    heroList.GetValueAddress()->DestroyAll(0);
+    heroList.NotifyObservers();
 }
 
 // FUNCTION: 0x006CEFF0
-void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out) {
-  ECBase::ECString players = SaveGame::PlayersFolder();
-  ECBase::ECList<ECFileAccess::DirectoryEntry> files(
-      (ECFileAccess::DirectoryEntry()));
-  ECFileAccess::FindFiles(players, L"*", files, true);
-  ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
-  files.front(&cursor);
-  while (cursor.second) {
-    const ECBase::ECString &directory =
-        (cursor.second ? *cursor.first : files.unkC).name;
-    long slot = -1;
-    int kind = 0;
-    unsigned __int64 time = 0;
-    ECBase::ECString path;
-    ECBase::ECString saves = players + directory + L"\\" + L"Saves";
-    FindNewestSaveOfKind(saves, 0, &slot, &kind, &time, &path);
-    FindNewestSaveOfKind(saves, 1, &slot, &kind, &time, &path);
-    FindNewestSaveOfKind(saves, 2, &slot, &kind, &time, &path);
-    FindNewestSaveOfKind(saves, 3, &slot, &kind, &time, &path);
-    const long newestSlot = slot;
-    if (newestSlot != -1) {
-      SaveEntry entry;
-      entry.first = directory;
-      entry.unk20 = kind;
-      entry.unk1C = newestSlot;
-      entry.unk28 = (unsigned int)time;
-      entry.unk2C = (unsigned int)(time >> 32);
-      entry.second = path;
-      out.push_back(entry);
+void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
+{
+    ECBase::ECString players = SaveGame::PlayersFolder();
+    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    ECFileAccess::FindFiles(players, L"*", files, true);
+    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
+    files.front(&cursor);
+    while (cursor.second)
+    {
+        const ECBase::ECString &directory = (cursor.second ? *cursor.first : files.unkC).name;
+        long slot = -1;
+        int kind = 0;
+        unsigned __int64 time = 0;
+        ECBase::ECString path;
+        ECBase::ECString saves = players + directory + L"\\" + L"Saves";
+        FindNewestSaveOfKind(saves, 0, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, 1, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, 2, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, 3, &slot, &kind, &time, &path);
+        const long newestSlot = slot;
+        if (newestSlot != -1)
+        {
+            SaveEntry entry;
+            entry.first = directory;
+            entry.unk20 = kind;
+            entry.unk1C = newestSlot;
+            entry.unk28 = (unsigned int)time;
+            entry.unk2C = (unsigned int)(time >> 32);
+            entry.second = path;
+            out.push_back(entry);
+        }
+        files.GetNext(&cursor);
     }
-    files.GetNext(&cursor);
-  }
 }
 
 // From src/Save/0x006CF4E0_SaveLoadProxy_ClearSaves.cpp
 // FUNCTION: 0x006CF4E0
-void SaveLoadProxy::ClearSaves() {
-  nextManualSlot.Set(-1);
-  nextAutoSlot.Set(-1);
-  nextQuickSlot.Set(-1);
-  nextPostCampaignSlot.Set(-1);
-  saveFileList.GetValueAddress()->DestroyAll(0);
-  saveFileList.NotifyObservers();
+void SaveLoadProxy::ClearSaves()
+{
+    nextManualSlot.Set(-1);
+    nextAutoSlot.Set(-1);
+    nextQuickSlot.Set(-1);
+    nextPostCampaignSlot.Set(-1);
+    saveFileList.GetValueAddress()->DestroyAll(0);
+    saveFileList.NotifyObservers();
 }
 
 template <>
-__declspec(noalias) void
-ECBase::ECDynArray<SaveFileInfo *>::InsertAt(SaveFileInfo *const &value,
-                                             unsigned int index);
-template <>
-__declspec(noalias) void
-std::vector<SaveFileInfo *>::push_back(SaveFileInfo *const &value);
+__declspec(noalias) void ECBase::ECDynArray<SaveFileInfo *>::InsertAt(SaveFileInfo *const &value, unsigned int index);
+template <> __declspec(noalias) void std::vector<SaveFileInfo *>::push_back(SaveFileInfo *const &value);
 
 union SaveTime_0x006CF550 {
-  unsigned __int64 value;
-  __int64 signedValue;
-  struct {
-    unsigned int low;
-    int high;
-  };
+    unsigned __int64 value;
+    __int64 signedValue;
+    struct
+    {
+        unsigned int low;
+        int high;
+    };
 };
 
 // From src/Save/0x006CF550_SaveLoadProxy_AddSaveFileInfo.cpp
 // FUNCTION: 0x006CF550
-void SaveLoadProxy::AddSaveFileInfo(int number, int kind,
-                                    const ECBase::ECString &fileName,
-                                    unsigned __int64 timeVal,
-                                    Gff4::StructReader meta,
-                                    const ECBase::ECString &screenshotPath) {
-  SmartData::Attribute<int> &saveMode = mode;
-  const SaveTime_0x006CF550 &time =
-      reinterpret_cast<const SaveTime_0x006CF550 &>(timeVal);
-  SaveFileInfo *info = new SaveFileInfo(
-      number, kind, time.low, (unsigned int)time.high, screenshotPath);
-  SaveFileInfo *selected = info;
+void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString &fileName, unsigned __int64 timeVal,
+                                    Gff4::StructReader meta, const ECBase::ECString &screenshotPath)
+{
+    SmartData::Attribute<int> &saveMode = mode;
+    const SaveTime_0x006CF550 &time = reinterpret_cast<const SaveTime_0x006CF550 &>(timeVal);
+    SaveFileInfo *info = new SaveFileInfo(number, kind, time.low, (unsigned int)time.high, screenshotPath);
+    SaveFileInfo *selected = info;
 
-  ECBase::ECString prefix, separator;
-  switch (kind) {
-  case 0:
-    prefix.Assign(L"");
-    break;
-  case 1:
-    prefix = *LocString(0x618db).GetText();
-    break;
-  case 2:
-    prefix = *LocString(0x52173).GetText();
-    break;
-  case 3:
-    prefix = *LocString(0x6074a).GetText();
-    break;
-  default:
-    return;
-  }
-
-  ECBase::ECString::Format(&separator, L" (%d) - ", number);
-  if (meta.dataPtr) {
-    ECBase::ECString area(g_emptyString);
-    ReadMetaAreaName(meta, &area);
-    ECBase::ECString name(g_emptyString);
-    ReadMetaSaveName(meta, &name);
-
-    if (area.size())
-      *selected->area.GetValueAddress() = area;
-
-    const wchar_t *title = name != &g_emptyString   ? WideText(name)
-                           : area != &g_emptyString ? WideText(area)
-                                                    : WideText(fileName);
-    ECBase::ECString::Format(
-        selected->name.GetValueAddress(), L"%ls%ls%ls", WideText(prefix),
-        prefix != &g_emptyString ? WideText(separator) : L"", title);
-    ReadMetaTimePlayed(meta, selected->timePlayed.GetValueAddress());
-    if (saveMode.Get() == 2)
-      ReadMetaStoryText(meta, selected->story.GetValueAddress());
-
-    LocString className;
-    ReadMetaClass(meta, &className,
-                  (unsigned int *)selected->classID.GetValueAddress());
-  } else {
-    ECBase::ECString::Format(
-        selected->name.GetValueAddress(), L"%ls%ls%ls", WideText(prefix),
-        prefix != &g_emptyString ? WideText(separator) : L"",
-        WideText(fileName));
-  }
-
-  DateTimeLocalization::FormatDateAndTime(
-      time.value, selected->lastPlayed.GetValueAddress());
-  ECBase::ECDynArray<SaveFileInfo *> &saves = *saveFileList.GetValueAddress();
-  unsigned int count = saves.InlineSize();
-  for (unsigned int i = 0; i < count; ++i) {
-    SaveFileInfo *existing = saves[i];
-    if (time.signedValue >
-        *reinterpret_cast<const __int64 *>(&existing->keyLow)) {
-      saves.InsertAt(info, i);
-      return;
+    ECBase::ECString prefix, separator;
+    switch (kind)
+    {
+    case 0:
+        prefix.Assign(L"");
+        break;
+    case 1:
+        prefix = *LocString(0x618db).GetText();
+        break;
+    case 2:
+        prefix = *LocString(0x52173).GetText();
+        break;
+    case 3:
+        prefix = *LocString(0x6074a).GetText();
+        break;
+    default:
+        return;
     }
-  }
-  saves.push_back(info);
+
+    ECBase::ECString::Format(&separator, L" (%d) - ", number);
+    if (meta.dataPtr)
+    {
+        ECBase::ECString area(g_emptyString);
+        ReadMetaAreaName(meta, &area);
+        ECBase::ECString name(g_emptyString);
+        ReadMetaSaveName(meta, &name);
+
+        if (area.size())
+            *selected->area.GetValueAddress() = area;
+
+        const wchar_t *title = name != &g_emptyString   ? WideText(name)
+                               : area != &g_emptyString ? WideText(area)
+                                                        : WideText(fileName);
+        ECBase::ECString::Format(selected->name.GetValueAddress(), L"%ls%ls%ls", WideText(prefix),
+                                 prefix != &g_emptyString ? WideText(separator) : L"", title);
+        ReadMetaTimePlayed(meta, selected->timePlayed.GetValueAddress());
+        if (saveMode.Get() == 2)
+            ReadMetaStoryText(meta, selected->story.GetValueAddress());
+
+        LocString className;
+        ReadMetaClass(meta, &className, (unsigned int *)selected->classID.GetValueAddress());
+    }
+    else
+    {
+        ECBase::ECString::Format(selected->name.GetValueAddress(), L"%ls%ls%ls", WideText(prefix),
+                                 prefix != &g_emptyString ? WideText(separator) : L"", WideText(fileName));
+    }
+
+    DateTimeLocalization::FormatDateAndTime(time.value, selected->lastPlayed.GetValueAddress());
+    ECBase::ECDynArray<SaveFileInfo *> &saves = *saveFileList.GetValueAddress();
+    unsigned int count = saves.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        SaveFileInfo *existing = saves[i];
+        if (time.signedValue > *reinterpret_cast<const __int64 *>(&existing->keyLow))
+        {
+            saves.InsertAt(info, i);
+            return;
+        }
+    }
+    saves.push_back(info);
 }
 
 // From src/Save/0x006D02C0_SaveLoadProxy_SaveLoadProxy.cpp
 // FUNCTION: 0x006D02C0
-SaveLoadProxy::~SaveLoadProxy() {
-  ClearSaves();
-  ClearHeroList();
+SaveLoadProxy::~SaveLoadProxy()
+{
+    ClearSaves();
+    ClearHeroList();
 }
 
 // From src/Save/0x006D0420_SaveLoadProxy_GetClassInfo.cpp
 // FUNCTION: 0x006D0420
-Messages::ClassInfo *SaveLoadProxy::GetClassInfo() { return StaticClassInfo(); }
+Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
+{
+    return StaticClassInfo();
+}
 
 // From src/Save/0x006D0530_SaveLoadProxy_SaveLoadProxy_constSaveLoadProxy.cpp
 // FUNCTION: 0x006D0530
 SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
-    : SmartData::SmartObject(other), savingAllowed(other.savingAllowed),
-      savingEnabled(other.savingEnabled), nextManualSlot(other.nextManualSlot),
-      nextAutoSlot(other.nextAutoSlot), nextQuickSlot(other.nextQuickSlot),
-      nextPostCampaignSlot(other.nextPostCampaignSlot), mode(other.mode),
-      currentHero(other.currentHero), currentHeroDir(other.currentHeroDir),
-      saveName(other.saveName), saveFileList(other.saveFileList),
-      heroList(other.heroList), keyFrameSeconds(other.keyFrameSeconds),
-      importItemIssues(other.importItemIssues), field180(other.field180),
-      field181(other.field181) {}
+    : SmartData::SmartObject(other), savingAllowed(other.savingAllowed), savingEnabled(other.savingEnabled),
+      nextManualSlot(other.nextManualSlot), nextAutoSlot(other.nextAutoSlot), nextQuickSlot(other.nextQuickSlot),
+      nextPostCampaignSlot(other.nextPostCampaignSlot), mode(other.mode), currentHero(other.currentHero),
+      currentHeroDir(other.currentHeroDir), saveName(other.saveName), saveFileList(other.saveFileList),
+      heroList(other.heroList), keyFrameSeconds(other.keyFrameSeconds), importItemIssues(other.importItemIssues),
+      field180(other.field180), field181(other.field181)
+{
+}
 
 // From src/Save/0x006D06B0_SaveLoadProxy_Clone.cpp
 // FUNCTION: 0x006D06B0
-SmartData::SmartObject *SaveLoadProxy::Clone() {
-  return new SaveLoadProxy(*this);
+SmartData::SmartObject *SaveLoadProxy::Clone()
+{
+    return new SaveLoadProxy(*this);
 }
 
 // From src/Save/0x006D0720_SaveLoadProxy_ResetForPregame.cpp
 // FUNCTION: 0x006D0720
-void SaveLoadProxy::ResetForPregame() {
-  SmartData::Attribute<ECBase::ECString> *selected;
-  RefreshHeroes(false);
-  {
-    ECStringStorage empty(L"");
-    selected = &currentHero;
-    selected->Set(empty.value());
-  }
-  {
-    ECStringStorage empty(L"");
-    currentHeroDir.Set(empty.value());
-  }
+void SaveLoadProxy::ResetForPregame()
+{
+    SmartData::Attribute<ECBase::ECString> *selected;
+    RefreshHeroes(false);
+    {
+        ECStringStorage empty(L"");
+        selected = &currentHero;
+        selected->Set(empty.value());
+    }
+    {
+        ECStringStorage empty(L"");
+        currentHeroDir.Set(empty.value());
+    }
 
-  ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
-  if (DynArrayGetCount(GetDynArrayBounds(*heroes))) {
-    SmartData::Attribute<ECBase::ECString> *source =
-        &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
-    selected->value = *AttrValuePtr(source);
-    selected->observers = AttrObsPtr(source)->observers;
-    currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
-  }
+    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
+    if (DynArrayGetCount(GetDynArrayBounds(*heroes)))
+    {
+        SmartData::Attribute<ECBase::ECString> *source = &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
+        selected->value = *AttrValuePtr(source);
+        selected->observers = AttrObsPtr(source)->observers;
+        currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
+    }
 }
 
 // From src/Save/0x006D0890_SaveLoadProxy_HandleMessage_RefreshHeroesMessage.cpp
 // FUNCTION: 0x006D0890
-bool SaveLoadProxy::HandleMessage_RefreshHeroesMessage(
-    const RefreshHeroesMessage &) {
-  RefreshHeroes(false);
-  return true;
+bool SaveLoadProxy::HandleMessage_RefreshHeroesMessage(const RefreshHeroesMessage &)
+{
+    RefreshHeroes(false);
+    return true;
 }
 
 // From
 // src/Save/0x006D08A0_SaveLoadProxy_HandleMessage_RefreshHeroesForImportMessage.cpp
 // FUNCTION: 0x006D08A0
-bool SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage(
-    const RefreshHeroesForImportMessage &message) {
-  RefreshHeroes(true);
-  ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
-  if (list->InlineSize() != 0) {
+bool SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage(const RefreshHeroesForImportMessage &message)
+{
+    RefreshHeroes(true);
+    ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
+    if (list->InlineSize() != 0)
+    {
+        return true;
+    }
+    GUI::GUICharGen *cg = (GUI::GUICharGen *)g_clientExoApp->guiSystem->Scene(1);
+    if (cg != 0)
+    {
+        cg->attrC8.Set(false);
+    }
     return true;
-  }
-  GUI::GUICharGen *cg = (GUI::GUICharGen *)g_clientExoApp->guiSystem->Scene(1);
-  if (cg != 0) {
-    cg->attrC8.Set(false);
-  }
-  return true;
 }
 
-__forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name) {
-  return ECFileAccess::Aliases::Get()->Find(name);
+__forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+{
+    return ECFileAccess::Aliases::Get()->Find(name);
 }
 
 // From src/Save/0x006D0900_SaveLoadProxy_HandleMessage_DeleteHeroMessage.cpp
 // FUNCTION: 0x006D0900
-bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(
-    const DeleteHeroMessage &message) {
-  ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
-  if (message.field_0x4 < (int)list->InlineSize()) {
-    const ECBase::ECString &name =
-        (*list->GetOrDefault(message.field_0x4))->m98;
-    ECBase::ECString path;
-    ECBase::ECString::Format(&path, L"%ls%ls", WideText(FindAlias(L"PLAYERS")),
-                             WideText(name));
-    ECFileAccess::DeleteTree(&path, true, true, true, true);
-    RefreshHeroes(false);
-  }
-  return true;
+bool SaveLoadProxy::HandleMessage_DeleteHeroMessage(const DeleteHeroMessage &message)
+{
+    ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
+    if (message.field_0x4 < (int)list->InlineSize())
+    {
+        const ECBase::ECString &name = (*list->GetOrDefault(message.field_0x4))->m98;
+        ECBase::ECString path;
+        ECBase::ECString::Format(&path, L"%ls%ls", WideText(FindAlias(L"PLAYERS")), WideText(name));
+        ECFileAccess::DeleteTree(&path, true, true, true, true);
+        RefreshHeroes(false);
+    }
+    return true;
 }
 
-class SaveName_0x006D1160 : public ECBase::ECString {
-public:
-  __forceinline SaveName_0x006D1160(const wchar_t *s) : ECBase::ECString(s) {}
+class SaveName_0x006D1160 : public ECBase::ECString
+{
+  public:
+    __forceinline SaveName_0x006D1160(const wchar_t *s) : ECBase::ECString(s)
+    {
+    }
 };
 
 // From src/Save/0x006D1160_SaveLoadProxy_RefreshSaves.cpp
 // FUNCTION: 0x006D1160
-void SaveLoadProxy::RefreshSaves() {
-  ClearSaves();
-  if (!currentHero.GetValueAddress()->empty()) {
-    nextManualSlot.Set(1);
-    nextAutoSlot.Set(1);
-    nextQuickSlot.Set(1);
-    nextPostCampaignSlot.Set(1);
-    if (!currentHeroDir.GetValueAddress()->empty()) {
-      int slot = 0;
-      GatherSaves(0, &slot);
-      nextManualSlot.Set(slot);
-      if (mode.Get() != 1) {
-        slot = 0;
-        GatherSaves(1, &slot);
-        nextAutoSlot.Set(slot);
-        slot = 0;
-        GatherSaves(2, &slot);
-        nextQuickSlot.Set(slot);
-        slot = 0;
-        GatherSaves(3, &slot);
-        nextPostCampaignSlot.Set(slot);
-      }
-    }
-    if (mode.Get() == 1) {
-      SaveFileInfo *info =
-          new SaveFileInfo(-1, 0, 0, 0, SaveName_0x006D1160(L""));
-      ECBase::ECString::Format(
-          info->name.GetValueAddress(),
-          (unsigned short *)LocString(0x52172).GetText()->c_str());
-      if (g_clientExoApp->GetParty() != 0) {
-        CClientExoApp *app = g_clientExoApp;
-        unsigned int hero = g_clientExoApp->GetParty()->GetHero();
-        CCCreature *creature = app->GetCreatureById(hero);
-        if (creature != 0) {
-          CCCreatureStats *st = creature->stats.Get();
-          int cls = st->GetClass();
-          *info->classID.GetValueAddress() = cls;
+void SaveLoadProxy::RefreshSaves()
+{
+    ClearSaves();
+    if (!currentHero.GetValueAddress()->empty())
+    {
+        nextManualSlot.Set(1);
+        nextAutoSlot.Set(1);
+        nextQuickSlot.Set(1);
+        nextPostCampaignSlot.Set(1);
+        if (!currentHeroDir.GetValueAddress()->empty())
+        {
+            int slot = 0;
+            GatherSaves(0, &slot);
+            nextManualSlot.Set(slot);
+            if (mode.Get() != 1)
+            {
+                slot = 0;
+                GatherSaves(1, &slot);
+                nextAutoSlot.Set(slot);
+                slot = 0;
+                GatherSaves(2, &slot);
+                nextQuickSlot.Set(slot);
+                slot = 0;
+                GatherSaves(3, &slot);
+                nextPostCampaignSlot.Set(slot);
+            }
         }
-      }
-      int secs = g_clientExoApp->player->ForScript_GetPlayTime();
-      DateTimeLocalization::FormatElapsedTime(
-          secs, info->timePlayed.GetValueAddress());
-      saveFileList.GetValueAddress()->InsertAt(info, 0);
+        if (mode.Get() == 1)
+        {
+            SaveFileInfo *info = new SaveFileInfo(-1, 0, 0, 0, SaveName_0x006D1160(L""));
+            ECBase::ECString::Format(info->name.GetValueAddress(),
+                                     (unsigned short *)LocString(0x52172).GetText()->c_str());
+            if (g_clientExoApp->GetParty() != 0)
+            {
+                CClientExoApp *app = g_clientExoApp;
+                unsigned int hero = g_clientExoApp->GetParty()->GetHero();
+                CCCreature *creature = app->GetCreatureById(hero);
+                if (creature != 0)
+                {
+                    CCCreatureStats *st = creature->stats.Get();
+                    int cls = st->GetClass();
+                    *info->classID.GetValueAddress() = cls;
+                }
+            }
+            int secs = g_clientExoApp->player->ForScript_GetPlayTime();
+            DateTimeLocalization::FormatElapsedTime(secs, info->timePlayed.GetValueAddress());
+            saveFileList.GetValueAddress()->InsertAt(info, 0);
+        }
+        saveFileList.NotifyObservers();
     }
-    saveFileList.NotifyObservers();
-  }
 }
 
 // FUNCTION: 0x006D1430
-void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, RefreshHeroesMessage, &SaveLoadProxy::HandleMessage>
-      Handler_0x006D1430;
-  Handler_0x006D1430 *h = (Handler_0x006D1430 *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler_0x006D1430::MemberFunctionMessageHandler();
-    typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesMessage &);
-    Method pm = &SaveLoadProxy::HandleMessage;
-    *reinterpret_cast<Method *>(&h->handlerFn) = pm;
-
-  } else {
-    h = 0;
-  }
-  if ((RefreshHeroesMessage::GetType::s_guard & 1) == 0) {
-    RefreshHeroesMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesMessage,
+                                                            &SaveLoadProxy::HandleMessage>
+        Handler_0x006D1430;
+    Handler_0x006D1430 *h = (Handler_0x006D1430 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006D1430::MemberFunctionMessageHandler();
+        typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesMessage &);
+        Method pm = &SaveLoadProxy::HandleMessage;
+        *reinterpret_cast<Method *>(&h->handlerFn) = pm;
     }
-    RefreshHeroesMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&RefreshHeroesMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((RefreshHeroesMessage::GetType::s_guard & 1) == 0)
+    {
+        RefreshHeroesMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RefreshHeroesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&RefreshHeroesMessage::s_classInfo,
+                   (unsigned int)h);
 }
 
 // From
@@ -888,524 +948,575 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage() {
 extern int DAT_00c1d264;
 
 // FUNCTION: 0x006D14B0
-void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, RefreshHeroesForImportMessage,
-      &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage>
-      Handler_0x006D14B0;
-  Handler_0x006D14B0 *h = (Handler_0x006D14B0 *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler_0x006D14B0::MemberFunctionMessageHandler();
-    typedef bool (SaveLoadProxy::*Method)(
-        const RefreshHeroesForImportMessage &);
-    Method pm = &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage;
-    *reinterpret_cast<Method *>(&h->handlerFn) = pm;
-  } else {
-    h = 0;
-  }
-  if ((RefreshHeroesForImportMessage::GetType::s_guard & 1) == 0) {
-    RefreshHeroesForImportMessage::GetType::s_guard |= 1;
-    if ((DAT_00c1d264 & 1) == 0) {
-      DAT_00c1d264 |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, RefreshHeroesForImportMessage,
+                                                            &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage>
+        Handler_0x006D14B0;
+    Handler_0x006D14B0 *h = (Handler_0x006D14B0 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006D14B0::MemberFunctionMessageHandler();
+        typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesForImportMessage &);
+        Method pm = &SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage;
+        *reinterpret_cast<Method *>(&h->handlerFn) = pm;
     }
-    RefreshHeroesForImportMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&RefreshHeroesForImportMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((RefreshHeroesForImportMessage::GetType::s_guard & 1) == 0)
+    {
+        RefreshHeroesForImportMessage::GetType::s_guard |= 1;
+        if ((DAT_00c1d264 & 1) == 0)
+        {
+            DAT_00c1d264 |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RefreshHeroesForImportMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
+                   (unsigned int *)&RefreshHeroesForImportMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Save/0x006D1530_SaveLoadProxy_RegisterHandler_DeleteHeroMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<
-    SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>
+typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>
     DeleteHeroHandler;
 typedef bool (SaveLoadProxy::*DeleteHeroMethod)(const DeleteHeroMessage &);
-template <> inline DeleteHeroHandler::MemberFunctionMessageHandler() {
-  DeleteHeroMethod fn = &SaveLoadProxy::HandleMessage_DeleteHeroMessage;
-  *reinterpret_cast<DeleteHeroMethod *>(&handlerFn) = fn;
+template <> inline DeleteHeroHandler::MemberFunctionMessageHandler()
+{
+    DeleteHeroMethod fn = &SaveLoadProxy::HandleMessage_DeleteHeroMessage;
+    *reinterpret_cast<DeleteHeroMethod *>(&handlerFn) = fn;
 }
 
 // FUNCTION: 0x006D1530
-void SaveLoadProxy::RegisterHandler_DeleteHeroMessage() {
-  DeleteHeroHandler *h = new DeleteHeroHandler();
-  if ((DeleteHeroMessage::GetType::s_guard & 1) == 0) {
-    DeleteHeroMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_DeleteHeroMessage()
+{
+    DeleteHeroHandler *h = new DeleteHeroHandler();
+    if ((DeleteHeroMessage::GetType::s_guard & 1) == 0)
+    {
+        DeleteHeroMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DeleteHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    DeleteHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&DeleteHeroMessage::s_classInfo,
-                 (unsigned int)h);
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&DeleteHeroMessage::s_classInfo,
+                   (unsigned int)h);
 }
 
 // From src/Save/0x006D15D0_SaveLoadProxy_ChooseHeroAndRefreshSaves.cpp
 // FUNCTION: 0x006D15D0
-void SaveLoadProxy::ChooseHeroAndRefreshSaves() {
-  ChooseHero();
-  RefreshSaves();
+void SaveLoadProxy::ChooseHeroAndRefreshSaves()
+{
+    ChooseHero();
+    RefreshSaves();
 }
 
 // From src/Save/0x006D15E0_SaveLoadProxy_HandleMessage_ResumeGameMessage.cpp
 // FUNCTION: 0x006D15E0
-bool SaveLoadProxy::HandleMessage_ResumeGameMessage(
-    const ResumeGameMessage &message) {
-  if (CanSaveOrLoad()) {
-    if (mode.Get() != 1) {
-      ChooseHeroAndRefreshSaves();
-      ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
-      if (p->InlineSize() > 0) {
-        ECBase::ECString path;
-        if (FindResumePath(&path)) {
-          g_clientExoApp->LoadGameFromFile(&path);
+bool SaveLoadProxy::HandleMessage_ResumeGameMessage(const ResumeGameMessage &message)
+{
+    if (CanSaveOrLoad())
+    {
+        if (mode.Get() != 1)
+        {
+            ChooseHeroAndRefreshSaves();
+            ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
+            if (p->InlineSize() > 0)
+            {
+                ECBase::ECString path;
+                if (FindResumePath(&path))
+                {
+                    g_clientExoApp->LoadGameFromFile(&path);
+                }
+            }
         }
-      }
     }
-  }
-  return true;
+    return true;
 }
 
 // From
 // src/Save/0x006D16B0_SaveLoadProxy_HandleMessage_DeleteSaveGameMessage.cpp
 // FUNCTION: 0x006D16B0
-bool SaveLoadProxy::HandleMessage_DeleteSaveGameMessage(
-    const DeleteSaveGameMessage &message) {
-  if (message.field4 >= 0) {
-    ECBase::ECString path = SaveGame::SlotFolder(
-        *currentHeroDir.Get(), message.field4, message.field8);
-    ECFileAccess::DeleteTree(&path, true, true, true, true);
-    RefreshSaves();
-    ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
-    if (p->InlineSize() == 0) {
-      RefreshHeroes(false);
+bool SaveLoadProxy::HandleMessage_DeleteSaveGameMessage(const DeleteSaveGameMessage &message)
+{
+    if (message.field4 >= 0)
+    {
+        ECBase::ECString path = SaveGame::SlotFolder(*currentHeroDir.Get(), message.field4, message.field8);
+        ECFileAccess::DeleteTree(&path, true, true, true, true);
+        RefreshSaves();
+        ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
+        if (p->InlineSize() == 0)
+        {
+            RefreshHeroes(false);
+        }
     }
-  }
-  return true;
+    return true;
 }
 
 // From src/Save/0x006D1790_SaveLoadProxy_HandleMessage_SelectHeroMessage.cpp
 // FUNCTION: 0x006D1790
-bool SaveLoadProxy::HandleMessage_SelectHeroMessage(
-    const SelectHeroMessage &msg) {
-  int idx = msg.unk4;
-  if (idx >= 0) {
-    ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
-    HeroInfo **first = list->RawFirst();
-    unsigned count = DynArrayGetCount(*list, first);
-    _ReadWriteBarrier();
-    if ((unsigned)idx < count) {
-      HeroInfo *h = DynArrayAt(*list, idx, first);
-      if (h != 0) {
-        *currentHero.Get() = *h->m70.Get();
-        currentHero.NotifyObservers();
-        *currentHeroDir.Get() = h->m98;
-        currentHeroDir.NotifyObservers();
-      }
+bool SaveLoadProxy::HandleMessage_SelectHeroMessage(const SelectHeroMessage &msg)
+{
+    int idx = msg.unk4;
+    if (idx >= 0)
+    {
+        ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
+        HeroInfo **first = list->RawFirst();
+        unsigned count = DynArrayGetCount(*list, first);
+        _ReadWriteBarrier();
+        if ((unsigned)idx < count)
+        {
+            HeroInfo *h = DynArrayAt(*list, idx, first);
+            if (h != 0)
+            {
+                *currentHero.Get() = *h->m70.Get();
+                currentHero.NotifyObservers();
+                *currentHeroDir.Get() = h->m98;
+                currentHeroDir.NotifyObservers();
+            }
+        }
     }
-  }
-  RefreshSaves();
-  return true;
+    RefreshSaves();
+    return true;
 }
 
 // From src/Save/0x006D1A50_SaveLoadProxy_SetMode.cpp
 // FUNCTION: 0x006D1A50
-void SaveLoadProxy::SetMode(int value) {
-  *mode.GetValueAddress() = value;
-  mode.NotifyObservers();
-  if (mode.Get() == 2) {
-    ChooseHero();
-    RefreshSaves();
-  } else if (mode.Get() == 1) {
-    ChooseHero();
-    RefreshSaves();
-  } else if (!mode.Get()) {
-    ClearSaves();
-  }
+void SaveLoadProxy::SetMode(int value)
+{
+    *mode.GetValueAddress() = value;
+    mode.NotifyObservers();
+    if (mode.Get() == 2)
+    {
+        ChooseHero();
+        RefreshSaves();
+    }
+    else if (mode.Get() == 1)
+    {
+        ChooseHero();
+        RefreshSaves();
+    }
+    else if (!mode.Get())
+    {
+        ClearSaves();
+    }
 }
 
 // FUNCTION: 0x006D1AC0
-void SaveLoadProxy::RegisterHandler_ResumeGameMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, ResumeGameMessage,
-      &SaveLoadProxy::HandleMessage_ResumeGameMessage>
-      Handler_0x006D1AC0;
-  Handler_0x006D1AC0 *h = (Handler_0x006D1AC0 *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler_0x006D1AC0::MemberFunctionMessageHandler();
-    struct Target {
-      void *fn;
-      int adj;
-    } v;
-    bool (SaveLoadProxy::*pm)(const ResumeGameMessage &) =
-        &SaveLoadProxy::HandleMessage_ResumeGameMessage;
-    v.fn = *(void **)&pm;
-    v.adj = 0;
-    *reinterpret_cast<Target *>(&h->handlerFn) = v;
-  } else {
-    h = 0;
-  }
-  if ((ResumeGameMessage::GetType::s_guard & 1) == 0) {
-    ResumeGameMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_ResumeGameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, ResumeGameMessage,
+                                                            &SaveLoadProxy::HandleMessage_ResumeGameMessage>
+        Handler_0x006D1AC0;
+    Handler_0x006D1AC0 *h = (Handler_0x006D1AC0 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006D1AC0::MemberFunctionMessageHandler();
+        struct Target
+        {
+            void *fn;
+            int adj;
+        } v;
+        bool (SaveLoadProxy::*pm)(const ResumeGameMessage &) = &SaveLoadProxy::HandleMessage_ResumeGameMessage;
+        v.fn = *(void **)&pm;
+        v.adj = 0;
+        *reinterpret_cast<Target *>(&h->handlerFn) = v;
     }
-    ResumeGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&ResumeGameMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((ResumeGameMessage::GetType::s_guard & 1) == 0)
+    {
+        ResumeGameMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        ResumeGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&ResumeGameMessage::s_classInfo,
+                   (unsigned int)h);
 }
 
 // From
 // src/Save/0x006D1B40_SaveLoadProxy_RegisterHandler_DeleteSaveGameMessage.cpp
 // FUNCTION: 0x006D1B40
-void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, DeleteSaveGameMessage, &SaveLoadProxy::HandleMessage>
-      Handler_0x006D1B40;
-  Handler_0x006D1B40 *h = (Handler_0x006D1B40 *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler_0x006D1B40::MemberFunctionMessageHandler();
-    typedef bool (SaveLoadProxy::*Method)(const DeleteSaveGameMessage &);
-    Method pm = &SaveLoadProxy::HandleMessage_DeleteSaveGameMessage;
-    *reinterpret_cast<Method *>(&h->handlerFn) = pm;
-
-  } else {
-    h = 0;
-  }
-  if ((DeleteSaveGameMessage::GetType::s_guard & 1) == 0) {
-    DeleteSaveGameMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteSaveGameMessage,
+                                                            &SaveLoadProxy::HandleMessage>
+        Handler_0x006D1B40;
+    Handler_0x006D1B40 *h = (Handler_0x006D1B40 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006D1B40::MemberFunctionMessageHandler();
+        typedef bool (SaveLoadProxy::*Method)(const DeleteSaveGameMessage &);
+        Method pm = &SaveLoadProxy::HandleMessage_DeleteSaveGameMessage;
+        *reinterpret_cast<Method *>(&h->handlerFn) = pm;
     }
-    DeleteSaveGameMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&DeleteSaveGameMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((DeleteSaveGameMessage::GetType::s_guard & 1) == 0)
+    {
+        DeleteSaveGameMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DeleteSaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
+                   (unsigned int *)&DeleteSaveGameMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Save/0x006D1BC0_SaveLoadProxy_RegisterHandler_SelectHeroMessage.cpp
 // FUNCTION: 0x006D1BC0
-void SaveLoadProxy::RegisterHandler_SelectHeroMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, SelectHeroMessage,
-      &SaveLoadProxy::HandleMessage_SelectHeroMessage>
-      Handler_0x006D1BC0;
-  Handler_0x006D1BC0 *h = (Handler_0x006D1BC0 *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler_0x006D1BC0::MemberFunctionMessageHandler();
-    struct MemberPointer {
-      void *fn;
-      int adj;
-    } v;
-    bool (SaveLoadProxy::*pm)(const SelectHeroMessage &) =
-        &SaveLoadProxy::HandleMessage_SelectHeroMessage;
-    v.fn = *(void **)&pm;
-    v.adj = 0;
-    *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
-  } else {
-    h = 0;
-  }
-  if ((SelectHeroMessage::GetType::s_guard & 1) == 0) {
-    SelectHeroMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SelectHeroMessage,
+                                                            &SaveLoadProxy::HandleMessage_SelectHeroMessage>
+        Handler_0x006D1BC0;
+    Handler_0x006D1BC0 *h = (Handler_0x006D1BC0 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006D1BC0::MemberFunctionMessageHandler();
+        struct MemberPointer
+        {
+            void *fn;
+            int adj;
+        } v;
+        bool (SaveLoadProxy::*pm)(const SelectHeroMessage &) = &SaveLoadProxy::HandleMessage_SelectHeroMessage;
+        v.fn = *(void **)&pm;
+        v.adj = 0;
+        *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
     }
-    SelectHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&SelectHeroMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((SelectHeroMessage::GetType::s_guard & 1) == 0)
+    {
+        SelectHeroMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SelectHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&SelectHeroMessage::s_classInfo,
+                   (unsigned int)h);
 }
 
 // From
 // src/Save/0x006D1C40_SaveLoadProxy_HandleMessage_SetSaveLoadModeMessage.cpp
 // FUNCTION: 0x006D1C40
-bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(
-    const SetSaveLoadModeMessage &message) {
-  SetMode(message.unk4);
-  return true;
+bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(const SetSaveLoadModeMessage &message)
+{
+    SetMode(message.unk4);
+    return true;
 }
 
 // From src/Save/0x006D1C60_SaveLoadProxy_HandleMessage_SaveGameMessage.cpp
 // FUNCTION: 0x006D1C60
-bool SaveLoadProxy::HandleMessage_SaveGameMessage(
-    const SaveGameMessage &message) {
-  volatile bool done = false;
-  int kind = message.saveField8;
-  if (!CanSaveOrLoad() && kind != 3)
-    return done;
-  unsigned slot = message.saveField4;
-  bool canSave = false;
-  switch (kind) {
-  case 0:
-    GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
-    if ((int)slot < 0)
-      slot = nextManualSlot.Get();
-    canSave = slot <= 500 && savingEnabled.Get();
-    break;
-  case 1:
-    ChooseHeroAndRefreshSaves();
-    slot = nextAutoSlot.Get();
-    if ((int)slot < 1)
-      return done;
-    if ((int)slot < 5)
-      canSave = true;
-    else {
-      bool result = done;
-      _ReadWriteBarrier();
-      return result;
+bool SaveLoadProxy::HandleMessage_SaveGameMessage(const SaveGameMessage &message)
+{
+    volatile bool done = false;
+    int kind = message.saveField8;
+    if (!CanSaveOrLoad() && kind != 3)
+        return done;
+    unsigned slot = message.saveField4;
+    bool canSave = false;
+    switch (kind)
+    {
+    case 0:
+        GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
+        if ((int)slot < 0)
+            slot = nextManualSlot.Get();
+        canSave = slot <= 500 && savingEnabled.Get();
+        break;
+    case 1:
+        ChooseHeroAndRefreshSaves();
+        slot = nextAutoSlot.Get();
+        if ((int)slot < 1)
+            return done;
+        if ((int)slot < 5)
+            canSave = true;
+        else
+        {
+            bool result = done;
+            _ReadWriteBarrier();
+            return result;
+        }
+        break;
+    case 2:
+        GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
+        ChooseHeroAndRefreshSaves();
+        slot = nextQuickSlot.Get();
+        canSave = slot - 1 <= 0 && savingEnabled.Get();
+        break;
+    case 3:
+        ChooseHeroAndRefreshSaves();
+        slot = nextPostCampaignSlot.Get();
+        if (slot - 1 <= 0)
+            canSave = true;
+        break;
+    default:
+        return false;
     }
-    break;
-  case 2:
-    GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
-    ChooseHeroAndRefreshSaves();
-    slot = nextQuickSlot.Get();
-    canSave = slot - 1 <= 0 && savingEnabled.Get();
-    break;
-  case 3:
-    ChooseHeroAndRefreshSaves();
-    slot = nextPostCampaignSlot.Get();
-    if (slot - 1 <= 0)
-      canSave = true;
-    break;
-  default:
-    return false;
-  }
-  if (!canSave || g_clientExoApp == 0 || g_clientExoApp->saveGame == 0)
-    return done;
-  if (kind != 0)
+    if (!canSave || g_clientExoApp == 0 || g_clientExoApp->saveGame == 0)
+        return done;
+    if (kind != 0)
+        saveName.Set(g_emptyString);
+    ECBase::ECString *flag = saveName.Get();
+    g_clientExoApp->BeginSave(slot, kind, const_cast<ECBase::ECString *>(&message.name), (unsigned int)flag);
     saveName.Set(g_emptyString);
-  ECBase::ECString *flag = saveName.Get();
-  g_clientExoApp->BeginSave(slot, kind,
-                            const_cast<ECBase::ECString *>(&message.name),
-                            (unsigned int)flag);
-  saveName.Set(g_emptyString);
-  SetMode(0);
-  done = true;
-  return done;
+    SetMode(0);
+    done = true;
+    return done;
 }
 
 // From src/Save/0x006D1E60_SaveLoadProxy_HandleMessage_LoadGameMessage.cpp
 // FUNCTION: 0x006D1E60
-bool SaveLoadProxy::HandleMessage_LoadGameMessage(
-    const LoadGameMessage &message) {
-  if (CanSaveOrLoad()) {
-    GUI::GUIManager::Get()->PlayGUISound(0x45, L"Click");
-    if (mode.Get() != 2) {
-      ChooseHeroAndRefreshSaves();
-    }
-    int type = message.field8;
-    int value = message.field4;
-    if (type == 2) {
-      if (value == -1) {
-        HandleMessage_ResumeGameMessage(ResumeGameMessage());
+bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message)
+{
+    if (CanSaveOrLoad())
+    {
+        GUI::GUIManager::Get()->PlayGUISound(0x45, L"Click");
+        if (mode.Get() != 2)
+        {
+            ChooseHeroAndRefreshSaves();
+        }
+        int type = message.field8;
+        int value = message.field4;
+        if (type == 2)
+        {
+            if (value == -1)
+            {
+                HandleMessage_ResumeGameMessage(ResumeGameMessage());
+                return true;
+            }
+            goto type2;
+        }
+        else if (type == 0)
+        {
+            if (value < 0)
+            {
+                return true;
+            }
+            if (value >= 501)
+            {
+                return true;
+            }
+        }
+        else if (type == 1)
+        {
+            if (value < 0)
+            {
+                return true;
+            }
+            if (value >= 5)
+            {
+                return true;
+            }
+        }
+        else if (type == 2)
+        {
+        type2:
+            if (value < 0)
+                return true;
+            if (value >= 2)
+                return true;
+        }
+        else if (type == 3)
+        {
+            if (value < 0 || value > 1)
+            {
+                return true;
+            }
+        }
+        else
+        {
+            return true;
+        }
+        if (g_clientExoApp->LoadGameFromSlot(currentHeroDir.GetValueAddress(), value, type))
+        {
+            SetMode(0);
+            return true;
+        }
         return true;
-      }
-      goto type2;
-    } else if (type == 0) {
-      if (value < 0) {
-        return true;
-      }
-      if (value >= 501) {
-        return true;
-      }
-    } else if (type == 1) {
-      if (value < 0) {
-        return true;
-      }
-      if (value >= 5) {
-        return true;
-      }
-    } else if (type == 2) {
-    type2:
-      if (value < 0)
-        return true;
-      if (value >= 2)
-        return true;
-    } else if (type == 3) {
-      if (value < 0 || value > 1) {
-        return true;
-      }
-    } else {
-      return true;
-    }
-    if (g_clientExoApp->LoadGameFromSlot(currentHeroDir.GetValueAddress(),
-                                         value, type)) {
-      SetMode(0);
-      return true;
     }
     return true;
-  }
-  return true;
 }
 
 // FUNCTION: 0x006D2000
-void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, SetSaveLoadModeMessage,
-      &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage>
-      Handler_0x006D2000;
-  Handler_0x006D2000 *h = (Handler_0x006D2000 *)::operator new(0x10);
-  if (h != 0) {
-    h->Handler_0x006D2000::MemberFunctionMessageHandler();
+void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SetSaveLoadModeMessage,
+                                                            &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage>
+        Handler_0x006D2000;
+    Handler_0x006D2000 *h = (Handler_0x006D2000 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006D2000::MemberFunctionMessageHandler();
 
-    struct TargetValue {
-      void *fn;
-      int adj;
-    } v;
-    bool (SaveLoadProxy::*pm)(const SetSaveLoadModeMessage &) =
-        &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage;
-    v.fn = *(void **)&pm;
-    v.adj = 0;
-    *(TargetValue *)&h->handlerFn = v;
-  } else {
-    h = 0;
-  }
-  if ((SetSaveLoadModeMessage::GetType::s_guard & 1) == 0) {
-    SetSaveLoadModeMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+        struct TargetValue
+        {
+            void *fn;
+            int adj;
+        } v;
+        bool (SaveLoadProxy::*pm)(const SetSaveLoadModeMessage &) =
+            &SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage;
+        v.fn = *(void **)&pm;
+        v.adj = 0;
+        *(TargetValue *)&h->handlerFn = v;
     }
-    SetSaveLoadModeMessage::s_classInfo.parent =
-        &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                 (unsigned int *)&SetSaveLoadModeMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((SetSaveLoadModeMessage::GetType::s_guard & 1) == 0)
+    {
+        SetSaveLoadModeMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SetSaveLoadModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
+                   (unsigned int *)&SetSaveLoadModeMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Save/0x006D2080_SaveLoadProxy_RegisterHandler_SaveGameMessage.cpp
 // FUNCTION: 0x006D2080
-void SaveLoadProxy::RegisterHandler_SaveGameMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, SaveGameMessage, &SaveLoadProxy::HandleMessage>
-      Handler;
-  Handler *h = (Handler *)::operator new(sizeof(Handler));
-  if (h) {
-    h->Handler::MemberFunctionMessageHandler();
-    bool (SaveLoadProxy::*callback)(const SaveGameMessage &) =
-        &SaveLoadProxy::HandleMessage_SaveGameMessage;
-    memcpy(&h->handlerFn, &callback, sizeof(callback));
-  } else {
-    h = 0;
-  }
-  if ((SaveGameMessage::GetType::s_guard & 1) == 0) {
-    SaveGameMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_SaveGameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveGameMessage,
+                                                            &SaveLoadProxy::HandleMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(sizeof(Handler));
+    if (h)
+    {
+        h->Handler::MemberFunctionMessageHandler();
+        bool (SaveLoadProxy::*callback)(const SaveGameMessage &) = &SaveLoadProxy::HandleMessage_SaveGameMessage;
+        memcpy(&h->handlerFn, &callback, sizeof(callback));
     }
-    SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)StaticClassInfo(),
-                 (unsigned int *)&SaveGameMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
+    {
+        SaveGameMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SaveGameMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Save/0x006D2100_SaveLoadProxy_RegisterHandler_LoadGameMessage.cpp
 // FUNCTION: 0x006D2100
-void SaveLoadProxy::RegisterHandler_LoadGameMessage() {
-  typedef Messages::Private::MemberFunctionMessageHandler<
-      SaveLoadProxy, LoadGameMessage, &SaveLoadProxy::HandleMessage>
-      Handler;
-  Handler *h = (Handler *)::operator new(sizeof(Handler));
-  if (h) {
-    h->Handler::MemberFunctionMessageHandler();
-    bool (SaveLoadProxy::*callback)(const LoadGameMessage &) =
-        &SaveLoadProxy::HandleMessage_LoadGameMessage;
-    memcpy(&h->handlerFn, &callback, sizeof(callback));
-  } else {
-    h = 0;
-  }
-  if ((LoadGameMessage::GetType::s_guard & 1) == 0) {
-    LoadGameMessage::GetType::s_guard |= 1;
-    if ((Messages::GameMessage::GetType::s_guard & 1) == 0) {
-      Messages::GameMessage::GetType::s_guard |= 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void SaveLoadProxy::RegisterHandler_LoadGameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, LoadGameMessage,
+                                                            &SaveLoadProxy::HandleMessage>
+        Handler;
+    Handler *h = (Handler *)::operator new(sizeof(Handler));
+    if (h)
+    {
+        h->Handler::MemberFunctionMessageHandler();
+        bool (SaveLoadProxy::*callback)(const LoadGameMessage &) = &SaveLoadProxy::HandleMessage_LoadGameMessage;
+        memcpy(&h->handlerFn, &callback, sizeof(callback));
     }
-    LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  ((MessageRegistry *)this)
-      ->Register((unsigned int *)StaticClassInfo(),
-                 (unsigned int *)&LoadGameMessage::s_classInfo,
-                 (unsigned int)h);
+    else
+    {
+        h = 0;
+    }
+    if ((LoadGameMessage::GetType::s_guard & 1) == 0)
+    {
+        LoadGameMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)
+        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&LoadGameMessage::s_classInfo, (unsigned int)h);
 }
 
 // From src/Save/0x006D2180_SaveLoadProxy_RegisterMessageHandlers.cpp
 // FUNCTION: 0x006D2180
-void SaveLoadProxy::RegisterMessageHandlers() {
-  SaveLoadProxy *self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_SetSaveLoadModeMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_SaveGameMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_LoadGameMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_ResumeGameMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_LoadExternalSaveMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_DeleteSaveGameMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_SaveKeyFrameMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_RefreshHeroesMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_RefreshHeroesForImportMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_SelectHeroMessage();
-  self = (SaveLoadProxy *)MessageRegistry::Get();
-  self->RegisterHandler_DeleteHeroMessage();
+void SaveLoadProxy::RegisterMessageHandlers()
+{
+    SaveLoadProxy *self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_SetSaveLoadModeMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_SaveGameMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_LoadGameMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_ResumeGameMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_LoadExternalSaveMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_DeleteSaveGameMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_SaveKeyFrameMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_RefreshHeroesMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_RefreshHeroesForImportMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_SelectHeroMessage();
+    self = (SaveLoadProxy *)MessageRegistry::Get();
+    self->RegisterHandler_DeleteHeroMessage();
 }
 
 // FUNCTION: 0x006D2230
 SaveLoadProxy::SaveLoadProxy()
-    : savingEnabled(false), nextManualSlot(1), nextAutoSlot(1),
-      nextQuickSlot(1), nextPostCampaignSlot(1), mode(0), currentHero(),
-      currentHeroDir(), saveName(g_emptyString),
-      saveFileList(ECBase::ECDynArray<SaveFileInfo *>()),
-      heroList(ECBase::ECDynArray<HeroInfo *>()), keyFrameSeconds(0.0f),
-      importItemIssues(false) {
-  field180 = 0;
-  field181 = 0;
-  saveFileList.GetValueAddress()->ReserveIfAboveSize(0x1fa);
-  AddNamedMember(L"OpenSlot", &nextManualSlot);
-  AddNamedMember(L"SavingEnabled", &savingEnabled);
-  AddNamedMember(L"Mode", &mode);
-  AddNamedMember(L"CurrentHero", &currentHero);
-  AddNamedMember(L"CurrentHeroDir", &currentHeroDir);
-  AddNamedMember(L"SaveFileList", &saveFileList);
-  AddNamedMember(L"HeroList", &heroList);
-  AddNamedMember(L"ImportItemIssues", &importItemIssues);
-  AddNamedMember(L"SaveName", &saveName);
-  if (StaticClassInfo()->id == -1) {
-    SmartData::SmartObject::RegisterClass();
-    SaveLoadProxy::RegisterMessageHandlers();
-  }
+    : savingEnabled(false), nextManualSlot(1), nextAutoSlot(1), nextQuickSlot(1), nextPostCampaignSlot(1), mode(0),
+      currentHero(), currentHeroDir(), saveName(g_emptyString), saveFileList(ECBase::ECDynArray<SaveFileInfo *>()),
+      heroList(ECBase::ECDynArray<HeroInfo *>()), keyFrameSeconds(0.0f), importItemIssues(false)
+{
+    field180 = 0;
+    field181 = 0;
+    saveFileList.GetValueAddress()->ReserveIfAboveSize(0x1fa);
+    AddNamedMember(L"OpenSlot", &nextManualSlot);
+    AddNamedMember(L"SavingEnabled", &savingEnabled);
+    AddNamedMember(L"Mode", &mode);
+    AddNamedMember(L"CurrentHero", &currentHero);
+    AddNamedMember(L"CurrentHeroDir", &currentHeroDir);
+    AddNamedMember(L"SaveFileList", &saveFileList);
+    AddNamedMember(L"HeroList", &heroList);
+    AddNamedMember(L"ImportItemIssues", &importItemIssues);
+    AddNamedMember(L"SaveName", &saveName);
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        SaveLoadProxy::RegisterMessageHandlers();
+    }
 }

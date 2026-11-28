@@ -12,7 +12,6 @@
 #include "Math/VectorUA4f.h"
 #include <hash_map>
 #include "ECBase/ECHashMap.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
 #include "CooldownEntry.h"
 #include "ECBase/ECList.h"
 #include <algorithm>
@@ -20,25 +19,29 @@
 #include <set>
 #include "Math/Vector4f.h"
 
-struct Compare : stdext::hash_compare<unsigned int> {
-  Compare &operator=(const Compare &) { return *this; }
+struct Compare : stdext::hash_compare<unsigned int>
+{
+    Compare &operator=(const Compare &)
+    {
+        return *this;
+    }
 };
-typedef stdext::_Hmap_traits<
-    unsigned int, int, Compare,
-    std::allocator<std::pair<const unsigned int, int> >, false>
+typedef stdext::_Hmap_traits<unsigned int, int, Compare, std::allocator<std::pair<const unsigned int, int> >, false>
     Traits;
 
-namespace SmartData {
+namespace SmartData
+{
 class IAttribute;
 }
 
-template <class K, class V, class P>
-void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value) {
-  if (!this->empty()) {
-    if (this->find(key) != this->end())
-      return;
-  }
-  this->insert(std::pair<K, V>(key, value));
+template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value)
+{
+    if (!this->empty())
+    {
+        if (this->find(key) != this->end())
+            return;
+    }
+    this->insert(std::pair<K, V>(key, value));
 }
 
 // ECDynArray<OnlineRec84>::GetCount: VC8's size() out of line, one COMDAT per
@@ -46,20 +49,24 @@ void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value) {
 
 // The address library's OnlineRec84 (OnlineFeatures' game records): no header
 // yet; 0x84 bytes, the stride this divides by.
-struct OnlineRec84 {
-  char pad[0x84];
+struct OnlineRec84
+{
+    char pad[0x84];
 };
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount() {
-  return this->size();
+template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
+{
+    return this->size();
 }
 
 // ECDynArray<OnlineRec24>::RemoveAt: erases the element at index when the index
 // is in range (the start tested first).
 
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index) {
-  if (this->_Myfirst != 0 && index < this->size()) {
-    this->erase(this->begin() + index, this->begin() + index + 1);
-  }
+template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
+{
+    if (this->_Myfirst != 0 && index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
 }
 
 // best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): Score 4; 0 bytes
@@ -72,25 +79,31 @@ template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index) {
 // instantiated from <map>, and its call is to the corresponding
 // std::_Tree::erase(iterator); the neighboring _Erase is already named
 // std::_Tree. The earlier attempt independently found the same result.
-namespace Math {}
+namespace Math
+{
+}
 
 // ECList<CooldownEntry*>::Contains (one folded body for 4-byte elements:
 // CooldownManager's lists, the scene's object queue, the cameras' followed
 // objects): whether the element at value is in the list (std::find 0x0071C210,
 // out of line).
 
-template <class T> bool ECBase::ECList<T>::Contains(void *value) {
-  if (this->empty()) {
-    return false;
-  }
-  return std::find(this->begin(), this->end(), *(const T *)value) !=
-         this->end();
+template <class T> bool ECBase::ECList<T>::Contains(void *value)
+{
+    if (this->empty())
+    {
+        return false;
+    }
+    return std::find(this->begin(), this->end(), *(const T *)value) != this->end();
 }
 
-struct Elem8 {
-  int a;
-  int b;
-  Elem8() : a(0), b(0) {}
+struct Elem8
+{
+    int a;
+    int b;
+    Elem8() : a(0), b(0)
+    {
+    }
 };
 
 // From src/Core/0x00462920_General_SafePointer_Reset.cpp
@@ -99,8 +112,7 @@ template void General::SafePointer<Renderer::ObjectNodeLightReference>::Reset();
 
 // From src/Core/0x0046A5E0_General_SafePointer_MakeWeak.cpp
 // FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
-template void
-General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak();
+template void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak();
 
 // From src/Core/0x00485450_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x00485450 ECBase::ECDynArray<OnlineRec24>::Clear
@@ -108,17 +120,14 @@ template void ECBase::ECDynArray<OnlineRec24>::Clear(bool);
 
 // From src/Core/0x004F71A0_Multithreading_SynchSafePointer_SynchSafePointer.cpp
 // FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
-template void
-Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
+template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
     const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);
 
 // From src/Core/0x00501CC0_Map__Tidy.cpp
 // FUNCTION: 0x00501CC0 std::_Tree<>::_Tidy
 template void std::_Tree<std::_Tmap_traits<
     unsigned int, ECBase::ECDynArray<Math::Float4>, std::less<unsigned int>,
-    std::allocator<
-        std::pair<const unsigned int, ECBase::ECDynArray<Math::Float4> > >,
-    false> >::_Tidy();
+    std::allocator<std::pair<const unsigned int, ECBase::ECDynArray<Math::Float4> > >, false> >::_Tidy();
 
 // From src/Core/0x00502060_Map_insert_hint_value.cpp
 // FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::insert
@@ -134,13 +143,11 @@ template void ECBase::ECDynArray<void *>::RemoveAtSwap(unsigned int);
 
 // From src/Core/0x00538F30_Multithreading_SynchSafePointer_Release.cpp
 // FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
-template void
-Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release();
+template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release();
 
 // From src/Core/0x00541980_ECBase_ECDynArray_operator.cpp
 // FUNCTION: 0x00541980 ECBase::ECDynArray<unsigned int>::operator=
-template ECBase::ECDynArray<unsigned int> &
-ECBase::ECDynArray<unsigned int>::operator=(
+template ECBase::ECDynArray<unsigned int> &ECBase::ECDynArray<unsigned int>::operator=(
     const ECBase::ECDynArray<unsigned int> &);
 
 // From src/Core/0x0040ABF0_ECBase_ECHashMap_operator.cpp
@@ -149,18 +156,18 @@ template class stdext::_Hash<Traits>;
 
 // From src/Core/0x00413100_ECBase_ECHashMap_Insert.cpp
 // FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
-template void __cdecl ECBase::ECHashMap<
-    unsigned int, SmartData::IAttribute *,
-    ECBase::ECHashParams<unsigned int> >::Insert(unsigned int,
-                                                 SmartData::IAttribute *);
+template void __cdecl ECBase::ECHashMap<unsigned int, SmartData::IAttribute *,
+                                        ECBase::ECHashParams<unsigned int> >::Insert(unsigned int,
+                                                                                     SmartData::IAttribute *);
 
 // From src/Core/0x004572A0_Core_VectorReserveIfLarger.cpp
 // FUNCTION: 0x004572A0
-template <>
-void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int size) {
-  if (size > this->size()) {
-    this->reserve(size);
-  }
+template <> void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int size)
+{
+    if (size > this->size())
+    {
+        this->reserve(size);
+    }
 }
 
 // From src/Core/0x00474F30_ECBase_ECDynArray_GetCount.cpp
@@ -189,8 +196,9 @@ template const int &DefaultSet<int>::Begin(Iterator &i);
 
 // From src/Core/0x0074BF90_ECBase_ECStaticArray_At.cpp
 // FUNCTION: 0x0074BF90
-Math::Vector4f *ECBase::ECStaticArray<Math::Vector4f>::At(unsigned int index) {
-  if (index >= count)
-    return &s_default;
-  return static_cast<Math::Vector4f *>(data) + index;
+Math::Vector4f *ECBase::ECStaticArray<Math::Vector4f>::At(unsigned int index)
+{
+    if (index >= count)
+        return &s_default;
+    return static_cast<Math::Vector4f *>(data) + index;
 }

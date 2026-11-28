@@ -21,14 +21,14 @@
 #include <stddef.h>
 #include "LocString.h"
 
-class MapWithDescriptor {
-public:
-  MapWithDescriptor(LocString descriptor); // 0x00411280
-  ~MapWithDescriptor();                    // 0x00411340
+class MapWithDescriptor
+{
+  public:
+    MapWithDescriptor(LocString descriptor); // 0x00411280
+    ~MapWithDescriptor();                    // 0x00411340
 
-  char pad0[0x10];      // +0x00 the std::map (head at +4, size at +8) and an
-                        // untouched dword at +0xC
-  LocString descriptor; // +0x10
+    char pad0[0x10];      // +0x00 the std::map (head at +4, size at +8) and an
+                          // untouched dword at +0xC
+    LocString descriptor; // +0x10
 };
-typedef char MapWithDescriptor_off_descriptor
-    [offsetof(MapWithDescriptor, descriptor) == 0x10 ? 1 : -1];
+typedef char MapWithDescriptor_off_descriptor[offsetof(MapWithDescriptor, descriptor) == 0x10 ? 1 : -1];

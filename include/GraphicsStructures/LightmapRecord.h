@@ -7,10 +7,12 @@
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
 
-namespace GraphicsStructures {
-struct LightmapRecord {
-  ECBase::ECString textureName; // +0x00
-  Math::VectorUA4f offsetScale; // +0x1C
-  ECBase::ECString meshName;    // +0x2C
+namespace GraphicsStructures
+{
+struct LightmapRecord
+{
+    ECBase::ECString textureName; // +0x00
+    Math::VectorUA4f offsetScale; // +0x1C
+    ECBase::ECString meshName;    // +0x2C
 };
 } // namespace GraphicsStructures

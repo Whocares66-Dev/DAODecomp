@@ -1,7 +1,8 @@
 #include "DirtySDK/Net.h"
 #include <windows.h>
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 extern int g_netIdleThreadRun;
 
 extern int g_netIdleThreadBusy;
@@ -31,20 +32,27 @@ extern int g_memGroupStack[16];
 extern int g_memGroupStack[];
 
 // FUNCTION: 0x0044C230
-void DirtyMemGroupEnter(int group) {
-  if (g_memGroupDepth < 0x10) {
-    g_memGroupDepth = g_memGroupDepth + 1;
-    g_memGroupStack[g_memGroupDepth] = group;
-  }
+void DirtyMemGroupEnter(int group)
+{
+    if (g_memGroupDepth < 0x10)
+    {
+        g_memGroupDepth = g_memGroupDepth + 1;
+        g_memGroupStack[g_memGroupDepth] = group;
+    }
 }
 
 // FUNCTION: 0x0044C250
-void DirtyMemGroupLeave() {
-  if (g_memGroupDepth > 0) {
-    --g_memGroupDepth;
-  }
+void DirtyMemGroupLeave()
+{
+    if (g_memGroupDepth > 0)
+    {
+        --g_memGroupDepth;
+    }
 }
 
 // FUNCTION: 0x0044C270
-int DirtyMemGroupQuery() { return g_memGroupStack[g_memGroupDepth]; }
+int DirtyMemGroupQuery()
+{
+    return g_memGroupStack[g_memGroupDepth];
+}
 } // namespace DirtySDK

@@ -3,44 +3,59 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 
 extern FxClass *DAT_00C4BDA0;
 
 // FUNCTION: 0x00A12A00
-inline FxObject::FxObject() {}
+inline FxObject::FxObject()
+{
+}
 
 // FUNCTION: 0x00A12A10
-inline FxObject::~FxObject() {}
+inline FxObject::~FxObject()
+{
+}
 
 // FUNCTION: 0x00A12A20
-void FxObject::Serialize(FxArchive &arc) { arc.FUN_00A0F520("FxObject", 0, 0); }
+void FxObject::Serialize(FxArchive &arc)
+{
+    arc.FUN_00A0F520("FxObject", 0, 0);
+}
 
 // FUNCTION: 0x00A12A50
-FxObject *FUN_00A12A50() { return new FxObject; }
+FxObject *FUN_00A12A50()
+{
+    return new FxObject;
+}
 
 // FUNCTION: 0x00A12A70
-FxClass *CreateFxObjectClass() {
-  return new FxClass("FxObject", 0, 0, sizeof(FxObject), FUN_00A12A50);
+FxClass *CreateFxObjectClass()
+{
+    return new FxClass("FxObject", 0, 0, sizeof(FxObject), FUN_00A12A50);
 }
 
 // FUNCTION: 0x00A12AF0 OC3Ent::Face::FxObject::`scalar deleting destructor'
 
 // FUNCTION: 0x00A12B20
-FxClass *FxObject::vf00() {
-  FxClass *type = DAT_00C4BDA0;
-  if (!type)
-    DAT_00C4BDA0 = type = CreateFxObjectClass();
-  return type;
+FxClass *FxObject::vf00()
+{
+    FxClass *type = DAT_00C4BDA0;
+    if (!type)
+        DAT_00C4BDA0 = type = CreateFxObjectClass();
+    return type;
 }
 
 // FUNCTION: 0x00A12B40
-void FxObject::vf04() {
-  FxClass *type = DAT_00C4BDA0;
-  if (!type)
-    DAT_00C4BDA0 = type = CreateFxObjectClass();
-  type->GetCurrentVersion();
+void FxObject::vf04()
+{
+    FxClass *type = DAT_00C4BDA0;
+    if (!type)
+        DAT_00C4BDA0 = type = CreateFxObjectClass();
+    type->GetCurrentVersion();
 }
 
 } // namespace Face

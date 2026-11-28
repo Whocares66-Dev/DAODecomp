@@ -5,69 +5,79 @@
 #include "GFxCharacter.h"
 #include "GFxPlayerImpl.h"
 
-class GASKeyAsObject : public GASObject {
-protected:
-  GTL::garray<GWeakPtr<GRefCountBaseImpl> > ListenerWeakRefs;
-  GTL::garray<GASObjectInterface *> Listeners;
+class GASKeyAsObject : public GASObject
+{
+  protected:
+    GTL::garray<GWeakPtr<GRefCountBaseImpl> > ListenerWeakRefs;
+    GTL::garray<GASObjectInterface *> Listeners;
 
-  int LastKeyCode;
-  UByte LastAsciiCode;
-  UInt32 LastWcharCode;
-  GWeakPtr<GFxKeyboardState> Keyboard;
+    int LastKeyCode;
+    UByte LastAsciiCode;
+    UInt32 LastWcharCode;
+    GWeakPtr<GFxKeyboardState> Keyboard;
 
-  class KeyListener : public GFxKeyboardState::IListener {
-    GASKeyAsObject *pOwner;
+    class KeyListener : public GFxKeyboardState::IListener
+    {
+        GASKeyAsObject *pOwner;
+
+      public:
+        KeyListener(GASKeyAsObject *ownerArg)
+        {
+            pOwner = ownerArg;
+        }
+
+        virtual void OnKeyDown(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
+        {
+            pOwner->NotifyListeners(scArg, codeArg, asciiArg, wcharCodeArg, GFxEventId::Event_KeyDown);
+        }
+        virtual void OnKeyUp(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
+        {
+            pOwner->NotifyListeners(scArg, codeArg, asciiArg, wcharCodeArg, GFxEventId::Event_KeyUp);
+        }
+        virtual void Update(int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
+        {
+            pOwner->Update(codeArg, asciiArg, wcharCodeArg);
+        }
+    };
+
+    GPtr<KeyListener> pDelegateKeyListener;
 
   public:
-    KeyListener(GASKeyAsObject *ownerArg) { pOwner = ownerArg; }
+    GASKeyAsObject(GFxKeyboardState *keyArg); // 0x00939F00
 
-    virtual void OnKeyDown(GASStringContext *scArg, int codeArg, UByte asciiArg,
-                           UInt32 wcharCodeArg) {
-      pOwner->NotifyListeners(scArg, codeArg, asciiArg, wcharCodeArg,
-                              GFxEventId::Event_KeyDown);
+    ObjectType GetObjectType() const
+    {
+        return Object_Key;
     }
-    virtual void OnKeyUp(GASStringContext *scArg, int codeArg, UByte asciiArg,
-                         UInt32 wcharCodeArg) {
-      pOwner->NotifyListeners(scArg, codeArg, asciiArg, wcharCodeArg,
-                              GFxEventId::Event_KeyUp);
+
+    KeyListener *GetDelegateListener() const
+    {
+        return pDelegateKeyListener;
     }
-    virtual void Update(int codeArg, UByte asciiArg, UInt32 wcharCodeArg) {
-      pOwner->Update(codeArg, asciiArg, wcharCodeArg);
+
+    void Update(int codeArg, UByte asciiArg, UInt32 wcharCodeArg)
+    {
+        LastKeyCode = codeArg;
+        LastAsciiCode = asciiArg;
+        LastWcharCode = wcharCodeArg;
     }
-  };
 
-  GPtr<KeyListener> pDelegateKeyListener;
+    void NotifyListeners(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg,
+                         int eventIdArg); // 0x00938AC0
 
-public:
-  GASKeyAsObject(GFxKeyboardState *keyArg); // 0x00939F00
+    bool IsKeyDown(int codeArg);
+    bool IsKeyToggled(int codeArg);
+    void CleanupListeners(); // 0x00937A90
+    void AddListener(GRefCountBaseImpl *refArg, GASObjectInterface *listenerArg);
+    void RemoveListener(GASObjectInterface *listenerArg);
 
-  ObjectType GetObjectType() const { return Object_Key; }
-
-  KeyListener *GetDelegateListener() const { return pDelegateKeyListener; }
-
-  void Update(int codeArg, UByte asciiArg, UInt32 wcharCodeArg) {
-    LastKeyCode = codeArg;
-    LastAsciiCode = asciiArg;
-    LastWcharCode = wcharCodeArg;
-  }
-
-  void NotifyListeners(GASStringContext *scArg, int codeArg, UByte asciiArg,
-                       UInt32 wcharCodeArg, int eventIdArg); // 0x00938AC0
-
-  bool IsKeyDown(int codeArg);
-  bool IsKeyToggled(int codeArg);
-  void CleanupListeners(); // 0x00937A90
-  void AddListener(GRefCountBaseImpl *refArg, GASObjectInterface *listenerArg);
-  void RemoveListener(GASObjectInterface *listenerArg);
-
-  static void KeyAddListener(const GASFnCall &fnArg); // 0x00937D70
-  static void KeyGetAscii(const GASFnCall &fnArg);    // 0x009305A0
-  static void KeyGetCode(const GASFnCall &fnArg);     // 0x009305D0
-  static void KeyIsDown(const GASFnCall &fnArg);
-  static void KeyIsToggled(const GASFnCall &fnArg);
-  static void KeyRemoveListener(const GASFnCall &fnArg); // 0x00937E20
-  static GASObject *CreateGlobalObject(GASStringContext *scArg,
-                                       GFxMovieRoot *rootArg);
+    static void KeyAddListener(const GASFnCall &fnArg); // 0x00937D70
+    static void KeyGetAscii(const GASFnCall &fnArg);    // 0x009305A0
+    static void KeyGetCode(const GASFnCall &fnArg);     // 0x009305D0
+    static void KeyIsDown(const GASFnCall &fnArg);
+    static void KeyIsToggled(const GASFnCall &fnArg);
+    static void KeyRemoveListener(const GASFnCall &fnArg); // 0x00937E20
+    static GASObject *CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot *rootArg);
 };
 
 #endif

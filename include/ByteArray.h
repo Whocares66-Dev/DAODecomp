@@ -8,7 +8,8 @@
 // proves it, so no size assert.
 #include "Core/PointerArray.h"
 
-class ByteArray : public Core::PointerArray {
-public:
-  void Resize(unsigned int count); // 0x00666E70, ret 4
+class ByteArray : public Core::PointerArray
+{
+  public:
+    void Resize(unsigned int count); // 0x00666E70, ret 4
 };

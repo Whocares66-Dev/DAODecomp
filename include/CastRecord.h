@@ -3,17 +3,18 @@
 #include "ECBase/ECString.h"
 #include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
-class CastRecord {
-public:
-  void Reset();
-  CastRecord();
-  void *operator=(void *other);
-  int ability;
-  unsigned int targetId;
-  int result;
-  int impactCounter;
-  Math::Vector4f location;
-  ECBase::ECString eventName;
-  unsigned int itemId;
-  int targetHook;
+class CastRecord
+{
+  public:
+    void Reset();
+    CastRecord();
+    void *operator=(void *other);
+    int ability;
+    unsigned int targetId;
+    int result;
+    int impactCounter;
+    Math::Vector4f location;
+    ECBase::ECString eventName;
+    unsigned int itemId;
+    int targetHook;
 };

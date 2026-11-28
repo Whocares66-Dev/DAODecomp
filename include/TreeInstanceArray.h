@@ -6,22 +6,23 @@
 
 class TreeInstance;
 
-class TreeInstanceArray {
-public:
-  void Clear();                      // 0x00A28840
-  TreeInstanceArray(unsigned int n); // 0x00A287A0
-  void Resize(unsigned int n);       // 0x00A289C0
-  // inline: ~IRoomLayout 0x00A290E0 clears its treeInstances in place, and the
-  // constructor 0x00A29400 unwinds it
-  ~TreeInstanceArray() { Clear(); }
-  static TreeInstance
-      s_default; // 0x00C1CB00, the element IRoomLayout::ReadTreeInstances
-                 // 0x00A28D50 writes past the end
+class TreeInstanceArray
+{
+  public:
+    void Clear();                      // 0x00A28840
+    TreeInstanceArray(unsigned int n); // 0x00A287A0
+    void Resize(unsigned int n);       // 0x00A289C0
+    // inline: ~IRoomLayout 0x00A290E0 clears its treeInstances in place, and the
+    // constructor 0x00A29400 unwinds it
+    ~TreeInstanceArray()
+    {
+        Clear();
+    }
+    static TreeInstance s_default; // 0x00C1CB00, the element IRoomLayout::ReadTreeInstances
+                                   // 0x00A28D50 writes past the end
 
-  TreeInstance *data; // +0x0
-  int count;          // +0x4 structs.csv
+    TreeInstance *data; // +0x0
+    int count;          // +0x4 structs.csv
 };
-typedef char
-    TreeInstanceArray_off_count[offsetof(TreeInstanceArray, count) == 0x4 ? 1
-                                                                          : -1];
+typedef char TreeInstanceArray_off_count[offsetof(TreeInstanceArray, count) == 0x4 ? 1 : -1];
 typedef char TreeInstanceArray_size[sizeof(TreeInstanceArray) == 0x8 ? 1 : -1];

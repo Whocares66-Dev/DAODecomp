@@ -6,12 +6,12 @@
 #include "GUI/HeadPreset.h"
 #include <vector>
 
-namespace GUI {
-class MorphMatVecParamList : public std::vector<HeadPreset::MaterialVector> {
-public:
-  MorphMatVecParamList &
-  operator=(const MorphMatVecParamList &other); // 0x008007E0
+namespace GUI
+{
+class MorphMatVecParamList : public std::vector<HeadPreset::MaterialVector>
+{
+  public:
+    MorphMatVecParamList &operator=(const MorphMatVecParamList &other); // 0x008007E0
 };
 } // namespace GUI
-typedef char GUI__MorphMatVecParamList_size
-    [sizeof(GUI::MorphMatVecParamList) == 0x10 ? 1 : -1];
+typedef char GUI__MorphMatVecParamList_size[sizeof(GUI::MorphMatVecParamList) == 0x10 ? 1 : -1];

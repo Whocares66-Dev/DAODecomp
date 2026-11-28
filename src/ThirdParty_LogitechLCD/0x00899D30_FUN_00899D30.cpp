@@ -5,9 +5,10 @@
 #undef explicit
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-__forceinline const std::string &ready(const std::string &s) {
-  _ReadWriteBarrier();
-  return s;
+__forceinline const std::string &ready(const std::string &s)
+{
+    _ReadWriteBarrier();
+    return s;
 }
 #undef _THROW
 #define _THROW(x, y) throw x(ready(y))

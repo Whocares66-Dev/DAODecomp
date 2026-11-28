@@ -2,7 +2,8 @@
 #include "DirtySDK/Net.h"
 #include <windows.h>
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 extern int g_netIdleThreadBusy;
 
@@ -35,120 +36,134 @@ void NetIdleReset();
 DWORD __stdcall GetTickCount();
 
 // FUNCTION: 0x00444980
-void NetLibIdleThread() {
-  g_netIdleThreadBusy = 1;
-  while (g_netIdleThreadRun) {
-    NetIdleCall();
-    Sleep(50);
-  }
-  g_netIdleThreadBusy = 0;
+void NetLibIdleThread()
+{
+    g_netIdleThreadBusy = 1;
+    while (g_netIdleThreadRun)
+    {
+        NetIdleCall();
+        Sleep(50);
+    }
+    g_netIdleThreadBusy = 0;
 }
 
 // FUNCTION: 0x004449C0
-unsigned int NetTickQpc() {
-  LARGE_INTEGER counter;
-  QueryPerformanceCounter(&counter);
-  return (unsigned int)(counter.QuadPart / g_netTickQpcPerMs);
+unsigned int NetTickQpc()
+{
+    LARGE_INTEGER counter;
+    QueryPerformanceCounter(&counter);
+    return (unsigned int)(counter.QuadPart / g_netTickQpcPerMs);
 }
 
 // FUNCTION: 0x00444A00
-void NetCritInit(NetCrit *crit, const char *name) {
-  if (!crit)
-    crit = &g_netCrit;
-  crit->threadId = 0;
-  crit->recursion = 0;
-  crit->locked = 0;
-  InitializeCriticalSection(&crit->section);
+void NetCritInit(NetCrit *crit, const char *name)
+{
+    if (!crit)
+        crit = &g_netCrit;
+    crit->threadId = 0;
+    crit->recursion = 0;
+    crit->locked = 0;
+    InitializeCriticalSection(&crit->section);
 }
 
 // FUNCTION: 0x00444A30
-void NetCritKill(NetCrit *crit) {
-  if (!crit)
-    crit = &g_netCrit;
-  crit->locked = 0;
-  DeleteCriticalSection(&crit->section);
+void NetCritKill(NetCrit *crit)
+{
+    if (!crit)
+        crit = &g_netCrit;
+    crit->locked = 0;
+    DeleteCriticalSection(&crit->section);
 }
 
 // FUNCTION: 0x00444AA0
-void NetCritEnter(NetCrit *crit) {
-  void(WINAPI * enter)(LPCRITICAL_SECTION) = EnterCriticalSection;
-  LONG(WINAPI * exchange)(LONG volatile *, LONG) = InterlockedExchange;
-  NetCrit *lock = crit ? crit : &g_netCrit;
-  for (;;) {
-    NetCrit *current = crit ? crit : &g_netCrit;
-    if (current->threadId == GetCurrentThreadId()) {
-      ++current->recursion;
-      return;
+void NetCritEnter(NetCrit *crit)
+{
+    void(WINAPI * enter)(LPCRITICAL_SECTION) = EnterCriticalSection;
+    LONG(WINAPI * exchange)(LONG volatile *, LONG) = InterlockedExchange;
+    NetCrit *lock = crit ? crit : &g_netCrit;
+    for (;;)
+    {
+        NetCrit *current = crit ? crit : &g_netCrit;
+        if (current->threadId == GetCurrentThreadId())
+        {
+            ++current->recursion;
+            return;
+        }
+        if (exchange(&current->locked, 1) == 0)
+        {
+            enter(&current->section);
+            current->threadId = GetCurrentThreadId();
+            ++current->recursion;
+            return;
+        }
+        enter(&lock->section);
+        if (exchange(&lock->locked, 1) == 0)
+        {
+            DWORD id = GetCurrentThreadId();
+            ++lock->recursion;
+            lock->threadId = id;
+            return;
+        }
+        LeaveCriticalSection(&lock->section);
+        Sleep(1);
     }
-    if (exchange(&current->locked, 1) == 0) {
-      enter(&current->section);
-      current->threadId = GetCurrentThreadId();
-      ++current->recursion;
-      return;
-    }
-    enter(&lock->section);
-    if (exchange(&lock->locked, 1) == 0) {
-      DWORD id = GetCurrentThreadId();
-      ++lock->recursion;
-      lock->threadId = id;
-      return;
-    }
-    LeaveCriticalSection(&lock->section);
-    Sleep(1);
-  }
 }
 
 // FUNCTION: 0x00444B30
-void NetCritLeave(NetCrit *crit) {
-  if (!crit)
-    crit = &g_netCrit;
-  if (crit->recursion > 1) {
-    --crit->recursion;
-    return;
-  }
-  crit->threadId = 0;
-  crit->recursion = 0;
-  crit->locked = 0;
-  LeaveCriticalSection(&crit->section);
+void NetCritLeave(NetCrit *crit)
+{
+    if (!crit)
+        crit = &g_netCrit;
+    if (crit->recursion > 1)
+    {
+        --crit->recursion;
+        return;
+    }
+    crit->threadId = 0;
+    crit->recursion = 0;
+    crit->locked = 0;
+    LeaveCriticalSection(&crit->section);
 }
 
 // FUNCTION: 0x00444B70
-void NetLibCreate(int priority) {
-  DWORD tid;
-  NetIdleReset();
-  g_netIdleThreadBusy = -1;
-  g_netCrit.threadId = 0;
-  g_netCrit.recursion = 0;
-  g_netCrit.locked = 0;
-  InitializeCriticalSection(&g_netCrit.section);
-  g_netIdleCrit.threadId = 0;
-  g_netIdleCrit.recursion = 0;
-  g_netIdleCrit.locked = 0;
-  InitializeCriticalSection(&g_netIdleCrit.section);
-  g_netIdleThreadRun = (HANDLE)1;
-  g_netIdleThreadRun =
-      CreateThread(0, 0, (LPTHREAD_START_ROUTINE)NetLibIdleThread, 0, 0, &tid);
-  if (g_netIdleThreadRun != 0) {
-    SetThreadPriority(g_netIdleThreadRun, priority);
-    CloseHandle(g_netIdleThreadRun);
-  }
-  if (g_netTickUseQpc != 0 &&
-      QueryPerformanceFrequency((LARGE_INTEGER *)&g_netTickQpcPerMs)) {
-    g_netTickClock = NetTickQpc;
-    g_netTickQpcPerMs = g_netTickQpcPerMs / 1000;
-    return;
-  }
-  g_netTickClock = (unsigned int(__cdecl *)())DirtySDK::GetTickCount;
+void NetLibCreate(int priority)
+{
+    DWORD tid;
+    NetIdleReset();
+    g_netIdleThreadBusy = -1;
+    g_netCrit.threadId = 0;
+    g_netCrit.recursion = 0;
+    g_netCrit.locked = 0;
+    InitializeCriticalSection(&g_netCrit.section);
+    g_netIdleCrit.threadId = 0;
+    g_netIdleCrit.recursion = 0;
+    g_netIdleCrit.locked = 0;
+    InitializeCriticalSection(&g_netIdleCrit.section);
+    g_netIdleThreadRun = (HANDLE)1;
+    g_netIdleThreadRun = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)NetLibIdleThread, 0, 0, &tid);
+    if (g_netIdleThreadRun != 0)
+    {
+        SetThreadPriority(g_netIdleThreadRun, priority);
+        CloseHandle(g_netIdleThreadRun);
+    }
+    if (g_netTickUseQpc != 0 && QueryPerformanceFrequency((LARGE_INTEGER *)&g_netTickQpcPerMs))
+    {
+        g_netTickClock = NetTickQpc;
+        g_netTickQpcPerMs = g_netTickQpcPerMs / 1000;
+        return;
+    }
+    g_netTickClock = (unsigned int(__cdecl *)())DirtySDK::GetTickCount;
 }
 
 // FUNCTION: 0x00444C60
-void NetLibDestroy() {
-  g_netIdleThreadRun = 0;
-  while ((volatile int &)g_netIdleThreadBusy > 0)
-    Sleep(1);
-  g_netCrit.locked = 0;
-  DeleteCriticalSection(&g_netCrit.section);
-  g_netIdleCrit.locked = 0;
-  DeleteCriticalSection(&g_netIdleCrit.section);
+void NetLibDestroy()
+{
+    g_netIdleThreadRun = 0;
+    while ((volatile int &)g_netIdleThreadBusy > 0)
+        Sleep(1);
+    g_netCrit.locked = 0;
+    DeleteCriticalSection(&g_netCrit.section);
+    g_netIdleCrit.locked = 0;
+    DeleteCriticalSection(&g_netIdleCrit.section);
 }
 } // namespace DirtySDK

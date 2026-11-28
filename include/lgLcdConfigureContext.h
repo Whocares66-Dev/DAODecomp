@@ -4,7 +4,8 @@
 
 typedef DWORD(WINAPI *lgLcdOnConfigureCB)(int, void *);
 
-struct lgLcdConfigureContext {
-  lgLcdOnConfigureCB configCallback;
-  void *configContext;
+struct lgLcdConfigureContext
+{
+    lgLcdOnConfigureCB configCallback;
+    void *configContext;
 };

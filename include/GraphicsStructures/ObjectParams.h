@@ -22,39 +22,33 @@
 
 struct MeshLightmapRecord;
 
-namespace GraphicsStructures {
-class ObjectParams {
-public:
-  ObjectParams();                           // 0x00578170
-  ObjectParams(const ObjectParams &source); // 0x00576E90, ret 4
-  ~ObjectParams();                          // 0x00576A60
-  // 0x00576F40, ret 4: assigns each member in order, no self test (the implicit
-  // memberwise assignment), returns this
-  ObjectParams &operator=(const ObjectParams &source);
+namespace GraphicsStructures
+{
+class ObjectParams
+{
+  public:
+    ObjectParams();                           // 0x00578170
+    ObjectParams(const ObjectParams &source); // 0x00576E90, ret 4
+    ~ObjectParams();                          // 0x00576A60
+    // 0x00576F40, ret 4: assigns each member in order, no self test (the implicit
+    // memberwise assignment), returns this
+    ObjectParams &operator=(const ObjectParams &source);
 
-  ECBase::ECString name;  // +0x00
-  ECBase::ECString name2; // +0x1C
-  int unk38;              // +0x38: -1 in the constructor
-  int unk3C;              // +0x3C: -1 in the constructor
-  int unk40;              // +0x40: 0 in the constructor
-  ECBase::ECString word;  // +0x44
-  ECBase::ECString pool;  // +0x60
-  ECBase::ECDynArray<MeshLightmapRecord>
-      meshes; // +0x7C: element size not shown by a header yet
+    ECBase::ECString name;                         // +0x00
+    ECBase::ECString name2;                        // +0x1C
+    int unk38;                                     // +0x38: -1 in the constructor
+    int unk3C;                                     // +0x3C: -1 in the constructor
+    int unk40;                                     // +0x40: 0 in the constructor
+    ECBase::ECString word;                         // +0x44
+    ECBase::ECString pool;                         // +0x60
+    ECBase::ECDynArray<MeshLightmapRecord> meshes; // +0x7C: element size not shown by a header yet
 };
 typedef char ObjectParams_size[sizeof(ObjectParams) == 0x8C ? 1 : -1];
-typedef char
-    ObjectParams_off_name2[offsetof(ObjectParams, name2) == 0x1C ? 1 : -1];
-typedef char
-    ObjectParams_off_unk38[offsetof(ObjectParams, unk38) == 0x38 ? 1 : -1];
-typedef char
-    ObjectParams_off_unk3C[offsetof(ObjectParams, unk3C) == 0x3C ? 1 : -1];
-typedef char
-    ObjectParams_off_unk40[offsetof(ObjectParams, unk40) == 0x40 ? 1 : -1];
-typedef char
-    ObjectParams_off_word[offsetof(ObjectParams, word) == 0x44 ? 1 : -1];
-typedef char
-    ObjectParams_off_pool[offsetof(ObjectParams, pool) == 0x60 ? 1 : -1];
-typedef char
-    ObjectParams_off_meshes[offsetof(ObjectParams, meshes) == 0x7C ? 1 : -1];
+typedef char ObjectParams_off_name2[offsetof(ObjectParams, name2) == 0x1C ? 1 : -1];
+typedef char ObjectParams_off_unk38[offsetof(ObjectParams, unk38) == 0x38 ? 1 : -1];
+typedef char ObjectParams_off_unk3C[offsetof(ObjectParams, unk3C) == 0x3C ? 1 : -1];
+typedef char ObjectParams_off_unk40[offsetof(ObjectParams, unk40) == 0x40 ? 1 : -1];
+typedef char ObjectParams_off_word[offsetof(ObjectParams, word) == 0x44 ? 1 : -1];
+typedef char ObjectParams_off_pool[offsetof(ObjectParams, pool) == 0x60 ? 1 : -1];
+typedef char ObjectParams_off_meshes[offsetof(ObjectParams, meshes) == 0x7C ? 1 : -1];
 } // namespace GraphicsStructures

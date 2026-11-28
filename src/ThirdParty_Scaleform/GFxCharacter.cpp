@@ -20,119 +20,145 @@
 // FUNCTION: 0x00922F80 GFxCharacter::GetRectBounds
 
 // FUNCTION: 0x0092AB10 GFxCharacter::GetWorldMatrix
-extern GFxCharacter::Matrix (GFxCharacter::*const EmitCharacterWorldMatrix)()
-    const = &GFxCharacter::GetWorldMatrix;
+extern GFxCharacter::Matrix (GFxCharacter::*const EmitCharacterWorldMatrix)() const = &GFxCharacter::GetWorldMatrix;
 
 // FUNCTION: 0x0097B030
-const GASString &GFxCharacter::GetName() const {
-  return GetASEnvironment()->GetBuiltin(GASBuiltin_empty_);
+const GASString &GFxCharacter::GetName() const
+{
+    return GetASEnvironment()->GetBuiltin(GASBuiltin_empty_);
 }
 
 // FUNCTION: 0x0097B040
-void GFxCharacter::GetWorldMatrix(Matrix *matrix) const {
-  if (pParent) {
-    pParent->GetWorldMatrix(matrix);
-    matrix->Prepend(GetMatrix());
-  } else {
-    *matrix = GetMatrix();
-  }
+void GFxCharacter::GetWorldMatrix(Matrix *matrix) const
+{
+    if (pParent)
+    {
+        pParent->GetWorldMatrix(matrix);
+        matrix->Prepend(GetMatrix());
+    }
+    else
+    {
+        *matrix = GetMatrix();
+    }
 }
 
 // From src/ThirdParty_Scaleform/0x0097B090_FUN_0097B090.cpp
 // FUNCTION: 0x0097B090
-void GFxCharacter::GetLevelMatrix(Matrix *pm) const {
-  GASSERT(pm);
-  if (pParent) {
-    pParent->GetLevelMatrix(pm);
-    pm->Prepend(GetMatrix());
-  } else {
-    *pm = Matrix();
-  }
+void GFxCharacter::GetLevelMatrix(Matrix *pm) const
+{
+    GASSERT(pm);
+    if (pParent)
+    {
+        pParent->GetLevelMatrix(pm);
+        pm->Prepend(GetMatrix());
+    }
+    else
+    {
+        *pm = Matrix();
+    }
 }
 
 // From src/ThirdParty_Scaleform/0x0097B140_FUN_0097B140.cpp
 // FUNCTION: 0x0097B140
-GRenderer::BlendType GFxCharacter::GetActiveBlendMode() const {
-  GRenderer::BlendType blend = GRenderer::Blend_None;
-  const GFxCharacter *pchar = this;
-  while (pchar) {
-    blend = pchar->GetBlendMode();
-    if (blend > GRenderer::Blend_Layer)
-      return blend;
-    pchar = pchar->GetParent();
-  }
-  return blend;
+GRenderer::BlendType GFxCharacter::GetActiveBlendMode() const
+{
+    GRenderer::BlendType blend = GRenderer::Blend_None;
+    const GFxCharacter *pchar = this;
+    while (pchar)
+    {
+        blend = pchar->GetBlendMode();
+        if (blend > GRenderer::Blend_Layer)
+            return blend;
+        pchar = pchar->GetParent();
+    }
+    return blend;
 }
 
 // FUNCTION: 0x0097B180
-GASEnvironment *GFxCharacter::GetASEnvironment() {
-  GFxASCharacter *parent = GetParent();
-  while (parent && !parent->GASObjectInterface::IsSprite())
-    parent = parent->GetParent();
-  if (!parent)
-    return 0;
-  return parent->GASObjectInterface::ToSprite()->GetASEnvironment();
+GASEnvironment *GFxCharacter::GetASEnvironment()
+{
+    GFxASCharacter *parent = GetParent();
+    while (parent && !parent->GASObjectInterface::IsSprite())
+        parent = parent->GetParent();
+    if (!parent)
+        return 0;
+    return parent->GASObjectInterface::ToSprite()->GetASEnvironment();
 }
 
 // FUNCTION: 0x0097B1D0
-const GASEnvironment *GFxCharacter::GetASEnvironment() const {
-  return const_cast<GFxCharacter *>(this)->GetASEnvironment();
+const GASEnvironment *GFxCharacter::GetASEnvironment() const
+{
+    return const_cast<GFxCharacter *>(this)->GetASEnvironment();
 }
 
 // Clears dirty/cached-bounds flags (bits 2 and 3) on GFxCharacter::Flags
 // (+0x6A).
 
 // FUNCTION: 0x0097B1E0
-bool GFxCharacter::IsVerboseAction() const {
-  return GetMovieRoot()->VerboseAction;
+bool GFxCharacter::IsVerboseAction() const
+{
+    return GetMovieRoot()->VerboseAction;
 }
 
 // FUNCTION: 0x0097B1F0
-bool GFxCharacter::IsVerboseActionErrors() const {
-  return !GetMovieRoot()->SuppressActionErrors;
+bool GFxCharacter::IsVerboseActionErrors() const
+{
+    return !GetMovieRoot()->SuppressActionErrors;
 }
 
 // FUNCTION: 0x0097B210
-GFxASCharacter *GFxCharacter::ToASCharacter() {
-  return IsASCharacter() ? static_cast<GFxASCharacter *>(this) : NULL;
+GFxASCharacter *GFxCharacter::ToASCharacter()
+{
+    return IsASCharacter() ? static_cast<GFxASCharacter *>(this) : NULL;
 }
 
 // FUNCTION: 0x0097B240
-void GFxCharacter::OnEventUnload() {
-  if (IsTopmostLevelFlagSet())
-    GetMovieRoot()->RemoveTopmostLevelCharacter(this);
-  OnEvent(GFxEventId::Event_Unload);
+void GFxCharacter::OnEventUnload()
+{
+    if (IsTopmostLevelFlagSet())
+        GetMovieRoot()->RemoveTopmostLevelCharacter(this);
+    OnEvent(GFxEventId::Event_Unload);
 }
 
 // FUNCTION: 0x0097B310
-void GFxCharacter::SetDirtyFlag() { Flags &= ~0x0C; }
+void GFxCharacter::SetDirtyFlag()
+{
+    Flags &= ~0x0C;
+}
 
 // FUNCTION: 0x0097B700
 GFxCharacter::GFxCharacter(GFxASCharacter *parent, GFxResourceId id)
-    : Id(id), Depth(-1), Ratio(0.0f), pParent(parent), ClipDepth(0), Flags(0) {}
+    : Id(id), Depth(-1), Ratio(0.0f), pParent(parent), ClipDepth(0), Flags(0)
+{
+}
 
 // FUNCTION: 0x0097B780
-GFxCharacter::~GFxCharacter() throw() {}
+GFxCharacter::~GFxCharacter() throw()
+{
+}
 
 // FUNCTION: 0x0097B7A0
-GFxScale9GridInfo *GFxCharacter::GetScale9GridInfo(Float pixelScale) const {
-  Matrix matrix(Matrix_1);
-  GFxCharacter *parent = pParentChar;
-  while (parent) {
-    if (parent->GetScale9Grid())
-      break;
-    matrix.Append(parent->GetMatrix());
-    parent = parent->pParentChar;
-  }
-  if (!parent)
-    return 0;
+GFxScale9GridInfo *GFxCharacter::GetScale9GridInfo(Float pixelScale) const
+{
+    Matrix matrix(Matrix_1);
+    GFxCharacter *parent = pParentChar;
+    while (parent)
+    {
+        if (parent->GetScale9Grid())
+            break;
+        matrix.Append(parent->GetMatrix());
+        parent = parent->pParentChar;
+    }
+    if (!parent)
+        return 0;
 
-  Matrix identity;
-  const GRectF bounds = parent->GetRectBounds(identity);
-  return new GFxScale9GridInfo(parent->GetScale9Grid(), parent->GetMatrix(),
-                               matrix, pixelScale, bounds);
+    Matrix identity;
+    const GRectF bounds = parent->GetRectBounds(identity);
+    return new GFxScale9GridInfo(parent->GetScale9Grid(), parent->GetMatrix(), matrix, pixelScale, bounds);
 }
 
 // Empty in the exe: folded with the other two-argument no-op virtuals at
 // 0x00738C90.
-void GFxCharacterDef::Display(GFxDisplayContext &, GFxCharacter *) {}
+void GFxCharacterDef::Display(GFxDisplayContext &, GFxCharacter *)
+{
+}

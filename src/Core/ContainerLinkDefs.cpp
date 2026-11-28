@@ -8,20 +8,31 @@
 
 class Command;
 class RIMTree;
-namespace ECResMan {
+namespace ECResMan
+{
 class ResourceSource;
 }
 
 // These queue destructors fold with the list destructor (0x005744E0).
-template <> __forceinline ECBase::ECList<Command *>::~ECList() {}
-template <>
-__forceinline ECBase::ECList<ECResMan::ResourceSource *>::~ECList() {}
-template <>
-__forceinline ECBase::ECList<TwoDimArrayCache::Entry *>::~ECList() {}
-template <> __forceinline ECBase::ECList<unsigned int>::~ECList() {}
-template <> __forceinline ECBase::ECList<void *>::~ECList() {}
+template <> __forceinline ECBase::ECList<Command *>::~ECList()
+{
+}
+template <> __forceinline ECBase::ECList<ECResMan::ResourceSource *>::~ECList()
+{
+}
+template <> __forceinline ECBase::ECList<TwoDimArrayCache::Entry *>::~ECList()
+{
+}
+template <> __forceinline ECBase::ECList<unsigned int>::~ECList()
+{
+}
+template <> __forceinline ECBase::ECList<void *>::~ECList()
+{
+}
 
-template <class T> Core::ListQueue<T>::~ListQueue() throw() {}
+template <class T> Core::ListQueue<T>::~ListQueue() throw()
+{
+}
 
 template Core::ListQueue<Command *>::~ListQueue();
 template Core::ListQueue<ECResMan::ResourceSource *>::~ListQueue();
@@ -29,7 +40,9 @@ template Core::ListQueue<TwoDimArrayCache::Entry *>::~ListQueue();
 template Core::ListQueue<unsigned int>::~ListQueue();
 template Core::ListQueue<void *>::~ListQueue();
 
-template <class T> WStringMap<T>::~WStringMap() {}
+template <class T> WStringMap<T>::~WStringMap()
+{
+}
 
 template WStringMap<Console::ConsoleFunc *>::~WStringMap();
 template WStringMap<GPtr<GFxMovieView> >::~WStringMap();

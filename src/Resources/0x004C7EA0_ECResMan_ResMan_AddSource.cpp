@@ -22,141 +22,153 @@
 #include <utility>
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 // This unit needs the pool-backed resource name; keep its declaration local.
-namespace ECResMan {
-class ResourceSource {
-public:
-  virtual ~ResourceSource();
-  void AddReference();
-  int ComesBefore(void *);
-  ECBase::ECString name; // +0x04
-  int pad20[(0x68 - 0x20) / 4];
-  bool closed; // +0x68
-  bool open;   // +0x69
+namespace ECResMan
+{
+class ResourceSource
+{
+  public:
+    virtual ~ResourceSource();
+    void AddReference();
+    int ComesBefore(void *);
+    ECBase::ECString name; // +0x04
+    int pad20[(0x68 - 0x20) / 4];
+    bool closed; // +0x68
+    bool open;   // +0x69
 };
 } // namespace ECResMan
-typedef std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>
-    TreePair;
-template <>
-std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
-template <>
-void std::list<ECResMan::ResourceSource *>::push_back(
-    ECResMan::ResourceSource *const &);
-namespace ECBase {
-template <class T> class ECList : public std::list<T> {
-public:
-  T *ListFrontOrDefault(TreePair *);
-  T *GetNext_0xC(TreePair *); // 0x00649DB0 is a wrapper; the address library
-                              // currently calls it std::list::insert.
-  TreePair *Insert(TreePair *, const T &, const TreePair &);
-  T unkC;
+typedef std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool> TreePair;
+template <> std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
+template <> void std::list<ECResMan::ResourceSource *>::push_back(ECResMan::ResourceSource *const &);
+namespace ECBase
+{
+template <class T> class ECList : public std::list<T>
+{
+  public:
+    T *ListFrontOrDefault(TreePair *);
+    T *GetNext_0xC(TreePair *); // 0x00649DB0 is a wrapper; the address library
+                                // currently calls it std::list::insert.
+    TreePair *Insert(TreePair *, const T &, const TreePair &);
+    T unkC;
 };
 } // namespace ECBase
-class Core {
-public:
-  template <class K, class V> void **MapFindValue(const K &);
-  int pad[4];
+class Core
+{
+  public:
+    template <class K, class V> void **MapFindValue(const K &);
+    int pad[4];
 };
-namespace ECResMan {
-class ResMan {
-public:
-  bool Lock(char);
-  bool Unlock();
-  void IndexSourceByType(ResourceSource *);
-  void NotifySourceListeners(int, ResourceSource *);
-  bool AddSource(ECBase::ECString *, unsigned, void *, void *,
-                 ResourceSource **, void *, void *);
-  int unk0;
-  ECBase::ECList<ResourceSource *> list;
-  int pad[(0x7c - 4 - sizeof(ECBase::ECList<ResourceSource *>)) / 4];
-  Core mapStorage;
+namespace ECResMan
+{
+class ResMan
+{
+  public:
+    bool Lock(char);
+    bool Unlock();
+    void IndexSourceByType(ResourceSource *);
+    void NotifySourceListeners(int, ResourceSource *);
+    bool AddSource(ECBase::ECString *, unsigned, void *, void *, ResourceSource **, void *, void *);
+    int unk0;
+    ECBase::ECList<ResourceSource *> list;
+    int pad[(0x7c - 4 - sizeof(ECBase::ECList<ResourceSource *>)) / 4];
+    Core mapStorage;
 };
 } // namespace ECResMan
 // FUNCTION: 0x004C7EA0
-bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3,
-                                 void *p4, ResourceSource **volatile out,
-                                 void *p6, void *p7) {
-  ResMan *owner = this;
-  ResMan *self = owner;
-  if (!name->size())
-    return false;
-  typedef ResourceSource *(__stdcall * MakerFn)(ECBase::ECString *, void *,
-                                                void *, void *, void *);
-  MakerFn maker =
-      (MakerFn)*owner->mapStorage.MapFindValue<unsigned, void *>(key);
-  if (!maker)
-    return false;
-  bool &result = *(bool *)&key;
-  result = false;
-  bool needMake = true;
-  TreePair pr;
-  ResourceSource **output = out;
-  ResourceSource *source = 0;
-  ResourceSource *other = source;
-  if (output)
-    other = source = *output;
-  if (!source || source->open != 1) {
-    if (owner->Lock(0) == true) {
-      ResourceSource *cur = *owner->list.ListFrontOrDefault(&pr);
-      while (pr.second) {
-        if (!cur->closed && cur->name == *name) {
-          cur->AddReference();
-          needMake = false;
-          result = true;
-          if (output)
-            *output = cur;
-          break;
+bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3, void *p4,
+                                 ResourceSource **volatile out, void *p6, void *p7)
+{
+    ResMan *owner = this;
+    ResMan *self = owner;
+    if (!name->size())
+        return false;
+    typedef ResourceSource *(__stdcall * MakerFn)(ECBase::ECString *, void *, void *, void *, void *);
+    MakerFn maker = (MakerFn)*owner->mapStorage.MapFindValue<unsigned, void *>(key);
+    if (!maker)
+        return false;
+    bool &result = *(bool *)&key;
+    result = false;
+    bool needMake = true;
+    TreePair pr;
+    ResourceSource **output = out;
+    ResourceSource *source = 0;
+    ResourceSource *other = source;
+    if (output)
+        other = source = *output;
+    if (!source || source->open != 1)
+    {
+        if (owner->Lock(0) == true)
+        {
+            ResourceSource *cur = *owner->list.ListFrontOrDefault(&pr);
+            while (pr.second)
+            {
+                if (!cur->closed && cur->name == *name)
+                {
+                    cur->AddReference();
+                    needMake = false;
+                    result = true;
+                    if (output)
+                        *output = cur;
+                    break;
+                }
+                cur = *owner->list.GetNext_0xC(&pr);
+            }
+            self->Unlock();
+            owner = self;
         }
-        cur = *owner->list.GetNext_0xC(&pr);
-      }
-      self->Unlock();
-      owner = self;
+        if (needMake == true)
+            other = source = maker(name, p3, p4, p6, p7);
     }
-    if (needMake == true)
-      other = source = maker(name, p3, p4, p6, p7);
-  }
 
-  if (source) {
-    if (source->open == 1) {
-      if (owner->Lock(0) == true) {
-        TreePair pr2;
-        ResourceSource **next = owner->list.ListFrontOrDefault(&pr);
-        bool valid = *(volatile bool *)&pr.second;
-        ResourceSource *cur = *next;
-        while (valid) {
-          if (!cur->closed) {
-            if (cur->name == *name) {
-              cur->AddReference();
-              delete source;
-              source = 0;
-              owner = self;
-              goto done;
+    if (source)
+    {
+        if (source->open == 1)
+        {
+            if (owner->Lock(0) == true)
+            {
+                TreePair pr2;
+                ResourceSource **next = owner->list.ListFrontOrDefault(&pr);
+                bool valid = *(volatile bool *)&pr.second;
+                ResourceSource *cur = *next;
+                while (valid)
+                {
+                    if (!cur->closed)
+                    {
+                        if (cur->name == *name)
+                        {
+                            cur->AddReference();
+                            delete source;
+                            source = 0;
+                            owner = self;
+                            goto done;
+                        }
+                        if ((char)cur->ComesBefore(source))
+                        {
+                            pr2.first = pr.first;
+                            pr2.second = valid;
+                            break;
+                        }
+                    }
+                    next = owner->list.GetNext_0xC(&pr);
+                    valid = *(volatile bool *)&pr.second;
+                    cur = *next;
+                }
+                if (pr2.second)
+                    owner->list.Insert(&pr, other, pr2);
+                else
+                    owner->list.push_back(other);
+                owner = self;
+                result = true;
+                owner->IndexSourceByType(source);
+                ResourceSource **finishedOutput = out;
+                if (finishedOutput)
+                    *finishedOutput = source;
+            done:
+                owner->Unlock();
+                owner->NotifySourceListeners(0, source);
             }
-            if ((char)cur->ComesBefore(source)) {
-              pr2.first = pr.first;
-              pr2.second = valid;
-              break;
-            }
-          }
-          next = owner->list.GetNext_0xC(&pr);
-          valid = *(volatile bool *)&pr.second;
-          cur = *next;
         }
-        if (pr2.second)
-          owner->list.Insert(&pr, other, pr2);
         else
-          owner->list.push_back(other);
-        owner = self;
-        result = true;
-        owner->IndexSourceByType(source);
-        ResourceSource **finishedOutput = out;
-        if (finishedOutput)
-          *finishedOutput = source;
-      done:
-        owner->Unlock();
-        owner->NotifySourceListeners(0, source);
-      }
-    } else
-      delete source;
-  }
-  return result;
+            delete source;
+    }
+    return result;
 }

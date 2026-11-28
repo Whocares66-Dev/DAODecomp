@@ -1,132 +1,149 @@
 #include "DirtySDK/Socket.h"
 #include <intrin.h>
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 union SocketWord {
-  unsigned short word;
-  struct {
-    unsigned char lo;
-    unsigned char hi;
-  } bytes;
+    unsigned short word;
+    struct
+    {
+        unsigned char lo;
+        unsigned char hi;
+    } bytes;
 };
 
 } // namespace DirtySDK
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 extern char DAT_00C1E608;
 
-template <bool last> __forceinline void format(char *&p, int n) {
-  if (n > 99) {
-    *p++ = (char)(n / 100 + '0');
-    n %= 100;
-    *p++ = (char)(n / 10 + '0');
-    n %= 10;
-  }
-  if (n > 9) {
-    *p++ = (char)(n / 10 + '0');
-    n %= 10;
-  }
-  *p = (char)(n + '0');
-  if (last)
-    _ReadWriteBarrier();
-  ++p;
+template <bool last> __forceinline void format(char *&p, int n)
+{
+    if (n > 99)
+    {
+        *p++ = (char)(n / 100 + '0');
+        n %= 100;
+        *p++ = (char)(n / 10 + '0');
+        n %= 10;
+    }
+    if (n > 9)
+    {
+        *p++ = (char)(n / 10 + '0');
+        n %= 10;
+    }
+    *p = (char)(n + '0');
+    if (last)
+        _ReadWriteBarrier();
+    ++p;
 }
 
 // FUNCTION: 0x0044A110
-int SocketParseDottedQuad(unsigned char *record, const char *text) {
-  for (int i = 0; i < 4;) {
-    record[4 + i] = 0;
-    while (*text >= '0' && *text <= '9') {
-      record[4 + i] = record[4 + i] * 10 + (*text & 0xf);
-      text++;
+int SocketParseDottedQuad(unsigned char *record, const char *text)
+{
+    for (int i = 0; i < 4;)
+    {
+        record[4 + i] = 0;
+        while (*text >= '0' && *text <= '9')
+        {
+            record[4 + i] = record[4 + i] * 10 + (*text & 0xf);
+            text++;
+        }
+        if (i < 3 && *text != '.')
+        {
+            record[5] = 0;
+            record[4] = 0;
+            record[7] = 0;
+            record[6] = 0;
+            return -1;
+        }
+        if (i < 3)
+        {
+            i += (*text == '.');
+        }
+        else
+        {
+            ++i;
+        }
+        ++text;
     }
-    if (i < 3 && *text != '.') {
-      record[5] = 0;
-      record[4] = 0;
-      record[7] = 0;
-      record[6] = 0;
-      return -1;
-    }
-    if (i < 3) {
-      i += (*text == '.');
-    } else {
-      ++i;
-    }
-    ++text;
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x0044A180
-char *SocketFormatDottedQuad(const unsigned char *addr, char *buf, int len) {
-  char *p = buf;
-  if (len <= 0)
-    return 0;
-  if (len < 16) {
-    *buf = 0;
-    return 0;
-  }
-  format<false>(p, addr[4]);
-  *p++ = '.';
-  format<false>(p, addr[5]);
-  *p++ = '.';
-  format<false>(p, addr[6]);
-  *p++ = '.';
-  format<true>(p, addr[7]);
-  __assume(p != 0);
-  *p = 0;
-  return buf;
+char *SocketFormatDottedQuad(const unsigned char *addr, char *buf, int len)
+{
+    char *p = buf;
+    if (len <= 0)
+        return 0;
+    if (len < 16)
+    {
+        *buf = 0;
+        return 0;
+    }
+    format<false>(p, addr[4]);
+    *p++ = '.';
+    format<false>(p, addr[5]);
+    *p++ = '.';
+    format<false>(p, addr[6]);
+    *p++ = '.';
+    format<true>(p, addr[7]);
+    __assume(p != 0);
+    *p = 0;
+    return buf;
 }
 
 // FUNCTION: 0x0044A3E0
-unsigned short SocketHtons(unsigned short value) {
-  return (unsigned short)(((unsigned char)value << 8) |
-                          (unsigned char)(value >> 8));
+unsigned short SocketHtons(unsigned short value)
+{
+    return (unsigned short)(((unsigned char)value << 8) | (unsigned char)(value >> 8));
 }
 
 // FUNCTION: 0x0044A3F0
-unsigned int SocketHtonl(unsigned int value) {
-  return value >> 24 |
-         (((((unsigned char)value << 8) | (unsigned char)(value >> 8)) << 8 |
-           (unsigned char)(value >> 16))
-          << 8);
+unsigned int SocketHtonl(unsigned int value)
+{
+    return value >> 24 |
+           (((((unsigned char)value << 8) | (unsigned char)(value >> 8)) << 8 | (unsigned char)(value >> 16)) << 8);
 }
 
 // FUNCTION: 0x0044A410
-unsigned short SocketNtohs(unsigned short value) {
-  SocketWord result;
-  result.bytes.hi = (unsigned char)value;
-  result.bytes.lo = (unsigned char)(value >> 8);
-  return result.word;
+unsigned short SocketNtohs(unsigned short value)
+{
+    SocketWord result;
+    result.bytes.hi = (unsigned char)value;
+    result.bytes.lo = (unsigned char)(value >> 8);
+    return result.word;
 }
 
 // FUNCTION: 0x0044A430
-unsigned SocketNtohl(volatile unsigned value) {
-  unsigned char *bytes = (unsigned char *)&value;
-  unsigned v = value;
-  bytes[3] = (unsigned char)v;
-  v >>= 8;
-  bytes[2] = (unsigned char)v;
-  v >>= 8;
-  bytes[1] = (unsigned char)v;
-  v >>= 8;
-  bytes[0] = (unsigned char)v;
-  return value;
+unsigned SocketNtohl(volatile unsigned value)
+{
+    unsigned char *bytes = (unsigned char *)&value;
+    unsigned v = value;
+    bytes[3] = (unsigned char)v;
+    v >>= 8;
+    bytes[2] = (unsigned char)v;
+    v >>= 8;
+    bytes[1] = (unsigned char)v;
+    v >>= 8;
+    bytes[0] = (unsigned char)v;
+    return value;
 }
 
 // FUNCTION: 0x0044A460
-char *SocketInAddrGetText(unsigned int address) {
-  int local[4];
-  unsigned char *p = (unsigned char *)local;
-  unsigned char *q = p + 4;
-  q[3] = (unsigned char)address;
-  address >>= 8;
-  q[2] = (unsigned char)address;
-  address >>= 8;
-  q[1] = (unsigned char)address;
-  address >>= 8;
-  q[0] = (unsigned char)address;
-  SocketFormatDottedQuad(p, &DAT_00C1E608, 20);
-  return &DAT_00C1E608;
+char *SocketInAddrGetText(unsigned int address)
+{
+    int local[4];
+    unsigned char *p = (unsigned char *)local;
+    unsigned char *q = p + 4;
+    q[3] = (unsigned char)address;
+    address >>= 8;
+    q[2] = (unsigned char)address;
+    address >>= 8;
+    q[1] = (unsigned char)address;
+    address >>= 8;
+    q[0] = (unsigned char)address;
+    SocketFormatDottedQuad(p, &DAT_00C1E608, 20);
+    return &DAT_00C1E608;
 }
 } // namespace DirtySDK

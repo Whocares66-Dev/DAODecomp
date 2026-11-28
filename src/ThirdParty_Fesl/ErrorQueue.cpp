@@ -5,69 +5,78 @@
 extern Fesl::Debug *DAT_00C1D9E8;
 
 // FUNCTION: 0x00420E70
-bool ErrorQueue::FUN_00420E70(ErrorCase *out) {
-  --count;
-  if (count >= 0 && count < 10) {
-    out->unk18 = cases[count].unk18;
-    out->code = cases[count].code;
-    out->unk4 = cases[count].unk4;
-    out->callback = cases[count].callback;
-    out->size = cases[count].size;
-    memcpy(out->payload, cases[count].payload, out->size);
-    return true;
-  }
-  count = -1;
-  return false;
+bool ErrorQueue::FUN_00420E70(ErrorCase *out)
+{
+    --count;
+    if (count >= 0 && count < 10)
+    {
+        out->unk18 = cases[count].unk18;
+        out->code = cases[count].code;
+        out->unk4 = cases[count].unk4;
+        out->callback = cases[count].callback;
+        out->size = cases[count].size;
+        memcpy(out->payload, cases[count].payload, out->size);
+        return true;
+    }
+    count = -1;
+    return false;
 }
 
 // FUNCTION: 0x00420F30
-bool ErrorQueue::AddNewErrorCase(int code, FeslCallback callback,
-                                 const void *payload, volatile unsigned size) {
-  if (count == -1)
-    count = 0;
-  if (count < 10) {
-    cases[count].code = code;
-    FeslCallback &dest = cases[count].callback;
-    dest.prefix = callback.prefix;
-    unsigned requested = size;
-    dest.unk14 = callback.unk14;
-    unsigned length = requested;
-    if (requested > 16) {
-      length = 16;
-      DAT_00C1D9E8->Printf(0,
-                           "ErrorQueue::AddNewErrorCase exceeded max payload "
-                           "size, payload truncated from %d down to %d bytes\n",
-                           requested, 16);
+bool ErrorQueue::AddNewErrorCase(int code, FeslCallback callback, const void *payload, volatile unsigned size)
+{
+    if (count == -1)
+        count = 0;
+    if (count < 10)
+    {
+        cases[count].code = code;
+        FeslCallback &dest = cases[count].callback;
+        dest.prefix = callback.prefix;
+        unsigned requested = size;
+        dest.unk14 = callback.unk14;
+        unsigned length = requested;
+        if (requested > 16)
+        {
+            length = 16;
+            DAT_00C1D9E8->Printf(0,
+                                 "ErrorQueue::AddNewErrorCase exceeded max payload "
+                                 "size, payload truncated from %d down to %d bytes\n",
+                                 requested, 16);
+        }
+        cases[count].size = length;
+        memcpy(cases[count].payload, payload, length);
+        ++count;
+        return true;
     }
-    cases[count].size = length;
-    memcpy(cases[count].payload, payload, length);
-    ++count;
-    return true;
-  }
-  return false;
+    return false;
 }
 
 // FUNCTION: 0x00420FF0
-bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c,
-                              unsigned d, unsigned e, unsigned f,
-                              unsigned state) {
-  if (count == -1) {
-    count = 0;
-  } else if (count < 10) {
-    // Use the existing count.
-  } else {
-    return false;
-  }
-  cases[count].code = code;
-  int i = count;
-  cases[i].unk18.prefix.unk0 = a;
-  FeslCallback *callback = &cases[i].unk18;
-  callback->prefix.unk4 = b;
-  callback->prefix.unk8 = c;
-  callback->prefix.unkC = d;
-  callback->prefix.unk10 = e;
-  callback->unk14 = f;
-  cases[count].unk4 = state;
-  ++count;
-  return true;
+bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c, unsigned d, unsigned e, unsigned f,
+                              unsigned state)
+{
+    if (count == -1)
+    {
+        count = 0;
+    }
+    else if (count < 10)
+    {
+        // Use the existing count.
+    }
+    else
+    {
+        return false;
+    }
+    cases[count].code = code;
+    int i = count;
+    cases[i].unk18.prefix.unk0 = a;
+    FeslCallback *callback = &cases[i].unk18;
+    callback->prefix.unk4 = b;
+    callback->prefix.unk8 = c;
+    callback->prefix.unkC = d;
+    callback->prefix.unk10 = e;
+    callback->unk14 = f;
+    cases[count].unk4 = state;
+    ++count;
+    return true;
 }

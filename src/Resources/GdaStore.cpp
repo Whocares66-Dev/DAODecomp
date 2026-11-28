@@ -13,196 +13,223 @@ extern ECBase::ECString g_emptyString;
 typedef Map<unsigned int, C2DASource *> TableMap;
 typedef Map<unsigned int, M2DA *>::Tree IndexedTableTree;
 
-template <>
-void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+template <> void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 template <> void std::list<ECBase::ECString>::clear();
 template <> void std::list<ECBase::ECString>::sort();
 template <>
-inline __declspec(noinline)
-std::pair<std::list<ECBase::ECString>::iterator, bool>::pair()
-    : first(), second() {}
-template __declspec(noinline) C2DASource *&
-TableMap::Tree::operator[](const unsigned int &);
+inline __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair() : first(), second()
+{
+}
+template __declspec(noinline) C2DASource *&TableMap::Tree::operator[](const unsigned int &);
 template <> M2DA *&IndexedTableTree::operator[](const unsigned int &);
-template <>
-IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
+template <> IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
 
 // VC8 inlined the first erase level when clearing the indexed tables.
 template __forceinline void IndexedTableTree::_Mybase::_Erase(_Nodeptr);
 template __forceinline void IndexedTableTree::_Mybase::clear();
 
-template <>
-inline __declspec(noinline) ECBase::ECString *
-ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *position) {
-  if (this->empty()) {
-    position->second = false;
-    return &unkC;
-  }
-  position->first = this->begin();
-  position->second = true;
-  return &*position->first;
+template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *position)
+{
+    if (this->empty())
+    {
+        position->second = false;
+        return &unkC;
+    }
+    position->first = this->begin();
+    position->second = true;
+    return &*position->first;
 }
 
 template <>
-inline __declspec(noinline) ECBase::ECString *
-ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *position) {
-  if (position->second) {
-    ++position->first;
-    if (position->first == this->end())
-      position->second = false;
-    else
-      return &*position->first;
-  }
-  return &unkC;
+inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *position)
+{
+    if (position->second)
+    {
+        ++position->first;
+        if (position->first == this->end())
+            position->second = false;
+        else
+            return &*position->first;
+    }
+    return &unkC;
 }
 
 // FUNCTION: 0x004DF4F0
-bool GdaStore::GetRowId(int row, int *value) {
-  if (unk30 == 0)
-    return false;
-  int column = unk30->FindColumn(0x66FBC936);
-  return unk30->GetIntByIndices(row, column, value);
+bool GdaStore::GetRowId(int row, int *value)
+{
+    if (unk30 == 0)
+        return false;
+    int column = unk30->FindColumn(0x66FBC936);
+    return unk30->GetIntByIndices(row, column, value);
 }
 
 // FUNCTION: 0x004DF530
-bool GdaStore::GetRowWorksheet(int row, ECBase::ECString *text) {
-  if (unk30 == 0)
-    return false;
-  int column = unk30->FindColumn(0xABD5A48D);
-  return unk30->GetStringByIndices(row, column, text);
+bool GdaStore::GetRowWorksheet(int row, ECBase::ECString *text)
+{
+    if (unk30 == 0)
+        return false;
+    int column = unk30->FindColumn(0xABD5A48D);
+    return unk30->GetStringByIndices(row, column, text);
 }
 
 // FUNCTION: 0x004DF580
-C2DASource *GdaStore::FindTable(unsigned int tableId) {
-  int row = unk30->FindRow(tableId);
-  if (row == -1)
-    return 0;
-  if (row < 0 || tableSlots[row] == 0) {
-    ECBase::ECString name;
-    ECBase::ECString worksheet;
-    if (!GetRowWorksheet(row, &worksheet))
-      return 0;
-  }
-  return tableSlots[row];
+C2DASource *GdaStore::FindTable(unsigned int tableId)
+{
+    int row = unk30->FindRow(tableId);
+    if (row == -1)
+        return 0;
+    if (row < 0 || tableSlots[row] == 0)
+    {
+        ECBase::ECString name;
+        ECBase::ECString worksheet;
+        if (!GetRowWorksheet(row, &worksheet))
+            return 0;
+    }
+    return tableSlots[row];
 }
 
 // FUNCTION: 0x004DF870
-int GdaStore::DeleteNamedTables() {
-  TableMap::Iterator position;
-  environmentTables.Begin(position);
-  while (position.valid) {
-    C2DASource *table = environmentTables.Value(position);
-    if (table != 0) {
-      table->Reset();
-      delete table;
+int GdaStore::DeleteNamedTables()
+{
+    TableMap::Iterator position;
+    environmentTables.Begin(position);
+    while (position.valid)
+    {
+        C2DASource *table = environmentTables.Value(position);
+        if (table != 0)
+        {
+            table->Reset();
+            delete table;
+        }
+        environmentTables.Next(position);
     }
-    environmentTables.Next(position);
-  }
-  environmentTables.entries.clear();
-  return 1;
+    environmentTables.entries.clear();
+    return 1;
 }
 
 // FUNCTION: 0x004DF940
-void GdaStore::DeleteIndexedTables() {
-  int i = 0;
-  if (tableSlotCount > 0) {
-    do {
-      if (tableSlots[i] != 0) {
-        C2DASource *table = tableSlots[i];
-        if (table != 0)
-          delete table;
-        tableSlots[i] = 0;
-      }
-      ++i;
-    } while (i < tableSlotCount);
-  }
-  nameMap.entries.clear();
+void GdaStore::DeleteIndexedTables()
+{
+    int i = 0;
+    if (tableSlotCount > 0)
+    {
+        do
+        {
+            if (tableSlots[i] != 0)
+            {
+                C2DASource *table = tableSlots[i];
+                if (table != 0)
+                    delete table;
+                tableSlots[i] = 0;
+            }
+            ++i;
+        } while (i < tableSlotCount);
+    }
+    nameMap.entries.clear();
 }
 
 // FUNCTION: 0x004E0690
-void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName,
-                          ECResMan::NameList &fileList) {
-  M2DA *table = new M2DA(worksheetName);
-  if (table->AddMatchingParts(&fileList, false) < 0) {
-    if (table != 0) {
-      delete table;
-      return;
+void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName, ECResMan::NameList &fileList)
+{
+    M2DA *table = new M2DA(worksheetName);
+    if (table->AddMatchingParts(&fileList, false) < 0)
+    {
+        if (table != 0)
+        {
+            delete table;
+            return;
+        }
     }
-  } else {
-    unsigned int key = worksheetName.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
-    tableSlots[slot] = table;
-    nameMap.entries[key] = table;
-  }
+    else
+    {
+        unsigned int key = worksheetName.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
+        tableSlots[slot] = table;
+        nameMap.entries[key] = table;
+    }
 }
 
 // FUNCTION: 0x004E0A90
-GdaStore::GdaStore() {
-  tableSlotCount = 0;
-  tableSlots = 0;
+GdaStore::GdaStore()
+{
+    tableSlotCount = 0;
+    tableSlots = 0;
 }
 
 // FUNCTION: 0x004E0B30
-GdaStore::~GdaStore() {
-  DeleteNamedTables();
-  DeleteIndexedTables();
+GdaStore::~GdaStore()
+{
+    DeleteNamedTables();
+    DeleteIndexedTables();
 }
 
 // FUNCTION: 0x004E0BF0
-void GdaStore::Load() {
-  Sleep(100);
-  DeleteIndexedTables();
-  ECResMan::NameList names((ECBase::ECString()));
-  ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, g_emptyString);
-  if (names.size() != 0) {
-    M2DA *table = new M2DA(L"M2DA_");
-    unk30 = table;
-    if (unk30 == 0)
-      return;
+void GdaStore::Load()
+{
+    Sleep(100);
+    DeleteIndexedTables();
+    ECResMan::NameList names((ECBase::ECString()));
+    ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, g_emptyString);
+    if (names.size() != 0)
+    {
+        M2DA *table = new M2DA(L"M2DA_");
+        unk30 = table;
+        if (unk30 == 0)
+            return;
 
-    table->AddMatchingParts(&names, false);
-    tableSlotCount = unk30->vf14();
-    tableSlots = new C2DASource *[tableSlotCount];
-    ECBase::ECString worksheet;
-    ECResMan::NameList one((ECBase::ECString()));
-    for (int i = 0; i < tableSlotCount; ++i) {
-      tableSlots[i] = 0;
-      int id;
-      if (GetRowWorksheet(i, &worksheet) == true && worksheet.length() > 0 &&
-          GetRowId(i, &id) == true) {
-        if ((unsigned int)(id - 0x2711) <= 0x3e6) {
-          one.clear();
-          one.push_back(worksheet + L".gda");
-          BuildTable(i, worksheet, one);
-        } else {
-          BuildTable(i, worksheet, names);
+        table->AddMatchingParts(&names, false);
+        tableSlotCount = unk30->vf14();
+        tableSlots = new C2DASource *[tableSlotCount];
+        ECBase::ECString worksheet;
+        ECResMan::NameList one((ECBase::ECString()));
+        for (int i = 0; i < tableSlotCount; ++i)
+        {
+            tableSlots[i] = 0;
+            int id;
+            if (GetRowWorksheet(i, &worksheet) == true && worksheet.length() > 0 && GetRowId(i, &id) == true)
+            {
+                if ((unsigned int)(id - 0x2711) <= 0x3e6)
+                {
+                    one.clear();
+                    one.push_back(worksheet + L".gda");
+                    BuildTable(i, worksheet, one);
+                }
+                else
+                {
+                    BuildTable(i, worksheet, names);
+                }
+            }
         }
-      }
     }
-  }
 }
 
 // FUNCTION: 0x004E0EA0
-int GdaStore::LoadEnvironmentTables() {
-  Sleep(100);
-  ECResMan::NameList names((ECBase::ECString()));
-  ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, L"ENV:");
-  names.sort();
-  ECResMan::NameList::Cursor position;
-  names.GetFirst(&position);
-  while (position.second) {
-    ECBase::ECString *name = position.second ? &*position.first : &names.unkC;
-    unsigned int length = name->GetLength();
-    if (length != 0) {
-      ECBase::ECString stem = name->CheckedSubstring(0, length - 4);
-      unsigned int key = stem.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
-      G2DA *table = new G2DA(*name);
-      if (table->Load()) {
-        environmentTables.entries[key] = table;
-      } else {
-        delete table;
-      }
+int GdaStore::LoadEnvironmentTables()
+{
+    Sleep(100);
+    ECResMan::NameList names((ECBase::ECString()));
+    ECResMan::Manager()->ListNames(&names, L"", L"GDA", 0, L"ENV:");
+    names.sort();
+    ECResMan::NameList::Cursor position;
+    names.GetFirst(&position);
+    while (position.second)
+    {
+        ECBase::ECString *name = position.second ? &*position.first : &names.unkC;
+        unsigned int length = name->GetLength();
+        if (length != 0)
+        {
+            ECBase::ECString stem = name->CheckedSubstring(0, length - 4);
+            unsigned int key = stem.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32();
+            G2DA *table = new G2DA(*name);
+            if (table->Load())
+            {
+                environmentTables.entries[key] = table;
+            }
+            else
+            {
+                delete table;
+            }
+        }
+        names.GetNext_0xC(&position);
     }
-    names.GetNext_0xC(&position);
-  }
-  return 1;
+    return 1;
 }

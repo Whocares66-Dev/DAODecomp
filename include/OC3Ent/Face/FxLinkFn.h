@@ -15,32 +15,34 @@
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxString.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxLinkFn : public FxNamedObject {
-public:
-  virtual FxClass *vf00(); // 0x00A10D20
-  virtual void vf04();     // 0x00A10D40
-  struct Param {
-    FxName name;
-    float value;
-  };
+namespace OC3Ent
+{
+namespace Face
+{
+class FxLinkFn : public FxNamedObject
+{
+  public:
+    virtual FxClass *vf00(); // 0x00A10D20
+    virtual void vf04();     // 0x00A10D40
+    struct Param
+    {
+        FxName name;
+        float value;
+    };
 
-  FxLinkFn();          // 0x00A11950
-  virtual ~FxLinkFn(); // body 0x00A10CA0, deleting 0x00A119B0
-  virtual void Serialize(FxArchive &arc); // 0x00455850
-  virtual const FxString &vf10() const;   // 0x004F9390 (slot 4)
-  virtual unsigned int vf14();            // 0x0086A210 (slot 5)
-  virtual FxString &
-  vf18(unsigned int); // 0x00A10D60 (slot 6; takes the element index)
-  virtual float
-  vf1C(unsigned int); // 0x00A10D80 (slot 7; returns the float of that element)
-  virtual int vf20() = 0;
+    FxLinkFn();                             // 0x00A11950
+    virtual ~FxLinkFn();                    // body 0x00A10CA0, deleting 0x00A119B0
+    virtual void Serialize(FxArchive &arc); // 0x00455850
+    virtual const FxString &vf10() const;   // 0x004F9390 (slot 4)
+    virtual unsigned int vf14();            // 0x0086A210 (slot 5)
+    virtual FxString &vf18(unsigned int);   // 0x00A10D60 (slot 6; takes the element index)
+    virtual float vf1C(unsigned int);       // 0x00A10D80 (slot 7; returns the float of that element)
+    virtual int vf20() = 0;
 
-  FxString unk8;         // +0x8
-  FxArray<Param> params; // +0x14
-  char unk20;            // +0x20
-  char pad_0021[3];
+    FxString unk8;         // +0x8
+    FxArray<Param> params; // +0x14
+    char unk20;            // +0x20
+    char pad_0021[3];
 };
 } // namespace Face
 } // namespace OC3Ent

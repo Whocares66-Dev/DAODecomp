@@ -9,13 +9,11 @@
 // FUNCTION: 0x00914EF0 std::ghashset_cached_entry::clear
 
 // FUNCTION: 0x009151B0 std::ghash_set::clear
-template void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
-                             GFxSharedStateImpl::StatePtrHashOp>::clear();
+template void GTL::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::clear();
 
 // FUNCTION: 0x00915200 std::ghash_set::set_raw_capacity
-template void
-GTL::ghash_set<GFxSharedStateImpl::StatePtr,
-               GFxSharedStateImpl::StatePtrHashOp>::set_raw_capacity(size_t);
+template void GTL::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::set_raw_capacity(
+    size_t);
 
 // FUNCTION: 0x00915360 std::ghash_set::check_expand
 
@@ -34,7 +32,7 @@ GTL::ghash_set<GFxSharedStateImpl::StatePtr,
 // FUNCTION: 0x00915680 GFxSharedStateImpl::GetStateAddRef
 // FUNCTION: 0x00915710 GFxSharedStateImpl::GetStatesAddRef
 // FUNCTION: 0x009157D0 GFxSharedStateImpl::~GFxSharedStateImpl
-GFxSharedStateImpl *EmitGFxSharedStateImpl(void *where,
-                                           GFxSharedStateImpl *delegate) {
-  return ::new (where) GFxSharedStateImpl(delegate);
+GFxSharedStateImpl *EmitGFxSharedStateImpl(void *where, GFxSharedStateImpl *delegate)
+{
+    return ::new (where) GFxSharedStateImpl(delegate);
 }

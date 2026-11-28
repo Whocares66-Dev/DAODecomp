@@ -6,60 +6,69 @@ extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x0069ED70_HideAbilityHeaderMessage_GetType.cpp
 // FUNCTION: 0x0069ED70
-void *HideAbilityHeaderMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void *HideAbilityHeaderMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  return &s_classInfo;
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x007759C0_HideAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x007759C0
-void HideAbilityHeaderMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void HideAbilityHeaderMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  if ((s_classInfo.id == -1) && ((DAT_00C1D264 & 1) == 0)) {
-    DAT_00C1D264 = DAT_00C1D264 | 1;
-    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+    if ((s_classInfo.id == -1) && ((DAT_00C1D264 & 1) == 0))
+    {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // FUNCTION: 0x00775A20
-void HideAbilityHeaderMessage::Read(void *stream) {
-  Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-  input->ReadInt16(&field4);
-  input->ReadUInt8(&field6);
+void HideAbilityHeaderMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadInt16(&field4);
+    input->ReadUInt8(&field6);
 }
 
 // From src/Messaging/0x00779910_HideAbilityHeaderMessage_Create.cpp
 // FUNCTION: 0x00779910
-void *HideAbilityHeaderMessage::Create() {
-  return new HideAbilityHeaderMessage();
+void *HideAbilityHeaderMessage::Create()
+{
+    return new HideAbilityHeaderMessage();
 }
 
 // From src/Messaging/0x0077F940_HideAbilityHeaderMessage_Clone.cpp
 // FUNCTION: 0x0077F940
-void *HideAbilityHeaderMessage::Clone() {
-  return new HideAbilityHeaderMessage(*this);
+void *HideAbilityHeaderMessage::Clone()
+{
+    return new HideAbilityHeaderMessage(*this);
 }
 
 // From src/Messaging/0x0077F9B0_HideAbilityHeaderMessage_GetName.cpp
 // FUNCTION: 0x0077F9B0
-void *HideAbilityHeaderMessage::GetName() {
-  static ECBase::ECString s_name(L"HideAbilityHeaderMessage");
-  return &s_name;
+void *HideAbilityHeaderMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideAbilityHeaderMessage");
+    return &s_name;
 }

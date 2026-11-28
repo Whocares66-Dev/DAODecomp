@@ -8,16 +8,19 @@
 // InterlockedDecrement(&value)+1.
 #include <windows.h>
 
-namespace Multithreading {
-class AtomicInt {
-public:
-  LONG value;
-  int PostDecrement();
+namespace Multithreading
+{
+class AtomicInt
+{
+  public:
+    LONG value;
+    int PostDecrement();
 };
 } // namespace Multithreading
 
 // FUNCTION: 0x004EBB50
-int Multithreading::AtomicInt::PostDecrement() {
-  LONG r = InterlockedDecrement(&value);
-  return r + 1;
+int Multithreading::AtomicInt::PostDecrement()
+{
+    LONG r = InterlockedDecrement(&value);
+    return r + 1;
 }

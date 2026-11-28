@@ -1,5 +1,5 @@
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
-#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
+#include "Physics/ISimulatable.h"          // verified class header (tools/adopt.py)
 #include <string.h>
 #include <stddef.h>
 #include <intrin.h>
@@ -15,61 +15,75 @@ extern "C" void *__cdecl malloc(size_t size);
 
 void __cdecl operator delete(void *) throw();
 
-namespace Physics {}
+namespace Physics
+{
+}
 
-struct FUN_0041CCF0 {
-  int unk0;
-  int unk4;
-  FUN_0041CCF0(int value);
+struct FUN_0041CCF0
+{
+    int unk0;
+    int unk4;
+    FUN_0041CCF0(int value);
 };
 
 // Initializes the two fields from an argument and zero.
 
-struct FeslInterface {
-  virtual void unk00();
-  virtual void unk04(__int64, int);
+struct FeslInterface
+{
+    virtual void unk00();
+    virtual void unk04(__int64, int);
 };
-struct FeslObject {
-  int unk00;
-  FeslInterface *unk04;
-  unsigned short unk08;
-  int FUN_0041CD10(class FeslHolder *);
-  void FUN_00436AA0(unsigned short);
+struct FeslObject
+{
+    int unk00;
+    FeslInterface *unk04;
+    unsigned short unk08;
+    int FUN_0041CD10(class FeslHolder *);
+    void FUN_00436AA0(unsigned short);
 };
-struct FeslStream {
-  virtual int vfn0();
-  virtual int Read(void *, int, int);
-  int pad[0x104];
-  int unk414;
+struct FeslStream
+{
+    virtual int vfn0();
+    virtual int Read(void *, int, int);
+    int pad[0x104];
+    int unk414;
 };
-struct FeslHolder {
-  int unk0;
-  FeslStream *stream;
-  int FUN_00436AC0(void *);
+struct FeslHolder
+{
+    int unk0;
+    FeslStream *stream;
+    int FUN_00436AC0(void *);
 };
 // Copies the holder's buffer and 16-bit value, then returns its stream state.
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-struct FESL {
-  static void *Alloc(unsigned);
+struct FESL
+{
+    static void *Alloc(unsigned);
 };
 
-namespace ECMemory {
+namespace ECMemory
+{
 void __cdecl Free(void *p);
 }
 
-namespace Fesl {
-class FeslDate {
-public:
-  virtual ~FeslDate() {}
-  FeslDate *DeletingDestructor(unsigned char flags);
+namespace Fesl
+{
+class FeslDate
+{
+  public:
+    virtual ~FeslDate()
+    {
+    }
+    FeslDate *DeletingDestructor(unsigned char flags);
 };
 } // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x0041CD10_FUN_0041CD10.cpp
 // FUNCTION: 0x0041CD10
-int FeslObject::FUN_0041CD10(FeslHolder *holder) {
-  holder->FUN_00436AC0((void *)unk04);
-  ((FeslObject *)holder)->FUN_00436AA0(unk08);
-  return holder->stream->unk414;
+int FeslObject::FUN_0041CD10(FeslHolder *holder)
+{
+    holder->FUN_00436AC0((void *)unk04);
+    ((FeslObject *)holder)->FUN_00436AA0(unk08);
+    return holder->stream->unk414;
 }

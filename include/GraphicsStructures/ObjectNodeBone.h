@@ -7,42 +7,42 @@
 #include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ObjectNodeBoneBlueprint;
-class ObjectNodeBone : public ObjectNode {
-public:
-  virtual int GetKind();
-  virtual void UpdateWorldTransform(void *, void *, void *); // 0x005B5D40
-  virtual void UpdateBindPose(void *);                       // 0x005B5DB0
-  virtual void GetMemoryFootprint(int *, int *);             // 0x005B5D00
-  __forceinline ObjectNodeBone(Object *owner, ObjectNodeBlueprint *blueprint)
-      : ObjectNode(owner, blueprint) {}
-  // The out-of-line constructor 0x005B0920 takes `this` on the stack with its
-  // arguments and permits null (an LTCG convention; caller pops 12 bytes):
-  // declared variadic so callers pass it so.
-  ObjectNodeBone(Object *owner, ObjectNodeBoneBlueprint *blueprint,
-                 ...) throw();
-  // ObjectNodeBone.cpp writes the same function as a static, until the
-  // whole-program build.
-  static void *ConstructAt(void *where, void *owner,
-                           void *blueprint); // 0x005B0920
-  Math::Matrix4x4f bindInverse;              // +0x180
-  Math::Matrix4x4f
-      skinMatrix; // +0x1C0 (the model-space matrix times bindInverse)
+class ObjectNodeBone : public ObjectNode
+{
+  public:
+    virtual int GetKind();
+    virtual void UpdateWorldTransform(void *, void *, void *); // 0x005B5D40
+    virtual void UpdateBindPose(void *);                       // 0x005B5DB0
+    virtual void GetMemoryFootprint(int *, int *);             // 0x005B5D00
+    __forceinline ObjectNodeBone(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
+    {
+    }
+    // The out-of-line constructor 0x005B0920 takes `this` on the stack with its
+    // arguments and permits null (an LTCG convention; caller pops 12 bytes):
+    // declared variadic so callers pass it so.
+    ObjectNodeBone(Object *owner, ObjectNodeBoneBlueprint *blueprint, ...) throw();
+    // ObjectNodeBone.cpp writes the same function as a static, until the
+    // whole-program build.
+    static void *ConstructAt(void *where, void *owner,
+                             void *blueprint); // 0x005B0920
+    Math::Matrix4x4f bindInverse;              // +0x180
+    Math::Matrix4x4f skinMatrix;               // +0x1C0 (the model-space matrix times bindInverse)
 };
-typedef char
-    ObjectNodeBone_size_check[sizeof(ObjectNodeBone) == 0x200 ? 1 : -1];
+typedef char ObjectNodeBone_size_check[sizeof(ObjectNodeBone) == 0x200 ? 1 : -1];
 
 // The bone's blueprint: its bone index at +0x130 (Instantiate 0x005B09A0
 // registers the node under it).
-class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint {
-public:
-  virtual ~ObjectNodeBoneBlueprint();              // 0x0058C020
-  virtual void GetMemoryFootprint(int *a, int *b); // 0x005B08E0
-  virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner,
-                                  Object *crustTarget,
-                                  ObjectBlueprint *objectBlueprint,
-                                  int *readerWord); // 0x005B09A0
-  int boneIndex;                                    // +0x130
+class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint
+{
+  public:
+    virtual ~ObjectNodeBoneBlueprint();              // 0x0058C020
+    virtual void GetMemoryFootprint(int *a, int *b); // 0x005B08E0
+    virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
+                                    ObjectBlueprint *objectBlueprint,
+                                    int *readerWord); // 0x005B09A0
+    int boneIndex;                                    // +0x130
 };
 } // namespace GraphicsStructures

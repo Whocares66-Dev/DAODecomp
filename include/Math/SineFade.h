@@ -6,18 +6,21 @@
 // frame step, SetTimeScale 0x005D81C0 starts a fade.
 #include "Math/SineEase.h"
 
-namespace Math {
-struct SineFade {
-  float from, to, duration, current, saved, elapsed, fraction;
-  bool active;
-  SineEase ease;
-  __forceinline SineFade() {
-    fraction = 0.0f;
-    elapsed = 0.0f;
-    duration = 0.0f;
-    saved = 0.0f;
-    active = false;
-  }
-  void Advance(float step);
+namespace Math
+{
+struct SineFade
+{
+    float from, to, duration, current, saved, elapsed, fraction;
+    bool active;
+    SineEase ease;
+    __forceinline SineFade()
+    {
+        fraction = 0.0f;
+        elapsed = 0.0f;
+        duration = 0.0f;
+        saved = 0.0f;
+        active = false;
+    }
+    void Advance(float step);
 };
 } // namespace Math

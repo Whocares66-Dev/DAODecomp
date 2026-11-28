@@ -2,4 +2,7 @@
 #include "gfx/GFxArray.h"
 
 // FUNCTION: 0x009B5D80
-GASRecursionGuard::~GASRecursionGuard() { ThisPtr->CallEpilog(); }
+GASRecursionGuard::~GASRecursionGuard()
+{
+    ThisPtr->CallEpilog();
+}

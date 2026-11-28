@@ -2,13 +2,15 @@
 
 #include <windows.h>
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
-struct NetCrit {
-  DWORD threadId;
-  unsigned int recursion;
-  LONG locked;
-  CRITICAL_SECTION section;
+struct NetCrit
+{
+    DWORD threadId;
+    unsigned int recursion;
+    LONG locked;
+    CRITICAL_SECTION section;
 };
 
 } // namespace DirtySDK

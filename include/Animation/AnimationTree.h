@@ -26,58 +26,60 @@
 #include "Resources.h"
 #include <hash_map>
 
-namespace Animation {
+namespace Animation
+{
 class ModelAnimation;
 
 #pragma vtordisp(off)
-class AnimationTree
-    : public Multithreading::SynchSafePointerList<AnimationTree> {
-public:
-  // One node of the GFF list (0x1C bytes): name and clip-name offsets (-1 =
-  // none), then fields not yet read; the word at +0x14 is the node's play count
-  // (> 0 marks an entry active in CreateInstance).
-  struct Node {
-    int nameOffset;     // +0x00
-    int clipOffset;     // +0x04
-    int eventFlags;     // +0x08 (the flags ModelAnimationTree::Seek 0x00813B00
-                        // passes to Entry::FireEvents)
-    int pad0C[2];       // +0x0C
-    unsigned int count; // +0x14
-    int pad18;          // +0x18
-  };
-  struct NodeIndex {
-    stdext::hash_map<const wchar_t *, unsigned int> map;
-    int unk28;
-    int unk2C;
-    NodeIndex() : unk28(0), unk2C(0) {}
-  };
+class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
+{
+  public:
+    // One node of the GFF list (0x1C bytes): name and clip-name offsets (-1 =
+    // none), then fields not yet read; the word at +0x14 is the node's play count
+    // (> 0 marks an entry active in CreateInstance).
+    struct Node
+    {
+        int nameOffset;     // +0x00
+        int clipOffset;     // +0x04
+        int eventFlags;     // +0x08 (the flags ModelAnimationTree::Seek 0x00813B00
+                            // passes to Entry::FireEvents)
+        int pad0C[2];       // +0x0C
+        unsigned int count; // +0x14
+        int pad18;          // +0x18
+    };
+    struct NodeIndex
+    {
+        stdext::hash_map<const wchar_t *, unsigned int> map;
+        int unk28;
+        int unk2C;
+        NodeIndex() : unk28(0), unk2C(0)
+        {
+        }
+    };
 
-  AnimationTree(void *gff, const Resources &resources); // 0x00813300
-  AnimationTree(void *gff, void *buffer);               // 0x008133E0
-  virtual void *CreateInstance();                       // 0x00813510
-  virtual void GetMemoryFootprint(unsigned int *bytes,
-                                  unsigned int *other);     // 0x00812030
-  virtual ~AnimationTree();                                 // 0x00813030
-  void *GetNodeName(unsigned int index);                    // 0x00811F70
-  void *GetNodeClipName(unsigned int index);                // 0x00811FA0
-  bool GetClipNames(ECBase::ECDynArray<unsigned int> *out); // 0x00812830
-  unsigned char
-  GetNodesWithClips(ECBase::ECDynArray<unsigned int> &out); // 0x00812880
-  bool GetNodeNames(ECBase::ECDynArray<void *> *out);       // 0x008128E0
-  void Load(void *gff);                                     // 0x00813140
+    AnimationTree(void *gff, const Resources &resources); // 0x00813300
+    AnimationTree(void *gff, void *buffer);               // 0x008133E0
+    virtual void *CreateInstance();                       // 0x00813510
+    virtual void GetMemoryFootprint(unsigned int *bytes,
+                                    unsigned int *other);                   // 0x00812030
+    virtual ~AnimationTree();                                               // 0x00813030
+    void *GetNodeName(unsigned int index);                                  // 0x00811F70
+    void *GetNodeClipName(unsigned int index);                              // 0x00811FA0
+    bool GetClipNames(ECBase::ECDynArray<unsigned int> *out);               // 0x00812830
+    unsigned char GetNodesWithClips(ECBase::ECDynArray<unsigned int> &out); // 0x00812880
+    bool GetNodeNames(ECBase::ECDynArray<void *> *out);                     // 0x008128E0
+    void Load(void *gff);                                                   // 0x00813140
 
-  Resources source;  // +0x08
-  void *ownedBuffer; // +0x0C
-  int nameBase;      // +0x10
-  int unk14;
-  Node *nodes;                                             // +0x18
-  unsigned int nodeCount;                                  // +0x1C
-  Multithreading::SynchSafePointer<ModelAnimation> *clips; // +0x20
-  NodeIndex nodeIndex;                                     // +0x24
+    Resources source;  // +0x08
+    void *ownedBuffer; // +0x0C
+    int nameBase;      // +0x10
+    int unk14;
+    Node *nodes;                                             // +0x18
+    unsigned int nodeCount;                                  // +0x1C
+    Multithreading::SynchSafePointer<ModelAnimation> *clips; // +0x20
+    NodeIndex nodeIndex;                                     // +0x24
 };
 } // namespace Animation
 
 // sizeof from GetMemoryFootprint 0x00812030 (`*bytes + 0x8c`).
-typedef char AnimationTree_size_is_0x8C[sizeof(Animation::AnimationTree) == 0x8C
-                                            ? 1
-                                            : -1];
+typedef char AnimationTree_size_is_0x8C[sizeof(Animation::AnimationTree) == 0x8C ? 1 : -1];

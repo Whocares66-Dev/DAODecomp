@@ -3,15 +3,23 @@
 #undef Yield
 
 // From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
-namespace Multithreading {
+namespace Multithreading
+{
 int GetCurrentThreadId();
 }
 // FUNCTION: 0x004BBD40
-int Multithreading::GetCurrentThreadId() { return ::GetCurrentThreadId(); }
+int Multithreading::GetCurrentThreadId()
+{
+    return ::GetCurrentThreadId();
+}
 
-namespace Multithreading {
+namespace Multithreading
+{
 // FUNCTION: 0x004E6160
-int Yield() { return ::SwitchToThread(); }
+int Yield()
+{
+    return ::SwitchToThread();
+}
 } // namespace Multithreading
 
 // From src/Core/0x004E6170_Multithreading_Sleep.cpp
@@ -24,9 +32,13 @@ int Yield() { return ::SwitchToThread(); }
 // 0x00ADA200 'kernel32.dll!Sleep' cannot be declared as a C++ name; the
 // checker's name rule may need to accept the Win32 name Sleep for imports.
 
-namespace Multithreading {
+namespace Multithreading
+{
 void Sleep(unsigned int ms);
 }
 
 // FUNCTION: 0x004E6170
-void Multithreading::Sleep(unsigned int ms) { ::Sleep(ms); }
+void Multithreading::Sleep(unsigned int ms)
+{
+    ::Sleep(ms);
+}

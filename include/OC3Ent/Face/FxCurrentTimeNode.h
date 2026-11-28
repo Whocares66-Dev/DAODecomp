@@ -11,19 +11,26 @@
 // member of its own.
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxCurrentTimeNode : public FxFaceGraphNode {
-public:
-  static FxObject *Create();                          // 0x00A18570
-  virtual void vfunction6(FxFaceGraphNode *dst);      // 0x00A15420
-  virtual bool vf18(const FxFaceGraphNodeLink &link); // 0x0091FC50
-  virtual FxFaceGraphNode *Clone();                   // 0x00A184D0
-  FxCurrentTimeNode() {}
-  virtual void Serialize(FxArchive &arc); // 0x00A18550
-  virtual FxClass *vf00();                // 0x00A18690
-  virtual void vf04();                    // 0x00A186B0
-  virtual ~FxCurrentTimeNode() {}         // deleting 0x00A18660
+namespace OC3Ent
+{
+namespace Face
+{
+class FxCurrentTimeNode : public FxFaceGraphNode
+{
+  public:
+    static FxObject *Create();                          // 0x00A18570
+    virtual void vfunction6(FxFaceGraphNode *dst);      // 0x00A15420
+    virtual bool vf18(const FxFaceGraphNodeLink &link); // 0x0091FC50
+    virtual FxFaceGraphNode *Clone();                   // 0x00A184D0
+    FxCurrentTimeNode()
+    {
+    }
+    virtual void Serialize(FxArchive &arc); // 0x00A18550
+    virtual FxClass *vf00();                // 0x00A18690
+    virtual void vf04();                    // 0x00A186B0
+    virtual ~FxCurrentTimeNode()
+    {
+    } // deleting 0x00A18660
 };
 } // namespace Face
 } // namespace OC3Ent

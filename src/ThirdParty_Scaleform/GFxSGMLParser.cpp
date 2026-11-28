@@ -18,8 +18,7 @@ template bool GFxSGMLParser<char>::ParseFloat(Float *, const char *, size_t);
 template bool GFxSGMLParser<wchar_t>::ParseInt(int *, const wchar_t *, size_t);
 
 // FUNCTION: 0x00985520 GFxSGMLParser<wchar_t>::ParseFloat
-template bool GFxSGMLParser<wchar_t>::ParseFloat(Float *, const wchar_t *,
-                                                 size_t);
+template bool GFxSGMLParser<wchar_t>::ParseFloat(Float *, const wchar_t *, size_t);
 
 // FUNCTION: 0x009856A0 GFxSGMLParser<char>::AppendToBuf
 template void GFxSGMLParser<char>::AppendToBuf(const char *, size_t);
@@ -28,8 +27,7 @@ template void GFxSGMLParser<char>::AppendToBuf(const char *, size_t);
 template void GFxSGMLParser<char>::AppendCharToBuf(UInt32);
 
 // FUNCTION: 0x00985740 GFxSGMLCharIter<char>::StrCompare
-template int GFxSGMLCharIter<char>::StrCompare(const char *, const char *,
-                                               size_t);
+template int GFxSGMLCharIter<char>::StrCompare(const char *, const char *, size_t);
 
 // FUNCTION: 0x009857F0 GFxSGMLParser<wchar_t>::AppendToBuf
 template void GFxSGMLParser<wchar_t>::AppendToBuf(const wchar_t *, size_t);
@@ -38,8 +36,7 @@ template void GFxSGMLParser<wchar_t>::AppendToBuf(const wchar_t *, size_t);
 template void GFxSGMLParser<wchar_t>::AppendCharToBuf(UInt32);
 
 // FUNCTION: 0x00985880 GFxSGMLCharIter<wchar_t>::StrCompare
-template int GFxSGMLCharIter<wchar_t>::StrCompare(const wchar_t *, const char *,
-                                                  size_t);
+template int GFxSGMLCharIter<wchar_t>::StrCompare(const wchar_t *, const char *, size_t);
 
 // FUNCTION: 0x00986280 GFxSGMLParser<char>::ParseHexInt
 template bool GFxSGMLParser<char>::ParseHexInt(UInt32 *, const char *, size_t);
@@ -48,16 +45,13 @@ template bool GFxSGMLParser<char>::ParseHexInt(UInt32 *, const char *, size_t);
 template UInt32 GFxSGMLCharIter<char>::DecodeEscapedChar();
 
 // FUNCTION: 0x00986580 GFxSGMLCharIter<char>::StrCompare
-template int GFxSGMLCharIter<char>::StrCompare(const char *, size_t,
-                                               const char *, size_t);
+template int GFxSGMLCharIter<char>::StrCompare(const char *, size_t, const char *, size_t);
 
 // FUNCTION: 0x00986610 GFxSGMLParser<wchar_t>::ParseHexInt
-template bool GFxSGMLParser<wchar_t>::ParseHexInt(UInt32 *, const wchar_t *,
-                                                  size_t);
+template bool GFxSGMLParser<wchar_t>::ParseHexInt(UInt32 *, const wchar_t *, size_t);
 
 // FUNCTION: 0x00986910 GFxSGMLCharIter<wchar_t>::StrCompare
-template int GFxSGMLCharIter<wchar_t>::StrCompare(const wchar_t *, size_t,
-                                                  const wchar_t *, size_t);
+template int GFxSGMLCharIter<wchar_t>::StrCompare(const wchar_t *, size_t, const wchar_t *, size_t);
 
 // FUNCTION: 0x00986CD0 GFxSGMLCharIter<wchar_t>::operator++
 template void GFxSGMLCharIter<wchar_t>::operator++();
@@ -102,8 +96,7 @@ template int GFxSGMLParser<char>::GetNext();
 template bool GFxSGMLParser<char>::GetNextAttribute(const char **, size_t *);
 
 // FUNCTION: 0x00988AB0 GFxSGMLParser<char>::GetNextAttributeValue
-template bool GFxSGMLParser<char>::GetNextAttributeValue(const char **,
-                                                         size_t *);
+template bool GFxSGMLParser<char>::GetNextAttributeValue(const char **, size_t *);
 
 // FUNCTION: 0x00988C80 GFxSGMLParser<char>::ParseStartElement
 template bool GFxSGMLParser<char>::ParseStartElement(const char **, size_t *);
@@ -118,20 +111,16 @@ template bool GFxSGMLParser<char>::ParseContent(const char **, size_t *);
 template int GFxSGMLParser<wchar_t>::GetNext();
 
 // FUNCTION: 0x009891C0 GFxSGMLParser<wchar_t>::GetNextAttribute
-template bool GFxSGMLParser<wchar_t>::GetNextAttribute(const wchar_t **,
-                                                       size_t *);
+template bool GFxSGMLParser<wchar_t>::GetNextAttribute(const wchar_t **, size_t *);
 
 // FUNCTION: 0x00989290 GFxSGMLParser<wchar_t>::GetNextAttributeValue
-template bool GFxSGMLParser<wchar_t>::GetNextAttributeValue(const wchar_t **,
-                                                            size_t *);
+template bool GFxSGMLParser<wchar_t>::GetNextAttributeValue(const wchar_t **, size_t *);
 
 // FUNCTION: 0x00989470 GFxSGMLParser<wchar_t>::ParseStartElement
-template bool GFxSGMLParser<wchar_t>::ParseStartElement(const wchar_t **,
-                                                        size_t *);
+template bool GFxSGMLParser<wchar_t>::ParseStartElement(const wchar_t **, size_t *);
 
 // FUNCTION: 0x00989500 GFxSGMLParser<wchar_t>::ParseEndElement
-template bool GFxSGMLParser<wchar_t>::ParseEndElement(const wchar_t **,
-                                                      size_t *);
+template bool GFxSGMLParser<wchar_t>::ParseEndElement(const wchar_t **, size_t *);
 
 // FUNCTION: 0x00989570 GFxSGMLParser<wchar_t>::ParseContent
 template bool GFxSGMLParser<wchar_t>::ParseContent(const wchar_t **, size_t *);

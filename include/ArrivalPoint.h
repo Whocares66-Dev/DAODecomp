@@ -15,19 +15,19 @@ typedef ResRef AreaListResRef;
 #include "ECBase/ECString.h"
 // Loading records embed the 0xa0-byte arrival point at +0x30.
 #pragma pack(push, 4)
-class ArrivalPoint {
-public:
-  ResRef areaResRef;
-  ECBase::ECString areaTag; // assigned through ECString::operator= 0x004C2AB0
-  ECBase::ECString waypointTag;
-  int flags7C;
-  Pathfinding::Vector4f
-      position; // assigned with a bare movaps (operator= 0x006C52B0)
-  Pathfinding::Vector4f facing;
-  ~ArrivalPoint();
-  ArrivalPoint();
-  void *operator=(void *src);
-  ArrivalPoint(const ArrivalPoint &src);
+class ArrivalPoint
+{
+  public:
+    ResRef areaResRef;
+    ECBase::ECString areaTag; // assigned through ECString::operator= 0x004C2AB0
+    ECBase::ECString waypointTag;
+    int flags7C;
+    Pathfinding::Vector4f position; // assigned with a bare movaps (operator= 0x006C52B0)
+    Pathfinding::Vector4f facing;
+    ~ArrivalPoint();
+    ArrivalPoint();
+    void *operator=(void *src);
+    ArrivalPoint(const ArrivalPoint &src);
 };
 #pragma pack(pop)
 #pragma pop_macro("ResRef")

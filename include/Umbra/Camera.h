@@ -22,21 +22,23 @@
 // declared.
 #include "Umbra/Frustum.h" // the import name says `struct Frustum`; that header declares it as a class (same layout)
 
-namespace Umbra {
+namespace Umbra
+{
 class Cell;
 class Commander;
 class Matrix4x4;
 
-class Camera {
-public:
-  void setParameters(int width, int height, unsigned int flags, float nearPlane,
-                     float farPlane); // 0x00A1C66C (imported)
-  void setCell(Cell *cell);           // 0x00A1C672 (imported)
-  void resolveVisibility(Commander *commander, int flags,
-                         float time) const;            // 0x00A1C684 (imported)
-  void setFrustum(const Frustum &frustum);             // 0x00A1C68A (imported)
-  void setCameraToCellMatrix(const Matrix4x4 &matrix); // 0x00A1C696 (imported)
-  void setBitMask(unsigned int mask);                  // 0x00A1C6A2 (imported)
-  static Camera *create();                             // 0x00A1C6A8 (imported)
+class Camera
+{
+  public:
+    void setParameters(int width, int height, unsigned int flags, float nearPlane,
+                       float farPlane); // 0x00A1C66C (imported)
+    void setCell(Cell *cell);           // 0x00A1C672 (imported)
+    void resolveVisibility(Commander *commander, int flags,
+                           float time) const;            // 0x00A1C684 (imported)
+    void setFrustum(const Frustum &frustum);             // 0x00A1C68A (imported)
+    void setCameraToCellMatrix(const Matrix4x4 &matrix); // 0x00A1C696 (imported)
+    void setBitMask(unsigned int mask);                  // 0x00A1C6A2 (imported)
+    static Camera *create();                             // 0x00A1C6A8 (imported)
 };
 } // namespace Umbra

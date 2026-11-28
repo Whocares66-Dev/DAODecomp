@@ -7,10 +7,12 @@
 // Accept = Stub::ReturnTrue_4 0x00722AE0 (its own: it accepts everything).
 #include "ItemFilter.h"
 
-class ItemFilterAll : public ItemFilter {
-public:
-  virtual bool Accept(void *item) {
-    return true;
-  } // slot 1, 0x00722AE0 (folded with every other ReturnTrue_4)
+class ItemFilterAll : public ItemFilter
+{
+  public:
+    virtual bool Accept(void *item)
+    {
+        return true;
+    } // slot 1, 0x00722AE0 (folded with every other ReturnTrue_4)
 };
 typedef char ItemFilterAll_size[sizeof(ItemFilterAll) == 4 ? 1 : -1];

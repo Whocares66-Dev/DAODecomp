@@ -5,7 +5,8 @@
 // values in registers (LTCG register conventions) cannot be declared in C++;
 // they are listed at the end.
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 struct ProtoHttpRef;
 
@@ -13,13 +14,11 @@ void __cdecl ProtoHttpDestroy(ProtoHttpRef *ref); // 0x00447330
 int __cdecl ProtoHttpGet(ProtoHttpRef *ref, const char *url,
                          int head); // 0x00447380; a GET, or HEAD when head is
                                     // non-zero; through ProtoHttpRequest
-int __cdecl ProtoHttpPost(ProtoHttpRef *ref, const char *url, const char *data,
-                          int size, int flag); // 0x004473A0
+int __cdecl ProtoHttpPost(ProtoHttpRef *ref, const char *url, const char *data, int size, int flag); // 0x004473A0
 int __cdecl ProtoHttpSend(ProtoHttpRef *ref, const char *data,
-                          int size);            // 0x004473F0
-void __cdecl ProtoHttpAbort(ProtoHttpRef *ref); // 0x00447470
-int __cdecl ProtoHttpControl(ProtoHttpRef *ref, int select, int value,
-                             int value2, const char *ptr); // 0x004474B0
+                          int size);                                                                 // 0x004473F0
+void __cdecl ProtoHttpAbort(ProtoHttpRef *ref);                                                      // 0x00447470
+int __cdecl ProtoHttpControl(ProtoHttpRef *ref, int select, int value, int value2, const char *ptr); // 0x004474B0
 int __cdecl ProtoHttpStatus(ProtoHttpRef *ref, int select, char *buffer,
                             int length); // 0x00447590
 int __cdecl ProtoHttpUrlEncodeIntParm(char *dest, int size, const char *name,

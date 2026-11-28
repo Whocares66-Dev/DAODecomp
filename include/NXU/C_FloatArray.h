@@ -8,16 +8,18 @@
 #include "NXU/C_Base.h"
 #include <stddef.h>
 
-namespace NXU {
-class C_FloatArray : public C_Base {
-public:
-  virtual ~C_FloatArray();
-  virtual int GetKind();          // slot 1
-  virtual void setText(int, int); // slot 2
-  virtual int vf0C();             // slot 3
-  const char *m18;                // +0x18 ctor 0x8CC650
-  const char *m1C;                // +0x1C ctor 0x8CC650
-  unsigned m20;                   // +0x20 ctor 0x8CC650
+namespace NXU
+{
+class C_FloatArray : public C_Base
+{
+  public:
+    virtual ~C_FloatArray();
+    virtual int GetKind();          // slot 1
+    virtual void setText(int, int); // slot 2
+    virtual int vf0C();             // slot 3
+    const char *m18;                // +0x18 ctor 0x8CC650
+    const char *m1C;                // +0x1C ctor 0x8CC650
+    unsigned m20;                   // +0x20 ctor 0x8CC650
 };
 typedef char C_FloatArray_size[sizeof(C_FloatArray) == 0x24 ? 1 : -1];
 } // namespace NXU

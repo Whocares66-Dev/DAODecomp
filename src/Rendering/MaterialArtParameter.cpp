@@ -18,205 +18,241 @@
 // 0x004C09D0 (the library's String::WideToFloat): the text's float value.
 
 // FUNCTION: 0x0050F070
-void Graphics::MaterialArtParameter::SetName(void *name) {
-  Graphics::MaterialParameterNames *names =
-      Graphics::MaterialParameterNames::Get();
-  this->nameId = names->GetOrAddId(name);
+void Graphics::MaterialArtParameter::SetName(void *name)
+{
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    this->nameId = names->GetOrAddId(name);
 }
 
 // FUNCTION: 0x0050F090
-void *Graphics::MaterialArtParameter::GetName() {
-  Graphics::MaterialParameterNames *names =
-      Graphics::MaterialParameterNames::Get();
-  return names->GetName(this->nameId);
+void *Graphics::MaterialArtParameter::GetName()
+{
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    return names->GetName(this->nameId);
 }
 
 // FUNCTION: 0x0050F0B0
-int Graphics::MaterialArtVector4f::GetType() { return (1 < count) + 2; }
+int Graphics::MaterialArtVector4f::GetType()
+{
+    return (1 < count) + 2;
+}
 
 // FUNCTION: 0x0050F0C0
-void Graphics::MaterialArtTexture::SetStage(unsigned short stage) {
-  this->stage = stage;
+void Graphics::MaterialArtTexture::SetStage(unsigned short stage)
+{
+    this->stage = stage;
 }
 
 // FUNCTION: 0x0050F0D0
-void Graphics::MaterialArtTexture::SetDefault(void *textureName) {
-  if (this->defaultId == Graphics::MaterialArtTexture::s_invalidId) {
-    Graphics::MaterialParameterNames *names =
-        Graphics::MaterialParameterNames::Get();
-    this->defaultId = names->GetOrAddId(textureName);
-    this->flag4 = true;
-  }
+void Graphics::MaterialArtTexture::SetDefault(void *textureName)
+{
+    if (this->defaultId == Graphics::MaterialArtTexture::s_invalidId)
+    {
+        Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+        this->defaultId = names->GetOrAddId(textureName);
+        this->flag4 = true;
+    }
 }
 
 // FUNCTION: 0x0050F100
-void *Graphics::MaterialArtTexture::GetDefaultName() {
-  Graphics::MaterialParameterNames *names =
-      Graphics::MaterialParameterNames::Get();
-  return names->GetName(this->defaultId);
+void *Graphics::MaterialArtTexture::GetDefaultName()
+{
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    return names->GetName(this->defaultId);
 }
 
 // FUNCTION: 0x0050F120
-unsigned short Graphics::MaterialArtTexture::GetStage() { return stage; }
+unsigned short Graphics::MaterialArtTexture::GetStage()
+{
+    return stage;
+}
 
 // FUNCTION: 0x0050F130
-int Graphics::MaterialArtTexture::HasSameStage(void *other) {
-  if (this->stage != 0xffff &&
-      this->stage == ((Graphics::MaterialArtTexture *)other)->stage) {
-    return 1;
-  }
-  return 0;
+int Graphics::MaterialArtTexture::HasSameStage(void *other)
+{
+    if (this->stage != 0xffff && this->stage == ((Graphics::MaterialArtTexture *)other)->stage)
+    {
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0050F160
-void Graphics::MaterialArtTexture::GetMemoryFootprint(int *own, int *children) {
-  *own = 0;
-  *children = 0;
-  *own += 0x34;
+void Graphics::MaterialArtTexture::GetMemoryFootprint(int *own, int *children)
+{
+    *own = 0;
+    *children = 0;
+    *own += 0x34;
 }
 
 // FUNCTION: 0x0050F180
-void Graphics::MaterialArtFloat::SetDefault(void *text) {
-  value = ((ECBase::ECString *)text)->WideToFloat();
-  flag4 = true;
+void Graphics::MaterialArtFloat::SetDefault(void *text)
+{
+    value = ((ECBase::ECString *)text)->WideToFloat();
+    flag4 = true;
 }
 
 // FUNCTION: 0x0050F1A0
-void Graphics::MaterialArtFloat::SetMin(void *text) {
-  min = ((ECBase::ECString *)text)->WideToFloat();
+void Graphics::MaterialArtFloat::SetMin(void *text)
+{
+    min = ((ECBase::ECString *)text)->WideToFloat();
 }
 
 // FUNCTION: 0x0050F1C0
-void Graphics::MaterialArtFloat::SetMax(void *text) {
-  max = ((ECBase::ECString *)text)->WideToFloat();
+void Graphics::MaterialArtFloat::SetMax(void *text)
+{
+    max = ((ECBase::ECString *)text)->WideToFloat();
 }
 
 // FUNCTION: 0x0050F1E0
-float Graphics::MaterialArtFloat::GetMax() { return max; }
+float Graphics::MaterialArtFloat::GetMax()
+{
+    return max;
+}
 
 // FUNCTION: 0x0050F1F0
-void Graphics::MaterialArtFloat::GetMemoryFootprint(int *own, int *children) {
-  *own = 0;
-  *children = 0;
-  *own = *own + 0x1c;
+void Graphics::MaterialArtFloat::GetMemoryFootprint(int *own, int *children)
+{
+    *own = 0;
+    *children = 0;
+    *own = *own + 0x1c;
 }
 
 // FUNCTION: 0x0050F210
-void Graphics::MaterialArtVector4f::GetMemoryFootprint(int *own,
-                                                       int *children) {
-  *own = 0;
-  *children = 0;
-  *own = *own + 0x28;
+void Graphics::MaterialArtVector4f::GetMemoryFootprint(int *own, int *children)
+{
+    *own = 0;
+    *children = 0;
+    *own = *own + 0x28;
 }
 
 // FUNCTION: 0x0050F230
-void Graphics::MaterialArtMatrix4x4f::GetMemoryFootprint(int *own,
-                                                         int *children) {
-  *own = 0;
-  *children = 0;
-  *own += 0x60;
+void Graphics::MaterialArtMatrix4x4f::GetMemoryFootprint(int *own, int *children)
+{
+    *own = 0;
+    *children = 0;
+    *own += 0x60;
 }
 
 // FUNCTION: 0x0050F250
-Graphics::MaterialArtParameter::MaterialArtParameter()
-    : flag4(false), nameId(0), valid(true) {}
+Graphics::MaterialArtParameter::MaterialArtParameter() : flag4(false), nameId(0), valid(true)
+{
+}
 
 // FUNCTION: 0x0050F270
-Graphics::MaterialArtFloat::MaterialArtFloat() {
-  value = 1.0f;
-  min = 0.0f;
-  max = 1.0f;
+Graphics::MaterialArtFloat::MaterialArtFloat()
+{
+    value = 1.0f;
+    min = 0.0f;
+    max = 1.0f;
 }
 
 // FUNCTION: 0x0050F290
-Graphics::MaterialArtMatrix4x4f::MaterialArtMatrix4x4f()
-    : Graphics::MaterialArtParameter() {}
+Graphics::MaterialArtMatrix4x4f::MaterialArtMatrix4x4f() : Graphics::MaterialArtParameter()
+{
+}
 
 // FUNCTION: 0x0050F2A0
-bool Graphics::MaterialArtParameter::Validate() {
-  Graphics::MaterialParameterNames *names =
-      Graphics::MaterialParameterNames::Get();
-  if (static_cast<ECBase::ECString *>(names->GetName(this->nameId))->empty()) {
-    this->valid = false;
-  }
-  return this->valid;
+bool Graphics::MaterialArtParameter::Validate()
+{
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    if (static_cast<ECBase::ECString *>(names->GetName(this->nameId))->empty())
+    {
+        this->valid = false;
+    }
+    return this->valid;
 }
 
 // FUNCTION: 0x0050F2D0
-bool Graphics::MaterialArtMatrix4x4f::Validate() {
-  bool result = MaterialArtParameter::Validate();
-  valid = result;
-  return result;
+bool Graphics::MaterialArtMatrix4x4f::Validate()
+{
+    bool result = MaterialArtParameter::Validate();
+    valid = result;
+    return result;
 }
 
 // FUNCTION: 0x0050F2E0
-bool Graphics::MaterialArtFloat::Validate() {
-  valid = MaterialArtParameter::Validate();
-  if (!(min <= value) || !(value <= max)) {
-    valid = false;
-  }
-  return valid;
+bool Graphics::MaterialArtFloat::Validate()
+{
+    valid = MaterialArtParameter::Validate();
+    if (!(min <= value) || !(value <= max))
+    {
+        valid = false;
+    }
+    return valid;
 }
 
 // FUNCTION: 0x0050F320
-Graphics::MaterialArtTexture::MaterialArtTexture()
-    : stage(0xffff), defaultId(s_invalidId) {}
+Graphics::MaterialArtTexture::MaterialArtTexture() : stage(0xffff), defaultId(s_invalidId)
+{
+}
 
 // FUNCTION: 0x0050F350
-Graphics::MaterialArtTexture::~MaterialArtTexture() {}
+Graphics::MaterialArtTexture::~MaterialArtTexture()
+{
+}
 
 // FUNCTION: 0x0050F3B0
-void Graphics::MaterialArtTexture::SetSamplerName(void *name) {
-  samplerName = static_cast<ECBase::ECString *>(name)->ToNarrow();
+void Graphics::MaterialArtTexture::SetSamplerName(void *name)
+{
+    samplerName = static_cast<ECBase::ECString *>(name)->ToNarrow();
 }
 
 // FUNCTION: 0x0050F420
-Graphics::MaterialArtVector4f::~MaterialArtVector4f() {}
+Graphics::MaterialArtVector4f::~MaterialArtVector4f()
+{
+}
 
 // FUNCTION: 0x0050F4E0
-Graphics::MaterialArtVector4f::MaterialArtVector4f() : values(0) {
-  flag24 = false;
+Graphics::MaterialArtVector4f::MaterialArtVector4f() : values(0)
+{
+    flag24 = false;
 }
 
 // FUNCTION: 0x0050F540
-void Graphics::MaterialArtVector4f::SetDefault(void *text) {
-  this->flag4 = true;
-  WideStringStream ss;
-  this->values.Clear(false);
-  if (!static_cast<ECBase::ECString *>(text)->empty()) {
-    ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
-    while (ss.AtEnd() != true) {
-      Math::Float4 v(0.0f, 0.0f, 0.0f, 0.0f);
-      ss.stream >> v.x;
-      ss.stream >> v.y;
-      ss.stream >> v.z;
-      ss.stream >> v.w;
-      this->values.push_back(v);
+void Graphics::MaterialArtVector4f::SetDefault(void *text)
+{
+    this->flag4 = true;
+    WideStringStream ss;
+    this->values.Clear(false);
+    if (!static_cast<ECBase::ECString *>(text)->empty())
+    {
+        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
+        while (ss.AtEnd() != true)
+        {
+            Math::Float4 v(0.0f, 0.0f, 0.0f, 0.0f);
+            ss.stream >> v.x;
+            ss.stream >> v.y;
+            ss.stream >> v.z;
+            ss.stream >> v.w;
+            this->values.push_back(v);
+        }
     }
-  }
 }
 
 // FUNCTION: 0x0050F670
-void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text) {
-  WideStringStream ss;
-  if (!static_cast<ECBase::ECString *>(text)->empty()) {
-    ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
-    ss.stream >> matrix[0];
-    ss.stream >> matrix[1];
-    ss.stream >> matrix[2];
-    ss.stream >> matrix[3];
-    ss.stream >> matrix[4];
-    ss.stream >> matrix[5];
-    ss.stream >> matrix[6];
-    ss.stream >> matrix[7];
-    ss.stream >> matrix[8];
-    ss.stream >> matrix[9];
-    ss.stream >> matrix[10];
-    ss.stream >> matrix[11];
-    ss.stream >> matrix[12];
-    ss.stream >> matrix[13];
-    ss.stream >> matrix[14];
-    ss.stream >> matrix[15];
-    this->flag4 = true;
-  }
+void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
+{
+    WideStringStream ss;
+    if (!static_cast<ECBase::ECString *>(text)->empty())
+    {
+        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
+        ss.stream >> matrix[0];
+        ss.stream >> matrix[1];
+        ss.stream >> matrix[2];
+        ss.stream >> matrix[3];
+        ss.stream >> matrix[4];
+        ss.stream >> matrix[5];
+        ss.stream >> matrix[6];
+        ss.stream >> matrix[7];
+        ss.stream >> matrix[8];
+        ss.stream >> matrix[9];
+        ss.stream >> matrix[10];
+        ss.stream >> matrix[11];
+        ss.stream >> matrix[12];
+        ss.stream >> matrix[13];
+        ss.stream >> matrix[14];
+        ss.stream >> matrix[15];
+        this->flag4 = true;
+    }
 }

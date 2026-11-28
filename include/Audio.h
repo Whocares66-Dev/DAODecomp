@@ -3,6 +3,7 @@
 // a creature's movement makes a sound; signature from the matched definition
 // (src/*/0x007C4A80; the argument is a cutscene/AI creature object, the library
 // does not say which class).
-namespace Audio {
+namespace Audio
+{
 unsigned char ShouldPlayMovementSound(void *creature); // 0x007C4A80
 }

@@ -4,8 +4,9 @@
 extern EngineServices *g_services;
 
 // FUNCTION: 0x004BFFF0
-unsigned __int64 Clock::Microseconds() {
-  if (g_services != 0)
-    return g_services->GetMicroseconds();
-  return 0;
+unsigned __int64 Clock::Microseconds()
+{
+    if (g_services != 0)
+        return g_services->GetMicroseconds();
+    return 0;
 }

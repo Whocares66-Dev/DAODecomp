@@ -5,17 +5,18 @@
 // through ClearAndDeleteValues (0x005B7BC0, by its thunk 0x005B8330).
 #include "WStringMap.h"
 
-namespace EclipsePrivate {
+namespace EclipsePrivate
+{
 class CContentBank;
 }
 
-class SoundProjectMap {
-public:
-  SoundProjectMap();
-  ~SoundProjectMap();
-  unsigned char LoadProject(
-      void *name,
-      unsigned char precache); // 0x005B9620: an ECString (size read at +0x14)
-  unsigned char UnloadProject(void *name, unsigned char force); // 0x005B82A0
-  WStringMap<EclipsePrivate::CContentBank *> map;
+class SoundProjectMap
+{
+  public:
+    SoundProjectMap();
+    ~SoundProjectMap();
+    unsigned char LoadProject(void *name,
+                              unsigned char precache);            // 0x005B9620: an ECString (size read at +0x14)
+    unsigned char UnloadProject(void *name, unsigned char force); // 0x005B82A0
+    WStringMap<EclipsePrivate::CContentBank *> map;
 };

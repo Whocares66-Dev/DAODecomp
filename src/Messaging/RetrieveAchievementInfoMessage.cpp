@@ -3,39 +3,46 @@
 
 // From src/Messaging/0x00620A30_RetrieveAchievementInfoMessage_Create.cpp
 // FUNCTION: 0x00620A30
-void *RetrieveAchievementInfoMessage::Create() {
-  return new RetrieveAchievementInfoMessage();
+void *RetrieveAchievementInfoMessage::Create()
+{
+    return new RetrieveAchievementInfoMessage();
 }
 
 // From src/Messaging/0x00621060_RetrieveAchievementInfoMessage_GetType.cpp
 // FUNCTION: 0x00621060
-void *RetrieveAchievementInfoMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
-  return &s_classInfo;
+void *RetrieveAchievementInfoMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x00621090_RetrieveAchievementInfoMessage_Clone.cpp
 // FUNCTION: 0x00621090
-void *RetrieveAchievementInfoMessage::Clone() {
-  return new RetrieveAchievementInfoMessage(*this);
+void *RetrieveAchievementInfoMessage::Clone()
+{
+    return new RetrieveAchievementInfoMessage(*this);
 }
 
 // From src/Messaging/0x00621100_RetrieveAchievementInfoMessage_InitType.cpp
 // FUNCTION: 0x00621100
-void RetrieveAchievementInfoMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+void RetrieveAchievementInfoMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // From src/Messaging/0x00621120_RetrieveAchievementInfoMessage_GetName.cpp
 // FUNCTION: 0x00621120
-void *RetrieveAchievementInfoMessage::GetName() {
-  static ECBase::ECString s_name(L"RetrieveAchievementInfoMessage");
-  return &s_name;
+void *RetrieveAchievementInfoMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RetrieveAchievementInfoMessage");
+    return &s_name;
 }

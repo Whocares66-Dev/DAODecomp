@@ -14,45 +14,64 @@
 
 class GFxResourceBinding;
 
-class GFxFontResource : public GFxResource {
-public:
-  GFxFontResource(GFxFont *pfont, GFxResourceBinding *pbinding);
-
-  GFxFontResource(GFxFont *pfont, const GFxResourceKey &key);
-  ~GFxFontResource();
-
-  GFxFont *GetFont() const { return pFont; }
-  GFxResourceBinding *GetBinding() const { return pBinding; }
-
-  class DisposeHandler {
+class GFxFontResource : public GFxResource
+{
   public:
-    virtual ~DisposeHandler() {}
-    virtual void OnDispose(GFxFontResource *) = 0;
-  };
+    GFxFontResource(GFxFont *pfont, GFxResourceBinding *pbinding);
 
-  void AddDisposeHandler(DisposeHandler *h);
-  void RemoveDisposeHandler(DisposeHandler *h);
+    GFxFontResource(GFxFont *pfont, const GFxResourceKey &key);
+    ~GFxFontResource();
 
-  GFxTextureGlyphData *GetTextureGlyphData() const { return pTGData.GetPtr(); }
+    GFxFont *GetFont() const
+    {
+        return pFont;
+    }
+    GFxResourceBinding *GetBinding() const
+    {
+        return pBinding;
+    }
 
-  virtual UInt GetResourceTypeCode() const { return MakeTypeCode(RT_Font); }
-  virtual GFxResourceKey GetKey() { return FontKey; }
+    class DisposeHandler
+    {
+      public:
+        virtual ~DisposeHandler()
+        {
+        }
+        virtual void OnDispose(GFxFontResource *) = 0;
+    };
 
-private:
-  GPtr<GFxFont> pFont;
+    void AddDisposeHandler(DisposeHandler *h);
+    void RemoveDisposeHandler(DisposeHandler *h);
 
-  GPtr<GFxTextureGlyphData> pTGData;
+    GFxTextureGlyphData *GetTextureGlyphData() const
+    {
+        return pTGData.GetPtr();
+    }
 
-  GFxResourceBinding *pBinding;
+    virtual UInt GetResourceTypeCode() const
+    {
+        return MakeTypeCode(RT_Font);
+    }
+    virtual GFxResourceKey GetKey()
+    {
+        return FontKey;
+    }
 
-  GFxResourceKey FontKey;
+  private:
+    GPtr<GFxFont> pFont;
 
-  bool HandlerArrayFlag;
-  union {
-    DisposeHandler *pHandler;
-    GTL::garray<DisposeHandler *> *pHandlerArray;
-  };
+    GPtr<GFxTextureGlyphData> pTGData;
 
-  SInt16 LowerCaseTop;
-  SInt16 UpperCaseTop;
+    GFxResourceBinding *pBinding;
+
+    GFxResourceKey FontKey;
+
+    bool HandlerArrayFlag;
+    union {
+        DisposeHandler *pHandler;
+        GTL::garray<DisposeHandler *> *pHandlerArray;
+    };
+
+    SInt16 LowerCaseTop;
+    SInt16 UpperCaseTop;
 };

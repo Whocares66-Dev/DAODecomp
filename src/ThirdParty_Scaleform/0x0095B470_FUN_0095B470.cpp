@@ -4,53 +4,60 @@
 #include "gfx/GFxIMEManager.h"
 #include "GFxFontManagerStates.h"
 
-struct GFxMovieRootUnk9EC : public GNewOverrideBase {
-  void FUN_00955BD0();
-  ~GFxMovieRootUnk9EC() { FUN_00955BD0(); }
+struct GFxMovieRootUnk9EC : public GNewOverrideBase
+{
+    void FUN_00955BD0();
+    ~GFxMovieRootUnk9EC()
+    {
+        FUN_00955BD0();
+    }
 };
 
 // FUNCTION: 0x0095B470
-GFxMovieRoot::~GFxMovieRoot() {
-  GPtr<GFxIMEManager> pimeManager = GetIMEManager();
-  if (pimeManager && pimeManager->IsMovieActive(this))
-    pimeManager->ClearActiveMovie();
+GFxMovieRoot::~GFxMovieRoot()
+{
+    GPtr<GFxIMEManager> pimeManager = GetIMEManager();
+    if (pimeManager && pimeManager->IsMovieActive(this))
+        pimeManager->ClearActiveMovie();
 
-  delete pIMECandidateListStyle;
+    delete pIMECandidateListStyle;
 
-  pFontManagerStates = 0;
+    pFontManagerStates = 0;
 
-  if (pLevel0Movie) {
-    pGlobalContext->GetStringManager()->SetLeakReportLog(
-        pLevel0Movie->GetLog(), pLevel0Def->GetFileURL());
-  }
+    if (pLevel0Movie)
+    {
+        pGlobalContext->GetStringManager()->SetLeakReportLog(pLevel0Movie->GetLog(), pLevel0Def->GetFileURL());
+    }
 
-  ShutdownTimers();
+    ShutdownTimers();
 
-  for (UPInt i = MovieLevels.size(); i > 0; --i)
-    MovieLevels[i - 1].pSprite->ClearDisplayList();
+    for (UPInt i = MovieLevels.size(); i > 0; --i)
+        MovieLevels[i - 1].pSprite->ClearDisplayList();
 
-  for (UPInt i = MovieLevels.size(); i > 0; --i)
-    MovieLevels[i - 1].pSprite->ForceShutdown();
+    for (UPInt i = MovieLevels.size(); i > 0; --i)
+        MovieLevels[i - 1].pSprite->ForceShutdown();
 
-  MovieLevels.clear();
+    MovieLevels.clear();
 
-  ClearStickyVariables();
+    ClearStickyVariables();
 
-  delete pRetValHolder;
+    delete pRetValHolder;
 
-  while (pLoadQueueHead) {
-    GFxLoadQueueEntry *pentry = pLoadQueueHead;
-    pLoadQueueHead = pentry->pNext;
-    delete pentry;
-  }
+    while (pLoadQueueHead)
+    {
+        GFxLoadQueueEntry *pentry = pLoadQueueHead;
+        pLoadQueueHead = pentry->pNext;
+        delete pentry;
+    }
 
-  while (pLoadQueueMTHead) {
-    GFxLoadQueueEntryMT *pentry = pLoadQueueMTHead;
-    pLoadQueueMTHead = pentry->pNext;
-    delete pentry;
-  }
+    while (pLoadQueueMTHead)
+    {
+        GFxLoadQueueEntryMT *pentry = pLoadQueueMTHead;
+        pLoadQueueMTHead = pentry->pNext;
+        delete pentry;
+    }
 
-  *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
+    *(GFxMovieRoot **)((UByte *)pGlobalContext.GetPtr() + 0x27C) = 0;
 
-  delete (GFxMovieRootUnk9EC *)unk9EC;
+    delete (GFxMovieRootUnk9EC *)unk9EC;
 }

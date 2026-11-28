@@ -15,31 +15,43 @@
 // - Its copies are implicit (Matrix4x4fArray::Resize, WindInstance::Advance).
 #include <string.h>
 
-namespace Math {
+namespace Math
+{
 
-class Matrix4x4fUA {
-public:
-  __declspec(noinline) Matrix4x4fUA(); // 0x00A55F00
-  __forceinline ~Matrix4x4fUA() {}
+class Matrix4x4fUA
+{
+  public:
+    __declspec(noinline) Matrix4x4fUA(); // 0x00A55F00
+    __forceinline ~Matrix4x4fUA()
+    {
+    }
 
-  void RotateAxis(float angleDegrees, float x, float y, float z); // 0x00A55F40
-  Matrix4x4fUA Multiply3x3(const Matrix4x4fUA &right) const;      // 0x00A56050
-  void RotateX(float degrees);                                    // 0x00A56900
-  void RotateY(float degrees);                                    // 0x00A569B0
-  void RotateZ(float degrees);                                    // 0x00A56A60
+    void RotateAxis(float angleDegrees, float x, float y, float z); // 0x00A55F40
+    Matrix4x4fUA Multiply3x3(const Matrix4x4fUA &right) const;      // 0x00A56050
+    void RotateX(float degrees);                                    // 0x00A56900
+    void RotateY(float degrees);                                    // 0x00A569B0
+    void RotateZ(float degrees);                                    // 0x00A56A60
 
-  struct Row {
-    float x, y, z, w;
-  };
-  __forceinline float *Floats() { return m; }
-  __forceinline const float *Floats() const { return m; }
-  union {
-    struct {
-      Row row0, row1, row2, row3;
+    struct Row
+    {
+        float x, y, z, w;
     };
-    float v[16];
-    float m[16];
-  };
+    __forceinline float *Floats()
+    {
+        return m;
+    }
+    __forceinline const float *Floats() const
+    {
+        return m;
+    }
+    union {
+        struct
+        {
+            Row row0, row1, row2, row3;
+        };
+        float v[16];
+        float m[16];
+    };
 };
 
 } // namespace Math

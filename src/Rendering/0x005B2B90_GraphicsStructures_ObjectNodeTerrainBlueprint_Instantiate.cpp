@@ -10,114 +10,131 @@
 // operator[] (as in 0x005718A0), count = children.size() hoisted,
 // node->materialInstance at +0x150 deleted via virtual dtor,
 // AddRenderableNode(&node->member at +0x180).
-namespace Graphics {
-class MaterialInstance {
-public:
-  virtual ~MaterialInstance();
+namespace Graphics
+{
+class MaterialInstance
+{
+  public:
+    virtual ~MaterialInstance();
 };
-class MaterialObjectManager {
-public:
-  static MaterialObjectManager *Get();
-  void *CreateInstance(void *name);
-  static int *GetDefaultMaterialName();
+class MaterialObjectManager
+{
+  public:
+    static MaterialObjectManager *Get();
+    void *CreateInstance(void *name);
+    static int *GetDefaultMaterialName();
 };
 } // namespace Graphics
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase {
-template <class T> class ECDynArray {
-public:
-  unsigned Size() const { return first == 0 ? 0 : (unsigned)(last - first); }
-  T &operator[](unsigned n) {
-    if (!(n < Size()))
-      _invalid_parameter_noinfo();
-    return first[n];
-  }
-  T &At(unsigned index) {
-    if (index < Size()) {
-      return (*this)[index];
+namespace ECBase
+{
+template <class T> class ECDynArray
+{
+  public:
+    unsigned Size() const
+    {
+        return first == 0 ? 0 : (unsigned)(last - first);
     }
-    return s_default;
-  }
-  int alloc;
-  T *first;
-  T *last;
-  T *end;
-  static T s_default;
+    T &operator[](unsigned n)
+    {
+        if (!(n < Size()))
+            _invalid_parameter_noinfo();
+        return first[n];
+    }
+    T &At(unsigned index)
+    {
+        if (index < Size())
+        {
+            return (*this)[index];
+        }
+        return s_default;
+    }
+    int alloc;
+    T *first;
+    T *last;
+    T *end;
+    static T s_default;
 };
 } // namespace ECBase
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 class ObjectNode;
 
-class Object {
-public:
-  void AddRenderableNode(unsigned int nodeInterface);
+class Object
+{
+  public:
+    void AddRenderableNode(unsigned int nodeInterface);
 };
 
-class ObjectNode {
-public:
-  void AddChild(ObjectNode *child);
-  int pad0[0x150 / 4];
-  Graphics::MaterialInstance *materialInstance;
-  int pad154[(0x180 - 0x154) / 4];
-  int renderable;
+class ObjectNode
+{
+  public:
+    void AddChild(ObjectNode *child);
+    int pad0[0x150 / 4];
+    Graphics::MaterialInstance *materialInstance;
+    int pad154[(0x180 - 0x154) / 4];
+    int renderable;
 };
 
-class ObjectNodeTerrain {
-public:
-  static void *__cdecl Create(void *memory, void *owner, void *blueprint);
+class ObjectNodeTerrain
+{
+  public:
+    static void *__cdecl Create(void *memory, void *owner, void *blueprint);
 };
 
-class ObjectNodeBlueprint {
-public:
-  virtual ~ObjectNodeBlueprint();
-  virtual void GetMemoryFootprint(int *a, int *b);
-  virtual void *Instantiate(void **cursor, void *a2, void *owner, void *a4,
-                            void *a5, void *a6);
-  void InitNode(void *owner, void *a, void *node, void *b);
-  int pad0[0x3D];
-  ECBase::ECDynArray<ObjectNodeBlueprint *> children;
-  int pad1[10];
+class ObjectNodeBlueprint
+{
+  public:
+    virtual ~ObjectNodeBlueprint();
+    virtual void GetMemoryFootprint(int *a, int *b);
+    virtual void *Instantiate(void **cursor, void *a2, void *owner, void *a4, void *a5, void *a6);
+    void InitNode(void *owner, void *a, void *node, void *b);
+    int pad0[0x3D];
+    ECBase::ECDynArray<ObjectNodeBlueprint *> children;
+    int pad1[10];
 };
 
-class ObjectNodeTerrainBlueprint : public ObjectNodeBlueprint {
-public:
-  virtual void *Instantiate(void **cursor, void *a2, void *owner, void *a4,
-                            void *a5, void *a6);
+class ObjectNodeTerrainBlueprint : public ObjectNodeBlueprint
+{
+  public:
+    virtual void *Instantiate(void **cursor, void *a2, void *owner, void *a4, void *a5, void *a6);
 
-private:
-  int pad2[7];
-  int name1[7];
+  private:
+    int pad2[7];
+    int name1[7];
 };
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005B2B90
-void *GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate(
-    void **cursor, void *a2, void *owner, void *a4, void *a5, void *a6) {
-  ObjectNode *node =
-      (ObjectNode *)ObjectNodeTerrain::Create(*cursor, owner, this);
-  *cursor = (char *)*cursor + 0x470;
-  InitNode(owner, a2, node, a6);
-  Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-  if (node->materialInstance != 0) {
-    delete node->materialInstance;
-  }
-  node->materialInstance =
-      (Graphics::MaterialInstance *)mgr->CreateInstance(&name1);
-  if (node->materialInstance == 0) {
-    node->materialInstance = (Graphics::MaterialInstance *)mgr->CreateInstance(
-        Graphics::MaterialObjectManager::GetDefaultMaterialName());
-  }
-  unsigned count = children.Size();
-  for (unsigned i = 0; i < count; ++i) {
-    ObjectNode *child = (ObjectNode *)children.At(i)->Instantiate(
-        cursor, a2, owner, a4, a5, a6);
-    if (child != 0) {
-      node->AddChild(child);
+void *GraphicsStructures::ObjectNodeTerrainBlueprint::Instantiate(void **cursor, void *a2, void *owner, void *a4,
+                                                                  void *a5, void *a6)
+{
+    ObjectNode *node = (ObjectNode *)ObjectNodeTerrain::Create(*cursor, owner, this);
+    *cursor = (char *)*cursor + 0x470;
+    InitNode(owner, a2, node, a6);
+    Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
+    if (node->materialInstance != 0)
+    {
+        delete node->materialInstance;
     }
-  }
-  ((Object *)owner)->AddRenderableNode((unsigned int)&node->renderable);
-  return node;
+    node->materialInstance = (Graphics::MaterialInstance *)mgr->CreateInstance(&name1);
+    if (node->materialInstance == 0)
+    {
+        node->materialInstance = (Graphics::MaterialInstance *)mgr->CreateInstance(
+            Graphics::MaterialObjectManager::GetDefaultMaterialName());
+    }
+    unsigned count = children.Size();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ObjectNode *child = (ObjectNode *)children.At(i)->Instantiate(cursor, a2, owner, a4, a5, a6);
+        if (child != 0)
+        {
+            node->AddChild(child);
+        }
+    }
+    ((Object *)owner)->AddRenderableNode((unsigned int)&node->renderable);
+    return node;
 }

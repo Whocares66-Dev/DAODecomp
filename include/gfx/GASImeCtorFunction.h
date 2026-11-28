@@ -15,21 +15,21 @@
 // block (0x00B54ACC); and slots 0..13 are GASCFunctionObject's, with slot 12
 // (0x009BD510) unchanged. Slot 14 is 0x009BD510 as well (xor eax,eax; ret 4:
 // one argument, returns 0).
-class GASImeCtorFunction : public GASCFunctionObject {
-public:
-  GASImeCtorFunction(GASStringContext *psc); // 0x009CAB10
+class GASImeCtorFunction : public GASCFunctionObject
+{
+  public:
+    GASImeCtorFunction(GASStringContext *psc); // 0x009CAB10
 
-  virtual void *vf14_009BD510(void *arg); // slot 14, 0x009BD510
+    virtual void *vf14_009BD510(void *arg); // slot 14, 0x009BD510
 
-  // Natives from the library:
-  static void getConversionMode(const GASFnCall &fn);    // 0x009CAC90
-  static void setCompositionString(const GASFnCall &fn); // 0x009CAD40
-  static void setConversionMode(const GASFnCall &fn);    // 0x009CADE0
-  static void setEnabled(const GASFnCall &fn);           // 0x009CAE90
-  static void getEnabled(const GASFnCall &fn);           // 0x009CAF10
+    // Natives from the library:
+    static void getConversionMode(const GASFnCall &fn);    // 0x009CAC90
+    static void setCompositionString(const GASFnCall &fn); // 0x009CAD40
+    static void setConversionMode(const GASFnCall &fn);    // 0x009CADE0
+    static void setEnabled(const GASFnCall &fn);           // 0x009CAE90
+    static void getEnabled(const GASFnCall &fn);           // 0x009CAF10
 };
 
-typedef char
-    GASImeCtorFunction_size_check[sizeof(GASImeCtorFunction) == 0x34 ? 1 : -1];
+typedef char GASImeCtorFunction_size_check[sizeof(GASImeCtorFunction) == 0x34 ? 1 : -1];
 
 #endif

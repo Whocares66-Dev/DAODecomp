@@ -2,4 +2,6 @@
 #include "Fesl/FeslUnknown_0041E270.h"
 
 // FUNCTION: 0x0041E270 Fesl::FeslUnknown_0041E270::`scalar deleting destructor'
-Fesl::FeslUnknown_0041E270::~FeslUnknown_0041E270() {}
+Fesl::FeslUnknown_0041E270::~FeslUnknown_0041E270()
+{
+}

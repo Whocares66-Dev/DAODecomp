@@ -15,18 +15,21 @@
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include "OC3Ent/Face/FxBone.h"
 
-namespace OC3Ent {
-namespace Face {
-class FxBonePoseNode : public FxFaceGraphNode {
-public:
-  virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A151C0
-  virtual FxFaceGraphNode *Clone();              // 0x00A14FE0
-  FxBonePoseNode();                              // 0x00A14F70
-  virtual void Serialize(FxArchive &arc);        // 0x00A15050
-  virtual FxClass *vf00();                       // 0x00A15180
-  virtual void vf04();                           // 0x00A151A0
-  virtual ~FxBonePoseNode();                     // deleting 0x00A14FC0
-  FxArray<FxBone> bones; // +0x44 (data, capacity, count)
+namespace OC3Ent
+{
+namespace Face
+{
+class FxBonePoseNode : public FxFaceGraphNode
+{
+  public:
+    virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A151C0
+    virtual FxFaceGraphNode *Clone();              // 0x00A14FE0
+    FxBonePoseNode();                              // 0x00A14F70
+    virtual void Serialize(FxArchive &arc);        // 0x00A15050
+    virtual FxClass *vf00();                       // 0x00A15180
+    virtual void vf04();                           // 0x00A151A0
+    virtual ~FxBonePoseNode();                     // deleting 0x00A14FC0
+    FxArray<FxBone> bones;                         // +0x44 (data, capacity, count)
 };
 } // namespace Face
 } // namespace OC3Ent

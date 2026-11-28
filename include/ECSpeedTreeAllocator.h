@@ -15,6 +15,7 @@
 // constructor or member access exists, so no member is declared.
 #include "CSpeedTreeAllocator.h"
 
-class ECSpeedTreeAllocator : public CSpeedTreeAllocator {};
-typedef char
-    ECSpeedTreeAllocator_size[sizeof(ECSpeedTreeAllocator) == 4 ? 1 : -1];
+class ECSpeedTreeAllocator : public CSpeedTreeAllocator
+{
+};
+typedef char ECSpeedTreeAllocator_size[sizeof(ECSpeedTreeAllocator) == 4 ? 1 : -1];

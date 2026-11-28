@@ -6,20 +6,20 @@
 #include "GFxLoader.h"
 #include "GRefCountImpl.h"
 
-class GFxFontManagerStates : public GRefCountBase<GFxFontManagerStates>,
-                             public GFxSharedState {
-public:
-  GFxFontManagerStates();
-  virtual ~GFxFontManagerStates() throw();
-  GFxState *unk14;
-  GFxState *unk18;
-  GFxState *unk1C;
-  GFxState *unk20;
-  GFxSharedState *unk24;
+class GFxFontManagerStates : public GRefCountBase<GFxFontManagerStates>, public GFxSharedState
+{
+  public:
+    GFxFontManagerStates();
+    virtual ~GFxFontManagerStates() throw();
+    GFxState *unk14;
+    GFxState *unk18;
+    GFxState *unk1C;
+    GFxState *unk20;
+    GFxSharedState *unk24;
 
-protected:
-  virtual GFxSharedState *GetSharedImpl() const;
+  protected:
+    virtual GFxSharedState *GetSharedImpl() const;
 
-public:
-  virtual GFxState *GetStateAddRef(GFxState::StateType type) const;
+  public:
+    virtual GFxState *GetStateAddRef(GFxState::StateType type) const;
 };

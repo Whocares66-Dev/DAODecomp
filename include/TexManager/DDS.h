@@ -4,8 +4,10 @@
 // the matched definitions (src/*/0x0084AE70..0x0084B0E0): the argument is a
 // DDS_PIXELFORMAT (the Is* tests read its flags at +4 and fourCC/masks at
 // +8..), IsCubeMap takes the caps words and IsVolume the header.
-namespace TexManager {
-namespace DDS {
+namespace TexManager
+{
+namespace DDS
+{
 bool IsDXT1(const void *ddspf);                   // 0x0084AE70
 bool IsDXT3(const void *ddspf);                   // 0x0084AE90
 bool IsDXT5(const void *ddspf);                   // 0x0084AEB0

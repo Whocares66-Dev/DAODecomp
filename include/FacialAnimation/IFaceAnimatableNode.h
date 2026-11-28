@@ -9,23 +9,27 @@
 // on to MaterialObjectInstance (whose
 //   parameter types are not settled yet: void*); returns the material's array
 //   or 0 without a material.
-namespace ECBase {
+namespace ECBase
+{
 class ECString;
 template <class T> class ECDynArray;
 } // namespace ECBase
-namespace Math {
+namespace Math
+{
 struct Float4;
 }
 
-namespace FacialAnimation {
-class IFaceAnimatableNode {
-public:
-  typedef ECBase::ECDynArray<Math::Float4> Vector4Array;
-  virtual ~IFaceAnimatableNode() {
-  } // inline; 0x0055DD40 is its out-of-line copy (see IFaceAnimatableNode.cpp)
-  virtual void SetFaceFXTransform(const float *, const float *, int) = 0;
-  virtual Vector4Array *
-  GetOrCreateVector4ArrayParameter(const ECBase::ECString &name) = 0;
-  virtual void *SetVector4ArrayParameter(void *name, void *values) = 0;
+namespace FacialAnimation
+{
+class IFaceAnimatableNode
+{
+  public:
+    typedef ECBase::ECDynArray<Math::Float4> Vector4Array;
+    virtual ~IFaceAnimatableNode()
+    {
+    } // inline; 0x0055DD40 is its out-of-line copy (see IFaceAnimatableNode.cpp)
+    virtual void SetFaceFXTransform(const float *, const float *, int) = 0;
+    virtual Vector4Array *GetOrCreateVector4ArrayParameter(const ECBase::ECString &name) = 0;
+    virtual void *SetVector4ArrayParameter(void *name, void *values) = 0;
 };
 } // namespace FacialAnimation

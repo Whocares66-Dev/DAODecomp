@@ -7,12 +7,14 @@
 #include "Renderer/ShaderParameter.h"
 #include <vector>
 
-namespace Renderer {
-class ShaderParameterList {
-public:
-  void Clear(bool releaseMemory); // 0x0045A410, ret 4: true erases everything
-                                  // and frees the storage, false resizes to 0
+namespace Renderer
+{
+class ShaderParameterList
+{
+  public:
+    void Clear(bool releaseMemory); // 0x0045A410, ret 4: true erases everything
+                                    // and frees the storage, false resizes to 0
 
-  std::vector<ShaderParameter> items; // +0x00
+    std::vector<ShaderParameter> items; // +0x00
 };
 } // namespace Renderer

@@ -8,11 +8,13 @@
 class GuiMovie;
 class GFxMovieView;
 
-namespace GUI {
-class MovieViewEquals {
-public:
-  bool operator()(GuiMovie *movie); // 0x00511070, ret 4
+namespace GUI
+{
+class MovieViewEquals
+{
+  public:
+    bool operator()(GuiMovie *movie); // 0x00511070, ret 4
 
-  GFxMovieView *view; // +0x00
+    GFxMovieView *view; // +0x00
 };
 } // namespace GUI

@@ -8,7 +8,8 @@
 // 0x004844D0. ecx is never read.
 #include "AddInItem.h"
 
-class AddInItemPriorityLess {
-public:
-  bool operator()(AddInItem lhs, AddInItem rhs); // 0x0049CFE0
+class AddInItemPriorityLess
+{
+  public:
+    bool operator()(AddInItem lhs, AddInItem rhs); // 0x0049CFE0
 };

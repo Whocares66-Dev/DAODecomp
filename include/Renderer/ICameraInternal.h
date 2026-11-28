@@ -5,127 +5,129 @@
 #include "ECBase/ECString.h"
 #include <Renderer/SubmissionQueue.h>
 #include "Graphics/ICamera.h"
-namespace Renderer {
-struct ICameraData {
-  virtual ~ICameraData() {}
+namespace Renderer
+{
+struct ICameraData
+{
+    virtual ~ICameraData()
+    {
+    }
 };
 struct SubmissionQueueProgram;
-struct Viewport {
-  virtual int slot0();
-  virtual void slot1(int, int, int, int, float, float);
-  virtual int slot2();
-  virtual int Width();
-  virtual int Height();
-  virtual int GetWidth();
-  virtual int GetHeight();
+struct Viewport
+{
+    virtual int slot0();
+    virtual void slot1(int, int, int, int, float, float);
+    virtual int slot2();
+    virtual int Width();
+    virtual int Height();
+    virtual int GetWidth();
+    virtual int GetHeight();
 };
 } // namespace Renderer
-namespace Math {
-struct __declspec(align(16)) Matrix4x4fBuf {
-  float v[16];
+namespace Math
+{
+struct __declspec(align(16)) Matrix4x4fBuf
+{
+    float v[16];
 };
 } // namespace Math
-namespace Renderer {
-class ICameraInternal : public Graphics::ICamera {
-public:
-  virtual ~ICameraInternal(); // slot 0, 0x00465CE0
-  virtual void SetPositionOrientation(
-      float *position, float *rotation); // override slot 1, matched, 0x00465880
-  virtual void SetViewport(int x, int y, int width,
-                           int height); // override slot 2, matched, 0x004655B0
-  virtual void SetVec120(float *color); // override slot 4, matched, 0x00465850
-  virtual int *GetVec120();             // override slot 5, matched, 0x00465870
-  virtual void
-  SetNearFar(float nearValue,
-             float farValue);            // override slot 6, matched, 0x00465670
-  virtual void SetFloat13C(float value); // override slot 8, matched, 0x004656C0
-  virtual void SetFloat138(float value); // override slot 9, matched, 0x00465690
-  virtual int *GetName();               // override slot 10, matched, 0x004655A0
-  virtual void *GetForward(float *out); // override slot 11, matched, 0x00465A60
-  virtual void *GetUp(float *out);      // override slot 12, matched, 0x00465B30
-  virtual void *GetRight(float *out);   // override slot 13, matched, 0x00465B70
-  virtual void *
-  GetPosition(float *out); // override slot 14, matched, 0x00465A20
-  virtual void *
-  GetOrientation(float *outQuat); // override slot 15, matched, 0x004656D0
-  virtual float GetFar();         // override slot 16, matched, 0x00465760
-  virtual void
-  ProjectToScreenInt(float *world, int *x, int *y,
-                     char *inFront); // override slot 18, matched, 0x00465700
-  virtual void
-  ProjectToScreen(float *world, float *x, float *y,
-                  char *inFront); // override slot 19, matched, 0x00465BB0
-  virtual SubmissionQueue *
-  GetSubmissionQueue(int a0); // override slot 25, matched, 0x004656F0
-  virtual void slot27();
-  virtual void slot28();
-  virtual bool IsPerspective();
-  virtual void slot30(); // 29: IGenericMeshFrustumCuller::SetCamera 0x00A242D0
-                         // calls [vtable+0x74]
-  virtual void SetProjectionMatrix(
-      const Math::Matrix4x4f *matrix);       // new slot 31, matched, 0x004659E0
-  virtual void SetViewMatrix(float *matrix); // new slot 32, matched, 0x00465960
-  virtual float GetFieldOfView();
-  virtual Math::Matrix4x4f
-  GetProjectionMatrix();                    // new slot 34, matched, 0x00465AA0
-  virtual float *GetViewMatrix(float *out); // new slot 35, matched, 0x00465AF0
-  virtual void slot36();
-  virtual float GetNear();     // new slot 37, matched, 0x00465750
-  virtual float GetFloat138(); // new slot 38, matched, 0x004656A0
-  virtual float GetFloat13C(); // new slot 39, matched, 0x004656B0
-  virtual void BuildProjection();
-  void ApplyViewport();
-  void LoadSubmissionProgram();
-  ICameraInternal(const ECBase::ECString &nm, int queueType);
-  Viewport *viewport;
-  union {
-    int unk8;
-    ICameraData *data;
-    SubmissionQueueProgram *program;
-  };
-  int pad0c;
-  union {
-    float unk10[4];
-    struct {
-      volatile float f10;
-      float f14, f18;
-      int pad1c;
+namespace Renderer
+{
+class ICameraInternal : public Graphics::ICamera
+{
+  public:
+    virtual ~ICameraInternal();                                            // slot 0, 0x00465CE0
+    virtual void SetPositionOrientation(float *position, float *rotation); // override slot 1, matched, 0x00465880
+    virtual void SetViewport(int x, int y, int width,
+                             int height); // override slot 2, matched, 0x004655B0
+    virtual void SetVec120(float *color); // override slot 4, matched, 0x00465850
+    virtual int *GetVec120();             // override slot 5, matched, 0x00465870
+    virtual void SetNearFar(float nearValue,
+                            float farValue);      // override slot 6, matched, 0x00465670
+    virtual void SetFloat13C(float value);        // override slot 8, matched, 0x004656C0
+    virtual void SetFloat138(float value);        // override slot 9, matched, 0x00465690
+    virtual int *GetName();                       // override slot 10, matched, 0x004655A0
+    virtual void *GetForward(float *out);         // override slot 11, matched, 0x00465A60
+    virtual void *GetUp(float *out);              // override slot 12, matched, 0x00465B30
+    virtual void *GetRight(float *out);           // override slot 13, matched, 0x00465B70
+    virtual void *GetPosition(float *out);        // override slot 14, matched, 0x00465A20
+    virtual void *GetOrientation(float *outQuat); // override slot 15, matched, 0x004656D0
+    virtual float GetFar();                       // override slot 16, matched, 0x00465760
+    virtual void ProjectToScreenInt(float *world, int *x, int *y,
+                                    char *inFront); // override slot 18, matched, 0x00465700
+    virtual void ProjectToScreen(float *world, float *x, float *y,
+                                 char *inFront);         // override slot 19, matched, 0x00465BB0
+    virtual SubmissionQueue *GetSubmissionQueue(int a0); // override slot 25, matched, 0x004656F0
+    virtual void slot27();
+    virtual void slot28();
+    virtual bool IsPerspective();
+    virtual void slot30(); // 29: IGenericMeshFrustumCuller::SetCamera 0x00A242D0
+                           // calls [vtable+0x74]
+    virtual void SetProjectionMatrix(const Math::Matrix4x4f *matrix); // new slot 31, matched, 0x004659E0
+    virtual void SetViewMatrix(float *matrix);                        // new slot 32, matched, 0x00465960
+    virtual float GetFieldOfView();
+    virtual Math::Matrix4x4f GetProjectionMatrix(); // new slot 34, matched, 0x00465AA0
+    virtual float *GetViewMatrix(float *out);       // new slot 35, matched, 0x00465AF0
+    virtual void slot36();
+    virtual float GetNear();     // new slot 37, matched, 0x00465750
+    virtual float GetFloat138(); // new slot 38, matched, 0x004656A0
+    virtual float GetFloat13C(); // new slot 39, matched, 0x004656B0
+    virtual void BuildProjection();
+    void ApplyViewport();
+    void LoadSubmissionProgram();
+    ICameraInternal(const ECBase::ECString &nm, int queueType);
+    Viewport *viewport;
+    union {
+        int unk8;
+        ICameraData *data;
+        SubmissionQueueProgram *program;
     };
-  };
-  float f20, f24, f28, f2c;
-  union {
-    volatile bool projectionDirty;
-    unsigned char dirty;
-  };
-  char pad31[15];
-  Math::Matrix4x4f projection, view;
-  Math::Matrix4x4f cameraToWorld;
-  ECBase::ECString name;
-  int pad11c;
-  union {
-    __m128 vec120;
-    int unk120;
-    struct {
-      float f120, f124, f128;
-      int pad12c;
+    int pad0c;
+    union {
+        float unk10[4];
+        struct
+        {
+            volatile float f10;
+            float f14, f18;
+            int pad1c;
+        };
     };
-  };
-  union {
-    float nearDistance;
-    float unk130;
-  };
-  union {
-    float farDistance;
-    float unk134;
-  };
-  union {
-    float field138;
-    float unk138;
-    float f138;
-  };
-  union {
-    float unk13C;
-    float f13c;
-  };
+    float f20, f24, f28, f2c;
+    union {
+        volatile bool projectionDirty;
+        unsigned char dirty;
+    };
+    char pad31[15];
+    Math::Matrix4x4f projection, view;
+    Math::Matrix4x4f cameraToWorld;
+    ECBase::ECString name;
+    int pad11c;
+    union {
+        __m128 vec120;
+        int unk120;
+        struct
+        {
+            float f120, f124, f128;
+            int pad12c;
+        };
+    };
+    union {
+        float nearDistance;
+        float unk130;
+    };
+    union {
+        float farDistance;
+        float unk134;
+    };
+    union {
+        float field138;
+        float unk138;
+        float f138;
+    };
+    union {
+        float unk13C;
+        float f13c;
+    };
 };
 } // namespace Renderer

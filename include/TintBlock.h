@@ -7,28 +7,29 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 
-class TintBlock {
-public:
-  TintBlock();                         // 0x00748280
-  TintBlock(const TintBlock &src);     // 0x0069EC70
-  void *operator=(const void *source); // 0x0069F6A0
-  static void __stdcall CopyColors(TintBlock *dest,
-                                   TintBlock *source); // 0x007481A0
-  static void __stdcall CopySkinColor(TintBlock *dest,
-                                      TintBlock *source); // 0x007488F0
-  static void __stdcall CopyOtherColors(TintBlock *dest,
-                                        TintBlock *source); // 0x00748930
+class TintBlock
+{
+  public:
+    TintBlock();                         // 0x00748280
+    TintBlock(const TintBlock &src);     // 0x0069EC70
+    void *operator=(const void *source); // 0x0069F6A0
+    static void __stdcall CopyColors(TintBlock *dest,
+                                     TintBlock *source); // 0x007481A0
+    static void __stdcall CopySkinColor(TintBlock *dest,
+                                        TintBlock *source); // 0x007488F0
+    static void __stdcall CopyOtherColors(TintBlock *dest,
+                                          TintBlock *source); // 0x00748930
 
-  ECBase::ECString name; // +0x0
-  // Ten Math::VectorUA4f, kept as raw storage: the constructor builds them with
-  // explicit constructor calls, and a member array would add a loop over
-  // VectorUA4f's out-of-line default constructor that the exe does not have.
-  float colourStorage[40]; // +0x1C
-  __forceinline Math::VectorUA4f &Colour(int i) {
-    return ((Math::VectorUA4f *)colourStorage)[i];
-  }
+    ECBase::ECString name; // +0x0
+    // Ten Math::VectorUA4f, kept as raw storage: the constructor builds them with
+    // explicit constructor calls, and a member array would add a loop over
+    // VectorUA4f's out-of-line default constructor that the exe does not have.
+    float colourStorage[40]; // +0x1C
+    __forceinline Math::VectorUA4f &Colour(int i)
+    {
+        return ((Math::VectorUA4f *)colourStorage)[i];
+    }
 };
 
-typedef char TintBlock_colourStorage_at_0x1C
-    [offsetof(TintBlock, colourStorage) == 0x1C ? 1 : -1];
+typedef char TintBlock_colourStorage_at_0x1C[offsetof(TintBlock, colourStorage) == 0x1C ? 1 : -1];
 typedef char TintBlock_size_is_0xBC[sizeof(TintBlock) == 0xBC ? 1 : -1];

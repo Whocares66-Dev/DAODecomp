@@ -1,20 +1,22 @@
 #pragma once
 #include "Messages/Message.h"
 #include <xstring>
-class ErrorResultMessage : public Messages::Message {
-public:
-  ErrorResultMessage();
-  ErrorResultMessage(const ErrorResultMessage &other);
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream);
-  static void *Create();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
-  int field_0x4;
-  std::wstring text;
+class ErrorResultMessage : public Messages::Message
+{
+  public:
+    ErrorResultMessage();
+    ErrorResultMessage(const ErrorResultMessage &other);
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream);
+    static void *Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
+    int field_0x4;
+    std::wstring text;
 };

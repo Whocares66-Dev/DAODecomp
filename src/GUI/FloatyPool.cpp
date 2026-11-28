@@ -18,21 +18,12 @@ template <> void std::vector<void *>::push_back(void *const &);
 template <> void std::vector<unsigned int>::resize(size_type);
 template <> void std::vector<DebugWorldSpaceTextFloaty *>::resize(size_type);
 
-template <>
-StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);
-template <>
-MessageFloaty *&ECBase::ECDynArray<MessageFloaty *>::operator[](unsigned int);
-template <>
-IconFloaty *&ECBase::ECDynArray<IconFloaty *>::operator[](unsigned int);
-template <>
-ActionBarFloaty *&
-ECBase::ECDynArray<ActionBarFloaty *>::operator[](unsigned int);
-template <>
-OffscreenIndicatorFloaty *&
-ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[](unsigned int);
-template <>
-DebugWorldSpaceTextFloaty *&
-ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[](unsigned int);
+template <> StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);
+template <> MessageFloaty *&ECBase::ECDynArray<MessageFloaty *>::operator[](unsigned int);
+template <> IconFloaty *&ECBase::ECDynArray<IconFloaty *>::operator[](unsigned int);
+template <> ActionBarFloaty *&ECBase::ECDynArray<ActionBarFloaty *>::operator[](unsigned int);
+template <> OffscreenIndicatorFloaty *&ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[](unsigned int);
+template <> DebugWorldSpaceTextFloaty *&ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[](unsigned int);
 
 template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
@@ -40,49 +31,54 @@ template <> ECBase::ECDynArray<StatsFloaty *>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<MessageFloaty *>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<IconFloaty *>::ECDynArray(unsigned int);
 template <> ECBase::ECDynArray<ActionBarFloaty *>::ECDynArray(unsigned int);
-template <>
-ECBase::ECDynArray<OffscreenIndicatorFloaty *>::ECDynArray(unsigned int);
-template <>
-ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::ECDynArray(unsigned int);
+template <> ECBase::ECDynArray<OffscreenIndicatorFloaty *>::ECDynArray(unsigned int);
+template <> ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::ECDynArray(unsigned int);
 
-namespace {
+namespace
+{
 
 // The growth loop keeps its byte offset in the stack slot used by push_back.
 template <class T>
-__forceinline void
-SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
-             const volatile unsigned int &byteOffset, T *&slot) {
-  if (index < array.InlineSize()) {
-    slot = array.RawFirst();
-    _ReadWriteBarrier();
-    slot = reinterpret_cast<T *>(reinterpret_cast<char *>(slot) + byteOffset);
-  } else {
-    slot = &ECBase::ECDynArray<T>::s_default;
-  }
+__forceinline void SlotAtOffset(ECBase::ECDynArray<T> &array, unsigned int index,
+                                const volatile unsigned int &byteOffset, T *&slot)
+{
+    if (index < array.InlineSize())
+    {
+        slot = array.RawFirst();
+        _ReadWriteBarrier();
+        slot = reinterpret_cast<T *>(reinterpret_cast<char *>(slot) + byteOffset);
+    }
+    else
+    {
+        slot = &ECBase::ECDynArray<T>::s_default;
+    }
 }
 
 } // namespace
 
-namespace GUI {
+namespace GUI
+{
 
-template <class T> void FloatyPool<T>::Release(void *floatyRef) {
-  Multithreading::ScopedLock lock(&mutex, false);
-  lock.Lock(-1);
-  unsigned int idx =
-      reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(items).IndexOf(
-          *static_cast<unsigned int *>(floatyRef));
-  if (idx == 0xffffffff) {
-    return;
-  }
-  if (idx >= count) {
-    return;
-  }
-  T **slot = static_cast<T **>(floatyRef);
-  (*slot)->~T();
-  --count;
-  *items.GetOrDefault(idx) = *items.GetOrDefault(count);
-  *items.GetOrDefault(count) = *slot;
-  *slot = 0;
+template <class T> void FloatyPool<T>::Release(void *floatyRef)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx =
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(items).IndexOf(*static_cast<unsigned int *>(floatyRef));
+    if (idx == 0xffffffff)
+    {
+        return;
+    }
+    if (idx >= count)
+    {
+        return;
+    }
+    T **slot = static_cast<T **>(floatyRef);
+    (*slot)->~T();
+    --count;
+    *items.GetOrDefault(idx) = *items.GetOrDefault(count);
+    *items.GetOrDefault(count) = *slot;
+    *slot = 0;
 }
 
 // FUNCTION: 0x0063C540 GUI::FloatyPool<StatsFloaty>::Release
@@ -98,21 +94,27 @@ template void FloatyPool<OffscreenIndicatorFloaty>::Release(void *);
 // FUNCTION: 0x0063CAE0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Release
 template void FloatyPool<DebugWorldSpaceTextFloaty>::Release(void *);
 
-template <class T> void FloatyPool<T>::ReleaseAll() {
-  unsigned int i = 0;
-  if (count > 0) {
-    do {
-      T **ref;
-      if (i < items.InlineSize()) {
-        ref = items.RawFirst() + i;
-      } else {
-        ref = &ECBase::ECDynArray<T *>::s_default;
-      }
-      Release(ref);
-      ++i;
-    } while (i < count);
-  }
-  count = 0;
+template <class T> void FloatyPool<T>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            T **ref;
+            if (i < items.InlineSize())
+            {
+                ref = items.RawFirst() + i;
+            }
+            else
+            {
+                ref = &ECBase::ECDynArray<T *>::s_default;
+            }
+            Release(ref);
+            ++i;
+        } while (i < count);
+    }
+    count = 0;
 }
 
 // FUNCTION: 0x0063CC00 GUI::FloatyPool<StatsFloaty>::ReleaseAll
@@ -128,15 +130,18 @@ template void FloatyPool<OffscreenIndicatorFloaty>::ReleaseAll();
 // FUNCTION: 0x0063CD90 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::ReleaseAll
 template void FloatyPool<DebugWorldSpaceTextFloaty>::ReleaseAll();
 
-template <class T> FloatyPool<T>::~FloatyPool() {
-  ReleaseAll();
-  unsigned int i = 0;
-  if (chunks.size() > 0) {
-    do {
-      ::operator delete(chunks[i]);
-      ++i;
-    } while (i < chunks.size());
-  }
+template <class T> FloatyPool<T>::~FloatyPool()
+{
+    ReleaseAll();
+    unsigned int i = 0;
+    if (chunks.size() > 0)
+    {
+        do
+        {
+            ::operator delete(chunks[i]);
+            ++i;
+        } while (i < chunks.size());
+    }
 }
 
 // FUNCTION: 0x0063CEA0 GUI::FloatyPool<StatsFloaty>::~FloatyPool
@@ -152,60 +157,72 @@ template FloatyPool<OffscreenIndicatorFloaty>::~FloatyPool();
 // FUNCTION: 0x0063D210 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::~FloatyPool
 template FloatyPool<DebugWorldSpaceTextFloaty>::~FloatyPool();
 
-template <class T> bool FloatyPool<T>::Grow(unsigned int n) {
-  // The pool rounds each slot up to a 16-byte stride.
-  const unsigned int stride = (sizeof(T) + 15) & ~15u;
-  unsigned int slots = n;
-  if (slots <= 1) {
-    slots = 1;
-  }
-  char *block = static_cast<char *>(::operator new(slots * stride));
-  if (block == 0) {
-    return false;
-  }
-  n = reinterpret_cast<unsigned int>(block);
-  chunks.push_back(reinterpret_cast<void *const &>(n));
-  ECBase::ECDynArray<T *> *list = &items;
-  unsigned int index = list->InlineSize();
-  reinterpret_cast<std::vector<unsigned int> &>(*list).resize(index + slots);
-  if (slots > 0) {
-    n = index * sizeof(T *);
-    do {
-      T **slot;
-      SlotAtOffset(*list, index, n, slot);
-      _ReadWriteBarrier();
-      n += sizeof(T *);
-      *slot = reinterpret_cast<T *>(block);
-      ++index;
-      block += stride;
-      --slots;
-    } while (slots != 0);
-  }
-  return true;
+template <class T> bool FloatyPool<T>::Grow(unsigned int n)
+{
+    // The pool rounds each slot up to a 16-byte stride.
+    const unsigned int stride = (sizeof(T) + 15) & ~15u;
+    unsigned int slots = n;
+    if (slots <= 1)
+    {
+        slots = 1;
+    }
+    char *block = static_cast<char *>(::operator new(slots * stride));
+    if (block == 0)
+    {
+        return false;
+    }
+    n = reinterpret_cast<unsigned int>(block);
+    chunks.push_back(reinterpret_cast<void *const &>(n));
+    ECBase::ECDynArray<T *> *list = &items;
+    unsigned int index = list->InlineSize();
+    reinterpret_cast<std::vector<unsigned int> &>(*list).resize(index + slots);
+    if (slots > 0)
+    {
+        n = index * sizeof(T *);
+        do
+        {
+            T **slot;
+            SlotAtOffset(*list, index, n, slot);
+            _ReadWriteBarrier();
+            n += sizeof(T *);
+            *slot = reinterpret_cast<T *>(block);
+            ++index;
+            block += stride;
+            --slots;
+        } while (slots != 0);
+    }
+    return true;
 }
 
-template <class T> T *FloatyPool<T>::Acquire() {
-  T *result = 0;
-  Multithreading::ScopedLock lock(&mutex, false);
-  if (lock.Lock(-1)) {
-    unsigned int capacity = items.InlineSize();
-    unsigned int index = count;
-    if (index < capacity) {
-      count = index + 1;
-      result = *items.GetOrDefault(index);
-    } else {
-      if (capacity <= 1) {
-        capacity = 1;
-      }
-      if (Grow(capacity)) {
-        index = count;
-        count = index + 1;
-        result = items[index];
-      }
+template <class T> T *FloatyPool<T>::Acquire()
+{
+    T *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int capacity = items.InlineSize();
+        unsigned int index = count;
+        if (index < capacity)
+        {
+            count = index + 1;
+            result = *items.GetOrDefault(index);
+        }
+        else
+        {
+            if (capacity <= 1)
+            {
+                capacity = 1;
+            }
+            if (Grow(capacity))
+            {
+                index = count;
+                count = index + 1;
+                result = items[index];
+            }
+        }
+        lock.Unlock();
     }
-    lock.Unlock();
-  }
-  return result;
+    return result;
 }
 
 // FUNCTION: 0x0063D340 GUI::FloatyPool<StatsFloaty>::Grow
@@ -227,48 +244,50 @@ template ActionBarFloaty *FloatyPool<ActionBarFloaty>::Acquire();
 // FUNCTION: 0x0063D9C0 GUI::FloatyPool<OffscreenIndicatorFloaty>::Grow
 template bool FloatyPool<OffscreenIndicatorFloaty>::Grow(unsigned int);
 // FUNCTION: 0x0063DA70 GUI::FloatyPool<OffscreenIndicatorFloaty>::Acquire
-template OffscreenIndicatorFloaty *
-FloatyPool<OffscreenIndicatorFloaty>::Acquire();
+template OffscreenIndicatorFloaty *FloatyPool<OffscreenIndicatorFloaty>::Acquire();
 
 // FUNCTION: 0x0063DB60
-template <>
-bool FloatyPool<DebugWorldSpaceTextFloaty>::Grow(unsigned int slots) {
-  if (slots <= 1) {
-    slots = 1;
-  }
-  const unsigned int stride = (sizeof(DebugWorldSpaceTextFloaty) + 15) & ~15u;
-  char *block = static_cast<char *>(::operator new(slots * stride));
-  if (block == 0) {
-    return false;
-  }
-  chunks.push_back(block);
-  unsigned int used = items.InlineSize();
-  items.resize(used + slots);
-  for (unsigned int i = 0; i < slots; ++i, block += stride) {
-    *items.GetOrDefault(used + i) =
-        reinterpret_cast<DebugWorldSpaceTextFloaty *>(block);
-  }
-  return true;
+template <> bool FloatyPool<DebugWorldSpaceTextFloaty>::Grow(unsigned int slots)
+{
+    if (slots <= 1)
+    {
+        slots = 1;
+    }
+    const unsigned int stride = (sizeof(DebugWorldSpaceTextFloaty) + 15) & ~15u;
+    char *block = static_cast<char *>(::operator new(slots * stride));
+    if (block == 0)
+    {
+        return false;
+    }
+    chunks.push_back(block);
+    unsigned int used = items.InlineSize();
+    items.resize(used + slots);
+    for (unsigned int i = 0; i < slots; ++i, block += stride)
+    {
+        *items.GetOrDefault(used + i) = reinterpret_cast<DebugWorldSpaceTextFloaty *>(block);
+    }
+    return true;
 }
 
 // FUNCTION: 0x0063DC10 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::Acquire
-template DebugWorldSpaceTextFloaty *
-FloatyPool<DebugWorldSpaceTextFloaty>::Acquire();
+template DebugWorldSpaceTextFloaty *FloatyPool<DebugWorldSpaceTextFloaty>::Acquire();
 
-template <class T>
-FloatyPool<T>::FloatyPool(unsigned int initial)
-    : chunks(0), items(0), count(0), mutex(false, 0) {
-  if (initial > 0) {
-    Grow(initial);
-  }
+template <class T> FloatyPool<T>::FloatyPool(unsigned int initial) : chunks(0), items(0), count(0), mutex(false, 0)
+{
+    if (initial > 0)
+    {
+        Grow(initial);
+    }
 }
 
-template <class T> T *FloatyPool<T>::AcquireAndConstruct() {
-  T *p = Acquire();
-  if (p != 0) {
-    new (p) T();
-  }
-  return p;
+template <class T> T *FloatyPool<T>::AcquireAndConstruct()
+{
+    T *p = Acquire();
+    if (p != 0)
+    {
+        new (p) T();
+    }
+    return p;
 }
 
 // FUNCTION: 0x0063DE60 GUI::FloatyPool<StatsFloaty>::FloatyPool
@@ -290,12 +309,10 @@ template ActionBarFloaty *FloatyPool<ActionBarFloaty>::AcquireAndConstruct();
 // FUNCTION: 0x0063E220 GUI::FloatyPool<OffscreenIndicatorFloaty>::FloatyPool
 template FloatyPool<OffscreenIndicatorFloaty>::FloatyPool(unsigned int);
 // FUNCTION: 0x0063E2B0 GUI::FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct
-template OffscreenIndicatorFloaty *
-FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct();
+template OffscreenIndicatorFloaty *FloatyPool<OffscreenIndicatorFloaty>::AcquireAndConstruct();
 // FUNCTION: 0x0063E310 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool
 template FloatyPool<DebugWorldSpaceTextFloaty>::FloatyPool(unsigned int);
 // FUNCTION: 0x0063E3A0 GUI::FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct
-template DebugWorldSpaceTextFloaty *
-FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct();
+template DebugWorldSpaceTextFloaty *FloatyPool<DebugWorldSpaceTextFloaty>::AcquireAndConstruct();
 
 } // namespace GUI

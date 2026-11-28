@@ -4,7 +4,8 @@
 // floats.
 #include "Math/Vector4f.h"
 
-namespace SubActions {
+namespace SubActions
+{
 bool WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3,
                 float p4); // 0x007A3090
 }

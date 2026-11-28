@@ -9,10 +9,10 @@
 #include "Map.h"
 #include "CombatAnimTable.h"
 
-class CombatAnimPicker : public CombatAnimTable {
-public:
-  CombatAnimPicker();
-  ~CombatAnimPicker();
-  Map<unsigned int, std::pair<unsigned int, unsigned int> >
-      lastPickByAttacker; // +0x50
+class CombatAnimPicker : public CombatAnimTable
+{
+  public:
+    CombatAnimPicker();
+    ~CombatAnimPicker();
+    Map<unsigned int, std::pair<unsigned int, unsigned int> > lastPickByAttacker; // +0x50
 };

@@ -8,7 +8,8 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "StringMap.h"
 
-namespace Messages {
+namespace Messages
+{
 ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name);
 Message *FromText(const ECBase::ECString &text);
 MessageFactoryRegistry *GetBindingTextRegistry();
@@ -20,120 +21,137 @@ extern IdMap<ECBase::ECString> g_messageNamesById;
 extern StringMap<unsigned int, ECBase::ECString> g_messageIdsByName;
 
 // From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004D1FC0
-ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name) {
-  ECBase::ECString result(name);
-  if (result.Right(7) != L"Message") {
-    result.append(L"Message");
-  }
-  return result;
+ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name)
+{
+    ECBase::ECString result(name);
+    if (result.Right(7) != L"Message")
+    {
+        result.append(L"Message");
+    }
+    return result;
 }
 } // namespace Messages
 
 // From src/Messaging/0x004D20C0_Messages_Send.cpp
 // FUNCTION: 0x004D20C0
-bool Messages::Send(Message *message, MessageReceiver *receiver) {
-  if (receiver != 0)
-    return MessageRegistry::Get()->Dispatch(receiver, message);
-  return false;
+bool Messages::Send(Message *message, MessageReceiver *receiver)
+{
+    if (receiver != 0)
+        return MessageRegistry::Get()->Dispatch(receiver, message);
+    return false;
 }
 
 // FUNCTION: 0x004D2320
-Messages::Message *Messages::FromText(const ECBase::ECString &text) {
-  InputStringDataStream stream;
-  stream.SetText(text);
-  ECBase::ECString name;
-  DataStream *input = &stream;
-  input->ReadString(&name);
-  name = EnsureMessageSuffix(name);
-  MessageFactoryRegistry *factory = MessageFactoryRegistry::Get();
-  unsigned int hash = Crc32Wide(name.c_str(), name.size());
-  Message *result = factory->CreateByHash(hash);
-  if (result != 0) {
-    result->Read(&stream);
-  }
-  return result;
+Messages::Message *Messages::FromText(const ECBase::ECString &text)
+{
+    InputStringDataStream stream;
+    stream.SetText(text);
+    ECBase::ECString name;
+    DataStream *input = &stream;
+    input->ReadString(&name);
+    name = EnsureMessageSuffix(name);
+    MessageFactoryRegistry *factory = MessageFactoryRegistry::Get();
+    unsigned int hash = Crc32Wide(name.c_str(), name.size());
+    Message *result = factory->CreateByHash(hash);
+    if (result != 0)
+    {
+        result->Read(&stream);
+    }
+    return result;
 }
 
 // From src/Messaging/0x004EDC90_Messages_StreamReadInt2.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004EDC90
-void *StreamReadInt2(std::wistream *stream, int *value) {
-  *stream >> *value;
-  *stream >> value[1];
-  return stream;
+void *StreamReadInt2(std::wistream *stream, int *value)
+{
+    *stream >> *value;
+    *stream >> value[1];
+    return stream;
 }
 } // namespace Messages
 
 // From src/Messaging/0x004EDCC0_Messages_StreamReadInt4.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004EDCC0
-void *StreamReadInt4(std::wistream *stream, int *values) {
-  *stream >> values[0];
-  *stream >> values[1];
-  *stream >> values[2];
-  *stream >> values[3];
-  return stream;
+void *StreamReadInt4(std::wistream *stream, int *values)
+{
+    *stream >> values[0];
+    *stream >> values[1];
+    *stream >> values[2];
+    *stream >> values[3];
+    return stream;
 }
 } // namespace Messages
 
 // From src/Messaging/0x004EDD30_Messages_StreamReadFloat4.cpp
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x004EDD30
-void *StreamReadFloat4(std::wistream *stream, float *value) {
-  *stream >> value[0];
-  *stream >> value[1];
-  *stream >> value[2];
-  *stream >> value[3];
-  return stream;
+void *StreamReadFloat4(std::wistream *stream, float *value)
+{
+    *stream >> value[0];
+    *stream >> value[1];
+    *stream >> value[2];
+    *stream >> value[3];
+    return stream;
 }
 } // namespace Messages
 
-namespace Messages {
+namespace Messages
+{
 // FUNCTION: 0x00524D40
-Message *FromGFxValues(const ECBase::ECString &name, void *values,
-                       unsigned int count) {
-  GFxValueDataStream stream;
-  stream.SetValues(values, count);
-  ECBase::ECString fullName = EnsureMessageSuffix(name);
-  MessageFactoryRegistry *factory = MessageFactoryRegistry::Get();
-  const wchar_t *text = fullName.c_str();
-  unsigned int hash = Crc32Wide(text, fullName.size());
-  Message *message = factory->CreateByHash(hash);
-  if (message != 0)
-    message->Read(&stream);
-  return message;
+Message *FromGFxValues(const ECBase::ECString &name, void *values, unsigned int count)
+{
+    GFxValueDataStream stream;
+    stream.SetValues(values, count);
+    ECBase::ECString fullName = EnsureMessageSuffix(name);
+    MessageFactoryRegistry *factory = MessageFactoryRegistry::Get();
+    const wchar_t *text = fullName.c_str();
+    unsigned int hash = Crc32Wide(text, fullName.size());
+    Message *message = factory->CreateByHash(hash);
+    if (message != 0)
+        message->Read(&stream);
+    return message;
 }
 } // namespace Messages
 
 // FUNCTION: 0x00613A30
-MessageFactoryRegistry *Messages::GetBindingTextRegistry() {
-  static MessageFactoryRegistry s_registry;
-  return &s_registry;
+MessageFactoryRegistry *Messages::GetBindingTextRegistry()
+{
+    static MessageFactoryRegistry s_registry;
+    return &s_registry;
 }
 
 // FUNCTION: 0x007957D0
-Messages::Message *Messages::FromBindingText(const ECBase::ECString &text) {
-  InputStringDataStream stream;
-  stream.SetText(text);
-  ECBase::ECString name;
-  DataStream *input = &stream;
-  input->ReadString(&name);
-  name = EnsureMessageSuffix(name);
-  MessageFactoryRegistry *factory = GetBindingTextRegistry();
-  const wchar_t *content = name.c_str();
-  unsigned int hash = Crc32Wide(content, name.size());
-  Message *result = factory->CreateByHash(hash);
-  if (result != 0) {
-    result->Read(&stream);
-  }
-  return result;
+Messages::Message *Messages::FromBindingText(const ECBase::ECString &text)
+{
+    InputStringDataStream stream;
+    stream.SetText(text);
+    ECBase::ECString name;
+    DataStream *input = &stream;
+    input->ReadString(&name);
+    name = EnsureMessageSuffix(name);
+    MessageFactoryRegistry *factory = GetBindingTextRegistry();
+    const wchar_t *content = name.c_str();
+    unsigned int hash = Crc32Wide(content, name.size());
+    Message *result = factory->CreateByHash(hash);
+    if (result != 0)
+    {
+        result->Read(&stream);
+    }
+    return result;
 }
 
 // FUNCTION: 0x00A37E10
-void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name) {
-  unsigned int *id = reinterpret_cast<unsigned int *>(&typeId);
-  g_messageNamesById.Insert(id, name);
-  g_messageIdsByName.Insert(name, *id);
+void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
+{
+    unsigned int *id = reinterpret_cast<unsigned int *>(&typeId);
+    g_messageNamesById.Insert(id, name);
+    g_messageIdsByName.Insert(name, *id);
 }

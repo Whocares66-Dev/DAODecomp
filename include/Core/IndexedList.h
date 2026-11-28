@@ -21,22 +21,21 @@
 #include <utility>
 #include "ECBase/ECString.h"
 
-namespace Core {
-template <class T> class IndexedList {
-public:
-  IndexedList(const IndexedList &source); // 0x0056ACE0 (instantiation for
-                                          // std::pair<unsigned int, ECString>)
-  void CopyFrom(const IndexedList &source); // 0x0056A470 (same instantiation)
+namespace Core
+{
+template <class T> class IndexedList
+{
+  public:
+    IndexedList(const IndexedList &source);   // 0x0056ACE0 (instantiation for
+                                              // std::pair<unsigned int, ECString>)
+    void CopyFrom(const IndexedList &source); // 0x0056A470 (same instantiation)
 
-  std::list<T> items;                      // +0x00
-  int unk0C;                               // +0x0C
-  std::vector<std::pair<int, int> > index; // +0x10
-  int unk20;                               // +0x20
-  int unk24;                               // +0x24
+    std::list<T> items;                      // +0x00
+    int unk0C;                               // +0x0C
+    std::vector<std::pair<int, int> > index; // +0x10
+    int unk20;                               // +0x20
+    int unk24;                               // +0x24
 };
 } // namespace Core
-typedef char Core__IndexedList_size
-    [sizeof(Core::IndexedList<std::pair<unsigned int, ECBase::ECString> >) ==
-             0x28
-         ? 1
-         : -1];
+typedef char
+    Core__IndexedList_size[sizeof(Core::IndexedList<std::pair<unsigned int, ECBase::ECString> >) == 0x28 ? 1 : -1];

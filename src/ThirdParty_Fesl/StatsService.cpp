@@ -32,38 +32,40 @@ extern const char *DAT_00BF1B14;
 extern int DAT_00BF1B18;
 
 // FUNCTION: 0x004231C0
-void FUN_004231C0() {
-  if (!DAT_00C1DA02) {
-    DAT_00BF1AA4 = DAT_00BF1354;
-    DAT_00BF1AA8 = "UpdateStats";
-    DAT_00BF1AAC = 0;
-    DAT_00BF1AB0 = DAT_00BF1354;
-    DAT_00BF1AB4 = "GetStats";
-    DAT_00BF1AB8 = 0;
-    DAT_00BF1AC8 = DAT_00BF1354;
-    DAT_00BF1ACC = "GetStatsForOwners";
-    DAT_00BF1AD0 = 0;
-    DAT_00BF1ABC = DAT_00BF1354;
-    DAT_00BF1AC0 = "GetRankedStats";
-    DAT_00BF1AC4 = 0;
-    DAT_00BF1AD4 = DAT_00BF1354;
-    DAT_00BF1AD8 = "GetRankedStatsForOwners";
-    DAT_00BF1ADC = 0;
-    DAT_00BF1AE0 = DAT_00BF1354;
-    DAT_00BF1AE4 = "GetTopN";
-    DAT_00BF1AE8 = 0;
-    DAT_00BF1AEC = DAT_00BF1354;
-    DAT_00BF1AF0 = "GetTopNAndMe";
-    DAT_00BF1AF4 = 0;
-    DAT_00BF1AF8 = DAT_00BF1354;
-    DAT_00BF1AFC = "GetTopNAndStats";
-    DAT_00BF1B00 = 0;
-    DAT_00BF1B04 = DAT_00BF1354;
-    DAT_00BF1B08 = "GetDateRange";
-    DAT_00BF1B0C = 0;
-    DAT_00BF1B10 = DAT_00BF1354;
-    DAT_00BF1B14 = "TransactionException";
-    DAT_00BF1B18 = 0;
-    DAT_00C1DA02 = 1;
-  }
+void FUN_004231C0()
+{
+    if (!DAT_00C1DA02)
+    {
+        DAT_00BF1AA4 = DAT_00BF1354;
+        DAT_00BF1AA8 = "UpdateStats";
+        DAT_00BF1AAC = 0;
+        DAT_00BF1AB0 = DAT_00BF1354;
+        DAT_00BF1AB4 = "GetStats";
+        DAT_00BF1AB8 = 0;
+        DAT_00BF1AC8 = DAT_00BF1354;
+        DAT_00BF1ACC = "GetStatsForOwners";
+        DAT_00BF1AD0 = 0;
+        DAT_00BF1ABC = DAT_00BF1354;
+        DAT_00BF1AC0 = "GetRankedStats";
+        DAT_00BF1AC4 = 0;
+        DAT_00BF1AD4 = DAT_00BF1354;
+        DAT_00BF1AD8 = "GetRankedStatsForOwners";
+        DAT_00BF1ADC = 0;
+        DAT_00BF1AE0 = DAT_00BF1354;
+        DAT_00BF1AE4 = "GetTopN";
+        DAT_00BF1AE8 = 0;
+        DAT_00BF1AEC = DAT_00BF1354;
+        DAT_00BF1AF0 = "GetTopNAndMe";
+        DAT_00BF1AF4 = 0;
+        DAT_00BF1AF8 = DAT_00BF1354;
+        DAT_00BF1AFC = "GetTopNAndStats";
+        DAT_00BF1B00 = 0;
+        DAT_00BF1B04 = DAT_00BF1354;
+        DAT_00BF1B08 = "GetDateRange";
+        DAT_00BF1B0C = 0;
+        DAT_00BF1B10 = DAT_00BF1354;
+        DAT_00BF1B14 = "TransactionException";
+        DAT_00BF1B18 = 0;
+        DAT_00C1DA02 = 1;
+    }
 }

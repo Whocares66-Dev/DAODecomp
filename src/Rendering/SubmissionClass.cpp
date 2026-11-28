@@ -2,101 +2,118 @@
 #include "Renderer/SubmissionClass.h"
 #undef protected
 
-namespace std {
+namespace std
+{
 template <> bool vector<void *>::empty() const;
 }
 
 #include "ECBase/ECDynArray.h"
 
-namespace SmartData {
-class Attribute {
-public:
-  void *Get();
+namespace SmartData
+{
+class Attribute
+{
+  public:
+    void *Get();
 };
 } // namespace SmartData
 
-class ObjBase {
-public:
-  virtual void *unk00();
-  virtual void *unk04();
-  virtual void *unk08();
-  virtual void *unk0C();
-  virtual void *unk10();
-  virtual void *unk14();
-  virtual void *unk18();
+class ObjBase
+{
+  public:
+    virtual void *unk00();
+    virtual void *unk04();
+    virtual void *unk08();
+    virtual void *unk0C();
+    virtual void *unk10();
+    virtual void *unk14();
+    virtual void *unk18();
 };
 
 void _invalid_parameter_noinfo();
 
 // From src/Rendering/0x0046F080_Renderer_SubmissionClass_SetKeepCopy.cpp
 // FUNCTION: 0x0046F080
-void Renderer::SubmissionClass::SetKeepCopy(bool keep) {
-  if (keep) {
-    unk6C = unk6C | 8;
-    return;
-  }
-  unk6C = unk6C & 0xfffffff7;
-  return;
+void Renderer::SubmissionClass::SetKeepCopy(bool keep)
+{
+    if (keep)
+    {
+        unk6C = unk6C | 8;
+        return;
+    }
+    unk6C = unk6C & 0xfffffff7;
 }
 
 // From src/Rendering/0x0046F0A0_Renderer_SubmissionClass_KeepsCopy.cpp
 // FUNCTION: 0x0046F0A0
-bool Renderer::SubmissionClass::KeepsCopy() const {
-  bool b = (unsigned char)(unk6C >> 3) & (unsigned char)1;
-  return b;
+bool Renderer::SubmissionClass::KeepsCopy() const
+{
+    bool b = (unsigned char)(unk6C >> 3) & (unsigned char)1;
+    return b;
 }
 
 // From src/Rendering/0x0046F0B0_Renderer_SubmissionClass_SetForceDraw.cpp
 // FUNCTION: 0x0046F0B0
-void Renderer::SubmissionClass::SetForceDraw(bool force) {
-  if (force) {
-    unk6C |= 0x20;
-    return;
-  }
-  unk6C &= ~0x20u;
+void Renderer::SubmissionClass::SetForceDraw(bool force)
+{
+    if (force)
+    {
+        unk6C |= 0x20;
+        return;
+    }
+    unk6C &= ~0x20u;
 }
 
 // From src/Rendering/0x0046F0D0_Renderer_SubmissionClass_HasIncludes.cpp
 // FUNCTION: 0x0046F0D0
-bool Renderer::SubmissionClass::HasIncludes() {
-  unsigned char r = (unsigned char)(unk6C >> 4) & (unsigned char)1;
-  return r;
+bool Renderer::SubmissionClass::HasIncludes()
+{
+    unsigned char r = (unsigned char)(unk6C >> 4) & (unsigned char)1;
+    return r;
 }
 
 // From src/Rendering/0x0046F110_Renderer_SubmissionClass_SetCondition.cpp
 // FUNCTION: 0x0046F110
-void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond) {
-  if (condition != 0) {
-    condition->Release(1);
-  }
-  condition = cond;
-  cond->owner = this;
+void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
+{
+    if (condition != 0)
+    {
+        condition->Release(1);
+    }
+    condition = cond;
+    cond->owner = this;
 }
 
 // From
 // src/Rendering/0x0046F700_Renderer_SubmissionClass_GetFirstObjectMaterial.cpp
 // FUNCTION: 0x0046F700
-bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out) {
-  std::vector<void *> *v = &objects;
-  if (!v->empty()) {
-    void **p;
-    int n = 0;
-    if (v->_Myfirst == 0 ||
-        (n = ((int)v->_Mylast - (int)v->_Myfirst) >> 2) == 0) {
-      p = (void **)&ECBase::ECDynArray<void *>::s_default;
-    } else {
-      if (!((unsigned int)n > 0u)) {
-        _invalid_parameter_noinfo();
-      }
-      p = v->_Myfirst;
+bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
+{
+    std::vector<void *> *v = &objects;
+    if (!v->empty())
+    {
+        void **p;
+        int n = 0;
+        if (v->_Myfirst == 0 || (n = ((int)v->_Mylast - (int)v->_Myfirst) >> 2) == 0)
+        {
+            p = (void **)&ECBase::ECDynArray<void *>::s_default;
+        }
+        else
+        {
+            if (!((unsigned int)n > 0u))
+            {
+                _invalid_parameter_noinfo();
+            }
+            p = v->_Myfirst;
+        }
+        ObjBase *o = (ObjBase *)*p;
+        void *m = o->unk18();
+        if (m != 0)
+        {
+            void *r = ((SmartData::Attribute *)m)->Get();
+            *out = r;
+            return r != 0;
+        }
     }
-    ObjBase *o = (ObjBase *)*p;
-    void *m = o->unk18();
-    if (m != 0) {
-      void *r = ((SmartData::Attribute *)m)->Get();
-      *out = r;
-      return r != 0;
-    }
-  }
-  return false;
+    return false;
 }

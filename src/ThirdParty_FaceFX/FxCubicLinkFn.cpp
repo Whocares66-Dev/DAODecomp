@@ -1,12 +1,15 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxCubicLinkFn.h"
 
-namespace Stub {
+namespace Stub
+{
 OC3Ent::Face::FxObject *ReturnZero();
 }
 
-namespace OC3Ent {
-namespace Face {
+namespace OC3Ent
+{
+namespace Face
+{
 
 extern FxClass *DAT_00C4BD6C;
 FxClass *CreateFxLinkFnClass();
@@ -15,42 +18,46 @@ extern FxClass *DAT_00C4BD80;
 FxClass *CreateFxCubicLinkFnClass();
 
 // FUNCTION: 0x00A10400
-FxClass *CreateFxCubicLinkFnClass() {
-  return new FxClass("FxCubicLinkFn", 0,
-                     DAT_00C4BD6C ? DAT_00C4BD6C
-                                  : (DAT_00C4BD6C = CreateFxLinkFnClass()),
-                     sizeof(FxCubicLinkFn), Stub::ReturnZero);
+FxClass *CreateFxCubicLinkFnClass()
+{
+    return new FxClass("FxCubicLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+                       sizeof(FxCubicLinkFn), Stub::ReturnZero);
 }
 
 // FUNCTION: 0x00A10FD0
-FxCubicLinkFn::~FxCubicLinkFn() {}
+FxCubicLinkFn::~FxCubicLinkFn()
+{
+}
 
 // FUNCTION: 0x00A11060
-FxClass *FxCubicLinkFn::vf00() {
-  FxClass *type = DAT_00C4BD80;
-  if (!type)
-    DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
-  return type;
+FxClass *FxCubicLinkFn::vf00()
+{
+    FxClass *type = DAT_00C4BD80;
+    if (!type)
+        DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
+    return type;
 }
 
 // FUNCTION: 0x00A11080
-void FxCubicLinkFn::vf04() {
-  FxClass *type = DAT_00C4BD80;
-  if (!type)
-    DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
-  type->GetCurrentVersion();
+void FxCubicLinkFn::vf04()
+{
+    FxClass *type = DAT_00C4BD80;
+    if (!type)
+        DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
+    type->GetCurrentVersion();
 }
 
 // FUNCTION: 0x00A11CB0
-FxCubicLinkFn::FxCubicLinkFn() : description(" y = a * x ^3 ", -1) {
-  {
-    FxName linkName("cubic");
-    SetName(linkName);
-  }
-  {
-    Param param = {"a", 1.0f};
-    extraParams.PushBack(param);
-  }
+FxCubicLinkFn::FxCubicLinkFn() : description(" y = a * x ^3 ", -1)
+{
+    {
+        FxName linkName("cubic");
+        SetName(linkName);
+    }
+    {
+        Param param = {"a", 1.0f};
+        extraParams.PushBack(param);
+    }
 }
 
 // FUNCTION: 0x00A11D80 OC3Ent::Face::FxCubicLinkFn::`scalar deleting destructor'

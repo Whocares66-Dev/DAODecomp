@@ -18,12 +18,15 @@
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
 
-class GASIme : public GASObject {};
+class GASIme : public GASObject
+{
+};
 
-class GASImeProto : public GASPrototype<GASIme, GASEnvironment> {
-public:
-  GASImeProto(GASStringContext *psc, GASObject *pprototype,
-              const GASFunctionRef &constructor); // 0x009CB120
+class GASImeProto : public GASPrototype<GASIme, GASEnvironment>
+{
+  public:
+    GASImeProto(GASStringContext *psc, GASObject *pprototype,
+                const GASFunctionRef &constructor); // 0x009CB120
 };
 
 #endif

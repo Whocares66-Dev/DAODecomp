@@ -2,37 +2,40 @@
 
 #include "Fesl/FeslUnknown_0042A150.h"
 
-namespace Fesl {
+namespace Fesl
+{
 
 class FeslUnknown_004311C0;
 
 // The executable installs vftable 0x00AE4580. The constructor at
 // 0x00435190 initializes its next base at +0x2C.
-class FeslUnknown_0042C430 {
-public:
-  FeslUnknown_0042C430(); // 0x0042EF70
-  virtual __forceinline ~FeslUnknown_0042C430() {
-  } // 0x0042EB70 (scalar deleting)
-  virtual void FUN_0042C430(unsigned key, int arg); // 0x0042C430
+class FeslUnknown_0042C430
+{
+  public:
+    FeslUnknown_0042C430(); // 0x0042EF70
+    virtual __forceinline ~FeslUnknown_0042C430()
+    {
+    } // 0x0042EB70 (scalar deleting)
+    virtual void FUN_0042C430(unsigned key, int arg); // 0x0042C430
 
-  void FUN_0042EFB0(unsigned key, FeslUnknown_004311C0 *handler); // 0x0042EFB0
+    void FUN_0042EFB0(unsigned key, FeslUnknown_004311C0 *handler); // 0x0042EFB0
 
-  static __forceinline void operator delete(void *p) {
-    if (!DAT_00C1D9E0)
-      printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-      DAT_00C1D9E0->vf08_Free(p, 0);
-    else
-      free(p);
-  }
+    static __forceinline void operator delete(void *p)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(p, 0);
+        else
+            free(p);
+    }
 
-private:
-  FeslUnknown_0042A150 table;
-  FeslUnknown_004311C0 *activeHandler; // +0x24
-  int unk28;
+  private:
+    FeslUnknown_0042A150 table;
+    FeslUnknown_004311C0 *activeHandler; // +0x24
+    int unk28;
 };
 
-typedef char
-    FeslUnknown_0042C430Size[sizeof(FeslUnknown_0042C430) == 0x2C ? 1 : -1];
+typedef char FeslUnknown_0042C430Size[sizeof(FeslUnknown_0042C430) == 0x2C ? 1 : -1];
 
 } // namespace Fesl

@@ -12,55 +12,65 @@ class Resources;
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
-class AnimModelLod : public std::vector<void *> {
-public:
-  // 0x54 bytes. The constructor 0x00A6D960 copies the name (ECString) to +0x0,
-  // builds the arrays at +0x1C and +0x2C with ECDynArray(0) and the pointers at
-  // +0x3C/+0x44 with SynchSafePointer(0), zeroes +0x4C and +0x50; PollResources
-  // 0x00A6CB00 calls Resources::State on +0x1C's elements (4-byte stride) from
-  // the cursor at +0x4C and sets +0x50.
-  class Entry {
+class AnimModelLod : public std::vector<void *>
+{
   public:
-    Entry(const ECBase::ECString &name);
-    ~Entry();
-    bool PollResources();
-    void RequestResources();
-    ECBase::ECString name;
-    ECBase::ECDynArray<Resources> resources;
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<int> > ptrs;
-    Multithreading::SynchSafePointer<int> ptrA;
-    Multithreading::SynchSafePointer<int> ptrB;
-    unsigned int unk4C;
-    bool unk50;
-  };
-  __forceinline void **At(unsigned i) {
-    if (_Myfirst && i < size())
-      return &operator[](i);
-    return &s_defaultEntry;
-  }
-  __forceinline void Add(void *value) { push_back(value); }
-  __forceinline bool TryPollResult(AnimModel *&result) {
-    if (unk1D == true) {
-      if (!unk10)
-        return false;
-      result = (AnimModel *)((GraphicsStructures::ConstructTask *)unk10)->unk18;
-      delete unk10;
-      unk10 = 0;
-    } else {
-      result = 0;
+    // 0x54 bytes. The constructor 0x00A6D960 copies the name (ECString) to +0x0,
+    // builds the arrays at +0x1C and +0x2C with ECDynArray(0) and the pointers at
+    // +0x3C/+0x44 with SynchSafePointer(0), zeroes +0x4C and +0x50; PollResources
+    // 0x00A6CB00 calls Resources::State on +0x1C's elements (4-byte stride) from
+    // the cursor at +0x4C and sets +0x50.
+    class Entry
+    {
+      public:
+        Entry(const ECBase::ECString &name);
+        ~Entry();
+        bool PollResources();
+        void RequestResources();
+        ECBase::ECString name;
+        ECBase::ECDynArray<Resources> resources;
+        ECBase::ECDynArray<Multithreading::SynchSafePointer<int> > ptrs;
+        Multithreading::SynchSafePointer<int> ptrA;
+        Multithreading::SynchSafePointer<int> ptrB;
+        unsigned int unk4C;
+        bool unk50;
+    };
+    __forceinline void **At(unsigned i)
+    {
+        if (_Myfirst && i < size())
+            return &operator[](i);
+        return &s_defaultEntry;
     }
-    return true;
-  }
-  bool Poll(AnimModel **);
-  void DestroyEntries(bool);
-  ~AnimModelLod();
-  AnimModelLod(const std::wstring &, int, int, int, int);
-  AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *,
-               Multithreading::SynchSafePointer<int>, int, int, int, int, int);
-  static void *s_defaultEntry;
-  Multithreading::Task *unk10;
-  Multithreading::Event unk14;
-  unsigned int flags;
-  bool unk1C;
-  bool unk1D;
+    __forceinline void Add(void *value)
+    {
+        push_back(value);
+    }
+    __forceinline bool TryPollResult(AnimModel *&result)
+    {
+        if (unk1D == true)
+        {
+            if (!unk10)
+                return false;
+            result = (AnimModel *)((GraphicsStructures::ConstructTask *)unk10)->unk18;
+            delete unk10;
+            unk10 = 0;
+        }
+        else
+        {
+            result = 0;
+        }
+        return true;
+    }
+    bool Poll(AnimModel **);
+    void DestroyEntries(bool);
+    ~AnimModelLod();
+    AnimModelLod(const std::wstring &, int, int, int, int);
+    AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *, Multithreading::SynchSafePointer<int>, int, int, int, int,
+                 int);
+    static void *s_defaultEntry;
+    Multithreading::Task *unk10;
+    Multithreading::Event unk14;
+    unsigned int flags;
+    bool unk1C;
+    bool unk1D;
 };

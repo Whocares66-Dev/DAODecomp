@@ -4,76 +4,84 @@
 
 #include "Eclipse/UpdateTask.h"
 
-namespace Eclipse {
-class PlatformWin32 {
-public:
-  virtual ~PlatformWin32();
-  virtual bool IsWindowActive();
-  virtual void CreateMainWindow();
-  virtual bool DestroyMainWindow();
-  virtual void vf10();
-  virtual void CreateSplashScreen();
-  virtual bool PumpSplashScreenMessages();
-  virtual void DestroySplashScreen();
-  virtual int SetForegroundWindow();
-  virtual int ShowMainWindow();
+namespace Eclipse
+{
+class PlatformWin32
+{
+  public:
+    virtual ~PlatformWin32();
+    virtual bool IsWindowActive();
+    virtual void CreateMainWindow();
+    virtual bool DestroyMainWindow();
+    virtual void vf10();
+    virtual void CreateSplashScreen();
+    virtual bool PumpSplashScreenMessages();
+    virtual void DestroySplashScreen();
+    virtual int SetForegroundWindow();
+    virtual int ShowMainWindow();
 };
 } // namespace Eclipse
 
-class EclipseGame {
-public:
-  static EclipseGame *Get();
-  bool Initialize();
-  char pad0[0xc8];
-  Eclipse::PlatformWin32 *platform;
-  char padCC[0x124];
-  unsigned char unk1F0;
+class EclipseGame
+{
+  public:
+    static EclipseGame *Get();
+    bool Initialize();
+    char pad0[0xc8];
+    Eclipse::PlatformWin32 *platform;
+    char padCC[0x124];
+    unsigned char unk1F0;
 };
 
 #include "Stub.h"
 
-class ECLog {
-public:
-  static void Log(ECLog *, const wchar_t *, int, unsigned short,
-                  const wchar_t *, ...);
+class ECLog
+{
+  public:
+    static void Log(ECLog *, const wchar_t *, int, unsigned short, const wchar_t *, ...);
 };
 
-namespace EngineServices {
+namespace EngineServices
+{
 int Get();
 ECLog *GetLog();
 } // namespace EngineServices
 
-inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1) {}
+inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
+{
+}
 
 // From src/App/0x004027A0_Eclipse_InitializeTask_GetName.cpp
 // FUNCTION: 0x004027A0
-const char *Eclipse::InitializeTask::GetName() { return "I"; }
+const char *Eclipse::InitializeTask::GetName()
+{
+    return "I";
+}
 
 // From src/App/0x00410BF0_Eclipse_InitializeTask_Execute.cpp
 // FUNCTION: 0x00410BF0
-int Eclipse::InitializeTask::Execute(float dt) {
-  int result;
-  if (EclipseGame::Get()->Initialize() == true) {
-    if (!Stub::ReturnFalse() && EngineServices::Get())
-      ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
-                 L"Initialize - Initialization Complete");
-    Multithreading::Task *task = new Eclipse::UpdateTask();
-    reinterpret_cast<Multithreading::ThreadManager *>(
-        Multithreading::ThreadManager::Get())
-        ->QueueTask(task, 0);
-    EclipseGame *game = EclipseGame::Get();
-    game->platform->ShowMainWindow();
-    EclipseGame::Get()->unk1F0 = 1;
-    result = 3;
-  } else {
-    if (!Stub::ReturnFalse() && EngineServices::Get())
-      ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
-                 L"Failed to Initialize Eclipse");
-    reinterpret_cast<Multithreading::ThreadManager *>(
-        Multithreading::ThreadManager::Get())
-        ->RequestShutdown();
-    result = 5;
-  }
-  delete (Multithreading::Task *)this;
-  return result;
+int Eclipse::InitializeTask::Execute(float dt)
+{
+    int result;
+    if (EclipseGame::Get()->Initialize() == true)
+    {
+        if (!Stub::ReturnFalse() && EngineServices::Get())
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
+                       L"Initialize - Initialization Complete");
+        Multithreading::Task *task = new Eclipse::UpdateTask();
+        reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
+        EclipseGame *game = EclipseGame::Get();
+        game->platform->ShowMainWindow();
+        EclipseGame::Get()->unk1F0 = 1;
+        result = 3;
+    }
+    else
+    {
+        if (!Stub::ReturnFalse() && EngineServices::Get())
+            ECLog::Log(EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0, L"Failed to Initialize Eclipse");
+        reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->RequestShutdown();
+        result = 5;
+    }
+    delete (Multithreading::Task *)this;
+    return result;
 }

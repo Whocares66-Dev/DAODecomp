@@ -4,12 +4,16 @@
 
 #include "Core/PointerArray.h"
 
-class Owner {
-public:
-  int unk0;
-  Core::PointerArray arr; // at +4
-  void Forward();
+class Owner
+{
+  public:
+    int unk0;
+    Core::PointerArray arr; // at +4
+    void Forward();
 };
 
 // FUNCTION: 0x00A56370
-void Owner::Forward() { arr.Free(); }
+void Owner::Forward()
+{
+    arr.Free();
+}

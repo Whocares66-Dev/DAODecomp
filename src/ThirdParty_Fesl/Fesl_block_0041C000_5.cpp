@@ -1,5 +1,5 @@
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
-#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
+#include "Physics/ISimulatable.h"          // verified class header (tools/adopt.py)
 #include <windows.h>
 #include <string.h>
 #include "Fesl/Allocator.h"
@@ -10,180 +10,204 @@ typedef void(__thiscall *Release)(void *);
 
 void __cdecl operator delete(void *) throw();
 
-namespace Physics {}
+namespace Physics
+{
+}
 
 extern "C" int __cdecl printf(const char *, ...);
-struct FeslBuffer {
-  char pad[0x414];
-  int error;
+struct FeslBuffer
+{
+    char pad[0x414];
+    int error;
 };
-class FeslBufferOwner {
-public:
-  int unk0;
-  FeslBuffer *unk4;
-  void FUN_00436AE0(unsigned short *);
-  void FUN_00436DE0(char *, int);
+class FeslBufferOwner
+{
+  public:
+    int unk0;
+    FeslBuffer *unk4;
+    void FUN_00436AE0(unsigned short *);
+    void FUN_00436DE0(char *, int);
 };
 extern Fesl::Allocator *DAT_00C1D9E0;
 typedef int(__thiscall *Size)(void *);
 typedef void(__thiscall *Insert)(void *, char *, char *);
 // Reads pairs of strings and inserts them into the object.
 
-struct FeslInterface {
-  virtual void unk00();
-  virtual void unk04();
-  virtual void unk08();
-  virtual void unk0C();
-  virtual void unk10();
-  virtual void unk14();
-  virtual void unk18();
-  virtual void unk1C();
-  virtual void unk20();
-  virtual unsigned int unk24();
+struct FeslInterface
+{
+    virtual void unk00();
+    virtual void unk04();
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual unsigned int unk24();
 };
 
-struct FeslObject {
-  int unk0;
-  FeslInterface *unk4;
-  unsigned int FUN_0041E2B0();
+struct FeslObject
+{
+    int unk0;
+    FeslInterface *unk4;
+    unsigned int FUN_0041E2B0();
 };
 
 // Returns the wrapped object's virtual result, or zero when absent.
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 void TelemApiUpdate(int value);
 }
-class FUN_0041E520 {
-public:
-  void Run(int unused);
-  int pad0[2];
-  int value;
+class FUN_0041E520
+{
+  public:
+    void Run(int unused);
+    int pad0[2];
+    int value;
 };
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 void __cdecl TelemApiControl(void *, int, int, int);
 }
 
-struct Wrapper {
-  int pad0[3];
-  void *unk0C;
-  int pad10[2];
-  int unk18;
-  void FUN_0041E530(char param);
+struct Wrapper
+{
+    int pad0[3];
+    void *unk0C;
+    int pad10[2];
+    int unk18;
+    void FUN_0041E530(char param);
 };
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 int TelemApiStatus(int id, unsigned tag, int a, int b);
 void TelemApiEvent(int id, int a, int b, int c);
 } // namespace DirtySDK
 
-struct FUN_0041E560 {
-  int pad0[3];
-  int id;
-  int Invoke(int a, int b, int c);
+struct FUN_0041E560
+{
+    int pad0[3];
+    int id;
+    int Invoke(int a, int b, int c);
 };
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 void TelemApiControl(int a, unsigned int b, int c, int d);
 }
 
 // Performs a telemetry API control and sets the object's state to 2.
 
-struct Interface {
-  virtual void unused();
-  virtual void send(int, int, const void *);
+struct Interface
+{
+    virtual void unused();
+    virtual void send(int, int, const void *);
 };
 extern void *DAT_00C1DA20;
 extern char *__fastcall FUN_00431850(void *);
 // Sends connection and local hardware data through the interface.
 
-struct VersionInfo {
-  DWORD size, major, minor, build, platform;
-  DWORD servicePack[32];
-  WORD spMajor, spMinor, suite;
-  BYTE product, reserved;
+struct VersionInfo
+{
+    DWORD size, major, minor, build, platform;
+    DWORD servicePack[32];
+    WORD spMajor, spMinor, suite;
+    BYTE product, reserved;
 };
 // Identifies the Windows release using version and system metrics.
 
-extern struct {
-  char pad0[0xd4];
-  struct {
-    struct {
-      void *unk00;
-      int(__thiscall *unk04)(void *, int, int, int);
-    } *vtable;
-  } *unkD4;
+extern struct
+{
+    char pad0[0xd4];
+    struct
+    {
+        struct
+        {
+            void *unk00;
+            int(__thiscall *unk04)(void *, int, int, int);
+        } *vtable;
+    } *unkD4;
 } *DAT_00C1D9E4;
 
-template <class T> __forceinline int Forward(T *p, int a, int b, int c) {
-  if (p)
-    return p->vtable->unk04(p, a, b, c);
-  return -1;
+template <class T> __forceinline int Forward(T *p, int a, int b, int c)
+{
+    if (p)
+        return p->vtable->unk04(p, a, b, c);
+    return -1;
 }
 
 // Forwards three arguments to the interface at offset 0xd4 when present.
 
 // From src/ThirdParty_Fesl/0x0041D080_FUN_0041D080.cpp
 // FUNCTION: 0x0041D080
-int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in) {
-  unsigned short count = 0;
-  in->FUN_00436AE0(&count);
-  if (!DAT_00C1D9E0)
-    printf("no FESL allocator defined\n");
-  Fesl::Allocator *allocator = DAT_00C1D9E0;
-  char *key =
-      (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[6])(self), 2);
-  if (!DAT_00C1D9E0)
-    printf("no FESL allocator defined\n");
-  allocator = DAT_00C1D9E0;
-  char *value =
-      (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[7])(self), 2);
-  for (unsigned short i = 0; i < count; ++i) {
-    in->FUN_00436DE0(key, ((Size)(*(void ***)self)[6])(self));
-    in->FUN_00436DE0(value, ((Size)(*(void ***)self)[7])(self));
-    ((Insert)(*(void ***)self)[9])(self, key, value);
-  }
-  if (!DAT_00C1D9E0)
-    printf("no FESL allocator defined\n");
-  DAT_00C1D9E0->vf08_Free(key, 2);
-  if (!DAT_00C1D9E0)
-    printf("no FESL allocator defined\n");
-  DAT_00C1D9E0->vf08_Free(value, 2);
-  return in->unk4->error;
+int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in)
+{
+    unsigned short count = 0;
+    in->FUN_00436AE0(&count);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    Fesl::Allocator *allocator = DAT_00C1D9E0;
+    char *key = (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[6])(self), 2);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    allocator = DAT_00C1D9E0;
+    char *value = (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[7])(self), 2);
+    for (unsigned short i = 0; i < count; ++i)
+    {
+        in->FUN_00436DE0(key, ((Size)(*(void ***)self)[6])(self));
+        in->FUN_00436DE0(value, ((Size)(*(void ***)self)[7])(self));
+        ((Insert)(*(void ***)self)[9])(self, key, value);
+    }
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(key, 2);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(value, 2);
+    return in->unk4->error;
 }
 
 // From src/ThirdParty_Fesl/0x0041E2B0_FUN_0041E2B0.cpp
 // FUNCTION: 0x0041E2B0
-unsigned int FeslObject::FUN_0041E2B0() {
-  if (unk4 != 0)
-    return unk4->unk24();
-  return 0;
+unsigned int FeslObject::FUN_0041E2B0()
+{
+    if (unk4 != 0)
+        return unk4->unk24();
+    return 0;
 }
 
 // From src/ThirdParty_Fesl/0x0041E430_FUN_0041E430.cpp
 // FUNCTION: 0x0041E430
-void __fastcall FUN_0041E430(char *self) {
-  int result = -205;
-  if (*(char **)(self + 0xe0)) {
-    void *p = *(void **)(*(char **)(self + 0xe0) + 0x33c0);
-    (*(Callback **)p)[2](p, 0, &result);
-    p = *(void **)(self + 0xdc);
-    (*(Release **)p)[5](p);
-  }
-  if (*(char **)(self + 0xf4)) {
-    void *p = *(void **)(*(char **)(self + 0xf4) + 0x33c0);
-    (*(Callback **)p)[2](p, 0, &result);
-    p = *(void **)(self + 0xf0);
-    (*(Release **)p)[5](p);
-  }
+void __fastcall FUN_0041E430(char *self)
+{
+    int result = -205;
+    if (*(char **)(self + 0xe0))
+    {
+        void *p = *(void **)(*(char **)(self + 0xe0) + 0x33c0);
+        (*(Callback **)p)[2](p, 0, &result);
+        p = *(void **)(self + 0xdc);
+        (*(Release **)p)[5](p);
+    }
+    if (*(char **)(self + 0xf4))
+    {
+        void *p = *(void **)(*(char **)(self + 0xf4) + 0x33c0);
+        (*(Callback **)p)[2](p, 0, &result);
+        p = *(void **)(self + 0xf0);
+        (*(Release **)p)[5](p);
+    }
 }
 
 // From src/ThirdParty_Fesl/0x0041E6A0_FUN_0041E6A0.cpp
 // FUNCTION: 0x0041E6A0
-void __fastcall FUN_0041E6A0(Interface *self) {
-  int state = *(int *)FUN_00431850(DAT_00C1DA20);
-  if (state == 0 || state == 1)
-    self->send(0x434f4e4e, 0x45564e53, 0);
-  char *data = FUN_00431850(DAT_00C1DA20);
-  self->send(0x48445752, 0x4c4f434c, data + 0x44a);
+void __fastcall FUN_0041E6A0(Interface *self)
+{
+    int state = *(int *)FUN_00431850(DAT_00C1DA20);
+    if (state == 0 || state == 1)
+        self->send(0x434f4e4e, 0x45564e53, 0);
+    char *data = FUN_00431850(DAT_00C1DA20);
+    self->send(0x48445752, 0x4c4f434c, data + 0x44a);
 }

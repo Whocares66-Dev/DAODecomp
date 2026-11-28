@@ -1,5 +1,6 @@
 ---
-Language: Cpp
+# Stock Microsoft preset (matching DAOLib & MSVC), plus only the 3 guards required for VC8 / daocheck.py compatibility.
+BasedOnStyle: Microsoft
 # Required for VC8 (C++03): prevents collapsing nested template closing brackets `> >` into `>>`.
 Standard: Cpp03
 # Required for VC8: macro guards and declaration-count-sensitive codegen depend on exact include order.

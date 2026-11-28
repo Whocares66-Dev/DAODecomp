@@ -12,35 +12,40 @@
 #include "CResRef.h"
 #include "SetQuickslotMessage.h" // verified class header (tools/adopt.py)
 
-class CCCreatureStats {
-public:
-  void SetQuickslot(unsigned int slot, int ability, std::wstring name,
-                    CResRef ref);
-  void RebuildQuickbar();
-  void UpdateQuickbarUsable();
+class CCCreatureStats
+{
+  public:
+    void SetQuickslot(unsigned int slot, int ability, std::wstring name, CResRef ref);
+    void RebuildQuickbar();
+    void UpdateQuickbarUsable();
 };
 
-namespace SmartData {
-class Attribute {
-public:
-  CCCreatureStats *Get() throw();
-  CCCreatureStats *operator->() throw() { return Get(); }
+namespace SmartData
+{
+class Attribute
+{
+  public:
+    CCCreatureStats *Get() throw();
+    CCCreatureStats *operator->() throw()
+    {
+        return Get();
+    }
 };
 } // namespace SmartData
 
-class CCCreature {
-public:
-  int pad0[0x7C4 / 4];
-  SmartData::Attribute attribute;
-  bool HandleMessage_SetQuickslotMessage(SetQuickslotMessage *m);
+class CCCreature
+{
+  public:
+    int pad0[0x7C4 / 4];
+    SmartData::Attribute attribute;
+    bool HandleMessage_SetQuickslotMessage(SetQuickslotMessage *m);
 };
 
 // FUNCTION: 0x006A74B0
-bool CCCreature::HandleMessage_SetQuickslotMessage(SetQuickslotMessage *m) {
-  attribute->SetQuickslot(
-      m->unk8, m->unkC, m->text10,
-      reinterpret_cast<const ECBase::ECString &>(m->text2C));
-  attribute->RebuildQuickbar();
-  attribute->UpdateQuickbarUsable();
-  return true;
+bool CCCreature::HandleMessage_SetQuickslotMessage(SetQuickslotMessage *m)
+{
+    attribute->SetQuickslot(m->unk8, m->unkC, m->text10, reinterpret_cast<const ECBase::ECString &>(m->text2C));
+    attribute->RebuildQuickbar();
+    attribute->UpdateQuickbarUsable();
+    return true;
 }

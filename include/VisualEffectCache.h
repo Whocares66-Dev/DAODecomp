@@ -7,29 +7,31 @@
 #include "WStringArray.h"
 #include "FixedArray.h"
 
-class VisualEffectCache : public TwoDimArrayCache {
-public:
-  class VisualEffectEntry : public TwoDimArrayCache::Entry {
+class VisualEffectCache : public TwoDimArrayCache
+{
   public:
-    virtual void Load(); // override slot 1, matched, 0x007E9E00
-    VisualEffectEntry();
-    unsigned char unk0C;
-    unsigned char pauseAnimate;
-    unsigned char crustEffect;
-    unsigned char fixedOrientation;
-    ECBase::ECString blendTreeName;
-    ECBase::ECString tint;
-    ECBase::ECString durationSound;
-    float durationSoundVolume;
-    float durationSoundPitch;
-    ECBase::ECString impactSound;
-    float impactSoundVolume;
-    float impactSoundPitch;
-    ECBase::ECString cessationSound;
-    float cessationSoundVolume;
-    float cessationSoundPitch;
-    WStringArray modelNames;
-    FixedArray<float> sizes;
-  };
-  virtual VisualEffectEntry *CreateEntry();
+    class VisualEffectEntry : public TwoDimArrayCache::Entry
+    {
+      public:
+        virtual void Load(); // override slot 1, matched, 0x007E9E00
+        VisualEffectEntry();
+        unsigned char unk0C;
+        unsigned char pauseAnimate;
+        unsigned char crustEffect;
+        unsigned char fixedOrientation;
+        ECBase::ECString blendTreeName;
+        ECBase::ECString tint;
+        ECBase::ECString durationSound;
+        float durationSoundVolume;
+        float durationSoundPitch;
+        ECBase::ECString impactSound;
+        float impactSoundVolume;
+        float impactSoundPitch;
+        ECBase::ECString cessationSound;
+        float cessationSoundVolume;
+        float cessationSoundPitch;
+        WStringArray modelNames;
+        FixedArray<float> sizes;
+    };
+    virtual VisualEffectEntry *CreateEntry();
 };

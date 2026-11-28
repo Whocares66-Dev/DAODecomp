@@ -1,17 +1,23 @@
 #pragma once
 #include "Messages/Message.h"
 
-class PartyPlotItemsChangedMessage : public Messages::Message {
-public:
-  PartyPlotItemsChangedMessage() {}
-  virtual void *GetName();
-  virtual void *GetType();
-  virtual void *Clone();
-  virtual void InitType();
-  virtual void Read(void *stream) {}
-  static void *Create();
-  static Messages::ClassInfo s_classInfo;
-  struct GetType {
-    static unsigned int s_guard;
-  };
+class PartyPlotItemsChangedMessage : public Messages::Message
+{
+  public:
+    PartyPlotItemsChangedMessage()
+    {
+    }
+    virtual void *GetName();
+    virtual void *GetType();
+    virtual void *Clone();
+    virtual void InitType();
+    virtual void Read(void *stream)
+    {
+    }
+    static void *Create();
+    static Messages::ClassInfo s_classInfo;
+    struct GetType
+    {
+        static unsigned int s_guard;
+    };
 };

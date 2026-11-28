@@ -2,6 +2,6 @@
 #include "gfx/GFxMovieClipLoader.h"
 
 // FUNCTION: 0x009BB0F0
-GASMovieClipLoaderCtorFunction::GASMovieClipLoaderCtorFunction(
-    GASStringContext *)
-    : GASCFunctionObject(GlobalCtor) {}
+GASMovieClipLoaderCtorFunction::GASMovieClipLoaderCtorFunction(GASStringContext *) : GASCFunctionObject(GlobalCtor)
+{
+}

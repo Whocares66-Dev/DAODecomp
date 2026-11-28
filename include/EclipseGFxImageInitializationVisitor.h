@@ -11,10 +11,9 @@
 // and a member of the resource (+0xC)).
 #include "gfx/GFxPlayer.h"
 
-class EclipseGFxImageInitializationVisitor
-    : public GFxMovieDef::ResourceVisitor {
-public:
-  virtual void Visit(GFxMovieDef *pmovieDef, GFxResource *presource,
-                     GFxResourceId rid,
-                     const char *pexportName); // slot 1, 0x005110B0
+class EclipseGFxImageInitializationVisitor : public GFxMovieDef::ResourceVisitor
+{
+  public:
+    virtual void Visit(GFxMovieDef *pmovieDef, GFxResource *presource, GFxResourceId rid,
+                       const char *pexportName); // slot 1, 0x005110B0
 };

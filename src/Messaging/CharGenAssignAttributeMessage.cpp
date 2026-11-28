@@ -5,54 +5,62 @@ extern unsigned int DAT_00C1D264;
 
 // From src/Messaging/0x007FC1D0_CharGenAssignAttributeMessage_GetType.cpp
 // FUNCTION: 0x007FC1D0
-void *CharGenAssignAttributeMessage::GetType() {
-  static unsigned int s_guard;
-  if ((s_guard & 1) == 0) {
-    s_guard = s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void *CharGenAssignAttributeMessage::GetType()
+{
+    static unsigned int s_guard;
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  return &s_classInfo;
+    return &s_classInfo;
 }
 
 // From src/Messaging/0x007FC210_CharGenAssignAttributeMessage_InitType.cpp
 // FUNCTION: 0x007FC210
-void CharGenAssignAttributeMessage::InitType() {
-  if ((GetType::s_guard & 1) == 0) {
-    GetType::s_guard = GetType::s_guard | 1;
-    if ((DAT_00C1D264 & 1) == 0) {
-      DAT_00C1D264 = DAT_00C1D264 | 1;
-      Messages::GameMessage::s_classInfo.parent =
-          &Messages::Message::s_classInfo;
+void CharGenAssignAttributeMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((DAT_00C1D264 & 1) == 0)
+        {
+            DAT_00C1D264 = DAT_00C1D264 | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-  }
-  if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0) {
-    DAT_00C1D264 = DAT_00C1D264 | 1;
-    Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-  }
+    if (s_classInfo.id == -1 && (DAT_00C1D264 & 1) == 0)
+    {
+        DAT_00C1D264 = DAT_00C1D264 | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
 }
 
 // From src/Messaging/0x007FC270_CharGenAssignAttributeMessage_GetName.cpp
 // FUNCTION: 0x007FC270
-void *CharGenAssignAttributeMessage::GetName() {
-  static ECBase::ECString s_name(L"CharGenAssignAttributeMessage");
-  return &s_name;
+void *CharGenAssignAttributeMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenAssignAttributeMessage");
+    return &s_name;
 }
 
 // From src/Messaging/0x007FC6B0_CharGenAssignAttributeMessage_Create.cpp
 // FUNCTION: 0x007FC6B0
-void *CharGenAssignAttributeMessage::Create() {
-  CharGenAssignAttributeMessage *p = new CharGenAssignAttributeMessage();
-  return p;
+void *CharGenAssignAttributeMessage::Create()
+{
+    CharGenAssignAttributeMessage *p = new CharGenAssignAttributeMessage();
+    return p;
 }
 
 // From src/Messaging/0x007FC920_CharGenAssignAttributeMessage_Clone.cpp
 // FUNCTION: 0x007FC920
-void *CharGenAssignAttributeMessage::Clone() {
-  return new CharGenAssignAttributeMessage(*this);
+void *CharGenAssignAttributeMessage::Clone()
+{
+    return new CharGenAssignAttributeMessage(*this);
 }

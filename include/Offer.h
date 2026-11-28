@@ -5,41 +5,39 @@
 struct _SYSTEMTIME;
 typedef _SYSTEMTIME SYSTEMTIME;
 
-class Offer {
-public:
-  void MarkStaleIfOlderThanADay(); // 0x00498830
-  Offer();                         // 0x00497360
-  Offer(const Offer &other);       // 0x00497B90
-  Offer(const ECBase::ECString &p1, const ECBase::ECString &p2,
-        const ECBase::ECString &p3, ECBase::ECString *p4,
-        const ECBase::ECString &p5, const ECBase::ECString &p6,
-        const ECBase::ECString &p7, const ECBase::ECString &p8,
-        const ECBase::ECString &p9, const ECBase::ECString &p10,
-        const ECBase::ECString &p11, const ECBase::ECString &p12,
-        const ECBase::ECString &p13, const ECBase::ECString &p14,
-        unsigned char p15, unsigned char p16, unsigned char p17); // 0x00498C10
-  bool ParseDate(SYSTEMTIME *systemTime);                         // 0x00498130
-  Offer &operator=(const Offer &other);                           // 0x00497DD0
-  ~Offer();                                                       // 0x00497460
+class Offer
+{
+  public:
+    void MarkStaleIfOlderThanADay(); // 0x00498830
+    Offer();                         // 0x00497360
+    Offer(const Offer &other);       // 0x00497B90
+    Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBase::ECString &p3, ECBase::ECString *p4,
+          const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
+          const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
+          const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
+          const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17); // 0x00498C10
+    bool ParseDate(SYSTEMTIME *systemTime);                                                      // 0x00498130
+    Offer &operator=(const Offer &other);                                                        // 0x00497DD0
+    ~Offer();                                                                                    // 0x00497460
 
-  ECBase::ECString unk00;  // +0x0
-  ECBase::ECString unk1C;  // +0x1C
-  ECBase::ECString unk38;  // +0x38
-  int unk54;               // +0x54
-  ECBase::ECString unk58;  // +0x58
-  ECBase::ECString unk74;  // +0x74
-  ECBase::ECString unk90;  // +0x90
-  ECBase::ECString unkAC;  // +0xAC
-  ECBase::ECString unkC8;  // +0xC8
-  ECBase::ECString unkE4;  // +0xE4
-  ECBase::ECString unk100; // +0x100
-  ECBase::ECString unk11C; // +0x11C
-  ECBase::ECString unk138; // +0x138
-  ECBase::ECString unk154; // +0x154
-  unsigned char unk170;    // +0x170
-  unsigned char unk171;    // +0x171
-  unsigned char unk172;    // +0x172
-  unsigned char unk173;    // +0x173
+    ECBase::ECString unk00;  // +0x0
+    ECBase::ECString unk1C;  // +0x1C
+    ECBase::ECString unk38;  // +0x38
+    int unk54;               // +0x54
+    ECBase::ECString unk58;  // +0x58
+    ECBase::ECString unk74;  // +0x74
+    ECBase::ECString unk90;  // +0x90
+    ECBase::ECString unkAC;  // +0xAC
+    ECBase::ECString unkC8;  // +0xC8
+    ECBase::ECString unkE4;  // +0xE4
+    ECBase::ECString unk100; // +0x100
+    ECBase::ECString unk11C; // +0x11C
+    ECBase::ECString unk138; // +0x138
+    ECBase::ECString unk154; // +0x154
+    unsigned char unk170;    // +0x170
+    unsigned char unk171;    // +0x171
+    unsigned char unk172;    // +0x172
+    unsigned char unk173;    // +0x173
 };
 typedef char Offer_off_unk00[offsetof(Offer, unk00) == 0x0 ? 1 : -1];
 typedef char Offer_off_unk1C[offsetof(Offer, unk1C) == 0x1C ? 1 : -1];

@@ -106,91 +106,120 @@ class FadeCompleteMessage;
 class FilterScreenshotListMessage;
 class FindAbilityChainsMessage;
 class FocusCameraOnObject;
-namespace GUI {
+namespace GUI
+{
 class DialogBoxClosedMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class ForceInventoryRefreshMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToCodexMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToForgotPasswordMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToForumsMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToGuiWithFollowerMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToItemMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToJournalPRCTabMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToLevelUpMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToOnlineProfileMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToQuestMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class GoToStoreMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class HideCharGenGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class HideContainerGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class HideInventoryGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class HideJournalGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class InvokeCallbackMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class SetCursorMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class ShowCharGenGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class ShowContainerGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class ShowDialogBoxMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class ShowInventoryGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class ShowItemSplitDialogMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class ShowJournalGUIMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class StartDraggingMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class StopDraggingMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class TestSoundSetMessage;
 }
-namespace GUI {
+namespace GUI
+{
 class UpdateFloatyLayerStageSizeMessage;
 }
 class GUICanDeleteSSMessage;
@@ -231,10 +260,12 @@ class LoadScreenshotInfoMessage;
 class LoadSeededCharactersMessage;
 class MarkAllCodexAsReadMessage;
 class MarkCodexAsReadMessage;
-namespace Messages {
+namespace Messages
+{
 class GameMessage;
 }
-namespace Messages {
+namespace Messages
+{
 class Message;
 }
 class MoveCharacterToLocationMessage;
@@ -370,17 +401,21 @@ class WorldMapSwapMapsMessage;
 class CCPlaceable;
 class CClientExoApp;
 class CClientOptions;
-namespace GUI {
+namespace GUI
+{
 class DragonAgeGUISystem;
 }
-namespace GUI {
+namespace GUI
+{
 class GUISystem;
 }
-namespace GUI {
+namespace GUI
+{
 class ScaleformManager;
 }
 class GameMode;
-namespace GUI {
+namespace GUI
+{
 class GUILogin;
 }
 class GameModePartyPicker;
@@ -405,55 +440,72 @@ class CCCreature;
 class CCItem;
 class CCParty;
 class ConversationData;
-namespace Eclipse {
+namespace Eclipse
+{
 class GroupedInputMappings;
 }
-namespace GUI {
+namespace GUI
+{
 class GUICharGen;
 }
-namespace GUI {
+namespace GUI
+{
 class GUILevelUp;
 }
-namespace GUI {
+namespace GUI
+{
 class GUICommunityFeatures;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIInventory;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIStore;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIBookback;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIContentManager;
 }
-namespace GUI {
+namespace GUI
+{
 class GUICrafting;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIDebugOptions;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIFadeToBlackLoading;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIItemExamine;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIPopupLayer;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIPurchaseConfirm;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIScreenshots;
 }
-namespace GUI {
+namespace GUI
+{
 class GUICharGenBase;
 }
-namespace GUI {
+namespace GUI
+{
 class GUIPaperdoll;
 }
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -465,15 +517,21 @@ class Store;
 class TutorialControl;
 class WorldMap;
 
-namespace Messages {
-namespace Private {
-template <class Receiver, class MessageType,
-          bool (Receiver::*Handler)(const MessageType &)>
-class MemberFunctionMessageHandler : public MessageHandler {
-public:
-  MemberFunctionMessageHandler() {}
-  virtual ~MemberFunctionMessageHandler() {}
-  virtual bool Handle(void *receiver, void *message);
+namespace Messages
+{
+namespace Private
+{
+template <class Receiver, class MessageType, bool (Receiver::*Handler)(const MessageType &)>
+class MemberFunctionMessageHandler : public MessageHandler
+{
+  public:
+    MemberFunctionMessageHandler()
+    {
+    }
+    virtual ~MemberFunctionMessageHandler()
+    {
+    }
+    virtual bool Handle(void *receiver, void *message);
 };
 } // namespace Private
 } // namespace Messages

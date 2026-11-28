@@ -21,36 +21,44 @@
 #include <stddef.h>
 #include <string.h>
 
-namespace Math {
+namespace Math
+{
 
-class PointUA4f {
-public:
-  __forceinline PointUA4f() {
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    w = 1.0f;
-  }
-  __forceinline PointUA4f(float x_, float y_, float z_, float w_) {
-    x = x_;
-    y = y_;
-    z = z_;
-    w = w_;
-  }
-  __forceinline ~PointUA4f() {}
-  static __forceinline PointUA4f &GetOrigin() {
-    static PointUA4f s_vector;
-    return s_vector;
-  } // 0x00456320
-  // Inline memcpy assignment without Vector4f's self check:
-  // AgeMapKey::AgeMapKey 0x0053FF80 copies GetOrigin() into its color so (its
-  // last dword move is ordered before the scale stores; member-wise assignment
-  // orders them the other way).
-  __forceinline PointUA4f &operator=(const PointUA4f &o) {
-    memcpy((void *)this, (const void *)&o, sizeof(*this));
-    return *this;
-  }
-  float x, y, z, w;
+class PointUA4f
+{
+  public:
+    __forceinline PointUA4f()
+    {
+        x = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
+        w = 1.0f;
+    }
+    __forceinline PointUA4f(float x_, float y_, float z_, float w_)
+    {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
+    }
+    __forceinline ~PointUA4f()
+    {
+    }
+    static __forceinline PointUA4f &GetOrigin()
+    {
+        static PointUA4f s_vector;
+        return s_vector;
+    } // 0x00456320
+    // Inline memcpy assignment without Vector4f's self check:
+    // AgeMapKey::AgeMapKey 0x0053FF80 copies GetOrigin() into its color so (its
+    // last dword move is ordered before the scale stores; member-wise assignment
+    // orders them the other way).
+    __forceinline PointUA4f &operator=(const PointUA4f &o)
+    {
+        memcpy((void *)this, (const void *)&o, sizeof(*this));
+        return *this;
+    }
+    float x, y, z, w;
 };
 
 } // namespace Math

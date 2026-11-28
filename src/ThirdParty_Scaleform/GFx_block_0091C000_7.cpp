@@ -6,31 +6,32 @@
 #include <wchar.h>
 #include "GStd.h"
 
-struct GFxLoaderState {
-  char pad[0x10];
-  GFxFileOpener *opener;
+struct GFxLoaderState
+{
+    char pad[0x10];
+    GFxFileOpener *opener;
 };
 // GFxLoadVarsTask owns this context rather than the public GFxLoader facade.
-class LoadStateContext {
-public:
-  char pad[0x10];
-  GFxLoaderState *state;
-  GPtr<GFxLog> log;
-  GFile *FUN_0091DD20(const char *, unsigned);
+class LoadStateContext
+{
+  public:
+    char pad[0x10];
+    GFxLoaderState *state;
+    GPtr<GFxLog> log;
+    GFile *FUN_0091DD20(const char *, unsigned);
 };
 // Opens a file through the installed opener, or logs its absence.
 
 // From src/ThirdParty_Scaleform/0x0091DD20_FUN_0091DD20.cpp
 // FUNCTION: 0x0091DD20
-GFile *LoadStateContext::FUN_0091DD20(const char *filename, unsigned flags) {
-  GFxFileOpener *opener = state->opener;
-  if (!opener) {
-    if (log && !(flags & 0x200000))
-      log->LogError(
-          "Error: GFxLoader failed to open '%s', GFxFileOpener not installed\n",
-          filename);
-    return 0;
-  }
-  return opener->OpenFileEx(filename,
-                            (flags & 0x200000) ? GPtr<GFxLog>() : log);
+GFile *LoadStateContext::FUN_0091DD20(const char *filename, unsigned flags)
+{
+    GFxFileOpener *opener = state->opener;
+    if (!opener)
+    {
+        if (log && !(flags & 0x200000))
+            log->LogError("Error: GFxLoader failed to open '%s', GFxFileOpener not installed\n", filename);
+        return 0;
+    }
+    return opener->OpenFileEx(filename, (flags & 0x200000) ? GPtr<GFxLog>() : log);
 }

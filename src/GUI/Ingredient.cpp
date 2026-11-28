@@ -4,6 +4,7 @@
 // stores, as in the exe) is emitted here.
 
 // FUNCTION: 0x00726200 GUI::Ingredient::~Ingredient
-void EmitIngredientDestructor(GUI::Ingredient *object) {
-  object->GUI::Ingredient::~Ingredient();
+void EmitIngredientDestructor(GUI::Ingredient *object)
+{
+    object->GUI::Ingredient::~Ingredient();
 }

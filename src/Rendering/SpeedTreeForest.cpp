@@ -19,8 +19,7 @@
 
 // The exe calls these out of line (empty 0x0086BEE0, folded across pointer
 // element types).
-template <>
-bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
+template <> bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern float g_cutoffFade;
@@ -28,561 +27,642 @@ extern float g_cutoffFade;
 // Keep this expression at x87 precision until the result is passed to SetLod.
 #define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
 #define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
-extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>
-    g_fadedTreeInstances;
+extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
 
-namespace {
-__declspec(align(16)) struct Vec4f {
-  float x, y, z, w;
+namespace
+{
+__declspec(align(16)) struct Vec4f
+{
+    float x, y, z, w;
 };
 
-struct Mat {
-  Vec4f r0, r1, r2, r3;
+struct Mat
+{
+    Vec4f r0, r1, r2, r3;
 };
 
-__forceinline int GetLightKind(GraphicsStructures::ILight *light) {
-  typedef int(__thiscall * LightKind)(GraphicsStructures::ILight *);
-  return (*reinterpret_cast<LightKind **>(light))[4](light);
+__forceinline int GetLightKind(GraphicsStructures::ILight *light)
+{
+    typedef int(__thiscall * LightKind)(GraphicsStructures::ILight *);
+    return (*reinterpret_cast<LightKind **>(light))[4](light);
 }
 
-template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a) {
-  return a.size() ? &*a.begin() : 0;
+template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
+{
+    return a.size() ? &*a.begin() : 0;
 }
 } // namespace
 
 // Out-of-line bodies of SpeedTreeInstance's accessors: Cull's register use
 // relies on them being in this unit.
-__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive() {
-  return unk8;
+__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive()
+{
+    return unk8;
 }
-__declspec(noinline) void
-GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible) {
-  if (visible) {
-    flags |= 2;
-    return;
-  }
-  flags &= ~2u;
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
+{
+    if (visible)
+    {
+        flags |= 2;
+        return;
+    }
+    flags &= ~2u;
 }
 
 template <>
-void std::vector<GraphicsStructures::SpeedTreeInstance *>::push_back(
-    GraphicsStructures::SpeedTreeInstance *const &);
+void std::vector<GraphicsStructures::SpeedTreeInstance *>::push_back(GraphicsStructures::SpeedTreeInstance *const &);
 extern Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
 extern unsigned char g_captureMovie;
 extern unsigned char g_inUmbraDepthPass;
 extern unsigned char g_depthPassColorWrite;
 extern unsigned char g_shadowPartitionActive;
-namespace Graphics {
+namespace Graphics
+{
 void *GetCurrentDriver();
 }
 
-__declspec(noinline) void
-GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices) {
-  float *v = static_cast<float *>(vertices);
-  v[0x1C / 4] = billboardFade;
-  v[0x6C / 4] = billboardFade;
-  v[0xBC / 4] = billboardFade;
-  v[0x10C / 4] = billboardFade;
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
+{
+    float *v = static_cast<float *>(vertices);
+    v[0x1C / 4] = billboardFade;
+    v[0x6C / 4] = billboardFade;
+    v[0xBC / 4] = billboardFade;
+    v[0x10C / 4] = billboardFade;
 }
 
-namespace GraphicsStructures {
+namespace GraphicsStructures
+{
 
 // FUNCTION: 0x0052CFD0
-unsigned char SpeedTreeForest::GetWorldBoundingSphere(Math::Sphere *sphere) {
-  sphere->operator=(this->bounds);
-  return true;
+unsigned char SpeedTreeForest::GetWorldBoundingSphere(Math::Sphere *sphere)
+{
+    sphere->operator=(this->bounds);
+    return true;
 }
 
 // FUNCTION: 0x0052E520
-void SpeedTreeForest::UpdateCameraMoved() {
-  unsigned int flags = this->drawFlags;
-  if ((flags & 0x10000) != 0) {
-    this->drawFlags = flags | 1;
-    return;
-  }
-  __m128 d = _mm_sub_ps(g_speedTreeCameraPosition.v, this->cameraPos);
-  this->drawFlags = flags & 0xfffffffe;
-  float dist = (d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1]) +
-               d.m128_f32[2] * d.m128_f32[2];
-  if (dist > 0.001f) {
-    this->drawFlags |= 1;
-  }
-  this->cameraPos = g_speedTreeCameraPosition.v;
+void SpeedTreeForest::UpdateCameraMoved()
+{
+    unsigned int flags = this->drawFlags;
+    if ((flags & 0x10000) != 0)
+    {
+        this->drawFlags = flags | 1;
+        return;
+    }
+    __m128 d = _mm_sub_ps(g_speedTreeCameraPosition.v, this->cameraPos);
+    this->drawFlags = flags & 0xfffffffe;
+    float dist = (d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1]) + d.m128_f32[2] * d.m128_f32[2];
+    if (dist > 0.001f)
+    {
+        this->drawFlags |= 1;
+    }
+    this->cameraPos = g_speedTreeCameraPosition.v;
 }
 
 // FUNCTION: 0x00531F10
-void *SpeedTreeForest::GetMaterialInstance() {
-  if (this->modelGroups.size() != 0) {
-    SpeedTreeForest::ModelGroup *g = this->modelGroups[0];
-    if (g->instances.size() != 0) {
-      GraphicsStructures::SpeedTreeInstance *inst = g->instances[0];
-      return inst->model->branchMaterial;
+void *SpeedTreeForest::GetMaterialInstance()
+{
+    if (this->modelGroups.size() != 0)
+    {
+        SpeedTreeForest::ModelGroup *g = this->modelGroups[0];
+        if (g->instances.size() != 0)
+        {
+            GraphicsStructures::SpeedTreeInstance *inst = g->instances[0];
+            return inst->model->branchMaterial;
+        }
     }
-  }
-  return 0;
+    return 0;
 }
 
 // FUNCTION: 0x00531FA0
-void SpeedTreeForest::UpdateLightProbe() {
-  Renderer::LightManagerDefault *__restrict mgr =
-      (Renderer::LightManagerDefault *)g_graphics->GetCurrentScene()
-          ->GetManager(1);
-  if (mgr != 0 && stamp350 != (unsigned int)mgr->lightsStamp) {
-    mgr->ChooseForPoint((float *)&bounds.center, bounds.radius, &lightState, 8);
-    Renderer::LightGroup *group = &lightState.probeGroup;
-    int begin = (int)group->slots.RawFirst();
-    int count = begin == 0 ? 0 : ((int)group->slots.RawLast() - begin) >> 2;
-    if (count != 0) {
-      Renderer::ObjectNodeLightReference *ref = group->SlotAt(0)->light.Get();
-      ObjectNodeLightProbe *node =
-          reinterpret_cast<ObjectNodeLightProbe *>(ref->unk18);
-      if (GetLightKind(reinterpret_cast<ILight *>(
-              reinterpret_cast<char *>(node) + sizeof(ObjectNode))) == 3) {
-        SpeedTree::SetShaderMatrices(node->GetIrradianceRed(),
-                                     node->GetIrradianceGreen(),
-                                     node->GetIrradianceBlue());
-      }
-    } else {
-      Mat zero;
-      Mat *z = (Mat *)Math::Matrix4x4f::GetZero();
-      *(__m128 *)&zero.r0 = *(__m128 *)&z->r0;
-      *(__m128 *)&zero.r1 = *(__m128 *)&z->r1;
-      *(__m128 *)&zero.r2 = *(__m128 *)&z->r2;
-      *(__m128 *)&zero.r3 = *(__m128 *)&z->r3;
-      SpeedTree::SetShaderMatrices(&zero, &zero, &zero);
-    }
+void SpeedTreeForest::UpdateLightProbe()
+{
+    Renderer::LightManagerDefault *__restrict mgr =
+        (Renderer::LightManagerDefault *)g_graphics->GetCurrentScene()->GetManager(1);
+    if (mgr != 0 && stamp350 != (unsigned int)mgr->lightsStamp)
+    {
+        mgr->ChooseForPoint((float *)&bounds.center, bounds.radius, &lightState, 8);
+        Renderer::LightGroup *group = &lightState.probeGroup;
+        int begin = (int)group->slots.RawFirst();
+        int count = begin == 0 ? 0 : ((int)group->slots.RawLast() - begin) >> 2;
+        if (count != 0)
+        {
+            Renderer::ObjectNodeLightReference *ref = group->SlotAt(0)->light.Get();
+            ObjectNodeLightProbe *node = reinterpret_cast<ObjectNodeLightProbe *>(ref->unk18);
+            if (GetLightKind(reinterpret_cast<ILight *>(reinterpret_cast<char *>(node) + sizeof(ObjectNode))) == 3)
+            {
+                SpeedTree::SetShaderMatrices(node->GetIrradianceRed(), node->GetIrradianceGreen(),
+                                             node->GetIrradianceBlue());
+            }
+        }
+        else
+        {
+            Mat zero;
+            Mat *z = (Mat *)Math::Matrix4x4f::GetZero();
+            *(__m128 *)&zero.r0 = *(__m128 *)&z->r0;
+            *(__m128 *)&zero.r1 = *(__m128 *)&z->r1;
+            *(__m128 *)&zero.r2 = *(__m128 *)&z->r2;
+            *(__m128 *)&zero.r3 = *(__m128 *)&z->r3;
+            SpeedTree::SetShaderMatrices(&zero, &zero, &zero);
+        }
 
-    stamp350 = mgr->lightsStamp;
-  }
+        stamp350 = mgr->lightsStamp;
+    }
 }
 
 // FUNCTION: 0x005320B0
-unsigned int SpeedTreeForest::GetModelGroupCount() {
-  return modelGroups.InlineSize();
+unsigned int SpeedTreeForest::GetModelGroupCount()
+{
+    return modelGroups.InlineSize();
 }
 
 // FUNCTION: 0x005320D0
-SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroupAt(unsigned index) {
-  if (index >= modelGroups.InlineSize())
-    return 0;
-  return modelGroups[index];
+SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroupAt(unsigned index)
+{
+    if (index >= modelGroups.InlineSize())
+        return 0;
+    return modelGroups[index];
 }
 
 // FUNCTION: 0x005328A0
-bool SpeedTreeForest::HasNoInstances() {
-  unsigned int index = 0;
-  unsigned int count = GetModelGroupCount();
-  if (count > 0) {
-    do {
-      ModelGroup *g = GetModelGroupAt(index);
-      if (g != 0) {
-        if (!g->instances.empty())
-          return false;
-      }
-      index = index + 1;
-      count = GetModelGroupCount();
-    } while (index < count);
-  }
-  return true;
+bool SpeedTreeForest::HasNoInstances()
+{
+    unsigned int index = 0;
+    unsigned int count = GetModelGroupCount();
+    if (count > 0)
+    {
+        do
+        {
+            ModelGroup *g = GetModelGroupAt(index);
+            if (g != 0)
+            {
+                if (!g->instances.empty())
+                    return false;
+            }
+            index = index + 1;
+            count = GetModelGroupCount();
+        } while (index < count);
+    }
+    return true;
 }
 
 // FUNCTION: 0x005328E0
-void SpeedTreeForest::RemakeBounds() {
-  float hi = 1000000.0f;
-  float lo = -1000000.0f;
-  cameraBounds_4A0.min.x = hi;
-  Math::AABB *box = &cameraBounds_4A0;
-  box->min.y = hi;
-  box->min.z = hi;
-  box->UpdateCenter();
-  box->max.x = lo;
-  box->max.y = lo;
-  box->max.z = lo;
-  box->UpdateCenter();
+void SpeedTreeForest::RemakeBounds()
+{
+    float hi = 1000000.0f;
+    float lo = -1000000.0f;
+    cameraBounds_4A0.min.x = hi;
+    Math::AABB *box = &cameraBounds_4A0;
+    box->min.y = hi;
+    box->min.z = hi;
+    box->UpdateCenter();
+    box->max.x = lo;
+    box->max.y = lo;
+    box->max.z = lo;
+    box->UpdateCenter();
 
-  for (unsigned int i = 0; i < modelGroups.size(); ++i) {
-    SpeedTreeForest::ModelGroup *grp = *modelGroups.GetOrDefault(i);
-    // VC8 vector storage: first and last follow the container proxy.
-    for (unsigned int j = 0; j < grp->instances.size(); ++j) {
-      GrowBoundsByInstance(*grp->instances.GetOrDefault(j));
+    for (unsigned int i = 0; i < modelGroups.size(); ++i)
+    {
+        SpeedTreeForest::ModelGroup *grp = *modelGroups.GetOrDefault(i);
+        // VC8 vector storage: first and last follow the container proxy.
+        for (unsigned int j = 0; j < grp->instances.size(); ++j)
+        {
+            GrowBoundsByInstance(*grp->instances.GetOrDefault(j));
+        }
     }
-  }
 }
 
 // FUNCTION: 0x00532A50
-__declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context,
-                                                          bool perFrame) {
-  if (g_captureMovie) {
-    return;
-  }
-  if (g_inUmbraDepthPass) {
-    return;
-  }
-  if (this->sink == 0) {
-    return;
-  }
-  int count = 0;
-  if (perFrame) {
-    for (unsigned int i = 0; i < GetModelGroupCount(); ++i) {
-      ModelGroup *g = GetModelGroupAt(i);
-      if (g->model->d58 == 0) {
-        count += g->thirdList.InlineSize();
-      }
+__declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool perFrame)
+{
+    if (g_captureMovie)
+    {
+        return;
     }
-    if (count > 0) {
-      D3DDriver::D3DGraphicsDriverManager *mgr =
-          D3DDriver::D3DGraphicsDriverManager::Get();
-      Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-      if (this->unk5E4 != 0) {
-        unsigned short *out =
-            (unsigned short *)dev->LockBuffer(this->unk5E4, 0, count * 12, 1);
-        int ib = reinterpret_cast<int>(dev->LockBuffer(this->unk5E0, 0, 0, 1));
-        for (unsigned int k = 0; k < GetModelGroupCount(); ++k) {
-          ModelGroup *g = GetModelGroupAt(k);
-          if (g->model->d58 == 0) {
-            GraphicsStructures::SpeedTreeInstance **begin;
-            GraphicsStructures::SpeedTreeInstance **end;
-            g->thirdList.GetRange(&begin, &end);
-
-            GraphicsStructures::SpeedTreeInstance **pEnd = end;
-            while (begin < pEnd) {
-              unsigned short v = (*begin)->billboardId;
-              *out++ = v;
-              *out++ = v + 1;
-              *out++ = v + 2;
-              *out++ = v;
-              *out++ = v + 2;
-              *out++ = v + 3;
-              (*begin)->WriteBillboardLod(reinterpret_cast<void *>(
-                  static_cast<unsigned>(v) * 0x50 + ib));
-              ++begin;
+    if (g_inUmbraDepthPass)
+    {
+        return;
+    }
+    if (this->sink == 0)
+    {
+        return;
+    }
+    int count = 0;
+    if (perFrame)
+    {
+        for (unsigned int i = 0; i < GetModelGroupCount(); ++i)
+        {
+            ModelGroup *g = GetModelGroupAt(i);
+            if (g->model->d58 == 0)
+            {
+                count += g->thirdList.InlineSize();
             }
-          }
         }
-        dev->UnlockBuffer(this->unk5E0);
-        dev->UnlockBuffer(this->unk5E4);
-      }
+        if (count > 0)
+        {
+            D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+            Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
+            if (this->unk5E4 != 0)
+            {
+                unsigned short *out = (unsigned short *)dev->LockBuffer(this->unk5E4, 0, count * 12, 1);
+                int ib = reinterpret_cast<int>(dev->LockBuffer(this->unk5E0, 0, 0, 1));
+                for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
+                {
+                    ModelGroup *g = GetModelGroupAt(k);
+                    if (g->model->d58 == 0)
+                    {
+                        GraphicsStructures::SpeedTreeInstance **begin;
+                        GraphicsStructures::SpeedTreeInstance **end;
+                        g->thirdList.GetRange(&begin, &end);
+
+                        GraphicsStructures::SpeedTreeInstance **pEnd = end;
+                        while (begin < pEnd)
+                        {
+                            unsigned short v = (*begin)->billboardId;
+                            *out++ = v;
+                            *out++ = v + 1;
+                            *out++ = v + 2;
+                            *out++ = v;
+                            *out++ = v + 2;
+                            *out++ = v + 3;
+                            (*begin)->WriteBillboardLod(reinterpret_cast<void *>(static_cast<unsigned>(v) * 0x50 + ib));
+                            ++begin;
+                        }
+                    }
+                }
+                dev->UnlockBuffer(this->unk5E0);
+                dev->UnlockBuffer(this->unk5E4);
+            }
+        }
     }
-  } else {
-    count = this->unk30;
-  }
-  if (0 < count) {
-    sink->SetElementCount(count * 6);
-    unk5F0->Render(sink, context, reinterpret_cast<void *>(1));
-  }
+    else
+    {
+        count = this->unk30;
+    }
+    if (0 < count)
+    {
+        sink->SetElementCount(count * 6);
+        unk5F0->Render(sink, context, reinterpret_cast<void *>(1));
+    }
 }
 
 // FUNCTION: 0x00532C70
-void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices) {
-  int total = 0;
-  unsigned int index = 0;
-  if (GetModelGroupCount() > 0) {
-    do {
-      ModelGroup *g = GetModelGroupAt(index);
-      if (g->model->d58 == 0) {
-        int n = g->instances.size();
-        total += n;
-      }
-      ++index;
-    } while (index < GetModelGroupCount());
-  }
-  unk30 = 0;
-  if (total > 0) {
-    unsigned short id = 0;
-    unsigned int local8 = 0;
-    if (GetModelGroupCount() > 0) {
-      unsigned short *puVar6 = (unsigned short *)indices;
-      void *out = vertices;
-      do {
-        ModelGroup *g = GetModelGroupAt(local8);
-        if (g->model->d58 == 0) {
-          g->instances.GetRange((SpeedTreeInstance ***)&indices,
-                                (SpeedTreeInstance ***)&vertices);
-          if ((char *)indices < (char *)vertices) {
-            do {
-              unsigned short uVar5 = (unsigned short)(id + 2);
-              SpeedTreeInstance *inst =
-                  *(SpeedTreeInstance **)(void *volatile &)indices;
-              inst->BuildBillboardData(out, id);
-              *puVar6++ = id;
-              *puVar6++ = (unsigned short)(id + 1);
-              *puVar6++ = uVar5;
-              *puVar6++ = id;
-              *puVar6++ = uVar5;
-              *puVar6++ = uVar5 + 1;
-              *(float *)((char *)out + 0x1c) = 1.0f;
-              *(float *)((char *)out + 0x6c) = 1.0f;
-              *(float *)((char *)out + 0xbc) = 1.0f;
-              *(float *)((char *)out + 0x10c) = 1.0f;
-              unk30 = unk30 + 1;
-              indices = (char *)indices + 4;
-              id = id + 4;
-              out = (char *)out + 0x140;
-            } while ((char *)indices < (char *)vertices);
-          }
-        }
-        ++local8;
-      } while (local8 < GetModelGroupCount());
+void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
+{
+    int total = 0;
+    unsigned int index = 0;
+    if (GetModelGroupCount() > 0)
+    {
+        do
+        {
+            ModelGroup *g = GetModelGroupAt(index);
+            if (g->model->d58 == 0)
+            {
+                int n = g->instances.size();
+                total += n;
+            }
+            ++index;
+        } while (index < GetModelGroupCount());
     }
-  }
+    unk30 = 0;
+    if (total > 0)
+    {
+        unsigned short id = 0;
+        unsigned int local8 = 0;
+        if (GetModelGroupCount() > 0)
+        {
+            unsigned short *puVar6 = (unsigned short *)indices;
+            void *out = vertices;
+            do
+            {
+                ModelGroup *g = GetModelGroupAt(local8);
+                if (g->model->d58 == 0)
+                {
+                    g->instances.GetRange((SpeedTreeInstance ***)&indices, (SpeedTreeInstance ***)&vertices);
+                    if ((char *)indices < (char *)vertices)
+                    {
+                        do
+                        {
+                            unsigned short uVar5 = (unsigned short)(id + 2);
+                            SpeedTreeInstance *inst = *(SpeedTreeInstance **)(void *volatile &)indices;
+                            inst->BuildBillboardData(out, id);
+                            *puVar6++ = id;
+                            *puVar6++ = (unsigned short)(id + 1);
+                            *puVar6++ = uVar5;
+                            *puVar6++ = id;
+                            *puVar6++ = uVar5;
+                            *puVar6++ = uVar5 + 1;
+                            *(float *)((char *)out + 0x1c) = 1.0f;
+                            *(float *)((char *)out + 0x6c) = 1.0f;
+                            *(float *)((char *)out + 0xbc) = 1.0f;
+                            *(float *)((char *)out + 0x10c) = 1.0f;
+                            unk30 = unk30 + 1;
+                            indices = (char *)indices + 4;
+                            id = id + 4;
+                            out = (char *)out + 0x140;
+                        } while ((char *)indices < (char *)vertices);
+                    }
+                }
+                ++local8;
+            } while (local8 < GetModelGroupCount());
+        }
+    }
 }
 
 // FUNCTION: 0x00533050
-void *SpeedTreeForest::GetName() { return &name; }
+void *SpeedTreeForest::GetName()
+{
+    return &name;
+}
 
 // FUNCTION: 0x00533080
-void SpeedTreeForest::SetStaticBillboards(bool enable) {
-  if (this->sink != 0) {
-    if (this->unk34 != enable) {
-      this->unk34 = enable;
-      if (enable) {
-        Graphics::GraphicsDriver *drv =
-            (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        void *indices = drv->LockBuffer(this->unk5E4, 0, 0, 1);
-        void *vertices = drv->LockBuffer(this->unk5E0, 0, 0, 1);
-        this->FillStaticBillboards(vertices, indices);
-        drv->UnlockBuffer(this->unk5E0);
-        drv->UnlockBuffer(this->unk5E4);
-        this->sink->SetElementCount(this->unk30 * 6);
-      }
+void SpeedTreeForest::SetStaticBillboards(bool enable)
+{
+    if (this->sink != 0)
+    {
+        if (this->unk34 != enable)
+        {
+            this->unk34 = enable;
+            if (enable)
+            {
+                Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+                void *indices = drv->LockBuffer(this->unk5E4, 0, 0, 1);
+                void *vertices = drv->LockBuffer(this->unk5E0, 0, 0, 1);
+                this->FillStaticBillboards(vertices, indices);
+                drv->UnlockBuffer(this->unk5E0);
+                drv->UnlockBuffer(this->unk5E4);
+                this->sink->SetElementCount(this->unk30 * 6);
+            }
+        }
     }
-  }
 }
 
 // FUNCTION: 0x00533360
-bool SpeedTreeForest::TryDrawStaticBillboards(void *context) {
-  if (g_captureMovie != 0 || this->drawDisabled != 0)
-    return false;
-  if (this->allBillboards == 0) {
-    float d =
-        this->cameraBounds_4A0.DistanceSquared(&g_speedTreeCameraPosition);
-    this->SetStaticBillboards(d > 0.0f);
-    if (this->allBillboards == 0 && !this->unk34)
-      return false;
-  }
-  this->DrawBillboards(context, false);
-  return true;
+bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
+{
+    if (g_captureMovie != 0 || this->drawDisabled != 0)
+        return false;
+    if (this->allBillboards == 0)
+    {
+        float d = this->cameraBounds_4A0.DistanceSquared(&g_speedTreeCameraPosition);
+        this->SetStaticBillboards(d > 0.0f);
+        if (this->allBillboards == 0 && !this->unk34)
+            return false;
+    }
+    this->DrawBillboards(context, false);
+    return true;
 }
 
 // FUNCTION: 0x005333D0
-void SpeedTreeForest::DrawModels(void *context) {
-  UpdateLightProbe();
-  if (!(g_cutoffFade < 1.0f && unk2C == 0)) {
-    unsigned int i;
-    unsigned int count = modelGroups.size();
-    ModelGroup **p = GetData(modelGroups);
-    for (i = 0; i < count; ++i) {
-      if (p[i]->anyVisible)
-        DrawModelGroup(context, p[i], 4);
+void SpeedTreeForest::DrawModels(void *context)
+{
+    UpdateLightProbe();
+    if (!(g_cutoffFade < 1.0f && unk2C == 0))
+    {
+        unsigned int i;
+        unsigned int count = modelGroups.size();
+        ModelGroup **p = GetData(modelGroups);
+        for (i = 0; i < count; ++i)
+        {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 4);
+        }
+        for (i = 0; i < count; ++i)
+        {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 8);
+        }
+        for (i = 0; i < count; ++i)
+        {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 2);
+        }
+        for (i = 0; i < count; ++i)
+        {
+            if (p[i]->anyVisible)
+                DrawModelGroup(context, p[i], 1);
+        }
     }
-    for (i = 0; i < count; ++i) {
-      if (p[i]->anyVisible)
-        DrawModelGroup(context, p[i], 8);
-    }
-    for (i = 0; i < count; ++i) {
-      if (p[i]->anyVisible)
-        DrawModelGroup(context, p[i], 2);
-    }
-    for (i = 0; i < count; ++i) {
-      if (p[i]->anyVisible)
-        DrawModelGroup(context, p[i], 1);
-    }
-  }
-  DrawBillboards(context, true);
+    DrawBillboards(context, true);
 }
 
 // FUNCTION: 0x00535E60
-void SpeedTreeForest::DeleteAllInstances() {
-  unsigned count = modelGroups.InlineSize();
-  ECBase::ECDynArray<ModelGroup *> *vec = &modelGroups;
-  unsigned i = 0;
-  if (count > 0) {
-    do {
-      (*vec)[i]->instances.DeleteAll(false);
-      ++i;
-    } while (i < count);
-  }
-  vec->DeleteAll(false);
-  lastGroup = 0;
+void SpeedTreeForest::DeleteAllInstances()
+{
+    unsigned count = modelGroups.InlineSize();
+    ECBase::ECDynArray<ModelGroup *> *vec = &modelGroups;
+    unsigned i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            (*vec)[i]->instances.DeleteAll(false);
+            ++i;
+        } while (i < count);
+    }
+    vec->DeleteAll(false);
+    lastGroup = 0;
 }
 
 // FUNCTION: 0x00535ED0
-SpeedTreeForest::ModelGroup *
-SpeedTreeForest::GetModelGroup(SpeedTreeModel *model) {
-  if (lastGroup && lastGroup->model == model)
-    return lastGroup;
+SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroup(SpeedTreeModel *model)
+{
+    if (lastGroup && lastGroup->model == model)
+        return lastGroup;
 
-  unsigned count = modelGroups.size();
-  ModelGroup **groups = modelGroups.Begin();
-  for (unsigned i = 0; i < count; ++i) {
-    if (groups[i]->model == model) {
-      lastGroup = groups[i];
-      return lastGroup;
+    unsigned count = modelGroups.size();
+    ModelGroup **groups = modelGroups.Begin();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        if (groups[i]->model == model)
+        {
+            lastGroup = groups[i];
+            return lastGroup;
+        }
     }
-  }
 
-  ModelGroup *group = new ModelGroup;
-  RegisterGroup(group, model, group + 0);
-  return group;
+    ModelGroup *group = new ModelGroup;
+    RegisterGroup(group, model, group + 0);
+    return group;
 }
 
 // FUNCTION: 0x00536010
-void SpeedTreeForest::UpdateGroupLods(ModelGroup *batch) {
-  unsigned int count = batch->instances.size();
-  SpeedTreeInstance **data = GetData(batch->instances);
-  ECBase::ECDynArray<SpeedTreeInstance *> &billboards = batch->thirdList;
-  billboards.Clear(false);
-  ECBase::ECDynArray<SpeedTreeInstance *> &models = batch->pendingInstances;
-  models.Clear(false);
-  batch->anyVisible = 1;
-  float factor = SpeedTree::s_lodFactorSquared;
-  char cap = g_captureMovie;
-  unsigned int i = 0;
-  if (count > 0) {
-    do {
-      SpeedTreeInstance *inst = data[i];
-      SpeedTreeInstance *const entry = inst;
-      inst->SetVisible(true);
-      if (inst->IsActive()) {
-        float nearD, farD;
-        if (cap == 0) {
-          nearD = inst->nearDistanceSquared * factor;
-          farD = inst->farDistanceSquared * factor;
-        } else {
-          nearD =
-              SpeedTree::s_lodFactorSquared * SpeedTree::s_lodNearDistanceSq;
-          farD = SpeedTree::s_lodFactorSquared * SpeedTree::s_lodFarDistanceSq;
-        }
-        Math::Vector4f diff;
-        diff.v = _mm_sub_ps(g_speedTreeCameraPosition.v, inst->position.v);
-        float d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
-        inst->SetLod(
-            1.0f -
-            SPEEDTREE_LOD_MIN(
-                SPEEDTREE_LOD_MAX((d - nearD) / (farD - nearD), 0.0), 1.0));
-        if (!(fabsf(inst->lod) < 0.001f)) {
-          models.push_back(entry);
-        }
-        if (inst->drawBillboard != 0) {
-          billboards.push_back(entry);
-        }
-      }
-      ++i;
-    } while (i < count);
-  }
+void SpeedTreeForest::UpdateGroupLods(ModelGroup *batch)
+{
+    unsigned int count = batch->instances.size();
+    SpeedTreeInstance **data = GetData(batch->instances);
+    ECBase::ECDynArray<SpeedTreeInstance *> &billboards = batch->thirdList;
+    billboards.Clear(false);
+    ECBase::ECDynArray<SpeedTreeInstance *> &models = batch->pendingInstances;
+    models.Clear(false);
+    batch->anyVisible = 1;
+    float factor = SpeedTree::s_lodFactorSquared;
+    char cap = g_captureMovie;
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            SpeedTreeInstance *inst = data[i];
+            SpeedTreeInstance *const entry = inst;
+            inst->SetVisible(true);
+            if (inst->IsActive())
+            {
+                float nearD, farD;
+                if (cap == 0)
+                {
+                    nearD = inst->nearDistanceSquared * factor;
+                    farD = inst->farDistanceSquared * factor;
+                }
+                else
+                {
+                    nearD = SpeedTree::s_lodFactorSquared * SpeedTree::s_lodNearDistanceSq;
+                    farD = SpeedTree::s_lodFactorSquared * SpeedTree::s_lodFarDistanceSq;
+                }
+                Math::Vector4f diff;
+                diff.v = _mm_sub_ps(g_speedTreeCameraPosition.v, inst->position.v);
+                float d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
+                inst->SetLod(1.0f - SPEEDTREE_LOD_MIN(SPEEDTREE_LOD_MAX((d - nearD) / (farD - nearD), 0.0), 1.0));
+                if (!(fabsf(inst->lod) < 0.001f))
+                {
+                    models.push_back(entry);
+                }
+                if (inst->drawBillboard != 0)
+                {
+                    billboards.push_back(entry);
+                }
+            }
+            ++i;
+        } while (i < count);
+    }
 }
 
 #undef SPEEDTREE_LOD_MIN
 #undef SPEEDTREE_LOD_MAX
 
 // FUNCTION: 0x00536200
-bool SpeedTreeForest::Cull(Renderer::ICuller *culler) {
-  float radius = bounds.radius;
-  if (!culler->TestSphere((float *)&bounds.center, radius)) {
-    return false;
-  }
-
-  unsigned outer = modelGroups.size();
-  ModelGroup **groups = GetData(modelGroups);
-  bool any = false;
-  bool fade;
-  if (!(g_cutoffFade < 1.0f) || unk2C != 0)
-    fade = false;
-  else
-    fade = true;
-  for (unsigned i = 0; i < outer; ++i) {
-    ModelGroup *group = groups[i];
-    unsigned inner = group->instances.size();
-    SpeedTreeInstance **items = GetData(group->instances);
-    groups[i]->anyVisible = 0;
-    for (unsigned j = 0; j < inner; ++j) {
-      if (items[j]->IsActive()) {
-        const Math::Vector4f *center =
-            (const Math::Vector4f *)&items[j]->sphereCenter;
-        float r = items[j]->size;
-        if (culler->TestSphere((float *)center, r)) {
-          SpeedTreeInstance *instance = items[j];
-          instance->SetVisible(true);
-          if (fade) {
-            g_fadedTreeInstances.Add(instance);
-          }
-          groups[i]->anyVisible = 1;
-          any = true;
-        } else
-          items[j]->SetVisible(false);
-      }
+bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
+{
+    float radius = bounds.radius;
+    if (!culler->TestSphere((float *)&bounds.center, radius))
+    {
+        return false;
     }
-  }
-  return any;
+
+    unsigned outer = modelGroups.size();
+    ModelGroup **groups = GetData(modelGroups);
+    bool any = false;
+    bool fade;
+    if (!(g_cutoffFade < 1.0f) || unk2C != 0)
+        fade = false;
+    else
+        fade = true;
+    for (unsigned i = 0; i < outer; ++i)
+    {
+        ModelGroup *group = groups[i];
+        unsigned inner = group->instances.size();
+        SpeedTreeInstance **items = GetData(group->instances);
+        groups[i]->anyVisible = 0;
+        for (unsigned j = 0; j < inner; ++j)
+        {
+            if (items[j]->IsActive())
+            {
+                const Math::Vector4f *center = (const Math::Vector4f *)&items[j]->sphereCenter;
+                float r = items[j]->size;
+                if (culler->TestSphere((float *)center, r))
+                {
+                    SpeedTreeInstance *instance = items[j];
+                    instance->SetVisible(true);
+                    if (fade)
+                    {
+                        g_fadedTreeInstances.Add(instance);
+                    }
+                    groups[i]->anyVisible = 1;
+                    any = true;
+                }
+                else
+                    items[j]->SetVisible(false);
+            }
+        }
+    }
+    return any;
 }
 
 // FUNCTION: 0x00536390
-void SpeedTreeForest::UpdateLods() {
-  ModelGroup *batch;
-  unsigned int i;
-  unsigned int n = modelGroups.size();
-  ModelGroup **arr = GetData(modelGroups);
-  this->drawFlags &= 0xfffffffd;
-  bool allEmpty = true;
-  for (i = 0; i < n; ++i) {
-    batch = arr[i];
-    UpdateGroupLods(batch);
-    if (!batch->pendingInstances.empty())
-      allEmpty = false;
-  }
-  if (!allEmpty)
-    return;
-  this->drawFlags |= 2;
+void SpeedTreeForest::UpdateLods()
+{
+    ModelGroup *batch;
+    unsigned int i;
+    unsigned int n = modelGroups.size();
+    ModelGroup **arr = GetData(modelGroups);
+    this->drawFlags &= 0xfffffffd;
+    bool allEmpty = true;
+    for (i = 0; i < n; ++i)
+    {
+        batch = arr[i];
+        UpdateGroupLods(batch);
+        if (!batch->pendingInstances.empty())
+            allEmpty = false;
+    }
+    if (!allEmpty)
+        return;
+    this->drawFlags |= 2;
 }
 
 // FUNCTION: 0x00536430
-void SpeedTreeForest::UpdateVisibility() {
-  static Renderer::ICuller *s_shadowCuller;
-  Renderer::ICameraInternal *camera = g_speedTreeCamera;
-  this->drawFlags &= ~4u;
-  unsigned int flags = this->drawFlags;
-  if (camera != 0) {
-    Renderer::ICuller *c = this->culler;
-    if (g_shadowPartitionActive != 0)
-      c = s_shadowCuller;
-    if (c != 0 && (flags & 2) == 0) {
-      c->SetCamera(camera);
-      if (this->Cull(c))
-        this->drawFlags |= 4;
-      this->culler->vf04();
-      return;
+void SpeedTreeForest::UpdateVisibility()
+{
+    static Renderer::ICuller *s_shadowCuller;
+    Renderer::ICameraInternal *camera = g_speedTreeCamera;
+    this->drawFlags &= ~4u;
+    unsigned int flags = this->drawFlags;
+    if (camera != 0)
+    {
+        Renderer::ICuller *c = this->culler;
+        if (g_shadowPartitionActive != 0)
+            c = s_shadowCuller;
+        if (c != 0 && (flags & 2) == 0)
+        {
+            c->SetCamera(camera);
+            if (this->Cull(c))
+                this->drawFlags |= 4;
+            this->culler->vf04();
+            return;
+        }
+        this->drawFlags = flags | 4;
     }
-    this->drawFlags = flags | 4;
-  }
 }
 
 // FUNCTION: 0x005370A0
-void SpeedTreeForest::AddInstance(
-    GraphicsStructures::SpeedTreeInstance *__restrict instance) {
-  SpeedTreeInstance *const *__restrict entry = &instance;
-  SpeedTreeInstance *tree = instance;
-  if (tree) {
-    GrowBoundsByInstance(tree);
-    SpeedTreeModel *model = tree->model;
-    ModelGroup *group = GetModelGroup(model);
-    group->instances.push_back(*entry);
-    _ReadWriteBarrier();
-  }
+void SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance *__restrict instance)
+{
+    SpeedTreeInstance *const *__restrict entry = &instance;
+    SpeedTreeInstance *tree = instance;
+    if (tree)
+    {
+        GrowBoundsByInstance(tree);
+        SpeedTreeModel *model = tree->model;
+        ModelGroup *group = GetModelGroup(model);
+        group->instances.push_back(*entry);
+        _ReadWriteBarrier();
+    }
 }
 
 // FUNCTION: 0x005370D0
-void SpeedTreeForest::Render(void *renderContext) {
-  if (g_inUmbraDepthPass == 0 ||
-      (g_depthPassColorWrite != 0 && this->allBillboards == 0)) {
-    if (!this->TryDrawStaticBillboards(renderContext)) {
-      this->UpdateCameraMoved();
-      this->UpdateLods();
-      this->UpdateVisibility();
-      if ((this->drawFlags & 4) != 0 && g_shadowPartitionActive == 0)
-        this->DrawModels(renderContext);
+void SpeedTreeForest::Render(void *renderContext)
+{
+    if (g_inUmbraDepthPass == 0 || (g_depthPassColorWrite != 0 && this->allBillboards == 0))
+    {
+        if (!this->TryDrawStaticBillboards(renderContext))
+        {
+            this->UpdateCameraMoved();
+            this->UpdateLods();
+            this->UpdateVisibility();
+            if ((this->drawFlags & 4) != 0 && g_shadowPartitionActive == 0)
+                this->DrawModels(renderContext);
+        }
     }
-  }
 }
 
 } // namespace GraphicsStructures

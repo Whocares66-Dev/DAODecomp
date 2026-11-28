@@ -1,5 +1,5 @@
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
-#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
+#include "Physics/ISimulatable.h"          // verified class header (tools/adopt.py)
 #include <string.h>
 #include <stdio.h>
 
@@ -7,116 +7,135 @@ void operator delete(void *) throw();
 
 void __cdecl operator delete(void *) throw();
 
-namespace Physics {}
+namespace Physics
+{
+}
 
-typedef struct {
-  virtual void f00();
-  virtual void f04();
-  virtual void f08();
-  virtual void f0c();
-  virtual void f10();
-  virtual void f14();
-  virtual void f18();
-  virtual void f1c();
-  virtual void f20();
-  virtual void f24();
-  virtual void f28();
-  int pad04[3];
-  void *unk10;
-  unsigned unk14;
-  void FUN_0041DDF0(unsigned size);
+typedef struct
+{
+    virtual void f00();
+    virtual void f04();
+    virtual void f08();
+    virtual void f0c();
+    virtual void f10();
+    virtual void f14();
+    virtual void f18();
+    virtual void f1c();
+    virtual void f20();
+    virtual void f24();
+    virtual void f28();
+    int pad04[3];
+    void *unk10;
+    unsigned unk14;
+    void FUN_0041DDF0(unsigned size);
 } FUN_0041DDF0_context;
 // Resets and allocates a zero-filled buffer with additional capacity.
 
-struct FeslObject {
-  int pad[2];
-  int entries[16];
-  void FUN_0041E2D0(int value);
+struct FeslObject
+{
+    int pad[2];
+    int entries[16];
+    void FUN_0041E2D0(int value);
 };
 
-struct FeslThing {
-  void slot0();
-  void slot1(int, int, const char *);
-  int FUN_0041E5B0(int a, int b, int c);
+struct FeslThing
+{
+    void slot0();
+    void slot1(int, int, const char *);
+    int FUN_0041E5B0(int a, int b, int c);
 };
-struct FeslState {
-  int pad[0x35];
-  FeslThing *thing;
+struct FeslState
+{
+    int pad[0x35];
+    FeslThing *thing;
 };
 extern FeslState *DAT_00C1D9E4;
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 void NetCritEnter(void *p);
 }
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 int __cdecl NetCritTry(int value);
 }
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 void NetCritLeave(void *crit);
 }
 
-struct FeslUnknown {
-  virtual void vf0();
-  int unk04;
-  int pad08[18];
-  char unk50[64];
-  void FUN_0041E880(const char *text, int value);
+struct FeslUnknown
+{
+    virtual void vf0();
+    int unk04;
+    int pad08[18];
+    char unk50[64];
+    void FUN_0041E880(const char *text, int value);
 };
 
-struct PlasmaLogger {
-  virtual void v0();
-  virtual void v1();
-  virtual void v2();
-  virtual void v3();
-  virtual void Print(const char *);
+struct PlasmaLogger
+{
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void Print(const char *);
 };
 extern PlasmaLogger *DAT_00C1D9E8;
 extern const char DAT_00AE1CE8[];
-struct ServerInfo {
-  int pad0[0x114 / 4];
-  int environment;
-  int serviceId;
-  void SetFeslEnvironmentOverride(int value);
+struct ServerInfo
+{
+    int pad0[0x114 / 4];
+    int environment;
+    int serviceId;
+    void SetFeslEnvironmentOverride(int value);
 };
 // The adjacent server-info dumper identifies the environment and service-ID
 // fields. Sets the FESL environment override, warning when a test environment
 // is selected.
 
-struct Source {
-  int unk0;
-  int unk4;
-  unsigned short unk8;
+struct Source
+{
+    int unk0;
+    int unk4;
+    unsigned short unk8;
 };
 
-class FUN_0041EB00_owner {
-public:
-  char pad0[0x24];
-  int unk24;
-  unsigned short unk28;
-  void Copy(const Source &source);
+class FUN_0041EB00_owner
+{
+  public:
+    char pad0[0x24];
+    int unk24;
+    unsigned short unk28;
+    void Copy(const Source &source);
 };
 
-namespace D3DDriver {
-class D3DGraphicsDriver {
-public:
-  int pad0[0x4 / 4];
-  int textureLoadWidth;
-  int textureLoadHeight;
-  void SetTextureLoadSize(int width, int height);
+namespace D3DDriver
+{
+class D3DGraphicsDriver
+{
+  public:
+    int pad0[0x4 / 4];
+    int textureLoadWidth;
+    int textureLoadHeight;
+    void SetTextureLoadSize(int width, int height);
 };
 } // namespace D3DDriver
 
 // From src/ThirdParty_Fesl/0x0041E2D0_FUN_0041E2D0.cpp
 // FUNCTION: 0x0041E2D0
-void FeslObject::FUN_0041E2D0(int value) {
-  int i = 0;
-  while (i < 16) {
-    if (entries[i] == 0) {
-      entries[i] = value;
-      return;
+void FeslObject::FUN_0041E2D0(int value)
+{
+    int i = 0;
+    while (i < 16)
+    {
+        if (entries[i] == 0)
+        {
+            entries[i] = value;
+            return;
+        }
+        ++i;
     }
-    ++i;
-  }
 }

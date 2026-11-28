@@ -7,7 +7,8 @@
 
 struct sockaddr;
 
-namespace DirtySDK {
+namespace DirtySDK
+{
 
 struct ProtoUdpRef;
 typedef sockaddr ProtoUdpSender;

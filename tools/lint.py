@@ -146,17 +146,63 @@ def run_status():
     return 0
 
 
-def find_clang_format():
-    cf = shutil.which("clang-format")
-    if cf:
-        return cf
+def find_llvm_tool(name):
+    t = shutil.which(name)
+    if t:
+        return t
     for cand in (
-        Path(r"C:\Program Files\LLVM\bin\clang-format.exe"),
-        Path(r"C:\Program Files (x86)\LLVM\bin\clang-format.exe"),
+        Path(r"C:\Program Files\LLVM\bin") / (name + ".exe"),
+        Path(r"C:\Program Files (x86)\LLVM\bin") / (name + ".exe"),
     ):
         if cand.is_file():
             return str(cand)
     return None
+
+
+def find_clang_format():
+    return find_llvm_tool("clang-format")
+
+
+def clang_vc8_args():
+    import daocheck  # noqa: E402
+    dxsdk = Path(os.environ.get("DAO_DXSDK_ROOT", r"C:\toolchains\dxsdk-nov2007\x")) / "Include"
+    inc_dirs = [
+        daocheck.MSVC / "VC" / "include",
+        daocheck.MSVC / "SDK" / "Include",
+        dxsdk,
+        daocheck.PHYSX / "SDKs" / "Physics" / "include",
+        daocheck.PHYSX / "SDKs" / "Foundation" / "include",
+        daocheck.PHYSX / "SDKs" / "PhysXLoader" / "include",
+        daocheck.PHYSX / "SDKs" / "Cooking" / "include",
+        daocheck.PHYSX / "SDKs" / "NxCharacter" / "include",
+    ]
+    args = [
+        "--driver-mode=cl", "-m32", "/X", "/clang:-nobuiltininc",
+        "/GR", "/EHsc", "/DWIN32", "/D_WINDOWS", "/DNDEBUG",
+        "/D_CRT_SECURE_NO_WARNINGS", "/D_CRT_NONSTDC_NO_DEPRECATE",
+        "/D_Complex=_Complex_vc8",
+        "/clang:-fms-compatibility-version=14.00",
+        "-Wno-microsoft", "-Wno-ignored-attributes", "-Wno-invalid-offsetof",
+        "-Wno-pragma-pack", "-Wno-vla-extension-static-assert", "-Wno-gnu-folding-constant",
+        "-I", str(ROOT / "include"), "-I", str(ROOT / "include" / "gfx"),
+    ]
+    for d in inc_dirs:
+        args += ["/imsvc", str(d)]
+    return args
+
+
+def run_tidy(targets):
+    ct = find_llvm_tool("clang-tidy")
+    if not ct:
+        print("clang-tidy not found on PATH or in C:\\Program Files\\LLVM\\bin.", file=sys.stderr)
+        return 1
+    cmd = [ct, "--config-file=" + str(ROOT / ".clang-tidy")] + targets + ["--"] + clang_vc8_args()
+    r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, errors="replace")
+    if r.stdout:
+        print(r.stdout, end="")
+    if r.stderr:
+        print(r.stderr, end="", file=sys.stderr)
+    return r.returncode
 
 
 def run_format(target_str, check_only=False):
@@ -208,8 +254,11 @@ def main():
     ap.add_argument("--status", action="store_true", help="Show project unit/worklist/link metrics")
     ap.add_argument("--format", metavar="FILE", help="Format FILE with clang-format only if byte-identical")
     ap.add_argument("--format-check", metavar="FILE", help="Check if FILE matches .clang-format")
+    ap.add_argument("--tidy", nargs="+", metavar="FILE", help="Run clang-tidy (.clang-tidy) against VC8 SDK headers")
     args = ap.parse_args()
 
+    if args.tidy:
+        return run_tidy(args.tidy)
     if args.format:
         return run_format(args.format, check_only=False)
     if args.format_check:
