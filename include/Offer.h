@@ -20,41 +20,46 @@ class Offer
     Offer &operator=(const Offer &other);                                                        // 0x00497DD0
     ~Offer();                                                                                    // 0x00497460
 
-    ECBase::ECString unk00;  // +0x0
-    ECBase::ECString unk1C;  // +0x1C
-    ECBase::ECString unk38;  // +0x38
-    int unk54;               // +0x54
-    ECBase::ECString unk58;  // +0x58
-    ECBase::ECString unk74;  // +0x74
-    ECBase::ECString unk90;  // +0x90
-    ECBase::ECString unkAC;  // +0xAC
-    ECBase::ECString unkC8;  // +0xC8
-    ECBase::ECString unkE4;  // +0xE4
-    ECBase::ECString unk100; // +0x100
-    ECBase::ECString unk11C; // +0x11C
-    ECBase::ECString unk138; // +0x138
-    ECBase::ECString unk154; // +0x154
-    unsigned char unk170;    // +0x170
-    unsigned char unk171;    // +0x171
-    unsigned char unk172;    // +0x172
-    unsigned char unk173;    // +0x173
+    // Field names follow OfferManager::ParseEntitlementListResponse 0x0049E6D0, which reads each
+    // <microContent> element ("id" after "::", "version", "moduleId", "key", "grantDate",
+    // "emailUsedForRequest", <downloadUrl>, and <AddInItem BioWare=...> with Title, Description,
+    // Rating, Publisher, Size, Image, ReleaseDate, GameVersion) into the constructor 0x00498C10.
+
+    ECBase::ECString contentId;        // +0x0
+    ECBase::ECString version;          // +0x1C
+    ECBase::ECString downloadUrl;      // +0x38
+    int moduleId;                      // +0x54
+    ECBase::ECString key;              // +0x58
+    ECBase::ECString image;            // +0x74
+    ECBase::ECString title;            // +0x90
+    ECBase::ECString rating;           // +0xAC
+    ECBase::ECString publisher;        // +0xC8
+    ECBase::ECString releaseDate;      // +0xE4
+    ECBase::ECString description;      // +0x100
+    ECBase::ECString grantDate;        // +0x11C
+    ECBase::ECString size;             // +0x138
+    ECBase::ECString gameVersion;      // +0x154
+    unsigned char isBioWare;           // +0x170
+    unsigned char emailUsedForRequest; // +0x171
+    unsigned char unk172;              // +0x172
+    unsigned char isOlderThanADay;     // +0x173
 };
-typedef char Offer_off_unk00[offsetof(Offer, unk00) == 0x0 ? 1 : -1];
-typedef char Offer_off_unk1C[offsetof(Offer, unk1C) == 0x1C ? 1 : -1];
-typedef char Offer_off_unk38[offsetof(Offer, unk38) == 0x38 ? 1 : -1];
-typedef char Offer_off_unk54[offsetof(Offer, unk54) == 0x54 ? 1 : -1];
-typedef char Offer_off_unk58[offsetof(Offer, unk58) == 0x58 ? 1 : -1];
-typedef char Offer_off_unk74[offsetof(Offer, unk74) == 0x74 ? 1 : -1];
-typedef char Offer_off_unk90[offsetof(Offer, unk90) == 0x90 ? 1 : -1];
-typedef char Offer_off_unkAC[offsetof(Offer, unkAC) == 0xAC ? 1 : -1];
-typedef char Offer_off_unkC8[offsetof(Offer, unkC8) == 0xC8 ? 1 : -1];
-typedef char Offer_off_unkE4[offsetof(Offer, unkE4) == 0xE4 ? 1 : -1];
-typedef char Offer_off_unk100[offsetof(Offer, unk100) == 0x100 ? 1 : -1];
-typedef char Offer_off_unk11C[offsetof(Offer, unk11C) == 0x11C ? 1 : -1];
-typedef char Offer_off_unk138[offsetof(Offer, unk138) == 0x138 ? 1 : -1];
-typedef char Offer_off_unk154[offsetof(Offer, unk154) == 0x154 ? 1 : -1];
-typedef char Offer_off_unk170[offsetof(Offer, unk170) == 0x170 ? 1 : -1];
-typedef char Offer_off_unk171[offsetof(Offer, unk171) == 0x171 ? 1 : -1];
+typedef char Offer_off_contentId[offsetof(Offer, contentId) == 0x0 ? 1 : -1];
+typedef char Offer_off_version[offsetof(Offer, version) == 0x1C ? 1 : -1];
+typedef char Offer_off_downloadUrl[offsetof(Offer, downloadUrl) == 0x38 ? 1 : -1];
+typedef char Offer_off_moduleId[offsetof(Offer, moduleId) == 0x54 ? 1 : -1];
+typedef char Offer_off_key[offsetof(Offer, key) == 0x58 ? 1 : -1];
+typedef char Offer_off_image[offsetof(Offer, image) == 0x74 ? 1 : -1];
+typedef char Offer_off_title[offsetof(Offer, title) == 0x90 ? 1 : -1];
+typedef char Offer_off_rating[offsetof(Offer, rating) == 0xAC ? 1 : -1];
+typedef char Offer_off_publisher[offsetof(Offer, publisher) == 0xC8 ? 1 : -1];
+typedef char Offer_off_releaseDate[offsetof(Offer, releaseDate) == 0xE4 ? 1 : -1];
+typedef char Offer_off_description[offsetof(Offer, description) == 0x100 ? 1 : -1];
+typedef char Offer_off_grantDate[offsetof(Offer, grantDate) == 0x11C ? 1 : -1];
+typedef char Offer_off_size[offsetof(Offer, size) == 0x138 ? 1 : -1];
+typedef char Offer_off_gameVersion[offsetof(Offer, gameVersion) == 0x154 ? 1 : -1];
+typedef char Offer_off_isBioWare[offsetof(Offer, isBioWare) == 0x170 ? 1 : -1];
+typedef char Offer_off_emailUsedForRequest[offsetof(Offer, emailUsedForRequest) == 0x171 ? 1 : -1];
 typedef char Offer_off_unk172[offsetof(Offer, unk172) == 0x172 ? 1 : -1];
-typedef char Offer_off_unk173[offsetof(Offer, unk173) == 0x173 ? 1 : -1];
+typedef char Offer_off_isOlderThanADay[offsetof(Offer, isOlderThanADay) == 0x173 ? 1 : -1];
 typedef char Offer_size[sizeof(Offer) == 0x174 ? 1 : -1];

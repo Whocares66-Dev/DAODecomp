@@ -111,9 +111,9 @@ typedef char StdOffset0_resolveFinished[offsetof(StdLayoutClass0, resolveFinishe
 typedef char StdOffset0_resolveSucceeded[offsetof(StdLayoutClass0, resolveSucceeded) == 0xCA4 ? 1 : -1];
 typedef char StdOffset0_resolvedRecord[offsetof(StdLayoutClass0, resolvedRecord) == 0xCA8 ? 1 : -1];
 typedef char StdOffset0_pad_0CB8[offsetof(StdLayoutClass0, pad_0CB8) == 0xCB8 ? 1 : -1];
-typedef char StdOffset0_field_cbc[offsetof(StdLayoutClass0, field_cbc) == 0xCBC ? 1 : -1];
+typedef char StdOffset0_listingHostIpv4Address[offsetof(StdLayoutClass0, listingHostIpv4Address) == 0xCBC ? 1 : -1];
 typedef char StdOffset0_pad_0CC0[offsetof(StdLayoutClass0, pad_0CC0) == 0xCC0 ? 1 : -1];
-typedef char StdOffset0_field_cc8[offsetof(StdLayoutClass0, field_cc8) == 0xCC8 ? 1 : -1];
+typedef char StdOffset0_listingHostPort[offsetof(StdLayoutClass0, listingHostPort) == 0xCC8 ? 1 : -1];
 typedef char StdOffset0_pad_0CCA[offsetof(StdLayoutClass0, pad_0CCA) == 0xCCA ? 1 : -1];
 typedef char StdOffset0_owner[offsetof(StdLayoutClass0, owner) == 0xCCC ? 1 : -1];
 typedef char StdOffset0_tcpSockets[offsetof(StdLayoutClass0, tcpSockets) == 0xCD0 ? 1 : -1];
@@ -805,7 +805,7 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
             local30.port = htons((unsigned short)port);
             if (bind(sockets[DAT_00b58de4], (sockaddr *)&local30, 0x10) != -1)
             {
-                waiter = new ReceiveUDPTask(sockets[DAT_00b58de4], owner);
+                waiter = new ReceiveUDPTask(sockets[DAT_00b58de4], static_cast<CClientExoApp *>(owner));
                 if (Multithreading::ThreadManager::Get()->QueueTask(waiter, 0))
                 {
                     struct

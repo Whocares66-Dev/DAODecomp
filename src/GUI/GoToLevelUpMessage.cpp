@@ -44,8 +44,8 @@ void GUI::GoToLevelUpMessage::InitType()
 // FUNCTION: 0x00609680
 void GUI::GoToLevelUpMessage::Read(void *ar)
 {
-    ((Messages::DataStream *)ar)->ReadUInt32(&this->unk4);
-    ((Messages::DataStream *)ar)->ReadBool(&this->unk8);
+    ((Messages::DataStream *)ar)->ReadUInt32(&this->creatureId);
+    ((Messages::DataStream *)ar)->ReadBool(&this->preferControlledCreature);
 }
 
 // From src/GUI/0x006096B0_GUI_GoToLevelUpMessage_GetName.cpp

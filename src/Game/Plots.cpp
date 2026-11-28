@@ -78,18 +78,18 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     unsigned int off;
     if (fd == 0 || (off = *(unsigned int *)(root.dataPtr + fd->unk08)) == 0xffffffff)
     {
-        list.unk0 = 0;
-        list.unk4 = 0;
-        list.unk8 = 0;
-        list.unkC = 0xffffffff;
+        list.listAddress = 0;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = 0xffffffff;
     }
     else
     {
         unsigned int word = static_cast<unsigned short>(fd->typeWord);
-        list.unk0 = (unsigned int)((char *)root.image + root.image->dataBase + off);
-        list.unk4 = (unsigned int)root.image;
-        list.unk8 = root.imageSize;
-        list.unkC = word;
+        list.listAddress = (unsigned int)((char *)root.image + root.image->dataBase + off);
+        list.imageAddress = (unsigned int)root.image;
+        list.imageSize = root.imageSize;
+        list.elementType = word;
     }
     return list.GetStructElement(index);
 }

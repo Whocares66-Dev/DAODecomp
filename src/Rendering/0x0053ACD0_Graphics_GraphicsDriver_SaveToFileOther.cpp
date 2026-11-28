@@ -44,7 +44,7 @@ class GraphicsDriver
     virtual void CreateDefaultSwapChain();
     virtual void DestroySwapChain();
     virtual void GetDisplaySettings();
-    virtual void vfunction7();
+    virtual void GetWindowHandle();
     virtual void vfunction8();
     virtual void vfunction9();
     virtual void Present();
@@ -105,9 +105,9 @@ class GraphicsDriver
     virtual void PresentSurfaceRect();
     virtual void PresentSurface();
     virtual void SetRenderTargetTexture();
-    virtual void vfunction68();
+    virtual void ApplyViewport();
     virtual void vfunction69();
-    virtual void vfunction70();
+    virtual void SetTextureIfValid();
     virtual void SetTexture();
     virtual void vfunction72();
     virtual void SetShaderConstants();

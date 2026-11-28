@@ -89,8 +89,8 @@ __forceinline int RecountWaypoints(const ECBase::ECDynArray<Vector3> &points)
 // FUNCTION: 0x00A4BA70
 int Pathfinding::Pathfinder::ShouldCollapseTail(Path *s, Path **)
 {
-    int d = s->unk3C - s->unk44;
-    if (d > 5 || s->unk3C == s->unk30)
+    int d = s->cornersCutThroughIndex - s->smoothingStartIndex;
+    if (d > 5 || s->cornersCutThroughIndex == s->smoothedThroughIndex)
     {
         return true;
     }
@@ -342,7 +342,7 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
 // FUNCTION: 0x00A4C4A0
 bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearchHolder)
 {
-    if (pathSearch->flag1 != 0)
+    if (pathSearch->routeSearchDone != 0)
     {
         Path *path = *pathSearchHolder;
         if (path->farGoal == 0)
@@ -352,14 +352,14 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
                 n = 0;
             else
                 n = ((int)path->waypoints.RawLast() - n) / 12;
-            if (pathSearch->unk30 >= n - 1)
+            if (pathSearch->smoothedThroughIndex >= n - 1)
             {
                 n = (int)*static_cast<Vector3 *volatile *>(&path->waypoints.RawFirstRef());
                 if (n == 0)
                     n = 0;
                 else
                     n = ((int)path->waypoints.RawLast() - n) / 12;
-                if (pathSearch->unk3C >= n - 1)
+                if (pathSearch->cornersCutThroughIndex >= n - 1)
                 {
                     return true;
                 }
@@ -376,7 +376,7 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
 // FUNCTION: 0x00A4C520
 bool Pathfinding::Pathfinder::NeedsSmoothing(Path *self, Path **data)
 {
-    if (self->flag1 != 0)
+    if (self->routeSearchDone != 0)
     {
         return true;
     }
@@ -391,7 +391,7 @@ bool Pathfinding::Pathfinder::NeedsSmoothing(Path *self, Path **data)
     {
         n = ((int)points->RawLast() - first) / 12;
     }
-    if (n - self->unk44 >= 2)
+    if (n - self->smoothingStartIndex >= 2)
     {
         return true;
     }
@@ -401,7 +401,7 @@ bool Pathfinding::Pathfinder::NeedsSmoothing(Path *self, Path **data)
 // FUNCTION: 0x00A4C580
 int Pathfinding::Pathfinder::CanCornerPass(Path *self, Path **data)
 {
-    if (self->unk30 - self->unk44 <= 2)
+    if (self->smoothedThroughIndex - self->smoothingStartIndex <= 2)
     {
         const ECBase::ECDynArray<Vector3> *points = &(*data)->waypoints;
         int first = (int)points->RawFirst();
@@ -414,7 +414,7 @@ int Pathfinding::Pathfinder::CanCornerPass(Path *self, Path **data)
         {
             n = ((int)points->RawLast() - first) / 12;
         }
-        if (self->unk30 < n - 1)
+        if (self->smoothedThroughIndex < n - 1)
         {
             return 0;
         }
@@ -425,11 +425,11 @@ int Pathfinding::Pathfinder::CanCornerPass(Path *self, Path **data)
 // FUNCTION: 0x00A4C5E0
 int Pathfinding::Pathfinder::CollapseTail(Path *state, Path **holder)
 {
-    int r = Collapse(*holder, state->unk30, state->unk34);
-    state->unk34 -= r;
-    int v = state->unk34;
-    state->unk30 = v;
-    state->unk3C = (state->unk3C < v) ? state->unk3C : v;
+    int r = Collapse(*holder, state->smoothedThroughIndex, state->collapseEndIndex);
+    state->collapseEndIndex -= r;
+    int v = state->collapseEndIndex;
+    state->smoothedThroughIndex = v;
+    state->cornersCutThroughIndex = (state->cornersCutThroughIndex < v) ? state->cornersCutThroughIndex : v;
     return 3;
 }
 
@@ -461,9 +461,9 @@ void Pathfinding::Pathfinder::AppendCellPath(Path *state, Path *path, ECBase::EC
         path->AddWaypoint(waypoint);
         if (path->GetPointCount() > 1)
         {
-            state->unk38 = Distance2D((float *)path->GetWaypoint(path->GetPointCount() - 1),
-                                      (float *)path->GetWaypoint(path->GetPointCount() - 2)) +
-                           state->unk38;
+            state->tailLength = Distance2D((float *)path->GetWaypoint(path->GetPointCount() - 1),
+                                           (float *)path->GetWaypoint(path->GetPointCount() - 2)) +
+                                state->tailLength;
         }
     }
 }
@@ -493,7 +493,7 @@ int Pathfinding::Pathfinder::Smooth(Path *path, int first, int last)
 // FUNCTION: 0x00A4C8A0
 void Pathfinding::Pathfinder::ComputeTailLength(Path *state, Pathfinding::Path *path)
 {
-    int i = state->unk30;
+    int i = state->smoothedThroughIndex;
     int first = (int)path->waypoints.RawFirst();
     int count;
     if (first == 0)
@@ -512,7 +512,7 @@ void Pathfinding::Pathfinder::ComputeTailLength(Path *state, Pathfinding::Path *
         total = this->Distance2D((float *)path->GetWaypoint(i - 1), (float *)path->GetWaypoint(i)) + total;
         ++i;
     }
-    state->unk38 = total;
+    state->tailLength = total;
 }
 
 // FUNCTION: 0x00A4C930
@@ -669,7 +669,7 @@ int Pathfinding::Pathfinder::SmoothWindow(Path *s, Path **holder)
     {
         n = ((int)path->waypoints.RawLast() - n) / 12;
     }
-    int first = s->unk30;
+    int first = s->smoothedThroughIndex;
     int last = first + 10;
     if (last >= n - 1)
     {
@@ -681,30 +681,32 @@ int Pathfinding::Pathfinder::SmoothWindow(Path *s, Path **holder)
         last = c - 1;
     }
     int removed;
-    s->unk34 = s->unk30 = (removed = Smooth(path, first, last), s->unk38 = -1.0f, last - removed);
-    s->unk3C = s->unk3C < s->unk30 ? s->unk3C : s->unk30;
+    s->collapseEndIndex = s->smoothedThroughIndex =
+        (removed = Smooth(path, first, last), s->tailLength = -1.0f, last - removed);
+    s->cornersCutThroughIndex =
+        s->cornersCutThroughIndex < s->smoothedThroughIndex ? s->cornersCutThroughIndex : s->smoothedThroughIndex;
     return 3;
 }
 
 // FUNCTION: 0x00A4CEE0
 bool Pathfinding::Pathfinder::TailCollapsible(Path *s, Path **holder)
 {
-    if (s->flag1)
+    if (s->routeSearchDone)
     {
         Path *p = *holder;
-        if (s->unk30 < WaypointCount(p->waypoints) - 1)
+        if (s->smoothedThroughIndex < WaypointCount(p->waypoints) - 1)
         {
-            s->unk34 = WaypointCount(p->waypoints) - 1;
+            s->collapseEndIndex = WaypointCount(p->waypoints) - 1;
             return true;
         }
     }
     ComputeTailLength(s, *holder);
-    float d = OctileDistance2D((float *)(*holder)->GetWaypoint(s->unk30),
+    float d = OctileDistance2D((float *)(*holder)->GetWaypoint(s->smoothedThroughIndex),
                                (float *)(*holder)->GetWaypoint(WaypointCount((*holder)->waypoints) - 1));
-    float t = s->unk38;
+    float t = s->tailLength;
     if (!(t + 0.25 < d) && d >= t - 0.25)
     {
-        s->unk34 = WaypointCount((*holder)->waypoints) - 1;
+        s->collapseEndIndex = WaypointCount((*holder)->waypoints) - 1;
         return false;
     }
     return true;
@@ -715,18 +717,18 @@ int Pathfinding::Pathfinder::CutCornersInWindow(Path *state, Path *path, float s
 {
     int total = 0;
     int count = RecountWaypoints(path->waypoints);
-    int endIdx = state->unk30;
+    int endIdx = state->smoothedThroughIndex;
     if (count < endIdx)
     {
         endIdx = RecountWaypoints(path->waypoints);
     }
-    if (endIdx - state->unk44 - 1 > 10)
+    if (endIdx - state->smoothingStartIndex - 1 > 10)
     {
-        endIdx = state->unk44 + 11;
+        endIdx = state->smoothingStartIndex + 11;
         *outMore = 1;
         total = 0;
     }
-    for (int i = state->unk44 + 1; i < endIdx - 1; i++)
+    for (int i = state->smoothingStartIndex + 1; i < endIdx - 1; i++)
     {
         int changed;
         int added;
@@ -746,19 +748,19 @@ int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
 {
     int before = RangeCount((*holder)->waypoints);
     int more = CutCornersInWindow(s, *holder, 1.5f, (unsigned char *)&more);
-    s->unk40 = s->unk40 + 1;
-    s->unk30 = s->unk30 + (RangeCount((*holder)->waypoints) - before);
-    s->unk34 = s->unk34 + (RangeCount((*holder)->waypoints) - before);
-    if (more == 0 || 10 < s->unk40)
+    s->cornerPassCount = s->cornerPassCount + 1;
+    s->smoothedThroughIndex = s->smoothedThroughIndex + (RangeCount((*holder)->waypoints) - before);
+    s->collapseEndIndex = s->collapseEndIndex + (RangeCount((*holder)->waypoints) - before);
+    if (more == 0 || 10 < s->cornerPassCount)
     {
-        s->unk3C = s->unk3C + 5;
-        int v = s->unk3C;
-        if (s->unk3C >= s->unk30)
+        s->cornersCutThroughIndex = s->cornersCutThroughIndex + 5;
+        int v = s->cornersCutThroughIndex;
+        if (s->cornersCutThroughIndex >= s->smoothedThroughIndex)
         {
-            v = s->unk30;
+            v = s->smoothedThroughIndex;
         }
-        s->unk3C = v;
-        s->unk40 = 0;
+        s->cornersCutThroughIndex = v;
+        s->cornerPassCount = 0;
     }
     return 3;
 }
@@ -777,17 +779,17 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
     int flag;
     volatile int &smoothingAllowed = flag;
     smoothingAllowed = ((*holder)->farGoal == 0);
-    ++search->unk24;
+    ++search->stepCount;
 
     int nextIndex = (*holder)->nextIndex;
-    if (search->unk44 > nextIndex)
-        nextIndex = search->unk44;
-    search->unk44 = nextIndex;
+    if (search->smoothingStartIndex > nextIndex)
+        nextIndex = search->smoothingStartIndex;
+    search->smoothingStartIndex = nextIndex;
 
     if (IsSmoothingDone(search, holder))
         return 1;
 
-    if (!search->flag0)
+    if (!search->hasValidSearch)
     {
         if (CanWalkStraight(start, goal, 0, 0))
         {
@@ -803,17 +805,17 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
             (*holder)->AddWaypoint(point);
             return 1;
         }
-        if (!search->flag0)
+        if (!search->hasValidSearch)
         {
-            search->unk44 = 0;
+            search->smoothingStartIndex = 0;
             int result = Setup(start, goal, *holder);
             if (result != 7)
                 return result;
         }
     }
 
-    int count = search->unk24;
-    if (count == 10 && search->vecB.size() > 25)
+    int count = search->stepCount;
+    if (count == 10 && search->superRoute.size() > 25)
         return ReplanLongRoute(goal, search);
 
     if (!NeedsSmoothing(search, holder))
@@ -821,7 +823,7 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
     if (!static_cast<unsigned char>(CanCornerPass(search, holder)) && (const int &)smoothingAllowed != 0)
         return SmoothWindow(search, holder);
 
-    if (count % 2 != 0 || search->flag1)
+    if (count % 2 != 0 || search->routeSearchDone)
     {
         _ReadWriteBarrier();
         if ((const unsigned int &)smoothingAllowed != 0u)
@@ -833,7 +835,7 @@ int Pathfinding::Pathfinder::Step(void *startPosition, void *goalPosition, Path 
         }
     }
 
-    if (!search->flag1)
+    if (!search->routeSearchDone)
         return RunLeg(search, *holder);
     return 3;
 }

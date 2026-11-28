@@ -123,9 +123,9 @@ int CCTrigger::GetNearestPointOnOutline(void *point, void *out)
     Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
     Math::Vector4f best(0.0f, 0.0f, 0.0f);
     float bestDistance = 10000.0f;
-    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&unk4E0)))
+    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&cachedQueryX)))
     {
-        result->v = _mm_load_ps(&unk4F0);
+        result->v = _mm_load_ps(&cachedNearestX);
         return true;
     }
 
@@ -171,7 +171,7 @@ int CCTrigger::GetNearestPointOnOutline(void *point, void *out)
             }
         } while (++i < outlineCount);
     }
-    _mm_store_ps(&unk4F0, best.v);
+    _mm_store_ps(&cachedNearestX, best.v);
     result->v = best.v;
     return true;
 }
@@ -292,7 +292,7 @@ int CCTrigger::LoadTemplate(void *templateStruct, bool flag, int unused)
 {
     unsigned int root;
     CExoGFF *gff = new CExoGFF(templateStruct, 0x7f0);
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         ECBase::ECString msg;
@@ -477,12 +477,12 @@ CCTrigger::CCTrigger()
       pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1), unk4A4(-1), unk4A8(-1),
       unk4AC(0), unk4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), unk4D0(0)
 {
-    unk4E0 = 0.0f;
-    unk4E4 = 0.0f;
-    unk4E8 = 0.0f;
-    unk4F0 = 0.0f;
-    unk4F4 = 0.0f;
-    unk4F8 = 0.0f;
+    cachedQueryX = 0.0f;
+    cachedQueryY = 0.0f;
+    cachedQueryZ = 0.0f;
+    cachedNearestX = 0.0f;
+    cachedNearestY = 0.0f;
+    cachedNearestZ = 0.0f;
     *(volatile int *)&spawnHandled = 0;
     g_clientExoApp->aiMaster->SetAILevel(this, 0);
 }

@@ -127,11 +127,11 @@ int ScriptCommand::UPLOADSCREENSHOT(int, int)
     if (EclipseGame::Get() != 0)
     {
         LockerUploadRequest req;
-        req.name8 = a;
-        req.unk60 = 0;
-        req.name40 = c;
-        req.unk64 = true;
-        req.unk66 = true;
+        req.fileName = a;
+        req.category = 0;
+        req.description = c;
+        req.overwrite = true;
+        req.silent = true;
         EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
     }
     return 0;

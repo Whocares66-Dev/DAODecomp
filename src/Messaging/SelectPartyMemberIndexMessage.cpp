@@ -1,26 +1,8 @@
 #include "SelectPartyMemberIndexMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 extern unsigned int DAT_00C1D264;
-
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Serialize(void *p);
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Serialize2(void *p);
-};
 
 // From src/Messaging/0x0070AA00_SelectPartyMemberIndexMessage_GetType.cpp
 // FUNCTION: 0x0070AA00
@@ -65,8 +47,9 @@ void SelectPartyMemberIndexMessage::InitType()
 // FUNCTION: 0x0070AAA0
 void SelectPartyMemberIndexMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Serialize(&this->unk4);
-    ((Archive *)stream)->Serialize2(&this->unk6);
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt16(&partyMemberIndex);
+    input->ReadBool(&toggleSelection);
 }
 
 // From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
@@ -91,8 +74,8 @@ void *SelectPartyMemberIndexMessage::Create()
     SelectPartyMemberIndexMessage *p = new SelectPartyMemberIndexMessage();
     if (p)
     {
-        p->unk4 = 0;
-        p->unk6 = 0;
+        p->partyMemberIndex = 0;
+        p->toggleSelection = false;
     }
     return p;
 }

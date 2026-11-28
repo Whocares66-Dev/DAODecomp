@@ -29,7 +29,7 @@ class TagIndexEntry
 {
   public:
     wchar_t name[0x42]; // +0x0
-    int unk84;          // +0x84
+    int objectId;       // +0x84
 };
 class ArmyControl;
 class EventListenerEntry;
@@ -56,7 +56,7 @@ class CCModule : public CGameObject, public CResIFO
     };
     CCModule(ECBase::ECString name); // 0x00604410
     virtual ~CCModule();             // slot 0, 0x00604380
-    virtual int vf1C();
+    virtual int AsModule();
     virtual void GetDebugString(void *outString);
     // matched methods not in the vtable listing above (exact signatures)
     void CreateAreaList(ResRef *name);                               // 0x005FE170
@@ -117,19 +117,19 @@ class CCModule : public CGameObject, public CResIFO
     ECBase::ECDynArray<EventListenerEntry *> eventListeners; // +0x184
     unsigned char flag194;                                   // +0x194
     unsigned char unk195;                                    // +0x195
-    unsigned char unk196;                                    // +0x196
+    unsigned char xpScale;                                   // +0x196
     unsigned char pad197;
     ECBase::ECDynArray<TagIndexEntry> tagIndex; // +0x198
     LocString loc1;                             // +0x1A8
     LocString loc2;                             // +0x1D0
     ECBase::ECString eventScriptName;           // +0x1F8 (ScriptCommand::HANDLEEVENT_STRING 0x00658A2D:
                                                 // ECString::operator= 0x004C2AB0 from it)
-    ECBase::ECString unk214;                    // +0x214
+    ECBase::ECString clientEventScriptName;     // +0x214
     ECBase::ECString name;                      // +0x230 (CCModule::Load 0x00605552, ForScript_GetName 0x0051B370)
-    ECBase::ECString unk24C;                    // +0x24C
+    ECBase::ECString tag;                       // +0x24C
     ECBase::ECDynArray<ECBase::ECString> extraEventScriptNames; // +0x268
     ECBase::ECDynArray<ECBase::ECString> unk278;                // +0x278
-    ResRef unk288;                                              // +0x288
+    ResRef startMovie;                                          // +0x288
     unsigned char pad2C9[3];
     CSAreaList *areaList;                            // +0x2CC
     WStringMap<int> areaMap;                         // +0x2D0
@@ -145,7 +145,7 @@ class CCModule : public CGameObject, public CResIFO
     CScriptEvent *redirectedEvent;       // +0x38C
     CScriptEvent *currentEvent;          // +0x390
     ScriptVariableTable variableTable;   // +0x394
-    void *unk468;                        // +0x468
+    void *idInfo;                        // +0x468
     Resources res;                       // +0x46C
     ECBase::ECDynArray<Resources> cifs;  // +0x470 (CCModule::Load 0x006054C0)
     int unk480;                          // +0x480
@@ -155,9 +155,9 @@ class CCModule : public CGameObject, public CResIFO
     Journal *journal;                    // +0x490
     ArmyControl *armyControl;            // +0x494
     TutorialControl *field_0x498;        // +0x498
-    unsigned char unk49C;                // +0x49C (CCModule::Load 0x006054A0)
+    unsigned char levelLoaded;           // +0x49C (CCModule::Load 0x006054A0)
     unsigned char pad49D[3];
-    unsigned long unk4A0; // +0x4A0 (CCModule::Load 0x00605861)
+    unsigned long loadTickCount; // +0x4A0 (CCModule::Load 0x00605861)
     unsigned char unk4A4[0xC];
 };
 

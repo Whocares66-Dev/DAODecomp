@@ -136,11 +136,11 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
     g_mainRenderTarget = t;
     if (t != 0)
     {
-        t->unk8 = 1.0f;
-        ((Graphics::RenderTarget *volatile &)g_mainRenderTarget)->unkC = 1.0f;
+        t->widthScale = 1.0f;
+        ((Graphics::RenderTarget *volatile &)g_mainRenderTarget)->heightScale = 1.0f;
         ReleaseRenderTargets(0);
         FrameBufferEffects::OnResize(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
-                                     g_mainRenderTarget->vf04(), g_mainRenderTarget->vf08(), 1);
+                                     g_mainRenderTarget->GetWidth(), g_mainRenderTarget->GetHeight(), 1);
     }
 }
 
@@ -223,7 +223,7 @@ void Renderer::SelectDepthPath()
     }
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
-    Graphics::GraphicsCapabilitiesDriver *caps = dev->vfunction42();
+    Graphics::GraphicsCapabilitiesDriver *caps = dev->GetCapabilities();
     bool cond = (g_ClientOptions != 0) && g_ClientOptions->disableMRT.Get();
     if ((g_multisampleRequest > 0u || cond || caps->unk14 != 0) == true)
     {
@@ -246,7 +246,7 @@ void Renderer::Renderer::Destroy(void *obj)
 // FUNCTION: 0x004593F0
 void Renderer::Renderer::SetClearFlags(unsigned int *flags)
 {
-    unk48 = *flags;
+    clearFlags = *flags;
 }
 
 // FUNCTION: 0x00459400
@@ -287,9 +287,9 @@ void Renderer::Renderer::PresentSurfaceRect(int a, int b, int c, int d, int e)
 // FUNCTION: 0x004594D0
 void Renderer::Renderer::ResetDisplay()
 {
-    if (vf34() != 0)
+    if (GetMoviePlayer() != 0)
     {
-        vf34()->SetHidden(true);
+        GetMoviePlayer()->SetHidden(true);
     }
     device->ToggleFullscreen();
     TexManager::TextureManager::Get()->ReloadTextures(true);
@@ -299,10 +299,10 @@ void Renderer::Renderer::ResetDisplay()
         g_graphics->MarkMixGuiMoviesDirty();
     }
     Graphics::MaterialManager::Get()->ReloadShaders();
-    if (vf34() != 0)
+    if (GetMoviePlayer() != 0)
     {
-        vf34()->OnDeviceReset();
-        vf34()->SetHidden(false);
+        GetMoviePlayer()->OnDeviceReset();
+        GetMoviePlayer()->SetHidden(false);
     }
 }
 
@@ -342,7 +342,7 @@ void Renderer::Renderer::DrawPhysicsDebug()
     if (mgr->IsDebugVisualizationEnabled())
     {
         void *context = ::Renderer::GetViewState();
-        Physics::DebugLineBatch::Get()->Draw(field28, context);
+        Physics::DebugLineBatch::Get()->Draw(physicsDebugMaterial, context);
     }
 }
 
@@ -384,12 +384,12 @@ void Renderer::Renderer::CollectResourceFootprint(int arg)
 // FUNCTION: 0x004598A0
 void Renderer::Renderer::Clear()
 {
-    if (unk48 != 0)
+    if (clearFlags != 0)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
         drv->SetClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
         drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        drv->Clear(unk48);
+        drv->Clear(clearFlags);
     }
 }
 
@@ -472,11 +472,12 @@ void Renderer::Renderer::QueueScreenshot(const ShaderParameter &param)
 // FUNCTION: 0x0045A7E0
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int a4, unsigned char a5, unsigned char a6,
                              unsigned char a7, unsigned char a8, bool a9)
-    : device(dev), synch14(0), synch20(0), field28(0), vec2C(0), unk3C(0), flag41(1), flag44(1), flag45(a5), flag46(a6),
-      frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0), moviePlayer78(0), flag7C(1)
+    : device(dev), synch14(0), synch20(0), physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag41(1), flag44(1),
+      flag45(a5), flag46(a6), frameEffects((InitializeClearColor(clearColor), 3)), savedFrameEffects(0),
+      moviePlayer78(0), flag7C(1)
 {
-    unk4 = D3DDriver::D3DGraphicsDriverManager::Get();
-    if (unk4 != 0 && device != 0)
+    driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
+    if (driverManager != 0 && device != 0)
     {
         if (flag46 == 1)
         {
@@ -486,15 +487,15 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
         {
             surface0C = device->CreateDefaultSwapChain(a9);
         }
-        unk48 = 1;
+        clearFlags = 1;
         if (a7 != 0)
         {
-            unk48 = 3;
+            clearFlags = 3;
             device->SetClearDepth(1.0f);
         }
         if (a8 != 0)
         {
-            unk48 |= 4;
+            clearFlags |= 4;
             device->SetClearStencil(0x7f);
         }
         synch14 = static_cast<void *>(0);
@@ -505,11 +506,12 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
         if (device != 0 && a5 == 1)
         {
             Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
-            delete field28;
-            field28 = static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
-            if (field28 != 0)
+            delete physicsDebugMaterial;
+            physicsDebugMaterial =
+                static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
+            if (physicsDebugMaterial != 0)
             {
-                field28->SelectSemantic(&s_physicsSemanticName);
+                physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);
             }
             moviePlayer78 = new MoviePlayerInternal(device);
         }
@@ -531,9 +533,10 @@ bool Renderer::Renderer::IsFullScreen()
 
 // FUNCTION: 0x0045A9F0
 Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::SynchSafePointer<void> target)
-    : unk4(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0), field28(0), vec2C(0), unk3C(0),
-      flag40(false), flag41(1), flag42(0), flag43(0), flag44(1), flag45(0), flag46(0), unk48(3), unk4C(0),
-      frameEffects((InitializeClearColor(clearColor), 3)), moviePlayer78(0), flag7C(1)
+    : driverManager(0), device(dev), surface0C(0), r10(0), synch14(target), unk1C(0), synch20(0),
+      physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(false), flag41(1), flag42(0), flag43(0), flag44(1),
+      flag45(0), flag46(0), clearFlags(3), unk4C(0), frameEffects((InitializeClearColor(clearColor), 3)),
+      moviePlayer78(0), flag7C(1)
 {
     r10 =
         device->CreateTextureRenderTarget(static_cast<Graphics::Texture *>(synch14.Get())->GetNativeTexture(), 2, 0x1c);
@@ -543,17 +546,17 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, Multithreading::Sync
 
 // FUNCTION: 0x0045AB20
 Renderer::Renderer::Renderer(void *dev)
-    : unk4(0), device(static_cast<Graphics::GraphicsDriver *>(dev)), synch14(0), unk1C(0), synch20(0), field28(0),
-      vec2C(0), unk3C(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0), flag45(0),
-      frameEffects((InitializeClearColor(clearColor), 3))
+    : driverManager(0), device(static_cast<Graphics::GraphicsDriver *>(dev)), synch14(0), unk1C(0), synch20(0),
+      physicsDebugMaterial(0), vec2C(0), consoleFont(0), flag40(true), flag41(0), flag42(1), flag43(1), flag44(0),
+      flag45(0), frameEffects((InitializeClearColor(clearColor), 3))
 {
     moviePlayer78 = 0;
     flag7C = 1;
-    unk48 = 6;
+    clearFlags = 6;
     r10 = device->CreateBackBufferRenderTarget(0, 0);
     surface0C = device->CreateDefaultSwapChain(false);
-    unk3C = new GraphicsStructures::Font(device, r10->vf08(), r10->vf04());
-    static_cast<Console::Console *>(Console::Console::Get())->SetFont(unk3C);
+    consoleFont = new GraphicsStructures::Font(device, r10->GetHeight(), r10->GetWidth());
+    static_cast<Console::Console *>(Console::Console::Get())->SetFont(consoleFont);
 }
 
 // FUNCTION: 0x0045AC70
@@ -564,8 +567,8 @@ Renderer::Renderer::~Renderer()
         delete moviePlayer78;
         moviePlayer78 = 0;
     }
-    delete field28;
-    field28 = 0;
+    delete physicsDebugMaterial;
+    physicsDebugMaterial = 0;
     if (surface0C != 0)
     {
         Graphics::GetSubmitDriver()->DestroySwapChain(surface0C);
@@ -576,7 +579,7 @@ Renderer::Renderer::~Renderer()
     synch14 = static_cast<void *>(0);
     unk1C = 0;
     synch20 = static_cast<void *>(0);
-    delete unk3C;
+    delete consoleFont;
     device = 0;
 }
 

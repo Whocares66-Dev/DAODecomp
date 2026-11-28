@@ -67,12 +67,6 @@ namespace GUI
 class ComposeMorphTask;
 class IPaperdollLister;
 
-struct CameraPresetMessage
-{
-    int unk0;
-    int preset;
-};
-
 class GUIPaperdoll : public SmartData::SmartObject
 {
   public:
@@ -164,7 +158,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     class CommandApplyMorph : public Command
     {
       public:
-        CommandApplyMorph(GUIPaperdoll *pd) : Command(request, ++pd->field2F4), paperdoll(pd)
+        CommandApplyMorph(GUIPaperdoll *pd) : Command(request, ++pd->morphApplyRequestId), paperdoll(pd)
         {
         }
         virtual void Execute();  // slot 1, 0x007C1390
@@ -200,7 +194,7 @@ class GUIPaperdoll : public SmartData::SmartObject
         int request;                      // +0x08
         int pad0C;                        // +0x0C
         CAppearance appearance;           // +0x10
-        CCCreature *unk200;               // +0x200
+        CCCreature *pendingCreature;      // +0x200
         CCCreature *source;               // +0x204
         GUIPaperdoll *paperdoll;          // +0x208
         bool flagA;                       // +0x20C
@@ -230,7 +224,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     void RegisterHandler_RotatePaperdollRightMessage();                                         // 0x007B3390
     void RegisterHandler_RotatePaperdollCameraMessage();                                        // 0x007B3410
     void LoadHeadFromCharFile(void *fileName);                                                  // 0x007B4210
-    bool HandleMessage_SetCameraPresetMessage(CameraPresetMessage *msg);                        // 0x007B49B0
+    bool HandleMessage_SetCameraPresetMessage(const ::SetCameraPresetMessage *msg);             // 0x007B49B0
     void RegisterHandler_SetCameraPresetMessage();                                              // 0x007B4AF0
     void Update(float dt);                                                                      // 0x007B4BB0
     bool HandleMessage_CharGenAssignAttributeMessage(const CharGenAssignAttributeMessage *msg); // 0x007B70C0
@@ -438,52 +432,52 @@ class GUIPaperdoll : public SmartData::SmartObject
     static float s_cameraBlendExtraSeconds;
     static const float s_morphWeightThreshold;
 
-    CCCreature *unk58; // +0x58
+    CCCreature *sourceCreature; // +0x58
     SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         paperCreature;    // +0x5C
     unsigned char flag6C; // +0x6C
     char pad_006D[0x3];
-    Graphics::IBaseObject *obj70;                     // +0x70
-    Graphics::IBaseObject *obj74;                     // +0x74
-    Multithreading::SynchSafePointer<int> field_0x78; // +0x78
-    Renderer::Renderer *p80;                          // +0x80
-    Graphics::ISceneInstance *p84;                    // +0x84
-    GraphicsStructures::SceneCamera *unk88;           // +0x88
-    SmartData::TokenStringNotifier tokenObserver;     // +0x8C
-    unsigned char flagD8;                             // +0xD8
-    unsigned char flagD9;                             // +0xD9
+    Graphics::IBaseObject *obj70;                             // +0x70
+    Graphics::IBaseObject *obj74;                             // +0x74
+    Multithreading::SynchSafePointer<int> renderTargetHandle; // +0x78
+    Renderer::Renderer *p80;                                  // +0x80
+    Graphics::ISceneInstance *p84;                            // +0x84
+    GraphicsStructures::SceneCamera *sceneCamera;             // +0x88
+    SmartData::TokenStringNotifier tokenObserver;             // +0x8C
+    unsigned char flagD8;                                     // +0xD8
+    unsigned char flagD9;                                     // +0xD9
     char pad_00DA[0x2];
     Map<unsigned int, int> tree;            // +0xDC
     ECBase::ECDynArray<unsigned int> vecF0; // +0xF0
     SmartData::Attribute<ECBase::ECDynArray<CharData *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage, SmartData::ObserverNotification>
-        attr100;                // +0x100
-    float field_0x11C;          // +0x11C
-    Quaternion field_0x120;     // +0x120
-    Math::Vector4f field_0x130; // +0x130
-    int unk140;                 // +0x140
+        attr100;                     // +0x100
+    float rotationSpeed;             // +0x11C
+    Quaternion creatureOrientation;  // +0x120
+    Math::Vector4f creaturePosition; // +0x130
+    int paperdollMode;               // +0x140
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         attr144; // +0x144
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         attr154;                                        // +0x154
-    float field_0x164;                                  // +0x164
+    float cameraPitch;                                  // +0x164
     float field_0x168;                                  // +0x168
     float field_0x16C;                                  // +0x16C
-    Math::Vector4f field_0x170;                         // +0x170
-    Math::Vector4f field_0x180;                         // +0x180
-    Math::Vector4f field_0x190;                         // +0x190
-    Quaternion field_0x1A0;                             // +0x1A0
-    Quaternion field_0x1B0;                             // +0x1B0
-    int field_0x1C0;                                    // +0x1C0
-    int field_0x1C4;                                    // +0x1C4
-    float field_0x1C8;                                  // +0x1C8
-    float field_0x1CC;                                  // +0x1CC
-    GraphicsStructures::Object *field_0x1D0;            // +0x1D0
+    Math::Vector4f cameraPosition;                      // +0x170
+    Math::Vector4f cameraTargetPosition;                // +0x180
+    Math::Vector4f cameraPivot;                         // +0x190
+    Quaternion cameraOrientation;                       // +0x1A0
+    Quaternion cameraTargetOrientation;                 // +0x1B0
+    int cameraBlendActive;                              // +0x1C0
+    int snapNextCameraPreset;                           // +0x1C4
+    float cameraBlendElapsed;                           // +0x1C8
+    float idleAnimationTimer;                           // +0x1CC
+    GraphicsStructures::Object *headMorphModel;         // +0x1D0
     ECBase::ECDynArray<ECBase::ECString> vec1D4;        // +0x1D4
-    HeadPreset *field_0x1E4;                            // +0x1E4
+    HeadPreset *morphRecipe;                            // +0x1E4
     ECBase::ECDynArray<HeadPreset::ModelWeight> vec1E8; // +0x1E8
     float mouthHeight;                                  // +0x1F8
     float lipSize;                                      // +0x1FC
@@ -537,17 +531,17 @@ class GUIPaperdoll : public SmartData::SmartObject
     float lipIntensity;                                 // +0x2BC
     ECBase::ECDynArray<TattooEntry> tattoos;            // +0x2C0
     IPaperdollLister *lister2d0;                        // +0x2D0
-    int field_0x2D4;                                    // +0x2D4
-    int field_0x2D8;                                    // +0x2D8
+    int renderTargetWidth;                              // +0x2D4
+    int renderTargetHeight;                             // +0x2D8
     ECBase::ECDynArray<Command *> commands;             // +0x2DC
     CommandCreateMorph *lastMorph;                      // +0x2EC
-    int unk2F0;                                         // +0x2F0
-    int field2F4;                                       // +0x2F4
+    int creatureRequestId;                              // +0x2F0
+    int morphApplyRequestId;                            // +0x2F4
     GraphicsStructures::Object *morphSub2f8;            // +0x2F8
     ECBase::ECDynArray<ECBase::ECString> morphSub2fc;   // +0x2FC
     GUIPaperdoll *screenshotPaperdoll;                  // +0x30C
     Multithreading::SynchSafePointer<int> sync310;      // +0x310
-    int unk318;                                         // +0x318
+    int creatureSelectionMode;                          // +0x318
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h).
@@ -597,21 +591,23 @@ class GUI::GUIPaperdoll::SliderEntry
 };
 
 typedef char GUI__GUIPaperdoll_size[sizeof(GUI::GUIPaperdoll) == 0x320 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_unk58[offsetof(GUI::GUIPaperdoll, unk58) == 0x58 ? 1 : -1];
+typedef char GUI__GUIPaperdoll_off_sourceCreature[offsetof(GUI::GUIPaperdoll, sourceCreature) == 0x58 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_paperCreature[offsetof(GUI::GUIPaperdoll, paperCreature) == 0x5C ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_tokenObserver[offsetof(GUI::GUIPaperdoll, tokenObserver) == 0x8C ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_tree[offsetof(GUI::GUIPaperdoll, tree) == 0xDC ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_vecF0[offsetof(GUI::GUIPaperdoll, vecF0) == 0xF0 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_attr100[offsetof(GUI::GUIPaperdoll, attr100) == 0x100 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_field_0x120[offsetof(GUI::GUIPaperdoll, field_0x120) == 0x120 ? 1 : -1];
+typedef char
+    GUI__GUIPaperdoll_off_creatureOrientation[offsetof(GUI::GUIPaperdoll, creatureOrientation) == 0x120 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_attr144[offsetof(GUI::GUIPaperdoll, attr144) == 0x144 ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_field_0x1D0[offsetof(GUI::GUIPaperdoll, field_0x1D0) == 0x1D0 ? 1 : -1];
+typedef char GUI__GUIPaperdoll_off_headMorphModel[offsetof(GUI::GUIPaperdoll, headMorphModel) == 0x1D0 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_mouthHeight[offsetof(GUI::GUIPaperdoll, mouthHeight) == 0x1F8 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_tattoos[offsetof(GUI::GUIPaperdoll, tattoos) == 0x2C0 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_off_commands[offsetof(GUI::GUIPaperdoll, commands) == 0x2DC ? 1 : -1];
 typedef char
     GUI__GUIPaperdoll_off_screenshotPaperdoll[offsetof(GUI::GUIPaperdoll, screenshotPaperdoll) == 0x30C ? 1 : -1];
-typedef char GUI__GUIPaperdoll_off_unk318[offsetof(GUI::GUIPaperdoll, unk318) == 0x318 ? 1 : -1];
+typedef char
+    GUI__GUIPaperdoll_off_creatureSelectionMode[offsetof(GUI::GUIPaperdoll, creatureSelectionMode) == 0x318 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_TattooEntry_size[sizeof(GUI::GUIPaperdoll::TattooEntry) == 0x20 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_CharData_size[sizeof(GUI::GUIPaperdoll::CharData) == 0x158 ? 1 : -1];
 typedef char GUI__GUIPaperdoll_Command_size[sizeof(GUI::GUIPaperdoll::Command) == 0x08 ? 1 : -1];

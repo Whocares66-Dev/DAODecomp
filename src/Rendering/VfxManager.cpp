@@ -91,9 +91,9 @@ bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
             CGameObject *owner = g_clientExoApp->GetGameObjectById(ownerId);
             if (owner != 0)
             {
-                if (owner->vf18() != 0)
+                if (owner->AsObject() != 0)
                 {
-                    CCObject *object = reinterpret_cast<CCObject *>(owner->vf18());
+                    CCObject *object = reinterpret_cast<CCObject *>(owner->AsObject());
                     // This slot returns the same object on both calls.
                     __assume(object != 0);
                     AnimBase *animation = static_cast<SEffectsHolder &>(*object).GetAnimation();
@@ -102,9 +102,9 @@ bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
                         scene = animation->GetSceneInstance();
                     }
                 }
-                else if (owner->vf08() != 0)
+                else if (owner->AsArea() != 0)
                 {
-                    scene = reinterpret_cast<CCArea *>(owner->vf08())->scene;
+                    scene = reinterpret_cast<CCArea *>(owner->AsArea())->scene;
                 }
             }
         }
@@ -137,7 +137,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
     {
         return false;
     }
-    if (!owner->vf14())
+    if (!owner->AsItem())
     {
         Math::Vector4f pos;
         pos.x = owner->position.x;
@@ -675,8 +675,8 @@ void VfxManager::Update(float dt, bool forceWhilePaused)
                 CGameObject *owner = g_clientExoApp->GetGameObjectById(EffectOwner(effect));
                 if (owner != 0)
                 {
-                    int isObject = owner->vf18();
-                    int isArea = owner->vf08();
+                    int isObject = owner->AsObject();
+                    int isArea = owner->AsArea();
                     if (isObject != 0 && isArea == 0)
                     {
                         SyncEffectToOwner(effect);

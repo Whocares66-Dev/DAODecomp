@@ -210,7 +210,7 @@ void SaveGame::GetCampaignStruct(void *outHandle)
     }
     Gff4::BlockRef *out = (Gff4::BlockRef *)outHandle;
     out->block = 0;
-    out->unk4 = 0;
+    out->blockOffset = 0;
     out->offset = 0;
 }
 
@@ -346,7 +346,7 @@ void SaveGame::GetStorySoFarStruct(void *outHandle)
             {
                 unsigned int *o = (unsigned int *)outHandle;
                 o[0] = (unsigned int)story.block;
-                o[1] = story.unk4;
+                o[1] = story.blockOffset;
                 o[2] = story.offset;
                 return;
             }
@@ -458,7 +458,7 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, void *b)
             if (entry.block != 0)
             {
                 stamp.block = 0;
-                stamp.unk4 = 0;
+                stamp.blockOffset = 0;
                 ((unsigned int *)&t)[0] = 0;
                 _time64((__int64 *)&stamp);
                 CClientExoApp *app = g_clientExoApp;
@@ -765,9 +765,9 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
             {
                 Gff4::ListReader &list = *new (readers.listStorage) Gff4::ListReader;
                 root.ReadListById(&list, 0x3e86);
-                if (list.unk0 != 0)
+                if (list.listAddress != 0)
                 {
-                    count = *(unsigned int *)list.unk0;
+                    count = *(unsigned int *)list.listAddress;
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
@@ -788,9 +788,9 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
             {
                 Gff4::ListReader &oldList = *new (readers.oldListStorage) Gff4::ListReader;
                 root.GetListReaderById(&oldList, 0x3e86);
-                if (oldList.unk0 != 0 && oldList.unk4 != 0xffffffff)
+                if (oldList.listAddress != 0 && oldList.imageAddress != 0xffffffff)
                 {
-                    unsigned int count = *(unsigned int *)(oldList.unk4 + oldList.unk0);
+                    unsigned int count = *(unsigned int *)(oldList.imageAddress + oldList.listAddress);
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {

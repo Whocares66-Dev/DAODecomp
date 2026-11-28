@@ -144,7 +144,7 @@ void GraphicsStructures::ObjectNodeCloth::ReleaseMeshData(NxMeshData *meshData)
         }
         ECMemory::Free(meshData);
         workingVertices = 0;
-        unk445 = false;
+        hasUploadedSimulationResults = false;
     }
 }
 
@@ -218,7 +218,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *ma
         simulationWorldMatrix = copy;
         physicsCloth->ClearStatic();
         physicsCloth->WakeUp();
-        unk448 = true;
+        simulationTransformChanged = true;
     }
 }
 
@@ -263,9 +263,9 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexEle
         {
             if (vertexDeclaration[offset].usage == 0 || vertexDeclaration[offset].usage == 3)
             {
-                int diff = D3DDriver::GetVertexElementTypeSize(vertexDeclaration[offset].unk8) -
+                int diff = D3DDriver::GetVertexElementTypeSize(vertexDeclaration[offset].type) -
                            D3DDriver::GetVertexElementTypeSize(2);
-                vertexDeclaration[offset].unk8 = 2;
+                vertexDeclaration[offset].type = 2;
                 if (nextElement < count)
                 {
                     unsigned int remaining = count - nextElement;
@@ -275,7 +275,7 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexEle
                         VertexElement *element = vertexDeclaration + next;
                         if (element->stream != -1)
                         {
-                            element->unk4 -= diff;
+                            element->offset -= diff;
                         }
                         ++next;
                         --remaining;
@@ -332,27 +332,27 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
 // FUNCTION: 0x00564700
 void GraphicsStructures::ObjectNodeCloth::Render(void *context)
 {
-    if (unk444)
+    if (simulationResultsPending)
     {
         UploadSimulationResults();
     }
-    if (unk445)
+    if (hasUploadedSimulationResults)
     {
         UpdateBonePalette();
-        materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void *>(unk158));
+        materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void *>(instanceCount));
     }
 }
 
 // FUNCTION: 0x00564760
 void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context, void *pass, void *index)
 {
-    if (unk444)
+    if (simulationResultsPending)
     {
         UploadSimulationResults();
     }
-    if (unk445)
+    if (hasUploadedSimulationResults)
     {
-        materialInstance->RenderPasses(GetDrawBatch(), context, reinterpret_cast<void *>(unk158),
+        materialInstance->RenderPasses(GetDrawBatch(), context, reinterpret_cast<void *>(instanceCount),
                                        static_cast<Graphics::MaterialPass *>(pass),
                                        reinterpret_cast<unsigned int>(index));
     }
@@ -381,10 +381,11 @@ GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner, void *blueprin
     : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), unk3D0(false),
       physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0),
       simulationWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), vertexStride(0),
-      unk444(false), unk445(false), simulateGate(true), simulationEnabled(true), unk448(false), workingVertices(0),
-      restVertexCount(0), vertexBuffer(0), indexBuffer(0), windEnabled(false), windSpace(1),
-      windWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), unk5B0(false), unk5B1(false),
-      unk5B4(0.0f)
+      simulationResultsPending(false), hasUploadedSimulationResults(false), simulateGate(true), simulationEnabled(true),
+      simulationTransformChanged(false), workingVertices(0), restVertexCount(0), vertexBuffer(0), indexBuffer(0),
+      windEnabled(false), windSpace(1),
+      windWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), unk5B0(false),
+      beyondUpdateDistance(false), windDeltaTime(0.0f)
 {
     if (EclipseGame::Get() != 0)
     {

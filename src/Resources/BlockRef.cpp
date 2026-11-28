@@ -36,7 +36,7 @@ static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned 
 static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
                                            unsigned int type)
 {
-    result->unk4 = offset;
+    result->blockOffset = offset;
     result->block = block;
     result->offset = type;
 }
@@ -46,7 +46,7 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
 void Gff4::BlockRef::SetListUInt8(unsigned int index, unsigned char *value)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         child->WriteByte(size * index + 4, value);
@@ -74,7 +74,7 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
             return;
         if ((t & 0xffff) != 0)
             return;
-        block->WriteByte(field->unk08 + unk4, (unsigned char *)value);
+        block->WriteByte(field->unk08 + blockOffset, (unsigned char *)value);
     }
 }
 
@@ -93,7 +93,7 @@ void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
         bool b30 = ((w >> 0x1e) & 1) != 0;
         if (!neg && !b29 && !b30 && (w & 0xffff) == 5)
         {
-            block->WriteUint32(field->unk08 + unk4, (unsigned int *)value);
+            block->WriteUint32(field->unk08 + blockOffset, (unsigned int *)value);
         }
     }
 }
@@ -119,7 +119,7 @@ void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(field->unk08 + unk4, (unsigned int *)value);
+            block->WriteUint32(field->unk08 + blockOffset, (unsigned int *)value);
         }
     }
 }
@@ -144,7 +144,7 @@ void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
                 {
                     if ((tw & 0xffff) == 0xe)
                     {
-                        block->SetString(field->unk08 + unk4, static_cast<std::wstring *>(value));
+                        block->SetString(field->unk08 + blockOffset, static_cast<std::wstring *>(value));
                     }
                 }
             }
@@ -161,7 +161,7 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
     if (field != 0)
     {
-        return block->ReadUint32Checked(unk4 + GetFieldOffset(field),
+        return block->ReadUint32Checked(blockOffset + GetFieldOffset(field),
                                         reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return *defaultValue;
@@ -172,7 +172,7 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
 unsigned char Gff4::BlockRef::GetListElementByte(int index)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         return child->ReadByteChecked(size * index + 4, TypeWord(offset));
@@ -220,7 +220,7 @@ Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
         {
             unsigned int fieldOffset = field->unk08;
             fieldId &= 0xbfffffff;
-            return BlockRef(block, fieldOffset + unk4, TypeWord(fieldId));
+            return BlockRef(block, fieldOffset + blockOffset, TypeWord(fieldId));
         }
     }
     return BlockRef(0, 0, TypeWord(0));
@@ -241,13 +241,14 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
         bool mid = ((flags >> 30) & 1) != 0;
         if (hi && mid)
         {
-            ((BlockRef *)out)->BlockRef::BlockRef(block, field->unk08 + unk4, TypeWord(field->typeWord & 0x7fffffff));
+            ((BlockRef *)out)
+                ->BlockRef::BlockRef(block, field->unk08 + blockOffset, TypeWord(field->typeWord & 0x7fffffff));
             return out;
         }
     }
     Gff4::BlockRef *o = (Gff4::BlockRef *)out;
     o->block = 0;
-    o->unk4 = 0;
+    o->blockOffset = 0;
     o->offset = 0;
     return out;
 }
@@ -265,7 +266,7 @@ Gff4::RefOut Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
         unsigned char hi = (unsigned char)(field->typeWord >> 29);
         if ((hi & 1) != 0 && (field->typeWord & 0xffff) == 0xffff)
         {
-            return Gff4::RefOut(field->unk08 + unk4, block);
+            return Gff4::RefOut(field->unk08 + blockOffset, block);
         }
     }
     return Gff4::RefOut();
@@ -284,12 +285,12 @@ Gff4::BlockRef *Gff4::BlockRef::GetGenericListField(BlockRef *out, unsigned int 
         unsigned int flags = field->typeWord;
         if (((unsigned char)(flags >> 31) & 1) && ((unsigned char)(flags >> 29) & 1) && (flags & 0xffff) == 0xffff)
         {
-            out->BlockRef::BlockRef(block, field->unk08 + unk4, TypeWord(field->typeWord & 0x7fffffff));
+            out->BlockRef::BlockRef(block, field->unk08 + blockOffset, TypeWord(field->typeWord & 0x7fffffff));
             return out;
         }
     }
     out->block = 0;
-    out->unk4 = 0;
+    out->blockOffset = 0;
     out->offset = 0;
     return out;
 }
@@ -299,7 +300,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetGenericListField(BlockRef *out, unsigned int 
 void *Gff4::BlockRef::GetGenericListElement(void *out, unsigned int index)
 {
     Gff4::Block *found = 0;
-    bool ok = block->FindChild(unk4, &found);
+    bool ok = block->FindChild(blockOffset, &found);
     unsigned int *dst = (unsigned int *)out;
     if (ok)
     {
@@ -320,9 +321,9 @@ bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
     Gff4::Field *field = view.FindFieldById(id);
     if (field != 0)
     {
-        return block->IsUnset(
-            AddOffset(static_cast<volatile unsigned int &>(unk4), static_cast<volatile Gff4::Field *>(field)->unk08),
-            TypeWord(field->typeWord));
+        return block->IsUnset(AddOffset(static_cast<volatile unsigned int &>(blockOffset),
+                                        static_cast<volatile Gff4::Field *>(field)->unk08),
+                              TypeWord(field->typeWord));
     }
     return true;
 }
@@ -337,7 +338,7 @@ static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, 
 unsigned int Gff4::BlockRef::GetListCount()
 {
     Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         Block *selected = child;
         return selected->ReadUint32Checked(0, SelectListCountType(selected, child));
@@ -349,7 +350,7 @@ unsigned int Gff4::BlockRef::GetListCount()
 void *Gff4::BlockRef::GetStructListElement(void *out, unsigned int index)
 {
     Block *volatile child = 0;
-    if (block->FindChild(unk4, (Block **)&child))
+    if (block->FindChild(blockOffset, (Block **)&child))
     {
         int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         SetStructListRef(static_cast<BlockRef *>(out), child, size * index + 4, offset & 0xbfffffff);
@@ -357,7 +358,7 @@ void *Gff4::BlockRef::GetStructListElement(void *out, unsigned int index)
     }
     Gff4::BlockRef *o = (Gff4::BlockRef *)out;
     o->block = 0;
-    o->unk4 = 0;
+    o->blockOffset = 0;
     o->offset = 0;
     return out;
 }
@@ -365,7 +366,7 @@ void *Gff4::BlockRef::GetStructListElement(void *out, unsigned int index)
 // FUNCTION: 0x004DB360
 unsigned int *Gff4::BlockRef::ReadDword(unsigned int *out)
 {
-    unsigned int v = block->ReadUint32Checked(unk4, TypeWord(4));
+    unsigned int v = block->ReadUint32Checked(blockOffset, TypeWord(4));
     *out = v;
     return out;
 }
@@ -377,13 +378,13 @@ void Gff4::BlockRef::ResizeList(unsigned int count)
     unsigned int n = count;
     if (n == 0)
     {
-        block->RemoveChild(unk4);
+        block->RemoveChild(blockOffset);
         return;
     }
     if (n != listCount)
     {
         Gff4::Block *child = 0;
-        if (block->FindChild(unk4, &child))
+        if (block->FindChild(blockOffset, &child))
         {
             TypeWord type(offset | 0x80000000);
             unsigned int outSize, outPadded, outAlign;
@@ -397,7 +398,7 @@ void Gff4::BlockRef::ResizeList(unsigned int count)
         {
             TypeWord type(offset | 0x80000000);
             Block *created = block->file->NewBlockFwd(type, n, 0);
-            block->SetChild(unk4, created);
+            block->SetChild(blockOffset, created);
         }
     }
 }
@@ -419,9 +420,9 @@ void Gff4::BlockRef::NewStructBlock(unsigned int structType)
 {
     unsigned int typeWord = structType | 0x40000000;
     void *pvVar1 = block->file->NewBlockFwd(TypeWord(typeWord), 0, 0);
-    block->SetChild(unk4 + 4, pvVar1);
+    block->SetChild(blockOffset + 4, pvVar1);
     structType = typeWord;
-    block->WriteUint32(unk4, &structType);
+    block->WriteUint32(blockOffset, &structType);
 }
 
 // From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
@@ -445,7 +446,7 @@ void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
             return;
         if ((t & 0xffff) != 10)
             return;
-        block->WriteVector4AlignedAt(field->unk08 + unk4, (__m128 *)value);
+        block->WriteVector4AlignedAt(field->unk08 + blockOffset, (__m128 *)value);
     }
 }
 
@@ -458,7 +459,7 @@ void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defau
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
     if (field != 0)
     {
-        block->ReadVector3Checked(out, unk4 + GetFieldOffset(field),
+        block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field),
                                   reinterpret_cast<const TypeWord &>(field->typeWord));
         return out;
     }
@@ -491,7 +492,7 @@ void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
             return;
         if ((t & 0xffff) == 1)
         {
-            block->WriteByte(field->unk08 + unk4, (unsigned char *)value);
+            block->WriteByte(field->unk08 + blockOffset, (unsigned char *)value);
         }
     }
 }
@@ -505,7 +506,7 @@ void *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, void *defaultVa
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
     if (field != 0)
     {
-        return block->GetBlockDataChecked(unk4 + GetFieldOffset(field),
+        return block->GetBlockDataChecked(blockOffset + GetFieldOffset(field),
                                           reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return *(void **)defaultValue;
@@ -520,7 +521,7 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, unsigned char *defa
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
     if (field != 0)
     {
-        return block->ReadByteChecked(unk4 + GetFieldOffset(field),
+        return block->ReadByteChecked(blockOffset + GetFieldOffset(field),
                                       reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return *defaultValue;
@@ -548,7 +549,7 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, float *value)
         if ((t & 0xffff) != 8)
             return;
         Gff4::Field *f = (Gff4::Field *)block;
-        f->StoreFloat(field->unk08 + unk4, value);
+        f->StoreFloat(field->unk08 + blockOffset, value);
     }
 }
 
@@ -571,7 +572,7 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, void *value)
                 bool f30 = ((t >> 30) & 1) != 0;
                 if (!f30 && (t & 0xffff) == 0x11)
                 {
-                    block->SetLocalisedString(field->unk08 + unk4, value);
+                    block->SetLocalisedString(field->unk08 + blockOffset, value);
                 }
             }
         }
@@ -587,7 +588,8 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
     Field *field = static_cast<Field *>(view.FindFieldById(fieldId));
     if (field)
     {
-        return block->ReadFloatAt(unk4 + GetFieldOffset(field), reinterpret_cast<const TypeWord &>(field->typeWord));
+        return block->ReadFloatAt(blockOffset + GetFieldOffset(field),
+                                  reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return defaultValue;
 }
@@ -599,7 +601,7 @@ Gff4::Handle Gff4::BlockRef::ResolveStruct()
     unsigned int tmp;
     Gff4::Block *child = 0;
     Gff4::Handle r;
-    if (block->FindChild(unk4 + 4, &child))
+    if (block->FindChild(blockOffset + 4, &child))
     {
         unsigned int *p = ReadDword(&tmp);
         unsigned char w = (unsigned char)(*p >> 30);
@@ -608,7 +610,7 @@ Gff4::Handle Gff4::BlockRef::ResolveStruct()
             unsigned int *q = ReadDword(&tmp);
             *q &= 0xbfffffff;
             unsigned int word = *q;
-            r.unk4 = 0;
+            r.blockOffset = 0;
             r.block = child;
             r.typeWord.value = word;
             return r;
@@ -616,7 +618,7 @@ Gff4::Handle Gff4::BlockRef::ResolveStruct()
     }
     r.block = 0;
     r.typeWord = 0;
-    r.unk4 = 0;
+    r.blockOffset = 0;
     return r;
 }
 
@@ -625,7 +627,7 @@ Gff4::Handle Gff4::BlockRef::ResolveStruct()
 void Gff4::BlockRef::AllocateReferenced()
 {
     void *p = block->file->NewBlockFwd(TypeWord(offset), 0, 0);
-    block->SetChild(unk4, p);
+    block->SetChild(blockOffset, p);
 }
 
 // From src/Resources/0x00642DC0_Gff4_BlockRef_IsReferenceNull.cpp
@@ -633,7 +635,7 @@ void Gff4::BlockRef::AllocateReferenced()
 bool Gff4::BlockRef::IsReferenceNull()
 {
     Gff4::Block *local = 0;
-    bool r = block->FindChild(unk4, &local);
+    bool r = block->FindChild(blockOffset, &local);
     return !r;
 }
 
@@ -650,7 +652,7 @@ Gff4::Handle Gff4::BlockRef::ResolveReference()
 {
     Gff4::Block *child = 0;
     Gff4::Handle r;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned char bit;
         {
@@ -663,7 +665,7 @@ Gff4::Handle Gff4::BlockRef::ResolveReference()
             unsigned int *tw = reinterpret_cast<unsigned int *>(GetTypeWord(&type));
             *tw = *tw & 0xbfffffff;
             unsigned int v = *tw;
-            r.unk4 = 0;
+            r.blockOffset = 0;
             r.block = child;
             r.typeWord = v;
             return r;
@@ -671,7 +673,7 @@ Gff4::Handle Gff4::BlockRef::ResolveReference()
     }
     r.block = 0;
     r.typeWord = 0;
-    r.unk4 = 0;
+    r.blockOffset = 0;
     return r;
 }
 
@@ -695,7 +697,7 @@ void Gff4::BlockRef::SetWideString(int fieldId, void *text)
             return;
         if ((t & 0xffff) == 0xe)
         {
-            block->SetStringPtr(field->unk08 + unk4, static_cast<wchar_t **>(text));
+            block->SetStringPtr(field->unk08 + blockOffset, static_cast<wchar_t **>(text));
         }
     }
 }
@@ -721,7 +723,7 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, unsigned long long *value)
             return;
         if ((t & 0xffff) != 6)
             return;
-        block->WriteUInt64(field->unk08 + unk4, value);
+        block->WriteUInt64(field->unk08 + blockOffset, value);
     }
 }
 
@@ -736,7 +738,7 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long *de
     {
         unsigned int t = f->typeWord;
         return block->ReadUInt64Checked(
-            AddOffset(*(volatile int *)&unk4, static_cast<volatile Gff4::Field *>(f)->unk08), TypeWord(t));
+            AddOffset(*(volatile int *)&blockOffset, static_cast<volatile Gff4::Field *>(f)->unk08), TypeWord(t));
     }
     return *defaultValue;
 }
@@ -746,7 +748,7 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long *de
 void Gff4::BlockRef::SetListElementDword(int index, int *value)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
         child->WriteUint32(size * index + 4, (unsigned int *)value);
@@ -758,7 +760,7 @@ void Gff4::BlockRef::SetListElementDword(int index, int *value)
 unsigned int Gff4::BlockRef::GetListElementDword(int n)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         return child->ReadUint32Checked(size * n + 4, TypeWord(offset));
@@ -787,7 +789,7 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, void *value)
             return;
         if ((t & 0xffff) != 0xd)
             return;
-        block->WriteVector4At(field->unk08 + unk4, (float *)value);
+        block->WriteVector4At(field->unk08 + blockOffset, (float *)value);
     }
 }
 
@@ -795,7 +797,7 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, void *value)
 void Gff4::BlockRef::SetListElementString(int index, void *str)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         child->SetString(size * index + 4, static_cast<std::wstring *>(str));
@@ -805,7 +807,7 @@ void Gff4::BlockRef::SetListElementString(int index, void *str)
 // FUNCTION: 0x0069F9F0
 void Gff4::BlockRef::SetReferenceNull()
 {
-    block->RemoveChild(unk4);
+    block->RemoveChild(blockOffset);
 }
 
 // From src/Resources/0x006A4860_Gff4_BlockRef_SetSint16.cpp
@@ -829,7 +831,7 @@ void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
             return;
         if ((t & 0xffff) != 3)
             return;
-        block->WriteUInt16(field->unk08 + unk4, (unsigned short *)value);
+        block->WriteUInt16(field->unk08 + blockOffset, (unsigned short *)value);
     }
 }
 
@@ -842,7 +844,7 @@ unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short *defaultValue)
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
     if (field != 0)
     {
-        return block->ReadUInt16Checked(unk4 + GetFieldOffset(field),
+        return block->ReadUInt16Checked(blockOffset + GetFieldOffset(field),
                                         reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return *defaultValue;
@@ -869,7 +871,7 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
             return;
         if ((t & 0xffff) != 2)
             return;
-        block->WriteUInt16(field->unk08 + unk4, value);
+        block->WriteUInt16(field->unk08 + blockOffset, value);
     }
 }
 
@@ -877,7 +879,7 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
 void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3)
 {
     Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int sz = block->file->GetTypeSizeFwd(TypeWord(offset));
         child->WriteVector4AlignedAt(sz * index + 4, reinterpret_cast<__m128 *>(const_cast<float *>(vec3)));
@@ -889,7 +891,7 @@ void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3
 void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         child->ReadVector3Checked(out, size * index + 4, TypeWord(offset));
@@ -906,7 +908,7 @@ void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
 void Gff4::BlockRef::SetListElementFloat(unsigned int index, float *value)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
         Gff4::Field *f = (Gff4::Field *)child;
@@ -927,17 +929,17 @@ void *Gff4::BlockRef::GetStructFieldRef(void *outBlockRef, unsigned int fieldId)
         if (neg)
         {
             unsigned int tw = field->typeWord & 0x7fffffff;
-            unsigned int pos = field->unk08 + unk4;
+            unsigned int pos = field->unk08 + blockOffset;
             Gff4::BlockRef *r = (Gff4::BlockRef *)outBlockRef;
             r->block = block;
-            r->unk4 = pos;
+            r->blockOffset = pos;
             r->offset = tw;
             return outBlockRef;
         }
     }
     Gff4::BlockRef *z = (Gff4::BlockRef *)outBlockRef;
     z->block = 0;
-    z->unk4 = 0;
+    z->blockOffset = 0;
     z->offset = 0;
     return outBlockRef;
 }
@@ -947,7 +949,7 @@ void *Gff4::BlockRef::GetStructFieldRef(void *outBlockRef, unsigned int fieldId)
 void Gff4::BlockRef::SetListElementVector4(unsigned int index, const void *vec4)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         Gff4::TypeWord tw(offset);
         unsigned int size = block->file->GetTypeSizeFwd(tw);
@@ -960,7 +962,7 @@ void Gff4::BlockRef::SetListElementVector4(unsigned int index, const void *vec4)
 float Gff4::BlockRef::GetListElementFloat(unsigned int index)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
         return child->ReadFloatAt(size * index + 4, TypeWord(offset));
@@ -976,7 +978,7 @@ ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::EC
     block->file->GetTemplateViewRef(&view, offset);
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
     if (field != 0)
-        return block->ReadStringChecked(unk4 + GetFieldOffset(field), TypeWord(field->typeWord));
+        return block->ReadStringChecked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     return defaultValue;
 }
 
@@ -989,7 +991,7 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
     if (field != 0)
     {
-        return block->ReadTlkStringAt(unk4 + GetFieldOffset(field), TypeWord(field->typeWord));
+        return block->ReadTlkStringAt(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     }
     return defaultValue;
 }
@@ -1004,7 +1006,7 @@ static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Bl
 ECBase::ECString Gff4::BlockRef::GetListElementString(int index)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = GetElementSize(offset, &block);
         index = index * size + 4;
@@ -1026,7 +1028,7 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
         if (ref)
         {
             tw.value &= 0xdfffffff;
-            return Gff4::Handle(block, field->unk08 + unk4, tw);
+            return Gff4::Handle(block, field->unk08 + blockOffset, tw);
         }
     }
     return Gff4::Handle(0);

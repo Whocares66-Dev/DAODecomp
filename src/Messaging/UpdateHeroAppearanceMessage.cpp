@@ -63,9 +63,9 @@ void UpdateHeroAppearanceMessage::InitType()
 // FUNCTION: 0x00773550
 void UpdateHeroAppearanceMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot9(&this->unk4);
-    ((Archive *)stream)->Slot8(&this->unk8);
-    ((Archive *)stream)->Slot8(&this->unkC);
+    ((Archive *)stream)->Slot9(&this->heroIndex);
+    ((Archive *)stream)->Slot8(&this->saveIndex);
+    ((Archive *)stream)->Slot8(&this->refreshSaveList);
 }
 
 // From src/Messaging/0x00777FC0_UpdateHeroAppearanceMessage_Create.cpp

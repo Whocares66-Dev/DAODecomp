@@ -53,7 +53,8 @@ void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
 // From src/Physics/0x0081BFA0_Physics_RigidBodyPrototype_RigidBodyPrototype.cpp
 // FUNCTION: 0x0081BFA0
 Physics::RigidBodyPrototype::RigidBodyPrototype()
-    : position(Vector3::Zero()), unk50(-1), unk54(true), unk58(10.0f), unk5C(0.0f), unk60(0)
+    : position(Vector3::Zero()), bodyType(-1), collisionResponseEnabled(true), density(10.0f), volume(0.0f),
+      collisionGroup(0)
 {
 }
 
@@ -88,11 +89,11 @@ bool Physics::RigidBodyPrototype::SplitByShape(std::vector<RigidBodyPrototype *>
     {
         RigidBodyPrototype *obj = new RigidBodyPrototype;
         obj->shapes.push_back(shapes[i]->Clone());
-        obj->unk50 = unk50;
-        obj->unk54 = unk54;
-        obj->unk58 = unk58;
-        obj->unk5C = unk5C;
-        obj->unk60 = unk60;
+        obj->bodyType = bodyType;
+        obj->collisionResponseEnabled = collisionResponseEnabled;
+        obj->density = density;
+        obj->volume = volume;
+        obj->collisionGroup = collisionGroup;
         obj->SetName(name);
         outVector.push_back(obj);
     }

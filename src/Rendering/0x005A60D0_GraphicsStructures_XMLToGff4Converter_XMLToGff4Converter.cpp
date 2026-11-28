@@ -101,9 +101,9 @@ class XMLToGff4Converter
     bool fA4;
     std::vector<void *> v0a8;
     int unkB8;
-    float unkBc;
+    float shapeVolume;
     ECBase::ECDynArray<unsigned int> v0c0;
-    int unkD0;
+    int boneIndexCount;
     WStringMap<Gff4::FlatRef> wmap;
     Gff4::FlatFile f108;
     Gff4::FlatFile f1b4;
@@ -112,8 +112,8 @@ class XMLToGff4Converter
 
 // FUNCTION: 0x005A60D0
 GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char *xml, int size)
-    : root(0), f9c(false), f9d(false), unkA0(0), fA4(false), v0a8(0), unkB8(0), unkBc(0.0f), v0c0(0), unkD0(0),
-      wmap(NullRef()), f108(0x20484d4d, 0x312e3056), f1b4(0x20594850, 0x312e3056)
+    : root(0), f9c(false), f9d(false), unkA0(0), fA4(false), v0a8(0), unkB8(0), shapeVolume(0.0f), v0c0(0),
+      boneIndexCount(0), wmap(NullRef()), f108(0x20484d4d, 0x312e3056), f1b4(0x20594850, 0x312e3056)
 {
     XMLParser2::ExpatParser parser;
     XML_Document_Node *node = new XML_Document_Node;

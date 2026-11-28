@@ -23,17 +23,17 @@ template <> ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *,
 // FUNCTION: 0x00A1FA00
 void Renderer::ScaleformRenderer::BeginFrame()
 {
-    unk1B4 = 0;
-    unk1B8 = 0;
+    stencilRef = 0;
+    maxStencilRef = 0;
     ((Graphics::GraphicsDriver *)Graphics::GetCurrentDriver())->SetRenderState(0x2e, 0);
     bool b = DAT_00C4BDE4;
     if (!b)
     {
-        stream.unk2C = 0;
-        stream.unk30 = 0;
+        stream.cachedVertexData = 0;
+        stream.cachedIndexStream = 0;
     }
-    *(volatile int *)&stream.unk4 = 0;
-    *(volatile int *)&stream.unk0 = 0;
+    *(volatile int *)&stream.indexBytesUsed = 0;
+    *(volatile int *)&stream.vertexBytesUsed = 0;
 }
 
 // From src/GUI/0x00A1FA50_Renderer_ScaleformRenderer_SetPixelShader.cpp
@@ -129,7 +129,7 @@ void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
 // FUNCTION: 0x00A1FD20
 void Renderer::ScaleformRenderer::ApplySampleMode(int stage, int mode)
 {
-    int *stageSampleMode = &unk2F0;
+    int *stageSampleMode = &sampleModeStage0;
     if (stageSampleMode[stage] != mode)
     {
         stageSampleMode[stage] = mode;
@@ -153,33 +153,33 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
     case Mask_Clear:
         driver->SetRenderState(0x17, 0x21);
         driver->SetRenderState(0x16, 0x28);
-        unk1B8++;
-        unk1B4 = unk1B8;
-        if ((unsigned)unk1B8 > 0xc8u)
+        maxStencilRef++;
+        stencilRef = maxStencilRef;
+        if ((unsigned)maxStencilRef > 0xc8u)
         {
-            unk1B4 = 1;
-            unk1B8 = 1;
+            stencilRef = 1;
+            maxStencilRef = 1;
             driver->SetClearStencil(0);
             driver->Clear(4);
         }
-        driver->SetRenderState(0x18, unk1B4);
+        driver->SetRenderState(0x18, stencilRef);
         break;
     case Mask_Increment:
-        driver->SetRenderState(0x18, unk1B4);
+        driver->SetRenderState(0x18, stencilRef);
         driver->SetRenderState(0x17, 0x1c);
         driver->SetRenderState(0x16, 0x2c);
-        unk1B4++;
+        stencilRef++;
         {
-            int a = unk1B4;
-            int b = unk1B8;
-            unk1B8 = ((unsigned)b > (unsigned)a) ? b : a;
+            int a = stencilRef;
+            int b = maxStencilRef;
+            maxStencilRef = ((unsigned)b > (unsigned)a) ? b : a;
         }
         break;
     case Mask_Decrement:
-        driver->SetRenderState(0x18, unk1B4);
+        driver->SetRenderState(0x18, stencilRef);
         driver->SetRenderState(0x17, 0x1c);
         driver->SetRenderState(0x16, 0x2d);
-        unk1B4--;
+        stencilRef--;
         break;
     }
 }
@@ -191,7 +191,7 @@ void Renderer::ScaleformRenderer::EndSubmitMask()
     driver->SetRenderState(0x20, 0x0f);
     driver->SetRenderState(0x17, 0x1c);
     driver->SetRenderState(0x16, 0x26);
-    driver->SetRenderState(0x18, unk1B4);
+    driver->SetRenderState(0x18, stencilRef);
     driver->SetRenderState(0x19, 0xff);
 }
 
@@ -200,7 +200,7 @@ void Renderer::ScaleformRenderer::EndSubmitMask()
 void Renderer::ScaleformRenderer::DisableMask()
 {
     driver->SetRenderState(0x20, 0xf);
-    unk1B4 = 0;
+    stencilRef = 0;
     driver->SetRenderState(0x13, 0);
 }
 
@@ -258,7 +258,7 @@ void Renderer::ScaleformRenderer::ApplyColor(GColor color)
     f[2] = (float)(int)(unsigned char)(color.Raw >> 8) * 0.003921568859368563;
     f[3] = (float)(int)(unsigned char)color.Raw * 0.003921568859368563;
     f[4] = f[0];
-    if (unk2F8 == 3 || unk2F8 == 6)
+    if (blendMode == 3 || blendMode == 6)
     {
         f[1] = (f[1] - 1.0f) * f[0] + 1.0f;
         f[2] = (f[2] - 1.0f) * f[0] + 1.0f;
@@ -344,16 +344,16 @@ void Renderer::ScaleformRenderer::GetRenderStats(Stats *stats, bool reset)
 {
     if (stats != 0)
     {
-        stats->Triangles = unk22C;
-        stats->Lines = unk230;
-        stats->Primitives = unk234;
+        stats->Triangles = statTriangles;
+        stats->Lines = statLines;
+        stats->Primitives = statPrimitives;
         ((int *)stats)[3] = unk238;
     }
     if (reset)
     {
-        unk22C = 0;
-        unk230 = 0;
-        unk234 = 0;
+        statTriangles = 0;
+        statLines = 0;
+        statPrimitives = 0;
         unk238 = 0;
     }
 }
@@ -407,7 +407,7 @@ void Renderer::ScaleformRenderer::LineStyleColor(GColor color)
 void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count, VertexFormat format,
                                                 CacheProvider *cache)
 {
-    stream.unk2C = 0;
+    stream.cachedVertexData = 0;
     if (DAT_00C4BDE4 && cache && format)
     {
         int size = format == Vertex_XY16iC32 ? 8 : (format == Vertex_XY16iCF32 ? 12 : 4);
@@ -431,7 +431,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
         CachedData *q = cache->GetCachedData(this);
         if (q && q->GetRendererData())
         {
-            stream.unk2C = (int)q->GetRendererData();
+            stream.cachedVertexData = (int)q->GetRendererData();
         }
     }
     stream.SetVertexData((void *)vertices, count, format);
@@ -443,7 +443,7 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
 {
     if (format != Index_16)
         return;
-    stream.unk30 = 0;
+    stream.cachedIndexStream = 0;
     if (DAT_00C4BDE4 && cache)
     {
         if (!cache->GetCachedData(this))
@@ -454,7 +454,7 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
         }
         CachedData *q = cache->GetCachedData(this);
         if (q && q->GetRendererData())
-            stream.unk30 = (Graphics::IndexRenderStream *)q->GetRendererData();
+            stream.cachedIndexStream = (Graphics::IndexRenderStream *)q->GetRendererData();
     }
     stream.SetIndexData((void *)indices, count);
 }
@@ -469,7 +469,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         ((tex->d3dTexture != 0 && ((Graphics::TextureInternal *)tex->d3dTexture)->HasDeviceTexture()) ||
          tex->CallRecreate()))
     {
-        ApplyBlendMode(unk2F8);
+        ApplyBlendMode(blendMode);
         ApplySampleMode(0, 1);
         driver->SetRenderState(0xb, 1);
         int fmt = tex->GetFormat();
@@ -479,7 +479,7 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
             goto four;
         if (fmt == 37)
             goto four;
-        if (unk2F8 == 3 || unk2F8 == 6)
+        if (blendMode == 3 || blendMode == 6)
             goto six;
         SetPixelShader(5);
         goto end;
@@ -504,11 +504,11 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
         }
         driver->SetSamplerState(0, 0, 2);
         driver->SetSamplerState(0, 1, 2);
-        stream.unk20 = 1;
+        stream.layoutIndex = 1;
         SetVertexShader(1);
         ApplyMatrix((void *)&m);
         stream.DrawBitmaps(bitmaps, startIndex, count);
-        unk22C += count * 2;
+        statTriangles += count * 2;
     }
 }
 
@@ -532,19 +532,19 @@ void Renderer::ScaleformRenderer::FillStyleGouraud(GouraudFillType type, const F
 void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int minVertexIndex, int numVertices,
                                                      int startIndex, int triangleCount)
 {
-    if (stream.unk8 != 0 && stream.unk0C != 0)
+    if (stream.sourceVertices != 0 && stream.sourceIndices != 0)
     {
-        int mode = stream.unk10;
+        int mode = stream.vertexFormat;
         if (fillStyles[0].mode == 3)
         {
             if (mode == 3)
             {
-                stream.unk20 = 2;
+                stream.layoutIndex = 2;
                 SetVertexShader(2);
             }
             else if (mode == 4)
             {
-                stream.unk20 = 3;
+                stream.layoutIndex = 3;
                 if (fillStyles[0].gouraudType != 3)
                 {
                     SetVertexShader(3);
@@ -558,7 +558,7 @@ void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int mi
         else
         {
             SetVertexShader(0);
-            stream.unk20 = 0;
+            stream.layoutIndex = 0;
         }
         fillStyles[0].Apply(this);
         ApplyMatrix(&matrix2);
@@ -571,10 +571,10 @@ void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int mi
         if (stream.PrepareIndexedPrimitive(params))
         {
             stream.DrawIndexedPrimitive();
-            unk22C += triangleCount;
-            unk234 += 1;
-            stream.unk2C = 0;
-            stream.unk30 = 0;
+            statTriangles += triangleCount;
+            statPrimitives += 1;
+            stream.cachedVertexData = 0;
+            stream.cachedIndexStream = 0;
         }
     }
 }
@@ -583,19 +583,19 @@ void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int mi
 // FUNCTION: 0x00A20E80
 void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCount)
 {
-    if (stream.unk8 != 0)
+    if (stream.sourceVertices != 0)
     {
-        stream.unk20 = 0;
+        stream.layoutIndex = 0;
         SetVertexShader(0);
         fillStyles[1].Apply(this);
         ApplyMatrix(&matrix2);
         if (stream.UploadVertexRange(baseVertexIndex, lineCount + 1))
         {
             stream.DrawLineStrip(lineCount);
-            unk230 += lineCount;
-            unk234 += 1;
-            stream.unk2C = 0;
-            stream.unk30 = 0;
+            statLines += lineCount;
+            statPrimitives += 1;
+            stream.cachedVertexData = 0;
+            stream.cachedIndexStream = 0;
         }
     }
 }
@@ -636,9 +636,9 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     }
 
     float dx = x1 - x0;
-    unk1BC = (float)fabs(dx);
+    frameRectWidth = (float)fabs(dx);
     float dy = y1 - y0;
-    unk1C0 = (float)fabs(dy);
+    frameRectHeight = (float)fabs(dy);
     DisplaySettings display = driver->GetDisplaySettings();
     float w = (volatile float &)dx, h = (volatile float &)dy;
     if (w < 1.0f)
@@ -696,8 +696,8 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
             v.ScissorWidth = (v.Width - v.ScissorLeft) + v.Left;
         if (v.ScissorTop + v.ScissorHeight > v.Top + v.Height)
             v.ScissorHeight = (v.Height - v.ScissorTop) + v.Top;
-        if (!unk24)
-            DeviceViewport(unk1AC)->Set(v.ScissorLeft, v.ScissorTop, v.ScissorWidth, v.ScissorHeight, 0, 0);
+        if (!useFixedViewport)
+            DeviceViewport(deviceViewport)->Set(v.ScissorLeft, v.ScissorTop, v.ScissorWidth, v.ScissorHeight, 0, 0);
 
         double xscale = w / v.Width;
         bx0 = (v.ScissorLeft - v.Left) * xscale + bx0;
@@ -706,19 +706,21 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
         w = v.ScissorWidth * xscale;
         h = v.ScissorHeight * yscale;
     }
-    else if (!unk24)
+    else if (!useFixedViewport)
     {
-        DeviceViewport(unk1AC)->Set(v.Left, v.Top, v.Width, v.Height, 0, 0);
+        DeviceViewport(deviceViewport)->Set(v.Left, v.Top, v.Width, v.Height, 0, 0);
     }
-    if (unk24)
-        DeviceViewport(unk1AC)->Set(unk28, unk2C, this->width, this->height, 0, 0);
-    driver->vfunction68(DeviceViewport(unk1AC));
+    if (useFixedViewport)
+        DeviceViewport(deviceViewport)->Set(fixedViewportLeft, fixedViewportTop, this->width, this->height, 0, 0);
+    driver->ApplyViewport(DeviceViewport(deviceViewport));
 
     matrix.SetIdentity();
     matrix.M_[0][0] = (float)(2.0 / w);
     matrix.M_[1][1] = (float)(-2.0 / h);
-    float halfPixelX = DeviceViewport(unk1AC)->Get() > 0 ? 1.0f / DeviceViewport(unk1AC)->Get() : 0.0f;
-    float halfPixelY = DeviceViewport(unk1AC)->vf18() > 0 ? 1.0f / DeviceViewport(unk1AC)->vf18() : 0.0f;
+    float halfPixelX =
+        DeviceViewport(deviceViewport)->GetWidth() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetWidth() : 0.0f;
+    float halfPixelY =
+        DeviceViewport(deviceViewport)->GetHeight() > 0 ? 1.0f / DeviceViewport(deviceViewport)->GetHeight() : 0.0f;
     double x = (volatile float &)bx0;
     matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
     double m11 = (volatile float &)matrix.M_[1][1];
@@ -728,13 +730,13 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     blendStack.clear();
     blendStack.reserve(16);
 
-    unk2F8 = 0;
+    blendMode = 0;
     driver->SetRenderState(11, 1);
-    ApplyBlendMode(unk2F8);
+    ApplyBlendMode(blendMode);
     driver->SetRenderState(4, 0);
     float bias = -0.5f;
-    unk2F0 = 1;
-    unk2F4 = 1;
+    sampleModeStage0 = 1;
+    sampleModeStage1 = 1;
     driver->SetSamplerState(0, 4, 7);
     driver->SetSamplerState(0, 3, 7);
     driver->SetSamplerState(0, 5, 7);
@@ -760,10 +762,10 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
 // FUNCTION: 0x00A215E0
 void Renderer::ScaleformRenderer::PushBlendMode(BlendType mode)
 {
-    blendStack.push_back(unk2F8);
-    if (mode > Blend_Layer && unk2F8 != mode)
+    blendStack.push_back(blendMode);
+    if (mode > Blend_Layer && blendMode != mode)
     {
-        unk2F8 = mode;
+        blendMode = mode;
         ApplyBlendMode(mode);
     }
 }
@@ -788,9 +790,9 @@ void Renderer::ScaleformRenderer::PopBlendMode()
             } while (i >= 0);
         }
         blendStack.pop_back();
-        if (mode != unk2F8)
+        if (mode != blendMode)
         {
-            unk2F8 = mode;
+            blendMode = mode;
             ApplyBlendMode(mode);
         }
     }
@@ -861,7 +863,7 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgeny0", 8));
         vslot->texture0 =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgenx1", 8));
-        vslot->unk1C =
+        vslot->texgenY1 =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgeny1", 8));
         vslot->unkC = (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("mvp", 3));
         p += 1;
@@ -903,35 +905,35 @@ bool Renderer::ScaleformRenderer::LoadShaders()
 
 static __forceinline void ResetStream(Renderer::GDynamicVertexStream *stream)
 {
-    stream->unk20 = 0;
+    stream->layoutIndex = 0;
     stream->Initialize();
 }
 
 // FUNCTION: 0x00A21D20
-Renderer::ScaleformRenderer::ScaleformRenderer() : unk22C(0), unk230(0), unk234(0), unk238(0)
+Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0), statPrimitives(0), unk238(0)
 {
     GRendererNode *head = &textures;
     head->pPrev = reinterpret_cast<int>(head);
     head->pNext = head;
-    unk24 = 0;
+    useFixedViewport = 0;
     width = 0x400;
     height = 0x300;
-    unk28 = 0;
-    unk2C = 0;
+    fixedViewportLeft = 0;
+    fixedViewportTop = 0;
     Graphics::GraphicsDriver *currentDriver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     driver = currentDriver;
-    unk1AC = reinterpret_cast<int>(currentDriver->CreateViewport());
+    deviceViewport = reinterpret_cast<int>(currentDriver->CreateViewport());
     unk1B0 = 0;
     unk1B1 = 0;
     unk1B3 = 0;
     unk1B2 = 0;
-    unk1B4 = 0;
-    unk1B8 = 0;
+    stencilRef = 0;
+    maxStencilRef = 0;
     currentShader = -1;
     currentPixelShader = 0;
     unk3C = 0;
-    unk2F0 = 0;
-    unk2F4 = 0;
+    sampleModeStage0 = 0;
+    sampleModeStage1 = 0;
     blendStack.set_size_policy(GTL::garray<int>::Buffer_NoShrink);
     LoadShaders();
     ResetStream(&stream);

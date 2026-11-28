@@ -160,10 +160,10 @@ class NodeInfo : public Graphics::IMemoryFootprint
 {
   public:
     Vector3 translation;
-    Graphics::IResourceVisitable *unk10;
-    GraphicsStructures::VertexElement *unk14;
-    unsigned unk18;
-    bool unk1C;
+    Graphics::IResourceVisitable *vertexStream;
+    GraphicsStructures::VertexElement *vertexDeclaration;
+    unsigned vertexCount;
+    bool hasVertexDeltas;
     Graphics::MaterialObject *material;
     void WriteXML(WideStringStream *, const std::wstring &);
 };
@@ -192,7 +192,7 @@ namespace Morph
 // FUNCTION: 0x0056B500
 void NodeInfo::WriteXML(WideStringStream *stream, const std::wstring &name)
 {
-    if ((char)Vector3::Equals(&translation, Vector3::Zero()) == 0 || (unk10 && unk1C) || material)
+    if ((char)Vector3::Equals(&translation, Vector3::Zero()) == 0 || (vertexStream && hasVertexDeltas) || material)
     {
         text(text(stream, "<MeshHierarchy Name=\"")->ResetWideStringStream(name), "\">\n");
         if (Vector3::NotEquals(&translation, Vector3::Zero()))
@@ -206,29 +206,29 @@ void NodeInfo::WriteXML(WideStringStream *stream, const std::wstring &name)
             text(stream, " 1.0 ]]>\n</Translation>\n");
         }
 
-        if (unk10 && unk1C)
+        if (vertexStream && hasVertexDeltas)
         {
-            for (GraphicsStructures::VertexElement *element = unk14; element->stream != -1; ++element)
+            for (GraphicsStructures::VertexElement *element = vertexDeclaration; element->stream != -1; ++element)
             {
-                if (element->unk8 == 3 && element->usage == 0 && element->usageIndex == 0)
+                if (element->type == 3 && element->usage == 0 && element->usageIndex == 0)
                 {
                     unsigned stride = GraphicsStructures::GetVertexStride(element);
                     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-                    char *data = (char *)driver->LockBuffer(unk10, 0, unk18 * stride, 2);
+                    char *data = (char *)driver->LockBuffer(vertexStream, 0, vertexCount * stride, 2);
                     if (data)
                     {
                         text(stream, "<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"");
-                        unsigned count = unk18;
+                        unsigned count = vertexCount;
                         stream->clear();
                         stream->stream << count;
                         text(stream, "\">\n<![CDATA[");
                         unsigned i = 0;
-                        if (unk18 > 0)
+                        if (vertexCount > 0)
                         {
                             unsigned offset = 0;
                             do
                             {
-                                const float *values = (const float *)(data + element->unk4 + offset);
+                                const float *values = (const float *)(data + element->offset + offset);
                                 for (int j = 0; j < 4; ++j)
                                 {
                                     number(stream, values[j]);
@@ -237,12 +237,12 @@ void NodeInfo::WriteXML(WideStringStream *stream, const std::wstring &name)
                                 text(stream, "\n");
                                 offset += stride;
                                 ++i;
-                            } while (i < unk18);
+                            } while (i < vertexCount);
                         }
                         text(stream, "]]>\n</Data>\n");
                         Graphics::GraphicsDriver *driver =
                             D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-                        driver->UnlockBuffer(unk10);
+                        driver->UnlockBuffer(vertexStream);
                     }
                     break;
                 }

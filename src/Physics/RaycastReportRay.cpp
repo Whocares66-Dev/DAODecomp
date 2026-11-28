@@ -27,7 +27,7 @@ static __forceinline void SetRayHitPoint(Math::CollisionOutputParameter &out, co
     out.point.x = v.x;
     out.point.y = v.y;
     out.point.z = v.z;
-    out.i4 |= 1;
+    out.writtenFields |= 1;
 }
 
 static __forceinline void SetRayHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
@@ -35,7 +35,7 @@ static __forceinline void SetRayHitNormal(Math::CollisionOutputParameter &out, c
     out.normal.x = v.x;
     out.normal.y = v.y;
     out.normal.z = v.z;
-    out.i4 |= 2;
+    out.writtenFields |= 2;
 }
 
 // FUNCTION: 0x00829900
@@ -62,18 +62,18 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
         if (owner)
         {
             unsigned value = owner->GetOwnerSimulatable();
-            record->i24 = value;
-            record->i4 |= 8;
+            record->ownerSimulatable = value;
+            record->writtenFields |= 8;
         }
         SetRayHitPoint(*record, ToNxVec3(hit.worldImpact));
         SetRayHitNormal(*record, ToNxVec3(hit.worldNormal));
         unsigned mask = hit.shape->getGroupsMask().bits0;
-        record->i20 = mask;
-        record->i4 |= 4;
-        record->i28 = id;
-        record->i4 |= 16;
-        record->i34 = GetActorRoomId(&actor);
-        record->i38 = GetActorSoundMaterial(&actor);
+        record->collisionMask = mask;
+        record->writtenFields |= 4;
+        record->objectId = id;
+        record->writtenFields |= 16;
+        record->roomId = GetActorRoomId(&actor);
+        record->soundMaterial = GetActorSoundMaterial(&actor);
         results->push_back(*record);
     }
     return true;

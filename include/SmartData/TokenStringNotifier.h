@@ -2,23 +2,27 @@
 
 #include "SmartData/TokenStringObserver.h"
 
+namespace Messages
+{
+class Message;
+class MessageReceiver;
+} // namespace Messages
+
 namespace SmartData
 {
-class Pending;
-
 class TokenStringNotifier : public TokenStringObserver
 {
   public:
-    TokenStringNotifier(void *path, void *arg2, void *arg3);
+    TokenStringNotifier(void *path, void *message, void *receiver);
     TokenStringNotifier(const TokenStringNotifier &other) : TokenStringObserver(other)
     {
-        unk44 = other.unk44;
-        unk48 = other.unk48;
+        notificationMessage = other.notificationMessage;
+        notificationReceiver = other.notificationReceiver;
     }
     virtual ~TokenStringNotifier();
     virtual void UpdateValue();
 
-    Pending *unk44;
-    void *unk48;
+    Messages::Message *notificationMessage;
+    Messages::MessageReceiver *notificationReceiver;
 };
 } // namespace SmartData

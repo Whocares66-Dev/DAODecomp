@@ -9,36 +9,36 @@ float *ToNxVec3(float *dst, const float *src);
 // FUNCTION: 0x00838CF0
 void Physics::TriggerEventObjImp::ReadShape()
 {
-    unk10 = (Inner *)unk50->vf01();
-    unk30 = unk50->vf01()->vf16();
+    actor = (Inner *)shape->GetActor();
+    actorGroup = shape->GetActor()->GetGroup();
     struct Out3
     {
         int a, b, c;
     } out1;
     Vec4 v1;
-    if (unk50->vf01()->vf1D())
+    if (shape->GetActor()->IsDynamic())
     {
-        float *r = unk50->vf01()->vf3A(&out1);
-        _mm_store_ps((float *)&unk20, *(__m128 *)ToNxVec3((float *)&v1, r));
+        float *r = shape->GetActor()->GetLinearVelocity(&out1);
+        _mm_store_ps((float *)&linearVelocity, *(__m128 *)ToNxVec3((float *)&v1, r));
     }
     else
     {
-        unk20.x = 0.0f;
-        unk20.y = 0.0f;
-        unk20.z = 0.0f;
+        linearVelocity.x = 0.0f;
+        linearVelocity.y = 0.0f;
+        linearVelocity.z = 0.0f;
     }
-    unk34 = *unk50->vf24(&v1);
-    float *r2 = unk50->vf01()->vf0A(&out1);
-    _mm_store_ps((float *)&unk40, *(__m128 *)ToNxVec3((float *)&v1, r2));
+    groupsMaskBits0 = *shape->GetGroupsMask(&v1);
+    float *r2 = shape->GetActor()->GetGlobalPosition(&out1);
+    _mm_store_ps((float *)&globalPosition, *(__m128 *)ToNxVec3((float *)&v1, r2));
 }
 
 // From src/Physics/0x00838E80_Physics_TriggerEventObjImp_GetActorUserData.cpp
 // FUNCTION: 0x00838E80
 void *Physics::TriggerEventObjImp::GetActorUserData()
 {
-    if (unk10 != 0)
+    if (actor != 0)
     {
-        return unk10->unk4;
+        return actor->userData;
     }
     return 0;
 }

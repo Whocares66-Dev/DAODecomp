@@ -232,8 +232,8 @@ class CClientExoApp : public SmartData::SmartObject
     CCPlayer *player;
     EC::WorldTimer *worldTimer;
     char padD8[0x10c - 0xd8];
-    Stub *field10C;
-    GraphicsDriver *unk110;
+    Stub *world;
+    GraphicsDriver *graphicsDriver;
     GameModeController *gameModeController;
     Pathfinding::World *pathfindingWorld;
     CKeyboardLCD keyboard;
@@ -245,7 +245,7 @@ class CClientExoApp : public SmartData::SmartObject
     AIMaster *aiMaster;
     char pad1b0[0x1dc - 0x1b0];
     CClientVirtualMachineCommands *clientVirtualMachineCommands;
-    NameRegistry *field1E0;
+    NameRegistry *nameRegistry;
     CVirtualMachineCommands *scriptCommands;
     char pad1e8[0x2bc - 0x1e8];
     float start, target, duration, current, unk2cc, elapsed;
@@ -261,7 +261,7 @@ bool CClientExoApp::Initialize()
     stubObject = new CGameObjectArray;
     netLayer = CNetLayer::CreateInstance();
     netLayer->Initialize(g_clientExoApp);
-    field10C = new Stub;
+    world = new Stub;
     if (!Stub::ReturnFalse() && EngineServices::Get())
         ECLog::Log(EngineServices::GetLog(), L".\\cexoapp.cpp", 0x256, 0x16, L"Initialize - Per Frame AI");
     clientAIMaster = new ClientAIMaster;

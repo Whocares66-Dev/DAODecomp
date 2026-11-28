@@ -70,13 +70,13 @@ __forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, cons
 void Graphics::MaterialParameterBlock::WriteParameter(void *param, void *src, unsigned int bytes)
 {
     const MaterialParam *parameter = static_cast<const MaterialParam *>(param);
-    if (parameter->unk8 != 0)
+    if (parameter->vertexShaderHandle != 0)
     {
-        CopyRange(this, parameter->s10, parameter->s14, src, bytes);
+        CopyRange(this, parameter->s10, parameter->vertexRegisterCount, src, bytes);
     }
-    if (parameter->unkC != 0)
+    if (parameter->pixelShaderHandle != 0)
     {
-        CopyRange(this, parameter->s16, parameter->s1A, src, bytes);
+        CopyRange(this, parameter->s16, parameter->pixelRegisterCount, src, bytes);
     }
 }
 

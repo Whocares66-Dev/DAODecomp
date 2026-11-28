@@ -22,18 +22,18 @@ void std::vector<Multithreading::SynchSafePointer<int> >::push_back(const Multit
 // FUNCTION: 0x00A6CB00
 bool AnimModelLod::Entry::PollResources()
 {
-    if (!unk50)
+    if (!resourcesReady)
     {
         unsigned count = resources.size();
-        while (unk4C < count)
+        while (nextResourceIndex < count)
         {
-            if (resources.GetOrDefault(unk4C)->State() == 1)
+            if (resources.GetOrDefault(nextResourceIndex)->State() == 1)
                 return false;
-            ++unk4C;
+            ++nextResourceIndex;
         }
-        unk50 = true;
+        resourcesReady = true;
     }
-    return unk50;
+    return resourcesReady;
 }
 
 // From src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp
@@ -97,14 +97,14 @@ void AnimModelLod::Entry::RequestResources()
             }
         }
     }
-    unk50 = resources.empty();
+    resourcesReady = resources.empty();
 }
 
 // From src/Animation/0x00A6D960_AnimModelLod_Entry_Entry.cpp
 // FUNCTION: 0x00A6D960
 AnimModelLod::Entry::Entry(const ECBase::ECString &name) : name(name), resources(0), ptrs(0), ptrA(0), ptrB(0)
 {
-    unk4C = 0;
-    unk50 = false;
+    nextResourceIndex = 0;
+    resourcesReady = false;
     RequestResources();
 }

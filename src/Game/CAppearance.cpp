@@ -169,7 +169,7 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, void
     unsigned int index;
     CExoGFF *gff = new CExoGFF(TemplateResourceAddress(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
 
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         return false;

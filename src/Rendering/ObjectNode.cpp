@@ -277,7 +277,7 @@ void *GraphicsStructures::ObjectNode::GetExportValue(int tag, unsigned char *out
         result = &this->localRotation;
         break;
     case 1:
-        result = &this->unk120;
+        result = &this->animationTranslation;
         break;
     case 0x1b:
         result = &this->localScale;
@@ -430,7 +430,7 @@ void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float *rotation4, 
     faceRotation.y = rotation4[1];
     faceRotation.z = rotation4[2];
     faceRotation.w = rotation4[3];
-    *(__m128 *)&unk130 = *(const __m128 *)translation4;
+    *(__m128 *)&faceTranslation = *(const __m128 *)translation4;
 }
 
 // FUNCTION: 0x0055E040
@@ -478,8 +478,8 @@ int GraphicsStructures::ObjectNode::GetChildCount()
 // FUNCTION: 0x0055E160
 void GraphicsStructures::ObjectNode::ResetToRestPose()
 {
-    *(__m128 *)&unk120 = *(const __m128 *)&Vector3::Zero();
-    *(__m128 *)&unk130 = *(const __m128 *)&Vector3::Zero();
+    *(__m128 *)&animationTranslation = *(const __m128 *)&Vector3::Zero();
+    *(__m128 *)&faceTranslation = *(const __m128 *)&Vector3::Zero();
     Math::VectorUA4f *local = &Math::VectorUA4f(true);
     faceRotation.x = local->x;
     faceRotation.y = local->y;
@@ -791,8 +791,9 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(void *a1, void *a2, vo
 
     typedef float(__thiscall * GetScale)(void *);
     inv = 1.0f / ((GetScale)(*(void ***)owner)[56])(owner);
-    _mm_store_ps(&localTranslationSum.x, _mm_add_ps(_mm_add_ps(_mm_load_ps(&unk120.x), _mm_load_ps(&restTranslation.x)),
-                                                    _mm_load_ps(&unk130.x)));
+    _mm_store_ps(&localTranslationSum.x,
+                 _mm_add_ps(_mm_add_ps(_mm_load_ps(&animationTranslation.x), _mm_load_ps(&restTranslation.x)),
+                            _mm_load_ps(&faceTranslation.x)));
     {
         Quaternion faceProduct;
         Math::Matrix4x4f::FromQuaternionTranslation(
@@ -811,7 +812,7 @@ storeModel:
     CopyMatrix(&modelSpaceMatrix, pm);
 
 copyA2:
-    CopyMatrix(&unk20, (Math::Matrix4x4f *)a2);
+    CopyMatrix(&objectWorldMatrix, (Math::Matrix4x4f *)a2);
     if (status == 1)
     {
         float *m = &local.m00;
@@ -855,7 +856,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int m
     localRotation.w = bq->rotation.w;
 
     void *p = bq->GetAddress_0xC0();
-    p = ((Morph *)morph)->nodes.FindOrDefault(*(const ECBase::ECString *)p);
+    Morph::NodeInfo *nodeInfo = ((Morph *)morph)->nodes.FindOrDefault(*(const ECBase::ECString *)p);
 
     int m = mode;
     if (m < 0)
@@ -867,7 +868,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int m
         return true;
     }
     __declspec(align(16)) MorphTmp tmp;
-    ((Vector3 *)&tmp)->CopyXYZ((char *)p + 4);
+    ((Vector3 *)&tmp)->CopyXYZ(&nodeInfo->translation);
     *(__m128 *)&restTranslation = _mm_add_ps(*(__m128 *)&restTranslation, *(__m128 *)&tmp);
     return true;
 }
@@ -875,9 +876,9 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int m
 // FUNCTION: 0x0055ED20
 GraphicsStructures::ObjectNode::ObjectNode(Object *owner, ObjectNodeBlueprint *blueprint)
     : children(0), localRotation(0.0f, 0.0f, 0.0f, 1.0f), faceRotation(0.0f, 0.0f, 0.0f, 1.0f),
-      restTranslation(0.0f, 0.0f, 0.0f), localScale(0.0f, 0.0f, 0.0f), unk120(Vector3::Zero()), unk130(Vector3::Zero()),
-      materialInstance(0), owner(owner), unk158(1), physicsActor(0), dirty(0), boundSphere(0), roomId(-1), drawBatch(0),
-      parent(0), blueprint(blueprint), baked(0)
+      restTranslation(0.0f, 0.0f, 0.0f), localScale(0.0f, 0.0f, 0.0f), animationTranslation(Vector3::Zero()),
+      faceTranslation(Vector3::Zero()), materialInstance(0), owner(owner), instanceCount(1), physicsActor(0), dirty(0),
+      boundSphere(0), roomId(-1), drawBatch(0), parent(0), blueprint(blueprint), baked(0)
 {
     const Math::Matrix4x4f &id = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     worldMatrix.row[0] = id.row[0];

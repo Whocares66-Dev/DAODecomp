@@ -125,22 +125,26 @@ class SoundManager
     bool Initialize(unsigned int a, unsigned int b, unsigned int c); // 0x005BD660
     void Update(int mode, float dt);                                 // 0x005BD880
 
-    char listenerPosition[0x10];     // +0x00 (Math::Vector4f)
-    char unk10[0x18];                // +0x10
-    float stealthVolumeDb;           // +0x28
-    float conversationDistanceScale; // +0x2C
-    unsigned char unk30;             // +0x30
-    unsigned char unk31;             // +0x31
+    char listenerPosition[0x10];          // +0x00 (Math::Vector4f)
+    char unk10[0x18];                     // +0x10
+    float stealthVolumeDb;                // +0x28
+    float conversationDistanceScale;      // +0x2C
+    unsigned char unk30;                  // +0x30
+    unsigned char usePcm16SoftwareOutput; // +0x31
     char pad32[2];
-    int maxAmbientVoices;  // +0x34
-    float listenerBalance; // +0x38
-    unsigned char unk3C;   // +0x3C
-    unsigned char unk3D;   // +0x3D
+    int maxAmbientVoices;            // +0x34
+    float listenerBalance;           // +0x38
+    unsigned char limitSurroundTo51; // +0x3C
+    unsigned char forceStereo;       // +0x3D
     char pad3E[2];
-    int unk40, unk44, unk48, unk4C, unk50; // +0x40 through +0x50
-    bool initialised;                      // +0x54
-    unsigned char occlusionEnabled;        // +0x55
-    unsigned char unk56;                   // +0x56
+    int softwareChannels;                // +0x40
+    int maxEventChannels;                // +0x44
+    int streamBufferBytes;               // +0x48
+    int maxAdpcmCodecs;                  // +0x4C
+    int maxMpegCodecs;                   // +0x50
+    bool initialised;                    // +0x54
+    unsigned char occlusionEnabled;      // +0x55
+    unsigned char allowMusicProjectLoad; // +0x56
     char pad57[1];
     int ambientVoicesPlaying;                   // +0x58
     int gameMode;                               // +0x5C

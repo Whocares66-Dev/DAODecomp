@@ -19,7 +19,7 @@
 // FUNCTION: 0x00423E70
 void *IRoomLayout::GetName()
 {
-    return (void *)(&unk50);
+    return (void *)(&fogColorRed);
 }
 
 // FUNCTION: 0x005CE2F0
@@ -61,13 +61,13 @@ void IRoomLayout::SetFogMaxIntensity(float value)
 // FUNCTION: 0x005CE350
 GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(forest104);
+    return (GraphicsStructures::SpeedTreeForest *)(collisionTreeForest);
 }
 
 // FUNCTION: 0x005CE360
 GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
 {
-    return (GraphicsStructures::SpeedTreeForest *)(forest108);
+    return (GraphicsStructures::SpeedTreeForest *)(plainTreeForest);
 }
 
 inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
@@ -177,10 +177,10 @@ void *IRoomLayout::GetSceneObject(unsigned int index)
 
 template <class T> __forceinline void CopyRotation(T &d, const TreeInstance &s)
 {
-    d.f20 = s.rot.f20;
-    d.f24 = s.rot.f24;
-    d.f28 = s.rot.f28;
-    d.f2C = s.rot.f2C;
+    d.x = s.orientation.x;
+    d.y = s.orientation.y;
+    d.z = s.orientation.z;
+    d.w = s.orientation.w;
 }
 
 // FUNCTION: 0x00A289C0
@@ -201,11 +201,11 @@ void TreeInstanceArray::Resize(unsigned int n)
             TreeInstance *s = &data[i];
             TreeInstance *d = &nd[i];
             d->id = s->id;
-            d->vec = s->vec;
-            CopyRotation(d->rot, *s);
-            d->f30 = s->f30;
-            d->ints34 = s->ints34;
-            d->c44 = s->c44;
+            d->position = s->position;
+            CopyRotation(d->orientation, *s);
+            d->scale = s->scale;
+            d->tintBits = s->tintBits;
+            d->drawDistance = s->drawDistance;
         }
         if (data)
         {
@@ -274,16 +274,16 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 p->id = elem.ReadDword((unsigned int *)field, &idDefault);
                 elem.ReadFloatVector3(positionResult, elem.GetTemplateView(positionTemplate)->FindFieldById(4),
                                       &static_cast<const Vector3f &>(Vector3f()).x);
-                p->vec = *(__m128 *)positionResult;
+                p->position = *(__m128 *)positionResult;
 
                 float *r = (float *)elem.ReadFloatVector4ById(rotationResult, 5, &rotationDefault.x);
-                p->rot.f20 = r[0];
-                p->rot.f24 = r[1];
-                p->rot.f28 = r[2];
-                p->rot.f2C = r[3];
+                p->orientation.x = r[0];
+                p->orientation.y = r[1];
+                p->orientation.z = r[2];
+                p->orientation.w = r[3];
 
                 field = elem.GetTemplateView(scaleTemplate)->FindFieldById(0xd1c);
-                p->f30 = elem.ReadFloat(field, &scaleDefault);
+                p->scale = elem.ReadFloat(field, &scaleDefault);
 
                 elem.ReadFloatVector4(tintResult, elem.GetTemplateView(tintTemplate)->FindFieldById(0xd2f),
                                       tintDefault);
@@ -293,14 +293,14 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 unsigned int second = *(const volatile unsigned int *)&color[1];
                 unsigned int third = *(const volatile unsigned int *)&color[2];
                 unsigned int fourth = *(const unsigned int *)&color[3];
-                volatile unsigned int *dst = (unsigned int *)&p->ints34;
+                volatile unsigned int *dst = (unsigned int *)&p->tintBits;
                 dst[0] = first;
                 dst[1] = second;
                 dst[2] = third;
                 dst[3] = fourth;
 
                 field = elem.GetTemplateView(flagsTemplate)->FindFieldById(0xd33);
-                p->c44 = elem.ReadByte(field, &flagDefault);
+                p->drawDistance = elem.ReadByte(field, &flagDefault);
             } while (++i < n);
         }
     }
@@ -351,17 +351,17 @@ inline CollisionObject::~CollisionObject()
 // FUNCTION: 0x00A290E0
 IRoomLayout::~IRoomLayout()
 {
-    if (forest104 != 0)
+    if (collisionTreeForest != 0)
     {
-        forest104->DeleteAllInstances();
-        delete forest104;
-        forest104 = 0;
+        collisionTreeForest->DeleteAllInstances();
+        delete collisionTreeForest;
+        collisionTreeForest = 0;
     }
-    if (forest108 != 0)
+    if (plainTreeForest != 0)
     {
-        forest108->DeleteAllInstances();
-        delete forest108;
-        forest108 = 0;
+        plainTreeForest->DeleteAllInstances();
+        delete plainTreeForest;
+        plainTreeForest = 0;
     }
     Renderer::FrameBufferEffects *fbe = frameBufferEffects;
     if (fbe != 0)
@@ -427,13 +427,15 @@ static __forceinline Math::Vector4f NegatedXYZ(const Math::Vector4f *v)
 
 // FUNCTION: 0x00A29400
 IRoomLayout::IRoomLayout()
-    : unk24((*(volatile int *)&unk10 = 0, *(volatile int *)&roomId = -1, *(volatile float *)&unk20 = 0.0f, 0.0f)),
-      unk28(0.0f), unk30(0.0f), unk34(0.0f), unk38(0.0f), unk3C(0.0f),
-      dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), unk50(1.0f), unk54(1.0f), unk58(1.0f),
-      fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f),
-      fogMaxIntensity(0.1f), visibilityList((reinterpret_cast<ResRef *>(&name)->ResRef::ResRef(), 0)), lightVisList(0),
-      connectivityList(0), unkE0(0), unkF0(Vector3::Zero()), forest104(0), forest108(0), treeInstances(0), bounds(),
-      frameBufferEffects(0), loadState(3), requestedState(0), unk26C(0), rmlLoaded(0),
+    : positionY((static_cast<EC::ChunkManager *volatile &>(chunkManager) = 0, *(volatile int *)&roomId = -1,
+                 *(volatile float *)&positionX = 0.0f, 0.0f)),
+      positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
+      dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColorRed(1.0f), fogColorGreen(1.0f),
+      fogColorBlue(1.0f), fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)),
+      fogMinDistance(0.0f), fogMaxIntensity(0.1f),
+      visibilityList((reinterpret_cast<ResRef *>(&name)->ResRef::ResRef(), 0)), lightVisList(0), connectivityList(0),
+      treeForestFlags(0), layoutBoundsCenter(Vector3::Zero()), collisionTreeForest(0), plainTreeForest(0),
+      treeInstances(0), bounds(), frameBufferEffects(0), loadState(3), requestedState(0), unk26C(0), rmlLoaded(0),
       // Clear both visibility masks before constructing the scene object list.
       sceneObjects((memset(&masks.own, 0, sizeof masks.own), memset(&masks.vis, 0, sizeof masks.vis), 0)),
       boundsCenter(0.0f, 0.0f, 0.0f), boundsRadius(0.0f), unk2D4(0)

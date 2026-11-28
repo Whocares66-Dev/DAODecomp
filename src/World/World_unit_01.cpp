@@ -147,9 +147,9 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 __forceinline void PositionXYZ(Vector3 &out, const Math::CollisionOutputParameter &hit)
 {
-    out.x = hit.unk8;
-    out.y = hit.unkC;
-    out.z = hit.unk10;
+    out.x = hit.volatilePointX;
+    out.y = hit.volatilePointY;
+    out.z = hit.volatilePointZ;
 }
 
 __forceinline unsigned int HitsSize(const ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
@@ -199,9 +199,9 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
             Vector3 tmp;
             Math::Vector4f position, candidatePoint, normal;
             float bestDistance;
-            tmp.x = firstHit->f8;
-            tmp.y = firstHit->fC;
-            tmp.z = firstHit->f10;
+            tmp.x = firstHit->pointX;
+            tmp.y = firstHit->pointY;
+            tmp.z = firstHit->pointZ;
             reinterpret_cast<Vector3 *>(&delta)->CopyXYZ(&tmp);
             bestDistance = Math::Vector4f::Distance(delta, *centre);
 
@@ -228,18 +228,18 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
                 !missingStorage && nearest < (unsigned int)(hits.RawLast() - hits.RawFirst())
                     ? hits.RawFirst() + nearest
                     : &g_collisionOutputParameter;
-            tmp.x = hit->f8;
-            tmp.y = hit->fC;
-            tmp.z = hit->f10;
+            tmp.x = hit->pointX;
+            tmp.y = hit->pointY;
+            tmp.z = hit->pointZ;
             reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&tmp);
-            tmp.x = hit->f14;
-            tmp.y = hit->f18;
-            tmp.z = hit->f1C;
+            tmp.x = hit->normalX;
+            tmp.y = hit->normalY;
+            tmp.z = hit->normalZ;
             reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&tmp);
             query.delta.Vector4f::Vector4f(normal.x * radius, normal.y * radius, normal.z * radius);
             *(__m128 *)outPos = _mm_add_ps(position.v, query.delta.v);
             ClassifyHit(outPos, hit);
-            outPos->unk18 = (char)(~((unsigned int)hit->unk20 >> 24) & 1);
+            outPos->unk18 = (char)(~((unsigned int)hit->volatileCollisionMask >> 24) & 1);
             return true;
         }
     }
@@ -255,10 +255,10 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(int unused, Math::Sph
     queryResult.Clear(false);
     if (creatureTree != 0)
     {
-        unk5E4 = 0;
-        unk5E0 = 0;
-        unk5EC = 0;
-        unk5F0 = 0;
+        queryLeavesTested = 0;
+        queryBranchesVisited = 0;
+        queryLeavesRejected = 0;
+        queryBranchesCulled = 0;
         float r = sphere->radius;
         float r2 = r * r;
         SpatialQueryNode(static_cast<IKDNode *>(creatureTree), &queryResult, reinterpret_cast<RoomMask *>(unused),

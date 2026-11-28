@@ -76,7 +76,7 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
     char *self = (char *)this;
     unk18 = (void *)mgr->vf10(&unk20, self + 0x3C, *(int *)(self + 0xAC), unkB0, *(int *)(self + 0x58),
-                              *(int *)(self + 0x5C), *(int *)(self + 0x60), self + 0x64, self + 0x80, self + 0x9C);
+                              *(int *)(self + 0x5C), unk20.groupsMask, self + 0x64, self + 0x80, self + 0x9C);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
     if (unk1C != 0)
@@ -134,7 +134,7 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void *event, void *
     unk20.name2 = *(ECBase::ECString *)name2;
     unk20.unk38 = c;
     unk20.unk3C = (int)name3;
-    unk20.unk40 = (int)variant;
+    unk20.groupsMask = (int)variant;
     unk20.word = *(ECBase::ECString *)word;
     unk20.pool = *(ECBase::ECString *)pool;
     reinterpret_cast<ConstructObjectTaskTypes::vector<MeshLightmapRecord> &>(unk20.meshes)._Tidy(0);

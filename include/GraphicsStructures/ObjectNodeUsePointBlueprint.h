@@ -8,11 +8,11 @@ namespace GraphicsStructures
 class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool vf54()
+    virtual bool IsUsePoint()
     {
         return true;
     } // slot 21: the class test (Stub::ReturnTrue 0x004137C0)
-    virtual ObjectNodeBlueprint *vf90()
+    virtual ObjectNodeBlueprint *GetUsePointBlueprint()
     {
         return this;
     } // slot 36: the class cast (Stub::ReturnThis 0x0079AF30)

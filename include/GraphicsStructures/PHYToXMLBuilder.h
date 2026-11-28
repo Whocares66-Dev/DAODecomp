@@ -89,7 +89,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void AddShape();                             // override slot 29, matched, 0x005AEC60
     virtual void CancelShape()
     {
-        unk18 = -1;
+        shapeType = -1;
         PopNode();
     }
     virtual void BeginJoint();                 // override slot 31, matched, 0x005AEC70
@@ -110,7 +110,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void AddJoint();                             // override slot 40, matched, 0x005AECF0
     virtual void CancelJoint()
     {
-        unk1C = -1;
+        jointType = -1;
         PopNode();
     }
     virtual void SetD6LinearMotion(int a, int b,
@@ -216,8 +216,8 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     IXMLDOMDocument *obj4;             // +0x4 own, 6 files; also: IXMLDOMDocument* obj4 (own,
                                        // 1 files), PHYObj* obj4 (own, 1 files)
     ECBase::ECDynArray<void *> nodes8; // +0x8 own, 16 files [width from tsv]
-    int unk18;                         // +0x18 own, 10 files; also: ? unk18 (own, 2 files)
-    int unk1C;                         // +0x1C own, 5 files; also: ? unk1C (own, 2 files)
+    int shapeType;                     // +0x18
+    int jointType;                     // +0x1C
     ECBase::ECString str20;            // +0x20 own, 4 files [width from tsv]; also: std::wstring str20
                                        // (own, 2 files), ? str20 (own, 2 files)
 };

@@ -25,10 +25,10 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ResetAppliedGad()
     zero.z = 0.0f;
     gad = *(__m128 *)&zero;
     const Math::VectorUA4f *u = Math::VectorUA4f::UnitW();
-    unkA0 = u->x;
-    unkA4 = u->y;
-    unkA8 = u->z;
-    unkAC = u->w;
+    appliedGadRotation.x = u->x;
+    appliedGadRotation.y = u->y;
+    appliedGadRotation.z = u->z;
+    appliedGadRotation.w = u->w;
 }
 
 // From src/Conversation/0x007D3830_EC_Cutscene_VectorContains.cpp

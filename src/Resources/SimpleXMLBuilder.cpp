@@ -9,9 +9,9 @@ void __cdecl DestroyXMLParser(IXMLParser *parser); // 0x00851640
 // FUNCTION: 0x00852060
 bool XMLParser2::SimpleXMLBuilder::Parse()
 {
-    if (unkC != 0)
+    if (xmlParser != 0)
     {
-        if (unkC->Parse())
+        if (xmlParser->Parse())
         {
             return true;
         }
@@ -24,8 +24,8 @@ bool XMLParser2::SimpleXMLBuilder::Parse()
 // FUNCTION: 0x008521D0
 XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
 {
-    XMLParser2::DestroyXMLParser(unkC);
-    void *p = unk4;
+    XMLParser2::DestroyXMLParser(xmlParser);
+    void *p = xmlFileBuffer;
     ::operator delete(p);
 }
 
@@ -47,7 +47,8 @@ void XMLParser2::SimpleXMLBuilder::EndElement(unsigned short *name)
 // src/Resources/0x008522E0_XMLParser2_SimpleXMLBuilder_SimpleXMLBuilder.cpp
 // FUNCTION: 0x008522E0
 XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(void *arg1, bool arg2, void *arg3)
-    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(unkC), text(*static_cast<ECBase::ECString *>(arg1)), stack(0)
+    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(xmlParser), text(*static_cast<ECBase::ECString *>(arg1)),
+      stack(0)
 {
 }
 

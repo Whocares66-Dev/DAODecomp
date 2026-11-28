@@ -531,7 +531,7 @@ void CClientOptions::RevertAll()
 // FUNCTION: 0x005E61A0
 bool CClientOptions::HandleMessage_RestoreDefaultsMessage(const RestoreDefaultsMessage &msg)
 {
-    RestoreTabDefaults(msg.unk4);
+    RestoreTabDefaults(msg.tabIndex);
     return true;
 }
 
@@ -880,17 +880,8 @@ int CClientOptions::GetCorpseLimit()
 }
 
 // From src/App/0x005E3980_CClientOptions_BuildRefreshRateChoices.cpp
-#include "IExternalDeviceCaps.h"
+#include "Graphics/ExternalDeviceCaps.h"
 #include <algorithm>
-
-// One display mode of the device caps' list (12 bytes: the stride of
-// BuildRefreshRateChoices's walk).
-struct DisplayModeEntry
-{
-    unsigned int width;
-    unsigned int height;
-    unsigned int refreshRate;
-};
 
 // FUNCTION: 0x005E3980
 void CClientOptions::BuildRefreshRateChoices()
@@ -898,8 +889,7 @@ void CClientOptions::BuildRefreshRateChoices()
     refreshRateIndex.Set(0);
     const std::pair<int, int> &chosen = ResolutionAt(resolutions, screenResIndex.Get());
     IExternalDeviceCaps *caps = static_cast<IExternalDeviceCaps *>(g_graphics->GetDisplayEnumerator());
-    ECBase::ECDynArray<DisplayModeEntry> *modes =
-        reinterpret_cast<ECBase::ECDynArray<DisplayModeEntry> *>(caps->GetValuePointer());
+    ECBase::ECDynArray<Graphics::DisplayModeEntry> *modes = caps->GetDisplayModes();
     refreshRates.Clear(false);
     for (unsigned int i = 0; i < modes->size(); ++i)
     {

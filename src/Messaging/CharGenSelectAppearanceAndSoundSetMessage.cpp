@@ -22,7 +22,7 @@ class Archive
 // src/Messaging/0x00734F20_CharGenSelectAppearanceAndSoundSetMessage_CharGenSelectAppearanceAndSoundSetMess.cpp
 // FUNCTION: 0x00734F20
 CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage()
-    : Messages::GameMessage(), field_0x4(0), field_0x8(0)
+    : Messages::GameMessage(), creatureId(0), field_0x8(0)
 {
 }
 
@@ -72,7 +72,7 @@ void CharGenSelectAppearanceAndSoundSetMessage::InitType()
 // FUNCTION: 0x00735020
 void CharGenSelectAppearanceAndSoundSetMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot8(&this->field_0x4);
+    ((Archive *)stream)->Slot8(&this->creatureId);
     ((Archive *)stream)->Slot8(&this->field_0x8);
     ((Archive *)stream)->Slot5(&this->name);
 }
@@ -91,7 +91,7 @@ void *CharGenSelectAppearanceAndSoundSetMessage::GetName()
 // FUNCTION: 0x007350D0
 CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage(
     const CharGenSelectAppearanceAndSoundSetMessage &other)
-    : Messages::GameMessage(other), field_0x4(other.field_0x4), field_0x8(other.field_0x8), name(other.name)
+    : Messages::GameMessage(other), creatureId(other.creatureId), field_0x8(other.field_0x8), name(other.name)
 {
 }
 

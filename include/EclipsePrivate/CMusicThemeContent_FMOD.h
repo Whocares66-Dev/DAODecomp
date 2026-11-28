@@ -44,51 +44,51 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     bool CollectSyncPoints(FMOD::ChannelGroup *group);
     bool LoadTheme();                         // 0x005C27A0
     bool SwitchTrack(ECBase::ECString *name); // 0x005C2D00
-    ECBase::ECString unk04;                   // +0x4 own, 4 files
-    FMOD::EventProject *unk20;                // +0x20 own, 4 files
-    FMOD::EventGroup *unk24;                  // +0x24 own, 4 files
-    FMOD::EventGroup *unk28;                  // +0x28 own, 4 files
-    FMOD::Event *unk2C;
-    FMOD::Event *unk30;
-    FMOD::Event *unk34;
-    FMOD::Event *unk38;
-    FMOD::Event *unk3C;
-    FMOD::Event *unk40;
-    FMOD::Event *unk44;     // +0x44 own, 3 files; also: int unk44 (own, 3 files),
-                            // void* unk44 (own, 2 files)
-    FMOD::Event *unk48;     // +0x48 own, 3 files; also: int unk48 (own, 3 files),
-                            // void* unk48 (own, 1 files)
-    ECBase::ECString unk4C; // +0x4C own, 6 files; overlapped by weaker: int unk60 +0x60
-    ECBase::ECString unk68; // +0x68 own, 6 files
-    ECBase::ECString unk84; // +0x84 own, 4 files
-    ECBase::ECString unkA0; // +0xA0 own, 6 files; also: ECBase::ECString unkA0 (own, 1 files)
-    ECBase::ECString unkBC; // +0xBC own, 5 files
-    ECBase::ECString unkD8; // +0xD8 own, 6 files; also: ECBase::ECString unkD8 (own, 2 files)
-    ECBase::ECString unkF4; // +0xF4 own, 6 files
-    float unk110;           // +0x110 own, 4 files
-    float unk114;           // +0x114 own, 4 files
-    float unk118;           // +0x118 own, 4 files
-    float unk11C;           // +0x11C own, 4 files
-    int unk120;             // +0x120 own, 8 files
-    float unk124;           // +0x124 own, 4 files; also: int unk124 (own, 3 files)
-    int unk128;             // +0x128 own, 11 files
+    ECBase::ECString projectPath;             // +0x4 own, 4 files
+    FMOD::EventProject *eventProject;         // +0x20 own, 4 files
+    FMOD::EventGroup *themeGroup;             // +0x24 own, 4 files
+    FMOD::EventGroup *stingerGroup;           // +0x28 own, 4 files
+    FMOD::Event *mainEvent;
+    FMOD::Event *combatEvent;
+    FMOD::Event *deathEvent;
+    FMOD::Event *stingerEvent;
+    FMOD::Event *fromMainStinger;
+    FMOD::Event *toMainStinger;
+    FMOD::Event *currentEvent;       // +0x44 own, 3 files; also: int currentEvent (own, 3 files),
+                                     // void* currentEvent (own, 2 files)
+    FMOD::Event *previousEvent;      // +0x48 own, 3 files; also: int previousEvent (own, 3 files),
+                                     // void* previousEvent (own, 1 files)
+    ECBase::ECString fevProjectName; // +0x4C own, 6 files; overlapped by weaker: int unk60 +0x60
+    ECBase::ECString themeGroupName; // +0x68 own, 6 files
+    ECBase::ECString previousTrack;  // +0x84 own, 4 files
+    ECBase::ECString currentTrack;   // +0xA0 own, 6 files; also: ECBase::ECString currentTrack (own, 1 files)
+    ECBase::ECString currentTheme;   // +0xBC own, 5 files
+    ECBase::ECString pendingTrack;   // +0xD8 own, 6 files; also: ECBase::ECString pendingTrack (own, 2 files)
+    ECBase::ECString pendingTheme;   // +0xF4 own, 6 files
+    float duckVolume;                // +0x110 own, 4 files
+    float musicVolume;               // +0x114 own, 4 files
+    float duckPitch;                 // +0x118 own, 4 files
+    float musicPitch;                // +0x11C own, 4 files
+    int themeDelay;                  // +0x120 own, 8 files
+    float musicStateValue;           // +0x124 own, 4 files; also: int musicStateValue (own, 3 files)
+    int playState;                   // +0x128 own, 11 files
     union {
         char pad_012C[0xC]; // +0x12C
         struct
         {
-            float unk12C;
-            unsigned int unk130;
-            unsigned int unk134;
+            float waitTimer;
+            unsigned int syncPositionMs;
+            unsigned int previousPositionMs;
         };
     };
-    float unk138;                      // +0x138 own, 4 files
-    int unk13C;                        // +0x13C own, 3 files
-    int unk140;                        // +0x140 own, 3 files
-    int unk144;                        // +0x144 own, 3 files
-    int unk148;                        // +0x148 own, 3 files
-    ECBase::ECDynArray<void *> unk14C; // +0x14C: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40
-                                       // (constructor 0x005C4680)
-    bool unk15C;                       // +0x15C own, 3 files; also: bool unk15C (own, 1 files)
-    bool unk15D;                       // +0x15D own, 4 files
+    float fadeInProgress;                      // +0x138 own, 4 files
+    int fadeInMs;                              // +0x13C own, 3 files
+    int combatFadeInMs;                        // +0x140 own, 3 files
+    int mainFadeInMs;                          // +0x144 own, 3 files
+    int switchPositionMs;                      // +0x148 own, 3 files
+    ECBase::ECDynArray<void *> syncPointTimes; // +0x14C: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40
+                                               // (constructor 0x005C4680)
+    bool returnToMainOnEnd;                    // +0x15C own, 3 files; also: bool returnToMainOnEnd (own, 1 files)
+    bool pendingReturnToMainOnEnd;             // +0x15D own, 4 files
 };
 } // namespace EclipsePrivate

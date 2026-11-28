@@ -35,12 +35,12 @@ double EC::WorldTimer::Update()
     unsigned __int64 now = Clock::Microseconds();
     if ((__int64)now >= (__int64)microseconds)
     {
-        unk10 = (float)((double)(__int64)(now - microseconds) / 1000000.0);
+        deltaSeconds = (float)((double)(__int64)(now - microseconds) / 1000000.0);
     }
     float step;
-    if ((double)unk10 < (double)0.1f)
+    if ((double)deltaSeconds < (double)0.1f)
     {
-        step = unk10;
+        step = deltaSeconds;
     }
     else
     {
@@ -48,9 +48,9 @@ double EC::WorldTimer::Update()
     }
     microseconds = now;
     float dt = timeScale * step;
-    unk10 = dt;
-    unk18 = unk18 + (double)dt;
-    return unk18;
+    deltaSeconds = dt;
+    totalSeconds = totalSeconds + (double)dt;
+    return totalSeconds;
 }
 
 // From src/Core/0x00A35980_EC_WorldTimer_SinceUpdate.cpp
@@ -89,7 +89,7 @@ void EC::WorldTimer::SetFrozen(bool value)
     if (value == true)
     {
         frozen = true;
-        unk10 = 0.0f;
+        deltaSeconds = 0.0f;
         return;
     }
     if (frozen == true)

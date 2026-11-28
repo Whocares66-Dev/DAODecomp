@@ -24,11 +24,11 @@ VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *, unsigned int
 GraphicsStructures::VertexElement::VertexElement()
 {
     stream = 0;
-    unk4 = 0;
-    unk8 = -1;
+    offset = 0;
+    type = -1;
     usage = -1;
     usageIndex = 0;
-    unk14 = 0;
+    method = 0;
 }
 
 // From src/Rendering/0x0053AF20_GraphicsStructures_VertexElement_operator.cpp
@@ -38,11 +38,11 @@ GraphicsStructures::VertexElement &GraphicsStructures::VertexElement::operator=(
     if (this != &source)
     {
         stream = source.stream;
-        unk4 = source.unk4;
-        unk8 = source.unk8;
+        offset = source.offset;
+        type = source.type;
         usage = source.usage;
         usageIndex = source.usageIndex;
-        unk14 = source.unk14;
+        method = source.method;
     }
     return *this;
 }
@@ -110,8 +110,8 @@ unsigned int __cdecl GraphicsStructures::GetVertexStride(VertexElement *elements
     else
     {
         VertexElement *e = elements + (count - 2);
-        r = e->unk4;
-        switch (e->unk8)
+        r = e->offset;
+        switch (e->type)
         {
         case 0:
         case 4:

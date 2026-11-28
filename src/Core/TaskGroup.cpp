@@ -21,9 +21,9 @@ int Multithreading::TaskGroup::RunInline()
     do
     {
         RunNextTask();
-    } while (unk1C.Get() >= 0);
-    unk19 = true;
-    unk18 = true;
+    } while (nextTaskIndex.Get() >= 0);
+    removedFromQueue = true;
+    queueRemovalAcknowledged = true;
 }
 #pragma warning(pop)
 
@@ -34,20 +34,20 @@ void Multithreading::TaskGroup::Wait()
     do
     {
         RunNextTask();
-    } while (unk1C.Get() >= 0);
-    if (this->unk18 == 0)
+    } while (nextTaskIndex.Get() >= 0);
+    if (this->queueRemovalAcknowledged == 0)
     {
         do
         {
             Multithreading::Yield();
-        } while (this->unk18 == 0);
+        } while (this->queueRemovalAcknowledged == 0);
     }
     DWORD start = FUN_0041E870();
-    int v = unk20.Get();
+    int v = outstandingTaskCount.Get();
     while (v > 0 && FUN_0041E870() - start <= 0x3e8)
     {
         Multithreading::Yield();
-        v = unk20.Get();
+        v = outstandingTaskCount.Get();
     }
 }
 
@@ -56,9 +56,9 @@ void Multithreading::TaskGroup::Wait()
 int Multithreading::TaskGroup::Execute(float dt)
 {
     RunNextTask();
-    if (this->unk19 != 0)
+    if (this->removedFromQueue != 0)
     {
-        this->unk18 = 1;
+        this->queueRemovalAcknowledged = 1;
     }
     return 3;
 }
@@ -69,8 +69,8 @@ void Multithreading::TaskGroup::Begin()
 {
     if (!ThreadManager::Get()->IsShuttingDown())
     {
-        unk1C.Exchange(tasks.size() - 1);
-        unk20.Exchange(tasks.size());
+        nextTaskIndex.Exchange(tasks.size() - 1);
+        outstandingTaskCount.Exchange(tasks.size());
     }
 }
 
@@ -92,12 +92,12 @@ const wchar_t *Multithreading::TaskGroup::GetName()
 Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(void *owner)
 {
     TaskQueue *queue = static_cast<TaskQueue *>(owner);
-    if (unk1C.Get() < 0)
+    if (nextTaskIndex.Get() < 0)
     {
         if (queue->queues.Front() == this)
         {
             queue->queues.PopFront();
-            unk19 = true;
+            removedFromQueue = true;
         }
     }
     return this;
@@ -107,7 +107,7 @@ Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(void *owner)
 // FUNCTION: 0x004D7EA0
 Multithreading::TaskGroup::TaskGroup() : Task(0), tasks(0)
 {
-    unk1C.Exchange(-1);
-    unk19 = true;
-    unk18 = true;
+    nextTaskIndex.Exchange(-1);
+    removedFromQueue = true;
+    queueRemovalAcknowledged = true;
 }

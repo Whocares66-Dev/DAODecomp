@@ -25,10 +25,10 @@ namespace GraphicsStructures
 // These helpers write the fields supplied by the verified VertexElement header.
 __forceinline int SetVertexElement(VertexElement &element, int off, int format, int semantic, const int &index = 0)
 {
-    element.unk8 = format;
+    element.type = format;
     element.usage = semantic;
-    element.unk14 = 0;
-    element.unk4 = off;
+    element.method = 0;
+    element.offset = off;
     element.stream = 0;
     element.usageIndex = index;
     switch (format)
@@ -47,12 +47,12 @@ __forceinline int SetVertexElement(VertexElement &element, int off, int format, 
 }
 __forceinline int SetTextureVertexElement(VertexElement &element, int off, int format, int semantic, const int &index)
 {
-    element.unk14 = 0;
+    element.method = 0;
     element.stream = 0;
-    element.unk8 = format;
+    element.type = format;
     element.usageIndex = index;
     element.usage = semantic;
-    element.unk4 = off;
+    element.offset = off;
     return 8;
 }
 class SpeedTreeModel : public CSpeedTreeRT

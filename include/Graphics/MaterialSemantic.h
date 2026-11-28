@@ -5,8 +5,8 @@
 #include <string>
 namespace Graphics
 {
-class MaterialLogicBlock; // Graphics/MaterialLogicBlock.h; the semantic only
-                          // holds its technique tree
+class MaterialLogicBlock;
+class MaterialTechnique;
 
 class MaterialSemantic : public IMemoryFootprint
 {
@@ -15,8 +15,8 @@ class MaterialSemantic : public IMemoryFootprint
     virtual ~MaterialSemantic();
     virtual void GetMemoryFootprint(int *, int *);
     __int64 GetCategories();
-    int GetTechnique();
-    void SetTechniqueTree(void *);
+    MaterialTechnique *GetTechnique();
+    void SetTechniqueTree(MaterialLogicBlock *tree);
     void SelectTechnique();
     void NotifyPasses(void *);
     void AddCategories(unsigned int, unsigned int);
@@ -32,18 +32,11 @@ class MaterialSemantic : public IMemoryFootprint
     static WStringMap<int> s_idsByName;
     ECBase::ECString name;
 
-    union {
-        MaterialLogicBlock *unk20;
-        void *techniqueTree;
-    };
-    union {
-        int unk24;
-        void *technique;
-    };
+    MaterialLogicBlock *techniqueTree;
+    MaterialTechnique *selectedTechnique;
     int instanceId;
     int unk2C;
     union {
-        __int64 unk30;
         unsigned long long categories;
         struct
         {
@@ -54,7 +47,7 @@ class MaterialSemantic : public IMemoryFootprint
             unsigned int categoriesLo, categoriesHi;
         };
     };
-    bool unk38;
+    bool isValid;
     unsigned char pad39[3];
     int id;
 };

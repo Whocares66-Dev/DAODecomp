@@ -25,7 +25,7 @@ struct TransactorImpl
 {
     char pad0[0x24];
     FeslObject *unk24;
-    void *unk28;
+    void *transactionTransport;
     TransactorImpl(ServiceHubImpl *) throw();
 };
 FeslObject *FUN_00426D60(int);
@@ -465,7 +465,7 @@ void ServiceHubImpl::FUN_00430100()
     unkF4 = p ? new (p) TransactorImpl(this) : 0;
     unkF0->vf04(unkF4 ? (char *)unkF4 + 4 : 0);
     unkF4->unk24 = unkF0;
-    unkF4->unk28 = &PTR_PTR_00BF1DE0;
+    unkF4->transactionTransport = &PTR_PTR_00BF1DE0;
     void *q = unkF4 ? (char *)unkF4 + 8 : 0;
     for (int i = 0; i < 16; ++i)
     {

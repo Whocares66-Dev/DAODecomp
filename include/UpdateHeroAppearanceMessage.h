@@ -4,7 +4,7 @@
 class UpdateHeroAppearanceMessage : public Messages::GameMessage
 {
   public:
-    UpdateHeroAppearanceMessage() : unk4(0), unk8(0), unkC(0)
+    UpdateHeroAppearanceMessage() : heroIndex(0), saveIndex(0), refreshSaveList(0)
     {
     }
     static void *Create();
@@ -22,7 +22,7 @@ class UpdateHeroAppearanceMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(void *stream);
     static Messages::ClassInfo s_classInfo;
-    int unk4;
-    int unk8;
-    int unkC;
+    int heroIndex;
+    unsigned int saveIndex;
+    unsigned int refreshSaveList;
 };

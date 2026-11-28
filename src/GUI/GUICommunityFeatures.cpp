@@ -310,7 +310,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage(
     int index;
     if (EclipseGame::Get() != 0)
     {
-        index = message.unk4;
+        index = message.achievementIndex;
         if (index >= 0)
         {
             ECBase::ECDynArray<unsigned int> *arr = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&field1bc);
@@ -335,10 +335,10 @@ void GUI::GUICommunityFeatures::UpdateAchievementText()
     LockerManager *ach = online->lockerManager;
     if (ach != 0)
     {
-        if (EclipseGame::Get()->GetOnlineFeatures()->unkDD == 1)
+        if (EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn == 1)
         {
-            ECBase::ECString::Format(attr0c0.GetValueAddress(), LocString(0x610aa).GetText()->c_str(), ach->unk2940,
-                                     ach->unk293c);
+            ECBase::ECString::Format(attr0c0.GetValueAddress(), LocString(0x610aa).GetText()->c_str(),
+                                     ach->lockerFileCount, ach->unk293c);
             attr0c0.NotifyObservers();
             return;
         }
@@ -487,16 +487,17 @@ void EmitGUICommunityFeaturestagFilterDataDestructor(GUI::GUICommunityFeatures::
 // FUNCTION: 0x00623240
 bool GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage(const ::SelectScreenshotMessage &message)
 {
-    if (message.unk4 >= 0 && message.unk4 < static_cast<int>(attr128.GetValueAddress()->InlineSize()) &&
-        (*attr128.GetValueAddress())[message.unk4] != 0 &&
-        (*static_cast<GUIScreenshotInfo **>(attr128.GetValueAddress()->At(message.unk4)))->attr1b8.Get() !=
-            reinterpret_cast<const bool &>(message.unk8))
+    if (message.screenshotIndex >= 0 &&
+        message.screenshotIndex < static_cast<int>(attr128.GetValueAddress()->InlineSize()) &&
+        (*attr128.GetValueAddress())[message.screenshotIndex] != 0 &&
+        (*static_cast<GUIScreenshotInfo **>(attr128.GetValueAddress()->At(message.screenshotIndex)))->attr1b8.Get() !=
+            message.isSelected)
     {
         (*static_cast<GUIScreenshotInfo **>(reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
                                                 reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC())
-                                                ->At(message.unk4)))
-            ->attr1b8.Set(reinterpret_cast<const bool &>(message.unk8));
-        field174 += (message.unk8 == 1) ? 1 : -1;
+                                                ->At(message.screenshotIndex)))
+            ->attr1b8.Set(message.isSelected);
+        field174 += (message.isSelected == 1) ? 1 : -1;
         return true;
     }
     return false;
@@ -529,7 +530,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage(
 bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
     const ::UploadSelectedScreenshotsMessage &message)
 {
-    bool allowed = reinterpret_cast<const bool &>(EclipseGame::Get()->GetOnlineFeatures()->unkDD);
+    bool allowed = reinterpret_cast<const bool &>(EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn);
     _ReadWriteBarrier();
     if (!allowed)
     {
@@ -545,7 +546,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
             LockerManager *lm = EclipseGame::Get()->GetOnlineFeatures()->lockerManager;
             if (lm)
             {
-                if (EclipseGame::Get()->GetOnlineFeatures()->unkDE == 1)
+                if (EclipseGame::Get()->GetOnlineFeatures()->storeAvailable == 1)
                 {
                     int count = 0;
                     unsigned int i = 0;
@@ -562,7 +563,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                             i = i + 1;
                         } while (i < v->size());
                     }
-                    if (lm->unk2940 + count > lm->unk293c)
+                    if (lm->lockerFileCount + count > lm->unk293c)
                     {
                         ShowUploadPopup(0x5b69e);
                         return false;
@@ -578,13 +579,13 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                 GUIScreenshotInfo *info = (*reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(v))[j];
                 if (info && info->attr1b8.Get() == true)
                 {
-                    req.name8 = *info->a58.GetValueAddress();
-                    req.unk60 = UploadCategoryOf(info->unk1E8);
-                    req.name40 = *info->aa8.GetValueAddress();
-                    req.unk64 = true;
+                    req.fileName = *info->a58.GetValueAddress();
+                    req.category = UploadCategoryOf(info->unk1E8);
+                    req.description = *info->aa8.GetValueAddress();
+                    req.overwrite = true;
                     if (EclipseGame::Get())
                     {
-                        ScopedECString tag(req.name8, 15);
+                        ScopedECString tag(req.fileName, 15);
                         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50534352, tag.ptr(),
                                                                                      0);
                         EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);

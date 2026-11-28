@@ -27,8 +27,8 @@ class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
                     bool isBack,
                     int index); // 0x008766C0
     D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3DSurface9 *depth, bool sharesDepth, D3DGraphicsDriver *drv,
-                    int mipLevel, D3DTexture2D *tex, unsigned char flag); // 0x00876880
-    virtual ~D3DRenderTarget();                                           // 0x00876A50
+                    int mipLevel, D3DTexture2D *tex, unsigned char useDeviceDepth); // 0x00876880
+    virtual ~D3DRenderTarget();                                                     // 0x00876A50
 
     virtual void BindAsRenderTarget(int index, bool colour,
                                     bool depth); // slot 3, 0x00876DE0
@@ -36,11 +36,11 @@ class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
     virtual void SaveToFile(const wchar_t *path, int format, int x, int y, int w, int h,
                             ECFileAccess::ImageTextInfo *info); // slot 5, 0x00877030
     virtual void vf18();                                        // slot 6
-    virtual IDirect3DSurface9 *vf1C()
+    virtual IDirect3DSurface9 *GetColorSurface()
     {
         return colorSurface;
     } // slot 7 (0x00875210)
-    virtual IDirect3DSurface9 *vf20()
+    virtual IDirect3DSurface9 *GetDepthSurface()
     {
         return depthSurface;
     } // slot 8 (0x00424040)
@@ -52,20 +52,20 @@ class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
     void CreateCubeFaceTarget(IDirect3DDevice9 *device); // 0x00876D40
     void CreateTexture2DTarget(IDirect3DDevice9 *dev);   // 0x00876B50
 
-    int level;                          // +0x2C
-    D3DFORMAT depthFormat;              // +0x30 (D3DSURFACE_DESC.Format of the depth surface)
-    int face;                           // +0x34
-    Graphics::TextureInternal *texture; // +0x38 (2-D texture or cube map)
-    unsigned char field_0x3C;           // +0x3C
-    bool isBackBuffer;                  // +0x3D
-    char pad_003E[2];                   // +0x3E
-    IDirect3DSurface9 *colorSurface;    // +0x40
-    IDirect3DSurface9 *depthSurface;    // +0x44
-    int backBufferIndex;                // +0x48
-    int unk4C;                          // +0x4C
-    unsigned char field_0x50;           // +0x50
-    bool depthSurfaceNotOwned;          // +0x51
-    char pad_0052[2];                   // +0x52
-    int unk54;                          // +0x54
+    int level;                           // +0x2C
+    D3DFORMAT depthFormat;               // +0x30 (D3DSURFACE_DESC.Format of the depth surface)
+    int face;                            // +0x34
+    Graphics::TextureInternal *texture;  // +0x38 (2-D texture or cube map)
+    unsigned char isTexture2DTarget;     // +0x3C
+    bool isBackBuffer;                   // +0x3D
+    char pad_003E[2];                    // +0x3E
+    IDirect3DSurface9 *colorSurface;     // +0x40
+    IDirect3DSurface9 *depthSurface;     // +0x44
+    int backBufferIndex;                 // +0x48
+    int unk4C;                           // +0x4C
+    unsigned char useDeviceDepthStencil; // +0x50
+    bool depthSurfaceNotOwned;           // +0x51
+    char pad_0052[2];                    // +0x52
+    int depthMode;                       // +0x54
 };
 } // namespace D3DDriver

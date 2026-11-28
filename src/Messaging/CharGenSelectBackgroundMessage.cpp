@@ -8,10 +8,10 @@ extern unsigned int DAT_00C1D264;
 // FUNCTION: 0x00734C90
 inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
 {
-    unk4 = 0;
+    creatureId = 0;
     unk8 = 0;
-    unkC = 0;
-    unk10 = 0;
+    backgroundId = 0;
+    rebuildPaperdoll = 0;
 }
 
 // From src/Messaging/0x00734CB0_CharGenSelectBackgroundMessage_GetType.cpp

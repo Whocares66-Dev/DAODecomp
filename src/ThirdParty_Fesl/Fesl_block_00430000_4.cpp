@@ -118,9 +118,9 @@ struct InterfaceC
 struct Context
 {
     int pad[8];
-    int unk20;
+    int submittedTransactionCount;
     int pad24;
-    InterfaceB *unk28;
+    InterfaceB *transactionTransport;
     int pad2c[(0x33c0 - 0x2c) / 4];
     InterfaceA *unk33C0;
     int FUN_0042FB90(Request *, const char *);
@@ -328,16 +328,16 @@ int Context::FUN_00430A30(Request *request)
     int actual = a->f1();
     if (id != actual)
         return -105;
-    unk28->f1(request, request->unk24);
-    request->unk1C = unk28->f6(request, 0, 0);
+    transactionTransport->f1(request, request->unk24);
+    request->unk1C = transactionTransport->f6(request, 0, 0);
     _ReadWriteBarrier();
     Request *saved = request;
     (Request *volatile &)request = 0;
     static StaticObject obj;
     InterfaceC *c = DAT_00BF1DEC;
-    if (!c->f9(saved, unk28->f5(DAT_00C1D9E4, saved)))
+    if (!c->f9(saved, transactionTransport->f5(DAT_00C1D9E4, saved)))
         return FUN_0042FB90(saved, "->R");
-    ++unk20;
+    ++submittedTransactionCount;
     return (int)request;
 }
 

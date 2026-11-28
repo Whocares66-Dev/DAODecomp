@@ -122,11 +122,11 @@ int ScriptCommand::TAKESCREENSHOT(int, int argc)
     {
         ScreenshotMessageStorage storage;
         TakeScreenshotMessage &msg = storage.get();
-        msg.flag4 = mode != 0;
-        ((ECBase::ECString &)msg.name8) = *(ECBase::ECString *)LocString(id1).GetText();
-        ((ECBase::ECString &)msg.name24) = *(ECBase::ECString *)LocString(id2).GetText();
-        ((ECBase::ECString &)msg.name40) = text;
-        ((ECBase::ECString &)msg.name5c) = name;
+        msg.hideInterface = mode != 0;
+        ((ECBase::ECString &)msg.title) = *(ECBase::ECString *)LocString(id1).GetText();
+        ((ECBase::ECString &)msg.description) = *(ECBase::ECString *)LocString(id2).GetText();
+        ((ECBase::ECString &)msg.screenshotType) = text;
+        ((ECBase::ECString &)msg.storyEventIdText) = name;
         GameModeController *gm = g_clientExoApp->gameModeController;
         gm->HandleMessage_TakeScreenshotMessage(&msg);
         if (g_ClientOptions->opt300.GetByte_0xC() && g_clientExoApp->GetParty() != 0)

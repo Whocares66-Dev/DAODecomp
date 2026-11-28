@@ -76,8 +76,8 @@ void CCCreature::InitMembers()
     playerSteering = new PlayerSteering(this);
     appearance = new CAppearance;
     appearanceSnapshot = 0;
-    unk7BC = 0;
-    unk798 = 1;
+    pendingAppearance = 0;
+    placed = 1;
     subActionProgress = 0;
     surfaceSoundRow = 0;
     unkB6D = 0;
@@ -106,9 +106,9 @@ void CCCreature::InitMembers()
     zero.y = 0.0;
     offHandSoundMaterial = -1;
     zero.z = 0.0;
-    unk958 = 0;
+    soundMovementState = 0;
     reinterpret_cast<Vec4Assign &>(vel9F0) = zero;
-    unkA00 = 1.0f;
+    vegetationSoundDistance = 1.0f;
     updateTimer = 0.0f;
     stats.Set(new CCCreatureStats(this));
     unsigned int i = 0;
@@ -136,7 +136,7 @@ void CCCreature::InitMembers()
         InitMovementWorld(movementController, world);
     }
     stealthRadius = 3.0f;
-    unkBDC = -1;
+    playerId = -1;
     charType = 0;
     stealthMode = 0;
     unkC50 = 0;

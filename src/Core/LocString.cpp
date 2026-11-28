@@ -36,12 +36,12 @@ LocString &LocString::operator=(const LocString &other)
 // FUNCTION: 0x004D1B80
 void LocString::Reset()
 {
-    unk04 = -1;
+    stringId = 0xffffffff;
     text.Assign(L"");
-    unk0 = 0;
-    b24 = 0;
-    b25 = 0;
-    b26 = 0;
+    resolved = 0;
+    tlkFlag = 0;
+    hasText = 0;
+    isLiteral = 0;
 }
 
 // From src/Core/0x004D1BB0_LocString_SetText.cpp
@@ -49,7 +49,7 @@ void LocString::Reset()
 void LocString::SetText(const ECBase::ECString &text)
 {
     this->text = text;
-    unk0 = 1;
+    resolved = 1;
     hasText = 1;
     isLiteral = 1;
 }
@@ -125,7 +125,7 @@ void LocString::Resolve()
 // FUNCTION: 0x004D1E90
 unsigned char LocString::EnsureResolved()
 {
-    if (unk0 == 0)
+    if (resolved == 0)
     {
         Resolve();
     }

@@ -26,56 +26,57 @@ Offer::~Offer()
 // From src/Online/0x00497B90_Offer_Offer_constOffer.cpp
 // FUNCTION: 0x00497B90
 Offer::Offer(const Offer &other)
-    : unk00(other.unk00), unk1C(other.unk1C), unk38(other.unk38), unk54(other.unk54), unk58(other.unk58),
-      unk74(other.unk74), unk90(other.unk90), unkAC(other.unkAC), unkC8(other.unkC8), unkE4(other.unkE4),
-      unk100(other.unk100), unk11C(other.unk11C), unk138(other.unk138), unk154(other.unk154)
+    : contentId(other.contentId), version(other.version), downloadUrl(other.downloadUrl), moduleId(other.moduleId),
+      key(other.key), image(other.image), title(other.title), rating(other.rating), publisher(other.publisher),
+      releaseDate(other.releaseDate), description(other.description), grantDate(other.grantDate), size(other.size),
+      gameVersion(other.gameVersion)
 {
-    unk170 = other.unk170;
-    unk171 = other.unk171;
+    isBioWare = other.isBioWare;
+    emailUsedForRequest = other.emailUsedForRequest;
     unk172 = other.unk172;
-    unk173 = other.unk173;
+    isOlderThanADay = other.isOlderThanADay;
 }
 
 // From src/Online/0x00497DD0_Offer_operator.cpp
 // FUNCTION: 0x00497DD0
 Offer &Offer::operator=(const Offer &other)
 {
-    unk00 = other.unk00;
-    unk1C = other.unk1C;
-    unk38 = other.unk38;
-    unk54 = other.unk54;
-    unk58 = other.unk58;
-    unk74 = other.unk74;
-    unk90 = other.unk90;
-    unkAC = other.unkAC;
-    unkC8 = other.unkC8;
-    unkE4 = other.unkE4;
-    unk100 = other.unk100;
-    unk11C = other.unk11C;
-    unk138 = other.unk138;
-    unk154 = other.unk154;
-    unk170 = other.unk170;
-    unk171 = other.unk171;
+    contentId = other.contentId;
+    version = other.version;
+    downloadUrl = other.downloadUrl;
+    moduleId = other.moduleId;
+    key = other.key;
+    image = other.image;
+    title = other.title;
+    rating = other.rating;
+    publisher = other.publisher;
+    releaseDate = other.releaseDate;
+    description = other.description;
+    grantDate = other.grantDate;
+    size = other.size;
+    gameVersion = other.gameVersion;
+    isBioWare = other.isBioWare;
+    emailUsedForRequest = other.emailUsedForRequest;
     unk172 = other.unk172;
-    unk173 = other.unk173;
+    isOlderThanADay = other.isOlderThanADay;
     return *this;
 }
 
 // FUNCTION: 0x00498130
 bool Offer::ParseDate(SYSTEMTIME *systemTime)
 {
-    if (!systemTime || !unk11C.length())
+    if (!systemTime || !grantDate.length())
     {
         return false;
     }
 
-    unsigned int pos = unk11C.find(L'-', 0);
-    systemTime->wYear = (WORD)unk11C.CheckedSubstring(0, pos).WideToLong();
+    unsigned int pos = grantDate.find(L'-', 0);
+    systemTime->wYear = (WORD)grantDate.CheckedSubstring(0, pos).WideToLong();
     unsigned start = pos + 1;
     bool result = true;
     result &= (systemTime->wYear != 0) & (pos != -1);
-    pos = unk11C.find(L'-', start);
-    ECBase::ECString month = unk11C.CheckedSubstring(start, pos - start);
+    pos = grantDate.find(L'-', start);
+    ECBase::ECString month = grantDate.CheckedSubstring(start, pos - start);
     if (month.find(L'0', 0) == 0)
     {
         month = month.Right(month.length() - 1);
@@ -83,8 +84,8 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
     systemTime->wMonth = (WORD)month.WideToLong();
     start = pos + 1;
     result &= (systemTime->wMonth != 0) & (pos != -1);
-    pos = unk11C.find(L'T', start);
-    ECBase::ECString day = unk11C.CheckedSubstring(start, pos - start);
+    pos = grantDate.find(L'T', start);
+    ECBase::ECString day = grantDate.CheckedSubstring(start, pos - start);
     if (day.find(L'0', 0) == 0)
     {
         day = day.Right(day.length() - 1);
@@ -92,8 +93,8 @@ bool Offer::ParseDate(SYSTEMTIME *systemTime)
     systemTime->wDay = (WORD)day.WideToLong();
     start = pos + 1;
     result &= (systemTime->wDay != 0) & (pos != -1);
-    pos = unk11C.find(L':', start);
-    ECBase::ECString hour = unk11C.CheckedSubstring(start, pos - start);
+    pos = grantDate.find(L':', start);
+    ECBase::ECString hour = grantDate.CheckedSubstring(start, pos - start);
     if (hour.find(L'0', 0) == 0)
     {
         hour = hour.Right(hour.length() - 1);
@@ -116,7 +117,7 @@ void Offer::MarkStaleIfOlderThanADay()
     double dateVariant;
     int r;
 
-    unk173 = 0;
+    isOlderThanADay = 0;
     GetSystemTime(&now);
     if (ParseDate(&date))
     {
@@ -130,7 +131,7 @@ void Offer::MarkStaleIfOlderThanADay()
         {
             r = 0;
         }
-        unk173 = r;
+        isOlderThanADay = r;
     }
 }
 
@@ -140,14 +141,14 @@ Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBas
              const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
              const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
              const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17)
-    : unk00(p1), unk1C(p2), unk38(p3), unk58(p5), unk74(p6), unk90(p7), unkAC(p8), unkC8(p9), unkE4(p10), unk100(p11),
-      unk11C(p12), unk138(p13), unk154(p14)
+    : contentId(p1), version(p2), downloadUrl(p3), key(p5), image(p6), title(p7), rating(p8), publisher(p9),
+      releaseDate(p10), description(p11), grantDate(p12), size(p13), gameVersion(p14)
 {
-    unk170 = p15;
-    unk171 = p16;
+    isBioWare = p15;
+    emailUsedForRequest = p16;
     unk172 = p17;
-    unk173 = 0;
-    unk54 = p4->WideToLong();
+    isOlderThanADay = 0;
+    moduleId = p4->WideToLong();
     MarkStaleIfOlderThanADay();
 }
 

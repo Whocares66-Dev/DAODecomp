@@ -16,8 +16,8 @@ class RequestTargetMessage : public Messages::GameMessage
         unk4 = other.unk4;
         unk8 = other.unk8;
     }
-    int unk4;
-    int unk8;
+    unsigned int unk4;
+    unsigned int unk8;
     virtual void *GetName();
     virtual void vf1C();
     virtual void vf20();

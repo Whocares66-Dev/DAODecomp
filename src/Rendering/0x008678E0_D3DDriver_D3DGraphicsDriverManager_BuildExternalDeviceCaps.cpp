@@ -1,13 +1,9 @@
 #include <d3d9.h>
-#include "ECBase/ECDynArray.h"
+#include "Graphics/ExternalDeviceCaps.h"
 
-struct ResolutionEntry
-{
-    unsigned int width, height, refreshRate;
-};
+using Graphics::DisplayModeEntry;
 
 typedef ECBase::ECDynArray<unsigned int> UIntVec;
-typedef ECBase::ECDynArray<ResolutionEntry> BindingVec;
 template <> void UIntVec::Clear(bool);
 class Core
 {
@@ -15,7 +11,7 @@ class Core
     template <class T> void VectorClear(bool release);
 };
 template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> __declspec(noalias) void std::vector<ResolutionEntry>::push_back(const ResolutionEntry &);
+template <> __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(const DisplayModeEntry &);
 template <> std::vector<D3DMULTISAMPLE_TYPE>::vector(const std::vector<D3DMULTISAMPLE_TYPE> &);
 template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
 
@@ -31,7 +27,7 @@ struct DriverCaps
     virtual void v2();
     virtual void v3();
     virtual void v4();
-    virtual unsigned int v5();
+    virtual unsigned int GetMaxAnisotropy();
 };
 struct D3DGraphicsDriver
 {
@@ -49,16 +45,6 @@ struct D3DGraphicsDriver
 
 namespace Graphics
 {
-
-class ExternalDeviceCaps
-{
-  public:
-    virtual ~ExternalDeviceCaps();
-    ExternalDeviceCaps();
-    UIntVec levels;
-    BindingVec resolutions;
-    unsigned unk24;
-};
 
 class GraphicsDriverManager
 {
@@ -132,10 +118,10 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
 Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps()
 {
     Graphics::ExternalDeviceCaps *c = &caps;
-    c->levels.Clear(false);
-    ((Core *)&c->resolutions)->VectorClear<ResolutionEntry>(false);
-    c->unk24 = 0;
-    caps.unk24 = driver->GetCaps()->v5();
+    c->multisampleTypes.Clear(false);
+    ((Core *)&c->displayModes)->VectorClear<DisplayModeEntry>(false);
+    c->maxAnisotropy = 0;
+    caps.maxAnisotropy = driver->GetCaps()->GetMaxAnisotropy();
     if (enumeration != 0)
     {
         for (unsigned ai = 0; ai < enumeration->adapterInfoList.size(); ai++)
@@ -146,11 +132,11 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
                 unsigned n = enumeration->adapterInfoList[ai]->displayModeList.size();
                 for (unsigned j = 0; j < n; j++)
                 {
-                    ResolutionEntry b;
+                    DisplayModeEntry b;
                     b.width = enumeration->adapterInfoList[ai]->displayModeList[j].Width;
                     b.height = enumeration->adapterInfoList[ai]->displayModeList[j].Height;
                     b.refreshRate = enumeration->adapterInfoList[ai]->displayModeList[j].RefreshRate;
-                    caps.resolutions.push_back(b);
+                    caps.displayModes.push_back(b);
                 }
             }
         }
@@ -165,14 +151,14 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
 #define CASE(n)                                                                                                        \
     case n: {                                                                                                          \
         unsigned v = n;                                                                                                \
-        caps.levels.push_back(v);                                                                                      \
+        caps.multisampleTypes.push_back(v);                                                                            \
         break;                                                                                                         \
     }
                 CASE(0)
                 CASE(2)
                 CASE(3)
-                CASE(4) CASE(5) CASE(6) CASE(7) CASE(8) CASE(9) CASE(10) CASE(11) CASE(12) CASE(13) CASE(14) CASE(15)
-                    CASE(16)
+                CASE(4)
+                CASE(5) CASE(6) CASE(7) CASE(8) CASE(9) CASE(10) CASE(11) CASE(12) CASE(13) CASE(14) CASE(15) CASE(16)
             }
         }
     }

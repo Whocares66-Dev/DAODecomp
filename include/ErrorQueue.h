@@ -6,7 +6,7 @@ struct FeslCallback
 {
     struct
     {
-        int unk0, unk4, unk8, unkC, unk10;
+        int dispatchThunk, callbackObject, callbackFunction, unkC, unk10;
     } prefix;
     int unk14;
 };
@@ -14,9 +14,9 @@ struct FeslCallback
 struct ErrorCase
 {
     int code;
-    int unk4;
+    int statusCallbackContext;
     char payload[16];
-    FeslCallback unk18;
+    FeslCallback statusCallback;
     FeslCallback callback;
     unsigned size;
 };

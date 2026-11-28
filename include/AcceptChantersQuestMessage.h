@@ -6,7 +6,7 @@
 class AcceptChantersQuestMessage : public Messages::GameMessage
 {
   public:
-    AcceptChantersQuestMessage() : field4(0)
+    AcceptChantersQuestMessage() : questIndex(0)
     {
     }
     virtual void *GetName();
@@ -24,5 +24,5 @@ class AcceptChantersQuestMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int field4;
+    unsigned int questIndex;
 };

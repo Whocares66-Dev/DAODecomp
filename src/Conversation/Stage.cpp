@@ -18,16 +18,16 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::
     if (field == 0 || (offset = *(int *)(reader.dataPtr + field->unk08)) == -1)
     {
         result.first = 0;
-        result.unk4 = 0;
-        result.unk8 = 0;
-        result.unkC = 0xffffffff;
+        result.imageAddress = 0;
+        result.imageSize = 0;
+        result.elementType = 0xffffffff;
     }
     else
     {
         result.first = (unsigned int *)((char *)reader.image + reader.image->dataBase + offset);
-        result.unk4 = (unsigned int)reader.image;
-        result.unk8 = reader.imageSize;
-        result.unkC = (field->typeWord >> 16);
+        result.imageAddress = (unsigned int)reader.image;
+        result.imageSize = reader.imageSize;
+        result.elementType = (field->typeWord >> 16);
     }
     return result;
 }
@@ -41,16 +41,16 @@ __forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *
     if (f == 0 || (iVar1 = *(int *)(reader->dataPtr + f->unk08)) == -1)
     {
         r.first = 0;
-        r.unk4 = 0;
-        r.unk8 = 0;
-        r.unkC = 0xffffffff;
+        r.imageAddress = 0;
+        r.imageSize = 0;
+        r.elementType = 0xffffffff;
     }
     else
     {
         r.first = (unsigned int *)((char *)reader->image + reader->image->dataBase + iVar1);
-        r.unk4 = (unsigned int)reader->image;
-        r.unk8 = reader->imageSize;
-        r.unkC = (f->typeWord >> 16);
+        r.imageAddress = (unsigned int)reader->image;
+        r.imageSize = reader->imageSize;
+        r.elementType = (f->typeWord >> 16);
     }
     return r;
 }
@@ -94,10 +94,10 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
     void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2af8);
     if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
-        local30.unk0 = 0;
-        local30.unk4 = 0;
-        local30.unk8 = 0;
-        local30.unkC = 0xffffffff;
+        local30.listAddress = 0;
+        local30.imageAddress = 0;
+        local30.imageSize = 0;
+        local30.elementType = 0xffffffff;
     }
     else
     {
@@ -105,10 +105,10 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
         void *img = local20.image;
         int p = (int)img + *(int *)((char *)img + 0x18);
         p += iVar1;
-        local30.unk0 = p;
-        local30.unk4 = (unsigned int)img;
-        local30.unk8 = local20.imageSize;
-        local30.unkC = flags;
+        local30.listAddress = p;
+        local30.imageAddress = (unsigned int)img;
+        local30.imageSize = local20.imageSize;
+        local30.elementType = flags;
     }
     return local30.GetStructElement(index);
 }
@@ -131,10 +131,10 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
     int iVar1 = 0;
     if (field == 0 || (iVar1 = *(int *)(locals.reader.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
-        locals.list.unk0 = 0;
-        locals.list.unk4 = 0;
-        locals.list.unk8 = 0;
-        locals.list.unkC = 0xffffffff;
+        locals.list.listAddress = 0;
+        locals.list.imageAddress = 0;
+        locals.list.imageSize = 0;
+        locals.list.elementType = 0xffffffff;
     }
     else
     {
@@ -142,12 +142,12 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
         void *img = locals.reader.image;
         int p = (int)img + *(int *)((char *)img + 0x18);
         p += iVar1;
-        locals.list.unk0 = p;
-        locals.list.unk4 = (unsigned int)img;
-        locals.list.unk8 = locals.reader.imageSize;
-        locals.list.unkC = flags;
+        locals.list.listAddress = p;
+        locals.list.imageAddress = (unsigned int)img;
+        locals.list.imageSize = locals.reader.imageSize;
+        locals.list.elementType = flags;
     }
-    unsigned int count = locals.list.unk0 ? *(unsigned int *)locals.list.unk0 : 0;
+    unsigned int count = locals.list.listAddress ? *(unsigned int *)locals.list.listAddress : 0;
 
     unsigned int i = 0;
     if (count > 0)
@@ -202,10 +202,10 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
     void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2af9);
     if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
-        local30.unk0 = 0;
-        local30.unk4 = 0;
-        local30.unk8 = 0;
-        local30.unkC = 0xffffffff;
+        local30.listAddress = 0;
+        local30.imageAddress = 0;
+        local30.imageSize = 0;
+        local30.elementType = 0xffffffff;
     }
     else
     {
@@ -213,10 +213,10 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
         void *img = local20.image;
         int p = (int)img + *(int *)((char *)img + 0x18);
         p += iVar1;
-        local30.unk0 = p;
-        local30.unk4 = (unsigned int)img;
-        local30.unk8 = local20.imageSize;
-        local30.unkC = flags;
+        local30.listAddress = p;
+        local30.imageAddress = (unsigned int)img;
+        local30.imageSize = local20.imageSize;
+        local30.elementType = flags;
     }
     return local30.GetStructElement(index);
 }
@@ -241,10 +241,10 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
     int off = 0;
     if (field == 0 || (off = *(int *)(locals.local20.dataPtr + *(int *)((char *)field + 8))) == -1)
     {
-        locals.local30.unk0 = 0;
-        locals.local30.unk4 = 0;
-        locals.local30.unk8 = 0;
-        locals.local30.unkC = 0xffffffff;
+        locals.local30.listAddress = 0;
+        locals.local30.imageAddress = 0;
+        locals.local30.imageSize = 0;
+        locals.local30.elementType = 0xffffffff;
     }
     else
     {
@@ -252,12 +252,12 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
         void *img = locals.local20.image;
         int p = (int)img + *(int *)((char *)img + 0x18);
         p += off;
-        locals.local30.unk0 = p;
-        locals.local30.unk4 = (unsigned int)img;
-        locals.local30.unk8 = locals.local20.imageSize;
-        locals.local30.unkC = flags;
+        locals.local30.listAddress = p;
+        locals.local30.imageAddress = (unsigned int)img;
+        locals.local30.imageSize = locals.local20.imageSize;
+        locals.local30.elementType = flags;
     }
-    count = locals.local30.unk0 ? *(unsigned int *)locals.local30.unk0 : 0;
+    count = locals.local30.listAddress ? *(unsigned int *)locals.local30.listAddress : 0;
     idx = 0;
     if (idx < count)
     {

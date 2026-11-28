@@ -6,8 +6,8 @@ Physics::ActorUserRecord::ActorUserRecord()
 {
     objectId = -1;
     owner = 0;
-    unkC = 0;
-    unk8 = -1;
+    soundMaterial = 0;
+    roomId = -1;
 }
 
 // From src/Physics/0x0081C740_Physics_ActorUserRecord_ResetObjectAndOwner.cpp

@@ -159,23 +159,23 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name,
     VertexElement elems[4];
     elems[3].stream = -1;
     elems[0].stream = 0;
-    elems[0].unk4 = 0;
-    elems[0].unk8 = 3;
+    elems[0].offset = 0;
+    elems[0].type = 3;
     elems[0].usage = 9;
     elems[0].usageIndex = 0;
-    elems[0].unk14 = 0;
+    elems[0].method = 0;
     elems[1].stream = 0;
-    elems[1].unk4 = 0x10;
-    elems[1].unk8 = 4;
+    elems[1].offset = 0x10;
+    elems[1].type = 4;
     elems[1].usage = 0xa;
     elems[1].usageIndex = 0;
-    elems[1].unk14 = 0;
+    elems[1].method = 0;
     elems[2].stream = 0;
-    elems[2].unk4 = 0x14;
-    elems[2].unk8 = 1;
+    elems[2].offset = 0x14;
+    elems[2].type = 1;
     elems[2].usage = 5;
     elems[2].usageIndex = 0;
-    elems[2].unk14 = 0;
+    elems[2].method = 0;
     // The driver interface declares the vertex-element argument as a 32-bit word.
     batch = this->driver->CreateBatchWithPrimitive(&streams, 0x6000, 0, 0, 0, reinterpret_cast<int>(elems), 0);
 }

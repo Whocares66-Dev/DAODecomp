@@ -833,8 +833,8 @@ void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShape
         }
     }
     desc->shapeFlags |= unk20 ? 7 : 0;
-    desc->meshFlags = ((MeshShapePrototype *)proto)->unk100 == 1;
-    MeshShapeData *data = ((MeshShapePrototype *)proto)->GetMesh();
+    desc->meshFlags = ((MeshShapePrototype *)proto)->smoothSphereCollisions == 1;
+    MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
     NxTriangleMesh *mesh = PhysicsManager::Get()->CreateTriangleMesh(data);
     Math::Matrix4x4f pose;
     desc->localPose =
@@ -877,8 +877,8 @@ void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *
         }
     }
     desc->shapeFlags |= unk20 ? 7 : 0;
-    desc->meshFlags = ((MeshShapePrototype *)proto)->unk100 == 1;
-    MeshShapeData *data = ((MeshShapePrototype *)proto)->GetMesh();
+    desc->meshFlags = ((MeshShapePrototype *)proto)->smoothSphereCollisions == 1;
+    MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
     NxConvexMesh *mesh = PhysicsManager::Get()->CreateConvexMesh(data);
     Math::Matrix4x4f pose;
     desc->localPose =

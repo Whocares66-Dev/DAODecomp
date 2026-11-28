@@ -28,30 +28,30 @@ class CResGFF
     CResGFF(void *source); // 0x00689900
     virtual ~CResGFF();    // slot 0, 0x0067B900 (deleting), body 0x00A36130
 
-    int unk4;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    int unk18;
-    int *unk1C;
-    int *unk20;
-    int unk24;
-    int *unk28;
-    int unk2C;
-    int *unk30;
-    int unk34;
-    int *unk38;
-    int unk3C;
-    int *unk40;
-    int unk44;
-    int unk48;
-    int *unk4C;
-    int unk50;
-    int unk54;
+    int structGrowBy;
+    int fieldGrowBy;
+    int labelGrowBy;
+    int fieldDataGrowBy;
+    int fieldIndicesGrowBy;
+    int listIndicesGrowBy;
+    int *header;
+    int *structs;
+    int structCapacity;
+    int *fields;
+    int fieldCapacity;
+    int *labels;
+    int labelCapacity;
+    int *fieldData;
+    int fieldDataCapacity;
+    int *fieldIndices;
+    int fieldIndicesCapacity;
+    int fieldIndicesWasted;
+    int *listIndices;
+    int listIndicesCapacity;
+    int listIndicesWasted;
     unsigned int fileType58; // +0x58
-    int unk5C;
-    int unk60;
+    int loaded;
+    int dataInResource;
     int unk64;
     ResRef ref68; // +0x68, 0x41 bytes
     inline ResRef GetResRef() const

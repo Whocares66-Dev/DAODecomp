@@ -5,11 +5,11 @@ class CenterOnObjectMessage : public Messages::GameMessage
   public:
     CenterOnObjectMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        objectId = 0;
     }
     CenterOnObjectMessage(const CenterOnObjectMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        objectId = other.objectId;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -27,5 +27,5 @@ class CenterOnObjectMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    unsigned int objectId;
 };

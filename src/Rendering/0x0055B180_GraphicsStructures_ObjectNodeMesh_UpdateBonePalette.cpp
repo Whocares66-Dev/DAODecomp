@@ -41,7 +41,7 @@ class ObjectNodeMesh
   public:
     char pad0[0x154];
     Object *owner154;
-    unsigned unk158;
+    unsigned instanceCount;
     char pad1[0x174 - 0x15c];
     ObjectNodeMeshBlueprint *field174;
     char pad2[0x1b0 - 0x178];
@@ -55,7 +55,7 @@ class ObjectNodeMesh
 void ObjectNodeMesh::UpdateBonePalette()
 {
     ObjectNodeMesh *self = (ObjectNodeMesh *)((char *)this - 0x180);
-    if (self->unk158 > 0)
+    if (self->instanceCount > 0)
     {
         unsigned stamp = s_frameStamp;
         if (self->s1b6 != (unsigned short)stamp)

@@ -26,5 +26,5 @@ class CNetLayerSessionListEntry
     int unk64;                         // +0x64 own, 1 files
     int unk68;                         // +0x68 own, 1 files
     int unk6C;                         // +0x6C own, 1 files
-    std::wstring name70;               // +0x70 own, 2 files
+    std::wstring displayText;          // +0x70
 };

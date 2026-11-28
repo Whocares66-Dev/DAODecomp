@@ -514,12 +514,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char visibilityTarget;
     char pad_18E[2];
     float fadeValue;
-    float unk194;
+    float appliedFadeValue;
     float fadeScale;
-    float unk19C;
+    float appliedFadeScale;
     int unk1A0;
     unsigned char fadeFlag;
-    unsigned char unk1A5;
+    unsigned char appliedFadeFlag;
     char pad_1A6[2];
     int unk1A8;
     unsigned char visible;
@@ -572,12 +572,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     Core::ListQueue<Command *> commandQueue;
     CurrentActionQueue *currentActionQueue;
     ScriptVariableTable scriptVariables;
-    int field3B4;
+    int lastHostileActor;
     int reactionOverrideSet;
     int reactionOverrideValue;
     int groupId;
     int teamId;
-    int field3C8;
+    int originalTeamId;
     float interactionRadius;
     int field3D0;
     int commandResult;
@@ -587,13 +587,13 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char manualPlacement;
     unsigned char deactivationPending;
     char pad_422[2];
-    unsigned int unk424;
-    int unk428;
+    unsigned int savedUnavailableLodLevels;
+    int savedModelLodLevel;
     unsigned char unk42C;
     unsigned char unk42D;
     unsigned char unk42E;
-    unsigned char unk42F;
-    unsigned char unk430;
+    unsigned char mouseOver;
+    unsigned char dragSelectHighlight;
     unsigned char registeredInWorld;
     char pad_432[0xE];
 };
@@ -613,20 +613,20 @@ CCObject::CCObject(unsigned char type, unsigned int id)
     : CGameObject(type, id), SmartData::SmartObject(), SEffectsHolder(), tagAttribute(ECBase::ECString()),
       worldPositionX(0.0f), worldPositionY(0.0f), worldOrientationY(0.0f), nameAttribute(LocString()), attachedIds(0),
       attachedToId(-1), roomId(-1), animBase(0), effectList(0), animationRequestsOnce(0), animationRequestsLooping(0),
-      unk194(0.0f), fadeScale(1.0f), unk19C(0.0f), fadeFlag(0), unk1A5(0), visible(0), visibilityLock(0),
-      shownInRoom(0), notHeldByCutscene(1), unk248(0), unk24C(0.0f), unk250(0), areaId(DAT_00B5940C),
+      appliedFadeValue(0.0f), fadeScale(1.0f), appliedFadeScale(0.0f), fadeFlag(0), appliedFadeFlag(0), visible(0),
+      visibilityLock(0), shownInRoom(0), notHeldByCutscene(1), unk248(0), unk24C(0.0f), unk250(0), areaId(DAT_00B5940C),
       animBaseCreated(0), isPlotDestination(0), isPlotGiver(0), mapNoteVisibleAttribute(false), eventListeners(0),
       previousCommand(0), commandQueue(0), interactionRadius(0.0f)
 {
     fadeValue = 0.0f;
     room = 0;
-    unk424 = 0;
-    unk428 = -1;
+    savedUnavailableLodLevels = 0;
+    savedModelLodLevel = -1;
     unk42C = 1;
     unk42D = 0;
     unk42E = 0;
-    unk42F = 0;
-    unk430 = 0;
+    mouseOver = 0;
+    dragSelectHighlight = 0;
     registeredInWorld = 0;
     position.Set(0.0f, 0.0f, 0.0f);
     orientation.Set(0.0f, 1.0f, 0.0f);
@@ -652,7 +652,7 @@ CCObject::CCObject(unsigned char type, unsigned int id)
     destroyRequested = 0;
     aiLevel = -1;
     aiLevelLock = 0;
-    field3B4 = -1;
+    lastHostileActor = -1;
     plot = 0;
     currentScriptEvent = 0;
     redirectedEvent = 0;
@@ -660,7 +660,7 @@ CCObject::CCObject(unsigned char type, unsigned int id)
     reactionOverrideValue = 0;
     groupId = -1;
     teamId = g_invalidTeamId;
-    field3C8 = g_invalidTeamId;
+    originalTeamId = g_invalidTeamId;
     immortal = 0;
     currentActionQueue = new CurrentActionQueue;
     commandResult = 0x80000000;

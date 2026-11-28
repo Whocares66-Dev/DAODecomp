@@ -51,9 +51,9 @@ void Renderer::ScaleformRenderer::FillStyle::SetColor(GColor c)
 // FUNCTION: 0x00A20B30
 void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
 {
-    r->ApplyBlendMode(r->unk2F8);
+    r->ApplyBlendMode(r->blendMode);
     int uVar1;
-    if (color.Channels.Alpha == 0xff && r->unk2F8 <= 1 && mode != 3)
+    if (color.Channels.Alpha == 0xff && r->blendMode <= 1 && mode != 3)
     {
         uVar1 = 0;
     }
@@ -80,7 +80,7 @@ void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
             return;
         }
         r->driver->SetRenderState(0xb, 1);
-        if (r->unk2F8 == 3 || r->unk2F8 == 6)
+        if (r->blendMode == 3 || r->blendMode == 6)
         {
             r->SetPixelShader(3);
         }

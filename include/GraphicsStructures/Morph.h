@@ -36,6 +36,7 @@ namespace GraphicsStructures
 {
 class ObjectBlueprint;
 class ObjectNodeBlueprint;
+class VertexElement;
 class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
 {
   public:
@@ -48,7 +49,9 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         // inline: the Morph constructor builds its default value in place
         // (0x0056EB96: fldz, three float stores after both vftable stores, which
         // only a class-type member with its own constructor gives: a Vector3)
-        NodeInfo() : unk4(0.0f, 0.0f, 0.0f), unk10(0), unk14(0), unk18(0), unk1C(true), material(0)
+        NodeInfo()
+            : translation(0.0f, 0.0f, 0.0f), vertexStream(0), vertexDeclaration(0), vertexCount(0),
+              hasVertexDeltas(true), material(0)
         {
         }
         virtual void GetMemoryFootprint(int *main, int *other); // 0x005690B0
@@ -58,11 +61,12 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         void WriteXML(WideStringStream *stream,
                       const ECBase::ECString &name);                             // 0x0056B500
         ECBase::ECDynArray<Math::Float4> *FindVector4ArrayParameter(void *name); // 0x00569090
-        Vector3 unk4;                                                            // +0x04
-        Graphics::VertexRenderStream *unk10; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
-        int unk14, unk18;                    // +0x14
-        bool unk1C;                          // +0x1C
-        Graphics::MaterialObject *material;  // +0x20 (FindVector4ArrayParameter 0x00569090)
+        Vector3 translation;                                                     // +0x04
+        Graphics::VertexRenderStream *vertexStream; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
+        VertexElement *vertexDeclaration;           // +0x14
+        int vertexCount;                            // +0x18
+        bool hasVertexDeltas;                       // +0x1C
+        Graphics::MaterialObject *material;         // +0x20 (FindVector4ArrayParameter 0x00569090)
     };
 
     explicit Morph(void *manager);                          // 0x0056EB00
@@ -86,10 +90,10 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     ECBase::ECString name; // +0x08 (AddMorphTargets assigns it with
                            // ECString::operator= 0x004C2AB0)
     typedef StringMap<NodeInfo, ECBase::ECString> NodeMap;
-    NodeMap nodes;                              // +0x24 (ApplyMorph's FindOrDefault on +0x24)
-    void *manager;                              // +0x8C (the constructor's argument)
-    ECBase::ECDynArray<ECBase::ECString> unk90; // +0x90 (count constructor 0x0040D670)
-    ECBase::ECDynArray<ECBase::ECString> unkA0; // +0xA0
+    NodeMap nodes;                                      // +0x24 (ApplyMorph's FindOrDefault on +0x24)
+    void *manager;                                      // +0x8C (the constructor's argument)
+    ECBase::ECDynArray<ECBase::ECString> partNames;     // +0x90 (count constructor 0x0040D670)
+    ECBase::ECDynArray<ECBase::ECString> tintFileNames; // +0xA0
     // +0xB0: StringMap<pair<SynchSafePointer<?>, StringMap<?>>> (0x94 bytes: the
     // pair is 0x50, the inner map's value 4 bytes); the two value types are not
     // read yet.

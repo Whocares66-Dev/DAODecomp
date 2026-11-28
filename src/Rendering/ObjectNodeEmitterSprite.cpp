@@ -91,20 +91,20 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     VertexElement *e)
 {
     e[0].stream = 0;
-    e[0].unk8 = D3DDECLTYPE_FLOAT3;
+    e[0].type = D3DDECLTYPE_FLOAT3;
     e[0].usage = D3DDECLUSAGE_POSITION;
     e[0].usageIndex = 0;
-    e[0].unk14 = 0;
+    e[0].method = 0;
     e[1].stream = 0;
-    e[1].unk8 = D3DDECLTYPE_FLOAT4;
+    e[1].type = D3DDECLTYPE_FLOAT4;
     e[1].usage = D3DDECLUSAGE_TEXCOORD;
     e[1].usageIndex = 0;
-    e[1].unk14 = 0;
+    e[1].method = 0;
     e[2].stream = 0;
-    e[2].unk8 = D3DDECLTYPE_D3DCOLOR;
+    e[2].type = D3DDECLTYPE_D3DCOLOR;
     e[2].usage = D3DDECLUSAGE_COLOR;
     e[2].usageIndex = 0;
-    e[2].unk14 = 0;
+    e[2].method = 0;
     unsigned count;
     if (unk510 == 0)
     {
@@ -114,20 +114,20 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     else
     {
         e[3].stream = 0;
-        e[3].unk8 = D3DDECLTYPE_FLOAT3;
+        e[3].type = D3DDECLTYPE_FLOAT3;
         e[3].usage = D3DDECLUSAGE_NORMAL;
         e[3].usageIndex = 0;
-        e[3].unk14 = 0;
+        e[3].method = 0;
         e[4].stream = 0;
-        e[4].unk8 = D3DDECLTYPE_FLOAT3;
+        e[4].type = D3DDECLTYPE_FLOAT3;
         e[4].usage = D3DDECLUSAGE_BINORMAL;
         e[4].usageIndex = 0;
-        e[4].unk14 = 0;
+        e[4].method = 0;
         e[5].stream = 0;
-        e[5].unk8 = D3DDECLTYPE_FLOAT3;
+        e[5].type = D3DDECLTYPE_FLOAT3;
         e[5].usage = D3DDECLUSAGE_TANGENT;
         e[5].usageIndex = 0;
-        e[5].unk14 = 0;
+        e[5].method = 0;
         e[6].stream = -1;
         count = 7;
     }
@@ -141,8 +141,8 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             if (i == 0)
                 off = 0;
             else
-                off = D3DDriver::GetVertexElementTypeSize(e[i - 1].unk8) + e[i - 1].unk4;
-            e[i].unk4 = off;
+                off = D3DDriver::GetVertexElementTypeSize(e[i - 1].type) + e[i - 1].offset;
+            e[i].offset = off;
             ++i;
         } while (i < bound);
     }
@@ -354,10 +354,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         unsigned seed1 = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
         double sc = 6.103701889514923e-05;
         float t = (float)(int)((seed1 >> 16) & 0x7fff) * sc - 1.0;
-        float life = t * params.unk18 + params.unk14;
+        float life = t * params.lifeRange + params.life;
         if (life <= 0.0f)
         {
-            life = params.unk14;
+            life = params.life;
         }
         seed1 = seed1 * 0x343fd + 0x269ec3;
         p->inverseLife = 1.0f / life;
@@ -367,9 +367,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         seed1 = seed1 * 0x343fd + 0x269ec3;
         ParticleRandomSeedSpawn = seed1;
         float t2 = (float)(int)seed2 * sc - 1.0;
-        spinParticle->rotationSpeed = t2 * self->params.unk30 + self->params.unk2C;
+        spinParticle->rotationSpeed = t2 * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
         float t3 = (float)(int)((seed1 >> 16) & 0x7fff) * sc - 1.0;
-        p->scale = t3 * params.unk38 + 1.0f;
+        p->scale = t3 * params.scaleRange + 1.0f;
 
         if (emitterBlueprint->unk203 != 0)
         {
@@ -519,11 +519,11 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         int v1 = (int)((s1 >> 16) & 0x7fff);
         double dv1 = (double)v1;
         float t = (float)(dv1 * 6.103701889514923e-05 - 1.0);
-        float life = t * params.unk18 + params.unk14;
+        float life = t * params.lifeRange + params.life;
         float zero = 0.0f;
         if (life <= zero)
         {
-            life = params.unk14;
+            life = params.life;
         }
         s1 = s1 * 0x343fd + 0x269ec3;
         p->inverseLife = 1.0f / life;
@@ -534,10 +534,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 
         SpriteParticle *__restrict spinParticle = p;
         float t2 = (float)((double)v2 * 6.103701889514923e-05 - 1.0);
-        spinParticle->rotationSpeed = t2 * self->params.unk30 + self->params.unk2C;
+        spinParticle->rotationSpeed = t2 * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
         int v3 = (int)((s1 >> 16) & 0x7fff);
         float t3 = (float)((double)v3 * 6.103701889514923e-05 - 1.0);
-        p->scale = t3 * self->params.unk38 + 1.0f;
+        p->scale = t3 * self->params.scaleRange + 1.0f;
         if (emitterBlueprint->unk203 != 0)
         {
             unsigned s4 = s1 * 0x343fd + 0x269ec3;
@@ -641,7 +641,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
                 reinterpret_cast<Graphics::MaterialTechnique *>(semantic->GetTechnique());
             if (technique)
             {
-                std::vector<Graphics::MaterialPass *> passes(*technique->vf0C());
+                std::vector<Graphics::MaterialPass *> passes(*technique->GetPasses());
                 for (unsigned int i = 0; i < passes.size(); ++i)
                 {
                     Graphics::MaterialPass **pass = &passes[i];
@@ -699,9 +699,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             text = local;
         }
         m = new Physics::MaterialPrototype();
-        m->unk0 = params.unkB4;
-        m->unk4 = 0.5f;
-        m->unk8 = params.unkB0;
+        m->dynamicFriction = params.unkB4;
+        m->staticFriction = 0.5f;
+        m->restitution = params.unkB0;
         m->name = text;
         static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
     }

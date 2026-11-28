@@ -14,7 +14,7 @@
 //   GetMemoryFootprint adds its Size()) +0x0C ownedBuffer buffer the tree frees
 //   (0x008133E0 stores it, ~AnimationTree deletes it) +0x10 nameBase    GFF
 //   string base: node names are nameBase + 4 + offset (GetNodeName 0x00811F70)
-//   +0x14 unk14       the tree's name string (a ReadStringPtr of field 0xFB6)
+//   +0x14 treeName     the tree's name string (a ReadStringPtr of field 0xFB6)
 //   +0x18 nodes       the node records (GFF list 0xFB5, 7 words each; the
 //   list's first word is the count) +0x1C nodeCount +0x20 clips       one
 //   SynchSafePointer<ModelAnimation> per node (new[] in Load, delete[] in the
@@ -70,10 +70,10 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     bool GetNodeNames(ECBase::ECDynArray<void *> *out);                     // 0x008128E0
     void Load(void *gff);                                                   // 0x00813140
 
-    Resources source;  // +0x08
-    void *ownedBuffer; // +0x0C
-    int nameBase;      // +0x10
-    int unk14;
+    Resources source;                                        // +0x08
+    void *ownedBuffer;                                       // +0x0C
+    int nameBase;                                            // +0x10
+    const wchar_t *treeName;                                 // +0x14
     Node *nodes;                                             // +0x18
     unsigned int nodeCount;                                  // +0x1C
     Multithreading::SynchSafePointer<ModelAnimation> *clips; // +0x20

@@ -51,17 +51,17 @@ class PlatformWin32 : public IPlatform
 
     WNDCLASSEXW wc;             // +0x04
     RECT clipRect;              // +0x34
-    void *unk44;                // +0x44 the instance handle
-    int unk48;                  // +0x48 the main window
-    void *unk4C;                // +0x4C
-    int unk50;                  // +0x50
-    int unk54;                  // +0x54
-    int unk58;                  // +0x58 the show command
-    bool unk5C;                 // +0x5C
+    HINSTANCE instanceHandle;   // +0x44
+    HWND mainWindow;            // +0x48
+    HICON windowIcon;           // +0x4C
+    int displayWidth;           // +0x50
+    int displayHeight;          // +0x54
+    int showCommand;            // +0x58
+    bool windowClassRegistered; // +0x5C
     bool cursorClipped;         // +0x5D
     bool cursorHeld;            // +0x5E
     bool fullscreen;            // +0x5F
-    bool unk60;                 // +0x60
+    bool displayModePending;    // +0x60
     bool windowActive;          // +0x61
     WStringMap<void *> cursors; // +0x64
     void *currentCursor;        // +0x90

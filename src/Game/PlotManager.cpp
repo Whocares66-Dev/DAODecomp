@@ -128,10 +128,10 @@ template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 static __forceinline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
 {
     Gff4::Block *block = src.block;
-    unsigned int offset = src.unk4;
+    unsigned int offset = src.blockOffset;
     unsigned int type = src.offset;
     dest.block = block;
-    dest.unk4 = offset;
+    dest.blockOffset = offset;
     dest.offset = type;
 }
 

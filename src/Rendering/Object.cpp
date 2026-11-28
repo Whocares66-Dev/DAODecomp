@@ -1793,7 +1793,7 @@ int GraphicsStructures::Object::CountPlayingAnimationEntries()
         for (unsigned j = 0; (int)j < n; ++j)
         {
             Animation::ModelAnimationTree::Entry *e = &TreeEntries(tree)[j];
-            if (e && e->tween.unk4 > 0.0f && e->alive && e->GetClipLength() > -1.0f)
+            if (e && e->tween.currentWeight > 0.0f && e->alive && e->GetClipLength() > -1.0f)
                 ++count;
         }
     }
@@ -1806,10 +1806,10 @@ void GraphicsStructures::Object::UpdatePhase(double t, unsigned int phase)
 {
     if (phase == 0)
     {
-        unk1F4 = 0;
+        completedPhases = 0;
         return;
     }
-    if (unk1F4 & phase)
+    if (completedPhases & phase)
     {
         return;
     }
@@ -1837,7 +1837,7 @@ void GraphicsStructures::Object::UpdatePhase(double t, unsigned int phase)
         }
         break;
     }
-    unk1F4 = unk1F4 | phase;
+    completedPhases = completedPhases | phase;
 }
 
 // From src/Rendering/0x00546C50_GraphicsStructures_Object_HasAnimationNode.cpp
@@ -1881,8 +1881,8 @@ bool GraphicsStructures::Object::PlayNodeOnTree(Animation::ModelAnimationTree *t
 void GraphicsStructures::Object::ReleaseTrackRow(unsigned slot)
 {
     unsigned row = slot / exportValues.size();
-    if (row < unk19C.size())
-        unk19C[row] = 0;
+    if (row < trackRowsInUse.size())
+        trackRowsInUse[row] = 0;
 }
 
 // From src/Rendering/0x00546EB0_GraphicsStructures_Object_StopAnimationNode.cpp
@@ -3030,7 +3030,7 @@ void GraphicsStructures::Object::ResetClipKeyCursors(void *clipEntry)
         int iVar5 = exportValues.InlineSize();
         unsigned __int64 *begin;
         unsigned __int64 *rangeEnd;
-        unk18C.GetRange(&begin, &rangeEnd);
+        clipKeyCursors.GetRange(&begin, &rangeEnd);
         char *p = reinterpret_cast<char *>(begin) + uVar2 * 8;
         char *end = p + iVar5 * 8;
         for (; p < end; p += 8)
@@ -3107,13 +3107,13 @@ void GraphicsStructures::Object::TriggerEmitterBurst(const wchar_t *name)
     if (!*name)
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
-            if ((*i)->unk414 == 1)
+            if ((*i)->emitType == 1)
                 (*i)->b410 = true;
     }
     else
     {
         for (ObjectNodeEmitter **i = emitters.Begin(); i != emitters.End(); ++i)
-            if ((*i)->unk414 == 1 && ((ECBase::ECString *)(*i)->GetName())->EqualsNoCase(name) == 1)
+            if ((*i)->emitType == 1 && ((ECBase::ECString *)(*i)->GetName())->EqualsNoCase(name) == 1)
                 (*i)->b410 = true;
     }
 }
@@ -3475,8 +3475,8 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
 // FUNCTION: 0x0054CC40
 void GraphicsStructures::Object::ClearAnimationArrays()
 {
-    unk18C.resize(0);
-    unk19C.resize(0);
+    clipKeyCursors.resize(0);
+    trackRowsInUse.resize(0);
     exportValues.resize(0);
     controllers.DeleteAll(false);
     dependencies.DeleteAll(false);
@@ -3503,7 +3503,7 @@ ECBase::ECDynArray<unsigned int> GraphicsStructures::Object::FindMaterialInstanc
                             ->*reinterpret_cast<ShaderPointerGetter>(&MaterialObjectRef::GetShaderPointer))();
             Graphics::Material *material =
                 reinterpret_cast<Graphics::Material *>(static_cast<Stub *>(sp)->GetDword_0x0());
-            ECBase::ECString *s = material->vf08();
+            ECBase::ECString *s = material->GetName();
             if (s->EqualsNoCase((ECBase::ECString *)name) == true)
             {
                 result.push_back(inst);
@@ -3547,7 +3547,7 @@ bool GraphicsStructures::Object::AddAnimationTree(
         return false;
     }
     Animation::AnimationTree *factory = animationTree.Get();
-    bool exists = HasAnimationTree(this, (const wchar_t *)factory->unk14);
+    bool exists = HasAnimationTree(this, factory->treeName);
     if (!exists)
     {
         Animation::ModelAnimationTree *tree = (Animation::ModelAnimationTree *)factory->CreateInstance();
@@ -3585,17 +3585,17 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
     if (count != 0)
     {
         void *key = 0;
-        unsigned int idx = unk19C.IndexOf(key);
+        unsigned int idx = trackRowsInUse.IndexOf(key);
         if (idx == (unsigned int)-1)
         {
-            idx = unk19C.InlineSize();
-            unk19C.resize(unk19C.InlineSize() + 1);
-            unk18C.resize(unk18C.InlineSize() + count);
+            idx = trackRowsInUse.InlineSize();
+            trackRowsInUse.resize(trackRowsInUse.InlineSize() + 1);
+            clipKeyCursors.resize(clipKeyCursors.InlineSize() + count);
         }
-        unk19C[idx] = (void *)1; // the row is in use (the static default is the
-                                 // library's ECDynArray<int>::s_default 0x00C2A8D4)
+        trackRowsInUse[idx] = (void *)1; // the row is in use (the static default is the
+                                         // library's ECDynArray<int>::s_default 0x00C2A8D4)
         idx *= count;
-        tree->BindClip(entry, &exportValues, &unk18C[idx]);
+        tree->BindClip(entry, &exportValues, &clipKeyCursors[idx]);
         static_cast<Animation::ModelAnimationTree::Entry *>(entry)->clipId = (unsigned short)idx;
     }
 }
@@ -3800,8 +3800,8 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         animationTrees[i] = tree;
     }
     source->animationTrees.resize(0);
-    source->unk19C.resize(0);
-    source->unk18C.resize(0);
+    source->trackRowsInUse.resize(0);
+    source->clipKeyCursors.resize(0);
 
     source->ReleaseDependents();
     dependents = source->dependents;
@@ -4011,9 +4011,9 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
     morph->name = *name;
     morph = morphRef.Get();
     _ReadWriteBarrier();
-    morph->unk90 = *static_cast<const ParameterArray *>(preset);
+    morph->partNames = *static_cast<const ParameterArray *>(preset);
     morph = morphRef.Get();
-    morph->unkA0 = static_cast<const ParameterArray *>(preset)[1];
+    morph->tintFileNames = static_cast<const ParameterArray *>(preset)[1];
     morphRef.Get()->ApplyMaterialParameters(preset);
     transformsPending = true;
     placeChanged = true;
@@ -4398,11 +4398,11 @@ GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a,
       usePointsBuilt(false), headBaseNodeIndex(-1), trackedNode(0), transformsPending(true), forceUpdate(false),
       hasEmitterBindRules(false), place(0.0f, 0.0f, 0.0f, 1.0f), lastPlace(0.0f, 0.0f, 0.0f, 1.0f),
       orientation(0.0f, 0.0f, 0.0f, 1.0f), lastOrientation(0.0f, 0.0f, 0.0f, 1.0f), boundsMin(0.0f, 0.0f, 0.0f),
-      boundsMax(0.0f, 0.0f, 0.0f), animationTrees(0), unk18C(0), unk19C(0), controllers(0), physicsObject(0),
-      facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0), unk1F4(0), dependencies(0), blendNodes(0),
-      overrideClips(0), additiveClips(0), boundingShapeObjects(0), triggerSubObject(0), simulatableUserData(0),
-      boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001), dependents(0), crustMap(0), isCrustEffect(false),
-      flag279(0), morphRef(0), animationScale(1.0f, 1.0f, 1.0f), applyAnimationTrees(true),
+      boundsMax(0.0f, 0.0f, 0.0f), animationTrees(0), clipKeyCursors(0), trackRowsInUse(0), controllers(0),
+      physicsObject(0), facialAnimationPlayer(0), unk1C4(0), exportValues(0), exportCopies(0), completedPhases(0),
+      dependencies(0), blendNodes(0), overrideClips(0), additiveClips(0), boundingShapeObjects(0), triggerSubObject(0),
+      simulatableUserData(0), boundsBox(0), unk254(0), room(0), scene(0), flags(0x4001), dependents(0), crustMap(0),
+      isCrustEffect(false), flag279(0), morphRef(0), animationScale(1.0f, 1.0f, 1.0f), applyAnimationTrees(true),
       boundingSphereCenter(0.0f, 0.0f, 0.0f, 0.0f), boundingSphereRadius(0.0f), tintColor(0.0f, 0.0f, 0.0f, 0.0f),
       variationTint(1.0f, 1.0f, 1.0f, 1.0f), animationSpeed(1.0), soundMaterial(-1), remoteMaterial(0),
       appliedRemoteMaterial(0), hasAppliedRemoteMaterial(false), umbraProxy(0), roomId1(-1), roomId2(-1), lightState(0)

@@ -124,9 +124,9 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, v
         {
             *done = true;
             MorphPartXMLBuilder *c = static_cast<MorphPartXMLBuilder *>(child);
-            if (c->morphName.empty() || !reinterpret_cast<Morph *>(unk10)->unk90.Contains(c->morphName))
+            if (c->morphName.empty() || !reinterpret_cast<Morph *>(unk10)->partNames.Contains(c->morphName))
             {
-                reinterpret_cast<Morph *>(unk10)->unk90.push_back(c->morphName);
+                reinterpret_cast<Morph *>(unk10)->partNames.push_back(c->morphName);
             }
             return true;
         }
@@ -134,7 +134,7 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, v
         {
             *done = true;
             MorphPartXMLBuilder *c = static_cast<MorphPartXMLBuilder *>(child);
-            reinterpret_cast<Morph *>(unk10)->unkA0.push_back(c->morphName);
+            reinterpret_cast<Morph *>(unk10)->tintFileNames.push_back(c->morphName);
             return true;
         }
         if (_wcsicmp(name, L"MeshHierarchy") == 0)

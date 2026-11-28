@@ -53,19 +53,19 @@ void ECResMan::TaskPool::Release(unsigned int *taskRef)
 {
     Multithreading::ScopedLock lock(&mutex24, false);
     lock.Lock(-1);
-    unsigned int idx = (unsigned int)unk10.IndexOf(*taskRef);
+    unsigned int idx = (unsigned int)taskSlots.IndexOf(*taskRef);
     if (idx == 0xffffffff)
     {
         return;
     }
-    if (idx >= unk20)
+    if (idx >= activeTaskCount)
     {
         return;
     }
     ((ReadRequestTask *)*taskRef)->~ReadRequestTask();
-    unk20 = unk20 - 1;
-    *InlineAt(unk10, idx) = *InlineAt(unk10, unk20);
-    *InlineAt(unk10, unk20) = *taskRef;
+    activeTaskCount = activeTaskCount - 1;
+    *InlineAt(taskSlots, idx) = *InlineAt(taskSlots, activeTaskCount);
+    *InlineAt(taskSlots, activeTaskCount) = *taskRef;
     *taskRef = 0;
 }
 
@@ -76,14 +76,14 @@ namespace ECResMan
 void TaskPool::ReleaseAll()
 {
     unsigned int i = 0;
-    if (unk20 > 0)
+    if (activeTaskCount > 0)
     {
         do
         {
             unsigned int *ref;
-            if (i < unk10.InlineSize())
+            if (i < taskSlots.InlineSize())
             {
-                ref = unk10.RawFirst() + i;
+                ref = taskSlots.RawFirst() + i;
             }
             else
             {
@@ -91,9 +91,9 @@ void TaskPool::ReleaseAll()
             }
             Release(ref);
             ++i;
-        } while (i < unk20);
+        } while (i < activeTaskCount);
     }
-    unk20 = 0;
+    activeTaskCount = 0;
 }
 
 } // namespace ECResMan
@@ -104,13 +104,13 @@ ECResMan::TaskPool::~TaskPool()
 {
     ReleaseAll();
     unsigned i = 0;
-    if (unk00.size() > 0)
+    if (allocationBlocks.size() > 0)
     {
         do
         {
-            ::operator delete(unk00[i]);
+            ::operator delete(allocationBlocks[i]);
             ++i;
-        } while (i < unk00.size());
+        } while (i < allocationBlocks.size());
     }
 }
 
@@ -129,8 +129,8 @@ bool ECResMan::TaskPool::Grow(unsigned int count)
         return false;
     }
     reinterpret_cast<void *&>(count) = (void *)block;
-    unk00.push_back(reinterpret_cast<void *&>(count));
-    ECBase::ECDynArray<unsigned int> &list = unk10;
+    allocationBlocks.push_back(reinterpret_cast<void *&>(count));
+    ECBase::ECDynArray<unsigned int> &list = taskSlots;
     unsigned int idx = list.InlineSize();
     list.resize(idx + n);
     if (n > 0)
@@ -168,12 +168,12 @@ void *ECResMan::TaskPool::Acquire()
     Multithreading::ScopedLock lock(&mutex24, false);
     if (lock.Lock(-1))
     {
-        unsigned int count = unk10.InlineSize();
-        unsigned int idx = unk20;
+        unsigned int count = taskSlots.InlineSize();
+        unsigned int idx = activeTaskCount;
         if (idx < count)
         {
-            unk20 = idx + 1;
-            result = (void *)*InlineAt(unk10, idx);
+            activeTaskCount = idx + 1;
+            result = (void *)*InlineAt(taskSlots, idx);
         }
         else
         {
@@ -183,9 +183,9 @@ void *ECResMan::TaskPool::Acquire()
             }
             if (Grow(count))
             {
-                idx = unk20;
-                unk20 = idx + 1;
-                result = (void *)unk10[idx];
+                idx = activeTaskCount;
+                activeTaskCount = idx + 1;
+                result = (void *)taskSlots[idx];
             }
         }
         lock.Unlock();
@@ -195,7 +195,8 @@ void *ECResMan::TaskPool::Acquire()
 
 // From src/Resources/0x004EA220_ECResMan_TaskPool_TaskPool.cpp
 // FUNCTION: 0x004EA220
-ECResMan::TaskPool::TaskPool(unsigned int count) : unk00(0), unk10(0), unk20(0), mutex24(false, 0)
+ECResMan::TaskPool::TaskPool(unsigned int count)
+    : allocationBlocks(0), taskSlots(0), activeTaskCount(0), mutex24(false, 0)
 {
     if (count > 0)
     {

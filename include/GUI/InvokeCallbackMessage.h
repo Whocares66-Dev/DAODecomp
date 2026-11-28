@@ -27,8 +27,8 @@ class InvokeCallbackMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    ECBase::ECString name4;
-    ECBase::ECString name20;
-    ECBase::ECString name3C;
+    ECBase::ECString movieName;
+    ECBase::ECString functionName;
+    ECBase::ECString argument;
 };
 } // namespace GUI

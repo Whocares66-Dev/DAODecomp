@@ -159,10 +159,10 @@ void MessageRegistry::DeliverPosted()
         if (!(cap > idx))
             idx -= cap;
         Messages::PostedMessage *e = blocks[idx] + bit;
-        Messages::Message *target = static_cast<Messages::Message *>(e->unk4);
+        Messages::Message *target = e->message;
         if (target != 0)
         {
-            Messages::MessageReceiver *handler = reinterpret_cast<Messages::MessageReceiver *>(e->unk0);
+            Messages::MessageReceiver *handler = e->receiver;
             if (handler != 0)
                 Messages::Send(target, handler);
         }
@@ -170,7 +170,7 @@ void MessageRegistry::DeliverPosted()
             break;
 
         Messages::PostedMessage *e2 = blocks[head >> 1] + (head & 1);
-        Messages::Message *t2 = static_cast<Messages::Message *>(e2->unk4);
+        Messages::Message *t2 = e2->message;
         if (t2 != 0)
             delete t2;
 

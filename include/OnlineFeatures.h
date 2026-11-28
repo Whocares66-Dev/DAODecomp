@@ -273,52 +273,52 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     int QueueLockerUpload(LockerUploadRequest req);               // 0x004E2AC0
 
     // Fields (all offsets proven by ctors/dtor/member_witness/subobject_witness)
-    unsigned char unk60; // +0x0060
-    unsigned char unk61; // +0x0061
-    unsigned char unk62; // +0x0062
-    char pad_0063;       // +0x0063
+    unsigned char unk60;      // +0x0060
+    unsigned char unk61;      // +0x0061
+    unsigned char isShutDown; // +0x0062
+    char pad_0063;            // +0x0063
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr64; // +0x0064
+        loggedIn; // +0x0064
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr74; // +0x0074
+        loggingIn; // +0x0074
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr84; // +0x0084
+        connected; // +0x0084
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr94; // +0x0094
+        canCreateAccount; // +0x0094
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attrA4; // +0x00A4
+        accountName; // +0x00A4
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attrCC;                                        // +0x00CC
-    unsigned char unkDC;                               // +0x00DC
-    unsigned char unkDD;                               // +0x00DD
-    unsigned char unkDE;                               // +0x00DE
+        hasLoggedIn;                                   // +0x00CC
+    unsigned char isConnected;                         // +0x00DC
+    unsigned char isLoggedIn;                          // +0x00DD
+    unsigned char storeAvailable;                      // +0x00DE
     unsigned char unkDF;                               // +0x00DF
-    unsigned char unkE0;                               // +0x00E0
+    unsigned char achievementsEnabled;                 // +0x00E0
     unsigned char unkE1;                               // +0x00E1
     unsigned char unkE2;                               // +0x00E2
-    unsigned char unkE3;                               // +0x00E3
-    unsigned char unkE4;                               // +0x00E4
-    unsigned char unkE5;                               // +0x00E5
-    unsigned char unkE6;                               // +0x00E6
+    unsigned char loginOnConnect;                      // +0x00E3
+    unsigned char connectPending;                      // +0x00E4
+    unsigned char createAccountOnConnect;              // +0x00E5
+    unsigned char accountCreationAvailable;            // +0x00E6
     char pad_00E7;                                     // +0x00E7
-    unsigned int unkE8;                                // +0x00E8
-    unsigned char unkEC;                               // +0x00EC
-    unsigned char unkED;                               // +0x00ED
+    unsigned int connectAttempts;                      // +0x00E8
+    unsigned char serverClosed;                        // +0x00EC
+    unsigned char prcRebootFlag;                       // +0x00ED
     char pad_00EE[2];                                  // +0x00EE
     Online::TextTable textTable;                       // +0x00F0
     ECBase::ECDynArray<int> vec11C;                    // +0x011C
     ECBase::ECDynArray<unsigned int> vec12C;           // +0x012C
-    unsigned char unk13C;                              // +0x013C
+    unsigned char awardsReceived;                      // +0x013C
     char pad_013D[3];                                  // +0x013D
     OnlineAchievementDefTable definitions;             // +0x0140..+0x6B80
     ECBase::ECDynArray<int> vec6B80;                   // +0x6B80
-    unsigned char unk6B90;                             // +0x6B90
+    unsigned char profileLoaded;                       // +0x6B90
     char pad_6B91[3];                                  // +0x6B91
     ECBase::ECString strA;                             // +0x6B94
     ECBase::ECString str6BB0;                          // +0x6BB0
@@ -356,10 +356,10 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 
 typedef char OnlineFeatures_Achievement_size[sizeof(OnlineFeatures::Achievement) == 0x124 ? 1 : -1];
 typedef char OnlineFeatures_off_unk60[offsetof(OnlineFeatures, unk60) == 0x60 ? 1 : -1];
-typedef char OnlineFeatures_off_attr64[offsetof(OnlineFeatures, attr64) == 0x64 ? 1 : -1];
-typedef char OnlineFeatures_off_attrA4[offsetof(OnlineFeatures, attrA4) == 0xA4 ? 1 : -1];
-typedef char OnlineFeatures_off_attrCC[offsetof(OnlineFeatures, attrCC) == 0xCC ? 1 : -1];
-typedef char OnlineFeatures_off_unkDC[offsetof(OnlineFeatures, unkDC) == 0xDC ? 1 : -1];
+typedef char OnlineFeatures_off_loggedIn[offsetof(OnlineFeatures, loggedIn) == 0x64 ? 1 : -1];
+typedef char OnlineFeatures_off_accountName[offsetof(OnlineFeatures, accountName) == 0xA4 ? 1 : -1];
+typedef char OnlineFeatures_off_hasLoggedIn[offsetof(OnlineFeatures, hasLoggedIn) == 0xCC ? 1 : -1];
+typedef char OnlineFeatures_off_isConnected[offsetof(OnlineFeatures, isConnected) == 0xDC ? 1 : -1];
 typedef char OnlineFeatures_off_textTable[offsetof(OnlineFeatures, textTable) == 0xF0 ? 1 : -1];
 typedef char OnlineFeatures_off_vec11C[offsetof(OnlineFeatures, vec11C) == 0x11C ? 1 : -1];
 typedef char OnlineFeatures_off_definitions[offsetof(OnlineFeatures, definitions) == 0x140 ? 1 : -1];

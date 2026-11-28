@@ -72,51 +72,51 @@ void *GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned ch
     switch (tag)
     {
     case 6:
-        return &this->params.unk14;
+        return &this->params.life;
     case 7:
-        return &this->params.unk18;
+        return &this->params.lifeRange;
     case 8:
-        return &this->params.unk0C;
+        return &this->params.birthrate;
     case 9:
-        return &this->params.unk10;
+        return &this->params.birthrateRange;
     case 10:
-        return &this->params.unk1C;
+        return &this->params.initialSpeed;
     case 11:
-        return &this->params.unk20;
+        return &this->params.initialSpeedRange;
     case 12:
-        return &this->params.unk24;
+        return &this->params.acceleration;
     case 13:
-        return &this->params.unk28;
+        return &this->params.gravityMultiplier;
     case 14:
-        return &this->params.unk2C;
+        return &this->params.initialRotationSpeed;
     case 15:
-        return &this->params.unk30;
+        return &this->params.initialRotationSpeedRange;
     case 0x1f:
-        return &this->params.unk34;
+        return &this->params.rotationalAcceleration;
     case 16:
-        return &this->params.unk3C;
+        return &this->params.spawnSpreadX;
     case 17:
-        return &this->params.unk40;
+        return &this->params.spawnSpreadY;
     case 18:
-        return &this->params.unk44;
+        return &this->params.movementSpreadX;
     case 19:
-        return &this->params.unk48;
+        return &this->params.movementSpreadY;
     case 20:
-        return &this->params.unk4C;
+        return &this->params.invMovementSpreadUpdateDelay;
     case 21:
-        return &this->params.unk38;
+        return &this->params.scaleRange;
     case 22:
-        return &this->params.unk60;
+        return &this->params.targetAttraction;
     case 23:
-        return &this->params.unk64;
+        return &this->params.targetRadius;
     case 0x1c:
-        return &this->params.unk6C;
+        return &this->params.ageMapColorMultiplier[0];
     case 0x1d:
-        return &this->params.unk7C;
+        return &this->params.ageMapScaleXMultiplier;
     case 0x1e:
-        return &this->params.unk80;
+        return &this->params.ageMapScaleYMultiplier;
     case 0x20:
-        return &this->params.v90.v;
+        return &this->params.worldAxisAcceleration.v;
     case 0x25:
         if (this->splatObject != 0)
         {
@@ -207,27 +207,27 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
     {
         dt = 0.0f;
     }
-    if (unk414 == 0)
+    if (emitType == 0)
     {
-        if (params.unk0C > 0.0f)
+        if (params.birthrate > 0.0f)
         {
             if ((emitterBlueprint->flags130 & 4) != 0)
             {
                 const float distanceSquared =
                     movement[0] * movement[0] + movement[1] * movement[1] + movement[2] * movement[2];
-                params.unk68 = Math::FastSqrt(distanceSquared) + params.unk68;
-                float rate = RandomSignedUnitFloat() * params.unk10 + params.unk0C;
+                params.spawnAccumulator = Math::FastSqrt(distanceSquared) + params.spawnAccumulator;
+                float rate = RandomSignedUnitFloat() * params.birthrateRange + params.birthrate;
                 if (rate > 0.0f)
                 {
-                    count = DAO_FloatToInt((*(volatile float *)&params.unk68) * rate);
-                    params.unk68 -= (unsigned)count / rate;
+                    count = DAO_FloatToInt((*(volatile float *)&params.spawnAccumulator) * rate);
+                    params.spawnAccumulator -= (unsigned)count / rate;
                 }
             }
             else
             {
-                if (params.unk10 != 0.0f)
+                if (params.birthrateRange != 0.0f)
                 {
-                    float expected = (RandomSignedUnitFloat() * params.unk10 + params.unk0C) * dt;
+                    float expected = (RandomSignedUnitFloat() * params.birthrateRange + params.birthrate) * dt;
                     if (expected < 1.0f)
                     {
                         count = RandomUnitFloat() <= expected ? 1 : 0;
@@ -239,23 +239,23 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
                 }
                 else
                 {
-                    params.unk68 = (*(volatile float *)&params.unk68) + dt;
-                    count = DAO_FloatToInt(params.unk68 * params.unk0C);
+                    params.spawnAccumulator = (*(volatile float *)&params.spawnAccumulator) + dt;
+                    count = DAO_FloatToInt(params.spawnAccumulator * params.birthrate);
                     if ((unsigned)count > 0)
                     {
-                        params.unk68 = 0.0f;
+                        params.spawnAccumulator = 0.0f;
                     }
                 }
             }
         }
         else
         {
-            params.unk68 = 0.0f;
+            params.spawnAccumulator = 0.0f;
         }
     }
-    else if (unk414 == 1 && b410)
+    else if (emitType == 1 && b410)
     {
-        count = DAO_FloatToInt(RandomSignedUnitFloat() * params.unk10 + params.unk0C);
+        count = DAO_FloatToInt(RandomSignedUnitFloat() * params.birthrateRange + params.birthrate);
         b410 = false;
     }
     return count;
@@ -287,39 +287,39 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     memset(dst, 0, 0xe0);
     ObjectNodeEmitterBlueprint *bp = this->emitterBlueprint;
     memcpy(&this->params.flags0, &bp->flags130, 3);
-    this->params.unk68 = 0.0f;
-    this->params.unk0C = bp->f178;
-    this->params.unk10 = bp->unk17C;
-    this->params.unk14 = bp->unk180;
-    this->params.unk18 = bp->unk184;
-    this->params.unk1C = bp->unk18C;
-    this->params.unk20 = bp->f190;
-    this->params.unk24 = bp->unk194;
-    this->params.unk28 = bp->unk198;
-    __m128 *p3C0 = (__m128 *)&this->params.v90.v;
-    *p3C0 = bp->unk1B0;
+    this->params.spawnAccumulator = 0.0f;
+    this->params.birthrate = bp->birthrate;
+    this->params.birthrateRange = bp->birthrateRange;
+    this->params.life = bp->life;
+    this->params.lifeRange = bp->lifeRange;
+    this->params.initialSpeed = bp->initialSpeed;
+    this->params.initialSpeedRange = bp->initialSpeedRange;
+    this->params.acceleration = bp->acceleration;
+    this->params.gravityMultiplier = bp->gravityMultiplier;
+    __m128 *p3C0 = (__m128 *)&this->params.worldAxisAcceleration.v;
+    *p3C0 = bp->worldAxisAcceleration;
     bp = this->emitterBlueprint;
-    this->params.unk2C = bp->unk1A4;
-    this->params.unk30 = bp->unk1A8;
-    this->params.unk34 = bp->unk1AC;
-    this->params.unk3C = bp->unk1C0;
-    this->params.unk40 = bp->unk1C4;
-    this->params.unk44 = bp->unk1C8;
-    this->params.unk48 = bp->unk1CC;
-    this->params.unk4C = bp->unk1D0;
-    this->params.unk38 = bp->unk188;
+    this->params.initialRotationSpeed = bp->initialRotationSpeed;
+    this->params.initialRotationSpeedRange = bp->initialRotationSpeedRange;
+    this->params.rotationalAcceleration = bp->rotationalAcceleration;
+    this->params.spawnSpreadX = bp->spawnSpreadX;
+    this->params.spawnSpreadY = bp->spawnSpreadY;
+    this->params.movementSpreadX = bp->movementSpreadX;
+    this->params.movementSpreadY = bp->movementSpreadY;
+    this->params.invMovementSpreadUpdateDelay = bp->invMovementSpreadUpdateDelay;
+    this->params.scaleRange = bp->scaleRange;
     this->params.unk04 = bp->unk16C;
     this->params.unk08 = bp->unk170;
-    this->params.unk60 = bp->unk280;
-    this->params.unk64 = bp->unk284;
-    int *p39C = (int *)&this->params.unk6C;
-    p39C[0] = bp->unk1E4;
-    p39C[1] = bp->unk1E8;
-    p39C[2] = bp->unk1EC;
-    p39C[3] = bp->unk1F0;
+    this->params.targetAttraction = bp->targetAttraction;
+    this->params.targetRadius = bp->targetRadius;
+    int *p39C = (int *)&this->params.ageMapColorMultiplier[0];
+    p39C[0] = bp->ageMapColorMultiplier[0];
+    p39C[1] = bp->ageMapColorMultiplier[1];
+    p39C[2] = bp->ageMapColorMultiplier[2];
+    p39C[3] = bp->ageMapColorMultiplier[3];
     bp = this->emitterBlueprint;
-    this->params.unk7C = bp->unk1F4;
-    this->params.unk80 = bp->unk1F8;
+    this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
+    this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
     __m128 *p3F0 = (__m128 *)&this->params.vC0.v;
     *p3F0 = bp->unk2E0;
     bp = this->emitterBlueprint;
@@ -432,23 +432,23 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         float *r = (float *)Vector3::Normalized((Vector3 *)&work.mat, (const Vector3 *)&scratch);
         vel.v = *(__m128 *)r;
     }
-    if (this->params.unk3C != 0.0)
+    if (this->params.spawnSpreadX != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
         Vector3 *axis = Vector3::UnitX();
-        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk3C;
+        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
             Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
         vel.v = *(__m128 *)rr;
     }
-    if (this->params.unk40 != 0.0)
+    if (this->params.spawnSpreadY != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
         Vector3 *axis = Vector3::UnitY();
-        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk40;
+        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
         float *rr = (float *)Vector3::RotateAboutAxis(
             (Vector3 *)&scratch, (const Vector3 *)&vel,
             Quaternion::RotateVector((Vector3 *)&work.mat, (const Quaternion *)&this->worldRotation, axis), scale);
@@ -457,7 +457,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     {
         int r = (g_randomState >> 0x10) & 0x7fff;
-        float speed = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.unk20 + this->params.unk1C;
+        float speed = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.initialSpeedRange +
+                      this->params.initialSpeed;
         scratch.x = speed;
         scratch.y = speed;
         scratch.z = speed;
@@ -561,10 +562,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             }
             else
             {
-                if (holdLastFrame && float(static_cast<volatile float &>(splat->unk30) + delta) >= 1.0f)
-                    splat->unk30 = lastFrame;
+                if (holdLastFrame && float(static_cast<volatile float &>(splat->flipbookPosition) + delta) >= 1.0f)
+                    splat->flipbookPosition = lastFrame;
                 else
-                    splat->unk30 = splat->unk30 + static_cast<volatile float &>(delta);
+                    splat->flipbookPosition = splat->flipbookPosition + static_cast<volatile float &>(delta);
             }
             ++i;
         }
@@ -609,7 +610,7 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
 // FUNCTION: 0x00541E00
 GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint), boundsMin(0.0f, 0.0f, 0.0f), boundsMax(0.0f, 0.0f, 0.0f), emitterBlueprint(0),
-      b410(false), unk414(0), targetNode(0), previousWorldPosition(0.0f, 0.0f, 0.0f), worldPosition(0.0f, 0.0f, 0.0f),
+      b410(false), emitType(0), targetNode(0), previousWorldPosition(0.0f, 0.0f, 0.0f), worldPosition(0.0f, 0.0f, 0.0f),
       inheritPosition(0.0f, 0.0f, 0.0f), previousInheritPosition(0.0f, 0.0f, 0.0f),
       worldRotation(0.0f, 0.0f, 0.0f, 1.0f), inheritRotation(0.0f, 0.0f, 0.0f, 1.0f),
       previousInheritRotationConjugate(0.0f, 0.0f, 0.0f, 1.0f), b4c0(false), shapes(0), f4d4(0), splatObject(0),

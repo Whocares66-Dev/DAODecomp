@@ -20,7 +20,7 @@ ECPrivate::Pool::~Pool()
 
 // FUNCTION: 0x004B93F0
 bool ECPrivate::Pool::Initialize(int id, const wchar_t *name, void *a, unsigned int size, unsigned int c,
-                                 unsigned int d)
+                                 unsigned int fallbackPolicy)
 {
     if (name == 0 || a == 0 || size == 0 || id == -1)
     {
@@ -32,7 +32,7 @@ bool ECPrivate::Pool::Initialize(int id, const wchar_t *name, void *a, unsigned 
     wcsncpy(this->name, name, 0x3f);
     arena = a;
     alignShift = c;
-    unkF4 = d;
+    allocationFallbackPolicy = fallbackPolicy;
     this->name[0x3f] = L'\0';
     this->id = id;
     arenaSize = size;
@@ -55,7 +55,7 @@ void ECPrivate::Pool::Reset()
     unkF0 = 0;
     unkFC = 1;
     unkFD = 0;
-    unkF4 = 0;
+    allocationFallbackPolicy = 0;
 }
 
 // FUNCTION: 0x004B9550

@@ -291,9 +291,9 @@ class GameModeExplore : public GameMode
     float unkB4;                     // +0xB4
     float unkB8;                     // +0xB8
     ObjectId controlledAttackTarget; // +0xBC structs.csv
-    float unkC0;                     // +0xC0
-    unsigned char unkC4;             // +0xC4
-    float unkC8;                     // +0xC8
+    float colorFadeTimer;            // +0xC0
+    unsigned char colorFadeActive;   // +0xC4
+    float colorFadeStart;            // +0xC8
     ObjectId cursorObject;           // +0xCC structs.csv
     World::RaycastHit *cursorHit;    // +0xD0 structs.csv
     bool groundWalkable;             // +0xD4
@@ -360,9 +360,9 @@ typedef char GameModeExplore_off_unkB4[offsetof(GameModeExplore, unkB4) == 0xB4 
 typedef char GameModeExplore_off_unkB8[offsetof(GameModeExplore, unkB8) == 0xB8 ? 1 : -1];
 typedef char
     GameModeExplore_off_controlledAttackTarget[offsetof(GameModeExplore, controlledAttackTarget) == 0xBC ? 1 : -1];
-typedef char GameModeExplore_off_unkC0[offsetof(GameModeExplore, unkC0) == 0xC0 ? 1 : -1];
-typedef char GameModeExplore_off_unkC4[offsetof(GameModeExplore, unkC4) == 0xC4 ? 1 : -1];
-typedef char GameModeExplore_off_unkC8[offsetof(GameModeExplore, unkC8) == 0xC8 ? 1 : -1];
+typedef char GameModeExplore_off_unkC0[offsetof(GameModeExplore, colorFadeTimer) == 0xC0 ? 1 : -1];
+typedef char GameModeExplore_off_unkC4[offsetof(GameModeExplore, colorFadeActive) == 0xC4 ? 1 : -1];
+typedef char GameModeExplore_off_unkC8[offsetof(GameModeExplore, colorFadeStart) == 0xC8 ? 1 : -1];
 typedef char GameModeExplore_off_cursorObject[offsetof(GameModeExplore, cursorObject) == 0xCC ? 1 : -1];
 typedef char GameModeExplore_off_cursorHit[offsetof(GameModeExplore, cursorHit) == 0xD0 ? 1 : -1];
 typedef char GameModeExplore_off_groundWalkable[offsetof(GameModeExplore, groundWalkable) == 0xD4 ? 1 : -1];

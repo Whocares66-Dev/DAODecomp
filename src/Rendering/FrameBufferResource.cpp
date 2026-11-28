@@ -24,7 +24,7 @@ Renderer::FrameBufferResource::FrameBufferResource(const ECBase::ECString &n, in
 // FUNCTION: 0x00456240
 Renderer::ClearColor Renderer::FrameBufferResource::GetClearColor() const
 {
-    return static_cast<const FBRenderTargetResource *>(this)->vec60.color;
+    return static_cast<const FBRenderTargetResource *>(this)->autoClearColor.color;
 }
 
 // From src/Rendering/0x0045F1C0_Renderer_FrameBufferResource_IsValid.cpp

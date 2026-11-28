@@ -58,7 +58,7 @@ void Renderer::RenderCommandProcessorTask::DrainAndReset()
 Renderer::RenderCommandProcessorTask::RenderCommandProcessorTask(Renderer::ThreadedGraphicsDriver *threadedDriver)
     : Multithreading::Task(2)
 {
-    this->wrappedDriver = threadedDriver->vfunction62();
+    this->wrappedDriver = threadedDriver->GetWrappedDriver();
     this->threadedDriver = threadedDriver;
 }
 
@@ -129,7 +129,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case 10: {
         unsigned a0 = Read<unsigned>(ring);
-        wrappedDriver->vfunction68((void *)a0);
+        wrappedDriver->ApplyViewport((void *)a0);
         break;
     }
     case 11: {

@@ -86,7 +86,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::GetXml(ECBase::ECString *outWStr
 // FUNCTION: 0x005AED30
 void GraphicsStructures::PHYToBlueprintBuilder::BeginCollisionObject()
 {
-    unk1C = new Physics::RigidBodyPrototype();
+    rigidBody = new Physics::RigidBodyPrototype();
 }
 
 // From
@@ -94,7 +94,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginCollisionObject()
 // FUNCTION: 0x005AEDB0
 void GraphicsStructures::PHYToBlueprintBuilder::BeginShape()
 {
-    unk24 = -1;
+    shapeType = -1;
 }
 
 // From
@@ -113,7 +113,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCookedData(void *cookedS
 {
     if (shape != 0)
     {
-        switch (unk24)
+        switch (shapeType)
         {
         case 4:
             static_cast<Physics::MeshShapePrototype *>(shape)->SetMesh((const void *)cookedStream);
@@ -139,9 +139,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCookedData(void *cookedS
 // FUNCTION: 0x005AEE20
 void GraphicsStructures::PHYToBlueprintBuilder::AddShape()
 {
-    unk1C->AddShape(shape);
+    rigidBody->AddShape(shape);
     shape = 0;
-    unk24 = -1;
+    shapeType = -1;
 }
 
 // From
@@ -154,7 +154,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::CancelShape()
         delete shape;
         shape = 0;
     }
-    unk24 = -1;
+    shapeType = -1;
 }
 
 // From
@@ -162,7 +162,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::CancelShape()
 // FUNCTION: 0x005AEE70
 void GraphicsStructures::PHYToBlueprintBuilder::BeginJoint()
 {
-    unk2C = -1;
+    jointType = -1;
 }
 
 // From
@@ -170,9 +170,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginJoint()
 // FUNCTION: 0x005AEE80
 void GraphicsStructures::PHYToBlueprintBuilder::AddJoint()
 {
-    unk1C->AddJoint((Physics::JointPrototype *)data28);
+    rigidBody->AddJoint((Physics::JointPrototype *)data28);
     data28 = 0;
-    unk2C = -1;
+    jointType = -1;
 }
 
 // From
@@ -185,7 +185,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::CancelJoint()
         ((JointDeleteView *)data28)->Release(1);
         data28 = 0;
     }
-    unk2C = -1;
+    jointType = -1;
 }
 
 // From
@@ -195,9 +195,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearMotion(int a, int b, 
 {
     if (data28 != 0)
     {
-        data28->unkA0 = a;
-        data28->unkA4 = b;
-        data28->unkA8 = c;
+        data28->d6XMotion = a;
+        data28->d6YMotion = b;
+        data28->d6ZMotion = c;
     }
 }
 
@@ -208,8 +208,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingMotion(int a, int b)
 {
     if (data28 != 0)
     {
-        data28->unkAC = a;
-        data28->unkB0 = b;
+        data28->d6Swing1Motion = a;
+        data28->d6Swing2Motion = b;
     }
 }
 
@@ -291,7 +291,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6GearRatio(float gearRatio)
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6Flags(int value)
 {
     if (data28)
-        data28->unk1C0 = value;
+        data28->d6Flags = value;
 }
 
 // From
@@ -398,7 +398,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalProjectionMode(float
     if (data28 != 0)
     {
         data28->sphericalProjection = value;
-        data28->unk100 = mode;
+        data28->sphericalProjectionMode = mode;
     }
 }
 
@@ -424,7 +424,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetObjectVolume(float value)
 // FUNCTION: 0x005AF540
 void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectDensity(float density)
 {
-    unk1C->unk58 = density;
+    rigidBody->density = density;
 }
 
 // From
@@ -432,7 +432,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectDensity(float 
 // FUNCTION: 0x005AF550
 void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectVolume(float volume)
 {
-    unk1C->unk5C = volume;
+    rigidBody->volume = volume;
 }
 
 // From
@@ -440,7 +440,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectVolume(float v
 // FUNCTION: 0x005AF560
 void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectType(int type)
 {
-    unk1C->unk50 = type;
+    rigidBody->bodyType = type;
 }
 
 // From
@@ -448,7 +448,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectType(int type)
 // FUNCTION: 0x005AF570
 void GraphicsStructures::PHYToBlueprintBuilder::SetCollisionObjectCollisionGroup(unsigned int group)
 {
-    unk1C->unk60 = group;
+    rigidBody->collisionGroup = group;
 }
 
 // From
@@ -469,7 +469,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeName(void *wideName)
 // FUNCTION: 0x005AF600
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeType(int type)
 {
-    unk24 = type;
+    shapeType = type;
     switch (type)
     {
     case 2:
@@ -506,7 +506,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeRadius(float radius)
 {
     if (shape)
     {
-        switch (unk24)
+        switch (shapeType)
         {
         case 1:
             static_cast<Physics::SphereShapePrototype *>(shape)->radius = radius;
@@ -535,7 +535,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeRadius(float radius)
 // FUNCTION: 0x005AF7E0
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeHeight(float height)
 {
-    if (shape != 0 && unk24 == 3)
+    if (shape != 0 && shapeType == 3)
     {
         static_cast<Physics::CapsuleShapePrototype *>(shape)->height = height;
         Physics::CapsuleShapePrototype *capsule = static_cast<Physics::CapsuleShapePrototype *>(shape);
@@ -557,7 +557,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeHeight(float height)
 // FUNCTION: 0x005AF860
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeBoxDimensions(float x, float y, float z)
 {
-    if (shape != 0 && unk24 == 2)
+    if (shape != 0 && shapeType == 2)
     {
         float v[4];
         v[0] = x;
@@ -613,14 +613,14 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCollisionGroup(unsigned 
 // FUNCTION: 0x005AF980
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldAxis(int axis)
 {
-    if (shape != 0 && unk24 == 5)
+    if (shape != 0 && shapeType == 5)
     {
         Physics::MeshShapePrototype *s = static_cast<Physics::MeshShapePrototype *>(shape);
         if (axis != 0)
         {
-            s->unk10C = true;
+            s->hasHeightFieldAxis = true;
         }
-        s->unk108 = axis;
+        s->heightFieldVerticalAxis = axis;
     }
 }
 
@@ -629,9 +629,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldAxis(int 
 // FUNCTION: 0x005AF9B0
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldExtent(float extent)
 {
-    if (shape && unk24 == 5)
+    if (shape && shapeType == 5)
     {
-        static_cast<Physics::MeshShapePrototype *>(shape)->unk104 = extent;
+        static_cast<Physics::MeshShapePrototype *>(shape)->heightFieldVerticalExtent = extent;
     }
 }
 
@@ -640,7 +640,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeMeshHeightFieldExtent(fl
 // FUNCTION: 0x005AF9D0
 void GraphicsStructures::PHYToBlueprintBuilder::SetJointType(int type)
 {
-    unk2C = type;
+    jointType = type;
     switch (type)
     {
     case 0:
@@ -674,7 +674,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointType(int type)
         data28 = (PHYToBlueprintData *)new Physics::SphericalJointPrototype();
         return;
     default:
-        unk2C = -1;
+        jointType = -1;
         return;
     }
 }
@@ -751,7 +751,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointMaxTorque(float torque)
 void GraphicsStructures::PHYToBlueprintBuilder::SetJointCollisionEnabled(bool enabled)
 {
     if (data28)
-        data28->unk78 = enabled;
+        data28->jointCollisionEnabled = enabled;
 }
 
 // From
@@ -900,9 +900,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::EndCollisionObject()
 {
     std::vector<ObjectNodeBlueprint *> &list = *(std::vector<ObjectNodeBlueprint *> *)&this->list;
     ObjectNodeBlueprint *node = *list.rbegin();
-    node->physicsDescription = reinterpret_cast<PhysicsDescription *>(unk1C);
+    node->physicsDescription = reinterpret_cast<PhysicsDescription *>(rigidBody);
     SetNodeRigidBodyName(node, data.Get()->name, ECBase::ECString(L"."));
-    unk1C = 0;
+    rigidBody = 0;
 }
 
 // From
@@ -947,9 +947,9 @@ void GraphicsStructures::PHYToBlueprintBuilder::EndNode()
 // FUNCTION: 0x005B03A0
 GraphicsStructures::PHYToBlueprintBuilder::PHYToBlueprintBuilder() : data((void *)0), list(0)
 {
-    unk24 = -1;
-    unk2C = -1;
-    unk1C = 0;
+    shapeType = -1;
+    jointType = -1;
+    rigidBody = 0;
     shape = 0;
     data28 = 0;
 }

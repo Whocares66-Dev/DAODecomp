@@ -655,14 +655,6 @@ void ScaleformBuffer::FUN_009E3DF0(List_9E3DF0 *list)
 }
 
 // From src/ThirdParty_Scaleform/0x009EC160_FUN_009EC160.cpp
-template <class T> struct GPoint
-{
-    T x, y;
-};
-struct GMatrix2D
-{
-    void Transform(GPoint<float> *, const GPoint<float> &) const;
-};
 struct Sink_9EC160
 {
     virtual void v0();

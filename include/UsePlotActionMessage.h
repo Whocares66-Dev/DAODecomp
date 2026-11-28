@@ -3,10 +3,11 @@
 class UsePlotActionMessage : public Messages::GameMessage
 {
   public:
-    UsePlotActionMessage() : unk4(0)
+    UsePlotActionMessage() : plotActionIndex(0)
     {
     }
-    UsePlotActionMessage(const UsePlotActionMessage &other) : Messages::GameMessage(other), unk4(other.unk4)
+    UsePlotActionMessage(const UsePlotActionMessage &other)
+        : Messages::GameMessage(other), plotActionIndex(other.plotActionIndex)
     {
     }
     virtual void *GetName();
@@ -18,7 +19,7 @@ class UsePlotActionMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    int unk4;
+    int plotActionIndex;
     static Messages::ClassInfo s_classInfo;
     static void *Create();
     struct GetType

@@ -17,6 +17,8 @@ class IRenderableNode;
 
 namespace GraphicsStructures
 {
+class ObjectNodeEmitterGroupBlueprint;
+
 class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNode
 {
   public:
@@ -42,7 +44,7 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
     void AddEmitter(ObjectNodeEmitter *emitter); // 0x0053DA60
     void SetEmitterCutoffOpacity(float opacity); // 0x0053D790
 
-    int unk1AC; // +0x1AC
+    ObjectNodeEmitterGroupBlueprint *groupBlueprint; // +0x1AC
     char pad1B0[0x10];
     Math::Sphere bounds;                              // +0x1C0
     Math::Vector4f head;                              // +0x1F0

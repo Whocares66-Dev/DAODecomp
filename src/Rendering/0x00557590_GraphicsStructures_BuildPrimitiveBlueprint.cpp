@@ -82,44 +82,44 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
         break;
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh((int)g_primitiveGraphicsDriver));
-    mesh.Get()->unk34 = 0;
+    mesh.Get()->indexFormat = 0;
     mesh.Get()->deviceBuffer0 =
         (Graphics::RenderStream *)(g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * 16, 2, 1, 0, 0));
     if (indices && indexCount > 0)
         mesh.Get()->deviceBuffer1 = (Graphics::RenderStream *)(g_primitiveGraphicsDriver->CreateIndexStream(
-            indices, indexCount * 2, 2, mesh.Get()->unk34));
+            indices, indexCount * 2, 2, mesh.Get()->indexFormat));
     else
         mesh.Get()->deviceBuffer1 = 0;
     delete[] (float *)vertices;
     mesh.Get()->name.Assign(L"Primitive");
-    mesh.Get()->unk24 = 1;
+    mesh.Get()->version = 1;
     mesh.Get()->ownsDeviceBuffers = (int)g_primitiveGraphicsDriver;
-    mesh.Get()->unk48[0] = count * 16;
+    mesh.Get()->vertexByteSize = count * 16;
     MeshChunk *chunk = new MeshChunk;
     chunk->name = mesh.Get()->name;
     chunk->vertexSize = 16;
-    chunk->unk28 = primitiveCount;
+    chunk->storedVertexCount = primitiveCount;
     chunk->indexCount = indexCount;
-    chunk->unk30 = type;
+    chunk->primitiveType = type;
     chunk->indexFormat = 0;
-    chunk->unk40 = 0;
-    chunk->unk44 = 0;
-    chunk->unk50 = 0;
+    chunk->baseVertex = 0;
+    chunk->vertexByteOffset = 0;
+    chunk->startIndex = 0;
     _ReadWriteBarrier();
     chunk->vertexCount = count;
     chunk->vertexElements = new VertexElement[3];
     chunk->vertexElements[0].stream = 0;
-    chunk->vertexElements[0].unk4 = 0;
-    chunk->vertexElements[0].unk8 = 2;
+    chunk->vertexElements[0].offset = 0;
+    chunk->vertexElements[0].type = 2;
     chunk->vertexElements[0].usage = 0;
     chunk->vertexElements[0].usageIndex = 0;
-    chunk->vertexElements[0].unk14 = 0;
+    chunk->vertexElements[0].method = 0;
     chunk->vertexElements[1].stream = 0;
-    chunk->vertexElements[1].unk4 = 12;
-    chunk->vertexElements[1].unk8 = 4;
+    chunk->vertexElements[1].offset = 12;
+    chunk->vertexElements[1].type = 4;
     chunk->vertexElements[1].usage = 10;
     chunk->vertexElements[1].usageIndex = 0;
-    chunk->vertexElements[1].unk14 = 0;
+    chunk->vertexElements[1].method = 0;
     chunk->vertexElements[2].stream = -1;
     mesh.Get()->chunks.push_back(chunk);
     Multithreading::SynchSafePointer<ObjectBlueprint> result(new ObjectBlueprint);

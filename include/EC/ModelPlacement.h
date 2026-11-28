@@ -19,28 +19,28 @@ namespace EC
 
 struct Block24
 {
-    float unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C, unk20;
+    float positionX, positionY, positionZ, unkC, orientationX, orientationY, orientationZ, orientationW, scale;
     Block24()
     {
-        unk0 = 0.0f;
-        unk4 = 0.0f;
-        unk8 = 0.0f;
-        unk10 = 0.0f;
-        unk14 = 0.0f;
-        unk18 = 0.0f;
-        unk1C = 1.0f;
-        unk20 = 1.0f;
+        positionX = 0.0f;
+        positionY = 0.0f;
+        positionZ = 0.0f;
+        orientationX = 0.0f;
+        orientationY = 0.0f;
+        orientationZ = 0.0f;
+        orientationW = 1.0f;
+        scale = 1.0f;
     }
     Block24(const Block24 &o)
     {
-        unk0 = o.unk0;
-        unk4 = o.unk4;
-        unk8 = o.unk8;
-        unk10 = o.unk10;
-        unk14 = o.unk14;
-        unk18 = o.unk18;
-        unk1C = o.unk1C;
-        unk20 = o.unk20;
+        positionX = o.positionX;
+        positionY = o.positionY;
+        positionZ = o.positionZ;
+        orientationX = o.orientationX;
+        orientationY = o.orientationY;
+        orientationZ = o.orientationZ;
+        orientationW = o.orientationW;
+        scale = o.scale;
     }
 };
 
@@ -65,20 +65,20 @@ class __declspec(align(16)) ModelPlacement
     ModelPlacement(const ModelPlacement &);         // 0x005CEE60
     void ReadLightmapAtlases(Gff4::StructReader *); // 0x00A29690
 
-    Block24 unk0;                           // +0x00
-    ECBase::ECString unk24;                 // +0x24
-    ECBase::ECString unk40;                 // +0x40
-    ModelPlacementOverrides overrides;      // +0x5C
-    GraphicsStructures::ObjectParams unkB0; // +0xB0
-    unsigned char unk13c;                   // +0x13C
-    unsigned char unk13d;                   // +0x13D
+    Block24 transform;                             // +0x00
+    ECBase::ECString unk24;                        // +0x24
+    ECBase::ECString unk40;                        // +0x40
+    ModelPlacementOverrides overrides;             // +0x5C
+    GraphicsStructures::ObjectParams objectParams; // +0xB0
+    unsigned char unk13c;                          // +0x13C
+    unsigned char isProp;                          // +0x13D
 };
 
 typedef char ModelPlacement_off_unk24[offsetof(ModelPlacement, unk24) == 0x24 ? 1 : -1];
 typedef char ModelPlacement_off_unk40[offsetof(ModelPlacement, unk40) == 0x40 ? 1 : -1];
 typedef char ModelPlacement_off_overrides[offsetof(ModelPlacement, overrides) == 0x5C ? 1 : -1];
-typedef char ModelPlacement_off_unkB0[offsetof(ModelPlacement, unkB0) == 0xB0 ? 1 : -1];
+typedef char ModelPlacement_off_objectParams[offsetof(ModelPlacement, objectParams) == 0xB0 ? 1 : -1];
 typedef char ModelPlacement_off_unk13c[offsetof(ModelPlacement, unk13c) == 0x13C ? 1 : -1];
-typedef char ModelPlacement_off_unk13d[offsetof(ModelPlacement, unk13d) == 0x13D ? 1 : -1];
+typedef char ModelPlacement_off_isProp[offsetof(ModelPlacement, isProp) == 0x13D ? 1 : -1];
 
 } // namespace EC

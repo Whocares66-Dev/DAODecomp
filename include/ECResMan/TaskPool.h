@@ -18,15 +18,15 @@ class TaskPool
     void *Acquire();                       // 0x004EA130
     ReadRequestTask *NewReadRequestTask(); // 0x004EA2B0
 
-    ECBase::ECDynArray<void *> unk00;       // +0x00
-    ECBase::ECDynArray<unsigned int> unk10; // +0x10
-    unsigned int unk20;                     // +0x20
-    Multithreading::Mutex mutex24;          // +0x24
+    ECBase::ECDynArray<void *> allocationBlocks; // +0x00
+    ECBase::ECDynArray<unsigned int> taskSlots;  // +0x10
+    unsigned int activeTaskCount;                // +0x20
+    Multithreading::Mutex mutex24;               // +0x24
 };
 
-typedef char TaskPool_unk00_at_0x00[offsetof(TaskPool, unk00) == 0x00 ? 1 : -1];
-typedef char TaskPool_unk10_at_0x10[offsetof(TaskPool, unk10) == 0x10 ? 1 : -1];
-typedef char TaskPool_unk20_at_0x20[offsetof(TaskPool, unk20) == 0x20 ? 1 : -1];
+typedef char TaskPool_allocationBlocks_at_0x00[offsetof(TaskPool, allocationBlocks) == 0x00 ? 1 : -1];
+typedef char TaskPool_taskSlots_at_0x10[offsetof(TaskPool, taskSlots) == 0x10 ? 1 : -1];
+typedef char TaskPool_activeTaskCount_at_0x20[offsetof(TaskPool, activeTaskCount) == 0x20 ? 1 : -1];
 typedef char TaskPool_mutex24_at_0x24[offsetof(TaskPool, mutex24) == 0x24 ? 1 : -1];
 typedef char TaskPool_size_must_be_0x44[sizeof(TaskPool) == 0x44 ? 1 : -1];
 } // namespace ECResMan

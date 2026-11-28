@@ -5,12 +5,14 @@ namespace ECBase
 class ECString;
 }
 
+class CClientExoApp;
+
 class INetLayer
 {
   public:
     virtual ~INetLayer();
     virtual int Initialize(void *owner) = 0;
-    virtual void vf2() = 0;
+    virtual CClientExoApp *GetOwner() = 0;
     virtual int Shutdown() = 0;
     virtual int OpenUdpSockets(int kind, int arg2, int arg3, int port) = 0;
     virtual int CloseUdpSockets(int kind) = 0;
@@ -82,7 +84,7 @@ class INetLayer
     virtual void vfunction67(unsigned short value) = 0;
     virtual unsigned short vfunction68() = 0;
     virtual int GetPlayerEndpointId(int playerIndex, int *outEndpointId) = 0;
-    virtual unsigned int vfunction70() = 0;
+    virtual unsigned int HasQueuedOutgoing() = 0;
     virtual int ConnectTcpSocket(int socketIndex, void *host, int port) = 0;
     virtual int ReceiveTcpSocket(void *socketIndex, void *buffer, void *length) = 0;
     virtual int SendTcpSocket(int socketIndex, void *data, int length) = 0;

@@ -40,8 +40,8 @@ void GraphicsStructures::MeshBuilderXML2::CharacterData(const wchar_t *text, int
         if ((field1C.Back())->unk4 == 4)
         {
             StreamDataXMLBuilder *b = static_cast<StreamDataXMLBuilder *>(field1C.Back());
-            int need = b->unk44 + length;
-            if (b->unk48 <= (unsigned int)need + 1)
+            int need = b->textLength + length;
+            if (b->textCapacity <= (unsigned int)need + 1)
             {
                 unsigned int cap = (unsigned int)need * 2 + 2;
                 if (cap < 0x1000)
@@ -50,17 +50,17 @@ void GraphicsStructures::MeshBuilderXML2::CharacterData(const wchar_t *text, int
                 }
                 wchar_t *dst = new wchar_t[cap];
                 memset(dst, 0, cap * 2);
-                b->unk48 = cap;
-                if (b->unk40 != 0)
+                b->textCapacity = cap;
+                if (b->text != 0)
                 {
-                    memcpy(dst, b->unk40, b->unk44 * 2);
-                    delete[] b->unk40;
+                    memcpy(dst, b->text, b->textLength * 2);
+                    delete[] b->text;
                 }
-                b->unk40 = dst;
+                b->text = dst;
             }
-            memcpy(b->unk40 + b->unk44, text, length * 2);
-            b->unk44 = b->unk44 + length;
-            b->unk40[b->unk44] = 0;
+            memcpy(b->text + b->textLength, text, length * 2);
+            b->textLength = b->textLength + length;
+            b->text[b->textLength] = 0;
         }
     }
 }
@@ -102,7 +102,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         field34 = builder->s3.a;
         field38 = builder->s3.b;
         field3C = builder->s3.c;
-        if (!builder->unk74)
+        if (!builder->buildFailed)
             static_cast<MeshXMLBuilder *>(*static_cast<XMLBuilder **>(field1C.At(0)))->AddChunk(builder);
         else
             delete builder;
@@ -112,11 +112,11 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         StreamDataXMLBuilder *builder = static_cast<StreamDataXMLBuilder *>(field1C.Back());
         builder->unk4C = reinterpret_cast<int>(device);
         if (builder->HasSemantic() == true)
-            field40 = field40 > builder->vf30() ? field40 : builder->vf30();
+            field40 = field40 > builder->GetElementCount() ? field40 : builder->GetElementCount();
         if (builder->IsSignaled() == true)
             builder->SetDword_0x5C(field40);
         builder->Finish();
-        if (builder->unk59 == 0)
+        if (builder->isEmpty == 0)
         {
             XMLBuilder **parent = static_cast<XMLBuilder **>(field1C.At(field1C.size() - 2));
             static_cast<MeshChunkXMLBuilder *>(*parent)->AddStream(reinterpret_cast<ChunkElement *>(builder));

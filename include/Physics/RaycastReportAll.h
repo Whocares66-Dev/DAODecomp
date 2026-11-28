@@ -10,37 +10,45 @@
 #undef min
 #undef max
 #include <NxUserRaycastReport.h>
+#include <NxRay.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include <stddef.h>
-class NxRay;
+#include <vector>
+#include "Math/CollisionOutputParameter.h"
 
 namespace Physics
 {
+class PhysicsActor;
 class RaycastReportAll : public NxUserRaycastReport
 {
   public:
     virtual bool onHit(const NxRaycastHit &hits); // slot 0, 0x00828400
-    RaycastReportAll(void *a, float b, int c, int d, const NxRay *e,
-                     bool f); // 0x00822070
+    RaycastReportAll(void *hits, float distance, unsigned include, unsigned exclude, const NxRay *segmentRay,
+                     bool edgeAngle); // 0x00822070
 
-    void *unk4;  // +0x4
-    int unk8;    // +0x8
-    int unkC;    // +0xC
-    int unk10;   // +0x10
-    float unk14; // +0x14
-    float r[6];  // +0x18, NxRay (orig, dir)
-    bool unk30;  // +0x30
+    std::vector<Math::CollisionOutputParameter> *results; // +0x4
+    unsigned includeMask;                                 // +0x8
+    unsigned excludeMask;                                 // +0xC
+    PhysicsActor *hitOwner;                               // +0x10
+    float maxDistance;                                    // +0x14
+    NxRay ray;                                            // +0x18
+    bool computeEdgeAngle;                                // +0x30
     bool pad_0031, pad_0032,
         pad_0033; // +0x31 to the end, nothing proves a field (scalars, not
                   // char[], to avoid /GS cookie)
 };
 } // namespace Physics
-typedef char Physics__RaycastReportAll_off_unk4[offsetof(Physics::RaycastReportAll, unk4) == 0x4 ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_unk8[offsetof(Physics::RaycastReportAll, unk8) == 0x8 ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_unkC[offsetof(Physics::RaycastReportAll, unkC) == 0xC ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_unk10[offsetof(Physics::RaycastReportAll, unk10) == 0x10 ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_unk14[offsetof(Physics::RaycastReportAll, unk14) == 0x14 ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_r[offsetof(Physics::RaycastReportAll, r) == 0x18 ? 1 : -1];
-typedef char Physics__RaycastReportAll_off_unk30[offsetof(Physics::RaycastReportAll, unk30) == 0x30 ? 1 : -1];
+typedef char Physics__RaycastReportAll_off_results[offsetof(Physics::RaycastReportAll, results) == 0x4 ? 1 : -1];
+typedef char
+    Physics__RaycastReportAll_off_includeMask[offsetof(Physics::RaycastReportAll, includeMask) == 0x8 ? 1 : -1];
+typedef char
+    Physics__RaycastReportAll_off_excludeMask[offsetof(Physics::RaycastReportAll, excludeMask) == 0xC ? 1 : -1];
+typedef char Physics__RaycastReportAll_off_hitOwner[offsetof(Physics::RaycastReportAll, hitOwner) == 0x10 ? 1 : -1];
+typedef char
+    Physics__RaycastReportAll_off_maxDistance[offsetof(Physics::RaycastReportAll, maxDistance) == 0x14 ? 1 : -1];
+typedef char Physics__RaycastReportAll_off_ray[offsetof(Physics::RaycastReportAll, ray) == 0x18 ? 1 : -1];
+typedef char
+    Physics__RaycastReportAll_off_computeEdgeAngle[offsetof(Physics::RaycastReportAll, computeEdgeAngle) == 0x30 ? 1
+                                                                                                                 : -1];
 typedef char Physics__RaycastReportAll_size[sizeof(Physics::RaycastReportAll) == 0x34 ? 1 : -1];

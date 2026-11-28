@@ -1935,12 +1935,12 @@ int ScriptCommand::GETORIENTATION(int, int)
     CGameObject *o = g_clientExoApp->GetGameObjectById(id);
     if (o != 0)
     {
-        if (o->vf18() != 0)
+        if (o->AsObject() != 0)
         {
-            o = (CGameObject *)o->vf18();
+            o = (CGameObject *)o->AsObject();
             if (o != 0)
             {
-                if (o->vf18() != 0)
+                if (o->AsObject() != 0)
                 {
                     *(__m128 *)&v = *(__m128 *)((char *)o + 0x130);
                 }
@@ -1970,12 +1970,12 @@ int ScriptCommand::SETPOSITION(int, int)
     CCObject *obj = (CCObject *)g_clientExoApp->GetGameObjectById(*(int *)&objF);
     if (obj == 0)
         return 0;
-    if ((CCObject *)obj->vf18() == 0)
+    if ((CCObject *)obj->AsObject() == 0)
         return 0;
-    CCObject *o = (CCObject *)obj->vf18();
+    CCObject *o = (CCObject *)obj->AsObject();
     if (o == 0)
         return 0;
-    if ((CCObject *)o->vf18() == 0)
+    if ((CCObject *)o->AsObject() == 0)
         return 0;
     if (flag == 0 || o->objectType != 6)
     {
@@ -2040,9 +2040,9 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(this->selfId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            CCObject *o = (CCObject *)obj->vf18();
+            CCObject *o = (CCObject *)obj->AsObject();
             CCArea *area = o->Area();
             if (area != 0)
             {
@@ -2094,19 +2094,19 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
     {
         if (obj->typeId == 4)
         {
-            int base = obj->vf08();
+            int base = obj->AsArea();
             backend = (ScriptVariableTable *)(base + 0x260);
         }
         else if (obj->typeId == 3)
         {
-            int base = obj->vf1C();
+            int base = obj->AsModule();
             backend = (ScriptVariableTable *)(base + 0x394);
         }
         else
         {
-            if (obj->vf18() != 0)
+            if (obj->AsObject() != 0)
             {
-                int base = obj->vf18();
+                int base = obj->AsObject();
                 backend = (ScriptVariableTable *)(base + 0x2e0);
             }
         }
@@ -2145,19 +2145,19 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     {
         if (obj->typeId == 4)
         {
-            int base = obj->vf08();
+            int base = obj->AsArea();
             backend = (ScriptVariableTable *)(base + 0x260);
         }
         else if (obj->typeId == 3)
         {
-            int base = obj->vf1C();
+            int base = obj->AsModule();
             backend = (ScriptVariableTable *)(base + 0x394);
         }
         else
         {
-            if (obj->vf18() != 0)
+            if (obj->AsObject() != 0)
             {
-                int base = obj->vf18();
+                int base = obj->AsObject();
                 backend = (ScriptVariableTable *)(base + 0x2e0);
             }
         }
@@ -2198,19 +2198,19 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
     {
         if (go->typeId == 4)
         {
-            char *p = (char *)go->vf08();
+            char *p = (char *)go->AsArea();
             sb = (ScriptVariableTable *)(p + 0x260);
         }
         else if (go->typeId == 3)
         {
-            char *p = (char *)go->vf1C();
+            char *p = (char *)go->AsModule();
             sb = (ScriptVariableTable *)(p + 0x394);
         }
         else
         {
-            if (go->vf18() != 0)
+            if (go->AsObject() != 0)
             {
-                char *p = (char *)go->vf18();
+                char *p = (char *)go->AsObject();
                 sb = (ScriptVariableTable *)(p + 0x2e0);
             }
         }

@@ -241,11 +241,11 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     if (!_wcsicmp(field.c_str(), L"width"))
         ins = new FBIAssignFloat32(filter, lhs,
                                    static_cast<float>(static_cast<unsigned int>(
-                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->unk2C)));
+                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->width)));
     else if (!_wcsicmp(field.c_str(), L"height"))
         ins = new FBIAssignFloat32(filter, lhs,
                                    static_cast<float>(static_cast<unsigned int>(
-                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->unk30)));
+                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->height)));
     else
         return false;
     if (ins && ins->enabled)

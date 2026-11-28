@@ -273,9 +273,9 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
 {
     unsigned int id = effect->vfxHandle;
     CCObject *obj = g_clientExoApp->GetObjectById(id);
-    if (obj != 0 && obj->vf2C() != 0)
+    if (obj != 0 && obj->AsVisualEffect() != 0)
     {
-        CCVisualEffect *vis = reinterpret_cast<CCVisualEffect *>(obj->vf2C());
+        CCVisualEffect *vis = reinterpret_cast<CCVisualEffect *>(obj->AsVisualEffect());
         bool stop1 = vis->GetStopMode() == 1;
         int mode = effect->durationType;
         if (mode == 1)
@@ -434,7 +434,7 @@ int EffectsManager::RemoveAreaOfEffect(SEffectsHolder *holder, CGameEffect *effe
         CGameObject *target = g_clientExoApp->GetGameObjectById(effect->aoeObjectId);
         if (target != 0)
         {
-            CCAreaOfEffectObject *inner = (CCAreaOfEffectObject *)target->vf0C();
+            CCAreaOfEffectObject *inner = (CCAreaOfEffectObject *)target->AsAreaOfEffectObject();
             if (inner != 0)
             {
                 inner->effectId = -1;

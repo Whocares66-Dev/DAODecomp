@@ -36,8 +36,8 @@ class D3DRenderTarget
     virtual void MarkUnbound();
     virtual void SaveToFile();
     virtual void vf18();
-    virtual IDirect3DSurface9 *vf1C();
-    virtual IDirect3DSurface9 *vf20();
+    virtual IDirect3DSurface9 *GetColorSurface();
+    virtual IDirect3DSurface9 *GetDepthSurface();
     int pad0[4];
     unsigned int flags0 : 1;
     unsigned int depthBit : 1;  // bit 1
@@ -57,14 +57,14 @@ void D3DDriver::D3DRenderTarget::BindAsRenderTarget(int index, bool colour, bool
         IDirect3DDevice9 *dev = data->device;
         IDirect3DDevice9VTable *vt = dev->lpVtbl;
         long(__stdcall * *slot)(IDirect3DDevice9 *, unsigned int, IDirect3DSurface9 *) = &vt->SetRenderTarget;
-        (*slot)(dev, index, vf1C());
+        (*slot)(dev, index, GetColorSurface());
     }
     if (depth && (depthBit ? true : false))
     {
         IDirect3DDevice9 *dev = data->device;
         IDirect3DDevice9VTable *vt = dev->lpVtbl;
         long(__stdcall * *slot)(IDirect3DDevice9 *, IDirect3DSurface9 *) = &vt->SetDepthStencilSurface;
-        (*slot)(dev, vf20());
+        (*slot)(dev, GetDepthSurface());
     }
     if (!(depthBit ? true : false) && index == 0)
     {

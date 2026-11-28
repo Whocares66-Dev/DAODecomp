@@ -4,10 +4,10 @@
 // FUNCTION: 0x00652340
 EquipSlotKey::EquipSlotKey(int *pair)
 {
-    unk0 = 0;
-    unk4 = 0;
-    unk8 = pair[0];
-    unkC = pair[1];
+    index = 0;
+    group = 0;
+    slot = pair[0];
+    weaponSet = pair[1];
     unk10 = -1;
     unk14 = -1;
 }

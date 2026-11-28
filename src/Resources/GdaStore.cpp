@@ -177,7 +177,7 @@ void GdaStore::Load()
             return;
 
         table->AddMatchingParts(&names, false);
-        tableSlotCount = unk30->vf14();
+        tableSlotCount = unk30->GetRowCount();
         tableSlots = new C2DASource *[tableSlotCount];
         ECBase::ECString worksheet;
         ECResMan::NameList one((ECBase::ECString()));

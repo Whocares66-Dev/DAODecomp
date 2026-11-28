@@ -173,7 +173,8 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, String *type, unsigned
     {
         Resource *resource = map.GetValue(cursor);
         const ECBase::ECString *name = static_cast<const ECBase::ECString *>(map.GetKey(cursor));
-        if (resource && !resource->unk3A && (loaded == 0 || (loaded == 1 && resource->UpdateLoadState() == 2)))
+        if (resource && !resource->markedForRemoval &&
+            (loaded == 0 || (loaded == 1 && resource->UpdateLoadState() == 2)))
         {
             if (count == 0 || resource->name.EndsWith((void *)&suffix, count) == true)
             {

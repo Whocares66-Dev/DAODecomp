@@ -260,7 +260,7 @@ class CraftingMessageScope
     {
         int requestedMode = value;
         ShowCraftingGUIMessage *message = new (this) ShowCraftingGUIMessage;
-        message->unk4 = requestedMode;
+        message->craftingSkillId = requestedMode;
     }
 
     ~CraftingMessageScope()
@@ -698,12 +698,12 @@ int ScriptCommand::SETORIENTATION(int, int)
     CGameObject *o = g_clientExoApp->GetGameObjectById(obj);
     if (o != 0)
     {
-        if (o->vf18() != 0)
+        if (o->AsObject() != 0)
         {
-            CCObject *p = reinterpret_cast<CCObject *>(o->vf18());
+            CCObject *p = reinterpret_cast<CCObject *>(o->AsObject());
             if (p != 0)
             {
-                if (p->vf18() != 0)
+                if (p->AsObject() != 0)
                 {
                     Vector3 *normalized =
                         Vector3::Normalized(reinterpret_cast<Vector3 *>(&tmp), reinterpret_cast<const Vector3 *>(&v));
@@ -730,12 +730,12 @@ int ScriptCommand::GETPOSITION(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            CCObject *object = reinterpret_cast<CCObject *>(obj->vf18());
+            CCObject *object = reinterpret_cast<CCObject *>(obj->AsObject());
             if (object != 0)
             {
-                if (object->vf18() != 0)
+                if (object->AsObject() != 0)
                 {
                     v.v = object->position.v;
                 }
@@ -769,12 +769,12 @@ int ScriptCommand::SETFACINGPOSITION(int, int)
     obj = g_clientExoApp->GetGameObjectById(id);
     if (obj == 0)
         return 0;
-    if (obj->vf18() == 0)
+    if (obj->AsObject() == 0)
         return 0;
-    obj = reinterpret_cast<CGameObject *>(obj->vf18());
+    obj = reinterpret_cast<CGameObject *>(obj->AsObject());
     if (obj == 0)
         return 0;
-    if (obj->vf18() == 0)
+    if (obj->AsObject() == 0)
         return 0;
     *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, *(__m128 *)&reinterpret_cast<CCObject *>(obj)->position);
     n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&tmp), reinterpret_cast<const Vector3 *>(&diff));
@@ -806,11 +806,11 @@ int ScriptCommand::SETFACINGOBJECT(int, int argc)
     }
     CGameObject *a = g_clientExoApp->GetGameObjectById(id1);
     CGameObject *b = g_clientExoApp->GetGameObjectById(id2);
-    if (a != 0 && a->vf18() != 0 && b != 0 && b->vf18() != 0)
+    if (a != 0 && a->AsObject() != 0 && b != 0 && b->AsObject() != 0)
     {
-        CCObject *self = (CCObject *)a->vf18();
-        CCObject *other = (CCObject *)b->vf18();
-        if (self != 0 && self->vf18() != 0 && other != 0 && other->vf18() != 0)
+        CCObject *self = (CCObject *)a->AsObject();
+        CCObject *other = (CCObject *)b->AsObject();
+        if (self != 0 && self->AsObject() != 0 && other != 0 && other->AsObject() != 0)
         {
             __m128 d = _mm_sub_ps(_mm_load_ps(&other->position.x), _mm_load_ps(&self->position.x));
             _mm_store_ps(&v.x, d);
@@ -928,19 +928,19 @@ int ScriptCommand::GETLOCALINT(int, int)
     {
         if (obj->objectType == 4)
         {
-            int base = obj->vf08();
+            int base = obj->AsArea();
             backend = (ScriptVariableTable *)(base + 0x260);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->vf1C();
+            int base = obj->AsModule();
             backend = (ScriptVariableTable *)(base + 0x394);
         }
         else
         {
-            if (obj->vf18() != 0)
+            if (obj->AsObject() != 0)
             {
-                int base = obj->vf18();
+                int base = obj->AsObject();
                 backend = (ScriptVariableTable *)(base + 0x2e0);
             }
         }
@@ -983,17 +983,17 @@ int ScriptCommand::SETLOCALINT(int, int)
         ScriptVariableTable *b = 0;
         if (go->objectType == 4)
         {
-            char *p = (char *)go->vf08();
+            char *p = (char *)go->AsArea();
             b = (ScriptVariableTable *)(p + 0x260);
         }
         else if (go->objectType == 3)
         {
-            char *p = (char *)go->vf1C();
+            char *p = (char *)go->AsModule();
             b = (ScriptVariableTable *)(p + 0x394);
         }
-        else if (go->vf18() != 0)
+        else if (go->AsObject() != 0)
         {
-            char *p = (char *)go->vf18();
+            char *p = (char *)go->AsObject();
             b = (ScriptVariableTable *)(p + 0x2e0);
         }
         if (b != 0)
@@ -1031,17 +1031,17 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            backend = TableAt(obj->vf08(), 0x260);
+            backend = TableAt(obj->AsArea(), 0x260);
         }
         else if (obj->objectType == 3)
         {
-            backend = TableAt(obj->vf1C(), 0x394);
+            backend = TableAt(obj->AsModule(), 0x394);
         }
         else
         {
-            if (obj->vf18() == 0)
+            if (obj->AsObject() == 0)
                 return 0;
-            backend = TableAt(obj->vf18(), 0x2e0);
+            backend = TableAt(obj->AsObject(), 0x2e0);
         }
         if (backend != 0)
         {
@@ -1071,11 +1071,11 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
     if (obj)
     {
         if (obj->objectType == 4)
-            backend = TableAt(obj->vf08(), 0x260);
+            backend = TableAt(obj->AsArea(), 0x260);
         else if (obj->objectType == 3)
-            backend = TableAt(obj->vf1C(), 0x394);
-        else if (obj->vf18())
-            backend = TableAt(obj->vf18(), 0x2e0);
+            backend = TableAt(obj->AsModule(), 0x394);
+        else if (obj->AsObject())
+            backend = TableAt(obj->AsObject(), 0x2e0);
     }
     unsigned int result = 0xffffffff;
     if (backend != 0)
@@ -1107,19 +1107,19 @@ int ScriptCommand::GETLOCALEVENT(int, int)
         ScriptVariableTable *sb = 0;
         if (obj->objectType == 4)
         {
-            unsigned int p = (unsigned int)obj->vf08();
+            unsigned int p = (unsigned int)obj->AsArea();
             sb = (ScriptVariableTable *)(p + 0x260);
         }
         else if (obj->objectType == 3)
         {
-            unsigned int p = (unsigned int)obj->vf1C();
+            unsigned int p = (unsigned int)obj->AsModule();
             sb = (ScriptVariableTable *)(p + 0x394);
         }
         else
         {
-            if (obj->vf18() != 0)
+            if (obj->AsObject() != 0)
             {
-                unsigned int p = (unsigned int)obj->vf18();
+                unsigned int p = (unsigned int)obj->AsObject();
                 sb = (ScriptVariableTable *)(p + 0x2e0);
             }
         }
@@ -1155,23 +1155,23 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int base = obj->vf08();
+            int base = obj->AsArea();
             backend = (ScriptVariableTable *)(base + 0x260);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->vf1C();
+            int base = obj->AsModule();
             backend = (ScriptVariableTable *)(base + 0x394);
         }
         else
         {
-            if (obj->vf18() == 0)
+            if (obj->AsObject() == 0)
             {
                 backend = 0;
             }
             else
             {
-                int base = obj->vf18();
+                int base = obj->AsObject();
                 backend = (ScriptVariableTable *)(base + 0x2e0);
             }
         }
@@ -1209,19 +1209,19 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
         ScriptVariableTable *sb = 0;
         if (obj->objectType == 4)
         {
-            unsigned int p = (unsigned int)obj->vf08();
+            unsigned int p = (unsigned int)obj->AsArea();
             sb = (ScriptVariableTable *)(p + 0x260);
         }
         else if (obj->objectType == 3)
         {
-            unsigned int p = (unsigned int)obj->vf1C();
+            unsigned int p = (unsigned int)obj->AsModule();
             sb = (ScriptVariableTable *)(p + 0x394);
         }
         else
         {
-            if (obj->vf18() != 0)
+            if (obj->AsObject() != 0)
             {
-                unsigned int p = (unsigned int)obj->vf18();
+                unsigned int p = (unsigned int)obj->AsObject();
                 sb = (ScriptVariableTable *)(p + 0x2e0);
             }
         }
@@ -1257,23 +1257,23 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int base = obj->vf08();
+            int base = obj->AsArea();
             backend = (ScriptVariableTable *)(base + 0x260);
         }
         else if (obj->objectType == 3)
         {
-            int base = obj->vf1C();
+            int base = obj->AsModule();
             backend = (ScriptVariableTable *)(base + 0x394);
         }
         else
         {
-            if (obj->vf18() == 0)
+            if (obj->AsObject() == 0)
             {
                 backend = 0;
             }
             else
             {
-                int base = obj->vf18();
+                int base = obj->AsObject();
                 backend = (ScriptVariableTable *)(base + 0x2e0);
             }
         }
@@ -1313,21 +1313,21 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     else if (obj->typeId == 4)
     {
-        int base = obj->vf08();
+        int base = obj->AsArea();
         sb = (ScriptVariableTable *)(base + 0x260);
     }
     else if (obj->typeId == 3)
     {
-        int base = obj->vf1C();
+        int base = obj->AsModule();
         sb = (ScriptVariableTable *)(base + 0x394);
     }
-    else if (obj->vf18() == 0)
+    else if (obj->AsObject() == 0)
     {
         sb = 0;
     }
     else
     {
-        int base = obj->vf18();
+        int base = obj->AsObject();
         sb = (ScriptVariableTable *)(base + 0x2e0);
     }
     if (sb)
@@ -1361,20 +1361,20 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            int r = (int)obj->vf08();
+            int r = (int)obj->AsArea();
             backend = (ScriptVariableTable *)(r + 0x260);
         }
         else if (obj->objectType == 3)
         {
-            int r = (int)obj->vf1C();
+            int r = (int)obj->AsModule();
             backend = (ScriptVariableTable *)(r + 0x394);
         }
         else
         {
             backend = 0;
-            if (obj->vf18() != 0)
+            if (obj->AsObject() != 0)
             {
-                int r = (int)obj->vf18();
+                int r = (int)obj->AsObject();
                 backend = (ScriptVariableTable *)(r + 0x2e0);
             }
         }
@@ -1531,21 +1531,21 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(selfId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            CCObject *p = (CCObject *)obj->vf18();
+            CCObject *p = (CCObject *)obj->AsObject();
             if (p != 0)
                 target = (int)p->currentScriptEvent;
         }
         else if (obj->objectType == 4)
         {
-            CCArea *p = (CCArea *)obj->vf08();
+            CCArea *p = (CCArea *)obj->AsArea();
             if (p != 0)
                 target = (int)p->currentEvent;
         }
         else if (obj->objectType == 3)
         {
-            CCModule *p = (CCModule *)obj->vf1C();
+            CCModule *p = (CCModule *)obj->AsModule();
             if (p != 0)
                 target = (int)p->currentEvent;
         }
@@ -1674,9 +1674,9 @@ int ScriptCommand::HANDLEEVENT(int, int)
 
     if (obj != (CGameObject *)zero)
     {
-        if (obj->vf18() != zero)
+        if (obj->AsObject() != zero)
         {
-            CCObject *o = (CCObject *)obj->vf18();
+            CCObject *o = (CCObject *)obj->AsObject();
             if (script.size() == zero)
                 script = o->eventScriptName;
             o->DeliverEventScript(ev, &script);
@@ -1684,7 +1684,7 @@ int ScriptCommand::HANDLEEVENT(int, int)
         }
         else if (obj->typeId == 4)
         {
-            CCArea *a = (CCArea *)obj->vf08();
+            CCArea *a = (CCArea *)obj->AsArea();
             if (script.size() == zero)
                 script = a->eventScriptName;
             a->RunEventScript(ev, &script);
@@ -1692,7 +1692,7 @@ int ScriptCommand::HANDLEEVENT(int, int)
         }
         else if (obj->typeId == 3)
         {
-            CCModule *m = (CCModule *)obj->vf1C();
+            CCModule *m = (CCModule *)obj->AsModule();
             if (script.size() == zero)
                 script = m->eventScriptName;
             m->RunEventScript(ev, &script, true);
@@ -1721,9 +1721,9 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
     o = (CGameObject *)g_clientExoApp->GetGameObjectById(selfId);
     if (o != 0)
     {
-        if (o->vf18() != 0)
+        if (o->AsObject() != 0)
         {
-            CCObject *obj = (CCObject *)o->vf18();
+            CCObject *obj = (CCObject *)o->AsObject();
             if (s.size() == 0)
                 s = obj->eventScriptName;
             obj->DeliverEventScript(ev, &s);
@@ -1731,7 +1731,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
         }
         else if (o->objectType == 4)
         {
-            CCArea *area = (CCArea *)o->vf08();
+            CCArea *area = (CCArea *)o->AsArea();
             if (s.size() == 0)
                 s = area->eventScriptName;
             area->RunEventScript(ev, &s);
@@ -1739,7 +1739,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
         }
         else if (o->objectType == 3)
         {
-            CCModule *module = (CCModule *)o->vf1C();
+            CCModule *module = (CCModule *)o->AsModule();
             if (s.size() == 0)
                 s = module->eventScriptName;
             module->RunEventScript(ev, &s, true);
@@ -1787,9 +1787,9 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id.value);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            CCObject *p = (CCObject *)obj->vf18();
+            CCObject *p = (CCObject *)obj->AsObject();
             p->eventScriptName = script;
             p->eventScriptSet = 1;
         }
@@ -1797,12 +1797,12 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
         {
             if (obj->objectType == 4)
             {
-                CCArea *p = (CCArea *)obj->vf08();
+                CCArea *p = (CCArea *)obj->AsArea();
                 p->eventScriptName = script;
             }
             else if (obj->objectType == 3)
             {
-                CCModule *p = (CCModule *)obj->vf1C();
+                CCModule *p = (CCModule *)obj->AsModule();
                 p->eventScriptName = script;
             }
         }
@@ -1826,21 +1826,21 @@ int ScriptCommand::ENABLEEVENT(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            CCObject *r = (CCObject *)obj->vf18();
+            CCObject *r = (CCObject *)obj->AsObject();
             r->SetEventEnabled(event, enable);
             return 0;
         }
         if (obj->objectType == 4)
         {
-            CCArea *area = (CCArea *)obj->vf08();
+            CCArea *area = (CCArea *)obj->AsArea();
             area->SetEventEnabled(event, enable);
             return 0;
         }
         if (obj->objectType == 3)
         {
-            CCModule *m = (CCModule *)obj->vf1C();
+            CCModule *m = (CCModule *)obj->AsModule();
             m->SetEventEnabled(event, enable);
         }
     }
@@ -1867,21 +1867,21 @@ int ScriptCommand::REGISTEREVENTLISTENER(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj == 0)
         return 0;
-    if (obj->vf18() != 0)
+    if (obj->AsObject() != 0)
     {
-        CCObject *o = reinterpret_cast<CCObject *>(obj->vf18());
+        CCObject *o = reinterpret_cast<CCObject *>(obj->AsObject());
         o->RegisterEventListener(listener, eventType);
         return 0;
     }
     if (obj->objectType == 4)
     {
-        CCArea *a = reinterpret_cast<CCArea *>(obj->vf08());
+        CCArea *a = reinterpret_cast<CCArea *>(obj->AsArea());
         a->RegisterEventListener(listener, eventType);
         return 0;
     }
     if (obj->objectType == 3)
     {
-        CCModule *m = reinterpret_cast<CCModule *>(obj->vf1C());
+        CCModule *m = reinterpret_cast<CCModule *>(obj->AsModule());
         m->RegisterEventListener(listener, eventType);
     }
     return 0;
@@ -1903,21 +1903,21 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(a);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            CCObject *o = (CCObject *)obj->vf18();
+            CCObject *o = (CCObject *)obj->AsObject();
             o->UnregisterEventListener(b, c);
             return 0;
         }
         if (obj->objectType == 4)
         {
-            CCArea *ar = (CCArea *)obj->vf08();
+            CCArea *ar = (CCArea *)obj->AsArea();
             ar->UnregisterEventListener(b, c);
             return 0;
         }
         if (obj->objectType == 3)
         {
-            CCModule *m = (CCModule *)obj->vf1C();
+            CCModule *m = (CCModule *)obj->AsModule();
             m->UnregisterEventListener((void *)b, c);
         }
     }
@@ -2024,12 +2024,12 @@ int ScriptCommand::ISOBJECTVALID(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
-            value = obj->vf18() != 0;
+        if (obj->AsObject() != 0)
+            value = obj->AsObject() != 0;
         else if (obj->objectType == 4)
-            value = obj->vf08() != 0;
+            value = obj->AsArea() != 0;
         else if (obj->objectType == 3)
-            value = obj->vf1C() != 0;
+            value = obj->AsModule() != 0;
         else if (obj->objectType == 0x13)
             value = ((void *(__thiscall *)(CGameObject *))(*(void ***)obj)[18])(obj) != 0;
         else if (obj->objectType == 0x11)
@@ -2067,20 +2067,20 @@ int ScriptCommand::GETRESREF(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            result = *reinterpret_cast<ECBase::ECString *>(obj->vf18() + 0x1cc);
+            result = *reinterpret_cast<ECBase::ECString *>(obj->AsObject() + 0x1cc);
         }
         else
         {
             if (obj->objectType == 4)
             {
-                char *p = reinterpret_cast<char *>(obj->vf08()) + 0x18;
+                char *p = reinterpret_cast<char *>(obj->AsArea()) + 0x18;
                 result = CopyResRef(p + 0x68).GetBuffer();
             }
             else if (obj->objectType == 3)
             {
-                char *p = reinterpret_cast<char *>(obj->vf1C()) + 0x18;
+                char *p = reinterpret_cast<char *>(obj->AsModule()) + 0x18;
                 result = CopyResRef(p + 0x68).GetBuffer();
             }
         }
@@ -2102,17 +2102,17 @@ int ScriptCommand::GETTAG(int, int)
     if (obj != 0)
     {
         const ECBase::ECString *p;
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            p = &((CCObject *)obj->vf18())->tagText;
+            p = &((CCObject *)obj->AsObject())->tagText;
         }
         else if (obj->objectType == 4)
         {
-            p = &((CCArea *)obj->vf08())->tag;
+            p = &((CCArea *)obj->AsArea())->tag;
         }
         else if (obj->objectType == 3)
         {
-            p = &((CCModule *)obj->vf1C())->unk24C;
+            p = &((CCModule *)obj->AsModule())->tag;
         }
         else if (obj->objectType == 0x11)
         {
@@ -2760,7 +2760,7 @@ int ScriptCommand::OPENSTORE(int, int)
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        char *store = (char *)obj->vf50();
+        char *store = (char *)obj->AsStore();
         if (store != 0)
         {
             OpenStoreMessage msg;
@@ -2781,7 +2781,7 @@ int ScriptCommand::STOREGETMONEY_STORESETMONEY(int, int)
     CGameObject *o = (CGameObject *)g_clientExoApp->GetObjectById(obj);
     if (o != 0)
     {
-        Store *s = o->vf50();
+        Store *s = o->AsStore();
         if (s != 0)
             money = s->money;
     }
@@ -2799,7 +2799,7 @@ int ScriptCommand::STOREGETMAXBUYPRICE(int, int)
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        Store *info = obj->vf50();
+        Store *info = obj->AsStore();
         if (info != 0)
             value = info->maxBuyPrice;
     }
@@ -2820,7 +2820,7 @@ int ScriptCommand::STORESETMAXBUYPRICE(int, int)
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetObjectById(objId);
     if (obj != 0)
     {
-        Store *p = obj->vf50();
+        Store *p = obj->AsStore();
         if (p != 0)
         {
             p->maxBuyPrice = value;
@@ -2843,7 +2843,7 @@ int ScriptCommand::STORESETMARKUP(int, int)
     CGameObject *o = (CGameObject *)g_clientExoApp->GetObjectById(obj);
     if (o != 0)
     {
-        Store *h = o->vf50();
+        Store *h = o->AsStore();
         if (h != 0)
             h->markUp.Set(val);
     }
@@ -2862,7 +2862,7 @@ int ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN(int, int)
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        Store *s = obj->vf50();
+        Store *s = obj->AsStore();
         if (s != 0)
             value = s->maxBuyPrice;
     }
@@ -2895,7 +2895,7 @@ int ScriptCommand::STORESETMARKDOWN(int, int)
     CCObject *obj = g_clientExoApp->GetObjectById(objId);
     if (obj == 0)
         return 0;
-    Store *o = obj->vf50();
+    Store *o = obj->AsStore();
     if (o == 0)
         return 0;
     o->markDown.Set(value);
@@ -5288,9 +5288,9 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
     CGameObject *o = g_clientExoApp->GetGameObjectById(selfId);
     if (o == 0)
         goto done;
-    if (o->vf18() != 0)
+    if (o->AsObject() != 0)
     {
-        CCObject *p = (CCObject *)o->vf18();
+        CCObject *p = (CCObject *)o->AsObject();
         if (p == 0)
             goto done;
         ev = p->currentScriptEvent;
@@ -5299,7 +5299,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
     {
         if (o->objectType == 4)
         {
-            CCArea *p = (CCArea *)o->vf08();
+            CCArea *p = (CCArea *)o->AsArea();
             if (p == 0)
                 goto done;
             ev = p->currentEvent;
@@ -5308,7 +5308,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
         {
             if (o->objectType != 3)
                 goto done;
-            CCModule *p = (CCModule *)o->vf1C();
+            CCModule *p = (CCModule *)o->AsModule();
             if (p == 0)
                 goto done;
             ev = p->currentEvent;
@@ -5336,9 +5336,9 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     if (obj == 0)
         return 0;
     CScriptEvent *ev;
-    if (obj->vf18() != 0)
+    if (obj->AsObject() != 0)
     {
-        CCObject *r = (CCObject *)obj->vf18();
+        CCObject *r = (CCObject *)obj->AsObject();
         if (r == 0)
             return 0;
         ev = r->currentScriptEvent;
@@ -5347,7 +5347,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     {
         if (obj->objectType == 4)
         {
-            CCArea *r = (CCArea *)obj->vf08();
+            CCArea *r = (CCArea *)obj->AsArea();
             if (r == 0)
                 return 0;
             ev = r->currentEvent;
@@ -5356,7 +5356,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
         {
             if (obj->objectType != 3)
                 return 0;
-            CCModule *r = (CCModule *)obj->vf1C();
+            CCModule *r = (CCModule *)obj->AsModule();
             if (r == 0)
                 return 0;
             ev = r->currentEvent;
@@ -6215,7 +6215,7 @@ int ScriptCommand::PLAYSOUNDSET(int, int argc)
             if (in != 0)
             {
                 CCCreature *p = in->paperCreature.Get();
-                if (p != 0 && creature == in->unk58)
+                if (p != 0 && creature == in->sourceCreature)
                     creature = p;
             }
         }
@@ -6934,7 +6934,7 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
             CGameObject *o = g_clientExoApp->GetGameObjectById(id);
             if (o == 0)
                 goto push;
-            CCObject *d = (CCObject *)o->vf18();
+            CCObject *d = (CCObject *)o->AsObject();
             if (d == 0)
                 goto push;
             pos = *(__m128 *)&d->position;
@@ -8062,7 +8062,7 @@ int ScriptCommand::LOGTRACE(int, int)
     ECBase::ECString b;
     CGameObject *go = g_clientExoApp->GetGameObjectById(args[0]);
     if (go)
-        go->vf18();
+        go->AsObject();
     if (!Stub::ReturnFalse())
     {
         if (EngineServices::Get())
@@ -8099,7 +8099,7 @@ int ScriptCommand::GetObjectProperty(int propertyId, int argc)
         goto push;
 
 slot14:
-    p = (CCItem *)obj->vf14();
+    p = (CCItem *)obj->AsItem();
     if (p != 0)
     {
         switch (propertyId)
@@ -8135,7 +8135,7 @@ slot14:
             goto push;
         }
     }
-    p = (void *)obj->vf0C();
+    p = (void *)obj->AsAreaOfEffectObject();
     if (p != 0 && propertyId == 0x14e)
         result = *(int *)((char *)p + 0x4dc);
 push:
@@ -8165,14 +8165,14 @@ int ScriptCommand::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount)
     CGameObject *a, *b;
     a = g_clientExoApp->GetGameObjectById(idA);
     b = g_clientExoApp->GetGameObjectById(idB);
-    if (a != 0 && ((CCObject *)a->vf18()) != 0 && b != 0 && ((CCObject *)b->vf18()) != 0)
+    if (a != 0 && ((CCObject *)a->AsObject()) != 0 && b != 0 && ((CCObject *)b->AsObject()) != 0)
     {
-        CCArea *area = ((CCObject *)a->vf18())->Area();
-        *(__m128 *)&vA = *(__m128 *)&((CCObject *)a->vf18())->position;
-        if (area != 0 && area->CGameObject_data.Get() != ((CCObject *)b->vf18())->areaId)
+        CCArea *area = ((CCObject *)a->AsObject())->Area();
+        *(__m128 *)&vA = *(__m128 *)&((CCObject *)a->AsObject())->position;
+        if (area != 0 && area->CGameObject_data.Get() != ((CCObject *)b->AsObject())->areaId)
             return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : -0x27e;
         {
-            *(__m128 *)&vB = *(__m128 *)&((CCObject *)b->vf18())->position;
+            *(__m128 *)&vB = *(__m128 *)&((CCObject *)b->AsObject())->position;
             if (area != 0)
             {
                 vA.z = vA.z + g_lineOfSightEyeHeight;
@@ -8203,9 +8203,9 @@ int ScriptCommand::TOSTRING(int, int)
         if (o)
         {
             const wchar_t *p;
-            if (o->vf18())
+            if (o->AsObject())
             {
-                CCObject *info = (CCObject *)o->vf18();
+                CCObject *info = (CCObject *)o->AsObject();
                 p = info->tagText.c_str();
             }
             else
@@ -8312,14 +8312,14 @@ int ScriptCommand::SETTAG(int, int)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (tag.size() > 0 && obj != 0 && module != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
             int attr = obj->CGameObject_data.Get();
-            CCObject *slot = (CCObject *)obj->vf18();
+            CCObject *slot = (CCObject *)obj->AsObject();
             module->RemoveNamedSlot(&slot->tagText, attr);
-            ((CCObject *)obj->vf18())->SetTag(&tag);
+            ((CCObject *)obj->AsObject())->SetTag(&tag);
             attr = obj->CGameObject_data.Get();
-            slot = (CCObject *)obj->vf18();
+            slot = (CCObject *)obj->AsObject();
             module->SetNamedSlot(&slot->tagText, attr);
         }
     }
@@ -9397,7 +9397,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
                 return 0;
             }
         }
-        CCItem *item = (CCItem *)obj->vf14();
+        CCItem *item = (CCItem *)obj->AsItem();
         if (item != 0)
         {
             switch (param_1)
@@ -9410,7 +9410,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
                 return 0;
             }
         }
-        void *p = (void *)obj->vf0C();
+        void *p = (void *)obj->AsAreaOfEffectObject();
         if (p != 0 && param_1 == 0x14f)
         {
             *(int *)((char *)p + 0x4dc) = local_10;
@@ -10074,20 +10074,20 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         ScriptVariableTable *table;
         if (obj->objectType == 4)
         {
-            int sub = obj->vf08();
+            int sub = obj->AsArea();
             table = (ScriptVariableTable *)(sub + 0x260);
         }
         else if (obj->objectType == 3)
         {
-            int sub = obj->vf1C();
+            int sub = obj->AsModule();
             table = (ScriptVariableTable *)(sub + 0x394);
         }
         else
         {
             table = 0;
-            if (obj->vf18() != 0)
+            if (obj->AsObject() != 0)
             {
-                int sub = obj->vf18();
+                int sub = obj->AsObject();
                 table = (ScriptVariableTable *)(sub + 0x2e0);
             }
         }
@@ -11277,7 +11277,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
             {
                 if (mode > 0)
                 {
-                    ItemIteratorHandle it((ItemContainer *)creature->equipment.Get());
+                    ItemIteratorHandle it((ItemLocation *)creature->equipment.Get());
                     for (;;)
                     {
                         if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
@@ -11300,12 +11300,12 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 }
                 if (mode != 2)
                 {
-                    ItemContainer *equipment = (ItemContainer *)creature->inventory.Get();
+                    ItemLocation *equipment = (ItemLocation *)creature->inventory.Get();
                     if (extra)
                     {
-                        equipment = (ItemContainer *)((char *)equipment + 8);
+                        equipment = (ItemLocation *)((char *)equipment + 8);
                         ItemIteratorHandle it(
-                            ((SmartData::Attribute<ItemContainer *, SmartData::NoMemberLookup,
+                            ((SmartData::Attribute<ItemLocation *, SmartData::NoMemberLookup,
                                                    SmartData::InternalStorage, SmartData::ObserverNotification> *)
                                  equipment)
                                 ->Get());
@@ -11360,7 +11360,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
             CCPlaceable *placeable = obj->AsPlaceable();
             if (placeable && placeable->inventory.Get())
             {
-                ItemIteratorHandle it((ItemContainer *)placeable->inventory.Get());
+                ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
                     if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
@@ -11379,10 +11379,10 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
         }
         else if (obj->objectType == DAT_00B59403)
         {
-            Store *placeable = obj->vf50();
+            Store *placeable = obj->AsStore();
             if (placeable && placeable->inventory.Get())
             {
-                ItemIteratorHandle it((ItemContainer *)placeable->inventory.Get());
+                ItemIteratorHandle it((ItemLocation *)placeable->inventory.Get());
                 for (;;)
                 {
                     if (!(it.handle ? ((ItemIteratorImpl *)it.handle)->IsValidBool() : false))
@@ -11861,13 +11861,13 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
 
     CGameObject *object = g_clientExoApp->GetGameObjectById(creatorId);
     CCArea *area = 0;
-    if (object->vf08())
+    if (object->AsArea())
     {
-        area = reinterpret_cast<CCArea *>(object->vf08());
+        area = reinterpret_cast<CCArea *>(object->AsArea());
     }
     else
     {
-        CCObject *owner = reinterpret_cast<CCObject *>(object->vf18());
+        CCObject *owner = reinterpret_cast<CCObject *>(object->AsObject());
         if (owner)
         {
             unsigned areaId = owner->areaId;

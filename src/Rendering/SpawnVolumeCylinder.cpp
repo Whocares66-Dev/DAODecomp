@@ -23,9 +23,9 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
                                                      bool invertNormals, bool normalsAsDirection)
 {
     unsigned state = g_randomState * 0x343fd + 0x269ec3;
-    float radialDistance = this->unk04;
+    float radialDistance = this->radius;
     float signedFraction = (float)((double)(float)(int)(state >> 16 & 0x7fff) * 6.103701889514923e-05 - 1.0);
-    float axialDistance = signedFraction * this->unk08 * 0.5;
+    float axialDistance = signedFraction * this->height * 0.5;
     if (within)
     {
         state = state * 0x343fd + 0x269ec3;
@@ -36,7 +36,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     float angleFraction = (float)(int)(g_randomState >> 16 & 0x7fff) * 3.0518509447574615e-05;
     float angle = (float)((angleFraction + angleFraction) * 3.1415927410125732);
     const Vector3 &unitZ = *Vector3::UnitZ();
-    const Vector3 &cylinderAxis = *reinterpret_cast<const Vector3 *>(&this->unk10);
+    const Vector3 &cylinderAxis = *reinterpret_cast<const Vector3 *>(&this->axisX);
     VectorStorage cross;
     Cross(cross, unitZ.z, unitZ.y, unitZ.x, cylinderAxis);
     VectorStorage tangent;
@@ -58,7 +58,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     radial.y = normalY * scale;
     radial.z = scale * normal->z;
 
-    const float *axisData = &this->unk10;
+    const float *axisData = &this->axisX;
     axial.x = axialDistance * axisData[0];
     axial.y = axialDistance * axisData[1];
     axial.z = axialDistance * axisData[2];

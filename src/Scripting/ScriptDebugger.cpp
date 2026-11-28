@@ -247,10 +247,10 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
     int bestVal = 0x7fffffff;
     int i = 0;
     int result = -1;
-    if (unk50 > 0)
+    if (localVariableCount > 0)
     {
-        int *p = unk54;
-        int diff = (int)unk58 - (int)unk54;
+        int *p = localScopeStarts;
+        int diff = (int)localScopeEnds - (int)localScopeStarts;
         do
         {
             result = *(int *)((char *)p + diff);
@@ -268,7 +268,7 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
             }
             if (inScope)
             {
-                int v = unk5C[i];
+                int v = localStackOffsets[i];
                 if (v > minStackOffset && bestVal > v)
                 {
                     bestVal = v;
@@ -278,7 +278,7 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
             ++i;
             ++p;
             result = bestIdx;
-        } while (i < unk50);
+        } while (i < localVariableCount);
     }
     return result;
 }
@@ -286,17 +286,17 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
 // FUNCTION: 0x00A3D620
 int ScriptDebugger::FindFunctionVariable(int file, int n)
 {
-    int result = unk44[file] - n;
-    if (unk48[file] != (const wchar_t *)&DAT_00B58D3C)
+    int result = functionParameterCounts[file] - n;
+    if (functionReturnTypes[file] != (const wchar_t *)&DAT_00B58D3C)
     {
         result = result + 1;
     }
     int target = starts[file];
-    int count = unk50;
+    int count = localVariableCount;
     int i = 0;
     if (count > 0)
     {
-        int *p = unk54;
+        int *p = localScopeStarts;
         do
         {
             if (*p == target)
@@ -336,13 +336,13 @@ int ScriptDebugger::AllocVariableSlot()
     for (i = 0; i < count_7C; i++)
     {
         a[i] = flagsA[i];
-        b[i] = unk84[i];
+        b[i] = seenInFrame[i];
         c[i] = flagsB[i];
         d[i] = slots[i];
         w1[i] = names90[i];
         w2[i] = types[i];
         w3[i] = names[i];
-        w4[i] = unk9C[i];
+        w4[i] = lastVariableValues[i];
     }
     for (i = count_7C; i < n; i++)
     {
@@ -357,8 +357,8 @@ int ScriptDebugger::AllocVariableSlot()
     }
     if (flagsA)
         ECMemory::Free(flagsA);
-    if (unk84)
-        ECMemory::Free(unk84);
+    if (seenInFrame)
+        ECMemory::Free(seenInFrame);
     if (flagsB)
         ECMemory::Free(flagsB);
     if (slots)
@@ -369,17 +369,17 @@ int ScriptDebugger::AllocVariableSlot()
         delete[] types;
     if (names)
         delete[] names;
-    if (unk9C)
-        delete[] unk9C;
+    if (lastVariableValues)
+        delete[] lastVariableValues;
     count_7C = n;
     flagsA = a;
-    unk84 = b;
+    seenInFrame = b;
     flagsB = c;
     slots = d;
     names90 = w1;
     types = w2;
     names = w3;
-    unk9C = w4;
+    lastVariableValues = w4;
     return oldCount;
 }
 
@@ -415,29 +415,29 @@ int ScriptDebugger::FindVariable(void *name, void *type, int stackSlot)
 ScriptDebugger::ScriptDebugger()
 {
     buf08 = 0;
-    unk0C = 0;
+    receiveLength = 0;
     buf10 = 0;
-    unk14 = 0;
-    unk18 = 0;
-    unk1C = 0;
-    unk20 = 0;
-    unk24 = 0;
-    unk28 = 0;
-    unk2C = 0;
-    unk30 = 0;
+    sendLength = 0;
+    sourceFileCount = 0;
+    sourceFileNames = 0;
+    structCount = 0;
+    structNames = 0;
+    structMemberCounts = 0;
+    structMemberNames = 0;
+    structMemberTypes = 0;
     funcCount = 0;
-    unk38 = 0;
+    functionNames = 0;
     starts = 0;
     ends = 0;
-    unk48 = 0;
-    unk44 = 0;
-    unk4C = 0;
-    unk50 = 0;
-    unk54 = 0;
-    unk58 = 0;
-    unk5C = 0;
-    unk60 = 0;
-    unk64 = 0;
+    functionReturnTypes = 0;
+    functionParameterCounts = 0;
+    functionParameterTypes = 0;
+    localVariableCount = 0;
+    localScopeStarts = 0;
+    localScopeEnds = 0;
+    localStackOffsets = 0;
+    localTypes = 0;
+    localNames = 0;
     lineCount = 0;
     lines = 0;
     lineFiles = 0;
@@ -446,76 +446,76 @@ ScriptDebugger::ScriptDebugger()
     text.Assign(L"");
     count_7C = 0;
     flagsA = 0;
-    unk84 = 0;
+    seenInFrame = 0;
     flagsB = 0;
     slots = 0;
     names90 = 0;
     types = 0;
     names = 0;
-    unk9C = 0;
+    lastVariableValues = 0;
 }
 
 // FUNCTION: 0x00A3DDA0
 ScriptDebugger::~ScriptDebugger()
 {
-    if (unk1C != 0)
+    if (sourceFileNames != 0)
     {
-        delete[] unk1C;
+        delete[] sourceFileNames;
     }
-    if (unk20 > 0)
+    if (structCount > 0)
     {
-        if (unk24 != 0)
+        if (structNames != 0)
         {
-            delete[] unk24;
+            delete[] structNames;
         }
-        if (unk28 != 0)
+        if (structMemberCounts != 0)
         {
-            delete[] unk28;
+            delete[] structMemberCounts;
         }
-        if (unk2C != 0)
+        if (structMemberNames != 0)
         {
-            for (int i = 0; i < unk20; i++)
+            for (int i = 0; i < structCount; i++)
             {
-                if (unk2C[i] != 0)
+                if (structMemberNames[i] != 0)
                 {
-                    ECBase::ECString *p = unk2C[i];
+                    ECBase::ECString *p = structMemberNames[i];
                     if (p != 0)
                     {
                         delete[] p;
                     }
-                    unk2C[i] = 0;
+                    structMemberNames[i] = 0;
                 }
             }
-            delete[] unk2C;
+            delete[] structMemberNames;
         }
-        if (unk30 != 0)
+        if (structMemberTypes != 0)
         {
             int i = 0;
-            if (0 < unk20)
+            if (0 < structCount)
             {
                 do
                 {
-                    if (unk30[i] != 0)
+                    if (structMemberTypes[i] != 0)
                     {
-                        ECBase::ECString *p = unk30[i];
+                        ECBase::ECString *p = structMemberTypes[i];
                         if (p != 0)
                         {
                             delete[] p;
                         }
-                        unk30[i] = 0;
+                        structMemberTypes[i] = 0;
                     }
                     i++;
-                } while (i < unk20);
+                } while (i < structCount);
             }
-            delete[] unk30;
+            delete[] structMemberTypes;
         }
-        unk20 = 0;
+        structCount = 0;
     }
     if (funcCount > 0)
     {
-        if (unk38 != 0)
+        if (functionNames != 0)
         {
-            delete[] unk38;
+            delete[] functionNames;
         }
         if (starts != 0)
         {
@@ -525,51 +525,51 @@ ScriptDebugger::~ScriptDebugger()
         {
             delete[] ends;
         }
-        if (unk48 != 0)
+        if (functionReturnTypes != 0)
         {
-            delete[] unk48;
+            delete[] functionReturnTypes;
         }
-        if (unk44 != 0)
+        if (functionParameterCounts != 0)
         {
-            delete[] unk44;
+            delete[] functionParameterCounts;
         }
-        if (unk4C != 0)
+        if (functionParameterTypes != 0)
         {
             for (int i = 0; i < funcCount; i++)
             {
-                if (unk4C[i] != 0)
+                if (functionParameterTypes[i] != 0)
                 {
-                    ECBase::ECString *p = unk4C[i];
+                    ECBase::ECString *p = functionParameterTypes[i];
                     if (p != 0)
                     {
                         delete[] p;
                     }
-                    unk4C[i] = 0;
+                    functionParameterTypes[i] = 0;
                 }
             }
-            delete[] unk4C;
+            delete[] functionParameterTypes;
         }
         funcCount = 0;
     }
-    if (unk54 != 0)
+    if (localScopeStarts != 0)
     {
-        delete[] unk54;
+        delete[] localScopeStarts;
     }
-    if (unk58 != 0)
+    if (localScopeEnds != 0)
     {
-        delete[] unk58;
+        delete[] localScopeEnds;
     }
-    if (unk5C != 0)
+    if (localStackOffsets != 0)
     {
-        delete[] unk5C;
+        delete[] localStackOffsets;
     }
-    if (unk60 != 0)
+    if (localTypes != 0)
     {
-        delete[] unk60;
+        delete[] localTypes;
     }
-    if (unk64 != 0)
+    if (localNames != 0)
     {
-        delete[] unk64;
+        delete[] localNames;
     }
     if (lines != 0)
     {
@@ -591,9 +591,9 @@ ScriptDebugger::~ScriptDebugger()
     {
         delete[] flagsA;
     }
-    if (unk84 != 0)
+    if (seenInFrame != 0)
     {
-        delete[] unk84;
+        delete[] seenInFrame;
     }
     if (flagsB != 0)
     {
@@ -615,9 +615,9 @@ ScriptDebugger::~ScriptDebugger()
     {
         delete[] names;
     }
-    if (unk9C != 0)
+    if (lastVariableValues != 0)
     {
-        delete[] unk9C;
+        delete[] lastVariableValues;
     }
 }
 
@@ -672,10 +672,10 @@ unsigned int ScriptDebugger::GetTypeSize(const ECBase::ECString &type)
             const wchar_t *p = t->c_str();
             int idx = _wtoi(p + 1);
             unsigned int total = 0;
-            int n = self->unk28[idx];
+            int n = self->structMemberCounts[idx];
             for (int i = 0; i < n; ++i)
             {
-                total += self->GetTypeSize(self->unk30[idx][i]);
+                total += self->GetTypeSize(self->structMemberTypes[idx][i]);
             }
             return total;
         }
@@ -706,7 +706,7 @@ ECBase::ECString ScriptDebugger::GetTypeName(const ECBase::ECString &type)
         if (buf[0] == 't')
         {
             int idx = _wtoi(type.c_str() + 1);
-            return ECBase::ECString(L"struct ") + unk24[idx];
+            return ECBase::ECString(L"struct ") + structNames[idx];
         }
     }
     return ECBase::ECString(L"");
@@ -753,26 +753,26 @@ int ScriptDebugger::GetFrameLocalsSize(int file, int offset)
     int iVar4;
     int local_4 = 0;
     int iVar5;
-    for (iVar5 = 0; iVar5 < unk50; iVar5 = iVar5 + 1)
+    for (iVar5 = 0; iVar5 < localVariableCount; iVar5 = iVar5 + 1)
     {
-        int iVar1 = unk58[iVar5];
+        int iVar1 = localScopeEnds[iVar5];
         if (iVar1 != -1)
         {
-            if (offset >= unk54[iVar5] && offset <= iVar1)
+            if (offset >= localScopeStarts[iVar5] && offset <= iVar1)
             {
-                local_4 = local_4 + GetTypeSize(unk60[iVar5]);
+                local_4 = local_4 + GetTypeSize(localTypes[iVar5]);
             }
         }
         else
         {
-            iVar1 = unk54[iVar5];
+            iVar1 = localScopeStarts[iVar5];
             if (iVar1 >= starts[file] && iVar1 < ends[file])
             {
-                local_4 = local_4 + GetTypeSize(unk60[iVar5]);
+                local_4 = local_4 + GetTypeSize(localTypes[iVar5]);
             }
         }
     }
-    char cVar2 = unk38[file].EqualsNoCase(L"#globals");
+    char cVar2 = functionNames[file].EqualsNoCase(L"#globals");
     if (cVar2 == 1)
     {
         iVar4 = 0;
@@ -780,10 +780,10 @@ int ScriptDebugger::GetFrameLocalsSize(int file, int offset)
         {
             do
             {
-                cVar2 = unk38[iVar4].EqualsNoCase(L"main");
+                cVar2 = functionNames[iVar4].EqualsNoCase(L"main");
                 if (cVar2 == 1)
                 {
-                    cVar2 = unk48[iVar4].EqualsNoCase((const wchar_t *)&DAT_00B58D3C);
+                    cVar2 = functionReturnTypes[iVar4].EqualsNoCase((const wchar_t *)&DAT_00B58D3C);
                     if (cVar2 == 1)
                         break;
                 }
@@ -811,25 +811,25 @@ ECBase::ECString ScriptDebugger::FormatFrame(int file, int offset, int slot)
     int localsSize = GetFrameLocalsSize(file, offset);
     ECBase::ECString result;
     ECBase::ECString params;
-    int paramCount = unk44[file];
+    int paramCount = functionParameterCounts[file];
     for (int i = 0; i < paramCount; i++)
     {
         int fv = FindFunctionVariable(file, i);
-        int varSlot = (unk5C[fv] >> 2) - (localsSize >> 2) + slot;
-        params = params + FormatVariable(varSlot, unk64[fv], unk4C[file][i]);
+        int varSlot = (localStackOffsets[fv] >> 2) - (localsSize >> 2) + slot;
+        params = params + FormatVariable(varSlot, localNames[fv], functionParameterTypes[file][i]);
         if (i < paramCount - 1)
         {
             params = params + L", ";
         }
     }
-    if (unk38[file].EqualsNoCase(L"#", 1) == true)
+    if (functionNames[file].EqualsNoCase(L"#", 1) == true)
     {
-        ECBase::ECString::Format(&result, L"%s", unk38[file].c_str());
+        ECBase::ECString::Format(&result, L"%s", functionNames[file].c_str());
     }
     else
     {
-        ECBase::ECString::Format(&result, L"%s %s(%s) at line %d", GetTypeName(unk48[file]).c_str(),
-                                 unk38[file].c_str(), params.c_str(), lineFiles[line]);
+        ECBase::ECString::Format(&result, L"%s %s(%s) at line %d", GetTypeName(functionReturnTypes[file]).c_str(),
+                                 functionNames[file].c_str(), params.c_str(), lineFiles[line]);
     }
     return result;
 }
@@ -855,7 +855,7 @@ void ScriptDebugger::SendCallStack()
     buf10[1] = '2';
     buf10[2] = 'C';
     buf10[3] = 'e';
-    unk14 = 4;
+    sendLength = 4;
     if (index >= 1)
     {
         do
@@ -878,7 +878,7 @@ void ScriptDebugger::SendCallStack()
             memcpy(buf10 + 13, frame.ToNarrow().c_str(), count);
             buf10[count + 13] = 'e';
             CVirtualMachine *sendOwner = owner;
-            unk14 = count + 14;
+            sendLength = count + 14;
             CVirtualMachineCmdImplementer *transport = sendOwner->implementer;
             transport->SendToDebugger(buf10, count + 14);
             CVirtualMachine *nextOwner = owner;
@@ -915,8 +915,8 @@ void ScriptDebugger::SendStringLists()
             memcpy((unsigned char *)buf10 + 8, list.ToNarrow().c_str(), count);
             PutByte(buf10, 'e', count + 8);
             CVirtualMachine *vm = owner;
-            unk14 = count + 9;
-            vm->implementer->SendToDebugger(buf10, unk14);
+            sendLength = count + 9;
+            vm->implementer->SendToDebugger(buf10, sendLength);
         }
     }
     ECBase::ECString name;
@@ -976,7 +976,7 @@ void ScriptDebugger::SendStringLists()
         ((unsigned char *)buf10)[7] = (unsigned char)count;
         memcpy((unsigned char *)buf10 + 8, name.ToNarrow().c_str(), count);
         PutByte(buf10, 'e', count + 8);
-        unk14 = count + 9;
+        sendLength = count + 9;
         owner->implementer->SendToDebugger(buf10, count + 9);
     }
 }
@@ -1003,15 +1003,15 @@ int ScriptDebugger::SelectFrame(int frame, int mode)
         id = machine->returnAddresses[returnDepth - frame];
     }
     if (mode != 1 || ((pc = *programCounter) != -1 && id != -1 && (fn = FindFunction(pc)) != -1 &&
-                      unk38[fn].EqualsNoCase(L"#", mode) != 1))
+                      functionNames[fn].EqualsNoCase(L"#", mode) != 1))
     {
         int line = FindLine(id, 0);
         int idx = lines[line];
-        if (idx < 0 || idx >= unk18)
+        if (idx < 0 || idx >= sourceFileCount)
         {
             idx = 0;
         }
-        ECBase::ECString name(unk1C[idx]);
+        ECBase::ECString name(sourceFileNames[idx]);
         int file = lineFiles[line];
         SendSource(name, file);
         SendCallStack();
@@ -1095,8 +1095,8 @@ int ScriptDebugger::ProcessCommand(int *pos)
                     buf10[7] = (char)size;
                     memcpy(buf10 + 8, s.ToNarrow().c_str(), size);
                     buf10[size + 8] = 'e';
-                    this->unk14 = size + 9;
-                    owner->implementer->SendToDebugger(buf10, unk14);
+                    this->sendLength = size + 9;
+                    owner->implementer->SendToDebugger(buf10, sendLength);
                 }
                 goto done;
             }
@@ -1139,8 +1139,8 @@ success:
 // FUNCTION: 0x00A406D0
 int ScriptDebugger::Poll()
 {
-    unk0C = 0x1000;
-    if (owner->implementer->ReceiveFromDebugger(&buf08, &unk0C) == 1)
+    receiveLength = 0x1000;
+    if (owner->implementer->ReceiveFromDebugger(&buf08, &receiveLength) == 1)
     {
         int local = 0;
         do
@@ -1149,8 +1149,8 @@ int ScriptDebugger::Poll()
             {
                 return 0;
             }
-        } while (local < unk0C);
-        unk0C = 0x1000;
+        } while (local < receiveLength);
+        receiveLength = 0x1000;
     }
     owner->implementer->vf64();
     return 1;

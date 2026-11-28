@@ -40,10 +40,10 @@ class CNetLayerWindow
     ~CNetLayerWindow();                                 // 0x00A428F0
     int unk0;                                           // +0x0
     CNetLayer *layer;                                   // +0x4
-    int unk8;                                           // +0x8
-    int unkC;                                           // +0xC
-    int unk10;                                          // +0x10
-    int unk14;                                          // +0x14
+    int inUse;                                          // +0x8
+    int connectionId;                                   // +0xC
+    int endpointId;                                     // +0x10
+    int endpointAddress;                                // +0x14
     int unk18;                                          // +0x18
     unsigned int unk1C;                                 // +0x1C
     unsigned int unk20;                                 // +0x20
@@ -51,21 +51,21 @@ class CNetLayerWindow
     int unk28;                                          // +0x28
     unsigned int unk2C;                                 // +0x2C
     int unk30;                                          // +0x30
-    int unk34;                                          // +0x34
-    unsigned int unk38;                                 // +0x38
-    int unk3C;                                          // +0x3C
-    unsigned int unk40;                                 // +0x40
-    unsigned int unk44;                                 // +0x44
-    int unk48;                                          // +0x48
-    unsigned int unk4C;                                 // +0x4C
-    unsigned int unk50;                                 // +0x50
-    int unk54;                                          // +0x54
-    unsigned int unk58;                                 // +0x58
-    unsigned int unk5C;                                 // +0x5C
-    int unk60;                                          // +0x60
-    unsigned short a64[16];                             // +0x64
-    unsigned int b84[16];                               // +0x84
-    unsigned int bc4[16];                               // +0xC4
+    int resendTimeout;                                  // +0x34
+    unsigned int ackInterval;                           // +0x38
+    int idleTimeout;                                    // +0x3C
+    unsigned int sendInterval;                          // +0x40
+    unsigned int ackDeadline;                           // +0x44
+    int ackTimerActive;                                 // +0x48
+    unsigned int flushCount;                            // +0x4C
+    unsigned int sendDeadline;                          // +0x50
+    int sendTimerActive;                                // +0x54
+    unsigned int idleTimerStart;                        // +0x58
+    unsigned int idleDeadline;                          // +0x5C
+    int idleTimerActive;                                // +0x60
+    unsigned short slotFrameIds[16];                    // +0x64
+    unsigned int slotTimerActive[16];                   // +0x84
+    unsigned int slotDeadlines[16];                     // +0xC4
     unsigned short d104[16];                            // +0x104
     unsigned int e124[16];                              // +0x124
     CNetLayerIdQueue primaryQueue;                      // +0x164
@@ -74,13 +74,13 @@ class CNetLayerWindow
     CNetLayerIdQueue unk194;                            // +0x194
     unsigned char frame0[960];                          // +0x1A4
     unsigned char frame1[960];                          // +0x564
-    unsigned int unk924;                                // +0x924
-    unsigned int unk928;                                // +0x928
-    unsigned int unk92C;                                // +0x92C
+    unsigned int frame0Length;                          // +0x924
+    unsigned int frame1Length;                          // +0x928
+    unsigned int windowSize;                            // +0x92C
     unsigned int unk930;                                // +0x930
     unsigned int unk934;                                // +0x934
-    unsigned int unk938;                                // +0x938
-    unsigned int unk93C;                                // +0x93C
+    unsigned int resendCount;                           // +0x938
+    unsigned int shrinkPending;                         // +0x93C
     unsigned int unk940;                                // +0x940
     unsigned int unk944;                                // +0x944
     ZStream *deflStream;                                // +0x948

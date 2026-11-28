@@ -86,7 +86,7 @@ class ModelAnimationTree
     };
     int vptr;
     int unk4;
-    Multithreading::SynchSafePointer<AnimationTree> unk8;
+    Multithreading::SynchSafePointer<AnimationTree> treeDefinition;
     ECBase::ECDynArray<Entry> entries;
     int pad20[16];
 };
@@ -240,7 +240,7 @@ void Animation::AnimationTree::Load(void *gff)
 
         scratch = 0;
         void *f = ((Gff4::TemplateView *)reader->GetTemplateView(&tv))->FindFieldById(0xfb6);
-        unk14 = (int)reader->ReadStringPtr(f, &scratch);
+        treeName = static_cast<const wchar_t *>(reader->ReadStringPtr(f, &scratch));
         _ReadWriteBarrier();
 
         void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&tv))->FindFieldById(0xfb5);
@@ -304,6 +304,6 @@ void *Animation::AnimationTree::CreateInstance()
             e.tween.SetImmediate(1.0f);
         }
     }
-    tree->unk8 = this;
+    tree->treeDefinition = this;
     return tree;
 }

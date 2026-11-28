@@ -1,42 +1,7 @@
 #include "VC8StringOperations.h"
 #include "Renderer/IFBGenericSurfaceResource.h"
 
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager;
-}
-
-namespace Renderer
-{
-class TripleSource
-{
-  public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual Triple *GetTriple(Triple *out);
-};
-} // namespace Renderer
-
-namespace D3DDriver
-{
-class D3DGraphicsDriverManager
-{
-  public:
-    static D3DGraphicsDriverManager *Get();
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual Renderer::TripleSource *GetCurrent();
-};
-} // namespace D3DDriver
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 wchar_t *__cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
 
@@ -64,12 +29,12 @@ int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 namespace
 {
 typedef Renderer::IFBGenericSurfaceResource StdLayoutClass0;
-typedef char StdOffset0_unk2C[offsetof(StdLayoutClass0, unk2C) == 0x2C ? 1 : -1];
-typedef char StdOffset0_unk30[offsetof(StdLayoutClass0, unk30) == 0x30 ? 1 : -1];
-typedef char StdOffset0_unk34[offsetof(StdLayoutClass0, unk34) == 0x34 ? 1 : -1];
-typedef char StdOffset0_unk38[offsetof(StdLayoutClass0, unk38) == 0x38 ? 1 : -1];
-typedef char StdOffset0_unk3C[offsetof(StdLayoutClass0, unk3C) == 0x3C ? 1 : -1];
-typedef char StdOffset0_cur[offsetof(StdLayoutClass0, cur) == 0x40 ? 1 : -1];
+typedef char StdOffset0_width[offsetof(StdLayoutClass0, width) == 0x2C ? 1 : -1];
+typedef char StdOffset0_height[offsetof(StdLayoutClass0, height) == 0x30 ? 1 : -1];
+typedef char StdOffset0_widthScale[offsetof(StdLayoutClass0, widthScale) == 0x34 ? 1 : -1];
+typedef char StdOffset0_heightScale[offsetof(StdLayoutClass0, heightScale) == 0x38 ? 1 : -1];
+typedef char StdOffset0_surfaceFormat[offsetof(StdLayoutClass0, surfaceFormat) == 0x3C ? 1 : -1];
+typedef char StdOffset0_backBufferSettings[offsetof(StdLayoutClass0, backBufferSettings) == 0x40 ? 1 : -1];
 } // namespace
 
 // From
@@ -78,8 +43,8 @@ typedef char StdOffset0_cur[offsetof(StdLayoutClass0, cur) == 0x40 ? 1 : -1];
 Renderer::IFBGenericSurfaceResource::IFBGenericSurfaceResource(const ECBase::ECString &name, int kind)
     : FrameBufferResource(name, kind)
 {
-    unk34 = -1.0f;
-    unk38 = -1.0f;
+    widthScale = -1.0f;
+    heightScale = -1.0f;
     ReadBackBufferSize();
 }
 
@@ -88,7 +53,7 @@ Renderer::IFBGenericSurfaceResource::IFBGenericSurfaceResource(const ECBase::ECS
 // FUNCTION: 0x004558E0
 void Renderer::IFBGenericSurfaceResource::SetFormat(int format)
 {
-    unk3C = format;
+    surfaceFormat = format;
 }
 
 // From
@@ -96,14 +61,12 @@ void Renderer::IFBGenericSurfaceResource::SetFormat(int format)
 // FUNCTION: 0x0045D9D0
 void Renderer::IFBGenericSurfaceResource::ReadBackBufferSize()
 {
-    Triple buf;
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
-    Renderer::TripleSource *s = m->GetCurrent();
-    Triple *t = s->GetTriple(&buf);
-    cur = *t;
-    unk2C = cur.a;
-    unk30 = cur.b;
-    unk3C = 3;
+    Graphics::GraphicsDriver *s = m->GetCurrentDriver();
+    backBufferSettings = s->GetDisplaySettings();
+    width = backBufferSettings.width;
+    height = backBufferSettings.height;
+    surfaceFormat = 3;
 }
 
 // From
@@ -131,12 +94,12 @@ int Renderer::IFBGenericSurfaceResource::ParseSize(const wchar_t *text, float *s
     wchar_t *tok = wcstok(s_buffer, delimiters);
     if (_wcsicmp(tok, L"backbuffer_width") == 0)
     {
-        result = unk40;
+        result = backBufferSettings.width;
         *scale = 1.0f;
     }
     else if (_wcsicmp(tok, L"backbuffer_height") == 0)
     {
-        result = unk44;
+        result = backBufferSettings.height;
         *scale = 1.0f;
     }
     if (len > wcslen(tok))
@@ -175,11 +138,11 @@ void Renderer::IFBGenericSurfaceResource::SetAttribute(const wchar_t *name, cons
 {
     if (_wcsicmp(name, L"width") == 0)
     {
-        unk2C = ParseSize(value, &unk34);
+        width = ParseSize(value, &widthScale);
     }
     else if (_wcsicmp(name, L"height") == 0)
     {
-        unk30 = ParseSize(value, &unk38);
+        height = ParseSize(value, &heightScale);
     }
     else if (_wcsicmp(name, L"format") == 0)
     {
@@ -202,6 +165,6 @@ void Renderer::IFBGenericSurfaceResource::SetAttribute(const wchar_t *name, cons
             fmt = 2;
         else if (_wcsicmp(value, L"l8") == 0)
             fmt = 0xc;
-        unk3C = fmt;
+        surfaceFormat = fmt;
     }
 }

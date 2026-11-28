@@ -31,12 +31,12 @@ void D3DDriver::D3DVertexShader::SetFloatConstant(ShaderParameter *param, unsign
     {
         unsigned int n = 0;
         void *data = param->PackData(a, b, &n);
-        unsigned int count = param->count;
+        unsigned int count = param->registerCount;
         if (n < count)
         {
             count = n;
         }
-        stateCache->SetVertexShaderConstantF(param->startRegister, data, count, 0);
+        stateCache->SetVertexShaderConstantF(param->registerIndex, data, count, 0);
     }
 }
 
@@ -48,12 +48,12 @@ void D3DDriver::D3DVertexShader::SetIntConstant(ShaderParameter *param, unsigned
     {
         unsigned int count = 0;
         void *data = param->PackData(a, b, &count);
-        unsigned int n = param->unk24;
+        unsigned int n = param->registerCount;
         if (count < n)
         {
             n = count;
         }
-        unk24->SetVertexShaderConstantI(param->unk20, data, n, 0);
+        stateCache->SetVertexShaderConstantI(param->registerIndex, data, n, 0);
     }
 }
 
@@ -65,12 +65,12 @@ void D3DDriver::D3DVertexShader::SetBoolConstant(ShaderParameter *param, int a, 
     {
         unsigned int n = 0;
         void *data = param->PackData(a, b, &n);
-        unsigned int count = param->count;
+        unsigned int count = param->registerCount;
         if (n < count)
         {
             count = n;
         }
-        stateCache->SetVertexShaderConstantB(param->startRegister, data, count, 0);
+        stateCache->SetVertexShaderConstantB(param->registerIndex, data, count, 0);
     }
 }
 
@@ -130,9 +130,9 @@ void D3DDriver::D3DVertexShader::SetParameterMatrix(int a, int b)
 // FUNCTION: 0x008742D0
 D3DDriver::D3DVertexShader::~D3DVertexShader()
 {
-    if (unk14 != 0)
+    if (compiledBytecode != 0)
     {
-        while (unk14->Release() > 0)
+        while (compiledBytecode->Release() > 0)
         {
         }
     }
@@ -154,25 +154,27 @@ D3DDriver::D3DVertexShader::~D3DVertexShader()
 D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const ECBase::ECString &entry,
                                             const ECBase::ECString &profile, IDirect3DDevice9 *dev,
                                             D3DGraphicsDriver *drv)
-    : D3DResetable(drv), unk24((D3DStateCache *)((char *)drv + 0x1ac)), params(0), unk70(true), constants(0)
+    : D3DResetable(drv), stateCache((D3DStateCache *)((char *)drv + 0x1ac)), params(0), usesShaderSource(true),
+      constants(0)
 {
     bytecodeCopy = 0;
     shader = 0;
-    unk14 = 0;
+    compiledBytecode = 0;
     unk1C = false;
     device = dev;
     ECBase::PoolString e(entry.c_str());
     ECBase::PoolString p(profile.c_str());
-    unk38 = ECBase::PoolCharString(e.begin(), e.end());
-    unk54 = ECBase::PoolCharString(p.begin(), p.end());
+    entryPoint = ECBase::PoolCharString(e.begin(), e.end());
+    shaderProfile = ECBase::PoolCharString(p.begin(), p.end());
     ID3DXConstantTable *table;
     ID3DXBuffer *errors;
-    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, unk38.c_str(), unk54.c_str(), 1, &unk14, &errors, &table);
+    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, entryPoint.c_str(), shaderProfile.c_str(), 1, &compiledBytecode,
+                               &errors, &table);
     if (errors)
         errors->Release();
     ((ShaderConstantTable *)&params)->ReadParameters((D3DGraphicsDriver *)table);
     table->Release();
-    dev->CreateVertexShader((const unsigned long *)unk14->GetBufferPointer(), &shader);
+    dev->CreateVertexShader((const unsigned long *)compiledBytecode->GetBufferPointer(), &shader);
     bytecodeCopy = 0;
 }
 
@@ -180,11 +182,12 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
 // FUNCTION: 0x00874870
 D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long *bytecode, IDirect3DDevice9 *dev,
                                             D3DGraphicsDriver *drv)
-    : D3DResetable(drv), unk24((D3DStateCache *)((char *)drv + 0x1ac)), params(0), unk70(false), constants(0)
+    : D3DResetable(drv), stateCache((D3DStateCache *)((char *)drv + 0x1ac)), params(0), usesShaderSource(false),
+      constants(0)
 {
     device = dev;
     shader = 0;
-    unk14 = 0;
+    compiledBytecode = 0;
     unk1C = false;
     dev->CreateVertexShader(bytecode, &shader);
     ID3DXConstantTable *table;

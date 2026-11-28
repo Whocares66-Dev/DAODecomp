@@ -15,7 +15,11 @@ class M2DA : public C2DASource
     virtual bool Load();     /* override slot 2, not yet matched, named after G2DA::Load */
     virtual bool Reset();    // override slot 3, matched, 0x004EC900
     virtual unsigned int GetColumnCount();
-    virtual int vf14();
+    virtual int vf14(); // C2DASource row-count slot, reads rowCount at 0x00424040
+    __forceinline int GetRowCount()
+    {
+        return vf14();
+    }
     virtual int FindColumn(unsigned int columnHash); // override slot 6, matched, 0x004EC0E0
     virtual int FindRow(int rowId);                  // override slot 7, matched, 0x004EC130
     virtual bool GetStringByRowId(int rowId, unsigned int columnHash,
@@ -61,7 +65,7 @@ class M2DA : public C2DASource
         {
             if (AddPart(owned, reserveRows))
             {
-                unk30.push_back(part);
+                ownedParts.push_back(part);
                 return true;
             }
             delete owned;
@@ -70,16 +74,10 @@ class M2DA : public C2DASource
     }
     bool AddPartFromResource(ECBase::ECString *resource, bool reserveRows);
     int AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool reserveRows);
-    ECBase::ECString unk4;                        // +0x4 own, 6 files; also: ECBase::ECString unk4 (own,
-                                                  // 2 files), ? unk4 (own, 1 files)
-    ECBase::ECDynArray<Gff4::StructReader> unk20; // +0x20 own, 8 files; also: std::vector<void*> unk20 (own, 1
-                                                  // files), ? unk20 (own, 2 files); overlapped by weaker: int unk40
-                                                  // +0x2C
-    ECBase::ECDynArray<G2DA *> unk30;             // +0x30 own, 7 files; also: std::vector<C2DASource*> unk30 (own, 2
-                                                  // files), ECBase::ECDynArray<ECBase::unk_ptr> unk30 (own, 1
-                                                  // files), std::vector<G2DA*> unk30 (own, 1 files); overlapped by
-                                                  // weaker: unsigned char unk48 +0x34
-    int unk40;                                    // +0x40 own, 10 files
-    int unk44;                                    // +0x44 own, 10 files; also: int unk40 (own, 1 files)
-    unsigned char unk48;                          // +0x48 own, 10 files; also: int unk44 (own, 1 files)
+    ECBase::ECString resourcePrefix;
+    ECBase::ECDynArray<Gff4::StructReader> rowReaders;
+    ECBase::ECDynArray<G2DA *> ownedParts;
+    int columnCount;
+    int rowCount;
+    unsigned char isLoaded;
 };

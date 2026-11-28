@@ -61,8 +61,8 @@ void CharGenAssignAbilityMessage::InitType()
 // FUNCTION: 0x007FC380
 void CharGenAssignAbilityMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot8(&this->unk4);
-    ((Archive *)stream)->Slot9(&this->unk8);
+    ((Archive *)stream)->Slot8(&this->creatureId);
+    ((Archive *)stream)->Slot9(&this->abilityId);
     ((Archive *)stream)->Slot9(&this->unkC);
 }
 

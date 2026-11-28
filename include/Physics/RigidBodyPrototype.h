@@ -44,11 +44,11 @@ class RigidBodyPrototype : public Graphics::IMemoryFootprint
     ECBase::ECDynArray<LinkedObjectPrototype *> linked; // +0x24
     int unk34[3];                                       // +0x34
     Vector3f position;                                  // +0x40, 16 bytes, 16-aligned
-    int unk50;                                          // +0x50, -1 at construction (PhysicsObject reads it)
-    bool unk54;                                         // +0x54, true at construction
-    float unk58;                                        // +0x58, 10.0 at construction
-    float unk5C;                                        // +0x5C
-    int unk60;                                          // +0x60
+    int bodyType;                                       // +0x50, -1 at construction (PhysicsObject reads it)
+    bool collisionResponseEnabled;                      // +0x54, true at construction
+    float density;                                      // +0x58, 10.0 at construction
+    float volume;                                       // +0x5C
+    int collisionGroup;                                 // +0x60
     ECBase::ECString name;                              // +0x64
 
     RigidBodyPrototype();

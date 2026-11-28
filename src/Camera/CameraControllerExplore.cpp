@@ -293,7 +293,7 @@ bool CameraControllerExplore::IsTacticalViewClear(bool wide)
     CameraRig *r = rig;
     if (r->IsSphereClear(&pos, wide))
     {
-        World *w = g_clientExoApp->field10C;
+        World *w = g_clientExoApp->world;
         if (!wide)
             return true;
         Math::Vector4f tmp;

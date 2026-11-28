@@ -593,22 +593,22 @@ void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int param_1, ECBase
 
 // FUNCTION: 0x0087F890
 ECInput::RawInputWin32::RawInputWin32()
-    : cursorX(0), cursorY(0), unkC(0), unk10(0), mouseX(0), mouseY(0), skipKeyboardRead(false), pendingEvent(),
-      keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(), unk174(0), cursorInside(true),
-      mouseOk(false)
+    : cursorX(0), cursorY(0), previousCursorX(0), previousCursorY(0), mouseX(0), mouseY(0), skipKeyboardRead(false),
+      pendingEvent(), keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(),
+      previousMouseModifiers(0), cursorInside(true), mouseOk(false)
 {
     typedCharacters.reserve(0x14);
     windowKeyEvents.ReserveIfAboveSize(0x14);
     pendingEventSet = false;
-    unk28 = true;
+    directInputInitialized = true;
     keyboard = 0;
     mouse = 0;
-    unk1C = 0;
+    directInput = 0;
 
     void *hInst = EclipseGame::Get()->unkC8->hInstance;
-    if (DirectInput8Create(hInst, 0x800, &DAT_00b47ea4, (void **)&unk1C, 0) < 0)
+    if (DirectInput8Create(hInst, 0x800, &DAT_00b47ea4, (void **)&directInput, 0) < 0)
     {
-        unk28 = false;
+        directInputInitialized = false;
     }
 
     struct
@@ -625,48 +625,48 @@ ECInput::RawInputWin32::RawInputWin32()
     dipdw.dwHow = 0;
     dipdw.dwData = 0x400;
 
-    if (unk28 && unk1C->CreateDevice(&DAT_00b47e44, &keyboard, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(&DAT_00b47e44, &keyboard, 0) < 0)
     {
-        unk28 = false;
+        directInputInitialized = false;
     }
-    if (unk28 && keyboard->SetDataFormat(&DAT_00b47e2c) < 0)
+    if (directInputInitialized && keyboard->SetDataFormat(&DAT_00b47e2c) < 0)
     {
-        unk28 = false;
+        directInputInitialized = false;
     }
-    if (unk28)
+    if (directInputInitialized)
     {
         void *hwnd = EclipseGame::Get()->GetWindow()->GetHWND();
         if (keyboard->SetCooperativeLevel(hwnd, 6) < 0)
         {
-            unk28 = false;
+            directInputInitialized = false;
         }
     }
-    if (unk28 && keyboard->SetProperty((void *)1, &dipdw) < 0)
+    if (directInputInitialized && keyboard->SetProperty((void *)1, &dipdw) < 0)
     {
-        unk28 = false;
+        directInputInitialized = false;
     }
-    if (unk28 && unk1C->CreateDevice(&DAT_00b47e54, &mouse, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(&DAT_00b47e54, &mouse, 0) < 0)
     {
-        unk28 = false;
+        directInputInitialized = false;
     }
-    if (unk28 && mouse->SetDataFormat(&DAT_00b47c24) < 0)
+    if (directInputInitialized && mouse->SetDataFormat(&DAT_00b47c24) < 0)
     {
-        unk28 = false;
+        directInputInitialized = false;
     }
-    if (unk28)
+    if (directInputInitialized)
     {
         void *hwnd = EclipseGame::Get()->GetWindow()->GetHWND();
         if (mouse->SetCooperativeLevel(hwnd, 6) < 0)
         {
-            unk28 = false;
+            directInputInitialized = false;
         }
     }
-    if (unk28)
+    if (directInputInitialized)
     {
         dipdw.dwData = 0x400;
         if (mouse->SetProperty((void *)1, &dipdw) < 0)
         {
-            unk28 = false;
+            directInputInitialized = false;
         }
     }
 
@@ -698,9 +698,9 @@ ECInput::RawInputWin32::~RawInputWin32()
         mouse->Unacquire();
         mouse->Release();
     }
-    if (unk1C)
+    if (directInput)
     {
-        unk1C->Release();
+        directInput->Release();
     }
 }
 
@@ -714,7 +714,7 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *param_1)
         param_1->push_back(pendingEvent);
         pendingEventSet = false;
     }
-    if (keyboard != 0 && unk28)
+    if (keyboard != 0 && directInputInitialized)
     {
         int hr = keyboard->GetDeviceData(0x14, 0, &count, 1);
         if (hr >= 0)
@@ -808,16 +808,16 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
     unsigned count = -1;
     unsigned modifiers = GetModifierMask();
 
-    if (const_cast<int &>(cursorX) != const_cast<int &>(unkC))
+    if (const_cast<int &>(cursorX) != const_cast<int &>(previousCursorX))
     {
         AppendEvent(events, Event(InputWord().MakeAxis(0u), InputWord().MakeAxis(0x10000), 0, 0));
     }
-    if (const_cast<int &>(cursorY) != const_cast<int &>(unk10))
+    if (const_cast<int &>(cursorY) != const_cast<int &>(previousCursorY))
     {
         AppendEvent(events, Event(InputWord().MakeAxis(1), InputWord().MakeAxis(0x10000), 0, 0));
     }
-    const_cast<int &>(unkC) = const_cast<int &>(cursorX);
-    const_cast<int &>(unk10) = const_cast<int &>(cursorY);
+    const_cast<int &>(previousCursorX) = const_cast<int &>(cursorX);
+    const_cast<int &>(previousCursorY) = const_cast<int &>(cursorY);
 
     if (!cursorInside)
     {
@@ -825,14 +825,14 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
         mouse->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), 0, &count, 0);
         return;
     }
-    if (mouse && unk28)
+    if (mouse && directInputInitialized)
     {
-        if (modifiers != unk174)
+        if (modifiers != previousMouseModifiers)
         {
-            EmitMouseButtonReleases(unk174, events);
+            EmitMouseButtonReleases(previousMouseModifiers, events);
             EmitMouseButtonPresses(modifiers, events);
         }
-        unk174 = modifiers;
+        previousMouseModifiers = modifiers;
         count = -1;
         HRESULT hr = mouse->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), 0, &count, 1);
         if (hr >= 0)

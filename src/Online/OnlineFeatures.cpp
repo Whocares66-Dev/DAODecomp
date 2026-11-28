@@ -361,14 +361,14 @@ DAO_IMPLEMENT_CLASS_INFO(OnlineFeatures, SmartData::SmartObject::StaticClassInfo
 // FUNCTION: 0x004746C0
 void OnlineFeatures::BeginConnect()
 {
-    if (unkDC == 0 && unkE4 == 1)
+    if (isConnected == 0 && connectPending == 1)
     {
         FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
         if (target != 0)
         {
             void *arg = p6EE8;
-            unkE8 = unkE8 + 1;
-            unkE4 = 0;
+            connectAttempts = connectAttempts + 1;
+            connectPending = 0;
             target->vf18(arg);
         }
     }
@@ -388,7 +388,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(void *data, int count)
     {
         if (FUN_0041E250() != 0)
         {
-            if (unkDE == 0)
+            if (storeAvailable == 0)
             {
                 Fesl::FeslUnknown_0042F830 *t = FUN_0041E250();
                 FeslRecordTarget *r = static_cast<FeslRecordTarget *>(t->GetManager0());
@@ -436,19 +436,19 @@ void OnlineFeatures::SetPrcRebootFlag(unsigned char connecting)
             gui->CloseScene(0x31);
         }
     }
-    unkED = connecting;
+    prcRebootFlag = connecting;
 }
 
 // FUNCTION: 0x004748B0
 void OnlineFeatures::OnAuthNotReady()
 {
-    unkDC = 0;
-    unkE6 = 0;
-    attr94.Set(false);
-    unkE8 = 0;
-    attr64.Set(false);
-    attr74.Set(false);
-    attr84.Set(false);
+    isConnected = 0;
+    accountCreationAvailable = 0;
+    canCreateAccount.Set(false);
+    connectAttempts = 0;
+    loggedIn.Set(false);
+    loggingIn.Set(false);
+    connected.Set(false);
     if (!Stub::ReturnFalse())
     {
         if (EngineServices::Get() != 0)
@@ -462,7 +462,7 @@ void OnlineFeatures::OnAuthNotReady()
 // FUNCTION: 0x00474940
 void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
 {
-    if (unkDC == 0)
+    if (isConnected == 0)
     {
         if (g_clientExoApp != 0)
         {
@@ -491,7 +491,7 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
 // FUNCTION: 0x004749A0
 void OnlineFeatures::OnStoreAvailable()
 {
-    unkDE = 1;
+    storeAvailable = 1;
 }
 
 // FUNCTION: 0x004749B0
@@ -590,7 +590,7 @@ bool OnlineFeatures::CanShowOnlineScreen(int scene)
 ECBase::ECString OnlineFeatures::GetOnlineToken()
 {
     ECBase::ECString tok(L"");
-    if (unkDD == 0)
+    if (isLoggedIn == 0)
     {
         return g_emptyString;
     }
@@ -1062,7 +1062,7 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
 // FUNCTION: 0x00478AA0
 void OnlineFeatures::Disconnect()
 {
-    if (unkDC != 0)
+    if (isConnected != 0)
     {
         FeslConnectTarget *target = (FeslConnectTarget *)FUN_0041E260();
         if (target != 0)
@@ -1280,15 +1280,15 @@ void OnlineFeatures::BeginReconnect()
             SaveLogin();
         }
     }
-    if (unkDC == 0 && unkE8 == 0)
+    if (isConnected == 0 && connectAttempts == 0)
     {
-        unkE8 = 1;
-        unkE4 = 1;
+        connectAttempts = 1;
+        connectPending = 1;
         BeginConnect();
-        if (dadm.unk20 == 0)
+        if (dadm.offerResetRequested == 0)
         {
             dadm.RequestOfferReset();
-            dadm.unk20 = 1;
+            dadm.offerResetRequested = 1;
         }
     }
 }
@@ -1296,7 +1296,7 @@ void OnlineFeatures::BeginReconnect()
 // FUNCTION: 0x00479530
 void OnlineFeatures::ClearSavedLogin()
 {
-    if (unkE8 == 0 && unkE4 == 0)
+    if (connectAttempts == 0 && connectPending == 0)
     {
         {
             ECBase::ECString name(L"");
@@ -1322,12 +1322,12 @@ void OnlineFeatures::ApplyOnlineOptions()
     CClientOptions *opts = g_ClientOptions;
     if (opts != 0)
     {
-        dadm.unk15a = opts->autoDownloadOffers.Get();
-        dadm.unk160 = 1;
-        dadm.unk15c = opts->autoDownloadOldEntitlements.Get();
-        dadm.unk160 = 1;
-        dadm.unk15e = opts->installPromptInGame.Get();
-        dadm.unk160 = 1;
+        dadm.autoDownloadOffers = opts->autoDownloadOffers.Get();
+        dadm.optionsChanged = 1;
+        dadm.autoDownloadOldEntitlements = opts->autoDownloadOldEntitlements.Get();
+        dadm.optionsChanged = 1;
+        dadm.installPromptInGame = opts->installPromptInGame.Get();
+        dadm.optionsChanged = 1;
     }
     Fesl::FeslUnknown_0042F830 *o = FUN_0041E250();
     FeslOptionTarget *in = static_cast<FeslOptionTarget *>(o->GetManager7());
@@ -1417,22 +1417,22 @@ void OnlineFeatures::SetSaveLoginOptionAndSave()
 // FUNCTION: 0x0047A4C0
 void OnlineFeatures::OnDisconnected(int errorCode)
 {
-    unkDC = 0;
-    unkE6 = 0;
-    attr94.Set(false);
-    attr64.Set(false);
-    attr74.Set(false);
-    attr84.Set(false);
-    if ((int)unkE8 > 0 && (int)unkE8 < 0x14)
+    isConnected = 0;
+    accountCreationAvailable = 0;
+    canCreateAccount.Set(false);
+    loggedIn.Set(false);
+    loggingIn.Set(false);
+    connected.Set(false);
+    if ((int)connectAttempts > 0 && (int)connectAttempts < 0x14)
     {
-        unkE4 = 1;
+        connectPending = 1;
         BeginReconnect();
         return;
     }
     if (g_clientExoApp != 0)
     {
         IGUISystem *gui = g_clientExoApp->guiSystem;
-        if (gui != 0 && attrCC.Get() == true)
+        if (gui != 0 && hasLoggedIn.Get() == true)
         {
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(0x27));
             if (login != 0)
@@ -1441,7 +1441,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
             }
         }
     }
-    unkE8 = 0;
+    connectAttempts = 0;
     if (!Stub::ReturnFalse() && EngineServices::Get())
     {
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x920, 0x2e,
@@ -1581,7 +1581,7 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
         result = *LocString(0x5c04b).GetText();
         break;
     case -201:
-        if (unkEC == 1)
+        if (serverClosed == 1)
         {
             result = *LocString(0x71df0).GetText();
         }
@@ -1832,7 +1832,7 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
         if (entry.block)
         {
             entry.SetStringById(0x65f6, &static_cast<AddInItem *>(offers->At(index))->w38);
-            unsigned char seen = static_cast<AddInItem *>(offers->At(index))->unk1a4;
+            unsigned char seen = static_cast<AddInItem *>(offers->At(index))->hasBeenSeen;
             entry.SetUInt8(0x65f7, &seen);
         }
     }
@@ -2505,8 +2505,8 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
     }
     FeslPersonaManager *target = (FeslPersonaManager *)FUN_0041E260();
     target->vf40(str6C20.ToNarrow().c_str());
-    unkE6 = 1;
-    attr94.Set(true);
+    accountCreationAvailable = 1;
+    canCreateAccount.Set(true);
 }
 
 #pragma auto_inline(off)
@@ -2514,9 +2514,9 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
 void OnlineFeatures::OnPersonaListReceived(void *personaList)
 {
     FeslPersonaList *plist = (FeslPersonaList *)personaList;
-    unkDD = 1;
-    attr64.Set(true);
-    attr74.Set(false);
+    isLoggedIn = 1;
+    loggedIn.Set(true);
+    loggingIn.Set(false);
     if (plist->vf00() > 0)
     {
         ((FeslPersonaManager *)FUN_0041E260())->vf58(plist->vf04(0));
@@ -2617,7 +2617,7 @@ void *OnlineFeatures::ImportLocalAchievementData(char *buffer, int length)
     buffer[length - 1] = 0;
     unsigned int imported = 0;
     char *end = strstr(entry, "@");
-    if (unkE0 != 0 && FUN_0041E250() != 0)
+    if (achievementsEnabled != 0 && FUN_0041E250() != 0)
     {
         if (FUN_0041E250()->GetManager0() != 0)
         {
@@ -2666,7 +2666,7 @@ void *OnlineFeatures::ImportLocalAchievementData(char *buffer, int length)
         end = strstr(entry, "@");
     }
 
-    if (unkE0 != 0 && FUN_0041E250() != 0)
+    if (achievementsEnabled != 0 && FUN_0041E250() != 0)
     {
         if (FUN_0041E250()->GetManager0() != 0)
         {
@@ -2738,7 +2738,8 @@ void OnlineFeatures::LoadProfileOfferList()
             ECBase::ECString name = elem.GetStringById(0x65f6, ECBase::ECString());
             if (name == (*arr)[j].w38)
             {
-                (*arr)[j].unk1a4 = elem.GetUInt8(0x65f7, reinterpret_cast<unsigned char *>(&ECBase::ECString())) != 0;
+                (*arr)[j].hasBeenSeen =
+                    elem.GetUInt8(0x65f7, reinterpret_cast<unsigned char *>(&ECBase::ECString())) != 0;
             }
         }
     }
@@ -2829,7 +2830,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
     {
         ECBase::ECString msg = GetFeslErrorText(errorCode, zero, (void *)zero);
         msg.ToNarrow();
-        unk13C = 0;
+        awardsReceived = 0;
     }
     else
     {
@@ -2852,7 +2853,7 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
                                 void *award = d->vf0C();
                                 if (award != 0)
                                 {
-                                    unk13C = 1;
+                                    awardsReceived = 1;
                                     LogAwardList(award);
                                 }
                             }
@@ -2950,7 +2951,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
 // FUNCTION: 0x00480980
 bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int flags)
 {
-    if (unkDE)
+    if (storeAvailable)
     {
         char buf[128];
         buf[0] = 0;
@@ -3065,7 +3066,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
         }
         if (buf)
             ::operator delete(buf);
-        unk6B90 = 1;
+        profileLoaded = 1;
         return 1;
     }
     return 0;
@@ -3121,7 +3122,7 @@ bool OnlineFeatures::LoadProfile()
 // FUNCTION: 0x00486350
 void OnlineFeatures::Shutdown()
 {
-    if (unk62 == 0)
+    if (isShutDown == 0)
     {
         dadm.Shutdown();
         ECBase::ECDynArray<int> *la = &vec11C;
@@ -3160,12 +3161,12 @@ void OnlineFeatures::Shutdown()
                 }
                 unkE1 = 0;
             }
-            if (unkE0 != 0 && FUN_0041E250() != 0)
+            if (achievementsEnabled != 0 && FUN_0041E250() != 0)
             {
                 if (FUN_0041E250()->GetManager0() != 0)
                 {
                     ((FeslAchManager *)FUN_0041E250()->GetManager0())->v8((char *)this + 4);
-                    unkE0 = 0;
+                    achievementsEnabled = 0;
                 }
             }
             if (unk6D08 != 0)
@@ -3195,9 +3196,9 @@ void OnlineFeatures::Shutdown()
             }
             if (lockerManager != 0)
             {
-                if (lockerManager->unk20 != 0)
+                if (lockerManager->lockerApi != 0)
                 {
-                    DirtySDK::LockerApiAbort(lockerManager->unk20);
+                    DirtySDK::LockerApiAbort(lockerManager->lockerApi);
                 }
                 lockerManager->Disconnect();
             }
@@ -3209,7 +3210,7 @@ void OnlineFeatures::Shutdown()
             if (eng != 0)
             {
                 eng->Log(5, "Shutdown");
-                while (unkDC != 0)
+                while (isConnected != 0)
                 {
                     FUN_0042EBD0();
                     Sleep(100);
@@ -3262,7 +3263,7 @@ void OnlineFeatures::Shutdown()
             ::operator delete(rf);
             file6F10 = 0;
         }
-        unk62 = 1;
+        isShutDown = 1;
     }
 }
 
@@ -3280,18 +3281,18 @@ void OnlineFeatures::QueueGameRecord(void *first, void *second, int *value)
 void OnlineFeatures::OnConnectionLost(int code)
 {
     bool reconnecting = false;
-    if (unkDD == 1)
+    if (isLoggedIn == 1)
     {
         reconnecting = true;
     }
-    unkDC = 0;
-    unkE6 = 0;
-    attr94.Set(false);
-    unkDD = 0;
-    unkDE = 0;
-    attr64.Set(false);
-    attr74.Set(false);
-    attr84.Set(false);
+    isConnected = 0;
+    accountCreationAvailable = 0;
+    canCreateAccount.Set(false);
+    isLoggedIn = 0;
+    storeAvailable = 0;
+    loggedIn.Set(false);
+    loggingIn.Set(false);
+    connected.Set(false);
     if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0 && contentManager != 0)
     {
         contentManager->SetWalletBalance(-2);
@@ -3303,14 +3304,14 @@ void OnlineFeatures::OnConnectionLost(int code)
     }
     if (lockerManager != 0)
     {
-        if (lockerManager->unk20 != 0)
+        if (lockerManager->lockerApi != 0)
         {
-            DirtySDK::LockerApiAbort(lockerManager->unk20);
+            DirtySDK::LockerApiAbort(lockerManager->lockerApi);
         }
         lockerManager->Disconnect();
     }
-    unkE8 = 1;
-    unkE4 = 1;
+    connectAttempts = 1;
+    connectPending = 1;
     BeginConnect();
     if (reconnecting)
     {
@@ -3337,15 +3338,15 @@ void OnlineFeatures::OnConnectionLost(int code)
 // FUNCTION: 0x00486830
 void OnlineFeatures::OnConnectionClosed()
 {
-    unkDC = 0;
-    unkE6 = 0;
-    attr94.Set(false);
-    unkE8 = 0;
-    unkDD = 0;
-    attr64.Set(false);
-    attr74.Set(false);
-    attr84.Set(false);
-    unkDE = 0;
+    isConnected = 0;
+    accountCreationAvailable = 0;
+    canCreateAccount.Set(false);
+    connectAttempts = 0;
+    isLoggedIn = 0;
+    loggedIn.Set(false);
+    loggingIn.Set(false);
+    connected.Set(false);
+    storeAvailable = 0;
     if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0 && contentManager != 0)
     {
         contentManager->SetWalletBalance(-2);
@@ -3357,7 +3358,7 @@ void OnlineFeatures::OnConnectionClosed()
     }
     if (lockerManager != 0)
     {
-        int v = lockerManager->unk20;
+        int v = lockerManager->lockerApi;
         if (v != 0)
         {
             DirtySDK::LockerApiAbort(v);
@@ -3402,7 +3403,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(void *text)
 // FUNCTION: 0x004869D0
 void OnlineFeatures::OnAuthFailed(int a, int b, int c)
 {
-    attr74.Set(false);
+    loggingIn.Set(false);
     if (g_clientExoApp != 0)
     {
         IGUISystem *gs = g_clientExoApp->guiSystem;
@@ -3415,9 +3416,9 @@ void OnlineFeatures::OnAuthFailed(int a, int b, int c)
             }
         }
     }
-    if (unkE3 != 0)
+    if (loginOnConnect != 0)
     {
-        unkE3 = 0;
+        loginOnConnect = 0;
         int sceneId = 0x27;
         vec11C.push_back(sceneId);
     }
@@ -3727,8 +3728,8 @@ void OnlineFeatures::ProcessHttpResponses()
                         long result = sb->WideToLongSigned();
                         if (result == 0)
                         {
-                            unsigned char connected = unkDC;
-                            unkEC = connected ? 0 : (result == 0);
+                            unsigned char connected = isConnected;
+                            serverClosed = connected ? 0 : (result == 0);
                             SmartData::Attribute<bool> *opt = &g_ClientOptions->shownServerClosed;
                             bool shownBefore = opt->Get();
                             if (!shownBefore)
@@ -3751,7 +3752,7 @@ void OnlineFeatures::ProcessHttpResponses()
                     }
                     else
                     {
-                        unkEC = unkDC ? false : response->status != 200;
+                        serverClosed = isConnected ? false : response->status != 200;
                     }
                     responses->RemoveAt(idx);
                 }
@@ -3831,9 +3832,9 @@ bool OnlineFeatures::SelectProfileForAccount()
 // FUNCTION: 0x0048B940
 void OnlineFeatures::Login()
 {
-    if (unkDC == 1)
+    if (isConnected == 1)
     {
-        if (unkDD != 0)
+        if (isLoggedIn != 0)
             return;
         if (str6BE8.size() == 0)
         {
@@ -3844,7 +3845,7 @@ void OnlineFeatures::Login()
             if ((int)strA.find_first_of(DAT_00AEB520, 0) >= 0)
                 goto success;
         fail: {
-            attr74.Set(false);
+            loggingIn.Set(false);
             if (g_clientExoApp != 0)
             {
                 IGUISystem *gs = g_clientExoApp->guiSystem;
@@ -3872,8 +3873,8 @@ void OnlineFeatures::Login()
     }
     else
     {
-        unkE3 = 1;
-        unkE4 = 1;
+        loginOnConnect = 1;
+        connectPending = 1;
         BeginConnect();
     }
 }
@@ -3881,7 +3882,7 @@ void OnlineFeatures::Login()
 // FUNCTION: 0x0048BB70
 void OnlineFeatures::Logout()
 {
-    if (unkDD != 0)
+    if (isLoggedIn != 0)
     {
         LoadOrCreateProfile();
         ECBase::ECString name("");
@@ -3894,7 +3895,7 @@ void OnlineFeatures::Logout()
         }
         if (lockerManager != 0)
         {
-            int v = lockerManager->unk20;
+            int v = lockerManager->lockerApi;
             if (v != 0)
             {
                 DirtySDK::LockerApiAbort(v);
@@ -3924,7 +3925,7 @@ void OnlineFeatures::Logout()
             ::operator delete(lm);
             lockerManager = 0;
         }
-        unkE3 = 0;
+        loginOnConnect = 0;
     }
     else
     {
@@ -3941,7 +3942,7 @@ inline Fesl::FeslDate::~FeslDate()
 bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year,
                                    ECBase::ECString c, ECBase::ECString d, int flag1, int flag2)
 {
-    if (!unkDC)
+    if (!isConnected)
     {
         IGUISystem *gui;
         if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))
@@ -3959,7 +3960,7 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     int y = year;
     date.SetDate(m, dday, y);
     strA = a;
-    attrA4.Set(strA);
+    accountName.Set(strA);
 
     FUN_004313C0_Fields fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
                                (char)flag1, (char)flag2);
@@ -3980,25 +3981,25 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
 // FUNCTION: 0x0048C590
 void OnlineFeatures::LogoutByPlayer()
 {
-    unkE4 = 1;
+    connectPending = 1;
     Logout();
 }
 
 // FUNCTION: 0x0048C5A0
 void OnlineFeatures::OnConnected()
 {
-    unkDC = 1;
-    unkEC = 0;
-    unkE8 = 0;
-    attr84.Set(true);
-    attr74.Set(false);
-    if (unkE3 == 1)
+    isConnected = 1;
+    serverClosed = 0;
+    connectAttempts = 0;
+    connected.Set(true);
+    loggingIn.Set(false);
+    if (loginOnConnect == 1)
     {
         Login();
     }
-    if (unkE5 != 0)
+    if (createAccountOnConnect != 0)
     {
-        unkE5 = 0;
+        createAccountOnConnect = 0;
         BeginAccountCreationFlow();
     }
 }
@@ -4031,7 +4032,7 @@ void OnlineFeatures::OnAchievementListReceived(void *listPtr, int result, int un
                                 __int64 t;
                                 _time64(&t);
                                 DateTimeLocalization::FormatDate(t, &static_cast<Achievement *>(arr->At(j))->strD4);
-                                if (unkDE != 0)
+                                if (storeAvailable != 0)
                                 {
                                     static_cast<Achievement *>(arr->At(j))->unk10E = 1;
                                 }
@@ -4059,8 +4060,8 @@ void OnlineFeatures::OnAchievementListReceived(void *listPtr, int result, int un
 // FUNCTION: 0x0048C9B0
 void OnlineFeatures::CancelLogin()
 {
-    unkE4 = 1;
-    unkE5 = 1;
+    connectPending = 1;
+    createAccountOnConnect = 1;
     Logout();
 }
 
@@ -4072,20 +4073,23 @@ Messages::ClassInfo *OnlineFeatures::GetClassInfo()
 
 // FUNCTION: 0x0048EC80
 OnlineFeatures::OnlineFeatures(const OnlineFeatures &other)
-    : SmartData::SmartObject(other), unk60(other.unk60), unk61(other.unk61), unk62(other.unk62), attr64(other.attr64),
-      attr74(other.attr74), attr84(other.attr84), attr94(other.attr94), attrA4(other.attrA4), attrCC(other.attrCC),
-      unkDC(other.unkDC), unkDD(other.unkDD), unkDE(other.unkDE), unkDF(other.unkDF), unkE0(other.unkE0),
-      unkE1(other.unkE1), unkE2(other.unkE2), unkE3(other.unkE3), unkE4(other.unkE4), unkE5(other.unkE5),
-      unkE6(other.unkE6), unkE8(other.unkE8), unkEC(other.unkEC), unkED(other.unkED), textTable(other.textTable),
-      vec11C(other.vec11C), vec12C(other.vec12C), unk13C(other.unk13C), definitions(other.definitions),
-      vec6B80(other.vec6B80), unk6B90(other.unk6B90), strA(other.strA), str6BB0(other.str6BB0), str6BCC(other.str6BCC),
-      str6BE8(other.str6BE8), accountName2(other.accountName2), str6C20(other.str6C20), strB(other.strB),
-      str6C58(other.str6C58), str6C74(other.str6C74), vec6C90(other.vec6C90), unk6CA0(other.unk6CA0),
-      p6CE0(other.p6CE0), p6CE4(other.p6CE4), vec6CE8(other.vec6CE8), vec6CF8(other.vec6CF8), unk6D08(other.unk6D08),
-      p6D0C(other.p6D0C), p6D10(other.p6D10), p6D14(other.p6D14), lockerManager(other.lockerManager),
-      offerMgr(other.offerMgr), contentManager(other.contentManager), contentManager2(other.contentManager2),
-      httpManager(other.httpManager), dadm(other.dadm), p6EE8(other.p6EE8), unk6EEC(other.unk6EEC),
-      vec6EF0(other.vec6EF0), vec6F00(other.vec6F00), file6F10(other.file6F10)
+    : SmartData::SmartObject(other), unk60(other.unk60), unk61(other.unk61), isShutDown(other.isShutDown),
+      loggedIn(other.loggedIn), loggingIn(other.loggingIn), connected(other.connected),
+      canCreateAccount(other.canCreateAccount), accountName(other.accountName), hasLoggedIn(other.hasLoggedIn),
+      isConnected(other.isConnected), isLoggedIn(other.isLoggedIn), storeAvailable(other.storeAvailable),
+      unkDF(other.unkDF), achievementsEnabled(other.achievementsEnabled), unkE1(other.unkE1), unkE2(other.unkE2),
+      loginOnConnect(other.loginOnConnect), connectPending(other.connectPending),
+      createAccountOnConnect(other.createAccountOnConnect), accountCreationAvailable(other.accountCreationAvailable),
+      connectAttempts(other.connectAttempts), serverClosed(other.serverClosed), prcRebootFlag(other.prcRebootFlag),
+      textTable(other.textTable), vec11C(other.vec11C), vec12C(other.vec12C), awardsReceived(other.awardsReceived),
+      definitions(other.definitions), vec6B80(other.vec6B80), profileLoaded(other.profileLoaded), strA(other.strA),
+      str6BB0(other.str6BB0), str6BCC(other.str6BCC), str6BE8(other.str6BE8), accountName2(other.accountName2),
+      str6C20(other.str6C20), strB(other.strB), str6C58(other.str6C58), str6C74(other.str6C74), vec6C90(other.vec6C90),
+      unk6CA0(other.unk6CA0), p6CE0(other.p6CE0), p6CE4(other.p6CE4), vec6CE8(other.vec6CE8), vec6CF8(other.vec6CF8),
+      unk6D08(other.unk6D08), p6D0C(other.p6D0C), p6D10(other.p6D10), p6D14(other.p6D14),
+      lockerManager(other.lockerManager), offerMgr(other.offerMgr), contentManager(other.contentManager),
+      contentManager2(other.contentManager2), httpManager(other.httpManager), dadm(other.dadm), p6EE8(other.p6EE8),
+      unk6EEC(other.unk6EEC), vec6EF0(other.vec6EF0), vec6F00(other.vec6F00), file6F10(other.file6F10)
 {
 }
 
@@ -4099,12 +4103,13 @@ extern unsigned char DAT_00C23980;
 
 // FUNCTION: 0x0048F200
 OnlineFeatures::OnlineFeatures()
-    : unk60(0), unk61(0), unk62(0), attr64(false), attr74(false), attr84(false), attr94(false),
-      attrA4(ECBase::ECString()), attrCC(false), unkDC(0), unkDD(0), unkDE(0), unkE3(0), unkE6(0), unkE8(0), unkEC(0),
-      unkED(0), textTable(ECBase::ECString()), vec11C(0), vec12C(0), unk13C(0), vec6B80(0), unk6B90(0), vec6C90(0),
+    : unk60(0), unk61(0), isShutDown(0), loggedIn(false), loggingIn(false), connected(false), canCreateAccount(false),
+      accountName(ECBase::ECString()), hasLoggedIn(false), isConnected(0), isLoggedIn(0), storeAvailable(0),
+      loginOnConnect(0), accountCreationAvailable(0), connectAttempts(0), serverClosed(0), prcRebootFlag(0),
+      textTable(ECBase::ECString()), vec11C(0), vec12C(0), awardsReceived(0), vec6B80(0), profileLoaded(0), vec6C90(0),
       vec6CE8(0), vec6CF8(0), httpManager(0), p6EE8(0), unk6EEC(0), vec6EF0(0), vec6F00(0)
 {
-    unkE0 = 1;
+    achievementsEnabled = 1;
     unkE1 = 1;
     unkE2 = 1;
     unk6D08 = 1;
@@ -4115,13 +4120,13 @@ OnlineFeatures::OnlineFeatures()
     offerMgr = 0;
     contentManager = 0;
     contentManager2 = 0;
-    attr64.Set(false);
-    attr74.Set(false);
-    attr84.Set(false);
-    attr94.Set(false);
-    attrCC.Set(false);
-    unkE4 = 0;
-    unkE5 = 0;
+    loggedIn.Set(false);
+    loggingIn.Set(false);
+    connected.Set(false);
+    canCreateAccount.Set(false);
+    hasLoggedIn.Set(false);
+    connectPending = 0;
+    createAccountOnConnect = 0;
     DAT_00C23980 = 0;
     file6F10 = 0;
     textTable.entries[0].Assign(L"https://biostore.bioware.com/dao_prc/1.0");
@@ -4162,7 +4167,7 @@ ECBase::ECString OnlineFeatures::GetSku()
 // FUNCTION: 0x004E2AC0
 int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)
 {
-    if (unkDE != 0 && lockerManager != 0)
+    if (storeAvailable != 0 && lockerManager != 0)
     {
         return lockerManager->QueueUpload(req);
     }
@@ -4182,7 +4187,7 @@ Fesl::FeslUnknown_0042F830 *FUN_0041E250();
 bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int type, int flags, float value,
                                                      ECBase::ECString text)
 {
-    if (unkDE)
+    if (storeAvailable)
     {
         Fesl::StatUpdate update;
         Fesl::StatValue stat;

@@ -21,6 +21,6 @@ class SelectPartyMemberIndexMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    unsigned short unk4;
-    unsigned char unk6;
+    unsigned short partyMemberIndex;
+    bool toggleSelection;
 };

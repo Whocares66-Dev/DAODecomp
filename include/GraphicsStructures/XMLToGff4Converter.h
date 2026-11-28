@@ -148,10 +148,10 @@ class XMLToGff4Converter
     char pad_00A5[0x3];                         // +0xA5 nothing proves a field here
     ECBase::ECDynArray<StreamData *> v0a8;      // +0xA8
     void *unkB8;                                // +0xB8
-    float unkBC;                                // +0xBC
+    float shapeVolume;                          // +0xBC
     ECBase::ECDynArray<unsigned int> nodeStack; // +0xC0 (constructed by ECDynArray<unsigned int>(0)
                                                 // 0x0086CEA0)
-    unsigned int unkD0;                         // +0xD0 (zeroed in the constructor 0x005A60D0)
+    unsigned int boneIndexCount;                // +0xD0 (zeroed in the constructor 0x005A60D0)
     WStringMap<Gff4::FlatRef> l0d4;             // +0xD4 (constructed with a null FlatRef default in 0x005A60D0)
     Gff4::FlatFile f108;                        // +0x108
     Gff4::FlatFile f1b4;                        // +0x1B4

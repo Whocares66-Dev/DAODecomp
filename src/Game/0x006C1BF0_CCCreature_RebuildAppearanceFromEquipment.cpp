@@ -4,7 +4,6 @@
 #include "ItemIteratorImpl.h"   // verified class header (tools/adopt.py)
 #include "ItemIteratorHandle.h" // verified class header (tools/adopt.py)
 class CAppearance;
-class ItemContainer;
 class ScriptBackend;
 
 class Equipment
@@ -59,7 +58,7 @@ int CCCreature::RebuildAppearanceFromEquipment()
 
     int activeSet = equipment.Get()->GetActiveWeaponSet();
     {
-        ItemIteratorHandle it((ItemContainer *)equipment.Get());
+        ItemIteratorHandle it((ItemLocation *)equipment.Get());
         int buf1[6];
         int buf2[6];
         while (it.handle ? (unsigned char)((ItemIteratorImpl *)it.handle)->IsValid() : false)

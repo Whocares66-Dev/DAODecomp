@@ -3,9 +3,9 @@
 // bytes. Layout from the exe (structs.csv; Gff4::BlockRef::SetListUInt8
 // 0x004782F0 reads +0 and +8, GetStructField 0x004D9FC0 builds +4 as the field
 // offset plus the parent's +4):
-//   +0x0 block   the Gff4::Block holding the data
-//   +0x4 unk4    the byte offset of the referenced data inside the block
-//   +0x8 offset  the referenced struct's type word (bit 30: struct reference,
+//   +0x0 block        the Gff4::Block holding the data
+//   +0x4 blockOffset  the byte offset of the referenced data inside the block
+//   +0x8 offset       the referenced struct's type word (bit 30: struct reference,
 //   cleared in the ref)
 // Every member below is out of line at the address noted; the signatures are
 // the ones each member's own source file compiles to the exe's bytes with
@@ -43,7 +43,7 @@ struct RefOut
 struct Handle
 {
     Block *block;
-    unsigned int unk4;
+    unsigned int blockOffset;
     TypeWord typeWord;
     Handle()
     {
@@ -51,7 +51,7 @@ struct Handle
     explicit Handle(Block *b) : block(b), typeWord(0)
     {
     }
-    Handle(Block *b, unsigned int o, TypeWord t) : block(b), unk4(o), typeWord(t)
+    Handle(Block *b, unsigned int o, TypeWord t) : block(b), blockOffset(o), typeWord(t)
     {
     }
 };
@@ -59,14 +59,14 @@ struct Handle
 class BlockRef
 {
   public:
-    Block *block;        // +0x0
-    unsigned int unk4;   // +0x4
-    unsigned int offset; // +0x8
+    Block *block;             // +0x0
+    unsigned int blockOffset; // +0x4
+    unsigned int offset;      // +0x8
 
     BlockRef()
     {
     }
-    BlockRef(Block *b, unsigned int o, TypeWord t) : block(b), unk4(o), offset(t.value)
+    BlockRef(Block *b, unsigned int o, TypeWord t) : block(b), blockOffset(o), offset(t.value)
     {
     }
 

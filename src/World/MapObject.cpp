@@ -14,7 +14,7 @@
 static __forceinline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef source)
 {
     destination.block = source.block;
-    destination.unk4 = source.unk4;
+    destination.blockOffset = source.blockOffset;
     destination.offset = source.offset;
 }
 

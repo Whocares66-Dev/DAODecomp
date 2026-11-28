@@ -176,7 +176,7 @@ bool ECFileAccess::FileAccess::BeginDirectoryWatch(unsigned int bufferSize)
         bufs[1] = ::operator new(this->bufferSize);
     }
     int idx = index;
-    BOOL ok = ReadDirectoryChangesW(handle, bufs[idx], this->bufferSize, 0, 0x1b, 0, (LPOVERLAPPED)&pad[0] + idx, 0);
+    BOOL ok = ReadDirectoryChangesW(handle, bufs[idx], this->bufferSize, 0, 0x1b, 0, &ov[idx], 0);
     if (ok)
         result = true;
     return result;
@@ -242,13 +242,13 @@ ECFileAccess::FileAccess::~FileAccess()
         CloseHandle(handle);
         handle = (void *)0xffffffff;
     }
-    if (p38 != 0)
+    if (bufs[0] != 0)
     {
-        ::operator delete(p38);
+        ::operator delete(bufs[0]);
     }
-    if (p3c != 0)
+    if (bufs[1] != 0)
     {
-        ::operator delete(p3c);
+        ::operator delete(bufs[1]);
     }
 }
 
@@ -270,29 +270,29 @@ ECFileAccess::FileAccess::FileAccess(ECBase::ECString &path, unsigned int access
         flags = 0;
         break;
     }
-    unk40 = 0;
-    unk44 = 0;
-    unk38 = 0;
-    unk3C = 0;
+    bufferSize = 0;
+    index = 0;
+    bufs[0] = 0;
+    bufs[1] = 0;
     if (path.size() <= 0)
     {
-        unk30 = (void *)-1;
-        unk34 = (void *)-1;
+        events[0] = (void *)-1;
+        events[1] = (void *)-1;
         handle = (void *)-1;
         return;
     }
-    unk30 = (void *)-1;
-    unk34 = (void *)-1;
+    events[0] = (void *)-1;
+    events[1] = (void *)-1;
     if (access == 1)
     {
         const wchar_t *name = path.c_str();
         handle = CreateFileW(name, 1, 7, 0, 3, 0x42000000, 0);
-        unk30 = CreateEventW(0, 1, 0, 0);
-        unk34 = CreateEventW(0, 1, 0, 0);
-        if (unk30 != (void *)-1 && unk34 != (void *)-1)
+        events[0] = CreateEventW(0, 1, 0, 0);
+        events[1] = CreateEventW(0, 1, 0, 0);
+        if (events[0] != (void *)-1 && events[1] != (void *)-1)
         {
-            unk18 = (unsigned int)unk30;
-            unk2C = unk34;
+            ov[0].hEvent = events[0];
+            ov[1].hEvent = events[1];
             return;
         }
         handle = (void *)-1;

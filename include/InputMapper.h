@@ -62,13 +62,13 @@ class InputMapper
     // isNil byte is at +0x39).
     struct KeyRecord
     {
-        unsigned char unk0;    // +0x00
-        int unk4;              // +0x04
-        ECBase::ECString name; // +0x08
-        unsigned char unk24;   // +0x24
-        unsigned char unk25;   // +0x25
-        unsigned char unk26;   // +0x26
-                               // +0x27: nothing proves a field (padding)
+        unsigned char resolved;  // +0x00
+        unsigned int stringId;   // +0x04
+        ECBase::ECString name;   // +0x08
+        unsigned char tlkFlag;   // +0x24
+        unsigned char hasText;   // +0x25
+        unsigned char isLiteral; // +0x26
+                                 // +0x27: padding
     };
     // The engine's Map<int, KeyRecord> (Map.h; the library names its tree's find
     // std::map<int,InputMapper::KeyRecord>::find 0x00880F10): Get returns the

@@ -1787,11 +1787,11 @@ CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
             CCModule *module = g_clientExoApp->GetModule();
             SmartData::Attribute<unsigned int> *base = &obj->CGameObject_data;
             attr = base->Get();
-            CCObject *p = reinterpret_cast<CCObject *>(obj->vf18());
+            CCObject *p = reinterpret_cast<CCObject *>(obj->AsObject());
             module->RemoveNamedSlot(&p->tagText, attr);
             obj->SetTag(tagStruct);
             attr = base->Get();
-            p = reinterpret_cast<CCObject *>(obj->vf18());
+            p = reinterpret_cast<CCObject *>(obj->AsObject());
             module->SetNamedSlot(&p->tagText, attr);
         }
         return obj;

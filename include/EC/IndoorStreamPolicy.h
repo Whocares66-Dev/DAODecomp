@@ -76,8 +76,8 @@ class IndoorStreamPolicy : public ILayoutPolicy
     virtual void Decide(Layout *a, int b, Chunk *c,
                         int *out); // override slot 1, matched, 0x005D3FA0
     IndoorStreamPolicy(float nearDistance, float farDistance);
-    float nearSq; // +0x8 own, 2 files
-    float unkC;   // +0xC own, 2 files
-    float unk10;  // +0x10 own, 2 files
+    float nearSq;     // +0x8 own, 2 files
+    float farInnerSq; // +0xC own, 2 files
+    float farOuterSq; // +0x10 own, 2 files
 };
 } // namespace EC

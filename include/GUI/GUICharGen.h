@@ -11,6 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUICharGenBase.h"
+#include "GUI/GUIPaperdoll.h"
 #include "GUI/IPaperdollLister.h"
 #include <stddef.h>
 class ImportHeroMessage;
@@ -30,13 +31,12 @@ class CharGenUploadInfoMessage;
 class UpdateHeroAppearanceMessage;
 namespace SmartData
 {
-class TokenStringObserver;
+class TokenStringNotifier;
 }
 namespace GUI
 {
 template <class T> class AppearanceSlider;
 class AppearanceSliderGroup;
-class GUIPaperdoll;
 } // namespace GUI
 namespace Messages
 {
@@ -44,10 +44,6 @@ class CharGenUpdateBeardMessage;
 class ClassInfo;
 } // namespace Messages
 
-namespace SmartData
-{
-class TokenStringObserver;
-}
 namespace GUI
 {
 class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
@@ -61,22 +57,15 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
       public:
         SliderEntry(const SliderEntry &src);            // 0x00734560
         SliderEntry &operator=(const SliderEntry &src); // 0x007345D0
-        int unk0;                                       // +0x0
-        unsigned char unk4;                             // +0x4
-        int unk8;                                       // +0x8
-        ECBase::ECString name;                          // +0xC
-        unsigned char unk28;                            // +0x28
-        unsigned char unk29;                            // +0x29
-        unsigned char unk2A;                            // +0x2A
-        char pad_002B[0x5];                             // +0x2B, +0x2C is not copied
-        int unk30;                                      // +0x30
-        int unk34;                                      // +0x34
-        int unk38;                                      // +0x38
-        int unk3C;                                      // +0x3C
-        bool unk40;                                     // +0x40
+        int sliderId;                                   // +0x00
+        LocString label;                                // +0x04
+        char pad_002C[0x4];                             // +0x2C
+        GUIPaperdoll::SliderEntry::Setter setter;       // +0x30
+        GUIPaperdoll::SliderEntry::Getter getter;       // +0x38
+        bool isInteger;                                 // +0x40
         char pad_0041[0x3];                             // +0x41
-        float unk44;                                    // +0x44
-        float unk48;                                    // +0x48
+        float rangeMin;                                 // +0x44
+        float rangeMax;                                 // +0x48
         char pad_004C[0x4];                             // +0x4C
     };
     DAO_DECLARE_CLASS_INFO_MEMBER(GUICharGenBase::StaticClassInfo())
@@ -135,7 +124,7 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
                          SmartData::ObserverNotification>
         attrE8;                 // +0xE8
     GUIPaperdoll *paperdoll110; // +0x110
-    int unk114;                 // +0x114
+    int beardSliderIndex;       // +0x114
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSliderGroup *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
                          SmartData::ObserverNotification>
@@ -143,8 +132,8 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     SmartData::Attribute<ECBase::ECDynArray<AppearanceSlider<float> *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr134;                            // +0x134
-    SmartData::TokenStringObserver *unk150; // +0x150
+        attr134;                                         // +0x134
+    SmartData::TokenStringNotifier *beardSliderObserver; // +0x150
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h).
@@ -171,8 +160,9 @@ typedef char GUI__GUICharGen_off_attrE8[offsetof(GUI::GUICharGen, attrE8) == 0xE
 typedef char GUI__GUICharGen_off_paperdoll110[offsetof(GUI::GUICharGen, paperdoll110) == 0x110 ? 1 : -1];
 typedef char GUI__GUICharGen_off_attr118[offsetof(GUI::GUICharGen, attr118) == 0x118 ? 1 : -1];
 typedef char GUI__GUICharGen_off_attr134[offsetof(GUI::GUICharGen, attr134) == 0x134 ? 1 : -1];
-typedef char GUI__GUICharGen_off_unk150[offsetof(GUI::GUICharGen, unk150) == 0x150 ? 1 : -1];
+typedef char GUI__GUICharGen_off_beardSliderObserver[offsetof(GUI::GUICharGen, beardSliderObserver) == 0x150 ? 1 : -1];
 typedef char GUI__GUICharGen_size[sizeof(GUI::GUICharGen) == 0x154 ? 1 : -1];
 typedef char GUI__GUICharGen_SliderEntry_size[sizeof(GUI::GUICharGen::SliderEntry) == 0x50 ? 1 : -1];
-typedef char GUI__GUICharGen_SliderEntry_off_name[offsetof(GUI::GUICharGen::SliderEntry, name) == 0xC ? 1 : -1];
-typedef char GUI__GUICharGen_SliderEntry_off_unk44[offsetof(GUI::GUICharGen::SliderEntry, unk44) == 0x44 ? 1 : -1];
+typedef char GUI__GUICharGen_SliderEntry_off_label[offsetof(GUI::GUICharGen::SliderEntry, label) == 0x4 ? 1 : -1];
+typedef char
+    GUI__GUICharGen_SliderEntry_off_rangeMin[offsetof(GUI::GUICharGen::SliderEntry, rangeMin) == 0x44 ? 1 : -1];

@@ -2,12 +2,14 @@
 
 #include "ECBase/ECString.h"
 
+class CNetLayerSessionListEntry;
+
 class CNetLayerSessionInfo
 {
   public:
     CNetLayerSessionInfo();
     ~CNetLayerSessionInfo();
-    CNetLayerSessionInfo *AssignFromListEntry(void *entry);
+    CNetLayerSessionInfo *AssignFromListEntry(const CNetLayerSessionListEntry *entry);
 
   private:
     int unk0;

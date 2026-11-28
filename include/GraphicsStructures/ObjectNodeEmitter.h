@@ -139,7 +139,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     ECBase::ECString text;                             // +0x314
     EmitterParameters params;                          // +0x330
     bool b410;                                         // +0x410
-    int unk414;                                        // +0x414
+    int emitType;                                      // +0x414
     ObjectNode *targetNode;                            // +0x418
     Math::Sphere sphere;                               // +0x420
     Math::Vector4f worldPosition;                      // +0x450

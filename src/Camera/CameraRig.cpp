@@ -318,9 +318,9 @@ CCObject *CameraRig::FindObject(unsigned int objectId)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            return reinterpret_cast<CCObject *>(obj->vf18());
+            return reinterpret_cast<CCObject *>(obj->AsObject());
         }
     }
     return 0;
@@ -343,7 +343,7 @@ bool CameraRig::IsSphereClear(void *position, bool wide)
 {
     static float s_wideRadiusScale = 10.0f;
     bool result = false;
-    World *world = g_clientExoApp->field10C;
+    World *world = g_clientExoApp->world;
     if (world != 0)
     {
         float radius = 0.25f;
@@ -695,7 +695,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
         vectors.offset.x = factor * vectors.direction.x;
         ScaleYZ(&vectors.offset.y, &vectors.direction.y, factor);
         *(__m128 *)&vectors.offset = _mm_add_ps(*(__m128 *)&vectors.offset, *(__m128 *)&rawPosition);
-        World *world = g_clientExoApp->field10C;
+        World *world = g_clientExoApp->world;
         if (world == 0 || world->IsRayClear(&vectors.offset, &vectors.centre, 0x1024, 0.0f))
         {
             pullInReleaseSpeed = 0.0f;
@@ -728,7 +728,7 @@ void CameraRig::ReleasePullIn(float dt)
         }
         if (collisionMode == 1 && (fabsf(local78 - pullIn) > 1e-6f))
         {
-            World *w = g_clientExoApp->field10C;
+            World *w = g_clientExoApp->world;
             if (w != 0)
             {
                 Math::Vector4f local70;
@@ -769,7 +769,7 @@ void CameraRig::UpdatePullIn(float dt)
             float x, y, z, w;
         } centre;
         GetBehaviourCentre((float *)(&centre), behaviour);
-        World *w = g_clientExoApp->field10C;
+        World *w = g_clientExoApp->world;
         if (w != 0)
         {
             World::HitResult hit;
@@ -1209,13 +1209,13 @@ void CameraRig::FadeNearbyObjects(float dt)
     int mode = g_clientExoApp->GetGameMode();
     if (mode != 6 && mode != 4 && mode != 5)
     {
-        World *world = g_clientExoApp->field10C;
+        World *world = g_clientExoApp->world;
         ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
         world->OverlapSphere(&hits, &finalPosition.x, 0.25f, 2);
         for (unsigned i = 0; i < hits.size(); ++i)
         {
             Math::CollisionOutputParameter *hit = i < hits.size() ? &hits.ElementAt(i) : 0;
-            SetNearFadeTarget(s_nearFadeTargetAlpha, hit->i28);
+            SetNearFadeTarget(s_nearFadeTargetAlpha, hit->objectId);
         }
     }
     float step = s_nearFadeRate * dt;

@@ -6,13 +6,13 @@ class ShowAbilityHeaderMessage : public Messages::GameMessage
   public:
     ShowAbilityHeaderMessage()
     {
-        unk4 = 0;
-        unk6 = 0;
+        abilityHeaderId = 0;
+        abilityType = 0;
     }
     ShowAbilityHeaderMessage(const ShowAbilityHeaderMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
-        unk6 = other.unk6;
+        abilityHeaderId = other.abilityHeaderId;
+        abilityType = other.abilityType;
     }
     static void *Create();
     virtual void *GetType();
@@ -29,6 +29,6 @@ class ShowAbilityHeaderMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    unsigned short unk4;
-    unsigned char unk6;
+    short abilityHeaderId;
+    unsigned char abilityType;
 };

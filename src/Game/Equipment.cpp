@@ -35,7 +35,7 @@ class IteratorAccess : public ItemIteratorHandle
     }
 
   public:
-    __forceinline IteratorAccess(ItemContainer *c) : ItemIteratorHandle(c)
+    __forceinline IteratorAccess(ItemLocation *c) : ItemIteratorHandle(c)
     {
     }
     __forceinline bool IsValid() const
@@ -63,7 +63,7 @@ struct IteratorWorkspace
 {
     unsigned int pad0;
     IteratorAccess first;
-    __forceinline IteratorWorkspace(ItemContainer *c) : first(c)
+    __forceinline IteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -72,7 +72,7 @@ struct TargetIteratorWorkspace
 {
     IteratorAccess first;
     unsigned char pad4;
-    __forceinline TargetIteratorWorkspace(ItemContainer *c) : first(c)
+    __forceinline TargetIteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -212,7 +212,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             switching = true;
             InventoryFlagGuard guard(0x202);
             {
-                IteratorWorkspace workspace(reinterpret_cast<ItemContainer *>(weaponSets.GetOrDefault(setIndex)));
+                IteratorWorkspace workspace(reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
                 IteratorAccess &it = workspace.first;
                 while (it.IsValid())
                 {
@@ -228,7 +228,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             }
             {
                 TargetIteratorWorkspace destination(
-                    reinterpret_cast<ItemContainer *>(weaponSets.GetOrDefault(setIndex)));
+                    reinterpret_cast<ItemLocation *>(weaponSets.GetOrDefault(setIndex)));
                 IteratorAccess &target = destination.first;
                 while (target.IsValid())
                 {

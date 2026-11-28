@@ -1,9 +1,6 @@
+#include "GZLibFile.h"
 #include <intrin.h>
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 struct Image
 {
     virtual void unused();
@@ -132,32 +129,7 @@ class GFILEFile
     __int64 FUN_00916BC0(int a, int b, int c);
 };
 
-struct FileState;
-struct RefOps
-{
-    void(__thiscall *addRef)(FileState *);
-    void(__fastcall *release)(FileState *, int);
-};
-struct FileState
-{
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0c();
-    virtual int vf10();
-    int unk04;
-    RefOps *unk08;
-};
-extern "C" int __cdecl inflateInit_(void *, const char *, int);
-struct StreamState
-{
-    FileState *file;
-    int stream[14];
-    int unk3c, unk40;
-    char unk44;
-    int unk48, unk4c, unk50, unk54;
-    StreamState *FUN_00916BE0(FileState *);
-};
+extern "C" int __cdecl inflateInit_(ZStream *, const char *, int);
 // Initializes the decompression stream for the supplied file.
 
 // From src/ThirdParty_Scaleform/0x00914F10_FUN_00914F10.cpp
@@ -237,34 +209,34 @@ __int64 GFILEFile::FUN_00916BC0(int a, int b, int c)
 
 // From src/ThirdParty_Scaleform/0x00916BE0_FUN_00916BE0.cpp
 // FUNCTION: 0x00916BE0
-StreamState *StreamState::FUN_00916BE0(FileState *f)
+StreamState *StreamState::FUN_00916BE0(GFile *f)
 {
     file = 0;
     if (f)
     {
-        f->unk08->addRef(f);
+        f->AddRef();
         if (file)
-            file->unk08->release(file, 0);
+            file->Release();
     }
     file = f;
-    unk3c = f->vf10();
-    unk40 = 0;
-    unk44 = 0;
-    unk48 = 0;
-    stream[8] = 0;
-    stream[9] = 0;
-    stream[10] = 0;
-    stream[0] = 0;
-    stream[1] = 0;
-    stream[3] = 0;
-    stream[4] = 0;
-    if (inflateInit_(stream, "1.2.3", 0x38))
+    compressedStart = f->Tell();
+    inflatedPosition = 0;
+    ended = 0;
+    inflateError = 0;
+    zStream.zalloc = 0;
+    zStream.zfree = 0;
+    zStream.opaque = 0;
+    zStream.nextIn = 0;
+    zStream.avail_in = 0;
+    zStream.next_out = 0;
+    zStream.avail_out = 0;
+    if (inflateInit_(&zStream, "1.2.3", 0x38))
     {
-        unk48 = 1;
+        inflateError = 1;
         return this;
     }
-    unk54 = 0;
-    unk50 = 0;
-    unk4c = 0;
+    historySize = 0;
+    historyWriteOffset = 0;
+    readPosition = 0;
     return this;
 }

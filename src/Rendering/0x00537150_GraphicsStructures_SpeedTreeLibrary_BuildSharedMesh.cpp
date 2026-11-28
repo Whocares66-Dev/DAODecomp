@@ -180,14 +180,9 @@ unsigned SpeedTreeModel::GetVertexStride(int kind)
     return 0;
 }
 } // namespace GraphicsStructures
-class SpeedTree
-{
-  public:
-    void DeleteTransientData(void *treeVector);
-};
 namespace GraphicsStructures
 {
-class SpeedTreeLibrary : public SpeedTree
+class SpeedTreeLibrary
 {
   public:
     char pad0[0x1d4];
@@ -200,6 +195,7 @@ class SpeedTreeLibrary : public SpeedTree
     unsigned int flags;
     Multithreading::SynchSafePointer<Mesh> BuildSharedMesh(unsigned kind, unsigned vertexCount, unsigned stride,
                                                            std::vector<SpeedTreeModel *> *models);
+    void DeleteTransientData(void *treeVector);
     bool FinishLoading();
 };
 } // namespace GraphicsStructures
@@ -232,8 +228,8 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
         begin[i]->FillVertexBuffer((char *)buffer + baseVertex * stride, kind);
         baseVertex += begin[i]->GetVertexCount(kind);
     }
-    mesh.Get()->unk34 = 1;
-    mesh.Get()->unk24 = 1;
+    mesh.Get()->indexFormat = 1;
+    mesh.Get()->version = 1;
     mesh.Get()->ownsDeviceBuffers = (int)driver;
     AssignMeshName(mesh.Get(), L"SpeedTreeMesh");
     mesh.Get()->SetDeviceBuffer0(driver->CreateVertexStream(buffer, vertexCount * stride, 2, 1, 0, 0));

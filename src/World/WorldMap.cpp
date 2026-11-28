@@ -501,7 +501,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
         {
             Gff4::BlockRef elem;
             elem.block = 0;
-            elem.unk4 = 0;
+            elem.blockOffset = 0;
             elem.offset = 0;
             vals[0] = list.GetListCount();
             index = 0;

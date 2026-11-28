@@ -201,9 +201,9 @@ void Eclipse::IGraphicsInternal::BeginPillarbox()
                 t->SetViewport(x, 0, width, height);
                 if (fieldF0 != 0)
                 {
-                    fieldF0->unk24 = 1;
-                    fieldF0->unk28 = x;
-                    fieldF0->unk2C = 0;
+                    fieldF0->useFixedViewport = 1;
+                    fieldF0->fixedViewportLeft = x;
+                    fieldF0->fixedViewportTop = 0;
                     fieldF0->width = width;
                     fieldF0->height = height;
                 }
@@ -231,7 +231,7 @@ void Eclipse::IGraphicsInternal::EndPillarbox()
         }
         if (fieldF0 != 0)
         {
-            fieldF0->unk24 = 0;
+            fieldF0->useFixedViewport = 0;
         }
         if (g_scaleformManager != 0)
         {
@@ -321,7 +321,7 @@ ECBase::ECString &Eclipse::IGraphicsInternal::SetString_0xD0(const ECBase::ECStr
 // FUNCTION: 0x005277A0
 void *Eclipse::IGraphicsInternal::GetMoviePlayer()
 {
-    return renderer->vf34();
+    return renderer->GetMoviePlayer();
 }
 
 // FUNCTION: 0x005277B0
@@ -379,7 +379,7 @@ void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
         {
             if (EclipseGame::Get() != 0)
             {
-                if (EclipseGame::Get()->field25b == 0)
+                if (EclipseGame::Get()->shutdownStarted == 0)
                     loadingTask->WaitUntilFinished();
             }
         }
@@ -615,9 +615,9 @@ void Eclipse::IGraphicsInternal::RequestScreenshot(void *request, bool deferred,
     {
         const Renderer::ShaderParameter &screenshot = *static_cast<const Renderer::ShaderParameter *>(request);
         screenshotName = screenshot.name;
-        f148 = screenshot.unk2C;
-        f14C = screenshot.unk30;
-        f150 = screenshot.unk34;
+        f148 = screenshot.imageFormat;
+        f14C = screenshot.captureMode;
+        f150 = reinterpret_cast<int>(screenshot.imageInfo);
         hideInterface = hideInterfaceArg;
     }
     else
@@ -803,16 +803,16 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 
     GraphicsStructures::VertexElement *elems = new GraphicsStructures::VertexElement[3];
     elems[2].stream = -1;
-    elems[0].unk8 = 3;
+    elems[0].type = 3;
     elems[0].usage = 0;
-    elems[0].unk14 = 0;
-    elems[0].unk4 = 0;
+    elems[0].method = 0;
+    elems[0].offset = 0;
     elems[0].stream = 0;
     elems[0].usageIndex = 0;
-    elems[1].unk8 = 1;
+    elems[1].type = 1;
     elems[1].usage = 5;
-    elems[1].unk14 = 0;
-    elems[1].unk4 = 0x10;
+    elems[1].method = 0;
+    elems[1].offset = 0x10;
     elems[1].stream = 0;
     elems[1].usageIndex = 0;
 
@@ -870,16 +870,16 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
     }
 
     GraphicsStructures::VertexElement *elements = new GraphicsStructures::VertexElement[3];
-    elements[0].unk8 = 3;
+    elements[0].type = 3;
     elements[0].usage = 0;
-    elements[0].unk14 = 0;
-    elements[0].unk4 = 0;
+    elements[0].method = 0;
+    elements[0].offset = 0;
     elements[0].stream = 0;
     elements[0].usageIndex = 0;
-    elements[1].unk8 = 1;
+    elements[1].type = 1;
     elements[1].usage = 5;
-    elements[1].unk14 = 0;
-    elements[1].unk4 = 16;
+    elements[1].method = 0;
+    elements[1].offset = 16;
     elements[1].stream = 0;
     elements[1].usageIndex = 0;
     elements[2].stream = -1;
@@ -969,10 +969,10 @@ bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, 
     if (!directDriver)
         return false;
 
-    if (!directDriver->vfunction42()->SupportsShaderModel(2))
+    if (!directDriver->GetCapabilities()->SupportsShaderModel(2))
         return false;
 
-    bool lowEnd = !directDriver->vfunction42()->SupportsShaderModel(3);
+    bool lowEnd = !directDriver->GetCapabilities()->SupportsShaderModel(3);
     Renderer::SetLowEndHardwareMode(lowEnd);
     Renderer::AutoDetectVideoSettings();
 
@@ -993,7 +993,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, 
         Renderer::CreateRenderer(directDriver, reinterpret_cast<HWND>(window), &ECBase::ECString(L"MainRenderTexture"),
                                  width, height, 0, 0x21, true, true, false, 0);
 
-    GraphicsStructures::Font *font = renderer->unk3C;
+    GraphicsStructures::Font *font = renderer->consoleFont;
     GraphicsStructures::InitializePrimitives(directDriver, font, 0xf);
     SetClearFlags(renderer, 3);
 
@@ -1178,7 +1178,7 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
         EC::WorldTimer *timer = g_clientExoApp->worldTimer;
         app->UpdateGUI(delta, timer->GetDeltaSeconds());
     }
-    if (renderer->vf34() != 0 && renderer->vf34()->IsPlaying())
+    if (renderer->GetMoviePlayer() != 0 && renderer->GetMoviePlayer()->IsPlaying())
     {
         if (stepWorld)
         {
@@ -1230,7 +1230,7 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
     }
     Graphics::SelectRenderThreadDriver(false);
     HandleDeviceEvents();
-    if (renderer->vf34() != 0 && renderer->vf34()->IsPlaying())
+    if (renderer->GetMoviePlayer() != 0 && renderer->GetMoviePlayer()->IsPlaying())
     {
         WaitForRenderThread();
         renderThreadDriver->BeginScene();
@@ -1438,8 +1438,8 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
             f150 = 0;
         }
         DisplayMovies();
-        if (renderer->vf2C() != 0)
-            renderThreadDriver->BindSwapSurface(renderer->vf2C());
+        if (renderer->GetSwapChain() != 0)
+            renderThreadDriver->BindSwapSurface(renderer->GetSwapChain());
         DrawGuiMovies();
     }
     DrawOverlaySceneAndConsole();

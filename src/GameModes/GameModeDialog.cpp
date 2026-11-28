@@ -235,17 +235,17 @@ bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseM
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
-    bool take =
-        offeredReplies.size() > (unsigned)message.unk4 && !continueWaitsForClick &&
-        (*(int *)offeredReplies.At(message.unk4) == -1 ||
-         ((int *)conversation->GetLineLocString(*(unsigned int *)offeredReplies.At(message.unk4)).GetText())[5] == 0);
+    bool take = offeredReplies.size() > (unsigned)message.responseIndex && !continueWaitsForClick &&
+                (*(int *)offeredReplies.At(message.responseIndex) == -1 ||
+                 ((int *)conversation->GetLineLocString(*(unsigned int *)offeredReplies.At(message.responseIndex))
+                      .GetText())[5] == 0);
     if (!take)
     {
-        bool ok = QueueReply(message.unk4);
+        bool ok = QueueReply(message.responseIndex);
         if (ok)
         {
             GUI::InvokeCallbackMessage cb(L"conversation", L"Conversation.HandleResponseSelection",
-                                          ECBase::ECString((long)message.unk4, (const wchar_t *)0));
+                                          ECBase::ECString((long)message.responseIndex, (const wchar_t *)0));
             SendToGUISystem(cb, g_clientExoApp->guiSystem);
         }
         return ok;
@@ -297,7 +297,7 @@ bool GameModeDialog::TakeReply(int index)
         CGameObject *gameObject = g_clientExoApp->GetGameObjectById(speakerId);
         if (gameObject)
         {
-            CCObject *speaker = reinterpret_cast<CCObject *>(gameObject->vf18());
+            CCObject *speaker = reinterpret_cast<CCObject *>(gameObject->AsObject());
             if (speaker)
             {
                 static_cast<SEffectsHolder *>(speaker)->GetAnimation()->StopVoice(true, skipped);
@@ -419,7 +419,7 @@ static __forceinline bool IsSpeakerVoiceFinished(GameModeDialog *d)
     CGameObject *gameObject = g_clientExoApp->GetGameObjectById(d->speakerId);
     if (gameObject)
     {
-        CCObject *speaker = reinterpret_cast<CCObject *>(gameObject->vf18());
+        CCObject *speaker = reinterpret_cast<CCObject *>(gameObject->AsObject());
         if (speaker)
         {
             AnimBase *anim = static_cast<SEffectsHolder *>(speaker)->GetAnimation();

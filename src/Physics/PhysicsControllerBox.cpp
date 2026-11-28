@@ -70,7 +70,8 @@ class NxController
 // src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
 // FUNCTION: 0x008381A0
 Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, NxController *controller)
-    : scene(scene), controller(controller), unk0C(true), unk0D(false), unk0E(false), unk0F(true)
+    : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
+      collisionEnabled(true)
 {
     *(int *)controller->GetUserData() = (int)this;
 }

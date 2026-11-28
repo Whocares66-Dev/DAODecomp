@@ -71,7 +71,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
 // From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp
 // FUNCTION: 0x0056EB00
 GraphicsStructures::Morph::Morph(void *manager)
-    : name(), nodes(NodeInfo()), manager(manager), unk90(0), unkA0(0),
+    : name(), nodes(NodeInfo()), manager(manager), partNames(0), tintFileNames(0),
       targets(std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> >())
 {
 }

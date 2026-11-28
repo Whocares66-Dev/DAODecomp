@@ -3,7 +3,7 @@
 class AcquireItemMessage : public Messages::GameMessage
 {
   public:
-    AcquireItemMessage() : field_0x4(0)
+    AcquireItemMessage() : itemId(0)
     {
     }
     virtual void *GetName();
@@ -15,7 +15,7 @@ class AcquireItemMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    int field_0x4;
+    unsigned int itemId;
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

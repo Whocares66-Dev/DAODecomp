@@ -43,8 +43,9 @@ void GUI::GUIMap::StampBrush(float *pos)
         float seed = pos[0] * 10.0 + pos[1];
         srand(*(unsigned int *)&seed);
         Quaternion::FromYawPitchRoll(&q, (float)(rand() % 0x168), 0.0f, 0.0f);
-        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)unkE4->partMatrix, &q.x, pos, &scale.x);
-        unkD8->Render(unkD4, unkE4, (void *)1);
+        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)brushRenderContext->partMatrix, &q.x, pos,
+                                                         &scale.x);
+        visibilityBrushMaterial->Render(brushBatch, brushRenderContext, (void *)1);
     }
 }
 
@@ -62,7 +63,7 @@ void GUI::GUIMap::BeginMaskRender(bool clear)
             driver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
             driver->Clear(1);
         }
-        driver->vfunction68(unkE0);
+        driver->ApplyViewport(maskViewport);
     }
 }
 
@@ -83,35 +84,35 @@ void GUI::GUIMap::EndMaskRender()
 void GUI::GUIMap::ReleaseMaskResources()
 {
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    if (unkD4 != 0)
+    if (brushBatch != 0)
     {
-        driver->DestroyBatch(unkD4);
-        unkD4 = 0;
+        driver->DestroyBatch(brushBatch);
+        brushBatch = 0;
     }
-    if (unkD0 != 0)
+    if (brushVertexStream != 0)
     {
-        driver->DestroyStream(unkD0);
-        unkD0 = 0;
+        driver->DestroyStream(brushVertexStream);
+        brushVertexStream = 0;
     }
-    if (unkE0 != 0)
+    if (maskViewport != 0)
     {
-        driver->DestroyViewport(unkE0);
-        unkE0 = 0;
+        driver->DestroyViewport(maskViewport);
+        maskViewport = 0;
     }
-    if (unkE4 != 0)
+    if (brushRenderContext != 0)
     {
-        ::operator delete(unkE4);
-        unkE4 = 0;
+        ::operator delete(brushRenderContext);
+        brushRenderContext = 0;
     }
-    if (unkDC != 0)
+    if (fogBrushMaterial != 0)
     {
-        delete unkDC;
-        unkDC = 0;
+        delete fogBrushMaterial;
+        fogBrushMaterial = 0;
     }
-    if (unkD8 != 0)
+    if (visibilityBrushMaterial != 0)
     {
-        delete unkD8;
-        unkD8 = 0;
+        delete visibilityBrushMaterial;
+        visibilityBrushMaterial = 0;
     }
 }
 
@@ -167,12 +168,12 @@ void GUI::GUIMap::OnShow()
 GUI::GUIMap::GUIMap(const GUIMap &other)
     : GUIScene(other), maskActive(other.maskActive), brushScale(other.brushScale), holder(other.holder)
 {
-    unkD0 = other.unkD0;
-    unkD4 = other.unkD4;
-    unkD8 = other.unkD8;
-    unkDC = other.unkDC;
-    unkE0 = other.unkE0;
-    unkE4 = other.unkE4;
+    brushVertexStream = other.brushVertexStream;
+    brushBatch = other.brushBatch;
+    visibilityBrushMaterial = other.visibilityBrushMaterial;
+    fogBrushMaterial = other.fogBrushMaterial;
+    maskViewport = other.maskViewport;
+    brushRenderContext = other.brushRenderContext;
 }
 
 // FUNCTION: 0x0072F9A0
@@ -184,11 +185,11 @@ SmartData::SmartObject *GUI::GUIMap::Clone()
 // FUNCTION: 0x0072FA10
 GUI::GUIMap::GUIMap() : GUIScene(L"Map", L"Map", 3, 10, 0), maskActive(false), brushScale(0.0f), holder(0)
 {
-    unkD0 = 0;
-    unkD4 = 0;
-    unkD8 = 0;
-    unkDC = 0;
-    unkE0 = 0;
-    unkE4 = 0;
+    brushVertexStream = 0;
+    brushBatch = 0;
+    visibilityBrushMaterial = 0;
+    fogBrushMaterial = 0;
+    maskViewport = 0;
+    brushRenderContext = 0;
     CreateMaskResources();
 }

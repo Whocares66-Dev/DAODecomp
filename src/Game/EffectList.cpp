@@ -200,7 +200,7 @@ void EffectList::ReadFromSave(void *resGffArg, void *parentStructArg, void *bloc
                     resGff->GetListElement(&elem, list, index);
                     effect = new CGameEffect(0);
                     emptyBlock.block = 0;
-                    emptyBlock.unk4 = 0;
+                    emptyBlock.blockOffset = 0;
                     emptyBlock.offset = 0;
                     effect->ReadFromSave(resGff, (unsigned int)&elem, &emptyBlock);
                     AddEffect(effect);

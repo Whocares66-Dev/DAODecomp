@@ -698,7 +698,7 @@ bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, void *p3)
     if (sem != 0)
     {
         MaterialTechnique *technique = (MaterialTechnique *)sem->GetTechnique();
-        std::vector<MaterialPass *> *passes = technique->vf0C();
+        std::vector<MaterialPass *> *passes = technique->GetPasses();
         typedef MaterialPass **(std::vector<MaterialPass *>::*FirstFn)();
         MaterialPass **first =
             (passes->*reinterpret_cast<FirstFn>(
@@ -974,7 +974,7 @@ bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *reques
     unsigned int key = parameter->nameId;
     void *value = 0;
     unsigned int size = 0;
-    switch (parameter->vf18())
+    switch (parameter->GetType())
     {
     case 0: {
         typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureValues;

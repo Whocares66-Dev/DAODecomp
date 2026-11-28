@@ -40,14 +40,14 @@ void __stdcall GraphicsStructures::WriteVertexDeclaratorElement(VertexElement *e
 {
     Gff4::TemplateView buf;
     ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5a), reinterpret_cast<unsigned int *>(&e->stream));
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5b), reinterpret_cast<unsigned int *>(&e->unk4));
-    unsigned int v = e->unk8;
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5b), reinterpret_cast<unsigned int *>(&e->offset));
+    unsigned int v = e->type;
     ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5c), &v);
     v = e->usage;
     ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5d), &v);
     ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5e),
                        reinterpret_cast<unsigned int *>(&e->usageIndex));
-    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5f), reinterpret_cast<unsigned int *>(&e->unk14));
+    ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5f), reinterpret_cast<unsigned int *>(&e->method));
 }
 
 // FUNCTION: 0x0059FA80

@@ -78,24 +78,24 @@ class IRoomLayout
     virtual void Load(int index, void *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
-                          int unused) = 0;           // slot 7 (CRoom 0x005D31D0)
-    virtual void Unload(void *layout, int arg2) = 0; // slot 8 (CRoom 0x005D30E0)
-    virtual int GetIndex() = 0;                      // slot 9 (CRoom 0x005D33D0)
-    virtual int *GetModelPlacements() = 0;           // slot 10 (CRoom 0x005D33F0)
-    virtual int GetModelPlacementCount() = 0;        // slot 11 (CRoom 0x005D3400)
-    virtual void *GetName();                         // slot 12, 0x00423E70
-    virtual float GetFogMaxDistance();               // slot 13, 0x005CE2F0
-    virtual float GetFogMinDistance();               // slot 14, 0x005CE300
-    virtual float GetFogMaxIntensity();              // slot 15, 0x005CE310
-    virtual void vf40(const Math::Vector4f &value);  // slot 16, Stub::SetVector4_0x50 0x005CE3A0
-    virtual void SetFogMaxDistance(float);           // slot 17, 0x005CE320
-    virtual void SetFogMinDistance(float);           // slot 18, 0x005CE330
-    virtual void SetFogMaxIntensity(float);          // slot 19, 0x005CE340
-    virtual int GetState();                          // slot 20, 0x005D33B0
-    virtual bool CanSeeRoom(int roomNumber) = 0;     // slot 21 (CRoom 0x005D22E0)
-    virtual void SetSeen(int state, int immediate);  // slot 22, 0x00A29220 (two arguments:
-                                                     // CRoom::SetSeen 0x005D2210 overrides it)
-    virtual void UpdateDarkness(float seconds);      // slot 23, Stub::NoOp_4 0x00455850 (CRoom 0x005D2DF0)
+                          int unused) = 0;                 // slot 7 (CRoom 0x005D31D0)
+    virtual void Unload(void *layout, int arg2) = 0;       // slot 8 (CRoom 0x005D30E0)
+    virtual int GetIndex() = 0;                            // slot 9 (CRoom 0x005D33D0)
+    virtual int *GetModelPlacements() = 0;                 // slot 10 (CRoom 0x005D33F0)
+    virtual int GetModelPlacementCount() = 0;              // slot 11 (CRoom 0x005D3400)
+    virtual void *GetName();                               // slot 12, 0x00423E70
+    virtual float GetFogMaxDistance();                     // slot 13, 0x005CE2F0
+    virtual float GetFogMinDistance();                     // slot 14, 0x005CE300
+    virtual float GetFogMaxIntensity();                    // slot 15, 0x005CE310
+    virtual void SetFogColor(const Math::Vector4f &value); // slot 16, Stub::SetVector4_0x50 0x005CE3A0
+    virtual void SetFogMaxDistance(float);                 // slot 17, 0x005CE320
+    virtual void SetFogMinDistance(float);                 // slot 18, 0x005CE330
+    virtual void SetFogMaxIntensity(float);                // slot 19, 0x005CE340
+    virtual int GetState();                                // slot 20, 0x005D33B0
+    virtual bool CanSeeRoom(int roomNumber) = 0;           // slot 21 (CRoom 0x005D22E0)
+    virtual void SetSeen(int state, int immediate);        // slot 22, 0x00A29220 (two arguments:
+                                                           // CRoom::SetSeen 0x005D2210 overrides it)
+    virtual void UpdateDarkness(float seconds);            // slot 23, Stub::NoOp_4 0x00455850 (CRoom 0x005D2DF0)
     virtual void Update(float seconds,
                         void *layout); // slot 24, Stub::NoOp_8 0x00738C90 (CRoom 0x005D2E60)
     virtual GraphicsStructures::SpeedTreeForest *GetCollisionTreeForest(); // slot 25, 0x005CE350
@@ -121,26 +121,23 @@ class IRoomLayout
     // in the address library
     void NoOp();
 
-    int unk10;        // +0x10: 0 in the constructor (0x00A29436)
-    int roomId;       // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores
-                      // the room's number (0x005D3699)
-    char pad_0018[8]; // +0x18
-    float unk20, unk24,
-        unk28;        // +0x20..0x28: 0.0f in the constructor (0x00A2943F..0x00A29445)
-    char pad_002C[4]; // +0x2C
-    float unk30, unk34, unk38,
-        unk3C;                         // +0x30..0x3C: 0.0f in the constructor (0x00A29448..0x00A29451)
-    Math::Vector4f dynShadowDirection; // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
-                                       // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
-    float unk50, unk54,
-        unk58;                                       // +0x50..0x58: 0.0f in the constructor (0x00A294CF..0x00A294D5)
-    char pad_005C[4];                                // +0x5C
-    float fogMaxDistance;                            // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
-                                                     // slot 13
-    float fogMinDistance;                            // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
-    float fogMaxIntensity;                           // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
-    unsigned char dynShadowEnabled;                  // +0x6C: 1 in the constructor (0x00A294D8);
-                                                     // LoadRml 0x005D3972 stores it
+    EC::ChunkManager *chunkManager;        // +0x10: assigned by ChunkManager when it creates the room or chunk
+    int roomId;                            // +0x14: -1 in the constructor (0x00A2943C); CRoom::CRoom stores
+                                           // the room's number (0x005D3699)
+    char pad_0018[8];                      // +0x18
+    float positionX, positionY, positionZ; // +0x20..0x28: placement position from RML field 4
+    char pad_002C[4];                      // +0x2C
+    float rotationX, rotationY, rotationZ, rotationW; // +0x30..0x3C: placement quaternion from RML field 5
+    Math::Vector4f dynShadowDirection;                // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
+                                                      // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
+    float fogColorRed, fogColorGreen, fogColorBlue;   // +0x50..0x58: SetFogColor, initially white
+    char pad_005C[4];                                 // +0x5C
+    float fogMaxDistance;                             // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
+                                                      // slot 13
+    float fogMinDistance;                             // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]
+    float fogMaxIntensity;                            // +0x68: stored from 0x00AE7BD8 (0x00A294EE)
+    unsigned char dynShadowEnabled;                   // +0x6C: 1 in the constructor (0x00A294D8);
+                                                      // LoadRml 0x005D3972 stores it
     CResRef name;                                    // +0x6D: 0x41 bytes, constructed by 0x00A29E50 (lea ecx,[esi+0x6D]
                                                      // at 0x00A29488); EC::ChunkManager::LoadInteriorRooms 0x005C9084
                                                      // lowers the room's name into it through CResRef::CopyLowered
@@ -155,32 +152,29 @@ class IRoomLayout
     ECBase::ECDynArray<unsigned int> connectivityList; // +0xD0: constructor 0x00519A40 at 0x00A2951E, the same
                                                        // as visibilityList's (lightVisList's and sceneObjects'
                                                        // are 0x0040D610)
-    int unkE0;                                         // +0xE0: 0 in the constructor (0x00A29523)
-    char pad_00E4[0xC];                                // +0xE4
-    Vector3 unkF0;                                     // +0xF0..0xF8: a copy of Vector3::Zero() (the constructor
-                                                       // inlines it once, 0x00A29529..0x00A29577)
-    char pad_00FC[4];                                  // +0xFC
-    int seenState;                                     // +0x100: SetSeen 0x005D2214 mov [ecx+0x100],eax
-    GraphicsStructures::SpeedTreeForest *forest104;    // +0x104: 0 in the constructor (0x00A2957D); released by
-                                                       // ~IRoomLayout (0x00A29110)
-    GraphicsStructures::SpeedTreeForest *forest108;    // +0x108: 0 in the constructor (0x00A29583); released by
-                                                       // ~IRoomLayout (0x00A29145)
-    TreeInstanceArray treeInstances;                   // +0x10C: constructor 0x00A287A0 at 0x00A29589 (8 bytes)
-    char pad_0114[0xC];                                // +0x114: up to the 16-aligned AABB
-    Math::AABB bounds;                                 // +0x120, 0x140 bytes: vftable 0x00AE70BC stored at
-                                                       // 0x00A29596; SetBounds writes min +0x230, max +0x240
-    Renderer::FrameBufferEffects *frameBufferEffects;  // +0x260: 0 in the constructor (0x00A295D2); slot 2
-                                                       // creates it (0x00A285A4)
-    int loadState;                                     // +0x264: 3 in the constructor (0x00A295D8)
-    int requestedState;                                // +0x268: 0 (0x00A295E2); CRoom::SetState stores it
-                                                       // (0x005D3202)
-    int unk26C;                                        // +0x26C: 0 (0x00A295E8)
-    unsigned char rmlLoaded;                           // +0x270: 0 (0x00A295EE); LoadRml tests and sets it
-    char pad_0271[7];                                  // +0x271
-    RoomMask masks;                                    // +0x278: the room's own bit and the bits of the rooms it
-                                                       // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
-                                                       // BuildVisibilityMasks 0x00A29025
-    int poolIds[4];                                    // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
+    int treeForestFlags;        // +0xE0: bit 0 is set when the chunk adds the forests to the scene
+    char pad_00E4[0xC];         // +0xE4
+    Vector3 layoutBoundsCenter; // +0xF0..0xF8: midpoint of the parent layout bounds
+    char pad_00FC[4];           // +0xFC
+    int seenState;              // +0x100: SetSeen 0x005D2214 mov [ecx+0x100],eax
+    GraphicsStructures::SpeedTreeForest *collisionTreeForest; // +0x104: released by ~IRoomLayout (0x00A29110)
+    GraphicsStructures::SpeedTreeForest *plainTreeForest;     // +0x108: released by ~IRoomLayout (0x00A29145)
+    TreeInstanceArray treeInstances;                          // +0x10C: constructor 0x00A287A0 at 0x00A29589 (8 bytes)
+    char pad_0114[0xC];                                       // +0x114: up to the 16-aligned AABB
+    Math::AABB bounds;                                        // +0x120, 0x140 bytes: vftable 0x00AE70BC stored at
+                                                              // 0x00A29596; SetBounds writes min +0x230, max +0x240
+    Renderer::FrameBufferEffects *frameBufferEffects;         // +0x260: 0 in the constructor (0x00A295D2); slot 2
+                                                              // creates it (0x00A285A4)
+    int loadState;                                            // +0x264: 3 in the constructor (0x00A295D8)
+    int requestedState;                                       // +0x268: 0 (0x00A295E2); CRoom::SetState stores it
+                                                              // (0x005D3202)
+    int unk26C;                                               // +0x26C: 0 (0x00A295E8)
+    unsigned char rmlLoaded;                                  // +0x270: 0 (0x00A295EE); LoadRml tests and sets it
+    char pad_0271[7];                                         // +0x271
+    RoomMask masks;                                           // +0x278: the room's own bit and the bits of the rooms it
+                    // sees; zeroed by the constructor (0x00A295F4..0x00A2962A),
+                    // BuildVisibilityMasks 0x00A29025
+    int poolIds[4]; // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
     ECBase::ECDynArray<GraphicsStructures::Object *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                                    // (structs.csv sceneObjects)
     char pad_02B8[8];                                              // +0x2B8

@@ -20,7 +20,7 @@ class MaterialTextureParam : public MaterialParam
     virtual ECBase::PoolCharString GetSamplerName() const;    // 0x005106E0
     virtual bool Apply(void *vs, void *ps, void *unknown,
                        void *driver); // 0x0050F7E0
-    virtual int vf18();               // 0x004137B0
+    virtual int GetType();            // 0x004137B0
     virtual void SetValue(const void *data, unsigned int bytes,
                           void *pass); // 0x0050F8F0
 

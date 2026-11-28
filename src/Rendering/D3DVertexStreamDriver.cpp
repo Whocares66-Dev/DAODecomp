@@ -19,12 +19,12 @@ void D3DDriver::D3DVertexStreamDriver::OnDeviceReset(IDirect3DDevice9 *device)
     {
         lost = false;
         IDirect3DVertexBuffer9 *vb = 0;
-        device->CreateVertexBuffer(size1C, usage, 0, D3DPOOL_DEFAULT, &vb, 0);
+        device->CreateVertexBuffer(bufferSize, usage, 0, D3DPOOL_DEFAULT, &vb, 0);
         if (shadowCopy && vb)
         {
             void *data = 0;
             vb->Lock(0, 0, &data, 0);
-            memcpy(data, shadowCopy, size1C);
+            memcpy(data, shadowCopy, bufferSize);
             vb->Unlock();
             t.flag = false;
         }
@@ -82,8 +82,8 @@ bool D3DDriver::D3DVertexStreamDriver::BindStream(D3DStateCache *cache, unsigned
     }
     else if (mode == 0)
     {
-        if (unk4C != 1)
-            cache->SetStreamSourceFreq(stream, unk4C, false);
+        if (streamFrequency != 1)
+            cache->SetStreamSourceFreq(stream, streamFrequency, false);
     }
     cache->SetStreamSource(stream, vertexBuffer, offset, stride, false);
     return true;
@@ -105,8 +105,8 @@ void D3DDriver::D3DVertexStreamDriver::GetMemoryFootprint(int *objectBytes, int 
     *objectBytes = 0;
     *bufferBytes = 0;
     *objectBytes += 0x50;
-    *objectBytes = size1C + *objectBytes;
-    *bufferBytes += size1C;
+    *objectBytes = bufferSize + *objectBytes;
+    *bufferBytes += bufferSize;
 }
 
 // From
@@ -131,7 +131,7 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
     vertexBuffer = vb;
     this->usage = usage;
     frequencyMode = 0;
-    unk4C = p5;
+    streamFrequency = p5;
     if (p6 == true)
         frequencyMode = 2;
     else if (p7 == true)
@@ -158,5 +158,5 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
 // FUNCTION: 0x00870810
 void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
-    tally->Add((unsigned int)vertexBuffer, size1C);
+    tally->Add((unsigned int)vertexBuffer, bufferSize);
 }

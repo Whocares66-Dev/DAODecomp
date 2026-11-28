@@ -427,7 +427,7 @@ bool CutscenePlayer::Update(float dt)
                             cameraActor->fov);
                 }
                 state = 3;
-                if (unk98 && scene && g_graphics->GetCurrentScene() != scene)
+                if (ownsScene && scene && g_graphics->GetCurrentScene() != scene)
                 {
                     savedScene = g_graphics->GetCurrentScene();
                     EclipseGame::Get()->SetCurrentScene(scene);
@@ -502,7 +502,7 @@ bool CutscenePlayer::Update(float dt)
         accumulator = dt;
         float oldTime = clock;
         clock = (float)(int)(accumulator * fps + 0.5) / fps;
-        if (field_0x118 || clock < oldTime)
+        if (seekMode || clock < oldTime)
         {
             oldTime = 0.0f;
             for (unsigned i = 0; i < actors.size(); ++i)

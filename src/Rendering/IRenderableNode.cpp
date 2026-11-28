@@ -130,7 +130,7 @@ int ObjectNodeMesh::GetPrimitiveCount()
     int count = 0;
     if (batch != 0)
     {
-        count = batch->vf0C();
+        count = batch->GetPrimitiveCount();
     }
     return count;
 }
@@ -152,7 +152,7 @@ bool ObjectNodeMesh::GetTextureDefaultName(void *name, void *out)
         {
             MaterialSemantic *semantic = (*semantics)[i];
             MaterialTechnique *tech = reinterpret_cast<MaterialTechnique *>(semantic->GetTechnique());
-            ECBase::ECDynArray<MaterialPass *> *passes = tech->vf0C();
+            ECBase::ECDynArray<MaterialPass *> *passes = tech->GetPasses();
             int passCount = static_cast<int>(passes->size());
             for (int j = 0; j < passCount; ++j)
             {
@@ -207,7 +207,7 @@ int ObjectNodeMesh::GetVertexCount()
 // FUNCTION: 0x00564950
 int ObjectNodeMesh::GetRoomId()
 {
-    return vf40();
+    return GetAssignedRoomId();
 }
 
 // FUNCTION: 0x005B0CB0
@@ -224,7 +224,7 @@ bool ObjectNodeMesh::RemoveTextureParameter(unsigned int name)
 // FUNCTION: 0x005B0EE0
 float *ObjectNodeMesh::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&unk20);
+    return reinterpret_cast<float *>(&objectWorldMatrix);
 }
 
 // FUNCTION: 0x005B2260

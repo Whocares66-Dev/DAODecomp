@@ -14,22 +14,10 @@ class ShaderParameter
     unsigned PackMember(unsigned *dst, unsigned **source, unsigned rows, unsigned columns, unsigned elements,
                         unsigned *bytes, int memberKind);
     std::string name;
-    union {
-        int kind;
-        int unk1C;
-        int type;
-    };
-    union {
-        unsigned registerIndex;
-        unsigned startRegister;
-        unsigned unk20;
-    };
-    union {
-        unsigned registerCount;
-        unsigned count;
-        unsigned unk24;
-    };
-    int unk28;
+    int kind;
+    unsigned registerIndex;
+    unsigned registerCount;
+    int parameterShape;
     ECBase::ECDynArray<unsigned char> v2c;
     ECBase::ECDynArray<ShaderMember> members;
 };

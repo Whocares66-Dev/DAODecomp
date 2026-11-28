@@ -80,24 +80,24 @@ class EclipseUmbraScene
     void UpdateUmbraCamera(ICameraInternal *cam); // 0x00466A20
 
     // VC8 pads 12 bytes after the vptr (+0x04..+0x0F) due to 16-byte alignment of
-    // Math::Vector4f unk30.
-    Graphics::ISceneInstance *scene;  // +0x10
-    EclipseUmbraCommander *unk14;     // +0x14
-    Umbra::Cell *unk18;               // +0x18
-    Umbra::Cell *unk1C;               // +0x1C
-    Umbra::Cell *unk20;               // +0x20
-    Umbra::Camera *camera;            // +0x24
-    Graphics::ICamera *unk28;         // +0x28 the view camera: EclipseUmbraCommander::command
-                                      // 0x0045C8E0 calls GetPosition, GetForward, GetUp
-    Umbra::SphereModel *unk2C;        // +0x2C
-    Math::Vector4f unk30;             // +0x30
-    unsigned int unk40;               // +0x40
-    unsigned int unk44;               // +0x44
-    float unk48;                      // +0x48
-    unsigned char unk4C;              // +0x4C
-    unsigned char unk4D;              // +0x4D
-    char pad4E[2];                    // +0x4E
-    ECBase::ECDynArray<void *> unk50; // +0x50
+    // Math::Vector4f viewPosition.
+    Graphics::ISceneInstance *scene;       // +0x10
+    EclipseUmbraCommander *umbraCommander; // +0x14
+    Umbra::Cell *cameraCell;               // +0x18
+    Umbra::Cell *shadowCell;               // +0x1C
+    Umbra::Cell *unk20;                    // +0x20
+    Umbra::Camera *camera;                 // +0x24
+    Graphics::ICamera *viewCamera;         // +0x28 the view camera: EclipseUmbraCommander::command
+                                           // 0x0045C8E0 calls GetPosition, GetForward, GetUp
+    Umbra::SphereModel *unitSphereModel;   // +0x2C
+    Math::Vector4f viewPosition;           // +0x30
+    unsigned int gui3dMaskLow;             // +0x40
+    unsigned int gui3dMaskHigh;            // +0x44
+    float cutoff;                          // +0x48
+    unsigned char cutoffEnabled;           // +0x4C
+    unsigned char renderingSuspended;      // +0x4D
+    char pad4E[2];                         // +0x4E
+    ECBase::ECDynArray<void *> unk50;      // +0x50
     ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *> emitters; // +0x60
     unsigned long unk70;                                                  // +0x70
 

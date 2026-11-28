@@ -1063,7 +1063,7 @@ bool SaveLoadProxy::HandleMessage_DeleteSaveGameMessage(const DeleteSaveGameMess
 // FUNCTION: 0x006D1790
 bool SaveLoadProxy::HandleMessage_SelectHeroMessage(const SelectHeroMessage &msg)
 {
-    int idx = msg.unk4;
+    int idx = msg.heroIndex;
     if (idx >= 0)
     {
         ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
@@ -1288,7 +1288,7 @@ void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
 // FUNCTION: 0x006D1C40
 bool SaveLoadProxy::HandleMessage_SetSaveLoadModeMessage(const SetSaveLoadModeMessage &message)
 {
-    SetMode(message.unk4);
+    SetMode(message.saveLoadMode);
     return true;
 }
 

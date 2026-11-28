@@ -67,7 +67,7 @@ float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int param_2, u
             }
             if (grid->CellCounter(local_14, param_2) != 0)
             {
-                param_3 = abstraction->unk0 * 2;
+                param_3 = abstraction->blockSize * 2;
                 local_10 = (float)(int)param_3 + local_10;
             }
             if (grid != 0)
@@ -100,7 +100,7 @@ float Pathfinding::MapAbstractionSearchEnvironment::Cost(unsigned int param_2, u
                 }
                 if (penalty)
                 {
-                    *(volatile unsigned int *)&param_3 = abstraction->unk0 * 2;
+                    *(volatile unsigned int *)&param_3 = abstraction->blockSize * 2;
                     local_10 = (float)(int)param_3 + local_10;
                 }
             }

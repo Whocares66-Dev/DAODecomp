@@ -153,11 +153,11 @@ class GUITooltips : public GUIScene
     virtual ~GUITooltips();
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        unkC0, unkE8, unk110;
+        tooltipText, tooltipCompare0, tooltipCompare1;
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        unk138, unk148, unk158;
+        tooltipType, hostAnchor, tooltipAnchor;
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        unk168, unk178, unk188, unk198, unk1A8, unk1B8;
+        minTooltipWidth, maxTooltipWidth, hostX, hostY, hostWidth, hostHeight;
 };
 } // namespace GUI
 __forceinline unsigned NameHash(const ECBase::ECString &name)
@@ -180,21 +180,21 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, void *membe
 }
 // FUNCTION: 0x00725410
 GUI::GUITooltips::GUITooltips()
-    : GUIScene(L"Tooltips", L"Tooltips", 8, 0, 0), unkC0(ECBase::ECString()), unkE8(ECBase::ECString()),
-      unk110(ECBase::ECString()), unk138(0), unk148(0), unk158(0), unk168(0.0f), unk178(0.0f), unk188(0.0f),
-      unk198(0.0f), unk1A8(0.0f), unk1B8(0.0f)
+    : GUIScene(L"Tooltips", L"Tooltips", 8, 0, 0), tooltipText(ECBase::ECString()), tooltipCompare0(ECBase::ECString()),
+      tooltipCompare1(ECBase::ECString()), tooltipType(0), hostAnchor(0), tooltipAnchor(0), minTooltipWidth(0.0f),
+      maxTooltipWidth(0.0f), hostX(0.0f), hostY(0.0f), hostWidth(0.0f), hostHeight(0.0f)
 {
     RegisterObject(this, L"GUITooltips");
-    RegisterMember(this, &unkC0, L"TooltipText");
-    RegisterMember(this, &unkE8, L"TooltipCompare0");
-    RegisterMember(this, &unk110, L"TooltipCompare1");
-    RegisterMember(this, &unk138, L"TooltipType");
-    RegisterMember(this, &unk148, L"HostAnchor");
-    RegisterMember(this, &unk158, L"TooltipAnchor");
-    RegisterMember(this, &unk168, L"MinTooltipWidth");
-    RegisterMember(this, &unk178, L"MaxTooltipWidth");
-    RegisterMember(this, &unk188, L"HostX");
-    RegisterMember(this, &unk198, L"HostY");
-    RegisterMember(this, &unk1A8, L"HostWidth");
-    RegisterMember(this, &unk1B8, L"HostHeight");
+    RegisterMember(this, &tooltipText, L"TooltipText");
+    RegisterMember(this, &tooltipCompare0, L"TooltipCompare0");
+    RegisterMember(this, &tooltipCompare1, L"TooltipCompare1");
+    RegisterMember(this, &tooltipType, L"TooltipType");
+    RegisterMember(this, &hostAnchor, L"HostAnchor");
+    RegisterMember(this, &tooltipAnchor, L"TooltipAnchor");
+    RegisterMember(this, &minTooltipWidth, L"MinTooltipWidth");
+    RegisterMember(this, &maxTooltipWidth, L"MaxTooltipWidth");
+    RegisterMember(this, &hostX, L"HostX");
+    RegisterMember(this, &hostY, L"HostY");
+    RegisterMember(this, &hostWidth, L"HostWidth");
+    RegisterMember(this, &hostHeight, L"HostHeight");
 }

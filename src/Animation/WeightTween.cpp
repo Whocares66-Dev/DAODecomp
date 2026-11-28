@@ -15,25 +15,25 @@ struct Seg
 // FUNCTION: 0x008150F0
 Animation::WeightTween::WeightTween()
 {
-    unk4 = 0.0f;
-    unk0 = 0;
+    currentWeight = 0.0f;
+    interpolationMode = 0;
 }
 
 // From src/Animation/0x00815100_Animation_WeightTween_SetImmediate.cpp
 // FUNCTION: 0x00815100
 void Animation::WeightTween::SetImmediate(float value)
 {
-    unk0 = 0;
-    unk4 = value;
+    interpolationMode = 0;
+    currentWeight = value;
 }
 
 // From src/Animation/0x00815110_Animation_WeightTween_SetCurve.cpp
 // FUNCTION: 0x00815110
 void Animation::WeightTween::SetCurve(void *c, unsigned char fade)
 {
-    unk14 = 0.0f;
-    unkC = 0.0f;
-    unk0 = 3;
+    elapsedSeconds = 0.0f;
+    curveSearchStart = 0.0f;
+    interpolationMode = 3;
     curve = c;
     fadeIn = fade;
 }
@@ -42,31 +42,31 @@ void Animation::WeightTween::SetCurve(void *c, unsigned char fade)
 // FUNCTION: 0x00815130
 void Animation::WeightTween::SetLinear(float target, float blend)
 {
-    if (target == unk4)
+    if (target == currentWeight)
     {
         SetImmediate(target);
         return;
     }
-    unk0 = 1;
-    unk14 = 0.0f;
-    float old = unk4;
-    unk8 = old;
-    unkC = target;
-    unk10 = blend / fabsf(target - old);
+    interpolationMode = 1;
+    elapsedSeconds = 0.0f;
+    float old = currentWeight;
+    startWeight = old;
+    targetWeight = target;
+    fractionPerSecond = blend / fabsf(target - old);
 }
 
 // From src/Animation/0x00815190_Animation_WeightTween_SetEased.cpp
 // FUNCTION: 0x00815190
 void Animation::WeightTween::SetEased(float target, float blend)
 {
-    if (target != unk4)
+    if (target != currentWeight)
     {
-        unk0 = 2;
-        unk14 = 0.0f;
-        float old = unk4;
-        unk8 = old;
-        unkC = target;
-        unk10 = blend / fabsf(target - old);
+        interpolationMode = 2;
+        elapsedSeconds = 0.0f;
+        float old = currentWeight;
+        startWeight = old;
+        targetWeight = target;
+        fractionPerSecond = blend / fabsf(target - old);
     }
 }
 
@@ -75,26 +75,26 @@ void Animation::WeightTween::SetEased(float target, float blend)
 float Animation::WeightTween::Update(float dt)
 {
     static float s_curveSearchThreshold = 0.03333333507180214f;
-    int mode = unk0;
+    int mode = interpolationMode;
     if (mode != 0)
     {
-        float sum = unk14 + dt;
-        unk14 = sum;
+        float sum = elapsedSeconds + dt;
+        elapsedSeconds = sum;
         if (mode == 1 || mode == 2)
         {
-            float x = sum * unk10;
+            float x = sum * fractionPerSecond;
             if (!(x <= 0.0f))
             {
                 if (x >= 1.0f)
                 {
-                    SetImmediate(unkC);
-                    return (volatile float &)unk4;
+                    SetImmediate(targetWeight);
+                    return (volatile float &)currentWeight;
                 }
                 if (mode == 2)
                     x = x * x * (3.0 - 2.0 * x);
-                unk4 = (1.0f - x) * *(float *)&curve + unkC * x;
+                currentWeight = (1.0f - x) * startWeight + targetWeight * x;
             }
-            return (volatile float &)unk4;
+            return (volatile float &)currentWeight;
         }
         else if (mode == 3 && sum > 0.0f)
         {
@@ -104,12 +104,12 @@ float Animation::WeightTween::Update(float dt)
                 if (fadeIn != 0)
                 {
                     SetImmediate(1.0f - p[7]);
-                    return (volatile float &)unk4;
+                    return (volatile float &)currentWeight;
                 }
                 SetImmediate(p[7]);
-                return (volatile float &)unk4;
+                return (volatile float &)currentWeight;
             }
-            float s = unkC;
+            float s = curveSearchStart;
             Seg g;
             g.lo = s;
             g.hiS = 1.0f;
@@ -118,12 +118,12 @@ float Animation::WeightTween::Update(float dt)
             g.thr = s_curveSearchThreshold;
             while (g.thr < (float)fabs(dt))
             {
-                s = (unk14 - g.loT) / (g.hiT - g.loT);
+                s = (elapsedSeconds - g.loT) / (g.hiT - g.loT);
                 s = (1.0f - s) * g.lo + g.hiS * s;
 
                 float v = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[0] + s * 3.0 * (1.0 - s) * (1.0 - s) * p[2] +
                           s * 3.0 * s * (1.0 - s) * p[4] + s * s * s * p[6];
-                dt = unk14 - v;
+                dt = elapsedSeconds - v;
                 if (dt > 0.0f)
                 {
                     g.lo = s;
@@ -136,14 +136,14 @@ float Animation::WeightTween::Update(float dt)
                 }
             }
 
-            unk4 = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[1] + s * 3.0 * (1.0 - s) * (1.0 - s) * p[3] +
-                   s * 3.0 * s * (1.0 - s) * p[5] + s * s * s * p[7];
+            currentWeight = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[1] + s * 3.0 * (1.0 - s) * (1.0 - s) * p[3] +
+                            s * 3.0 * s * (1.0 - s) * p[5] + s * s * s * p[7];
             if (fadeIn != 0)
             {
-                unk4 = 1.0f - unk4;
-                return (volatile float &)unk4;
+                currentWeight = 1.0f - currentWeight;
+                return (volatile float &)currentWeight;
             }
         }
     }
-    return (volatile float &)unk4;
+    return (volatile float &)currentWeight;
 }

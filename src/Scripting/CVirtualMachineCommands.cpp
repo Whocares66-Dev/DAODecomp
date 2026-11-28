@@ -218,7 +218,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
             Command *c = handler->NewCommand();
             *out = c;
             b.block = 0;
-            b.unk4 = 0;
+            b.blockOffset = 0;
             b.offset = 0;
             reader = (void *)c->Read(gff, (int)&fieldId, b);
         }
@@ -229,7 +229,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         CGameEffect *p = new CGameEffect(0);
         *out = p;
         b.block = 0;
-        b.unk4 = 0;
+        b.blockOffset = 0;
         b.offset = 0;
         p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
         return 1;
@@ -240,7 +240,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void
         *out = p;
         Gff4::BlockRef b;
         b.block = 0;
-        b.unk4 = 0;
+        b.blockOffset = 0;
         b.offset = 0;
         p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
         return 1;
@@ -343,7 +343,7 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
     ECBase::ECString s2;
     GetText(g_tlkTable, 0x1bd3, &s2);
     *third = s2;
-    if (obj->vf1C())
+    if (obj->AsModule())
     {
         ECBase::ECString t;
         GetText(g_tlkTable, 0xbe9, &t);
@@ -354,7 +354,7 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
         delete third;
         delete fourth;
     }
-    else if (obj->vf08())
+    else if (obj->AsArea())
     {
         ECBase::ECString t;
         GetText(g_tlkTable, 0x1ccd, &t);
@@ -365,9 +365,9 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
         delete third;
         delete fourth;
     }
-    else if (obj->vf18() != 0)
+    else if (obj->AsObject() != 0)
     {
-        *fourth = reinterpret_cast<CCObject *>(obj->vf18())->tagText;
+        *fourth = reinterpret_cast<CCObject *>(obj->AsObject())->tagText;
         *status = 2;
         if (obj->GetCreature())
         {
@@ -375,19 +375,19 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
             GetText(g_tlkTable, 0x1c49, &t);
             *second = t;
         }
-        else if (obj->vf14())
+        else if (obj->AsItem())
         {
             ECBase::ECString t;
             GetText(g_tlkTable, 0x19ba, &t);
             *second = t;
         }
-        else if (obj->vf30())
+        else if (obj->AsWayPoint())
         {
             ECBase::ECString t;
             GetText(g_tlkTable, 0x19bc, &t);
             *second = t;
         }
-        else if (obj->vf28())
+        else if (obj->AsTrigger())
         {
             ECBase::ECString t;
             GetText(g_tlkTable, 0x1bff, &t);
@@ -399,7 +399,7 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
             GetText(g_tlkTable, 0xbea, &t);
             *second = t;
         }
-        else if (obj->vf0C())
+        else if (obj->AsAreaOfEffectObject())
         {
             ECBase::ECString t;
             GetText(g_tlkTable, 0xbeb, &t);

@@ -99,7 +99,7 @@ struct FeslContext
     char pad0[0x18];
     int unk18;
     char pad1C[4];
-    int unk20;
+    int submittedTransactionCount;
     char pad24[4];
     Interface *iface;
     char pad2C[0x3394];
@@ -347,7 +347,7 @@ void FeslContext::FUN_00430430(FeslBuf *request, FeslBuf *response, unsigned del
         }
     }
     else
-        ++unk20;
+        ++submittedTransactionCount;
     FUN_0042EBD0();
     ((void(__thiscall *)(Clock *, int))PTR_PTR_00bf1dd4.vtable[1])(&PTR_PTR_00bf1dd4, 10);
     while (DAT_00c1da20->f2())

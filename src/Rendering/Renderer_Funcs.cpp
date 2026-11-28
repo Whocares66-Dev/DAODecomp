@@ -282,7 +282,7 @@ void __cdecl Renderer::BindMainRenderTarget(unsigned char flag)
         int handle = g_mainRenderTarget->handle;
         D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-        dev->vfunction68((void *)handle);
+        dev->ApplyViewport((void *)handle);
     }
 }
 

@@ -5,11 +5,11 @@ class RawInputMessage : public Messages::GameMessage
   public:
     RawInputMessage()
     {
-        unk4 = 0;
+        inputWord = 0;
     }
     RawInputMessage(const RawInputMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        inputWord = other.inputWord;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -26,5 +26,5 @@ class RawInputMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    unsigned int inputWord;
 };

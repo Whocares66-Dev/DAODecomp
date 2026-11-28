@@ -37,7 +37,7 @@ void *__cdecl GetViewState()
 // FUNCTION: 0x00465F20
 int *Renderer::RenderContext::GetViewMatrix()
 {
-    return &unkF0;
+    return reinterpret_cast<int *>(viewMatrix);
 }
 
 // From
@@ -53,14 +53,14 @@ void Renderer::RenderContext::SetCurrentShaderParam(void *param)
 // FUNCTION: 0x00465F40
 int Renderer::RenderContext::GetCurrentShaderParam()
 {
-    return unk144;
+    return reinterpret_cast<int>(currentShaderParam);
 }
 
 // From src/Rendering/0x00465F50_Renderer_RenderContext_GetCameraPosition.cpp
 // FUNCTION: 0x00465F50
 void *Renderer::RenderContext::GetCameraPosition()
 {
-    if (!unk140)
+    if (!cameraPositionValid)
     {
         Math::Vector4f neg;
         Math::Matrix4x4f tr;
@@ -103,7 +103,7 @@ void *Renderer::RenderContext::GetCameraPosition()
         {
             *pos = *d;
         }
-        unk140 = true;
+        cameraPositionValid = true;
         cameraPos.w = saved;
     }
     return &cameraPos;
@@ -113,7 +113,7 @@ void *Renderer::RenderContext::GetCameraPosition()
 // FUNCTION: 0x004660D0
 void Renderer::RenderContext::SetViewMatrix(void *matrix)
 {
-    this->unk140 = false;
+    this->cameraPositionValid = false;
     __m128 *src = (__m128 *)matrix;
     this->viewMatrix[0] = src[0];
     this->viewMatrix[1] = src[1];
@@ -143,7 +143,7 @@ Renderer::RenderContext::RenderContext()
     partMatrix[2] = m[2];
     partMatrix[3] = m[3];
 
-    float *values = reinterpret_cast<float *>(unkC0);
+    float *values = ambientColor;
     values[0] = 0.0f;
     values[1] = 0.0f;
     values[2] = 0.0f;
@@ -170,7 +170,7 @@ Renderer::RenderContext::RenderContext()
     flipbookCoord = 0.0f;
     drawnObject = 0;
     probe = 0;
-    unkEC = 0;
+    speedTreeInstance = 0;
 
     m = (__m128 *)Math::Matrix4x4f::GetIdentity();
     viewMatrix[0] = m[0];
@@ -179,5 +179,5 @@ Renderer::RenderContext::RenderContext()
     viewMatrix[3] = m[3];
 
     cameraPos.Math::Vector4f::Vector4f(0.0f, 0.0f, 0.0f, 1.0f);
-    unk140 = false;
+    cameraPositionValid = false;
 }

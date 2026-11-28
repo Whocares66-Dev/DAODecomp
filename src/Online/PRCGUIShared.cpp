@@ -94,7 +94,7 @@ bool PRCGUIShared::HandleMessage_RefreshBalanceAndEntitlementsMessage(const Refr
     if (EclipseGame::Get() != 0)
     {
         OnlineFeatures *of = EclipseGame::Get()->GetOnlineFeatures();
-        if (of->unkDD != 0)
+        if (of->isLoggedIn != 0)
         {
             of = EclipseGame::Get()->GetOnlineFeatures();
             ContentManager *content = of->contentManager;
@@ -293,13 +293,13 @@ bool PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage(const RetryDownlo
         {
             ECBase::ECDynArray<PRCDownloadingContent *> *downloads = cm->field_0xA4.GetValueAddress();
             int count = downloads->InlineSize();
-            if (reinterpret_cast<int>(message.unk4) >= 0 && reinterpret_cast<int>(message.unk4) < count)
+            if (message.downloadIndex >= 0 && message.downloadIndex < count)
             {
                 int requestId = (*static_cast<PRCDownloadingContent **>(
-                                     downloads->At(reinterpret_cast<unsigned int>(message.unk4))))
+                                     downloads->At(static_cast<unsigned int>(message.downloadIndex))))
                                     ->a0d0.Get();
                 int status = (*static_cast<PRCDownloadingContent **>(
-                                  downloads->At(reinterpret_cast<unsigned int>(message.unk4))))
+                                  downloads->At(static_cast<unsigned int>(message.downloadIndex))))
                                  ->a108.Get();
                 if (requestId != -1)
                 {
@@ -373,7 +373,7 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage &
                 {
                     if (static_cast<AddInItem *>(items->At(i))->w38 == name)
                     {
-                        static_cast<AddInItem *>(items->At(i))->unk1a4 = 1;
+                        static_cast<AddInItem *>(items->At(i))->hasBeenSeen = 1;
                         break;
                     }
                 }
@@ -407,11 +407,8 @@ bool PRCGUIShared::HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage &
                     content->MarkStatusDirty();
                 }
                 (*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))->a78.Set(true);
-                // The installed content UID is the string attribute at +0xF8.
-                typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
-                name = *reinterpret_cast<StringAttribute *>(
-                            (*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))->unkF8)
-                            ->GetValueAddress();
+                name = *(*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))
+                            ->microContentId.GetValueAddress();
                 installed.NotifyObservers();
             }
         }

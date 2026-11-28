@@ -5,11 +5,11 @@ class ClearAchievementStatusMessage : public Messages::Message
   public:
     ClearAchievementStatusMessage() : Messages::Message()
     {
-        unk4 = 0;
+        achievementIndex = 0;
     }
     ClearAchievementStatusMessage(const ClearAchievementStatusMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        achievementIndex = other.achievementIndex;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -23,5 +23,5 @@ class ClearAchievementStatusMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int achievementIndex;
 };

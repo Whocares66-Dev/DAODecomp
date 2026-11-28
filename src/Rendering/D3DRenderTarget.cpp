@@ -19,10 +19,10 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     : Graphics::RenderTarget(), D3DResetable(drv), isBackBuffer(isBack), backBufferIndex(index),
       depthSurfaceNotOwned(sharesDepth)
 {
-    unk8 = -1.0f;
-    unkC = -1.0f;
+    widthScale = -1.0f;
+    heightScale = -1.0f;
     unk4C = 0;
-    unk54 = 0;
+    depthMode = 0;
     colorSurface = colour;
     depthSurface = depth;
 
@@ -64,15 +64,16 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
 
 // FUNCTION: 0x00876880
 D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3DSurface9 *depth, bool sharesDepth,
-                                            D3DGraphicsDriver *drv, int mipLevel, D3DTexture2D *tex, unsigned char flag)
-    : Graphics::RenderTarget(), D3DResetable(drv), level((unk8 = -1.0f, unkC = -1.0f, mipLevel)), texture(tex),
-      field_0x50(flag), depthSurfaceNotOwned(sharesDepth)
+                                            D3DGraphicsDriver *drv, int mipLevel, D3DTexture2D *tex,
+                                            unsigned char useDeviceDepth)
+    : Graphics::RenderTarget(), D3DResetable(drv), level((widthScale = -1.0f, heightScale = -1.0f, mipLevel)),
+      texture(tex), useDeviceDepthStencil(useDeviceDepth), depthSurfaceNotOwned(sharesDepth)
 {
-    field_0x3C = 1;
+    isTexture2DTarget = 1;
     isBackBuffer = false;
     backBufferIndex = -1;
     unk4C = 0;
-    unk54 = 0;
+    depthMode = 0;
     colorSurface = colour;
     depthSurface = depth;
     if (colour != 0)
@@ -149,15 +150,15 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
 {
     unsigned w = static_cast<D3DTexture2D *>(texture)->GetWidth();
     unsigned h = static_cast<D3DTexture2D *>(texture)->GetHeight();
-    if (unk8 > 0.0f)
+    if (widthScale > 0.0f)
     {
-        w = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->width) * unk8);
+        w = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->width) * widthScale);
     }
-    if (unkC > 0.0f)
+    if (heightScale > 0.0f)
     {
-        h = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->height) * unkC);
+        h = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->height) * heightScale);
     }
-    if (unk54 == 1)
+    if (depthMode == 1)
     {
         IDirect3DSurface9 *ds = 0;
         dev->GetDepthStencilSurface(&ds);
@@ -185,7 +186,7 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
         bool hasStencil = (flags & 1) != 0;
         if (hasDepth || hasStencil)
         {
-            if (field_0x50 != 1)
+            if (useDeviceDepthStencil != 1)
             {
                 dev->CreateDepthStencilSurface(w, h, depthFormat, D3DMULTISAMPLE_NONE, 0, TRUE, &depthSurface, 0);
             }
@@ -248,7 +249,7 @@ void D3DDriver::D3DRenderTarget::GetMemoryFootprint(int *a, int *b)
         *b = 0;
         return;
     }
-    *b = vf04() * vf08() * 4;
+    *b = GetWidth() * GetHeight() * 4;
 }
 
 // FUNCTION: 0x00876F30
@@ -284,7 +285,7 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
         }
         else
         {
-            if (field_0x3C != 0)
+            if (isTexture2DTarget != 0)
             {
                 CreateTexture2DTarget(device);
             }

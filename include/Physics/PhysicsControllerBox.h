@@ -2,6 +2,8 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Physics/IPhysicsController.h"
 #include <Multithreading/Mutex.h>
+class NxBoxController;
+
 namespace Physics
 {
 class PhysicsScene;
@@ -26,7 +28,7 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
     } // slot 0, 0x008386E0
     virtual void GetMemoryFootprint(int *size,
                                     int *extra); // override slot 1, matched, 0x00837CC0
-    virtual void vf08();                         /* new slot 2, not yet matched */
+    virtual int GetType();                       // slot 2, 0x0079B310 (box type 1)
     virtual void QueueRelease();                 // new slot 3, matched, 0x00837CE0
     virtual void Move(float *p, unsigned int a2, float a3, unsigned char *a4, float a5,
                       unsigned int *a6);              // new slot 4, matched, 0x00838240
@@ -39,7 +41,7 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
     virtual void SetInteraction(int value);           // new slot 11, matched, 0x00838460
     virtual int GetInteraction();                     // new slot 12, matched, 0x008384B0
     virtual void ReportSceneChanged();                // new slot 13, matched, 0x00837E20
-    virtual void vf38();                              /* new slot 14, not yet matched */
+    virtual bool IsCollidingDown();                   // slot 14, 0x00838210
     virtual bool IsCollidingSides();                  // new slot 15, matched, 0x00838220
     virtual bool IsCollidingUp();                     // new slot 16, matched, 0x00838230
     virtual void SetUserObject(void *userObject);     // new slot 17, matched, 0x00837FB0
@@ -49,7 +51,7 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
     virtual void SetActorGroup(int group);            // new slot 21, matched, 0x008380C0
     virtual void SetShapesGroup(int arg);             // new slot 22, matched, 0x00838650
     virtual void SetGroupsMask(unsigned int mask);    // new slot 23, matched, 0x00838120
-    virtual void vf60();                              /* new slot 24, not yet matched */
+    virtual ::NxBoxController *GetNxBoxController();  // slot 24, 0x007B51E0 (getter of +0x8)
     virtual float *GetExtents(float *dst);            // new slot 25, matched, 0x00838500
     virtual bool SetExtents(float *extents);          // new slot 26, matched, 0x00838580
     PhysicsControllerBox(PhysicsScene *scene,
@@ -59,12 +61,12 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
         ShapeBase *shape;
         NxController *controller;
     }; // +0x8, the PhysX box controller
-    bool unk0C;       // +0xC own, 1 files
-    bool unk0D;       // +0xD own, 1 files
-    bool unk0E;       // +0xE own, 1 files
-    bool unk0F;       // +0xF own, 1 files
-    char pad_0010[4]; // the constructor (0x008381A0) never writes it and no
-                      // virtual reads it; the allocation 0x00821CFE pushes 0x14
+    bool collidingDown;    // +0xC
+    bool collidingSides;   // +0xD
+    bool collidingUp;      // +0xE
+    bool collisionEnabled; // +0xF
+    char pad_0010[4];      // the constructor (0x008381A0) never writes it and no
+                           // virtual reads it; the allocation 0x00821CFE pushes 0x14
 };
 } // namespace Physics
 

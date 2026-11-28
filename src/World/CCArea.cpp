@@ -172,20 +172,20 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
     }
     else
     {
-        f8 = 0.0f;
-        fC = 0.0f;
-        i3C = 0;
-        f10 = 0.0f;
-        i20 = 0;
-        f14 = 0.0f;
-        i24 = 0;
-        f18 = 0.0f;
-        i28 = -1;
+        pointX = 0.0f;
+        pointY = 0.0f;
+        physicsActor = 0;
+        pointZ = 0.0f;
+        collisionMask = 0;
+        normalX = 0.0f;
+        ownerSimulatable = 0;
+        normalY = 0.0f;
+        objectId = -1;
         i2C = 0;
-        f1C = 1.0f;
-        const_cast<int &>(unk4) = 0;
-        i34 = -1;
-        i38 = -1;
+        normalZ = 1.0f;
+        const_cast<int &>(volatileWrittenFields) = 0;
+        roomId = -1;
+        soundMaterial = -1;
         f30 = 0.0f;
     }
 }
@@ -380,7 +380,8 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
     Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
     if (field != 0)
     {
-        return block->ReadUint32Checked(unk4 + field->unk08, reinterpret_cast<const TypeWord &>(field->typeWord));
+        return block->ReadUint32Checked(blockOffset + field->unk08,
+                                        reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return *defaultValue;
 }
@@ -759,10 +760,10 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
         Gff4::BlockRef elem;
     } data;
     data.ref.block = 0;
-    data.ref.unk4 = 0;
+    data.ref.blockOffset = 0;
     data.ref.offset = 0;
     data.elem.block = 0;
-    data.elem.unk4 = 0;
+    data.elem.blockOffset = 0;
     data.elem.offset = 0;
 
     union {
@@ -857,7 +858,7 @@ CCObject *CCArea::GetCCObjectById(unsigned int objectId)
     g_clientExoApp->objectArray->GetGameObject(objectId, reinterpret_cast<int *>(&objectId));
     if (objectId != 0)
     {
-        return reinterpret_cast<CCObject *>(reinterpret_cast<CGameObject *>(objectId)->vf18());
+        return reinterpret_cast<CCObject *>(reinterpret_cast<CGameObject *>(objectId)->AsObject());
     }
     return 0;
 }
@@ -1241,15 +1242,15 @@ unsigned char CCArea::LineOfSight(void *from, void *to, Math::Vector4f *out, int
                                           0))
             {
                 bool ok = true;
-                if (co.i20 & 4)
+                if (co.collisionMask & 4)
                 {
-                    if (co.i28 == ignoreId)
+                    if (co.objectId == ignoreId)
                     {
                         ok = false;
                     }
                     else
                     {
-                        CCPlaceable *p = g_clientExoApp->GetPlaceableById(co.i28);
+                        CCPlaceable *p = g_clientExoApp->GetPlaceableById(co.objectId);
                         if (p != 0 && !(unsigned char)p->BlocksSight())
                             ok = false;
                     }
@@ -1354,7 +1355,7 @@ void CCArea::SuspendForCutscene(int emit)
                 roomCount = layout->GetRoomCount();
             } while (roomIndex < roomCount);
         }
-        unk608 = 1;
+        roomsSeenDirty = 1;
     }
     updateActive = 0;
 
@@ -1564,7 +1565,7 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
             {
                 return true;
             }
-            if ((out.i20 & 0x10) != 0 && out.i28 == **(int **)((char *)controller + 0x10))
+            if ((out.collisionMask & 0x10) != 0 && out.objectId == **(int **)((char *)controller + 0x10))
             {
                 return true;
             }
@@ -1709,17 +1710,17 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
     Gff4::BlockRef list;
     Gff4::BlockRef elem;
     list.block = 0;
-    list.unk4 = 0;
+    list.blockOffset = 0;
     list.offset = 0;
     elem.block = 0;
-    elem.unk4 = 0;
+    elem.blockOffset = 0;
     elem.offset = 0;
     if (saveStructPtr->block == 0)
         goto fallback;
     {
         Gff4::BlockRef *r = saveStructPtr->GetStructListField(&tmp, 0x3e93);
         list.block = r->block;
-        list.unk4 = r->unk4;
+        list.blockOffset = r->blockOffset;
         list.offset = r->offset;
         if (list.block != 0)
         {
@@ -1728,7 +1729,7 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
             {
                 Gff4::BlockRef *e = (Gff4::BlockRef *)list.GetStructListElement(&tmp, index);
                 elem.block = e->block;
-                elem.unk4 = e->unk4;
+                elem.blockOffset = e->blockOffset;
                 elem.offset = e->offset;
                 if (elem.block != 0)
                 {
@@ -1823,10 +1824,10 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
     Gff4::BlockRef list;
     int success;
     list.block = 0;
-    list.unk4 = 0;
+    list.blockOffset = 0;
     list.offset = 0;
     entry.block = 0;
-    entry.unk4 = 0;
+    entry.blockOffset = 0;
     entry.offset = 0;
 
     if (saveStructPtr->block != 0)
@@ -1903,10 +1904,10 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
     Gff4::BlockRef list;
     Gff4::BlockRef entry;
     list.block = 0;
-    list.unk4 = 0;
+    list.blockOffset = 0;
     list.offset = 0;
     entry.block = 0;
-    entry.unk4 = 0;
+    entry.blockOffset = 0;
     entry.offset = 0;
 
     if (saveStructPtr->block != 0)
@@ -2114,9 +2115,9 @@ bool CCArea::AddWaitingObjects()
         {
             CCCreature **entry = &(*carr)[i];
             cr = *entry;
-            if (cr->unk7BC != 0)
+            if (cr->pendingAppearance != 0)
                 cr->UpdateModelLoads();
-            if (placeableMoved || cr->unk7BC != 0)
+            if (placeableMoved || cr->pendingAppearance != 0)
             {
                 creatureMoved = true;
                 i++;
@@ -2334,7 +2335,7 @@ void CCArea::UpdateTriggersAtListener(void *position)
             CGameObject *o = g_clientExoApp->GetGameObjectById(
                 *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow), i));
             if (o)
-                reinterpret_cast<CCTrigger *>(o->vf28())->OnEnter(true);
+                reinterpret_cast<CCTrigger *>(o->AsTrigger())->OnEnter(true);
         }
     }
     n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->InlineSize();
@@ -2348,7 +2349,7 @@ void CCArea::UpdateTriggersAtListener(void *position)
             CGameObject *o = g_clientExoApp->GetGameObjectById(
                 *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore), i));
             if (o)
-                reinterpret_cast<CCTrigger *>(o->vf28())->OnExit(true);
+                reinterpret_cast<CCTrigger *>(o->AsTrigger())->OnExit(true);
         }
     }
 }
@@ -2468,10 +2469,10 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
         char label[16];
     } list;
     CResGFF *gff = (CResGFF *)((char *)this + 0x18);
-    static_cast<int *>(unk19C)[0] = gff->ReadFieldINT(are_gff, "ID", &success, 0);
-    static_cast<int *>(unk19C)[1] = gff->ReadFieldINT(are_gff, "Creator_ID", &success, 0);
-    static_cast<int *>(unk19C)[2] = gff->ReadFieldDWORD(are_gff, "Version", &success, 0);
-    unk13C = gff->ReadFieldCExoString(are_gff, "Comments", &success, L"");
+    static_cast<int *>(idInfo)[0] = gff->ReadFieldINT(are_gff, "ID", &success, 0);
+    static_cast<int *>(idInfo)[1] = gff->ReadFieldINT(are_gff, "Creator_ID", &success, 0);
+    static_cast<int *>(idInfo)[2] = gff->ReadFieldDWORD(are_gff, "Version", &success, 0);
+    comments = gff->ReadFieldCExoString(are_gff, "Comments", &success, L"");
 
     if (gff->GetList(&list, are_gff, "Expansion_List") == 1)
     {
@@ -2483,7 +2484,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             if (!expansion)
                 return 0;
             expansion->id = gff->ReadFieldINT(&element, "Expansion_ID", &success, 0);
-            reinterpret_cast<AIEventList *>(&unk1BC)->PushBack(expansion);
+            reinterpret_cast<AIEventList *>(&expansions)->PushBack(expansion);
         }
     }
 
@@ -2555,13 +2556,13 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
     Gff4::BlockRef elem;
     Gff4::BlockRef empty;
     list.block = 0;
-    list.unk4 = 0;
+    list.blockOffset = 0;
     list.offset = 0;
     elem.block = 0;
-    elem.unk4 = 0;
+    elem.blockOffset = 0;
     elem.offset = 0;
     empty.block = 0;
-    empty.unk4 = 0;
+    empty.blockOffset = 0;
     empty.offset = 0;
 
     if (g_ClientOptions->graphicsDetailLevel.Get() >= 2)
@@ -2742,9 +2743,9 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         Pos3 tmp;
         SegmentVector &vv = frame.vv;
         SegmentVector *v = &vv;
-        tmp.x = p->f8;
-        tmp.y = p->fC;
-        tmp.z = p->f10;
+        tmp.x = p->pointX;
+        tmp.y = p->pointY;
+        tmp.z = p->pointZ;
         v->CopyXYZ(&tmp);
         *outA = *(__m128 *)&vv;
 
@@ -2759,35 +2760,35 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
         }
         else
             p = &g_collisionOutputParameter;
-        tmp.x = p->f8;
-        tmp.y = p->fC;
-        tmp.z = p->f10;
+        tmp.x = p->pointX;
+        tmp.y = p->pointY;
+        tmp.z = p->pointZ;
         v->CopyXYZ(&tmp);
         *outB = *(__m128 *)&vv;
 
         if (info != 0)
         {
             Math::CollisionOutputParameter *e = &hits.ElementAt(0);
-            tmp.x = e->f8;
-            tmp.y = e->fC;
-            tmp.z = e->f10;
+            tmp.x = e->pointX;
+            tmp.y = e->pointY;
+            tmp.z = e->pointZ;
             v->CopyXYZ(&tmp);
             info->pos.x = v->x;
             info->pos.y = v->y;
             info->pos.z = v->z;
             *(volatile unsigned *)&info->flags |= 1;
             e = &hits.ElementAt(0);
-            tmp.x = e->f14;
-            tmp.y = e->f18;
-            tmp.z = e->f1C;
+            tmp.x = e->normalX;
+            tmp.y = e->normalY;
+            tmp.z = e->normalZ;
             v->CopyXYZ(&tmp);
             info->normal.x = v->x;
             info->normal.y = v->y;
             info->normal.z = v->z;
             *(volatile unsigned *)&info->flags |= 2;
-            info->unk20 = hits.ElementAt(0).i20;
+            info->unk20 = hits.ElementAt(0).collisionMask;
             info->flags |= 4;
-            int value = hits.ElementAt(0).i24;
+            int value = hits.ElementAt(0).ownerSimulatable;
             info->flags |= 8;
             info->unk24 = value;
             info->unk40 = 1;
@@ -2980,7 +2981,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
                 roomMask->Intersects((unsigned __int64 *)&room->masks))
             {
                 float d = Math::Vector4f::DistanceSquared(&obj->position, center);
-                unk5E4++;
+                queryLeavesTested++;
                 if (d <= radius2)
                 {
                     result->push_back(e);
@@ -2988,7 +2989,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
                 }
                 return 0;
             }
-            unk5EC++;
+            queryLeavesRejected++;
         }
         return 0;
     }
@@ -3004,7 +3005,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
             diff = split - center->x;
         else
             diff = split - center->y;
-        unk5E0++;
+        queryBranchesVisited++;
         float d2 = diff * diff;
         int r;
         if (diff >= 0.0f)
@@ -3012,7 +3013,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
             r = SpatialQueryNode(static_cast<IKDNode *>(br->left), result, mask, center, radius2);
             if (d2 <= radius2)
             {
-                unk5E0++;
+                queryBranchesVisited++;
                 node = static_cast<IKDNode *>(br->right);
                 RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
                 r += SpatialQueryNode(node, result, farMask, center, radius2);
@@ -3023,7 +3024,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
             r = SpatialQueryNode(static_cast<IKDNode *>(br->right), result, mask, center, radius2);
             if (d2 <= radius2)
             {
-                unk5E0++;
+                queryBranchesVisited++;
                 node = static_cast<IKDNode *>(br->left);
                 RoomMask *farMask = static_cast<RoomMask *volatile &>(roomMask);
                 r += SpatialQueryNode(node, result, farMask, center, radius2);
@@ -3031,7 +3032,7 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
         }
         return r;
     }
-    unk5F0++;
+    queryBranchesCulled++;
     return 0;
 }
 
@@ -3089,7 +3090,7 @@ CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const 
             if (p)
             {
                 ok = p->InitFromTemplate(templateRef, 0, 0);
-                r = reinterpret_cast<CCObject *>(p->vf18());
+                r = reinterpret_cast<CCObject *>(p->AsObject());
             }
         }
     }
@@ -3102,7 +3103,7 @@ CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const 
                 WaitForTemplateRimStr(templateRef->ToCString());
             }
             ok = c->LoadTemplateAndFinish(templateRef, 0, 0);
-            r = reinterpret_cast<CCObject *>(c->vf18());
+            r = reinterpret_cast<CCObject *>(c->AsObject());
         }
     }
     if (r && ok)
@@ -3556,7 +3557,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
     CCArea *self = this;
     if (self->GetRoomCount() != 0 && !s_roomsSeenDisabled)
     {
-        self->unk608 = 0;
+        self->roomsSeenDirty = 0;
         unsigned int i = 0;
         ECBase::ECDynArray<unsigned int> found(i);
         if (param_1->size() > 0)
@@ -3659,7 +3660,7 @@ CCArea::CCArea(ResRef resref, int unused, unsigned id)
       partyRooms(0), staticObjectIds(0), creatures(0), objectIds(0), stages(0), pooledVfx(0),
       doorsBetweenRooms(ECBase::ECDynArray<unsigned int>(0))
 {
-    unk19C = ::operator new(12);
+    idInfo = ::operator new(12);
     flags = 0;
     unk668 = 0;
     unk664 = 0;
@@ -3697,7 +3698,7 @@ CCArea::CCArea(ResRef resref, int unused, unsigned id)
         resref.ToString(&text);
         scene->SetName(text.c_str());
     }
-    unk608 = 1;
+    roomsSeenDirty = 1;
     ((Core::AreaVectorOps *)&lastPartyRooms)->VectorReserveIfLarger<unsigned>(4);
     ((Core::AreaVectorOps *)&partyRooms)->VectorReserveIfLarger<unsigned>(4);
     frameEffects = new Renderer::FrameBufferEffects(3);
@@ -3764,7 +3765,7 @@ int CCArea::RemoveObject(unsigned int param)
     if (arr->GetGameObject(param, (int *)&obj) != DAT_00B59409 || obj == 0)
         return 1;
     CCCreature *p = obj->GetCreature();
-    if (obj->vf18() != 0)
+    if (obj->AsObject() != 0)
     {
         if (p == 0)
             return 1;
@@ -3827,10 +3828,10 @@ int CCArea::AddObject(unsigned int id, int flag)
             }
         }
     }
-    CRoom *r = (CRoom *)RoomAt((char *)obj->vf18() + 0x120);
+    CRoom *r = (CRoom *)RoomAt((char *)obj->AsObject() + 0x120);
     if (r != 0)
     {
-        ((CCObject *)obj->vf18())->SetRoom(r);
+        ((CCObject *)obj->AsObject())->SetRoom(r);
     }
     return 1;
 }
@@ -3853,7 +3854,7 @@ void CCArea::RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA, u
     std::pair<unsigned int, unsigned int> key(lo, hi);
     ECBase::ECDynArray<unsigned int> &v = doorsBetweenRooms.entries[key];
     v.push_back(doorId);
-    unk608 = 1;
+    roomsSeenDirty = 1;
 }
 
 // FUNCTION: 0x0068CA40
@@ -4048,7 +4049,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
     }
     if (reachable)
     {
-        World *world = static_cast<World *>(g_clientExoApp->field10C);
+        World *world = static_cast<World *>(g_clientExoApp->world);
         if (world)
         {
             float rr = path->parameters->radius > DAT_00B1B7D0 ? 0.15f : path->parameters->radius;

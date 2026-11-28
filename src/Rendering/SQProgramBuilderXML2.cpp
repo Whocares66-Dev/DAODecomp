@@ -781,7 +781,7 @@ void Renderer::SQProgramBuilderXML2::ParseRender()
                 switch (mode)
                 {
                 case 2:
-                    stage->unk78 = _wtoi(tok);
+                    stage->passIndex = _wtoi(tok);
                     break;
                 }
                 state = 4;

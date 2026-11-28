@@ -217,7 +217,7 @@ int Pathfinding::MapAbstraction::BlockOfCell(int column, int row)
 // FUNCTION: 0x00A49CB0
 int Pathfinding::MapAbstraction::SuperBlockCells()
 {
-    return unk0 + unk0;
+    return blockSize + blockSize;
 }
 
 // From src/AI/0x00A49CC0_Pathfinding_MapAbstraction_EntranceCount.cpp
@@ -290,7 +290,7 @@ unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
         _invalid_parameter_noinfo();
     }
     unsigned int result = (unsigned short)((unsigned short *)((int *)Storage(blocks).first))[index * 2];
-    if (index >= (unsigned int)unkC)
+    if (index >= (unsigned int)wrapIndex)
     {
         result += 0x10000;
     }
@@ -518,7 +518,7 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
 
 // From
 // src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
-#define SuperBlockCells() (unk0 + unk0)
+#define SuperBlockCells() (blockSize + blockSize)
 // FUNCTION: 0x00A4A8E0
 void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row)
 {

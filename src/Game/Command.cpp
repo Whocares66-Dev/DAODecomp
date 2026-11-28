@@ -299,7 +299,7 @@ int Command::Read(CResGFF *dataNode, int key, Gff4::BlockRef &gffStruct)
         return true;
     }
     local.block = 0;
-    local.unk4 = 0;
+    local.blockOffset = 0;
     local.offset = 0;
     data->ReadFromSave(dataNode, (unsigned int)&handle, &local);
     return true;

@@ -106,16 +106,16 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
         static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
     Graphics::MaterialStateOverride *overrideState = &material->stateOverride;
     SetRenderableFlags(node, node->flags & ~1u);
-    if (unk48 >= 1.0f)
+    if (cutoff >= 1.0f)
     {
         return false;
     }
-    if (unk48 <= 0.0f)
+    if (cutoff <= 0.0f)
     {
         SetRenderableFlags(node, node->flags | 1u);
         return true;
     }
-    if (!overrideState->SetMaterialOpacity(0, unk48))
+    if (!overrideState->SetMaterialOpacity(0, cutoff))
     {
         if (!overrideState->IsIdle())
         {
@@ -125,7 +125,7 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
         overrideState->AddState(0xb, 1);
         overrideState->AddState(5, 0xc);
         overrideState->AddState(6, 0xd);
-        overrideState->SetMaterialOpacity(0, unk48);
+        overrideState->SetMaterialOpacity(0, cutoff);
     }
     SetRenderableFlags(node, node->flags | 1u);
     return false;
@@ -163,7 +163,7 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
             __assume(owner != 0);
             if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
             {
-                emitter->opacity = unk48;
+                emitter->opacity = cutoff;
             }
         }
         else if (kind == 0x16)
@@ -174,7 +174,7 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
             __assume(owner != 0);
             if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
             {
-                group->SetEmitterCutoffOpacity(unk48);
+                group->SetEmitterCutoffOpacity(cutoff);
                 return false;
             }
         }
@@ -249,22 +249,22 @@ void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
 // FUNCTION: 0x004672D0
 EclipseUmbraScene::~EclipseUmbraScene()
 {
-    reinterpret_cast<Umbra::ReferenceCount *>(unk2C)->release();
-    unk2C = 0;
+    reinterpret_cast<Umbra::ReferenceCount *>(unitSphereModel)->release();
+    unitSphereModel = 0;
     reinterpret_cast<Umbra::ReferenceCount *>(camera)->release();
     camera = 0;
-    reinterpret_cast<Umbra::ReferenceCount *>(unk18)->release();
-    unk18 = 0;
-    reinterpret_cast<Umbra::ReferenceCount *>(unk1C)->release();
-    unk1C = 0;
+    reinterpret_cast<Umbra::ReferenceCount *>(cameraCell)->release();
+    cameraCell = 0;
+    reinterpret_cast<Umbra::ReferenceCount *>(shadowCell)->release();
+    shadowCell = 0;
     reinterpret_cast<Umbra::ReferenceCount *>(unk20)->release();
-    EclipseUmbraCommander *commander = unk14;
+    EclipseUmbraCommander *commander = umbraCommander;
     unk20 = 0;
     if (commander != 0)
     {
         delete commander;
     }
-    unk14 = 0;
+    umbraCommander = 0;
 }
 
 // FUNCTION: 0x004675D0
@@ -340,15 +340,16 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
 
 // FUNCTION: 0x00467750
 EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
-    : scene(owner), unk30(0.0f, 0.0f, 0.0f), unk48(1.0f), unk4C(1), unk4D(0), unk50(0), emitters(0), unk70(0)
+    : scene(owner), viewPosition(0.0f, 0.0f, 0.0f), cutoff(1.0f), cutoffEnabled(1), renderingSuspended(0), unk50(0),
+      emitters(0), unk70(0)
 {
-    unk14 = new EclipseUmbraCommander(this);
-    unk18 = Umbra::Cell::create();
-    unk1C = Umbra::Cell::create();
+    umbraCommander = new EclipseUmbraCommander(this);
+    cameraCell = Umbra::Cell::create();
+    shadowCell = Umbra::Cell::create();
     unk20 = Umbra::Cell::create();
     camera = Umbra::Camera::create();
     camera->setBitMask(1);
-    camera->setCell(unk18);
+    camera->setCell(cameraCell);
     Vector3 center;
     center.z = 0.0f;
     center.y = 0.0f;
@@ -356,13 +357,13 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     D3DMATRIX matrix = *static_cast<const D3DMATRIX *>(Math::Matrix4x4f::GetIdentity());
     const Umbra::Matrix4x4 &transform = reinterpret_cast<const Umbra::Matrix4x4 &>(matrix);
     camera->setCameraToCellMatrix(transform);
-    unk18->setCellToWorldMatrix(transform);
-    unk2C = Umbra::SphereModel::create(reinterpret_cast<const Umbra::Vector3 &>(center), 1.0f);
-    unk40 = 0;
-    unk44 = 0;
+    cameraCell->setCellToWorldMatrix(transform);
+    unitSphereModel = Umbra::SphereModel::create(reinterpret_cast<const Umbra::Vector3 &>(center), 1.0f);
+    gui3dMaskLow = 0;
+    gui3dMaskHigh = 0;
     unsigned __int64 mask = Graphics::ParseMaterialCategory(L"3dgui");
-    unk40 |= static_cast<unsigned int>(mask);
-    unk44 |= static_cast<unsigned int>(mask >> 32);
+    gui3dMaskLow |= static_cast<unsigned int>(mask);
+    gui3dMaskHigh |= static_cast<unsigned int>(mask >> 32);
     s_nonOpaquePassMask = 0;
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"3dgui");
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"transparent");
@@ -403,10 +404,10 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
 
     if (object->GetFlags() & 0x100)
     {
-        Umbra::Object *first = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unk2C));
-        Umbra::Object *second = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unk2C));
-        first->setCell(unk18);
-        second->setCell(unk1C);
+        Umbra::Object *first = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        Umbra::Object *second = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        first->setCell(cameraCell);
+        second->setCell(shadowCell);
         BindObject(first, objectInterface);
         BindObject(second, objectInterface);
         UmbraBinding *binding = new UmbraBinding();
@@ -476,16 +477,16 @@ void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
 // FUNCTION: 0x00467050
 void Renderer::EclipseUmbraScene::ResolveVisibilityAndDraw(ICameraInternal *view)
 {
-    if (unk4D != 1)
+    if (renderingSuspended != 1)
     {
-        unk28 = view;
+        viewCamera = view;
         SpeedTree::SetCameraAndLodFactor(view);
-        view->GetPosition(&unk30.x);
+        view->GetPosition(&viewPosition.x);
         ClearObjectsVisibleFlag();
         UpdateUmbraCamera(view);
-        camera->resolveVisibility(unk14, 1, 0.0f);
+        camera->resolveVisibility(umbraCommander, 1, 0.0f);
         if (ShadowMaps::IsEnabled())
-            ShadowMaps::UpdatePartitionCells(unk1C);
-        unk14->DrawVisibleOnDirectDriver();
+            ShadowMaps::UpdatePartitionCells(shadowCell);
+        umbraCommander->DrawVisibleOnDirectDriver();
     }
 }

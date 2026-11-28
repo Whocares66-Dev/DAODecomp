@@ -48,7 +48,7 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *p1, bool p2, int p3)
         {
         case 0:
             info->ApplyMaterialParams(sub180.GetMaterialInstance(), false);
-            if (info->unk10 != 0 && !(unsigned char)p2)
+            if (info->vertexStream != 0 && !(unsigned char)p2)
                 bp->ApplyMorphVertices(this, bp->f19c, bp->f1a0);
             break;
         case 1:
@@ -56,7 +56,7 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *p1, bool p2, int p3)
             break;
         case 2:
             info->ApplyMaterialParams(sub180.GetMaterialInstance(), true);
-            if (info->unk10 != 0 && !(unsigned char)p2)
+            if (info->vertexStream != 0 && !(unsigned char)p2)
                 bp->ApplyMorphVertices(this, bp->f19c, bp->f1a0);
             break;
         }

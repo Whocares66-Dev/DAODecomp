@@ -369,8 +369,8 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString> *)a, *(const std::wstring *)&name,
-                     Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
+        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString> *)a, name, Stub::ReturnMaxInt(),
+                     ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return (void *)s_task.unk18;
@@ -411,9 +411,9 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectPa
         return (void *)s_task.unk18;
     }
     char *o = (char *)objectParams;
-    return this->CreateObjectDirect(objectParams, o + 0x1c, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(),
-                                    *(int *)(o + 0x38), *(int *)(o + 0x3c), *(int *)(o + 0x40), o + 0x44, o + 0x60,
-                                    o + 0x7c);
+    return this->CreateObjectDirect(
+        objectParams, o + 0x1c, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), *(int *)(o + 0x38),
+        *(int *)(o + 0x3c), static_cast<ObjectParams *>(objectParams)->groupsMask, o + 0x44, o + 0x60, o + 0x7c);
 }
 
 // FUNCTION: 0x005784A0
@@ -426,7 +426,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(void *
     params.name2 = *static_cast<const ECBase::ECString *>(name2);
     params.unk38 = a;
     params.unk3C = b;
-    params.unk40 = c;
+    params.groupsMask = c;
     params.word = *static_cast<const ECBase::ECString *>(name3);
     params.pool = *static_cast<const ECBase::ECString *>(v);
     void *result = this->CreateObject(&params);

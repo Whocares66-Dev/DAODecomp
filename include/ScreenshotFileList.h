@@ -1,14 +1,9 @@
 #pragma once
-// ScreenshotFileList: the list of screenshot files, a list that carries a
-// default element (the shape of the library's list-with-default: 0x00408280
-// builds the list's head node at +4 with 0x004C5530, sets the count at +8 to 0
-// and copy-constructs the default element into +0x10). The constructor
-// 0x00624CD0 default-builds that element (a pool string plus three dwords and a
-// byte, all zero) and passes it by value (0x30 bytes) to 0x00408280, which is
-// unnamed in the library and is the list's own constructor. No virtual
-// functions. Only the members the two constructors write are named; the element
-// is not proven to be one named class, and no allocation proves the size, so no
-// size assert (the default ends at +0x3D).
+// GUIScreenshots::RefreshData (0x00721C30) passes this list to ECFileAccess::FindFiles.
+// The default constructor closure (0x00624CD0) passes a zero-initialized entry
+// by value to 0x00408280, which initializes the list and copies its fallback to +0x10.
+// FindFiles (0x004C97C0) stores the last write time in seconds since the Unix epoch,
+// the low 32 bits of the file size, and the directory attribute.
 #include "ECBase/ECString.h"
 
 #include <list>
@@ -18,10 +13,11 @@ struct ScreenshotFileEntry
 {
     ECBase::ECString text;
     char pad1C[4];
-    int unk20, unk24;
-    int unk28;
-    unsigned char unk2C;
-    ScreenshotFileEntry() : unk20(0), unk24(0), unk28(0), unk2C(0)
+    unsigned int lastWriteTimeLow;
+    unsigned int lastWriteTimeHigh;
+    unsigned int fileSize;
+    bool isDirectory;
+    ScreenshotFileEntry() : lastWriteTimeLow(0), lastWriteTimeHigh(0), fileSize(0), isDirectory(false)
     {
     }
 };

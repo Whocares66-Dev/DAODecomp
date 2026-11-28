@@ -29,17 +29,17 @@ void Animation::AnimationManager::Update(double now)
     {
         dt = 0.10000000149011612;
     }
-    this->frameDelta80 = dt;
-    this->frameDelta80 *= this->timeScale;
-    this->time70 += this->frameDelta80;
+    this->pauseIndependentFrameDelta = dt;
+    this->pauseIndependentFrameDelta *= this->timeScale;
+    this->pauseIndependentTime += this->pauseIndependentFrameDelta;
     if (this->paused != 0)
     {
-        this->frameDelta88 = 0;
+        this->gameFrameDelta = 0;
         this->lastTime = now;
         return;
     }
-    this->frameDelta88 = this->frameDelta80;
-    this->time78 += this->frameDelta80;
+    this->gameFrameDelta = this->pauseIndependentFrameDelta;
+    this->gameTime += this->pauseIndependentFrameDelta;
     this->lastTime = now;
 }
 
@@ -428,7 +428,7 @@ unsigned char Animation::AnimationManager::IsAdditive(const ECBase::ECString &cl
     {
         Animation::ModelAnimation *m = local.Get();
         m->Load();
-        return m->unk2d;
+        return m->isAdditive;
     }
     return 0;
 }
@@ -445,7 +445,7 @@ unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString &cl
     {
         Animation::ModelAnimation *m = h.Get();
         m->Load();
-        return m->unk2C;
+        return m->isOverride;
     }
     return 0;
 }
@@ -456,9 +456,9 @@ Animation::AnimationManager::AnimationManager()
       trees(Multithreading::SynchSafePointer<AnimationTree>(0)), unk90(0), listA0(0), listB0(0), mutexC0(true, 6),
       mutexE0(true, 6)
 {
-    time70 = 0.0;
+    pauseIndependentTime = 0.0;
     paused = 0;
-    time78 = 0.0;
+    gameTime = 0.0;
     lastTime = 0.0;
     timeScale = 1.0;
 }
@@ -480,17 +480,17 @@ double Animation::AnimationManager::GetTime(bool game)
 {
     if (game)
     {
-        return time78;
+        return gameTime;
     }
-    return time70;
+    return pauseIndependentTime;
 }
 
 // FUNCTION: 0x00810340
 double Animation::AnimationManager::GetFrameDelta(bool game)
 {
     if (game)
-        return frameDelta88;
-    return frameDelta80;
+        return gameFrameDelta;
+    return pauseIndependentFrameDelta;
 }
 
 // FUNCTION: 0x00810360

@@ -129,12 +129,12 @@ class SpeedTreeForest : public Graphics::IRenderableNode
         {
         }
     } cameraBounds;
-    void *unk5E0;
-    void *unk5E4;
+    void *billboardVertexStream;
+    void *billboardIndexStream;
     void *unk5E8;
     int pad2[(0x5F0 - 0x5EC) / 4];
-    Obj5F0 *unk5F0;
-    void *unk5F4;
+    Obj5F0 *billboardMaterial;
+    void *billboardVertexDeclaration;
     int pad3[(0x600 - 0x5F8) / 4];
 };
 } // namespace GraphicsStructures
@@ -147,27 +147,27 @@ GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
         culler->Release(1);
     }
     culler = 0;
-    if (unk5F0 != 0)
+    if (billboardMaterial != 0)
     {
-        delete unk5F0;
+        delete billboardMaterial;
     }
-    void *p = unk5F4;
-    unk5F0 = 0;
+    void *p = billboardVertexDeclaration;
+    billboardMaterial = 0;
     if (p != 0)
     {
         delete p;
-        unk5F4 = 0;
+        billboardVertexDeclaration = 0;
     }
     SubmitDriver *d = (SubmitDriver *)Graphics::GetSubmitDriver();
-    if (unk5E0 != 0)
+    if (billboardVertexStream != 0)
     {
-        d->vf5C(unk5E0);
-        unk5E0 = 0;
+        d->vf5C(billboardVertexStream);
+        billboardVertexStream = 0;
     }
-    if (unk5E4 != 0)
+    if (billboardIndexStream != 0)
     {
-        d->vf5C(unk5E4);
-        unk5E4 = 0;
+        d->vf5C(billboardIndexStream);
+        billboardIndexStream = 0;
     }
     if (unk5E8 != 0)
     {

@@ -1,4 +1,5 @@
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "GraphicsStructures/MeshChunk.h"
 #include "Gff4/FlatFile.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "ECBase/ECString.h"
@@ -205,7 +206,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(const wchar_t **att
         const wchar_t **p = attributes + i;
         if (_wcsicmp(p[0], L"Name") == 0)
         {
-            vf0C(p[1]);
+            SetName(p[1]);
         }
         else if (_wcsicmp(p[0], L"optimize") == 0)
         {
@@ -317,14 +318,14 @@ GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(void *meshChunk_, G
     // Preserve the executable's ordered file/index stores without making every
     // index read volatile.
     *(volatile unsigned int *)&flatRef.index = flatRef_.index;
-    unk4C = 0;
-    unk50 = 0;
+    indexCount = 0;
+    vertexCount = 0;
     buf58 = 0;
     buf5c = 0;
     optimizationMode = 0;
-    unk74 = false;
+    buildFailed = false;
     flatRef.field8 = flatRef_.field8;
-    unk84 = false;
+    allVertexStreamsInstanced = false;
 }
 
 // From
@@ -344,7 +345,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(void *attributeMap)
     ECBase::ECString value;
     bool assigned = HasAttribute(map, L"Name") && !(value = map[L"Name"]).empty();
     if (assigned)
-        vf0C(value);
+        SetName(value);
 }
 
 // From
@@ -358,23 +359,29 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteChunkHeader()
     unsigned int value;
 
     WriteDwordField(fr, 0x1f40, (const unsigned int *)((char *)meshChunk + 0x24));
-    WriteDwordField(fr, 0x1f41, &unk50);
-    WriteDwordField(fr, 0x1f42, &unk4C);
+    WriteDwordField(fr, 0x1f41, &vertexCount);
+    WriteDwordField(fr, 0x1f42, &indexCount);
 
-    value = unk60;
+    value = primitiveType;
     WriteDwordField(fr, 0x1f43, &value);
 
-    value = streams.unk0;
+    value = streams.indexFormat;
     WriteDwordField(fr, 0x1f44, &value);
 
     value = 0;
     WriteDwordField(fr, 0x1f45, &value);
 
-    WriteDwordField(fr, 0x1f46, (const unsigned int *)((char *)meshChunk + 0x44));
+    WriteDwordField(fr, 0x1f46, &reinterpret_cast<const MeshChunk *>(meshChunk)->vertexByteOffset);
     WriteDwordField(fr, 0x1f47, (const unsigned int *)((char *)meshChunk + 0x48));
     WriteDwordField(fr, 0x1f48, (const unsigned int *)((char *)meshChunk + 0x4c));
-    WriteDwordField(fr, 0x1f49, (const unsigned int *)((char *)meshChunk + 0x50));
+    WriteDwordField(fr, 0x1f49, &reinterpret_cast<const MeshChunk *>(meshChunk)->startIndex);
 
-    value = *(unsigned int *)((char *)meshChunk + 0x54);
+    value = reinterpret_cast<const MeshChunk *>(meshChunk)->instanceCount;
     WriteDwordField(fr, 0x1f62, &value);
+}
+
+// FUNCTION: 0x0057F630
+void GraphicsStructures::MeshChunkXMLBuilder::SetName(const ECBase::ECString &name)
+{
+    this->name = name;
 }

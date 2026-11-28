@@ -154,9 +154,9 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader, ObjectNo
     const ReadStringResult readName = reinterpret_cast<ReadStringResult>(&Gff4::StructReader::ReadWStringById);
     reinterpret_cast<ECBase::ECString &>(mesh->name) = (reader->*readName)(6000, ECBase::ECString());
     mesh->vertexSize = ReadUInt(*reader, 8000);
-    mesh->vertexCount = mesh->unk28 = ReadUInt(*reader, 8001);
+    mesh->vertexCount = mesh->storedVertexCount = ReadUInt(*reader, 8001);
     mesh->indexCount = ReadUInt(*reader, 8002);
-    mesh->unk30 = ReadUInt(*reader, 8003);
+    mesh->primitiveType = ReadUInt(*reader, 8003);
     mesh->indexFormat = ReadUInt(*reader, 8004);
     {
         Gff4::BlobRef indices;
@@ -234,11 +234,11 @@ bool GraphicsStructures::ReadClothMeshGroup(Gff4::StructReader *reader, ObjectNo
             Gff4::StructReader elementReader = list.GetStructElement(i);
             Gff4::StructReader &item = reinterpret_cast<Gff4::StructReader &>(elementReader);
             element->stream = ReadUInt(item, 8026);
-            element->unk4 = ReadUInt(item, 8027);
-            element->unk8 = ReadUInt(item, 8028);
+            element->offset = ReadUInt(item, 8027);
+            element->type = ReadUInt(item, 8028);
             element->usage = ReadUInt(item, 8029);
             element->usageIndex = ReadUInt(item, 8030);
-            element->unk14 = ReadUInt(item, 8031);
+            element->method = ReadUInt(item, 8031);
             ++i;
         } while (i < count);
     }

@@ -37,7 +37,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::SwapChain *CreateDefaultSwapChain(bool p);    // 0x0086A0C0
     virtual void DestroySwapChain(Graphics::SwapChain *swapChain);  // 0x00869960 (folded DeleteObject)
     virtual DisplaySettings GetDisplaySettings();                   // 0x00868420
-    virtual int vfunction7();                                       // 0x0086B4D0 (folded GetDword_0x168)
+    virtual HWND__ *GetWindowHandle();                              // 0x0086B4D0 (folded GetDword_0x168)
     virtual bool Present();                                         // 0x00868400
     virtual void Clear(unsigned int flags);                         // 0x008685F0
     virtual void SetClearColor(float r, float g, float b, float a); // 0x00868490
@@ -84,7 +84,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void SetSamplerStateUnchecked(int sampler, int state,
                                           int value);                // 0x00868F60
     virtual void SetSamplerState(int sampler, int state, int value); // 0x00868F10
-    virtual Graphics::GraphicsCapabilitiesDriver *vfunction42()
+    virtual Graphics::GraphicsCapabilitiesDriver *GetCapabilities()
     {
         return reinterpret_cast<Graphics::GraphicsCapabilitiesDriver *>(capsDriver);
     } // 0x0081B2C0 (folded GetDword_0xFC)
@@ -151,7 +151,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void ReleaseResetables(bool unused);                                // 0x0086AF30
     virtual void RestoreResetables();                                           // 0x0086AFB0
     virtual void ApplyWindowStyle();                                            // 0x00869BD0
-    virtual int vf1A8(int unused)
+    virtual int OnDeviceReset(IDirect3DDevice9 *unused)
     {
         return 0;
     } // (folded ReturnZero_4)
@@ -183,7 +183,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     bool windowed;                                 // +0x130
     RECT windowedRect;                             // +0x134
     RECT fullscreenRect;                           // +0x144
-    RECT unk154;                                   // +0x154
+    RECT initialWindowRect;                        // +0x154
     D3DGraphicsDriverManager *manager;             // +0x164
     HWND hwnd;                                     // +0x168
     bool resetFailed;                              // +0x16C

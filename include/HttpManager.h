@@ -42,31 +42,22 @@ struct OnlineRec24
 class HttpManager
 {
   public:
-    ProtoHttpRef *proto; // +0x00
-    int unk4;            // +0x04
-    int unk8;            // +0x08: bytes downloaded so far
-    DWORD tick;          // +0x0C
-    union {
-        int unk10[4];
-        struct
-        {
-            char *data; // +0x10
-            int total;  // +0x14
-            int sent;   // +0x18
-            int unk1c;  // +0x1C
-        };
-    };
-    int field20;          // +0x20
-    unsigned char flag24; // +0x24
-    unsigned char flag25; // +0x25
-    char name[32];        // +0x26
+    ProtoHttpRef *proto;            // +0x00
+    int unk4;                       // +0x04
+    int downloadedBytes;            // +0x08
+    DWORD tick;                     // +0x0C
+    char *data;                     // +0x10: upload buffer
+    int total;                      // +0x14: total upload bytes
+    int sent;                       // +0x18: bytes uploaded
+    int unk1c;                      // +0x1C
+    int httpVerbosity;              // +0x20
+    unsigned char flag24;           // +0x24
+    unsigned char uploadEndPending; // +0x25
+    char name[32];                  // +0x26
     char pad46[2];
-    int field48; // +0x48: the type of the request in flight
-    int unk4c;   // +0x4C: the downloaded text
-    union {
-        int unk50;
-        int state; // +0x50: 0 idle, 1 downloading, 2 uploading
-    };
+    int activeRequestType;                        // +0x48: the type of the request in flight
+    char *downloadBuffer;                         // +0x4C: the downloaded text
+    int state;                                    // +0x50: 0 idle, 1 downloading, 2 uploading
     ECBase::ECDynArray<Online::HttpRecord> queue; // +0x54
     ECBase::ECDynArray<OnlineRec24> records;      // +0x64
 

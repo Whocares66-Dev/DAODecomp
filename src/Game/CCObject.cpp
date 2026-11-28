@@ -423,12 +423,13 @@ bool CCObject::ApplyFade(bool force)
     if (ab != 0)
     {
         float a = fadeScale * fadeValue;
-        if (force || a != 1.0f || fadeScale != unk19C || (a == 1.0f && unk194 != 1.0f) || fadeFlag != unk1A5)
+        if (force || a != 1.0f || fadeScale != appliedFadeScale || (a == 1.0f && appliedFadeValue != 1.0f) ||
+            fadeFlag != appliedFadeFlag)
         {
             result = ab->SetOpacity(a, fadeFlag);
-            unk194 = fadeValue;
-            unk1A5 = fadeFlag;
-            unk19C = fadeScale;
+            appliedFadeValue = fadeValue;
+            appliedFadeFlag = fadeFlag;
+            appliedFadeScale = fadeScale;
         }
     }
     return result;
@@ -438,7 +439,7 @@ bool CCObject::ApplyFade(bool force)
 // FUNCTION: 0x00695140
 float CCObject::GetAppliedFade()
 {
-    return unk194;
+    return appliedFadeValue;
 }
 
 // From src/Game/0x00695150_CCObject_IsInChunkedArea.cpp
@@ -469,7 +470,7 @@ CCArea *CCObject::Area()
     {
         // CGameObject slot 2: the object as an area (CCArea's is the folded
         // return-this 0x0079AF30)
-        return (CCArea *)static_cast<CGameObject *>(area)->vf08();
+        return (CCArea *)static_cast<CGameObject *>(area)->AsArea();
     }
     return 0;
 }
@@ -563,18 +564,18 @@ void __cdecl CCObject::SaveSchema_EffectList(void *schema, void *builder)
 // FUNCTION: 0x006952A0
 void CCObject::SaveLodState()
 {
-    unk424 = GetUnavailableLevels();
-    unk428 = GetModelLodLevel();
+    savedUnavailableLodLevels = GetUnavailableLevels();
+    savedModelLodLevel = GetModelLodLevel();
 }
 
 // From src/Game/0x006952C0_CCObject_RestoreLodState.cpp
 // FUNCTION: 0x006952C0
 void CCObject::RestoreLodState()
 {
-    SetUnavailableLevels(unk424);
-    SetModelLodLevel(unk428);
-    unk424 = 0;
-    unk428 = 0xffffffff;
+    SetUnavailableLevels(savedUnavailableLodLevels);
+    SetModelLodLevel(savedModelLodLevel);
+    savedUnavailableLodLevels = 0;
+    savedModelLodLevel = 0xffffffff;
 }
 
 // From src/Game/0x00695300_CCObject_ForScript_IsDead.cpp
@@ -981,7 +982,7 @@ CCArea *CCObject::GetArea()
         arr->GetGameObject(areaId, reinterpret_cast<int *>(&obj));
         if (obj != 0)
         {
-            return (CCArea *)obj->vf08();
+            return (CCArea *)obj->AsArea();
         }
     }
     return 0;
@@ -1143,7 +1144,7 @@ void CCObject::UpdateGlow()
                 SetGlow(1);
                 return;
             }
-            if (unk42F != 0 || unk430 != 0)
+            if (mouseOver != 0 || dragSelectHighlight != 0)
             {
                 SetGlow(1);
                 return;
@@ -1562,7 +1563,7 @@ int CCObject::CreateVisual(int a0, int a1, int a2, int a3, int a4)
 {
     int result = a1;
     CCArea *area = GetArea();
-    bool ok = HasAnimationModel() || vf14() != 0;
+    bool ok = HasAnimationModel() || AsItem() != 0;
     if (area != 0 && area->loadedFromSave == 0 && ok)
     {
         VisualEffectParams *params = (VisualEffectParams *)a0;
@@ -2054,23 +2055,23 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                                 tmp = new CScriptEvent();
                                 tmp->type = 0x15;
                                 tmp->creator = CGameObject_data.Get();
-                                if (obj->vf18() != 0)
+                                if (obj->AsObject() != 0)
                                 {
-                                    CCObject *o = (CCObject *)obj->vf18();
+                                    CCObject *o = (CCObject *)obj->AsObject();
                                     o->redirectedEvent = ev;
                                     o->RunEventScript(tmp);
                                     o->redirectedEvent = 0;
                                 }
                                 else if (obj->typeId == 4)
                                 {
-                                    CCArea *a = (CCArea *)obj->vf08();
+                                    CCArea *a = (CCArea *)obj->AsArea();
                                     a->redirectedEvent = ev;
                                     a->RunAreaEventScript(tmp);
                                     a->redirectedEvent = 0;
                                 }
                                 else if (obj->typeId == 3)
                                 {
-                                    CCModule *m = (CCModule *)obj->vf1C();
+                                    CCModule *m = (CCModule *)obj->AsModule();
                                     m->redirectedEvent = ev;
                                     m->RunEventScripts(tmp);
                                     m->redirectedEvent = 0;
@@ -2486,7 +2487,7 @@ unsigned char CCObject::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *o
 // FUNCTION: 0x0069A110
 void CCObject::SetMouseOver(int value)
 {
-    unk42F = (unsigned char)value;
+    mouseOver = (unsigned char)value;
     UpdateGlow();
 }
 
@@ -3613,10 +3614,10 @@ int __stdcall CCObject::AddSubAction41(CCObject *owner, unsigned int targetId, f
 // The animation subaction builder inlines the placement constructor.
 __forceinline AnimationPlacement::AnimationPlacement() : pos(0.0f, 0.0f, 0.0f)
 {
-    unk20 = 0.0f;
-    unk0 = false;
-    unk24 = 1.0f;
-    unk1 = false;
+    targetYaw = 0.0f;
+    hasTargetYaw = false;
+    rootMotionDurationFraction = 1.0f;
+    hasTargetPosition = false;
     unk28 = false;
 }
 
@@ -3631,10 +3632,10 @@ int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int fro
         {
             __declspec(align(16)) AnimationPlacement blk;
             CSSubActionHandler::ComputeClipPlacement(self, clipRequest, &blk);
-            arr->SetFloat(1, blk.unk24);
-            arr->SetFlag(2, blk.unk0);
-            arr->SetFloat(2, blk.unk20);
-            arr->SetFlag(1, blk.unk1);
+            arr->SetFloat(1, blk.rootMotionDurationFraction);
+            arr->SetFlag(2, blk.hasTargetYaw);
+            arr->SetFloat(2, blk.targetYaw);
+            arr->SetFlag(1, blk.hasTargetPosition);
             arr->SetVector(1, reinterpret_cast<Math::Vector4f *>(&blk.pos));
             arr->SetObject(0, *clipRequest);
         }
@@ -3799,13 +3800,13 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
         EventListener *listener = new EventListener;
         ReadEventListener(eventListeners, listener, reinterpret_cast<EventListenerEntry *>(listener), gff, &item);
     }
-    field3B4 = gff->ReadFieldDWORD(handle, "LastHostileActor", &success, field3B4);
+    lastHostileActor = gff->ReadFieldDWORD(handle, "LastHostileActor", &success, lastHostileActor);
     reactionOverrideSet = gff->ReadFieldBYTE(handle, "GroupOverridden", &success, (unsigned char)reactionOverrideSet);
     reactionOverrideValue =
         gff->ReadFieldBYTE(handle, "GroupForceHsti", &success, (unsigned char)reactionOverrideValue);
     groupId = gff->ReadFieldDWORD(handle, "GroupId", &success, groupId);
     teamId = gff->ReadFieldINT(handle, "TeamId", &success, teamId);
-    field3C8 = teamId;
+    originalTeamId = teamId;
     _ReadWriteBarrier();
     int level = aiLevel;
     level = gff->ReadFieldINT(handle, "AILevel", &success, level);

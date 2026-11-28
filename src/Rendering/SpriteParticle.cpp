@@ -75,7 +75,7 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
     int r = (int)((seed >> 16) & 0x7fff);
     ParticleRandomSeedSpread = seed;
     float rnd = (float)((double)r * 3.0518509447574615e-05);
-    float prod = params->unk4C * dt;
+    float prod = params->invMovementSpreadUpdateDelay * dt;
     if (rnd <= prod)
     {
         Math::Vector4f axis(0.0f, 0.0f, 0.0f);
@@ -94,23 +94,23 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
             secondAxis.v = axisB;
             break;
         }
-        if (params->unk44 != 0.0f)
+        if (params->movementSpreadX != 0.0f)
         {
             seed = seed * 0x343fd + 0x269ec3;
             ParticleRandomSeedSpread = seed;
             float t = (float)((double)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0);
-            float angle = t * params->unk44;
+            float angle = t * params->movementSpreadX;
             Math::Vector4f out;
             Vector3 *res = Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&out), (Vector3 *)&this->velocity,
                                                     (Vector3 *)&axis, angle);
             velocity = *reinterpret_cast<const __m128 *>(res);
         }
-        if (params->unk48 != 0.0f)
+        if (params->movementSpreadY != 0.0f)
         {
             unsigned int s = ParticleRandomSeedSpread * 0x343fd + 0x269ec3;
             ParticleRandomSeedSpread = s;
             float t = (float)((double)(int)((s >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0);
-            float angle = t * params->unk48;
+            float angle = t * params->movementSpreadY;
             Math::Vector4f out;
             Vector3 *res = Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&out), (Vector3 *)&this->velocity,
                                                     (Vector3 *)&secondAxis, angle);

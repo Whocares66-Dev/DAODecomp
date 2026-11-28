@@ -112,7 +112,7 @@ void CAmbientDialogManager::Update(float dt)
                             if (!gameObject)
                                 object = 0;
                             else
-                                object = reinterpret_cast<CCObject *>(gameObject->vf18());
+                                object = reinterpret_cast<CCObject *>(gameObject->AsObject());
                             if (entry->timer <= 0.0f)
                             {
                                 if (object)

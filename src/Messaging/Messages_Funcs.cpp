@@ -174,12 +174,12 @@ struct ScopedPostedMessage
     ScopedPostedMessage(void *r, void *m)
     {
         PostedMessage &value = *(PostedMessage *)storage;
-        value.unk0 = (unsigned)r;
-        value.unk4 = m;
+        value.receiver = static_cast<MessageReceiver *>(r);
+        value.message = static_cast<Message *>(m);
     }
     ~ScopedPostedMessage()
     {
-        PostedObject *message = (PostedObject *)((PostedMessage *)storage)->unk4;
+        Message *message = ((PostedMessage *)storage)->message;
         if (message)
             delete message;
     }

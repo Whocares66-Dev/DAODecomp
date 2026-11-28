@@ -6,11 +6,11 @@ class SelectCharacterMessage : public Messages::GameMessage
   public:
     SelectCharacterMessage()
     {
-        field_4 = 0;
+        characterId = 0;
     }
     SelectCharacterMessage(const SelectCharacterMessage &other) : Messages::GameMessage(other)
     {
-        field_4 = other.field_4;
+        characterId = other.characterId;
     }
     static void *Create();
     virtual void *GetType();
@@ -23,7 +23,7 @@ class SelectCharacterMessage : public Messages::GameMessage
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    int field_4; // +0x4
+    unsigned int characterId; // +0x4
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

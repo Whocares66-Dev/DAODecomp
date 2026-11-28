@@ -32,8 +32,8 @@ class AnimModelLod : public std::vector<void *>
         ECBase::ECDynArray<Multithreading::SynchSafePointer<int> > ptrs;
         Multithreading::SynchSafePointer<int> ptrA;
         Multithreading::SynchSafePointer<int> ptrB;
-        unsigned int unk4C;
-        bool unk50;
+        unsigned int nextResourceIndex;
+        bool resourcesReady;
     };
     __forceinline void **At(unsigned i)
     {
@@ -47,13 +47,13 @@ class AnimModelLod : public std::vector<void *>
     }
     __forceinline bool TryPollResult(AnimModel *&result)
     {
-        if (unk1D == true)
+        if (taskFinished == true)
         {
-            if (!unk10)
+            if (!constructTask)
                 return false;
-            result = (AnimModel *)((GraphicsStructures::ConstructTask *)unk10)->unk18;
-            delete unk10;
-            unk10 = 0;
+            result = (AnimModel *)constructTask->unk18;
+            delete constructTask;
+            constructTask = 0;
         }
         else
         {
@@ -68,9 +68,9 @@ class AnimModelLod : public std::vector<void *>
     AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *, Multithreading::SynchSafePointer<int>, int, int, int, int,
                  int);
     static void *s_defaultEntry;
-    Multithreading::Task *unk10;
-    Multithreading::Event unk14;
+    GraphicsStructures::ConstructTask *constructTask;
+    Multithreading::Event taskFinishedEvent;
     unsigned int flags;
-    bool unk1C;
-    bool unk1D;
+    bool taskQueued;
+    bool taskFinished;
 };

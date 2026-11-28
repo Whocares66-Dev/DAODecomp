@@ -689,7 +689,7 @@ int CSSubActionHandler::GiveItem(SubAction *subAction, CCObject *owner)
     CGameObject *go = g_clientExoApp->GetGameObjectById(gid);
     if (go != 0)
     {
-        if (go->vf18() != 0 && owner != 0)
+        if (go->AsObject() != 0 && owner != 0)
         {
             if (owner->ForScript_IsDead() != 1 && item != 0)
             {
@@ -1387,11 +1387,11 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                 rate = -1.0f;
             owner->Play(anim, speed, rate, true);
             __declspec(align(16)) AnimationPlacement placement;
-            placement.unk24 = data->GetFloat(1);
-            placement.unk1 = data->GetFlag(1) == 1;
-            placement.unk0 = data->GetFlag(2) == 1;
+            placement.rootMotionDurationFraction = data->GetFloat(1);
+            placement.hasTargetPosition = data->GetFlag(1) == 1;
+            placement.hasTargetYaw = data->GetFlag(2) == 1;
             *(__m128 *)&placement.pos = *(__m128 *)data->GetVector(1);
-            placement.unk20 = data->GetFloat(2);
+            placement.targetYaw = data->GetFloat(2);
             ApplyAnimationPlacement((CCCreature *)owner, length, &placement);
         }
         CCCreature *creature = owner->GetCreature();
@@ -1496,9 +1496,9 @@ int CSSubActionHandler::StayNearObject(SubAction *subAction, CCObject *owner)
         int r = a->IsDead();
         if (r != 1 && b != 0)
         {
-            if (b->vf18() != 0)
+            if (b->AsObject() != 0)
             {
-                CCObject *c = (CCObject *)b->vf18();
+                CCObject *c = (CCObject *)b->AsObject();
                 if (c->areaId != a->areaId)
                 {
                     return -1;
@@ -2305,18 +2305,18 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
         int action = arrays->GetInteger(0);
         int variant = arrays->GetInteger(1);
         int phase = arrays->GetInteger(3);
-        if (creature->field_C74 == -1)
+        if (creature->interactionAction == -1)
         {
-            creature->field_C78 = variant;
-            creature->field_C74 = action;
-            creature->field_C7C = arrays->GetInteger(2);
-            creature->field_C80 = arrays->GetFlag(4) == 1;
+            creature->interactionVariant = variant;
+            creature->interactionAction = action;
+            creature->interactionLoopCount = arrays->GetInteger(2);
+            creature->interactionRepeat = arrays->GetFlag(4) == 1;
         }
-        unsigned char repeat = creature->field_C80;
-        arrays->SetInteger(2, creature->field_C7C);
+        unsigned char repeat = creature->interactionRepeat;
+        arrays->SetInteger(2, creature->interactionLoopCount);
         arrays->SetFlag(4, repeat);
-        bool changed = action != creature->field_C74;
-        bool reset = changed || (phase == 1 && variant != creature->field_C78);
+        bool changed = action != creature->interactionAction;
+        bool reset = changed || (phase == 1 && variant != creature->interactionVariant);
         bool playClip = false;
         int result = 0;
         bool started = arrays->GetFlag(0) == 1;
@@ -2324,8 +2324,8 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
         {
             if (changed || !started)
                 phase = 0;
-            arrays->SetInteger(0, creature->field_C74);
-            arrays->SetInteger(1, creature->field_C78);
+            arrays->SetInteger(0, creature->interactionAction);
+            arrays->SetInteger(1, creature->interactionVariant);
             arrays->SetFlag(0, 1);
             creature->SetControllerInteractionCount(0);
             creature->manualPlacement = 1;
@@ -2336,7 +2336,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
             typedef int(__thiscall * RemainingMsWithContext)(CSSubActionHandler *, SubAction *);
             if (reinterpret_cast<RemainingMsWithContext>(&SubAction::RemainingMs)(this, subAction) <= 0)
             {
-                if (phase == 0 && (creature->field_C7C == 0 || creature->field_C78 <= 0))
+                if (phase == 0 && (creature->interactionLoopCount == 0 || creature->interactionVariant <= 0))
                     phase = 1;
                 switch (phase)
                 {
@@ -2344,7 +2344,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                     playClip = true;
                     break;
                 case 1:
-                    if (creature->field_C7C >= 0)
+                    if (creature->interactionLoopCount >= 0)
                     {
                         if (repeat)
                             playClip = true;
@@ -2367,14 +2367,15 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
         if (playClip)
         {
             arrays->SetInteger(3, phase);
-            int anim = GetInteractionAnimation(type, side, phase, creature->field_C74, creature->field_C78);
+            int anim =
+                GetInteractionAnimation(type, side, phase, creature->interactionAction, creature->interactionVariant);
             if (anim)
             {
                 int length;
                 if (!owner->IsAnimationLooping(anim))
                     length = ((CCCreature *)owner)->AnimationStepLength(anim);
                 else
-                    length = owner->AnimationLength(anim) * creature->field_C7C;
+                    length = owner->AnimationLength(anim) * creature->interactionLoopCount;
                 subAction->durationMs = subAction->elapsedMs + length;
                 bool playOwnerClip = true;
                 playClip = false;
@@ -2389,7 +2390,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                     initiator = arrays->GetFlag(2) == 1;
                 }
                 __declspec(align(16)) DeathblowParams params;
-                params.fieldC = creature->field_C74;
+                params.fieldC = creature->interactionAction;
                 params.field8 = type;
                 if (playOwnerClip)
                 {
@@ -2401,8 +2402,8 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                 {
                     params.field0 = creature->CGameObject_data.Get();
                     params.field4 = !initiator;
-                    int anim2 =
-                        GetInteractionAnimation(type, !initiator, phase, creature->field_C74, creature->field_C78);
+                    int anim2 = GetInteractionAnimation(type, !initiator, phase, creature->interactionAction,
+                                                        creature->interactionVariant);
                     PlayClipWithPlacement(target, anim2, !initiator && phase == 0, &params);
                 }
             }
@@ -2471,12 +2472,12 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
     CDataArrays *data = subAction->data;
     unsigned id = data->GetObject(0);
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
-    if (!obj || !reinterpret_cast<CCObject *>(obj->vf18()) || !actor)
+    if (!obj || !reinterpret_cast<CCObject *>(obj->AsObject()) || !actor)
         return -3;
 
-    CCObject *target = reinterpret_cast<CCObject *>(obj->vf18());
+    CCObject *target = reinterpret_cast<CCObject *>(obj->AsObject());
     CCPlaceable *placeable = target->AsPlaceable();
-    if (reinterpret_cast<CCObject *>(obj->vf18())->ForScript_IsDead() == 1 &&
+    if (reinterpret_cast<CCObject *>(obj->AsObject())->ForScript_IsDead() == 1 &&
         (!placeable || placeable->IsInventoryEmpty()))
         return -3;
 

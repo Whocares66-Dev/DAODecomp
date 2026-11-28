@@ -3,7 +3,7 @@
 class ImportHeroMessage : public Messages::GameMessage
 {
   public:
-    ImportHeroMessage() : unk4(0), unk8(0)
+    ImportHeroMessage() : heroIndex(0), saveIndex(0)
     {
     }
     virtual void *GetName();
@@ -21,6 +21,6 @@ class ImportHeroMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static void *Create();
-    int unk4;
-    int unk8;
+    int heroIndex;
+    unsigned int saveIndex;
 };

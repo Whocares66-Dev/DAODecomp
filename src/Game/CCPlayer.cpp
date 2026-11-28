@@ -47,9 +47,9 @@ CCCreature *CCPlayer::GetControlledCreature()
     CGameObject *obj = g_clientExoApp->GetGameObjectById(controlledId);
     if (obj != 0)
     {
-        if (obj->vf18() != 0)
+        if (obj->AsObject() != 0)
         {
-            return reinterpret_cast<CCCreature *>(obj->vf18());
+            return reinterpret_cast<CCCreature *>(obj->AsObject());
         }
     }
     return 0;
@@ -120,17 +120,17 @@ void CCPlayer::SetControlled(void *creature)
     }
     CCArea *oldArea = 0;
     CCArea *newArea = 0;
-    if (cur != 0 && cur->vf18() != 0)
+    if (cur != 0 && cur->AsObject() != 0)
     {
         oldArea = cur->Area();
     }
     CCObject *c = (CCObject *)creature;
     controlledId = c->CGameObject_data.Get();
-    if (c->vf18() != 0)
+    if (c->AsObject() != 0)
     {
         newArea = c->Area();
     }
-    if (cur != 0 && cur->vf18() != 0)
+    if (cur != 0 && cur->AsObject() != 0)
     {
         cur->UpdateAILevel();
     }
@@ -170,7 +170,7 @@ unsigned int CCPlayer::LoadCreatureFromTemplate(void *templateName, CCCreature *
         reader = new CExoGFF(templateName, 0x7eb);
         if (reader != 0)
         {
-            if (reader->unk5C != 0)
+            if (reader->loaded != 0)
             {
                 reader->GetRootStruct(&root);
                 int loaded = cr->Load(reader, &root, gffStruct, flag);

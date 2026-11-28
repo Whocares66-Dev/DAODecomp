@@ -50,18 +50,17 @@ class Renderer
     virtual bool AttachWindow(void *hwnd, int *width, int *height,
                               int flag); // slot 5, 0x00459570
     virtual void PresentSurfaceRect(int a, int b, int c, int d,
-                                    int e);         // slot 6, 0x00459460
-    virtual void PresentSurface();                  // slot 7, 0x00459440
-    virtual void RecoverDevice();                   // slot 8, 0x00459400
-    virtual void vf24();                            // slot 9 (GetDword_0x8)
-    virtual void vf28();                            // slot 10 (GetDword_0x10)
-    virtual Graphics::SwapChain *vf2C();            // slot 11
-    virtual void *GetTargetTexture(void *out);      // slot 12, 0x0045AD90
-    virtual MoviePlayerInternal *vf34();            // slot 13, 0x00870880 (folded getter mov
-                                                    // eax,[ecx+0x78]: moviePlayer78)
-    virtual bool IsFullScreen();                    // slot 14, 0x0045A9D0
-    virtual void CollectResourceFootprint(int arg); // slot 15, 0x00459860
-    virtual ~Renderer();                            // slot 16, 0x0045AC70 (deleting 0x0045AFC0)
+                                    int e);                // slot 6, 0x00459460
+    virtual void PresentSurface();                         // slot 7, 0x00459440
+    virtual void RecoverDevice();                          // slot 8, 0x00459400
+    virtual Graphics::GraphicsDriver *GetGraphicsDriver(); // slot 9 (GetDword_0x8)
+    virtual Graphics::RenderTarget *GetRenderTarget();     // slot 10 (GetDword_0x10)
+    virtual Graphics::SwapChain *GetSwapChain();           // slot 11, 0x0053CC40 (folded getter of +0xC)
+    virtual void *GetTargetTexture(void *out);             // slot 12, 0x0045AD90
+    virtual MoviePlayerInternal *GetMoviePlayer();         // slot 13, 0x00870880 (folded getter of +0x78)
+    virtual bool IsFullScreen();                           // slot 14, 0x0045A9D0
+    virtual void CollectResourceFootprint(int arg);        // slot 15, 0x00459860
+    virtual ~Renderer();                                   // slot 16, 0x0045AC70 (deleting 0x0045AFC0)
 
     static void __cdecl CreateMainRenderTarget(unsigned int size); // 0x004569F0
     void AddFrameBufferEffect(void *effect);                       // 0x00459610
@@ -83,39 +82,39 @@ class Renderer
     static ECBase::ECString s_physicsMaterialName;
     static ECBase::ECString s_physicsSemanticName;
 
-    D3DDriver::D3DGraphicsDriverManager *unk4;      // +0x4
-    Graphics::GraphicsDriver *device;               // +0x8
-    Graphics::SwapChain *surface0C;                 // +0xC
-    Graphics::RenderTarget *r10;                    // +0x10
-    Multithreading::SynchSafePointer<void> synch14; // +0x14
-    Graphics::RenderTarget *unk1C;                  // +0x1C
-    Multithreading::SynchSafePointer<void> synch20; // +0x20
-    Graphics::MaterialObjectInstance *field28;      // +0x28
-    std::vector<ShaderParameter> vec2C;             // +0x2C
-    GraphicsStructures::Font *unk3C;                // +0x3C
-    bool flag40;                                    // +0x40
-    unsigned char flag41;                           // +0x41
-    unsigned char flag42;                           // +0x42
-    unsigned char flag43;                           // +0x43
-    unsigned char flag44;                           // +0x44
-    unsigned char flag45;                           // +0x45
-    unsigned char flag46;                           // +0x46
-    char pad_0047[0x1];                             // +0x47
-    int unk48;                                      // +0x48
-    int unk4C;                                      // +0x4C
-    ClearColor clearColor;                          // +0x50
-    FrameBufferEffects frameEffects;                // +0x60
-    FrameBufferEffects *savedFrameEffects;          // +0x74
-    MoviePlayerInternal *moviePlayer78;             // +0x78
-    unsigned char flag7C;                           // +0x7C
-    char pad_007D[0x3];                             // +0x7D
+    D3DDriver::D3DGraphicsDriverManager *driverManager;     // +0x4
+    Graphics::GraphicsDriver *device;                       // +0x8
+    Graphics::SwapChain *surface0C;                         // +0xC
+    Graphics::RenderTarget *r10;                            // +0x10
+    Multithreading::SynchSafePointer<void> synch14;         // +0x14
+    Graphics::RenderTarget *unk1C;                          // +0x1C
+    Multithreading::SynchSafePointer<void> synch20;         // +0x20
+    Graphics::MaterialObjectInstance *physicsDebugMaterial; // +0x28
+    std::vector<ShaderParameter> vec2C;                     // +0x2C
+    GraphicsStructures::Font *consoleFont;                  // +0x3C
+    bool flag40;                                            // +0x40
+    unsigned char flag41;                                   // +0x41
+    unsigned char flag42;                                   // +0x42
+    unsigned char flag43;                                   // +0x43
+    unsigned char flag44;                                   // +0x44
+    unsigned char flag45;                                   // +0x45
+    unsigned char flag46;                                   // +0x46
+    char pad_0047[0x1];                                     // +0x47
+    int clearFlags;                                         // +0x48
+    int unk4C;                                              // +0x4C
+    ClearColor clearColor;                                  // +0x50
+    FrameBufferEffects frameEffects;                        // +0x60
+    FrameBufferEffects *savedFrameEffects;                  // +0x74
+    MoviePlayerInternal *moviePlayer78;                     // +0x78
+    unsigned char flag7C;                                   // +0x7C
+    char pad_007D[0x3];                                     // +0x7D
 };
 typedef char Renderer_off_device[offsetof(Renderer, device) == 0x8 ? 1 : -1];
 typedef char Renderer_off_synch14[offsetof(Renderer, synch14) == 0x14 ? 1 : -1];
 typedef char Renderer_off_synch20[offsetof(Renderer, synch20) == 0x20 ? 1 : -1];
 typedef char Renderer_off_vec2C[offsetof(Renderer, vec2C) == 0x2C ? 1 : -1];
 typedef char Renderer_off_flag40[offsetof(Renderer, flag40) == 0x40 ? 1 : -1];
-typedef char Renderer_off_unk48[offsetof(Renderer, unk48) == 0x48 ? 1 : -1];
+typedef char Renderer_off_clearFlags[offsetof(Renderer, clearFlags) == 0x48 ? 1 : -1];
 typedef char Renderer_off_clearColor[offsetof(Renderer, clearColor) == 0x50 ? 1 : -1];
 typedef char Renderer_off_frameEffects[offsetof(Renderer, frameEffects) == 0x60 ? 1 : -1];
 typedef char Renderer_off_savedFrameEffects[offsetof(Renderer, savedFrameEffects) == 0x74 ? 1 : -1];

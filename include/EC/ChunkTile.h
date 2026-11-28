@@ -13,6 +13,11 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &); // 
 #include "Multithreading/Event.h"
 #include "Math/SineFade.h"
 #include "EC/ModelPlacement.h"
+namespace Graphics
+{
+class ISceneInstance;
+}
+
 namespace EC
 {
 class CExteriorChunk;
@@ -36,7 +41,7 @@ class DetailModel
     virtual void vslot14();
     virtual void vslot15();
     virtual void vslot16();
-    virtual bool vslot17(void *scene);
+    virtual bool IsInScene(Graphics::ISceneInstance *scene);
     virtual void vslot18();
     virtual void vslot19();
     virtual void vslot20();
@@ -56,11 +61,11 @@ class DetailModel
     virtual void vslot34();
     virtual void vslot35();
     virtual void vslot36();
-    virtual void vslot37(void *ref);
+    virtual void SetRoom(void *room);
     virtual void vslot38();
     virtual void vslot39();
     virtual void vslot40();
-    virtual unsigned int vslot41();
+    virtual unsigned int GetFlags();
 };
 class Job
 {
@@ -109,20 +114,21 @@ class ChunkTile
         unsigned int slots[2];
         struct
         {
-            void *unk280;
-            void *unk284;
+            DetailModel *fineDetailModel;
+            DetailModel *coarseDetailModel;
         };
     };
-    CExteriorChunk *unk288;
+    CExteriorChunk *ownerChunk;
     int pad1;
     BoundsSphere boundsSphere;
-    float unk2A0;
-    union {
-        float unk2A4;
-        float radiusSq;
-    };
-    float unk2A8, unk2AC, unk2B0, unk2B4;
-    int unk2B8, unk2BC;
+    float boundsRadius;
+    float radiusSq;
+    float detailSwitchDistance;
+    float blockingDetailDistanceSq;
+    float detailSwitchHysteresis;
+    float unk2B4;
+    int previousDetail;
+    int currentDetail;
     TileFade fade;
     Math::SineFade sine;
     float distSq;
@@ -130,7 +136,7 @@ class ChunkTile
     char pad2E9[3];
     union {
         GraphicsStructures::ConstructLightmapForExistingModelTask *task;
-        Job *unk2EC;
+        Job *pendingModelJob;
     };
     Multithreading::Event waitEvent;
     char pad2F4[0xc];

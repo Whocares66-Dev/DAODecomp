@@ -9,6 +9,9 @@ void operator delete(void *) throw();
 #include "D3DStateCache.h"
 #include "D3DDriver/ShaderParameter.h"
 #include "D3DDriver/ShaderConstantTable.h"
+#include "ECBase/ECString.h"
+
+struct ID3DXBuffer;
 namespace D3DDriver
 {
 class D3DGraphicsDriver;
@@ -115,7 +118,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual void GetMemoryFootprint(int *);
     virtual int *GetConstants();
     virtual int GetParameterRegister(const D3DPixelShader *);
-    virtual void vf38();
+    virtual IDirect3DPixelShader9 *GetD3DPixelShader(); // slot 14, 0x0096BDF0
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
     void SetBoolConstant(ShaderParameter *, const void *, unsigned);
@@ -124,14 +127,14 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     void SetIntConstant(ShaderParameter *, unsigned, unsigned);
     void SetFloatConstant(int, int, int);
     void SetFloatConstant(unsigned, const float *, unsigned);
-    int unkC;
+    ID3DXBuffer *compiledCode;
     IDirect3DPixelShader9 *d3dResource;
     bool unk1c;
     IDirect3DDevice9 *device;
     int deviceRef;
     ECBase::ECDynArray<ShaderParameter> parameters;
-    std::string str3c, str58, str74;
-    bool unk8c;
+    ECBase::PoolCharString str3c, entryPoint, shaderProfile;
+    bool compiledFromSource;
     void *bytecodeCopy;
     ECBase::ECDynArray<ShaderConstant> constants;
 };

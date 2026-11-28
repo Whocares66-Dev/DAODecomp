@@ -18,7 +18,8 @@ class CollisionOutputParameter;
 namespace Physics
 {
 class IPhysicsScene;
-}
+class ISimulatable;
+} // namespace Physics
 
 // World: collision/raycast query service at CClientExoApp+0x10C (sizeof 1,
 // empty class).
@@ -29,18 +30,19 @@ class World
     __declspec(align(16)) class HitResult
     {
       public:
-        HitResult();  // 0x00648B10
-        float unk0;   // +0x0 (zeroed as a float)
-        float unk4;   // +0x4
-        float unk8;   // +0x8
-        int unkC;     // +0xC
-        int type;     // +0x10 (constructor: 0)
-        int id;       // +0x14 (constructor: -1)
-        char unk18;   // +0x18 (constructor: 0)
-        int unk1C;    // +0x1C (constructor: 0)
-        int unk20;    // +0x20
-        int flags;    // +0x24
-        int unk28[2]; // +0x28
+        HitResult();                             // 0x00648B10
+        float positionX;                         // +0x0 (zeroed as a float)
+        float positionY;                         // +0x4
+        float positionZ;                         // +0x8
+        int unkC;                                // +0xC
+        int type;                                // +0x10 (constructor: 0)
+        int id;                                  // +0x14 (constructor: -1)
+        char unk18;                              // +0x18 (constructor: 0)
+        int unk1C;                               // +0x1C (constructor: 0)
+        Physics::ISimulatable *ownerSimulatable; // +0x20
+        int flags;                               // +0x24
+        int soundMaterial;                       // +0x28
+        int unk2C;                               // +0x2C
     };
 
     // World::RaycastHit: result of World::Raycast (copy assignment 0x0070B4F0).
@@ -54,14 +56,14 @@ class World
         RaycastHit(const RaycastHit &src);            // folded with operator=
         RaycastHit &operator=(const RaycastHit &src); // 0x0070B4F0, ret 4: returns this
 
-        Math::Vector4f unk0; // +0x00 (copied as 3 floats, fld/fstp; 16-aligned, skips +0x0C)
-        int unk10;           // +0x10
-        int unk14;           // +0x14
-        unsigned char unk18; // +0x18
-        int unk1C;           // +0x1C
-        int unk20;           // +0x20
-        int unk24;           // +0x24
-        int unk28;           // +0x28
+        Math::Vector4f position;                 // +0x00 (copied as 3 floats, fld/fstp; 16-aligned, skips +0x0C)
+        int type;                                // +0x10
+        int objectId;                            // +0x14
+        unsigned char isWalkable;                // +0x18
+        int unk1C;                               // +0x1C
+        Physics::ISimulatable *ownerSimulatable; // +0x20
+        int collisionFlags;                      // +0x24
+        int soundMaterial;                       // +0x28
     };
 
     static Physics::IPhysicsScene *CurrentScene(); // 0x00648B30

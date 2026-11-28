@@ -13,13 +13,11 @@
 // Virtual functions: the overrides the exe's tables show.
 // - Primary table (CGameObject's 29 slots, no new ones): slot 0 destructor, 15
 // AsEffectsHolder, 24 GetDebugString.
-//   Slot 2 (0x0079AF30, folded "return this") overrides CGameObject's vf08 and
-//   is not declared: EffectsHolder's slot 2 is also named vf08 with another
-//   return type, so one declaration here would override both.
+//   Slot 2 (0x0079AF30, folded "return this") overrides CGameObject's AsArea.
 // - SEffectsHolder table (+0xCC): Get 8, GetObjectType 9, RunEventScript 10,
 // GetObjectTimer 11, CreateVisualForEffect 15,
 //   CreateVisual 16, RemoveVfx 17 (and slot 2, 0x00689A90 returning effectList:
-//   EffectsHolder::vf08, see above).
+//   EffectsHolder::GetEffectList).
 // - SmartObject table (+0xD4): GetClassInfo 0, Clone 1, RegisterClass 2,
 // RegisterMessageHandlers 3, destructor 4, and
 //   slot 5, CCArea::CloneArea 0x0068CA40: the covariant Clone (CCArea* Clone,
@@ -149,7 +147,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     static void *__cdecl BuildSaveTemplate(void *definition_arg); // 0x00686490
     CCArea(ResRef resref, int unused, unsigned id);               // 0x00688CB0
     virtual ~CCArea();                                            // 0x0068A7E0
-    virtual int vf08();                                           // CGameObject slot 2, 0x0079AF30
+    virtual int AsArea();                                         // CGameObject slot 2, 0x0079AF30
     virtual void *AsEffectsHolder();                              // CGameObject slot 15
     virtual void GetDebugString(void *);                          // CGameObject slot 24
     virtual EffectList *GetEffectList();                          // EffectsHolder slot 2, 0x00689A90
@@ -348,12 +346,12 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     };
     // data members at their proven offsets
     Core::ListQueue<unsigned int> reverbStack;                  // +0x12C
-    ECBase::ECString unk13C;                                    // +0x13C
+    ECBase::ECString comments;                                  // +0x13C
     LocString areaName;                                         // +0x158
     ECBase::ECString tag;                                       // +0x180
-    void *unk19C;                                               // +0x19C
+    void *idInfo;                                               // +0x19C
     ECBase::ECString layoutName;                                // +0x1A0 (CCArea::LoadLayout 0x0067F290)
-    Container12 unk1BC;                                         // +0x1BC
+    Container12 expansions;                                     // +0x1BC
     ECBase::ECDynArray<unsigned int> triggerAndAreaOfEffectIds; // +0x1C0 (structs.csv):
                                                                 // GetAreasOfEffectAffecting 0x0073EFE0 walks
                                                                 // +0x1C4..+0x1C8, CCTrigger::SetLocation
@@ -452,14 +450,14 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // types
     ECBase::ECDynArray<IKDNode *> nodePools[2];     // +0x5B8
     unsigned int treeNodesUsed[2];                  // +0x5D8
-    int unk5E0;                                     // +0x5E0
-    int unk5E4;                                     // +0x5E4
+    int queryBranchesVisited;                       // +0x5E0
+    int queryLeavesTested;                          // +0x5E4
     int unk5E8;                                     // +0x5E8
-    int unk5EC;                                     // +0x5EC
-    int unk5F0;                                     // +0x5F0
+    int queryLeavesRejected;                        // +0x5EC
+    int queryBranchesCulled;                        // +0x5F0
     Renderer::FrameBufferEffects *frameEffects;     // +0x5F4
     ECBase::ECDynArray<CGameObject *> ownedObjects; // +0x5F8
-    unsigned char unk608;                           // +0x608
+    unsigned char roomsSeenDirty;                   // +0x608
     ECBase::ECDynArray<int> lastPartyRooms;         // +0x60C
     ECBase::ECDynArray<int> partyRooms;             // +0x61C
     Graphics::ISceneInstance *scene;                // +0x62C
@@ -540,7 +538,7 @@ typedef char CCArea_nodePools_at_0x5B8[offsetof(CCArea, nodePools) == 0x5B8 ? 1 
 typedef char CCArea_treeNodesUsed_at_0x5D8[offsetof(CCArea, treeNodesUsed) == 0x5D8 ? 1 : -1];
 typedef char CCArea_frameEffects_at_0x5F4[offsetof(CCArea, frameEffects) == 0x5F4 ? 1 : -1];
 typedef char CCArea_ownedObjects_at_0x5F8[offsetof(CCArea, ownedObjects) == 0x5F8 ? 1 : -1];
-typedef char CCArea_unk608_at_0x608[offsetof(CCArea, unk608) == 0x608 ? 1 : -1];
+typedef char CCArea_roomsSeenDirty_at_0x608[offsetof(CCArea, roomsSeenDirty) == 0x608 ? 1 : -1];
 typedef char CCArea_lastPartyRooms_at_0x60C[offsetof(CCArea, lastPartyRooms) == 0x60C ? 1 : -1];
 typedef char CCArea_partyRooms_at_0x61C[offsetof(CCArea, partyRooms) == 0x61C ? 1 : -1];
 typedef char CCArea_scene_at_0x62C[offsetof(CCArea, scene) == 0x62C ? 1 : -1];

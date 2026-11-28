@@ -27,20 +27,20 @@ class AddInItem
     ECBase::ECString we0;  // +0x0E0 RatingDescription
     ECBase::ECString wfc;  // +0x0FC URL
     ECBase::ECString w118; // +0x118 Image
-    int unk134;            // +0x134 Presentation flags
-    int unk138;            // +0x138 Type
-    int unk13C;            // +0x13C Priority
+    int presentationFlags; // +0x134 Presentation flags
+    int offerType;         // +0x138 Type
+    int priority;          // +0x13C Priority
     unsigned char unk140;
-    unsigned char unk141; // +0x141 BioWare
-    int unk144;           // +0x144 Price
+    bool isBioWare; // +0x141 BioWare
+    int price;      // +0x144 Price
     int unk148;
     ECBase::ECString w14c;
     ECBase::ECString w168; // +0x168 Publisher
     ECBase::ECString w184; // +0x184 Size
     int unk1a0;
-    unsigned char unk1a4, unk1a5, unk1a6, unk1a7;
-    bool unk1a8; // +0x1A8 the game version check's result
-    int unk1ac;
+    unsigned char hasBeenSeen, coreMounted, moduleMounted, offerSourceMounted;
+    bool isGameVersionCompatible; // +0x1A8 the game version check's result
+    int textureQuality;
     ECBase::ECDynArray<PrereqItem> v1b0; // +0x1B0
     ECBase::ECDynArray<PRCItem> v1c0;    // +0x1C0
 

@@ -43,7 +43,7 @@ void *Gff4::BlockRef::GetQuaternion(void *out, unsigned int fieldId, void *defau
     Gff4::Field *field = (Gff4::Field *)view.FindFieldById(fieldId);
     if (field != 0)
     {
-        block->ReadQuaternionChecked(out, unk4 + GetOffset(field), field->typeWord);
+        block->ReadQuaternionChecked(out, blockOffset + GetOffset(field), field->typeWord);
         return out;
     }
     float *o = (float *)out;

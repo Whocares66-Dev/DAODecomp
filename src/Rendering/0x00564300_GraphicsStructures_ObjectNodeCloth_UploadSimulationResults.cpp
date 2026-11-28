@@ -54,8 +54,8 @@ class ObjectNodeCloth
     Physics::PhysicsCloth *physicsCloth;
     int pad1[(0x440 - 0x3d8) / 4];
     unsigned int vertexStride;
-    bool unk444;
-    bool unk445;
+    bool simulationResultsPending;
+    bool hasUploadedSimulationResults;
     char pad2[0x488 - 0x446];
     GraphicsBuffer *vertexBuffer;
     GraphicsBuffer *indexBuffer;
@@ -115,7 +115,7 @@ void GraphicsStructures::ObjectNodeCloth::UploadSimulationResults()
                *((ClothSimSource *)physicsCloth->meshData)->indexCount * 4);
         ((DeviceUnlockFn)(*(void ***)device)[0x15c / 4])(device, indexBuffer);
 
-        unk445 = true;
-        unk444 = false;
+        hasUploadedSimulationResults = true;
+        simulationResultsPending = false;
     }
 }

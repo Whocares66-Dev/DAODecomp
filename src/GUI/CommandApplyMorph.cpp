@@ -36,15 +36,15 @@ void GUIPaperdoll::CommandApplyMorph::Execute()
     {
         pd2->SetModelParts3And4Flag(false);
     }
-    if (this->paperdoll->unk140 == 1)
+    if (this->paperdoll->paperdollMode == 1)
     {
         void *obj = this->paperdoll->paperCreature.Get()->CCObject::GetModelObject();
         char *base = obj ? (char *)obj - 8 : 0;
         Graphics::IBaseObject *ip = (Graphics::IBaseObject *)(base + 8);
-        ip->SetPlaceXYZ(&this->paperdoll->field_0x130.x);
-        ip->SetOrientation(&this->paperdoll->field_0x120);
+        ip->SetPlaceXYZ(&this->paperdoll->creaturePosition.x);
+        ip->SetOrientation(&this->paperdoll->creatureOrientation);
     }
-    if (this->paperdoll->field2F4 == this->request)
+    if (this->paperdoll->morphApplyRequestId == this->request)
     {
         this->paperdoll->UpdateCharGenScreenshot();
     }

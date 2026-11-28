@@ -48,7 +48,7 @@ void IsValidTargetMessage::InitType()
 // FUNCTION: 0x00774030
 void IsValidTargetMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadBool(&unk4);
+    static_cast<Messages::DataStream *>(stream)->ReadBool(&isValidTarget);
 }
 
 // From src/Messaging/0x007775E0_IsValidTargetMessage_Create.cpp

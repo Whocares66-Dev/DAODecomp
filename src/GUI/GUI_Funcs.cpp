@@ -239,7 +239,7 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                                 p = i < effects.size() ? effects.RawFirst() + i
                                                        : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
                                 GraphicsStructures::ObjectNodeEmitter *emitter = GetEffectObject(*p)->emitters[j];
-                                if (emitter->unk414 == 1)
+                                if (emitter->emitType == 1)
                                 {
                                     if (emitter->vf2C())
                                     {

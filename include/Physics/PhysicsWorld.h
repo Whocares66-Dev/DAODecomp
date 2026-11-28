@@ -30,7 +30,7 @@ class PhysicsWorld : public IPhysicsWorld
     ECBase::ECDynArray<PhysicsScene *> scenes;
     int unk14;
     int unk18;
-    bool unk1C;
-    NxPhysicsSDK *unk20;
+    bool updatePending;
+    NxPhysicsSDK *physicsSdk;
 };
 } // namespace Physics

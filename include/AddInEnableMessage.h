@@ -6,7 +6,7 @@ class AddInEnableMessage : public Messages::Message
   public:
     AddInEnableMessage() : Messages::Message()
     {
-        unk4 = 0;
+        contentIndex = 0;
     }
     static void *Create();
     virtual void *GetName();
@@ -16,9 +16,9 @@ class AddInEnableMessage : public Messages::Message
     virtual void Read(void *stream);
     AddInEnableMessage(const AddInEnableMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        contentIndex = other.contentIndex;
     }
-    int unk4;
+    unsigned int contentIndex;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

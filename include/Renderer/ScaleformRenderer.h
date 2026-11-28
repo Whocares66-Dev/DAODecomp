@@ -46,7 +46,7 @@ class ScaleformRenderer : public GRenderer
 
     struct VertexShaderRecord : public ShaderRecord
     {
-        int unk1C; // +0x1C
+        int texgenY1; // +0x1C: LoadShaders' "texgeny1" parameter handle
     };
 
     // A fill style, 0x78 bytes (the constructor's loop `add ebp,0x78` over two of
@@ -147,42 +147,42 @@ class ScaleformRenderer : public GRenderer
     void ReleaseShaders();                  // 0x00A21800
     bool LoadShaders();                     // 0x00A21860
 
-    GLock lock;                                   // +0x10 (constructor 0x0041A8E0 with 0), 0x14 bytes
-    unsigned char unk24;                          // +0x24
-    int unk28;                                    // +0x28
-    int unk2C;                                    // +0x2C
-    int width;                                    // +0x30 (0x400 in the constructor)
-    int height;                                   // +0x34 (0x300)
-    Graphics::GraphicsDriver *driver;             // +0x38 (constructor 0x00A21E53:
-                                                  // D3DGraphicsDriverManager::Get()'s slot 7 GetCurrentDriver;
-                                                  // FillStyle::Apply calls its slot 39 SetRenderState)
-    int unk3C;                                    // +0x3C
-    ShaderRecord vertexShaders[7];                // +0x40 (7 * 0x1C)
-    int currentPixelShader;                       // +0x104
-    VertexShaderRecord shaderSlotsB[5];           // +0x108 (5 * 0x20 stride: a ShaderRecord
-                                                  // and one more dword each)
-    int currentShader;                            // +0x1A8 (-1)
-    int unk1AC;                                   // +0x1AC (the driver's slot 15 result)
-    unsigned char unk1B0, unk1B1, unk1B2, unk1B3; // +0x1B0..+0x1B3
-    int unk1B4;                                   // +0x1B4
-    int unk1B8;                                   // +0x1B8
-    float unk1BC;                                 // +0x1BC: fabs(x1 - x0), stored by BeginDisplay 0x00A20F8F
-    float unk1C0;                                 // +0x1C0: fabs(y1 - y0), stored by BeginDisplay 0x00A20FAF
-    GMatrix2D userMatrix;                         // +0x1C4 (SetIdentity), 0x18 bytes
-    GMatrix2D matrix;                             // +0x1DC
-    GMatrix2D matrix2;                            // +0x1F4
-    Cxform cxform;                                // +0x20C (GRenderer::Cxform::Cxform 0x009791D0), 0x20 bytes
-    int unk22C, unk230, unk234, unk238;           // +0x22C..+0x238 (zeroed)
-    GDynamicVertexStream stream;                  // +0x23C, 0xB4 bytes (constructor 0x00A26520,
-                                                  // Initialize 0x00A270E0)
-    int unk2F0;                                   // +0x2F0
-    int unk2F4;                                   // +0x2F4
-    int unk2F8;                                   // +0x2F8: current blend mode
-    GTL::garray<int> blendStack;                  // +0x2FC
-    char pad_0308[4];                             // +0x308
-    FillStyle fillStyles[2];                      // +0x30C (2 * 0x78)
-    bool unk3FC;                                  // +0x3FC (set last by the constructor)
-    GRendererNode textures;                       // +0x400 (empty circular list head)
+    GLock lock;                                           // +0x10 (constructor 0x0041A8E0 with 0), 0x14 bytes
+    unsigned char useFixedViewport;                       // +0x24
+    int fixedViewportLeft;                                // +0x28
+    int fixedViewportTop;                                 // +0x2C
+    int width;                                            // +0x30 (0x400 in the constructor)
+    int height;                                           // +0x34 (0x300)
+    Graphics::GraphicsDriver *driver;                     // +0x38 (constructor 0x00A21E53:
+                                                          // D3DGraphicsDriverManager::Get()'s slot 7 GetCurrentDriver;
+                                                          // FillStyle::Apply calls its slot 39 SetRenderState)
+    int unk3C;                                            // +0x3C
+    ShaderRecord vertexShaders[7];                        // +0x40 (7 * 0x1C)
+    int currentPixelShader;                               // +0x104
+    VertexShaderRecord shaderSlotsB[5];                   // +0x108 (5 * 0x20 stride: a ShaderRecord
+                                                          // and one more dword each)
+    int currentShader;                                    // +0x1A8 (-1)
+    int deviceViewport;                                   // +0x1AC (the driver's slot 15 result)
+    unsigned char unk1B0, unk1B1, unk1B2, unk1B3;         // +0x1B0..+0x1B3
+    int stencilRef;                                       // +0x1B4
+    int maxStencilRef;                                    // +0x1B8
+    float frameRectWidth;                                 // +0x1BC: fabs(x1 - x0), stored by BeginDisplay 0x00A20F8F
+    float frameRectHeight;                                // +0x1C0: fabs(y1 - y0), stored by BeginDisplay 0x00A20FAF
+    GMatrix2D userMatrix;                                 // +0x1C4 (SetIdentity), 0x18 bytes
+    GMatrix2D matrix;                                     // +0x1DC
+    GMatrix2D matrix2;                                    // +0x1F4
+    Cxform cxform;                                        // +0x20C (GRenderer::Cxform::Cxform 0x009791D0), 0x20 bytes
+    int statTriangles, statLines, statPrimitives, unk238; // +0x22C..+0x238 (zeroed)
+    GDynamicVertexStream stream;                          // +0x23C, 0xB4 bytes (constructor 0x00A26520,
+                                                          // Initialize 0x00A270E0)
+    int sampleModeStage0;                                 // +0x2F0
+    int sampleModeStage1;                                 // +0x2F4
+    int blendMode;                                        // +0x2F8: current blend mode
+    GTL::garray<int> blendStack;                          // +0x2FC
+    char pad_0308[4];                                     // +0x308
+    FillStyle fillStyles[2];                              // +0x30C (2 * 0x78)
+    bool unk3FC;                                          // +0x3FC (set last by the constructor)
+    GRendererNode textures;                               // +0x400 (empty circular list head)
 };
 } // namespace Renderer
 

@@ -20,7 +20,7 @@ namespace Graphics
 {
 struct IRenderableNode_data
 {
-    unsigned unk4, unk8;
+    unsigned partitionMask, frameStamp;
     int stamp;
 };
 } // namespace Graphics
@@ -49,16 +49,14 @@ class IPartitionUmbraCommander : public Umbra::Commander
     virtual void command(unsigned int command); // new slot 1, matched, 0x004552A0
     __forceinline IPartitionUmbraCommander() : Umbra::Commander()
     {
-        partition8 = 0;
-        reinterpret_cast<Stub *>(&unkC)->ClearDword_0x0();
+        partition = 0;
+        reinterpret_cast<Stub *>(&partitionMask)->ClearDword_0x0();
     }
     static void EnsureInstance();
     void MarkObjectInPartition(Graphics::IBaseObject *object);
     void MarkNodeInPartition(Graphics::IRenderableNode *node, Graphics::IBaseObject *bounds);
-    ShadowMaps::Partition *partition8; // +0x8 own, 2 files; also: int unk8 (own, 1 files)
-    unsigned unkC;                     // +0xC own, 1 files [width from tsv]; also: unsigned int unkC
-                                       // (own, 1 files), int unkC (own, 1 files)
-    unsigned unk10;                    // +0x10 own, 1 files [width from tsv]; also: unsigned int
-                                       // unk10 (own, 1 files), int unk10 (own, 1 files)
+    ShadowMaps::Partition *partition; // +0x08
+    unsigned partitionMask;           // +0x0C
+    unsigned frameStamp;              // +0x10
 };
 } // namespace Renderer

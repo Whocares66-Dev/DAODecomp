@@ -16,7 +16,3 @@ class GameObjectProxy : public WDObject
     TypedObject *unkC;
 };
 } // namespace EC
-
-// Compatibility names used by the existing WDObject constructor.
-#define refs unk8
-#define id unk4

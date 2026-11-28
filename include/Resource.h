@@ -27,7 +27,7 @@ template <class T> class WStringMap;
 class ResourceProcessor
 {
   public:
-    virtual void vf0();
+    virtual ~ResourceProcessor();
     virtual char Process(void *bytes, unsigned int size, Resource *resource, void **out1, void **out2);
     virtual void Release(void *bytes, unsigned int length, Resource *resource);
     virtual bool InPlace();
@@ -47,8 +47,8 @@ class Resource
         length = other.length;
         state = other.state;
         referenceCount = other.referenceCount;
-        unk3A = other.unk3A;
-        unk3B = other.unk3B;
+        markedForRemoval = other.markedForRemoval;
+        hasReplacementBuffer = other.hasReplacementBuffer;
         borrowed = other.borrowed;
         read = other.read;
     }
@@ -92,8 +92,8 @@ class Resource
     unsigned int length;              // +0x30
     int state;                        // +0x34
     unsigned short referenceCount;    // +0x38: AddReference 0x004BE8D0 `add word [ecx+0x38],1`
-    unsigned char unk3A;              // +0x3A
-    bool unk3B;                       // +0x3B
+    unsigned char markedForRemoval;   // +0x3A
+    bool hasReplacementBuffer;        // +0x3B
     bool borrowed;                    // +0x3C: the buffer is not the resource's to free
     bool read;                        // +0x3D: ReadOnFirstUse has run
 };

@@ -10,9 +10,9 @@ bool ErrorQueue::FUN_00420E70(ErrorCase *out)
     --count;
     if (count >= 0 && count < 10)
     {
-        out->unk18 = cases[count].unk18;
+        out->statusCallback = cases[count].statusCallback;
         out->code = cases[count].code;
-        out->unk4 = cases[count].unk4;
+        out->statusCallbackContext = cases[count].statusCallbackContext;
         out->callback = cases[count].callback;
         out->size = cases[count].size;
         memcpy(out->payload, cases[count].payload, out->size);
@@ -69,14 +69,14 @@ bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c,
     }
     cases[count].code = code;
     int i = count;
-    cases[i].unk18.prefix.unk0 = a;
-    FeslCallback *callback = &cases[i].unk18;
-    callback->prefix.unk4 = b;
-    callback->prefix.unk8 = c;
+    cases[i].statusCallback.prefix.dispatchThunk = a;
+    FeslCallback *callback = &cases[i].statusCallback;
+    callback->prefix.callbackObject = b;
+    callback->prefix.callbackFunction = c;
     callback->prefix.unkC = d;
     callback->prefix.unk10 = e;
     callback->unk14 = f;
-    cases[count].unk4 = state;
+    cases[count].statusCallbackContext = state;
     ++count;
     return true;
 }

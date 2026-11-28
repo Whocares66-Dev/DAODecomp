@@ -9,8 +9,8 @@ unsigned __int64 Microseconds();
 // FUNCTION: 0x004CB130
 EC::ITimer::ITimer()
 {
-    unk10 = 0.0f;
-    unk18 = 0.0;
+    deltaSeconds = 0.0f;
+    totalSeconds = 0.0;
     microseconds = Clock::Microseconds();
 }
 
@@ -21,15 +21,15 @@ double EC::ITimer::Update(float param_1)
     unsigned __int64 now = Clock::Microseconds();
     if ((__int64)now >= (__int64)microseconds)
     {
-        unk10 = (float)((double)(__int64)(now - microseconds) / 1000000.0);
+        deltaSeconds = (float)((double)(__int64)(now - microseconds) / 1000000.0);
     }
     if (param_1 > 0.0f)
     {
-        unk10 = 1.0f / param_1;
+        deltaSeconds = 1.0f / param_1;
     }
     microseconds = now;
-    unk18 += unk10;
-    return unk18;
+    totalSeconds += deltaSeconds;
+    return totalSeconds;
 }
 
 // From src/Core/0x004CB1D0_EC_ITimer_SinceUpdate.cpp
@@ -50,19 +50,19 @@ EC::ITimer::~ITimer()
 // FUNCTION: 0x004CB230
 float EC::ITimer::GetDeltaSeconds()
 {
-    return unk10;
+    return deltaSeconds;
 }
 
 // From src/Core/0x004CB240_EC_ITimer_GetDeltaMilliseconds.cpp
 // FUNCTION: 0x004CB240
 int EC::ITimer::GetDeltaMilliseconds()
 {
-    return (int)(unk10 * 1000.0);
+    return (int)(deltaSeconds * 1000.0);
 }
 
 // From src/Core/0x004CB250_EC_ITimer_GetTotalSeconds.cpp
 // FUNCTION: 0x004CB250
 double EC::ITimer::GetTotalSeconds()
 {
-    return unk18;
+    return totalSeconds;
 }

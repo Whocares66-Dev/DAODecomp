@@ -36,7 +36,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     if (_wcsicmp(name, L"Data") == 0)
     {
         StreamDataXMLBuilder *sb = child ? (StreamDataXMLBuilder *)((char *)child - 8) : 0;
-        bool flag = sb->unk59;
+        bool flag = sb->isEmpty;
         unsigned int obj = (unsigned int)sb;
         if (!flag && sb->HasSemantic())
         {
@@ -60,9 +60,9 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
         t.z = 0.0f;
         float pad70[4];
         ((TransformBuilder *)child)->ApplyToMatrix(pad50, pad60, (float *)&t, pad70);
-        nodeInfo.unk4.x = t.x;
-        nodeInfo.unk4.y = t.y;
-        nodeInfo.unk4.z = t.z;
+        nodeInfo.translation.x = t.x;
+        nodeInfo.translation.y = t.y;
+        nodeInfo.translation.z = t.z;
         *done = true;
         return true;
     }
@@ -87,36 +87,36 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
     }
     unsigned int n = list.InlineSize();
     VertexElement *p = new VertexElement[n + 1];
-    nodeInfo.unk14 = (int)p;
+    nodeInfo.vertexDeclaration = p;
     if (p == 0)
     {
         list.DestroyAll(false);
         nodeInfo.Release(owner);
         return;
     }
-    nodeInfo.unk18 = (*(StreamDataXMLBuilder **)list.At(0))->vf30();
+    nodeInfo.vertexCount = (*(StreamDataXMLBuilder **)list.At(0))->GetElementCount();
     int total = 0;
     unsigned int i = 0;
     for (; i < list.InlineSize(); ++i)
     {
         StreamDataXMLBuilder *s = *LookupStream(list, i);
-        if (s->vf30() != nodeInfo.unk18)
+        if (s->GetElementCount() != nodeInfo.vertexCount)
         {
             list.DestroyAll(false);
             nodeInfo.Release(owner);
             return;
         }
-        ((VertexElement *)nodeInfo.unk14)[i].stream = 0;
-        ((VertexElement *)nodeInfo.unk14)[i].unk4 = total;
-        total += s->vf38();
-        ((VertexElement *)nodeInfo.unk14)[i].unk8 = s->vf20();
-        ((VertexElement *)nodeInfo.unk14)[i].usage = s->vf64();
-        ((VertexElement *)nodeInfo.unk14)[i].usageIndex = 0;
-        ((VertexElement *)nodeInfo.unk14)[i].unk14 = 0;
+        nodeInfo.vertexDeclaration[i].stream = 0;
+        nodeInfo.vertexDeclaration[i].offset = total;
+        total += s->GetStride();
+        nodeInfo.vertexDeclaration[i].type = s->GetDataType();
+        nodeInfo.vertexDeclaration[i].usage = s->GetUsage();
+        nodeInfo.vertexDeclaration[i].usageIndex = 0;
+        nodeInfo.vertexDeclaration[i].method = 0;
     }
-    ((VertexElement *)nodeInfo.unk14)[i].stream = -1;
+    nodeInfo.vertexDeclaration[i].stream = -1;
     {
-        int bytes = nodeInfo.unk18 * total;
+        int bytes = nodeInfo.vertexCount * total;
         void *data = ::operator new((unsigned int)bytes);
         if (data == 0)
         {
@@ -129,21 +129,22 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
         {
             StreamDataXMLBuilder *s = *LookupStream(list, j);
             int k = 0;
-            int cnt = s->vf30();
+            int cnt = s->GetElementCount();
             if (0 < cnt)
             {
                 int dst = 0;
                 do
                 {
-                    int offset = s->vf38() * k;
-                    memcpy((char *)data + ((VertexElement *)nodeInfo.unk14)[j].unk4 + dst,
-                           (char *)s->GetColumnCount() + offset, s->vf38());
+                    int offset = s->GetStride() * k;
+                    memcpy((char *)data + nodeInfo.vertexDeclaration[j].offset + dst,
+                           (char *)s->GetColumnCount() + offset, s->GetStride());
                     ++k;
                     dst += total;
-                } while (k < s->vf30());
+                } while (k < s->GetElementCount());
             }
         }
-        *(void *volatile *)&nodeInfo.unk10 = owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, false, false);
+        static_cast<Graphics::VertexRenderStream *volatile &>(nodeInfo.vertexStream) =
+            owner->CreateVertexStream(data, (unsigned int)bytes, 2, 1, false, false);
         flag64 = true;
         ::operator delete(data);
         list.DestroyAll(false);

@@ -1,21 +1,4 @@
-// Canonical declaration of LocString (sizeof == 0x28). Consolidated from the 68
-// per-file stand-ins.
-//
-// Layout (proven-layouts.tsv, "own" rows):
-//   0x00 resolved   u8   (0x01..0x03 are padding; unk1..unk3 in two files)
-//   0x04 stringId   u32  (talkTableId / unk4 in other files: same slot)
-//   0x08 text       ECBase::ECString (0x1c)
-//   0x24 tlkFlag, 0x25 hasText, 0x26 isLiteral (u8 each), 0x27 pad
-//
-// Disagreements settled here:
-//  * 0x00: "resolved" (written by the ctor, 0x004D1BD0) over "unk0"; pad0[3]
-//  kept, no unk1..3 members.
-//  * 0x04: "stringId" over "talkTableId"/"unk4"; both alt names exposed through
-//  an anonymous union so
-//    bodies written against either name still compile with identical bytes.
-//  * GetText returns the stored string. Legacy callers also spell the same
-//  address as void* or a reference.
-//  * The const equality overload is the target of operator!= (0x004D1F60).
+// Canonical declaration of LocString (sizeof == 0x28).
 #ifndef LOCSTRING_H
 #define LOCSTRING_H
 
@@ -70,32 +53,15 @@ class LocString
 #endif
     int HasText(); // 0x004D1ED0
 
-    union {
-        unsigned char resolved;
-        unsigned char unk0;
-    };
-    unsigned char unk1; // 0x01..0x03 padding; separate bytes, not char[3], so /GS
-                        // sees no character array
-    unsigned char unk2;
-    unsigned char unk3;
-    union {
-        unsigned int stringId;
-        int talkTableId;
-        int unk04; // alias used by 0x005DDF60
-    };
+    unsigned char resolved;
+    unsigned char pad1; // Keep the three padding bytes separate to preserve VC8 /GS behavior.
+    unsigned char pad2;
+    unsigned char pad3;
+    unsigned int stringId;
     ECBase::ECString text;
-    union {
-        unsigned char tlkFlag;
-        unsigned char b24;
-    };
-    union {
-        unsigned char hasText;
-        unsigned char b25;
-    };
-    union {
-        unsigned char isLiteral;
-        unsigned char b26;
-    };
+    unsigned char tlkFlag;
+    unsigned char hasText;
+    unsigned char isLiteral;
     char pad27;
 
     // From 0x006CC570 (HeroInfo::ReadMetaGender): the compiler-inlined

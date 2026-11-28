@@ -104,15 +104,15 @@ Graphics::MaterialParam::MaterialParam(int kind)
     unsigned short ff = 0xffff;
     nameId = (short)ff;
     s10 = ff;
-    s12 = ff;
-    unk8 = 0;
-    unkC = 0;
-    s14 = 0;
-    s1A = 0;
+    vertexRegister = ff;
+    vertexShaderHandle = 0;
+    pixelShaderHandle = 0;
+    vertexRegisterCount = 0;
+    pixelRegisterCount = 0;
     flag1C = 0;
     flag = 0;
     s16 = ff;
-    s18 = ff;
+    pixelRegister = ff;
     usage = kind;
 }
 

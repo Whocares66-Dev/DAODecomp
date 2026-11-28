@@ -173,7 +173,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
             {
                 Graphics::MaterialTechnique *tech = reinterpret_cast<Graphics::MaterialTechnique *>(
                     reinterpret_cast<Graphics::MaterialSemantic *>(material)->GetTechnique());
-                ECBase::ECDynArray<Graphics::MaterialPass *> *passList = tech->vf0C();
+                ECBase::ECDynArray<Graphics::MaterialPass *> *passList = tech->GetPasses();
                 Graphics::MaterialPass **p = passList->Begin();
                 passes = p;
                 passCount = passList->size();
@@ -231,8 +231,8 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
     Graphics::IRenderableNode *node = nodes[0];
     MaterialObjectInstance *material = static_cast<MaterialObjectInstance *>(node->GetMaterialInstance());
     MaterialTechnique *technique = GetTechnique(material);
-    unsigned char canBatch = technique->unk22;
-    ECBase::ECDynArray<MaterialPass *> *passes = technique->vf0C();
+    unsigned char canBatch = technique->canBatch;
+    ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();
     MaterialPass **passData;
     GetPassesData(passes, passData);
     unsigned passCount = passes->size();
@@ -313,10 +313,10 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
                 if (lastNode)
                     break;
                 technique = nextTechnique;
-                canBatch = technique->unk22;
+                canBatch = technique->canBatch;
                 batchStart = nextIndex;
                 nodeIndex = nextIndex;
-                passes = technique->vf0C();
+                passes = technique->GetPasses();
                 GetPassesData(passes, passData);
                 passCount = passes->size();
                 pass = *passData;
@@ -397,7 +397,7 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
             {
                 Graphics::MaterialSemantic *ms = attr->Get();
                 Graphics::MaterialTechnique *tech = reinterpret_cast<Graphics::MaterialTechnique *>(ms->GetTechnique());
-                void *pass = tech->GetPass(self->unk78);
+                void *pass = tech->GetPass(self->passIndex);
                 ctx->probe = reinterpret_cast<ProbeSource *>(f10[i]);
                 const __m128 *src = reinterpret_cast<const __m128 *>(f10[i]->GetModelWorldMatrix());
                 ctx->objectMatrix[0] = src[0];
@@ -409,7 +409,7 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
                 ctx->partMatrix[1] = src[1];
                 ctx->partMatrix[2] = src[2];
                 ctx->partMatrix[3] = src[3];
-                f10[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(self->unk78));
+                f10[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(self->passIndex));
             }
             i++;
         } while (i < (unsigned)count10);
@@ -444,9 +444,9 @@ bool Renderer::SubmissionStage::RemoveNode(void *item)
 void Renderer::SubmissionStage::Submit(void *context)
 {
     RenderContext *ctx = static_cast<RenderContext *>(context);
-    if (unk74 == 0 || unk74->IsEnabled())
+    if (submissionSwitch == 0 || submissionSwitch->IsEnabled())
     {
-        switch (unk70)
+        switch (renderMode)
         {
         case 0:
             SubmitMultipass(ctx);
@@ -494,10 +494,10 @@ void Renderer::SubmissionStage::MergeAffinityDirective(IAffinityDirective *direc
 // FUNCTION: 0x00472280
 Renderer::SubmissionStage::SubmissionStage()
 {
-    unk6c = 0;
-    unk70 = 4;
-    unk74 = 0;
-    unk78 = 0;
+    stageFlags = 0;
+    renderMode = 4;
+    submissionSwitch = 0;
+    passIndex = 0;
 }
 
 // FUNCTION: 0x00472320
@@ -508,10 +508,10 @@ void Renderer::SubmissionStage::DestroyContents()
     items20.DeleteAll(true);
     items40.DeleteAll(true);
     items30.DeleteAll(true);
-    if (unk74 != 0)
+    if (submissionSwitch != 0)
     {
-        delete unk74;
-        unk74 = 0;
+        delete submissionSwitch;
+        submissionSwitch = 0;
     }
 }
 
@@ -544,7 +544,7 @@ void Renderer::SubmissionStage::AddAffinityDirective(AffinityDirective *directiv
     IAffinityDirective *entry = reinterpret_cast<IAffinityDirective *>(directive);
     if (entry != 0)
     {
-        unk6c |= 0x10;
+        stageFlags |= 0x10;
         // This call uses the result of affinity directive slot 2.
         typedef bool(__thiscall * CanMerge)(IAffinityDirective *);
         if ((*reinterpret_cast<CanMerge **>(entry))[2](entry))

@@ -76,7 +76,7 @@ __declspec(align(16)) struct WaypointSlot
 int MovementPath::HasPathSearch()
 {
     Pathfinding::Path *p = path;
-    if (p != 0 && (p->flag0 || p->vecB.size() != 0))
+    if (p != 0 && (p->hasValidSearch || p->superRoute.size() != 0))
     {
         return 1;
     }
@@ -269,7 +269,7 @@ void MovementPath::Reset()
 // FUNCTION: 0x00A62960
 void MovementPath::Cancel()
 {
-    if (holdState == 2 && path->flag0)
+    if (holdState == 2 && path->hasValidSearch)
     {
         path->RemoveWaypoints(0, 2);
         SetNextWaypoint(0);

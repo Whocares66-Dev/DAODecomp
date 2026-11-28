@@ -417,8 +417,8 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             dims.y = 0.0f;
             dims.z = 0.0f;
             Physics::ShapePrototype *shape = 0;
-            proto.unk50 = 2;
-            proto.unk60 = 5;
+            proto.bodyType = 2;
+            proto.collisionGroup = 5;
             for (int i = 0; i < n; i++)
             {
                 model->GetCollisionObject(i, &type, pos, dim, rot);

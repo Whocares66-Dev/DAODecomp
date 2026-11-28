@@ -634,7 +634,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFallback(const DDSFileHe
     {
         levels = h->mipCount;
     }
-    unsigned int uVar3 = device->vfunction42()->unk0C;
+    unsigned int uVar3 = device->GetCapabilities()->maxVolumeExtent;
     if ((uVar3 & (uVar3 - 1)) != 0)
     {
         uVar3 = LargestPowerOfTwoBelow(uVar3);
@@ -753,8 +753,8 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
     }
 
     unsigned edge = header->width;
-    if (edge > static_cast<unsigned>(device->vfunction42()->unk04) ||
-        edge > static_cast<unsigned>(device->vfunction42()->unk08))
+    if (edge > static_cast<unsigned>(device->GetCapabilities()->maxTextureWidth) ||
+        edge > static_cast<unsigned>(device->GetCapabilities()->maxTextureHeight))
     {
         return 0;
     }
@@ -828,7 +828,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
     {
         levels = header->mipCount;
     }
-    unsigned maxExtent = device->vfunction42()->unk0C;
+    unsigned maxExtent = device->GetCapabilities()->maxVolumeExtent;
     if (width > maxExtent || height > maxExtent || depth > maxExtent)
     {
         return CreateVolumeTextureFallback(header, data, device, format, arg5);
@@ -937,8 +937,8 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
     int lw = (int)W << (n - 1);
     int lh = (int)H << (n - 1);
     Graphics::GraphicsDriver *dev = device;
-    int lim1 = dev->vfunction42()->unk04;
-    int lim2 = dev->vfunction42()->unk08;
+    int lim1 = dev->GetCapabilities()->maxTextureWidth;
+    int lim2 = dev->GetCapabilities()->maxTextureHeight;
     while (lw > lim1 || lh > lim2)
     {
         n++;
@@ -1351,8 +1351,8 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
     unsigned int initialHeight = header->height;
     unsigned int height = initialHeight;
     unsigned int width = header->width;
-    if (width <= (unsigned int)device->vfunction42()->unk04 &&
-        initialHeight <= (unsigned int)device->vfunction42()->unk08)
+    if (width <= (unsigned int)device->GetCapabilities()->maxTextureWidth &&
+        initialHeight <= (unsigned int)device->GetCapabilities()->maxTextureHeight)
     {
         if (header->flags & 0x20000)
             levels = header->mipCount;

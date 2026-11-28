@@ -116,19 +116,19 @@ void Graphics::MaterialStateManager::BeginState(void *state)
         if (((MaterialState *)((Stub *)state)->GetDword_0x0())->GetDword_0x4C() ==
             ((MaterialState *)((Stub *)&sp1c)->GetDword_0x0())->GetDword_0x4C())
         {
-            if (unk24 == *(unsigned short *)((char *)((Stub *)state)->GetDword_0x0() + 0x50))
+            if (activeSamplerMask == *(unsigned short *)((char *)((Stub *)state)->GetDword_0x0() + 0x50))
             {
                 return;
             }
         }
     }
-    t = unk98;
-    unk98 = unk94;
-    unk94 = (unsigned char *)t;
+    t = previousRenderStateOverrides;
+    previousRenderStateOverrides = renderStateOverrides;
+    renderStateOverrides = (unsigned char *)t;
     memset(t, 0, 0x33);
-    u = unk5EC;
-    unk5EC = unk5E8;
-    unk5E8 = (unsigned char *)u;
+    u = previousSamplerStateOverrides;
+    previousSamplerStateOverrides = samplerStateOverrides;
+    samplerStateOverrides = (unsigned char *)u;
     memset(u, 0, 0xc0);
 }
 
@@ -137,19 +137,19 @@ void Graphics::MaterialStateManager::BeginState(void *state)
 void Graphics::MaterialStateManager::LoadDefaults()
 {
     for (int i = 0; i < 51; ++i)
-        unk9C[i] = INT_MAX;
+        defaultRenderStates[i] = INT_MAX;
     for (int column = 0; column < 12; ++column)
     {
         for (int row = 0; row < 16; ++row)
-            unk168[row][column] = INT_MAX;
+            defaultSamplerStates[row][column] = INT_MAX;
     }
 
-    memset(unk2C, 0, sizeof(unk2C));
-    memset(unk468, 0, sizeof(unk468));
-    unk94 = unk2C[0];
-    unk98 = unk2C[1];
-    unk5E8 = unk468[0];
-    unk5EC = unk468[1];
+    memset(renderStateOverrideBuffers, 0, sizeof(renderStateOverrideBuffers));
+    memset(samplerStateOverrideBuffers, 0, sizeof(samplerStateOverrideBuffers));
+    renderStateOverrides = renderStateOverrideBuffers[0];
+    previousRenderStateOverrides = renderStateOverrideBuffers[1];
+    samplerStateOverrides = samplerStateOverrideBuffers[0];
+    previousSamplerStateOverrides = samplerStateOverrideBuffers[1];
 
     if (sp14.target)
     {
@@ -159,7 +159,7 @@ void Graphics::MaterialStateManager::LoadDefaults()
         int stateCount = states.size();
         for (int i = 0; i < stateCount; ++i)
         {
-            unk9C[states[i].first] = states[i].second;
+            defaultRenderStates[states[i].first] = states[i].second;
         }
 
         typedef ECBase::ECDynArray<MaterialSamplerState> Entries;
@@ -169,7 +169,7 @@ void Graphics::MaterialStateManager::LoadDefaults()
         for (int i = 0; i < entryCount; ++i)
         {
             if (!entries[i].useIndex)
-                unk168[entries[i].stage][entries[i].state] = entries[i].value;
+                defaultSamplerStates[entries[i].stage][entries[i].state] = entries[i].value;
         }
     }
 }
@@ -229,24 +229,24 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
         ->GetRange(&renderBegin, &renderEnd);
 
     GraphicsDriver *driver = GetCurrentDriver();
-    unk28 = (int)driver;
+    graphicsDriver = driver;
 
-    if (unk5F0 != 0)
+    if (forceSeparateAlphaBlend != 0)
     {
         sp1c = 0;
-        unk24 = -1;
+        activeSamplerMask = -1;
     }
 
     unsigned int id = *(unsigned short *)((char *)statePtr->Get() + 0x50);
     if (sp1c.target != 0)
     {
-        if (statePtr->Get()->GetDword_0x4C() == sp1c.Get()->GetDword_0x4C() && unk24 == id)
+        if (statePtr->Get()->GetDword_0x4C() == sp1c.Get()->GetDword_0x4C() && activeSamplerMask == id)
         {
             return;
         }
     }
 
-    unk24 = id;
+    activeSamplerMask = id;
     *(ResourceHandle *)&sp1c = *(const ResourceHandle *)state;
     sp1c.MakeWeak();
 
@@ -254,7 +254,7 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
     EightByteElement *renderEndCopy = renderEnd;
     for (; it != renderEndCopy; ++it)
     {
-        unk94[it->state] = (unk9C[it->state] != it->value);
+        renderStateOverrides[it->state] = (defaultRenderStates[it->state] != it->value);
         driver->SetRenderState(it->state, it->value);
     }
 
@@ -263,7 +263,7 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
         if (it->useIndex == 0)
         {
             int &s = it->state;
-            unk5E8[it->stage * 12 + s] = (unk168[it->stage][s] != it->value);
+            samplerStateOverrides[it->stage * 12 + s] = (defaultSamplerStates[it->stage][s] != it->value);
             driver->SetSamplerState(it->stage, s, it->value);
         }
         else
@@ -271,7 +271,8 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
             unsigned short index = it->index;
             if (index != 0xffff)
             {
-                unk5E8[index * 12 + it->state] = (unk168[index][(volatile int &)it->state] != it->value);
+                samplerStateOverrides[index * 12 + it->state] =
+                    (defaultSamplerStates[index][(volatile int &)it->state] != it->value);
                 driver->SetSamplerState(index, it->state, it->value);
             }
         }
@@ -279,9 +280,10 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
 
     for (int i = 0; i < 0x33; ++i)
     {
-        if (unk9C[i] != 0x7fffffff && unk98[i] != 0 && unk94[i] == 0)
+        if (defaultRenderStates[i] != 0x7fffffff && previousRenderStateOverrides[i] != 0 &&
+            renderStateOverrides[i] == 0)
         {
-            driver->SetRenderState(i, unk9C[i]);
+            driver->SetRenderState(i, defaultRenderStates[i]);
         }
     }
 
@@ -290,14 +292,15 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
         for (int type = 0; type < 12; ++type)
         {
             int idx = stage * 12 + type;
-            if (unk168[stage][type] != 0x7fffffff && unk5EC[idx] != 0 && unk5E8[idx] == 0)
+            if (defaultSamplerStates[stage][type] != 0x7fffffff && previousSamplerStateOverrides[idx] != 0 &&
+                samplerStateOverrides[idx] == 0)
             {
-                driver->SetSamplerState(stage, type, unk168[stage][type]);
+                driver->SetSamplerState(stage, type, defaultSamplerStates[stage][type]);
             }
         }
     }
 
-    if (unk5F0 != 0)
+    if (forceSeparateAlphaBlend != 0)
     {
         driver->SetRenderState(0x2f, 1);
         driver->SetRenderState(0x32, 0x32);
@@ -389,7 +392,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
             }
         }
     }
-    Multithreading::SynchSafePointer<MaterialState> q = Load(name, unk28);
+    Multithreading::SynchSafePointer<MaterialState> q = Load(name, graphicsDriver);
     q.MakeStrong();
     return q;
 }
@@ -399,10 +402,10 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
 // FUNCTION: 0x004FCA90
 Graphics::MaterialStateManager::MaterialStateManager() : IMemoryFootprint_data(0), sp14(0), sp1c(0)
 {
-    unk24 = -1;
-    unk5F0 = 0;
-    unk28 = D3DDriver::D3DGraphicsDriverManager::Get()->vf1C();
-    if (unk28 != 0)
+    activeSamplerMask = -1;
+    forceSeparateAlphaBlend = 0;
+    graphicsDriver = reinterpret_cast<GraphicsDriver *>(D3DDriver::D3DGraphicsDriverManager::Get()->vf1C());
+    if (graphicsDriver != 0)
     {
         sp14 = FindOrLoad(&s_defaultStateName);
         LoadDefaults();

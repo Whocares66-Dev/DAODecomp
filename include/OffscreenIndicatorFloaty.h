@@ -12,10 +12,6 @@ class OffscreenIndicatorFloaty : public Floaty
     virtual void Update(float dt);
     virtual void OnSignalDamage(void *creature);
     int pad4C;
-    int unk50;
-    int unk54;
+    int lastScreenX;
+    int lastScreenY;
 };
-
-// Compatibility names used by the consolidated owner source.
-#define countdown1C unk1C
-#define unk10 (reinterpret_cast<FloatyTarget *&>(Floaty::unk10))

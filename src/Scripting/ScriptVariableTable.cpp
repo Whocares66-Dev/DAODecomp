@@ -322,7 +322,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
             ScriptVariable key;
             Gff4::BlockRef elem;
             elem.block = 0;
-            elem.unk4 = 0;
+            elem.blockOffset = 0;
             elem.offset = 0;
             ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > missing(0);
             unsigned int slot = 0;
@@ -661,7 +661,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
         Gff4::BlockRef itemProperty, effect, command;
     } blocks;
     blocks.command.block = 0;
-    blocks.command.unk4 = 0;
+    blocks.command.blockOffset = 0;
     blocks.command.offset = 0;
 
     CScriptLocation location;
@@ -734,7 +734,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
                 gff->GetStruct(&handles.effect, &field.element, "Value");
                 CGameEffect effect(0);
                 blocks.effect.block = 0;
-                blocks.effect.unk4 = 0;
+                blocks.effect.blockOffset = 0;
                 blocks.effect.offset = 0;
                 effect.ReadFromSave(gff, reinterpret_cast<unsigned>(&handles.effect), &blocks.effect);
                 ForScript_SetLocalEffect(&key, &effect, create, flag);
@@ -744,7 +744,7 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
                 gff->GetStruct(&handles.itemProperty, &field.element, "Value");
                 CGameEffect itemProperty(0);
                 blocks.itemProperty.block = 0;
-                blocks.itemProperty.unk4 = 0;
+                blocks.itemProperty.blockOffset = 0;
                 blocks.itemProperty.offset = 0;
                 itemProperty.ReadFromSave(gff, reinterpret_cast<unsigned>(&handles.itemProperty), &blocks.itemProperty);
                 ForScript_SetLocalItemProperty(&key, &itemProperty, create, flag);

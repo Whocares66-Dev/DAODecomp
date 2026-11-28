@@ -63,7 +63,7 @@ __forceinline void AddScene(std::vector<unsigned int> &v, const unsigned int &va
 // FUNCTION: 0x008370C0
 void Physics::PhysicsWorld::BeginUpdate()
 {
-    unk1C = true;
+    updatePending = true;
     unk14 = 0;
     unk18 = 0;
     PhysicsManager::Get()->GetWorldHandle()->SetStep(0.0f);
@@ -73,7 +73,7 @@ void Physics::PhysicsWorld::BeginUpdate()
 // FUNCTION: 0x008370F0
 void Physics::PhysicsWorld::StepScene(Physics::PhysicsScene *scene)
 {
-    if (scene != 0 && this->unk1C)
+    if (scene != 0 && this->updatePending)
     {
         scene->mutex.Lock(-1);
         scene->Simulate();
@@ -89,7 +89,7 @@ void Physics::PhysicsWorld::UpdateScene(void *scene)
 {
     StepScene((PhysicsScene *)scene);
     UpdateDebugLines(scene);
-    this->unk1C = false;
+    this->updatePending = false;
 }
 
 // From src/Physics/0x00837160_Physics_PhysicsWorld_vfunction5.cpp
@@ -156,10 +156,10 @@ void Physics::PhysicsWorld::ReleaseScene(IPhysicsScene *scene)
 // FUNCTION: 0x00837330
 Physics::PhysicsWorld::PhysicsWorld(void *arg) : scenes(0)
 {
-    unk20 = (NxPhysicsSDK *)arg;
+    physicsSdk = (NxPhysicsSDK *)arg;
     unk14 = 0;
     unk18 = 0;
-    unk1C = false;
+    updatePending = false;
 }
 
 // From src/Physics/0x008373A0_Physics_PhysicsWorld_PhysicsWorld.cpp
@@ -186,7 +186,7 @@ Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(int flag)
 
         PhysicsManager *mgr = PhysicsManager::Get();
         mgr->Lock(1);
-        sdkScene = unk20->createScene(desc);
+        sdkScene = physicsSdk->createScene(desc);
         mgr = PhysicsManager::Get();
         mgr->Unlock();
     }

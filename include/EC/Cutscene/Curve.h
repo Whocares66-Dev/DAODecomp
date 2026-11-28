@@ -19,9 +19,9 @@ class CurveListReader : public Gff4::ListReader
     CurveListReader()
     {
         elements = 0;
-        unk4 = 0;
-        unk8 = 0;
-        unkC = 0;
+        imageAddress = 0;
+        imageSize = 0;
+        elementType = 0;
     }
     using Gff4::ListReader::operator=;
     using Gff4::ListReader::GetStructElement;
@@ -54,11 +54,11 @@ class Curve
     }
 
   private:
-    float baseValue;             // 0x00
-    CurveListReader vertices;    // 0x04
-    CurveListReader transitions; // 0x14
-    unsigned char unk24;         // 0x24
-    float unk28;                 // 0x28; sizeof(Curve) == 0x2C
+    float baseValue;                // 0x00
+    CurveListReader vertices;       // 0x04
+    CurveListReader transitions;    // 0x14
+    unsigned char hasValueOverride; // 0x24
+    float overrideValue;            // 0x28; sizeof(Curve) == 0x2C
 };
 } // namespace Cutscene
 } // namespace EC

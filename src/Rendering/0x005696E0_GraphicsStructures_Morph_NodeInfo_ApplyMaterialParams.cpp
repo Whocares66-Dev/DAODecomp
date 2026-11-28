@@ -112,6 +112,7 @@ class MaterialObject
 } // namespace Graphics
 namespace GraphicsStructures
 {
+class VertexElement;
 namespace Morph
 {
 class NodeInfo : public Graphics::IMemoryFootprint
@@ -119,10 +120,11 @@ class NodeInfo : public Graphics::IMemoryFootprint
   public:
     virtual ~NodeInfo();
     virtual void GetMemoryFootprint(int *, int *);
-    float unk4, unk8, unkC;
-    Graphics::IResourceVisitable *unk10;
-    int unk14, unk18;
-    bool unk1C;
+    float translationX, translationY, translationZ;
+    Graphics::IResourceVisitable *vertexStream;
+    GraphicsStructures::VertexElement *vertexDeclaration;
+    int vertexCount;
+    bool hasVertexDeltas;
     Graphics::MaterialObject *material;
     void ApplyMaterialParams(Graphics::MaterialObjectInstance *, bool);
 };

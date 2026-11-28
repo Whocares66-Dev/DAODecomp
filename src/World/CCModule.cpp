@@ -431,7 +431,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     {
         if (((ECBase::ECString *)&s)->operator==((const wchar_t *)&DynArrayGetNoCheck(tagIndex, idx)))
         {
-            return ((TagIndexEntry *)tagIndex.At(idx))->unk84;
+            return ((TagIndexEntry *)tagIndex.At(idx))->objectId;
         }
     }
     return -1;
@@ -454,11 +454,11 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
         if (!objects)
             objects = g_clientExoApp->objectArray;
         int obj;
-        if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).unk84, &obj) == DAT_00B59409 &&
+        if (objects->GetGameObject(DynArrayGetNoCheck(tagIndex, index).objectId, &obj) == DAT_00B59409 &&
             objectType == ((CGameObject *)obj)->objectType)
         {
             if (!(unsigned &)skipLeft)
-                return ((TagIndexEntry *)tagIndex.At(index))->unk84;
+                return ((TagIndexEntry *)tagIndex.At(index))->objectId;
             --(unsigned &)skipLeft;
         }
     }
@@ -590,7 +590,7 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
     volatile ECBase::ECDynArray<TagIndexEntry> *arr = &tagIndex;
     for (; index < VolatileDynSize(arr); ++index)
     {
-        if (VolatileDynAt(arr, index).unk84 == (int)objectId)
+        if (VolatileDynAt(arr, index).objectId == (int)objectId)
             break;
     }
     if (index < VolatileDynSize(arr))
@@ -694,12 +694,12 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId, std::vec
     {
         TagIndexEntry *e = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
                                                        : &ECBase::ECDynArray<TagIndexEntry>::s_default;
-        CCObject *obj = g_clientExoApp->GetObjectById(e->unk84);
+        CCObject *obj = g_clientExoApp->GetObjectById(e->objectId);
         if (obj && (int)obj->GetArea() == typeId)
         {
             TagIndexEntry *e2 = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
                                                             : &ECBase::ECDynArray<TagIndexEntry>::s_default;
-            out->push_back(*(const unsigned int *)&e2->unk84);
+            out->push_back(*(const unsigned int *)&e2->objectId);
         }
         ++i;
         off += 0x88;
@@ -756,9 +756,9 @@ int CCModule::LoadModuleIFO()
     ECBase::ECString unused2;
 
     GetRootStruct(&root);
-    ReadFieldVOID(&root, ((ModuleIdInfo *)unk468)->id, 32, "Mod_ID", &success, 0);
-    ((ModuleIdInfo *)unk468)->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
-    ((ModuleIdInfo *)unk468)->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
+    ReadFieldVOID(&root, ((ModuleIdInfo *)idInfo)->id, 32, "Mod_ID", &success, 0);
+    ((ModuleIdInfo *)idInfo)->creator = ReadFieldINT(&root, "Mod_Creator_ID", &success, 0);
+    ((ModuleIdInfo *)idInfo)->version = ReadFieldDWORD(&root, "Mod_Version", &success, 0);
 
     ECBase::ECString minVersion = ReadFieldCExoString(&root, "Mod_MinGameVer", &success, L"");
     if (success == 1 && minVersion > "1.30")
@@ -766,10 +766,10 @@ int CCModule::LoadModuleIFO()
         return 34;
     }
 
-    reinterpret_cast<CResRef *>(&unk288)->CopyLowered(
-        (const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
+    reinterpret_cast<CResRef *>(&startMovie)
+        ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
     ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
-    unk24C = modTag.ToIdentifier();
+    tag = modTag.ToIdentifier();
     reinterpret_cast<CResRef *>(&arrival.areaResRef)
         ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
     ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
@@ -785,7 +785,7 @@ int CCModule::LoadModuleIFO()
         arrival.facing.x = 1.0f;
         arrival.facing.y = 0.0f;
     }
-    unk196 = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
+    xpScale = ReadFieldBYTE(&root, "Mod_XPScale", &success, 10);
 
     GetStruct(&eventStruct, &root, "EventScripts");
     GetList(&list, (unsigned *)&eventStruct, "EnabledEvents");
@@ -807,7 +807,7 @@ int CCModule::LoadModuleIFO()
     ResRef entryScript = ReadFieldCResRef(&root, "Mod_Entry_Script", &success, CResRef(""));
     entryScript.ToString(&eventScriptName);
     ResRef entryClientScript = ReadFieldCResRef(&root, "Mod_Entry_Client_Script", &success, CResRef(""));
-    entryClientScript.ToString(&unk214);
+    entryClientScript.ToString(&clientEventScriptName);
 
     GetList(&list, &root, "Mod_CacheNSSList");
     ECBase::ECString script;
@@ -829,7 +829,7 @@ int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
     const wchar_t *tag = s.c_str();
     unsigned int index = FindTagIndex(tag);
     TagIndexEntry e;
-    e.unk84 = b;
+    e.objectId = b;
     const wchar_t *p = s.c_str();
     wchar_t *d = e.name;
     wchar_t c;
@@ -924,7 +924,7 @@ CCModule::CCModule(ECBase::ECString n)
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
 {
-    unk468 = ::operator new(0x28);
+    idInfo = ::operator new(0x28);
     arrival.areaTag.Assign(L"");
     reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWideCString(L"");
     arrival.waypointTag.Assign(L"");
@@ -941,7 +941,7 @@ CCModule::CCModule(ECBase::ECString n)
     flag194 = 1;
     unk170 = 1;
     unk195 = 2;
-    unk196 = 10;
+    xpScale = 10;
     unk480 = 0;
     unk484 = 0;
     if (g_clientExoApp->saveGame)
@@ -1008,7 +1008,7 @@ __forceinline ArrivalPoint::~ArrivalPoint()
 CCModule::~CCModule()
 {
     ECBase::ECString msg;
-    ECBase::ECString::Format(&msg, L"%u", GetTickCount() - unk4A0);
+    ECBase::ECString::Format(&msg, L"%u", GetTickCount() - loadTickCount);
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x54525354, &msg, 0);
     if (overrideArea)
     {
@@ -1059,8 +1059,8 @@ CCModule::~CCModule()
         redirectedEvent = 0;
     }
     name = "";
-    if (unk468)
-        ::operator delete(unk468);
+    if (idInfo)
+        ::operator delete(idInfo);
     ReleaseResources();
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     objects->RemoveObject(CGameObject_data.Get());
@@ -1147,7 +1147,7 @@ struct SavePlacementString : private ECBase::ECString
                                       StringStorage &tagStorage)
         : ECBase::ECString(module.areaList->GetResRef().ToCString())
     {
-        CCArea *area = reinterpret_cast<CCArea *>(obj->GetArea()->vf08());
+        CCArea *area = reinterpret_cast<CCArea *>(obj->GetArea()->AsArea());
         reinterpret_cast<SavePlacementString *>(&tagStorage)
             ->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
         reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();

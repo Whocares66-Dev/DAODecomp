@@ -15,18 +15,20 @@ class WeightTween
     void SetLinear(float target, float blend);
     void SetEased(float target, float blend);
     float Update(float dt);
-    int unk0;   // +0x0 own, 7 files; also: ? data (used, 1 files)
-    float unk4; // +0x4 own, 5 files; also: int unk4 (own, 1 files), float weight
-                // (used, 1 files)
+    int interpolationMode;
+    float currentWeight;
     union {
-        float unk8;
+        float startWeight;
         void *curve;
     };
-    float unkC; // +0xC own, 5 files
     union {
-        float unk10;
+        float targetWeight;
+        float curveSearchStart;
+    };
+    union {
+        float fractionPerSecond;
         unsigned char fadeIn;
     };
-    volatile float unk14;
+    volatile float elapsedSeconds;
 };
 } // namespace Animation

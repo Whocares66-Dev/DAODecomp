@@ -271,12 +271,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char visibilityTarget;
     char pad_18E[2];
     float fadeValue;
-    float unk194;
+    float appliedFadeValue;
     float fadeScale;
-    float unk19C;
+    float appliedFadeScale;
     int unk1A0;
     unsigned char fadeFlag;
-    unsigned char unk1A5;
+    unsigned char appliedFadeFlag;
     char pad_1A6[2];
     int unk1A8;
     unsigned char visible;
@@ -332,12 +332,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     Elem16 commandQueue;
     void *currentActionQueue;
     ScriptVars scriptVariables;
-    int field3B4;
+    int lastHostileActor;
     int reactionOverrideSet;
     int reactionOverrideValue;
     int groupId;
     int teamId;
-    int field3C8;
+    int originalTeamId;
     float interactionRadius;
     int field3D0;
     int commandResult;
@@ -347,13 +347,13 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char manualPlacement;
     unsigned char deactivationPending;
     char pad_422[2];
-    unsigned int unk424;
-    int unk428;
+    unsigned int savedUnavailableLodLevels;
+    int savedModelLodLevel;
     unsigned char unk42C;
     unsigned char unk42D;
     unsigned char unk42E;
-    unsigned char unk42F;
-    unsigned char unk430;
+    unsigned char mouseOver;
+    unsigned char dragSelectHighlight;
     unsigned char registeredInWorld;
     char pad_432[0xE];
 };
@@ -369,24 +369,26 @@ CCObject::CCObject(const CCObject &o)
       projectileQueue(o.projectileQueue), unk160(o.unk160), field164(o.field164),
       animationRequestsOnce(o.animationRequestsOnce), animationRequestsLooping(o.animationRequestsLooping),
       field188(o.field188), visibilityState(o.visibilityState), visibilityTarget(o.visibilityTarget),
-      fadeValue(o.fadeValue), unk194(o.unk194), fadeScale(o.fadeScale), unk19C(o.unk19C), unk1A0(o.unk1A0),
-      fadeFlag(o.fadeFlag), unk1A5(o.unk1A5), unk1A8(o.unk1A8), visible(o.visible), gv_x(o.gv_x), gv_y(o.gv_y),
-      gv_z(o.gv_z), groundHeight(o.groundHeight), groundCacheValid(o.groundCacheValid),
-      visibilityLock(o.visibilityLock), wsA(o.wsA), wsB(o.wsB), wsC(o.wsC), wsD(o.wsD), shownInRoom(o.shownInRoom),
-      notHeldByCutscene(o.notHeldByCutscene), sceneControlled(o.sceneControlled), lodClass(o.lodClass),
-      unk244(o.unk244), unk248(o.unk248), unk24C(o.unk24C), unk250(o.unk250), areaId(o.areaId),
-      animBaseCreated(o.animBaseCreated), isPlotDestination(o.isPlotDestination), isPlotGiver(o.isPlotGiver),
-      mapNoteVisibleAttribute(o.mapNoteVisibleAttribute), eventScriptName(o.eventScriptName),
-      eventScriptSet(o.eventScriptSet), disabledEvents(o.disabledEvents), eventListeners(o.eventListeners),
-      currentScriptEvent(o.currentScriptEvent), redirectedEvent(o.redirectedEvent), aiLevel(o.aiLevel),
-      aiLevelLock(o.aiLevelLock), objectTimer(o.objectTimer), destroyable(o.destroyable),
+      fadeValue(o.fadeValue), appliedFadeValue(o.appliedFadeValue), fadeScale(o.fadeScale),
+      appliedFadeScale(o.appliedFadeScale), unk1A0(o.unk1A0), fadeFlag(o.fadeFlag), appliedFadeFlag(o.appliedFadeFlag),
+      unk1A8(o.unk1A8), visible(o.visible), gv_x(o.gv_x), gv_y(o.gv_y), gv_z(o.gv_z), groundHeight(o.groundHeight),
+      groundCacheValid(o.groundCacheValid), visibilityLock(o.visibilityLock), wsA(o.wsA), wsB(o.wsB), wsC(o.wsC),
+      wsD(o.wsD), shownInRoom(o.shownInRoom), notHeldByCutscene(o.notHeldByCutscene),
+      sceneControlled(o.sceneControlled), lodClass(o.lodClass), unk244(o.unk244), unk248(o.unk248), unk24C(o.unk24C),
+      unk250(o.unk250), areaId(o.areaId), animBaseCreated(o.animBaseCreated), isPlotDestination(o.isPlotDestination),
+      isPlotGiver(o.isPlotGiver), mapNoteVisibleAttribute(o.mapNoteVisibleAttribute),
+      eventScriptName(o.eventScriptName), eventScriptSet(o.eventScriptSet), disabledEvents(o.disabledEvents),
+      eventListeners(o.eventListeners), currentScriptEvent(o.currentScriptEvent), redirectedEvent(o.redirectedEvent),
+      aiLevel(o.aiLevel), aiLevelLock(o.aiLevelLock), objectTimer(o.objectTimer), destroyable(o.destroyable),
       destroyRequested(o.destroyRequested), immortal(o.immortal), plot(o.plot), active(o.active),
       alwaysVisible(o.alwaysVisible), previousCommand(o.previousCommand), commandQueue(o.commandQueue),
-      currentActionQueue(o.currentActionQueue), scriptVariables(o.scriptVariables), field3B4(o.field3B4),
-      reactionOverrideSet(o.reactionOverrideSet), reactionOverrideValue(o.reactionOverrideValue), groupId(o.groupId),
-      teamId(o.teamId), field3C8(o.field3C8), interactionRadius(o.interactionRadius), field3D0(o.field3D0),
+      currentActionQueue(o.currentActionQueue), scriptVariables(o.scriptVariables),
+      lastHostileActor(o.lastHostileActor), reactionOverrideSet(o.reactionOverrideSet),
+      reactionOverrideValue(o.reactionOverrideValue), groupId(o.groupId), teamId(o.teamId),
+      originalTeamId(o.originalTeamId), interactionRadius(o.interactionRadius), field3D0(o.field3D0),
       commandResult(o.commandResult), blob(o.blob), room(o.room), manualPlacement(o.manualPlacement),
-      deactivationPending(o.deactivationPending), unk424(o.unk424), unk428(o.unk428), unk42C(o.unk42C),
-      unk42D(o.unk42D), unk42E(o.unk42E), unk42F(o.unk42F), unk430(o.unk430), registeredInWorld(o.registeredInWorld)
+      deactivationPending(o.deactivationPending), savedUnavailableLodLevels(o.savedUnavailableLodLevels),
+      savedModelLodLevel(o.savedModelLodLevel), unk42C(o.unk42C), unk42D(o.unk42D), unk42E(o.unk42E),
+      mouseOver(o.mouseOver), dragSelectHighlight(o.dragSelectHighlight), registeredInWorld(o.registeredInWorld)
 {
 }

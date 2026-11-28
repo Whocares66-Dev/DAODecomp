@@ -107,17 +107,17 @@ static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, 
     int offset;
     if (field && (offset = ReadEventListOffset(field->unk08, reader.dataPtr)) != -1)
     {
-        result.unkC = static_cast<unsigned short>(field->typeWord);
-        result.unk4 = reinterpret_cast<int>(reader.image);
+        result.elementType = static_cast<unsigned short>(field->typeWord);
+        result.imageAddress = reinterpret_cast<int>(reader.image);
         result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + offset;
-        result.unk8 = reader.imageSize;
+        result.imageSize = reader.imageSize;
     }
     else
     {
         result.base = 0;
-        result.unk4 = 0;
-        result.unk8 = 0;
-        result.unkC = static_cast<unsigned int>(-1);
+        result.imageAddress = 0;
+        result.imageSize = 0;
+        result.elementType = static_cast<unsigned int>(-1);
     }
     return result;
 }
@@ -2638,8 +2638,7 @@ bool AnimBase::SetFlaggedMeshValue(int value)
 bool AnimBase::AddTreeResource(Multithreading::SynchSafePointer<int> treeRef)
 {
     Multithreading::ScopedLock lock(&mutex, true);
-    const wchar_t *s =
-        reinterpret_cast<const wchar_t *>(reinterpret_cast<Animation::AnimationTree *>(treeRef.Get())->unk14);
+    const wchar_t *s = reinterpret_cast<Animation::AnimationTree *>(treeRef.Get())->treeName;
     bool missing = !treeNames.Contains(s);
     if (missing)
     {
@@ -2688,7 +2687,7 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
         }
 
         TreeRecord *record = static_cast<TreeRecord *>(treeRecords.GetOrDefault(name));
-        record->unkC = (flags >> 4) & 1;
+        record->isOverrideTree = (flags >> 4) & 1;
         bool loadTree = (flags & 1) && !(record->flags & 1);
         bool loadGad = (flags & 12) && !(record->flags & 12);
         bool loadEvents = (flags & 2) && !(record->flags & 2);

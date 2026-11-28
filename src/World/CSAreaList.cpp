@@ -46,7 +46,7 @@ class BlockRef
 {
   public:
     Block *block;
-    unsigned unk4;
+    unsigned blockOffset;
     __forceinline BlockRef()
     {
     }
@@ -73,10 +73,10 @@ struct Handle : BlockRef
     __forceinline Handle &operator=(const Handle &source)
     {
         Block *sourceBlock = source.block;
-        unsigned sourceOffset = source.unk4;
+        unsigned sourceOffset = source.blockOffset;
         unsigned sourceType = source.offset;
         block = sourceBlock;
-        unk4 = sourceOffset;
+        blockOffset = sourceOffset;
         offset = sourceType;
         return *this;
     }
@@ -86,7 +86,7 @@ __forceinline void BlockRef::ResolveGeneric(Handle &result)
 {
     Block *child = 0;
     unsigned flags, value;
-    if (block->FindChild(unk4 + 4, &child) && (static_cast<unsigned char>(*ReadDword(&flags) >> 30) & 1))
+    if (block->FindChild(blockOffset + 4, &child) && (static_cast<unsigned char>(*ReadDword(&flags) >> 30) & 1))
     {
         unsigned fieldType = (*ReadDword(&value) &= 0xbfffffff);
         result.block = child;
@@ -577,7 +577,7 @@ void CSAreaList::PrepareSaveStructs()
             if (j < genericList.GetListCount())
             {
                 Handle record;
-                record.unk4 = 0;
+                record.blockOffset = 0;
                 do
                 {
                     BlockRef element = genericList.GetGenericListElement(j);
@@ -625,7 +625,7 @@ void CSAreaList::PrepareSaveStructs()
         {
             Handle record;
             record.block = 0;
-            record.unk4 = 0;
+            record.blockOffset = 0;
             record.offset = 0;
             if (genericList.block)
             {

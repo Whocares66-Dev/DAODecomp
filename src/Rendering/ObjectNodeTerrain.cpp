@@ -85,7 +85,7 @@ void GraphicsStructures::ObjectNodeTerrain::Render(void *context)
         return;
     if (!materialInstance->IsValid())
         return;
-    materialInstance->Render(GetDrawBatch(), context, (void *)unk158);
+    materialInstance->Render(GetDrawBatch(), context, (void *)instanceCount);
 }
 
 // FUNCTION: 0x005B2050
@@ -266,15 +266,15 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned 
     terrainMesh = new Mesh(reinterpret_cast<int>(driver));
     unsigned format = wide ? 1 : 0;
     volatile unsigned chunkFormat = format;
-    terrainMesh.Get()->unk34 = format;
-    terrainMesh.Get()->unk24 = 1;
+    terrainMesh.Get()->indexFormat = format;
+    terrainMesh.Get()->version = 1;
     terrainMesh.Get()->ownsDeviceBuffers = reinterpret_cast<int>(driver);
     terrainMesh.Get()->name.Assign(L"TerrainTile");
 
     Graphics::VertexRenderStream *vb = driver->CreateVertexStream(vertices, stride * vertexCount, 3, 1, false, false);
     terrainMesh.Get()->deviceBuffer0 = vb;
     Graphics::IndexRenderStream *ib =
-        driver->CreateIndexStream(indices, indexStride * indexCount, 2, terrainMesh.Get()->unk34);
+        driver->CreateIndexStream(indices, indexStride * indexCount, 2, terrainMesh.Get()->indexFormat);
     terrainMesh.Get()->deviceBuffer1 = ib;
 
     vertices = new MeshChunk;
@@ -285,13 +285,13 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned 
     unsigned indexFormat = chunkFormat;
     volatile MeshChunk *fields = chunk;
     fields->vertexSize = bytesPerVertex;
-    fields->unk28 = triangleCount;
+    fields->storedVertexCount = triangleCount;
     fields->indexCount = indexCount;
-    fields->unk30 = 0;
+    fields->primitiveType = 0;
     fields->indexFormat = indexFormat;
-    fields->unk40 = 0;
-    fields->unk44 = 0;
-    fields->unk50 = 0;
+    fields->baseVertex = 0;
+    fields->vertexByteOffset = 0;
+    fields->startIndex = 0;
     fields->vertexCount = vertexCount;
     ECBase::ECDynArray<MeshChunk *> &chunks = terrainMesh.Get()->chunks;
     chunks.push_back(reinterpret_cast<MeshChunk *const &>(vertices));

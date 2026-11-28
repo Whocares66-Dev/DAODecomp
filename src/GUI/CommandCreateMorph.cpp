@@ -40,8 +40,8 @@ GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
 // FUNCTION: 0x007C11D0
 void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
 {
-    void *v58 = paperdoll->unk58;
-    if (source == v58 && request == paperdoll->unk2F0)
+    void *v58 = paperdoll->sourceCreature;
+    if (source == v58 && request == paperdoll->creatureRequestId)
     {
         if (busy != 0)
         {

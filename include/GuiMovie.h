@@ -38,7 +38,7 @@ class GuiMovie
     // _root.OriginalStageWidth / _root.OriginalStageHeight (0x0051A2AA,
     // 0x0051A288), so they are the stage's width and height; arg6 is stored at
     // +0x24 (0x0051A0AF).
-    GuiMovie(const ECBase::ECString &name, GPtr<GFxMovieView> view, int unk20, int stageWidth, int stageHeight,
+    GuiMovie(const ECBase::ECString &name, GPtr<GFxMovieView> view, int sceneId, int stageWidth, int stageHeight,
              unsigned int flags);
     ~GuiMovie(); // 0x00519EC0
 
@@ -107,7 +107,7 @@ class GuiMovie
                                   // the inline AddRef; released by the
                                   //        destructor through [[ecx+8]+4] with
                                   //        edx = 0 (0x00519FA5)
-    int unk20;                    // +0x20: mov [esi+0x20],ecx at 0x0051A0A3 (constructor argument 3)
+    int sceneId;                  // +0x20: mov [esi+0x20],ecx at 0x0051A0A3 (constructor argument 3)
     unsigned int flags;           // +0x24: mov [esi+0x24],edx at 0x0051A0AF (argument 6);
                                   // tests at 0x0051ADDA (0x10),
                                   //        0x0051ADF0 (8), 0x00518E09 (4), 0x0051A171 (1)
@@ -152,12 +152,13 @@ class GuiMovie
                                                              // in QueueTokenValue
     ECBase::ECDynArray<ECBase::ECString> pendingTokenValues; // +0xB4: ECDynArray<ECString> constructor 0x0040D670
                                                              // (0x0051A135), push_back 0x0040AB40
-    ECBase::ECDynArray<GFxValue> unkC4; // +0xC4: ECDynArray<GFxValue> constructor 0x005199B0 (0x0051A146)
+    ECBase::ECDynArray<GFxValue>
+        tokenObserverAddBatch; // +0xC4: ECDynArray<GFxValue> constructor 0x005199B0 (0x0051A146)
     // +0xD4: the constructor 0x0040D610 (0x0051A157; a folded ECDynArray<4-byte>
     // body); ProcessRemoveTokenObserverBatch 0x0051AC10 falls back to
     // ECDynArray<int>::s_default (0x00C2A8D4) past its end, so the elements are
     // int
-    ECBase::ECDynArray<int> unkD4;
+    ECBase::ECDynArray<int> tokenObserverRemoveIds;
     ECBase::ECString cursorName; // +0xE4: constructed from the literal L"standard"
                                  // (0x00AE01F0) by 0x004C2480 at 0x0051A16C;
                                  //        GuiFSCommand::SetCursor 0x0051C466 assigns it
@@ -167,14 +168,13 @@ class GuiMovie
     bool outroStarted;           // +0x101: byte 0 at 0x0051A180; PlayOutro 0x00511A34 sets
                                  // 1; Step tests it (0x0051AE72)
     char pad_0102[2];            // +0x102: nothing reads or writes it
-    int unk104;                  // +0x104: dword 0 at 0x0051A186; GuiFSCommand::AdvanceFrame
-                                 // 0x0051CCE5 compares it with 2
+    int manualFrameAdvanceCount; // +0x104: GuiFSCommand::AdvanceFrame caps it at 2; Step resets it
 };
 
 typedef char GuiMovie_size[sizeof(GuiMovie) == 0x108 ? 1 : -1];
 typedef char GuiMovie_off_name[offsetof(GuiMovie, name) == 0 ? 1 : -1];
 typedef char GuiMovie_off_movieView[offsetof(GuiMovie, movieView) == 0x1C ? 1 : -1];
-typedef char GuiMovie_off_unk20[offsetof(GuiMovie, unk20) == 0x20 ? 1 : -1];
+typedef char GuiMovie_off_sceneId[offsetof(GuiMovie, sceneId) == 0x20 ? 1 : -1];
 typedef char GuiMovie_off_flags[offsetof(GuiMovie, flags) == 0x24 ? 1 : -1];
 typedef char GuiMovie_off_active[offsetof(GuiMovie, active) == 0x28 ? 1 : -1];
 typedef char GuiMovie_off_outroFlag[offsetof(GuiMovie, outroFlag) == 0x29 ? 1 : -1];
@@ -188,9 +188,9 @@ typedef char GuiMovie_off_nextObserverId[offsetof(GuiMovie, nextObserverId) == 0
 typedef char GuiMovie_off_renderTarget[offsetof(GuiMovie, renderTarget) == 0x9C ? 1 : -1];
 typedef char GuiMovie_off_pendingTokenIds[offsetof(GuiMovie, pendingTokenIds) == 0xA4 ? 1 : -1];
 typedef char GuiMovie_off_pendingTokenValues[offsetof(GuiMovie, pendingTokenValues) == 0xB4 ? 1 : -1];
-typedef char GuiMovie_off_unkC4[offsetof(GuiMovie, unkC4) == 0xC4 ? 1 : -1];
-typedef char GuiMovie_off_unkD4[offsetof(GuiMovie, unkD4) == 0xD4 ? 1 : -1];
+typedef char GuiMovie_off_tokenObserverAddBatch[offsetof(GuiMovie, tokenObserverAddBatch) == 0xC4 ? 1 : -1];
+typedef char GuiMovie_off_tokenObserverRemoveIds[offsetof(GuiMovie, tokenObserverRemoveIds) == 0xD4 ? 1 : -1];
 typedef char GuiMovie_off_cursorName[offsetof(GuiMovie, cursorName) == 0xE4 ? 1 : -1];
 typedef char GuiMovie_off_unk100[offsetof(GuiMovie, unk100) == 0x100 ? 1 : -1];
 typedef char GuiMovie_off_outroStarted[offsetof(GuiMovie, outroStarted) == 0x101 ? 1 : -1];
-typedef char GuiMovie_off_unk104[offsetof(GuiMovie, unk104) == 0x104 ? 1 : -1];
+typedef char GuiMovie_off_manualFrameAdvanceCount[offsetof(GuiMovie, manualFrameAdvanceCount) == 0x104 ? 1 : -1];

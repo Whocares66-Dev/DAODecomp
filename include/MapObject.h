@@ -23,7 +23,7 @@ class MapObject : public CGameObject, public SmartData::SmartObject
 {
   public:
     virtual ~MapObject();                       // override slot 0, 0x007C81F0
-    virtual void vf48();                        // override slot 18, 0x0079AF30
+    virtual void AsMapObject();                 // override slot 18, 0x0079AF30
     virtual void SaveToStruct(void *saveBlock); // override slot 21, 0x007C61B0
     // virtual ~MapObject();  // override slot 4 of the table at +24, 0x007C76A0
     // (not declared: secondary table) virtual ~MapObject();  // override slot 2

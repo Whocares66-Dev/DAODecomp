@@ -123,7 +123,7 @@ void Graphics::MaterialStateOverride::Rebuild()
         if (sem)
         {
             MaterialTechnique *tech = (MaterialTechnique *)sem->GetTechnique();
-            std::vector<MaterialPass *> *list = tech->vf0C();
+            std::vector<MaterialPass *> *list = tech->GetPasses();
             unsigned int count = list->size();
             typedef MaterialPass **(std::vector<MaterialPass *>::*FirstFn)();
             MaterialPass **pv =

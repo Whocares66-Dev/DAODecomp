@@ -58,7 +58,7 @@ class VertexShader : public Shader
     virtual void SetParameterScalar(unsigned int, unsigned int) = 0;
     virtual bool IsValid() const = 0;
     virtual void GetMemoryFootprint(void *) = 0;
-    virtual void vf2C() = 0;
+    virtual ECBase::ECDynArray<D3DDriver::ShaderConstant> *GetConstants() = 0;
 };
 } // namespace Graphics
 
@@ -80,7 +80,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     virtual void SetParameterScalar(unsigned int, unsigned int);
     virtual bool IsValid() const;
     virtual void GetMemoryFootprint(void *);
-    virtual void vf2C();
+    virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
     void SetFloatConstant(ShaderParameter *, unsigned int, unsigned int);
@@ -91,18 +91,15 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     void SetFloatConstant(unsigned int, unsigned int, int);
     void SetFloatConstant(int, int, int);
 
-    ID3DXBuffer *unk14;
+    ID3DXBuffer *compiledBytecode;
     IDirect3DVertexShader9 *shader;
     bool unk1C;
     IDirect3DDevice9 *device;
-    union {
-        D3DStateCache *unk24;
-        D3DStateCache *stateCache;
-    };
+    D3DStateCache *stateCache;
     ECBase::ECDynArray<ShaderParameter> params;
-    ECBase::PoolCharString unk38;
-    ECBase::PoolCharString unk54;
-    bool unk70;
+    ECBase::PoolCharString entryPoint;
+    ECBase::PoolCharString shaderProfile;
+    bool usesShaderSource;
     void *bytecodeCopy;
     ECBase::ECDynArray<ShaderConstant> constants;
 };

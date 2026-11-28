@@ -178,8 +178,8 @@ void GuiFSCommand::RemoveTokenObserver(GuiMovie *movie, const char *name)
 void GuiFSCommand::SendMessage(int unused, const char *text)
 {
     Messages::PostedMessage m = Messages::FromCallbackText(text);
-    if (m.unk0 && m.unk4)
-        Messages::Send(static_cast<Messages::Message *>(m.unk4), reinterpret_cast<Messages::MessageReceiver *>(m.unk0));
+    if (m.receiver && m.message)
+        Messages::Send(m.message, m.receiver);
 }
 
 // FUNCTION: 0x0051B680
@@ -397,10 +397,10 @@ void GuiFSCommand::StopMovie(const ECBase::ECString &fallback, const char *name)
 // FUNCTION: 0x0051CCC0
 void GuiFSCommand::AdvanceFrame(GuiMovie *movie)
 {
-    if (movie->unk104 < 2)
+    if (movie->manualFrameAdvanceCount < 2)
     {
         movie->GetMovieView()->Advance(0.0f, 0);
-        movie->unk104 = movie->unk104 + 1;
+        movie->manualFrameAdvanceCount = movie->manualFrameAdvanceCount + 1;
     }
 }
 

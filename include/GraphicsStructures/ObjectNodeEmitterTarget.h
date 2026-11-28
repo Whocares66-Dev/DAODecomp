@@ -26,7 +26,7 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
             void *pv = worldMatrix.InverseScaled((float *)inv, (float *)sc);
             Math::Matrix4x4f *m = Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, (Math::Matrix4x4f *)pv);
             typedef void(__thiscall * Uwt)(void *, void *, void *, void *);
-            ((Uwt)(*slot))(child, &worldMatrix, &unk20, m);
+            ((Uwt)(*slot))(child, &worldMatrix, &objectWorldMatrix, m);
         }
     }
     __forceinline ObjectNodeEmitterTarget(void *owner, void *blueprint)

@@ -236,14 +236,15 @@ int *GUI::ScaleformManager::MouseToViewport(int *p)
     int local = 0x2b;
     Input::Get()->AxisPair(p, &local);
     Renderer::ScaleformRenderer *r = g_graphics->GetScaleformRenderer();
-    if (r == 0 || !r->unk24)
+    if (r == 0 || !r->useFixedViewport)
     {
         return p;
     }
-    if (p[0] >= r->unk28 && p[1] <= r->width + r->unk28 && p[1] >= r->unk2C && p[1] <= r->height + r->unk2C)
+    if (p[0] >= r->fixedViewportLeft && p[1] <= r->width + r->fixedViewportLeft && p[1] >= r->fixedViewportTop &&
+        p[1] <= r->height + r->fixedViewportTop)
     {
-        p[0] = p[0] - r->unk28;
-        p[1] = p[1] - r->unk2C;
+        p[0] = p[0] - r->fixedViewportLeft;
+        p[1] = p[1] - r->fixedViewportTop;
         return p;
     }
     p[1] = -1;
@@ -317,10 +318,10 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     }
     Renderer::ScaleformRenderer *vp = g_graphics->GetScaleformRenderer();
     GUI::ScreenRect rect = GUI::GUIManager::Get()->GetScreenRect();
-    if (vp->unk24)
+    if (vp->useFixedViewport)
     {
-        rect.left = vp->unk28;
-        rect.top = vp->unk2C;
+        rect.left = vp->fixedViewportLeft;
+        rect.top = vp->fixedViewportTop;
         rect.right = vp->width;
         rect.bottom = vp->height;
     }
@@ -365,14 +366,14 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     p.ScissorWidth = 0;
     p.ScissorTop = 0;
     p.ScissorLeft = 0;
-    if (vp->unk24)
+    if (vp->useFixedViewport)
     {
         p.BufferWidth = vp->width;
         p.BufferHeight = vp->height;
         p.Width = vp->width;
         p.Height = vp->height;
-        p.Top = vp->unk2C;
-        p.Left = vp->unk28;
+        p.Top = vp->fixedViewportTop;
+        p.Left = vp->fixedViewportLeft;
     }
     p.Scale = s;
     p.AspectRatio = drv;

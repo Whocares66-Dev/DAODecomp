@@ -15,8 +15,8 @@ class MaterialTechnique : public IMemoryFootprint
   public:
     virtual ~MaterialTechnique();
     virtual void GetMemoryFootprint(int *, int *);
-    virtual void vf08();
-    virtual ECBase::ECDynArray<MaterialPass *> *vf0C();
+    virtual std::wstring *GetName();                         // 0x006EF100
+    virtual ECBase::ECDynArray<MaterialPass *> *GetPasses(); // 0x0050FC90
     virtual void *GetPass(unsigned int);
     bool ValidatePasses();
     bool Validate();
@@ -24,8 +24,8 @@ class MaterialTechnique : public IMemoryFootprint
     MaterialTechnique();
     void AddPass(MaterialPass *);
     std::wstring name;
-    bool unk20;
-    unsigned char unk21, unk22, unk23;
+    bool isValid;
+    unsigned char passesLoaded, canBatch, unk23;
     TechniquePassState pr;
     ECBase::ECDynArray<MaterialPass *> passes;
 };

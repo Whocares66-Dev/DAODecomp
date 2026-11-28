@@ -356,14 +356,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char unk18E;
     unsigned char unk18F;
     float fadeValue; // +0x190
-    float unk194;
+    float appliedFadeValue;
     float fadeScale; // +0x198: constructed 1.0
-    float unk19C;
+    float appliedFadeScale;
     int unk1A0;
     bool fadeFlag; // +0x1A4: bool (ApplyFade 0x00695101 and UpdateFade push it
                    // zero-extended, unnormalized, as SetOpacity's / SetFade's
                    // bool)
-    unsigned char unk1A5;
+    unsigned char appliedFadeFlag;
     unsigned char unk1A6;
     unsigned char unk1A7;
     int unk1A8;
@@ -430,12 +430,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     Core::ListQueue<Command *> commandQueue; // +0x2CC
     CurrentActionQueue *currentActionQueue;  // +0x2DC
     ScriptVariableTable scriptVariables;     // +0x2E0 (0xD4 bytes)
-    int field3B4;
+    int lastHostileActor;
     int reactionOverrideSet;   // +0x3B8
     int reactionOverrideValue; // +0x3BC
     int groupId;               // +0x3C0
     int teamId;                // +0x3C4
-    int field3C8;
+    int originalTeamId;
     float interactionRadius; // +0x3CC
     int field3D0;
     int commandResult; // +0x3D4: constructed 0x80000000
@@ -448,13 +448,13 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char deactivationPending; // +0x421
     unsigned char unk422;
     unsigned char unk423;
-    unsigned int unk424;
-    int unk428;
+    unsigned int savedUnavailableLodLevels;
+    int savedModelLodLevel;
     unsigned char interactive; // +0x42C: constructed 1
     unsigned char highlighted; // +0x42D
     unsigned char unk42E;
-    unsigned char unk42F;
-    unsigned char unk430;
+    unsigned char mouseOver;
+    unsigned char dragSelectHighlight;
     unsigned char registeredInWorld; // +0x431
     unsigned char unk432[14];
 };

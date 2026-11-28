@@ -6,39 +6,41 @@
 namespace Renderer
 {
 struct Vec4;
+// The comparator's arguments are Graphics::IRenderableNode pointers
+// (EclipseUmbraCommander::command pushes them into v3); the slots carry its names.
 class Node
 {
   public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
+    virtual void GetPrimitiveCount();
+    virtual void GetVertexCount();
+    virtual void GetWorldMatrix();
+    virtual void GetModelWorldMatrix();
+    virtual void GetName();
+    virtual void Render();
+    virtual void GetMaterialInstance();
+    virtual void GetKind();
     virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
+    virtual void SetTintColor();
+    virtual void SetClearColor();
     virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
+    virtual void SetUserParameters();
+    virtual void GetUserParamName();
+    virtual void GetOwnerObject();
     virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void unk74(Vec4 *out);
+    virtual void UpdateBonePalette();
+    virtual void RenderPasses();
+    virtual void SetMatrixParameter();
+    virtual void SetVector4ArrayParameter();
+    virtual void SetVectorParameter();
+    virtual void SetFloatParameter();
+    virtual void SetTextureParameter();
+    virtual void RemoveTextureParameter();
+    virtual void GetTextureDefaultName();
+    virtual void SetFlagBit4();
+    virtual void GetLightState();
+    virtual void GetRoomId();
+    virtual void GetBoundingSphere();
+    virtual void GetWorldTranslationXYZ(Vec4 *out);
 };
 } // namespace Renderer
 

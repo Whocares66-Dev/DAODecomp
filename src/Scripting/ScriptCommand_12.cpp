@@ -81,19 +81,19 @@ int ScriptCommand::GETLOCALSTRING(int, int)
         ScriptVariableTable *sb;
         if (go->objectType == 4)
         {
-            CCArea *area = reinterpret_cast<CCArea *>(go->vf08());
+            CCArea *area = reinterpret_cast<CCArea *>(go->AsArea());
             sb = &area->variableTable;
         }
         else if (go->objectType == 3)
         {
-            CCModule *module = reinterpret_cast<CCModule *>(go->vf1C());
+            CCModule *module = reinterpret_cast<CCModule *>(go->AsModule());
             sb = &module->variableTable;
         }
         else
         {
-            if (go->vf18() == 0)
+            if (go->AsObject() == 0)
                 goto done;
-            CCObject *object = reinterpret_cast<CCObject *>(go->vf18());
+            CCObject *object = reinterpret_cast<CCObject *>(go->AsObject());
             sb = &object->scriptVariables;
         }
         if (sb != 0)

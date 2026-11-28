@@ -603,7 +603,7 @@ inline __declspec(noinline) Messages::ClassInfo *CCPlaceable::StaticClassInfo()
 int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x7fc);
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         {
@@ -1618,7 +1618,7 @@ void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
         {
             CCArea *area = GetArea();
             if (area != 0)
-                area->unk608 = 1;
+                area->roomsSeenDirty = 1;
         }
         unsigned short oldState = state;
         state = (unsigned short)((int)(unsigned short)param_1 < stateTable->stateCount ? param_1 : 0);
@@ -1676,7 +1676,7 @@ void CCPlaceable::OnItemRemoved(void *item)
 // FUNCTION: 0x0074FCC0
 bool CCPlaceable::HandleMessage_AcquireItemMessage(const AcquireItemMessage &msg)
 {
-    CCItem *item = g_clientExoApp->GetItemById(msg.field_0x4);
+    CCItem *item = g_clientExoApp->GetItemById(msg.itemId);
     if (item)
     {
         ItemLocation *holder = item->location;
@@ -2063,7 +2063,7 @@ void CCPlaceable::OnAnimEventProjectileLoad()
     if (inventory.Get() != 0)
     {
         {
-            ItemIteratorHandle it((ItemContainer *)inventory.Get());
+            ItemIteratorHandle it((ItemLocation *)inventory.Get());
             while (IteratorValid(it))
             {
                 CCItem *item = (CCItem *)IteratorCurrent(it);

@@ -33,19 +33,18 @@ class D3DViewport : public Graphics::IViewport
     virtual void Set(int x, int y, int width, int height, float minZ,
                      float maxZ); // new slot 1, matched, 0x0086FE50
     virtual void Apply();         // new slot 2, matched, 0x0086FE10
-    virtual void vf0C();          /* new slot 3, not yet matched */
-    virtual void vf10();          /* new slot 4, not yet matched */
-    virtual int Get();            // new slot 5, matched, 0x0053CC40 (width, BeginDisplay 0x00A20F10 [vftable+0x14])
-    virtual int vf18(); /* new slot 6: height; BeginDisplay 0x00A20F10 calls it [vftable+0x18] and tests the int result
-                         */
+    virtual int GetLeft();        // slot 3, folded getter at 0x00A222A0
+    virtual int GetTop();         // slot 4, folded getter at 0x007B51E0
+    virtual int GetWidth();       // slot 5, folded getter at 0x0053CC40
+    virtual int GetHeight();      // slot 6, folded getter at 0x0041F050
     virtual float GetY();
     virtual float GetMax(); // new slot 8, matched, 0x0050F1E0
     D3DViewport();
-    int unk4;  // +0x4 own, 3 files
-    int unk8;  // +0x8 own, 3 files
-    int unkC;  // +0xC own, 3 files
-    int unk10; // +0x10 own, 3 files
-    ViewportDepth unk14;
-    ViewportDepth unk18;
+    int left;   // +0x04
+    int top;    // +0x08
+    int width;  // +0x0C
+    int height; // +0x10
+    ViewportDepth minDepth;
+    ViewportDepth maxDepth;
 };
 } // namespace D3DDriver

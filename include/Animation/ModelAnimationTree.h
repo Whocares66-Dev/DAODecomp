@@ -14,6 +14,7 @@ class Vector4f;
 namespace Animation
 {
 
+class AnimationTree;
 struct BlendTreeNode;
 struct ClipContribution;
 
@@ -41,8 +42,8 @@ class ModelAnimationTree : public IModelAnimationTree
 
         WeightTween tween;
         float rate;
-        float unk24;
-        int unk28;
+        float notifyTime;
+        int eventIndex;
         unsigned short clipId;
         unsigned short playhead;
         unsigned short previousTime;
@@ -103,13 +104,13 @@ class ModelAnimationTree : public IModelAnimationTree
     void EntryRange(void **begin, void **end);                      // 0x008141B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0
 
-    int model;                                  // +0x4 (GraphicsStructures::Object*)
-    Multithreading::SynchSafePointer<int> unk8; // +0x8
-    EntryVector entries;                        // +0x10
-    int unk20[9];                               // +0x20
-    float weight;                               // +0x44
-    int unk48[2];                               // +0x48
-    ECBase::ECDynArray<void *> unk50;           // +0x50
+    int model;                                                      // +0x04 (GraphicsStructures::Object*)
+    Multithreading::SynchSafePointer<AnimationTree> treeDefinition; // +0x08
+    EntryVector entries;                                            // +0x10
+    int cachedRootPrefix[9];                                        // +0x20
+    float weight;                                                   // +0x44
+    int unk48[2];                                                   // +0x48
+    ECBase::ECDynArray<unsigned int> activeNodeIndices;             // +0x50
 };
 
 } // namespace Animation

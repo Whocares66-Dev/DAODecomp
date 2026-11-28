@@ -250,10 +250,10 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool pe
         {
             D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
-            if (this->unk5E4 != 0)
+            if (this->billboardIndexStream != 0)
             {
-                unsigned short *out = (unsigned short *)dev->LockBuffer(this->unk5E4, 0, count * 12, 1);
-                int ib = reinterpret_cast<int>(dev->LockBuffer(this->unk5E0, 0, 0, 1));
+                unsigned short *out = (unsigned short *)dev->LockBuffer(this->billboardIndexStream, 0, count * 12, 1);
+                int ib = reinterpret_cast<int>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
                 {
                     ModelGroup *g = GetModelGroupAt(k);
@@ -278,19 +278,19 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool pe
                         }
                     }
                 }
-                dev->UnlockBuffer(this->unk5E0);
-                dev->UnlockBuffer(this->unk5E4);
+                dev->UnlockBuffer(this->billboardVertexStream);
+                dev->UnlockBuffer(this->billboardIndexStream);
             }
         }
     }
     else
     {
-        count = this->unk30;
+        count = this->staticBillboardCount;
     }
     if (0 < count)
     {
         sink->SetElementCount(count * 6);
-        unk5F0->Render(sink, context, reinterpret_cast<void *>(1));
+        billboardMaterial->Render(sink, context, reinterpret_cast<void *>(1));
     }
 }
 
@@ -312,7 +312,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
             ++index;
         } while (index < GetModelGroupCount());
     }
-    unk30 = 0;
+    staticBillboardCount = 0;
     if (total > 0)
     {
         unsigned short id = 0;
@@ -344,7 +344,7 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
                             *(float *)((char *)out + 0x6c) = 1.0f;
                             *(float *)((char *)out + 0xbc) = 1.0f;
                             *(float *)((char *)out + 0x10c) = 1.0f;
-                            unk30 = unk30 + 1;
+                            staticBillboardCount = staticBillboardCount + 1;
                             indices = (char *)indices + 4;
                             id = id + 4;
                             out = (char *)out + 0x140;
@@ -368,18 +368,18 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
 {
     if (this->sink != 0)
     {
-        if (this->unk34 != enable)
+        if (this->staticBillboardsEnabled != enable)
         {
-            this->unk34 = enable;
+            this->staticBillboardsEnabled = enable;
             if (enable)
             {
                 Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-                void *indices = drv->LockBuffer(this->unk5E4, 0, 0, 1);
-                void *vertices = drv->LockBuffer(this->unk5E0, 0, 0, 1);
+                void *indices = drv->LockBuffer(this->billboardIndexStream, 0, 0, 1);
+                void *vertices = drv->LockBuffer(this->billboardVertexStream, 0, 0, 1);
                 this->FillStaticBillboards(vertices, indices);
-                drv->UnlockBuffer(this->unk5E0);
-                drv->UnlockBuffer(this->unk5E4);
-                this->sink->SetElementCount(this->unk30 * 6);
+                drv->UnlockBuffer(this->billboardVertexStream);
+                drv->UnlockBuffer(this->billboardIndexStream);
+                this->sink->SetElementCount(this->staticBillboardCount * 6);
             }
         }
     }
@@ -394,7 +394,7 @@ bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
     {
         float d = this->cameraBounds_4A0.DistanceSquared(&g_speedTreeCameraPosition);
         this->SetStaticBillboards(d > 0.0f);
-        if (this->allBillboards == 0 && !this->unk34)
+        if (this->allBillboards == 0 && !this->staticBillboardsEnabled)
             return false;
     }
     this->DrawBillboards(context, false);
@@ -405,7 +405,7 @@ bool SpeedTreeForest::TryDrawStaticBillboards(void *context)
 void SpeedTreeForest::DrawModels(void *context)
 {
     UpdateLightProbe();
-    if (!(g_cutoffFade < 1.0f && unk2C == 0))
+    if (!(g_cutoffFade < 1.0f && isPlainForest == 0))
     {
         unsigned int i;
         unsigned int count = modelGroups.size();
@@ -541,7 +541,7 @@ bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
     ModelGroup **groups = GetData(modelGroups);
     bool any = false;
     bool fade;
-    if (!(g_cutoffFade < 1.0f) || unk2C != 0)
+    if (!(g_cutoffFade < 1.0f) || isPlainForest != 0)
         fade = false;
     else
         fade = true;
@@ -670,10 +670,11 @@ static __forceinline void SetMax(Math::AABB &box, float v)
 }
 
 // FUNCTION: 0x00535BB0
-GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, bool collision)
-    : unk2C(collision), allBillboards(false), drawDisabled(false), unk30(0), unk34(false), modelGroups(0), drawFlags(0),
-      lastGroup(0), cameraPos(0, 0, 0), culler(0), stamp350(0), unk5E0(0), unk5E4(0), sink(0), unk5EC(0), unk5F0(0),
-      unk5F4(0)
+GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, bool plainForest)
+    : isPlainForest(plainForest), allBillboards(false), drawDisabled(false), staticBillboardCount(0),
+      staticBillboardsEnabled(false), modelGroups(0), drawFlags(0), lastGroup(0), cameraPos(0, 0, 0), culler(0),
+      stamp350(0), billboardVertexStream(0), billboardIndexStream(0), sink(0), billboardVertexStride(0),
+      billboardMaterial(0), billboardVertexDeclaration(0)
 {
     SetMin(cameraBounds, 1000000.0f);
     SetMax(cameraBounds, -1000000.0f);

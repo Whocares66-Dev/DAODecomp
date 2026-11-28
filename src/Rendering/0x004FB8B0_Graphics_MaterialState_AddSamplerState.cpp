@@ -81,11 +81,11 @@ struct SamplerTextArgument
 };
 struct MaterialStateEntry
 {
-    int stage, name, value;
-    bool hasText;
-    int unk10;
-    std::_Tree<int> tree;
-    std::string text;
+    int samplerStage, samplerState, samplerStateValue;
+    bool useSamplerName;
+    int samplerIndex;
+    std::_Tree<int> samplerIndicesByShader;
+    std::string samplerName;
     ~MaterialStateEntry();
 };
 struct MaterialSamplerState : MaterialStateEntry
@@ -108,18 +108,18 @@ void Graphics::MaterialState::AddSamplerState(int stage, ECBase::ECString *type,
     MaterialSamplerState e;
     if (texture->length == 0)
     {
-        e.hasText = false;
-        e.stage = stage;
+        e.useSamplerName = false;
+        e.samplerStage = stage;
     }
     else
     {
-        e.hasText = true;
-        e.text.assign(texture->FUN_004C3AE0(), 0, 0xffffffff);
-        e.unk10 = 0;
-        e.stage = 0;
+        e.useSamplerName = true;
+        e.samplerName.assign(texture->FUN_004C3AE0(), 0, 0xffffffff);
+        e.samplerIndex = 0;
+        e.samplerStage = 0;
     }
-    e.name = ParseSamplerStateName(this, *(SamplerTextArgument *)&type);
-    e.value = ParseSamplerStateValue(this, *(SamplerTextArgument *)&v);
-    if (e.name != -1 && e.stage != -1)
+    e.samplerState = ParseSamplerStateName(this, *(SamplerTextArgument *)&type);
+    e.samplerStateValue = ParseSamplerStateValue(this, *(SamplerTextArgument *)&v);
+    if (e.samplerState != -1 && e.samplerStage != -1)
         samplerStates.push_back(e);
 }

@@ -19,6 +19,9 @@ class CharGenSelectClassMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4, unk8, unkC, unk10;
+    unsigned int creatureId;
+    int unk8;
+    int classId;
+    int rebuildPaperdoll;
     static void *Create();
 };

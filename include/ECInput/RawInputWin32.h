@@ -70,14 +70,14 @@ class RawInputWin32 : public IRawInput
 
     volatile int cursorX;
     volatile int cursorY;
-    volatile int unkC;
-    volatile int unk10;
+    volatile int previousCursorX;
+    volatile int previousCursorY;
     volatile int mouseX;
     int mouseY;
-    IDirectInput8 *unk1C;
+    IDirectInput8 *directInput;
     IDirectInputDevice8 *keyboard;
     IDirectInputDevice8 *mouse;
-    bool unk28;
+    bool directInputInitialized;
     bool skipKeyboardRead;
     bool pendingEventSet;
     Event pendingEvent;
@@ -87,7 +87,7 @@ class RawInputWin32 : public IRawInput
     ECBase::ECDynArray<unsigned short> typedCharacters; // +0x140
     ECBase::ECDynArray<Event> windowKeyEvents;          // +0x150
     Map<unsigned int, unsigned int> lastPressTime;      // +0x160
-    int unk174;
+    int previousMouseModifiers;
     bool cursorInside;
     bool mouseOk;
     char pad17A[2];

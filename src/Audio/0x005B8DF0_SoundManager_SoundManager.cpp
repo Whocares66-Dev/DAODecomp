@@ -99,7 +99,7 @@ class SoundManager
     } settings;
     float conversationDistanceScale;
     bool unk30;
-    bool unk31;
+    bool usePcm16SoftwareOutput;
     struct BalanceSettings
     {
         volatile int maxAmbientVoices;
@@ -113,21 +113,22 @@ class SoundManager
     } balanceSettings;
     struct Fields
     {
-        bool unk3C;
-        bool unk3D;
-        int unk40;
-        int unk44;
-        int unk48;
-        int unk4C;
-        int unk50;
+        bool limitSurroundTo51;
+        bool forceStereo;
+        int softwareChannels;
+        int maxEventChannels;
+        int streamBufferBytes;
+        int maxAdpcmCodecs;
+        int maxMpegCodecs;
         __forceinline Fields()
-            : unk3C(true), unk3D(false), unk40(0x40), unk44(0x180), unk48(-1), unk4C(0x3c), unk50(0xc)
+            : limitSurroundTo51(true), forceStereo(false), softwareChannels(0x40), maxEventChannels(0x180),
+              streamBufferBytes(-1), maxAdpcmCodecs(0x3c), maxMpegCodecs(0xc)
         {
         }
     } fields;
     bool initialised;
     bool occlusionEnabled;
-    bool unk56;
+    bool allowMusicProjectLoad;
     bool pad57;
     int ambientVoicesPlaying;
     int gameMode;
@@ -160,8 +161,8 @@ class SoundManager
 // FUNCTION: 0x005B8DF0
 SoundManager::SoundManager()
     : listenerPosition(), settings(s_stealthDuckingDecibels), conversationDistanceScale(1.8f), unk30(false),
-      unk31(false), balanceSettings(s_listenerBalance), soundOff(false), voiceOff(false), musicOff(false),
-      soundSlider(10.0f), voiceSlider(10.0f), musicSlider(10.0f)
+      usePcm16SoftwareOutput(false), balanceSettings(s_listenerBalance), soundOff(false), voiceOff(false),
+      musicOff(false), soundSlider(10.0f), voiceSlider(10.0f), musicSlider(10.0f)
 {
     Vec4Raw tmp;
     tmp.x = 0.0f;
@@ -173,7 +174,7 @@ SoundManager::SoundManager()
     gameMode = -1;
     initialised = false;
     occlusionEnabled = true;
-    unk56 = false;
+    allowMusicProjectLoad = false;
     ambientVoicesPlaying = 0;
     *(__m128 *)&listenerPosition = *(__m128 *)&tmp;
 }

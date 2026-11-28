@@ -30,8 +30,8 @@ unsigned int GraphicsStructures::MeshChunk::GetIndexDataSize()
 // From src/Rendering/0x0057E410_GraphicsStructures_MeshChunk_MeshChunk.cpp
 // FUNCTION: 0x0057E410
 GraphicsStructures::MeshChunk::MeshChunk()
-    : vertexElements(0), vertexSize(0), unk28(0), indexCount(0), indexData(0), vertexData(0), unk40(0), unk44(0),
-      unk48(0), vertexCount(0), unk50(0), unk54(1)
+    : vertexElements(0), vertexSize(0), storedVertexCount(0), indexCount(0), indexData(0), vertexData(0), baseVertex(0),
+      vertexByteOffset(0), unk48(0), vertexCount(0), startIndex(0), instanceCount(1)
 {
     ((Math::AABB *)bounds)->Math::AABB::AABB();
     hasBounds = false;

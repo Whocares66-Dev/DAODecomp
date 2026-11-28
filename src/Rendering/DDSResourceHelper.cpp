@@ -117,7 +117,7 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
         levels = header->mipCount;
 
     unsigned checkedDepth;
-    unsigned maxExtent = device->vfunction42()->unk0C;
+    unsigned maxExtent = device->GetCapabilities()->maxVolumeExtent;
     if (width > maxExtent || height > maxExtent || (checkedDepth = static_cast<volatile unsigned &>(depth)) > maxExtent)
     {
         int fallbackPool = static_cast<int volatile &>(pool);

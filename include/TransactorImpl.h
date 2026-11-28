@@ -9,9 +9,9 @@ class TransactorImpl
 
     int unk00; // +0x00
     char pad04[0x1C];
-    int unk20; // +0x20
+    int submittedTransactionCount; // +0x20
     char pad24[0x04];
-    int unk28; // +0x28
+    void *transactionTransport; // +0x28
     char pad2C[0x3394];
     int unk33C0; // +0x33C0
 };

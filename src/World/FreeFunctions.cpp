@@ -65,11 +65,11 @@ bool __stdcall IsObjectInArea(unsigned int objectId, void *area)
     bool result = false;
     if (obj != 0)
     {
-        CAreaComponent *comp = reinterpret_cast<CAreaComponent *>(obj->vf18());
+        CAreaComponent *comp = reinterpret_cast<CAreaComponent *>(obj->AsObject());
         if (comp != 0)
             result = comp->GetArea() == area;
         else
-            result = reinterpret_cast<void *>(obj->vf08()) == area;
+            result = reinterpret_cast<void *>(obj->AsArea()) == area;
     }
     return result;
 }

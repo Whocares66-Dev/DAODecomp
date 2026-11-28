@@ -44,7 +44,7 @@ static __forceinline unsigned int ElemSize(Gff4::BlockRef *r)
 void *Gff4::BlockRef::GetListElementQuaternion(void *out, unsigned int index)
 {
     Gff4::Block *child = 0;
-    if (block->FindChild(unk4, &child))
+    if (block->FindChild(blockOffset, &child))
     {
         index = ElemSize(this) * index + 4;
         child->ReadQuaternionChecked(out, index, TypeWordArg(offset));

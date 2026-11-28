@@ -101,7 +101,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual int GetKind();
     virtual void *GetExportValue(int, unsigned char *);
     virtual void SetRoom(void *);
-    virtual int vf40(); // 0x0086B4D0, slot 16 returns roomId
+    virtual int GetAssignedRoomId(); // 0x0086B4D0, slot 16 returns roomId
     virtual void UpdateWorldTransform(void *, void *, void *);
     virtual void UpdateBindPose(void *);
     virtual bool ApplyMorph(void *, bool highLod, int);
@@ -142,19 +142,19 @@ class ObjectNode : public Graphics::IAnimatableNode,
     void CollectAttachmentEmitters(std::vector<ObjectNode *, std::allocator<ObjectNode *> > *);
 
     ECBase::ECDynArray<ObjectNode *> children;          // +0x10
-    Math::Matrix4x4f unk20;                             // +0x20
+    Math::Matrix4x4f objectWorldMatrix;                 // +0x20
     Math::Matrix4x4f worldMatrix;                       // +0x60
     Math::Matrix4x4f modelSpaceMatrix;                  // +0xA0
     Math::Vector4f localRotation;                       // +0xE0
     Math::Vector4f faceRotation;                        // +0xF0
     Math::Vector4f restTranslation;                     // +0x100
     Math::Vector4f localScale;                          // +0x110
-    Vector3f unk120;                                    // +0x120
-    Vector3f unk130;                                    // +0x130
+    Vector3f animationTranslation;                      // +0x120
+    Vector3f faceTranslation;                           // +0x130
     Vector3f localTranslationSum;                       // +0x140
     Graphics::MaterialObjectInstance *materialInstance; // +0x150
     Object *owner;                                      // +0x154
-    int unk158;
+    int instanceCount;
     Physics::PhysicsActor *physicsActor; // +0x15C (the node's actor:
                                          // Object::CreateNodePhysicsActors attaches a PhysicsActor)
     char dirty;

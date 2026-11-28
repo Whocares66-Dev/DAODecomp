@@ -92,7 +92,7 @@ class GUICharGen
   public:
     char pad0[0x110];
     GUIPaperdoll *paperdoll110;
-    int unk114;
+    int beardSliderIndex;
     char pad118[0x1c];
     typedef ECBase::ECDynArray<AppearanceSlider<float> *> DynArr;
     SmartData::Attribute<DynArr, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
@@ -181,7 +181,7 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, void *sliderD
                 if (sliderId == 0x2a)
                 {
                     int n = (arr->first == 0) ? 0 : (int)(arr->last - arr->first);
-                    unk114 = n - 1;
+                    beardSliderIndex = n - 1;
                 }
                 break;
             }

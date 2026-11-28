@@ -1,84 +1,55 @@
 #pragma once
 #include "GFile.h"
 #include <stddef.h>
-struct FileState
-{
-    virtual void vf00();
-    virtual void vf04();
-    virtual bool vf08() throw();
-};
-struct GFileConstantsData
-{
-    int pad[19];
-    int value;
-};
+#include "ZStream.h"
+
 struct StreamState
 {
-    char pad[0x48];
-    int unk48;
-    int unk4C;
-    StreamState *FUN_00916BE0(FileState *) throw();
-    void FUN_00916F80(int);
-    int read(void *, unsigned int);
-};
-struct GZState;
-class AnimBase;
-union Offset {
-    int value;
-    unsigned bits;
+    GFile *file;
+    ZStream zStream;
+    int compressedStart;
+    int inflatedPosition;
+    bool ended;
+    int inflateError;
+    int readPosition;
+    int historyWriteOffset;
+    int historySize;
+    unsigned char history[0x400];
+    unsigned char buffer[0x1000];
+
+    StreamState *FUN_00916BE0(GFile *);     // 0x00916BE0
+    int FUN_00916CD0(unsigned char *, int); // 0x00916CD0
+    int FUN_00916E00(unsigned char *, int); // 0x00916E00
+    int FUN_00916F80(int);                  // 0x00916F80
+    __forceinline int ReadChunks(int);
+    __forceinline void RetainSmall(unsigned char *, int, int);
 };
 
 class GZLibFile : public GFile
 {
   public:
-    struct Stream
-    {
-        GFile *file;
-        unsigned unk4;
-        unsigned remaining;
-    };
-    virtual ~GZLibFile() throw();
-    virtual const char *GetFilePath();
-    virtual bool IsValid() throw();
+    virtual ~GZLibFile() throw();      // 0x00917150
+    virtual const char *GetFilePath(); // 0x00916DE0
+    virtual bool IsValid() throw();    // 0x00916AE0
     virtual bool IsWritable();
-    virtual SInt Tell();
+    virtual SInt Tell(); // 0x00916AF0
     virtual SInt64 LTell();
-    virtual SInt GetLength();
+    virtual SInt GetLength(); // 0x00916B10
     virtual SInt64 LGetLength();
-    virtual SInt GetErrorCode();
+    virtual SInt GetErrorCode(); // 0x00916B50
     virtual SInt Write(const UByte *, SInt);
-    virtual SInt Read(UByte *, SInt);
-    virtual SInt SkipBytes(SInt);
-    virtual SInt BytesAvailable();
+    virtual SInt Read(UByte *, SInt); // 0x00917020
+    virtual SInt SkipBytes(SInt);     // 0x00916B60
+    virtual SInt BytesAvailable();    // 0x00916B80
     virtual bool Flush();
-    virtual SInt Seek(SInt, SInt);
+    virtual SInt Seek(SInt, SInt); // 0x00917040
     virtual SInt64 LSeek(SInt64, SInt);
     virtual bool ChangeSize(SInt);
     virtual SInt CopyFromStream(GFile *, SInt);
-    virtual bool Close();
-    bool vfunction3();
-    int vfunction5();
-    int FUN_00916B10();
-    void FUN_00916B60(int);
-    int FUN_00916B80();
-    GZLibFile(FileState *) throw();
-    int FUN_00916DE0();
-    int vfunction11(void *, unsigned int);
-    int FUN_00917040(Offset, int);
-    __forceinline int vfunction15(int x, int y)
-    {
-        return Seek(x, y);
-    }
-    __forceinline void vf38(int x, int y)
-    {
-        Seek(x, y);
-    }
-    union {
-        StreamState *unk10;
-        GFileConstantsData *GFileConstants;
-        GZState *state;
-        Stream *stream;
-        int *words;
-        AnimBase *animBase;
-    };
+    virtual bool Close();       // 0x009170D0
+    GZLibFile(GFile *) throw(); // 0x00916D70
+
+    StreamState *streamState;
 };
+typedef char GZLibFile_size[sizeof(GZLibFile) == 0x14 ? 1 : -1];
+typedef char GZLibFile_StreamState_size[sizeof(StreamState) == 0x1458 ? 1 : -1];

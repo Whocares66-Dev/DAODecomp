@@ -26,26 +26,26 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 // FUNCTION: 0x00852030
 XMLParser2::SimpleXMLBuilderHelper::~SimpleXMLBuilderHelper()
 {
-    void *p = unk4;
+    void *p = xmlFileBuffer;
     if (p)
     {
         ::operator delete(p);
-        unk4 = 0;
+        xmlFileBuffer = 0;
     }
 }
 
 // From
 // src/Resources/0x00852080_XMLParser2_SimpleXMLBuilderHelper_SimpleXMLBuilderHelper.cpp
 // FUNCTION: 0x00852080
-XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool fromResources) : unk4(0)
+XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool fromResources) : xmlFileBuffer(0)
 {
-    unkC = 0;
+    xmlParser = 0;
     if (fromResources == true)
     {
-        unk8 = Resources::Find(name, DAT_00af046c);
-        if (unk8.ptr != 0)
+        xmlResource = Resources::Find(name, DAT_00af046c);
+        if (xmlResource.ptr != 0)
         {
-            unkC = XMLParser2::CreateXMLParser(unk8.Data(), unk8.Size());
+            xmlParser = XMLParser2::CreateXMLParser(xmlResource.Data(), xmlResource.Size());
         }
     }
     else
@@ -54,11 +54,11 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool from
         if (f.handle != (void *)-1)
         {
             unsigned int sz = f.Size();
-            unk4 = ::operator new(sz);
-            f.Read(unk4, 1, sz);
-            if (unk4 != 0 && sz > 0)
+            xmlFileBuffer = ::operator new(sz);
+            f.Read(xmlFileBuffer, 1, sz);
+            if (xmlFileBuffer != 0 && sz > 0)
             {
-                unkC = XMLParser2::CreateXMLParser(unk4, sz);
+                xmlParser = XMLParser2::CreateXMLParser(xmlFileBuffer, sz);
             }
         }
     }

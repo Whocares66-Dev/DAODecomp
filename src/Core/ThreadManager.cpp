@@ -6,19 +6,19 @@
 #undef Yield
 
 // These VC8 instantiations are called out of line by the executable.
-template <> std::basic_string<wchar_t>::basic_string(const wchar_t *);
-template <> std::basic_string<wchar_t>::~basic_string();
 template <> std::vector<Multithreading::Thread *>::vector(unsigned int);
+template <> void std::vector<Multithreading::Thread *>::_Tidy() throw();
 template <> __declspec(noalias) void std::vector<Multithreading::Thread *>::push_back(Multithreading::Thread *const &);
 
 template <> std::vector<Multithreading::TaskQueue *>::vector(unsigned int);
+template <> void std::vector<Multithreading::TaskQueue *>::_Tidy() throw();
 template <>
 __declspec(noalias) void std::vector<Multithreading::TaskQueue *>::push_back(Multithreading::TaskQueue *const &);
 
 inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : std::vector<TaskQueue *>(count)
 {
 }
-Multithreading::TaskQueueVector::~TaskQueueVector()
+__forceinline Multithreading::TaskQueueVector::~TaskQueueVector()
 {
 }
 
@@ -456,8 +456,7 @@ void *Multithreading::ThreadManager::CreateThread(const wchar_t *name, int poole
     return &queue;
 }
 
-// The executable calls the three vector destructors out of line.
-#pragma inline_depth(0)
+// The executable calls the vectors' teardown out of line.
 // From src/Core/0x004BE560_Multithreading_ThreadManager_ThreadManager.cpp
 // FUNCTION: 0x004BE560
 Multithreading::ThreadManager::~ThreadManager()
@@ -465,8 +464,6 @@ Multithreading::ThreadManager::~ThreadManager()
     ((ECBase::ECDynArray<Thread *> *)&threads)->DeleteAllVirtual(0);
     taskQueues.DeleteAll(false);
 }
-
-#pragma inline_depth()
 
 // From src/Core/0x004BE610_Multithreading_ThreadManager_QueueTask.cpp
 // FUNCTION: 0x004BE610
@@ -523,13 +520,13 @@ bool Multithreading::ThreadManager::DrainWorkerQueues()
     for (Thread **it = ((DrainArrayView<Thread *> *)&threads)->begin();
          it != ((DrainArrayView<Thread *> *)&threads)->end(); ++it)
     {
-        if ((!shuttingDown && !(*it)->unk52) || shuttingDown)
+        if ((!shuttingDown && !(*it)->isFirstThread) || shuttingDown)
             (*it)->WaitForExit();
     }
     while (!shuttingDown)
     {
         Thread *thread = (*(DrainArrayView<Thread *> *)&threads)[0];
-        if (thread->unk52 && thread->unk54)
+        if (thread->isFirstThread && thread->waitingForFinalTask)
             break;
         Yield();
     }

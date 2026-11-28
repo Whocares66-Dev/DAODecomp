@@ -18,11 +18,11 @@ class PerformAbilityMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    PerformAbilityMessage() : unk4(0), unk8(0), unkC(0)
+    PerformAbilityMessage() : abilityId(0), creatureId(0), itemId(0)
     {
     }
     static void *Create();
-    int unk4;
-    int unk8;
-    int unkC;
+    unsigned int abilityId;
+    unsigned int creatureId;
+    unsigned int itemId;
 };

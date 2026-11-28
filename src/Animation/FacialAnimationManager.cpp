@@ -123,14 +123,14 @@ void __cdecl FacialAnimation::FacialAnimationManager::Free(void *p, unsigned int
 // FUNCTION: 0x0084C720
 bool FacialAnimation::FacialAnimationManager::Initialize()
 {
-    if (flag5 != 1)
+    if (sdkInitialized != 1)
     {
         Multithreading::ScopedLock lock(&mutexA8, false);
         lock.Lock(-1);
         s_allocatedBytes = 0;
         OC3Ent::Face::FxMemoryAllocationPolicy policy(2, 1, Allocate, AllocateDebug, Free);
         OC3Ent::Face::FxSDKStartup(&policy);
-        flag5 = 1;
+        sdkInitialized = 1;
     }
     return true;
 }
@@ -180,12 +180,12 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
     }
 
     {
-        FacialBlueprintMap::Cursor it = unk60.First();
+        FacialBlueprintMap::Cursor it = blueprints.First();
         while (it.second)
         {
-            *bytes += MapKey(unk60, it).size() * sizeof(wchar_t);
-            unk60.GetValue(it)->GetMemoryFootprint(bytes, other);
-            unk60.Next(it);
+            *bytes += MapKey(blueprints, it).size() * sizeof(wchar_t);
+            blueprints.GetValue(it)->GetMemoryFootprint(bytes, other);
+            blueprints.Next(it);
         }
     }
 
@@ -196,11 +196,11 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
     }
 
     {
-        StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Cursor it = unk8.First();
+        StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Cursor it = animSets.First();
         while (it.second)
         {
-            *bytes += MapKey(unk8, it).size() * sizeof(wchar_t) + sizeof(OC3Ent::Face::FxAnimSet *);
-            unk8.Next(it);
+            *bytes += MapKey(animSets, it).size() * sizeof(wchar_t) + sizeof(OC3Ent::Face::FxAnimSet *);
+            animSets.Next(it);
         }
     }
 }
@@ -255,11 +255,11 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprint(ECBase::ECString *
     {
         name->ToLowerAscii(key);
     }
-    FacialAnimationBlueprint *blueprint = *unk60.FindOrDefault(key);
+    FacialAnimationBlueprint *blueprint = *blueprints.FindOrDefault(key);
     if (!blueprint)
         return false;
     OC3Ent::Face::FxActor *actor = blueprint->actor;
-    reinterpret_cast<FacialAnimationManager *>(&unk60)->EraseBlueprint(key);
+    reinterpret_cast<FacialAnimationManager *>(&blueprints)->EraseBlueprint(key);
     bool removed = OC3Ent::Face::FxActor::RemoveActor(actor);
     if (removed == false)
         return false;
@@ -299,7 +299,8 @@ void *FacialAnimation::FacialAnimationManager::CreatePlayer(void *blueprint)
 // src/Animation/0x0084D7E0_FacialAnimation_FacialAnimationManager_FacialAnimationManager.cpp
 // FUNCTION: 0x0084D7E0
 FacialAnimation::FacialAnimationManager::FacialAnimationManager()
-    : flag4(0), flag5(0), unk8(0), players(0), unk60(0), mutexA8(true, 0), ignoreVoicePosition(0)
+    : hasShutDown(0), sdkInitialized(0), animSets(0), players(0), blueprints(0), mutexA8(true, 0),
+      ignoreVoicePosition(0)
 {
 }
 
@@ -319,17 +320,17 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource(void *name
         delete set;
         return false;
     }
-    if (!unk8.Insert(*static_cast<ECBase::ECString *>(name), entry))
+    if (!animSets.Insert(*static_cast<ECBase::ECString *>(name), entry))
     {
         delete set;
         return false;
     }
     FacialBlueprintMap::Cursor it;
-    unk60.GetFirst(&it);
+    blueprints.GetFirst(&it);
     while (it.second)
     {
-        unk60.GetValue(it)->actor->MountAnimSet(*set, 0);
-        unk60.Advance(&it);
+        blueprints.GetValue(it)->actor->MountAnimSet(*set, 0);
+        blueprints.Advance(&it);
     }
     return true;
 }
@@ -357,23 +358,23 @@ void __fastcall FacialAnimation::FacialAnimationManager::DeleteAllBlueprints(
 // FUNCTION: 0x0084DDB0
 bool FacialAnimation::FacialAnimationManager::Shutdown()
 {
-    if (flag5 != 0)
+    if (sdkInitialized != 0)
     {
         Multithreading::ScopedLock lock(&mutexA8, false);
         lock.Lock(-1);
-        flag5 = 0;
+        sdkInitialized = 0;
         FacialAnimSetMap::Iterator it((FacialAnimSetMap::Iterator::UninitTag()));
-        BeginIter(unk8, it);
+        BeginIter(animSets, it);
         while (it.valid)
         {
             const ECBase::ECString &key = it.it->first;
             UnloadAnimSet(const_cast<ECBase::ECString *>(&key));
-            BeginIter(unk8, it);
+            BeginIter(animSets, it);
         }
-        DeleteAllBlueprints(unk60.map);
+        DeleteAllBlueprints(blueprints.map);
         players.DeleteAll(false);
         OC3Ent::Face::FxSDKShutdown();
-        flag4 = 1;
+        hasShutDown = 1;
     }
     return true;
 }
@@ -391,7 +392,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetInternal(ECBase::ECStri
     {
         name->ToLowerAscii(lower);
     }
-    if (unk8.HasKey(lower))
+    if (animSets.HasKey(lower))
     {
         return true;
     }
@@ -419,7 +420,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromHandle(ECBase::ECSt
     {
         name->ToLowerAscii(lower);
     }
-    if (unk8.HasKey(lower))
+    if (animSets.HasKey(lower))
     {
         return true;
     }
@@ -448,17 +449,17 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECSt
         name->ToLowerAscii(lower);
     }
 
-    OC3Ent::Face::FxAnimSet *found = *unk8.FindOrDefault(lower);
+    OC3Ent::Face::FxAnimSet *found = *animSets.FindOrDefault(lower);
     if (!found)
         return false;
-    unk8.map.erase(lower);
+    animSets.map.erase(lower);
 
-    FacialBlueprintMap::Cursor it = unk60.First();
+    FacialBlueprintMap::Cursor it = blueprints.First();
     while (it.second)
     {
-        OC3Ent::Face::FxActor *actor = unk60.GetValue(it)->actor;
+        OC3Ent::Face::FxActor *actor = blueprints.GetValue(it)->actor;
         actor->UnmountAnimSet(found->name, true, 0);
-        unk60.Next(it);
+        blueprints.Next(it);
     }
     delete found;
     return true;
@@ -482,14 +483,14 @@ float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString 
     {
         name->ToLowerAscii(key);
     }
-    OC3Ent::Face::FxAnimSet **slot = unk8.FindOrDefault(key);
+    OC3Ent::Face::FxAnimSet **slot = animSets.FindOrDefault(key);
     OC3Ent::Face::FxAnimSet *set = *slot;
     bool loaded = false;
     if (set == 0)
     {
         loaded = true;
         LoadAnimSetInternal(name);
-        slot = unk8.FindOrDefault(key);
+        slot = animSets.FindOrDefault(key);
         set = *slot;
         if (set == 0)
         {

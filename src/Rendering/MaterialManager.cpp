@@ -157,7 +157,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECStrin
 
     if (result.IsValid())
     {
-        if (*result.Get()->vf08() != name)
+        if (*result.Get()->GetName() != name)
         {
             result.Get()->SetName(*name);
         }
@@ -181,7 +181,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
         if (entry.IsValid())
         {
             Material *material = entry.Get();
-            if (material->vf08()->EqualsNoCase(name))
+            if (material->GetName()->EqualsNoCase(name))
             {
                 MaterialHandle found(entry);
                 found.MakeStrong();

@@ -2,6 +2,12 @@
 #include "Floaty.h"
 #include <xmmintrin.h>
 
+class CCObject;
+namespace ECBase
+{
+class ECString;
+}
+
 class MessageFloaty : public Floaty
 {
   public:
@@ -10,53 +16,50 @@ class MessageFloaty : public Floaty
     virtual bool IsKind(int kind);
     virtual bool HasStyle(int style);
     virtual void SetMessage();
-    void SetMessage(std::wstring *text, int style, unsigned int colour, float duration);
+    void SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration);
     int unk4C;
-    union {
-        int unk50;
-        int style50;
-    };
+    int messageStyle;
 
     __forceinline float &GetDuration()
     {
-        return unk1C;
+        return secondsRemaining;
     }
     __forceinline void SetDuration(float value)
     {
-        unk1C = value;
+        secondsRemaining = value;
     }
     __declspec(property(get = GetDuration, put = SetDuration)) float duration;
-    __forceinline void *&GetTarget()
+    __forceinline CCObject *GetTarget()
     {
-        return unk10;
+        return static_cast<CCObject *>(targetObject);
     }
-    __declspec(property(get = GetTarget)) void *target;
+    __declspec(property(get = GetTarget)) CCObject *target;
     __forceinline int &GetMessageId()
     {
-        return reinterpret_cast<int &>(unk14);
+        return reinterpret_cast<int &>(floatyId);
     }
     __declspec(property(get = GetMessageId)) int messageId;
-    __forceinline void SetFlag22(unsigned char value)
+    __forceinline void SetUseFixedPosition(bool value)
     {
-        reinterpret_cast<unsigned char &>(unk22) = value;
+        useFixedWorldPosition = value;
     }
-    __forceinline unsigned char &GetFlag22()
+    __forceinline bool GetUseFixedPosition()
     {
-        return reinterpret_cast<unsigned char &>(unk22);
+        return useFixedWorldPosition;
     }
-    __declspec(property(get = GetFlag22, put = SetFlag22)) unsigned char flag22;
-    __forceinline float &GetHeight()
+    __declspec(property(get = GetUseFixedPosition, put = SetUseFixedPosition)) bool useFixedPosition;
+    __forceinline float &GetFixedPositionZ()
     {
-        return Floaty::unk30.z;
+        return Floaty::fixedWorldPosition.z;
     }
-    __forceinline void SetHeight(float value)
+    __forceinline void SetFixedPositionZ(float value)
     {
-        Floaty::unk30.z = value;
+        Floaty::fixedWorldPosition.z = value;
     }
-    __declspec(property(get = GetHeight, put = SetHeight)) float unk38;
-    __forceinline float *GetPosition()
+    __declspec(property(get = GetFixedPositionZ, put = SetFixedPositionZ)) float fixedPositionZ;
+    __forceinline float *GetFixedPosition()
     {
-        return &Floaty::unk30.x;
+        return &Floaty::fixedWorldPosition.x;
     }
-    __declspec(property(get = GetPosition)) float *unk30;
+    __declspec(property(get = GetFixedPosition)) float *fixedPosition;
 };

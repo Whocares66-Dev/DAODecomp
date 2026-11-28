@@ -128,9 +128,9 @@ void SetRenderTarget(void *view, unsigned int slot);
             float sy = ::Renderer::FrameBufferEffects::s_viewportScaleY;
             unsigned mh = ::Renderer::FrameBufferEffects::s_mainHeight;
             float sx = ::Renderer::FrameBufferEffects::s_viewportScaleX;
-            unsigned mrh = g_mainRenderTarget->vf08();
+            unsigned mrh = g_mainRenderTarget->GetHeight();
             unsigned mw = ::Renderer::FrameBufferEffects::s_mainWidth;
-            unsigned mrw = g_mainRenderTarget->vf04();
+            unsigned mrw = g_mainRenderTarget->GetWidth();
             field18->Run((unsigned)(((float)mw / (float)mrw) * (float)w),
                          (unsigned)(((float)mh / (float)mrh) * (float)h), (unsigned)((float)w * sx),
                          (unsigned)((float)h * sy), in->Slot7(), in->Slot8());
@@ -168,9 +168,9 @@ void ::Renderer::FBIBindTarget::Execute()
             float sy = FrameBufferEffects::s_viewportScaleY;
             unsigned mh = FrameBufferEffects::s_mainHeight;
             float sx = FrameBufferEffects::s_viewportScaleX;
-            unsigned d = g_mainRenderTarget->vf08();
+            unsigned d = g_mainRenderTarget->GetHeight();
             unsigned mw = FrameBufferEffects::s_mainWidth;
-            unsigned e = g_mainRenderTarget->vf04();
+            unsigned e = g_mainRenderTarget->GetWidth();
 
             field18->Run((unsigned)(((float)mw / (float)e) * (float)b), (unsigned)(((float)mh / (float)d) * (float)c),
                          (unsigned)((float)b * sx), (unsigned)((float)c * sy), o->Slot7(), o->Slot8());
@@ -205,9 +205,9 @@ void ::Renderer::FBIBindTarget::Refresh()
             float sy = FrameBufferEffects::s_viewportScaleY;
             float sx = FrameBufferEffects::s_viewportScaleX;
             unsigned h = FrameBufferEffects::s_mainHeight;
-            unsigned a = g_mainRenderTarget->vf08();
+            unsigned a = g_mainRenderTarget->GetHeight();
             unsigned w = FrameBufferEffects::s_mainWidth;
-            unsigned b = g_mainRenderTarget->vf04();
+            unsigned b = g_mainRenderTarget->GetWidth();
             field18->v4((unsigned)((float)s->v4() * ((float)w / (float)b)),
                         (unsigned)((float)s->v8() * ((float)h / (float)a)), (unsigned)((float)s->v4() * sx),
                         (unsigned)((float)s->v8() * sy), field18->v1C(), field18->v20());

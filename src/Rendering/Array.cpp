@@ -514,13 +514,13 @@ template <> void Array<Splat>::SetCapacity(unsigned int n)
     {
         Splat *d = &data[i];
         Splat *s = &old[i];
-        *reinterpret_cast<__m128 *>(&d->unk0) = *reinterpret_cast<const __m128 *>(&s->unk0);
+        *reinterpret_cast<__m128 *>(&d->positionX) = *reinterpret_cast<const __m128 *>(&s->positionX);
         *reinterpret_cast<__m128 *>(&d->unk10) = *reinterpret_cast<const __m128 *>(&s->unk10);
         d->age = s->age;
         d->inverseLife = s->inverseLife;
         d->unk28 = s->unk28;
         d->unk2C = s->unk2C;
-        d->unk30 = s->unk30;
+        d->flipbookPosition = s->flipbookPosition;
         d->poolSlot = s->poolSlot;
     }
     if (old != 0)

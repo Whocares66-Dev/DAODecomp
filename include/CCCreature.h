@@ -323,7 +323,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void ForScript_InitHeartbeat(float interval); // 0x0069F440
     void ForScript_InteractWithObject(int a1, bool a2, int a3, int a4, int a5, bool a6,
                                       bool a7); // 0x006A9390 (a6 is stored to
-                                                // field_C80 as passed, no normalising)
+                                                // interactionRepeat as passed, no normalising)
     unsigned int ForScript_IsConjuring();       // 0x0073C7B0
     bool ForScript_IsHumanoid();                // 0x006A25A0
     void ForScript_LoadItemsFromTemplate(void *resref,
@@ -669,12 +669,12 @@ class CCCreature : public CCObject, public ItemPossessor
     float controllerRadius;             // +0x77C
     float controllerHeight;             // +0x780
     float controllerCenterY;            // +0x784
-    float unk788;                       // +0x788
+    float slopeSlideSpeed;              // +0x788
     PortraitRenderer *portraitRenderer; // +0x78C
     unsigned int bodyBagId;             // +0x790
     bool corpseDecayStarted;            // +0x794
     unsigned char unk795[0x3];
-    int unk798; // +0x798
+    int placed; // +0x798
     int unk79C;
     Math::Vector4f unk7A0;   // +0x7A0
     CAppearance *appearance; // +0x7B0: InitMembers 0x006B4114 stores a new
@@ -686,7 +686,7 @@ class CCCreature : public CCObject, public ItemPossessor
     CAppearance *appearanceSnapshot;   // +0x7B8 (SnapshotAppearance 0x0069F3A0: new
                                        // CAppearance, CAppearance::CopyFrom
                                        // 0x0074A610 from +0x7B0)
-    CAppearance *unk7BC;               // +0x7BC
+    CAppearance *pendingAppearance;    // +0x7BC
     bool pendingModelUpdate;           // +0x7C0 (OnModelLoaded 0x006C054B..0x006C0559:
                                        // three movzx byte reads pushed as BuildModel's
                                        // update, rebuild, preserve)
@@ -712,19 +712,19 @@ class CCCreature : public CCObject, public ItemPossessor
     std::vector<void *> field_0x850; // +0x850
     unsigned char dialogNotEmpty;    // +0x860
     unsigned char unk861[0xF];
-    SoundEmitter soundEmitter;       // +0x870
-    SoundEmitter soundEmitter2;      // +0x8D0
-    int unk930;                      // +0x930
-    int field934;                    // +0x934
-    int mainHandSoundMaterial;       // +0x938
-    int offHandSoundMaterial;        // +0x93C
-    int unk940;                      // +0x940
-    int unk944;                      // +0x944
-    SoundEventInstance *field_0x948; // +0x948
-    SoundEventInstance *field_0x94C; // +0x94C
-    int field950;                    // +0x950
-    float unk954;                    // +0x954
-    unsigned char unk958;            // +0x958
+    SoundEmitter soundEmitter;        // +0x870
+    SoundEmitter soundEmitter2;       // +0x8D0
+    int bodySoundMaterial;            // +0x930
+    int field934;                     // +0x934
+    int mainHandSoundMaterial;        // +0x938
+    int offHandSoundMaterial;         // +0x93C
+    int unk940;                       // +0x940
+    int unk944;                       // +0x944
+    SoundEventInstance *field_0x948;  // +0x948
+    SoundEventInstance *field_0x94C;  // +0x94C
+    int field950;                     // +0x950
+    float walkRunBlend;               // +0x954
+    unsigned char soundMovementState; // +0x958
     unsigned char unk959[0x3];
     SoundEventInstance *field_0x95C; // +0x95C
     SoundEventInstance *field_0x960; // +0x960
@@ -738,7 +738,7 @@ class CCCreature : public CCObject, public ItemPossessor
     SoundSetData soundSetData;         // +0x9A4
     int unk9EC;                        // +0x9EC
     __m128 vel9F0;                     // +0x9F0
-    float unkA00;                      // +0xA00
+    float vegetationSoundDistance;     // +0xA00
     float updateTimer;                 // +0xA04
     int selectionVfxHandle;            // +0xA08
     int selectionVfxRow;               // +0xA0C
@@ -750,8 +750,8 @@ class CCCreature : public CCObject, public ItemPossessor
     MovementController movementController; // +0xA30
     float bodyTiltA;                       // +0xB30
     float bodyTiltB;                       // +0xB34
-    float unkB38;                          // +0xB38
-    float unkB3C;                          // +0xB3C
+    float bodyTiltRateA;                   // +0xB38
+    float bodyTiltRateB;                   // +0xB3C
     unsigned char placementDirty;          // +0xB40
     unsigned char applyAtOnce;             // +0xB41
     unsigned short unkB42;
@@ -775,7 +775,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int treasureCategory;                                                               // +0xBD0
     int combatantType;                                                                  // +0xBD4
     int canDiePermanently;                                                              // +0xBD8
-    int unkBDC;                                                                         // +0xBDC
+    int playerId;                                                                       // +0xBDC
     SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> equipment; // +0xBE0
     SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup> inventory; // +0xBF0
     SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup> tactics;       // +0xC00
@@ -801,18 +801,18 @@ class CCCreature : public CCObject, public ItemPossessor
     unsigned int interactionFloaty;        // +0xC68
     unsigned int offscreenIndicatorFloaty; // +0xC6C
     int itemConditionResult;               // +0xC70
-    int field_C74;                         // +0xC74
-    int field_C78;                         // +0xC78
-    int field_C7C;                         // +0xC7C
-    bool field_C80;                        // +0xC80
+    int interactionAction;                 // +0xC74
+    int interactionVariant;                // +0xC78
+    int interactionLoopCount;              // +0xC7C
+    bool interactionRepeat;                // +0xC80
     unsigned char unkC81[0x3];
     float ambientAccumulatorMs; // +0xC84
     int decayTime;              // +0xC88
     bool decayDelaySet;         // +0xC8C
     unsigned char unkC8D[0x3];
-    int ghost;     // +0xC90
-    bool isStatue; // +0xC94
-    bool unkC95;   // +0xC95
+    int ghost;        // +0xC90
+    bool isStatue;    // +0xC94
+    bool inPartyByte; // +0xC95
     unsigned short unkC96;
     float heartbeatPeriod;                                        // +0xC98
     float heartbeatTimer;                                         // +0xC9C
@@ -883,16 +883,16 @@ typedef char
 typedef char CCCreature_controllerRadius_at_0x77C[offsetof(CCCreature, controllerRadius) == 0x77C ? 1 : -1];
 typedef char CCCreature_controllerHeight_at_0x780[offsetof(CCCreature, controllerHeight) == 0x780 ? 1 : -1];
 typedef char CCCreature_controllerCenterY_at_0x784[offsetof(CCCreature, controllerCenterY) == 0x784 ? 1 : -1];
-typedef char CCCreature_unk788_at_0x788[offsetof(CCCreature, unk788) == 0x788 ? 1 : -1];
+typedef char CCCreature_slopeSlideSpeed_at_0x788[offsetof(CCCreature, slopeSlideSpeed) == 0x788 ? 1 : -1];
 typedef char CCCreature_portraitRenderer_at_0x78C[offsetof(CCCreature, portraitRenderer) == 0x78C ? 1 : -1];
 typedef char CCCreature_bodyBagId_at_0x790[offsetof(CCCreature, bodyBagId) == 0x790 ? 1 : -1];
 typedef char CCCreature_corpseDecayStarted_at_0x794[offsetof(CCCreature, corpseDecayStarted) == 0x794 ? 1 : -1];
-typedef char CCCreature_unk798_at_0x798[offsetof(CCCreature, unk798) == 0x798 ? 1 : -1];
+typedef char CCCreature_placed_at_0x798[offsetof(CCCreature, placed) == 0x798 ? 1 : -1];
 typedef char CCCreature_unk7A0_at_0x7A0[offsetof(CCCreature, unk7A0) == 0x7A0 ? 1 : -1];
 typedef char CCCreature_appearance_at_0x7B0[offsetof(CCCreature, appearance) == 0x7B0 ? 1 : -1];
 typedef char CCCreature_modelBuildAllowed_at_0x7B4[offsetof(CCCreature, modelBuildAllowed) == 0x7B4 ? 1 : -1];
 typedef char CCCreature_appearanceSnapshot_at_0x7B8[offsetof(CCCreature, appearanceSnapshot) == 0x7B8 ? 1 : -1];
-typedef char CCCreature_unk7BC_at_0x7BC[offsetof(CCCreature, unk7BC) == 0x7BC ? 1 : -1];
+typedef char CCCreature_pendingAppearance_at_0x7BC[offsetof(CCCreature, pendingAppearance) == 0x7BC ? 1 : -1];
 typedef char CCCreature_pendingModelUpdate_at_0x7C0[offsetof(CCCreature, pendingModelUpdate) == 0x7C0 ? 1 : -1];
 typedef char CCCreature_stats_at_0x7C4[offsetof(CCCreature, stats) == 0x7C4 ? 1 : -1];
 typedef char CCCreature_charType_at_0x7D4[offsetof(CCCreature, charType) == 0x7D4 ? 1 : -1];
@@ -912,7 +912,7 @@ typedef char CCCreature_field_0x850_at_0x850[offsetof(CCCreature, field_0x850) =
 typedef char CCCreature_dialogNotEmpty_at_0x860[offsetof(CCCreature, dialogNotEmpty) == 0x860 ? 1 : -1];
 typedef char CCCreature_soundEmitter_at_0x870[offsetof(CCCreature, soundEmitter) == 0x870 ? 1 : -1];
 typedef char CCCreature_soundEmitter2_at_0x8D0[offsetof(CCCreature, soundEmitter2) == 0x8D0 ? 1 : -1];
-typedef char CCCreature_unk930_at_0x930[offsetof(CCCreature, unk930) == 0x930 ? 1 : -1];
+typedef char CCCreature_bodySoundMaterial_at_0x930[offsetof(CCCreature, bodySoundMaterial) == 0x930 ? 1 : -1];
 typedef char CCCreature_field934_at_0x934[offsetof(CCCreature, field934) == 0x934 ? 1 : -1];
 typedef char CCCreature_mainHandSoundMaterial_at_0x938[offsetof(CCCreature, mainHandSoundMaterial) == 0x938 ? 1 : -1];
 typedef char CCCreature_offHandSoundMaterial_at_0x93C[offsetof(CCCreature, offHandSoundMaterial) == 0x93C ? 1 : -1];
@@ -921,8 +921,8 @@ typedef char CCCreature_unk944_at_0x944[offsetof(CCCreature, unk944) == 0x944 ? 
 typedef char CCCreature_field_0x948_at_0x948[offsetof(CCCreature, field_0x948) == 0x948 ? 1 : -1];
 typedef char CCCreature_field_0x94C_at_0x94C[offsetof(CCCreature, field_0x94C) == 0x94C ? 1 : -1];
 typedef char CCCreature_field950_at_0x950[offsetof(CCCreature, field950) == 0x950 ? 1 : -1];
-typedef char CCCreature_unk954_at_0x954[offsetof(CCCreature, unk954) == 0x954 ? 1 : -1];
-typedef char CCCreature_unk958_at_0x958[offsetof(CCCreature, unk958) == 0x958 ? 1 : -1];
+typedef char CCCreature_walkRunBlend_at_0x954[offsetof(CCCreature, walkRunBlend) == 0x954 ? 1 : -1];
+typedef char CCCreature_soundMovementState_at_0x958[offsetof(CCCreature, soundMovementState) == 0x958 ? 1 : -1];
 typedef char CCCreature_field_0x95C_at_0x95C[offsetof(CCCreature, field_0x95C) == 0x95C ? 1 : -1];
 typedef char CCCreature_field_0x960_at_0x960[offsetof(CCCreature, field_0x960) == 0x960 ? 1 : -1];
 typedef char CCCreature_unk964_at_0x964[offsetof(CCCreature, unk964) == 0x964 ? 1 : -1];
@@ -933,7 +933,8 @@ typedef char CCCreature_soundSetName_988_at_0x988[offsetof(CCCreature, soundSetN
 typedef char CCCreature_soundSetData_at_0x9A4[offsetof(CCCreature, soundSetData) == 0x9A4 ? 1 : -1];
 typedef char CCCreature_unk9EC_at_0x9EC[offsetof(CCCreature, unk9EC) == 0x9EC ? 1 : -1];
 typedef char CCCreature_vel9F0_at_0x9F0[offsetof(CCCreature, vel9F0) == 0x9F0 ? 1 : -1];
-typedef char CCCreature_unkA00_at_0xA00[offsetof(CCCreature, unkA00) == 0xA00 ? 1 : -1];
+typedef char
+    CCCreature_vegetationSoundDistance_at_0xA00[offsetof(CCCreature, vegetationSoundDistance) == 0xA00 ? 1 : -1];
 typedef char CCCreature_updateTimer_at_0xA04[offsetof(CCCreature, updateTimer) == 0xA04 ? 1 : -1];
 typedef char CCCreature_selectionVfxHandle_at_0xA08[offsetof(CCCreature, selectionVfxHandle) == 0xA08 ? 1 : -1];
 typedef char CCCreature_selectionVfxRow_at_0xA0C[offsetof(CCCreature, selectionVfxRow) == 0xA0C ? 1 : -1];
@@ -943,8 +944,8 @@ typedef char CCCreature_areaSlotPosition_at_0xA20[offsetof(CCCreature, areaSlotP
 typedef char CCCreature_movementController_at_0xA30[offsetof(CCCreature, movementController) == 0xA30 ? 1 : -1];
 typedef char CCCreature_bodyTiltA_at_0xB30[offsetof(CCCreature, bodyTiltA) == 0xB30 ? 1 : -1];
 typedef char CCCreature_bodyTiltB_at_0xB34[offsetof(CCCreature, bodyTiltB) == 0xB34 ? 1 : -1];
-typedef char CCCreature_unkB38_at_0xB38[offsetof(CCCreature, unkB38) == 0xB38 ? 1 : -1];
-typedef char CCCreature_unkB3C_at_0xB3C[offsetof(CCCreature, unkB3C) == 0xB3C ? 1 : -1];
+typedef char CCCreature_bodyTiltRateA_at_0xB38[offsetof(CCCreature, bodyTiltRateA) == 0xB38 ? 1 : -1];
+typedef char CCCreature_bodyTiltRateB_at_0xB3C[offsetof(CCCreature, bodyTiltRateB) == 0xB3C ? 1 : -1];
 typedef char CCCreature_placementDirty_at_0xB40[offsetof(CCCreature, placementDirty) == 0xB40 ? 1 : -1];
 typedef char CCCreature_applyAtOnce_at_0xB41[offsetof(CCCreature, applyAtOnce) == 0xB41 ? 1 : -1];
 typedef char CCCreature_meleeRings_at_0xB44[offsetof(CCCreature, meleeRings) == 0xB44 ? 1 : -1];
@@ -964,7 +965,7 @@ typedef char CCCreature_unkBC0_at_0xBC0[offsetof(CCCreature, unkBC0) == 0xBC0 ? 
 typedef char CCCreature_treasureCategory_at_0xBD0[offsetof(CCCreature, treasureCategory) == 0xBD0 ? 1 : -1];
 typedef char CCCreature_combatantType_at_0xBD4[offsetof(CCCreature, combatantType) == 0xBD4 ? 1 : -1];
 typedef char CCCreature_canDiePermanently_at_0xBD8[offsetof(CCCreature, canDiePermanently) == 0xBD8 ? 1 : -1];
-typedef char CCCreature_unkBDC_at_0xBDC[offsetof(CCCreature, unkBDC) == 0xBDC ? 1 : -1];
+typedef char CCCreature_playerId_at_0xBDC[offsetof(CCCreature, playerId) == 0xBDC ? 1 : -1];
 typedef char CCCreature_equipment_at_0xBE0[offsetof(CCCreature, equipment) == 0xBE0 ? 1 : -1];
 typedef char CCCreature_inventory_at_0xBF0[offsetof(CCCreature, inventory) == 0xBF0 ? 1 : -1];
 typedef char CCCreature_tactics_at_0xC00[offsetof(CCCreature, tactics) == 0xC00 ? 1 : -1];
@@ -987,16 +988,16 @@ typedef char CCCreature_interactionFloaty_at_0xC68[offsetof(CCCreature, interact
 typedef char
     CCCreature_offscreenIndicatorFloaty_at_0xC6C[offsetof(CCCreature, offscreenIndicatorFloaty) == 0xC6C ? 1 : -1];
 typedef char CCCreature_itemConditionResult_at_0xC70[offsetof(CCCreature, itemConditionResult) == 0xC70 ? 1 : -1];
-typedef char CCCreature_field_C74_at_0xC74[offsetof(CCCreature, field_C74) == 0xC74 ? 1 : -1];
-typedef char CCCreature_field_C78_at_0xC78[offsetof(CCCreature, field_C78) == 0xC78 ? 1 : -1];
-typedef char CCCreature_field_C7C_at_0xC7C[offsetof(CCCreature, field_C7C) == 0xC7C ? 1 : -1];
-typedef char CCCreature_field_C80_at_0xC80[offsetof(CCCreature, field_C80) == 0xC80 ? 1 : -1];
+typedef char CCCreature_interactionAction_at_0xC74[offsetof(CCCreature, interactionAction) == 0xC74 ? 1 : -1];
+typedef char CCCreature_interactionVariant_at_0xC78[offsetof(CCCreature, interactionVariant) == 0xC78 ? 1 : -1];
+typedef char CCCreature_interactionLoopCount_at_0xC7C[offsetof(CCCreature, interactionLoopCount) == 0xC7C ? 1 : -1];
+typedef char CCCreature_interactionRepeat_at_0xC80[offsetof(CCCreature, interactionRepeat) == 0xC80 ? 1 : -1];
 typedef char CCCreature_ambientAccumulatorMs_at_0xC84[offsetof(CCCreature, ambientAccumulatorMs) == 0xC84 ? 1 : -1];
 typedef char CCCreature_decayTime_at_0xC88[offsetof(CCCreature, decayTime) == 0xC88 ? 1 : -1];
 typedef char CCCreature_decayDelaySet_at_0xC8C[offsetof(CCCreature, decayDelaySet) == 0xC8C ? 1 : -1];
 typedef char CCCreature_ghost_at_0xC90[offsetof(CCCreature, ghost) == 0xC90 ? 1 : -1];
 typedef char CCCreature_isStatue_at_0xC94[offsetof(CCCreature, isStatue) == 0xC94 ? 1 : -1];
-typedef char CCCreature_unkC95_at_0xC95[offsetof(CCCreature, unkC95) == 0xC95 ? 1 : -1];
+typedef char CCCreature_inPartyByte_at_0xC95[offsetof(CCCreature, inPartyByte) == 0xC95 ? 1 : -1];
 typedef char CCCreature_heartbeatPeriod_at_0xC98[offsetof(CCCreature, heartbeatPeriod) == 0xC98 ? 1 : -1];
 typedef char CCCreature_heartbeatTimer_at_0xC9C[offsetof(CCCreature, heartbeatTimer) == 0xC9C ? 1 : -1];
 typedef char

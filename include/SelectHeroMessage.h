@@ -6,11 +6,11 @@ class SelectHeroMessage : public Messages::GameMessage
   public:
     SelectHeroMessage()
     {
-        unk4 = 0;
+        heroIndex = 0;
     }
     SelectHeroMessage(const SelectHeroMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        heroIndex = other.heroIndex;
     }
     virtual void *GetName();
     virtual void vf1C();
@@ -27,5 +27,5 @@ class SelectHeroMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int heroIndex;
 };

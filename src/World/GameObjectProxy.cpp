@@ -52,8 +52,8 @@ EC::GameObjectProxy::GameObjectProxy(int id) : WDObject(id)
 
 EC::WDObject::WDObject(int id_)
 {
-    refs = 1;
-    id = id_;
+    refCount = 1;
+    objectId = id_;
 }
 
 // From src/World/0x004EBA70_EC_GameObjectProxy_GameObjectProxy.cpp

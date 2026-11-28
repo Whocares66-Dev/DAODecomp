@@ -297,24 +297,24 @@ void Graphics::MaterialPass::AssignParameterRegisters(ECBase::ECDynArray<Materia
             bool unused;
             if (vertex)
             {
-                unused = parameter->unk8 == 0;
+                unused = parameter->vertexShaderHandle == 0;
             }
             else
             {
-                unused = parameter->unkC == 0;
+                unused = parameter->pixelShaderHandle == 0;
             }
             if (!unused)
             {
                 unsigned int registerCount;
                 if (vertex)
                 {
-                    registerCount = parameter->s14;
+                    registerCount = parameter->vertexRegisterCount;
                 }
                 else
                 {
-                    registerCount = parameter->s1A;
+                    registerCount = parameter->pixelRegisterCount;
                 }
-                switch (parameter->vf18())
+                switch (parameter->GetType())
                 {
                 case 1:
                 case 2:

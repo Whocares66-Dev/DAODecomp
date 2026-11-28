@@ -319,8 +319,8 @@ bool PartyTactics::HandleMessage_SetBehaviourMessage(void *message)
 // FUNCTION: 0x007AD170
 bool PartyTactics::HandleMessage_RefreshTacticsDataMessage(void *message)
 {
-    int *msg = (int *)message;
-    RefreshAllItems(msg[1] != 0);
+    const RefreshTacticsDataMessage *refresh = static_cast<const RefreshTacticsDataMessage *>(message);
+    RefreshAllItems(refresh->readItemTemplateFallback != 0);
     return true;
 }
 
@@ -607,14 +607,14 @@ void PartyTactics::CopyEntryValues(TacticArray *destination, TacticArray *source
 // FUNCTION: 0x007AE4B0
 bool PartyTactics::HandleMessage_LoadPresetMessage(void *message)
 {
-    int *msg = (int *)message;
+    const LoadPresetMessage *msg = static_cast<const LoadPresetMessage *>(message);
     SmartData::Attribute<bool> *volatile dirtyPtr = &dirty;
     *(bool *)dirty.GetValueAddress() = false;
-    if (msg[2] == 2)
+    if (msg->presetType == 2)
     {
         *(bool *)enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
-        int index = msg[1];
+        int index = msg->presetIndex;
         if (index >= 0)
         {
             ECBase::ECDynArray<SmartData::Attribute<int> > *ids =
@@ -636,11 +636,11 @@ bool PartyTactics::HandleMessage_LoadPresetMessage(void *message)
             }
         }
     }
-    else if (msg[2] == 1)
+    else if (msg->presetType == 1)
     {
         *(bool *)enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
-        int index = msg[1];
+        int index = msg->presetIndex;
         if (index >= 0)
         {
             int count = customPresets.InlineSize();
@@ -649,7 +649,7 @@ bool PartyTactics::HandleMessage_LoadPresetMessage(void *message)
                 ECBase::ECDynArray<PartyTacticEntry *> *src =
                     (ECBase::ECDynArray<PartyTacticEntry *> *)customPresets.At(index);
                 CopyEntryValues(tacticsList.GetValueAddress(), src);
-                *(int *)presetIndex.GetValueAddress() = msg[1];
+                *(int *)presetIndex.GetValueAddress() = msg->presetIndex;
                 *(int *)presetType.GetValueAddress() = 1;
                 presetType.NotifyObservers();
                 presetIndex.NotifyObservers();

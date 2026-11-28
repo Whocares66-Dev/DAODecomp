@@ -358,14 +358,14 @@ void CCSoundObject::SaveToStruct(void *saveStruct)
 }
 
 // FUNCTION: 0x007C2B20
-CCSoundObjectPannable::CCSoundObjectPannable(void *owner, int objectId) : CCSoundObject(objectId)
+CCSoundObjectPannable::CCSoundObjectPannable(CCTriggerAudioVolume *owner, int objectId) : CCSoundObject(objectId)
 {
-    owner4B8 = owner;
+    ownerVolume = owner;
     unk4B4 = 1.0f;
     unk4B0 = 1.0f;
     Vector3f zero;
-    _mm_store_ps((float *)&vec4C0, _mm_load_ps((float *)&zero));
-    unk4D0 = 0.0f;
+    _mm_store_ps((float *)&lastListenerPosition, _mm_load_ps((float *)&zero));
+    positionUpdateTimer = 0.0f;
 }
 
 // FUNCTION: 0x007C2BE0
@@ -427,16 +427,16 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
     static const double s_randomRearmStepSeconds = 0.00029999998514540493;
     static const double s_randomRearmOffsetSeconds = 0.004999999888241291;
 
-    if (eventInstance == 0 || owner4B8 == 0)
+    if (eventInstance == 0 || ownerVolume == 0)
         return;
-    unk4D0 = seconds + unk4D0;
+    positionUpdateTimer = seconds + positionUpdateTimer;
     CCSoundObject::AIUpdate(seconds);
     if (SoundManager::Get()->gameMode == 9)
         return;
     Math::Vector4f d;
     Math::Vector4f listener;
     SoundManager::Get()->GetListenerPosition(&listener);
-    CCTriggerAudioVolume *owner = (CCTriggerAudioVolume *)owner4B8;
+    CCTriggerAudioVolume *owner = ownerVolume;
     _mm_store_ps((float *)&d, _mm_sub_ps(_mm_load_ps((float *)&owner->position), _mm_load_ps((float *)&listener)));
     float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
     if (!(dist - eventInstance->maxDistance > owner->unk530))
@@ -444,30 +444,29 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
         CCArea *area = GetArea();
         if (area != 0)
         {
-            if (area->soundsRegionsAtListener.VectorContains(
-                    ((CCTriggerAudioVolume *)owner4B8)->CGameObject_data.Get()))
+            if (area->soundsRegionsAtListener.VectorContains(ownerVolume->CGameObject_data.Get()))
             {
                 eventInstance->Set3DPosition(&listener);
                 return;
             }
-            __m128 previous = _mm_load_ps(&vec4C0.x);
+            __m128 previous = _mm_load_ps(&lastListenerPosition.x);
             __m128 current = _mm_load_ps(&listener.x);
             _ReadBarrier();
             _mm_store_ps(&d.x, _mm_sub_ps(current, previous));
             dist = Vector3::Magnitude(*(Vector3 *)&d);
             float four = 4.0f;
-            if (unk4D0 >= (double)s_placedRearmSeconds || dist > four)
+            if (positionUpdateTimer >= (double)s_placedRearmSeconds || dist > four)
             {
                 int r = rand() % 100;
-                unk4D0 = (float)(r * s_randomRearmStepSeconds - s_randomRearmOffsetSeconds);
+                positionUpdateTimer = (float)(r * s_randomRearmStepSeconds - s_randomRearmOffsetSeconds);
                 float quarter = 0.25f;
                 if (dist > quarter)
                 {
                     d.x = 0.0f;
                     d.y = 0.0f;
                     d.z = 0.0f;
-                    _mm_store_ps((float *)&vec4C0, *(__m128 *)&listener);
-                    ((CCTriggerAudioVolume *)owner4B8)->GetNearestPointOnOutline(&listener, &d);
+                    _mm_store_ps((float *)&lastListenerPosition, *(__m128 *)&listener);
+                    ownerVolume->GetNearestPointOnOutline(&listener, &d);
                     d.z = listener.z;
                     eventInstance->Set3DPosition(&d);
                     Math::Vector4f n;
@@ -475,7 +474,7 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                     _mm_store_ps((float *)&diff, _mm_sub_ps(*(__m128 *)&listener, _mm_load_ps((float *)&d)));
                     eventInstance->Set3DOrientation(
                         (const Math::Vector4f *)Vector3::Normalized((Vector3 *)&n, (Vector3 *)&diff));
-                    unk4D0 = s_placedRearmSeconds;
+                    positionUpdateTimer = s_placedRearmSeconds;
                 }
             }
         }

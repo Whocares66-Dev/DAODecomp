@@ -112,21 +112,21 @@ struct PHYToBlueprintData
     int unk0;
     int pad4[0x70 / 4 - 1];
     float maxForce, maxTorque;
-    unsigned char unk78;
+    unsigned char jointCollisionEnabled;
     char pad79[3];
     ECBase::ECString target;
     int pad98[2];
     union {
-        int unkA0;
+        int d6XMotion;
         float distanceMax;
     };
     union {
-        int unkA4;
+        int d6YMotion;
         float distanceMin;
     };
-    int unkA8, unkAC;
+    int d6ZMotion, d6Swing1Motion;
     union {
-        int unkB0;
+        int d6Swing2Motion;
         float sphericalProjection;
     };
     unsigned d6TwistFlags;
@@ -151,14 +151,14 @@ struct PHYToBlueprintData
     };
     int projectionModeRevolute;
     int padE0[8];
-    int unk100;
+    int sphericalProjectionMode;
     int pad104[(0x170 - 0x104) / 4];
     __m128 d6Position;
     float d6Orientation[4];
     __m128 d6LinearVelocity, angularVelocity;
     unsigned projectionMode;
     float distance, angle, gearRatio;
-    int unk1C0;
+    int d6Flags;
     int sphericalFlags;
 };
 class PHYToBlueprintBuilder : public PHYBuilder
@@ -263,10 +263,10 @@ class PHYToBlueprintBuilder : public PHYBuilder
     void SetBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> bp);
     Multithreading::SynchSafePointer<ObjectBlueprint> data; // +4, 8 bytes
     PHYBuilderStorage::vector<unsigned int> list;           // +C, 16 bytes
-    Physics::RigidBodyPrototype *unk1C;
+    Physics::RigidBodyPrototype *rigidBody;
     Physics::ShapePrototype *shape;
-    int unk24;
+    int shapeType;
     PHYToBlueprintData *data28;
-    int unk2C;
+    int jointType;
 };
 } // namespace GraphicsStructures

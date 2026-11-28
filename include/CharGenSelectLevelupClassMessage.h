@@ -6,13 +6,13 @@ class CharGenSelectLevelupClassMessage : public Messages::GameMessage
   public:
     CharGenSelectLevelupClassMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
-        unk8 = 0;
+        creatureId = 0;
+        classId = 0;
     }
     CharGenSelectLevelupClassMessage(const CharGenSelectLevelupClassMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
+        creatureId = other.creatureId;
+        classId = other.classId;
     }
     static void *Create();
     static Messages::ClassInfo s_classInfo;
@@ -25,6 +25,6 @@ class CharGenSelectLevelupClassMessage : public Messages::GameMessage
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    int unk4;
-    int unk8;
+    unsigned int creatureId;
+    int classId;
 };

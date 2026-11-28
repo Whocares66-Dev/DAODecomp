@@ -134,8 +134,8 @@ bool FacialAnimation::FacialAnimationPlayer::BindBone(void *name, void *node, in
     unsigned int index = blueprint->GetBoneIndex(name);
     if (index == -1)
         return false;
-    PoseAt(poses, index)->unk00 = reinterpret_cast<int>(node);
-    PoseAt(poses, index)->unk54 = level;
+    PoseAt(poses, index)->node = reinterpret_cast<int>(node);
+    PoseAt(poses, index)->level = level;
     return true;
 }
 
@@ -144,8 +144,8 @@ bool FacialAnimation::FacialAnimationPlayer::UnbindBones()
 {
     for (unsigned int i = 0; i < poses.size(); ++i)
     {
-        PoseAt(poses, i)->unk00 = 0;
-        PoseAt(poses, i)->unk54 = 2;
+        PoseAt(poses, i)->node = 0;
+        PoseAt(poses, i)->level = 2;
     }
     poseStore = 0;
     return true;
@@ -163,9 +163,9 @@ bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopS
     reinterpret_cast<Math::VectorUA4f *>(&v38)->Math::VectorUA4f::VectorUA4f(&v58);
     for (unsigned int i = 0; i < poses.size(); ++i)
     {
-        Copy3(&PoseAt(poses, i)->unk14, &PoseAt(poses, i)->unk3C);
-        Copy4(&PoseAt(poses, i)->unk04, &PoseAt(poses, i)->unk2C);
-        Copy3(&PoseAt(poses, i)->unk20, &PoseAt(poses, i)->unk48);
+        Copy3(&PoseAt(poses, i)->fadePositionX, &PoseAt(poses, i)->positionX);
+        Copy4(&PoseAt(poses, i)->fadeRotationX, &PoseAt(poses, i)->rotationX);
+        Copy3(&PoseAt(poses, i)->fadeScaleX, &PoseAt(poses, i)->scaleX);
     }
     if (soundInstance && stopSound)
         soundInstance->Stop(0);
@@ -195,7 +195,7 @@ bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(ECBase::ECString *inp
         soundInstance = sound;
         looping = ReadInput(loop);
         fadingOut = false;
-        field80 = ReadInput(level);
+        playLevel = ReadInput(level);
         animationGroupName = *group;
         animationName = *name;
 
@@ -212,7 +212,7 @@ bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(ECBase::ECString *inp
 // FUNCTION: 0x008509A0
 FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
     : blueprint(0), animatable(0), soundInstance(0), poses(0), poseStore(0), fadeOutStartTime(-1.0), currentTime(0.0),
-      looping(false), fadingOut(false), field80(2)
+      looping(false), fadingOut(false), playLevel(2)
 {
     actorInstance = 0;
     reinterpret_cast<Math::VectorUA4f *>(&v28)->Set(0.0f, 0.0f, 0.0f, 0.0f);
@@ -365,7 +365,7 @@ bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(void *groupArg, void 
     soundInstance = 0;
     fadingOut = false;
     looping = false;
-    field80 = level;
+    playLevel = level;
     animationGroupName = anim;
     animationName = group;
     if (!actorInstance)

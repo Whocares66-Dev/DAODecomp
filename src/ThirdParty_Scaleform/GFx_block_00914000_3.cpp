@@ -1,3 +1,4 @@
+#include "GZLibFile.h"
 #include <intrin.h>
 #include <string.h>
 
@@ -37,66 +38,34 @@ __forceinline int Min(int a, int b)
     return a < b ? a : b;
 }
 
-class StreamState
-{
-  public:
-    char pad0[0x40];
-    int position;
-    char pad44[8];
-    int unk4C; // Logical read position, which can lag behind the inflater.
-    int unk50; // Next write offset in history.
-    int unk54; // Number of valid bytes in history.
-    Byte history[1024];
-
-    int FUN_00916CD0(Byte *out, int count);
-    int FUN_00916E00(Byte *out, int count);
-    __forceinline void RetainSmall(Byte *out, int bytesRead, int space);
-};
-
 __forceinline void StreamState::RetainSmall(Byte *out, int bytesRead, int space)
 {
     int first = Min(space, bytesRead);
     if (first > 0)
     {
-        memcpy(history + static_cast<volatile int &>(unk50), out, first);
+        memcpy(history + static_cast<volatile int &>(historyWriteOffset), out, first);
         out += first;
-        unk50 += first;
+        historyWriteOffset += first;
     }
     if (bytesRead > first)
     {
-        unk50 = bytesRead - first;
+        historyWriteOffset = bytesRead - first;
         memcpy(history, out, bytesRead - first);
     }
-    if (unk54 < 1024)
+    if (historySize < 1024)
     {
-        unk54 += bytesRead;
-        if (unk54 > 1024)
-            unk54 = 1024;
+        historySize += bytesRead;
+        if (historySize > 1024)
+            historySize = 1024;
     }
 }
 
 // Reads buffered bytes after a backward seek, then inflates and retains any new
 // bytes.
 
-class GFileConstants
-{
-  public:
-    char pad0[0x40];
-    int unk40;
-    char pad44[8];
-    int unk4C;
-    char pad50[4];
-    int unk54;
-    int FUN_00916E00(char *, int);
-    int FUN_00916F80(int);
-};
-void __fastcall FUN_00916C70(void *);
+void __fastcall FUN_00916C70(StreamState *);
 // Seeks forward by reading and discarding data, or moves within the buffer.
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 struct FUN_009171F0_Class
 {
     int pad[2];
@@ -151,10 +120,6 @@ struct GLockOwner
     GLock lock;
 };
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 struct GFxMovieDefImpl;
 struct GFxSprite;
 struct GFxLogConstants
@@ -274,15 +239,15 @@ struct Unnamed_00917E00
 int StreamState::FUN_00916E00(Byte *out, int count)
 {
     volatile int copied = 0;
-    if (unk4C < position)
+    if (readPosition < inflatedPosition)
     {
-        int available = position - unk4C;
+        int available = inflatedPosition - readPosition;
         int remaining = available > count ? count : available;
         int fromHistory = remaining;
-        if (available > unk50)
+        if (available > historyWriteOffset)
         {
-            int start = unk54 - available + unk50;
-            int first = unk54 - start;
+            int start = historySize - available + historyWriteOffset;
+            int first = historySize - start;
             if (first > remaining)
                 first = remaining;
             memcpy(out, history + start, first);
@@ -292,11 +257,11 @@ int StreamState::FUN_00916E00(Byte *out, int count)
         }
         if (remaining > 0)
         {
-            memcpy(out, history + unk50 - available, remaining);
+            memcpy(out, history + historyWriteOffset - available, remaining);
             out += remaining;
         }
         count -= fromHistory;
-        unk4C += fromHistory;
+        readPosition += fromHistory;
         copied = fromHistory;
     }
 
@@ -305,15 +270,15 @@ int StreamState::FUN_00916E00(Byte *out, int count)
         int bytesRead = FUN_00916CD0(out, count);
         if (bytesRead >= 1024)
         {
-            unk50 = 1024;
-            unk54 = 1024;
+            historyWriteOffset = 1024;
+            historySize = 1024;
             memcpy(history, out + bytesRead - 1024, 1024);
         }
         else if (bytesRead > 0)
         {
-            RetainSmall(out, bytesRead, 1024 - unk50);
+            RetainSmall(out, bytesRead, 1024 - historyWriteOffset);
         }
-        unk4C = position;
+        readPosition = inflatedPosition;
         return copied + bytesRead;
     }
     return copied;
@@ -321,32 +286,32 @@ int StreamState::FUN_00916E00(Byte *out, int count)
 
 // From src/ThirdParty_Scaleform/0x00916F80_FUN_00916F80.cpp
 // FUNCTION: 0x00916F80
-int GFileConstants::FUN_00916F80(int pos)
+int StreamState::FUN_00916F80(int pos)
 {
-    char buffer[4096];
-    int end = unk40;
+    unsigned char buffer[4096];
+    int end = inflatedPosition;
     if (pos < end)
     {
-        if (pos >= end - unk54)
+        if (pos >= end - historySize)
         {
-            unk4C = pos;
+            readPosition = pos;
             return pos;
         }
         FUN_00916C70(this);
     }
     else if (pos > end)
     {
-        unk4C = end;
+        readPosition = end;
     }
-    while (unk4C < pos)
+    while (readPosition < pos)
     {
-        int n = pos - unk4C;
+        int n = pos - readPosition;
         if (n >= 4096)
             n = 4096;
         if (!FUN_00916E00(buffer, n))
             break;
     }
-    return unk4C;
+    return readPosition;
 }
 
 // From src/ThirdParty_Scaleform/0x00917C70_FUN_00917C70.cpp

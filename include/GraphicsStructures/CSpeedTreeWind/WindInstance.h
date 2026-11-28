@@ -25,12 +25,12 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
   public:
     struct Smoother
     {
-        float target, value, unk8, unkc;
+        float target, value, previousDelta, previousTimeStep;
         void Advance(float, float, float);
     };
     struct Oscillation
     {
-        float unk0;
+        float phase;
         ECBase::ECStaticArray<float> values;
         void Fill(void *, float, float);
     };
@@ -38,9 +38,9 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     virtual ~WindInstance();
     virtual float GetStrength();
     virtual void GetSmoothedOscillationValues(float *);
-    virtual void vf0C();
+    virtual unsigned int GetWindMatrixCount(); // 0x00866CA0
     virtual void *GetWindMatrix(unsigned);
-    virtual void vf14();
+    virtual unsigned int GetLeafAngleMatrixCount(); // 0x0086E100
     virtual void *GetLeafAngleMatrix(unsigned);
     virtual bool GetRustleAngles(void *);
     virtual bool GetRockAngles(void *);
@@ -50,17 +50,17 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     void Advance(float, float *, bool, bool);
     static float s_phaseRate;
     CSpeedTreeWind *owner;
-    float unk8, unkC, unk10;
+    float lastUpdateTime, gustStrength, gustEndTime;
     S1 s14;
-    FixedArray<unsigned> field_0x18;
-    float unk20;
-    FixedArray<unsigned> field_0x24;
-    float unk2C;
+    FixedArray<unsigned> branchOscillationXAngles;
+    float branchOscillationYPhase;
+    FixedArray<unsigned> branchOscillationYAngles;
+    float leafRockPhase;
     FixedArray<unsigned> rockAngles;
-    float unk38;
+    float leafRustlePhase;
     FixedArray<unsigned> rustleAngles;
     Math::VectorUA4f v44, v54, v64, v74;
-    float unk84;
+    float bendAngle;
     Math::Matrix4x4fArray windMatrices, leafAngleMatrices;
     float phase;
 };

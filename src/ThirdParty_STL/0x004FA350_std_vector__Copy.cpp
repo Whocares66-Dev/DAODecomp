@@ -1,51 +1,31 @@
-#include <xstring>
-namespace std
-{
-template <> string &string::assign(const string &, size_type, size_type);
-template <> string &string::assign(const char *, size_type);
-template <> string::basic_string(const string &);
-} // namespace std
-#include <vector>
-#include <map>
-#include <string>
-#include <algorithm>
+#include "Graphics/MaterialStateEntry.h"
 
-namespace Graphics
+template <>
+ECBase::PoolCharString &ECBase::PoolCharString::assign(const ECBase::PoolCharString &other,
+                                                       ECBase::PoolCharString::size_type offset,
+                                                       ECBase::PoolCharString::size_type count);
+
+static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
+                                                                      const Graphics::MaterialStateMap &source)
 {
-struct MaterialStateEntry
-{
-    int a, b, c;
-    bool flag;
-    int e;
-    struct Map : std::map<unsigned int, unsigned int>
+    if (&dest != &source)
     {
-        int x, y;
-        Map &operator=(const Map &o)
-        {
-            if (this != &o)
-            {
-                std::map<unsigned int, unsigned int>::operator=(o);
-                x = o.x;
-                y = o.y;
-            }
-            return *this;
-        }
-    };
-    Map m;
-    std::string s;
-    MaterialStateEntry &operator=(const MaterialStateEntry &o);
-};
+        dest.values = source.values;
+        dest.unkC = source.unkC;
+        dest.unk10 = source.unk10;
+    }
+    return dest;
+}
 
-// FUNCTION: 0x004FA350 Graphics::MaterialStateEntry::operator=
-MaterialStateEntry &MaterialStateEntry::operator=(const MaterialStateEntry &o)
+// FUNCTION: 0x004FA350
+Graphics::MaterialStateEntry &Graphics::MaterialStateEntry::operator=(const MaterialStateEntry &other)
 {
-    a = o.a;
-    b = o.b;
-    c = o.c;
-    flag = o.flag;
-    e = o.e;
-    m = o.m;
-    s = o.s;
+    samplerStage = other.samplerStage;
+    samplerState = other.samplerState;
+    samplerStateValue = other.samplerStateValue;
+    useSamplerName = other.useSamplerName;
+    samplerIndex = other.samplerIndex;
+    AssignSamplerIndices(samplerIndicesByShader, other.samplerIndicesByShader);
+    samplerName = other.samplerName;
     return *this;
 }
-} // namespace Graphics

@@ -85,9 +85,9 @@ class CCTrigger : public CCObject
     float minX, maxX, minY, maxY;            // +0x4C0
     int unk4D0;
     int pad4D4[3];
-    float unk4E0, unk4E4, unk4E8; // +0x4E0
+    float cachedQueryX, cachedQueryY, cachedQueryZ; // +0x4E0
     int unk4EC;
-    float unk4F0, unk4F4, unk4F8; // +0x4F0
+    float cachedNearestX, cachedNearestY, cachedNearestZ; // +0x4F0
     int unk4FC;
     int spawnHandled; // +0x500
     int pad504[3];

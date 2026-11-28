@@ -7,13 +7,13 @@ class GoToLevelUpMessage : public Messages::Message
   public:
     GoToLevelUpMessage() : Messages::Message()
     {
-        unk4 = 0;
-        unk8 = 0;
+        creatureId = 0;
+        preferControlledCreature = false;
     }
     GoToLevelUpMessage(const GoToLevelUpMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
+        creatureId = other.creatureId;
+        preferControlledCreature = other.preferControlledCreature;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -26,7 +26,7 @@ class GoToLevelUpMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
-    unsigned char unk8;
+    unsigned int creatureId;
+    bool preferControlledCreature;
 };
 } // namespace GUI

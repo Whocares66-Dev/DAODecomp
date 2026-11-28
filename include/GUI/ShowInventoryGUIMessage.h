@@ -9,9 +9,9 @@ class ShowInventoryGUIMessage : public Messages::Message
   public:
     ShowInventoryGUIMessage()
     {
-        unk4 = false;
-        unk8 = 0;
-        unkC = false;
+        showContainer = false;
+        containerId = 0;
+        canAddItemsToContainer = false;
     }
     static void *Create();
     virtual void *GetType();
@@ -19,9 +19,9 @@ class ShowInventoryGUIMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(void *ar);
     virtual void *GetName();
-    bool unk4;
-    int unk8;
-    bool unkC;
+    bool showContainer;
+    int containerId;
+    bool canAddItemsToContainer;
     static ClassInfo s_classInfo;
 };
 } // namespace GUI

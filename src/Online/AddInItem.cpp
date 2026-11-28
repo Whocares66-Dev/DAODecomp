@@ -20,11 +20,11 @@ typedef AddInItem StdLayoutClass0;
 typedef char StdOffset0_w00[offsetof(StdLayoutClass0, w00) == 0x0 ? 1 : -1];
 typedef char StdOffset0_w1c[offsetof(StdLayoutClass0, w1c) == 0x1C ? 1 : -1];
 typedef char StdOffset0_w118[offsetof(StdLayoutClass0, w118) == 0x118 ? 1 : -1];
-typedef char StdOffset0_unk134[offsetof(StdLayoutClass0, unk134) == 0x134 ? 1 : -1];
+typedef char StdOffset0_presentationFlags[offsetof(StdLayoutClass0, presentationFlags) == 0x134 ? 1 : -1];
 typedef char StdOffset0_unk148[offsetof(StdLayoutClass0, unk148) == 0x148 ? 1 : -1];
 typedef char StdOffset0_w14c[offsetof(StdLayoutClass0, w14c) == 0x14C ? 1 : -1];
 typedef char StdOffset0_unk1a0[offsetof(StdLayoutClass0, unk1a0) == 0x1A0 ? 1 : -1];
-typedef char StdOffset0_unk1ac[offsetof(StdLayoutClass0, unk1ac) == 0x1AC ? 1 : -1];
+typedef char StdOffset0_textureQuality[offsetof(StdLayoutClass0, textureQuality) == 0x1AC ? 1 : -1];
 typedef char StdOffset0_v1b0[offsetof(StdLayoutClass0, v1b0) == 0x1B0 ? 1 : -1];
 typedef char StdOffset0_v1c0[offsetof(StdLayoutClass0, v1c0) == 0x1C0 ? 1 : -1];
 typedef char StdSize0[sizeof(StdLayoutClass0) == 0x1D0 ? 1 : -1];
@@ -44,16 +44,17 @@ AddInItem::~AddInItem()
 
 // FUNCTION: 0x00485EF0
 AddInItem::AddInItem()
-    : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""), unk134(-1),
-      unk138(-1), unk13C(-1), unk140(0), unk141(0), unk144(-1), unk148(-1), w14c(""), w168(""), w184(""), unk1a0(0),
-      unk1a4(0), unk1a5(0), unk1a6(0), unk1a7(0), unk1a8(0), unk1ac(0), v1b0(0), v1c0(0)
+    : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
+      presentationFlags(-1), offerType(-1), priority(-1), unk140(0), isBioWare(0), price(-1), unk148(-1), w14c(""),
+      w168(""), w184(""), unk1a0(0), hasBeenSeen(0), coreMounted(0), moduleMounted(0), offerSourceMounted(0),
+      isGameVersionCompatible(0), textureQuality(0), v1b0(0), v1c0(0)
 {
 }
 
 // FUNCTION: 0x00497560
 bool AddInItem::HasFlag(unsigned int mask) const
 {
-    if (unk134 & mask)
+    if (presentationFlags & mask)
         return true;
     return false;
 }
@@ -61,7 +62,7 @@ bool AddInItem::HasFlag(unsigned int mask) const
 // FUNCTION: 0x00497570
 bool AddInItem::CheckGameVersion()
 {
-    unk1a8 = true;
+    isGameVersionCompatible = true;
     EclipseGame *eg = EclipseGame::Get();
     ECBase::ECString s = eg->platform->GetExecutableVersion();
     int i = s.find(L'.', 0) + 1;
@@ -69,8 +70,8 @@ bool AddInItem::CheckGameVersion()
     s = s.Left(j);
     double a = w8c.WideToFloat();
     int ok = a <= (double)s.WideToFloat();
-    unk1a8 = unk1a8 & ok;
-    return unk1a8;
+    isGameVersionCompatible = isGameVersionCompatible & ok;
+    return isGameVersionCompatible;
 }
 
 // FUNCTION: 0x00498D90
@@ -79,7 +80,7 @@ bool AddInItem::IsComplete()
     _ReadWriteBarrier();
     if (w38.size() != 0)
     {
-        if (unk134 != -1 && unk138 != -1 && unk13C != -1 && unk144 != -1)
+        if (presentationFlags != -1 && offerType != -1 && priority != -1 && price != -1)
         {
             return true;
         }
@@ -102,23 +103,23 @@ void *AddInItem::operator=(void *other)
     we0 = o->we0;
     wfc = o->wfc;
     w118 = o->w118;
-    unk134 = o->unk134;
-    unk138 = o->unk138;
-    unk13C = o->unk13C;
+    presentationFlags = o->presentationFlags;
+    offerType = o->offerType;
+    priority = o->priority;
     unk140 = o->unk140;
-    unk141 = o->unk141;
-    unk144 = o->unk144;
+    isBioWare = o->isBioWare;
+    price = o->price;
     unk148 = o->unk148;
     w14c = o->w14c;
     w168 = o->w168;
     w184 = o->w184;
     unk1a0 = o->unk1a0;
-    unk1a4 = o->unk1a4;
-    unk1a5 = o->unk1a5;
-    unk1a6 = o->unk1a6;
-    unk1a7 = o->unk1a7;
-    unk1a8 = o->unk1a8;
-    unk1ac = o->unk1ac;
+    hasBeenSeen = o->hasBeenSeen;
+    coreMounted = o->coreMounted;
+    moduleMounted = o->moduleMounted;
+    offerSourceMounted = o->offerSourceMounted;
+    isGameVersionCompatible = o->isGameVersionCompatible;
+    textureQuality = o->textureQuality;
     v1b0 = o->v1b0;
     v1c0 = o->v1c0;
     return this;
@@ -127,11 +128,13 @@ void *AddInItem::operator=(void *other)
 // FUNCTION: 0x0049D330
 AddInItem::AddInItem(const AddInItem &other)
     : w00(other.w00), w1c(other.w1c), w38(other.w38), w54(other.w54), w70(other.w70), w8c(other.w8c), wa8(other.wa8),
-      wc4(other.wc4), we0(other.we0), wfc(other.wfc), w118(other.w118), unk134(other.unk134), unk138(other.unk138),
-      unk13C(other.unk13C), unk140(other.unk140), unk141(other.unk141), unk144(other.unk144), unk148(other.unk148),
-      w14c(other.w14c), w168(other.w168), w184(other.w184), unk1a0(other.unk1a0), unk1a4(other.unk1a4),
-      unk1a5(other.unk1a5), unk1a6(other.unk1a6), unk1a7(other.unk1a7), unk1a8(other.unk1a8), unk1ac(other.unk1ac),
-      v1b0(other.v1b0), v1c0(other.v1c0)
+      wc4(other.wc4), we0(other.we0), wfc(other.wfc), w118(other.w118), presentationFlags(other.presentationFlags),
+      offerType(other.offerType), priority(other.priority), unk140(other.unk140), isBioWare(other.isBioWare),
+      price(other.price), unk148(other.unk148), w14c(other.w14c), w168(other.w168), w184(other.w184),
+      unk1a0(other.unk1a0), hasBeenSeen(other.hasBeenSeen), coreMounted(other.coreMounted),
+      moduleMounted(other.moduleMounted), offerSourceMounted(other.offerSourceMounted),
+      isGameVersionCompatible(other.isGameVersionCompatible), textureQuality(other.textureQuality), v1b0(other.v1b0),
+      v1c0(other.v1c0)
 {
 }
 
@@ -252,10 +255,10 @@ bool AddInItem::ParseOfferFields(void *element)
             w8c = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
         node = root->FirstChild("Price");
         if (node && node->ToElement())
-            unk144 = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+            price = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
         node = root->FirstChild("Type");
         if (node && node->ToElement())
-            unk138 = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+            offerType = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
         TiXmlElement *list = root->FirstChildElement("PRCList");
         if (list)
             for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
@@ -306,17 +309,17 @@ bool AddInItem::ParseXml(TiXmlElement *element)
         ECBase::ECString pr(element->Attribute("Priority"));
         if (pr.size() != 0)
         {
-            unk13C = pr.WideToLongSigned();
+            priority = pr.WideToLongSigned();
         }
         pr = element->Attribute("Presentation");
         if (pr.size() != 0)
         {
-            unk134 = pr.WideToLongSigned();
+            presentationFlags = pr.WideToLongSigned();
         }
         pr = element->Attribute("BioWare");
         if (pr.size() != 0)
         {
-            unk141 = pr.WideToLongSigned() != 0;
+            isBioWare = pr.WideToLongSigned() != 0;
         }
     }
     ParseOfferFields(element);

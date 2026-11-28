@@ -347,9 +347,9 @@ void ResolveCasterVisibility(void *value)
             Umbra::Camera *camera = partition->umbraCamera;
             if (camera)
             {
-                GetFrameStamp(reinterpret_cast<int *>(&g_pIPartitionUmbraCommander->unkC));
-                g_pIPartitionUmbraCommander->partition8 = partition;
-                g_pIPartitionUmbraCommander->unkC = partition->unk670;
+                GetFrameStamp(reinterpret_cast<int *>(&g_pIPartitionUmbraCommander->partitionMask));
+                g_pIPartitionUmbraCommander->partition = partition;
+                g_pIPartitionUmbraCommander->partitionMask = partition->unk670;
                 camera->resolveVisibility(g_pIPartitionUmbraCommander, 1, 0.0f);
             }
         }
@@ -535,12 +535,12 @@ static __forceinline Math::PointUA4f &Vector4One()
 
 static __forceinline void SetShadowWidth(FBRenderTargetResource *resource, int width)
 {
-    resource->unk2C = width;
+    resource->width = width;
 }
 
 static __forceinline void SetShadowHeight(FBRenderTargetResource *resource, int height)
 {
-    resource->unk30 = height;
+    resource->height = height;
 }
 
 // FUNCTION: 0x00454F60
@@ -577,7 +577,7 @@ void CreateTargets()
                 FBIBindTarget *bind = new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), 0, 0);
                 s_partitions[i].clearFilter->AddInstruction(bind);
                 resource->SetAutoClear(&Vector4One().x);
-                resource->unk70 = 3;
+                resource->clearFlags = 3;
                 stage->AddFilter(s_partitions[i].clearFilter);
             }
             s_partitions[i].unk670 = GetPartitionMask(i);
@@ -637,7 +637,7 @@ void Create()
         }
         D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
         Graphics::GraphicsDriver *driver = driverManager->GetCurrentDriver();
-        Graphics::GraphicsCapabilitiesDriver *caps = driver->vfunction42();
+        Graphics::GraphicsCapabilitiesDriver *caps = driver->GetCapabilities();
         int format, nearFormat;
         switch (caps->vendor)
         {

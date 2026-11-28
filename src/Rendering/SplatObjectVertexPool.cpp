@@ -39,7 +39,7 @@ bool GraphicsStructures::SplatObjectVertexPool::Unlock()
 // FUNCTION: 0x00562680
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetFirstVertex()
 {
-    return unk44 * unk34;
+    return firstSlot * verticesPerSlot;
 }
 
 // From
@@ -47,7 +47,7 @@ unsigned int GraphicsStructures::SplatObjectVertexPool::GetFirstVertex()
 // FUNCTION: 0x00562690
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetVertexCount()
 {
-    return unk40 * unk34;
+    return usedSlotCount * verticesPerSlot;
 }
 
 // From
@@ -55,7 +55,7 @@ unsigned int GraphicsStructures::SplatObjectVertexPool::GetVertexCount()
 // FUNCTION: 0x005626A0
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetFirstIndex()
 {
-    return unk44 * unk38;
+    return firstSlot * indicesPerSlot;
 }
 
 // From
@@ -63,7 +63,7 @@ unsigned int GraphicsStructures::SplatObjectVertexPool::GetFirstIndex()
 // FUNCTION: 0x005626B0
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetIndexCount()
 {
-    return unk40 * unk38;
+    return usedSlotCount * indicesPerSlot;
 }
 
 // From
@@ -71,19 +71,19 @@ unsigned int GraphicsStructures::SplatObjectVertexPool::GetIndexCount()
 // FUNCTION: 0x00562AA0
 GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
 {
-    delete[] unk64;
+    delete[] sourceVertices;
 }
 
 // FUNCTION: 0x00562B40
 void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outId)
 {
-    if (unk3C <= unk40)
+    if (slotCapacity <= usedSlotCount)
     {
         *outId = 0;
         return 0;
     }
-    unsigned int stride = unk34 * unk2C;
-    if (unk48 >= unk3C)
+    unsigned int stride = verticesPerSlot * unk2C;
+    if (nextSlot >= slotCapacity)
     {
         unsigned int key;
         struct
@@ -91,7 +91,7 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
             SplatSlotMap::const_iterator iter;
             bool valid;
         } it;
-        SplatSlotMap *map = &unk4C;
+        SplatSlotMap *map = &slotById;
         if (!map->empty())
         {
             bool valid = true;
@@ -110,7 +110,7 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
                 key = *p;
                 void **a = &(*map)[key];
                 void **b = &(*map)[key];
-                *b = reinterpret_cast<void *>(reinterpret_cast<unsigned int>(*a) - unk44);
+                *b = reinterpret_cast<void *>(reinterpret_cast<unsigned int>(*a) - firstSlot);
                 if (!c)
                     break;
                 ++it.iter;
@@ -119,18 +119,18 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
                 valid = it.valid;
             } while (valid);
         }
-        memmove(unk64, unk64 + unk44 * stride, unk40 * stride);
-        unk44 = 0;
-        unk48 = unk40;
+        memmove(sourceVertices, sourceVertices + firstSlot * stride, usedSlotCount * stride);
+        firstSlot = 0;
+        nextSlot = usedSlotCount;
     }
-    void *base = unk64 + unk48 * stride;
-    unsigned &id = reinterpret_cast<unsigned &>(unk60);
-    void *&slot = unk4C[id];
-    slot = reinterpret_cast<void *>(unk48);
+    void *base = sourceVertices + nextSlot * stride;
+    unsigned &id = reinterpret_cast<unsigned &>(nextSlotId);
+    void *&slot = slotById[id];
+    slot = reinterpret_cast<void *>(nextSlot);
     *outId = id;
     ++id;
-    unk40 = unk40 + 1;
-    unk48 = unk48 + 1;
+    usedSlotCount = usedSlotCount + 1;
+    nextSlot = nextSlot + 1;
     return base;
 }
 
@@ -140,11 +140,11 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     if (!unk30)
         return;
 
-    void *&slot = unk4C[id];
-    unsigned int bytes = unk2C * unk34;
+    void *&slot = slotById[id];
+    unsigned int bytes = unk2C * verticesPerSlot;
     unsigned int offset = (unsigned int)slot * bytes;
     unsigned char *dst = (unsigned char *)unk30 + offset;
-    memcpy(dst, unk64 + offset, bytes);
+    memcpy(dst, sourceVertices + offset, bytes);
 
     float red = (float)((argb >> 16) & 0xFF);
     float green = (float)((argb >> 8) & 0xFF);
@@ -152,7 +152,7 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     float alpha = (float)(argb >> 24);
 
     SplatVertex *verts = (SplatVertex *)dst;
-    for (unsigned int i = 0; i < unk34; ++i)
+    for (unsigned int i = 0; i < verticesPerSlot; ++i)
     {
         float scaledAlpha = verts[i].v2 * alpha;
         unsigned int a = (unsigned int)DAO_FloatToInt(scaledAlpha);
@@ -167,8 +167,8 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
 // FUNCTION: 0x00562DB0
 void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
 {
-    unk4C[id];
-    unk44 = unk44 + 1;
-    unk40 = unk40 - 1;
-    unk4C.erase(id);
+    slotById[id];
+    firstSlot = firstSlot + 1;
+    usedSlotCount = usedSlotCount - 1;
+    slotById.erase(id);
 }

@@ -52,11 +52,11 @@ __forceinline const float *PositionOf(RigidBodyPrototype *p)
 }
 __forceinline int TypeOf(RigidBodyPrototype *p)
 {
-    return p->unk50;
+    return p->bodyType;
 }
 __forceinline bool RespondsTo(RigidBodyPrototype *p)
 {
-    return p->unk54;
+    return p->collisionResponseEnabled;
 }
 __forceinline void AddDescShape(NxActorDesc_Template<PhysicsAllocator> &d, NxShapeDesc *s)
 {
@@ -75,7 +75,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
     node = ownerNode;
 
     ECBase::ECDynArray<RigidBodyPrototype *> bodies;
-    if (proto->unk50 == 2 && proto->shapes.size() > 1)
+    if (proto->bodyType == 2 && proto->shapes.size() > 1)
     {
         proto->SplitByShape(bodies);
     }
@@ -125,10 +125,10 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
         }
 
         NxBodyDesc bodyDesc;
-        if (!unk20 && body->unk50 != 2)
+        if (!unk20 && body->bodyType != 2)
         {
             desc.body = &bodyDesc;
-            desc.density = body->unk58;
+            desc.density = body->density;
             if (desc.density == 0.0f)
             {
                 desc.density = 9.999999974752427e-07f;

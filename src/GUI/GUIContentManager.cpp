@@ -129,7 +129,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt((unsigned int)message.unk4);
+            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
                 if (EclipseGame::Get() != 0)
@@ -139,7 +139,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
-                        command.append((unsigned long)message.unk4);
+                        command.append((unsigned long)message.contentIndex);
                         popup.first.SetStringId(0x590bc);
                         *(unsigned char *)&popup.pad138 = 0;
                         popup.locs28[0].SetStringId(0x4f76c);
@@ -175,7 +175,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
         ContentManager *cm = online->contentManager;
         if (cm != 0)
         {
-            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.unk4);
+            unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
                 if (EclipseGame::Get() != 0)
@@ -185,7 +185,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 2 ");
-                        command.append((unsigned long)message.unk4);
+                        command.append((unsigned long)message.contentIndex);
                         popup.first.SetStringId(0x590be);
                         *(unsigned char *)&popup.pad138 = 0;
                         popup.locs28[0].SetStringId(0x4f76c);
@@ -227,10 +227,10 @@ bool GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage(const ::GUI
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         if (online->contentManager != 0)
         {
-            id = ((GUIContentManager *)online->contentManager)->ContentIdAt(message.unk8);
+            id = ((GUIContentManager *)online->contentManager)->ContentIdAt(message.contentIndex);
         }
     }
-    int choice = message.unk4;
+    int choice = message.dialogChoice;
     if (choice > 0 && id != 0)
     {
         choice = choice - 1;

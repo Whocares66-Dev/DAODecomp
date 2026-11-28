@@ -30,57 +30,57 @@ extern bool DAT_00C4BDE4;
 // FUNCTION: 0x00A26520
 Renderer::GDynamicVertexStream::GDynamicVertexStream()
 {
-    unk98 = 0;
-    unk9C = 0;
-    unkA0 = 0;
-    unkA4 = 0;
-    unkA8 = 0;
-    unk8 = 0;
-    unk0C = 0;
-    unk10 = 0;
-    unk18 = 0;
-    unk1C = 0;
-    unk80 = 0;
-    unk84 = 0;
-    unk88 = 0;
-    unk89 = 0;
-    unk8C = 0;
-    unk90 = 0;
-    unk24 = 0;
-    unk28 = 0;
-    unk2C = 0;
-    unk30 = 0;
-    unk0 = 0;
-    unk4 = 0;
+    drawBaseVertex = 0;
+    drawMinIndex = 0;
+    drawNumVertices = 0;
+    drawStartIndex = 0;
+    drawTriangleCount = 0;
+    sourceVertices = 0;
+    sourceIndices = 0;
+    vertexFormat = 0;
+    vertexCount = 0;
+    indexCount = 0;
+    indexWriteOffset = 0;
+    vertexWriteOffset = 0;
+    verticesUploaded = 0;
+    indicesUploaded = 0;
+    vertexLockOffset = 0;
+    indexLockOffset = 0;
+    vertexStream = 0;
+    indexStream = 0;
+    cachedVertexData = 0;
+    cachedIndexStream = 0;
+    vertexBytesUsed = 0;
+    indexBytesUsed = 0;
 }
 
 // FUNCTION: 0x00A26590
 void Renderer::GDynamicVertexStream::ResetSizes()
 {
-    unk78 = 0;
-    unk7C = 0;
-    unkAC = 0;
-    unkB0 = 0;
+    vertexBufferSize = 0;
+    indexBufferSize = 0;
+    drawMode = 0;
+    trianglesPerBatch = 0;
 }
 
 // FUNCTION: 0x00A265B0
 void Renderer::GDynamicVertexStream::SetVertexData(void *vertices, int count, int format)
 {
-    unk8 = vertices;
-    unk18 = count;
-    unk10 = format;
-    unk88 = 0;
-    unk14 = 4;
+    sourceVertices = vertices;
+    vertexCount = count;
+    vertexFormat = format;
+    verticesUploaded = 0;
+    vertexStride = 4;
     switch (format)
     {
     case 0:
-        unk14 = 0;
+        vertexStride = 0;
         break;
     case 3:
-        unk14 = 8;
+        vertexStride = 8;
         break;
     case 4:
-        unk14 = 0xc;
+        vertexStride = 0xc;
         break;
     }
 }
@@ -88,52 +88,52 @@ void Renderer::GDynamicVertexStream::SetVertexData(void *vertices, int count, in
 // FUNCTION: 0x00A26600
 void Renderer::GDynamicVertexStream::SetIndexData(void *indices, int count)
 {
-    unk0C = static_cast<const unsigned short *>(indices);
-    unk1C = count;
-    unk89 = 0;
+    sourceIndices = static_cast<const unsigned short *>(indices);
+    indexCount = count;
+    indicesUploaded = 0;
 }
 
 // FUNCTION: 0x00A26620
 void Renderer::GDynamicVertexStream::DrawLineStrip(int lineCount)
 {
-    unk54->SetFirstVertex(0);
-    unk54->SetElementCount(lineCount + 1);
+    lineStripBatch->SetFirstVertex(0);
+    lineStripBatch->SetElementCount(lineCount + 1);
     Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    drv->DrawBatch(unk54, 1, unk8C, 0, 0);
+    drv->DrawBatch(lineStripBatch, 1, vertexLockOffset, 0, 0);
 }
 
 // FUNCTION: 0x00A26670
 void *Renderer::GDynamicVertexStream::LockVertices(volatile int count, int stride)
 {
-    unsigned limit = unk78;
+    unsigned limit = vertexBufferSize;
     unsigned total = stride * count;
-    if (total > limit || unk24 == 0)
+    if (total > limit || vertexStream == 0)
     {
         return 0;
     }
-    unk0 += total;
-    if (unk0 >= 0xc0000)
+    vertexBytesUsed += total;
+    if (vertexBytesUsed >= 0xc0000)
     {
         return 0;
     }
-    unsigned off = unk84;
-    unk88 = 0;
+    unsigned off = vertexWriteOffset;
+    verticesUploaded = 0;
     int flag;
     if ((unsigned)(off + total + stride) < limit)
     {
-        unk84 += total;
+        vertexWriteOffset += total;
         flag = 0x10;
     }
     else
     {
         off = 0;
-        unk84 = total;
+        vertexWriteOffset = total;
         flag = 1;
     }
     Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    void *r = drv->LockBuffer(unk24, off, total, flag);
-    unk8C = off;
-    unk94 = stride;
+    void *r = drv->LockBuffer(vertexStream, off, total, flag);
+    vertexLockOffset = off;
+    vertexLockStride = stride;
     return r;
 }
 
@@ -141,36 +141,36 @@ void *Renderer::GDynamicVertexStream::LockVertices(volatile int count, int strid
 void Renderer::GDynamicVertexStream::UnlockVertices()
 {
     Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    driver->UnlockBuffer(unk24);
+    driver->UnlockBuffer(vertexStream);
 }
 
 // FUNCTION: 0x00A26720
 void *Renderer::GDynamicVertexStream::LockIndices(int count)
 {
     int n = count + count;
-    if ((unsigned)n <= (unsigned)unk7C && unk28 != 0)
+    if ((unsigned)n <= (unsigned)indexBufferSize && indexStream != 0)
     {
-        unk4 += n;
-        if (unk4 < 0x30000)
+        indexBytesUsed += n;
+        if (indexBytesUsed < 0x30000)
         {
             int off;
             int flag;
-            unk89 = 0;
-            if ((unsigned)(unk7C - unk80) > (unsigned)n)
+            indicesUploaded = 0;
+            if ((unsigned)(indexBufferSize - indexWriteOffset) > (unsigned)n)
             {
-                off = unk80;
-                unk80 = off + n;
+                off = indexWriteOffset;
+                indexWriteOffset = off + n;
                 flag = 0x10;
             }
             else
             {
                 off = 0;
-                unk80 = n;
+                indexWriteOffset = n;
                 flag = 1;
             }
-            void *r =
-                static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->LockBuffer(unk28, off, n, flag);
-            unk90 = off;
+            void *r = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())
+                          ->LockBuffer(indexStream, off, n, flag);
+            indexLockOffset = off;
             return r;
         }
     }
@@ -181,18 +181,18 @@ void *Renderer::GDynamicVertexStream::LockIndices(int count)
 void Renderer::GDynamicVertexStream::UnlockIndices()
 {
     Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    driver->UnlockBuffer(unk28);
+    driver->UnlockBuffer(indexStream);
 }
 
 // FUNCTION: 0x00A267C0
 bool Renderer::GDynamicVertexStream::UploadVertexRange(int firstVertex, int count)
 {
-    void *dst = LockVertices(count, unk14);
+    void *dst = LockVertices(count, vertexStride);
     if (dst == 0)
     {
         return false;
     }
-    memcpy(dst, static_cast<const char *>(unk8) + unk14 * firstVertex, unk14 * count);
+    memcpy(dst, static_cast<const char *>(sourceVertices) + vertexStride * firstVertex, vertexStride * count);
     UnlockVertices();
     return true;
 }
@@ -201,8 +201,8 @@ bool Renderer::GDynamicVertexStream::UploadVertexRange(int firstVertex, int coun
 void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVertex, int stride, int firstIndex,
                                                           int triangleCount)
 {
-    const unsigned short *idx = unk0C + firstIndex;
-    const char *base = static_cast<const char *>(unk8) + baseVertex * stride;
+    const unsigned short *idx = sourceIndices + firstIndex;
+    const char *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
     char *out = (char *)dest;
     switch (stride)
     {
@@ -290,79 +290,79 @@ Renderer::GDynamicVertexStream::~GDynamicVertexStream()
     ResetSizes();
     for (int i = 0; i < 4; ++i)
     {
-        Graphics::GetSubmitDriver()->DestroyBatch(unk68[i]);
-        Graphics::GetSubmitDriver()->DestroyBatch(unk34[i]);
-        Graphics::GetSubmitDriver()->DestroyBatch(unk44[i]);
+        Graphics::GetSubmitDriver()->DestroyBatch(cachedIndexedBatches[i]);
+        Graphics::GetSubmitDriver()->DestroyBatch(indexedBatches[i]);
+        Graphics::GetSubmitDriver()->DestroyBatch(primitiveBatches[i]);
     }
-    Graphics::GetSubmitDriver()->DestroyBatch(unk54);
-    Graphics::GetSubmitDriver()->DestroyStream(unk24);
-    Graphics::GetSubmitDriver()->DestroyStream(unk28);
+    Graphics::GetSubmitDriver()->DestroyBatch(lineStripBatch);
+    Graphics::GetSubmitDriver()->DestroyStream(vertexStream);
+    Graphics::GetSubmitDriver()->DestroyStream(indexStream);
 }
 
 // FUNCTION: 0x00A26A70
 bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(void *drawParams)
 {
     const int *params = static_cast<const int *>(drawParams);
-    unk98 = params[0];
-    unk9C = params[1];
-    unkA0 = params[2];
-    unkA4 = params[3];
-    unkA8 = params[4];
-    if (DAT_00C4BDE4 != 0 && unk2C != 0 && unk30 != 0)
+    drawBaseVertex = params[0];
+    drawMinIndex = params[1];
+    drawNumVertices = params[2];
+    drawStartIndex = params[3];
+    drawTriangleCount = params[4];
+    if (DAT_00C4BDE4 != 0 && cachedVertexData != 0 && cachedIndexStream != 0)
     {
         return true;
     }
-    unsigned count = (unsigned)unk18;
+    unsigned count = (unsigned)vertexCount;
     if (count < 0x20)
     {
-        unkAC = 3;
-        unkB0 = (int)((unsigned)unk78 / (unsigned)(unk14 * 3));
+        drawMode = 3;
+        trianglesPerBatch = (int)((unsigned)vertexBufferSize / (unsigned)(vertexStride * 3));
         return true;
     }
-    if (unk88 == 0)
+    if (verticesUploaded == 0)
     {
-        int stride = unk14;
-        unsigned capacity = (unsigned)unk78;
+        int stride = vertexStride;
+        unsigned capacity = (unsigned)vertexBufferSize;
         if ((unsigned)(stride * count) > capacity)
         {
-            unkAC = 3;
-            unkB0 = (int)(capacity / (unsigned)(stride * 3));
+            drawMode = 3;
+            trianglesPerBatch = (int)(capacity / (unsigned)(stride * 3));
             return true;
         }
-        void *p = LockVertices(unk18, stride);
+        void *p = LockVertices(vertexCount, stride);
         if (p)
         {
-            memcpy(p, unk8, *(volatile int *)&unk18 * unk14);
+            memcpy(p, sourceVertices, *(volatile int *)&vertexCount * vertexStride);
             UnlockVertices();
-            unk88 = 1;
+            verticesUploaded = 1;
         }
         else
         {
-            unkAC = 0;
+            drawMode = 0;
             return false;
         }
     }
-    if (unk89 == 0)
+    if (indicesUploaded == 0)
     {
-        if ((unsigned)(unk1C * 2) > (unsigned)unk7C)
+        if ((unsigned)(indexCount * 2) > (unsigned)indexBufferSize)
         {
-            unkB0 = (int)((unsigned)unk7C / 6u);
-            unkAC = 2;
+            trianglesPerBatch = (int)((unsigned)indexBufferSize / 6u);
+            drawMode = 2;
             return true;
         }
-        void *p = LockIndices(unk1C);
+        void *p = LockIndices(indexCount);
         if (p == 0)
         {
             goto fail;
         }
-        memcpy(p, unk0C, unk1C * 2);
+        memcpy(p, sourceIndices, indexCount * 2);
         UnlockIndices();
-        unk89 = 1;
+        indicesUploaded = 1;
     }
-    unkAC = 1;
+    drawMode = 1;
     return true;
 fail:
-    unkAC = 0;
+    drawMode = 0;
     return false;
 }
 
@@ -379,66 +379,67 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     Graphics::Batch *batch = 0;
     int done;
     int n;
-    if (DAT_00c4bde4 == 0 || unk2C == 0 || unk30 == 0)
+    if (DAT_00c4bde4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
     {
-        int mode = unkAC;
+        int mode = drawMode;
         if (mode == 1)
         {
-            batch = unk34[unk20];
-            batch->SetFirstVertex(unk98);
-            (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, unk9C);
-            (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, unkA0);
-            (*reinterpret_cast<SetBatchValue **>(batch))[6](batch, (int)((unsigned)unk90 >> 1) + unkA4);
-            batch->SetElementCount(unkA8 * 3);
+            batch = indexedBatches[layoutIndex];
+            batch->SetFirstVertex(drawBaseVertex);
+            (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, drawMinIndex);
+            (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, drawNumVertices);
+            (*reinterpret_cast<SetBatchValue **>(batch))[6](batch,
+                                                            (int)((unsigned)indexLockOffset >> 1) + drawStartIndex);
+            batch->SetElementCount(drawTriangleCount * 3);
         }
         else if (mode == 3)
         {
-            batch = unk44[unk20];
+            batch = primitiveBatches[layoutIndex];
             done = 0;
-            int total = unkA8;
+            int total = drawTriangleCount;
             if (0 < total)
             {
                 do
                 {
-                    int limit = unkB0;
+                    int limit = trianglesPerBatch;
                     n = Limit(total - done, limit);
-                    void *p = LockVertices(n * 3, unk14);
+                    void *p = LockVertices(n * 3, vertexStride);
                     if (p == 0)
                     {
                         return;
                     }
-                    CopyIndexedTriangles(p, unk98, unk14, done * 3 + unkA4, n);
+                    CopyIndexedTriangles(p, drawBaseVertex, vertexStride, done * 3 + drawStartIndex, n);
                     UnlockVertices();
                     batch->SetFirstVertex(0);
                     batch->SetElementCount(n * 3);
-                    total = unkA8;
+                    total = drawTriangleCount;
                     done += n;
                 } while (done < total);
             }
         }
         else if (mode == 2)
         {
-            batch = unk34[unk20];
-            int total = unkA8;
+            batch = indexedBatches[layoutIndex];
+            int total = drawTriangleCount;
             done = 0;
             if (0 < total)
             {
                 do
                 {
-                    n = Limit(total - done, unkB0);
+                    n = Limit(total - done, trianglesPerBatch);
                     void *p = LockIndices(n * 3);
                     if (p == 0)
                     {
                         return;
                     }
-                    memcpy(p, (char *)unk0C + (unkA4 + done * 3) * 2, n * 6);
+                    memcpy(p, (char *)sourceIndices + (drawStartIndex + done * 3) * 2, n * 6);
                     UnlockIndices();
-                    batch->SetFirstVertex(unk98);
-                    (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, unk9C);
-                    (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, unkA0);
-                    (*reinterpret_cast<SetBatchValue **>(batch))[6](batch, (int)((unsigned)unk90 >> 1));
+                    batch->SetFirstVertex(drawBaseVertex);
+                    (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, drawMinIndex);
+                    (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, drawNumVertices);
+                    (*reinterpret_cast<SetBatchValue **>(batch))[6](batch, (int)((unsigned)indexLockOffset >> 1));
                     batch->SetElementCount(n * 3);
-                    total = unkA8;
+                    total = drawTriangleCount;
                     done += n;
                 } while (done < total);
             }
@@ -446,24 +447,24 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     }
     else
     {
-        batch = unk68[unk20];
-        batch->SetFirstVertex(unk98);
-        (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, unk9C);
-        (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, unkA0);
-        (*reinterpret_cast<SetBatchValue **>(batch))[6](batch, unkA4);
-        batch->SetElementCount(unkA8 * 3);
-        ((int *)unk2C)[3] = unk58[unk20];
+        batch = cachedIndexedBatches[layoutIndex];
+        batch->SetFirstVertex(drawBaseVertex);
+        (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, drawMinIndex);
+        (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, drawNumVertices);
+        (*reinterpret_cast<SetBatchValue **>(batch))[6](batch, drawStartIndex);
+        batch->SetElementCount(drawTriangleCount * 3);
+        ((int *)cachedVertexData)[3] = layoutStrides[layoutIndex];
     }
 
-    if (DAT_00c4bde4 == 0 || unk2C == 0 || unk30 == 0)
+    if (DAT_00c4bde4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        drv->DrawBatch(batch, 1, unk8C, 0, 0);
+        drv->DrawBatch(batch, 1, vertexLockOffset, 0, 0);
     }
-    else if (unk58[unk20] != 0 && 0 < unkA0)
+    else if (layoutStrides[layoutIndex] != 0 && 0 < drawNumVertices)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-        drv->DrawBatch(batch, 1, 0, unk2C, reinterpret_cast<int>(unk30));
+        drv->DrawBatch(batch, 1, 0, cachedVertexData, reinterpret_cast<int>(cachedIndexStream));
         return;
     }
 }
@@ -568,11 +569,11 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, i
             UnlockVertices();
             if (k != 0)
             {
-                Graphics::Batch *buf = unk44[1];
+                Graphics::Batch *buf = primitiveBatches[1];
                 buf->SetFirstVertex(0);
                 buf->SetElementCount(k);
                 Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-                drv->DrawBatch(buf, 1, unk8C, 0, 0);
+                drv->DrawBatch(buf, 1, vertexLockOffset, 0, 0);
             }
         } while (i < count);
     }
@@ -581,104 +582,104 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, i
 // FUNCTION: 0x00A270E0
 bool Renderer::GDynamicVertexStream::Initialize()
 {
-    unk78 = 0xc0000;
-    unk7C = 0x30000;
+    vertexBufferSize = 0xc0000;
+    indexBufferSize = 0x30000;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
 
-    unk24 = driver->CreateVertexStream(0, unk78, 3, 1, 0, 0);
-    unk28 = driver->CreateIndexStream(0, unk7C, 3, 0);
+    vertexStream = driver->CreateVertexStream(0, vertexBufferSize, 3, 1, 0, 0);
+    indexStream = driver->CreateIndexStream(0, indexBufferSize, 3, 0);
     ECBase::ECDynArray<VertexStreamEntry> streams(0);
     streams.resize(1);
     streams.GetOrDefault(0)->unk8 = 0;
     streams.GetOrDefault(0)->offset = 0;
-    streams.GetOrDefault(0)->stream = unk24;
+    streams.GetOrDefault(0)->stream = vertexStream;
 
     GraphicsStructures::VertexElement elems[4];
 
-    elems[0].unk4 = 0;
+    elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].unk8 = 6;
+    elems[0].type = 6;
     elems[0].usage = 0;
     elems[0].usageIndex = 0;
     elems[1].stream = -1;
     streams.GetOrDefault(0)->stride = 4;
-    unk58[0] = 4;
+    layoutStrides[0] = 4;
     ECBase::ECDynArray<VertexStreamEntry> empty(0);
-    unk68[0] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    unk34[0] = driver->CreateIndexedBatch(unk28, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    unk44[0] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
-    unk54 = driver->CreateBatchWithPrimitive(&streams, 1, 4, 0, 0, reinterpret_cast<int>(elems), 1);
+    cachedIndexedBatches[0] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    indexedBatches[0] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    primitiveBatches[0] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    lineStripBatch = driver->CreateBatchWithPrimitive(&streams, 1, 4, 0, 0, reinterpret_cast<int>(elems), 1);
 
-    elems[0].unk4 = 0;
+    elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].unk8 = 1;
+    elems[0].type = 1;
     elems[0].usage = 0;
     elems[0].usageIndex = 0;
-    elems[1].unk4 = 8;
+    elems[1].offset = 8;
     elems[1].stream = 0;
-    elems[1].unk8 = 1;
+    elems[1].type = 1;
     elems[1].usage = 5;
     elems[1].usageIndex = 0;
-    elems[2].unk4 = 16;
+    elems[2].offset = 16;
     elems[2].stream = 0;
-    elems[2].unk8 = 8;
+    elems[2].type = 8;
     elems[2].usage = 10;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
     streams.GetOrDefault(0)->stride = 20;
-    unk58[1] = 20;
-    unk44[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, reinterpret_cast<int>(elems), 1);
-    unk68[1] = 0;
-    unk34[1] = 0;
+    layoutStrides[1] = 20;
+    primitiveBatches[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    cachedIndexedBatches[1] = 0;
+    indexedBatches[1] = 0;
 
-    elems[0].unk4 = 0;
+    elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].unk8 = 6;
+    elems[0].type = 6;
     elems[0].usage = 0;
     elems[0].usageIndex = 0;
-    elems[1].unk4 = 4;
+    elems[1].offset = 4;
     elems[1].stream = 0;
-    elems[1].unk8 = 8;
+    elems[1].type = 8;
     elems[1].usage = 10;
     elems[1].usageIndex = 0;
     elems[2].stream = -1;
     streams.GetOrDefault(0)->stride = 8;
-    unk58[2] = 8;
-    unk68[2] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    unk34[2] = driver->CreateIndexedBatch(unk28, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    unk44[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    layoutStrides[2] = 8;
+    cachedIndexedBatches[2] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    indexedBatches[2] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    primitiveBatches[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
 
-    elems[0].unk4 = 0;
+    elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].unk8 = 6;
+    elems[0].type = 6;
     elems[0].usage = 0;
     elems[0].usageIndex = 0;
-    elems[1].unk4 = 4;
+    elems[1].offset = 4;
     elems[1].stream = 0;
-    elems[1].unk8 = 8;
+    elems[1].type = 8;
     elems[1].usage = 10;
     elems[1].usageIndex = 0;
-    elems[2].unk4 = 8;
+    elems[2].offset = 8;
     elems[2].stream = 0;
-    elems[2].unk8 = 8;
+    elems[2].type = 8;
     elems[2].usage = 5;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
     streams.GetOrDefault(0)->stride = 12;
-    unk58[3] = 12;
-    unk68[3] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    unk34[3] = driver->CreateIndexedBatch(unk28, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    unk44[3] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    layoutStrides[3] = 12;
+    cachedIndexedBatches[3] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    indexedBatches[3] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
+    primitiveBatches[3] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
 
-    unk80 = 0;
-    unk84 = 0;
-    unk88 = 0;
-    unk89 = 0;
-    unk8C = 0;
-    unk90 = 0;
-    unk94 = 0;
-    unkAC = 0;
-    unkB0 = 0;
+    indexWriteOffset = 0;
+    vertexWriteOffset = 0;
+    verticesUploaded = 0;
+    indicesUploaded = 0;
+    vertexLockOffset = 0;
+    indexLockOffset = 0;
+    vertexLockStride = 0;
+    drawMode = 0;
+    trianglesPerBatch = 0;
 
     return true;
 }

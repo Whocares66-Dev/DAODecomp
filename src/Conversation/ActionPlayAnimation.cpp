@@ -32,7 +32,7 @@ struct __declspec(align(16)) QuatPair
 // FUNCTION: 0x007D10B0
 void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
 {
-    if (flag80 != 0 && flag81 == 0 && flag82 == 0)
+    if (appliesGad != 0 && blendsGad == 0 && extendsGadAtEnd == 0)
     {
         Quad local30;
         Quad local40;
@@ -42,7 +42,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::UndoAppliedGad()
         Quaternion product;
         actor->SetStageLocalOrientation(
             *Quaternion::Multiply(&product, *(Quaternion *)actor->GetStageLocalOrientation((float *)&local40),
-                                  *((Quaternion *)&unkA0)->Conjugate((Quaternion *)&local30)),
+                                  *appliedGadRotation.Conjugate((Quaternion *)&local30)),
             false);
         ResetAppliedGad();
     }
@@ -68,18 +68,23 @@ void EC::Cutscene::Actor::ActionPlayAnimation::RotateGadDelta(void *vec)
 void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float weight)
 {
     Quad vec;
-    unsigned int v = (unkB4 == 0 || unkB8 == -1) ? 0 : *(unsigned int *)(unkB8 + unkB4);
+    unsigned int v = (gadPositionData == 0 || gadPositionListOffset == -1)
+                         ? 0
+                         : *(unsigned int *)(gadPositionListOffset + gadPositionData);
     _ReadWriteBarrier();
-    AnimClip::SampleVectorKeys((float *)&vec, (void *)(unkB8 + 4 + unkB4), v >> 2, tLocal);
+    AnimClip::SampleVectorKeys((float *)&vec, (void *)(gadPositionData + gadPositionListOffset + 4), v >> 2, tLocal);
 
-    unsigned int w = (unkBC == 0 || unkC0 == -1) ? 0 : *(unsigned int *)(unkC0 + unkBC);
+    unsigned int w = (gadRotationData == 0 || gadRotationListOffset == -1)
+                         ? 0
+                         : *(unsigned int *)(gadRotationListOffset + gadRotationData);
     Quad rot;
     AnimClip::SampleRotationKeys((float *)&rot,
-                                 (void *)(*(volatile unsigned int *)&unkC0 + 4 + *(volatile unsigned int *)&unkBC),
+                                 *(unsigned char *volatile *)&gadRotationData +
+                                     *(volatile unsigned int *)&gadRotationListOffset + 4,
                                  w / 5, tLocal);
 
     RotateGadDelta(&vec);
-    if (flag81 == 0)
+    if (blendsGad == 0)
     {
         Quad tmp;
         float *p = actor->GetStageLocalPosition((float *)&tmp);
@@ -91,10 +96,10 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
                                   *(Quaternion *)&rot),
             false);
         _mm_store_ps((float *)&gad, _mm_load_ps((float *)&vec));
-        unkA0 = rot.x;
-        unkA4 = rot.y;
-        unkA8 = rot.z;
-        unkAC = rot.w;
+        appliedGadRotation.x = rot.x;
+        appliedGadRotation.y = rot.y;
+        appliedGadRotation.z = rot.z;
+        appliedGadRotation.w = rot.w;
         return;
     }
     actor->AddBlendGad(weight, (float *)&vec, (float *)&rot);
@@ -104,26 +109,26 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
 void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
 {
     int positionCount;
-    if (unkB4 != 0 && (int)unkB8 != -1)
+    if (gadPositionData != 0 && (int)gadPositionListOffset != -1)
     {
-        positionCount = *(int *)(unkB4 + unkB8);
+        positionCount = *(int *)(gadPositionData + gadPositionListOffset);
     }
     else
     {
         positionCount = 0;
     }
     int positionStart = positionCount - 3;
-    float z = Gff4::ReadFloat((void *volatile &)unkB4, unkB8 + 4 + (positionStart + 2) * 4);
-    float y = Gff4::ReadFloat((void *)unkB4, unkB8 + 4 + (positionStart + 1) * 4);
+    float z = Gff4::ReadFloat((void *volatile &)gadPositionData, gadPositionListOffset + 4 + (positionStart + 2) * 4);
+    float y = Gff4::ReadFloat((void *)gadPositionData, gadPositionListOffset + 4 + (positionStart + 1) * 4);
     AxisVector3 position;
-    position.x = Gff4::ReadFloat((void *)unkB4, unkB8 + 4 + positionStart * 4);
+    position.x = Gff4::ReadFloat((void *)gadPositionData, gadPositionListOffset + 4 + positionStart * 4);
     position.y = y;
     position.z = z;
 
     int rotationCount;
-    if (unkBC != 0 && (int)unkC0 != -1)
+    if (gadRotationData != 0 && (int)gadRotationListOffset != -1)
     {
-        rotationCount = *(int *)(unkBC + unkC0);
+        rotationCount = *(int *)(gadRotationData + gadRotationListOffset);
     }
     else
     {
@@ -131,14 +136,14 @@ void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
     }
     int rotationStart = rotationCount - 4;
     Quaternion rotation;
-    rotation.x = Gff4::ReadFloat((void *volatile &)unkBC, unkC0 + 4 + rotationStart * 4);
-    rotation.y = Gff4::ReadFloat((void *)unkBC, unkC0 + 4 + (rotationStart + 1) * 4);
-    rotation.z = Gff4::ReadFloat((void *)unkBC, unkC0 + 4 + (rotationStart + 2) * 4);
-    rotation.w = Gff4::ReadFloat((void *)unkBC, unkC0 + 4 + (rotationStart + 3) * 4);
+    rotation.x = Gff4::ReadFloat((void *volatile &)gadRotationData, gadRotationListOffset + 4 + rotationStart * 4);
+    rotation.y = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 1) * 4);
+    rotation.z = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 2) * 4);
+    rotation.w = Gff4::ReadFloat((void *)gadRotationData, gadRotationListOffset + 4 + (rotationStart + 3) * 4);
 
     RotateGadDelta(&position);
-    float endTime = flag81 ? time : -1.0f;
-    actor->AddExtendedGad(endTime, &position.x, &rotation.x, flag83);
+    float endTime = blendsGad ? time : -1.0f;
+    actor->AddExtendedGad(endTime, &position.x, &rotation.x, includeInExtendedGadOrientation);
 }
 
 // FUNCTION: 0x007D95C0
@@ -171,7 +176,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
     else if (weight > 1.0f)
         weight = 1.0f;
 
-    if (!unk68)
+    if (!isOverrideOrAdditive)
         actor->RemoveAnimationsNotCovering(start + tLocal);
 
     float clipTime = tLocal;
@@ -194,16 +199,16 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
             break;
         }
     }
-    clipTime = unk60 * clipTime + unk64;
-    if (unk6C > 0.0f)
+    clipTime = clipTimeScale * clipTime + clipTimeOffset;
+    if (sampledTimeScale > 0.0f)
     {
         static const double s_frameSeconds = 0.03333299979567528;
         int frame = static_cast<int>(tLocal / s_frameSeconds);
         float fraction = static_cast<float>(tLocal - s_frameSeconds * frame);
-        clipTime = Gff4::ReadFloat(unkC4, unkC8 + 4 + frame * 4);
-        float next = Gff4::ReadFloat(unkC4, unkC8 + 8 + frame * 4);
+        clipTime = Gff4::ReadFloat(clipTimeSampleData, clipTimeSampleListOffset + 4 + frame * 4);
+        float next = Gff4::ReadFloat(clipTimeSampleData, clipTimeSampleListOffset + 8 + frame * 4);
         float sample = (1.0f - fraction) * clipTime + next * fraction;
-        clipTime = unk6C * sample + unk64;
+        clipTime = sampledTimeScale * sample + clipTimeOffset;
     }
     if (playing)
     {
@@ -218,16 +223,16 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
         actor->SetAnimationWeight(&reinterpret_cast<ECBase::ECString &>(actor->player->blendtreeName), &name28, weight);
     }
     actor->ResetModel();
-    if (!unk68)
+    if (!isOverrideOrAdditive)
         actor->animationWeightSum += weight;
-    if (flag80)
+    if (appliesGad)
     {
-        if (flag82 && tLocal > (stop - start) - 1e-05)
+        if (extendsGadAtEnd && tLocal > (stop - start) - 1e-05)
         {
-            if (!unk84)
+            if (!extendedGadApplied)
             {
                 AddExtendedGadAtEnd(weight);
-                unk84 = true;
+                extendedGadApplied = true;
             }
         }
         else

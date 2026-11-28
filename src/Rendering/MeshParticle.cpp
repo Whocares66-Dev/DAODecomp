@@ -96,14 +96,14 @@ void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void *emitter
     EmitterParameters *parameters = static_cast<EmitterParameters *>(params);
     if (!movementSpreadDisabled)
     {
-        if (parameters->unk44 != 0.0f || parameters->unk48 != 0.0f)
+        if (parameters->movementSpreadX != 0.0f || parameters->movementSpreadY != 0.0f)
         {
             ApplyMovementSpread(params, emitter, dt);
         }
     }
-    if (parameters->unk34 != 0.0f)
+    if (parameters->rotationalAcceleration != 0.0f)
     {
-        rotationSpeed = rotationSpeed + parameters->unk34 * dt;
+        rotationSpeed = rotationSpeed + parameters->rotationalAcceleration * dt;
     }
     spinAngle = dt * rotationSpeed * 6.283185482025146484375f + spinAngle;
 }

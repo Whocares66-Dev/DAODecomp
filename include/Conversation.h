@@ -22,13 +22,13 @@ class Conversation
     {
       public:
         unsigned int objectId;
-        unsigned char unk4;
+        unsigned char bound;
         unsigned char marked;
         unsigned char unk6;
         unsigned char unk7;
-        int unk8;
-        float unkC;
-        int unk10;
+        int poseId;
+        float poseTime;
+        int ambientAnimPattern;
     };
     void AddParticipant(unsigned int objectId);                      // 0x007F19E0
     bool Advance(int reply);                                         // 0x007F1910

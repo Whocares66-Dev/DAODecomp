@@ -71,7 +71,8 @@ struct MeshChunk
     int unk0;
     ECBase::ECString name;
     VertexElement *elements;
-    unsigned unk24, unk28, unk2c, unk30, unk34, unk38, unk3c, unk40, unk44, unk48, unk4c, unk50, unk54;
+    unsigned unk24, storedVertexCount, unk2c, primitiveType, unk34, unk38, unk3c, baseVertex, vertexByteOffset, unk48,
+        unk4c, startIndex, instanceCount;
     void SetBounds(const void *, const void *);
 };
 bool __stdcall ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk);
@@ -165,15 +166,15 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
 
     chunk->name.Assign(ReadName(reader, 2));
     chunk->unk24 = ReadUInt(reader, 8000);
-    chunk->unk28 = ReadUInt(reader, 8001);
+    chunk->storedVertexCount = ReadUInt(reader, 8001);
     chunk->unk2c = ReadUInt(reader, 8002);
-    chunk->unk30 = ReadUInt(reader, 8003);
+    chunk->primitiveType = ReadUInt(reader, 8003);
     chunk->unk34 = ReadUInt(reader, 8004);
-    chunk->unk40 = ReadUInt(reader, 8005);
-    chunk->unk44 = ReadUInt(reader, 8006);
+    chunk->baseVertex = ReadUInt(reader, 8005);
+    chunk->vertexByteOffset = ReadUInt(reader, 8006);
     chunk->unk48 = ReadUInt(reader, 8007);
     chunk->unk4c = ReadUInt(reader, 8008);
-    chunk->unk50 = ReadUInt(reader, 8009);
+    chunk->startIndex = ReadUInt(reader, 8009);
     Field *field = reader.GetTemplateView().FindFieldById(8025);
     ListReader list;
     int listOffset;
@@ -219,7 +220,7 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
     chunk->SetBounds(&sphere, &box);
     unsigned value = ReadUInt(reader, 8034);
     if ((int)value > 0)
-        chunk->unk54 = value;
+        chunk->instanceCount = value;
     return true;
 }
 

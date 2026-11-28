@@ -30,9 +30,9 @@ ECBase::ECDynArray<Math::Float4> *Morph::NodeInfo::FindVector4ArrayParameter(voi
 void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
 {
     int *bytes = main;
-    if (unk10)
+    if (vertexStream)
     {
-        Graphics::VertexRenderStream *stream = static_cast<Graphics::VertexRenderStream *volatile &>(unk10);
+        Graphics::VertexRenderStream *stream = static_cast<Graphics::VertexRenderStream *volatile &>(vertexStream);
         // IMemoryFootprint follows the Token base in a vertex stream.
         Graphics::IMemoryFootprint *footprint =
             reinterpret_cast<Graphics::IMemoryFootprint *>(reinterpret_cast<char *>(stream) + sizeof(General::Token));
@@ -43,43 +43,43 @@ void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
         *bytes = 0;
         *other = 0;
     }
-    *bytes += (unk14 ? 0x18 : 0) + 0x24;
+    *bytes += (vertexDeclaration ? 0x18 : 0) + 0x24;
 }
 
 // FUNCTION: 0x00569110
 void Morph::NodeInfo::VisitResources(void *visitor)
 {
-    if (unk10)
+    if (vertexStream)
     {
-        static_cast<D3DDriver::D3DVertexStream *>(unk10)->CollectResourceFootprint(
-            static_cast<Graphics::MemoryFootprintTally *>(visitor));
+        static_cast<D3DDriver::D3DVertexStream *>(vertexStream)
+            ->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally *>(visitor));
     }
 }
 
 // FUNCTION: 0x00569500
 void Morph::NodeInfo::Release(void *manager)
 {
-    if (unk14)
+    if (vertexDeclaration)
     {
-        ECMemory::Free(reinterpret_cast<void *>(unk14));
-        unk14 = 0;
+        ECMemory::Free(vertexDeclaration);
+        vertexDeclaration = 0;
     }
-    if (unk10 && manager)
+    if (vertexStream && manager)
     {
-        Graphics::GetSubmitDriver()->DestroyStream(unk10);
-        unk10 = 0;
+        Graphics::GetSubmitDriver()->DestroyStream(vertexStream);
+        vertexStream = 0;
     }
     if (material)
     {
         delete material;
         material = 0;
     }
-    unk4.z = unk4.y = unk4.x = 0.0f;
-    static_cast<Graphics::VertexRenderStream *volatile &>(unk10) = 0;
-    static_cast<volatile int &>(unk14) = 0;
-    static_cast<volatile int &>(unk18) = 0;
+    translation.z = translation.y = translation.x = 0.0f;
+    static_cast<Graphics::VertexRenderStream *volatile &>(vertexStream) = 0;
+    static_cast<VertexElement *volatile &>(vertexDeclaration) = 0;
+    static_cast<volatile int &>(vertexCount) = 0;
     static_cast<Graphics::MaterialObject *volatile &>(material) = 0;
-    static_cast<volatile bool &>(unk1C) = true;
+    static_cast<volatile bool &>(hasVertexDeltas) = true;
 }
 
 // FUNCTION: 0x00569680
@@ -104,13 +104,13 @@ bool Morph::WriteXML(WideStringStream &stream)
     stream << "<?xml version=\"1.0\" ?>\n";
     *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
 
-    for (unsigned int i = 0; i < unk90.InlineSize(); ++i)
+    for (unsigned int i = 0; i < partNames.InlineSize(); ++i)
     {
-        *(stream << "<Part Name=\"").ResetWideStringStream(unk90[i]) << "\"/>\n";
+        *(stream << "<Part Name=\"").ResetWideStringStream(partNames[i]) << "\"/>\n";
     }
-    for (unsigned int i = 0; i < unkA0.InlineSize(); ++i)
+    for (unsigned int i = 0; i < tintFileNames.InlineSize(); ++i)
     {
-        *(stream << "<TintFile Name=\"").ResetWideStringStream(unkA0[i]) << "\"/>\n";
+        *(stream << "<TintFile Name=\"").ResetWideStringStream(tintFileNames[i]) << "\"/>\n";
     }
 
     NodeMap::Cursor pos;
@@ -182,12 +182,12 @@ void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
         *other += shared;
         nodes.Next(pos);
     }
-    unsigned count = unk90.InlineSize();
+    unsigned count = partNames.InlineSize();
     for (unsigned i = 0; i < count; ++i)
-        *main += unk90[i].size() * 2;
-    count = unkA0.InlineSize();
+        *main += partNames[i].size() * 2;
+    count = tintFileNames.InlineSize();
     for (unsigned i = 0; i < count; ++i)
-        *main += unkA0[i].size() * 2;
+        *main += tintFileNames[i].size() * 2;
 }
 
 // A hash-map insertion copies the material name and the node into one map entry.

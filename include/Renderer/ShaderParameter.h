@@ -8,6 +8,11 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 
+namespace ECFileAccess
+{
+class ImageTextInfo;
+}
+
 namespace Renderer
 {
 class ShaderParameter
@@ -20,27 +25,26 @@ class ShaderParameter
         {
         }
     };
-    // The string by value, then seven ints, one byte, one int; argument names are
-    // the library's parameter order (a7..a15 by stack position), roles unproven.
+    // The string and screenshot save arguments are passed by value.
     ShaderParameter(ECBase::ECString name, int a7, int a8, int a9, int a10, int a11, int a12, int a13,
                     unsigned char a14,
                     int a15); // 0x005279D0, ret 0x40
     ShaderParameter(ECBase::ECString name, int a7, int a8, Vec4I value, int a13, unsigned char a14,
                     int a15); // 0x005279D0, ret 0x40
 
-    ECBase::ECString name; // +0x00
-    int unk1C;             // +0x1C: a9
-    int unk20;             // +0x20: a10
-    int unk24;             // +0x24: a11
-    int unk28;             // +0x28: a12
-    int unk2C;             // +0x2C: a7
-    int unk30;             // +0x30: a8
-    int unk34;             // +0x34: a13
-    unsigned char unk38;   // +0x38: a14
+    ECBase::ECString name;                  // +0x00
+    int cropX;                              // +0x1C: a9
+    int cropY;                              // +0x20: a10
+    int cropWidth;                          // +0x24: a11
+    int cropHeight;                         // +0x28: a12
+    int imageFormat;                        // +0x2C: a7
+    int captureMode;                        // +0x30: a8
+    ECFileAccess::ImageTextInfo *imageInfo; // +0x34: a13
+    unsigned char saveAsynchronously;       // +0x38: a14
     // +0x39..+0x3B: nothing proves a field
     int unk3C; // +0x3C: a15
 };
-typedef char Renderer_ShaderParameter_off_unk1C[offsetof(ShaderParameter, unk1C) == 0x1C ? 1 : -1];
+typedef char Renderer_ShaderParameter_off_cropX[offsetof(ShaderParameter, cropX) == 0x1C ? 1 : -1];
 typedef char Renderer_ShaderParameter_off_unk3C[offsetof(ShaderParameter, unk3C) == 0x3C ? 1 : -1];
 typedef char Renderer_ShaderParameter_size[sizeof(ShaderParameter) == 0x40 ? 1 : -1];
 } // namespace Renderer

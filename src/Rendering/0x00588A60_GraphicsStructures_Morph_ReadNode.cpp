@@ -5,48 +5,16 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Math/VectorUA4f.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace std
+template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(unsigned int);
+template <> void std::vector<Math::VectorUA4f>::push_back(const Math::VectorUA4f &);
+template <> __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
+template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
-
-template <class T> struct vector
-{
-    int pad0;
-    T *first;
-    T *last;
-    T *end;
-
-    vector(unsigned);
-    void push_back(const T &);
-    void _Tidy() throw();
-    ~vector()
-    {
-        _Tidy();
-    }
-
-    __forceinline unsigned size() const
-    {
-        return first ? last - first : 0;
-    }
-    __forceinline T &operator[](unsigned i)
-    {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-} // namespace std
-
-namespace ECBase
-{
-
-template <class T> struct ECDynArray
-{
-    static T s_default;
-};
-} // namespace ECBase
+}
 
 namespace Gff4
 {
@@ -249,11 +217,11 @@ bool GraphicsStructures::Morph::ReadNode(Gff4::StructReader *reader)
                 return false;
             }
             node.elements[0].stream = 0;
-            node.elements[0].unk4 = 0;
-            node.elements[0].unk8 = 3;
+            node.elements[0].offset = 0;
+            node.elements[0].type = 3;
             node.elements[0].usage = 0;
             node.elements[0].usageIndex = 0;
-            node.elements[0].unk14 = 0;
+            node.elements[0].method = 0;
             node.elements[1].stream = -1;
 
             unsigned stride = GetVertexStride(node.elements);
@@ -292,7 +260,7 @@ bool GraphicsStructures::Morph::ReadNode(Gff4::StructReader *reader)
                 if (base && data.offset != ~0u &&
                     *reinterpret_cast<unsigned *>(reinterpret_cast<char *>(base) + data.offset) > 0)
                 {
-                    std::vector<Math::VectorUA4f> values(0);
+                    ECBase::ECDynArray<Math::VectorUA4f> values(0);
                     unsigned byteOffset = data.offset;
                     unsigned j = 0;
                     byteOffset += sizeof(unsigned);
@@ -309,7 +277,8 @@ bool GraphicsStructures::Morph::ReadNode(Gff4::StructReader *reader)
                         node.material->SetVector4ArrayParameter(&key, &values);
                     else
                         node.material->SetVector4Parameter(
-                            &key, values.size() ? &values[0] : &ECBase::ECDynArray<Math::VectorUA4f>::s_default);
+                            &key,
+                            values.size() ? &values.ElementAt(0) : &ECBase::ECDynArray<Math::VectorUA4f>::s_default);
                 }
             }
 

@@ -113,8 +113,8 @@ namespace
 typedef GraphicsStructures::PHYToXMLBuilder StdLayoutClass0;
 typedef char StdOffset0_obj4[offsetof(StdLayoutClass0, obj4) == 0x4 ? 1 : -1];
 typedef char StdOffset0_nodes8[offsetof(StdLayoutClass0, nodes8) == 0x8 ? 1 : -1];
-typedef char StdOffset0_unk18[offsetof(StdLayoutClass0, unk18) == 0x18 ? 1 : -1];
-typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1];
+typedef char StdOffset0_shapeType[offsetof(StdLayoutClass0, shapeType) == 0x18 ? 1 : -1];
+typedef char StdOffset0_jointType[offsetof(StdLayoutClass0, jointType) == 0x1C ? 1 : -1];
 typedef char StdOffset0_str20[offsetof(StdLayoutClass0, str20) == 0x20 ? 1 : -1];
 } // namespace
 
@@ -188,7 +188,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeType(int shape)
 {
     static const wchar_t *s_Type = L"Type";
     const wchar_t *value = 0;
-    unk18 = shape;
+    shapeType = shape;
     switch (shape)
     {
     case 2:
@@ -554,7 +554,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCookedData(void *cookedStream)
     const char *verts;
     const char *tris;
     unsigned char shortIndices;
-    switch (unk18)
+    switch (shapeType)
     {
     case 4: {
         NxConvexMeshDesc d;
@@ -657,7 +657,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointType(int type)
 {
     static const wchar_t *s_Type = L"Type";
     const wchar_t *value;
-    unk1C = type;
+    jointType = type;
     switch (type)
     {
     case 0:
@@ -1223,7 +1223,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
 // From
 // src/Physics/0x005AEA10_GraphicsStructures_PHYToXMLBuilder_PHYToXMLBuilder.cpp
 // FUNCTION: 0x005AEA10
-GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes8(0), unk18(-1), unk1C(-1)
+GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes8(0), shapeType(-1), jointType(-1)
 {
     CoCreateInstance(*(const IID *)&DAT_00b57f90, 0, 0x17, *(const IID *)&DAT_00b57fa0, (void **)&obj4);
     void *out;
@@ -1296,7 +1296,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
 void GraphicsStructures::PHYToXMLBuilder::BeginShape()
 {
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unk18 = -1;
+    shapeType = -1;
     unsigned ebx = p->f8;
     if (p->f4 > ebx)
     {
@@ -1327,7 +1327,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginShape()
 // FUNCTION: 0x005AEC60
 void GraphicsStructures::PHYToXMLBuilder::AddShape()
 {
-    unk18 = -1;
+    shapeType = -1;
     PopNode();
 }
 
@@ -1336,7 +1336,7 @@ void GraphicsStructures::PHYToXMLBuilder::AddShape()
 void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
 {
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unk1C = -1;
+    jointType = -1;
     unsigned ebx = p->f8;
     if (p->f4 > ebx)
     {
@@ -1367,7 +1367,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
 // FUNCTION: 0x005AECF0
 void GraphicsStructures::PHYToXMLBuilder::AddJoint()
 {
-    unk1C = -1;
+    jointType = -1;
     PopNode();
 }
 

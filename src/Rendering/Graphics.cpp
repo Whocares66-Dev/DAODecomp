@@ -28,8 +28,8 @@ class Graphics::MaterialParam
     virtual void SetSamplerIndex(unsigned short index);
     virtual void vf10(); // Unused GetSamplerName slot.
     virtual bool Apply(void *vs, void *ps, void *unknown, void *driver);
-    virtual int vf18();   // Parameter kind; MaterialParamRef returns 7.
-    virtual void *vf1C(); // Source data for the render context.
+    virtual int GetType();
+    virtual void *GetValueReference();
     virtual void SetValue(const void *data, unsigned int size, MaterialParameterBlock *block);
     int pad4[6];
     unsigned char flag1C;
@@ -655,7 +655,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *render
         if (pLVar2 != 0)
         {
             pLVar2->ProvideLightParams(*(void **)((char *)renderContext + 0xe8), outData, outSize,
-                                       (char *)renderContext + 0xc0);
+                                       static_cast<Renderer::RenderContext *>(renderContext)->ambientColor);
             return true;
         }
         break;
@@ -667,16 +667,18 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, void *render
         if (pLVar2 != 0)
         {
             pLVar2->ProvideLightProbeIrradiance(*(void **)((char *)renderContext + 0xe8), outData, outSize,
-                                                (char *)renderContext + 0xc0);
+                                                static_cast<Renderer::RenderContext *>(renderContext)->ambientColor);
             return true;
         }
         break;
     }
     case 0x1c:
-        SpeedTree::GetInstanceWindMatrices(*(void **)((char *)renderContext + 0xec), outData, outSize);
+        SpeedTree::GetInstanceWindMatrices(static_cast<Renderer::RenderContext *>(renderContext)->speedTreeInstance,
+                                           outData, outSize);
         return true;
     case 0x1d:
-        SpeedTree::GetInstanceLeafAngles(*(void **)((char *)renderContext + 0xec), outData, outSize);
+        SpeedTree::GetInstanceLeafAngles(static_cast<Renderer::RenderContext *>(renderContext)->speedTreeInstance,
+                                         outData, outSize);
         return true;
     case 0x16: {
         void *pvVar3 = Renderer::ShadowMaps::GetCurrentPartition();
@@ -733,7 +735,8 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, void *renderContext, v
                 ->GetLightState();
         if (ls == 0)
             goto fail;
-        ls->ProvideLightProbeCube(outData, outSize, (char *)renderContext + 0xc0);
+        ls->ProvideLightProbeCube(outData, outSize,
+                                  static_cast<Renderer::RenderContext *>(renderContext)->ambientColor);
         return true;
     }
     case 0x17:
@@ -885,8 +888,8 @@ bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Re
     int usage = parameter->usage;
     if (usage != 0)
     {
-        int type = parameter->vf18();
-        void *data = parameter->vf1C();
+        int type = parameter->GetType();
+        void *data = parameter->GetValueReference();
         renderContext->SetCurrentShaderParam(data);
         switch (type)
         {

@@ -17,13 +17,13 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     struct AddInEntry
     {
         ECBase::ECString uid;
-        int unk1C;
-        int unk20;
+        int moduleMountRefCount;
+        int rootSourceMountCount;
         int textureQuality;
         unsigned char changed;
         unsigned char coreMounted;
         unsigned char moduleMounted;
-        unsigned char unk2B;
+        unsigned char hasBeenSeen;
     };
 
     AddInsManager();  // 0x005F8FD0
@@ -80,8 +80,8 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     ECBase::ECDynArray<AddInRecord> records10;   // +0x10
     ECBase::ECDynArray<AddInXmlEntry> entries20; // +0x20
     AddInXmlEntry entry30;                       // +0x30 (size 0x2C4)
-    char unk2F4;                                 // +0x2F4
-    bool unk2F5;                                 // +0x2F5
+    bool hasCompletedAddInLoad;                  // +0x2F4
+    bool isAddInsXmlDirty;                       // +0x2F5
     char pad2F6[2];
-    void *unk2F8; // +0x2F8
+    void *addInsXmlMutex; // +0x2F8
 };

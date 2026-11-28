@@ -38,9 +38,9 @@ union Slot {
 int EC::Cutscene::Actor::ActionHeadtracking::WantsSubsteps()
 {
     CutscenePlayer *pCVar1 = actor->player;
-    if (pCVar1->field_0x118 != 0)
+    if (pCVar1->seekMode != 0)
     {
-        if (pCVar1->field_0x11e == 0)
+        if (pCVar1->periodicRealignment == 0)
         {
             return false;
         }
@@ -94,7 +94,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     }
     if (other != 0)
     {
-        if (tLocal >= other->unk164 && other->player->field_0x11e != 0)
+        if (tLocal >= other->unk164 && other->player->periodicRealignment != 0)
         {
             slot.b = true;
             other->unk164 = other->unk164 + 1.0;
@@ -114,7 +114,7 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
     while (slot.f + field_0x34 <= buf.d)
     {
         CutscenePlayer *p = actor->player;
-        if (p->field_0x118 != 0 && p->field_0x11e == 0)
+        if (p->seekMode != 0 && p->periodicRealignment == 0)
         {
             slot.f = tLocal - field_0x34;
         }

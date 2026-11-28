@@ -177,7 +177,7 @@ static __forceinline void RaycastDown(Physics::IPhysicsScene *scene,
 
 static __forceinline unsigned char GetFlagByte(const Math::CollisionOutputParameter *e)
 {
-    unsigned int f = *(const unsigned int *)(const float *)&e->i20;
+    unsigned int f = *(const unsigned int *)(const float *)&e->collisionMask;
     return (unsigned char)(f >> 24);
 }
 
@@ -746,17 +746,16 @@ void EC::Cutscene::Actor::ResetModel()
 void EC::Cutscene::Actor::UpdatePoseTransition()
 {
     transitionClip.Assign(L"");
-    void *p = FindConversationParticipant();
+    Conversation::Participant *p = static_cast<Conversation::Participant *>(FindConversationParticipant());
     if (p != 0)
     {
-        int *q = (int *)p;
-        if (q[2] != -1)
+        if (p->poseId != -1)
         {
-            previousPose = q[2];
+            previousPose = p->poseId;
         }
-        q[2] = pose;
-        poseTimeIn = *(float *)((char *)p + 0xc);
-        q[4] = ambientAnimPattern;
+        p->poseId = pose;
+        poseTimeIn = p->poseTime;
+        p->ambientAnimPattern = ambientAnimPattern;
     }
     if (!followerRuleApplied)
     {
@@ -776,7 +775,7 @@ void EC::Cutscene::Actor::UpdatePoseTransition()
             ECBase::ECString::Format(&transitionClip, L"transition_%d_%d", previousPose, pose);
             if (p != 0)
             {
-                *(float *)((char *)p + 0xc) = 0.0f;
+                p->poseTime = 0.0f;
                 return;
             }
         }
@@ -786,7 +785,7 @@ void EC::Cutscene::Actor::UpdatePoseTransition()
 // FUNCTION: 0x007CE560
 void EC::Cutscene::Actor::DispatchMappedCreatureAnimationSounds()
 {
-    if (mappedCreatureId != 0xffffffff && player->unk11B[0] && g_clientExoApp != 0)
+    if (mappedCreatureId != 0xffffffff && player->animSoundEvents && g_clientExoApp != 0)
     {
         CCCreature *obj = GetMappedCreature();
         if (obj != 0)
@@ -1094,7 +1093,7 @@ void EC::Cutscene::Actor::RealignOrientation(float time)
     }
     bool bVar1 = false;
     bool local4c = false;
-    if (realignForced || (time >= unk164 && player->field_0x11e))
+    if (realignForced || (time >= unk164 && player->periodicRealignment))
     {
         bVar1 = true;
         local4c = true;
@@ -1486,9 +1485,10 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             entity->SetRootWeightById(1, 1.0f - w, -1.0f);
             entity->SetWeight(&player->blendtreeName, w, -1.0f, &player->blendtreeName);
         }
-        void *participant = FindConversationParticipant();
+        Conversation::Participant *participant =
+            static_cast<Conversation::Participant *>(FindConversationParticipant());
         if (participant)
-            *(float *)((char *)participant + 0xc) = clipTime;
+            participant->poseTime = clipTime;
     }
     ResetModel();
 }
@@ -1730,7 +1730,7 @@ bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
         {
             found = true;
             e = ElemAt(hits, i);
-            float h = e->f10;
+            float h = e->pointZ;
             height = MaxHeight(height, h);
         }
     }
@@ -2376,7 +2376,7 @@ bool EC::Cutscene::Actor::Bind()
         AddAnimationTree(&player->blendtree);
     for (unsigned i = 0; i < actions.size(); ++i)
         actions[i]->OnBind();
-    if (g_clientExoApp && player->scene && (!bindRecord || player->unk98 == 1))
+    if (g_clientExoApp && player->scene && (!bindRecord || player->ownsScene == 1))
     {
         CCCreature *creature = GetMappedCreature();
         if (creature)

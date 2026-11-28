@@ -12,11 +12,8 @@ class ITimer
     virtual float SinceUpdate();          // new slot 4, matched, 0x004CB1D0
     virtual double GetTotalSeconds();     // new slot 5, matched, 0x004CB250
     ITimer();
-    unsigned __int64 microseconds; // +0x8 own, 2 files; also: __int64 microseconds (own, 1
-                                   // files), int unk8 (own, 1 files), unsigned __int64 unk8
-                                   // (base-of-matched, 1 files); overlapped by weaker: int
-                                   // unkC +0xC
-    float unk10;                   // +0x10 own, 5 files
-    double unk18;                  // +0x18 own, 4 files
+    unsigned __int64 microseconds; // +0x08
+    float deltaSeconds;            // +0x10
+    double totalSeconds;           // +0x18
 };
 } // namespace EC

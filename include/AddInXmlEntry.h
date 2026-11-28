@@ -23,14 +23,14 @@ struct AddInXmlEntry
     ECBase::ECString w11;
     ECBase::ECString w12;
     int unk16C;
-    int unk170;
+    int priority;
     int unk174;
-    unsigned char unk178;
-    bool unk179;
-    unsigned char unk17A;
+    bool isBioWare;
+    bool enabled;
+    bool requiresAuthorization;
     unsigned char pad17B;
-    int unk17C;
-    int unk180;
+    int addInState;
+    int xmlFormat;
     ECBase::ECString w13;
     ECBase::ECString w14;
     ECBase::ECString w15;
@@ -42,12 +42,12 @@ struct AddInXmlEntry
     ECBase::ECString w21;
     ECBase::ECString w22;
     ECBase::ECDynArray<PrereqItem> prereqs;
-    int unk2AC;
-    int unk2B0;
-    int unk2B4;
-    int unk2B8;
-    int unk2BC;
-    int unk2C0;
+    int titleStrref;
+    int descriptionStrref;
+    int ratingStrref;
+    int ratingDescriptionStrref;
+    int urlStrref;
+    int publisherStrref;
     AddInXmlEntry();                                      // 0x005F3240
     AddInXmlEntry(const AddInXmlEntry &other);            // 0x005F2A90
     ~AddInXmlEntry();                                     // 0x005F1FC0

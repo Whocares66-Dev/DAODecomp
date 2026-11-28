@@ -5,11 +5,11 @@ class AcquireAllItemsMessage : public Messages::GameMessage
   public:
     AcquireAllItemsMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        sourceId = 0;
     }
     AcquireAllItemsMessage(const AcquireAllItemsMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        sourceId = other.sourceId;
     }
     virtual void *GetName();
     virtual void vf1C();
@@ -26,5 +26,5 @@ class AcquireAllItemsMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    unsigned int sourceId;
 };

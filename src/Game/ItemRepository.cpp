@@ -19,7 +19,7 @@ inline DirtyFlaggable::~DirtyFlaggable()
 int ItemRepository::CountItemsIf(bool (*predicate)(void *))
 {
     int count = 0;
-    ItemIteratorHandle handle(reinterpret_cast<ItemContainer *>(this));
+    ItemIteratorHandle handle(reinterpret_cast<ItemLocation *>(this));
 
     while (handle.handle ? reinterpret_cast<ItemIteratorImpl *>(handle.handle)->IsValidBool() : false)
     {

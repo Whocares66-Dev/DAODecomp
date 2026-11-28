@@ -110,13 +110,13 @@ NxVec3 __cdecl ToNxVec3(const StaticVec3 &src);
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Physics::AlignedVec3 &v)
 {
     *(NxVec3 *)&out->point = *(const NxVec3 *)&v;
-    out->i4 |= 1;
+    out->writtenFields |= 1;
 }
 
 static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Physics::AlignedVec3 &v)
 {
     *(NxVec3 *)&out->normal = *(const NxVec3 *)&v;
-    out->i4 |= 2;
+    out->writtenFields |= 2;
 }
 
 static __forceinline void AssignVec3(Math::Vector4f &dst, const NxVec3 &src)
@@ -456,16 +456,17 @@ Physics::PhysicsController *Physics::PhysicsScene::CreateController(PhysicsContr
 }
 
 // FUNCTION: 0x00822070
-Physics::RaycastReportAll::RaycastReportAll(void *a, float b, int c, int d, const NxRay *e, bool f)
+Physics::RaycastReportAll::RaycastReportAll(void *hits, float distance, unsigned include, unsigned exclude,
+                                            const NxRay *segmentRay, bool edgeAngle)
 {
-    unk14 = b;
-    unk4 = a;
-    unk8 = c;
-    unkC = d;
-    unk10 = 0;
-    *(NxVec3 *)&r[0] = e->orig;
-    *(NxVec3 *)&r[3] = e->dir;
-    unk30 = f;
+    maxDistance = distance;
+    results = static_cast<std::vector<Math::CollisionOutputParameter> *>(hits);
+    includeMask = include;
+    excludeMask = exclude;
+    hitOwner = 0;
+    ray.orig = segmentRay->orig;
+    ray.dir = segmentRay->dir;
+    computeEdgeAngle = edgeAngle;
 }
 
 // FUNCTION: 0x00822210
@@ -503,16 +504,16 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
                             SetHitPoint(out, ToNxVec3(hit.worldImpact));
                             SetHitNormal(out, ToNxVec3(hit.worldNormal));
                             unsigned group = shapes[i]->getGroupsMask().bits0;
-                            out->i4 |= 4;
-                            out->i20 = group;
+                            out->writtenFields |= 4;
+                            out->collisionMask = group;
                             unsigned flags = actorObject->GetOwnerSimulatable();
-                            out->i4 |= 8;
-                            out->i24 = flags;
+                            out->writtenFields |= 8;
+                            out->ownerSimulatable = flags;
                             unsigned id = GetActorObjectId(actor);
-                            out->i4 |= 0x10;
-                            out->i28 = id;
-                            out->i34 = GetActorRoomId(actor);
-                            out->i38 = GetActorSoundMaterial(actor);
+                            out->writtenFields |= 0x10;
+                            out->objectId = id;
+                            out->roomId = GetActorRoomId(actor);
+                            out->soundMaterial = GetActorSoundMaterial(actor);
                         }
                     }
                 }
@@ -710,7 +711,7 @@ void Physics::PhysicsScene::RemoveVariableSetsOfActor(NxActor *nxActor)
     for (int index = variableSets.InlineSize() - 1; index >= 0; --index)
     {
         IPhysicsVariableSet *variableSet = variableSets[index];
-        if (variableSet->vf08() && (NxActor *)variableSet->vf0C() == nxActor)
+        if (variableSet->IsActorVariableSet() && variableSet->GetNxActor() == nxActor)
         {
             ReleaseVariableSet(variableSet);
             variableSets.RemoveAt(index);
@@ -726,7 +727,7 @@ void Physics::PhysicsScene::RemoveVariableSetsOfCloth(NxCloth *nxCloth)
     for (int index = variableSets.InlineSize() - 1; index >= 0; --index)
     {
         IPhysicsVariableSet *variableSet = variableSets[index];
-        if (variableSet->vf10() && variableSet->vf14() == nxCloth)
+        if (variableSet->IsClothVariableSet() && variableSet->GetNxCloth() == nxCloth)
         {
             ReleaseVariableSet(variableSet);
             variableSets.RemoveAt(index);
@@ -1340,7 +1341,7 @@ void Physics::PhysicsScene::MoveActorGlobalPose(NxActor *actor, const NxMat34 &p
     PhysicsNxActorVariableSet<NxMat34> *tmp;
     v->nxActor = actor;
     v->value = pose;
-    v->unk38 = true;
+    v->moveGlobalPose = true;
     v->muteErrors = mute;
     tmp = v;
     if (resultsPending == false)
@@ -1364,7 +1365,7 @@ void Physics::PhysicsScene::SetActorGlobalPose(NxActor *actor, const NxMat34 &po
     __declspec(align(4)) bool mute = muteActorPoseErrors;
     v->nxActor = actor;
     v->value = pose;
-    v->unk38 = false;
+    v->moveGlobalPose = false;
     v->muteErrors = mute;
     PhysicsNxActorVariableSet<NxMat34> *tmp = v;
     if (!resultsPending)
@@ -1391,7 +1392,7 @@ void Physics::PhysicsScene::SetActorGlobalOrientation(NxActor *actor, const NxQu
     set->nxActor = actor;
     PhysicsNxActorVariableSet<NxQuat> *tmp = set;
     set->value = orientation;
-    set->unk38 = a;
+    set->moveGlobalPose = a;
     set->muteErrors = b;
     if (!resultsPending)
     {
@@ -1416,7 +1417,7 @@ void Physics::PhysicsScene::SetActorGlobalPosition(NxActor *actor, const NxVec3 
     set->nxActor = actor;
     PhysicsNxActorVariableSet<NxVec3> *released = set;
     set->value = position;
-    set->unk38 = a;
+    set->moveGlobalPose = a;
     set->muteErrors = b;
     if (!resultsPending)
     {
@@ -1610,15 +1611,15 @@ unsigned int Physics::PhysicsScene::CreateMaterial(MaterialPrototype *param)
         return 0;
     }
     NxMaterialDesc desc;
-    desc.dynamicFriction = prototype->unk0;
-    desc.staticFriction = prototype->unk4;
-    desc.restitution = prototype->unk8;
-    desc.dynamicFrictionV = prototype->unkC;
-    desc.staticFrictionV = prototype->unk10;
-    desc.dirOfAnisotropy = ToNxVec3(&prototype->unk20);
+    desc.dynamicFriction = prototype->dynamicFriction;
+    desc.staticFriction = prototype->staticFriction;
+    desc.restitution = prototype->restitution;
+    desc.dynamicFrictionV = prototype->dynamicFrictionV;
+    desc.staticFrictionV = prototype->staticFrictionV;
+    desc.dirOfAnisotropy = ToNxVec3(&prototype->anisotropyDirection.x);
     desc.flags = prototype->IsAnisotropic();
-    desc.frictionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->unk34);
-    desc.restitutionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->unk38);
+    desc.frictionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->frictionCombineMode);
+    desc.restitutionCombineMode = (NxCombineMode)ToNxEnum((int *)&prototype->restitutionCombineMode);
     mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(true);
     NxMaterial *obj = nxScene->createMaterial(desc);
@@ -1811,9 +1812,9 @@ Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool en
 
     {
         MaterialPrototype *__restrict prototype = new MaterialPrototype;
-        prototype->unk0 = 0.5f;
-        prototype->unk4 = 0.5f;
-        prototype->unk8 = 0.7f;
+        prototype->dynamicFriction = 0.5f;
+        prototype->staticFriction = 0.5f;
+        prototype->restitution = 0.7f;
         MaterialPrototype *const storedMaterial = prototype;
         prototype->name.Assign(L"DefaultTest");
         __assume(storedMaterial == prototype);
@@ -1877,25 +1878,25 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         SetHitPoint(out, ToNxVec3(hit.worldImpact));
         SetHitNormal(out, ToNxVec3(hit.worldNormal));
         unsigned group = shape->getGroupsMask().bits0;
-        out->i4 |= 4;
-        out->i20 = group;
+        out->writtenFields |= 4;
+        out->collisionMask = group;
         NxActor *obj = &shape->getActor();
         void *owner = GetActorOwner(obj);
         if (owner)
         {
-            out->i3C = (int)owner;
+            out->physicsActor = (int)owner;
             unsigned v = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
-            out->i4 |= 8;
-            out->i24 = v;
+            out->writtenFields |= 8;
+            out->ownerSimulatable = v;
         }
         unsigned id = GetActorObjectId(obj);
-        out->i4 |= 16;
-        out->i28 = id;
+        out->writtenFields |= 16;
+        out->objectId = id;
         id = GetActorObjectId(obj);
-        out->i4 |= 16;
-        out->i28 = id;
-        out->i34 = GetActorRoomId(obj);
-        out->i38 = GetActorSoundMaterial(obj);
+        out->writtenFields |= 16;
+        out->objectId = id;
+        out->roomId = GetActorRoomId(obj);
+        out->soundMaterial = GetActorSoundMaterial(obj);
     }
     return shape != 0;
 }
@@ -2041,25 +2042,25 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
         SetHitPoint(out, ToNxVec3(hit.worldImpact));
         SetHitNormal(out, ToNxVec3(hit.worldNormal));
         unsigned group = shape->getGroupsMask().bits0;
-        out->i4 |= 4;
-        out->i20 = group;
+        out->writtenFields |= 4;
+        out->collisionMask = group;
         NxActor *obj = &shape->getActor();
         obj->getGroup();
         void *owner = GetActorOwner(obj);
         if (owner != 0)
         {
-            out->i3C = (int)owner;
+            out->physicsActor = (int)owner;
             unsigned uv = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
-            out->i4 |= 8;
-            out->i24 = uv;
+            out->writtenFields |= 8;
+            out->ownerSimulatable = uv;
         }
         unsigned oid = GetActorObjectId(obj);
-        out->i4 |= 0x10;
-        out->i28 = oid;
+        out->writtenFields |= 0x10;
+        out->objectId = oid;
         unsigned rid = GetActorRoomId(obj);
-        out->i34 = rid;
+        out->roomId = rid;
         int sm = GetActorSoundMaterial(obj);
-        out->i38 = sm;
+        out->soundMaterial = sm;
     }
     return shape != 0;
 }
@@ -2132,15 +2133,15 @@ bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, fl
         PhysicsObject *owner = GetActorOwner(actor);
         if (owner)
         {
-            e.i24 = ReadOwnerSimulatable(owner);
-            e.i4 |= 8;
+            e.ownerSimulatable = ReadOwnerSimulatable(owner);
+            e.writtenFields |= 8;
         }
-        e.i20 = mask;
-        e.i4 |= 4;
-        e.i28 = GetActorObjectId(actor);
-        e.i4 |= 16;
-        e.i34 = GetActorRoomId(actor);
-        e.i38 = GetActorSoundMaterial(actor);
+        e.collisionMask = mask;
+        e.writtenFields |= 4;
+        e.objectId = GetActorObjectId(actor);
+        e.writtenFields |= 16;
+        e.roomId = GetActorRoomId(actor);
+        e.soundMaterial = GetActorSoundMaterial(actor);
         hits->push_back(e);
         ++it;
     }
@@ -2200,15 +2201,15 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
             PhysicsObject *owner = GetActorOwner(actor);
             if (owner)
             {
-                e.i24 = ReadOwnerSimulatable(owner);
-                e.i4 |= 8;
+                e.ownerSimulatable = ReadOwnerSimulatable(owner);
+                e.writtenFields |= 8;
             }
-            e.i20 = shape->getGroupsMask().bits0;
-            e.i4 |= 4;
-            e.i28 = GetActorObjectId(actor);
-            e.i4 |= 16;
-            e.i34 = GetActorRoomId(actor);
-            e.i38 = GetActorSoundMaterial(actor);
+            e.collisionMask = shape->getGroupsMask().bits0;
+            e.writtenFields |= 4;
+            e.objectId = GetActorObjectId(actor);
+            e.writtenFields |= 16;
+            e.roomId = GetActorRoomId(actor);
+            e.soundMaterial = GetActorSoundMaterial(actor);
             hits->push_back(e);
         }
     }
@@ -2274,17 +2275,17 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
             PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
             if (owner)
             {
-                e.i24 = owner->GetOwnerSimulatable();
-                e.i4 |= 8;
+                e.ownerSimulatable = owner->GetOwnerSimulatable();
+                e.writtenFields |= 8;
             }
             SetHitPoint(&e, ToNxVec3(begin->point));
             SetHitNormal(&e, ToNxVec3(begin->normal));
-            e.i20 = mask;
-            e.i4 |= 4;
-            e.i28 = GetActorObjectId(actor);
-            e.i4 |= 16;
-            e.i34 = GetActorRoomId(actor);
-            e.i38 = GetActorSoundMaterial(actor);
+            e.collisionMask = mask;
+            e.writtenFields |= 4;
+            e.objectId = GetActorObjectId(actor);
+            e.writtenFields |= 16;
+            e.roomId = GetActorRoomId(actor);
+            e.soundMaterial = GetActorSoundMaterial(actor);
             static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->push_back(e);
         }
         ++begin;

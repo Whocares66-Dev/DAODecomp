@@ -58,11 +58,11 @@ void ObjectNodeMeshBlueprint::AttachToObject(void *owner, void *node)
 void ObjectNodeMeshBlueprint::CollectResourceFootprint(void *collector)
 {
     ObjectNodeBlueprint::CollectResourceFootprint(collector);
-    CollectTextureFootprint(unk174, collector);
-    CollectTextureFootprint(unk17C, collector);
-    CollectTextureFootprint(unk184, collector);
-    CollectTextureFootprint(unk18C, collector);
-    CollectTextureFootprint(unk194, collector);
+    CollectTextureFootprint(diffuseMap, collector);
+    CollectTextureFootprint(normalMap, collector);
+    CollectTextureFootprint(specularMask, collector);
+    CollectTextureFootprint(tintMask, collector);
+    CollectTextureFootprint(heraldryMap, collector);
     Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(collector);
     if (indexBuffer != 0)
     {
@@ -82,8 +82,8 @@ void ObjectNodeMeshBlueprint::GetMemoryFootprint(int *a, int *b)
     *a = 0;
     *b = 0;
     *a += sizeof(ObjectNodeMeshBlueprint);
-    *a += name158.size() * sizeof(wchar_t);
-    *a += name130.size() * sizeof(wchar_t);
+    *a += materialName.size() * sizeof(wchar_t);
+    *a += meshName.size() * sizeof(wchar_t);
     ObjectNodeBlueprint::GetMemoryFootprint(&localA, &localB);
     *a += localA;
     *b += localB;
@@ -103,7 +103,7 @@ ObjectNodeMeshBlueprint::~ObjectNodeMeshBlueprint()
 // FUNCTION: 0x0057CEB0
 unsigned ObjectNodeMeshBlueprint::GetNodeSize()
 {
-    return ((unk1AC != 0 ? -1 : 0) & 0x10) + sizeof(ObjectNodeMeshBlueprint);
+    return ((isVFXMesh != 0 ? -1 : 0) & 0x10) + sizeof(ObjectNodeMeshBlueprint);
 }
 
 // FUNCTION: 0x0057CED0
@@ -127,7 +127,7 @@ unsigned char ObjectNodeMeshBlueprint::GetByte_0x1A9()
 // FUNCTION: 0x0057CF00
 unsigned char ObjectNodeMeshBlueprint::GetUseVariationTint()
 {
-    return unk1AA;
+    return useVariationTint;
 }
 
 // FUNCTION: 0x0057CF30
@@ -136,15 +136,15 @@ void ObjectNodeMeshBlueprint::CollectMaterialNames(std::vector<std::wstring> *na
     // The inherited declaration still uses std::wstring. Its callers pass a
     // vector of ECStrings.
     std::vector<ECBase::ECString> *materialNames = reinterpret_cast<std::vector<ECBase::ECString> *>(names);
-    if (!name158.empty())
+    if (!materialName.empty())
     {
-        if (!name158.EndsWithNoCase(L".mao", 4))
+        if (!materialName.EndsWithNoCase(L".mao", 4))
         {
-            materialNames->push_back(name158 + L".mao");
+            materialNames->push_back(materialName + L".mao");
         }
         else
         {
-            materialNames->push_back(name158);
+            materialNames->push_back(materialName);
         }
     }
     ObjectNodeBlueprint::CollectMaterialNames(names);
@@ -183,7 +183,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
 {
     Graphics::GraphicsDriver *driver = reinterpret_cast<Graphics::GraphicsDriver *>(driverArg);
     ObjectNodeMesh *node;
-    if (!unk1AC)
+    if (!isVFXMesh)
     {
         node = ConstructMeshNode(this, cursor, owner);
     }
@@ -191,7 +191,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     {
         node = static_cast<ObjectNodeMesh *>(ObjectNodeVFXMesh::Construct(*cursor, owner, this));
         *cursor += sizeof(ObjectNodeVFXMesh);
-        memcpy((void *)(&static_cast<ObjectNodeVFXMesh *>(node)->field1D0), &unk1B0, sizeof(unk1B0));
+        memcpy((void *)(&static_cast<ObjectNodeVFXMesh *>(node)->field1D0), &vfxColor, sizeof(vfxColor));
     }
     node->byte1C8 = unk1A4;
 
@@ -216,16 +216,16 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
 
         if (!blueprint->meshes.empty())
         {
-            indexBuffer = GetIndexBuffer(*blueprint->GetMesh(unk154)->Get());
+            indexBuffer = GetIndexBuffer(*blueprint->GetMesh(meshIndex)->Get());
             _ReadWriteBarrier();
-            vertexBuffer = GetVertexBuffer(*blueprint->GetMesh(unk154)->Get());
+            vertexBuffer = GetVertexBuffer(*blueprint->GetMesh(meshIndex)->Get());
         }
 
         MeshChunk *chunk = boundingShape;
         Graphics::RenderStream *buffer = vertexBuffer;
         _ReadWriteBarrier();
         unsigned int stride = chunk->vertexSize;
-        int offset = chunk->unk44;
+        int offset = chunk->vertexByteOffset;
         Renderer::VertexStreamEntry stream;
         stream.stream = buffer;
         stream.offset = 0;
@@ -239,33 +239,33 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
             MeshChunk *mesh = boundingShape;
             if (mesh->indexCount > 0)
             {
-                drawBatch =
-                    driver->CreateIndexedBatch(indexBuffer, &streams, mesh->indexCount, mesh->unk30, mesh->unk40,
-                                               mesh->unk50, 0, mesh->vertexElements, vertexCount, 0, false);
+                drawBatch = driver->CreateIndexedBatch(indexBuffer, &streams, mesh->indexCount, mesh->primitiveType,
+                                                       mesh->baseVertex, mesh->startIndex, 0, mesh->vertexElements,
+                                                       vertexCount, 0, false);
             }
             else
             {
-                drawBatch =
-                    driver->CreateBatch(&streams, vertexCount, mesh->unk30, mesh->unk40, mesh->vertexElements, 0);
+                drawBatch = driver->CreateBatch(&streams, vertexCount, mesh->primitiveType, mesh->baseVertex,
+                                                mesh->vertexElements, 0);
             }
         }
 
-        node->CreateMaterialInstance(&name158);
+        node->CreateMaterialInstance(&materialName);
         Graphics::MaterialObjectInstance *material =
             static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
         if (material)
         {
             material->ApplyDeclaredTextures(L"");
-            if (unk174.target)
-                material->SetTextureParameterFromHandle(&s_diffuseName, &unk174);
-            if (unk17C.target)
-                material->SetTextureParameterFromHandle(&s_normalMapName, &unk17C);
-            if (unk184.target)
-                material->SetTextureParameterFromHandle(&s_specularMaskName, &unk184);
-            if (unk18C.target)
-                material->SetTextureParameterFromHandle(&s_tintMaskName, &unk18C);
-            if (unk194.target)
-                material->SetTextureParameterFromHandle(&s_heraldryMapName, &unk194);
+            if (diffuseMap.target)
+                material->SetTextureParameterFromHandle(&s_diffuseName, &diffuseMap);
+            if (normalMap.target)
+                material->SetTextureParameterFromHandle(&s_normalMapName, &normalMap);
+            if (specularMask.target)
+                material->SetTextureParameterFromHandle(&s_specularMaskName, &specularMask);
+            if (tintMask.target)
+                material->SetTextureParameterFromHandle(&s_tintMaskName, &tintMask);
+            if (heraldryMap.target)
+                material->SetTextureParameterFromHandle(&s_heraldryMapName, &heraldryMap);
         }
 
         if (unk1C0.InlineSize() != 0)
@@ -297,13 +297,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     }
     if (boundingShape)
     {
-        node->unk158 = boundingShape->unk54;
+        node->instanceCount = boundingShape->instanceCount;
     }
     return node;
 }
 
 // FUNCTION: 0x0057D7D0
-ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : unk1B0(0.0f, 0.0f, 0.0f, 0.0f)
+ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 0.0f)
 {
     Math::Float4 tint;
     tint.x = 1.0f;
@@ -318,16 +318,16 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : unk1B0(0.0f, 0.0f, 0.0f, 0.
     unk1A7 = 0;
     unk1A8 = 0;
     unk1A9 = 0;
-    unk154 = 0;
-    unk1AC = 0;
+    meshIndex = 0;
+    isVFXMesh = 0;
     // Copy the tint as four ordered 32-bit stores.
     const unsigned int *source = reinterpret_cast<const unsigned int *>(&tint);
-    volatile unsigned int *destination = reinterpret_cast<volatile unsigned int *>(&unk1B0);
+    volatile unsigned int *destination = reinterpret_cast<volatile unsigned int *>(&vfxColor);
     destination[0] = source[0];
     destination[1] = source[1];
     destination[2] = source[2];
     destination[3] = source[3];
-    unk1AA = 0;
+    useVariationTint = 0;
     unk1AB = 0;
 }
 
@@ -359,7 +359,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeM
     int n1 = list.InlineSize();
     e.number = n1;
     unsigned int stride0 = boundingShape->vertexSize;
-    unsigned int kind0 = boundingShape->unk44;
+    unsigned int kind0 = boundingShape->vertexByteOffset;
     e.byteOffset = kind0;
     e.stride = stride0;
     list.push_back(e);
@@ -370,40 +370,38 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeM
         key = GetAddress_0xC0();
         morph = counter->Get();
         entry = morph->nodes.FindOrDefault(*key);
-        if (entry->unk10 != 0)
+        if (entry->vertexStream != 0)
         {
-            unsigned int id = entry->unk18;
+            unsigned int id = entry->vertexCount;
             if (id == boundingShape->vertexCount)
             {
-                e.stream = entry->unk10;
+                e.stream = entry->vertexStream;
                 int n2 = list.InlineSize();
                 e.number = n2;
-                VertexElement *morphDecl = reinterpret_cast<VertexElement *>(entry->unk14);
+                VertexElement *morphDecl = entry->vertexDeclaration;
                 const unsigned int stride = GetVertexStride(morphDecl);
                 e.stride = stride;
                 e.byteOffset = 0;
                 list.push_back(e);
                 unsigned int nVert = CountVertexElements(boundingShape->vertexElements);
-                VertexElement *morphElements = reinterpret_cast<VertexElement *>(entry->unk14);
+                VertexElement *morphElements = entry->vertexDeclaration;
                 unsigned int nEntry = CountVertexElements(morphElements);
                 GraphicsStructures::VertexElement *elems = new GraphicsStructures::VertexElement[nVert];
                 unsigned int count = nVert - 1;
                 for (unsigned int i = 0; i < count; ++i)
                 {
-                    elems[i].unk8 = boundingShape->vertexElements[i].unk8;
-                    elems[i].unk14 = boundingShape->vertexElements[i].unk14;
-                    elems[i].unk4 = boundingShape->vertexElements[i].unk4;
+                    elems[i].type = boundingShape->vertexElements[i].type;
+                    elems[i].method = boundingShape->vertexElements[i].method;
+                    elems[i].offset = boundingShape->vertexElements[i].offset;
                     elems[i].stream = boundingShape->vertexElements[i].stream;
                     elems[i].usage = boundingShape->vertexElements[i].usage;
                     elems[i].usageIndex = boundingShape->vertexElements[i].usageIndex;
                     for (unsigned int j = 0; j < nEntry - 1; ++j)
                     {
-                        if (reinterpret_cast<VertexElement *>(entry->unk14)[j].usage ==
-                                boundingShape->vertexElements[i].usage &&
-                            reinterpret_cast<VertexElement *>(entry->unk14)[j].usageIndex ==
-                                boundingShape->vertexElements[i].usageIndex)
+                        if (entry->vertexDeclaration[j].usage == boundingShape->vertexElements[i].usage &&
+                            entry->vertexDeclaration[j].usageIndex == boundingShape->vertexElements[i].usageIndex)
                         {
-                            elems[i].unk4 = reinterpret_cast<VertexElement *>(entry->unk14)[j].unk4;
+                            elems[i].offset = entry->vertexDeclaration[j].offset;
                             elems[i].stream = n2;
                             break;
                         }
@@ -428,14 +426,14 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeM
         void *pvVar4 = param3 ? param3 : boundingShape->vertexElements;
         if ((unsigned)boundingShape->indexCount > 0)
         {
-            node->drawBatch =
-                pGVar8->CreateIndexedBatch(indexBuffer, &list, boundingShape->indexCount, boundingShape->unk30,
-                                           boundingShape->unk40, boundingShape->unk50, 0, pvVar4, vertexCount, 0, 0);
+            node->drawBatch = pGVar8->CreateIndexedBatch(indexBuffer, &list, boundingShape->indexCount,
+                                                         boundingShape->primitiveType, boundingShape->baseVertex,
+                                                         boundingShape->startIndex, 0, pvVar4, vertexCount, 0, 0);
         }
         else
         {
-            node->drawBatch =
-                pGVar8->CreateBatch(&list, vertexCount, boundingShape->unk30, boundingShape->unk40, pvVar4, 0);
+            node->drawBatch = pGVar8->CreateBatch(&list, vertexCount, boundingShape->primitiveType,
+                                                  boundingShape->baseVertex, pvVar4, 0);
         }
     }
     ::operator delete(param3);

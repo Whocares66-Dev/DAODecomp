@@ -7,7 +7,7 @@ class PhysicsObjectStandIn
 {
   public:
     virtual void vf00();
-    virtual PhysicsObjectStandIn *vf01();
+    virtual PhysicsObjectStandIn *GetActor();
     virtual void vf02();
     virtual void vf03();
     virtual void vf04();
@@ -16,7 +16,7 @@ class PhysicsObjectStandIn
     virtual void vf07();
     virtual void vf08();
     virtual void vf09();
-    virtual float *vf0A(void *out);
+    virtual float *GetGlobalPosition(void *out);
     virtual void vf0B();
     virtual void vf0C();
     virtual void vf0D();
@@ -28,21 +28,21 @@ class PhysicsObjectStandIn
     virtual void vf13();
     virtual void vf14();
     virtual void vf15();
-    virtual unsigned short vf16();
+    virtual unsigned short GetGroup();
     virtual void vf17();
     virtual void vf18();
     virtual void vf19();
     virtual void vf1A();
     virtual void vf1B();
     virtual void vf1C();
-    virtual bool vf1D();
+    virtual bool IsDynamic();
     virtual void vf1E();
     virtual void vf1F();
     virtual void vf20();
     virtual void vf21();
     virtual void vf22();
     virtual void vf23();
-    virtual int *vf24(void *out);
+    virtual int *GetGroupsMask(void *out);
     virtual void vf25();
     virtual void vf26();
     virtual void vf27();
@@ -64,7 +64,7 @@ class PhysicsObjectStandIn
     virtual void vf37();
     virtual void vf38();
     virtual void vf39();
-    virtual float *vf3A(void *out);
+    virtual float *GetLinearVelocity(void *out);
 };
 
 namespace Physics
@@ -81,20 +81,20 @@ struct TriggerEventObjImp : public Physics::TriggerEventObj
     struct Inner
     {
         int unk0;
-        void *unk4;
+        void *userData; // NxActor::userData
     };
     __declspec(align(16)) struct Vec4
     {
         float x, y, z, w;
     };
     char pad_0004[0xC];          // +0x0 unproven
-    Inner *unk10;                // +0x10 own, 2 files
+    Inner *actor;                // +0x10 own, 2 files
     char pad_0014[0xC];          // +0x14 unproven
-    Vec4 unk20;                  // +0x20 own, 1 files [type?]
-    unsigned unk30;              // +0x30 own, 1 files [width from tsv]
-    int unk34;                   // +0x34 own, 1 files
+    Vec4 linearVelocity;         // +0x20 own, 1 files [type?]
+    unsigned actorGroup;         // +0x30 own, 1 files [width from tsv]
+    int groupsMaskBits0;         // +0x34 own, 1 files
     char pad_0038[0x8];          // +0x38 unproven
-    Vec4 unk40;                  // +0x40 own, 1 files [width from tsv]
-    PhysicsObjectStandIn *unk50; // +0x50 own, 1 files
+    Vec4 globalPosition;         // +0x40 own, 1 files [width from tsv]
+    PhysicsObjectStandIn *shape; // +0x50 own, 1 files
 };
 } // namespace Physics

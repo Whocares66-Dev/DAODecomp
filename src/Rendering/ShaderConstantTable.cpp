@@ -143,11 +143,11 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
 
         if (cd.Class == D3DXPC_MATRIX_COLUMNS)
         {
-            param->unk28 = 2;
+            param->parameterShape = 2;
         }
         else if (cd.Rows * cd.Columns == 1)
         {
-            param->unk28 = 3;
+            param->parameterShape = 3;
         }
 
         if (cd.DefaultValue != 0)

@@ -64,23 +64,23 @@ class FacialAnimationManager : public IFacialAnimationManager
     static ECBase::ECString s_fxaExtension;
     static ECBase::ECString s_fxeExtension; // 0x00C39F0C
 
-    unsigned char flag4;                                         // +0x4
-    unsigned char flag5;                                         // +0x5: 1 once Initialize has started the FaceFX SDK
-    StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> unk8; // +0x8: loaded animation sets (0x48 bytes)
+    unsigned char hasShutDown;                                       // +0x4
+    unsigned char sdkInitialized;                                    // +0x5
+    StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> animSets; // +0x8: loaded animation sets (0x48 bytes)
     ECBase::ECDynArray<FacialAnimationPlayer *> players; // +0x50 (0x10 bytes, constructor 0x0040D610; element type
                                                          // INFERRED, as the library notes for
                                                          // ECDynArray<FacialAnimationPlayer*>::s_default 0x00C39F28)
-    StringMap<FacialAnimationBlueprint *, ECBase::ECString> unk60; // +0x60: blueprints by name (0x48 bytes)
-    Multithreading::Mutex mutexA8;                                 // +0xA8 (0x20 bytes, constructor 0x004CB280)
-    unsigned char ignoreVoicePosition;                             // +0xC8
-    char pad_00C9[0x3];                                            // +0xC9 to the end, nothing proves a field
+    StringMap<FacialAnimationBlueprint *, ECBase::ECString> blueprints; // +0x60: blueprints by name (0x48 bytes)
+    Multithreading::Mutex mutexA8;                                      // +0xA8 (0x20 bytes, constructor 0x004CB280)
+    unsigned char ignoreVoicePosition;                                  // +0xC8
+    char pad_00C9[0x3];                                                 // +0xC9 to the end, nothing proves a field
 };
 } // namespace FacialAnimation
 #include <stddef.h>
 typedef char FacialAnimationManager_size[sizeof(FacialAnimation::FacialAnimationManager) == 0xCC ? 1 : -1];
-typedef char FacialAnimationManager_o8[offsetof(FacialAnimation::FacialAnimationManager, unk8) == 0x8 ? 1 : -1];
+typedef char FacialAnimationManager_o8[offsetof(FacialAnimation::FacialAnimationManager, animSets) == 0x8 ? 1 : -1];
 typedef char FacialAnimationManager_o50[offsetof(FacialAnimation::FacialAnimationManager, players) == 0x50 ? 1 : -1];
-typedef char FacialAnimationManager_o60[offsetof(FacialAnimation::FacialAnimationManager, unk60) == 0x60 ? 1 : -1];
+typedef char FacialAnimationManager_o60[offsetof(FacialAnimation::FacialAnimationManager, blueprints) == 0x60 ? 1 : -1];
 typedef char FacialAnimationManager_oA8[offsetof(FacialAnimation::FacialAnimationManager, mutexA8) == 0xA8 ? 1 : -1];
 typedef char
     FacialAnimationManager_oC8[offsetof(FacialAnimation::FacialAnimationManager, ignoreVoicePosition) == 0xC8 ? 1 : -1];

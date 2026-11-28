@@ -5,11 +5,11 @@ class RefreshTacticsDataMessage : public Messages::GameMessage
   public:
     RefreshTacticsDataMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        readItemTemplateFallback = 0;
     }
     RefreshTacticsDataMessage(const RefreshTacticsDataMessage &o) : Messages::GameMessage(o)
     {
-        unk4 = o.unk4;
+        readItemTemplateFallback = o.readItemTemplateFallback;
     }
     virtual void *GetName();
     virtual void vf1C();
@@ -26,5 +26,5 @@ class RefreshTacticsDataMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static void *Create();
-    int unk4;
+    int readItemTemplateFallback;
 };

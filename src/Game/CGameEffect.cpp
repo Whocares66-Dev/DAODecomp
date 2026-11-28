@@ -95,9 +95,9 @@ void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect *effect, int creato
     CCObject *obj = g_clientExoApp->GetObjectById(creatorId);
     if (obj != 0)
     {
-        if (obj->vf0C() != 0)
+        if (obj->AsAreaOfEffectObject() != 0)
         {
-            creatorId = reinterpret_cast<CCAreaOfEffectObject *>(obj->vf0C())->creatorId;
+            creatorId = reinterpret_cast<CCAreaOfEffectObject *>(obj->AsAreaOfEffectObject())->creatorId;
         }
     }
     effect->SetCreator(creatorId);
@@ -277,8 +277,9 @@ void CGameEffect::WriteToSave(void *resGff, unsigned int parentStruct, void *blo
 
     void *ps = (void *)parentStruct;
 
-    if ((*(int *)blockRef != 0) ? (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, true)
-                                : (a.block = 0, a.unk4 = 0, a.offset = 0, b.block = 0, b.unk4 = 0, b.offset = 0, false))
+    if ((*(int *)blockRef != 0)
+            ? (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, true)
+            : (a.block = 0, a.blockOffset = 0, a.offset = 0, b.block = 0, b.blockOffset = 0, b.offset = 0, false))
     {
         blockRef = (void *)(unsigned int)id;
         this_00->SetInt32(0x40e5, &blockRef);
@@ -334,10 +335,10 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int parentStruct, Gff4:
     if (*(int *)block != 0)
     {
         v1.block = 0;
-        v1.unk4 = 0;
+        v1.blockOffset = 0;
         v1.offset = 0;
         v2.block = 0;
-        v2.unk4 = 0;
+        v2.blockOffset = 0;
         v2.offset = 0;
         blockRef = 0;
         this->id = block->GetRawDword(0x40e5, (unsigned int *)&blockRef);
@@ -377,10 +378,10 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int parentStruct, Gff4:
     else
     {
         v1.block = 0;
-        v1.unk4 = 0;
+        v1.blockOffset = 0;
         v1.offset = 0;
         v2.block = 0;
-        v2.unk4 = 0;
+        v2.blockOffset = 0;
         v2.offset = 0;
         this->id = resGff->ReadFieldDWORD((void *)parentStruct, "Id", (int *)&blockRef, 0);
         this->effectType = resGff->ReadFieldWORD((unsigned int *)parentStruct, "Type", (int *)&blockRef, 0);

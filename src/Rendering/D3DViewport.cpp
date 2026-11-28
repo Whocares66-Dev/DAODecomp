@@ -28,31 +28,31 @@ void D3DDriver::D3DViewport::Apply()
     D3DWrappedDriver *w = (D3DWrappedDriver *)((VoidGetFn)(*(void ***)drv)[63])(drv);
     void *dev = w->device;
     void **vt = *(void ***)dev;
-    ((SetViewportFn)vt[47])(dev, &unk4);
+    ((SetViewportFn)vt[47])(dev, &left);
 }
 
 // From src/Rendering/0x0086FE50_D3DDriver_D3DViewport_Set.cpp
 // FUNCTION: 0x0086FE50
 void D3DDriver::D3DViewport::Set(int x, int y, int width, int height, float minZ, float maxZ)
 {
-    unk14 = minZ;
-    unk4 = x;
-    unk18 = maxZ;
-    unk8 = y;
-    unkC = width;
-    unk10 = height;
+    minDepth = minZ;
+    left = x;
+    maxDepth = maxZ;
+    top = y;
+    this->width = width;
+    this->height = height;
 }
 
 // From src/Rendering/0x0086FE80_D3DDriver_D3DViewport_D3DViewport.cpp
 // FUNCTION: 0x0086FE80
 D3DDriver::D3DViewport::D3DViewport()
 {
-    unk4 = 0;
-    unk8 = 0;
-    unkC = 0;
-    unk10 = 0;
-    unk14 = 0;
-    unk18 = 0;
+    left = 0;
+    top = 0;
+    width = 0;
+    height = 0;
+    minDepth = 0;
+    maxDepth = 0;
 }
 
 Graphics::IViewport::~IViewport()

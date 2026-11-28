@@ -18,13 +18,13 @@ Vector3f ToNxVec3(const NxVec3 &v);                    // 0x00837A40
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     out->point.CopyFrom(reinterpret_cast<const Math::CollisionOutputParameter::Point3 &>(v));
-    out->i4 |= 1;
+    out->writtenFields |= 1;
 }
 
 static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
     out->normal.CopyFrom(reinterpret_cast<const Math::CollisionOutputParameter::Point3 &>(v));
-    out->i4 |= 2;
+    out->writtenFields |= 2;
 }
 
 // FUNCTION: 0x00821F10
@@ -42,25 +42,25 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
         hitOwner = GetActorOwner(actor);
         if (hitOwner)
         {
-            result->i3C = (int)hitOwner;
+            result->physicsActor = (int)hitOwner;
             int v = hitOwner->GetOwnerSimulatable();
             Math::CollisionOutputParameter *rec = result;
-            rec->i4 |= 8;
-            rec->i24 = v;
+            rec->writtenFields |= 8;
+            rec->ownerSimulatable = v;
         }
         SetHitPoint(result, ToNxVec3(hit.worldImpact));
         SetHitNormal(result, ToNxVec3(hit.worldNormal));
         Math::CollisionOutputParameter *rec;
         unsigned cv = hit.shape->getGroupsMask().bits0;
         rec = result;
-        rec->i4 |= 4;
-        rec->i20 = cv;
+        rec->writtenFields |= 4;
+        rec->collisionMask = cv;
         unsigned id = GetActorObjectId(actor);
         rec = result;
-        rec->i4 |= 16;
-        rec->i28 = id;
-        result->i34 = GetActorRoomId(actor);
-        result->i38 = GetActorSoundMaterial(actor);
+        rec->writtenFields |= 16;
+        rec->objectId = id;
+        result->roomId = GetActorRoomId(actor);
+        result->soundMaterial = GetActorSoundMaterial(actor);
     }
     return true;
 }

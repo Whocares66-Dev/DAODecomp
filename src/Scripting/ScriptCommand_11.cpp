@@ -49,19 +49,19 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
         ScriptVariableTable *backend;
         if (obj->objectType == 4)
         {
-            backend = GetVariables(obj->vf08(), &CCArea::variableTable);
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
         }
         else if (obj->objectType == 3)
         {
-            backend = GetVariables(obj->vf1C(), &CCModule::variableTable);
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
         }
         else
         {
-            if (obj->vf18() == 0)
+            if (obj->AsObject() == 0)
             {
                 return 0;
             }
-            backend = GetVariables(obj->vf18(), &CCObject::scriptVariables);
+            backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
         }
         if (backend != 0)
         {

@@ -854,13 +854,13 @@ void Conversation::MarkParticipantForRemoval(unsigned int objectId)
 bool Conversation::ReleaseParticipant(unsigned int objectId)
 {
     Participant *p = (Participant *)FindParticipant(objectId);
-    if (p != 0 && p->unk4 == 1)
+    if (p != 0 && p->bound == 1)
     {
         CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
         if (obj != 0)
         {
             CCCreature *host = obj->GetCreature();
-            if (host != 0 && p->unk10 > 0)
+            if (host != 0 && p->ambientAnimPattern > 0)
             {
                 ScriptVariableTable *sb = &host->scriptVariables;
                 if (sb != 0)
@@ -874,15 +874,15 @@ bool Conversation::ReleaseParticipant(unsigned int objectId)
                     sb->ForScript_SetLocalInt(&key, v | 1, 1, true);
                     key.table = 0;
                     key.mode = 3;
-                    sb->ForScript_SetLocalInt(&key, p->unk10, 1, true);
+                    sb->ForScript_SetLocalInt(&key, p->ambientAnimPattern, 1, true);
                 }
             }
         }
         ReleaseObjectFromSceneByObjectId(objectId);
-        p->unkC = 0.0f;
-        p->unk8 = -1;
-        p->unk10 = -1;
-        p->unk4 = 0;
+        p->poseTime = 0.0f;
+        p->poseId = -1;
+        p->ambientAnimPattern = -1;
+        p->bound = 0;
         p->marked = 1;
         return true;
     }
@@ -1181,7 +1181,7 @@ void Conversation::MarkLineSeenInGame(int line)
         CCParty *party = g_clientExoApp->GetParty();
         if (party != 0)
         {
-            PushBackUnique(party->seenLines, dlg->GetLineText(line).unk04);
+            PushBackUnique(party->seenLines, dlg->GetLineText(line).stringId);
         }
     }
 }
@@ -1257,10 +1257,10 @@ void Conversation::AddParticipant(unsigned int objectId)
     if (found == 0)
     {
         Participant v;
-        v.unk8 = -1;
-        v.unkC = 0.0f;
-        v.unk10 = -1;
-        v.unk4 = 0;
+        v.poseId = -1;
+        v.poseTime = 0.0f;
+        v.ambientAnimPattern = -1;
+        v.bound = 0;
         v.marked = 0;
         v.objectId = objectId;
         participants.push_back(v);
@@ -1276,16 +1276,16 @@ void Conversation::AddParticipant(unsigned int objectId)
 bool Conversation::BindParticipant(unsigned int objectId)
 {
     AddParticipant(objectId);
-    char *p = reinterpret_cast<char *>(FindParticipant(objectId));
-    if (p[4] == 0)
+    Participant *p = static_cast<Participant *>(FindParticipant(objectId));
+    if (p->bound == 0)
     {
         CAmbientDialogManager::Get()->Clear(objectId, 0, 0);
         BindObjectForSceneByObjectId(objectId);
-        *reinterpret_cast<float *>(p + 0xc) = 0.0f;
-        *reinterpret_cast<int *>(p + 8) = -1;
-        *reinterpret_cast<int *>(p + 0x10) = -1;
-        p[5] = 0;
-        p[4] = 1;
+        p->poseTime = 0.0f;
+        p->poseId = -1;
+        p->ambientAnimPattern = -1;
+        p->marked = 0;
+        p->bound = 1;
     }
     return true;
 }
@@ -1476,7 +1476,7 @@ void Conversation::BindObjectForSceneByObjectId(unsigned int objectId)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
-        CCObject *r = (CCObject *)obj->vf18();
+        CCObject *r = (CCObject *)obj->AsObject();
         if (r != 0)
         {
             BindObjectForScene(r);
@@ -1612,7 +1612,7 @@ void Conversation::ReleaseObjectFromSceneByObjectId(int objectId)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
-        int r = obj->vf18();
+        int r = obj->AsObject();
         if (r != 0)
         {
             ReleaseObjectFromScene((CCObject *)r);
@@ -1748,7 +1748,7 @@ class CutscenePlayer
     Quaternion viewOrientation;
     float viewFov;
     int state;
-    unsigned char unk98;
+    unsigned char ownsScene;
     unsigned char flags;
     __declspec(align(16)) Math::Vector4f stagePosition;
     Quaternion stageOrientation;
@@ -1759,17 +1759,17 @@ class CutscenePlayer
     int speakingLines;
     ECBase::ECDynArray<BindRecord> bindRecords;
     ECBase::ECDynArray<unsigned int> usedObjectIds;
-    Resources unk10C;
+    Resources cutsceneResource;
     bool holdAtEnd;
     bool yieldWhileBinding;
     int warmUp;
-    bool unk118;
+    bool seekMode;
     bool playedThrough;
     bool showLoadingScene;
     bool animSoundEvents;
     bool playUntilVoCompletes;
     bool stageAtCurrentLocation;
-    bool unk11E;
+    bool periodicRealignment;
     unsigned int stageSpeakerId;
     ECBase::ECString animatic;
     ECBase::ECString blendtree;
@@ -1809,11 +1809,11 @@ class CutscenePlayer
 CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECString &name)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
       savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), unk2C(), stageResRef(),
-      viewOrientation((InitializePosition(viewPosition), 0), 0, 0, 1), viewFov(45.0f), state(2), unk98(0), flags(0),
+      viewOrientation((InitializePosition(viewPosition), 0), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
       stageOrientation((InitializePosition(stagePosition), 0), 0, 0, 1), field0xC0(), stageData(0), stageSize(0),
-      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), unk10C(), holdAtEnd(false),
-      yieldWhileBinding(true), unk118(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
-      unk11E(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
+      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false),
+      yieldWhileBinding(true), seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
+      periodicRealignment(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
       skipMarkers((InitializePosition(conversationTurnOffset), 0)), soundProjects(), jumpTarget(0.0f), skipped(false),
       preloads(), actors(), cameraActor(0), lodCurves(), lodOriginOri((InitializePosition(lodOriginPos), 0), 0, 0, 1),
       henchmanTag(), henchmanActor(0)
@@ -1824,9 +1824,9 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECS
     ownerId = 0xffffffff;
     if (EclipseGame::Get() != 0)
     {
-        if (EclipseGame::Get()->unk254 != 0.0f)
+        if (EclipseGame::Get()->captureFrameRate != 0.0f)
         {
-            fps = EclipseGame::Get()->unk254;
+            fps = EclipseGame::Get()->captureFrameRate;
         }
     }
     unk2C = name;

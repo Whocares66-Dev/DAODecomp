@@ -950,17 +950,17 @@ void Renderer::LightManagerDefault::RemoveObject(void *object)
 void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile obj)
 {
     LightSourceObject *o = obj;
-    int kind = o->vf07();
+    int kind = o->GetKind();
     if (kind == 1 || kind == 10 || kind == 8)
     {
-        if ((o->flags24 & 0x4000) == 0)
+        if ((o->flags & 0x4000) == 0)
         {
             bool a = false;
             bool b = false;
-            o = o->vf0e();
+            o = o->GetOwnerObject();
             if (o != 0)
             {
-                if (o->vf29() & 0x10000)
+                if (o->GetFlags() & 0x10000)
                 {
                     a = true;
                     b = true;

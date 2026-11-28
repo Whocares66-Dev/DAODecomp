@@ -16,17 +16,17 @@ class GUIPRCDialogResultMessage : public Messages::Message
     virtual void *GetName(); // new slot 6, matched, 0x007234D0
     GUIPRCDialogResultMessage() : Messages::Message()
     {
-        unk4 = 0;
-        unk8 = 0;
+        dialogChoice = 0;
+        contentIndex = 0;
     }
     GUIPRCDialogResultMessage(const GUIPRCDialogResultMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
+        dialogChoice = other.dialogChoice;
+        contentIndex = other.contentIndex;
     }
     virtual void Read(void *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    int unk4; // +0x4 own, 2 files
-    int unk8; // +0x8 own, 2 files
+    int dialogChoice; // +0x4 own, 2 files
+    int contentIndex; // +0x8 own, 2 files
 };

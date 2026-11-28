@@ -132,8 +132,8 @@ void Renderer::ShadowMaps::CreateBlurFilters()
     if (s_partitions && s_effect && !s_temporaryTarget)
     {
         s_temporaryTarget = (FBRenderTargetResource *)CreateFrameBufferResource(L"ISMTemporaryTarget", 0);
-        s_temporaryTarget->unk2C = s_mapSize;
-        s_temporaryTarget->unk30 = s_mapSize;
+        s_temporaryTarget->width = s_mapSize;
+        s_temporaryTarget->height = s_mapSize;
         s_temporaryTarget->SetFormat(s_mapFormat);
         if (s_temporaryTarget->Create())
         {
@@ -156,14 +156,14 @@ void Renderer::ShadowMaps::CreateBlurFilters()
                 {
                     s_partitions[i].horizontalBlurWidth = new FBIAssignFloat32(h, L"fBlurWidth", s_initialBlurWidth);
                     s_partitions[i].verticalBlurWidth = new FBIAssignFloat32(v, L"fBlurWidth", s_initialBlurWidth);
-                    h->SetTextureParameter(EffectName(L"Decal0"), &s_partitions[i].shadowTarget->sync58);
+                    h->SetTextureParameter(EffectName(L"Decal0"), &s_partitions[i].shadowTarget->textureHandle);
                     h->AddInstruction(s_partitions[i].horizontalBlurWidth);
                     h->AddInstruction(new FBIAssignFloat32(
                         h, L"fWindowWidth",
                         static_cast<float>(static_cast<unsigned int>(s_partitionDescriptions[i].mapSize))));
                     h->AddInstruction(new FBIBindTarget((RenderTarget *)s_temporaryTarget, 0, 0));
                     h->AddInstruction(new FBIRunSemantic(h, h->FindSemantic(L"HBlurShadow"), s_temporaryTarget));
-                    v->SetTextureParameter(EffectName(L"Decal0"), &s_temporaryTarget->sync58);
+                    v->SetTextureParameter(EffectName(L"Decal0"), &s_temporaryTarget->textureHandle);
                     v->AddInstruction(s_partitions[i].verticalBlurWidth);
                     v->AddInstruction(new FBIAssignFloat32(
                         v, L"fWindowHeight",

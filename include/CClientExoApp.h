@@ -206,8 +206,8 @@ class CClientExoApp : public SmartData::SmartObject
     CProjectileManager *projectileManager;         // +0x104: 0x005D5125 mov [esi+0x104],eax in
                                                    // LoadModuleResources
     void *unk108;                                  // +0x108: zeroed 0x005DC638
-    World *field10C;                               // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
-    GraphicsDriver *unk110;                        // +0x110: zeroed 0x005DC644
+    World *world;                                  // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
+    GraphicsDriver *graphicsDriver;                // +0x110: zeroed 0x005DC644
     GameModeController *gameModeController;        // +0x114: 0x005D5E70 mov
                                                    // ecx,[ecx+0x114] in GetGameMode
     Pathfinding::World *pathfindingWorld;          // +0x118: 0x006B6079 mov ecx,[edx+0x118] in
@@ -249,26 +249,26 @@ class CClientExoApp : public SmartData::SmartObject
     int unk1D4;
     int unk1D8;
     CClientVirtualMachineCommands *clientVirtualMachineCommands; // +0x1DC: 0x005DBB91
-    NameRegistry *field1E0;                                      // +0x1E0: 0x005D741D in ShutdownGame
+    NameRegistry *nameRegistry;                                  // +0x1E0: 0x005D741D in ShutdownGame
     CVirtualMachineCommands *scriptCommands;                     // +0x1E4: 0x005DBE22 in Initialize
     int field1E8;                                                // +0x1E8: 0x00A341A4 in CNetLayer::DisconnectFromHost
     ECBase::ECDynArray<ECBase::ECString> v1ec;                   // +0x1EC: 0x005DC721
     int unk1FC;                                                  // +0x1FC
     int unk200;
-    int unk204; // set to 1 0x005DC732
+    int playStartupMovies; // set to 1 0x005DC732
     int unk208;
     int unk20C;                                      // 0x005DC752 from [0xb5940c]
     int conversationParameter;                       // +0x210: 0x007EEDF1 in Conversation::RunAction
     unsigned char conversationAmbient;               // +0x214: 0x007EEE00 in RunAction
     ECBase::ECString str218;                         // +0x218: 0x005DC764
     ECBase::ECString str234;                         // +0x234: 0x005DC774
-    unsigned int unk250;                             // +0x250
-    unsigned int unk254;                             // +0x254
+    unsigned int pendingLoadSlot;                    // +0x250
+    unsigned int pendingLoadSlotKind;                // +0x254
     ECBase::ECDynArray<ECBase::ECString> v258;       // +0x258: 0x005DC785
     ECBase::ECDynArray<ECBase::ECString> v268;       // +0x268: 0x005DC796
     ECBase::ECDynArray<ECBase::ECString> v278;       // +0x278: 0x005DC7A7
     ECBase::ECDynArray<ECBase::ECString> v288;       // +0x288: 0x005DC7B8
-    bool unk298;                                     // +0x298: cleared 0x005DC7C8
+    bool addInWarningAccepted;                       // +0x298: cleared 0x005DC7C8
     bool field_0x299;                                // +0x299: 0x005DAE19 in
                                                      // HandleMessage_LoadModuleSkipUnauthorizedMessage
     ECBase::ECString moduleName;                     // +0x29C: 0x005DC7D4

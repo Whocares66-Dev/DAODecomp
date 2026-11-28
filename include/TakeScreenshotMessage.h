@@ -24,6 +24,6 @@ class TakeScreenshotMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static void *Create();
-    bool flag4;
-    std::wstring name8, name24, name40, name5c;
+    bool hideInterface;
+    std::wstring title, description, screenshotType, storyEventIdText;
 };

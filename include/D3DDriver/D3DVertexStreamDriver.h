@@ -24,24 +24,24 @@ class D3DStateCache;
 class D3DVertexStream : public Graphics::VertexRenderStream
 {
   public:
-    D3DVertexStream(unsigned int size) : size1C(size)
+    D3DVertexStream(unsigned int size) : bufferSize(size)
     {
     }
     virtual ~D3DVertexStream() = 0;
-    virtual int vf04()
+    virtual int GetStreamFlags()
     {
         return unk4;
     }
     virtual void *Lock(unsigned, unsigned, unsigned) = 0;
     virtual void Unlock() = 0;
-    virtual unsigned int vf10()
+    virtual unsigned int GetBufferSize()
     {
-        return size1C;
+        return bufferSize;
     }
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *) = 0;
-    virtual unsigned char *vf18() = 0;
-    virtual void vf1C() = 0;
-    unsigned int size1C;
+    virtual unsigned char *GetShadowCopy() = 0;
+    virtual IDirect3DVertexBuffer9 *GetVertexBuffer() = 0;
+    unsigned int bufferSize;
 };
 inline D3DVertexStream::~D3DVertexStream()
 {
@@ -56,8 +56,8 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     virtual void *Lock(unsigned, unsigned, unsigned);
     virtual void Unlock();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
-    virtual unsigned char *vf18();
-    virtual void vf1C();
+    virtual unsigned char *GetShadowCopy();
+    virtual IDirect3DVertexBuffer9 *GetVertexBuffer();
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
@@ -68,6 +68,6 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     unsigned int usage;
     void *shadowCopy;
     int pad3C, pad40, pad44;
-    int frequencyMode, unk4C;
+    int frequencyMode, streamFrequency;
 };
 } // namespace D3DDriver

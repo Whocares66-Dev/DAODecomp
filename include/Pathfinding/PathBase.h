@@ -9,29 +9,28 @@ class PathBase
   public:
     ~PathBase();
     PathBase();
-    bool flag0;               // +0x0 own, 1 files [type?]
-    bool flag1;               // +0x1 own, 1 files
-    char pad_0002[0x2];       // +0x2 unproven
-    std::vector<void *> vecA; // +0x4 own, 1 files; overlapped by weaker: PathVec vecA +0x8
-    std::vector<void *> vecB; // +0x14 own, 1 files; also: int unk14 (own, 1
-                              // files); overlapped by weaker: PathVec vecB +0x18
-    int unk24;                // +0x24 own, 1 files
-    int unk28;                // +0x28 own, 1 files
-    int unk2C;                // +0x2C own, 1 files
-    int unk30;                // +0x30 own, 1 files
-    int unk34;                // +0x34 own, 1 files
-    volatile float unk38;     // +0x38 own, 1 files [width from tsv]
-    int unk3C;                // +0x3C own, 1 files
-    int unk40;                // +0x40 own, 1 files
-    int unk44;                // +0x44 own, 1 files
-    int unk48;                // +0x48 own, 1 files
-    int unk4C;                // +0x4C own, 1 files
-    float unk50;              // +0x50 own, 1 files
-    float unk54;              // +0x54 own, 1 files
-    float unk58;              // +0x58 own, 1 files
-    int unk5C;                // +0x5C own, 1 files
-    float unk60;              // +0x60 own, 1 files
-    float unk64;              // +0x64 own, 1 files
-    float unk68;              // +0x68 own, 1 files
+    bool hasValidSearch;               // +0x0
+    bool routeSearchDone;              // +0x1
+    char pad_0002[0x2];                // +0x2 unproven
+    std::vector<void *> abstractRoute; // +0x4
+    std::vector<void *> superRoute;    // +0x14
+    int stepCount;                     // +0x24
+    int legStartCell;                  // +0x28
+    int abstractRouteIndex;            // +0x2C
+    int smoothedThroughIndex;          // +0x30
+    int collapseEndIndex;              // +0x34
+    volatile float tailLength;         // +0x38
+    int cornersCutThroughIndex;        // +0x3C
+    int cornerPassCount;               // +0x40
+    int smoothingStartIndex;           // +0x44
+    int incompleteLegCount;            // +0x48
+    int unk4C;                         // +0x4C
+    float startX;                      // +0x50
+    float startY;                      // +0x54
+    float startZ;                      // +0x58
+    int unk5C;                         // +0x5C
+    float goalX;                       // +0x60
+    float goalY;                       // +0x64
+    float goalZ;                       // +0x68
 };
 } // namespace Pathfinding

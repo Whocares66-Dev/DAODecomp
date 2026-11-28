@@ -3,6 +3,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
+#include "Resources.h"
 #include "ECBase/ECString.h"
 
 namespace ECBase
@@ -170,7 +171,7 @@ class CutscenePlayer
                                                 // identity at 0x007E2769..0x007E277D)
     float viewFov;                              // +0x090 (SetView 0x007CD089; the constructor stores 45.0)
     int state;                                  // +0x094: 2 in the constructor, 0 after Load, 6 when Load fails
-    unsigned char unk98;                        // +0x098 (Update 0x007E3D30 case 2 tests it)
+    unsigned char ownsScene;                    // +0x098 (Update 0x007E3D30 case 2 tests it)
     unsigned char flags;                        // +0x099 (Update tests 2 and 4)
     char unk09A[0xA0 - 0x9A];                   // +0x09A
     Math::Vector4f stagePosition;               // +0x0A0 (SetStage 0x007CDC55 movaps)
@@ -191,28 +192,19 @@ class CutscenePlayer
                                                 // std::vector<unsigned> member here instantiates
                                                 // the vector before files that specialise it;
                                                 // Actor::Bind casts)
-    char unk10C[0x110 - 0x10C];                 // +0x10C
+    Resources cutsceneResource;                 // +0x10C (0x007E26E0 loads the cutscene resource)
     bool holdAtEnd;                             // +0x110
     bool yieldWhileBinding;                     // +0x111
     char unk112[2];
-    int warmUp;            // +0x114
-    bool field_0x118;      // +0x118 (Update 0x007E3D30 case 5 tests it)
-    bool playedThrough;    // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
-                           // clears it)
-    bool showLoadingScene; // +0x11A
-    union {
-        unsigned char unk11B[2]; // +0x11B
-        struct
-        {
-            bool animSoundEvents;      // +0x11B (Load 0x007E20E1 from field 5012;
-                                       // DispatchMappedCreatureAnimationSounds tests it;
-                                       // the constructor sets 1)
-            bool playUntilVoCompletes; // +0x11C (Load 0x007E210A from field 5018;
-                                       // IsFinished 0x007CD29C tests it)
-        };
-    };
+    int warmUp;                                          // +0x114
+    bool seekMode;                                       // +0x118 (Update 0x007E3D30 case 5 tests it)
+    bool playedThrough;                                  // +0x119 (Skip 0x007CD110 sets it, Start 0x007CD0E1
+                                                         // clears it)
+    bool showLoadingScene;                               // +0x11A
+    bool animSoundEvents;                                // +0x11B (Load 0x007E20E1 from field 5012)
+    bool playUntilVoCompletes;                           // +0x11C (Load 0x007E210A from field 5018)
     bool stageAtCurrentLocation;                         // +0x11D
-    unsigned char field_0x11e;                           // +0x11E
+    unsigned char periodicRealignment;                   // +0x11E
     char unk11F;                                         // +0x11F
     unsigned int stageSpeakerId;                         // +0x120 (SetStageSpeaker 0x007CD044 stores it)
     ECBase::ECString animatic;                           // +0x124 (Update: the movie name, ".bik" appended)

@@ -81,10 +81,10 @@ void EC::Cutscene::Actor::ActionAnimateFace::SetPaused(bool paused)
 // FUNCTION: 0x007CE9A0
 void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
 {
-    if (!(tLocal < 0.001) || !((tLocal - dt) <= 0.0) || actor->player->field_0x118 != 0)
+    if (!(tLocal < 0.001) || !((tLocal - dt) <= 0.0) || actor->player->seekMode != 0)
     {
         EC::Cutscene::CutscenePlayer *p = actor->player;
-        if (p->state == 5 && p->field_0x118 != 0 && field_0x3C != 0 && field_0x58 != 0)
+        if (p->state == 5 && p->seekMode != 0 && field_0x3C != 0 && field_0x58 != 0)
         {
             FacialAnimation::FacialAnimationManager *mgr = FacialAnimation::FacialAnimationManager::Get();
             void *a = &blk28;

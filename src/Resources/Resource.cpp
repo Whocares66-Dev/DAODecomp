@@ -28,8 +28,8 @@ Resource::Resource()
     : source(0), bytes(0), request(0), offset(0xffffffff), fileSize(0xffffffff), length(0xffffffff), state(0)
 {
     referenceCount = 0;
-    unk3A = 0;
-    unk3B = false;
+    markedForRemoval = 0;
+    hasReplacementBuffer = false;
     borrowed = false;
     read = false;
 }
@@ -292,7 +292,7 @@ bool Resource::FreeWhenUnused()
                     FreeReadRequest();
                     delete[] (unsigned char *)bytes;
                     bytes = 0;
-                    unk3B = false;
+                    hasReplacementBuffer = false;
                     state = 0;
                 }
             }
@@ -316,7 +316,7 @@ bool Resource::FreeWhenUnused()
                 }
                 state = 0;
                 read = false;
-                unk3B = false;
+                hasReplacementBuffer = false;
             }
             result = true;
         }
@@ -345,18 +345,18 @@ bool Resource::ReplaceBuffer(unsigned int length, unsigned int fileSize, void *n
             result = true;
             this->fileSize = fileSize;
             this->length = length;
-            unk3A = 0;
+            markedForRemoval = 0;
             ECMemory::Free(bytes);
             bytes = newBytes;
             if (newBytes != 0)
             {
-                unk3B = true;
+                hasReplacementBuffer = true;
                 read = false;
                 ReadOnFirstUse();
             }
             else
             {
-                unk3B = false;
+                hasReplacementBuffer = false;
                 state = 0;
             }
         }

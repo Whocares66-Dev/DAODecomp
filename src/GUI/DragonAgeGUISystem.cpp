@@ -118,9 +118,9 @@ struct InventoryMessage
     GUI::ShowInventoryGUIMessage message;
     __forceinline InventoryMessage(int container, bool show)
     {
-        message.unk4 = true;
-        message.unk8 = container;
-        message.unkC = show;
+        message.showContainer = true;
+        message.containerId = container;
+        message.canAddItemsToContainer = show;
     }
 };
 
@@ -637,8 +637,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage(const ::ShowC
     GUICrafting *crafting = static_cast<GUICrafting *>(Scene(0x26));
     if (crafting != 0)
     {
-        unsigned int value = message.unk4;
-        crafting->GUICrafting_data.Set(value);
+        unsigned int skillId = message.craftingSkillId;
+        crafting->GUICrafting_data.Set(skillId);
         if (!crafting->shown)
         {
             HandleMessage_SetFullScreenGUIMessage(SetFullScreenGUIMessage(L"Crafting"));
@@ -962,15 +962,15 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowInventoryGUIMessage(const ::GUI:
     GUIInventory *scene = static_cast<GUIInventory *>(Scene(8));
     if (scene != 0)
     {
-        if (message.unk4)
+        if (message.showContainer)
         {
-            CCObject *obj = g_clientExoApp->GetObjectById(message.unk8);
+            CCObject *obj = g_clientExoApp->GetObjectById(message.containerId);
             if (obj != 0)
             {
                 SmartData::TokenManager::Get()->RegisterToken(L"Container", obj);
             }
             scene->attr22C.Set(true);
-            scene->attr24C.Set(message.unkC);
+            scene->attr24C.Set(message.canAddItemsToContainer);
         }
         else
         {
@@ -1008,15 +1008,15 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToLevelUpMessage(const ::GUI::GoTo
         id = g_clientExoApp->GetControlledCreatureId();
     }
     CCCreature *a = g_clientExoApp->GetCreatureById(id);
-    CCCreature *b = g_clientExoApp->GetCreatureById(message.unk4);
+    CCCreature *b = g_clientExoApp->GetCreatureById(message.creatureId);
     unsigned int target = 0xffffffff;
-    if (a != 0 && a->canLevelUp.Get() && message.unk8)
+    if (a != 0 && a->canLevelUp.Get() && message.preferControlledCreature)
     {
         target = id;
     }
     else if (b != 0 && b->CanLevelUp())
     {
-        target = message.unk4;
+        target = message.creatureId;
     }
     if (target != 0xffffffff)
     {
@@ -2117,13 +2117,13 @@ void GUI::DragonAgeGUISystem::InvokeOnScene(int sceneId, ECBase::ECString *funct
 // FUNCTION: 0x0060ED40
 bool GUI::DragonAgeGUISystem::HandleMessage_InvokeCallbackMessage(const ::GUI::InvokeCallbackMessage &message)
 {
-    GuiMovie *movie = scaleformManager->FindMovie(message.name4);
+    GuiMovie *movie = scaleformManager->FindMovie(message.movieName);
     if (movie != 0)
     {
-        ECBase::ECString a = const_cast<ECBase::ECString &>(message.name3C).Trim(DAT_00ADEE0C);
+        ECBase::ECString a = const_cast<ECBase::ECString &>(message.argument).Trim(DAT_00ADEE0C);
         GFxValue result;
         GFxValue args(a.c_str());
-        movie->Invoke(const_cast<ECBase::ECString &>(message.name20).ToNarrow().c_str(), &result, &args, 1);
+        movie->Invoke(const_cast<ECBase::ECString &>(message.functionName).ToNarrow().c_str(), &result, &args, 1);
         return true;
     }
     return false;

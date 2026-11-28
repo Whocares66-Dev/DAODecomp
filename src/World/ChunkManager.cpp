@@ -66,7 +66,7 @@ EC::CExteriorChunk *EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, co
     EC::CExteriorChunk *chunk = new EC::CExteriorChunk(id, cellIndex, name);
     if (chunk != 0)
     {
-        chunk->unk10 = reinterpret_cast<int>(this);
+        chunk->chunkManager = this;
         chunk->EnsureFrameBufferEffects();
         return chunk;
     }
@@ -295,7 +295,7 @@ IRoomLayout *EC::ChunkManager::NewRoom(int index, int roomId)
     {
         room->poolIds[0] = poolId;
         room->poolIds[2] = gpuPoolId;
-        room->unk10 = reinterpret_cast<int>(this);
+        room->chunkManager = this;
         room->EnsureFrameBufferEffects();
     }
     return room;
@@ -451,7 +451,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     {
         LoadInteriorRooms();
     }
-    this->scene->umbraScene->unk4C = b74;
+    this->scene->umbraScene->cutoffEnabled = b74;
     flag510 = true;
 }
 

@@ -1,10 +1,20 @@
 #pragma once
 #include "IExternalDeviceCaps.h"
-#include "../ECBase/ECDynArray.h"
-// both arrays' _Tidy are out of line in the exe (the caps destructor calls
-// them)
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
+#include "ECBase/ECDynArray.h"
+
+namespace Graphics
+{
+struct DisplayModeEntry
+{
+    unsigned int width;
+    unsigned int height;
+    unsigned int refreshRate;
+};
+} // namespace Graphics
+
+// The caps destructor calls both out-of-line vector specializations.
 template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template <> __declspec(nothrow) void std::vector<Graphics::DisplayModeEntry>::_Tidy();
 
 namespace Graphics
 {
@@ -14,29 +24,21 @@ class ExternalDeviceCaps : public IExternalDeviceCaps
     virtual ~ExternalDeviceCaps()
     {
     }
-    virtual int GetTechnique()
+    virtual unsigned int GetMaxAnisotropy()
     {
-        return unk24;
+        return maxAnisotropy;
     }
-    virtual void *vf08()
+    virtual ECBase::ECDynArray<unsigned int> *GetMultisampleTypes()
     {
         return &multisampleTypes;
     }
-    virtual int *GetValuePointer()
-    {
-        return reinterpret_cast<int *>(&displayModes);
-    }
-    int vf04()
-    {
-        return GetTechnique();
-    }
-    void *vf0C()
+    virtual ECBase::ECDynArray<DisplayModeEntry> *GetDisplayModes()
     {
         return &displayModes;
     }
     ExternalDeviceCaps();
     ECBase::ECDynArray<unsigned int> multisampleTypes;
-    ECBase::ECDynArray<void *> displayModes;
-    int unk24;
+    ECBase::ECDynArray<DisplayModeEntry> displayModes;
+    unsigned int maxAnisotropy;
 };
 } // namespace Graphics

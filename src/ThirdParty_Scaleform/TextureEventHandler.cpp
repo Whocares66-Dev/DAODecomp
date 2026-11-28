@@ -1,14 +1,20 @@
 #include "GFxGlyphRasterCache/TextureEventHandler.h"
 
-// From src/ThirdParty_Scaleform/0x009E0190_FUN_009E0190.cpp
-// FUNCTION: 0x009E0190
-void GFxGlyphRasterCache::TextureEventHandler::vfunction2(int, int event)
+// FUNCTION: 0x009DCF50
+bool GFxGlyphRasterCache::TextureEventHandler::Recreate(GRenderer *)
 {
-    if (event == 1)
-        ChangeHandler_data->FUN_009E0030(unk8, 0);
-    if (event == 2)
-        ChangeHandler_data->FUN_009E0030(unk8, 1);
+    return cache->RecreateTexture(textureId);
 }
+
+// FUNCTION: 0x009E0190
+void GFxGlyphRasterCache::TextureEventHandler::OnChange(GRenderer *, EventType event)
+{
+    if (event == Event_DataLost)
+        cache->CleanUpTexture(textureId, false);
+    if (event == Event_RendererReleased)
+        cache->CleanUpTexture(textureId, true);
+}
+
 GFxGlyphRasterCache::TextureEventHandler *CreateTextureEventHandler()
 {
     return new GFxGlyphRasterCache::TextureEventHandler;

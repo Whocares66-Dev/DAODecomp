@@ -304,7 +304,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
     saveStruct->GetGenericListField(&v.list, 0x3fde);
     v.e.tag = 0;
     v.sub.block = 0;
-    v.sub.unk4 = 0;
+    v.sub.blockOffset = 0;
     v.sub.offset = 0;
     count = v.list.GetListCount();
     unsigned int i = 0;
@@ -312,7 +312,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
     {
         do
         {
-            unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.unk4, i);
+            unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.blockOffset, i);
             v.e.tag = p[0];
             v.e.ref.block = (Gff4::Block *)p[1];
             if (v.e.tag != 0)
@@ -341,7 +341,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
         {
             do
             {
-                unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.unk4, i);
+                unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.blockOffset, i);
                 v.e.tag = p[0];
                 v.e.ref.block = (Gff4::Block *)p[1];
                 if (v.e.tag != 0)
@@ -371,7 +371,7 @@ void CreatureProperties::Load(void *saveStructPtr, bool isHero)
         {
             do
             {
-                unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.unk4, i);
+                unsigned int *p = (unsigned int *)v.list.GetGenericListElement(&v.e.ref.blockOffset, i);
                 v.e.tag = p[0];
                 v.e.ref.block = (Gff4::Block *)p[1];
                 if (v.e.tag != 0)

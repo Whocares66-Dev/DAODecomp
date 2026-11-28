@@ -560,7 +560,7 @@ bool Graphics::MaterialObject::ApplyMaterialDefaults()
             MaterialTechnique *technique = (MaterialTechnique *)(*semantics)[--i]->GetTechnique();
             if (technique)
             {
-                ECBase::ECDynArray<MaterialPass *> *passes = technique->vf0C();
+                ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();
                 for (unsigned int j = passes->Count(); j != 0;)
                 {
                     if (!ApplyParamDefaults(*(*passes)[--j]->GetArtParameters()))
@@ -637,7 +637,7 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void 
     unsigned int size = 0;
     void *value = 0;
     unsigned int key = parameter->nameId;
-    switch (parameter->vf18())
+    switch (parameter->GetType())
     {
     case 0: {
         TextureMap &textures = AsTextureMap(textureDefaults);

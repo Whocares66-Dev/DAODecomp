@@ -82,14 +82,6 @@ extern GraphicsDevice *g_graphics;
 
 namespace ECResMan
 {
-struct ResMan
-{
-    bool ResolveFilePath(void *inOutName);
-};
-} // namespace ECResMan
-
-namespace ECResMan
-{
 ResMan *Manager();
 }
 

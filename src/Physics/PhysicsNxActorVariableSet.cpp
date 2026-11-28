@@ -16,36 +16,36 @@ namespace Physics
 
 void *GetActorOwner(NxActor *actor);
 
-template <class T> bool PhysicsNxActorVariableSet<T>::vf08()
+template <class T> bool PhysicsNxActorVariableSet<T>::IsActorVariableSet()
 {
     return true;
 }
-template <class T> unsigned int PhysicsNxActorVariableSet<T>::vf0C()
+template <class T> NxActor *PhysicsNxActorVariableSet<T>::GetNxActor()
 {
-    return reinterpret_cast<unsigned int>(nxActor);
+    return nxActor;
 }
 
-template <class T> bool PhysicsNxActorVariableSet<T>::vf18()
+template <class T> bool PhysicsNxActorVariableSet<T>::IsActorPositionSet()
 {
     return false;
 }
-template <class T> bool PhysicsNxActorVariableSet<T>::vf1C()
+template <class T> bool PhysicsNxActorVariableSet<T>::IsActorOrientationSet()
 {
     return false;
 }
-template <class T> bool PhysicsNxActorVariableSet<T>::vf20()
+template <class T> bool PhysicsNxActorVariableSet<T>::IsActorPoseSet()
 {
     return false;
 }
-template <> bool PhysicsNxActorVariableSet<NxVec3>::vf18()
+template <> bool PhysicsNxActorVariableSet<NxVec3>::IsActorPositionSet()
 {
     return true;
 }
-template <> bool PhysicsNxActorVariableSet<NxQuat>::vf1C()
+template <> bool PhysicsNxActorVariableSet<NxQuat>::IsActorOrientationSet()
 {
     return true;
 }
-template <> bool PhysicsNxActorVariableSet<NxMat34>::vf20()
+template <> bool PhysicsNxActorVariableSet<NxMat34>::IsActorPoseSet()
 {
     return true;
 }
@@ -159,7 +159,7 @@ template <> void PhysicsNxActorVariableSet<NxMat34>::Apply()
     }
     MuteErrors();
     NxActor *actor = nxActor;
-    if (unk38)
+    if (moveGlobalPose)
     {
         actor->moveGlobalPose(value);
     }

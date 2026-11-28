@@ -240,9 +240,9 @@ void ClientAIMaster::Update()
                 CGameObject *obj = g_clientExoApp->GetGameObjectById(target);
                 // CGameObject slot 6: the object as a CCObject (CCObject's is the
                 // folded return-this 0x0079AF30)
-                if (obj && obj->vf18())
+                if (obj && obj->AsObject())
                 {
-                    CCObject *p = (CCObject *)obj->vf18();
+                    CCObject *p = (CCObject *)obj->AsObject();
                     if (p)
                     {
                         p->EventHandler(kind, t, payload, a4, a8);

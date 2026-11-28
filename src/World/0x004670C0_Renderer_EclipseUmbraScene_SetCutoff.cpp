@@ -75,8 +75,8 @@ class EclipseUmbraScene
     int pad0[3];
     void *unk10;
     int pad1[13];
-    float unk48;
-    bool unk4C;
+    float cutoff;
+    bool cutoffEnabled;
 
     bool ApplyCutoffToNode(Graphics::IRenderableNode *node);
     void SetCutoff(float value, bool force);
@@ -89,15 +89,15 @@ float g_cutoffFade;
 void Renderer::EclipseUmbraScene::SetCutoff(float value, bool force)
 {
     g_cutoffFade = value;
-    if (!unk4C)
+    if (!cutoffEnabled)
     {
         value = 1.0f;
     }
-    if (value == unk48 && !force)
+    if (value == cutoff && !force)
     {
         return;
     }
-    unk48 = value;
+    cutoff = value;
     Stub *s = ((Stub *)unk10)->GetAddress_0x90();
     std::pair<int, bool> local;
     int *p = ((int *)(s->ListFrontOrDefault(&local)));

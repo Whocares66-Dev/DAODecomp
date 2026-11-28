@@ -35,7 +35,7 @@ unsigned int Gff4::ListReader::GetCount()
 // FUNCTION: 0x004D5120
 Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)
 {
-    return StructReader((int)unk4, (int)unk8, elements[index + 1], (int)unkC);
+    return StructReader((int)imageAddress, (int)imageSize, elements[index + 1], (int)elementType);
 }
 
 // From src/Resources/0x004D5440_Gff4_ListReader_GetElementTemplateView.cpp
@@ -43,9 +43,9 @@ Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)
 Gff4::ImageView *Gff4::ListReader::GetElementTemplateView(void *out)
 {
     Gff4::ImageView view;
-    view.unk0 = unk4;
-    view.unk4 = unk8;
-    view.GetTemplateView(out, unkC);
+    view.unk0 = imageAddress;
+    view.unk4 = imageSize;
+    view.GetTemplateView(out, elementType);
     return (Gff4::ImageView *)out;
 }
 
@@ -55,14 +55,14 @@ Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
 {
     StructBuf buf;
     int size = ((TemplateView *)GetElementTemplateView(&buf))->GetStructSize();
-    return StructReader(unk8, unkC, unk4, size * index + 4 + unk0);
+    return StructReader(imageSize, elementType, imageAddress, size * index + 4 + listAddress);
 }
 
 // From src/Resources/0x00587D30_Gff4_ListReader_IsValid.cpp
 // FUNCTION: 0x00587D30
 int Gff4::ListReader::IsValid()
 {
-    if (unk0 != 0 && unk4 != -1)
+    if (listAddress != 0 && imageAddress != -1)
     {
         return 1;
     }

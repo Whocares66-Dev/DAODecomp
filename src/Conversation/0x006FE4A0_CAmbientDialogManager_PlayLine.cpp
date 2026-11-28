@@ -183,7 +183,7 @@ bool CAmbientDialogManager::PlayLine(void *entryArg)
     {
         return true;
     }
-    CCObject *speakerObject = (CCObject *)object->vf18();
+    CCObject *speakerObject = (CCObject *)object->AsObject();
     if (speakerObject == 0)
     {
         return true;

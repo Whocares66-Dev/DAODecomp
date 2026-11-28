@@ -41,7 +41,7 @@ void Graphics::GraphicsDriver::PresentSurfaceRect(void *surface, int a, int b, i
 }
 
 // FUNCTION: 0x0053A820
-void Graphics::GraphicsDriver::vfunction68(void *object)
+void Graphics::GraphicsDriver::ApplyViewport(void *object)
 {
     static_cast<D3DDriver::D3DViewport *>(object)->Apply();
 }
@@ -63,7 +63,7 @@ void Graphics::GraphicsDriver::SetTexture(void *texture, int stage)
 }
 
 // FUNCTION: 0x0053A870
-void Graphics::GraphicsDriver::vfunction70(void *object, int stage)
+void Graphics::GraphicsDriver::SetTextureIfValid(void *object, int stage)
 {
     static_cast<TextureInternal *>(object)->BindToStageIfValid(stage);
 }
@@ -191,7 +191,7 @@ void *Graphics::GraphicsDriver::LockBuffer(void *buffer, unsigned int offset, un
         stream->t.c = flags;
         stream->t.a = size;
         stream->t.b = offset;
-        return stream->vf18() + offset;
+        return stream->GetShadowCopy() + offset;
     }
     return stream->Lock(offset, size, flags);
 }

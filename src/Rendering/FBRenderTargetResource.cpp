@@ -233,7 +233,7 @@ __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 
 __forceinline void ResetViewport(Graphics::RenderTarget *s)
 {
-    ((Graphics::IViewport *)s->viewport)->Set(0, 0, s->vf04(), s->vf08(), 0.0f, 1.0f);
+    ((Graphics::IViewport *)s->viewport)->Set(0, 0, s->GetWidth(), s->GetHeight(), 0.0f, 1.0f);
 }
 
 class AttrObj
@@ -279,11 +279,11 @@ void AddClearedResource(FBRenderTargetResource *effect);
 // src/Rendering/0x00458620_Renderer_FBRenderTargetResource_FBRenderTargetResource.cpp
 // FUNCTION: 0x00458620
 Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString &name)
-    : IFBGenericSurfaceResource(name, 0), sync58(0)
+    : IFBGenericSurfaceResource(name, 0), textureHandle(0)
 {
     const Math::Vector4f &o = Math::Vector4f::GetOrigin();
-    vec60 = *(const Vec4Field *)&o;
-    unk70 = 1;
+    autoClearColor = *(const Vec4Field *)&o;
+    clearFlags = 1;
     // Preserve the cleanup state when InitFields is defined in this translation
     // unit.
     void (FBRenderTargetResource::*initialize)() = &FBRenderTargetResource::InitFields;
@@ -294,17 +294,17 @@ Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString 
 // FUNCTION: 0x0045DD80
 void Renderer::FBRenderTargetResource::InitFields()
 {
-    unk4C = 0;
-    unk50 = 0x1b;
-    unk54 = 0;
+    configurationFlags = 0;
+    depthFormat = 0x1b;
+    renderTarget = 0;
 }
 
 // From src/Rendering/0x0045DD90_Renderer_FBRenderTargetResource_SetFormat.cpp
 // FUNCTION: 0x0045DD90
 void Renderer::FBRenderTargetResource::SetFormat(int format)
 {
-    unk4C |= 1;
-    unk3C = format;
+    configurationFlags |= 1;
+    surfaceFormat = format;
 }
 
 // From
@@ -312,8 +312,8 @@ void Renderer::FBRenderTargetResource::SetFormat(int format)
 // FUNCTION: 0x0045DDA0
 void Renderer::FBRenderTargetResource::SetDepthFormat(int format)
 {
-    unk4C |= 2;
-    unk50 = format;
+    configurationFlags |= 2;
+    depthFormat = format;
 }
 
 // From
@@ -321,14 +321,14 @@ void Renderer::FBRenderTargetResource::SetDepthFormat(int format)
 // FUNCTION: 0x0045DDB0
 void Renderer::FBRenderTargetResource::ReleaseTexture()
 {
-    if (unk54 != 0 && unk74 == 1)
+    if (renderTarget != 0 && ownsRenderTarget == 1)
     {
         void *drv = Graphics::GetSubmitDriver();
         void **vt = *(void ***)drv;
-        ((void(__thiscall *)(void *, int))vt[0xd8 / 4])(drv, (int)unk54);
+        ((void(__thiscall *)(void *, int))vt[0xd8 / 4])(drv, (int)renderTarget);
     }
-    unk54 = 0;
-    unk74 = 0;
+    renderTarget = 0;
+    ownsRenderTarget = 0;
 }
 
 // From
@@ -341,8 +341,8 @@ bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
     {
         Stub *st = (Stub *)GetSharedTarget(&s);
         IAttrValue *a = (IAttrValue *)((SmartData::Attribute *)st->GetDword_0x0())->Get();
-        unk2C = a->v4();
-        unk30 = a->v5();
+        width = a->v4();
+        height = a->v5();
         SetFormat(a->v11());
         dirty = 1;
         return true;
@@ -355,9 +355,9 @@ bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
 // FUNCTION: 0x0045ED20
 void Renderer::FBRenderTargetResource::SetTextureParam8(float value)
 {
-    if (unk54)
+    if (renderTarget)
     {
-        ((float *)unk54)[2] = value;
+        ((float *)renderTarget)[2] = value;
     }
 }
 
@@ -366,9 +366,9 @@ void Renderer::FBRenderTargetResource::SetTextureParam8(float value)
 // FUNCTION: 0x0045ED40
 void Renderer::FBRenderTargetResource::SetTextureParamC(float value)
 {
-    if (unk54 != 0)
+    if (renderTarget != 0)
     {
-        ((float *)unk54)[3] = value;
+        ((float *)renderTarget)[3] = value;
     }
 }
 
@@ -377,8 +377,8 @@ void Renderer::FBRenderTargetResource::SetTextureParamC(float value)
 // FUNCTION: 0x0045ED60
 void Renderer::FBRenderTargetResource::SetAutoClear(float *color)
 {
-    unk4C |= 0x80;
-    (*(Color4 *)&vec60) = *(Color4 *)color;
+    configurationFlags |= 0x80;
+    (*(Color4 *)&autoClearColor) = *(Color4 *)color;
 }
 
 // From
@@ -387,7 +387,7 @@ void Renderer::FBRenderTargetResource::SetAutoClear(float *color)
 Renderer::FBRenderTargetResource::~FBRenderTargetResource()
 {
     bool d = dirty;
-    if (d && (unk4C & 0x80) != 0)
+    if (d && (configurationFlags & 0x80) != 0)
     {
         RemoveAutoClearTarget(this);
     }
@@ -402,7 +402,7 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
     ((Renderer::IFBGenericSurfaceResource *)this)->Renderer::IFBGenericSurfaceResource::SetAttribute(name, value);
     if (_wcsicmp(name, L"format") == 0)
     {
-        unk4C |= 1;
+        configurationFlags |= 1;
     }
     else if (_wcsicmp(name, L"depth") == 0)
     {
@@ -411,28 +411,28 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
         {
             fmt = 0x1d;
         }
-        unk50 = fmt;
+        depthFormat = fmt;
         if (_wcsicmp(value, L"backbuffer") == 0)
         {
-            unk4C |= 4;
+            configurationFlags |= 4;
         }
         else
         {
-            unk4C |= 2;
+            configurationFlags |= 2;
         }
     }
     else if (_wcsicmp(name, L"width") == 0)
     {
         if (_wcsicmp(value, L"backbuffer_width") == 0)
         {
-            unk4C |= 0x20;
+            configurationFlags |= 0x20;
         }
     }
     else if (_wcsicmp(name, L"height") == 0)
     {
         if (_wcsicmp(value, L"backbuffer_height") == 0)
         {
-            unk4C |= 0x40;
+            configurationFlags |= 0x40;
         }
     }
     else
@@ -441,7 +441,7 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
         {
             if (_wcsicmp(value, L"true") == 0)
             {
-                unk4C |= 0x10;
+                configurationFlags |= 0x10;
                 return;
             }
         }
@@ -451,10 +451,10 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
         }
         else if (_wcsicmp(name, L"autoclear") == 0)
         {
-            unk4C |= 0x80;
+            configurationFlags |= 0x80;
             WideStringStream ss;
             ((Core::Core *)&ss)->WideIostreamClearAndWrite(value);
-            float *p = (float *)&vec60;
+            float *p = (float *)&autoClearColor;
             if (!ss.FUN_004D29D0())
             {
                 do
@@ -481,17 +481,17 @@ void Renderer::FBRenderTargetResource::AdoptShared(void *sharedHandle)
             D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
             D3DDevice *dev = mgr->vf1C();
             void *attr = ((SmartData::Attribute *)((Stub *)sharedHandle)->GetDword_0x0())->Get();
-            unk54 = (Graphics::RenderTarget *)dev->vfD4(attr, 0, unk50);
-            sync58 = *(const Multithreading::SynchSafePointer<int> *)sharedHandle;
-            unsigned uVar4 = unk54->vf04();
-            unsigned uVar5 = unk54->vf08();
-            unk4C |= 8;
-            unk30 = uVar5;
-            unk2C = uVar4;
-            ((D3DSurface *)unk54)->sub10->vf04(0, 0, uVar4, uVar5, 0.0f, 1.0f);
-            ((D3DSurface *)unk54)->f8 = unk34;
-            ((D3DSurface *)unk54)->fC = unk38;
-            unk74 = 1;
+            renderTarget = (Graphics::RenderTarget *)dev->vfD4(attr, 0, depthFormat);
+            textureHandle = *(const Multithreading::SynchSafePointer<int> *)sharedHandle;
+            unsigned uVar4 = renderTarget->GetWidth();
+            unsigned uVar5 = renderTarget->GetHeight();
+            configurationFlags |= 8;
+            height = uVar5;
+            width = uVar4;
+            ((D3DSurface *)renderTarget)->sub10->vf04(0, 0, uVar4, uVar5, 0.0f, 1.0f);
+            ((D3DSurface *)renderTarget)->f8 = widthScale;
+            ((D3DSurface *)renderTarget)->fC = heightScale;
+            ownsRenderTarget = 1;
             dirty = 1;
         }
     }
@@ -502,9 +502,9 @@ void Renderer::FBRenderTargetResource::AdoptShared(void *sharedHandle)
 bool Renderer::FBRenderTargetResource::Create()
 {
     static unsigned s_anonymousCount;
-    if (!(unk4C & 8))
+    if (!(configurationFlags & 8))
     {
-        if (unk4C & 0x10)
+        if (configurationFlags & 0x10)
         {
             if ((unsigned char)Renderer::FBEclipseResource::IsRegistered(&GetName()))
             {
@@ -512,38 +512,38 @@ bool Renderer::FBRenderTargetResource::Create()
                 return *(bool *)&dirty;
             }
         }
-        if ((unk4C & 3) == 0)
+        if ((configurationFlags & 3) == 0)
         {
             return false;
         }
         ReleaseTexture();
         TexManager::TextureManager *tm = TexManager::TextureManager::Get();
-        unsigned flags = unk4C;
+        unsigned flags = configurationFlags;
         unsigned char fB = (unsigned char)((flags >> 1) & 1);
         unsigned char fA = (unsigned char)((flags >> 2) & 1);
         unsigned cnt = s_anonymousCount;
         s_anonymousCount = cnt + 1;
         AssignTarget(tm, (GetName() + L"_FBE") + (unsigned long)cnt, fB, fA);
-        if (sync58.target != 0)
+        if (textureHandle.target != 0)
         {
-            AttrObj *o = ((SmartData::Attribute *)((Stub *)&sync58)->GetDword_0x0())->Get();
+            AttrObj *o = ((SmartData::Attribute *)((Stub *)&textureHandle)->GetDword_0x0())->Get();
             if (o != 0)
             {
-                unk54 = o->vf48();
+                renderTarget = o->vf48();
             }
         }
-        if (unk54 != 0)
+        if (renderTarget != 0)
         {
             dirty = true;
-            GetViewport(unk54)->Set(0, 0, unk54->vf04(), unk54->vf08(), 0.0f, 1.0f);
-            unk54->unk8 = unk34;
-            unk54->unkC = unk38;
+            GetViewport(renderTarget)->Set(0, 0, renderTarget->GetWidth(), renderTarget->GetHeight(), 0.0f, 1.0f);
+            renderTarget->widthScale = widthScale;
+            renderTarget->heightScale = heightScale;
         }
-        if (unk4C & 0x10)
+        if (configurationFlags & 0x10)
         {
-            RegisterSharedTarget(&GetName(), &sync58);
+            RegisterSharedTarget(&GetName(), &textureHandle);
         }
-        if (dirty && (unk4C & 0x80) != 0)
+        if (dirty && (configurationFlags & 0x80) != 0)
         {
             AddClearedResource(this);
         }

@@ -46,19 +46,19 @@ class Path : public PathBase
     // to their start
     __forceinline void Reset()
     {
-        unk38 = -1.0f;
-        flag0 = false;
-        flag1 = false;
-        unk30 = 0;
-        unk34 = 0;
-        unk2C = 0;
-        unk28 = 0;
-        unk40 = 0;
-        unk3C = 0;
-        unk24 = 0;
-        unk48 = 0;
-        vecA.resize(0, (void *)0);
-        vecB.resize(0, (void *)0);
+        tailLength = -1.0f;
+        hasValidSearch = false;
+        routeSearchDone = false;
+        smoothedThroughIndex = 0;
+        collapseEndIndex = 0;
+        abstractRouteIndex = 0;
+        legStartCell = 0;
+        cornerPassCount = 0;
+        cornersCutThroughIndex = 0;
+        stepCount = 0;
+        incompleteLegCount = 0;
+        abstractRoute.resize(0, (void *)0);
+        superRoute.resize(0, (void *)0);
     }
 };
 } // namespace Pathfinding

@@ -63,11 +63,11 @@ struct AreaGridEntry
 };
 struct PathSearch
 {
-    bool valid;
-    std::vector<unsigned> route;
+    bool hasValidSearch;
+    std::vector<unsigned> abstractRoute;
     std::vector<unsigned> superRoute;
     int pad24[2];
-    int unk2c;
+    int abstractRouteIndex;
     int pad30[8];
     __m128 start;
     __m128 goal;
@@ -117,9 +117,9 @@ int Pathfinding::Pathfinder::Setup(float *start, float *goal, PathSearch *path)
     std::vector<void *> temp;
     if (sb == gb && sr == gr)
     {
-        path->unk2c = 0;
-        path->route.resize(0, 0);
-        path->valid = true;
+        path->abstractRouteIndex = 0;
+        path->abstractRoute.resize(0, 0);
+        path->hasValidSearch = true;
         path->start = *(__m128 *)start;
         path->goal = *(__m128 *)goal;
         return 7;
@@ -151,16 +151,16 @@ int Pathfinding::Pathfinder::Setup(float *start, float *goal, PathSearch *path)
         map->OverrideEntrancePlace(sb, sr, sx, sy);
         map->OverrideEntrancePlace(gb, gr, gx, gy);
     }
-    abstractSearch.Search(&env, (sb << 16) | sr, (gb << 16) | gr, &path->route, timer, timeLimit);
+    abstractSearch.Search(&env, (sb << 16) | sr, (gb << 16) | gr, &path->abstractRoute, timer, timeLimit);
     map->RestoreEntrancePlaces();
-    std::reverse(path->route.begin(), path->route.end());
-    if (!path->route.size())
+    std::reverse(path->abstractRoute.begin(), path->abstractRoute.end());
+    if (!path->abstractRoute.size())
     {
-        path->valid = false;
+        path->hasValidSearch = false;
         return 5;
     }
-    path->unk2c = 0;
-    path->valid = true;
+    path->abstractRouteIndex = 0;
+    path->hasValidSearch = true;
     path->start = *(__m128 *)start;
     path->goal = *(__m128 *)goal;
     return 4;

@@ -5,15 +5,15 @@ class CharGenSelectSpecializationMessage : public Messages::GameMessage
   public:
     CharGenSelectSpecializationMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
-        unk8 = 0;
-        unkC = 0;
+        creatureId = 0;
+        specializationId = 0;
+        rebuildPaperdoll = 0;
     }
     CharGenSelectSpecializationMessage(const CharGenSelectSpecializationMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
-        unkC = other.unkC;
+        creatureId = other.creatureId;
+        specializationId = other.specializationId;
+        rebuildPaperdoll = other.rebuildPaperdoll;
     }
     static void *Create();
     virtual void *GetType();
@@ -29,8 +29,8 @@ class CharGenSelectSpecializationMessage : public Messages::GameMessage
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    int unk4;
-    int unk8;
-    int unkC;
+    unsigned int creatureId;
+    int specializationId;
+    int rebuildPaperdoll;
     static Messages::ClassInfo s_classInfo;
 };

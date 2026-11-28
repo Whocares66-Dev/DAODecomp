@@ -395,17 +395,18 @@ void GuiMovie::ProcessAddTokenObserverBatch()
     unsigned count = GetMovieView()->GetVariableArraySize("TokenManager.AddTokenObserverBatchData") / 3;
     if (count > 0)
     {
-        unkC4.resize(count * 3);
-        GetMovieView()->GetVariableArray(GFxMovie::SA_Value, "TokenManager.AddTokenObserverBatchData", 0, unkC4.Begin(),
-                                         unkC4.size());
+        tokenObserverAddBatch.resize(count * 3);
+        GetMovieView()->GetVariableArray(GFxMovie::SA_Value, "TokenManager.AddTokenObserverBatchData", 0,
+                                         tokenObserverAddBatch.Begin(), tokenObserverAddBatch.size());
         for (unsigned i = 0; i < count; ++i)
         {
-            unsigned id = static_cast<unsigned>(BatchValueAt(unkC4, 3 * i, fallback).GetNumber());
-            if (BatchValueAt(unkC4, 3 * i + 1, fallback).GetType() == GFxValue::VT_String)
+            unsigned id = static_cast<unsigned>(BatchValueAt(tokenObserverAddBatch, 3 * i, fallback).GetNumber());
+            if (BatchValueAt(tokenObserverAddBatch, 3 * i + 1, fallback).GetType() == GFxValue::VT_String)
             {
-                ECBase::ECString label(BatchValueAt(unkC4, 3 * i + 1, fallback).GetString());
-                AddTokenObserverWithID(id, &label,
-                                       static_cast<float>(BatchValueAt(unkC4, 3 * i + 2, fallback).GetNumber()));
+                ECBase::ECString label(BatchValueAt(tokenObserverAddBatch, 3 * i + 1, fallback).GetString());
+                AddTokenObserverWithID(
+                    id, &label,
+                    static_cast<float>(BatchValueAt(tokenObserverAddBatch, 3 * i + 2, fallback).GetNumber()));
             }
         }
         GetMovieView()->SetVariableArraySize("TokenManager.AddTokenObserverBatchData", 0);
@@ -443,12 +444,12 @@ void GuiMovie::ProcessRemoveTokenObserverBatch()
     unsigned int count = GetMovieView()->GetVariableArraySize("TokenManager.RemoveTokenObserverBatchData");
     if (count > 0)
     {
-        unkD4.resize(count);
+        tokenObserverRemoveIds.resize(count);
         GetMovieView()->GetVariableArray(GFxMovie::SA_Int, "TokenManager.RemoveTokenObserverBatchData", 0,
-                                         unkD4.Begin(), unkD4.size());
+                                         tokenObserverRemoveIds.Begin(), tokenObserverRemoveIds.size());
         for (unsigned int i = 0; i < count; ++i)
         {
-            RemoveTokenObserverByID(unkD4[i]);
+            RemoveTokenObserverByID(tokenObserverRemoveIds[i]);
         }
         GetMovieView()->SetVariableArraySize("TokenManager.RemoveTokenObserverBatchData", 0, GFxMovie::SV_Sticky);
     }
@@ -475,7 +476,7 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
         }
         movieView->IsNoInvisibleAdvanceFlagSet();
         movieView->Advance(timeScale * delta, catchUp);
-        unk104 = 0;
+        manualFrameAdvanceCount = 0;
         ProcessRemoveTokenObserverBatch();
         ProcessAddTokenObserverBatch();
     }

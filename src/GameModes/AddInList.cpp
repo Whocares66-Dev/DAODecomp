@@ -28,7 +28,7 @@ __declspec(noinline) inline void Gff4::BlockRef::SetStringById(unsigned int id, 
         unsigned int tw = field->typeWord;
         if (!((tw >> 31) & 1) && !((tw >> 29) & 1) && !((tw >> 30) & 1) && (tw & 0xffff) == 0xe)
         {
-            block->SetStringPtr(field->unk08 + unk4, reinterpret_cast<wchar_t **>(value));
+            block->SetStringPtr(field->unk08 + blockOffset, reinterpret_cast<wchar_t **>(value));
         }
     }
 }
@@ -63,10 +63,10 @@ int AddInList::WriteToSave()
                 {
                     const Gff4::BlockRef &src = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, out++));
                     Gff4::Block *b = src.block;
-                    unsigned o = src.unk4;
+                    unsigned o = src.blockOffset;
                     unsigned t = src.offset;
                     element.block = b;
-                    element.unk4 = o;
+                    element.blockOffset = o;
                     element.offset = t;
                     element.SetStringById(0x4024, &PickAddIn(*this, i).w1c);
                     element.SetStringById(0x4025, &PickAddIn(*this, i).w17c);

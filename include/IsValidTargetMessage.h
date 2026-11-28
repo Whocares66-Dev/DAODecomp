@@ -5,7 +5,7 @@ class IsValidTargetMessage : public Messages::GameMessage
   public:
     IsValidTargetMessage()
     {
-        unk4 = 0;
+        isValidTarget = false;
     }
     static void *Create();
     virtual void *GetName();
@@ -17,6 +17,6 @@ class IsValidTargetMessage : public Messages::GameMessage
     virtual void *Clone();
     virtual void InitType();
     virtual void Read(void *stream);
-    unsigned char unk4;
+    bool isValidTarget;
     static Messages::ClassInfo s_classInfo;
 };

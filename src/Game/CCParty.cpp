@@ -149,7 +149,7 @@ struct FocusMessageScope
     FocusCameraOnObject msg;
     __forceinline FocusMessageScope(unsigned int id)
     {
-        msg.unk4 = id;
+        msg.targetObjectId = id;
     }
 };
 
@@ -379,10 +379,10 @@ inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(const unsigned i
 
 template <> __forceinline Map<unsigned int, PartyStoredItem>::Map()
 {
-    defaultValue.unk0 = 0;
+    defaultValue.ownerId = 0;
     defaultValue.slot = 0;
     ((unsigned int *)&entries)[2] = 0;
-    defaultValue.unk8 = 0;
+    defaultValue.weaponSet = 0;
 }
 
 extern unsigned char DAT_00B59405;
@@ -431,7 +431,7 @@ struct RestoreFlagsGuard
         void *foundSlot[sizeof(Found) / sizeof(void *)];
         unsigned int saved;
     };
-    __forceinline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemContainer *container,
+    __forceinline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
                                     ECBase::ECDynArray<CCItem *> &list, RestoreEntry &currentEntry);
     __forceinline ~RestoreFlagsGuard()
     {
@@ -439,7 +439,7 @@ struct RestoreFlagsGuard
     }
 };
 
-__forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemContainer *container,
+__forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
                                                    ECBase::ECDynArray<CCItem *> &list, RestoreEntry &currentEntry)
 {
     {
@@ -454,7 +454,7 @@ __forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *f
                 currentEntry.id = IteratorCurrentId(it);
                 PartyStoredItem *item = &(*m)[currentEntry.id];
                 unsigned int attr = follower->CGameObject_data.Get();
-                if (item->unk0 == attr)
+                if (item->ownerId == attr)
                 {
                     currentEntry.item = IteratorCurrent(it);
                     list.push_back(currentEntry.item);
@@ -479,9 +479,9 @@ struct StoredValue
 
 static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
 {
-    to.unk0 = from.ownerId;
+    to.ownerId = from.ownerId;
     to.slot = from.slot;
-    to.unk8 = from.set;
+    to.weaponSet = from.set;
 }
 
 // FUNCTION: 0x0062EB50
@@ -2342,7 +2342,7 @@ int CCParty::Remove(unsigned int id, int force)
     id = (unsigned int)creature;
     if (creature != 0)
     {
-        creature->unkBDC = (int)0xffffffff;
+        creature->playerId = (int)0xffffffff;
         if (ids->InlineSize() != 0)
         {
             CClientExoApp *app = g_clientExoApp;
@@ -2521,7 +2521,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
         ItemLocation *container = *self->inventory->backpack.GetValueAddress();
         ItemLocation *local88 = *target->inventory.GetValueAddress();
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(container));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(container));
             while (IteratorValidByte(it))
             {
                 CCItem *r = IteratorCurrent(it);
@@ -2551,7 +2551,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
         ItemLocation *container = *follower->equipment.GetValueAddress();
         ItemLocation *local88 = *target->inventory.GetValueAddress();
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(container));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(container));
             while (IteratorValidBool(it))
             {
                 CCItem *r = IteratorCurrent(it);
@@ -2560,9 +2560,9 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
                     ItemLocationKey position = it.GetLocation();
                     unsigned int key = IteratorCurrentId(it);
                     PartyStoredItem *__restrict item = &storedItems.entries[key];
-                    item->unk0 = follower->CGameObject_data.Get();
+                    item->ownerId = follower->CGameObject_data.Get();
                     item->slot = position.slot;
-                    item->unk8 = position.set;
+                    item->weaponSet = position.set;
                 }
                 IteratorNext(it);
             }
@@ -2585,14 +2585,14 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
         Backpack *dst = *inventory->backpack.GetValueAddress();
         ECBase::ECDynArray<CCItem *> items(0);
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(src));
+            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(src));
             while (IteratorValidBool(it))
             {
                 unsigned int key = IteratorCurrentId(it);
                 if (storedItems.entries.find(key) != storedItems.entries.end())
                 {
                     unsigned int key2 = IteratorCurrentId(it);
-                    if (storedItems.entries[key2].unk0 == CGameObject_data.Get())
+                    if (storedItems.entries[key2].ownerId == CGameObject_data.Get())
                     {
                         CCItem *item = IteratorCurrent(it);
                         items.push_back(item);
@@ -2628,7 +2628,7 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
         locations.destination = *locations.target->GetValueAddress();
         RestoreEntry currentEntry;
         ECBase::ECDynArray<CCItem *> list(0);
-        RestoreFlagsGuard guard(this, follower, reinterpret_cast<ItemContainer *>(container), list, currentEntry);
+        RestoreFlagsGuard guard(this, follower, reinterpret_cast<ItemLocation *>(container), list, currentEntry);
         for (unsigned int u = 0; u < list.size(); ++u)
         {
             CCItem *current = list[u];
@@ -2636,7 +2636,7 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
             PartyStoredItem *item = &storedItems.entries[currentEntry.id];
             ItemLocationKey position;
             position.slot = item->slot;
-            position.set = item->unk8;
+            position.set = item->weaponSet;
             ItemLocation::MoveItemTo(current, locations.destination, &position);
         }
         locations.source->NotifyObservers();
@@ -2866,17 +2866,17 @@ void CCParty::OnNotify(void *message)
 // FUNCTION: 0x00639F90
 bool CCParty::HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message)
 {
-    this->Select((unsigned int)message->field_4, false);
+    this->Select(message->characterId, false);
     return true;
 }
 
 // FUNCTION: 0x00639FB0
 bool CCParty::HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg)
 {
-    unsigned short index = msg->unk4;
+    unsigned short index = msg->partyMemberIndex;
     ECBase::ECDynArray<unsigned int> *array = members.GetValueAddress();
     if (index < array->InlineSize())
-        Select((*array)[index], reinterpret_cast<bool &>(msg->unk6));
+        Select((*array)[index], msg->toggleSelection);
     return true;
 }
 

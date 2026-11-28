@@ -31,7 +31,7 @@ void __cdecl ItemTemplate::ReadDisplay(void *resourceName, ECString *name, ECStr
     ECString *p2 = name;
     int *p5 = abilityId;
     CResGFF *self = new CExoGFF(resourceName, 0x7e9);
-    if (self->unk5C == 0 ? 0 : self->unk5C)
+    if (self->loaded == 0 ? 0 : self->loaded)
     {
         unsigned int root;
         self->GetRootStruct(&root);

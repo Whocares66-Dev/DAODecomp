@@ -79,13 +79,13 @@ struct UploadRequestStorage : LockerUploadRequest
 static __forceinline void UploadScreenshot(const ECBase::ECString &name, int kind)
 {
     UploadRequestStorage request;
-    reinterpret_cast<ECBase::ECString &>(request.name8) = name;
-    reinterpret_cast<ECBase::ECString &>(request.name40).Assign(L"Screenshot");
-    request.unk5C = 0xce9;
-    request.unk60 = kind;
-    reinterpret_cast<ECBase::ECString &>(request.name24).Assign(L"");
-    request.unk64 = 1;
-    request.unk66 = 1;
+    reinterpret_cast<ECBase::ECString &>(request.fileName) = name;
+    reinterpret_cast<ECBase::ECString &>(request.description).Assign(L"Screenshot");
+    request.resourceType = 0xce9;
+    request.category = kind;
+    reinterpret_cast<ECBase::ECString &>(request.directory).Assign(L"");
+    request.overwrite = 1;
+    request.silent = 1;
     EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(request);
 }
 

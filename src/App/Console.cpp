@@ -97,16 +97,16 @@ unsigned short *__cdecl AddRecipe(unsigned short *args)
 // FUNCTION: 0x00840B30
 void Console::Console::ClearInput()
 {
-    unkF8.Assign(reinterpret_cast<const wchar_t *>(&DAT_00B190A4));
+    inputLine.Assign(reinterpret_cast<const wchar_t *>(&DAT_00B190A4));
 }
 
 // FUNCTION: 0x00840B50
 void Console::Console::EchoInput()
 {
-    if (unkEC != 0)
+    if (isOpen != 0)
     {
         ECBase::ECString line(L">");
-        line = line + unkF8;
+        line = line + inputLine;
         PrintAt(&line, 0, 0, s_lineDuration);
     }
 }
@@ -122,20 +122,20 @@ void Console::Console::SetField_0x7C(int value)
 // FUNCTION: 0x00840D30
 void Console::Console::SetFont(void *font)
 {
-    unk78 = font;
+    this->font = font;
 }
 
 // FUNCTION: 0x00840D60
 void Console::Console::SetViewportHeight(int height)
 {
-    static_cast<GraphicsStructures::Font *>(unk78)->SetSizeA(height);
+    static_cast<GraphicsStructures::Font *>(font)->SetSizeA(height);
 }
 
 // From src/App/0x00840D70_Console_Console_SetDisabled.cpp
 // FUNCTION: 0x00840D70
 void Console::Console::SetDisabled(bool disabled)
 {
-    unk138 = disabled;
+    this->disabled = disabled;
 }
 
 // FUNCTION: 0x00840DB0
@@ -204,15 +204,15 @@ bool __stdcall Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
 void Console::Console::PrintQueuedLines()
 {
     int row = 2;
-    unsigned int count = unkAC.size();
+    unsigned int count = queuedLines.size();
     unsigned int i = 0;
-    unk140 = 1;
+    printingQueuedLines = 1;
     if (count > 0)
     {
         do
         {
             {
-                ECBase::ECString a(unkAC[i]);
+                ECBase::ECString a(queuedLines[i]);
                 ECBase::ECString g =
                     ((ECBase::ECString(L" [") + a) + ECBase::ECString(L"] ")) + ExecuteCommand(a, true);
                 row = row + PrintAt(&g, row, 1, s_lineFadeSeconds);
@@ -220,7 +220,7 @@ void Console::Console::PrintQueuedLines()
             i = i + 1;
         } while (i < count);
     }
-    unk140 = 0;
+    printingQueuedLines = 0;
 }
 
 // FUNCTION: 0x008413A0
@@ -228,20 +228,21 @@ void Console::Console::PrintCompletions()
 {
     unsigned int i = 0;
     unsigned int n = 5;
-    if (unkDC.InlineSize() < n)
+    if (matchingFunctions.InlineSize() < n)
     {
-        n = unkDC.InlineSize();
-        unkF0 = 0;
+        n = matchingFunctions.InlineSize();
+        completionIndex = 0;
         if (n <= i)
             return;
     }
     do
     {
-        unsigned int count = unkDC.InlineSize();
-        unsigned int index = static_cast<unsigned int>(unkF0) % count;
-        unkF0 = index;
-        PrintAt(const_cast<ECBase::ECString *>(&(*unkDC.GetOrDefault(index))->vf0C()), i + 2, 0, s_lineDuration);
-        ++unkF0;
+        unsigned int count = matchingFunctions.InlineSize();
+        unsigned int index = static_cast<unsigned int>(completionIndex) % count;
+        completionIndex = index;
+        PrintAt(const_cast<ECBase::ECString *>(&(*matchingFunctions.GetOrDefault(index))->vf0C()), i + 2, 0,
+                s_lineDuration);
+        ++completionIndex;
         ++i;
     } while (i < n);
 }
@@ -250,8 +251,8 @@ void Console::Console::PrintCompletions()
 // FUNCTION: 0x00841480
 void Console::Console::ExtendToCommonPrefix()
 {
-    unsigned int pos = (unsigned int)unkF8.length();
-    unsigned int r = (unsigned int)unkF8.find_last_of(L" \t\n", pos);
+    unsigned int pos = (unsigned int)inputLine.length();
+    unsigned int r = (unsigned int)inputLine.find_last_of(L" \t\n", pos);
     if (r != (unsigned int)-1)
         pos += (unsigned int)-1 - r;
     bool more = true;
@@ -259,10 +260,10 @@ void Console::Console::ExtendToCommonPrefix()
     {
         unsigned int i = 0;
         wchar_t c = 0;
-        unsigned int n = unkDC.InlineSize();
+        unsigned int n = matchingFunctions.InlineSize();
         for (i = 0; i < n; ++i)
         {
-            const ECBase::ECString &s = unkDC[i]->vf0C();
+            const ECBase::ECString &s = matchingFunctions[i]->vf0C();
             if (s.length() <= pos)
             {
                 more = false;
@@ -281,7 +282,7 @@ void Console::Console::ExtendToCommonPrefix()
             wchar_t buf[2];
             buf[0] = c;
             buf[1] = 0;
-            unkF8 = unkF8 + ECBase::ECString(buf);
+            inputLine = inputLine + ECBase::ECString(buf);
         }
         ++pos;
     } while (more);
@@ -397,7 +398,7 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
         if (line != 0)
         {
             line->SetText(ConsoleText(lines[k]));
-            line->vf14(seconds);
+            line->SetTimeToLive(seconds);
         }
         else
         {
@@ -437,13 +438,13 @@ static __forceinline void BeginStrings(Map<int, void *> &strings, Map<int, void 
 // FUNCTION: 0x008435F0
 void Console::Console::ExpireStrings()
 {
-    if (unk114 == 0)
+    if (timer == 0)
     {
-        unk114 = new EC::ITimer();
-        unk114->Update(0.0f);
+        timer = new EC::ITimer();
+        timer->Update(0.0f);
     }
-    unk114->Update(0.0f);
-    float dt = unk114->GetDeltaSeconds();
+    timer->Update(0.0f);
+    float dt = timer->GetDeltaSeconds();
 
     Map<int, void *>::Iterator it;
     BeginStrings(treeA, it);
@@ -472,14 +473,14 @@ void Console::Console::ExpireStrings()
         treeB.Next(it);
     }
 
-    for (unsigned int i = 0; i < unk58.size(); ++i)
+    for (unsigned int i = 0; i < messages.size(); ++i)
     {
-        ConsoleString *s = unk58[i];
+        ConsoleString *s = messages[i];
         if (s != 0 && !s->Update(dt))
         {
-            void *data = unk68[i];
-            unk68.RemoveAt(i);
-            unk58.RemoveAt(i);
+            void *data = messagePositions[i];
+            messagePositions.RemoveAt(i);
+            messages.RemoveAt(i);
             ::operator delete(data);
             delete s;
         }
@@ -489,13 +490,13 @@ void Console::Console::ExpireStrings()
 // FUNCTION: 0x00843930
 void Console::Console::Update()
 {
-    Multithreading::ScopedLock lock(&unk118, false);
+    Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    if (unk138 == 0)
+    if (disabled == 0)
     {
-        if (unkAC.empty() && treeA.entries.size() == 0 && treeB.entries.size() == 0)
+        if (queuedLines.empty() && treeA.entries.size() == 0 && treeB.entries.size() == 0)
         {
-            if (unk58.empty() && unkEC == 0)
+            if (messages.empty() && isOpen == 0)
                 return;
         }
         PrintQueuedLines();
@@ -509,7 +510,7 @@ void Console::Console::Update()
 void Console::Console::FindMatchingFunctions(ECBase::ECString *prefix)
 {
     unsigned int n = prefix->size();
-    unkDC.Clear(false);
+    matchingFunctions.Clear(false);
     ConsoleFunc *func = 0;
     WStringMap<ConsoleFunc *>::Iterator iter;
     nameMap.Begin(iter);
@@ -523,7 +524,7 @@ void Console::Console::FindMatchingFunctions(ECBase::ECString *prefix)
                 ECBase::ECString &name = const_cast<ECBase::ECString &>(func->vf0C());
                 if (name.PrefixEqualsNoCase(prefix, n) == true)
                 {
-                    unkDC.push_back(func);
+                    matchingFunctions.push_back(func);
                 }
             }
             nameMap.Next(iter);
@@ -537,24 +538,24 @@ void *Console::Console::GetMatchingNames(void *prefix)
     Console *self = this;
     int count;
     FindMatchingFunctions((ECBase::ECString *)(prefix));
-    unkCC.Clear(false);
-    count = self->unkDC.size();
+    matchingNames.Clear(false);
+    count = self->matchingFunctions.size();
     for (unsigned i = 0; (int)i < count; ++i)
     {
-        ConsoleFunc **p = (ConsoleFunc **)self->unkDC.GetOrDefault(i);
+        ConsoleFunc **p = (ConsoleFunc **)self->matchingFunctions.GetOrDefault(i);
         const ECBase::ECString &value = (*p)->vf0C();
-        unkCC.push_back(value);
+        matchingNames.push_back(value);
     }
-    return &unkCC;
+    return &matchingNames;
 }
 
 // FUNCTION: 0x00843B80
 void Console::Console::AutoComplete()
 {
-    if (!unkED)
+    if (!completionStarted)
     {
-        unkF0 = 0;
-        ECBase::ECString word(unkF8);
+        completionIndex = 0;
+        ECBase::ECString word(inputLine);
         unsigned int length = word.length();
         unsigned int pos = word.find_last_of(L" \t\n[]", length) + 1;
         if (pos == length)
@@ -562,54 +563,56 @@ void Console::Console::AutoComplete()
 
         word = word.CheckedSubstring(pos, length - pos);
         FindMatchingFunctions(&word);
-        if (unkDC.InlineSize() == 1)
+        if (matchingFunctions.InlineSize() == 1)
         {
-            unkF8 = unkF8.CheckedSubstring(0, pos);
-            unkF8 = (unkF8 + (*static_cast<ConsoleFunc **>(unkDC.At(0)))->vf0C()) + ECBase::ECString(L" ");
+            inputLine = inputLine.CheckedSubstring(0, pos);
+            inputLine =
+                (inputLine + (*static_cast<ConsoleFunc **>(matchingFunctions.At(0)))->vf0C()) + ECBase::ECString(L" ");
         }
-        else if (unkDC.InlineSize() > 1)
+        else if (matchingFunctions.InlineSize() > 1)
         {
             ExtendToCommonPrefix();
         }
     }
-    unkED = 1;
-    if (unkDC.InlineSize() == 1)
-        RunCommandWithoutArguments(unkF8, false);
-    if (unkDC.InlineSize() > 1)
+    completionStarted = 1;
+    if (matchingFunctions.InlineSize() == 1)
+        RunCommandWithoutArguments(inputLine, false);
+    if (matchingFunctions.InlineSize() > 1)
         PrintCompletions();
 }
 
 // FUNCTION: 0x00843DF0
 void Console::Console::SetOpen(unsigned char open)
 {
-    unkEC = open;
+    isOpen = open;
     if (open == 1)
     {
         ClearInput();
         unkEE = 0;
-        unkF4 = (int)unkBC.size();
+        historyIndex = (int)history.size();
         return;
     }
-    if (unkF8.size() > 0)
+    if (inputLine.size() > 0)
     {
-        unkBC.push_back(unkF8);
+        history.push_back(inputLine);
     }
 }
 
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00843F90
 Console::Console::Console()
-    : nameMap(0), unk58(0), unk68(0), unk80(ECBase::ECString()), unkAC(0), unkBC(0), unkCC(0), unkDC(0), unk118(true, 0)
+    : nameMap(0), messages(0), messagePositions(0), keyBindingTable(ECBase::ECString()), queuedLines(0), history(0),
+      matchingNames(0), matchingFunctions(0), mutex(true, 0)
 {
-    unkEC = 0;
+    isOpen = 0;
     unkEE = 0;
-    unkED = 0;
-    unkF0 = 0;
-    unkF4 = 0;
-    unk138 = 0;
-    unk114 = 0;
+    completionStarted = 0;
+    completionIndex = 0;
+    historyIndex = 0;
+    disabled = 0;
+    timer = 0;
     unk13C = 0;
-    unk140 = 0;
+    printingQueuedLines = 0;
 }
 
 // From src/App/0x00844120_Console_Console_vfunction14.cpp
@@ -622,16 +625,16 @@ void Console::Console::vfunction14(int value)
 // FUNCTION: 0x008442B0
 void Console::Console::HandleCharacter(unsigned short ch)
 {
-    unsigned int n = unkF8.size();
+    unsigned int n = inputLine.size();
     switch (ch)
     {
     case 8:
         if (n > 0)
-            unkF8 = unkF8.CheckedSubstring(0, n - 1);
+            inputLine = inputLine.CheckedSubstring(0, n - 1);
         break;
     case 10:
     case 13:
-        ExecuteCommand(unkF8, false);
+        ExecuteCommand(inputLine, false);
         SetOpen(0);
         break;
     case 9:
@@ -639,11 +642,11 @@ void Console::Console::HandleCharacter(unsigned short ch)
         return;
     default: {
         wchar_t text[2] = {ch, 0};
-        unkF8 = unkF8 + ECBase::ECString(text);
+        inputLine = inputLine + ECBase::ECString(text);
         break;
     }
     }
-    unkED = 0;
+    completionStarted = 0;
 }
 
 // From src/App/0x008445D0_Console_Console_Get.cpp
@@ -722,13 +725,13 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 // FUNCTION: 0x00844BC0
 bool Console::ConsoleString::Update(float dt)
 {
-    unk20 = unk20 - dt;
+    remainingSeconds = remainingSeconds - dt;
     if (str.empty())
     {
         return false;
     }
     UpdateColor();
-    if (unk20 < 0.0f)
+    if (remainingSeconds < 0.0f)
     {
         return false;
     }
@@ -808,22 +811,22 @@ bool Console::Console::UnbindKey(unsigned short key)
 // FUNCTION: 0x00841BF0
 void Console::Console::RemoveMessage(int id)
 {
-    for (unsigned int index = 0; index < unk58.InlineSize(); ++index)
+    for (unsigned int index = 0; index < messages.InlineSize(); ++index)
     {
-        if (unk58[index]->vf10() != id)
+        if (messages[index]->GetId() != id)
             continue;
-        ::operator delete(unk68[index]);
-        ConsoleString *s = unk58[index];
+        ::operator delete(messagePositions[index]);
+        ConsoleString *s = messages[index];
         if (s != 0)
             delete s;
-        unk68.RemoveAt(index);
-        unk58.RemoveAt(index);
+        messagePositions.RemoveAt(index);
+        messages.RemoveAt(index);
     }
 }
 
 namespace
 {
-// A message's screen position, owned by unk68.
+// A message's screen position, owned by messagePositions.
 struct MessagePosition
 {
     int x;
@@ -844,12 +847,12 @@ static __forceinline int StoreMessage(Console::Console *console, Console::Consol
     Console::ConsoleString *saved = s;
     MessagePosition *p = new MessagePosition(x, y);
     *(unsigned int *)&seconds = (unsigned int)p;
-    Multithreading::ScopedLock lock(&console->unk118, false);
+    Multithreading::ScopedLock lock(&console->mutex, false);
     lock.Lock(-1);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->unk58)->push_back((unsigned int &)s);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->unk68)->push_back((unsigned int &)seconds);
+    reinterpret_cast<std::vector<unsigned int> *>(&console->messages)->push_back((unsigned int &)s);
+    reinterpret_cast<std::vector<unsigned int> *>(&console->messagePositions)->push_back((unsigned int &)seconds);
     lock.Unlock();
-    return saved->vf10();
+    return saved->GetId();
 }
 
 // From src/App/0x008434C0_Console_Console_AddMessage.cpp
@@ -868,9 +871,9 @@ extern unsigned short DAT_00AF02C0;
 // FUNCTION: 0x00844420
 void *Console::Console::OnCharacter(unsigned short ch)
 {
-    Multithreading::ScopedLock lock(&unk118, false);
+    Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    if (unkEC == 0)
+    if (isOpen == 0)
     {
         if (ch == DAT_00AF02C0)
         {
@@ -909,9 +912,9 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
         return L"FAILURE";
     if (g_clientExoApp->GetModule() == 0)
         return L"FAILURE";
-    if (reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->vf1C()) == 0)
+    if (reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule()) == 0)
         return L"FAILURE";
-    if (&reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->vf1C())->variableTable == 0)
+    if (&reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule())->variableTable == 0)
         return L"FAILURE";
     {
         ECBase::ECString cmd(commandLine);
@@ -951,7 +954,7 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
             args.Assign(L"");
         }
         unsigned objectId = g_clientExoApp->player->controlledId;
-        CCModule *module = reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->vf1C());
+        CCModule *module = reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule());
         ScriptVariableTable *variables = &module->variableTable;
         if (variables != 0)
         {

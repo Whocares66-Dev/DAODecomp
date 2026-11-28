@@ -26,17 +26,17 @@ struct ListScratch : Gff4::ListReader
 {
     ListScratch()
     {
-        unk0 = 0;
-        unk4 = 0;
-        unk8 = 0;
-        unkC = -1;
+        listAddress = 0;
+        imageAddress = 0;
+        imageSize = 0;
+        elementType = -1;
     }
     ListScratch(void *img, unsigned int size, unsigned int elem, char *data)
     {
-        unk0 = (unsigned int)data;
-        unk4 = (unsigned int)img;
-        unk8 = size;
-        unkC = elem;
+        listAddress = (unsigned int)data;
+        imageAddress = (unsigned int)img;
+        imageSize = size;
+        elementType = elem;
     }
 };
 

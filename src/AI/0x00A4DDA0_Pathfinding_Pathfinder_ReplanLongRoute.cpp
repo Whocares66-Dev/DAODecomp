@@ -53,8 +53,8 @@ class AbstractSearch
 struct PathSearch
 {
     int unk0;
-    std::vector<unsigned, std::allocator<unsigned> > route;
-    std::vector<unsigned, std::allocator<unsigned> > mask;
+    std::vector<unsigned, std::allocator<unsigned> > abstractRoute;
+    std::vector<unsigned, std::allocator<unsigned> > superRoute;
 };
 class Pathfinder
 {
@@ -83,16 +83,16 @@ int Pathfinding::Pathfinder::ReplanLongRoute(float *goalPoint, PathSearch *pathS
         if (region == (unsigned)-1)
             return 8;
 
-        std::vector<unsigned, std::allocator<unsigned> > &route = pathSearch->route;
+        std::vector<unsigned, std::allocator<unsigned> > &route = pathSearch->abstractRoute;
         route.pop_back();
         route.pop_back();
         std::vector<unsigned, std::allocator<unsigned> > mask;
         int parent = abstraction->ParentBlock(route.back() >> 16);
         int entrance = abstraction->ParentEntrance(route.back() >> 16, route.back() & 0xffff);
-        for (unsigned i = 0; i < pathSearch->mask.size(); ++i)
+        for (unsigned i = 0; i < pathSearch->superRoute.size(); ++i)
         {
-            mask.push_back(pathSearch->mask[i]);
-            if (pathSearch->mask[i] == ((parent << 16) | (entrance & 0xffff)))
+            mask.push_back(pathSearch->superRoute[i]);
+            if (pathSearch->superRoute[i] == ((parent << 16) | (entrance & 0xffff)))
                 break;
         }
         env.SetRouteMask(&mask);

@@ -64,7 +64,7 @@ struct TransactorImpl
 {
     char pad[0x24];
     FeslObject *unk24;
-    void *unk28;
+    void *transactionTransport;
     TransactorImpl(ServiceHubImpl *);
 };
 struct ServiceHubImpl
@@ -160,9 +160,9 @@ struct Manager
 {
     char pad0[0x1c];
     unsigned unk1c;
-    int unk20;
+    int submittedTransactionCount;
     int unk24;
-    Service *unk28;
+    Service *transactionTransport;
     char pad2c[0x3394];
     Handler *unk33c0;
     Item *FUN_0042FC80();
@@ -679,7 +679,7 @@ void ServiceHubImpl::FUN_00430000()
     unkE0 = p;
     unkDC->f1(p ? (char *)p + 4 : 0);
     unkE0->unk24 = unkDC;
-    unkE0->unk28 = &DAT_00BF1DDC;
+    unkE0->transactionTransport = &DAT_00BF1DDC;
     void *service = unkE0 ? (char *)unkE0 + 8 : 0;
     for (int i = 0; i < 16; ++i)
     {
@@ -730,9 +730,9 @@ int Manager::FUN_00430720(Request *req)
     if (!unk1c || deadline < unk1c)
         unk1c = deadline;
     item->unk4 = 1;
-    unk28->add(req, item->identifier);
+    transactionTransport->add(req, item->identifier);
     req->unk24 = item->identifier;
-    req->unk1c = unk28->start(req, 1, 0);
+    req->unk1c = transactionTransport->start(req, 1, 0);
     volatile int result = 0;
     if (!(DAT_00c1da1c & 1))
     {
@@ -742,11 +742,11 @@ int Manager::FUN_00430720(Request *req)
     }
     FeslLogger *log = PTR_DAT_00bf1dec;
     int(__thiscall * *send)(FeslLogger *, Request *, int) = &log->vtable->send;
-    int value = unk28->make(DAT_00c1d9e4, req);
+    int value = transactionTransport->make(DAT_00c1d9e4, req);
     item->unk58 = (*send)(log, req, value);
     if (!item->unk58)
         return FUN_0042FB90(req, "->O");
-    ++unk20;
+    ++submittedTransactionCount;
     return result;
 }
 

@@ -396,34 +396,34 @@ void UploadCharacterInfo(bool silent)
     {
         ECBase::ECString folder(saveGame->characterFolderName);
         LockerUploadRequest req1;
-        req1.name8 = folder + L".xml";
-        req1.name40.Assign(L"");
-        req1.unk5C = 0x835;
-        req1.unk60 = 2;
-        req1.name24 = FindFileAlias(L"PLAYERS").c_str() + folder;
-        req1.unk66 = silent;
+        req1.fileName = folder + L".xml";
+        req1.description.Assign(L"");
+        req1.resourceType = 0x835;
+        req1.category = 2;
+        req1.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+        req1.silent = silent;
         bool queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req1) >= 0;
         if (queued == true)
         {
             {
                 LockerUploadRequest req2;
-                req2.name8 = folder;
-                req2.name40.Assign(L"Character image");
-                req2.unk5C = 0xce9;
-                req2.unk60 = 3;
-                req2.name24 = FindFileAlias(L"PLAYERS").c_str() + folder;
-                req2.unk66 = silent;
+                req2.fileName = folder;
+                req2.description.Assign(L"Character image");
+                req2.resourceType = 0xce9;
+                req2.category = 3;
+                req2.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req2.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req2) >= 0;
             }
             if (queued == true)
             {
                 LockerUploadRequest req3;
-                req3.name8 = folder + L"_portrait";
-                req3.name40.Assign(L"Character portrait");
-                req3.unk5C = 0xce7;
-                req3.unk60 = 4;
-                req3.name24 = FindFileAlias(L"PLAYERS").c_str() + folder;
-                req3.unk66 = silent;
+                req3.fileName = folder + L"_portrait";
+                req3.description.Assign(L"Character portrait");
+                req3.resourceType = 0xce7;
+                req3.category = 4;
+                req3.directory = FindFileAlias(L"PLAYERS").c_str() + folder;
+                req3.silent = silent;
                 queued = EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req3) >= 0;
             }
         }

@@ -21,21 +21,30 @@ class MaterialStateEntry
     MaterialStateEntry &operator=(const MaterialStateEntry &o); // 0x004FA350
     ~MaterialStateEntry();                                      // 0x004FA860
 
-    int unk0;           // +0x0
-    int unk4;           // +0x4
-    int unk8;           // +0x8
-    unsigned char unkC; // +0xC
-    char pad_000D[0x3]; // +0xD nothing proves a field here
-    int unk10;          // +0x10
-    MaterialStateMap unk14;
-    ECBase::PoolCharString unk28; // +0x28
+    int samplerStage;             // +0x0
+    int samplerState;             // +0x4
+    int samplerStateValue;        // +0x8
+    unsigned char useSamplerName; // +0xC
+    char pad_000D[0x3];           // +0xD nothing proves a field here
+    int samplerIndex;             // +0x10
+    MaterialStateMap samplerIndicesByShader;
+    ECBase::PoolCharString samplerName; // +0x28
 };
 } // namespace Graphics
-typedef char Graphics__MaterialStateEntry_off_unk0[offsetof(Graphics::MaterialStateEntry, unk0) == 0x0 ? 1 : -1];
-typedef char Graphics__MaterialStateEntry_off_unk4[offsetof(Graphics::MaterialStateEntry, unk4) == 0x4 ? 1 : -1];
-typedef char Graphics__MaterialStateEntry_off_unk8[offsetof(Graphics::MaterialStateEntry, unk8) == 0x8 ? 1 : -1];
-typedef char Graphics__MaterialStateEntry_off_unkC[offsetof(Graphics::MaterialStateEntry, unkC) == 0xC ? 1 : -1];
-typedef char Graphics__MaterialStateEntry_off_unk10[offsetof(Graphics::MaterialStateEntry, unk10) == 0x10 ? 1 : -1];
-typedef char Graphics__MaterialStateEntry_off_unk14[offsetof(Graphics::MaterialStateEntry, unk14) == 0x14 ? 1 : -1];
-typedef char Graphics__MaterialStateEntry_off_unk28[offsetof(Graphics::MaterialStateEntry, unk28) == 0x28 ? 1 : -1];
+typedef char
+    Graphics__MaterialStateEntry_off_samplerStage[offsetof(Graphics::MaterialStateEntry, samplerStage) == 0x0 ? 1 : -1];
+typedef char
+    Graphics__MaterialStateEntry_off_samplerState[offsetof(Graphics::MaterialStateEntry, samplerState) == 0x4 ? 1 : -1];
+typedef char Graphics__MaterialStateEntry_off_samplerStateValue
+    [offsetof(Graphics::MaterialStateEntry, samplerStateValue) == 0x8 ? 1 : -1];
+typedef char
+    Graphics__MaterialStateEntry_off_useSamplerName[offsetof(Graphics::MaterialStateEntry, useSamplerName) == 0xC ? 1
+                                                                                                                  : -1];
+typedef char Graphics__MaterialStateEntry_off_samplerIndex[offsetof(Graphics::MaterialStateEntry, samplerIndex) == 0x10
+                                                               ? 1
+                                                               : -1];
+typedef char Graphics__MaterialStateEntry_off_samplerIndicesByShader
+    [offsetof(Graphics::MaterialStateEntry, samplerIndicesByShader) == 0x14 ? 1 : -1];
+typedef char
+    Graphics__MaterialStateEntry_off_samplerName[offsetof(Graphics::MaterialStateEntry, samplerName) == 0x28 ? 1 : -1];
 typedef char Graphics__MaterialStateEntry_size[sizeof(Graphics::MaterialStateEntry) == 0x44 ? 1 : -1];

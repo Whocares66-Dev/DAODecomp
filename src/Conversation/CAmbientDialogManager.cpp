@@ -116,7 +116,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
         }
         if (gameObject)
         {
-            CCObject *object = (CCObject *)gameObject->vf18();
+            CCObject *object = (CCObject *)gameObject->AsObject();
             if (object)
                 object->GetAnimation()->StopVoice(true, flag);
         }

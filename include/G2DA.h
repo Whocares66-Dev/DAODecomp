@@ -45,11 +45,11 @@ class G2DA : public C2DASource
     {
         return vf14();
     }
-    bool unk4;
+    bool loaded;
     char pad5[3];
     ECBase::ECString name;
     Resources res24;
     Gff4::ImageView *imageData;
-    int unk2C;
-    int unk30;
+    unsigned int columnCount;
+    int rowCount;
 };

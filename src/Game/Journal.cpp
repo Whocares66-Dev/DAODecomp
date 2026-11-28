@@ -308,7 +308,7 @@ unsigned int Journal::GetPlotDestinationObjectId(unsigned int index)
 bool Journal::HandleMessage_AcceptChantersQuestMessage(const AcceptChantersQuestMessage &message)
 {
     unsigned int count = chanterBoard.Get()->field58.GetValueAddress()->InlineSize();
-    unsigned int idx = (unsigned int)message.field4;
+    unsigned int idx = message.questIndex;
     if (idx >= count)
     {
         return false;

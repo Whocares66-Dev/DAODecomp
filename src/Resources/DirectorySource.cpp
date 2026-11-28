@@ -113,7 +113,7 @@ void *DirectorySource::Find(void *name)
     key = &lowerName;
     Resource **slot = map.Find(key);
     Resource *result = *slot;
-    if (result != 0 && result->unk3A != 0)
+    if (result != 0 && result->markedForRemoval != 0)
     {
         result = 0;
     }
@@ -127,7 +127,7 @@ bool DirectorySource::Remove(void *name)
     Resource *entry = static_cast<Resource *>(Find(name));
     if (entry != 0)
     {
-        entry->unk3A = 1;
+        entry->markedForRemoval = 1;
         if (entry->referenceCount == 0)
         {
             ECBase::ECString *key = static_cast<ECBase::ECString *>(name);

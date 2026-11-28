@@ -44,7 +44,7 @@ int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)
 int GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize()
 {
     int size = 0;
-    if (!vf34())
+    if (!IsBone())
         size = GetNodeSize();
     for (unsigned int i = 0; i < children.size(); ++i)
         size += (*children.GetOrDefault(i))->GetFilteredTreeSize();
@@ -75,13 +75,13 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
     {
         if (ni >= nodeCount)
             break;
-        if (!children[bi]->vf34())
+        if (!children[bi]->IsBone())
         {
             ++bi;
             continue;
         }
         {
-            if (node->children[ni]->blueprint->vf34())
+            if (node->children[ni]->blueprint->IsBone())
             {
                 result &= children[bi]->UpdateNodeTree(node->children[ni], a, b, c, d);
                 ++bi;
@@ -91,7 +91,7 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
     }
     for (unsigned i = 0; i < bpCount; ++i)
     {
-        if (!children[i]->vf34())
+        if (!children[i]->IsBone())
         {
             int count = 0;
             node->AddChild(children[i]->Instantiate(a, &count, b, 0, c, d));
@@ -287,7 +287,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
     {
         Morph *target = morph.Get();
         typedef StringMap<Morph::NodeInfo, ECBase::ECString> NodeMap;
-        Vector3 &result = reinterpret_cast<NodeMap::Map &>(target->nodes.map)[*key].unk4;
+        Vector3 &result = reinterpret_cast<NodeMap::Map &>(target->nodes.map)[*key].translation;
         result.x = sum.x;
         result.y = sum.y;
         result.z = sum.z;

@@ -124,10 +124,10 @@ bool GUICharGenBase::HandleMessage_CharGenAssignAttributeMessage(const CharGenAs
     ObjectId creator = module->CGameObject_data.Get();
     CScriptEvent *event = new CScriptEvent();
     event->creator = creator;
-    event->SetObject(0, message.field4);
+    event->SetObject(0, message.creatureId);
     event->type = 0x32;
-    event->SetInteger(0, message.field8);
-    event->SetInteger(1, message.fieldC);
+    event->SetInteger(0, message.attributeId);
+    event->SetInteger(1, message.attributeDelta);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
     return true;
 }
@@ -141,9 +141,9 @@ bool GUICharGenBase::HandleMessage_CharGenAssignAbilityMessage(const CharGenAssi
         ObjectId creator = module->CGameObject_data.Get();
         CScriptEvent *event = new CScriptEvent();
         event->creator = creator;
-        event->SetObject(0, message.unk4);
+        event->SetObject(0, message.creatureId);
         event->type = 0x33;
-        event->SetInteger(0, message.unk8);
+        event->SetInteger(0, message.abilityId);
         event->SetInteger(1, message.unkC);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
         return true;
@@ -249,7 +249,7 @@ bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessag
     CCModule *mod = g_clientExoApp->GetModule();
     if (mod != 0)
     {
-        if (message.unk8 == 0)
+        if (message.isLevelUp == 0)
         {
             GameModeController *h = g_clientExoApp->gameModeController;
             GameMode *d = h->modes[9];
@@ -258,7 +258,7 @@ bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessag
         }
         else
         {
-            if (message.unk4 == (int)g_clientExoApp->GetParty()->GetHero() && message.unkC == 1)
+            if (message.creatureId == g_clientExoApp->GetParty()->GetHero() && message.unkC == 1)
             {
                 SendTelemetry();
             }
@@ -266,9 +266,9 @@ bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessag
         ObjectId attr = mod->CGameObject_data.Get();
         CScriptEvent *ev = new CScriptEvent();
         ev->creator = attr;
-        ev->SetObject(0, message.unk4);
+        ev->SetObject(0, message.creatureId);
         ev->type = 0x3b;
-        ev->SetInteger(0, message.unk8);
+        ev->SetInteger(0, message.isLevelUp);
         ev->SetInteger(1, message.unkC);
         g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
         if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0)
@@ -279,10 +279,10 @@ bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessag
                 CCCreature *cr = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
                 if (cr != 0)
                 {
-                    if (!cr->canLevelUp.Get() && message.unk4 == (int)g_clientExoApp->GetParty()->GetHero() &&
+                    if (!cr->canLevelUp.Get() && message.creatureId == g_clientExoApp->GetParty()->GetHero() &&
                         message.unkC == 1)
                     {
-                        if (message.unk8 != 0)
+                        if (message.isLevelUp != 0)
                         {
                             g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
                             goto L12;
@@ -290,7 +290,7 @@ bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessag
                     }
                     else
                     {
-                        if (message.unk8 != 0)
+                        if (message.isLevelUp != 0)
                             goto end;
                     }
                     g_clientExoApp->saveGame->RecordStorySoFarLevelUp();
@@ -308,7 +308,7 @@ bool GUI::GUICharGenBase::HandleMessage_CharGenEndMessage(const CharGenEndMessag
             }
         }
     L12:
-        if (message.unk8 == 0)
+        if (message.isLevelUp == 0)
             g_clientExoApp->aiMaster->Update(0);
     }
 end:

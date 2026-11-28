@@ -10,7 +10,7 @@
 //                     SynchSafePointer, a by-value default)
 //   +0x34 trees       WStringMap<SynchSafePointer<AnimationTree>> (0x30;
 //   0x00810275) +0x68 lastTime    double (Update 0x0080E280 reads and stores
-//   it) +0x70 time70, +0x78 time78 (the two clocks GetTime 0x00810320 returns),
+//   it) +0x70 pauseIndependentTime, +0x78 gameTime (the two clocks GetTime 0x00810320 returns),
 //   +0x80/+0x88 their frame deltas +0x90 unk90       owned object, deleted
 //   through its vftable slot 0 with 1 (0x00810360) +0x94 paused byte, +0x98
 //   timeScale double (1.0) +0xA0/+0xB0 the two event queues
@@ -62,10 +62,10 @@ class AnimationManager : public IAnimationManager
     WStringMap<Multithreading::SynchSafePointer<ModelAnimation> > animations; // +0x04
     WStringMap<Multithreading::SynchSafePointer<AnimationTree> > trees;       // +0x34
     double lastTime;                                                          // +0x68 (structs.csv unk68)
-    double time70;
-    double time78;
-    double frameDelta80;
-    double frameDelta88;
+    double pauseIndependentTime;
+    double gameTime;
+    double pauseIndependentFrameDelta;
+    double gameFrameDelta;
     Graphics::IMemoryFootprint *unk90;
     unsigned char paused; // +0x94
     unsigned char unk95;

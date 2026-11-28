@@ -15,7 +15,7 @@ class CCVisualEffect : public CCObject
     explicit CCVisualEffect(unsigned int ownerId); // 0x007E9860
     virtual ~CCVisualEffect();                     // 0x007EA110
 
-    virtual int vf2C()
+    virtual int AsVisualEffect()
     {
         return reinterpret_cast<int>(this);
     }

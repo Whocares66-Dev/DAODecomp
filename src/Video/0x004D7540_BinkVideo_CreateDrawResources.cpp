@@ -211,13 +211,13 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned w
     element(v)[3] = 24;
     element(v)[0] = g_binkQuadVertexBuffer;
     GraphicsStructures::VertexElement elems[3];
-    elems[0].unk8 = 3;
-    elems[0].unk4 = 0;
+    elems[0].type = 3;
+    elems[0].offset = 0;
     elems[0].stream = 0;
     elems[0].usage = 9;
     elems[0].usageIndex = 0;
-    elems[1].unk8 = 1;
-    elems[1].unk4 = 16;
+    elems[1].type = 1;
+    elems[1].offset = 16;
     elems[1].stream = 0;
     elems[1].usage = 5;
     elems[1].usageIndex = 0;

@@ -1,13 +1,8 @@
 #pragma once
 #include "Renderer/FrameBufferResource.h"
+#include "Graphics/DisplaySettings.h"
 #include <wchar.h>
 #pragma intrinsic(wcslen)
-struct Triple
-{
-    int a;
-    int b;
-    int c;
-};
 namespace Renderer
 {
 class IFBGenericSurfaceResource : public FrameBufferResource
@@ -18,19 +13,11 @@ class IFBGenericSurfaceResource : public FrameBufferResource
     virtual void SetFormat(int format);
     void ReadBackBufferSize();
     int ParseSize(const wchar_t *text, float *scale);
-    int unk2C;
-    int unk30;
-    float unk34;
-    float unk38;
-    int unk3C;
-    union {
-        Triple cur;
-        struct
-        {
-            int unk40;
-            int unk44;
-            int unk48;
-        };
-    };
+    int width;
+    int height;
+    float widthScale;
+    float heightScale;
+    int surfaceFormat;
+    DisplaySettings backBufferSettings;
 };
 } // namespace Renderer

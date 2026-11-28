@@ -584,7 +584,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
 {
     struct Scratch
     {
-        __forceinline Scratch() : world(g_clientExoApp->field10C)
+        __forceinline Scratch() : world(g_clientExoApp->world)
         {
         }
         int pad0[2];
@@ -641,19 +641,19 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     while (i < n)
     {
         World::RaycastHit &hit = hits[i];
-        if (hit.unk10 != 2 || (hit.unk24 & 0x20000) == 0)
+        if (hit.type != 2 || (hit.collisionFlags & 0x20000) == 0)
         {
-            hitId = hit.unk14;
+            hitId = hit.objectId;
             break;
         }
-        if (preferredIndex == -1 || hit.unk14 == s_preferredHitId)
+        if (preferredIndex == -1 || hit.objectId == s_preferredHitId)
             preferredIndex = i;
         i = i + 1;
     }
     if (preferredIndex != -1)
     {
         if (hitId == 0xffffffff)
-            hitId = hits[preferredIndex].unk14;
+            hitId = hits[preferredIndex].objectId;
     }
     if (hitId == 0xffffffff)
         return 0;

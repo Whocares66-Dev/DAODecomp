@@ -38,21 +38,21 @@ extern Math::PointUA4f s_vector;
 } // namespace Stub
 
 // FUNCTION: 0x00541AE0
-GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : unk54(0.0f, 0.0f, 0.0f, 0.0f)
+GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
 {
-    unk04 = 0.0f;
-    unk0c = 0;
-    unk08 = 0.0f;
-    unk10 = 0;
-    unk14 = 0.0f;
-    unk18 = 0.0f;
+    width = 0.0f;
+    gridColumns = 0;
+    height = 0.0f;
+    gridRows = 0;
+    rotationRange = 0.0f;
+    lifetime = 0.0f;
     if ((Stub::Vector4One::s_guard & 1) == 0)
     {
         Stub::Vector4One::s_guard |= 1;
         new (&Stub::Vector4One::s_vector) Math::PointUA4f(1.0f, 1.0f, 1.0f, 1.0f);
         atexit(Stub::NoOp);
     }
-    unk54 = Stub::Vector4One::s_vector;
+    colourMultiplier = Stub::Vector4One::s_vector;
 }
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
@@ -78,22 +78,22 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     verts.push_back(stride);
     VertexElement elems[4];
     elems[0].stream = 0;
-    elems[0].unk8 = 2;
+    elems[0].type = 2;
     elems[0].usage = 0;
     elems[0].usageIndex = 0;
-    elems[0].unk14 = 0;
+    elems[0].method = 0;
     elems[1].stream = 0;
-    elems[1].unk8 = 3;
+    elems[1].type = 3;
     elems[1].usage = 5;
     elems[1].usageIndex = 0;
-    elems[1].unk14 = 0;
-    elems[1].unk4 = D3DDriver::GetVertexElementTypeSize(2);
+    elems[1].method = 0;
+    elems[1].offset = D3DDriver::GetVertexElementTypeSize(2);
     elems[2].stream = 0;
-    elems[2].unk8 = 4;
+    elems[2].type = 4;
     elems[2].usage = 10;
     elems[2].usageIndex = 0;
-    elems[2].unk14 = 0;
-    elems[2].unk4 = elems[1].unk4 + D3DDriver::GetVertexElementTypeSize(elems[1].unk8);
+    elems[2].method = 0;
+    elems[2].offset = elems[1].offset + D3DDriver::GetVertexElementTypeSize(elems[1].type);
     elems[3].stream = -1;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     void *indices = reinterpret_cast<void *>(vertexPool->unk28);

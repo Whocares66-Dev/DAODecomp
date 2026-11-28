@@ -393,8 +393,8 @@ void GameModeLoading::NotifyGuiLoadStarted()
 void GameModeLoading::SendLoadFrameRateTelemetry()
 {
     EclipseGame *g = FUN_00402CA0();
-    int frames = g->field25c;
-    g->field25c = 0;
+    int frames = g->frameCount;
+    g->frameCount = 0;
     DWORD elapsed = FUN_0041E870() - field150;
     float rate = (float)frames / ((float)elapsed / 1000.0);
     if (EclipseGame::Get() != 0)
@@ -649,7 +649,7 @@ bool GameModeLoading::IsAnyObjectLoading()
     for (i = 0; (unsigned int)i < (unsigned int)members.size(); ++i)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(members[i]);
-        if (creature->unk7BC != 0)
+        if (creature->pendingAppearance != 0)
         {
             creature->UpdateModelLoads();
             any = true;
@@ -981,8 +981,8 @@ void GameModeLoading::UpdateAreaListSwap()
             break;
         }
         EclipseGame *game = FUN_00402CA0();
-        int frames = game->field25c;
-        game->field25c = 0;
+        int frames = game->frameCount;
+        game->frameCount = 0;
         unsigned elapsed = FUN_0041E870() - field150;
         float fps = frames / ((float)elapsed / 1000.0);
         if (EclipseGame::Get())

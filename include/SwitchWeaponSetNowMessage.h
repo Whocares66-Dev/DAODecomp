@@ -30,5 +30,5 @@ class SwitchWeaponSetNowMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    void *field4;
+    unsigned int field4;
 };

@@ -8,19 +8,19 @@ bool Graphics::MaterialPassParameterLess::operator()(MaterialParam *a, MaterialP
     bool bOn;
     if (stage)
     {
-        aOn = a->unk8 != 0;
+        aOn = a->vertexShaderHandle != 0;
     }
     else
     {
-        aOn = a->unkC != 0;
+        aOn = a->pixelShaderHandle != 0;
     }
     if (stage)
     {
-        bOn = b->unk8 != 0;
+        bOn = b->vertexShaderHandle != 0;
     }
     else
     {
-        bOn = b->unkC != 0;
+        bOn = b->pixelShaderHandle != 0;
     }
     if (aOn != bOn)
     {
@@ -30,8 +30,8 @@ bool Graphics::MaterialPassParameterLess::operator()(MaterialParam *a, MaterialP
     {
         goto fallback;
     }
-    int ka = a->vf18();
-    int kb = b->vf18();
+    int ka = a->GetType();
+    int kb = b->GetType();
     bool a6 = ka == 6;
     bool b6 = kb == 6;
     bool x;
@@ -66,14 +66,14 @@ bool Graphics::MaterialPassParameterLess::operator()(MaterialParam *a, MaterialP
     {
         unsigned aw;
         if (stage)
-            aw = a->s12;
+            aw = a->vertexRegister;
         else
-            aw = a->s18;
+            aw = a->pixelRegister;
         unsigned bw;
         if (stage)
-            bw = b->s12;
+            bw = b->vertexRegister;
         else
-            bw = b->s18;
+            bw = b->pixelRegister;
         return aw < bw;
     }
 fallback:

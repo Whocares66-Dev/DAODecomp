@@ -492,7 +492,7 @@ __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
 }
 __forceinline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 {
-    return (unsigned char)((unsigned)h.i20 >> bit) & 1;
+    return (unsigned char)((unsigned)h.collisionMask >> bit) & 1;
 }
 
 struct __declspec(align(16)) AlignedPoint
@@ -524,9 +524,10 @@ bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
                 if (!HitBit(HitAt(hits, i), 25) && HitBit(HitAt(hits, i), 24))
                     continue;
                 int material = 0;
-                if (flags && HitBit(HitAt(hits, i), 5) && !(HitAt(hits, i).i20 & (1u << 12)))
+                if (flags && HitBit(HitAt(hits, i), 5) && !(HitAt(hits, i).collisionMask & (1u << 12)))
                 {
-                    Physics::ISimulatable *owner = reinterpret_cast<Physics::ISimulatable *>(HitAt(hits, i).i24);
+                    Physics::ISimulatable *owner =
+                        reinterpret_cast<Physics::ISimulatable *>(HitAt(hits, i).ownerSimulatable);
                     static_cast<GraphicsStructures::Object *>(owner)->GetSoundMaterial(&material);
                 }
                 const Math::CollisionOutputParameter::Point3 &point = HitAt(hits, i).point;

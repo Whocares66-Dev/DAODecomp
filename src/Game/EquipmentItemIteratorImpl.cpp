@@ -4,7 +4,7 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
-static __forceinline ItemContainer *EqSet0Arg(Equipment *eq)
+static __forceinline ItemLocation *EqSet0Arg(Equipment *eq)
 {
     if (eq->weaponSets.RawFirstRef() != 0)
     {
@@ -13,13 +13,13 @@ static __forceinline ItemContainer *EqSet0Arg(Equipment *eq)
         {
             if (!((unsigned)cnt > 0))
                 _invalid_parameter_noinfo();
-            return (ItemContainer *)eq->weaponSets.RawFirstRef();
+            return (ItemLocation *)eq->weaponSets.RawFirstRef();
         }
     }
-    return (ItemContainer *)&ECBase::ECDynArray<EquipmentSet>::s_default;
+    return (ItemLocation *)&ECBase::ECDynArray<EquipmentSet>::s_default;
 }
 
-static __forceinline ItemContainer *EqSet1Arg(Equipment *eq)
+static __forceinline ItemLocation *EqSet1Arg(Equipment *eq)
 {
     EquipmentSet *b = eq->weaponSets.RawFirstRef();
     if (b && (unsigned)(eq->weaponSets.RawLastRef() - b) > 1)
@@ -27,9 +27,9 @@ static __forceinline ItemContainer *EqSet1Arg(Equipment *eq)
         unsigned n = eq->weaponSets.RawLastRef() - b;
         if (!(1 < n))
             _invalid_parameter_noinfo();
-        return (ItemContainer *)(eq->weaponSets.RawFirstRef() + 1);
+        return (ItemLocation *)(eq->weaponSets.RawFirstRef() + 1);
     }
-    return (ItemContainer *)&ECBase::ECDynArray<EquipmentSet>::s_default;
+    return (ItemLocation *)&ECBase::ECDynArray<EquipmentSet>::s_default;
 }
 
 // From
@@ -172,7 +172,7 @@ ItemLocationKey EquipmentItemIteratorImpl::CurrentLocation()
 // src/Game/0x00797510_EquipmentItemIteratorImpl_EquipmentItemIteratorImpl.cpp
 // FUNCTION: 0x00797510
 EquipmentItemIteratorImpl::EquipmentItemIteratorImpl(Equipment *eq)
-    : liveSlots((ItemContainer *)(&eq->slots)), set0(EqSet0Arg(eq)), set1(EqSet1Arg(eq))
+    : liveSlots((ItemLocation *)(&eq->slots)), set0(EqSet0Arg(eq)), set1(EqSet1Arg(eq))
 {
 }
 

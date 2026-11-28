@@ -37,13 +37,13 @@ void ModelAnimationTree::Entry::RetireIfFinished(void *model, unsigned int flags
     if (alive)
     {
         float zero = 0.0f;
-        int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.unk4 > zero;
+        int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.currentWeight > zero;
         unsigned char keepByte = (unsigned char)keep;
         *(unsigned char *)&alive = keepByte;
         if (!keepByte)
         {
             tween.SetImmediate(0.0f);
-            unk24 = -1.0f;
+            notifyTime = -1.0f;
             ((GraphicsStructures::Object *)model)->ReleaseTrackRow(clipId);
             clipId = 0xffff;
         }
@@ -73,6 +73,6 @@ ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchS
     previousTime = 0;
     playhead = 0;
     clipId = 0xffff;
-    unk28 = -1;
-    unk24 = -1.0f;
+    eventIndex = -1;
+    notifyTime = -1.0f;
 }

@@ -238,7 +238,7 @@ void *Renderer::ICameraInternal::GetOrientation(float *outQuat)
 // FUNCTION: 0x004656F0
 Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 {
-    return (SubmissionQueue *)unk8;
+    return reinterpret_cast<SubmissionQueue *>(data);
 }
 
 // From src/Rendering/0x00465700_Renderer_ICameraInternal_ProjectToScreenInt.cpp
@@ -256,14 +256,14 @@ void Renderer::ICameraInternal::ProjectToScreenInt(float *world, int *x, int *y,
 // FUNCTION: 0x00465750
 float Renderer::ICameraInternal::GetNear()
 {
-    return unk130;
+    return nearDistance;
 }
 
 // From src/Rendering/0x00465760_Renderer_ICameraInternal_GetFar.cpp
 // FUNCTION: 0x00465760
 float Renderer::ICameraInternal::GetFar()
 {
-    return unk134;
+    return farDistance;
 }
 
 // From src/Rendering/0x004657D0_Renderer_ICameraInternal_ICameraInternal.cpp
@@ -282,14 +282,14 @@ Renderer::ICameraInternal::~ICameraInternal()
 void Renderer::ICameraInternal::SetVec120(float *color)
 {
     __m128 v = _mm_load_ps(color);
-    _mm_store_ps((float *)((char *)this + 0x120), v);
+    _mm_store_ps(reinterpret_cast<float *>(&vec120), v);
 }
 
 // From src/Rendering/0x00465870_Renderer_ICameraInternal_GetVec120.cpp
 // FUNCTION: 0x00465870
 int *Renderer::ICameraInternal::GetVec120()
 {
-    return &unk120;
+    return reinterpret_cast<int *>(&vec120);
 }
 
 // From
@@ -310,7 +310,7 @@ void Renderer::ICameraInternal::SetPositionOrientation(float *position, float *r
     view = *m;
     float *r = view.InverseRigid(prod.m);
     cameraToWorld = *(Math::Matrix4x4f *)r;
-    GetPosition(unk10);
+    GetPosition(cachedPosition);
 }
 
 // From src/Rendering/0x00465960_Renderer_ICameraInternal_SetViewMatrix.cpp
@@ -330,7 +330,7 @@ void Renderer::ICameraInternal::SetViewMatrix(float *matrix)
     c->row[1] = r[1];
     c->row[2] = r[2];
     c->row[3] = r[3];
-    GetPosition((float *)((char *)this + 0x10));
+    GetPosition(cachedPosition);
 }
 
 // From

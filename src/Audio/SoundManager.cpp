@@ -272,23 +272,23 @@ bool SoundManager::LoadSoundSettings()
                 ok = t->GetFloatByRowId(0xf, 0x3fc13de1, &fv);
                 if (fv > 0.0f && ok)
                 {
-                    unk31 = 1;
+                    usePcm16SoftwareOutput = 1;
                 }
                 ok = t->GetFloatByRowId(0x14, 0x3fc13de1, &fv);
-                if (ok && (unk3C = 0, fv > 0.0f))
+                if (ok && (limitSurroundTo51 = 0, fv > 0.0f))
                 {
-                    unk3C = 1;
+                    limitSurroundTo51 = 1;
                 }
                 t->GetFloatByRowId(0x11, 0x3fc13de1, &listenerBalance);
                 C2DASource *t2 = store->FindTable(0x112);
                 if (!t2)
                     return false;
                 {
-                    t2->GetIntByRowId(0, 0x3fc13de1, &unk40);
-                    t2->GetIntByRowId(1, 0x3fc13de1, &unk44);
-                    t2->GetIntByRowId(5, 0x3fc13de1, &unk4C);
-                    t2->GetIntByRowId(6, 0x3fc13de1, &unk50);
-                    return t2->GetIntByRowId(10, 0x3fc13de1, &unk48);
+                    t2->GetIntByRowId(0, 0x3fc13de1, &softwareChannels);
+                    t2->GetIntByRowId(1, 0x3fc13de1, &maxEventChannels);
+                    t2->GetIntByRowId(5, 0x3fc13de1, &maxAdpcmCodecs);
+                    t2->GetIntByRowId(6, 0x3fc13de1, &maxMpegCodecs);
+                    return t2->GetIntByRowId(10, 0x3fc13de1, &streamBufferBytes);
                 }
             }
         }
@@ -1259,7 +1259,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     {
         return true;
     }
-    unk3D = (unsigned char)b;
+    forceStereo = (unsigned char)b;
     LoadSoundSettings();
     if (renderer == 0)
     {
@@ -1280,7 +1280,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
         Shutdown();
         goto LAB_end;
     }
-    unk56 = (unsigned char)a;
+    allowMusicProjectLoad = (unsigned char)a;
     if (!((Stub *)projects)->ReturnTrue())
     {
         Shutdown();

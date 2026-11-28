@@ -1,4 +1,5 @@
 #pragma once
+#include <d3d9.h>
 
 namespace D3DDriver
 {
@@ -9,19 +10,19 @@ class D3DDisplaySettings
 {
   public:
     void SetFlags(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-    int unk0;             // +0x00 (HasDisplaySettingsChanged compares +0, +4 and +0xC)
-    int unk4;             // +0x04
-    int unk8;             // +0x08
-    int unkC;             // +0x0C
-    int width;            // +0x10
-    int height;           // +0x14
-    char pad_0018[0x18];  // +0x18 unproven
-    int windowed;         // +0x30 (ToggleFullscreen flips it)
-    char pad_0034[0x5];   // +0x34 unproven
-    unsigned char flag39; // +0x39 own, 1 files
-    unsigned char flag3A; // +0x3A own, 1 files
-    unsigned char flag3B; // +0x3B own, 1 files
-    unsigned char flag3C; // +0x3C own, 1 files
-    char pad_003D[0xB];   // +0x3D to the end (0x48)
+    unsigned int adapterOrdinal; // +0x00
+    D3DDEVTYPE deviceType;       // +0x04
+    HWND deviceWindow;           // +0x08
+    DWORD behaviorFlags;         // +0x0C
+    int width;                   // +0x10
+    int height;                  // +0x14
+    char pad_0018[0x18];         // +0x18 unproven
+    int windowed;                // +0x30 (ToggleFullscreen flips it)
+    char pad_0034[0x5];          // +0x34 unproven
+    unsigned char flag39;        // +0x39 own, 1 files
+    unsigned char flag3A;        // +0x3A own, 1 files
+    unsigned char flag3B;        // +0x3B own, 1 files
+    unsigned char flag3C;        // +0x3C own, 1 files
+    char pad_003D[0xB];          // +0x3D to the end (0x48)
 };
 } // namespace D3DDriver

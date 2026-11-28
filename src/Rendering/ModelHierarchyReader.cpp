@@ -254,13 +254,13 @@ bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
     if (node->name2.length() > 0)
     {
         unsigned int count = blueprint.Get()->meshes.InlineSize();
-        unsigned int index = node->unk154;
+        unsigned int index = node->meshIndex;
         if (!(count > index && blueprint.Get()->meshes[index].IsValid()))
             return false;
     }
     if (node->name2.length() > 0)
     {
-        Mesh *mesh = blueprint.Get()->meshes[node->unk154].Get();
+        Mesh *mesh = blueprint.Get()->meshes[node->meshIndex].Get();
         MeshChunk *chunk = mesh->FindChunk(&node->name2);
         node->boundingShape = chunk;
         if (chunk == 0)
@@ -378,25 +378,25 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
         handle->Get()->faceFxActor = facial->GetBlueprint(&handle->Get()->faceFxActorName, create);
     }
     ObjectNodeBlueprint *n = handle->Get()->rootNodeBlueprint;
-    if (n->vf30())
-        VisitMeshNode(n->vf6C());
-    else if (n->vf34())
+    if (n->IsMesh())
+        VisitMeshNode(n->GetMeshBlueprint());
+    else if (n->IsBone())
         VisitNodeChildren(n);
-    else if (n->vf38())
-        VisitChildNode(n->vf74());
-    else if (n->vf3C())
-        VisitChildNode(n->vf78());
-    else if (n->vf40())
-        VisitLightProbeNode(static_cast<ObjectNodeLightProbeBlueprint *>(n->vf7C()));
-    else if (n->vf44())
-        VisitChildNodeAndFinish(n->vf80());
-    else if (n->vf64())
-        VisitChildNode(n->vfA0());
-    else if (n->vf48())
-        VisitChildNode(n->vf84());
-    else if (n->vf4C())
+    else if (n->IsPointLight())
+        VisitChildNode(n->GetPointLightBlueprint());
+    else if (n->IsAmbientLight())
+        VisitChildNode(n->GetAmbientLightBlueprint());
+    else if (n->IsLightProbe())
+        VisitLightProbeNode(static_cast<ObjectNodeLightProbeBlueprint *>(n->GetLightProbeBlueprint()));
+    else if (n->IsEmitter())
+        VisitChildNodeAndFinish(n->GetEmitterBlueprint());
+    else if (n->IsEmitterGroup())
+        VisitChildNode(n->GetEmitterGroupBlueprint());
+    else if (n->IsTerrain())
+        VisitChildNode(n->GetTerrainBlueprint());
+    else if (n->IsCloth())
         VisitChildNode(n->GetClothBlueprint());
-    else if (n->vf60())
+    else if (n->IsWeapontrail())
         VisitNodeChildren(n);
     handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), Vector3::Zero());
     return true;
@@ -886,22 +886,22 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         void *field;
         scratch.f = 0.0f;
         field = FindField_5902D0(reader, 0x18a6);
-        node->splat.unk04 = reader->ReadFloat(field, &scratch.f);
+        node->splat.width = reader->ReadFloat(field, &scratch.f);
         scratch.f = 0.0f;
         field = FindField_5902D0(reader, 0x18a7);
-        node->splat.unk08 = reader->ReadFloat(field, &scratch.f);
+        node->splat.height = reader->ReadFloat(field, &scratch.f);
         scratch.d = 0;
         field = FindField_5902D0(reader, 0x18a8);
-        node->splat.unk0c = reader->ReadDword((unsigned *)field, &scratch.d);
+        node->splat.gridColumns = reader->ReadDword((unsigned *)field, &scratch.d);
         scratch.d = 0;
         field = FindField_5902D0(reader, 0x18a9);
-        node->splat.unk10 = reader->ReadDword((unsigned *)field, &scratch.d);
+        node->splat.gridRows = reader->ReadDword((unsigned *)field, &scratch.d);
         scratch.f = 0.0f;
         field = FindField_5902D0(reader, 0x18aa);
-        node->splat.unk14 = reader->ReadFloat(field, &scratch.f);
+        node->splat.rotationRange = reader->ReadFloat(field, &scratch.f);
         scratch.f = 0.0f;
         field = FindField_5902D0(reader, 0x18ab);
-        node->splat.unk18 = reader->ReadFloat(field, &scratch.f);
+        node->splat.lifetime = reader->ReadFloat(field, &scratch.f);
     }
     node->splat.name = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
         0x18b4, ECBase::ECString());
@@ -913,13 +913,13 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         Vec4 one = {1.0f, 1.0f, 1.0f, 1.0f};
         Gff4::TemplateView ref;
         unsigned *v = (unsigned *)reader->ReadVector4ById(&ref, 0x18c8, &one);
-        ((unsigned *)&node->splat.unk54.x)[0] = v[0];
+        ((unsigned *)&node->splat.colourMultiplier.x)[0] = v[0];
         _ReadWriteBarrier();
-        ((unsigned *)&node->splat.unk54.x)[1] = v[1];
+        ((unsigned *)&node->splat.colourMultiplier.x)[1] = v[1];
         _ReadWriteBarrier();
-        ((unsigned *)&node->splat.unk54.x)[2] = v[2];
+        ((unsigned *)&node->splat.colourMultiplier.x)[2] = v[2];
         _ReadWriteBarrier();
-        ((unsigned *)&node->splat.unk54.x)[3] = v[3];
+        ((unsigned *)&node->splat.colourMultiplier.x)[3] = v[3];
     }
     {
         void *field;

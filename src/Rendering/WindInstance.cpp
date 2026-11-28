@@ -28,23 +28,23 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Advance(float a
     float fVar2 = a * b * (target - value);
     if (c != 0.0f)
     {
-        if (fabsf(fVar2) > fabsf(unk8))
+        if (fabsf(fVar2) > fabsf(previousDelta))
         {
             if (a > 0.0f)
             {
-                if (unkc > 0.0f)
+                if (previousTimeStep > 0.0f)
                 {
-                    float d = fVar2 / a - unk8 / unkc;
+                    float d = fVar2 / a - previousDelta / previousTimeStep;
                     if (d < -c)
                         d = -c;
                     if (d > c)
                         d = c;
-                    fVar2 = d * a + unk8;
+                    fVar2 = d * a + previousDelta;
                 }
             }
         }
-        unk8 = fVar2;
-        unkc = a;
+        previousDelta = fVar2;
+        previousTimeStep = a;
     }
     value = fVar2 + value;
 }
@@ -55,13 +55,13 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(void *p
     float *p = (float *)params;
     float amp = p[0] + t * (p[1] - p[0]);
     float x = p[2] + t * (p[3] - p[2]);
-    unk0 = x * dt + unk0;
+    phase = x * dt + phase;
     unsigned n = values.count;
     float fn = (float)n;
     float freq = (float)(6.283180236816406 / fn);
     for (unsigned i = 0; i < n; ++i)
     {
-        float arg = (float)i * freq + unk0;
+        float arg = (float)i * freq + phase;
         float s = sin(arg);
         float *out = (i >= values.count) ? &ECBase::ECStaticArray<float>::s_default : values.data + i;
         *out = s * amp;
@@ -168,10 +168,10 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::SetMatrixAndLeafAngleCoun
     }
     windMatrices.Clear();
     windMatrices.Resize(numWindMatrices);
-    ((Core::PointerArray *)&field_0x18)->Free();
-    ((Core::PointerArray *)&field_0x24)->Free();
-    ((ECBase::ECDynArray<int> *)&field_0x18)->Resize(numWindMatrices);
-    ((ECBase::ECDynArray<int> *)&field_0x24)->Resize(numWindMatrices);
+    ((Core::PointerArray *)&branchOscillationXAngles)->Free();
+    ((Core::PointerArray *)&branchOscillationYAngles)->Free();
+    ((ECBase::ECDynArray<int> *)&branchOscillationXAngles)->Resize(numWindMatrices);
+    ((ECBase::ECDynArray<int> *)&branchOscillationYAngles)->Resize(numWindMatrices);
     ((Core::PointerArray *)&rockAngles)->Free();
     ((Core::PointerArray *)&rustleAngles)->Free();
     leafAngleMatrices.Clear();
@@ -185,22 +185,22 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::SetMatrixAndLeafAngleCoun
 // FUNCTION: 0x00A56BC0
 void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, bool a, bool b)
 {
-    float dt = time - unk8;
-    unk8 = time;
-    if (unk10 < time)
+    float dt = time - lastUpdateTime;
+    lastUpdateTime = time;
+    if (gustEndTime < time)
     {
-        unkC = 0.0f;
+        gustStrength = 0.0f;
         double chance = owner->gustFrequency * dt;
         if ((double)rand() / 32767.0 < chance)
         {
             float r = (float)((double)rand() / 32767.0);
-            unkC = ((owner->unk14 - owner->unk10) * r + owner->unk10) * owner->strength;
+            gustStrength = ((owner->unk14 - owner->unk10) * r + owner->unk10) * owner->strength;
             r = (float)((double)rand() / 32767.0);
             float duration = (owner->gustDurationMax - owner->gustDurationMin) * r + owner->gustDurationMin;
-            unk10 = duration + time;
+            gustEndTime = duration + time;
         }
     }
-    ((Smoother *)&v44)->target = owner->strength + unkC;
+    ((Smoother *)&v44)->target = owner->strength + gustStrength;
     if (((Smoother *)&v44)->target > 1.0f)
         ((Smoother *)&v44)->target = 1.0f;
     if (((Smoother *)&v44)->target < 0.0f)
@@ -220,11 +220,11 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
                 ((Smoother *)&v74)->value * ((Smoother *)&v74)->value;
     if (len != 0.0f)
         len = (float)sqrt(len);
-    unk84 = p1 * owner->maxBendAngle * len;
+    bendAngle = p1 * owner->maxBendAngle * len;
     ((Oscillation *)&s14)->Fill(&owner->branchOscillationX, dt, p1);
-    ((Oscillation *)&unk20)->Fill(&owner->branchOscillationY, dt, p1);
-    ((Oscillation *)&unk2C)->Fill(&owner->leafRocking, dt, p2);
-    ((Oscillation *)&unk38)->Fill(&owner->leafRustling, dt, p2);
+    ((Oscillation *)&branchOscillationYPhase)->Fill(&owner->branchOscillationY, dt, p1);
+    ((Oscillation *)&leafRockPhase)->Fill(&owner->leafRocking, dt, p2);
+    ((Oscillation *)&leafRustlePhase)->Fill(&owner->leafRustling, dt, p2);
     if (a)
     {
         float angle = -(float)atan2(((Smoother *)&v54)->value, ((Smoother *)&v64)->value), s, c;
@@ -234,8 +234,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
         unsigned count = windMatrices.count;
         for (unsigned i = 0; i < count; ++i)
         {
-            float &bend = ((Oscillation *)&unk20)->values.At(i);
-            windMatrices.At(i).RotateAxis(bend + unk84, x, y, 0.0f);
+            float &bend = ((Oscillation *)&branchOscillationYPhase)->values.At(i);
+            windMatrices.At(i).RotateAxis(bend + bendAngle, x, y, 0.0f);
             temp.RotateAxis(((Oscillation *)&s14)->values.At(i), -y, x, 0.0f);
             windMatrices.At(i) = windMatrices.At(i).Multiply3x3(temp);
         }
@@ -266,8 +266,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
             m.Floats()[15] = 1;
             m.RotateZ(z);
             m.RotateY(y);
-            m.RotateZ(((Oscillation *)&unk38)->values.At(i));
-            m.RotateX(((Oscillation *)&unk2C)->values.At(i));
+            m.RotateZ(((Oscillation *)&leafRustlePhase)->values.At(i));
+            m.RotateX(((Oscillation *)&leafRockPhase)->values.At(i));
         }
     }
     phase += (float)pow(((Smoother *)&v44)->value, 1.0f) * s_phaseRate * dt;
@@ -277,8 +277,9 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
 // src/Rendering/0x00A572E0_GraphicsStructures_CSpeedTreeWind_WindInstance_WindInstance.cpp
 // FUNCTION: 0x00A572E0
 GraphicsStructures::CSpeedTreeWind::WindInstance::WindInstance(void *owner)
-    : owner((CSpeedTreeWind *)owner), unk8(0.0f), unkC(0.0f), unk10(0.0f), field_0x18(0), unk20(0.0f), field_0x24(0),
-      unk2C(0.0f), rockAngles(0), unk38(0.0f), rustleAngles(0), unk84(0.0f), windMatrices(0), leafAngleMatrices(0),
+    : owner((CSpeedTreeWind *)owner), lastUpdateTime(0.0f), gustStrength(0.0f), gustEndTime(0.0f),
+      branchOscillationXAngles(0), branchOscillationYPhase(0.0f), branchOscillationYAngles(0), leafRockPhase(0.0f),
+      rockAngles(0), leafRustlePhase(0.0f), rustleAngles(0), bendAngle(0.0f), windMatrices(0), leafAngleMatrices(0),
       phase(0.0f)
 {
     SetMatrixAndLeafAngleCounts(1, 1);

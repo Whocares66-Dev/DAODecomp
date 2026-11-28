@@ -5,24 +5,6 @@
 // Keep the support class's original bases and isolate the file header's bases.
 #include "GZLibFile.h"
 
-struct ZStream
-{
-    unsigned char *next_in;
-    unsigned avail_in;
-    unsigned total_in;
-    unsigned char *next_out;
-    unsigned avail_out;
-    unsigned total_out;
-    char *msg;
-    void *state;
-    void *zalloc;
-    void *zfree;
-    void *opaque;
-    int data_type;
-    unsigned adler;
-    unsigned reserved;
-};
-
 int __cdecl inflateInit_(void *, const char *, int);
 
 int __cdecl inflate(void *, int);
@@ -37,7 +19,7 @@ void *GFxZlibSupport::vfunction2(int arg)
     if (p)
     {
         GRefCountBaseImpl::InitNewRefCountMem(p);
-        return ::new (p) GZLibFile((FileState *)arg);
+        return ::new (p) GZLibFile(reinterpret_cast<GFile *>(arg));
     }
     return 0;
 }
@@ -51,9 +33,9 @@ void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsi
     z.zalloc = 0;
     z.zfree = 0;
     z.opaque = 0;
-    z.next_in = 0;
+    z.nextIn = 0;
     z.avail_in = 0;
-    z.next_out = pbuffer;
+    z.next_out = reinterpret_cast<int>(pbuffer);
     z.avail_out = bufferSize;
     int result = inflateInit_(&z, "1.2.3", 0x38);
     if (result != 0)
@@ -64,7 +46,7 @@ void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsi
     do
     {
         b = pin->ReadU8();
-        z.next_in = &b;
+        z.nextIn = &b;
         z.avail_in = 1;
         result = inflate(&z, 2);
         if (result == 1)

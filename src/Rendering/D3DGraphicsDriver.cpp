@@ -352,7 +352,7 @@ Graphics::VertexRenderStream *D3DDriver::D3DGraphicsDriver::CreateVertexStream(v
 void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_)
 {
     D3DVertexStream *stream = (D3DVertexStream *)stream_;
-    if (stream->vf04() & 2)
+    if (stream->GetStreamFlags() & 2)
         delete static_cast<D3DVertexStreamDriver *>(stream);
     else
         delete stream;
@@ -362,15 +362,15 @@ void D3DDriver::D3DGraphicsDriver::DestroyStream(Graphics::RenderStream *stream_
 void D3DDriver::D3DGraphicsDriver::DrawBatch(Graphics::Batch *batch_, int p2, int p3, int p4, int p5)
 {
     D3DBatch *batch = (D3DBatch *)batch_;
-    if (batch->vf04() & 0x10)
+    if (batch->GetFlags() & 0x10)
     {
         if (batch->indexed)
         {
             DrawBatchIndexedRange((int)batch, batch->GetParam(), batch->GetResourceContext(), batch->GetVertexCount(),
-                                  batch->vf1C(), batch->vf0C(), p2, p3, p4, p5);
+                                  batch->GetStartIndex(), batch->GetPrimitiveCount(), p2, p3, p4, p5);
             return;
         }
-        DrawBatchRange(batch, batch->GetParam(), batch->vf0C(), p2, p3, p4, p5);
+        DrawBatchRange(batch, batch->GetParam(), batch->GetPrimitiveCount(), p2, p3, p4, p5);
         return;
     }
     batch->Draw(&stateCache, p2, p3, p4, p5);
@@ -415,9 +415,7 @@ Graphics::RenderFX *D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const v
 void D3DDriver::D3DGraphicsDriver::SetPixelShader(void *obj_)
 {
     D3DPixelShader *obj = static_cast<D3DPixelShader *>(obj_);
-    // The shared header still declares slot 14 as void.
-    typedef IDirect3DPixelShader9 *(__thiscall * GetNativePixelShader)(D3DPixelShader *);
-    IDirect3DPixelShader9 *pixelShader = (*reinterpret_cast<GetNativePixelShader **>(obj))[14](obj);
+    IDirect3DPixelShader9 *pixelShader = obj->GetD3DPixelShader();
     stateCache.SetPixelShader(pixelShader, false);
 }
 
@@ -753,7 +751,7 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
         break;
     }
     D3DRenderTarget *target = new D3DRenderTarget(surface, depth, depthMode != 2, this, 0, tex, 0);
-    target->unk54 = depthMode;
+    target->depthMode = depthMode;
     return target;
 }
 
@@ -761,7 +759,8 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
 void D3DDriver::D3DGraphicsDriver::StretchRect(void *src, void *dst, const tagRECT *srcRect, const tagRECT *dstRect,
                                                int filter)
 {
-    device->StretchRect(((D3DRenderTarget *)src)->vf1C(), srcRect, ((D3DRenderTarget *)dst)->vf1C(), dstRect,
+    device->StretchRect(((D3DRenderTarget *)src)->GetColorSurface(), srcRect,
+                        ((D3DRenderTarget *)dst)->GetColorSurface(), dstRect,
                         (D3DTEXTUREFILTERTYPE)samplerStateValueTable[filter]);
 }
 
@@ -793,7 +792,7 @@ void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(void *target, int ind
     {
         IDirect3DSurface9 *&backBuffer = reinterpret_cast<IDirect3DSurface9 *&>(target);
         device->GetBackBuffer(0, index, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
-        IDirect3DSurface9 *dst = surface->vf1C();
+        IDirect3DSurface9 *dst = surface->GetColorSurface();
         device->StretchRect(backBuffer, 0, dst, 0, D3DTEXF_NONE);
         backBuffer->Release();
     }
@@ -819,7 +818,8 @@ unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
 bool D3DDriver::D3DGraphicsDriver::HasDisplaySettingsChanged(const D3DDisplaySettings *settings)
 {
     const D3DDisplaySettings *p = parameterCopy;
-    if (settings->unk0 == p->unk0 && settings->unk4 == p->unk4 && settings->unkC == p->unkC)
+    if (settings->adapterOrdinal == p->adapterOrdinal && settings->deviceType == p->deviceType &&
+        settings->behaviorFlags == p->behaviorFlags)
         return false;
     return true;
 }
@@ -1078,7 +1078,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, uns
     unsigned primitiveCount = GetPrimitiveCount(vertexCount, type);
     D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
     batch = new D3DBatch(4, primitiveCount, type, firstVertex, declaration, false);
-    memcpy(batch->member0C.unk0, &mask, sizeof(mask));
+    memcpy(&batch->vertexStreamMask, &mask, sizeof(mask));
     unsigned streamCount = streams.InlineSize();
     for (unsigned i = 0; i < streamCount; ++i)
     {
@@ -1105,7 +1105,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *st
     unsigned primitiveCount = GetPrimitiveCount(count, type);
     D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
     D3DBatch *batch = new D3DBatch(0x16, primitiveCount, type, firstVertex, declaration, false);
-    memcpy(batch->member0C.unk0, &mask, sizeof(mask));
+    memcpy(&batch->vertexStreamMask, &mask, sizeof(mask));
     unsigned streamCount = streams.InlineSize();
     for (unsigned i = 0; i < streamCount; ++i)
     {
@@ -1138,7 +1138,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuf
     int typeTag = alternateType ? 0x17 : 2;
     batch = new D3DBatchIndex(typeTag, primitiveCount, type, firstVertex, vertexCount, startIndex, minVertexIndex,
                               declaration);
-    memcpy(batch->member0C.unk0, &mask, sizeof(mask));
+    memcpy(&batch->vertexStreamMask, &mask, sizeof(mask));
     unsigned streamCount = streams.InlineSize();
     for (unsigned i = 0; i < streamCount; ++i)
     {
@@ -1235,7 +1235,7 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
     }
     CreationParameters *params = reinterpret_cast<CreationParameters *>(parameterCopy);
     dev->Reset(&params->pp);
-    vf1A8(reinterpret_cast<int>(dev));
+    OnDeviceReset(dev);
     unsigned m = resetables.InlineSize();
     for (unsigned j = 0; j < m; ++j)
     {
@@ -1356,7 +1356,7 @@ D3DDriver::D3DGraphicsDriver::D3DGraphicsDriver(unsigned int *params, bool windo
     windowedRect = rc;
     RECT rc2;
     GetWindowRect(hwnd, &rc2);
-    unk154 = rc2;
+    initialWindowRect = rc2;
     memset(&fullscreenRect, 0, sizeof(fullscreenRect));
     windowStyle = GetWindowLongW(hwnd, -16);
     RECT bounds;

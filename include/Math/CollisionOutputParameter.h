@@ -31,21 +31,21 @@ class CollisionOutputParameter
     CollisionOutputParameter(void *src);
     CollisionOutputParameter()
     {
-        i3C = 0;
+        physicsActor = 0;
         point.Set(0.0f, 0.0f, 0.0f);
         normal.Set(0.0f, 0.0f, 1.0f);
-        i20 = 0;
-        i24 = 0;
-        i28 = -1;
+        collisionMask = 0;
+        ownerSimulatable = 0;
+        objectId = -1;
         i2C = 0;
         f30 = 0.0f;
-        i4 = 0;
-        i34 = -1;
-        i38 = -1;
+        writtenFields = 0;
+        roomId = -1;
+        soundMaterial = -1;
     }
     __forceinline int GetId() const
     {
-        return id34;
+        return roomId;
     }
     __forceinline bool IsFlag() const
     {
@@ -53,24 +53,24 @@ class CollisionOutputParameter
     }
 
     union {
-        int i4;
-        volatile int unk4;
+        int writtenFields;
+        volatile int volatileWrittenFields;
     };
     union {
         Point3 point;
         struct
         {
             union {
-                float f8;
-                volatile float unk8;
+                float pointX;
+                volatile float volatilePointX;
             };
             union {
-                float fC;
-                volatile float unkC;
+                float pointY;
+                volatile float volatilePointY;
             };
             union {
-                float f10;
-                volatile float unk10;
+                float pointZ;
+                volatile float volatilePointZ;
             };
         };
     };
@@ -79,22 +79,22 @@ class CollisionOutputParameter
         struct
         {
             union {
-                float f14;
-                volatile float unk14;
+                float normalX;
+                volatile float volatileNormalX;
             };
             union {
-                float f18;
-                volatile float unk18;
+                float normalY;
+                volatile float volatileNormalY;
             };
             union {
-                float f1C;
-                volatile float unk1C;
+                float normalZ;
+                volatile float volatileNormalZ;
             };
         };
     };
     union {
-        int i20;
-        volatile int unk20;
+        int collisionMask;
+        volatile int volatileCollisionMask;
         struct
         {
             unsigned flags0 : 2;
@@ -103,12 +103,12 @@ class CollisionOutputParameter
         };
     };
     union {
-        int i24;
-        volatile int unk24;
+        int ownerSimulatable;
+        volatile int volatileOwnerSimulatable;
     };
     union {
-        int i28;
-        volatile int unk28;
+        int objectId;
+        volatile int volatileObjectId;
     };
     union {
         int i2C;
@@ -119,17 +119,16 @@ class CollisionOutputParameter
         volatile float unk30;
     };
     union {
-        int i34;
-        int id34;
-        volatile int unk34;
+        int roomId;
+        volatile int volatileRoomId;
     };
     union {
-        int i38;
-        volatile int unk38;
+        int soundMaterial;
+        volatile int volatileSoundMaterial;
     };
     union {
-        int i3C;
-        volatile int unk3C;
+        int physicsActor;
+        volatile int volatilePhysicsActor;
     };
 };
 } // namespace Math

@@ -143,10 +143,10 @@ void GameModeCharGen::Update(float dt)
 bool GameModeCharGen::HandleMessage_FindAbilityChainsMessage(void *message)
 {
     const FindAbilityChainsMessage *request = static_cast<const FindAbilityChainsMessage *>(message);
-    CCCreature *creature = g_clientExoApp->GetCreatureById(request->FindAbilityChainsMessage_data);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(request->creatureId);
     if (creature != 0)
     {
-        creature->GetStats()->FindAbilityChains(request->unk8, request->unkC);
+        creature->GetStats()->FindAbilityChains(request->abilityKind, request->showInCharGenMask);
         return true;
     }
     return false;

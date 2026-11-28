@@ -5,11 +5,11 @@ class RestoreDefaultsMessage : public Messages::GameMessage
   public:
     RestoreDefaultsMessage()
     {
-        unk4 = 0;
+        tabIndex = 0;
     }
     RestoreDefaultsMessage(const RestoreDefaultsMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        tabIndex = other.tabIndex;
     }
     static void *Create();
     virtual void *GetType();
@@ -27,5 +27,5 @@ class RestoreDefaultsMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int tabIndex;
 };

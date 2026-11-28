@@ -47,11 +47,11 @@ void Animation::ModelAnimation::GetMemoryFootprint(int *bytes, int *other)
     *other = 0;
     *bytes += GetListByteSize() + sizeof(ModelAnimation);
     *bytes += name.size() * sizeof(wchar_t);
-    if (r34.resource != 0)
+    if (eventResource.resource != 0)
     {
-        *bytes += r34.Size();
+        *bytes += eventResource.Size();
     }
-    *bytes += r30.Size();
+    *bytes += animationResource.Size();
     *bytes = tracks.count * sizeof(ModelAnimationNode) + *bytes;
 }
 
@@ -59,7 +59,7 @@ void Animation::ModelAnimation::GetMemoryFootprint(int *bytes, int *other)
 int Animation::ModelAnimation::FindEventIndex(double t)
 {
     unsigned i = 0;
-    Gff4::ListReader *lr = &list38;
+    Gff4::ListReader *lr = &eventList;
     bool found = false;
     unsigned count = 0;
     int result = -1;
@@ -86,13 +86,14 @@ int Animation::ModelAnimation::FindEventIndex(double t)
 
 // FUNCTION: 0x00816770
 Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
-    : Multithreading::SynchSafePointerList<ModelAnimation>(), name(), r30(*res1), r34(*res2), list38(0, 0, 0, 0)
+    : Multithreading::SynchSafePointerList<ModelAnimation>(), name(), animationResource(*res1), eventResource(*res2),
+      eventList(0, 0, 0, 0)
 {
     unk28 = 1;
-    unk2C = 0;
-    unk2d = 0;
+    isOverride = 0;
+    isAdditive = 0;
     tracks.data = 0;
-    flag2e = 0;
+    isLoaded = 0;
     Load();
 }
 

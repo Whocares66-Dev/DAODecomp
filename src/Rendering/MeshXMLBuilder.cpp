@@ -93,7 +93,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
 {
     unsigned int buffer[5];
     flatRef40.SetStringField(2, &name);
-    buffer[0] = model.Get()->unk34;
+    buffer[0] = model.Get()->indexFormat;
     flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer[1])->FindFieldById(0x1f60), &buffer[0]);
 }
 
@@ -104,7 +104,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
 void GraphicsStructures::MeshXMLBuilder::Finish()
 {
     model.Get()->name = name;
-    model.Get()->unk24 = version;
+    model.Get()->version = version;
     unsigned int indexBytes, vertexBytes, indexOffset;
     indexBytes = 0;
     vertexBytes = 0;
@@ -114,21 +114,21 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
         bool submitFlag;
         submitFlag = false;
         MeshChunkXMLBuilder *firstChunk = chunks.front();
-        model.Get()->unk34 = firstChunk->streams.unk0;
+        model.Get()->indexFormat = firstChunk->streams.indexFormat;
         unsigned __int64 chunkBytes;
         std::vector<MeshChunkXMLBuilder *>::iterator it = chunks.begin();
         while (it != chunks.end())
         {
-            ((MeshChunk *)(*it)->meshChunk)->unk40 = 0;
-            ((MeshChunk *)(*it)->meshChunk)->unk44 = vertexBytes;
-            ((MeshChunk *)(*it)->meshChunk)->unk50 = indexOffset;
+            ((MeshChunk *)(*it)->meshChunk)->baseVertex = 0;
+            ((MeshChunk *)(*it)->meshChunk)->vertexByteOffset = vertexBytes;
+            ((MeshChunk *)(*it)->meshChunk)->startIndex = indexOffset;
 
-            chunkBytes = ((*it)->streams.unk0 == 0 ? 2u : 4u) * (*it)->unk4C;
+            chunkBytes = ((*it)->streams.indexFormat == 0 ? 2u : 4u) * (*it)->indexCount;
             indexBytes += 16 + static_cast<unsigned>(chunkBytes) - (static_cast<unsigned>(chunkBytes) & 15);
-            chunkBytes = ((MeshChunk *)(*it)->meshChunk)->vertexSize * (*it)->unk50;
+            chunkBytes = ((MeshChunk *)(*it)->meshChunk)->vertexSize * (*it)->vertexCount;
             vertexBytes += 16 + static_cast<unsigned>(chunkBytes) - (static_cast<unsigned>(chunkBytes) & 15);
-            indexOffset += (*it)->unk4C;
-            submitFlag = (*it)->unk84;
+            indexOffset += (*it)->indexCount;
+            submitFlag = (*it)->allVertexStreamsInstanced;
             ++it;
         }
         void *vertices = ::operator new(vertexBytes);
@@ -143,15 +143,15 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
         while (it2 != chunks.end())
         {
             MeshChunkXMLBuilder *chunk = *it2;
-            const unsigned vertexCount = chunk->unk50;
+            const unsigned vertexCount = chunk->vertexCount;
             MeshChunk *descriptor = ((MeshChunk *)chunk->meshChunk);
             const unsigned bytes = vertexCount * descriptor->vertexSize;
-            memcpy((char *)vertices + descriptor->unk44, chunk->buf58, bytes);
+            memcpy((char *)vertices + descriptor->vertexByteOffset, chunk->buf58, bytes);
             if ((int)((MeshChunk *)chunk->meshChunk)->indexCount > 0)
             {
-                int size = 2 + 2 * (chunk->streams.unk0 != 0);
-                memcpy((char *)indices + ((MeshChunk *)chunk->meshChunk)->unk50 * size, chunk->buf5c,
-                       chunk->unk4C * size);
+                int size = 2 + 2 * (chunk->streams.indexFormat != 0);
+                memcpy((char *)indices + ((MeshChunk *)chunk->meshChunk)->startIndex * size, chunk->buf5c,
+                       chunk->indexCount * size);
             }
             MeshChunk *chunkValue = static_cast<MeshChunk *>(chunk->TakeMeshChunk());
             model.Get()->chunks.push_back(chunkValue);
@@ -167,7 +167,7 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             {
                 Graphics::GraphicsDriver *__restrict driver = model.Get()->driver;
                 model.Get()->deviceBuffer1 = reinterpret_cast<Graphics::RenderStream *>(
-                    driver->CreateIndexStream(indices, indexBytes, 2, model.Get()->unk34));
+                    driver->CreateIndexStream(indices, indexBytes, 2, model.Get()->indexFormat));
             }
             else
             {

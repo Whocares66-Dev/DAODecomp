@@ -159,7 +159,7 @@ bool OfferManager::ReleaseOfferSource(const ECBase::ECString &name)
 // FUNCTION: 0x00497B60
 ECBase::ECDynArray<Offer> *OfferManager::GetOfferList()
 {
-    return &offers70;
+    return &offers;
 }
 
 // out of line in the exe (0x004C3F90)
@@ -210,7 +210,7 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
 // FUNCTION: 0x00498DC0
 void OfferManager::ApplyTextureQuality(int quality)
 {
-    if (unk99)
+    if (offersLoaded)
     {
         ECBase::ECString current, previous;
         int value;
@@ -230,9 +230,9 @@ void OfferManager::ApplyTextureQuality(int quality)
         int count = (int)addIns0.InlineSize();
         for (int i = count - 1; i >= 0; --i)
         {
-            if (addIns0[i].unk1ac != value && addIns0[i].unk1a8)
+            if (addIns0[i].textureQuality != value && addIns0[i].isGameVersionCompatible)
             {
-                switch (addIns0[i].unk138)
+                switch (addIns0[i].offerType)
                 {
                 case 0: {
                     ECBase::ECString base(L"core");
@@ -244,7 +244,7 @@ void OfferManager::ApplyTextureQuality(int quality)
                                    true);
                     AddOfferSource(&static_cast<AddInItem *>(addIns0.At(i))->w38, &(base + L"patch_" + current + L"\\"),
                                    0x30d3d, true);
-                    static_cast<AddInItem *>(addIns0.At(i))->unk1ac = value;
+                    static_cast<AddInItem *>(addIns0.At(i))->textureQuality = value;
                 }
                 break;
                 case 1:
@@ -258,7 +258,7 @@ void OfferManager::ApplyTextureQuality(int quality)
                                    true);
                     AddOfferSource(&static_cast<AddInItem *>(addIns0.At(i))->w38, &(base + L"patch_" + current + L"\\"),
                                    0x30d3d, true);
-                    static_cast<AddInItem *>(addIns0.At(i))->unk1ac = value;
+                    static_cast<AddInItem *>(addIns0.At(i))->textureQuality = value;
                 }
                 break;
                 }
@@ -305,7 +305,7 @@ void OfferManager::SendAddInTelemetry()
         } while (i < addIns0.GetCount());
         if (changed && EclipseGame::Get())
         {
-            unk91 = 1;
+            offerAlertPending = 1;
             OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
             if (online->contentManager)
                 online->contentManager->Refresh(1, 1);
@@ -345,7 +345,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
             ReplaceAllStr(name, " ", "");
             if (mount != 0)
             {
-                if (!AtIndex(addIns0, i).unk1a6 && AtIndex(addIns0, i).unk1a8)
+                if (!AtIndex(addIns0, i).moduleMounted && AtIndex(addIns0, i).isGameVersionCompatible)
                 {
                     bool ok = true;
                     ok &= AddOfferSource(&((AddInItem *)addIns0.At(i))->w38, &path, priority, false);
@@ -368,10 +368,10 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
                     {
                         ++count;
                     }
-                    ((AddInItem *)addIns0.At(i))->unk1a6 = 1;
+                    ((AddInItem *)addIns0.At(i))->moduleMounted = 1;
                 }
             }
-            else if (AtIndex(addIns0, i).unk1a6)
+            else if (AtIndex(addIns0, i).moduleMounted)
             {
                 g_tlkTable->UnloadFile(name);
                 path = AtIndex(addIns0, i).w38 + L"\\" + "module";
@@ -383,7 +383,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
                 ReleaseOfferSource(path + FindAlias("CAMP_ENV"));
                 ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
                 ReleaseOfferSource(path + L"\\");
-                AtIndex(addIns0, i).unk1a6 = 0;
+                AtIndex(addIns0, i).moduleMounted = 0;
             }
         }
         priority -= 7;
@@ -394,12 +394,12 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
 // FUNCTION: 0x0049A640
 void OfferManager::GetDecodedOfferText(const Offer *offer, ECBase::ECString &outText)
 {
-    outText = offer->unk58;
+    outText = offer->key;
     if (!outText.empty() && EclipseGame::Get() != 0)
     {
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         ECBase::ECString key;
-        if (offer->unk171)
+        if (offer->emailUsedForRequest)
         {
             key = features->strA;
             if (key.empty())
@@ -418,12 +418,12 @@ void OfferManager::GetDecodedOfferText(const Offer *offer, ECBase::ECString &out
 // FUNCTION: 0x0049A730
 void OfferManager::SetOfferSeen(int offerId, bool seen)
 {
-    for (unsigned i = 0; i < offers70.Count(); ++i)
+    for (unsigned i = 0; i < offers.Count(); ++i)
     {
-        Offer &offer = offers70[i];
-        if (offer.unk54 == offerId)
+        Offer &offer = offers[i];
+        if (offer.moduleId == offerId)
         {
-            g_addInsManager.MarkAddInSeen(&offer.unk00, seen);
+            g_addInsManager.MarkAddInSeen(&offer.contentId, seen);
             return;
         }
     }
@@ -471,9 +471,9 @@ bool OfferManager::RegisterAddInSources()
         ECBase::ECString name(AtIndex(addIns0, i).w38);
         ReplaceAllStr(name, " ", "");
         ECBase::ECString tlk = name + L"_c";
-        if (!AtIndex(addIns0, i).unk1a5 && AtIndex(addIns0, i).unk1a8)
+        if (!AtIndex(addIns0, i).coreMounted && AtIndex(addIns0, i).isGameVersionCompatible)
         {
-            switch (AtIndex(addIns0, i).unk138)
+            switch (AtIndex(addIns0, i).offerType)
             {
             case 0:
                 ReleaseOfferSource(AtIndex(addIns0, i).w38);
@@ -500,7 +500,7 @@ bool OfferManager::RegisterAddInSources()
                 g_tlkTable->LoadTables(tlk);
                 break;
             }
-            AtIndex(addIns0, i).unk1a5 = 1;
+            AtIndex(addIns0, i).coreMounted = 1;
         }
         priority -= 7;
     }
@@ -510,16 +510,16 @@ bool OfferManager::RegisterAddInSources()
 // FUNCTION: 0x0049B310
 void OfferManager::Update()
 {
-    if (unk98 != 0)
+    if (sourcesReleased != 0)
     {
         return;
     }
-    if (unk90 != 0)
+    if (addInTelemetryPending != 0)
     {
-        unk90 = 0;
+        addInTelemetryPending = 0;
         SendAddInTelemetry();
     }
-    if (unk91 != 0 && g_clientExoApp != 0)
+    if (offerAlertPending != 0 && g_clientExoApp != 0)
     {
         if (g_clientExoApp->GetGameMode() == 0)
         {
@@ -527,7 +527,7 @@ void OfferManager::Update()
             {
                 CCParty *p = g_clientExoApp->GetParty();
                 (&p->notifications)->AddOfferAlert();
-                unk91 = 0;
+                offerAlertPending = 0;
                 if (EclipseGame::Get() != 0)
                 {
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504e4f54,
@@ -565,10 +565,10 @@ ECBase::ECString OfferManager::GetOfferXmlText(TiXmlElement *xmlElement)
 // FUNCTION: 0x0049B7B0
 bool OfferManager::GetDecodedOfferTextById(int offerId, ECBase::ECString *out)
 {
-    for (unsigned i = 0; i < offers70.Count(); ++i)
+    for (unsigned i = 0; i < offers.Count(); ++i)
     {
-        Offer &offer = offers70[i];
-        if (offer.unk54 == offerId)
+        Offer &offer = offers[i];
+        if (offer.moduleId == offerId)
         {
             GetDecodedOfferText(&offer, *out);
             return true;
@@ -651,7 +651,7 @@ void OfferManager::GetAddInUidsForModule(ECBase::ECString *moduleName, bool stri
     ECBase::ECString lowerModule = moduleName->ToLowerAscii();
     for (unsigned i = 0; i < addIns0.GetCount(); ++i)
     {
-        if (addIns0[i].unk138 == 1 && addIns0[i].w54.ToLowerAscii() == lowerModule)
+        if (addIns0[i].offerType == 1 && addIns0[i].w54.ToLowerAscii() == lowerModule)
         {
             ECBase::ECString uid = addIns0[i].w38.ToLowerAscii();
             if (stripSpaces)
@@ -673,7 +673,7 @@ void OfferManager::ClearSecondOffers()
 // FUNCTION: 0x0049FAC0
 void OfferManager::ClearOffers()
 {
-    offers70.Clear(false);
+    offers.Clear(false);
 }
 
 // FUNCTION: 0x004A1380
@@ -681,7 +681,7 @@ bool OfferManager::RequestWalletBalance()
 {
     if (EclipseGame::Get() != 0)
     {
-        unsigned char flag = EclipseGame::Get()->GetOnlineFeatures()->unkDE;
+        unsigned char flag = EclipseGame::Get()->GetOnlineFeatures()->storeAvailable;
         if (flag != 0)
         {
             HttpManager *http = EclipseGame::Get()->GetOnlineFeatures()->httpManager;
@@ -712,7 +712,7 @@ bool OfferManager::RequestWalletBalance()
 // FUNCTION: 0x004A14B0
 bool OfferManager::RequestPurchase(ECBase::ECDynArray<int> ids)
 {
-    if (!EclipseGame::Get() || ids.InlineSize() == 0 || !EclipseGame::Get()->GetOnlineFeatures()->unkDE)
+    if (!EclipseGame::Get() || ids.InlineSize() == 0 || !EclipseGame::Get()->GetOnlineFeatures()->storeAvailable)
         return false;
 
     HttpManager *manager = EclipseGame::Get()->GetOnlineFeatures()->httpManager;
@@ -749,7 +749,7 @@ bool OfferManager::RequestEntitlements()
 {
     if (EclipseGame::Get() != 0)
     {
-        unsigned char on = EclipseGame::Get()->GetOnlineFeatures()->unkDE;
+        unsigned char on = EclipseGame::Get()->GetOnlineFeatures()->storeAvailable;
         if (on != 0)
         {
             HttpManager *mgr = EclipseGame::Get()->GetOnlineFeatures()->httpManager;
@@ -854,9 +854,9 @@ void OfferManager::ReleaseAllOfferSources()
             ECBase::ECString name = AtIndex(addIns0, i).w38.ToLowerAscii();
             ReplaceAllStr(name, " ", "");
             ECBase::ECString tlk = name + L"_c";
-            if (AtIndex(addIns0, i).unk138 == 2 || AtIndex(addIns0, i).unk138 == 1)
+            if (AtIndex(addIns0, i).offerType == 2 || AtIndex(addIns0, i).offerType == 1)
             {
-                if (AtIndex(addIns0, i).unk1a5)
+                if (AtIndex(addIns0, i).coreMounted)
                 {
                     g_tlkTable->UnloadFile(tlk);
                     ECBase::ECString path = AtIndex(addIns0, i).w38 + L"\\" + "core";
@@ -869,7 +869,7 @@ void OfferManager::ReleaseAllOfferSources()
                     ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
                     ReleaseOfferSource(path + L"\\");
                 }
-                if (AtIndex(addIns0, i).unk1a6)
+                if (AtIndex(addIns0, i).moduleMounted)
                 {
                     g_tlkTable->UnloadFile(name);
                     ECBase::ECString path = AtIndex(addIns0, i).w38 + L"\\" + "module";
@@ -882,14 +882,14 @@ void OfferManager::ReleaseAllOfferSources()
                     ReleaseOfferSource(path + FindAlias("CAMP_DATA"));
                     ReleaseOfferSource(path + L"\\");
                 }
-                if (AtIndex(addIns0, i).unk1a7)
+                if (AtIndex(addIns0, i).offerSourceMounted)
                 {
                     ReleaseOfferSource(AtIndex(addIns0, i).w38 + L"\\");
                 }
             }
-            else if (AtIndex(addIns0, i).unk138 == 0)
+            else if (AtIndex(addIns0, i).offerType == 0)
             {
-                if (AtIndex(addIns0, i).unk1a5)
+                if (AtIndex(addIns0, i).coreMounted)
                 {
                     g_tlkTable->UnloadFile(tlk);
                     ReleaseOfferSource(((AddInItem *)addIns0.At(i))->w38);
@@ -899,13 +899,13 @@ void OfferManager::ReleaseAllOfferSources()
             base = base + "\\" + L"textures" + "\\";
             ReleaseOfferSource(AtIndex(addIns0, i).w38 + "\\" + base + L"patch_" + quality);
             ReleaseOfferSource(AtIndex(addIns0, i).w38 + "\\" + base + quality);
-            AtIndex(addIns0, i).unk1ac = 0;
+            AtIndex(addIns0, i).textureQuality = 0;
         } while (--i >= 0);
     }
     ClearAddInItems();
     reinterpret_cast<ECBase::ECDynArray<AddInItem> *>(&addIns2)->Clear(false);
     addIns.Clear(false);
-    unk98 = 1;
+    sourcesReleased = 1;
 }
 
 // From src/Online/0x004A3CC0_OfferManager_SnapshotAddInItems.cpp
@@ -930,17 +930,17 @@ void OfferManager::SnapshotAddInItems()
 bool OfferManager::LoadOffers()
 {
     bool loaded = false;
-    unk99 = 0;
+    offersLoaded = 0;
     ECBase::ECDynArray<OfferTag> tags(0);
     for (unsigned int i = 0; i < addIns0.GetCount(); ++i)
     {
         OfferTag tag;
         tag.name = addIns0[i].w38;
-        tag.unk1C = addIns0[i].unk1a5;
-        tag.unk1D = addIns0[i].unk1a6;
-        tag.unk1E = addIns0[i].unk1a7;
-        tag.unk1F = addIns0[i].unk1a4;
-        tag.unk20 = addIns0[i].unk1ac;
+        tag.coreSourcesRegistered = addIns0[i].coreMounted;
+        tag.moduleSourcesMounted = addIns0[i].moduleMounted;
+        tag.offerRootRegistered = addIns0[i].offerSourceMounted;
+        tag.detailsViewed = addIns0[i].hasBeenSeen;
+        tag.appliedTextureQuality = addIns0[i].textureQuality;
         tags.push_back(tag);
     }
 
@@ -1003,16 +1003,16 @@ bool OfferManager::LoadOffers()
         {
             if (addIns0[i].w38.EqualsNoCase(&tags[j].name))
             {
-                addIns0[i].unk1a5 = tags[j].unk1C;
-                addIns0[i].unk1a6 = tags[j].unk1D;
-                addIns0[i].unk1a7 = tags[j].unk1E;
-                addIns0[i].unk1a4 = tags[j].unk1F;
-                addIns0[i].unk1ac = tags[j].unk20;
+                addIns0[i].coreMounted = tags[j].coreSourcesRegistered;
+                addIns0[i].moduleMounted = tags[j].moduleSourcesMounted;
+                addIns0[i].offerSourceMounted = tags[j].offerRootRegistered;
+                addIns0[i].hasBeenSeen = tags[j].detailsViewed;
+                addIns0[i].textureQuality = tags[j].appliedTextureQuality;
                 tags.RemoveAt(j);
                 break;
             }
         }
-        if (addIns0[i].unk1a7 == 0)
+        if (addIns0[i].offerSourceMounted == 0)
         {
             if (!ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + addIns0[i].w38 + L"\\"), 0,
                                                 reinterpret_cast<void *>(priority), 0, 0, 0, 0))
@@ -1020,7 +1020,7 @@ bool OfferManager::LoadOffers()
                 ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + addIns0[i].w38 + L"\\"), 0,
                                                reinterpret_cast<void *>(priority), 0, 0, 0, 0);
             }
-            addIns0[i].unk1a7 = 1;
+            addIns0[i].offerSourceMounted = 1;
             ResolveAddInImage(i);
         }
         priority -= 7;
@@ -1029,7 +1029,7 @@ bool OfferManager::LoadOffers()
 
     BuildPresentationLists();
     RegisterAddInSources();
-    unk99 = 1;
+    offersLoaded = 1;
     return loaded;
 }
 
@@ -1043,15 +1043,14 @@ void OfferManager::ReloadOffers()
 }
 
 // FUNCTION: 0x004A48C0
-OfferManager::OfferManager()
-    : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0), u50(0), u60(0), offers70(0), offers80(0)
+OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0), u50(0), u60(0), offers(0), offers80(0)
 {
-    unk99 = 0;
+    offersLoaded = 0;
     LoadOffers();
     SnapshotAddInItems();
-    unk90 = 0;
-    unk91 = 0;
-    unk98 = 0;
+    addInTelemetryPending = 0;
+    offerAlertPending = 0;
+    sourcesReleased = 0;
     unk9A = 0;
 }
 
@@ -1069,7 +1068,7 @@ bool __stdcall OfferManager::HasOffer(int unused, const ECBase::ECString &name)
             {
                 for (unsigned int i = 0; i < list->size(); ++i)
                 {
-                    if ((*list)[i].unk00 == name)
+                    if ((*list)[i].contentId == name)
                     {
                         result = true;
                         break;

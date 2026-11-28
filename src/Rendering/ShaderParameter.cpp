@@ -5,13 +5,13 @@ Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, i
                                            int a13, unsigned char a14, int a15)
     : name(n)
 {
-    unk1C = a9;
-    unk20 = a10;
-    unk24 = a11;
-    unk28 = a12;
-    unk2C = a7;
-    unk30 = a8;
-    unk34 = a13;
-    unk38 = a14;
+    cropX = a9;
+    cropY = a10;
+    cropWidth = a11;
+    cropHeight = a12;
+    imageFormat = a7;
+    captureMode = a8;
+    imageInfo = reinterpret_cast<ECFileAccess::ImageTextInfo *>(a13);
+    saveAsynchronously = a14;
     unk3C = a15;
 }

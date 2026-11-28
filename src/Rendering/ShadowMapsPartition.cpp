@@ -92,7 +92,7 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
     *(__m128 *)&pv->m[8] = *(__m128 *)&p->m[8];
     *(__m128 *)&pv->m[12] = *(__m128 *)&p->m[12];
 
-    float f = (float)static_cast<unsigned int>(shadowTarget->unk2C);
+    float f = (float)static_cast<unsigned int>(shadowTarget->width);
     float a = (float)(0.5 / f + 0.5);
     float d[16] = {0.5f, 0.0f, 0.0f, a, 0.0f, -0.5f, 0.0f, a, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 

@@ -269,7 +269,7 @@ DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo())
 int Store::LoadTemplate(void *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
-    if (gff->unk5C == 0)
+    if (gff->loaded == 0)
     {
         delete gff;
         {
@@ -680,7 +680,7 @@ bool Store::HandleMessage_SellItemMessage(const ::SellItemMessage &message)
     int group = item->stackingGroupId.Get();
     int count = 0;
     location = item->location;
-    ItemIteratorHandle it((ItemContainer *)location);
+    ItemIteratorHandle it((ItemLocation *)location);
     for (;; IteratorNext(it))
     {
         if (!IteratorValid(it))
@@ -703,7 +703,7 @@ bool Store::HandleMessage_CloseStoreMessage(const CloseStoreMessage &)
 {
     ECBase::ECDynArray<CCItem *> bought(0), sold(0);
     int total;
-    for (ItemIteratorHandle it(reinterpret_cast<ItemContainer *>(inventory.Get())); IteratorValid(it); IteratorNext(it))
+    for (ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory.Get())); IteratorValid(it); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 2)
         {
@@ -712,7 +712,7 @@ bool Store::HandleMessage_CloseStoreMessage(const CloseStoreMessage &)
         }
         IteratorCurrent(it)->storeFlag.Set(0);
     }
-    ItemContainer *container = reinterpret_cast<ItemContainer *>(g_clientExoApp->GetParty()->inventory);
+    ItemLocation *container = reinterpret_cast<ItemLocation *>(g_clientExoApp->GetParty()->inventory);
     for (ItemIteratorHandle it(container); IteratorValid(it); IteratorNext(it))
     {
         if (IteratorCurrent(it)->storeFlag.Get() == 1)
@@ -882,7 +882,7 @@ bool Store::HandleMessage_BuyItemMessage(const ::BuyItemMessage &message)
     {
         int group = item->stackingGroupId.Get();
         int count = 0;
-        ItemIteratorHandle it((ItemContainer *)inventory.Get());
+        ItemIteratorHandle it((ItemLocation *)inventory.Get());
         for (;; IteratorNext(it))
         {
             if (!IteratorValid(it))

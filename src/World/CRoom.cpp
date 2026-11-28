@@ -327,7 +327,7 @@ void CRoom::QueueObjectTasks()
             if (i == n - 1)
                 ev = &pendingEvent;
             GraphicsStructures::ConstructObjectTask *task = 0;
-            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->unkB0, Stub::ReturnMaxInt(),
+            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->objectParams, Stub::ReturnMaxInt(),
                                                                ECMemory::GetCurrentPoolId());
             Multithreading::ThreadManager::Get()->QueueTask(task, 0);
             vec->push_back(task);
@@ -591,7 +591,7 @@ void CRoom::CountModelUses(void *counts)
     char *data = static_cast<char *>(placements->Data());
     if (placements->count > 0)
     {
-        char *placement = data + offsetof(EC::ModelPlacement, unkB0);
+        char *placement = data + offsetof(EC::ModelPlacement, objectParams);
         unsigned int remaining = placements->count;
         do
         {

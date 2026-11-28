@@ -474,7 +474,7 @@ class CutscenePlayer
     Quaternion viewOrientation;
     float viewFov;
     int state;
-    unsigned char unk98, flags;
+    unsigned char ownsScene, flags;
     __declspec(align(16)) Math::Vector4f stagePosition;
     Quaternion stageOrientation;
     Resources field0xC0;
@@ -484,10 +484,11 @@ class CutscenePlayer
     int speakingLines;
     ECBase::ECDynArray<BindRecord> bindRecords;
     ECBase::ECDynArray<unsigned int> usedObjectIds;
-    Resources unk10C;
+    Resources cutsceneResource;
     bool holdAtEnd, yieldWhileBinding;
     int warmUp;
-    bool unk118, playedThrough, showLoadingScene, animSoundEvents, playUntilVoCompletes, stageAtCurrentLocation, unk11E;
+    bool seekMode, playedThrough, showLoadingScene, animSoundEvents, playUntilVoCompletes, stageAtCurrentLocation,
+        periodicRealignment;
     unsigned int stageSpeakerId;
     ECBase::ECString animatic, blendtree, blendtreeName;
     int unk178, henchmanCounter;
@@ -534,11 +535,11 @@ __forceinline bool ValidImage(const ImageData &image)
 CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
       savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), unk2C(), stageResRef(),
-      viewOrientation(InitializePosition(viewPosition), 0, 0, 1), viewFov(45.0f), state(2), unk98(0), flags(0),
+      viewOrientation(InitializePosition(viewPosition), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
       stageOrientation(InitializePosition(stagePosition), 0, 0, 1), field0xC0(), stageData(0), stageSize(0),
-      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), unk10C(), holdAtEnd(false),
-      yieldWhileBinding(true), unk118(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
-      unk11E(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
+      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false),
+      yieldWhileBinding(true), seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
+      periodicRealignment(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
       skipMarkers((unsigned int)InitializePosition(conversationTurnOffset)), soundProjects(), jumpTarget(0.0f),
       skipped(false), preloads(), actors(), cameraActor(0), lodCurves(),
       lodOriginOri(InitializePosition(lodOriginPos), 0, 0, 1), henchmanTag(), henchmanActor(0)
@@ -549,20 +550,20 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     ownerId = 0xffffffff;
     if (EclipseGame::Get() != 0)
     {
-        if (EclipseGame::Get()->unk254 != 0.0f)
+        if (EclipseGame::Get()->captureFrameRate != 0.0f)
         {
-            fps = EclipseGame::Get()->unk254;
+            fps = EclipseGame::Get()->captureFrameRate;
         }
     }
     unk2C = resourceName;
-    unk10C = Resources::Find((void *)&resourceName, DAT_00AF046C);
-    if (!unk10C.resource)
+    cutsceneResource = Resources::Find((void *)&resourceName, DAT_00AF046C);
+    if (!cutsceneResource.resource)
     {
         *(volatile int *)&state = 6;
         return;
     }
-    unsigned int size = unk10C.Size();
-    unsigned int *data = (unsigned int *)unk10C.Data();
+    unsigned int size = cutsceneResource.Size();
+    unsigned int *data = (unsigned int *)cutsceneResource.Data();
     ImageData image;
     image.data = data;
     image.size = size;

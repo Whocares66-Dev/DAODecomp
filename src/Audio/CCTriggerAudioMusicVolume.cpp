@@ -8,8 +8,8 @@
 // FUNCTION: 0x00799350
 void CCTriggerAudioMusicVolume::SetEnterState(int enterState)
 {
-    unk510 = enterState;
-    if (unk520)
+    this->enterState = enterState;
+    if (controlledCreatureInside)
     {
         OnEnter(true);
     }
@@ -21,9 +21,9 @@ void CCTriggerAudioMusicVolume::OnEnter(bool controlled)
 {
     if (controlled)
     {
-        float state = (float)unk510;
-        ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, unk518);
-        unk520 = 1;
+        float state = (float)enterState;
+        ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, enterStateDelaySeconds);
+        controlledCreatureInside = 1;
     }
 }
 
@@ -35,9 +35,9 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
     {
         if (g_clientExoApp->GetGameMode() != 9)
         {
-            float state = (float)unk514;
-            ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, unk51C);
-            unk520 = 0;
+            float state = (float)exitState;
+            ((SoundManager *)SoundManager::Get())->SetMusicIntensity(state, exitStateDelaySeconds);
+            controlledCreatureInside = 0;
         }
     }
 }
@@ -47,12 +47,12 @@ void CCTriggerAudioMusicVolume::OnExit(bool controlled)
 int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int mode)
 {
     void *structHandle = gffStruct;
-    unk510 = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterState", (int *)&gffStruct, 0);
-    unk514 = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitState", (int *)&gffStruct, 0);
-    unk518 =
+    enterState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterState", (int *)&gffStruct, 0);
+    exitState = ((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitState", (int *)&gffStruct, 0);
+    enterStateDelaySeconds =
         (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "EnterStateDelay", (int *)&gffStruct, 0) *
         0.0010000000474974513;
-    unk51C =
+    exitStateDelaySeconds =
         (float)((CResGFF *)gff)->ReadFieldINT((unsigned int *)structHandle, "ExitStateDelay", (int *)&gffStruct, 0) *
         0.0010000000474974513;
     if (gffStruct != 0)
@@ -68,11 +68,11 @@ int CCTriggerAudioMusicVolume::ReadFields(CResGFF *gff, unsigned int *gffStruct,
 // FUNCTION: 0x0079B440
 CCTriggerAudioMusicVolume::CCTriggerAudioMusicVolume()
 {
-    unk518 = 0.0f;
-    unk510 = 0;
-    unk51C = 0.0f;
-    unk514 = 0;
-    unk520 = 0;
+    enterStateDelaySeconds = 0.0f;
+    enterState = 0;
+    exitStateDelaySeconds = 0.0f;
+    exitState = 0;
+    controlledCreatureInside = 0;
 }
 
 // From src/Audio/0x0079B4A0_CCTriggerAudioMusicVolume_GetDataClass.cpp

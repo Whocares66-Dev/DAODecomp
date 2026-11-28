@@ -109,18 +109,18 @@ void EC::CExteriorChunk::AddDetailRef(int detail)
 // FUNCTION: 0x005CBDE0
 void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
 {
-    if ((unkE0 & 1) == 0)
+    if ((treeForestFlags & 1) == 0)
     {
         GraphicsStructures::SpeedTreeLibrary *tree = mgr->f534;
         if (tree != 0)
         {
-            if (forest104 == 0)
+            if (collisionTreeForest == 0)
             {
-                forest104 = new GraphicsStructures::SpeedTreeForest(detailNames[0], false);
+                collisionTreeForest = new GraphicsStructures::SpeedTreeForest(detailNames[0], false);
             }
-            if (forest108 == 0)
+            if (plainTreeForest == 0)
             {
-                forest108 = new GraphicsStructures::SpeedTreeForest(detailNames[0], true);
+                plainTreeForest = new GraphicsStructures::SpeedTreeForest(detailNames[0], true);
             }
             unsigned count = treeInstances.count;
             TreeInstance *records = treeInstances.GetData();
@@ -141,19 +141,19 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         GraphicsStructures::SpeedTreeInstance *inst =
                             static_cast<GraphicsStructures::SpeedTreeInstance *>(modelPtr->CreateInstance());
                         Math::Vector4f rotated;
-                        const Quaternion &rotation = reinterpret_cast<const Quaternion &>(unk30);
+                        const Quaternion &rotation = reinterpret_cast<const Quaternion &>(rotationX);
                         Vector3 *rv = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &rotation,
-                                                               reinterpret_cast<const Vector3 *>(&rec->vec));
-                        position.v = _mm_add_ps(_mm_load_ps(&unk20), _mm_load_ps(&rv->x));
+                                                               reinterpret_cast<const Vector3 *>(&rec->position));
+                        position.v = _mm_add_ps(_mm_load_ps(&positionX), _mm_load_ps(&rv->x));
                         Quaternion product;
-                        orient =
-                            *Quaternion::Multiply(&product, reinterpret_cast<const Quaternion &>(rec->rot), rotation);
+                        orient = *Quaternion::Multiply(&product, reinterpret_cast<const Quaternion &>(rec->orientation),
+                                                       rotation);
                         inst->SetPosition(&position);
                         inst->SetOrientation(&orient);
-                        inst->SetScale(rec->f30);
+                        inst->SetScale(rec->scale);
                         inst->windMatrixOffset = static_cast<float>(rand() % 100);
-                        inst->SetTint(&rec->unk34);
-                        inst->SetDrawDistance(static_cast<signed char>(rec->c44));
+                        inst->SetTint(&rec->tintRed);
+                        inst->SetDrawDistance(static_cast<signed char>(rec->drawDistance));
                         if (roomId != -3)
                         {
                             void *scene = mgr->scene->GetPhysicsScene(0);
@@ -161,20 +161,20 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         }
                         int ncol = modelPtr->GetNumCollisionObjects();
                         if (ncol > 0)
-                            forest104->AddInstance(inst);
+                            collisionTreeForest->AddInstance(inst);
                         else
-                            forest108->AddInstance(inst);
+                            plainTreeForest->AddInstance(inst);
                     }
                 }
             }
             bool billboard = !g_captureMovie && roomId == -3;
-            forest104->BuildBillboards(billboard);
-            forest108->BuildBillboards(billboard);
+            collisionTreeForest->BuildBillboards(billboard);
+            plainTreeForest->BuildBillboards(billboard);
             if (count)
             {
-                unkE0 |= 1;
-                mgr->scene->umbraScene->AddNode(forest104);
-                mgr->scene->umbraScene->AddNode(forest108);
+                treeForestFlags |= 1;
+                mgr->scene->umbraScene->AddNode(collisionTreeForest);
+                mgr->scene->umbraScene->AddNode(plainTreeForest);
             }
         }
     }
@@ -289,7 +289,7 @@ int EC::CExteriorChunk::GetState()
 {
     for (unsigned int i = 0; i < chunks.InlineSize(); ++i)
     {
-        if (chunks[i]->unk2BC == 0)
+        if (chunks[i]->currentDetail == 0)
         {
             return 7;
         }
@@ -324,16 +324,16 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
     defA.z = 0.0f;
     Math::Vector4f tmp;
     reader->ReadFloatVector3(&pos, reader->GetTemplateView(&tmp)->FindFieldById(4), &defA.x);
-    *reinterpret_cast<__m128 *>(&unk20) = pos.v;
+    *reinterpret_cast<__m128 *>(&positionX) = pos.v;
     tmp.x = 0.0f;
     tmp.y = 0.0f;
     tmp.z = 0.0f;
     tmp.w = 1.0f;
     Math::Vector4f *q = static_cast<Math::Vector4f *>(reader->ReadFloatVector4ById(&pos, 5, &tmp));
-    unk30 = q->x;
-    unk34 = q->y;
-    unk38 = q->z;
-    unk3C = q->w;
+    rotationX = q->x;
+    rotationY = q->y;
+    rotationZ = q->z;
+    rotationW = q->w;
     if (parent != 0)
     {
         parent->GetRoomBoundsMin(&pos, roomId);
@@ -341,7 +341,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
         SetBounds(&pos, &defA);
         tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
         Math::Vector4f *d = static_cast<Math::Vector4f *>(Vector3::DivideScalar(&scratch[3], &tmp, 2.0f));
-        *reinterpret_cast<__m128 *>(&unkF0) = d->v;
+        *reinterpret_cast<__m128 *>(&layoutBoundsCenter) = d->v;
     }
     unsigned char def = 1;
     void *fld0 = reader->GetTemplateView(&scratch[3])->FindFieldById(0xbef);
@@ -416,10 +416,10 @@ int EC::CExteriorChunk::GetModelPlacementCount()
 // FUNCTION: 0x005CE410
 void EC::CExteriorChunk::Update(float dt, void *layout)
 {
-    if (forest104 != 0 && g_cutoffFade != cutoffFade)
+    if (collisionTreeForest != 0 && g_cutoffFade != cutoffFade)
     {
         cutoffFade = g_cutoffFade;
-        forest104->stamp = -1;
+        collisionTreeForest->stamp = -1;
     }
     ECBase::ECDynArray<GraphicsStructures::Object *> *objects = &sceneObjects;
     objects->Clear(false);
@@ -475,18 +475,18 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
         if (tile != 0)
         {
             ModelPlacement placement(tile->records[0]);
-            if (placement.unkB0.name.empty())
+            if (placement.objectParams.name.empty())
             {
                 placement.operator=(&tile->records[1]);
-                if (placement.unkB0.name.empty())
+                if (placement.objectParams.name.empty())
                 {
                     Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
-                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.unkB0));
+                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams));
                     if (object != 0)
                     {
                         {
                             ExteriorModelUse key;
-                            key.name = placement.unkB0.name;
+                            key.name = placement.objectParams.name;
                             static_cast<volatile unsigned int &>(key.renderableNodes) =
                                 object->GetRenderableNodeCount();
                             static_cast<volatile int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
@@ -570,7 +570,7 @@ void EC::CExteriorChunk::Unload(void *layout, int flag)
     {
         for (unsigned i = 0; i < chunks.size(); ++i)
         {
-            chunks[i]->unk2BC = -1;
+            chunks[i]->currentDetail = -1;
             chunks[i]->RemoveOtherDetailModels(area);
             delete chunks[i];
         }
@@ -596,26 +596,26 @@ void EC::CExteriorChunk::Unload(void *layout, int flag)
             ECResMan::Manager()->ReleaseRim(detailNames[k] + L".rim");
         }
     }
-    if (forest104 != 0)
+    if (collisionTreeForest != 0)
     {
         Renderer::EclipseUmbraScene *sc = area->scene->umbraScene;
-        sc->RemoveNode(forest104);
-        area->scene->umbraScene->RemoveNode(forest108);
-        forest104->DeleteAllInstances();
-        if (forest104 != 0)
+        sc->RemoveNode(collisionTreeForest);
+        area->scene->umbraScene->RemoveNode(plainTreeForest);
+        collisionTreeForest->DeleteAllInstances();
+        if (collisionTreeForest != 0)
         {
-            delete forest104;
+            delete collisionTreeForest;
         }
-        forest104 = 0;
+        collisionTreeForest = 0;
     }
-    if (forest108 != 0)
+    if (plainTreeForest != 0)
     {
-        forest108->DeleteAllInstances();
-        if (forest108 != 0)
+        plainTreeForest->DeleteAllInstances();
+        if (plainTreeForest != 0)
         {
-            delete forest108;
+            delete plainTreeForest;
         }
-        forest108 = 0;
+        plainTreeForest = 0;
     }
 done:
     sceneObjects.Clear(false);

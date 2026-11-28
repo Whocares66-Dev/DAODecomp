@@ -112,11 +112,11 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     char pad_03F4[0xC];
     Math::Matrix4x4f simulationWorldMatrix; // +0x400
     unsigned int vertexStride;              // +0x440
-    bool unk444;                            // +0x444
-    bool unk445;                            // +0x445
+    bool simulationResultsPending;          // +0x444
+    bool hasUploadedSimulationResults;      // +0x445
     bool simulateGate;                      // +0x446 structs.csv
     bool simulationEnabled;                 // +0x447 structs.csv
-    bool unk448;                            // +0x448
+    bool simulationTransformChanged;        // +0x448
     char pad_0449[7];
     Math::Sphere clothBounds;                 // +0x450
     void *workingVertices;                    // +0x480
@@ -129,8 +129,9 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     char pad_0498[0x8];                       // +0x498 nothing proves a field here
     GraphicsStructures::ClothWind wind;       // +0x4A0 structs.csv
     Math::Matrix4x4f windWorldMatrix;         // +0x570
-    bool unk5B0, unk5B1;                      // +0x5B0
-    float unk5B4;                             // +0x5B4
+    bool unk5B0;                              // +0x5B0
+    bool beyondUpdateDistance;                // +0x5B1
+    float windDeltaTime;                      // +0x5B4
     static float s_updateDistanceSq;
 };
 } // namespace GraphicsStructures
@@ -153,9 +154,8 @@ typedef char GraphicsStructures__ObjectNodeCloth_off_simulationWorldMatrix
     [offsetof(GraphicsStructures::ObjectNodeCloth, simulationWorldMatrix) == 0x400 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_vertexStride
     [offsetof(GraphicsStructures::ObjectNodeCloth, vertexStride) == 0x440 ? 1 : -1];
-typedef char
-    GraphicsStructures__ObjectNodeCloth_off_unk445[offsetof(GraphicsStructures::ObjectNodeCloth, unk445) == 0x445 ? 1
-                                                                                                                  : -1];
+typedef char GraphicsStructures__ObjectNodeCloth_off_hasUploadedSimulationResults
+    [offsetof(GraphicsStructures::ObjectNodeCloth, hasUploadedSimulationResults) == 0x445 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_simulateGate
     [offsetof(GraphicsStructures::ObjectNodeCloth, simulateGate) == 0x446 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_simulationEnabled

@@ -24,5 +24,5 @@ class MakeDonationMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    unsigned int unk4; // Read uses the unsigned-int stream slot at 0x007749C0.
 };

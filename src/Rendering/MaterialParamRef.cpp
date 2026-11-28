@@ -100,13 +100,13 @@ bool Graphics::MaterialParamRef::Apply(void *vs, void *ps, void *unknown, void *
         switch (this->usage)
         {
         default:
-            if (this->unk8 != 0)
+            if (this->vertexShaderHandle != 0)
             {
-                ((MaterialDriver *)driver)->vf13C(vs, this->unk8, this->data, this->size);
+                ((MaterialDriver *)driver)->vf13C(vs, this->vertexShaderHandle, this->data, this->size);
             }
-            if (this->unkC != 0)
+            if (this->pixelShaderHandle != 0)
             {
-                ((MaterialDriver *)driver)->vf13C(ps, this->unkC, this->data, this->size);
+                ((MaterialDriver *)driver)->vf13C(ps, this->pixelShaderHandle, this->data, this->size);
             }
             break;
         case 0x12:
@@ -115,19 +115,19 @@ bool Graphics::MaterialParamRef::Apply(void *vs, void *ps, void *unknown, void *
         case 0x2d:
         case 0x2e:
         case 0x2f:
-            if (this->unk8 != 0)
+            if (this->vertexShaderHandle != 0)
             {
                 unsigned n = this->size >> 4;
-                unsigned m = this->unk14;
+                unsigned m = this->vertexRegisterCount;
                 n = n < m ? n : m;
-                ((MaterialDriver *)driver)->vf140(this->unk12, this->data, n);
+                ((MaterialDriver *)driver)->vf140(this->vertexRegister, this->data, n);
             }
-            if (this->unkC != 0)
+            if (this->pixelShaderHandle != 0)
             {
                 unsigned n = this->size >> 4;
-                unsigned m = this->unk1A;
+                unsigned m = this->pixelRegisterCount;
                 n = n < m ? n : m;
-                ((MaterialDriver *)driver)->vf148(this->unk18, this->data, n);
+                ((MaterialDriver *)driver)->vf148(this->pixelRegister, this->data, n);
             }
             break;
         }

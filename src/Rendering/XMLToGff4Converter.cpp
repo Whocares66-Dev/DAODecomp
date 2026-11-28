@@ -1180,7 +1180,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeBox(XML_Document_Node *
     v[2] = xmlNode->GetAttribute(L"DimZ", g_emptyString).WideToFloat();
     v[3] = 0.0f;
     flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(0x17b7), v);
-    unkBC = Math::BoxVolume(v);
+    shapeVolume = Math::BoxVolume(v);
 }
 
 // FUNCTION: 0x00599130
@@ -1188,15 +1188,15 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeCapsule(XML_Document_No
 {
     SetFloatFieldByValue_599300(flatRef, 0x17b8, xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
     SetFloatFieldByValue_599300(flatRef, 0x17b9, xmlNode->GetAttribute(L"Height", g_emptyString).WideToFloat());
-    unkBC = Math::CapsuleVolume(xmlNode->GetAttribute(L"Height", g_emptyString).WideToFloat(),
-                                xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
+    shapeVolume = Math::CapsuleVolume(xmlNode->GetAttribute(L"Height", g_emptyString).WideToFloat(),
+                                      xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
 }
 
 // FUNCTION: 0x00599300
 void GraphicsStructures::XMLToGff4Converter::ReadXMLShapeSphere(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
     SetFloatFieldByValue_599300(flatRef, 0x17b8, xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
-    unkBC = Math::SphereVolume(xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
+    shapeVolume = Math::SphereVolume(xmlNode->GetAttribute(L"Radius", g_emptyString).WideToFloat());
 }
 
 // FUNCTION: 0x00599400
@@ -1378,17 +1378,17 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node
         {
             idx = indexAttr->WideToLongSigned();
             unsigned int n = idx + 1;
-            if (n <= unkD0)
-                n = unkD0;
-            unkD0 = n;
+            if (n <= boneIndexCount)
+                n = boneIndexCount;
+            boneIndexCount = n;
         }
         if (boneAttr->size() != 0)
         {
             idx = boneAttr->WideToLongSigned();
             unsigned int n = idx + 1;
-            if (n <= unkD0)
-                n = unkD0;
-            unkD0 = n;
+            if (n <= boneIndexCount)
+                n = boneIndexCount;
+            boneIndexCount = n;
         }
         SetDword_g7(out, 0x186e, &idx);
     }

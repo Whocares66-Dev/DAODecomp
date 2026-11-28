@@ -33,7 +33,7 @@ class EclipseUmbraScene
 {
   public:
     int pad0[10];
-    Graphics::ICamera *camera;
+    Graphics::ICamera *viewCamera;
 };
 } // namespace Renderer
 
@@ -134,7 +134,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             {
                 driver->Clear(2);
             }
-            if (GetMinOfLimits() > 0 || driver->vfunction42()->unk14)
+            if (GetMinOfLimits() > 0 || driver->GetCapabilities()->unk14)
                 driver->SetRenderState(0x1e, 1);
         }
     }
@@ -149,7 +149,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         if (g_depthPassColorWrite)
         {
             FBRenderTargetResource *resource = (FBRenderTargetResource *)GetPreallocatedResource(1);
-            driver->CopyBackBufferToSurface(resource->unk54, 0);
+            driver->CopyBackBufferToSurface(resource->renderTarget, 0);
         }
         driver->SetRenderState(0x20, 0xf);
         if (g_rendererSceneEnabled && !g_umbraDrawDisabled)
@@ -183,9 +183,9 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         up.x = 0.0f;
         up.y = 0.0f;
         up.z = 0.0f;
-        owner->camera->GetPosition(&position.x);
-        owner->camera->GetForward(&forward.x);
-        owner->camera->GetUp(&up.x);
+        owner->viewCamera->GetPosition(&position.x);
+        owner->viewCamera->GetForward(&forward.x);
+        owner->viewCamera->GetUp(&up.x);
         Math::Vector4f target;
         target.v = _mm_add_ps(position.v, forward.v);
         g_pUmbraRenderer->SetCamera(&cellToCamera, &projection, &position, &target, &up);

@@ -400,7 +400,7 @@ void GameModeCutscene::Update(float dt)
                         {
                             unsigned int *q = &ArrayAt(area->soundObjectIds, i);
                             CCObject *o = g_clientExoApp->GetObjectById(*q);
-                            if (o != 0 && o->vf40() != 0)
+                            if (o != 0 && o->AsSoundObject() != 0)
                             {
                                 o->AIUpdate(dt);
                             }

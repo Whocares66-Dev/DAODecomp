@@ -129,7 +129,7 @@ D3DDriver::ShaderParameter::~ShaderParameter()
 
 // FUNCTION: 0x00872D50
 D3DDriver::ShaderParameter::ShaderParameter()
-    : kind(0), registerIndex(0), registerCount(0), unk28(0), v2c(0), members(0)
+    : kind(0), registerIndex(0), registerCount(0), parameterShape(0), v2c(0), members(0)
 {
 }
 
@@ -140,7 +140,7 @@ D3DDriver::ShaderParameter::ShaderParameter(const ShaderParameter &source) : v2c
     kind = source.kind;
     registerIndex = source.registerIndex;
     registerCount = source.registerCount;
-    unk28 = source.unk28;
+    parameterShape = source.parameterShape;
     static_cast<std::vector<unsigned char> &>(v2c) = source.v2c;
     static_cast<std::vector<ShaderMember> &>(members) = source.members;
 }

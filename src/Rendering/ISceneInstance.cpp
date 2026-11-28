@@ -3,6 +3,7 @@
 #include "Animation/AnimationManager.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
+#include "Graphics/MaterialStateManager.h"
 #include "Renderer/ICameraInternal.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsWorld.h"
@@ -84,10 +85,6 @@ namespace Graphics
 {
 unsigned __int64 ParseMaterialCategories(const wchar_t *);
 }
-namespace Stub
-{
-void *GetDword_0xC0();
-}
 struct ListFront
 {
     void *ListFrontOrDefault(void *);
@@ -99,19 +96,9 @@ struct ListRaw
     void *GetNext_0xC(void *);
 };
 } // namespace ECBase
-namespace Graphics
-{
-class MaterialStateManager
-{
-  public:
-    int pad0[0x17C];
-    unsigned char unk5F0;
-    static MaterialStateManager *Get();
-};
-} // namespace Graphics
 static __forceinline void SetState(unsigned char v)
 {
-    Graphics::MaterialStateManager::Get()->unk5F0 = v;
+    Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
 
 extern float g_preethamAirRefractiveIndex, g_preethamMolecularDensity;
@@ -250,12 +237,12 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    void *node = Stub::GetDword_0xC0();
+    void *node = reinterpret_cast<Stub *>(this)->GetDword_0xC0();
     void *camera = Renderer::ResolveCamera(node);
-    unsigned char saved = MaterialStateManager::Get()->unk5F0;
+    unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->unk8C);
     this->umbraScene->ResolveVisibilityAndDraw(camera);
-    MaterialStateManager::Get()->unk5F0 = saved;
+    MaterialStateManager::Get()->forceSeparateAlphaBlend = saved;
 }
 
 // FUNCTION: 0x00537E80

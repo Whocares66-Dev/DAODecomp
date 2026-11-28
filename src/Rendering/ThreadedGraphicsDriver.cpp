@@ -189,9 +189,9 @@ DisplaySettings Renderer::ThreadedGraphicsDriver::GetDisplaySettings()
 
 // From src/Rendering/0x00A22060_Renderer_ThreadedGraphicsDriver_vfunction7.cpp
 // FUNCTION: 0x00A22060
-int ::Renderer::ThreadedGraphicsDriver::vfunction7()
+HWND__ * ::Renderer::ThreadedGraphicsDriver::GetWindowHandle()
 {
-    return wrappedDriver->vfunction7();
+    return wrappedDriver->GetWindowHandle();
 }
 
 // From
@@ -254,9 +254,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetSamplerStateUnchecked(int sampler, i
 
 // From src/Rendering/0x00A22110_Renderer_ThreadedGraphicsDriver_vfunction42.cpp
 // FUNCTION: 0x00A22110
-Graphics::GraphicsCapabilitiesDriver * ::Renderer::ThreadedGraphicsDriver::vfunction42()
+Graphics::GraphicsCapabilitiesDriver * ::Renderer::ThreadedGraphicsDriver::GetCapabilities()
 {
-    return wrappedDriver->vfunction42();
+    return wrappedDriver->GetCapabilities();
 }
 
 // From
@@ -291,9 +291,9 @@ int ::Renderer::ThreadedGraphicsDriver::vfunction69(void *object, const std::str
 
 // From src/Rendering/0x00A22160_Renderer_ThreadedGraphicsDriver_vfunction70.cpp
 // FUNCTION: 0x00A22160
-void ::Renderer::ThreadedGraphicsDriver::vfunction70(void *object, int a)
+void ::Renderer::ThreadedGraphicsDriver::SetTextureIfValid(void *object, int a)
 {
-    wrappedDriver->vfunction70(object, a);
+    wrappedDriver->SetTextureIfValid(object, a);
 }
 
 // From src/Rendering/0x00A22170_Renderer_ThreadedGraphicsDriver_vfunction91.cpp
@@ -336,7 +336,7 @@ int ::Renderer::ThreadedGraphicsDriver::GetMaxAnisotropy()
     {
         ring->writeCursor = ring;
         ring->readCursor = ring;
-        ring->unk600008 = (int)&ring->writeCursor;
+        ring->bufferEnd = ring->commandBuffer + sizeof(ring->commandBuffer);
         ring->freeBytes = 0x600000;
         ring->pendingCommands = 0;
     }
@@ -805,7 +805,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetScissorRect(const tagRECT *rect)
 void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int p2, int p3, int p4, int p5)
 {
     Graphics::Batch *batch = batchp;
-    unsigned flags = batch->vf04();
+    unsigned flags = batch->GetFlags();
     GraphicsCommandRing *r = commandRing;
     if (flags & 0x10)
     {
@@ -841,11 +841,11 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
             r = commandRing;
             *(int *)r->writeCursor = uVar4;
             r->writeCursor = (char *)r->writeCursor + 4;
-            int v = batch->vf1C();
+            int v = batch->GetStartIndex();
             r = commandRing;
             *(int *)r->writeCursor = v;
             r->writeCursor = (char *)r->writeCursor + 4;
-            uVar4 = batch->vf0C();
+            uVar4 = batch->GetPrimitiveCount();
             r = commandRing;
             *(int *)r->writeCursor = uVar4;
             r->writeCursor = (char *)r->writeCursor + 4;
@@ -880,7 +880,7 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
         r = commandRing;
         *(int *)r->writeCursor = v;
         r->writeCursor = (char *)r->writeCursor + 4;
-        int uVar4 = batch->vf0C();
+        int uVar4 = batch->GetPrimitiveCount();
         r = commandRing;
         *(int *)r->writeCursor = uVar4;
         r->writeCursor = (char *)r->writeCursor + 4;
@@ -959,7 +959,7 @@ void ::Renderer::ThreadedGraphicsDriver::UnlockBuffer(void *buffer)
     int v = stream->t.a;
     if (v == 0)
     {
-        v = stream->vf10();
+        v = stream->GetBufferSize();
     }
     GraphicsCommandRing *r = commandRing;
     r->freeBytes = r->freeBytes - 0x14;
@@ -1270,7 +1270,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetRenderTargetTexture(Graphics::Render
 
 // From src/Rendering/0x00A235C0_Renderer_ThreadedGraphicsDriver_vfunction68.cpp
 // FUNCTION: 0x00A235C0
-void ::Renderer::ThreadedGraphicsDriver::vfunction68(void *object)
+void ::Renderer::ThreadedGraphicsDriver::ApplyViewport(void *object)
 {
     GraphicsCommandRing *r = commandRing;
     r->freeBytes += -8;

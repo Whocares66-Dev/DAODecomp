@@ -31,13 +31,13 @@ class AnimBase
     class TreeClipCache;
     struct TreeRecord
     {
-        TreeRecord() : gadCache(0), eventsCache(0), flags(0), unkC(false), unkD(false)
+        TreeRecord() : gadCache(0), eventsCache(0), flags(0), isOverrideTree(false), unkD(false)
         {
         }
         Map<int, AnimClip *> *gadCache;
         Map<int, ClipEventsEntry *> *eventsCache;
         unsigned int flags;
-        bool unkC;
+        bool isOverrideTree;
         bool unkD;
     };
     static WStringMap<TreeClipCache *> s_treesByName;        // 0x00C4C21C

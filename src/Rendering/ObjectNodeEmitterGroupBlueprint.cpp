@@ -77,7 +77,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBluepr
 {
     ObjectNodeEmitterGroup *node = static_cast<ObjectNodeEmitterGroup *>(ConstructNode(*cursor, owner, this));
     *cursor += GetNodeSize();
-    node->unk1AC = reinterpret_cast<int>(this);
+    node->groupBlueprint = this;
     InitNode(owner, a2, node, a6);
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     if (node->materialInstance != 0)
