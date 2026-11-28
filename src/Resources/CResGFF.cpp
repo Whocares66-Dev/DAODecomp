@@ -14,19 +14,7 @@ inline Resources::~Resources()
 
 void operator delete(void *p) throw();
 
-struct Elem12
-{
-    int a, b, c;
-};
-
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-struct CResGFFEntry
-{
-    unsigned int type;
-    int a;
-    int b;
-};
 
 __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
 {
@@ -42,11 +30,6 @@ __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
     }
     return 0;
 }
-
-struct Label
-{
-    int a[4];
-};
 
 // From src/Resources/0x00689900_CResGFF_CResGFF.cpp
 // FUNCTION: 0x00689900
@@ -202,12 +185,12 @@ void CResGFF::GrowBuffers()
         unk50 = 0xfd4;
     }
 
-    int *dst = (int *)new Elem12[unk24];
+    int *dst = (int *)new StructEntry[unk24];
     if (unk20 != 0)
     {
         memcpy(dst, unk20, unk1C[3] * 12);
     }
-    int *dst00 = (int *)new Elem12[unk2C];
+    int *dst00 = (int *)new FieldEntry[unk2C];
     if (unk28 != 0)
     {
         memcpy(dst00, unk28, unk1C[5] * 12);
@@ -263,7 +246,7 @@ unsigned int CResGFF::AddStruct(unsigned int type)
             unsigned int old = (unsigned int)unk4;
             unk24 = (int)(old + count);
             unk4 = (int)(old * 2);
-            CResGFFEntry *dst = new CResGFFEntry[*(volatile int *)&unk24];
+            StructEntry *dst = new StructEntry[*(volatile int *)&unk24];
             memcpy(dst, unk20, count * 12);
             ::operator delete(unk20);
             unk20 = (int *)dst;
@@ -575,7 +558,7 @@ void *CResGFF::AddField(unsigned int *structHandle, char *label, unsigned int ty
     {
         unk2C = unk8 + count;
         unk8 *= 2;
-        Elem12 *dst = new Elem12[unk2C];
+        FieldEntry *dst = new FieldEntry[unk2C];
         memcpy(dst, unk28, count * 12);
         operator delete(unk28);
         unk28 = (int *)dst;
@@ -1232,4 +1215,52 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
     *data++ = count;
     memcpy(data, value.ToNarrow().c_str(), count);
     return 1;
+}
+
+#include "CResRef.h"
+#include "dao_vc8_intrin.h"
+
+// FUNCTION: 0x00A37130
+ResRef *CResGFF::ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
+                                  const CResRef &defaultValue)
+{
+    if (structRef == 0 || label == 0)
+    {
+        *success = 0;
+        goto copy;
+    }
+    {
+        unsigned int index = FindFieldIndex(structRef, label);
+        FieldEntry *fieldEntry = static_cast<FieldEntry *>(GetStructField(structRef, index));
+        if (fieldEntry == 0 || fieldEntry->type != 0xb)
+        {
+            *success = 0;
+            goto copy;
+        }
+        union {
+            unsigned int bytesLeft;
+            unsigned char length;
+        } data;
+        unsigned char *p = (unsigned char *)GetFieldDataPtr(fieldEntry, (int *)&data.bytesLeft);
+        if (p == 0 || data.bytesLeft < 1)
+        {
+            *success = 0;
+            goto copy;
+        }
+        unsigned char length = *p;
+        unsigned int left = data.bytesLeft;
+        data.length = length;
+        if (left < (unsigned int)length + 1)
+        {
+            *success = 0;
+            goto copy;
+        }
+        _ReadWriteBarrier();
+        *success = 1;
+        result->Set((const char *)(p + 1), data.length);
+        return result;
+    }
+copy:
+    memcpy(result, &defaultValue, sizeof(defaultValue));
+    return result;
 }

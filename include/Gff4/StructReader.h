@@ -101,7 +101,7 @@ class StructReader
     void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue);
     void *ReadFloatVector3(void *out, const void *field, const float *defaultValue);
     void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue);
-    void *GetListPtrById(void *__restrict out, unsigned int id);
+    __declspec(noalias) void *GetListPtrById(void *__restrict out, unsigned int id);
     void *ReadMatrix4(void *out, void *field, void *defaultValue);
     void *ReadVector4(void *out, void *field, void *defaultValue);
     void *ReadVector4ById(void *out, unsigned int id, void *defaultValue);

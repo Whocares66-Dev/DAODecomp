@@ -634,14 +634,12 @@ int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
     } buffers;
     char *tmp = buffers.tmp, *out = buffers.out, *res2 = buffers.res2, *res1 = buffers.res1;
     ((CResRef *)tmp)->FromCString("");
-    typedef ResRef *(__thiscall CResGFF::*ReadFieldCResRefRaw)(void *, void *, char *, int *, const CResRef &);
-    (gff->*reinterpret_cast<ReadFieldCResRefRaw>(&CResGFF::ReadFieldCResRef))(res1, entry, "TemplateResRef", &success,
-                                                                              *(CResRef *)tmp);
+    gff->ReadFieldCResRef((ResRef *)res1, (unsigned int *)entry, "TemplateResRef", &success, *(CResRef *)tmp);
     if (success == 0)
     {
         ((CResRef *)tmp)->FromCString("");
-        void *src = (gff->*reinterpret_cast<ReadFieldCResRefRaw>(&CResGFF::ReadFieldCResRef))(
-            res2, entry, "InventoryRes", &success, *(CResRef *)tmp);
+        void *src =
+            gff->ReadFieldCResRef((ResRef *)res2, (unsigned int *)entry, "InventoryRes", &success, *(CResRef *)tmp);
         ((CResRef *)res1)->CopyLowered((CResRef *)out, (const CResRef *)src);
         if (success == 0)
             goto fields;

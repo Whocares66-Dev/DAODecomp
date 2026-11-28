@@ -18,7 +18,7 @@ class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics:
 {
   public:
     Mesh(int flag);
-    virtual void vf08();
+    virtual MeshChunk *FindChunk(ECBase::ECString *name);
     virtual void vf0C();
     virtual void vf10();
     virtual ~Mesh();

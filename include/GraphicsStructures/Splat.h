@@ -2,9 +2,12 @@
 
 namespace GraphicsStructures
 {
-class Splat
+class __declspec(align(16)) Splat
 {
   public:
+    ~Splat()
+    {
+    }
     Splat();
     float unk0;         // +0x0 own, 1 files [type?]; also: __m128 v0 (used, 1 files)
     float unk4;         // +0x4 own, 1 files

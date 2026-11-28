@@ -33,6 +33,10 @@ class ModelHierarchyReader
                     void *nodeBlueprint); // 0x0058F690
     bool ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
                                   ObjectNodeLightProbeBlueprint *blueprint); // 0x0058E5D0
+    bool ReadLightProbeIrradianceNode(Gff4::StructReader *structReader,
+                                      ObjectNodeLightProbeBlueprint *blueprint); // 0x0058E6B0
+    bool ReadClothMeshGroup(Gff4::StructReader *structReader,
+                            ObjectNodeClothBlueprint *clothBlueprint); // 0x0058ECE0
     bool ReadClothAttachment(Gff4::StructReader *structReader,
                              ObjectNodeClothBlueprint *clothBlueprint); // 0x0058F3E0
     bool ReadClothAttachmentList(Gff4::StructReader *structReader,

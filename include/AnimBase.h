@@ -76,7 +76,6 @@ class AnimBase
     // for the call (loads the lods into edx); model is
     // AnimModelLods::currentModel ([lods+4]), whose slot 37 (+0x94) it calls
     void CallModelSlot37(Graphics::IBaseObject *model, int arg);
-    void EraseSharedTreeClipCache(void *result);      // 0x00A61FC0
     void FadeInTreeIfSilent(void *tree, float blend); // 0x00A5F250
     void *FindBlendCurve(int idA, int idB, void *treeA,
                          void *treeB);                           // 0x00A5F350

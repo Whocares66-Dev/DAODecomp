@@ -13,6 +13,16 @@
 class CResGFF
 {
   public:
+    struct StructEntry
+    {
+        unsigned int type, fieldIndexOrOffset, fieldCount;
+    };
+    struct FieldEntry
+    {
+        unsigned int type, labelIndex, dataOrOffset;
+    };
+    typedef char Label[16];
+
     CResGFF(unsigned short resType, const ECBase::ECString &fileType,
             ResRef *name); // 0x00A37AB0
     CResGFF(void *source); // 0x00689900
@@ -95,6 +105,8 @@ class CResGFF
                                      const LocString &defaultValue); // 0x00A37300
     ECBase::ECString ReadFieldCExoString(void *structRef, const char *label, int *success,
                                          const ECBase::ECString &defaultValue); // 0x00A371F0
+    ResRef *ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
+                             const CResRef &defaultValue); // 0x00A37130
     ResRef ReadFieldCResRef(void *structRef, char *label, int *success,
                             const CResRef &defaultValue); // 0x00A37130
     unsigned int ReadFieldDWORD(void *structRef, char *label, int *success,

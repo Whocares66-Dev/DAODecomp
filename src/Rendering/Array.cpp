@@ -501,3 +501,38 @@ GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::Poin
     memcpy((void *)data, other.data, size << 4);
     return *this;
 }
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0053FD90
+template <> void Array<Splat>::SetCapacity(unsigned int n)
+{
+    Splat *old = data;
+    capacity = n;
+    data = new Splat[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        Splat *d = &data[i];
+        Splat *s = &old[i];
+        *reinterpret_cast<__m128 *>(&d->unk0) = *reinterpret_cast<const __m128 *>(&s->unk0);
+        *reinterpret_cast<__m128 *>(&d->unk10) = *reinterpret_cast<const __m128 *>(&s->unk10);
+        d->age = s->age;
+        d->inverseLife = s->inverseLife;
+        d->unk28 = s->unk28;
+        d->unk2C = s->unk2C;
+        d->unk30 = s->unk30;
+        d->poolSlot = s->poolSlot;
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
+}
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x0053FD60
+template <> GraphicsStructures::Array<GraphicsStructures::Splat>::~Array()
+{
+    if (data)
+        delete[] data;
+}
