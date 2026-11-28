@@ -1336,3 +1336,83 @@ bool SaveGame::Read(ECBase::ECString *path)
     }
     return ok;
 }
+
+extern const unsigned int DAT_00AF0440;
+extern const unsigned int DAT_00AF0454;
+
+template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
+{
+}
+template <> void std::vector<unsigned char>::_Tidy() throw();
+
+// FUNCTION: 0x00646280
+void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECString *copyToPath)
+{
+    if (saveFile == 0 || metaFile == 0)
+    {
+        return;
+    }
+
+    ECBase::ECDynArray<unsigned char> saveData(0);
+    ECBase::ECDynArray<unsigned char> metaData(0);
+    if (!saveFile->FUN_004DBF40(saveData))
+    {
+        return;
+    }
+    if (!metaFile->FUN_004DBF40(metaData))
+    {
+        return;
+    }
+    if (!CreateSlotFolder(slot, kind))
+    {
+        return;
+    }
+
+    ECBase::ECString fileName(*saveName);
+    fileName.RemoveInvalidCharacters(false, false, false);
+    if (fileName.size() == 0)
+    {
+        fileName.Assign(L"savegame");
+    }
+
+    ECBase::ECString folder = SlotFolder(characterFolderName, slot, kind);
+    ECBase::ECString dasPath = folder + L"\\" + fileName + L".das";
+    ECFileAccess::FileAccess dasFile(dasPath, DAT_00AF0440, DAT_00AF0454, 2);
+    if (dasFile.handle == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    ECBase::ECString metPath = dasPath + L".met";
+    ECFileAccess::FileAccess metFile(metPath, DAT_00AF0440, DAT_00AF0454, 2);
+    if (metFile.handle == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    dasFile.Write(saveData.DataOrNull(), saveData.InlineSize(), 1);
+    metFile.Write(metaData.DataOrNull(), metaData.InlineSize(), 1);
+
+    ECBase::ECString src;
+    ECBase::ECString dst;
+    ECBase::ECString::Format(
+        &src, L"%ls%ls\\%ls.jpg",
+        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
+        characterFolderName.c_str(), characterFolderName.c_str());
+    ECBase::ECString::Format(&dst, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
+    ECFileAccess::CopyFile(src, dst, false);
+
+    SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
+    proxy->SetLastPlayedGame(&dasPath);
+    if (!copyToPath->empty() && !ECFileAccess::CopyFile(dasPath, *copyToPath, false))
+    {
+        return;
+    }
+
+    Gff4::RootedFile *metadata = metaFile;
+    if (metadata != 0)
+    {
+        delete metadata;
+        metaFile = 0;
+    }
+}

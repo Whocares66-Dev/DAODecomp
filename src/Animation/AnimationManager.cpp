@@ -535,3 +535,75 @@ void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tre
 
 // FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
 // FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
+
+#include "Gff4/ListReader.h"
+#include "Gff4/Field.h"
+#include <string.h>
+
+static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsigned int fieldId)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = sr->GetTemplateView(&view)->FindFieldById(fieldId);
+    if (field != 0)
+    {
+        int offset;
+        memcpy(&offset, sr->dataPtr + field->unk08, sizeof(offset));
+        if (offset != -1)
+        {
+            const unsigned int type = static_cast<unsigned short>(field->typeWord);
+            const unsigned int imageAddress = reinterpret_cast<unsigned int>(sr->image);
+            const unsigned int listAddress = sr->image->dataBase + imageAddress + offset;
+            return Gff4::ListReader(listAddress, imageAddress, sr->imageSize, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, 0xffffffff);
+}
+
+static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    return reader->ReadDword(field, &def);
+}
+
+static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    def = reader->ReadDouble(field, &def);
+    return def;
+}
+
+// FUNCTION: 0x0080E3F0
+double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipName, int eventId)
+{
+    Gff4::ListReader list(0, 0, 0, 0);
+    Resources res;
+    unsigned int extension = clipName.find_last_of(L".", ECBase::ECString::npos);
+    ECBase::ECString evtName = clipName.CheckedSubstring(0, extension) + L".evt";
+    res = Resources::Find(evtName, DAT_00AF046C);
+    if (res.resource != 0)
+    {
+        unsigned int size = static_cast<unsigned int>(res.Size());
+        Gff4::ImageView image(res.Data(), size);
+        if (image.IsValid())
+        {
+            Gff4::StructReader element(0, 0, 0);
+            Gff4::StructReader root;
+            image.GetRootStructReader(&root);
+            list = ReadListById(&root, 0xfb4);
+            if (list.first != 0)
+            {
+                for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
+                {
+                    element = list.GetStructElement(i);
+                    if (ReadDwordAt(&element, 1, 0) == static_cast<unsigned int>(eventId))
+                    {
+                        return ReadDoubleAt(&element, 0, 0.0);
+                    }
+                }
+            }
+        }
+    }
+    return -1.0;
+}

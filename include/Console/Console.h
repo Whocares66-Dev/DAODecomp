@@ -53,11 +53,11 @@ class Console : public IConsole
     void FindMatchingFunctions(ECBase::ECString *prefix);                       // 0x00843A00
     static void *Get();                                                         // 0x008445D0
     void GetLineScreenPosition(int *outX, int *outY, int mode, int index,
-                               float x);                                   // 0x00840C20
-    static bool __stdcall IsNotTraceCommand(const ECBase::ECString &text); // 0x00840FB0
-    void HandleCharacter(unsigned short ch);                               // 0x008442B0
-    void PrintCompletions();                                               // 0x008413A0
-    void PrintQueuedLines();                                               // 0x00841160
+                               float x);                  // 0x00840C20
+    bool IsNotTraceCommand(const ECBase::ECString &text); // 0x00840FB0
+    void HandleCharacter(unsigned short ch);              // 0x008442B0
+    void PrintCompletions();                              // 0x008413A0
+    void PrintQueuedLines();                              // 0x00841160
     const ECBase::ECString &RunCommandWithoutArguments(const ECBase::ECString &line,
                                                        bool quiet); // 0x00842460
     void SetOpen(unsigned char open);                               // 0x00843DF0

@@ -169,7 +169,7 @@ static __forceinline const wchar_t &TraceChar(const ECBase::ECString &text, unsi
 }
 
 // FUNCTION: 0x00840FB0
-bool __stdcall Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
+bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
 {
     unsigned n = text.size();
     unsigned i = 0;
@@ -288,6 +288,82 @@ void Console::Console::ExtendToCommonPrefix()
         }
         ++pos;
     } while (more);
+}
+
+extern const wchar_t DAT_00AF02B8[]; // "["
+extern const wchar_t DAT_00AF02BC[]; // "]"
+
+static __forceinline const wchar_t &ClampedCharacter(const ECBase::ECString &text, unsigned index)
+{
+    if (index <= text.size())
+        return text.c_str()[index];
+    return text.c_str()[text.size()];
+}
+
+static __forceinline wchar_t ScanCharacter(const ECBase::ECString &text, unsigned index)
+{
+    if (index <= text.size())
+        return text[index];
+    return 0;
+}
+
+static __forceinline void TrimCommand(ECBase::ECString &text)
+{
+    unsigned last = text.size() - 1;
+    if (ClampedCharacter(text, last) == L'\r' || ClampedCharacter(text, last) == L'\n')
+        text = text.CheckedSubstring(0, last);
+}
+
+// FUNCTION: 0x00841660
+const ECBase::ECString &Console::Console::ExpandNestedCommands(const ECBase::ECString &text)
+{
+    s_result.Assign(L"");
+    ECBase::ECString output;
+    if (!text.empty())
+    {
+        if (!IsNotTraceCommand(text))
+        {
+            s_result = text;
+            TrimCommand(s_result);
+            return s_result;
+        }
+
+        unsigned length = text.size();
+        unsigned open = 0;
+        unsigned close = 0;
+        unsigned start = 0;
+        for (; open < length; ++open)
+        {
+            if (ScanCharacter(text, open) == DAT_00AF02B8[0])
+            {
+                for (; close < length; ++close)
+                {
+                    if (ScanCharacter(text, close) == DAT_00AF02BC[0])
+                    {
+                        ECBase::ECString prefix = text.CheckedSubstring(start, open - start);
+                        output = output + prefix + ECBase::ECString(L" ");
+
+                        ECBase::ECString nested = text.CheckedSubstring(open + 1, close - open - 1);
+                        ECBase::ECString expanded = ExpandNestedCommands(nested);
+                        if (expanded.size() > 0)
+                        {
+                            ECBase::ECString value = ExecuteCommand(expanded, true) + L" ";
+                            output = output + value;
+                        }
+                        start = close + 1;
+                        break;
+                    }
+                }
+                open = close;
+            }
+        }
+
+        ECBase::ECString tail = text.CheckedSubstring(start, ECBase::ECString::npos);
+        output = output + tail;
+        s_result = output;
+        TrimCommand(s_result);
+    }
+    return s_result;
 }
 
 // FUNCTION: 0x00841FD0

@@ -1378,3 +1378,99 @@ void CSCommandHandler::Initialize()
     first.push_back(*(int *)&type);
     combatAnimTable.Load(0x66, &first, &second, &third);
 }
+
+#include "CAppearance.h"
+
+extern const float DAT_00B0F268;
+
+static __forceinline float AppearanceRadius(const CCCreature *creature)
+{
+    return creature->appearance->radius;
+}
+
+static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+static __forceinline void InitXYZ(Math::Vector4f &v, const float &x, const float &y, const float &z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+static __forceinline Vector3 Scale3(const Math::Vector4f &v, const float &s)
+{
+    float dx = v.x;
+    float dy = v.y;
+    return Vector3(dx * s, dy * s, v.z * s);
+}
+
+static __forceinline float LengthSquared(const Math::Vector4f &v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+// FUNCTION: 0x007452A0
+int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    CDataArrays *data = command->data;
+    int id = data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(id);
+    if (!creature)
+        return 1;
+
+    CDataArrays *action = new CDataArrays();
+    action->SetObject(0, id);
+    action->SetFlag(1, 1);
+    float radius = target->GetInteractionRadius();
+    if (radius == 0.0f)
+    {
+        float space = AppearanceRadius(creature);
+        float distance =
+            static_cast<float>(3.0 > space + DAT_00B0F268 ? 3.0 : AppearanceRadius(creature) + DAT_00B0F268);
+        action->SetFloat(0, distance);
+        int mode = GetMovementMode(creature, command->type);
+        action->SetInteger(2, mode);
+        object->AddSubAction(0xf, reinterpret_cast<int>(action), 0, 0, 0);
+    }
+    else
+    {
+        Math::Vector4f direction;
+        InitXYZ(direction, target->orientation.x, target->orientation.y, target->orientation.z);
+        Math::Vector4f normalized;
+        direction.v = Vector3::Normalized(&normalized, &direction)->v;
+        Math::Vector4f center;
+        center.x = target->position.x;
+        center.y = target->position.y;
+        center.z = target->position.z;
+        float distance = creature->PersonalSpace() + radius;
+        __m128 targetPosition = target->position.v;
+        Vector3 scaled = Scale3(direction, distance);
+        SetXYZ(direction, scaled.x, scaled.y, scaled.z);
+        Math::Vector4f approach;
+        approach.v = _mm_add_ps(_mm_load_ps(&direction.x), targetPosition);
+        Math::Vector4f offset;
+        direction.v = _mm_sub_ps(creature->position.v, center.v);
+        offset.v = _mm_sub_ps(approach.v, center.v);
+        if (LengthSquared(direction) > LengthSquared(offset))
+        {
+            CAppearance *appearance = creature->appearance;
+            float space = appearance->radius;
+            action->SetFloat(0, space);
+            action->SetVector(0, &approach);
+            creature->AddSubAction(0xe, reinterpret_cast<int>(action), 0, 0, 0);
+            action = new CDataArrays();
+            action->SetVector(0, &center);
+            creature->AddSubAction(0x28, reinterpret_cast<int>(action), 0, 0, 0);
+        }
+    }
+    CDataArrays *conversation = new CDataArrays(*(data = command->data));
+    conversation->SetFlag(0, 0);
+    creature->AddSubAction(0xc, reinterpret_cast<int>(conversation), 0, 0, 0);
+    return 1;
+}
