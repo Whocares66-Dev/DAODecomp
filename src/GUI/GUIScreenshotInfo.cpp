@@ -26,3 +26,38 @@ GUI::GUIScreenshotInfo::GUIScreenshotInfo()
 GUI::GUIScreenshotInfo::~GUIScreenshotInfo()
 {
 }
+
+// FUNCTION: 0x00622350
+void GUI::GUIScreenshotInfo::Init(const ECBase::ECString *a, const ECBase::ECString *b, const ECBase::ECString *c,
+                                  const ECBase::ECString *d, const ECBase::ECString *e, const ECBase::ECString *f,
+                                  const ECBase::ECString *g, const ECBase::ECString *h, bool i, bool j, bool k, bool l)
+{
+    AddNamedMember(L"Filename", &a58);
+    AddNamedMember(L"Title", &a80);
+    AddNamedMember(L"Description", &aa8);
+    AddNamedMember(L"Date", &ad0);
+    AddNamedMember(L"Hero", &af8);
+    AddNamedMember(L"HeroClassID", &a120);
+    AddNamedMember(L"Status", &a148);
+    AddNamedMember(L"Type", &a170);
+    AddNamedMember(L"Online", &a1a8);
+    AddNamedMember(L"Selected", &attr1b8);
+    AddNamedMember(L"Display", &a1c8);
+    AddNamedMember(L"InfoChanged", &a1d8);
+    AddNamedMember(L"Aspect", &a198);
+    a58.Set(*a);
+    a80.Set(*b);
+    aa8.Set(*c);
+    ad0.Set(*d);
+    af8.Set(*e);
+    a120.Set(*f);
+    a148.Set(*g);
+    a170.Set(*h);
+    a1a8.Set(i);
+    attr1b8.Set(j);
+    a1c8.Set(k);
+    a1d8.Set(l);
+    a198.Set(0.0f);
+    loaded = false;
+    unk1E8 = 0;
+}

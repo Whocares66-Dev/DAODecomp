@@ -10352,3 +10352,100 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
             g_clientExoApp->GetParty()->heroEquipmentChanged = true;
     }
 }
+
+// From src/Game/0x006B1BC0_SetModelGoreThreshold.cpp
+
+static __forceinline void SetModelGoreParameter(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
+                                                float *value)
+{
+    mo->SetFloatParameter((void *)&name, value, false);
+}
+
+static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, float *goreLevel, int &count)
+{
+    ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
+    object->GetNodesOfKind(1, reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&nodes));
+    count = (int)nodes.InlineSize();
+    for (int i = 0; i < count; ++i)
+    {
+        Graphics::IRenderableNode *node = nodes[i];
+        Graphics::MaterialObjectInstance *mo =
+            static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+        if (mo != 0)
+            SetModelGoreParameter(mo, L"mml_fGoreThreshold", goreLevel);
+    }
+}
+
+// FUNCTION: 0x006B1BC0
+bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel)
+{
+    int count = 0;
+    if (model != 0)
+    {
+        if (model->modelLods->currentModel != 0)
+            ApplyModelGoreToNodes(model->modelLods->currentModel, &goreLevel, count);
+        if ((model->flags & 4) != 0)
+        {
+            if (model->modelLods->currentModel != 0)
+                ApplyModelGoreToNodes(model->modelLods->currentModel, &goreLevel, count);
+        }
+        if ((model->flags & 2) != 0)
+        {
+            int slot = 3;
+            int remaining = 2;
+            do
+            {
+                Graphics::IBaseObject *weapon = model->GetWeapon(slot);
+                if (weapon != 0)
+                    ApplyModelGoreToNodes(weapon, &goreLevel, count);
+                slot = slot + 1;
+                remaining = remaining - 1;
+            } while (remaining != 0);
+        }
+    }
+    return true;
+}
+// From src/Game/0x006C1E30_CCCreature_ForScript_LoadItemsFromTemplate.cpp
+static __forceinline void *LoadItemsResourceAddress(const CResRef &resource)
+{
+    return const_cast<CResRef *>(&resource);
+}
+
+// FUNCTION: 0x006C1E30
+void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool param_2)
+{
+    CExoGFF *gff = new CExoGFF(LoadItemsResourceAddress(*static_cast<const ECBase::ECString *>(resref)), 0x7eb);
+    int loaded = *(volatile int *)&gff->unk5C;
+    if (loaded != 0)
+    {
+        bool saved = modelBuildAllowed;
+        modelBuildAllowed = false;
+        ECBase::ECDynArray<CCItem *> v(0);
+        equipment.Get()->AppendItemsTo(&v);
+        for (unsigned int i = 0; i < v.Count(); ++i)
+        {
+            CCItem **p = &v.ElementAt(i);
+            _ReadBarrier();
+            (*p)->ForScript_DestroyObject(0);
+        }
+        int inv = *(volatile int *)&param_2;
+        if ((unsigned char)inv)
+        {
+            ECBase::ECDynArray<CCItem *> w(0);
+            inventory.Get()->AppendItemsTo(&w);
+            for (unsigned int i = 0; i < w.Count(); ++i)
+            {
+                CCItem **p = &w.ElementAt(i);
+                _ReadBarrier();
+                (*p)->ForScript_DestroyObject(0);
+            }
+        }
+        unsigned int root;
+        gff->GetRootStruct(&root);
+        LoadEquipItemList(gff, &root, *(bool *)&inv);
+        *(volatile bool *)&modelBuildAllowed = saved;
+        CAppearance *app = *(CAppearance *volatile *)&appearance;
+        SetAppearance(app, false, false, true);
+    }
+    delete gff;
+}

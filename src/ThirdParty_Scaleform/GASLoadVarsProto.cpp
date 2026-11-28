@@ -87,6 +87,39 @@ void GASLoadVarsProto::sendAndLoad(const GASFnCall &fn)
         log->LogScriptError("LoadVars.sendAndLoad is not implemented.");
 }
 
+// FUNCTION: 0x009BCA80
+void GASLoadVarsProto::ToString(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
+    struct MemberVisitor : GASObjectInterface::MemberVisitor
+    {
+        GASEnvironment *Env;
+        GFxString *Output;
+        __declspec(noinline) MemberVisitor(GASEnvironment *env, GFxString *output) : Env(env), Output(output)
+        {
+        }
+        virtual void Visit(const GASString &name, const GASValue &value, UByte)
+        {
+            GFxString text, escaped;
+            text = name.ToCStr();
+            GASGlobalContext::Escape(text.ToCStr(), text.GetSize(), &escaped);
+            *Output += escaped;
+            *Output += "=";
+            escaped.Clear();
+            text = value.ToString(Env).ToCStr();
+            GASGlobalContext::Escape(text.ToCStr(), text.GetSize(), &escaped);
+            *Output += escaped;
+            *Output += "&";
+        }
+    };
+    GFxString encoded;
+    MemberVisitor visitor(fn.Env, &encoded);
+    object->VisitMembers(fn.Env->GetSC(), &visitor, 0);
+    encoded.Remove(encoded.GetLength() - 1, 1);
+    fn.Result->SetString(fn.Env->CreateString(encoded));
+}
+
 // FUNCTION: 0x009BD0D0
 GASLoadVarsProto::GASLoadVarsProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASLoadVarsObject>(context, prototype, constructor)

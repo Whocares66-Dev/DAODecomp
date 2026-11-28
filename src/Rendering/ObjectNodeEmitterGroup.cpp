@@ -1,5 +1,8 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/Object.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialSemantic.h"
+#include "SmartData/Attribute.h"
 
 inline Math::Sphere::~Sphere()
 {
@@ -46,6 +49,30 @@ void GraphicsStructures::ObjectNodeEmitterGroup::UpdateBonePalette()
         if (flags & 0x20)
         {
             emitters[i]->UpdateBonePalette();
+        }
+    }
+}
+
+// FUNCTION: 0x0053D660
+void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(void *a, void *pass, void *c)
+{
+    unsigned count = emitters.size();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        void *material = emitters[i]->GetMaterialInstance();
+        if (material != 0)
+        {
+            Graphics::MaterialTechnique *t =
+                (Graphics::MaterialTechnique *)((SmartData::Attribute<Graphics::MaterialSemantic *> *)material)
+                    ->Get()
+                    ->GetTechnique();
+            void *r = t->GetPass((unsigned)c);
+            if (r != 0)
+            {
+                Graphics::IBaseObject *m = emitters[i]->GetOwnerObject();
+                if ((m->GetFlags() & 0x20) != 0)
+                    emitters[i]->RenderPasses(a, r, c);
+            }
         }
     }
 }

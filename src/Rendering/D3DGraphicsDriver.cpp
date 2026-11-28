@@ -1058,6 +1058,35 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
         aspectCorrection = 1.0f;
 }
 
+// FUNCTION: 0x0086A710
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, unsigned int vertexCount,
+                                                           unsigned int primitiveType, unsigned int firstVertex,
+                                                           void *elements, int)
+{
+    typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
+    Streams &streams = *static_cast<Streams *>(streamList);
+    D3DBatch *batch = 0;
+    Graphics::VertexStreamMask mask;
+    unsigned usage, texcoords;
+    unsigned char colors;
+    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
+    mask.SetUsage(usage);
+    mask.SetTexCoords(texcoords);
+    mask.SetColors(colors);
+    unsigned type = s_primitiveTypeToD3D[primitiveType];
+    unsigned primitiveCount = GetPrimitiveCount(vertexCount, type);
+    D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
+    batch = new D3DBatch(4, primitiveCount, type, firstVertex, declaration, false);
+    memcpy(batch->member0C.unk0, &mask, sizeof(mask));
+    unsigned streamCount = streams.InlineSize();
+    for (unsigned i = 0; i < streamCount; ++i)
+    {
+        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].unk8, streams[i].stride, false);
+    }
+    return batch;
+}
+
 // FUNCTION: 0x0086A950
 Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *streamList, int count, int primitive, int,
                                                                         int firstVertex, int elements, int)

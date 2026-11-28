@@ -6,6 +6,8 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "LodManager.h"
+#include "GraphicsStructures/Object.h"
+#include "VfxManager.h"
 
 __forceinline bool IsFlag1(const AnimModelLod *lod)
 {
@@ -24,15 +26,16 @@ extern ECBase::ECString g_emptyString;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-typedef std::map<int, Graphics::IBaseObject *> LodModelMap;
+// These legacy slots store the IBaseObject pointer that Queue consumes.
+typedef std::map<int, ECBase::ECDynArray<unsigned int> *> LodModelMap;
 
 static __forceinline void ClearLodMap(AnimModelLods *self, Map<int, ECBase::ECDynArray<unsigned int> *> &mapField)
 {
-    LodModelMap &models = reinterpret_cast<LodModelMap &>(mapField.entries);
+    LodModelMap &models = mapField.entries;
     const int count = static_cast<int>(models.size());
     for (int i = 0; i < count; ++i)
     {
-        self->Queue(models[i]);
+        self->Queue(reinterpret_cast<Graphics::IBaseObject *>(models[i]));
     }
     models.clear();
 }
@@ -310,7 +313,6 @@ void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)
 // FUNCTION: 0x00A68A40
 void AnimModelLods::PollLoads()
 {
-    typedef std::map<int, Graphics::IBaseObject *> LodModelMap;
     AnimModelLod **p = lodSlots;
     for (int level = 0; level < 4; ++level, ++p)
     {
@@ -336,8 +338,9 @@ void AnimModelLods::PollLoads()
                 unsigned char f2 = (unsigned char)(((*p)->flags >> 2) & 1);
                 if (f2 != 0)
                 {
-                    LodModelMap &models = reinterpret_cast<LodModelMap &>(mapA.entries);
-                    if (models.insert(LodModelMap::value_type(level, (Graphics::IBaseObject *)model)).second == true)
+                    LodModelMap &models = mapA.entries;
+                    if (models.insert(LodModelMap::value_type(level, reinterpret_cast<LodModelMap::mapped_type>(model)))
+                            .second == true)
                     {
                         kept = true;
                     }
@@ -431,4 +434,41 @@ bool AnimModelLods::LoadCrustModel(int a, int b, int c, int d, int e, void *crus
         (Graphics::IBaseObject *)g_graphics->CreateModelNodeFromFile((void *)a, (void *)b, crustTarget, c, d, e);
     ActivatePendingModel(0, owner->ownerLodLevel);
     return true;
+}
+
+// FUNCTION: 0x00A68910
+bool AnimModelLods::ActivatePendingModel(int mode, int level)
+{
+    Graphics::IBaseObject *pending = pendingModel;
+    bool hadPending = pending != 0;
+    if ((mode == 0 || mode == 1) && pending != 0 && currentModel != 0)
+    {
+        GraphicsStructures::Object *pendingObj = &static_cast<GraphicsStructures::Object &>(*pending);
+        GraphicsStructures::Object *sourceObject = &static_cast<GraphicsStructures::Object &>(*currentModel);
+        bool transferMorph = mode == 1;
+        if (transferMorph && sourceObject->GetMorphSafePointer()->IsValid() &&
+            !pendingObj->GetMorphSafePointer()->IsValid())
+        {
+            bool big = level > 1;
+            pendingObj->SetMorph(sourceObject->GetMorphSafePointer(), big);
+        }
+        pendingObj->TakeOverFrom(sourceObject, transferMorph, transferMorph);
+        VfxManager::Get()->MoveAttachedEffects(sourceObject, pendingObj);
+    }
+    ReleaseCurrentModel(mode == 1);
+    currentModel = pendingModel;
+    ownerLodLevel = level;
+    pendingModel = 0;
+    owner->OnModelActivated(mode);
+    if (mode == 0)
+    {
+        for (unsigned i = 0; i < 4; ++i)
+        {
+            FUN_00A67CF0(i);
+            FUN_00A686E0(i, false, true);
+            if (owner->IsLodRequested(i))
+                FUN_00A686E0(i, true, true);
+        }
+    }
+    return hadPending;
 }

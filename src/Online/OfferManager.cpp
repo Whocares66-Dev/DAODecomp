@@ -1180,3 +1180,51 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
         RequestWalletBalance();
     }
 }
+
+// FUNCTION: 0x0049B5B0
+void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
+{
+    TiXmlDocument doc("WalletResponse");
+    doc.Parse(responseText->ToNarrow().c_str(), 0, 0);
+    TiXmlNode *node = doc.FirstChild("balance");
+    int value = -1;
+    if (node != 0 && node->vf14() != 0 && node->vf14()->GetText() != 0)
+    {
+        {
+            ECBase::ECString w(node->vf14()->GetText());
+            value = w.WideToLongSigned();
+        }
+        if (value >= 0)
+        {
+            if (!Stub::ReturnFalse())
+            {
+                if (EngineServices::Get() != 0)
+                {
+                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
+                               L"Wallet balance received (%d).", value);
+                }
+            }
+            goto done;
+        }
+    }
+    if (!Stub::ReturnFalse())
+    {
+        if (EngineServices::Get() != 0)
+        {
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
+                       L"Wallet balance error.");
+        }
+    }
+done:
+    if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
+    {
+        if (EclipseGame::Get() != 0)
+        {
+            OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+            if (f->contentManager != 0)
+            {
+                f->contentManager->SetWalletBalance(value);
+            }
+        }
+    }
+}

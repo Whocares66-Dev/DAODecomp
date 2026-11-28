@@ -1,4 +1,7 @@
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/Object.h"
+#include "Math/VectorUA4f.h"
+#include <new>
 #include "GUI/HeadPreset.h"
 #include "Graphics/Batch.h"
 #include "GraphicsStructures/Morph.h"
@@ -182,6 +185,32 @@ GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
         delete reinterpret_cast<Physics::RigidBodyPrototype *>(physicsDescription);
         physicsDescription = 0;
     }
+}
+
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
+namespace GraphicsStructures
+{
+void __stdcall AddExportBinding(Object *owner, void *source, void *destination, unsigned char size);
+}
+template <> void std::vector<GraphicsStructures::Object::ExportCopy>::reserve(unsigned int);
+template <> void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
+
+// FUNCTION: 0x00571E20
+void __stdcall GraphicsStructures::AddExportBinding(Object *owner, void *source, void *destination, unsigned char size)
+{
+    typedef Object::ExportCopy ExportCopy;
+    ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
+    unsigned count = copies.size();
+    _ReadWriteBarrier();
+    if (count == copies.capacity())
+        copies.reserve(count + 4);
+    copies.resize(count + 1);
+    ExportCopy &copy = copies[count];
+    copy.size = size;
+    copy.source = source;
+    copy.destination = destination;
 }
 
 // FUNCTION: 0x00572230

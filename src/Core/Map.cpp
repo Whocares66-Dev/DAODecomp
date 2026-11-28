@@ -98,3 +98,22 @@ template <> RefHandle &HandleMap::GetOrDefault(const unsigned int &key)
     found = entries.find(key);
     return found != entries.end() ? found->second : defaultValue;
 }
+
+#include "GUI/ScaleformTokenObserver.h"
+typedef Map<unsigned int, void *>::Tree ObserverMap;
+template <> void ObserverMap::_Mybase::_Erase(_Nodeptr);
+
+// FUNCTION: 0x00519230
+template <> void Map<unsigned int, void *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete static_cast<GUI::ScaleformTokenObserver *>(it->second);
+    entries.clear();
+}
+
+template <>
+HandleMap::Tree::_Mybase::iterator HandleMap::Tree::_Mybase::erase(HandleMap::Tree::iterator,
+                                                                   HandleMap::Tree::iterator);
+
+// FUNCTION: 0x007BD760 Map<unsigned int,RefHandle>::~Map
+template void std::_Destroy<HandleMap>(HandleMap *);

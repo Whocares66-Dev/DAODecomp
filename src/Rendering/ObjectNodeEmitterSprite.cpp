@@ -611,3 +611,73 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         }
     }
 }
+
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialObjectManager.h"
+
+template <> std::vector<Graphics::MaterialPass *>::vector(const std::vector<Graphics::MaterialPass *> &);
+template <> void std::vector<Graphics::MaterialPass *>::_Tidy() throw();
+
+static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
+                                                                            const ECBase::ECString &name)
+{
+    return static_cast<Graphics::MaterialObjectInstance *>(
+        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x00553C90
+template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch()
+{
+    VertexElement standard[4];
+    VertexElement tangent[7];
+    bool usesTangents = false;
+    if (materialInstance)
+    {
+        Graphics::MaterialSemantic *semantic = materialInstance->GetSemantic();
+        if (semantic)
+        {
+            Graphics::MaterialTechnique *technique =
+                reinterpret_cast<Graphics::MaterialTechnique *>(semantic->GetTechnique());
+            if (technique)
+            {
+                std::vector<Graphics::MaterialPass *> passes(*technique->vf0C());
+                for (unsigned int i = 0; i < passes.size(); ++i)
+                {
+                    Graphics::MaterialPass **pass = &passes[i];
+                    _ReadWriteBarrier();
+                    usesTangents |= (*pass)->HasVertexStream(6);
+                }
+            }
+            else
+            {
+                if (materialInstance)
+                {
+                    delete materialInstance;
+                    materialInstance = 0;
+                }
+                Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
+                materialInstance = CreateSpriteMaterial(manager, L"default_alpha.mao");
+            }
+        }
+    }
+    VertexElement *declaration;
+    unsigned int count;
+    if (usesTangents)
+    {
+        declaration = tangent;
+        count = 7;
+        unk510 = 1;
+    }
+    else
+    {
+        declaration = standard;
+        count = 4;
+        unk510 = 0;
+    }
+    memset(declaration, 0, count * sizeof(VertexElement));
+    bool result = GetVertexDeclaration(declaration);
+    if (result)
+        result = CreateDrawBatch(declaration) != 0;
+    return result;
+}

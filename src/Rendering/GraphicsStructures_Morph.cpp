@@ -2,6 +2,8 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GUI/HeadPreset.h"
 
+template <> std::basic_string<wchar_t>::~basic_string(); // 0x004C0DB0 out of line
+
 // The value of a target's inner node map: one cached node pointer whose default is built by an inline zeroing
 // constructor (AddTargets passes it to StringMap's constructor from a register: xor eax,eax; push eax).
 struct MorphTargetNode
@@ -14,6 +16,7 @@ struct MorphTargetNode
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
 typedef std::pair<Multithreading::SynchSafePointer<void>, StringMap<MorphTargetNode> > MorphTarget;
 typedef std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> > TargetEntry;
+typedef StringMap<TargetEntry> TargetMap;
 
 template <>
 StringMap<TargetEntry>::Map::iterator StringMap<TargetEntry>::Map::_Mybase::lower_bound(const std::wstring &);
@@ -121,4 +124,25 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
                            reinterpret_cast<const TargetEntry &>(value));
         }
     }
+}
+
+// FUNCTION: 0x0056E9D0
+template <> TargetMap::~StringMap()
+{
+}
+
+// FUNCTION: 0x0056FFF0
+template <> bool TargetMap::Insert(const std::wstring &key, const TargetEntry &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
+typedef OuterMorphMap::Map OuterMorphTable;
+template __declspec(noinline) OuterMorphTable::hash_map(const key_compare &traits, const allocator_type &alloc);
+
+// FUNCTION: 0x005703C0
+template <>
+OuterMorphMap::StringMap(InnerMorphMap value)
+    : map(OuterMorphMap::Map::key_compare(), OuterMorphMap::Map::allocator_type()), defaultValue(value)
+{
 }

@@ -385,8 +385,7 @@ void Renderer::ScaleformRenderer::ApplyMatrix(void *mat)
     m[15] = 1.0f;
 
     Graphics::GraphicsDriver *dev = driver;
-    dev->SetShaderParameterData(*(void **)((char *)this + (currentShader << 5) + 0x110),
-                                *(int *)((char *)this + (currentShader << 5) + 0x114), m, 0x40);
+    dev->SetShaderParameterData(shaderSlotsB[currentShader].shader, shaderSlotsB[currentShader].unkC, m, 0x40);
 }
 
 // From src/GUI/0x00A20770_Renderer_ScaleformRenderer_FillStyleColor.cpp
@@ -533,9 +532,9 @@ void Renderer::ScaleformRenderer::FillStyleGouraud(GouraudFillType type, const F
 void Renderer::ScaleformRenderer::DrawIndexedTriList(int baseVertexIndex, int minVertexIndex, int numVertices,
                                                      int startIndex, int triangleCount)
 {
-    if (stream.unk8 != 0 && *(int *)((char *)&stream + 0xC) != 0)
+    if (stream.unk8 != 0 && stream.unk0C != 0)
     {
-        int mode = *(int *)((char *)&stream + 0x10);
+        int mode = stream.unk10;
         if (fillStyles[0].mode == 3)
         {
             if (mode == 3)
@@ -807,21 +806,21 @@ Renderer::ScaleformRenderer::ShaderRecord::ShaderRecord() : handle(0)
 // FUNCTION: 0x00A21800
 void Renderer::ScaleformRenderer::ReleaseShaders()
 {
-    char *p = (char *)this + 0x108;
+    VertexShaderRecord *vertex = shaderSlotsB;
     int n = 5;
     do
     {
-        ((Multithreading::SynchSafePointer<void> *)p)->operator=(0);
-        p += 0x20;
+        vertex->handle = 0;
+        ++vertex;
         n = n - 1;
     } while (n != 0);
 
-    p = (char *)this + 0x40;
+    ShaderRecord *pixel = vertexShaders;
     n = 7;
     do
     {
-        ((Multithreading::SynchSafePointer<void> *)p)->operator=(0);
-        p += 0x1c;
+        pixel->handle = 0;
+        ++pixel;
         n = n - 1;
     } while (n != 0);
 }
@@ -937,4 +936,16 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : unk22C(0), unk230(0), unk234(
     LoadShaders();
     ResetStream(&stream);
     unk3FC = true;
+}
+
+inline GRenderer::~GRenderer()
+{
+}
+
+// FUNCTION: 0x00A216C0
+Renderer::ScaleformRenderer::~ScaleformRenderer()
+{
+    GLock::Locker guard(&lock);
+    while (textures.pNext != &textures)
+        static_cast<GTextureD3D9Impl *>(textures.pNext)->RemoveFromRenderer();
 }

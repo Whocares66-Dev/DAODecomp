@@ -1,8 +1,9 @@
 #include "CCCreature.h"
 #include "ClassRank.h"
 
-// Kept separate because the visible Attribute::Get body in CCCreature.cpp
-// changes VC8 register allocation in this function.
+// Not in CCCreature.cpp: that unit defines Attribute::Get (noinline) for its
+// other callers, and with the body visible VC8 swaps esi/edi here (tried the
+// local order, for/while and early-return shapes: the swap stays).
 // FUNCTION: 0x006B1560
 int CCCreature::ForScript_GetClassRank(int classId)
 {

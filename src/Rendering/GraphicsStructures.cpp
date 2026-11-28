@@ -1347,3 +1347,25 @@ void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, un
 }
 
 } // namespace GraphicsStructures
+
+#include "Graphics/IBaseObject.h"
+#include "GraphicsStructures/LightmapRecord.h"
+template <> bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x00573380
+void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant)
+{
+    Graphics::IBaseObject *target = static_cast<Graphics::IBaseObject *>(object);
+    ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
+    if (records && !records->empty())
+    {
+        target->ApplyLightmapRecords(records);
+        return;
+    }
+    ECBase::ECString *name = static_cast<ECBase::ECString *>(variant);
+    if (!name->empty())
+        target->SetTextureVariant(name);
+}
+} // namespace GraphicsStructures
