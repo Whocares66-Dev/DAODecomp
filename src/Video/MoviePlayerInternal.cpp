@@ -1,3 +1,4 @@
+#include "BINK.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECString.h"
 #include "ECFileAccess/Aliases.h"
@@ -23,22 +24,6 @@ void DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int width, int height
 void ReleaseDrawResources(Graphics::GraphicsDriver *driver);
 void CreateDrawResources(Graphics::GraphicsDriver *driver, unsigned int width, unsigned int height);
 } // namespace BinkVideo
-
-// The Bink handle's fields these functions read (binkw32's BINK).
-struct BINK
-{
-    int width;             // +0x0
-    int height;            // +0x4
-    unsigned frames;       // +0x8
-    unsigned frameNum;     // +0xC
-    unsigned lastFrameNum; // +0x10
-    unsigned frameRate;    // +0x14
-    unsigned frameRateDiv; // +0x18
-    char pad1C[0xD0 - 0x1C];
-    int soundTrackCount; // +0xD0
-    char padD4[0x250 - 0xD4];
-    int *soundTrackIds; // +0x250
-};
 
 extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
 extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);

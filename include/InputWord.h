@@ -11,6 +11,8 @@ class InputWord
     __forceinline InputWord()
     {
     }
+    InputWord(const unsigned int &encoded);              // 0x00A12A40
+    unsigned int *SetKeyboard(const unsigned int &code); // 0x00880740
     unsigned int *MakeKeyboard(unsigned int *code, unsigned int *mods);
     unsigned int *MakeKeyboard(const unsigned int &code, const unsigned int &mods);
     unsigned int *MakeMouse(unsigned int *code, unsigned int *mods);

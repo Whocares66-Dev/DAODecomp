@@ -27,6 +27,7 @@
 // The constructor stores the header words after building every member
 // (0x00A2C47E), so the first 0x2C bytes are not built by File::File 0x004DEE40.
 #include <hash_map>
+#include <utility>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "Gff4/File.h"
@@ -54,7 +55,8 @@ class FlatFile : public File
 
     // the reference is built in the caller's buffer and its address returned
     // (callers keep the returned pointer: MeshBuilderXML2::EndElement 0x00580D60)
-    FlatRef *GetRootRef(FlatRef *out); // 0x00A2A410
+    FlatRef *GetRootRef(FlatRef *out);                            // 0x00A2A410
+    std::pair<FlatFile *, unsigned> GetBlockRef(unsigned offset); // 0x00A2A5E0
     struct FieldAlignmentGreater
     {
         explicit FieldAlignmentGreater(FlatFile *file) : file(file)

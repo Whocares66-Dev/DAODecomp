@@ -1397,7 +1397,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node
 }
 
 // FUNCTION: 0x0059F100
-void __stdcall GraphicsStructures::ReadXMLNodeWeapontrail(XML_Document_Node *node, Gff4::FlatRef *out)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeWeapontrail(XML_Document_Node *node, Gff4::FlatRef *out)
 {
     out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
     out->SetStringField(6001, &node->GetAttribute(L"MaterialObject", g_emptyString));
@@ -1678,14 +1678,15 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle(XML_Document_N
 }
 
 // FUNCTION: 0x005A2740
-void __stdcall GraphicsStructures::ReadXMLNodeCrustHierarchy(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCrustHierarchy(XML_Document_Node *xmlNode,
+                                                                       Gff4::FlatRef *flatRef)
 {
     flatRef->SetStringField(6000, &xmlNode->GetAttribute(L"Name", g_emptyString));
     SetByteById_g8(flatRef, 0x185b, (unsigned char)xmlNode->GetAttribute(L"HookID", g_emptyString).WideToLong());
 }
 
 // FUNCTION: 0x005A2830
-void __stdcall GraphicsStructures::ReadXMLNamedNode(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNamedNode(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
     flatRef->SetStringField(6000, &xmlNode->GetAttribute(L"Name", g_emptyString));
 }

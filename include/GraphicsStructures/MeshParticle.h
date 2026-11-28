@@ -9,6 +9,9 @@ class Quaternion;
 
 namespace GraphicsStructures
 {
+struct EmitterUpdateContext;
+class EmitterParameters;
+
 class MeshParticle
 {
   public:
@@ -20,7 +23,8 @@ class MeshParticle
     ~MeshParticle()
     {
     }
-    MeshParticle(); // 0x005AC5A0
+    MeshParticle();                                                                                  // 0x005AC5A0
+    void Update(const EmitterUpdateContext *emitter, const EmitterParameters *properties, float dt); // 0x005AC5E0
     void UpdateSpinAndMovementSpread(void *emitter, void *params,
                                      float dt); // 0x005ACCE0
 
