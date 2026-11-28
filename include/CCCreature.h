@@ -407,7 +407,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool IsPerceivingHostiles();                // 0x006AC230
     unsigned char IsRootMotionLunging();        // 0x006A3CB0
     int IsStealthedHostileTo(int otherId);      // 0x006A44D0
-    int IsStillPerceived(unsigned int id, int flag, int, CCArea *area, CRoom *room, const Math::Vector4f *,
+    int IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, CRoom *room, const Math::Vector4f *,
                          unsigned char *stealthed); // 0x006A8D60
     bool IsWithinCombatApproachRange(unsigned int *outId, const Math::Vector4f *tpos,
                                      bool checkFacing);                                          // 0x006A8380
@@ -589,24 +589,25 @@ class CCCreature : public CCObject, public ItemPossessor
     void UpdateCoarseSelectionActor();                          // 0x006A6FF0
     void UpdateController(float dt, const Math::Vector4f *pos); // 0x006B6880
     void UpdateController(float dt, MovementUpdate *update);
-    void UpdateControllerExtents();                    // 0x006B11D0
-    void UpdateCorpseDecay(int dtMs);                  // 0x006BC670
-    void UpdateIdleTwitch();                           // 0x006AB6E0
-    void UpdateLightSubsetIndex();                     // 0x006A5490
-    void UpdateLookAt(float dt);                       // 0x0069EAF0
-    void *UpdateMapIconPosition(float dt);             // 0x006A9480
-    void UpdateMeleeRingCentre(int ringIndex);         // 0x006A3060
-    void UpdateModelOnScreen();                        // 0x006A42E0
-    void UpdateMovementSoundState(float dt);           // 0x006AD8F0
-    void UpdatePartyAreaSlot();                        // 0x006AE780
-    bool UpdatePortrait();                             // 0x006AE2D0
-    void UpdateSelectionRing(bool param_1);            // 0x006AAC50
-    void UpdateSoundEmitters(float elapsed);           // 0x006AA4D0
-    void UpdateTerrainTilt();                          // 0x006A7520 (UpdateBodyTilt 0x006A7AE0 calls it
-                                                       // with ecx = this, no arguments)
-    void UpdateThreatTable();                          // 0x006AB620
-    void UpdatePerception();                           // 0x006B89B0
-    void UpdateVegetationSound(const float *position); // 0x006A5510
+    void UpdateControllerExtents();            // 0x006B11D0
+    void UpdateCorpseDecay(int dtMs);          // 0x006BC670
+    void UpdateIdleTwitch();                   // 0x006AB6E0
+    void UpdateLightSubsetIndex();             // 0x006A5490
+    void UpdateLookAt(float dt);               // 0x0069EAF0
+    void *UpdateMapIconPosition(float dt);     // 0x006A9480
+    void UpdateMeleeRingCentre(int ringIndex); // 0x006A3060
+    void UpdateModelOnScreen();                // 0x006A42E0
+    void UpdateMovementSoundState(float dt);   // 0x006AD8F0
+    void UpdatePartyAreaSlot();                // 0x006AE780
+    bool UpdatePortrait();                     // 0x006AE2D0
+    void UpdateSelectionRing(bool param_1);    // 0x006AAC50
+    void UpdateSoundEmitters(float elapsed);   // 0x006AA4D0
+    void UpdateTerrainTilt();                  // 0x006A7520 (UpdateBodyTilt 0x006A7AE0 calls it
+                                               // with ecx = this, no arguments)
+    void UpdateThreatTable();                  // 0x006AB620
+    void FindPerceptionNewcomers(CCArea *area, CRoom *room, bool partyMember, unsigned char *stealthed); // 0x006B8540
+    void UpdatePerception();                                                                             // 0x006B89B0
+    void UpdateVegetationSound(const float *position);                                                   // 0x006A5510
     void UpdateWeaponTrees(unsigned char isEquip,
                            int eventId); // 0x006A56B0 (ret 8; HandleEquipAnimationEvent 0x006A64B0
                                          // pushes its byte flag unwidened)

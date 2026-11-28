@@ -4,6 +4,8 @@
 #include "Animation/KeyTrack.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
+#include <math.h>
 #include "GraphicsStructures/ObjectNode.h"
 #include "Physics/PhysicsObject.h"
 #include "GraphicsStructures/RemoteMaterial.h" // verified class header (tools/adopt.py)
@@ -4595,4 +4597,63 @@ void GraphicsStructures::Object::UpdateAnimationControllers(double)
         }
         placeChanged = true;
     }
+}
+
+static __forceinline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m128 start)
+{
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(end.v, start);
+    return delta;
+}
+
+static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delta, float &length)
+{
+    Math::Vector4f v;
+    v.v = delta.v;
+    length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    Vector3f input(delta.v);
+    return Vector3::Normalized(input);
+}
+
+// FUNCTION: 0x00543910
+unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(void *startPtr, void *endPtr,
+                                                                       int *outVertexIndex, void *outHit)
+{
+    const Math::Vector4f *start = static_cast<const Math::Vector4f *>(startPtr);
+    const Math::Vector4f *end = static_cast<const Math::Vector4f *>(endPtr);
+    *outVertexIndex = -1;
+    float length;
+    Vector3f direction = TriggerSegmentDirection(TriggerSegmentDelta(*end, start->v), length);
+    unsigned int index = 0;
+    TriggerSubObject *trigger = triggerSubObject;
+    unsigned int count = trigger->points.size;
+    const Math::Vector4f *__restrict loopStart = start;
+    for (; index < count; ++index)
+    {
+        Array<Math::Vector4f> *points = &trigger->points;
+        Math::Vector4f startCopy;
+        startCopy.v = loopStart->v;
+        Math::Vector4f *vertex = &(*points)[index];
+        Math::Vector4f relative;
+        relative.v = _mm_sub_ps(vertex->v, startCopy.v);
+        float t = (direction.x * relative.x + relative.y * direction.y) + relative.z * direction.z;
+        if (!(t < 0.0f) && !(length < t))
+        {
+            Math::Vector4f projectedOffset;
+            projectedOffset.x = t * direction.x;
+            projectedOffset.y = t * direction.y;
+            projectedOffset.z = t * direction.z;
+            Math::Vector4f *candidateVertex = &(*points)[index];
+            Math::Vector4f separation;
+            separation.v = _mm_sub_ps(candidateVertex->v, _mm_add_ps(_mm_load_ps(&startCopy.x), projectedOffset.v));
+            float distance =
+                sqrtf((separation.x * separation.x + separation.y * separation.y) + separation.z * separation.z);
+            if (distance < 0.5f)
+            {
+                *outVertexIndex = static_cast<int>(index);
+                return 1;
+            }
+        }
+    }
+    return 0;
 }

@@ -6,6 +6,7 @@
 #include "AnimModelLods.h"
 #include "C2DASource.h"
 #include "CResGFF.h"
+#include "Gff4/BlockRef.h"
 #include "CExoGFF.h"
 #include "CCItem.h"
 #include "CClientOptions.h"
@@ -1567,4 +1568,62 @@ bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
     ApplyModelScale(a, sink);
     UpdateHeadPartVisibility(a, sink);
     return true;
+}
+
+// FUNCTION: 0x0074A890
+int CAppearance::LoadFromStruct(void *saveStruct)
+{
+    Gff4::BlockRef *block = static_cast<Gff4::BlockRef *>(saveStruct);
+    if (block->HasField(0x3fc1))
+    {
+        short fallback = static_cast<short>(appearanceType);
+        SizeFromAprBase(block->GetUInt16(0x3fc1, &fallback));
+        const unsigned int appearanceRow = dw54;
+        int original = 0;
+        g_rules->GetInt(5, appearanceRow, 0x52bea01, &original);
+        SetOriginalType(original ? original : GetAppearanceType());
+    }
+    if (block->HasField(0x3fc7))
+    {
+        short fallback = static_cast<short>(appearanceType);
+        unsigned short original = block->GetUInt16(0x3fc7, &fallback);
+        if (original)
+            SetOriginalType(original);
+    }
+    if (block->HasField(0x3fc2))
+    {
+        unsigned char fallback = gender;
+        SetGender(block->GetUInt8(0x3fc2, &fallback));
+    }
+    if (block->HasField(0x3fc4))
+    {
+        SetGore(block->GetFloat(0x3fc4, ForScript_GetCreatureGoreLevel()));
+    }
+    if (block->HasField(0x3fc5))
+    {
+        unsigned char fallback = decapitated;
+        decapitated = block->GetUInt8(0x3fc5, &fallback) != 0;
+    }
+    if (block->HasField(0x3fc6))
+    {
+        memset(slotHeraldry, 0xff, sizeof(slotHeraldry));
+        Gff4::BlockRef list;
+        block->GetStructFieldRef(&list, 0x3fc6);
+        if (list.block)
+        {
+            for (unsigned char slot = 0; slot < 7; ++slot)
+                SetSlotHeraldry(slot, list.GetListElementByte(slot));
+        }
+    }
+    if (block->HasField(0x3fc8))
+    {
+        ECBase::ECString name = block->GetStringById(0x3fc8, L"");
+        if (!name.empty())
+        {
+            Multithreading::SynchSafePointer<void> cleared(0);
+            morphRef = cleared;
+            SetMorphName(&name);
+        }
+    }
+    return 1;
 }

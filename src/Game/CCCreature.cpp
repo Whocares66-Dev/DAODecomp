@@ -11,6 +11,11 @@ template <> std::list<unsigned int>::reference std::list<unsigned int>::front();
 #include "FloatyLayer.h"
 #include "ECBase/ECString.h"
 #include "Physics/PhysicsControllerCapsule.h"
+#include "Physics/SCtrlCapsuleDesc.h"
+#include "Physics/IPhysicsController.h"
+#include "GameModeController.h"
+#include "ScriptVariableKey.h"
+#include "Math/Float4.h"
 #include "CDataArrays.h"
 #include "CItem.h" // verified class header (tools/adopt.py)
 #include "CAppearance.h"
@@ -4855,7 +4860,7 @@ bool CCCreature::CanBePushedAside()
 
 // From src/Game/0x006A8D60_CCCreature_IsStillPerceived.cpp
 // FUNCTION: 0x006A8D60
-int CCCreature::IsStillPerceived(unsigned int id, int flag, int, CCArea *area, CRoom *room, const Math::Vector4f *,
+int CCCreature::IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, CRoom *room, const Math::Vector4f *,
                                  unsigned char *stealthed)
 {
     *stealthed = 0;
@@ -10443,4 +10448,227 @@ void CCCreature::ForScript_LoadItemsFromTemplate(void *resref, bool param_2)
         SetAppearance(app, false, false, true);
     }
     delete gff;
+}
+
+static __forceinline int GetLocalIntByMode(ScriptVariableTable *table, unsigned mode)
+{
+    ScriptVariableKey key;
+    key.mode = mode;
+    return table->ForScript_GetLocalInt(&key);
+}
+
+// FUNCTION: 0x0069EDB0 Physics::SCtrlDesc::~SCtrlDesc
+// FUNCTION: 0x006B1ED0
+void CCCreature::CreatePhysicsController(float a, float b)
+{
+    if (!IsActive())
+        return;
+    ScriptVariableTable *sv = &scriptVariables;
+    bool dead = IsDead() && GetDecayBehaviour() != 2;
+    bool simulated = HasSimulateDeath(false);
+    if (GetLocalIntByMode(sv, 11) != 0 || dead || simulated)
+        return;
+    if (!GetArea() || !static_cast<CGameObject *>(GetArea())->AsArea())
+        return;
+    DestroyPhysicsController();
+    if (ghost != 0)
+        return;
+    float height = GetControllerHeight();
+    float radius = appearance->radius;
+    if (IsActivePartyMember())
+    {
+        static double s_minHeightLimit = 1.426f;
+        static float s_minHeight = 1.426f;
+        static double s_minRadiusLimit = 0.35f;
+        static float s_minRadius = 0.35f;
+        if (height < s_minHeightLimit)
+            height = s_minHeight;
+        if (radius < s_minRadiusLimit)
+            radius = s_minRadius;
+    }
+    float body = (float)(radius * 0.6000000238418579);
+    float slope = (float)cos(1.0471967458724976) + 1e-06f;
+    radius = body < 0.1f ? 0.1f : body;
+    controllerRadius = radius;
+    double minHeight = radius + 0.1f;
+    double h = height - body * 2.0 - 0.20000000298023224;
+    if (h < minHeight)
+        h = minHeight;
+    float capsuleHeight = (float)h;
+    controllerHeight = capsuleHeight;
+    controllerCenterY = (float)(capsuleHeight * 0.5 + body + 0.1f);
+    Physics::SCtrlCapsuleDesc desc;
+    desc.position.v = position.v;
+    desc.upAxis = 2;
+    desc.slope = slope;
+    desc.skin = 0.1f;
+    desc.step = 0.5f;
+    desc.radius = 1e-06f;
+    desc.height = 1e-06f;
+    desc.position.z += controllerCenterY;
+    CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+    Graphics::ISceneInstance *instance = area->scene;
+    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(instance->GetPhysicsScene(0));
+    physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
+    physicsController->SetTrigger(1);
+    physicsController->SetActorUserData(this);
+    physicsController->SetActorGroup(4);
+    physicsController->SetShapesGroup(4);
+    physicsController->SetGroupsMask(0x10);
+    RefreshControllerInteraction();
+    if (g_clientExoApp == 0 || g_clientExoApp->GetGameModeController()->currentMode == 9)
+    {
+        Math::Float4 p;
+        p.x = position.x;
+        p.y = position.y;
+        p.z = position.z + controllerCenterY;
+        physicsController->SetPosition(&p.x);
+    }
+    else
+        SnapToGround(true);
+    UpdateControllerExtents();
+}
+
+template <> inline __declspec(noinline) std::pair<std::set<int>::iterator, bool>::pair() : first(), second()
+{
+}
+
+template <> inline __declspec(noinline) DefaultSet<int>::MutableIterator DefaultSet<int>::Erase(MutableIterator &it)
+{
+    MutableIterator next;
+    if (it.second)
+    {
+        it.second = false;
+        next.first = set.erase(it.first);
+        if (next.first != set.end())
+            next.second = true;
+    }
+    return next;
+}
+
+static __forceinline int CheckStillPerceived(CCCreature *self, unsigned int id, bool partyMember, CCArea *area,
+                                             CRoom *room, unsigned char *stealthed)
+{
+    Math::Vector4f pos;
+    return self->IsStillPerceived(id, 1, partyMember, area, room, &pos, stealthed);
+}
+
+static __forceinline void SetPerceivedIterator(DefaultSet<int>::MutableIterator &it,
+                                               const DefaultSet<int>::MutableIterator &next)
+{
+    it.first = next.first;
+    it.second = next.second;
+}
+
+// FUNCTION: 0x006B89B0
+void CCCreature::UpdatePerception()
+{
+    struct
+    {
+        unsigned char passResult;
+        unsigned char encounteredStealth;
+        bool skipEvent;
+        unsigned char stealthed;
+    } flags;
+    unsigned int myId = CGameObject_data.Get();
+    if (IsDead())
+    {
+        return;
+    }
+    CCArea *area = Area();
+    if (!area)
+    {
+        return;
+    }
+    CRoom *curRoom = room;
+    if (!curRoom)
+    {
+        return;
+    }
+    const bool partyMember = IsActivePartyMember();
+    stealthCheckDue = false;
+    if (stealthCheckCountdown > 0)
+    {
+        stealthCheckCountdown -= objectTimer->unk8;
+    }
+    if (stealthCheckCountdown <= 0)
+    {
+        stealthCheckDue = true;
+    }
+    flags.encounteredStealth = 0;
+    for (unsigned int i = 0; i < pendingHostilityChanged.InlineSize(); ++i)
+    {
+        CCCreature *other = g_clientExoApp->GetCreatureById(pendingHostilityChanged[i]);
+        if (other)
+        {
+            SendPerceptionAppear(other, 1, 0);
+        }
+    }
+    pendingHostilityChanged.FUN_005198D0(false);
+
+    DefaultSet<int>::MutableIterator it;
+    unsigned int id = perceivedIds.Begin(it);
+    AIMaster *aiMaster = g_clientExoApp->aiMaster;
+    int eventEnabled = IsEventEnabled(0x1a);
+    while (it.second)
+    {
+        if (!CheckStillPerceived(this, id, partyMember, area, curRoom, &flags.stealthed))
+        {
+            flags.skipEvent = false;
+            CCCreature *other = g_clientExoApp->GetCreatureById(id);
+            if (other)
+            {
+                if (!other->IsActivePartyMember() && (combatantType == 1 || other->combatantType == 1))
+                {
+                    flags.skipEvent = true;
+                }
+                else
+                {
+                    flags.skipEvent = false;
+                }
+            }
+            if (eventEnabled == 1 && !flags.skipEvent)
+            {
+                CScriptEvent *ev = new CScriptEvent();
+                ev->type = 0x1a;
+                ev->target = id;
+                ev->SetObject(0, id);
+                ev->SetFlag(0, IsHostileTo(id));
+                aiMaster->AddEventDeltaTime(0, 0, myId, myId, 10, reinterpret_cast<int>(ev));
+            }
+            meleeRings.ClearBody(id);
+            if (flags.stealthed)
+            {
+                ResetStealthCheckCountdown(id, true);
+            }
+            flags.encounteredStealth |= flags.stealthed;
+            if (IsControlled())
+            {
+                CCCreature *formerTarget = g_clientExoApp->GetCreatureById(id);
+                if (formerTarget)
+                {
+                    formerTarget->seenByParty = 0;
+                }
+            }
+            SetPerceivedIterator(it, perceivedIds.Erase(it));
+            const int &nextId = it.second ? *it.first : *perceivedIds.defaultValue;
+            id = nextId;
+            g_clientExoApp->GetParty();
+        }
+        else
+        {
+            id = perceivedIds.Next(it);
+        }
+    }
+
+    if (!IsDead())
+    {
+        FindPerceptionNewcomers(area, curRoom, partyMember, &flags.stealthed);
+        flags.encounteredStealth |= flags.stealthed;
+    }
+    flags.passResult = flags.encounteredStealth;
+    if (!flags.passResult)
+    {
+        stealthCheckCountdown = 0;
+    }
 }

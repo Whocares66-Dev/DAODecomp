@@ -33,7 +33,7 @@
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsControllerBox.h"
-#include "Physics/PhysicsControllerDesc.h"
+#include "Physics/SCtrlCapsuleDesc.h"
 #include "Physics/PhysicsControllerHitReport.h"
 #include "Physics/ISimulatableNode.h"
 #include "Physics/MaterialPrototype.h"
@@ -413,42 +413,48 @@ Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(int a, int b)
 }
 
 // FUNCTION: 0x00821B40
-Physics::PhysicsController *Physics::PhysicsScene::CreateController(PhysicsControllerDesc *desc)
+Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *desc)
 {
-    PhysicsController *result = 0;
+    IPhysicsController *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     switch (desc->GetType())
     {
     case 0: {
+        SCtrlCapsuleDesc *cap = static_cast<SCtrlCapsuleDesc *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxCapsuleControllerDesc cd;
-        cd.position = ToNxExtendedVec3(desc->pos);
-        cd.upDirection = ToNxControllerUpAxis(&desc->upAxis);
-        cd.slopeLimit = desc->slope;
-        cd.stepOffset = desc->step;
-        cd.skinWidth = desc->skin;
+        cd.position = ToNxExtendedVec3(reinterpret_cast<const Vector3 &>(cap->position));
+        cd.upDirection = ToNxControllerUpAxis(&cap->upAxis);
+        cd.slopeLimit = cap->slope;
+        cd.stepOffset = cap->step;
+        cd.skinWidth = cap->skin;
         cd.callback = &hit->report;
-        cd.radius = desc->extents.y;
-        cd.height = desc->extents.x;
+        cd.radius = cap->radius;
+        cd.height = cap->height;
         cd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, cd);
-        return reinterpret_cast<PhysicsController *>(
+        return reinterpret_cast<IPhysicsController *>(
             new PhysicsControllerCapsule(this, reinterpret_cast<IPhysicsControllerShape *>(sh)));
     }
     case 1: {
+        struct BoxDescView : public SCtrlDesc
+        {
+            Math::Vector4f extents;
+        };
+        BoxDescView *box = static_cast<BoxDescView *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxBoxControllerDesc bd;
-        bd.position = ToNxExtendedVec3(desc->pos);
-        bd.upDirection = ToNxControllerUpAxis(&desc->upAxis);
-        bd.slopeLimit = desc->slope;
-        bd.stepOffset = desc->step;
-        bd.skinWidth = desc->skin;
-        bd.extents = ToNxVec3(desc->extents);
+        bd.position = ToNxExtendedVec3(reinterpret_cast<const Vector3 &>(box->position));
+        bd.upDirection = ToNxControllerUpAxis(&box->upAxis);
+        bd.slopeLimit = box->slope;
+        bd.stepOffset = box->step;
+        bd.skinWidth = box->skin;
+        bd.extents = ToNxVec3(reinterpret_cast<const Vector3 &>(box->extents));
         bd.callback = &hit->report;
         bd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, bd);
-        return reinterpret_cast<PhysicsController *>(
+        return reinterpret_cast<IPhysicsController *>(
             new PhysicsControllerBox(this, reinterpret_cast<Physics::NxController *>(sh)));
     }
     }

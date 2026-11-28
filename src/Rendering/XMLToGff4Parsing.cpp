@@ -1,4 +1,7 @@
 #include "GraphicsStructures/XMLToGff4Converter.h"
+#include "XML_Document_Node.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/TemplateView.h"
 #include "WideStringStream.h"
 
 // FUNCTION: 0x00596AA0
@@ -209,4 +212,38 @@ void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECSt
     WideStringStream stream;
     stream.ResetWideStringStream(text);
     ReadMatrix4FromStream(&stream, out);
+}
+
+extern ECBase::ECString g_emptyString;
+
+static __forceinline void SetCollisionFloat(Gff4::FlatRef *ref, unsigned int fieldId, const float &value)
+{
+    ref->SetFloatField(ref->GetTemplateView().FindFieldById(fieldId), &value);
+}
+
+static __forceinline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fieldId, const unsigned int &value)
+{
+    ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
+}
+
+__declspec(noinline) inline void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+{
+    if (field)
+    {
+        unsigned int *p = (unsigned int *)GetFieldPtr(field);
+        *p = *v;
+    }
+}
+
+// FUNCTION: 0x00598CB0
+void GraphicsStructures::XMLToGff4Converter::ReadXMLCollisionObject(XML_Document_Node *node, Gff4::FlatRef *ref)
+{
+    ECBase::ECString densityText;
+    densityText = node->GetAttribute(L"Density", g_emptyString);
+    SetCollisionFloat(ref, 0x17a8, densityText.empty() ? 10.0f : densityText.WideToFloat());
+
+    SetCollisionDword(ref, 0x17a9,
+                      ParseCollisionObjectType(node->GetAttribute(L"Static", g_emptyString),
+                                               node->GetAttribute(L"Kinematic", g_emptyString)));
+    SetCollisionDword(ref, 0x1865, ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString)));
 }
