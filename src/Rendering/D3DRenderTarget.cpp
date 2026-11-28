@@ -1,4 +1,6 @@
 #include "D3DDriver/D3DRenderTarget.h"
+#include "ECFileAccess/JPGFileAccess.h"
+#include "ECFileAccess/PNGFileAccess.h"
 #include <d3d9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DDisplaySettings.h"
@@ -292,4 +294,86 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
             }
         }
     }
+}
+
+extern const DWORD DAT_00AF0448;
+extern const DWORD DAT_00AF0458;
+
+enum D3DXIMAGE_FILEFORMAT
+{
+    D3DXIFF_BMP,
+    D3DXIFF_JPG,
+    D3DXIFF_TGA,
+    D3DXIFF_PNG,
+    D3DXIFF_DDS
+};
+
+extern "C" HRESULT WINAPI D3DXSaveSurfaceToFileW(const wchar_t *name, D3DXIMAGE_FILEFORMAT format,
+                                                 IDirect3DSurface9 *surface, const PALETTEENTRY *palette,
+                                                 const RECT *sourceRect);
+
+inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
+{
+}
+
+// FUNCTION: 0x00877030
+void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, int x, int y, int w, int h,
+                                            ECFileAccess::ImageTextInfo *info)
+{
+    D3DXIMAGE_FILEFORMAT fmt;
+    switch (format)
+    {
+    default:
+        fmt = D3DXIFF_BMP;
+        break;
+    case 0:
+        fmt = D3DXIFF_BMP;
+        break;
+    case 1:
+        fmt = D3DXIFF_TGA;
+        break;
+    case 2:
+        fmt = D3DXIFF_DDS;
+        break;
+    case 3:
+        fmt = D3DXIFF_PNG;
+        break;
+    case 4:
+        fmt = D3DXIFF_JPG;
+        break;
+    }
+    if (w > 0 && h > 0)
+    {
+        RECT r;
+        r.top = y;
+        r.right = x + w;
+        r.left = x;
+        r.bottom = y + h;
+        D3DXSaveSurfaceToFileW(path, fmt, colorSurface, 0, &r);
+    }
+    else
+    {
+        D3DXSaveSurfaceToFileW(path, fmt, colorSurface, 0, 0);
+    }
+    switch (format)
+    {
+    case 3: {
+        ECFileAccess::PNGFileAccess png(path, DAT_00AF0448, DAT_00AF0458, 2);
+        if (png.handle != INVALID_HANDLE_VALUE)
+        {
+            png.WriteDescriptionAndEndChunks();
+        }
+        break;
+    }
+    case 4: {
+        ECFileAccess::JPGFileAccess jpg(path, DAT_00AF0448, DAT_00AF0458, 2);
+        if (jpg.handle != INVALID_HANDLE_VALUE)
+        {
+            jpg.WriteExifIfAny(info);
+            jpg.PostScreenshotToOnlineFeatures(info);
+        }
+        break;
+    }
+    }
+    delete info;
 }

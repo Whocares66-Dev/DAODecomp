@@ -33,8 +33,9 @@ class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
     virtual void BindAsRenderTarget(int index, bool colour,
                                     bool depth); // slot 3, 0x00876DE0
     virtual void MarkUnbound();                  // slot 4, 0x00876E80
-    virtual void SaveToFile();                   // slot 5
-    virtual void vf18();                         // slot 6
+    virtual void SaveToFile(const wchar_t *path, int format, int x, int y, int w, int h,
+                            ECFileAccess::ImageTextInfo *info); // slot 5, 0x00877030
+    virtual void vf18();                                        // slot 6
     virtual IDirect3DSurface9 *vf1C()
     {
         return colorSurface;

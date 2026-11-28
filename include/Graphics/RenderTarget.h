@@ -2,6 +2,11 @@
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 
+namespace ECFileAccess
+{
+class ImageTextInfo;
+}
+
 namespace Graphics
 {
 class IViewport;
@@ -14,7 +19,8 @@ class RenderTarget : public General::Token, public IMemoryFootprint
     virtual int vf08();
     virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
     virtual void MarkUnbound() = 0;
-    virtual void SaveToFile() = 0;
+    virtual void SaveToFile(const wchar_t *path, int format, int x, int y, int w, int h,
+                            ECFileAccess::ImageTextInfo *info) = 0;
     virtual void vf18() = 0;
 
     RenderTarget() : viewport(0), flags(0), width(0), height(0)

@@ -1414,3 +1414,88 @@ PartyTactics::PartyTactics(unsigned int ownerId)
     customPresets.resize(numCustomSlots.Get());
     SetNumTactics(4);
 }
+
+// FUNCTION: 0x007B0A80
+bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsigned int> *ids,
+                                       std::vector<unsigned int> *objects)
+{
+    bool found = false;
+    unsigned char perMember;
+    struct
+    {
+        int active;
+        unsigned int objectId;
+        int count;
+    } values;
+    CCParty *volatile party;
+
+    unsigned heroValue;
+    const unsigned &hero = heroValue;
+    int i;
+    C2DASource *table = g_rules->gdaStore->FindTable(0x8c);
+    if (table != 0)
+    {
+        party = g_clientExoApp->GetParty();
+        heroValue = ((CCParty *&)party)->GetHero();
+        values.count = table->vf14();
+        i = 0;
+        if (i < values.count)
+            do
+            {
+                unsigned int row = 0;
+                table->GetIntByRowIndex(i, 0x66fbc936, (int *)&row);
+                bool hasActive = table->GetIntByRowId((int)row, 0x2a1af533, &values.active);
+                bool hasPerMember = table->GetBoolByRowId((int)row, 0x1f36ea4e, &perMember);
+                if ((hasActive & hasPerMember) && values.active != 0)
+                {
+                    if (perMember != 0)
+                    {
+                        int memberIndex = 0;
+                        if (memberIndex < party->GetPartyPoolCount())
+                        {
+                            ECBase::ECDynArray<unsigned int> &pool = *party->poolMembers.GetValueAddress();
+                            do
+                            {
+                                unsigned int memberId = pool[memberIndex];
+                                if (memberId != hero && memberId != creature &&
+                                    PartyTactics::ListCommands(creature, (int)row, 0, 0))
+                                {
+                                    found = true;
+                                    if (ids == 0)
+                                    {
+                                        return true;
+                                    }
+                                    ids->push_back(row);
+                                    if (objects != 0)
+                                    {
+                                        values.objectId = memberId;
+                                        objects->push_back(values.objectId);
+                                    }
+                                }
+                                ++memberIndex;
+                            } while (memberIndex < party->GetPartyPoolCount());
+                        }
+                    }
+                    else
+                    {
+                        if ((creature != hero || row != 5) && PartyTactics::ListCommands(creature, (int)row, 0, 0))
+                        {
+                            found = true;
+                            if (ids == 0)
+                            {
+                                return true;
+                            }
+                            ids->push_back(row);
+                            if (objects != 0)
+                            {
+                                values.objectId = 0xffffffff;
+                                objects->push_back(values.objectId);
+                            }
+                        }
+                    }
+                }
+                i = i + 1;
+            } while (i < values.count);
+    }
+    return found;
+}

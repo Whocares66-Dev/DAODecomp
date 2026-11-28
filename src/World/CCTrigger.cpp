@@ -102,6 +102,83 @@ void CCTrigger::Update()
     this->StepCommands((int)t, (int)(t >> 32));
 }
 
+static __forceinline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return a.y * b.y + b.x * a.x + a.z * b.z;
+}
+
+static __forceinline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    Math::Vector4f d;
+    d.v = _mm_sub_ps(a.v, b.v);
+    return d;
+}
+
+static __forceinline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
+{
+    return Math::Vector4f(t * v.x, t * v.y, t * v.z);
+}
+
+// FUNCTION: 0x00798DE0
+int CCTrigger::GetNearestPointOnOutline(void *point, void *out)
+{
+    const Math::Vector4f *__restrict query = static_cast<const Math::Vector4f *>(point);
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    Math::Vector4f best(0.0f, 0.0f, 0.0f);
+    float bestDistance = 10000.0f;
+    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&unk4E0)))
+    {
+        result->v = _mm_load_ps(&unk4F0);
+        return true;
+    }
+
+    const int count = outlineCount;
+    int i = 0;
+    if (count > 0)
+    {
+        const unsigned *indices = outlineIndices;
+
+        do
+        {
+            const unsigned index = indices[i];
+            const int next = i != count - 1 ? i + 1 : 0;
+            // Unused, as in the original: without it VC8 allocates this in edi, not esi.
+            Math::Vector4f *vertices = reinterpret_cast<Math::Vector4f *>(points);
+            Math::Vector4f delta;
+            delta = TriggerSubtract(*query, reinterpret_cast<Math::Vector4f *>(points)[index]);
+            Math::Vector4f edge;
+            edge = TriggerSubtract(reinterpret_cast<Math::Vector4f *>(points)[indices[next]],
+                                   reinterpret_cast<Math::Vector4f *>(points)[index]);
+            const float t = TriggerDotXYZ(edge, delta) / TriggerDotXYZ(edge, edge);
+            Math::Vector4f nearest;
+            if (t > 1.0f)
+            {
+                nearest.v = _mm_add_ps(reinterpret_cast<Math::Vector4f *>(points)[index].v, edge.v);
+            }
+            else if (t < 0.0f)
+            {
+                nearest.v = reinterpret_cast<Math::Vector4f *>(points)[index].v;
+            }
+            else
+            {
+                Math::Vector4f offset = TriggerScale(edge, t);
+                nearest.v = _mm_add_ps(reinterpret_cast<Math::Vector4f *>(points)[index].v, offset.v);
+            }
+            Math::Vector4f error;
+            error.v = _mm_sub_ps(query->v, nearest.v);
+            float distance = sqrtf(TriggerDotXYZ(error, error));
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best.v = nearest.v;
+            }
+        } while (++i < outlineCount);
+    }
+    _mm_store_ps(&unk4F0, best.v);
+    result->v = best.v;
+    return true;
+}
+
 // FUNCTION: 0x00799010
 void CCTrigger::GetBoundingBox(float *minX, float *minY, float *maxX, float *maxY)
 {

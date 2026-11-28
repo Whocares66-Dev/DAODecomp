@@ -69,7 +69,7 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     void ParsePrereqItemWithStrref(NXU::TiXmlAttribute *attribute); // 0x005F38C0
     bool ParseAddInItem(TiXmlNode *node);                           // 0x005F65C0
     bool ParseAddInItemWithStrref(TiXmlNode *node);                 // 0x005F6C30
-    void SaveAddInsXml();                                           // 0x005FA090
+    bool SaveAddInsXml();                                           // 0x005FA090
     void ResetWorkingEntry();                                       // 0x005F1BC0
     void WriteAddInsXmlIfDirty();                                   // 0x005FA730
     bool AddParsedEntry();                                          // 0x005FA590

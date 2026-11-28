@@ -19,10 +19,11 @@ class TiXmlNode
                               int encoding); // slot 2 (exe library name)
     virtual void vf0C();
     virtual void vf10();
-    virtual void vf14();
+    virtual TiXmlElement *vf14(); // slot 5 (0x14): the element cast SaveAddInsXml 0x005FA090 calls on a non-const node
     virtual TiXmlElement *ToElement(); // slot 6 (0 unless the node is an element)
 
     TiXmlNode *LinkEndChild(TiXmlNode *addThis);         // 0x004B5CD0
+    bool RemoveChild(TiXmlNode *removeThis);             // 0x004B5480
     TiXmlNode *FirstChild(const char *value);            // 0x004B54E0
     TiXmlElement *FirstChildElement();                   // 0x004B5580
     TiXmlElement *FirstChildElement(const char *value);  // 0x004B55B0

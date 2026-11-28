@@ -1392,6 +1392,77 @@ void AddInsManager::ReleaseAllResources()
     CloseHandle(unk2F8);
 }
 
+// FUNCTION: 0x005FA090
+bool AddInsManager::SaveAddInsXml()
+{
+    using ECBase::ECString;
+    bool result = false;
+    ECString path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    TiXmlDocument doc;
+    FILE *file = _wfopen(path.c_str(), L"rb");
+    if (file)
+    {
+        result = doc.LoadFile(file, 0);
+        fclose(file);
+        if (result)
+        {
+            TiXmlElement *root = doc.FirstChildElement();
+            if (!root || strcmp(root->Value(), "AddInsList") != 0)
+            {
+                ECString diagnostic(L"SaveAddIns() not a valid AddIns.xml file. Must begin with AddInsList element.");
+                return false;
+            }
+            ECString unused;
+            for (unsigned i = 0; i < entries20.size(); ++i)
+            {
+                for (TiXmlElement *node = root->FirstChildElement("AddInItem"); node;
+                     node = node->NextSiblingElement("AddInItem"))
+                {
+                    TiXmlElement *element = node->vf14();
+                    if (element)
+                    {
+                        ECString uid(element->Attribute("UID"));
+                        if (uid == entries20[i].w0)
+                        {
+                            root->RemoveChild(element);
+                            break;
+                        }
+                    }
+                }
+            }
+            entries20.Clear(false);
+            for (root = root->FirstChildElement("AddInItem"); root; root = root->NextSiblingElement("AddInItem"))
+            {
+                TiXmlElement *element = root->vf14();
+                if (element)
+                {
+                    ECString uid(element->Attribute("UID"));
+                    for (unsigned i = 0; i < GetCount(); ++i)
+                    {
+                        if (uid == (*this)[i].w1c)
+                        {
+                            if ((*this)[i].field15d)
+                                element->SetAttribute("Enabled", 1);
+                            else
+                                element->SetAttribute("Enabled", 0);
+                            break;
+                        }
+                    }
+                }
+            }
+            file = _wfopen(path.c_str(), L"wb");
+            if (!file || !doc.SaveFile(file))
+            {
+                ECString diagnostic(L"SaveAddIns() : Failed to save AddIns.xml file.");
+                result = false;
+            }
+            if (file)
+                fclose(file);
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x005FA590
 bool AddInsManager::AddParsedEntry()
 {

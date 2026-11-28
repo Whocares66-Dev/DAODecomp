@@ -51,7 +51,7 @@ class CCTrigger : public CCObject
     virtual void OnEnter(bool controlled);                          // slot 121 (Stub::NoOp_4 in the base)
     virtual void OnExit(bool controlled);                           // slot 122 (Stub::NoOp_4 in the base)
 
-    bool GetNearestPointOnOutline(void *point, void *out); // 0x00798DE0
+    int GetNearestPointOnOutline(void *point, void *out); // 0x00798DE0
     void GetBoundingBox(float *minX, float *minY, float *maxX,
                         float *maxY);      // 0x00799010
     static void *__cdecl Create(int type); // 0x0067A690
