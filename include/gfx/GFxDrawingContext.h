@@ -58,7 +58,10 @@ class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
     void SetLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineStyle::LineStyle scaling,
                       GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins, Float miterLimit);
 
-    bool IsEmpty() const;
+    bool IsEmpty() const
+    {
+        return !Shapes || !Shapes->HasStyles();
+    }
 };
 
 #endif

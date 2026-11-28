@@ -76,12 +76,13 @@ class EclipseGame
     ECBase::ECString GetStartupScript();            // 0x006C5370
     void SetStartupScript(ECBase::ECString script); // 0x006C5310
 
+    bool Initialize();                // 0x0040E850
     bool InitializeGame();            // 0x00404350
     bool InitializeGraphics();        // 0x0040E4F0
     bool InitializeSound();           // 0x00404260
     bool InitializeInput();           // 0x00402E10
     bool InitializeConsole();         // 0x00402E20
-    void InitializePhysics();         // 0x00401FD0
+    bool InitializePhysics();         // 0x00401FD0
     bool InitializeFacialAnimation(); // 0x00401FF0
     bool InitializeGUISounds();       // 0x00402060
     bool InitializeWorldDatabase();   // 0x00401FB0

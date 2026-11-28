@@ -11,6 +11,7 @@
 #undef GetClassInfo
 #undef RegisterClass
 
+class CClientExoApp;
 class TlkFile
 {
   public:
@@ -49,7 +50,7 @@ class CTlkTable : public Messages::MessageObserver
     void RegisterHandler_RimLoadedMessage();
     bool LoadFile(const ECBase::ECString &, const ECBase::ECString &, bool);
     bool LoadTables(const ECBase::ECString &);
-    static void CreateGlobal();
+    static void __fastcall CreateGlobal(CClientExoApp *); // 0x005D64E0
     void SetGender(bool);
     char unk1C;
     int unk20;

@@ -166,7 +166,8 @@ class ScaleformRenderer : public GRenderer
     unsigned char unk1B0, unk1B1, unk1B2, unk1B3; // +0x1B0..+0x1B3
     int unk1B4;                                   // +0x1B4
     int unk1B8;                                   // +0x1B8
-    char pad_01BC[0x8];                           // +0x1BC..+0x1C3: nothing proven
+    float unk1BC;                                 // +0x1BC: fabs(x1 - x0), stored by BeginDisplay 0x00A20F8F
+    float unk1C0;                                 // +0x1C0: fabs(y1 - y0), stored by BeginDisplay 0x00A20FAF
     GMatrix2D userMatrix;                         // +0x1C4 (SetIdentity), 0x18 bytes
     GMatrix2D matrix;                             // +0x1DC
     GMatrix2D matrix2;                            // +0x1F4
@@ -175,7 +176,7 @@ class ScaleformRenderer : public GRenderer
     GDynamicVertexStream stream;                  // +0x23C, 0xB4 bytes (constructor 0x00A26520,
                                                   // Initialize 0x00A270E0)
     int unk2F0;                                   // +0x2F0
-    volatile int unk2F4;                          // +0x2F4
+    int unk2F4;                                   // +0x2F4
     int unk2F8;                                   // +0x2F8: current blend mode
     GTL::garray<int> blendStack;                  // +0x2FC
     char pad_0308[4];                             // +0x308

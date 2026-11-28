@@ -35,6 +35,7 @@ void FUN_004C35F0(void *, const wchar_t *, void *);
 class Resource;
 #endif
 
+class EclipseGame;
 class Resources
 {
   public:
@@ -62,7 +63,7 @@ class Resources
     static Resources Find(const ECBase::ECString &name,
                           unsigned int mode); // 0x004D5BA0
     static ECBase::ECString __stdcall BuildModulePath(const ECBase::ECString &, unsigned char);
-    static void LoadCoreRimFiles();
+    static void __fastcall LoadCoreRimFiles(EclipseGame *); // 0x00402100
     bool AreCoreRimFilesLoaded();
     static unsigned s_coreRimCount;
     static int s_coreRimTags[4];

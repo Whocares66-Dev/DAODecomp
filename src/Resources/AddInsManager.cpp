@@ -1532,3 +1532,77 @@ void AddInsManager::WriteAddInsXmlIfDirty()
         }
     }
 }
+
+// FUNCTION: 0x005EF460
+int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount)
+{
+    int count = 0;
+    ECBase::ECString module(L"module");
+    int priority = 9000;
+    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+    for (int i = (int)InlineSize() - 1; i >= 0; --i)
+    {
+        if ((*this)[i].field15d && (*this)[i].b177 && (*this)[i].w00.ToLowerAscii() == moduleName.ToLowerAscii() &&
+            (((*this)[i].b15e && static_cast<AddInRecord *>(At(i))->b15f) || !(*this)[i].b15e))
+        {
+            ECBase::ECString lower = (*this)[i].w1c.ToLowerAscii();
+            ReplaceAllStr(lower, " ", "");
+            if (mount)
+            {
+                ++(*this)[i].i164;
+                if ((*this)[i].i164 <= 1 && !(*this)[i].b176)
+                {
+                    bool ok = true;
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module, priority, false);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_DATA"),
+                                          priority, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_ENV"),
+                                          priority, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c,
+                                          module + FindAlias("CAMP_AUDIO_SOUND"), priority - 1, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_AUDIO_VO"),
+                                          priority - 2, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c,
+                                          module + FindAlias("CAMP_LOCALE") + locale + L"\\", priority - 4, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_PATCH"),
+                                          priority - 5, true);
+                    ok &= AddFolderSource(static_cast<AddInRecord *>(At(i))->w1c, module + FindAlias("CAMP_OVERRIDE"),
+                                          priority - 6, true);
+                    static_cast<AddInRecord *>(At(i))->b176 = true;
+                    g_tlkTable->LoadTables(lower);
+                    if (ok)
+                        ++count;
+                    ECResMan::Manager()->LoadRim(&(lower + "_dscripts.rim"), false, 0, 0, -1, -1, -1);
+                }
+            }
+            else
+            {
+                --(*this)[i].i164;
+                if ((*this)[i].i164 <= 0 && (*this)[i].b176)
+                {
+                    ECResMan::Manager()->ReleaseRim(lower + "_dscripts.rim");
+                    static_cast<AddInRecord *>(At(i))->i164 = 0;
+                    g_tlkTable->UnloadFile(lower);
+                    module = (static_cast<AddInRecord *>(At(i))->w1c + L"\\") + "module";
+                    ReleaseFolderSource(module + FindAlias("CAMP_OVERRIDE"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_PATCH"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_LOCALE") + locale + L"\\");
+                    ReleaseFolderSource(module + FindAlias("CAMP_AUDIO_VO"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_AUDIO_SOUND"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_ENV"));
+                    ReleaseFolderSource(module + FindAlias("CAMP_DATA"));
+                    ReleaseFolderSource(module + L"\\");
+                    static_cast<AddInRecord *>(At(i))->b176 = false;
+                }
+            }
+        }
+        priority -= 7;
+    }
+    ECBase::ECString scripts = moduleName + "_dscripts.rim";
+    ReplaceAllStr(scripts, " ", "");
+    if (mount)
+        ECResMan::Manager()->LoadRim(&scripts, false, 0, 0, -1, -1, -1);
+    else
+        ECResMan::Manager()->ReleaseRim(scripts);
+    return count;
+}

@@ -11,12 +11,13 @@
 #include "ECMemory/ECMemory.h"
 #include "Stub.h"
 #include <string.h>
+#include <math.h>
+#include "D3DDriver/D3DViewport.h"
 #include <string>
 
 extern bool DAT_00C4BDE4;
 
 template <> ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
-template <> void GTL::garray<int>::resize_impl(UPInt);
 
 // From src/GUI/0x00A1FA00_Renderer_ScaleformRenderer_BeginFrame.cpp
 // FUNCTION: 0x00A1FA00
@@ -598,6 +599,163 @@ void Renderer::ScaleformRenderer::DrawLineStrip(int baseVertexIndex, int lineCou
             stream.unk30 = 0;
         }
     }
+}
+
+static __forceinline void CopyViewport(GViewport &d, const GViewport &a)
+{
+    d.BufferWidth = a.BufferWidth;
+    d.BufferHeight = a.BufferHeight;
+    d.Left = a.Left;
+    d.Top = a.Top;
+    d.Width = a.Width;
+    d.Height = a.Height;
+    d.ScissorLeft = a.ScissorLeft;
+    d.Flags = a.Flags;
+    d.ScissorTop = a.ScissorTop;
+    d.ScissorWidth = a.ScissorWidth;
+    d.ScissorHeight = a.ScissorHeight;
+    d.Scale = a.Scale;
+    d.AspectRatio = a.AspectRatio;
+}
+
+static __forceinline D3DDriver::D3DViewport *DeviceViewport(int p)
+{
+    return reinterpret_cast<D3DDriver::D3DViewport *>(p);
+}
+
+// FUNCTION: 0x00A20F10
+void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GViewport &viewport, float x0, float x1,
+                                               float y0, float y1)
+{
+    driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    if (!unk3FC)
+    {
+        driver->SetRenderState(0x2f, 1);
+        driver->SetRenderState(0x30, 9);
+        driver->SetRenderState(0x31, 9);
+        driver->SetRenderState(0x32, 0x32);
+    }
+
+    float dx = x1 - x0;
+    unk1BC = (float)fabs(dx);
+    float dy = y1 - y0;
+    unk1C0 = (float)fabs(dy);
+    DisplaySettings display = driver->GetDisplaySettings();
+    float w = (volatile float &)dx, h = (volatile float &)dy;
+    if (w < 1.0f)
+        w = 1.0f;
+    if (h < 1.0f)
+        h = 1.0f;
+
+    float bx0 = x0, bx1 = x1, by0 = y0, by1 = y1;
+    GViewport v;
+    CopyViewport(v, viewport);
+    int left = v.Left, top = v.Top, width = v.Width, height = v.Height;
+    if (left < 0)
+    {
+        float clipped = (float)-left;
+        bx0 = clipped * w / (float)width + bx0;
+        if (-left >= width)
+            v.Width = 0;
+        else
+            v.Width += left;
+        v.Left = 0;
+    }
+    if (left + width > display.width)
+    {
+        bx1 = (float)(unsigned)(display.width - left) * w / (float)width + x0;
+        v.Width = display.width - v.Left;
+    }
+    if (top < 0)
+    {
+        float clipped = (float)-top;
+        by0 = clipped * h / (float)height + by0;
+        if (-top >= height)
+            v.Height = 0;
+        else
+            v.Height += top;
+        v.Top = 0;
+    }
+    if (top + height > display.height)
+    {
+        by1 = (float)(unsigned)(display.height - top) * h / (float)height + y0;
+        v.Height = display.height - v.Top;
+    }
+    w = bx1 - bx0;
+    h = by1 - by0;
+
+    if (v.Flags & GViewport::View_UseScissorRect)
+    {
+        int oldx = v.ScissorLeft, oldy = v.ScissorTop;
+        if (v.ScissorLeft < v.Left)
+            v.ScissorLeft = v.Left;
+        if (v.ScissorTop < v.Top)
+            v.ScissorTop = v.Top;
+        v.ScissorWidth += oldx - v.ScissorLeft;
+        v.ScissorHeight += oldy - v.ScissorTop;
+        if (v.ScissorLeft + v.ScissorWidth > v.Left + v.Width)
+            v.ScissorWidth = (v.Width - v.ScissorLeft) + v.Left;
+        if (v.ScissorTop + v.ScissorHeight > v.Top + v.Height)
+            v.ScissorHeight = (v.Height - v.ScissorTop) + v.Top;
+        if (!unk24)
+            DeviceViewport(unk1AC)->Set(v.ScissorLeft, v.ScissorTop, v.ScissorWidth, v.ScissorHeight, 0, 0);
+
+        double xscale = w / v.Width;
+        bx0 = (v.ScissorLeft - v.Left) * xscale + bx0;
+        double yscale = h / v.Height;
+        by0 = (v.ScissorTop - v.Top) * yscale + by0;
+        w = v.ScissorWidth * xscale;
+        h = v.ScissorHeight * yscale;
+    }
+    else if (!unk24)
+    {
+        DeviceViewport(unk1AC)->Set(v.Left, v.Top, v.Width, v.Height, 0, 0);
+    }
+    if (unk24)
+        DeviceViewport(unk1AC)->Set(unk28, unk2C, this->width, this->height, 0, 0);
+    driver->vfunction68(DeviceViewport(unk1AC));
+
+    matrix.SetIdentity();
+    matrix.M_[0][0] = (float)(2.0 / w);
+    matrix.M_[1][1] = (float)(-2.0 / h);
+    float halfPixelX = DeviceViewport(unk1AC)->Get() > 0 ? 1.0f / DeviceViewport(unk1AC)->Get() : 0.0f;
+    float halfPixelY = DeviceViewport(unk1AC)->vf18() > 0 ? 1.0f / DeviceViewport(unk1AC)->vf18() : 0.0f;
+    double x = (volatile float &)bx0;
+    matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
+    double m11 = (volatile float &)matrix.M_[1][1];
+    matrix.M_[1][2] = 1.0f - m11 * by0 + halfPixelY;
+    matrix.Prepend(userMatrix);
+
+    blendStack.clear();
+    blendStack.reserve(16);
+
+    unk2F8 = 0;
+    driver->SetRenderState(11, 1);
+    ApplyBlendMode(unk2F8);
+    driver->SetRenderState(4, 0);
+    float bias = -0.5f;
+    unk2F0 = 1;
+    unk2F4 = 1;
+    driver->SetSamplerState(0, 4, 7);
+    driver->SetSamplerState(0, 3, 7);
+    driver->SetSamplerState(0, 5, 7);
+    driver->SetSamplerState(1, 4, 7);
+    driver->SetSamplerState(1, 3, 7);
+    driver->SetSamplerState(1, 5, 7);
+    driver->SetSamplerState(0, 6, *(int *)&bias);
+    driver->SetRenderState(3, 0);
+    driver->SetRenderState(0, 0);
+    driver->SetRenderState(0x1d, 0);
+    driver->SetRenderState(0x22, 0);
+    driver->SetRenderState(0x20, 15);
+    driver->SetRenderState(0x13, 0);
+    driver->SetRenderState(7, 0x17);
+    driver->SetRenderState(8, 0x21);
+
+    currentShader = -1;
+    currentPixelShader = 0;
+    SetVertexShader(0);
+    SetPixelShader(1);
 }
 
 // FUNCTION: 0x00A215E0

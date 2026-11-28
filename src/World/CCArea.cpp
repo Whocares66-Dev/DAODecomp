@@ -41,6 +41,9 @@ template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 }
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 
+class CCCreature;
+template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
+
 #include "CCArea.h"
 #include "ObjectTimer.h"
 #include "SoundManager.h"
@@ -92,6 +95,8 @@ template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 #include "CPhysicsTriggerReport.h"
 #include "EffectList.h"
 #include "MovementPath.h"
+#include "Geometry.h"
+#include "MovementParameters.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Vector3.h"
 #include <xmmintrin.h>
@@ -4293,5 +4298,114 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
                 }
             }
         }
+    }
+}
+
+namespace Geometry
+{
+int SegmentSphereIntersections(const Math::Vector4f *center, float radius, const Math::Vector4f *start,
+                               const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2, int flag);
+}
+
+static __forceinline Math::Vector4f FromSimd(__m128 v)
+{
+    Math::Vector4f r;
+    r.v = v;
+    return r;
+}
+static __forceinline Math::Vector4f Add(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return FromSimd(_mm_add_ps(_mm_load_ps(&a.x), b.v));
+}
+static __forceinline Math::Vector4f Sub(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return FromSimd(_mm_sub_ps(a.v, b.v));
+}
+static __forceinline float Dot(const volatile Math::Vector4f &a, const Vector3 &b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+static __forceinline float LengthSquared2D(const Math::Vector4f &a)
+{
+    float zero = 0.0f;
+    return a.x * a.x + a.y * a.y + zero * zero;
+}
+
+static __forceinline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math::Vector4f &src)
+{
+    dst.v = src.v;
+    return &dst;
+}
+// Construct the normalized return value directly in its aligned direction slot.
+struct DirectionWorkspace
+{
+    __declspec(align(16)) Vector3 dir;
+    Math::Vector4f difference;
+};
+__forceinline void *operator new(size_t, DirectionWorkspace &storage)
+{
+    return &storage.dir;
+}
+// FUNCTION: 0x0073F230
+void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
+                               ECBase::ECDynArray<CCCreature *> *out)
+{
+    DirectionWorkspace heading;
+    Vector3 &dir = heading.dir;
+    Math::Vector4f &difference = heading.difference;
+    difference.v = _mm_sub_ps(pos->v, creature->position.v);
+    new (heading) Vector3(Vector3::Normalized(*reinterpret_cast<const Vector3 *>(&difference)));
+    float radius = creature->Movement()->parameters->radius;
+    difference.y = -dir.x;
+    float lateralX = dir.y * radius;
+    Math::Vector4f side(lateralX, difference.y * radius, 0.0f * radius);
+    ObjectsNearCreature(creature, (float)(creature->PersonalSpace() + 1.0), filter, (std::vector<CGameObject *> *)out);
+    Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
+    float otherRadius;
+    unsigned i = 0;
+    if (i < out->size())
+    {
+        do
+        {
+            CCCreature *other = (*out)[i];
+            if (!other)
+                continue;
+            const Math::Vector4f *center = &other->position;
+            __m128 start = _mm_load_ps(&creature->position.x);
+            Math::Vector4f delta = FromSimd(_mm_sub_ps(center->v, start));
+            otherRadius = other->Movement()->parameters->radius;
+            if (Dot(delta, dir) >= 0.0f)
+            {
+                Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
+                int count =
+                    Geometry::SegmentSphereIntersections(center, otherRadius, &creature->position, &end, &a, &b, 0);
+                if (radius > static_cast<double>(0.2f))
+                {
+                    if (count > 0)
+                        continue;
+                    struct
+                    {
+                        Math::Vector4f leftEnd, rightEnd, leftStart, rightStart;
+                    } edges;
+                    if (Geometry::SegmentSphereIntersections(
+                            center, otherRadius, SetEndpoint(edges.leftStart, Add(creature->position, side)),
+                            SetEndpoint(edges.leftEnd, Add(side, end)), &a, &b, 0) > 0)
+                        continue;
+                    count = Geometry::SegmentSphereIntersections(
+                        center, otherRadius, SetEndpoint(edges.rightStart, Sub(creature->position, side)),
+                        SetEndpoint(edges.rightEnd, Sub(end, side)), &a, &b, 0);
+                }
+                if (count > 0)
+                    continue;
+            }
+            float radiusSquared = otherRadius * otherRadius;
+            Math::Vector4f fromStart = FromSimd(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
+            difference.v = _mm_sub_ps(center->v, pos->v);
+            if (radiusSquared < LengthSquared2D(fromStart) && radiusSquared < LengthSquared2D(difference))
+            {
+                out->RemoveValue(other);
+                --i;
+            }
+        } while (++i < out->size());
     }
 }

@@ -315,7 +315,7 @@ CTlkTable::CTlkTable() : unk1C(0), unk20(0), entries(0)
 }
 
 // FUNCTION: 0x005D64E0
-void CTlkTable::CreateGlobal()
+void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
 {
     g_tlkTable = new CTlkTable();
     {

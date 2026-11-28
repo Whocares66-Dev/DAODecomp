@@ -30,7 +30,7 @@ class IPlatform
     virtual void *GetClientRect(int *out) = 0;
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed);
     virtual bool IsSSESupported();
-    virtual void InitializePhysics() = 0;
+    virtual bool InitializePhysics() = 0;
     // slot 23: the executable's file version as a string, returned by value
     // (PlatformWin32's 0x004142C0; the add-in version checks
     // AddInItem::CheckGameVersion 0x00497570 and AddInRecord::CheckGameVersion

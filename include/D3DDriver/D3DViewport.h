@@ -35,8 +35,9 @@ class D3DViewport : public Graphics::IViewport
     virtual void Apply();         // new slot 2, matched, 0x0086FE10
     virtual void vf0C();          /* new slot 3, not yet matched */
     virtual void vf10();          /* new slot 4, not yet matched */
-    virtual int Get();            // new slot 5, matched, 0x0053CC40
-    virtual void vf18();          /* new slot 6, not yet matched */
+    virtual int Get();            // new slot 5, matched, 0x0053CC40 (width, BeginDisplay 0x00A20F10 [vftable+0x14])
+    virtual int vf18(); /* new slot 6: height; BeginDisplay 0x00A20F10 calls it [vftable+0x18] and tests the int result
+                         */
     virtual float GetY();
     virtual float GetMax(); // new slot 8, matched, 0x0050F1E0
     D3DViewport();

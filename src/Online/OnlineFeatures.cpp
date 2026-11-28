@@ -2677,6 +2677,37 @@ void *OnlineFeatures::ImportLocalAchievementData(char *buffer, int length)
     return reinterpret_cast<void *>(imported);
 }
 
+// FUNCTION: 0x0047F160
+void OnlineFeatures::LoadProfileAddinList()
+{
+    if (!file6F10)
+        return;
+
+    AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+    Gff4::BlockRef root = file6F10->GetRootRef();
+    Gff4::BlockRef list;
+    root.GetStructListField(&list, 0x65f4);
+    if (!list.block)
+        return;
+
+    int i = 0;
+    int installedCount = addIns->size();
+    int profileCount = list.GetListCount();
+    for (i = 0; i < profileCount; ++i)
+    {
+        for (int j = 0; j < installedCount; ++j)
+        {
+            Gff4::BlockRef entry;
+            list.GetStructListElement(&entry, i);
+            ECBase::ECString uid = entry.GetStringById(0x65f6, ECBase::ECString());
+            if (uid == (*addIns)[j].w1c)
+            {
+                (*addIns)[j].b174 = entry.GetUInt8(0x65f7, reinterpret_cast<unsigned char *>(&ECBase::ECString())) != 0;
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x0047F3B0
 void OnlineFeatures::LoadProfileOfferList()
 {

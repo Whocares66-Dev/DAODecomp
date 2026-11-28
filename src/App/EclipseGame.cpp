@@ -39,6 +39,12 @@
 #include "SoundManager.h"
 #include "Stub.h"
 #include "WorldDatabase.h"
+#include "UpdateSplashScreenTask.h"
+#include "Resources.h"
+#include "CTlkTable.h"
+#include "LocString.h"
+#include "ECResMan.h"
+extern bool g_splashScreenActive;
 
 #include <direct.h>
 #include <shlobj.h>
@@ -223,9 +229,9 @@ bool EclipseGame::ShutdownWorldDatabase()
 }
 
 // FUNCTION: 0x00401FD0
-void EclipseGame::InitializePhysics()
+bool EclipseGame::InitializePhysics()
 {
-    platform->InitializePhysics();
+    return platform->InitializePhysics();
 }
 
 // FUNCTION: 0x00401FE0
@@ -1093,6 +1099,123 @@ bool EclipseGame::InitializeGraphics()
         }
     }
     return false;
+}
+
+// FUNCTION: 0x0040E850
+bool EclipseGame::Initialize()
+{
+    if (unk1EC == 1)
+        return false;
+
+    UpdateSplashScreenTask *task = new UpdateSplashScreenTask(reinterpret_cast<SplashSubobject *>(platform));
+    Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+    int show = !IsInputSuspended();
+    Eclipse::PlatformWin32 *pw = static_cast<Eclipse::PlatformWin32 *>(platform);
+    pw->unk58 = show;
+
+    LogShutdown(1589, 0x16, L"Initialize - Verify Platform capabilities");
+    if (!platform->IsSSESupported())
+    {
+        LogShutdown(1594, 0, L"Failed to ValidateCapabilities");
+        return false;
+    }
+
+    LogShutdown(1600, 0x16, L"Initialize - Resource Manager");
+    if (!ECResMan::SetUpSources(this))
+    {
+        LogShutdown(1604, 0, L"Failed to initialize ResourceManager");
+        return false;
+    }
+
+    LogShutdown(1630, 0x16, L"Initialize - World Database");
+    if (!InitializeWorldDatabase())
+    {
+        LogShutdown(1636, 0, L"Failed to initialize WorldDatabase");
+        return false;
+    }
+
+    LogShutdown(1643, 0x16, L"Initialize - Physics");
+    if (!InitializePhysics())
+    {
+        LogShutdown(1650, 0, L"Failed to initialize Physics");
+        CTlkTable::CreateGlobal(g_clientExoApp);
+        LocString message(408344u);
+        LocString caption(0x295d2u);
+        MessageBoxW(0, message.GetText()->c_str(), caption.GetText()->c_str(), MB_SYSTEMMODAL | MB_ICONWARNING);
+        return false;
+    }
+
+    LogShutdown(1667, 0x16, L"Initialize - Facial Animation");
+    if (!InitializeFacialAnimation())
+    {
+        LogShutdown(1672, 0, L"Failed to initialize facial animation");
+        return false;
+    }
+
+    LogShutdown(1676, 0x16, L"Initialize - Graphics");
+    if (!InitializeGraphics())
+    {
+        LogShutdown(1681, 0, L"Failed to initialize GraphicsSystems");
+        CTlkTable::CreateGlobal(g_clientExoApp);
+        LocString message(399578u);
+        LocString caption(0x295d2u);
+        MessageBoxW(0, message.GetText()->c_str(), caption.GetText()->c_str(), MB_SYSTEMMODAL | MB_ICONWARNING);
+        return false;
+    }
+
+    LogShutdown(1697, 0x16, L"Initialize - Input");
+    if (!InitializeInput())
+    {
+        LogShutdown(1702, 0, L"Failed to initialize InputSystem");
+        return false;
+    }
+
+    LogShutdown(1706, 0x16, L"Initialize - Console");
+    if (!InitializeConsole())
+    {
+        LogShutdown(1711, 0, L"Failed to initialize Console");
+        return false;
+    }
+
+    LogShutdown(1715, 0x16, L"Initialize - GUI");
+    if (!CreateGUISystem())
+    {
+        LogShutdown(1720, 0, L"Failed to initialize GUI");
+        return false;
+    }
+
+    LogShutdown(1724, 0x16, L"Initialize - Game");
+    if (!InitializeGame())
+    {
+        LogShutdown(1729, 0, L"Failed to initialize Game");
+        return false;
+    }
+
+    LogShutdown(1733, 0x16, L"Initialize - Sound");
+    if (!InitializeSound())
+    {
+        LogShutdown(1738, 0, L"Failed to initialize SoundSystem");
+        return false;
+    }
+
+    LogShutdown(1742, 0x16, L"Initialize - GUISounds");
+    if (!InitializeGUISounds())
+    {
+        LogShutdown(1747, 0, L"Failed to initialize GUI sounds");
+        return false;
+    }
+
+    LogShutdown(1751, 0x16, L"Initialize - Online Features");
+    if (!InitializeOnlineFeatures())
+    {
+        LogShutdown(1755, 0, L"Failed to initialize online component");
+    }
+
+    Resources::LoadCoreRimFiles(this);
+    Eclipse::IPlatform *__restrict window = platform;
+    g_splashScreenActive = false;
+    window->SetForegroundWindow();
+    return true;
 }
 
 // FUNCTION: 0x0040F000

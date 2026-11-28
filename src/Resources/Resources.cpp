@@ -32,7 +32,7 @@ class ResourceStringTemporary
 };
 // From src/Resources/0x00402100_Resources_LoadCoreRimFiles.cpp
 // FUNCTION: 0x00402100
-void Resources::LoadCoreRimFiles()
+void __fastcall Resources::LoadCoreRimFiles(EclipseGame *)
 {
     unsigned i = 0;
     if (s_coreRimCount > i)

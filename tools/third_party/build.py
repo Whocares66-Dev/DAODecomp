@@ -6,14 +6,15 @@ env['INCLUDE'] = T + r'\VC\INCLUDE;' + T + r'\SDK\Include'
 env['LIB'] = T + r'\VC\LIB;' + T + r'\SDK\Lib'
 env['PATH'] = T + r'\VC\Bin;' + env['PATH']
 BASE = ['/nologo','/c','/O2','/Oy','/GS','/EHsc','/Gy','/GF','/MT','/GR']
+BASE_OB1 = ['/nologo','/c','/O2','/Ob1','/Oy','/GS','/EHsc','/Gy','/GF','/MT','/GR']
 results = []
 
-def build(libname, srcdir, files, defs, extra_inc=()):
+def build(libname, srcdir, files, defs, extra_inc=(), base_flags=BASE):
     wd = os.path.join(TP, 'build', libname)
     if os.path.exists(wd): shutil.rmtree(wd)
     os.makedirs(wd)
     rec = dict(lib=libname+'.lib', srcdir=srcdir, files=files, defs=defs, ok=False, log='')
-    args = BASE + ['/D'+d for d in defs] + ['/I'+i for i in extra_inc]
+    args = base_flags + ['/D'+d for d in defs] + ['/I'+i for i in extra_inc]
     cmd = [T+r'\VC\Bin\cl.exe'] + args + [os.path.join(srcdir, f) for f in files]
     p = subprocess.run(cmd, cwd=wd, env=env, capture_output=True, text=True)
     rec['cl'] = 'cl ' + ' '.join(args) + ' ' + ' '.join(files)
@@ -33,7 +34,9 @@ def build(libname, srcdir, files, defs, extra_inc=()):
 S = TP + r'\src'
 # zlib
 zs = S + r'\zlib-1.2.3\zlib-1.2.3'
-build('zlib-1.2.3', zs, [f+'.c' for f in 'adler32 compress crc32 deflate inffast inflate inftrees trees uncompr zutil'.split()], [])
+zfiles = [f+'.c' for f in 'adler32 compress crc32 deflate inffast inflate inftrees trees uncompr zutil'.split()]
+build('zlib-1.2.3', zs, zfiles, [])
+build('zlib-1.2.3-O2Ob1', zs, zfiles, [], base_flags=BASE_OB1)
 # jpeg
 js = S + r'\libjpeg-6b\jpeg-6b'
 core = ('jcapimin jcapistd jccoefct jccolor jcdctmgr jchuff jcinit jcmainct jcmarker jcmaster jcomapi jcparam jcphuff jcprepct jcsample jctrans '
@@ -45,6 +48,8 @@ for var in ('nobs','ansi'):
     os.makedirs(cfg, exist_ok=True)
     shutil.copyfile(js+r'\jconfig.vc', cfg+r'\jconfig.h')
     build(name, js, [f+'.c' for f in core] + ['jmem%s.c' % var], [], [cfg])
+    if var == 'nobs':
+        build(name + '-O2Ob1', js, [f+'.c' for f in core] + ['jmem%s.c' % var], [], [cfg], base_flags=BASE_OB1)
 # tinyxml
 for ver in ('2.4.3','2.3.4'):
     ts = S + r'\tinyxml-%s\tinyxml' % ver

@@ -1,5 +1,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "AttackRecordList.h"
+#include "AttackRecord.h"
 #include "CProjectile.h"
 #include "CCArea.h"
 #include "CCCreature.h"
@@ -1079,6 +1080,176 @@ void CProjectile::Arrive(void *position)
         flyingSound->Stop(false);
     }
     state = 3;
+}
+
+typedef ProjectileCache::ProjectileEntry Row;
+static __forceinline Row *Lookup(unsigned key)
+{
+    return static_cast<Row *>(g_projectileCache.GetEntry(key));
+}
+typedef __declspec(align(16)) Math::Vector4f Vector;
+static __forceinline __m128 Packed(const Math::Vector4f &v)
+{
+    return _mm_load_ps(&v.x);
+}
+static __forceinline void Store(Math::Vector4f &out, __m128 v)
+{
+    _mm_store_ps(&out.x, v);
+}
+static __forceinline float RemainingW(__m128 d0, const Math::Vector4f &p)
+{
+    Vector d;
+    d.v = _mm_sub_ps(d0, p.v);
+    return sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+}
+
+// FUNCTION: 0x007E9170
+void CProjectile::UpdateFlying(float step)
+{
+    if (!launched)
+    {
+        Launch();
+        return;
+    }
+    __m128 destV;
+    unsigned int key;
+    Vector from;
+    Vector *pos;
+    Vector toDest;
+    {
+        Vector tmp;
+        GetDestination(&tmp);
+        key = projectileRow;
+        pos = &position;
+        from.x = pos->x;
+        float fromY = pos->y;
+        from.y = fromY;
+        from.z = pos->z;
+        toDest.v = _mm_sub_ps(tmp.v, from.v);
+        destV = tmp.v;
+    }
+    Vector newVel;
+    Row *row = Lookup(key);
+    Vector *v = &velocity;
+    __m128 updated;
+    if (!row->simulation)
+    {
+        float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
+        float len = sqrtf(lenSq);
+        key = projectileRow;
+        row = Lookup(key);
+        float speed = row->acceleration * step + len;
+        key = projectileRow;
+        row = Lookup(key);
+        float clamped;
+        if (speed > row->minSpeed)
+            clamped = speed;
+        else
+        {
+            key = projectileRow;
+            row = Lookup(key);
+            clamped = row->minSpeed;
+        }
+        key = projectileRow;
+        row = Lookup(key);
+        if (clamped < row->topSpeed)
+        {
+            key = projectileRow;
+            row = Lookup(key);
+            if (!(speed > row->minSpeed))
+            {
+                key = projectileRow;
+                row = Lookup(key);
+                speed = row->minSpeed;
+            }
+        }
+        else
+        {
+            key = projectileRow;
+            row = Lookup(key);
+            speed = row->topSpeed;
+        }
+        Vector dir;
+        Vector3 *normalized = Vector3::Normalized((Vector3 *)&dir, (Vector3 *)&toDest);
+        newVel.x = normalized->x * speed;
+        newVel.y = normalized->y * speed;
+        newVel.z = normalized->z * speed;
+        updated = Packed(newVel);
+    }
+    else
+    {
+        float gravityScale = mass;
+        newVel.x = gravityScale * s_gravity.x;
+        newVel.y = gravityScale * s_gravity.y;
+        newVel.z = gravityScale * s_gravity.z;
+        Vector gravityStep;
+        gravityStep.x = newVel.x * step;
+        gravityStep.y = newVel.y * step;
+        gravityStep.z = newVel.z * step;
+        updated = _mm_add_ps(Packed(*v), Packed(gravityStep));
+    }
+    __m128 origin = Packed(from);
+    Store(*v, updated);
+    Vector &delta = newVel;
+    delta.x = v->x * step;
+    delta.y = v->y * step;
+    delta.z = v->z * step;
+    __m128 next = _mm_add_ps(Packed(delta), origin);
+    Vector newPos;
+    Store(newPos, next);
+    Vector moveV;
+    moveV.v = _mm_sub_ps(next, origin);
+    float moveLenSq = moveV.x * moveV.x + moveV.y * moveV.y + moveV.z * moveV.z;
+    float moveLen = sqrtf(moveLenSq);
+    float destLenSq = toDest.x * toDest.x + toDest.y * toDest.y + toDest.z * toDest.z;
+    float destLen = sqrtf(destLenSq);
+    if (moveLen > destLen)
+        Store(newPos, destV);
+
+    Vector &hitPoint = toDest;
+    hitPoint.x = 0.0f;
+    hitPoint.y = 0.0f;
+    hitPoint.z = 0.0f;
+    bool hit;
+    {
+        unsigned int hitId;
+        hit = SweepCollision(&hitPoint, &hitId, &from, &newPos);
+        if (hit == true)
+        {
+            Store(newPos, Packed(ComputeStuckPosition(hitPoint)));
+            targetId = hitId;
+            AttackRecord *rec = GetAttackRecord();
+            if (rec->result != 3)
+                rec->result = 5;
+        }
+    }
+    SetPosition(&newPos, false);
+    __m128 previous = Packed(from);
+    Store(toDest, _mm_sub_ps(*(const __m128 *)pos, previous));
+    Vector &moved = toDest;
+    float travelledSq = moved.x * moved.x + moved.y * moved.y + moved.z * moved.z;
+    float travelled = sqrtf(travelledSq);
+    distanceFlown += travelled;
+    if (flyingSound)
+    {
+        flyingSound->Set3DPosition(&position);
+        flyingSound->Set3DVelocity(v);
+    }
+    bool stopped = travelled < 1.0e-6f;
+    key = projectileRow;
+    row = Lookup(key);
+    bool arrived = !row->simulation && RemainingW(destV, *pos) < 0.01f;
+    if (!stopped && !hit && !arrived)
+    {
+        Vector dirW;
+        Vector3 &dirV = *(Vector3 *)&dirW;
+        Vector3::Normalized(&dirV, (Vector3 *)v);
+        Quaternion &q = reinterpret_cast<Quaternion &>(toDest);
+        Quaternion::FromYawPitchRoll(&q, Vector3::ToAngle(dirV), Vector3::Elevation(&dirV), 0.0f);
+        SetModelRotation(&q);
+        return;
+    }
+    Arrive(&newPos);
 }
 
 // From src/Game/0x007E9630_CProjectile_Update.cpp

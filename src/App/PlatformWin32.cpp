@@ -252,9 +252,9 @@ bool Eclipse::PlatformWin32::IsSSESupported()
 }
 
 // FUNCTION: 0x00413E20
-void Eclipse::PlatformWin32::InitializePhysics()
+bool Eclipse::PlatformWin32::InitializePhysics()
 {
-    Physics::PhysicsManager::Get()->Initialize(1, 1);
+    return Physics::PhysicsManager::Get()->Initialize(1, 1);
 }
 
 // FUNCTION: 0x00413EF0

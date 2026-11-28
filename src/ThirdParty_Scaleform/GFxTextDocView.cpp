@@ -978,6 +978,7 @@ bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfC
     return rvVar;
 }
 
+// FUNCTION: 0x00997660
 void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, GFxDisplayContext &contextArg,
                                                    const Matrix &matArg, const Cxform &cxArg)
 {
@@ -1015,6 +1016,7 @@ void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, 
 
             GFxTextLineBuffer::Iterator litVar = documentArg.LineBuffer.FindLineByTextPos(hdescVar.GlyphIndex);
             bool rvVar = false;
+            UPInt indexInLineVar;
 
             GRectF lineRectVar, revLineRectVar;
             lineRectVar.Clear();
@@ -1026,15 +1028,21 @@ void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, 
                 GFxTextLineBuffer::Line &lineVar = *litVar;
                 if (!documentArg.LineBuffer.IsLineVisible(litVar.GetIndex()))
                     continue;
-                UPInt indexInLineVar;
                 if (lineVar.GetTextPos() < hdescVar.GlyphIndex)
-                    indexInLineVar = hdescVar.GlyphIndex + (hdescVar.GlyphNum - lenRemainingVar) - lineVar.GetTextPos();
+                {
+                    GFxTextLineBuffer::GlyphIterator skipVar = lineVar.Begin();
+                    indexInLineVar = 0;
+                    SInt remainVar = hdescVar.GlyphIndex - lineVar.GetTextPos();
+                    for (; remainVar > 0 && !skipVar.IsFinished(); ++skipVar)
+                    {
+                        remainVar -= skipVar.GetGlyph().GetLength();
+                        ++indexInLineVar;
+                    }
+                }
                 else
                 {
                     indexInLineVar = 0;
-
-                    lenRemainingVar -=
-                        lineVar.GetTextPos() - (hdescVar.GlyphIndex + (hdescVar.GlyphNum - lenRemainingVar));
+                    lenRemainingVar = hdescVar.GlyphNum - lineVar.GetTextPos() + hdescVar.GlyphIndex;
                 }
                 GFxTextLineBuffer::GlyphIterator gitVar = lineVar.Begin();
                 SInt advanceVar = 0;

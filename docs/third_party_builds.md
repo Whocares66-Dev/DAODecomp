@@ -5,6 +5,30 @@ INCLUDE=VC\INCLUDE;SDK\Include, LIB=VC\LIB;SDK\Lib from C:/toolchains/msvc8. Arc
 
 All builds succeeded. Source files are given relative to the extracted source dir (src\...).
 
+## zlib-1.2.3-O2Ob1.lib (exact match)
+
+- Status: built (matches `DAOrigins.exe` including static `deflate.c` helpers `_flush_pending`, `_fill_window`, `_deflate_stored`, `_deflate_fast`, `_deflate_slow` with 0 non-relocation byte diffs; `/O2` without `/Ob1` over-inlined static helpers)
+- Source URL: https://zlib.net/fossils/zlib-1.2.3.tar.gz
+- Archive SHA-256 (zlib-1.2.3.tar.gz): `1795c7d067a43174113fdf03447532f373e1c6c57c08d61d9e4e9be5e244b05e`
+- Source dir: `src\zlib-1.2.3\zlib-1.2.3`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR adler32.c compress.c crc32.c deflate.c inffast.c inflate.c inftrees.c trees.c uncompr.c zutil.c`
+- lib command: `lib /nologo /OUT:zlib-1.2.3-O2Ob1.lib adler32.obj compress.obj crc32.obj deflate.obj inffast.obj inflate.obj inftrees.obj trees.obj uncompr.obj zutil.obj`
+- Files (10): adler32.c, compress.c, crc32.c, deflate.c, inffast.c, inflate.c, inftrees.c, trees.c, uncompr.c, zutil.c
+- Warnings/errors: none
+
+## libjpeg-6b-jmemnobs-O2Ob1.lib (exact match)
+
+- Status: built (matches `DAOrigins.exe` including static `jchuff.c` helpers `_emit_bits`, `_encode_one_block`, `_encode_mcu_huff` with 0 non-relocation byte diffs; `/O2` without `/Ob1` over-inlined static helpers)
+- Source URL: https://www.ijg.org/files/jpegsrc.v6b.tar.gz
+- Archive SHA-256 (jpegsrc.v6b.tar.gz): `75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d`
+- Source dir: `src\libjpeg-6b\jpeg-6b`
+- Defines: none
+- cl command: `cl /nologo /c /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /I<dir containing jconfig.h copied from jconfig.vc> jcapimin.c ... jmemmgr.c jmemnobs.c`
+- lib command: `lib /nologo /OUT:libjpeg-6b-jmemnobs-O2Ob1.lib jcapimin.obj ... jmemmgr.obj jmemnobs.obj`
+- Files (46): same 46 files as `libjpeg-6b-jmemnobs.lib`
+- Warnings/errors: none
+
 ## zlib-1.2.3.lib
 
 - Status: built

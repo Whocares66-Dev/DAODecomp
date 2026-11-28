@@ -274,7 +274,7 @@ bool CClientExoApp::Initialize()
     g_VirtualMachine = new CVirtualMachine(L".ncc", L".nsc", L".ndc");
     clientVirtualMachineCommands = new CClientVirtualMachineCommands;
     g_VirtualMachine->SetCommandImplementer((CVirtualMachineCmdImplementer *)clientVirtualMachineCommands);
-    ((void(__fastcall *)(CClientExoApp *)) & CTlkTable::CreateGlobal)(this);
+    CTlkTable::CreateGlobal(this);
     unsigned seed = (unsigned)_time64(0);
     srand(seed);
     g_randomSeed = seed;

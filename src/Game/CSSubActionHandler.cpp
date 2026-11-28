@@ -3623,3 +3623,64 @@ void CCItem::AddReservationIfAbsent(unsigned int id)
         // does); this unit's own std::vector<unsigned int>::push_back is 0x007A8330
         reinterpret_cast<std::vector<void *> *>(&reservations)->push_back(reinterpret_cast<void *const &>(id));
 }
+
+// FUNCTION: 0x007A6150
+int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
+{
+    CCCreature *creature = owner->GetCreature();
+    if (!creature)
+        return -1;
+
+    unsigned int id = subAction->data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(id);
+    if (!target || target->ForScript_IsDead())
+        return -7;
+
+    SetWeaponState(creature, 1, 0);
+    CDataArrays *data = subAction->data;
+    if (data->GetInteger(1) == 1)
+    {
+        CDataArrays *prepare = new CDataArrays;
+        prepare->SetObject(0, id);
+        creature->AddSubAction(0x27, reinterpret_cast<int>(prepare), 0, 0, 0);
+        CDataArrays *attack = new CDataArrays;
+        attack->SetObject(0, id);
+        attack->SetInteger(2, subAction->data->GetInteger(2));
+        creature->AddSubAction(2, reinterpret_cast<int>(attack), 0, 0, 0);
+        return 1;
+    }
+
+    bool turnAttack = false;
+    if (creature->GetAppearanceHasTurnAttacks())
+    {
+        struct
+        {
+            Math::Vector4f strike;
+            Math::Vector4f offset;
+            __declspec(align(16)) Vector3 direction;
+        } vectors;
+        target->GetStrikePoint(&vectors.strike, reinterpret_cast<int>(&creature->position));
+        vectors.offset.v = _mm_sub_ps(vectors.strike.v, creature->position.v);
+        Vector3::Normalized(&vectors.direction, reinterpret_cast<const Vector3 *>(&vectors.offset));
+        float angle = Vector3::AngleBetweenUnitDegrees(&creature->orientation, &vectors.direction);
+        float delta = static_cast<float>(angle - 90.0);
+        volatile float magnitude = static_cast<float>(fabs(static_cast<double>(delta)));
+        turnAttack = magnitude <= 45.0f;
+    }
+    if (!turnAttack)
+    {
+        CDataArrays *prepare = new CDataArrays;
+        prepare->SetObject(0, id);
+        creature->AddSubAction(0x27, reinterpret_cast<int>(prepare), 0, 0, 0);
+        CDataArrays *attack = new CDataArrays;
+        attack->SetObject(0, id);
+        attack->SetInteger(2, subAction->data->GetInteger(2));
+        creature->AddSubAction(1, reinterpret_cast<int>(attack), 0, 1, 0);
+        return 1;
+    }
+
+    CDataArrays *turn = new CDataArrays;
+    turn->SetObject(0, id);
+    creature->AddSubAction(0x0d, reinterpret_cast<int>(turn), 0, 1, 0);
+    return 1;
+}

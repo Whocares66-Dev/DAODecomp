@@ -36,7 +36,7 @@ class PlatformWin32 : public IPlatform
     virtual void *GetClientRect(int *out);                           // 0x00413DD0
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed); // 0x00413D70
     virtual bool IsSSESupported();                                   // 0x00413E10
-    virtual void InitializePhysics();                                // 0x00413E20
+    virtual bool InitializePhysics();                                // 0x00413E20
     virtual ECBase::ECString GetExecutableVersion();                 // 0x004142C0
 
     bool HideMainWindow();                                         // 0x004138F0

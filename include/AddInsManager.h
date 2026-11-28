@@ -60,8 +60,8 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     static bool __stdcall SetModuleTalkTable(const ECBase::ECString *name, int a,
                                              bool b);        // 0x005ED030
     bool IsModuleAddInEnabled(const ECBase::ECString &name); // 0x005EF0B0
-    void MountResources(const ECBase::ECString &moduleName,
-                        bool mount); // 0x005EF460
+    int MountResources(const ECBase::ECString &moduleName,
+                       bool mount); // 0x005EF460
     void CollectEnabledAddInNames(const ECBase::ECString &filter, unsigned char decorate,
                                   std::vector<ECBase::ECString> &names); // 0x005F33F0
     void ParsePrereqItem(NXU::TiXmlAttribute *attribute,
