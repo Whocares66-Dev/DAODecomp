@@ -101,10 +101,10 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual int GetKind();
     virtual void *GetExportValue(int, unsigned char *);
     virtual void SetRoom(void *);
-    virtual void vf40();
+    virtual int vf40(); // 0x0086B4D0, slot 16 returns roomId
     virtual void UpdateWorldTransform(void *, void *, void *);
     virtual void UpdateBindPose(void *);
-    virtual bool ApplyMorph(void *, int, int);
+    virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();
     virtual void CreatePhysicsActors(void *);
     virtual void AttachPhysicsActors(void *);

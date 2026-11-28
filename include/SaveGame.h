@@ -23,6 +23,7 @@ class SaveGame
   public:
     typedef std::pair<ECBase::ECString, ECBase::ECString> AddInNames;
 
+    void RecordStorySoFarLevelUp();                                                                    // 0x00646740
     SaveGame();                                                                                        // 0x00642BA0
     ~SaveGame();                                                                                       // 0x00642E50
     bool IsFileValid();                                                                                // 0x00642BD0

@@ -220,6 +220,19 @@ inline DialogHandler *ConstructHandler(void *storage, bool (CClientExoApp::*fn)(
 }
 
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
+#include "GraphicsDriver.h"
+
+static __forceinline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from,
+                                            const ECBase::ECString &to)
+{
+    name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
+
+static __forceinline void LoadModuleRim(const ECBase::ECString &name, int fallback)
+{
+    ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), false, 0, 0, fallback, fallback, fallback);
+}
+
 // FUNCTION: 0x005D42C0
 void CClientExoApp::DestroyInstance()
 {
@@ -1969,4 +1982,29 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
 void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
 {
     timeScaleHolds.push_back(creatureId);
+}
+
+// FUNCTION: 0x005D5080
+int CClientExoApp::LoadModuleResources(int /*unused*/)
+{
+    if (this->unk110 == 0)
+    {
+        reinterpret_cast<Stub *>(this)->ReturnTrue();
+        this->unk110 = new GraphicsDriver();
+    }
+    if (this->projectileManager == 0)
+    {
+        this->projectileManager = new CProjectileManager();
+    }
+    if (this->groupHostility == 0)
+    {
+        this->groupHostility = new GroupHostility();
+    }
+    ModuleResourceManager *manager = this->moduleResourceManager;
+    ECBase::ECString moduleName(manager->loadedModuleName);
+    ReplaceModuleText(moduleName, L" ", L"");
+    g_tlkTable->LoadTables(moduleName);
+    LoadModuleRim(L"moduleglobal.rim", -1);
+    LoadModuleRim(L"extradesignerscripts.rim", -1);
+    return 1;
 }

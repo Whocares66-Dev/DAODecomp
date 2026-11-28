@@ -95,3 +95,18 @@ Graphics::MaterialState::~MaterialState()
     deviceStates.Clear(false);
     samplerStates.Clear(false);
 }
+
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+
+// FUNCTION: 0x004FBA20
+void Graphics::MaterialState::Clone(void *into)
+{
+    Multithreading::SynchSafePointer<MaterialState> &copy =
+        *static_cast<Multithreading::SynchSafePointer<MaterialState> *>(into);
+    GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    copy = new MaterialState(driver);
+    copy.Get()->SetName(name);
+    copy.Get()->deviceStates = deviceStates;
+    copy.Get()->samplerStates = samplerStates;
+    copy.Get()->self.MakeWeak();
+}

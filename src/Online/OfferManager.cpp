@@ -1,4 +1,5 @@
 #include "OfferManager.h"
+#include "IGUISystem.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
@@ -89,6 +90,11 @@ template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString
 static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
+
+namespace GUI
+{
+void __stdcall ShowDialogBoxOk(unsigned int stringId);
 }
 
 // FUNCTION: 0x00497670
@@ -1073,4 +1079,104 @@ bool __stdcall OfferManager::HasOffer(int unused, const ECBase::ECString &name)
         }
     }
     return result;
+}
+
+// FUNCTION: 0x004A18D0
+void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
+{
+    bool success = false;
+    unsigned int dialog = 0x615c8;
+    {
+        TiXmlDocument doc("PurchaseResponse");
+        doc.Parse(response->ToNarrow().c_str(), 0, 0);
+        TiXmlNode *err = doc.FirstChild("error");
+        if (err && err->vf14())
+        {
+            const char *text = err->vf14()->GetText();
+            if (text)
+            {
+                ECBase::ECString s(text);
+                s = s.Trim(L"\n\t ");
+                if (s.EqualsNoCase(L"0"))
+                {
+                    success = true;
+                    dialog = 0x615c7;
+                    if (!Stub::ReturnFalse())
+                    {
+                        if (EngineServices::Get() != 0)
+                        {
+                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x769,
+                                       0x2e, L"Purchase successful.");
+                        }
+                    }
+                }
+                else
+                {
+                    if (!Stub::ReturnFalse())
+                    {
+                        if (EngineServices::Get() != 0)
+                        {
+                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x76d,
+                                       0x2e, L"Purchase failed: %s.", s.c_str());
+                        }
+                    }
+                }
+            }
+            if (!success)
+            {
+                TiXmlElement *failure = err->FirstChildElement("failure");
+                if (failure)
+                {
+                    ECBase::ECString cause;
+                    cause = failure->Attribute("cause");
+                    if (cause.EqualsNoCase(L"INSUFFICIENT_BALANCE"))
+                    {
+                        dialog = 0x60ac8;
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (!Stub::ReturnFalse())
+            {
+                if (EngineServices::Get() != 0)
+                {
+                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x782, 0x2e,
+                               L"Bad purchase response.");
+                }
+            }
+        }
+        if (g_clientExoApp && g_clientExoApp->guiSystem)
+        {
+            if (EclipseGame::Get() != 0)
+            {
+                ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
+                ContentManager *dialogContext = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
+                if (cm && dialogContext)
+                {
+                    if (success)
+                    {
+                        cm->AddDownloadingContentForSelectedOffer();
+                        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+                        if (&f->dadm != 0)
+                        {
+                            f->dadm.RequestEntitlementRefresh();
+                        }
+                    }
+                    if (g_clientExoApp)
+                    {
+                        IGUISystem *g = g_clientExoApp->guiSystem;
+                        if (g)
+                        {
+                            g->CloseScene(0x3d);
+                        }
+                    }
+                    typedef void(__thiscall * ShowDialog)(ContentManager *, unsigned int);
+                    reinterpret_cast<ShowDialog>(&GUI::ShowDialogBoxOk)(dialogContext, dialog);
+                }
+            }
+        }
+        RequestWalletBalance();
+    }
 }

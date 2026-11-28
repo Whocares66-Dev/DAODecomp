@@ -1,5 +1,6 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Texture.h"
 #include <intrin.h>
@@ -964,3 +965,74 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
     }
 }
 } // namespace Graphics
+
+// FUNCTION: 0x004F3050
+bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *request, void *passBlock)
+{
+    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
+    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
+    unsigned int key = parameter->nameId;
+    void *value = 0;
+    unsigned int size = 0;
+    switch (parameter->vf18())
+    {
+    case 0: {
+        typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureValues;
+        TextureValues &textures = reinterpret_cast<TextureValues &>(textureParameters);
+        TextureValues::Iterator pos = textures.Find(key);
+        if (pos.valid)
+        {
+            value = &textures.ValueOrDefault(pos);
+            size = 8;
+        }
+        break;
+    }
+    case 2: {
+        Map<unsigned int, void *>::Iterator pos = vector4Providers.TryFind(key);
+        if (pos.valid)
+        {
+            value =
+                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(vector4Providers.ValueOrDefault(pos))->Get();
+            size = 16;
+        }
+        break;
+    }
+    case 3: {
+        Map<unsigned int, void *>::Iterator pos = vector4ArrayProviders.TryFind(key);
+        if (pos.valid)
+        {
+            IParameterValueProvider<Vector4Array> *provider =
+                static_cast<IParameterValueProvider<Vector4Array> *>(vector4ArrayProviders.ValueOrDefault(pos));
+            Vector4Array *array = static_cast<Vector4Array *>(provider->Get());
+            value = array->DataOrNull();
+            size = array->InlineSize() * 16;
+        }
+        break;
+    }
+    case 1: {
+        Map<unsigned int, void *>::Iterator pos = floatProviders.TryFind(key);
+        if (pos.valid)
+        {
+            value = static_cast<IParameterValueProvider<float> *>(floatProviders.ValueOrDefault(pos))->Get();
+            size = 4;
+        }
+        break;
+    }
+    case 5: {
+        Map<unsigned int, void *>::Iterator pos = matrixProviders.TryFind(key);
+        if (pos.valid)
+        {
+            value =
+                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(matrixProviders.ValueOrDefault(pos))->Get();
+            size = 64;
+        }
+        break;
+    }
+    }
+    if (value)
+    {
+        parameter->SetValue(value, size, passBlock);
+        return true;
+    }
+    return false;
+}

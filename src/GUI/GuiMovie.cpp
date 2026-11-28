@@ -44,6 +44,11 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
 // Zero-initialized fallback referenced by the original batch reader.
 extern GFxValue DAT_00C313D0;
 
+#include "Multithreading/ScopedLock.h"
+#include "Eclipse/IGraphicsInternal.h"
+extern Multithreading::Mutex g_observerMutex;
+extern Eclipse::IGraphicsInternal *g_graphics;
+
 // FUNCTION: 0x00510FA0
 GPtr<GFxMovieView> GuiMovie::GetMovieView()
 {
@@ -493,4 +498,16 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
             }
         }
     }
+}
+
+// FUNCTION: 0x0051A2F0
+void GuiMovie::Reset()
+{
+    RemoveFromRenderer();
+    Multithreading::ScopedLock lock(&g_observerMutex, false);
+    if (g_graphics && g_graphics->GetByte_0x16C())
+        lock.Lock(-1);
+    observersByLabel.map.clear();
+    observersById.DeleteValues();
+    state = 0;
 }

@@ -844,7 +844,7 @@ copyA2:
 }
 
 // FUNCTION: 0x0055EC80
-bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, int arg2, int mode)
+bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int mode)
 {
     ObjectNodeBlueprint *volatile *vbp = (ObjectNodeBlueprint *volatile *)&blueprint;
     *(__m128 *)&restTranslation = (*vbp)->translation.v;

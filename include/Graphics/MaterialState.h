@@ -30,6 +30,7 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     int GetDword_0x4C();
     bool IsValid();
     void AddDeviceStatePair(void *pair);                    // 0x004FA480
+    void SetName(const ECBase::ECString &name);             // 0x0050C500
     void Clone(void *into);                                 // 0x004FBA20
     ECBase::ECString name;                                  // +0x08 (0x004FB734)
     bool valid;                                             // +0x24 (0x004FB78E)

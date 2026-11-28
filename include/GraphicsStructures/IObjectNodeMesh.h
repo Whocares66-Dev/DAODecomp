@@ -2,6 +2,7 @@
 
 namespace GraphicsStructures
 {
+class VertexElement;
 class IObjectNodeMesh
 {
   public:
@@ -13,6 +14,6 @@ class IObjectNodeMesh
     virtual void SetVertexPositions(void *) = 0;
     virtual bool SetColor(void *value) = 0;
     virtual void ReplaceMesh(void *name) = 0;
-    virtual void RebuildRenderMesh() = 0;
+    virtual bool RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *declaration) = 0;
 };
 } // namespace GraphicsStructures

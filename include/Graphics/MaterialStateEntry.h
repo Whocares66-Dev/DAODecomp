@@ -2,7 +2,8 @@
 // Drafted by tools/gen_headers.py for Graphics::MaterialStateEntry: verify and
 // fix; every line is from what matched files prove. sizeof 0x44 (structs.csv /
 // matched files), 0 virtual slots own, 0 overrides.
-#include <string>
+#include "ECBase/ECString.h"
+#include <map>
 #include <stddef.h>
 class MaterialStateEntry;
 class MaterialStateMap;
@@ -16,14 +17,15 @@ class MaterialStateEntry
     MaterialStateEntry &operator=(const MaterialStateEntry &o); // 0x004FA350
     ~MaterialStateEntry();                                      // 0x004FA860
 
-    int unk0;           // +0x0
-    int unk4;           // +0x4
-    int unk8;           // +0x8
-    unsigned char unkC; // +0xC
-    char pad_000D[0x3]; // +0xD nothing proves a field here
-    int unk10;          // +0x10
-    char unk14[20];     // +0x14, type MaterialStateMap has no real header yet: bytes
-    std::string unk28;  // +0x28
+    int unk0;                 // +0x0
+    int unk4;                 // +0x4
+    int unk8;                 // +0x8
+    unsigned char unkC;       // +0xC
+    char pad_000D[0x3];       // +0xD nothing proves a field here
+    int unk10;                // +0x10
+    std::map<int, int> unk14; // +0x14, as in MaterialSamplerState
+    int unk20, unk24;
+    ECBase::PoolCharString unk28; // +0x28
 };
 } // namespace Graphics
 typedef char Graphics__MaterialStateEntry_off_unk0[offsetof(Graphics::MaterialStateEntry, unk0) == 0x0 ? 1 : -1];

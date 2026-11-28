@@ -1,4 +1,7 @@
 #include "NameEntryPool.h"
+#include "Multithreading/ScopedLock.h"
+
+template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 
 // FUNCTION: 0x004E79D0
 void NameEntryPool::ReleaseAllEntries()
@@ -13,4 +16,29 @@ void NameEntryPool::ReleaseAllEntries()
         } while (i < inUse);
     }
     inUse = 0;
+}
+
+// FUNCTION: 0x004E78B0
+void NameEntryPool::ReleaseEntry(ScriptVariableNames::Entry **p)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = slots.IndexOf(*p);
+    if (idx == 0xffffffff)
+        return;
+    if (idx >= inUse)
+        return;
+    (*p)->~Entry();
+    --inUse;
+    slots[idx] = slots[inUse];
+    slots[inUse] = *p;
+    *p = 0;
+}
+
+// FUNCTION: 0x004E7A20
+NameEntryPool::~NameEntryPool()
+{
+    ReleaseAllEntries();
+    for (unsigned int i = 0; i < blocks.size(); ++i)
+        ::operator delete(blocks[i]);
 }

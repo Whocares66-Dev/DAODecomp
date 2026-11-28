@@ -55,6 +55,14 @@ template <> __forceinline FloatAttributeArray::~ECDynArray()
 {
 }
 
+typedef ECBase::ECDynArray<unsigned int> UIntArray;
+template <> UIntArray::ECDynArray(unsigned int);
+template <> UIntArray &UIntArray::operator=(const UIntArray &);
+template <> void std::vector<unsigned int>::_Tidy() throw();
+template <> __forceinline UIntArray::~ECDynArray()
+{
+}
+
 template <class T> void ECBase::ECDynArray<T>::Reset(int, void *destination)
 {
     *static_cast<ECDynArray<T> *>(destination) = ECDynArray<T>(0);
@@ -77,3 +85,9 @@ template void UnsignedAttributeArray::Reset(int, void *);
 
 // FUNCTION: 0x007B7960 ECBase::ECDynArray<SmartData::Attribute<float>>::Reset
 template void FloatAttributeArray::Reset(int, void *);
+
+// FUNCTION: 0x00634DB0
+template <> void UIntArray::Reset(int, void *destination)
+{
+    *static_cast<UIntArray *>(destination) = UIntArray(0);
+}

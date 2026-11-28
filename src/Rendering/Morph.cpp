@@ -165,3 +165,42 @@ Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile *flatFile)
 }
 
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x00569CD0
+void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
+{
+    *main = 0;
+    *other = 0;
+    *main += GetListByteSize() + sizeof(Morph);
+    *main += name.size() * 2;
+    int own = 0, shared = 0;
+    StringMap<NodeInfo>::Cursor pos = nodes.First();
+    while (pos.second)
+    {
+        nodes.GetValue(pos).GetMemoryFootprint(&own, &shared);
+        *main += own + (pos.second ? pos.first->first : nodes.name).size() * 2;
+        *other += shared;
+        nodes.Next(pos);
+    }
+    unsigned count = unk90.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+        *main += unk90[i].size() * 2;
+    count = unkA0.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+        *main += unkA0[i].size() * 2;
+}
+
+// A hash-map insertion copies the material name and the node into one map entry.
+// FUNCTION: 0x005694B0 std::pair<ECBase::ECString,GraphicsStructures::Morph::NodeInfo>::pair
+template std::pair<const ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::pair(
+    const std::pair<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> &);
+
+typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
+template __declspec(noinline) MorphNodeTable::hash_map(const key_compare &traits, const allocator_type &alloc);
+
+// FUNCTION: 0x0056B040
+template <>
+StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo value)
+    : map(MorphNodeTable::key_compare(), MorphNodeTable::allocator_type()), defaultValue(value)
+{
+}

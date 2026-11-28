@@ -1172,3 +1172,29 @@ template <> void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
         resize(0, 0);
     }
 }
+
+template <class Iterator> static __forceinline Iterator AdvanceIterator(Iterator it, unsigned int offset)
+{
+    it += offset;
+    return it;
+}
+
+template <class T> void ECBase::ECDynArray<T>::RemoveRange(unsigned int index, unsigned int count)
+{
+    if (RawFirst() && index < size())
+    {
+        if (index + count >= size())
+            erase(AdvanceIterator(begin(), index), end());
+        else
+            erase(AdvanceIterator(begin(), index), AdvanceIterator(AdvanceIterator(begin(), index), count));
+    }
+}
+
+// FUNCTION: 0x00617B30 ECBase::ECDynArray<std::pair<unsigned int,float>>::RemoveRange
+template void ECBase::ECDynArray<std::pair<unsigned int, float> >::RemoveRange(unsigned int, unsigned int);
+
+// FUNCTION: 0x00A479A0 ECBase::ECDynArray<Vector3>::RemoveRange
+template void ECBase::ECDynArray<Vector3>::RemoveRange(unsigned int, unsigned int);
+
+// FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray
+template ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray(unsigned int);

@@ -1,4 +1,6 @@
 #include "CCObject.h"
+#include "CResGFF.h"
+#include "CResRef.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
 #include "AnimationEvent.h"
@@ -211,11 +213,6 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
     }
 }
 
-template <>
-inline __declspec(noinline) void std::vector<EventListenerEntry *>::push_back(EventListenerEntry *const &val)
-{
-    this->insert(this->end(), val);
-}
 template <>
 inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator where,
                                                                                 const int &val)
@@ -3714,4 +3711,114 @@ std::list<unsigned int> *CCObject::GetProjectileQueue()
         projectileQueue = new ProjectileQueue;
     }
     return projectileQueue;
+}
+
+static __forceinline void ReadEventListener(ECBase::ECDynArray<EventListenerEntry *> &listeners, EventListener *reader,
+                                            EventListenerEntry *const &entry, CResGFF *gff, unsigned *item)
+{
+    reader->ReadFromGff3(gff, item);
+    listeners.push_back(entry);
+}
+
+// FUNCTION: 0x0069AAD0
+int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
+{
+    int success;
+    int result;
+    __declspec(align(16)) Math::Vector4f pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    float x = position.x;
+    pos.x = gff->ReadFieldFLOAT(handle, "XPosition", &success, x);
+    result = success & 1;
+    float y = position.y;
+    pos.y = gff->ReadFieldFLOAT(handle, "YPosition", &success, y);
+    result &= success;
+    float z = position.z;
+    pos.z = gff->ReadFieldFLOAT(handle, "ZPosition", &success, z);
+    result &= success;
+    SetPosition(&pos, false);
+    placementRotation.x = gff->ReadFieldFLOAT(handle, "XOrientation", &success, 0.0f);
+    result &= success;
+    placementRotation.y = gff->ReadFieldFLOAT(handle, "YOrientation", &success, 0.0f);
+    result &= success;
+    placementRotation.z = gff->ReadFieldFLOAT(handle, "ZOrientation", &success, 0.0f);
+    result &= success;
+    placementRotation.w = gff->ReadFieldFLOAT(handle, "WOrientation", &success, 1.0f);
+    result &= success;
+    {
+        __declspec(align(16)) Math::Vector4f axis;
+        SetOrientation(
+            reinterpret_cast<const __m128 *>(placementRotation.GetYAxis(reinterpret_cast<Vector3 *>(&axis))));
+    }
+    ForScript_SetLocName(gff->ReadFieldCExoLocString(handle, "LocName", &success, *nameAttribute.GetValueAddress()));
+    result &= success;
+    ECBase::ECString tag = gff->ReadFieldCExoString(handle, "Tag", &success, tagText);
+    if (tag.size())
+        tagText = tag;
+    int activeValue = gff->ReadFieldINT(handle, "Active", &success, 0);
+    if (success)
+        active = activeValue != 0;
+    ResRef temp = gff->ReadFieldCResRef(handle, "TemplateResRef", &success, CResRef(""));
+    if (success)
+        temp.ToString(&wsA);
+    ResRef event = gff->ReadFieldCResRef(handle, "EventScript", &success, CResRef(""));
+    if (success && reinterpret_cast<CResRef &>(event).GetLength())
+    {
+        ECBase::ECString s;
+        event.ToString(&s);
+        eventScriptName = s;
+        eventScriptSet = 0;
+    }
+    destroyable = gff->ReadFieldBYTE(handle, "IsDestroyable", &success, destroyable) != 0;
+    plot = gff->ReadFieldBYTE(handle, "Plot", &success, plot) != 0;
+    immortal = gff->ReadFieldBYTE(handle, "Immortal", &success, (unsigned char)immortal);
+    unsigned eventScripts, item;
+    // GetList fills this opaque 20-byte GFF3 list handle.
+    struct
+    {
+        char bytes[20];
+    } list;
+    gff->GetStruct(reinterpret_cast<int *>(&eventScripts), handle, "EventScripts");
+    gff->GetList(&list, &eventScripts, "EnabledEvents");
+    int i = 0;
+    while (i < static_cast<int>(gff->GetListCount(&list)))
+    {
+        gff->GetListElement(&item, &list, i);
+        int id = gff->ReadFieldINT(&item, "EventId", &success, 0);
+        std::set<int>::iterator it = disabledEvents.end();
+        --it;
+        disabledEvents.insert(it, id);
+        ++i;
+    }
+    gff->GetList(&list, &eventScripts, "EventListeners");
+    for (i = 0; i < static_cast<int>(gff->GetListCount(&list)); ++i)
+    {
+        gff->GetListElement(&item, &list, i);
+        EventListener *listener = new EventListener;
+        ReadEventListener(eventListeners, listener, reinterpret_cast<EventListenerEntry *>(listener), gff, &item);
+    }
+    field3B4 = gff->ReadFieldDWORD(handle, "LastHostileActor", &success, field3B4);
+    reactionOverrideSet = gff->ReadFieldBYTE(handle, "GroupOverridden", &success, (unsigned char)reactionOverrideSet);
+    reactionOverrideValue =
+        gff->ReadFieldBYTE(handle, "GroupForceHsti", &success, (unsigned char)reactionOverrideValue);
+    groupId = gff->ReadFieldDWORD(handle, "GroupId", &success, groupId);
+    teamId = gff->ReadFieldINT(handle, "TeamId", &success, teamId);
+    field3C8 = teamId;
+    _ReadWriteBarrier();
+    int level = aiLevel;
+    level = gff->ReadFieldINT(handle, "AILevel", &success, level);
+    if (success)
+    {
+        SetAILevel(level);
+        aiLevelLock = 1;
+    }
+    interactionRadius = gff->ReadFieldFLOAT(handle, "InteractRadius", &success, interactionRadius);
+    int effect[3] = {0, 0, 0};
+    static_cast<SEffectsHolder *>(this)->ReadFromSave(gff, handle, effect);
+    scriptVariables.ReadFromGff3(gff, reinterpret_cast<unsigned int>(handle), 1, (flags & 1) != 1);
+    reinterpret_cast<CResRef &>(resRef).CopyLowered(reinterpret_cast<const CResRef &>(
+        gff->ReadFieldCResRef(handle, "Conversation", &success, reinterpret_cast<const CResRef &>(resRef))));
+    return result;
 }

@@ -27,18 +27,18 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     ObjectNodeMesh(void *owner, void *blueprint);              // 0x0055B860
     virtual ~ObjectNodeMesh();                                 // 0x0055B280
     virtual void UpdateWorldTransform(void *, void *, void *); // 0x0055A450
-    virtual bool ApplyMorph(void *, int, int);
+    virtual bool ApplyMorph(void *, bool highLod, int);
     virtual void BakeWorldPlacement();             // 0x0055AD80
     virtual void CollectResourceFootprint(void *); // 0x0055A900
     virtual void GetMemoryFootprint(int *, int *); // 0x00559EB0
     virtual void *LockVertexBuffer(void **, unsigned int *);
     virtual void *LockIndexBuffer(unsigned int *, unsigned int *);
-    virtual void UnlockVertexBuffer();       // 0x0055A3B0
-    virtual void UnlockIndexBuffer();        // 0x0055A400
-    virtual void SetVertexPositions(void *); // 0x0055ABD0
-    virtual bool SetColor(void *);           // 0x00559E10
-    virtual void ReplaceMesh(void *name);    // 0x0055BC10
-    virtual void RebuildRenderMesh();
+    virtual void UnlockVertexBuffer();                                                            // 0x0055A3B0
+    virtual void UnlockIndexBuffer();                                                             // 0x0055A400
+    virtual void SetVertexPositions(void *);                                                      // 0x0055ABD0
+    virtual bool SetColor(void *);                                                                // 0x00559E10
+    virtual void ReplaceMesh(void *name);                                                         // 0x0055BC10
+    virtual bool RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *declaration); // 0x0055B680
     virtual void *GetName();              // both bases' slot (thunk 0x005B2480 in the +0x180 table)
     virtual int GetPrimitiveCount();      // 0x00559FA0
     virtual int GetVertexCount();         // 0x00563790
@@ -77,12 +77,12 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual unsigned char GetByte1CA();                           // slot 36, 0x0055B470
     static void *Construct(void *where, void *owner,
                            void *blueprint); // 0x0057CB20
-    static void *__stdcall MergeVertexDeclarations(VertexElement *declA,
-                                                   VertexElement *declB); // 0x0055A7C0
-    void CreateMaterialInstance(const ECBase::ECString *name);            // 0x0055A050
-    void ApplyTextureVariant();                                           // 0x0055AB10 (no arguments, plain ret;
-                                // Object::SetTextureVariant 0x005459E0 calls it
-                                // per mesh node)
+    void *MergeVertexDeclarations(VertexElement *declA,
+                                  VertexElement *declB);       // 0x0055A7C0
+    void CreateMaterialInstance(const ECBase::ECString *name); // 0x0055A050
+    void ApplyTextureVariant();                                // 0x0055AB10 (no arguments, plain ret;
+                                                               // Object::SetTextureVariant 0x005459E0 calls it
+                                                               // per mesh node)
 
     void OverrideTextures(void *textures);                               // 0x00559D60 (forwards to the material
                                                                          // instance at +0x150)

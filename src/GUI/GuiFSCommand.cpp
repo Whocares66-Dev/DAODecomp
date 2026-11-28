@@ -139,6 +139,15 @@ __forceinline void PlayEvent(const ECBase::ECString &eventName)
     GUI::GUIManager::Get()->PlaySound((void *)&eventName);
 }
 
+typedef std::vector<ECBase::ECString> GuiStringVector;
+template <> GuiStringVector::iterator GuiStringVector::erase(iterator, iterator);
+
+static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
+                                          GuiStringVector::iterator last)
+{
+    strings.erase(first, last);
+}
+
 // FUNCTION: 0x0051B3A0
 void GuiFSCommand::Warning(int unused, const char *text)
 {
@@ -1144,4 +1153,16 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
     unsigned char has = EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(s);
     ret.SetBoolean(reinterpret_cast<bool &>(has));
     movie->SetFSCommandReturnValue(ret);
+}
+
+// FUNCTION: 0x0051F910
+template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count)
+{
+    if (index < size())
+    {
+        if (index + count >= size())
+            EraseGuiStrings(*this, begin() + index, end());
+        else
+            EraseGuiStrings(*this, begin() + index, begin() + index + count);
+    }
 }

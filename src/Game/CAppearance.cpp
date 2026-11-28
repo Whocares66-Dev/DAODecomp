@@ -1452,3 +1452,119 @@ CAppearance::CAppearance(const CAppearance &src)
       headMorphName((CopyPartState(*this, src), src.headMorphName)), morphRef(src.morphRef)
 {
 }
+
+#include "CCCreature.h"
+static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
+{
+    sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));
+}
+
+// FUNCTION: 0x006BFCD0
+bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
+{
+    CAppearance *a = (CAppearance *)appearance;
+    bool high;
+    unsigned kind = a->GetModelKind(0);
+
+    TintBlock body;
+    a->LoadBodyTint(&body);
+    a->LoadSkinTint(&body);
+    TintBlock eye;
+    TintBlock hair;
+    a->LoadEyeTint(&eye);
+    a->LoadHairTint(&hair);
+    ECBase::ECDynArray<TintBlock> parts(0);
+    ECBase::ECString mesh(L"mesh1");
+
+    switch (kind)
+    {
+    case 1:
+    case 2: {
+        sink->ApplyMaterialOverrides(&parts);
+        SetEmptyHeraldry(sink, L"");
+        ECBase::ECString mask = a->GetBodyTintMaskFile();
+        if (!sink->SetTintMask(&mesh, &mask) || !sink->AddModelByName(&mesh, reinterpret_cast<int>(&body)))
+            return false;
+        break;
+    }
+    case 4: {
+        sink->ApplyMaterialOverrides(&parts);
+        SetEmptyHeraldry(sink, L"");
+        ECBase::ECString mask = a->GetBodyTintMaskFile();
+        if (mask.size() > 0)
+        {
+            sink->SetTintMask(&mesh, &mask);
+            sink->AddModelByName(&mesh, reinterpret_cast<int>(&body));
+        }
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
+            *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
+        if (!morph.target)
+        {
+            ECBase::ECString part = a->PartModelName(255, 0, true);
+            a->HeadPartName(&part, 0);
+            mask = a->GetTattooMaskFile();
+            if (mask.size() > 0)
+            {
+                TintBlock tattoo;
+                a->LoadTattooTint(&tattoo);
+                sink->SetTintMask(&part, &mask);
+                sink->AddModelByName(&part, reinterpret_cast<int>(&tattoo));
+            }
+            a->HeadPartName(&part, 1);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
+            a->tintBlock.operator=(&eye);
+            a->field0x128 = 1;
+            a->HeadPartName(&part, 2);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 3);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 5);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+        }
+        else
+        {
+            high = sink->ownerLodLevel > 1;
+            sink->modelLods->currentModel->SetMorph(&morph, high);
+            CCCreature::ApplyHeadMorph(a, sink);
+        }
+        break;
+    }
+    case 8: {
+        ECBase::ECDynArray<ECBase::ECString> names(0);
+        a->BodyModels(&names, &parts);
+        a->ApplySkinTintToParts(body, &parts);
+        sink->ApplyMaterialOverrides(&parts);
+        SetEmptyHeraldry(sink, L"");
+        Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
+            *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
+        if (!morph.target)
+        {
+            ECBase::ECString part;
+            a->HeadPartName(&part, 0);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&body));
+            a->HeadPartName(&part, 1);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
+            a->tintBlock.operator=(&eye);
+            a->field0x128 = 1;
+            a->HeadPartName(&part, 2);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 3);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            a->HeadPartName(&part, 5);
+            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+        }
+        else
+        {
+            high = sink->ownerLodLevel > 1;
+            sink->modelLods->currentModel->SetMorph(&morph, high);
+            CCCreature::ApplyHeadMorph(a, sink);
+        }
+        break;
+    }
+    default:
+        return false;
+    }
+    ApplyModelScale(a, sink);
+    UpdateHeadPartVisibility(a, sink);
+    return true;
+}

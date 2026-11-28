@@ -334,8 +334,8 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
 // From
 // src/Rendering/0x0055A7C0_GraphicsStructures_ObjectNodeMesh_MergeVertexDeclarations.cpp
 // FUNCTION: 0x0055A7C0
-void *__stdcall GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStructures::VertexElement *declA,
-                                                                            GraphicsStructures::VertexElement *declB)
+void *GraphicsStructures::ObjectNodeMesh::MergeVertexDeclarations(GraphicsStructures::VertexElement *declA,
+                                                                  GraphicsStructures::VertexElement *declB)
 {
     int countA = GraphicsStructures::CountVertexElements(declA);
     int countB = GraphicsStructures::CountVertexElements(declB);
@@ -652,3 +652,79 @@ void *GraphicsStructures::ObjectNodeMesh::Construct(void *where, void *owner, vo
 {
     return new (where) ObjectNodeMesh(owner, blueprint);
 }
+
+#include "Renderer/EclipseUmbraScene.h"
+#include "Renderer/VertexStreamList.h"
+
+template <> __declspec(nothrow) void std::vector<Renderer::VertexStreamEntry>::_Tidy();
+template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
+{
+}
+
+namespace GraphicsStructures
+{
+static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride,
+                                        unsigned number, void *buffer)
+{
+    entry.stream = buffer;
+    entry.offset = number;
+    entry.unk8 = offset;
+    entry.stride = stride;
+}
+
+static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, ObjectNodeMeshBlueprint *mesh,
+                                                     ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
+                                                     unsigned count, unsigned start, unsigned base, unsigned primitive,
+                                                     VertexElement *volatile &declaration, unsigned vertices)
+{
+    return driver->CreateIndexedBatch(mesh->indexBuffer, &streams, count, start, base, primitive, 0, declaration,
+                                      vertices, 1, false);
+}
+
+unsigned int __cdecl GetVertexStride(VertexElement *elements);
+
+// FUNCTION: 0x0055B680
+bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *vertexDeclaration)
+{
+    ObjectNodeMeshBlueprint *mesh = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
+    ObjectNodeMeshBlueprint *batchMesh;
+    if (!mesh || !owner || !mesh->boundingShape)
+        return false;
+    MeshChunk *chunk = mesh->boundingShape;
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    if (ptr1B8)
+    {
+        Graphics::GetSubmitDriver()->DestroyStream(static_cast<Graphics::RenderStream *>(ptr1B8));
+        ptr1B8 = 0;
+    }
+    Renderer::VertexStreamEntry stream;
+    SetMeshStream(stream, chunk->unk44, chunk->vertexSize, 0, mesh->vertexBuffer);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams;
+    streams.push_back(stream);
+    VertexElement *volatile declaration = chunk->vertexElements;
+    if (vertexData)
+    {
+        unsigned stride = GetVertexStride(vertexDeclaration);
+        ptr1B8 = driver->CreateVertexStream(vertexData, stride * count, 3, 1, true, false);
+        stream.stream = ptr1B8;
+        stream.offset = 1;
+        stream.stride = stride;
+        stream.unk8 = 0;
+        streams.push_back(stream);
+        VertexElement *merged =
+            static_cast<VertexElement *>(MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration));
+        batchMesh = static_cast<ObjectNodeMeshBlueprint *volatile &>(mesh);
+        declaration = merged;
+    }
+    else
+        batchMesh = mesh;
+    if (drawBatch)
+        Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
+    drawBatch = BuildMeshBatch(driver, batchMesh, streams, chunk->indexCount, chunk->unk30, chunk->unk40, chunk->unk50,
+                               declaration, batchMesh->vertexCount);
+    unk158 = count;
+    if (umbraBlock)
+        static_cast<Renderer::UmbraBinding *>(umbraBlock)->object->set(7, true);
+    return true;
+}
+} // namespace GraphicsStructures

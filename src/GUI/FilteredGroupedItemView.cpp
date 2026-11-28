@@ -2,6 +2,14 @@
 #include "CCItem.h"
 #include "CClientExoApp.h"
 #include "Stub.h"
+#include "ItemFilterAll.h"
+#include "ItemFilterWeapons.h"
+#include "ItemFilterArmour.h"
+#include "ItemFilterAccessories.h"
+#include "ItemFilterOther.h"
+#include "ItemFilterPlot.h"
+#include "ItemFilterBuybackSellback.h"
+#include "ItemFilterCrafting.h"
 #include <new>
 
 typedef FilteredGroupedItemView::Entry ItemViewEntry;
@@ -22,6 +30,13 @@ static __forceinline void RegisterEntryMember(FilteredGroupedItemView::MemberTab
     unsigned int key = Crc32Wide(name.c_str(), name.size());
     table->AddMember(key, member);
     table->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+}
+
+inline ItemFilterBuybackSellback::ItemFilterBuybackSellback()
+{
+}
+inline ItemFilterCrafting::ItemFilterCrafting()
+{
 }
 
 // FUNCTION: 0x007F8410
@@ -188,4 +203,18 @@ void FilteredGroupedItemView::SetCreatureId(unsigned int creatureId)
 {
     this->creatureId = creatureId;
     Refresh(itemSource);
+}
+
+// FUNCTION: 0x007FAEB0
+FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
+    : itemSource(static_cast<ItemLocation *>(itemSource)), activeFilter(0), entries(0), creatureId(0xffffffff)
+{
+    filters.entries.insert(FilterEntries::value_type(0, new ItemFilterAll()));
+    filters.entries.insert(FilterEntries::value_type(1, new ItemFilterWeapons()));
+    filters.entries.insert(FilterEntries::value_type(2, new ItemFilterArmour()));
+    filters.entries.insert(FilterEntries::value_type(3, new ItemFilterAccessories()));
+    filters.entries.insert(FilterEntries::value_type(4, new ItemFilterOther()));
+    filters.entries.insert(FilterEntries::value_type(6, new ItemFilterPlot()));
+    filters.entries.insert(FilterEntries::value_type(7, new ItemFilterBuybackSellback()));
+    filters.entries.insert(FilterEntries::value_type(5, new ItemFilterCrafting()));
 }

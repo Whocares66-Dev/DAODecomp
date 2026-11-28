@@ -118,9 +118,9 @@ class IBaseObject : public IMemoryFootprint
                                         float *radius); // slot 47, 0x0054F960 (adjustor{4} to the IRenderable slot)
     virtual void *CreateCopy(void *arg);                // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morphPointer,
-                          int unused); // slot 49, 0x0054EB20
+                          bool highLod); // slot 49, 0x0054EB20
     virtual bool ApplyMorphByName(const void *morphName,
-                                  int morphArg); // slot 50, 0x0054A2E0
+                                  bool highLod); // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
                                  void *preset);                    // slot 52, 0x0054EE40

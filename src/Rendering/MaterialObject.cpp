@@ -4,6 +4,7 @@
 #include "TexManager/TextureManager.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
+#include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "Graphics/MaterialArtVector4f.h"
@@ -622,4 +623,71 @@ void Graphics::MaterialObject::Load()
     delete loaded;
 
     ApplyMaterialDefaults();
+}
+
+typedef Map<unsigned int, ECBase::ECDynArray<Math::Float4> > VectorArrayDefaults;
+template <> __declspec(noalias) VectorArrayDefaults::Iterator VectorArrayDefaults::Find(const unsigned int &);
+template <> __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &);
+
+// FUNCTION: 0x004FF7A0
+void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
+{
+    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
+    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
+    unsigned int size = 0;
+    void *value = 0;
+    unsigned int key = parameter->nameId;
+    switch (parameter->vf18())
+    {
+    case 0: {
+        TextureMap &textures = AsTextureMap(textureDefaults);
+        TextureMap::Iterator pos = textures.Find(key);
+        if (pos.valid)
+        {
+            value = &textures.ValueOrDefault(pos);
+            size = 8;
+        }
+        break;
+    }
+    case 2: {
+        Map<unsigned int, Math::Float4>::Iterator pos = vector4Defaults.Find(key);
+        if (pos.valid)
+        {
+            value = &vector4Defaults.ValueOrDefault(pos);
+            size = 16;
+        }
+        break;
+    }
+    case 3: {
+        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator pos = vector4ArrayDefaults.Find(key);
+        if (pos.valid)
+        {
+            ECBase::ECDynArray<Math::Float4> *array = &vector4ArrayDefaults.ValueOrDefault(pos);
+            value = array->DataOrNull();
+            size = array->size() * 16;
+        }
+        break;
+    }
+    case 1: {
+        Map<unsigned int, float>::Iterator pos = floatDefaults.TryFind(key);
+        if (pos.valid)
+        {
+            value = &floatDefaults.ValueOrDefault(pos);
+            size = 4;
+        }
+        break;
+    }
+    case 5: {
+        Map<unsigned int, void *>::Iterator pos = matrixDefaults.TryFind(key);
+        if (pos.valid)
+        {
+            value = matrixDefaults.ValueOrDefault(pos);
+            size = 64;
+        }
+        break;
+    }
+    case 8:
+        return;
+    }
+    parameter->SetValue(value, size, passBlock);
 }

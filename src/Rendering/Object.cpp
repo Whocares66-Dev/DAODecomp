@@ -3284,7 +3284,7 @@ void GraphicsStructures::Object::RemoveDependent(Dependency *dependency)
 }
 
 // FUNCTION: 0x0054A2E0
-bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, int morphArg)
+bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, bool highLod)
 {
     GraphicsStructuresManager *manager;
     D3DDriver::D3DGraphicsDriverManager *driverManager = D3DDriver::D3DGraphicsDriverManager::Get();
@@ -3295,7 +3295,7 @@ bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, int mor
     {
         return false;
     }
-    return SetMorph(&morph, morphArg);
+    return SetMorph(&morph, highLod);
 }
 
 // FUNCTION: 0x0054B4A0
@@ -3937,7 +3937,7 @@ bool GraphicsStructures::Object::AttachToPhysicsScene(void *physicsScene)
 
 // From src/Rendering/0x0054EB20_GraphicsStructures_Object_SetMorph.cpp
 // FUNCTION: 0x0054EB20
-bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer, int unused)
+bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer, bool highLod)
 {
     bool result = true;
     if (morphPointer->target == 0)
@@ -3957,7 +3957,7 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
     {
         Multithreading::SynchSafePointer<Morph> &source =
             const_cast<Multithreading::SynchSafePointer<Morph> &>(*morphPointer);
-        result = result & node->ApplyMorph(source.Get(), unused, 0);
+        result = result & node->ApplyMorph(source.Get(), highLod, 0);
         for (ObjectNode **cur = ChildrenBegin(node->children); cur != ChildrenEnd(node->children); ++cur)
         {
             pending.push_back(*cur);

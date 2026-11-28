@@ -76,12 +76,6 @@ extern char g_quickbarFieldIds[];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-struct Elem8
-{
-    int a;
-    int b;
-};
-
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
@@ -1374,8 +1368,8 @@ void CCCreatureStats::RefreshQueuedAbilities()
                 if (cur != 0 && cur->type == 0x19)
                 {
                     Elem8 q;
-                    q.a = cur->data->GetInteger(0);
-                    q.b = cur->data->GetObject(1);
+                    q.abilityId = cur->data->GetInteger(0);
+                    q.itemId = cur->data->GetObject(1);
                     list.push_back(q);
                 }
                 node = st->GetPrev(&p);
@@ -1385,8 +1379,8 @@ void CCCreatureStats::RefreshQueuedAbilities()
             if (cmd != 0 && cmd->type == 0x19)
             {
                 Elem8 q;
-                q.a = cmd->data->GetInteger(0);
-                q.b = cmd->data->GetObject(1);
+                q.abilityId = cmd->data->GetInteger(0);
+                q.itemId = cmd->data->GetObject(1);
                 list.push_back(q);
             }
         }

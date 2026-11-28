@@ -74,3 +74,31 @@ unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *name)
 {
     return GetOrAddId(*static_cast<const ECBase::ECString *>(name));
 }
+
+template <> ParameterNameHash::iterator ParameterNameHash::_Mybase::lower_bound(const unsigned int &);
+// The 12-byte result holds a checked hash iterator and a separate validity flag.
+// FUNCTION: 0x00506730
+template <> IdMap<ECBase::ECString>::Cursor IdMap<ECBase::ECString>::Find(const unsigned int &id)
+{
+    Cursor result;
+    ParameterNameHash::iterator entry;
+    entry = map.find(id);
+    if (entry != map.end())
+    {
+        result.second = true;
+        result.first = entry;
+    }
+    return result;
+}
+
+// FUNCTION: 0x00506870
+void *Graphics::MaterialParameterNames::GetName(unsigned int id)
+{
+    Multithreading::ScopedLock lock(&s_mutex, false);
+    lock.Lock(-1);
+    IdMap<ECBase::ECString>::Cursor found = ids.Find(id);
+    if (found.second)
+        return &found.first->second;
+    static ECBase::ECString s_emptyName;
+    return &s_emptyName;
+}

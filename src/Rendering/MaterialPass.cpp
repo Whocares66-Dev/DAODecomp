@@ -601,3 +601,24 @@ done:
     device->DrawBatch(static_cast<Graphics::Batch *>(batch), reinterpret_cast<int>(drawArg), 0xffffffff, 0, 0);
     return true;
 }
+
+// FUNCTION: 0x00505F20
+Graphics::MaterialPass::MaterialPass() : registers(0)
+{
+    vertexShader = 0;
+    pixelShader = 0;
+    state = 0;
+    unk4C = 0;
+    unk50 = 0;
+    unkEC = 0;
+    valid = true;
+}
+
+// FUNCTION: 0x00504C40
+Graphics::MaterialPass::~MaterialPass()
+{
+    artParameters.DeleteAll(false);
+    field78.DeleteAll(false);
+    field88.DeleteAll(false);
+    parameterRequests.DeleteAll(false);
+}

@@ -6,42 +6,21 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "Renderer/EclipseUmbraScene.h"
 
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "ECBase/ECDynArray.h"
 extern const wchar_t DAT_00adef14[];
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 namespace Graphics
 {
-
-static __forceinline GraphicsStructures::ObjectNode *GetObjectNode(IRenderableNode *node)
-{
-    // These implementations are shared by ObjectNode subclasses with this
-    // interface at +0x180.
-    return reinterpret_cast<GraphicsStructures::ObjectNode *>(reinterpret_cast<char *>(node) - 0x180);
-}
-
-// ObjectNode::vf40 is still declared void in the shared header. Slot 16 returns
-// the room ID.
-class RenderableOwner
-{
-  public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual int s16();
-};
 
 // FUNCTION: 0x00533060
 void IRenderableNode::GetUserParamName(void *out)
@@ -84,16 +63,22 @@ void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
     stamp = -1;
 }
 
-// FUNCTION: 0x0053D9A0
-IRenderable *IRenderableNode::GetOwnerRenderable()
+} // namespace Graphics
+
+namespace GraphicsStructures
 {
-    return GetObjectNode(this)->owner;
+using namespace Graphics;
+
+// FUNCTION: 0x0053D9A0
+IRenderable *ObjectNodeMesh::GetOwnerRenderable()
+{
+    return owner;
 }
 
 // FUNCTION: 0x00559EF0
-unsigned char IRenderableNode::SetVectorParameter(void *name, void *value)
+unsigned char ObjectNodeMesh::SetVectorParameter(void *name, void *value)
 {
-    MaterialObjectInstance *instance = GetObjectNode(this)->materialInstance;
+    MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
         instance->SetParameter(name, value, 0);
@@ -103,9 +88,9 @@ unsigned char IRenderableNode::SetVectorParameter(void *name, void *value)
 }
 
 // FUNCTION: 0x00559F20
-bool IRenderableNode::SetVector4ArrayParameter(int name, void *array)
+bool ObjectNodeMesh::SetVector4ArrayParameter(int name, void *array)
 {
-    MaterialObjectInstance *instance = GetObjectNode(this)->materialInstance;
+    MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
         instance->SetVector4ArrayParameter(reinterpret_cast<void *>(name), array, false);
@@ -115,9 +100,9 @@ bool IRenderableNode::SetVector4ArrayParameter(int name, void *array)
 }
 
 // FUNCTION: 0x00559F50
-unsigned char IRenderableNode::SetFloatParameter(void *name, float value)
+unsigned char ObjectNodeMesh::SetFloatParameter(void *name, float value)
 {
-    MaterialObjectInstance *instance = GetObjectNode(this)->materialInstance;
+    MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
         instance->SetFloatParameter(name, &value, false);
@@ -127,21 +112,21 @@ unsigned char IRenderableNode::SetFloatParameter(void *name, float value)
 }
 
 // FUNCTION: 0x00559F80
-bool IRenderableNode::SetTextureParameter(const ECBase::ECString &name, const ECBase::ECString &resourceName)
+bool ObjectNodeMesh::SetTextureParameter(void *name, void *value)
 {
-    MaterialObjectInstance *instance = GetObjectNode(this)->materialInstance;
+    MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetTextureParameter(name, resourceName);
+        instance->SetTextureParameter(*static_cast<ECBase::ECString *>(name), *static_cast<ECBase::ECString *>(value));
         return true;
     }
     return false;
 }
 
 // FUNCTION: 0x00559FA0
-int IRenderableNode::GetPrimitiveCount()
+int ObjectNodeMesh::GetPrimitiveCount()
 {
-    Batch *batch = static_cast<Batch *>(GetObjectNode(this)->GetDrawBatch());
+    Batch *batch = static_cast<Batch *>(GetDrawBatch());
     int count = 0;
     if (batch != 0)
     {
@@ -150,22 +135,67 @@ int IRenderableNode::GetPrimitiveCount()
     return count;
 }
 
-// FUNCTION: 0x0055B430
-float *IRenderableNode::GetWorldMatrix()
+// FUNCTION: 0x0055AFA0
+bool ObjectNodeMesh::GetTextureDefaultName(void *name, void *out)
 {
-    return reinterpret_cast<float *>(&GetObjectNode(this)->worldMatrix);
+    MaterialObjectInstance *inst = materialInstance;
+    if (inst != 0)
+    {
+        Multithreading::SynchSafePointer<MaterialObject> *objectHandle = inst->GetMaterialObjectHandle();
+        MaterialObject *object = objectHandle->Get();
+        Multithreading::SynchSafePointer<Material> *handle = object->GetMaterialHandle();
+        Material *mat = handle->Get();
+
+        ECBase::ECDynArray<MaterialSemantic *> *semantics = mat->GetSemantics();
+        int semCount = static_cast<int>(semantics->size());
+        for (int i = 0; i < semCount; ++i)
+        {
+            MaterialSemantic *semantic = (*semantics)[i];
+            MaterialTechnique *tech = reinterpret_cast<MaterialTechnique *>(semantic->GetTechnique());
+            ECBase::ECDynArray<MaterialPass *> *passes = tech->vf0C();
+            int passCount = static_cast<int>(passes->size());
+            for (int j = 0; j < passCount; ++j)
+            {
+                MaterialPass *pass = (*passes)[j];
+                ECBase::ECDynArray<MaterialArtParameter *> *artParams = pass->GetArtParameters();
+                int paramCount = static_cast<int>(artParams->size());
+                for (int k = 0; k < paramCount; ++k)
+                {
+                    ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
+                    if (static_cast<ECBase::ECString *>(name)->EqualsNoCase(paramName) == true)
+                    {
+                        if ((*artParams)[k]->GetType() != 0)
+                        {
+                            return false;
+                        }
+                        ECBase::ECString *defName = static_cast<ECBase::ECString *>(
+                            static_cast<MaterialArtTexture *>((*artParams)[k])->GetDefaultName());
+                        *static_cast<ECBase::ECString *>(out) = *defName;
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0055B430
+float *ObjectNodeMesh::GetWorldMatrix()
+{
+    return reinterpret_cast<float *>(&worldMatrix);
 }
 
 // FUNCTION: 0x0055B440
-void *IRenderableNode::GetMaterialInstance()
+void *ObjectNodeMesh::GetMaterialInstance()
 {
-    return GetObjectNode(this)->materialInstance;
+    return materialInstance;
 }
 
 // FUNCTION: 0x00563790
-int IRenderableNode::GetVertexCount()
+int ObjectNodeMesh::GetVertexCount()
 {
-    Batch *batch = static_cast<Batch *>(GetObjectNode(this)->GetDrawBatch());
+    Batch *batch = static_cast<Batch *>(GetDrawBatch());
     int count = 0;
     if (batch != 0)
     {
@@ -175,15 +205,15 @@ int IRenderableNode::GetVertexCount()
 }
 
 // FUNCTION: 0x00564950
-int IRenderableNode::GetRoomId()
+int ObjectNodeMesh::GetRoomId()
 {
-    return reinterpret_cast<RenderableOwner *>(GetObjectNode(this))->s16();
+    return vf40();
 }
 
 // FUNCTION: 0x005B0CB0
-bool IRenderableNode::RemoveTextureParameter(unsigned int name)
+bool ObjectNodeMesh::RemoveTextureParameter(unsigned int name)
 {
-    MaterialObjectInstance *instance = GetObjectNode(this)->materialInstance;
+    MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
         instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
@@ -192,15 +222,15 @@ bool IRenderableNode::RemoveTextureParameter(unsigned int name)
 }
 
 // FUNCTION: 0x005B0EE0
-float *IRenderableNode::GetModelWorldMatrix()
+float *ObjectNodeMesh::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&GetObjectNode(this)->unk20);
+    return reinterpret_cast<float *>(&unk20);
 }
 
 // FUNCTION: 0x005B2260
-bool IRenderableNode::SetTextureParameter(void *name, void *texture)
+bool ObjectNodeCloth::SetTextureParameter(void *name, void *texture)
 {
-    MaterialObjectInstance *instance = GetObjectNode(this)->materialInstance;
+    MaterialObjectInstance *instance = materialInstance;
     if (instance == 0)
     {
         return false;
@@ -215,4 +245,4 @@ bool IRenderableNode::SetTextureParameter(void *name, void *texture)
     return true;
 }
 
-} // namespace Graphics
+} // namespace GraphicsStructures

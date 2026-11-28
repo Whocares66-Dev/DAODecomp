@@ -31,6 +31,7 @@ struct ParamRange
 class MaterialPass : public IMemoryFootprint
 {
   public:
+    virtual ~MaterialPass();                                 // 0x00504C40
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x00504230
     virtual bool Load();                                     // 0x00506520
     // slot 3 (vftable 0x00AF434C: 0x00506550, ret 0x14, al result;

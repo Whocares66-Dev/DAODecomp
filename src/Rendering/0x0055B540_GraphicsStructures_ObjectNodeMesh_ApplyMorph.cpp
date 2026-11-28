@@ -30,12 +30,12 @@ class ObjectNodeMesh
     int f1a0;
     void *GetAddress_0xC0();
     void ApplyMorphVertices(void *owner, int a, int b);
-    bool ApplyMorph(void *p1, int p2, int p3);
+    bool ApplyMorph(void *p1, bool p2, int p3);
 };
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0055B540
-bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *p1, int p2, int p3)
+bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *p1, bool p2, int p3)
 {
     bool result = ((GraphicsStructures::ObjectNode *)this)->GraphicsStructures::ObjectNode::ApplyMorph(p1, p2, p3);
     GraphicsStructures::ObjectNodeMesh *bp = field174;

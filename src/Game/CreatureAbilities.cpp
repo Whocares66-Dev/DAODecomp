@@ -609,3 +609,50 @@ void CreatureAbilities::RebuildMovieQuickSlots()
         quickslotsDirty = false;
     }
 }
+
+#include "CCItem.h"
+#include "CooldownEntry.h"
+
+template <> unsigned int std::vector<Elem8>::size() const;
+
+static __forceinline Elem8 &QueuedEntry(QueuedAbilityList &entries, unsigned int index)
+{
+    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
+}
+
+static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
+{
+    ECBase::ECString *tag = 0;
+    if (itemId != -1)
+    {
+        CCItem *item = g_clientExoApp->GetItemById(itemId);
+        if (item)
+            tag = &item->tagText;
+    }
+    return tag;
+}
+
+// FUNCTION: 0x0062E7D0
+void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
+{
+    for (unsigned int i = 0; i < list->size(); ++i)
+    {
+        int id = QueuedEntry(*list, i).abilityId;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(*list, i).itemId));
+        if (ability)
+        {
+            float time = ability->cooldownEntry ? ability->cooldownEntry->timeLeft.Get() : 0.0f;
+            ability->pendingActivation.Set(time == 0.0f && ability->status.Get() == 0 && ability->isError.Get() == 0 &&
+                                           ability->isWarning.Get() == 0);
+        }
+    }
+    QueuedAbilityList removed = AbilityChains::CollectEntriesNotIn(list, &lastQueuedAbilities);
+    for (unsigned int j = 0; j < removed.InlineSize(); ++j)
+    {
+        int id = QueuedEntry(removed, j).abilityId;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(removed, j).itemId));
+        if (ability)
+            ability->pendingActivation.Set(0);
+    }
+    lastQueuedAbilities.std::vector<Elem8>::operator=(*list);
+}
