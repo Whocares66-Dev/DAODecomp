@@ -333,6 +333,59 @@ const ECBase::ECString &Console::Console::RunCommandWithoutArguments(const ECBas
     return s_result;
 }
 
+static __forceinline unsigned FindWordLength(const ECBase::ECString &text, unsigned start)
+{
+    return text.find_first_of(L" \t\n", start) - start;
+}
+
+// FUNCTION: 0x008425C0
+const ECBase::ECString &Console::Console::ExecuteCommand(const ECBase::ECString &line, bool quiet)
+{
+    if (line.empty())
+    {
+        s_result.Assign(L"");
+    }
+    else
+    {
+        ECBase::ECString work(ExpandNestedCommands(line));
+        unsigned end = work.find_first_not_of(L" \t\n", 0);
+        const unsigned start = end;
+        end += FindWordLength(work, end);
+        ECBase::ECString name(work.CheckedSubstring(start, end - start));
+
+        ECBase::ECString args;
+        unsigned argStart;
+        if (end < work.size() && (argStart = work.find_first_not_of(L" \t\n", end)) != ECBase::ECString::npos)
+        {
+            args = work.CheckedSubstring(argStart, work.size() - argStart);
+        }
+        else
+        {
+            args.Assign(L"");
+        }
+
+        ConsoleFunc *command = nameMap.GetOrDefault(name.ToLowerAscii());
+        if (command == 0)
+        {
+            s_result.Assign(L"");
+            if (quiet)
+            {
+                return s_result;
+            }
+            s_result = (ECBase::ECString(L"ERROR: Cannot execute function \"") + ECBase::ECString(line)) +
+                       ECBase::ECString(L"\"");
+            CallPrintAt(this, s_result.c_str(), 1, 0, s_lineDuration);
+            return s_result;
+        }
+        s_result = *static_cast<const ECBase::ECString *>(command->Execute(&args));
+        if (!quiet)
+        {
+            PrintAt(&s_result, 1, 0, s_lineDuration);
+        }
+    }
+    return s_result;
+}
+
 // PrintAt inlines the engine array destructor and calls the vector destructor.
 template <> std::vector<ECBase::ECString>::~vector();
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()

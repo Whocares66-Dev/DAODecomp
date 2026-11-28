@@ -328,3 +328,153 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
     g_loadedFrameBufferEffects.Sort();
 }
 } // namespace Renderer
+
+#include "Renderer/FBIBindBackBuffer.h"
+#include "Renderer/FBIBindTarget.h"
+
+extern void *g_pendingFBBind;
+
+namespace Renderer
+{
+// FUNCTION: 0x00460CE0
+bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
+{
+    enum ParseState
+    {
+        ReadTarget,
+        AfterTarget,
+        ReadSlot,
+        AfterSlot,
+        CheckViewport = 5,
+        AfterViewportKeyword,
+        ReadViewportMode,
+        Finished
+    };
+    enum SpecialTarget
+    {
+        NoSpecialTarget,
+        BackBuffer,
+        NullTarget
+    };
+    enum ViewportMode
+    {
+        Original,
+        Recalculate,
+        Stored
+    };
+
+    FrameBufferResource *resource = 0;
+    wchar_t *token = wcstok(0, L" \t");
+    int slot = 0;
+    ParseState state = ReadTarget;
+    SpecialTarget special = NoSpecialTarget;
+    ViewportMode viewport = Original;
+    while (token && state != Finished)
+    {
+        switch (state)
+        {
+        case ReadTarget: {
+            ECBase::ECString name(token);
+            resource = effect->FindResource(&name);
+            if (resource && resource->kind != 0 && resource->kind != 1)
+                return false;
+            if (resource && resource->kind == 1)
+            {
+                slot = static_cast<FBBackbufferResource *>(resource)->sizeClass;
+                state = AfterSlot;
+            }
+            else
+            {
+                if (!resource)
+                {
+                    if (_wcsicmp(token, L"at") == 0)
+                        state = ReadSlot;
+                    else if (_wcsicmp(token, L"viewport") == 0)
+                        state = AfterViewportKeyword;
+                    else if (_wcsicmp(token, L"backbuffer") == 0)
+                        special = BackBuffer;
+                    else if (_wcsicmp(token, L"null") == 0)
+                        special = NullTarget;
+                    break;
+                }
+                state = AfterTarget;
+            }
+            break;
+        }
+        case AfterTarget:
+            if (_wcsicmp(token, L"at") == 0)
+                state = ReadSlot;
+            else if (_wcsicmp(token, L"viewport") == 0)
+                state = AfterViewportKeyword;
+            break;
+        case ReadSlot:
+            isdigit(*token);
+            slot = _wtoi(token);
+            state = AfterSlot;
+            break;
+        case AfterSlot:
+            if (_wcsicmp(token, L"viewport") == 0)
+            {
+                state = ReadViewportMode;
+                break;
+            }
+            // A nonmatching token falls through to the second viewport check.
+        case CheckViewport:
+        case AfterViewportKeyword:
+            if (_wcsicmp(token, L"viewport") == 0)
+                state = ReadViewportMode;
+            break;
+        case ReadViewportMode:
+            if (_wcsicmp(token, L"original") == 0)
+                viewport = Original;
+            else if (_wcsicmp(token, L"recalculate") == 0)
+                viewport = Recalculate;
+            else if (_wcsicmp(token, L"stored") == 0)
+                viewport = Stored;
+            state = Finished;
+            break;
+        }
+        token = wcstok(0, L" \t");
+    }
+
+    FrameBufferInstruction *instruction = 0;
+    if (resource)
+    {
+        if (resource->kind == 1)
+        {
+            RenderTarget *target = static_cast<RenderTarget *>(GetPreallocatedResource(slot));
+            instruction = new FBIBindTarget(target, slot, viewport);
+            g_pendingFBBind = target;
+        }
+        else
+        {
+            instruction = new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), slot, viewport);
+            g_pendingFBBind = resource;
+        }
+    }
+    else
+    {
+        switch (special)
+        {
+        case BackBuffer:
+            instruction = new FBIBindBackBuffer(viewport);
+            g_pendingFBBind = 0;
+            break;
+        case NullTarget:
+            instruction = new FBIBindTarget(0, slot, Original);
+            g_pendingFBBind = 0;
+            break;
+        }
+    }
+    if (instruction)
+    {
+        if (instruction->enabled)
+        {
+            filter->AddInstruction(instruction);
+            return true;
+        }
+        delete instruction;
+    }
+    return false;
+}
+} // namespace Renderer

@@ -1030,7 +1030,7 @@ void GameModeDialog::Leave(int arg)
     }
     if (arg == -1)
     {
-        syncPtr = (int *)0;
+        syncPtr = (Animation::AnimationTree *)0;
     }
     if (wasPaused)
     {
@@ -1073,4 +1073,108 @@ bool GameModeDialog::ShouldUpdateLod()
 {
     Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
     return !player->IsPlaying();
+}
+
+#include "CCArea.h"
+#include "Animation/AnimationManager.h"
+#include "Math/Vector3.h"
+
+static __forceinline void ActivateMode(const int &slot, const ECBase::ECString &name)
+{
+    InputModes::Get()->Activate(const_cast<int *>(&slot), name);
+}
+
+// FUNCTION: 0x006913E0
+bool GameModeDialog::BeginConversation()
+{
+    if (conversation == 0)
+    {
+        return false;
+    }
+    ResetConversationState();
+    if (lineCutscene != 0)
+    {
+        delete lineCutscene;
+        lineCutscene = 0;
+    }
+    conversationName = conversation->GetResRef();
+    ObjectId owner = conversation->ownerId;
+    ownerId = owner;
+    field238 = g_emptyString;
+    conversationData.SetTextAndHasVO(L"", 1);
+    conversationData.ClearResponses();
+
+    _mm_store_ps(&savedCameraPosition.x, _mm_load_ps(&cameraRig->GetFinalPosition().x));
+    savedCameraOrientation = cameraRig->GetOrientation();
+    savedCameraFov = cameraRig->GetFOV();
+
+    g_clientExoApp->GetJournal()->BeginConversationRecord();
+    PlaceDialogueCamera();
+
+    CCCreature *controlled = static_cast<CCCreature *>(GetControlledCreature());
+    if (controlled != 0)
+    {
+        MovementController *mc = &controlled->movementController;
+        mc->SetState(0);
+    }
+
+    ConversationData *dataPtr = &conversationData;
+    dataPtr->RegisterClass();
+
+    if (forced)
+    {
+        g_clientExoApp->guiSystem->ShowSlideshow();
+    }
+    else
+    {
+        g_clientExoApp->guiSystem->ShowConversation();
+        ECBase::ECString treeName;
+        int dot = conversationName.Find(L".dlg", 0);
+        if (dot == -1)
+        {
+            treeName = conversationName + L".dlb";
+        }
+        else
+        {
+            treeName = conversationName.Left(dot) + L".dlb";
+        }
+        syncPtr = Animation::AnimationManager::Get()->GetTree(treeName);
+    }
+
+    guiShown = true;
+    DeactivateHostiles();
+    ActivateMode(0, L"GameModeDialog");
+    inputLockout = 0.0f;
+    finished = false;
+    began = true;
+
+    CCObject *partner = (CCObject *)GetCameraPartner();
+    if (partner != 0)
+    {
+        CCCreature *speaker = g_clientExoApp->GetCreatureById(ownerId);
+        if (speaker != 0)
+        {
+            speaker->ForScript_ClearAllCommands(1, 1);
+            speaker->Play(1, 1.0f, -1.0f, 1);
+            MovementController *mc = &speaker->movementController;
+            mc->HardStop();
+            Math::Vector4f diff(_mm_sub_ps(partner->position.v, speaker->position.v));
+            Math::Vector4f dir;
+            mc->SetDesiredFacing((float *)Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&diff));
+        }
+        if (partner->GetArea() != 0 && partner->GetArea()->AsArea() != 0)
+        {
+            partner->GetArea()->GetResRef().ToString(&field238);
+        }
+    }
+
+    g_clientExoApp->gameModeController->ShowRoofsForScene(false);
+    soundProjectName = conversationName;
+    unsigned int dot2 = conversationName.rfind(L'.');
+    if (dot2 != (unsigned int)-1)
+    {
+        soundProjectName = soundProjectName.CheckedSubstring(0, dot2);
+    }
+    SoundManager::Get()->LoadProject(&soundProjectName, 0);
+    return true;
 }

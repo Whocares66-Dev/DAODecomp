@@ -773,3 +773,112 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
         return result;
     }
 }
+
+#include "GraphicsStructures/MeshBuilderGFF.h"
+#include "GraphicsStructures/MeshBuilderXML2.h"
+#include "Resources.h"
+
+__forceinline Resources::~Resources()
+{
+    Release();
+}
+
+extern unsigned int DAT_00AF046C;
+
+namespace XMLParser2
+{
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+} // namespace XMLParser2
+
+static __forceinline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
+                                                 ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
+                                                 unsigned vertices, unsigned primitiveType, unsigned startIndex,
+                                                 void *elements)
+{
+    return driver->CreateBatch(&streams, vertices, primitiveType, startIndex, elements, 1);
+}
+
+static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *driver,
+                                                        GraphicsStructures::ObjectNodeMeshBlueprint *bp,
+                                                        ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
+                                                        unsigned count, unsigned primitiveType, unsigned baseVertex,
+                                                        unsigned startIndex, void *elements, unsigned vertices)
+{
+    return driver->CreateIndexedBatch(bp->indexBuffer, &streams, count, primitiveType, baseVertex, startIndex, 0,
+                                      elements, vertices, 1, false);
+}
+
+// FUNCTION: 0x0055BC10
+void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(void *resourceName)
+{
+    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(resourceName);
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    Multithreading::SynchSafePointer<Mesh> replacement(0);
+    {
+        if (name.EndsWithNoCase("xml", 3))
+        {
+            Resources resource = Resources::Find(name, DAT_00AF046C);
+            if (!resource.resource)
+                return;
+            XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());
+            MeshBuilderXML2 *builder = new MeshBuilderXML2(parser, driver);
+            if (parser->Parse())
+            {
+                replacement = builder->TakeResult();
+            }
+            delete builder;
+            XMLParser2::DestroyXMLParser(parser);
+        }
+        else
+        {
+            MeshBuilderGFF *builder = new MeshBuilderGFF(driver);
+            if (builder->Load(&name))
+                replacement = builder->GetMesh();
+            delete builder;
+        }
+    }
+    if (replacement.IsValid())
+    {
+        sp1C0 = replacement;
+        Mesh *mesh = sp1C0.Get();
+        Graphics::RenderStream *extraBuffer = mesh->deviceBuffer0;
+        if (extraBuffer)
+        {
+            ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
+            MeshChunk *base = meshBlueprint->boundingShape;
+            Renderer::VertexStreamEntry stream;
+            stream.stream = meshBlueprint->vertexBuffer;
+            stream.number = 0;
+            stream.stride = base->vertexSize;
+            stream.byteOffset = base->vertexByteOffset;
+            ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+            streams.push_back(stream);
+            ECBase::ECDynArray<MeshChunk *> &chunks = sp1C0.Get()->chunks;
+            MeshChunk *extra = *chunks.GetOrDefault(0);
+            stream.stream = extraBuffer;
+            stream.number = 1;
+            stream.byteOffset = 0;
+            stream.stride = extra->vertexSize;
+            streams.push_back(stream);
+            VertexElement *extraDeclaration = extra->vertexElements;
+            VertexElement *baseDeclaration = base->vertexElements;
+            void *elements = MergeVertexDeclarations(baseDeclaration, extraDeclaration);
+            if (drawBatch)
+                Graphics::GetSubmitDriver()->DestroyBatch(drawBatch);
+            int indexCount = static_cast<int>(base->indexCount);
+            if (indexCount > 0)
+            {
+                drawBatch = BuildIndexedBatch(driver, meshBlueprint, streams, indexCount, base->primitiveType,
+                                              base->baseVertex, base->startIndex, elements, meshBlueprint->vertexCount);
+            }
+            else
+            {
+                drawBatch = BuildBatch(driver, streams, meshBlueprint->vertexCount, base->primitiveType,
+                                       base->startIndex, elements);
+            }
+            unsigned count = extra->instanceCount;
+            instanceCount = count;
+        }
+    }
+}

@@ -1566,3 +1566,42 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
     }
     plotList.NotifyObservers();
 }
+
+template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
+{
+    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
+    if (it == this->end())
+    {
+        return -1;
+    }
+    return it - this->begin();
+}
+
+static __forceinline PlotGroup *AppendPlotGroup(
+    SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup> &attr,
+    PlotGroup *value)
+{
+    ECBase::ECDynArray<PlotGroup *> *arr = attr.GetValueAddress();
+    if (arr->IndexOf(value) == -1)
+    {
+        arr->push_back(value);
+        attr.NotifyObservers();
+        return value;
+    }
+    attr.NotifyObservers();
+    return value;
+}
+
+// FUNCTION: 0x006F1DF0
+PlotGroup *Journal::AddPlotGroup(const ECBase::ECString &groupName, const LocString &groupData)
+{
+    PlotGroup *found = FindGroup(groupName);
+    if (found == 0)
+    {
+        PlotGroup *created =
+            new PlotGroup(const_cast<ECBase::ECString *>(&groupName), const_cast<LocString *>(&groupData));
+        return AppendPlotGroup(plotGroups, created ? created : found);
+    }
+    found->name.Set(groupData);
+    return found;
+}

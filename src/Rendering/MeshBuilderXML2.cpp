@@ -84,7 +84,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
     {
         MeshXMLBuilder *builder = static_cast<MeshXMLBuilder *>(field1C.Back());
         builder->Finish();
-        reinterpret_cast<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &>(field8) = builder->TakeModel();
+        field8 = builder->TakeModel();
         unsigned int count = field_F0.size();
         // The executable's out-of-line begin returns a raw pointer.
         typedef std::vector<void *> ChunkOffsets;
@@ -135,13 +135,13 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
 }
 
 // FUNCTION: 0x00581200
-Multithreading::SynchSafePointer<int> GraphicsStructures::MeshBuilderXML2::TakeResult()
+Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::MeshBuilderXML2::TakeResult()
 {
     if (!field14)
-        return Multithreading::SynchSafePointer<int>(0);
-    Multithreading::SynchSafePointer<int> local(field8);
+        return Multithreading::SynchSafePointer<Mesh>(0);
+    Multithreading::SynchSafePointer<Mesh> local(field8);
     field14 = false;
-    field8 = (int *)0;
+    field8 = (Mesh *)0;
     return local;
 }
 

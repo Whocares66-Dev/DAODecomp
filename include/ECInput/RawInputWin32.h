@@ -58,6 +58,15 @@ class RawInputWin32 : public IRawInput
     void QueryMouseState(unsigned int *word, void *out);
     void AddTypedCharacter(unsigned short character);
     void QueueEvent(unsigned int word, unsigned int state, unsigned int timestamp, unsigned int sequence);
+    // SendKeysAndText copies these buffers through the folded member-address getters.
+    __declspec(noinline) const ECBase::ECDynArray<unsigned short> &GetTypedCharacters() const // 0x0053CBD0
+    {
+        return typedCharacters;
+    }
+    __declspec(noinline) const ECBase::ECDynArray<Event> &GetWindowKeyEvents() const // 0x0087DE40
+    {
+        return windowKeyEvents;
+    }
     void ClearTypedInput();
     void ReleaseHeldKeys(void *sink);
     void ReleaseHeldMouseButtons(ECBase::ECDynArray<Event> *events);

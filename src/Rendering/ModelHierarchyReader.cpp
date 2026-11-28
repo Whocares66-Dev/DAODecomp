@@ -41,6 +41,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ClothDescription.h"
 #include "Physics/MemoryStream.h"
@@ -2335,4 +2336,124 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::Str
     }
     path->pop_back();
     return true;
+}
+
+struct AmbientChildRef : Gff4::GenericRef
+{
+    __forceinline AmbientChildRef(const Gff4::ListPtr &list, const unsigned *entry)
+    {
+        unsigned offset = entry[1];
+        _ReadBarrier();
+        block = list.block;
+        imageSize = list.imageSize;
+        a = offset;
+        unkC = static_cast<unsigned short>(*entry);
+    }
+};
+
+// FUNCTION: 0x005942F0
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadAmbientLightBlueprint(
+    Gff4::StructReader *reader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 4;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    ObjectNodeAmbientLightBlueprint *node = new ObjectNodeAmbientLightBlueprint;
+    if (!node)
+        return 0;
+    node->name =
+        (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(6000, ECBase::ECString());
+    {
+        Math::Float4 def;
+        def.x = 0.0f;
+        def.y = 0.0f;
+        def.z = 0.0f;
+        def.w = 0.0f;
+        Math::Float4 out;
+        const void *color = reader->ReadVector4ById(&out, 0x177a, &def);
+        memcpy(&node->color, color, sizeof(out));
+    }
+    {
+        unsigned char b = 0;
+        Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x18c4);
+        node->useVariationTint = reader->ReadByte(field, &b) != 0;
+    }
+    ObjectNodeBlueprint *child = 0;
+    Gff4::ListPtr list;
+    reader->GetListPtrById(&list, 6999);
+    unsigned count = list.Count();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        const unsigned *entry = list.list + 1 + 2 * i;
+        Gff4::StructReader sub;
+        AmbientChildRef(list, entry).GetStructReader(reinterpret_cast<unsigned int *>(&sub));
+        unsigned label = sub.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x61746f72:
+            ReadNodeRotation(&sub, node);
+            break;
+        case 0x65646f6e:
+            child = ReadBoneBlueprint(&sub);
+            break;
+        case 0x676d656e:
+            child = ReadEmitterGroupBlueprint(&sub);
+            break;
+        case 0x67746d65:
+            child = ReadEmitterTargetBlueprint(&sub);
+            break;
+        case 0x6868736d:
+            child = ReadMeshBlueprint(&sub);
+            break;
+        case 0x6c727477:
+            child = ReadWeapontrailBlueprint(&sub);
+            break;
+        case 0x6c737274:
+            ReadNodeTranslation(&sub, node);
+            break;
+        case 0x6e72746e:
+            child = ReadTerrainBlueprint(&sub);
+            break;
+        case 0x70616e73:
+            child = ReadSnaptoPointBlueprint(&sub);
+            break;
+        case 0x70727375:
+            child = ReadUsePointBlueprint(&sub);
+            break;
+        case 0x72706c6e:
+            child = ReadLightProbeBlueprint(&sub);
+            break;
+        case 0x746c616e:
+            child = ReadAmbientLightBlueprint(&sub);
+            break;
+        case 0x746c636e:
+            child = ReadClothBlueprint(&sub);
+            break;
+        case 0x746c706e:
+            child = ReadPointLightBlueprint(&sub);
+            break;
+        case 0x746d656e:
+            child = ReadEmitterBlueprint(&sub);
+            break;
+        case 0x74727078:
+            ReadExport(&sub, node);
+            break;
+        case 0x74737263:
+            child = ReadCrustBlueprint(&sub);
+            break;
+        }
+    checkChild:
+        if (child)
+        {
+            node->children.push_back(child);
+            child = 0;
+        }
+    }
+    path->pop_back();
+    return node;
 }

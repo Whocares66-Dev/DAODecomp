@@ -4043,3 +4043,158 @@ void CCArea::DestroyContents()
         soundManager->music->SetIntensity(0.0f, 0.0f);
     }
 }
+
+template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
+{
+    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
+    if (it == this->end())
+        return -1;
+    return it - this->begin();
+}
+
+// FUNCTION: 0x0067F660
+int CCArea::ResortObjectByX(CGameObject *object)
+{
+    unsigned int displacedId;
+    CGameObject *moving = object;
+    unsigned int id = moving->CGameObject_data.Get();
+    int index = objectIds.IndexOf(id);
+    int count = objectIds.InlineSize();
+    if (index >= 0 && index < count)
+    {
+        moving->AsObject();
+        float x = reinterpret_cast<CCObject *>(moving->AsObject())->position.x;
+        int next = index + 1;
+        CCObject *neighbor;
+        if (next != count && (!(neighbor = GetCCObjectById(*static_cast<unsigned int *>(objectIds.At(next)))) ||
+                              !(neighbor->position.x >= x)))
+        {
+            do
+            {
+                if (index + 1 == count)
+                    break;
+                neighbor = GetCCObjectById(objectIds[index + 1]);
+                if (!neighbor || !(neighbor->position.x < x))
+                    break;
+                displacedId = objectIds[index + 1];
+                objectIds[index + 1] = objectIds[index];
+                objectIds[index] = displacedId;
+                ++index;
+            } while (index >= 0);
+        }
+        else if (index != 0)
+        {
+            int previous = index - 1;
+            neighbor = GetCCObjectById(*static_cast<unsigned int *>(objectIds.At(previous)));
+            if (!neighbor || !(neighbor->position.x <= x))
+            {
+                do
+                {
+                    neighbor = GetCCObjectById(objectIds[index - 1]);
+                    if (!neighbor || !(neighbor->position.x > x))
+                        break;
+                    displacedId = objectIds[index - 1];
+                    objectIds[index - 1] = objectIds[index];
+                    objectIds[index] = displacedId;
+                    --index;
+                } while (index != 0);
+            }
+        }
+    }
+    return 1;
+}
+
+#include "WStringMap.h"
+
+typedef WStringMap<float> PresetWeights;
+template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
+template <> float &PresetWeights::Map::operator[](const ECBase::ECString &);
+
+static __forceinline bool NeedsPreset(const PresetWeights &weights, const ECBase::ECDynArray<ECBase::ECString> &presets)
+{
+    if (weights.map.size() > 0)
+    {
+        if (presets.Count() <= 2)
+            return true;
+    }
+    return false;
+}
+
+static __forceinline void AddWeight(PresetWeights &weights, const ECBase::ECString &key, const float &amount)
+{
+    weights.map[key] += amount;
+}
+
+// FUNCTION: 0x006866A0
+void CCArea::RebuildReverbPresetList()
+{
+    ECBase::ECDynArray<ECBase::ECString> &presets = reverbPresets;
+    presets.Clear(false);
+    if (!reverbPreset.empty())
+        presets.push_back(reverbPreset);
+
+    PresetWeights weights(0.0f);
+    unsigned int count;
+    if (reverbTriggerIds.RawFirst() == 0)
+        count = 0;
+    else
+        count = reverbTriggerIds.RawLast() - reverbTriggerIds.RawFirst();
+
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        const unsigned id = reverbTriggerIds[i];
+        CCTrigger *trigger = g_clientExoApp->GetTriggerById(id);
+        if (!trigger)
+            continue;
+        CCTriggerAudioReverb *source = trigger->AsTriggerAudioReverb();
+        if (!source)
+            continue;
+
+        ECBase::ECString name;
+        name = source->reverbString;
+        if (!name.empty() && reverbPreset != &name)
+        {
+            float weight = 1.0f;
+            if (source->AsTriggerAudioVolume())
+                weight = 0.15f;
+            if (weights.Contains(name))
+                AddWeight(weights, name, weight);
+            else
+                weights.map[name] = weight;
+        }
+    }
+
+    while (NeedsPreset(weights, presets))
+    {
+        ECBase::ECString name;
+        float best = -1.0f;
+        PresetWeights::Iterator it;
+        if (weights.map.empty())
+        {
+            it.valid = false;
+        }
+        else
+        {
+            it.it = weights.map.begin();
+            it.valid = true;
+        }
+
+        while (it.valid)
+        {
+            float weight = weights.Value(it);
+            if (weight > best)
+            {
+                best = weight;
+                name = it.valid ? it.it->first : weights.name;
+            }
+            weights.Next(it);
+        }
+
+        if (best >= 0.0f)
+        {
+            presets.push_back(name);
+            weights.map.erase(name);
+        }
+    }
+}

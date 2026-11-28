@@ -1887,3 +1887,61 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
     }
     return result;
 }
+
+#include "Input/DeviceStates.h"
+#include "ECInput/RawInputWin32.h"
+
+static __forceinline ECInput::RawInputWin32 *GetKeyboard()
+{
+    Input::DeviceStates *devices = static_cast<Input::DeviceStates *>(Input::DeviceStates::Get());
+    return static_cast<ECInput::RawInputWin32 *>(devices->GetRawInputDevice());
+}
+
+static __forceinline unsigned short &CharacterAt(ECBase::ECDynArray<unsigned short> &characters, unsigned index,
+                                                 unsigned short &fallback)
+{
+    if (index < characters.InlineSize())
+        return characters.ElementAt(index);
+    return fallback;
+}
+
+// FUNCTION: 0x00514C90
+void GUI::ScaleformManager::SendKeysAndText()
+{
+    if (hoveredMovies.empty())
+        return;
+    GuiMovie *movie = hoveredMovies.Back();
+    if (!movie)
+        return;
+
+    static unsigned short s_defaultChar = 0;
+    ECBase::ECDynArray<unsigned short> characters(GetKeyboard()->GetTypedCharacters());
+    for (unsigned i = 0; i < characters.size(); ++i)
+    {
+        if (!CharacterAt(characters, i, s_defaultChar))
+            continue;
+        if (!keyboardFilter.empty() &&
+            keyboardFilter.find(CharacterAt(characters, i, s_defaultChar), 0) != ECBase::ECString::npos)
+            continue;
+        GFxCharEvent event(CharacterAt(characters, i, s_defaultChar));
+        movie->GetMovieView()->HandleEvent(event);
+    }
+
+    ECBase::ECDynArray<ECInput::Event> keys(GetKeyboard()->GetWindowKeyEvents());
+    for (unsigned i = 0; i < keys.size(); ++i)
+    {
+        GFxKey::Code code = static_cast<GFxKey::Code>(MapKeyCode(keys[i].key.word));
+        if (code != GFxKey::VoidSymbol)
+        {
+            GFxKeyEvent event(keys[i].key.state == 0x20000 ? GFxEvent::KeyDown : GFxEvent::KeyUp, code);
+            // PlatformWin32::QueueKeyEvent stores its modifier mask in the timestamp word.
+            event.SpecialKeysState.SetShiftPressed((keys[i].timestamp >> 20) & 1);
+            event.SpecialKeysState.SetCtrlPressed((keys[i].timestamp >> 21) & 1);
+            event.SpecialKeysState.SetAltPressed((keys[i].timestamp >> 22) & 1);
+            event.SpecialKeysState.SetCapsToggled(false);
+            event.SpecialKeysState.SetNumToggled(false);
+            event.SpecialKeysState.SetScrollToggled(false);
+            movie->GetMovieView()->HandleEvent(event);
+        }
+    }
+}

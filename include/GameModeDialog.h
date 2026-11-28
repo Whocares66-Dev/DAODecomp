@@ -31,6 +31,10 @@ class ClassInfo;
 }
 class SelectResponseMessage;
 class SkipDialogMessage;
+namespace Animation
+{
+class AnimationTree;
+}
 namespace Renderer
 {
 class FrameBufferEffect;
@@ -100,8 +104,8 @@ class GameModeDialog : public GameMode
     ECBase::ECDynArray<unsigned int> deactivatedHostiles;                            // +0x1B8 structs.csv
     Conversation *conversation;                                                      // +0x1C8
     Conversation *pendingConversation;                                               // +0x1CC
-    std::wstring conversationName;                                                   // +0x1D0
-    std::wstring soundProjectName;                                                   // +0x1EC
+    ECBase::ECString conversationName;                                               // +0x1D0
+    ECBase::ECString soundProjectName;                                               // +0x1EC
     CutscenePlayer *lineCutscene;                                                    // +0x208
     bool lineHasCut;                                                                 // +0x20C
     bool forced;                                                                     // +0x20D
@@ -114,7 +118,7 @@ class GameModeDialog : public GameMode
     bool wasPaused;                                                                  // +0x235
     char unk236;                                                                     // +0x236
     char unk237;                                                                     // +0x237
-    std::wstring field238;                                                           // +0x238
+    ECBase::ECString field238;                                                       // +0x238
     int queuedReply;                                                                 // +0x254
     float inputLockout;                                                              // +0x258
     ECBase::ECHashMap<unsigned, unsigned, ECBase::ECHashParams<unsigned> > field25C; // +0x25C
@@ -133,7 +137,7 @@ class GameModeDialog : public GameMode
     Math::Vector4f boundsMin;                                                        // +0x2D0 structs.csv
     Math::Vector4f boundsMax;                                                        // +0x2E0 structs.csv
     ECBase::ECDynArray<unsigned int> keptCreatures;                                  // +0x2F0
-    Multithreading::SynchSafePointer<int> syncPtr;                                   // +0x300
+    Multithreading::SynchSafePointer<Animation::AnimationTree> syncPtr;              // +0x300
     bool leaving;                                                                    // +0x308
     bool lineSkippedOnce;                                                            // +0x309
     char unk30A;                                                                     // +0x30A

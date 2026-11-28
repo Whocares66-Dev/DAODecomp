@@ -20,6 +20,7 @@ class ECString;
 
 namespace GraphicsStructures
 {
+class Mesh;
 class VertexElement;
 
 class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, public IObjectNodeMesh
@@ -100,7 +101,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
                                                   // zeroed in ctor)
     void *lightState1BC;                          // +0x1BC (released through
                                                   // GraphicsStructuresManager::ReleaseLightState)
-    Multithreading::SynchSafePointer<void> sp1C0; // +0x1C0 (released by the destructor: 0x00538F30)
+    Multithreading::SynchSafePointer<Mesh> sp1C0; // +0x1C0 (released by the destructor: 0x00538F30)
     unsigned char byte1C8;                        // +0x1C8 (ctor 0x0055B860 stores blueprint slot 41)
     unsigned char byte1C9;                        // +0x1C9 (SetEnvModelCutAwayOverride 0x00546650,
                                                   // GetByte1C9 0x0055B460)
