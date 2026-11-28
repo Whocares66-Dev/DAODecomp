@@ -15,9 +15,18 @@
 #include "ECMemory/ECMemory.h"
 #include "Gff4/BlockRef.h"
 #include "Math/Vector3f.h"
+#include "Pathfinding/AreaGridMap.h"
+#include "Pathfinding/Grid.h"
+#include "Pathfinding/World.h"
 #include "ObjectTimer.h"
 #include "Quaternion.h"
+#include "Geometry.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include <intrin.h>
 #include <math.h>
+
+template <> void std::vector<unsigned int>::_Tidy() throw();
 
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
@@ -594,4 +603,228 @@ void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
         }
     }
     attachedToId = ownerId;
+}
+
+// From src/Game/0x007E5670_CCAreaOfEffectObject_RemoveFromArea.cpp
+// The count as an int phi (sar/je in both tests); the key in its own block shares the
+// count temporary's slot; the barriers keep the three exits' epilogues separate.
+static __forceinline int StampedCellsNonEmpty(ECBase::ECDynArray<unsigned int> *cells)
+{
+    if (cells->RawFirst() == 0)
+        return 0;
+    return cells->RawLast() - cells->RawFirst();
+}
+
+// FUNCTION: 0x007E5670
+void CCAreaOfEffectObject::RemoveFromArea()
+{
+    CCArea *area = this->Area();
+    if (area != 0)
+    {
+        this->ExitListedCreatures(1);
+        area->RemoveObject(this->CGameObject_data.Get());
+        {
+            unsigned int key = this->CGameObject_data.Get();
+            area->triggerAndAreaOfEffectIds.RemoveValue(key);
+        }
+        Pathfinding::World *w = g_clientExoApp->pathfindingWorld;
+        if (w != 0)
+        {
+            Pathfinding::AreaGridMap *grids = w->areaGrids;
+            if (grids != 0)
+            {
+                void **slot = (void **)grids->Find((int)area->CGameObject_data.Get());
+                Pathfinding::Grid *grid = slot != 0 ? (Pathfinding::Grid *)*slot : 0;
+                if (grid != 0)
+                {
+                    ECBase::ECDynArray<unsigned int> *cells = &this->stampedGridCells;
+                    for (;;)
+                    {
+                        if (!StampedCellsNonEmpty(cells))
+                            break;
+                        unsigned int v = cells->Back();
+                        if (StampedCellsNonEmpty(cells))
+                        {
+                            cells->RawLastRef() = cells->RawLast() - 1;
+                        }
+                        grid->RemovePlaceableCounter((int)v >> 16, v & 0xffff);
+                    }
+                    _ReadWriteBarrier();
+                    this->areaId = (unsigned int)-1;
+                    return;
+                }
+            }
+        }
+        _ReadWriteBarrier();
+        this->areaId = (unsigned int)-1;
+        return;
+    }
+    this->areaId = (unsigned int)-1;
+}
+
+// From src/Game/0x007E5770_CCAreaOfEffectObject_CCAreaOfEffectObject.cpp
+// FUNCTION: 0x007E5770
+CCAreaOfEffectObject::~CCAreaOfEffectObject()
+{
+    CGameObject *obj;
+    this->FreeStateBuffers();
+    if (this->attachedToId != DAT_00B5940C)
+    {
+        CGameObjectArray *objects = g_clientExoApp->objectArray;
+        if (objects->GetGameObject(this->attachedToId, reinterpret_cast<int *>(&obj)) == DAT_00B59409)
+        {
+            CCCreature *p = obj->GetCreature();
+            if (p != 0)
+            {
+                {
+                    void *item = reinterpret_cast<void *>(CGameObject_data.Get());
+                    reinterpret_cast<ECBase::ECDynArray<void *> *>(&p->ownedAreasOfEffect)->RemoveValue(item);
+                }
+                {
+                    void *item = reinterpret_cast<void *>(CGameObject_data.Get());
+                    if (p->attachedIds.InlineSize() != 0) // size() is out of line in this unit
+                        reinterpret_cast<ECBase::ECDynArray<void *> *>(&p->attachedIds)->RemoveValue(item);
+                }
+            }
+        }
+    }
+    this->RemoveFromArea();
+    if (this->corners != 0)
+    {
+        ::operator delete(this->corners);
+    }
+    g_clientExoApp->aiMaster->ClearAILevel(this);
+    CCModule *module = g_clientExoApp->GetModule();
+    if (module != 0)
+    {
+        module->RemoveNamedSlot(&tagText, CGameObject_data.Get());
+    }
+}
+
+// From src/Game/0x007E5950_CCAreaOfEffectObject_ScanCreatures.cpp
+// FUNCTION: 0x007E5950
+void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math::Vector4f *to)
+{
+    struct
+    {
+        union {
+            unsigned int present;
+            float minX;
+        };
+        CGameObject *object;
+        unsigned int effectId;
+    } scan;
+
+    if (!GetArea())
+        return;
+
+    Math::Vector4f destination;
+    Math::Vector4f fromOffset;
+    Math::Vector4f sum;
+    Math::Vector4f currentOffset;
+    Math::Vector4f saved;
+    Math::Vector4f stationaryOffset;
+    Math::Vector4f segmentOffset;
+    Math::Vector4f nearestStorage;
+
+    if (to)
+        destination.v = to->v;
+    else
+        destination.v = position.v;
+
+    ECBase::ECDynArray<unsigned int> *list = &GetArea()->objectIds;
+    scan.minX = destination.x;
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    unsigned int start = 0;
+    float maxX = scan.minX;
+    if (from)
+    {
+        scan.minX = from->x > destination.x ? destination.x : from->x;
+        maxX = from->x < destination.x ? destination.x : from->x;
+    }
+    GetArea()->FindObjectIndexByX(&start, (float)(scan.minX - radius - 0.5));
+
+    // size() is out of line in this unit (GetCreaturesInside 0x007E5E60); here the exe has VC8's inline
+    // vector::size, which another element type's vector still gives
+    for (unsigned int i = start; i < reinterpret_cast<const std::vector<int> *>(list)->size(); ++i)
+    {
+        if (objects->GetGameObject((*list)[i], reinterpret_cast<int *>(&scan.object)) == DAT_00B59409 &&
+            scan.object->vf18() && (unsigned char)reinterpret_cast<CCObject *>(scan.object->vf18())->IsActive() &&
+            !reinterpret_cast<CCObject *>(scan.object->vf18())->ForScript_IsDead())
+        {
+            if (scan.object->typeId == 6)
+            {
+                CCCreature *creature = scan.object->GetCreature();
+                scan.present = CGameObject_data.Get();
+                scan.present = creature->triggerSet.VectorContains(scan.present);
+
+                int inside;
+                if (shape == 'S')
+                {
+                    if (from)
+                    {
+                        sum.v = _mm_add_ps(creature->position.v, destination.v);
+                        const Math::Vector4f *nearest =
+                            Geometry::NearestPointOnSegment(&nearestStorage, &destination, from, &sum);
+                        saved.v = creature->position.v;
+                        __m128 point = nearest->v;
+                        segmentOffset.v = _mm_sub_ps(saved.v, point);
+
+                        if (Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&segmentOffset)) <= radius)
+                        {
+                            fromOffset.v = _mm_sub_ps(saved.v, from->v);
+                            if (Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&fromOffset)) > radius &&
+                                !scan.present)
+                            {
+                                scan.present = 1;
+                                scan.effectId = CGameObject_data.Get();
+                                creature->triggerSet.FindOrAppend(scan.effectId);
+                                CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(),
+                                                                reinterpret_cast<void *>(abilityId), 0);
+                            }
+                        }
+                        __m128 previous = from->v;
+                        _ReadWriteBarrier();
+                        currentOffset.v = _mm_sub_ps(creature->position.v, previous);
+                        inside = Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&currentOffset)) <= radius;
+                    }
+                    else
+                    {
+                        stationaryOffset.v = _mm_sub_ps(creature->position.v, destination.v);
+                        inside = Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&stationaryOffset)) <= radius;
+                        if (inside)
+                            _ReadWriteBarrier();
+                    }
+                }
+                else
+                {
+                    inside = ContainsPoint(&creature->position.x);
+                    if (inside == 1)
+                        _ReadWriteBarrier();
+                }
+
+                if (inside == 1)
+                {
+                    if (!scan.present)
+                    {
+                        scan.effectId = CGameObject_data.Get();
+                        creature->triggerSet.FindOrAppend(scan.effectId);
+                        if (!creature->IsInConversation())
+                            CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(),
+                                                            reinterpret_cast<void *>(abilityId), 0);
+                    }
+                    continue;
+                }
+                else if (scan.present)
+                {
+                    scan.effectId = CGameObject_data.Get();
+                    creature->triggerSet.RemoveValue(scan.effectId);
+                    CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(),
+                                                    reinterpret_cast<void *>(abilityId), 0);
+                }
+            }
+            if (reinterpret_cast<CCObject *>(scan.object->vf18())->position.x - maxX > radius)
+                return;
+        }
+    }
 }

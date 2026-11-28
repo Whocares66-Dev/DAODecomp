@@ -1,3 +1,4 @@
+#include "WStringMap.h"
 #include "DebugOptions.h"
 #include "CClientOptions.h"
 #include "IniFile.h"
@@ -112,4 +113,13 @@ void DebugOptions::LoadFromDragonAgeIni()
             static_cast<SmartData::IAttribute *>(it2.GetValue())->SetFromText(&value);
         }
     }
+}
+
+// From src/Tools/0x006F87A0_DebugOptions_GetSliderRange.cpp
+// FUNCTION: 0x006F87A0
+float *DebugOptions::GetSliderRange(void *name)
+{
+    // the slider ranges have WStringMap's shape (map, name, default at +0x28)
+    return reinterpret_cast<float *>(&reinterpret_cast<WStringMap<Range> &>(sliderRanges)
+                                          .GetOrDefault(*static_cast<const ECBase::ECString *>(name)));
 }

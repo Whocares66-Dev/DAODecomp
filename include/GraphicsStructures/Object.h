@@ -154,7 +154,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetScene(Graphics::ISceneInstance *scene); // slot 42, 0x0054F620
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43(); // slot 43, 0x00571500 (Stub::GetAddress_0x40,
                                                                          // folded: lea eax,[ecx+0x40], &blueprint)
-    virtual void FindMaterialInstanceFromRoot(void *argument);                        // slot 44, 0x00542660
+    virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
                                Graphics::ISceneInstance *scene); // slot 46, 0x00545830
@@ -243,11 +243,11 @@ class Object : public Graphics::IAnimatable,
                                  void *preset);                        // slot 52, 0x0054EE40
     virtual void BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                        // passes the attached object as IBaseObject)
-    virtual void UnbindEmittersFromPhysics(void *effectInterface); // slot 54, 0x0054E0C0
-    virtual bool AttachEffectObject(void *effectObject);           // slot 55, 0x00543BD0
-    virtual void DetachEffectObject(void *effectObject);           // slot 56, 0x00543CC0
-    virtual void ReleaseDependents();                              // slot 57, 0x00549690
-    virtual void RebindDependents();                               // slot 58, 0x00549740
+    virtual void UnbindEmittersFromPhysics(void *effectInterface);     // slot 54, 0x0054E0C0
+    virtual bool AttachEffectObject(void *effectObject);               // slot 55, 0x00543BD0
+    virtual void DetachEffectObject(void *effectObject);               // slot 56, 0x00543CC0
+    virtual void ReleaseDependents();                                  // slot 57, 0x00549690
+    virtual void RebindDependents();                                   // slot 58, 0x00549740
     virtual bool AttachToObjectNodeByHandle(unsigned int handle,
                                             const ECBase::ECString *nodeName); // slot 59, 0x005427B0
     virtual bool AttachToObjectNode(Object *targetObject, ObjectNode *targetNode, const ECBase::ECString *nodeName,

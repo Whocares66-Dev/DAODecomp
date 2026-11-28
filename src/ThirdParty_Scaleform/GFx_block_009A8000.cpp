@@ -30,17 +30,17 @@ template <class T> class GRefCountBase
 class GASObject : public GRefCountBase<GASObject>, public GASObjectInterface
 {
   public:
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual bool vf13(GASEnvironment *, char *, GASValue *);
+    virtual bool SetMember(GASEnvironment *, const GASValue &, const GASValue &, const GASPropFlags &);
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMember(GASEnvironment *, const GASValue &, GASValue *);
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *);
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *);
+    virtual bool DeleteMember(GASStringContext *, const GASString &);
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char);
+    virtual void VisitMembers(GASStringContext *, MemberVisitor *, unsigned int) const;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool);
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &);
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *);
     virtual void vf15();
     int pad2[6];
 };

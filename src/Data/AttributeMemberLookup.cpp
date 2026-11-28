@@ -21,3 +21,16 @@ void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
     }
     return &g_nullAttribute;
 }
+
+#include "HashMapUIntToString.h"
+
+// From src/Data/0x004133A0_SmartData_Attribute_SetMemberName.cpp
+// FUNCTION: 0x004133A0
+unsigned char SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *>,
+                                   SmartData::NamedMemberLookup, SmartData::InternalStorage,
+                                   SmartData::ObserverNotification>::SetMemberName(void *name, unsigned int key)
+{
+    unsigned int k = key;
+    return reinterpret_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
+        .TryInsert(&k, *static_cast<std::wstring *>(name));
+}

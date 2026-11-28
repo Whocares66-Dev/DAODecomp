@@ -17,6 +17,11 @@
 #include "Gff4/TypeWord.h"
 #include <xmmintrin.h>
 #include <string>
+class LocString;
+namespace ECBase
+{
+class ECString;
+}
 namespace Gff4
 {
 class File;
@@ -46,7 +51,8 @@ class Block
     void WriteVector4AlignedAt(unsigned int offset, __m128 *source); // 0x005FE3E0
     void WriteByte(unsigned int offset, unsigned char *value);       // 0x0062A040
     void *ReadTlkStringAt(void *out, unsigned int offset,
-                          TypeWord typeWord); // 0x0062F700
+                          TypeWord typeWord);                          // 0x0062F700
+    LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord); // 0x0062F700
     void WriteUInt64(unsigned int offset,
                      unsigned long long *value);                  // 0x00642DF0
     void WriteVector4At(unsigned int offset, float *q);           // 0x00695470
@@ -58,7 +64,8 @@ class Block
     void SetString(unsigned int field, std::wstring *text); // 0x00478A40
     void SetStringPtr(unsigned int offset, wchar_t **str);  // 0x00475930
     void *ReadStringChecked(void *out, unsigned int offset,
-                            TypeWord typeWord); // 0x004784F0
+                            TypeWord typeWord);                                 // 0x004784F0
+    ECBase::ECString ReadStringChecked(unsigned int offset, TypeWord typeWord); // 0x004784F0
     unsigned int ReadUint32Checked(unsigned int offset,
                                    TypeWord typeWord); // 0x00479A90
     unsigned char ReadByteChecked(unsigned int offset,

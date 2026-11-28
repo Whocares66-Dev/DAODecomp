@@ -262,3 +262,24 @@ CScriptEvent &CScriptEvent::operator=(const CScriptEvent &source)
     attachedPointers = source.attachedPointers;
     return *this;
 }
+
+// From src/Scripting/0x0069CB10_CScriptEvent_CScriptEvent_constCScriptEvent.cpp
+// out of line in the exe (0x0069CAB0)
+template <> std::vector<ECBase::ECString>::vector(const std::vector<ECBase::ECString> &other);
+
+// FUNCTION: 0x0069CB10
+CScriptEvent::CScriptEvent(const CScriptEvent &other)
+    : CDataArrays(other), type(other.type), creator(other.creator), target(other.target)
+{
+    resourceNames = 0;
+    attachedPointers = 0;
+    if (other.resourceNames != 0)
+    {
+        resourceNames = static_cast<ECBase::ECDynArray<ECBase::ECString> *>(
+            new std::vector<ECBase::ECString>(*other.resourceNames));
+    }
+    if (other.attachedPointers != 0)
+    {
+        attachedPointers = new ECBase::ECDynArray<void *>(*other.attachedPointers);
+    }
+}

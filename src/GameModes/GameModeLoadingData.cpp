@@ -101,3 +101,17 @@ class __declspec(novtable) GameModeLoadingData;
 GameModeLoadingData::~GameModeLoadingData()
 {
 }
+
+// From src/GameModes/0x006C58C0_GameModeLoading_IsInterruptible.cpp
+class GameModeLoading
+{
+  public:
+    char pad0[0x148];
+    bool unk148;
+    bool IsInterruptible();
+};
+// FUNCTION: 0x006C58C0
+bool GameModeLoading::IsInterruptible()
+{
+    return unk148;
+}

@@ -78,3 +78,22 @@ template ResourceSourceMap::~StringMap();
 template UIntStringMap::~StringMap();
 template StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap();
 template StringMap<ECResMan::RimEntry, ECBase::ECString>::~StringMap();
+
+// From src/Core/0x00680000_StringMap_FindOrDefault.cpp
+typedef StringMap<int> IntStringMap;
+typedef stdext::_Hmap_traits<std::wstring, int, IntStringMap::Map::key_compare, IntStringMap::Map::allocator_type,
+                             false>
+    IntStringMapTraits;
+template <class T, class K> T *StringMap<T, K>::FindOrDefault(const K &key)
+{
+    if (!map.empty())
+    {
+        typename Map::iterator it = map.find(key);
+        if (it != map.end())
+            return &it->second;
+    }
+    return &defaultValue;
+}
+
+// FUNCTION: 0x00680000 StringMap<?>::FindOrDefault
+template int *IntStringMap::FindOrDefault(const std::wstring &);

@@ -1,3 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /I../../toolchains/dxsdk-nov2007/x/Include
+#include <d3dx9shader.h>
+#include "ECBase/ECString.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
 
@@ -21,4 +24,141 @@ D3DDriver::ShaderParameter *D3DDriver::ShaderConstantTable::FindParameterByName(
             return parameters.GetOrDefault(i);
     }
     return 0;
+}
+
+// From src/Rendering/0x0087AE70_D3DDriver_ShaderConstantTable_ReadMembers.cpp
+// FUNCTION: 0x0087AE70
+bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, const char *handle,
+                                                 ShaderParameter *parameter)
+{
+    UINT count = 1;
+    D3DXCONSTANT_DESC desc;
+    if (FAILED(table->GetConstantDesc(handle, &desc, &count)))
+        return false;
+    if (count != 1)
+        return false;
+
+    switch (desc.RegisterSet)
+    {
+    case D3DXRS_BOOL:
+        break;
+    case D3DXRS_INT4:
+        break;
+    case D3DXRS_FLOAT4:
+        break;
+    case D3DXRS_SAMPLER:
+        break;
+    default:
+        return false;
+    }
+
+    ShaderMember member;
+    member.rows = desc.Rows;
+    member.columns = desc.Columns;
+    member.elements = desc.Elements;
+
+    if (desc.RegisterSet == D3DXRS_SAMPLER)
+    {
+        member.f4 = table->GetSamplerIndex(handle);
+        member.f8 = 0;
+    }
+    else
+    {
+        member.f4 = desc.RegisterIndex;
+        member.f8 = GetRegisterCount(desc.Rows, desc.Columns, desc.Elements, desc.Bytes);
+    }
+
+    if (desc.Class == D3DXPC_MATRIX_COLUMNS)
+        member.f0 = 2;
+    else if (desc.Columns >= 4 || (desc.Rows == 1 && desc.Elements == 1))
+        member.f0 = 1;
+    else
+        member.f0 = 0;
+
+    member.f18 = member.elements * member.columns * member.rows * sizeof(float);
+    parameter->members.push_back(member);
+    if (desc.Class == D3DXPC_STRUCT)
+    {
+        for (unsigned i = 0; i < desc.StructMembers; ++i)
+        {
+            D3DXHANDLE child = table->GetConstant(handle, i);
+            if (!ReadMembers(table, child, parameter))
+                return false;
+        }
+    }
+    return true;
+}
+
+template <> ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
+template <> void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
+template <> void std::vector<unsigned char>::resize(size_type, unsigned char);
+template <> unsigned char *ECBase::ECDynArray<unsigned char>::DataOrNull();
+
+// From src/Rendering/0x0087B450_D3DDriver_ShaderConstantTable_ReadParameters.cpp
+// FUNCTION: 0x0087B450
+bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
+{
+    D3DXCONSTANTTABLE_DESC desc;
+    if (FAILED(table->GetDesc(&desc)))
+        return false;
+
+    parameters.resize(desc.Constants);
+    for (unsigned int i = 0; i < desc.Constants; ++i)
+    {
+        ShaderParameter *param = &parameters[i];
+        D3DXHANDLE handle = table->GetConstant(0, i);
+        D3DXCONSTANT_DESC cd;
+        UINT count = 1;
+        if (FAILED(table->GetConstantDesc(handle, &cd, &count)) || count != 1)
+            return false;
+
+        reinterpret_cast<ECBase::PoolCharString &>(param->name).assign(cd.Name, strlen(cd.Name));
+        switch (cd.RegisterSet)
+        {
+        case D3DXRS_BOOL:
+            param->kind = 3;
+            break;
+        case D3DXRS_INT4:
+            param->kind = 2;
+            break;
+        case D3DXRS_FLOAT4:
+            param->kind = 1;
+            break;
+        case D3DXRS_SAMPLER:
+            param->kind = 4;
+            break;
+        default:
+            return false;
+        }
+
+        if (cd.RegisterSet == D3DXRS_SAMPLER)
+        {
+            param->registerIndex = table->GetSamplerIndex(handle);
+        }
+        else
+        {
+            param->registerIndex = cd.RegisterIndex;
+            param->registerCount = cd.RegisterCount;
+        }
+
+        if (cd.Class == D3DXPC_MATRIX_COLUMNS)
+        {
+            param->unk28 = 2;
+        }
+        else if (cd.Rows * cd.Columns == 1)
+        {
+            param->unk28 = 3;
+        }
+
+        if (cd.DefaultValue != 0)
+        {
+            param->v2c.resize(param->registerCount << 4, 0);
+            const void *src = cd.DefaultValue;
+            unsigned int bytes = param->registerCount << 4;
+            memcpy(param->v2c.DataOrNull(), src, bytes);
+        }
+
+        ReadMembers(table, handle, param);
+    }
+    return true;
 }

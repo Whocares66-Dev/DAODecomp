@@ -57,3 +57,55 @@ void IntegerToECString(int value, ECBase::ECString *out)
     stream << (unsigned __int64)(__int64)value;
     out->Assign(stream.str().c_str());
 }
+
+#include "SmartData/Attribute.h"
+class AbilityInstance;
+
+template <>
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() throw()
+{
+    return value;
+}
+
+// From src/Data/0x004B1BF0_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x004B1BF0
+template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    int value = Get();
+    FormatUIntToWString(&value, &text);
+    return text;
+}
+
+template <>
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int,
+                                                              SmartData::ExplicitObjectIDMemberLookup>::Get() throw()
+{
+    return value;
+}
+
+// From src/Data/0x00613AB0_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x00613AB0
+template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    int value = Get();
+    FormatUIntToWString(&value, &result);
+    return result;
+}
+
+template <>
+__declspec(noinline) inline AbilityInstance *SmartData::Attribute<AbilityInstance *,
+                                                                  SmartData::PointerMemberLookup>::Get() throw()
+{
+    return value;
+}
+
+// From src/Data/0x004A1CA0_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x004A1CA0
+template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    IntegerToECString(reinterpret_cast<int>(Get()), &result);
+    return result;
+}

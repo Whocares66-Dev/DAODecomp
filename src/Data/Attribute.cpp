@@ -1148,6 +1148,21 @@ template <> void SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLoo
     NotifyObservers();
 }
 
+// From src/Data/0x0060C290_SmartData_Attribute_SetMemberName.cpp
+// FUNCTION: 0x0060C290
+template <>
+unsigned char SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::SetMemberName(void *name,
+                                                                                                 unsigned int key)
+{
+    unsigned int id = *GetValueAddress();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object)
+    {
+        SmartData::SmartObject *members = object;
+        return members->SetMemberName(name, key);
+    }
+}
+
 // FUNCTION: 0x0060C2C0
 template <> unsigned int SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLookup>::GetMemberId(void *name)
 {
@@ -3712,6 +3727,20 @@ void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSt
     float v = Get();
     String::FromFloat(&v, static_cast<ECBase::ECString *>(out));
     return out;
+}
+
+// From src/Data/0x0073B370_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x0073B370
+template <>
+ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                                      SmartData::ObserverNotification>::GetText()
+{
+    char buffer[8];
+    *buffer = 0;
+    ECBase::ECString text;
+    float value = Get();
+    String::FromFloat(&value, &text);
+    return text;
 }
 
 // FUNCTION: 0x0073F7F0

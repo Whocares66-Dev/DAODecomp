@@ -12,7 +12,7 @@ class PulleyJointPrototype : public JointPrototype
     PulleyJointPrototype(const ECBase::ECString &name); // 0x008329B0
     virtual ~PulleyJointPrototype()
     {
-    }                                                       // 0x00832980 (scalar deleting destructor)
+    } // 0x00832980 (scalar deleting destructor)
     virtual void GetMemoryFootprint(int *size, int *other); // 0x008323E0 (folded)
     virtual void *CreateJoint(ActorRef *a, ActorRef *b);    // 0x00835D40
     virtual PulleyJointPrototype *Clone();                  // 0x00833250

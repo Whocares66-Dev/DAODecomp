@@ -8,6 +8,16 @@ namespace Multithreading
 class Event;
 }
 
+namespace ECBase
+{
+class ECString;
+}
+
+namespace Graphics
+{
+class IBaseObject;
+}
+
 namespace GraphicsStructures
 {
 class ConstructCrustObjectTask : public ConstructTask
@@ -23,6 +33,9 @@ class ConstructCrustObjectTask : public ConstructTask
     int unk68;
     int unk6C;
     ConstructCrustObjectTask();
+    void SetParameters(Multithreading::Event *doneEvent, const ECBase::ECString &name,
+                       const ECBase::ECString &effectName, Graphics::IBaseObject *target, int maxInt, int pool, int a4,
+                       int a5, int a6); // 0x005724A0
     virtual ~ConstructCrustObjectTask();
     virtual int Execute(float timeout);
 };

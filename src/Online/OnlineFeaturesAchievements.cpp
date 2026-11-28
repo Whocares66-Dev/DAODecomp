@@ -33,3 +33,64 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
         }
     }
 }
+
+// From src/Online/0x0047DAC0_OnlineFeatures_UnlockAchievementByIndex.cpp
+// The pool char string's and the name's words, read inline (the function is
+// compiled with inlining off so the narrowed copy's destructor stays out of
+// line, 0x004013F0)
+struct NarrowAccess : ECBase::PoolCharString
+{
+    using ECBase::PoolCharString::_Bx;
+    using ECBase::PoolCharString::_Myres;
+};
+struct WideAccess : ECBase::ECString
+{
+    using ECBase::ECString::_Mysize;
+};
+
+static __forceinline void CopyNarrow(char (&buffer)[32], const ECBase::PoolCharString &value)
+{
+    const NarrowAccess *s = (const NarrowAccess *)&value;
+    const char *src;
+    if (s->_Myres >= 16)
+        src = s->_Bx._Ptr;
+    else
+        src = s->_Bx._Buf;
+    char *dst = buffer;
+    char c;
+    do
+    {
+        c = *src++;
+        *dst++ = c;
+    } while (c);
+}
+
+#pragma inline_depth(0)
+// FUNCTION: 0x0047DAC0
+unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
+{
+    char buffer[32];
+    ECBase::ECDynArray<Achievement> *arr = &vec6EF0;
+    if (index < arr->Count())
+    {
+        if (((Achievement *)arr->At(index))->unk10C)
+            return 1;
+        if (((const WideAccess *)&((Achievement *)arr->At(index))->str00)->_Mysize != 0)
+        {
+            ((Achievement *)arr->At(index))->unk10C = 1;
+            ((Achievement *)arr->At(index))->unk10F = 1;
+            CopyNarrow(buffer, ((Achievement *)vec6EF0.At(index))->str00.ToNarrow());
+            char *record = buffer;
+            unsigned char sent = SendOnlineRecords(&record, 1);
+            if (sent)
+            {
+                ECBase::ECString text;
+                ECBase::ECString::Format(&text, L"%d", ((Achievement *)vec6EF0.At(index))->unk3C);
+                SendOnlineTelemetry('GAME', 'ACHI', &text, 0);
+            }
+            return sent;
+        }
+    }
+    return 0;
+}
+#pragma inline_depth()

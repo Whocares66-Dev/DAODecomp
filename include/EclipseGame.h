@@ -160,31 +160,31 @@ class EclipseGame
     unsigned char field1F4;              // +0x1F4: 0x00410E18 in Run
     ECBase::ECDynArray<GraphicsStructures::Object *> vec1F8; // +0x1F8: 0x0040DE87 (RemoveQueuedSceneObjects 0x00410F00
                                                              // deletes its elements)
-    unsigned char f208;              // +0x208: 0x00404462 in InitializeGame
-    unsigned char f209;              // +0x209: 0x0040447B in InitializeGame
-    unsigned char f20a;              // +0x20A: 0x0040445B in InitializeGame
-    bool unk20b;                     // +0x20B: set while paused for pending chunks
-    unsigned char unk20C;            // +0x20C
-    unsigned char unk20D;            // +0x20D
-    unsigned char unk20E;            // +0x20E
-    unsigned char unk20F;            // +0x20F
-    int unk210;                      // +0x210
-    int unk214;                      // +0x214
-    ECBase::ECString voLanguage;     // +0x218: 0x0040DECC
-    ECBase::ECString locale;         // +0x234: 0x0040DEE1
-    unsigned char f250;              // +0x250: 0x00404DE9 in ProcessCommandLineOption
-    unsigned char f251;              // +0x251: 0x00404ED3 in ProcessCommandLineOption
-    float unk254;                    // +0x254: 0x0040DEEE
-    unsigned char f258;              // +0x258: 0x00404E25 in ProcessCommandLineOption
-    unsigned char f259;              // +0x259: 0x00404CEA in ProcessCommandLineOption
-    unsigned char unk25A;            // +0x25A
-    unsigned char field25b;          // +0x25B: 0x0040DF18
-    int field25c;                    // +0x25C: 0x0040DF1E
-    Core::ListQueue<void *> list260; // +0x260: 0x0040DF24
-    unsigned char f270;              // +0x270: 0x00404F56 in ProcessCommandLineOption
-    int unk274;                      // +0x274
-    int unk278;                      // +0x278
-    int unk27C;                      // +0x27C
+    unsigned char f208;                                      // +0x208: 0x00404462 in InitializeGame
+    unsigned char f209;                                      // +0x209: 0x0040447B in InitializeGame
+    unsigned char f20a;                                      // +0x20A: 0x0040445B in InitializeGame
+    bool unk20b;                                             // +0x20B: set while paused for pending chunks
+    unsigned char unk20C;                                    // +0x20C
+    unsigned char unk20D;                                    // +0x20D
+    unsigned char unk20E;                                    // +0x20E
+    unsigned char unk20F;                                    // +0x20F
+    int unk210;                                              // +0x210
+    int unk214;                                              // +0x214
+    ECBase::ECString voLanguage;                             // +0x218: 0x0040DECC
+    ECBase::ECString locale;                                 // +0x234: 0x0040DEE1
+    unsigned char f250;                                      // +0x250: 0x00404DE9 in ProcessCommandLineOption
+    unsigned char f251;                                      // +0x251: 0x00404ED3 in ProcessCommandLineOption
+    float unk254;                                            // +0x254: 0x0040DEEE
+    unsigned char f258;                                      // +0x258: 0x00404E25 in ProcessCommandLineOption
+    unsigned char f259;                                      // +0x259: 0x00404CEA in ProcessCommandLineOption
+    unsigned char unk25A;                                    // +0x25A
+    unsigned char field25b;                                  // +0x25B: 0x0040DF18
+    int field25c;                                            // +0x25C: 0x0040DF1E
+    Core::ListQueue<void *> list260;                         // +0x260: 0x0040DF24
+    unsigned char f270;                                      // +0x270: 0x00404F56 in ProcessCommandLineOption
+    int unk274;                                              // +0x274
+    int unk278;                                              // +0x278
+    int unk27C;                                              // +0x27C
 
   private:
     bool OnInitializeConsole(); // 0x004137C0 (folded with Stub::ReturnTrue)

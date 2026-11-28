@@ -406,3 +406,66 @@ void Equipment::SaveSchema(void *builder, int itemListField)
     t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
     ItemLocation::AddItemListToSchema(t, reinterpret_cast<Gff4::RootedFile *>(itemListField), 0x3f5b);
 }
+
+// From src/Game/0x00798190_Equipment_GetStoredItemIds.cpp
+// operator[] is a call in this file's other functions; here it is inline
+static __forceinline EquipmentSet &WeaponSetAt(ECBase::ECDynArray<EquipmentSet> &sets, unsigned int i)
+{
+    if (i < sets.size())
+        return sets.CheckedAt(i);
+    return ECBase::ECDynArray<EquipmentSet>::s_default;
+}
+
+// The exe inlines the int vector's push_back here (insert 0x006F1160); the
+// unsigned int vector's push_back is declared out of line for other users.
+// FUNCTION: 0x00798190
+void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
+{
+    int setCount = weaponSets.size();
+    for (int setIndex = 0; setIndex < setCount; ++setIndex)
+    {
+        int slotCount = WeaponSetAt(weaponSets, setIndex).slots.entries.size();
+        for (int slot = 0; slot < slotCount; ++slot)
+        {
+            CCItem *item = WeaponSetAt(weaponSets, setIndex).GetItemByIndex(slot);
+            if (item != 0)
+            {
+                reinterpret_cast<std::vector<int> &>(ids).push_back(item->CGameObject_data.Get());
+            }
+        }
+    }
+}
+
+// From src/Game/0x00798C60_Equipment_Equipment.cpp
+#include "DirtyFlaggableInline.h"
+#include "Stub.h"
+
+template <> void std::vector<EquipmentSet>::resize(size_type count);
+
+static __forceinline void *OwnerIdOf(CCCreature *o)
+{
+    void *id = (void *)o->CGameObject_data.Get();
+    return id;
+}
+
+// FUNCTION: 0x00798C60
+Equipment::Equipment(CCCreature *ownerObj)
+    : ItemLocation(ownerObj->CGameObject_data.Get()), activeWeaponSet(0u), owner(ownerObj),
+      slots(OwnerIdOf(ownerObj), 0xff), weaponSets(0), switching(false)
+{
+    SmartData::Attribute<unsigned int> *attr = &ownerObj->CGameObject_data;
+    unsigned int i = 0;
+    do
+    {
+        slots.AddSlot(i);
+        ++i;
+    } while (i < 20);
+    weaponSets.std::vector<EquipmentSet>::resize(2);
+    int j = 0;
+    do
+    {
+        void *v = (void *)attr->Get();
+        reinterpret_cast<Stub *>(weaponSets.GetOrDefault(j))->SetDword_0x4(v);
+        ++j;
+    } while (j < 2);
+}

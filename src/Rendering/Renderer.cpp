@@ -764,3 +764,50 @@ template <> LightReference *VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned 
     return &s_default;
 }
 } // namespace Renderer
+
+#include <windows.h>
+// Keep the request header's original string layout isolated from the STL.
+#include <Renderer/FBEffectRequest.h>
+// The effects header contains legacy dependency declarations.
+#include "Renderer/FrameBufferEffects.h"
+
+template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
+{
+    if (entries->IndexOf(value) == -1)
+        entries->push_back(value);
+}
+
+namespace Renderer
+{
+void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
+}
+
+// From src/Rendering/0x00457590_Renderer_ApplyFBEffectRequestToLoaded.cpp
+// FUNCTION: 0x00457590
+void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest *request)
+{
+    unsigned count;
+    bool found;
+    if (request->owner)
+    {
+        unsigned index = 0;
+        count = g_loadedFrameBufferEffects.effects.size();
+        found = false;
+        do
+        {
+            if (index >= count)
+                break;
+            FrameBufferEffect *effect = g_loadedFrameBufferEffects.effects[index];
+            if (request->effect.EqualsNoCase(&effect->name))
+            {
+                found = true;
+                AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(
+                              &reinterpret_cast<FrameBufferEffect *>(request->owner)->requirements),
+                          reinterpret_cast<unsigned>(effect));
+                AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&effect->dependents),
+                          static_cast<unsigned>(request->owner));
+            }
+            ++index;
+        } while (!found);
+    }
+}

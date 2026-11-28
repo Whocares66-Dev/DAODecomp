@@ -7,6 +7,10 @@
 #include "Messages/Message.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "StringMap.h"
+#include "Messages/PostedMessage.h"
+#include "SmartData/TokenManager.h"
+#include "SmartData/IAttribute.h"
+#include <deque>
 
 namespace Messages
 {
@@ -154,4 +158,72 @@ void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
     unsigned int *id = reinterpret_cast<unsigned int *>(&typeId);
     g_messageNamesById.Insert(id, name);
     g_messageIdsByName.Insert(name, *id);
+}
+
+// From src/Messaging/0x004D20E0_Messages_Post.cpp
+// out of line in the exe
+template <> void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage &);
+
+namespace Messages
+{
+// A posted message built in place from its receiver and message: no clone on
+// construction, the message deleted (vftable slot 4) when it dies.
+struct ScopedPostedMessage
+{
+    unsigned storage[sizeof(PostedMessage) / sizeof(unsigned)];
+    ScopedPostedMessage(void *r, void *m)
+    {
+        PostedMessage &value = *(PostedMessage *)storage;
+        value.unk0 = (unsigned)r;
+        value.unk4 = m;
+    }
+    ~ScopedPostedMessage()
+    {
+        PostedObject *message = (PostedObject *)((PostedMessage *)storage)->unk4;
+        if (message)
+            delete message;
+    }
+    const PostedMessage &value() const
+    {
+        return *(const PostedMessage *)storage;
+    }
+};
+
+void Post(void *message, void *receiver);
+} // namespace Messages
+
+// FUNCTION: 0x004D20E0
+void Messages::Post(void *message, void *receiver)
+{
+    ScopedPostedMessage m(receiver, message);
+    reinterpret_cast<std::deque<PostedMessage> *>(MessageRegistry::Get())->push_back(m.value());
+}
+
+// From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp
+namespace Messages
+{
+// "Receiver.Path MessageName args": the receiver the token path names and the
+// message the rest of the text builds.
+ScopedPostedMessage FromCallbackText(const ECBase::ECString &text);
+} // namespace Messages
+
+// FUNCTION: 0x00524BE0
+Messages::ScopedPostedMessage Messages::FromCallbackText(const ECBase::ECString &text)
+{
+    ECBase::ECString head = text.CheckedSubstring(0, text.find_first_of(L" ", 0));
+    unsigned int dot = head.find_last_of(L".", 0xffffffff);
+    ECBase::ECString name = head.CheckedSubstring(0, dot);
+    ECBase::ECString rest = text.CheckedSubstring(dot + 1, 0xffffffff);
+    SmartData::IAttribute *token = SmartData::TokenManager::Get()->Find(name, 0);
+    if (token)
+    {
+        void *receiver = token->GetOwner();
+        if (receiver)
+        {
+            Message *message = FromText(rest);
+            if (message)
+                return ScopedPostedMessage(receiver, message);
+        }
+    }
+    return ScopedPostedMessage(0, 0);
 }

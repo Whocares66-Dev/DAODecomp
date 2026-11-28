@@ -11,7 +11,7 @@ class FrameBufferInstruction
     }
     virtual ~FrameBufferInstruction()
     {
-    }                           // slot 0, 0x0045E9B0
+    } // slot 0, 0x0045E9B0
     virtual void Execute() = 0; // slot 1
     virtual void Refresh();     // slot 2
     union {

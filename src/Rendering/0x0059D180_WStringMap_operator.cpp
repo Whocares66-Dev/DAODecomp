@@ -25,7 +25,7 @@ template <class _Kty,   // key type
           bool _Mfl>    // true if multiple equivalent keys are permitted
 class _Tmap_traits : public _Container_base
 { // traits required to make _Tree
-  // behave like a map
+    // behave like a map
   public:
     typedef _Kty key_type;
     typedef pair<const _Kty, _Ty> value_type;

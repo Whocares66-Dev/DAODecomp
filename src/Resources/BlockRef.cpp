@@ -4,6 +4,8 @@
 #include "Gff4/File.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
+#include "ECBase/ECString.h"
+#include "LocString.h"
 #include <string.h>
 #include <xmmintrin.h>
 
@@ -963,4 +965,49 @@ float Gff4::BlockRef::GetListElementFloat(unsigned int index)
         return child->ReadFloatAt(size * index + 4, TypeWord(offset));
     }
     return 0.0f;
+}
+
+// From src/Resources/0x00479960_Gff4_BlockRef_GetStringById.cpp
+// FUNCTION: 0x00479960
+ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::ECString &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    if (field != 0)
+        return block->ReadStringChecked(unk4 + GetFieldOffset(field), TypeWord(field->typeWord));
+    return defaultValue;
+}
+
+// From src/Resources/0x00630880_Gff4_BlockRef_GetTlkString.cpp
+// FUNCTION: 0x00630880
+LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    if (field != 0)
+    {
+        return block->ReadTlkStringAt(unk4 + GetFieldOffset(field), TypeWord(field->typeWord));
+    }
+    return defaultValue;
+}
+
+static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
+{
+    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
+}
+
+// From src/Resources/0x0069BDE0_Gff4_BlockRef_GetListElementString.cpp
+// FUNCTION: 0x0069BDE0
+ECBase::ECString Gff4::BlockRef::GetListElementString(int index)
+{
+    Gff4::Block *child = 0;
+    if (block->FindChild(unk4, &child))
+    {
+        unsigned int size = GetElementSize(offset, &block);
+        index = index * size + 4;
+        return child->ReadStringChecked(index, TypeWord(offset));
+    }
+    return ECBase::ECString();
 }

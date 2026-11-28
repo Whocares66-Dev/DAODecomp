@@ -8,6 +8,8 @@ class WeightTween
 {
   public:
     WeightTween();
+    // Empty and out of line: folded into 0x005BDCF0 (Stub::NoOp); ~Entry 0x00811E30 calls it.
+    ~WeightTween();
     void SetImmediate(float value);
     void SetCurve(void *c, unsigned char fade);
     void SetLinear(float target, float blend);

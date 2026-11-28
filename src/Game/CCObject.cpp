@@ -3692,3 +3692,26 @@ void CCAreaOfEffectObject::SaveToStruct(void *saveStruct)
         this_00->SetUInt8(0x4170, &saveStruct);
     }
 }
+
+// From src/Game/0x006984F0_CCObject_GetProjectileQueue.cpp
+namespace
+{
+// the queue is built through an inline default constructor that passes the
+// fallback 0 (the new result stays in its own register across the call)
+struct ProjectileQueue : Core::ListQueue<unsigned int>
+{
+    ProjectileQueue() : Core::ListQueue<unsigned int>(0)
+    {
+    }
+};
+} // namespace
+
+// FUNCTION: 0x006984F0
+std::list<unsigned int> *CCObject::GetProjectileQueue()
+{
+    if (!projectileQueue)
+    {
+        projectileQueue = new ProjectileQueue;
+    }
+    return projectileQueue;
+}

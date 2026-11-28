@@ -657,3 +657,18 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Championship
     s_name.IntToWide(index);
     return &s_name;
 }
+
+template <> __declspec(noinline) inline short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() throw()
+{
+    return value;
+}
+
+// From src/Data/0x004A1D90_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x004A1D90
+template <> ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    short value = Get();
+    SmartData::ValueToString<short>(&value, &result);
+    return result;
+}

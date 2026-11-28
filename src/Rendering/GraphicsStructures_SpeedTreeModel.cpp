@@ -5,6 +5,9 @@
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
 #include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Renderer/RenderContext.h"
 
 extern unsigned int DAT_00AF046C;
 
@@ -13,65 +16,9 @@ extern float g_cutoffFade;
 
 namespace Graphics
 {
-class GraphicsDriver
-{
-  public:
-    virtual ~GraphicsDriver();
-    virtual void ToggleFullscreen();
-    virtual void SetDisplayMode();
-    virtual void CreateSwapChain();
-    virtual void CreateDefaultSwapChain();
-    virtual void DestroySwapChain();
-    virtual void GetDisplaySettings();
-    virtual void vfunction7();
-    virtual void vfunction8();
-    virtual void vfunction9();
-    virtual void Present();
-    virtual void Clear();
-    virtual void SetClearColor();
-    virtual void SetClearDepth();
-    virtual void SetClearStencil();
-    virtual void CreateViewport();
-    virtual void DestroyViewport();
-    virtual void SetScissorRect();
-    virtual void BeginScene();
-    virtual void EndScene();
-    virtual void IsInScene();
-    virtual void CreateVertexStream();
-    virtual void CreateIndexStream();
-    virtual void DestroyStream();
-    virtual void CreateIndexedBatch();
-    virtual void CreateBatch();
-    virtual void CreateBatchWithPrimitive();
-    virtual void DestroyBatch();
-    virtual void DrawBatch();
-    virtual void DrawBatchRange();
-    virtual void DrawBatchIndexedRange();
-    virtual void CreateEffectFromMemory();
-    virtual void CreatePixelShaderFromSource();
-    virtual void CreatePixelShaderFromBytecode();
-    virtual void CreateVertexShaderFromSource();
-    virtual void CreateVertexShaderFromBytecode();
-    virtual void DestroyShader();
-    virtual void SetPixelShader();
-    virtual void SetVertexShader();
-    virtual void SetRenderState(int state, unsigned int value);
-};
 
-class MaterialObjectInstance
-{
-  public:
-    virtual void vf0();
-    virtual void vf4();
-    virtual void DrawWith(void *mesh, void *view, int flag);
-    void SetSemanticOverride(void *mat, int clear);
-};
 GraphicsDriver *__cdecl GetCurrentDriver();
 } // namespace Graphics
-
-namespace GraphicsStructures
-{
-}
 
 __declspec(noinline) inline void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha,
                                                                                    int slot)
@@ -146,7 +93,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     {
         return;
     }
-    *(void **)((char *)drawArg_00 + 0xec) = pvVar4;
+    static_cast<Renderer::RenderContext *>(drawArg_00)->unkEC = reinterpret_cast<int>(pvVar4);
     if (currentGeometry == 0)
     {
         return;
@@ -175,7 +122,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
         {
             if ((flags & 0x20000000) == 0)
             {
-                ((Graphics::MaterialObjectInstance *)selectedMaterial)->SetSemanticOverride(0, 0);
+                selectedMaterial->SetSemanticOverride(0, 0);
             }
             if (g_inUmbraDepthPass)
             {
@@ -184,7 +131,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
                 {
                     return;
                 }
-                ((Graphics::MaterialObjectInstance *)selectedMaterial)->SetSemanticOverride(ov, 1);
+                selectedMaterial->SetSemanticOverride(ov, 1);
             }
             if (selectedKind == 2 && field_0xD4C != 0)
             {
@@ -193,7 +140,91 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->SetRenderState(9, v);
             }
-            ((Graphics::MaterialObjectInstance *)selectedMaterial)->DrawWith(meshVal, drawArg_00, 1);
+            selectedMaterial->Render(meshVal, drawArg_00, reinterpret_cast<void *>(1));
         }
     }
 }
+
+extern bool g_inUmbraDepthPass;
+
+namespace Graphics
+{
+class GraphicsDriver;
+GraphicsDriver *__cdecl GetCurrentDriver();
+} // namespace Graphics
+namespace GraphicsStructures
+{
+
+typedef SpeedTreeModel::KindGeometry KindGeometry;
+typedef SpeedTreeModel::LodMeshArray LodMeshArray;
+
+static __forceinline void *GetLeafLodAt(LodMeshArray &meshes, unsigned int index)
+{
+    if (index >= meshes.count)
+        return &LodMeshArray::s_default;
+    return meshes.data + index;
+}
+
+static __forceinline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
+{
+    return reinterpret_cast<LodMeshArray &>(geometry->indices);
+}
+
+} // namespace GraphicsStructures
+namespace GraphicsStructures
+{
+// From src/Rendering/0x0052DE10_GraphicsStructures_SpeedTreeModel_DrawLeafInstance.cpp
+// FUNCTION: 0x0052DE10
+void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg)
+{
+    if (g_inUmbraDepthPass)
+    {
+        return;
+    }
+    float alpha = 0.0f;
+    int level = 0;
+    instance->GetKindLod(selectedKind, &level, &alpha, 0);
+    KindGeometry *geom = currentGeometry;
+    unsigned int count = geom->indices.count;
+    if (level >= (int)count)
+    {
+        level = count - 1;
+    }
+    if (level > -1)
+    {
+        void *value = *static_cast<void **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        if (value != 0)
+        {
+            if (field_0xD50 != 0)
+            {
+                double d = alpha * 255.0;
+                unsigned int v = (unsigned int)d;
+                field_0xD50[1] = v;
+                Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
+                drv->SetRenderState(9, v);
+            }
+            selectedMaterial->Render(value, drawArg, reinterpret_cast<void *>(1));
+        }
+    }
+
+    instance->GetKindLod(selectedKind, &level, &alpha, 1);
+    geom = currentGeometry;
+    count = geom->indices.count;
+    if (level >= (int)count)
+    {
+        level = count - 1;
+    }
+    if (level > -1)
+    {
+        void *value = *static_cast<void **>(GetLeafLodAt(GetLodMeshes(geom), level));
+        if (value != 0)
+        {
+            Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
+            double d = alpha * 255.0;
+            drv->SetRenderState(9, (unsigned int)d);
+            selectedMaterial->Render(value, drawArg, reinterpret_cast<void *>(1));
+        }
+    }
+}
+
+} // namespace GraphicsStructures

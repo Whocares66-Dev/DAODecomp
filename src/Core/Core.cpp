@@ -3,6 +3,7 @@
 #include <vector>
 #include "Core/ListQueue.h"
 #include "Core/Vector.h"
+#include "Renderer/SubmissionQueueProgram.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
@@ -87,3 +88,52 @@ template <class T> void ECBase::ECDynArray<T>::VectorEraseAt(unsigned int index)
 }
 
 template void ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt(unsigned int);
+
+// From src/Core/0x00A56370_Core_PointerArray_Free.cpp
+// Candidate for 0x00A56370 Core::PointerArray::Free. Check: python
+// tools/daocheck.py <this file> Put the declarations it needs above (classes,
+// callees, globals), then the function.
+
+#include "Core/PointerArray.h"
+
+class Owner
+{
+  public:
+    int unk0;
+    Core::PointerArray arr; // at +4
+    void Forward();
+};
+
+// FUNCTION: 0x00A56370
+void Owner::Forward()
+{
+    arr.Free();
+}
+
+// From src/Core/0x00867740_Core_VectorClear.cpp
+// The library's element type is a 12-byte placeholder (Elem12): only the
+// vector's code is in the exe.
+struct VectorClearElem12
+{
+    int d[3];
+};
+
+// FUNCTION: 0x00867740
+template <class T> void Core::VectorHolder::VectorClear(bool release)
+{
+    std::vector<T> &v = *(std::vector<T> *)this;
+    if (release)
+    {
+        v.erase(v.begin(), v.end());
+        std::vector<T>().swap(v);
+    }
+    else
+    {
+        if (!v.empty())
+        {
+            v.resize(0);
+        }
+    }
+}
+
+template void Core::VectorHolder::VectorClear<VectorClearElem12>(bool);

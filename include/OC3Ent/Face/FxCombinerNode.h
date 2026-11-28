@@ -28,7 +28,7 @@ class FxCombinerNode : public FxFaceGraphNode
     virtual void vf04();                    // 0x00A15400
     virtual ~FxCombinerNode()
     {
-    }                                              // deleting 0x00A153B0
+    } // deleting 0x00A153B0
     virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A15420 (slot 5)
 };
 } // namespace Face

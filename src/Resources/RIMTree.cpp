@@ -246,3 +246,11 @@ void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector)
 }
 
 #pragma inline_depth(255)
+
+// From src/Resources/0x00A59520_RIMTree_RIMTree.cpp
+// FUNCTION: 0x00A59520
+RIMTree::~RIMTree()
+{
+    UpdateUnload();
+    children.ClearAndDeleteValues();
+}

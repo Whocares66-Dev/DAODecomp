@@ -154,7 +154,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual int vf1A8(int unused)
     {
         return 0;
-    }                                                          // (folded ReturnZero_4)
+    } // (folded ReturnZero_4)
     virtual void RegisterResetable(D3DResetable *resetable);   // 0x0086BC90
     virtual void UnregisterResetable(D3DResetable *resetable); // 0x0086B330
 

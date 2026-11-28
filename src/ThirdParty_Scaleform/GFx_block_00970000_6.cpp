@@ -144,7 +144,9 @@ bool GFxButtonCharacter::FUN_00970820()
             int *str;
             bool found =
                 ((GASObjectInterface *)((char *)obj + 16))
-                    ->vf13((GASEnvironment *)&mgr->unk78, (char *)mgr->FUN_0091FA10((int *)&str, "tabEnabled"), &value);
+                    ->GetMemberRaw(reinterpret_cast<GASStringContext *>(&mgr->unk78),
+                                   *reinterpret_cast<const GASString *>(mgr->FUN_0091FA10((int *)&str, "tabEnabled")),
+                                   &value);
             RefObj *ref = (RefObj *)str;
             if (--ref->refs == 0)
                 ref->FUN_009802B0();

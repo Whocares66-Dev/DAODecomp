@@ -15,7 +15,7 @@ class AddressTranslationTask : public Multithreading::Task
   public:
     virtual ~AddressTranslationTask()
     {
-    }                                  // slot 0, 0x00A41640
+    } // slot 0, 0x00A41640
     virtual int Execute(float unused); // override slot 2, matched, 0x00A41560
     AddressTranslationTask(NetHolder *owner,
                            const ECBase::PoolCharString &hostName); // 0x00A415C0

@@ -27,6 +27,29 @@ class Animation
     };
     // The controller routines use the neutral value at +0 and the output pointer
     // at +0x10.
+    float AccumulateOverrideVector3(void *out, void *entries, unsigned int count, void *tracks,
+                                    unsigned int base); // 0x00543FC0
+    void ApplyAdditiveVector3(void *out, void *entries, unsigned int count, void *tracks,
+                              unsigned int base);                                                       // 0x00544090
+    void BlendTreeVector3(void *out, void *nodes, unsigned int count, void *tracks, unsigned int base); // 0x00544140
+    float AccumulateOverrideFloat(float *out, void *entries, unsigned int count, void *tracks,
+                                  unsigned int trackBase); // 0x005442B0
+    void ApplyAdditiveFloat(void *out, void *entries, unsigned int count, void *tracks,
+                            unsigned int base); // 0x00544370
+    void BlendTreeFloat(float *out, void *nodes, unsigned int count, void *tracks,
+                        unsigned int trackBase); // 0x00544410
+    void UpdateVectorController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5, unsigned int p6,
+                                void *p7, unsigned int p8, int p9, int p10,
+                                unsigned int p11); // 0x00544E20
+    void UpdateFloatController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5, unsigned int p6,
+                               void *p7, unsigned int p8, int p9, int p10,
+                               unsigned int p11); // 0x00544F30
+    // 0x008110F0: ecx unread, but ApplyAdditiveVector3 keeps this for the call
+    void AddScaledVector3(void *dest, void *vec, float scale);
+    // The track samplers run with a KeyTrack as this.
+    float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);              // 0x00811330
+    void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811A60
+    void *SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry); // 0x00811B20
     bool AnyTrackHasKey(void *base, unsigned int count, int stride,
                         int start); // 0x00544270
     float BlendRotations(void *outValue, void *entries, unsigned int count, void *tracks,

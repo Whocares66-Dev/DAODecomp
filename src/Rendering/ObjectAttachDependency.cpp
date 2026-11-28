@@ -84,3 +84,39 @@ void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target)
         }
     }
 }
+
+#include "Math/Vector4f.h"
+
+// These references share the guard and vector used by Math::Vector4f::UnitW().
+extern unsigned int DAT_00C1EF00;
+extern Math::Vector4f DAT_00C1EEF0;
+
+static __forceinline const Math::Vector4f &AttachmentUnitW()
+{
+    if (!(DAT_00C1EF00 & 1))
+    {
+        DAT_00C1EF00 |= 1;
+        DAT_00C1EEF0.x = 0.0f;
+        DAT_00C1EEF0.y = 0.0f;
+        DAT_00C1EEF0.z = 0.0f;
+        DAT_00C1EEF0.w = 1.0f;
+    }
+    return DAT_00C1EEF0;
+}
+
+// From src/Rendering/0x00542DD0_GraphicsStructures_ObjectAttachDependency_ObjectAttachDependency.cpp
+// FUNCTION: 0x00542DD0
+GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *childObject)
+{
+    follower = childObject;
+    const Math::Vector4f &t = AttachmentUnitW();
+    offsetTranslation[0] = t.x;
+    offsetTranslation[1] = t.y;
+    offsetTranslation[2] = t.z;
+    offsetTranslation[3] = t.w;
+    const Math::VectorUA4f *p = Math::VectorUA4f::UnitW();
+    offsetRotation[0] = p->x;
+    offsetRotation[1] = p->y;
+    offsetRotation[2] = p->z;
+    offsetRotation[3] = p->w;
+}

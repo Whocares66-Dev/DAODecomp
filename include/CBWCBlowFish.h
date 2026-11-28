@@ -7,8 +7,8 @@
 
 class CBWCBlowFish
 { // RTTI base CBWCBase has no truthful header (CBWCXor.h
-  // declares a 6-slot stand-in); its 10 slots are declared
-  // here
+    // declares a 6-slot stand-in); its 10 slots are declared
+    // here
   public:
     class Block
     {

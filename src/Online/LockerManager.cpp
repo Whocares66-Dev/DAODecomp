@@ -26,7 +26,10 @@ void FUN_00A1DD60(int a, int b);
 class OnlineDownload
 {
   public:
+    char pad0[0x40];
+    OnlineDownload();
     void FUN_0041FE20();
+    void FUN_004244C0();
 };
 
 void FUN_00A1D850(int p);
@@ -1179,4 +1182,48 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
 void __cdecl LockerManager::StaticLockerCallback(void *handle, int event, void *fileName, void *locker)
 {
     g_lockerManager->LockerCallback(handle, event, fileName, locker);
+}
+
+// From src/Online/0x004940A0_LockerManager_LockerManager.cpp
+LockerManager *g_lockerManager;
+
+// FUNCTION: 0x004940A0
+LockerManager::LockerManager()
+    : list2904(0), list2914(0), unk2934(-1), unk2938(-1), unk293c(-1), unk2940(-1), unk2944(-1), unk2948(0x15e),
+      unk294c(-1), unk2950(10), unk2954(-1), unk2958(10), unk295c(-1), unk2960(100), mutex2964(true, 0),
+      mutex2984(true, 0), list29a4(0)
+{
+    download2924 = new OnlineDownload();
+    download2928 = new OnlineDownload();
+    unk20 = 0;
+    fileAccess28f8 = 0;
+    unk28fc = 0;
+    unk2900 = 2;
+    g_lockerManager = this;
+    unk292c = 0;
+    unk2930 = 0;
+    unk0 = 0;
+    flag29b4 = false;
+    flag29b5 = false;
+}
+
+// From src/Online/0x00496FB0_LockerManager_LockerManager.cpp
+// FUNCTION: 0x00496FB0
+LockerManager::~LockerManager()
+{
+    Disconnect();
+    OnlineDownload *p = download2924;
+    if (p != 0)
+    {
+        p->FUN_004244C0();
+        ::operator delete(p);
+        download2924 = 0;
+    }
+    p = download2928;
+    if (p != 0)
+    {
+        p->FUN_004244C0();
+        ::operator delete(p);
+        download2928 = 0;
+    }
 }

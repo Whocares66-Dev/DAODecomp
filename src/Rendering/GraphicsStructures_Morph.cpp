@@ -62,3 +62,17 @@ bool GraphicsStructures::Morph::HasNode(const std::wstring *name)
 {
     return nodes.HasKey(*name);
 }
+
+#include "StringMap.h"
+#include "ECBase/ECString.h"
+#include "Math/Float4.h"
+#include <vector>
+
+typedef StringMap<std::vector<Math::Float4>, ECBase::ECString> InnerMorphMap;
+typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
+
+// From src/Rendering/0x00570450_StringMap_StringMap.cpp
+// FUNCTION: 0x00570450
+template <> OuterMorphMap::~StringMap()
+{
+}

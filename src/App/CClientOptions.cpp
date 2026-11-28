@@ -810,3 +810,48 @@ int CClientOptions::GetCorpseLimit()
     }
     return iVar2;
 }
+
+// From src/App/0x005E3980_CClientOptions_BuildRefreshRateChoices.cpp
+#include "IExternalDeviceCaps.h"
+#include <algorithm>
+
+// One display mode of the device caps' list (12 bytes: the stride of
+// BuildRefreshRateChoices's walk).
+struct DisplayModeEntry
+{
+    unsigned int width;
+    unsigned int height;
+    unsigned int refreshRate;
+};
+
+// FUNCTION: 0x005E3980
+void CClientOptions::BuildRefreshRateChoices()
+{
+    refreshRateIndex.Set(0);
+    const std::pair<int, int> &chosen = ResolutionAt(resolutions, screenResIndex.Get());
+    IExternalDeviceCaps *caps = static_cast<IExternalDeviceCaps *>(g_graphics->GetDisplayEnumerator());
+    ECBase::ECDynArray<DisplayModeEntry> *modes =
+        reinterpret_cast<ECBase::ECDynArray<DisplayModeEntry> *>(caps->GetValuePointer());
+    refreshRates.Clear(false);
+    for (unsigned int i = 0; i < modes->size(); ++i)
+    {
+        if ((*modes)[i].width == (unsigned int)chosen.first && (*modes)[i].height == (unsigned int)chosen.second)
+        {
+            int rate = (*modes)[i].refreshRate;
+            if (refreshRates.IndexOf(rate) == -1)
+            {
+                refreshRates.push_back(rate);
+            }
+        }
+    }
+    std::vector<int> &rates = refreshRates;
+    std::sort(rates.begin(), rates.end(), std::less<int>());
+    for (unsigned int j = 0; j < refreshRates.size(); ++j)
+    {
+        if (refreshRates[j] == refreshRate.Get())
+        {
+            refreshRateIndex.Set(j);
+            break;
+        }
+    }
+}

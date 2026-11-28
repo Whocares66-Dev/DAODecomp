@@ -21,6 +21,10 @@
 #include "EffectList.h"
 #include "EffectMatcherVector.h"
 #include "EffectVectorStorage.h"
+#include "CSCommandHandler.h"
+#include "CCParty.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -845,4 +849,81 @@ int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
         }
     }
     return 0;
+}
+
+// From src/Game/0x007A1820_EffectsManager_InitHandlerTables.cpp
+// Slots 1 and 6 hold the folded stubs Stub::ReturnZero_8 (0x00A21F90) and
+// Stub::ReturnTrue_8 (0x007421D0), reached through CSCommandHandler's folded
+// handlers of the same bodies (two names for 0x007421D0: the original's two
+// stores are both immediates).
+// FUNCTION: 0x007A1820
+void EffectsManager::InitHandlerTables()
+{
+    applyHandlers = (Handler *)::operator new(0x30);
+    removeHandlers = (Handler *)::operator new(0x30);
+    for (int i = 0; i < 0x30; i += 4)
+    {
+        *(int *)((char *)applyHandlers + i) = 0;
+        *(int *)((char *)removeHandlers + i) = 0;
+    }
+    applyHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::AppearStart);
+    removeHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::FUN_007421D0);
+    applyHandlers[2] = &EffectsManager::ApplyInteractiveMarker;
+    removeHandlers[2] = &EffectsManager::RemoveInteractiveMarker;
+    applyHandlers[4] = &EffectsManager::ApplyVisualEffect;
+    removeHandlers[4] = &EffectsManager::RemoveVisualEffect;
+    applyHandlers[5] = &EffectsManager::ApplyAreaOfEffect;
+    removeHandlers[5] = &EffectsManager::RemoveAreaOfEffect;
+    applyHandlers[6] = &EffectsManager::ApplyCameraShake;
+    removeHandlers[6] = reinterpret_cast<Handler>(&CSCommandHandler::EquipItemStart);
+    applyHandlers[7] = &EffectsManager::ApplyDeathEffectHandler;
+    removeHandlers[7] = &EffectsManager::RemoveDeathEffectHandler;
+    applyHandlers[8] = &EffectsManager::ApplyParalyze;
+    removeHandlers[8] = &EffectsManager::RemoveParalyze;
+    applyHandlers[9] = &EffectsManager::ApplyMovementRate;
+    removeHandlers[9] = &EffectsManager::RemoveMovementRate;
+    applyHandlers[11] = &EffectsManager::ApplyMovementRate;
+    removeHandlers[11] = &EffectsManager::RemoveMovementRate;
+    applyHandlers[10] = &EffectsManager::ApplyAlpha;
+    removeHandlers[10] = &EffectsManager::RemoveAlpha;
+}
+
+// From src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp
+// FUNCTION: 0x0079FE90
+void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
+{
+    if (effect != 0)
+    {
+        if (holder->notify)
+        {
+            const int &abilityId = effect->abilityId;
+            if (abilityId > 500000 && abilityId < 500100)
+            {
+                unsigned int hero = g_clientExoApp->GetParty()->GetHero();
+                if (holder->Get() == hero)
+                {
+                    EffectList *list = holder->GetEffectList();
+                    if (list != 0)
+                    {
+                        EffectMatcherVector filter(
+                            reinterpret_cast<EffectMatcher::Predicate>(&EffectMatcher::AbilityIsInjury), 0, false);
+                        filter.PushBack(EffectMatcher(&EffectMatcher::InvalidWordIs, 0, false));
+                        std::vector<CGameEffect *> out(0);
+                        list->CollectEffectsMatchingPattern(&out, &filter);
+                        if (out.size() > 5)
+                        {
+                            ECBase::ECString s;
+                            ECBase::ECString::Format(&s, L"%d", static_cast<int>(out.size()));
+                            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43494e4a, &s, 0);
+                        }
+                    }
+                }
+            }
+            CScriptEvent *ev = new CScriptEvent();
+            ev->type = 0x21;
+            ev->SetEffect(0, effect);
+            holder->RunEventScript(reinterpret_cast<int>(ev));
+        }
+        StartEffectVisual(holder, effect, 0);
+    }
 }

@@ -93,6 +93,9 @@ class Attribute : public IAttribute, public L<T>, public S<T>, public N
     // out of line for <int> (0x00621ED0, thiscall, ret 4): Set(Get() + amount),
     // returns this
     Attribute &operator+=(T amount);
+    // the text by value (non-virtual form): <int> 0x00413430, <bool> 0x00489CB0,
+    // <short> 0x004A1D90, <unsigned int> 0x004B1BF0, <float> 0x005E6110
+    ECBase::ECString GetText();
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
     // slot 21: scalars by value; returns this (Attribute<int> 0x004A97D0, <short>
     // 0x004985C0: mov eax, esi; ret 4)
@@ -114,6 +117,7 @@ class Attribute<ECBase::ECDynArray<E>, L, S, N>
         return this->value;
     }
     T *GetValueAddress();
+    ECBase::ECString GetText();
     // slot 21 (in the slot list) takes the array by address and returns this
     // (0x005E3940, 0x005E4020: the argument goes to the array's out-of-line
     // operator!= and operator=; SetFromText 0x005E4060 passes the address of its

@@ -182,3 +182,410 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
     *count = n;
     *table = out;
 }
+
+// From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
+#include "MessageRegistry.h" // verified class header (tools/adopt.py)
+namespace SmartData
+{
+class SmartObject
+{
+  public:
+    void *RegisterClass();
+};
+} // namespace SmartData
+
+class ConversationData : public SmartData::SmartObject
+{
+  public:
+    static int *StaticMessageReceiverType();
+    void RegisterClass();
+    void RegisterHandler_SelectResponseMessage();
+};
+
+// FUNCTION: 0x006903A0
+void ConversationData::RegisterClass()
+{
+    int *p = StaticMessageReceiverType();
+    if (*p == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        ConversationData *self = (ConversationData *)MessageRegistry::Get();
+        self->RegisterHandler_SelectResponseMessage();
+        return;
+    }
+}
+
+// From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp
+#include <string.h>
+#include "AmbientDialogEntry.h" // verified class header (tools/adopt.py)
+void __cdecl _invalid_parameter_noinfo();
+namespace ECBase
+{
+template <class K, class V> class ECHashMap
+{
+  public:
+    struct Node
+    {
+        Node *next;
+        Node *prev;
+        K first;
+        V second;
+    };
+    struct List
+    {
+        int unk0;
+        Node *head;
+        unsigned count;
+    };
+    struct iterator
+    {
+        List *owner;
+        Node *node;
+        iterator(List *o, Node *n) : owner(o), node(n)
+        {
+        }
+        iterator(const iterator &other)
+        {
+            memcpy((void *)this, &other, sizeof(*this));
+        }
+        Node *operator->() const
+        {
+            if (!owner)
+                _invalid_parameter_noinfo();
+            if (node == owner->head)
+                _invalid_parameter_noinfo();
+            return node;
+        }
+        iterator &operator++()
+        {
+            if (!owner)
+                _invalid_parameter_noinfo();
+            if (node == owner->head)
+                _invalid_parameter_noinfo();
+            node = node->next;
+            return *this;
+        }
+        bool operator!=(const iterator &other) const
+        {
+            if (!owner || owner != other.owner)
+                _invalid_parameter_noinfo();
+            return node != other.node;
+        }
+    };
+    int unk0;
+    List map;
+    bool empty() const
+    {
+        return map.count == 0;
+    }
+    iterator begin()
+    {
+        return iterator(&map, map.head->next);
+    }
+    iterator end()
+    {
+        return iterator(&map, map.head);
+    }
+};
+} // namespace ECBase
+class CAmbientDialogManager
+{
+  public:
+    void ResetEntryTimers();
+    int unk0;
+    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> entries;
+};
+// FUNCTION: 0x006FE8A0
+void CAmbientDialogManager::ResetEntryTimers()
+{
+    if (!entries.empty())
+    {
+        ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::iterator it = entries.begin();
+        do
+        {
+            AmbientDialogEntry *entry = it->second;
+            if (entry)
+                entry->timer = 0.0;
+            ++it;
+        } while (it != entries.end());
+    }
+}
+
+// From src/Conversation/0x007D2170_Stage_GetBounds.cpp
+#include <xmmintrin.h>
+#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
+#include "Quaternion.h"        // verified class header (tools/adopt.py)
+
+namespace Gff4
+{
+}
+
+__declspec(align(16)) struct BoundsVec4
+{
+    float x, y, z, w;
+};
+
+struct BoundsVec4u
+{
+    float x, y, z, w;
+    __forceinline BoundsVec4u()
+    {
+    }
+    __forceinline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
+    {
+    }
+};
+
+class Stage
+{
+  public:
+    void *data;
+    unsigned size;
+
+    unsigned GetPlaceCount();
+    void *GetPlaceAt(void *out, unsigned int index);
+    unsigned GetCameraCount();
+    void *GetCameraAt(void *out, unsigned int index);
+    char GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin, float *outMax);
+};
+
+// FUNCTION: 0x007D2170
+char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin, float *outMax)
+{
+    unsigned placeCount = GetPlaceCount();
+    unsigned cameraCount = GetCameraCount();
+    if (placeCount + cameraCount < 1)
+        return 0;
+
+    outMin[0] = 65505.0f;
+    outMin[1] = 65505.0f;
+    outMin[2] = 65505.0f;
+    outMax[0] = -65505.0f;
+    outMax[1] = -65505.0f;
+    outMax[2] = -65505.0f;
+
+    unsigned i = 0;
+    if (placeCount > 0)
+    {
+        do
+        {
+            BoundsVec4u def(0.0f, 0.0f, 0.0f);
+            BoundsVec4u vec;
+            Gff4::StructReader local40;
+            Gff4::StructReader *sr = (Gff4::StructReader *)GetPlaceAt(&local40, i);
+            int tv[4];
+            BoundsVec4 rot;
+            sr->ReadFloatVector3(&vec, sr->GetTemplateView(tv)->FindFieldById(4), &def.x);
+            BoundsVec4 *r =
+                (BoundsVec4 *)Quaternion::RotateVector((Vector3 *)&rot, stageOrientation, (const Vector3 *)&vec);
+            __m128 v = _mm_add_ps(*(__m128 *)r, *(__m128 *)stagePosition);
+            *(__m128 *)outMin = _mm_min_ps(*(__m128 *)outMin, v);
+            *(__m128 *)outMax = _mm_max_ps(*(__m128 *)outMax, v);
+            ++i;
+        } while (i < placeCount);
+    }
+
+    i = 0;
+    if (cameraCount > 0)
+    {
+        do
+        {
+            BoundsVec4u def(0.0f, 0.0f, 0.0f);
+            BoundsVec4u vec;
+            Gff4::StructReader local20;
+            Gff4::StructReader *sr = (Gff4::StructReader *)GetCameraAt(&local20, i);
+            int tv[4];
+            BoundsVec4 rot;
+            sr->ReadFloatVector3(&vec, sr->GetTemplateView(tv)->FindFieldById(4), &def.x);
+            BoundsVec4 *r =
+                (BoundsVec4 *)Quaternion::RotateVector((Vector3 *)&rot, stageOrientation, (const Vector3 *)&vec);
+            __m128 v = _mm_add_ps(*(__m128 *)stagePosition, *(__m128 *)r);
+            *(__m128 *)outMin = _mm_min_ps(*(__m128 *)outMin, v);
+            *(__m128 *)outMax = _mm_max_ps(*(__m128 *)outMax, v);
+            ++i;
+        } while (i < cameraCount);
+    }
+
+    outMin[0] = outMin[0] - 1.0f;
+    outMin[1] = outMin[1] - 1.0f;
+    outMin[2] = outMin[2] - 1.0f;
+    outMax[0] = outMax[0] + 1.0f;
+    outMax[1] = outMax[1] + 1.0f;
+    outMax[2] = outMax[2] + 1.0f;
+    return 1;
+}
+
+// From src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp
+#include "Resources.h"
+#include "EclipseGame.h"
+#include "Gff4/ImageView.h"
+#include "ResourceHandle.h"
+#include "Quaternion.h" // verified class header (tools/adopt.py)
+
+extern float g_shadowRangeOverrideSq;
+extern unsigned int DAT_00AF046C;
+class CCArea;
+class Conversation;
+namespace Gff4
+{
+class StructReader;
+}
+namespace Graphics
+{
+class ISceneInstance;
+}
+#include "ECBase/ECDynArray.h"
+namespace EC
+{
+namespace Cutscene
+{
+class Actor;
+class Curve;
+} // namespace Cutscene
+} // namespace EC
+// Initialize the position components without changing the homogeneous
+// component.
+__forceinline float InitializePosition(Math::Vector4f &position)
+{
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
+    return 0;
+}
+class CutscenePlayer
+{
+  public:
+    struct BindRecord
+    {
+        char pad[0x3C];
+        ECBase::ECDynArray<ECBase::ECString> animationTreeNames;
+    };
+    CutscenePlayer(const ECBase::ECString &resourceName);
+    void Load(Gff4::StructReader *, bool);
+    CCArea *area;
+    float fps, runTime, clock, accumulator;
+    int lastFrame;
+    bool ended;
+    Graphics::ISceneInstance *scene, *savedScene;
+    float savedShadowRangeSq;
+    bool lightOcclusion;
+    ECBase::ECString unk2C, stageResRef;
+    __declspec(align(16)) Math::Vector4f viewPosition;
+    Quaternion viewOrientation;
+    float viewFov;
+    int state;
+    unsigned char unk98, flags;
+    __declspec(align(16)) Math::Vector4f stagePosition;
+    Quaternion stageOrientation;
+    Resources field0xC0;
+    void *stageData;
+    unsigned int stageSize;
+    ECBase::ECString endScript;
+    int speakingLines;
+    ECBase::ECDynArray<BindRecord> bindRecords;
+    ECBase::ECDynArray<unsigned int> usedObjectIds;
+    Resources unk10C;
+    bool holdAtEnd, yieldWhileBinding;
+    int warmUp;
+    bool unk118, playedThrough, showLoadingScene, animSoundEvents, playUntilVoCompletes, stageAtCurrentLocation, unk11E;
+    unsigned int stageSpeakerId;
+    ECBase::ECString animatic, blendtree, blendtreeName;
+    int unk178, henchmanCounter;
+    __declspec(align(16)) Math::Vector4f conversationTurnOffset;
+    ECBase::ECDynArray<float> skipMarkers;
+    ECBase::ECDynArray<ECBase::ECString> soundProjects;
+    float jumpTarget;
+    bool skipped;
+    ECBase::ECDynArray<ResourceHandle> preloads;
+    ECBase::ECDynArray<EC::Cutscene::Actor *> actors;
+    EC::Cutscene::Actor *cameraActor;
+    ECBase::ECDynArray<EC::Cutscene::Curve *> lodCurves;
+    __declspec(align(16)) Math::Vector4f lodOriginPos;
+    Quaternion lodOriginOri;
+    ECBase::ECString henchmanTag;
+    EC::Cutscene::Actor *henchmanActor;
+    struct
+    {
+        unsigned int *entries;
+        unsigned int data, size;
+        __forceinline void Clear()
+        {
+            entries = 0;
+            data = 0;
+            size = 0;
+        }
+    } henchmanActions;
+    Conversation *conversation;
+    int lineId;
+    unsigned int ownerId;
+};
+
+struct ImageData
+{
+    unsigned int *data;
+    unsigned int size;
+};
+__forceinline bool ValidImage(const ImageData &image)
+{
+    return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
+}
+
+// FUNCTION: 0x007E26E0
+CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
+    : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
+      savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), unk2C(), stageResRef(),
+      viewOrientation(InitializePosition(viewPosition), 0, 0, 1), viewFov(45.0f), state(2), unk98(0), flags(0),
+      stageOrientation(InitializePosition(stagePosition), 0, 0, 1), field0xC0(), stageData(0), stageSize(0),
+      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), unk10C(), holdAtEnd(false),
+      yieldWhileBinding(true), unk118(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
+      unk11E(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
+      skipMarkers((unsigned int)InitializePosition(conversationTurnOffset)), soundProjects(), jumpTarget(0.0f),
+      skipped(false), preloads(), actors(), cameraActor(0), lodCurves(),
+      lodOriginOri(InitializePosition(lodOriginPos), 0, 0, 1), henchmanTag(), henchmanActor(0)
+{
+    henchmanActions.Clear();
+    conversation = 0;
+    lineId = -1;
+    ownerId = 0xffffffff;
+    if (EclipseGame::Get() != 0)
+    {
+        if (EclipseGame::Get()->unk254 != 0.0f)
+        {
+            fps = EclipseGame::Get()->unk254;
+        }
+    }
+    unk2C = resourceName;
+    unk10C = Resources::Find((void *)&resourceName, DAT_00AF046C);
+    if (!unk10C.resource)
+    {
+        *(volatile int *)&state = 6;
+        return;
+    }
+    unsigned int size = unk10C.Size();
+    unsigned int *data = (unsigned int *)unk10C.Data();
+    ImageData image;
+    image.data = data;
+    image.size = size;
+    if (!ValidImage(image))
+    {
+        state = 6;
+        return;
+    }
+    int reader[4];
+    ((Gff4::ImageView *)&image)->GetRootStructReader(reader);
+    Load((Gff4::StructReader *)reader, true);
+}
+
+// From src/unknown/0x005D0AB0_Map_FindValue.cpp
+#include "Map.h"
+#include "ECBase/ECDynArray.h"
+
+typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
+
+// FUNCTION: 0x005D0AB0
+template <> TeamMap *&Map<int, TeamMap *>::FindValue(const int &key)
+{
+    Tree::iterator f;
+    f = entries.find(key);
+    return f != entries.end() ? f->second : defaultValue;
+}

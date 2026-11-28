@@ -1290,6 +1290,70 @@ int AnimBase::FindTreeIndex(const ECBase::ECString &name)
     return treeNames.IndexOf(s);
 }
 
+// From src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp
+// FUNCTION: 0x00A5E390
+AnimClip *AnimBase::GetNodeById(unsigned int animId)
+{
+    AnimClip *node = 0;
+    WStringMap<void *>::Map::iterator end;
+    if (animId == 0)
+        return 0;
+    {
+        Multithreading::ScopedLock lock(&mutex, true);
+        WStringMap<void *>::Map::iterator it;
+        for (unsigned int i = 0; i < treeNames.InlineSize(); ++i)
+        {
+            const ECBase::ECString &name = treeNames[i];
+            WStringMap<void *> *records = &treeRecords;
+            it = records->map.find(name);
+            end = records->map.end();
+            void *&value = it != end ? it->second : records->defaultValue;
+            TreeRecord *record = static_cast<TreeRecord *>(value);
+            Map<int, AnimClip *> *cache;
+            if (record && (cache = record->gadCache) != 0)
+            {
+                node = cache->FindValue(static_cast<int>(animId));
+                if (node)
+                    break;
+            }
+        }
+    }
+    return node;
+}
+
+// From src/Animation/0x00A5E500_AnimBase_FindNodeByAnimationId.cpp
+// FUNCTION: 0x00A5E500
+AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
+{
+    ClipEventsEntry *entry = 0;
+    WStringMap<void *>::Map::iterator end;
+    if (animId == 0)
+        return 0;
+    {
+        Multithreading::ScopedLock lock(&mutex, true);
+        WStringMap<void *>::Map::iterator it;
+        for (unsigned int i = 0; i < treeNames.InlineSize(); ++i)
+        {
+            const ECBase::ECString &name = treeNames[i];
+            WStringMap<void *> *records = &treeRecords;
+            it = records->map.find(name);
+            end = records->map.end();
+            void *&value = it != end ? it->second : records->defaultValue;
+            TreeRecord *record = static_cast<TreeRecord *>(value);
+            if (!record)
+                continue;
+            Map<int, ClipEventsEntry *> *cache = record->eventsCache;
+            if (cache)
+            {
+                entry = cache->FindValue(static_cast<int>(animId));
+                if (entry)
+                    break;
+            }
+        }
+    }
+    return entry;
+}
+
 // From src/Animation/0x00A5E670_AnimBase_PlayAnimationById.cpp
 // FUNCTION: 0x00A5E670
 bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blend,

@@ -9,6 +9,7 @@
 #include "LocString.h"
 #include "MessageRegistry.h"
 #include "OnlineFeatures.h"
+#include "SmartData/TokenManager.h"
 
 inline IniFile::~IniFile()
 {
@@ -454,5 +455,70 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
     {
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x474b4d43, &ECBase::ECString(L"1"),
                                                                      0);
+    }
+}
+
+// From src/Input/0x00894140_Eclipse_GroupedInputMappings_GroupedInputs_GroupedInputs.cpp
+// The member names reach the table as temporaries built from their literals.
+static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, void *member, ECBase::ECString name)
+{
+    const unsigned int crc = Crc32Wide(const_cast<wchar_t *>(name.c_str()), name.size());
+    owner->AddMember(crc, member);
+    owner->SetMemberName(&name, crc);
+}
+
+// out of line in the exe (0x008940D0)
+template <> ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned int count);
+
+// FUNCTION: 0x00894140
+Eclipse::GroupedInputMappings::GroupedInputs::GroupedInputs(const ECBase::ECString &p, LocString *text, bool valid,
+                                                            bool hidden)
+    : field58(false), field68(false), field78(*text->GetText()), fieldA0(ECBase::ECString()),
+      fieldC8(ECBase::ECString()), firstKeyMappings(0), secondKeyMappings(0),
+      anyMappingValid((memset(&keyWord0, 0, sizeof(keyWord0)), memset(&keyWord1, 0, sizeof(keyWord1)), valid)),
+      hiddenFromIni(hidden), name(p), keysToSave(0)
+{
+    field78.Set(*text->GetText());
+    RegisterNamedMember(this, &field78, L"Description");
+    RegisterNamedMember(this, &fieldA0, L"PrimaryMappedKey");
+    RegisterNamedMember(this, &fieldC8, L"SecondaryMappedKey");
+    RegisterNamedMember(this, &field58, L"RemappingPrimary");
+    RegisterNamedMember(this, &field68, L"RemappingSecondary");
+}
+
+// From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
+static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+}
+
+// FUNCTION: 0x008949F0
+Eclipse::GroupedInputMappings::~GroupedInputMappings()
+{
+    SmartData::IAttribute *attr = this;
+    RemoveNamedMember(attr, L"RemappingError");
+    RemoveNamedMember(attr, L"Mappings");
+    ClearTokenObject(L"InputMappings");
+    attrMap.GetValueAddress()->clear();
+    actions.DeleteAll(false);
+}
+
+// From src/Input/0x00895330_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
+// out of line in the exe (0x0040D610, folded with <unsigned int>)
+template <> ECBase::ECDynArray<Eclipse::GroupedInputMappings::GroupedInputs *>::ECDynArray(unsigned int count);
+
+// FUNCTION: 0x00895330
+Eclipse::GroupedInputMappings::GroupedInputMappings()
+    : attrMap(ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >()),
+      attrString(ECBase::ECString()), actions(0)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"InputMappings", this);
+    AddNamedMember(L"Mappings", &attrMap);
+    AddNamedMember(L"RemappingError", &attrString);
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        Eclipse::GroupedInputMappings::RegisterMessageHandlers();
     }
 }

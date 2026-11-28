@@ -587,8 +587,13 @@ bool CCPlaceable::HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessag
     return true;
 }
 
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass.
 // FUNCTION: 0x0074BEA0
-DAO_IMPLEMENT_CLASS_INFO(CCPlaceable, SmartData::SmartObject::StaticClassInfo())
+inline __declspec(noinline) Messages::ClassInfo *CCPlaceable::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
 // FUNCTION: 0x0074BFB0
 int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
@@ -1961,6 +1966,21 @@ ItemLocation *CCPlaceable::GetItemLocation()
 // SmartObject::RegisterClass is declared `virtual int` across the repo
 // (preventing the void tail-call to RegisterMessageHandlers) and
 // StaticClassInfo in this TU omits `mov ecx, esi`.
+
+// From src/Game/0x00751140_CCPlaceable_RegisterClass.cpp
+#pragma warning(push)
+#pragma warning(disable : 4716)
+
+// FUNCTION: 0x00751140
+int CCPlaceable::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        CCPlaceable::RegisterMessageHandlers();
+    }
+}
+#pragma warning(pop)
 
 // FUNCTION: 0x00751160
 CCPlaceable::~CCPlaceable()

@@ -23,3 +23,39 @@ void *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
     }
     return 0;
 }
+
+template <> void std::vector<KeyedEntryList::Entry>::push_back(const KeyedEntryList::Entry &);
+
+// From src/Animation/0x00706DE0_KeyedEntryList_Replace.cpp
+// FUNCTION: 0x00706DE0
+void KeyedEntryList::Replace(unsigned key, void *object, unsigned extra)
+{
+    void *first;
+    void *last;
+    unsigned original = (unsigned)object;
+    if (original != 0)
+    {
+        Entry entry;
+        entry.key = key;
+        entry.value = extra;
+        entry.obj = static_cast<AnimModel *>(object);
+        s_entries.GetFirstAndLast(&first, &last);
+        Entry *value = (Entry *)first;
+        Entry *end = (Entry *)last;
+        while (value < end)
+        {
+            if (value->key == key)
+            {
+                AnimModel *old = value->obj;
+                if ((unsigned)old != original && old != 0)
+                {
+                    delete reinterpret_cast<Graphics::IBaseObject *>(old);
+                }
+                s_entries.RemoveValue(value);
+                break;
+            }
+            ++value;
+        }
+        s_entries.entries.push_back(entry);
+    }
+}

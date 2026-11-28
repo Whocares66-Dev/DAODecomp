@@ -10,7 +10,7 @@ class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint
   public:
     virtual ~ObjectNodeUsePointBlueprint()
     {
-    }                                                       // 0x0058BFC0
+    } // 0x0058BFC0
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B0590
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,

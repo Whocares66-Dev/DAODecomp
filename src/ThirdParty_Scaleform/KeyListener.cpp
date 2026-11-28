@@ -1,29 +1,20 @@
-#include "GASKeyAsObject/KeyListener.h"
+// FLAGS: /O2 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GASKeyAsObject.h"
 
-// From src/ThirdParty_Scaleform/0x009341E0_FUN_009341E0.cpp
-// FUNCTION: 0x009341E0
-void GASKeyAsObject::KeyListener::Update(int a, UByte b, UInt32 c)
+// Instantiate the delegate's inline virtual methods for byte comparison.
+namespace
 {
-    ListenerData *target = data;
-    target->value48 = a;
-    target->value4C = b;
-    target->value50 = c;
-}
+struct KeyListenerEmitter : GASKeyAsObject
+{
+    template <class Owner> static GFxKeyboardState::IListener *Create(Owner *owner)
+    {
+        return new KeyListener(owner);
+    }
+};
 
-// From src/ThirdParty_Scaleform/0x00938FB0_FUN_00938FB0.cpp
-// FUNCTION: 0x00938FB0
-void GASKeyAsObject::KeyListener::OnKeyDown(GASStringContext *a, int b, UByte c, UInt32 d)
-{
-    unk10->FUN((int)a, b, c, d, 0x40);
-}
+template GFxKeyboardState::IListener *KeyListenerEmitter::Create(GASKeyAsObject *);
+} // namespace
 
-// From src/ThirdParty_Scaleform/0x00938FE0_FUN_00938FE0.cpp
-// FUNCTION: 0x00938FE0
-void GASKeyAsObject::KeyListener::OnKeyUp(GASStringContext *a, int b, UByte c, UInt32 d)
-{
-    unk10->FUN((int)a, b, c, d, 0x80);
-}
-
-GASKeyAsObject::KeyListener::KeyListener()
-{
-}
+// FUNCTION: 0x009341E0 GASKeyAsObject::KeyListener::Update
+// FUNCTION: 0x00938FB0 GASKeyAsObject::KeyListener::OnKeyDown
+// FUNCTION: 0x00938FE0 GASKeyAsObject::KeyListener::OnKeyUp

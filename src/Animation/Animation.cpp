@@ -16,120 +16,14 @@ __forceinline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value,
     result.z = value.z * scalar;
 }
 
-} // namespace
-
-// FUNCTION: 0x00544270
-bool Animation::AnyTrackHasKey(void *base, unsigned int count, int stride, int start)
+struct SampleWork
 {
-    bool result = false;
-    unsigned int i = 0;
-    if (0 < count)
-    {
-        int step = stride * 8;
-        char *p = (char *)base + start * 8;
-        do
-        {
-            if (*(int *)p != 0)
-            {
-                result = true;
-                break;
-            }
-            ++i;
-            p += step;
-        } while (i < count);
-    }
-    return result;
-}
-
-// FUNCTION: 0x00545020
-void Animation::UpdateRotationController(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5,
-                                         unsigned int p6, void *p7, unsigned int p8, int p9, int p10, unsigned int p11)
-{
-    Math::Float4 a;
     Math::Float4 b;
-    if (AnyTrackHasKey(p7, p8, p9, p11) == 1)
-    {
-        float *n = GetNeutralRotation();
-        a.x = n[0];
-        a.y = n[1];
-        a.z = n[2];
-        a.w = n[3];
-        n = GetNeutralRotation();
-        b.x = n[0];
-        b.y = n[1];
-        b.z = n[2];
-        b.w = n[3];
-        float w = BlendRotations(&a, p3, p4, p7, p11);
-        if (w < 1.0f)
-        {
-            BlendTreeRotation(&b, p1, p2, p7, p11);
-            if (w > 0.0f)
-            {
-                float weight = w;
-                float total = 1.0f - w;
-                AccumulateWeightedRotation(&b, &a, &total, weight);
-            }
-        }
-        else
-        {
-            b.x = a.x;
-            b.y = a.y;
-            b.z = a.z;
-            b.w = a.w;
-        }
-        ApplyAdditiveRotation(&b, p5, p6, p7, p11);
-        Math::Float4 *o = static_cast<Math::Float4 *>(output);
-        o->x = b.x;
-        o->y = b.y;
-        o->z = b.z;
-        o->w = b.w;
-    }
-}
+    Math::Float4 a;
+    Math::Float4 tmp;
+};
 
-// FUNCTION: 0x00545170
-void Animation::UpdateVector4Controller(void *p1, unsigned int p2, void *p3, unsigned int p4, void *p5, unsigned int p6,
-                                        void *p7, unsigned int p8, int p9, int p10, unsigned int p11)
-{
-    unsigned int b[4];
-    unsigned int a[4];
-    if (AnyTrackHasKey(p7, p8, p9, p11) == 1)
-    {
-        unsigned int *n = reinterpret_cast<unsigned int *>(GetNeutralVector4());
-        a[0] = n[0];
-        a[1] = n[1];
-        a[2] = n[2];
-        a[3] = n[3];
-        n = reinterpret_cast<unsigned int *>(GetNeutralVector4());
-        b[0] = n[0];
-        b[1] = n[1];
-        b[2] = n[2];
-        b[3] = n[3];
-        float w = AccumulateOverrideVector4(&a, p3, p4, p7, p11);
-        if (w < 1.0f)
-        {
-            BlendTreeVector4(&b, p1, p2, p7, p11);
-            if (w > 0.0f)
-            {
-                float weight = w;
-                float total = 1.0f - w;
-                AccumulateWeightedVector4(&b, &a, &total, weight);
-            }
-        }
-        else
-        {
-            b[0] = a[0];
-            b[1] = a[1];
-            b[2] = a[2];
-            b[3] = a[3];
-        }
-        ApplyAdditiveVector4(&b, p5, p6, p7, p11);
-        unsigned int *o = static_cast<unsigned int *>(output);
-        o[0] = b[0];
-        o[1] = b[1];
-        o[2] = b[2];
-        o[3] = b[3];
-    }
-}
+} // namespace
 
 // FUNCTION: 0x00810E30
 void Animation::AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight)
@@ -300,4 +194,76 @@ float *Animation::GetNeutralRotation()
         atexit(FUN_00AD8980);
     }
     return s_identity;
+}
+
+// From src/Animation/0x00811330_Animation_SampleFloatTrack.cpp
+// FUNCTION: 0x00811330
+float Animation::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
+{
+    float local;
+    reinterpret_cast<Animation::KeyTrack *>(this)->FindKeyPair((unsigned int *)&time, &local, (float *)&cache, time,
+                                                               cache);
+    float x = *(float *)&cache;
+    float t = *(float *)&time;
+    return (1.0f - x) * t + local * x;
+}
+
+// From src/Animation/0x00811A60_Animation_SampleVector3Track.cpp
+// FUNCTION: 0x00811A60
+void *Animation::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+{
+    Math::Vector4f key0;
+    Math::Vector4f key1;
+    float blend;
+    Animation::KeyTrack *track = (Animation::KeyTrack *)this;
+    track->FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
+    float *o = (float *)out;
+    const float *e = (const float *)entry;
+    o[0] = key0.x;
+    o[1] = key0.y;
+    o[2] = key0.z;
+    Math::Vector4f t1;
+    Math::Vector4f t2;
+    t1.x = blend * key1.x;
+    t1.y = blend * key1.y;
+    t1.z = blend * key1.z;
+    float nb = 1.0f - blend;
+    t2.x = nb * key0.x;
+    t2.y = nb * key0.y;
+    t2.z = nb * key0.z;
+    *(__m128 *)out = _mm_add_ps(t2.v, t1.v);
+    double oldx = o[0];
+    o[0] = e[0];
+    o[0] *= oldx;
+    o[1] = e[1] * o[1];
+    o[2] = e[2] * o[2];
+    return out;
+}
+
+// From src/Animation/0x00811B20_Animation_SampleVector4Track.cpp
+// FUNCTION: 0x00811B20
+void *Animation::SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+{
+    Math::Float4 key0;
+    Math::Float4 key1;
+    SampleWork w;
+    // The x86 Scaled implementation returns its output pointer in EAX.
+    typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
+    const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
+    reinterpret_cast<Animation::KeyTrack *>(this)->FindKeyPair((unsigned int *)&key0, (float *)&key1, (float *)&cache,
+                                                               time, cache);
+    w.a.x = key0.x;
+    w.a.y = key0.y;
+    w.a.z = key0.z;
+    w.a.w = key0.w;
+    w.b.x = key1.x;
+    w.b.y = key1.y;
+    w.b.z = key1.z;
+    w.b.w = key1.w;
+    void *other = (reinterpret_cast<Math::Vector4f *>(&w.b)->*scaled)(reinterpret_cast<Math::Vector4f *>(&w.tmp),
+                                                                      *(float *)&cache);
+    reinterpret_cast<Math::VectorUA4f *>((reinterpret_cast<Math::Vector4f *>(&w.a)->*scaled)(
+                                             reinterpret_cast<Math::Vector4f *>(&w.b), 1.0f - *(float *)&cache))
+        ->Add(out, other);
+    return out;
 }

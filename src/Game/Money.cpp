@@ -6,6 +6,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "DirtyFlaggable.h"
+#include "DirtyFlaggableInline.h"
 #include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
 
@@ -104,4 +105,27 @@ void Money::SaveSchema(void *saveTemplate)
     typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
     (t->*reinterpret_cast<AddTypeWord>(static_cast<AddField>(&Gff4::Template::AddField)))(0x3f54, 5);
+}
+
+// From src/Game/0x007CA240_Money_Money.cpp
+// The original hashes each member name through a reference to the caller's
+// temporary: an inline helper called with a literal (a named local would get a
+// /GS buffer cookie).
+static __forceinline void RegisterNamedMember(Money *self, const ECBase::ECString &name, void *attr)
+{
+    unsigned int h = Crc32Wide((void *)name.c_str(), name.size());
+    SmartData::IAttribute *a = self;
+    a->AddMember(h, attr);
+    a->SetMemberName((ECBase::ECString *)&name, h);
+}
+
+// FUNCTION: 0x007CA240
+Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
+{
+    ownerId = arg1;
+    ownerId = ownerId;
+    RegisterNamedMember(this, L"Gold", &gold);
+    RegisterNamedMember(this, L"Silver", &silver);
+    RegisterNamedMember(this, L"Copper", &copper);
+    RegisterNamedMember(this, L"Total", &total);
 }

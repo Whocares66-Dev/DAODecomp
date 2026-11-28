@@ -18,7 +18,7 @@ class EclipseUmbraCommander : public Umbra::Commander
     EclipseUmbraCommander(void *owner); // 0x0045C6C0
     virtual ~EclipseUmbraCommander()
     {
-    }                                   // 0x0045C780
+    } // 0x0045C780
     virtual void command(unsigned int); // 0x0045C8E0
     void FlushQueries();                // 0x0045C7C0
 

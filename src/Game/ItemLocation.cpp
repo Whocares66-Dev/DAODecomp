@@ -12,6 +12,8 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "Math/Vector3.h"
+#include "SaveLoadProxy.h"
+#include "CResRef.h"
 
 extern unsigned int g_inventoryFlags;
 extern CClientExoApp *g_clientExoApp;
@@ -588,4 +590,84 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
         }
     }
     return MoveItemList(items, dest);
+}
+
+// From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp
+template <> bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
+
+static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
+{
+    CResRef ref(name);
+    return item->LoadTemplate(&ref, true, 0);
+}
+
+// The string field's default is the address of a zero temporary (the exe
+// shares its slot with the dword field's -1).
+// FUNCTION: 0x007626C0
+void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
+{
+    if (*(int *)structReader != 0)
+    {
+        Gff4::BlockRef list;
+        ((Gff4::BlockRef *)structReader)->GetStructListField(&list, listId);
+        if (list.block != 0)
+        {
+            DestroyAllItems();
+            InventoryFlagGuard guard(0x40);
+            unsigned int count = list.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef entry;
+                list.GetStructListElement(&entry, i);
+                if (entry.block != 0)
+                {
+                    unsigned int itemId = entry.GetRawDword(0x17, (unsigned int)-1);
+                    CCItem *item = g_clientExoApp->GetItemById(itemId);
+                    if (item == 0)
+                    {
+                        ECBase::ECString name =
+                            entry.GetStringById(3, reinterpret_cast<const ECBase::ECString &>((const int &)0));
+                        if (name.size() > 0)
+                        {
+                            item = new CCItem(itemId, 0);
+                            if (item == 0)
+                            {
+                                return;
+                            }
+                            if (LoadTemplateName(item, name) != 0)
+                            {
+                                item->wsD = name;
+                            }
+                            else
+                            {
+                                delete item;
+                                item = 0;
+                                if (g_clientExoApp->GetGameMode() == 0xb)
+                                {
+                                    g_clientExoApp->saveLoadProxy->SetFlag_0x170(true);
+                                }
+                            }
+                        }
+                    }
+                    if (item != 0)
+                    {
+                        item->LoadFromStruct(&entry);
+                        __declspec(align(16)) struct
+                        {
+                            float x, y, z, w;
+                        } p;
+                        p.x = item->position.x;
+                        p.y = item->position.y;
+                        p.z = item->position.z;
+                        ItemLocationKey key = PositionToLocation(&p);
+                        ItemMove move = Add(item, key);
+                        if (!reinterpret_cast<std::vector<void *> &>(move.displaced).empty())
+                        {
+                            move.DestroyDisplacedItems();
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -12,6 +12,7 @@
 #include "Gff4/BlockRef.h"
 #include "QuickslotEntry.h"
 #include "Ability.h"
+#include "AbilityChains.h"
 #include "EclipseGame.h"
 #include "Destroyer/DestroyerHelper.h"
 
@@ -508,5 +509,103 @@ static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, voi
     {
         delete it->second;
         bar->entries.erase(it);
+    }
+}
+
+// From src/Game/0x0062BFA0_CreatureAbilities_RemoveQuickslotsFor.cpp
+namespace
+{
+// 0x0062BCA0 (unnamed): delete the cursor's entry, erase it, invalidate the cursor
+struct QuickbarSlots : QuickbarMap
+{
+    void Release(Iterator &cursor);
+};
+void QuickbarSlots::Release(Iterator &cursor)
+{
+    if (cursor.valid)
+    {
+        delete cursor.it->second;
+        entries.erase(cursor.it);
+        cursor.valid = false;
+    }
+}
+} // namespace
+
+// FUNCTION: 0x0062BFA0
+void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
+{
+    QuickbarMap &bar = quickbars[activeQuickbar];
+    QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
+    QuickslotArray *table = quickSlots.GetValueAddress();
+    if (!bar.entries.empty())
+    {
+        cursor.it = bar.entries.begin();
+        cursor.valid = true;
+        do
+        {
+            QuickslotEntry *entry = bar.Value(cursor);
+            if (entry && entry->unk0 == abilityId && (!itemTag || *itemTag == entry->name))
+            {
+                (*table)[bar.Key(cursor)].Set(0);
+                static_cast<QuickbarSlots &>(bar).Release(cursor);
+                if (bar.entries.empty())
+                    return;
+                cursor.it = bar.entries.begin();
+                cursor.valid = true;
+            }
+            else
+            {
+                if (!cursor.valid)
+                    return;
+                ++cursor.it;
+                if (cursor.it == bar.entries.end())
+                    return;
+            }
+        } while (cursor.valid);
+    }
+}
+
+// From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
+// the slot vector's size() is a call (0x005DE880)
+template <>
+std::vector<CreatureAbilities::QuickslotAttribute>::size_type std::vector<CreatureAbilities::QuickslotAttribute>::size()
+    const;
+
+// FUNCTION: 0x0062E680
+void CreatureAbilities::RebuildMovieQuickSlots()
+{
+    if (quickslotsDirty)
+    {
+        QuickslotArray *slots = quickSlots.GetValueAddress();
+        QuickbarMap *bar = &quickbars[activeQuickbar];
+        unsigned int idx = 0;
+        if (slots->size() > idx)
+        {
+            do
+            {
+                AbilityInstance *value = 0;
+                int key = (int)idx;
+                QuickbarMap::Tree::iterator it;
+                it = bar->entries.find(key);
+                QuickbarMap *fallback = bar;
+                QuickbarMap::Tree::iterator end = fallback->entries.end();
+                QuickslotEntry *e = *(it != end ? &it->second : &fallback->defaultValue);
+                if (e != 0 && e->unk0 != 0)
+                {
+                    value = FindInstance(e->unk0, &e->name);
+                    if (value == 0)
+                    {
+                        if (e->resRef.IsNotEmpty())
+                        {
+                            value = reinterpret_cast<AbilityChains *>(this)->CreateAbilityInstance(
+                                e->unk0, 0, e->name, reinterpret_cast<ResRef *>(&e->resRef));
+                        }
+                    }
+                }
+                (*slots)[idx].Set(value);
+                idx = idx + 1;
+            } while (idx < slots->size());
+        }
+        quickslotsDirty = false;
     }
 }

@@ -33,7 +33,7 @@ struct Pair
 };
 union Local {
     Pair pair;
-    GASValue value;
+    unsigned int valueStorage[sizeof(GASValue) / sizeof(unsigned int)];
 };
 
 struct GASObject : GRefCountBase<GASObject>, GASObjectInterface
@@ -197,6 +197,7 @@ void __fastcall FUN_00928B10(GASGlobalContext *context, void *, GASStringContext
 {
     const GASString *name = reinterpret_cast<const GASString *>(&context->pad14[0x94 - 0x14]);
     Local temp;
+    GASValue &value = *new (temp.valueStorage) GASValue;
     Binding binding;
     binding.create = FUN_009AE590;
     binding.owner = 0;
@@ -212,17 +213,17 @@ void __fastcall FUN_00928B10(GASGlobalContext *context, void *, GASStringContext
         owner->unk8->release(owner, 0);
     }
 
-    temp.value.data0 = reinterpret_cast<int>(name->node);
+    value.data0 = reinterpret_cast<int>(name->node);
     char flags = 0;
-    temp.value.type = 11;
-    ++reinterpret_cast<GASStringNode *>(temp.value.data0)->refs;
+    value.type = 11;
+    ++reinterpret_cast<GASStringNode *>(value.data0)->refs;
     typedef void(__thiscall * SetMember)(GASObjectInterface *, GASStringContext *, const GASString *, const GASValue *,
                                          char *);
     GASObjectInterface *object =
         reinterpret_cast<GASObjectInterface *>(reinterpret_cast<char *>(package) + sizeof(GRefCountBase<GASObject>));
-    (*reinterpret_cast<SetMember **>(object))[12](object, sc, name, &temp.value, &flags);
-    if (temp.value.type >= 5)
-        temp.value.FUN_00983360();
+    (*reinterpret_cast<SetMember **>(object))[12](object, sc, name, &value, &flags);
+    if (value.type >= 5)
+        value.FUN_00983360();
 }
 
 // From src/ThirdParty_Scaleform/0x00929820_FUN_00929820.cpp

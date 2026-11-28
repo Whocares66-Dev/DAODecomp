@@ -694,3 +694,74 @@ void AIMaster::AppendCommaText(const wchar_t *text)
         scriptNames = (scriptNames + text) + L',';
     }
 }
+
+// From src/AI/0x0064B750_AIMaster_RefreshPerceptionForGroupChange.cpp
+#include "CCCreature.h"
+
+// the element access as the exe inlines it here: the null-start count test,
+// then the vector's checked operator[] through a copied iterator
+namespace
+{
+struct CreatureIdIterator
+{
+    const void *container;
+    unsigned int *ptr;
+    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    {
+    }
+    __forceinline CreatureIdIterator &operator+=(int n)
+    {
+        ptr += n;
+        return *this;
+    }
+    __forceinline CreatureIdIterator operator+(int n) const
+    {
+        CreatureIdIterator t = *this;
+        return t += n;
+    }
+};
+} // namespace
+
+static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+{
+    if (i < v->InlineSize())
+    {
+        if (!(i < v->InlineSize()))
+            _invalid_parameter_noinfo();
+        return *(CreatureIdIterator(v->RawFirst(), v) + i).ptr;
+    }
+    return ECBase::ECDynArray<unsigned int>::s_default;
+}
+
+// FUNCTION: 0x0064B750
+void AIMaster::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int groupB)
+{
+    if (g_clientExoApp->GetControlledCreature() != 0)
+    {
+        CCArea *area = g_clientExoApp->GetAreaById(g_clientExoApp->GetControlledCreature()->areaId);
+        if (area != 0)
+        {
+            ECBase::ECDynArray<unsigned int> *v = &area->creatures;
+            unsigned int i = 0;
+            if (v->size() > 0)
+            {
+                do
+                {
+                    CCCreature *c = g_clientExoApp->GetCreatureById(CreatureIdAt(v, i));
+                    if (c != 0)
+                    {
+                        if (c->groupId == groupA)
+                        {
+                            c->QueuePerceivedOfGroup(groupB);
+                        }
+                        else if (c->groupId == groupB)
+                        {
+                            c->QueuePerceivedOfGroup(groupA);
+                        }
+                    }
+                    ++i;
+                } while (i < v->size());
+            }
+        }
+    }
+}

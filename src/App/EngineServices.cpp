@@ -8,6 +8,7 @@
 #include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
 #include "BuildVersion.h"         // verified class header (tools/adopt.py)
 #include "RandomGenerator.h"      // verified class header (tools/adopt.py)
+#include "Stub.h"
 
 EngineServices *g_services;
 
@@ -74,6 +75,15 @@ void *EngineServices::GetLog()
     {
         return g_services->GetLogInstance();
     }
+    return 0;
+}
+
+// From src/Network/0x004C0030_EngineServices_GetRandomGenerator.cpp
+// FUNCTION: 0x004C0030
+void *EngineServices::GetRandomGenerator()
+{
+    if (g_services != 0)
+        return (void *)reinterpret_cast<Stub *>(g_services)->GetDword_0x8(); // folded getter at +0x8
     return 0;
 }
 

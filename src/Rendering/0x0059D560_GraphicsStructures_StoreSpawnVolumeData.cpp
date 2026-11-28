@@ -55,7 +55,7 @@ namespace Gff4
 {
 class SpawnVolumeFile
 { // the flat file (Gff4/FlatFile.h); this file still
-  // carries its own ECDynArray
+    // carries its own ECDynArray
   public:
     int FUN_0059D4A0(unsigned int count,
                      const void *src); // FlatFile::AppendUShortArray

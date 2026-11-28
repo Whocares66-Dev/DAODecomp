@@ -49,3 +49,30 @@ void ModelAnimationTree::Entry::RetireIfFinished(void *model, unsigned int flags
         }
     }
 }
+
+// From src/Animation/0x00811E30_Animation_ModelAnimationTree_Entry_Entry.cpp
+// FUNCTION: 0x00811E30
+ModelAnimationTree::Entry::~Entry()
+{
+}
+
+// From src/Animation/0x00811F00_Animation_ModelAnimationTree_Entry_Entry.cpp
+// FUNCTION: 0x00811F00
+ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafePointer<int>(0)
+{
+    *this = other;
+}
+
+// From src/Animation/0x0054E7E0_Animation_ModelAnimationTree_Entry_Entry.cpp
+// FUNCTION: 0x0054E7E0
+ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchSafePointer<int>(0)
+{
+    alive = flag;
+    double t = time * 65535.0;
+    rate = (float)(t / GetClipLength());
+    previousTime = 0;
+    playhead = 0;
+    clipId = 0xffff;
+    unk28 = -1;
+    unk24 = -1.0f;
+}

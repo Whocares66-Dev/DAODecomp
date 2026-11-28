@@ -85,6 +85,12 @@ int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::
     return 0;
 }
 
+// From src/Conversation/0x006FEF20_CAmbientDialogManager_CAmbientDialogManager.cpp
+// FUNCTION: 0x006FEF20
+CAmbientDialogManager::CAmbientDialogManager() : gateWasShut(false), savedBarks(0)
+{
+}
+
 // FUNCTION: 0x006FEFA0
 CAmbientDialogManager *CAmbientDialogManager::Get()
 {
@@ -178,4 +184,50 @@ bool CAmbientDialogManager::RequestLine(unsigned int key, int speakerId, int lis
         return PlayLine(entry);
     }
     return true;
+}
+
+// From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
+#include "SavedBark.h"
+#include "ECBase/ECDynArray.h"
+
+static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &element)
+{
+    unsigned int defaultValue;
+    defaultValue = 0;
+    bark->owner = (List *)element.GetRawDword(0x4093, &defaultValue);
+    defaultValue = 0;
+    bark->unk4 = element.GetRawDword(0x4094, &defaultValue);
+    defaultValue = 0;
+    bark->text = element.GetStringById(0x4095, (void **)&defaultValue);
+    defaultValue = 0;
+    bark->unk24 = element.GetRawDword(0x4096, &defaultValue);
+}
+
+// FUNCTION: 0x006FED90
+void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
+{
+    Gff4::BlockRef element;
+    Gff4::BlockRef list;
+    Gff4::BlockRef temporary;
+
+    if (!saveStruct->block)
+        return;
+    saveStruct->GetStructListField(&list, 0x4092);
+    if (!list.block)
+        return;
+
+    const unsigned int count = list.GetListCount();
+    // The original reuses the incoming save pointer slot for the loop index.
+    unsigned int &index = reinterpret_cast<unsigned int &>(saveStruct);
+    for (index = 0; index < count; ++index)
+    {
+        const Gff4::BlockRef *__restrict source = (const Gff4::BlockRef *)list.GetStructListElement(&temporary, index);
+        element = *source;
+        if (element.block)
+        {
+            SavedBark *bark = new SavedBark();
+            ReadSavedBarkFields(bark, element);
+            savedBarks.push_back(bark);
+        }
+    }
 }

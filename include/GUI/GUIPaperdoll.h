@@ -155,7 +155,7 @@ class GUIPaperdoll : public SmartData::SmartObject
         }
         virtual ~Command()
         {
-        }                           // slot 0, 0x007B1650
+        } // slot 0, 0x007B1650
         virtual void Execute() = 0; // slot 1
         virtual void Finish();      // slot 2
         bool busy;                  // +0x04

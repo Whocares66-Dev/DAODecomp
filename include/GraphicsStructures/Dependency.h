@@ -54,7 +54,7 @@ class ObjectAttachDependency : public Dependency
     ObjectAttachDependency(Object *follower); // 0x00542DD0
     virtual ~ObjectAttachDependency()
     {
-    }                                                        // slot 0, 0x00542EF0 (scalar deleting)
+    } // slot 0, 0x00542EF0 (scalar deleting)
     virtual void GetMemoryFootprint(int *total, int *other); // slot 1, 0x00568C70
     virtual void RemoveFromFollower();                       // slot 2, 0x0054A3E0
     virtual void SetTarget(void *target);                    // slot 3, 0x00568EF0
@@ -66,7 +66,7 @@ class ObjectAttachDependency : public Dependency
     virtual bool IsObjectAttachment()
     {
         return true;
-    }                          // slot 6, Stub::ReturnTrue
+    } // slot 6, Stub::ReturnTrue
     virtual void OnAttached(); // slot 7, 0x00568C90
     virtual void OnDetached(); // slot 8, 0x00568CB0
     void SetOffsetTranslation(

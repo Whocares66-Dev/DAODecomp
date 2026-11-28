@@ -1,7 +1,9 @@
 #pragma once
 #include "ECBase/ECHashMap.h"
+#include "ECBase/ECDynArray.h"
 
 class AmbientDialogEntry;
+class SavedBark;
 class Conversation;
 namespace Gff4
 {
@@ -42,6 +44,6 @@ class CAmbientDialogManager
     bool gateWasShut;                                              // +0x00
     unsigned char pad_0001[3];                                     // +0x01, unproven
     ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> entries; // +0x04 (0x30 bytes)
-    unsigned char savedBarks[0x10];                                // +0x34 dynamic array of saved barks (0x005D27A0)
+    ECBase::ECDynArray<SavedBark *> savedBarks;                    // +0x34 the saved barks (constructed by 0x005D27A0)
 };
 typedef char CAmbientDialogManager_size[sizeof(CAmbientDialogManager) == 0x44 ? 1 : -1];

@@ -25,7 +25,7 @@ class FxMorphTargetNode : public FxGenericTargetNode
     virtual void vf04();                    // 0x00A18080
     virtual ~FxMorphTargetNode()
     {
-    }                                              // deleting 0x00A17DD0
+    } // deleting 0x00A17DD0
     virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A180A0 (slot 5)
 };
 } // namespace Face

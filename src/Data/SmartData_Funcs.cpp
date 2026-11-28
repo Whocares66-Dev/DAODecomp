@@ -36,3 +36,19 @@ void __cdecl ConvertBoolToString(const unsigned char *value, ECBase::ECString *o
     outString->Assign(ss.str().c_str());
 }
 } // namespace SmartData
+
+template <>
+__declspec(noinline) inline unsigned char SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::Get() throw()
+{
+    return value;
+}
+
+// From src/Data/0x0073B270_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x0073B270
+template <> ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    unsigned char value = Get();
+    SmartData::ConvertBoolToString(&value, &text);
+    return text;
+}

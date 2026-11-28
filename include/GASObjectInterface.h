@@ -1,12 +1,25 @@
 #pragma once
 #include <new>
 struct GASEnvironment;
+struct GASObject;
+class GASFunctionRef;
+class GASString;
+class GASStringContext;
+class GASMember;
+class GASPropFlags;
 class TextRef;
 class RefObj;
 struct GASValue
 {
     unsigned char type;
     int data0, data1, data2;
+
+    GASValue()
+    {
+    }
+    GASValue(GASObject *) throw();            // 0x00982B90
+    GASValue(const GASFunctionRef &) throw(); // 0x00982C80
+
     GASValue *FUN_00983020(GASValue *, unsigned int);
     void FUN_00983360();
     void FUN_00980BA0(void *, unsigned char);
@@ -23,17 +36,18 @@ class GASObjectInterface
     virtual ~GASObjectInterface();
     virtual void vf1();
     virtual void vf2();
-    virtual void vf3() = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
-    virtual void vf6() = 0;
-    virtual void vf7() = 0;
-    virtual void vf8() = 0;
-    virtual void vf9() = 0;
-    virtual void vf10() = 0;
-    virtual void vf11() = 0;
-    virtual void vf12() = 0;
-    virtual bool vf13(GASEnvironment *, char *, GASValue *) = 0;
+    // VC8 emits each pair of virtual overloads in reverse declaration order.
+    virtual bool SetMember(GASEnvironment *, const GASString &, const GASValue &, const GASPropFlags &) = 0;
+    virtual bool SetMember(GASEnvironment *, const GASValue &, const GASValue &, const GASPropFlags &) = 0;
+    virtual bool GetMember(GASEnvironment *, const GASString &, GASValue *) = 0;
+    virtual bool GetMember(GASEnvironment *, const GASValue &, GASValue *) = 0;
+    virtual bool FindMember(GASStringContext *, const GASString &, GASMember *) = 0;
+    virtual bool DeleteMember(GASStringContext *, const GASString &) = 0;
+    virtual bool SetMemberFlags(GASStringContext *, const GASString &, unsigned char) = 0;
+    virtual void VisitMembers(GASStringContext *, MemberVisitor *, unsigned int) const = 0;
+    virtual bool HasMember(GASStringContext *, const GASString &, bool) = 0;
+    virtual bool SetMemberRaw(GASStringContext *, const GASString &, const GASValue &, const GASPropFlags &) = 0;
+    virtual bool GetMemberRaw(GASStringContext *, const GASString &, GASValue *) = 0;
 
     virtual void *vfunction15(void *param_1);
     virtual void vf15() = 0;

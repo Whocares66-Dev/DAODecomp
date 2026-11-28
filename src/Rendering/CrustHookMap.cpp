@@ -156,3 +156,38 @@ void GraphicsStructures::CrustHookMap::AddNode(void *node)
     }
     nodes->push_back(reinterpret_cast<ObjectNodeCrust *&>(node));
 }
+
+typedef GraphicsStructures::CrustHookMap::Hooks::Tree NodeMap;
+typedef NodeMap::_Mybase NodeTree;
+
+template <> NodeTree::iterator NodeTree::erase(NodeTree::iterator first, NodeTree::iterator last);
+
+namespace
+{
+struct DetachScope
+{
+    explicit DetachScope(GraphicsStructures::CrustHookMap *map) : owner(map)
+    {
+    }
+
+    ~DetachScope()
+    {
+        owner = 0;
+    }
+
+    GraphicsStructures::CrustHookMap *owner;
+};
+} // namespace
+
+// From src/Rendering/0x005633C0_GraphicsStructures_CrustHookMap_Tidy.cpp
+// FUNCTION: 0x005633C0
+void GraphicsStructures::CrustHookMap::Tidy()
+{
+    {
+        DetachScope scope(this);
+        if (followedObject)
+            DetachObject(followedObject);
+        hooks.ClearMapOfOwnedVectors();
+    }
+    hooks.entries.~NodeMap();
+}

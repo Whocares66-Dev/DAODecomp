@@ -16,14 +16,14 @@ class NodeAttachDependency : public Dependency
     }
     virtual ~NodeAttachDependency()
     {
-    }                                                        // slot 0, 0x00542F40 (scalar deleting)
+    } // slot 0, 0x00542F40 (scalar deleting)
     virtual void GetMemoryFootprint(int *total, int *other); // slot 1, 0x00568D10
     virtual void RemoveFromFollower();                       // slot 2, 0x00542F20
     virtual bool Update();                                   // slot 4, 0x00568CF0
     virtual bool IsAttachment()
     {
         return true;
-    }                         // slot 5, Stub::ReturnTrue
+    } // slot 5, Stub::ReturnTrue
     ObjectNode *followerNode; // +0x2C
 };
 } // namespace GraphicsStructures

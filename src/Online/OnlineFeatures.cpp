@@ -4137,3 +4137,115 @@ int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)
     }
     return -1;
 }
+
+// From src/Online/0x0047F5F0_OnlineFeatures_ForScript_UpdateOnlineStatistic.cpp
+#include "OnlineFeatures.h"
+#include "Fesl/FeslUnknown_0042F830.h"
+#include "Fesl/FeslStatService.h"
+#include "ATL/CW2AEX.h"
+#include "Stub.h"
+
+Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+
+// FUNCTION: 0x0047F5F0
+bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int type, int flags, float value,
+                                                     ECBase::ECString text)
+{
+    if (unkDE)
+    {
+        Fesl::StatUpdate update;
+        Fesl::StatValue stat;
+        if (name.size() > 0x40)
+        {
+            ECBase::ECString msg;
+            ECBase::ECString::Format(&msg, L"Stat name specified is too long. Truncating to %d characters", 0x40);
+            msg.ToNarrow();
+            name = name.Left(0x40);
+        }
+        if (text.size() > 0xff)
+        {
+            ECBase::ECString msg;
+            ECBase::ECString::Format(&msg, L"Stat Text specified is too long. Truncating to %d characters", 0xff);
+            msg.ToNarrow();
+            text = text.Left(0xff);
+        }
+        update.owner =
+            Fesl::StatOwner(static_cast<Fesl::AccountManager *>(FUN_0041E250()->GetManager5())->vf28()->vf08(), 1);
+        update.count = 1;
+        ATL::CW2AEX<128> narrowName(name.c_str());
+        ATL::CW2AEX<128> narrowText(text.c_str());
+        stat.name = narrowName;
+        stat.type = type;
+        stat.flags = flags;
+        if (type != 5)
+        {
+            stat.value = value;
+            stat.text = text.size() ? (char *)narrowText : 0;
+        }
+        else
+        {
+            stat.value = 0.0f;
+            stat.text = 0;
+        }
+        update.stats = &stat;
+        static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
+        if (((Stub *)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub *)p6D0C)->GetDword_0x20() == 0)
+        {
+            static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())
+                ->vf00()
+                ->FUN_00433700(p6D0C, this, &OnlineFeatures::FormatFeslResultError, 0, 10000);
+            return true;
+        }
+        GetFeslErrorText((int)((Stub *)p6D0C)->GetDword_0x20(), 0, 0);
+    }
+    return false;
+}
+
+// From src/Online/0x0047FA60_OnlineFeatures_OnStatisticReceived.cpp
+struct FeslStatData
+{
+    char name[64];
+    float value;
+    char text[256];
+};
+
+class FeslStatIter
+{
+  public:
+    FeslStatIter *FUN_004233C0(void *result);
+    unsigned char FUN_004288E0(FeslStatData &data);
+
+    void *field;
+    int value;
+    int unk8;
+};
+
+// FUNCTION: 0x0047FA60
+void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
+{
+    Stub *statResult = (Stub *)result;
+    if (!statResult->IsDwordSet_0x20())
+    {
+        ECBase::ECString error = GetFeslErrorText(statResult->GetDword_0x20(), 0, 0);
+        FeslStatIter iterator;
+        iterator.FUN_004233C0(result);
+
+        FeslStatData data;
+        data.value = 0.0f;
+        data.name[0] = 0;
+        data.text[0] = 0;
+        while (iterator.FUN_004288E0(data))
+        {
+            ECBase::ECString name(data.name);
+            ECBase::ECString text(data.text);
+            ECBase::ECString line;
+            ECBase::ECString::Format(&line, L"Stat Name (%s), Stat Value (%f), Stat Text(%s)\n", name.c_str(),
+                                     data.value, text.c_str());
+            line.ToNarrow();
+        }
+    }
+    else
+    {
+        ECBase::ECString error = GetFeslErrorText(statResult->GetDword_0x20(), 0, 0);
+    }
+}

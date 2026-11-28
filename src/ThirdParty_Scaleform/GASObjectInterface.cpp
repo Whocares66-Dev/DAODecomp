@@ -30,7 +30,7 @@ GASValue *GASObjectInterface::FUN_009203E0(GASValue *out, GASEnvironment *env)
     GASValue value;
     char *name = *reinterpret_cast<char **>(env) + 0x128;
     value.type = 0;
-    if (vf13(env, name, &value))
+    if (GetMemberRaw(reinterpret_cast<GASStringContext *>(env), *reinterpret_cast<const GASString *>(name), &value))
         value.FUN_00983020(out, 0);
     else
         out->FUN_00980BA0(0, 0);

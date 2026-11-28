@@ -50,7 +50,7 @@ class CCItem : public CCObject, public CItem
     virtual void *GetModelObject();   // slot 67, 0x00753E70
     virtual void RestoreState()
     {
-    }                                                  // slot 86 (the folded no-op 0x005BDCF0)
+    } // slot 86 (the folded no-op 0x005BDCF0)
     virtual void Update();                             // slot 87, 0x00752B40
     virtual void ForScript_DestroyObject(int param_1); // slot 102, 0x00752C90
     // the message-receiver slots (table +0x18)

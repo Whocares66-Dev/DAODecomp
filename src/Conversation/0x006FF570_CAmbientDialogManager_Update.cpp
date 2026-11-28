@@ -136,7 +136,7 @@ void CAmbientDialogManager::Update(float dt)
                 copy.Next(it);
             } while (it.second);
         }
-        ECBase::ECDynArray<SavedBark *> &barks = *reinterpret_cast<ECBase::ECDynArray<SavedBark *> *>(savedBarks);
+        ECBase::ECDynArray<SavedBark *> &barks = savedBarks;
         while (BarkCount(barks) != 0)
         {
             Conversation *c = 0;

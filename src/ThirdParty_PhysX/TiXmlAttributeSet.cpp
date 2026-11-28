@@ -38,3 +38,30 @@ NXU::TiXmlAttribute *NXU::TiXmlAttributeSet::Find(const TiXmlString &name) const
     }
     return 0;
 }
+
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
+#include <../../../Tools/NxuStream2/NXU_schema.h>
+
+namespace NXU
+{
+const char *EnumToString(NxSoftBodyAttachmentFlag value);
+}
+
+// From src/ThirdParty_PhysX/0x0089EF50_NXU_EnumToString.cpp
+// FUNCTION: 0x0089EF50 NXU::EnumToString
+const char *NXU::EnumToString(NxSoftBodyAttachmentFlag value)
+{
+    const char *result = 0;
+    switch (value)
+    {
+    case 1:
+        result = "NX_SOFTBODY_ATTACHMENT_TWOWAY";
+        break;
+    case 2:
+        return "NX_SOFTBODY_ATTACHMENT_TEARABLE";
+    }
+    return result;
+}

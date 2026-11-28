@@ -25,7 +25,7 @@ class GUIFloatyLayer : public GUI::GUIScene
     virtual int RegisterClass();                 // slot 2, 0x00725140
     virtual ~GUIFloatyLayer()
     {
-    }                      // slot 4, 0x007250A0 (scalar deleting)
+    } // slot 4, 0x007250A0 (scalar deleting)
     virtual void OnShow(); // slot 5, 0x00725200
 };
 } // namespace GUI

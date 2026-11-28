@@ -40,3 +40,12 @@ int ItemRepository::CountItemsIf(bool (*predicate)(void *))
 ItemRepository::~ItemRepository()
 {
 }
+
+// From src/Game/0x0080D310_ItemRepository_ItemRepository.cpp
+#include <vector>
+#include "DirtyFlaggableInline.h"
+
+// FUNCTION: 0x0080D310
+ItemRepository::ItemRepository(unsigned int owner) : ListItemLocation(owner)
+{
+}

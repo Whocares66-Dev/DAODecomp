@@ -388,3 +388,75 @@ void MapObject::CopyPinsFrom(MapObject *other)
         sourceTrails->Clear(false);
     }
 }
+
+static __forceinline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member, void *&key)
+{
+    key = reinterpret_cast<void *>(Crc32Wide(name.c_str(), name.size()));
+    map->AddMember(reinterpret_cast<unsigned int>(key), member);
+    map->SetMemberName(const_cast<ECBase::ECString *>(&name), reinterpret_cast<unsigned int>(key));
+}
+
+// From src/World/0x007C89F0_MapObject_MapObject.cpp
+// FUNCTION: 0x007C89F0
+MapObject::MapObject(void *arg)
+    : CGameObject(0x13, 0xffffffff), type(0), resourceName(ECBase::ECString()), tag(ECBase::ECString()),
+      locations(ECBase::ECDynArray<MapLocation *>(0)), trails(0),
+      travelPathBeforeRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
+      travelPathAfterRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
+      ownResourceName(*(const ECBase::ECString *)arg), playerLocation(*(MapLocation **)&(arg = 0))
+{
+    RegisterLocationMember(this, L"Locations", &locations, arg);
+    AddNamedMember(L"TravelPathBeforeRandomEncounter", &travelPathBeforeRandomEncounter);
+    AddNamedMember(L"TravelPathAfterRandomEncounter", &travelPathAfterRandomEncounter);
+    AddNamedMember(L"Tag", &tag);
+    AddNamedMember(L"PlayerLocation", &playerLocation);
+    AddNamedMember(L"Type", &type);
+    AddNamedMember(L"ResourceName", &resourceName);
+}
+
+// From src/World/0x007C76C0_MapObject_GetTrail.cpp
+// FUNCTION: 0x007C76C0
+bool MapObject::GetTrail(unsigned int index, void *outTrail)
+{
+    bool result = false;
+    if (outTrail != 0)
+    {
+        ECBase::ECDynArray<MapTrail> *v = &trails;
+        if (v->RawFirst() != 0)
+        {
+            if (index < v->InlineSize())
+            {
+                ((MapTrail *)outTrail)->operator=(v->At(index));
+                result = true;
+            }
+        }
+    }
+    return result;
+}
+
+// From src/World/0x007C63C0_MapObject_RegisterObjects.cpp
+template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+// FUNCTION: 0x007C63C0
+void MapObject::RegisterObjects()
+{
+    CGameObjectArray *arr = g_clientExoApp->objectArray;
+    typedef SmartData::Attribute<unsigned int> IdAttribute;
+    // Set (slot 21) is read from the table before AddObject is called
+    typedef void(__thiscall * SetId)(IdAttribute *, unsigned int);
+    SetId *slot = *reinterpret_cast<SetId **>(&this->CGameObject_data) + 21;
+    unsigned int id = arr->AddObject(this->CGameObject_data.Get(), (GameObject *)this);
+    (*slot)(&this->CGameObject_data, id);
+    g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), (int)this->CGameObject_data.Get());
+    // the library's one out-of-line size, folded for every vector of words
+    std::vector<unsigned int> *vec = (std::vector<unsigned int> *)locations.GetValueAddress();
+    unsigned int i = 0;
+    if (vec->size() > 0)
+    {
+        do
+        {
+            MapLocation **p = ((ECBase::ECDynArray<MapLocation *> *)vec)->GetOrDefault(i);
+            (*p)->RegisterObject((int)this->CGameObject_data.Get());
+            ++i;
+        } while (i < vec->size());
+    }
+}

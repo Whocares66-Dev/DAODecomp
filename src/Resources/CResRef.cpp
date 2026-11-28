@@ -194,6 +194,18 @@ CResRef::CResRef(const ECBase::ECString &name)
     SetFromWString(name);
 }
 
+// From src/Resources/0x00A2A2D0_CResRef_EqualsWString.cpp
+// FUNCTION: 0x00A2A2D0
+int CResRef::EqualsWString(void *wstring)
+{
+    const ECBase::ECString *str = static_cast<const ECBase::ECString *>(wstring);
+    ECBase::PoolCharString narrow = str->ToNarrow();
+    unsigned len = (unsigned)str->size();
+    unsigned n = (len + 1 > 0x20) ? 0x20 : len + 1;
+    int r = memcmp(narrow.c_str(), (const unsigned char *)this + 0x21, n);
+    return r == 0;
+}
+
 // From src/Resources/0x00A2A3D0_CResRef_NotEqualsWString.cpp
 // FUNCTION: 0x00A2A3D0
 int CResRef::NotEqualsWString(void *wstring)

@@ -26,8 +26,8 @@ class IGUISystem : public SmartData::SmartObject
     virtual void RegisterMessageHandlers();      // slot 3
     virtual ~IGUISystem()
     {
-    }                                   // slot 4, 0x00401E20 (inline: GUISystem's destructor
-                                        // 0x00524880 has its body in place)
+    } // slot 4, 0x00401E20 (inline: GUISystem's destructor
+      // 0x00524880 has its body in place)
     virtual bool Initialize(void *arg); // slot 5
     virtual void vf18();                // slot 6
     virtual void Shutdown();            // slot 7
@@ -49,9 +49,9 @@ class IGUISystem : public SmartData::SmartObject
                                                            // to SceneIdByName (slot 12, const ECString&))
     virtual void CloseScreen(const ECBase::ECString &name); // slot 18 (GUISystem 0x00523FF0: the argument goes
                                                             // unchanged to SceneIdByName (slot 12, const ECString&))
-    virtual void HideScreen(const ECBase::ECString &name); // slot 19
-    virtual void CacheScene(unsigned int id);              // slot 20
-    virtual void UncacheScene(unsigned int id);            // slot 21
+    virtual void HideScreen(const ECBase::ECString &name);  // slot 19
+    virtual void CacheScene(unsigned int id);               // slot 20
+    virtual void UncacheScene(unsigned int id);             // slot 21
     virtual void InvokeOnScene(int sceneId, ECBase::ECString *function,
                                ECBase::ECString *argument);             // slot 22
     virtual void DisplayStatusMessage(void *text, unsigned int colour); // slot 23

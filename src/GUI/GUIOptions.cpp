@@ -38,3 +38,30 @@ SmartData::SmartObject *GUI::GUIOptions::Clone()
 {
     return new GUIOptions(*this);
 }
+
+Messages::ClassInfo GUI::GUIOptions::s_classInfo = {-1, 0};
+
+// From src/GUI/0x0072EB90_GUI_GUIOptions_GetClassInfo.cpp
+// FUNCTION: 0x0072EB90
+Messages::ClassInfo *GUI::GUIOptions::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// From src/GUI/0x0072EC20_GUI_GUIOptions_RegisterClass.cpp
+// The executable leaves the return value unspecified when the class is already
+// registered.
+#pragma warning(push)
+#pragma warning(disable : 4715 4716)
+// FUNCTION: 0x0072EC20
+int GUI::GUIOptions::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        {
+            return SmartData::SmartObject::RegisterClass();
+        }
+    }
+}
+#pragma warning(pop)

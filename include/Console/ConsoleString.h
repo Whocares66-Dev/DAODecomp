@@ -14,7 +14,7 @@ class ConsoleString
     virtual bool Update(float dt);             // slot 1, 0x00844BC0
     virtual void *vf08();                      // slot 2
     virtual int *GetColor();                   // slot 3, 0x00844A80
-    virtual void vf10();                       // slot 4
+    virtual int vf10();                        // slot 4, returns unk38 (folded Stub::GetDword_0x38 0x00870300)
     virtual void vf14(float seconds);          // slot 5, 0x00A55D60
     virtual void SetText(const wchar_t *text); // slot 6, 0x008449A0
 

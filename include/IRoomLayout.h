@@ -183,14 +183,14 @@ class IRoomLayout
     int poolIds[4];                                    // +0x298: -1 in the constructor (0x00A29657..0x00A29669)
     ECBase::ECDynArray<GraphicsStructures::Object *> sceneObjects; // +0x2A8: constructor 0x0040D610 at 0x00A29630
                                                                    // (structs.csv sceneObjects)
-    char pad_02B8[8];            // +0x2B8
-    Math::Vector4f boundsCenter; // +0x2C0: 0.0f x3 in the constructor
-                                 // (0x00A29637..0x00A29645); SetBounds writes the
-                                 // middle (movaps 0x00A28738)
-    float boundsRadius;          // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
-                                 // diagonal (0x00A28788)
-    unsigned char unk2D4;        // +0x2D4: 0 in the constructor (0x00A29651)
-    char pad_02D5[0xB];          // +0x2D5..0x2E0: padding up to CRoom's first member
+    char pad_02B8[8];                                              // +0x2B8
+    Math::Vector4f boundsCenter;                                   // +0x2C0: 0.0f x3 in the constructor
+                                                                   // (0x00A29637..0x00A29645); SetBounds writes the
+                                                                   // middle (movaps 0x00A28738)
+    float boundsRadius;   // +0x2D0: 0.0f (0x00A2964B); SetBounds writes half the
+                          // diagonal (0x00A28788)
+    unsigned char unk2D4; // +0x2D4: 0 in the constructor (0x00A29651)
+    char pad_02D5[0xB];   // +0x2D5..0x2E0: padding up to CRoom's first member
 };
 typedef char IRoomLayout_size[sizeof(IRoomLayout) == 0x2E0 ? 1 : -1];
 typedef char IRoomLayout_off_roomId[offsetof(IRoomLayout, roomId) == 0x14 ? 1 : -1];

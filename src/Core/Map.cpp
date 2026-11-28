@@ -89,3 +89,12 @@ template <> bool HandleMap::Insert(const unsigned int &key, const RefHandle &val
 {
     return entries.insert(Tree::value_type(key, value)).second;
 }
+
+// From src/Core/0x007B49D0_Map_GetOrDefault.cpp
+// FUNCTION: 0x007B49D0
+template <> RefHandle &HandleMap::GetOrDefault(const unsigned int &key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    return found != entries.end() ? found->second : defaultValue;
+}

@@ -32,7 +32,7 @@ template <class T> class ObjectNodeEmitterSprite : public ObjectNodeEmitter
     virtual int GetRoomId()
     {
         return -1;
-    }                                                        // 0x004E13D0, folded
+    } // 0x004E13D0, folded
     virtual void RenderPasses(void *a, void *pass, void *c); // 0x005847F0
     virtual bool InitializeDrawBatch();                      // 0x00553C90
     virtual int Update(bool flag,

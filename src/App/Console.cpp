@@ -775,3 +775,121 @@ template <> void *TemplateConsoleFunc<WideCommand>::Execute(void *args)
     return &s_result;
 }
 } // namespace Console
+
+// From src/App/0x00843E70_Console_Console_BindKey.cpp
+// FUNCTION: 0x00843E70
+bool Console::Console::BindKey(unsigned short key, const ECBase::ECString &command)
+{
+    if (command.size() == 0)
+        return false;
+    if (KeyBindings()[key].size() != 0)
+        return false;
+    KeyBindings()[key] = command;
+    return true;
+}
+
+// From src/App/0x00843EC0_Console_Console_UnbindKey.cpp
+// FUNCTION: 0x00843EC0
+bool Console::Console::UnbindKey(unsigned short key)
+{
+    if (KeyBindings()[key].size() == 0)
+        return false;
+    KeyBindings()[key].Assign(L"");
+    return true;
+}
+
+// From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
+// FUNCTION: 0x00841BF0
+void Console::Console::RemoveMessage(int id)
+{
+    for (unsigned int index = 0; index < unk58.InlineSize(); ++index)
+    {
+        if (unk58[index]->vf10() != id)
+            continue;
+        ::operator delete(unk68[index]);
+        ConsoleString *s = unk58[index];
+        if (s != 0)
+            delete s;
+        unk68.RemoveAt(index);
+        unk58.RemoveAt(index);
+    }
+}
+
+namespace
+{
+// A message's screen position, owned by unk68.
+struct MessagePosition
+{
+    int x;
+    int y;
+    MessagePosition(int a, int b)
+    {
+        x = a;
+        y = b;
+    }
+};
+} // namespace
+
+// A value parameter supplies the insertion slot; keep the result pointer across
+// vector calls.
+static __forceinline int StoreMessage(Console::Console *console, Console::ConsoleString *s, int x, int y,
+                                      float &seconds)
+{
+    Console::ConsoleString *saved = s;
+    MessagePosition *p = new MessagePosition(x, y);
+    *(unsigned int *)&seconds = (unsigned int)p;
+    Multithreading::ScopedLock lock(&console->unk118, false);
+    lock.Lock(-1);
+    reinterpret_cast<std::vector<unsigned int> *>(&console->unk58)->push_back((unsigned int &)s);
+    reinterpret_cast<std::vector<unsigned int> *>(&console->unk68)->push_back((unsigned int &)seconds);
+    lock.Unlock();
+    return saved->vf10();
+}
+
+// From src/App/0x008434C0_Console_Console_AddMessage.cpp
+// FUNCTION: 0x008434C0
+int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, float seconds)
+{
+    if (text.empty())
+        return -1;
+    ConsoleString *s = new ConsoleString(text.c_str(), seconds);
+    return StoreMessage(this, s, x, y, seconds);
+}
+
+extern unsigned short DAT_00AF02C0;
+
+// From src/App/0x00844420_Console_Console_OnCharacter.cpp
+// FUNCTION: 0x00844420
+void *Console::Console::OnCharacter(unsigned short ch)
+{
+    Multithreading::ScopedLock lock(&unk118, false);
+    lock.Lock(-1);
+    if (unkEC == 0)
+    {
+        if (ch == DAT_00AF02C0)
+        {
+            SetOpen(1);
+        }
+        else
+        {
+            ECBase::ECString binding(KeyBindings()[ch]);
+            {
+                ECBase::ECString cmd(binding.c_str());
+                s_result = ExecuteCommand(cmd, false);
+            }
+            {
+                ECBase::ECString out(s_result.c_str());
+                PrintAt(&out, 1, 0, s_lineDuration);
+            }
+            lock.Unlock();
+            return &s_result;
+        }
+    }
+    else
+    {
+        HandleCharacter(ch);
+    }
+    s_result.Assign(L"");
+    lock.Unlock();
+    return &s_result;
+}

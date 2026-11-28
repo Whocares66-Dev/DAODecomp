@@ -169,3 +169,40 @@ float __stdcall RandomFloatInRange(float lo, float hi)
     float f = (float)(int)r * 3.0518509447574615e-05;
     return (hi - lo) * f + lo;
 }
+
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
+namespace Graphics
+{
+}
+
+namespace GraphicsStructures
+{
+void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
+}
+
+namespace GraphicsStructures
+{
+// From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
+// FUNCTION: 0x00555FC0
+void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags)
+{
+    if (node != 0)
+    {
+        Graphics::IRenderableNode *r =
+            (*reinterpret_cast<Graphics::IRenderableNode *(__thiscall ***)(Graphics::IAnimatableNode *)>(node))[11](
+                node);
+        if (r != 0)
+        {
+            unsigned int old = r->flags;
+            r->flags = old | flags;
+            if ((old | flags) != old)
+                r->SyncUmbraProperties(old);
+        }
+        for (unsigned int i = 0; i < node->children.size(); ++i)
+        {
+            AddNodeTreeRenderFlags(node->children[i], flags);
+        }
+    }
+}
+} // namespace GraphicsStructures

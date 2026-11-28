@@ -18,19 +18,20 @@ namespace Console
 class Console : public IConsole
 {
   public:
-    virtual bool BindKey(unsigned short key, void *command); // 0x00843E70
-    virtual bool UnbindKey(unsigned short key);              // 0x00843EC0
-    virtual void *OnCharacter(unsigned short ch);            // 0x00844420
+    virtual bool BindKey(unsigned short key, const ECBase::ECString &command); // 0x00843E70
+    virtual bool UnbindKey(unsigned short key);                                // 0x00843EC0
+    virtual void *OnCharacter(unsigned short ch);                              // 0x00844420
     virtual const ECBase::ECString &ExecuteCommand(const ECBase::ECString &line,
                                                    bool quiet); // 0x008425C0
     virtual const ECBase::ECString &ExecuteStream(WideStringStream *stream,
                                                   bool quiet); // 0x00840DB0
-    virtual void NavigateHistory();                            // 0x00841B20
+    virtual void NavigateHistory(bool previous);               // 0x00841B20
     virtual void *GetMatchingNames(void *prefix);              // 0x00843AF0
     virtual int GetLineHeight();                               // 0x00840D40
     virtual void SetViewportHeight(int height);                // 0x00840D60
     virtual void SetDisabled(bool disabled);                   // 0x00840D70
-    virtual void AddMessage();                                 // 0x008434C0
+    virtual int AddMessage(const ECBase::ECString &text, int x, int y,
+                           float seconds); // 0x008434C0
     virtual int PrintAt(ECBase::ECString *text, int row, int fromBottom,
                         float seconds);    // 0x008431A0
     virtual void vfunction14(int value);   // 0x00844120
@@ -60,6 +61,13 @@ class Console : public IConsole
                                                        bool quiet); // 0x00842460
     void SetOpen(unsigned char open);                               // 0x00843DF0
     void Update();                                                  // 0x00843930
+
+    // The key bindings (unk80's map; the exe's operator[] 0x00842F90 is
+    // std::map<unsigned short,std::wstring>'s: the key is the character).
+    std::map<unsigned short, ECBase::ECString> &KeyBindings()
+    {
+        return reinterpret_cast<std::map<unsigned short, ECBase::ECString> &>(unk80.entries);
+    }
 
     static float s_lineDuration;
     static ECBase::ECString s_result;

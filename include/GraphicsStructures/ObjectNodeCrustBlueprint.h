@@ -11,7 +11,7 @@ class ObjectNodeCrustBlueprint : public ObjectNodeBlueprint
   public:
     virtual ~ObjectNodeCrustBlueprint()
     {
-    }                                                       // 0x0058C5D0
+    } // 0x0058C5D0
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B2FE0
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,

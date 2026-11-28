@@ -118,3 +118,30 @@ __declspec(noinline) inline NXU::TiXmlBase::TiXmlBase() : row(-1), col(-1), user
 inline NXU::TiXmlBase::~TiXmlBase()
 {
 }
+
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
+#include <../../../Tools/NxuStream2/NXU_schema.h>
+
+namespace NXU
+{
+const char *EnumToString(NxEmitterShape value);
+}
+
+// From src/ThirdParty_PhysX/0x0089E790_NXU_EnumToString.cpp
+// FUNCTION: 0x0089E790 NXU::EnumToString
+const char *NXU::EnumToString(NxEmitterShape value)
+{
+    const char *result = 0;
+    switch (value)
+    {
+    case 1:
+        result = "NX_FE_RECTANGULAR";
+        break;
+    case 2:
+        return "NX_FE_ELLIPSE";
+    }
+    return result;
+}

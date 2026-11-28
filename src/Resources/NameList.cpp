@@ -14,3 +14,15 @@ void ECResMan::NameList::Splice(NameList *other)
 {
     splice(end(), *other);
 }
+
+// Destroy the list elements through the separately emitted VC8 clear.
+template <> void std::list<ECBase::ECString>::clear();
+template <> __forceinline ECBase::ECList<ECBase::ECString>::~ECList()
+{
+}
+
+// From src/Resources/0x004DFAE0_ECResMan_NameList_NameList.cpp
+// FUNCTION: 0x004DFAE0
+ECResMan::NameList::~NameList()
+{
+}

@@ -34,6 +34,8 @@ namespace NXU
 int nxu_fseek(NXU_FILE *, int, int);
 }
 
+// From src/ThirdParty_PhysX/0x008B7060_FUN_008B7060.cpp
+// FUNCTION: 0x008B7060
 __declspec(noinline) void NXU::SchemaStream::FUN_008B7060(int value)
 {
     if (count < 32)
@@ -479,4 +481,42 @@ void NXU::SchemaStream::write(const NxVec3 *data, unsigned int count)
     {
         writeMem(data, count * 12);
     }
+}
+
+// Writes a 32-bit value: byte by byte, most significant first, when the
+// stream's flag at +0x9f is set; otherwise the raw 4 bytes via writeMem.
+namespace NXU
+{
+}
+
+// From src/ThirdParty_PhysX/0x008B7790_FUN_008B7790.cpp
+// FUNCTION: 0x008B7790
+void NXU::SchemaStream::FUN_008B7790(unsigned int value)
+{
+    if (swapBytes)
+    {
+        unsigned char *b = (unsigned char *)&value;
+        write(b[3]);
+        write(b[2]);
+        write(b[1]);
+        write(b[0]);
+        return;
+        return;
+    }
+    writeMem(&value, 4);
+}
+
+// From src/ThirdParty_PhysX/0x008B7AB0_FUN_008B7AB0.cpp
+// FUNCTION: 0x008B7AB0
+void NXU::SchemaStream::FUN_008B7AB0(unsigned int *param)
+{
+    if (swapBytes)
+    {
+        read(reinterpret_cast<unsigned char *>(param) + 3);
+        read(reinterpret_cast<unsigned char *>(param) + 2);
+        read(reinterpret_cast<unsigned char *>(param) + 1);
+        read(reinterpret_cast<unsigned char *>(param));
+        return;
+    }
+    readMem(param, 4);
 }
