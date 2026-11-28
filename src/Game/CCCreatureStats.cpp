@@ -1867,3 +1867,110 @@ int CCCreatureStats::LoadFromTemplate(CResGFF *gff, unsigned int *structure, uns
     }
     return 1;
 }
+
+// FUNCTION: 0x0071B600
+void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool apply)
+{
+    int passiveRow = 0;
+    g_rules->GetInt(1, ability, 0xC4EE8EE0, &passiveRow);
+    if (passiveRow == 0)
+        return;
+
+    ability = passiveRow;
+    const unsigned int &row = ability;
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTable(0x75);
+    if (table == 0)
+    {
+        return;
+    }
+
+    int conditionMask = 0;
+    g_rules->GetInt(0x75, row, 0xCA5FBBE9, &conditionMask);
+    float factor = 0.0f;
+    if (conditionMask == 0)
+    {
+        factor = 1.0f;
+    }
+    else
+    {
+        switch (condition)
+        {
+        case 0x10:
+            if (conditionMask & 0x10)
+                factor = 1.0f;
+            break;
+        case 1:
+            if (conditionMask & 1)
+                factor = 1.0f;
+            break;
+        case 2:
+            if (conditionMask & 2)
+                factor = 1.0f;
+            break;
+        case 4:
+            if (conditionMask & 4)
+                factor = 1.0f;
+            break;
+        case 8:
+            if (conditionMask & 8)
+                factor = 1.0f;
+            break;
+        }
+    }
+    if (!apply)
+    {
+        factor *= -1.0f;
+    }
+
+    for (int i = 1; i <= 3; i++)
+    {
+        ECBase::ECString propertyName;
+        ECBase::ECString modifierName;
+        ECBase::ECString::Format(&propertyName, L"Prop%d", i);
+        ECBase::ECString::Format(&modifierName, L"Modifier%d", i);
+        unsigned int propertyColumn = propertyName.ToLowerAscii().Crc32();
+        unsigned int modifierColumn = modifierName.ToLowerAscii().Crc32();
+
+        int propertyId = 0;
+        table->GetIntByRowId(row, propertyColumn, &propertyId);
+        if (propertyId == 0)
+        {
+            break;
+        }
+        float modifier = 0.0f;
+        bool hasModifier = table->GetFloatByRowId(row, modifierColumn, &modifier);
+        if (!hasModifier)
+        {
+            break;
+        }
+
+        int previousMaxHealth;
+        if (creature != 0)
+        {
+            previousMaxHealth = creature->GetMaxHealth();
+        }
+        else
+        {
+            previousMaxHealth = -1;
+        }
+        float scaled = modifier * factor;
+        AddModifier(propertyId, scaled, 1);
+        float current = properties.GetCurrent(propertyId);
+        int maxHealth;
+        if (creature != 0)
+        {
+            maxHealth = creature->GetMaxHealth();
+        }
+        else
+        {
+            maxHealth = -1;
+        }
+        if (apply && propertyId == 7 && previousMaxHealth != maxHealth &&
+            static_cast<int>(current) == previousMaxHealth)
+        {
+            float now = properties.GetCurrent(7);
+            SetCurrent(propertyId, now + modifier, 0);
+        }
+    }
+}

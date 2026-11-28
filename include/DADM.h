@@ -62,6 +62,7 @@ class DADM
         bool Allocate(unsigned int size);
         PacketBuffer *Append(void *data, unsigned int length);
         ECBase::PoolString *ReadWString(ECBase::PoolString *out);
+        ECBase::ECString ReadWString();
         void WriteWString(const ECBase::PoolString &str);
         union {
             int unk0;
@@ -97,9 +98,9 @@ class DADM
         ECBase::ECString name08;
         ECBase::ECString name24;
         ECBase::ECString name40;
-        char pad_005C[4];  // +0x5C..+0x60
+        int unk5C;         // +0x5C: ProcessPacket 0x004A8690 (0x004A8924)
         int progress;      // +0x60: UpdateContentProgress 0x004A5980
-        char pad_0064[4];  // +0x64..+0x68
+        int unk64;         // +0x64: ProcessPacket 0x004A8690 (0x004A8954)
         int progressTotal; // +0x68: UpdateContentProgress 0x004A5980
     };
     // 0x5C bytes: ctor 0x004A5530, dtor 0x004A5380; FindMessageByRequestId

@@ -58,6 +58,7 @@ class Resources
     Resources(const Resources &other);
     Resources();
     static Resources FindNoWait(void *name, unsigned int mode);
+    static Resources FindNoWait(const ECBase::ECString &name, unsigned int mode); // 0x004D5A50
     static Resources FindFast(void *name);
     static Resources Find(void *name, unsigned int mode);
     static Resources Find(const ECBase::ECString &name,

@@ -12366,3 +12366,69 @@ int ScriptCommand::GETITEMVFXS(int, int)
     delete param;
     return 0;
 }
+
+// FUNCTION: 0x0065C830
+int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
+{
+    int durationType;
+    CGameEffect *effect;
+    CScriptLocation *location;
+    float duration;
+    int creatorId = -1;
+    int ability = 0;
+
+    if (!g_pVirtualMachine->StackPopInteger(&durationType) ||
+        !g_pVirtualMachine->StackPopEngineStructure(3, reinterpret_cast<void **>(&effect)) ||
+        !g_pVirtualMachine->StackPopEngineStructure(1, reinterpret_cast<void **>(&location)) ||
+        !g_pVirtualMachine->StackPopFloat(&duration) || !g_pVirtualMachine->StackPopObject(&creatorId) ||
+        (argumentCount >= 6 && !g_pVirtualMachine->StackPopInteger(&ability)))
+    {
+        return -639;
+    }
+
+    if (!effect)
+        return 0;
+
+    CCArea *area = 0;
+    if (location)
+    {
+        int areaId = location->area;
+        area = g_clientExoApp->GetAreaById(areaId);
+    }
+    bool canApply = false;
+    if (area)
+    {
+        if (creatorId == -1)
+        {
+            creatorId = area->CGameObject_data.Get();
+            canApply = true;
+        }
+        else
+        {
+            canApply = IsObjectInArea(creatorId, area);
+        }
+    }
+
+    if (canApply)
+    {
+        Prepare(effect, durationType, duration, creatorId, ability);
+        Math::Vector4f vector;
+        vector.x = location->position.x;
+        vector.y = location->position.y;
+        vector.z = location->position.z;
+        effect->SetVector(0, &vector);
+        vector.x = location->orientation.x;
+        vector.y = location->orientation.y;
+        vector.z = location->orientation.z;
+        effect->SetVector(1, &vector);
+        area->AddEffect(effect);
+    }
+    else if (effect)
+    {
+        delete effect;
+        effect = 0;
+    }
+    if (location)
+        delete location;
+    return 0;
+}

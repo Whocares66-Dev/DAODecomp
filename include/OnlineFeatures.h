@@ -220,8 +220,9 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void SaveProfileOfferList(Gff4::BlockRef *root);          // 0x0047C180
     bool BindDefaultProfileToAccount(ECBase::ECString *name); // 0x0047C260
     bool SaveProfile(Gff4::BlockRef *profile,
-                     ECBase::ECString *name); // 0x0047C410
-    void RequestTermsOfService();             // 0x0047D3B0
+                     ECBase::ECString *name);                   // 0x0047C410
+    unsigned int MapTelemetryCategory(unsigned int code) const; // 0x00474710
+    void RequestTermsOfService();                               // 0x0047D3B0
     void SendOnlineTelemetry(int a, int b, ECBase::ECString *s,
                              int d); // 0x0047D4D0
     __forceinline void SendOnlineTelemetry(int a, int b, const ECBase::ECString &s, int d)

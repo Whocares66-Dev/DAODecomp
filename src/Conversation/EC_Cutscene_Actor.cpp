@@ -1419,7 +1419,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
     if (transitionLength == 0.0f && transitionClip.size() && treeName.size())
     {
         Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
-            Animation::AnimationManager::Get()->GetTree(*reinterpret_cast<ECBase::ECString *>(player->blendtree));
+            Animation::AnimationManager::Get()->GetTree(player->blendtree);
         if (tree.target)
         {
             int index = ((Animation::ModelAnimationTree *)tree.Get())->FindEntryIndex(transitionClip.c_str());
@@ -2002,7 +2002,7 @@ void EC::Cutscene::Actor::SetModel(Graphics::IBaseObject *newModel, bool borrowe
     }
     model = newModel;
     modelNotOwned = borrowed;
-    AddAnimationTree(&player->blendtree[0]);
+    AddAnimationTree(&player->blendtree);
     ECBase::ECDynArray<GraphicsStructures::ILight *> *lv =
         (ECBase::ECDynArray<GraphicsStructures::ILight *> *)GetModelComponents();
     if (lv != 0)
@@ -2240,7 +2240,7 @@ EC::Cutscene::Actor::~Actor()
                 CutscenePlayer *owner = player;
                 typedef void(__thiscall * RemoveTreeFn)(AnimBase *, void *, int);
                 RemoveTreeFn fn = (*reinterpret_cast<RemoveTreeFn **>(piVar5))[37];
-                fn(piVar5, owner->blendtree, 5);
+                fn(piVar5, &owner->blendtree, 5);
             }
             if (appearanceType == 1000)
             {

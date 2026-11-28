@@ -873,6 +873,90 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
     }
     return c;
 }
+
+// FUNCTION: 0x00865B40
+IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParameters *src, D3DGraphicsDriver *dev,
+                                                        bool flag)
+{
+    extern unsigned int g_multisampleLimit;
+    extern unsigned int g_multisampleRequest;
+    extern bool g_useVSync;
+
+    CreationParameters *p = new CreationParameters;
+    *p = *src;
+    unsigned ms = g_multisampleLimit;
+    if (!(g_multisampleLimit < g_multisampleRequest))
+        ms = g_multisampleRequest;
+    p->pp.MultiSampleType = (D3DMULTISAMPLE_TYPE)ms;
+    if ((int)ms > 0)
+        p->pp.Flags &= ~D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+    p->pp.PresentationInterval = g_useVSync ? D3DPRESENT_INTERVAL_DEFAULT : D3DPRESENT_INTERVAL_IMMEDIATE;
+    IDirect3DDevice9 *result = 0;
+    if (p->pp.Windowed != 0)
+    {
+        if (p->pp.BackBufferWidth < 200)
+            p->pp.BackBufferWidth = 200;
+        if (p->pp.BackBufferHeight < 200)
+            p->pp.BackBufferHeight = 200;
+        RECT client = dev->windowedRect;
+        RECT window = dev->initialWindowRect;
+        SetRect(&client, 0, 0, p->pp.BackBufferWidth, p->pp.BackBufferHeight);
+        SetRect(&window, 0, 0, p->pp.BackBufferWidth, p->pp.BackBufferHeight);
+        AdjustWindowRectEx(&window, dev->windowStyle, FALSE, WS_EX_APPWINDOW);
+        dev->windowedRect = client;
+        dev->initialWindowRect = window;
+    }
+    if (!flag && dev->device != 0 && !dev->HasDisplaySettingsChanged(reinterpret_cast<const D3DDisplaySettings *>(p)))
+    {
+        char c = dev->SetDisplaySettings(reinterpret_cast<const D3DDisplaySettings *>(p));
+        if (c == 1)
+            c = dev->ResetDevice();
+        if (c == 0)
+            dev->SetResetFailed(1);
+        result = dev->device;
+    }
+    else
+    {
+        if (dev->device != 0)
+            dev->ReleaseResetables(0);
+        D3DDEVTYPE deviceType = p->type;
+        IDirect3D9 *d3d = (IDirect3D9 *)this->direct3D9;
+        UINT adapter = p->adapter;
+        if (deviceType != D3DDEVTYPE_NULLREF || p->pp.BackBufferWidth != 0 || p->pp.BackBufferHeight != 0)
+            d3d->CreateDevice(adapter, deviceType, hwnd, p->behavior, &p->pp, &result);
+        if (result != 0)
+        {
+            this->QueryVideoMemory();
+            this->presentation = p->pp;
+            this->deviceWindow = hwnd;
+            dev->SetDevice(result);
+            dev->SetDisplaySettings(reinterpret_cast<const D3DDisplaySettings *>(p));
+            dev->RestoreResetables();
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    if (p->pp.Windowed != 0)
+    {
+        RECT rc = dev->initialWindowRect;
+        WINDOWINFO wi;
+        memset(&wi, 0, sizeof(wi));
+        wi.cbSize = sizeof(wi);
+        GetWindowInfo(hwnd, &wi);
+        SetWindowPos(hwnd, HWND_NOTOPMOST, wi.rcWindow.left, wi.rcWindow.top, rc.right - rc.left, rc.bottom - rc.top,
+                     SWP_ASYNCWINDOWPOS);
+    }
+    else
+    {
+        RECT full;
+        SetRect(&full, 0, 0, p->pp.BackBufferWidth, p->pp.BackBufferHeight);
+        dev->fullscreenRect = full;
+    }
+    delete p;
+    return result;
+}
 } // namespace D3DDriver
 
 // FUNCTION: 0x00867740

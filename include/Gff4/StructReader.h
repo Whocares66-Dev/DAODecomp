@@ -5,6 +5,7 @@
 namespace Math
 {
 class Vector4f;
+class VectorUA4f;
 }
 namespace ECBase
 {
@@ -105,6 +106,7 @@ class StructReader
     Quaternion ReadFloatVector4ById(unsigned int fieldId, const Math::Vector4f &fallback); // 0x00589D70
     void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);
     void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue);
+    Quaternion ReadFloatVector4ById(unsigned int id, const Math::VectorUA4f &fallback); // 0x00589D70
     void *ReadFloatVector3(void *out, const void *field, const float *defaultValue);
     void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue);
     __declspec(noalias) void *GetListPtrById(void *__restrict out, unsigned int id);

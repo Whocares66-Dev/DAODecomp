@@ -7,6 +7,7 @@
 #include "Eclipse/IGraphics.h"
 #include "Gff4/StructReader.h"
 #include "Graphics/ISceneInstance.h"
+#include "IRoomLayout.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
@@ -259,7 +260,7 @@ int __cdecl World::ObjectScreenX(CCObject *object)
 }
 
 // FUNCTION: 0x00A288E0
-void __stdcall World::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
+void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
 {
     Gff4::TemplateView view;
     placement->objectParams.unk38 = -1;

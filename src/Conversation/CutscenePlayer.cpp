@@ -422,18 +422,17 @@ void CutscenePlayer::UpdateLodPositions(float t)
 char CutscenePlayer::AreResourcesLoaded()
 {
     unsigned int index = 0;
-    while (index < reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->size())
+    while (index < preloads.size())
     {
-        if (reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->GetOrDefault(index)->State() != 2)
+        if (preloads.GetOrDefault(index)->State() != 2)
         {
             if ((flags & 1) == 0)
             {
                 return 0;
             }
-            if (!Resources::WaitLoaded(
-                    reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->GetOrDefault(index)))
+            if (!Resources::WaitLoaded(preloads.GetOrDefault(index)))
             {
-                reinterpret_cast<ECBase::ECDynArray<Resources> *>(preloads)->SwapRemoveAt(index);
+                preloads.SwapRemoveAt(index);
                 state = 6;
                 return 0;
             }
@@ -586,19 +585,19 @@ void CutscenePlayer::ApplyHenchmanActions()
             if (henchmanActor->actions[i]->type == 4)
                 ((ECBase::ECDynArray<unsigned int> *)&henchmanActor->actions)->RemoveAt(i);
         }
-        for (unsigned int i = 0; i < (henchmanActions ? *henchmanActions : 0); ++i)
+        for (unsigned int i = 0; i < henchmanActions.Count(); ++i)
         {
             struct
             {
                 Gff4::Block *block;
                 unsigned int offset;
                 unsigned int a, b;
-            } image = {henchmanActions1, henchmanActions2, 0, 0};
+            } image = {henchmanActions.block, henchmanActions.imageSize, 0, 0};
             _WriteBarrier();
-            unsigned int value = henchmanActions[i * 2 + 2];
+            unsigned int value = henchmanActions.list[i * 2 + 2];
             Gff4::GenericRef ref;
             ref.block = image.block;
-            ref.unkC = *(unsigned short *)&henchmanActions[i * 2 + 1];
+            ref.unkC = *(const unsigned short *)&henchmanActions.list[i * 2 + 1];
             ref.imageSize = image.offset;
             ref.a = value;
             unsigned int reader[4];

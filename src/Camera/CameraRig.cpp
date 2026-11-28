@@ -12,6 +12,7 @@
 #include "Math/CollisionOutputParameter.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 #include "World.h"
@@ -485,6 +486,109 @@ void CameraRig::SetZoom(float value)
         return;
     }
     zoom = value;
+}
+
+// FUNCTION: 0x006C2C20
+bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
+{
+    static float s_zoomEaseMaxSpeed = 2.0f;
+    static volatile float s_zoomEaseAcceleration = 20.0f;
+    Math::Vector4f targetSpherical;
+    Math::Vector4f position;
+    Math::Vector4f delta;
+    Math::Vector4f farOffset;
+    targetSpherical.x = record->farRadius;
+    targetSpherical.z = record->pitch;
+    position.x = rawPosition.x;
+    position.y = rawPosition.y;
+    position.z = rawPosition.z;
+    Math::Vector4f centre;
+    GetBehaviourCentre(&centre.x, record);
+    delta.v = _mm_sub_ps(position.v, centre.v);
+    float yawVelocity = record->progress;
+    float pitchVelocity = record->duration;
+    yawVelocity = (float)(yawRate * 60.0 - yawVelocity * 20.0) * dt + yawVelocity;
+    pitchVelocity = (float)(pitchRate * 60.0 - pitchVelocity * 20.0) * dt + pitchVelocity;
+    float newMeasuredYaw;
+    float newMeasuredPitch;
+    Vector3f spherical = Vector3::ToSpherical(&delta);
+    spherical.y += yawVelocity * dt;
+    targetSpherical.z += pitchVelocity * dt;
+#define ORBIT_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define ORBIT_MIN(a, b) ((a) < (b) ? (a) : (b))
+    targetSpherical.z = ORBIT_MIN(ORBIT_MAX(targetSpherical.z, pitchMin), pitchMax);
+    record->progress = yawVelocity;
+    record->duration = pitchVelocity;
+    newMeasuredYaw = spherical.y;
+    float newYaw = yaw + yawVelocity * dt;
+    newMeasuredPitch = spherical.z;
+    measuredRadius = spherical.x;
+    const Math::Vector4f *offset =
+        static_cast<const Math::Vector4f *>(Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z));
+    __m128 origin = _mm_load_ps(&centre.x);
+    __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
+    float target = record->fromValue;
+    float difference = (float)fabs(zoom - target);
+    if (!(difference < 0.000001f) && !snapZoom)
+    {
+        float accel = s_zoomEaseAcceleration * difference * dt;
+        float speed = ORBIT_MIN(record->toValue + accel, s_zoomEaseMaxSpeed);
+        record->toValue = speed;
+        float step = ORBIT_MIN(speed * dt, difference);
+        if (target < zoom)
+            step = step * -1.0;
+        zoom += step;
+    }
+    else
+    {
+        snapZoom = false;
+        zoom = target;
+        record->toValue = 0.0f;
+    }
+    switch (orbitBlendMode)
+    {
+    case 0:
+        targetSpherical.x = GetOrbitRadius(record);
+        break;
+    case 1: {
+        Vector3 close = OrbitCloseOffset(record);
+        OrbitFarOffset(&farOffset);
+        float z = zoom;
+        delta.x = close.x * z;
+        delta.y = close.y * z;
+        delta.z = close.z * z;
+        float inv = 1.0f - zoom;
+        Math::Vector4f farScaled(farOffset.x * inv, farOffset.y * inv, farOffset.z * inv);
+        targetSpherical.v = _mm_add_ps(farScaled.v, delta.v);
+        break;
+    }
+    }
+    if (trailCountdown >= 0.0f)
+    {
+        trailCountdown -= dt;
+        if (trailCountdown < 0.0f)
+            trailing = true;
+    }
+    if (trailing == true)
+    {
+        delta.v = _mm_sub_ps(oldPosition, origin);
+        targetSpherical.y = (float)atan2(delta.y, delta.x);
+        newYaw = targetSpherical.y;
+    }
+    else
+    {
+        targetSpherical.y = newYaw;
+    }
+    const Math::Vector4f *finalOffset = static_cast<const Math::Vector4f *>(
+        Vector3::FromSpherical(&delta, targetSpherical.x, targetSpherical.y, targetSpherical.z));
+    _mm_store_ps(&rawPosition.x, _mm_add_ps(_mm_load_ps(&finalOffset->x), centre.v));
+    measuredYaw = newMeasuredYaw;
+    yaw = newYaw;
+    measuredPitch = newMeasuredPitch;
+    record->pitch = targetSpherical.z;
+#undef ORBIT_MIN
+#undef ORBIT_MAX
+    return false;
 }
 
 // From src/Camera/0x006C3010_CameraRig_UpdateLookAt.cpp

@@ -59,6 +59,7 @@ class FrameBufferEffects;
 namespace EC
 {
 class ChunkManager;
+class ModelPlacement;
 }
 namespace Gff4
 {
@@ -117,7 +118,11 @@ class IRoomLayout
 
     void QueueFreeLevelMemory(int level);                                     // 0x005D2230
     void SetBounds(const void *first, const void *second);                    // 0x00A28650
-    void ReadTreeInstances(Gff4::StructReader *reader);                       // 0x00A28D50
+    void ReadTreeInstances(Gff4::StructReader *reader); // 0x00A28D50
+    // Called with the layout in ecx (CExteriorChunk::LoadRml, LoadTileLevel; CRoom::LoadRml
+    // 0x005D3750); the bodies do not read it.
+    void ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement); // 0x00A288E0
+    void ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record);   // 0x00A29A80
     ECBase::ECDynArray<GraphicsStructures::Object *> *GetSceneObjectVector(); // 0x00A285C0
     // The room's own bit and the bits of the rooms it sees through the layout
     // (none: all bits set).

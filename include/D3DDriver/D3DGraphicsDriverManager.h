@@ -74,8 +74,9 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
     int bestAdapterIndex;         // +0x44
     int bestDeviceIndex;          // +0x48
     int bestComboIndex;           // +0x4C
-    char pad_0050[0x3C];          // +0x50
-    unsigned int videoMemoryMiB;  // +0x8C
+    D3DPRESENT_PARAMETERS presentation; // +0x50 (ResetDevice 0x00865B40 copies the device's)
+    HWND deviceWindow;                  // +0x88 (ResetDevice 0x00865B40)
+    unsigned int videoMemoryMiB;        // +0x8C
 };
 typedef char D3DGraphicsDriverManager_off_initialized[offsetof(D3DGraphicsDriverManager, initialized) == 0x34 ? 1 : -1];
 typedef char D3DGraphicsDriverManager_off_enumeration[offsetof(D3DGraphicsDriverManager, enumeration) == 0x38 ? 1 : -1];

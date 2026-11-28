@@ -1,4 +1,5 @@
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include <math.h>
 #include <ostream>
 #include "Math/Vector4f.h"
@@ -113,7 +114,7 @@ void *Vector3::DivideScalar(void *out, void *v, float s)
 
 // From src/Core/0x004D4990_Vector3_FromSpherical.cpp
 // FUNCTION: 0x004D4990
-void Vector3::FromSpherical(void *out, float r, float a, float b)
+void *Vector3::FromSpherical(void *out, float r, float a, float b)
 {
     __declspec(align(16)) float t[4];
     float cosA;
@@ -127,6 +128,7 @@ void Vector3::FromSpherical(void *out, float r, float a, float b)
     v->y = sinA * r * sinB;
     v->z = r * cosB;
     t[0] = 0.0f;
+    return out;
 }
 
 // From src/Core/0x004D4A10_Vector3_FromSphericalVector.cpp
@@ -139,13 +141,13 @@ void *Vector3::FromSphericalVector(void *out, void *v)
 }
 
 // FUNCTION: 0x004D4A40
-Vector3 __cdecl Vector3::ToSpherical(const Vector3 *v)
+Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 {
     volatile float arg;
     float x = v->x;
     float y = v->y;
     float z = v->z;
-    __declspec(align(16)) Vector3 out(0.0f, 0.0f, 0.0f);
+    Vector3f out(0.0f, 0.0f, 0.0f);
 
     out.x = sqrtf(x * x + y * y + z * z);
     out.y = atan2f(y, x);

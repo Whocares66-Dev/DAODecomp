@@ -8,6 +8,12 @@
 #include "Graphics/MaterialStateOverride.h"
 #include "EC/ChunkTile.h"
 #include "EC/CExteriorChunk.h"
+#include "CResRef.h"
+#include "Resources.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Math/Vector4f.h"
 #include "Graphics/ISceneInstance.h"
 #include "Multithreading/ThreadManager.h"
 #undef far
@@ -602,4 +608,111 @@ EC::ChunkTile::ChunkTile(void *owner)
 {
     fineDetailModel = 0;
     coarseDetailModel = 0;
+}
+
+extern unsigned int DAT_00AF046C;
+template <> bool std::vector<EC::ChunkTile *>::empty() const;
+
+static __forceinline int ReadListOffset(unsigned int offset, char *data)
+{
+    void *base = reinterpret_cast<void *>(offset);
+    int __based(base) *value = (int __based(base) *)(unsigned int)data;
+    return *value;
+}
+
+static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReader &root, unsigned int id)
+{
+    Gff4::Field *field = root.GetTemplateView().FindFieldById(id);
+    int offset;
+    if (field == 0 || (offset = ReadListOffset(field->unk08, root.dataPtr)) == -1)
+    {
+        list.listAddress = 0;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = ~0u;
+    }
+    else
+    {
+        unsigned int type = field->typeWord & 0xffff;
+        unsigned int image = reinterpret_cast<unsigned int>(root.image);
+        list.listAddress = image + root.image->dataBase + offset;
+        list.imageAddress = image;
+        list.imageSize = root.imageSize;
+        list.elementType = type;
+    }
+}
+
+static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, const float &fallback)
+{
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
+    return reader.ReadFloat(field, const_cast<float *>(&fallback));
+}
+
+// FUNCTION: 0x005CF030
+bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, ChunkManager *layout)
+{
+    bool hasTiles = !chunks.empty();
+    if (!resource.IsNotEmpty())
+        return false;
+    ResRef *name = const_cast<CResRef &>(resource);
+    Resources res = Resources::Find(ECBase::ECString(name->ToCString()), DAT_00AF046C);
+    if (!res.resource)
+        return false;
+    int size = res.Size();
+    Gff4::ImageView image(res.Data(), size);
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    if (!hasTiles)
+        ReadRmlHeader(&root, layout);
+
+    Gff4::ListReader scatter;
+    ReadTileList(scatter, root, 0xd25);
+    Gff4::ListReader models;
+    ReadTileList(models, root, 0xbea);
+    unsigned int scatterCount = 0;
+    if (scatter.first)
+        scatterCount = *scatter.first;
+    unsigned int modelCount;
+    if (models.first)
+        modelCount = *models.first;
+    else
+        modelCount = 0;
+    unsigned int total = scatterCount + modelCount;
+    for (unsigned int i = 0; i < total; ++i)
+    {
+        ChunkTile *tile;
+        if (hasTiles)
+        {
+            tile = chunks[i];
+        }
+        else
+        {
+            tile = new ChunkTile(this);
+            chunks.push_back(tile);
+        }
+        ModelPlacement placement;
+        Math::Vector4f center(0.0f, 0.0f, 0.0f);
+        bounds.GetCenter(&center);
+        float radius = 0.0f;
+        if (i < modelCount)
+        {
+            Gff4::StructReader item = models.GetStructElement(i);
+            ReadModelPlacement(&item, &placement);
+            Math::Vector4f position;
+            item.ReadFloatVector3(&position, item.GetTemplateView().FindFieldById(0xcf9), &center.x);
+            center.v = position.v;
+            radius = ReadFloatField(item, 0xcfa, 0.0f);
+        }
+        else
+        {
+            Gff4::StructReader item = scatter.GetStructElement(i - modelCount);
+            ReadScatterObject(&item, &placement);
+        }
+        if (radius == 0.0f && placement.objectParams.name.GetLength() != 0)
+            radius = 40.0f;
+        tile->records[level].operator=(&placement);
+        tile->SetBounds(&center, radius);
+    }
+    sceneObjects.ReserveIfAboveSize(total * 2);
+    return true;
 }

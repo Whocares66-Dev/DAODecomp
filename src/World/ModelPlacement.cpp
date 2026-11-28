@@ -155,13 +155,13 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     }
 }
 
+#include "IRoomLayout.h"
+
 // From src/World/0x00A29A80_EC_ReadModelPlacement.cpp
-namespace EC
-{
 // FUNCTION: 0x00A29A80
-void __stdcall ReadModelPlacement(Gff4::StructReader *reader, ModelPlacement *record)
+void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record)
 {
-    ModelPlacement *rec = record;
+    EC::ModelPlacement *rec = record;
     Gff4::StructReader *rd = reader;
     struct __declspec(align(16))
     {
@@ -265,4 +265,3 @@ void __stdcall ReadModelPlacement(Gff4::StructReader *reader, ModelPlacement *re
 
     rec->ReadLightmapAtlases(rd);
 }
-} // namespace EC

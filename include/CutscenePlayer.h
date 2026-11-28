@@ -23,6 +23,7 @@ namespace Gff4
 class Block;
 class StructReader;
 } // namespace Gff4
+#include "Gff4/ListPtr.h"
 namespace Graphics
 {
 class ISceneInstance;
@@ -83,8 +84,8 @@ class CutscenePlayer
                    const ECBase::ECString &name); // 0x007E2A70
     // 0x007E10A0: out of line (11 callers; no vftable, so no deleting
     // destructor).
-    ~CutscenePlayer(); // 0x007E10A0
-    void Load(Gff4::StructReader *gff4Struct, bool loadResources);
+    ~CutscenePlayer();                                           // 0x007E10A0
+    void Load(Gff4::StructReader *gff4Struct, bool loadResources); // 0x007E1910
 
     void SetBlockingLoad(unsigned char value);    // 0x007CD010
     void SetStageAtCurrentLocation(bool value);   // 0x007CD030
@@ -208,9 +209,9 @@ class CutscenePlayer
     char unk11F;                                         // +0x11F
     unsigned int stageSpeakerId;                         // +0x120 (SetStageSpeaker 0x007CD044 stores it)
     ECBase::ECString animatic;                           // +0x124 (Update: the movie name, ".bik" appended)
-    int blendtree[7];                                    // +0x140 (Actor::Bind passes its address to
-                                                         // AddAnimationTree)
-    std::wstring blendtreeName;                          // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
+    ECBase::ECString blendtree; // +0x140 (Actor::Bind passes its address to
+                                // AddAnimationTree)
+    ECBase::ECString blendtreeName; // +0x15C (Load 0x007E1BEA: Left(blendtree, length - 4))
     int unk178;                                          // +0x178
     int henchmanCounter;                                 // +0x17C
     Math::Vector4f conversationTurnOffset;               // +0x180 (MakeLineCutscene 0x007F0B20
@@ -224,10 +225,7 @@ class CutscenePlayer
     float jumpTarget;                                    // +0x1B0 (SeekToNextSkipMarker sets it)
     bool skipped;                                        // +0x1B4
     char unk1B5[3];                                      // +0x1B5
-    char preloads[0x10];                                 // +0x1B8 ECDynArray of SynchSafePointers (constructor
-                                                         // 0x007E28E5 calls 0x00577F50; Load 0x007E1CDD pushes
-                                                         // the FindNoWait handles; element type unnamed in the
-                                                         // library)
+    ECBase::ECDynArray<Resources> preloads;              // +0x1B8: Load appends FindNoWait handles
     ECBase::ECDynArray<EC::Cutscene::Actor *> actors;    // +0x1C8 (AddActor 0x007E0D84 push_back)
     EC::Cutscene::Actor *cameraActor;                    // +0x1D8
     ECBase::ECDynArray<EC::Cutscene::Curve *> lodCurves; // +0x1DC (Load 0x007E1EBD resizes it and fills it with new
@@ -240,10 +238,7 @@ class CutscenePlayer
     ECBase::ECString henchmanTag;                        // +0x210 (BindObjectToActor 0x007E30B0 compares
                                                          // an object's tag with it)
     EC::Cutscene::Actor *henchmanActor;                  // +0x22C (BindObjectToActor 0x007E31C9)
-    unsigned int *henchmanActions;                       // +0x230 the henchman action list (three
-                                                         // words, Load 0x007E2032..0x007E2042)
-    Gff4::Block *henchmanActions1;                       // +0x234
-    unsigned int henchmanActions2;                       // +0x238
+    Gff4::ListPtr henchmanActions;                       // +0x230, list, image and image size
     Conversation *conversation;                          // +0x23C (Conversation::MakeLineCutscene 0x007F0B0D)
     int lineId;                 // +0x240 (MakeLineCutscene 0x007F0B13; the constructor sets -1,
                                 // 0x007E2976)

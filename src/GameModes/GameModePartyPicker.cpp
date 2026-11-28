@@ -477,8 +477,7 @@ bool GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage(const ::Unsel
         for (unsigned int i = 0; i < entries.size(); ++i)
         {
             StageEntry &entry = GetStageEntry(entries, i);
-            if (FieldValue(entry.slot) == message.field4 && !FieldValue(entry.isLeader) &&
-                FieldValue(entry.state) == 1)
+            if (FieldValue(entry.slot) == message.field4 && !FieldValue(entry.isLeader) && FieldValue(entry.state) == 1)
             {
                 DeselectEntry(&entry);
                 return true;
@@ -1385,5 +1384,103 @@ void GameModePartyPicker::SortAndPlaceEntries()
         positionClone->SetPosition(&position, false);
         CCCreature *orientationClone = entries.GetOrDefault(i)->clone;
         orientationClone->SetOrientation(&orientation.v);
+    }
+}
+
+template <>
+inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(
+    unsigned int const &value) throw()
+    : InternalStorage<unsigned int>(value)
+{
+}
+
+static __forceinline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute<unsigned> > &list,
+                                                const SmartData::Attribute<unsigned> &value)
+{
+    if (list.IndexOf(value) == -1)
+        list.push_back(value);
+}
+
+static __forceinline void LockPartyMember(
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned> >, SmartData::IndexedMemberLookup> &members,
+    unsigned id)
+{
+    AddUniqueLockedMember(*members.GetValueAddress(), SmartData::Attribute<unsigned>(id));
+}
+
+static __forceinline void SetSelectedPartyMember(
+    SmartData::Attribute<ECBase::ECDynArray<unsigned>, ObjectIDArrayMemberLookup> &members, int slot, unsigned id)
+{
+    (*members.GetValueAddress())[slot] = id;
+}
+
+// FUNCTION: 0x0076C170
+void GameModePartyPicker::BuildEntries()
+{
+    extern CRules *g_rules;
+    extern ECBase::ECString g_partyPickerName;
+
+    CCParty *party = g_clientExoApp->GetParty();
+    ECBase::ECString tableName = g_partyPickerName;
+    if (g_clientExoApp->GetModule())
+        tableName = g_clientExoApp->GetModule()->GetPartyPicker();
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTableByName(&tableName);
+    if (!table)
+        return;
+
+    int i = 0;
+    if (i < party->GetPartyPoolCount())
+    {
+        ECBase::ECDynArray<unsigned> &pool = *party->poolMembers.GetValueAddress();
+        do
+        {
+            unsigned id = pool[i];
+            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+            if (!creature->isSummonedCreature.Get())
+            {
+                creature->stats.Get()->RefreshCreatureAttributes();
+                int state = party->ForScript_GetFollowerState(id);
+                bool leader = party->leader.Get() == id;
+                int key = 0x7fffffff, stature = 1;
+                ECBase::ECString animation(L"");
+                int vfx = 0;
+                for (int row = 0; row < table->vf14(); ++row)
+                {
+                    ECBase::ECString tag;
+                    table->GetStringByRowIndex(row, 0x88578372, &tag);
+                    if (tag == creature->tagText)
+                    {
+                        table->GetIntByRowIndex(row, 0x66fbc936, &key);
+                        table->GetIntByRowIndex(row, 0xf495ce71, &stature);
+                        table->GetStringByRowIndex(row, 0x70f463fa, &animation);
+                        table->GetIntByRowIndex(row, 0x9512145e, &vfx);
+                        break;
+                    }
+                }
+                CCCreature *clone = CreateStageClone(creature);
+                clone->ApplyAnimationTree(1, &animation, false);
+                entries.push_back(StageEntry(id, clone, state, leader, key, stature, vfx));
+            }
+        } while (++i < party->GetPartyPoolCount());
+    }
+    for (unsigned index = 0; index < entries.size(); ++index)
+    {
+        StageEntry &entry = GetStageEntry(entries, index);
+        if (entry.state == 7 || entry.isLeader)
+        {
+            LockPartyMember(lockedPartyMembers, entry.creature);
+            lockedPartyMembers.NotifyObservers();
+        }
+        if (entry.state == 1 || entry.state == 7 || entry.isLeader)
+        {
+            if (chosenCount < 4)
+            {
+                entry.slot = chosenCount;
+                SetSelectedPartyMember(selectedPartyMember, chosenCount, entry.creature);
+                selectedPartyMember.NotifyObservers();
+            }
+            ++chosenCount;
+        }
     }
 }

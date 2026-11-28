@@ -37,6 +37,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDate.h"
+#include "Fesl/FeslUnknown_0041E4B0.h"
 #include "Fesl/FeslUnknown_0042F830.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/Aliases.h"
@@ -4280,5 +4281,72 @@ void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
     else
     {
         ECBase::ECString error = GetFeslErrorText(statResult->GetDword_0x20(), 0, 0);
+    }
+}
+
+// FUNCTION: 0x00474710
+unsigned int OnlineFeatures::MapTelemetryCategory(unsigned int code) const
+{
+    switch (code)
+    {
+    case 0x47414d45:
+        return 0x474d4f52;
+    case 0x43484152:
+        return 0x434d4f52;
+    case 0x45555453:
+        return 0x454d4f52;
+    case 0x48445752:
+        return 0x484d4f52;
+    case 0x4f4e474d:
+        return 0x4f4d4f52;
+    default:
+        return 0x554d4f52;
+    }
+}
+
+// FUNCTION: 0x0047D4D0
+void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECString *text, int part)
+{
+    extern CClientOptions *g_ClientOptions;
+    Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+
+    if (EclipseGame::Get() && EclipseGame::Get()->IsConsoleEnabled())
+        return;
+    if (!g_ClientOptions || !g_ClientOptions->attr260.Get() || !storeAvailable || !isConnected)
+        return;
+    if (!FUN_0041E250() || !FUN_0041E250()->GetManager7())
+        return;
+    const int partNumber = ++part;
+    if (partNumber > 99)
+        return;
+
+    ECBase::ECString remaining;
+    ECBase::ECString value(*text);
+    const unsigned prefixLength = 2 + (partNumber > 9);
+    if (value.size() >= 16)
+    {
+        const unsigned length = 15 - prefixLength;
+        remaining = value.CheckedSubstring(length, ECBase::ECString::npos);
+        ECBase::ECString::Format(&value, L"%d+%s", partNumber, value.Left(length).c_str());
+    }
+    else if (part > 1)
+    {
+        const unsigned length = 15 - prefixLength;
+        if (value.size() >= length)
+            remaining = value.CheckedSubstring(length, ECBase::ECString::npos);
+        ECBase::ECString::Format(&value, L"%d+%s", partNumber, value.Left(length).c_str());
+    }
+
+    char payload[17];
+    memset(payload, 0, sizeof(payload));
+    strcpy(payload, value.ToNarrow().c_str());
+    Fesl::FeslUnknown_0041E4B0 *manager = static_cast<Fesl::FeslUnknown_0041E4B0 *>(FUN_0041E250()->GetManager7());
+    manager->FUN_0041E560(category, event, payload);
+    if (remaining.size())
+    {
+        if (partNumber > 1)
+            SendOnlineTelemetry(category, event, &remaining, partNumber);
+        else
+            SendOnlineTelemetry(MapTelemetryCategory(category), event, &remaining, partNumber);
     }
 }

@@ -1,4 +1,5 @@
 #include "DADM.h"
+#include "DADM/PacketBuffer.h"
 #include "OnlineFeatures.h"
 #include "StartDADMServiceTask.h"
 #include "Multithreading/ThreadManager.h"
@@ -1630,4 +1631,94 @@ bool DADM::IsOfferAvailable(Offer *offer)
     }
 
     return available;
+}
+
+// FUNCTION: 0x004A8690
+bool DADM::ProcessPacket()
+{
+    bool result = false;
+    if (packet)
+    {
+        switch (static_cast<signed char>(packet->ReadByte()))
+        {
+        case 11:
+            unk161 = 1;
+            RequestFullStatus();
+            result = true;
+            break;
+        case 2: {
+            int requestId = packet->ReadDword();
+            unsigned int index = ~0u;
+            unsigned int i = 0;
+            while (i < contentEntries.InlineSize())
+            {
+                if (contentEntries[i] && (*static_cast<ContentEntry **>(contentEntries.At(i)))->requestId == requestId)
+                {
+                    index = i;
+                    break;
+                }
+                ++i;
+            }
+            bool isNew = false;
+            if (index == ~0u)
+            {
+                ContentEntry *entry = new ContentEntry;
+                entry->requestId = requestId;
+                entry->name08 = packet->ReadWString();
+                entry->name24 = packet->ReadWString();
+                entry->name40 = packet->ReadWString();
+                entry->unk0 = IsOfferKnown(entry->name08, entry->name24, entry->name40);
+                contentEntries.push_back(entry);
+                index = contentEntries.InlineSize() - 1;
+                isNew = true;
+            }
+            else
+            {
+                {
+                    unsigned int bytes = packet->ReadDword();
+                    PacketBuffer *buffer = packet;
+                    buffer->cursor += bytes;
+                    buffer->consumed += bytes;
+                }
+                {
+                    unsigned int bytes = packet->ReadDword();
+                    PacketBuffer *buffer = packet;
+                    buffer->cursor += bytes;
+                    buffer->consumed += bytes;
+                }
+                {
+                    unsigned int bytes = packet->ReadDword();
+                    PacketBuffer *buffer = packet;
+                    buffer->cursor += bytes;
+                    buffer->consumed += bytes;
+                }
+            }
+            contentEntries[index]->unk5C = packet->ReadDword();
+            contentEntries[index]->unk64 = packet->ReadDword();
+            contentEntries[index]->progress = packet->ReadDword();
+            contentEntries[index]->progressTotal = packet->ReadDword();
+            UpdateContentProgress(isNew, index);
+            result = true;
+            break;
+        }
+        case 6: {
+            int id = packet->ReadDword();
+            int kind = static_cast<signed char>(packet->ReadByte());
+            RemoveContentEntry(id, kind);
+            result = true;
+            break;
+        }
+        case 7: {
+            int id = packet->ReadDword();
+            ECBase::ECString first = packet->ReadWString();
+            ECBase::ECString second = packet->ReadWString();
+            ECBase::ECString third = packet->ReadWString();
+            int kind = static_cast<signed char>(packet->ReadByte());
+            ProcessStatusMessage(id, &first, &second, &third, kind);
+            result = true;
+            break;
+        }
+        }
+    }
+    return result;
 }
