@@ -1897,7 +1897,7 @@ static __forceinline Gff4::FlatRef EmptyExportRef()
 
 // FUNCTION: 0x005A60D0
 GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char *xml, int size)
-    : root(0), f9c(false), f9d(false), unkA0(0), fA4(false), v0a8(0), unkB8(0), shapeVolume(0.0f), nodeStack(0),
+    : root(0), f9c(false), f9d(false), unkA0(0), fA4(false), v0a8(0), meshChunk(0), shapeVolume(0.0f), nodeStack(0),
       boneIndexCount(0), l0d4(EmptyExportRef()), f108(0x20484d4d, 0x312e3056), f1b4(0x20594850, 0x312e3056)
 {
     XMLParser3000::ExpatParser parser;

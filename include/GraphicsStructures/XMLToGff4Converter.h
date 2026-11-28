@@ -20,6 +20,8 @@ class MemoryStream;
 namespace GraphicsStructures
 {
 class StreamData;
+class MeshChunk;
+class VertexElement;
 class XMLToGff4Converter;
 int __stdcall ParseNodeType(const ECBase::ECString &name);                                    // 0x00597530
 int __cdecl GetExportValueId(ECBase::ECString *name);                                         // 0x0055D770
@@ -122,6 +124,8 @@ class XMLToGff4Converter
     void ReadXMLSplatParticle(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);             // 0x005A1960
     void ReadXMLEmitterAttachment(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);         // 0x005A2190
     void ReadXMLExport(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                    // 0x005A2580
+    void WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRef *out);                       // 0x005A4070
+    void WriteVertexDeclaratorElement(VertexElement *element, Gff4::FlatRef *ref);             // 0x00598ED0
     void ReadXMLClothAttachment(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);           // 0x005A4770
     void ReadXMLShape(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                     // 0x005A4AD0
     void ReadXMLJoint(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                     // 0x005A5620
@@ -149,7 +153,7 @@ class XMLToGff4Converter
     bool fA4;                                   // +0xA4 structs.csv
     char pad_00A5[0x3];                         // +0xA5 nothing proves a field here
     ECBase::ECDynArray<StreamData *> v0a8;      // +0xA8
-    void *unkB8;                                // +0xB8
+    MeshChunk *meshChunk;                       // +0xB8
     float shapeVolume;                          // +0xBC
     ECBase::ECDynArray<unsigned int> nodeStack; // +0xC0 (constructed by ECDynArray<unsigned int>(0)
                                                 // 0x0086CEA0)

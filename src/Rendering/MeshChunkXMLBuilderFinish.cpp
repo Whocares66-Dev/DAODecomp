@@ -82,11 +82,11 @@ inline Math::CollisionObject::~CollisionObject()
 {
 }
 
-typedef std::vector<ChunkElement *>::iterator StreamIterator;
+typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;
 
 static __forceinline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const StreamIterator &it)
 {
-    return reinterpret_cast<GraphicsStructures::StreamDataXMLBuilder *>(*it);
+    return *it;
 }
 
 // FUNCTION: 0x00581BE0

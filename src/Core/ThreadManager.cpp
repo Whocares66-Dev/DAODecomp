@@ -50,10 +50,11 @@ inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefau
 }
 // From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
 // FUNCTION: 0x004010C0
-void Multithreading::ThreadManager::Create()
+Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
 {
     Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
     g_threadManager = local;
+    return local;
 }
 
 // From src/Core/0x004BBD50_Multithreading_ThreadManager_ResetEvent.cpp

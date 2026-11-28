@@ -38,12 +38,8 @@ namespace GraphicsStructures
 void __stdcall ReadXMLReflectionMap(void *node, void *out);
 }
 
-namespace GraphicsStructures
-{
-void __stdcall WriteVertexDeclaratorElement(VertexElement *element, Gff4::FlatRef *ref);
-}
 // FUNCTION: 0x00598ED0
-void __stdcall GraphicsStructures::WriteVertexDeclaratorElement(VertexElement *e, Gff4::FlatRef *ref)
+void GraphicsStructures::XMLToGff4Converter::WriteVertexDeclaratorElement(VertexElement *e, Gff4::FlatRef *ref)
 {
     Gff4::TemplateView buf;
     ref->SetDwordField(ref->GetTemplateView(&buf)->FindFieldById(0x1f5a), reinterpret_cast<unsigned int *>(&e->stream));

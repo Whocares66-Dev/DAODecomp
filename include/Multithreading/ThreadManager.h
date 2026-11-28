@@ -27,7 +27,7 @@ class ThreadManager
     virtual void Initialize(bool singleThreaded) = 0;
     virtual bool IsMultithreaded();
 
-    static void Create();
+    static ThreadManager *Create(); // 0x004010C0: returns the new manager (WinMain tests eax)
     static ThreadManager *Get();
     static void Destroy();
     static void __stdcall SetThreadName(unsigned int id, const char *name);

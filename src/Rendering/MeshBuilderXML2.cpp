@@ -124,7 +124,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         if (builder->isEmpty == 0)
         {
             XMLBuilder **parent = static_cast<XMLBuilder **>(field1C.At(field1C.size() - 2));
-            static_cast<MeshChunkXMLBuilder *>(*parent)->AddStream(reinterpret_cast<ChunkElement *>(builder));
+            static_cast<MeshChunkXMLBuilder *>(*parent)->AddStream(builder);
         }
         else
         {

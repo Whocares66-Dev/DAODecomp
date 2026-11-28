@@ -27,7 +27,7 @@ class ECLog
     void OpenLogFile();                                                                                   // 0x004BF3D0
     ECBase::ECString &SetLogFolder(const ECBase::ECString &folder); // 0x0057F630, folded assignment at +0x1C
     void SetChannelEnabled(unsigned short channel, bool enabled);   // 0x004BF1C0
-    static void __stdcall SetIniPath(const ECBase::ECString &path); // 0x004BF300
+    void SetIniPath(const ECBase::ECString &path);                  // 0x004BF300
     void SetLogFile(const ECBase::ECString *name, unsigned char mode,
                     unsigned int codePage); // 0x004BF960
     void WriteEntry(const wchar_t *srcFile, int line, short level, wchar_t *msg,

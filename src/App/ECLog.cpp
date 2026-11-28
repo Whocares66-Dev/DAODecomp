@@ -97,7 +97,7 @@ ECLog::~ECLog()
 }
 
 // FUNCTION: 0x004BF300
-void __stdcall ECLog::SetIniPath(const ECBase::ECString &path)
+void ECLog::SetIniPath(const ECBase::ECString &path)
 {
     unsigned int count = path.length();
     if (count > 0x104)
