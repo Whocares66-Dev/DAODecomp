@@ -46,6 +46,7 @@ class EclipseGame
     void RequestExit(int exitCode);                              // 0x00401BD0
     void Restart(bool restart);                                  // 0x00403E30
     void Shutdown();                                             // 0x004031F0
+    bool IsConsoleEnabled();                                     // 0x0054F810 (folded getter)
     bool IsInputSuspended();                                     // 0x004028A0
     int IsCapturingMovie();                                      // 0x0068CD60
     void PauseWhileChunksPending();                              // 0x00405000

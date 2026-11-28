@@ -58,15 +58,7 @@ class D3DBatchIndex;
 
 #include "Graphics/IMemoryFootprint.h"
 
-// These out-of-line mask operations are called by the original batch builder.
-#define SetColors(value)                                                                                               \
-    SetColors(value);                                                                                                  \
-    VertexStreamMask();                                                                                                \
-    ~VertexStreamMask();                                                                                               \
-    void SetUsage(unsigned int);                                                                                       \
-    void SetTexCoords(unsigned int)
 #include "Graphics/VertexStreamMask.h"
-#undef SetColors
 
 #include "D3DDriver/D3DVertexDeclaration.h"
 

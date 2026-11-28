@@ -42,7 +42,7 @@ class MaterialObjectInstance : public IMemoryFootprint
         // The executable has a third pure virtual method at vftable offset 0x0C
         // (the by-value providers fill it with Stub::ReturnFalse 0x005C5E80, the
         // by-reference ones with Stub::ReturnTrue 0x004137C0).
-        virtual void unk0C() = 0;
+        virtual bool unk0C() = 0;
     };
     // How a provider holds its value: a pointer to the caller's (vftable
     // 0x00AF276C: Get Stub::GetDword_0x4, Set Stub::SetDword_0x4) or a copy
@@ -76,7 +76,7 @@ class MaterialObjectInstance : public IMemoryFootprint
         }
         virtual void *Get();
         virtual void Set(const T *value);
-        virtual void unk0C();
+        virtual bool unk0C();
         A access; // +0x04
     };
 

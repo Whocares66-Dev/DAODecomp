@@ -9,6 +9,8 @@
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
 #include "CCModule.h"
+#include "CCParty.h"
+#include "Inventory.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include "CRules.h"
@@ -71,6 +73,8 @@ __forceinline Messages::Private::MessageHandler::MessageHandler()
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;
+
+extern unsigned int g_inventoryFlags;
 
 extern unsigned char DAT_00B593FD;
 
@@ -2429,6 +2433,65 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
     runeSlots.NotifyObservers();
     vf64();
     return success;
+}
+
+struct InventoryFlagsGuard
+{
+    unsigned int saved;
+    __forceinline InventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
+    {
+        g_inventoryFlags |= flags;
+    }
+    __forceinline ~InventoryFlagsGuard()
+    {
+        g_inventoryFlags = saved;
+    }
+};
+
+// FUNCTION: 0x00759C60
+bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *msg)
+{
+    unsigned int slot = msg->slotIndex;
+    bool result = false;
+    CCCreature *creature;
+    GetWearer(wearerId, creature);
+    ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
+    if (slot < runes->size() && *&(*runes)[slot] != ~0u)
+    {
+        CCItem *item = g_clientExoApp->GetItemById((*runes)[msg->slotIndex]);
+        if (item != 0)
+        {
+            CCParty *party = g_clientExoApp->GetParty();
+            if (party != 0)
+            {
+                if (g_clientExoApp->GetParty()->inventory != 0)
+                {
+                    InventoryFlagsGuard flags(0x14);
+                    {
+                        ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
+                        ItemMove move = ItemLocation::AddItemTo(item, dest);
+                        if (move.success == 1)
+                        {
+                            if (creature != 0)
+                            {
+                                RemoveCreatedEffects(creature, 0xffffffff);
+                            }
+                            *static_cast<unsigned int *>(runes->At(msg->slotIndex)) = 0xffffffff;
+                            if (creature != 0)
+                            {
+                                ApplyProperties(creature, this);
+                            }
+                            RecalculateCost();
+                            result = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    runeSlots.NotifyObservers();
+    vf64();
+    return result;
 }
 
 // FUNCTION: 0x00759E50

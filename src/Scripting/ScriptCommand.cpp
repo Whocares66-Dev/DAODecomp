@@ -11845,6 +11845,57 @@ int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)
     return 0;
 }
 
+// FUNCTION: 0x00673FB0
+int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
+{
+    int abilityId = 0;
+    int creatorId;
+    ScriptArray::StructureArray *effects = new ScriptArray::StructureArray(0);
+    if (!g_pVirtualMachine->StackPopObject(&creatorId))
+        return -639;
+    if (!g_pVirtualMachine->StackPopInteger(&abilityId))
+        return -639;
+    int effectType = 0;
+    if (argumentCount > 2 && !g_pVirtualMachine->StackPopInteger(&effectType))
+        return -639;
+
+    CGameObject *object = g_clientExoApp->GetGameObjectById(creatorId);
+    CCArea *area = 0;
+    if (object->vf08())
+    {
+        area = reinterpret_cast<CCArea *>(object->vf08());
+    }
+    else
+    {
+        CCObject *owner = reinterpret_cast<CCObject *>(object->vf18());
+        if (owner)
+        {
+            unsigned areaId = owner->areaId;
+            area = g_clientExoApp->GetAreaById(areaId);
+        }
+    }
+    if (area)
+    {
+        ECBase::ECDynArray<unsigned> &ids = area->objectIds;
+        for (unsigned i = 0; i < ids.size(); ++i)
+        {
+            const unsigned &id = ids[i];
+            CGameObject *member = g_clientExoApp->GetGameObjectById(id);
+            EffectsHolder *holder = static_cast<EffectsHolder *>(member->AsEffectsHolder());
+            if (holder)
+                holder->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
+        }
+        area->CollectMatchingEffects(effects, effectType, creatorId, abilityId, -1, 0);
+    }
+    ScriptArray *array = new ScriptArray(3, effects);
+    if (!g_pVirtualMachine->StackPushArray(array))
+        return -638;
+    effects->Clear(true);
+    delete effects;
+    delete array;
+    return 0;
+}
+
 // From src/Scripting/0x00674260_ScriptCommand_GETITEMPROPERTIES.cpp
 // FUNCTION: 0x00674260 ScriptCommand::GETITEMPROPERTIES
 int ScriptCommand::GETITEMPROPERTIES(int, int)

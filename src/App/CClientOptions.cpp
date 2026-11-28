@@ -58,16 +58,20 @@ static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBas
     return const_cast<ECBase::ECString &>(value) != const_cast<ECBase::ECString *>(&other);
 }
 
-class __declspec(align(4)) OptionText
+template <class Word> class __declspec(align(4)) OptionTextStorage
 {
-    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+    Word storage[sizeof(ECBase::ECString) / sizeof(Word)];
 
   public:
-    __forceinline OptionText(SmartData::IAttribute *attr)
+    __forceinline OptionTextStorage(SmartData::IAttribute *attr)
     {
         attr->GetText(storage);
     }
-    __forceinline ~OptionText()
+    __forceinline OptionTextStorage(SmartData::IAttribute *attr, ECBase::ECString *&result)
+    {
+        result = static_cast<ECBase::ECString *>(attr->GetText(storage));
+    }
+    __forceinline ~OptionTextStorage()
     {
         reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
     }
@@ -80,6 +84,8 @@ class __declspec(align(4)) OptionText
         return reinterpret_cast<const ECBase::ECString *>(storage)->c_str();
     }
 };
+
+typedef OptionTextStorage<wchar_t> OptionText;
 
 static __forceinline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
 {
@@ -226,6 +232,68 @@ bool CClientOptions::HandleMessage_SetClientOptionMessage(const ::SetClientOptio
     }
     ApplyAudioOptions();
     return true;
+}
+
+static __forceinline void WriteOptionDefault(IniFile *ini, SmartData::IAttribute *attribute,
+                                             const ECBase::ECString &key, const ECBase::ECString &file,
+                                             const ECBase::ECString &section)
+{
+    ECBase::ECString *result;
+    OptionTextStorage<unsigned int> text(attribute, result);
+    ini->WriteIniString(*result, file, section, key);
+}
+
+// FUNCTION: 0x005DE2B0
+bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
+{
+    bool anyRead = false;
+    ECBase::ECString value;
+    for (unsigned int index = 0; index < v874[group].InlineSize(); ++index)
+    {
+        ECBase::ECString &key = v874[group][index];
+        SmartData::SmartObject *object = *tabs.GetOrDefault(group);
+        __assume(object != 0);
+        SmartData::IAttribute &tab = *object;
+        unsigned int id = tab.GetMemberId(&key);
+        SmartData::IAttribute *attribute = FindOptionMember(&tab, id);
+        bool read;
+        static_cast<volatile bool &>(read) =
+            ini->ReadIniString(value, str550 + L"DragonAge.ini", s_groupNames[group], key);
+        if (read)
+        {
+            attribute->SetFromText(&value);
+            anyRead = true;
+        }
+        else
+        {
+            WriteOptionDefault(ini, attribute, key, str550 + L"DragonAge.ini", s_groupNames[group]);
+        }
+    }
+    if (group == 2)
+        Input::LoadKeyBindings();
+    return anyRead;
+}
+
+// FUNCTION: 0x005DE5B0
+void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
+{
+    ECBase::ECString base;
+    for (unsigned int i = 0; i < v874[group].size(); ++i)
+    {
+        ECBase::ECString &name = v874[group][i];
+        SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(group));
+        OptionText current(static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(&name))));
+        SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(group));
+        OptionText saved(static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(savedTab)->CallVirtualSlot0(savedTab->GetMemberId(&name))));
+        if (current.Ptr()->operator!=(saved.Ptr()))
+        {
+            ini->WriteIniString(*current.Ptr(), str550 + L"DragonAge.ini", s_groupNames[group], name);
+        }
+    }
+    if (group == 2)
+        Input::SaveKeyBindings();
 }
 
 // FUNCTION: 0x005DE8A0

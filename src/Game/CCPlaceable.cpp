@@ -51,6 +51,10 @@
 #include "Math/Point4f.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
+#include "Math/Vector3.h"
+#include "dao_x87.h"
+#include "Angle.h"
+#include "Math/Vector4f.h"
 #include "ItemLocation.h"
 #include "ItemPossessor.h"
 #include "ItemRepository.h"
@@ -882,6 +886,42 @@ float CCPlaceable::GetModelTopHeight()
         return 0.0f;
     }
     return f;
+}
+
+// FUNCTION: 0x0074CE50
+void CCPlaceable::UpdateTurn(float dt)
+{
+    if (turning != 0)
+    {
+        float target = targetFacing;
+        float currentFacing = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(orientation));
+        float difference = target - currentFacing;
+        float signedDelta = Angle::Wrap(difference, -180.0f, 180.0f);
+        float newFacing = target;
+        float magnitude = (float)fabs((double)signedDelta);
+        if (!(magnitude > 0.000001f) || !(turnRate > 0.0f))
+        {
+            turning = 0;
+        }
+        else
+        {
+            const float &rate = turnRate;
+            magnitude = rate * dt < magnitude ? rate * dt : magnitude;
+            if (signedDelta < 0.0f)
+                magnitude = magnitude * -1.0;
+            newFacing = magnitude + currentFacing;
+        }
+        Math::Vector4f direction;
+        {
+            float radians = (float)(-newFacing * 0.017453279346227646);
+            float sine, cosine;
+            DAO_SinCos(radians, &sine, &cosine);
+            direction.x = sine;
+            direction.y = cosine;
+            direction.z = 0.0f;
+        }
+        SetOrientation(&direction.v);
+    }
 }
 
 // FUNCTION: 0x0074CFA0

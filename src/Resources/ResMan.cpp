@@ -522,6 +522,81 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
     return result;
 }
 
+typedef ECResMan::ResourceSource IndexedSource;
+typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
+typedef StringMap<IndexedSourceList *, ECBase::ECString> SourceTypeMap;
+
+template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
+template <> IndexedSourceList *&SourceTypeMap::Map::operator[](const ECBase::ECString &);
+
+template <class T> typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::Insert(const T &value, const Cursor &position)
+{
+    Cursor inserted;
+    if (position.second)
+        inserted.first = this->insert(position.first, value);
+    else
+    {
+        this->push_back(value);
+        inserted.first = --this->end();
+    }
+    inserted.second = true;
+    return inserted;
+}
+
+// FUNCTION: 0x004C7C50
+void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
+{
+    ResourceSource *const source = incoming;
+    if (!source || !source->open)
+        return;
+    unsigned int count = source->list.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        SourceTypeMap::Cursor found = typeMap.FUN_004C5BF0(source->list[i]);
+        if (found.second)
+        {
+            SourceTypeMap::Map::iterator entry = found.first;
+            IndexedSourceList *sources = entry->second;
+            IndexedSourceList::Cursor position;
+            IndexedSourceList::Cursor cursor;
+            ResourceSource **first = sources->GetFirst(&cursor);
+            bool valid = cursor.second;
+            ResourceSource *current = *first;
+            while (valid)
+            {
+                if (!current->closed)
+                {
+                    if (current->name == source->name)
+                        goto nextType;
+                    if (static_cast<char>(current->ComesBefore(source)))
+                    {
+                        position.first = cursor.first;
+                        position.second = valid;
+                        break;
+                    }
+                }
+                ResourceSource **next = sources->GetNext_0xC(&cursor);
+                valid = cursor.second;
+                // Read the cursor validity before dereferencing the returned slot.
+                _ReadWriteBarrier();
+                current = *next;
+            }
+            if (position.second)
+                sources->Insert(incoming, position);
+            else
+                sources->push_back(incoming);
+        }
+        else
+        {
+            IndexedSourceList *sources = new IndexedSourceList(0);
+            sources->push_back(incoming);
+            typeMap.map[source->list[i]] = sources;
+        }
+    nextType:
+        continue;
+    }
+}
+
 // From src/Resources/0x004C80F0_ECResMan_ResMan_ReleaseSource.cpp
 // FUNCTION: 0x004C80F0
 bool ECResMan::ResMan::ReleaseSource(void *param_1)

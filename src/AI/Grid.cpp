@@ -472,6 +472,89 @@ Pathfinding::Grid::~Grid()
     }
 }
 
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Physics/IPhysicsScene.h"
+#include "Math/CollisionOutputParameter.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern Math::CollisionOutputParameter g_collisionOutputParameter;
+
+__forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+                                                    unsigned int i)
+{
+    if (i < hits.InlineSize())
+        return hits.CheckedAt(i);
+    return g_collisionOutputParameter;
+}
+__forceinline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
+{
+    return (unsigned char)((unsigned)h.i20 >> bit) & 1;
+}
+
+struct __declspec(align(16)) AlignedPoint
+{
+    Vector3 point;
+    __forceinline explicit AlignedPoint(Vector3 &source)
+    {
+        point.CopyXYZ(&source);
+    }
+};
+
+// FUNCTION: 0x00A49890
+bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
+{
+    bool found = false;
+    Graphics::ISceneInstance *scene = reinterpret_cast<Graphics::ISceneInstance *>(area);
+    if (scene || (scene = g_graphics->GetCurrentScene()) != 0)
+    {
+        Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        if (physics)
+        {
+            Math::Vector4f origin(position[0], position[1], static_cast<float>(position[2] + 1.0));
+            Math::Vector4f direction(-normal.x, -normal.y, -normal.z);
+            float highest = -1000000.0f;
+            ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+            physics->RaycastAllRay(&hits, &origin.x, &direction.x, 0x2000024, 0);
+            for (unsigned int i = 0; i < hits.InlineSize(); ++i)
+            {
+                if (!HitBit(HitAt(hits, i), 25) && HitBit(HitAt(hits, i), 24))
+                    continue;
+                int material = 0;
+                if (flags && HitBit(HitAt(hits, i), 5) && !(HitAt(hits, i).i20 & (1u << 12)))
+                {
+                    Physics::ISimulatable *owner = reinterpret_cast<Physics::ISimulatable *>(HitAt(hits, i).i24);
+                    static_cast<GraphicsStructures::Object *>(owner)->GetSoundMaterial(&material);
+                }
+                const Math::CollisionOutputParameter::Point3 &point = HitAt(hits, i).point;
+                Vector3 xyz;
+                xyz.x = point.x;
+                xyz.y = point.y;
+                xyz.z = point.z;
+                const AlignedPoint &hitp = AlignedPoint(xyz);
+                Math::Vector4f aligned;
+                aligned.x = hitp.point.x;
+                aligned.y = hitp.point.y;
+                aligned.z = hitp.point.z;
+                found = true;
+                Math::Vector4f candidate;
+                candidate.v = aligned.v;
+                if (candidate.z > highest)
+                {
+                    _mm_store_ps(position, candidate.v);
+                    highest = position[2];
+                    if (flags)
+                        *reinterpret_cast<unsigned char *>(flags) = static_cast<unsigned char>(material);
+                }
+            }
+        }
+    }
+    return found;
+}
+
 // FUNCTION: 0x00A49B70
 float *Pathfinding::Grid::CellPosition(float *out, int row, int column, bool useTrace, CCArea *area)
 {

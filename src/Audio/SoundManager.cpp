@@ -736,6 +736,46 @@ void SoundManager::AppendTableCellPath(unsigned int table, unsigned int row, uns
     }
 }
 
+// FUNCTION: 0x005B8C60
+bool SoundManager::LookupSoundEventPaths(unsigned int, std::vector<ECBase::ECString> *paths, const unsigned int *key)
+{
+    ECBase::ECDynArray<ECBase::ECString> *output = static_cast<ECBase::ECDynArray<ECBase::ECString> *>(paths);
+    ECBase::ECString path;
+    switch (key[0])
+    {
+    case 1: {
+        AppendTableCellPath(0x94, key[2], key[1], output);
+        unsigned int materialHash = GetMaterialLabelHash(0x99, key[3]);
+        AppendTableCellPath(0x93, key[2], materialHash, output);
+        break;
+    }
+    case 2:
+        AppendTableCellPath(0x97, key[2], key[1], output);
+        break;
+    case 3:
+        AppendTableCellPath(0x92, key[2], key[1], output);
+        break;
+    case 4: {
+        unsigned int materialHash = GetMaterialLabelHash(0x99, key[2]);
+        AppendTableCellPath(key[1], key[3], materialHash, output);
+        break;
+    }
+    case 5:
+        if (key[3] & 1)
+        {
+            if (GetStringByRowId(0x95, key[1], 0xB4498545, &path))
+                output->FindOrAppend(path);
+        }
+        else
+        {
+            if (GetStringByRowId(0x96, key[1], key[2], &path))
+                output->FindOrAppend(path);
+        }
+        break;
+    }
+    return true;
+}
+
 // FUNCTION: 0x005B8F70
 SoundManager::~SoundManager()
 {

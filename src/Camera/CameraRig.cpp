@@ -9,6 +9,7 @@
 #include "CGameObject.h"
 #include "CutscenePlayer.h"
 #include "GameModeController.h"
+#include "Math/CollisionOutputParameter.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Math/VectorUA4f.h"
@@ -1190,4 +1191,44 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
         duration = (float)((float)acos((double)c) * 57.29582595825195);
     }
     behaviours[i]->duration = duration;
+}
+
+static __forceinline float ApproachFadeTarget(float current, float target, float step)
+{
+    if (target < current)
+        return target < current - step ? current - step : target;
+    return target > current + step ? current + step : target;
+}
+
+// FUNCTION: 0x006C4130
+void CameraRig::FadeNearbyObjects(float dt)
+{
+    static float s_nearFadeTargetAlpha = 0.05f;
+    static float s_nearFadeRate = 5.0f;
+    SetNearFadeTarget(1.0f, ~0u);
+    int mode = g_clientExoApp->GetGameMode();
+    if (mode != 6 && mode != 4 && mode != 5)
+    {
+        World *world = g_clientExoApp->field10C;
+        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+        world->OverlapSphere(&hits, &finalPosition.x, 0.25f, 2);
+        for (unsigned i = 0; i < hits.size(); ++i)
+        {
+            Math::CollisionOutputParameter *hit = i < hits.size() ? &hits.ElementAt(i) : 0;
+            SetNearFadeTarget(s_nearFadeTargetAlpha, hit->i28);
+        }
+    }
+    float step = s_nearFadeRate * dt;
+    Map<unsigned, float>::Iterator it;
+    for (nearFadeTargets.Begin(it); it.valid;)
+    {
+        unsigned id = nearFadeTargets.Key(it);
+        float current = GetObjectFade(id);
+        float target = nearFadeTargets.Value(it);
+        target = ApproachFadeTarget(current, target, step);
+        SetObjectFade(target, id);
+        nearFadeTargets.Next(it);
+        if (target == 1.0f)
+            nearFadeTargets.entries.erase(id);
+    }
 }

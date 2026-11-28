@@ -8,6 +8,8 @@
 #include "Gff4/Template.h"
 #include "MapLocation.h"
 #include "MapTravelPoint.h"
+#include "MapPathSearch.h"
+#include <stdlib.h>
 
 static __forceinline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef source)
 {
@@ -432,6 +434,229 @@ bool MapObject::GetTrail(unsigned int index, void *outTrail)
         }
     }
     return result;
+}
+
+// SAMEUNIT: MapPathSearch (0x007C57E0..0x007C70B0) shares this original
+// translation unit with MapObject. BuildTravelPath expands ~MapPathSearch
+// inline and relies on TryGetResultTrail's body being visible.
+// From src/World/0x007C57E0_MapPathSearch_PopLowestCost.cpp
+// FUNCTION: 0x007C57E0
+unsigned char MapPathSearch::PopLowestCost(unsigned int *outIndex)
+{
+    bool found = false;
+    unsigned int bestIndex = 0;
+    unsigned int bestCost = 0;
+    for (unsigned int i = 0; i < open.InlineSize(); ++i)
+    {
+        if (open[i] != 0)
+        {
+            if (!found)
+            {
+                found = true;
+                bestIndex = i;
+                bestCost = cost[i];
+            }
+            else if (cost[i] < bestCost)
+            {
+                bestIndex = i;
+                bestCost = cost[i];
+            }
+        }
+    }
+    if (found)
+    {
+        open[bestIndex] = 0;
+        *outIndex = bestIndex;
+    }
+    return found;
+}
+
+// From src/Core/0x007C58F0_ECBase_ECDynArray_TryGet.cpp
+// FUNCTION: 0x007C58F0
+bool MapPathSearch::TryGetResultTrail(unsigned int index, unsigned int *out)
+{
+    bool result = false;
+    if (out != 0 && index < resultTrails.InlineSize())
+    {
+        *out = *static_cast<unsigned int *>(resultTrails.At(index));
+        result = true;
+    }
+    return result;
+}
+
+// From src/World/0x007C6480_MapPathSearch_RelaxNeighbours.cpp
+// FUNCTION: 0x007C6480
+void MapPathSearch::RelaxNeighbours(unsigned int index)
+{
+    MapLocation *loc = map->PinAt(index);
+    if (loc)
+    {
+        for (unsigned int i = 0; i < loc->GetConnectionCount(); ++i)
+        {
+            MapLocationConnection conn;
+            loc->GetConnection(i, &conn);
+            unsigned int other = conn.otherPinIndex;
+            if (!closed[other])
+            {
+                unsigned int newCost = cost[index] + conn.cost;
+                if (!open[other] || newCost < cost[other])
+                {
+                    predecessor[other] = index;
+                    cost[other] = newCost;
+                    unsigned int trail = conn.trailIndex;
+                    reachedByTrail[other] = trail;
+                    open[other] = 1;
+                }
+            }
+        }
+    }
+}
+
+// From src/World/0x007C6750_MapPathSearch_MapPathSearch.cpp
+// FUNCTION: 0x007C6750
+inline MapPathSearch::~MapPathSearch()
+{
+}
+
+// From src/World/0x007C6F00_MapPathSearch_Initialize.cpp
+// FUNCTION: 0x007C6F00
+void MapPathSearch::Initialize(unsigned int startIndex)
+{
+    unsigned int n = map->locations.GetValueAddress()->size();
+    open.resize(n);
+    for (unsigned int i = 0; i < open.InlineSize(); ++i)
+        open[i] = 0;
+    closed.resize(n);
+    for (unsigned int j = 0; j < closed.InlineSize(); ++j)
+        closed[j] = 0;
+    cost.resize(n);
+    predecessor.resize(n);
+    reachedByTrail.resize(n);
+    cost[startIndex] = 0;
+    open[startIndex] = 1;
+}
+
+// From src/World/0x007C70B0_MapPathSearch_MapPathSearch.cpp
+// FUNCTION: 0x007C70B0
+MapPathSearch::MapPathSearch(MapObject *mapObject, unsigned int goalIndex, unsigned int startIndex)
+    : map(mapObject), resultTrails(0), open(0), closed(0), cost(0), predecessor(0), reachedByTrail(0)
+{
+    Initialize(startIndex);
+    unsigned int index = startIndex;
+    while (PopLowestCost(&index))
+    {
+        closed[index] = 1;
+        if (index == goalIndex)
+            break;
+        RelaxNeighbours(index);
+    }
+    resultTrails.resize(0);
+    if (index == goalIndex && index != startIndex)
+    {
+        do
+        {
+            resultTrails.push_back(reachedByTrail[index]);
+            index = predecessor[index];
+        } while (index != startIndex);
+    }
+}
+
+// FUNCTION: 0x007C7720
+void MapObject::BuildTravelPath(unsigned int destIndex, bool buildPath, void *startPin)
+{
+    typedef ECBase::ECDynArray<MapTravelPoint *> Path;
+    bool failed = false;
+    SmartData::IAttribute *beforeAttr = &travelPathBeforeRandomEncounter;
+    Path *before = travelPathBeforeRandomEncounter.GetValueAddress();
+    before->DestroyAll(0);
+    SmartData::IAttribute *afterAttr = &travelPathAfterRandomEncounter;
+    Path *after = travelPathAfterRandomEncounter.GetValueAddress();
+    after->DestroyAll(0);
+
+    MapLocation *start = startPin ? static_cast<MapLocation *>(startPin) : playerLocation.Get();
+    bool foundStart;
+    unsigned int startIndex;
+    {
+        unsigned int pinIndex = 0;
+        foundStart = false;
+        if (start)
+        {
+            const ECBase::ECString *tag = start->tag.GetValueAddress();
+            foundStart = FindPinIndexByTag(*tag, &pinIndex);
+        }
+        startIndex = pinIndex;
+    }
+    if (foundStart)
+    {
+        MapPathSearch search(this, startIndex, destIndex);
+        MapLocation *pin = PinAt(startIndex);
+        ECBase::ECString currentTag(*pin->tag.GetValueAddress());
+        for (unsigned long i = 0; i < search.resultTrails.InlineSize(); ++i)
+        {
+            unsigned int trailIndex = 0;
+            if (!search.TryGetResultTrail(i, &trailIndex))
+            {
+                failed = true;
+                break;
+            }
+            MapTrail trail;
+            GetTrail(trailIndex, &trail);
+            bool forward = currentTag == trail.primaryPinTag;
+            for (unsigned int k = 0; k < trail.points.size(); ++k)
+            {
+                MapTrailPoint point;
+                if (forward)
+                    trail.GetPoint(k, &point);
+                else
+                    trail.GetPoint(trail.points.size() - k - 1, &point);
+                after->push_back(new MapTravelPoint(point.x, point.y));
+            }
+            if (forward)
+                currentTag = trail.secondPinTag;
+            else
+                currentTag = trail.primaryPinTag;
+        }
+    }
+    else
+    {
+        failed = true;
+    }
+    if (failed)
+    {
+        before->DestroyAll(0);
+        after->DestroyAll(0);
+    }
+    if (buildPath)
+    {
+        Path *path = static_cast<SmartData::Attribute<Path, SmartData::IndexedPointerMemberLookup> *>(afterAttr)
+                         ->GetValueAddress();
+        unsigned int count = path->size();
+        if (count)
+        {
+            unsigned int third = count / 3;
+            unsigned int remaining = (unsigned int)rand() % (count - 2 * third) + 1 + third;
+            for (unsigned int n = 0; n < remaining; ++n)
+            {
+                before->push_back((*path)[0]);
+                after->RemoveAt(0);
+            }
+        }
+        else
+        {
+            MapLocation *player = playerLocation.Get();
+            MapLocation *dest = PinAt(destIndex);
+            if (player && dest)
+            {
+                float px = player->x.Get();
+                float x = (float)((dest->x.Get() + px) * 0.5);
+                float py = player->y.Get();
+                float y = (float)((dest->y.Get() + py) * 0.5);
+                before->push_back(new MapTravelPoint(x, y));
+            }
+        }
+    }
+    beforeAttr->NotifyObservers();
+    afterAttr->NotifyObservers();
 }
 
 // From src/World/0x007C63C0_MapObject_RegisterObjects.cpp

@@ -273,8 +273,6 @@ void Graphics::MaterialObjectInstance::VisitResources(void *sink)
     }
 }
 
-template <> void std::map<unsigned int, void *>::const_iterator::_Inc();
-
 // The memory scan calls the checked iterator increment out of line.
 #pragma inline_depth(2)
 template <class Tree> static __forceinline void CountProviderMemory(const Tree &tree, int *bytes, int entrySize)
@@ -854,3 +852,115 @@ Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialOb
 {
     return &materialObject;
 }
+
+namespace Graphics
+{
+
+// FUNCTION: 0x004F5E30
+void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
+{
+    typedef Map<unsigned int, void *> ProviderMap;
+    typedef ProviderMap::Iterator ProviderIterator;
+
+    {
+        const TextureParameterMap &textures = source->textureParameters;
+        struct
+        {
+            TextureParameterMap::const_iterator it;
+            bool valid;
+        } texture;
+        if (textures.size())
+        {
+            texture.it = textures.begin();
+            texture.valid = true;
+            do
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.defaultKey;
+                void *name = names->GetName(key);
+                SetTextureParameterFromHandle(
+                    name, texture.valid ? const_cast<Multithreading::SynchSafePointer<int> *>(&texture.it->second)
+                                        : &source->textureParameters.defaultValue.ptr);
+                if (!texture.valid)
+                    break;
+                ++texture.it;
+            } while (texture.it != static_cast<const TextureParameterMap &>(source->textureParameters).end() &&
+                     texture.valid);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->vector4Providers;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<Math::VectorUA4f> *provider =
+                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(source->vector4Providers.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->vector4Providers.Key(cursor));
+                Math::VectorUA4f value(provider->Get());
+                SetParameter(*static_cast<const ECBase::ECString *>(name), value, false);
+            }
+            values.Next(cursor);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->vector4ArrayProviders;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *provider =
+                static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(
+                    source->vector4ArrayProviders.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->vector4ArrayProviders.Key(cursor));
+                SetVector4ArrayParameter(name, provider->Get(), false);
+            }
+            values.Next(cursor);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->floatProviders;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<float> *provider =
+                static_cast<IParameterValueProvider<float> *>(source->floatProviders.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->floatProviders.Key(cursor));
+                SetFloatParameter(name, static_cast<float *>(provider->Get()), false);
+            }
+            values.Next(cursor);
+        }
+    }
+
+    {
+        ProviderIterator cursor((ProviderIterator::UninitTag()));
+        ProviderMap &values = source->matrixProviders;
+        values.Begin(cursor);
+        while (cursor.valid)
+        {
+            IParameterValueProvider<Math::Matrix4x4f> *provider =
+                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(source->matrixProviders.Value(cursor));
+            if (!provider->unk0C())
+            {
+                MaterialParameterNames *names = MaterialParameterNames::Get();
+                void *name = names->GetName(source->matrixProviders.Key(cursor));
+                SetMatrixParameter(name, provider->Get(), false);
+            }
+            values.Next(cursor);
+        }
+    }
+}
+} // namespace Graphics

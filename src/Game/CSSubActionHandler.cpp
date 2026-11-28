@@ -2624,6 +2624,47 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
     return -1;
 }
 
+template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
+{
+}
+template <> __declspec(nothrow) void std::vector<CCCreature *>::_Tidy();
+
+// v *= s, through three named products
+static __forceinline void ScaleInPlace(AlignedVec4 &v, float s)
+{
+    const float sx = s * v.x;
+    const float sy = s * v.y;
+    const float sz = s * v.z;
+    v.x = sx;
+    v.y = sy;
+    v.z = sz;
+}
+
+// FUNCTION: 0x007A8FF0
+void __cdecl CSSubActionHandler::CreaturesInTheWayInCombat(CCCreature *creature, const Vector3 *dir)
+{
+    Math::Vector4f pos;
+    {
+        float x = dir->x;
+        float y = dir->y;
+        float zero = 0.0f;
+        float len = sqrtf(y * y + x * x + zero * zero);
+        AlignedVec4 n;
+        Vector3::Normalized((Vector3 *)&n, dir);
+        ScaleInPlace(n, s_blockerProbeStepMax < len ? s_blockerProbeStepMax : len);
+        _mm_store_ps(&pos.x, _mm_add_ps(creature->position.v, _mm_load_ps(&n.x)));
+    }
+    {
+        ECBase::ECDynArray<CCCreature *> blockers(0);
+        CCArea *area = creature->Area();
+        if (area != 0)
+        {
+            area->CreaturesInTheWay(creature, &pos, 0, &blockers);
+            ReactToCreatureInTheWay(creature, &blockers);
+        }
+    }
+}
+
 // FUNCTION: 0x007A99B0
 int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
 {

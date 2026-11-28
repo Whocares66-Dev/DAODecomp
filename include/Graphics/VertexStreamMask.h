@@ -10,6 +10,10 @@ class VertexStreamMask
     void AddUsage(int usage);
     void AddTexCoord(int set);
     void AddColor(int index);
+    VertexStreamMask();                    // 0x005389F0
+    ~VertexStreamMask();                   // 0x005BDCF0
+    void SetUsage(unsigned int value);     // 0x00867F40
+    void SetTexCoords(unsigned int value); // 0x00837BF0
     void SetColors(unsigned char value);
     bool HasUsage(int usage) const;
     union {

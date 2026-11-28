@@ -16,10 +16,13 @@
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DTextureVolume.h"
 #include "D3DDriver/D3DUmbraRenderer.h"
+#include "D3DDriver/D3DVertexDeclaration.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DViewport.h"
 #include "ECBase/ECDynArray.h"
 #include "Eclipse/IGraphics.h"
+#include "Graphics/VertexStreamMask.h"
+#include "Renderer/VertexStreamList.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
 
@@ -36,7 +39,13 @@ extern const unsigned int DAT_00b2dc30[67];
 
 namespace D3DDriver
 {
+unsigned int GetPrimitiveCount(unsigned int count, unsigned int primitiveType);
 void ClearScratchTextureCache();
+} // namespace D3DDriver
+
+namespace GraphicsStructures
+{
+bool GetVertexElementMasks(void *elements, unsigned int *usage, unsigned int *texcoords, unsigned char *colors);
 }
 
 template <> void std::vector<D3DDriver::D3DResetable *>::push_back(D3DDriver::D3DResetable *const &);
@@ -1047,6 +1056,33 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
         aspectCorrection = local_e4;
     else
         aspectCorrection = 1.0f;
+}
+
+// FUNCTION: 0x0086A950
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *streamList, int count, int primitive, int,
+                                                                        int firstVertex, int elements, int)
+{
+    typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
+    Streams &streams = *static_cast<Streams *>(streamList);
+    Graphics::VertexStreamMask mask;
+    unsigned usage, texcoords;
+    unsigned char colors;
+    int *declarationElements = reinterpret_cast<int *>(elements);
+    GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
+    mask.SetUsage(usage);
+    mask.SetTexCoords(texcoords);
+    mask.SetColors(colors);
+    unsigned type = s_primitiveTypeToD3D[primitive];
+    unsigned primitiveCount = GetPrimitiveCount(count, type);
+    D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
+    D3DBatch *batch = new D3DBatch(0x16, primitiveCount, type, firstVertex, declaration, false);
+    memcpy(batch->member0C.unk0, &mask, sizeof(mask));
+    unsigned streamCount = streams.InlineSize();
+    for (unsigned i = 0; i < streamCount; ++i)
+    {
+        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].unk8, streams[i].stride, false);
+    }
+    return batch;
 }
 
 // FUNCTION: 0x0086ADF0

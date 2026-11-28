@@ -33,10 +33,12 @@ class GFxMovieView;
 template <class C> class GPtr;
 namespace GUI
 {
+struct ImageCreateInfo;
 class ScaleformManager : public Messages::MessageReceiver
 {
   public:
     DAO_DECLARE_CLASS_INFO(&Messages::MessageReceiver::s_classInfo)
+    void *CreateAtlasImage(ImageCreateInfo &info);   // 0x00511A70
     ScaleformManager();                              // 0x00517790
     ScaleformManager(const ScaleformManager &other); // 0x00517C50
     virtual Messages::ClassInfo *GetClassInfo();     // slot 0, 0x00517BF0

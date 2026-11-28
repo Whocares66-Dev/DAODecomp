@@ -1652,6 +1652,62 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
     return false;
 }
 
+static __forceinline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
+{
+    g_clientExoApp->LoadGameFromSlot(&slot, first, last);
+}
+
+// FUNCTION: 0x005DAA30
+bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMessage &message)
+{
+    IGUISystem *gui = g_clientExoApp->guiSystem;
+    if (gui != 0)
+    {
+        GUI::DialogBoxClosedMessage closed;
+        Messages::Send(&closed, gui);
+    }
+    switch (message.unk4)
+    {
+    case 1:
+        for (unsigned int i = 0; i < v268.size(); ++i)
+            EclipseGame::Get()->GetAddInManager()->EnableAddIn(v268[i], true, false);
+        EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
+        EclipseGame::Get()->GetAddInManager()->ApplyChanges();
+        if (str218.size() == 0)
+            LoadSelectedSlot(str234, unk250, unk254);
+        else
+            g_clientExoApp->LoadGameFromFile(&str218);
+        break;
+    case 2: {
+        ECBase::ECString title(LocString(0x62a52).GetText()->c_str());
+        PopupData popup;
+        popup.first.AssignText(title);
+        *(unsigned char *)&popup.pad138 = false;
+        popup.locs28[0].AssignText(*LocString(0x60afd).GetText());
+        popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult 3 0");
+        popup.locs28[1].AssignText(*LocString(0x4f76c).GetText());
+        popup.slots[1].Assign(L"CClientExoApp.GUIDialogResult");
+        if (guiSystem != 0)
+            static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
+        break;
+    }
+    case 3:
+        unk298 = true;
+        if (str218.size() == 0)
+            LoadSelectedSlot(str234, unk250, unk254);
+        else
+            g_clientExoApp->LoadGameFromFile(&str218);
+        break;
+    }
+    if (gui != 0 && GetGameMode() == 8)
+    {
+        GUI::GUIScene *scene = gui->Scene(0x12);
+        if (scene->shown == 0)
+            gui->ShowScene(0x12);
+    }
+    return true;
+}
+
 // From
 // src/App/0x005DAD90_CClientExoApp_HandleMessage_LoadModuleSkipUnauthorizedMessage.cpp
 // FUNCTION: 0x005DAD90

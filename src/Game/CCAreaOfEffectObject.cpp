@@ -26,6 +26,7 @@
 #include <intrin.h>
 #include <math.h>
 
+template <> void std::vector<void *>::push_back(void *const &);
 template <> void std::vector<unsigned int>::_Tidy() throw();
 
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
@@ -34,6 +35,13 @@ template <> bool ECBase::ECDynArray<unsigned int>::VectorContains(const unsigned
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
 {
     return this->value;
+}
+
+// Object-ID lists use the pointer-element push_back (0x006F1340), also seen in
+// CCTrigger::SetLocation. Packed grid cells use the unsigned overload (0x0049D170).
+static __forceinline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &ids, const unsigned int &id)
+{
+    reinterpret_cast<std::vector<void *> *>(&ids)->push_back(reinterpret_cast<void *const &>(id));
 }
 
 extern const unsigned int DAT_00B5940C;
@@ -470,9 +478,8 @@ void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
                     const bool inside = c->IsInsideTriggerOrAOE(trigger);
                     if (inside)
                     {
-                        unsigned int value = c->CGameObject_data.Get();
-                        std::vector<unsigned int> *out =
-                            reinterpret_cast<std::vector<unsigned int> *volatile &>(outIds);
+                        void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
+                        std::vector<void *> *out = reinterpret_cast<std::vector<void *> *volatile &>(outIds);
                         out->push_back(value);
                     }
                 }
@@ -549,7 +556,7 @@ void CCAreaOfEffectObject::RestoreState()
             int idx = obj->ownedAreasOfEffect.IndexOf(key);
             if (idx == -1)
             {
-                obj->ownedAreasOfEffect.push_back(key);
+                AppendAreaEffectId(obj->ownedAreasOfEffect, key);
             }
             obj->AddAttachedObject(CGameObject_data.Get());
             key = CGameObject_data.Get();
@@ -594,7 +601,7 @@ void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
     {
         locals.key = CGameObject_data.Get();
         if (owner->ownedAreasOfEffect.IndexOf(locals.key) == -1)
-            owner->ownedAreasOfEffect.push_back(locals.key);
+            AppendAreaEffectId(owner->ownedAreasOfEffect, locals.key);
         owner->AddAttachedObject(CGameObject_data.Get());
         if (g_clientExoApp->GetGameMode() == 9)
         {
@@ -827,4 +834,60 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                 return;
         }
     }
+}
+
+// FUNCTION: 0x007E60D0
+void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag)
+{
+    if (!area)
+        return;
+    {
+        unsigned int id = CGameObject_data.Get();
+        if (area->objectIds.VectorContains(id))
+            return;
+    }
+    CCObject::SetLocation(area, rawPosition, flag);
+    scene = area->scene;
+    Math::Vector4f *newPosition = static_cast<Math::Vector4f *>(rawPosition);
+    if (shape == 'R' && corners)
+    {
+        Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
+        CornerFromLocal(&newPosition->v, &rotation, length * 0.5, width * 0.5, &corners[0].v);
+        CornerFromLocal(&newPosition->v, &rotation, length * 0.5, -width * 0.5, &corners[1].v);
+        CornerFromLocal(&newPosition->v, &rotation, -length * 0.5, -width * 0.5, &corners[2].v);
+        CornerFromLocal(&newPosition->v, &rotation, -length * 0.5, width * 0.5, &corners[3].v);
+    }
+
+    if (stationary)
+    {
+        Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
+        Pathfinding::AreaGridMap *grids;
+        if (world && (grids = world->areaGrids))
+        {
+            Pathfinding::Grid **slot =
+                reinterpret_cast<Pathfinding::Grid **>(grids->Find(area->CGameObject_data.Get()));
+            if (slot && *slot)
+            {
+                Pathfinding::Grid *grid = *slot;
+                int column = grid->ColumnOfPoint(&newPosition->x);
+                int row = grid->RowOfPoint(&newPosition->x);
+                int range = static_cast<int>(radius + 1.0) + 1;
+                for (int c = column - range; c <= column + range; ++c)
+                {
+                    for (int r = row - range; r <= row + range; ++r)
+                    {
+                        Math::Vector4f point;
+                        if (ContainsPoint(grid->CellPosition(&point.x, r, c, false, 0)))
+                        {
+                            grid->AddPlaceableCounter(r, c);
+                            stampedGridCells.push_back((static_cast<unsigned int>(r) << 16) | c);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (!area->triggerAndAreaOfEffectIds.VectorContains(CGameObject_data.Get()))
+        AppendAreaEffectId(area->triggerAndAreaOfEffectIds, CGameObject_data.Get());
+    ScanCreatures(0, 0);
 }

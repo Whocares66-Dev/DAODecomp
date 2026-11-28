@@ -34,9 +34,13 @@ class PhysicsActor;
 #include "Graphics/GraphicsDriver.h"
 namespace Umbra
 {
+class Model;
+class Cell;
 class Object
 {
   public:
+    static Object *create(Model *model); // 0x00A1C756
+    void setCell(Cell *cell);            // 0x00A1C750
     bool test(int) const;
     void set(int, bool);
     void setObjectToCellMatrix(const float *);

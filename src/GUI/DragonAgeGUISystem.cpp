@@ -695,6 +695,38 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToStoreMessage(const ::GUI::GoToSt
     return true;
 }
 
+// FUNCTION: 0x0060B6F0
+bool GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage(const ::GUI::GoToOnlineProfileMessage &message)
+{
+    ECBase::ECString url = *LocString(0x5c640).GetText();
+    ECBase::ECString token(L"");
+    if (EclipseGame::Get() != 0)
+    {
+        token = EclipseGame::Get()->GetOnlineFeatures()->GetOnlineToken();
+    }
+    if (!token.empty())
+    {
+        url.append(ECBase::ECString(L"?token=") + token);
+    }
+    if (EclipseGame *game = EclipseGame::Get())
+    {
+        OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+        ECBase::ECString state(L"0");
+        GUIScene *scene = Scene(0x38);
+        if (scene && scene->shown)
+        {
+            state.Assign(L"1");
+        }
+        scene = Scene(0x34);
+        if (scene && scene->shown)
+        {
+            state.Assign(L"2");
+        }
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f5052, &state, 0);
+    }
+    return true;
+}
+
 // From
 // src/GUI/0x0060B960_GUI_DragonAgeGUISystem_HandleMessage_ShowItemSplitDialogMessage.cpp
 // FUNCTION: 0x0060B960

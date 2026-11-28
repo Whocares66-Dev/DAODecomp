@@ -2539,6 +2539,150 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     return 1;
 }
 
+#include "CClientOptions.h"
+
+extern CClientOptions *g_ClientOptions;
+
+// FUNCTION: 0x00683820
+int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
+{
+    Gff4::BlockRef list;
+    Gff4::BlockRef elem;
+    Gff4::BlockRef empty;
+    list.block = 0;
+    list.unk4 = 0;
+    list.offset = 0;
+    elem.block = 0;
+    elem.unk4 = 0;
+    elem.offset = 0;
+    empty.block = 0;
+    empty.unk4 = 0;
+    empty.offset = 0;
+
+    if (g_ClientOptions->graphicsDetailLevel.Get() >= 2)
+    {
+        importanceFilter = 1;
+    }
+    else
+    {
+        importanceFilter = 0;
+    }
+    int areaMinImportance = importanceFilter;
+    int saveMinImportance = -1;
+    int areaMode = 0;
+    int saveMode = -1;
+    if (saveStructPtr->block != 0)
+    {
+        Gff4::BlockRef tmp;
+        list = *saveStructPtr->GetStructListField(&tmp, 0x3e8b);
+        int savedFilter = -1;
+        if (saveStructPtr->HasField(0x3e94) && !saveStructPtr->IsFieldUnset(0x3e94))
+        {
+            savedFilter = saveStructPtr->GetRawDword(0x3e94, 0xffffffffU);
+        }
+        if (savedFilter == 1)
+        {
+            saveMinImportance = importanceFilter;
+            saveMode = 0;
+            areaMinImportance = -1;
+            areaMode = -1;
+        }
+        else if (savedFilter == 0)
+        {
+            saveMinImportance = 0;
+            saveMode = 0;
+            if (importanceFilter == 1)
+            {
+                areaMinImportance = 1;
+                areaMode = 1;
+            }
+            else if (importanceFilter == 0)
+            {
+                areaMinImportance = -1;
+                areaMode = -1;
+            }
+        }
+        else if (savedFilter == -1)
+        {
+            saveMinImportance = 1;
+            importanceFilter = -1;
+            saveMode = 0;
+            areaMinImportance = -1;
+            areaMode = -1;
+        }
+        if (list.block != 0)
+        {
+            unsigned int count = list.GetListCount();
+            for (unsigned int i = 0; i < count; i++)
+            {
+                elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
+                if (elem.block != 0)
+                {
+                    unsigned int id = elem.GetRawDword(0x17, 0xffffffffU);
+                    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+                    if (creature == 0)
+                    {
+                        int importance = elem.GetRawDword(0x3f87, 0xffffffffU);
+                        if (importance == -1 || ImportanceFilterMatches(importance, saveMinImportance, saveMode))
+                        {
+                            creature = new CCCreature(id, 0, 1);
+                            if (creature != 0)
+                            {
+                                if (creature->Load(0, 0, &elem, 1) == 0)
+                                {
+                                    delete creature;
+                                }
+                                else if (g_clientExoApp->GetParty()->IsInPartyPool(creature->CGameObject_data.Get()) ==
+                                         0)
+                                {
+                                    reinterpret_cast<ECBase::ECDynArray<CCCreature *> &>(waitingCreatures)
+                                        .push_back(creature);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (areaMinImportance != -1)
+    {
+        char listBuf[20];
+        unsigned int structHandle;
+        if (CResGFF::GetList(listBuf, areStruct, "CreatureList") != 0)
+        {
+            for (unsigned int i = 0; i < CResGFF::GetListCount(listBuf); i++)
+            {
+                if (CResGFF::GetListElement(&structHandle, listBuf, i) != 0 &&
+                    CResGFF::GetStructType(&structHandle) == 4)
+                {
+                    int success = 1;
+                    int importance = CResGFF::ReadFieldINT(&structHandle, "Importance", &success, 0);
+                    if (success != 0 && ImportanceFilterMatches(importance, areaMinImportance, areaMode))
+                    {
+                        Stub::NoOp(9);
+                        CCCreature *creature = new CCCreature(-1, 0, 1);
+                        Stub::NoOp(9);
+                        if (creature != 0)
+                        {
+                            if (creature->Load(static_cast<CResGFF *>(this), &structHandle, &empty, 1) == 0)
+                            {
+                                delete creature;
+                            }
+                            else
+                            {
+                                reinterpret_cast<ECBase::ECDynArray<CCCreature *> &>(waitingCreatures)
+                                    .push_back(creature);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 // FUNCTION: 0x00685100
 void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::vector<void *> *outDoors)
 {

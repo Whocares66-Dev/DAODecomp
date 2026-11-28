@@ -39,6 +39,9 @@ class ICameraInternal;
 
 struct UmbraBinding
 {
+    UmbraBinding() : object(0), ref4(0), ref8(0), enabled(false)
+    {
+    }
     Umbra::Object *object;
     Umbra::ReferenceCount *ref4;
     Umbra::ReferenceCount *ref8;
@@ -52,6 +55,8 @@ class EclipseUmbraScene
     virtual ~EclipseUmbraScene();                          // slot 0, 0x004672D0 (deleting 0x004675B0)
     virtual void SetMeshObjectsUmbraProperty0(bool value); // slot 1, 0x004671F0
 
+    void AddObject(Graphics::IBaseObject *object);                        // 0x00467FF0
+    void AddNode(Graphics::IRenderableNode *node);                        // 0x004678F0
     bool ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode); // 0x00466930
     bool ApplyCutoffToNode(Graphics::IRenderableNode *node);              // 0x00466F40
     void BuildSceneDatabase();                                            // 0x00466880

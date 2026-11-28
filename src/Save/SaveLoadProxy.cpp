@@ -1086,6 +1086,67 @@ bool SaveLoadProxy::HandleMessage_SelectHeroMessage(const SelectHeroMessage &msg
     return true;
 }
 
+// FUNCTION: 0x006D1850
+bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int saveIndex, bool appearanceOnly,
+                                       bool refreshSaves)
+{
+    *importItemIssues.GetValueAddress() = false;
+    importItemIssues.NotifyObservers();
+
+    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
+    SmartData::Attribute<ECBase::ECString> *name = &(*heroes->GetOrDefault(heroIndex))->m70;
+    currentHero.value = *(name ? &name->value : 0);
+    currentHero.observers = static_cast<const Messages::Observable *>(name)->observers;
+    currentHeroDir.Set((*heroes->GetOrDefault(heroIndex))->m98);
+
+    if (refreshSaves)
+    {
+        RefreshSaves();
+    }
+
+    ECBase::ECDynArray<SaveFileInfo *> *saves = saveFileList.GetValueAddress();
+    if (DynArrayGetCount(GetDynArrayBounds(*saves)) == 0)
+        return false;
+    if (saveIndex >= saves->InlineSize())
+        return false;
+
+    if (appearanceOnly)
+    {
+        field181 = 1;
+    }
+    else
+    {
+        field180 = 1;
+    }
+
+    SaveGame *saveGame = g_clientExoApp->saveGame;
+    refreshSaves = false;
+    if (saveGame != 0)
+    {
+        SaveFileInfo **kindEntry = static_cast<SaveFileInfo **>(saves->At(saveIndex));
+        SaveFileInfo **slotEntry = static_cast<SaveFileInfo **>(saves->At(saveIndex));
+        if (saveGame->LoadFromSlot(currentHeroDir.GetValueAddress(), (*slotEntry)->slot.Get(),
+                                   (*kindEntry)->saveType.Get()))
+        {
+            if (saveGame->ParseData())
+            {
+                CCPlayer *player = g_clientExoApp->player;
+                if (player->CreateHeroFromChargen(saveGame, appearanceOnly) != 0)
+                {
+                    g_clientExoApp->saveGame->characterFolderName = g_emptyString;
+                    g_clientExoApp->saveGame->CreateCharacterFolder();
+                    currentHeroDir.Set(g_clientExoApp->saveGame->characterFolderName);
+                    refreshSaves = true;
+                }
+            }
+        }
+    }
+
+    field181 = 0;
+    field180 = 0;
+    return refreshSaves;
+}
+
 // From src/Save/0x006D1A50_SaveLoadProxy_SetMode.cpp
 // FUNCTION: 0x006D1A50
 void SaveLoadProxy::SetMode(int value)

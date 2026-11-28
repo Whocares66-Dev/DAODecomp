@@ -1,4 +1,7 @@
 #include "EC/Cutscene/Actor/ActionSpeakLine.h"
+#include "Conversation.h"
+#include "CutscenePlayer.h"
+#include "Gff4/StructReader.h"
 #include "CCArea.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"
@@ -224,4 +227,66 @@ EC::Cutscene::Actor::ActionSpeakLine::~ActionSpeakLine()
     }
     unk61 = 0;
     unk60 = 0;
+}
+
+static __forceinline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
+                                                      Gff4::TemplateView &view)
+{
+    fallback = L"";
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
+}
+
+// FUNCTION: 0x007DC0D0
+EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine(Gff4::StructReader *reader, Actor *owner) : Action(reader, owner)
+{
+    reader->GetLocalisedString(0x16, LocString()).CopyTo(&text);
+    const wchar_t *projectName;
+    Gff4::TemplateView view;
+    {
+        const wchar_t *defaultName;
+        unk28.Assign(ReadSpeakLineName(reader, 0x15ba, defaultName, view));
+        projectName = ReadSpeakLineName(reader, 0x15bb, defaultName, view);
+    }
+    ECBase::ECString project(projectName);
+    Gff4::Field *line;
+    {
+        unsigned char defaultByte;
+        Gff4::TemplateView flagsView;
+        line = reader->GetTemplateView(&flagsView)->FindFieldById(0x16);
+        unk60 = 0;
+        unk61 = 0;
+        unk62 = 0;
+        defaultByte = 0;
+        Gff4::Field *byte = reader->GetTemplateView(&flagsView)->FindFieldById(0x15bc);
+        unk68 = reader->ReadByte(byte, &defaultByte);
+        defaultByte = 0;
+        byte = reader->GetTemplateView(&flagsView)->FindFieldById(0x15bd);
+        unk6c = reader->ReadByte(byte, &defaultByte) != 0;
+        unk64 = 0;
+    }
+    if (!unk6c)
+    {
+        actor->player->LoadSoundProject(project);
+        ECBase::ECString path;
+        if (line)
+        {
+            Conversation::BuildVoiceOverName(text.stringId, project, &path, &unk44);
+            unk28 = unk44;
+        }
+        if (!path.empty())
+        {
+            unk64 = new SoundEventInstance;
+            if (!unk64->Resolve(path, false, false, 0) && unk64)
+            {
+                delete unk64;
+                unk64 = 0;
+            }
+        }
+        if (unk64)
+            actor->soundEmitter.AttachInstance(unk64);
+        if (!unk28.empty() && !unk44.empty())
+            FacialAnimation::FacialAnimationManager::Get()->LoadAnimSet(&unk28);
+    }
+    stop = 1e10f;
 }

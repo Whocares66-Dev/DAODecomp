@@ -1,5 +1,22 @@
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
+#include "GUI/HeadPreset.h"
+
+// The value of a target's inner node map: one cached node pointer whose default is built by an inline zeroing
+// constructor (AddTargets passes it to StringMap's constructor from a register: xor eax,eax; push eax).
+struct MorphTargetNode
+{
+    GraphicsStructures::ObjectNodeBlueprint *node;
+    MorphTargetNode() : node(0)
+    {
+    }
+};
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
+typedef std::pair<Multithreading::SynchSafePointer<void>, StringMap<MorphTargetNode> > MorphTarget;
+typedef std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> > TargetEntry;
+
+template <>
+StringMap<TargetEntry>::Map::iterator StringMap<TargetEntry>::Map::_Mybase::lower_bound(const std::wstring &);
 
 template <>
 StringMap<GraphicsStructures::Morph::NodeInfo>::Map::iterator StringMap<
@@ -75,4 +92,33 @@ typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
 // FUNCTION: 0x00570450
 template <> OuterMorphMap::~StringMap()
 {
+}
+
+// FUNCTION: 0x005701A0
+void GraphicsStructures::Morph::AddTargets(const void *preset)
+{
+    const GUI::HeadPreset *headPreset = static_cast<const GUI::HeadPreset *>(preset);
+    for (unsigned int i = 0; i < headPreset->weights.size(); ++i)
+    {
+        const GUI::HeadPreset::ModelWeight &entry = headPreset->weights[i];
+        if (entry.handle.target != 0)
+        {
+            BlueprintHandle &handle = *reinterpret_cast<BlueprintHandle *>(const_cast<ResourceHandle *>(&entry.handle));
+            const std::wstring &key = reinterpret_cast<const std::wstring &>(handle.Get()->name);
+            bool exists = targets.HasKey(key);
+            if (exists)
+            {
+                const std::wstring &key2 = reinterpret_cast<const std::wstring &>(handle.Get()->name);
+                if (targets.FindOrDefault(key2)->first ==
+                    reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(entry.handle))
+                {
+                    continue;
+                }
+            }
+            MorphTarget value;
+            value.first = reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(entry.handle);
+            targets.Insert(reinterpret_cast<const std::wstring &>(handle.Get()->name),
+                           reinterpret_cast<const TargetEntry &>(value));
+        }
+    }
 }

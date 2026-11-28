@@ -59,7 +59,7 @@ class GImageInfo : public GImageInfoBaseImpl
     GImageInfo(GImage *pimage = 0, bool releaseImage = false) throw();
     GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool releaseImage = false) throw();
 
-    GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight) throw();
+    GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight);
 
     virtual ~GImageInfo();
 

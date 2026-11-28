@@ -62,6 +62,7 @@ class Vector3 // 3D
     float x, y, z;
     static Vector3 Cross(const Vector3 &, const Vector3 &);
     static float Dot3(const Vector3 &, const Vector3 &);
+    static Vector3 Scale3(const Vector3 &, float);
     Vector3()
     {
         x = 0;
@@ -810,6 +811,13 @@ float3 operator-(const float3 &v)
 {
     return float3(-v.x, -v.y, -v.z);
 }
+}
+Vector3 Vector3::Scale3(const Vector3 &v, float s)
+{
+    return Vector3(v.x * s, v.y * s, v.z * s);
+}
+namespace HULL_NAMESPACE
+{
 
 float3 operator*(const float3 &v, float s)
 {
@@ -825,7 +833,7 @@ float3 operator/(const float3 &v, float s)
 {
     return v * (1.0f / s);
 }
-}
+} // namespace HULL_NAMESPACE
 float Vector3::Dot3(const Vector3 &a, const Vector3 &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
@@ -2876,6 +2884,207 @@ int FUN_008DC5A0(float3 *verts, int verts_count, int vlimit)
         vlimit--;
     }
     return 1;
+}
+
+static float area2(const float3 &v0, const float3 &v1, const float3 &v2)
+{
+    float3 cp = Vector3::Cross(v0 - v1, v2 - v0);
+    return Vector3::Dot3(cp, cp);
+}
+
+// The hull's planes plus bevel planes at edges sharper than bevangle.
+// FUNCTION: 0x008DCDF0
+int calchullpbev(float3 *verts, int verts_count, int vlimit, Array<Plane> &planes, float bevangle)
+{
+    int i, j;
+    Array<Plane> bplanes;
+    planes.count = 0;
+    int rc = FUN_008DC5A0(verts, verts_count, vlimit);
+    if (!rc)
+        return 0;
+    float maxdot_minang = cosf(DEG2RAD * minadjangle);
+    for (i = 0; i < tris.count; i++)
+        if (tris[i])
+        {
+            Plane p;
+            Tri *t = tris[i];
+            p.normal = TriNormal(verts[(*t)[0]], verts[(*t)[1]], verts[(*t)[2]]);
+            p.dist = -Vector3::Dot3(p.normal, verts[(*t)[0]]);
+            for (j = 0; j < 3; j++)
+            {
+                if (t->n[j] < t->id)
+                    continue;
+                Tri *s = tris[t->n[j]];
+                REAL3 snormal = TriNormal(verts[(*s)[0]], verts[(*s)[1]], verts[(*s)[2]]);
+                if (Vector3::Dot3(snormal, p.normal) >= cos(bevangle * DEG2RAD))
+                    continue;
+                REAL3 e = verts[(*t)[(j + 2) % 3]] - verts[(*t)[(j + 1) % 3]];
+                REAL3 n = (e != REAL3(0, 0, 0)) ? Vector3::Cross(snormal, e) + Vector3::Cross(e, p.normal)
+                                                : snormal + p.normal;
+                assert(n != REAL3(0, 0, 0));
+                if (n == REAL3(0, 0, 0))
+                    return 0;
+                n = normalize(n);
+                bplanes.Add(Plane(n, -Vector3::Dot3(n, verts[maxdir(verts, verts_count, n)])));
+            }
+        }
+    for (i = 0; i < tris.count; i++)
+        if (tris[i])
+            for (j = i + 1; j < tris.count; j++)
+                if (tris[i] && tris[j])
+                {
+                    Tri *ti = tris[i];
+                    Tri *tj = tris[j];
+                    REAL3 ni = TriNormal(verts[(*ti)[0]], verts[(*ti)[1]], verts[(*ti)[2]]);
+                    REAL3 nj = TriNormal(verts[(*tj)[0]], verts[(*tj)[1]], verts[(*tj)[2]]);
+                    if (Vector3::Dot3(ni, nj) > maxdot_minang)
+                    {
+                        // keep the bigger triangle
+                        if (area2(verts[(*ti)[0]], verts[(*ti)[1]], verts[(*ti)[2]]) <
+                            area2(verts[(*tj)[0]], verts[(*tj)[1]], verts[(*tj)[2]]))
+                        {
+                            delete tris[i];
+                            tris[i] = NULL;
+                        }
+                        else
+                        {
+                            delete tris[j];
+                            tris[j] = NULL;
+                        }
+                    }
+                }
+    for (i = 0; i < tris.count; i++)
+        if (tris[i])
+        {
+            Plane p;
+            Tri *t = tris[i];
+            p.normal = TriNormal(verts[(*t)[0]], verts[(*t)[1]], verts[(*t)[2]]);
+            p.dist = -Vector3::Dot3(p.normal, verts[(*t)[0]]);
+            planes.Add(p);
+        }
+    for (i = 0; i < bplanes.count; i++)
+    {
+        for (j = 0; j < planes.count; j++)
+        {
+            if (Vector3::Dot3(bplanes[i].normal, planes[j].normal) > maxdot_minang)
+                break;
+        }
+        if (j == planes.count)
+        {
+            planes.Add(bplanes[i]);
+        }
+    }
+    for (i = 0; i < tris.count; i++)
+        if (tris[i])
+        {
+            delete tris[i];
+        }
+    tris.count = 0;
+    return 1;
+}
+
+// FUNCTION: 0x008DD4D0
+static int overhull(Plane *planes, int planes_count, float3 *verts, int verts_count, int maxplanes, float3 *&verts_out,
+                    int &verts_count_out, int *&faces_out, int &faces_count_out, float inflate)
+{
+    int i, j;
+    if (verts_count < 4)
+        return 0;
+    maxplanes = Min(maxplanes, planes_count);
+    float3 bmin(verts[0]), bmax(verts[0]);
+    for (i = 0; i < verts_count; i++)
+    {
+        bmin = VectorMin(bmin, verts[i]);
+        bmax = VectorMax(bmax, verts[i]);
+    }
+    float diameter = magnitude(bmax - bmin);
+    bmin -= float3(inflate * 2.5f, inflate * 2.5f, inflate * 2.5f);
+    bmax += float3(inflate * 2.5f, inflate * 2.5f, inflate * 2.5f);
+    for (i = 0; i < planes_count; i++)
+    {
+        planes[i].dist -= inflate;
+    }
+    float3 emin = bmin;
+    float3 emax = bmax;
+    float epsilon = 0.01f;
+    planetestepsilon = magnitude(emax - emin) * 0.001f;
+    float maxdot_minang = cosf(DEG2RAD * minadjangle);
+    for (j = 0; j < 6; j++)
+    {
+        float3 n(0, 0, 0);
+        n[j / 2] = (j % 2) ? 1.0f : -1.0f;
+        for (i = 0; i < planes_count; i++)
+        {
+            if (Vector3::Dot3(n, planes[i].normal) > maxdot_minang)
+            {
+                (*((j % 2) ? &bmax : &bmin)) += Vector3::Scale3(n, diameter * 0.5f);
+                break;
+            }
+        }
+    }
+    ConvexH *c = ConvexHMakeCube(float3(bmin), float3(bmax));
+    int k;
+    while (maxplanes-- && (k = candidateplane(planes, planes_count, c, epsilon)) >= 0)
+    {
+        ConvexH *tmp = c;
+        c = ConvexHCrop(*tmp, planes[k]);
+        if (c == NULL)
+        {
+            c = tmp;
+            break;
+        }
+        if (!AssertIntact(*c))
+        {
+            c = tmp;
+            break;
+        }
+        delete tmp;
+    }
+
+    faces_out = (int *)malloc(sizeof(int) * (1 + c->facets.count + c->edges.count));
+    faces_count_out = 0;
+    i = 0;
+    faces_out[faces_count_out++] = -1;
+    k = 0;
+    while (i < c->edges.count)
+    {
+        j = 1;
+        while (j + i < c->edges.count && c->edges[i].p == c->edges[i + j].p)
+        {
+            j++;
+        }
+        faces_out[faces_count_out++] = j;
+        while (j--)
+        {
+            faces_out[faces_count_out++] = c->edges[i].v;
+            i++;
+        }
+        k++;
+    }
+    faces_out[0] = k;
+    verts_out = c->vertices.element;
+    verts_count_out = c->vertices.count;
+    for (i = 0; i < c->vertices.count; i++)
+    {
+        verts_out[i] = float3(c->vertices[i]);
+    }
+    c->vertices.count = c->vertices.array_size = 0;
+    c->vertices.element = NULL;
+    delete c;
+    return 1;
+}
+
+int overhullv(float3 *verts, int verts_count, int maxplanes, float3 *&verts_out, int &verts_count_out, int *&faces_out,
+              int &faces_count_out, float inflate, float bevangle, int vlimit)
+{
+    if (!verts_count)
+        return 0;
+    Array<Plane> planes;
+    int rc = calchullpbev(verts, verts_count, vlimit, planes, bevangle);
+    if (!rc)
+        return 0;
+    return overhull(planes.element, planes.count, verts, verts_count, maxplanes, verts_out, verts_count_out, faces_out,
+                    faces_count_out, inflate);
 }
 
 } // namespace HULL_NAMESPACE

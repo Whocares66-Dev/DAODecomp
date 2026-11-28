@@ -10,6 +10,7 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3.h"
 #include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/IPartitionUmbraCommander.h"
 #include "Umbra/Camera.h"
 #include "Umbra/Cell.h"
 #include "Umbra/OBBModel.h"
@@ -25,6 +26,7 @@ template <> std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::
 template <>
 __declspec(noalias) void RenderableNodes::GetRange(Graphics::IRenderableNode ***first,
                                                    Graphics::IRenderableNode ***last);
+template <> bool std::vector<Graphics::IRenderableNode *>::empty() const;
 template <> RenderableNodes::size_type std::vector<Graphics::IRenderableNode *>::size() const;
 template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int count);
 template <> ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::ECDynArray(unsigned int count);
@@ -365,6 +367,100 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"3dgui");
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"transparent");
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"PunchThrough");
+}
+
+static __forceinline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject *object)
+{
+    UserPointer *user = new UserPointer;
+    if (user)
+    {
+        user->node = 0;
+        user->object = object;
+    }
+    else
+    {
+        user = 0;
+    }
+    reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
+}
+
+// FUNCTION: 0x00467FF0
+void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
+{
+    struct
+    {
+        EclipseUmbraScene *volatile scene;
+        Graphics::IRenderableNode **end;
+    } state;
+    // Both branches reuse the incoming object's slot for the start of the node range.
+    Graphics::IRenderableNode **&begin = reinterpret_cast<Graphics::IRenderableNode **&>(objectInterface);
+    state.scene = this;
+    if (!objectInterface)
+    {
+        return;
+    }
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
+
+    if (object->GetFlags() & 0x100)
+    {
+        Umbra::Object *first = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unk2C));
+        Umbra::Object *second = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unk2C));
+        first->setCell(unk18);
+        second->setCell(unk1C);
+        BindObject(first, objectInterface);
+        BindObject(second, objectInterface);
+        UmbraBinding *binding = new UmbraBinding();
+        binding->object = first;
+        binding->ref4 = reinterpret_cast<Umbra::ReferenceCount *>(second);
+        binding->ref8 = 0;
+        first->set(8, true);
+        second->set(8, false);
+        binding->enabled = true;
+        object->umbraProxy = binding;
+        object->SyncUmbraProxyVisibility();
+
+        object->GetRenderableNodes()->GetRange(&begin, &state.end);
+        Graphics::IRenderableNode **it = static_cast<Graphics::IRenderableNode **volatile &>(begin);
+        Graphics::IRenderableNode **last = static_cast<Graphics::IRenderableNode **volatile &>(state.end);
+        for (; it < last; ++it)
+        {
+            Graphics::IRenderableNode *node = *it;
+            if (node->GetKind() == 0x15)
+            {
+                state.scene->AddNode(node);
+            }
+            Graphics::MaterialObjectInstance *material =
+                static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance());
+            if (!(material->GetCategories() & s_nonOpaquePassMask))
+            {
+                SetRenderableFlags(node, node->flags | 8);
+            }
+        }
+    }
+    else
+    {
+        RenderableNodes *nodes = object->GetRenderableNodes();
+        if (nodes->empty())
+        {
+            object->SetFlagBits(0x20);
+            return;
+        }
+        for (unsigned i = 0; i < nodes->size(); ++i)
+        {
+            state.scene->AddNode((*nodes)[i]);
+        }
+        nodes->GetRange(&begin, &state.end);
+        Graphics::IRenderableNode **it = static_cast<Graphics::IRenderableNode **volatile &>(begin);
+        Graphics::IRenderableNode **last = static_cast<Graphics::IRenderableNode **volatile &>(state.end);
+        for (; it < last; ++it)
+        {
+            if (state.scene->ApplyCutoffToNode(*it))
+            {
+                Graphics::IRenderableNode *node = *it;
+                SetRenderableFlags(node, node->flags | 0x100);
+            }
+        }
+    }
 }
 
 } // namespace Renderer

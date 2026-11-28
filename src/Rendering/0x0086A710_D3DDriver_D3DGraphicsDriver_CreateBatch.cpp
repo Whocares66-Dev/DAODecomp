@@ -60,14 +60,7 @@ __forceinline Renderer::VertexStream &StreamAt(VertexStreams &streams, unsigned 
 
 #include "D3DDriver/D3DVertexDeclaration.h"
 
-#define SetColors(value)                                                                                               \
-    SetColors(value);                                                                                                  \
-    VertexStreamMask();                                                                                                \
-    ~VertexStreamMask();                                                                                               \
-    void SetUsage(unsigned int);                                                                                       \
-    void SetTexCoords(unsigned int)
 #include "Graphics/VertexStreamMask.h"
-#undef SetColors
 
 namespace D3DDriver
 {

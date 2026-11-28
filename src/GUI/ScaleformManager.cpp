@@ -7,6 +7,7 @@ class __single_inheritance ScaleformManager;
 #include "GuiMovieSet.h"
 #include "GuiCommands.h"
 #include "GUI/ScaleformAtlas.h"
+#include "gfx/GFxImageResource.h"
 #include "DefaultSet.h"
 #include "WStringMap.h"
 #include "ECBase/ECDynArray.h"
@@ -486,6 +487,26 @@ bool GUI::ScaleformManager::HandleMessage_StopMovieMessage(const ::StopMovieMess
 {
     StopMovie(message.text);
     return true;
+}
+
+// FUNCTION: 0x00511A70
+void *GUI::ScaleformManager::CreateAtlasImage(ImageCreateInfo &info)
+{
+    ECBase::ECString name(reinterpret_cast<GFxImageFileInfo *>(info.data)->FileName);
+    AtlasInfo found = reinterpret_cast<ScaleformAtlas *>(atlas)->Find(name);
+    if (!found.texture.empty())
+    {
+        unsigned int width = info.data->width;
+        unsigned int height = info.data->height;
+        GPtr<GTexture> texture = *info.render->renderer->CreateTexture();
+        texture->SetUserData(&found);
+        if (!(texture && texture->InitTextureFromFile(found.texture.ToNarrow().c_str(), width, height)))
+        {
+            return 0;
+        }
+        return new GImageInfo(texture, width, height);
+    }
+    return 0;
 }
 
 // From src/GUI/0x00511CA0_GUI_ScaleformManager_DeliverAllTokens.cpp

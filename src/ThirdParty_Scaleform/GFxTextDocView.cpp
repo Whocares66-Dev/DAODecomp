@@ -920,6 +920,7 @@ UPInt GFxTextDocView::GetCharIndexAtPoint(Float xArg, Float yArg)
     return GFC_MAX_UPINT;
 }
 
+// FUNCTION: 0x009972C0
 bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfCharArg)
 {
     GASSERT(pCharRectArg);
@@ -941,20 +942,34 @@ bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfC
             const GFxTextLineBuffer::GlyphEntry &glyphVar = gitVar.GetGlyph();
             if (iVar == indexInLineVar)
             {
-                rvVar = true;
-                GFxFontResource *fontVar = gitVar.GetFont();
-                Float scaleVar = PixelsToTwips(glyphVar.GetFontSize()) / 1024.0f;
+                if (!glyphVar.IsFmtHasImage())
+                {
+                    rvVar = true;
+                    GFxFontResource *fontVar = gitVar.GetFont();
+                    Float scaleVar = PixelsToTwips(glyphVar.GetFontSize()) / 1024.0f;
 
-                fontVar->GetGlyphBounds(glyphVar.GetIndex(), pCharRectArg);
-                if (glyphVar.IsNewLineChar())
-                    pCharRectArg->SetWidth(pCharRectArg->Width() / 3);
+                    fontVar->GetGlyphBounds(glyphVar.GetIndex(), pCharRectArg);
+                    if (glyphVar.IsNewLineChar())
+                        pCharRectArg->SetWidth(pCharRectArg->Width() / 3);
 
-                Float textHeightVar = (fontVar->GetAscent() + fontVar->GetDescent()) * scaleVar;
-                pCharRectArg->Left *= scaleVar;
-                pCharRectArg->Right *= scaleVar;
-                pCharRectArg->Top = lineVar.GetBaseLineOffset() - fontVar->GetAscent() * scaleVar + GFX_TEXT_GUTTER;
-                pCharRectArg->Bottom = pCharRectArg->Top + textHeightVar;
-                (*pCharRectArg) += GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
+                    Float textHeightVar = (fontVar->GetAscent() + fontVar->GetDescent()) * scaleVar;
+                    pCharRectArg->Left *= scaleVar;
+                    pCharRectArg->Right *= scaleVar;
+                    pCharRectArg->Top = lineVar.GetBaseLineOffset() - fontVar->GetAscent() * scaleVar + GFX_TEXT_GUTTER;
+                    pCharRectArg->Bottom = pCharRectArg->Top + textHeightVar;
+                    (*pCharRectArg) += GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, lineVar.GetOffsetY());
+                }
+                else
+                {
+                    rvVar = true;
+                    GFxTextImageDesc *pimg = gitVar.GetImage();
+                    pCharRectArg->Left = -pimg->GetBaseLineX();
+                    pCharRectArg->Top = -pimg->GetBaseLineY();
+                    pCharRectArg->SetWidth(pimg->GetScreenWidth());
+                    pCharRectArg->SetHeight(pimg->GetScreenHeight());
+                    (*pCharRectArg) +=
+                        GPointF(Float(advanceVar) + GFX_TEXT_GUTTER, Float(lineVar.GetOffsetY()) + GFX_TEXT_GUTTER);
+                }
                 break;
             }
             advanceVar += glyphVar.GetAdvance();

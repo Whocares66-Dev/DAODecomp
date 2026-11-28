@@ -34,6 +34,8 @@ struct Vector3
     {
     }
     static int __cdecl Equals(const Vector3 *a, const Vector3 *b);
+    static float ToAngle(const Vector3 &v);           // 0x004EE570
+    static float *FromAngle(float *out, float angle); // 0x004EAE30
 };
 
 static __forceinline Vector3 operator-(const Vector3 &a, const Vector3 &b)
@@ -183,6 +185,89 @@ int Geometry::WithinRadius2D(const Vec4f *a, float ra, const Vec4f *b, float rb)
         return 1;
     }
     return 0;
+}
+
+// The two positions arrive as one pointer each, in a class passed by value
+// and read through its inline conversion: InCone2D loads them only after the
+// angle test, where plain pointer or reference parameters load at entry.
+struct Vector4fPtr
+{
+    const Math::Vector4f *p;
+    operator const Math::Vector4f *() const
+    {
+        return p;
+    }
+};
+
+namespace Geometry
+{
+bool SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
+                        float r); // 0x004EB240
+bool InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin, const Vector3 &coneDirection,
+              float angle, float reach);
+} // namespace Geometry
+
+// Which side of the edge start->end the point lies on (2D cross product).
+static __forceinline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4f &start,
+                                       const Math::Vector4f &end)
+{
+    double first = end.y - start.y;
+    first *= point.x - start.x;
+    const double bx = end.x;
+    double second = bx - start.x;
+    const double ay = point.y;
+    second *= ay - start.y;
+    return first - second;
+}
+
+// FUNCTION: 0x004EB3B0
+bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin, const Vector3 &coneDirection,
+                        float angle, float reach)
+{
+    const Math::Vector4f *point = pointPosition;
+    const Math::Vector4f *origin = coneOrigin;
+    const Vector3 *facing = &coneDirection;
+    float zero = 0.0f;
+    if (angle >= zero && angle <= 180.0f &&
+        (char)WithinRadius2D((const Vec4f *)point, radius, (const Vec4f *)origin, reach))
+    {
+        float heading = Vector3::ToAngle(*facing);
+        float halfAngle = (float)(angle * 0.5);
+        Math::Vector4f leftEnd;
+        float *leftDirection = Vector3::FromAngle(&leftEnd.x, halfAngle + heading);
+        Math::Vector4f rightEnd;
+        const __m128 base1 = *reinterpret_cast<const __m128 *>(origin);
+        rightEnd.x = leftDirection[0] * reach;
+        rightEnd.y = leftDirection[1] * reach;
+        rightEnd.z = leftDirection[2] * reach;
+        _mm_store_ps(&leftEnd.x, _mm_add_ps(base1, *reinterpret_cast<const __m128 *>(&rightEnd)));
+        Math::Vector4f rightVector;
+        float *rightDirection = Vector3::FromAngle(&rightVector.x, heading - halfAngle);
+
+        __m128 base2 = _mm_load_ps(&origin->x);
+        rightEnd.x = rightDirection[0] * reach;
+        rightEnd.y = rightDirection[1] * reach;
+        rightEnd.z = rightDirection[2] * reach;
+        _mm_store_ps(&rightEnd.x, _mm_add_ps(base2, *reinterpret_cast<const __m128 *>(&rightEnd)));
+
+        if (0.0 < SideOfEdge(*point, rightEnd, *origin))
+        {
+            if (0.0 <
+                (point->x - origin->x) * (leftEnd.y - origin->y) - (point->y - origin->y) * (leftEnd.x - origin->x))
+            {
+                return true;
+            }
+        }
+        if (SegmentMeetsCircle(origin, &leftEnd, point, radius))
+        {
+            return true;
+        }
+        if (SegmentMeetsCircle(origin, &rightEnd, point, radius))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 // From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp

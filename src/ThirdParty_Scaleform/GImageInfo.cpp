@@ -103,8 +103,8 @@ GImageInfo::GImageInfo(GImage *pimage, UInt targetWidth, UInt targetHeight, bool
 
 // From src/ThirdParty_Scaleform/0x0090D340_GImageInfo_GImageInfo.cpp
 // FUNCTION: 0x0090D340
-GImageInfo::GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight) throw()
-    : GImageInfoBaseImpl(ptexture), pImage(0), TargetWidth(targetWidth), TargetHeight(targetHeight), ReleaseImage(false)
+GImageInfo::GImageInfo(GTexture *ptexture, UInt targetWidth, UInt targetHeight)
+    : GImageInfoBaseImpl(ptexture), pImage(), TargetWidth(targetWidth), TargetHeight(targetHeight), ReleaseImage(false)
 {
 }
 

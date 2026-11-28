@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <string.h>
 #include "NXU/TiXmlString.h"
 #include "NXU/TiXmlParsingData.h"
@@ -72,6 +73,7 @@ class TiXmlAttribute : public TiXmlBase
     void SetValue(const char *);
     TiXmlAttribute()
     {
+        document = 0;
         next = 0;
         prev = 0;
     }
@@ -91,6 +93,14 @@ class TiXmlElement : public TiXmlNode
   public:
     TiXmlAttributeSet attributeSet;
     const char *FUN_008DEC80(const char *, TiXmlParsingData *, int);
+    const char *Parse(const char *, TiXmlParsingData *, int);
+};
+class TiXmlDeclaration : public TiXmlNode
+{
+  public:
+    TiXmlString version;
+    TiXmlString encoding;
+    TiXmlString standalone;
     const char *Parse(const char *, TiXmlParsingData *, int);
 };
 } // namespace NXU
@@ -344,4 +354,65 @@ const char *NXU::TiXmlElement::Parse(const char *p, TiXmlParsingData *data, int 
         }
     }
     return p;
+}
+
+static __forceinline bool IsWhiteSpaceChar(char c)
+{
+    return isspace((unsigned char)c) || c == '\n' || c == '\r';
+}
+
+// FUNCTION: 0x008DF990
+const char *NXU::TiXmlDeclaration::Parse(const char *p, TiXmlParsingData *data, int enc)
+{
+    p = ::TiXmlBase::SkipWhiteSpace(p, enc);
+    TiXmlDocument *document = GetDocument();
+    if (!p || !*p || !TiXmlBase::StringEqual(p, "<?xml", true, enc))
+    {
+        if (document)
+            document->SetError(12, 0, 0, enc);
+        return 0;
+    }
+    if (data)
+    {
+        data->Stamp(p, enc);
+        row = data->cursor.row;
+        col = data->cursor.col;
+    }
+    p += 5;
+    version.assign("", 0);
+    encoding.assign("", 0);
+    standalone.assign("", 0);
+    while (p && *p)
+    {
+        if (*p == '>')
+            return p + 1;
+        p = ::TiXmlBase::SkipWhiteSpace(p, enc);
+        if (TiXmlBase::StringEqual(p, "version", true, enc))
+        {
+            TiXmlAttribute attrib;
+            p = attrib.Parse(p, data, enc);
+            const char *v = attrib.value.data();
+            version.assign(v, strlen(v));
+        }
+        else if (TiXmlBase::StringEqual(p, "encoding", true, enc))
+        {
+            TiXmlAttribute attrib;
+            p = attrib.Parse(p, data, enc);
+            const char *v = attrib.value.data();
+            encoding.assign(v, strlen(v));
+        }
+        else if (TiXmlBase::StringEqual(p, "standalone", true, enc))
+        {
+            TiXmlAttribute attrib;
+            p = attrib.Parse(p, data, enc);
+            const char *v = attrib.value.data();
+            standalone.assign(v, strlen(v));
+        }
+        else
+        {
+            while (p && *p && *p != '>' && !IsWhiteSpaceChar(*p))
+                ++p;
+        }
+    }
+    return 0;
 }

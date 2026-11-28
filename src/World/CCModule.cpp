@@ -42,6 +42,11 @@
 #include "GroupHostility.h"
 #include "CAmbientDialogManager.h"
 
+#include "WorldDatabase.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "SpellRimSlots.h"
+#include "GdaTables.h"
+
 class EventListenerEntry : public EventListener
 {
 };
@@ -993,4 +998,94 @@ void CCModule::SetSharedChar2DAName(ECBase::ECString name)
 ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::GetLinkAreaMiniMaps()
 {
     return linkedMiniMaps;
+}
+
+namespace SpellRimSlots
+{
+void ReleaseAll();
+}
+
+// The game calls the GetTickCount import thunk directly.
+extern "C" unsigned long __stdcall GetTickCount();
+
+__forceinline ArrivalPoint::~ArrivalPoint()
+{
+}
+
+// FUNCTION: 0x00603E70
+CCModule::~CCModule()
+{
+    ECBase::ECString msg;
+    ECBase::ECString::Format(&msg, L"%u", GetTickCount() - unk4A0);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x54525354, &msg, 0);
+    if (overrideArea)
+    {
+        delete overrideArea;
+        overrideArea = 0;
+    }
+    g_pVirtualMachine->scriptCache->preloaded.Clear();
+    DropAreaList();
+    if (g_clientExoApp)
+    {
+        CCPlayer *player = g_clientExoApp->player;
+        if (player)
+            player->DestroyParty();
+    }
+    if (field_0x498)
+    {
+        delete field_0x498;
+        field_0x498 = 0;
+    }
+    if (armyControl)
+    {
+        delete armyControl;
+        armyControl = 0;
+    }
+    if (journal)
+    {
+        delete journal;
+        journal = 0;
+    }
+    if (worldMap)
+    {
+        delete worldMap;
+        worldMap = 0;
+    }
+    if (timer)
+    {
+        delete timer;
+        timer = 0;
+    }
+    if (currentEvent)
+    {
+        delete currentEvent;
+        currentEvent = 0;
+    }
+    if (redirectedEvent)
+    {
+        delete redirectedEvent;
+        redirectedEvent = 0;
+    }
+    name = "";
+    if (unk468)
+        ::operator delete(unk468);
+    ReleaseResources();
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    objects->RemoveObject(CGameObject_data.Get());
+    SpellRimSlots::ReleaseAll();
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+    ECResMan::Manager()->SweepClosedSources(true);
+    GdaTables::ClearAnimNames();
+    {
+        ECBase::ECDynArray<unsigned int> ids(0);
+        if (WorldDatabase::Get()->GetObjectIds(ids))
+        {
+            for (unsigned int i = 0; i < ids.size(); ++i)
+            {
+                CCObject *obj = g_clientExoApp->GetObjectById(ids[i]);
+                if (obj)
+                    delete obj;
+            }
+        }
+    }
 }
