@@ -53,6 +53,9 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
                                                     void *blueprint); // 0x00560200
     static void *ConstructSpriteNode(void *memory, void *owner,
                                      void *blueprint); // 0x00560140
+    void EvaluateAgeMap(Math::PointUA4f &outRgba, float *outScaleX, float *outScaleY,
+                        ECBase::ECDynArray<AgeMapKey> *ageMap, float t, const Math::PointUA4f &colourMul, float mulX,
+                        float mulY, float size);       // 0x005607C0
     void FinishLoading();                              // 0x00561E30
     void SampleSpawnVolume(Vector3 *outPosition,
                            Vector3 *outNormal);    // 0x00560010

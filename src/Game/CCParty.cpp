@@ -49,6 +49,7 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUIManager.h"
 #include "SmartData/TokenManager.h"
+#include "SmartData/NullAttribute.h"
 #include "ScriptVariableTable.h"
 #include "HideAlertMessage.h"
 #include "HideUberAlertMessage.h"
@@ -93,6 +94,7 @@ template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template <> bool std::vector<unsigned int>::empty() const;
+template <> bool std::vector<CCCreature *>::empty() const;
 
 template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
@@ -1178,7 +1180,8 @@ void CCParty::RegisterWithTokenManager()
     RegisterTokenObject(tm, L"Party", obj);
     typedef void *(__thiscall * GetObservableFn)(void *);
     void *observable = (*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures);
-    reinterpret_cast<Messages::Observer *>(reinterpret_cast<char *>(this) + 0x20)->Observe(static_cast<Messages::Observable *>(observable));
+    reinterpret_cast<Messages::Observer *>(reinterpret_cast<char *>(this) + 0x20)
+        ->Observe(static_cast<Messages::Observable *>(observable));
     vf64();
 }
 
@@ -3295,4 +3298,64 @@ void CCParty::SetApprovalEnabled(unsigned int id, bool enabled)
     }
 done:
     approval.NotifyObservers();
+}
+
+static __forceinline SmartData::Attribute<unsigned> *FindSelectionToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    return static_cast<SmartData::Attribute<unsigned> *>(
+        manager->FindRoot(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))));
+}
+
+// FUNCTION: 0x00637220
+void CCParty::OnSelectionChanged()
+{
+    RebuildSelectionIds(selectedIds, selectedCreatures);
+    for (unsigned i = 0; i < selectedCreatures.GetValueAddress()->InlineSize(); ++i)
+    {
+        CCCreature *creature = (*selectedCreatures.GetValueAddress())[i];
+        if (creature)
+        {
+            creature->UpdateRoom();
+            creature->userSelected.Set(true);
+        }
+    }
+
+    ECBase::ECDynArray<unsigned> removed = VectorUniqueDifference(&selectedIds, &activePartyIds);
+    for (unsigned index = 0; index < removed.InlineSize(); ++index)
+    {
+        CCCreature *creature = g_clientExoApp->GetCreatureById(removed[index]);
+        if (creature)
+            creature->userSelected.Set(false);
+    }
+    unsigned controlledId = -1;
+    if (!selectedCreatures.GetValueAddress()->empty())
+    {
+        CCCreature *first = (*selectedCreatures.GetValueAddress())[0];
+        if (first)
+            controlledId = first->CGameObject_data.Get();
+    }
+    SetControlled(controlledId);
+
+    CClientExoApp *app = g_clientExoApp;
+    if (app->pausedFlag.Get())
+    {
+        int mode = app->GetGameMode();
+        if (mode == 0 || mode == 1)
+            g_clientExoApp->keyboard.UpdateCharacterInfo(this, 0.0f, 1);
+    }
+    RebuildBar();
+    SmartData::Attribute<unsigned> *root = FindSelectionToken(L"SelectedChar");
+    if (static_cast<SmartData::IAttribute *>(root) != &SmartData::g_nullAttribute)
+    {
+        int id;
+        if (!g_clientExoApp)
+            id = -1;
+        else
+            id = g_clientExoApp->GetControlledCreatureId();
+        root->Set(id);
+    }
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    if (gui)
+        gui->SetSelectedChar(g_clientExoApp->GetControlledCreatureId());
 }

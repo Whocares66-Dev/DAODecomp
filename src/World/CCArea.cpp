@@ -4235,3 +4235,38 @@ void CCArea::CreatePoolCreatures()
         creaturePools.Next(cursor);
     }
 }
+
+extern unsigned int DAT_00AF046C;
+
+static __forceinline Physics::IPhysicsScene *GetLevelPhysicsScene(Graphics::ISceneInstance *scene)
+{
+    return static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+}
+
+// FUNCTION: 0x0067D850
+bool CCArea::LoadLevelPhysics(Resources *resource)
+{
+    Gff4::ImageView image(resource->Data(), resource->Size());
+    if (image.IsValid())
+    {
+        Gff4::StructReader root = image.GetRootStructReader();
+        Gff4::Field *field = root.GetTemplateView().FindFieldById(0xbcc);
+        if (field)
+        {
+            GetLevelPhysicsScene(scene)->LoadEnvStatPhys(&root.GetStructField(field));
+        }
+    }
+    if (!static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0))->IsStaticPhysicsLoaded())
+    {
+        ECBase::ECString name = resource->GetName();
+        unsigned int dot = name.find_last_of(L".", name.npos);
+        ECBase::ECString file = name.Left(dot);
+        file.append(L".OPF");
+        Resources physics = Resources::Find(file, DAT_00AF046C);
+        if (physics.resource)
+        {
+            static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0))->LoadStaticPhysics(physics.Data(), true);
+        }
+    }
+    return true;
+}

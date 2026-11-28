@@ -1,4 +1,5 @@
 #include "Math/Vector4f.h"
+#include "Math/Float4.h"
 #include <xmmintrin.h>
 #include <math.h>
 
@@ -219,13 +220,14 @@ void Math::Vector4f::Saturate()
 
 // From src/Core/0x0053DEC0_Math_Vector4f_Scaled.cpp
 // FUNCTION: 0x0053DEC0
-void Math::Vector4f::Scaled(Vector4f *out, float s) const
+Math::Float4 Math::Vector4f::Scaled(float s) const
 {
-    float *o = &out->x;
-    o[0] = s * x;
-    o[1] = y * s;
-    o[2] = z * s;
-    o[3] = s * w;
+    Float4 out;
+    out.x = s * x;
+    out.y = y * s;
+    out.z = z * s;
+    out.w = s * w;
+    return out;
 }
 
 // From src/Core/0x00568D30_Math_Vector4f_AddHomogeneous.cpp

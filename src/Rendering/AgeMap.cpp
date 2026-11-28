@@ -1,15 +1,9 @@
 #include "GraphicsStructures/AgeMapKey.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "Gff4/StructReader.h"
 #include "Math/Float4.h"
 #include <string.h>
 #include "ECBase/ECDynArray.h"
-
-namespace GraphicsStructures
-{
-void __stdcall EvaluateAgeMap(Math::PointUA4f &outRgba, float *outScaleX, float *outScaleY,
-                              ECBase::ECDynArray<AgeMapKey> *ageMap, float t, const Math::PointUA4f &colourMul,
-                              float mulX, volatile float mulY, float size);
-}
 
 template <> unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
 
@@ -41,10 +35,11 @@ void __stdcall GraphicsStructures::PrepareAgeMap(ECBase::ECDynArray<AgeMapKey> *
 }
 
 // FUNCTION: 0x005607C0
-void __stdcall GraphicsStructures::EvaluateAgeMap(Math::PointUA4f &outRgba, float *outScaleX, float *outScaleY,
-                                                  ECBase::ECDynArray<AgeMapKey> *ageMap, float t,
-                                                  const Math::PointUA4f &colourMul, float mulX, volatile float mulY,
-                                                  float size)
+void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointUA4f &outRgba, float *outScaleX,
+                                                                    float *outScaleY,
+                                                                    ECBase::ECDynArray<AgeMapKey> *ageMap, float t,
+                                                                    const Math::PointUA4f &colourMul, float mulX,
+                                                                    volatile float mulY, float size)
 {
     unsigned upperIndex = ageMap->InlineSize();
     unsigned count = upperIndex;

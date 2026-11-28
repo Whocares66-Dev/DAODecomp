@@ -482,7 +482,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool PlayMissEvadeReaction(void *event, void *handRecord);      // 0x006AAE20
     bool PlayMovementSoundInstance(SoundEventInstance *inst, void *name,
                                    void **out);                 // 0x006AA940
-    bool PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740
+    void PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740
     void PlaySoundSetVoice(int strId, unsigned char force);     // 0x0069FE50
     bool PushAside(CCCreature *other, Vector3 *dir);            // 0x006AC0A0
     int QueueDriveCommand(float x, float y, float z,

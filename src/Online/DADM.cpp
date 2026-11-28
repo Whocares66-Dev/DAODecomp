@@ -1600,3 +1600,34 @@ bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
                    L"ParseOfferXmlQueryResponse() : No Offers XML, maybe no internet connection?");
     return false;
 }
+
+// FUNCTION: 0x004A5FF0
+bool DADM::IsOfferAvailable(Offer *offer)
+{
+    bool available = true;
+
+    for (unsigned int i = 0; i < messages.InlineSize(); ++i)
+    {
+        if (messages[i]->name4 == L"dragonage_na" && messages[i]->name20 == offer->contentId &&
+            messages[i]->name3c == offer->version)
+        {
+            available = false;
+            break;
+        }
+    }
+
+    if (available)
+    {
+        AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+        for (unsigned int i = 0; i < addIns->GetCount(); ++i)
+        {
+            if ((*addIns)[i].w1c == offer->contentId && (*addIns)[i].wfc == offer->version)
+            {
+                available = false;
+                break;
+            }
+        }
+    }
+
+    return available;
+}

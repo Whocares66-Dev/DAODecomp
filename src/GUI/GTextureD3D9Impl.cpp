@@ -1,8 +1,11 @@
 #include "Renderer/GTextureD3D9Impl.h"
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/LockedRect.h"
 #include "Graphics/TextureInternal.h"
+#include <string.h>
 
 #include "Renderer/ScaleformRenderer.h"
 #include "SmartData/Attribute.h"
@@ -190,6 +193,29 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
     height = 0;
     width = 0;
     return false;
+}
+
+// FUNCTION: 0x00A27A20
+void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *rects, const GImageBase *image)
+{
+    if (!d3dTexture && !CallRecreate())
+        return;
+
+    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    for (int index = 0; index < count; ++index)
+    {
+        GRect<int> rect = rects[index].src;
+        GPoint<int> point = rects[index].dest;
+        GSize<int> size(rect.Width(), rect.Height());
+        GRect<int> dest(point.x, point.y, point.x + size.Width, point.y + size.Height);
+        Graphics::LockedRect locked;
+        driver->vfunction91(d3dTexture, reinterpret_cast<void *>(level), &dest, &locked, 0);
+        for (int row = 0; row < size.Height; ++row)
+            memcpy(static_cast<UByte *>(locked.bits) + locked.pitch * row,
+                   image->pData + ((rect.Top + row) * image->Pitch + image->GetBytesPerPixel() * rect.Left),
+                   image->GetBytesPerPixel() * size.Width);
+        driver->UploadTextureLevel(d3dTexture, level, &dest.Left, reinterpret_cast<int>(&locked), 0);
+    }
 }
 
 // FUNCTION: 0x00A283B0

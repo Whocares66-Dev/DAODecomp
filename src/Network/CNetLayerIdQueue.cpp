@@ -3,7 +3,7 @@
 // FUNCTION: 0x00A41FE0
 CNetLayerIdQueue::CNetLayerIdQueue(unsigned short tag)
 {
-    this->tag = tag;
+    ids.unkC = tag;
 }
 
 // FUNCTION: 0x00A42010
@@ -15,7 +15,7 @@ unsigned short CNetLayerIdQueue::PopFront()
         ids.pop_front();
         return result;
     }
-    return tag;
+    return ids.unkC;
 }
 
 // From src/Network/0x00A41F30_CNetLayerWindow_SendQueuedFrame.cpp

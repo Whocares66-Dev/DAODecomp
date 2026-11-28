@@ -266,7 +266,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                            unsigned int flags);            // 0x0067C610
     int Load();                                            // 0x0068B1B0
     bool LoadLayout(void *are_gff);                        // 0x0067F290
-    void LoadLevelPhysics(Resources *resource);            // 0x0067D850
+    bool LoadLevelPhysics(Resources *resource);            // 0x0067D850
     unsigned char LoadPathfindExport(Resources *resource); // 0x0067D6F0
     void LoadStaticPhysicsFile(void *position);            // 0x0067B210
     unsigned int ObjectPassesSearchFilter(CCObject *candidate, unsigned int type_mask, ECBase::ECString *tag, int group,

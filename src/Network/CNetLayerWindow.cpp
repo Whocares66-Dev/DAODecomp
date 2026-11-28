@@ -24,10 +24,15 @@ extern int DAT_00B58DF4;
 extern int DAT_00B588C0;
 extern int DAT_00B588C4;
 extern int DAT_00B58904;
+extern unsigned short DAT_00B58EA8;
+extern unsigned int DAT_00B58E08;
 extern unsigned int DAT_00B58E10;
 extern unsigned int DAT_00B58E18;
 extern unsigned char DAT_00B58E1C;
 extern unsigned int DAT_00B58E20;
+
+typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;
+template <> __declspec(nothrow) std::pair<std::list<unsigned short>::iterator, bool>::pair();
 
 void __cdecl Free(void *p);
 
@@ -541,6 +546,123 @@ int CNetLayerWindow::Service(unsigned int code)
         GrowWindow();
         unk934 = 0;
     }
+    return 1;
+}
+
+// FUNCTION: 0x00A42570
+int CNetLayerWindow::DeliverNextMessage(int channel)
+{
+    unsigned int endpointId;
+    void *data;
+    unsigned int dataSize;
+    unsigned short index;
+    unsigned short count;
+    unsigned int id;
+    unsigned short nextId;
+    unsigned int length;
+    void *block;
+
+    {
+        ReceiveCursor cursor;
+        if (channel == 1 && !unk184.ids.empty())
+            id = *unk184.ids.GetFirst(&cursor);
+        else if (channel == 0 && !unk194.ids.empty())
+            id = *unk194.ids.GetFirst(&cursor);
+        else
+            return 0;
+    }
+    if (static_cast<unsigned short>(id) == DAT_00B58EA8)
+        return 0;
+
+    data = 0;
+    layer->bufferPool->GetData(id, &data, &dataSize, &endpointId, &nextId, true);
+    if (data == 0)
+        return 0;
+
+    const unsigned char *header = static_cast<const unsigned char *>(data);
+    count = (header[8] << 8) + header[9];
+    if (count != 1)
+    {
+        // Every fragment must already be queued.
+        ReceiveCursor cursor;
+        if (channel == 1)
+            unk184.ids.GetFirst(&cursor);
+        else
+            unk194.ids.GetFirst(&cursor);
+        unsigned short available = 1;
+        while (cursor.second && available < count)
+        {
+            if (channel == 1)
+                unk184.ids.GetNext_0xC(&cursor);
+            else
+                unk194.ids.GetNext_0xC(&cursor);
+            if (cursor.second)
+                ++available;
+        }
+        if (count > available)
+            return 0;
+    }
+
+    if (count == 1)
+    {
+        for (unsigned int remaining = dataSize; remaining > 0; remaining -= length)
+        {
+            block = static_cast<char *>(data) + (dataSize - remaining);
+            const unsigned char *bytes = static_cast<const unsigned char *>(block);
+            if (static_cast<const FrameHeader *>(block)->extendedLength)
+                length = (((bytes[12] * 256 + bytes[13]) * 256 + bytes[10]) * 256) + bytes[11];
+            else
+                length = (bytes[10] << 8) + bytes[11];
+            length += DAT_00B58E10;
+            layer->DecodeAndDeliverFrame(connectionId, block, length);
+        }
+        if (channel == 1)
+            id = unk184.PopFront();
+        else
+            id = unk194.PopFront();
+        layer->bufferPool->ChangeRefCount(id, -1, 1);
+        return 1;
+    }
+
+    block = ::operator new(count * DAT_00B58E08 + DAT_00B58E10);
+    length = 0;
+    for (index = 1; index <= count; ++index)
+    {
+        if (index == 1)
+        {
+            memcpy(block, data, dataSize);
+            length += dataSize;
+            if (channel == 1)
+                id = unk184.PopFront();
+            else
+                id = unk194.PopFront();
+            layer->bufferPool->ChangeRefCount(id, -1, 1);
+        }
+        else
+        {
+            // Pool IDs occupy the low word of the GetData argument.
+            memcpy(&id, &DAT_00B58EA8, sizeof(DAT_00B58EA8));
+            if (channel == 1)
+            {
+                if (unk184.ids.size() != 0)
+                    id = unk184.PopFront();
+            }
+            else if (channel == 0 && unk194.ids.size() != 0)
+            {
+                id = unk194.PopFront();
+            }
+            data = 0;
+            layer->bufferPool->GetData(id, &data, &dataSize, &endpointId, &nextId, true);
+            data = static_cast<char *>(data) + DAT_00B58E10;
+            dataSize -= DAT_00B58E10;
+            memcpy(static_cast<char *>(block) + length, data, dataSize);
+            length += dataSize;
+            layer->bufferPool->ChangeRefCount(id, -1, 1);
+        }
+    }
+    __assume(index > count);
+    layer->DecodeAndDeliverFrame(connectionId, block, length);
+    ::operator delete(block);
     return 1;
 }
 

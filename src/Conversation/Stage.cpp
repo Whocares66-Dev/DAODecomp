@@ -2,6 +2,8 @@
 #include "ECBase/ECString.h"
 #include "Stage.h"
 #include "EC/Cutscene/Actor/ActionJumpToCamera.h"
+#include "EC/Cutscene/Actor/ActionJumpToPlace.h"
+#include "Math/VectorUA4f.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
@@ -494,4 +496,53 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
         else if (lookType == 1 || lookType == 3)
             ApplyLookAtHeight(secondTag, lookTargets, reinterpret_cast<int *>(&lookType));
     }
+}
+
+// FUNCTION: 0x007DC720
+void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
+{
+    if (!field_0x60)
+    {
+        CutscenePlayer *player = actor->player;
+        _ReadBarrier();
+        Stage &stage = *reinterpret_cast<Stage *>(&player->stageData);
+        if (reinterpret_cast<const Gff4::ImageView &>(stage).IsValid())
+        {
+            Math::Vector4f &position = *reinterpret_cast<Math::Vector4f *>(field_0x70);
+            Quaternion &orientation = *reinterpret_cast<Quaternion *>(field_0x80);
+            Math::Vector4f direction;
+            __declspec(align(16)) Quaternion rotation;
+            if (stage.GetPlacePose(&field_0x28, &position.x, &orientation.x) && !field_0x44.empty())
+            {
+                bool gotTarget = false;
+                {
+                    Math::Vector4f target(0.0f, 0.0f, 0.0f);
+                    if (reinterpret_cast<Stage *>(&actor->player->stageData)
+                            ->GetPlacePose(&field_0x44, &target.x, &direction.x))
+                    {
+                        direction.v = _mm_sub_ps(target.v, position.v);
+                        gotTarget = true;
+                    }
+                }
+                if (gotTarget)
+                {
+                    Math::Vector4f axis(0.0f, 0.0f, 1.0f);
+                    const float angle = static_cast<float>(Vector3::ToAngle(direction) * 0.017453279346227646);
+                    Quaternion *facing = rotation.FromAxisAngle(&axis.x, angle);
+                    reinterpret_cast<Math::VectorUA4f *>(&orientation)
+                        ->Math::VectorUA4f::VectorUA4f(*reinterpret_cast<const Math::VectorUA4f *>(facing));
+                }
+            }
+
+            CutscenePlayer *current = actor->player;
+            Vector3 *rotated =
+                Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotation), &current->stageOrientation,
+                                         reinterpret_cast<const Vector3 *>(&position));
+            position.v = _mm_add_ps(_mm_load_ps(&rotated->x), current->stagePosition.v);
+            actor->SnapToWalkmesh(&position.x);
+        }
+        field_0x60 = 1;
+    }
+    actor->SetModelPlace(reinterpret_cast<Math::Vector4f *>(field_0x70), true);
+    actor->SetStageLocalOrientation(*reinterpret_cast<const Quaternion *>(field_0x80), true);
 }

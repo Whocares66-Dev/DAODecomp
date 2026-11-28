@@ -20,8 +20,7 @@ class Batch : public General::Token, public Graphics::IMemoryFootprint
                                                            Graphics::MaterialInternalParamTemp::GetParam */
     virtual void SetStartIndex(unsigned int index);     // slot 6
     virtual int GetStartIndex();                        // slot 7
-    virtual void SetFont(void *font);                   /* new slot 8, not yet matched, named after
-                                                           Console::Console::SetFont */
+    virtual void SetVertexCount(unsigned int count);    // slot 8, FillSplats passes the pool vertex count
     virtual int GetVertexCount();                       /* new slot 9, not yet matched, named after
                                                            D3DDriver::D3DBatchIndex::GetVertexCount */
     virtual void SetMinVertexIndex(unsigned int index); // slot 10

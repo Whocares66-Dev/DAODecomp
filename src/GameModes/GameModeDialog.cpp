@@ -8,8 +8,12 @@ template <> const std::ctype<wchar_t> &__cdecl std::use_facet<std::ctype<wchar_t
 #include "GameModeDialog.h"
 #include "AnimBase.h"
 #include "C2DASource.h"
+#include "CCArea.h"
 #include "CCCreature.h"
 #include "CCObject.h"
+#include "EC/ChunkManager.h"
+#include "Graphics/ICamera.h"
+#include "Graphics/ISceneInstance.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
 #include "CRules.h"
@@ -1177,4 +1181,99 @@ bool GameModeDialog::BeginConversation()
     }
     SoundManager::Get()->LoadProject(&soundProjectName, 0);
     return true;
+}
+
+static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
+{
+    return Math::Vector4f((float)(a.x * b), (float)(a.y * b), (float)(a.z * b));
+}
+
+static __forceinline float DialogueNudgeScale()
+{
+    return 0.0006091594696044922f;
+}
+
+// FUNCTION: 0x0068D4B0
+void GameModeDialog::PlaceDialogueCamera()
+{
+    // The camera snaps: no blend time, default easing, no look-at focus point.
+    float seconds = 0.0f;
+    int easeKind = 0;
+    __m128 *focus = 0;
+    if (speakerId == -1 || !cameraRig)
+        return;
+    CCObject *obj = g_clientExoApp->GetObjectById(speakerId);
+    if (!obj)
+        return;
+    CCCreature *creature = obj->GetCreature();
+    CCObject *partner = static_cast<CCObject *>(GetCameraPartner());
+    Math::Vector4f eye(0.0f, 0.0f, 0.0f);
+    Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.8999999761581421);
+    Math::Vector4f delta, planar;
+    if (partner)
+    {
+        Math::Vector4f scratch;
+        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(obj->orientation),
+                                                    Vector3::Elevation(&obj->orientation), 0.0f);
+        q.Normalize();
+        if (creature)
+        {
+            typedef Math::Vector4f *(CCCreature::*EyesLocalOut)(float *);
+            Math::Vector4f *localEye = (creature->*reinterpret_cast<EyesLocalOut>(&CCCreature::EyesLocal))(&delta.x);
+            eye.v = reinterpret_cast<const Math::Vector4f *>(
+                        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&scratch), &q,
+                                                 reinterpret_cast<const Vector3 *>(localEye)))
+                        ->v;
+        }
+        else
+        {
+            delta.x = 0.0f;
+            delta.y = 0.0f;
+            delta.z = 1.0f;
+            eye.v = delta.v;
+        }
+        delta.x = eye.x;
+        delta.y = eye.y;
+        delta.z = 0.0f;
+        planar.x = partner->position.x;
+        planar.y = partner->position.y;
+        planar.z = 0.0f;
+        scratch.x = obj->position.x;
+        scratch.y = obj->position.y;
+        scratch.z = 0.0f;
+        delta.v = _mm_sub_ps(_mm_sub_ps(planar.v, scratch.v), delta.v);
+        if (creature)
+        {
+            offset.v =
+                static_cast<Math::Vector4f *>(Vector3::Scale3(&delta, &Vector3::Normalized(&scratch, &delta)->x, 0.9f))
+                    ->v;
+        }
+        else
+        {
+            offset.v = MultiplyVectorDouble(delta, 0.8999999761581421).v;
+        }
+    }
+    Math::Vector4f look(eye.x, eye.y, (float)(eye.z - 0.05999999865889549));
+    __m128 base = _mm_add_ps(obj->position.v, eye.v);
+    planar.x = (float)(offset.x * 0.9659258127212524 - offset.y * 0.258819043636322);
+    planar.y = (float)(offset.x * 0.258819043636322 + offset.y * 0.9659258127212524);
+    delta.x = planar.x;
+    delta.y = planar.y;
+    delta.z = offset.z;
+    __declspec(align(16)) Math::Vector4f position;
+    position.v = _mm_add_ps(base, delta.v);
+    cameraRig->SetPosition(&position, seconds, easeKind);
+    cameraRig->SetFOV(
+        (float)(40.0 / static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera())->GetAspectRatio()),
+        seconds, easeKind);
+    if (g_clientExoApp)
+    {
+        CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+        if (area && area->chunkManager_658)
+            area->chunkManager_658->streamPoint.v = position.v;
+    }
+    static float s_nudgeScale = DialogueNudgeScale();
+    look.x += planar.x * s_nudgeScale + planar.y * 0.03489949554204941;
+    look.y += planar.y * s_nudgeScale - planar.x * 0.03489949554204941;
+    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, focus);
 }

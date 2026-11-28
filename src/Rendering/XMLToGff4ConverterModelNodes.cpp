@@ -288,3 +288,118 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
     }
     PopNodeType();
 }
+
+static __forceinline bool HasChildDescendant(const std::vector<XML_Document_Node *>::const_iterator &child,
+                                             const ECBase::ECString &name)
+{
+    return (*child)->HasDescendant(&name);
+}
+
+// FUNCTION: 0x005A7090
+unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Document_Node *node, Gff4::FlatRef *ref)
+{
+    PushNodeType(node->GetName());
+    if (node->children.size() != 0)
+    {
+        Gff4::FlatFile *file = ref->file;
+        std::vector<unsigned> offsets;
+        const std::vector<XML_Document_Node *> &children = node->children;
+        for (std::vector<XML_Document_Node *>::const_iterator it = children.begin(); it != children.end(); ++it)
+        {
+            ECBase::ECString name = (*it)->GetName();
+            if (name.EqualsNoCase(L"NodeMesh") || name.EqualsNoCase(L"MeshHierarchy"))
+            {
+                if (!HasChildDescendant(it, L"CollisionObject"))
+                    continue;
+            }
+            if (name.EqualsNoCase(L"VertexData") || name.EqualsNoCase(L"IndexData"))
+            {
+                Gff4::FlatRef emptyChild;
+                emptyChild.file = 0;
+                ReadXMLPhysicsNodes(*it, &emptyChild);
+            }
+            else
+            {
+                unsigned offset;
+                if (name.EqualsNoCase(L"Node") || name.EqualsNoCase(L"BoneHierarchy"))
+                    offset = file->AllocStruct(tmplNode, 0);
+                else if (name.EqualsNoCase(L"NodeMesh") || name.EqualsNoCase(L"MeshHierarchy"))
+                    offset = file->AllocStruct(tmplMesh, 0);
+                else if (name.EqualsNoCase(L"CollisionObject"))
+                    offset = file->AllocStruct(tmplPhyCollisionObject, 0);
+                else if (name.EqualsNoCase(L"Shape"))
+                    offset = file->AllocStruct(tmplPhyShape, 0);
+                else if (name.EqualsNoCase(L"Joint"))
+                    offset = file->AllocStruct(tmplPhyJoint, 0);
+                else
+                {
+                    if (name.EqualsNoCase(L"CollisionObject"))
+                        continue;
+                    if (name.EqualsNoCase(L"BoundingBox"))
+                        continue;
+                    if (name.EqualsNoCase(L"Translation"))
+                        continue;
+                    if (name.EqualsNoCase(L"Rotation"))
+                        continue;
+                    if (name.EqualsNoCase(L"Scale"))
+                        continue;
+                    if (name.EqualsNoCase(L"Attribute"))
+                        continue;
+                    if (name.EqualsNoCase(L"Export"))
+                        continue;
+                    if (name.EqualsNoCase(L"NodePointLight"))
+                        continue;
+                    if (name.EqualsNoCase(L"NodeCloth"))
+                        continue;
+                    if (name.EqualsNoCase(L"NodeCrustHierarchy"))
+                        continue;
+                    if (name.EqualsNoCase(L"NodeWeapontrail"))
+                        continue;
+                    if (name.EqualsNoCase(L"NodeEmitter"))
+                        continue;
+                    if (name.EqualsNoCase(L"NodeEmitterGroup"))
+                        continue;
+                    continue;
+                }
+                offsets.push_back(offset);
+                Gff4::FlatRef child;
+                file->GetRefAtOffset(&child, offset);
+                ReadXMLPhysicsNodes(*it, &child);
+            }
+        }
+        if (!offsets.empty())
+        {
+            unsigned block = file->AddCountedBlock(offsets.size(), 0);
+            ref->SetOffsetField(ref->GetTemplateView().FindFieldById(6999), block);
+            std::pair<Gff4::FlatFile *, unsigned> list = file->GetBlockRef(block);
+            // The count is followed by (type word, byte offset) entries.
+            for (unsigned i = 0; i < offsets.size(); ++i)
+            {
+                const unsigned &childOffset = offsets[i];
+                std::pair<Gff4::FlatFile *, unsigned> entry(list.first,
+                                                            list.second + sizeof(unsigned) + i * 2 * sizeof(unsigned));
+                Gff4::FlatRef child;
+                WriteModelChildEntry(entry, *file->GetRefAtOffset(&child, childOffset));
+            }
+        }
+    }
+    ECBase::ECString name = node->GetName();
+    if (name.EqualsNoCase(L"ModelHierarchy"))
+        ReadXMLModelHierarchy(node, ref, false);
+    else if (name.EqualsNoCase(L"NodeMesh") || name.EqualsNoCase(L"MeshHierarchy"))
+        ReadXMLNodeMesh(node, ref, false);
+    else if (name.EqualsNoCase(L"Node") || name.EqualsNoCase(L"BoneHierarchy"))
+        ReadXMLNode(node, ref, false);
+    else if (name.EqualsNoCase(L"CollisionObject"))
+        ReadXMLCollisionObject(node, ref);
+    else if (name.EqualsNoCase(L"Shape"))
+        ReadXMLShape(node, ref);
+    else if (name.EqualsNoCase(L"Joint"))
+        ReadXMLJoint(node, ref);
+    else if (name.EqualsNoCase(L"VertexData"))
+        ReadXMLVertexData(node, ref);
+    else if (name.EqualsNoCase(L"IndexData"))
+        ReadXMLIndexData(node, ref);
+    PopNodeType();
+    return 1;
+}

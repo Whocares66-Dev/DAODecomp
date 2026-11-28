@@ -3,6 +3,9 @@
 #endif
 
 #include <windows.h>
+#include "dao_x87.h"
+#include "Graphics/Batch.h"
+#include "GraphicsStructures/AgeMapKey.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
@@ -11,6 +14,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "StringMap.h"
 #include "ECBase/ECString.h"
+#include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
@@ -770,5 +774,64 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         conjugate.y = c->y;
         conjugate.z = c->z;
         conjugate.w = c->w;
+    }
+}
+
+static __forceinline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &particle)
+{
+    double fraction;
+    if (particle.inverseLife == -1.0f)
+        return 0.0f;
+    if (particle.age < 0.0f)
+        goto expired;
+
+    fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife;
+    if (fraction >= 1.0f)
+        goto expired;
+    return static_cast<float>(fraction);
+
+expired:
+    return 1.0f;
+}
+
+static __forceinline unsigned PackSplatColor(const Math::PointUA4f &color)
+{
+    unsigned alpha = DAO_FloatToInt(color.w);
+    unsigned red = DAO_FloatToInt(color.x);
+    unsigned green = DAO_FloatToInt(color.y);
+    unsigned blue = DAO_FloatToInt(color.z);
+    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
+// FUNCTION: 0x00540090
+void GraphicsStructures::ObjectNodeEmitter::FillSplats()
+{
+    if (!emitterBlueprint->splat.spawnOnContact || !(splatObject->arr.size > 0))
+        return;
+
+    splatObject->unk4->SetFirstVertex(0);
+    splatObject->unk4->SetMinVertexIndex(splatObject->vertexPool->GetFirstVertex());
+    splatObject->unk4->SetVertexCount(splatObject->vertexPool->GetVertexCount());
+    splatObject->unk4->SetStartIndex(splatObject->vertexPool->GetFirstIndex());
+    splatObject->unk4->SetElementCount(splatObject->vertexPool->GetIndexCount());
+
+    if (!emitterBlueprint->splat.list.InlineSize())
+        return;
+
+    unsigned count = splatObject->arr.size;
+    Math::PointUA4f color(0.0f, 0.0f, 0.0f, 0.0f);
+    for (unsigned i = 0; i < count; ++i)
+    {
+        SplatObject *object = splatObject;
+        Splat &particle = object->arr[i];
+        float age = SplatPercentLifeElapsed(particle);
+        float scaleX, scaleY;
+        emitterBlueprint->EvaluateAgeMap(color, &scaleX, &scaleY, &emitterBlueprint->splat.list, age,
+                                         *reinterpret_cast<const Math::PointUA4f *>(object->colourMultiplier), 1.0f,
+                                         1.0f, 1.0f);
+        reinterpret_cast<Math::Vector4f &>(color).Saturate();
+        *reinterpret_cast<Math::Float4 *>(&color) = reinterpret_cast<Math::Vector4f &>(color).Scaled(255.0f);
+        unsigned argb = PackSplatColor(color);
+        splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }
 }
