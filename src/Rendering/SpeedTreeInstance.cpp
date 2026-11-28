@@ -388,9 +388,9 @@ void GraphicsStructures::SpeedTreeInstance::UpdateYawVector()
 // From
 // src/Rendering/0x005313C0_GraphicsStructures_SpeedTreeInstance_SetDrawDistance.cpp
 // FUNCTION: 0x005313C0
-void GraphicsStructures::SpeedTreeInstance::SetDrawDistance(unsigned char step)
+void GraphicsStructures::SpeedTreeInstance::SetDrawDistance(int step)
 {
-    drawDistanceStep = step;
+    drawDistanceStep = static_cast<unsigned char>(step);
     SetLodDistances();
 }
 

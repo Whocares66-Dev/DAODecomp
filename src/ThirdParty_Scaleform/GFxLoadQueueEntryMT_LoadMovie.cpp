@@ -5,13 +5,35 @@
 #include "gfx/GFxMovieClipLoader.h"
 #include "gfx/GFxAction.h"
 
-static GINLINE void SetNoAdvanceLocal(GFxASCharacter *ch, bool v)
+// FUNCTION: 0x00953A30
+GFxLoadQueueEntryMT_LoadMovie::GFxLoadQueueEntryMT_LoadMovie(GFxLoadQueueEntry *entry, GFxMovieRoot *root)
+    : GFxLoadQueueEntryMT(entry, root), NewCharId(GFxCharacterDef::CharId_EmptyMovieClip), CharSwitched(false),
+      BytesLoaded(0), FirstFrameLoaded(false)
 {
-    UInt16 &flags = *(UInt16 *)((UByte *)ch + 0x8C);
-    if (v)
-        flags |= 0x4;
+    bool stripped = false;
+    if (pQueueEntry->pCharacter)
+    {
+        pOldChar = pQueueEntry->pCharacter->ResolveCharacter(pMovieRoot);
+        if (pOldChar)
+            stripped = (pOldChar->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
+        NewCharId = pOldChar->GetId();
+    }
     else
-        flags &= ~0x4;
+    {
+        SInt level = pQueueEntry->Level;
+        if (level != -1)
+        {
+            GFxMovieRoot *movie = pMovieRoot;
+            if (movie->GetLevelMovie(level))
+                stripped = (movie->GetLevelMovie(level)->GetResourceMovieDef()->GetSWFFlags() &
+                            GFxMovieInfo::SWF_Stripped) != 0;
+            else if (movie->GetLevelMovie(0))
+                stripped =
+                    (movie->GetLevelMovie(0)->GetResourceMovieDef()->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0;
+        }
+    }
+    pPreloadTask = *new GFxMoviePreloadTask(pMovieRoot, pQueueEntry->URL, stripped, entry->QueitOpen);
+    pMovieRoot->GetTaskManager()->AddTask(pPreloadTask);
 }
 
 // FUNCTION: 0x00953BA0
@@ -92,7 +114,7 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
             *new GFxSprite(pmovieDef->GetDataDef(), pmovieDef, pMovieRoot, pparent, NewCharId, true);
         pnewChar->SetPlayState(GFxMovie::Stopped);
         if (!checkExtensions)
-            SetNoAdvanceLocal(pnewChar, true);
+            pnewChar->SetNoAdvanceLocalFlag();
 
         if (pQueueEntry->pCharacter)
         {
@@ -160,7 +182,7 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
             if (ptarget)
             {
                 if (!checkExtensions)
-                    SetNoAdvanceLocal(ptarget, false);
+                    ptarget->ClearNoAdvanceLocalFlag();
                 if (pmovieClipLoader)
                     pmovieClipLoader->NotifyOnLoadComplete(penv, ptarget, 0);
                 if (!FirstFrameLoaded)

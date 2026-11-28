@@ -5,6 +5,13 @@ namespace Gff4
 class TypeWord
 {
   public:
+    TypeWord()
+    {
+    }
+    operator unsigned int() const
+    {
+        return value;
+    }
     TypeWord(int x) : value(x)
     {
     }

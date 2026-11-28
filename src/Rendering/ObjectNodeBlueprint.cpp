@@ -105,7 +105,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const float *p
                                                                   const float *parentPosition4)
 {
     Quaternion local_80;
-    Quaternion::Multiply(&local_80, *(const Quaternion *)parentRotation4, *(const Quaternion *)localRot);
+    Quaternion::Multiply(&local_80, *(const Quaternion *)parentRotation4, *(const Quaternion *)&rotation);
     Math::Vector4f local_70;
     Math::Vector4f local_60;
 
@@ -213,15 +213,24 @@ void __stdcall GraphicsStructures::AddExportBinding(Object *owner, void *source,
     copy.destination = destination;
 }
 
+// FUNCTION: 0x00571ED0
+GraphicsStructures::ObjectNodeBlueprint::ObjectNodeBlueprint()
+    : rotation(true), translation(0.0f, 0.0f, 0.0f), scale(1.0f, 1.0f, 1.0f), children(0), soundMaterial(0),
+      exportValues(0)
+{
+    physicsDescription = 0;
+    drawBatch = 0;
+}
+
 // FUNCTION: 0x00572230
 void GraphicsStructures::ObjectNodeBlueprint::InitNode(void *ownerPointer, void *, void *nodePointer, void *)
 {
     Object *owner = static_cast<Object *>(ownerPointer);
     ObjectNode *node = static_cast<ObjectNode *>(nodePointer);
-    node->localRotation.x = localRot[0];
-    node->localRotation.y = localRot[1];
-    node->localRotation.z = localRot[2];
-    node->localRotation.w = localRot[3];
+    node->localRotation.x = rotation.x;
+    node->localRotation.y = rotation.y;
+    node->localRotation.z = rotation.z;
+    node->localRotation.w = rotation.w;
     node->restTranslation.v = translation.v;
     node->localScale.v = scale.v;
     node->owner = owner;

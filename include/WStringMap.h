@@ -54,6 +54,7 @@ template <class T> class WStringMap
         typename Map::iterator it;
         bool found;
     };
+    void EraseSharedTreeClipCache(FindResult *result); // 0x00A61FC0 for the animation tree cache
     FindResult Find(const ECBase::ECString &key);
     // GetFoundValue (0x005B78D0, ret 4): the found entry's value (node +0x28,
     // through the checked iterator), else the default; a reference (its callers

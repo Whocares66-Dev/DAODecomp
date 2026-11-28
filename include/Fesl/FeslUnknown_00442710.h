@@ -27,21 +27,21 @@ class FeslUnknown_00442710 : public FeslUnknown_0041CC30
     virtual FeslUnknown_0041E270 *vf0C(FeslUnknown_004424B0 *value, __int64 id,
                                        const char *name); // slot 3, 0x00443AC0
     virtual void vf10(FeslUnknown_004424B0 *value,
-                      FeslUnknown_0041E270 *entry);                  // slot 4, 0x00443790
-    virtual void vf14(int a, int b);                                 // slot 5, 0x004437E0
-    virtual FeslUnknown_0041E270 *FUN_00442710(__int64 id);          // slot 6, 0x00442710
-    virtual FeslUnknown_0041E270 *FUN_00442770(const char *name);    // slot 7, 0x00442770
-    virtual FeslUnknown_0041E270 *FUN_00442810(const unsigned *key); // slot 8, 0x00442810
-    virtual FeslUnknown_0041E270 *FUN_00442890(int value);           // slot 9, 0x00442890
-    virtual void *FUN_004431A0();                                    // slot 10, 0x004431A0
-    virtual char *FUN_004431F0();                                    // slot 11, 0x004431F0
-    virtual __int64 vf30();                                          // slot 12, 0x00443200
-    virtual void vf34(int a, int b, int c, int d);                   // slot 13, 0x00443D00
-    virtual void vf38(int a, int b, int c);                          // slot 14, 0x004431B0
-    virtual void vf3C(int a, int b, int c, int d);                   // slot 15, 0x00443E60
-    virtual void vf40(int a, int b, int c);                          // slot 16, 0x004431D0
-    virtual void vf44(int a, int b, int c);                          // slot 17, 0x00443C70
-    virtual void vf48(int a, int b, int c);                          // slot 18, 0x0048D0A0
+                      FeslUnknown_0041E270 *entry);                                       // slot 4, 0x00443790
+    virtual bool vf14(const FeslUnknown_004424B0 *key, const FeslUnknown_0041E270 *user); // slot 5, 0x004437E0
+    virtual FeslUnknown_0041E270 *FUN_00442710(__int64 id);                               // slot 6, 0x00442710
+    virtual FeslUnknown_0041E270 *FUN_00442770(const char *name);                         // slot 7, 0x00442770
+    virtual FeslUnknown_0041E270 *FUN_00442810(const unsigned *key);                      // slot 8, 0x00442810
+    virtual FeslUnknown_0041E270 *FUN_00442890(int value);                                // slot 9, 0x00442890
+    virtual void *FUN_004431A0();                                                         // slot 10, 0x004431A0
+    virtual char *FUN_004431F0();                                                         // slot 11, 0x004431F0
+    virtual __int64 vf30();                                                               // slot 12, 0x00443200
+    virtual void vf34(int a, int b, int c, int d);                                        // slot 13, 0x00443D00
+    virtual void vf38(int a, int b, int c);                                               // slot 14, 0x004431B0
+    virtual void vf3C(int a, int b, int c, int d);                                        // slot 15, 0x00443E60
+    virtual void vf40(int a, int b, int c);                                               // slot 16, 0x004431D0
+    virtual void vf44(int a, int b, int c);                                               // slot 17, 0x00443C70
+    virtual void vf48(int a, int b, int c);                                               // slot 18, 0x0048D0A0
     virtual void FUN_00443350(const unsigned char **packets,
                               unsigned count); // slot 19, 0x00443350
     virtual void FUN_004435B0(FeslUnknown_004424B0 *key,

@@ -8,7 +8,6 @@ class ExportValue
 {
   public:
     union {
-        __m128 row;
         float value;
         struct
         {
@@ -16,6 +15,15 @@ class ExportValue
         };
         int irow[4];
     };
+    __forceinline __m128 &GetRow()
+    {
+        return *reinterpret_cast<__m128 *>(irow);
+    }
+    __forceinline void SetRow(const __m128 &lanes)
+    {
+        _mm_store_ps(&x, lanes);
+    }
+    __declspec(property(get = GetRow, put = SetRow)) __m128 row;
     union {
         float *target;
         int *intTarget;
@@ -35,6 +43,9 @@ class ExportValue
     void Init(void *source);
     void Init(int *source);
     bool operator<(void *other);
+    ExportValue() : valueType(4)
+    {
+    }
     ExportValue(void *source);
     void Init2(void *source, wchar_t *name);
     ExportValue(int *source);

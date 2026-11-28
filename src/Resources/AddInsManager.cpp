@@ -1468,7 +1468,7 @@ bool AddInsManager::AddParsedEntry()
 {
     AddInRecord rec;
     ToAddInRecord(&rec);
-    if (!reinterpret_cast<AddInXmlEntry *>(this)->IsComplete())
+    if (!IsComplete())
     {
         records10.push_back(rec);
         ResetWorkingEntry();
@@ -1690,4 +1690,12 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
         out_record->v294.push_back(entry30.prereqs[i]);
     if (!entry30.unk180)
         SetModuleTalkTable(name, out_record->sortKey, false);
+}
+
+// FUNCTION: 0x005EE150
+bool AddInsManager::IsComplete()
+{
+    if (!entry30.w0.empty() && entry30.w12.WideToLongSigned() != -1 && entry30.unk170 != -1)
+        return true;
+    return false;
 }

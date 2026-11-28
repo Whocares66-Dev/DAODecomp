@@ -52,5 +52,4 @@ struct AddInXmlEntry
     AddInXmlEntry(const AddInXmlEntry &other);            // 0x005F2A90
     ~AddInXmlEntry();                                     // 0x005F1FC0
     AddInXmlEntry &operator=(const AddInXmlEntry &other); // 0x005F26E0
-    bool IsComplete();                                    // 0x005EE150
 };

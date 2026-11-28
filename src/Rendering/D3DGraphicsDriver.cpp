@@ -1114,6 +1114,40 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *st
     return batch;
 }
 
+// FUNCTION: 0x0086AB90
+Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuffer, void *streamList,
+                                                                  unsigned int indexCount, unsigned int primitiveType,
+                                                                  int firstVertex, int startIndex, int minVertexIndex,
+                                                                  void *elements, int vertexCount, int,
+                                                                  bool alternateType)
+{
+    typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
+    Streams &streams = *static_cast<Streams *>(streamList);
+    D3DBatchIndex *batch = 0;
+    Graphics::VertexStreamMask mask;
+    unsigned usage, texcoords;
+    unsigned char colors;
+    int *declarationElements = static_cast<int *>(elements);
+    GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
+    mask.SetUsage(usage);
+    mask.SetTexCoords(texcoords);
+    mask.SetColors(colors);
+    unsigned type = s_primitiveTypeToD3D[primitiveType];
+    unsigned primitiveCount = GetPrimitiveCount(indexCount, type);
+    D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
+    int typeTag = alternateType ? 0x17 : 2;
+    batch = new D3DBatchIndex(typeTag, primitiveCount, type, firstVertex, vertexCount, startIndex, minVertexIndex,
+                              declaration);
+    memcpy(batch->member0C.unk0, &mask, sizeof(mask));
+    unsigned streamCount = streams.InlineSize();
+    for (unsigned i = 0; i < streamCount; ++i)
+    {
+        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].unk8, streams[i].stride, false);
+    }
+    batch->SetIndexStream(indexBuffer);
+    return batch;
+}
+
 // FUNCTION: 0x0086ADF0
 bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool windowed)
 {

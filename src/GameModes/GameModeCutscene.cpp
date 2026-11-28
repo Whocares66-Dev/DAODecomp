@@ -357,3 +357,65 @@ int GameModeCutscene::RegisterClass()
     }
 }
 #pragma warning(pop)
+
+#include "CCArea.h"
+#include "CCModule.h"
+template <class T> __forceinline T &ArrayAt(ECBase::ECDynArray<T> &a, unsigned int i)
+{
+    if (i < a.size())
+    {
+        if (!(i < a.size()))
+            _invalid_parameter_noinfo();
+        T *result = a.RawFirst();
+        _ReadWriteBarrier();
+        result += i;
+        return *result;
+    }
+    return ECBase::ECDynArray<T>::s_default;
+}
+// FUNCTION: 0x00692C60
+void GameModeCutscene::Update(float dt)
+{
+    if (player != 0)
+    {
+        if (player->Update(dt))
+        {
+            if (cameraRig != 0)
+            {
+                CCArea *area = g_clientExoApp->GetModule()->CurrentArea();
+                if (area != 0)
+                {
+                    Graphics::ISceneInstance *scene = area->scene;
+                    unsigned int focus = (unsigned int)scene->focusObject;
+                    unsigned int obj = (unsigned int)area->RoomAt(&cameraRig->finalPosition);
+                    if (focus != obj)
+                    {
+                        scene->SetFocusObject(obj);
+                    }
+                    unsigned int count = area->soundObjectIds.size();
+                    unsigned int i = 0;
+                    if (i < count)
+                    {
+                        do
+                        {
+                            unsigned int *q = &ArrayAt(area->soundObjectIds, i);
+                            CCObject *o = g_clientExoApp->GetObjectById(*q);
+                            if (o != 0 && o->vf40() != 0)
+                            {
+                                o->AIUpdate(dt);
+                            }
+                            ++i;
+                        } while (i < count);
+                    }
+                }
+            }
+        }
+        else
+        {
+            MarkFinished();
+            GameMode::Update(dt);
+            return;
+        }
+    }
+    GameMode::Update(dt);
+}

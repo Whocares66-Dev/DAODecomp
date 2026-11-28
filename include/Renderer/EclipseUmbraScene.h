@@ -67,8 +67,13 @@ class EclipseUmbraScene
     void RemoveNode(Graphics::IRenderableNode *node);                     // 0x004675D0
     void RemoveObject(Graphics::IBaseObject *objectInterface);            // 0x00467670
     void SetCutoff(float value, bool force);                              // 0x004670C0
-    void UpdateEmitters();                                                // 0x00467380
-    void UpdateUmbraCamera(ICameraInternal *cam);                         // 0x00466A20
+    void ResolveVisibilityAndDraw(void *camera);                          // 0x00467050
+    __forceinline void RemoveObject(void *objectInterface)
+    {
+        RemoveObject(static_cast<Graphics::IBaseObject *>(objectInterface));
+    }
+    void UpdateEmitters();                        // 0x00467380
+    void UpdateUmbraCamera(ICameraInternal *cam); // 0x00466A20
 
     // VC8 pads 12 bytes after the vptr (+0x04..+0x0F) due to 16-byte alignment of
     // Math::Vector4f unk30.

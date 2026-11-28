@@ -42,6 +42,9 @@ class Vector4f
     __forceinline Vector4f()
     {
     }
+    __forceinline explicit Vector4f(__m128 value) : v(value)
+    {
+    }
     __forceinline Vector4f(float x_, float y_, float z_)
     {
         x = x_;

@@ -143,10 +143,10 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructRead
     Math::Float4 buf;
     Math::VectorUA4f *def = &reinterpret_cast<Math::VectorUA4f *>(&tmp)->Math::VectorUA4f::VectorUA4f(true);
     float *p = static_cast<float *>(reader->ReadFloatVector4ById(&buf, 0x17a0, def));
-    node->localRot[0] = p[0];
-    node->localRot[1] = p[1];
-    node->localRot[2] = p[2];
-    node->localRot[3] = p[3];
+    node->rotation.x = p[0];
+    node->rotation.y = p[1];
+    node->rotation.z = p[2];
+    node->rotation.w = p[3];
     return true;
 }
 

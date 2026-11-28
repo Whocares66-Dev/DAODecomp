@@ -472,6 +472,8 @@ class GFxCharacterHandle : public GNewOverrideBase
 
 class GFxASCharacter : public GFxCharacter, public GASObjectInterface
 {
+    friend class GFxLoadQueueEntryMT_LoadMovie;
+
   protected:
     GPtr<GFxMovieDefImpl> pDefImpl;
 

@@ -181,7 +181,7 @@ int Pathfinding::World::StepPath(void *start, void *goal, unsigned int params, P
     if (e != 0)
     {
         pathfinder.areaGrid = e;
-        Grid *g = (Grid *)e->unk0;
+        Grid *g = e->grid;
         if (g != 0 && 0 < g->columns && 0 < g->rows)
         {
             result = pf->Step(start, goal, pp);

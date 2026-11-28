@@ -811,3 +811,47 @@ void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest *request)
         } while (!found);
     }
 }
+
+template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+namespace Renderer
+{
+void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
+}
+
+// FUNCTION: 0x004578D0
+void Renderer::ProcessFBEffectRequests()
+{
+    if (s_pendingFBEffectRequests->RawFirst() != 0)
+    {
+        int cnt = reinterpret_cast<ECBase::ECDynArray<FBEffectRequest *> *>(s_pendingFBEffectRequests)->size();
+        if (cnt != 0)
+        {
+            ECBase::ECString name;
+            ECBase::ECDynArray<FrameBufferEffect *> effects(0);
+            ECBase::ECDynArray<FBEffectRequest *> *pending =
+                reinterpret_cast<ECBase::ECDynArray<FBEffectRequest *> *>(s_pendingFBEffectRequests);
+            s_pendingFBEffectRequests = new ECBase::ECDynArray<unsigned int>(0);
+            int index = pending->InlineSize() - 1;
+            while (index >= 0)
+            {
+                FBEffectRequest *request = (*pending)[index];
+                reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pending)->RemoveAt(index);
+                name = request->file;
+                if (!IsFBEffectFileLoaded(&name))
+                {
+                    s_loadedFBEffectFileNames.push_back(name);
+                    LoadFrameBufferEffects(name, &effects);
+                    MergeLoadedFBEffects(request, &effects);
+                }
+                else
+                {
+                    ApplyFBEffectRequestToLoaded(request);
+                }
+                index = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pending)->size() - 1;
+                delete request;
+            }
+            delete pending;
+        }
+    }
+}

@@ -607,9 +607,10 @@ Gff4::Handle Gff4::BlockRef::ResolveStruct()
         {
             unsigned int *q = ReadDword(&tmp);
             *q &= 0xbfffffff;
+            unsigned int word = *q;
             r.unk4 = 0;
             r.block = child;
-            r.typeWord = *q;
+            r.typeWord.value = word;
             return r;
         }
     }
@@ -1010,4 +1011,23 @@ ECBase::ECString Gff4::BlockRef::GetListElementString(int index)
         return child->ReadStringChecked(index, TypeWord(offset));
     }
     return ECBase::ECString();
+}
+
+// FUNCTION: 0x00643310
+Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field)
+    {
+        Gff4::TypeWord tw = field->typeWord;
+        unsigned char ref = (unsigned char)((tw.value >> 29) & 1);
+        if (ref)
+        {
+            tw.value &= 0xdfffffff;
+            return Gff4::Handle(block, field->unk08 + unk4, tw);
+        }
+    }
+    return Gff4::Handle(0);
 }

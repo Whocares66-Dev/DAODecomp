@@ -1,6 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ModelExport.h"
@@ -119,8 +120,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                     // 0x004137B0; no name known (Stub::ReturnZero);
     virtual ~ObjectNodeBlueprint(); // 0x00571CA0
     virtual void GetMemoryFootprint(int *a, int *b); // 0x00571990
-    float localRot[4];                               // +0x4, the rest rotation (structs.csv: Math::VectorUA4f
-                                                     // rotation; ObjectNode copies it)
+    Math::VectorUA4f rotation;                       // +0x4, the rest rotation (ObjectNode copies it)
     char pad14[0x20 - 0x14];
     Math::Vector4f translation; // +0x20, the rest translation
                                 // (ComputeBindMatrices 0x005718C3)

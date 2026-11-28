@@ -13,7 +13,7 @@ namespace
 
 __forceinline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
 {
-    return reinterpret_cast<Pathfinding::Grid *>(entry->unk0);
+    return entry->grid;
 }
 
 // The march uses this storage for its direction, then for the ring traversal.

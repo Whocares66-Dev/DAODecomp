@@ -30,7 +30,7 @@ class CGameObject
     virtual void vf38();                /* new slot 14, not yet matched */
     virtual void *AsEffectsHolder();    /* new slot 15, not yet matched, named after
                                            CCArea::AsEffectsHolder */
-    virtual void vf40();                /* new slot 16, not yet matched */
+    virtual int vf40();                 /* new slot 16, not yet matched */
     virtual void vf44();                /* new slot 17, not yet matched */
     virtual void vf48();                /* new slot 18, not yet matched */
     virtual void vf4C();                /* new slot 19, not yet matched */

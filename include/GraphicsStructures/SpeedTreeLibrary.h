@@ -45,11 +45,12 @@ class SpeedTreeLibrary
     bool IsAcceptingTrees() const;                                 // 0x0052BF90
     SpeedTreeModel *FindModelByName(const ECBase::ECString &name); // 0x00532E60
     bool AddTree(ECBase::ECString &sptName, float size,
-                 float sizeVariance);   // 0x00536D30
-    bool FinishLoading();               // 0x00537400
-    void LoadWinds(void *windSettings); // 0x005369C0
-    void UpdateModels();                // 0x00532A10
-    void UpdateWinds(float dt);         // 0x0052ED90
+                 float sizeVariance);             // 0x00536D30
+    bool FinishLoading();                         // 0x00537400
+    void LoadWinds(void *windSettings);           // 0x005369C0
+    SpeedTreeModel *GetModel(unsigned int index); // 0x00531B20
+    void UpdateModels();                          // 0x00532A10
+    void UpdateWinds(float dt);                   // 0x0052ED90
 
     CSpeedWind winds[5];                                 // +0x004
     CSpeedWind extraWind;                                // +0x018

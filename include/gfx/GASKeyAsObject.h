@@ -45,6 +45,8 @@ class GASKeyAsObject : public GASObject
   public:
     GASKeyAsObject(GFxKeyboardState *keyArg); // 0x00939F00
 
+    virtual bool GetMember(GASEnvironment *env, const GASString &name, GASValue *value); // 0x0093BD90
+
     ObjectType GetObjectType() const
     {
         return Object_Key;

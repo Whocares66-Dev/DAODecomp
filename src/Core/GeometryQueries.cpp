@@ -276,3 +276,41 @@ float __stdcall Geometry::AngleToSphereEdgeDegrees(const Math::Vector4f *start, 
     Vector3 *nd2 = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&dir);
     return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&v), nd2);
 }
+
+static __forceinline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return Math::Vector4f(_mm_add_ps(a.v, b.v));
+}
+
+static __forceinline Math::Vector4f LineDifference(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return Math::Vector4f(_mm_sub_ps(a.v, b.v));
+}
+
+static __forceinline float SquareLineComponent(float value)
+{
+    return value * value;
+}
+
+static __forceinline float LineDot(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return a.y * b.y + a.x * b.x + a.z * b.z;
+}
+
+static __forceinline float LineLengthSquared(const Math::Vector4f &v)
+{
+    return SquareLineComponent(v.y) + SquareLineComponent(v.x) + SquareLineComponent(v.z);
+}
+
+// FUNCTION: 0x004EE610
+Math::Vector4f Geometry::ProjectOnLine(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *p)
+{
+    static Math::Vector4f s_lineDir(0.0f, 0.0f, 0.0f);
+    s_lineDir.v = LineDifference(*b, *a).v;
+    float len2 = LineLengthSquared(s_lineDir);
+    if (len2 != 0.0f)
+    {
+        len2 = LineDot(LineDifference(*p, *a), s_lineDir) / len2;
+    }
+    return LineSum(*a, Math::Vector4f(len2 * s_lineDir.x, len2 * s_lineDir.y, len2 * s_lineDir.z));
+}

@@ -24,13 +24,7 @@ class PhysicsObject
 } // namespace Physics
 
 #include "Physics/MemoryStream.h" // verified class header (tools/adopt.py)
-// Supply the static member declaration from 0x008377B0_Math_Vector4f_Copy.cpp
-// alongside the explicit Vector4f constructor in the shared header.
-#define explicit                                                                                                       \
-    static Vector4f *Copy(Vector4f *dst, const Vector4f *src);                                                         \
-    explicit
 #include "Math/Sphere.h"
-#undef explicit
 
 // the PhysX groups mask built from the description's bits (a plain 16-byte
 // value; copied through Vector4f::Copy)

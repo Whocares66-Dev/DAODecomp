@@ -22,3 +22,9 @@ bool Multithreading::Semaphore::Release(long count)
     ReleaseSemaphore(handle, count, 0);
     return true;
 }
+
+// FUNCTION: 0x004E64D0
+Multithreading::Semaphore::Semaphore(int initial, int maximum)
+{
+    handle = CreateSemaphoreW(NULL, initial, maximum, NULL);
+}

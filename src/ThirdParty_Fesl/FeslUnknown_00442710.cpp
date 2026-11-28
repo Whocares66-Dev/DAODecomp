@@ -3,6 +3,8 @@
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00422490.h"
 #include "Fesl/FeslUnknown_004424B0.h"
+#include "Fesl/FeslUnknown_004422B0.h"
+#include "Fesl/FeslUnknown_00443450.h"
 #include <intrin.h>
 #include <new>
 #include <string.h>
@@ -149,6 +151,34 @@ void FeslUnknown_00442710::FUN_004437C0(FeslUnknown_004424B0 *value, __int64 id,
 {
     FUN_00443630(value, id, name);
     _ReadWriteBarrier();
+}
+
+// Searches the user list for a matching user and key.
+// FUNCTION: 0x004437E0
+bool FeslUnknown_00442710::vf14(const FeslUnknown_004424B0 *key, const FeslUnknown_0041E270 *user)
+{
+    if (user && key)
+    {
+        FeslUnknown_004422B0 visited((FeslUnknown_0041CE70("EASTL set")));
+        FeslUnknown_00422490 *node = unk18;
+        while (node)
+        {
+            FeslUnknown_00443450 *entry = 0;
+            if (node)
+            {
+                entry = static_cast<FeslUnknown_00443450 *>(node->GetValue());
+                node = node->next;
+            }
+            if (user == &entry->user)
+            {
+                FeslUnknown_00442250 keys(entry->keys);
+                FeslUnknown_00442250::Iterator found = keys.FUN_00442250(*key);
+                if (found.node != keys.EndNode())
+                    return true;
+            }
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x00443AC0

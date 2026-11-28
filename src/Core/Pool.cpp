@@ -744,3 +744,61 @@ void *ECPrivate::Pool::SplitBlock(void *block, unsigned int newSize)
     }
     return 0;
 }
+
+// FUNCTION: 0x004B9C80
+bool ECPrivate::Pool::ExtractPrintableText(void *block, void *out, int maxChars)
+{
+    int remain = reinterpret_cast<Block *>(this)->GetFooterTag(block);
+    int room = maxChars - 1;
+    unsigned short *src = (unsigned short *)((char *)block + 0x10);
+    unsigned short *dst = (unsigned short *)out;
+    unsigned short *start = src;
+    bool first = true;
+    bool wrote = false;
+
+    int n = 0;
+    while (remain > 0)
+    {
+
+        if (room <= 0)
+            break;
+        if (*src >= 0x21)
+        {
+            do
+            {
+                if (*src > 0x7e || remain <= 0)
+                    break;
+                src++;
+                n++;
+                remain -= 2;
+            } while (*src >= 0x21);
+            if (n >= 3)
+            {
+                if (!first)
+                {
+                    *dst++ = 0x20;
+                    room--;
+                }
+                if (room > 0)
+                {
+                    if (n >= room)
+                        n = room;
+                    memcpy(dst, start, n * 2);
+                    room -= n;
+                    dst += n;
+                    first = false;
+                    wrote = true;
+                }
+            }
+        }
+        n = 0;
+        while ((*src < 0x21 || *src > 0x7e) && remain > 0 && room > 0)
+        {
+            src = (unsigned short *)((char *)src + 1);
+            remain--;
+        }
+        start = src;
+    }
+    *dst = 0;
+    return wrote;
+}

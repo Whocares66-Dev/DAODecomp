@@ -37,13 +37,6 @@ template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::v
 extern CClientExoApp *g_clientExoApp;
 extern CClientOptions *g_ClientOptions;
 
-// Each entry pairs an active party creature with its selection state.
-struct ActivePartyMember
-{
-    CCCreature *creature;
-    bool selected;
-};
-
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 // FUNCTION: 0x0076EA90
@@ -168,7 +161,7 @@ bool CameraControllerExplore::IsTacticalCamera()
 bool CameraControllerExplore::IsPanDragging()
 {
     int atNoPoint;
-    if (panDragAnchor[0] == s_noPanDragPoint.x && panDragAnchor[1] == s_noPanDragPoint.y)
+    if (panDragAnchor.x == s_noPanDragPoint.x && panDragAnchor.y == s_noPanDragPoint.y)
     {
         atNoPoint = 1;
     }
@@ -465,6 +458,30 @@ void CameraControllerExplore::OnZoomChanged(float zoom)
     CameraControllerBase::OnZoomChanged(zoom);
 }
 
+// FUNCTION: 0x0076F890
+CameraControllerExplore::CameraControllerExplore(CameraRig *sceneCamera)
+    : CameraControllerBase(sceneCamera), focus(0, 0, 0), targetLastPosition(0, 0, 0), viewer(0), dragPanOffset(0, 0, 0),
+      panOffset(0, 0, 0), flatForward(0, 0, 0), flatRight(0, 0, 0)
+{
+    tacticalViewFlag = 0;
+    zoomSetting = 1.0f;
+    closePitchDegrees = s_closeViewPitchDegrees;
+    roofFadeOn = 0;
+    keptPitchDegrees = 65505.0f;
+    roomLevel = 0;
+    tacticalBlocked = 0;
+    roofCutoffHeight = 0.0f;
+    panDragAnchor.x = s_noPanDragPoint.x;
+    panDragAnchor.y = s_noPanDragPoint.y;
+    partyHeight = 0.0f;
+    pullSpeed = 0.0f;
+    usageTimer = 0.0f;
+    usageCloseSeconds = 0;
+    usageZoomSum = 0.0f;
+    usageTacticalSeconds = 0;
+    usageSeconds = 0;
+}
+
 // FUNCTION: 0x0076FB60
 void CameraControllerExplore::StepFocusEase(float dt, CCObject *target)
 {
@@ -582,7 +599,7 @@ void CameraControllerExplore::SyncZoomToScene()
     void *target = FindCreature(targetId);
     if (target != 0)
     {
-        *(__m128 *)&targetLastPosition = *(__m128 *)((char *)target + 0x120);
+        *(__m128 *)&targetLastPosition = static_cast<CCObject *>(target)->position.v;
     }
     // 0x0076F720 does not read ecx; this caller passes this there
     typedef void *(__thiscall * ChunkManagerGetter)(CameraControllerExplore *);
@@ -694,7 +711,7 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
         {
             step = (float)(step * -1.0);
         }
-        partyHeight = partyHeight + step;
+        partyHeight = static_cast<volatile float &>(partyHeight) + step;
     }
 }
 
@@ -786,14 +803,14 @@ void CameraControllerExplore::OnTargetChanged(void *target, void *p2)
     {
         if (tacticalViewFlag == 1)
         {
-            *(__m128 *)&panOffset = _mm_sub_ps(*(__m128 *)&focus, *(__m128 *)((char *)target + 0x120));
+            *(__m128 *)&panOffset = _mm_sub_ps(*(__m128 *)&focus, static_cast<CCObject *>(target)->position.v);
             panOffset.z = 0.0f;
         }
         else if (p2 != 0)
         {
             BeginFocusEase((CCObject *)(target), (CCObject *)(p2));
         }
-        *(__m128 *)&targetLastPosition = *(__m128 *)((char *)target + 0x120);
+        *(__m128 *)&targetLastPosition = static_cast<CCObject *>(target)->position.v;
     }
 }
 
@@ -843,14 +860,14 @@ static __forceinline void AddVec4(Math::Vector4f &dst, const Math::Vector4f &rhs
 void CameraControllerExplore::KeepInView(CCObject *leader, PartyMembers *partyList)
 {
     static float s_keepInViewMarginFraction = 0.25f;
-    if (panDragAnchor[0] != s_noPanDragPoint.x || panDragAnchor[1] != s_noPanDragPoint.y)
+    if (panDragAnchor.x != s_noPanDragPoint.x || panDragAnchor.y != s_noPanDragPoint.y)
     {
         *(__m128 *)&panOffset = _mm_add_ps(*(__m128 *)&dragPanOffset, *(__m128 *)&panOffset);
         ((volatile Math::Vector4f *)&dragPanOffset)->x = 0.0f;
         ((volatile Math::Vector4f *)&dragPanOffset)->y = 0.0f;
         ((volatile Math::Vector4f *)&dragPanOffset)->z = 0.0f;
-        panDragAnchor[0] = s_noPanDragPoint.x;
-        panDragAnchor[1] = s_noPanDragPoint.y;
+        panDragAnchor.x = s_noPanDragPoint.x;
+        panDragAnchor.y = s_noPanDragPoint.y;
     }
     struct Local
     {
@@ -1033,4 +1050,68 @@ void CameraControllerExplore::Update(float dt)
     UpdateCollisionMode();
     ReleaseBlockedTactical();
     UpdateUsageStats(dt);
+}
+
+static __forceinline void Stop(Camera::VectorEase &ease)
+{
+    ease.active = 0;
+    ease.fraction = 0.0f;
+    ease.elapsed = 0.0f;
+    ease.length = 0.0f;
+}
+
+static __forceinline void Stop(FloatRamp &ramp)
+{
+    ramp.t = 0.0f;
+    ramp.active = 0;
+    ramp.elapsed = 0.0f;
+    ramp.duration = 0.0f;
+}
+
+// FUNCTION: 0x007707D0
+void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
+{
+    if (tacticalViewFlag != 0)
+        return;
+    CCObject *target = param1;
+    param1 = (CCObject *)target->CGameObject_data.Get();
+    // Reuse the dead argument slots for distance/duration and destination height.
+    union {
+        bool followed;
+        float start;
+    } temp;
+    temp.followed = followedObjects.Contains(&param1);
+    Math::Vector4f *endPosition;
+    Math::Vector4f *startPosition;
+    if (focusEase.active)
+    {
+        endPosition = &target->position;
+        startPosition = reinterpret_cast<Math::Vector4f *>(&focusEase.current);
+        *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
+        if (*(float *)&param1 > s_focusEaseMaxDistance)
+        {
+            Stop(focusEase);
+            Stop(heightRamp);
+            return;
+        }
+
+        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        *(float *)&from = target->GetHeight(temp.followed);
+        heightRamp.Begin(&heightRamp.current, (float *)&from, *(float *)&param1);
+        return;
+    }
+    endPosition = &target->position;
+    startPosition = &from->position;
+    *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
+    if (*(float *)&param1 <= s_focusEaseMaxDistance)
+    {
+        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        *(float *)&from = target->GetHeight(temp.followed);
+        temp.start = targetHeight;
+        heightRamp.Begin(&temp.start, (float *)&from, *(float *)&param1);
+    }
 }

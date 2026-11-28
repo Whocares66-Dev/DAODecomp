@@ -44,6 +44,7 @@ class Attribute<TlkString, L, S, N> : public IAttribute, public L<TlkString>, pu
         return this->value;
     }
     T *GetValueAddress();
+    ECBase::ECString GetText(); // 0x005DDE50
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
 };
 } // namespace SmartData

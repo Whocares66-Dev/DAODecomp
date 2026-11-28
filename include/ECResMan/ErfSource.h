@@ -5,6 +5,8 @@
 #include "ECFileAccess/FileAccess.h"
 #include "Resource.h"
 
+class CBWCBase;
+
 namespace ECResMan
 {
 // sizeof 0xD0 (proven-class-sizes; RIMSource's Task base starts at +0xD0).
@@ -36,7 +38,7 @@ class ErfSource : public ResourceSource
     int unk90;
     int id;                     // +0x94
     unsigned char keyCheck[16]; // +0x98
-    int unkA8;
+    CBWCBase *cipher;           // +0xA8
     int unkAC;
     int key0;
     int key1;

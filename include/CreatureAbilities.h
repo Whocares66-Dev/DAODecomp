@@ -52,8 +52,10 @@ class CreatureAbilities
                              ECBase::ECString *itemTag); // 0x0062BFA0
     void SaveQuickbars(Gff4::BlockRef *saveStruct);      // 0x0062B1E0
     void SetInstanceError(int abilityId, int errorStrRef,
-                          ECBase::ECString *itemTag);    // 0x0062AFD0
-    ~CreatureAbilities();                                // 0x0062D380
+                          ECBase::ECString *itemTag); // 0x0062AFD0
+    ~CreatureAbilities();                             // 0x0062D380
+    // 0x0062B020 (<int, QuickslotEntry *>): deletes every value, then clears the map; the map in ecx
+    template <class K, class V> static void __fastcall DeleteAndClearMap(std::map<K, V> &map);
     ECBase::ECString GetModuleOverrideListWithCurrent(); // 0x0062A560
     void LoadQuickbars(Gff4::BlockRef *saveStruct);      // 0x0062C3D0
     void AddOrUpdateInstance(int abilityId, int type, unsigned int itemId,

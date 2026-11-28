@@ -42,13 +42,8 @@ void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)
     stream >> *value;
 }
 
-// FUNCTION: 0x00458520
-void __cdecl String::FromFloat(float *value, ECBase::ECString *textOut)
-{
-    std::wstringstream ss;
-    ss << *value;
-    textOut->Assign(ss.str().c_str());
-}
+// FUNCTION: 0x00458520 String::FromFloat
+extern __declspec(selectany) void(__cdecl *const g_fromFloatEntry)(float *, ECBase::ECString *) = &String::FromFloat;
 
 // FUNCTION: 0x0052BEC0
 void __cdecl String::StripPathAndExtension(ECBase::ECString *s)

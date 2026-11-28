@@ -108,6 +108,9 @@ class AnimBase
                              void *handle); // 0x00A60260
     static bool LoadAppearanceModels(void *animBase, void *nameList, int mask, int unused,
                                      void *appearance); // 0x006A1180
+    // 0x006A1180 as BuildAppearanceModel 0x006C0DE0 calls it: its bool argument is pushed without
+    // widening (the callee's own body takes the dword)
+    static bool LoadAppearanceModels(void *animBase, void *nameList, int mask, bool unused, void *appearance);
     static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
                                            unsigned char gender, unsigned char gender2,
                                            unsigned char isOverride);                            // 0x006A1470

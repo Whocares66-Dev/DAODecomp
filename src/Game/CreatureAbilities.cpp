@@ -656,3 +656,34 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
     }
     lastQueuedAbilities.std::vector<Elem8>::operator=(*list);
 }
+
+typedef QuickbarMap::Tree::_Mybase QuickbarTree;
+template <> void QuickbarTree::_Erase(_Nodeptr);
+template <> __declspec(noinline) void QuickbarTree::const_iterator::_Inc()
+{
+    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
+    if (_Isnil(_Ptr))
+    {
+        _SCL_SECURE_OUT_OF_RANGE;
+    }
+    else if (!_Isnil(_Right(_Ptr)))
+        _Ptr = _Min(_Right(_Ptr));
+    else
+    {
+        _Nodeptr p;
+        while (!_Isnil(p = _Parent(_Ptr)) && _Ptr == _Right(p))
+            _Ptr = p;
+        _Ptr = p;
+    }
+}
+
+// FUNCTION: 0x0062B020
+template <>
+void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries)
+{
+    for (std::map<int, QuickslotEntry *>::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
+}

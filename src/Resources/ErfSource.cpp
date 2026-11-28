@@ -46,7 +46,7 @@ static __forceinline void SetFileSize(Resource *r, unsigned int n)
 
 // FUNCTION: 0x004CE190
 ECResMan::ErfSource::ErfSource()
-    : ResourceSource(L"", 0, false), unk8C(0), unk90(0), id(0), unkA8(0), key0(0), key1(0), resources(0)
+    : ResourceSource(L"", 0, false), unk8C(0), unk90(0), id(0), cipher(0), key0(0), key1(0), resources(0)
 {
 }
 
@@ -115,10 +115,10 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                         ((volatile unsigned *)keyCheck)[2] = h22.data[8];
                         ((volatile unsigned *)keyCheck)[3] = h22.data[9];
                         _ReadWriteBarrier();
-                        if (unkA8 != 0)
+                        if (cipher != 0)
                         {
-                            ::operator delete(reinterpret_cast<void *>(unkA8));
-                            unkA8 = 0;
+                            ::operator delete(cipher);
+                            cipher = 0;
                         }
                         unsigned int kind = unk90 & 0xf0;
                         switch (kind)
@@ -127,11 +127,11 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                             result = true;
                             break;
                         case 0x10:
-                            unkA8 = reinterpret_cast<int>(new CBWCXor());
+                            cipher = new CBWCXor();
                             result = true;
                             break;
                         case 0x20:
-                            unkA8 = reinterpret_cast<int>(new CBWCBlowFish());
+                            cipher = new CBWCBlowFish();
                             result = true;
                             break;
                         }
@@ -206,7 +206,7 @@ bool ECResMan::ErfSource::SetKeyFromPassword(void *password)
             goto fail;
         i = i + 1;
     } while (i < 16);
-    if (unkA8 != 0)
+    if (cipher != 0)
     {
         unsigned long long v = ((ECBase::ECString *)password)->ToInt64();
         key0 = (int)v;
@@ -232,10 +232,10 @@ ECResMan::ErfSource::~ErfSource()
         delete file;
         file = 0;
     }
-    if (unkA8 != 0)
+    if (cipher != 0)
     {
-        ::operator delete(reinterpret_cast<void *>(unkA8));
-        unkA8 = 0;
+        ::operator delete(cipher);
+        cipher = 0;
     }
 }
 
@@ -406,7 +406,7 @@ bool ECResMan::ErfSource::Add(void *param_1, unsigned int size)
 
 // FUNCTION: 0x004D19D0
 ECResMan::ErfSource::ErfSource(void *name, unsigned int arg2, unsigned int arg3)
-    : ResourceSource(*(const ECBase::ECString *)name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), unkA8(0),
+    : ResourceSource(*(const ECBase::ECString *)name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), cipher(0),
       key0(0), key1(0), resources(0)
 {
     if (OpenFile() == 1)
@@ -451,4 +451,21 @@ ECResMan::ErfSource::ErfSource(void *name, unsigned int arg2, unsigned int arg3)
 void *__stdcall ECResMan::ErfSource::Create(void *a, void *b, void *c, void *d, void *e)
 {
     return new ECResMan::ErfSource(a, (unsigned int)b, (unsigned int)e);
+}
+
+// FUNCTION: 0x004D0790
+bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
+{
+    if (cipher != 0)
+    {
+        unsigned char flag;
+        unsigned int count;
+        if (!cipher->SetKey(&key0, 8, &flag))
+            return false;
+        count = 0;
+        cipher->DecryptInPlace(bytes, size, &count, &flag);
+        if (count != size)
+            return false;
+    }
+    return true;
 }

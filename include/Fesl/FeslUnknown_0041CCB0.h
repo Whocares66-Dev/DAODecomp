@@ -7,6 +7,10 @@ namespace Fesl
 class FeslUnknown_0041CCB0
 {
   public:
+    __forceinline char *GetText()
+    {
+        return text;
+    }
     FeslUnknown_0041CCB0(); // 0x0041CCB0
 
   private:

@@ -39,9 +39,11 @@ class Batch : public General::Token, public Graphics::IMemoryFootprint
     virtual int GetResourceContext();             /* new slot 11, not yet matched, named after
                                                      Graphics::MaterialObject::GetResourceContext */
     virtual void AddVertexStream(void *stream, unsigned number, unsigned offset, unsigned stride,
-                                 bool clear); /* new slot 12, not yet matched, named after
-                                                 D3DDriver::D3DBatch::AddVertexStream */
-    virtual void vf34();                      /* new slot 13, not yet matched */
+                                 bool clear);  /* new slot 12, not yet matched, named after
+                                                  D3DDriver::D3DBatch::AddVertexStream */
+    virtual void SetIndexStream(void *stream); /* new slot 13: D3DBatchIndex keeps it at +0x6C
+                                                  (folded Stub::SetDword_0x6C 0x0089AF90;
+                                                  D3DGraphicsDriver::CreateIndexedBatch 0x0086AB90) */
     virtual void CollectResourceFootprint(
         MemoryFootprintTally *tally) = 0; /* new slot 14, pure (0x008E17D6 _purecall in vftable
                                              0x00B2E62C); D3DBatch 0x00870AE0 and D3DBatchIndex

@@ -13,13 +13,21 @@
 // because LookAt must hold three of them by value (their complete type) before
 // LookAt::PartConfig can be named. Every offset: structs.csv rows for LookAt,
 // each with its exe witness.
+#include <new>
 #include "PartLookAtController.h"
 #include "Quaternion.h"
 #include "Math/Vector4f.h"
 
+class AnimBase;
 class CCCreature;
 class CCObject;
 class C2DASource;
+
+class LookAt;
+__forceinline void *operator new(size_t, LookAt *location)
+{
+    return location;
+}
 
 class LookAt
 {
@@ -49,9 +57,13 @@ class LookAt
         float fastCos;                                       // +0x30 structs.csv, 1 files [thin]
     };
 
-    LookAt(CCCreature *creature);                  // 0x006CA690 (the creature; LookAt_FromModel
-                                                   // 0x006CA800 is the overload for a model)
-    LookAt *LookAt_FromModel(void *model);         // 0x006CA800
+    LookAt(CCCreature *creature); // 0x006CA690 (the creature; LookAt_FromModel
+                                  // 0x006CA800 is the overload for a model)
+    LookAt(AnimBase *model);      // 0x006CA800
+    __forceinline LookAt *LookAt_FromModel(void *model)
+    {
+        return ::new (this) LookAt(static_cast<AnimBase *>(model));
+    }
     void Disable();                                // 0x006C9E60
     void StartPartClips();                         // 0x006C9EF0
     void SetTurnSpeedMultiplier(float multiplier); // 0x006C9F10
@@ -91,7 +103,7 @@ class LookAt
     static Quaternion s_modelEyeRotation;       // library: LookAt::s_modelEyeRotation
 
     CCCreature *owner;                   // +0x00 0x006CA6C0 mov [esi],eax in the constructor
-    void *model;                         // +0x04 0x006CA836 in LookAt_FromModel
+    AnimBase *model;                     // +0x04 0x006CA836 in LookAt_FromModel
     unsigned char followEyes;            // +0x08 InitState 0x006C9FA8 (1)
     unsigned char followHead;            // +0x09 (1)
     unsigned char followBody;            // +0x0A (0)

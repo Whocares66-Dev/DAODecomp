@@ -28,7 +28,7 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
     virtual int GetVertexCount();                                                 // override slot 9, 0x00870880
     virtual void vf28();                                                          // override slot 10, 0x0089AFA0
     virtual int GetResourceContext();                                             // override slot 11, 0x004FE900
-    virtual void vf34();                                                          // override slot 13, 0x0089AF90
+    virtual void SetIndexStream(void *stream);                                    // override slot 13, 0x0089AF90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // override slot 14, 0x00870F20
     virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,
                       unsigned a5); // override slot 15, 0x00870DE0 (a5: an index

@@ -13,6 +13,8 @@ class FeslUnknown_0041F960
 {
   public:
     FeslUnknown_0041F960 &operator=(const FeslUnknown_0041F960 &other); // 0x0041F8D0
+    bool HasError() const;                                              // 0x0041FCE0
+    int GetStatus() const;                                              // 0x009601A0
     void FUN_0041F960();                                                // 0x0041F960
     unsigned FUN_0041F9C0(unsigned offset, unsigned size);              // 0x0041F9C0
     void FUN_0041FA20(size_t size);                                     // 0x0041FA20

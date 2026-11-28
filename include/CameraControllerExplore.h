@@ -8,7 +8,13 @@
 #include <stddef.h>
 class CCObject;
 class CameraRig;
-struct ActivePartyMember;
+class CCCreature;
+// Each entry pairs an active party creature with its selection state.
+struct ActivePartyMember
+{
+    CCCreature *creature;
+    bool selected;
+};
 namespace ECBase
 {
 template <class T> class ECDynArray;
@@ -96,6 +102,9 @@ class CameraControllerExplore : public CameraControllerBase
 
     struct Point2i
     {
+        Point2i() : x(0), y(0)
+        {
+        }
         int x;
         int y;
     };
@@ -114,8 +123,8 @@ class CameraControllerExplore : public CameraControllerBase
     float roofCutoffHeight;            // +0xA0
     char pad_00A4[0xC];                // +0xA4 nothing proves a field here
     EC::ChunkViewer viewer;            // +0xB0
-    int panDragAnchor[2];              // +0xE0
-    volatile float partyHeight;        // +0xE8
+    Point2i panDragAnchor;             // +0xE0
+    float partyHeight;                 // +0xE8
     float pullSpeed;                   // +0xEC
     Math::Vector4f dragPanOffset;      // +0xF0
     Math::Vector4f panOffset;          // +0x100

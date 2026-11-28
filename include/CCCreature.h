@@ -480,7 +480,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int QueueTurnCommand(float angle);                        // 0x006A22D0
     void RaiseAbilityImpact(CScriptEvent *param_1);           // 0x006AF430
     void RaiseAttackImpact(void *swing, void *impact);        // 0x006A6080
-    bool ReapplyGoreThreshold(float value);                   // 0x006B19B0
+    bool ReapplyGoreThreshold(CAppearance *app);              // 0x006B19B0
     int RebuildAppearanceFromEquipment();                     // 0x006C1BF0
     void RebuildPhysicsAtPosition();                          // 0x006B7530
     bool RecheckWeaponsDrawn(bool a, bool b);                 // 0x006A8580

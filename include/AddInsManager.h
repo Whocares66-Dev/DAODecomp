@@ -73,6 +73,7 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     void ToAddInRecord(AddInRecord *out);                           // 0x005F3AB0
     void ResetWorkingEntry();                                       // 0x005F1BC0
     void WriteAddInsXmlIfDirty();                                   // 0x005FA730
+    bool IsComplete();                                              // 0x005EE150
     bool AddParsedEntry();                                          // 0x005FA590
     static bool CreateDefaultAddInsXml();                           // 0x005F16C0
 

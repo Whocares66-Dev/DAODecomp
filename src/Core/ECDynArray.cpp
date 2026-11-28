@@ -1198,3 +1198,10 @@ template void ECBase::ECDynArray<Vector3>::RemoveRange(unsigned int, unsigned in
 
 // FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray
 template ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x0054C8A0
+template <> ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count, GraphicsStructures::ExportValue());
+}

@@ -37,9 +37,10 @@ class GUIChampionshipScoreboard : public GUI::GUIScene
     // 0x0072CB10 (not declared: secondary table) virtual
     // ~GUIChampionshipScoreboard();  // override slot 0 of the table at +32,
     // 0x0072CB20 (not declared: secondary table)
-    void ForScript_SetChampionshipScoreboardEntry(unsigned int index, int a, int b, int c); // 0x0072C210
-    GUIChampionshipScoreboard();                                                            // 0x0072C890
-    GUIChampionshipScoreboard(const GUIChampionshipScoreboard &other);                      // 0x0072CC30
+    void ForScript_SetChampionshipScoreboardEntry(unsigned int index, const ECBase::ECString &name, bool winner,
+                                                  bool isPlayer);      // 0x0072C210
+    GUIChampionshipScoreboard();                                       // 0x0072C890
+    GUIChampionshipScoreboard(const GUIChampionshipScoreboard &other); // 0x0072CC30
 
     SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,

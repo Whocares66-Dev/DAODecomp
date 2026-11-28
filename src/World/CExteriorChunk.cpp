@@ -3,6 +3,13 @@
 #include "EC/ChunkTile.h"
 #include "ECResMan/ResMan.h"
 #include "Graphics/IBaseObject.h"
+#include "Graphics/ISceneInstance.h"
+#include "TreeInstance.h"
+#include "GraphicsStructures/SpeedTreeLibrary.h"
+#include "GraphicsStructures/SpeedTreeModel.h"
+#include "GraphicsStructures/SpeedTreeInstance.h"
+#include <stdlib.h>
+#include <time.h>
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "Gff4/StructReader.h"
 #include <hash_map>
@@ -32,6 +39,7 @@ namespace Multithreading
 void Yield();
 }
 extern float g_cutoffFade;
+extern bool g_captureMovie;
 
 // CountModelUses shares the model-count map used by CRoom::CountModelUses.
 struct ExteriorModelUse
@@ -95,6 +103,80 @@ void EC::CExteriorChunk::AddDetailRef(int detail)
     if (detail != 1)
     {
         detailRefs[detail]++;
+    }
+}
+
+// FUNCTION: 0x005CBDE0
+void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
+{
+    if ((unkE0 & 1) == 0)
+    {
+        GraphicsStructures::SpeedTreeLibrary *tree = mgr->f534;
+        if (tree != 0)
+        {
+            if (forest104 == 0)
+            {
+                forest104 = new GraphicsStructures::SpeedTreeForest(detailNames[0], false);
+            }
+            if (forest108 == 0)
+            {
+                forest108 = new GraphicsStructures::SpeedTreeForest(detailNames[0], true);
+            }
+            unsigned count = treeInstances.count;
+            TreeInstance *records = treeInstances.GetData();
+            Math::Vector4f position;
+            position.x = 0.0f;
+            position.y = 0.0f;
+            position.z = 0.0f;
+            Quaternion orient(0.0f, 0.0f, 0.0f, 1.0f);
+            srand((unsigned)time(0));
+            if (count > 0)
+            {
+                for (unsigned i = 0; i < count; ++i)
+                {
+                    TreeInstance *rec = &records[i];
+                    GraphicsStructures::SpeedTreeModel *modelPtr = tree->GetModel(rec->id);
+                    if (modelPtr != 0)
+                    {
+                        GraphicsStructures::SpeedTreeInstance *inst =
+                            static_cast<GraphicsStructures::SpeedTreeInstance *>(modelPtr->CreateInstance());
+                        Math::Vector4f rotated;
+                        const Quaternion &rotation = reinterpret_cast<const Quaternion &>(unk30);
+                        Vector3 *rv = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &rotation,
+                                                               reinterpret_cast<const Vector3 *>(&rec->vec));
+                        position.v = _mm_add_ps(_mm_load_ps(&unk20), _mm_load_ps(&rv->x));
+                        Quaternion product;
+                        orient =
+                            *Quaternion::Multiply(&product, reinterpret_cast<const Quaternion &>(rec->rot), rotation);
+                        inst->SetPosition(&position);
+                        inst->SetOrientation(&orient);
+                        inst->SetScale(rec->f30);
+                        inst->windMatrixOffset = static_cast<float>(rand() % 100);
+                        inst->SetTint(&rec->unk34);
+                        inst->SetDrawDistance(static_cast<signed char>(rec->c44));
+                        if (roomId != -3)
+                        {
+                            void *scene = mgr->scene->GetPhysicsScene(0);
+                            inst->AttachToPhysicsScene(scene);
+                        }
+                        int ncol = modelPtr->GetNumCollisionObjects();
+                        if (ncol > 0)
+                            forest104->AddInstance(inst);
+                        else
+                            forest108->AddInstance(inst);
+                    }
+                }
+            }
+            bool billboard = !g_captureMovie && roomId == -3;
+            forest104->BuildBillboards(billboard);
+            forest108->BuildBillboards(billboard);
+            if (count)
+            {
+                unkE0 |= 1;
+                mgr->scene->umbraScene->AddNode(forest104);
+                mgr->scene->umbraScene->AddNode(forest108);
+            }
+        }
     }
 }
 
@@ -471,4 +553,70 @@ void EC::CExteriorChunk::SetSeen(int, int)
 bool EC::CExteriorChunk::LoadRml(void *, void *)
 {
     return true;
+}
+
+// FUNCTION: 0x005CE4C0
+void EC::CExteriorChunk::Unload(void *layout, int flag)
+{
+    ChunkManager *area = static_cast<ChunkManager *>(layout);
+    if (static_cast<unsigned char>(flag))
+    {
+        for (unsigned i = 0; i < chunks.size(); ++i)
+        {
+            chunks[i]->DropToCoarseDetail(area);
+        }
+        goto done;
+    }
+    {
+        for (unsigned i = 0; i < chunks.size(); ++i)
+        {
+            chunks[i]->unk2BC = -1;
+            chunks[i]->RemoveOtherDetailModels(area);
+            delete chunks[i];
+        }
+    }
+    chunks.Clear(false);
+    loadState = 2;
+    if (roomId == -3)
+    {
+        for (unsigned i = 0; i < sceneObjects.size(); ++i)
+        {
+            area->scene->RemoveObject(sceneObjects[i], false);
+            delete sceneObjects[i];
+        }
+        sceneObjects.Clear(false);
+        if (roomId != -3)
+            goto rim;
+    }
+    else
+    {
+    rim:
+        for (int k = 0; k < 2; k++)
+        {
+            ECResMan::Manager()->ReleaseRim(detailNames[k] + L".rim");
+        }
+    }
+    if (forest104 != 0)
+    {
+        Renderer::EclipseUmbraScene *sc = area->scene->umbraScene;
+        sc->RemoveNode(forest104);
+        area->scene->umbraScene->RemoveNode(forest108);
+        forest104->DeleteAllInstances();
+        if (forest104 != 0)
+        {
+            delete forest104;
+        }
+        forest104 = 0;
+    }
+    if (forest108 != 0)
+    {
+        forest108->DeleteAllInstances();
+        if (forest108 != 0)
+        {
+            delete forest108;
+        }
+        forest108 = 0;
+    }
+done:
+    sceneObjects.Clear(false);
 }

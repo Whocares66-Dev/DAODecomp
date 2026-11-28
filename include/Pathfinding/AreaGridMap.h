@@ -14,12 +14,14 @@ struct AreaGridKey
     {
     }
 };
+class Grid;
 class AreaGridEntry
 {
   public:
     AreaGridEntry(AreaGridBounds bounds, bool loadAbstraction, void *extra);
+    void Load(AreaGridBounds bounds, bool loadAbstraction, void *extra); // 0x00A48900
     ~AreaGridEntry();
-    int unk0;
+    Grid *grid;
     int unk4;
     int unk8;
 };

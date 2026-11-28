@@ -14,8 +14,7 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     ListQueue(const ListQueue &other); // 0x007D7B80 (<unsigned int>)
     ~ListQueue() throw();              // out of line, folded with the list's own destructor
                                        // (e.g. 0x005744E0)
-    T PopFront() throw();              // 0x005671E0 (nothrow: PopEvent 0x0080E8C0 has no
-                                       // unwind frame around its lock)
+    T PopFront();                      // 0x00616E50 (ECString)
     T PopBack();                       // 0x004729A0
     // 0x00745230 (<unsigned int>): removes every element equal to *value; ret 4
     // (CProjectileManager::RemoveProjectile 0x00679B90,
@@ -31,6 +30,9 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     void DeleteAll() throw();
     void ExecuteAndDeleteAll(); // 0x004D1F80
 };
+
+// PopEvent (0x0080E8C0) holds a lock without an unwind frame around this call.
+template <> void *ListQueue<void *>::PopFront() throw(); // 0x005671E0
 
 template <> void ListQueue<void *>::DeleteAll() throw();
 

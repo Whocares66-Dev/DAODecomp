@@ -97,7 +97,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     void SetLodDistances();
     void UpdateBoundingSphere();
     void UpdateYawVector();
-    void SetDrawDistance(unsigned char step);
+    void SetDrawDistance(int step);
     void CreatePhysicsActor();
     void UpdateRenderTransform();
     void SetPosition(void *position);

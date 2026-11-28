@@ -44,11 +44,14 @@ struct Handle
 {
     Block *block;
     unsigned int unk4;
-    unsigned int typeWord;
+    TypeWord typeWord;
     Handle()
     {
     }
-    Handle(Block *b, unsigned int o, TypeWord t) : block(b), unk4(o), typeWord(t.value)
+    explicit Handle(Block *b) : block(b), typeWord(0)
+    {
+    }
+    Handle(Block *b, unsigned int o, TypeWord t) : block(b), unk4(o), typeWord(t)
     {
     }
 };

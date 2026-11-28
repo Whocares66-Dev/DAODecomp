@@ -16,7 +16,19 @@ class FeslUnknown_00433210
     virtual ~FeslUnknown_00433210() throw(); // scalar deleting destructor at
                                              // 0x00433920
     void FUN_00433210(Callback callback);    // 0x00433210
-    unsigned FUN_00433250() const;           // 0x00433250
+    template <class Listener> __declspec(noinline) void FUN_00433210(void (Listener::*callback)())
+    {
+        void **end = entries.last;
+        ++dispatchDepth;
+        for (void **entry = entries.first; entry != end; ++entry)
+            if (*entry)
+                (static_cast<Listener *>(*entry)->*callback)();
+        if (extraEntry)
+            (static_cast<Listener *>(extraEntry)->*callback)();
+        --dispatchDepth;
+    }
+
+    unsigned FUN_00433250() const; // 0x00433250
     typedef void(__thiscall *Callback1)(void *, int);
     typedef void(__thiscall *Callback2)(void *, int, int);
     typedef void(__thiscall *Callback3)(void *, int, int, int);

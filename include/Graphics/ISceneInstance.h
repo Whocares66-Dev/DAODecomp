@@ -32,20 +32,9 @@ class PhysicsScene;
 class PhysicsManager; // Physics/PhysicsManager.h
 } // namespace Physics
 #include "GraphicsStructures/SpeedTreeWorld.h"
+#include "Renderer/EclipseUmbraScene.h"
 namespace Renderer
 {
-class EclipseUmbraScene
-{
-  public:
-    EclipseUmbraScene(void *);
-    virtual ~EclipseUmbraScene();
-    void SetCutoff(float, bool);
-    void UpdateEmitters();
-    void RemoveObject(void *);
-    void AddObject(Graphics::IBaseObject *);
-    void ResolveVisibilityAndDraw(void *);
-    int pad[31];
-};
 void *ResolveCamera(void *);
 void ClearAuxRenderTargets();
 void CacheFrameParameters();

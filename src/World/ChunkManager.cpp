@@ -451,7 +451,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     {
         LoadInteriorRooms();
     }
-    reinterpret_cast<unsigned char *>(&this->scene->umbraScene->pad[18])[0] = b74;
+    this->scene->umbraScene->unk4C = b74;
     flag510 = true;
 }
 

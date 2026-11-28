@@ -47,8 +47,8 @@ class Pool
 
     bool Initialize(int id, const wchar_t *name, void *a, unsigned int size, unsigned int c, unsigned int d);
     void *FindFit(void *block, unsigned int size,
-                  unsigned int align); // 0x004B9770
-    static bool __stdcall ExtractPrintableText(void *block, void *out, int maxChars);
+                  unsigned int align);                               // 0x004B9770
+    bool ExtractPrintableText(void *block, void *out, int maxChars); // 0x004B9C80
     unsigned int GetBlockSize(void *ptr);
     void *FindFreeBlock(int size, unsigned int align);
     void *GetNextBlock(void *block);

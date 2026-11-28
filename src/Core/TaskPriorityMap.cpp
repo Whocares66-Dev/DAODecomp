@@ -41,3 +41,27 @@ void Multithreading::TaskQueueVector::DeleteAll(bool erase)
         resize(0, 0);
     }
 }
+
+template <> std::deque<Multithreading::Task *>::reference std::deque<Multithreading::Task *>::front();
+
+// FUNCTION: 0x004BC0F0
+Multithreading::Task *&Multithreading::TaskPriorityMap::Front()
+{
+    for (iterator it = begin(); it != end(); ++it)
+    {
+        if (!it->second.empty())
+            return it->second.front();
+    }
+    return s_nullTask;
+}
+
+// FUNCTION: 0x004BC540
+Multithreading::Task *Multithreading::TaskPriorityMap::PopFront()
+{
+    for (iterator it = begin(); it != end(); ++it)
+    {
+        if (!it->second.empty())
+            return it->second.PopFront();
+    }
+    return s_nullTask;
+}

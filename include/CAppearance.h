@@ -19,7 +19,7 @@ class CCItem;
 class AnimBase;
 class C2DASource;
 
-class CAppearance
+class __declspec(align(16)) CAppearance
 {
   public:
     CAppearance();                                     // 0x0074A440

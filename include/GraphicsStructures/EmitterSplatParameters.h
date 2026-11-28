@@ -7,7 +7,7 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/EmitterFlipbook.h"
 #include <stddef.h>
-class Vector4;
+#include "Math/PointUA4f.h"
 
 namespace GraphicsStructures
 {
@@ -27,7 +27,7 @@ class EmitterSplatParameters
     EmitterFlipbook flip;            // +0x1C
     ECBase::ECString name;           // +0x28
     ECBase::ECDynArray<void *> list; // +0x44
-    char unk54[16];                  // +0x54, type Vector4 has no real header yet: bytes
+    Math::PointUA4f unk54;           // +0x54, (1, 1, 1, 1) copied from Stub::Vector4One::s_vector
 };
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__EmitterSplatParameters_off_unk00

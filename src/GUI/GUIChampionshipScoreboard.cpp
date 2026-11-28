@@ -59,3 +59,17 @@ SmartData::SmartObject *GUI::GUIChampionshipScoreboard::Clone()
 {
     return new GUIChampionshipScoreboard(*this);
 }
+
+// FUNCTION: 0x0072C210
+void GUI::GUIChampionshipScoreboard::ForScript_SetChampionshipScoreboardEntry(unsigned int index,
+                                                                              const ECBase::ECString &name, bool winner,
+                                                                              bool isPlayer)
+{
+    if (index < 0x1f)
+    {
+        ECBase::ECDynArray<ChampionshipScoreboardEntry *> *arr = GUIChampionshipScoreboard_data.GetValueAddress();
+        (*arr->GetOrDefault(index))->field58.Set(name);
+        (*arr->GetOrDefault(index))->field80.Set(winner);
+        (*arr->GetOrDefault(index))->field90.Set(isPlayer);
+    }
+}

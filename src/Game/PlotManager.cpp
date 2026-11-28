@@ -19,7 +19,12 @@
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
-typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
+typedef DefaultHashMap<ECBase::ECString, PlotEntry> PlotMap;
+
+static __forceinline const ECBase::ECString &PlotKey(PlotMap &map, PlotMap::Cursor &cursor)
+{
+    return cursor.second ? cursor.first->first : map.name;
+}
 
 static __forceinline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
 {
@@ -103,7 +108,7 @@ bool PlotManager::GetPlotGuidByResRef(void *resRef, void *guidOut)
             Plots p(res.Data(), res.Size());
             if (*ref == ECBase::ECString(p.GetPlotTemplateResRef(0)))
             {
-                *out = plots.GetKey(cur);
+                *out = PlotKey(plots, cur);
                 return true;
             }
         }
@@ -140,23 +145,23 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
     plmr->GetStructListField(&list, 0x4011);
     if (list.block)
     {
-        list.ResizeList(plots.size());
-        typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry>::Cursor Cursor;
+        list.ResizeList(plots.map.size());
+        typedef PlotMap::Cursor Cursor;
         Cursor cursor;
-        if (plots.empty())
+        if (plots.map.empty())
         {
             cursor.second = false;
         }
         else
         {
-            cursor.first = plots.begin();
+            cursor.first = plots.map.begin();
             cursor.second = true;
         }
         _ReadWriteBarrier();
         while (cursor.second)
         {
             PlotEntry &entry = plots.GetValue(cursor);
-            ECBase::ECString name(plots.GetKey(cursor));
+            ECBase::ECString name(PlotKey(plots, cursor));
             Gff4::BlockRef element;
             CopyBlockRef(element, *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&Gff4::BlockRef(), index)));
             element.SetStringById(0x4012, &name);
@@ -199,7 +204,7 @@ unsigned int PlotManager::BuildSaveTemplate(void *registry)
 // FUNCTION: 0x0075DB30
 void PlotManager::Clear()
 {
-    plots.clear();
+    plots.map.clear();
     resources.Clear(false);
 }
 
@@ -533,7 +538,7 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
 #include "Gff4/TemplateView.h"
 #include "Gff4/Field.h"
 
-typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotMap;
+typedef DefaultHashMap<ECBase::ECString, PlotEntry> PlotMap;
 
 __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
 {
@@ -603,4 +608,36 @@ void PlotManager::ShowAllCodexEntries()
         }
         plots.Next(cur);
     }
+}
+
+template <>
+__declspec(noinline) stdext::hash_map<ECBase::ECString, PlotEntry>::hash_map(const key_compare &compare,
+                                                                             const allocator_type &allocator)
+    : _Mybase(compare, allocator)
+{
+}
+
+template <>
+__forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value)
+    : map(Map::key_compare(), Map::allocator_type())
+{
+    defaultValue = value;
+}
+
+// FUNCTION: 0x0075DA30
+template <>
+DefaultHashMap<ECBase::ECString, PlotEntry>::DefaultHashMap(PlotEntry value)
+    : StringMap<PlotEntry, ECBase::ECString>(value)
+{
+}
+
+// FUNCTION: 0x0075DAC0
+PlotManager::PlotManager()
+{
+}
+
+// FUNCTION: 0x0075E9F0
+PlotManager::~PlotManager()
+{
+    Clear();
 }

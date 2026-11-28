@@ -1,5 +1,10 @@
 #include "SmartData/Attribute.h"
 
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+{
+    return this->value;
+}
+
 namespace SmartData
 {
 template <> Attribute<bool>::~Attribute();
@@ -4162,4 +4167,21 @@ SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPoi
 SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Attribute(const Attribute &other)
     : InternalStorage<AttributeMembers>(other.value)
 {
+}
+
+// FUNCTION: 0x005DDE50
+template <> ECBase::ECString TlkAttribute::GetText()
+{
+    ECBase::ECString result;
+    result = *GetValueAddress()->GetText();
+    return result;
+}
+
+// FUNCTION: 0x005E6110
+template <> ECBase::ECString FloatAttribute::GetText()
+{
+    ECBase::ECString text;
+    float value = Get();
+    String::FromFloat(&value, &text);
+    return text;
 }

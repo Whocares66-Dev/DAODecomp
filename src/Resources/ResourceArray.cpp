@@ -56,3 +56,30 @@ void ResourceArray::Clear(bool destroy)
         vec.resize(0);
     }
 }
+
+#include <new>
+
+// FUNCTION: 0x004CCDF0
+ResourceArray::Entry *ResourceArray::CopyToNew(Entry *first, Entry *last, Entry *dest)
+{
+    ResourceArray::Entry *start = dest;
+    try
+    {
+        for (; first != last; ++first)
+        {
+            Entry *cur = dest;
+            new (cur) Entry(*first);
+            ++dest;
+        }
+    }
+    catch (...)
+    {
+        while (start != dest)
+        {
+            start->~Entry();
+            ++start;
+        }
+        throw;
+    }
+    return dest;
+}
