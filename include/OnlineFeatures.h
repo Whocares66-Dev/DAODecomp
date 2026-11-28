@@ -260,7 +260,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void ProcessHttpResponses();                           // 0x00488CF0
     void Update();                                         // 0x004896D0
     bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
-    void LoadOrCreateProfile();                            // 0x0048A030
+    bool LoadOrCreateProfile();                            // 0x0048A030
     bool SelectProfileForAccount();                        // 0x0048A770
     bool Initialize(void *arg);                            // 0x0048AA40
     void Login();                                          // 0x0048B940

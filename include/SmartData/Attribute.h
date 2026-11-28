@@ -151,6 +151,8 @@ class Attribute<ECBase::ECString, L, S, N>
     {
         return this->value;
     }
+    // The default string attribute compares both operands by address on the stack.
+    bool __cdecl operator==(const Attribute &other); // 0x004A98A0
     ECBase::ECString *GetValueAddress();
     // GetText's by-value form is 0x00403480 for internal storage.
     ECBase::ECString GetText();

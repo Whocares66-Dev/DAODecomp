@@ -94,6 +94,12 @@ class StructReader
     StructReader ReadStructById(unsigned int id);
     void *ReadFloatVector4(void *out, void *field, float *defaultValue);
     void *ReadFloatVector4(void *out, void *field, void *defaultValue);
+    // MakeListReader writes the start of the image data and the list's byte offset.
+    struct ListPointer
+    {
+        char *data;
+        unsigned int offset;
+    };
     void *MakeListReader(void *out, void *valueRef);
     void *GetListReaderById(void *out, unsigned int id);
     Quaternion ReadFloatVector4ById(unsigned int fieldId, const Math::Vector4f &fallback); // 0x00589D70

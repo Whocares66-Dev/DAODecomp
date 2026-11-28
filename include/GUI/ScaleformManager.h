@@ -44,6 +44,7 @@ class StopMovieMessage;
 class GuiMovie;
 class GFxMovieDef;
 class GFxMovieView;
+class GImageInfoBase;
 template <class C> class GPtr;
 namespace GUI
 {
@@ -52,7 +53,10 @@ class ScaleformManager : public Messages::MessageReceiver
 {
   public:
     DAO_DECLARE_CLASS_INFO(&Messages::MessageReceiver::s_classInfo)
-    void *CreateAtlasImage(ImageCreateInfo &info);   // 0x00511A70
+    void *CreateAtlasImage(ImageCreateInfo &info); // 0x00511A70
+    // EclipseGFxImageLoader::LoadImage 0x00517390 forwards its URL here
+    // (ret 4; "img://" and "imgps://" URLs, atlas regions first).
+    GImageInfoBase *LoadImage(const char *purl);     // 0x00516A20
     ScaleformManager();                              // 0x00517790
     ScaleformManager(const ScaleformManager &other); // 0x00517C50
     virtual Messages::ClassInfo *GetClassInfo();     // slot 0, 0x00517BF0

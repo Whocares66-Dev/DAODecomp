@@ -68,7 +68,7 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     unsigned char unk1AE;                                // +0x1AE
     unsigned char unk1AF;                                // +0x1AF
     Math::Vector4f vfxColor;                             // +0x1B0
-    ECBase::ECDynArray<void *> unk1C0;                   // +0x1C0
+    ECBase::ECDynArray<unsigned int> unk1C0;             // +0x1C0
 };
 } // namespace GraphicsStructures
 

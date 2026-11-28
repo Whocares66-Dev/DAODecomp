@@ -94,8 +94,7 @@ class MovementPath
     int p33;                             // +0x84 used, 1 files [type?] [thin]
     int p34;                             // +0x88 used, 1 files [type?] [thin]
     int p35;                             // +0x8C used, 1 files [type?] [thin]
-    int p36;                             // +0x90 used, 1 files [type?] [thin]; also: float stopRadius
-                                         // (structs.csv, 1 files)
+    float stopRadius;                    // +0x90, MoveUpdate 0x007A92E8
     int targetId;                        // +0x94 own, 1 files; also: ? p37 (used, 1 files)
     int unk98;                           // +0x98 own, 1 files; also: ? p38 (used, 1 files)
     bool failed;                         // +0x9C own, 2 files; also: int p32, p33, p34, p35, p36, p37,

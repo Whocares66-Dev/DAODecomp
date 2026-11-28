@@ -5,6 +5,14 @@
 #include "Resources.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "CClientExoApp.h"
+#include "ECFileAccess/FileAccess.h"
+
+namespace TexManager
+{
+extern bool g_asyncLoadingEnabled;
+extern unsigned int *g_threadLoadingSlots[2];
+extern ECBase::ECString g_threadLoadingNames[2];
+} // namespace TexManager
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern unsigned int DAT_00AF0468;
@@ -13,13 +21,6 @@ extern ECBase::ECString g_imageExtensionDds;
 extern ECBase::ECString g_imageExtensionTga;
 extern ECBase::ECString g_imageExtensionPng;
 extern ECBase::ECString g_imageExtensionJpg;
-
-namespace TexManager
-{
-extern bool g_asyncLoadingEnabled;
-extern unsigned int *g_threadLoadingSlots[2];
-extern ECBase::ECString g_threadLoadingNames[2];
-} // namespace TexManager
 
 // FUNCTION: 0x00845D80
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::Load(const ECBase::ECString &name,

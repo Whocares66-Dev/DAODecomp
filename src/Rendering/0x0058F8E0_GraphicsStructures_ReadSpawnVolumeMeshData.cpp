@@ -26,7 +26,7 @@ __declspec(noinline) inline void *StructReader::MakeListReader(void *valueRef, v
             char *data = base + off;
             ListPointer *vr = (ListPointer *)valueRef;
             vr->offset = idx;
-            vr->data = (unsigned char *)data;
+            vr->data = data;
             return valueRef;
         }
     }

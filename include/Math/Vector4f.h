@@ -76,9 +76,8 @@ class Vector4f
                                   const Vector4f &b);                // 0x004519D0
     static float __cdecl Dot4(const Vector4f &a, const Vector4f &b); // 0x004D4950
     static float __cdecl DistanceSquared(const Vector4f *a,
-                                         const Vector4f *b); // 0x0045B080
-    static float __cdecl DistanceSquaredXY(const float *a,
-                                           const float *b); // 0x004EADF0
+                                         const Vector4f *b);                                    // 0x0045B080
+    static __declspec(noalias) float __cdecl DistanceSquaredXY(const float *a, const float *b); // 0x004EADF0
     static float __cdecl Distance2D(const Vector4f *a,
                                     const Vector4f *b); // 0x0067A000
     static const Vector4f *__cdecl GetOrigin();         // 0x00456320

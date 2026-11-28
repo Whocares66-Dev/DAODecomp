@@ -592,11 +592,6 @@ void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
             char *base = *(char **)GetQword_0x0(local_8);
             unsigned int off = *(unsigned int *)(base + 0x18);
             char *data = base + off;
-            struct ListPointer
-            {
-                char *data;
-                unsigned int offset;
-            };
             ListPointer *vr = static_cast<ListPointer *>(valueRef);
             vr->offset = idx;
             vr->data = data;

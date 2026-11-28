@@ -3685,3 +3685,262 @@ int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
     creature->AddSubAction(0x0d, reinterpret_cast<int>(turn), 0, 1, 0);
     return 1;
 }
+
+static __forceinline bool HasCombatState(const int &state)
+{
+    return state != 0;
+}
+
+static __forceinline const ObjectTimer &Timer(const CCCreature &creature)
+{
+    return *creature.objectTimer;
+}
+
+static __forceinline void UpdateApproach(CCCreature *creature, CDataArrays *data, Math::Vector4f &goal,
+                                         unsigned &target)
+{
+    MovementController &controller = creature->movementController;
+    bool combatApproach = data->GetFlag(2) != 0;
+    target = -1;
+    if (!combatApproach && creature->IsWithinCombatApproachRange(&target, &goal, false))
+        controller.SetMoveTarget(target, true);
+    else
+        controller.ClearMoveTarget();
+}
+
+static __forceinline void UpdateIfHidden(MovementController &controller, MoveUpdateFrame &frame, CCCreature *creature)
+{
+    if (!controller.visible)
+    {
+        controller.Update(reinterpret_cast<MovementUpdate *>(&frame));
+        creature->SetPosition(&frame.position, false);
+        creature->SetOrientation(&frame.facing.v);
+    }
+}
+
+static __forceinline int GetMoveTargetId(const MovementController &controller)
+{
+    return controller.moveTargetId;
+}
+
+static __forceinline void StartMoving(MovementController &controller, CCCreature *creature, CDataArrays *data,
+                                      MovementPath *path)
+{
+    controller.driven = false;
+    bool run = false;
+    bool walking = data->GetFlag(1) != 0;
+    if ((walking || HasCombatState(creature->combatData->combatState)) && !controller.unkF5 && path->IsLongPath(2.0f))
+        run = true;
+    controller.SetMoving(run);
+}
+
+// FUNCTION: 0x007A9130
+int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays *__restrict data, float radius,
+                                   int flags)
+{
+    static bool s_reactToBlockersInCombat = true;
+    static const double s_stalledMoveDistanceSquared = 0.00039999998989515007;
+    MovementPath *path = creature->Movement();
+    CCArea *area = creature->Area();
+    if (!path || !area)
+        return FilterMoveResult(creature, -3);
+    if (path->inTheWayState == 4)
+        return FilterMoveResult(creature, 0);
+    bool moving = data->GetFlag(0) != 0;
+    bool repath = data->GetFlag(3) != 0;
+    bool failed = data->GetFlag(4) != 0;
+    struct MovementVectors
+    {
+        __declspec(align(16)) Math::Vector4f goal, previous, delta, direction;
+    } vectors;
+    unsigned approachTarget;
+    Math::Vector4f *v = data->GetVector(1);
+    vectors.goal.x = v->x;
+    vectors.goal.y = v->y;
+    vectors.goal.z = v->z;
+    v = data->GetVector(4);
+    vectors.direction.x = v->x;
+    vectors.direction.y = v->y;
+    vectors.direction.z = v->z;
+    Math::Vector4f *dir = 0;
+    if (flags & 8)
+        dir = &vectors.direction;
+    if (path->inTheWayState == 2)
+        repath = true;
+    if (repath || !moving || failed)
+    {
+        bool held = false;
+        if (repath)
+        {
+            if (path->inTheWayState != 2)
+            {
+                data->SetInteger(1, 0);
+                data->SetFlag(8, 1);
+            }
+            if (moving)
+            {
+                path->HoldAtWaypoint();
+                held = true;
+            }
+            path->Free();
+            path->Reset();
+            creature->StopMovement(!moving);
+            if (s_reactToBlockersInCombat)
+            {
+                path->inTheWayState = 3;
+                path->inTheWayTimerMs = 200;
+            }
+        }
+        else
+            path->Cancel();
+        int target = data->GetObject(0);
+        path->parameters->moverId = creature->CGameObject_data.Get();
+        if (target != -1)
+            path->targetId = target;
+        path->stopRadius = radius;
+        int result = reinterpret_cast<CCObject *>(area)->RequestPath(creature, &vectors.goal, dir);
+        data->SetFlag(3, 0);
+        if (result == 5 || result == 8)
+        {
+            creature->StopMovement(true);
+            return FilterMoveResult(creature, -4);
+        }
+        if (result != 1)
+            data->SetFlag(4, 1);
+        else
+            data->SetFlag(4, 0);
+        if (result != 1)
+        {
+            if (result == 6)
+            {
+                path->HoldAtWaypoint();
+                creature->StopMovement(false);
+                return FilterMoveResult(creature, -9);
+            }
+            if (result == 4)
+            {
+                if (moving && held)
+                    path->FinishDirectPath();
+                data->SetFlag(0, 1);
+                data->SetVector(2, &creature->position);
+                data->SetInteger(0, 0);
+                return FilterMoveResult(creature, 0);
+            }
+        }
+        if (!path->NextWaypoint() || !creature->movementController.IsMoving())
+        {
+            StartMoving(creature->movementController, creature, data, path);
+        }
+    }
+    if (flags & 2)
+    {
+        data->SetFlag(0, 1);
+        int result = 0;
+        UpdateApproach(creature, data, vectors.goal, approachTarget);
+        __declspec(align(16)) MoveUpdateFrame frame;
+        frame.dtMs = Timer(*creature).unk8;
+        CCArea *frameArea = creature->GetArea();
+        CClientExoApp *app = g_clientExoApp;
+        frame.area = frameArea;
+        frame.position.v = creature->position.v;
+        frame.facing.v = creature->orientation.v;
+        frame.targetObject = app->GetObjectById(GetMoveTargetId(creature->movementController));
+        UpdateIfHidden(creature->movementController, frame, creature);
+        v = data->GetVector(2);
+        vectors.previous.x = v->x;
+        vectors.previous.y = v->y;
+        vectors.previous.z = v->z;
+        int waypoint = path->NextWaypoint();
+        data->SetVector(2, &frame.position);
+        data->SetInteger(0, waypoint);
+        Math::Vector4f *point = static_cast<Math::Vector4f *>(path->GetWaypoint(&vectors.delta, waypoint));
+        vectors.delta.v = _mm_sub_ps(point->v, creature->position.v);
+        if (creature->IsInCombat())
+        {
+            if (s_reactToBlockersInCombat)
+                CreaturesInTheWayInCombat(creature, reinterpret_cast<Vector3 *>(&vectors.delta));
+        }
+        else
+        {
+            ECBase::ECDynArray<CCCreature *> list(0);
+            int r = HandleCreaturesInTheWay(data, creature, reinterpret_cast<Vector3 *>(&vectors.delta), &list);
+            if (r == 1)
+                ReactToCreatureInTheWay(creature, &list);
+            else if (r == 2)
+                return FilterMoveResult(creature, 1);
+        }
+        KeepWalkerOutOfConversation(creature, &creature->orientation.x);
+        float band = data->GetFloat(2);
+        unsigned char within = (unsigned char)SubActions::WithinBand(&frame.position, &vectors.goal, band, 0.0f);
+        int checkSight = data->GetFlag(7);
+        if (within && checkSight)
+        {
+            CCObject *object = g_clientExoApp->GetObjectById(data->GetObject(0));
+            int sight;
+            if (object)
+            {
+                int objectId = object->CGameObject_data.Get();
+                sight = Combat::LineOfSight(creature, object, objectId, 0);
+            }
+            else
+                sight = Combat::LineOfSightToPoint(creature, &data->GetVector(0)->x, -1);
+            if (!sight)
+            {
+                if ((band -= 1.0) >
+                    CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(object)))
+                {
+                    data->SetFloat(2, band);
+                    within = false;
+                }
+                else
+                    result = -6;
+            }
+        }
+        if (!(flags & 4))
+        {
+            if (result)
+                creature->StopMovement(true);
+            return FilterMoveResult(creature, result);
+        }
+        {
+            if (within)
+            {
+                result = 1;
+            }
+            else
+            {
+                int standing = data->GetFlag(8);
+                __declspec(align(16)) Math::Vector4f pos;
+                pos.x = creature->position.x;
+                pos.y = creature->position.y;
+                pos.z = creature->position.z;
+                if (Math::Vector4f::DistanceSquaredXY(&pos.x, &vectors.previous.x) < s_stalledMoveDistanceSquared)
+                {
+                    if (standing == 1 && creature->aiLevel > 1)
+                    {
+                        int dt = creature->objectTimer->unk8;
+                        if (dt < 300)
+                        {
+                            int elapsed = data->GetInteger(1) + dt;
+                            data->SetInteger(1, elapsed);
+                            int multiplier = 1;
+                            if (!creature->combatData->combatState || !creature->modelOnScreen)
+                                multiplier = 2;
+                            if (elapsed > multiplier * s_standingLimitMs)
+                                result = -4;
+                        }
+                    }
+                }
+                else
+                {
+                    data->SetFlag(8, 1);
+                    data->SetInteger(1, 0);
+                }
+            }
+        }
+        if (result)
+            creature->StopMovement(true);
+        return FilterMoveResult(creature, result);
+    }
+    return FilterMoveResult(creature, 0);
+}

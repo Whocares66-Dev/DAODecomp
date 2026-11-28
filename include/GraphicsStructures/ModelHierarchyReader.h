@@ -55,6 +55,7 @@ class ModelHierarchyReader
                          ObjectNodeEmitterBlueprint *emitterBlueprint); // 0x00590740
     // ret 8: the body never reads ecx, but every caller loads it with the reader.
     bool ReadSpawnVolumeMeshData(Gff4::StructReader *structReader, SpawnVolumeMesh *mesh); // 0x0058F8E0
+    bool ReadNodeScale(Gff4::StructReader *structReader, ObjectNodeBlueprint *node);       // 0x0058CFB0
     bool ReadNodeTranslation(Gff4::StructReader *structReader,
                              ObjectNodeBlueprint *node); // 0x0058CB40
     bool ReadNodeRotation(Gff4::StructReader *structReader,

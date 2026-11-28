@@ -23,7 +23,18 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
         unsigned char changed;
         unsigned char coreMounted;
         unsigned char moduleMounted;
-        unsigned char hasBeenSeen;
+        bool hasBeenSeen;
+
+        AddInEntry()
+        {
+            moduleMountRefCount = 0;
+            changed = 1;
+            rootSourceMountCount = 0;
+            textureQuality = 0;
+            coreMounted = 0;
+            moduleMounted = 0;
+            hasBeenSeen = false;
+        }
     };
 
     AddInsManager();  // 0x005F8FD0
@@ -49,11 +60,10 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     void EnableAddIn(const ECBase::ECString &name, unsigned char recurse,
                      unsigned char noApply); // 0x005F5F40
     void Disable(const ECBase::ECString &name, unsigned char recurse,
-                 unsigned char noApply);                         // 0x005F6190
-    bool ContainsAddInRecord(const AddInRecord &record);         // 0x005F18A0
-    int IndexOfAddInRecord(const AddInRecord &record);           // 0x005F1910
-    AddInRecord *Find(const ECBase::ECString &key);              // 0x005EF3A0
-    void FindAddInFolder(void *name, bool *a, bool *b, bool *c); // 0x005F0A90
+                 unsigned char noApply);                 // 0x005F6190
+    bool ContainsAddInRecord(const AddInRecord &record); // 0x005F18A0
+    int IndexOfAddInRecord(const AddInRecord &record);   // 0x005F1910
+    AddInRecord *Find(const ECBase::ECString &key);      // 0x005EF3A0
     void FindAddInFolder(const ECBase::ECString &name, bool *a, bool *b,
                          bool *c); // 0x005F0A90
     void LoadAddInsXml(bool flag); // 0x00402CE0
@@ -69,6 +79,7 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     void ParsePrereqItemWithStrref(NXU::TiXmlAttribute *attribute); // 0x005F38C0
     bool ParseAddInItem(TiXmlNode *node);                           // 0x005F65C0
     bool ParseAddInItemWithStrref(TiXmlNode *node);                 // 0x005F6C30
+    bool LoadAddIns();                                              // 0x005FA760
     bool SaveAddInsXml();                                           // 0x005FA090
     void ToAddInRecord(AddInRecord *out);                           // 0x005F3AB0
     void ResetWorkingEntry();                                       // 0x005F1BC0
