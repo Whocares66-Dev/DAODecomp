@@ -1,6 +1,8 @@
+#include <intrin.h>
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
+#include "CCArea.h"
 #include "GroupHostility.h"
 
 extern CClientExoApp *g_clientExoApp;
@@ -31,5 +33,69 @@ void CCCreature::QueuePerceivedOfGroup(unsigned int group)
     {
         bool hostile = g_clientExoApp->groupHostility->IsCreatureHostileToGroup(group, this) == 1;
         isHostile.Set(hostile);
+    }
+}
+
+template <class T, template <class> class L, template <class> class S, class N>
+T SmartData::Attribute<T, L, S, N>::Get() throw()
+{
+    return this->value;
+}
+
+static __forceinline bool PerceivedSetContains(DefaultSet<int> &seen, const int &id)
+{
+    return seen.Contains(&id);
+}
+
+// FUNCTION: 0x006B8250
+void CCCreature::OnGroupChanged(unsigned int oldGroup, unsigned int newGroup)
+{
+    ECBase::ECDynArray<unsigned int> &myPending = pendingHostilityChanged;
+    unsigned int myGroup = groupId;
+    CCParty *party = g_clientExoApp->GetParty();
+    bool hostile = g_clientExoApp->groupHostility->ForScript_GetGroupHostility(party->joinGroupId, myGroup) == 1;
+    isHostile.Set(hostile);
+
+    DefaultSet<int>::Iterator iterator;
+    unsigned int id = perceivedIds.Begin(iterator);
+    GroupHostility *hostility = g_clientExoApp->groupHostility;
+    while (iterator.second)
+    {
+        _ReadWriteBarrier();
+        CCCreature *perceived = g_clientExoApp->GetCreatureById(id);
+        if (perceived != 0)
+        {
+            unsigned int group = perceived->groupId;
+            int oldHostility = hostility->ForScript_GetGroupHostility(oldGroup, group);
+            group = perceived->groupId;
+            int newHostility = hostility->ForScript_GetGroupHostility(newGroup, group);
+            if (oldHostility != newHostility)
+            {
+                myPending.push_back(perceived->CGameObject_data.Get());
+            }
+        }
+        id = perceivedIds.Next(iterator);
+    }
+
+    CCArea *area = GetArea();
+    if (area != 0)
+    {
+        ECBase::ECDynArray<unsigned int> &creatures = area->creatures;
+        for (unsigned int i = 0; i < creatures.size(); ++i)
+        {
+            CCCreature *observer = g_clientExoApp->GetCreatureById(creatures[i]);
+            if (observer != 0 && PerceivedSetContains(observer->perceivedIds, static_cast<int>(CGameObject_data.Get())))
+            {
+                unsigned int group = observer->groupId;
+                int oldHostility = hostility->ForScript_GetGroupHostility(group, oldGroup);
+                group = observer->groupId;
+                int newHostility = hostility->ForScript_GetGroupHostility(group, newGroup);
+                if (oldHostility != newHostility)
+                {
+                    unsigned int myId = CGameObject_data.Get();
+                    observer->pendingHostilityChanged.push_back(myId);
+                }
+            }
+        }
     }
 }

@@ -7,6 +7,12 @@ class __single_inheritance ScaleformManager;
 #include "GuiMovieSet.h"
 #include "GuiCommands.h"
 #include "GUI/ScaleformAtlas.h"
+#include "TexManager/TextureManager.h"
+#include "TexManager/TexturePool.h"
+#include "EclipseGFxImageInitializationVisitor.h"
+#include <limits.h>
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
 #include "gfx/GFxImageResource.h"
 #include "DefaultSet.h"
 #include "WStringMap.h"
@@ -1836,4 +1842,48 @@ GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &nam
     GPtr<GFxMovieDef> created(*loader.CreateMovie(path.ToNarrow().c_str(), 0));
     movieDefs.Insert(name, created);
     return created;
+}
+
+static __forceinline GFxMovieView &DisableInvisibleAdvance(const GPtr<GFxMovieView> &view)
+{
+    if (view->IsNoInvisibleAdvanceFlagSet())
+        return *view;
+    _ReadWriteBarrier();
+    view->SetNoInvisibleAdvanceFlag(true);
+    return *view;
+}
+
+// FUNCTION: 0x00514940
+GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString &name)
+{
+    GPtr<GFxMovieView> result;
+    if (running)
+    {
+        TexManager::TextureManager *textures = TexManager::TextureManager::Get();
+        textures->GetTexturePool()->DestroyFreeTextures(INT_MAX);
+        if (movieViews.map.find(name) != movieViews.map.end())
+        {
+            result = movieViews.GetOrDefault(name);
+        }
+        else
+        {
+            GPtr<GFxMovieDef> definition = GetMovieDef(name);
+            if (definition.GetPtr() != 0)
+            {
+                EclipseGFxImageInitializationVisitor visitor;
+                definition->VisitResources(&visitor);
+                GFxMovieView *view = definition->CreateInstance(false);
+                result.Clear();
+                result.GetRawRef() = view;
+                if (view != 0)
+                {
+                    DisableInvisibleAdvance(result).SetBackgroundAlpha(0.0f);
+                    result->SetViewAlignment(GFxMovieView::Align_Center);
+                    ResizeView(result.GetPtr());
+                    movieViews.Insert(name, result);
+                }
+            }
+        }
+    }
+    return result;
 }

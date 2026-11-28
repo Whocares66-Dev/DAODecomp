@@ -1,6 +1,7 @@
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
 #include "Stage.h"
+#include "EC/Cutscene/Actor/ActionJumpToCamera.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
@@ -378,4 +379,119 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
         return true;
     }
     return false;
+}
+
+// Merged from src/Conversation/ActionJumpToCamera.cpp (SAMEUNIT with Stage::GetCameraPose
+// so VC8 escape analysis proves &lookType never escapes in PlaceStageCamera 0x007DEAF0).
+template <> std::vector<ECBase::ECString>::~vector();
+template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int count);
+
+// FUNCTION: 0x007DC450
+EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void *reader, void *actor)
+    : EC::Cutscene::Actor::Action((Gff4::StructReader *)reader, (EC::Cutscene::Actor *)actor)
+{
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    orientation.x = 0.0f;
+    orientation.y = 0.0f;
+    orientation.z = 0.0f;
+    orientation.w = 1.0f;
+    actor = &DAT_00adef14;
+    Gff4::StructReader *r = (Gff4::StructReader *)reader;
+    Gff4::TemplateView buf;
+    void *fld = ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(1);
+    wchar_t *s = (wchar_t *)r->ReadStringPtr(fld, &actor);
+    name.Assign(s);
+    *(unsigned char *)&actor = 0;
+    fld = ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(0x15c2);
+    unsigned char b = r->ReadByte(fld, (unsigned char *)&actor);
+    flag44 = b != 0;
+    *(unsigned char *)&actor = 0;
+    fld = ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(0x15c3);
+    b = r->ReadByte(fld, (unsigned char *)&actor);
+    flag45 = b != 0;
+    fov = 60.0f;
+    flag46 = 0;
+}
+
+// FUNCTION: 0x007DD050 EC::Cutscene::Actor::ActionJumpToCamera::~ActionJumpToCamera
+void EmitActionJumpToCameraDestructor(EC::Cutscene::Actor::ActionJumpToCamera *action)
+{
+    action->EC::Cutscene::Actor::ActionJumpToCamera::~ActionJumpToCamera();
+}
+
+// FUNCTION: 0x007DE060
+void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString &primaryPlace,
+                                                                ECBase::ECDynArray<ECBase::ECString> &secondaryPlaces,
+                                                                int *lookingAtType)
+{
+    float total = 0.0f;
+    unsigned int count = 0;
+    Actor *primaryActor = actor->player->FindActorJumpedToPlaceAt(primaryPlace, start);
+    if (primaryActor != 0)
+    {
+        total = (float)((double)this->GetGroundDelta(&primaryPlace) + 0.0);
+        if (*lookingAtType == 1)
+        {
+            total = (float)((double)primaryActor->GetHeight() - 1.75 + total);
+        }
+        count = 1;
+    }
+    for (unsigned i = 0; i < secondaryPlaces.size(); ++i)
+    {
+        ActionJumpToCamera *action = this;
+        Actor *found = action->actor->player->FindActorJumpedToPlaceAt(secondaryPlaces[i], action->start);
+        if (found != 0)
+        {
+            total = action->GetGroundDelta(&secondaryPlaces[i]) + total;
+            if (*lookingAtType == 1)
+            {
+                total = (float)((double)found->GetHeight() - 1.75 + total);
+            }
+            count = count + 1;
+        }
+    }
+    float avg = total;
+    if (count > 0)
+    {
+        avg = total / (float)(unsigned int)count;
+    }
+    __m128 current = *(__m128 *)&position;
+    __declspec(align(16)) Math::Vector4f delta;
+    delta.x = 0.0f;
+    delta.y = 0.0f;
+    delta.z = avg;
+    *(__m128 *)&position = _mm_add_ps(current, *(__m128 *)&delta);
+}
+
+// FUNCTION: 0x007DEAF0
+void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
+{
+    ECBase::ECString firstTag;
+    ECBase::ECString secondTag;
+    ECBase::ECDynArray<ECBase::ECString> lookTargets(0);
+    unsigned int lookType = 0;
+
+    if (reinterpret_cast<Stage *>(&actor->player->stageData)
+            ->GetCameraPose(name, position, orientation, fov, firstTag, secondTag, lookTargets, lookType))
+    {
+        CutscenePlayer *player = actor->player;
+        const Math::Vector4f &translation = player->stagePosition;
+        {
+            Math::Vector4f rotated;
+            Vector3 *result = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &player->stageOrientation,
+                                                       reinterpret_cast<const Vector3 *>(&position));
+            position.v = _mm_add_ps(translation.v, *reinterpret_cast<const __m128 *>(result));
+        }
+        _ReadWriteBarrier();
+        {
+            Quaternion result;
+            orientation = *Quaternion::Multiply(&result, actor->player->stageOrientation, orientation);
+        }
+        if (lookType == 2)
+            ApplyLookAtPitch(firstTag, secondTag, lookTargets);
+        else if (lookType == 1 || lookType == 3)
+            ApplyLookAtHeight(secondTag, lookTargets, reinterpret_cast<int *>(&lookType));
+    }
 }

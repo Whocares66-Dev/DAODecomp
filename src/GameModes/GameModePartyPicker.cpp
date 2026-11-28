@@ -1220,3 +1220,40 @@ void GameModePartyPicker::SetOpeningPoses()
         entry->clone->Play(transition == 0 ? 1 : transition, 1.0f, -1.0f, 1);
     }
 }
+
+static __forceinline void ActivatePartyPickerInputMode(const ECBase::ECString &name)
+{
+    int slot = 0;
+    InputModes::Get()->Activate(&slot, name);
+}
+
+// FUNCTION: 0x0076CF40
+void GameModePartyPicker::Enter()
+{
+    GameMode::Enter();
+    ActivatePartyPickerInputMode(L"GameModePartyPicker");
+    SoundManager::Get()->SetCategoryPaused(L"ambient", true);
+    SoundManager::Get()->SetCategoryPaused(L"vfxamb_combat", true);
+    finished = false;
+    hoveredEntry = 0;
+    scratchWaypoint = new CCWayPoint(0xffffffffu);
+    chosenCount = 0;
+
+    unsigned i = 0;
+    const ECBase::ECDynArray<unsigned> &selected = *selectedPartyMember.GetValueAddress();
+    for (; i < selected.InlineSize(); ++i)
+    {
+        (*selectedPartyMember.GetValueAddress())[i] = 0xffffffffu;
+        selectedPartyMember.NotifyObservers();
+    }
+
+    stageScene = g_clientExoApp->GetModule()->overrideArea->scene;
+    GatherStageMarks();
+    _mm_store_ps(&savedCameraPosX, cameraRig->finalPosition.v);
+    *reinterpret_cast<Quaternion *>(&savedCameraOrientationX) = cameraRig->GetOrientation();
+    savedCameraFov = cameraRig->GetFOV();
+    g_clientExoApp->GetGUISystem()->ShowScene(0x22);
+    phaseTimer = 0.0f;
+    showing = true;
+    leaving = false;
+}

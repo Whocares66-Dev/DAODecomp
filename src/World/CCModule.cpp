@@ -13,6 +13,8 @@
 #include "CGameObjectArray.h"
 #include "CResIFO.h"
 #include "CResGFF.h"
+#include "AIMaster.h"
+#include "SharedCharacterStage.h"
 #include "CResRef.h"
 #include "Resources.h"
 #include "CScriptEvent.h"
@@ -1213,4 +1215,99 @@ void CCModule::WriteToSave()
         g_clientExoApp->groupHostility->SaveHostility(&campaign);
         CAmbientDialogManager::Get()->WriteToSave(&campaign);
     }
+}
+
+extern ECBase::ECString s_defaultCharStageName;
+extern ECBase::ECString g_partyPickerName;
+unsigned long __stdcall FUN_0041E870();
+
+static __forceinline unsigned int CountModuleEvents(const std::set<int> &events, const int &key)
+{
+    return events.count(key);
+}
+
+// FUNCTION: 0x00605430
+int CCModule::Load()
+{
+    ECBase::ECString resourceName;
+    ResRef resourceRef;
+    ECBase::ECString formattedName;
+
+    levelLoaded = 0;
+    unsigned char resourceLoaded = Resources::WaitLoaded(&res);
+    if (resourceLoaded == 1)
+    {
+        unk174 = resourceLoaded != 0;
+        unsigned int index = 0;
+        while (index < cifs.InlineSize())
+        {
+            Resources::WaitLoaded(&cifs[index]);
+            ++index;
+        }
+    }
+    else if (CResGFF::loaded == 0)
+    {
+        return 17;
+    }
+
+    vf68();
+    ECBase::ECString::Format(&formattedName, L"(%u)%ls", CGameObject_data.Get(), name.c_str());
+    vf70(formattedName.c_str());
+    if (unk174)
+    {
+        LoadCampaignCif();
+    }
+    else
+    {
+        int result = LoadModuleIFO();
+        if (result != 0)
+        {
+            return result;
+        }
+    }
+
+    if (CountModuleEvents(disabledEvents, 20) == 0)
+    {
+        CScriptEvent *event = new CScriptEvent();
+        event->type = 20;
+        unsigned int id = CGameObject_data.Get();
+        unsigned int other = CGameObject_data.Get();
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, other, id, 10, reinterpret_cast<int>(event));
+    }
+
+    GroupHostility &hostility = *g_clientExoApp->groupHostility;
+    hostility.LoadMasterlist(this);
+    worldMap->LoadMapResources();
+    armyControl->LoadArmyInfosFromGda();
+    field_0x498->CallInitMessageReceiver();
+
+    bool read = ReadFromSave();
+    worldMap->ApplyLoadedMaps();
+    if (!read && CountModuleEvents(disabledEvents, 19) == 0)
+    {
+        CScriptEvent *event = new CScriptEvent();
+        event->type = 19;
+        unsigned int id = CGameObject_data.Get();
+        unsigned int other = CGameObject_data.Get();
+        AIMaster *ai = g_clientExoApp->aiMaster;
+        ai->AddEventDeltaTime(0, 0, other, id, 10, reinterpret_cast<int>(event));
+    }
+
+    CScriptEvent *event = new CScriptEvent();
+    event->type = 63;
+    event->creator = CGameObject_data.Get();
+    event->target = CGameObject_data.Get();
+    RunEventScripts(event);
+
+    if (sharedCharAreaName.empty())
+    {
+        sharedCharAreaName = s_defaultCharStageName;
+        partyPicker = g_partyPickerName;
+    }
+
+    overrideArea = new SharedCharacterStage(&sharedCharAreaName);
+    unk170 = 0;
+    vf64();
+    loadTickCount = FUN_0041E870();
+    return 0;
 }

@@ -2296,3 +2296,43 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
     path->pop_back();
     return true;
 }
+
+// FUNCTION: 0x00590B90
+bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::StructReader *reader,
+                                                                       ObjectNodeClothBlueprint *cloth)
+{
+    unsigned fieldId = 15;
+    ECBase::ECDynArray<unsigned> *path = &fieldIds;
+    path->push_back(fieldId);
+
+    union {
+        Gff4::ListPtr list;
+        Gff4::GenericRef ref;
+    };
+    reader->GetListPtrById(&list, 0x1b57);
+    unsigned count = list.Count();
+    _WriteBarrier();
+    if (count > 0)
+    {
+        unsigned imageSize = list.imageSize;
+        Block *block = list.block;
+        const unsigned *__restrict entry = list.list + 1;
+        unsigned remaining = count;
+        do
+        {
+            unsigned type = static_cast<unsigned short>(entry[0]);
+            unsigned offset = static_cast<const volatile unsigned &>(entry[1]);
+            ref.block = block;
+            ref.a = offset;
+            ref.imageSize = imageSize;
+            ref.unkC = type;
+            Gff4::StructReader child;
+            ref.GetStructReader(reinterpret_cast<unsigned *>(&child));
+            if (child.GetTemplateView().GetLabel() == ' tta')
+                ReadClothAttachment(&child, cloth);
+            entry += 2;
+        } while (--remaining);
+    }
+    path->pop_back();
+    return true;
+}

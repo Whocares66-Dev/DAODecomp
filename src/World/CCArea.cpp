@@ -3912,3 +3912,64 @@ void CCArea::ActivateSavingPrevious()
         }
     }
 }
+
+namespace
+{
+__forceinline PooledVfx &PooledVfxEntry(std::vector<PooledVfx> &pool, unsigned index)
+{
+    if (index < pool.size())
+        return pool[index];
+    return CCArea::s_emptyPooledVfx;
+}
+
+struct ScopedPooledVfxParams : VisualEffectParams
+{
+    __forceinline ScopedPooledVfxParams()
+    {
+        scale = 1.0f;
+        tint = 0;
+    }
+    __forceinline ~ScopedPooledVfxParams()
+    {
+        ReleaseTint();
+    }
+};
+} // namespace
+
+// FUNCTION: 0x00685E50
+unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *orientation)
+{
+    const Math::Vector4f *pos = static_cast<const Math::Vector4f *>(position);
+    const Math::Vector4f *dir = static_cast<const Math::Vector4f *>(orientation);
+    for (unsigned i = 0; i < pooledVfx.size(); ++i)
+    {
+        if (PooledVfxEntry(pooledVfx, i).free)
+        {
+            PooledVfxEntry(pooledVfx, i).free = false;
+            PooledVfxEntry(pooledVfx, i).key = owner;
+            unsigned handle = PooledVfxEntry(pooledVfx, i).handle;
+            CCVisualEffect *effect = VfxManager::Get()->Find(handle);
+            if (effect)
+            {
+                effect->CCObject::SetPosition(pos, false);
+                effect->SetOrientation(static_cast<const __m128 *>(orientation));
+                effect->SetShownInRoom(true);
+            }
+            return handle;
+        }
+    }
+
+    ScopedPooledVfxParams params;
+    params.f0 = 30000;
+    params.owner = CGameObject_data.Get();
+    unsigned handle = VfxManager::Get()->Place(&params, -1, 2, pos, dir, 0);
+    PooledVfx entry;
+    entry.handle = handle;
+    entry.key = owner;
+    CCVisualEffect *effect = VfxManager::Get()->Find(handle);
+    if (effect)
+        effect->SetShownInRoom(true);
+    entry.free = false;
+    pooledVfx.push_back(entry);
+    return handle;
+}
