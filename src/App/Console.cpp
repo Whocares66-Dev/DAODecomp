@@ -972,28 +972,13 @@ void Console::Console::RemoveMessage(int id)
     }
 }
 
-namespace
-{
-// A message's screen position, owned by messagePositions.
-struct MessagePosition
-{
-    int x;
-    int y;
-    MessagePosition(int a, int b)
-    {
-        x = a;
-        y = b;
-    }
-};
-} // namespace
-
 // A value parameter supplies the insertion slot; keep the result pointer across
 // vector calls.
 static __forceinline int StoreMessage(Console::Console *console, Console::ConsoleString *s, int x, int y,
                                       float &seconds)
 {
     Console::ConsoleString *saved = s;
-    MessagePosition *p = new MessagePosition(x, y);
+    Console::MessagePosition *p = new Console::MessagePosition(x, y);
     *(unsigned int *)&seconds = (unsigned int)p;
     Multithreading::ScopedLock lock(&console->mutex, false);
     lock.Lock(-1);

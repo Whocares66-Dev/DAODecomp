@@ -49,6 +49,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "SharedCharacterStage.h"
 #include "CCObject.h"
+#include "PartyPickerEntryLess.h"
 #include <stdlib.h>
 #include <emmintrin.h>
 #include <intrin.h>
@@ -1256,4 +1257,98 @@ void GameModePartyPicker::Enter()
     phaseTimer = 0.0f;
     showing = true;
     leaving = false;
+}
+
+static __forceinline void CopyStageVector(Math::Vector4f &destination, const Math::Vector4f *source)
+{
+    destination.v = source->v;
+}
+
+// FUNCTION: 0x0076AE90
+void GameModePartyPicker::SortAndPlaceEntries()
+{
+    unsigned nextShort, nextTall, nextMedium;
+    nextShort = 0;
+    nextMedium = 0;
+    nextTall = 0;
+    unsigned i;
+    entries.Sort(PartyPickerEntryLess());
+
+    for (i = 0; i < entries.size(); ++i)
+    {
+        Math::Vector4f orientation;
+        Math::Vector4f position;
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+        orientation.x = 0.0f;
+        orientation.y = 0.0f;
+        orientation.z = 0.0f;
+        ECBase::ECString name(L"");
+        if (g_clientExoApp)
+        {
+            unsigned id = entries.GetOrDefault(i)->creature;
+            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+            if (creature)
+                name = creature->tagText;
+        }
+
+        bool foundNamedMark = false;
+        for (unsigned j = 0; j < v114.size(); ++j)
+        {
+            CCWayPoint *mark = *v114.GetOrDefault(j);
+            ECBase::ECString markName(mark->tagText);
+            // GatherStageMarks collects names prefixed with "char_".
+            markName = markName.Right(markName.GetLength() - 5);
+            if (markName.EqualsNoCase(name))
+            {
+                CopyStageVector(position, &(*v114.GetOrDefault(j))->position);
+                CopyStageVector(orientation, &(*v114.GetOrDefault(j))->orientation);
+                foundNamedMark = true;
+                break;
+            }
+        }
+
+        if (!foundNamedMark)
+        {
+            switch (entries.GetOrDefault(i)->stature)
+            {
+            case 0: {
+                unsigned index = nextShort;
+                if (index < v0e4.size())
+                {
+                    CopyStageVector(position, &(*v0e4.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*v0e4.GetOrDefault(index))->orientation);
+                    nextShort = index + 1;
+                }
+                break;
+            }
+            case 2: {
+                unsigned index = nextTall;
+                if (index < v104.size())
+                {
+                    CopyStageVector(position, &(*v104.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*v104.GetOrDefault(index))->orientation);
+                    nextTall = index + 1;
+                }
+                break;
+            }
+            default: {
+                unsigned index = nextMedium;
+                if (index < v0f4.size())
+                {
+                    CopyStageVector(position, &(*v0f4.GetOrDefault(index))->position);
+                    CopyStageVector(orientation, &(*v0f4.GetOrDefault(index))->orientation);
+                    nextMedium = index + 1;
+                }
+                break;
+            }
+            }
+        }
+
+        CCCreature *positionClone = entries.GetOrDefault(i)->clone;
+        positionClone->SetPosition(&position, false);
+        CCCreature *orientationClone = entries.GetOrDefault(i)->clone;
+        orientationClone->SetOrientation(&orientation.v);
+    }
 }

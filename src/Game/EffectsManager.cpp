@@ -25,6 +25,9 @@
 #include "CCParty.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
+#include "CCObject.h"
+#include "CRules.h"
+#include "AnimBase.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -945,4 +948,154 @@ void EffectsManager::ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcher
     {
         holder->MarkEffectsDirty();
     }
+}
+
+extern CRules *g_rules;
+
+// FUNCTION: 0x007A0E30
+int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
+{
+    if (!effect)
+        return 1;
+    if (effect->invalid)
+        return 3;
+    const unsigned upkeepType = 0x3f8;
+    const unsigned simulateDeathType = 0x415;
+    unsigned type = effect->effectType;
+    if (!type)
+    {
+        effect->SetInvalidWord(1);
+        return 3;
+    }
+
+    unsigned char follow = 0;
+    g_rules->GetBool(0x88, type, 0xb996f185, &follow);
+    if (follow)
+    {
+        GameModeController *__restrict mode = g_clientExoApp->gameModeController;
+        CameraControllerBase *camera = mode->cameraController;
+        camera->SetObjectFollowed(holder->Get(), true);
+        effect->engineParams.SetFlag(3, 1);
+    }
+    if (type - 1 <= 10 && applyHandlers[type])
+    {
+        if (static_cast<unsigned char>(holder->IsActive()))
+            return (this->*applyHandlers[type])(holder, effect);
+        return 0;
+    }
+
+    if (effect->IsSync())
+    {
+        int ability = effect->abilityId;
+        EffectList *list = holder->GetEffectList();
+        CGameEffect *top;
+        if (list && (top = list->GetDword_0x0()) && top->GetAnimationPriority() >= effect->GetAnimationPriority())
+        {
+            effect->SetInvalidWord(1);
+            unsigned creatorId = effect->creatorId;
+            _ReadWriteBarrier();
+            CCObject *creator = g_clientExoApp->GetObjectById(creatorId);
+            if (creator)
+            {
+                EffectMatcherVector filters(&EffectMatcher::AbilityIs, ability, false);
+                filters.PushBack(EffectMatcher(&EffectMatcher::CreatorIs, effect->creatorId, false));
+                creator->RemoveMatchingEffects(&filters, false);
+            }
+        }
+
+        C2DASource *table;
+        float syncDistance;
+        if (!effect->invalid && (table = g_rules->gdaStore->FindTable(0x65)) &&
+            table->GetFloatByRowId(ability, 0x909085da, &syncDistance))
+        {
+            CClientExoApp *app = g_clientExoApp;
+            CCObject *first = app->GetObjectById(holder->Get());
+            app = g_clientExoApp;
+            CCObject *second = app->GetObjectById(holder->SyncPartner(effect));
+            if (first && second)
+            {
+                float actual = Math::Vector4f::Distance(first->position, second->position);
+                if (actual > syncDistance + 1.0)
+                {
+                    effect->SetInvalidWord(1);
+                    EffectMatcherVector filters(&EffectMatcher::AbilityIs, ability, false);
+                    filters.PushBack(EffectMatcher(&EffectMatcher::CreatorIs, effect->creatorId, false));
+                    second->RemoveMatchingEffects(&filters, false);
+                }
+            }
+        }
+    }
+
+    int invalid = effect->invalid;
+    _ReadWriteBarrier();
+    if (!invalid)
+    {
+        RaiseApplyEffect(holder, effect);
+        if (type == upkeepType)
+        {
+            float initial = effect->GetFloat(0);
+            EffectList *list = holder->GetEffectList();
+            if (list)
+            {
+                ECBase::ECDynArray<CGameEffect *> effects(list->GetEffects());
+                float total = initial;
+                unsigned count = effects.size();
+                for (unsigned index = 0; index < count; ++index)
+                {
+                    CGameEffect *other = *static_cast<CGameEffect **>(effects.At(index));
+                    if (count)
+                        _ReadWriteBarrier();
+                    else
+                        _ReadWriteBarrier();
+                    if (other && other->effectType == upkeepType)
+                    {
+                        int otherId = other->id;
+                        _ReadWriteBarrier();
+                        if (otherId != effect->id)
+                            total += other->GetFloat(0);
+                    }
+                }
+                holder->SEffectsHolder_SetAbilityUpkeepCost(total);
+            }
+        }
+    }
+
+    if (effect->GetAnimationPriority() > 0)
+    {
+        AnimBase *anim = holder->GetAnimation();
+        if (anim)
+        {
+            unsigned id = effect->GetAnimation();
+            if (effect->durationType == 1)
+            {
+                unsigned currentType = effect->effectType;
+                _ReadWriteBarrier();
+                if (!holder->HasEffectOfType(currentType))
+                {
+                    effect->durationType = 2;
+                    effect->duration = anim->GetNodeLengthById(id);
+                }
+                else
+                {
+                    effect->SetInvalidWord(1);
+                }
+            }
+            else if (effect->durationType == 2)
+            {
+                int end = effect->duration;
+                if (!anim->IsAnimationLooping(id))
+                    end += anim->GetNodeLengthById(id);
+                effect->duration = end;
+            }
+        }
+    }
+    if (effect->invalid)
+        return 3;
+    if (effect->effectType == simulateDeathType && !holder->HasTopDeathEffect(false) &&
+        !holder->HasSimulateDeath(false))
+        holder->SEffectsHolder_OnDeath();
+    holder->QueueEffectAnimation(effect);
+    if (EffectsHolder::TryStartEffectAnimation(holder, effect) && holder->notify)
+        holder->SEffectsHolder_OnSyncEffectApplied(effect);
+    return 0;
 }

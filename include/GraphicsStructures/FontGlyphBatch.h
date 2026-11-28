@@ -18,6 +18,9 @@ class FontGlyphBatch
 {
   public:
     ~FontGlyphBatch();                       // 0x0055CAC0
+    unsigned int GetLineHeight() const;      // 0x0055CBE0 (folded getter at +0x848)
+    unsigned int GetVertexCount() const;     // 0x004ECF70 (folded getter at +0x2C)
+    Graphics::Batch *GetBatch() const;       // 0x0055CBD0 (folded getter at +0x28)
     void LockVertexBuffer();                 // 0x0055CB60
     void UnlockVertexBuffer();               // 0x0055CBA0
     void SetGlyphRects(float *rects);        // 0x0055CBF0

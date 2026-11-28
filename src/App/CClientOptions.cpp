@@ -121,19 +121,17 @@ void __cdecl CClientOptions::DestroyGlobals()
 }
 
 // FUNCTION: 0x005DD660
-bool __cdecl CClientOptions::CompareResolutions(void *a, void *b)
+bool __cdecl CClientOptions::CompareResolutions(const std::pair<int, int> &a, const std::pair<int, int> &b)
 {
-    int *ra = (int *)a;
-    int *rb = (int *)b;
-    int countA = ra[0];
+    int countA = a.first;
     bool result = false;
     if (countA != 0)
     {
-        int countB = rb[0];
+        int countB = b.first;
         if (countB != 0)
         {
-            int ratioA = (ra[1] << 4) / countA;
-            int ratioB = (rb[1] << 4) / countB;
+            int ratioA = (a.second << 4) / countA;
+            int ratioB = (b.second << 4) / countB;
             if (ratioB < ratioA)
             {
                 result = false;
@@ -727,8 +725,10 @@ bool CClientOptions::HandleMessage_CommitOptionsMessage(const CommitOptionsMessa
     return true;
 }
 
-// The resolutions vector's copy constructor is out of line in the executable.
-template <> std::vector<std::pair<int, int> >::vector(const std::vector<std::pair<int, int> > &);
+// The resolution array copy constructs an empty vector, then calls its assignment operator.
+template <>
+std::vector<std::pair<int, int> > &std::vector<std::pair<int, int> >::operator=(
+    const std::vector<std::pair<int, int> > &);
 
 // FUNCTION: 0x005E7440
 CClientOptions::CClientOptions(const CClientOptions &other)
@@ -900,4 +900,114 @@ void CClientOptions::BuildRefreshRateChoices()
             break;
         }
     }
+}
+
+typedef std::pair<int, int> Resolution;
+typedef SmartData::Attribute<int> IntAttribute;
+typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
+namespace SmartData
+{
+bool operator==(IntAttribute &, IntAttribute &);
+}
+
+// The lookup body is visible to this caller in the original translation unit.
+template <> __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
+{
+    iterator found = std::find(begin(), end(), value);
+    if (found == end())
+        return -1;
+    return static_cast<int>(found - begin());
+}
+
+static __forceinline bool MatchesAspectRatio(float ratio, float target)
+{
+    const float tolerance = 0.000001f;
+    return !(ratio + tolerance < target) && ratio - tolerance <= target;
+}
+
+// FUNCTION: 0x005E40F0
+void CClientOptions::BuildResolutionChoices()
+{
+    screenResIndex.Set(0);
+    antialiasIndex.Set(0);
+    anisotropicIndex.Set(0);
+    IExternalDeviceCaps *caps = static_cast<IExternalDeviceCaps *>(g_graphics->GetDisplayEnumerator());
+    ECBase::ECDynArray<Graphics::DisplayModeEntry> *modes = caps->GetDisplayModes();
+    resolutions.Clear(false);
+    for (unsigned i = 0; i < modes->size(); ++i)
+    {
+        Resolution resolution = std::make_pair((*modes)[i].width, (*modes)[i].height);
+        if (resolutions.IndexOf(resolution) == -1)
+            resolutions.push_back(resolution);
+    }
+
+    int width = g_graphics->vf40();
+    int height = g_graphics->GetFrequency();
+    {
+        Resolution current(width, height);
+        if (resolutions.IndexOf(current) == -1)
+            resolutions.push_back(current);
+    }
+    std::vector<Resolution> &choices = resolutions;
+    std::sort(choices.begin(), choices.end(), CompareResolutions);
+
+    ECBase::ECDynArray<unsigned> *supported = caps->GetMultisampleTypes();
+    ECBase::ECDynArray<IntAttribute> *antialiasChoices = antialiasList.GetValueAddress();
+    antialiasChoices->Clear(false);
+    {
+        IntAttribute disabled(0);
+        antialiasChoices->push_back(disabled);
+    }
+    for (unsigned long level = 2; level <= 16; level *= 2)
+    {
+        if (supported->VectorContains(level))
+        {
+            IntAttribute samples(level);
+            antialiasChoices->push_back(samples);
+        }
+    }
+    for (unsigned i = 1; i < antialiasChoices->size(); ++i)
+    {
+        if ((*antialiasChoices)[i] == antialiasingLevel)
+        {
+            antialiasIndex.Set(i);
+            break;
+        }
+    }
+
+    unsigned maxAnisotropy = caps->GetMaxAnisotropy();
+    anisotropicLevels.Clear(false);
+    anisotropicLevels.push_back(0);
+    for (unsigned long level = 2; level <= maxAnisotropy; level *= 2)
+        anisotropicLevels.push_back(level);
+    for (unsigned i = 1; i < anisotropicLevels.size(); ++i)
+    {
+        if (anisotropicLevels[i] == anisotropicFilteringLevel.Get())
+        {
+            anisotropicIndex.Set(i);
+            break;
+        }
+    }
+
+    ECBase::ECString text;
+    ECBase::ECDynArray<StringAttribute> *resolutionLabels = screenResList.GetValueAddress();
+    resolutionLabels->Clear(false);
+    for (unsigned i = 0; i < resolutions.size(); ++i)
+    {
+        float ratio = (float)resolutions[i].first / (float)resolutions[i].second;
+        ECBase::ECString suffix;
+        if (MatchesAspectRatio(ratio, 1.25f))
+            suffix.Assign(L" (5:4)");
+        else if (MatchesAspectRatio(ratio, 1.3333334f))
+            suffix.Assign(L" (4:3)");
+        else if (MatchesAspectRatio(ratio, 1.6f))
+            suffix.Assign(L" (16:10)");
+        else if (MatchesAspectRatio(ratio, 1.7777778f))
+            suffix.Assign(L" (16:9)");
+        ECBase::ECString::Format(&text, L"%d x %d%s", resolutions[i].first, resolutions[i].second, suffix.c_str());
+        resolutionLabels->push_back(text);
+        if (resolutions[i].first == width && resolutions[i].second == height)
+            screenResIndex.Set(i);
+    }
+    BuildRefreshRateChoices();
 }

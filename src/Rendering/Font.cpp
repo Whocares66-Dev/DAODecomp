@@ -1,4 +1,5 @@
 #include "GraphicsStructures/Font.h"
+#include "Graphics/Batch.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include <new>
@@ -106,12 +107,12 @@ GraphicsStructures::Font::~Font()
 void GraphicsStructures::Font::Flush(void *context)
 {
     glyphBatch->UnlockVertexBuffer();
-    if (glyphBatch->G2DA::GetColumnCount() != 0)
+    if (glyphBatch->GetVertexCount() != 0)
     {
         static ECBase::ECString s_defaultSemantic(L"Default");
         material->SelectSemantic(&s_defaultSemantic);
-        glyphBatch->GetDword_0x28()->Slot2(glyphBatch->G2DA::GetColumnCount());
-        material->Slot2(glyphBatch->GetDword_0x28(), context, 1);
+        glyphBatch->GetBatch()->SetElementCount(glyphBatch->GetVertexCount());
+        material->Slot2(glyphBatch->GetBatch(), context, 1);
     }
 }
 
@@ -156,9 +157,10 @@ void GraphicsStructures::Font::DrawText(void *text, int x, int y, unsigned int c
         {
             CreateMaterialInstance(s_defaultMaterialName);
         }
-        if (*(int *)((char *)text + 0x14) != 0 && s_drawEnabled != 0)
+        if (!static_cast<const ECBase::ECString *>(text)->empty() && s_drawEnabled != 0)
         {
-            glyphBatch->AddText(text, x, y, colour);
+            glyphBatch->AddText(*static_cast<const ECBase::ECString *>(text), x, y,
+                                reinterpret_cast<const float *>(colour));
         }
     }
 }

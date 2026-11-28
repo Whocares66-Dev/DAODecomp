@@ -157,6 +157,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     bool IsObjectInMemberRoom(void *obj);                                                 // 0x00637460
     bool IsPerceivingHostiles();                                                          // 0x0062F9F0
     bool IsSelected(unsigned int id);                                                     // 0x006316D0
+    void Load();                                                                          // 0x00637D50
     void LoadFromSave(void *savedParty);                                                  // 0x0062F320
     void ModifyFollowerApproval(int param_1, int param_2);                                // 0x006311A0
     void OnSelectionChanged();                                                            // 0x00637220

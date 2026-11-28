@@ -21,6 +21,7 @@ template <> ECBase::PoolCharString::~basic_string();
 #include "Physics/Joint.h"
 #include "Physics/PhysicsCloth.h"
 #include <string.h>
+#include <math.h>
 #include "Physics/PhysicsManager.h"
 #include <intrin.h>
 #include <xmmintrin.h>
@@ -1071,4 +1072,152 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
     PhysicsManager::Get()->Unlock();
     scene->mutex.Unlock();
     return true;
+}
+
+namespace Physics
+{
+void __stdcall GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal);
+} // namespace Physics
+
+// The scale taken by value (Vector3f::operator* takes a reference; the two order their loads differently).
+static __forceinline Vector3f Scaled(const Vector3f &v, float s)
+{
+    return Vector3f(v.x * s, v.y * s, v.z * s);
+}
+
+static __forceinline float Length(const Vector3f &v)
+{
+    return sqrt(v.y * v.y + v.x * v.x + v.z * v.z);
+}
+
+static __forceinline int Random15()
+{
+    Physics::s_randomSeed = Physics::s_randomSeed * 0x343fd + 0x269ec3;
+    return (Physics::s_randomSeed >> 16) & 0x7fff;
+}
+
+static __forceinline float RandomUnit()
+{
+    return (float)Random15() * 3.0518509447574615e-05;
+}
+
+// A box face's outward normal along one of its axes.
+static __forceinline Vector3f Normal(const Vector3f &axis)
+{
+    return Vector3f(Vector3::Normalized(axis).simd);
+}
+
+static __forceinline Vector3f NegatedNormal(const Vector3f &axis)
+{
+    return -Vector3::Normalized(axis);
+}
+
+// FUNCTION: 0x0081D190
+void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal)
+{
+    if (!shape)
+    {
+        outPoint->simd = *(const __m128 *)&Vector3::Zero();
+        outNormal->simd = *(const __m128 *)Vector3::UnitZ();
+    }
+    if (shape->isBox())
+    {
+        NxBoxShape *box = shape->isBox();
+        Vector3f center = ToNxVec3(box->getGlobalPosition());
+        Vector3f extent = ToNxVec3(box->getDimensions());
+        Vector3f axisX = ToNxVec3(box->getGlobalOrientation().getColumn(0));
+        Vector3f axisY = ToNxVec3(box->getGlobalOrientation().getColumn(1));
+        Vector3f axisZ = ToNxVec3(box->getGlobalOrientation().getColumn(2));
+        unsigned int side = Random15();
+        float u = (float)(Random15() * 6.103701889514923e-05 - 1.0);
+        float v = (float)((float)Random15() * 6.103701889514923e-05 - 1.0);
+        switch (side % 6)
+        {
+        case 0:
+            outPoint->x = center.x - extent.x;
+            outPoint->y = extent.y * u + center.y;
+            outPoint->z = extent.z * v + center.z;
+            *outNormal = NegatedNormal(axisX);
+            return;
+        case 1:
+            outPoint->x = extent.x + center.x;
+            outPoint->y = extent.y * u + center.y;
+            outPoint->z = extent.z * v + center.z;
+            *outNormal = Normal(axisX);
+            return;
+        case 2:
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = center.y - extent.y;
+            outPoint->z = extent.z * v + center.z;
+            *outNormal = NegatedNormal(axisY);
+            return;
+        case 3:
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = extent.y + center.y;
+            outPoint->z = extent.z * v + center.z;
+            *outNormal = Normal(axisY);
+            return;
+        case 4:
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = extent.y * v + center.y;
+            outPoint->z = center.z - extent.z;
+            *outNormal = NegatedNormal(axisZ);
+            return;
+        case 5:
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = extent.y * v + center.y;
+            outPoint->z = extent.z + center.z;
+            *outNormal = Normal(axisZ);
+            return;
+        }
+    }
+    else if (shape->isCapsule())
+    {
+        NxCapsule capsule;
+        shape->isCapsule()->getWorldCapsule(capsule);
+        Vector3f p0 = ToNxVec3(capsule.p0), p1 = ToNxVec3(capsule.p1);
+        float capsuleRadius = capsule.radius;
+        float segmentLength = Length(p1 - p0);
+        float t = RandomUnit();
+        float radius = RandomUnit() * capsule.radius;
+        Vector3f point = *static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()) * radius +
+                         (p0 * t + Scaled(p1, 1.0f - t));
+        Vector3f normal;
+        if (segmentLength > 0.0f)
+        {
+            float projection = ((point.x - p0.x) * (p1.x - p0.x) + (point.y - p0.y) * (p1.y - p0.y) +
+                                (point.z - p0.z) * (p1.z - p0.z)) /
+                               (segmentLength * segmentLength);
+            // min(1.0f, max(projection, 0.0f)) as the macros expand: the max is evaluated twice
+            projection =
+                1.0f < (projection > 0.0f ? projection : 0.0f) ? 1.0f : (projection > 0.0f ? projection : 0.0f);
+            Vector3f nearest(p0.x + (p1.x - p0.x) * projection, p0.y + (p1.y - p0.y) * projection,
+                             p0.z + (p1.z - p0.z) * projection);
+            Vector3f offset = point - nearest;
+            normal = Vector3::Normalized(point - nearest);
+            if (Length(offset) < capsuleRadius)
+                point = normal * capsuleRadius + nearest;
+        }
+        else
+        {
+            normal = Vector3::Normalized(point - p0);
+        }
+        *outPoint = point;
+        *outNormal = normal;
+    }
+    else if (shape->isSphere())
+    {
+        NxSphere sphere;
+        shape->isSphere()->getWorldSphere(sphere);
+        Vector3f center = ToNxVec3(sphere.center);
+        Vector3f point =
+            center + Scaled(*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()), sphere.radius);
+        *outPoint = point;
+        *outNormal = Vector3::Normalized(point - center);
+    }
+    else
+    {
+        outPoint->simd = *(const __m128 *)&Vector3::Zero();
+        outNormal->simd = *(const __m128 *)Vector3::UnitZ();
+    }
 }

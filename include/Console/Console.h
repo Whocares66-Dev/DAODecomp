@@ -14,6 +14,18 @@
 
 namespace Console
 {
+// AddMessage (0x008434C0) allocates eight bytes and stores x and y in order.
+struct MessagePosition
+{
+    int x;
+    int y;
+    MessagePosition(int a, int b)
+    {
+        x = a;
+        y = b;
+    }
+};
+
 // sizeof 0x144 (Console::Get's file, the constructor's allocation).
 class Console : public IConsole
 {
@@ -77,7 +89,7 @@ class Console : public IConsole
     Map<int, void *> treeA;            // +0x30
     Map<int, void *> treeB;            // +0x44
     ECBase::ECDynArray<ConsoleString *> messages;
-    ECBase::ECDynArray<void *> messagePositions;
+    ECBase::ECDynArray<MessagePosition *> messagePositions;
     void *font;
     int unk7C;
     Online::TextTable keyBindingTable;
