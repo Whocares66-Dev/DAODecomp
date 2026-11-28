@@ -24,6 +24,15 @@ template <class T> class ECList : public std::list<T>
     // Event). Defined in the file the exe places it in.
     explicit ECList(T fallback);
 
+  protected:
+    struct CopyFallback
+    {
+    };
+    __forceinline ECList(CopyFallback, const T &value) : unkC(value)
+    {
+    }
+
+  public:
     T *GetNext(Cursor *cursor);  // 0x00406030
     T *GetPrev(Cursor *cursor);  // 0x006AD400
     T *GetFirst(Cursor *cursor); // 0x004DF670 (folded: Stub::ListFrontOrDefault)

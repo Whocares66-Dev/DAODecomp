@@ -1,4 +1,8 @@
 #include "Console/Console.h"
+#include "CVirtualMachine.h"
+#include "CCPlayer.h"
+#include "CCModule.h"
+#include "ECResMan/ResMan.h"
 
 #include "Inventory.h"
 #include "CCParty.h"
@@ -43,6 +47,8 @@ static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsign
 }
 
 extern int DAT_00B190A4;
+extern CVirtualMachine *g_pVirtualMachine;
+extern const wchar_t DAT_00AF029C[];
 
 static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
                                       float seconds)
@@ -893,3 +899,68 @@ void *Console::Console::OnCharacter(unsigned short ch)
     lock.Unlock();
     return &s_result;
 }
+
+namespace Console
+{
+// FUNCTION: 0x006D8130
+const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
+{
+    if (g_clientExoApp == 0 || g_clientExoApp->player == 0)
+        return L"FAILURE";
+    if (g_clientExoApp->GetModule() == 0)
+        return L"FAILURE";
+    if (reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->vf1C()) == 0)
+        return L"FAILURE";
+    if (&reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->vf1C())->variableTable == 0)
+        return L"FAILURE";
+    {
+        ECBase::ECString cmd(commandLine);
+        ECBase::ECString script;
+        unsigned firstSeparator = cmd.find_first_of(DAT_00AF029C, 0);
+        if (firstSeparator != ECBase::ECString::npos)
+        {
+            script = cmd.CheckedSubstring(0, firstSeparator);
+        }
+        else
+        {
+            script = cmd;
+        }
+        if (!ECResMan::Manager()->HasResource(script + L".ncs"))
+        {
+            return L"Failure: No such script";
+        }
+        ECBase::ECString args;
+        ECBase::ECString spare;
+        unsigned pos = cmd.find_first_of(DAT_00AF029C, firstSeparator);
+        if (pos != ECBase::ECString::npos)
+        {
+            script = cmd.CheckedSubstring(0, pos);
+        }
+        else
+        {
+            pos = 0;
+            script = cmd;
+        }
+        unsigned argumentStart;
+        if (pos < cmd.size() && (argumentStart = cmd.find_first_not_of(DAT_00AF029C, pos)) != ECBase::ECString::npos)
+        {
+            args = cmd.CheckedSubstring(argumentStart, cmd.size() - argumentStart);
+        }
+        else
+        {
+            args.Assign(L"");
+        }
+        unsigned objectId = g_clientExoApp->player->controlledId;
+        CCModule *module = reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->vf1C());
+        ScriptVariableTable *variables = &module->variableTable;
+        if (variables != 0)
+        {
+            ScriptVariableKey key;
+            key.mode = 0xf;
+            variables->ForScript_SetLocalString(&key, &args, 0, true);
+        }
+        g_pVirtualMachine->RunScript(&script, objectId, objectId != 0xffffffff, -1);
+        return L"Success";
+    }
+}
+} // namespace Console

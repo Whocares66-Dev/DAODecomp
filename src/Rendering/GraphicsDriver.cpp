@@ -47,13 +47,13 @@ void Graphics::GraphicsDriver::vfunction68(void *object)
 }
 
 // FUNCTION: 0x0053A830
-void Graphics::GraphicsDriver::vfunction69(void *object, int arg)
+int Graphics::GraphicsDriver::vfunction69(void *object, const std::string &name)
 {
     // The executable identifies the operation by slot 10. The object's interface
     // is still unnamed.
-    typedef void(__thiscall * ObjectOperation)(void *, int);
+    typedef int(__thiscall * ObjectOperation)(void *, const std::string &);
     ObjectOperation *operations = *static_cast<ObjectOperation **>(object);
-    operations[10](object, arg);
+    return operations[10](object, name);
 }
 
 // FUNCTION: 0x0053A850

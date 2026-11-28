@@ -302,3 +302,131 @@ int Gff4::FlatFile::AddCountedBlock(int count, const void *data)
     refs.insert(RefMap::value_type(r, 0xa000ffff));
     return r;
 }
+
+namespace Gff4
+{
+void __cdecl SwapImageEndian(void *image, unsigned int size);
+}
+template <> void std::vector<unsigned char>::resize(size_type, unsigned char);
+
+template <> void std::vector<unsigned char>::clear();
+
+// FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
+template void ECBase::ECDynArray<unsigned char>::Clear(bool);
+
+// FUNCTION: 0x00A2BF50
+void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, int *outSize)
+{
+    union {
+        unsigned char bytes[2];
+        unsigned short val;
+    } endianTest;
+    endianTest.bytes[0] = 1;
+    endianTest.bytes[1] = 0;
+    bool hostLittleEndian = (endianTest.val == 1);
+    bool targetLittleEndian;
+    switch (platform)
+    {
+    case 0x20204350:
+        targetLittleEndian = true;
+        break;
+    case 0x20335350:
+    case 0x30363358:
+        targetLittleEndian = false;
+        break;
+    default:
+        targetLittleEndian = hostLittleEndian;
+        break;
+    }
+    bool needSwap = (hostLittleEndian != targetLittleEndian);
+
+    image.Clear(false);
+
+    unsigned int numTemplates = (unsigned int)templates.size();
+    int totalFields = 0;
+    for (unsigned int i = 0; i < numTemplates; ++i)
+    {
+        TemplateView view;
+        totalFields += GetTemplateView(&view, i)->GetFieldCount();
+    }
+
+    unsigned int headerSize = numTemplates * 0x10 + 0x1c + totalFields * 0xc;
+    unsigned int alignPad = (alignment - headerSize % alignment) % alignment;
+    unsigned int alignedHeaderSize = alignPad + headerSize;
+
+    image.resize(data.size() + alignPad + headerSize, 0xff);
+    unsigned char *imgPtr = const_cast<unsigned char *>(image.GetData());
+
+    head.unk14 = (unsigned int)templates.size();
+    head.unk18 = alignedHeaderSize;
+    head.platform = platform;
+    memcpy(imgPtr, &head, sizeof(head));
+
+    TemplateRecord *tmplOut = (TemplateRecord *)(imgPtr + 0x1c);
+    Field *fieldOut = (Field *)(imgPtr + 0x1c + numTemplates * 0x10);
+    for (unsigned int i = 0; i < numTemplates; ++i)
+    {
+        TemplateView view;
+        GetTemplateView(&view, i);
+        *tmplOut = *view.record;
+        tmplOut->unk8 = (unsigned int)((unsigned char *)fieldOut - imgPtr);
+        unsigned int fc = (unsigned int)view.GetFieldCount();
+        for (unsigned int j = 0; j < fc; ++j)
+        {
+            *fieldOut = *static_cast<const Field *>(view.GetFieldByIndex(j));
+            ++fieldOut;
+        }
+        ++tmplOut;
+    }
+
+    unsigned int dataSize = (unsigned int)data.size();
+    memcpy(imgPtr + alignedHeaderSize, data.GetData(), dataSize);
+
+    if (needSwap)
+    {
+        unsigned int imageSize = (unsigned int)image.size();
+        SwapImageEndian(const_cast<unsigned char *>(image.GetData()), imageSize);
+    }
+
+    *outData = const_cast<unsigned char *>(image.GetData());
+    *outSize = (int)image.size();
+}
+
+// FUNCTION: 0x00A2C240
+int Gff4::FlatFile::Reset(const Template &root)
+{
+    templates[0] = MakeSortedStruct(root);
+    data.Clear(false);
+    image.Clear(false);
+    refs.clear();
+    strings.map.clear();
+    TemplateView view;
+    unsigned int align = GetStructAlignment(GetTemplateView(&view, 0));
+    AppendData(templates[0].unkC, align, 0, false, 0);
+    return 0;
+}
+
+typedef Gff4::FlatFile::RefMap::Base OffsetTable;
+template __declspec(noinline) OffsetTable::hash_map(const key_compare &, const allocator_type &);
+
+template <>
+__forceinline ECBase::
+    ECHashMap<unsigned int, unsigned int, stdext::hash_compare<unsigned int, std::less<unsigned int> > >::ECHashMap(
+        const unsigned int &key, const unsigned int &value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
+{
+}
+
+// FUNCTION: 0x00A2C3C0
+Gff4::FlatFile::FlatFile(unsigned int fileType, unsigned int fileVersion)
+    : File(File::EmptyHeader()), data(0), refs(0, 0), image(0), strings(0)
+{
+    head.magic = 0x20464647;
+    head.version = 0x302e3456;
+    head.fileType = fileType;
+    head.fileVersion = fileVersion;
+    Template value;
+    value.unkC = -1;
+    templates.push_back(value);
+    alignment = 1;
+}

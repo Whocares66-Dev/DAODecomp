@@ -318,3 +318,34 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
     reinterpret_cast<AbilityChains *>(root)->Walk(stats, chain, &index, 0, mask);
     chain->NotifyObservers();
 }
+
+typedef ECBase::ECDynArray<Elem8> ChainEntries;
+template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int);
+template <> bool ChainEntries::Contains(const Elem8 &);
+template <> void std::vector<Elem8>::push_back(const Elem8 &);
+template <> unsigned int std::vector<Elem8>::size() const;
+
+static __forceinline Elem8 &ChainEntryAt(ChainEntries &entries, unsigned int index)
+{
+    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
+}
+
+// FUNCTION: 0x0062E2C0
+ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries *previous)
+{
+    ChainEntries result(0);
+    if (!previous->IsEmpty())
+    {
+        result.Reserve(previous->InlineSize());
+        for (unsigned int i = 0; i < previous->size(); ++i)
+        {
+            if (!list->Contains(ChainEntryAt(*previous, i)))
+            {
+                Elem8 &entry = ChainEntryAt(*previous, i);
+                if (result.IndexOf(entry) == -1)
+                    result.push_back(entry);
+            }
+        }
+    }
+    return result;
+}

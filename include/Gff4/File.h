@@ -50,7 +50,17 @@ class File
         bool operator()(const Field &a, const Field &b);
     };
     typedef struct FieldLess FieldOrder; // the member function FieldLess below hides the type's name
-    File();                              // 0x004DEE40
+  protected:
+    // FlatFile initializes these members before building the output buffers.
+    struct EmptyHeader
+    {
+    };
+    explicit __forceinline File(EmptyHeader) : head(), templates(0)
+    {
+    }
+
+  public:
+    File(); // 0x004DEE40
     // ~File is implicit: RootedFile::~RootedFile 0x004DF490 inlines it (destroys
     // templates through 0x004DDC20); 0x004DDC70 is its out-of-line copy, emitted
     // where a caller did not inline it.

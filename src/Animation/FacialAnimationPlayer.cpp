@@ -1,6 +1,7 @@
 #include "FacialAnimation/IFaceAnimatable.h" // verified class header (tools/adopt.py)
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
+#include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxActorInstance.h"
 #include "SoundEventInstance.h"
@@ -463,3 +464,50 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
     }
     return true;
 }
+
+static __forceinline OC3Ent::Face::FxActor *BlueprintActor(const FacialAnimation::FacialAnimationBlueprint *blueprint)
+{
+    return blueprint->actor;
+}
+
+static __forceinline OC3Ent::Face::FxCompiledFaceGraphNode &GraphNode(OC3Ent::Face::FxActor *actor, unsigned i)
+{
+    return actor->compiled.nodes.data[i];
+}
+static __forceinline const char *PropertyText(OC3Ent::Face::FxFaceGraphNodeUserProperty &p)
+{
+    return p.strings.data[0].GetData();
+}
+namespace FacialAnimation
+{
+OC3Ent::Face::FxActorInstance *CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
+
+// FUNCTION: 0x008512E0
+FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *blueprint)
+{
+    using namespace OC3Ent::Face;
+    FacialAnimationPlayer *player = new FacialAnimationPlayer;
+    if (!player)
+        return 0;
+    player->blueprint = blueprint;
+    player->actorInstance = CreateFxActorInstance(BlueprintActor(blueprint));
+    if (!player->actorInstance)
+    {
+        delete player;
+        return 0;
+    }
+    player->poses.Resize(blueprint->vf0C());
+    player->UnbindBones();
+    FxActor *actor = BlueprintActor(blueprint);
+    for (unsigned i = 0; i < actor->compiled.nodes.count; ++i)
+    {
+        if (GraphNode(actor, i).nodeType == 8)
+        {
+            player->unkBC = PropertyText(GraphNode(actor, i).properties.data[0]);
+            player->poseStoreKey = PropertyText(GraphNode(actor, i).properties.data[1]);
+            break;
+        }
+    }
+    return player;
+}
+} // namespace FacialAnimation

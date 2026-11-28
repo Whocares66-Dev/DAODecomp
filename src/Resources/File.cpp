@@ -892,3 +892,54 @@ Gff4::Template Gff4::File::MakeSortedStruct(Template def)
         def.unkC = 1;
     return def;
 }
+
+template <> void std::vector<Gff4::Template>::reserve(size_type);
+
+// The template-array reserve wrapper calls VC8 reserve only above the current count.
+// FUNCTION: 0x004DE870
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Gff4::Template>::ReserveIfAboveSize(unsigned int count)
+{
+    if (count > size())
+        reserve(count);
+}
+
+#include "Gff4/ImageView.h"
+
+// FUNCTION: 0x004DEF20
+bool Gff4::File::ReadTemplates(const void *data, unsigned int size)
+{
+    ImageView view(const_cast<void *>(data), size);
+    head = *static_cast<const FileHeader *>(view.data);
+    unsigned int count = static_cast<const FileHeader *>(view.data)->unk14;
+    templates.ReserveIfAboveSize(count);
+    unsigned int index = 0;
+    if (count > 0)
+    {
+        do
+        {
+            TemplateView tv;
+            view.GetTemplateView(&tv, index);
+            unsigned int fi = 0;
+            {
+                Template t;
+                t.templateId = tv.GetLabel();
+                t.unkC = tv.GetStructSize();
+                unsigned int fieldCount = (unsigned int)tv.GetFieldCount();
+                if (fieldCount > 0)
+                {
+                    do
+                    {
+                        void *value = tv.GetFieldByIndex((int)fi);
+                        t.fields.push_back(*static_cast<const Field *>(value));
+                        unsigned int n = t.fields.size();
+                        t.fieldCount = n;
+                        ++fi;
+                    } while (fi < fieldCount);
+                }
+                templates.push_back(t);
+            }
+            ++index;
+        } while (index < count);
+    }
+    return true;
+}

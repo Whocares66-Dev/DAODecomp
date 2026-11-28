@@ -35,6 +35,9 @@ template <class K, class V> class Map
         defaultValue = value;
     } // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00,
       // 0x005010F0) are ret 0x10
+    Map(const Map &other) : entries(other.entries), key(other.key), defaultValue(other.defaultValue)
+    {
+    }
     inline Map &operator=(const Map &other)
     {
         if (this != &other)
@@ -61,6 +64,7 @@ template <class K, class V> class Map
     };
     Iterator TryFind(const K &key);            // 0x004F2F00
     Iterator Find(const K &key);               // 0x004FF0E0 (the same body as TryFind)
+    bool Contains(const K &key);               // 0x004DF700 (GdaStore)
     bool Insert(const K &key, const V &value); // 0x00533880
     V &ValueOrDefault(const Iterator &i);      // 0x0050B4D0
     // Erase (0x005B8130 <int,?>, ret 4; the library's WStringMap<?>::Erase,

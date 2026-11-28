@@ -12,6 +12,13 @@ template <class K, class V> class DefaultHashMap : public StringMap<V, K>
     DefaultHashMap(V defaultValue = V()) : StringMap<V, K>(defaultValue)
     {
     }
+
+  protected:
+    __forceinline explicit DefaultHashMap(const typename StringMap<V, K>::Map &source) : StringMap<V, K>(source)
+    {
+    }
+
+  public:
     ~DefaultHashMap();
 };
 

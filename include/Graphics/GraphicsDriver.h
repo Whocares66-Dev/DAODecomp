@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Graphics/DisplaySettings.h"
+#include <string>
 
 struct HWND__;
 struct tagRECT;
@@ -134,11 +135,11 @@ class GraphicsDriver
                                     int e);     // 0x104 (0x0053A7E0)
     virtual void PresentSurface(void *surface); // 0x108 (0x0053A7B0)
     virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
-                                        bool b);       // 0x10C (0x0053AA80)
-    virtual void vfunction68(void *object);            // 0x110 (0x0053A820)
-    virtual void vfunction69(void *object, int a);     // 0x114 (0x0053A830)
-    virtual void vfunction70(void *object, int a);     // 0x118 (0x0053A870)
-    virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
+                                        bool b);                    // 0x10C (0x0053AA80)
+    virtual void vfunction68(void *object);                         // 0x110 (0x0053A820)
+    virtual int vfunction69(void *object, const std::string &name); // 0x114 (0x0053A830)
+    virtual void vfunction70(void *object, int a);                  // 0x118 (0x0053A870)
+    virtual void SetTexture(void *texture, int stage);              // 0x11C (0x0053A850)
     virtual void vfunction72(void *texture,
                              int sampler); // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124

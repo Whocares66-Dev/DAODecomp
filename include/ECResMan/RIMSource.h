@@ -24,6 +24,7 @@ class RIMSource : public ErfSource, public Multithreading::Task
 
     RIMSource(void *path, int prio, unsigned char flg);                                                   // 0x004CE270
     static void *__stdcall Create(void *path, int priority, int unused, int unused2, unsigned char flag); // 0x004CE370
+    unsigned int LoadDirectory();                                                                         // 0x004CC0A0
     bool AttachBlock();                                                                                   // 0x004CE8E0
     void EndRun();                                                                                        // 0x004CC800
     bool FinishLoad();                                                                                    // 0x004CCBE0

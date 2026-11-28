@@ -24,6 +24,7 @@ class MaterialShader : public IMemoryFootprint
     virtual bool IsValid() = 0;
     virtual int GetTechnique();  // 0x004F6A80 (folded getter: returns technique)
     ECBase::ECString *GetName(); // 0x006EF100 (out of line, folded: lea eax,[ecx+4])
+    int GetSerial() const;       // 0x004ECF70 (out of line, folded getter of +0x2C)
     ECBase::ECString name;       // +0x04
     GraphicsDriver *driver;      // +0x20 (0x0050D95C)
     int technique;               // +0x24 (read by GetTechnique)

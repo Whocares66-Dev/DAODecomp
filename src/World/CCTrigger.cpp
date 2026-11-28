@@ -32,12 +32,9 @@ __forceinline float Abs(float v)
 }
 
 // the exe calls these out of line
-namespace std
-{
-template <> basic_string<wchar_t>::basic_string();
-template <> basic_string<wchar_t>::~basic_string();
-template <> void vector<void *>::_Tidy() throw();
-} // namespace std
+template <> std::basic_string<wchar_t>::basic_string();
+template <> std::basic_string<wchar_t>::~basic_string();
+template <> void std::vector<void *>::_Tidy() throw();
 
 namespace SaveSchema
 {
@@ -545,4 +542,94 @@ void CCTrigger::RegisterSaveStruct(void *registry)
     Gff4::Template b(0x52475254);
     DefineSaveStruct(&b, registry);
     s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&b);
+}
+
+static __forceinline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
+{
+    trigger->SetTag(const_cast<ECBase::ECString *>(&tag));
+}
+
+// FUNCTION: 0x007993C0
+int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int flags)
+{
+    int success;
+    CCObject::ReadFields(gff, structHandle, flags);
+    {
+        SetTriggerTag(this, gff->ReadFieldCExoString(structHandle, "Tag", &success, L""));
+    }
+    unsigned creator = creatorId;
+    this->creatorId = gff->ReadFieldDWORD(structHandle, "CreatorId", &success, creator);
+    int oneShot = trapOneShot;
+    this->trapOneShot = gff->ReadFieldBYTE(structHandle, "TrapOneShot", &success, oneShot);
+    {
+        struct
+        {
+            char list[20];
+            ECBase::ECString linked;
+        } geometry;
+        {
+            geometry.linked = gff->ReadFieldCExoString(structHandle, "LinkedTo", &success, L"");
+        }
+        if (success == 1)
+        {
+            this->linkedTo = geometry.linked;
+        }
+        this->linkedToFlags = gff->ReadFieldBYTE(structHandle, "LinkedToFlags", &success, 0);
+        unsigned int autoRemove = gff->ReadFieldBYTE(structHandle, "AutoRemoveKey", &success, 0);
+        if (success == 1)
+        {
+            this->autoRemoveKey = autoRemove;
+        }
+        {
+            this->keyName = gff->ReadFieldCExoString(structHandle, "KeyName", &success, L"");
+        }
+        this->cursor = gff->ReadFieldBYTE(structHandle, "Cursor", &success, 0);
+        float highlight = gff->ReadFieldFLOAT(structHandle, "HighlightHeight", &success, 0.1f);
+        if (highlight > 0.0f)
+        {
+            this->highlightHeight = highlight;
+        }
+        if (gff->GetList(geometry.list, structHandle, "Geometry") != 0)
+        {
+            unsigned int count = gff->GetListCount(geometry.list);
+            this->pointCount = count;
+            this->outlineCount = count;
+            if (this->points != 0)
+            {
+                delete[] this->points;
+                this->points = 0;
+            }
+            if (this->outlineIndices != 0)
+            {
+                delete[] this->outlineIndices;
+                this->outlineIndices = 0;
+            }
+            Vector3f *pts = new Vector3f[this->pointCount];
+            this->points = pts;
+            this->outlineIndices = new unsigned int[this->pointCount];
+            int i = 0;
+            if (this->pointCount > 0)
+            {
+                do
+                {
+                    unsigned int elem;
+                    if (gff->GetListElement(&elem, geometry.list, i) != 0 && gff->GetStructType(&elem) == 3)
+                    {
+                        Math::Vector4f p;
+                        p.x = gff->ReadFieldFLOAT(&elem, "XPoint", &success, 0.0f);
+                        p.y = gff->ReadFieldFLOAT(&elem, "YPoint", &success, 0.0f);
+                        p.z = gff->ReadFieldFLOAT(&elem, "ZPoint", &success, 0.0f);
+                        __m128 point = p.v;
+                        __m128 origin = position.v;
+                        __m128 *target = &this->points[i].simd;
+                        *target = _mm_add_ps(origin, point);
+                        this->outlineIndices[i] = i;
+                    }
+                    ++i;
+                } while (i < this->pointCount);
+            }
+        }
+        this->vf64();
+    }
+    return 1;
 }

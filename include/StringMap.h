@@ -36,6 +36,10 @@ template <class T, class K = std::wstring> class StringMap
         }
     };
 
+  protected:
+    explicit StringMap(const Map &source);
+
+  public:
     StringMap(T defaultValue = T());
     ~StringMap();                   // 0x0056A2A0
     T *FindOrDefault(const K &key); // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue

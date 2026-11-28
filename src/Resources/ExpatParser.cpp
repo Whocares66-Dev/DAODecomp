@@ -1,6 +1,7 @@
 #include "XMLParser2/ExpatParser.h"
 #include "ECBase/ECString.h"
 #include "XMLParser2/ExpatApi.h"
+#include "XMLParser2/XMLAttributes.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
 int __cdecl XML_Parse(void *parser, const char *s, int len, int isFinal);
@@ -103,6 +104,38 @@ XMLParser2::ExpatParser::ExpatParser() throw() : builderStack(0)
 {
     parser = XML_ParserCreate_MM(0, &s_memorySuite2, 0);
     s_active = 1;
+}
+
+// FUNCTION: 0x00851AB0
+void XMLParser2::ExpatParser::StartElement(const wchar_t *name, const wchar_t **attrs)
+{
+    XMLAttributes map;
+    for (int i = 0; attrs[i] != 0; i += 2)
+    {
+        ECBase::ECString key(attrs[i]);
+        ECBase::ECString &val = map[key];
+        val.Assign(attrs[i + 1]);
+    }
+
+    ECBase::ECDynArray<IBuilder *> *stack = &builderStack;
+    int count = !stack->RawFirst() ? 0 : static_cast<int>(stack->RawLast() - stack->RawFirst());
+    IBuilder *builder = 0;
+    while (count > 0 && builder == 0)
+    {
+        --count;
+        IBuilder **slot = stack->GetOrDefault(count);
+        XMLParser3000::XMLNodeBuilder *current = reinterpret_cast<XMLParser3000::XMLNodeBuilder *>(*slot);
+        if (current != 0)
+        {
+            builder = reinterpret_cast<IBuilder *>(current->StartChildElement(name, &map));
+        }
+    }
+    if (builder == 0)
+    {
+        ECBase::ECString msg(L"Unknown node in the XML file:");
+        msg.append(name);
+    }
+    builderStack.push_back(builder);
 }
 
 // FUNCTION: 0x00851CC0

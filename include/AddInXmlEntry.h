@@ -26,7 +26,7 @@ struct AddInXmlEntry
     int unk170;
     int unk174;
     unsigned char unk178;
-    unsigned char unk179;
+    bool unk179;
     unsigned char unk17A;
     unsigned char pad17B;
     int unk17C;
@@ -52,6 +52,5 @@ struct AddInXmlEntry
     AddInXmlEntry(const AddInXmlEntry &other);            // 0x005F2A90
     ~AddInXmlEntry();                                     // 0x005F1FC0
     AddInXmlEntry &operator=(const AddInXmlEntry &other); // 0x005F26E0
-    void ToAddInRecord(class AddInRecord *out);           // 0x005F3AB0
     bool IsComplete();                                    // 0x005EE150
 };

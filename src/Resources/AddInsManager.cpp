@@ -144,7 +144,7 @@ bool AddInsManager::ReleaseFolderSource(const ECBase::ECString &addInName)
 }
 
 // FUNCTION: 0x005ED030
-bool __stdcall AddInsManager::SetModuleTalkTable(const ECBase::ECString *name, int priority, bool mount)
+bool AddInsManager::SetModuleTalkTable(const ECBase::ECString *name, int priority, bool mount)
 {
     bool result = false;
     ECBase::ECString lower = name->ToLowerAscii();
@@ -1467,7 +1467,7 @@ bool AddInsManager::SaveAddInsXml()
 bool AddInsManager::AddParsedEntry()
 {
     AddInRecord rec;
-    reinterpret_cast<AddInXmlEntry *>(this)->ToAddInRecord(&rec);
+    ToAddInRecord(&rec);
     if (!reinterpret_cast<AddInXmlEntry *>(this)->IsComplete())
     {
         records10.push_back(rec);
@@ -1605,4 +1605,89 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
     else
         ECResMan::Manager()->ReleaseRim(scripts);
     return count;
+}
+
+#include "LocString.h"
+extern const wchar_t DAT_00aec320[];
+
+// FUNCTION: 0x005F3AB0
+void AddInsManager::ToAddInRecord(AddInRecord *out_record)
+{
+    out_record->w1c = entry30.w0.Trim(DAT_00aec320);
+    ECBase::ECString *name = &out_record->w1c;
+    out_record->sortKey = entry30.unk170;
+    if (!entry30.unk180)
+    {
+        SetModuleTalkTable(name, out_record->sortKey, true);
+        ECBase::ECString text;
+        if (static_cast<unsigned int>(entry30.unk2AC) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.unk2AC)).GetText();
+            if (!text.empty())
+                entry30.w2 = text;
+        }
+        if (static_cast<unsigned int>(entry30.unk2B0) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.unk2B0)).GetText();
+            if (!text.empty())
+                entry30.w3 = text;
+        }
+        if (static_cast<unsigned int>(entry30.unk2B4) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.unk2B4)).GetText();
+            if (!text.empty())
+                entry30.w5 = text;
+        }
+        if (static_cast<unsigned int>(entry30.unk2B8) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.unk2B8)).GetText();
+            if (!text.empty())
+                entry30.w6 = text;
+        }
+        if (static_cast<unsigned int>(entry30.unk2BC) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.unk2BC)).GetText();
+            if (!text.empty())
+                entry30.w7 = text;
+        }
+        if (static_cast<unsigned int>(entry30.unk2C0) > 0)
+        {
+            text = *LocString(static_cast<unsigned int>(entry30.unk2C0)).GetText();
+            if (!text.empty())
+                entry30.w11 = text;
+        }
+    }
+    if (entry30.w4.empty())
+        out_record->w70.Assign(L"DefaultAddIn");
+    else
+        out_record->w70 = entry30.w4.Trim(DAT_00aec320);
+    out_record->w00 = entry30.w1.Trim(DAT_00aec320);
+    out_record->w38 = entry30.w2.Trim(DAT_00aec320);
+    out_record->w54 = entry30.w3.Trim(DAT_00aec320);
+    out_record->w8c = entry30.w5.Trim(DAT_00aec320);
+    out_record->wa8 = entry30.w6.Trim(DAT_00aec320);
+    out_record->wc4 = entry30.w7.Trim(DAT_00aec320);
+    out_record->we0 = entry30.w8.Trim(DAT_00aec320);
+    out_record->wfc = entry30.w9;
+    out_record->w118 = entry30.w10;
+    out_record->w134 = entry30.w11;
+    out_record->pad150 = entry30.w12.WideToLongSigned();
+    out_record->field15d = entry30.unk179;
+    out_record->pad170 = entry30.unk17C;
+    out_record->pad15c = entry30.unk178;
+    out_record->b15e = entry30.unk17A;
+    out_record->w17c = entry30.w13;
+    out_record->w198 = entry30.w14;
+    out_record->w1b4 = entry30.w15;
+    out_record->w1d0 = entry30.w16;
+    out_record->w1ec = entry30.w17;
+    out_record->w208 = entry30.w18;
+    out_record->w224 = entry30.w19;
+    out_record->w240 = entry30.w20;
+    out_record->w25c = entry30.w21;
+    out_record->w278 = entry30.w22;
+    for (unsigned i = 0; i < entry30.prereqs.size(); ++i)
+        out_record->v294.push_back(entry30.prereqs[i]);
+    if (!entry30.unk180)
+        SetModuleTalkTable(name, out_record->sortKey, false);
 }

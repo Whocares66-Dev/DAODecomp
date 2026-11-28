@@ -57,8 +57,8 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     void FindAddInFolder(const ECBase::ECString &name, bool *a, bool *b,
                          bool *c); // 0x005F0A90
     void LoadAddInsXml(bool flag); // 0x00402CE0
-    static bool __stdcall SetModuleTalkTable(const ECBase::ECString *name, int a,
-                                             bool b);        // 0x005ED030
+    bool SetModuleTalkTable(const ECBase::ECString *name, int a,
+                            bool b);                         // 0x005ED030
     bool IsModuleAddInEnabled(const ECBase::ECString &name); // 0x005EF0B0
     int MountResources(const ECBase::ECString &moduleName,
                        bool mount); // 0x005EF460
@@ -70,6 +70,7 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
     bool ParseAddInItem(TiXmlNode *node);                           // 0x005F65C0
     bool ParseAddInItemWithStrref(TiXmlNode *node);                 // 0x005F6C30
     bool SaveAddInsXml();                                           // 0x005FA090
+    void ToAddInRecord(AddInRecord *out);                           // 0x005F3AB0
     void ResetWorkingEntry();                                       // 0x005F1BC0
     void WriteAddInsXmlIfDirty();                                   // 0x005FA730
     bool AddParsedEntry();                                          // 0x005FA590

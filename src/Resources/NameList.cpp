@@ -26,3 +26,10 @@ template <> __forceinline ECBase::ECList<ECBase::ECString>::~ECList()
 ECResMan::NameList::~NameList()
 {
 }
+
+template <> std::list<ECBase::ECString>::_Nodeptr std::list<ECBase::ECString>::_Buynode();
+
+// FUNCTION: 0x004DFA60
+ECResMan::NameList::NameList(ECBase::ECString fallback) : ECList<ECBase::ECString>(CopyFallback(), fallback)
+{
+}

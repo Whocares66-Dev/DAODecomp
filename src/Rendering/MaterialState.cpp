@@ -1,5 +1,6 @@
 #include "Graphics/MaterialState.h"
 #include "Graphics/MaterialStateManager.h"
+#include "Graphics/GraphicsDriver.h"
 #include "G2DA.h"
 #include <vector>
 
@@ -49,6 +50,40 @@ Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state)
 void Graphics::MaterialState::AddDeviceStatePair(void *pair)
 {
     deviceStates.push_back(*static_cast<const DeviceStatePair *>(pair));
+}
+
+// FUNCTION: 0x004FA490
+void Graphics::MaterialState::CreateDeviceStates(void *material)
+{
+    driver = GetCurrentDriver();
+    Multithreading::SynchSafePointer<MaterialVertexShader> &shaderRef =
+        *static_cast<Multithreading::SynchSafePointer<MaterialVertexShader> *>(material);
+    VertexParams *deviceShader = shaderRef.Get()->GetDeviceShader();
+    unsigned int count = samplerStates.InlineSize();
+    unsigned int i = count;
+    unsigned int mask = 0;
+    for (; i != 0;)
+    {
+        --i;
+        MaterialSamplerState &entry = samplerStates[i];
+        if (entry.useIndex == 1)
+        {
+            int serial = shaderRef.Get()->GetSerial();
+            if (entry.values.find(serial) == entry.values.end())
+            {
+                int &index = entry.values[serial];
+                index = static_cast<GraphicsDriver *>(driver)->vfunction69(deviceShader, entry.name);
+            }
+            entry.index = entry.values[serial];
+            if (static_cast<unsigned short>(entry.index) != 0xffff)
+                mask |= 1u << static_cast<unsigned short>(entry.index);
+        }
+        else
+        {
+            mask |= 1u << entry.stage;
+        }
+    }
+    word50 = static_cast<unsigned short>(mask);
 }
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp

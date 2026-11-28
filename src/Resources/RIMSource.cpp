@@ -588,3 +588,28 @@ int ECResMan::RIMSource::Execute(float dt)
 early:
     return status;
 }
+
+// FUNCTION: 0x004CC0A0
+unsigned int ECResMan::RIMSource::LoadDirectory()
+{
+    unsigned int count = 0;
+    ECBase::ECString *ptr = 0;
+    bool ok = ReadHeader(&count, &unpackedSize, &word10C);
+    if (ok == 1)
+    {
+        ptr = new ECBase::ECString[count];
+        wstrArr = ptr;
+        if (ptr != 0)
+        {
+            bool r = ReadDirectory(count, ptr);
+            if (r == 1)
+                open = r;
+        }
+    }
+    if (open == false && file != 0)
+    {
+        delete file;
+        file = 0;
+    }
+    return count;
+}

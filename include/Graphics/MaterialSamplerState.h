@@ -15,8 +15,7 @@ struct MaterialSamplerState
     int stage, state, value; // +0x00
     unsigned char useIndex;  // +0x0C
     char pad0D[3];
-    unsigned short index; // +0x10
-    char pad12[2];
+    unsigned int index;        // +0x10 (0x004FA5BA writes all four bytes)
     std::map<int, int> values; // +0x14 (its key and value types are not settled)
     int unk20, unk24;          // +0x20
     std::string name;          // +0x28

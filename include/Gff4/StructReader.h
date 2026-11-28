@@ -2,6 +2,15 @@
 #include "Gff4/TemplateView.h"
 #include <stddef.h>
 
+namespace Math
+{
+class Vector4f;
+}
+namespace ECBase
+{
+class ECString;
+}
+class Quaternion;
 class LocString;
 namespace LocalisedString
 {
@@ -77,6 +86,7 @@ class StructReader
     void *ReadWString(void *out, void *field, void *defaultText);
     float ReadFloat(void *field, float *defaultValue);
     unsigned char ReadByte(void *field, unsigned char *defaultValue);
+    ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
     void *ReadWStringById(void *out, unsigned int fieldId, void *defaultText);
     float ReadFloatById(unsigned int fieldId, float *defaultValue);
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
@@ -86,6 +96,7 @@ class StructReader
     void *ReadFloatVector4(void *out, void *field, void *defaultValue);
     void *MakeListReader(void *out, void *valueRef);
     void *GetListReaderById(void *out, unsigned int id);
+    Quaternion ReadFloatVector4ById(unsigned int fieldId, const Math::Vector4f &fallback); // 0x00589D70
     void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);
     void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue);
     void *ReadFloatVector3(void *out, const void *field, const float *defaultValue);

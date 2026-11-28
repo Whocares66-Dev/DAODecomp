@@ -284,9 +284,9 @@ void ::Renderer::ThreadedGraphicsDriver::vfunction72(void *texture, int sampler)
 
 // From src/Rendering/0x00A22150_Renderer_ThreadedGraphicsDriver_vfunction69.cpp
 // FUNCTION: 0x00A22150
-void ::Renderer::ThreadedGraphicsDriver::vfunction69(void *object, int a)
+int ::Renderer::ThreadedGraphicsDriver::vfunction69(void *object, const std::string &name)
 {
-    wrappedDriver->vfunction69(object, a);
+    return wrappedDriver->vfunction69(object, name);
 }
 
 // From src/Rendering/0x00A22160_Renderer_ThreadedGraphicsDriver_vfunction70.cpp

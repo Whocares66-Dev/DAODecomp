@@ -1,3 +1,4 @@
+#include "Quaternion.h"
 #include "ECBase/ECString.h"
 #include "Stage.h"
 #include "Gff4/Field.h"
@@ -62,11 +63,6 @@ __forceinline unsigned int Gff4::ListReader::GetCount()
 }
 
 extern char DAT_00adef14;
-
-__declspec(align(16)) struct PoseVec4
-{
-    float x, y, z, w;
-};
 
 // From src/Conversation/0x007D18A0_Stage_GetPlaceCount.cpp
 // FUNCTION: 0x007D18A0
@@ -294,14 +290,9 @@ char Stage::GetPlacePose(void *tag, float *position, float *orientation)
 {
     Gff4::StructReader local;
     int tmp[4];
-    PoseVec4 def;
-    PoseVec4 outv;
-    const wchar_t *tagStr;
-    if (*(unsigned *)((char *)tag + 0x18) >= 8)
-        tagStr = *(const wchar_t **)((char *)tag + 4);
-    else
-        tagStr = (const wchar_t *)((char *)tag + 4);
-    FindPlaceByTag(&local, tagStr);
+    Math::Vector4f def;
+    Math::Vector4f outv;
+    FindPlaceByTag(&local, static_cast<const ECBase::ECString *>(tag)->c_str());
     if (local.dataPtr != 0)
     {
         def.x = 0.0f;
@@ -340,4 +331,51 @@ void *Stage::GetPlaceDefaultCamera(void *out, void *placeTag)
     }
     static_cast<ECBase::ECString *>(out)->ECBase::ECString::ECString(L"");
     return out;
+}
+
+#include "ECBase/ECDynArray.h"
+static __forceinline float CameraFloat(Gff4::StructReader &camera, unsigned id, const float &fallback)
+{
+    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
+    return camera.ReadFloat(field, const_cast<float *>(&fallback));
+}
+
+static __forceinline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, const unsigned char &fallback)
+{
+    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
+    return camera.ReadByte(field, const_cast<unsigned char *>(&fallback));
+}
+
+// FUNCTION: 0x007D1EA0
+bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position, Quaternion &orientation, float &fov,
+                          ECBase::ECString &firstTag, ECBase::ECString &secondTag,
+                          ECBase::ECDynArray<ECBase::ECString> &lookList, unsigned &lookType)
+{
+    Gff4::StructReader camera;
+    FindCameraByTag(&camera, tag.c_str());
+    if (camera.dataPtr)
+    {
+        Math::Vector4f fallback;
+        {
+            fallback.x = 0.0f;
+            fallback.y = 0.0f;
+            fallback.z = 0.0f;
+            Math::Vector4f value;
+            camera.ReadFloatVector3(&value, camera.GetTemplateView().FindFieldById(4), &fallback.x);
+            position.v = value.v;
+            fallback.x = 0.0f;
+            fallback.y = 0.0f;
+            fallback.z = 0.0f;
+            fallback.w = 1.0f;
+            orientation = camera.ReadFloatVector4ById(5, fallback);
+        }
+        fov = CameraFloat(camera, 0x2afb, 0.0f);
+        lookType = CameraByte(camera, 0x2b01, 0);
+        firstTag = camera.ReadWStringById(0x2afe, ECBase::ECString());
+        secondTag = camera.ReadWStringById(0x2aff, ECBase::ECString());
+        ECBase::ECString names = camera.ReadWStringById(0x2b00, ECBase::ECString());
+        names.Split(L" ", &lookList);
+        return true;
+    }
+    return false;
 }

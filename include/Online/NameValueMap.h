@@ -11,6 +11,9 @@ class NameValueMap
     : public ECBase::ECHashMap<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> >
 {
   public:
+    __forceinline ~NameValueMap()
+    {
+    }
     NameValueMap(ECBase::ECString name); // 0x00489200; the string is passed by value
 };
 } // namespace Online
