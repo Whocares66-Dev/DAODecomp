@@ -2305,18 +2305,18 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
         int action = arrays->GetInteger(0);
         int variant = arrays->GetInteger(1);
         int phase = arrays->GetInteger(3);
-        if (creature->interactionAction == -1)
+        if (creature->interaction.action == -1)
         {
-            creature->interactionVariant = variant;
-            creature->interactionAction = action;
-            creature->interactionLoopCount = arrays->GetInteger(2);
-            creature->interactionRepeat = arrays->GetFlag(4) == 1;
+            creature->interaction.variant = variant;
+            creature->interaction.action = action;
+            creature->interaction.loopCount = arrays->GetInteger(2);
+            creature->interaction.repeat = arrays->GetFlag(4) == 1;
         }
-        unsigned char repeat = creature->interactionRepeat;
-        arrays->SetInteger(2, creature->interactionLoopCount);
+        unsigned char repeat = creature->interaction.repeat;
+        arrays->SetInteger(2, creature->interaction.loopCount);
         arrays->SetFlag(4, repeat);
-        bool changed = action != creature->interactionAction;
-        bool reset = changed || (phase == 1 && variant != creature->interactionVariant);
+        bool changed = action != creature->interaction.action;
+        bool reset = changed || (phase == 1 && variant != creature->interaction.variant);
         bool playClip = false;
         int result = 0;
         bool started = arrays->GetFlag(0) == 1;
@@ -2324,8 +2324,8 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
         {
             if (changed || !started)
                 phase = 0;
-            arrays->SetInteger(0, creature->interactionAction);
-            arrays->SetInteger(1, creature->interactionVariant);
+            arrays->SetInteger(0, creature->interaction.action);
+            arrays->SetInteger(1, creature->interaction.variant);
             arrays->SetFlag(0, 1);
             creature->SetControllerInteractionCount(0);
             creature->manualPlacement = 1;
@@ -2336,7 +2336,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
             typedef int(__thiscall * RemainingMsWithContext)(CSSubActionHandler *, SubAction *);
             if (reinterpret_cast<RemainingMsWithContext>(&SubAction::RemainingMs)(this, subAction) <= 0)
             {
-                if (phase == 0 && (creature->interactionLoopCount == 0 || creature->interactionVariant <= 0))
+                if (phase == 0 && (creature->interaction.loopCount == 0 || creature->interaction.variant <= 0))
                     phase = 1;
                 switch (phase)
                 {
@@ -2344,7 +2344,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                     playClip = true;
                     break;
                 case 1:
-                    if (creature->interactionLoopCount >= 0)
+                    if (creature->interaction.loopCount >= 0)
                     {
                         if (repeat)
                             playClip = true;
@@ -2368,14 +2368,14 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
         {
             arrays->SetInteger(3, phase);
             int anim =
-                GetInteractionAnimation(type, side, phase, creature->interactionAction, creature->interactionVariant);
+                GetInteractionAnimation(type, side, phase, creature->interaction.action, creature->interaction.variant);
             if (anim)
             {
                 int length;
                 if (!owner->IsAnimationLooping(anim))
                     length = ((CCCreature *)owner)->AnimationStepLength(anim);
                 else
-                    length = owner->AnimationLength(anim) * creature->interactionLoopCount;
+                    length = owner->AnimationLength(anim) * creature->interaction.loopCount;
                 subAction->durationMs = subAction->elapsedMs + length;
                 bool playOwnerClip = true;
                 playClip = false;
@@ -2390,7 +2390,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                     initiator = arrays->GetFlag(2) == 1;
                 }
                 __declspec(align(16)) DeathblowParams params;
-                params.fieldC = creature->interactionAction;
+                params.fieldC = creature->interaction.action;
                 params.field8 = type;
                 if (playOwnerClip)
                 {
@@ -2402,8 +2402,8 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                 {
                     params.field0 = creature->CGameObject_data.Get();
                     params.field4 = !initiator;
-                    int anim2 = GetInteractionAnimation(type, !initiator, phase, creature->interactionAction,
-                                                        creature->interactionVariant);
+                    int anim2 = GetInteractionAnimation(type, !initiator, phase, creature->interaction.action,
+                                                        creature->interaction.variant);
                     PlayClipWithPlacement(target, anim2, !initiator && phase == 0, &params);
                 }
             }

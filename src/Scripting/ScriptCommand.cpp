@@ -124,6 +124,12 @@
 #include "CameraControllerExplore.h"
 #include "ModuleResourceManager.h"
 #include "ECBase/ECDynArray.h"
+#include "General/Token.h"
+#include "SmartData/TokenManager.h"
+#include "AutoLevelUpMessage.h"
+#include "GameModeCharGen.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUILevelUp.h"
 #include <string>
 #include "CreatureProperties.h"
 #include "ExploredAreaMap.h"
@@ -9007,6 +9013,77 @@ int ScriptCommand::GETTACTICCOMMANDPARAM(int, int)
         value = entry->commandParam.Get();
     }
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : -638;
+}
+
+// FUNCTION: 0x0066B0E0
+int ScriptCommand::STARTCHARGEN(int, int)
+{
+    int obj = -1;
+    int mode = 0;
+    int show = 0;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&show) == 0)
+        return -639;
+    if (mode != 0 || (EclipseGame::Get()->f250 == 0 && !g_ClientOptions->debugOptions.skipCharGen.Get() &&
+                      EclipseGame::Get()->f251 == 0))
+    {
+        CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
+        if (creature != 0)
+        {
+            CCCreatureStats *stats = creature->stats.Get();
+            if (stats != 0 && mode == 1)
+            {
+                if (stats->GetAutoLevelUp() != 0)
+                {
+                    AutoLevelUpMessage msg(obj);
+                    {
+                        ECBase::ECString name("GUILevelUp");
+                        // 0x00650F70 (the library's General::Token::GetValue) is the
+                        // token manager's lookup by name: its this is the manager.
+                        Messages::Send(&msg, (Messages::MessageReceiver *)reinterpret_cast<General::Token *>(
+                                                 SmartData::TokenManager::Get())
+                                                 ->GetValue((unsigned int)&name));
+                    }
+                    if (obj == g_clientExoApp->GetParty()->GetHero())
+                    {
+                        ECBase::ECString value("1");
+                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &value, 0);
+                        SaveGame *saveGame = g_clientExoApp->saveGame;
+                        if (saveGame != 0)
+                            saveGame->RecordStorySoFarLevelUp();
+                    }
+                    return 0;
+                }
+            }
+            {
+                ECBase::ECString name(L"CharGenCreature");
+                SmartData::TokenManager::Get()->RegisterToken(name, creature);
+            }
+            IGUISystem *gui = g_clientExoApp->guiSystem;
+            if (gui != 0)
+            {
+                GUI::GUICharGenBase *scene = 0;
+                if (mode == 0)
+                    scene = static_cast<GUI::GUICharGen *>(gui->Scene(1));
+                else if (mode == 1)
+                    scene = static_cast<GUI::GUILevelUp *>(gui->Scene(0x2e));
+                if (scene != 0)
+                {
+                    scene->field0xC0 = obj;
+                    if (mode == 0)
+                        static_cast<GUI::GUICharGen *>(scene)->attrC8.Set(show != 0);
+                }
+            }
+            GameModeCharGen *charGen = static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[11]);
+            if (charGen != 0)
+                charGen->levelUp = mode == 1;
+            g_clientExoApp->gameModeController->SetGameMode(0xb, 0, 0);
+        }
+    }
+    return 0;
 }
 
 // From

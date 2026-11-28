@@ -12,9 +12,8 @@ struct DisplayModeEntry
 };
 } // namespace Graphics
 
-// The caps destructor calls both out-of-line vector specializations.
+// The caps destructor calls this out-of-line vector specialization.
 template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-template <> __declspec(nothrow) void std::vector<Graphics::DisplayModeEntry>::_Tidy();
 
 namespace Graphics
 {

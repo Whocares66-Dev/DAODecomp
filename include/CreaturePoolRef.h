@@ -8,6 +8,11 @@
 class CreaturePoolRef
 {
   public:
+    // inline: CCCreature's constructors store 0 at +0xB60 between their
+    // AttackRecordList and userSelected members (0x006BAE77)
+    __forceinline CreaturePoolRef() : ptr(0)
+    {
+    }
     __forceinline ~CreaturePoolRef()
     {
         delete ptr;

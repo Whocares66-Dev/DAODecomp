@@ -1,14 +1,23 @@
-#include "Stub.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriverManager.h"
 #include "CD3DEnumeration.h"
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"
 #include "D3DDeviceInfo.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
 #include <ddraw.h>
 #include <new>
 #include <stdlib.h>
 #include <string.h>
+
+using Graphics::DisplayModeEntry;
+
+template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
+template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
+template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+template <> __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(const DisplayModeEntry &);
+template <> std::vector<D3DMULTISAMPLE_TYPE>::vector(const std::vector<D3DMULTISAMPLE_TYPE> &);
+template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
 
 namespace D3DDriver
 {
@@ -401,8 +410,7 @@ bool D3DDriver::D3DGraphicsDriverManager::FindBestCreationParameters(CreationPar
     ApplyCreationParameterDefaults(defaults, request, options);
     float bestScore = -1.0f;
     D3DDeviceCombo *best = 0;
-    ECBase::ECDynArray<D3DAdapterInfo *> *adapters =
-        (ECBase::ECDynArray<D3DAdapterInfo *> *)((Stub *)en)->GetAddress_0x5C();
+    ECBase::ECDynArray<D3DAdapterInfo *> *adapters = en->GetAdapterInfoList();
     unsigned count = adapters->size();
     unsigned i = 0;
     if (i >= count)
@@ -804,4 +812,80 @@ samplesFound:
     }
     return true;
 }
+
+static __forceinline D3DMULTISAMPLE_TYPE &SampleAt(std::vector<D3DMULTISAMPLE_TYPE> &samples, unsigned int index)
+{
+    if (index < samples.size())
+    {
+        return samples[index];
+    }
+    return ECBase::ECDynArray<D3DMULTISAMPLE_TYPE>::s_default;
+}
+
+// FUNCTION: 0x008678E0
+Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps()
+{
+    Graphics::ExternalDeviceCaps *c = &caps;
+    c->multisampleTypes.Clear(false);
+    c->displayModes.Clear(false);
+    c->maxAnisotropy = 0;
+    caps.maxAnisotropy = driver->GetCapabilities()->GetMaxAnisotropy();
+    if (enumeration != 0)
+    {
+        for (unsigned ai = 0; ai < enumeration->adapterInfoList.size(); ai++)
+        {
+            D3DDisplaySettings *settings = driver->parameterCopy;
+            if (settings->adapterOrdinal == enumeration->adapterInfoList[ai]->AdapterOrdinal)
+            {
+                unsigned n = enumeration->adapterInfoList[ai]->displayModeList.size();
+                for (unsigned j = 0; j < n; j++)
+                {
+                    DisplayModeEntry b;
+                    b.width = enumeration->adapterInfoList[ai]->displayModeList[j].Width;
+                    b.height = enumeration->adapterInfoList[ai]->displayModeList[j].Height;
+                    b.refreshRate = enumeration->adapterInfoList[ai]->displayModeList[j].RefreshRate;
+                    caps.displayModes.push_back(b);
+                }
+            }
+        }
+        std::vector<D3DMULTISAMPLE_TYPE> ms(enumeration->adapterInfoList[bestAdapterIndex]
+                                                ->deviceInfoList[bestDeviceIndex]
+                                                ->combos[bestComboIndex]
+                                                ->multiSampleTypeList);
+        for (unsigned i = 0; i < ms.size(); i++)
+        {
+            switch ((unsigned)SampleAt(ms, i))
+            {
+#define CASE(n)                                                                                                        \
+    case n: {                                                                                                          \
+        unsigned v = n;                                                                                                \
+        caps.multisampleTypes.push_back(v);                                                                            \
+        break;                                                                                                         \
+    }
+                CASE(0)
+                CASE(2)
+                CASE(3)
+                CASE(4)
+                CASE(5) CASE(6) CASE(7) CASE(8) CASE(9) CASE(10) CASE(11) CASE(12) CASE(13) CASE(14) CASE(15) CASE(16)
+#undef CASE
+            }
+        }
+    }
+    return c;
+}
 } // namespace D3DDriver
+
+// FUNCTION: 0x00867740
+template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool release)
+{
+    std::vector<DisplayModeEntry> &modes = *this;
+    if (release)
+    {
+        modes.erase(modes.begin(), modes.end());
+        std::vector<DisplayModeEntry>().swap(modes);
+    }
+    else if (!modes.empty())
+    {
+        modes.resize(0);
+    }
+}

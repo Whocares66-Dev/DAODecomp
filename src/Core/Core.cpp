@@ -109,31 +109,3 @@ void Owner::Forward()
 {
     arr.Free();
 }
-
-// From src/Core/0x00867740_Core_VectorClear.cpp
-// The library's element type is a 12-byte placeholder (Elem12): only the
-// vector's code is in the exe.
-struct VectorClearElem12
-{
-    int d[3];
-};
-
-// FUNCTION: 0x00867740
-template <class T> void Core::VectorHolder::VectorClear(bool release)
-{
-    std::vector<T> &v = *(std::vector<T> *)this;
-    if (release)
-    {
-        v.erase(v.begin(), v.end());
-        std::vector<T>().swap(v);
-    }
-    else
-    {
-        if (!v.empty())
-        {
-            v.resize(0);
-        }
-    }
-}
-
-template void Core::VectorHolder::VectorClear<VectorClearElem12>(bool);

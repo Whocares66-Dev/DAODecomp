@@ -8,6 +8,7 @@
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DViewport.h"
+#include "ECBase/ECString.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include <math.h>
@@ -178,6 +179,22 @@ void Graphics::GraphicsDriver::ApplyBrightnessContrastGamma(float brightness, fl
 void Graphics::GraphicsDriver::DestroyFontGlyphBatch(void *batch)
 {
     delete static_cast<GraphicsStructures::FontGlyphBatch *>(batch);
+}
+
+// FUNCTION: 0x0053AC70
+void Graphics::GraphicsDriver::SaveToFile(SwapChain *swapChain, const ECBase::ECString &path, int format, int mode,
+                                          Rect rect, ECFileAccess::ImageTextInfo *info, bool asynchronous)
+{
+    const wchar_t *name = path.c_str();
+    swapChain->SaveToFile(name, format, mode, rect, info, asynchronous, -1);
+}
+
+// FUNCTION: 0x0053ACD0
+void Graphics::GraphicsDriver::SaveToFileOther(RenderTarget *target, const ECBase::ECString &path, int format,
+                                               Rect rect, ECFileAccess::ImageTextInfo *info)
+{
+    const wchar_t *name = path.c_str();
+    target->SaveToFile(name, format, rect, info);
 }
 
 // FUNCTION: 0x00868140

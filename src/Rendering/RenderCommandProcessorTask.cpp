@@ -1,4 +1,5 @@
 #include "Renderer/RenderCommandProcessorTask.h"
+#include "D3DDriver/D3DPixelShader.h"
 
 template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
 {
@@ -6,35 +7,6 @@ template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
     r->readCursor = (char *)r->readCursor + sizeof(T);
     return value;
 }
-
-struct ShaderVectorSlot
-{
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void SetVector(unsigned, const float *);
-};
-struct SwapChainSaveSlot
-{
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void SaveToFile(const wchar_t *, unsigned, unsigned, Graphics::Rect, unsigned, bool, int) = 0;
-};
-struct RenderTargetSaveSlot
-{
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void SaveToFile(const wchar_t *, unsigned, Graphics::Rect, unsigned) = 0;
-};
 
 extern unsigned int g_renderThreadId;
 
@@ -230,14 +202,14 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case 24: {
-        ShaderVectorSlot *a0 = Read<ShaderVectorSlot *>(ring);
+        Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
         unsigned a1 = Read<unsigned>(ring);
         Graphics::CommandVector v;
         v.x = Read<float>(ring);
         v.y = Read<float>(ring);
         v.z = Read<float>(ring);
         v.w = Read<float>(ring);
-        a0->SetVector(a1, &v.x);
+        a0->SetParameterVector2(a1, &v.x);
         break;
     }
     case 34: {
@@ -357,7 +329,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case 39: {
-        SwapChainSaveSlot *obj = Read<SwapChainSaveSlot *>(ring);
+        Graphics::SwapChain *obj = Read<Graphics::SwapChain *>(ring);
         wchar_t path[512];
         memcpy(path, ring->readCursor, 1024);
         ring->readCursor = (char *)ring->readCursor + 1024;
@@ -367,18 +339,18 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a3 = Read<unsigned>(ring);
         unsigned a4 = Read<unsigned>(ring);
         unsigned a5 = Read<unsigned>(ring);
-        unsigned a6 = Read<unsigned>(ring);
+        ECFileAccess::ImageTextInfo *info = Read<ECFileAccess::ImageTextInfo *>(ring);
         unsigned a7 = Read<unsigned>(ring);
         Graphics::Rect rect;
         rect.x = a2;
         rect.y = a3;
-        rect.z = a4;
-        rect.w = a5;
-        obj->SaveToFile(path, a0, a1, rect, a6, a7 != 0, -1);
+        rect.width = a4;
+        rect.height = a5;
+        obj->SaveToFile(path, a0, a1, rect, info, a7 != 0, -1);
         break;
     }
     case 40: {
-        RenderTargetSaveSlot *obj = Read<RenderTargetSaveSlot *>(ring);
+        Graphics::RenderTarget *obj = Read<Graphics::RenderTarget *>(ring);
         wchar_t path[512];
         memcpy(path, ring->readCursor, 1024);
         ring->readCursor = (char *)ring->readCursor + 1024;
@@ -387,13 +359,13 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         unsigned a2 = Read<unsigned>(ring);
         unsigned a3 = Read<unsigned>(ring);
         unsigned a4 = Read<unsigned>(ring);
-        unsigned a5 = Read<unsigned>(ring);
+        ECFileAccess::ImageTextInfo *info = Read<ECFileAccess::ImageTextInfo *>(ring);
         Graphics::Rect rect;
         rect.x = a1;
         rect.y = a2;
-        rect.z = a3;
-        rect.w = a4;
-        obj->SaveToFile(path, a0, rect, a5);
+        rect.width = a3;
+        rect.height = a4;
+        obj->SaveToFile(path, a0, rect, info);
         break;
     }
     }

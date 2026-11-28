@@ -948,7 +948,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
     for (int i = 0; i < vertexCount; ++i)
         colors[i] = PackColorComponents(255.0f, 255.0f, 255.0f, 255.0f);
     Multithreading::SynchSafePointer<ObjectBlueprint> result =
-        BuildPrimitiveBlueprint(type, positions, colors, vertexCount, indices, indexCount);
+        BuildPrimitiveBlueprint(type, reinterpret_cast<Vector3 *>(positions), reinterpret_cast<float *>(colors),
+                                vertexCount, indices, indexCount);
     delete[] colors;
     return result;
 }
@@ -1186,7 +1187,8 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint(0);
     unsigned *colorData = PrimitiveData(values);
     float *pointData = PrimitiveData(points);
-    blueprint = BuildPrimitiveBlueprint(topology, pointData, colorData, count, indices, indexCount);
+    blueprint = BuildPrimitiveBlueprint(topology, reinterpret_cast<Vector3 *>(pointData),
+                                        reinterpret_cast<float *>(colorData), count, indices, indexCount);
     if (physics)
     {
         Physics::MeshShapePrototype *mesh = new Physics::MeshShapePrototype;

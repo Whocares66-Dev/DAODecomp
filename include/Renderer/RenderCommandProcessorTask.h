@@ -30,10 +30,6 @@ struct __declspec(align(16)) CommandVector
     {
     }
 };
-struct Rect
-{
-    unsigned x, y, z, w;
-};
 } // namespace Graphics
 
 namespace Multithreading

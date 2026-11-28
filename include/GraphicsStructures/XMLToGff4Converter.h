@@ -38,21 +38,21 @@ class XMLToGff4Converter
     bool BuildPHY(unsigned char **outData, int *outSize, unsigned char *hasPhysics,
                   unsigned int platform); // 0x005AB880
     // Called with this in ecx; this is unused (callers load it before the call).
-    int ParseExportControllerType(ECBase::ECString *name);               // 0x00596980
-    int ParseShapeType(ECBase::ECString *name);                          // 0x00596C60
-    int ParseJointType(ECBase::ECString *name);                          // 0x00596CF0
-    int ParseEmitterAttachmentType(ECBase::ECString *name);              // 0x00597000
-    void ReadIntListFromStream(WideStringStream *stream, void *list);    // 0x005B4160
-    void ReadFloatListFromStream(WideStringStream *stream, void *list);  // 0x005B4200
-    void ReadUShortListFromStream(WideStringStream *stream, void *list); // 0x005B42A0
-    int GetCurrentNodeType();                                            // 0x00599E80
-    void PopNodeType();                                                  // 0x00599F00
-    void PushNodeType(const ECBase::ECString &name);                     // 0x0059D380
-    void ReadXMLData(void *node, void *out);                             // 0x0059DD60
-    StreamData *ReadXMLStreamData(void *xmlNode);                        // 0x005B48A0
-    void StoreSpawnVolumeData(StreamData *stream, void *dstRef);         // 0x0059D560
-    XMLToGff4Converter(const char *xml, int size);                       // 0x005A60D0
-    ~XMLToGff4Converter();                                               // 0x0057A550
+    int ParseExportControllerType(ECBase::ECString *name);                // 0x00596980
+    int ParseShapeType(ECBase::ECString *name);                           // 0x00596C60
+    int ParseJointType(ECBase::ECString *name);                           // 0x00596CF0
+    int ParseEmitterAttachmentType(ECBase::ECString *name);               // 0x00597000
+    void ReadIntListFromStream(WideStringStream *stream, void *list);     // 0x005B4160
+    void ReadFloatListFromStream(WideStringStream *stream, void *list);   // 0x005B4200
+    void ReadUShortListFromStream(WideStringStream *stream, void *list);  // 0x005B42A0
+    int GetCurrentNodeType();                                             // 0x00599E80
+    void PopNodeType();                                                   // 0x00599F00
+    void PushNodeType(const ECBase::ECString &name);                      // 0x0059D380
+    void ReadXMLData(void *node, void *out);                              // 0x0059DD60
+    StreamData *ReadXMLStreamData(void *xmlNode);                         // 0x005B48A0
+    void StoreSpawnVolumeData(StreamData *stream, Gff4::FlatRef *dstRef); // 0x0059D560
+    XMLToGff4Converter(const char *xml, int size);                        // 0x005A60D0
+    ~XMLToGff4Converter();                                                // 0x0057A550
     void DefineMMHTemplates(void *xmlNode,
                             Gff4::FlatFile *flatFile);         // 0x005A7900
     void DefinePHYTemplates(Gff4::FlatFile *flatFile);         // 0x005AA420
@@ -133,7 +133,7 @@ class XMLToGff4Converter
     void ParseFloatText(const ECBase::ECString &text, float *out);                             // 0x005B45E0
     void ParseFloatListText(const ECBase::ECString &text, void *floatVector);                  // 0x005B4680
 
-    void *root;                                 // +0x0
+    XML_Document_Node **root;                   // +0x0
     char pad_0004[0x4];                         // +0x4 nothing proves a field here
     ECBase::ECString s08;                       // +0x8
     ECBase::ECString s24;                       // +0x24

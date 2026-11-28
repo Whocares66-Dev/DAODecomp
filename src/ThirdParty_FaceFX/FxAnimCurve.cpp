@@ -20,12 +20,8 @@ template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
     right = saved;
 }
 
-template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned int length);
-
 extern const float DAT_00AF0D18, DAT_00B35794;
 extern const double DAT_00B0EC48, DAT_00B57368;
-
-template <> FxArray<FxAnimCurve::Key>::~FxArray();
 
 extern FxClass *DAT_00C4BDA4;
 FxClass *CreateFxNamedObjectClass();
@@ -35,11 +31,8 @@ extern FxClass *DAT_00C4BDC8;
 FxClass *CreateFxAnimCurveClass();
 
 // FUNCTION: 0x00A16800
-template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length)
+template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length) : FxArrayStorage<FxAnimCurve::Key>(length)
 {
-    data = length == 0 ? 0 : static_cast<FxAnimCurve::Key *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
 }
 
 // FUNCTION: 0x00A16BF0
@@ -63,7 +56,7 @@ void FxAnimCurve::GetRange(float *minimum, float *maximum)
 }
 
 // FUNCTION: 0x00A16C50
-template <> FxArray<FxAnimCurve::Key>::~FxArray()
+template <> __declspec(noinline) FxArrayStorage<FxAnimCurve::Key>::~FxArrayStorage()
 {
     FxAnimCurve::Key *end = data + count;
     for (FxAnimCurve::Key *key = data; key != end; ++key)

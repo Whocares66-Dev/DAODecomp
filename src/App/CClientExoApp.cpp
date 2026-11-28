@@ -100,6 +100,17 @@ typedef bool (GameModeCutscene::*HasActorPredicate)(unsigned int);
 #include "GameModeLoading.h"
 #include "GameModeMovie.h"
 #include "TutorialControl.h"
+#include "ECLog.h"
+#include "BuildVersion.h"
+#include "World.h"
+#include <time.h>
+#include <stdlib.h>
+
+namespace Animation
+{
+void InitializeLookAtThresholds(); // 0x006C9E80
+}
+extern unsigned int g_randomSeed; // 0x00C327E8: the srand seed Initialize keeps
 
 extern CClientOptions *g_ClientOptions;
 class CCParty;
@@ -337,14 +348,14 @@ void *CClientExoApp::GetCamera()
 
 // From src/App/0x005D5020_CClientExoApp_GetCameraPosition.cpp
 // FUNCTION: 0x005D5020
-Vector3 CClientExoApp::GetCameraPosition()
+Math::Vector4f CClientExoApp::GetCameraPosition()
 {
     CameraRig *cam = (CameraRig *)GetCamera();
     if (cam != 0)
     {
-        return Vector3(cam->finalPosition.x, cam->finalPosition.y, cam->finalPosition.z);
+        return Math::Vector4f(cam->finalPosition.x, cam->finalPosition.y, cam->finalPosition.z);
     }
-    return Vector3(0.0f, 0.0f, 0.0f);
+    return Math::Vector4f(0.0f, 0.0f, 0.0f);
 }
 
 // From src/App/0x005D5290_CClientExoApp_UnloadModuleResources.cpp
@@ -1270,6 +1281,72 @@ void CClientExoApp::ShutdownGame()
     }
 }
 
+// The frame timer's step, read through an inline accessor (the timer pointer
+// is loaded into ecx before the vftable).
+static __forceinline float FrameDeltaSeconds(EclipseGame *game)
+{
+    return game->timerB4->GetDeltaSeconds();
+}
+
+// FUNCTION: 0x005D7560
+bool CClientExoApp::FrameUpdate()
+{
+    if (!pausedFlag.Get())
+        worldTimer->Advance();
+    float dt = FrameDeltaSeconds(EclipseGame::Get());
+    UpdateSoundListener();
+    if (gameModeController)
+        gameModeController->Update(dt);
+    CameraRig *cam = static_cast<CameraRig *>(GetCamera());
+    Math::Vector4f pos;
+    pos.x = cam->finalPosition.x;
+    pos.y = cam->finalPosition.y;
+    pos.z = cam->finalPosition.z;
+    Quaternion orient;
+    orient.x = cam->orientation.x;
+    orient.y = cam->orientation.y;
+    orient.z = cam->orientation.z;
+    orient.w = cam->orientation.w;
+    float *shake = static_cast<float *>(cam->GetShakeOffset());
+    Quaternion rotation;
+    {
+        Quaternion shaken;
+        Quaternion::Multiply(&rotation,
+                             *Quaternion::Multiply(&shaken, orient,
+                                                   Quaternion::FromYawPitchRoll((float)(shake[0] * 50.0),
+                                                                                (float)(shake[1] * 50.0), 0.0f)),
+                             Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
+    }
+    {
+        Quaternion conjugate;
+        rotation = *rotation.Conjugate(&conjugate);
+    }
+    Graphics::ICamera *renderer = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    if (renderer)
+    {
+        renderer->SetPositionOrientation(&pos.x, &rotation.x);
+        renderer->SetFieldOfView((float)(cam->fieldOfViewDegrees * 0.017453279346227646));
+        renderer->SetVec120(static_cast<float *>(cam->GetShakeOffset()));
+        if (GetGameMode() == 5 || GetGameMode() == 4)
+            renderer->SetFloat138(0.0f);
+        else if (cam->HasOrbit())
+            renderer->SetFloat138(1.0f - cam->zoom);
+    }
+    UpdateSound(dt);
+    float scaleDt = dt;
+    if (worldTimer->GetDeltaSeconds() == 0.0f)
+        scaleDt = 0.0f;
+    timeScale.Advance(scaleDt);
+    float scale = timeScale.current;
+    if (scale >= 0.0f)
+        worldTimer->timeScale = scale;
+    Animation::AnimationManager::Get()->SetTimeScale(static_cast<double>(scale));
+    Math::Vector4f origin = GetCameraPosition();
+    Physics::PhysicsManager::Get()->SetDebugRenderOrigin(&origin.v);
+    reinterpret_cast<SmartData::TokenStringObserver *>(SmartData::TokenManager::Get())->UpdateAll(dt);
+    return false;
+}
+
 // From src/App/0x005D7FC0_CClientExoApp_BeginSave.cpp
 // FUNCTION: 0x005D7FC0
 bool CClientExoApp::BeginSave(int slot, int kind, void *name, unsigned int flag)
@@ -1814,6 +1891,109 @@ void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()
     MessageRegistry *reg = (MessageRegistry *)this;
     reg->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&LoadModuleSkipUnauthorizedMessage::s_classInfo,
                   (unsigned int)h);
+}
+
+static __forceinline void LogInitializeStep(int line, const wchar_t *message)
+{
+    if (!Stub::ReturnFalse() && EngineServices::Get())
+        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\cexoapp.cpp", line, 0x16, message);
+}
+
+static __forceinline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    unsigned int hash = Crc32Wide(name.c_str(), name.size());
+    tm->SetRoot(hash, root);
+    tm->tokens.SetMemberName((void *)&name, hash);
+}
+
+// CVirtualMachine's constructor takes its three extensions by address.
+static __forceinline ECBase::ECString *Extension(const ECBase::ECString &extension)
+{
+    return const_cast<ECBase::ECString *>(&extension);
+}
+
+// FUNCTION: 0x005DB7F0
+bool CClientExoApp::Initialize()
+{
+    worldTimer = new EC::WorldTimer;
+    objectArray = new CGameObjectArray;
+    netLayer = static_cast<CNetLayer *>(CNetLayer::CreateInstance());
+    netLayer->Initialize(g_clientExoApp);
+    world = new World;
+    LogInitializeStep(0x256, L"Initialize - Per Frame AI");
+    clientAIMaster = new ClientAIMaster;
+    if (!player)
+    {
+        player = new CCPlayer(0);
+        SmartData::TokenManager::Get()->RegisterToken(L"Player", player);
+    }
+    RegisterTokenRoot(L"Objects", &s_objectsRoot);
+    g_VirtualMachine = new CVirtualMachine(Extension(L".ncc"), Extension(L".nsc"), Extension(L".ndc"));
+    clientVirtualMachineCommands = new CClientVirtualMachineCommands;
+    g_VirtualMachine->SetCommandImplementer(clientVirtualMachineCommands);
+    CTlkTable::CreateGlobal(this);
+    unsigned int seed = (unsigned int)_time64(0);
+    srand(seed);
+    g_randomSeed = seed;
+    if (!g_rules)
+    {
+        LogInitializeStep(0x277, L"Initialize - Game Rules");
+        Stub::NoOp(5);
+        g_rules = new CRules;
+        g_rules->Load();
+        Stub::NoOp(5);
+    }
+    if (g_rules)
+    {
+        LogInitializeStep(0x281, L"Initialize - Main AI");
+        aiMaster = new AIMaster;
+    }
+    if (EclipseGame::Get())
+        reinterpret_cast<AddInsManager *>(EclipseGame::Get())->LoadAddInsXml(false);
+    Stub::NoOp(8);
+    LogInitializeStep(0x2a1, L"Initialize - Scripting Engine");
+    g_pVirtualMachine = new CVirtualMachine(Extension(L".ncs"), Extension(L".nss"), Extension(L".ndb"));
+    scriptCommands = new CVirtualMachineCommands;
+    g_pVirtualMachine->SetCommandImplementer(scriptCommands);
+    Stub::NoOp(8);
+    if (!moduleResourceManager)
+    {
+        LogInitializeStep(0x2aa, L"Initialize - Module RIM Manager");
+        moduleResourceManager = new ModuleResourceManager;
+        g_tlkTable->Observe(moduleResourceManager);
+    }
+    LogInitializeStep(0x2b0, L"Initialize - Pathfinding");
+    pathfindingWorld = Pathfinding::World::CreateInstance();
+    if (!saveLoadProxy)
+    {
+        saveLoadProxy = new SaveLoadProxy;
+        SmartData::TokenManager::Get()->RegisterToken(L"SaveLoad", saveLoadProxy);
+    }
+    screenFade = new ScreenFade;
+    screenFade->CreateEffects();
+    if (!gameModeController)
+    {
+        LogInitializeStep(0x2bf, L"Initialize - Game Mode Controller");
+        gameModeController = new GameModeController;
+        if (gameModeController)
+            gameModeController->Initialize(0);
+    }
+    Animation::InitializeLookAtThresholds();
+    SmartData::TokenManager::Get()->RegisterToken(L"Client", this);
+    ECBase::ECString::Format(attr74.GetValueAddress(), L"v%d",
+                             reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber());
+    attr74.NotifyObservers();
+    timeScale.from = 1.0f;
+    timeScale.active = false;
+    timeScale.to = 1.0f;
+    timeScale.duration = 0.0f;
+    timeScale.elapsed = 0.0f;
+    timeScale.current = 1.0f;
+    g_clientExoApp->guiSystem->ShowScene(0x2d);
+    g_clientExoApp->guiSystem->ShowScene(0x1e);
+    keyboard.Initialize();
+    return true;
 }
 
 // From src/App/0x005DC190_CClientExoApp_Clone.cpp

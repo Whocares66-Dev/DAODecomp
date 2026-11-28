@@ -29,4 +29,5 @@ template <> class DefaultSet<GuiMovieEntry> : public Eclipse::GuiMovieSet
 
     const GuiMovieEntry &Begin(Iterator &it); // 0x006AD480
     Iterator Erase(Iterator &it);             // 0x005293D0
+    void Insert(const GuiMovieEntry &entry);  // 0x0052B440
 };

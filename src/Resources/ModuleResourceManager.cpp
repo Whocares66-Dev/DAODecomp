@@ -57,6 +57,12 @@ ModuleResourceManager::ModuleResourceManager() : packageNames(0)
     rulesLoaded = false;
 }
 
+// FUNCTION: 0x005DB760 ModuleResourceManager::~ModuleResourceManager
+void ModuleResourceManager_EmitDestructor(ModuleResourceManager *p)
+{
+    p->ModuleResourceManager::~ModuleResourceManager();
+}
+
 // FUNCTION: 0x005FB800
 void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString &texturesFolder,
                                                 ECBase::ECString &patchTexturesFolder)

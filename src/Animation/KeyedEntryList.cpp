@@ -1,6 +1,30 @@
 #include "Animation/KeyedEntryList.h"
 #include "Graphics/IBaseObject.h"
 
+// FUNCTION: 0x00706700
+bool KeyedEntryList::ReleaseIfListed(void *object)
+{
+    Entry *first;
+    Entry *last;
+    s_entries.GetFirstAndLast(&first, &last);
+    Entry *entry = first;
+    Entry *end = last;
+    if (entry >= end)
+    {
+        return false;
+    }
+    do
+    {
+        if (entry->obj == object)
+        {
+            reinterpret_cast<Graphics::IBaseObject *>(entry->obj)->ClearFlagBits(1);
+            return true;
+        }
+        ++entry;
+    } while (entry < end);
+    return false;
+}
+
 // FUNCTION: 0x007067C0
 void *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
 {

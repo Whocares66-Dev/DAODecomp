@@ -3,6 +3,9 @@
 #include <Fesl/FeslUnknown_00437630.h>
 #include <Fesl/FeslUnknown_0042F830.h>
 #include <Fesl/FeslUnknown_0041F960.h>
+#include <Fesl/FeslUnknown_0041CCF0.h>
+#include <Fesl/FeslUnknown_00421F70.h>
+#include <Fesl/FeslUnknown_004223B0.h>
 #include <Fesl/AchievementManagerListener.h>
 #include <Fesl/FeslUnknown_00431810.h>
 #include <Fesl/FeslUnknown_00422230.h>
@@ -13,13 +16,32 @@
 #include "Fesl/MemberCallback.h"
 #include "Fesl/TitleParameters.h"
 #include "TransactorImpl.h"
+#include "Fesl/FeslUnknown_0041CCF0.h"
+#include "Fesl/FeslUnknown_00422280.h"
 #include <new>
 #include <string.h>
 #include <Fesl/FeslUnknown_00442710.h>
 #include <Fesl/FeslUnknown_0041E270.h>
+#include "Fesl/FeslUnknown_00426370.h"
+extern const char *DAT_00BF1E14;
 extern const char *DAT_00BF1088;
 extern Fesl::TitleParameters *DAT_00C1DA08;
 extern Fesl::FeslUnknown_0042F830 *DAT_00C1D9E4;
+
+template <> void eastl::string::RangeInitialize(const char *, const char *);
+
+// This response handler inlines range initialization for freshly read text.
+// The list node's string copy still calls RangeInitialize out of line.
+template <>
+__forceinline eastl::basic_string<char, eastl::allocator>::basic_string(const char *source,
+                                                                        const eastl::allocator &allocator)
+    : mpBegin(0), mpEnd(0), mpCapacity(0), mAllocator(allocator)
+{
+    const char *finish = source + strlen(source);
+    AllocateSelf(static_cast<size_type>(finish - source) + 1);
+    mpEnd = eastl::CharStringUninitializedCopy(source, finish, mpBegin);
+    *mpEnd = 0;
+}
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
@@ -53,6 +75,14 @@ int FUN_0041E7B0(int type, int key, const char *text);
 template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffer))
 {
 }
+
+template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+
+typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_004371B0> IndexedAwardResults;
+typedef IndexedAwardResults::Map IndexedAwardErrorMap;
+typedef IndexedAwardErrorMap::base_type::base_type IndexedAwardErrorTree;
+template <> IndexedAwardErrorMap::fixed_map();
+template <> void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);
 
 namespace Fesl
 {
@@ -215,6 +245,75 @@ void FeslUnknown_00437630::FUN_0043D0E0(FeslUnknown_0041F960 *response, int)
     }
 }
 
+static __forceinline FeslUnknown_0043C3A0 *FindAward(FeslUnknown_00437630 &manager, const char *name, const char *group)
+{
+    FeslUnknown_0043C330 *entries = manager.FUN_00439C00(group);
+    if (!entries)
+        return 0;
+    return entries->FUN_00439AD0(name);
+}
+
+// Processes achievement results and notifies the registered callbacks.
+// FUNCTION: 0x0043D390
+void FeslUnknown_00437630::FUN_0043D390(FeslUnknown_0041F960 *response, FeslUnknown_0043AED0 *list)
+{
+    AwardResults results;
+    if (!response->HasError())
+    {
+        {
+            FeslUnknown_004223B0 errors;
+            errors.owner = response;
+            errors.index = 0;
+            char name[32];
+            name[0] = 0;
+            int error = 0;
+            while (errors.FUN_004223B0(name, sizeof(name), &error))
+            {
+                FeslUnknown_00436F30 *award = list->Find(name);
+                int value = error;
+                results.errors[award] = value;
+                name[0] = 0;
+                error = 0;
+            }
+        }
+
+        FeslUnknown_0041CCF0 reader(response);
+        FeslUnknown_00421F70 achievement;
+        while (reader.FUN_004263A0(&achievement))
+        {
+            FeslUnknown_00436F30 *award = list->Find(achievement.name);
+            award->count = achievement.count;
+            award->date = achievement.date;
+            FeslUnknown_0043C3A0 copy(*FindAward(*this, award->GetText(), award->vf08()));
+            if (!copy.unk74 && award->FUN_00436F30())
+            {
+                ++copy.unk64;
+                FUN_0043D000(copy);
+            }
+        }
+        FUN_0041E7B0('ACHI', 'EVNG', 0);
+        FeslUnknown_00437630 *manager = GetAchievementManager();
+        int status = manager->FUN_00437650(0);
+        callbacks.FUN_004380E0(&AchievementManagerListener::OnAchievementListReceived, list, status, &results);
+    }
+    else if (response->GetStatus() == 0x4a4c)
+    {
+        FeslUnknown_00437630 *manager = GetAchievementManager();
+        int status = manager->FUN_00437650(-710);
+        callbacks.FUN_004380E0(&AchievementManagerListener::OnAchievementListReceived, list, status, &results);
+    }
+    else
+    {
+        int code = response->GetStatus();
+        FeslUnknown_00437630 *manager = GetAchievementManager();
+        int status = manager->FUN_00437650(code);
+        callbacks.FUN_004380E0(&AchievementManagerListener::OnAchievementListReceived, list, status, &results);
+    }
+
+    list->~FeslUnknown_0043AED0();
+    Allocator::GetInstance()->vf08_Free(list, 2);
+}
+
 static __forceinline FeslUnknown_0043C3A0 *FindDefinition(GroupMap &groups, const char *key)
 {
     GroupMap::iterator it = groups.begin();
@@ -350,5 +449,205 @@ void FeslUnknown_00437630::FUN_00442090(FeslUnknown_0041F960 *response, int)
     int status = response->GetStatus();
     FeslUnknown_00437630 *manager = static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
     error = manager->FUN_00437650(status);
+}
+
+__forceinline FeslUnknown_00438300::~FeslUnknown_00438300()
+{
+}
+
+// The dispatcher stores the x86 virtual member thunk as a single function pointer.
+template <class Method> static __forceinline FeslUnknown_00433210::Callback3 ListenerCallback(Method method)
+{
+    typedef char SingleWordMethod[sizeof(Method) == sizeof(FeslUnknown_00433210::Callback3) ? 1 : -1];
+    FeslUnknown_00433210::Callback3 dispatch;
+    memcpy(&dispatch, &method, sizeof(dispatch));
+    return dispatch;
+}
+
+// Applies server changes and dispatches notifications for added and removed records.
+// FUNCTION: 0x0043DA00
+void FeslUnknown_00437630::FUN_0043DA00(FeslUnknown_0041F960 *input, int)
+{
+    if (input->HasError())
+        return;
+    FeslUnknown_0041CCF0 cursor(input);
+    FeslUnknown_00422280 change;
+    FeslUnknown_0043AED0 added, removed;
+    FeslUnknown_00438300 changed, deleted;
+    AwardResults achievementResults;
+    IndexedAwardResults awardResults;
+    while (cursor.FUN_004222B0(&change))
+    {
+        bool add = change.type == 1;
+        bool remove = change.type == 3 || change.type == 4;
+        FeslUnknown_0043C3A0 *found = FindDefinition(groups, change.name);
+        FeslUnknown_0043C3A0 copy(*found);
+        if (found)
+        {
+            if (found->unk60 >= 0)
+            {
+                FeslUnknown_0043C330 *group = FUN_00439C00(found->name);
+                FeslUnknown_004371B0 *award = static_cast<FeslUnknown_004371B0 *>(PrimarySlot34(group->name));
+                if (add)
+                {
+                    int index = award->vf0C() + 1;
+                    FeslUnknown_00437630 *manager = GetAchievementManager();
+                    FeslUnknown_0043C330 *group = manager->FUN_00439C00(award->name);
+                    if (index >= 0 && index < group->entries.end() - group->entries.begin())
+                        award->index = index;
+                    changed.values.push_back(*award);
+                    copy.date = change.date;
+                    copy.unk64 = 1;
+                    FUN_0043D000(copy);
+                }
+                else if (remove)
+                {
+                    award->SetIndex(award->vf0C() - 1);
+                    deleted.values.push_back(*award);
+                    copy.unk64 = 0;
+                    FUN_0043D000(copy);
+                }
+            }
+            else
+            {
+                bool newValue = found->unk74;
+                FeslUnknown_00436F30 *achievement = static_cast<FeslUnknown_00436F30 *>(PrimarySlot2C(found->key));
+                if (add)
+                {
+                    int count = newValue ? 1 : achievement->vf18() + 1;
+                    added.values.push_back(*achievement);
+                    copy.unk64 = count;
+                    copy.date = change.date;
+                    FUN_0043D000(copy);
+                    achievement->count = count;
+                }
+                else if (remove)
+                {
+                    int count = achievement->vf18();
+                    if (!newValue)
+                    {
+                        --count;
+                        achievement->count = count;
+                    }
+                    copy.unk64 = count;
+                    FUN_0043D000(copy);
+                    removed.values.push_back(*achievement);
+                }
+            }
+        }
+    }
+    if (static_cast<int>(added.values.size()) > 0)
+    {
+        FUN_0041E7B0('ACHI', 'EVNG', 0);
+        FeslUnknown_00437630 *manager = GetAchievementManager();
+        int code = manager->FUN_00437650(0);
+        callbacks.FUN_004380E0(ListenerCallback(&AchievementManagerListener::OnAchievementListReceived),
+                               reinterpret_cast<int>(&added), code, reinterpret_cast<int>(&achievementResults));
+    }
+    if (static_cast<int>(removed.values.size()) > 0)
+    {
+        FUN_0041E7B0('ACHI', 'EVNR', 0);
+        FeslUnknown_00437630 *manager = GetAchievementManager();
+        int code = manager->FUN_00437650(0);
+        callbacks.FUN_004380E0(ListenerCallback(&AchievementManagerListener::OnClientError),
+                               reinterpret_cast<int>(&removed), code, reinterpret_cast<int>(&achievementResults));
+    }
+    if (static_cast<int>(changed.values.size()) > 0)
+    {
+        FUN_0041E7B0('ACHI', 'EVNP', 0);
+        FeslUnknown_00437630 *manager = GetAchievementManager();
+        int code = manager->FUN_00437650(0);
+        callbacks.FUN_004380E0(ListenerCallback(&AchievementManagerListener::vf30), reinterpret_cast<int>(&changed),
+                               code, reinterpret_cast<int>(&awardResults));
+    }
+    if (static_cast<int>(deleted.values.size()) > 0)
+    {
+        FUN_0041E7B0('ACHI', 'EVND', 0);
+        FeslUnknown_00437630 *manager = GetAchievementManager();
+        int code = manager->FUN_00437650(0);
+        callbacks.FUN_004380E0(ListenerCallback(&AchievementManagerListener::vf34), reinterpret_cast<int>(&deleted),
+                               code, reinterpret_cast<int>(&awardResults));
+    }
+}
+
+// Reconciles the returned achievement definitions and requests their counts.
+// FUNCTION: 0x00441450
+void FeslUnknown_00437630::FUN_00441450(FeslUnknown_0041F960 *reply, int)
+{
+    if (!reply->HasError())
+    {
+        struct DefinitionIteration
+        {
+            explicit __forceinline DefinitionIteration(FeslUnknown_0041F960 *reply) : reader(reply)
+            {
+            }
+            FeslUnknown_00422230 reader;
+            char field[32];
+        } iter(reply);
+        FeslUnknown_00426370 result;
+        while (iter.reader.FUN_00421FF0(&result))
+        {
+            bool added = false;
+            FeslUnknown_0043C3A0 record;
+            FeslUnknown_0043C330 *group = FUN_00439C00(result.group);
+            FeslUnknown_0043C3A0 *old = group ? group->FUN_00439AD0(result.key) : 0;
+            if (!old)
+            {
+                added = true;
+                strncpy(record.name, result.group, sizeof(record.name));
+                strncpy(record.key, result.key, sizeof(record.key));
+            }
+            else
+            {
+                record.FeslUnknown_00439950::operator=(*old);
+                strcpy(record.key, old->key);
+                record.unk5C = old->unk5C;
+                record.unk60 = old->unk60;
+                record.unk64 = old->unk64;
+                record.date = old->date;
+                record.unk74 = old->unk74;
+                _stricmp(result.group, record.name);
+            }
+            char value[32];
+            FeslUnknown_0041D1C0 *fields = &result.fields;
+            unsigned char *cursor = reinterpret_cast<unsigned char *>(fields->FUN_0041D2B0());
+            while (fields->FUN_0041D2C0(&cursor, iter.field, sizeof(iter.field)))
+            {
+                fields->FUN_00425DA0(iter.field, reinterpret_cast<unsigned char *>(value), sizeof(value));
+                record.FUN_0043C1F0(iter.field, value);
+            }
+            record.FUN_00439950(DAT_00BF1E14, value, sizeof(value));
+            eastl::string text(value);
+            names.push_front(text);
+            record.displayName = &names.front();
+            record.unk60 = result.id;
+            if (added)
+                FUN_00441330(record);
+            else
+                FUN_0043D000(record);
+        }
+        int count = 0;
+        const char **requestedNames = 0;
+        FUN_00440600(&requestedNames, &count);
+        FeslUnknown_0041F960 request;
+        AchievementService::Owner owner;
+        FeslUnknown_00442710 *users = static_cast<FeslUnknown_00442710 *>(DAT_00C1D9E4->GetManager5());
+        owner.id = static_cast<FeslUnknown_0041E270 *>(users->FUN_004431A0())->GetUnk88();
+        owner.type = 1;
+        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        service->FUN_0042BBF0(&request, &owner, 1, requestedNames, count, 0);
+        typedef void (FeslUnknown_00437630::*ResponseCallback)(FeslUnknown_0041F960 *, int);
+        ResponseCallback callback = &FeslUnknown_00437630::FUN_0043D0E0;
+        service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00433700(&request, this, callback, 0, 10000);
+        Allocator::GetInstance()->vf08_Free(requestedNames, 2);
+    }
+    else
+    {
+        state = 5;
+        unsigned code = reply->GetStatus();
+        FeslUnknown_00437630 *manager = static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
+        error = manager->FUN_00437650(code);
+    }
 }
 } // namespace Fesl

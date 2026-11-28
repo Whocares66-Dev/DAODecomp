@@ -1,0 +1,90 @@
+#include "Eclipse/IGraphicsInternal.h"
+#include "GFxMovieView.h"
+#include "GuiMovieRef.h"
+#include "Resources.h"
+#include <intrin.h>
+
+template <>
+std::pair<Eclipse::GuiMovieSet::Set::iterator, bool> Eclipse::GuiMovieSet::Set::_Mybase::insert(const GuiMovieEntry &);
+template <> std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
+template <> void std::vector<GuiMovieEntry>::_Tidy();
+template <> void std::vector<GuiMovieEntry>::push_back(const GuiMovieEntry &);
+template <> ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
+template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
+{
+}
+
+// FUNCTION: 0x0052B490
+void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
+                                             const Multithreading::SynchSafePointer<int> &renderTarget)
+{
+    if (view.GetPtr() == 0)
+        return;
+    if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId)
+    {
+        bool found;
+        // Release the temporary movie reference before testing the lookup result.
+        {
+            Eclipse::GuiMovieSet::Iterator result = guiMovies.Find(GuiMovieRef(view).movie);
+            found = result.second;
+        }
+        if (!found)
+            guiMovies.Insert(GuiMovieEntry(view, layer, renderTarget));
+    }
+}
+
+// FUNCTION: 0x00528F30
+inline GuiMovieEntry::~GuiMovieEntry()
+{
+}
+
+static __forceinline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &movies, unsigned int index)
+{
+    return movies.RawFirst() && index < movies.size() ? movies.ElementAt(index)
+                                                      : Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
+}
+
+// FUNCTION: 0x0052BBA0
+void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
+{
+    DefaultSet<GuiMovieEntry>::Iterator it;
+    ECBase::ECDynArray<GuiMovieEntry> movies(0);
+    DefaultSet<GuiMovieEntry> *set = &guiMovies;
+    set->Begin(it);
+    while (it.second)
+    {
+        const GuiMovieEntry *entry;
+        if (it.second)
+        {
+            // Validate the checked iterator's owner before reading its position.
+            typedef Eclipse::GuiMovieSet::Set MovieSet;
+            const MovieSet::_Mybase *owner = static_cast<const MovieSet::_Mybase *>(it.first._Mycont);
+            _ReadWriteBarrier();
+            if (owner == 0)
+                _invalid_parameter_noinfo();
+            __assume(owner != 0);
+            const MovieSet::const_iterator position(it.first._Mynode(), owner);
+            _ReadWriteBarrier();
+            entry = &*position;
+        }
+        else
+            entry = guiMovies.defaultValue;
+        if (entry->safePtr.target)
+        {
+            set->Erase(it);
+            movies.push_back(GuiMovieEntry(*entry));
+            MixGuiMovieAt(movies, movies.size() - 1).dirty = true;
+        }
+        guiMovies.Advance(it);
+    }
+
+    unsigned int count = movies.size();
+    for (unsigned int i = 0; i < count; ++i)
+        set->Insert(MixGuiMovieAt(movies, i));
+}
+
+// FUNCTION: 0x0052B440
+void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
+{
+    set.insert(entry);
+}

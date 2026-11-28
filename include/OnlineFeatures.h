@@ -153,7 +153,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual ~OnlineFeatures(); // 0x0048CE60
 
     // Fesl::AchievementManagerListener overrides (secondary vftable +0x4)
-    virtual void vf04();
+    virtual void vf04(Fesl::FeslUnknown_004371B0 *award, int status); // 0x00738C90
+    virtual void vf08(Fesl::FeslUnknown_004371B0 *award, int status); // 0x00738C90
     virtual void vf0C();
     virtual void vf10();
     virtual void OnAwardGranted(void *award, int errorCode); // 0x00478E60

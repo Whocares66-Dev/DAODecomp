@@ -9,7 +9,7 @@ class RIMTree;
 class ModuleResourceManager : public RIMTreeManager
 {
   public:
-    virtual ~ModuleResourceManager(); // override slot 0, 0x005DB7D0
+    // no user-declared destructor: the compiler-generated one (0x005DB760, no vptr store) overrides slot 0, 0x005DB7D0
     void BuildTextureFolders(int quality, ECBase::ECString &texturesFolder,
                              ECBase::ECString &patchTexturesFolder);                                   // 0x005FB800
     bool GetAreaListName(void *outName);                                                               // 0x005FBBD0

@@ -60,7 +60,7 @@ class ClothDescription
     volatile int groupsMaskBits;                     // +0x6C
     volatile int flags;                              // +0x70
     volatile int unk74;                              // +0x74
-    volatile unsigned char windEnabled;              // +0x78
+    volatile bool windEnabled;                       // +0x78
     char pad_0079[0x3];                              // +0x79 nothing proves a field here
     volatile int windSpace;                          // +0x7C
     volatile float windDirectionX;                   // +0x80
@@ -83,9 +83,9 @@ class ClothDescription
     float gustAxisRatioZ;                            // +0xC8
     int gapCC;                                       // +0xCC
     float worldWindSamplePeriod;                     // +0xD0
-    volatile unsigned char scaleStrengthByWorldWind; // +0xD4
-    volatile unsigned char useWorldWindDirection;    // +0xD5
-    volatile unsigned char useWorldWindParameters;   // +0xD6
+    volatile bool scaleStrengthByWorldWind;          // +0xD4
+    volatile bool useWorldWindDirection;             // +0xD5
+    volatile bool useWorldWindParameters;            // +0xD6
     char pad_00D7[0x1];                              // +0xD7 nothing proves a field here
     ECBase::ECDynArray<ClothAttachment> attachments; // +0xD8
     Physics::MemoryStream *clothMeshStream;          // +0xE8

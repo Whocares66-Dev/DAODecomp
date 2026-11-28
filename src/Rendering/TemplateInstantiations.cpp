@@ -303,12 +303,6 @@ ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4Array
     return 0;
 }
 
-// From src/Rendering/0x00528F30_GuiMovieEntry_GuiMovieEntry.cpp
-// FUNCTION: 0x00528F30
-GuiMovieEntry::~GuiMovieEntry()
-{
-}
-
 // From src/Rendering/0x0053F3D0_GraphicsStructures_Array_Array.cpp
 // FUNCTION: 0x0053F3D0
 template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)

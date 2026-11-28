@@ -87,9 +87,11 @@ class CClientExoApp : public SmartData::SmartObject
     virtual ~CClientExoApp(); // 0x005D9340 (the vftable slot 4 entry is the
                               // deleting destructor 0x005DB4A0)
 
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()   // StaticClassInfo 0x005D4A50
-    static void *CreateInstance();         // 0x005DCC20
-    static void DestroyInstance();         // 0x005D42C0
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x005D4A50
+    static void *CreateInstance();       // 0x005DCC20
+    static void DestroyInstance();       // 0x005D42C0
+    // 0x00C327F4: the token root Initialize registers as "Objects" (0x10 bytes)
+    static SmartData::Attribute<unsigned int, SmartData::ExplicitObjectIDMemberLookup> s_objectsRoot;
     void SendLoadExternalSave(void *path); // 0x005D6060
 
     bool Initialize();                       // 0x005DB7F0
@@ -112,7 +114,8 @@ class CClientExoApp : public SmartData::SmartObject
 
     CCModule *GetModule();                                // 0x005D4FC0: looks up +0x2B8 (moduleId)
     void *GetCamera();                                    // 0x005D5000: [[+0x114]+0x74]+0x58
-    Vector3 GetCameraPosition();                          // 0x005D5020
+    Math::Vector4f GetCameraPosition();                   // 0x005D5020: its one caller, FrameUpdate, hands the
+                                                          // result to a movaps (PhysicsManager slot 18)
     CCParty *GetParty();                                  // 0x005D57C0: the player's (+0xD0) +0x58
     Journal *GetJournal();                                // 0x005D5810
     WorldMap *GetWorldMap();                              // 0x005D57E0
@@ -142,9 +145,10 @@ class CClientExoApp : public SmartData::SmartObject
     void SetGameMode(int mode, int force, void *data);    // 0x005D5E90
     void *GetLoadingData();                               // 0x005D5EA0
 
-    int LoadModuleResources(int a1); // 0x005D5080
-    int UnloadModuleResources();     // 0x005D5290
-    void UnloadModule();             // 0x005D6A50
+    int LoadModuleResources(int a1);                             // 0x005D5080
+    int LoadModuleResources(const ECBase::ECString &moduleName); // 0x005D5080 (the argument is unused)
+    int UnloadModuleResources();                                 // 0x005D5290
+    void UnloadModule();                                         // 0x005D6A50
     ECBase::ECString BuildModuleFolder(const ECBase::ECString &alias,
                                        int module); // 0x005D5CF0
     ECBase::ECString BuildPackageFolder(const ECBase::ECString &package,

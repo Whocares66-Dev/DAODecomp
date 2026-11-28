@@ -21,6 +21,10 @@ class FxUnknown_00A09060
         {
         }
 
+        explicit __forceinline Entry(const Entry *other) : text(other->text), slot(other->slot)
+        {
+        }
+
         FxString text;
         FxRefString **slot;
     };

@@ -6,31 +6,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Stub.h"
 
-// From src/GUI/0x004B2C00_GUI_ShowDialogBoxOk.cpp
-// Candidate for 0x004B2C00 GUI::ShowDialogBoxOk.
-
-// ECString supplies the VC8 standard wide-string definition.
-
-extern CClientExoApp *g_clientExoApp;
-
-namespace GUI
-{
-// FUNCTION: 0x004B2C00
-void __stdcall ShowDialogBoxOk(unsigned int param_1)
-{
-    PopupData popup;
-    popup.first.SetStringId(param_1);
-    *(volatile char *)&popup.pad138 = 0;
-    popup.locs28[0].SetStringId(0x4f76b);
-    ((ECBase::ECString &)popup.slots[0]).Assign(L"GUI.DialogBoxClosed");
-    GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)(g_clientExoApp->guiSystem);
-    if (gui != 0)
-    {
-        gui->ShowPopup(&popup);
-    }
-}
-} // namespace GUI
-
 // From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
 // tools/daocheck.py <this file>

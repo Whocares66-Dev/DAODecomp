@@ -56,12 +56,40 @@ class FeslUnknown_00433210
         --dispatchDepth;
     }
 
+    template <class Listener, class A, class B, class C>
+    __declspec(noinline) void FUN_004380E0(void (Listener::*callback)(A, B, C), A a, B b, C c)
+    {
+        void **end = entries.last;
+        ++dispatchDepth;
+        for (void **entry = entries.first; entry != end; ++entry)
+            if (*entry)
+                (static_cast<Listener *>(*entry)->*callback)(a, b, c);
+        if (extraEntry)
+            (static_cast<Listener *>(extraEntry)->*callback)(a, b, c);
+        --dispatchDepth;
+    }
+
     unsigned FUN_00433250() const; // 0x00433250
     typedef void(__thiscall *Callback1)(void *, int);
     typedef void(__thiscall *Callback2)(void *, int, int);
     typedef void(__thiscall *Callback3)(void *, int, int, int);
 
-    void FUN_00437E20(Callback2 callback, int a, int b);        // 0x00437E20
+    void FUN_00437E20(Callback2 callback, int a, int b); // 0x00437E20
+
+    // The achievement-listener instantiation folds to the same 0x00437E20 body.
+    template <class Listener, class Argument>
+    __declspec(noinline) void FUN_00437E20(void (Listener::*callback)(Argument *, int), Argument *argument, int status)
+    {
+        void **end = entries.last;
+        ++dispatchDepth;
+        for (void **entry = entries.first; entry != end; ++entry)
+            if (*entry)
+                (static_cast<Listener *>(*entry)->*callback)(argument, status);
+        if (extraEntry)
+            (static_cast<Listener *>(extraEntry)->*callback)(argument, status);
+        --dispatchDepth;
+    }
+
     void FUN_00438090(Callback1 callback, int arg);             // 0x00438090
     void FUN_004380E0(Callback3 callback, int a, int b, int c); // 0x004380E0
 

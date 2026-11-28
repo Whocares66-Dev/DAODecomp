@@ -80,9 +80,10 @@ class IGraphicsInternal : public IGraphics
     virtual void *GetMoviePlayer();
     virtual void ForwardToRenderers(void *x);
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer();
-    virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer, int rect);
-    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie); // 0x00529B10
-    virtual void MarkMixGuiMoviesDirty();
+    virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer,
+                             const Multithreading::SynchSafePointer<int> &renderTarget); // 0x0052B490
+    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie);                               // 0x00529B10
+    virtual void MarkMixGuiMoviesDirty();                                                // 0x0052BBA0
     virtual bool GetFlag_0xCB();
     virtual void SetFlag_0xCB(bool value);
     virtual void ResetDevice();

@@ -15,7 +15,7 @@
 #include "ECBase/ECDynArray.h"
 #include "StringMap.h"
 #include "WStringMap.h"
-#include "Math/Vector3.h"
+#include "Math/Vector3Decl.h"
 
 class WideStringStream;
 namespace Graphics
@@ -64,7 +64,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         Vector3 translation;                                                     // +0x04
         Graphics::VertexRenderStream *vertexStream; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
         VertexElement *vertexDeclaration;           // +0x14
-        int vertexCount;                            // +0x18
+        unsigned int vertexCount;                   // +0x18
         bool hasVertexDeltas;                       // +0x1C
         Graphics::MaterialObject *material;         // +0x20 (FindVector4ArrayParameter 0x00569090)
     };

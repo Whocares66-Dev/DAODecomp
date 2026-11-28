@@ -1,8 +1,11 @@
+#include <new>
+
 #include "TexManager/TextureManager.h"
 
 extern int g_terrainMaskTextureCounter;
 
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MemoryFootprintTally.h"
 #include "GraphicsStructures/ObjectNodeTerrain.h"
 #include "Graphics/Texture.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -94,7 +97,7 @@ void *GraphicsStructures::ObjectNodeTerrain::LockVertexBuffer(unsigned int flags
     ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return 0;
-    void *buffer = *(void **)((char *)self->mesh.Get() + 0x2C);
+    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer0;
     return D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->LockBuffer(buffer, 0, 0, flags);
 }
 
@@ -104,7 +107,7 @@ void *GraphicsStructures::ObjectNodeTerrain::LockIndexBuffer(unsigned int flags)
     ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return 0;
-    void *buffer = *(void **)((char *)self->mesh.Get() + 0x30);
+    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer1;
     return D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->LockBuffer(buffer, 0, 0, flags);
 }
 
@@ -114,7 +117,7 @@ void GraphicsStructures::ObjectNodeTerrain::UnlockVertexBuffer()
     ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return;
-    void *buffer = *(void **)((char *)self->mesh.Get() + 0x2C);
+    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->UnlockBuffer(buffer);
 }
 
@@ -124,7 +127,7 @@ void GraphicsStructures::ObjectNodeTerrain::UnlockIndexBuffer()
     ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return;
-    void *buffer = *(void **)((char *)self->mesh.Get() + 0x30);
+    Graphics::RenderStream *buffer = self->mesh.Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->UnlockBuffer(buffer);
 }
 
@@ -132,28 +135,28 @@ void GraphicsStructures::ObjectNodeTerrain::UnlockIndexBuffer()
 void GraphicsStructures::ObjectNodeTerrain::SetTransform(void *sphere)
 {
     ObjectNodeTerrain *self = this;
-    self->bounds = *(Math::Sphere *)sphere;
+    Math::Sphere *bounds = &self->bounds;
+    *bounds = *static_cast<Math::Sphere *>(sphere);
     self->flag240 = true;
-    void **block = (void **)self->umbraBlock;
+    Umbra::Object **block = static_cast<Umbra::Object **>(self->umbraBlock);
     if (block != 0)
     {
-        Umbra::Object *obj = (Umbra::Object *)*block;
+        Umbra::Object *obj = *block;
         obj->set(7, false);
-        float *f = (float *)&self->bounds;
         Math::Matrix4x4f tmp;
         Math::Matrix4x4f scaled;
         Math::Vector4f sc;
-        sc.x = f[0x20 / 4];
-        sc.y = f[0x20 / 4];
-        sc.z = f[0x20 / 4];
+        sc.x = bounds->radius;
+        sc.y = bounds->radius;
+        sc.z = bounds->radius;
         Math::Matrix4x4f::FromScale(scaled.m, &sc.x);
         tmp.row[0] = scaled.row[0];
         tmp.row[1] = scaled.row[1];
         tmp.row[2] = scaled.row[2];
         tmp.row[3] = scaled.row[3];
-        tmp.m30 = f[0x10 / 4];
-        tmp.m31 = f[0x14 / 4];
-        tmp.m32 = f[0x18 / 4];
+        tmp.m30 = bounds->center.x;
+        tmp.m31 = bounds->center.y;
+        tmp.m32 = bounds->center.z;
         Math::Matrix4x4f copy = tmp;
         obj->setObjectToCellMatrix(copy.m);
     }
@@ -162,18 +165,16 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(void *sphere)
 // FUNCTION: 0x005B2210
 void GraphicsStructures::ObjectNodeTerrain::CollectResourceFootprint(void *visitor)
 {
-    unsigned int *flags = (unsigned int *)((char *)visitor + 0x24);
-    unsigned int saved = *flags;
+    Graphics::MemoryFootprintTally *tally = static_cast<Graphics::MemoryFootprintTally *>(visitor);
+    unsigned int saved = tally->flags;
     if (baked != 0)
-        *flags = saved | 1;
+        tally->flags = saved | 1;
     ObjectNode::CollectResourceFootprint(visitor);
     if (mesh.target != 0)
     {
-        void *resource = mesh.Get();
-        typedef void(__thiscall * VisitFn)(void *, void *);
-        (*(VisitFn *)(*(char **)resource + 0x10))(resource, visitor);
+        mesh.Get()->CollectResourceFootprint(tally);
     }
-    *flags = saved;
+    tally->flags = saved;
 }
 
 // FUNCTION: 0x005B2470
@@ -251,10 +252,7 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned 
     if (!vertices || !indices || !declaration || !driver)
         return false;
 
-    // The terrain owns a Mesh here, as shown by its construction and both stream
-    // accesses.
-    Multithreading::SynchSafePointer<Mesh> &terrainMesh =
-        reinterpret_cast<Multithreading::SynchSafePointer<Mesh> &>(this->mesh);
+    Multithreading::SynchSafePointer<Mesh> &terrainMesh = mesh;
     if (terrainMesh.IsValid())
         terrainMesh.MakeWeak();
     unsigned stride = GetVertexStride(declaration);
@@ -348,4 +346,11 @@ inline Math::Sphere::~Sphere()
 // FUNCTION: 0x005B2300
 GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()
 {
+}
+
+// FUNCTION: 0x005B2B30
+GraphicsStructures::ObjectNodeTerrain *GraphicsStructures::ObjectNodeTerrain::Create(void *memory, Object *owner,
+                                                                                     ObjectNodeBlueprint *blueprint)
+{
+    return new (memory) ObjectNodeTerrain(owner, blueprint);
 }

@@ -27,6 +27,7 @@ class AbilityChains
     void AddNodeRecursive(ECBase::ECList<Ability *> *list,
                           int depth);                                                                   // 0x0062DB40
     void Walk(CCCreatureStats *stats, AbilityChainList *chain, int *out, int depth, unsigned int mask); // 0x0062DCD0
+    static void Clear();                                                                                // 0x0062DA80
     static void Build();                                                                                // 0x0062E050
     static void Find(CCCreatureStats *stats, int kind, int mask);                                       // 0x0062E9C0
 

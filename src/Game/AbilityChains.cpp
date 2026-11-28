@@ -8,11 +8,13 @@
 #include "Core/ListQueue.h"
 #include "CreatureAbilities.h"
 #include "CRules.h"
+#include "DeletingMap.h"
 #include "GuiAbilityRecords.h"
 #include "ResRef.h"
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 extern CRules *g_rules;
+extern DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 
 template <> ECBase::ECDynArray<AbilityChains *>::ECDynArray(unsigned int count);
 template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_back(AbilityChains *const &value)
@@ -228,6 +230,16 @@ void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *o
         children[i]->Walk(stats, chain, out, nextDepth, mask);
         s_justClosed = true;
     }
+}
+
+// FUNCTION: 0x0062DA80
+void AbilityChains::Clear()
+{
+    g_guiAbilityRecords.DeleteAll();
+    s_skillRoot.DestroyChildren();
+    s_spellRoot.DestroyChildren();
+    s_talentRoot.DestroyChildren();
+    s_built = 0;
 }
 
 // FUNCTION: 0x0062E050

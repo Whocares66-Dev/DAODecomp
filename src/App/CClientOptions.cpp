@@ -1,3 +1,4 @@
+#include <new>
 #include "CClientOptions.h"
 #include "Stub.h"
 #include "SetClientOptionMessage.h"
@@ -26,6 +27,13 @@
 #include "CClientExoApp.h"
 #include "CCModule.h"
 #include "CScriptEvent.h"
+#include "CCCreature.h"
+#include "Journal.h"
+#include "WorldDatabase.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "ECLog.h"
+#include "EngineServices.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -63,6 +71,12 @@ template <class Word> class __declspec(align(4)) OptionTextStorage
     Word storage[sizeof(ECBase::ECString) / sizeof(Word)];
 
   public:
+    // the string built in place from narrow text (0x004C4140); callers use the
+    // storage's address, not the constructor's result
+    __forceinline explicit OptionTextStorage(const char *text)
+    {
+        reinterpret_cast<ECBase::ECString *>(storage)->ECString::ECString(text);
+    }
     __forceinline OptionTextStorage(SmartData::IAttribute *attr)
     {
         attr->GetText(storage);
@@ -78,6 +92,10 @@ template <class Word> class __declspec(align(4)) OptionTextStorage
     __forceinline ECBase::ECString *Ptr()
     {
         return reinterpret_cast<ECBase::ECString *>(storage);
+    }
+    __forceinline const ECBase::ECString &Text() const
+    {
+        return *reinterpret_cast<const ECBase::ECString *>(storage);
     }
     __forceinline const wchar_t *c_str() const
     {
@@ -397,6 +415,147 @@ void CClientOptions::ApplyVideoSelections()
     }
     g_useVSync = useVSync.Get();
 }
+
+void SetGraphicsDetailLevel(int level); // 0x00458EB0
+void SetTextureQuality(int level);      // 0x00459060
+
+// The option names and texts ApplyChangedOptions compares, in place.
+typedef OptionTextStorage<int> OptionValueText;
+// A tab's option by name: the tab from the array's inline bounds check or
+// from its out-of-line At.
+static __forceinline SmartData::IAttribute *FindTabOption(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
+                                                          unsigned int tab, const ECBase::ECString &name)
+{
+    return (*tabs->GetOrDefault(tab))->FindMemberByName(name);
+}
+static __forceinline SmartData::IAttribute *FindTabOptionAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
+                                                            unsigned int tab, const ECBase::ECString &name)
+{
+    return (*static_cast<SmartData::SmartObject **>(tabs->At(tab)))->FindMemberByName(name);
+}
+static __forceinline void FindOptionPair(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
+                                         const OptionValueText &name, const OptionValueText &savedName,
+                                         SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
+{
+    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName.Text());
+    current = FindTabOption(tabs, tab, name.Text());
+}
+static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::SmartObject *> *own, unsigned int tab,
+                                             const OptionValueText &name, const OptionValueText &savedName,
+                                             SmartData::IAttribute *&saved, SmartData::IAttribute *&current,
+                                             ECBase::ECDynArray<SmartData::SmartObject *> *&tabs)
+{
+    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName.Text());
+    tabs = own;
+    current = FindTabOption(tabs, tab, name.Text());
+}
+static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
+                                           const OptionValueText &name, const OptionValueText &savedName,
+                                           SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
+{
+    saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))
+                ->FindMemberByName(savedName.Text());
+    current = FindTabOptionAt(tabs, tab, name.Text());
+}
+static __forceinline bool TextChanged(const OptionValueText &, const OptionValueText &, ECBase::ECString *current,
+                                      ECBase::ECString *saved)
+{
+    return *current != saved;
+}
+// Whether an option's text differs from the saved options'. Every string stays
+// alive to the end of the enclosing condition.
+#define OPTION_CHANGED(find, tab, key)                                                                                 \
+    (find(tab, OptionValueText(key), OptionValueText(key), saved, current),                                            \
+     TextChanged(OptionValueText(current, currentText), OptionValueText(saved, savedText), currentText, savedText))
+#define FIND_OWN(tab, name, savedName, saved, current) FindOptionPair(&tabs, tab, name, savedName, saved, current)
+#define FIND_INIT(tab, name, savedName, saved, current)                                                                \
+    FindOptionPairInit(&this->tabs, tab, name, savedName, saved, current, groups)
+#define FIND(tab, name, savedName, saved, current) FindOptionPair(groups, tab, name, savedName, saved, current)
+#define FIND_AT(tab, name, savedName, saved, current) FindOptionPairAt(groups, tab, name, savedName, saved, current)
+
+// FUNCTION: 0x005E1370
+void CClientOptions::ApplyChangedOptions()
+{
+    SmartData::IAttribute *saved;
+    SmartData::IAttribute *current;
+    ECBase::ECString *savedText;
+    ECBase::ECString *currentText;
+
+    if (WorldDatabase::Get())
+    {
+        ECBase::ECDynArray<unsigned int> ids(0);
+        WorldDatabase::Get()->GetObjectIds(ids);
+        if (OPTION_CHANGED(FIND_OWN, 0, "ShowGore"))
+        {
+            for (unsigned int i = 0; i < ids.size(); ++i)
+            {
+                CCCreature *creature = g_clientExoApp->GetCreatureById(ids[i]);
+                if (creature)
+                    creature->ApplyGoreLevel(creature->appearance);
+            }
+        }
+        if (OPTION_CHANGED(FIND_OWN, 0, "PlotAssist"))
+        {
+            for (unsigned int i = 0; i < ids.size(); ++i)
+            {
+                CCObject *object = g_clientExoApp->GetObjectById(ids[i]);
+                if (object)
+                    object->UpdatePlotMarker();
+            }
+            if (g_clientExoApp->GetJournal())
+            {
+                g_clientExoApp->GetJournal()->RebuildPlotGivers();
+                g_clientExoApp->GetJournal()->RebuildPlotDestinations();
+            }
+        }
+    }
+    ECBase::ECDynArray<SmartData::SmartObject *> *groups;
+    if (OPTION_CHANGED(FIND_INIT, 4, "EnableShadows"))
+        Renderer::ShadowMaps::SetEnabled(enableShadows.Get());
+    if (OPTION_CHANGED(FIND, 4, "EnableFrameBufferEffects"))
+        g_frameEffectsEnabled = enableFrameBufferEffects.Get();
+    if (OPTION_CHANGED(FIND, 4, "GraphicsDetailLevel"))
+        SetGraphicsDetailLevel(graphicsDetailLevel.Get());
+    if (OPTION_CHANGED(FIND, 4, "TexturePack"))
+        SetTextureQuality(texturePack.Get());
+    ApplyAudioOptions();
+    if (OPTION_CHANGED(FIND, 4, "ResolutionWidth") || OPTION_CHANGED(FIND, 4, "ResolutionHeight") ||
+        OPTION_CHANGED(FIND, 4, "FullScreen"))
+    {
+        EclipseGame::Get()->SetDisplayMode(resolutionWidth.Get(), resolutionHeight.Get(), !fullScreen.Get());
+    }
+    else if (OPTION_CHANGED(FIND, 4, "AntialiasingLevel") || OPTION_CHANGED(FIND, 4, "UseVSync"))
+    {
+        g_graphics->ResetDevice();
+    }
+    if (OPTION_CHANGED(FIND, 1, "EnableOnlineFeatures") || OPTION_CHANGED(FIND, 1, "EnableOnlineAutoLogin") ||
+        OPTION_CHANGED(FIND, 1, "EnableOnlineTelemetry") || OPTION_CHANGED(FIND, 1, "EnableOnlineStats") ||
+        OPTION_CHANGED(FIND, 1, "AutoDownloadOffers") || OPTION_CHANGED(FIND, 1, "InstallPromptInGame") ||
+        OPTION_CHANGED(FIND_AT, 1, "AutoDownloadOldEntitlements"))
+    {
+        EclipseGame::Get()->GetOnlineFeatures()->ApplyOnlineOptions();
+    }
+    if (OPTION_CHANGED(FIND, 1, "EnableOnlineFeatures"))
+    {
+        if (attr250.Get())
+        {
+            if (!Stub::ReturnFalse() && EngineServices::Get())
+                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x470, 0x2e,
+                           L"EnableOnlineFeatures enabled.");
+        }
+        else
+        {
+            if (!Stub::ReturnFalse() && EngineServices::Get())
+                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x474, 0x2e,
+                           L"EnableOnlineFeatures disabled.");
+        }
+    }
+}
+#undef OPTION_CHANGED
+#undef FIND_OWN
+#undef FIND_INIT
+#undef FIND
+#undef FIND_AT
 
 // FUNCTION: 0x005E3B80
 void CClientOptions::OnNotify(void *observable)

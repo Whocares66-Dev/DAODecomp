@@ -83,7 +83,7 @@ inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 }
 
 // FUNCTION: 0x00877030
-void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, int x, int y, int w, int h,
+void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Graphics::Rect rect,
                                             ECFileAccess::ImageTextInfo *info)
 {
     D3DXIMAGE_FILEFORMAT fmt;
@@ -108,13 +108,13 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, int
         fmt = D3DXIFF_JPG;
         break;
     }
-    if (w > 0 && h > 0)
+    if (rect.width > 0 && rect.height > 0)
     {
         RECT r;
-        r.top = y;
-        r.right = x + w;
-        r.left = x;
-        r.bottom = y + h;
+        r.top = rect.y;
+        r.right = rect.x + rect.width;
+        r.left = rect.x;
+        r.bottom = rect.y + rect.height;
         D3DXSaveSurfaceToFileW(path, fmt, colorSurface, 0, &r);
     }
     else

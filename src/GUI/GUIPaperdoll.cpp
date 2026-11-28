@@ -3606,22 +3606,16 @@ void GUI::GUIPaperdoll::SetLipIntensity(float value)
     }
 }
 
-static __forceinline unsigned ConfigTattooCount(GUI::CharGenMorphConfig *cfg)
+// The configuration's tattoo names, read through the const vector: size() and
+// the checked const operator[] (BuildTattooList 0x00804390).
+static __forceinline unsigned ConfigTattooCount(const GUI::CharGenMorphConfig *cfg)
 {
-    if (!cfg->tattoos.RawFirst())
-        return 0;
-    return (unsigned)(cfg->tattoos.RawLast() - cfg->tattoos.RawFirst());
+    return cfg->tattoos.size();
 }
 
-static __forceinline ECBase::ECString &ConfigTattooAt(GUI::CharGenMorphConfig *cfg, unsigned i)
+static __forceinline const ECBase::ECString &ConfigTattooAt(const GUI::CharGenMorphConfig *cfg, unsigned i)
 {
-    if (i < ConfigTattooCount(cfg))
-    {
-        if (!(i < ConfigTattooCount(cfg)))
-            _invalid_parameter_noinfo();
-        return cfg->tattoos.RawFirst()[i];
-    }
-    return ECBase::ECDynArray<ECBase::ECString>::s_default;
+    return cfg->tattoos[i];
 }
 
 static __forceinline ECBase::ECString &DynStrAtVolatile(ECBase::ECDynArray<ECBase::ECString> &arr, unsigned idx)
@@ -3632,6 +3626,74 @@ static __forceinline ECBase::ECString &DynStrAtVolatile(ECBase::ECDynArray<ECBas
         return (*p)[idx];
     }
     return ECBase::ECDynArray<ECBase::ECString>::s_default;
+}
+
+// FUNCTION: 0x00804390
+void GUI::GUIPaperdoll::BuildTattooList(std::vector<TattooEntry> *list)
+{
+    list->resize(0);
+    list->push_back(TattooEntry(L"", 0));
+    if (sourceCreature)
+    {
+        int background = sourceCreature->stats.Get()->GetBackground();
+        int race = sourceCreature->GetRacialType();
+        if (race == 3 || (race == 2 && background != 1))
+        {
+            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 0));
+            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 1));
+            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 2));
+            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 3));
+            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 0));
+            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 1));
+            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 2));
+            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 3));
+        }
+        if (race == 2 && (background == 1 || background == 6))
+        {
+            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 2));
+            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 3));
+            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 0));
+            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 1));
+            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 0));
+            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 1));
+            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 2));
+            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 3));
+            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 0));
+            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 1));
+            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 2));
+            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 3));
+            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 0));
+            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 1));
+            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 2));
+            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 3));
+        }
+        if (race == 1)
+        {
+            if (background == 5 || background == 6)
+            {
+                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 0));
+                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 1));
+                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 2));
+                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 3));
+            }
+            if (background == 2 || background == 6)
+            {
+                list->push_back(TattooEntry(L"UH_PMT_001_0T", 3));
+                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 0));
+                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 1));
+                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 2));
+                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 3));
+            }
+        }
+    }
+    if (list->size() == 1)
+    {
+        for (unsigned i = 0; i < ConfigTattooCount(CharGenMorphConfig::Get()); ++i)
+        {
+            for (unsigned j = 0; j < 4; ++j)
+                list->push_back(FUN_007FEC70(ConfigTattooAt(CharGenMorphConfig::Get(), i), j));
+        }
+    }
 }
 
 // FUNCTION: 0x00804C60

@@ -6,6 +6,8 @@ namespace Fesl
 class FeslUnknown_0041F960;
 class FeslUnknown_00420780;
 struct MemberCallback;
+// The callback uses the two-word VC8 multiple-inheritance representation.
+class __multiple_inheritance FeslUnknown_00437630;
 } // namespace Fesl
 
 // The service hub allocates 0x36D0 bytes at 0x00430071.
@@ -25,6 +27,10 @@ class TransactorImpl
     virtual void FUN_00424F80(int a, int b, int c);                                         // 0x00424F80
     virtual void FUN_0042E340(int value);                                                   // 0x0042E340
     virtual int Nonblock(void *a, int b, void *c, void *d, int e);                          // 0x00430840
+
+    typedef void (Fesl::FeslUnknown_00437630::*DefinitionCallback)(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_00433700(Fesl::FeslUnknown_0041F960 *request, Fesl::FeslUnknown_00437630 *receiver,
+                      DefinitionCallback method, int flags, int timeout); // 0x00433700
 
     char pad04[0x1C];              // includes the two secondary interface subobjects
     int submittedTransactionCount; // +0x20

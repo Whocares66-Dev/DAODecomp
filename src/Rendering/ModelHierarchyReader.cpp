@@ -44,12 +44,16 @@
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ClothDescription.h"
+#include "GraphicsStructures/ClothAttachment.h"
 #include "Physics/MemoryStream.h"
 // ReadWStringById exposes the hidden ECString result pointer in the shared
 // header.
 typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(unsigned int, const ECBase::ECString &);
 template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 template <> void std::vector<unsigned int>::push_back(const unsigned int &val);
+// out of line in the exe (0x0058E170)
+template <>
+void std::vector<GraphicsStructures::ClothAttachment>::push_back(const GraphicsStructures::ClothAttachment &val);
 extern int DAT_00AF046C;
 
 // FUNCTION: 0x00576060
@@ -142,6 +146,46 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructR
     def.w = out.w;
     def.NormalizeW();
     node->translation.v = def.v;
+    return true;
+}
+
+// FUNCTION: 0x0058CBD0
+bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBlueprint *volatile node)
+{
+    ObjectNodeBlueprint *self = node;
+    unsigned int count = self->children.size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ObjectNodeBlueprint *child = self->children[i];
+        if (child->IsMesh())
+            VisitMeshNode(child->GetMeshBlueprint());
+        else if (child->IsBone())
+            VisitNodeChildren(child);
+        else if (child->IsPointLight())
+            VisitChildNode(child->GetPointLightBlueprint());
+        else if (child->IsAmbientLight())
+            VisitChildNode(child->GetAmbientLightBlueprint());
+        else if (child->IsLightProbe())
+            VisitLightProbeNode(static_cast<ObjectNodeLightProbeBlueprint *>(child->GetLightProbeBlueprint()));
+        else if (child->IsEmitter())
+            VisitChildNodeAndFinish(child->GetEmitterBlueprint());
+        else if (child->IsEmitterGroup())
+            VisitChildNode(child->GetEmitterGroupBlueprint());
+        else if (child->IsTerrain())
+            VisitChildNode(child->GetTerrainBlueprint());
+        else if (child->IsCloth())
+            VisitChildNode(child->GetClothBlueprint());
+        else if (child->IsCrust())
+            VisitChildNode(child->GetCrustBlueprint());
+        else if (child->IsUsePoint())
+            VisitChildNode(child->GetUsePointBlueprint());
+        else if (child->IsSnaptoPoint())
+            VisitChildNode(child->GetSnaptoPointBlueprint());
+        else if (child->IsEmitterTarget())
+            VisitChildNode(child->GetEmitterTargetBlueprint());
+        else if (child->IsWeapontrail())
+            VisitNodeChildren(child);
+    }
     return true;
 }
 
@@ -309,6 +353,64 @@ bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeIrradianceNode(Gff4
     }
     if (v->InlineSize() != 0)
         v->RawLastRef() = v->RawLast() - 1;
+    return true;
+}
+
+static __forceinline unsigned int ReadAttachmentDword_58F3E0(Gff4::StructReader *reader, unsigned int id,
+                                                             const unsigned int &fallback)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return reader->ReadDword(field, const_cast<unsigned int *>(&fallback));
+}
+static __forceinline unsigned char ReadAttachmentByte_58F3E0(Gff4::StructReader *reader, unsigned int id,
+                                                             const unsigned char &fallback)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return reader->ReadByte(field, const_cast<unsigned char *>(&fallback));
+}
+
+// FUNCTION: 0x0058F3E0
+bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructReader *reader,
+                                                                   ObjectNodeClothBlueprint *clothBlueprint)
+{
+    ObjectNodeClothBlueprint *node = clothBlueprint;
+    fieldIds.push_back(15);
+    ClothAttachment att;
+    memset(&att, 0, sizeof(att));
+    att.type = ReadAttachmentDword_58F3E0(reader, 0x1851, 0);
+    att.flags |= ReadAttachmentByte_58F3E0(reader, 0x1853, 0) != 0;
+    att.flags |= ReadAttachmentByte_58F3E0(reader, 0x1854, 0) ? 2 : 0;
+    if (att.type == 2 || att.type == 3)
+    {
+        att.shapeName = (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(
+            0x1855, ECBase::ECString());
+        if (att.type == 3)
+        {
+            att.vertexId = ReadAttachmentDword_58F3E0(reader, 0x1856, 0);
+            {
+                Math::Vector4f def;
+                def.x = 0.0f;
+                def.y = 0.0f;
+                def.z = 0.0f;
+                Math::Vector4f v;
+                Gff4::TemplateView view;
+                reader->ReadFloatVector3(&v, reader->GetTemplateView(&view)->FindFieldById(0x1857), &def.x);
+                Math::Vector4f pos;
+                pos.x = v.x;
+                pos.y = v.y;
+                pos.z = v.z;
+                pos.w = 1.0f;
+                // the position is copy-constructed in place (VectorUA4f's copy constructor 0x004621A0)
+                reinterpret_cast<Math::VectorUA4f *>(&att.localPos)
+                    ->Math::VectorUA4f::VectorUA4f(*reinterpret_cast<Math::VectorUA4f *>(&pos));
+            }
+        }
+    }
+    ClothDescription *desc = node->clothDesc;
+    desc->attachments.push_back(att);
+    fieldIds.pop_back();
     return true;
 }
 

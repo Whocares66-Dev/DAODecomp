@@ -82,7 +82,7 @@ void GuiMovie::AddToRenderer()
 {
     outroFlag = true;
     Eclipse::IGraphicsInternal *graphics = g_graphics;
-    graphics->AddGuiMovie(movieView, layer, (int)&renderTarget);
+    graphics->AddGuiMovie(movieView, layer, renderTarget);
 }
 
 // FUNCTION: 0x005187F0

@@ -109,7 +109,7 @@ void Morph::NodeInfo::Release(void *manager)
     translation.z = translation.y = translation.x = 0.0f;
     static_cast<Graphics::VertexRenderStream *volatile &>(vertexStream) = 0;
     static_cast<VertexElement *volatile &>(vertexDeclaration) = 0;
-    static_cast<volatile int &>(vertexCount) = 0;
+    static_cast<volatile unsigned int &>(vertexCount) = 0;
     static_cast<Graphics::MaterialObject *volatile &>(material) = 0;
     static_cast<volatile bool &>(hasVertexDeltas) = true;
 }

@@ -1,8 +1,6 @@
 #include <intrin.h>
-// FxArray<T>::Reserve for the element types whose growth no matched function
-// defines: the units that construct these arrays with a reserved length call
-// it. Each moves the elements into a block of the new capacity: copy-construct
-// them there, destroy the old ones, free the old block with its size.
+// FaceFX array reserve specializations. Growing an array copies the elements
+// into new storage, then destroys the old elements and releases their block.
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxBone.h"
@@ -18,6 +16,13 @@ namespace Face
 template <class T> static __forceinline T *AllocateElements(unsigned int length)
 {
     return length == 0 ? 0 : static_cast<T *>(FxAlloc(length * sizeof(T)));
+}
+
+template <> __forceinline FxArray<FxCompiledFaceGraphLink>::FxArray(unsigned int length)
+{
+    data = AllocateElements<FxCompiledFaceGraphLink>(length);
+    capacity = length;
+    count = 0;
 }
 
 // Plain elements (pointers, floats): copied, nothing to destroy.
@@ -88,23 +93,12 @@ template <> void FxArray<FxBone>::Reserve(unsigned int length)
     ReserveObjects(*this, length);
 }
 
-template <> __forceinline FxArray<FxMasterBonePose>::FxArray(unsigned length)
-{
-    if (!length)
-        static_cast<FxMasterBonePose *volatile &>(data) = 0;
-    else
-        static_cast<FxMasterBonePose *volatile &>(data) =
-            static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
-}
-
 // FUNCTION: 0x00A187F0
 template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
 {
     if (n > capacity)
     {
-        FxArray temp(n);
+        FxArrayStorage<FxMasterBonePose> temp(n, FxArrayStorage<FxMasterBonePose>::storeImmediately);
         unsigned i = temp.count;
         while (i < count)
         {
@@ -128,21 +122,22 @@ template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
     }
 }
 
-// The links' parameter arrays are destroyed by the range helper the exe's
-// FxArray<FxCompiledFaceGraphLink>::Clear calls (0x00A1AB80).
+// FUNCTION: 0x00A1ABD0
 template <> void FxArray<FxCompiledFaceGraphLink>::Reserve(unsigned int length)
 {
     if (length > capacity)
     {
-        FxCompiledFaceGraphLink *storage = AllocateElements<FxCompiledFaceGraphLink>(length);
-        for (unsigned int i = 0; i < count; ++i)
-            new (storage + i) FxCompiledFaceGraphLink(data[i]);
-        FxCompiledFaceGraphLink *oldData = data;
-        unsigned int oldCapacity = capacity;
-        data = storage;
-        capacity = length;
-        FUN_00A1AB80(oldData, oldData + count);
-        FxFree(oldData, oldCapacity * sizeof(FxCompiledFaceGraphLink));
+        FxArray replacement(length);
+        while (replacement.count < count)
+        {
+            const FxCompiledFaceGraphLink *source = data + replacement.count;
+            FxCompiledFaceGraphLink *destination = replacement.data + replacement.count;
+            new (destination) FxCompiledFaceGraphLink(*source);
+            ++replacement.count;
+        }
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
     }
 }
 

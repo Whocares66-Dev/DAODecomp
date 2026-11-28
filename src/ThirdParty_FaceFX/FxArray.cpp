@@ -9,6 +9,7 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
+#include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 #include <intrin.h>
 
@@ -225,6 +226,20 @@ static __forceinline void ClearAnimArray(FxArrayFields<FxAnim> &array)
 FxArrayStorage<FxAnim>::~FxArrayStorage()
 {
     ClearAnimArray(*this);
+}
+
+// FUNCTION: 0x00A1A7D0
+template <>
+FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)
+    : FxArrayStorage<FxFaceGraphNodeUserProperty>(&other)
+{
+    while (count < other.count)
+    {
+        const FxFaceGraphNodeUserProperty *source = other.data + count;
+        FxFaceGraphNodeUserProperty *destination = data + count;
+        ::new (destination) FxFaceGraphNodeUserProperty(*source);
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A09450
@@ -776,6 +791,11 @@ template <> void FxArray<FxLinkFn *>::Reserve(unsigned length)
     ReserveWordArray(*this, length);
 }
 
+template <> void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
+{
+    ReserveWordArray(*this, length);
+}
+
 template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &value)
 {
     FxPushBackPointer(*this, value);
@@ -979,8 +999,62 @@ template <> void FxArray<FxFaceGraphNodeGroup>::Reserve(unsigned length)
     }
 }
 
+void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);
+void DestroyInternedNameEntries(FxUnknown_00A09060::Entry *first, FxUnknown_00A09060::Entry *end);
+
+template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::FxArray(unsigned length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxUnknown_00A09060::Entry *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
+template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
+{
+    DestroyInternedNameEntries(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+}
+
+// Appends an interned name entry. The executable folds this specialization
+// with the corresponding graph hash bucket appends.
+// FUNCTION: 0x00A15D40
+template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &entry)
+{
+    if (count >= capacity)
+    {
+        unsigned length = capacity == 0 ? 1 : capacity * 2;
+        FxArray replacement(length);
+        while (replacement.count < count)
+        {
+            ConstructInline(replacement.data + replacement.count, data[replacement.count]);
+            ++replacement.count;
+        }
+        ConstructInternedNameEntry(replacement.data + replacement.count, &entry);
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    }
+    else
+    {
+        ConstructInternedNameEntry(data + count, &entry);
+        ++count;
+    }
+}
+
+// Folded with the ClassVersion entry destruction loop at 0x00A1AB10.
+void DestroyInternedNameEntries(FxUnknown_00A09060::Entry *first, FxUnknown_00A09060::Entry *end)
+{
+    for (; first != end; ++first)
+        if (first)
+            first->~Entry();
+}
+
 // FUNCTION: 0x00A187A0
-template <> FxArray<FxMasterBonePose>::~FxArray()
+FxArrayStorage<FxMasterBonePose>::~FxArrayStorage()
 {
     FxMasterBonePose *end = data + count;
     for (FxMasterBonePose *pose = data; pose != end; ++pose)
@@ -990,6 +1064,108 @@ template <> FxArray<FxMasterBonePose>::~FxArray()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+// Appends a bone pose, growing and copying the backing storage when full.
+// FUNCTION: 0x00A18930
+template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &value)
+{
+    if (count >= capacity)
+    {
+        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
+        FxArrayStorage<FxMasterBonePose> replacement(newCapacity);
+        while (replacement.count < count)
+        {
+            const FxMasterBonePose *source = data + replacement.count;
+            FxMasterBonePose *destination = replacement.data + replacement.count;
+            new (destination) FxMasterBonePose(source);
+            ++replacement.count;
+        }
+        ConstructMasterBonePose(replacement.data + replacement.count, &value);
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    }
+    else
+    {
+        ConstructMasterBonePose(data + count, &value);
+        ++count;
+    }
+}
+
+// Serializes each pose's index and bone, replacing the array when loading.
+// FUNCTION: 0x00A18AD0
+template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
+{
+    union {
+        unsigned int version;
+        unsigned int index;
+        unsigned int capacity;
+        unsigned short archiveVersion;
+    } local;
+
+    FxArchive *ar = &archive;
+    if (ar->GetArchiveVersion() < 1700 && ar->IsLoading())
+    {
+        local.version = 0;
+        ar->FUN_00A0E2E0(local.archiveVersion);
+    }
+
+    unsigned length = count;
+    ar->FUN_00A0E350(length);
+    unsigned offset = 0;
+    if (ar->IsSaving())
+    {
+        for (local.index = 0; local.index < length; ++local.index, ++offset)
+        {
+            FxMasterBonePose *pose = data + offset;
+            FxBone *bone = &pose->bone;
+            FxArchive &stream = ar->FUN_00A0E350(pose->index);
+            bone->Serialize(stream);
+        }
+        return *ar;
+    }
+
+    {
+        FxArrayStorage<FxMasterBonePose> replacement(length, local.capacity, offset);
+        unsigned allocated = replacement.capacity;
+        if (length > 0)
+        {
+            FxMasterBonePose *pose = replacement.data;
+            for (unsigned i = 0; i < length; ++i, ++pose)
+            {
+                FUN_00A186E0(pose);
+                FxArchive &stream = ar->FUN_00A0E350(pose->index);
+                pose->bone.Serialize(stream);
+            }
+            allocated = local.capacity;
+        }
+
+        FxMasterBonePose *oldData = data;
+        static_cast<FxMasterBonePose *volatile &>(data) = replacement.data;
+        static_cast<FxMasterBonePose *volatile &>(replacement.data) = oldData;
+        unsigned oldCapacity = capacity;
+        static_cast<unsigned volatile &>(capacity) = allocated;
+        static_cast<unsigned volatile &>(replacement.capacity) = oldCapacity;
+        unsigned oldCount = count;
+        static_cast<unsigned volatile &>(replacement.count) = oldCount;
+        count = length;
+    }
+    return *ar;
+}
+
+// Copies an array of bone poses.
+// FUNCTION: 0x00A18C50
+template <> FxArray<FxMasterBonePose>::FxArray(const FxArray &other) : FxArrayStorage<FxMasterBonePose>(&other)
+{
+    while (count < other.count)
+    {
+        const FxMasterBonePose *source = other.data + count;
+        FxMasterBonePose *destination = data + count;
+        new (destination) FxMasterBonePose(source);
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A194B0

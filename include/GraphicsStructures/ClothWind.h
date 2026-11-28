@@ -6,6 +6,8 @@
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/ClothWindChannel.h"
 
+struct Vector3;
+
 namespace Graphics
 {
 class IWindProxy;
@@ -23,6 +25,7 @@ class ClothWind
     } // inline: ObjectNodeCloth's destructor calls ReleaseSampler through it
     float *GetWindVector(float *out);                            // 0x005865B0
     void ReleaseSampler();                                       // 0x00586490
+    void Update(float deltaTime, const Vector3 *position);       // 0x00586850
     void Reset();                                                // 0x005864E0
     void SampleWorldWind(void *position);                        // 0x005865F0
     void SetDirection(float *direction);                         // 0x00586570
@@ -32,6 +35,12 @@ class ClothWind
     void SetStrength(float strength);                            // 0x00586400
     void SetUseWorldWindDirection(bool enabled);                 // 0x00586470
     void SetUseWorldWindParameters(bool enabled);                // 0x00586480
+
+    // These setters share out-of-line code with identical setters in other classes.
+    void SetChannelResponse(float response, float rateLimit); // 0x005BDE60
+    void SetGustStrengthRange(float minimum, float maximum);  // 0x00586420
+    void SetGustDurationRange(float minimum, float maximum);  // 0x00A55D20
+    void SetWorldWindSamplePeriod(float seconds);             // 0x00795A40
 
     Math::Vector4f direction;               // +0x0
     float channelResponse;                  // +0x10

@@ -14,6 +14,7 @@
 #include "MovementController.h"
 #include "AttackRecordList.h"
 #include "CreaturePoolRef.h"
+#include "Pathfinding/Vector4f.h"
 
 class MovementPath;
 struct MovementUpdate;
@@ -87,12 +88,28 @@ class CCCreature : public CCObject, public ItemPossessor
     {
       public:
         LockedQueue(unsigned int capacity);
-        ~LockedQueue();
+        // no destructor of its own: ~CCCreature 0x006BAFE0 calls ChunkPool<8>'s
+        // 0x006AF790 for the member
     };
     // the creature's sound set: a hash map of the set's entries, its name and the
     // default entry (0x48 bytes)
     typedef stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> > SoundSetCompare;
     typedef stdext::hash_map<ECBase::ECString, Resources, SoundSetCompare> SoundSetMap;
+    // what ForScript_InteractWithObject 0x006A9390 stores (its a3..a6) and
+    // QueueInteractCommand 0x006A3920 passes on, 16 bytes at +0xC74: a class
+    // with an inline constructor, both constructors (0x006B9ED0, 0x006BA890)
+    // zero it, and 0x006B9ED0 sets its EH state for the array at +0xC40 before
+    // the four stores (after +0xC64..+0xC70), as only a class member does
+    struct InteractionParams
+    {
+        __forceinline InteractionParams() : action(0), variant(0), loopCount(0), repeat(false)
+        {
+        }
+        int action;    // +0x0
+        int variant;   // +0x4
+        int loopCount; // +0x8
+        bool repeat;   // +0xC
+    };
     class SoundSetData
     {
       public:
@@ -121,6 +138,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool HandleMessage(const SwitchWeaponSetNowMessage &message);
     bool HandleMessage(const UnequipItemMessage &message);
     virtual Messages::ClassInfo *GetClassInfo(); // 0x006BA780
+    virtual int RegisterClass();                 // 0x006C13E0 (SmartObject's slot)
     void RegisterMessageHandlers();              // 0x006C1310
     CCCreature(int id, int a, int b);            // 0x006B9ED0
     CCCreature(const CCCreature &other);         // 0x006BA890 (Clone 0x006BD3B0 news a copy)
@@ -323,7 +341,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void ForScript_InitHeartbeat(float interval); // 0x0069F440
     void ForScript_InteractWithObject(int a1, bool a2, int a3, int a4, int a5, bool a6,
                                       bool a7); // 0x006A9390 (a6 is stored to
-                                                // interactionRepeat as passed, no normalising)
+                                                // interaction.repeat as passed, no normalising)
     unsigned int ForScript_IsConjuring();       // 0x0073C7B0
     bool ForScript_IsHumanoid();                // 0x006A25A0
     void ForScript_LoadItemsFromTemplate(void *resref,
@@ -510,7 +528,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void ReleaseAreaSlot();                                   // 0x006A0D40
     void ReleaseMeleeRingClaim(int targetId);                 // 0x006A3610
     bool ReleasePortrait();                                   // 0x0069F470
-    void ReloadHeldItemModel(int slot);                       // 0x006A0730
+    void ReloadHeldItemModel(unsigned char slot);             // 0x006A0730
     void ReloadHeldItemModels();                              // 0x006A0710
     void RemoveAbility(int abilityId, ECBase::ECString *tag,
                        unsigned char flag);          // 0x006A8A40 (the tag goes on as
@@ -708,10 +726,11 @@ class CCCreature : public CCObject, public ItemPossessor
     unsigned char handItemStealthDirty; // +0x7F8
     bool controllable;                  // +0x7F9
     unsigned short unk7FA;
-    std::vector<void *> field_0x7FC; // +0x7FC
-    LockedQueue lockedQueue;         // +0x80C
-    std::vector<void *> field_0x850; // +0x850
-    unsigned char dialogNotEmpty;    // +0x860
+    ECBase::ECDynArray<void *>
+        field_0x7FC;         // +0x7FC (built by ECDynArray<?>::ECDynArray(unsigned) 0x005D27A0 in 0x006BA890)
+    LockedQueue lockedQueue; // +0x80C
+    ECBase::ECDynArray<void *> field_0x850; // +0x850 (built by 0x005D27A0 in 0x006BA890)
+    unsigned char dialogNotEmpty;           // +0x860
     unsigned char unk861[0xF];
     SoundEmitter soundEmitter;        // +0x870
     SoundEmitter soundEmitter2;       // +0x8D0
@@ -738,7 +757,8 @@ class CCCreature : public CCObject, public ItemPossessor
     ECBase::ECString soundSetName_988; // +0x988
     SoundSetData soundSetData;         // +0x9A4
     int unk9EC;                        // +0x9EC
-    __m128 vel9F0;                     // +0x9F0
+    Pathfinding::Vector4f vel9F0;      // +0x9F0 (the constructors 0x006B9ED0, 0x006BA890 store x, y, z only;
+                                       // InitMembers 0x006B4070 assigns it with a bare movaps)
     float vegetationSoundDistance;     // +0xA00
     float updateTimer;                 // +0xA04
     int selectionVfxHandle;            // +0xA08
@@ -772,11 +792,11 @@ class CCCreature : public CCObject, public ItemPossessor
     ECBase::ECDynArray<unsigned int> ownedAreasOfEffect; // +0xB98
     ECBase::ECDynArray<unsigned int> triggerSet;         // +0xBA8
     unsigned char unkBB8[0x8];
-    std::vector<void *> unkBC0;                                                         // +0xBC0
-    int treasureCategory;                                                               // +0xBD0
-    int combatantType;                                                                  // +0xBD4
-    int canDiePermanently;                                                              // +0xBD8
-    int playerId;                                                                       // +0xBDC
+    ECBase::ECDynArray<void *> unkBC0; // +0xBC0 (built by 0x005D27A0 in 0x006BA890)
+    int treasureCategory;              // +0xBD0
+    int combatantType;                 // +0xBD4
+    int canDiePermanently;             // +0xBD8
+    int playerId;                      // +0xBDC
     SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> equipment; // +0xBE0
     SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup> inventory; // +0xBF0
     SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup> tactics;       // +0xC00
@@ -791,25 +811,21 @@ class CCCreature : public CCObject, public ItemPossessor
     bool stealthCheckDue;                                     // +0xC3C
     bool effectsDirty;                                        // +0xC3D
     unsigned short unkC3E;
-    std::vector<void *> unkC40; // +0xC40
-    int unkC50;                 // +0xC50
-    int spawnEventSent;         // +0xC54
-    int loading;                // +0xC58
-    unsigned char unkC5C;       // +0xC5C
+    ECBase::ECDynArray<unsigned int> unkC40; // +0xC40 (built by 0x00519A40 in 0x006BA890)
+    int unkC50;                              // +0xC50
+    int spawnEventSent;                      // +0xC54
+    int loading;                             // +0xC58
+    unsigned char unkC5C;                    // +0xC5C
     unsigned char unkC5D[0x3];
     CCCombatData *combatData;              // +0xC60
     unsigned int statsFloaty;              // +0xC64
     unsigned int interactionFloaty;        // +0xC68
     unsigned int offscreenIndicatorFloaty; // +0xC6C
     int itemConditionResult;               // +0xC70
-    int interactionAction;                 // +0xC74
-    int interactionVariant;                // +0xC78
-    int interactionLoopCount;              // +0xC7C
-    bool interactionRepeat;                // +0xC80
-    unsigned char unkC81[0x3];
-    float ambientAccumulatorMs; // +0xC84
-    int decayTime;              // +0xC88
-    bool decayDelaySet;         // +0xC8C
+    InteractionParams interaction;         // +0xC74
+    float ambientAccumulatorMs;            // +0xC84
+    int decayTime;                         // +0xC88
+    bool decayDelaySet;                    // +0xC8C
     unsigned char unkC8D[0x3];
     int ghost;        // +0xC90
     bool isStatue;    // +0xC94
@@ -989,10 +1005,8 @@ typedef char CCCreature_interactionFloaty_at_0xC68[offsetof(CCCreature, interact
 typedef char
     CCCreature_offscreenIndicatorFloaty_at_0xC6C[offsetof(CCCreature, offscreenIndicatorFloaty) == 0xC6C ? 1 : -1];
 typedef char CCCreature_itemConditionResult_at_0xC70[offsetof(CCCreature, itemConditionResult) == 0xC70 ? 1 : -1];
-typedef char CCCreature_interactionAction_at_0xC74[offsetof(CCCreature, interactionAction) == 0xC74 ? 1 : -1];
-typedef char CCCreature_interactionVariant_at_0xC78[offsetof(CCCreature, interactionVariant) == 0xC78 ? 1 : -1];
-typedef char CCCreature_interactionLoopCount_at_0xC7C[offsetof(CCCreature, interactionLoopCount) == 0xC7C ? 1 : -1];
-typedef char CCCreature_interactionRepeat_at_0xC80[offsetof(CCCreature, interactionRepeat) == 0xC80 ? 1 : -1];
+typedef char CCCreature_interaction_at_0xC74[offsetof(CCCreature, interaction) == 0xC74 ? 1 : -1];
+typedef char CCCreature_InteractionParams_size_0x10[sizeof(CCCreature::InteractionParams) == 0x10 ? 1 : -1];
 typedef char CCCreature_ambientAccumulatorMs_at_0xC84[offsetof(CCCreature, ambientAccumulatorMs) == 0xC84 ? 1 : -1];
 typedef char CCCreature_decayTime_at_0xC88[offsetof(CCCreature, decayTime) == 0xC88 ? 1 : -1];
 typedef char CCCreature_decayDelaySet_at_0xC8C[offsetof(CCCreature, decayDelaySet) == 0xC8C ? 1 : -1];

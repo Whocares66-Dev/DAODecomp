@@ -11,6 +11,14 @@ int __cdecl XML_GetCurrentLineNumber(void *parser);
 const wchar_t *__cdecl XML_ErrorString(int code);
 __declspec(nothrow) void *__cdecl XML_ParserCreate_MM(void *encoding, void *memsuite, void *nameSep);
 
+void __cdecl XML_ParserFree(void *parser);
+
+template <> __forceinline ECBase::ECDynArray<XMLParser3000::XMLNodeBuilder *>::~ECDynArray()
+{
+}
+template <> void std::vector<XMLParser3000::XMLNodeBuilder *>::resize(size_type);
+template <> void std::vector<XMLParser3000::XMLNodeBuilder *>::_Tidy() throw();
+
 // FUNCTION: 0x00851520
 bool XMLParser2::ExpatParser::Parse(void *buffer, int length)
 {
@@ -105,6 +113,14 @@ XMLParser3000::ExpatParser::ExpatParser() : builderStack(0)
 {
     parser = XML_ParserCreate_MM(0, &s_memorySuite2, 0);
     s_active = 1;
+}
+
+// FUNCTION: 0x00851A40
+XMLParser3000::ExpatParser::~ExpatParser()
+{
+    XML_ParserFree(parser);
+    builderStack.resize(0);
+    s_active = 0;
 }
 
 // FUNCTION: 0x00851AB0

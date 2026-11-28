@@ -158,16 +158,12 @@ class FxString
 
     FxString *FUN_00A08CF0(const FxString &); // 0x00A08CF0
     FxString(unsigned int reserve);
-#ifdef DAO_FX_STRING_LOCAL_COPY_CONSTRUCTOR
-    __forceinline FxString(const FxString &other);
-#else
     __forceinline FxString(const FxString &other) : buf(other.buf.length == 0 ? 0 : other.buf.length + 1)
     {
         buf.length = Copy(buf.data, other.buf.data, other.buf.length, other);
         if (buf.length)
             buf.data[buf.length] = 0;
     }
-#endif
     static __forceinline unsigned Copy(char *dst, const char *src, unsigned n, const FxString &other)
     {
         memcpy(dst, src, n);

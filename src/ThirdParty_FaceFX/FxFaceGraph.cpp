@@ -1,6 +1,7 @@
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraph.h"
+#include "OC3Ent/Face/FxArchive.h"
 #include <new>
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
@@ -21,6 +22,7 @@ template <> __forceinline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length
 }
 
 template <> FxArray<FxFaceGraphNodeHashEntry>::FxArray();
+template <> void FxArray<FxFaceGraphNode *>::Reserve(unsigned length); // 0x00A10B20
 
 void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last);
 
@@ -30,6 +32,24 @@ template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+// This copy folds with the dword-array copy at 0x00A156C0. Keep it visible to
+// VC8 so PushBack's callers can retain the known contents of a temporary group.
+template <> __declspec(noinline) FxArray<FxFaceGraphNode *>::FxArray(const FxArray &source)
+{
+    unsigned length = source.count;
+    FxFaceGraphNode **storage = length == 0 ? 0 : static_cast<FxFaceGraphNode **>(FxAlloc(length * sizeof(*storage)));
+    data = storage;
+    capacity = length;
+    count = 0;
+    while (count < source.count)
+    {
+        FxFaceGraphNode **destination = data + count;
+        if (destination)
+            *destination = source.data[count];
+        ++count;
+    }
 }
 
 __forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup &other)
@@ -56,13 +76,7 @@ FxClass *CreateFxFaceGraphClass();
 // FUNCTION: 0x00A15690
 int FxFaceGraph::FUN_00A15690(FxClass *key)
 {
-    if (key)
-    {
-        for (unsigned int i = 0; i < entries.count; ++i)
-            if (entries.data[i].nodeType == key)
-                return i;
-    }
-    return -1;
+    return FindNodeType(key);
 }
 
 // FUNCTION: 0x00A15730
@@ -262,6 +276,100 @@ void FxFaceGraph::FUN_00A163A0()
     static_cast<volatile unsigned int &>(entries.count) = 0;
     DestroyNodeGroups(groups, groups + groupCount);
     FxFree(groups, groupCapacity * sizeof(*groups));
+}
+
+// Registers a graph node's runtime class, reusing an empty type entry when possible.
+// FUNCTION: 0x00A15F20
+void FxFaceGraph::RegisterNodeType(FxFaceGraphNode *node)
+{
+    FxClass *type = node->vf00();
+    if (FindNodeType(type) != (unsigned)-1)
+        return;
+    unsigned count = entries.count;
+    FxFaceGraphNodeGroup *group;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        group = entries.data + i;
+        if (!group->nodeType)
+        {
+            group->nodeType = type;
+            return;
+        }
+    }
+    entries.PushBack(FxFaceGraphNodeGroup(node->vf00()));
+}
+
+template <> __forceinline void FxArray<FxFaceGraphNode *>::Clear()
+{
+    FxArray empty;
+    FxSwap(data, empty.data);
+    FxSwap(capacity, empty.capacity);
+    FxSwap(count, empty.count);
+}
+
+// FUNCTION: 0x00A16450
+void FxFaceGraph::Serialize(FxArchive &arc)
+{
+    if (arc.IsLoading())
+    {
+        FUN_00A163A0();
+    }
+
+    FxObject::Serialize(arc);
+    unsigned short version = arc.FUN_00A0F520("FxFaceGraph", 0, 0);
+    nodes.Serialize(arc);
+
+    if (arc.IsLoading())
+    {
+        unsigned int numNodes = nodes.count;
+        if (numNodes > 0)
+        {
+            hash = new FxFaceGraphNodeHash();
+        }
+        for (unsigned int i = 0; i < numNodes; ++i)
+        {
+            FxFaceGraphNode *&node = nodes.data[i];
+            FxFaceGraphNode *n = node;
+            hash->FUN_00A16010(n->name.GetAsString().c_str(), &node);
+        }
+    }
+
+    if (version >= 1)
+    {
+        unsigned int count = entries.count;
+        unsigned int elementCount;
+        arc.FUN_00A0E350(count);
+        if (arc.IsSaving())
+        {
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                FxFaceGraphNodeGroup &group = entries.data[i];
+                unsigned int x = group.nodes.count;
+                arc.FUN_00A0E350(x);
+            }
+        }
+        else if (arc.IsLoading())
+        {
+            FxArray<FxFaceGraphNodeGroup> &groups = entries;
+            groups.Reserve(count);
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                elementCount = 0;
+                arc.FUN_00A0E350(elementCount);
+                groups.PushBack(FxFaceGraphNodeGroup());
+                unsigned int num = elementCount;
+                FxFaceGraphNodeGroup &back = groups.data[groups.count - 1];
+                back.nodes.Clear();
+                back.nodes.Reserve(num);
+            }
+        }
+    }
+
+    if (arc.IsLoading())
+    {
+        FUN_00A15860(version < 1);
+        FUN_00A161B0(version < 1);
+    }
 }
 
 // FUNCTION: 0x00A166D0

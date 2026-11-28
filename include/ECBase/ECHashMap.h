@@ -9,6 +9,8 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     {
     }
 
+    explicit ECHashMap(V defaultValue);
+
   protected:
     enum DefaultValueTag
     {

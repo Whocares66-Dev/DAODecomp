@@ -3603,6 +3603,15 @@ bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSto
     return false;
 }
 
+// FUNCTION: 0x00735AB0
+template <>
+bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                          SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    Get();
+    return false;
+}
+
 // FUNCTION: 0x00735AC0
 template <>
 unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,

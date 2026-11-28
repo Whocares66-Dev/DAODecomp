@@ -67,6 +67,11 @@ template <class T> class WStringMap
         }
     };
     void EraseSharedTreeClipCache(FindResult *result); // 0x00A61FC0 for the animation tree cache
+    // Erase (0x005B8160 for SoundManager's max-playback groups, ret 4): when the
+    // result was found, the tree's erase (0x005B7C50) and found cleared. Defined
+    // below, visible to its callers like Find: ~SoundEventInstance 0x005BA350 then
+    // keeps the found iterator's words in registers though it passes the result here.
+    void Erase(FindResult *result);
     FindResult Find(const ECBase::ECString &key);
     // GetFoundValue (0x005B78D0, ret 4): the found entry's value (node +0x28,
     // through the checked iterator), else the default; a reference (its callers
@@ -142,4 +147,13 @@ template <class T> typename WStringMap<T>::FindResult WStringMap<T>::Find(const 
         r.it = it;
     }
     return r;
+}
+
+template <class T> void WStringMap<T>::Erase(FindResult *result)
+{
+    if (result->found)
+    {
+        map.erase(result->it);
+        result->found = false;
+    }
 }

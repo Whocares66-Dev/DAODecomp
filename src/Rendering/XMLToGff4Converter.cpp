@@ -1,6 +1,8 @@
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
+#include "GraphicsStructures/Array.h"
 #include "XML_Document_Node.h"
+#include "XMLParser3000/ExpatParser.h"
 #include "Gff4/Template.h"
 #include "Gff4/TemplateView.h"
 #include "Math/Vector4f.h"
@@ -124,7 +126,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void *node, void *out)
         PopNodeType();
         if (GetCurrentNodeType() == 10)
         {
-            StoreSpawnVolumeData(stream, out);
+            StoreSpawnVolumeData(stream, static_cast<Gff4::FlatRef *>(out));
             delete stream;
         }
         else
@@ -1883,5 +1885,108 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy(XML_Document_
                 SetDword_59DE20(const_cast<Gff4::FlatRef *>(&l0d4.Value(it)), 0x1882, index);
             SetDword_59DE20(out, 0x1883, index);
         }
+    }
+}
+
+static __forceinline Gff4::FlatRef EmptyExportRef()
+{
+    Gff4::FlatRef ref;
+    ref.file = 0;
+    return ref;
+}
+
+// FUNCTION: 0x005A60D0
+GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char *xml, int size)
+    : root(0), f9c(false), f9d(false), unkA0(0), fA4(false), v0a8(0), unkB8(0), shapeVolume(0.0f), nodeStack(0),
+      boneIndexCount(0), l0d4(EmptyExportRef()), f108(0x20484d4d, 0x312e3056), f1b4(0x20594850, 0x312e3056)
+{
+    XMLParser3000::ExpatParser parser;
+    XML_Document_Node *node = new XML_Document_Node;
+    bool parsed = parser.Parse(xml, size, node);
+    if (parsed)
+    {
+        root = new XML_Document_Node * (0);
+        XML_Document_Node *child = node->children[0];
+        *root = child;
+    }
+}
+
+// The spawn-volume stream calls these ECDynArray accessors out of line.
+template <> float *ECBase::ECDynArray<float>::Begin();
+template <> float *ECBase::ECDynArray<float>::End();
+template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+
+static __forceinline Gff4::Field *FindSpawnField(Gff4::FlatRef *ref, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return ref->GetTemplateView(&view)->FindFieldById(id);
+}
+
+static __forceinline unsigned int AppendSpawnVectors(Gff4::FlatFile *file,
+                                                     GraphicsStructures::Array<Math::Vector4f> &vectors)
+{
+    return file->AppendVector4Array(vectors.size, &vectors[0]);
+}
+
+// FUNCTION: 0x0059D560
+void GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData(StreamData *stream, Gff4::FlatRef *dstRef)
+{
+    unsigned char b;
+    unsigned int d;
+    if (stream->kind == 1)
+    {
+        if (stream->indexType == 0 && (stream->primitiveType == 0 || stream->count - (stream->count / 3) * 3 == 0))
+        {
+            b = 1;
+            dstRef->SetByteField(FindSpawnField(dstRef, 0x1818), &b);
+            d = stream->indexType;
+            dstRef->SetDwordField(FindSpawnField(dstRef, 0x1819), &d);
+            d = stream->count;
+            dstRef->SetDwordField(FindSpawnField(dstRef, 0x181d), &d);
+            d = stream->primitiveType;
+            dstRef->SetDwordField(FindSpawnField(dstRef, 0x181e), &d);
+
+            unsigned short *src = stream->indices.GetOrDefault(0);
+            unsigned int count = stream->count;
+            Gff4::FlatFile *file = dstRef->file;
+            unsigned int off = file->AppendUShortArray(count, src);
+            dstRef->SetOffsetField(FindSpawnField(dstRef, 8), off);
+            return;
+        }
+    }
+    else if (stream->kind == 2 && (stream->elementType == 2 || stream->count - (stream->count / 3) * 3 == 0))
+    {
+        b = 0;
+        dstRef->SetByteField(FindSpawnField(dstRef, 0x1818), &b);
+        d = stream->semantic;
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x1817), &d);
+        d = stream->elementType;
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x1819), &d);
+        d = stream->count;
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x181d), &d);
+        b = stream->instance;
+        dstRef->SetByteField(FindSpawnField(dstRef, 0x181c), &b);
+        b = stream->looping;
+        dstRef->SetByteField(FindSpawnField(dstRef, 0x181b), &b);
+        d = stream->frequency;
+        dstRef->SetDwordField(FindSpawnField(dstRef, 0x181f), &d);
+
+        Array<Math::Vector4f> arr(0);
+        // The scalar stream stores a contiguous sequence of XYZ triples.
+        const Vector3 *p = reinterpret_cast<const Vector3 *>(stream->points.Begin());
+        if (p != reinterpret_cast<const Vector3 *>(stream->points.End()))
+        {
+            do
+            {
+                Math::Vector4f v;
+                v.x = p->x;
+                v.y = p->y;
+                v.z = p->z;
+                arr.PushBack(v);
+                ++p;
+            } while (p != reinterpret_cast<const Vector3 *>(stream->points.End()));
+        }
+        unsigned int off = AppendSpawnVectors(dstRef->file, arr);
+        dstRef->SetOffsetField(FindSpawnField(dstRef, 0x10), off);
     }
 }

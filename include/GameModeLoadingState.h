@@ -14,6 +14,7 @@ class GameModeLoadingState
     {
         return listSwapStep;
     }
+    void SetGameLoadStep(int); // 0x00537F80 (folded: a setter of +0x64)
     void SetAreaStep(int);
     void Begin();
     ~GameModeLoadingState();

@@ -6,9 +6,23 @@
 #include "SoundManager.h"
 #include "SoundDuck.h"
 #include "ECBase/ECDynArray.h"
+#include "MusicController.h"
 
 template <> void std::vector<SoundDuck *>::push_back(SoundDuck *const &);
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+// The destructor's member and group cleanup as the exe has it: the pointer
+// arrays' vector _Tidy (0x0046C760) called directly, the string array's ~vector
+// (0x004072E0) out of line.
+template <> __declspec(nothrow) void std::vector<SoundDuck *>::_Tidy();
+template <> inline ECBase::ECDynArray<SoundDuck *>::~ECDynArray()
+{
+}
+template <> __declspec(nothrow) void std::vector<SoundEventInstance *>::_Tidy();
+template <> inline ECBase::ECDynArray<SoundEventInstance *>::~ECDynArray()
+{
+}
+template <> std::vector<ECBase::ECString>::~vector();
 
 template <>
 WStringMap<CategoryDuckingEvent *>::FindResult WStringMap<CategoryDuckingEvent *>::Find(const ECBase::ECString &);
@@ -656,6 +670,68 @@ SoundEventInstance::SoundEventInstance()
     cachedProperties = 0;
     occlusionSnap = 1;
     CreateContent();
+}
+
+// FUNCTION: 0x005BA350
+SoundEventInstance::~SoundEventInstance()
+{
+    ducks.DeleteAll(false);
+    Stop(false);
+    if (useMaxPlaybacksFix != 0)
+    {
+        ECBase::ECString path;
+        GetEventPath(&path);
+        typedef WStringMap<ECBase::ECDynArray<SoundEventInstance *> *> GroupMap;
+        GroupMap::FindResult r = SoundManager::Get()->maxPlaybackGroups.Find(path);
+        if (r.found)
+        {
+            SoundManager::Get();
+            ECBase::ECDynArray<SoundEventInstance *> *group = r.it->second;
+            if (group != 0)
+            {
+                group->RemoveValue(this);
+                // the null start tested, then the count (IsEmpty's body, inline)
+                if (!(group->RawFirstRef() &&
+                      static_cast<unsigned int>(group->RawLastRef() - group->RawFirstRef()) > 0))
+                {
+                    SoundManager::Get()->maxPlaybackGroups.Erase(&r);
+                    delete group;
+                }
+            }
+        }
+    }
+    SoundManager::Get()->UnregisterInstance(this);
+    if (cachedProperties != 0)
+    {
+        ::operator delete(cachedProperties);
+        cachedProperties = 0;
+    }
+    if (content != 0)
+    {
+        delete content;
+        content = 0;
+    }
+    if (holdsProject != 0)
+        SoundManager::Get()->UnloadProject(&projectName, 0);
+}
+
+// SoundManager's settings block from +0x28 (the stealth ducking volume through
+// the output settings, 0x2C bytes), copied whole by Start.
+struct SoundSettings
+{
+    float stealthVolumeDb;
+    float conversationDistanceScale;
+    int unk30, unk34, unk38, unk3C, unk40, unk44, unk48, unk4C, unk50;
+
+    __forceinline float ConversationScale() const
+    {
+        return conversationDistanceScale;
+    }
+};
+
+static __forceinline const SoundSettings &Settings(SoundManager *manager)
+{
+    return *reinterpret_cast<const SoundSettings *>(&manager->ducking.stealthVolumeDb);
 }
 
 // From src/Audio/0x005BAF30_SoundEventInstance_PinProject.cpp

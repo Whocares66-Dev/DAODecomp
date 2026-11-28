@@ -8,6 +8,7 @@ namespace Fesl
 {
 class FeslUnknown_0043AED0;
 class FeslUnknown_00436F30;
+class FeslUnknown_004371B0;
 template <class T> class FeslUnknown_004385C0;
 
 class AchievementManagerListener
@@ -18,10 +19,10 @@ class AchievementManagerListener
     virtual ~AchievementManagerListener() // new slot 0
     {
     }
-    virtual void vf04() = 0; // new slot 1, 0x008E17D6
-    virtual void vf08() = 0; // new slot 2, 0x008E17D6
-    virtual void vf0C() = 0; // new slot 3, 0x008E17D6
-    virtual void vf10() = 0; // new slot 4, 0x008E17D6
+    virtual void vf04(FeslUnknown_004371B0 *award, int status) = 0; // new slot 1, 0x008E17D6
+    virtual void vf08(FeslUnknown_004371B0 *award, int status) = 0; // new slot 2, 0x008E17D6
+    virtual void vf0C() = 0;                                        // new slot 3, 0x008E17D6
+    virtual void vf10() = 0;                                        // new slot 4, 0x008E17D6
     virtual void OnAwardGranted(void *award,
                                 int errorCode) = 0; // new slot 5, 0x008E17D6
     virtual void OnAwardRemoved(void *award,

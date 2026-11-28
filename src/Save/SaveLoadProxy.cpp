@@ -605,6 +605,74 @@ void SaveLoadProxy::ClearHeroList()
     heroList.NotifyObservers();
 }
 
+template <>
+__declspec(noalias) void ECBase::ECDynArray<HeroInfo *>::InsertAt(HeroInfo *const &value, unsigned int index);
+
+// An attribute's value reset in place; the pointer stays for the reads below.
+template <class A, class T> static __forceinline T *ResetValue(A &attribute, T value)
+{
+    T *p = attribute.GetValueAddress();
+    *p = value;
+    return p;
+}
+
+template <class A> static __forceinline LocString *ResetText(A &attribute, const LocString &value)
+{
+    return value.CopyTo(attribute.GetValueAddress());
+}
+
+static __forceinline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *field, unsigned int value)
+{
+    return reader.ReadDword(field, &value);
+}
+
+// FUNCTION: 0x006CEA00
+void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::StructReader reader, int slot, int kind)
+{
+    HeroInfo *hero = new HeroInfo(name, time);
+    DateTimeLocalization::FormatDateAndTime(time, hero->m194.GetValueAddress());
+    hero->m1E4.Set(ScreenshotPath(&name, slot, kind, true));
+    ECBase::ECString *__restrict timePlayed = ResetValue(hero->m1BC, ECBase::ECString(""));
+    ECBase::ECString *__restrict heroName = ResetValue(hero->m70, ECBase::ECString(""));
+    LocString *__restrict className = ResetText(hero->mB4, LocString());
+    int *classId = hero->mE8.GetValueAddress();
+    *classId = -1;
+    LocString *__restrict gender = ResetText(hero->m12C, LocString());
+    LocString *__restrict race = ResetText(hero->mF8, LocString());
+    LocString *__restrict background = ResetText(hero->m160, LocString());
+    ECBase::ECString *area = hero->m20C.GetValueAddress();
+    area->Assign(L"");
+    int *level = hero->m60.GetValueAddress();
+    *level = -1;
+    if (reader.dataPtr)
+    {
+        // The HeroInfo readers (0x006CC090..0x006CC6A0) get the proxy in ECX.
+        ReadMetaTimePlayed(reader, timePlayed);
+        reinterpret_cast<HeroInfo *>(this)->ReadMetaName(reader, heroName);
+        ReadMetaClass(reader, className, reinterpret_cast<unsigned int *>(classId));
+        reinterpret_cast<HeroInfo *>(this)->ReadMetaGender(reader, gender);
+        reinterpret_cast<HeroInfo *>(this)->ReadMetaRace(reader, race);
+        reinterpret_cast<HeroInfo *>(this)->ReadMetaBackground(reader, background);
+        ReadMetaAreaName(reader, area);
+        Gff4::TemplateView view;
+        *level = ReadDwordOr(reader, reader.GetTemplateView(&view)->FindFieldById(0x41a2), 0);
+    }
+    if (hero->m70.GetValueAddress()->size() == 0)
+        *heroName = name;
+    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
+    unsigned int count = heroes->InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        HeroInfo *other = *heroes->GetOrDefault(i);
+        if (time > *reinterpret_cast<const __int64 *>(&other->unk58))
+        {
+            heroes->InsertAt(hero, i);
+            return;
+        }
+    }
+    heroes->push_back(hero);
+}
+
 // FUNCTION: 0x006CEFF0
 void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
 {

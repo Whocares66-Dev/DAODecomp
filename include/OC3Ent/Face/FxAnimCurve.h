@@ -20,6 +20,7 @@ namespace Face
 class FxAnimCurve : public FxNamedObject, public FxDataContainer
 {
   public:
+    float FUN_00A16890(float time);                   // 0x00A16890
     void FUN_00A16FB0(float *values, unsigned count); // 0x00A16FB0
     void GetRange(float *minimum, float *maximum);    // 0x00A16BF0
 
@@ -28,6 +29,12 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
         float time, value, inSlope, outSlope;
         unsigned int unk10;
 
+        __forceinline float GetTime() const
+        {
+            return time;
+        }
+
+        Key(); // 0x00A1C570 folded with NXU::NxJointLimitSoftDesc::NxJointLimitSoftDesc
         Key(float time, float value, float inSlope, float outSlope); // 0x00A1C590
         Key(const Key &other);                                       // 0x00A1C5C0
         ~Key();                                                      // 0x005BDCF0
@@ -44,6 +51,37 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
     unsigned int pad_0018; // +0x18 cached key index, reset to -1
     unsigned int unk1C;    // +0x1C zeroed and copied
 };
+
+template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length);      // 0x00A16800
+template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other); // 0x00A16CB0
+
+template <> __forceinline FxArrayStorage<FxAnimCurve::Key>::FxArrayStorage(unsigned length)
+{
+    data = length == 0 ? 0 : static_cast<FxAnimCurve::Key *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
+template <>
+__forceinline FxArrayStorage<FxAnimCurve::Key>::FxArrayStorage(const FxArrayFields<FxAnimCurve::Key> *source)
+{
+    unsigned length = source->count;
+    FxAnimCurve::Key *buffer;
+    if (length == 0)
+        buffer = 0;
+    else
+        buffer = static_cast<FxAnimCurve::Key *>(FxAlloc(length * sizeof(*data)));
+    data = buffer;
+    capacity = length;
+    count = 0;
+}
+
+// The storage base releases partially constructed arrays during copy-constructor unwinding.
+template <> __declspec(noinline) FxArrayStorage<FxAnimCurve::Key>::~FxArrayStorage(); // 0x00A16C50
+template <> __forceinline FxArray<FxAnimCurve::Key>::~FxArray()
+{
+}
+
 template <> struct FxArrayStorage<FxAnimCurve> : public FxArrayFields<FxAnimCurve>
 {
     __forceinline FxArrayStorage()

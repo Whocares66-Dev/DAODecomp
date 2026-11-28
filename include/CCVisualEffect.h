@@ -4,6 +4,10 @@
 
 class SoundEventInstance;
 class VisualEffectParams;
+namespace Math
+{
+class VectorUA4f;
+}
 namespace Graphics
 {
 class IBaseObject;
@@ -41,6 +45,8 @@ class CCVisualEffect : public CCObject
     void FadeOutPhaseAnimation(unsigned short animationId); // 0x007E99D0
     void SetPosition(const Math::Vector4f *position);       // 0x007E9A10
     int GetStopMode();                                      // 0x007E9AD0
+    void SetScale(float scale);                             // 0x007E9C40
+    void SetTint(const Math::VectorUA4f *tint);             // 0x007E9C70
     void UnloadModel();                                     // 0x007E9C10
     static int GetRowPriority(unsigned int rowId);          // 0x007E9CA0
     ECBase::ECString &GetImpactSoundName();                 // 0x007E9CE0

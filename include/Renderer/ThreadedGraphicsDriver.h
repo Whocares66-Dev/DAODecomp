@@ -158,11 +158,10 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
                                               int count); // 0x00A23A90
     virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
                                             int count); // 0x00A23AB0
-    virtual void SaveToFile(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7, int p8,
-                            int p9,
-                            bool p10); // 0x00A23CC0
-    virtual void SaveToFileOther(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7,
-                                 int p8); // 0x00A23E20
+    virtual void SaveToFile(Graphics::SwapChain *swapChain, const ECBase::ECString &path, int format, int mode,
+                            Graphics::Rect rect, ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x00A23CC0
+    virtual void SaveToFileOther(Graphics::RenderTarget *target, const ECBase::ECString &path, int format,
+                                 Graphics::Rect rect, ECFileAccess::ImageTextInfo *info); // 0x00A23E20
     virtual void *LockBuffer(void *buffer, unsigned int offset, unsigned int size,
                              unsigned int flags);      // 0x00A22E60
     virtual void UnlockBuffer(void *buffer);           // 0x00A22EA0

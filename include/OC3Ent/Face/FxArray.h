@@ -30,6 +30,14 @@ template <class T> struct FxArrayFields
 
 template <class T> struct FxArrayStorage : public FxArrayFields<T>
 {
+    __forceinline FxArrayStorage()
+    {
+    }
+    explicit FxArrayStorage(unsigned length);
+    explicit FxArrayStorage(const FxArrayFields<T> *source);
+    __forceinline ~FxArrayStorage()
+    {
+    }
 };
 
 void DestroyStrings(FxString *first, FxString *end);
@@ -129,6 +137,19 @@ template <class T> class FxArray : public FxArrayStorage<T>
         count = 0;
     }
 
+    __forceinline unsigned Length() const
+    {
+        return count;
+    }
+    __forceinline const T &Back() const
+    {
+        return data[count - 1];
+    }
+    __forceinline T &operator[](unsigned index)
+    {
+        return data[index];
+    }
+
     void Reserve(unsigned int count);
     void Clear();
     void PushBack(const T &value);
@@ -141,12 +162,20 @@ template <class T> class FxArray : public FxArrayStorage<T>
     FxArchive &Serialize(FxArchive &arc);     // FxArray<FxAnimGroup> 0x00A0A390
 
   private:
+    FxArray *InitializeCopy(const FxArray &other); // FxArray<float> 0x00A12EE0
+
     enum ReserveStorage
     {
         reserveStorage
     };
     FxArray(const unsigned int &length, ReserveStorage);
 };
+
+// Link copies inline this constructor and initialize the parameter storage out of line.
+template <> __forceinline FxArray<float>::FxArray(const FxArray &other)
+{
+    InitializeCopy(other);
+}
 
 template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *const &value)
 {

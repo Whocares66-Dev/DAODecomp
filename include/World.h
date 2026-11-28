@@ -66,6 +66,7 @@ class World
         int soundMaterial;                       // +0x28
     };
 
+    World(); // 0x0079AF30 (the shared return-this stub; new 1 in CClientExoApp::Initialize 0x005DB8A6)
     static Physics::IPhysicsScene *CurrentScene(); // 0x00648B30
     void ClassifyHit(HitResult *out,
                      Math::CollisionOutputParameter *hit);                                             // 0x00648B70

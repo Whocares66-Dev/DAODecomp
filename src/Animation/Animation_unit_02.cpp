@@ -1,4 +1,5 @@
 #include "Animation/KeyTrack.h"
+#include "Animation/ModelAnimationNode.h"
 #include "Math/Float4.h"
 #include <xmmintrin.h>
 
@@ -316,6 +317,94 @@ void AnimationController::BlendTreeFloat(float *out, void *nodes, unsigned int c
     }
     if (count > 0)
         *out = n[count - 1].value;
+}
+
+// FUNCTION: 0x00544510
+float AnimationController::BlendRotations(void *outValue, void *entries, unsigned int count, void *tracks,
+                                          unsigned int trackBase)
+{
+    float *out = (float *)outValue;
+    float total;
+    PlainVec4 sample;
+    PlainVec4 buf;
+    float *n = GetNeutralRotation();
+    sample.x = n[0];
+    sample.y = n[1];
+    sample.z = n[2];
+    sample.w = n[3];
+    total = 0.0f;
+    n = GetNeutralRotation();
+    out[0] = n[0];
+    out[1] = n[1];
+    out[2] = n[2];
+    out[3] = n[3];
+    if (count > 0)
+    {
+        float *p = (float *)((char *)entries + 0xc);
+        unsigned int remaining = count;
+        do
+        {
+            float weight = *p;
+            unsigned int idx = *(unsigned short *)(p + 1);
+            if (idx != 0xffffffff && weight > 0.0f)
+            {
+                unsigned int *track = (unsigned int *)((char *)tracks + (idx + trackBase) * 8);
+                ::Animation::ModelAnimationNode *keys = (::Animation::ModelAnimationNode *)track[0];
+                if (keys != 0)
+                {
+                    float *s = (float *)keys->SampleRotation((void *)&buf, *(unsigned short *)((char *)p + 6),
+                                                             (unsigned short *)(track + 1), (int)(p - 3));
+                    sample.x = s[0];
+                    sample.y = s[1];
+                    sample.z = s[2];
+                    sample.w = s[3];
+                    AccumulateWeightedRotation(out, &sample, &total, weight);
+                }
+            }
+            p += 5;
+            remaining = remaining - 1;
+        } while (remaining != 0);
+    }
+    return total;
+}
+
+// FUNCTION: 0x00544620
+void AnimationController::ApplyAdditiveRotation(void *output, void *entries, unsigned int count, void *tracks,
+                                                unsigned int base)
+{
+    float *n = GetNeutralRotation();
+    PlainVec4 sample;
+    PlainVec4 buf;
+    sample.x = n[0];
+    sample.y = n[1];
+    sample.z = n[2];
+    sample.w = n[3];
+    if (count > 0)
+    {
+        unsigned short *e = (unsigned short *)((char *)entries + 0x10);
+        entries = (void *)count;
+        do
+        {
+            float weight = *(float *)(e - 2);
+            if (weight > 0.0f)
+            {
+                unsigned int idx = e[0] + base;
+                unsigned int *track = (unsigned int *)((char *)tracks + idx * 8);
+                ::Animation::ModelAnimationNode *node = (::Animation::ModelAnimationNode *)track[0];
+                if (node)
+                {
+                    n = (float *)node->SampleRotation(&buf, e[1], (unsigned short *)(track + 1), (int)(e - 8));
+                    sample.x = n[0];
+                    sample.y = n[1];
+                    sample.z = n[2];
+                    sample.w = n[3];
+                    ComposeAdditiveRotation(output, &sample, weight);
+                }
+            }
+            e = e + 10;
+            entries = (void *)((char *)entries - 1);
+        } while (entries != 0);
+    }
 }
 
 // From src/Animation/0x005448C0_Animation_AccumulateOverrideVector4.cpp

@@ -7,6 +7,12 @@ class CommandParameterBlock
 {
   public:
     CommandParameterBlock(); // 0x0069F670
+    // inline: SwitchModalAbilityOff 0x006B9970 stores only the speed (1.0f at
+    // +0xC) before its own fields
+    explicit CommandParameterBlock(float speed)
+    {
+        unkC = speed;
+    }
 
     int unk0;              // +0x0
     int unk4;              // +0x4

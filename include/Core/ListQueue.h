@@ -10,7 +10,7 @@ namespace Core
 template <class T> class ListQueue : public ECBase::ECList<T>
 {
   public:
-    ListQueue(T fallback);             // 0x004C5C60
+    ListQueue(T fallback = T());       // 0x004C5C60
     ListQueue(const ListQueue &other); // 0x007D7B80 (<unsigned int>)
     ~ListQueue() throw();              // out of line, folded with the list's own destructor
                                        // (e.g. 0x005744E0)

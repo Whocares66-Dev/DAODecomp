@@ -3,6 +3,7 @@
 // +0x3C). Proven by 0x00A1BE80 (Compile), 0x00A19B60 (Update), and 0x00A1C310
 // (~FxCompiledFaceGraph).
 #include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxName.h"
 
@@ -14,7 +15,6 @@ namespace Face
 class FxArchive;
 class FxFaceGraph;
 class FxFaceGraphNode;
-class FxFaceGraphNodeUserProperty;
 
 struct FxCompiledFaceGraphLink
 {
@@ -111,13 +111,6 @@ struct FxCompiledNodeType
     int unk8;
 };
 
-struct FxChannelBank
-{
-    FxChannelNodeState *entries; // +0x00
-    unsigned int capacity;       // +0x04
-    unsigned int count;          // +0x08
-};
-
 struct FxCompiledHashEntry
 {
     FxString key;
@@ -163,9 +156,9 @@ class FxCompiledFaceGraph
     FxArray<FxCompiledFaceGraphNode> nodes; // +0x00
     FxCompiledFaceGraphHash hash;           // +0x0C
 
-    FxCompiledFaceGraph();                                         // 0x00A1BE10
-    ~FxCompiledFaceGraph();                                        // 0x00A1C310
-    void Update(float time, FxChannelBank *states, bool *updated); // 0x00A19B60
+    FxCompiledFaceGraph();                                                       // 0x00A1BE10
+    ~FxCompiledFaceGraph();                                                      // 0x00A1C310
+    void Update(float time, FxArray<FxChannelNodeState> *states, bool *updated); // 0x00A19B60
     void FUN_00A1B540(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *ordered,
                       FxCompiledFaceGraphHash *seen); // 0x00A1B540
     int FUN_00A1AB50(FxName &name);                   // 0x00A1AB50

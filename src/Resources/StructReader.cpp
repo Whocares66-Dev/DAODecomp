@@ -180,21 +180,6 @@ bool Gff4::StructReader::HasField(unsigned int fieldId)
     return field != 0;
 }
 
-// From src/Resources/0x004E4300_Gff4_StructReader_ReadDword.cpp
-// FUNCTION: 0x004E4300
-unsigned int Gff4::StructReader::ReadDword(void *field, unsigned int *value)
-{
-    if (field != 0)
-    {
-        unsigned int buf[2];
-        StructReader *s = this;
-        unsigned int *q = s->GetQword_0x0(buf);
-        int b = *(int *)(*(int *)q + 0x18) + *(int *)q;
-        return Gff4::ReadDwordAt((void *)b, static_cast<unsigned int *>(field)[2] + (unsigned int)dataPtr - b);
-    }
-    return *value;
-}
-
 // From src/Resources/0x004E4430_Gff4_StructReader_ReadDwordById.cpp
 // FUNCTION: 0x004E4430
 unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned int *value)
@@ -305,29 +290,6 @@ Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
         int a, b, c, d;
     } buf;
     return GetStructField(GetTemplateView(&buf)->FindFieldById(id));
-}
-
-// From src/Resources/0x0057E6E0_Gff4_StructReader_ReadFloatVector4.cpp
-// FUNCTION: 0x0057E6E0
-void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaultValue)
-{
-    if (field != 0)
-    {
-        unsigned int buf[2];
-        unsigned int *p = GetQword_0x0(buf);
-        char *base = (char *)*p;
-        char *data = base + *(int *)(base + 0x18);
-        int offset = *(int *)((char *)field + 8) + (int)dataPtr - (int)data;
-        CopyFloatVector4At(out, data, offset);
-        return out;
-    }
-    float *o = (float *)out;
-    float *d = (float *)defaultValue;
-    o[0] = d[0];
-    o[1] = d[1];
-    o[2] = d[2];
-    o[3] = d[3];
-    return out;
 }
 
 // From src/Resources/0x0057E750_Gff4_StructReader_GetListReaderById.cpp

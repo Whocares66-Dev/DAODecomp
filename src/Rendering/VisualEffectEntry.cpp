@@ -20,7 +20,7 @@ void VisualEffectCache::VisualEffectEntry::Load()
         t->GetIntByRowId(key, 0xadbb18bd, &c);
         unk0C = (a > 0 || b > 0 || c > 0) ? 1 : 0;
         t->GetBoolByRowId(key, 0x5c35c9c5, &pauseAnimate);
-        t->GetBoolByRowId(key, 0xbe06f2ef, &crustEffect);
+        t->GetBoolByRowId(key, 0xbe06f2ef, reinterpret_cast<unsigned char *>(&crustEffect));
         t->GetBoolByRowId(key, 0x9e459c07, &fixedOrientation);
         t->GetStringByRowId(key, 0x1109e419, &blendTreeName);
         t->GetStringByRowId(key, 0xf2692253, &tint);

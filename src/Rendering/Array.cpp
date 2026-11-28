@@ -126,6 +126,25 @@ template <> Array<Splat>::Array(unsigned int n)
     }
 }
 
+// FUNCTION: 0x00540480
+template <> void Array<Splat>::SetSize(unsigned int n)
+{
+    if (n == 0)
+    {
+        if (data != 0)
+        {
+            delete[] data;
+            data = 0;
+            capacity = 0;
+        }
+    }
+    else if (n > capacity)
+    {
+        SetCapacity(n);
+    }
+    size = n;
+}
+
 // FUNCTION: 0x005502B0
 template <> SpriteParticle &Array<SpriteParticle>::operator[](unsigned int index)
 {

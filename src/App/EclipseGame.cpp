@@ -422,6 +422,25 @@ bool EclipseGame::ShutdownUtilities()
 }
 
 // From src/App/0x00402E10_EclipseGame_InitializeInput.cpp
+// FUNCTION: 0x00402CE0
+void AddInsManager::LoadAddInsXml(bool skipRescan)
+{
+    ECBase::ECString path =
+        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"AddIns.xml";
+    ECFileAccess::FileAccess fa(path, DAT_00AF0444, DAT_00AF0458, 2);
+
+    if (fa.handle == (void *)-1)
+    {
+        ((EclipseGame *)this)->GetAddInManager()->CreateDefaultAddInsXml();
+    }
+    else
+    {
+        ((EclipseGame *)this)->GetAddInManager()->LoadAddIns();
+        if (!skipRescan)
+            ((EclipseGame *)this)->GetAddInManager()->ApplyChanges();
+    }
+}
+
 // FUNCTION: 0x00402E10
 bool EclipseGame::InitializeInput()
 {

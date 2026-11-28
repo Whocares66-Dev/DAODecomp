@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Graphics/DisplaySettings.h"
+#include "Graphics/Rect.h"
 #include <string>
 
 struct HWND__;
@@ -8,6 +9,10 @@ struct tagRECT;
 namespace ECBase
 {
 class ECString;
+}
+namespace ECFileAccess
+{
+class ImageTextInfo;
 }
 namespace ECMemory
 {
@@ -178,11 +183,10 @@ class GraphicsDriver
                                               int count) = 0; // 0x148
     virtual void SetPixelShaderConstantsInt(int startRegister, void *data,
                                             int count) = 0; // 0x14C
-    virtual void SaveToFile(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7, int p8,
-                            int p9,
-                            bool p10); // 0x150 (0x0053AC70)
-    virtual void SaveToFileOther(int p1, const ECBase::ECString &path, int p3, int p4, int p5, int p6, int p7,
-                                 int p8); // 0x154 (0x0053ACD0)
+    virtual void SaveToFile(SwapChain *swapChain, const ECBase::ECString &path, int format, int mode, Rect rect,
+                            ECFileAccess::ImageTextInfo *info, bool asynchronous); // 0x150 (0x0053AC70)
+    virtual void SaveToFileOther(RenderTarget *target, const ECBase::ECString &path, int format, Rect rect,
+                                 ECFileAccess::ImageTextInfo *info); // 0x154 (0x0053ACD0)
     virtual void *LockBuffer(void *buffer, unsigned int offset, unsigned int size,
                              unsigned int flags);      // 0x158 (0x0053AA00)
     virtual void UnlockBuffer(void *buffer);           // 0x15C (0x0053AA50)

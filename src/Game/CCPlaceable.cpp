@@ -566,16 +566,6 @@ void CCPlaceable::SetShownInRoom(unsigned char on)
     CCObject::ApplyShownInRoomFlag();
 }
 
-// FUNCTION: 0x0074BDE0
-void CCPlaceable::SetRoomSeenState(int *state)
-{
-    if (roomSeenState != *state)
-    {
-        roomSeenState = *state;
-        UpdateGlow();
-    }
-}
-
 // FUNCTION: 0x0074BE00
 void CCPlaceable::OnItemAdded(void *item)
 {

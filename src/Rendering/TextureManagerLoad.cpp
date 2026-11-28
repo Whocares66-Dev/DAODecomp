@@ -54,7 +54,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
     }
 
     unsigned int threadId = ::GetCurrentThreadId();
-    if (lowerName.length() != 0)
+    if (!lowerName.empty())
     {
         for (int i = 0; i < 2; ++i)
         {
