@@ -38,7 +38,8 @@ class AddInItem
     ECBase::ECString w168; // +0x168 Publisher
     ECBase::ECString w184; // +0x184 Size
     int unk1a0;
-    unsigned char hasBeenSeen, coreMounted, moduleMounted, offerSourceMounted;
+    bool hasBeenSeen; // +0x1A4 DetailsViewed, passed directly to Attribute<bool>::Set
+    unsigned char coreMounted, moduleMounted, offerSourceMounted;
     bool isGameVersionCompatible; // +0x1A8 the game version check's result
     int textureQuality;
     ECBase::ECDynArray<PrereqItem> v1b0; // +0x1B0

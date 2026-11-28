@@ -509,8 +509,7 @@ void PlotManager::SetPlotFlag(void *guid, int flag, bool value, bool callScript,
                 }
                 else if (static_cast<unsigned char>(text.HasText()))
                 {
-                    journal->AddEntry(resref, reinterpret_cast<const TlkString &>(name),
-                                      reinterpret_cast<const TlkString &>(text), parent, area, offer);
+                    journal->AddEntry(resref, name, text, parent, area, offer);
                 }
             }
             else if (reinterpret_cast<Plots *>(this)->IsCodexType(type) && static_cast<unsigned char>(text.HasText()))

@@ -100,6 +100,7 @@ class BlockRef
     ECBase::ECString GetStringById(unsigned int id,
                                    const ECBase::ECString &defaultValue);                     // 0x00479960
     __declspec(noalias) ECBase::ECString GetStringById(unsigned int id, void **defaultValue); // 0x00479960
+    ECBase::ECString GetStringById(unsigned int id, void *const *defaultValue);               // 0x00479960
     void *GetWideStringPointer(unsigned int fieldId,
                                void *defaultValue); // 0x0062A260
     const wchar_t *GetWideStringPointer(unsigned int fieldId,

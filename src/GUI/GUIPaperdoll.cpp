@@ -4053,6 +4053,155 @@ void GUI::GUIPaperdoll::ResetMorphEditor()
 }
 
 // FUNCTION: 0x00809980
+// FUNCTION: 0x00808510
+void GUI::GUIPaperdoll::ApplySliderValues(void *values, bool keep)
+{
+    if (keep)
+    {
+        static_cast<std::vector<HeadPreset::ModelWeight> &>(morphRecipe->weights) =
+            static_cast<const std::vector<HeadPreset::ModelWeight> &>(vec1E8);
+    }
+
+    const float *sliders = static_cast<const float *>(values);
+
+    SetSliderTargetWeight(L"UH_MTH_05a_0", sliders[0], false, 0, keep);
+    SetSliderTargetWeight(L"UH_MTH_14a_0", sliders[0], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_MTH_08a_0", sliders[1], false, 0, keep);
+    SetSliderTargetWeight(L"UH_MTH_07a_0", sliders[1], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_MTH_11a_0", sliders[2], false, 0, keep);
+    SetSliderTargetWeight(L"UH_MTH_17a_0", sliders[2], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_MTH_12a_0", sliders[3], false, 0, keep);
+    SetSliderTargetWeight(L"UH_MTH_13a_0", sliders[3], true, 0, keep);
+
+    SetSliderTargetWeight(L"UHM_EYE_03a_0", sliders[4], false, 0, keep);
+    SetSliderTargetWeight(L"UEM_EYE_03a_0", sliders[4], false, 1, keep);
+    SetSliderTargetWeight(L"ULM_EYE_03a_0", sliders[4], false, 2, keep);
+    SetSliderTargetWeight(L"UHM_EYE_08a_0", sliders[4], true, 0, keep);
+    SetSliderTargetWeight(L"UEM_EYE_08a_0", sliders[4], true, 1, keep);
+    SetSliderTargetWeight(L"ULM_EYE_08a_0", sliders[4], true, 2, keep);
+
+    SetSliderTargetWeight(L"UHM_EYE_19a_0", sliders[5], false, 0, keep);
+    SetSliderTargetWeight(L"UEM_EYE_19a_0", sliders[5], false, 1, keep);
+    SetSliderTargetWeight(L"ULM_EYE_19a_0", sliders[5], false, 2, keep);
+    SetSliderTargetWeight(L"UHM_EYE_20a_0", sliders[5], true, 0, keep);
+    SetSliderTargetWeight(L"UEM_EYE_20a_0", sliders[5], true, 1, keep);
+    SetSliderTargetWeight(L"ULM_EYE_20a_0", sliders[5], true, 2, keep);
+
+    SetSliderTargetWeight(L"UHM_EYE_09a_0", sliders[6], false, 0, keep);
+    SetSliderTargetWeight(L"UEM_EYE_09a_0", sliders[6], false, 1, keep);
+    SetSliderTargetWeight(L"ULM_EYE_09a_0", sliders[6], false, 2, keep);
+    SetSliderTargetWeight(L"UHM_EYE_06a_0", sliders[6], true, 0, keep);
+    SetSliderTargetWeight(L"UEM_EYE_06a_0", sliders[6], true, 1, keep);
+    SetSliderTargetWeight(L"ULM_EYE_06a_0", sliders[6], true, 2, keep);
+
+    unsigned int eyeIndex = 0;
+    unsigned int eyeCount = GetEyeShapeCount();
+    for (; eyeIndex < eyeCount; ++eyeIndex)
+    {
+        ECBase::ECString face;
+        ECBase::ECString lashes;
+        float weight;
+        GetEyeShapeTargets(eyeIndex, &face, &lashes, &weight);
+        SetSliderTargetWeight(face, 0.0f, true, 0, false);
+        SetSliderTargetWeight(lashes, 0.0f, true, 2, false);
+    }
+
+    unsigned int selectedEye = static_cast<unsigned int>(eyeShape);
+    if (selectedEye > 0)
+    {
+        ECBase::ECString face;
+        ECBase::ECString lashes;
+        float weight = 0.0f;
+        GetEyeShapeTargets(selectedEye - 1, &face, &lashes, &weight);
+        SetSliderTargetWeight(face, weight, true, 0, keep);
+        SetSliderTargetWeight(lashes, weight, true, 2, keep);
+    }
+
+    SetSliderTargetWeight(L"UH_CHK_01a_0", sliders[11], false, 0, keep);
+    SetSliderTargetWeight(L"UH_CHK_06a_0", sliders[11], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_CHK_02a_0", sliders[12], false, 0, keep);
+    SetSliderTargetWeight(L"UH_CHK_03a_0", sliders[12], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_CHK_07a_0", sliders[13], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_CHK_08a_0", sliders[14], true, 0, keep);
+    SetSliderTargetWeight(L"UH_CHK_13a_0", sliders[14], false, 0, keep);
+
+    SetSliderTargetWeight(L"UH_CHK_04a_0", sliders[15], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_BRW_01a_0", sliders[16], true, 0, keep);
+    SetSliderTargetWeight(L"UH_BRW_02a_0", sliders[16], false, 0, keep);
+
+    SetSliderTargetWeight(L"UH_BRW_04a_0", sliders[17], true, 0, keep);
+    SetSliderTargetWeight(L"UH_BRW_05a_0", sliders[17], false, 0, keep);
+
+    SetSliderTargetWeight(L"UH_JAW_02a_0", sliders[18], false, 0, keep);
+    SetSliderTargetWeight(L"UH_JAW_06a_0", sliders[18], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_JAW_03a_0", sliders[19], false, 0, keep);
+    SetSliderTargetWeight(L"UH_JAW_04a_0", sliders[19], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_JAW_05a_0", sliders[20], false, 0, keep);
+    SetSliderTargetWeight(L"UH_JAW_07a_0", sliders[20], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_JAW_09a_0", sliders[21], false, 0, keep);
+    SetSliderTargetWeight(L"UH_JAW_10a_0", sliders[21], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_07a_0", sliders[22], false, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_08a_0", sliders[22], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_09a_0", sliders[23], false, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_10a_0", sliders[23], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_11a_0", sliders[24], false, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_18a_0", sliders[24], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_35a_0", sliders[25], true, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_36a_0", sliders[25], false, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_13a_0", sliders[26], false, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_15a_0", sliders[26], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_33a_0", sliders[27], false, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_34a_0", sliders[27], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_37a_0", sliders[28], true, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_38a_0", sliders[28], false, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NOS_01a_0", sliders[29], true, 0, keep);
+    SetSliderTargetWeight(L"UH_NOS_02a_0", sliders[29], false, 0, keep);
+
+    for (unsigned int i = 0; i < static_cast<unsigned int>(GetNoseShapeCount()); ++i)
+    {
+        ECBase::ECString name;
+        float weight;
+        GetNoseShapeTarget(i, &name, &weight);
+        SetSliderTargetWeight(name, 0.0f, true, 0, false);
+    }
+
+    unsigned int selectedNose = static_cast<unsigned int>(noseShape);
+    if (selectedNose > 0)
+    {
+        ECBase::ECString name;
+        float weight = 0.0f;
+        GetNoseShapeTarget(selectedNose - 1, &name, &weight);
+        SetSliderTargetWeight(name, weight, true, 0, keep);
+    }
+
+    SetSliderTargetWeight(L"UH_EAR_01a_0", sliders[31], false, 0, keep);
+    SetSliderTargetWeight(L"UH_EAR_06a_0", sliders[31], true, 0, keep);
+
+    SetSliderTargetWeight(L"UH_EAR_03a_0", sliders[32], true, 0, keep);
+    SetSliderTargetWeight(L"UH_EAR_05a_0", sliders[32], false, 0, keep);
+
+    SetSliderTargetWeight(L"UH_NEC_02a_0", sliders[33], false, 0, keep);
+    SetSliderTargetWeight(L"UH_NEC_03a_0", sliders[33], true, 0, keep);
+}
+
 void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
 {
     ApplySliderValues(&mouthHeight, true);

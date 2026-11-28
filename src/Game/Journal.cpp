@@ -678,7 +678,7 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x006F1CF0
-void Journal::AddEntry(const ECBase::ECString &resRef, const TlkString &name, const TlkString &description,
+void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                        const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
                        const ECBase::ECString &offerId)
 {
