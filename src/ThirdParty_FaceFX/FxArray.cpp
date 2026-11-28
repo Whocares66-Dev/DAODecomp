@@ -42,16 +42,18 @@ template <class T> static __forceinline T *AllocateArrayStorage(unsigned int len
     return length == 0 ? 0 : static_cast<T *>(FxAlloc(length * sizeof(T)));
 }
 
-template <>
-__forceinline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
-    : data(AllocateArrayStorage<FxMasterBoneListEntry>(length)), capacity(length), count(0)
+template <> __forceinline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
 {
+    data = AllocateArrayStorage<FxMasterBoneListEntry>(length);
+    capacity = length;
+    count = 0;
 }
 
-template <>
-__forceinline FxArray<FxCompiledFaceGraphLink>::FxArray(unsigned int length)
-    : data(AllocateArrayStorage<FxCompiledFaceGraphLink>(length)), capacity(length), count(0)
+template <> __forceinline FxArray<FxCompiledFaceGraphLink>::FxArray(unsigned int length)
 {
+    data = AllocateArrayStorage<FxCompiledFaceGraphLink>(length);
+    capacity = length;
+    count = 0;
 }
 
 template <class T> static __forceinline void SerializeArrayElement(T *element, FxArchive &archive)
@@ -140,10 +142,11 @@ static __forceinline unsigned int *AllocateWordStorage(unsigned length)
     return static_cast<unsigned int *>(FxAlloc(length * sizeof(unsigned int)));
 }
 
-template <>
-__forceinline FxArray<unsigned int>::FxArray(unsigned length)
-    : data(AllocateWordStorage(length)), capacity(length), count(0)
+template <> __forceinline FxArray<unsigned int>::FxArray(unsigned length)
 {
+    data = AllocateWordStorage(length);
+    capacity = length;
+    count = 0;
 }
 
 template <> __forceinline FxArray<unsigned int>::~FxArray()

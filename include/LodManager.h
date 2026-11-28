@@ -10,7 +10,16 @@ typedef CCObject LodOwner; // Name used by existing BandOfObject callers.
 class LodManager : public ILodRecycler
 {
   public:
-    typedef std::pair<unsigned int, float> DistanceEntry;
+    struct DistanceEntry
+    {
+        DistanceEntry() : first(0), second(0.0f)
+        {
+        }
+        DistanceEntry(unsigned int id, float distance); // 0x00616FA0
+
+        unsigned int first;
+        float second;
+    };
     static DistanceEntry s_defaultEntry;
 
     virtual ~LodManager(); // 0x00618A00; scalar deleting destructor in slot 0 at

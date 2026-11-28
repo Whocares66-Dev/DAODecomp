@@ -156,3 +156,65 @@ GraphicsStructures::ClothWind::ClothWind()
     worldWindSampler = 0;
     Reset();
 }
+
+#include "Graphics/IWindInstance.h"
+#include "GraphicsStructures/CSpeedTreeWind.h"
+
+// FUNCTION: 0x005865F0
+void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
+{
+    if (worldWindSampler == 0)
+    {
+        Graphics::ISceneInstance *owner = g_graphics->GetCurrentScene();
+        Graphics::IWindWorld *factory = owner->speedTreeWorld;
+        if (factory == 0)
+        {
+            return;
+        }
+        worldWindSampler = static_cast<Graphics::IWindProxy *>(factory->CreateWindProxy(position));
+    }
+    worldWindSampler->SetPosition(position);
+    Graphics::IWindInstance *state = worldWindSampler->GetWindInstance();
+    if (state != 0)
+    {
+        if (useWorldWindParameters)
+        {
+            const CSpeedTreeWind::ClothParameters *params =
+                static_cast<const CSpeedTreeWind::ClothParameters *>(state->GetOwnerParameters());
+            const float *p = params->values;
+            channelResponse = p[0];
+            channelRateLimit = p[1];
+            strength = p[2];
+            gustStrengthMin = p[3];
+            gustStrengthMax = p[4];
+            gustDurationMin = p[5];
+            gustDurationMax = p[6];
+            gustIntervalMin = p[7];
+            gustIntervalMax = p[8];
+            gustDirectionChange = p[9];
+            gustAxisRatio.v = *reinterpret_cast<const __m128 *>(&params->direction);
+        }
+        if (useWorldWindDirection)
+        {
+            Math::Vector4f wind;
+            const Vector3 &zero = Vector3::Zero();
+            wind.x = zero.x;
+            wind.y = zero.y;
+            wind.z = zero.z;
+            worldWindStrength = state->GetStrength();
+            state->GetSmoothedOscillationValues(&wind.x);
+            *(__m128 *)&direction = _mm_add_ps(*(__m128 *)&gustDirectionOffset, *(__m128 *)&wind);
+            __declspec(align(16)) Math::Vector4f out;
+            Vector3 *n =
+                Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&direction));
+            direction.v = *reinterpret_cast<const __m128 *>(n);
+            channels[1].target = direction.x;
+            channels[2].target = direction.y;
+            channels[3].target = direction.z;
+        }
+        if (scaleStrengthByWorldWind)
+        {
+            currentStrength = worldWindStrength * strength;
+        }
+    }
+}

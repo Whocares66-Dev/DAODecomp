@@ -3,15 +3,10 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "StringMap.h"
+#include "NamedHashMap.h"
 
 // DefaultHashMap<std::wstring, GUI::AtlasEntry>::DefaultHashMap is at
 // 0x00523710; ~DefaultHashMap is at 0x00519760.
-template <class K, class V> class DefaultHashMap : public StringMap<V, K>
-{
-  public:
-    DefaultHashMap(V defaultValue);
-    ~DefaultHashMap();
-};
 
 namespace GUI
 {

@@ -19,12 +19,15 @@ namespace GraphicsStructures
 {
 class MeshChunk;
 
+class ObjectNodeMesh;
 class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
 {
   public:
-    ObjectNodeMeshBlueprint();                       // 0x0057D7D0
-    virtual ~ObjectNodeMeshBlueprint();              // 0x0057CDB0
-    virtual void GetMemoryFootprint(int *a, int *b); // 0x0057CD50
+    void ApplyMorphVertices(ObjectNodeMesh *node, Graphics::RenderStream *indexBuffer,
+                            Graphics::RenderStream *vertexBuffer); // 0x0057D430
+    ObjectNodeMeshBlueprint();                                     // 0x0057D7D0
+    virtual ~ObjectNodeMeshBlueprint();                            // 0x0057CDB0
+    virtual void GetMemoryFootprint(int *a, int *b);               // 0x0057CD50
     virtual ObjectNode *Instantiate(char **cursor, void *aux, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *blueprint,
                                     int *driver);    // 0x0057D010

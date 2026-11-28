@@ -14,16 +14,16 @@ class Object;
 class VfxManager
 {
   public:
-    static bool __stdcall AddEffectToScene(void *effect,
-                                           void *ownerInterface); // 0x0079D410
+    bool AddEffectToScene(void *effect,
+                          void *ownerInterface); // 0x0079D410
     void StartCameraShake(int durationMs, float a, float b, float c,
                           float d);                 // 0x0079D4D0
     bool SyncEffectToOwner(CCVisualEffect *effect); // 0x0079D580
-    static bool __stdcall AttachToOwnerModel(void *effect, unsigned int ownerId,
-                                             void *ownerModel); // 0x0079D690
-    CCVisualEffect *Find(unsigned int id);                      // 0x0079D780
-    void StartHeldEffect(unsigned int handle);                  // 0x0079D810
-    bool DetonateEmitter(void *event);                          // 0x0079D850
+    bool AttachToOwnerModel(void *effect, unsigned int ownerId,
+                            void *ownerModel); // 0x0079D690
+    CCVisualEffect *Find(unsigned int id);     // 0x0079D780
+    void StartHeldEffect(unsigned int handle); // 0x0079D810
+    bool DetonateEmitter(void *event);         // 0x0079D850
     void FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded,
                          void *crustTarget);                                                               // 0x0079D9F0
     void LoadAndPlace(void **effectHolder, VisualEffectParams *descriptor, void *crustTarget, float size); // 0x0079DB90

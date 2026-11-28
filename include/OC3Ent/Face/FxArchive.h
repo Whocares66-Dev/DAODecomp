@@ -92,9 +92,10 @@ class FxArchive
     int unk24;
     struct NameEntry
     {
-        NameEntry(const NameEntry &other); // 0x00A0E710
-        NameEntry();                       // 0x00A0E4D0
-        ~NameEntry();                      // 0x00A0E640
+        explicit NameEntry(const FxString &text); // 0x00A0E530
+        NameEntry(const NameEntry &other);        // 0x00A0E710
+        NameEntry();                              // 0x00A0E4D0
+        ~NameEntry();                             // 0x00A0E640
         FxString text;
         FxName name;
     };

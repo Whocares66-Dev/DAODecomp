@@ -50,6 +50,7 @@ struct EffectMatcherDesc
 class EffectMatcherVector : public std::vector<void *>
 {
   public:
+    bool MatchesAll(CGameEffect *effect); // 0x00A64770
     using std::vector<void *>::_Tidy;
     EffectMatcherVector(unsigned int);
     EffectMatcherVector(EffectMatcher::Fn, int, bool);

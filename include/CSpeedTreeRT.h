@@ -5,6 +5,10 @@
 // 0x005355DC calls on its own address). The exe shows no size, so no data is
 // declared here: only the members the matched code calls, and the SDK's nested
 // types the exe uses.
+namespace GraphicsStructures
+{
+struct LeafLod;
+}
 class CSpeedTreeRT
 {
   public:
@@ -43,7 +47,27 @@ class CSpeedTreeRT
     {
         SGeometry(); // 0x0090A518
         ~SGeometry();
-        char _Bytes[0x198];
+        struct IndexedGeometry
+        {
+            unsigned int unk00;
+            const int *stripCounts;
+            const int *const *stripLengths;
+            const void *const *const *strips;
+            unsigned int vertexCount;
+            unsigned int unk14;
+            const float *normals, *binormals, *tangents, *positions;
+            unsigned int pad28[6];
+            const float *texCoords[3];
+            unsigned int pad4C[5];
+        } indexed[2];
+        unsigned int unkC0;
+        GraphicsStructures::LeafLod *leafLods;
+        float billboardWidth, billboardHeight;
+        unsigned int billboardCount;
+        const float *billboardData;
+        unsigned int padD8[8];
+        float billboardScale;
+        unsigned int padFC[39];
         // The SDK's 360-degree billboard scratch (constructor 0x0090A48E, an import
         // thunk: ??0S360Billboard@SGeometry@CSpeedTreeRT@@QAE@XZ, slot 0x00ADA3FC).
         // UpdateShaderConstants (0x00530DB0) reads three pointers from it at +0x1C,
@@ -69,7 +93,13 @@ class CSpeedTreeRT
     {
         SMapBank();  // 0x0090A47C (imported)
         ~SMapBank(); // 0x0090A470 (imported)
-        char pad00[0x1C];
+        const char **branchMaps;
+        unsigned int leafMapCount;
+        const char ***leafMaps;
+        unsigned int unk0C;
+        const char ***frondMaps;
+        const char **compositeMaps;
+        unsigned int unk18;
         char *shadow; // +0x1C
     };
     class SLodValues
@@ -87,6 +117,9 @@ class CSpeedTreeRT
                                               // mangled names are ...QBE: const)
     int GetNumBranchLodLevels() const;        // 0x0090A55A
     int GetNumFrondLodLevels() const;         // 0x0090A560
+    void DeleteBranchGeometry();              // 0x0090A416
+    void DeleteFrondGeometry();               // 0x0090A410
+    void DeleteLeafGeometry();                // 0x0090A40A
     void GetLodValues(SLodValues *, float);
     void GetBoundingBox(float *);
     int GetNumCollisionObjects();

@@ -90,7 +90,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     ECBase::ECString name;                        // +0x4C
     ModelGroup *lastGroup;                        // +0x68
     char pad_006C[0x4];                           // +0x6C unproven
-    __m128 cameraPos;                             // +0x70
+    Math::Vector4f cameraPos;                     // +0x70
     Math::Matrix4x4f matA;                        // +0x80
     Math::Matrix4x4f matB;                        // +0xC0
     Renderer::ICuller *culler;                    // +0x100
@@ -104,7 +104,7 @@ class SpeedTreeForest : public Graphics::IRenderableNode
     Graphics::RenderStream *unk5E0;               // +0x5E0
     Graphics::RenderStream *unk5E4;               // +0x5E4
     Graphics::Batch *sink;                        // +0x5E8
-    char pad_05EC[0x4];                           // +0x5EC
+    unsigned int unk5EC;                          // +0x5EC
     Graphics::MaterialObjectInstance *unk5F0;     // +0x5F0
     void *unk5F4;                                 // +0x5F4
     char pad_05F8[0x8];                           // +0x5F8 to the end, unproven

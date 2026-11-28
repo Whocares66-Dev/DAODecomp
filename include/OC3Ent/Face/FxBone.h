@@ -1,4 +1,5 @@
 #pragma once
+#include <string.h>
 // OC3Ent::Face::FxBone: 0x30 bytes. Base FxNamedObject (name at +4) (RTTI:
 // FxNamedObject, FxObject, FxUseAllocator). Size: the scalar deleting
 // destructor 0x00A14AE0 frees 0x30; FxBonePoseNode's +0x44 array has a 0x30
@@ -18,6 +19,12 @@ namespace Face
 class FxBone : public FxNamedObject
 {
   public:
+    explicit __forceinline FxBone(const FxBone *source) : FxNamedObject(*source)
+    {
+        memcpy(field8, source->field8, sizeof(field8));
+        memcpy(field14, source->field14, sizeof(field14));
+        memcpy(field24, source->field24, sizeof(field24));
+    }
     FxBone(const FxName &name, const float *translation, const float *rotation,
            const float *scale);             // 0x00A14910
     virtual void Serialize(FxArchive &arc); // 0x00A14980

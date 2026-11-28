@@ -35,11 +35,11 @@ extern FxClass *DAT_00C4BDC8;
 FxClass *CreateFxAnimCurveClass();
 
 // FUNCTION: 0x00A16800
-template <>
-FxArray<FxAnimCurve::Key>::FxArray(unsigned length)
-    : data(length == 0 ? 0 : static_cast<FxAnimCurve::Key *>(FxAlloc(length * sizeof(*data)))), capacity(length),
-      count(0)
+template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length)
 {
+    data = length == 0 ? 0 : static_cast<FxAnimCurve::Key *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
 }
 
 // FUNCTION: 0x00A16BF0

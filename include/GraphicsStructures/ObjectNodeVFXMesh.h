@@ -17,9 +17,11 @@ class ObjectNodeVFXMesh : public GraphicsStructures::ObjectNodeMesh
     // override slot 0 of the table at +8, 0x0055B4E0 (not declared: secondary
     // table) virtual ~ObjectNodeVFXMesh();  // override slot 0 of the table at
     // +12, 0x0055B500 (not declared: secondary table)
+    virtual void SetClearColor(void *color) // 0x004597B0, folded with the renderer setter
+    {
+        memcpy(&field1D0, color, sizeof(field1D0));
+    }
     virtual void Render(void *context); // 0x0055AA90
-    // virtual void SetClearColor(float* rgba);  // override slot 10 of the table
-    // at +384, 0x004597B0 (not declared: secondary table)
     virtual void RenderPasses(void *context, void *pass,
                               void *index); // 0x0055AAD0
     // virtual ~ObjectNodeVFXMesh();  // override slot 34 of the table at +384,

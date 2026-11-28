@@ -31,15 +31,6 @@ extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeIn
 
 namespace
 {
-__declspec(align(16)) struct Vec4f
-{
-    float x, y, z, w;
-};
-
-struct Mat
-{
-    Vec4f r0, r1, r2, r3;
-};
 
 __forceinline int GetLightKind(GraphicsStructures::ILight *light)
 {
@@ -110,14 +101,14 @@ void SpeedTreeForest::UpdateCameraMoved()
         this->drawFlags = flags | 1;
         return;
     }
-    __m128 d = _mm_sub_ps(g_speedTreeCameraPosition.v, this->cameraPos);
+    __m128 d = _mm_sub_ps(g_speedTreeCameraPosition.v, this->cameraPos.v);
     this->drawFlags = flags & 0xfffffffe;
     float dist = (d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1]) + d.m128_f32[2] * d.m128_f32[2];
     if (dist > 0.001f)
     {
         this->drawFlags |= 1;
     }
-    this->cameraPos = g_speedTreeCameraPosition.v;
+    this->cameraPos.v = g_speedTreeCameraPosition.v;
 }
 
 // FUNCTION: 0x00531F10
@@ -158,12 +149,8 @@ void SpeedTreeForest::UpdateLightProbe()
         }
         else
         {
-            Mat zero;
-            Mat *z = (Mat *)Math::Matrix4x4f::GetZero();
-            *(__m128 *)&zero.r0 = *(__m128 *)&z->r0;
-            *(__m128 *)&zero.r1 = *(__m128 *)&z->r1;
-            *(__m128 *)&zero.r2 = *(__m128 *)&z->r2;
-            *(__m128 *)&zero.r3 = *(__m128 *)&z->r3;
+            Math::Matrix4x4f zero;
+            zero = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetZero());
             SpeedTree::SetShaderMatrices(&zero, &zero, &zero);
         }
 
@@ -666,3 +653,36 @@ void SpeedTreeForest::Render(void *renderContext)
 }
 
 } // namespace GraphicsStructures
+
+static __forceinline void SetMin(Math::AABB &box, float v)
+{
+    box.min.x = v;
+    box.min.y = v;
+    box.min.z = v;
+    box.UpdateCenter();
+}
+static __forceinline void SetMax(Math::AABB &box, float v)
+{
+    box.max.x = v;
+    box.max.y = v;
+    box.max.z = v;
+    box.UpdateCenter();
+}
+
+// FUNCTION: 0x00535BB0
+GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, bool collision)
+    : unk2C(collision), allBillboards(false), drawDisabled(false), unk30(0), unk34(false), modelGroups(0), drawFlags(0),
+      lastGroup(0), cameraPos(0, 0, 0), culler(0), stamp350(0), unk5E0(0), unk5E4(0), sink(0), unk5EC(0), unk5F0(0),
+      unk5F4(0)
+{
+    SetMin(cameraBounds, 1000000.0f);
+    SetMax(cameraBounds, -1000000.0f);
+    SetMin(cameraBounds_4A0, 1000000.0f);
+    SetMax(cameraBounds_4A0, -1000000.0f);
+    name = n;
+    matA = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    matB = *static_cast<Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+    Math::Vector4f zero(0, 0, 0);
+    cameraPos.v = zero.v;
+    culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
+}

@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class IRenderableNode;
+}
 // Drafted by tools/gen_headers.py for GraphicsStructures::ObjectNodeCloth:
 // verify and fix; every line is from what matched files prove. sizeof 0x5C0
 // (structs.csv / matched files), 0 virtual slots own, 7 overrides.
@@ -29,10 +33,10 @@ namespace GraphicsStructures
 class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::IRenderableNode
 {
   public:
-    virtual ~ObjectNodeCloth(); // 0x00564810 (deleting destructor 0x00564A90)
-    virtual void *GetName();    // override slot 10, 0x005B0F00
-    virtual void vf2C();        // override slot 11, 0x0055B420
-    virtual int GetKind();      // override slot 13, 0x00564940
+    virtual ~ObjectNodeCloth();                // 0x00564810 (deleting destructor 0x00564A90)
+    virtual void *GetName();                   // override slot 10, 0x005B0F00
+    virtual Graphics::IRenderableNode *vf2C(); // override slot 11, 0x0055B420
+    virtual int GetKind();                     // override slot 13, 0x00564940
     virtual void UpdateWorldTransform(void *, void *,
                                       void *);     // override slot 17, 0x005637B0
     virtual void CreatePhysicsActors(void *);      // override slot 21, 0x00565740
@@ -84,6 +88,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     // 0x005B2450.
     virtual void GetWorldTranslationXYZ(float *out);
     virtual bool slot1E();
+    const Math::Sphere *GetBoundingSphere() const; // 0x00563780
     virtual void *GetBoundingSphere();             // 0x00563780 (IRenderableNode slot at
                                                    // +0x70, secondary table at +384)
     ObjectNodeCloth(void *owner, void *blueprint); // 0x00564EB0

@@ -181,3 +181,17 @@ void Graphics::GraphicsDriver::DestroyFontGlyphBatch(void *batch)
 Graphics::GraphicsDriver::~GraphicsDriver()
 {
 }
+
+// FUNCTION: 0x0053AA00
+void *Graphics::GraphicsDriver::LockBuffer(void *buffer, unsigned int offset, unsigned int size, unsigned int flags)
+{
+    D3DDriver::D3DVertexStream *stream = static_cast<D3DDriver::D3DVertexStream *>(buffer);
+    if ((flags & 2) != 0 && !stream->t.flag)
+    {
+        stream->t.c = flags;
+        stream->t.a = size;
+        stream->t.b = offset;
+        return stream->vf18() + offset;
+    }
+    return stream->Lock(offset, size, flags);
+}

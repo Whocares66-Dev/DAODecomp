@@ -64,44 +64,12 @@ template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
 {
     return size() == 0;
 }
-template <> inline __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-template <> inline __declspec(noinline) void std::vector<float>::push_back(const float &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-template <> inline __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val)
-{
-    if (size() < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-template <> inline __declspec(noinline) void std::vector<const wchar_t *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
-template <>
-inline __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](const unsigned int &_Keyval)
-{
-    iterator _Where = this->lower_bound(_Keyval);
-    if (_Where == this->end() || this->comp(_Keyval, _Key(_Where._Mynode())))
-        _Where = this->insert(_Where, value_type(_Keyval, 0));
-    return ((*_Where).second);
-}
+template __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val);
+template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
+template __declspec(noinline) void std::vector<const wchar_t *>::_Tidy();
+template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
+    const unsigned int &_Keyval);
 
 static __forceinline float FloatyX(const Floaty *f)
 {
@@ -698,5 +666,20 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
         Floaty *const &floaty = i.it != floaties.entries.end() ? i.it->second : floaties.defaultValue;
         if (floaty != 0)
             floaty->SetIcon(static_cast<const std::wstring *>(icon));
+    }
+}
+
+// FUNCTION: 0x0063DD70
+void FloatyLayer::EraseAllWithValue(CCObject *owner)
+{
+    Map<unsigned int, Floaty *>::Iterator it;
+    floaties.Begin(it);
+    while (it.valid)
+    {
+        unsigned int id = floaties.Key(it);
+        Floaty *floaty = floaties.Value(it);
+        floaties.Next(it);
+        if (floaty && floaty->unk10 == owner)
+            RemoveFloaty(id);
     }
 }

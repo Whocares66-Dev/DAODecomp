@@ -34,26 +34,6 @@ __forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics:
         manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
 }
 
-// These pointer tables are stored in the SpeedTree SDK map bank.
-__forceinline const char **const &BranchMaps(const CSpeedTreeRT::SMapBank &bank)
-{
-    return *reinterpret_cast<const char **const *>(bank.pad00);
-}
-
-__forceinline const char ***const &LeafMaps(const CSpeedTreeRT::SMapBank &bank)
-{
-    return *reinterpret_cast<const char ***const *>(bank.pad00 + 0x8);
-}
-
-__forceinline const char ***const &FrondMaps(const CSpeedTreeRT::SMapBank &bank)
-{
-    return *reinterpret_cast<const char ***const *>(bank.pad00 + 0x10);
-}
-
-__forceinline const char **const &CompositeMaps(const CSpeedTreeRT::SMapBank &bank)
-{
-    return *reinterpret_cast<const char **const *>(bank.pad00 + 0x14);
-}
 } // namespace
 
 __forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
@@ -362,40 +342,34 @@ namespace GraphicsStructures
 // FUNCTION: 0x0052DFA0
 void SpeedTreeModel::SetInstanceConstants(void *instance)
 {
-    char *src = (char *)instance;
-    windMatrixOffset = *(float *)(src + 0x68);
-    treeScale = *(float *)(src + 0x64);
-    struct
-    {
-        float x, y, z, w;
-    } local;
-    local.x = *(float *)(src + 0x20);
-    local.y = *(float *)(src + 0x24);
-    local.z = *(float *)(src + 0x28);
+    const SpeedTreeInstance *src = static_cast<const SpeedTreeInstance *>(instance);
+    windMatrixOffset = src->windMatrixOffset;
+    treeScale = src->scale;
+    Math::Float4 local;
+    local.x = src->position.x;
+    local.y = src->position.y;
+    local.z = src->position.z;
     local.w = 1.0f;
     ((Math::VectorUA4f *)treePos)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&local);
-    treePos[3] = *(float *)(src + 0x60);
-    *(__m128 *)m0cc0 = *(__m128 *)(src + 0x90);
-    *(__m128 *)m0cd0 = *(__m128 *)(src + 0xa0);
-    *(__m128 *)m0ce0 = *(__m128 *)(src + 0xb0);
-    *(__m128 *)m0cf0 = *(__m128 *)(src + 0xc0);
-    ((Math::VectorUA4f *)rotationTrigValues)->Math::VectorUA4f::VectorUA4f(src + 0xd0);
+    treePos[3] = src->yaw;
+    *(__m128 *)m0cc0 = src->renderTransform[0];
+    *(__m128 *)m0cd0 = src->renderTransform[1];
+    *(__m128 *)m0ce0 = src->renderTransform[2];
+    *(__m128 *)m0cf0 = src->renderTransform[3];
+    ((Math::VectorUA4f *)rotationTrigValues)->Math::VectorUA4f::VectorUA4f(src->yawVector);
 
     switch (selectedKind)
     {
     case 1:
-        colorMultiplier.Set(*(float *)(src + 0x30), *(float *)(src + 0x34), *(float *)(src + 0x38),
-                            *(float *)(src + 0x3c));
+        colorMultiplier.Set(src->tint.x, src->tint.y, src->tint.z, src->tint.w);
         return;
     case 2:
-        colorMultiplier.Set(*(float *)(src + 0x40), *(float *)(src + 0x44), *(float *)(src + 0x48),
-                            *(float *)(src + 0x4c));
+        colorMultiplier.Set(src->tintFrond.x, src->tintFrond.y, src->tintFrond.z, src->tintFrond.w);
         return;
     case 4:
     case 8:
     case 0x100:
-        colorMultiplier.Set(*(float *)(src + 0x50), *(float *)(src + 0x54), *(float *)(src + 0x58),
-                            *(float *)(src + 0x5c));
+        colorMultiplier.Set(src->tintLeaf.x, src->tintLeaf.y, src->tintLeaf.z, src->tintLeaf.w);
         return;
     }
 }
@@ -409,7 +383,7 @@ void SpeedTreeModel::SetBranchMaterialMaps(void *mapBank)
     const CSpeedTreeRT::SMapBank &bank = *static_cast<const CSpeedTreeRT::SMapBank *>(mapBank);
     ECBase::ECString path;
     {
-        ECBase::ECString tmp(BranchMaps(bank)[0]);
+        ECBase::ECString tmp(bank.branchMaps[0]);
         path = tmp;
     }
     String::StripPathAndExtension(&path);
@@ -425,7 +399,7 @@ void SpeedTreeModel::SetBranchMaterialMaps(void *mapBank)
         branchMaterial->SetTextureParameter(name, defaultName);
     }
     {
-        ECBase::ECString tmp(BranchMaps(bank)[2]);
+        ECBase::ECString tmp(bank.branchMaps[2]);
         path = tmp;
     }
     String::StripPathAndExtension(&path);
@@ -441,7 +415,7 @@ void SpeedTreeModel::SetBranchMaterialMaps(void *mapBank)
         branchMaterial->SetTextureParameter(name, defaultName);
     }
     {
-        ECBase::ECString tmp(BranchMaps(bank)[1]);
+        ECBase::ECString tmp(bank.branchMaps[1]);
         path = tmp;
     }
     String::StripPathAndExtension(&path);
@@ -467,7 +441,7 @@ void SpeedTreeModel::SetFrondMaterialMaps(void *mapBank)
     const CSpeedTreeRT::SMapBank &bank = *static_cast<const CSpeedTreeRT::SMapBank *>(mapBank);
     ECBase::ECString path;
     {
-        ECBase::ECString tmp(CompositeMaps(bank)[0]);
+        ECBase::ECString tmp(bank.compositeMaps[0]);
         path = tmp;
     }
     String::StripPathAndExtension(&path);
@@ -489,7 +463,7 @@ void SpeedTreeModel::SetFrondMaterialMaps(void *mapBank)
     else
     {
         {
-            ECBase::ECString tmp(LeafMaps(bank)[0][0]);
+            ECBase::ECString tmp(bank.leafMaps[0][0]);
             path = tmp;
         }
         String::StripPathAndExtension(&path);
@@ -499,10 +473,10 @@ void SpeedTreeModel::SetFrondMaterialMaps(void *mapBank)
             ECBase::ECString name(L"smpDiffuseMap");
             leafCardMaterial->SetTextureParameter(name, path);
         }
-        if (*reinterpret_cast<const unsigned int *>(bank.pad00 + 0x4) >= 3)
+        if (bank.leafMapCount >= 3)
         {
             {
-                ECBase::ECString tmp(LeafMaps(bank)[2][0]);
+                ECBase::ECString tmp(bank.leafMaps[2][0]);
                 path = tmp;
             }
             String::StripPathAndExtension(&path);
@@ -514,7 +488,7 @@ void SpeedTreeModel::SetFrondMaterialMaps(void *mapBank)
             leafMeshMaterial->SetTextureParameter(name, path);
         }
         {
-            ECBase::ECString tmp(FrondMaps(bank)[0][0]);
+            ECBase::ECString tmp(bank.frondMaps[0][0]);
             path = tmp;
         }
         String::StripPathAndExtension(&path);
@@ -594,16 +568,16 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr
     do
     {
         // The vertical billboard block starts at 0xC8 in the SDK geometry.
-        const char *billboard = model->billboardGeometry.sdkGeometry._Bytes;
+        const CSpeedTreeRT::SGeometry &billboard = model->billboardGeometry.sdkGeometry;
         float corner = static_cast<float>(i);
         CopyVector(out, Math::VectorUA4f(pos.x, pos.y, pos.z, corner));
-        out[1].x = (*reinterpret_cast<const float *>(billboard + 0xC8));
-        out[1].y = (*reinterpret_cast<const float *>(billboard + 0xCC));
+        out[1].x = billboard.billboardWidth;
+        out[1].y = billboard.billboardHeight;
         out[1].z = 0.0f;
         out[1].w = 0.0f;
-        out[2].x = (*reinterpret_cast<const float *>(billboard + 0xF8));
+        out[2].x = billboard.billboardScale;
         out[2].y = (float)(unsigned int)model->index;
-        out[2].z = (float)(*reinterpret_cast<const int *>(billboard + 0xD0));
+        out[2].z = (float)(int)billboard.billboardCount;
         out[2].w = yaw;
         float scalar = globalLighting;
         out[3].x = scalar * xLighting;
@@ -755,16 +729,16 @@ void SpeedTreeModel::FillVertexBuffer(void *dest, int kind)
     switch (kind)
     {
     case 1:
-        WriteVertices(dest, branchGeometry.sdkGeometry._Bytes, &branchGeometry);
+        WriteVertices(dest, &branchGeometry.sdkGeometry.indexed[0], &branchGeometry);
         break;
     case 2:
-        WriteVertices(dest, frondGeometry.sdkGeometry._Bytes + 0x60, &frondGeometry);
+        WriteVertices(dest, &frondGeometry.sdkGeometry.indexed[1], &frondGeometry);
         return;
     case 4:
-        FillLeafCardVertices(dest, *(const LeafLod **)(leafCardGeometry.sdkGeometry._Bytes + 0xC4));
+        FillLeafCardVertices(dest, leafCardGeometry.sdkGeometry.leafLods);
         return;
     case 8:
-        FillLeafMeshVertices(dest, *(void **)(leafMeshGeometry.sdkGeometry._Bytes + 0xC4));
+        FillLeafMeshVertices(dest, leafMeshGeometry.sdkGeometry.leafLods);
         return;
     }
 }
@@ -822,24 +796,6 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
 
 namespace GraphicsStructures
 {
-// The SDK's SGeometry scratch for the call, held in dword storage: the SDK's
-// own type has no byte arrays, so VC8 puts no /GS cookie in this frame (the
-// header models its bytes as a char array).
-class ScopedGeometry
-{
-    unsigned int storage[sizeof(CSpeedTreeRT::SGeometry) / sizeof(unsigned int)];
-
-  public:
-    __forceinline ScopedGeometry()
-    {
-        reinterpret_cast<CSpeedTreeRT::SGeometry *>(storage)->CSpeedTreeRT::SGeometry::SGeometry();
-    }
-    __forceinline ~ScopedGeometry()
-    {
-        reinterpret_cast<CSpeedTreeRT::SGeometry *>(storage)->~SGeometry();
-    }
-};
-
 // FUNCTION: 0x00536E80
 void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVertex, unsigned int kind)
 {
@@ -847,20 +803,20 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
     {
         return;
     }
-    int **lists = 0;
+    const CSpeedTreeRT::SGeometry::IndexedGeometry *lists = 0;
     KindGeometry *volatile geom = 0;
     unsigned int count = 0;
-    ScopedGeometry scratch;
+    CSpeedTreeRT::SGeometry scratch;
     switch ((int)kind)
     {
     case 1:
         geom = &branchGeometry;
-        lists = reinterpret_cast<int **>(branchGeometry.sdkGeometry._Bytes);
+        lists = &branchGeometry.sdkGeometry.indexed[0];
         count = GetNumBranchLodLevels();
         break;
     case 2:
         geom = &frondGeometry;
-        lists = reinterpret_cast<int **>(frondGeometry.sdkGeometry._Bytes + 0x60);
+        lists = &frondGeometry.sdkGeometry.indexed[1];
         count = GetNumFrondLodLevels();
         break;
     case 4:
@@ -880,20 +836,66 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
         for (unsigned int i = 0; i < count; ++i)
         {
             void *value = 0;
-            if (lists[1][i] != 0)
+            if (lists->stripCounts[i] != 0)
             {
-                int n = *((int **)lists[2])[i];
-                void *buf = dev->CreateIndexStream((const void *)*((int **)lists[3])[i], n * 4, 2, 1);
+                int n = lists->stripLengths[i][0];
+                void *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
                 unsigned int tmpBuf = (unsigned int)buf;
                 indexBufferHandles.push_back((void *)tmpBuf);
                 KindGeometry *current = geom;
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
                                                 current->vertexCount, 0, 0);
             }
-            LodMeshArray *array = reinterpret_cast<LodMeshArray *>(&geom->indices);
-            void **dest = i >= array->count ? &LodMeshArray::s_default : &array->data[i];
+            Core::PointerArray *array = &geom->indices;
+            void **dest = i >= array->count ? &LodMeshArray::s_default : &static_cast<void **>(array->data)[i];
             *dest = value;
         }
     }
 }
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x0052C4C0
+void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
+{
+    unsigned int *p;
+    switch (kind)
+    {
+    case 1:
+        DeleteBranchGeometry();
+        break;
+    case 2:
+        DeleteFrondGeometry();
+        break;
+    case 4:
+        flags = flags | 0x10000;
+        break;
+    case 8:
+        flags = flags | 0x20000;
+        break;
+    }
+    if ((flags & 0x30000) == 0x30000)
+    {
+        DeleteLeafGeometry();
+        if (field_0xABC != 0)
+        {
+            delete[] field_0xABC;
+            field_0xABC = 0;
+        }
+        if (field_0xAC0 != 0)
+        {
+            delete[] field_0xAC0;
+            field_0xAC0 = 0;
+        }
+        if (lodCounts != 0)
+        {
+            delete[] lodCounts;
+            lodCounts = 0;
+        }
+        p = &flags;
+        *p = *p & 0xfdfcffff;
+        return;
+    }
+    p = &flags;
+    *p = *p & 0xfdffffff;
+    return;
+}

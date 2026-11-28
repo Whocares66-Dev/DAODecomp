@@ -1,4 +1,5 @@
 #pragma once
+#include "ECBase/ECDynArray.h"
 // GraphicsStructures::ObjectNodeMesh, from the exe: ObjectNode (+0), the
 // renderable-node interface at +0x180 and the mesh interface IObjectNodeMesh at
 // +0x1AC (the constructor 0x0055B8E5 stores its vftable 0x00AF8E04 there; the
@@ -35,7 +36,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual void *LockIndexBuffer(unsigned int *, unsigned int *);
     virtual void UnlockVertexBuffer();                                                            // 0x0055A3B0
     virtual void UnlockIndexBuffer();                                                             // 0x0055A400
-    virtual void SetVertexPositions(void *);                                                      // 0x0055ABD0
+    virtual bool SetVertexPositions(ECBase::ECDynArray<float> *positions);                        // 0x0055ABD0
     virtual bool SetColor(void *);                                                                // 0x00559E10
     virtual void ReplaceMesh(void *name);                                                         // 0x0055BC10
     virtual bool RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *declaration); // 0x0055B680

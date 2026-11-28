@@ -3,83 +3,96 @@
 // verify and fix; every line is from what matched files prove. sizeof 0x110
 // (push 0x110 before ctor 0x0058E460 at 0x00591930), 0 virtual slots own, 0
 // overrides.
-#include <string>
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include <vector>
 #include <stddef.h>
+namespace GraphicsStructures
+{
 class ClothAttachment;
-class ClothSub;
+}
+template <> ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int);
+template <> void std::vector<GraphicsStructures::ClothAttachment>::_Tidy();
+template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::~ECDynArray()
+{
+}
+namespace Physics
+{
+class MemoryStream;
+}
 
 namespace GraphicsStructures
 {
 class ClothDescription
 {
   public:
+    __forceinline void SetDefaults();
     ClothDescription();  // 0x0058E460
     ~ClothDescription(); // 0x005B3980
 
-    float unk00;                              // +0x0
-    float unk04;                              // +0x4
-    float unk08;                              // +0x8
-    int gap0c;                                // +0xC
-    float unk10;                              // +0x10
-    float unk14;                              // +0x14
-    float unk18;                              // +0x18
-    float unk1c;                              // +0x1C
-    float unk20;                              // +0x20
-    float unk24;                              // +0x24
-    float unk28;                              // +0x28
-    float unk2c;                              // +0x2C
-    float unk30;                              // +0x30
-    float unk34;                              // +0x34
-    float unk38;                              // +0x38
-    float unk3c;                              // +0x3C
-    float unk40;                              // +0x40
-    float unk44;                              // +0x44
-    float unk48;                              // +0x48
-    volatile int unk4c;                       // +0x4C
-    float unk50;                              // +0x50
-    float unk54;                              // +0x54
-    float unk58;                              // +0x58
-    int gap5c;                                // +0x5C
-    float unk60;                              // +0x60
-    float unk64;                              // +0x64
-    volatile int unk68;                       // +0x68
-    volatile int unk6c;                       // +0x6C
-    volatile int unk70;                       // +0x70
-    volatile int unk74;                       // +0x74
-    volatile unsigned char unk78;             // +0x78
-    char pad_0079[0x3];                       // +0x79 nothing proves a field here
-    volatile int unk7c;                       // +0x7C
-    volatile float unk80;                     // +0x80
-    float unk84;                              // +0x84
-    float unk88;                              // +0x88
-    int gap8c;                                // +0x8C
-    float unk90;                              // +0x90
-    float unk94;                              // +0x94
-    float unk98;                              // +0x98
-    float unk9c;                              // +0x9C
-    float unkA0;                              // +0xA0
-    float unkA4;                              // +0xA4
-    float unkA8;                              // +0xA8
-    float unkAC;                              // +0xAC
-    float unkB0;                              // +0xB0
-    float unkB4;                              // +0xB4
-    int gapB8[2];                             // +0xB8
-    float unkC0;                              // +0xC0
-    float unkC4;                              // +0xC4
-    float unkC8;                              // +0xC8
-    int gapCC;                                // +0xCC
-    float unkD0;                              // +0xD0
-    volatile unsigned char unkD4;             // +0xD4
-    volatile unsigned char unkD5;             // +0xD5
-    volatile unsigned char unkD6;             // +0xD6
-    char pad_00D7[0x1];                       // +0xD7 nothing proves a field here
-    std::vector<ClothAttachment> attachments; // +0xD8
-    ClothSub *unkE8;                          // +0xE8
-    std::wstring unkEC;                       // +0xEC
-    char pad_0108[8];                         // +0x108 no instruction in the constructor, destructor or
-                                              // the reader (0x00591850..0x00592D90) touches it; the
-                                              // allocation is 0x110 (unproven extent)
+    float unk00;                                     // +0x0
+    float unk04;                                     // +0x4
+    float unk08;                                     // +0x8
+    int gap0c;                                       // +0xC
+    float unk10;                                     // +0x10
+    float unk14;                                     // +0x14
+    float unk18;                                     // +0x18
+    float unk1c;                                     // +0x1C
+    float unk20;                                     // +0x20
+    float unk24;                                     // +0x24
+    float unk28;                                     // +0x28
+    float unk2c;                                     // +0x2C
+    float unk30;                                     // +0x30
+    float unk34;                                     // +0x34
+    float unk38;                                     // +0x38
+    float unk3c;                                     // +0x3C
+    float unk40;                                     // +0x40
+    float unk44;                                     // +0x44
+    float unk48;                                     // +0x48
+    volatile int unk4c;                              // +0x4C
+    float unk50;                                     // +0x50
+    float unk54;                                     // +0x54
+    float unk58;                                     // +0x58
+    int gap5c;                                       // +0x5C
+    float unk60;                                     // +0x60
+    float unk64;                                     // +0x64
+    volatile int unk68;                              // +0x68
+    volatile int unk6c;                              // +0x6C
+    volatile int unk70;                              // +0x70
+    volatile int unk74;                              // +0x74
+    volatile unsigned char unk78;                    // +0x78
+    char pad_0079[0x3];                              // +0x79 nothing proves a field here
+    volatile int unk7c;                              // +0x7C
+    volatile float unk80;                            // +0x80
+    float unk84;                                     // +0x84
+    float unk88;                                     // +0x88
+    int gap8c;                                       // +0x8C
+    float unk90;                                     // +0x90
+    float unk94;                                     // +0x94
+    float unk98;                                     // +0x98
+    float unk9c;                                     // +0x9C
+    float unkA0;                                     // +0xA0
+    float unkA4;                                     // +0xA4
+    float unkA8;                                     // +0xA8
+    float unkAC;                                     // +0xAC
+    float unkB0;                                     // +0xB0
+    float unkB4;                                     // +0xB4
+    int gapB8[2];                                    // +0xB8
+    float unkC0;                                     // +0xC0
+    float unkC4;                                     // +0xC4
+    float unkC8;                                     // +0xC8
+    int gapCC;                                       // +0xCC
+    float unkD0;                                     // +0xD0
+    volatile unsigned char unkD4;                    // +0xD4
+    volatile unsigned char unkD5;                    // +0xD5
+    volatile unsigned char unkD6;                    // +0xD6
+    char pad_00D7[0x1];                              // +0xD7 nothing proves a field here
+    ECBase::ECDynArray<ClothAttachment> attachments; // +0xD8
+    Physics::MemoryStream *unkE8;                    // +0xE8
+    ECBase::ECString unkEC;                          // +0xEC
+    char pad_0108[8];                                // +0x108 no instruction in the constructor, destructor or
+                                                     // the reader (0x00591850..0x00592D90) touches it; the
+                                                     // allocation is 0x110 (unproven extent)
 };
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__ClothDescription_off_unk00[offsetof(GraphicsStructures::ClothDescription, unk00) == 0x0

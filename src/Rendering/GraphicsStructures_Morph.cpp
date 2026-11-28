@@ -22,8 +22,8 @@ template <>
 StringMap<TargetEntry>::Map::iterator StringMap<TargetEntry>::Map::_Mybase::lower_bound(const std::wstring &);
 
 template <>
-StringMap<GraphicsStructures::Morph::NodeInfo>::Map::iterator StringMap<
-    GraphicsStructures::Morph::NodeInfo>::Map::_Mybase::lower_bound(const std::wstring &);
+GraphicsStructures::Morph::NodeMap::Map::iterator GraphicsStructures::Morph::NodeMap::Map::_Mybase::lower_bound(
+    const ECBase::ECString &);
 
 template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K &key)
 {
@@ -80,7 +80,7 @@ GraphicsStructures::Morph::Morph(void *manager)
 // FUNCTION: 0x00571B30
 bool GraphicsStructures::Morph::HasNode(const std::wstring *name)
 {
-    return nodes.HasKey(*name);
+    return nodes.HasKey(*reinterpret_cast<const ECBase::ECString *>(name));
 }
 
 #include "StringMap.h"

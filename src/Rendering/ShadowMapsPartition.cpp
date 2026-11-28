@@ -327,3 +327,44 @@ bool Renderer::ShadowMaps::Partition::SetCellAndCamera(void *settings, void *cel
     SetUpLightCamera(settings);
     return true;
 }
+
+// FUNCTION: 0x00451DB0
+void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, float *value)
+{
+    Vector3f pos(0.0f, 0.0f, 0.0f);
+    Vector3f up;
+    Vector3f fwd(0.0f, 0.0f, 0.0f);
+    Vector3f right(0.0f, 0.0f, 0.0f);
+
+    float aspect = camera->GetAspectRatio();
+    float halfTan = (float)tan((double)(float)(camera->GetFieldOfView() * 0.5));
+    float nearHeight, nearWidth, farHeight, farWidth;
+    nearHeight = halfTan * sliceStart;
+    nearWidth = aspect * nearHeight;
+    farHeight = halfTan * sliceEnd;
+    farWidth = aspect * farHeight;
+
+    camera->GetPosition(&pos.x);
+    camera->GetForward(&fwd.x);
+    camera->GetRight(&right.x);
+    up = right.Cross(fwd);
+
+    Vector3f nearCenter = pos + fwd.ScaledDirection(sliceStart);
+    sliceCorners[0] = nearCenter + up * nearHeight - right * nearWidth;
+    sliceCorners[1] = nearCenter + up * nearHeight + right * nearWidth;
+    sliceCorners[2] = nearCenter - up * nearHeight + right * nearWidth;
+    sliceCorners[3] = nearCenter - up * nearHeight - right * nearWidth;
+
+    float farDistance = sliceEnd;
+    Vector3f farCenter = pos + fwd * farDistance;
+    sliceCorners[4] = farCenter + up * farHeight - right * farWidth;
+    sliceCorners[5] = farCenter + up * farHeight + right * farWidth;
+    sliceCorners[6] = farCenter - up * farHeight + right * farWidth;
+    sliceCorners[7] = farCenter - up * farHeight - right * farWidth;
+
+    Vector3f neg = -Vector3::Normalized(fwd);
+    endPlane.SetFromNormalDistance(&neg, -farCenter.Dot(neg), true);
+
+    float mid = (sliceEnd - sliceStart) * 0.5 + sliceStart;
+    sliceCenter.v = (pos + fwd.ScaledDirection(mid)).simd;
+}

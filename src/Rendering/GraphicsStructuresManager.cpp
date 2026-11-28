@@ -1068,3 +1068,24 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect(voi
     }
     return result;
 }
+
+// FUNCTION: 0x0057A180
+unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorph(void *object8, void *name, int a, int b,
+                                                                               int c)
+{
+    if (object8)
+    {
+        Object *object = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(object8));
+        Multithreading::SynchSafePointer<Morph> morph(*object->GetMorphSafePointer());
+        if (!morph.target)
+            return 0;
+        ECBase::ECString *outputName = static_cast<ECBase::ECString *>(name);
+        if (!outputName->empty())
+        {
+            Morph *target = morph.Get();
+            target->name = *outputName;
+        }
+        return morph.Get()->Write(a, reinterpret_cast<void **>(b), reinterpret_cast<unsigned *>(c));
+    }
+    return 0;
+}

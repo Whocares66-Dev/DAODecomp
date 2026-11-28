@@ -6,6 +6,11 @@
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/ClothWindChannel.h"
 
+namespace Graphics
+{
+class IWindProxy;
+}
+
 namespace GraphicsStructures
 {
 class ClothWind
@@ -28,35 +33,35 @@ class ClothWind
     void SetUseWorldWindDirection(bool enabled);                 // 0x00586470
     void SetUseWorldWindParameters(bool enabled);                // 0x00586480
 
-    Math::Vector4f direction;           // +0x0
-    float channelResponse;              // +0x10
-    float channelRateLimit;             // +0x14
-    float strength;                     // +0x18
-    float gustStrengthMin;              // +0x1C
-    float gustStrengthMax;              // +0x20
-    float gustDurationMin;              // +0x24
-    float gustDurationMax;              // +0x28
-    float gustIntervalMin;              // +0x2C
-    float gustIntervalMax;              // +0x30
-    float gustDirectionChange;          // +0x34
-    char pad_0038[0x8];                 // +0x38
-    Math::Vector4f gustAxisRatio;       // +0x40
-    bool useWorldWindParameters;        // +0x50
-    bool useWorldWindDirection;         // +0x51
-    bool scaleStrengthByWorldWind;      // +0x52
-    char pad_0053[0x1];                 // +0x53
-    float worldWindSamplePeriod;        // +0x54
-    float worldWindStrength;            // +0x58
-    float worldWindTimer;               // +0x5C
-    float currentStrength;              // +0x60
-    float gustStrength;                 // +0x64
-    float gustTimer;                    // +0x68
-    bool gusting;                       // +0x6C
-    char pad_006D[0x3];                 // +0x6D
-    Math::Vector4f gustDirectionOffset; // +0x70
-    ClothWindChannel channels[4];       // +0x80
-    void *worldWindSampler;             // +0xC0
-    char pad_00C4[0xC];                 // +0xC4
+    Math::Vector4f direction;               // +0x0
+    float channelResponse;                  // +0x10
+    float channelRateLimit;                 // +0x14
+    float strength;                         // +0x18
+    float gustStrengthMin;                  // +0x1C
+    float gustStrengthMax;                  // +0x20
+    float gustDurationMin;                  // +0x24
+    float gustDurationMax;                  // +0x28
+    float gustIntervalMin;                  // +0x2C
+    float gustIntervalMax;                  // +0x30
+    float gustDirectionChange;              // +0x34
+    char pad_0038[0x8];                     // +0x38
+    Math::Vector4f gustAxisRatio;           // +0x40
+    bool useWorldWindParameters;            // +0x50
+    bool useWorldWindDirection;             // +0x51
+    bool scaleStrengthByWorldWind;          // +0x52
+    char pad_0053[0x1];                     // +0x53
+    float worldWindSamplePeriod;            // +0x54
+    float worldWindStrength;                // +0x58
+    float worldWindTimer;                   // +0x5C
+    float currentStrength;                  // +0x60
+    float gustStrength;                     // +0x64
+    float gustTimer;                        // +0x68
+    bool gusting;                           // +0x6C
+    char pad_006D[0x3];                     // +0x6D
+    Math::Vector4f gustDirectionOffset;     // +0x70
+    ClothWindChannel channels[4];           // +0x80
+    Graphics::IWindProxy *worldWindSampler; // +0xC0
+    char pad_00C4[0xC];                     // +0xC4
 };
 typedef char ClothWind_off_direction[offsetof(ClothWind, direction) == 0x0 ? 1 : -1];
 typedef char ClothWind_off_gustDirectionChange[offsetof(ClothWind, gustDirectionChange) == 0x34 ? 1 : -1];

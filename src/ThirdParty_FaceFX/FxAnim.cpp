@@ -22,18 +22,24 @@ template <class T> static __forceinline void SerializeCurve(T *element, FxArchiv
     element->Serialize(archive);
 }
 
-template <> __forceinline FxArray<FxAnimCurve>::FxArray(unsigned int length)
+template <> __forceinline FxArray<FxAnimCurve>::FxArray(unsigned int length) : FxArrayStorage<FxAnimCurve>(length)
 {
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxAnimCurve *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
 }
 
 template <> inline FxArray<FxAnimCurve>::~FxArray();
 template <> void FxArray<FxAnimCurve>::Clear();
+
+FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
+{
+    FxAnimCurve *end = data + count;
+    for (FxAnimCurve *element = data; element != end; ++element)
+        if (element)
+            element->~FxAnimCurve();
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
 
 // FUNCTION: 0x00A0C7E0
 void FxAnim::FUN_00A0C7E0()
@@ -104,7 +110,6 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
 
 template <> inline FxArray<FxAnimCurve>::~FxArray()
 {
-    Clear();
 }
 
 // FUNCTION: 0x00A0D0F0
@@ -169,6 +174,18 @@ template <> void FxArray<FxAnimCurve>::Clear()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+// FUNCTION: 0x00A0C9E0
+template <> FxArray<FxAnimCurve>::FxArray(const FxArray &other) : FxArrayStorage<FxAnimCurve>(&other)
+{
+    while (count < other.count)
+    {
+        const FxAnimCurve *source = other.data + count;
+        FxAnimCurve *destination = data + count;
+        ::new (destination) FxAnimCurve(*source);
+        ++count;
+    }
 }
 
 } // namespace Face

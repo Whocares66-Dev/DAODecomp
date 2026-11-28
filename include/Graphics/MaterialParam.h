@@ -1,7 +1,7 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
 
-#include <string>
+#include "ECBase/ECString.h"
 
 namespace Graphics
 {
@@ -10,12 +10,12 @@ class MaterialParam : public Graphics::IMemoryFootprint
   public:
     virtual ~MaterialParam(); // slot 0, 0x008386E0
     virtual void GetMemoryFootprint(int *own,
-                                    int *children);     // override slot 1, matched, 0x0050F850
-    virtual unsigned short GetSamplerIndex();           /* new slot 2, not yet matched, named after
-                                                           Graphics::MaterialTextureParam::GetSamplerIndex */
-    virtual void SetSamplerIndex(unsigned short index); /* new slot 3, not yet matched, named after
-                                                           Graphics::MaterialTextureParam::SetSamplerIndex */
-    virtual std::string GetSamplerName() const;         // new slot 4, matched, 0x005107F0
+                                    int *children);        // override slot 1, matched, 0x0050F850
+    virtual unsigned short GetSamplerIndex();              /* new slot 2, not yet matched, named after
+                                                              Graphics::MaterialTextureParam::GetSamplerIndex */
+    virtual void SetSamplerIndex(unsigned short index);    /* new slot 3, not yet matched, named after
+                                                              Graphics::MaterialTextureParam::SetSamplerIndex */
+    virtual ECBase::PoolCharString GetSamplerName() const; // new slot 4, matched, 0x005107F0
     virtual bool Apply(void *vs, void *ps, void *unknown, void *driver) = 0;
     virtual int vf18() = 0;
     virtual void vf1C(); /* new slot 7, not yet matched */

@@ -16,7 +16,7 @@ class SpeedTreeWorld : public Graphics::IWindWorld
         {
         }
         virtual void SetPosition(void *);
-        virtual void vf08();
+        virtual Graphics::IWindInstance *GetWindInstance();
         void UpdateWind();
         SpeedTreeWorld *world;
         void *wind;

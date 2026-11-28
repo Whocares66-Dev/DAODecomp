@@ -43,5 +43,34 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
     unsigned int pad_0018; // +0x18 cached key index, reset to -1
     unsigned int unk1C;    // +0x1C zeroed and copied
 };
+template <> struct FxArrayStorage<FxAnimCurve> : public FxArrayFields<FxAnimCurve>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+    explicit __forceinline FxArrayStorage(unsigned length)
+    {
+        if (length == 0)
+            data = 0;
+        else
+            data = static_cast<FxAnimCurve *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+    explicit __forceinline FxArrayStorage(const FxArrayFields<FxAnimCurve> *source)
+    {
+        unsigned length = source->count;
+        FxAnimCurve *buffer;
+        if (length == 0)
+            buffer = 0;
+        else
+            buffer = static_cast<FxAnimCurve *>(FxAlloc(length * sizeof(*data)));
+        data = buffer;
+        capacity = length;
+        count = 0;
+    }
+    ~FxArrayStorage();
+};
+
 } // namespace Face
 } // namespace OC3Ent

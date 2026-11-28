@@ -163,7 +163,7 @@ void __fastcall InitializeCompiledHashBucket(FxCompiledHashBucket *bucket)
 }
 
 // FUNCTION: 0x00A19AC0
-int __stdcall GetCompiledNodeType(FxFaceGraphNode *node)
+int FxCompiledFaceGraphNode::GetCompiledNodeType(FxFaceGraphNode *node)
 {
     const FxName &name = node->vf00()->GetName();
     int index = 0;
@@ -656,6 +656,39 @@ FxCompiledFaceGraph::~FxCompiledFaceGraph()
     unsigned count = static_cast<volatile unsigned &>(nodes.count);
     FxArray<FxCompiledFaceGraphNode> pending(storage, capacity, count);
     nodes.count = 0;
+}
+
+// FUNCTION: 0x00A1B290
+FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, void *owner)
+{
+    nodeType = GetCompiledNodeType(src);
+    name = src->name;
+    float t = src->unk10;
+    nodeMin = t;
+    oneOverNodeMin = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
+    t = src->unk14;
+    nodeMax = t;
+    oneOverNodeMax = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
+    trackValue = inputValue = finalValue = 0.0f;
+    unsigned value = src->unk18;
+    operation = value;
+    inputOp = 3;
+    unk2C = 0;
+    unsigned count = src->GetNumUserProperties();
+    properties.Reserve(count);
+    for (unsigned i = 0; i < count; ++i)
+        properties.PushBack(src->FUN_00A14000(i));
+    count = src->links.count;
+    links.Reserve(count);
+    for (unsigned i = 0; i < count; ++i)
+    {
+        FxFaceGraphNodeLink &s = src->links.data[i];
+        FxName n(s.nameA.GetCString());
+        unsigned v = s.unk14;
+        unsigned index = ~0u;
+        static_cast<FxCompiledFaceGraph *>(owner)->hash.FUN_00A1A920(n.GetCString(), index);
+        links.PushBack(FxCompiledFaceGraphLink(index, v, s.list));
+    }
 }
 
 } // namespace Face

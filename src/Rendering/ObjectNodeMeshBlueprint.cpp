@@ -332,3 +332,111 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : unk1B0(0.0f, 0.0f, 0.0f, 0.
 }
 
 } // namespace GraphicsStructures
+
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/Morph.h"
+#include "Renderer/VertexStreamList.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+namespace GraphicsStructures
+{
+void *GroupVertexElementsByStream(VertexElement *, unsigned);
+unsigned GetVertexStride(VertexElement *);
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x0057D430
+void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node,
+                                                                     Graphics::RenderStream *indexBuffer,
+                                                                     Graphics::RenderStream *vertexBuffer)
+{
+    Renderer::VertexStreamEntry e;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> list(0);
+    Multithreading::SynchSafePointer<Morph> *counter;
+    Morph::NodeInfo *entry;
+    ECBase::ECString *key;
+    Morph *morph;
+    e.stream = vertexBuffer;
+    int n1 = list.InlineSize();
+    e.number = n1;
+    unsigned int stride0 = boundingShape->vertexSize;
+    unsigned int kind0 = boundingShape->unk44;
+    e.byteOffset = kind0;
+    e.stride = stride0;
+    list.push_back(e);
+    void *param3 = 0;
+    counter = node->owner->GetMorphSafePointer();
+    if (counter->target != 0)
+    {
+        key = GetAddress_0xC0();
+        morph = counter->Get();
+        entry = morph->nodes.FindOrDefault(*key);
+        if (entry->unk10 != 0)
+        {
+            unsigned int id = entry->unk18;
+            if (id == boundingShape->vertexCount)
+            {
+                e.stream = entry->unk10;
+                int n2 = list.InlineSize();
+                e.number = n2;
+                VertexElement *morphDecl = reinterpret_cast<VertexElement *>(entry->unk14);
+                const unsigned int stride = GetVertexStride(morphDecl);
+                e.stride = stride;
+                e.byteOffset = 0;
+                list.push_back(e);
+                unsigned int nVert = CountVertexElements(boundingShape->vertexElements);
+                VertexElement *morphElements = reinterpret_cast<VertexElement *>(entry->unk14);
+                unsigned int nEntry = CountVertexElements(morphElements);
+                GraphicsStructures::VertexElement *elems = new GraphicsStructures::VertexElement[nVert];
+                unsigned int count = nVert - 1;
+                for (unsigned int i = 0; i < count; ++i)
+                {
+                    elems[i].unk8 = boundingShape->vertexElements[i].unk8;
+                    elems[i].unk14 = boundingShape->vertexElements[i].unk14;
+                    elems[i].unk4 = boundingShape->vertexElements[i].unk4;
+                    elems[i].stream = boundingShape->vertexElements[i].stream;
+                    elems[i].usage = boundingShape->vertexElements[i].usage;
+                    elems[i].usageIndex = boundingShape->vertexElements[i].usageIndex;
+                    for (unsigned int j = 0; j < nEntry - 1; ++j)
+                    {
+                        if (reinterpret_cast<VertexElement *>(entry->unk14)[j].usage ==
+                                boundingShape->vertexElements[i].usage &&
+                            reinterpret_cast<VertexElement *>(entry->unk14)[j].usageIndex ==
+                                boundingShape->vertexElements[i].usageIndex)
+                        {
+                            elems[i].unk4 = reinterpret_cast<VertexElement *>(entry->unk14)[j].unk4;
+                            elems[i].stream = n2;
+                            break;
+                        }
+                    }
+                }
+                elems[nVert - 1].stream = -1;
+                param3 = GroupVertexElementsByStream(elems, nVert - 1);
+            }
+        }
+    }
+    vertexCount = boundingShape->vertexCount;
+    D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+    Graphics::GraphicsDriver *pGVar8 = mgr->GetCurrentDriver();
+    if (node->drawBatch != 0)
+    {
+        Graphics::GraphicsDriver *sub = Graphics::GetSubmitDriver();
+        sub->DestroyBatch(node->drawBatch);
+        node->drawBatch = 0;
+    }
+    if (counter->target != 0)
+    {
+        void *pvVar4 = param3 ? param3 : boundingShape->vertexElements;
+        if ((unsigned)boundingShape->indexCount > 0)
+        {
+            node->drawBatch =
+                pGVar8->CreateIndexedBatch(indexBuffer, &list, boundingShape->indexCount, boundingShape->unk30,
+                                           boundingShape->unk40, boundingShape->unk50, 0, pvVar4, vertexCount, 0, 0);
+        }
+        else
+        {
+            node->drawBatch =
+                pGVar8->CreateBatch(&list, vertexCount, boundingShape->unk30, boundingShape->unk40, pvVar4, 0);
+        }
+    }
+    ::operator delete(param3);
+}

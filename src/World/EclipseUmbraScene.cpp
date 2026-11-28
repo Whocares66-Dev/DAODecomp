@@ -464,3 +464,28 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
 }
 
 } // namespace Renderer
+
+#include "Renderer/ICameraInternal.h"
+#include "Renderer/ShadowMaps.h"
+
+namespace SpeedTree
+{
+void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
+}
+
+// FUNCTION: 0x00467050
+void Renderer::EclipseUmbraScene::ResolveVisibilityAndDraw(ICameraInternal *view)
+{
+    if (unk4D != 1)
+    {
+        unk28 = view;
+        SpeedTree::SetCameraAndLodFactor(view);
+        view->GetPosition(&unk30.x);
+        ClearObjectsVisibleFlag();
+        UpdateUmbraCamera(view);
+        camera->resolveVisibility(unk14, 1, 0.0f);
+        if (ShadowMaps::IsEnabled())
+            ShadowMaps::UpdatePartitionCells(unk1C);
+        unk14->DrawVisibleOnDirectDriver();
+    }
+}

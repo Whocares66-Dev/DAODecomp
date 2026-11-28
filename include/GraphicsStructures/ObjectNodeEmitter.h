@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class IRenderableNode;
+}
 // GraphicsStructures::ObjectNodeEmitter: the particle-emitter node. ObjectNode
 // (+0) and the renderable-node interface at +0x180 (vftables 0x00AF800C,
 // 0x00AF7FEC/FD8/FCC, 0x00AF7F3C). The kinds derive from it: Sprite,
@@ -55,7 +59,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
                       ObjectNodeBlueprint *blueprint); // 0x00541E00
     virtual ~ObjectNodeEmitter();                      // 0x005414E0 (deleting 0x005418B0)
     virtual void *GetName();                           // 0x005B0F00
-    virtual void vf2C();                               // Stub::GetThisPlus_0x180_OrNull
+    virtual Graphics::IRenderableNode *vf2C();         // Stub::GetThisPlus_0x180_OrNull
     virtual int GetKind() = 0;
     virtual void *GetExportValue(int tag,
                                  unsigned char *isObjectLevel); // 0x0053DAD0
@@ -132,7 +136,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     Math::Vector4f boundsMin;                          // +0x2F0
     Math::Vector4f boundsMax;                          // +0x300
     ObjectNodeEmitterBlueprint *emitterBlueprint;      // +0x310
-    std::wstring text;                                 // +0x314
+    ECBase::ECString text;                             // +0x314
     EmitterParameters params;                          // +0x330
     bool b410;                                         // +0x410
     int unk414;                                        // +0x414

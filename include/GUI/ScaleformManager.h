@@ -1,4 +1,5 @@
 #pragma once
+class MessageRegistry;
 #include "NoWinClassMacros.h"
 // GUI::ScaleformManager (allocated 0x204 bytes: GUISystem::Initialize
 // 0x00523DD0 pushes 0x204 before the constructor 0x00517790): the Scaleform
@@ -13,6 +14,19 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/ClassInfo.h"
 #include "ECBase/ECString.h"
+#include "GFxLoader.h"
+#include "gfx/GFxPlayer.h"
+#include "WStringMap.h"
+#include "NoWinClassMacros.h"
+#include "DefaultSet.h"
+#include "GuiCommands.h"
+#include "GUI/ScaleformAtlas.h"
+#include "SmartData/SmartObject.h"
+#include "Multithreading/SynchSafePointer.h"
+namespace Graphics
+{
+class Texture;
+}
 #include <vector>
 class GUICursorLeftButtonDblClickMessage;
 class GUICursorLeftButtonDownMessage;
@@ -112,19 +126,22 @@ class ScaleformManager : public Messages::MessageReceiver
     bool HandleMessage_GUICursorScrollUpMessage(const ::GUICursorScrollUpMessage &message);               // 0x005125E0
     bool HandleMessage_PlayMovieMessage(const ::PlayMovieMessage &message);                               // 0x00514C70
     bool HandleMessage_StopMovieMessage(const ::StopMovieMessage &message);                               // 0x00511A50
-    void RegisterHandler_GUICursorLeftButtonDblClickMessage();                                            // 0x00512EB0
-    void RegisterHandler_GUICursorLeftButtonDownMessage();                                                // 0x00512E20
-    void RegisterHandler_GUICursorLeftButtonUpMessage();                                                  // 0x00512F40
-    void RegisterHandler_GUICursorMiddleButtonDblClickMessage();                                          // 0x00513210
-    void RegisterHandler_GUICursorMiddleButtonDownMessage();                                              // 0x00513180
-    void RegisterHandler_GUICursorMiddleButtonUpMessage();                                                // 0x005132A0
-    void RegisterHandler_GUICursorRightButtonDblClickMessage();                                           // 0x00513060
-    void RegisterHandler_GUICursorRightButtonDownMessage();                                               // 0x00512FD0
-    void RegisterHandler_GUICursorRightButtonUpMessage();                                                 // 0x005130F0
-    void RegisterHandler_GUICursorScrollDownMessage();                                                    // 0x005128D0
-    void RegisterHandler_GUICursorScrollUpMessage();                                                      // 0x00512840
-    void RegisterHandler_PlayMovieMessage();                                                              // 0x00515150
-    void RegisterHandler_StopMovieMessage();                                                              // 0x005122A0
+    static void __fastcall RegisterHandler_GUICursorLeftButtonDblClickMessage(
+        ::MessageRegistry *registry);                                                                   // 0x00512EB0
+    static void __fastcall RegisterHandler_GUICursorLeftButtonDownMessage(::MessageRegistry *registry); // 0x00512E20
+    static void __fastcall RegisterHandler_GUICursorLeftButtonUpMessage(::MessageRegistry *registry);   // 0x00512F40
+    static void __fastcall RegisterHandler_GUICursorMiddleButtonDblClickMessage(
+        ::MessageRegistry *registry);                                                                     // 0x00513210
+    static void __fastcall RegisterHandler_GUICursorMiddleButtonDownMessage(::MessageRegistry *registry); // 0x00513180
+    static void __fastcall RegisterHandler_GUICursorMiddleButtonUpMessage(::MessageRegistry *registry);   // 0x005132A0
+    static void __fastcall RegisterHandler_GUICursorRightButtonDblClickMessage(
+        ::MessageRegistry *registry);                                                                    // 0x00513060
+    static void __fastcall RegisterHandler_GUICursorRightButtonDownMessage(::MessageRegistry *registry); // 0x00512FD0
+    static void __fastcall RegisterHandler_GUICursorRightButtonUpMessage(::MessageRegistry *registry);   // 0x005130F0
+    static void __fastcall RegisterHandler_GUICursorScrollDownMessage(::MessageRegistry *registry);      // 0x005128D0
+    static void __fastcall RegisterHandler_GUICursorScrollUpMessage(::MessageRegistry *registry);        // 0x00512840
+    static void __fastcall RegisterHandler_PlayMovieMessage(::MessageRegistry *registry);                // 0x00515150
+    static void __fastcall RegisterHandler_StopMovieMessage(::MessageRegistry *registry);                // 0x005122A0
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
@@ -144,30 +161,33 @@ class ScaleformManager : public Messages::MessageReceiver
     bool HandleMessage(const ::PlayMovieMessage &message);
     bool HandleMessage(const ::StopMovieMessage &message);
     // +0x00 vptr, +0x04 MessageReceiver::unk4 (base, 8 bytes)
-    unsigned char loader[0xC];               // +0x08 GFxLoader (0x0090C7A0 at 0x005178BC)
-    bool shuttingDown;                       // +0x14 (the library's name: 0 in the ctor 0x00517912 and
-                                             // Initialize 0x0051632A, 1 in the destructor 0x00517F09)
-    bool running;                            // +0x15 SetRunning 0x005118C0
-    unsigned char pad_0016[2];               // +0x16 unproven
-    unsigned char movieDefs[0x2C];           // +0x18 GuiMovieDefCache (0x00515CE0)
-    unsigned char movieViews[0x2C];          // +0x44 GuiMovieViewCache (0x00515E40)
-    unsigned char movies[0x10];              // +0x70 set of GuiMovie* (0x00515030)
-    unsigned char hoveredMovies[0x10];       // +0x80 vector of GuiMovie* (0x0040D610)
-    unsigned char draggedMovies[0x10];       // +0x90 ECDynArray of GuiMovie* (0x0040D610)
-    void *pressedMovie;                      // +0xA0 DispatchMouseDown 0x00512469
-    unsigned char pad_00A4[4];               // +0xA4 unproven
-    unsigned char commands[0x28];            // +0xA8 GuiCommands (0x00521AF0)
-    unsigned char atlas[0x68];               // +0xD0 GUI::ScaleformAtlas (0x005237A0)
-    unsigned char smartObject[0x58];         // +0x138 SmartData::SmartObject (0x005C5CA0
-                                             // at 0x005179B8)
-    unsigned char enableDebugMovie[0x10];    // +0x190 SmartData::Attribute<bool> (0x00478190)
-    unsigned char platform[0x28];            // +0x1A0 SmartData::Attribute<ECString> (0x00403280)
-    unsigned char keyboardFilter[0x1C];      // +0x1C8 std::wstring (0x004C0D90)
-    unsigned char sharedAtlasTextures[0x10]; // +0x1E4 ECDynArray of
-                                             // SynchSafePointer (0x004FC640)
-    unsigned char iconAtlasTextures[0x10];   // +0x1F4 same (0x00517A30); ends at 0x204, the
-                                             // allocation GUISystem::Initialize pushes
-                                             // (0x00523E04)
+    GFxLoader loader;  // +0x08 GFxLoader (0x0090C7A0 at 0x005178BC)
+    bool shuttingDown; // +0x14 (the library's name: 0 in the ctor 0x00517912 and
+                       // Initialize 0x0051632A, 1 in the destructor 0x00517F09)
+    bool running;      // +0x15 SetRunning 0x005118C0
+    bool unk16;
+    unsigned char pad17;                             // +0x16 unproven
+    WStringMap<GPtr<GFxMovieDef> > movieDefs;        // +0x18 GuiMovieDefCache (0x00515CE0)
+    WStringMap<GPtr<GFxMovieView> > movieViews;      // +0x44 GuiMovieViewCache (0x00515E40)
+    DefaultSet<GuiMovie *> movies;                   // +0x70 set of GuiMovie* (0x00515030)
+    ECBase::ECDynArray<GuiMovie *> hoveredMovies;    // +0x80 vector of GuiMovie* (0x0040D610)
+    ECBase::ECDynArray<GuiMovie *> draggedMovies;    // +0x90 ECDynArray of GuiMovie* (0x0040D610)
+    void *pressedMovie;                              // +0xA0 DispatchMouseDown 0x00512469
+    unsigned char pad_00A4[4];                       // +0xA4 unproven
+    GuiCommands commands;                            // +0xA8 GuiCommands (0x00521AF0)
+    ScaleformAtlas atlas;                            // +0xD0 GUI::ScaleformAtlas (0x005237A0)
+    SmartData::SmartObject smartObject;              // +0x138 SmartData::SmartObject (0x005C5CA0
+                                                     // at 0x005179B8)
+    SmartData::Attribute<bool> enableDebugMovie;     // +0x190 SmartData::Attribute<bool> (0x00478190)
+    SmartData::Attribute<ECBase::ECString> platform; // +0x1A0 SmartData::Attribute<ECString> (0x00403280)
+    ECBase::ECString keyboardFilter;                 // +0x1C8 std::wstring (0x004C0D90)
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >
+        sharedAtlasTextures; // +0x1E4 ECDynArray of
+                             // SynchSafePointer (0x004FC640)
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >
+        iconAtlasTextures; // +0x1F4 same (0x00517A30); ends at 0x204, the
+                           // allocation GUISystem::Initialize pushes
+                           // (0x00523E04)
 };
 } // namespace GUI
 typedef char ScaleformManager_size[sizeof(GUI::ScaleformManager) == 0x204 ? 1 : -1];

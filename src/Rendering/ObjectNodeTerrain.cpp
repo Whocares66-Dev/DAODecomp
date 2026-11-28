@@ -14,13 +14,6 @@ extern int g_terrainMaskTextureCounter;
 #include "Renderer/VertexStreamList.h"
 #include "ResourceHandle.h"
 
-// The interface-table bodies below receive the IObjectNodeTerrain subobject
-// (+0x180) as "this".
-static __forceinline GraphicsStructures::ObjectNodeTerrain *TerrainFromInterface(void *iface)
-{
-    return reinterpret_cast<GraphicsStructures::ObjectNodeTerrain *>((char *)iface - 0x180);
-}
-
 // FUNCTION: 0x005B1E90
 unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(void *name, float value)
 {
@@ -53,7 +46,7 @@ bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(int name, v
 // FUNCTION: 0x005B1F20
 bool GraphicsStructures::ObjectNodeTerrain::SetMatrixParameter(void *name, void *matrix)
 {
-    Graphics::MaterialObjectInstance *inst = TerrainFromInterface(this)->materialInstance;
+    Graphics::MaterialObjectInstance *inst = this->materialInstance;
     if (inst == 0)
         return false;
     inst->SetMatrixParameter(name, matrix, false);
@@ -81,7 +74,7 @@ void GraphicsStructures::ObjectNodeTerrain::GetMemoryFootprint(int *size, int *s
 }
 
 // FUNCTION: 0x005B1FD0
-GraphicsStructures::IObjectNodeTerrain::~IObjectNodeTerrain()
+inline GraphicsStructures::IObjectNodeTerrain::~IObjectNodeTerrain()
 {
 }
 
@@ -98,7 +91,7 @@ void GraphicsStructures::ObjectNodeTerrain::Render(void *context)
 // FUNCTION: 0x005B2050
 void *GraphicsStructures::ObjectNodeTerrain::LockVertexBuffer(unsigned int flags)
 {
-    ObjectNodeTerrain *self = TerrainFromInterface(this);
+    ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return 0;
     void *buffer = *(void **)((char *)self->mesh.Get() + 0x2C);
@@ -108,7 +101,7 @@ void *GraphicsStructures::ObjectNodeTerrain::LockVertexBuffer(unsigned int flags
 // FUNCTION: 0x005B2090
 void *GraphicsStructures::ObjectNodeTerrain::LockIndexBuffer(unsigned int flags)
 {
-    ObjectNodeTerrain *self = TerrainFromInterface(this);
+    ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return 0;
     void *buffer = *(void **)((char *)self->mesh.Get() + 0x30);
@@ -118,7 +111,7 @@ void *GraphicsStructures::ObjectNodeTerrain::LockIndexBuffer(unsigned int flags)
 // FUNCTION: 0x005B20D0
 void GraphicsStructures::ObjectNodeTerrain::UnlockVertexBuffer()
 {
-    ObjectNodeTerrain *self = TerrainFromInterface(this);
+    ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return;
     void *buffer = *(void **)((char *)self->mesh.Get() + 0x2C);
@@ -128,7 +121,7 @@ void GraphicsStructures::ObjectNodeTerrain::UnlockVertexBuffer()
 // FUNCTION: 0x005B2100
 void GraphicsStructures::ObjectNodeTerrain::UnlockIndexBuffer()
 {
-    ObjectNodeTerrain *self = TerrainFromInterface(this);
+    ObjectNodeTerrain *self = this;
     if (self->mesh.target == 0)
         return;
     void *buffer = *(void **)((char *)self->mesh.Get() + 0x30);
@@ -138,7 +131,7 @@ void GraphicsStructures::ObjectNodeTerrain::UnlockIndexBuffer()
 // FUNCTION: 0x005B2130
 void GraphicsStructures::ObjectNodeTerrain::SetTransform(void *sphere)
 {
-    ObjectNodeTerrain *self = TerrainFromInterface(this);
+    ObjectNodeTerrain *self = this;
     self->bounds = *(Math::Sphere *)sphere;
     self->flag240 = true;
     void **block = (void **)self->umbraBlock;
@@ -194,7 +187,7 @@ Renderer::LightState *GraphicsStructures::ObjectNodeTerrain::GetLightState()
 bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int height, void *nameV, void *nameA,
                                                                void *nameA2)
 {
-    ObjectNodeTerrain *terrain = TerrainFromInterface(this);
+    ObjectNodeTerrain *terrain = this;
     if (terrain->materialInstance != 0)
     {
         terrain->maskWidth = width;
@@ -226,7 +219,7 @@ void GraphicsStructures::ObjectNodeTerrain::SetMaskTexture(void *name,
                                                            Multithreading::SynchSafePointer<ResourceHandle> texture)
 {
     if (texture.target != 0)
-        TerrainFromInterface(this)->materialInstance->SetTextureParameterFromHandle(name, &texture);
+        this->materialInstance->SetTextureParameterFromHandle(name, &texture);
 }
 
 template <> void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
@@ -315,15 +308,9 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned 
 bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, int *height, int *pitch, void **bitsV,
                                                              void **bitsA, void **bitsA2)
 {
-    Multithreading::SynchSafePointer<Graphics::Texture> s1(
-        ((Graphics::MaterialObjectInstance *)*(void **)((char *)this - 0x30))
-            ->GetTextureParameter((char *)this + 0x3c));
-    Multithreading::SynchSafePointer<Graphics::Texture> s2(
-        ((Graphics::MaterialObjectInstance *)*(void **)((char *)this - 0x30))
-            ->GetTextureParameter((char *)this + 0x58));
-    Multithreading::SynchSafePointer<Graphics::Texture> s3(
-        ((Graphics::MaterialObjectInstance *)*(void **)((char *)this - 0x30))
-            ->GetTextureParameter((char *)this + 0x74));
+    Multithreading::SynchSafePointer<Graphics::Texture> s1(materialInstance->GetTextureParameter(&maskNameV));
+    Multithreading::SynchSafePointer<Graphics::Texture> s2(materialInstance->GetTextureParameter(&maskNameA));
+    Multithreading::SynchSafePointer<Graphics::Texture> s3(materialInstance->GetTextureParameter(&maskNameA2));
     if (s1.target != 0 && s2.target != 0 && s3.target != 0)
     {
         s1.Get()->Lock(width, height, pitch, bitsV);
@@ -337,12 +324,9 @@ bool GraphicsStructures::ObjectNodeTerrain::LockMaskTextures(int *width, int *he
 // FUNCTION: 0x005B2E40
 bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
 {
-    Multithreading::SynchSafePointer<Graphics::Texture> p1(
-        (*(Graphics::MaterialObjectInstance **)((char *)this - 0x30))->GetTextureParameter((char *)this + 0x3c));
-    Multithreading::SynchSafePointer<Graphics::Texture> p2(
-        (*(Graphics::MaterialObjectInstance **)((char *)this - 0x30))->GetTextureParameter((char *)this + 0x58));
-    Multithreading::SynchSafePointer<Graphics::Texture> p3(
-        (*(Graphics::MaterialObjectInstance **)((char *)this - 0x30))->GetTextureParameter((char *)this + 0x74));
+    Multithreading::SynchSafePointer<Graphics::Texture> p1(materialInstance->GetTextureParameter(&maskNameV));
+    Multithreading::SynchSafePointer<Graphics::Texture> p2(materialInstance->GetTextureParameter(&maskNameA));
+    Multithreading::SynchSafePointer<Graphics::Texture> p3(materialInstance->GetTextureParameter(&maskNameA2));
     if (p1.target != 0 && p2.target != 0 && p3.target != 0)
     {
         Graphics::Texture *t;
@@ -355,4 +339,13 @@ bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
         return true;
     }
     return false;
+}
+
+inline Math::Sphere::~Sphere()
+{
+}
+
+// FUNCTION: 0x005B2300
+GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()
+{
 }

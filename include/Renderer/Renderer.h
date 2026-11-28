@@ -55,7 +55,7 @@ class Renderer
     virtual void RecoverDevice();                   // slot 8, 0x00459400
     virtual void vf24();                            // slot 9 (GetDword_0x8)
     virtual void vf28();                            // slot 10 (GetDword_0x10)
-    virtual void vf2C();                            // slot 11
+    virtual Graphics::SwapChain *vf2C();            // slot 11
     virtual void *GetTargetTexture(void *out);      // slot 12, 0x0045AD90
     virtual MoviePlayerInternal *vf34();            // slot 13, 0x00870880 (folded getter mov
                                                     // eax,[ecx+0x78]: moviePlayer78)

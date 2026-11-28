@@ -98,3 +98,13 @@ void *ObjectNodeWeapontrail_Construct(void *mem, Object *owner, ObjectNodeBluepr
     return new (mem) ObjectNodeWeapontrail(owner, blueprint);
 }
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x005B1900
+GraphicsStructures::ObjectNodeWeapontrail::ObjectNodeWeapontrail(Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNode(owner, blueprint), previousRotation(0.0f, 0.0f, 0.0f, 1.0f)
+{
+    enabled = false;
+    resetPending = false;
+    fadeProgress = 0.0f;
+    fading = false;
+}

@@ -11,8 +11,14 @@ namespace Renderer
 struct VertexStreamEntry
 {
     void *stream;
-    unsigned int offset;
-    unsigned int unk8;
+    union {
+        unsigned int number;
+        unsigned int offset;
+    };
+    union {
+        unsigned int byteOffset;
+        unsigned int unk8;
+    };
     unsigned int stride;
 };
 

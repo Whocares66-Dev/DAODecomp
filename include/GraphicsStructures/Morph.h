@@ -14,6 +14,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "StringMap.h"
+#include "WStringMap.h"
 #include "Math/Vector3.h"
 
 class WideStringStream;
@@ -55,7 +56,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         void ApplyMaterialParams(void *material, bool flag);    // 0x005696E0
         void Release(void *manager);                            // 0x00569500 (~Morph passes its manager)
         void WriteXML(WideStringStream *stream,
-                      const std::wstring &name);                                 // 0x0056B500
+                      const ECBase::ECString &name);                             // 0x0056B500
         ECBase::ECDynArray<Math::Float4> *FindVector4ArrayParameter(void *name); // 0x00569090
         Vector3 unk4;                                                            // +0x04
         Graphics::VertexRenderStream *unk10; // +0x10 (MorphNodeXMLBuilder stores CreateVertexStream's result)
@@ -74,17 +75,18 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     ObjectNodeBlueprint *FindBlueprintNode(const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprintHandle,
                                            const ECBase::ECString &name); // 0x0056B400
     bool WriteXML(WideStringStream &stream);                              // 0x0056C6F0
-    void Write(unsigned int platformTag, void **outData,
-               unsigned int *outSize); // 0x0056FA20
+    unsigned char Write(unsigned int platformTag, void **outData,
+                        unsigned int *outSize); // 0x0056FA20
     struct NodeTemplates
     {
         unsigned int node, position, vector, factor;
     };
     static NodeTemplates AddNodeTemplates(Gff4::FlatFile *flatFile); // 0x0056F1B0
 
-    ECBase::ECString name;                      // +0x08 (AddMorphTargets assigns it with
-                                                // ECString::operator= 0x004C2AB0)
-    StringMap<NodeInfo> nodes;                  // +0x24 (ApplyMorph's FindOrDefault on +0x24)
+    ECBase::ECString name; // +0x08 (AddMorphTargets assigns it with
+                           // ECString::operator= 0x004C2AB0)
+    typedef StringMap<NodeInfo, ECBase::ECString> NodeMap;
+    NodeMap nodes;                              // +0x24 (ApplyMorph's FindOrDefault on +0x24)
     void *manager;                              // +0x8C (the constructor's argument)
     ECBase::ECDynArray<ECBase::ECString> unk90; // +0x90 (count constructor 0x0040D670)
     ECBase::ECDynArray<ECBase::ECString> unkA0; // +0xA0

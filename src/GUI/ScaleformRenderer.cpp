@@ -949,3 +949,11 @@ Renderer::ScaleformRenderer::~ScaleformRenderer()
     while (textures.pNext != &textures)
         static_cast<GTextureD3D9Impl *>(textures.pNext)->RemoveFromRenderer();
 }
+
+// FUNCTION: 0x00A202B0
+GTexture *Renderer::ScaleformRenderer::CreateTexture()
+{
+    GLock::Locker guard(&lock);
+    Renderer::GTextureD3D9Impl *t = new Renderer::GTextureD3D9Impl(this);
+    return t;
+}

@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class IRenderableNode;
+}
 
 namespace Graphics
 {
@@ -16,7 +20,7 @@ class IAnimatableNode
     virtual int *GetLocalTranslation() = 0;
     virtual void GetBindMatrices(float *, float *) = 0;
     virtual void *GetName() = 0;
-    virtual void vf2C();
+    virtual Graphics::IRenderableNode *vf2C();
     virtual void vf30();
 };
 } // namespace Graphics

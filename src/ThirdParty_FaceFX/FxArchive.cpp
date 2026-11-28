@@ -900,5 +900,10 @@ FxArchive &FUN_00A1C620(FxArchive &arc, float *values)
     return arc;
 }
 
+// FUNCTION: 0x00A0E530
+FxArchive::NameEntry::NameEntry(const FxString &value) : text(value, FxString::CopyBuffer())
+{
+}
+
 } // namespace Face
 } // namespace OC3Ent

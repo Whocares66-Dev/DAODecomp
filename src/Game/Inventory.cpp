@@ -398,3 +398,28 @@ void __cdecl Inventory::DeclarePlotItemsField(void *a, void *b)
 {
     ItemLocation::AddItemListToSchema((Gff4::Template *)a, (Gff4::RootedFile *)b, 0x3f53);
 }
+
+// FUNCTION: 0x0073FC70
+void Inventory::Save(Gff4::BlockRef *structure)
+{
+    backpack.Get()->Save(structure);
+    plotItems.Get()->Save(structure);
+    money.Get()->Save(structure);
+    Gff4::BlockRef *blk = structure;
+    if (!blk->HasField(0x3f63))
+        return;
+    Gff4::BlockRef outRef;
+    blk->GetStructFieldRef(&outRef, 0x3f63);
+    if (outRef.block == 0)
+        return;
+    RecipeArray *rec = craftingRecipes.GetValueAddress();
+    unsigned int n = rec->size();
+    outRef.ResizeList(n);
+    unsigned int k = 0;
+    while (k < n)
+    {
+        int v = (*rec)[k].Get();
+        outRef.SetListElementDword(k, &v);
+        ++k;
+    }
+}

@@ -303,3 +303,57 @@ void ExploredAreaMap::UpdateMapNoteVisibility()
         }
     }
 }
+
+#include <xmmintrin.h>
+
+// FUNCTION: 0x007C9A50
+bool ExploredAreaMap::NoExploredCellNear(const float *position)
+{
+    __declspec(align(16)) float low[4], high[4];
+    low[2] = 0.0f;
+    high[2] = 0.0f;
+    low[0] = position[0] - s_noExploredCellRadius;
+    low[1] = position[1] - s_noExploredCellRadius;
+    bool noneExplored = true;
+    int maxCell[2], minCell[2], cell[2];
+    minCell[0] = 0;
+    minCell[1] = 0;
+    maxCell[0] = 0;
+    maxCell[1] = 0;
+    cell[1] = 0;
+    high[0] = position[0] + s_noExploredCellRadius;
+    high[1] = s_noExploredCellRadius + position[1];
+
+    WorldToCell(low, minCell);
+    WorldToCell(high, maxCell);
+    if (minCell[0] < 0)
+        minCell[0] = 0;
+    if (minCell[1] < 0)
+        minCell[1] = 0;
+    if (maxCell[0] >= width)
+        maxCell[0] = width - 1;
+    if (maxCell[1] >= height)
+        maxCell[1] = height - 1;
+
+    // Reuse the bound vectors for the cell center and its offset from position.
+    low[0] = 0.0f;
+    low[1] = 0.0f;
+    low[2] = 0.0f;
+    for (cell[0] = minCell[0]; cell[0] <= maxCell[0]; ++cell[0])
+    {
+        for (cell[1] = minCell[1]; cell[1] <= maxCell[1]; ++cell[1])
+        {
+            if (IsCellExplored(cell))
+            {
+                CellToWorld(cell, low);
+                _mm_store_ps(high, _mm_sub_ps(_mm_load_ps(low), _mm_load_ps(position)));
+                float z = 0.0f;
+                float distanceSquared = high[1] * high[1] + high[0] * high[0] + z * z;
+                float radiusSquared = s_noExploredCellRadius * s_noExploredCellRadius;
+                if (distanceSquared < radiusSquared)
+                    noneExplored = false;
+            }
+        }
+    }
+    return noneExplored;
+}

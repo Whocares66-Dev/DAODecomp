@@ -1,7 +1,7 @@
 #pragma once
 #include <windows.h>
 #include <d3d9.h>
-#include "../ECBase/ECDynArray.h"
+#include "ECBase/ECDynArray.h"
 namespace D3DDriver
 {
 struct D3DStateChange
@@ -50,9 +50,13 @@ class D3DDeviceStateBlock
 {
   public:
     IDirect3DVertexShader9 *shader;
-    int pad8[0x1140 / 4];
+    BOOL vertexBool[16];
+    float vertexFloat[256][4];
+    int vertexInt[16][4];
     IDirect3DPixelShader9 *pixel;
-    int pad114c[0xf40 / 4];
+    BOOL pixelBool[16];
+    float pixelFloat[224][4];
+    int pixelInt[16][4];
     int rs[210];
     IDirect3DBaseTexture9 *tex[16];
     int tss[528];
@@ -61,7 +65,11 @@ class D3DDeviceStateBlock
     StreamSlot slots[16];
     int freq[16];
     IDirect3DIndexBuffer9 *indices;
-    D3DDeviceStateBlock();
+    D3DDeviceStateBlock()
+    {
+        Reset();
+    }
+    void Reset(); // 0x0086E490
     __forceinline D3DDeviceStateBlock(int)
     {
         int *p = &slots[0].a;
@@ -72,7 +80,7 @@ class D3DDeviceStateBlock
             p[2] = 0;
             p += 3;
         }
-        this->D3DDeviceStateBlock::D3DDeviceStateBlock();
+        Reset();
     }
 };
 class D3DStateStamps

@@ -395,13 +395,6 @@ static __forceinline Vector3f PositionXYZ(const Math::Vector4f &p)
     return Vector3f(*reinterpret_cast<const Vector3 *>(&p));
 }
 
-static __forceinline Vector3f operator-(const Vector3f &a, const Vector3f &b)
-{
-    Vector3f v;
-    *(__m128 *)&v = _mm_sub_ps(*(const __m128 *)&a, *(const __m128 *)&b);
-    return v;
-}
-
 // The resource name is the caller's temporary, converted from the literal at
 // the call.
 static __forceinline Renderer::FrameBufferResource *FindEffectResource(Renderer::FrameBufferEffect *effect,

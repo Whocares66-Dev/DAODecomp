@@ -6,6 +6,11 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 
+namespace Graphics
+{
+class GraphicsDriver;
+}
+
 namespace GraphicsStructures
 {
 class MeshChunk;
@@ -26,9 +31,12 @@ class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics:
     void SetDeviceBuffer0(Graphics::RenderStream *stream); // 0x005552B0 (folded: Stub::SetDword_0x2c)
     ECBase::ECString name;                                 // +0x08
     int unk24;                                             // +0x24 (1 after the constructors)
-    int ownsDeviceBuffers;                                 // +0x28
-    Graphics::RenderStream *deviceBuffer0;                 // +0x2C the vertex stream
-    Graphics::RenderStream *deviceBuffer1;                 // +0x30 the index stream
+    union {
+        int ownsDeviceBuffers;
+        Graphics::GraphicsDriver *driver;
+    };                                     // +0x28
+    Graphics::RenderStream *deviceBuffer0; // +0x2C the vertex stream
+    Graphics::RenderStream *deviceBuffer1; // +0x30 the index stream
     int unk34;
     ECBase::ECDynArray<MeshChunk *> chunks; // +0x38
     int unk48[4];

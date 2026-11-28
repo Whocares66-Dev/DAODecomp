@@ -85,7 +85,7 @@ void Morph::NodeInfo::Release(void *manager)
 // FUNCTION: 0x00569680
 void Morph::VisitResources(void *visitor)
 {
-    StringMap<NodeInfo>::Cursor pos = nodes.First();
+    NodeMap::Cursor pos = nodes.First();
     while (pos.second)
     {
         nodes.GetValue(pos).VisitResources(visitor);
@@ -113,10 +113,10 @@ bool Morph::WriteXML(WideStringStream &stream)
         *(stream << "<TintFile Name=\"").ResetWideStringStream(unkA0[i]) << "\"/>\n";
     }
 
-    StringMap<NodeInfo>::Cursor pos;
+    NodeMap::Cursor pos;
     for (nodes.Begin(pos); pos.second; nodes.Next(pos))
     {
-        const std::wstring &key = pos.second ? pos.first->first : nodes.name;
+        const ECBase::ECString &key = pos.second ? pos.first->first : nodes.name;
         nodes.GetValue(pos).WriteXML(&stream, key);
     }
 
@@ -174,7 +174,7 @@ void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
     *main += GetListByteSize() + sizeof(Morph);
     *main += name.size() * 2;
     int own = 0, shared = 0;
-    StringMap<NodeInfo>::Cursor pos = nodes.First();
+    NodeMap::Cursor pos = nodes.First();
     while (pos.second)
     {
         nodes.GetValue(pos).GetMemoryFootprint(&own, &shared);

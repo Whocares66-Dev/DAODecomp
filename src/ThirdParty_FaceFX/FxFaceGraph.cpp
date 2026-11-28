@@ -3,6 +3,8 @@
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include <new>
 
+bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
+
 namespace OC3Ent
 {
 namespace Face
@@ -292,6 +294,72 @@ FxFaceGraph::~FxFaceGraph()
 }
 
 // FUNCTION: 0x00A167E0 OC3Ent::Face::FxFaceGraph::`scalar deleting destructor'
+
+inline __declspec(noinline) bool FxFaceGraphNodeHash::Find(const char *text, FxFaceGraphNode *&out)
+{
+    unsigned int hash = 0x1505;
+    unsigned int length = strlen(text);
+    for (unsigned int i = 0; i < length; ++i)
+        hash = text[i] + hash * 33;
+    FxArray<FxFaceGraphNodeHashEntry> *bucket = &buckets[hash & 0x7ff];
+    FxFaceGraphNodeHashEntry *entry = bucket->data;
+    FxFaceGraphNodeHashEntry *end = entry + bucket->count;
+    for (; entry != end; ++entry)
+    {
+        if (::FUN_00A08DE0(entry->name, text))
+        {
+            ++hits;
+            out = entry->node;
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A15860
+void FxFaceGraph::FUN_00A15860(bool clear)
+{
+    unsigned n = nodes.count;
+    unsigned j = 0;
+    if (clear)
+    {
+        for (unsigned i = 0; i < n; ++i)
+        {
+            FxFaceGraphNode *node = nodes.data[i];
+            if (node)
+            {
+                void *p = static_cast<FxFaceGraphNode **volatile &>(node->nodes.data);
+                static_cast<FxFaceGraphNode **volatile &>(node->nodes.data) = 0;
+                unsigned size = static_cast<unsigned volatile &>(node->nodes.capacity);
+                static_cast<unsigned volatile &>(node->nodes.capacity) = 0;
+                static_cast<unsigned volatile &>(node->nodes.count) = 0;
+                FxFree(p, size * 4);
+            }
+        }
+    }
+    for (unsigned i = 0; i < n; ++i)
+    {
+        FxFaceGraphNode *node = nodes.data[i];
+        if (node)
+        {
+            for (unsigned end = node->links.count; j < end; ++j)
+            {
+                FxFaceGraphNodeLink *link = node->links.data + j;
+                FxFaceGraphNode *found = 0;
+                FxFaceGraphNode *indexed = 0;
+                if (hash)
+                {
+                    hash->Find(link->nameA.GetCString(), indexed);
+                    found = indexed;
+                }
+                node->links.data[j].FUN_00A12EB0(found);
+                if (found)
+                    found->nodes.PushBack(node);
+            }
+        }
+        j = 0;
+    }
+}
 
 } // namespace Face
 } // namespace OC3Ent

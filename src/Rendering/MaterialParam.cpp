@@ -353,9 +353,15 @@ void *Graphics::MaterialTextureParamRef::Create(void *name, void *samplerName, u
 
 // From src/Rendering/0x005107F0_Graphics_MaterialParam_GetSamplerName.cpp
 // FUNCTION: 0x005107F0
-std::string Graphics::MaterialParam::GetSamplerName() const
+ECBase::PoolCharString Graphics::MaterialParam::GetSamplerName() const
 {
-    return std::string("");
+    return ECBase::PoolCharString("");
 }
 
 } // namespace Graphics
+
+// FUNCTION: 0x005106E0
+ECBase::PoolCharString Graphics::MaterialTextureParam::GetSamplerName() const
+{
+    return samplerName;
+}

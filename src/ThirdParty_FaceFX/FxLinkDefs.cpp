@@ -1,3 +1,4 @@
+#include <intrin.h>
 // FxArray<T>::Reserve for the element types whose growth no matched function
 // defines: the units that construct these arrays with a reserved length call
 // it. Each moves the elements into a block of the new capacity: copy-construct
@@ -64,20 +65,13 @@ template <> void FxArray<float>::Reserve(unsigned int length)
     ReserveWords(*this, length);
 }
 
-// FxAnim's copy constructor, 0x00A0D020 (matched there with its source taken
-// by address).
-struct FUN_00A0D020
-{
-    FUN_00A0D020(const FxAnim &source);
-};
-
 template <> void FxArray<FxAnim>::Reserve(unsigned int length)
 {
     if (length > capacity)
     {
         FxAnim *storage = AllocateElements<FxAnim>(length);
         for (unsigned int i = 0; i < count; ++i)
-            new (storage + i) FUN_00A0D020(data[i]);
+            new (storage + i) FxAnim(data[i]);
         FxAnim *oldData = data;
         unsigned int oldCapacity = capacity;
         data = storage;
@@ -94,21 +88,43 @@ template <> void FxArray<FxBone>::Reserve(unsigned int length)
     ReserveObjects(*this, length);
 }
 
-template <> void FxArray<FxMasterBonePose>::Reserve(unsigned int length)
+template <> __forceinline FxArray<FxMasterBonePose>::FxArray(unsigned length)
 {
-    if (length > capacity)
+    if (!length)
+        static_cast<FxMasterBonePose *volatile &>(data) = 0;
+    else
+        static_cast<FxMasterBonePose *volatile &>(data) =
+            static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
+// FUNCTION: 0x00A187F0
+template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
+{
+    if (n > capacity)
     {
-        FxMasterBonePose *storage = AllocateElements<FxMasterBonePose>(length);
-        for (unsigned int i = 0; i < count; ++i)
-            new (storage + i) FxMasterBonePose(data[i]);
+        FxArray temp(n);
+        unsigned i = temp.count;
+        while (i < count)
+        {
+            const FxMasterBonePose *source = data + i;
+            FxMasterBonePose *dest = temp.data + i;
+            new (dest) FxMasterBonePose(source);
+            temp.count = i + 1;
+            i = temp.count;
+        }
+
         FxMasterBonePose *oldData = data;
-        unsigned int oldCapacity = capacity;
-        data = storage;
-        capacity = length;
-        FxMasterBonePose *end = oldData + count;
-        for (FxMasterBonePose *pose = oldData; pose != end; ++pose)
-            pose->bone.~FxBone();
-        FxFree(oldData, oldCapacity * sizeof(FxMasterBonePose));
+        data = temp.data;
+        temp.data = oldData;
+        _ReadWriteBarrier();
+        unsigned oldCapacity = capacity;
+        static_cast<volatile unsigned &>(capacity) = n;
+        static_cast<volatile unsigned &>(temp.capacity) = oldCapacity;
+        unsigned oldSize = count;
+        count = i;
+        temp.count = oldSize;
     }
 }
 

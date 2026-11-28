@@ -20,24 +20,43 @@ class FxArchive;
 void *__cdecl FxAlloc(unsigned int);
 void __cdecl FxFree(void *, unsigned int);
 class FxString;
-template <class T> class FxArray
+template <class T> struct FxArrayFields
+{
+    T *data;               // +0x0
+    unsigned int capacity; // +0x4 elements allocated
+    unsigned int count;    // +0x8 elements in use
+};
+
+template <class T> struct FxArrayStorage : public FxArrayFields<T>
+{
+};
+
+template <class T> class FxArray : public FxArrayStorage<T>
 {
   public:
     // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
-    FxArray() : data(0), capacity(0), count(0)
+    FxArray()
     {
+        data = 0;
+        capacity = 0;
+        count = 0;
     }
     // Inlined: zeroed, then the requested size reserved; a constant 0 allocates
     // nothing but leaves the exception frame the allocation needed
     // (FxAnimGroup::FxAnimGroup 0x00A0CC80).
-    explicit FxArray(unsigned int reserve) : data(0), capacity(0), count(0)
+    explicit FxArray(unsigned int reserve)
     {
+        data = 0;
+        capacity = 0;
+        count = 0;
         if (reserve)
             Reserve(reserve);
     }
     __forceinline FxArray(T *storage, unsigned int reserved, unsigned int length)
-        : data(storage), capacity(reserved), count(length)
     {
+        data = storage;
+        capacity = reserved;
+        count = length;
     }
     void Reserve(unsigned int count);
     void Clear();
@@ -49,10 +68,6 @@ template <class T> class FxArray
                                               // FxArray<FxAnimGroup> 0x00A0A240)
     void Remove(unsigned int index);          // FxArray<FxAnimGroup> 0x00A0A120
     FxArchive &Serialize(FxArchive &arc);     // FxArray<FxAnimGroup> 0x00A0A390
-
-    T *data;               // +0x0
-    unsigned int capacity; // +0x4 elements allocated
-    unsigned int count;    // +0x8 elements in use
 };
 
 template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *const &value)

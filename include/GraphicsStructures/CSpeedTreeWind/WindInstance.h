@@ -36,7 +36,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     };
     WindInstance(void *owner);
     virtual ~WindInstance();
-    virtual void vf04();
+    virtual float GetStrength();
     virtual void GetSmoothedOscillationValues(float *);
     virtual void vf0C();
     virtual void *GetWindMatrix(unsigned);

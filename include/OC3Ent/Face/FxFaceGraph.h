@@ -36,6 +36,7 @@ struct FxFaceGraphNodeHash
     ~FxFaceGraphNodeHash();                              // 0x00A1B900
     FxFaceGraphNodeHash();                               // 0x00A16270
     bool FUN_00A16010(const char *, FxFaceGraphNode **); // 0x00A16010
+    bool Find(const char *text, FxFaceGraphNode *&node); // 0x00A1A920
     void Clear();                                        // 0x00A1B690
 };
 

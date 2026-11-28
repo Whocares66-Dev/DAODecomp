@@ -43,7 +43,7 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *p1, bool p2, int p3)
     {
         void *key = bp->GetAddress_0xC0();
         GraphicsStructures::Morph::NodeInfo *info =
-            ((GraphicsStructures::Morph *)p1)->nodes.FindOrDefault(*(const std::wstring *)key);
+            ((GraphicsStructures::Morph *)p1)->nodes.FindOrDefault(*(const ECBase::ECString *)key);
         switch (p3)
         {
         case 0:

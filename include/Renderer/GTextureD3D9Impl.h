@@ -13,8 +13,10 @@ namespace Renderer
 class GTextureD3D9Impl : public GTextureImplNode
 {
   public:
-    GTextureD3D9Impl(void *renderer); // 0x00A27B60
-    virtual ~GTextureD3D9Impl();      // 0x00A283B0
+    GTextureD3D9Impl(void *renderer);                                               // 0x00A27B60
+    virtual ~GTextureD3D9Impl();                                                    // 0x00A283B0
+    virtual bool InitTexture(GImageBase *image, int targetWidth, int targetHeight); // 0x00A27D10
+    virtual GRenderer *GetRenderer() const;                                         // 0x0086A210
     virtual bool InitTexture(int width, int height, GImage::ImageFormat format, int mipmaps, int targetWidth,
                              int targetHeight); // 0x00A28190 (the library's InitDynamicTexture)
     virtual bool InitTextureFromFile(const char *pfilename, int targetWidth,

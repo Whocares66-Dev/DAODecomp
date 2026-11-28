@@ -94,8 +94,6 @@ void EnableTexturePool();
 } // namespace TexManager
 
 template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-template <>
-void ECBase::ECDynArray<IGameRenderOperation *>::GetRange(IGameRenderOperation ***first, IGameRenderOperation ***last);
 
 static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
@@ -1357,4 +1355,110 @@ void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation *task)
 Eclipse::IGraphicsInternal::~IGraphicsInternal()
 {
     FlushDeferredDeletes();
+}
+
+#include "GUI/GUISystem.h"
+
+extern unsigned char DAT_00C1EAD4;
+extern unsigned char g_finalScenePass;
+
+// FUNCTION: 0x00528BB0
+void Eclipse::IGraphicsInternal::EndFrame(bool present)
+{
+    static int s_scenesRendered;
+    unsigned char fbFlagSaved;
+    unsigned char frameEffectsSaved;
+    unsigned char dat1ead4Saved;
+    bool shadowsWere;
+    bool scenesFlag;
+    unsigned int i;
+    Graphics::ISceneInstance *scene;
+
+    frameEffectsSaved = g_frameEffectsEnabled;
+    shadowsWere = Renderer::ShadowMaps::IsEnabled();
+    fbFlagSaved = (g_currentFrameBufferEffects != 0) ? g_currentFrameBufferEffects->enabled : 0;
+    dat1ead4Saved = DAT_00C1EAD4;
+    Renderer::ShadowMaps::SetEnabled(0);
+    g_frameEffectsEnabled = false;
+    if (g_currentFrameBufferEffects != 0)
+        g_currentFrameBufferEffects->enabled = 0;
+    DAT_00C1EAD4 = 0;
+    scenesFlag = f_115;
+    f_115 = false;
+    renderThreadDriver->BeginScene();
+    TexManager::TextureManager::Get()->NoOp();
+
+    for (i = 0; i < offscreenScenes.size(); ++i)
+    {
+        scene = offscreenScenes[i];
+        if (scenesFlag)
+            scene->drawOnce = 1;
+        if (scene->IsActive())
+        {
+            ++s_scenesRendered;
+            g_finalScenePass = 0;
+            RenderScene(offscreenScenes[i]);
+        }
+    }
+
+    Renderer::ShadowMaps::SetEnabled(shadowsWere);
+    g_frameEffectsEnabled = frameEffectsSaved;
+    if (g_currentFrameBufferEffects != 0)
+        g_currentFrameBufferEffects->enabled = fbFlagSaved;
+    DAT_00C1EAD4 = dat1ead4Saved;
+    Renderer::ShadowMaps::Update(
+        scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera(scene58->GetCamera())));
+    if (gameRenderingFlag == 0)
+        renderer->Clear();
+    renderer->BeginRender(scene58->GetCamera());
+    if (s_worldVisible)
+    {
+        if (gameRenderingFlag != 0)
+            g_finalScenePass = 1;
+        RenderScene(scene58);
+    }
+    bool screenshotSaved = false;
+    if (gameRenderingFlag != 0)
+    {
+        if (g_GUISystem->guiVisible != 0)
+            DrawVignette();
+        if (screenshotName.size() != 0)
+        {
+            if (renderer != 0)
+            {
+                renderer->QueueScreenshot(Renderer::ShaderParameter(screenshotName, f148, f14C,
+                                                                    Renderer::ShaderParameter::Vec4I(), f150, 1, 4));
+                SaveScreenshots();
+                screenshotSaved = true;
+                hideInterface = 0;
+            }
+            screenshotName = g_emptyString;
+            f148 = 0;
+            f14C = 0;
+            f150 = 0;
+        }
+        DisplayMovies();
+        if (renderer->vf2C() != 0)
+            renderThreadDriver->BindSwapSurface(renderer->vf2C());
+        DrawGuiMovies();
+    }
+    DrawOverlaySceneAndConsole();
+    renderer->EndRender(scene58->GetCamera());
+    {
+        IGameRenderOperation **vbeg;
+        IGameRenderOperation **vend;
+        vecRange.GetRange(&vbeg, &vend);
+        IGameRenderOperation **q = vbeg;
+        IGameRenderOperation **end = vend;
+        for (; q < end; q++)
+        {
+            if ((*q)->pending)
+                (*q)->Execute();
+        }
+    }
+    renderThreadDriver->EndScene();
+    if (!screenshotSaved)
+        SaveScreenshots();
+    if (present)
+        renderer->PresentSurface();
 }

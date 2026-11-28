@@ -28,15 +28,7 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template <> inline __declspec(noinline) void std::vector<CGameEffect *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
+template __declspec(noinline) void std::vector<CGameEffect *>::_Tidy();
 
 template <> ECBase::ECDynArray<CGameEffect *>::ECDynArray(unsigned int count);
 template <> ECBase::ECDynArray<CGameEffect *>::ECDynArray(const ECBase::ECDynArray<CGameEffect *> &other);
@@ -58,7 +50,7 @@ struct ScopedVisualEffectParams : VisualEffectParams
     }
     __forceinline ~ScopedVisualEffectParams()
     {
-        reinterpret_cast<Stub *>(this)->FreeBuffer_0xC();
+        ReleaseTint();
     }
 };
 
@@ -129,7 +121,7 @@ bool EffectsManager::IsVisualUnstarted(SEffectsHolder *holder, CGameEffect *effe
         CCVisualEffect *v = VfxManager::Get()->Find(effect->vfxHandle);
         if (v != 0)
         {
-            return *(int *)((char *)v + 0x444) == 0;
+            return v->phase == 0;
         }
         effect->vfxHandle = holder->CreateVisualForEffect(effect);
     }
@@ -861,10 +853,10 @@ void EffectsManager::InitHandlerTables()
 {
     applyHandlers = (Handler *)::operator new(0x30);
     removeHandlers = (Handler *)::operator new(0x30);
-    for (int i = 0; i < 0x30; i += 4)
+    for (int i = 0; i < 12; ++i)
     {
-        *(int *)((char *)applyHandlers + i) = 0;
-        *(int *)((char *)removeHandlers + i) = 0;
+        applyHandlers[i] = 0;
+        removeHandlers[i] = 0;
     }
     applyHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::AppearStart);
     removeHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::FUN_007421D0);
@@ -925,5 +917,32 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
             holder->RunEventScript(reinterpret_cast<int>(ev));
         }
         StartEffectVisual(holder, effect, 0);
+    }
+}
+
+// FUNCTION: 0x0079F5D0
+void EffectsManager::ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcherVector *filter,
+                                           int (EffectsManager::*callback)(SEffectsHolder *, CGameEffect *))
+{
+    EffectList *list = holder->GetEffectList();
+    if (list == 0)
+    {
+        return;
+    }
+
+    bool changed = false;
+    ECBase::ECDynArray<CGameEffect *> effects(list->GetEffects());
+    for (unsigned i = 0; i < effects.size(); i++)
+    {
+        CGameEffect *effect = effects[i];
+        if (effect != 0 && filter->MatchesAll(effect) && (this->*callback)(holder, effect) == 1)
+        {
+            list->RemoveEffect(reinterpret_cast<void **>(&effect));
+            changed = true;
+        }
+    }
+    if (changed)
+    {
+        holder->MarkEffectsDirty();
     }
 }

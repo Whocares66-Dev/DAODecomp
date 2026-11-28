@@ -18,18 +18,18 @@ class GUITooltips : public GUI::GUIScene
     // declared: secondary table)
     GUITooltips(); // 0x00725410
 
-    char unkC0[40];  // +0xC0
-    char unkE8[40];  // +0xE8
-    char unk110[40]; // +0x110
-    char unk138[16]; // +0x138
-    char unk148[16]; // +0x148
-    char unk158[16]; // +0x158
-    char unk168[16]; // +0x168
-    char unk178[16]; // +0x178
-    char unk188[16]; // +0x188
-    char unk198[16]; // +0x198
-    char unk1A8[16]; // +0x1A8
-    char unk1B8[16]; // +0x1B8
+    SmartData::Attribute<ECBase::ECString> unkC0;  // +0xC0
+    SmartData::Attribute<ECBase::ECString> unkE8;  // +0xE8
+    SmartData::Attribute<ECBase::ECString> unk110; // +0x110
+    SmartData::Attribute<int> unk138;              // +0x138
+    SmartData::Attribute<int> unk148;              // +0x148
+    SmartData::Attribute<int> unk158;              // +0x158
+    SmartData::Attribute<float> unk168;            // +0x168
+    SmartData::Attribute<float> unk178;            // +0x178
+    SmartData::Attribute<float> unk188;            // +0x188
+    SmartData::Attribute<float> unk198;            // +0x198
+    SmartData::Attribute<float> unk1A8;            // +0x1A8
+    SmartData::Attribute<float> unk1B8;            // +0x1B8
 };
 } // namespace GUI
 typedef char GUI__GUITooltips_off_unkC0[offsetof(GUI::GUITooltips, unkC0) == 0xC0 ? 1 : -1];

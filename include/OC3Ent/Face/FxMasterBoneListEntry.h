@@ -17,6 +17,9 @@ struct FxMasterBonePose
     {
     }
 
+    explicit __forceinline FxMasterBonePose(const FxMasterBonePose *other) : index(other->index), bone(&other->bone)
+    {
+    }
     unsigned int index;
     FxBone bone;
 };

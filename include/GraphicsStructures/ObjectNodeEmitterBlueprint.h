@@ -49,8 +49,10 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
                                      void *blueprint); // 0x00560140
     void FinishLoading();                              // 0x00561E30
     void SampleSpawnVolume(Vector3 *outPosition,
-                           Vector3 *outNormal); // 0x00560010
-    ECBase::ECString *GetMaterialName();        // 0x00560060
+                           Vector3 *outNormal);    // 0x00560010
+    ECBase::ECString *GetSemanticName();           // 0x0087DE40
+    Graphics::IBaseObject *GetMeshParticleModel(); // 0x00560070
+    ECBase::ECString *GetMaterialName();           // 0x00560060
     ObjectNode *CreatePhysicsEmitter(char **cursor, void *a2, Object *owner, void *a4, void *a5,
                                      void *a6); // 0x00560E10
     ObjectNode *CreateStandardEmitter(char **cursor, void *a2, Object *owner, void *a4, void *a5,

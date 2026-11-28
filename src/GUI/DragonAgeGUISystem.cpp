@@ -535,7 +535,7 @@ int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 bool GUI::DragonAgeGUISystem::Initialize(void *arg)
 {
     bool bVar1 = GUISystem::Initialize(arg);
-    GuiCommands::RegisterDragonAgeCommands(reinterpret_cast<GuiCommands *>(scaleformManager->commands));
+    GuiCommands::RegisterDragonAgeCommands(&scaleformManager->commands);
     EclipseGame *game = EclipseGame::Get();
     if (game->f1E8 != 0)
         CacheScene(0x12);

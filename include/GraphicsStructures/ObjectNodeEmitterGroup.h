@@ -1,4 +1,8 @@
 #pragma once
+namespace Graphics
+{
+class IRenderableNode;
+}
 // GraphicsStructures::ObjectNodeEmitterGroup: a node holding several emitters
 // (0x250 bytes). ObjectNode (+0) and the renderable-node interface at +0x180
 // (vftables 0x00AF7E14, 0x00AF7DF4/DE0/DD4, 0x00AF7D44). Constructor
@@ -20,7 +24,7 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
                            ObjectNodeBlueprint *blueprint);  // 0x0053D7F0
     virtual ~ObjectNodeEmitterGroup();                       // 0x0053D9B0
     virtual void *GetName();                                 // 0x005B0F00
-    virtual void vf2C();                                     // Stub::GetThisPlus_0x180_OrNull
+    virtual Graphics::IRenderableNode *vf2C();               // Stub::GetThisPlus_0x180_OrNull
     virtual int GetKind();                                   // Stub::ReturnTwentyTwo
     virtual void CollectResourceFootprint(void *);           // Stub::NoOp_4
     virtual bool vf84(void *);                               // 33, Stub::ReturnFalse_4

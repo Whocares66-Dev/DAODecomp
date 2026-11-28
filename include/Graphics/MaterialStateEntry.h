@@ -5,11 +5,15 @@
 #include "ECBase/ECString.h"
 #include <map>
 #include <stddef.h>
-class MaterialStateEntry;
-class MaterialStateMap;
 
 namespace Graphics
 {
+struct MaterialStateMap
+{
+    std::map<unsigned int, unsigned int> values;
+    int unkC, unk10;
+};
+
 class MaterialStateEntry
 {
   public:
@@ -17,14 +21,13 @@ class MaterialStateEntry
     MaterialStateEntry &operator=(const MaterialStateEntry &o); // 0x004FA350
     ~MaterialStateEntry();                                      // 0x004FA860
 
-    int unk0;                 // +0x0
-    int unk4;                 // +0x4
-    int unk8;                 // +0x8
-    unsigned char unkC;       // +0xC
-    char pad_000D[0x3];       // +0xD nothing proves a field here
-    int unk10;                // +0x10
-    std::map<int, int> unk14; // +0x14, as in MaterialSamplerState
-    int unk20, unk24;
+    int unk0;           // +0x0
+    int unk4;           // +0x4
+    int unk8;           // +0x8
+    unsigned char unkC; // +0xC
+    char pad_000D[0x3]; // +0xD nothing proves a field here
+    int unk10;          // +0x10
+    MaterialStateMap unk14;
     ECBase::PoolCharString unk28; // +0x28
 };
 } // namespace Graphics

@@ -50,6 +50,13 @@ struct ItemLocationKeyTail
         field10 = -1;
         field14 = -1;
     }
+    explicit ItemLocationKeyTail(unsigned int slotNumber)
+    {
+        field10 = -1;
+        field14 = -1;
+        set = -1;
+        slot = slotNumber;
+    }
     ItemLocationKeyTail()
     {
         slot = 0xFF;
@@ -78,6 +85,10 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
         *reinterpret_cast<__int64 *>(&index) = headBits;
     }
     ItemLocationKey(const ItemLocationKeyHead &head) : ItemLocationKeyHead(head)
+    {
+    }
+    ItemLocationKey(const ItemLocationKeyHead &head, unsigned int slotNumber)
+        : ItemLocationKeyHead(head), ItemLocationKeyTail(slotNumber)
     {
     }
     ~ItemLocationKey()

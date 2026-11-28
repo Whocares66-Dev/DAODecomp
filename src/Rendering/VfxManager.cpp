@@ -53,29 +53,29 @@ extern unsigned long __stdcall FUN_0041E870(); // GetTickCount import thunk
 // padding.
 static __forceinline SmartData::Attribute<int> *EffectIdAttr(CCVisualEffect *effect)
 {
-    return (SmartData::Attribute<int> *)((char *)effect + 4);
+    return reinterpret_cast<SmartData::Attribute<int> *>(&effect->CGameObject_data);
 }
 static __forceinline unsigned int EffectOwner(CCVisualEffect *effect)
 {
-    return *(unsigned int *)((char *)effect + 0x450);
+    return effect->owner;
 }
 static __forceinline unsigned int EffectCrustTarget(CCVisualEffect *effect)
 {
-    return *(unsigned int *)((char *)effect + 0x454);
+    return effect->crustTarget;
 }
 static __forceinline unsigned char EffectCrustBound(CCVisualEffect *effect)
 {
-    return *((unsigned char *)effect + 0x440);
+    return effect->crustBound;
 }
 static __forceinline int EffectPhase(const CCVisualEffect *effect)
 {
     int phase;
-    memcpy(&phase, reinterpret_cast<const char *>(effect) + 0x444, sizeof(phase));
+    memcpy(&phase, &effect->phase, sizeof(phase));
     return phase;
 }
 
 // FUNCTION: 0x0079D410
-bool __stdcall VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
+bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
 {
     void *scene = g_graphics->GetCurrentScene();
     if (ownerInterface != 0)
@@ -176,7 +176,7 @@ bool VfxManager::SyncEffectToOwner(CCVisualEffect *effect)
 }
 
 // FUNCTION: 0x0079D690
-bool __stdcall VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, void *ownerModel)
+bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, void *ownerModel)
 {
     CCObject *owner = g_clientExoApp->GetObjectById(ownerId);
     if (owner != 0)
@@ -745,4 +745,48 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
         }
         ++index;
     }
+}
+
+// FUNCTION: 0x0079D9F0
+void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded, void *crustTarget)
+{
+    if (*effectHolder == 0)
+    {
+        return;
+    }
+    if (loaded)
+    {
+        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        {
+            if (!AddEffectToScene(*effectHolder, crustTarget))
+                goto remove;
+            CCArea *area = g_clientExoApp->GetAreaById(ownerId);
+            if (area == 0)
+            {
+                loaded &= AttachToOwnerModel(*effectHolder, ownerId, crustTarget);
+                SyncEffectToOwner(static_cast<CCVisualEffect *>(*effectHolder));
+            }
+            if (!loaded)
+                goto remove;
+            if (static_cast<CCVisualEffect *>(*effectHolder)->placement != 1)
+            {
+                static_cast<CCVisualEffect *>(*effectHolder)->AdvancePhase();
+            }
+            static_cast<CCVisualEffect *>(*effectHolder)->placement = 3;
+            if (area != 0)
+            {
+                CCVisualEffect *effect = static_cast<CCVisualEffect *>(*effectHolder);
+                effect->SetPosition(&effect->position);
+                effect = static_cast<CCVisualEffect *>(*effectHolder);
+                effect->SetOrientation(&effect->orientation.v);
+            }
+        }
+        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        {
+            return;
+        }
+    }
+remove:
+    list44.RemoveValue(*reinterpret_cast<CCVisualEffect **>(effectHolder));
+    pool.Release(effectHolder);
 }

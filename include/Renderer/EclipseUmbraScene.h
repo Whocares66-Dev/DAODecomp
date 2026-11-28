@@ -55,6 +55,11 @@ class EclipseUmbraScene
     virtual ~EclipseUmbraScene();                          // slot 0, 0x004672D0 (deleting 0x004675B0)
     virtual void SetMeshObjectsUmbraProperty0(bool value); // slot 1, 0x004671F0
 
+    void ResolveVisibilityAndDraw(ICameraInternal *view); // 0x00467050
+    void ResolveVisibilityAndDraw(void *view)
+    {
+        ResolveVisibilityAndDraw(static_cast<ICameraInternal *>(view));
+    }
     void AddObject(Graphics::IBaseObject *object);                        // 0x00467FF0
     void AddNode(Graphics::IRenderableNode *node);                        // 0x004678F0
     bool ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode); // 0x00466930
@@ -67,7 +72,6 @@ class EclipseUmbraScene
     void RemoveNode(Graphics::IRenderableNode *node);                     // 0x004675D0
     void RemoveObject(Graphics::IBaseObject *objectInterface);            // 0x00467670
     void SetCutoff(float value, bool force);                              // 0x004670C0
-    void ResolveVisibilityAndDraw(void *camera);                          // 0x00467050
     __forceinline void RemoveObject(void *objectInterface)
     {
         RemoveObject(static_cast<Graphics::IBaseObject *>(objectInterface));

@@ -681,3 +681,28 @@ template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
         result = CreateDrawBatch(declaration) != 0;
     return result;
 }
+
+#include "Physics/MaterialPrototype.h"
+
+// FUNCTION: 0x00550370
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics(
+    void *physicsWorld)
+{
+    if (emitterBlueprint->flags130 & 1)
+    {
+        Physics::MaterialPrototype *m = 0;
+        if (text.empty())
+        {
+            ECBase::ECString local;
+            ECBase::ECString::Format(&local, L"ObjectNodeEmitterSprite_%d", this);
+            text = local;
+        }
+        m = new Physics::MaterialPrototype();
+        m->unk0 = params.unkB4;
+        m->unk4 = 0.5f;
+        m->unk8 = params.unkB0;
+        m->name = text;
+        static_cast<Physics::IPhysicsScene *>(physicsWorld)->CreateMaterial(m);
+    }
+}

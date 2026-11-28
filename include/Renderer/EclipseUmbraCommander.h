@@ -20,6 +20,7 @@ class EclipseUmbraCommander : public Umbra::Commander
     {
     } // 0x0045C780
     virtual void command(unsigned int); // 0x0045C8E0
+    void DrawVisibleOnDirectDriver();   // 0x0045BEE0
     void FlushQueries();                // 0x0045C7C0
 
     EclipseUmbraScene *owner;            // +0x08

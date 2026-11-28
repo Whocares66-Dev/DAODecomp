@@ -8,7 +8,7 @@ class IWindInstance
     virtual ~IWindInstance()
     {
     }
-    virtual void vf04() = 0;
+    virtual float GetStrength() = 0;
     virtual void GetSmoothedOscillationValues(float *out3) = 0;
     virtual void vf0C() = 0;
     virtual void *GetWindMatrix(unsigned int index) = 0;

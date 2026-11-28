@@ -2,7 +2,7 @@
 // Drafted by tools/gen_headers.py for StringPairEntry: verify and fix; every
 // line is from what matched files prove. sizeof 0x3C (structs.csv / matched
 // files), 0 virtual slots own, 0 overrides.
-#include <string>
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 class StringPairEntry
@@ -10,9 +10,9 @@ class StringPairEntry
   public:
     StringPairEntry &operator=(const StringPairEntry &source); // 0x0069F7E0
 
-    int kind;            // +0x0
-    std::wstring first;  // +0x4
-    std::wstring second; // +0x20
+    int kind;                // +0x0
+    ECBase::ECString first;  // +0x4
+    ECBase::ECString second; // +0x20
 };
 typedef char StringPairEntry_off_kind[offsetof(StringPairEntry, kind) == 0x0 ? 1 : -1];
 typedef char StringPairEntry_off_first[offsetof(StringPairEntry, first) == 0x4 ? 1 : -1];

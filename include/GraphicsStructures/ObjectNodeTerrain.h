@@ -24,7 +24,20 @@ namespace GraphicsStructures
 class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
 {
   public:
-    ObjectNodeTerrain(void *owner, void *blueprint);         // 0x005B2720
+    static ObjectNodeTerrain *Create(void *memory, void *owner, void *blueprint); // 0x005B2B30
+    virtual float *GetWorldMatrix();                                              // 0x0055B430
+    virtual float *GetModelWorldMatrix();                                         // 0x005B0EE0
+    virtual void *GetName();                                                      // secondary table thunk 0x005B2480
+    virtual void *GetMaterialInstance();                                          // 0x0055B440
+    virtual int GetKind();                                                        // secondary table thunk 0x005B2490
+    virtual Graphics::IBaseObject *GetOwnerObject();                              // 0x00541610
+    virtual bool SetTextureParameter(void *name, void *texture);                  // 0x005B2260
+    virtual bool RemoveTextureParameter(unsigned int name);                       // 0x005B0CB0
+    virtual int GetRoomId();                                                      // 0x00564950
+    virtual void *GetBoundingSphere();                                            // 0x00537D70
+    virtual void GetWorldTranslationXYZ(float *out);                              // secondary table thunk 0x005B2430
+    virtual bool slot1E();                                                        // secondary table thunk 0x005B2450
+    ObjectNodeTerrain(void *owner, void *blueprint);                              // 0x005B2720
     virtual ~ObjectNodeTerrain();                            // slot 0, 0x005B2700 (body 0x005B2300)
     virtual void CollectResourceFootprint(void *visitor);    // 0x005B2210
     virtual void GetMemoryFootprint(int *size, int *shared); // 0x005B1F50
@@ -38,14 +51,14 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual Renderer::LightState *GetLightState();        // 0x005B2470
     // IObjectNodeTerrain's own slots (unnamed there): bodies take the interface
     // pointer as "this".
-    bool SetMatrixParameter(void *name, void *matrix); // 0x005B1F20
-    void *LockVertexBuffer(unsigned int flags);        // 0x005B2050
-    void *LockIndexBuffer(unsigned int flags);         // 0x005B2090
-    void UnlockVertexBuffer();                         // 0x005B20D0
-    void UnlockIndexBuffer();                          // 0x005B2100
-    void SetTransform(void *sphere);                   // 0x005B2130
-    void SetMaskTexture(void *name,
-                        Multithreading::SynchSafePointer<ResourceHandle> texture); // 0x005B2690
+    virtual bool SetMatrixParameter(void *name, void *matrix); // 0x005B1F20
+    virtual void *LockVertexBuffer(unsigned int flags);        // 0x005B2050
+    virtual void *LockIndexBuffer(unsigned int flags);         // 0x005B2090
+    virtual void UnlockVertexBuffer();                         // 0x005B20D0
+    virtual void UnlockIndexBuffer();                          // 0x005B2100
+    virtual void SetTransform(void *sphere);                   // 0x005B2130
+    virtual void SetMaskTexture(void *name,
+                                Multithreading::SynchSafePointer<ResourceHandle> texture); // 0x005B2690
     // The interface's overrides (the table at +0x180; "this" there is the
     // interface): Render 0x005B2010, GetLightState 0x005B2470, SetFloatParameter
     // 0x005B1E90, SetVectorParameter 0x005B1EC0, SetVector4ArrayParameter
@@ -55,13 +68,14 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     // UnlockIndexBuffer 0x005B2100, SetTransform 0x005B2130, CreateMaskTextures
     // 0x005B24A0, SetMaskTexture 0x005B2690, LockMaskTextures 0x005B2CC0,
     // UnlockMaskTextures 0x005B2E40, GetRoomId 0x00564950.
-    bool CreateMaskTextures(int width, int height, void *nameV, void *nameA,
-                            void *nameA2); // 0x005B24A0
+    virtual bool CreateMaskTextures(int width, int height, void *nameV, void *nameA,
+                                    void *nameA2); // 0x005B24A0
     virtual bool CreateMesh(void *vertices, unsigned int vertexCount, void *indices, unsigned int indexCount,
                             void *vertexDeclaration, int indexSize,
                             int unread); // slot 35, 0x005B2860
-    bool LockMaskTextures(int *width, int *height, int *pitch, void **bitsV, void **bitsA, void **bitsA2); // 0x005B2CC0
-    bool UnlockMaskTextures();                                                                             // 0x005B2E40
+    virtual bool LockMaskTextures(int *width, int *height, int *pitch, void **bitsV, void **bitsA,
+                                  void **bitsA2); // 0x005B2CC0
+    virtual bool UnlockMaskTextures();            // 0x005B2E40
 
     Multithreading::SynchSafePointer<ResourceHandle> mesh; // +0x1AC: the terrain mesh (vertex buffer at +0x2C, index
                                                            // buffer at +0x30)

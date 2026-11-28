@@ -501,3 +501,14 @@ GraphicsStructures::ObjectNodeCloth *__cdecl CreateObjectNodeCloth(
 {
     return new (memory) GraphicsStructures::ObjectNodeCloth(owner, blueprint);
 }
+
+void *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere()
+{
+    return const_cast<Math::Sphere *>(static_cast<const ObjectNodeCloth *>(this)->GetBoundingSphere());
+}
+
+// FUNCTION: 0x00563780
+const Math::Sphere *GraphicsStructures::ObjectNodeCloth::GetBoundingSphere() const
+{
+    return &clothBounds;
+}

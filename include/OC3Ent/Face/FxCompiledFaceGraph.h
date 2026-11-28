@@ -18,6 +18,10 @@ class FxFaceGraphNodeUserProperty;
 
 struct FxCompiledFaceGraphLink
 {
+    __forceinline FxCompiledFaceGraphLink(unsigned index, int type, const FxArray<float> &values)
+        : nodeIndex(index), linkFnType(type), params(values)
+    {
+    }
     __forceinline FxCompiledFaceGraphLink() : nodeIndex(~0u), linkFnType(-1), params(0)
     {
     }
@@ -47,6 +51,7 @@ typedef char FxCompiledFaceGraphLink_size[sizeof(FxCompiledFaceGraphLink) == 0x1
 
 struct FxCompiledFaceGraphNode
 {
+    int GetCompiledNodeType(FxFaceGraphNode *node);  // 0x00A19AC0
     int nodeType;                                    // +0x00
     FxName name;                                     // +0x04
     float nodeMin;                                   // +0x08

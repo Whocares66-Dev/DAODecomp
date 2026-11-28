@@ -728,3 +728,48 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
     return true;
 }
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x0055ABD0
+bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<float> *positions)
+{
+    unsigned count = (unsigned)positions->size();
+    if (count % 3 != 0)
+        return false;
+    bool result = false;
+    unsigned stride;
+    unsigned size;
+    void *declaration;
+    char *data = (char *)LockVertexBuffer(&declaration, &size);
+    stride = GetVertexStride(static_cast<VertexElement *>(declaration));
+    unsigned quotient = (int)size / (int)stride;
+    if (quotient > (unsigned)positions->size() / 3)
+    {
+        UnlockVertexBuffer();
+        return false;
+    }
+    {
+        VertexElement *decl = (VertexElement *)declaration;
+        if (decl->stream != -1)
+        {
+            // The executable loops on this same element when its usage is nonzero.
+            while (decl->usage != 0)
+            {
+            }
+            int offset = decl->unk4;
+            int vertexCount = (int)((unsigned)positions->size() / 3);
+            if (vertexCount > 0)
+            {
+                for (int j = 0; j < vertexCount; ++j)
+                {
+                    float *dst = (float *)(data + offset + j * stride);
+                    dst[0] = *positions->GetOrDefault(j * 3);
+                    dst[1] = *positions->GetOrDefault(j * 3 + 1);
+                    dst[2] = *positions->GetOrDefault(j * 3 + 2);
+                }
+            }
+            result = true;
+        }
+        UnlockVertexBuffer();
+        return result;
+    }
+}

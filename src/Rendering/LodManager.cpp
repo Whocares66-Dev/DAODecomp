@@ -593,3 +593,30 @@ void LodManager::Update(float deltaTime)
         ++i;
     }
 }
+
+#include "GameModeController.h"
+// FUNCTION: 0x00618A90
+void LodManager::UpdateObjectBand(unsigned int id)
+{
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0)
+    {
+        float dist = BandDistance(obj, false);
+        int band = obj->lodClass;
+        DistanceEntry buf(id, dist);
+        if (dist > bands[2].f4)
+        {
+            PutInBand(&buf, 3, obj);
+            return;
+        }
+        if (band == 0)
+        {
+            if (g_clientExoApp->GetGameModeController()->GetGameMode() == 0)
+            {
+                PutInBand(&buf, 0, obj);
+                return;
+            }
+        }
+        lists[band].push_back(buf);
+    }
+}

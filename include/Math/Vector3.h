@@ -20,6 +20,8 @@
 // Members are declared here as their users move onto this header; each with its
 // address.
 
+struct Vector3f;
+
 struct Vector3
 {
     float x, y, z;
@@ -59,7 +61,8 @@ struct Vector3
     } // 0x0057C4F0
 
     static Vector3 *Normalized(Vector3 *__restrict out,
-                               const Vector3 *v); // 0x00451A30 (also 0x0057BEC0)
+                               const Vector3 *v);  // 0x00451A30 (also 0x0057BEC0)
+    static Vector3f Normalized(const Vector3f &v); // 0x00451A30, aligned input and result
     static void __cdecl NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB); // 0x0057BDF0
     static Vector3 __cdecl Normalized(const Vector3 &v); // 0x00451A30 (return-by-value ABI)
     static bool Equals(const Vector3 *a,

@@ -39,7 +39,7 @@ class D3DVertexStream : public Graphics::VertexRenderStream
         return size1C;
     }
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *) = 0;
-    virtual void vf18() = 0;
+    virtual unsigned char *vf18() = 0;
     virtual void vf1C() = 0;
     unsigned int size1C;
 };
@@ -56,7 +56,7 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     virtual void *Lock(unsigned, unsigned, unsigned);
     virtual void Unlock();
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
-    virtual void vf18();
+    virtual unsigned char *vf18();
     virtual void vf1C();
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
