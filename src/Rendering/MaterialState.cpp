@@ -1,4 +1,5 @@
 #include "Graphics/MaterialState.h"
+#include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "G2DA.h"

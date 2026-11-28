@@ -1491,3 +1491,78 @@ ECBase::ECString Journal::GetStoryPlotResRef()
 {
     return storyPlot;
 }
+
+static __forceinline unsigned int JournalEntryCount(const ECBase::ECDynArray<JournalEntry *> &entries)
+{
+    JournalEntry **first = entries.RawFirst();
+    const ECBase::ECDynArray<JournalEntry *> *range = 0;
+    if (first)
+    {
+        range = &entries;
+    }
+    return first ? static_cast<unsigned int>(range->RawLast() - first) : 0;
+}
+
+// FUNCTION: 0x006F5040
+void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
+                          const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
+                          const ECBase::ECString &offerId, const ECBase::ECString &areaName, const bool &completed,
+                          const bool &updated)
+{
+    LocString &key = const_cast<LocString &>(name);
+    if (FindEntryIndexByName(key, completedPlots) != -1)
+        return;
+
+    unsigned int index = FindEntryIndexByName(key, plotList);
+    if (index != static_cast<unsigned int>(-1))
+    {
+        JournalEntry *entry = (*plotList.GetValueAddress())[index];
+        entry->description.Set(description);
+        entry->updated.Set(true);
+    }
+    else
+    {
+        JournalEntry *entry = new JournalEntry();
+        entry->resRef.Set(resRef);
+        entry->unk80.Set(name);
+        entry->description.Set(description);
+        entry->areaTag.Set(areaTag);
+        entry->name.Set(areaName);
+        entry->completed.Set(completed);
+        entry->updated.Set(updated);
+        entry->offerId.Set(offerId);
+        if (!parentPlot.empty())
+        {
+            if (IsInPlotGroups(const_cast<ECBase::ECString *>(&parentPlot)))
+            {
+                entry->name.Set(parentPlot);
+                FindGroup(*entry->name.GetValueAddress())->AssignIdIfUnset();
+            }
+            else
+            {
+                entry->parentPlot.Set(parentPlot);
+            }
+        }
+        ECBase::ECDynArray<JournalEntry *> *plots = plotList.GetValueAddress();
+        plots->push_back(entry);
+        if (!activePlot.Get())
+            SetActivePlot(const_cast<ECBase::ECString *>(&resRef));
+
+        for (unsigned int i = 0; i < JournalEntryCount(orphans); ++i)
+        {
+            JournalEntry *orphan = orphans[i];
+            JournalEntry *removal = orphan;
+            ECBase::ECString *parent = orphan->parentPlot.GetValueAddress();
+            if (parent->EqualsNoCase(resRef))
+            {
+                UpdateEntry(*orphan->resRef.GetValueAddress(), *orphan->unk80.GetValueAddress(),
+                            *orphan->description.GetValueAddress(), *parent, *orphan->areaTag.GetValueAddress(),
+                            *orphan->offerId.GetValueAddress(), L"", false, true);
+                orphans.RemoveValue(removal);
+                delete orphan;
+                --i;
+            }
+        }
+    }
+    plotList.NotifyObservers();
+}

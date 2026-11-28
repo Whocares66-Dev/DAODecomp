@@ -10672,3 +10672,67 @@ void CCCreature::UpdatePerception()
         stealthCheckCountdown = 0;
     }
 }
+
+extern unsigned int DAT_00AF0468;
+
+template <>
+CCCreature::SoundSetMap::size_type CCCreature::SoundSetMap::_Mybase::count(const ECBase::ECString &key) const;
+
+// FUNCTION: 0x006BD0E0
+void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
+{
+    ECBase::ECString *name = static_cast<ECBase::ECString *>(nameArg);
+    if (soundSetName == *name)
+    {
+        return;
+    }
+    if (!soundSetName.empty())
+    {
+        SoundManager::Get()->UnloadProject(&soundSetName, 0);
+    }
+    soundSetName = *name;
+    if (static_cast<unsigned char>(flag))
+    {
+        soundSetName_988 = *name;
+    }
+    if (!name->empty())
+    {
+        if (SoundManager::Get()->LoadProject(name, 0))
+        {
+            ECBase::ECString propName(L"Disable2DAProbabilities");
+            ECBase::ECString groupName(L"VO");
+            int propVal = 0;
+            SoundManager::Get()->GetProjectGroupProperty(*name, &groupName, &propName, &propVal);
+            if (propVal == 1)
+            {
+                unk969 = true;
+            }
+            ECBase::ECString tableName;
+            ECBase::ECString::Format(&tableName, L"sse_%ls", name->c_str());
+            GdaStore *store = g_rules->gdaStore;
+            C2DASource *table = store->FindTableByName(&tableName);
+            if (table != 0)
+            {
+                int rowCount = table->vf14();
+                int col = table->FindColumn(0xd7bb7367);
+                for (int row = 0; row < rowCount; ++row)
+                {
+                    int entryId;
+                    bool hasEntry = table->GetIntByIndices(row, col, &entryId);
+                    if (hasEntry)
+                    {
+                        ECBase::ECString fxe = ECBase::ECString(static_cast<long>(entryId), 0) + L"_m.fxe";
+                        if (static_cast<unsigned char>(soundSetData.map.count(fxe)) == 0)
+                        {
+                            Resources res = Resources::FindNoWait(&fxe, DAT_00AF0468);
+                            if (res.State() != 3)
+                            {
+                                soundSetData.InsertName(fxe, &res);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -124,7 +124,7 @@ class IBaseObject : public IMemoryFootprint
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
                                  void *preset);                    // slot 52, 0x0054EE40
-    virtual void BindEmittersToPhysics(IBaseObject *object);       // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
+    virtual int BindEmittersToPhysics(IBaseObject *object);        // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
                                                                    // passes the attached object as IBaseObject, with
                                                                    // the null-checked conversion)
     virtual void UnbindEmittersFromPhysics(void *effectInterface); // slot 54, 0x0054E0C0

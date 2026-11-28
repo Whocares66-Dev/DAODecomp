@@ -240,14 +240,14 @@ class Object : public Graphics::IAnimatable,
                                   bool highLod); // slot 50, 0x0054A2E0
     virtual bool ClearMorph();                   // slot 51, 0x0054ECA0
     virtual bool AddMorphTargets(const ECBase::ECString *name,
-                                 void *preset);                        // slot 52, 0x0054EE40
-    virtual void BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
-                                                                       // passes the attached object as IBaseObject)
-    virtual void UnbindEmittersFromPhysics(void *effectInterface);     // slot 54, 0x0054E0C0
-    virtual bool AttachEffectObject(void *effectObject);               // slot 55, 0x00543BD0
-    virtual void DetachEffectObject(void *effectObject);               // slot 56, 0x00543CC0
-    virtual void ReleaseDependents();                                  // slot 57, 0x00549690
-    virtual void RebindDependents();                                   // slot 58, 0x00549740
+                                 void *preset);                       // slot 52, 0x0054EE40
+    virtual int BindEmittersToPhysics(Graphics::IBaseObject *object); // slot 53, 0x0054DD80 (ret 4; AttachToObjectNode
+                                                                      // passes the attached object as IBaseObject)
+    virtual void UnbindEmittersFromPhysics(void *effectInterface);    // slot 54, 0x0054E0C0
+    virtual bool AttachEffectObject(void *effectObject);              // slot 55, 0x00543BD0
+    virtual void DetachEffectObject(void *effectObject);              // slot 56, 0x00543CC0
+    virtual void ReleaseDependents();                                 // slot 57, 0x00549690
+    virtual void RebindDependents();                                  // slot 58, 0x00549740
     virtual bool AttachToObjectNodeByHandle(unsigned int handle,
                                             const ECBase::ECString *nodeName); // slot 59, 0x005427B0
     virtual bool AttachToObjectNode(Object *targetObject, ObjectNode *targetNode, const ECBase::ECString *nodeName,
@@ -408,9 +408,9 @@ class Object : public Graphics::IAnimatable,
     void SetPhysicsObject(Physics::PhysicsObject *physicsObject); // 0x00542720
     void SyncUmbraProxyVisibility();                              // 0x00543B40
     void TakeOverFrom(Object *source, bool takePhysics,
-                      bool copyMaterials);                                   // 0x0054E180
-    bool BindCrustEmittersToPhysics(Object *effectObject);                   // 0x0054B760
-    static bool __stdcall BindEmittersToFollowedActorShapes(Object *object); // 0x00548A70
+                      bool copyMaterials);                  // 0x0054E180
+    bool BindCrustEmittersToPhysics(Object *effectObject);  // 0x0054B760
+    bool BindEmittersToFollowedActorShapes(Object *object); // 0x00548A70
 
     // 0x00BF7D78 (the address library's name): the export value taken past the
     // end of exportValues (FindExportValueByTarget 0x00547C10, GetMemoryFootprint

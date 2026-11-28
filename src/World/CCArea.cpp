@@ -125,6 +125,8 @@ template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size
 #include "Gff4/Template.h"
 #include "GroupHostility.h"
 #include "AIEventList.h"
+#include "ClientAIMaster.h"
+#include "CProjectileManager.h"
 #include "Quaternion.h"
 #include "CCTriggerTrap.h"
 #include "CCTriggerAreaTransition.h"
@@ -3972,4 +3974,72 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, void *position, void *or
     entry.free = false;
     pooledVfx.push_back(entry);
     return handle;
+}
+
+// FUNCTION: 0x00684760
+void CCArea::DestroyContents()
+{
+    SetSceneActive(false);
+
+    ClientAIMaster *aiMaster = g_clientExoApp->clientAIMaster;
+    int count = static_cast<int>(soundObjectIds.InlineSize());
+    for (int i = 0; i < count; ++i)
+    {
+        CCSoundObject *sound = g_clientExoApp->GetSoundObjectById(soundObjectIds[i]);
+        if (sound != 0)
+        {
+            aiMaster->UnregisterObject(sound);
+            delete sound;
+        }
+    }
+    soundObjectIds.FUN_005198D0(false);
+
+    DestroyOwnedObjects();
+    VfxManager::Get()->DestroyAllEffects();
+    g_clientExoApp->projectileManager->ClearProjectiles();
+    DeleteListedObjects();
+    DestroyAllMobileObjects();
+    UnregisterFromWorld();
+
+    AIEventList *events = reinterpret_cast<AIEventList *>(&expansions);
+    int empty;
+    if (!events->IsEmpty())
+    {
+        do
+        {
+            ExpansionEntry *entry = static_cast<ExpansionEntry *>(events->PopFront());
+            delete entry;
+            empty = events->IsEmpty();
+        } while (empty == 0);
+    }
+
+    void *areaInfo = idInfo;
+    if (areaInfo)
+    {
+        ::operator delete(areaInfo);
+        idInfo = 0;
+    }
+
+    CCModule *module = g_clientExoApp->GetModule();
+    if (module != 0)
+    {
+        module->RemoveNamedSlot(&tag, CGameObject_data.Get());
+    }
+
+    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->unk174)
+    {
+        ECBase::ECString rimName = layoutName + L".rim";
+        ECResMan::Manager()->ReleaseRim(rimName);
+    }
+
+    chunkManager_658->Unload();
+    nodePools[0].DeleteAllVirtual(0);
+    nodePools[1].DeleteAllVirtual(0);
+    ResetCreatureTreePools();
+
+    if (SoundManager::Get()->music != 0)
+    {
+        SoundManager *soundManager = SoundManager::Get();
+        soundManager->music->SetIntensity(0.0f, 0.0f);
+    }
 }

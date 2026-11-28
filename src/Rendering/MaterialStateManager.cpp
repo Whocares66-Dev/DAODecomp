@@ -1,5 +1,8 @@
 #include <vector>
 #include "Graphics/MaterialStateManager.h"
+#include "Graphics/MaterialStateBuilderXML2.h"
+#include "Resources.h"
+#include "XMLParser2/IXMLParser.h"
 
 #include <utility>
 #include "Stub.h"
@@ -418,4 +421,55 @@ Graphics::MaterialStateManager *Graphics::MaterialStateManager::Get()
 {
     static MaterialStateManager s_instance;
     return &s_instance;
+}
+
+namespace Graphics
+{
+bool __cdecl IsValidResourceName(const ECBase::ECString &name);
+}
+
+namespace XMLParser2
+{
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+} // namespace XMLParser2
+
+extern unsigned int DAT_00AF046C;
+static const ECBase::ECString s_fileExtension(L".xml");
+
+// FUNCTION: 0x004FC720
+Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(ECBase::ECString *name,
+                                                                                               GraphicsDriver *device)
+{
+    ECBase::ECString fileName(*name);
+    fileName.append(s_fileExtension);
+    if (fileName.length() > 32)
+    {
+        fileName = s_defaultStateName + s_fileExtension;
+    }
+    else if (!IsValidResourceName(fileName))
+    {
+        fileName = s_defaultStateName + s_fileExtension;
+    }
+
+    Multithreading::SynchSafePointer<MaterialState> result(0);
+    Resources resource = Resources::Find(fileName, DAT_00AF046C);
+    if (resource.resource)
+    {
+        XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(resource.Data(), resource.Size());
+        MaterialStateBuilderXML2 *builder = new MaterialStateBuilderXML2(parser, device);
+        bool parsed = parser->Parse();
+        if (parsed == true)
+            result = builder->TakeResult();
+        XMLParser2::DestroyXMLParser(parser);
+        delete builder;
+    }
+
+    if (result.IsValid())
+    {
+        if (*result.Get()->GetName() != name)
+            result.Get()->SetName(*name);
+        Register(result);
+    }
+    return result;
 }

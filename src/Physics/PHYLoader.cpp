@@ -11,7 +11,7 @@
 #include "Resources.h" // verified class header (tools/adopt.py)
 #include "dao_vc8_intrin.h"
 
-#pragma intrinsic(_WriteBarrier, _ReadBarrier)
+#pragma intrinsic(_WriteBarrier, _ReadBarrier, _ReadWriteBarrier)
 
 template <>
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
@@ -250,4 +250,50 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
         } while (remaining != 0);
     }
     part->EndCollisionObject();
+}
+
+static __forceinline unsigned ReadPhyNodeCount(const unsigned *p)
+{
+    _ReadWriteBarrier();
+    return *p;
+}
+
+// FUNCTION: 0x0058BA10
+void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
+{
+    ECBase::ECString nodeName = reader->ReadWStringById(6000, ECBase::ECString());
+    part->BeginNode(nodeName);
+
+    union {
+        Gff4::ListPtr listRef;
+        Gff4::GenericRef genericRef;
+    } ref;
+    reader->GetListPtrById(&ref.listRef, 6999);
+    const unsigned *list = static_cast<const volatile Gff4::ListPtr &>(ref.listRef).list;
+    unsigned count = list ? *list : 0;
+    _WriteBarrier();
+    if (count > 0)
+    {
+        const unsigned imageSize = ref.listRef.imageSize;
+        Block *block = ref.listRef.block;
+        const unsigned *offsetWord = list + 2;
+        unsigned remaining = count;
+        for (unsigned i = 0; i < ReadPhyNodeCount(&remaining); ++i)
+        {
+            ref.genericRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
+            Gff4::StructReader child;
+            ref.genericRef.GetStructReader(reinterpret_cast<unsigned int *>(&child));
+            const int label = child.GetTemplateView().GetLabel();
+            if (label == 0x65646f6e || label == 0x6868736d)
+            {
+                ReadPHYNode(&child);
+            }
+            else if (label == 0x6a626f63)
+            {
+                ReadPHYCollisionObject(&child);
+            }
+            offsetWord += 2;
+        }
+    }
+    part->EndNode();
 }

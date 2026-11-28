@@ -1,29 +1,14 @@
 #include "Graphics/MaterialStateBuilderXML2.h"
 #include "Stub.h"
+#include "Graphics/MaterialState.h"
+
+#include "String/String.h"
 
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
 // wchar_t*) (0x004C2630).
 template <>
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
     const wchar_t *);
-
-// Graphics/MaterialState.h does not yet declare AddDeviceState (0x004FA430) or
-// AddSamplerState (0x004FB8B0); keep this local view until MaterialState.h adds
-// them.
-namespace Graphics
-{
-class MaterialState
-{
-  public:
-    char pad0[0x5c];
-    Multithreading::SynchSafePointer<int> weak;
-    char pad1[0x38];
-    MaterialState(void *, int);
-    void AddDeviceState(void *, void *);
-    void AddSamplerState(int, void *, void *, void *);
-    void IsValid();
-};
-} // namespace Graphics
 
 // From
 // src/Rendering/0x0050EE50_Graphics_MaterialStateBuilderXML2_StartElement.cpp
@@ -43,16 +28,16 @@ void Graphics::MaterialStateBuilderXML2::StartElement(unsigned short *name, unsi
         {
             return;
         }
-        object = new Graphics::MaterialState(deviceHandle, 1);
-        synch = Multithreading::SynchSafePointer<MaterialBuilderTemp>(object);
-        object->weak.MakeWeak();
+        object = new Graphics::MaterialState(deviceHandle);
+        synch = Multithreading::SynchSafePointer<MaterialState>(object);
+        object->self.MakeWeak();
     }
     ReadAttributes(attrs);
 }
 
 static __forceinline bool EqualsPoolStr(const ECBase::PoolString *a, const wchar_t *s)
 {
-    return String::EqualsNoCase(a, ECBase::PoolString(s)) == 0;
+    return String::EqualsNoCase(a, &ECBase::PoolString(s)) == 0;
 }
 
 // From
@@ -70,25 +55,25 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short **attrs)
                 if (_wcsicmp((const wchar_t *)attrs[i], L"Name") == 0 ||
                     _wcsicmp((const wchar_t *)attrs[i], L"ID") == 0)
                 {
-                    if (String::EqualsNoCase(a, ECBase::PoolString(L"MaterialState", 13)) == 0)
+                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"MaterialState", 13)) == 0)
                     {
                         synch.Get()->SetName(ECBase::ECString((const wchar_t *)attrs[i + 1]));
                     }
                 }
                 else if (_wcsicmp((const wchar_t *)attrs[i], L"State") == 0)
                 {
-                    if (String::EqualsNoCase(a, ECBase::PoolString(L"DeviceState", 11)) == 0)
+                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"DeviceState", 11)) == 0)
                     {
                         s24 = ECBase::ECString((const wchar_t *)attrs[i + 1]);
                     }
-                    else if (String::EqualsNoCase(a, ECBase::PoolString(L"SamplerState", 12)) == 0)
+                    else if (String::EqualsNoCase(a, &ECBase::PoolString(L"SamplerState", 12)) == 0)
                     {
                         s5c = ECBase::ECString((const wchar_t *)attrs[i + 1]);
                     }
                 }
                 else if (_wcsicmp((const wchar_t *)attrs[i], L"Value") == 0)
                 {
-                    if (String::EqualsNoCase(a, ECBase::PoolString(L"DeviceState", 11)) == 0)
+                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"DeviceState", 11)) == 0)
                     {
                         s40 = ECBase::ECString((const wchar_t *)attrs[i + 1]);
                     }
@@ -106,7 +91,7 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short **attrs)
                 }
                 else if (_wcsicmp((const wchar_t *)attrs[i], L"SamplerName") == 0)
                 {
-                    if (String::EqualsNoCase(a, ECBase::PoolString(L"SamplerState")) == 0)
+                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"SamplerState")) == 0)
                     {
                         s94 = ECBase::ECString((const wchar_t *)attrs[i + 1]);
                     }
@@ -142,12 +127,12 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
         bool bDev = String::EqualsNoCase(top, &ECBase::PoolString(L"DeviceState")) == 0;
         if (bDev)
         {
-            ((MaterialState *)((Stub *)&synch)->GetDword_0x0())->AddDeviceState(&s24, &s40);
+            synch.Get()->AddDeviceState(s24, s40);
         }
         bool bSam = String::EqualsNoCase(top, &ECBase::PoolString(L"SamplerState")) == 0;
         if (bSam)
         {
-            ((MaterialState *)((Stub *)&synch)->GetDword_0x0())->AddSamplerState(unkB0, &s5c, &s78, &s94);
+            synch.Get()->AddSamplerState(unkB0, s5c, s78, s94);
             unkB0 = Stub::ReturnMinusOne();
             s94.Assign(L"");
         }
@@ -180,17 +165,17 @@ Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(void *parser, void 
 // From
 // src/Rendering/0x0050EFB0_Graphics_MaterialStateBuilderXML2_TakeResult.cpp
 // FUNCTION: 0x0050EFB0
-Multithreading::SynchSafePointer<Graphics::MaterialBuilderTemp> Graphics::MaterialStateBuilderXML2::TakeResult()
+Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateBuilderXML2::TakeResult()
 {
     if (flag1C == 0)
-        return Multithreading::SynchSafePointer<MaterialBuilderTemp>(0);
+        return Multithreading::SynchSafePointer<MaterialState>(0);
     if (synch.target != 0)
     {
-        Graphics::MaterialState *s = (Graphics::MaterialState *)synch.Get();
+        Graphics::MaterialState *s = synch.Get();
         s->IsValid();
     }
-    Multithreading::SynchSafePointer<MaterialBuilderTemp> local(synch);
-    synch = (MaterialBuilderTemp *)0;
+    Multithreading::SynchSafePointer<MaterialState> local(synch);
+    synch = (MaterialState *)0;
     flag1C = 0;
     return local;
 }

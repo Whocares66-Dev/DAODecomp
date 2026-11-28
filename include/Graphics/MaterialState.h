@@ -1,6 +1,5 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
-#include "Graphics/MaterialVertexShader.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
@@ -10,6 +9,7 @@
 
 namespace Graphics
 {
+class MaterialVertexShader;
 typedef std::pair<int, int> DeviceStatePair;
 
 // A material's device-state block. RTTI: IMemoryFootprint at +0 (vftable
@@ -29,7 +29,11 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     ECBase::ECDynArray<MaterialSamplerState> *FUN_00423DF0();
     int GetDword_0x4C();
     bool IsValid();
-    void AddDeviceStatePair(void *pair);                    // 0x004FA480
+    void AddDeviceStatePair(void *pair);                                              // 0x004FA480
+    ECBase::ECString *GetName();                                                      // 0x004F9390
+    void AddDeviceState(const ECBase::ECString &name, const ECBase::ECString &value); // 0x004FA430
+    void AddSamplerState(int stage, const ECBase::ECString &name, const ECBase::ECString &value,
+                         const ECBase::ECString &texture);  // 0x004FB8B0
     void SetName(const ECBase::ECString &name);             // 0x0050C500
     void Clone(void *into);                                 // 0x004FBA20
     ECBase::ECString name;                                  // +0x08 (0x004FB734)
