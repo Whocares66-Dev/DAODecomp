@@ -52,7 +52,7 @@ template <> struct AttributeArg<TlkString, true>
 #define DAO_SMARTDATA_ATTRIBUTE_SLOTS                                                                                  \
     virtual void *FindMember(unsigned int);                                                                            \
     virtual ~Attribute();                                                                                              \
-    virtual int HasMember(unsigned int);                                                                               \
+    virtual bool HasMember(unsigned int);                                                                              \
     virtual void AddMember(unsigned int, void *);                                                                      \
     virtual void RemoveMember(unsigned int);                                                                           \
     virtual unsigned char SetMemberName(void *, unsigned int);                                                         \
@@ -117,6 +117,10 @@ class Attribute<ECBase::ECDynArray<E>, L, S, N>
         return this->value;
     }
     T *GetValueAddress();
+    // the address for a change the caller then announces with NotifyObservers;
+    // out of line, folded at 0x00403C70 with GetValueAddress: CCItem::RemoveProperty
+    // calls it again for the same attribute after a lookup (0x007562FF, 0x0075634D)
+    T *GetValueAddressForChange();
     ECBase::ECString GetText();
     // slot 21 (in the slot list) takes the array by address and returns this
     // (0x005E3940, 0x005E4020: the argument goes to the array's out-of-line
@@ -157,7 +161,7 @@ class Attribute<ECBase::ECString, L, S, N>
     ECBase::ECString *Get();
     virtual void *FindMember(unsigned int);
     virtual ~Attribute();
-    virtual int HasMember(unsigned int);
+    virtual bool HasMember(unsigned int);
     virtual void AddMember(unsigned int, void *);
     virtual void RemoveMember(unsigned int);
     virtual unsigned char SetMemberName(void *, unsigned int);
@@ -191,7 +195,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     // 0x005C5CA0 pass a temporary table)
     Attribute(const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &value);
     // VC8 explicit overrides select the base implementations of pure slots.
-    virtual int IAttribute::HasMember(unsigned int);
+    virtual bool IAttribute::HasMember(unsigned int);
     virtual unsigned int IAttribute::GetMemberId(void *);
     virtual void IAttribute::NotifyObservers();
     virtual int *IAttribute::GetTypeTag();

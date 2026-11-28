@@ -51,5 +51,7 @@ class ExportValue
     ExportValue(int *source);
     void Init(int *source, wchar_t *name);
     void *GetValuePointer();
+    // the name, read through the accessor for the value type (all four fold to 0x009601A0)
+    template <unsigned int Type> const wchar_t *GetName() const;
 };
 } // namespace GraphicsStructures

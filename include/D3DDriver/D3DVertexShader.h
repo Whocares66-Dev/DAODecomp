@@ -4,7 +4,7 @@
 #include <string>
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "D3DDriver/ShaderParameter.h"
+#include "D3DDriver/ShaderArrayOperations.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "General/Token.h"
@@ -16,19 +16,6 @@ class ShaderConstant;
 } // namespace D3DDriver
 
 template <> ECBase::ECDynArray<D3DDriver::ShaderParameter>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<D3DDriver::ShaderConstant>::ECDynArray(unsigned int count);
-namespace std
-{
-template <> void vector<D3DDriver::ShaderParameter>::_Tidy() throw();
-template <> void vector<D3DDriver::ShaderConstant>::_Tidy() throw();
-} // namespace std
-template <> inline ECBase::ECDynArray<D3DDriver::ShaderParameter>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<D3DDriver::ShaderConstant>::~ECDynArray()
-{
-}
-
 struct ID3DXBuffer : IUnknown
 {
     virtual void *__stdcall GetBufferPointer();
@@ -48,7 +35,7 @@ class VertexShader : public Shader
     virtual ~VertexShader()
     {
     }
-    virtual void vf04();
+    virtual int vf04();
     virtual void *GetParameterByName(const char *) = 0;
     virtual void SetParameterData(D3DDriver::ShaderParameter *, unsigned int, unsigned int) = 0;
     virtual void SetParameterBool(unsigned int, int) = 0;

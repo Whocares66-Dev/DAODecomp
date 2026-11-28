@@ -1,12 +1,11 @@
 #include "Pathfinding/Pathfinder.h"
 
 #include <math.h>
+#include <algorithm>
 #include "Pathfinding/AreaGridMap.h"
 #include "Pathfinding/Grid.h"
-
-// This vector specialization is called out of line by AppendCellPath
-// (0x0067D390).
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+#include "Pathfinding/MapAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
 
 namespace
 {
@@ -763,6 +762,138 @@ int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
         s->cornerPassCount = 0;
     }
     return 3;
+}
+
+// FUNCTION: 0x00A4D8E0
+int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
+{
+    float *startPoint = static_cast<float *>(start);
+    float *goalPoint = static_cast<float *>(goal);
+    if (!areaGrid)
+        return 5;
+    Grid *grid = static_cast<AreaGridEntry *>(areaGrid)->grid;
+    if (!grid)
+        return 5;
+    MapAbstraction *map = grid->abstraction;
+    if (!map)
+        return 5;
+    MapAbstractionSearchEnvironment env(map, grid);
+    env.wide = path->wide;
+    int startColumn = grid->ColumnOfPoint(startPoint);
+    int startRow = grid->RowOfPoint(startPoint);
+    int startBlock = map->BlockOfCell(startColumn, startRow);
+    int startRegion = map->RegionOfCell(startColumn, startRow);
+    int goalColumn = grid->ColumnOfPoint(goalPoint);
+    int goalRow = grid->RowOfPoint(goalPoint);
+    int goalBlock = map->BlockOfCell(goalColumn, goalRow);
+    int goalRegion = map->RegionOfCell(goalColumn, goalRow);
+    if (startRegion == -1 || goalRegion == -1)
+        return 8;
+    int startSuperBlock = map->ParentBlock(startBlock);
+    int startSuperEntrance = map->ParentEntrance(startBlock, startRegion);
+    int goalSuperBlock = map->ParentBlock(goalBlock);
+    int goalSuperEntrance = map->ParentEntrance(goalBlock, goalRegion);
+    // built and destroyed unused, as the exe has it
+    std::vector<unsigned int> unused;
+    if (startBlock == goalBlock && startRegion == goalRegion)
+    {
+        path->abstractRouteIndex = 0;
+        path->abstractRoute.resize(0, 0);
+        path->hasValidSearch = true;
+        path->startPosition = *static_cast<Math::Vector4f *>(start);
+        path->goalPosition = *static_cast<Math::Vector4f *>(goal);
+        return 7;
+    }
+    if (map->HasSecondLevel() && path->superRoute.size() == 0 && startSuperEntrance != 255 &&
+        goalSuperEntrance != 255 && (startSuperBlock != goalSuperBlock || startSuperEntrance != goalSuperEntrance))
+    {
+        MapSuperAbstractionSearchEnvironment super(map, grid);
+        map->OverrideSuperEntrancePlace(startSuperBlock, startSuperEntrance, startColumn, startRow);
+        map->OverrideSuperEntrancePlace(goalSuperBlock, goalSuperEntrance, goalColumn, goalRow);
+        abstractSearch.Search(&super, (startSuperBlock << 16) | startSuperEntrance,
+                              (goalSuperBlock << 16) | goalSuperEntrance, &path->superRoute, timer, timeLimit);
+        map->RestoreSuperEntrancePlaces();
+        if (!path->superRoute.size())
+            return 5;
+        return 4;
+    }
+    if (path->superRoute.size() > 5)
+        env.SetRouteMask(&path->superRoute);
+    if (path->superRoute.size() > 25)
+    {
+        int mid = (int)path->superRoute.size() / 2;
+        unsigned int *node = &path->superRoute[mid];
+        unsigned int *superBlock = &path->superRoute[mid];
+        map->FindChildEntrance(*superBlock >> 16, *node & 0xffff, &goalBlock, &goalRegion);
+        if (goalBlock == -1 || goalRegion == -1)
+            return 5;
+    }
+    else
+    {
+        map->OverrideEntrancePlace(startBlock, startRegion, startColumn, startRow);
+        map->OverrideEntrancePlace(goalBlock, goalRegion, goalColumn, goalRow);
+    }
+    abstractSearch.Search(&env, (startBlock << 16) | startRegion, (goalBlock << 16) | goalRegion, &path->abstractRoute,
+                          timer, timeLimit);
+    map->RestoreEntrancePlaces();
+    std::reverse(path->abstractRoute.begin(), path->abstractRoute.end());
+    if (!path->abstractRoute.size())
+    {
+        path->hasValidSearch = false;
+        return 5;
+    }
+    path->abstractRouteIndex = 0;
+    path->hasValidSearch = true;
+    path->startPosition = *static_cast<Math::Vector4f *>(start);
+    path->goalPosition = *static_cast<Math::Vector4f *>(goal);
+    return 4;
+}
+
+// FUNCTION: 0x00A4DDA0
+int Pathfinding::Pathfinder::ReplanLongRoute(float *goalPoint, Path *pathSearch)
+{
+    Grid *grid;
+    MapAbstraction *abstraction;
+    if (areaGrid && (grid = static_cast<AreaGridEntry *>(areaGrid)->grid) && (abstraction = grid->abstraction))
+    {
+        MapAbstractionSearchEnvironment env(abstraction, grid);
+        int col = grid->ColumnOfPoint(goalPoint);
+        int row = grid->RowOfPoint(goalPoint);
+        int block = abstraction->BlockOfCell(col, row);
+        unsigned int region = abstraction->RegionOfCell(col, row);
+        if (region == (unsigned int)-1)
+            return 8;
+
+        std::vector<unsigned int> &route = pathSearch->abstractRoute;
+        route.pop_back();
+        route.pop_back();
+        std::vector<unsigned int> mask;
+        int parent = abstraction->ParentBlock(route.back() >> 16);
+        int entrance = abstraction->ParentEntrance(route.back() >> 16, route.back() & 0xffff);
+        for (unsigned int i = 0; i < pathSearch->superRoute.size(); ++i)
+        {
+            mask.push_back(pathSearch->superRoute[i]);
+            if (pathSearch->superRoute[i] == ((parent << 16) | (entrance & 0xffff)))
+                break;
+        }
+        env.SetRouteMask(&mask);
+
+        if (block != -1 && region != (unsigned int)-1)
+        {
+            std::vector<unsigned int> result;
+            abstraction->OverrideEntrancePlace(block, region, col, row);
+            abstractSearch.Search(&env, route.back(), (block << 16) | region, &result, timer, timeLimit);
+            abstraction->RestoreEntrancePlaces();
+            while (!result.empty())
+            {
+                if (result.back() != route.back())
+                    route.push_back(result.back());
+                result.pop_back();
+            }
+            return 4;
+        }
+    }
+    return 5;
 }
 
 // FUNCTION: 0x00A4E120

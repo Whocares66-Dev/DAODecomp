@@ -89,7 +89,7 @@ bool GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage(void *message)
 // FUNCTION: 0x006193D0
 bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
 {
-    i1f0.Set(*(int *)((char *)message + 4));
+    i1f0.Set(static_cast< ::UpdateLanguageSelectionMessage *>(message)->unk4);
     b288.Set(true);
     return true;
 }
@@ -97,7 +97,7 @@ bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
 // FUNCTION: 0x00619410
 bool GUI::GUILogin::HandleMessage_SetForwardingIdMessage(void *message)
 {
-    s2e0.Set(*(const ECBase::ECString *)((char *)message + 4));
+    s2e0.Set(static_cast< ::SetForwardingIdMessage *>(message)->name);
     return true;
 }
 
@@ -251,7 +251,7 @@ void GUI::GUILogin::OnShow()
 // FUNCTION: 0x0061B4E0
 bool GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage(void *message)
 {
-    int index = *(int *)((char *)message + 4);
+    int index = static_cast< ::UpdateCountrySelectionMessage *>(message)->unk4;
     if (i1e0.Get() != index)
     {
         i1e0.Set(index);
@@ -262,6 +262,25 @@ bool GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage(void *message)
         b268.Set(false);
     }
     return true;
+}
+
+// FUNCTION: 0x0061B590
+bool GUI::GUILogin::StoreAccountCreationDetails()
+{
+    if (EclipseGame::Get() != 0)
+    {
+        int countryIndex = i1e0.Get();
+        GUIISOEntry *country = (*d2a8.GetValueAddress())[countryIndex];
+        int languageIndex = i1f0.Get();
+        GUIISOEntry *language = (*d2c4.GetValueAddress())[languageIndex];
+        bool flag = b210.Get();
+        EclipseGame::Get()->GetOnlineFeatures()->unk60 = flag;
+        EclipseGame::Get()->GetOnlineFeatures()->CreateAccount(
+            *s110.GetValueAddress(), *s138.GetValueAddress(), i198.Get(), i188.Get(), i1a8.Get(),
+            *country->name.GetValueAddress(), *language->name.GetValueAddress(), b220.Get(), 0);
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0061B760

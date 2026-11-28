@@ -1043,6 +1043,22 @@ int CCObject::GetModelLodLevel()
     return r;
 }
 
+// From src/Game/0x00695E00_CCObject_SetModelLodLevel.cpp
+// FUNCTION: 0x00695E00
+unsigned char CCObject::SetModelLodLevel(int level)
+{
+    unsigned char result = 0;
+    if (EclipseGame::Get()->f258)
+        level = 0;
+    AnimBase *anim = GetAnimation();
+    if (anim)
+    {
+        bool notLoading = !g_clientExoApp->gameModeController->IsLoading();
+        result = anim->LodLevelFromBand(level, notLoading);
+    }
+    return result;
+}
+
 // From src/Game/0x00695E70_CCObject_CreateVisualForEffect.cpp
 // FUNCTION: 0x00695E70
 int CCObject::CreateVisualForEffect(void *effect)

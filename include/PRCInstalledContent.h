@@ -10,10 +10,7 @@
 #include "ECBase/ECString.h"
 #include "PRCContent.h"
 #include <stddef.h>
-namespace ECBase
-{
 class AddInRecord;
-}
 
 class PRCInstalledContent : public PRCContent
 {
@@ -24,7 +21,7 @@ class PRCInstalledContent : public PRCContent
     // // override slot 1 of the table at +28, 0x004AC240 (not declared: secondary
     // table) virtual ~PRCInstalledContent();  // override slot 0 of the table at
     // +32, 0x004AC220 (not declared: secondary table)
-    PRCInstalledContent(ECBase::AddInRecord &record); // 0x004ACB90
+    PRCInstalledContent(AddInRecord &record); // 0x004ACB90
 
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

@@ -20,7 +20,8 @@ namespace Face
 class FxAnimCurve : public FxNamedObject, public FxDataContainer
 {
   public:
-    void GetRange(float *minimum, float *maximum); // 0x00A16BF0
+    void FUN_00A16FB0(float *values, unsigned count); // 0x00A16FB0
+    void GetRange(float *minimum, float *maximum);    // 0x00A16BF0
 
     struct Key
     {

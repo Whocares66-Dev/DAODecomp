@@ -25,13 +25,28 @@ D3DDriver::D3DStateCache::~D3DStateCache()
 {
 }
 
+// FUNCTION: 0x0086E580
+void D3DDriver::D3DStateStamps::Reset()
+{
+    vs = 0;
+    ps = 0;
+    memset(rs, 0, sizeof(rs));
+    memset(tex, 0, sizeof(tex));
+    memset(tss, 0, sizeof(tss));
+    memset(ss, 0, sizeof(ss));
+    decl = 0;
+    memset(stream, 0, sizeof(stream) / 2);
+    memset(stream + 16, 0, sizeof(stream) / 2);
+    serial = 0;
+}
+
 // From src/Rendering/0x0086E610_D3DDriver_D3DStateCache_SetDevice.cpp
 // FUNCTION: 0x0086E610
 void D3DDriver::D3DStateCache::SetDevice(IDirect3DDevice9 *dev, const D3DCAPS9 *caps)
 {
     device = dev;
     textureStageCount = 8;
-    int s = (((const unsigned char *)caps)[0xcd] < 2) ? 4 : 16;
+    int s = (D3DSHADER_VERSION_MAJOR(caps->PixelShaderVersion) < 2) ? 4 : 16;
     if (s >= 0x10)
     {
         s = 0x10;

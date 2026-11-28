@@ -131,7 +131,10 @@ class DADM
 
     DADM();                  // 0x004A69B0
     DADM(const DADM &other); // 0x0048E840
-    ~DADM();                 // 0x00481CF0
+    // Inline, defined in OnlineFeatures' file after its out-of-line container members:
+    // ~OnlineFeatures 0x0048CE60 destroys the members itself; the out-of-line copy
+    // 0x00481CF0 is for OnlineFeatures' constructor unwinding.
+    ~DADM() throw();
 
     // Only methods whose signatures the exe settles with plain types are declared
     // (ret N and the argument reads, see the address library's signature rows);

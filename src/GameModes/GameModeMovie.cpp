@@ -65,7 +65,7 @@ void GameModeMovie::Enter()
 // FUNCTION: 0x006DBE20
 void GameModeMovie::Leave(int arg)
 {
-    GameModeController::RequestCameraReset();
+    GameModeController::RequestCameraReset(this);
     GameMode::Leave(arg);
     DeactivateInputMode(arg, L"GameModeMovie");
 }

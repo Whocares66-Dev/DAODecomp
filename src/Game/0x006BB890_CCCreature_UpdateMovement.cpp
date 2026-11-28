@@ -13,23 +13,6 @@ struct CameraMovementState
     bool IsFloatAt0x4_NotNegative();
 };
 
-struct __declspec(align(16)) MovementUpdate
-{
-
-    Math::Vector4f position;
-    Math::Vector4f direction;
-    Math::Vector4f ground;
-
-    int milliseconds;
-    int area;
-    int target;
-
-    MovementUpdate()
-        : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f), ground(0.0f, 0.0f, 0.0f), area(0), target(0)
-    {
-    }
-};
-
 class CClientExoApp
 {
   public:
@@ -286,9 +269,11 @@ void CCCreature::UpdateMovement(float dt)
         {
 
             MovementUpdate u;
+            u.area = 0;
+            u.target = 0;
             u.milliseconds = ms;
 
-            u.area = GetArea();
+            u.area = (CCArea *)GetArea();
             *(__m128 *)&u.position = *(__m128 *)&position;
             *(__m128 *)&u.direction = *(__m128 *)&orientation;
             u.direction.z = 0.0;
@@ -301,7 +286,7 @@ void CCCreature::UpdateMovement(float dt)
             RefreshGroundCache();
             unsigned targetId = mc->moveTargetId;
             *(__m128 *)&u.ground = *(__m128 *)&ground;
-            u.target = g_clientExoApp->GetObjectById(targetId);
+            u.target = (CCObject *)g_clientExoApp->GetObjectById(targetId);
 
             if (mc->Update(&u))
             {

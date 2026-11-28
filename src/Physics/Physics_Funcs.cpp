@@ -25,6 +25,7 @@
 #include "Physics/MaterialPrototype.h"
 #include "SmartData/Attribute.h"
 #include "GeodesicSphere.h"
+#include "Physics/PhysicsCloth.h"
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -551,6 +552,19 @@ NxShapeDesc *__fastcall Physics::MakeTriggerBoxShapeDesc(NxShape *const &shape, 
         desc->groupsMask = shape->getGroupsMask();
     }
     return result;
+}
+
+// The shape's PhysX name; an unnamed slot clears the result in place.
+// FUNCTION: 0x0081CC30
+ECBase::ECString &Physics::ShapeRef::GetShapeName(ECBase::ECString *out)
+{
+    if (ptr != 0)
+    {
+        *out = ptr->getName();
+        return *out;
+    }
+    *const_cast<wchar_t *>(out->c_str()) = 0;
+    return *out;
 }
 
 // FUNCTION: 0x008230E0 ECBase::ECDynArray<NxSweepQueryHit>::GetRange

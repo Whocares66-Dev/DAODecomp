@@ -9,6 +9,8 @@ namespace GraphicsStructures
 {
 struct LeafLod;
 }
+class CSpeedTreeAllocator;
+
 class CSpeedTreeRT
 {
   public:
@@ -77,7 +79,7 @@ class CSpeedTreeRT
         struct __declspec(align(16)) S360Billboard
         {
             S360Billboard(); // 0x0090A48E (imported)
-            char pad00[0x1C];
+            unsigned int pad00[7];
             float *normals;   // +0x1C
             float *binormals; // +0x20
             float *tangents;  // +0x24
@@ -142,4 +144,10 @@ class CSpeedTreeRT
     void SetLeafRockingState(bool on);
     static void __cdecl SetDropToBillboard(bool on);
     static void SetTextureFlip(bool on);
+    static void SetAllocator(CSpeedTreeAllocator *allocator);                 // 0x0090A3F8
+    float GetLeafLightingAdjustment() const;                                  // 0x0090A482
+    static void GetCamera(float *position, float *direction);                 // 0x0090A440
+    static void SetCamera(const float *position, const float *direction);     // 0x0090A446
+    static void UpdateBillboardLighting(SGeometry::S360Billboard &billboard); // 0x0090A488
+    void DeleteTransientData();                                               // 0x0090A4A0
 };

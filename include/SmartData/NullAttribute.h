@@ -27,7 +27,7 @@ class NullAttribute : public IAttribute
   public:
     virtual void *FindMember(unsigned int token);
     virtual ~NullAttribute();
-    virtual int HasMember(unsigned int id);
+    virtual bool HasMember(unsigned int id);
     virtual void AddMember(unsigned int key, void *value);
     virtual void RemoveMember(unsigned int key);
     virtual unsigned char SetMemberName(void *name, unsigned int key);

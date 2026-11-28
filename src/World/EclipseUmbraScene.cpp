@@ -10,7 +10,9 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3.h"
 #include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/ICameraInternal.h"
 #include "Renderer/IPartitionUmbraCommander.h"
+#include "Renderer/ShadowMaps.h"
 #include "Umbra/Camera.h"
 #include "Umbra/Cell.h"
 #include "Umbra/OBBModel.h"
@@ -34,6 +36,12 @@ template <> __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
 template <> __declspec(nothrow) ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::~ECDynArray();
 
 extern Eclipse::IGraphics *g_graphics;
+float g_cutoffFade;
+
+namespace SpeedTree
+{
+void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
+}
 
 namespace Renderer
 {
@@ -203,6 +211,65 @@ void EclipseUmbraScene::ClearObjectsVisibleFlag()
     SceneObjectList::Cursor cursor;
     GraphicsStructures::Object **object = list->GetFirst(&cursor);
     ClearList(this, list, &cursor, object);
+}
+
+// FUNCTION: 0x00467050
+void EclipseUmbraScene::ResolveVisibilityAndDraw(ICameraInternal *view)
+{
+    if (renderingSuspended != 1)
+    {
+        viewCamera = view;
+        SpeedTree::SetCameraAndLodFactor(view);
+        view->GetPosition(&viewPosition.x);
+        ClearObjectsVisibleFlag();
+        UpdateUmbraCamera(view);
+        camera->resolveVisibility(umbraCommander, 1, 0.0f);
+        if (ShadowMaps::IsEnabled())
+            ShadowMaps::UpdatePartitionCells(shadowCell);
+        umbraCommander->DrawVisibleOnDirectDriver();
+    }
+}
+
+// FUNCTION: 0x004670C0
+void EclipseUmbraScene::SetCutoff(float value, bool force)
+{
+    g_cutoffFade = value;
+    if (!cutoffEnabled)
+    {
+        value = 1.0f;
+    }
+    if (value == cutoff && !force)
+    {
+        return;
+    }
+    cutoff = value;
+    SceneObjectList *list = GetSceneObjects(scene);
+    SceneObjectList::Cursor cursor;
+    for (GraphicsStructures::Object *object = *list->GetFirst(&cursor); object != 0;
+         object = *list->GetNext_0xC(&cursor))
+    {
+        Graphics::IRenderableNode **begin;
+        Graphics::IRenderableNode **end;
+        RenderableNodes *nodes = object->GetRenderableNodes();
+        nodes->GetRange(&begin, &end);
+        for (; begin < end; ++begin)
+        {
+            if (ApplyCutoffToNode(*begin))
+            {
+                SetRenderableFlags(*begin, (*begin)->flags | 0x100);
+            }
+            else
+            {
+                SetRenderableFlags(*begin, (*begin)->flags & ~0x100u);
+                Graphics::IRenderableNode *node = *begin;
+                UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
+                if (binding != 0 && binding->enabled)
+                {
+                    binding->object->set(8, !(node->flags & 1) && !(node->flags & 0x10));
+                }
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x004671F0
@@ -465,28 +532,3 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
 }
 
 } // namespace Renderer
-
-#include "Renderer/ICameraInternal.h"
-#include "Renderer/ShadowMaps.h"
-
-namespace SpeedTree
-{
-void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
-}
-
-// FUNCTION: 0x00467050
-void Renderer::EclipseUmbraScene::ResolveVisibilityAndDraw(ICameraInternal *view)
-{
-    if (renderingSuspended != 1)
-    {
-        viewCamera = view;
-        SpeedTree::SetCameraAndLodFactor(view);
-        view->GetPosition(&viewPosition.x);
-        ClearObjectsVisibleFlag();
-        UpdateUmbraCamera(view);
-        camera->resolveVisibility(umbraCommander, 1, 0.0f);
-        if (ShadowMaps::IsEnabled())
-            ShadowMaps::UpdatePartitionCells(shadowCell);
-        umbraCommander->DrawVisibleOnDirectDriver();
-    }
-}

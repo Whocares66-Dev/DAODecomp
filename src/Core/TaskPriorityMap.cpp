@@ -1,5 +1,6 @@
 #include "Multithreading/TaskQueue.h"
 #include "Multithreading/ThreadManager.h"
+#include "Stub.h"
 
 // FUNCTION: 0x004BC080
 bool Multithreading::TaskPriorityMap::IsEmpty()
@@ -28,7 +29,7 @@ void Multithreading::TaskQueueVector::DeleteAll(bool erase)
     unsigned int count = (unsigned int)size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        TaskQueue *slot = (*this)[i];
+        TaskQueue *slot = ElementAt(i);
         delete slot;
     }
     if (erase)
@@ -64,4 +65,18 @@ Multithreading::Task *Multithreading::TaskPriorityMap::PopFront()
             return it->second.PopFront();
     }
     return s_nullTask;
+}
+
+// From src/Core/0x004BCC80_Multithreading_TaskPriorityMap_Remove.cpp
+// FUNCTION: 0x004BCC80
+bool Multithreading::TaskPriorityMap::Remove(Task *&task)
+{
+    Stub s = {};
+    unsigned int key = s.GetDword_0x4_OfArg(task);
+    const_iterator it = find(key);
+    if (it != end())
+    {
+        return const_cast<TaskDeque &>(it->second).Remove(task);
+    }
+    return false;
 }

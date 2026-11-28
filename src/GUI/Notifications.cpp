@@ -11,17 +11,7 @@
 
 extern CRules *g_rules;
 
-template <> inline __declspec(noinline) void std::vector<Alert *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
+template <> void std::vector<Alert *>::_Tidy();
 
 static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 {
@@ -41,11 +31,8 @@ static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace std
-{
-template <> bool vector<void *>::empty() const;
-template <> void vector<Alert *>::push_back(Alert *const &);
-} // namespace std
+template <> bool std::vector<void *>::empty() const;
+template <> void std::vector<Alert *>::push_back(Alert *const &);
 
 struct ArrayBounds
 {
@@ -241,6 +228,24 @@ void Notifications::AddUberAbilityAlert(int abilityId, unsigned int a2, unsigned
             SetupUberAbility(this, pAVar5, a, rec, abilityId, a3);
         }
     }
+}
+
+static __forceinline void SetupAreaUnlocked(Notifications *self, Alert *__restrict alert, Alert *entry,
+                                            const ECBase::ECString &title, const ECBase::ECString &icon)
+{
+    alert->type.Set(10);
+    alert->customText.Set(title);
+    alert->customIcon.Set(icon);
+    self->uberAlerts.GetValueAddress()->push_back(entry);
+    self->uberAlerts.NotifyObservers();
+}
+
+// FUNCTION: 0x00629360
+void Notifications::ForScript_ShowAreaUnlockedNotification(int title, int icon)
+{
+    Alert *__restrict alert = new Alert();
+    SetupAreaUnlocked(this, alert, alert, *reinterpret_cast<const ECBase::ECString *>(title),
+                      *reinterpret_cast<const ECBase::ECString *>(icon));
 }
 
 // From src/GUI/0x00629520_Notifications_Notifications.cpp

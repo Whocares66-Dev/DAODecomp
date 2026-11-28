@@ -1800,3 +1800,40 @@ GUI::ScaleformManager::ScaleformManager()
     smartObject.AddNamedMember(L"Platform", &platform);
     platform.Set(L"PC");
 }
+
+// FUNCTION: 0x00517C50
+GUI::ScaleformManager::ScaleformManager(const ScaleformManager &other)
+    : loader(*new GFxFileOpener, *new GFxZlibSupport, *new GFxJpegSupport), movieDefs(GPtr<GFxMovieDef>()),
+      movieViews(GPtr<GFxMovieView>()), movies(0), hoveredMovies(0), draggedMovies(0), enableDebugMovie(false),
+      platform(ECBase::ECString()), sharedAtlasTextures(0), iconAtlasTextures(0)
+{
+}
+
+// FUNCTION: 0x00517ED0
+GUI::ScaleformManager::~ScaleformManager()
+{
+    shuttingDown = true;
+    StopAllMovies();
+    movieViews.map.clear();
+    movieDefs.map.clear();
+    sharedAtlasTextures.Clear(false);
+}
+
+// FUNCTION: 0x005143E0
+template <> bool WStringMap<GPtr<GFxMovieDef> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieDef> &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
+// FUNCTION: 0x005146E0
+GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &name)
+{
+    ECBase::ECString path(name);
+    if (path.Right(4) != L".swf" && path.Right(4) != L".gfx")
+        path.append(L".swf");
+    if (movieDefs.map.find(name) != movieDefs.map.end())
+        return movieDefs.GetOrDefault(name);
+    GPtr<GFxMovieDef> created(*loader.CreateMovie(path.ToNarrow().c_str(), 0));
+    movieDefs.Insert(name, created);
+    return created;
+}

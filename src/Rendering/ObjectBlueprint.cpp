@@ -276,7 +276,7 @@ void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportVal
 // pool.
 __declspec(noinline) Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
 {
-    return reinterpret_cast<Renderer::LightStatePool *>(lightStatePool)->AcquireConstructed();
+    return lightStatePool.AcquireConstructed();
 }
 
 // FUNCTION: 0x00568590

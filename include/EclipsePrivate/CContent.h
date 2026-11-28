@@ -8,7 +8,16 @@ struct PropArgs;
 
 namespace EclipsePrivate
 {
-struct ParamInfo;
+struct ParamInfo
+{
+    char *name;
+    float value;
+    float rangeMin;
+    float rangeMax;
+    float seekSpeed;
+    float velocity;
+};
+
 class CContent
 {
   public:

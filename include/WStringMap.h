@@ -45,6 +45,10 @@ template <class T> class WStringMap
         return *this;
     }
     T &GetOrDefault(const ECBase::ECString &key);
+    // operator[] (0x0059D180 for <Gff4::FlatRef>, ret 4): std::map::operator[]
+    // with the default value; GraphicsStructures::XMLToGff4Converter::ReadXMLExport
+    // 0x005A2580 stores through the returned address.
+    T &operator[](const ECBase::ECString &key);
     bool Insert(const ECBase::ECString &key, const T &value);
     // Find (0x00A5E9F0, ret 8; the library's std::map<std::wstring,?>::find): the
     // result is cleared, the tree's find (std::map::find 0x00512A10) runs, and
@@ -53,6 +57,14 @@ template <class T> class WStringMap
     {
         typename Map::iterator it;
         bool found;
+
+        __forceinline FindResult()
+        {
+        }
+        __forceinline FindResult(const typename Map::iterator &position, bool succeeded)
+            : it(position), found(succeeded)
+        {
+        }
     };
     void EraseSharedTreeClipCache(FindResult *result); // 0x00A61FC0 for the animation tree cache
     FindResult Find(const ECBase::ECString &key);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Fesl/FeslUnknown_0041CD10.h"
 #include <stddef.h>
 
 namespace Fesl
@@ -7,11 +8,14 @@ namespace Fesl
 
 struct FeslAriesPacket;
 
-// The tag buffer has no vptr. 0x00424F10 allocates a 0x40-byte header plus its
-// text.
+// 0x00424420 constructs the tag packet and its leading value subobject.
+// 0x00424F10 allocates the 0x40-byte packet plus its text.
 class FeslUnknown_0041F960
 {
   public:
+    FeslUnknown_0041F960();                                             // 0x00424420
+    FeslUnknown_0041F960(unsigned char *buffer, int size);              // 0x00424460
+    ~FeslUnknown_0041F960();                                            // 0x004244C0
     FeslUnknown_0041F960 &operator=(const FeslUnknown_0041F960 &other); // 0x0041F8D0
     bool HasError() const;                                              // 0x0041FCE0
     int GetStatus() const;                                              // 0x009601A0
@@ -94,9 +98,7 @@ class FeslUnknown_0041F960
     bool HasChunks() const;
     unsigned GetSize() const;
 
-    int unk00, unk04;
-    short unk08;
-    char pad0A[2];
+    FeslUnknown_0041CD10 value;
     char *data;
     unsigned capacity;
     unsigned length;

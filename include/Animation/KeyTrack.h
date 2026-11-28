@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 
+namespace Animation
+{
 class Animation
 {
   public:
@@ -89,3 +91,4 @@ class Animation
     float neutral[4];
     void *output;
 };
+} // namespace Animation

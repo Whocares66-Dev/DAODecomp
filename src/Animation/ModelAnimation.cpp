@@ -3,6 +3,9 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/GenericRef.h"
 #include "Animation/ModelAnimationNode.h"
+#include "ECBase/ECDynArray.h"
+#include "GraphicsStructures/ExportValue.h"
+#include <wchar.h>
 
 static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
@@ -101,4 +104,65 @@ Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
 Animation::ModelAnimation::~ModelAnimation()
 {
     delete[] tracks.data;
+}
+
+// FUNCTION: 0x008164C0
+void Animation::ModelAnimation::BindTracks(const ECBase::ECDynArray<GraphicsStructures::ExportValue> &exportValues,
+                                           TrackCursor *cursors)
+{
+    Load();
+    unsigned count = exportValues.size();
+    const GraphicsStructures::ExportValue *values = exportValues.GetData();
+    unsigned out = 0;
+    unsigned node = 0;
+    if (tracks.count > 0)
+    {
+        do
+        {
+            if (out >= count)
+                return;
+            const wchar_t *key;
+            switch (values[out].valueType)
+            {
+            case 0:
+                key = values[out].GetName<0>();
+                break;
+            case 1:
+                key = values[out].GetName<1>();
+                break;
+            case 2:
+                key = values[out].GetName<2>();
+                break;
+            case 3:
+                key = values[out].GetName<3>();
+                break;
+            default:
+                key = L"";
+                break;
+            }
+            int r = wcscmp(tracks.data[node].name, key);
+            if (r == 0)
+            {
+                cursors[out].keys = tracks.data[node].GetKeys();
+                cursors[out].key = 0;
+                out++;
+                node++;
+            }
+            else if (r < 0)
+            {
+                node++;
+            }
+            else
+            {
+                cursors[out].keys = 0;
+                cursors[out].key = 0;
+                out++;
+            }
+        } while (node < tracks.count);
+    }
+    for (; out < count; out++)
+    {
+        cursors[out].keys = 0;
+        cursors[out].key = 0;
+    }
 }

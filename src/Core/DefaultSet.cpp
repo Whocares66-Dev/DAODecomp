@@ -1,15 +1,13 @@
-#include "DefaultSet.h"
-#include "GuiMovieEntry.h"
+#include "Eclipse/GuiMovieSet.h"
 
 // FUNCTION: 0x0052A8D0
-template <class T> DefaultSet<T>::DefaultSet(T defaultValue) : defaultValue(new T(defaultValue))
+DefaultSet<GuiMovieEntry>::DefaultSet(GuiMovieEntry defaultEntry)
 {
+    defaultValue = new GuiMovieEntry(defaultEntry);
 }
 
-template DefaultSet<GuiMovieEntry>::DefaultSet(GuiMovieEntry);
-
 // FUNCTION: 0x0052A980
-template <> DefaultSet<GuiMovieEntry>::~DefaultSet()
+DefaultSet<GuiMovieEntry>::~DefaultSet()
 {
     delete defaultValue;
 }

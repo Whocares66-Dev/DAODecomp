@@ -9,7 +9,9 @@ class FeslDateTime : public FeslDate
 {
   public:
     FeslDateTime();
-    ~FeslDateTime();
+    __forceinline ~FeslDateTime()
+    {
+    }
     FeslDateTime &operator=(const FeslDateTime &other);
     virtual int Parse(const char *text);                   // 0x0041DA80
     virtual void SetToNow();                               // 0x00422BC0

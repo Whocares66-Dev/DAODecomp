@@ -1,6 +1,12 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// This unit uses the emitted key methods in 0x00431A30.
+#pragma inline_depth(0)
+#include "Fesl/FeslUnknown_004424B0.h"
+#pragma inline_depth()
+#include <intrin.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <new>
+#include <intrin.h>
 #include <intrin.h>
 #include <string.h>
 #include "GraphicsStructures/ObjectNode.h"
@@ -206,11 +212,6 @@ struct Owner
     void FUN_004319A0(int, int, int, int, int, int);
 };
 
-struct FUN_004424B0
-{
-    int data[6];
-    FUN_004424B0(int, int, int, int) throw();
-};
 struct FeslService
 {
     virtual void f00();
@@ -234,7 +235,7 @@ struct FeslService
     virtual void *f48();
 };
 extern FeslService *volatile DAT_00C1D9E4;
-void __fastcall FUN_004424E0(FUN_004424B0 *);
+
 struct Arg
 {
     int value;
@@ -251,7 +252,7 @@ struct FUN_00431A30
     char unk84[0x80];
     void run(const char *, int, int, int);
 };
-__forceinline void Forward(FeslService *svc, FUN_004424B0 *p, int b, int c, int a)
+__forceinline void Forward(FeslService *svc, Fesl::FeslUnknown_004424B0 *p, int b, int c, int a)
 {
     FUN_004437C0(svc->f48(), arg((int)p), arg(b), arg(c), arg(a));
 }
@@ -607,17 +608,29 @@ int __fastcall FUN_00431A10(void *param)
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00431A30_FUN_00431A30.cpp
+#pragma inline_depth(0)
+// Verify the out-of-line key methods used by this caller.
+// FUNCTION: 0x00442230 Fesl::FeslUnknown_004424B0::`scalar deleting destructor'
+// FUNCTION: 0x004424B0 Fesl::FeslUnknown_004424B0::FeslUnknown_004424B0
+// FUNCTION: 0x004424E0 Fesl::FeslUnknown_004424B0::~FeslUnknown_004424B0
+
 // FUNCTION: 0x00431A30
 void FUN_00431A30::run(const char *name, int a, int b, int c)
 {
     CopyName(unk84, name);
-    int storage[6];
-    FUN_004424B0 *temp = (FUN_004424B0 *)storage;
-    temp->FUN_004424B0::FUN_004424B0(0, 0, 0, 0);
-    Forward(DAT_00C1D9E4, temp, b, c, a);
-    FUN_004424E0(temp);
+    typedef Fesl::FeslUnknown_004424B0 Key;
+    union {
+        __int64 alignment;
+        unsigned words[sizeof(Key) / sizeof(unsigned)];
+    } storage;
+    Key *key = reinterpret_cast<Key *>(storage.words);
+    // VC8 allows explicit construction in this aligned local storage.
+    key->Key::FeslUnknown_004424B0(0, 0);
+    Forward(DAT_00C1D9E4, key, b, c, a);
+    key->Key::~Key();
+    _ReadWriteBarrier();
 }
+#pragma inline_depth()
 
 // From src/ThirdParty_Fesl/0x00431AB0_FUN_00431AB0.cpp
 // FUNCTION: 0x00431AB0

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Fesl/FeslUnknown_00442DD0.h>
+#include <intrin.h>
 
 namespace Fesl
 {
@@ -12,10 +13,25 @@ class FeslUnknown_00433210
   public:
     typedef void(__thiscall *Callback)(void *);
 
-    FeslUnknown_00433210();
-    virtual ~FeslUnknown_00433210() throw(); // scalar deleting destructor at
-                                             // 0x00433920
-    void FUN_00433210(Callback callback);    // 0x00433210
+    __forceinline FeslUnknown_00433210()
+    {
+        entries.Reset();
+        extraEntry = 0;
+        dispatchDepth = 0;
+    }
+    // Scalar deleting destructor at 0x00433920.
+    virtual __forceinline ~FeslUnknown_00433210() throw()
+    {
+        _ReadWriteBarrier();
+        void **first = entries.first;
+        entries.last = first;
+        if (first)
+        {
+            entries.allocator.Release(first, entries.limit);
+        }
+    }
+
+    void FUN_00433210(Callback callback); // 0x00433210
     template <class Listener> __declspec(noinline) void FUN_00433210(void (Listener::*callback)())
     {
         void **end = entries.last;
@@ -25,6 +41,18 @@ class FeslUnknown_00433210
                 (static_cast<Listener *>(*entry)->*callback)();
         if (extraEntry)
             (static_cast<Listener *>(extraEntry)->*callback)();
+        --dispatchDepth;
+    }
+
+    template <class Listener> __declspec(noinline) void FUN_00438090(void (Listener::*callback)(int), int status)
+    {
+        void **end = entries.last;
+        ++dispatchDepth;
+        for (void **entry = entries.first; entry != end; ++entry)
+            if (*entry)
+                (static_cast<Listener *>(*entry)->*callback)(status);
+        if (extraEntry)
+            (static_cast<Listener *>(extraEntry)->*callback)(status);
         --dispatchDepth;
     }
 

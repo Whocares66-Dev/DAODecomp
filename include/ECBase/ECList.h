@@ -55,6 +55,9 @@ template <class T> class ECList : public std::list<T>
     // else appends; returns the new element's position (valid) through the hidden
     // result.
     Cursor Insert(const T &value, const Cursor &position); // 0x00649DB0
+    // The same function, its hidden result written as a parameter (as erase above): ResMan::AddSource 0x004C7EA0
+    // passes its own scan cursor as the result.
+    Cursor *Insert(void *out, const T &value, const Cursor &position);
 
     T unkC; // the fallback element
 };

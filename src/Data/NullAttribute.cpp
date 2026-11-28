@@ -1,12 +1,5 @@
 #include "SmartData/NullAttribute.h"
-
-namespace ECBase
-{
-namespace ECString
-{
-void __cdecl Format(void *dest, unsigned short *format, ...);
-}
-} // namespace ECBase
+#include "ECBase/ECString.h"
 
 // From src/Data/0x005C5EB0_SmartData_NullAttribute_GetText.cpp
 // FUNCTION: 0x005C5EB0

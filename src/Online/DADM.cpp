@@ -85,12 +85,6 @@ template <> ECBase::ECDynArray<DADM::ContentEntry *>::ECDynArray(const ECBase::E
 template <> ECBase::ECDynArray<DADM::MessageEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::MessageEntry *> &other);
 template <> ECBase::ECDynArray<DADM::OfferEntry *>::ECDynArray(const ECBase::ECDynArray<DADM::OfferEntry *> &other);
 
-// The members perform all cleanup in reverse declaration order.
-// FUNCTION: 0x00481CF0
-DADM::~DADM()
-{
-}
-
 // FUNCTION: 0x0048E840
 DADM::DADM(const DADM &other)
     : documentsPath(other.documentsPath), state(other.state), offerResetRequested(other.offerResetRequested),

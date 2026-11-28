@@ -27,7 +27,6 @@ template <> void std::vector<unsigned int>::_Tidy() throw();
 #include "GameModeGUI.h"
 #include "GUI/GUIBookback.h"
 #include "GameModeController.h"
-#undef GameModeData
 #include "GameModeCutsceneData.h"
 #include "IGUISystem.h"
 #include "IRoomLayout.h"
@@ -1426,5 +1425,174 @@ void GameModeLoading::Worker(float dt)
         SetLoadKind(0);
         g_clientExoApp->SetGameMode(g_clientExoApp->gameModeController->requestedFromMode, 0, 0);
         break;
+    }
+}
+
+static __forceinline unsigned CutsceneLength(const EclipseGame &game)
+{
+    return game.str144.GetLength();
+}
+
+static __forceinline void SetAreaEventType(CScriptEvent *event, unsigned char fromSave)
+{
+    event->type = fromSave == 1 ? 0x2b : 0x27;
+}
+
+// FUNCTION: 0x006C8EF0
+void GameModeLoading::AreaLoadSteps()
+{
+    g_graphics->SetLoadingScreenRendering(false);
+    GameModeLoadingState *s = state;
+    switch (s->areaStep)
+    {
+    case 0:
+        return;
+    case 1:
+        field144 = FUN_0041E870();
+        g_clientExoApp->GetWorldMap()->RefreshPlayerPins();
+        RegisterAreaToken();
+        g_clientExoApp->gameModeController->SetGameMode(0, 1, 0);
+        GameModeController::RequestCameraReset(g_clientExoApp->gameModeController->modes[0]);
+        s->SetAreaStep(2);
+        break;
+    case 2: {
+        WorldMap *map;
+        if (screen == 16 && (map = g_clientExoApp->GetWorldMap()) && map->IsTravelInProgress())
+            map->RaisePostTransitionEvent();
+        s->SetAreaStep(3);
+        break;
+    }
+    case 3: {
+        const EclipseGame &game = *FUN_00402CA0();
+        CCPlayer *p;
+        CCCreature *c;
+        CCArea *a;
+        if (game.str144.GetLength() == 0 && (p = g_clientExoApp->player) && (c = p->GetControlledCreature()) &&
+            (a = c->Area()))
+            a->RaiseAreaLoadSpecialEvent(p, s->loadedFromSave);
+        s->SetAreaStep(4);
+        break;
+    }
+    case 4: {
+        CCPlayer *p = g_clientExoApp->player;
+        CCCreature *c = 0;
+        AIMaster *ai = 0;
+        if (p)
+        {
+            c = p->GetControlledCreature();
+            ai = g_clientExoApp->aiMaster;
+        }
+        if (ai && c && c->GetArea())
+        {
+            CScriptEvent *e = new CScriptEvent;
+            e->type = s->loadedFromSave == 1 ? 0x2a : 0x26;
+            e->creator = c->CGameObject_data.Get();
+            CCArea *owner = c->GetArea();
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, g_clientExoApp->player->playerId,
+                                                        owner->CGameObject_data.Get(), 10, reinterpret_cast<int>(e));
+            g_clientExoApp->aiMaster->Update(0);
+        }
+        s->SetAreaStep(5);
+        break;
+    }
+    case 5: {
+        if (g_clientExoApp->aiMaster && CutsceneLength(*FUN_00402CA0()) == 0)
+        {
+            g_clientExoApp->aiMaster->UpdateObjects();
+            g_clientExoApp->aiMaster->Update(0);
+            CCArea *a = g_clientExoApp->GetControlledCreatureArea();
+            if (a)
+                a->CreatePoolCreatures();
+        }
+        s->SetAreaStep(6);
+        break;
+    }
+    case 6: {
+        updateLod = true;
+        CCArea *a = g_clientExoApp->GetModule()->CurrentArea();
+        a->chunkManager_658->Update();
+        if (a->chunkManager_658->CountPendingRooms() > 0)
+        {
+            g_clientExoApp->SetPaused(true, false);
+            break;
+        }
+        g_clientExoApp->SetPaused(false, false);
+        s->SetAreaStep(7);
+    }
+    case 7: {
+        if (screen == 16)
+        {
+            GUI::GUIWorldMap *m = static_cast<GUI::GUIWorldMap *>(g_clientExoApp->guiSystem->Scene(16));
+            if (m->shown && !m->PollTravelDone())
+            {
+                g_clientExoApp->SetPaused(true, false);
+                break;
+            }
+            g_clientExoApp->SetPaused(false, false);
+        }
+        s->SetAreaStep(8);
+    }
+    case 8: {
+        CCCreature *c;
+        CCPlayer *p = g_clientExoApp->player;
+        if (p && (c = p->GetControlledCreature(), g_clientExoApp->aiMaster) && c && c->GetArea())
+        {
+            CScriptEvent *e = new CScriptEvent;
+            SetAreaEventType(e, s->loadedFromSave);
+            e->creator = c->CGameObject_data.Get();
+            CCArea *owner = c->GetArea();
+            int ownerId = owner->CGameObject_data.Get();
+            CCPlayer *player = g_clientExoApp->player;
+            int playerId = player->playerId;
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, playerId, ownerId, 10, reinterpret_cast<int>(e));
+            g_clientExoApp->aiMaster->Update(0);
+        }
+        g_clientExoApp->GetModule()->levelLoaded = true;
+        SetLoadKind(1);
+        CCArea *a = g_clientExoApp->GetModule()->CurrentArea();
+        if (a)
+        {
+            a->SetSceneActive(true);
+            a->SetSoundsAndMusicActive(true);
+            a->ApplyEffectsAfterLoad();
+        }
+        if (FUN_00402CA0()->GetStartupScript().size() > 0)
+        {
+            if (!g_clientExoApp->RunScriptOnControlledCreature(&FUN_00402CA0()->GetStartupScript()))
+                FUN_00402CA0()->Shutdown();
+            FUN_00402CA0()->SetStartupScript(g_emptyString);
+        }
+        if (a && g_clientExoApp->GetParty())
+        {
+            ECBase::ECDynArray<int> rooms(0);
+            g_clientExoApp->GetParty()->GatherMemberRooms(&rooms, true);
+            a->RoomsSeen(&rooms);
+        }
+        if (CutsceneLength(*FUN_00402CA0()) > 0)
+        {
+            GameModeCutsceneData *d =
+                static_cast<GameModeCutsceneData *>(GameModeCutsceneData::Create(&FUN_00402CA0()->str144));
+            if (d)
+            {
+                const EclipseGame &game = *FUN_00402CA0();
+                if (game.str160.GetLength() > 0 && d->player4)
+                    d->player4->SetStageByTag(FUN_00402CA0()->str160);
+                g_clientExoApp->gameModeController->SetGameMode(5, 1, d);
+            }
+        }
+        if (EclipseGame::Get())
+        {
+            ResRef r = a->GetResRef();
+            ECBase::ECString name(r.ToCString());
+            ECBase::ECString left = name.Left(15);
+            ECBase::ECString right = name.CheckedSubstring(15u, ~0u);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415241, &left, 0);
+            if (right.size())
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415242, &right, 0);
+        }
+        FUN_00402CA0()->frameCount = 0;
+        field150 = FUN_0041E870();
+        break;
+    }
     }
 }

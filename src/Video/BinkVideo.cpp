@@ -1,6 +1,16 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// Built without /EHsc: CreateDrawResources 0x004D7540 destroys its strings,
+// shader pointers and stream array with no unwind frame or cookie.
 #include "BinkVideo.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialShader.h"
+#include "Graphics/MaterialShaderManager.h"
+#include "Graphics/MaterialPixelShader.h"
+#include "Graphics/MaterialVertexShader.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Renderer/VertexStreamList.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 #include "Graphics/Texture2D.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -15,6 +25,11 @@ extern ShaderPointer g_binkNoAlphaPixelShader;
 extern ShaderPointer g_binkVertexShader;
 extern Graphics::VertexRenderStream *g_binkQuadVertexBuffer;
 extern Graphics::Batch *g_binkVertexDeclaration;
+extern float g_binkTargetWidth;
+extern float g_binkTargetHeight;
+
+// out of line in this unit (0x004D7340)
+template <> void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 
 struct BinkVertex
 {
@@ -316,4 +331,53 @@ void BinkVideo::ReleaseDrawResources()
     g_binkVertexShader = static_cast<Graphics::MaterialShader *>(0);
     Graphics::GetSubmitDriver()->DestroyBatch(g_binkVertexDeclaration);
     Graphics::GetSubmitDriver()->DestroyStream(g_binkQuadVertexBuffer);
+}
+
+// From src/Video/0x004D7540_BinkVideo_CreateDrawResources.cpp
+// FUNCTION: 0x004D7540
+void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned int width, unsigned int height)
+{
+    g_binkTargetWidth = (float)width;
+    g_binkTargetHeight = (float)height;
+    g_binkQuadVertexBuffer = device->CreateVertexStream(0, 96, 3, 1, false, false);
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+    streams.resize(1);
+    streams[0].byteOffset = 0;
+    streams[0].offset = 0;
+    streams[0].stride = 24;
+    streams[0].stream = g_binkQuadVertexBuffer;
+    GraphicsStructures::VertexElement elements[3];
+    elements[0].type = 3;
+    elements[0].offset = 0;
+    elements[0].stream = 0;
+    elements[0].usage = 9;
+    elements[0].usageIndex = 0;
+    elements[1].type = 1;
+    elements[1].offset = 16;
+    elements[1].stream = 0;
+    elements[1].usage = 5;
+    elements[1].usageIndex = 0;
+    elements[2].stream = -1;
+    g_binkVertexDeclaration = device->CreateBatch(&streams, 4, 1, 0, elements, 0);
+    g_binkNoAlphaPixelShader = Graphics::MaterialShaderManager::Get()->GetPixelShader(L"binkNoAlpha.psh");
+    g_binkAlphaPixelShader = Graphics::MaterialShaderManager::Get()->GetPixelShader(L"binkAlpha.psh");
+    g_binkVertexShader = Graphics::MaterialShaderManager::Get()->GetVertexShader(L"bink.vsh");
+
+    Graphics::ShaderParameterSet *shader =
+        static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader();
+    s_noAlphaPsYplane = device->vfunction69(shader, "YplaneNPA");
+    s_noAlphaPsCrplane = device->vfunction69(shader, "cRplaneNPA");
+    s_noAlphaPsCbplane = device->vfunction69(shader, "cBplaneNPA");
+    s_noAlphaPsAlpha = device->vfunction70(shader, "AlphaNPA");
+
+    shader = static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader();
+    s_alphaPsYplane = device->vfunction69(shader, "Yplane");
+    s_alphaPsCrplane = device->vfunction69(shader, "cRplane");
+    s_alphaPsCbplane = device->vfunction69(shader, "cBplane");
+    s_alphaPsAplane = device->vfunction69(shader, "Aplane");
+    s_alphaPsAlpha = device->vfunction70(shader, "Alpha");
+
+    static int s_vsAdjustParam;
+    s_vsAdjustParam = device->vfunction70(
+        static_cast<Graphics::MaterialVertexShader *>(g_binkVertexShader.Get())->GetDeviceShader(), "AdjustParam");
 }

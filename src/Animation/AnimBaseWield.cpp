@@ -105,7 +105,7 @@ void AnimBaseWield::UpdateModelLoads()
 }
 
 // FUNCTION: 0x00A669C0
-char AnimBaseWield::LodLevelFromBand(int a, int b)
+char AnimBaseWield::LodLevelFromBand(int a, bool b)
 {
     char r = AnimBase::LodLevelFromBand(a, b);
     if (r)

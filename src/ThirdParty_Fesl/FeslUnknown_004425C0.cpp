@@ -48,11 +48,6 @@ static __forceinline FeslUnknown_00422490 *TakeFreeNode(FeslUnknown_004425C0 *li
 }
 } // namespace Fesl
 
-Fesl::FeslUnknown_004425C0::FeslUnknown_004425C0()
-    : count(0), freeCount(0), growth(0), head(0), tail(0), freeHead(0), pool()
-{
-}
-
 // FUNCTION: 0x004425C0
 void Fesl::FeslUnknown_004425C0::FUN_004425C0(void *value, bool release)
 {
@@ -101,8 +96,6 @@ void Fesl::FeslUnknown_004425C0::FUN_004428E0()
     freeCount = 0;
     pool.Clear();
 }
-
-// FUNCTION: 0x00442A50 Fesl::FeslUnknown_004425C0::`scalar deleting destructor'
 
 // FUNCTION: 0x00442A80
 Fesl::FeslUnknown_00422490 *Fesl::FeslUnknown_004425C0::FUN_00442A80(unsigned count)

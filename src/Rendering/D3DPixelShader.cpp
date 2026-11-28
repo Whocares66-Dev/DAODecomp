@@ -188,8 +188,9 @@ D3DDriver::D3DPixelShader::~D3DPixelShader()
 
 // From src/Rendering/0x008739B0_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
 // FUNCTION: 0x008739B0
-D3DDriver::D3DPixelShader::D3DPixelShader(const std::wstring &file, const std::wstring &entry,
-                                          const std::wstring &profile, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
+D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const ECBase::ECString &entry,
+                                          const ECBase::ECString &profile, IDirect3DDevice9 *dev,
+                                          D3DGraphicsDriver *driver)
     : D3DResetable(driver), deviceRef((int)driver + 0x1ac), parameters(0), compiledFromSource(true), constants(0)
 {
     bytecodeCopy = 0;

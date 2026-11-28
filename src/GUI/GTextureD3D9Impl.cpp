@@ -4,6 +4,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/TextureInternal.h"
 
+#include "Renderer/ScaleformRenderer.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
 
@@ -26,6 +27,18 @@ int Renderer::GTextureD3D9Impl::GetFormat()
     if (d3dTexture != 0)
         return static_cast<Graphics::TextureInternal *>(d3dTexture)->vf2C();
     return -1;
+}
+
+// FUNCTION: 0x00A27B60
+Renderer::GTextureD3D9Impl::GTextureD3D9Impl(void *renderer)
+    : GTextureImplNode(&static_cast<ScaleformRenderer *>(renderer)->textures), uvLeft(0.0f), uvTop(0.0f), uvRight(1.0f),
+      uvBottom(1.0f)
+{
+    this->renderer = renderer;
+    height = 0;
+    width = 0;
+    resource = static_cast<void *>(0);
+    d3dTexture = 0;
 }
 
 // FUNCTION: 0x00A27C00
@@ -177,4 +190,10 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
     height = 0;
     width = 0;
     return false;
+}
+
+// FUNCTION: 0x00A283B0
+Renderer::GTextureD3D9Impl::~GTextureD3D9Impl()
+{
+    ReleaseTexture();
 }

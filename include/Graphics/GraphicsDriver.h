@@ -9,6 +9,10 @@ namespace ECBase
 {
 class ECString;
 }
+namespace ECMemory
+{
+template <class T> class StringAllocator;
+}
 
 namespace Graphics
 {
@@ -126,8 +130,8 @@ class GraphicsDriver
     virtual unsigned int PackColor(const float *color) = 0; // 0xEC
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0xF0 (0x0041D430)
-    virtual void LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
-                                   int a7);      // 0xF4 (0x00868150, ret 28)
+    virtual bool LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
+                                   int a7);      // 0x00868150 (slot 0xF4)
     virtual void *GetDevice();                   // 0xF8 (base: ReturnZero)
     virtual GraphicsDriver *GetWrappedDriver();  // 0xFC
     virtual void BindSwapSurface(void *surface); // 0x100 (0x0053A7A0)
@@ -135,11 +139,22 @@ class GraphicsDriver
                                     int e);     // 0x104 (0x0053A7E0)
     virtual void PresentSurface(void *surface); // 0x108 (0x0053A7B0)
     virtual void SetRenderTargetTexture(RenderTarget *target, int index, bool a,
-                                        bool b);                    // 0x10C (0x0053AA80)
-    virtual void ApplyViewport(void *object);                       // 0x110 (0x0053A820)
-    virtual int vfunction69(void *object, const std::string &name); // 0x114 (0x0053A830)
-    virtual void SetTextureIfValid(void *object, int a);            // 0x118 (0x0053A870)
-    virtual void SetTexture(void *texture, int stage);              // 0x11C (0x0053A850)
+                                        bool b); // 0x10C (0x0053AA80)
+    virtual void ApplyViewport(void *object);    // 0x110 (0x0053A820)
+    // 0x114 and 0x118 look a parameter of a device shader up by its narrow name
+    // (the pool char string, ECBase::PoolCharString: BinkVideo::CreateDrawResources
+    // 0x004D7540 builds it through its assign 0x004C1750) and return what the
+    // shader returns: 0x114 forwards to the shader's slot 10, 0x118 to its slot 2
+    // (0x004D7540 keeps the results as sampler and constant handles).
+    // ThreadedGraphicsDriver forwards both to the wrapped driver unqueued
+    // (0x00A22150, 0x00A22160), unlike its texture setters.
+    virtual int vfunction69(void *shader,
+                            const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
+                                &name); // 0x114 (0x0053A830)
+    virtual int vfunction70(void *shader,
+                            const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> >
+                                &name);                // 0x118 (0x0053A870, one body with slot 72)
+    virtual void SetTexture(void *texture, int stage); // 0x11C (0x0053A850)
     virtual void vfunction72(void *texture,
                              int sampler); // 0x120 (folded with slot 70)
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex, bool isFloat) = 0; // 0x124

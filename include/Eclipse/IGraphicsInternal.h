@@ -9,8 +9,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/Event.h"
-#include "DefaultSet.h"
-#include "GuiMovieEntry.h"
+#include "Eclipse/GuiMovieSet.h"
 
 namespace Graphics
 {
@@ -82,7 +81,7 @@ class IGraphicsInternal : public IGraphics
     virtual void ForwardToRenderers(void *x);
     virtual Renderer::ScaleformRenderer *GetScaleformRenderer();
     virtual void AddGuiMovie(GPtr<GFxMovieView> view, int layer, int rect);
-    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie);
+    virtual void RemoveGuiMovie(GPtr<GFxMovieView> movie); // 0x00529B10
     virtual void MarkMixGuiMoviesDirty();
     virtual bool GetFlag_0xCB();
     virtual void SetFlag_0xCB(bool value);
@@ -101,11 +100,12 @@ class IGraphicsInternal : public IGraphics
     virtual bool IsCutsceneRunning();    // slot 68, 0x00527830
 
     // Not virtual
-    void ApplySceneLightQuality(Graphics::ISceneInstance *scene);                                     // 0x005272F0
-    void DrawOverlaySceneAndConsole();                                                                // 0x00527320
-    void DrawVignette();                                                                              // 0x005277E0
-    void WaitForRenderThread();                                                                       // 0x00527840
-    void RenderScene(Graphics::ISceneInstance *scene);                                                // 0x00527E10
+    void ApplySceneLightQuality(Graphics::ISceneInstance *scene); // 0x005272F0
+    void DrawOverlaySceneAndConsole();                            // 0x00527320
+    void DrawVignette();                                          // 0x005277E0
+    void WaitForRenderThread();                                   // 0x00527840
+    void RenderScene(Graphics::ISceneInstance *scene);            // 0x00527E10
+    __forceinline void DrawGuiMovie(const GuiMovieEntry &entry);
     void DrawMixGui(const void *arg);                                                                 // 0x00528090
     void DisplayMovies();                                                                             // 0x00528640
     bool DrawGuiMovies();                                                                             // 0x005287B0

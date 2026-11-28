@@ -2,24 +2,19 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GUI/HeadPreset.h"
 
-template <> std::basic_string<wchar_t>::~basic_string(); // 0x004C0DB0 out of line
-
-// The value of a target's inner node map: one cached node pointer whose default is built by an inline zeroing
-// constructor (AddTargets passes it to StringMap's constructor from a register: xor eax,eax; push eax).
-struct MorphTargetNode
+namespace ECBase
 {
-    GraphicsStructures::ObjectNodeBlueprint *node;
-    MorphTargetNode() : node(0)
-    {
-    }
-};
-typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
-typedef std::pair<Multithreading::SynchSafePointer<void>, StringMap<MorphTargetNode> > MorphTarget;
-typedef std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> > TargetEntry;
-typedef StringMap<TargetEntry> TargetMap;
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+} // namespace ECBase
 
-template <>
-StringMap<TargetEntry>::Map::iterator StringMap<TargetEntry>::Map::_Mybase::lower_bound(const std::wstring &);
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
+typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
+typedef GraphicsStructures::Morph::TargetMap TargetMap;
+
+template <> TargetMap::Map::iterator TargetMap::Map::_Mybase::lower_bound(const ECBase::ECString &);
 
 template <>
 GraphicsStructures::Morph::NodeMap::Map::iterator GraphicsStructures::Morph::NodeMap::Map::_Mybase::lower_bound(
@@ -48,21 +43,18 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
     }
     Multithreading::SynchSafePointer<ObjectBlueprint> &bh =
         const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(blueprintHandle);
-    typedef StringMap<std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> > > TargetMap;
-    TargetMap::Cursor cur = targets.FUN_004C5BF0(reinterpret_cast<const std::wstring &>(bh.Get()->name));
-    if (cur.second && targets.GetValue(cur).first ==
-                          reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(blueprintHandle))
+    TargetMap::Cursor cur = targets.FUN_004C5BF0(bh.Get()->name);
+    if (cur.second && targets.GetValue(cur).first == blueprintHandle)
     {
-        StringMap<int> &inner = const_cast<StringMap<int> &>(
+        TargetNodeMap &inner = const_cast<TargetNodeMap &>(
             targets.GetValueOrDefault(reinterpret_cast<const TargetMap::ConstCursor &>(cur)).second);
-        StringMap<int>::Cursor innerCur = inner.FUN_004C5BF0(reinterpret_cast<const std::wstring &>(name));
+        TargetNodeMap::Cursor innerCur = inner.FUN_004C5BF0(name);
         if (innerCur.second)
         {
-            return reinterpret_cast<ObjectNodeBlueprint *>(
-                inner.GetValueOrDefault(reinterpret_cast<const StringMap<int>::ConstCursor &>(innerCur)));
+            return inner.GetValueOrDefault(reinterpret_cast<const TargetNodeMap::ConstCursor &>(innerCur)).node;
         }
         ObjectNodeBlueprint *node = bh.Get()->FindNodeByName(name);
-        inner.Insert(reinterpret_cast<const std::wstring &>(name), reinterpret_cast<int>(node));
+        inner.Insert(name, node);
         return node;
     }
     return bh.Get()->FindNodeByName(name);
@@ -71,8 +63,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
 // From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp
 // FUNCTION: 0x0056EB00
 GraphicsStructures::Morph::Morph(void *manager)
-    : name(), nodes(NodeInfo()), manager(manager), partNames(0), tintFileNames(0),
-      targets(std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> >())
+    : name(), nodes(NodeInfo()), manager(manager), partNames(0), tintFileNames(0), targets(TargetEntry())
 {
 }
 
@@ -107,21 +98,19 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
         if (entry.handle.target != 0)
         {
             BlueprintHandle &handle = *reinterpret_cast<BlueprintHandle *>(const_cast<ResourceHandle *>(&entry.handle));
-            const std::wstring &key = reinterpret_cast<const std::wstring &>(handle.Get()->name);
+            const ECBase::ECString &key = handle.Get()->name;
             bool exists = targets.HasKey(key);
             if (exists)
             {
-                const std::wstring &key2 = reinterpret_cast<const std::wstring &>(handle.Get()->name);
-                if (targets.FindOrDefault(key2)->first ==
-                    reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(entry.handle))
+                const ECBase::ECString &key2 = handle.Get()->name;
+                if (targets.FindOrDefault(key2)->first == handle)
                 {
                     continue;
                 }
             }
-            MorphTarget value;
-            value.first = reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(entry.handle);
-            targets.Insert(reinterpret_cast<const std::wstring &>(handle.Get()->name),
-                           reinterpret_cast<const TargetEntry &>(value));
+            TargetEntry value;
+            value.first = reinterpret_cast<const BlueprintHandle &>(entry.handle);
+            targets.Insert(handle.Get()->name, value);
         }
     }
 }
@@ -132,7 +121,7 @@ template <> TargetMap::~StringMap()
 }
 
 // FUNCTION: 0x0056FFF0
-template <> bool TargetMap::Insert(const std::wstring &key, const TargetEntry &value)
+template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value)
 {
     return map.insert(Map::value_type(key, value)).second;
 }

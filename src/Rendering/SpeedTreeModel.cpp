@@ -1,4 +1,6 @@
 #include "GraphicsStructures/SpeedTreeModel.h"
+#include "GraphicsStructures/LeafLod.h"
+#include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "SmartData/Attribute.h"
 #include "Graphics/MaterialSemantic.h" // verified class header (tools/adopt.py)
 #include "ECBase/ECString.h"           // verified class header (tools/adopt.py)
@@ -12,6 +14,14 @@
 #include <string.h>
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Math/Vector3.h"
+#include "SpeedTree.h"
+#include <math.h>
+
+namespace Math
+{
+void FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+}
 
 namespace Graphics
 {
@@ -115,6 +125,84 @@ unsigned int SpeedTreeModel::GetVertexCount(int kind)
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x0052C5B0
+void SpeedTreeModel::FillLeafCardVertices(void *dest, const LeafLod *leaves)
+{
+    if ((kindMask & 4) != 0)
+    {
+        unsigned int numLods = GetNumLeafLodLevels();
+        unsigned int numWindAngles = library->winds[0].GetNumLeafAngleMatrices();
+        leafRockScalar = leaves->leafRockScalar;
+        leafRustleScalar = leaves->leafRustleScalar;
+        unsigned int outputOffset = 0;
+        for (unsigned int lod = 0; lod < numLods; ++lod)
+        {
+            const LeafLod &leaf = leaves[lod];
+            unsigned int lodBytes = 0;
+            unsigned int count = leaf.numLeaves;
+            int cornerOrder[6] = {0, 1, 2, 0, 2, 3};
+            lodBytes = cornerOrder[0];
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                const LeafCard *card = &leaf.cards[leaf.cardIndices[i]];
+                if (card->mesh == 0)
+                {
+                    unsigned int cardBytes = 0;
+                    unsigned int vertexIndex = 0;
+                    do
+                    {
+                        unsigned short *vertex = reinterpret_cast<unsigned short *>(
+                            static_cast<char *>(dest) + cardBytes + lodBytes + outputOffset);
+                        int cornerIndex = cornerOrder[vertexIndex];
+                        float position[4];
+                        position[0] = leaf.centerCoords[i * 3];
+                        position[1] = leaf.centerCoords[i * 3 + 1];
+                        position[2] = leaf.centerCoords[i * 3 + 2];
+                        position[3] = 1.0f;
+                        Math::FloatsToHalfFloats(vertex, position, 4);
+                        const float *nrm = &leaf.cornerCoords[(cornerIndex + i * 4) * 3];
+                        float normal[4];
+                        normal[0] = nrm[0];
+                        normal[1] = nrm[1];
+                        normal[2] = nrm[2];
+                        normal[3] = 1.0f;
+                        Math::FloatsToHalfFloats(vertex + 4, normal, 4);
+                        const float *uv = &card->texCoords[cornerIndex * 2];
+                        float texture[4];
+                        texture[0] = uv[0];
+                        texture[1] = uv[1];
+                        texture[2] = (float)cornerIndex;
+                        texture[3] = 1.0f;
+                        Math::FloatsToHalfFloats(vertex + 8, texture, 4);
+                        float dimensions[4];
+                        dimensions[0] = card->width;
+                        dimensions[1] = card->height;
+                        dimensions[2] = card->pivotX - 0.5;
+                        dimensions[3] = card->pivotY - 0.5;
+                        Math::FloatsToHalfFloats(vertex + 12, dimensions, 4);
+                        float angles[4];
+                        angles[0] = card->angleX * 0.01745328f;
+                        angles[1] = card->angleY * 0.01745328f;
+                        angles[2] = (float)(i % numWindAngles);
+                        angles[3] = leaf.windWeights[i];
+                        Math::FloatsToHalfFloats(vertex + 16, angles, 4);
+                        float wind[4];
+                        wind[0] = (float)leaf.windMatrices1[i];
+                        wind[1] = leaf.windWeights1[i];
+                        wind[2] = (float)leaf.windMatrices2[i];
+                        wind[3] = leaf.windWeights2[i];
+                        Math::FloatsToHalfFloats(vertex + 20, wind, 4);
+                        cardBytes += leafCardGeometry.vertexSize;
+                        ++vertexIndex;
+                    } while (vertexIndex < 6);
+                    lodBytes += cardBytes;
+                }
+            }
+            outputOffset += lodBytes;
+        }
+    }
+}
+
 // FUNCTION: 0x0052CC50
 bool SpeedTreeModel::IsEnabled() const
 {
@@ -651,7 +739,7 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
 }
 
 // FUNCTION: 0x005355B0
-GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, void *lib)
+GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary *lib)
     : library(lib), index(-1), irradianceParams(0), colorMultiplier(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0),
       frondMaterial(0), leafCardMaterial(0), leafMeshMaterial(0), selectedMaterial(0), indexBufferHandles(0)
 {
@@ -898,4 +986,142 @@ void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
     p = &flags;
     *p = *p & 0xfdffffff;
     return;
+}
+
+extern Math::Vector4f g_treeColorLevelTint;
+
+// FUNCTION: 0x00530DB0
+void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
+{
+    reinterpret_cast<Math::VectorUA4f *>(lightDirection)->VectorUA4f::VectorUA4f(&SpeedTree::LightDirection);
+    reinterpret_cast<Math::VectorUA4f *>(lightDiffuse)->VectorUA4f::VectorUA4f(&SpeedTree::LightDiffuse);
+    SpeedTree::GetShaderMatrices(&irradianceParams);
+    Math::VectorUA4f tint(&g_treeColorLevelTint);
+    tint.x = tint.w * tint.x;
+    tint.y = tint.y * tint.w;
+    tint.z = tint.w * tint.z;
+    reinterpret_cast<Math::VectorUA4f *>(branchDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    reinterpret_cast<Math::VectorUA4f *>(frondDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    reinterpret_cast<Math::VectorUA4f *>(leafMeshDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    reinterpret_cast<Math::VectorUA4f *>(leafCardDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    reinterpret_cast<Math::VectorUA4f *>(branchAmbient)
+        ->Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
+    float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
+    static_cast<volatile float &>(branchDiffuseScale[0]) = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
+    this->branchDiffuseScale[1] = this->branchDiffuseScale[1] * scale;
+    this->branchDiffuseScale[2] = scale * this->branchDiffuseScale[2];
+    reinterpret_cast<Math::VectorUA4f *>(frondAmbient)
+        ->Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
+    frondDiffuseScale[0] *= (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
+    const double frondScale = (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
+    frondDiffuseScale[1] *= frondScale;
+    frondDiffuseScale[2] *= frondScale;
+    Vector3 cameraPosition, cameraDirection;
+    CSpeedTreeRT::GetCamera(&cameraPosition.x, &cameraDirection.x);
+    __declspec(align(16)) Vector3 cameraVector;
+    cameraVector.x = cameraDirection.x;
+    cameraVector.y = cameraDirection.y;
+    cameraVector.z = cameraDirection.z;
+    cameraDirection.x = -cameraDirection.x;
+    cameraDirection.y = -cameraDirection.y;
+    cameraDirection.z = -cameraDirection.z;
+    float cameraX = cameraDirection.x, cameraY = cameraDirection.y;
+    scale = (float)atan2((double)cameraY, (double)cameraX);
+    cameraAzimuth = scale;
+    if (scale < 0.0f)
+    {
+        cameraAzimuth = (float)(scale + 6.2831854820251465);
+    }
+    else if (scale >= 6.2831854820251465)
+    {
+        volatile float wrapped = (float)fmod((double)scale, 6.2831854820251465);
+        cameraAzimuth = wrapped;
+    }
+    __declspec(align(16)) Vector3 lightXY, cameraXY;
+    __declspec(align(16)) Vector3 normalized;
+    Vector3::Normalized(&cameraXY, &cameraVector);
+    lightXY.x = lightDirection[0];
+    lightXY.y = lightDirection[1];
+    lightXY.z = 0.0f;
+    cameraXY.x = cameraVector.x;
+    cameraXY.y = cameraVector.y;
+    cameraXY.z = 0.0f;
+    Vector3::Normalized(&normalized, &lightXY);
+    Vector3::Normalized(&normalized, &cameraXY);
+    float zero = 0.0f;
+    float dot = lightXY.x * cameraVector.x + lightXY.y * cameraVector.y + zero * zero;
+    float half = (float)((dot + 1.0f) * 0.5);
+    lightDiffuse[3] = 1.0f - half;
+    CSpeedTreeRT::SGeometry::S360Billboard billboard;
+    CSpeedTreeRT::UpdateBillboardLighting(billboard);
+    float *p = billboard.normals;
+    billboardNormals[0] = p[0];
+    billboardNormals[1] = p[1];
+    billboardNormals[2] = p[2];
+    billboardNormals[3] = 0.0f;
+    billboardNormals[4] = p[3];
+    billboardNormals[5] = p[4];
+    billboardNormals[6] = p[5];
+    billboardNormals[7] = 0.0f;
+    billboardNormals[8] = p[6];
+    billboardNormals[9] = p[7];
+    billboardNormals[10] = p[8];
+    billboardNormals[11] = 0.0f;
+    billboardNormals[12] = p[9];
+    billboardNormals[13] = p[10];
+    billboardNormals[14] = p[11];
+    billboardNormals[15] = 0.0f;
+    p = billboard.binormals;
+    billboardBinormals[0] = p[0];
+    billboardBinormals[1] = p[1];
+    billboardBinormals[2] = p[2];
+    billboardBinormals[3] = 0.0f;
+    billboardBinormals[4] = p[3];
+    billboardBinormals[5] = p[4];
+    billboardBinormals[6] = p[5];
+    billboardBinormals[7] = 0.0f;
+    billboardBinormals[8] = p[6];
+    billboardBinormals[9] = p[7];
+    billboardBinormals[10] = p[8];
+    billboardBinormals[11] = 0.0f;
+    billboardBinormals[12] = p[9];
+    billboardBinormals[13] = p[10];
+    billboardBinormals[14] = p[11];
+    billboardBinormals[15] = 0.0f;
+    p = billboard.tangents;
+    billboardTangents[0] = p[0];
+    billboardTangents[1] = p[1];
+    billboardTangents[2] = p[2];
+    billboardTangents[3] = 0.0f;
+    billboardTangents[4] = p[3];
+    billboardTangents[5] = p[4];
+    billboardTangents[6] = p[5];
+    billboardTangents[7] = 0.0f;
+    billboardTangents[8] = p[6];
+    billboardTangents[9] = p[7];
+    billboardTangents[10] = p[8];
+    billboardTangents[11] = 0.0f;
+    billboardTangents[12] = p[9];
+    billboardTangents[13] = p[10];
+    billboardTangents[14] = p[11];
+    billboardTangents[15] = 0.0f;
+    UpdateAlphaMultiplier();
+    leafLightingAdjust = GetLeafLightingAdjustment();
+    reinterpret_cast<Math::VectorUA4f *>(leafMeshAmbient)
+        ->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
+    reinterpret_cast<Math::VectorUA4f *>(leafMeshDiffuse)
+        ->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
+    reinterpret_cast<Math::VectorUA4f *>(leafCardAmbient)
+        ->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
+    reinterpret_cast<Math::VectorUA4f *>(leafCardDiffuse)
+        ->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
+    scale = lightShaderParams.lightScalarLeaf * lightShaderParams.lightScalarGlobal;
+    leafMeshDiffuseScale[0] = scale * leafMeshDiffuseScale[0];
+    leafMeshDiffuseScale[1] = leafMeshDiffuseScale[1] * scale;
+    leafMeshDiffuseScale[2] = scale * leafMeshDiffuseScale[2];
+    static_cast<volatile float &>(leafCardDiffuseScale[0]) =
+        static_cast<volatile float &>(leafCardDiffuseScale[0]) * scale;
+    leafCardDiffuseScale[1] = leafCardDiffuseScale[1] * scale;
+    leafCardDiffuseScale[2] = scale * leafCardDiffuseScale[2];
+    reinterpret_cast<Math::VectorUA4f *>(leafAngleScalars)->Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
 }

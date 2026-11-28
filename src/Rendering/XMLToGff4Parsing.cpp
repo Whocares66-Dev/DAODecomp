@@ -140,6 +140,54 @@ void GraphicsStructures::XMLToGff4Converter::ParseVector4Text(const ECBase::ECSt
     ReadVector4FromStream(&ss, out);
 }
 
+// FUNCTION: 0x005B4360
+void GraphicsStructures::XMLToGff4Converter::ParseVector3Text(const ECBase::ECString &text, float *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadVector3FromStream(&ss, out);
+}
+
+// FUNCTION: 0x005B4540
+void GraphicsStructures::XMLToGff4Converter::ParseIntListText(const ECBase::ECString &text, void *intVector)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadIntListFromStream(&ss, intVector);
+}
+
+// FUNCTION: 0x005B45E0
+void GraphicsStructures::XMLToGff4Converter::ParseFloatText(const ECBase::ECString &text, float *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadFloatFromStream(&ss.stream, out);
+}
+
+// FUNCTION: 0x005B4680
+void GraphicsStructures::XMLToGff4Converter::ParseFloatListText(const ECBase::ECString &text, void *floatVector)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadFloatListFromStream(&ss, floatVector);
+}
+
+// FUNCTION: 0x005B4720
+void GraphicsStructures::XMLToGff4Converter::ParseIntAndVector3Text(const ECBase::ECString &text, void *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadIntAndVector3FromStream(&ss, out);
+}
+
+// FUNCTION: 0x005B47F0
+void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECString &text, int count, float *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadFloatsFromStream(&ss, count, out);
+}
+
 #include <istream>
 
 // The engine's wide-stream byte extractor reads an int and stores its low byte.
@@ -154,3 +202,11 @@ void *__stdcall ReadByteFromStream(std::wistream &stream, unsigned char &out)
     return &FUN_004D29F0(stream, out);
 }
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x005B44A0
+void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECString &text, float *out)
+{
+    WideStringStream stream;
+    stream.ResetWideStringStream(text);
+    ReadMatrix4FromStream(&stream, out);
+}

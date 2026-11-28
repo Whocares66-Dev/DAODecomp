@@ -12,6 +12,14 @@
 #include "EclipseGame.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "ConversationLine.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "CClientOptions.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "Stub.h"
+
+extern CClientOptions *g_ClientOptions;
 
 typedef ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> EntryMap;
 typedef EntryMap::Base::value_type EntryPair;
@@ -38,6 +46,95 @@ static __forceinline void SetUInt32Const(Gff4::BlockRef &ref, unsigned int field
 static __forceinline void UnloadBank(const ECBase::ECString &bank)
 {
     SoundManager::Get()->UnloadProject((void *)&bank, 0);
+}
+
+// FUNCTION: 0x006FE4A0
+bool CAmbientDialogManager::PlayLine(void *entryArg)
+{
+    static float s_lineDelay = 7.0f;
+    AmbientDialogEntry *entry = (AmbientDialogEntry *)entryArg;
+    if (entry == 0)
+    {
+        return false;
+    }
+    if (!entry->IsReady())
+    {
+        return false;
+    }
+    entry->timer = s_lineDelay;
+    entry->armed = false;
+    CGameObject *object = g_clientExoApp->GetGameObjectById(entry->speaker);
+    if (object == 0)
+    {
+        return true;
+    }
+    CCObject *speakerObject = (CCObject *)object->AsObject();
+    if (speakerObject == 0)
+    {
+        return true;
+    }
+    LocString line = entry->conversation->GetLineLocString(entry->line);
+    ECBase::ECString bank((const wchar_t *)entry->conversation->GetVOBank());
+    if (Stub::ReturnFalse())
+    {
+        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
+                   L"RESREF: %ls AMBIENT_STATEMENT (%ls): %ls", entry->conversation->GetResRef().c_str(),
+                   speakerObject->tagText.c_str(), line.GetText()->c_str());
+    }
+    ECBase::ECString name;
+    ECBase::ECString lineName;
+    ECBase::ECString eventPath;
+    if (!entry->projectLoaded)
+    {
+        SoundManager::Get()->LoadProject(&bank, false);
+        entry->projectLoaded = true;
+    }
+    name.Assign((const wchar_t *)entry->conversation->GetVOBank());
+    Conversation::BuildVoiceOverName(line.stringId, bank, &eventPath, &lineName);
+    name = lineName;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(entry->speaker);
+    if (creature != 0)
+    {
+        AnimBase *anim = creature->GetAnimation();
+        if (!entry->conversation->IsLineNoVOIngame(entry->line))
+        {
+            if (entry->faceResource.resource != 0)
+            {
+                FacialAnimation::FacialAnimationManager::Get()->LoadAnimSetFromHandle(&name, &entry->faceResource);
+            }
+            if (anim->PlayVoice(name, lineName, eventPath, !(unsigned char)EclipseGame::Get()->IsCapturingMovie(), true,
+                                &creature->soundEmitter.reverbPreset))
+            {
+                entry->timer = 2.0f;
+            }
+        }
+        if (anim->HasVoice())
+        {
+            if (g_ClientOptions->attr78.Get() <= 1)
+            {
+                goto skipFloaty;
+            }
+        }
+        FloatyLayer::Get()->RemoveFloaty(entry->floatyId);
+        entry->floatyId = FloatyLayer::Get()->AddMessageFloaty(speakerObject, line.GetText(), 3, 0xffffff, 0.0f);
+    }
+skipFloaty:
+    int animId = reinterpret_cast<ConversationLine *>(entry->conversation)->GetAnimation(entry->line);
+    if (animId != -1)
+    {
+        speakerObject->Play(animId, 1.0f, -2.0f, true);
+    }
+    entry->revertAnim = reinterpret_cast<ConversationLine *>(entry->conversation)->GetRevertAnim(entry->line);
+    if (entry->speaker != entry->listener)
+    {
+        CCCreature *listener = g_clientExoApp->GetCreatureById(entry->listener);
+        if (listener != 0 && creature != 0)
+        {
+            creature->SetLookAtTarget(listener->CGameObject_data.Get(), 1);
+            listener->SetLookAtTarget(creature->CGameObject_data.Get(), 1);
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x006FE900

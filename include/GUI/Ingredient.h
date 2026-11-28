@@ -8,7 +8,6 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
-#include <string>
 #include <stddef.h>
 
 namespace GUI
@@ -27,7 +26,7 @@ class Ingredient : public SmartData::SmartObject
     // override slot 1 of the table at +28, 0x007261E0 (not declared: secondary
     // table) virtual ~Ingredient();  // override slot 0 of the table at +32,
     // 0x007261F0 (not declared: secondary table)
-    Ingredient(const std::wstring &name, int count); // 0x00725E70
+    Ingredient(const ECBase::ECString &name, int count); // 0x00725E70
 
     ECBase::ECString name58; // +0x58 (~Ingredient 0x00726200 destroys it with the pool string
                              // destructor 0x004C0DB0, as Attribute<ECString> 0x00403310 does)

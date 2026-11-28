@@ -47,11 +47,13 @@ void Graphics::GraphicsDriver::ApplyViewport(void *object)
 }
 
 // FUNCTION: 0x0053A830
-int Graphics::GraphicsDriver::vfunction69(void *object, const std::string &name)
+int Graphics::GraphicsDriver::vfunction69(
+    void *object, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
     // The executable identifies the operation by slot 10. The object's interface
     // is still unnamed.
-    typedef int(__thiscall * ObjectOperation)(void *, const std::string &);
+    typedef int(__thiscall * ObjectOperation)(
+        void *, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &);
     ObjectOperation *operations = *static_cast<ObjectOperation **>(object);
     return operations[10](object, name);
 }
@@ -62,10 +64,11 @@ void Graphics::GraphicsDriver::SetTexture(void *texture, int stage)
     static_cast<TextureInternal *>(texture)->BindToStage(stage);
 }
 
+// Slot 72; slot 70 (vfunction70, a shader's slot 2) compiles to the same body.
 // FUNCTION: 0x0053A870
-void Graphics::GraphicsDriver::SetTextureIfValid(void *object, int stage)
+void Graphics::GraphicsDriver::vfunction72(void *texture, int sampler)
 {
-    static_cast<TextureInternal *>(object)->BindToStageIfValid(stage);
+    static_cast<TextureInternal *>(texture)->BindToStageIfValid(sampler);
 }
 
 // The pixel and vertex shader interfaces use the same slots for these setters.
@@ -180,6 +183,12 @@ void Graphics::GraphicsDriver::DestroyFontGlyphBatch(void *batch)
 // FUNCTION: 0x00868140
 Graphics::GraphicsDriver::~GraphicsDriver()
 {
+}
+
+// FUNCTION: 0x00868150
+bool Graphics::GraphicsDriver::LoadMeshFromXFile(int, int, int, int, int, int, int)
+{
+    return false;
 }
 
 // FUNCTION: 0x0053AA00

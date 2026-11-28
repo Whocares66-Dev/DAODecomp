@@ -15,6 +15,8 @@
 #include "Messages/GameMessage.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CutscenePlayer.h"
+#include "CVirtualMachine.h"
+#include "Math/Vector3.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "LodManager.h"
@@ -28,7 +30,6 @@
 #include "CClientOptions.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GameModeController.h"
-#undef GameModeData
 #include "GameModes.h"
 #include "Graphics/ISceneInstance.h"
 #include "IGUISystem.h"
@@ -43,6 +44,8 @@ extern LodManager g_lodManager;
 extern CClientOptions *g_ClientOptions;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
+
+EclipseGame *FUN_00402CA0();
 
 void *__cdecl GetControlledCreature();
 
@@ -418,4 +421,51 @@ void GameModeCutscene::Update(float dt)
         }
     }
     GameMode::Update(dt);
+}
+
+static __forceinline void ClearToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+static __forceinline void DeactivateMode(const ECBase::ECString &name)
+{
+    int slot = 0;
+    InputModes::Get()->Deactivate(&slot, name);
+}
+
+// FUNCTION: 0x00692450
+void GameModeCutscene::Leave(int arg)
+{
+    g_graphics->EndPillarbox();
+    {
+        Math::Vector4f position;
+        reinterpret_cast<Vector3 &>(position).CopyXYZ(savedCameraPosition);
+        cameraRig->SetPosition(&position, 0.0f, 0);
+    }
+    cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
+    cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
+    ClearSubtitle(L"");
+    ECBase::ECString script(player == 0 ? ECBase::ECString() : player->GetEndScript());
+    if (player)
+    {
+        delete player;
+        player = 0;
+    }
+    if (script.size() != 0)
+    {
+        g_pVirtualMachine->RunScript(&script, -1, 0, -1);
+    }
+    g_clientExoApp->SetWorldClocksStopped(false);
+    g_clientExoApp->guiSystem->CloseConversation();
+    ClearToken(L"Cutscene");
+    DeactivateMode(L"GameModeCutscene");
+    GameModeController::RequestCameraReset(this);
+    g_clientExoApp->gameModeController->ShowRoofsForScene(true);
+    GameMode::Leave(arg);
+    const EclipseGame &game = *FUN_00402CA0();
+    if (game.str144.GetLength() > 0)
+    {
+        FUN_00402CA0()->Shutdown();
+    }
 }

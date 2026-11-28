@@ -10,6 +10,7 @@
 // FxNamedObject::FxNamedObject 0x00A12B60) and the constructor 0x00A14910
 // (name, 3 floats, 4 floats, 3 floats): +8 three floats (0.0f), +0x14 four
 // floats (the first 1.0f, the rest 0.0f), +0x24 three floats (0.0f).
+#include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxNamedObject.h"
 
 namespace OC3Ent
@@ -38,5 +39,49 @@ class FxBone : public FxNamedObject
     float field14[4]; // +0x14 (1.0f, 0, 0, 0)
     float field24[3]; // +0x24 (0.0f x3)
 };
+
+template <> struct FxArrayStorage<FxBone> : public FxArrayFields<FxBone>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+    explicit __forceinline FxArrayStorage(unsigned length)
+    {
+        if (length == 0)
+            data = 0;
+        else
+            data = static_cast<FxBone *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+    explicit __forceinline FxArrayStorage(const FxArrayFields<FxBone> *source)
+    {
+        unsigned length = source->count;
+        FxBone *buffer;
+        if (length == 0)
+            buffer = 0;
+        else
+            buffer = static_cast<FxBone *>(FxAlloc(length * sizeof(*data)));
+        data = buffer;
+        capacity = length;
+        count = 0;
+    }
+    __forceinline ~FxArrayStorage()
+    {
+        FxBone *end = data + count;
+        for (FxBone *element = data; element != end; ++element)
+            if (element)
+                element->~FxBone();
+        FxFree(data, capacity * sizeof(*data));
+        data = 0;
+        count = 0;
+        capacity = 0;
+    }
+};
+
+template <> __forceinline FxArray<FxBone>::FxArray(unsigned int length) : FxArrayStorage<FxBone>(length)
+{
+}
+
 } // namespace Face
 } // namespace OC3Ent

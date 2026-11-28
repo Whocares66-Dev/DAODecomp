@@ -22,6 +22,8 @@ class MaterialPixelShader : public MaterialShader, public Multithreading::SynchS
     virtual bool IsValid();                                  // 0x004FCCA0
     virtual bool Create(Resources resource);                 // 0x004FCBE0
     void ApplyParameters(void *visitor);                     // 0x004FCCC0
+    ShaderParameterSet *GetDeviceShader();                   // 0x00A53690 (out of line, folded getter of +0x34;
+                                                             // BinkVideo::CreateDrawResources 0x004D7540)
     ShaderParameterSet *deviceShader;                        // +0x34
     unsigned int byteSize;                                   // +0x38
 };

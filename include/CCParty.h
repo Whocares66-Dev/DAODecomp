@@ -120,7 +120,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void ForceReplan();                                         // 0x0062EB90
     void MoveGroupTo(float *point, bool run);                   // 0x006389F0
     void ForgetStoredItem(unsigned int itemId);                 // 0x00636250
-    void GatherMemberRooms(std::vector<unsigned int> *out,
+    void GatherMemberRooms(ECBase::ECDynArray<int> *out,
                            bool flag);      // 0x00635FD0
     int GetActiveCount();                   // 0x0062F9D0
     unsigned int GetCommonEffectFlags();    // 0x0062FFC0

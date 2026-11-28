@@ -74,15 +74,17 @@ class XMLToGff4Converter
     void ReadXMLNodeEmitter(XML_Document_Node *node,
                             Gff4::FlatRef *out); // 0x0059FD70
     void ReadXMLNodeCloth(XML_Document_Node *node,
-                          Gff4::FlatRef *out);            // 0x005A28B0
-    int ParseEmitterType(void *name);                     // 0x00596AA0 (ReadXMLNodeEmitter 0x0059FD70
-                                                          // loads ecx=this before the call)
-    unsigned char ParseFlipbookType(void *name);          // 0x00596AC0
-    int ParseOrientationBehavior(void *name);             // 0x00596B00
-    int ParseParticleInheritance(void *name);             // 0x00596B80
-    void ReadVector4FromStream(void *stream, float *out); // 0x005B40A0
-    void ReadVector3FromStream(void *stream, float *out); // 0x005B4060
-    int ParseClothAttachmentType(void *typeName);         // 0x00596DF0
+                          Gff4::FlatRef *out);                      // 0x005A28B0
+    int ParseEmitterType(void *name);                               // 0x00596AA0 (ReadXMLNodeEmitter 0x0059FD70
+                                                                    // loads ecx=this before the call)
+    unsigned char ParseFlipbookType(void *name);                    // 0x00596AC0
+    int ParseOrientationBehavior(void *name);                       // 0x00596B00
+    int ParseParticleInheritance(void *name);                       // 0x00596B80
+    void ReadVector4FromStream(void *stream, float *out);           // 0x005B40A0
+    void ReadVector3FromStream(void *stream, float *out);           // 0x005B4060
+    void ReadIntAndVector3FromStream(void *stream, void *out);      // 0x005B4120
+    void ReadFloatsFromStream(void *stream, int count, float *out); // 0x005B47C0
+    int ParseClothAttachmentType(void *typeName);                   // 0x00596DF0
     Physics::MemoryStream *CookPHYMeshShape(void *vertices, void *indices, bool convex, int axis,
                                             float extent);           // 0x005996E0
     void ParseVector3Text(const ECBase::ECString &text, float *out); // 0x005B4360
@@ -125,7 +127,7 @@ class XMLToGff4Converter
     void ReadXMLJoint(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef);                     // 0x005A5620
     void ReadXMLModelNodes(XML_Document_Node *xmlNode, Gff4::FlatRef *ref);                    // 0x005A62B0
     unsigned char ReadXMLPhysicsNodes(XML_Document_Node *xmlNode, Gff4::FlatRef *ref);         // 0x005A7090
-    void ReadMatrix4FromStream(void *stream, float *out);                                      // 0x005B40E0
+    void ReadMatrix4FromStream(WideStringStream *stream, float *out);                          // 0x005B40E0
     void ParseMatrix4Text(const ECBase::ECString &text, float *out);                           // 0x005B44A0
     void ParseIntListText(const ECBase::ECString &text, void *intVector);                      // 0x005B4540
     void ParseFloatText(const ECBase::ECString &text, float *out);                             // 0x005B45E0

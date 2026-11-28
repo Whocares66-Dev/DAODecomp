@@ -35,6 +35,10 @@
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
 #include "Graphics/DisplaySettings.h"
+#include "GFxMovieView.h"
+#include "GuiMovieRef.h"
+#include "Graphics/TextureInternal.h"
+#include <intrin.h>
 
 void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
@@ -57,6 +61,7 @@ namespace Renderer
 void *__cdecl GetViewState();
 void __cdecl SelectDepthPath();
 void __cdecl BindMainRenderTarget(unsigned char flag);
+void __cdecl SetRenderTarget(void *, unsigned int);
 void ShutdownUmbra();
 void ReleaseDriverManagerObject();
 void SetLowEndHardwareMode(bool enabled);
@@ -1461,4 +1466,129 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
         SaveScreenshots();
     if (present)
         renderer->PresentSurface();
+}
+
+static __forceinline bool IsCurrentMovie(const DefaultSet<GuiMovieEntry>::Iterator &it)
+{
+    bool valid = static_cast<const volatile bool &>(it.second);
+    _ReadWriteBarrier();
+    return valid;
+}
+
+const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
+{
+    if (set.empty())
+    {
+        it.second = false;
+        return *defaultValue;
+    }
+    it.first = set.begin();
+    it.second = true;
+    return *it.first;
+}
+
+static __forceinline bool BeginGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
+{
+    movies.Begin(it);
+    return IsCurrentMovie(it);
+}
+
+// The iterator update stays visible to the rendering loops in this unit.
+const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
+{
+    if (it.second)
+    {
+        ++it.first;
+        if (it.first == set.end())
+            it.second = false;
+        else
+            return *it.first;
+    }
+    return *defaultValue;
+}
+
+static __forceinline bool AdvanceGuiMovies(Eclipse::GuiMovieSet &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
+{
+    movies.Advance(it);
+    return IsCurrentMovie(it);
+}
+
+static __forceinline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
+                                                          const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
+{
+    return valid ? *it.first : *movies.defaultValue;
+}
+
+__forceinline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
+{
+    if (entry.first->GetVisible())
+    {
+        if (entry.safePtr.IsValid())
+            DrawMixGui(&entry.safePtr);
+        else
+            entry.first->Display();
+    }
+}
+
+// FUNCTION: 0x005287B0
+bool Eclipse::IGraphicsInternal::DrawGuiMovies()
+{
+    if (hideInterface)
+        return true;
+    if (fieldF0 == 0)
+        return true;
+
+    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    driver->SetClearStencil(0);
+    driver->Clear(4);
+    Renderer::ScaleformRenderer *scaleform = fieldF0;
+    scaleform->unk3FC = true;
+    DefaultSet<GuiMovieEntry>::Iterator it;
+    for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
+        DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
+    return true;
+}
+
+// FUNCTION: 0x00528640
+void Eclipse::IGraphicsInternal::DisplayMovies()
+{
+    static unsigned char s_suppressMovies;
+    if (fieldF0 != 0 && hideInterface == 0 && s_suppressMovies == 0)
+    {
+        _ReadWriteBarrier();
+        fieldF0->unk3FC = false;
+        fieldF0->BeginFrame();
+        DefaultSet<GuiMovieEntry>::Iterator it;
+        for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
+        {
+            const GuiMovieEntry &entry = CurrentGuiMovie(guiMovies, it, valid);
+            if (entry.safePtr.IsValid() && entry.first->GetVisible() &&
+                (entry.first->GetDirtyFlag(true) || entry.dirty))
+            {
+                Multithreading::SynchSafePointer<int> &ptr =
+                    const_cast<Multithreading::SynchSafePointer<int> &>(entry.safePtr);
+                SmartData::Attribute<Graphics::TextureInternal *> *attribute =
+                    reinterpret_cast<SmartData::Attribute<Graphics::TextureInternal *> *>(ptr.Get());
+                Graphics::RenderTarget *target =
+                    static_cast<Graphics::RenderTarget *>(attribute->Get()->GetNativeTexture());
+                Renderer::SetRenderTarget(target, 0);
+                renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+                renderThreadDriver->SetClearStencil(0);
+                renderThreadDriver->Clear(5);
+                entry.first->Display();
+                target->vf18();
+                target->MarkUnbound();
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00529B10
+void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
+{
+    if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && movie.GetPtr() != 0)
+    {
+        DefaultSet<GuiMovieEntry>::Iterator it = guiMovies.Find(GuiMovieRef(movie).movie);
+        guiMovies.Erase(it);
+    }
 }

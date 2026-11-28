@@ -10,26 +10,30 @@
 class CGameEffect;
 class Equipment;
 class StringPairEntry;
+class CombatTreeSetRecord;
 
 class CCCombatData
 {
   public:
-    CCCombatData(); // 0x007C37A0
-    static void __stdcall ChooseWeaponSetRecord(void *outRecord,
-                                                void *equipment); // 0x007C3500
+    CCCombatData();                                               // 0x007C37A0
+    void ChooseWeaponSetRecord(void *outRecord, void *equipment); // 0x007C3500: thiscall without reading ecx
+                                                                  // (RefreshWeaponStyleTrees 0x006B8D40 loads
+                                                                  // ecx with combatData before the call)
     void ClearTargetIfGone();                                     // 0x007C3490
     CGameEffect *FindImpactEffect(unsigned int id);               // 0x007C36E0
     void *ForScript_GetAttackImpactDamageEffect(void *id);        // 0x007C3770
     float RangedSightOffset(
         SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *equipment); // 0x007C3680
-    void SetWeaponSetRecord(const WeaponSetRecord &record);                                   // 0x007C3600
-    void SetWeaponsDrawn(unsigned char drawn, int which);                                     // 0x007C33D0
-    void StoreImpactEffect(CGameEffect *effect);                                              // 0x007C3840
-    unsigned char WeaponsDrawn();                                                             // 0x007C34C0
-    int *GetVectorCopy_0x1C(void *out);   // folded Stub::GetVectorCopy_0x1C (0x00616C20)
-    WeaponSetRecord GetWeaponSetRecord(); // the same folded copy of weaponSetRecord (0x00616C20),
-                                          // returned by value
-    ~CCCombatData();                      // 0x007C38D0
+    void SetWeaponSetRecord(const CombatTreeSetRecord &record); // 0x007C3600: RefreshWeaponStyleTrees 0x006B8D40
+                                                                // passes the record CombatTreeSetRecord's ctor
+                                                                // 0x006A4450 built
+    void SetWeaponsDrawn(unsigned char drawn, int which);       // 0x007C33D0
+    void StoreImpactEffect(CGameEffect *effect);                // 0x007C3840
+    unsigned char WeaponsDrawn();                               // 0x007C34C0
+    int *GetVectorCopy_0x1C(void *out);                         // folded Stub::GetVectorCopy_0x1C (0x00616C20)
+    WeaponSetRecord GetWeaponSetRecord();                       // the same folded copy of weaponSetRecord (0x00616C20),
+                                                                // returned by value
+    ~CCCombatData();                                            // 0x007C38D0
 
     static int s_weaponSetNone;
     static const StringPairEntry s_weaponSetOW;

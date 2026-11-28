@@ -972,7 +972,7 @@ void AnimBase::LoadTransitionMap(void *name)
 }
 
 // FUNCTION: 0x00A5D5D0
-char AnimBase::LodLevelFromBand(int level, int band)
+char AnimBase::LodLevelFromBand(int level, bool band)
 {
     bool changed = false;
     unsigned int unavailable = UnavailableLevels();

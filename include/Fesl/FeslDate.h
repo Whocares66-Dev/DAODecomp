@@ -16,8 +16,10 @@ class FeslUnknown_0041DD20;
 class FeslDate
 {
   public:
-    FeslDate();                          // 0x0041D4F0: month 1, day 1, year 0x7B2 (1970)
-    virtual ~FeslDate();                 // slot 0, 0x0041CF00 (scalar deleting: stores the
+    FeslDate(); // 0x0041D4F0: month 1, day 1, year 0x7B2 (1970)
+    virtual __forceinline ~FeslDate()
+    {
+    }                                    // slot 0, 0x0041CF00 (scalar deleting: stores the
                                          // vftable, then operator delete when bit 0 of the flag)
     virtual int Parse(const char *text); // slot 1, 0x0041D820 (ret 4): sscanf of the text, then
                                          // the same range checks as SetDate; 0 on success

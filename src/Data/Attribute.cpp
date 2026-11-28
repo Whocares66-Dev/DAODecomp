@@ -49,6 +49,7 @@ template <> Attribute<bool> *Attribute<bool>::Set(bool);
 #include <intrin.h>
 #include <new>
 #include <string>
+#include <string.h>
 #include <vector>
 #include <windows.h>
 
@@ -897,8 +898,8 @@ void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECStr
 
 // FUNCTION: 0x005DFFB0
 template <>
-int SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
-                         SmartData::IndexedMemberLookup>::HasMember(unsigned int index)
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> >,
+                          SmartData::IndexedMemberLookup>::HasMember(unsigned int index)
 {
     T *array = GetValueAddress();
     const T::value_type *first = array->RawFirst();
@@ -967,8 +968,8 @@ void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartDat
 
 // FUNCTION: 0x005E0760
 template <>
-int SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
-                         SmartData::IndexedMemberLookup>::HasMember(unsigned int index)
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> >,
+                          SmartData::IndexedMemberLookup>::HasMember(unsigned int index)
 {
     int *p = (int *)this->GetValueAddress();
     return index < (p[1] == 0 ? 0u : (unsigned int)((p[2] - p[1]) >> 4));
@@ -1129,6 +1130,16 @@ template <> void *SmartData::Attribute<unsigned int, SmartData::ObjectIDMemberLo
 // FUNCTION: 0x0060C180
 template <> ObjectIDAttribute::~Attribute()
 {
+}
+
+// FUNCTION: 0x0060C1E0
+template <> bool ObjectIDAttribute::HasMember(unsigned int key)
+{
+    unsigned int id = Get();
+    CCObject *object = g_clientExoApp->GetObjectById(id);
+    if (object != 0)
+        return static_cast<IAttribute *>(object)->HasMember(key);
+    return false;
 }
 
 // FUNCTION: 0x0060C210
@@ -1671,6 +1682,18 @@ template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLoo
     return &g_nullAttribute;
 }
 
+// FUNCTION: 0x0062F5C0
+template <> bool CreatureAttribute::HasMember(unsigned int key)
+{
+    CCCreature *creature = Get();
+    if (creature != 0)
+    {
+        // CCObject is the primary base of CCCreature.
+        return static_cast<IAttribute *>(reinterpret_cast<CCObject *>(creature))->HasMember(key);
+    }
+    return false;
+}
+
 // FUNCTION: 0x0062F760
 template <> SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::~Attribute()
 {
@@ -2113,6 +2136,15 @@ void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::F
     return &g_nullAttribute;
 }
 
+// FUNCTION: 0x006A4550
+template <> bool AbilityInstanceAttribute::HasMember(unsigned int key)
+{
+    AbilityInstance *ability = Get();
+    if (ability != 0)
+        return static_cast<IAttribute *>(ability)->HasMember(key);
+    return false;
+}
+
 // FUNCTION: 0x006A49B0
 template <> SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup>::~Attribute()
 {
@@ -2282,7 +2314,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,
 
 // FUNCTION: 0x006AF070
 template <>
-int SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup>::HasMember(
+bool SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup>::HasMember(
     unsigned int key)
 {
     T *array = GetValueAddress();
@@ -2887,8 +2919,8 @@ template <> void *SmartData::Attribute<SmartData::TlkArray, SmartData::IndexedMe
 
 // FUNCTION: 0x006F0E10
 template <>
-int SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> >,
-                         SmartData::IndexedMemberLookup>::HasMember(unsigned int key)
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> >,
+                          SmartData::IndexedMemberLookup>::HasMember(unsigned int key)
 {
     T *array = GetValueAddress();
     const char *first = reinterpret_cast<const char *>(array->RawFirst());
@@ -3235,14 +3267,13 @@ template <> SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPo
 
 // FUNCTION: 0x007294A0
 template <>
-int SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int key)
+bool SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int key)
 {
-    FilteredGroupedItemView *p = Get();
-    if (p != 0)
-    {
-        return key < (unsigned int)p->GetEntryCount();
-    }
-    return 0;
+    FilteredGroupedItemView *view = Get();
+    const int found = view != 0 ? static_cast<int>(key < static_cast<unsigned int>(view->GetEntryCount())) : 0;
+    bool result;
+    memcpy(&result, &found, sizeof(result));
+    return result;
 }
 
 // FUNCTION: 0x007294C0
@@ -3762,14 +3793,14 @@ template <> void SmartData::Attribute<AbilityInstance *, SmartData::PointerMembe
 }
 
 // FUNCTION: 0x0073F840
-template <> int SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int index)
+template <> bool SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int index)
 {
     ItemLocation *location = Get();
-    if (location != 0)
-    {
-        return index < static_cast<unsigned int>(location->ItemLocation::GetItemCount());
-    }
-    return 0;
+    const int found =
+        location != 0 ? static_cast<int>(index < static_cast<unsigned int>(location->ItemLocation::GetItemCount())) : 0;
+    bool result;
+    memcpy(&result, &found, sizeof(result));
+    return result;
 }
 
 // FUNCTION: 0x0073F920
@@ -4184,4 +4215,35 @@ template <> ECBase::ECString FloatAttribute::GetText()
     float value = Get();
     String::FromFloat(&value, &text);
     return text;
+}
+
+// From src/Data/0x004ACA00_SmartData_Attribute_Set.cpp
+// FUNCTION: 0x004ACA00
+template <>
+SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup> *SmartData::Attribute<
+    ECBase::ECDynArray<int>, SmartData::NoMemberLookup>::Set(const ECBase::ECDynArray<int> &value)
+{
+    if (this->value != value)
+    {
+        this->value = value;
+        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
+        (this->*notify)(this);
+    }
+    return this;
+}
+
+// From src/Data/0x00726AC0_SmartData_Attribute_Set.cpp
+// FUNCTION: 0x00726AC0
+template <>
+SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup> *SmartData::
+    Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::IndexedPointerMemberLookup>::Set(
+        const ECBase::ECDynArray<GUI::HighlightInfo *> &value)
+{
+    if (this->value != value)
+    {
+        this->value = value;
+        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
+        (this->*notify)(this);
+    }
+    return this;
 }

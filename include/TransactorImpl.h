@@ -1,19 +1,39 @@
 #pragma once
 #include <stddef.h>
 
-// Fesl/DirtySDK transactor implementation (member function 0x00430840, ret 20).
+namespace Fesl
+{
+class FeslUnknown_0041F960;
+class FeslUnknown_00420780;
+struct MemberCallback;
+} // namespace Fesl
+
+// The service hub allocates 0x36D0 bytes at 0x00430071.
+// 0x0042FA30 installs the primary vftable at 0x00AE4848.
 class TransactorImpl
 {
   public:
-    int Nonblock(void *a, int b, void *c, void *d, int e); // 0x00430840
+    virtual ~TransactorImpl(); // 0x0042FB40 (scalar deleting)
+    virtual void FUN_00430430(Fesl::FeslUnknown_0041F960 *request, Fesl::FeslUnknown_0041F960 *response,
+                              unsigned timeout); // 0x00430430
+    virtual void FUN_004305B0(Fesl::FeslUnknown_0041F960 *request, const Fesl::MemberCallback &callback, void *context,
+                              unsigned timeout);                                            // 0x004305B0
+    virtual int FUN_00430720(Fesl::FeslUnknown_0041F960 *request);                          // 0x00430720
+    virtual void FUN_00424EC0(int a, int b, int c, int d);                                  // 0x00424EC0
+    virtual int FUN_00430A30(Fesl::FeslUnknown_0041F960 *request);                          // 0x00430A30
+    virtual void FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value); // 0x00424FC0
+    virtual void FUN_00424F80(int a, int b, int c);                                         // 0x00424F80
+    virtual void FUN_0042E340(int value);                                                   // 0x0042E340
+    virtual int Nonblock(void *a, int b, void *c, void *d, int e);                          // 0x00430840
 
-    int unk00; // +0x00
-    char pad04[0x1C];
+    char pad04[0x1C];              // includes the two secondary interface subobjects
     int submittedTransactionCount; // +0x20
     char pad24[0x04];
     void *transactionTransport; // +0x28
     char pad2C[0x3394];
     int unk33C0; // +0x33C0
+    char pad33C4[0x30C];
 };
 
 typedef char TransactorImpl_off_unk33C0[offsetof(TransactorImpl, unk33C0) == 0x33C0 ? 1 : -1];
+typedef char TransactorImplSize[sizeof(TransactorImpl) == 0x36D0 ? 1 : -1];

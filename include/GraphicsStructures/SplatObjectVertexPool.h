@@ -4,7 +4,7 @@
 // what matched files prove. sizeof 0x68 (structs.csv / matched files), 0
 // virtual slots own, 3 overrides.
 #include "GraphicsStructures/VertexPool.h"
-#include <map>
+#include "Map.h"
 #include <stddef.h>
 
 namespace GraphicsStructures
@@ -26,17 +26,15 @@ class SplatObjectVertexPool : public GraphicsStructures::VertexPool
     SplatObjectVertexPool(unsigned int columns, unsigned int rows,
                           unsigned int slots); // 0x00562760
 
-    unsigned int verticesPerSlot;            // +0x34
-    unsigned int indicesPerSlot;             // +0x38
-    unsigned int slotCapacity;               // +0x3C
-    unsigned int usedSlotCount;              // +0x40
-    unsigned int firstSlot;                  // +0x44
-    unsigned int nextSlot;                   // +0x48
-    std::map<unsigned int, void *> slotById; // +0x4C
-    unsigned int unk58;                      // +0x58
-    unsigned int unk5C;                      // +0x5C
-    int nextSlotId;                          // +0x60
-    unsigned char *sourceVertices;           // +0x64
+    unsigned int verticesPerSlot;       // +0x34
+    unsigned int indicesPerSlot;        // +0x38
+    unsigned int slotCapacity;          // +0x3C
+    unsigned int usedSlotCount;         // +0x40
+    unsigned int firstSlot;             // +0x44
+    unsigned int nextSlot;              // +0x48
+    Map<unsigned int, void *> slotById; // +0x4C
+    int nextSlotId;                     // +0x60
+    unsigned char *sourceVertices;      // +0x64
 };
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__SplatObjectVertexPool_off_unk34
@@ -53,10 +51,6 @@ typedef char GraphicsStructures__SplatObjectVertexPool_off_unk48
     [offsetof(GraphicsStructures::SplatObjectVertexPool, nextSlot) == 0x48 ? 1 : -1];
 typedef char GraphicsStructures__SplatObjectVertexPool_off_unk4C
     [offsetof(GraphicsStructures::SplatObjectVertexPool, slotById) == 0x4C ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk58
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, unk58) == 0x58 ? 1 : -1];
-typedef char GraphicsStructures__SplatObjectVertexPool_off_unk5C
-    [offsetof(GraphicsStructures::SplatObjectVertexPool, unk5C) == 0x5C ? 1 : -1];
 typedef char GraphicsStructures__SplatObjectVertexPool_off_unk60
     [offsetof(GraphicsStructures::SplatObjectVertexPool, nextSlotId) == 0x60 ? 1 : -1];
 typedef char GraphicsStructures__SplatObjectVertexPool_off_unk64

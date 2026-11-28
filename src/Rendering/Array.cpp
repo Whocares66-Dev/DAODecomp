@@ -189,9 +189,7 @@ template <> void Array<SpriteParticle>::SetCapacity(unsigned int n)
         dest->flipbookPosition = source->flipbookPosition;
         for (unsigned int axis = 0; axis < 3; ++axis)
         {
-            unsigned int offset = offsetof(SpriteParticle, axisA) + axis * sizeof(__m128);
-            *reinterpret_cast<__m128 *>(reinterpret_cast<char *>(dest) + offset) =
-                *reinterpret_cast<const __m128 *>(reinterpret_cast<const char *>(source) + offset);
+            dest->axes[axis] = source->axes[axis];
         }
         dest->roll = source->roll;
         dest->movementSpreadDisabled = source->movementSpreadDisabled;
@@ -368,6 +366,42 @@ template <> MeshParticle &Array<MeshParticle>::operator[](unsigned int index)
     return data[index];
 }
 
+// FUNCTION: 0x00583310
+template <> Array<MeshParticle>::~Array()
+{
+    if (data != 0)
+    {
+        delete[] data;
+    }
+}
+
+// FUNCTION: 0x00583500
+template <> void Array<MeshParticle>::SetCapacity(unsigned int n)
+{
+    MeshParticle *old = data;
+    capacity = n;
+    data = new MeshParticle[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        MeshParticle &dest = data[i];
+        const MeshParticle &source = old[i];
+        dest.position.v = source.position.v;
+        dest.velocity.v = source.velocity.v;
+        dest.age = source.age;
+        dest.inverseLife = source.inverseLife;
+        dest.scale = source.scale;
+        dest.rotationSpeed = source.rotationSpeed;
+        dest.flipbookPosition = source.flipbookPosition;
+        dest.spinAxis.v = source.spinAxis.v;
+        dest.spinAngle = source.spinAngle;
+        dest.movementSpreadDisabled = source.movementSpreadDisabled;
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
+}
+
 // FUNCTION: 0x00583C80
 template <> Array<MeshParticle>::Array(unsigned int n)
 {
@@ -378,6 +412,25 @@ template <> Array<MeshParticle>::Array(unsigned int n)
     {
         SetCapacity(n);
     }
+}
+
+// FUNCTION: 0x00583CB0
+template <> void Array<MeshParticle>::SetSize(unsigned int n)
+{
+    if (n == 0)
+    {
+        if (data != 0)
+        {
+            delete[] data;
+            data = 0;
+            capacity = 0;
+        }
+    }
+    else if (n > capacity)
+    {
+        SetCapacity(n);
+    }
+    size = n;
 }
 
 // FUNCTION: 0x0086A180

@@ -29,3 +29,17 @@ void *Resource::FindProcessor(void *extension)
 {
     return s_processors.GetOrDefault(*static_cast<const ECBase::ECString *>(extension));
 }
+
+// FUNCTION: 0x004E6FC0
+void Resource::RegisterProcessor(const void *extension, void *processor)
+{
+    const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(extension);
+    if (s_processors.map.find(key) != s_processors.map.end())
+    {
+        s_processors.map.erase(key);
+    }
+    if (processor != 0)
+    {
+        s_processors.Insert(key, reinterpret_cast<ResourceProcessor *const &>(processor));
+    }
+}

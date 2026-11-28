@@ -849,7 +849,7 @@ bool Renderer::ScaleformRenderer::LoadShaders()
     do
     {
         name.Assign(*p);
-        vslot->handle = mgr->GetVertexShader(*(const std::wstring *)&name);
+        vslot->handle = mgr->GetVertexShader(name);
         if (vslot->handle.target == 0)
         {
             flag = false;
@@ -875,7 +875,7 @@ bool Renderer::ScaleformRenderer::LoadShaders()
     do
     {
         name.Assign(*p);
-        pslot->handle = mgr->GetPixelShader(*(const std::wstring *)&name);
+        pslot->handle = mgr->GetPixelShader(name);
         if (pslot->handle.target == 0)
         {
             flag = false;

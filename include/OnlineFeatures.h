@@ -160,10 +160,11 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void OnAwardRemoved(void *award, int errorCode); // 0x00478F70
     virtual void vf1C();
     virtual void OnAwardsRetrieved(int errorCode); // 0x00480300
-    virtual void vf24();
-    virtual void OnAchievementListReceived(void *list, int result,
-                                           int unused); // 0x0048C610
-    virtual void OnClientError(int code, int a, int b); // 0x00477E60
+    virtual void vf24(int status);
+    virtual void OnAchievementListReceived(
+        Fesl::FeslUnknown_0043AED0 *list, int result,
+        Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> *errors); // 0x0048C610
+    virtual void OnClientError(int code, int a, int b);                  // 0x00477E60
     virtual void vf30();
 
     // SmartData::SmartObject overrides (secondary vftable +0x8)
@@ -265,12 +266,12 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void Login();                                          // 0x0048B940
     void Logout();                                         // 0x0048BB70
     bool CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year, ECBase::ECString c,
-                       ECBase::ECString d, int flag1, int flag2); // 0x0048BD00
-    void LogoutByPlayer();                                        // 0x0048C590
-    void CancelLogin();                                           // 0x0048C9B0
-    static void RequestWalletBalance();                           // 0x004A9510
-    ECBase::ECString GetSku();                                    // 0x004B1C80
-    int QueueLockerUpload(LockerUploadRequest req);               // 0x004E2AC0
+                       ECBase::ECString d, bool flag1, int flag2); // 0x0048BD00
+    void LogoutByPlayer();                                         // 0x0048C590
+    void CancelLogin();                                            // 0x0048C9B0
+    static void RequestWalletBalance();                            // 0x004A9510
+    ECBase::ECString GetSku();                                     // 0x004B1C80
+    int QueueLockerUpload(LockerUploadRequest req);                // 0x004E2AC0
 
     // Fields (all offsets proven by ctors/dtor/member_witness/subobject_witness)
     unsigned char unk60;      // +0x0060

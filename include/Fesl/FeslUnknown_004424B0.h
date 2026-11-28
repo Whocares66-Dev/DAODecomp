@@ -12,9 +12,15 @@ namespace Fesl
 class FeslUnknown_004424B0
 {
   public:
-    FeslUnknown_004424B0(__int64 a, __int64 b); // 0x004424B0
-    virtual ~FeslUnknown_004424B0();            // slot 0, 0x00442230 (scalar deleting; body
-                                                // 0x004424E0)
+    // 0x004424B0
+    inline FeslUnknown_004424B0(__int64 a, __int64 b) : unk08(b), unk10(a)
+    {
+    }
+
+    // Slot 0 is the scalar deleting destructor at 0x00442230, with body 0x004424E0.
+    virtual inline ~FeslUnknown_004424B0()
+    {
+    }
 
     bool operator<(const FeslUnknown_004424B0 &other) const; // 0x004424F0
 

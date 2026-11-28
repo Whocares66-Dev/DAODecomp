@@ -33,6 +33,7 @@ namespace GraphicsStructures
 {
 class SpeedTreeInstance;
 struct LeafLod;
+class SpeedTreeLibrary;
 class BillboardLibrary;
 class SpeedTreeModel : public CSpeedTreeRT
 {
@@ -61,11 +62,11 @@ class SpeedTreeModel : public CSpeedTreeRT
         unsigned int count; // +0x4 (0x0052D104 cmp eax,[ecx+4])
     };
 
-    virtual ~SpeedTreeModel();                  // slot 0, 0x00536E60 (body 0x00535850)
-    static int s_instanceCount;                 // count of live models: +1 in the constructor 0x005355B0
-                                                // (0x0053581F), -1 in the destructor 0x00535850
-    SpeedTreeModel(int modelId, void *library); // 0x005355B0
-    void FillBillboardInstance(void *, void *); // 0x00530A20
+    virtual ~SpeedTreeModel();                              // slot 0, 0x00536E60 (body 0x00535850)
+    static int s_instanceCount;                             // count of live models: +1 in the constructor 0x005355B0
+                                                            // (0x0053581F), -1 in the destructor 0x00535850
+    SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
+    void FillBillboardInstance(void *, void *);             // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
     bool IsEnabled() const;                                       // 0x0052CC50
     void SetEnabled(bool enabled);                                // 0x0052C070
@@ -105,7 +106,7 @@ class SpeedTreeModel : public CSpeedTreeRT
 
     char pad_0004[0xF4];                                // +0x4: no witness for these bytes (CSpeedTreeRT
                                                         // subobject region before +0xF8)
-    void *library;                                      // +0xF8: 0x005355F7 mov [esi+0xF8],eax: the SpeedTreeLibrary
+    SpeedTreeLibrary *library;                          // +0xF8: 0x005355F7 mov [esi+0xF8],eax: the SpeedTreeLibrary
     int index;                                          // +0xFC: 0x00535601 mov [esi+0xFC],0xFFFFFFFF
     float branchMaterialColors[13];                     // +0x100: 0x00533E37 lea ebp,[ebx+0x100] and
                                                         // rep movsd 13 dwords from GetBranchMaterial

@@ -73,12 +73,6 @@ class FeslContext
 
 void __stdcall FUN_0041CEC0(void *p, int size);
 
-namespace Fesl
-{
-__forceinline FeslDate::~FeslDate()
-{
-}
-} // namespace Fesl
 namespace
 {
 class FeslDateTimeVal : public Fesl::FeslDate

@@ -5,13 +5,13 @@
 // builds the first table in place (ecx = this, 0x00882160) and the second at
 // this+0x2C (0x00882200), 0x2C bytes each, and the singleton's init guard is
 // the dword at 0x00C3B650 = 0x00C3B5F8 + 0x58. Non-virtual, no RTTI. Destructor
-// 0x008822F0: ~WordByName on this+0x2C (0x00461370), then the tree destructor
-// std::_Tree<Elem>::~_Tree (0x00843F00) on this; it does not run a string
-// destructor for the +0x10 string.
+// 0x008822F0: ~WordByName on this+0x2C (0x00461370), then ~NameByWord on this,
+// which is Online::TextTable's destructor (0x00843F00: the +0x10 string, then the tree).
 #include <map>
 #include <stddef.h>
 #include "ECBase/ECString.h"
 #include "WStringMap.h"
+#include "Online/TextTable.h"
 
 class InputNames
 {
@@ -22,14 +22,11 @@ class InputNames
     // default- constructed (0x004C0D90) and assigned the argument (0x004C2AB0).
     // Register 0x00882010 stores into the tree (operator[] of an unsigned key,
     // mapped string assigned by 0x004C2AB0), NameOf 0x00882070 reads it.
-    class NameByWord
+    // Its destructor is Online::TextTable's (0x00843F00: text at +0x10, then the tree).
+    class NameByWord : public Online::TextTable
     {
       public:
-        NameByWord(ECBase::ECString text);            // 0x00882160
-        std::map<unsigned int, ECBase::ECString> map; // +0x0 (0xC: the tree's head at +0x4, its size at +0x8)
-        unsigned int unkC;                            // +0xC zeroed by the constructor, not read anywhere else
-                                                      // (role unproven)
-        ECBase::ECString text;                        // +0x10 (0x1C)
+        NameByWord(ECBase::ECString text); // 0x00882160
     };
     // The mapped word: 4 bytes, zeroed by its default constructor. The
     // constructor 0x00882200 stores 0 to the default value at +0x28 before

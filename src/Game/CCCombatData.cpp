@@ -1,4 +1,5 @@
 #include "WeaponSetRecord.h"
+#include "CombatTreeSetRecord.h"
 #include "CCCombatData.h"
 
 #include "CClientExoApp.h"
@@ -68,7 +69,7 @@ extern ECBase::ECString DAT_00C38CBC;
 extern ECBase::ECString DAT_00C38CD8;
 
 // FUNCTION: 0x007C3500
-void __stdcall CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
+void CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
 {
     WeaponSetRecord *r = static_cast<WeaponSetRecord *>(outRecord);
     r->styleId = s_weaponSetNone;
@@ -112,11 +113,11 @@ void __stdcall CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipm
 }
 
 // FUNCTION: 0x007C3600
-void CCCombatData::SetWeaponSetRecord(const WeaponSetRecord &record)
+void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
 {
-    weaponSetRecord.styleId = record.styleId;
-    weaponSetRecord.nameA = record.nameA;
-    weaponSetRecord.nameB = record.nameB;
+    weaponSetRecord.styleId = record.weaponSet;
+    weaponSetRecord.nameA = record.name;
+    weaponSetRecord.nameB = record.desc;
     int id = weaponSetRecord.styleId;
     if (id == s_weaponSetWS.kind || id == s_weaponSetOW.kind)
     {

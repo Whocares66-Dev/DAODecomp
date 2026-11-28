@@ -1269,3 +1269,118 @@ copy:
     memcpy(result, &defaultValue, sizeof(defaultValue));
     return result;
 }
+
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "ECFileAccess/Aliases.h"
+
+extern unsigned int DAT_00AF046C;
+
+// 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
+const char *CResGFF::s_versionString = "V3.2";
+
+// FUNCTION: 0x00A37AB0
+CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRef *name)
+{
+    int zero = 0;
+    if (EngineServices::Get() != 0)
+    {
+        static_cast<ECLog *>(EngineServices::GetLog())->DisableChannel(0x17);
+    }
+    header = (int *)zero;
+    structs = (int *)zero;
+    structCapacity = zero;
+    fields = (int *)zero;
+    fieldCapacity = zero;
+    labels = (int *)zero;
+    labelCapacity = zero;
+    fieldData = (int *)zero;
+    fieldDataCapacity = zero;
+    fieldIndices = (int *)zero;
+    fieldIndicesCapacity = zero;
+    fieldIndicesWasted = zero;
+    listIndices = (int *)zero;
+    listIndicesCapacity = zero;
+    listIndicesWasted = zero;
+    structGrowBy = 0x6e;
+    fieldGrowBy = 0x286;
+    labelGrowBy = 0x62;
+    fieldDataGrowBy = 0x72c;
+    fieldIndicesGrowBy = 0xfd4;
+    listIndicesGrowBy = 0xfd4;
+    loaded = zero;
+    dataInResource = zero;
+    unk64 = zero;
+    unkB0 = zero;
+    char *tag = fileTypeTag;
+    *(unsigned int *)tag = 0x20202020;
+    strncpy(tag, fileType.ToNarrow().c_str(), 3);
+    reinterpret_cast<CResRef &>(ref68).CopyLowered(*reinterpret_cast<const CResRef *>(name));
+    ECBase::ECString base(name->ToCString());
+    if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&base))
+    {
+        base.append(1, L'.');
+        unsigned int type = resType;
+        base.append(ECFileAccess::Aliases::Get()->GetExtensionForType((int *)&type));
+    }
+    resourceAC = Resources::Find(base, DAT_00AF046C);
+    if (resourceAC.resource != 0)
+    {
+        int *p = (int *)resourceAC.Data();
+        header = p;
+        if (*p != ((unsigned char)tag[0] | (unsigned char)fileTypeTag[1] << 8 | (unsigned char)fileTypeTag[2] << 16 |
+                   (unsigned char)fileTypeTag[3] << 24))
+        {
+            header = 0;
+            return;
+        }
+        else
+        {
+            int version = p[1];
+            if (version != ((unsigned char)s_versionString[0] | (unsigned char)s_versionString[1] << 8 |
+                            (unsigned char)s_versionString[2] << 16 | (unsigned char)s_versionString[3] << 24))
+            {
+                header = 0;
+                return;
+            }
+        }
+        if (p[3] != 0)
+        {
+            int offset = p[2];
+            structs = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[5] != 0)
+        {
+            int offset = p[4];
+            fields = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[7] != 0)
+        {
+            int offset = p[6];
+            labels = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[9] != 0)
+        {
+            int offset = p[8];
+            fieldData = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[11] != 0)
+        {
+            int offset = p[10];
+            fieldIndices = (int *)((char *)resourceAC.Data() + offset);
+        }
+        p = header;
+        if (p[13] != 0)
+        {
+            int offset = p[12];
+            listIndices = (int *)((char *)resourceAC.Data() + offset);
+        }
+        dataInResource = 1;
+        loaded = 1;
+        unk64 = 1;
+    }
+}

@@ -9,8 +9,6 @@ namespace Fesl
 class FeslUnknown_00442B40 : public FeslUnknown_004425C0
 {
   public:
-    FeslUnknown_00442B40();
-
     // The implicit destructor supplies the scalar deleting destructor at
     // 0x00442BF0.
     FeslUnknown_00422490 *FUN_00442B40(unsigned count); // 0x00442B40

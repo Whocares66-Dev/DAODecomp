@@ -1,4 +1,5 @@
 #pragma once
+#include "Fesl/AchievementService.h"
 
 #include "Fesl/FeslUnknown_0041CC30.h"
 
@@ -32,7 +33,7 @@ class FeslUnknown_00437600 : public FeslUnknown_0041CC30
     virtual void PrimarySlot48(const void *owners, unsigned count, const char **names, unsigned nameCount) = 0;
     virtual void *PrimarySlot4C() = 0;
     virtual void PrimarySlot50() = 0;
-    virtual void PrimarySlot54(const void *owner, const char **names, unsigned count) = 0;
+    virtual void PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
     virtual void PrimarySlot58(const void *owner, const char **names, unsigned count) = 0;
     virtual void PrimarySlot5C(int a, int b, int c) = 0;
     virtual void PrimarySlot60(int a, int b, int c) = 0;

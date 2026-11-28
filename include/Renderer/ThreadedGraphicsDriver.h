@@ -124,10 +124,14 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void PresentSurface(void *surface);                                                     // 0x00A233A0
     virtual void SetRenderTargetTexture(Graphics::RenderTarget *target, int index, bool a, bool b); // 0x00A234F0
     virtual void ApplyViewport(void *object);                                                       // 0x00A235C0
-    virtual int vfunction69(void *object, const std::string &name);                                 // 0x00A22150
-    virtual void SetTextureIfValid(void *object, int a);                                            // 0x00A22160
-    virtual void SetTexture(void *texture, int stage);                                              // 0x00A23630
-    virtual void vfunction72(void *texture, int sampler);                                           // 0x00A22140
+    virtual int vfunction69(
+        void *shader,
+        const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22150
+    virtual int vfunction70(
+        void *shader,
+        const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name); // 0x00A22160
+    virtual void SetTexture(void *texture, int stage);                                                  // 0x00A23630
+    virtual void vfunction72(void *texture, int sampler);                                               // 0x00A22140
     virtual void SetShaderConstants(int startRegister, void *data, int count, bool vertex,
                                     bool isFloat); // 0x00A23AD0 (one jmp to the overload below)
     void SetShaderConstants(int startRegister, const void *data, int count, bool vertex,

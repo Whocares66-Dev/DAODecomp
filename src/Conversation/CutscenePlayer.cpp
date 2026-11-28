@@ -1,3 +1,4 @@
+#include "Renderer/LightManagerDefault.h"
 #include "SmartData/Attribute.h"
 #include "Stub.h"
 #include "CutscenePlayer.h"
@@ -38,6 +39,12 @@
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "GraphicsStructures/Object.h"
+#include "EclipseGame.h"
+#include "LodManager.h"
+#include "IAreaLayout.h"
+#include "IGUISystem.h"
+#include "GameModeController.h"
+#include "GameModeMovie.h"
 
 namespace EC
 {
@@ -754,4 +761,226 @@ bool CutscenePlayer::BindObjectIdToActorByTag(const ECBase::ECString &tag, int o
         return BindObjectIdToActor(actor->actorId, objectId, putBack);
     }
     return false;
+}
+
+extern LodManager g_lodManager;
+extern unsigned char g_areaChunkQueueEmpty;
+
+// the area's chunk manager, read through an inline accessor (Update reloads the
+// area for the second store)
+static __forceinline EC::ChunkManager *AreaChunkManager(CCArea *area)
+{
+    return area->chunkManager_658;
+}
+
+// FUNCTION: 0x007E3D30
+bool CutscenePlayer::Update(float dt)
+{
+    bool playAll = true;
+    unsigned char flag = 0;
+    if (EclipseGame::Get())
+        flag = EclipseGame::Get()->f259;
+    if (!cameraActor && g_clientExoApp)
+    {
+        void *camera = g_clientExoApp->GetCamera();
+        if (camera)
+            SoundManager::Get()->SetListenerPosition((float *)((char *)camera + 0x70), 0);
+    }
+    switch (state)
+    {
+    case 0:
+        if (!AreResourcesLoaded())
+            break;
+        MoveHenchmanActorsToEnd();
+        MoveCrustActorsToEnd();
+        state = 1;
+    case 1: {
+        if (area && area->chunkManager_658)
+        {
+            area->chunkManager_658->useViewers = false;
+            AreaChunkManager(area)->f580 = true;
+        }
+        for (unsigned int i = 0; i < actors.size(); ++i)
+        {
+            if (!actors[i]->bindRecord && actors[i]->Bind() && yieldWhileBinding && !flag)
+            {
+                if (showLoadingScene && g_clientExoApp)
+                {
+                    g_clientExoApp->guiSystem->ShowScene(0x21);
+                    _ReadWriteBarrier();
+                }
+                return true;
+            }
+        }
+        UpdateLodPositions(0.0f);
+        EC::ChunkManager *chunks = 0;
+        if (area && (chunks = area->chunkManager_658) != 0)
+            chunks->Update();
+        g_lodManager.Update(1000.0f);
+        int count = 0;
+        for (;;)
+        {
+            char lodPending = g_lodManager.updatePending;
+            bool roomPending = chunks && chunks->CountPendingRooms() != 0;
+            if (!lodPending && !roomPending)
+                break;
+            if (roomPending)
+                chunks->Update();
+            if (lodPending)
+                g_lodManager.Update(1000.0f);
+            if ((yieldWhileBinding || count > 10000) && !flag)
+            {
+                if (showLoadingScene && g_clientExoApp)
+                {
+                    g_clientExoApp->guiSystem->ShowScene(0x21);
+                    _ReadWriteBarrier();
+                }
+                return true;
+            }
+            ++count;
+        }
+        SortActors();
+        state = 2;
+    }
+    case 2:
+        if ((flags & 2) && g_areaChunkQueueEmpty)
+        {
+            if (area)
+                area->SuspendForCutscene(1);
+            g_graphics->SetCutsceneRunning();
+            if (scene && scene->umbraScene)
+                scene->umbraScene->BuildSceneDatabase();
+            if (flags & 4)
+                state = 5;
+            else
+            {
+                reinterpret_cast<Stub *>(g_clientExoApp->projectileManager)->TailCallVirtual_0x4();
+                for (unsigned int i = 0; i < bindRecords.size(); ++i)
+                {
+                    CCObject *object = g_clientExoApp->GetObjectById(GetBindRecord(i).objectId);
+                    if (object)
+                        object->SetShownInRoom(true);
+                }
+                for (unsigned int i = 0; i < actors.size(); ++i)
+                {
+                    if (actors[i]->bindRecord)
+                    {
+                        actors[i]->Bind();
+                        if (!conversation)
+                        {
+                            unsigned int id = actors[i]->boundPlaceableId;
+                            if (id != ~0u)
+                            {
+                                CCObject *object = g_clientExoApp->GetObjectById(id);
+                                if (object)
+                                    object->AIUpdate(0.0f);
+                            }
+                        }
+                    }
+                }
+                if (conversation)
+                    conversation->RemoveMarkedParticipants();
+                if (cameraActor)
+                {
+                    Quaternion orientation;
+                    SetView(&cameraActor->GetPosition(), cameraActor->GetOrientation(&orientation), cameraActor->fov);
+                }
+                state = 3;
+                if (ownsScene && scene && g_graphics->GetCurrentScene() != scene)
+                {
+                    savedScene = g_graphics->GetCurrentScene();
+                    EclipseGame::Get()->SetCurrentScene(scene);
+                }
+                if (!animatic.empty() && EclipseGame::Get() && !flag)
+                {
+                    state = 7;
+                    static_cast<GameModeMovie *>(g_clientExoApp->GetGameModeController()->modes[10])
+                        ->PlayMovie(&(animatic + L".bik"));
+                }
+            }
+        }
+        if (scene)
+        {
+            Renderer::LightManagerDefault *lights = static_cast<Renderer::LightManagerDefault *>(scene->GetManager(1));
+            lights->useLightSubsets = lightOcclusion;
+            lights->MarkLayoutChanged();
+        }
+        if (state != 3)
+            break;
+    case 3:
+        if (g_areaChunkQueueEmpty)
+        {
+            switch (warmUp)
+            {
+            case 0:
+                warmUp = 1;
+                dt = 0.0f;
+                if (g_clientExoApp)
+                    g_clientExoApp->guiSystem->CloseScene(0x21);
+                playAll = false;
+                break;
+            case 1:
+                warmUp = 2;
+                dt = 0.0f;
+            case 2: {
+                accumulator += dt;
+                if (accumulator < jumpTarget)
+                {
+                    accumulator = jumpTarget;
+                    for (unsigned int i = 0; i < actors.size(); ++i)
+                        actors[i]->StopActions();
+                    speakingLines = 0;
+                    playAll = false;
+                }
+                jumpTarget = 0.0f;
+                int frame = (int)(accumulator * fps + 0.5);
+                if (!ended && frame >= lastFrame)
+                {
+                    frame = lastFrame;
+                    ended = true;
+                }
+                float time = (float)frame / fps;
+                dt = time - clock;
+                clock = time;
+                break;
+            }
+            }
+            Step(dt, playAll);
+            if (ended && !holdAtEnd)
+                Skip();
+        }
+        if (area)
+            area->UpdateLayout();
+        if (state == 7)
+        {
+            if (g_clientExoApp)
+                g_clientExoApp->guiSystem->CloseScene(0x21);
+            return false;
+        }
+        break;
+    case 5: {
+        accumulator = dt;
+        float oldTime = clock;
+        clock = (float)(int)(accumulator * fps + 0.5) / fps;
+        if (seekMode || clock < oldTime)
+        {
+            oldTime = 0.0f;
+            for (unsigned int i = 0; i < actors.size(); ++i)
+            {
+                actors[i]->StopActions();
+                actors[i]->Reset();
+            }
+        }
+        Step(clock - oldTime, true);
+        break;
+    }
+    case 6:
+    case 7:
+        if (g_clientExoApp)
+            g_clientExoApp->guiSystem->CloseScene(0x21);
+        return false;
+    }
+    if ((unsigned int)state <= 2 && showLoadingScene && g_clientExoApp)
+        g_clientExoApp->guiSystem->ShowScene(0x21);
+    return true;
 }

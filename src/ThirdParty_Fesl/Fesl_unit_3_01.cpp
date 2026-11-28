@@ -11,7 +11,7 @@ namespace Fesl
 FeslUnknown_0041E270 *FeslUnknown_00442710::FUN_00442890(int value)
 {
     FeslUnknown_0041E270 *result = 0;
-    FeslUnknown_00422490 *node = unk18;
+    FeslUnknown_00422490 *node = entries.head;
     if (node)
     {
         FeslUnknown_00422490 *current = node;

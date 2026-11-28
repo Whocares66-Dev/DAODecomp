@@ -34,7 +34,7 @@ template <class T> class DefaultSet
     // value to the tree's insert 0x00870710 and drops the returned pair (ret 4)
     bool Contains(const T *key);  // 0x008704D0 (<unsigned int>)
     void Insert(const T *value);  // 0x00870780 (<unsigned int>)
-    Iterator find(const T &key);  // 0x00823190 (<Physics::PhysicsActor*>)
+    Iterator Find(const T &key);  // 0x00823190 (<Physics::PhysicsActor*>)
     Iterator Erase(Iterator &it); // 0x00824B30 (<Physics::PhysicsActor*>)
     Set set;                      // +0x00
     T *defaultValue;              // +0x0C

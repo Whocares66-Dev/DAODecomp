@@ -46,6 +46,7 @@
 
 class IKDNode;
 class CCObject;
+class CCPlayer;
 class MovementPath;
 class OnMinimapScaleChangedMessage;
 class CScriptEvent;
@@ -107,6 +108,8 @@ class ChunkManager;
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 class OnMinimapScaleChangedMessage;
 #include "ResRef.h"
+class CResRef;
+
 class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public SmartData::SmartObject
 {
     // bases at offsets: CGameObject +0x0, CResARE +0x18, SEffectsHolder +0xCC,
@@ -145,7 +148,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     static KDCreatureBranch *BuildCreatureTreeNode(CCArea *self, KDCreatureList *a, KDCreatureList *b,
                                                    int flag);     // 0x00685D20
     static void *__cdecl BuildSaveTemplate(void *definition_arg); // 0x00686490
-    CCArea(ResRef resref, int unused, unsigned id);               // 0x00688CB0
+    CCArea(CResRef resref, int unused, unsigned id);              // 0x00688CB0
     virtual ~CCArea();                                            // 0x0068A7E0
     virtual int AsArea();                                         // CGameObject slot 2, 0x0079AF30
     virtual void *AsEffectsHolder();                              // CGameObject slot 15
@@ -208,7 +211,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                               // arguments, ret 0xC, the height in st0)
     int GetNextObjectId(unsigned int *outId); // 0x0067CC80
     void *GetRoomById(int id);                // 0x0067B430
-    void *GetRoomByIndex(int index);          // 0x0067B3F0
+    IRoomLayout *GetRoomByIndex(int index);   // 0x0067B3F0
     unsigned int GetRoomCount();              // 0x0067B4B0
     int GetRoomIdAt(void *point);             // 0x0067B3D0
     void *GetTeam(int teamId, int teamType);  // 0x0066E3D0
@@ -262,8 +265,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                           CCObject *source, int hostility, int living,
                                           int perceived); // 0x0067FEC0
     void ObjectsNearCreature(CGameObject *creature, float radius, bool filter,
-                             std::vector<CGameObject *> *out); // 0x0073F0E0
-    void RaiseAreaLoadSpecialEvent(void *player, bool saved);  // 0x0067F1C0
+                             std::vector<CGameObject *> *out);             // 0x0073F0E0
+    void RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved); // 0x0067F1C0
     bool RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB,
                                HitInfo *info); // 0x006851D0
     int ReadAreaEffectList(void *areStruct,

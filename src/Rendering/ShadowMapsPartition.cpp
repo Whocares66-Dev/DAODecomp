@@ -3,6 +3,8 @@
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/ICameraInternal.h"
 #include "Umbra/Camera.h"
+#include "Umbra/Matrix4x4.h"
+#include "Renderer/ShadowMaps.h"
 #include "Umbra/ReferenceCount.h"
 
 #include <math.h>
@@ -15,6 +17,7 @@ namespace Renderer
 namespace ShadowMaps
 {
 extern Math::Matrix4x4f s_lightViewMatrix;
+extern Math::Vector4f s_lightDirection;
 extern float s_unusedArgument;
 } // namespace ShadowMaps
 } // namespace Renderer
@@ -45,7 +48,7 @@ inline Math::Plane::~Plane()
 // FUNCTION: 0x00451790
 void Renderer::ShadowMaps::Partition::SetUmbraCameraParameters(void *settings, void *desc)
 {
-    int size = *(int *)((char *)desc + 4);
+    int size = static_cast<PartitionDescription *>(desc)->mapSize;
     umbraCamera->setParameters(size, size, 1, 1.0f, 1.0f);
 }
 
@@ -196,7 +199,7 @@ void Renderer::ShadowMaps::Partition::FitProjection(float *params)
         float e = casterBounds.max.z;
         float f = RoundDown(a);
         float g = RoundDown(casterBounds.min.x);
-        Math::Matrix4x4f::OrthographicOffCenter((float *)this, g, c, b, f, d, e);
+        Math::Matrix4x4f::OrthographicOffCenter(projection.m, g, c, b, f, d, e);
     }
     else
     {
@@ -367,4 +370,90 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
 
     float mid = (sliceEnd - sliceStart) * 0.5 + sliceStart;
     sliceCenter.v = (pos + fwd.ScaledDirection(mid)).simd;
+}
+
+// FUNCTION: 0x00452F90
+unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
+{
+    __declspec(align(16)) struct CameraLocals
+    {
+        Math::Matrix4x4f::Row temp;
+        int unused[3];
+        float reach;
+        Math::Matrix4x4f::Row light;
+        Math::Matrix4x4f::Row up;
+        union {
+            Math::Matrix4x4f::Row center;
+            unsigned int frustumStorage[8];
+        };
+        Umbra::Matrix4x4 m;
+        Vector3 nrm;
+        int unusedNrm;
+        Umbra::Matrix4x4 copy;
+    } locals;
+    Math::Matrix4x4f::Row &temp = locals.temp;
+    Math::Matrix4x4f::Row &center = locals.center;
+    Umbra::Matrix4x4 &m = locals.m;
+    Umbra::Matrix4x4 &copy = locals.copy;
+    Vector3 &nrm = locals.nrm;
+    Math::Matrix4x4f::Row &light = locals.light;
+    light.x = ::Renderer::ShadowMaps::s_lightDirection.x;
+    light.y = s_lightDirection.y;
+    light.z = s_lightDirection.z;
+    locals.up.y = 0.0f;
+    locals.up.z = 1.0f;
+    float ad = fabsf(light.x * 0.0f + light.y * 0.0f + light.z);
+    if ((double)ad - 1.0 < (double)0.001f)
+    {
+        locals.up.y = 1.0f;
+        locals.up.z = 0.0f;
+    }
+    Vector3 &dir = *(Vector3 *)&temp;
+    dir.x = locals.up.z * light.y - light.z * locals.up.y;
+    dir.y = light.z * 0.0f - light.x * locals.up.z;
+    dir.z = locals.up.y * light.x - light.y * 0.0f;
+    Vector3::Normalized(&nrm, &dir);
+
+    *(__m128 *)&center = *(__m128 *)&sliceCenter;
+    Math::Matrix4x4f::Row &diff = temp;
+    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&sliceCorners[4], *(__m128 *)&center);
+    float len = (float)sqrt((diff.x * diff.x + diff.y * diff.y) + diff.z * diff.z);
+    locals.reach = len > 80.0f ? len : 80.0f;
+    Math::Matrix4x4f::Row &scale = temp;
+    scale.x = locals.reach * ::Renderer::ShadowMaps::s_lightDirection.x;
+    scale.y = locals.reach * s_lightDirection.y;
+    scale.z = locals.reach * s_lightDirection.z;
+    Math::Matrix4x4f::Row &pos = temp;
+    *(__m128 *)&pos = _mm_sub_ps(*(__m128 *)&center, *(__m128 *)&scale);
+
+    m.row0.x = nrm.x;
+    m.row0.y = nrm.y;
+    m.row0.z = nrm.z;
+    m.row0.w = 0.0f;
+    m.row1.x = 0.0f;
+    m.row1.y = locals.up.y;
+    m.row1.z = locals.up.z;
+    m.row1.w = 0.0f;
+    m.row2.x = light.x;
+    m.row2.y = light.y;
+    m.row2.z = light.z;
+    m.row2.w = 0.0f;
+    m.row3.x = pos.x;
+    m.row3.y = pos.y;
+    m.row3.z = pos.z;
+    m.row3.w = 1.0f;
+    memcpy(&copy, &m, sizeof(m));
+    umbraCamera->setCameraToCellMatrix(copy);
+    new (locals.frustumStorage) Umbra::Frustum;
+    Umbra::Frustum &fr = *reinterpret_cast<Umbra::Frustum *>(locals.frustumStorage);
+    fr.left = -len;
+    fr.right = len;
+    fr.top = len;
+    fr.bottom = -len;
+    fr.nearPlane = 0.001f;
+    fr.farPlane = locals.reach + locals.reach;
+    fr.ortho = 1;
+    umbraCamera->setFrustum(fr);
+    ::Renderer::ShadowMaps::ResolveCasterVisibility(this);
+    return true;
 }

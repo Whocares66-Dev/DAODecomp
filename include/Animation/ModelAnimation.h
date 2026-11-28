@@ -8,18 +8,32 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include <stddef.h>
-class Elem;
-class OutTrack;
+namespace ECBase
+{
+template <class T> class ECDynArray;
+}
+namespace GraphicsStructures
+{
+class ExportValue;
+}
 
 namespace Animation
 {
 class ModelAnimationNode;
 
+// One row BindTracks fills per export value (8-byte stride; GraphicsStructures::Object
+// keeps the rows in clipKeyCursors): the matching node's key data, or 0, and its key cursor.
+struct TrackCursor
+{
+    void *keys;
+    unsigned short key;
+};
+
 class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimation>, public Graphics::IMemoryFootprint
 {
   public:
-    void BindTracks(const std::vector<Elem> &bones,
-                    OutTrack *outTracks);     // 0x008164C0
+    void BindTracks(const ECBase::ECDynArray<GraphicsStructures::ExportValue> &exportValues,
+                    TrackCursor *cursors);    // 0x008164C0
     int FindEventIndex(double t);             // 0x00815EE0
     void *MakeTrackRef(void *out, void *arg); // 0x00815800
     // VC8 passes a hidden most-derived argument for the virtual base.

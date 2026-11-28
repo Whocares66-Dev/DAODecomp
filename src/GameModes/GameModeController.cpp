@@ -802,10 +802,10 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
                 break;
             if (out->data != 0)
             {
-                out->data->Slot0();
+                out->data->FreeContents();
                 if (out->data != 0)
                 {
-                    out->data->Slot1(1);
+                    delete out->data;
                     out->data = 0;
                 }
             }
@@ -819,10 +819,10 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             {
                 if (out->data == 0)
                     return true;
-                out->data->Slot0();
+                out->data->FreeContents();
                 if (out->data != 0)
                 {
-                    out->data->Slot1(1);
+                    delete out->data;
                     out->data = 0;
                 }
                 return true;
@@ -840,7 +840,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             }
             if (out->data != 0)
             {
-                out->data->Slot1(1);
+                delete out->data;
                 out->data = 0;
             }
             if (ret)
@@ -952,10 +952,10 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
                             GameModeRequest &old = static_cast<RequestArray &>(requestQueue)[i];
                             if (old.data)
                             {
-                                old.data->Slot0();
+                                old.data->FreeContents();
                                 if (old.data)
                                 {
-                                    old.data->Slot1(1);
+                                    delete old.data;
                                     old.data = 0;
                                 }
                             }
@@ -979,10 +979,10 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
     baseRequest = updated;
     if (baseRequest.data)
     {
-        baseRequest.data->Slot0();
+        baseRequest.data->FreeContents();
         if (baseRequest.data)
         {
-            baseRequest.data->Slot1(1);
+            delete baseRequest.data;
             baseRequest.data = 0;
         }
     }
@@ -1010,10 +1010,10 @@ static __forceinline void FreeRequestData(GameModeRequest &request)
 {
     if (request.data)
     {
-        request.data->Slot0();
+        request.data->FreeContents();
         if (request.data)
         {
-            request.data->Slot1(1);
+            delete request.data;
             request.data = 0;
         }
     }
@@ -1196,8 +1196,8 @@ void GameModeController::SwitchMode()
     {
         if (piVar12 != 0)
         {
-            piVar12->Slot0();
-            piVar12->Slot1(1);
+            piVar12->FreeContents();
+            delete piVar12;
         }
         currentModeObject = 0;
     }
@@ -1292,9 +1292,9 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern const ECBase::ECString DAT_00C3478C;
 
-static __forceinline ECBase::ECString &AsECString(const std::wstring &s)
+static __forceinline ECBase::ECString &AsECString(const ECBase::ECString &s)
 {
-    return *reinterpret_cast<ECBase::ECString *>(const_cast<std::wstring *>(&s));
+    return const_cast<ECBase::ECString &>(s);
 }
 
 static __forceinline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
@@ -1481,7 +1481,7 @@ void *GetControlledCreature()
 
 // From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
 // FUNCTION: 0x006949C0
-void GameModeController::RequestCameraReset()
+void __fastcall GameModeController::RequestCameraReset(GameMode *)
 {
     g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }

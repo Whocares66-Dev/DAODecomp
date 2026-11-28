@@ -2,12 +2,7 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 
-// Isolate the class-form Animation declaration from the namespace in the node
-// header.
-namespace KeyTrackDeclarations
-{
 #include "Animation/KeyTrack.h"
-}
 
 namespace Quaternion
 {
@@ -31,12 +26,13 @@ void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float *out);
 
 namespace Animation
 {
-typedef KeyTrackDeclarations::Animation::KeyTrack KeyTrack;
+typedef Animation::KeyTrack KeyTrack;
 }
 
 // From src/Animation/0x008118D0_Animation_ModelAnimationNode_SampleRotation.cpp
 // FUNCTION: 0x008118D0
-void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short time, unsigned short *cache, int unk4)
+void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short time, unsigned short *cache,
+                                                    const void *entry)
 {
     float local_38;
     float local_34[8];
@@ -57,20 +53,20 @@ void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short ti
     else if (keyType == 10)
     {
         ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &local_38, time, cache);
-        Animation::DecodeRotation64(*(unsigned int *)keys[0], *(unsigned int *)(keys[0] + 4), local_34);
-        Animation::DecodeRotation64(*(unsigned int *)keys[1], *(unsigned int *)(keys[1] + 4), local_34 + 4);
+        ::Animation::DecodeRotation64(*(unsigned int *)keys[0], *(unsigned int *)(keys[0] + 4), local_34);
+        ::Animation::DecodeRotation64(*(unsigned int *)keys[1], *(unsigned int *)(keys[1] + 4), local_34 + 4);
     }
     else if (keyType == 8)
     {
         ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &local_38, time, cache);
-        Animation::DecodeRotation48((unsigned short *)keys[0], local_34);
-        Animation::DecodeRotation48((unsigned short *)keys[1], local_34 + 4);
+        ::Animation::DecodeRotation48((unsigned short *)keys[0], local_34);
+        ::Animation::DecodeRotation48((unsigned short *)keys[1], local_34 + 4);
     }
     else if (keyType == 6)
     {
         ((KeyTrack *)this)->FindKeyPair(keys[1], keys[0], &local_38, time, cache);
-        Animation::DecodeRotation32(*(unsigned int *)keys[1], local_34);
-        Animation::DecodeRotation32(*(unsigned int *)keys[0], local_34 + 4);
+        ::Animation::DecodeRotation32(*(unsigned int *)keys[1], local_34);
+        ::Animation::DecodeRotation32(*(unsigned int *)keys[0], local_34 + 4);
     }
     else
     {

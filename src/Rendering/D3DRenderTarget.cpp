@@ -1,6 +1,7 @@
+// The SDK C interface allows the render-target slots to be captured before the surface getter.
+#define CINTERFACE
+#define COBJMACROS
 #include "D3DDriver/D3DRenderTarget.h"
-#include "ECFileAccess/JPGFileAccess.h"
-#include "ECFileAccess/PNGFileAccess.h"
 #include <d3d9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DDisplaySettings.h"
@@ -30,13 +31,13 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     if (colour != 0)
     {
         flags |= 4;
-        colour->GetDesc(&desc);
+        IDirect3DSurface9_GetDesc(colour, &desc);
         width = desc.Width;
         height = desc.Height;
     }
     if (depthSurface != 0)
     {
-        depthSurface->GetDesc(&desc);
+        IDirect3DSurface9_GetDesc(depthSurface, &desc);
         D3DFORMAT format = desc.Format;
         if (format == D3DFMT_D15S1 || format == D3DFMT_D24S8 || format == D3DFMT_D24X4S4 || format == D3DFMT_D24FS8)
         {
@@ -57,7 +58,7 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     }
     viewport = driver->CreateViewport();
     D3DVIEWPORT9 currentViewport;
-    driver->device->GetViewport(&currentViewport);
+    IDirect3DDevice9_GetViewport(driver->device, &currentViewport);
     static_cast<D3DViewport *>(viewport)->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
                                               currentViewport.MaxZ);
 }
@@ -83,7 +84,7 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     if (depth != 0)
     {
         D3DSURFACE_DESC desc;
-        depth->GetDesc(&desc);
+        IDirect3DSurface9_GetDesc(depth, &desc);
         D3DFORMAT format = desc.Format;
         if (format == D3DFMT_D15S1 || format == D3DFMT_D24S8 || format == D3DFMT_D24X4S4 || format == D3DFMT_D24FS8)
         {
@@ -98,12 +99,12 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
         depthFormat = format;
     }
     D3DSURFACE_DESC colourDesc;
-    colorSurface->GetDesc(&colourDesc);
+    IDirect3DSurface9_GetDesc(colorSurface, &colourDesc);
     width = colourDesc.Width;
     height = colourDesc.Height;
     viewport = driver->CreateViewport();
     D3DVIEWPORT9 currentViewport;
-    driver->device->GetViewport(&currentViewport);
+    IDirect3DDevice9_GetViewport(driver->device, &currentViewport);
     static_cast<D3DViewport *>(viewport)->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
                                               currentViewport.MaxZ);
 }
@@ -115,11 +116,11 @@ D3DDriver::D3DRenderTarget::~D3DRenderTarget()
     Renderer::FrameBufferEffects::ForgetBoundTarget(this);
     if (colorSurface)
     {
-        colorSurface->Release();
+        IDirect3DSurface9_Release(colorSurface);
     }
     if (depthSurface)
     {
-        depthSurface->Release();
+        IDirect3DSurface9_Release(depthSurface);
     }
     driver->DestroyViewport(viewport);
 }
@@ -131,85 +132,18 @@ void D3DDriver::D3DRenderTarget::OnDeviceLost(int unused)
     lost = true;
     if (colorSurface != 0)
     {
-        colorSurface->Release();
+        IDirect3DSurface9_Release(colorSurface);
         colorSurface = 0;
     }
     if (depthSurface != 0)
     {
-        depthSurface->Release();
+        IDirect3DSurface9_Release(depthSurface);
         depthSurface = 0;
     }
     if (!isBackBuffer && texture != 0)
     {
         static_cast<D3DTexture2D *>(texture)->OnDeviceLost(unused);
     }
-}
-
-// FUNCTION: 0x00876B50
-void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
-{
-    unsigned w = static_cast<D3DTexture2D *>(texture)->GetWidth();
-    unsigned h = static_cast<D3DTexture2D *>(texture)->GetHeight();
-    if (widthScale > 0.0f)
-    {
-        w = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->width) * widthScale);
-    }
-    if (heightScale > 0.0f)
-    {
-        h = static_cast<unsigned>(static_cast<unsigned>(driver->parameterCopy->height) * heightScale);
-    }
-    if (depthMode == 1)
-    {
-        IDirect3DSurface9 *ds = 0;
-        dev->GetDepthStencilSurface(&ds);
-        D3DSURFACE_DESC desc;
-        ds->GetDesc(&desc);
-        if (desc.MultiSampleType != D3DMULTISAMPLE_NONE)
-        {
-            ds->Release();
-            ds = 0;
-        }
-        depthSurface = ds;
-        if (ds)
-        {
-            flags |= 2;
-        }
-        else
-        {
-            flags &= ~2u;
-        }
-    }
-    else
-    {
-        unsigned t = flags >> 1;
-        bool hasDepth = (t & 1) != 0;
-        bool hasStencil = (flags & 1) != 0;
-        if (hasDepth || hasStencil)
-        {
-            if (useDeviceDepthStencil != 1)
-            {
-                dev->CreateDepthStencilSurface(w, h, depthFormat, D3DMULTISAMPLE_NONE, 0, TRUE, &depthSurface, 0);
-            }
-            else
-            {
-                dev->GetDepthStencilSurface(&depthSurface);
-            }
-        }
-    }
-    static_cast<D3DTexture2D *>(texture)->CreateDeviceTexture(dev, w, h);
-    IDirect3DTexture9 *tex = static_cast<IDirect3DTexture9 *>(static_cast<D3DTexture2D *>(texture)->GetBaseTexture());
-    IDirect3DSurface9 *out = 0;
-    tex->GetSurfaceLevel(level, &out);
-    width = w;
-    height = h;
-
-    D3DViewport *vp = static_cast<D3DViewport *>(viewport);
-    if (vp)
-    {
-        vp->Set(((int(__thiscall *)(D3DViewport *))(*(void ***)vp)[3])(vp),
-                ((int(__thiscall *)(D3DViewport *))(*(void ***)vp)[4])(vp), w, h, vp->GetY(), vp->GetMax());
-    }
-    colorSurface = out;
 }
 
 // FUNCTION: 0x00876D40
@@ -221,14 +155,38 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9 *device)
     bool hasStencil = (flags & 1) != 0;
     if (hasDepth || hasStencil)
     {
-        device->CreateDepthStencilSurface(w, h, depthFormat, D3DMULTISAMPLE_NONE, 0, TRUE, &depthSurface, 0);
+        IDirect3DDevice9_CreateDepthStencilSurface(device, w, h, depthFormat, D3DMULTISAMPLE_NONE, 0, TRUE,
+                                                   &depthSurface, 0);
     }
     static_cast<D3DTextureCubeMap *>(texture)->CreateDeviceTexture(device, w, h);
     IDirect3DCubeTexture9 *cube =
-        static_cast<IDirect3DCubeTexture9 *>(static_cast<D3DTextureCubeMap *>(texture)->GetBaseTexture());
+        reinterpret_cast<IDirect3DCubeTexture9 *>(static_cast<D3DTextureCubeMap *>(texture)->GetBaseTexture());
     IDirect3DSurface9 *surface = 0;
-    cube->GetCubeMapSurface(static_cast<D3DCUBEMAP_FACES>(face), level, &surface);
+    IDirect3DCubeTexture9_GetCubeMapSurface(cube, static_cast<D3DCUBEMAP_FACES>(face), level, &surface);
     colorSurface = surface;
+}
+
+// FUNCTION: 0x00876DE0
+void D3DDriver::D3DRenderTarget::BindAsRenderTarget(int index, bool colour, bool depth)
+{
+    if (colour && (static_cast<unsigned char>(flags >> 2) & 1))
+    {
+        IDirect3DDevice9 *dev = driver->device;
+        HRESULT(STDMETHODCALLTYPE * *method)(IDirect3DDevice9 *, DWORD, IDirect3DSurface9 *) =
+            &dev->lpVtbl->SetRenderTarget;
+        (*method)(dev, index, GetColorSurface());
+    }
+    if (depth && (static_cast<unsigned char>(flags >> 1) & 1))
+    {
+        IDirect3DDevice9 *dev = driver->device;
+        HRESULT(STDMETHODCALLTYPE * *method)(IDirect3DDevice9 *, IDirect3DSurface9 *) =
+            &dev->lpVtbl->SetDepthStencilSurface;
+        (*method)(dev, GetDepthSurface());
+    }
+    if (!(static_cast<unsigned char>(flags >> 1) & 1) && index == 0)
+    {
+        IDirect3DDevice9_SetDepthStencilSurface(driver->device, 0);
+    }
 }
 
 // From src/Rendering/0x00876E80_D3DDriver_D3DRenderTarget_MarkUnbound.cpp
@@ -264,23 +222,21 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
             if (b2 != 0)
             {
                 IDirect3DDevice9 *dev = device;
-                dev->GetBackBuffer(0, backBufferIndex, D3DBACKBUFFER_TYPE_MONO, &colorSurface);
+                IDirect3DDevice9_GetBackBuffer(dev, 0, backBufferIndex, D3DBACKBUFFER_TYPE_MONO, &colorSurface);
                 D3DSURFACE_DESC desc;
-                colorSurface->GetDesc(&desc);
+                IDirect3DSurface9_GetDesc(colorSurface, &desc);
                 width = desc.Width;
                 height = desc.Height;
                 D3DDriver::D3DViewport *vp = static_cast<D3DViewport *>(viewport);
                 if (vp != 0)
                 {
-                    vp->Set(((int(__thiscall *)(D3DViewport *))(*(void ***)vp)[3])(vp),
-                            ((int(__thiscall *)(D3DViewport *))(*(void ***)vp)[4])(vp), desc.Width, desc.Height,
-                            vp->GetY(), vp->GetMax());
+                    vp->Set(vp->GetLeft(), vp->GetTop(), desc.Width, desc.Height, vp->GetY(), vp->GetMax());
                 }
             }
             unsigned char b1 = (unsigned char)((flags >> 1) & 1);
             if (b1 != 0 || (static_cast<unsigned char>(flags) & 1) != 0)
             {
-                device->GetDepthStencilSurface(&depthSurface);
+                IDirect3DDevice9_GetDepthStencilSurface(device, &depthSurface);
             }
         }
         else
@@ -295,86 +251,4 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
             }
         }
     }
-}
-
-extern const DWORD DAT_00AF0448;
-extern const DWORD DAT_00AF0458;
-
-enum D3DXIMAGE_FILEFORMAT
-{
-    D3DXIFF_BMP,
-    D3DXIFF_JPG,
-    D3DXIFF_TGA,
-    D3DXIFF_PNG,
-    D3DXIFF_DDS
-};
-
-extern "C" HRESULT WINAPI D3DXSaveSurfaceToFileW(const wchar_t *name, D3DXIMAGE_FILEFORMAT format,
-                                                 IDirect3DSurface9 *surface, const PALETTEENTRY *palette,
-                                                 const RECT *sourceRect);
-
-inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
-{
-}
-
-// FUNCTION: 0x00877030
-void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, int x, int y, int w, int h,
-                                            ECFileAccess::ImageTextInfo *info)
-{
-    D3DXIMAGE_FILEFORMAT fmt;
-    switch (format)
-    {
-    default:
-        fmt = D3DXIFF_BMP;
-        break;
-    case 0:
-        fmt = D3DXIFF_BMP;
-        break;
-    case 1:
-        fmt = D3DXIFF_TGA;
-        break;
-    case 2:
-        fmt = D3DXIFF_DDS;
-        break;
-    case 3:
-        fmt = D3DXIFF_PNG;
-        break;
-    case 4:
-        fmt = D3DXIFF_JPG;
-        break;
-    }
-    if (w > 0 && h > 0)
-    {
-        RECT r;
-        r.top = y;
-        r.right = x + w;
-        r.left = x;
-        r.bottom = y + h;
-        D3DXSaveSurfaceToFileW(path, fmt, colorSurface, 0, &r);
-    }
-    else
-    {
-        D3DXSaveSurfaceToFileW(path, fmt, colorSurface, 0, 0);
-    }
-    switch (format)
-    {
-    case 3: {
-        ECFileAccess::PNGFileAccess png(path, DAT_00AF0448, DAT_00AF0458, 2);
-        if (png.handle != INVALID_HANDLE_VALUE)
-        {
-            png.WriteDescriptionAndEndChunks();
-        }
-        break;
-    }
-    case 4: {
-        ECFileAccess::JPGFileAccess jpg(path, DAT_00AF0448, DAT_00AF0458, 2);
-        if (jpg.handle != INVALID_HANDLE_VALUE)
-        {
-            jpg.WriteExifIfAny(info);
-            jpg.PostScreenshotToOnlineFeatures(info);
-        }
-        break;
-    }
-    }
-    delete info;
 }

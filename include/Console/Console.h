@@ -39,7 +39,8 @@ class Console : public IConsole
     virtual void SetField_0x7C(int value); // 0x00840D20
     virtual void RemoveMessage(int id);    // 0x00841BF0
 
-    Console(); // 0x00843F90
+    Console();          // 0x00843F90
+    virtual ~Console(); // 0x00844130
     bool AddFunction(ConsoleFunc *func,
                      const ECBase::ECString &name);                             // 0x00842E60
     void AutoComplete();                                                        // 0x00843B80

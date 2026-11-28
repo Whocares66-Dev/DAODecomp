@@ -284,16 +284,18 @@ void ::Renderer::ThreadedGraphicsDriver::vfunction72(void *texture, int sampler)
 
 // From src/Rendering/0x00A22150_Renderer_ThreadedGraphicsDriver_vfunction69.cpp
 // FUNCTION: 0x00A22150
-int ::Renderer::ThreadedGraphicsDriver::vfunction69(void *object, const std::string &name)
+int ::Renderer::ThreadedGraphicsDriver::vfunction69(
+    void *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    return wrappedDriver->vfunction69(object, name);
+    return wrappedDriver->vfunction69(shader, name);
 }
 
 // From src/Rendering/0x00A22160_Renderer_ThreadedGraphicsDriver_vfunction70.cpp
 // FUNCTION: 0x00A22160
-void ::Renderer::ThreadedGraphicsDriver::SetTextureIfValid(void *object, int a)
+int ::Renderer::ThreadedGraphicsDriver::vfunction70(
+    void *shader, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
 {
-    wrappedDriver->SetTextureIfValid(object, a);
+    return wrappedDriver->vfunction70(shader, name);
 }
 
 // From src/Rendering/0x00A22170_Renderer_ThreadedGraphicsDriver_vfunction91.cpp

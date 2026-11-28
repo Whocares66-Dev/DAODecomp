@@ -43,7 +43,7 @@ class FeslUnknown_00438500
 class FeslUnknown_00439280 : public FeslUnknown_00422490
 {
   public:
-    FeslUnknown_00439280();
+    explicit FeslUnknown_00439280(int);
     virtual ~FeslUnknown_00439280()
     {
     }
@@ -125,7 +125,7 @@ int **Fesl::FeslDate::FUN_004387A0(int **out, int *first, int *last)
 // FUNCTION: 0x00439280 Fesl::FeslUnknown_00439280::`scalar deleting destructor'
 namespace Fesl
 {
-FeslUnknown_00439280::FeslUnknown_00439280()
+FeslUnknown_00439280::FeslUnknown_00439280(int)
 {
 }
 

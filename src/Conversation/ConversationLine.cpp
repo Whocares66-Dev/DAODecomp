@@ -35,7 +35,7 @@ ConversationLine::ConversationLine(unsigned int line_strref)
 }
 
 // FUNCTION: 0x007F0050
-void ConversationLine::GetAnimation(unsigned int index)
+int ConversationLine::GetAnimation(unsigned int index)
 {
     Conversation *dlgData = (Conversation *)((char *)this + 0x20);
     unsigned int value = 0;
@@ -43,7 +43,7 @@ void ConversationLine::GetAnimation(unsigned int index)
     int view[4];
     Gff4::StructReader *reader = (Gff4::StructReader *)dlgData->GetLine(line, index);
     Gff4::Field *field = reader->GetTemplateView(view)->FindFieldById(0x2fb5);
-    reader->ReadDword((unsigned int *)field, &value);
+    return reader->ReadDword((unsigned int *)field, &value);
 }
 
 // FUNCTION: 0x007F00A0

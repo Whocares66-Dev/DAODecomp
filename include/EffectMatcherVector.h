@@ -60,4 +60,5 @@ class EffectMatcherVector : public std::vector<void *>
     void PushBack(const EffectMatcher &);
     void PushBack(EffectMatchRule *);
     void PushBackMatcher(void *testFunction, int value, bool flag); // 0x00672E70
+    void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)
 };

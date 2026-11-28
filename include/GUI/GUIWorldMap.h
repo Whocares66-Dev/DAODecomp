@@ -25,8 +25,8 @@ class GUIWorldMap : public GUI::GUIScene
     // of the table at +28, 0x0072EEC0 (not declared: secondary table) virtual
     // ~GUIWorldMap();  // override slot 0 of the table at +32, 0x0072EED0 (not
     // declared: secondary table)
-    GUIWorldMap();                // 0x0072ECE0
-    static bool PollTravelDone(); // 0x0072EDC0
+    GUIWorldMap();         // 0x0072ECE0
+    bool PollTravelDone(); // 0x0072EDC0
 };
 } // namespace GUI
 typedef char GUI__GUIWorldMap_size[sizeof(GUI::GUIWorldMap) == 0xC0 ? 1 : -1];

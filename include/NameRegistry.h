@@ -26,16 +26,23 @@ class NameRegistry
 {
   public:
     class EntryBC;
+    // 0x44 bytes: ~Entry44 0x00A32240 destroys the strings at +0x28 and +0x00
     class Entry44
     {
       public:
-        int pad0[0x11];
+        NameRegistryString name; // +0x00
+        int unk1C[3];            // +0x1C
+        NameRegistryString text; // +0x28
         ~Entry44();
     };
+    // 0x40 bytes: ~Entry40 0x00A322A0 destroys the strings at +0x20 and +0x04
     class Entry40
     {
       public:
-        int pad0[0x10];
+        int unk0;                  // +0x00
+        NameRegistryString first;  // +0x04
+        NameRegistryString second; // +0x20
+        int unk3C;                 // +0x3C
         ~Entry40();
     };
     class Node;

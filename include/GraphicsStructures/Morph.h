@@ -94,9 +94,16 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     void *manager;                                      // +0x8C (the constructor's argument)
     ECBase::ECDynArray<ECBase::ECString> partNames;     // +0x90 (count constructor 0x0040D670)
     ECBase::ECDynArray<ECBase::ECString> tintFileNames; // +0xA0
-    // +0xB0: StringMap<pair<SynchSafePointer<?>, StringMap<?>>> (0x94 bytes: the
-    // pair is 0x50, the inner map's value 4 bytes); the two value types are not
-    // read yet.
-    StringMap<std::pair<Multithreading::SynchSafePointer<void>, StringMap<int> > > targets;
+    struct TargetNode
+    {
+        ObjectNodeBlueprint *node;
+        TargetNode(ObjectNodeBlueprint *node = 0) : node(node)
+        {
+        }
+    };
+    typedef StringMap<TargetNode, ECBase::ECString> TargetNodeMap;
+    typedef std::pair<Multithreading::SynchSafePointer<ObjectBlueprint>, TargetNodeMap> TargetEntry;
+    typedef StringMap<TargetEntry, ECBase::ECString> TargetMap;
+    TargetMap targets; // +0xB0
 };
 } // namespace GraphicsStructures

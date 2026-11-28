@@ -1,4 +1,12 @@
 #include "SpeedTree.h"
+#include "CClientExoApp.h"
+#include "CSpeedTreeRT.h"
+#include "ECSpeedTreeAllocator.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "GraphicsStructures/SceneCamera.h"
+#include "Renderer/ICameraInternal.h"
+#include "Math/Matrix4x4f.h"
+#include "SpeedTree/FartherFromPoint.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
@@ -6,7 +14,15 @@
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Math/VectorUA4f.h"
+#include <algorithm>
 #include <math.h>
+
+extern ECSpeedTreeAllocator g_speedTreeAllocator;
+extern Math::Vector4f g_speedTreeCameraPosition;
+extern Renderer::ICameraInternal *g_speedTreeCamera;
+extern unsigned char g_captureMovie;
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern float g_treeLodFactor;
 
 namespace Math
 {
@@ -29,6 +45,12 @@ void __cdecl SpeedTree::PackVec3ToHalf4(void *dst, void *src, int count)
             src = (char *)src + 12;
         } while (--count != 0);
     }
+}
+
+// FUNCTION: 0x0052BF80
+void SpeedTree::SetAllocator()
+{
+    CSpeedTreeRT::SetAllocator(&g_speedTreeAllocator);
 }
 
 // FUNCTION: 0x0052BFA0
@@ -92,21 +114,103 @@ void __cdecl SpeedTree::SetShaderMatrices(void *matrixA, void *matrixB, void *ma
     *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[11]) = c[3];
 }
 
-// FUNCTION: 0x0052EA80
-void __cdecl SpeedTree::GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *dest)
+// FUNCTION: 0x0052E8F0
+void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
 {
-    (&(*dest)[0])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[0]));
-    (&(*dest)[1])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[1]));
-    (&(*dest)[2])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[2]));
-    (&(*dest)[3])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[3]));
-    (&(*dest)[4])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[4]));
-    (&(*dest)[5])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[5]));
-    (&(*dest)[6])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[6]));
-    (&(*dest)[7])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[7]));
-    (&(*dest)[8])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[8]));
-    (&(*dest)[9])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[9]));
-    (&(*dest)[10])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[10]));
-    (&(*dest)[11])->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[11]));
+    Math::Matrix4x4f matrix;
+    Math::Matrix4x4f scratch;
+    if (camera->vf68() != 3)
+    {
+        camera->GetPosition(&g_speedTreeCameraPosition.x);
+        Renderer::ICameraInternal *active = 0;
+        if (camera->vf68() == 0 || camera->vf68() == 1)
+        {
+            active = static_cast<Renderer::ICameraInternal *>(camera);
+            float *view = active->GetViewMatrix(scratch.Floats());
+            matrix.row[2] = reinterpret_cast<const Math::Matrix4x4f *>(view)->row[2];
+            g_speedTreeCamera = active;
+        }
+        else
+        {
+            if (camera->vf68() == 2)
+            {
+                active = static_cast<GraphicsStructures::SceneCamera *>(camera)->innerCamera;
+                if (active == 0)
+                {
+                    return;
+                }
+                float *view = active->GetViewMatrix(scratch.Floats());
+                matrix = *reinterpret_cast<const Math::Matrix4x4f *>(view);
+                g_speedTreeCamera = active;
+            }
+        }
+        if (!g_captureMovie && active != 0)
+        {
+            if (g_graphics->IsGameRenderingEnabled())
+            {
+                float lod = g_treeLodFactor;
+                int mode = g_clientExoApp->GetGameMode();
+                if (mode == 0 || mode == 1)
+                {
+                    s_lodFactorSquared = lod * lod;
+                }
+                else
+                {
+                    float normalizedFov = (float)(active->GetFieldOfView() / 1.0471967458724976);
+                    double inverseFov = 1.0 / normalizedFov;
+                    if (3.0 < inverseFov)
+                    {
+                        inverseFov = 3.0;
+                    }
+                    float lodMultiplier = (float)inverseFov;
+                    float adjustedLod = lodMultiplier * lod;
+                    s_lodFactorSquared = adjustedLod * adjustedLod;
+                }
+            }
+            else
+            {
+                s_lodFactorSquared = 1.0f;
+            }
+        }
+        if (GraphicsStructures::SpeedTreeModel::s_instanceCount > 0)
+        {
+            Vector3 dir;
+            dir.x = matrix.row2.x;
+            dir.y = matrix.row2.y;
+            dir.z = matrix.row2.z;
+            CSpeedTreeRT::SetCamera(&g_speedTreeCameraPosition.x, &dir.x);
+        }
+        SpeedTree::UpdateCameraAngles();
+    }
+}
+
+// FUNCTION: 0x0052EA80
+void __cdecl SpeedTree::GetShaderMatrices(ECBase::ECDynArray<Math::Float4> *dest)
+{
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[0])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[0]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[1])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[1]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[2])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[2]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[3])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[3]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[4])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[4]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[5])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[5]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[6])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[6]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[7])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[7]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[8])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[8]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[9])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[9]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[10])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[10]));
+    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[11])
+        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[11]));
 }
 
 // FUNCTION: 0x0052ED30
@@ -130,3 +234,28 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
         (*model)->UpdateShaderConstants();
     }
 }
+
+template <>
+void std::_Sort<GraphicsStructures::SpeedTreeInstance **, int, SpeedTree::FartherFromPoint>(
+    GraphicsStructures::SpeedTreeInstance **first, GraphicsStructures::SpeedTreeInstance **last, int count,
+    SpeedTree::FartherFromPoint predicate);
+
+namespace SpeedTree
+{
+// FUNCTION: 0x005338B0
+void __fastcall SortInstancesFarToNear(ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> &instances, void *,
+                                       const Vector3 &point)
+{
+    FartherFromPoint predicate;
+    predicate.x = point.x;
+    predicate.y = point.y;
+    predicate.z = point.z;
+    GraphicsStructures::SpeedTreeInstance **last = instances.RawLast();
+    if (instances.RawFirst() > last)
+        _invalid_parameter_noinfo();
+    GraphicsStructures::SpeedTreeInstance **first = instances.RawFirst();
+    if (first > instances.RawLast())
+        _invalid_parameter_noinfo();
+    std::_Sort(first, last, last - first, predicate);
+}
+} // namespace SpeedTree

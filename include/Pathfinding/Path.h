@@ -23,12 +23,12 @@ inline PathBase::~PathBase()
 class Path : public PathBase
 {
   public:
-    char pad_006C[4];
     ECBase::ECDynArray<Vector3> waypoints; // +0x70
     PathFollower *waypointExtra;
     Math::Vector4f *barredPosition;
     int nextIndex;
-    unsigned char farGoal, wide;
+    unsigned char farGoal;
+    bool wide; // copied into the search environment's bool (Setup 0x00A4D8E0)
     int GetPointCount();
     void *GetWaypoint(int);
     void SetWaypoint(float *, int);
@@ -57,8 +57,8 @@ class Path : public PathBase
         cornersCutThroughIndex = 0;
         stepCount = 0;
         incompleteLegCount = 0;
-        abstractRoute.resize(0, (void *)0);
-        superRoute.resize(0, (void *)0);
+        abstractRoute.resize(0, 0);
+        superRoute.resize(0, 0);
     }
 };
 } // namespace Pathfinding

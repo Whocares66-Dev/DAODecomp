@@ -13,6 +13,22 @@ DWORD FUN_0041E870();
 
 extern Multithreading::ThreadManager *g_threadManager;
 
+// FUNCTION: 0x004D7C40
+void Multithreading::TaskGroup::RunNextTask()
+{
+    int idx = nextTaskIndex.PostDecrement();
+    if (idx >= 0)
+    {
+        Task *&t = tasks[idx];
+        t->Execute(1.0f);
+        outstandingTaskCount.PostDecrement();
+    }
+    else
+    {
+        nextTaskIndex.Exchange(-1);
+    }
+}
+
 #pragma warning(push)
 #pragma warning(disable : 4716)
 // FUNCTION: 0x004D7CA0

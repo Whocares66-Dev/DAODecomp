@@ -33,19 +33,6 @@ struct PropArgs
     int f48;
 };
 
-namespace EclipsePrivate
-{
-struct ParamInfo
-{
-    char **name;
-    float value;
-    float rangeMin;
-    float rangeMax;
-    float seekSpeed;
-    float velocity;
-};
-} // namespace EclipsePrivate
-
 #include "EclipsePrivate/CContent.h"
 
 namespace EclipsePrivate

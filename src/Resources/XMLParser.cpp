@@ -1,13 +1,6 @@
 #include "XMLParser2/XMLParser.h"
 #include "XMLParser2/ExpatParser.h"
 
-void *__cdecl operator_new(unsigned int size);
-
-namespace ECMemory
-{
-void operator_delete(void *p) throw();
-}
-
 // From src/Resources/0x00851610_XMLParser2_IXMLParser_GetExpatParser.cpp
 // FUNCTION: 0x00851610
 int XMLParser2::XMLParser::GetExpatParser()
@@ -28,22 +21,12 @@ XMLParser2::XMLParser::XMLParser(void *buffer, unsigned int length)
 {
     this->buffer = buffer;
     this->length = length;
-    void *p = operator_new(4);
-    if (p != 0)
-        p = new (p) XMLParser2::ExpatParser();
-    else
-        p = 0;
-    this->expat = (XMLParser2::ExpatParser *)p;
+    this->expat = new ExpatParser;
 }
 
 // From src/Resources/0x00851710_XMLParser2_XMLParser_XMLParser.cpp
 // FUNCTION: 0x00851710
 XMLParser2::XMLParser::~XMLParser()
 {
-    ExpatParser *p = this->expat;
-    if (p != 0)
-    {
-        p->~ExpatParser();
-        ECMemory::operator_delete(p);
-    }
+    delete this->expat;
 }

@@ -98,10 +98,7 @@ IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
 void DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 
-namespace GraphicsStructures
-{
-Multithreading::SynchSafePointer<Morph> LoadMorph(void *name, void *device);
-}
+#include "GraphicsStructures/LoadMorph.h"
 
 GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStructuresManager::s_instance;
 
@@ -128,8 +125,9 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(void *objectIf
 {
     if (objectIface != 0)
     {
-        char *obj = (char *)objectIface - 8;
-        unsigned int flags = reinterpret_cast<Graphics::IBaseObject *>(obj + 8)->GetFlags();
+        Graphics::IBaseObject *iface = static_cast<Graphics::IBaseObject *>(objectIface);
+        Object &obj = static_cast<Object &>(*iface);
+        unsigned int flags = obj.GetFlags();
         if ((flags & 2) == 0)
         {
             if (batched == 0)
@@ -137,7 +135,7 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(void *objectIf
                 batched = (int)g_graphics->GetCurrentScene();
             }
             ((Graphics::ISceneInstance *)batched)->SetObjectDetached((Graphics::IBaseObject *)objectIface, 1);
-            Object::ReleaseContents(obj);
+            Object::ReleaseContents(&obj);
         }
         return true;
     }
@@ -152,7 +150,7 @@ void *GraphicsStructures::GraphicsStructuresManager::GetObject(int handle)
     void *p = FindByName((void *)handle);
     if (p != 0)
     {
-        return (char *)p - 8;
+        return static_cast<Object *>(static_cast<Graphics::IBaseObject *>(p));
     }
     return 0;
 }
@@ -165,11 +163,8 @@ void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
     void *p = FindByName((void *)handle);
     if (p != 0)
     {
-        char *q = (char *)p - 8;
-        if (q != 0)
-        {
-            return q + 4;
-        }
+        Object *object = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(p));
+        return static_cast<Graphics::IRenderable *>(object);
     }
     return 0;
 }
@@ -227,7 +222,8 @@ void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel
                                                                                  int pool)
 {
     ScopedPoolId scope(pool);
-    GraphicsStructures::ApplyLightmapsOrTextureVariant(object, (char *)block + 0x7c, (char *)block + 0x60);
+    ObjectParams *params = static_cast<ObjectParams *>(block);
+    GraphicsStructures::ApplyLightmapsOrTextureVariant(object, &params->meshes, &params->pool);
 }
 
 // FUNCTION: 0x005738F0
@@ -321,13 +317,13 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
         drv->DestroyBatch((Graphics::Batch *)unitBoxDeviceMesh);
         unitBoxDeviceMesh = 0;
     }
-    reinterpret_cast<Renderer::LightStatePool *>(lightStatePool)->ReleaseAll();
+    lightStatePool.ReleaseAll();
 }
 
 // FUNCTION: 0x00575170
 void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(void *name, int a, int b, int c, int d)
 {
-    if (*(int *)((char *)name + 0x14) == 0)
+    if (static_cast<const ECBase::ECString *>(name)->empty())
     {
         return 0;
     }
@@ -336,9 +332,9 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectWithMorph(
     {
         return 0;
     }
-    char *base = (char *)morph.Get();
-    Graphics::IBaseObject *p =
-        (Graphics::IBaseObject *)CreateMergeObject(base + 0x90, *(const ECBase::ECString *)a, b, c, d);
+    Morph *data = morph.Get();
+    Graphics::IBaseObject *p = static_cast<Graphics::IBaseObject *>(
+        CreateMergeObject(&data->partNames, *reinterpret_cast<const ECBase::ECString *>(a), b, c, d));
     if (p != 0)
     {
         p->SetMorph(&morph, 0);
@@ -357,7 +353,7 @@ void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(void *objec
 // FUNCTION: 0x005752D0
 void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(void *lightState)
 {
-    reinterpret_cast<Renderer::LightStatePool *>(lightStatePool)->Release(&lightState);
+    lightStatePool.Release(&lightState);
 }
 
 // FUNCTION: 0x005771B0
@@ -410,10 +406,9 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectPa
         s_doneEvent.Wait(0xffffffff);
         return (void *)s_task.unk18;
     }
-    char *o = (char *)objectParams;
-    return this->CreateObjectDirect(
-        objectParams, o + 0x1c, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), *(int *)(o + 0x38),
-        *(int *)(o + 0x3c), static_cast<ObjectParams *>(objectParams)->groupsMask, o + 0x44, o + 0x60, o + 0x7c);
+    ObjectParams *o = static_cast<ObjectParams *>(objectParams);
+    return this->CreateObjectDirect(objectParams, &o->name2, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(),
+                                    o->unk38, o->unk3C, o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
 // FUNCTION: 0x005784A0
@@ -459,7 +454,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
     Object *this_00;
     if (prim != 0)
     {
-        this_00 = (Object *)((char *)prim - 8);
+        this_00 = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(prim));
     }
     else
     {
@@ -530,10 +525,10 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         for (unsigned int i = 0; i < count; ++i)
         {
             Array<Math::Point4f> *arr = (Array<Math::Point4f> *)positions;
-            float w = *(float *)((char *)&(*arr)[i] + 12);
-            float z = *(float *)((char *)&(*arr)[i] + 8);
-            float y = *(float *)((char *)&(*arr)[i] + 4);
-            float x = *(float *)&(*arr)[i];
+            float w = (*arr)[i].w;
+            float z = (*arr)[i].z;
+            float y = (*arr)[i].y;
+            float x = (*arr)[i].x;
             *os << x << L" " << y << L" " << z << L" " << w << L"\n";
         }
         *os << L"]]>\n" << L"</Data>\n";
@@ -550,9 +545,9 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
             *os << L"<![CDATA[";
             for (unsigned int i = 0; i < n; ++i)
             {
-                float *v = (float *)&local[i];
-                float y = v[1];
-                float x = v[0];
+                const Math::Point4f &v = local[i];
+                float y = v.y;
+                float x = v.x;
                 *os << x << L" " << y << L"\n";
             }
             *os << L"]]>\n" << L"</Data>\n";
@@ -566,10 +561,10 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         for (unsigned int i = 0; i < count; ++i)
         {
             Array<Math::Point4f> *arr = (Array<Math::Point4f> *)tangents;
-            float w = *(float *)((char *)&(*arr)[i] + 12);
-            float z = *(float *)((char *)&(*arr)[i] + 8);
-            float y = *(float *)((char *)&(*arr)[i] + 4);
-            float x = *(float *)&(*arr)[i];
+            float w = (*arr)[i].w;
+            float z = (*arr)[i].z;
+            float y = (*arr)[i].y;
+            float x = (*arr)[i].x;
             *os << x << L" " << y << L" " << z << L" " << w << L"\n";
         }
         *os << L"]]>\n" << L"</Data>\n";
@@ -582,10 +577,10 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         for (unsigned int i = 0; i < count; ++i)
         {
             Array<Math::Point4f> *arr = (Array<Math::Point4f> *)binormals;
-            float w = *(float *)((char *)&(*arr)[i] + 12);
-            float z = *(float *)((char *)&(*arr)[i] + 8);
-            float y = *(float *)((char *)&(*arr)[i] + 4);
-            float x = *(float *)&(*arr)[i];
+            float w = (*arr)[i].w;
+            float z = (*arr)[i].z;
+            float y = (*arr)[i].y;
+            float x = (*arr)[i].x;
             *os << x << L" " << y << L" " << z << L" " << w << L"\n";
         }
         *os << L"]]>\n" << L"</Data>\n";
@@ -598,10 +593,10 @@ void GraphicsStructures::GraphicsStructuresManager::WriteMeshGroupXml(void *stre
         for (unsigned int i = 0; i < count; ++i)
         {
             Array<Math::Point4f> *arr = (Array<Math::Point4f> *)normals;
-            float w = *(float *)((char *)&(*arr)[i] + 12);
-            float z = *(float *)((char *)&(*arr)[i] + 8);
-            float y = *(float *)((char *)&(*arr)[i] + 4);
-            float x = *(float *)&(*arr)[i];
+            float w = (*arr)[i].w;
+            float z = (*arr)[i].z;
+            float y = (*arr)[i].y;
+            float x = (*arr)[i].x;
             *os << x << L" " << y << L" " << z << L" " << w << L"\n";
         }
         *os << L"]]>\n" << L"</Data>\n";
@@ -634,6 +629,36 @@ void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(void *stream)
         s->close();
         delete s;
     }
+}
+
+// FUNCTION: 0x005797C0
+Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::GraphicsStructuresManager::FindMesh(
+    void *name)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int count = meshes.InlineSize();
+    unsigned int i = 0;
+    if (i < count)
+    {
+        do
+        {
+            if (meshes.GetOrDefault(i)->target != 0)
+            {
+                if (meshes.GetOrDefault(i)->target != 0)
+                {
+                    if (meshes.GetOrDefault(i)->Get()->GetName()->EqualsNoCase(static_cast<ECBase::ECString *>(name)))
+                    {
+                        Multithreading::SynchSafePointer<Mesh> local(*meshes.GetOrDefault(i));
+                        local.MakeStrong();
+                        return local;
+                    }
+                }
+            }
+            ++i;
+        } while (i < count);
+    }
+    return Multithreading::SynchSafePointer<Mesh>(0);
 }
 
 // FUNCTION: 0x00579960
@@ -715,7 +740,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
             {
                 if (objectBlueprints.GetOrDefault(i)->target != 0)
                 {
-                    ECBase::ECString *s = (ECBase::ECString *)((char *)objectBlueprints.GetOrDefault(i)->Get() + 8);
+                    ECBase::ECString *s = &objectBlueprints.GetOrDefault(i)->Get()->name;
                     if (s->EqualsNoCase((ECBase::ECString *)name))
                     {
                         Multithreading::SynchSafePointer<ObjectBlueprint> local(*objectBlueprints.GetOrDefault(i));
@@ -738,9 +763,8 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(voi
     ScopedPoolId scope(pool);
     if (target != 0)
     {
-        // The IBaseObject subobject starts eight bytes into the complete object.
-        char *object = reinterpret_cast<char *>(target) - 8;
-        if (reinterpret_cast<Graphics::IBaseObject *>(object + 8)->GetCrustMap() != 0)
+        Object &object = static_cast<Object &>(*target);
+        if (object.GetCrustMap() != 0)
         {
             ECBase::ECString lowered = static_cast<const ECBase::ECString *>(name)->ToLowerAscii();
             unsigned int pos = lowered.find(g_mmhExtension, 0);
@@ -752,7 +776,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObjectDirect(voi
             if (handle.target == 0)
                 return 0;
             Object *result = handle.Get()->InstantiateAsCrust(*static_cast<const ECBase::ECString *>(effectName),
-                                                              reinterpret_cast<Object *>(object), w1, w2, w3);
+                                                              &object, w1, w2, w3);
             return result ? static_cast<Graphics::IBaseObject *>(result) : 0;
         }
     }
@@ -764,17 +788,17 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::ExportObjectMorphXm
 {
     if (object8 != 0)
     {
-        void *other = ((GraphicsStructures::Object *)((char *)object8 - 8))->GetMorphSafePointer();
+        void *other = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(object8))->GetMorphSafePointer();
         Multithreading::SynchSafePointer<Morph> sp(*(Multithreading::SynchSafePointer<Morph> *)other);
         if (sp.target == 0)
         {
         }
         else
         {
-            if (*(int *)((char *)name + 0x14) != 0)
+            if (!static_cast<const ECBase::ECString *>(name)->empty())
             {
-                char *holder = (char *)sp.Get();
-                ((ECBase::ECString *)(holder + 8))->operator=(*(ECBase::ECString *)name);
+                Morph *holder = sp.Get();
+                holder->name = *static_cast<ECBase::ECString *>(name);
             }
             return sp.Get()->WriteXML(*static_cast<WideStringStream *>(arg));
         }
@@ -920,7 +944,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::
             }
         }
     }
-    result = GraphicsStructures::LoadMorph(name, device);
+    result = LoadMorph(static_cast<ECBase::ECString *>(name), static_cast<Graphics::GraphicsDriver *>(device));
     if (result.target)
     {
         Multithreading::ScopedLock lock(&mutex, false);
@@ -939,7 +963,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTarge
     if (!object8)
         return 0;
     {
-        GraphicsStructures::Object *obj = (GraphicsStructures::Object *)((char *)object8 - 8);
+        GraphicsStructures::Object *obj = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(object8));
         Multithreading::SynchSafePointer<Morph> p(*obj->GetMorphSafePointer());
         if (p.target != 0)
         {
@@ -954,11 +978,11 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTarge
         {
             if (!g_graphics->IsGameRenderingEnabled() && p.target != 0)
             {
-                char *dwFirst = (char *)obj->GetMorphSafePointer()->Get();
-                char *dwSecond = (char *)p.Get();
-                dwSecond += 8;
-                dwFirst += 8;
-                if (*(ECBase::ECString *)dwSecond == *(ECBase::ECString *)dwFirst)
+                void *current = obj->GetMorphSafePointer()->Get();
+                void *previous = p.Get();
+                previous = &static_cast<Morph *>(previous)->name;
+                current = &static_cast<Morph *>(current)->name;
+                if (*static_cast<ECBase::ECString *>(previous) == *static_cast<ECBase::ECString *>(current))
                 {
                     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
                 }
@@ -973,6 +997,19 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTarge
         }
         return obj->GetMorphSafePointer()->target != 0;
     }
+}
+
+static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
+                                           const ECBase::ECString &file)
+{
+    dependencies.Load(&file);
+}
+
+// FUNCTION: 0x0057B150
+GraphicsStructures::GraphicsStructuresManager::GraphicsStructuresManager()
+    : mutex(true, 0), unitSphereDeviceMesh(0), unitBoxDeviceMesh(0), lightStatePool(500)
+{
+    LoadDependencies(dependencies, L"modelhierarchies.fdl");
 }
 
 // FUNCTION: 0x0057B250

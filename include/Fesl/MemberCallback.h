@@ -1,9 +1,12 @@
 #pragma once
+#include <string.h>
 
 namespace Fesl
 {
 
 class FeslUnknown_0041F960;
+struct MemberCallback;
+void __cdecl FUN_00431FA0(MemberCallback *, int, int); // 0x00431FA0
 
 // The descriptor passed to the transaction callback queue in 0x00438420.
 // 0x00438470 builds the same six-word descriptor on the stack.
@@ -15,15 +18,28 @@ struct MemberCallback
 
     void FUN_004213E0(FeslUnknown_0041F960 *fields, int status); // 0x004213E0
 
+    MemberCallback()
+    {
+    }
+
+    template <class Receiver, class Context>
+    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, Context *))
+    {
+        MemberCallback temporary;
+        memset(temporary.storage.words, 0, sizeof(temporary.storage.words));
+        memcpy(temporary.storage.words, &callback, sizeof(callback));
+        dispatch = FUN_00431FA0;
+        receiver = owner;
+        memcpy(storage.words, temporary.storage.words, sizeof(storage.words));
+    }
+
     Dispatch dispatch;
     void *receiver;
     union {
         Method method;
         PlainCallback plain;
-    };
-    unsigned unk0C;
-    unsigned unk10;
-    unsigned unk14;
+        unsigned words[4];
+    } storage;
 };
 
 typedef char MemberCallback_size[sizeof(MemberCallback) == 0x18 ? 1 : -1];

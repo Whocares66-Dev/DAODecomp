@@ -11,7 +11,11 @@ namespace Console
 class IConsole
 {
   public:
-    virtual ~IConsole(); // slot 0, 0x00840B10
+    // Inline: ~Console 0x00844130 stores the vftable itself; the out-of-line copy 0x00840B00
+    // is emitted for Console's constructor unwinding (slot 0, 0x00840B10).
+    virtual ~IConsole()
+    {
+    }
     virtual bool BindKey(unsigned short key, const ECBase::ECString &command) = 0;
     virtual bool UnbindKey(unsigned short key) = 0;
     virtual void *OnCharacter(unsigned short ch) = 0;

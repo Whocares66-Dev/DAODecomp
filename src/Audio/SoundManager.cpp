@@ -257,11 +257,11 @@ bool SoundManager::LoadSoundSettings()
             if (!t)
                 return false;
             {
-                t->GetFloatByRowId(0, 0x3fc13de1, &stealthVolumeDb);
+                t->GetFloatByRowId(0, 0x3fc13de1, &ducking.stealthVolumeDb);
                 bool ok = t->GetFloatByRowId(1, 0x3fc13de1, &fv);
                 if (ok)
                 {
-                    maxAmbientVoices = (int)fv;
+                    listener.maxAmbientVoices = (int)fv;
                 }
                 ok = t->GetFloatByRowId(9, 0x3fc13de1, &fv);
                 if (fv > 0.0f && ok)
@@ -275,20 +275,20 @@ bool SoundManager::LoadSoundSettings()
                     usePcm16SoftwareOutput = 1;
                 }
                 ok = t->GetFloatByRowId(0x14, 0x3fc13de1, &fv);
-                if (ok && (limitSurroundTo51 = 0, fv > 0.0f))
+                if (ok && (output.limitSurroundTo51 = 0, fv > 0.0f))
                 {
-                    limitSurroundTo51 = 1;
+                    output.limitSurroundTo51 = 1;
                 }
-                t->GetFloatByRowId(0x11, 0x3fc13de1, &listenerBalance);
+                t->GetFloatByRowId(0x11, 0x3fc13de1, &listener.listenerBalance);
                 C2DASource *t2 = store->FindTable(0x112);
                 if (!t2)
                     return false;
                 {
-                    t2->GetIntByRowId(0, 0x3fc13de1, &softwareChannels);
-                    t2->GetIntByRowId(1, 0x3fc13de1, &maxEventChannels);
-                    t2->GetIntByRowId(5, 0x3fc13de1, &maxAdpcmCodecs);
-                    t2->GetIntByRowId(6, 0x3fc13de1, &maxMpegCodecs);
-                    return t2->GetIntByRowId(10, 0x3fc13de1, &streamBufferBytes);
+                    t2->GetIntByRowId(0, 0x3fc13de1, &output.softwareChannels);
+                    t2->GetIntByRowId(1, 0x3fc13de1, &output.maxEventChannels);
+                    t2->GetIntByRowId(5, 0x3fc13de1, &output.maxAdpcmCodecs);
+                    t2->GetIntByRowId(6, 0x3fc13de1, &output.maxMpegCodecs);
+                    return t2->GetIntByRowId(10, 0x3fc13de1, &output.streamBufferBytes);
                 }
             }
         }
@@ -364,7 +364,7 @@ bool SoundManager::SetListenerPosition(float *camera, float *player)
     bool result = false;
     if (player != 0)
     {
-        float b = listenerBalance;
+        float b = listener.listenerBalance;
         __m128 pv = *(__m128 *)player;
         __m128 d = _mm_sub_ps(*(__m128 *)camera, pv);
         Math::Vector4f s;
@@ -377,7 +377,7 @@ bool SoundManager::SetListenerPosition(float *camera, float *player)
     }
     if (Vector3::NotEquals((const Vector3 *)&pos, (const Vector3 *)this))
     {
-        _mm_store_ps(reinterpret_cast<float *>(listenerPosition), _mm_load_ps(&pos.x));
+        listenerPosition.v = _mm_load_ps(&pos.x);
         result = true;
     }
     return result;
@@ -774,6 +774,28 @@ bool SoundManager::LookupSoundEventPaths(unsigned int, std::vector<ECBase::ECStr
         break;
     }
     return true;
+}
+
+// FUNCTION: 0x005B8DF0
+SoundManager::SoundManager()
+    : listenerPosition(0.0f, 0.0f, 0.0f), ducking(s_stealthDuckingDecibels), conversationDistanceScale(1.8f),
+      unk30(false), usePcm16SoftwareOutput(false), listener(s_listenerBalance), soundOff(false), voiceOff(false),
+      musicOff(false), soundSlider(10.0f), voiceSlider(10.0f), musicSlider(10.0f), tableProjects(0), liveInstances(0),
+      maxPlaybackGroups(0), emitters(0), categoryDuckingEvents(0)
+{
+    Math::Vector4f position;
+    position.x = 0.0f;
+    renderer = 0;
+    position.y = 0.0f;
+    projects = 0;
+    position.z = 0.0f;
+    music = 0;
+    gameMode = -1;
+    initialised = false;
+    occlusionEnabled = true;
+    allowMusicProjectLoad = false;
+    ambientVoicesPlaying = 0;
+    listenerPosition.v = position.v;
 }
 
 // FUNCTION: 0x005B8F70
@@ -1259,7 +1281,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     {
         return true;
     }
-    forceStereo = (unsigned char)b;
+    output.forceStereo = (unsigned char)b;
     LoadSoundSettings();
     if (renderer == 0)
     {
@@ -1275,7 +1297,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     }
     // The renderer reads its settings from the contiguous option fields.
     typedef bool(__thiscall * InitFn)(EclipsePrivate::CContentRenderer *, float *, unsigned, unsigned);
-    if (!(*reinterpret_cast<InitFn **>(renderer))[1](renderer, &stealthVolumeDb, a, c))
+    if (!(*reinterpret_cast<InitFn **>(renderer))[1](renderer, &ducking.stealthVolumeDb, a, c))
     {
         Shutdown();
         goto LAB_end;

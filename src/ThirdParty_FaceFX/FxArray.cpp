@@ -31,7 +31,25 @@ template <> __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int rese
     count = 0;
 }
 
+void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion *source);
 void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
+
+static __forceinline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
+{
+    return !length ? 0 : static_cast<FxArchive::ClassVersion *>(FxAlloc(length * sizeof(FxArchive::ClassVersion)));
+}
+
+template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
+{
+    data = AllocateClassVersions(length);
+    capacity = length;
+    count = 0;
+}
+
+template <class T> static __forceinline void ConstructInline(T *destination, const T &source)
+{
+    new (destination) T(&source);
+}
 
 void CopyConstructMasterBoneEntry(FxMasterBoneListEntry *, const FxMasterBoneListEntry *);
 void FUN_00A1AAB0(FxCompiledFaceGraphLink *);
@@ -71,16 +89,6 @@ template <> __forceinline FxArray<FxAnimGroup>::FxArray(unsigned int length)
     count = 0;
 }
 
-template <> __forceinline FxArray<FxBone>::FxArray(unsigned int length)
-{
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxBone *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
-}
-
 template <> __forceinline FxArray<FxChannelNodeState>::FxArray(unsigned int length)
 {
     capacity = length;
@@ -92,16 +100,6 @@ template <> __forceinline FxArray<FxChannelNodeState>::FxArray(unsigned int leng
 }
 
 void ConstructAtFxAnim(FxAnim *animation);
-
-template <> __forceinline FxArray<FxAnim>::FxArray(unsigned int length)
-{
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxAnim *>(FxAlloc(length * sizeof(*data)));
-    capacity = length;
-    count = 0;
-}
 
 template <> inline FxArray<FxAnim>::~FxArray();
 
@@ -212,8 +210,25 @@ template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
     capacity = 0;
 }
 
+static __forceinline void ClearAnimArray(FxArrayFields<FxAnim> &array)
+{
+    FxAnim *end = array.data + array.count;
+    for (FxAnim *element = array.data; element != end; ++element)
+        if (element)
+            element->~FxAnim();
+    FxFree(array.data, array.capacity * sizeof(*array.data));
+    array.data = 0;
+    array.count = 0;
+    array.capacity = 0;
+}
+
+FxArrayStorage<FxAnim>::~FxArrayStorage()
+{
+    ClearAnimArray(*this);
+}
+
 // FUNCTION: 0x00A09450
-template <> FxArray<FxArchive::ClassVersion>::~FxArray()
+template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
 {
     FUN_00A1AB10(data, data + count);
     FxFree(data, capacity * sizeof(*data));
@@ -368,14 +383,7 @@ void ConstructAtFxName(FxName *name)
 // FUNCTION: 0x00A0C980
 template <> void FxArray<FxAnim>::Clear()
 {
-    FxAnim *end = data + count;
-    for (FxAnim *element = data; element != end; ++element)
-        if (element)
-            element->~FxAnim();
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ClearAnimArray(*this);
 }
 
 // FUNCTION: 0x00A0CBF0
@@ -450,6 +458,18 @@ template <> inline FxArray<FxAnim::NamedValue>::~FxArray()
     Clear();
 }
 
+// FUNCTION: 0x00A0D6C0
+template <> FxArray<FxAnim>::FxArray(const FxArray &other) : FxArrayStorage<FxAnim>(&other)
+{
+    while (count < other.count)
+    {
+        const FxAnim *source = other.data + count;
+        FxAnim *destination = data + count;
+        ::new (destination) FxAnim(*source);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A0D770
 template <> FxArray<FxAnim> &FxArray<FxAnim>::operator=(const FxArray &other)
 {
@@ -506,7 +526,6 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
 
 template <> inline FxArray<FxAnim>::~FxArray()
 {
-    Clear();
 }
 
 // FUNCTION: 0x00A0E430
@@ -559,10 +578,9 @@ template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
 }
 
 // FUNCTION: 0x00A0E920
-void CopyConstructAtFxFaceGraphNodeUserProperty(FxFaceGraphNodeUserProperty *object,
-                                                const FxFaceGraphNodeUserProperty &value)
+void ConstructArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchive::NameEntry &source)
 {
-    new (object) FxFaceGraphNodeUserProperty(value);
+    new (destination) FxArchive::NameEntry(source);
 }
 
 // FUNCTION: 0x00A0E9D0
@@ -594,6 +612,72 @@ template <> void FxArray<FxArchive::NameEntry>::Clear()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
+{
+    Clear();
+}
+
+static __forceinline void CopyArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchive::NameEntry &source)
+{
+    new (destination) FxArchive::NameEntry(&source);
+}
+
+// FUNCTION: 0x00A0EB00
+template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEntry &value)
+{
+    if (count >= capacity)
+    {
+        unsigned n;
+        FxArray tmp(capacity, n);
+        for (; tmp.count < count; ++tmp.count)
+        {
+            _ReadWriteBarrier();
+            CopyArchiveNameEntry(&tmp.data[tmp.count], data[tmp.count]);
+        }
+        ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
+        FxArchive::NameEntry *p = data;
+        (FxArchive::NameEntry *volatile &)data = tmp.data;
+        (FxArchive::NameEntry *volatile &)tmp.data = p;
+        unsigned c = capacity;
+        (unsigned volatile &)capacity = n;
+        (unsigned volatile &)tmp.capacity = c;
+        unsigned s = count;
+        count = tmp.count + 1;
+        tmp.count = s;
+    }
+    else
+    {
+        ConstructArchiveNameEntry(&data[count], value);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A0EE60
+template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::ClassVersion &entry)
+{
+    if (count >= capacity)
+    {
+        unsigned int length;
+        if (capacity == 0)
+            length = 1;
+        else
+            length = capacity * 2;
+        FxArray replacement(length, reserveStorage);
+        for (; replacement.count < count; ++replacement.count)
+            ConstructInline(replacement.data + replacement.count, data[replacement.count]);
+        ConstructClassVersion(replacement.data + replacement.count, &entry);
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        ++replacement.count;
+        FxSwap(count, replacement.count);
+    }
+    else
+    {
+        ConstructClassVersion(data + count, &entry);
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A10880
@@ -666,7 +750,7 @@ template <class T> static __forceinline void ReserveWordArray(FxArray<T> &array,
         i = 0;
         for (; i < array.count; ++i)
         {
-            T *destination = reinterpret_cast<T *>(reinterpret_cast<char *>(storage) + i * sizeof(*storage));
+            T *destination = storage + i;
             if (destination)
                 *destination = array.data[i];
         }
@@ -749,14 +833,6 @@ void ConstructAtFxBone(FxBone *bone)
 // FUNCTION: 0x00A14C00
 template <> FxArray<FxBone>::~FxArray()
 {
-    FxBone *end = data + count;
-    for (FxBone *bone = data; bone != end; ++bone)
-        if (bone)
-            bone->~FxBone();
-    FxFree(data, capacity * sizeof(FxBone));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
 // FUNCTION: 0x00A14C60
@@ -801,6 +877,18 @@ template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
         pending.count = oldCount;
     }
     return arc;
+}
+
+// FUNCTION: 0x00A14DC0
+template <> FxArray<FxBone>::FxArray(const FxArray &other) : FxArrayStorage<FxBone>(&other)
+{
+    while (count < other.count)
+    {
+        const FxBone *source = other.data + count;
+        FxBone *destination = data + count;
+        ::new (destination) FxBone(source);
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A14F20

@@ -20,7 +20,7 @@
 // declared; hold it by pointer only. The exe releases a camera through
 // Umbra::ReferenceCount::release, but nothing in it proves the base, so none is
 // declared.
-#include "Umbra/Frustum.h" // the import name says `struct Frustum`; that header declares it as a class (same layout)
+#include "Umbra/Frustum.h"
 
 namespace Umbra
 {

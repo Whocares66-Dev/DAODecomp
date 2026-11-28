@@ -5,6 +5,9 @@
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "ECBase/ECString.h"
 #include <vector>
+#include <math.h>
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector3.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -14,6 +17,7 @@ template <> SS::~basic_stringstream();
 template <> std::ostream &std::operator<< <std::char_traits<char> >(std::ostream &stream, const char *text);
 
 template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int count);
+template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(unsigned int count);
 
 template <> ECBase::ECDynArray<float>::ECDynArray(unsigned int count);
 
@@ -23,6 +27,7 @@ template <>
 void std::vector<GraphicsStructures::SpeedTreeModel *>::push_back(GraphicsStructures::SpeedTreeModel *const &value);
 
 template <> void std::vector<Math::Float4>::resize(unsigned int n);
+template <> void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
 template <> void std::vector<float>::resize(unsigned int n);
 
@@ -37,6 +42,67 @@ template <class T> static __forceinline T *VectorData(std::vector<T> &values)
 bool GraphicsStructures::SpeedTreeLibrary::IsAcceptingTrees() const
 {
     return acceptingTrees;
+}
+
+// FUNCTION: 0x0052ED90
+void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
+{
+    static bool s_windsEnabled = true;
+    if (!s_windsEnabled)
+        return;
+    field1C += dt;
+    for (unsigned i = 0; i < 5; i++)
+    {
+        CSpeedWind *wind = &winds[i];
+        Vector3 camera, direction;
+        CSpeedTreeRT::GetCamera(&camera.x, &direction.x);
+        float *windOffset = &windPhases[i];
+        wind->Advance(*windOffset + field1C, true, false, direction.x, direction.y, direction.z);
+        int n = wind->GetNumWindMatrices();
+        for (int j = 0; j < n; j++)
+        {
+            Math::Matrix4x4f m;
+            m = wind->GetWindMatrix(j);
+            windMatrices[i][j * 4].Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&Math::VectorUA4f(&m.row0)));
+            windMatrices[i][j * 4 + 1].Math::VectorUA4f::VectorUA4f(
+                static_cast<const void *>(&Math::VectorUA4f(&m.row1)));
+            windMatrices[i][j * 4 + 2].Math::VectorUA4f::VectorUA4f(
+                static_cast<const void *>(&Math::VectorUA4f(&m.row2)));
+            const void *row3 = &m.row3;
+            windMatrices[i][j * 4 + 3].Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(row3));
+        }
+        for (unsigned j = n; j < 7; j++)
+        {
+            windMatrices[i][j * 4].Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(1, 0, 0, 0));
+            windMatrices[i][j * 4 + 1].Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 1, 0, 0));
+            windMatrices[i][j * 4 + 2].Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 0, 1, 0));
+            windMatrices[i][j * 4 + 3].Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0, 0, 0, 1));
+        }
+        wind->GetNumLeafAngleMatrices();
+        wind->GetRockAngles(&rockAngles[i][0]);
+        wind->GetRustleAngles(&rustleAngles[i][0]);
+        int count = wind->GetNumLeafAngleMatrices();
+        for (int j = count; j < 20; j++)
+        {
+            rustleAngles[i][j] = 0.0;
+            rockAngles[i][j] = 0.0;
+        }
+        windSwayTime[i] += (float)pow(wind->GetFinalStrength(), 1.0f) * 40.0 * dt;
+        float t = windSwayTime[i];
+        reinterpret_cast<Math::VectorUA4f &>(windSway[i])
+            .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(
+                cos((float)(t * 0.05000000074505806)) * (sin((float)(t * 0.07500000298023224)) * 0.001500000013038516),
+                cos((float)(t * 0.10000000149011612)) * 0.001500000013038516, 0, 0));
+        count = wind->GetNumLeafAngleMatrices();
+        float *out = &leafAngles[i][0].x;
+        for (int j = 0; j < count; j++)
+        {
+            *out++ = rockAngles[i][j] * 0.017453279346227646;
+            *out = rustleAngles[i][j] * 0.017453279346227646;
+            out += 3;
+        }
+        memset(out, 0, 0x50 - count);
+    }
 }
 
 // FUNCTION: 0x00532E60
@@ -78,22 +144,22 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
     field218 = 0;
     for (unsigned int i = 0; i < 5; ++i)
     {
-        unk160[i] = 0.0f;
-        ((Math::VectorUA4f *)&unk174[i])
-            ->Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+        windSwayTime[i] = 0.0f;
+        reinterpret_cast<Math::VectorUA4f &>(windSway[i])
+            .Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f));
         leafAngles[i].resize(0x14);
         windMatrices[i].resize(0x1c);
         windPhases[i] = (float)((float)i * (double)0.2f);
         for (unsigned int j = 0; j < 7; ++j)
         {
-            ((Math::VectorUA4f *)&windMatrices[i][j * 4 + 0])
-                ->Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f));
-            ((Math::VectorUA4f *)&windMatrices[i][j * 4 + 1])
-                ->Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 1.0f, 0.0f, 0.0f));
-            ((Math::VectorUA4f *)&windMatrices[i][j * 4 + 2])
-                ->Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 0.0f));
-            ((Math::VectorUA4f *)&windMatrices[i][j * 4 + 3])
-                ->Math::VectorUA4f::VectorUA4f((const void *)&Math::VectorUA4f(0.0f, 0.0f, 0.0f, 1.0f));
+            windMatrices[i][j * 4 + 0].Math::VectorUA4f::VectorUA4f(
+                (const void *)&Math::VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f));
+            windMatrices[i][j * 4 + 1].Math::VectorUA4f::VectorUA4f(
+                (const void *)&Math::VectorUA4f(0.0f, 1.0f, 0.0f, 0.0f));
+            windMatrices[i][j * 4 + 2].Math::VectorUA4f::VectorUA4f(
+                (const void *)&Math::VectorUA4f(0.0f, 0.0f, 1.0f, 0.0f));
+            windMatrices[i][j * 4 + 3].Math::VectorUA4f::VectorUA4f(
+                (const void *)&Math::VectorUA4f(0.0f, 0.0f, 0.0f, 1.0f));
         }
     }
 }
@@ -126,24 +192,25 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void *windSettings)
             "LeafRocking_LaLsHaHs 1 2 2 10\n"),
         "LeafRustling_LaLsHaHs 3 1 2 20\n");
     int len = (int)strlen(ss.str().c_str());
-    float *w = (float *)windSettings;
-    ECBase::ECDynArray<float> *rock = rockAngles;
-    CSpeedWind *wind = winds;
-    int i = 5;
+    const WindSettings &settings = *static_cast<const WindSettings *>(windSettings);
+    int i = 0;
     do
     {
+        CSpeedWind *wind = &winds[i];
         wind->Load(ss.str().c_str(), len);
-        ((ECBase::ECDynArray<Math::Float4> *)(rock - 5))->resize(0x1c);
-        rock->resize(0x14);
-        (rock + 5)->resize(0x14);
-        wind->SetWindStrengthAndDirection(w[4], w[0], w[1], w[2]);
-        float f1 = (w[7] > w[8]) ? w[7] : w[8];
-        float f2 = (w[5] > w[6]) ? w[5] : w[6];
-        wind->SetGusting(w[5], f2, w[9], w[7], f1);
-        ++rock;
-        ++wind;
-        i = i - 1;
-    } while (i != 0);
+        windMatrices[i].resize(0x1c);
+        rustleAngles[i].resize(0x14);
+        rockAngles[i].resize(0x14);
+        wind->SetWindStrengthAndDirection(settings.strength, settings.direction.x, settings.direction.y,
+                                          settings.direction.z);
+        float maxDuration =
+            (settings.gustDurationMin > settings.gustDurationMax) ? settings.gustDurationMin : settings.gustDurationMax;
+        float maxStrength =
+            (settings.gustStrengthMin > settings.gustStrengthMax) ? settings.gustStrengthMin : settings.gustStrengthMax;
+        wind->SetGusting(settings.gustStrengthMin, maxStrength, settings.gustFrequency, settings.gustDurationMin,
+                         maxDuration);
+        ++i;
+    } while (i != 5);
     {
         extraWind.Load(ss.str().c_str(), len);
     }
@@ -182,4 +249,20 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
         }
     }
     return false;
+}
+
+// FUNCTION: 0x00531AC0
+void GraphicsStructures::SpeedTreeLibrary::DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees)
+{
+    const unsigned int count = trees.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+        (*trees.GetOrDefault(i))->DeleteTransientData();
+}
+
+// FUNCTION: 0x00531B20
+GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::GetModel(unsigned int index)
+{
+    if (index >= models.InlineSize())
+        return 0;
+    return *models.GetOrDefault(index);
 }

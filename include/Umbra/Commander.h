@@ -7,10 +7,10 @@
 struct UserPointer;
 struct Vector3;
 struct Vector4;
-struct Matrix4x4;
 
 namespace Umbra
 {
+class Matrix4x4;
 class Commander
 {
   public:

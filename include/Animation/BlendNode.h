@@ -7,8 +7,11 @@ namespace Animation
 {
 struct BlendNode
 {
-    float value; // +0x00 (Animation::BlendTreeFloat 0x0054441A)
-    char pad04[0x1C - 0x04];
+    union {
+        float value;       // +0x00 (Animation::BlendTreeFloat 0x0054441A)
+        float rotation[4]; // +0x00 (Animation::BlendTreeRotation 0x00544700)
+    };
+    char sample[0x0C];    // +0x10 (passed to the track sampler)
     int firstChild;       // +0x1C (BuildClipLists 0x0054D5FF)
     int childCount;       // +0x20 (0x0054D602)
     float weight;         // +0x24 (0x0054D5FC)

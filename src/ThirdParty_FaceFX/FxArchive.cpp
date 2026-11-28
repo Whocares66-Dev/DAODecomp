@@ -1,3 +1,4 @@
+#include <intrin.h>
 #include <new>
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxClass.h"
@@ -28,6 +29,11 @@ namespace OC3Ent
 {
 namespace Face
 {
+
+unsigned int FUN_00A09F70();
+unsigned int FUN_00A09F80();
+FxString FUN_00A09F90();
+FxString FUN_00A09FC0();
 
 extern FxArray<FxArchive *> *DAT_00C4BD64;
 
@@ -465,6 +471,11 @@ template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
     FxPushBackPointer(*this, value);
 }
 
+// FUNCTION: 0x00A0E530
+FxArchive::NameEntry::NameEntry(const FxString &value) : text(value, FxString::CopyBuffer())
+{
+}
+
 // FUNCTION: 0x00A0E590
 unsigned FxArchive::FUN_00A0E590(FxObject *storedNode, unsigned index)
 {
@@ -595,6 +606,100 @@ bool FxArchive::ClassVersions::Find(const char *text, unsigned short &out)
         ++p;
     }
     return false;
+}
+
+template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
+{
+    Clear();
+}
+
+static __forceinline void ReadNameVersion(FxArchive &archive, unsigned &value)
+{
+    if (archive.version < 1700 && archive.IsLoading())
+    {
+        value = 0;
+        archive.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(value));
+    }
+}
+// FUNCTION: 0x00A0ECA0
+template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream)
+{
+    FxArchive *archive = &stream;
+    unsigned i;
+    unsigned version = (volatile unsigned &)archive->version;
+    if (version < 0x6a4 && (archive->mode == 0 || archive->mode == 1))
+    {
+        i = 0;
+        archive->FUN_00A0E2E0(reinterpret_cast<unsigned short &>(i));
+    }
+
+    unsigned length;
+    unsigned offset = 0;
+    length = count;
+    archive->FUN_00A0E350(length);
+    unsigned newCapacity;
+    if (archive->IsSaving())
+    {
+        for (i = 0; i < length; ++i)
+        {
+            FxArchive::NameEntry *element = data + offset;
+            ReadNameVersion(stream, newCapacity);
+            element->text.FUN_00A08E60(archive);
+            ++offset;
+        }
+        return stream;
+    }
+
+    FxArray temp(length, newCapacity, offset);
+    unsigned savedCapacity = temp.capacity;
+    if (length > 0)
+    {
+        unsigned itemIndex = offset;
+        FxArchive::NameEntry *p = temp.data;
+        do
+        {
+            FUN_00A0E6C0(p);
+            unsigned version;
+            ReadNameVersion(stream, version);
+            p->text.FUN_00A08E60(archive);
+            ++itemIndex;
+            ++p;
+        } while (itemIndex < length);
+        savedCapacity = newCapacity;
+    }
+
+    unsigned newSize = length;
+    _ReadWriteBarrier();
+    FxArchive::NameEntry *old = data;
+    FxArchive::NameEntry *fresh = temp.data;
+    _ReadWriteBarrier();
+    data = fresh;
+    temp.data = old;
+    _ReadWriteBarrier();
+    unsigned oldCapacity = capacity;
+    capacity = savedCapacity;
+    temp.capacity = oldCapacity;
+    _ReadWriteBarrier();
+    unsigned oldSize = count;
+    count = newSize;
+    temp.count = oldSize;
+    return stream;
+}
+
+// FUNCTION: 0x00A0F010
+int FxArchive::FUN_00A0F010(const FxString *text)
+{
+    int result = -1;
+    if (text)
+    {
+        result = directory->names.entries.FindText(const_cast<FxString &>(*text));
+        if (result == -1)
+        {
+            directory->names.entries.PushBack(NameEntry(*text));
+            result = directory->names.entries.count - 1;
+        }
+    }
+    return result;
 }
 
 // FUNCTION: 0x00A0F1E0
@@ -771,6 +876,134 @@ FxArchive::Directory::Directory()
 {
 }
 
+// FUNCTION: 0x00A0F8E0
+void FxArchive::Open()
+{
+    new (directory = static_cast<Directory *>(FxAlloc(sizeof(Directory)))) Directory;
+    if (!store)
+        return;
+
+    if (IsSaving())
+    {
+        version = FUN_00A09F70();
+        HeaderString first(FUN_00A09F90().c_str());
+        unk14 = first.Release();
+        unk18 = first.size - 1;
+        HeaderString second(FUN_00A09FC0().c_str());
+        unk1C = second.Release();
+        unk20 = second.size - 1;
+        unk24 = FUN_00A09F80();
+
+        store->vf08();
+        if (!store->vfunction1())
+            return;
+        active = true;
+
+        unsigned char tag[4];
+        tag[0] = 'B';
+        tag[1] = 'I';
+        tag[2] = 'O';
+        if (!byteOrder)
+        {
+            tag[3] = 'E';
+            byteOrder = 0;
+        }
+        else
+        {
+            tag[3] = 'B';
+            byteOrder = 1;
+        }
+        FUN_00A0E270(tag[0]);
+        FUN_00A0E270(tag[1]);
+        FUN_00A0E270(tag[2]);
+        FUN_00A0E270(tag[3]);
+        FUN_00A0E350(version);
+        FUN_00A0E350(unk18);
+        FUN_00A08C00(unk14, unk18);
+        FUN_00A0E350(unk20);
+        FUN_00A08C00(unk1C, unk20);
+        FUN_00A0E350(reinterpret_cast<unsigned &>(unk24));
+        totalBytes = 0.0f;
+        _ReadWriteBarrier();
+        active = store->vfunction1();
+        return;
+    }
+
+    store->vfunction2();
+    if (store->vfunction1())
+        active = true;
+    totalBytes = static_cast<float>(store->vf20());
+    if (totalBytes > 4.0f)
+    {
+        unsigned char tag[4];
+        FUN_00A0E270(tag[0]);
+        FUN_00A0E270(tag[1]);
+        FUN_00A0E270(tag[2]);
+        FUN_00A0E270(tag[3]);
+
+        if ((tag[0] == 'F' && tag[1] == 'A' && tag[2] == 'C') || (tag[0] == 'B' && tag[1] == 'I' && tag[2] == 'O'))
+        {
+            if (tag[3] != 'E' && tag[3] != 'B')
+                goto invalidTag;
+            if (tag[3] == 'E')
+                byteOrder = 0;
+            else
+                byteOrder = 1;
+
+            FUN_00A0E350(version);
+            if (version > FUN_00A09F70())
+            {
+                store->vf0C();
+                totalBytes = 0.0f;
+                _ReadWriteBarrier();
+                active = store->vfunction1();
+                return;
+            }
+
+            if (version < 1700)
+            {
+                unsigned legacyVersion = 0;
+                FUN_00A0E2E0(reinterpret_cast<unsigned short &>(legacyVersion));
+            }
+            FUN_00A0E350(unk18);
+            unk14 = static_cast<char *>(OC3Ent::Face::FxAlloc(unk18 + 1));
+            FUN_00A08C00(unk14, unk18);
+            unk14[unk18] = 0;
+
+            if (version < 1700)
+            {
+                unsigned legacyVersion = 0;
+                FUN_00A0E2E0(reinterpret_cast<unsigned short &>(legacyVersion));
+            }
+            FUN_00A0E350(unk20);
+            unk1C = static_cast<char *>(OC3Ent::Face::FxAlloc(unk20 + 1));
+            FUN_00A08C00(unk1C, unk20);
+            unk1C[unk20] = 0;
+
+            FUN_00A0E350(reinterpret_cast<unsigned &>(unk24));
+            if (version >= 1600)
+            {
+                *this << directory->names;
+                directory->objects.Reserve(directory->names.unkC);
+            }
+            goto updateStatus;
+        }
+        else
+        {
+        invalidTag:
+            store->vf0C();
+        }
+    }
+    else
+    {
+        store->vf0C();
+    }
+    totalBytes = 0.0f;
+    _ReadWriteBarrier();
+updateStatus:
+    active = store->vfunction1();
+}
+
 // FUNCTION: 0x00A0FD00
 void FxArchive::Close()
 {
@@ -898,11 +1131,6 @@ FxArchive &FUN_00A1C620(FxArchive &arc, float *values)
     arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
     arc.FUN_00A0E3C0(values[0]).FUN_00A0E3C0(values[1]).FUN_00A0E3C0(values[2]).FUN_00A0E3C0(values[3]);
     return arc;
-}
-
-// FUNCTION: 0x00A0E530
-FxArchive::NameEntry::NameEntry(const FxString &value) : text(value, FxString::CopyBuffer())
-{
 }
 
 } // namespace Face

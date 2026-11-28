@@ -93,6 +93,16 @@ class __declspec(align(16)) CAppearance
     {
         return appearanceType;
     }
+    // inline, not forced: CCCreature::BuildModel 0x006BDC70 spills its byte
+    // result to the stack before pushing it (a plain member read does not)
+    unsigned char GetGender() const
+    {
+        return gender;
+    }
+    unsigned short GetOriginalAppearanceType() const
+    {
+        return originalAppearanceType;
+    }
     static bool __cdecl ApplyModelScale(const CAppearance *appearance,
                                         AnimBase *model); // 0x006A13C0
     static bool IsCombatHumanoid(unsigned int aprRow);    // 0x0069F030

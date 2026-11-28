@@ -7,6 +7,12 @@
 #include "SoundDuck.h"
 #include "ECBase/ECDynArray.h"
 
+template <> void std::vector<SoundDuck *>::push_back(SoundDuck *const &);
+template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+template <>
+WStringMap<CategoryDuckingEvent *>::FindResult WStringMap<CategoryDuckingEvent *>::Find(const ECBase::ECString &);
+
 extern wchar_t DAT_00aebf7c[];
 
 // VC8 uses this same-unit definition to keep the duck pointer in ECX across
@@ -479,11 +485,150 @@ void SoundEventInstance::OnStop()
     pauseCategories.Clear(false);
 }
 
+// FUNCTION: 0x005B9330
+bool SoundEventInstance::Stop(bool immediate)
+{
+    if (content != 0)
+    {
+        if (ownedByManager != 0)
+        {
+            timeSinceStart = 9999.0f;
+            timeAudible = 9999.0f;
+        }
+        OnStop();
+        typedef WStringMap<CategoryDuckingEvent *> CategoryMap;
+        struct
+        {
+            __declspec(align(4)) unsigned char searchStorage[sizeof(CategoryMap::FindResult)];
+            ECBase::ECString category;
+        } locals;
+        GetCategoryName(locals.category);
+        if (locals.category.size() != 0)
+        {
+            // VC8 returns the address of the caller's result slot in EAX.
+            typedef CategoryMap::FindResult *(CategoryMap::*FindInto)(CategoryMap::FindResult *,
+                                                                      const ECBase::ECString &);
+            const FindInto findInto = reinterpret_cast<FindInto>(&CategoryMap::Find);
+            CategoryMap::FindResult *storage = reinterpret_cast<CategoryMap::FindResult *>(locals.searchStorage);
+            const CategoryMap::FindResult *found =
+                (SoundManager::Get()->categoryDuckingEvents.*findInto)(storage, locals.category);
+            const CategoryMap::Map::iterator position = found->it;
+            CategoryMap::FindResult entry(position, found->found);
+            if (entry.found)
+            {
+                CategoryDuckingEvent *event = SoundManager::Get()->categoryDuckingEvents.GetFoundValue(entry);
+                event->count -= 1;
+            }
+        }
+        notWanted = 1;
+        return content->Stop(immediate);
+    }
+    return false;
+}
+
 // FUNCTION: 0x005B9450
 void SoundEventInstance::SetVolume(float db)
 {
     if (content)
         content->SetVolume(SoundManager::Get()->DecibelsToGain(db));
+}
+
+static __forceinline void StripSpaces(ECBase::ECString &value, const ECBase::ECString &from, const ECBase::ECString &to)
+{
+    value.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
+
+static __forceinline bool Different(ECBase::ECString &left, const ECBase::ECString &right)
+{
+    return left.operator!=(const_cast<ECBase::ECString *>(&right));
+}
+
+static __forceinline void ParseDuckParameters(SoundEventInstance &instance, SoundDuck *ptr, ECBase::ECString &name,
+                                              const ECBase::ECString &duckPrefix)
+{
+    SoundDuck &duck = *ptr;
+    ECBase::ECString rest = name.Right(name.GetLength() - duckPrefix.GetLength());
+    unsigned comma = rest.Find(L",", 0);
+    duck.category = rest.Left(comma);
+    StripSpaces(duck.category, L" ", L"");
+    ECBase::ECString values = rest.Right(rest.GetLength() - comma - 1);
+    duck.attack = values.WideToFloat() * 0.0010000000474974513;
+    int next = values.Find(L",", 0);
+    values = values.Right(values.GetLength() - next - 1);
+    duck.hold = values.WideToFloat() * 0.0010000000474974513;
+    next = values.Find(L",", 0);
+    values = values.Right(values.GetLength() - next - 1);
+    duck.release = values.WideToFloat() * 0.0010000000474974513;
+    next = values.Find(L",", 0);
+    values = values.Right(values.GetLength() - next - 1);
+    duck.gain = SoundManager::Get()->DecibelsToGain(values.WideToFloat());
+    next = values.Find(L",", 0);
+    if (next >= 0)
+    {
+        values = values.Right(values.GetLength() - next - 1);
+        duck.pitch = values.WideToFloat();
+    }
+    if (duck.release < 0.0 || duck.hold < 0.0 || duck.attack < 0.0 || duck.gain > 1 || duck.gain < 0)
+    {
+        ECBase::ECString path;
+        instance.GetEventPath(&path);
+        delete &duck;
+    }
+    else
+        instance.ducks.push_back(ptr);
+}
+// FUNCTION: 0x005B9750
+bool SoundEventInstance::ParseEventParameters()
+{
+    EclipsePrivate::ParamInfo info;
+    int index = 0;
+    ducks.Clear(false);
+    if (GetParameterInfoByIndex(index, &info))
+        do
+        {
+            ++index;
+            ECBase::ECString name(info.name);
+            ECBase::ECString duckPrefix(L"#duck:");
+            if ((int)name.find(duckPrefix, 0) >= 0)
+            {
+                ParseDuckParameters(*this, new SoundDuck, name, duckPrefix);
+            }
+            ECBase::ECString pausePrefix(L"#pause:");
+            if ((int)name.find(pausePrefix, 0) >= 0)
+            {
+                ECBase::ECString pause = name.Right(name.GetLength() - pausePrefix.GetLength());
+                StripSpaces(pause, L" ", L"");
+                int comma = pause.Find(L",", 0);
+                if (comma > 0)
+                    pause = pause.Left(comma);
+                if (pauseCategories.IndexOf(pause) == -1)
+                    pauseCategories.push_back(pause);
+            }
+            ECBase::ECString musicPrefix(L"#music:");
+            if ((int)name.find(musicPrefix, 0) >= 0)
+            {
+                ECBase::ECString music = name.Right(name.GetLength() - musicPrefix.GetLength());
+                int comma = music.Find(L",", 0);
+                StripSpaces(music, L" ", L"");
+                musicTrack.name = music.Left(comma);
+                musicTrack.returnToMain = 0;
+                comma = music.Find(L",", 0);
+                if (comma >= 0)
+                {
+                    music = music.Right(music.GetLength() - comma - 1);
+                    if (music.WideToLongSigned() > 0 && Different(musicTrack.name, "combat") &&
+                        Different(musicTrack.name, "main"))
+                        musicTrack.returnToMain = 1;
+                }
+                comma = music.Find(L",", 0);
+                if (comma >= 0)
+                {
+                    music = music.Right(music.GetLength() - comma - 1);
+                    musicTrack.delay = music.WideToFloat() * 0.0010000000474974513;
+                }
+            }
+        } while (GetParameterInfoByIndex(index, &info));
+    return true;
 }
 
 // FUNCTION: 0x005BA240

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <vector>
+#include "ECBase/ECDynArray.h"
 #include "Multithreading/Event.h"
 
 namespace Multithreading
@@ -9,7 +9,7 @@ class Task;
 class Thread;
 class TaskQueue;
 
-class TaskQueueVector : public std::vector<TaskQueue *>
+class TaskQueueVector : public ECBase::ECDynArray<TaskQueue *>
 {
   public:
     explicit TaskQueueVector(unsigned int count);
@@ -44,12 +44,12 @@ class ThreadManager
     bool StopWorkerThreads();
 
   protected:
-    std::vector<Thread *> threads;         // +0x04
-    TaskQueueVector taskQueues;            // +0x14
-    TaskQueue *queueByKind[11];            // +0x24
-    std::vector<TaskQueue *> workerQueues; // +0x50
-    Event event;                           // +0x60
-    bool shuttingDown;                     // +0x64
-    bool started;                          // +0x65
+    ECBase::ECDynArray<Thread *> threads;         // +0x04
+    TaskQueueVector taskQueues;                   // +0x14
+    TaskQueue *queueByKind[11];                   // +0x24
+    ECBase::ECDynArray<TaskQueue *> workerQueues; // +0x50
+    Event event;                                  // +0x60
+    bool shuttingDown;                            // +0x64
+    bool started;                                 // +0x65
 };
 } // namespace Multithreading

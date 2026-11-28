@@ -107,12 +107,7 @@ namespace GraphicsStructures
 extern unsigned int s_frameStamp;
 }
 
-namespace GraphicsStructures
-{
-class Morph;
-Multithreading::SynchSafePointer<Morph> *__cdecl LoadMorph(Multithreading::SynchSafePointer<Morph> *result,
-                                                           ECBase::ECString *name, Graphics::GraphicsDriver *device);
-} // namespace GraphicsStructures
+#include "GraphicsStructures/LoadMorph.h"
 
 namespace Physics
 {
@@ -175,18 +170,15 @@ namespace GraphicsStructures
 {
 void __cdecl BuildCircleVertices(const float *, float, int, float *);
 // FUNCTION: 0x00555820
-Multithreading::SynchSafePointer<Morph> *__cdecl CreateWithRenderDevice(Multithreading::SynchSafePointer<Morph> *result,
-                                                                        ECBase::ECString *name)
+Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name)
 {
-    volatile int zero = 0;
     Graphics::GraphicsDriver *device = 0;
     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
     if (manager != 0)
     {
         device = manager->GetCurrentDriver();
     }
-    LoadMorph(result, name, device);
-    return result;
+    return LoadMorph(name, device);
 }
 
 // FUNCTION: 0x00555860
@@ -1367,5 +1359,63 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
     ECBase::ECString *name = static_cast<ECBase::ECString *>(variant);
     if (!name->empty())
         target->SetTextureVariant(name);
+}
+} // namespace GraphicsStructures
+
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "XMLParser3000/ExpatParser.h"
+#include "Resources.h"
+#include "ECResMan.h"
+
+extern ECBase::ECString DAT_00C31D8C, g_xmlExtension, g_emptyString;
+extern int DAT_00AF046C;
+
+__forceinline Resources::~Resources()
+{
+    Release();
+}
+
+static __forceinline bool MorphParseSucceeded(bool value)
+{
+    return value != __noop();
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0057A260
+Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device)
+{
+    Multithreading::SynchSafePointer<Morph> result(0);
+    ECBase::ECString lower = name->ToLowerAscii();
+    unsigned int extension = lower.find(DAT_00C31D8C, 0);
+    const ECBase::ECString &suffix = extension != ECBase::ECString::npos ? g_emptyString : DAT_00C31D8C;
+    ECBase::ECString morphName = lower + suffix;
+    ECBase::ECString xmlName = morphName + g_xmlExtension;
+    if (ECResMan::IsValidResourceName(xmlName, false))
+    {
+        Resources res = Resources::Find(xmlName, DAT_00AF046C);
+        if (res.resource)
+        {
+            XMLParser3000::ExpatParser parser;
+            MorphBuilderXML builder(device);
+            if (MorphParseSucceeded(parser.Parse(static_cast<const char *>(res.Data()), res.Size(), &builder)))
+            {
+                result = static_cast<Morph *>(builder.TakeMorph());
+            }
+        }
+    }
+    if (!result.target)
+    {
+        Resources res = Resources::Find(morphName, DAT_00AF046C);
+        if (res.resource)
+        {
+            MorphBuilderXML builder(device);
+            if (MorphParseSucceeded(builder.Load(&res)))
+            {
+                result = static_cast<Morph *>(builder.TakeMorph());
+            }
+        }
+    }
+    return result;
 }
 } // namespace GraphicsStructures

@@ -291,6 +291,49 @@ void AnimModelLods::CollectModelFiles(ECBase::ECDynArray<ECBase::ECString> *mode
     } while (level <= 3);
 }
 
+// FUNCTION: 0x00A68430
+void AnimModelLods::RequestLodModel(int level, int role, int a, int b, int c, int d)
+{
+    if (level == -1)
+        return;
+    if (lodSlots[level] == 0)
+    {
+        ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
+        if (lodNames[level].size() > 1)
+        {
+            if (lodHashes[level] != lodHashes[ownerLodLevel])
+            {
+                GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(currentModel);
+                bool merged = level > 1;
+                Multithreading::SynchSafePointer<GraphicsStructures::Morph> noMorph(0);
+                lodSlots[level] =
+                    new AnimModelLod(names, *(object ? object->GetMorphSafePointer() : &noMorph), merged, b, c, d, a);
+            }
+            else
+            {
+                ownerLodLevel = level;
+                return;
+            }
+        }
+        else if (lodNames[level].size())
+        {
+            if (lodHashes[level] != lodHashes[ownerLodLevel])
+            {
+                lodSlots[level] = new AnimModelLod(*static_cast<ECBase::ECString *>(names->At(0)), b, c, d, a);
+            }
+            else
+            {
+                ownerLodLevel = level;
+                return;
+            }
+        }
+    }
+    if (lodSlots[level] != 0)
+    {
+        lodSlots[level]->flags |= 1u << role;
+    }
+}
+
 // From src/Animation/0x00A68640_AnimModelLods_RequestLodLikeCurrent.cpp
 // FUNCTION: 0x00A68640
 void AnimModelLods::RequestLodLikeCurrent(int lod, int reason)

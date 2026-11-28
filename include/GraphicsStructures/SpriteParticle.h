@@ -36,9 +36,15 @@ class SpriteParticle
     float rotationSpeed;    // +0x2C
     float flipbookPosition; // +0x30
     char pad34[0xC];
-    __m128 axisA;                // +0x40
-    __m128 axisB;                // +0x50
-    __m128 normal;               // +0x60
+    union {
+        __m128 axes[3]; // copied as a run of three vectors by Array<SpriteParticle>::SetCapacity
+        struct
+        {
+            __m128 axisA;  // +0x40
+            __m128 axisB;  // +0x50
+            __m128 normal; // +0x60
+        };
+    };
     float roll;                  // +0x70
     bool movementSpreadDisabled; // +0x74
     unsigned char touchedWorld;  // +0x75 (1: hit the world, spawn a splat)

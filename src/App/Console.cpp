@@ -19,6 +19,8 @@
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
 template <> void ConsoleNameTree::_Erase(_Nodeptr);
+// The int-keyed maps clear out of line (0x007F93A0).
+template <> void Map<int, void *>::Tree::_Mybase::clear();
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -599,6 +601,8 @@ void Console::Console::SetOpen(unsigned char open)
 }
 
 // From src/App/0x00843F90_Console_Console_Console.cpp
+// FUNCTION: 0x00840B00 Console::IConsole::~IConsole
+
 // FUNCTION: 0x00843F90
 Console::Console::Console()
     : nameMap(0), messages(0), messagePositions(0), keyBindingTable(ECBase::ECString()), queuedLines(0), history(0),
@@ -613,6 +617,21 @@ Console::Console::Console()
     timer = 0;
     unk13C = 0;
     printingQueuedLines = 0;
+}
+
+// FUNCTION: 0x00844130
+Console::Console::~Console()
+{
+    nameMap.ClearAndDeleteValues();
+    treeA.entries.clear();
+    treeB.entries.clear();
+    messages.DeleteAll(false);
+    messagePositions.DeleteAll(false);
+    if (timer != 0)
+    {
+        delete timer;
+        timer = 0;
+    }
 }
 
 // From src/App/0x00844120_Console_Console_vfunction14.cpp

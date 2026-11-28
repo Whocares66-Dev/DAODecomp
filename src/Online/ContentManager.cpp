@@ -632,17 +632,16 @@ void ContentManager::UpdateInstalledContentList()
                 AttrBool *attr = &(*list)[j]->status;
                 attr->Set((*records)[i].field15d);
                 attr = &(*list)[j]->hadAuthenticationFailures;
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[i].b160));
+                attr->Set((*records)[i].b160);
                 attr = &(*list)[j]->requiresAuthorization;
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[i].b15e));
+                attr->Set((*records)[i].b15e);
                 attr = &(*list)[j]->authorized;
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[i].b15f));
+                attr->Set((*records)[i].b15f);
                 goto nextRecord;
             }
         }
         {
-            PRCInstalledContent *content =
-                new PRCInstalledContent(reinterpret_cast<ECBase::AddInRecord &>((*records)[i]));
+            PRCInstalledContent *content = new PRCInstalledContent((*records)[i]);
             reinterpret_cast<std::vector<unsigned int> *>(list)->push_back(reinterpret_cast<unsigned int &>(content));
             added = true;
         }
@@ -657,7 +656,7 @@ void ContentManager::UpdateInstalledContentList()
             if (*(*list)[i]->microContentId.GetValueAddress() == (*records)[j].w1c)
             {
                 AttrBool *attr = &(*list)[i]->a78;
-                attr->Set(*reinterpret_cast<bool *>(&(*records)[j].b174));
+                attr->Set((*records)[j].b174);
                 goto nextInstalled;
             }
         }

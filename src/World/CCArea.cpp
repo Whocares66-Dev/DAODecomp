@@ -142,7 +142,6 @@ template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size
 #include "AIMaster.h"
 #include <float.h>
 #include <algorithm>
-#include <fvec.h>
 
 inline Resources::~Resources()
 {
@@ -188,13 +187,6 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
         soundMaterial = -1;
         f30 = 0.0f;
     }
-}
-
-__forceinline Math::Sphere::Sphere() : center()
-{
-}
-__forceinline Math::Sphere::~Sphere()
-{
 }
 
 // Remaining out-of-line STL / ECDynArray specializations for CCArea types.
@@ -479,49 +471,6 @@ template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const 
     area->SetMemberName(&name, key);
 }
 
-struct ScriptKey
-{
-    int b;
-    int c;
-};
-
-struct Entry
-{
-    CGameObject *obj;
-    unsigned int flags;
-};
-
-struct Hdr
-{
-    int unk;
-    Entry *first;
-    Entry *last;
-    __forceinline unsigned size() const
-    {
-        return first == 0 ? 0 : last - first;
-    }
-    __forceinline bool empty() const
-    {
-        return size() == 0;
-    }
-    __forceinline Entry *data()
-    {
-        if (empty())
-            return 0;
-        Entry *p = first;
-        if (p > last)
-            _invalid_parameter_noinfo();
-        if (p >= last)
-            _invalid_parameter_noinfo();
-        return p;
-    }
-};
-
-__declspec(align(16)) struct ContactVec4
-{
-    float x, y, z, w;
-};
-
 __declspec(align(16)) struct LosVec4
 {
     float x, y, z, w;
@@ -666,7 +615,6 @@ template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArra
 
 Messages::ClassInfo CCArea::s_classInfo;
 extern bool DAT_00B59409;
-extern const double DAT_00B1B7D0;
 
 // ============================================================================
 // Functions ordered strictly by ascending exe address
@@ -1007,7 +955,7 @@ int CCArea::GetRoomIdAt(void *point)
 }
 
 // FUNCTION: 0x0067B3F0
-void *CCArea::GetRoomByIndex(int index)
+IRoomLayout *CCArea::GetRoomByIndex(int index)
 {
     EC::ChunkManager *cm = chunkManager_658;
     if (index >= 0 && cm != 0)
@@ -2017,23 +1965,22 @@ void CCArea::HandleEvent(int type, int a2, void **p, int a4, int a5)
 }
 
 // FUNCTION: 0x0067F1C0
-void CCArea::RaiseAreaLoadSpecialEvent(void *player, bool saved)
+void CCArea::RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved)
 {
     int day;
     unsigned int ms;
     if (player != 0)
     {
-        CCPlayer *pl = (CCPlayer *)player;
         EC::WorldTimer *timer = g_clientExoApp->worldTimer;
         timer->WorldTime(&day, &ms);
         CScriptEvent *event = new CScriptEvent();
-        CCCreature *creature = pl->GetControlledCreature();
-        event->type = (saved != false) + 0x28;
+        CCCreature *creature = player->GetControlledCreature();
+        event->type = (saved != 0) + 0x28;
         if (creature != 0)
         {
             event->creator = creature->CGameObject_data.Get();
         }
-        HandleEvent(10, pl->playerId, (void **)event, day, ms);
+        HandleEvent(10, player->playerId, (void **)event, day, ms);
     }
 }
 
@@ -3649,9 +3596,9 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
 }
 
 // FUNCTION: 0x00688CB0
-CCArea::CCArea(ResRef resref, int unused, unsigned id)
-    : CGameObject(4, id), CResARE(&resref), SEffectsHolder(), SmartData::SmartObject(), reverbStack(0),
-      creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
+CCArea::CCArea(CResRef resref, int unused, unsigned id)
+    : CGameObject(4, id), CResARE(static_cast<ResRef *>(resref)), SEffectsHolder(), SmartData::SmartObject(),
+      reverbStack(0), creaturePools(0), resRefAttribute(ECBase::ECString()), nameAttribute(ECBase::ECString()),
       minimapAttribute(ECBase::ECString()), northAttribute(0), minimapBottom(0.0f), minimapLeft(0.0f), minimapTop(0.0f),
       minimapRight(0.0f), minimapWidth(0.0f), minimapHeight(0.0f), minimapTexture(0), triggerAndAreaOfEffectIds(0),
       waitingPlaceables(0), waitingCreatures(0), trapIds(0), reverbTriggerIds(0), volumeTriggerIds(0),
@@ -3695,7 +3642,7 @@ CCArea::CCArea(ResRef resref, int unused, unsigned id)
         Physics::IPhysicsScene *physics = (Physics::IPhysicsScene *)scene->GetPhysicsScene(0);
         physics->SetTriggerReport((int)physicsTriggerReport);
         ECBase::ECString text;
-        resref.ToString(&text);
+        static_cast<ResRef *>(resref)->ToString(&text);
         scene->SetName(text.c_str());
     }
     roomsSeenDirty = 1;
@@ -3729,6 +3676,12 @@ CCArea::CCArea(ResRef resref, int unused, unsigned id)
     }
 }
 
+// FUNCTION: 0x00689A80
+unsigned int CCArea::Get()
+{
+    return CGameObject_data.Get();
+}
+
 // FUNCTION: 0x006898D0
 unsigned char CCArea::GetObjectType()
 {
@@ -3755,6 +3708,57 @@ int CCArea::RegisterClass()
     }
 }
 #pragma warning(pop)
+
+// FUNCTION: 0x0068AF30
+int CCArea::Update(int unused)
+{
+    GameModeController *gm = g_clientExoApp->gameModeController;
+    if (gm != 0)
+    {
+        scene->SetCutoff(gm->roofFadeValueCopy, gm->roofFadeFlag);
+        gm->roofFadeFlag = 0;
+    }
+    if (updateActive != 0)
+    {
+        CCParty *party = g_clientExoApp->GetParty();
+        if (party != 0)
+        {
+            partyRooms.Clear(false);
+            party->GatherMemberRooms(&partyRooms, 0);
+            if (partyRooms != lastPartyRooms)
+            {
+                roomsSeenDirty = 1;
+                lastPartyRooms = partyRooms;
+            }
+        }
+        if (roomsSeenDirty == 1)
+        {
+            RoomsSeen(&lastPartyRooms);
+        }
+    }
+    EclipseGame *game = EclipseGame::Get();
+    EC::ITimer *timer = game->timerB4;
+    float seconds = timer->GetDeltaSeconds();
+    if (chunkManager_658 != 0 && chunkManager_658->layoutType == 2)
+    {
+        int index = 0;
+        int count = GetRoomCount();
+        if (count > 0)
+        {
+            do
+            {
+                IRoomLayout *room = GetRoomByIndex(index);
+                if (room != 0)
+                {
+                    room->UpdateDarkness(seconds);
+                }
+                index = index + 1;
+            } while (index < (int)GetRoomCount());
+        }
+    }
+    UpdateLayout();
+    return 1;
+}
 
 // FUNCTION: 0x0068B050
 int CCArea::RemoveObject(unsigned int param)
@@ -3906,507 +3910,5 @@ void CCArea::ActivateSavingPrevious()
                 count = cm->GetRoomCount();
             } while (index < (int)count);
         }
-    }
-}
-
-// FUNCTION: 0x0073D520
-float CCArea::GetGroundHeight(const float *position)
-{
-    return GroundHeight((void *)position, (void *)0, (void *)0);
-}
-
-// FUNCTION: 0x0073D570
-int CCArea::CreatureContactTest(MovementPath *mover, const float *position, unsigned int id, float x, float y,
-                                float radius, int distanceMode, int discMode, unsigned int *outId)
-{
-    if (distanceMode != 0)
-    {
-        ContactVec4 c;
-        c.x = x;
-        c.y = y;
-        c.z = 0.0f;
-        ContactVec4 d;
-        *(__m128 *)&d = _mm_sub_ps(_mm_load_ps(position), *(__m128 *)&c);
-        float dx = d.x;
-        float dy = d.y;
-        float dz = d.z;
-        float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        if (dist > radius)
-        {
-        }
-        else
-        {
-            goto yes;
-        }
-    }
-    if (outId != 0)
-    {
-        *outId = id;
-    }
-    if (discMode == 1 && mover != 0)
-    {
-        unsigned int moverId = mover->targetId;
-        CClientExoApp *app = g_clientExoApp;
-        CCCreature *a = app->GetCreatureById(moverId);
-        CCCreature *b = g_clientExoApp->GetCreatureById(id);
-        if (a != 0 && b != 0)
-        {
-            float sumY = a->Movement()->parameters->radius;
-            sumY = b->Movement()->parameters->radius + sumY;
-            __m128 d = _mm_sub_ps(a->position.v, b->position.v);
-            float dx = d.m128_f32[0];
-            float dy = d.m128_f32[1];
-            float dz = 0.0f;
-            float sq = dy * dy + dx * dx + dz * dz;
-            if (sq < (float)(sumY * sumY))
-            {
-                goto yes;
-            }
-        }
-    }
-    return 0;
-yes:
-    return 1;
-}
-
-// FUNCTION: 0x0073D710
-void CCArea::VisitCreatures_NoOp()
-{
-    CCPlayer *player = g_clientExoApp->player;
-    if (player == 0)
-        return;
-    CCParty *party = player->party;
-    if (party == 0)
-        return;
-    ECBase::ECDynArray<unsigned int> *v = &party->activePartyIds;
-    unsigned int i = 0;
-    while (i < v->size())
-    {
-        g_clientExoApp->GetCreatureById((*v)[i]);
-        ++i;
-    }
-}
-
-// FUNCTION: 0x0073DE20
-float CCArea::GetGridHeightAt(void *position)
-{
-    Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
-    int areaId = CGameObject_data.Get();
-    return world->GetCellHeight(areaId, position);
-}
-
-// FUNCTION: 0x0073DE50
-float CCArea::GetGridCellSize()
-{
-    Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
-    int areaId = CGameObject_data.Get();
-    return world->GetCellSize(areaId);
-}
-
-// FUNCTION: 0x0073DE70
-int CCArea::IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2, bool param_3)
-{
-    int areaId = CGameObject_data.Get();
-    if (param_2->IsFree(param_1, areaId, 0, 0))
-    {
-        float r = param_2->parameters->radius;
-        Math::Vector4f hi;
-        Math::Vector4f lo;
-        hi.x = -r;
-        hi.y = -r;
-        hi.z = 0.0f;
-        lo.v = _mm_add_ps(param_1->v, hi.v);
-        hi.x = r;
-        hi.y = r;
-        hi.z = r + r;
-        hi.v = _mm_add_ps(param_1->v, hi.v);
-        if (IsSegmentClearExceptMover(&lo, &hi, param_2, false))
-        {
-            if (!param_3 || IsSegmentClearOfCreatures(lo.x, lo.y, hi.x, hi.y, param_2, 0, 0, 0, 0))
-                return 1;
-        }
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0073E370
-int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, MovementPath *path, int reachable,
-                            Math::Vector4f *out, bool snap, int creatureCheck, float minRadius)
-{
-    Math::Vector4f p;
-    float cell, ring;
-    if (!path || !out)
-        return 0;
-    p.x = position->x;
-    p.y = position->y;
-    p.z = position->z;
-    if (snap)
-        p.z = GetGroundHeight(&p.x);
-    if (minRadius == 0.0f && IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)))
-    {
-        out->v = p.v;
-        return 1;
-    }
-    if (reachable)
-    {
-        World *world = static_cast<World *>(g_clientExoApp->world);
-        if (world)
-        {
-            float rr = path->parameters->radius > DAT_00B1B7D0 ? 0.15f : path->parameters->radius;
-            World::HitResult hit;
-            Math::Vector4f offs;
-            offs.x = 0.0f;
-            offs.y = 0.0f;
-            offs.z = (float)(rr + 0.5 + 9.999999974752427e-07);
-            Math::Vector4f c;
-            c.v = _mm_add_ps(offs.v, p.v);
-            if (world->OverlapSphereNearest(&hit, &c, rr, 0x2011124))
-            {
-                out->v = p.v;
-                return 0;
-            }
-        }
-    }
-    cell = (float)(GetGridCellSize() * 0.5);
-    if (cell <= 0.0f)
-    {
-        out->v = p.v;
-        return 0;
-    }
-    ring = minRadius <= 0.0f ? cell : minRadius;
-    double radiusLimit = maxRadius;
-    while (ring <= radiusLimit)
-    {
-        float x0 = position->x - ring;
-        float x1 = position->x + ring;
-        float y0 = position->y - ring;
-        float y1 = ring + position->y;
-        float x = x0;
-        double limit = x1;
-        if (x <= limit)
-        {
-            do
-            {
-                p.x = x;
-                p.y = y0;
-                p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
-                {
-                    p.z = GroundHeight(&p, 0, 0);
-                    out->v = p.v;
-                    return 1;
-                }
-                p.x = x;
-                p.y = y1;
-                p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
-                {
-                    p.z = GroundHeight(&p, 0, 0);
-                    out->v = p.v;
-                    return 1;
-                }
-                x = cell + x;
-            } while (x <= limit);
-        }
-        float y = y0 + cell;
-        limit = y1 - cell;
-        if (y <= limit)
-        {
-            do
-            {
-                p.x = x0;
-                p.y = y;
-                p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
-                {
-                    p.z = GroundHeight(&p, 0, 0);
-                    out->v = p.v;
-                    return 1;
-                }
-                p.x = x1;
-                p.y = y;
-                p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
-                    (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
-                {
-                    p.z = GroundHeight(&p, 0, 0);
-                    out->v = p.v;
-                    return 1;
-                }
-                y = cell + y;
-            } while (y <= limit);
-        }
-        ring = ring + cell;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0073E7F0
-int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, float radius, MovementPath *path,
-                        int reachable, Math::Vector4f *out)
-{
-    struct
-    {
-        Math::Vector4f *volatile destination;
-        float distance;
-    } search;
-    search.destination = out;
-    if (path == 0 || out == 0)
-    {
-        return 0;
-    }
-    Math::Vector4f candidate;
-    candidate.x = dir->x;
-    candidate.y = dir->y;
-    candidate.z = 0.0f;
-    __declspec(align(16)) Vector3 heading;
-    Vector3::Normalized(&heading, reinterpret_cast<const Vector3 *>(&candidate));
-    float halfCell = GetGridCellSize() * 0.5;
-    Math::Vector4f delta;
-    delta.x = halfCell * heading.x;
-    delta.y = halfCell * heading.y;
-    delta.z = halfCell * heading.z;
-    candidate.v = _mm_add_ps(pos->v, delta.v);
-    candidate.z = GetGroundHeight(&candidate.x);
-    if (IsLocationSafe(&candidate, path, false) == 1)
-    {
-        search.destination->v = candidate.v;
-        return 1;
-    }
-    if (halfCell <= 0.0f)
-    {
-        search.destination->v = candidate.v;
-        return 0;
-    }
-    {
-        Math::Vector4f lateral;
-        lateral.y = -heading.x;
-        search.distance = halfCell;
-        const double limit = radius;
-        if (limit >= search.distance)
-        {
-            do
-            {
-                struct
-                {
-                    float forwardZ;
-                    float forwardX;
-                } row;
-                int halfWidth = (int)((search.distance + 0.01) / halfCell);
-                int index = -halfWidth;
-                if (index <= halfWidth)
-                {
-                    row.forwardX = static_cast<volatile float &>(heading.x) * search.distance;
-                    float forwardY = static_cast<volatile float &>(heading.y) * search.distance;
-                    row.forwardZ = heading.z * search.distance;
-                    do
-                    {
-                        F32vec4 origin(pos->v);
-                        float offset = (float)index;
-                        Math::Vector4f side;
-                        side.x = static_cast<volatile float &>(heading.y) * offset;
-                        side.y = static_cast<volatile float &>(lateral.y) * offset;
-                        side.z = offset * 0.0f;
-                        Math::Vector4f forward;
-                        forward.x = row.forwardX;
-                        forward.y = forwardY;
-                        forward.z = row.forwardZ;
-                        candidate.v = (origin += F32vec4(forward.v)) + F32vec4(side.v);
-                        candidate.z = GetGridHeightAt(&candidate);
-                        if (IsLocationSafe(&candidate, path, false) == 1)
-                        {
-                            candidate.z = GroundHeight(&candidate, 0, 0);
-                            search.destination->v = candidate.v;
-                            return 1;
-                        }
-                    } while (++index <= halfWidth);
-                }
-                search.distance = search.distance + halfCell;
-            } while (search.distance <= limit);
-        }
-        return GetSafeLocation(pos, static_cast<volatile float &>(radius), path, reachable, search.destination, true, 0,
-                               0.0f);
-    }
-}
-
-// FUNCTION: 0x0073EFE0
-int CCArea::GetAreasOfEffectAffecting(const Math::Vector4f &position, ECBase::ECDynArray<unsigned int> &outIds)
-{
-    int result = 0;
-    for (unsigned int i = 0; i < triggerAndAreaOfEffectIds.InlineSize(); i += 1)
-    {
-        if (!outIds.VectorContains(triggerAndAreaOfEffectIds[i]))
-        {
-            CCObject *obj = g_clientExoApp->GetObjectById(triggerAndAreaOfEffectIds[i]);
-            if (obj != 0)
-            {
-                if (obj->ContainsPoint(&position.x) != 0)
-                {
-                    result = 1;
-                    outIds.push_back(triggerAndAreaOfEffectIds[i]);
-                }
-            }
-        }
-    }
-    return result;
-}
-
-// FUNCTION: 0x0073F0E0
-void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filter, std::vector<CGameObject *> *out)
-{
-    __declspec(align(16)) struct Wrapper
-    {
-        int storage[sizeof(Math::Sphere) / sizeof(int)];
-        __forceinline Wrapper(float *p, float r)
-        {
-            Math::Sphere *sphere = new (storage) Math::Sphere;
-            sphere->center.x = p[0];
-            sphere->center.y = p[1];
-            sphere->center.z = p[2];
-            sphere->radius = r;
-        }
-        __forceinline ~Wrapper()
-        {
-            ((Math::Sphere *)storage)->Math::Sphere::~Sphere();
-        }
-    } wrapper((float *)((char *)creature + 0x120), radius);
-
-    int room = RoomAt((float *)((char *)creature + 0x120));
-    if (room != 0)
-    {
-        Hdr *q = (Hdr *)(SpatialQuerySphere(room + 0x278, (Math::Sphere *)wrapper.storage));
-        unsigned int count = q->size();
-        Entry *base = q->data();
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            CGameObject *obj = base[i].obj;
-            ScriptKey key;
-            CGameObject *value = obj;
-            key.b = 0;
-            key.c = 4;
-            ScriptVariableTable *sb = (ScriptVariableTable *)((char *)obj + 0x2e0);
-            int v = sb->ForScript_GetLocalInt((const ScriptVariableKey *)(&key.b));
-            if ((!filter || ((base[i].flags & 2) > 0)) && v <= 0 && obj != 0)
-            {
-                unsigned int a = obj->CGameObject_data.Get();
-                unsigned int b = creature->CGameObject_data.Get();
-                if (a != b)
-                {
-                    out->push_back(value);
-                }
-            }
-        }
-    }
-}
-
-namespace Geometry
-{
-int SegmentSphereIntersections(const Math::Vector4f *center, float radius, const Math::Vector4f *start,
-                               const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2, int flag);
-}
-
-static __forceinline Math::Vector4f FromSimd(__m128 v)
-{
-    Math::Vector4f r;
-    r.v = v;
-    return r;
-}
-static __forceinline Math::Vector4f Add(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return FromSimd(_mm_add_ps(_mm_load_ps(&a.x), b.v));
-}
-static __forceinline Math::Vector4f Sub(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return FromSimd(_mm_sub_ps(a.v, b.v));
-}
-static __forceinline float Dot(const volatile Math::Vector4f &a, const Vector3 &b)
-{
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-static __forceinline float LengthSquared2D(const Math::Vector4f &a)
-{
-    float zero = 0.0f;
-    return a.x * a.x + a.y * a.y + zero * zero;
-}
-
-static __forceinline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math::Vector4f &src)
-{
-    dst.v = src.v;
-    return &dst;
-}
-// Construct the normalized return value directly in its aligned direction slot.
-struct DirectionWorkspace
-{
-    __declspec(align(16)) Vector3 dir;
-    Math::Vector4f difference;
-};
-__forceinline void *operator new(size_t, DirectionWorkspace &storage)
-{
-    return &storage.dir;
-}
-// FUNCTION: 0x0073F230
-void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
-                               ECBase::ECDynArray<CCCreature *> *out)
-{
-    DirectionWorkspace heading;
-    Vector3 &dir = heading.dir;
-    Math::Vector4f &difference = heading.difference;
-    difference.v = _mm_sub_ps(pos->v, creature->position.v);
-    new (heading) Vector3(Vector3::Normalized(*reinterpret_cast<const Vector3 *>(&difference)));
-    float radius = creature->Movement()->parameters->radius;
-    difference.y = -dir.x;
-    float lateralX = dir.y * radius;
-    Math::Vector4f side(lateralX, difference.y * radius, 0.0f * radius);
-    ObjectsNearCreature(creature, (float)(creature->PersonalSpace() + 1.0), filter, (std::vector<CGameObject *> *)out);
-    Math::Vector4f end = Add(*pos, Math::Vector4f(dir.x * radius, lateralX, dir.z * radius));
-    float otherRadius;
-    unsigned i = 0;
-    if (i < out->size())
-    {
-        do
-        {
-            CCCreature *other = (*out)[i];
-            if (!other)
-                continue;
-            const Math::Vector4f *center = &other->position;
-            __m128 start = _mm_load_ps(&creature->position.x);
-            Math::Vector4f delta = FromSimd(_mm_sub_ps(center->v, start));
-            otherRadius = other->Movement()->parameters->radius;
-            if (Dot(delta, dir) >= 0.0f)
-            {
-                Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
-                int count =
-                    Geometry::SegmentSphereIntersections(center, otherRadius, &creature->position, &end, &a, &b, 0);
-                if (radius > static_cast<double>(0.2f))
-                {
-                    if (count > 0)
-                        continue;
-                    struct
-                    {
-                        Math::Vector4f leftEnd, rightEnd, leftStart, rightStart;
-                    } edges;
-                    if (Geometry::SegmentSphereIntersections(
-                            center, otherRadius, SetEndpoint(edges.leftStart, Add(creature->position, side)),
-                            SetEndpoint(edges.leftEnd, Add(side, end)), &a, &b, 0) > 0)
-                        continue;
-                    count = Geometry::SegmentSphereIntersections(
-                        center, otherRadius, SetEndpoint(edges.rightStart, Sub(creature->position, side)),
-                        SetEndpoint(edges.rightEnd, Sub(end, side)), &a, &b, 0);
-                }
-                if (count > 0)
-                    continue;
-            }
-            float radiusSquared = otherRadius * otherRadius;
-            Math::Vector4f fromStart = FromSimd(_mm_sub_ps(center->v, _mm_load_ps(&creature->position.x)));
-            difference.v = _mm_sub_ps(center->v, pos->v);
-            if (radiusSquared < LengthSquared2D(fromStart) && radiusSquared < LengthSquared2D(difference))
-            {
-                out->RemoveValue(other);
-                --i;
-            }
-        } while (++i < out->size());
     }
 }

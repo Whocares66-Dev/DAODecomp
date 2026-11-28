@@ -37,7 +37,11 @@ class ConnectionListener
                                         void *b) = 0; // new slot 23, 0x008E17D6
     virtual void vf60() = 0;                          // new slot 24, 0x008E17D6
     virtual void GetClearColor() = 0;                 // new slot 25, 0x008E17D6
-    virtual ~ConnectionListener();                    // new slot 26, 0x00474060
+    // Inline (~OnlineFeatures 0x0048CE60 stores the vftable itself); out-of-line copy 0x00474050
+    // for OnlineFeatures' constructor unwinding, scalar deleting destructor 0x00474060.
+    virtual ~ConnectionListener() // new slot 26
+    {
+    }
 };
 } // namespace Fesl
 typedef char Fesl__ConnectionListener_size[sizeof(Fesl::ConnectionListener) == 0x4 ? 1 : -1];

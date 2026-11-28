@@ -786,7 +786,7 @@ int CClientExoApp::GetGameMode()
 // FUNCTION: 0x005D5E90
 void CClientExoApp::SetGameMode(int mode, int force, void *data)
 {
-    gameModeController->SetGameMode(mode, force, (GameModeRequestDataAccess *)(data));
+    gameModeController->SetGameMode(mode, force, static_cast<GameModeData *>(data));
 }
 
 // From src/App/0x005D5EA0_CClientExoApp_GetLoadingData.cpp
@@ -1942,7 +1942,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
         {
             p = 0;
         }
-        gameModeController->SetGameMode(8, 0, (GameModeRequestDataAccess *)p);
+        gameModeController->SetGameMode(8, 0, p);
     }
     if (EclipseGame::Get() != 0 && g_ClientOptions != 0)
     {

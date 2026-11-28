@@ -1,4 +1,5 @@
-#include "SmartData/IAttribute.h"
+#include <string.h>
+#include "SmartData/Attribute.h"
 
 extern int g_emptyString;
 
@@ -17,7 +18,8 @@ struct WStr
     }
 };
 
-typedef stdext::hash_map<unsigned int, void *> AttrMap;
+typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
+typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
 
 static inline int HasKey(AttrMap *h, unsigned int key)
 {
@@ -65,9 +67,13 @@ unsigned int SmartData::IAttribute::GetMemberId(void *name)
 
 // From src/Data/0x00407230_SmartData_IAttribute_HasMember.cpp
 // FUNCTION: 0x00407230
-int SmartData::IAttribute::HasMember(unsigned int id)
+bool SmartData::IAttribute::HasMember(unsigned int id)
 {
-    return HasKey((AttrMap *)((Stub *)this)->GetAddress_0xC(), id);
+    const int found = HasKey(static_cast<NamedAttribute *>(this)->GetValueAddress(), id);
+    bool result;
+    // HasKey produces 0 or 1. The low byte is the VC8 bool result.
+    memcpy(&result, &found, sizeof(result));
+    return result;
 }
 
 // From src/Data/0x004AA9F0_SmartData_IAttribute_FindMember.cpp

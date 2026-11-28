@@ -11,6 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Multithreading/Mutex.h"
+#include "Renderer/LightStatePool.h"
 #include <stddef.h>
 
 // the Windows SDK's GetObject macro (wingdi.h, pulled in by Mutex.h) would
@@ -164,9 +165,8 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     void *unitSphereDeviceMesh;           // +0xA8 (zeroed by the ctor; slot 24 fills it)
     void *unitBoxDeviceMesh;              // +0xAC (zeroed by the ctor; slot 25 fills it)
     // +0xB0, 0x44 bytes: Renderer::LightStatePool, built `push 500 (0x1F4); call
-    // 0x005793F0` (two vectors, a count at +0x20, a Mutex at +0x24). The pool
-    // header has TU-specific VC8 explicit specializations.
-    char lightStatePool[0x44];
+    // 0x005793F0` (two vectors, a count at +0x20, a Mutex at +0x24).
+    Renderer::LightStatePool lightStatePool;
 };
 } // namespace GraphicsStructures
 

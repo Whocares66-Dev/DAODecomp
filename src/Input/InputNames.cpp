@@ -1,6 +1,5 @@
 // InputNames: the table of input word names (0x00881AA0, 0x00882010 -
-// 0x00882350). ~InputNames 0x008822F0 is still in its
-// own file.
+// 0x00882350).
 #include "InputNames.h"
 
 // FUNCTION: 0x00881AA0
@@ -12,10 +11,10 @@ bool InputNames::HasName(const ECBase::ECString &name)
 // FUNCTION: 0x00882010
 void InputNames::Register(const unsigned int *word, const ECBase::ECString &name)
 {
-    if (byWord.map.find(*word) == byWord.map.end())
+    if (byWord.entries.find(*word) == byWord.entries.end())
     {
     }
-    byWord.map[*word] = name;
+    byWord.entries[*word] = name;
     byName.map[name].value = *word;
 }
 
@@ -32,7 +31,7 @@ unsigned int *InputNames::WordOf(unsigned int *out, const ECBase::ECString &name
 }
 
 // FUNCTION: 0x00882160
-InputNames::NameByWord::NameByWord(ECBase::ECString text) : unkC(0)
+InputNames::NameByWord::NameByWord(ECBase::ECString text)
 {
     this->text = text;
 }
@@ -48,6 +47,11 @@ InputNames::InputNames() : byWord(ECBase::ECString()), byName(Word())
 {
 }
 
+// FUNCTION: 0x008822F0
+InputNames::~InputNames()
+{
+}
+
 // FUNCTION: 0x00882350
 InputNames *InputNames::Get()
 {
@@ -59,10 +63,10 @@ InputNames *InputNames::Get()
 // FUNCTION: 0x00882070
 ECBase::ECString InputNames::NameOf(const unsigned int *word)
 {
-    if (byWord.map.find(*word) == byWord.map.end())
+    if (byWord.entries.find(*word) == byWord.entries.end())
     {
         return ECBase::ECString(L"---<ERROR - Unregistered value >---");
     }
-    ECBase::ECString &name = byWord.map[*word];
+    ECBase::ECString &name = byWord.entries[*word];
     return name;
 }

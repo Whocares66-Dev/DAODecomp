@@ -762,6 +762,13 @@ void Physics::PhysicsScene::PopFilterOps()
     }
 }
 
+// FUNCTION: 0x00825CA0
+void Physics::PhysicsScene::RemoveDynamicActor(PhysicsActor *actor)
+{
+    DefaultSet<PhysicsActor *>::Iterator it = dynamicActors.Find(actor);
+    dynamicActors.Erase(it);
+}
+
 // FUNCTION: 0x00825CE0
 template <> inline Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::~PhysicsEntityReport()
 {

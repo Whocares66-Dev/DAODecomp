@@ -10,32 +10,24 @@
 #include "GraphicsStructures/Object.h"
 #include "Math/Vector4f.h"
 
-struct UserPointer
-{
-    Graphics::IRenderableNode *node;
-    Graphics::IBaseObject *object;
-};
+#include "Renderer/IPartitionUmbraCommander.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "Renderer/ICameraInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/ShadowMaps.h"
+#include "Umbra/Matrix4x4.h"
 
-struct Matrix4x4
-{
-    float m[16];
-};
+extern unsigned int g_multisampleRequest;
+extern unsigned int g_multisampleLimit;
+extern bool g_finalScenePass;
+extern Renderer::RenderContext g_viewState;
 
-struct __declspec(align(16)) Vector3f
+namespace Graphics
 {
-    float x, y, z, w;
-    Vector3f();
-};
-
-namespace Renderer
-{
-class EclipseUmbraScene
-{
-  public:
-    int pad0[10];
-    Graphics::ICamera *viewCamera;
-};
-} // namespace Renderer
+void SelectRenderThreadDriver(bool threaded);
+}
 
 template <> __declspec(noalias) void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> void ECBase::ECDynArray<unsigned int>::Clear(bool release);
@@ -168,7 +160,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         return;
     case 0x20: {
         Umbra::Commander::Viewer *viewer = getViewer();
-        Matrix4x4 projection, cellToCamera;
+        Umbra::Matrix4x4 projection, cellToCamera;
         viewer->getProjectionMatrix(&projection, 2);
         viewer->getCellToCameraMatrix(&cellToCamera);
         Math::Vector4f position;
@@ -210,10 +202,9 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         else
         {
             GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(p->object);
-            Graphics::IBaseObject *base = (Graphics::IBaseObject *)((char *)object + 8);
-            if ((base->GetFlags() & 1) && !(base->GetFlags() & 2))
+            if ((object->GetFlags() & 1) && !(object->GetFlags() & 2))
             {
-                base->SetFlagBits(0x20);
+                object->SetFlagBits(0x20);
                 Graphics::IRenderableNode **begin;
                 Graphics::IRenderableNode **end;
                 object->GetRenderableNodes()->GetRange(&begin, &end);
@@ -244,4 +235,49 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
     }
         return;
     }
+}
+
+template <> __declspec(noalias) void ECBase::ECDynArray<unsigned int>::GetRange(unsigned int **, unsigned int **);
+
+// FUNCTION: 0x0045BDB0
+void Renderer::EclipseUmbraCommander::DrawVisible()
+{
+    if (!g_umbraDrawDisabled)
+    {
+        unsigned int *begin;
+        unsigned int *end;
+        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+        unsigned int samples = g_multisampleLimit;
+        if (samples >= g_multisampleRequest)
+            samples = g_multisampleRequest;
+        if (samples > 0 || driver->GetCapabilities()->unk14 != 0)
+            driver->SetRenderState(0x1e, 1);
+
+        Graphics::ISceneInstance *scene = static_cast<Eclipse::IGraphics *>(g_graphics)->GetCurrentScene();
+        ICameraInternal *view = static_cast<ICameraInternal *>(ResolveCamera(scene->GetCamera()));
+        LightManagerDefault *lights = static_cast<LightManagerDefault *>(scene->GetManager(1));
+        lights->BeginUpdate(scene, view);
+        v2.GetRange(&begin, &end);
+        for (unsigned int *it = begin; it < end; ++it)
+            lights->ChooseLightsOf(reinterpret_cast<LightSourceObject *>(*it));
+        if (ShadowMaps::IsEnabled())
+            ShadowMaps::CollectCasters(&v2);
+
+        SubmissionQueue *queue = view->GetSubmissionQueue(0);
+        queue->Clear();
+        queue->AddAll(&v2);
+        queue->Render(&g_viewState);
+        g_pUmbraRenderer->FlushLines();
+        driver->SetRenderState(0x1e, 0);
+    }
+}
+
+// FUNCTION: 0x0045BEE0
+void Renderer::EclipseUmbraCommander::DrawVisibleOnDirectDriver()
+{
+    if (g_finalScenePass)
+    {
+        Graphics::SelectRenderThreadDriver(true);
+    }
+    DrawVisible();
 }

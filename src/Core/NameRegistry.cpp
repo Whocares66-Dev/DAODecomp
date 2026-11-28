@@ -199,3 +199,15 @@ NameRegistry::~NameRegistry()
         ECMemory::Free(cur);
     }
 }
+
+// From src/Core/0x00A32240_NameRegistry_Entry44_Entry44.cpp
+// FUNCTION: 0x00A32240
+NameRegistry::Entry44::~Entry44()
+{
+}
+
+// From src/Core/0x00A322A0_NameRegistry_Entry40_Entry40.cpp
+// FUNCTION: 0x00A322A0
+NameRegistry::Entry40::~Entry40()
+{
+}

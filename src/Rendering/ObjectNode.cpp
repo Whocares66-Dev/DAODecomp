@@ -237,13 +237,11 @@ void GraphicsStructures::ObjectNode::UpdateAndGetWorldRotation(float *quat4)
 }
 
 // FUNCTION: 0x0055DB50
-void GraphicsStructures::ObjectNode::EnsureTransformsUpdated()
+bool GraphicsStructures::ObjectNode::EnsureTransformsUpdated()
 {
-    typedef void(__thiscall * SlotFn)(void *, int);
-    int *o = (int *)owner;
-    void *p = (void *)o[1];
-    SlotFn f = *(SlotFn *)p;
-    f(&o[1], 0);
+    Object *const object = owner;
+    __assume(object != 0);
+    return static_cast<Graphics::IRenderable *>(object)->UpdateTransforms(0);
 }
 
 // FUNCTION: 0x0055DB70

@@ -51,6 +51,39 @@ class FxAnim : public FxNamedObject, public FxDataContainer
     int unk4C;                   // +0x4C (-1)
     unsigned int unk50;          // +0x50
 };
+template <> struct FxArrayStorage<FxAnim> : public FxArrayFields<FxAnim>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+    explicit __forceinline FxArrayStorage(unsigned length)
+    {
+        if (length == 0)
+            data = 0;
+        else
+            data = static_cast<FxAnim *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+    explicit __forceinline FxArrayStorage(const FxArrayFields<FxAnim> *source)
+    {
+        unsigned length = source->count;
+        FxAnim *buffer;
+        if (length == 0)
+            buffer = 0;
+        else
+            buffer = static_cast<FxAnim *>(FxAlloc(length * sizeof(*data)));
+        data = buffer;
+        capacity = length;
+        count = 0;
+    }
+    ~FxArrayStorage();
+};
+
+template <> __forceinline FxArray<FxAnim>::FxArray(unsigned int length) : FxArrayStorage<FxAnim>(length)
+{
+}
+
 } // namespace Face
 } // namespace OC3Ent
 

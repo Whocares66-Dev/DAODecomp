@@ -93,7 +93,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void GetWorldRotation(float *);
     virtual void UpdateAndGetWorldTranslation(float *);
     virtual void UpdateAndGetWorldRotation(float *);
-    virtual void EnsureTransformsUpdated();
+    virtual bool EnsureTransformsUpdated(); // 0x0055DB50
     virtual int *GetVertexStreamMask();
     virtual int *GetLocalTranslation();
     virtual void GetBindMatrices(float *, float *);

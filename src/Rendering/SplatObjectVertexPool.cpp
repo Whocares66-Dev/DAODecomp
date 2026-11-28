@@ -71,7 +71,7 @@ unsigned int GraphicsStructures::SplatObjectVertexPool::GetIndexCount()
 // FUNCTION: 0x00562AA0
 GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
 {
-    delete[] sourceVertices;
+    delete[] reinterpret_cast<SplatVertex *>(sourceVertices);
 }
 
 // FUNCTION: 0x00562B40
@@ -91,7 +91,7 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
             SplatSlotMap::const_iterator iter;
             bool valid;
         } it;
-        SplatSlotMap *map = &slotById;
+        SplatSlotMap *map = &slotById.entries;
         if (!map->empty())
         {
             bool valid = true;
@@ -106,7 +106,7 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
                     p = &it.iter->first;
                 }
                 else
-                    p = &unk58;
+                    p = &slotById.key;
                 key = *p;
                 void **a = &(*map)[key];
                 void **b = &(*map)[key];
@@ -125,7 +125,7 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
     }
     void *base = sourceVertices + nextSlot * stride;
     unsigned &id = reinterpret_cast<unsigned &>(nextSlotId);
-    void *&slot = slotById[id];
+    void *&slot = slotById.entries[id];
     slot = reinterpret_cast<void *>(nextSlot);
     *outId = id;
     ++id;
@@ -140,7 +140,7 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     if (!unk30)
         return;
 
-    void *&slot = slotById[id];
+    void *&slot = slotById.entries[id];
     unsigned int bytes = unk2C * verticesPerSlot;
     unsigned int offset = (unsigned int)slot * bytes;
     unsigned char *dst = (unsigned char *)unk30 + offset;
@@ -167,8 +167,86 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
 // FUNCTION: 0x00562DB0
 void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
 {
-    slotById[id];
+    slotById.entries[id];
     firstSlot = firstSlot + 1;
     usedSlotCount = usedSlotCount - 1;
-    slotById.erase(id);
+    slotById.entries.erase(id);
+}
+
+static __forceinline unsigned short GridIndex(unsigned row, unsigned column, unsigned rowOffset, unsigned columnOffset)
+{
+    return (unsigned short)row + rowOffset + (unsigned short)column + columnOffset;
+}
+
+// FUNCTION: 0x00562760
+GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int columns, unsigned int rows,
+                                                                 unsigned int slots)
+{
+    unsigned capacity = (const volatile unsigned &)slots;
+    slotCapacity = capacity;
+
+    unk2C = 0x20;
+    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    verticesPerSlot = columns * rows;
+    indicesPerSlot = (rows - 1) * (columns - 1) * 6;
+    unk30 = 0;
+    unsigned int indexCapacity = indicesPerSlot * capacity * 2;
+    unsigned short *indices = new unsigned short[indexCapacity];
+    unsigned short *p = indices;
+    for (unsigned s = 0; s < slots; s++)
+    {
+        unsigned base = verticesPerSlot * s;
+        for (unsigned y = 0; y < rows - 1; y++)
+        {
+            for (unsigned x = 0; x < columns - 1; x++)
+            {
+                if ((x ^ y) & 1)
+                {
+                    p[0] = GridIndex(base, x, 0, 0);
+                    p[1] = GridIndex(base, x, columns, 1);
+                    p[2] = GridIndex(base, x, 0, 1);
+                    p[3] = GridIndex(base, x, 0, 0);
+                    p[4] = GridIndex(base, x, columns, 0);
+                    p[5] = GridIndex(base, x, columns, 1);
+                }
+                else
+                {
+                    p[0] = GridIndex(base, x, 0, 0);
+                    p[1] = GridIndex(base, x, columns, 0);
+                    p[2] = GridIndex(base, x, 0, 1);
+                    p[3] = GridIndex(base, x, 0, 1);
+                    p[4] = GridIndex(base, x, columns, 0);
+                    p[5] = GridIndex(base, x, columns, 1);
+                }
+                p += 6;
+            }
+            base += rows;
+        }
+    }
+    unsigned total = verticesPerSlot * slots;
+    sourceVertices = reinterpret_cast<unsigned char *>(new SplatVertex[total]);
+    SplatVertex *v = reinterpret_cast<SplatVertex *>(sourceVertices);
+    for (unsigned s = 0; s < slots; ++s)
+    {
+        for (unsigned y = 0; y < rows; y++)
+        {
+            float rowTexCoord = (float)y / (float)(rows - 1);
+            for (unsigned x = 0; x < columns; x++)
+            {
+                v->u = (float)x / (float)(columns - 1);
+                v->v = rowTexCoord;
+                v->u2 = 0;
+                v->v2 = 0;
+                v->color = -1;
+                ++v;
+            }
+        }
+    }
+    unk24 = reinterpret_cast<unsigned int>(dev->CreateVertexStream(sourceVertices, unk2C * total, 3, 1, false, false));
+    unk28 = reinterpret_cast<unsigned int>(dev->CreateIndexStream(indices, indicesPerSlot * slots * 2, 2, 0));
+    usedSlotCount = 0;
+    firstSlot = 0;
+    nextSlot = 0;
+    nextSlotId = 0;
+    delete[] indices;
 }

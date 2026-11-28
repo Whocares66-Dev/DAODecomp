@@ -8,14 +8,23 @@ class SpeedTreeInstance;
 
 namespace SpeedTree
 {
-class FartherFromPoint
+struct FartherFromPoint
 {
-  public:
+    FartherFromPoint()
+    {
+    }
+    FartherFromPoint(const FartherFromPoint &point) : x(point.x), y(point.y), z(point.z)
+    {
+    }
+
     int operator()(const GraphicsStructures::SpeedTreeInstance *a,
                    const GraphicsStructures::SpeedTreeInstance *b); // 0x0052D530
 
     float x; // +0x0
     float y; // +0x4
     float z; // +0x8
+
+  private:
+    int pad0C; // The by-value comparator occupies 16 bytes in std::_Sort.
 };
 } // namespace SpeedTree

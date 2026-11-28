@@ -245,10 +245,6 @@ void __fastcall FUN_00432E20(FeslObject *self)
 #include "dao_vc8_intrin.h"
 #include <string.h>
 
-__forceinline Fesl::FeslDate::~FeslDate()
-{
-}
-
 // The four unnamed base/derived pairs have no RTTI names. Their deleting
 // destructors identify each type by its vftable. Use those symbols as type
 // tags so the compiler emits the vptr stores during normal destruction.

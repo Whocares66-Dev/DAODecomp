@@ -439,3 +439,16 @@ const ECBase::ECString &ECFileAccess::Aliases::Find(const ECBase::ECString &name
     }
     return g_emptyString;
 }
+
+// From src/Core/ECString.cpp (formerly ECBase::ECString::HasExtensionOfThree)
+// FUNCTION: 0x004CA910
+int ECFileAccess::Aliases::HasExtensionOfThree(const ECBase::ECString *name)
+{
+    if (name->GetLength() > 4)
+    {
+        unsigned idx = name->GetLength() - 4;
+        if (name->CharAt(idx) == L'.')
+            return 1;
+    }
+    return 0;
+}

@@ -51,6 +51,11 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Stub.h"
 #include "CAppearance.h"
+#include "Resources.h"
+#include "CExoGFF.h"
+#include "ECFileAccess/Aliases.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
 
 #define NOMINMAX
 
@@ -1216,6 +1221,52 @@ void CCItem::SumPropertyPower(int propertyId, int *sum, char includeRunes)
     }
 }
 
+extern int DAT_00AF046C;
+
+// FUNCTION: 0x00755820
+int CCItem::LoadTemplate(void *resref, bool flag, void *tagInfo)
+{
+    ECBase::ECString *tag = static_cast<ECBase::ECString *>(tagInfo);
+    if (tag != 0 && tag->size() != 0)
+        SetTag(tag);
+    ECBase::ECString name;
+    static_cast<ResRef *>(resref)->ToString(&name);
+    if (!ECFileAccess::Aliases::Get()->HasExtensionOfThree(name))
+    {
+        name.append(L".");
+        int type = 0x7e9;
+        name.append(ECFileAccess::Aliases::Get()->GetExtensionForType(&type));
+    }
+    Resources res = Resources::Find(name, DAT_00AF046C);
+    if (res.resource == 0)
+        return 0;
+    Gff4::ImageView view(res.Data(), res.Size());
+    if (view.IsValid())
+    {
+        Gff4::StructReader reader;
+        if (!LoadPlacementFromStruct(view.GetRootStructReader(&reader), flag ? 9 : 1))
+            return 0;
+    }
+    else
+    {
+        CExoGFF *gff = new CExoGFF(resref, 0x7e9);
+        if (!gff->loaded)
+        {
+            delete gff;
+            return 0;
+        }
+        unsigned int root;
+        gff->GetRootStruct(&root);
+        if (!ReadFields(gff, &root, flag ? 9 : 1))
+        {
+            delete gff;
+            return 0;
+        }
+        delete gff;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x00755A70
 bool CCItem::CanMergeWith(CCItem *other)
 {
@@ -1398,8 +1449,36 @@ Messages::ClassInfo *CCItem::GetClassInfo()
     return StaticClassInfo();
 }
 
-// 0x007562E0 CCItem::RemoveProperty left standalone: address library misnames
-// 0x00755EB0 as std::vector::RemoveAt.
+// FUNCTION: 0x007562E0
+void CCItem::RemoveProperty(int propertyId)
+{
+    // the key lives in raw storage and is destroyed by hand: the original
+    // registers no unwind state for it (no EH frame; see IgnoresRequirements)
+    int raw[sizeof(SmartData::Attribute<int>) / 4];
+    SmartData::Attribute<int> *key = static_cast<SmartData::Attribute<int> *>(static_cast<void *>(raw));
+    new (raw) SmartData::Attribute<int>(propertyId);
+    ECBase::ECDynArray<SmartData::Attribute<int> > *props = properties.GetValueAddress();
+    bool found = props->Contains(*key);
+    key->SmartData::Attribute<int>::~Attribute();
+    if (found)
+    {
+        new (raw) SmartData::Attribute<int>(propertyId);
+        unsigned int index = props->IndexOf(*key);
+        key->SmartData::Attribute<int>::~Attribute();
+        properties.GetValueAddressForChange()->RemoveAt(index);
+        properties.NotifyObservers();
+        propertyPowers.GetValueAddressForChange()->RemoveAt(index);
+        propertyPowers.NotifyObservers();
+        propertyEffectIds.RemoveAt(index);
+        propertyVfxIds.RemoveAt(index);
+        if (location)
+        {
+            _ReadWriteBarrier();
+            location->ReAddItem(this);
+        }
+        vf64();
+    }
+}
 
 template <> void std::vector<unsigned int>::resize(size_type count, unsigned int value);
 
@@ -1772,8 +1851,10 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
     this->vf64();
 }
 
-// 0x00757CF0 CCItem::RemovePropertyEffects left standalone: address library
-// misnames 0x00756700 as std::vector::clear(bool).
+// 0x00757CF0 CCItem::RemovePropertyEffects is not here yet: its bytes match
+// (scratch/s3/A2/frag_00757CF0.cpp), but it calls 0x00756700, which the address
+// library names ECBase::ECDynArray<?>::Clear while our EffectMatcherVector
+// derives from std::vector<void *> (see EffectMatcherVector::Clear).
 
 // FUNCTION: 0x00757EB0
 CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)

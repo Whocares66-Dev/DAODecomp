@@ -18,16 +18,6 @@ namespace Angle
 float Wrap(float angle, float lo, float hi);
 }
 
-struct __declspec(align(16)) MovementUpdate
-{
-    Math::Vector4f position;  // +0x00
-    Math::Vector4f direction; // +0x10
-    Math::Vector4f ground;    // +0x20
-    int milliseconds;         // +0x30
-    int area;                 // +0x34
-    CCObject *target;         // +0x38
-};
-
 static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
 {
     v.x = a;
@@ -506,19 +496,19 @@ void MovementController::SetMoving(bool moving)
 }
 
 // FUNCTION: 0x00A639F0
-void MovementController::CreateAnimController(int a1, int a2, int a3)
+void MovementController::CreateAnimController(MovementUpdate *update, AnimBase *anim, unsigned char gender)
 {
     if (animationController == 0)
     {
-        animationController = new MovementAnimController((AnimBase *)a2);
+        animationController = new MovementAnimController(anim);
     }
     if (g_rules->FindRow(2, appearanceType) != -1)
     {
-        animationController->LoadAppearance(appearanceType, a3);
+        animationController->LoadAppearance(appearanceType, gender);
         animationController->SetState(state);
         animationController->SetCombat(combatSpeed);
     }
-    PushAnimInput((void *)a1);
+    PushAnimInput(update);
 }
 
 // FUNCTION: 0x00A63AC0

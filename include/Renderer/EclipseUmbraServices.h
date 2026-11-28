@@ -2,6 +2,11 @@
 
 #include <stddef.h>
 
+namespace Renderer
+{
+class IUmbraRenderer;
+}
+
 namespace Umbra
 {
 namespace LibraryDefs
@@ -9,6 +14,7 @@ namespace LibraryDefs
 class Services
 {
   public:
+    Services(); // 0x00A1C6C6 (imported)
     virtual ~Services();
 };
 } // namespace LibraryDefs
@@ -19,6 +25,9 @@ namespace Renderer
 class EclipseUmbraServices : public Umbra::LibraryDefs::Services
 {
   public:
+    explicit EclipseUmbraServices(IUmbraRenderer *driverRenderer = 0) : renderer(driverRenderer)
+    {
+    }
     virtual ~EclipseUmbraServices()
     {
     } // slot 0, 0x0045B0D0
@@ -35,6 +44,6 @@ class EclipseUmbraServices : public Umbra::LibraryDefs::Services
     virtual /*?*/ void leaveMutex(
         /* signature not read: see the disassembly */); /* new slot 8, not yet
                                                            matched */
-    void *renderer;
+    IUmbraRenderer *renderer;
 };
 } // namespace Renderer

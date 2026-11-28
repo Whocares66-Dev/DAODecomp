@@ -584,7 +584,7 @@ bool EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex(int index, ParamInfo
         int r = event->getParameterByIndex(index, &param);
         if (r == 0)
         {
-            param->getInfo(0, (char **)out);
+            param->getInfo(0, &out->name);
             param->getRange(&out->rangeMin, &out->rangeMax);
             param->getSeekSpeed(&out->seekSpeed);
             param->getValue(&out->value);

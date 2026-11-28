@@ -91,11 +91,15 @@ class FlatFile : public File
     int AddSortedTemplate(const Template *def);                     // 0x0056F010
     int AddAlignedTemplate(const Template *def);                    // 0x0056F0D0
     unsigned int AppendByteArray(unsigned int count,
-                                 const void *src);               // 0x00580260
-    int AppendUIntArray(unsigned int count, unsigned int *data); // 0x0059D440
-    int AppendUShortArray(unsigned int count, const void *src);  // 0x0059D4A0
-    int AppendVector4Array(unsigned int count, const void *src); // 0x0059D500
-    unsigned int WriteUIntList(unsigned int count, void *data);  // 0x007BAE90
+                                 const void *src);                             // 0x00580260
+    int AppendUIntArray(unsigned int count, unsigned int *data);               // 0x0059D440
+    int AppendUShortArray(unsigned int count, const void *src);                // 0x0059D4A0
+    int AppendVector4Array(unsigned int count, const void *src);               // 0x0059D500
+    int CreateStringList(unsigned int count, const ECBase::ECString *strings); // 0x0059DCD0
+    // The library's GraphicsStructures::CreateStringList: __thiscall on the file
+    // (ReadXMLModelHierarchy 0x0059DE20 loads ecx = FlatRef::file).
+    unsigned int CreateStringList(unsigned int count, void *strings); // 0x0059DCD0
+    unsigned int WriteUIntList(unsigned int count, void *data);       // 0x007BAE90
 
     ECBase::ECDynArray<unsigned char> data;  // +0x2C
     unsigned int alignment;                  // +0x3C

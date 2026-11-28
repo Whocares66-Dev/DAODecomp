@@ -69,8 +69,6 @@ class Renderer
     void Clear();                                                  // 0x004598A0
     static void Destroy(void *obj);                                // 0x004593D0
     void DrawPhysicsDebug();                                       // 0x00459630
-    void DrawVisible();                                            // 0x0045BDB0
-    void DrawVisibleOnDirectDriver();                              // 0x0045BEE0
     void EndRender(void *camera);                                  // 0x004598F0
     void QueueScreenshot(const ShaderParameter &param);            // 0x0045A4F0
     void SaveQueuedScreenshots();                                  // 0x0045A500

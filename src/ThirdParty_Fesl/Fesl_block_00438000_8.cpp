@@ -143,10 +143,6 @@ struct FeslLookup
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Fesl/FeslDate.h"
 
-inline Fesl::FeslDate::~FeslDate()
-{
-}
-
 extern int DAT_00AE56F8;
 
 struct FeslPair32

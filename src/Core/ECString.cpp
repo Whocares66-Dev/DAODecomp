@@ -720,25 +720,3 @@ void ECBase::ECString::Split(void *delims, void *out)
     }
 }
 #pragma inline_depth(8)
-
-// From src/Core/0x004CA910_ECBase_ECString_HasExtensionOfThree.cpp
-// FUNCTION: 0x004CA910
-int __stdcall ECBase::ECString::HasExtensionOfThree(const ECString *self)
-{
-    if (self->GetLength() > 4)
-    {
-        unsigned idx = self->GetLength() - 4;
-        if (self->CharAt(idx) == L'.')
-            return 1;
-    }
-    return 0;
-}
-
-// From src/Core/0x006BF9F0_ECBase_ECString_AssignInt.cpp
-// FUNCTION: 0x006BF9F0
-void __cdecl ECBase::ECString::AssignInt(int value, ECString *out)
-{
-    std::wstringstream stream;
-    stream << (unsigned __int64)(__int64)value;
-    out->Assign(stream.str().c_str());
-}

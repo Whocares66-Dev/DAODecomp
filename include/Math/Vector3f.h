@@ -73,6 +73,18 @@ struct __declspec(align(16)) Vector3f
         static Vector3f s_vector;
         return s_vector;
     }
+    // 16-aligned guarded statics (0x00C1EED0 for UnitZ): the XMLToGff4Converter
+    // joint readers copy them with movaps.
+    static __forceinline const Vector3f &UnitX()
+    {
+        static Vector3f s_vector(1.0f, 0.0f, 0.0f);
+        return s_vector;
+    }
+    static __forceinline const Vector3f &UnitZ()
+    {
+        static Vector3f s_vector(0.0f, 0.0f, 1.0f);
+        return s_vector;
+    }
     // From a Vector3: ObjectNode's constructor builds its 16-aligned
     // unk120/unk130 from Vector3::Zero()'s static.
     __forceinline Vector3f(const Vector3 &v) : x(v.x), y(v.y), z(v.z)

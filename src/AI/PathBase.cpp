@@ -46,13 +46,8 @@ typedef char StdOffset0_cornerPassCount[offsetof(StdLayoutClass0, cornerPassCoun
 typedef char StdOffset0_smoothingStartIndex[offsetof(StdLayoutClass0, smoothingStartIndex) == 0x44 ? 1 : -1];
 typedef char StdOffset0_incompleteLegCount[offsetof(StdLayoutClass0, incompleteLegCount) == 0x48 ? 1 : -1];
 typedef char StdOffset0_unk4C[offsetof(StdLayoutClass0, unk4C) == 0x4C ? 1 : -1];
-typedef char StdOffset0_startX[offsetof(StdLayoutClass0, startX) == 0x50 ? 1 : -1];
-typedef char StdOffset0_startY[offsetof(StdLayoutClass0, startY) == 0x54 ? 1 : -1];
-typedef char StdOffset0_startZ[offsetof(StdLayoutClass0, startZ) == 0x58 ? 1 : -1];
-typedef char StdOffset0_unk5C[offsetof(StdLayoutClass0, unk5C) == 0x5C ? 1 : -1];
-typedef char StdOffset0_goalX[offsetof(StdLayoutClass0, goalX) == 0x60 ? 1 : -1];
-typedef char StdOffset0_goalY[offsetof(StdLayoutClass0, goalY) == 0x64 ? 1 : -1];
-typedef char StdOffset0_goalZ[offsetof(StdLayoutClass0, goalZ) == 0x68 ? 1 : -1];
+typedef char StdOffset0_startPosition[offsetof(StdLayoutClass0, startPosition) == 0x50 ? 1 : -1];
+typedef char StdOffset0_goalPosition[offsetof(StdLayoutClass0, goalPosition) == 0x60 ? 1 : -1];
 } // namespace
 
 // From src/AI/0x00A477B0_Pathfinding_PathBase_PathBase.cpp
@@ -65,12 +60,12 @@ Pathfinding::PathBase::~PathBase()
 // FUNCTION: 0x00A48220
 Pathfinding::PathBase::PathBase()
 {
-    startX = 0.0f;
-    startY = 0.0f;
-    startZ = 0.0f;
-    goalX = 0.0f;
-    goalY = 0.0f;
-    goalZ = 0.0f;
+    startPosition.x = 0.0f;
+    startPosition.y = 0.0f;
+    startPosition.z = 0.0f;
+    goalPosition.x = 0.0f;
+    goalPosition.y = 0.0f;
+    goalPosition.z = 0.0f;
     double value = DAT_00AE2E00;
     hasValidSearch = false;
     tailLength = (float)value;

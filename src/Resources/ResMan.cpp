@@ -597,6 +597,106 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
     }
 }
 
+// FUNCTION: 0x004C7EA0
+bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3, void *p4,
+                                 ResourceSource **volatile out, void *p6, void *p7)
+{
+    ResMan *owner = this;
+    ResMan *self = owner;
+    if (!name->size())
+        return false;
+    typedef ResourceSource *(__stdcall * MakerFn)(ECBase::ECString *, void *, void *, void *, void *);
+    MakerFn maker = (MakerFn)owner->makerMap.FindValue(key);
+    if (!maker)
+        return false;
+    bool &result = *(bool *)&key;
+    result = false;
+    bool needMake = true;
+    ECBase::ECList<ResourceSource *>::Cursor pr;
+    ResourceSource **output = out;
+    ResourceSource *source = 0;
+    ResourceSource *other = source;
+    if (output)
+        other = source = *output;
+    if (!source || source->open != 1)
+    {
+        if (owner->Lock(0) == true)
+        {
+            ResourceSource *cur = *owner->sourceList.GetFirst(&pr);
+            while (pr.second)
+            {
+                if (!cur->closed && cur->name == *name)
+                {
+                    cur->AddReference();
+                    needMake = false;
+                    result = true;
+                    if (output)
+                        *output = cur;
+                    break;
+                }
+                cur = *owner->sourceList.GetNext_0xC(&pr);
+            }
+            self->Unlock();
+            owner = self;
+        }
+        if (needMake == true)
+            other = source = maker(name, p3, p4, p6, p7);
+    }
+
+    if (source)
+    {
+        if (source->open == 1)
+        {
+            if (owner->Lock(0) == true)
+            {
+                ECBase::ECList<ResourceSource *>::Cursor pr2;
+                ResourceSource **next = owner->sourceList.GetFirst(&pr);
+                bool valid = *(volatile bool *)&pr.second;
+                ResourceSource *cur = *next;
+                while (valid)
+                {
+                    if (!cur->closed)
+                    {
+                        if (cur->name == *name)
+                        {
+                            cur->AddReference();
+                            delete source;
+                            source = 0;
+                            owner = self;
+                            goto done;
+                        }
+                        if ((char)cur->ComesBefore(source))
+                        {
+                            pr2.first = pr.first;
+                            pr2.second = valid;
+                            break;
+                        }
+                    }
+                    next = owner->sourceList.GetNext_0xC(&pr);
+                    valid = *(volatile bool *)&pr.second;
+                    cur = *next;
+                }
+                if (pr2.second)
+                    owner->sourceList.Insert(&pr, other, pr2);
+                else
+                    owner->sourceList.push_back(other);
+                owner = self;
+                result = true;
+                owner->IndexSourceByType(source);
+                ResourceSource **finishedOutput = out;
+                if (finishedOutput)
+                    *finishedOutput = source;
+            done:
+                owner->Unlock();
+                owner->NotifySourceListeners(0, source);
+            }
+        }
+        else
+            delete source;
+    }
+    return result;
+}
+
 // From src/Resources/0x004C80F0_ECResMan_ResMan_ReleaseSource.cpp
 // FUNCTION: 0x004C80F0
 bool ECResMan::ResMan::ReleaseSource(void *param_1)

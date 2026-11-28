@@ -467,8 +467,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
     if (vertexShader.target == 0 && !vertexShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
-        Multithreading::SynchSafePointer<MaterialShader> shader =
-            manager->GetVertexShader(reinterpret_cast<const std::wstring &>(vertexShaderName));
+        Multithreading::SynchSafePointer<MaterialShader> shader = manager->GetVertexShader(vertexShaderName);
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
@@ -493,8 +492,7 @@ bool Graphics::MaterialPass::LoadPixelShader()
     if (pixelShader.target == 0 && !pixelShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
-        Multithreading::SynchSafePointer<MaterialShader> shader =
-            manager->GetPixelShader(reinterpret_cast<const std::wstring &>(pixelShaderName));
+        Multithreading::SynchSafePointer<MaterialShader> shader = manager->GetPixelShader(pixelShaderName);
         if (shader.target != 0)
         {
             shader.Get()->IsValid();

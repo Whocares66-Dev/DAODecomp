@@ -4,13 +4,16 @@
 // vftable 0x00AE59E8 of 21 slots, inherits FeslUnknown_0041CC30 at +0). Lowest
 // known vftable method: 0x00442710.
 #include <stddef.h>
+#include "Fesl/FeslUnknown_00442A80.h"
+#include "Fesl/FeslUnknown_00433210.h"
+#include "Fesl/FeslUnknown_00442B40.h"
 #include <Fesl/FeslUnknown_0041CC30.h>
 
 namespace Fesl
 {
 
 class FeslUnknown_0041E270;
-class FeslUnknown_00422490;
+class FeslUnknown_0041F960;
 class FeslUnknown_004424B0;
 class FeslUnknown_0042F830;
 
@@ -55,18 +58,21 @@ class FeslUnknown_00442710 : public FeslUnknown_0041CC30
     FeslUnknown_0041E270 *FUN_00443630(FeslUnknown_004424B0 *value, __int64 id,
                                        const char *name); // 0x00443630
 
-    char pad04[0x14];            // +0x04 (first list prefix)
-    FeslUnknown_00422490 *unk18; // +0x18 (first list head node)
-    char pad1C[0x14];            // +0x1C
-    void *unk30;                 // +0x30
-    char unk34[0x84];            // +0x34
-    __int64 unkB8;               // +0xB8
-    char padC0[0x70];            // +0xC0..+0x12F (stream + second list)
+    void FUN_004438B0(FeslUnknown_0041F960 *response, int unused); // 0x004438B0
+
+    FeslUnknown_00442A80 entries;   // +0x04
+    void *unk30;                    // +0x30
+    char unk34[0x84];               // +0x34
+    __int64 unkB8;                  // +0xB8
+    FeslUnknown_00433210 listeners; // +0xC0
+    FeslUnknown_00442B40 callbacks; // +0x100
 };
 
-typedef char Fesl__FeslUnknown_00442710_off_unk18[offsetof(FeslUnknown_00442710, unk18) == 0x18 ? 1 : -1];
+typedef char Fesl__FeslUnknown_00442710_off_entries[offsetof(FeslUnknown_00442710, entries) == 0x04 ? 1 : -1];
 typedef char Fesl__FeslUnknown_00442710_off_unk30[offsetof(FeslUnknown_00442710, unk30) == 0x30 ? 1 : -1];
 typedef char Fesl__FeslUnknown_00442710_off_unk34[offsetof(FeslUnknown_00442710, unk34) == 0x34 ? 1 : -1];
+typedef char FeslUnknown_00442710_listeners_offset[offsetof(FeslUnknown_00442710, listeners) == 0xC0 ? 1 : -1];
+typedef char FeslUnknown_00442710_callbacks_offset[offsetof(FeslUnknown_00442710, callbacks) == 0x100 ? 1 : -1];
 typedef char Fesl__FeslUnknown_00442710_size[sizeof(FeslUnknown_00442710) == 0x130 ? 1 : -1];
 
 } // namespace Fesl

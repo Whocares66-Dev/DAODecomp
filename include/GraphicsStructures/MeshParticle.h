@@ -17,7 +17,10 @@ class MeshParticle
     void GetOrientation(float *outQuat, const float *dir); // 0x005ACA20
     void InitRoll(void *unused, const EmitterParams *params, float base, float range,
                   const Quaternion *emitterRotation); // 0x005AC9A0
-    MeshParticle();                                   // 0x005AC5A0
+    ~MeshParticle()
+    {
+    }
+    MeshParticle(); // 0x005AC5A0
     void UpdateSpinAndMovementSpread(void *emitter, void *params,
                                      float dt); // 0x005ACCE0
 

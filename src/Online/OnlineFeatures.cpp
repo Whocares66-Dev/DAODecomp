@@ -34,6 +34,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "CRules.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "SoundManager.h"
+#include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_0042F830.h"
@@ -3657,23 +3658,6 @@ class FeslLogoutTarget
     virtual void vf60(int level, const char *msg);
 };
 
-class FeslAchListEntry
-{
-  public:
-    virtual void vf00();
-    virtual const char *GetName();
-    virtual const char *GetValue();
-};
-
-class FeslAchListRecv
-{
-  public:
-    virtual void vf00();
-    virtual int GetCount();
-    virtual void vf08();
-    virtual FeslAchListEntry *GetEntry(int index);
-};
-
 } // namespace
 
 // FUNCTION: 0x004877D0
@@ -3934,13 +3918,9 @@ void OnlineFeatures::Logout()
     }
 }
 
-inline Fesl::FeslDate::~FeslDate()
-{
-}
-
 // FUNCTION: 0x0048BD00
 bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year,
-                                   ECBase::ECString c, ECBase::ECString d, int flag1, int flag2)
+                                   ECBase::ECString c, ECBase::ECString d, bool flag1, int flag2)
 {
     if (!isConnected)
     {
@@ -4005,22 +3985,22 @@ void OnlineFeatures::OnConnected()
 }
 
 // FUNCTION: 0x0048C610
-void OnlineFeatures::OnAchievementListReceived(void *listPtr, int result, int unused)
+void OnlineFeatures::OnAchievementListReceived(Fesl::FeslUnknown_0043AED0 *list, int result,
+                                               Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> *)
 {
-    FeslAchListRecv *list = (FeslAchListRecv *)listPtr;
     if (result == 0 && list != 0)
     {
         int i = 0;
-        int count = list->GetCount();
+        int count = static_cast<int>(list->Count());
         if (count > 0)
         {
             do
             {
-                FeslAchListEntry *entry = list->GetEntry(i);
+                const Fesl::FeslUnknown_00436F30 *entry = list->At(i);
                 if (entry != 0)
                 {
-                    ECBase::ECString nameW(entry->GetName());
-                    ECBase::ECString valueW(entry->GetValue());
+                    ECBase::ECString nameW(entry->GetText());
+                    ECBase::ECString valueW(entry->vf08());
                     if (valueW == L"default" && g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
                     {
                         unsigned int j = 0;
@@ -4044,9 +4024,9 @@ void OnlineFeatures::OnAchievementListReceived(void *listPtr, int result, int un
                     }
                 }
                 ++i;
-            } while (i < list->GetCount());
+            } while (i < static_cast<int>(list->Count()));
         }
-        if (list->GetCount() > 0)
+        if (static_cast<int>(list->Count()) > 0)
         {
             LoadOrCreateProfile();
         }
@@ -4063,6 +4043,23 @@ void OnlineFeatures::CancelLogin()
     connectPending = 1;
     createAccountOnConnect = 1;
     Logout();
+}
+
+// DADM's destructor, inline in ~OnlineFeatures after this file's out-of-line container members;
+// its out-of-line copy is for the constructors' unwinding.
+// FUNCTION: 0x00481CF0 DADM::~DADM
+__forceinline DADM::~DADM() throw()
+{
+}
+
+// Inline destructors emitted out of line for the constructors' unwinding.
+// FUNCTION: 0x00474050 Fesl::ConnectionListener::~ConnectionListener
+// FUNCTION: 0x00474080 Fesl::AchievementManagerListener::~AchievementManagerListener
+
+// FUNCTION: 0x0048CE60
+OnlineFeatures::~OnlineFeatures()
+{
+    Shutdown();
 }
 
 // FUNCTION: 0x0048D090

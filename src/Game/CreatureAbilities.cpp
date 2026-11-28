@@ -565,6 +565,35 @@ void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
     }
 }
 
+template <>
+void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries);
+
+// FUNCTION: 0x0062D380
+CreatureAbilities::~CreatureAbilities()
+{
+    spells.GetValueAddress()->DestroyAll(0);
+    talents.GetValueAddress()->DestroyAll(0);
+    skills.GetValueAddress()->DestroyAll(0);
+    talentChains.GetValueAddress()->DestroyAll(0);
+    spellChains.GetValueAddress()->DestroyAll(0);
+    skillChains.GetValueAddress()->DestroyAll(0);
+    itemAbilities.GetValueAddress()->DestroyAll(0);
+    for (int i = 0; i < 5; ++i)
+        DeleteAndClearMap(quickbars[i].entries);
+}
+
+// FUNCTION: 0x0062E460
+CreatureAbilities::CreatureAbilities()
+    : quickbarLocked(false), quickSlots(QuickslotArray(0)), quickslotsDirty(true), autoLevelUp(0),
+      spells(AbilityInstanceList(0)), talents(AbilityInstanceList(0)), skills(AbilityInstanceList(0)),
+      itemAbilities(AbilityInstanceList(0)), talentChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
+      spellChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)), skillChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
+      lastQueuedAbilities(0), activeQuickbar(0)
+{
+    quickSlots.GetValueAddress()->Resize(0x32);
+    quickSlots.NotifyObservers();
+}
+
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
 // the slot vector's size() is a call (0x005DE880)
 template <>

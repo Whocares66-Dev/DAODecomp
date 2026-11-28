@@ -4,6 +4,7 @@
 #include "Gff4/FlatRef.h"
 #include "Gff4/TypeWord.h"
 #include <algorithm>
+#include <new>
 #include <string.h>
 
 namespace Gff4
@@ -429,4 +430,43 @@ Gff4::FlatFile::FlatFile(unsigned int fileType, unsigned int fileVersion)
     value.unkC = -1;
     templates.push_back(value);
     alignment = 1;
+}
+
+namespace
+{
+struct StringListRegistration
+{
+    typedef Gff4::FlatFile::RefMap RefMap;
+    RefMap::value_type entry;
+    RefMap::Cursor result;
+
+    __forceinline StringListRegistration(RefMap &refs, unsigned int offset)
+        : entry(offset, 0x8000000e), result(refs.insert(entry))
+    {
+    }
+};
+typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >= sizeof(Gff4::FlatRef) &&
+                                                        __alignof(StringListRegistration) >= __alignof(Gff4::FlatRef) &&
+                                                        __has_trivial_destructor(StringListRegistration)
+                                                    ? 1
+                                                    : -1];
+} // namespace
+
+// FUNCTION: 0x0059DCD0
+int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString *strings)
+{
+    if (count == 0)
+        return -1;
+    int offset = AppendData(4, 4, 0, true, count);
+    StringListRegistration registration(refs, offset);
+    if (strings)
+    {
+        // The insertion result is discarded. Reuse its stack storage for the list reference.
+        FlatRef &ref = *::new (&registration) FlatRef;
+        ref.file = this;
+        ref.offset = offset;
+        for (unsigned int index = 0; index < count; ++index)
+            ref.SetStringElement(index, const_cast<wchar_t *>(strings[index].c_str()));
+    }
+    return offset;
 }

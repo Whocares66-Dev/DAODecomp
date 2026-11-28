@@ -6,6 +6,38 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialObject.h"
 #include "WideStringStream.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialParameterNames.h"
+#include "TexManager/TextureManager.h"
+
+typedef GraphicsStructures::Morph::TargetMap::Map MorphTargetTable;
+
+template <> std::vector<ECBase::ECString>::~vector();
+template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
+{
+}
+template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+template <> void MorphTargetTable::_Mylist::clear();
+template <>
+MorphTargetTable::_Myvec::iterator MorphTargetTable::_Myvec::erase(MorphTargetTable::_Myvec::iterator,
+                                                                   MorphTargetTable::_Myvec::iterator);
+template <>
+void MorphTargetTable::_Myvec::_Insert_n(MorphTargetTable::_Myvec::iterator, MorphTargetTable::_Myvec::size_type,
+                                         const MorphTargetTable::_Myvec::value_type &);
+
+// The hash reset expands the VC8 bucket assignment into erase and insert.
+template <>
+__forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::size_type count,
+                                                    const MorphTargetTable::_Myvec::value_type &value)
+{
+    value_type copy = value;
+    iterator last = end();
+    iterator first = begin();
+    erase(first, last);
+    insert(begin(), count, copy);
+}
+
+template __forceinline void MorphTargetTable::_Mybase::clear();
 
 // The GFF4 templates call the vector cleanup directly.
 template <> __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
@@ -34,8 +66,8 @@ void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
     {
         Graphics::VertexRenderStream *stream = static_cast<Graphics::VertexRenderStream *volatile &>(vertexStream);
         // IMemoryFootprint follows the Token base in a vertex stream.
-        Graphics::IMemoryFootprint *footprint =
-            reinterpret_cast<Graphics::IMemoryFootprint *>(reinterpret_cast<char *>(stream) + sizeof(General::Token));
+        __assume(stream != 0);
+        Graphics::IMemoryFootprint *footprint = static_cast<Graphics::IMemoryFootprint *>(stream);
         footprint->GetMemoryFootprint(bytes, other);
     }
     else
@@ -204,3 +236,143 @@ StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(Grap
     : map(MorphNodeTable::key_compare(), MorphNodeTable::allocator_type()), defaultValue(value)
 {
 }
+
+namespace GraphicsStructures
+{
+typedef Graphics::TextureParameterMap TextureParameterMap;
+typedef Multithreading::SynchSafePointer<int> StoredTextureHandle;
+typedef TexManager::TextureManager::TexturePtr TexturePtr;
+typedef std::map<unsigned int, StoredTextureHandle> TextureTree;
+
+struct TextureParameterIterator
+{
+    TextureTree::const_iterator current;
+    bool valid;
+};
+
+static __forceinline void BeginTextureParameters(const TextureParameterMap &map, TextureParameterIterator &it)
+{
+    if (map.size() == 0)
+        it.valid = false;
+    else
+    {
+        it.current = map.begin();
+        it.valid = true;
+    }
+}
+
+static __forceinline void NextTextureParameter(const TextureParameterMap &map, TextureParameterIterator &it)
+{
+    if (it.valid)
+    {
+        ++it.current;
+        if (it.current == map.end())
+            it.valid = false;
+    }
+}
+
+static __forceinline const unsigned int &TextureParameterKey(const TextureParameterMap &map,
+                                                             const TextureParameterIterator &it)
+{
+    return it.valid ? it.current->first : map.defaultKey;
+}
+
+static __forceinline const TexturePtr &TextureParameterValue(const TextureParameterMap &map,
+                                                             const TextureParameterIterator &it)
+{
+    const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
+    return reinterpret_cast<const TexturePtr &>(handle);
+}
+
+// FUNCTION: 0x005696E0
+void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
+{
+    Graphics::MaterialObjectInstance *instance = static_cast<Graphics::MaterialObjectInstance *>(materialInstance);
+    if (!material || !instance)
+        return;
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    {
+        const TextureParameterMap &m = material->textureDefaults;
+        TextureParameterIterator it;
+        for (BeginTextureParameters(m, it); it.valid; NextTextureParameter(m, it))
+        {
+            void *name = names->GetName(TextureParameterKey(m, it));
+            if (!remove && TextureParameterValue(m, it).target)
+                instance->SetTextureParameter(
+                    *static_cast<const ECBase::ECString *>(name),
+                    TexManager::TextureManager::Get()->FindNameByTexture(TextureParameterValue(m, it)));
+            else
+                instance->RemoveTextureParameter(name);
+        }
+    }
+    {
+        Map<unsigned, ECBase::ECDynArray<Math::Float4> > &m = material->vector4ArrayDefaults;
+        Map<unsigned, ECBase::ECDynArray<Math::Float4> >::Iterator it;
+        for (m.Begin(it); it.valid; m.Next(it))
+        {
+            void *name = names->GetName(m.Key(it));
+            if (remove)
+                instance->RemoveVector4ArrayParameter(name);
+            else
+                instance->SetVector4ArrayParameter(name, const_cast<ECBase::ECDynArray<Math::Float4> *>(&m.Value(it)),
+                                                   false);
+        }
+    }
+    {
+        Map<unsigned, Math::Float4> &m = material->vector4Defaults;
+        Map<unsigned, Math::Float4>::Iterator it;
+        for (m.Begin(it); it.valid; m.Next(it))
+        {
+            void *name = names->GetName(m.Key(it));
+            if (remove)
+                instance->RemoveVector4Parameter(name);
+            else
+                instance->SetParameter(name, const_cast<Math::Float4 *>(&m.Value(it)), false);
+        }
+    }
+    {
+        Map<unsigned, float> &m = material->floatDefaults;
+        Map<unsigned, float>::Iterator it;
+        for (m.Begin(it); it.valid; m.Next(it))
+        {
+            void *name = names->GetName(m.Key(it));
+            if (remove)
+                instance->RemoveFloatParameter(name);
+            else
+                instance->SetFloatParameter(name, const_cast<float *>(&m.Value(it)), false);
+        }
+    }
+    {
+        Map<unsigned, void *> &m = material->matrixDefaults;
+        Map<unsigned, void *>::Iterator it;
+        for (m.Begin(it); it.valid; m.Next(it))
+        {
+            void *name = names->GetName(m.Key(it));
+            if (remove)
+                instance->RemoveMatrixParameter(name);
+            else
+                instance->SetMatrixParameter(name, m.Value(it), false);
+        }
+    }
+}
+} // namespace GraphicsStructures
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0056EC40
+Morph::~Morph()
+{
+    if (manager)
+    {
+        NodeMap::Cursor pos = nodes.First();
+        while (pos.second)
+        {
+            nodes.GetValue(pos).Release(manager);
+            nodes.Next(pos);
+        }
+    }
+    partNames.Clear(false);
+    tintFileNames.Clear(false);
+    targets.map.clear();
+}
+} // namespace GraphicsStructures

@@ -154,9 +154,8 @@ class ECString : public PoolString
             return 0;
         return (*this)[i];
     }
-    wchar_t &_Ptr_at_clamped(unsigned int offset);                  // 0x00403E00
-    static int __stdcall HasExtensionOfThree(const ECString *self); // 0x004CA910
-    static void __cdecl AssignInt(int, ECString *);                 // 0x006BF9F0
+    wchar_t &_Ptr_at_clamped(unsigned int offset);  // 0x00403E00
+    static void __cdecl AssignInt(int, ECString *); // 0x006BF9F0
 };
 
 ECString operator+(const wchar_t *text, const ECString &s); // 0x004C35F0

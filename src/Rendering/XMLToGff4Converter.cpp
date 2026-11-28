@@ -1314,7 +1314,7 @@ static __forceinline void SetByte_59DE20(Gff4::FlatRef *out, unsigned int id, co
 }
 static __forceinline void SetVector_59DE20(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
 {
-    out->SetVector4Field(GetField_59DE20(out, id), &v.x);
+    out->SetVector4Field(static_cast<Gff4::FieldRef *>(GetField_59DE20(out, id)), &v.x);
 }
 
 // FUNCTION: 0x0059E5F0
@@ -1702,4 +1702,186 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(void *
     XML_Document_Node *node;
     memcpy(&node, xmlNode, sizeof(node));
     return ReadXMLPhysicsNodes(node, ref);
+}
+
+// ---- mesh-shape and stream readers
+
+// FUNCTION: 0x0059D8F0
+void GraphicsStructures::XMLToGff4Converter::ReadPHYMeshShape(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    ECBase::ECString value;
+    unsigned int heightAxis;
+    float heightExtent;
+    {
+        unsigned int meshFlags;
+        value = xmlNode->GetAttribute(L"HeightAxis", g_emptyString);
+        if (value.length() == 0)
+            heightAxis = 0;
+        else
+            heightAxis = value.WideToLong();
+        value = xmlNode->GetAttribute(L"HeightExtent", g_emptyString);
+        if (value.length() == 0)
+            heightExtent = 0.0f;
+        else
+            heightExtent = value.WideToFloat();
+        meshFlags = 0;
+        if (xmlNode->GetAttribute(L"MeshFlags", g_emptyString).EqualsNoCase(L"SSC"))
+            meshFlags = 1;
+        flatRef->SetDwordField(flatRef->GetTemplateView().FindFieldById(0x17ba), &meshFlags);
+        flatRef->SetDwordField(flatRef->GetTemplateView().FindFieldById(0x17bb), &heightAxis);
+        flatRef->SetFloatField(flatRef->GetTemplateView().FindFieldById(0x17bc), &heightExtent);
+    }
+    if (f9d && f9c)
+    {
+        Physics::MemoryStream *s = CookPHYMeshShape(&v05c, &v06c, false, heightAxis, heightExtent);
+        if (s != 0)
+        {
+            Physics::MemoryReadStream buf = s->MakeReadStream();
+            Gff4::FlatFile *file = flatRef->file;
+            unsigned int offset = file->AppendByteArray(buf.length, buf.data);
+            flatRef->SetOffsetFieldById(0x17bd, offset);
+            delete s;
+        }
+    }
+    v05c.clear();
+    v06c.clear();
+    f9c = false;
+    f9d = false;
+}
+
+// FUNCTION: 0x0059DBB0
+void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Document_Node *xmlNode,
+                                                                         Gff4::FlatRef *flatRef)
+{
+    if (f9d && f9c)
+    {
+        Physics::MemoryStream *s = CookPHYMeshShape(&v05c, &v06c, true, 0, 0.0f);
+        if (s)
+        {
+            Physics::MemoryReadStream rs = s->MakeReadStream();
+            Gff4::FlatFile *file = flatRef->file;
+            unsigned int offset = file->AppendByteArray(rs.length, rs.data);
+            flatRef->SetOffsetFieldById(0x17bd, offset);
+            delete s;
+        }
+    }
+    v05c.clear();
+    v06c.clear();
+    f9c = false;
+    f9d = false;
+}
+
+// FUNCTION: 0x005B48A0
+GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLStreamData(void *xmlNode)
+{
+    struct ReadContext
+    {
+        __forceinline ReadContext(XML_Document_Node *source, XMLToGff4Converter *owner) : node(source), reader(owner)
+        {
+        }
+        XML_Document_Node *node;
+        XMLToGff4Converter *reader;
+    } context(static_cast<XML_Document_Node *>(xmlNode), this);
+    _ReadWriteBarrier();
+    StreamData *data = new StreamData();
+    if (data == 0)
+        return 0;
+    ECBase::ECString attributeValue;
+    if (context.node->GetAttribute(L"Semantic", g_emptyString).EqualsNoCase(L"Indices"))
+    {
+        data->kind = 1;
+        data->indexType = ParseIndexType(&context.node->GetAttribute(L"IndexType", g_emptyString));
+        data->count = context.node->GetAttribute(L"IndexCount", g_emptyString).WideToLongSigned();
+        attributeValue = context.node->GetAttribute(L"PrimitiveType", g_emptyString);
+        if (attributeValue.length() > 0)
+            data->primitiveType = ParsePrimitiveType(&attributeValue);
+        WideStringStream stream;
+        stream.ResetWideStringStream(context.node->GetText());
+        switch (data->indexType)
+        {
+        case 0:
+            context.reader->ReadUShortListFromStream(&stream, &data->indices);
+            break;
+        case 1:
+            context.reader->ReadIntListFromStream(&stream, &data->vec30);
+            break;
+        default:
+            delete data;
+            data = 0;
+            break;
+        }
+    }
+    else
+    {
+        data->kind = 2;
+        data->semantic = ParseVertexSemantic(&context.node->GetAttribute(L"Semantic", g_emptyString));
+        data->elementType = ParseVertexElementType(&context.node->GetAttribute(L"Type", g_emptyString));
+        data->count = context.node->GetAttribute(L"ElementCount", g_emptyString).WideToLongSigned();
+        if (context.node->GetAttribute(L"Looping", g_emptyString).WideToLongSigned() != 0)
+            data->looping = 1;
+        if (context.node->GetAttribute(L"Instance", g_emptyString).WideToLongSigned() != 0)
+            data->instance = 1;
+        attributeValue = context.node->GetAttribute(L"Frequency", g_emptyString);
+        if (attributeValue.length() > 0)
+            data->frequency = attributeValue.WideToLongSigned();
+        WideStringStream stream;
+        stream.ResetWideStringStream(context.node->GetText());
+        if ((unsigned)data->elementType <= 3)
+        {
+            context.reader->ReadFloatListFromStream(&stream, &data->points);
+        }
+        else
+        {
+            delete data;
+            data = 0;
+        }
+    }
+    data->name50 = context.node->GetText();
+    return data;
+}
+
+// FUNCTION: 0x0059DE20
+void GraphicsStructures::XMLToGff4Converter::ReadXMLModelHierarchy(XML_Document_Node *node, Gff4::FlatRef *out,
+                                                                   bool flag)
+{
+    out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
+    if (flag)
+    {
+        out->SetStringField(0x1775, &node->GetAttribute(L"ModelDataName", g_emptyString));
+        ECBase::ECDynArray<ECBase::ECString> meshes(0);
+        WideStringStream stream;
+        ECBase::ECString word;
+        stream.ResetWideStringStream(node->GetAttribute(L"ReferencedMeshes", g_emptyString));
+        while (stream.AtEnd() != true)
+        {
+            word.ReadFrom(stream.stream);
+            meshes.push_back(word);
+        }
+        unsigned int count = meshes.size();
+        Gff4::FlatFile *file = out->file;
+        unsigned int list = file->CreateStringList(count, VectorFrontOrNull(&meshes));
+        SetOffset_59DE20(out, 0x18a2, list);
+        out->SetStringField(0x1868, &node->GetAttribute(L"FXActorName", g_emptyString));
+        SetDword_59DE20(out, 0x1870, boneIndexCount);
+        if (GetAttr(node, "UseRemoteMaterial", L"0").WideToLong() != 0)
+        {
+            Vector3f xyz(0.0f, 0.0f, 0.0f);
+            ParseVector3Text(GetAttr(node, L"RemoteMaterialTintColor", L"1 1 1 1"), &xyz.x);
+            SetVector_59DE20(out, 0x18bc, Math::Vector4f(xyz.x, xyz.y, xyz.z, 1.0f));
+            out->SetStringField(0x18b7, &node->GetAttribute(L"RemoteMaterialDecalName", g_emptyString));
+            SetFloat_59DE20(out, 0x18b8, GetAttr(node, L"RemoteMaterialFresnelFalloff", L"0").WideToFloat());
+            SetByte_59DE20(out, 0x18b9, GetAttr(node, L"RemoteMaterialInvertFresnel", L"0").WideToLong() != 0);
+            SetFloat_59DE20(out, 0x18bb, GetAttr(node, L"RemoteMaterialAlpha", L"1").WideToFloat());
+        }
+        ECBase::ECString presim(node->GetAttribute(L"PreSimulateTime", g_emptyString));
+        if (presim.length())
+            SetFloat_59DE20(out, 0x18bd, presim.WideToFloat());
+        {
+            unsigned int index = 0;
+            WStringMap<Gff4::FlatRef>::Iterator it;
+            for (l0d4.Begin(it); it.valid; l0d4.Next(it), ++index)
+                SetDword_59DE20(const_cast<Gff4::FlatRef *>(&l0d4.Value(it)), 0x1882, index);
+            SetDword_59DE20(out, 0x1883, index);
+        }
+    }
 }

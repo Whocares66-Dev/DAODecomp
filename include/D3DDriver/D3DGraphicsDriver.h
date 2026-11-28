@@ -116,7 +116,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual unsigned int PackColor(const float *color); // 0x008699F0
     virtual void GetClearColor(float *r, float *g, float *b,
                                float *a); // 0x00868550
-    virtual void LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
+    virtual bool LoadMeshFromXFile(int a1, int a2, int a3, int a4, int a5, int a6,
                                    int a7);            // 0x0086B610 (LoadMeshFromXFile)
     virtual void *GetDevice();                         // 0x0086B500
     virtual void SetTexture(void *texture, int stage); // 0x00869890
@@ -174,10 +174,19 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     int samplerStateValueTable[11];            // +0xD0
     D3DGraphicsCapabilitiesDriver *capsDriver; // +0xFC
     IDirect3DDevice9 *device;                  // +0x100
-    unsigned int clearColor;                   // +0x104
-    unsigned int clearStencil;                 // +0x108
-    int maxAnisotropy;                         // +0x10C
-    float clearDepth;                          // +0x110
+    union {
+        unsigned int clearColor; // +0x104
+        struct
+        {
+            unsigned char clearBlue;
+            unsigned char clearGreen;
+            unsigned char clearRed;
+            unsigned char clearAlpha;
+        };
+    };
+    unsigned int clearStencil; // +0x108
+    int maxAnisotropy;         // +0x10C
+    float clearDepth;          // +0x110
     int pad114[(0x12c - 0x114) / 4];
     D3DDisplaySettings *parameterCopy;             // +0x12C
     bool windowed;                                 // +0x130

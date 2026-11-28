@@ -1674,7 +1674,7 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
     out_record->pad150 = entry30.w12.WideToLongSigned();
     out_record->field15d = entry30.enabled;
     out_record->pad170 = entry30.addInState;
-    out_record->pad15c = entry30.isBioWare;
+    out_record->b15c = entry30.isBioWare;
     out_record->b15e = entry30.requiresAuthorization;
     out_record->w17c = entry30.w13;
     out_record->w198 = entry30.w14;

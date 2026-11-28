@@ -18,6 +18,7 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DVertexDeclaration.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/D3DViewport.h"
 #include "ECBase/ECDynArray.h"
 #include "Eclipse/IGraphics.h"
@@ -243,10 +244,10 @@ void D3DDriver::D3DGraphicsDriver::SetClearColor(float r, float g, float b, floa
 // FUNCTION: 0x00868550
 void D3DDriver::D3DGraphicsDriver::GetClearColor(float *r, float *g, float *b, float *a)
 {
-    *r = (float)*((unsigned char *)&clearColor + 2);
-    *g = (float)*((unsigned char *)&clearColor + 1);
-    *b = (float)*((unsigned char *)&clearColor + 0);
-    *a = (float)*((unsigned char *)&clearColor + 3);
+    *r = (float)clearRed;
+    *g = (float)clearGreen;
+    *b = (float)clearBlue;
+    *a = (float)clearAlpha;
 }
 
 // FUNCTION: 0x008685B0
@@ -401,6 +402,18 @@ Graphics::PixelShader *D3DDriver::D3DGraphicsDriver::CreatePixelShaderFromByteco
     return 0;
 }
 
+// FUNCTION: 0x00868AB0
+Graphics::PixelShader *D3DDriver::D3DGraphicsDriver::CreatePixelShaderFromSource(const ECBase::ECString &file,
+                                                                                 const ECBase::ECString &entry,
+                                                                                 const ECBase::ECString &profile)
+{
+    if (device != 0)
+    {
+        return new D3DPixelShader(file, entry, profile, device, this);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00868B40
 Graphics::RenderFX *D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const void *data, unsigned int size)
 {
@@ -422,18 +435,15 @@ void D3DDriver::D3DGraphicsDriver::SetPixelShader(void *obj_)
 // FUNCTION: 0x00868D10
 void D3DDriver::D3DGraphicsDriver::SetVertexShader(void *obj)
 {
-    // The vertex-shader header repeats array destructor specializations from the
-    // pixel-shader header.
-    stateCache.SetVertexShader(*reinterpret_cast<IDirect3DVertexShader9 **>(static_cast<char *>(obj) + 0x18), false);
+    D3DVertexShader *shader = static_cast<D3DVertexShader *>(obj);
+    stateCache.SetVertexShader(shader->shader, false);
 }
 
 // FUNCTION: 0x00868D30
 void D3DDriver::D3DGraphicsDriver::DestroyShader(void *shader_)
 {
     Graphics::Shader *shader = static_cast<Graphics::Shader *>(shader_);
-    // The shader headers still declare the kind query in slot 1 as void.
-    typedef int(__thiscall * GetShaderKind)(Graphics::Shader *);
-    if ((*reinterpret_cast<GetShaderKind **>(shader))[1](shader) == 1)
+    if (shader->vf04() == 1)
         delete static_cast<D3DPixelShader *>(shader_);
     else
         delete shader;

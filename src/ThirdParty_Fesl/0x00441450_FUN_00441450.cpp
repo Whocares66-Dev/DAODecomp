@@ -2,10 +2,6 @@
 #include "Fesl/Allocator.h"
 #include <string.h>
 
-__forceinline Fesl::FeslDate::~FeslDate()
-{
-}
-
 namespace Physics
 {
 struct MemoryReadStream

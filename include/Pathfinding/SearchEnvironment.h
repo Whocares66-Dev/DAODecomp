@@ -23,7 +23,7 @@ class SearchEnvironment
     union {
         bool field_0x4;
         bool wide;
-    }; // +0x4
-    char pad_0005[0x3]; // +0x5 unproven
+    }; // +0x4 (+0x5..+0x7 alignment padding: a char array here would make every
+       // stack environment a /GS buffer, which the exe's frames do not have)
 };
 } // namespace Pathfinding

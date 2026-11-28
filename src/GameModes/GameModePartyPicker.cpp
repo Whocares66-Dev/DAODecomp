@@ -935,6 +935,30 @@ int GameModePartyPicker::RegisterClass()
 }
 #pragma warning(pop)
 
+// This copy constructor assigns the vector base after default construction.
+template <>
+// FUNCTION: 0x0076AB70
+ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(
+    const ECBase::ECDynArray<GameModePartyPicker::StageEntry> &other)
+{
+    std::vector<GameModePartyPicker::StageEntry>::operator=(other);
+}
+
+// FUNCTION: 0x0076B8A0
+GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
+    : GameMode(other), stageScene(other.stageScene), entries(other.entries), finished(other.finished),
+      hoveredEntry(other.hoveredEntry), showing(other.showing), leaving(other.leaving), chosenCount(other.chosenCount),
+      savedCameraPosX(other.savedCameraPosX), savedCameraPosY(other.savedCameraPosY),
+      savedCameraPosZ(other.savedCameraPosZ), savedCameraOrientationX(other.savedCameraOrientationX),
+      savedCameraOrientationY(other.savedCameraOrientationY), savedCameraOrientationZ(other.savedCameraOrientationZ),
+      savedCameraOrientationW(other.savedCameraOrientationW), savedCameraFov(other.savedCameraFov),
+      phaseTimer(other.phaseTimer), lastSoundTime(other.lastSoundTime), scratchWaypoint(other.scratchWaypoint),
+      v0e4(other.v0e4), v0f4(other.v0f4), v104(other.v104), v114(other.v114),
+      selectedPartyMember(other.selectedPartyMember), mouseOverName(other.mouseOverName),
+      mouseOverDescription(other.mouseOverDescription), lockedPartyMembers(other.lockedPartyMembers)
+{
+}
+
 // FUNCTION: 0x0076BAB0
 GameModePartyPicker::GameModePartyPicker(int a, void *b)
     : GameMode(a, b), entries(), savedCameraPosX(0.0f), savedCameraPosY(0.0f), savedCameraPosZ(0.0f),

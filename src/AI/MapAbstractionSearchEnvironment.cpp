@@ -1,3 +1,4 @@
+#define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
 namespace std
 {

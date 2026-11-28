@@ -46,6 +46,11 @@ template void FloatArrayTree::_Copy(const FloatArrayTree &);
 // FUNCTION: 0x00501F00 Map::Map
 template Map<unsigned int, FloatArray>::Map(FloatArray);
 
+// From src/Core/0x00501FA0_Map_Map.cpp: the implicit destructor, through
+// std::_Destroy as for Map<unsigned int,RefHandle> below
+// FUNCTION: 0x00501FA0 Map<unsigned int,ECBase::ECDynArray<Math::Float4>>::~Map
+template void std::_Destroy<Map<unsigned int, FloatArray> >(Map<unsigned int, FloatArray> *);
+
 // FUNCTION: 0x0051F4F0
 template <> void *&Map<unsigned int, void *>::FindValue(const unsigned int &key)
 {
@@ -83,6 +88,15 @@ template <> void TeamMap::MapEraseDeleteVector(const int &key)
         entries.erase(found);
     }
 }
+
+// From src/Core/0x007BD6C0_Map_Map.cpp
+// RefHandle's default constructor inline here (push 0; SynchSafePointer's
+// constructor 0x00534A70); its out-of-line copy is 0x00812E80.
+inline RefHandle::RefHandle() : Multithreading::SynchSafePointer<void>(0)
+{
+}
+// FUNCTION: 0x007BD6C0 Map<unsigned int,RefHandle>::Map
+template HandleMap::Map(RefHandle);
 
 // FUNCTION: 0x007BD920
 template <> bool HandleMap::Insert(const unsigned int &key, const RefHandle &value)

@@ -10,7 +10,25 @@
 class MovementPath;
 class MovementAnimController;
 struct AnimEvent;
-struct MovementUpdate;
+class AnimBase;
+class CCArea;
+class CCObject;
+
+// MovementUpdate: a frame's movement input (Update 0x00A644E0 and its helpers
+// read it; CCCreature::BuildModel 0x006BDC70 builds one on the stack for
+// CreateAnimController, its three vectors zeroed (x, y, z) at construction).
+struct __declspec(align(16)) MovementUpdate
+{
+    Math::Vector4f position;  // +0x00
+    Math::Vector4f direction; // +0x10
+    Math::Vector4f ground;    // +0x20
+    int milliseconds;         // +0x30
+    CCArea *area;             // +0x34 (BuildModel stores GetArea())
+    CCObject *target;         // +0x38
+    MovementUpdate() : position(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f), ground(0.0f, 0.0f, 0.0f)
+    {
+    }
+};
 
 class MovementController
 {
@@ -42,17 +60,18 @@ class MovementController
     void SetDesiredFacing(float *dir);                         // 0x00A638B0
     void SetDesiredFacing(const Vector3 &dir);                 // 0x00A638B0
     void SetMoving(bool moving);                               // 0x00A639C0
-    void CreateAnimController(int a1, int a2, int a3);         // 0x00A639F0
-    void RequestStop();                                        // 0x00A63AC0
-    void HardStop();                                           // 0x00A63AF0
-    void TurnTowardMovement(MovementUpdate *frame);            // 0x00A63B20
-    void UpdateAnimController(MovementUpdate *frame);          // 0x00A63CE0
+    void CreateAnimController(MovementUpdate *update, AnimBase *anim,
+                              unsigned char gender);  // 0x00A639F0
+    void RequestStop();                               // 0x00A63AC0
+    void HardStop();                                  // 0x00A63AF0
+    void TurnTowardMovement(MovementUpdate *frame);   // 0x00A63B20
+    void UpdateAnimController(MovementUpdate *frame); // 0x00A63CE0
     void SetAppearanceType(unsigned short appearanceType,
                            unsigned char gender); // 0x00A63D10
     void StepPosition(MovementUpdate *frame);     // 0x00A63D50
     bool AdvanceWaypoint();                       // 0x00A63E10
     float DistanceToEnd(MovementUpdate *frame);   // 0x00A63E80
-    bool AdvanceAlongPath(int area, float step, Math::Vector4f *pos,
+    bool AdvanceAlongPath(CCArea *area, float step, Math::Vector4f *pos,
                           Math::Vector4f *dir); // 0x00A63F40
     void FollowPath(MovementUpdate *frame);     // 0x00A64350
     bool Update(MovementUpdate *update);        // 0x00A644E0

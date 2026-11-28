@@ -1923,9 +1923,8 @@ void CCParty::RebuildSelectedCreatures()
 }
 
 // FUNCTION: 0x00635FD0
-void CCParty::GatherMemberRooms(std::vector<unsigned int> *out, bool flag)
+void CCParty::GatherMemberRooms(ECBase::ECDynArray<int> *arr, bool flag)
 {
-    ECBase::ECDynArray<int> *arr = (ECBase::ECDynArray<int> *)out;
     unsigned int count = activePartyIds.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -2273,7 +2272,7 @@ bool CCParty::IsObjectInMemberRoom(void *obj)
     CCObject *o = (CCObject *)obj;
     CCPlaceable *room = o->AsPlaceable();
     ECBase::ECDynArray<int> v(0);
-    this->GatherMemberRooms((std::vector<unsigned int> *)&v, false);
+    this->GatherMemberRooms(&v, false);
     for (unsigned int i = 0; i < v.InlineSize(); ++i)
     {
         int id = o->roomId;

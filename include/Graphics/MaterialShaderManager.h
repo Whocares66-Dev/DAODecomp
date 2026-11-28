@@ -25,8 +25,12 @@ class MaterialShaderManager : public Graphics::IMemoryFootprint
     void AddPixelShader(Multithreading::SynchSafePointer<MaterialShader> shader);  // 0x004FE1A0
     void AddVertexShader(Multithreading::SynchSafePointer<MaterialShader> shader); // 0x004FE100
     static Graphics::MaterialShaderManager *Get();                                 // 0x004FE090
-    Multithreading::SynchSafePointer<Graphics::MaterialShader> GetPixelShader(const std::wstring &name);  // 0x004FE680
-    Multithreading::SynchSafePointer<Graphics::MaterialShader> GetVertexShader(const std::wstring &name); // 0x004FE7F0
+    // the name is an ECString (BinkVideo::CreateDrawResources 0x004D7540 builds it
+    // with ECString(const wchar_t *) 0x004C2480 and passes its address)
+    Multithreading::SynchSafePointer<Graphics::MaterialShader> GetPixelShader(
+        const ECBase::ECString &name); // 0x004FE680
+    Multithreading::SynchSafePointer<Graphics::MaterialShader> GetVertexShader(
+        const ECBase::ECString &name); // 0x004FE7F0
     Multithreading::SynchSafePointer<Graphics::MaterialShader> LoadVertexShader(
         const ECBase::ECString &name,
         const Multithreading::SynchSafePointer<MaterialShader> *existing); // 0x004FE3D0

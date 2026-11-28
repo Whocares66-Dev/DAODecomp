@@ -5,10 +5,7 @@
 #include <string.h>
 #include <time.h>
 
-// FUNCTION: 0x0041CB00
-Fesl::FeslDate::~FeslDate()
-{
-}
+// FUNCTION: 0x0041CB00 Fesl::FeslDate::~FeslDate
 
 // FUNCTION: 0x0041CF00 Fesl::FeslDate::`scalar deleting destructor'
 

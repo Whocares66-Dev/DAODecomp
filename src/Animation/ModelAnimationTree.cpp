@@ -364,7 +364,8 @@ void ModelAnimationTree::GetNodeNames(void *outVector)
 bool ModelAnimationTree::BindClip(void *clipHandle, void *nodes, void *out)
 {
     reinterpret_cast<ModelAnimation *>(reinterpret_cast<Stub *>(clipHandle)->GetDword_0x0())
-        ->BindTracks(*static_cast<const std::vector< ::Elem> *>(nodes), static_cast< ::OutTrack *>(out));
+        ->BindTracks(*static_cast<const ECBase::ECDynArray<GraphicsStructures::ExportValue> *>(nodes),
+                     static_cast<TrackCursor *>(out));
     return true;
 }
 

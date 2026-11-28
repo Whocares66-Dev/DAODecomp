@@ -149,21 +149,15 @@ unsigned int __cdecl FUN_00A09F80()
 }
 
 // FUNCTION: 0x00A09F90
-OC3Ent::Face::FxString *FUN_00A09F90(OC3Ent::Face::FxString *p)
+FxString FUN_00A09F90()
 {
-    volatile int zero;
-    __assume(p != 0);
-    zero = 0;
-    p->OC3Ent::Face::FxString::FxString(DAT_00B5728C, -1);
-    return p;
+    return FxString(DAT_00B5728C, -1);
 }
 
 // FUNCTION: 0x00A09FC0
-void *FUN_00A09FC0(OC3Ent::Face::FxString *out)
+FxString FUN_00A09FC0()
 {
-    volatile int zero = 0;
-    out->OC3Ent::Face::FxString::FxString("Bioware Edmonton Project", -1);
-    return out;
+    return FxString("Bioware Edmonton Project", -1);
 }
 
 } // namespace Face

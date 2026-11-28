@@ -2,6 +2,7 @@
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
 #include "Umbra/Library.h"
 #include "Graphics/RenderTarget.h"
 #include "Graphics/Texture.h"
@@ -55,15 +56,14 @@ void *__cdecl GetViewState();
 
 namespace Graphics
 {
+void *GetDirectDriver();
 class MaterialPass;
-}
+} // namespace Graphics
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 extern unsigned char g_rendererSceneEnabled;
-extern bool g_finalScenePass;
 
 namespace Graphics
 {
-void __cdecl SelectRenderThreadDriver(bool threaded);
 }
 
 extern unsigned int g_multisampleRequest;
@@ -647,6 +647,7 @@ unsigned int GetMinOfLimits(void)
 }
 } // namespace Renderer
 
+extern Renderer::RenderContext g_viewState;
 extern bool g_umbraInitialized;
 extern bool g_umbraDrawDisabled;
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
@@ -654,6 +655,8 @@ extern Renderer::EclipseUmbraServices *g_umbraServices;
 namespace Renderer
 {
 extern SubmissionQueueNULL *g_umbraSubmissionQueue;
+extern bool g_umbraSkippedForMultiGpu;
+void InitUmbra(bool toolset);
 void ShutdownUmbra();
 } // namespace Renderer
 
@@ -699,14 +702,26 @@ void __cdecl ResolveUmbraDepthPassIds(bool flag)
 }
 } // namespace Renderer
 
-// FUNCTION: 0x0045BEE0
-void Renderer::Renderer::DrawVisibleOnDirectDriver()
+// FUNCTION: 0x0045B4D0
+void Renderer::InitUmbra(bool toolset)
 {
-    if (g_finalScenePass)
+    if (!g_umbraInitialized)
     {
-        Graphics::SelectRenderThreadDriver(true);
+        Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetDirectDriver());
+        g_pUmbraRenderer = static_cast<IUmbraRenderer *>(driver->GetUmbraRenderer());
+        if (toolset)
+            g_umbraServices = new EclipseToolsetUmbraServices(g_pUmbraRenderer);
+        else
+            g_umbraServices = new EclipseUmbraServices(g_pUmbraRenderer);
+        Umbra::Library::init(static_cast<Umbra::LibraryDefs::MatrixFormat>(0),
+                             static_cast<Umbra::LibraryDefs::Configuration>(1), g_umbraServices);
+        g_umbraInitialized = true;
+        g_umbraSubmissionQueue = new SubmissionQueueNULL();
+        ResolveUmbraDepthPassIds(false);
+        Graphics::GraphicsCapabilitiesDriver *caps = driver->GetCapabilities();
+        g_umbraSkippedForMultiGpu = caps->gpuCount > 1;
     }
-    DrawVisible();
+    static_cast<Console::Console *>(Console::Console::Get())->SetField_0x7C(reinterpret_cast<int>(&g_viewState));
 }
 
 // FUNCTION: 0x00461990

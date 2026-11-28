@@ -2130,7 +2130,7 @@ void CCCreature::SetStealthEnabled(int enabled)
     if (enabled != 0)
     {
         timeSinceFullUpdate = -1.0f;
-        volume = SoundManager::Get()->stealthVolumeDb;
+        volume = SoundManager::Get()->ducking.stealthVolumeDb;
         if (g_clientExoApp->GetGameMode() != 9)
         {
             if (isInParty.Get() != 0)
@@ -7983,11 +7983,6 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
     }
 }
 
-static __forceinline void AddPooledCreature(CCArea *area, const std::wstring &name, unsigned int id)
-{
-    area->AddPooledObject(*reinterpret_cast<const ECBase::ECString *>(&name), id);
-}
-
 // From src/Game/0x006B6BC0_CCCreature_SetLocation.cpp
 // FUNCTION: 0x006B6BC0
 void CCCreature::SetLocation(CCArea *area, void *position, int flag)
@@ -8051,7 +8046,7 @@ void CCCreature::SetLocation(CCArea *area, void *position, int flag)
     SetEquippedItemsEffectsActive(true);
     if (area != 0 && creaturePoolRef.ptr != 0)
     {
-        AddPooledCreature(area, creaturePoolRef.GetName(), CGameObject_data.Get());
+        area->AddPooledObject(creaturePoolRef.GetName(), CGameObject_data.Get());
     }
     mapIconPosition.v = this->position.v;
 }

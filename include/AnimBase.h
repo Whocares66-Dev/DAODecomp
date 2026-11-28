@@ -164,7 +164,7 @@ class AnimBase
     virtual bool SetFlaggedMeshValue(int v);
     virtual void ForwardModel37(unsigned int arg);
     virtual void UpdateModelLoads();
-    virtual char LodLevelFromBand(int level, int band);
+    virtual char LodLevelFromBand(int level, bool band);
     virtual void ReleaseModelLod(int lod);
     virtual void SetModelFlags(unsigned int bits);
     virtual void ClearModelFlags(unsigned int bits);

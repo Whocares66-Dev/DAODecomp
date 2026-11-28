@@ -43,7 +43,7 @@ class Pathfinder
                            unsigned char *outMore);          // 0x00A4D030
     int CornerPass(Path *state, Path **holder);              // 0x00A4D110
     int RunLeg(Path *state, Path *path);                     // 0x00A4D1F0
-    int Setup(float *start, float *goal, Path *path);        // 0x00A4D8E0
+    int Setup(void *start, void *goal, Path *path);          // 0x00A4D8E0
     int ReplanLongRoute(float *goalPoint, Path *pathSearch); // 0x00A4DDA0
     int Step(void *, void *, Path **);                       // 0x00A4E1B0
 

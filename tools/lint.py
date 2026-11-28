@@ -75,7 +75,9 @@ def run_lint(strict=False):
                 line_no = text.count("\n", 0, m.start()) + 1
                 hard_errors.append(f"{rel}:{line_no}: {label}: {m.group(0)}")
 
-        if rel not in RAW_ASM_ALLOWLIST:
+        is_upstream_sdk = rel.startswith(("include/EASTL/", "include/EABase/"))
+
+        if rel not in RAW_ASM_ALLOWLIST and not is_upstream_sdk:
             m = RAW_ASM_RX.search(text)
             if m:
                 line_no = text.count("\n", 0, m.start()) + 1
@@ -93,8 +95,8 @@ def run_lint(strict=False):
                 else:
                     consolidated_standins.append(rel)
         elif p.suffix.lower() == ".h":
-            # Exclude VC8 explicit-specialization helper headers
-            if p.name != "VC8StringOperations.h":
+            # Exclude VC8 explicit-specialization helper headers and upstream open-source EA SDK headers
+            if p.name != "VC8StringOperations.h" and not is_upstream_sdk:
                 if workgraph.DIRTY.search(workgraph._strip_decl_only_std(text)):
                     header_standins.append(rel)
 

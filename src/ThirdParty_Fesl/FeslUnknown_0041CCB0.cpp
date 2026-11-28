@@ -10,11 +10,10 @@ namespace Fesl
 FeslUnknown_0041CCB0::FeslUnknown_0041CCB0()
 {
     if (!DAT_00BF1084)
-        text[0] = 0;
+        type[0] = 0;
     else
-        strncpy(text, DAT_00BF1084, sizeof(text));
-    unk20 = 0;
-    unk24 = 0;
+        strncpy(type, DAT_00BF1084, sizeof(type));
+    id = 0;
 }
 
 } // namespace Fesl

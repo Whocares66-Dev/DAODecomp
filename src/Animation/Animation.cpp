@@ -1,9 +1,14 @@
 #include "Animation/KeyTrack.h"
+#include "Animation/BlendNode.h"
+#include "OutTrack.h"
+#include "Animation/ModelAnimationNode.h"
 #include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
 #include "Math/PointUA4f.h"
 #include "Quaternion.h"
 #include <stdlib.h>
+
+typedef Animation::Animation AnimationController;
 
 void __cdecl FUN_00AD8980(void);
 
@@ -23,10 +28,34 @@ struct SampleWork
     Math::Float4 tmp;
 };
 
+__forceinline void CopyRotation(Math::Float4 &dest, const float *src)
+{
+    dest.x = src[0];
+    dest.y = src[1];
+    dest.z = src[2];
+    dest.w = src[3];
+}
+
+__forceinline void CopyRotation(float *dest, const float *src)
+{
+    dest[0] = src[0];
+    dest[1] = src[1];
+    dest[2] = src[2];
+    dest[3] = src[3];
+}
+
+__forceinline void CopyRotation(float *dest, const Math::Float4 &src)
+{
+    dest[0] = src.x;
+    dest[1] = src.y;
+    dest[2] = src.z;
+    dest[3] = src.w;
+}
+
 } // namespace
 
 // FUNCTION: 0x00810E30
-void Animation::AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight)
+void AnimationController::AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight)
 {
     *accum = *accum * *totalWeight;
     float sum = weight + *totalWeight;
@@ -35,20 +64,20 @@ void Animation::AccumulateWeightedFloat(float *accum, float *value, float *total
 }
 
 // FUNCTION: 0x00810E70
-void Animation::AddScaledFloat(float *dest, float *src, float scale)
+void AnimationController::AddScaledFloat(float *dest, float *src, float scale)
 {
     *dest = *src * scale + *dest;
 }
 
 // FUNCTION: 0x00810E90
-float *Animation::GetNeutralFloat()
+float *AnimationController::GetNeutralFloat()
 {
     static float s_value;
     return &s_value;
 }
 
 // FUNCTION: 0x00810F40
-void Animation::AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight, float weight)
+void AnimationController::AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight, float weight)
 {
     Math::Float4 a;
     Math::Float4 b;
@@ -70,7 +99,7 @@ void Animation::AccumulateWeightedVector4(void *accum, void *sample, float *tota
 }
 
 // FUNCTION: 0x00810FE0
-void Animation::AddScaledVector4(void *dest, void *vec, float scale)
+void AnimationController::AddScaledVector4(void *dest, void *vec, float scale)
 {
     int local_20[4];
     int local_10[4];
@@ -85,7 +114,7 @@ void Animation::AddScaledVector4(void *dest, void *vec, float scale)
 }
 
 // FUNCTION: 0x00811030
-void Animation::AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight, float weight)
+void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight, float weight)
 {
     Math::Vector4f *a = (Math::Vector4f *)accum;
     float *pw = totalWeight;
@@ -110,7 +139,7 @@ void Animation::AccumulateWeightedVector3(void *accum, void *sample, float *tota
 }
 
 // FUNCTION: 0x00811130
-void *Animation::AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight, float weight)
+void *AnimationController::AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight, float weight)
 {
     float sum = weight + *totalWeight;
     *totalWeight = sum;
@@ -132,7 +161,7 @@ void *Animation::AccumulateWeightedRotation(void *accum, void *quat, float *tota
 }
 
 // FUNCTION: 0x008111E0
-void Animation::ComposeAdditiveRotation(void *dest, void *quat, float weight)
+void AnimationController::ComposeAdditiveRotation(void *dest, void *quat, float weight)
 {
     float local_20[4];
     float local_10[4];
@@ -158,7 +187,7 @@ void Animation::ComposeAdditiveRotation(void *dest, void *quat, float weight)
 }
 
 // FUNCTION: 0x00811270
-float *Animation::GetNeutralVector3()
+float *AnimationController::GetNeutralVector3()
 {
     static float s_zero[3];
     static unsigned int s_guard;
@@ -173,14 +202,14 @@ float *Animation::GetNeutralVector3()
 }
 
 // FUNCTION: 0x008112A0
-float *Animation::GetNeutralVector4()
+float *AnimationController::GetNeutralVector4()
 {
     static Math::PointUA4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
     return (float *)&s_zero;
 }
 
 // FUNCTION: 0x008112E0
-float *Animation::GetNeutralRotation()
+float *AnimationController::GetNeutralRotation()
 {
     static unsigned int s_guard;
     static float s_identity[4];
@@ -198,11 +227,11 @@ float *Animation::GetNeutralRotation()
 
 // From src/Animation/0x00811330_Animation_SampleFloatTrack.cpp
 // FUNCTION: 0x00811330
-float Animation::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
+float AnimationController::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
 {
     float local;
-    reinterpret_cast<Animation::KeyTrack *>(this)->FindKeyPair((unsigned int *)&time, &local, (float *)&cache, time,
-                                                               cache);
+    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair((unsigned int *)&time, &local, (float *)&cache,
+                                                                         time, cache);
     float x = *(float *)&cache;
     float t = *(float *)&time;
     return (1.0f - x) * t + local * x;
@@ -210,12 +239,12 @@ float Animation::SampleFloatTrack(unsigned int time, unsigned short *cache, void
 
 // From src/Animation/0x00811A60_Animation_SampleVector3Track.cpp
 // FUNCTION: 0x00811A60
-void *Animation::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
 {
     Math::Vector4f key0;
     Math::Vector4f key1;
     float blend;
-    Animation::KeyTrack *track = (Animation::KeyTrack *)this;
+    AnimationController::KeyTrack *track = (AnimationController::KeyTrack *)this;
     track->FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
     float *o = (float *)out;
     const float *e = (const float *)entry;
@@ -242,7 +271,7 @@ void *Animation::SampleVector3Track(void *out, unsigned int time, unsigned short
 
 // From src/Animation/0x00811B20_Animation_SampleVector4Track.cpp
 // FUNCTION: 0x00811B20
-void *Animation::SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsigned short *cache, void *entry)
 {
     Math::Float4 key0;
     Math::Float4 key1;
@@ -250,8 +279,8 @@ void *Animation::SampleVector4Track(void *out, unsigned int time, unsigned short
     // The x86 Scaled implementation returns its output pointer in EAX.
     typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
     const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
-    reinterpret_cast<Animation::KeyTrack *>(this)->FindKeyPair((unsigned int *)&key0, (float *)&key1, (float *)&cache,
-                                                               time, cache);
+    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair((unsigned int *)&key0, (float *)&key1,
+                                                                         (float *)&cache, time, cache);
     w.a.x = key0.x;
     w.a.y = key0.y;
     w.a.z = key0.z;
@@ -266,4 +295,66 @@ void *Animation::SampleVector4Track(void *out, unsigned int time, unsigned short
                                              reinterpret_cast<Math::Vector4f *>(&w.b), 1.0f - *(float *)&cache))
         ->Add(out, other);
     return out;
+}
+
+// FUNCTION: 0x00544700
+void AnimationController::BlendTreeRotation(void *output, void *entries, unsigned int count, void *tracks,
+                                            unsigned int base)
+{
+    Math::Float4 sample;
+    Math::Float4 accum;
+    float total;
+    Math::Float4 &out = *static_cast<Math::Float4 *>(output);
+    CopyRotation(out, neutral);
+    accum.x = 0.0f;
+    accum.y = 0.0f;
+    accum.z = 0.0f;
+    accum.w = 1.0f;
+    sample.x = 0.0f;
+    sample.y = 0.0f;
+    sample.z = 0.0f;
+    sample.w = 1.0f;
+    *static_cast<volatile float *>(&total) = 0.0f;
+    ::Animation::BlendNode *nodes = static_cast< ::Animation::BlendNode *>(entries);
+    {
+        ::Animation::BlendNode *node = nodes;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            if (node->childCount == 0)
+            {
+                OutTrack *track = &static_cast<OutTrack *>(tracks)[node->track + base];
+                if (track->keys != 0)
+                {
+                    Math::Float4 buffer;
+                    const Math::Float4 *rotation = static_cast<const Math::Float4 *>(
+                        track->keys->SampleRotation(&buffer, node->time, &track->cache, node->sample));
+                    CopyRotation(node->rotation, *rotation);
+                }
+                else
+                {
+                    CopyRotation(node->rotation, neutral);
+                }
+            }
+            else
+            {
+                ::Animation::BlendNode *first = &nodes[node->firstChild];
+                CopyRotation(accum, first->rotation);
+                total = first->weight;
+                unsigned int j = 1;
+                if (1 < static_cast<unsigned int>(node->childCount))
+                {
+                    do
+                    {
+                        CopyRotation(sample, nodes[node->firstChild + j].rotation);
+                        AccumulateWeightedRotation(&accum, &sample, &total, nodes[node->firstChild + j].weight);
+                        ++j;
+                    } while (j < static_cast<unsigned int>(node->childCount));
+                }
+                CopyRotation(node->rotation, accum);
+            }
+            ++node;
+        }
+    }
+    if (count > 0)
+        CopyRotation(out, nodes[count - 1].rotation);
 }
