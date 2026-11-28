@@ -1,15 +1,5 @@
 #pragma once
-
-namespace Gff4
-{
-struct Vector4
-{
-    float x, y, z, w;
-    Vector4(const Vector4 &o) : x(o.x), y(o.y), z(o.z), w(o.w)
-    {
-    }
-};
-} // namespace Gff4
+#include "Math/Vector4f.h"
 
 namespace Gff4
 {
@@ -18,11 +8,13 @@ class ValueRef
 {
   public:
     float ReadFloat();
-    Vector4 ReadVector4();
+    // 16-aligned: LoadFBEffectFromGFF 0x00457DF0 aligns its frame for the result
+    Math::Vector4f ReadVector4();
     unsigned int ReadDword();
     void *ReadString(void *outWString);
     ValueBlock *block; // +0x0
     int unk4;          // +0x4 own, 4 files; also: ? length (used, 1 files)
     int offset;        // +0x8 own, 3 files; also: unsigned int offset (own, 1 files)
+    unsigned int type; // +0xC the field's type word (StructReader::GetValueRefById 0x00455CF0 writes it)
 };
 } // namespace Gff4

@@ -30,6 +30,13 @@ static __forceinline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
 
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
+// The template body, as every unit including the original header saw it
+// (EncodeFirstLevel 0x00A4EFB0 calls <unsigned char> 0x00474F20).
+template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
+{
+    return this->size();
+}
+
 template <> void std::vector<int>::resize(unsigned, int);
 template <> void std::vector<Block>::resize(unsigned int, Block);
 template <> void std::vector<unsigned int>::push_back(const unsigned int &);
@@ -291,6 +298,65 @@ void MapAbstractionBuilder::SetParentEntrance(const std::vector<Block> &offsets,
     MapAbstractionBuilder *self = this;
     unsigned int idx = offsets[block].offset - k - 1;
     self->WriteByte(idx, value, bytes);
+}
+
+// FUNCTION: 0x00A4EFB0
+void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, void *bytes)
+{
+    std::vector<Block> *table = (std::vector<Block> *)blockTable;
+    std::vector<unsigned char> *data = (std::vector<unsigned char> *)bytes;
+    table->erase(table->begin(), table->end());
+    VectorStorage<unsigned char> &raw = Storage(*data);
+    unsigned char *byteEnd = raw.last;
+    if (raw.first > byteEnd)
+        _invalid_parameter_noinfo();
+    unsigned char *byteBegin = raw.first;
+    if (byteBegin > raw.last)
+        _invalid_parameter_noinfo();
+    if (byteBegin != byteEnd)
+    {
+        int remaining = raw.last - byteEnd;
+        unsigned char *newEnd = byteBegin + remaining;
+        if (remaining > 0)
+            memmove_s(byteBegin, remaining, byteEnd, remaining);
+        raw.last = newEnd;
+    }
+
+    table->resize(listB.size());
+    unsigned offset = 0;
+    for (unsigned block = 0; block < listB.size(); ++block)
+    {
+        unsigned edgeTotal = edges[block].size();
+        data->resize(((ECBase::ECDynArray<unsigned char> *)bytes)->GetCount() + counts[block] * 2 + edgeTotal +
+                         counts[block],
+                     0);
+
+        unsigned edgeCount = 0;
+        (*table)[block].entranceCount = (unsigned char)counts[block];
+        offset += counts[block];
+        (*table)[block].offset = (unsigned short)offset;
+
+        int region = 0;
+        unsigned centre = offset, back = centre - 1;
+        for (; region < counts[block]; ++region)
+        {
+            WriteByte(back, 255, bytes);
+            WriteByte(centre, (unsigned char)FindRegionCentreCell(block, region + 1), bytes);
+            for (unsigned j = 0; j < edges[block].size(); ++j)
+            {
+                if (edges[block][j].fromRegion == region)
+                {
+                    EdgeRecord *edge = &edges[block][j];
+                    WriteByte(offset + counts[block] * 2 + edgeCount, EncodeEdgeByte((int *)edge), bytes);
+                    ++edgeCount;
+                }
+            }
+            WriteByte(centre + 1, (unsigned char)edgeCount, bytes);
+            --back;
+            centre += 2;
+        }
+        offset += edgeCount + (*table)[block].entranceCount * 2;
+    }
 }
 
 // FUNCTION: 0x00A4F3C0

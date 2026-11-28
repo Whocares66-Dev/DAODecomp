@@ -13,6 +13,7 @@
 // void* are the proven ABI where the pointee type is not settled yet.
 #include "Gff4/TypeWord.h"
 
+class Quaternion;
 class LocString;
 namespace ECBase
 {
@@ -95,8 +96,7 @@ class BlockRef
     float GetFloat(unsigned int fieldId, const float &defaultValue); // 0x006315C0
     void *ReadVector3ById(void *out, unsigned int label,
                           void *defaultValue); // 0x005FF7A0
-    void *GetQuaternion(void *out, unsigned int fieldId,
-                        void *defaultValue); // 0x00697C10
+    Quaternion GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue); // 0x00697C10
     ECBase::ECString GetStringById(unsigned int id,
                                    const ECBase::ECString &defaultValue);                     // 0x00479960
     __declspec(noalias) ECBase::ECString GetStringById(unsigned int id, void **defaultValue); // 0x00479960
@@ -154,7 +154,7 @@ class BlockRef
     void *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
     void SetListElementVector4(unsigned int index,
                                const void *vec4);                  // 0x00A5A960
-    void *GetListElementQuaternion(void *out, unsigned int index); // 0x00A5B330
+    Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330
     void SetListElementString(int index, void *str);               // 0x0069BE50
     ECBase::ECString GetListElementString(int index);              // 0x0069BDE0
 };

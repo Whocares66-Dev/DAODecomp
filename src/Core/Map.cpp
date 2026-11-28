@@ -131,3 +131,22 @@ HandleMap::Tree::_Mybase::iterator HandleMap::Tree::_Mybase::erase(HandleMap::Tr
 
 // FUNCTION: 0x007BD760 Map<unsigned int,RefHandle>::~Map
 template void std::_Destroy<HandleMap>(HandleMap *);
+
+typedef ECBase::ECDynArray<unsigned int> RoomDoorIds;
+// The tree and array calls in this constructor are out of line.
+template <> RoomDoorIds::ECDynArray(unsigned int);
+template <> RoomDoorIds &RoomDoorIds::operator=(const RoomDoorIds &);
+template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template <> inline RoomDoorIds::~ECDynArray()
+{
+}
+
+#include "RoomDoorMap.h"
+typedef RoomDoorMap::Base RoomDoorMapStorage;
+typedef RoomDoorMapStorage::Tree::_Mybase RoomDoorTree;
+template <> RoomDoorTree::_Nodeptr RoomDoorTree::_Buynode();
+template <> void RoomDoorTree::_Tidy();
+
+// The room-door map leaves the default key untouched.
+// FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map
+template RoomDoorMapStorage::Map(RoomDoorIds);

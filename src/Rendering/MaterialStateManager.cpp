@@ -171,8 +171,8 @@ void Graphics::MaterialStateManager::LoadDefaults()
         int entryCount = entries.size();
         for (int i = 0; i < entryCount; ++i)
         {
-            if (!entries[i].useIndex)
-                defaultSamplerStates[entries[i].stage][entries[i].state] = entries[i].value;
+            if (!entries[i].useSamplerName)
+                defaultSamplerStates[entries[i].samplerStage][entries[i].samplerState] = entries[i].samplerStateValue;
         }
     }
 }
@@ -263,20 +263,20 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
 
     for (MaterialSamplerState *it = samplerBegin; it != samplerEnd; ++it)
     {
-        if (it->useIndex == 0)
+        if (it->useSamplerName == 0)
         {
-            int &s = it->state;
-            samplerStateOverrides[it->stage * 12 + s] = (defaultSamplerStates[it->stage][s] != it->value);
-            driver->SetSamplerState(it->stage, s, it->value);
+            int &s = it->samplerState;
+            samplerStateOverrides[it->samplerStage * 12 + s] = (defaultSamplerStates[it->samplerStage][s] != it->samplerStateValue);
+            driver->SetSamplerState(it->samplerStage, s, it->samplerStateValue);
         }
         else
         {
-            unsigned short index = it->index;
+            unsigned short index = it->samplerIndex;
             if (index != 0xffff)
             {
-                samplerStateOverrides[index * 12 + it->state] =
-                    (defaultSamplerStates[index][(volatile int &)it->state] != it->value);
-                driver->SetSamplerState(index, it->state, it->value);
+                samplerStateOverrides[index * 12 + it->samplerState] =
+                    (defaultSamplerStates[index][(volatile int &)it->samplerState] != it->samplerStateValue);
+                driver->SetSamplerState(index, it->samplerState, it->samplerStateValue);
             }
         }
     }

@@ -66,45 +66,6 @@ static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBas
     return const_cast<ECBase::ECString &>(value) != const_cast<ECBase::ECString *>(&other);
 }
 
-template <class Word> class __declspec(align(4)) OptionTextStorage
-{
-    Word storage[sizeof(ECBase::ECString) / sizeof(Word)];
-
-  public:
-    // the string built in place from narrow text (0x004C4140); callers use the
-    // storage's address, not the constructor's result
-    __forceinline explicit OptionTextStorage(const char *text)
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECString::ECString(text);
-    }
-    __forceinline OptionTextStorage(SmartData::IAttribute *attr)
-    {
-        attr->GetText(storage);
-    }
-    __forceinline OptionTextStorage(SmartData::IAttribute *attr, ECBase::ECString *&result)
-    {
-        result = static_cast<ECBase::ECString *>(attr->GetText(storage));
-    }
-    __forceinline ~OptionTextStorage()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-    }
-    __forceinline ECBase::ECString *Ptr()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-    __forceinline const ECBase::ECString &Text() const
-    {
-        return *reinterpret_cast<const ECBase::ECString *>(storage);
-    }
-    __forceinline const wchar_t *c_str() const
-    {
-        return reinterpret_cast<const ECBase::ECString *>(storage)->c_str();
-    }
-};
-
-typedef OptionTextStorage<wchar_t> OptionText;
-
 static __forceinline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
 {
     void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
@@ -254,9 +215,7 @@ static __forceinline void WriteOptionDefault(IniFile *ini, SmartData::IAttribute
                                              const ECBase::ECString &key, const ECBase::ECString &file,
                                              const ECBase::ECString &section)
 {
-    ECBase::ECString *result;
-    OptionTextStorage<unsigned int> text(attribute, result);
-    ini->WriteIniString(*result, file, section, key);
+    ini->WriteIniString(attribute->GetText(), file, section, key);
 }
 
 // FUNCTION: 0x005DE2B0
@@ -298,14 +257,14 @@ void CClientOptions::SaveGroupToIni(unsigned int group, IniFile *ini)
     {
         ECBase::ECString &name = v874[group][i];
         SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(group));
-        OptionText current(static_cast<SmartData::IAttribute *>(
-            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(&name))));
+        ECBase::ECString current = static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(&name)))->GetText();
         SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(group));
-        OptionText saved(static_cast<SmartData::IAttribute *>(
-            reinterpret_cast<Stub *>(savedTab)->CallVirtualSlot0(savedTab->GetMemberId(&name))));
-        if (current.Ptr()->operator!=(saved.Ptr()))
+        ECBase::ECString saved = static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(savedTab)->CallVirtualSlot0(savedTab->GetMemberId(&name)))->GetText();
+        if (current != &saved)
         {
-            ini->WriteIniString(*current.Ptr(), str550 + L"DragonAge.ini", s_groupNames[group], name);
+            ini->WriteIniString(current, str550 + L"DragonAge.ini", s_groupNames[group], name);
         }
     }
     if (group == 2)
@@ -343,11 +302,11 @@ void CClientOptions::SendOptionTelemetry(unsigned int tab, ECBase::ECString *nam
     {
         SmartData::IAttribute *curTab = TabAttribute(*tabs.GetOrDefault(tab));
         // This call uses the executable's shared slot-zero thunk out of line.
-        OptionText current(static_cast<SmartData::IAttribute *>(
-            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(name))));
+        ECBase::ECString current = static_cast<SmartData::IAttribute *>(
+            reinterpret_cast<Stub *>(curTab)->CallVirtualSlot0(curTab->GetMemberId(name)))->GetText();
         SmartData::IAttribute *savedTab = TabAttribute(*g_ClientOptionsSaved->tabs.GetOrDefault(tab));
-        OptionText saved(FindOptionMember(savedTab, savedTab->GetMemberId(name)));
-        if (current.Ptr()->operator!=(saved.Ptr()))
+        ECBase::ECString saved = FindOptionMember(savedTab, savedTab->GetMemberId(name))->GetText();
+        if (current != &saved)
         {
             ECBase::ECString message;
             ECBase::ECString::Format(&message, L"%u/%s", id, current.c_str());
@@ -419,8 +378,6 @@ void CClientOptions::ApplyVideoSelections()
 void SetGraphicsDetailLevel(int level); // 0x00458EB0
 void SetTextureQuality(int level);      // 0x00459060
 
-// The option names and texts ApplyChangedOptions compares, in place.
-typedef OptionTextStorage<int> OptionValueText;
 // A tab's option by name: the tab from the array's inline bounds check or
 // from its out-of-line At.
 static __forceinline SmartData::IAttribute *FindTabOption(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
@@ -434,39 +391,33 @@ static __forceinline SmartData::IAttribute *FindTabOptionAt(ECBase::ECDynArray<S
     return (*static_cast<SmartData::SmartObject **>(tabs->At(tab)))->FindMemberByName(name);
 }
 static __forceinline void FindOptionPair(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
-                                         const OptionValueText &name, const OptionValueText &savedName,
+                                         const ECBase::ECString &name, const ECBase::ECString &savedName,
                                          SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
 {
-    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName.Text());
-    current = FindTabOption(tabs, tab, name.Text());
+    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
+    current = FindTabOption(tabs, tab, name);
 }
 static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::SmartObject *> *own, unsigned int tab,
-                                             const OptionValueText &name, const OptionValueText &savedName,
+                                             const ECBase::ECString &name, const ECBase::ECString &savedName,
                                              SmartData::IAttribute *&saved, SmartData::IAttribute *&current,
                                              ECBase::ECDynArray<SmartData::SmartObject *> *&tabs)
 {
-    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName.Text());
+    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
     tabs = own;
-    current = FindTabOption(tabs, tab, name.Text());
+    current = FindTabOption(tabs, tab, name);
 }
 static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
-                                           const OptionValueText &name, const OptionValueText &savedName,
+                                           const ECBase::ECString &name, const ECBase::ECString &savedName,
                                            SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
 {
     saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))
-                ->FindMemberByName(savedName.Text());
-    current = FindTabOptionAt(tabs, tab, name.Text());
+                ->FindMemberByName(savedName);
+    current = FindTabOptionAt(tabs, tab, name);
 }
-static __forceinline bool TextChanged(const OptionValueText &, const OptionValueText &, ECBase::ECString *current,
-                                      ECBase::ECString *saved)
-{
-    return *current != saved;
-}
-// Whether an option's text differs from the saved options'. Every string stays
-// alive to the end of the enclosing condition.
+// Keep both option texts alive until the end of the condition.
 #define OPTION_CHANGED(find, tab, key)                                                                                 \
-    (find(tab, OptionValueText(key), OptionValueText(key), saved, current),                                            \
-     TextChanged(OptionValueText(current, currentText), OptionValueText(saved, savedText), currentText, savedText))
+    (find(tab, key, key, saved, current),                                            \
+     IsDifferent(current->GetText(), saved->GetText()))
 #define FIND_OWN(tab, name, savedName, saved, current) FindOptionPair(&tabs, tab, name, savedName, saved, current)
 #define FIND_INIT(tab, name, savedName, saved, current)                                                                \
     FindOptionPairInit(&this->tabs, tab, name, savedName, saved, current, groups)
@@ -478,8 +429,6 @@ void CClientOptions::ApplyChangedOptions()
 {
     SmartData::IAttribute *saved;
     SmartData::IAttribute *current;
-    ECBase::ECString *savedText;
-    ECBase::ECString *currentText;
 
     if (WorldDatabase::Get())
     {

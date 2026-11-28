@@ -2,22 +2,43 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
+#include <wchar.h>
 
 typedef std::_Tree<std::_Tmap_traits<AnimTbi::BlendMap::key_type, void *, AnimTbi::BlendMap::key_compare,
                                      AnimTbi::BlendMap::allocator_type, false> >
     BlendTree;
 template <> BlendTree::_Nodeptr BlendTree::_Buynode();
 template <> std::pair<BlendTree::iterator, bool> BlendTree::insert(const BlendTree::value_type &);
+template <> BlendTree::iterator BlendTree::find(const BlendTree::key_type &);
 extern unsigned int DAT_00AF046C;
-
-struct CurveListRef
-{
-    char *base;
-    int offset;
-};
 
 AnimTbi::BlendCurves::~BlendCurves()
 {
+}
+
+// Clip names come from different resources, so compare the text of each name.
+// FUNCTION: 0x00A68FF0
+int AnimTbi::BlendKey::operator<(const BlendKey &other) const
+{
+    int fromOrder = wcscmp(fromClip, other.fromClip);
+    return fromOrder < 0 || (fromOrder == 0 && wcscmp(toClip, other.toClip) < 0);
+}
+
+// FUNCTION: 0x00A692A0
+void *&AnimTbi::BlendCurves::FindValueAddress(const BlendMap::key_type &key)
+{
+    BlendMap::iterator entry;
+    entry = entries.find(key);
+    if (entry != entries.end())
+        return entry->second;
+    return defaultCurve;
+}
+
+// FUNCTION: 0x00A69300
+void *AnimTbi::FindBlendCurve(void *fromClip, void *toClip)
+{
+    const BlendKey key(static_cast<const wchar_t *>(fromClip), static_cast<const wchar_t *>(toClip));
+    return blendCurves.FindValueAddress(key);
 }
 
 // FUNCTION: 0x00A69460
@@ -54,11 +75,11 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
                 Gff4::Field *toField = element.GetTemplateView(&toTemplate)->FindFieldById(0xfc0);
                 const wchar_t *to = static_cast<const wchar_t *>(element.ReadStringPtr(toField, &defaultTo));
                 Gff4::Field *curveField = element.GetTemplateView(&curveTemplate)->FindFieldById(0xfc1);
-                CurveListRef curve;
+                Gff4::StructReader::ListPointer curve;
                 element.MakeListReader(&curve, curveField);
-                if (curve.base != 0 && curve.offset != -1)
+                if (curve.data != 0 && curve.offset != -1)
                 {
-                    unsigned int *data = reinterpret_cast<unsigned int *>(curve.base + curve.offset);
+                    unsigned int *data = reinterpret_cast<unsigned int *>(curve.data + curve.offset);
                     if (*data == 8)
                     {
                         blendCurves.entries.insert(BlendMap::value_type(BlendMap::key_type(from, to), data + 1));

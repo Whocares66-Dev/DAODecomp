@@ -97,7 +97,8 @@ class ECString : public PoolString
     int Find(const wchar_t *chars, unsigned start);       // 0x004C0FB0
     unsigned int Crc32();                                 // 0x004C1150
     unsigned int LowerCaseCrc32();                        // 0x005CC6F0
-    void Insert(const wchar_t *value, unsigned position); // 0x004C25F0
+    void Insert(const ECString &value, unsigned position); // 0x004C25D0
+    void Insert(const wchar_t *value, unsigned position);  // 0x004C25F0
     ECString *Assign(const wchar_t *value);               // 0x004C2AD0
     void AssignUtf8(const char *);                        // 0x004C2BF0
     std::string ToUtf8();                                 // 0x004C2CC0

@@ -2,6 +2,7 @@
 #include "CBWCBlowFish/Block.h"
 #include "Gff4/File.h"
 #include "LocString.h"
+#include "Quaternion.h"
 #include "Map.h"
 #include "ECMemory/Pools.h"
 #include <string.h>
@@ -393,19 +394,21 @@ void *__cdecl Gff4::Block::ReadQuaternion(void *out, void *file, int offset)
 }
 
 // FUNCTION: 0x00697AA0
-void *Gff4::Block::ReadQuaternionChecked(void *out, unsigned int offset, TypeWord typeWord)
+Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord typeWord)
 {
-    if (offset + 0x10 <= this->size)
+    Quaternion result;
+    if (offset + 0x10 <= size)
     {
-        ReadQuaternion(out, this, offset);
-        return out;
+        ReadQuaternion(&result, this, offset);
     }
-    float *f = (float *)out;
-    f[0] = 0.0f;
-    f[1] = 0.0f;
-    f[2] = 0.0f;
-    f[3] = 1.0f;
-    return out;
+    else
+    {
+        result.x = 0.0f;
+        result.y = 0.0f;
+        result.z = 0.0f;
+        result.w = 1.0f;
+    }
+    return result;
 }
 
 // FUNCTION: 0x006A4D50

@@ -17,6 +17,7 @@
 #include "Gff4/TypeWord.h"
 #include <xmmintrin.h>
 #include <string>
+class Quaternion;
 class LocString;
 namespace ECBase
 {
@@ -83,8 +84,7 @@ class Block
                                          TypeWord typeWord); // 0x00643980
     static void *__cdecl ReadQuaternion(void *out, void *file,
                                         int offset); // 0x006969D0
-    void *ReadQuaternionChecked(void *out, unsigned int offset,
-                                TypeWord typeWord); // 0x00697AA0
+    Quaternion ReadQuaternionChecked(unsigned int offset, TypeWord typeWord); // 0x00697AA0
     unsigned short ReadUInt16Checked(unsigned int offset,
                                      TypeWord typeWord); // 0x006EB700
 

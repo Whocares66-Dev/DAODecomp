@@ -1,4 +1,5 @@
 #include "ECResMan/ResourceSource.h"
+#include "ECResMan/NameList.h"
 #include "Stub.h"
 
 template <> void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
@@ -154,7 +155,7 @@ void *ECResMan::ResourceSource::Find(void *name)
 // FUNCTION: 0x004E6A90
 bool ECResMan::ResourceSource::ListNames(NameList *names, String *type, unsigned char loaded, unsigned unread)
 {
-    NameList found;
+    NameList found((ECBase::ECString()));
     ECBase::ECString suffix;
     ECBase::ECString *typeName = reinterpret_cast<ECBase::ECString *>(type);
     unsigned count = typeName->size();
@@ -179,7 +180,7 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, String *type, unsigned
             if (count == 0 || resource->name.EndsWith((void *)&suffix, count) == true)
             {
                 if (!names->Contains(*name))
-                    found.items.push_back(*name);
+                    found.push_back(*name);
             }
         }
         map.Next(cursor);

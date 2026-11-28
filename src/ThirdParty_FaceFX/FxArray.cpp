@@ -53,6 +53,7 @@ template <class T> static __forceinline void ConstructInline(T *destination, con
 }
 
 void CopyConstructMasterBoneEntry(FxMasterBoneListEntry *, const FxMasterBoneListEntry *);
+void FUN_00A1AA50(FxCompiledFaceGraphLink *destination, const FxCompiledFaceGraphLink *source);
 void FUN_00A1AAB0(FxCompiledFaceGraphLink *);
 FxArchive &FUN_00A1A880(FxArchive &, FxCompiledFaceGraphLink &);
 
@@ -64,13 +65,6 @@ template <class T> static __forceinline T *AllocateArrayStorage(unsigned int len
 template <> __forceinline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
 {
     data = AllocateArrayStorage<FxMasterBoneListEntry>(length);
-    capacity = length;
-    count = 0;
-}
-
-template <> __forceinline FxArray<FxCompiledFaceGraphLink>::FxArray(unsigned int length)
-{
-    data = AllocateArrayStorage<FxCompiledFaceGraphLink>(length);
     capacity = length;
     count = 0;
 }
@@ -1271,6 +1265,45 @@ void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end)
             first->~ClassVersion();
 }
 
+// FUNCTION: 0x00A1ACD0
+template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFaceGraphLink &value)
+{
+    if (count >= capacity)
+    {
+        unsigned length;
+        if (!capacity)
+            length = 1;
+        else
+            length = capacity * 2;
+        FxArrayStorage<FxCompiledFaceGraphLink> replacement(length);
+        while (replacement.count < count)
+        {
+            const FxCompiledFaceGraphLink *source = data + replacement.count;
+            FxCompiledFaceGraphLink *destination = replacement.data + replacement.count;
+            new (destination) FxCompiledFaceGraphLink(*source);
+            ++replacement.count;
+        }
+        FUN_00A1AA50(replacement.data + replacement.count, &value);
+        // Keep the capacity reload ahead of the pointer store.
+        FxCompiledFaceGraphLink *oldData = data;
+        _ReadWriteBarrier();
+        data = replacement.data;
+        replacement.data = oldData;
+        unsigned oldCapacity = capacity;
+        capacity = replacement.capacity;
+        replacement.capacity = oldCapacity;
+        _ReadWriteBarrier();
+        unsigned oldCount = count;
+        count = replacement.count + 1;
+        replacement.count = oldCount;
+    }
+    else
+    {
+        FUN_00A1AA50(data + count, &value);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A1AE20
 template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &archive)
 {
@@ -1289,7 +1322,8 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
     }
     else
     {
-        FxArray pending(length);
+        typedef FxArrayStorage<FxCompiledFaceGraphLink> Storage;
+        Storage pending(length, Storage::storeImmediately);
         for (unsigned i = 0; i < length; ++i)
         {
             FUN_00A1AAB0(pending.data + i);
@@ -1301,6 +1335,19 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
         FxSwap(count, pending.count);
     }
     return archive;
+}
+
+// FUNCTION: 0x00A1B180
+template <> FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other)
+    : FxArrayStorage<FxCompiledFaceGraphLink>(other.count)
+{
+    while (count < other.count)
+    {
+        const FxCompiledFaceGraphLink *source = other.data + count;
+        FxCompiledFaceGraphLink *destination = data + count;
+        new (destination) FxCompiledFaceGraphLink(*source);
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A1B250

@@ -211,9 +211,9 @@ CClientOptions::CClientOptions()
     AddNamedMember(L"AntialiasIndex", &antialiasIndex);
     AddNamedMember(L"AnisotropicIndex", &anisotropicIndex);
 
-    Observe(static_cast<Messages::IObservable *>(&gamma));
-    Observe(static_cast<Messages::IObservable *>(&screenResIndex));
-    Observe(static_cast<Messages::IObservable *>(&swapMouseButtons));
+    Observe(&gamma);
+    Observe(&screenResIndex);
+    Observe(&swapMouseButtons);
 
     str550.Assign(L".\\");
     wchar_t pathBuf[MAX_PATH];

@@ -205,23 +205,6 @@ PRCInstalledContent::~PRCInstalledContent()
 
 // From src/Online/0x0047A700_OnlineFeatures_GetAchievement.cpp
 // Candidate for 0x0047A700 OnlineFeatures::GetAchievement.
-
-namespace ECBase
-{
-template <class T> class ECDynArray
-{
-  public:
-    void *At(unsigned int index);
-    unsigned int Size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    int unk0;
-    T *first;
-    T *last;
-};
-} // namespace ECBase
-
 class OnlineFeatures
 {
   public:
@@ -246,7 +229,7 @@ void *OnlineFeatures::GetAchievement(void *out, int index)
     volatile int dead = 0;
     if (index >= 0)
     {
-        if (index < (int)achievements.Size())
+        if (index < (int)achievements.InlineSize())
         {
             void *src = achievements.At(index);
             ((Achievement *)out)->Achievement::Achievement(*(Achievement *)src);

@@ -2,6 +2,7 @@
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
 #include "PopupData.h"
+#include "Graphics/IRenderableNode.h"
 #include "CCArea.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Stub.h"
@@ -147,7 +148,6 @@ void *__stdcall IntToStaticString(int unused, int value)
 #include "CCCreature.h"
 #include "CAppearance.h"
 #include "CRules.h"
-#include "Graphics/IRenderableNode.h"
 extern CRules *g_rules;
 namespace GUI
 {

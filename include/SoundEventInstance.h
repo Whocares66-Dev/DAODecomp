@@ -77,14 +77,13 @@ class SoundEventInstance
     bool Resolve(const std::wstring &path, bool a, bool b, bool c); // 0x005BA530
     bool Resolve(const ECBase::ECString &path, bool a, bool b,
                  bool c);                         // 0x005BA530
-    bool Start(int startArg, bool cutsceneScale); // 0x005BAC80
+    bool Start(bool startPaused, bool cutsceneScale); // 0x005BAC80
     void PinProject(bool pin);                    // 0x005BAF30
     Vector3 GetPosition();                        // 0x005B67A0
     static bool __cdecl LessByDistance(SoundEventInstance *a,
                                        SoundEventInstance *b); // 0x005B6180
 
-    int unk00;                                            // +0x00
-    int unk04;                                            // +0x04
+    unsigned long long lengthMs;                         // +0x00
     float timeSinceStart;                                 // +0x08
     float timeAudible;                                    // +0x0C
     float maxDistance;                                    // +0x10

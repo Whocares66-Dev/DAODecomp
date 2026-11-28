@@ -352,6 +352,32 @@ template <> void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromTe
     Set(value);
 }
 
+// VC8 emits this copy routine out of line for the named-member map.
+typedef AttributeMembers::Base::_Mybase AttributeMemberHash;
+// FUNCTION: 0x0040ABF0 stdext::_Hash::_Copy
+template void AttributeMemberHash::_Copy(const AttributeMemberHash &);
+
+// FUNCTION: 0x004134C0
+void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::MembersFromString(void *, AttributeMembers *out)
+{
+    AttributeMembers members;
+    // Copy the table contents and preserve the destination map's defaults.
+    out->Base::operator=(members);
+}
+
+// FUNCTION: 0x00413550
+void *SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Set(void *input)
+{
+    const AttributeMembers &members = *static_cast<const AttributeMembers *>(input);
+    if (value != members)
+    {
+        value.Base::operator=(members);
+        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
+        (this->*notify)(this);
+    }
+    return this;
+}
+
 // FUNCTION: 0x00413590
 void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::SetFromText(void *text)
 {

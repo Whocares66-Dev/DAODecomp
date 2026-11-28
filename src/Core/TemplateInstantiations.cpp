@@ -19,16 +19,6 @@
 #include <set>
 #include "Math/Vector4f.h"
 
-struct Compare : stdext::hash_compare<unsigned int>
-{
-    Compare &operator=(const Compare &)
-    {
-        return *this;
-    }
-};
-typedef stdext::_Hmap_traits<unsigned int, int, Compare, std::allocator<std::pair<const unsigned int, int> >, false>
-    Traits;
-
 namespace SmartData
 {
 class IAttribute;
@@ -149,10 +139,6 @@ template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Relea
 // FUNCTION: 0x00541980 ECBase::ECDynArray<unsigned int>::operator=
 template ECBase::ECDynArray<unsigned int> &ECBase::ECDynArray<unsigned int>::operator=(
     const ECBase::ECDynArray<unsigned int> &);
-
-// From src/Core/0x0040ABF0_ECBase_ECHashMap_operator.cpp
-// FUNCTION: 0x0040ABF0 stdext::_Hash::_Copy
-template class stdext::_Hash<Traits>;
 
 // From src/Core/0x00413100_ECBase_ECHashMap_Insert.cpp
 // FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert

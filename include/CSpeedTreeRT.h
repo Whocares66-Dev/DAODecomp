@@ -115,6 +115,10 @@ class CSpeedTreeRT
         float kindAlpha2, kindAlpha3, fade;
         SLodValues();
     };
+    void GetGeometry(SGeometry &geometry, unsigned int kind); // 0x0090A3FE
+    void GetMapBank(SMapBank &maps) const;                     // 0x0090A476
+    EWindMethod GetBranchWindMethod() const;                   // 0x0090A4B8
+    ELightingMethod GetBranchLightingMethod() const;           // 0x0090A4BE
     unsigned int GetNumLeafLodLevels() const; // 0x0090A404 (speedtreert.dll import; the dll's
                                               // mangled names are ...QBE: const)
     int GetNumBranchLodLevels() const;        // 0x0090A55A

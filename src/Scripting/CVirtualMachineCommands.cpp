@@ -1,5 +1,6 @@
 #include "CVirtualMachineCommands.h"
 #include "ScriptCommand.h"
+#include "EngineServices.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "CScriptEvent.h"
 #include "CScriptLocation.h"
@@ -427,6 +428,34 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
         delete third;
         delete fourth;
     }
+}
+
+// FUNCTION: 0x00653440
+int CVirtualMachineCommands::ConnectDebugger()
+{
+    ECBase::ECString host("127.0.0.1");
+    int result = g_clientExoApp->netLayer->ConnectTcpSocket(0, &host, 0x1402);
+    EclipseGame *game = EclipseGame::Get();
+    if (result != 0)
+    {
+        reinterpret_cast<Stub *>(game)->NoOp();
+    }
+    else if (game->LaunchDebugServer())
+    {
+        result = g_clientExoApp->netLayer->ConnectTcpSocket(result, &host, 0x1402);
+        if (result != 0)
+            reinterpret_cast<Stub *>(EclipseGame::Get())->NoOp();
+    }
+    return result;
+}
+
+// FUNCTION: 0x004027F0
+__declspec(noinline) bool EclipseGame::LaunchDebugServer()
+{
+    ECBase::ECString args;
+    ECBase::ECString path(L"utils/DebugServer.exe");
+    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
+    return true;
 }
 
 // From src/Scripting/0x00653590_CVirtualMachineCommands_DisconnectDebugger.cpp

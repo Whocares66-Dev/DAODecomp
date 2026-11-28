@@ -257,38 +257,38 @@ bool SoundManager::LoadSoundSettings()
             if (!t)
                 return false;
             {
-                t->GetFloatByRowId(0, 0x3fc13de1, &ducking.stealthVolumeDb);
+                t->GetFloatByRowId(0, 0x3fc13de1, &settings.stealthVolumeDb);
                 bool ok = t->GetFloatByRowId(1, 0x3fc13de1, &fv);
                 if (ok)
                 {
-                    listener.maxAmbientVoices = (int)fv;
+                    settings.listener.maxAmbientVoices = (int)fv;
                 }
                 ok = t->GetFloatByRowId(9, 0x3fc13de1, &fv);
                 if (fv > 0.0f && ok)
                 {
-                    unk30 = 1;
+                    settings.unk30 = 1;
                 }
-                t->GetFloatByRowId(0xe, 0x3fc13de1, &conversationDistanceScale);
+                t->GetFloatByRowId(0xe, 0x3fc13de1, &settings.conversationDistanceScale);
                 ok = t->GetFloatByRowId(0xf, 0x3fc13de1, &fv);
                 if (fv > 0.0f && ok)
                 {
-                    usePcm16SoftwareOutput = 1;
+                    settings.usePcm16SoftwareOutput = 1;
                 }
                 ok = t->GetFloatByRowId(0x14, 0x3fc13de1, &fv);
-                if (ok && (output.limitSurroundTo51 = 0, fv > 0.0f))
+                if (ok && (settings.output.limitSurroundTo51 = 0, fv > 0.0f))
                 {
-                    output.limitSurroundTo51 = 1;
+                    settings.output.limitSurroundTo51 = 1;
                 }
-                t->GetFloatByRowId(0x11, 0x3fc13de1, &listener.listenerBalance);
+                t->GetFloatByRowId(0x11, 0x3fc13de1, &settings.listener.listenerBalance);
                 C2DASource *t2 = store->FindTable(0x112);
                 if (!t2)
                     return false;
                 {
-                    t2->GetIntByRowId(0, 0x3fc13de1, &output.softwareChannels);
-                    t2->GetIntByRowId(1, 0x3fc13de1, &output.maxEventChannels);
-                    t2->GetIntByRowId(5, 0x3fc13de1, &output.maxAdpcmCodecs);
-                    t2->GetIntByRowId(6, 0x3fc13de1, &output.maxMpegCodecs);
-                    return t2->GetIntByRowId(10, 0x3fc13de1, &output.streamBufferBytes);
+                    t2->GetIntByRowId(0, 0x3fc13de1, &settings.output.softwareChannels);
+                    t2->GetIntByRowId(1, 0x3fc13de1, &settings.output.maxEventChannels);
+                    t2->GetIntByRowId(5, 0x3fc13de1, &settings.output.maxAdpcmCodecs);
+                    t2->GetIntByRowId(6, 0x3fc13de1, &settings.output.maxMpegCodecs);
+                    return t2->GetIntByRowId(10, 0x3fc13de1, &settings.output.streamBufferBytes);
                 }
             }
         }
@@ -364,7 +364,7 @@ bool SoundManager::SetListenerPosition(float *camera, float *player)
     bool result = false;
     if (player != 0)
     {
-        float b = listener.listenerBalance;
+        float b = settings.listener.listenerBalance;
         __m128 pv = *(__m128 *)player;
         __m128 d = _mm_sub_ps(*(__m128 *)camera, pv);
         Math::Vector4f s;
@@ -778,8 +778,7 @@ bool SoundManager::LookupSoundEventPaths(unsigned int, std::vector<ECBase::ECStr
 
 // FUNCTION: 0x005B8DF0
 SoundManager::SoundManager()
-    : listenerPosition(0.0f, 0.0f, 0.0f), ducking(s_stealthDuckingDecibels), conversationDistanceScale(1.8f),
-      unk30(false), usePcm16SoftwareOutput(false), listener(s_listenerBalance), soundOff(false), voiceOff(false),
+    : listenerPosition(0.0f, 0.0f, 0.0f), settings(ducking, s_stealthDuckingDecibels), soundOff(false), voiceOff(false),
       musicOff(false), soundSlider(10.0f), voiceSlider(10.0f), musicSlider(10.0f), tableProjects(0), liveInstances(0),
       maxPlaybackGroups(0), emitters(0), categoryDuckingEvents(0)
 {
@@ -1281,7 +1280,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     {
         return true;
     }
-    output.forceStereo = (unsigned char)b;
+    settings.output.forceStereo = (unsigned char)b;
     LoadSoundSettings();
     if (renderer == 0)
     {
@@ -1297,7 +1296,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
     }
     // The renderer reads its settings from the contiguous option fields.
     typedef bool(__thiscall * InitFn)(EclipsePrivate::CContentRenderer *, float *, unsigned, unsigned);
-    if (!(*reinterpret_cast<InitFn **>(renderer))[1](renderer, &ducking.stealthVolumeDb, a, c))
+    if (!(*reinterpret_cast<InitFn **>(renderer))[1](renderer, &settings.stealthVolumeDb, a, c))
     {
         Shutdown();
         goto LAB_end;
@@ -1367,8 +1366,7 @@ void SoundManager::Update(int mode, float dt)
             if (!inst->IsPlaying(1))
             {
                 inst->occlusionSnap = true;
-                if (inst->timeSinceStart >= 0.0f &&
-                    (static_cast<unsigned>(inst->unk04) > 0 || static_cast<unsigned>(inst->unk00) > 0))
+                if (inst->timeSinceStart >= 0.0f && inst->lengthMs > 0)
                     inst->OnStop();
 
                 if (inst->ownedByManager && ((inst->timeAudible >= 0.0f && inst->timeSinceStart >= 0.0f) ||

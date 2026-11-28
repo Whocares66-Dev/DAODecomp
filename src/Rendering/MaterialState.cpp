@@ -46,6 +46,19 @@ Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state)
     return 0;
 }
 
+// FUNCTION: 0x004FA430
+void Graphics::MaterialState::AddDeviceState(const ECBase::ECString &name, const ECBase::ECString &value)
+{
+    int state = ParseDeviceStateName(name);
+    DeviceStatePair p;
+    p.first = state;
+    p.second = ParseDeviceStateValue(value);
+    if (state != -1 && p.second != -1)
+    {
+        deviceStates.push_back(p);
+    }
+}
+
 // From src/Rendering/0x004FA480_Graphics_MaterialState_AddDeviceStatePair.cpp
 // FUNCTION: 0x004FA480
 void Graphics::MaterialState::AddDeviceStatePair(void *pair)
@@ -67,21 +80,21 @@ void Graphics::MaterialState::CreateDeviceStates(void *material)
     {
         --i;
         MaterialSamplerState &entry = samplerStates[i];
-        if (entry.useIndex == 1)
+        if (entry.useSamplerName == 1)
         {
             int serial = shaderRef.Get()->GetSerial();
-            if (entry.values.find(serial) == entry.values.end())
+            if (entry.samplerIndicesByShader.values.find(serial) == entry.samplerIndicesByShader.values.end())
             {
-                int &index = entry.values[serial];
-                index = static_cast<GraphicsDriver *>(driver)->vfunction69(deviceShader, entry.name);
+                int &index = entry.samplerIndicesByShader.values[serial];
+                index = static_cast<GraphicsDriver *>(driver)->vfunction69(deviceShader, entry.samplerName);
             }
-            entry.index = entry.values[serial];
-            if (static_cast<unsigned short>(entry.index) != 0xffff)
-                mask |= 1u << static_cast<unsigned short>(entry.index);
+            entry.samplerIndex = entry.samplerIndicesByShader.values[serial];
+            if (static_cast<unsigned short>(entry.samplerIndex) != 0xffff)
+                mask |= 1u << static_cast<unsigned short>(entry.samplerIndex);
         }
         else
         {
-            mask |= 1u << entry.stage;
+            mask |= 1u << entry.samplerStage;
         }
     }
     word50 = static_cast<unsigned short>(mask);
@@ -130,6 +143,29 @@ Graphics::MaterialState::~MaterialState()
 {
     deviceStates.Clear(false);
     samplerStates.Clear(false);
+}
+
+// FUNCTION: 0x004FB8B0
+void Graphics::MaterialState::AddSamplerState(int stage, const ECBase::ECString &name, const ECBase::ECString &value,
+                                              const ECBase::ECString &texture)
+{
+    MaterialSamplerState entry;
+    if (texture.empty())
+    {
+        entry.useSamplerName = false;
+        entry.samplerStage = stage;
+    }
+    else
+    {
+        entry.useSamplerName = true;
+        entry.samplerName.assign(texture.ToNarrow(), 0, ECBase::PoolCharString::npos);
+        entry.samplerIndex = 0;
+        entry.samplerStage = 0;
+    }
+    entry.samplerState = ParseSamplerStateName(name);
+    entry.samplerStateValue = ParseSamplerStateValue(value);
+    if (entry.samplerState != -1 && entry.samplerStage != -1)
+        samplerStates.push_back(entry);
 }
 
 #include "D3DDriver/D3DGraphicsDriverManager.h"

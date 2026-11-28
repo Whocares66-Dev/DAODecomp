@@ -35,6 +35,13 @@
 #include "Physics/PhysicsManager.h"
 #include "CClientOptions.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include "Math/VectorUA4f.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#undef FindResource
 
 namespace SpeedTree
 {
@@ -147,6 +154,108 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
 extern CClientOptions *g_ClientOptions;
 extern bool g_lowEndHardwareMode;
 void SetGraphicsDetailLevel(int level);
+
+// FUNCTION: 0x00457DF0
+Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
+{
+    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(gffStruct);
+    FrameBufferEffect *effect = 0;
+    unsigned int index = 0;
+    unsigned int noString;
+    unsigned int typeWord;
+    unsigned int type;
+    Gff4::TemplateView fileNameView;
+
+    Gff4::Field *fileNameField = reader->GetTemplateView(&fileNameView)->FindFieldById(0x1590);
+    const wchar_t *fileNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(fileNameField, &index));
+    ECBase::ECString fileName(fileNameText);
+    index = 0;
+    Gff4::Field *effectNameField;
+    {
+        Gff4::TemplateView view;
+        effectNameField = reader->GetTemplateView(&view)->FindFieldById(0x1591);
+    }
+    const wchar_t *effectNameText = static_cast<const wchar_t *>(reader->ReadStringPtr(effectNameField, &index));
+    ECBase::ECString effectName(effectNameText);
+
+    if (fileName.size() != 0 && effectName.size() != 0)
+    {
+        ECBase::ECDynArray<FrameBufferEffect *> effects(0);
+        if (LoadFrameBufferEffects(fileName, &effects) != 0)
+        {
+            unsigned int count = effects.InlineSize();
+            unsigned int i = 0;
+            if (count > 0)
+            {
+                for (; i < count; ++i)
+                {
+                    if (effectName.EqualsNoCase(&effects[i]->GetName()) == true)
+                    {
+                        effect = effects[i];
+                        effects.RemoveAt(i);
+                        break;
+                    }
+                }
+            }
+            effects.DeleteAll(false);
+            if (effect != 0)
+            {
+                ECBase::ECString resourceName;
+                union {
+                    Gff4::TemplateView listView;
+                    Gff4::ValueRef value;
+                };
+                Gff4::Field *field = reader->GetTemplateView(&listView)->FindFieldById(0x1592);
+                Gff4::ListReader list;
+                reader->ReadList(&list, field);
+                unsigned int elementCount = list.first != 0 ? *list.first : 0;
+                index = 0;
+                if (elementCount > 0)
+                {
+                    noString = 0;
+                    do
+                    {
+                        Gff4::StructReader element = list.GetStructElement(index);
+                        Gff4::TemplateView nameView;
+                        field = element.GetTemplateView(&nameView)->FindFieldById(0x1593);
+                        const wchar_t *name = static_cast<const wchar_t *>(element.ReadStringPtr(field, &noString));
+                        resourceName.Assign(name);
+                        FrameBufferResource *resource = effect->FindResource(&resourceName);
+                        if (resource != 0)
+                        {
+                            Gff4::TemplateView valueView;
+                            field = element.GetTemplateView(&valueView)->FindFieldById(0x1594);
+                            type = *element.GetFieldTypeWord(&typeWord, field);
+                            unsigned int raw = element.GetFieldRawDword(field);
+                            Gff4::ImageHeader *image = element.image;
+                            unsigned int imageSize = element.imageSize;
+                            value.offset = raw;
+                            int kind = resource->kind;
+                            value.block = reinterpret_cast<Gff4::ValueBlock *>(image);
+                            value.unk4 = imageSize;
+                            value.type = type;
+                            switch (kind)
+                            {
+                            case 3:
+                                static_cast<FBFloat32Resource *>(resource)->SetValue(value.ReadFloat());
+                                break;
+                            case 4: {
+                                Math::VectorUA4f v(reinterpret_cast<const Math::VectorUA4f &>(value.ReadVector4()));
+                                reinterpret_cast<Math::VectorUA4f *>(
+                                    static_cast<FBVector4fResource *>(resource)->vecRaw)
+                                    ->Math::VectorUA4f::VectorUA4f(&v);
+                                break;
+                            }
+                            }
+                        }
+                        ++index;
+                    } while (index < elementCount);
+                }
+            }
+        }
+    }
+    return effect;
+}
 
 namespace Renderer
 {

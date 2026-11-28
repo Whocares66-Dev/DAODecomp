@@ -231,6 +231,10 @@ template <> void std::vector<void *>::resize(size_type newSize);
 
 template <> void std::vector<GraphicsStructures::ExportValue>::resize(size_type newSize);
 
+template <> void std::vector<Animation::BlendNode>::resize(size_type newSize);
+
+template <> void std::vector<Animation::ClipContribution>::resize(size_type newSize);
+
 template <> void std::vector<Animation::ModelAnimationTree *>::push_back(Animation::ModelAnimationTree *const &);
 
 static __forceinline bool HasAnimationTree(GraphicsStructures::Object *object, const wchar_t *name)
@@ -4656,4 +4660,100 @@ unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(void *sta
         }
     }
     return 0;
+}
+
+// attachedObjects' first element as DetachFromPhysicsScene and
+// ReleaseNodePhysicsActor read it: the second default slot when empty
+static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
+    ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
+{
+    if (objects.InlineSize() != 0)
+        return objects.CheckedAt(0);
+    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default2;
+}
+
+// FUNCTION: 0x00547780
+bool GraphicsStructures::Object::DetachFromPhysicsScene(void *physicsScene)
+{
+    unsigned i = 0;
+    if (physicsObject != 0)
+    {
+        delete physicsObject;
+    }
+    physicsObject = 0;
+    while (attachedObjects.InlineSize() != 0)
+    {
+        Object *e = FirstAttachedObject(attachedObjects);
+        UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
+    }
+    for (; i < emitters.InlineSize(); ++i)
+    {
+        ObjectNodeEmitter *em = emitters[i];
+        if (em->emitterBlueprint->flags130 & 1)
+        {
+            em->UnregisterPhysics(physicsScene);
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00547880
+void GraphicsStructures::Object::ReleaseNodePhysicsActor(void *actor)
+{
+    physicsObject->ReleaseActor(actor);
+    while (attachedObjects.InlineSize() != 0)
+    {
+        Object *e = FirstAttachedObject(attachedObjects);
+        UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
+    }
+}
+
+// FUNCTION: 0x0054D4B0
+void GraphicsStructures::Object::BuildClipLists(double)
+{
+    if (HasAnimationTrees() == true)
+    {
+        blendNodes.resize(0);
+        additiveClips.resize(0);
+        overrideClips.resize(0);
+        unsigned i;
+        for (i = 0; i < animationTrees.InlineSize(); ++i)
+            animationTrees[i]->CollectActiveClips(&blendNodes, &overrideClips, &additiveClips, &animationScale);
+        unsigned start = blendNodes.InlineSize();
+        unsigned count = 0;
+        for (i = 0; i < animationTrees.InlineSize(); ++i)
+        {
+            Animation::ModelAnimationTree *tree = animationTrees[i];
+            if (tree->AppendCachedRoot(&blendNodes))
+                ++count;
+        }
+        if (count > 1)
+        {
+            blendNodes.resize(blendNodes.InlineSize() + 1);
+            Animation::BlendNode &node = blendNodes.Back();
+            node.weight = 1.0f;
+            node.firstChild = start;
+            node.childCount = count;
+        }
+        for (i = 0; i < blendNodes.InlineSize(); ++i)
+        {
+            Animation::BlendNode &node = blendNodes[i];
+            float sum = 0.0f;
+            unsigned j;
+            for (j = 0; j < (unsigned)node.childCount; ++j)
+                sum += blendNodes[node.firstChild + j].weight;
+            for (j = 0; j < (unsigned)node.childCount; ++j)
+                blendNodes[node.firstChild + j].weight /= sum;
+        }
+    }
+}
+
+// FUNCTION: 0x0054EA50
+void GraphicsStructures::Object::AddCrustNode(void *crustNode)
+{
+    if (crustMap == 0)
+    {
+        crustMap = new CrustHookMap;
+    }
+    crustMap->AddNode(crustNode);
 }

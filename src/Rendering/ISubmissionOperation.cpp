@@ -16,6 +16,7 @@
 #include "Graphics/IRenderableNode.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "MaterialObjectRef.h"
+#include "SpeedTree/DrawFadedInstances.h"
 #include "Stub.h"
 #include <algorithm>
 
@@ -128,11 +129,6 @@ void BindBackbuffer();
 } // namespace ShadowMaps
 
 void *GetViewState();
-
-struct SpeedTree
-{
-    static void DrawFadedInstances(void *renderContext);
-};
 } // namespace Renderer
 
 template <>

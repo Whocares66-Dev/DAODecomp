@@ -133,8 +133,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
                     break;
                 if (trail)
                     trail->push_back(current);
-                typedef bool(__thiscall * Vf20Fn)(IAttribute *);
-                if (((Vf20Fn)(*(void ***)current)[8])(current))
+                if (current->vf20())
                 {
                     const int *keys = &path.unk1C[18];
                     unsigned int key = keys[i];
@@ -182,6 +181,17 @@ void SmartData::TokenManager::ListRootMemberNames(ECBase::ECDynArray<ECBase::ECS
             names.push_back(*name);
         }
     }
+}
+
+// FUNCTION: 0x005C7000
+ECBase::ECString SmartData::TokenManager::GetTokenText(const TokenPath &tokenPath)
+{
+    IAttribute *attribute = ResolvePath(tokenPath, 0);
+    if (attribute != 0 && attribute != &g_nullAttribute)
+    {
+        return attribute->GetText();
+    }
+    return tokenPath.text + L'?';
 }
 
 // From src/Data/0x005C7050_SmartData_TokenManager_ReplaceTokens.cpp

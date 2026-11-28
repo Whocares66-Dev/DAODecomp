@@ -5,12 +5,11 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Graphics/MaterialSamplerState.h"
-#include <utility>
+#include "Graphics/DeviceStatePair.h"
 
 namespace Graphics
 {
 class MaterialVertexShader;
-typedef std::pair<int, int> DeviceStatePair;
 
 // A material's device-state block. RTTI: IMemoryFootprint at +0 (vftable
 // 0x00AF4004), SynchSafePointerList<MaterialState> at +4 (its
@@ -22,7 +21,7 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     MaterialState(void *driver);                             // 0x004FB6B0
     virtual ~MaterialState();                                // 0x004FB7E0
     virtual void GetMemoryFootprint(int *total, int *video); // 0x004FA100
-    std::pair<int, int> *FindDeviceState(int state);         // 0x004FA270
+    DeviceStatePair *FindDeviceState(int state);             // 0x004FA270
     void CreateDeviceStates(void *material);
     bool SetMaterialObject(void *safePointer); // 0x004FA8C0
     ECBase::ECDynArray<MaterialSamplerState> &GetAddress_0x38();
@@ -31,6 +30,12 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     bool IsValid();
     void AddDeviceStatePair(void *pair);                                              // 0x004FA480
     ECBase::ECString *GetName();                                                      // 0x004F9390
+    // Parsers of the XML state names and values: ecx is this, though the bodies
+    // never read it (ret 4).
+    int ParseDeviceStateName(const ECBase::ECString &name);             // 0x004F93B0
+    unsigned int ParseDeviceStateValue(const ECBase::ECString &value);  // 0x004F98B0
+    int ParseSamplerStateName(const ECBase::ECString &name);            // 0x004F9DE0
+    unsigned int ParseSamplerStateValue(const ECBase::ECString &value); // 0x004F9F10
     void AddDeviceState(const ECBase::ECString &name, const ECBase::ECString &value); // 0x004FA430
     void AddSamplerState(int stage, const ECBase::ECString &name, const ECBase::ECString &value,
                          const ECBase::ECString &texture);  // 0x004FB8B0
@@ -38,7 +43,7 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     void Clone(void *into);                                 // 0x004FBA20
     ECBase::ECString name;                                  // +0x08 (0x004FB734)
     bool valid;                                             // +0x24 (0x004FB78E)
-    ECBase::ECDynArray<std::pair<int, int> > deviceStates;  // +0x28 (0x004FB743)
+    ECBase::ECDynArray<DeviceStatePair> deviceStates;       // +0x28 (0x004FB743)
     ECBase::ECDynArray<MaterialSamplerState> samplerStates; // +0x38 (0x004FB752)
     void *driver;                                           // +0x48 (0x004FB78B)
     unsigned int serial;                                    // +0x4C (0x004FB797)

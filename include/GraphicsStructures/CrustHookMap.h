@@ -14,6 +14,11 @@ class CrustHookMap
   public:
     typedef ECBase::ECDynArray<ObjectNodeCrust *> NodeList; // AddNode 0x00563450 news one per hook (0x0040D610)
     typedef Map<unsigned int, NodeList *> Hooks;
+    // inline in Object::AddCrustNode 0x0054EA50 (the tree's head, then the
+    // default and followedObject zeroed)
+    CrustHookMap() : followedObject(0)
+    {
+    }
     void **FindSlot(unsigned int hookId);                       // 0x00562E00
     unsigned int GetNodeCount(unsigned int hookId);             // 0x00562E10
     bool HasSameNodeCounts(const CrustHookMap &otherMap) const; // 0x00562E50

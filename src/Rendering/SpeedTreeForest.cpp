@@ -1,4 +1,4 @@
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include <math.h>
 #include "SpeedTree.h"
@@ -9,6 +9,9 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/GraphicsDriver.h"
@@ -16,6 +19,12 @@
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/LightSlot.h"
 #include "Math/Matrix4x4f.h"
+
+// The forest destructor inlines the array destructor and calls vector::_Tidy.
+template <> __declspec(nothrow) void std::vector<GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
+template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::~ECDynArray()
+{
+}
 
 // The exe calls these out of line (empty 0x0086BEE0, folded across pointer
 // element types).
@@ -686,4 +695,50 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, 
     Math::Vector4f zero(0, 0, 0);
     cameraPos.v = zero.v;
     culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
+}
+
+inline Math::CollisionObject::~CollisionObject()
+{
+}
+
+inline Math::Sphere::~Sphere()
+{
+}
+
+// FUNCTION: 0x00532EF0
+GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
+{
+    if (culler != 0)
+    {
+        delete culler;
+    }
+    culler = 0;
+    if (billboardMaterial != 0)
+    {
+        delete billboardMaterial;
+    }
+    VertexElement *declaration = billboardVertexDeclaration;
+    billboardMaterial = 0;
+    if (declaration != 0)
+    {
+        delete declaration;
+        billboardVertexDeclaration = 0;
+    }
+
+    Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
+    if (billboardVertexStream != 0)
+    {
+        driver->DestroyStream(billboardVertexStream);
+        billboardVertexStream = 0;
+    }
+    if (billboardIndexStream != 0)
+    {
+        driver->DestroyStream(billboardIndexStream);
+        billboardIndexStream = 0;
+    }
+    if (sink != 0)
+    {
+        driver->DestroyBatch(sink);
+        sink = 0;
+    }
 }

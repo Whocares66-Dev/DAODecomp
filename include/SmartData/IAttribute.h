@@ -5,6 +5,10 @@ namespace ECBase
 {
 class ECString;
 }
+namespace Messages
+{
+class Observable;
+}
 namespace SmartData
 {
 class IAttribute
@@ -29,7 +33,7 @@ class IAttribute
     virtual unsigned int GetMemberId(void *name) = 0;
 #endif
     virtual void *GetMemberName(unsigned int key) = 0;
-    virtual void vf20() = 0;
+    virtual bool vf20() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
     virtual void NotifyObservers();
 #else
@@ -37,7 +41,7 @@ class IAttribute
 #endif
     virtual void SetFromText(void *text) = 0;
     virtual void *GetTextInto(void *outText) = 0;
-    virtual void *GetText(void *out) = 0;
+    virtual ECBase::ECString GetText() = 0;
     virtual double GetNumber() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
     virtual int *GetTypeTag();
@@ -57,8 +61,9 @@ class IAttribute
     {
         return 0;
     }
-    virtual void vf48()
+    virtual Messages::Observable *GetObservable()
     {
+        return 0;
     }
     virtual void *GetOwner()
     {

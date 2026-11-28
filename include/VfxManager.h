@@ -14,6 +14,19 @@ class Object;
 class VfxManager
 {
   public:
+    // One effect kept for reuse: the tick it was kept at, and the effect. The
+    // default constructor leaves both words unset (the array's count
+    // constructor 0x0079DEA0 and Clear 0x0079E110 pass an unset element to
+    // resize).
+    struct KeptEffect
+    {
+        KeptEffect()
+        {
+        }
+        unsigned int first;
+        CCVisualEffect *second;
+    };
+
     bool AddEffectToScene(void *effect,
                           void *ownerInterface); // 0x0079D410
     void StartCameraShake(int durationMs, float a, float b, float c,
@@ -56,7 +69,7 @@ class VfxManager
     CCVisualEffectPool pool;                                             // +0x00
     ECBase::ECDynArray<CCVisualEffect *> list44;                         // +0x44: the live effects
     ECBase::ECDynArray<unsigned int> pendingLoads;                       // +0x54
-    ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect *> > kept; // +0x64: (tick, effect) kept for reuse
+    ECBase::ECDynArray<KeptEffect> kept;                                 // +0x64: (tick, effect) kept for reuse
     unsigned int keptCap;                                                // +0x74
     bool flag78;                                                         // +0x78
 };

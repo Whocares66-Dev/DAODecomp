@@ -428,6 +428,32 @@ int ScriptCommand::VECTORTOANGLE(int, int)
     return -638;
 }
 
+// FUNCTION: 0x006502B0
+int ScriptCommand::INSERTSTRING(int, int)
+{
+    ECBase::ECString insertion;
+    ECBase::ECString text;
+    int position;
+    if (g_pVirtualMachine->StackPopString(&text) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&insertion) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&position) == 0)
+        return -639;
+    text.Insert(insertion, position);
+    if (g_pVirtualMachine->StackPushString(&text) == 0)
+        return -638;
+    return 0;
+}
+
+// The script command calls this pool-string overload out of line.
+// FUNCTION: 0x004C25D0
+__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
+{
+    if (position <= size())
+        insert(position, value, 0, npos);
+}
+
 // FUNCTION: 0x006503F0
 int ScriptCommand::SUBSTRING(int, int)
 {
@@ -6547,10 +6573,7 @@ int ScriptCommand::SETTOURNAMENTSCOREBOARDENTRY(int, int)
         GUI::GUITournamentScoreboard *sb = static_cast<GUI::GUITournamentScoreboard *>(gui->Scene(0x1a));
         if (sb != 0)
         {
-            typedef void (GUI::GUITournamentScoreboard::*SetEntry)(unsigned int, const ECBase::ECString &, bool, bool);
-            SetEntry setEntry =
-                reinterpret_cast<SetEntry>(&GUI::GUITournamentScoreboard::ForScript_SetTournamentScoreboardEntry);
-            (sb->*setEntry)(id, s, a != 0, b != 0);
+            sb->ForScript_SetTournamentScoreboardEntry(id, s, a != 0, b != 0);
         }
     }
     return 0;

@@ -4,7 +4,17 @@
 
 namespace GraphicsStructures
 {
-struct LeafMesh;
+// The leaf-card mesh fields read by FillLeafMeshVertices (0x0052C8E0).
+struct LeafMesh
+{
+    unsigned int vertexCount;
+    const float (*positions)[3];
+    const float (*texCoords)[2];
+    const float (*normals)[3];
+    unsigned int pad10[2];
+    int indexCount;
+    const int *indices;
+};
 
 // 0x0052C66F..0x0052C679 indexes this table with stride 0x24 and tests
 // the optional mesh at +0x20.

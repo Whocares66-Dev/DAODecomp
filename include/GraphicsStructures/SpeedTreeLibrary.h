@@ -47,6 +47,11 @@ class SpeedTreeLibrary
     bool AddTree(ECBase::ECString &sptName, float size,
                  float sizeVariance);                                      // 0x00536D30
     bool FinishLoading();                                                  // 0x00537400
+    // one shared mesh of a geometry kind from the given trees (0x00537150,
+    // FinishLoading's four calls; the result by hidden pointer)
+    Multithreading::SynchSafePointer<Mesh> BuildSharedMesh(unsigned int kind, unsigned int vertexCount,
+                                                           unsigned int stride,
+                                                           ECBase::ECDynArray<SpeedTreeModel *> *trees);
     void LoadWinds(void *windSettings);                                    // 0x005369C0
     void DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees); // 0x00531AC0
     SpeedTreeModel *GetModel(unsigned int index);                          // 0x00531B20
@@ -68,7 +73,7 @@ class SpeedTreeLibrary
     Multithreading::SynchSafePointer<Mesh> leafCardMesh;  // +0x1E4
     Multithreading::SynchSafePointer<Mesh> leafMeshMesh;  // +0x1EC
     ECBase::ECDynArray<SpeedTreeModel *> models;          // +0x1F4
-    ECBase::ECDynArray<Math::Float4> field204;            // +0x204
+    ECBase::ECDynArray<Math::Float4> billboardTexCoords; // +0x204
     union {
         unsigned int flags; // +0x214
         struct
@@ -76,7 +81,7 @@ class SpeedTreeLibrary
             unsigned char acceptingTrees : 1;
         };
     };
-    int field218; // +0x218
+    unsigned int billboardTexCoordCount; // +0x218
 
   private:
     bool AddModel(SpeedTreeModel *model, SpeedTreeModel *handle, ECBase::ECString &sptName, float size,

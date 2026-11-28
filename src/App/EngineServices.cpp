@@ -133,7 +133,7 @@ EngineServices::~EngineServices()
 }
 
 // FUNCTION: 0x004C0260
-void __stdcall EngineServices::LaunchProcess(const ECBase::ECString &app, const ECBase::ECString &cmd, bool postQuit)
+void EngineServices::LaunchProcess(const ECBase::ECString &app, const ECBase::ECString &cmd, bool postQuit)
 {
     PROCESS_INFORMATION pi;
     STARTUPINFOW si;

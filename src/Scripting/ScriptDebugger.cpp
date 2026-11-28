@@ -1,5 +1,4 @@
 #include "ScriptDebugger.h"
-#include "EngineServices.h"
 #include "CVirtualMachine.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "CVirtualMachineScript.h"
@@ -61,18 +60,6 @@ struct ResumeRecord
     int unk0C;
     ScriptDebugger *dbg;
 };
-
-// FUNCTION: 0x004027F0
-bool ScriptDebugger::LaunchDebugServer()
-{
-    ECBase::ECString args;
-    ECBase::ECString path(L"utils/DebugServer.exe");
-    typedef void(__thiscall * LaunchProcess)(EngineServices *, const ECBase::ECString &, const ECBase::ECString &,
-                                             bool);
-    reinterpret_cast<LaunchProcess>(&EngineServices::LaunchProcess)(
-        static_cast<EngineServices *>(EngineServices::Get()), path, args, false);
-    return true;
-}
 
 // FUNCTION: 0x00A3D220
 void ScriptDebugger::EndSession()

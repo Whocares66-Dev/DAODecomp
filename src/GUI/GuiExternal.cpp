@@ -41,29 +41,6 @@ static __forceinline unsigned int GetObjectId(const GFxValue &arg)
     return (unsigned int)arg.GetNumber();
 }
 
-// an attribute's text (IAttribute::GetText fills the hidden result) for the
-// length of one expression
-class HeldAttributeText
-{
-    int storage[sizeof(ECBase::ECString) / 4];
-
-  public:
-    ~HeldAttributeText()
-    {
-        reinterpret_cast<ECBase::ECString *>(this)->~ECString();
-    }
-    HeldAttributeText(SmartData::IAttribute *attr, ECBase::ECString *&text)
-    {
-        text = static_cast<ECBase::ECString *>(attr->GetText(this));
-    }
-};
-
-// the text pointer a HeldAttributeText filled in
-static __forceinline const wchar_t *HeldText(const HeldAttributeText &, ECBase::ECString *const &text)
-{
-    return text->c_str();
-}
-
 GuiExternal::SendMessageResult::~SendMessageResult()
 {
     delete message;
@@ -174,8 +151,7 @@ void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, int mode)
         SmartData::IAttribute *attr = FindAttribute(args->GetString());
         if (attr != 0 && attr != &SmartData::g_nullAttribute)
         {
-            ECBase::ECString *text;
-            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(HeldText(HeldAttributeText(attr, text), text)));
+            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(attr->GetText().c_str()));
         }
         else
         {

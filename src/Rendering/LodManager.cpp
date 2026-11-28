@@ -11,7 +11,6 @@ static __forceinline float StoreCost(volatile float *out, float value)
 #include <algorithm>
 
 template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int count);
 template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
 
 #include "AnimBase.h"
@@ -33,6 +32,11 @@ extern float g_creatureShowDistance;
 unsigned long __stdcall FUN_0041E870(); // GetTickCount import thunk
 
 LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f)
+{
+}
+
+// FUNCTION: 0x00616F90
+LodManager::DistanceEntry::DistanceEntry() : first(~0u), second(0.0f)
 {
 }
 
@@ -327,6 +331,9 @@ void LodManager::ReleaseObject(unsigned int level, unsigned int id)
         bands[level].RemoveObject(id, 0);
     }
 }
+
+// FUNCTION: 0x00618790 ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray
+template ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006188F0
 LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), unk14(0), unk18(-1), entries(LodEntry())

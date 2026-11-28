@@ -15,7 +15,10 @@ namespace Animation
 {
 
 class AnimationTree;
-struct BlendTreeNode;
+struct BlendNode;
+// the node vector Object::BuildClipLists 0x0054D4B0 passes to both
+// CollectActiveClips and AppendCachedRoot is Object::blendNodes
+typedef BlendNode BlendTreeNode;
 struct ClipContribution;
 
 // vftable 0x00B26674 (32 slots, slot 0 the scalar deleting destructor),
@@ -103,6 +106,9 @@ class ModelAnimationTree : public IModelAnimationTree
     void ResizeEntries(unsigned int count);                         // 0x008134B0
     void EntryRange(void **begin, void **end);                      // 0x008141B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0
+    void CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *nodes, ECBase::ECDynArray<ClipContribution> *overrideClips,
+                            ECBase::ECDynArray<ClipContribution> *additiveClips,
+                            Math::Vector4f *scale); // 0x008149D0
 
     int model;                                                      // +0x04 (GraphicsStructures::Object*)
     Multithreading::SynchSafePointer<AnimationTree> treeDefinition; // +0x08

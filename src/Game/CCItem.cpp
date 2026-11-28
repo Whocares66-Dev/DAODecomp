@@ -1851,10 +1851,26 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
     this->vf64();
 }
 
-// 0x00757CF0 CCItem::RemovePropertyEffects is not here yet: its bytes match
-// (scratch/s3/A2/frag_00757CF0.cpp), but it calls 0x00756700, which the address
-// library names ECBase::ECDynArray<?>::Clear while our EffectMatcherVector
-// derives from std::vector<void *> (see EffectMatcherVector::Clear).
+// FUNCTION: 0x00757CF0
+void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
+{
+    EffectMatcherVector matchers(0);
+    PushBackMatcher(matchers, &EffectMatcher::IdIs, propertyEffectIds[index], false);
+    creature->RemoveMatchingEffects(&matchers, true);
+    propertyEffectIds[index] = -1;
+    matchers.ECBase::ECDynArray<EffectMatcher>::Clear(false);
+    PushBackMatcher(matchers, &EffectMatcher::IdIs, propertyVfxIds[index], false);
+    immediate = 1;
+    RemoveMatchingEffects(&matchers, true);
+    immediate = 0;
+    propertyVfxIds[index] = -1;
+    if ((*properties.GetValueAddress())[index].Get() == currentVfxPropertyId)
+    {
+        currentVfxPropertyId = 200000;
+        currentVfxPower = 0;
+    }
+    vf64();
+}
 
 // FUNCTION: 0x00757EB0
 CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)

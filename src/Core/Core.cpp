@@ -6,17 +6,14 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "Resource.h"
 #include "TexManager/TexturePool.h"
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphPointer;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
-typedef ECBase::ECHashMap<ECBase::ECString *, Resource *> ResourceMap;
 
 // The executable also has a separate string-array accessor COMDAT with a
 // different default element.
@@ -39,9 +36,6 @@ template <class T> void Core::Vector::VectorRemoveValueUnordered(const T &value)
 }
 
 template void Core::Vector::VectorRemoveValueUnordered<unsigned int>(const unsigned int &);
-
-// FUNCTION: 0x004CD610 ECBase::ECHashMap::GetValue
-template Resource *&ResourceMap::GetValue(ResourceMap::Cursor &);
 
 // FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
 template MorphPointer &ECBase::ECDynArray<MorphPointer>::Back();

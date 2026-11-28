@@ -206,7 +206,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *s)
         SetPosition((const AxisVector3 *)s->ReadVector3ById(&Quaternion(), 4, &position), false);
         if (s->HasField(5))
         {
-            placementRotation = *(Quaternion *)s->GetQuaternion(&Quaternion(), 5, &placementRotation);
+            placementRotation = s->GetQuaternion(5, placementRotation);
             SetOrientation(&placementRotation.GetYAxis());
         }
         if (s->HasField(0x3f80) && fx.GetAnimation())

@@ -315,7 +315,7 @@ FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(const FxCompiledFaceGraphNode &
 // FUNCTION: 0x00A1B7E0
 FxCompiledFaceGraphNode::FxCompiledFaceGraphNode()
     : nodeType(-1), name(FxName::NullName), nodeMin(0.0f), oneOverNodeMin(0.0f), nodeMax(0.0f), oneOverNodeMax(0.0f),
-      trackValue(0.0f), inputValue(0.0f), finalValue(0.0f), operation(-1), inputOp(-1), unk2C(0), links(0),
+      trackValue(0.0f), inputValue(0.0f), finalValue(0.0f), operation(-1), inputOp(-1), unk2C(0), links(),
       properties(0)
 {
 }

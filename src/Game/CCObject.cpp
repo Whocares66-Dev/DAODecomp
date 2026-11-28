@@ -90,6 +90,10 @@ template <> void std::vector<void *>::push_back(void *const &value);
 
 extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "World.h"
+#include "WideStringStream.h"
+// Out of line in the exe (CCObject::StepCommands calls both).
+template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *); // 0x00520660
+template <> WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 
@@ -3395,6 +3399,32 @@ int CCObject::QueuePlayAnimation(void *block, int a2, int a3, int a4)
     p->SetString(0, reinterpret_cast<ECBase::ECString *>((char *)block + 0x10));
     QueueNewCommand(0xe, (int)p, a2, a3, 0, a4, 1);
     return 1;
+}
+
+// From src/Game/0x0073D320_CCObject_StepCommands.cpp
+// FUNCTION: 0x0073D320
+void CCObject::StepCommands(int p1, int p2)
+{
+    if (!active)
+        return;
+    if (currentActionQueue->subActions.empty())
+    {
+        if (GetCurrentCommandType() != 0)
+            ClearCurrentCommand(1, 1, 1, 0);
+        if (commandQueue.empty())
+            return;
+        StartNextCommand();
+    }
+    int dt = objectTimer->unk8;
+    int r = RunCurrentCommand(p1, p2, dt);
+    if (r != 1 && r != 0)
+    {
+        WideStringStream ss;
+        int t = GetCurrentCommandType();
+        ss << "Action Failed, Clearing Current Command: " << (unsigned long)t;
+        DebugTraceByTag(0x20, tagText, ss.str());
+        ClearCurrentCommand(r, 1, 1, 0);
+    }
 }
 
 // From src/Game/0x0073D4D0_CCObject_AddSubAction.cpp

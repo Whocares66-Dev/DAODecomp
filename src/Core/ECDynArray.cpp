@@ -49,6 +49,7 @@
 #include "ScriptVariableTable.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
+#include "VfxManager.h"
 #include "Animation/BlendNode.h"
 #include "Animation/ClipContribution.h"
 #include "GraphicsStructures/ExportValue.h"
@@ -116,7 +117,7 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
 typedef std::pair<int, int> Resolution;
 typedef std::pair<unsigned int, float> LodBand;
 typedef std::pair<unsigned int, unsigned int> IdPair;
-typedef std::pair<unsigned int, CCVisualEffect *> VisualEffectEntry;
+typedef VfxManager::KeptEffect VisualEffectEntry;
 typedef std::pair<ECString, ECString> StringPair;
 typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 typedef GraphicsStructures::ExportValue ExportValue;
@@ -982,11 +983,17 @@ template <> void ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual(unsign
         this->resize(0, 0);
 }
 
-// FUNCTION: 0x0079D530 ECBase::ECDynArray<std::pair<unsigned int,CCVisualEffect*> >::At
+// FUNCTION: 0x0079D530 ECBase::ECDynArray<VfxManager::KeptEffect>::At
 template void *ECBase::ECDynArray<VisualEffectEntry>::At(unsigned int);
 
-// FUNCTION: 0x0079DE70 ECBase::ECDynArray<std::pair<unsigned int,CCVisualEffect*> >::Reserve
+// FUNCTION: 0x0079DE70 ECBase::ECDynArray<VfxManager::KeptEffect>::Reserve
 template void ECBase::ECDynArray<VisualEffectEntry>::Reserve(unsigned int);
+
+// FUNCTION: 0x0079DEA0 ECBase::ECDynArray<VfxManager::KeptEffect>::ECDynArray
+template ECBase::ECDynArray<VisualEffectEntry>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x0079E110 ECBase::ECDynArray<VfxManager::KeptEffect>::Clear
+template void ECBase::ECDynArray<VisualEffectEntry>::Clear(bool);
 
 // FUNCTION: 0x007AC440 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry*> >::At
 template void *ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At(unsigned int);

@@ -45,6 +45,9 @@ class CCCreature;
 template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
 #include "CCArea.h"
+
+// The room-door map constructor is emitted in the map translation unit.
+extern template Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> >::Map(ECBase::ECDynArray<unsigned int>);
 #include "ObjectTimer.h"
 #include "SoundManager.h"
 #include "OnMinimapScaleChangedMessage.h"
@@ -2653,7 +2656,7 @@ void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::v
         lo = roomB;
         hi = roomA;
     }
-    std::pair<unsigned int, unsigned int> key(lo, hi);
+    RoomDoorKey key = {lo, hi};
     DoorMap::Iterator found;
     CopyIterator(found, doorsBetweenRooms.TryFind(key));
     if (!found.valid)
@@ -3857,7 +3860,7 @@ void CCArea::RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA, u
         lo = roomB;
         hi = roomA;
     }
-    std::pair<unsigned int, unsigned int> key(lo, hi);
+    RoomDoorKey key = {lo, hi};
     ECBase::ECDynArray<unsigned int> &v = doorsBetweenRooms.entries[key];
     v.push_back(doorId);
     roomsSeenDirty = 1;

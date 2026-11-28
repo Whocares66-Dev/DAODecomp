@@ -1178,7 +1178,7 @@ void CCParty::RegisterWithTokenManager()
     RegisterTokenObject(tm, L"Party", obj);
     typedef void *(__thiscall * GetObservableFn)(void *);
     void *observable = (*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures);
-    reinterpret_cast<Messages::Observer *>(reinterpret_cast<char *>(this) + 0x20)->Observe(observable);
+    reinterpret_cast<Messages::Observer *>(reinterpret_cast<char *>(this) + 0x20)->Observe(static_cast<Messages::Observable *>(observable));
     vf64();
 }
 

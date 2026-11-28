@@ -500,7 +500,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
         // The helper takes the queue in ECX and the ability on the stack.
         typedef void(__thiscall * QueueAbility)(std::list<Destroyer::DestroyerHelperBase *> *, AbilityInstance *);
         QueueAbility enqueue = reinterpret_cast<QueueAbility>(&Destroyer::AddAbilityInstance);
-        enqueue(reinterpret_cast<std::list<Destroyer::DestroyerHelperBase *> *>(&game->list260), instance);
+        enqueue(reinterpret_cast<std::list<Destroyer::DestroyerHelperBase *> *>(&game->pending.list260), instance);
     }
 }
 

@@ -1,12 +1,11 @@
 #pragma once
-#include <utility>
+#include "Graphics/DeviceStatePair.h"
 #include "ECBase/ECDynArray.h"
 #include "Graphics/MaterialPassStateArray.h"
 namespace Graphics
 {
 class MaterialObjectInstance;
 class MaterialSemantic;
-typedef std::pair<int, int> DeviceStatePair;
 class MaterialStateOverride
 {
   public:

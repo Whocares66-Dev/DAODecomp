@@ -15,8 +15,8 @@ class EmitterParameters;
 class MeshParticle
 {
   public:
-    void ApplyMovementSpread(void *props, void *__restrict emitter,
-                             float dt);                    // 0x005ACB00
+    void ApplyMovementSpread(const EmitterParameters *parameters, const EmitterUpdateContext *__restrict emitter,
+                             float dt) __restrict; // 0x005ACB00
     void GetOrientation(float *outQuat, const float *dir); // 0x005ACA20
     void InitRoll(void *unused, const EmitterParams *params, float base, float range,
                   const Quaternion *emitterRotation); // 0x005AC9A0

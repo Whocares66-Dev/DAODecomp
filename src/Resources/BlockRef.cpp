@@ -6,6 +6,7 @@
 #include "Gff4/TypeWord.h"
 #include "ECBase/ECString.h"
 #include "LocString.h"
+#include "Quaternion.h"
 #include <string.h>
 #include <xmmintrin.h>
 
@@ -793,6 +794,17 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, void *value)
     }
 }
 
+// FUNCTION: 0x00697C10
+Quaternion Gff4::BlockRef::GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue)
+{
+    TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Field *field = view.FindFieldById(fieldId);
+    if (field != 0)
+        return block->ReadQuaternionChecked(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
+    return defaultValue;
+}
+
 // FUNCTION: 0x0069BE50
 void Gff4::BlockRef::SetListElementString(int index, void *str)
 {
@@ -970,6 +982,24 @@ float Gff4::BlockRef::GetListElementFloat(unsigned int index)
     return 0.0f;
 }
 
+static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
+{
+    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
+}
+
+// FUNCTION: 0x00A5B330
+Quaternion Gff4::BlockRef::GetListElementQuaternion(unsigned int index)
+{
+    Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int size = GetElementSize(offset, &block);
+        index = size * index + 4;
+        return child->ReadQuaternionChecked(index, TypeWord(offset));
+    }
+    return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+}
+
 // From src/Resources/0x00479960_Gff4_BlockRef_GetStringById.cpp
 // FUNCTION: 0x00479960
 ECBase::ECString Gff4::BlockRef::GetStringById(unsigned int id, const ECBase::ECString &defaultValue)
@@ -994,11 +1024,6 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
         return block->ReadTlkStringAt(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     }
     return defaultValue;
-}
-
-static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
-{
-    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
 }
 
 // From src/Resources/0x0069BDE0_Gff4_BlockRef_GetListElementString.cpp

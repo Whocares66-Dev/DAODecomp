@@ -41,8 +41,12 @@ class DependencyList
         const ECBase::ECString &key); // 0x005ABB60 (ret 8: hidden DependencyEntry* out, const
                                       // ECString& key; addr-lib misnames as Animation::FindNoCase)
 
-    ECBase::ECHashMap<const wchar_t *, DependencyEntry> dependencies; // +0x0
-    ECBase::ECDynArray<Resources> resources;                          // +0x34
+    typedef ECBase::ECHashMap<const wchar_t *, DependencyEntry> DependencyMap;
+    DependencyMap dependencies;             // +0x0
+    ECBase::ECDynArray<Resources> resources; // +0x34
+
+  private:
+    DependencyMap::Cursor FindDependency(const wchar_t *const &key); // 0x005ABAF0
 };
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__DependencyList_off_dependencies

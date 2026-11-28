@@ -1,27 +1,12 @@
 #pragma once
 #include "SmartData/IAttribute.h"
-namespace std
-{
-template <> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_string();
-template <> basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_string();
-} // namespace std
+#include "ECBase/ECString.h"
 namespace SmartData
 {
 inline IAttribute::~IAttribute()
 {
 }
 
-struct NullAttributeName
-{
-    int unk0;
-    wchar_t buffer[8];
-    unsigned size;
-    unsigned capacity;
-    __forceinline ~NullAttributeName()
-    {
-        reinterpret_cast<std::wstring *>(this)->~basic_string();
-    }
-};
 class NullAttribute : public IAttribute
 {
   public:
@@ -34,16 +19,15 @@ class NullAttribute : public IAttribute
     virtual unsigned int GetMemberId(void *name);
     virtual void *GetMemberName(unsigned int key);
     void GetMemberName();
-    virtual void vf20();
+    virtual bool vf20();
     virtual void NotifyObservers();
     virtual void SetFromText(void *text);
     virtual void *GetTextInto(void *outText);
-    virtual void *GetText(void *out);
-    std::wstring GetText();
+    virtual ECBase::ECString GetText(); // 0x005C5EB0
     virtual double GetNumber();
     virtual int *GetTypeTag();
     virtual bool SetFromAttribute(void *other);
-    NullAttributeName name;
+    ECBase::ECString name;
 
     int unk20;
 };

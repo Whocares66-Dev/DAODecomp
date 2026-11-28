@@ -116,23 +116,6 @@ void ReplaceDesignerTags(ECBase::ECString *text);
 
 extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
 
-// an attribute's text (IAttribute::GetText fills the hidden result) for the
-// length of one expression
-class AttributeText
-{
-    int storage[sizeof(ECBase::ECString) / 4];
-
-  public:
-    ~AttributeText()
-    {
-        reinterpret_cast<ECBase::ECString *>(this)->~ECString();
-    }
-    AttributeText(SmartData::IAttribute *attr, ECBase::ECString *&text)
-    {
-        text = static_cast<ECBase::ECString *>(attr->GetText(this));
-    }
-};
-
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 __forceinline void PlayEvent(const ECBase::ECString &eventName)
 {
@@ -422,9 +405,7 @@ void GuiFSCommand::GetValue(GuiMovie *movie, const char *name)
             movie->SetFSCommandReturnValue(GFxValue(GFxValue::VT_Null));
             return;
         }
-        ECBase::ECString *text;
-        AttributeText holder(attr, text);
-        movie->SetFSCommandReturnValue(GFxValue(text->c_str()));
+        movie->SetFSCommandReturnValue(GFxValue(attr->GetText().c_str()));
     }
 }
 

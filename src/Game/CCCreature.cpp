@@ -2148,7 +2148,7 @@ void CCCreature::SetStealthEnabled(int enabled)
     if (enabled != 0)
     {
         timeSinceFullUpdate = -1.0f;
-        volume = SoundManager::Get()->ducking.stealthVolumeDb;
+        volume = SoundManager::Get()->settings.stealthVolumeDb;
         if (g_clientExoApp->GetGameMode() != 9)
         {
             if (isInParty.Get() != 0)
@@ -10504,6 +10504,8 @@ bool CCCreature::ApplySpawnDead()
 
 // From src/Game/0x006BF8A0_CCCreature_GetKillerDeathAnimation.cpp
 template <> std::vector<CGameEffect *>::vector(size_type);
+// Keep the typed matcher vector cleanup out of line in this translation unit.
+template <> __declspec(nothrow) void std::vector<EffectMatcher>::_Tidy();
 template <> __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
 
 // File-local scope helpers: the effect list and the matcher list are built and

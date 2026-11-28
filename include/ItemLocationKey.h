@@ -6,11 +6,19 @@
 // copies from ItemLocation::s_invalidLocation (0x00C1CEF8). ItemMove::ItemMove
 // stores the first two words, then the -1 for the rest: the key is built in two
 // parts, which a flat constructor does not give (it loads the -1 first).
+// Used when the caller initializes all six key fields.
+struct UninitializedItemLocationKey
+{
+};
+
 struct ItemLocationKeyHead
 {
     unsigned int index; // +0x0: the item's index in a list location; 0 in a slot
                         // location's keys
     unsigned int group; // +0x4: the item's stacking group id; 0 in a slot location's keys
+    explicit ItemLocationKeyHead(UninitializedItemLocationKey)
+    {
+    }
     ItemLocationKeyHead()
     {
         index = 0;
@@ -57,6 +65,9 @@ struct ItemLocationKeyTail
         set = -1;
         slot = slotNumber;
     }
+    explicit ItemLocationKeyTail(UninitializedItemLocationKey)
+    {
+    }
     ItemLocationKeyTail()
     {
         slot = 0xFF;
@@ -70,6 +81,9 @@ struct ItemLocationKeyTail
 // the unwinding state a trivial type does not get.
 struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
 {
+    explicit ItemLocationKey(UninitializedItemLocationKey tag) : ItemLocationKeyHead(tag), ItemLocationKeyTail(tag)
+    {
+    }
     ItemLocationKey()
     {
     }

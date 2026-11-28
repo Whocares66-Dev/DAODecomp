@@ -38,16 +38,61 @@ struct FxCompiledFaceGraphLink
 
 void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end);
 
+// Array storage owns the constructed links during copy construction and growth.
+template <> struct FxArrayStorage<FxCompiledFaceGraphLink> : public FxArrayFields<FxCompiledFaceGraphLink>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+
+    explicit __forceinline FxArrayStorage(unsigned length)
+    {
+        FxCompiledFaceGraphLink *buffer;
+        if (length == 0)
+            buffer = 0;
+        else
+            buffer = static_cast<FxCompiledFaceGraphLink *>(FxAlloc(length * sizeof(*data)));
+        data = buffer;
+        capacity = length;
+        count = 0;
+    }
+
+    enum StoreMode
+    {
+        storeImmediately
+    };
+
+    __forceinline FxArrayStorage(unsigned length, StoreMode)
+    {
+        if (length == 0)
+            data = 0;
+        else
+            data = static_cast<FxCompiledFaceGraphLink *>(FxAlloc(length * sizeof(*data)));
+        capacity = length;
+        count = 0;
+    }
+
+    __forceinline ~FxArrayStorage()
+    {
+        FUN_00A1AB80(data, data + count);
+        FxFree(data, capacity * sizeof(*data));
+        data = 0;
+        count = 0;
+        capacity = 0;
+    }
+};
+
 template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
 {
-    FUN_00A1AB80(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
+template <>
+void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFaceGraphLink &value); // 0x00A1ACD0
+template <>
+FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other); // 0x00A1B180
+
 typedef char FxCompiledFaceGraphLink_size[sizeof(FxCompiledFaceGraphLink) == 0x14 ? 1 : -1];
+typedef char FxCompiledFaceGraphLinkArray_size[sizeof(FxArray<FxCompiledFaceGraphLink>) == 0xC ? 1 : -1];
 
 struct FxCompiledFaceGraphNode
 {

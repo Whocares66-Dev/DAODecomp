@@ -12,7 +12,18 @@
 class AnimTbi
 {
   public:
-    typedef std::map<std::pair<const wchar_t *, const wchar_t *>, void *> BlendMap;
+    struct BlendKey
+    {
+        const wchar_t *fromClip;
+        const wchar_t *toClip;
+
+        __forceinline BlendKey(const wchar_t *from, const wchar_t *to) : fromClip(from), toClip(to)
+        {
+        }
+        int operator<(const BlendKey &other) const; // 0x00A68FF0
+    };
+
+    typedef std::map<BlendKey, void *> BlendMap;
     struct BlendCurves
     {
         BlendMap entries;
@@ -23,6 +34,7 @@ class AnimTbi
         {
         }
         ~BlendCurves(); // 0x00A69420
+        void *&FindValueAddress(const BlendMap::key_type &key); // 0x00A692A0
     };
     AnimTbi(const ECBase::ECString &n);                    // 0x00A69460
     void *FindBlendCurve(void *fromClip, void *toClip);    // 0x00A69300

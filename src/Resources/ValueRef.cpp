@@ -28,9 +28,9 @@ float ValueRef::ReadFloat()
 // FUNCTION: 0x00456B90
 namespace Gff4
 {
-Vector4 ValueRef::ReadVector4()
+Math::Vector4f ValueRef::ReadVector4()
 {
-    return *(Vector4 *)((char *)block + block->base + offset);
+    return *(Math::Vector4f *)((char *)block + block->base + offset);
 }
 } // namespace Gff4
 

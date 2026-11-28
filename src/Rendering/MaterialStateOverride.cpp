@@ -61,7 +61,7 @@ Graphics::MaterialStateOverride::~MaterialStateOverride()
 // FUNCTION: 0x004F4380
 void Graphics::MaterialStateOverride::AddState(int state, int value)
 {
-    std::pair<int, int> p;
+    DeviceStatePair p;
     p.first = state;
     p.second = value;
     states.push_back(p);

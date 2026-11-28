@@ -132,36 +132,12 @@ class SoundManager
     struct DuckingSettings
     {
         int unk10, unk14, unk18, unk1C, unk20, unk24;
-        float stealthVolumeDb;
-
-        __forceinline explicit DuckingSettings(const float &decibels)
-        {
-            double value = decibels;
-            static_cast<volatile int &>(unk10) = 0;
-            static_cast<volatile int &>(unk14) = 0;
-            static_cast<volatile int &>(unk18) = 1;
-            static_cast<volatile int &>(unk1C) = 0;
-            static_cast<volatile int &>(unk20) = 0;
-            static_cast<volatile int &>(unk24) = 1;
-            static_cast<volatile float &>(stealthVolumeDb) = static_cast<float>(value);
-        }
-    } ducking;                            // +0x10
-    float conversationDistanceScale;      // +0x2C
-    unsigned char unk30;                  // +0x30
-    unsigned char usePcm16SoftwareOutput; // +0x31
-    char pad32[2];
+    } ducking; // +0x10
     struct ListenerBalanceSettings
     {
         int maxAmbientVoices;
         float listenerBalance;
-
-        __forceinline explicit ListenerBalanceSettings(const float &balance)
-        {
-            double value = balance;
-            static_cast<volatile int &>(maxAmbientVoices) = 6;
-            static_cast<volatile float &>(listenerBalance) = static_cast<float>(value);
-        }
-    } listener; // +0x34
+    };
     struct OutputSettings
     {
         unsigned char limitSurroundTo51;
@@ -171,13 +147,46 @@ class SoundManager
         int streamBufferBytes;
         int maxAdpcmCodecs;
         int maxMpegCodecs;
+    };
+    // Start snapshots this block at +0x28 before updating playback state.
+    struct SoundSettings
+    {
+        float stealthVolumeDb;                // +0x28
+        float conversationDistanceScale;      // +0x2C
+        unsigned char unk30;                  // +0x30
+        unsigned char usePcm16SoftwareOutput; // +0x31
+        char pad32[2];
+        ListenerBalanceSettings listener;     // +0x34
+        OutputSettings output;                // +0x3C
 
-        __forceinline OutputSettings()
-            : limitSurroundTo51(true), forceStereo(false), softwareChannels(0x40), maxEventChannels(0x180),
-              streamBufferBytes(-1), maxAdpcmCodecs(0x3c), maxMpegCodecs(0xc)
+        __forceinline SoundSettings(DuckingSettings &ducking, const float &decibels)
         {
+            double volume = decibels;
+            static_cast<volatile int &>(ducking.unk10) = 0;
+            static_cast<volatile int &>(ducking.unk14) = 0;
+            static_cast<volatile int &>(ducking.unk18) = 1;
+            static_cast<volatile int &>(ducking.unk1C) = 0;
+            static_cast<volatile int &>(ducking.unk20) = 0;
+            static_cast<volatile int &>(ducking.unk24) = 1;
+            static_cast<volatile float &>(stealthVolumeDb) = static_cast<float>(volume);
+
+            double scale = 1.8f;
+            static_cast<volatile unsigned char &>(unk30) = 0;
+            static_cast<volatile float &>(conversationDistanceScale) = static_cast<float>(scale);
+            static_cast<volatile unsigned char &>(usePcm16SoftwareOutput) = 0;
+
+            double balance = s_listenerBalance;
+            static_cast<volatile int &>(listener.maxAmbientVoices) = 6;
+            static_cast<volatile float &>(listener.listenerBalance) = static_cast<float>(balance);
+            output.limitSurroundTo51 = 1;
+            output.forceStereo = 0;
+            output.softwareChannels = 0x40;
+            output.maxEventChannels = 0x180;
+            output.streamBufferBytes = -1;
+            output.maxAdpcmCodecs = 0x3c;
+            output.maxMpegCodecs = 0xc;
         }
-    } output;                            // +0x3C
+    } settings; // +0x28
     bool initialised;                    // +0x54
     unsigned char occlusionEnabled;      // +0x55
     unsigned char allowMusicProjectLoad; // +0x56
@@ -210,3 +219,4 @@ class SoundManager
     SoundOcclusionCache occlusionCache;                       // +0x130 (SoundOcclusionCache, constructor 0x00A2C5A0)
 };
 typedef char SoundManager_size_check[sizeof(SoundManager) == 0x2D0 ? 1 : -1];
+typedef char SoundSettings_size_check[sizeof(SoundManager::SoundSettings) == 0x2C ? 1 : -1];

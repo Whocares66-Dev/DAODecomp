@@ -352,14 +352,14 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
         reinterpret_cast<CCObject *>(destroyed)->ResetVisualState();
         unsigned int row = destroyed->row;
         unsigned int tick = FUN_0041E870();
-        ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect *> > *cache = &kept;
+        ECBase::ECDynArray<KeptEffect> *cache = &kept;
         unsigned int oldestTick = 0xffffffff;
         unsigned int oldestIndex = 0;
         unsigned int index = 0;
-        std::pair<unsigned int, CCVisualEffect *> *begin;
-        std::pair<unsigned int, CCVisualEffect *> *end;
+        KeptEffect *begin;
+        KeptEffect *end;
         cache->GetRange(&begin, &end);
-        for (std::pair<unsigned int, CCVisualEffect *> *entry = begin; entry < end; ++entry)
+        for (KeptEffect *entry = begin; entry < end; ++entry)
         {
             if (entry->second->row == row)
             {
@@ -376,14 +376,14 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
         }
         if (cache->InlineSize() >= self->keptCap)
         {
-            std::pair<unsigned int, CCVisualEffect *> *entry =
-                static_cast<std::pair<unsigned int, CCVisualEffect *> *>(cache->At(oldestIndex));
+            KeptEffect *entry =
+                static_cast<KeptEffect *>(cache->At(oldestIndex));
             self->pool.Release(&entry->second);
             entry->first = tick;
             entry->second = destroyed;
             return;
         }
-        std::pair<unsigned int, CCVisualEffect *> entry;
+        KeptEffect entry;
         entry.second = destroyed;
         entry.first = tick;
         cache->push_back(entry);
@@ -452,12 +452,12 @@ bool VfxManager::StopEffect(CCVisualEffect *effect, bool immediate)
 // FUNCTION: 0x0079E460
 void VfxManager::ReleaseListedEffects()
 {
-    std::pair<unsigned int, CCVisualEffect *> *begin;
-    std::pair<unsigned int, CCVisualEffect *> *end;
-    ECBase::ECDynArray<std::pair<unsigned int, CCVisualEffect *> > *k = &kept;
+    KeptEffect *begin;
+    KeptEffect *end;
+    ECBase::ECDynArray<KeptEffect> *k = &kept;
     k->GetRange(&begin, &end);
-    std::pair<unsigned int, CCVisualEffect *> *p = begin;
-    std::pair<unsigned int, CCVisualEffect *> *e = end;
+    KeptEffect *p = begin;
+    KeptEffect *e = end;
     while (p < e)
     {
         pool.Release(&p->second);

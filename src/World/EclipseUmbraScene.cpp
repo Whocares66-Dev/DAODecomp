@@ -8,9 +8,10 @@
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
-#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ICameraInternal.h"
+#include "Renderer/OrthogonalCamera.h"
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/Camera.h"
@@ -19,6 +20,9 @@
 #include "Umbra/ReferenceCount.h"
 #include "Umbra/SphereModel.h"
 #include <d3d9.h>
+#include <intrin.h>
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 typedef ECBase::ECDynArray<Graphics::IRenderableNode *> RenderableNodes;
@@ -36,6 +40,7 @@ template <> __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
 template <> __declspec(nothrow) ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::~ECDynArray();
 
 extern Eclipse::IGraphics *g_graphics;
+extern const double DAT_00AE7D48;
 float g_cutoffFade;
 
 namespace SpeedTree
@@ -137,6 +142,81 @@ bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *me
     }
     SetRenderableFlags(node, node->flags | 1u);
     return false;
+}
+
+static __forceinline void SetSceneRow(Math::Matrix4x4f &matrix, unsigned row, float x, float y, float z, float w)
+{
+    Math::Vector4f values(x, y, z, w);
+    matrix.SetRow(row, &values.x);
+}
+
+static __forceinline float ProjectionSpan(const Math::Matrix4x4f &projection, float nearPlane,
+                                          float Math::Matrix4x4f::*axisScale)
+{
+    return (nearPlane + nearPlane) / (projection.*axisScale);
+}
+
+// FUNCTION: 0x00466A20
+void EclipseUmbraScene::UpdateUmbraCamera(ICameraInternal *cam)
+{
+    Vector3f forward(0, 0, 0);
+    cam->GetForward(&forward.x);
+    Vector3f up(0, 0, 0);
+    cam->GetUp(&up.x);
+    Vector3f position(0, 0, 0);
+    cam->GetPosition(&position.x);
+    Vector3f f = Vector3::Normalized(forward);
+    Vector3f r = Vector3::Normalized(up.Cross(f));
+    Vector3f u = f.Cross(r);
+    Math::Matrix4x4f inverse;
+    Math::Matrix4x4f matrix;
+    SetSceneRow(matrix, 0, r.x, u.x, f.x, 0);
+    SetSceneRow(matrix, 1, r.y, u.y, f.y, 0);
+    SetSceneRow(matrix, 2, r.z, u.z, f.z, 0);
+    Vector3f translation(-position.Dot(r), -position.Dot(u), -position.Dot(f));
+    SetSceneRow(matrix, 3, translation.x, translation.y, translation.z, 1);
+    {
+        Math::Matrix4x4f copy;
+        memcpy(copy.m, matrix.m, sizeof(copy.m));
+        _ReadWriteBarrier();
+        // The x86 inverse entry receives the scene in ECX and only uses its two matrix buffers.
+        typedef void (EclipseUmbraScene::*InvertMatrices)(float *, float *);
+        const InvertMatrices invert = reinterpret_cast<InvertMatrices>(&Math::Matrix4x4f::Inverse);
+        (this->*invert)(inverse.m, copy.m);
+        camera->setCameraToCellMatrix(reinterpret_cast<const Umbra::Matrix4x4 &>(inverse));
+    }
+    float nearPlane = cam->GetNear() < 9.999999747378752e-05 ? 0.0001f : cam->GetNear();
+    float farPlane = cam->GetFar() < DAT_00AE7D48 ? 10.0f : cam->GetFar();
+    float width = ProjectionSpan(cam->GetProjectionMatrix(), nearPlane, &Math::Matrix4x4f::m00);
+    float height = ProjectionSpan(cam->GetProjectionMatrix(), nearPlane, &Math::Matrix4x4f::m11);
+    Umbra::Frustum frustum;
+    if (cam->IsOrthogonal())
+    {
+        OrthogonalCamera *orthogonal = cam->AsOrthogonalCamera();
+        frustum.ortho = 1;
+        frustum.left = orthogonal->left;
+        frustum.right = orthogonal->right;
+        frustum.top = orthogonal->bottom;
+        frustum.bottom = orthogonal->top;
+        frustum.farPlane = (float)fabs(orthogonal->farDistance);
+        frustum.nearPlane = (float)fabs(orthogonal->nearDistance);
+    }
+    else
+    {
+        frustum.ortho = 0;
+        frustum.left = (float)(-width * 0.5);
+        frustum.right = (float)(width * 0.5);
+        frustum.top = (float)(height * 0.5);
+        frustum.bottom = (float)(-height * 0.5);
+        frustum.nearPlane = nearPlane;
+        frustum.farPlane = farPlane;
+    }
+    camera->setFrustum(frustum);
+    int flags = 0;
+    if (g_rendererSceneEnabled)
+        flags = 3;
+    Eclipse::IGraphics *graphics = g_graphics;
+    camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), flags, 1.0f, 1.0f);
 }
 
 // FUNCTION: 0x00466EB0

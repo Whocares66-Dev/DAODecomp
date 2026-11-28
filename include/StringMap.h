@@ -45,6 +45,7 @@ template <class T, class K = std::wstring> class StringMap
     T *FindOrDefault(const K &key); // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
     Cursor FUN_004C5BF0(const K &key);
     const T &GetValueOrDefault(const ConstCursor &cursor) const; // 0x00569BA0
+    const T &GetValueOrDefault(const Cursor &cursor) const;      // 0x00569BA0 for facial animation sets
     // 0x0084D460 (<unsigned int>, ret 8; the library's StringMap<unsigned
     // int>::Insert): copies the key, reads *value and inserts the pair into the
     // hash map; returns the insertion's bool (MoviePlayerInternal::Preload

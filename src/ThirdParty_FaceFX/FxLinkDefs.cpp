@@ -18,13 +18,6 @@ template <class T> static __forceinline T *AllocateElements(unsigned int length)
     return length == 0 ? 0 : static_cast<T *>(FxAlloc(length * sizeof(T)));
 }
 
-template <> __forceinline FxArray<FxCompiledFaceGraphLink>::FxArray(unsigned int length)
-{
-    data = AllocateElements<FxCompiledFaceGraphLink>(length);
-    capacity = length;
-    count = 0;
-}
-
 // Plain elements (pointers, floats): copied, nothing to destroy.
 template <class T> static void ReserveWords(FxArray<T> &array, unsigned int length)
 {
@@ -127,7 +120,8 @@ template <> void FxArray<FxCompiledFaceGraphLink>::Reserve(unsigned int length)
 {
     if (length > capacity)
     {
-        FxArray replacement(length);
+        typedef FxArrayStorage<FxCompiledFaceGraphLink> Storage;
+        Storage replacement(length, Storage::storeImmediately);
         while (replacement.count < count)
         {
             const FxCompiledFaceGraphLink *source = data + replacement.count;

@@ -10,7 +10,6 @@ class CVirtualMachine;
 class ScriptDebugger
 {
   public:
-    static bool LaunchDebugServer();                 // 0x004027F0
     void EndSession();                               // 0x00A3D220
     int ReadInt(int *pos, unsigned int *out);        // 0x00A3D270
     int ReadString(int *pos, ECBase::ECString *out); // 0x00A3D2C0
