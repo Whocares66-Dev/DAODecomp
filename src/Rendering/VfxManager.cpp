@@ -47,7 +47,7 @@ template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() thr
 extern VisualEffectCache g_visualEffectCache;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern const wchar_t DAT_00adee0c[];
-extern unsigned long __stdcall FUN_0041E870(); // GetTickCount import thunk
+extern "C" unsigned long __stdcall GetTickCount();
 
 // The pool header's CCVisualEffect declaration keeps these observed fields in
 // padding.
@@ -351,7 +351,7 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
     {
         reinterpret_cast<CCObject *>(destroyed)->ResetVisualState();
         unsigned int row = destroyed->row;
-        unsigned int tick = FUN_0041E870();
+        unsigned int tick = GetTickCount();
         ECBase::ECDynArray<KeptEffect> *cache = &kept;
         unsigned int oldestTick = 0xffffffff;
         unsigned int oldestIndex = 0;
@@ -376,8 +376,7 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
         }
         if (cache->InlineSize() >= self->keptCap)
         {
-            KeptEffect *entry =
-                static_cast<KeptEffect *>(cache->At(oldestIndex));
+            KeptEffect *entry = static_cast<KeptEffect *>(cache->At(oldestIndex));
             self->pool.Release(&entry->second);
             entry->first = tick;
             entry->second = destroyed;

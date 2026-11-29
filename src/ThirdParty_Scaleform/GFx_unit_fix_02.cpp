@@ -5,6 +5,7 @@ template <class T> class __declspec(novtable) GFxLogBase;
 #include "GASFnCall.h" // verified class header (tools/adopt.py)
 
 class GFxEditTextCharacter;
+struct GFxCharacterHandle;
 class GFxMovieRoot;
 struct GFxTextState;
 struct GFxTextDefinition;
@@ -122,6 +123,7 @@ class GFxASCharacter
     unsigned short unkC4;
     unsigned char SetStandardMember(int, Value_92B910 *, char);
     void OnFocus(int, int, int);
+    GFxCharacterHandle *GetCharacterHandle();
 };
 struct GFxCharacterHandle
 {
@@ -139,13 +141,12 @@ struct Event_92DDF0
 class GFxEditTextCharacter : public GFxASCharacter
 {
   public:
-    bool FUN_0092B910(int, Value_92B910 *, char);
+    bool SetStandardMember(int, Value_92B910 *, char);
     void FUN_0092BF00(int, int, int);
     unsigned char FUN_00920730();
     unsigned char FUN_0092ABE0();
-    GFxCharacterHandle *FUN_0097DC20();
-    bool FUN_0092DDF0(Event_92DDF0 *, unsigned *);
-    bool FUN_0092DF90(int);
+    bool OnKeyEvent(Event_92DDF0 *, unsigned *);
+    bool OnCharEvent(int);
 };
 struct Tail
 {
@@ -301,16 +302,20 @@ struct GFxStream
     void FUN_009165C0(float *);
     int FUN_00916220();
     void FUN_00915E80();
+};
+struct GFxSWFProcessInfo
+{
+    GFxStream Stream;
     int start, end, length, version;
     float bounds[4];
     float rate;
     unsigned frames, flags;
     Record record;
-    bool FUN_00913F80(GFile *, GFxLog *, GFxZlibState *, Info *, bool);
+    bool Initialize(GFile *, GFxLog *, GFxZlibState *, Info *, bool);
 };
 // Reads an SWF header and initializes the stream.
 // FUNCTION: 0x00913F80
-bool GFxStream::FUN_00913F80(GFile *file, GFxLog *log, GFxZlibState *zlib, Info *info, bool verbose)
+bool GFxSWFProcessInfo::Initialize(GFile *file, GFxLog *log, GFxZlibState *zlib, Info *info, bool verbose)
 {
     GFile *source = file;
     start = source->Tell();
@@ -360,28 +365,28 @@ bool GFxStream::FUN_00913F80(GFile *file, GFxLog *log, GFxZlibState *zlib, Info 
         ((Vt8 *)source->pRefCountImpl)->f1(source, 0);
         end = length - 8;
     }
-    Initialize(stream, log, info);
-    FUN_009165C0(bounds);
-    flag15 = 0;
-    if (size - pos < 2)
-        FUN_00915C40(2);
-    int p = (volatile int &)pos;
-    unsigned char *&bytes = buffer;
+    Stream.Initialize(stream, log, info);
+    Stream.FUN_009165C0(bounds);
+    Stream.flag15 = 0;
+    if (Stream.size - Stream.pos < 2)
+        Stream.FUN_00915C40(2);
+    int p = (volatile int &)Stream.pos;
+    unsigned char *&bytes = Stream.buffer;
     unsigned short r = (bytes[p + 1] << 8) | bytes[p];
-    pos = p + 2;
-    flag15 = 0;
+    Stream.pos = p + 2;
+    Stream.flag15 = 0;
     rate = (float)(r * 0.00390625);
-    if (size - pos < 2)
-        FUN_00915C40(2);
-    p = pos;
-    unsigned short n = (buffer[p + 1] << 8) | buffer[p];
-    pos = p + 2;
+    if (Stream.size - Stream.pos < 2)
+        Stream.FUN_00915C40(2);
+    p = Stream.pos;
+    unsigned short n = (Stream.buffer[p + 1] << 8) | Stream.buffer[p];
+    Stream.pos = p + 2;
     frames = n;
-    if ((flags & 0x10) && (unsigned)(offset - size + pos) < (unsigned)end)
+    if ((flags & 0x10) && (unsigned)(Stream.offset - Stream.size + Stream.pos) < (unsigned)end)
     {
-        if (FUN_00916220() == 1000)
+        if (Stream.FUN_00916220() == 1000)
         {
-            record.FUN_00913E50(this, 1000);
+            record.FUN_00913E50(&Stream, 1000);
             if (((unsigned)GetRecord(&record)->version & 0xffffff00u) != 0x200)
             {
                 if (log)
@@ -391,7 +396,7 @@ bool GFxStream::FUN_00913F80(GFile *file, GFxLog *log, GFxZlibState *zlib, Info 
                     ((Vt8 *)stream->pRefCountImpl)->f1(stream, 0);
                 return false;
             }
-            FUN_00915E80();
+            Stream.FUN_00915E80();
         }
         else
         {
@@ -425,7 +430,7 @@ double FUN_00920140(double);
 float FUN_00915B20(float);
 // Updates position or text bounds for an edit text property.
 // FUNCTION: 0x0092B910
-bool GFxEditTextCharacter::FUN_0092B910(int property, Value_92B910 *value, char flag)
+bool GFxEditTextCharacter::SetStandardMember(int property, Value_92B910 *value, char flag)
 {
     __declspec(align(64)) int alignment;
     GMatrix2D m;
@@ -587,7 +592,7 @@ struct Value_92DDF0
 void FUN_0092B280();
 // Handles a keyboard event and queues an action.
 // FUNCTION: 0x0092DDF0
-bool GFxEditTextCharacter::FUN_0092DDF0(Event_92DDF0 *event, unsigned *flags)
+bool GFxEditTextCharacter::OnKeyEvent(Event_92DDF0 *event, unsigned *flags)
 {
     if (!(*flags & 0x20))
     {
@@ -623,7 +628,7 @@ bool GFxEditTextCharacter::FUN_0092DDF0(Event_92DDF0 *event, unsigned *flags)
                         v.FUN_00983360();
                     Action *a = root->actions.InsertEntry(4);
                     a->type = 4;
-                    GFxCharacterHandle *ref = FUN_0097DC20();
+                    GFxCharacterHandle *ref = GetCharacterHandle();
                     if (ref)
                         ++ref->refs;
                     GFxCharacterHandle *old = a->pair;
@@ -674,7 +679,7 @@ struct GFxArrayData_92DF90
 };
 // Queues an action with two values when the character permits it.
 // FUNCTION: 0x0092DF90
-bool GFxEditTextCharacter::FUN_0092DF90(int arg)
+bool GFxEditTextCharacter::OnCharEvent(int arg)
 {
     GFxMovieRoot *root = vfunction17();
     if (root)
@@ -699,7 +704,7 @@ bool GFxEditTextCharacter::FUN_0092DF90(int arg)
                 v.FUN_00983360();
             Action *a = root->actions.InsertEntry(4);
             a->type = 4;
-            GFxCharacterHandle *p = FUN_0097DC20();
+            GFxCharacterHandle *p = GetCharacterHandle();
             if (p)
                 ++p->refs;
             GFxCharacterHandle *old = a->pair;
@@ -754,7 +759,7 @@ __forceinline GASFnCall::~GASFnCall()
 
 // Invokes a function value and reports a non-function invocation.
 // FUNCTION: 0x00934040
-bool FUN_00934040(GASValue *value, GASValue *result, void *object, GFxHolder *holder, int a, int b, int c)
+bool GAS_Invoke(GASValue *value, GASValue *result, void *object, GFxHolder *holder, int a, int b, int c)
 {
     GASValue local;
     value->FUN_00983020(&local, (unsigned)holder);

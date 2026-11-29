@@ -1501,7 +1501,7 @@ class GASGlobalObject : public GASObject
 
 // The Button and Sound constructor objects both use the same empty native callback.
 // FUNCTION: 0x005BDCF0
-static void EmptyNativeConstructor(const GASFnCall &)
+void EmptyNativeConstructor(const GASFnCall &)
 {
 }
 

@@ -102,7 +102,7 @@ struct GASObject
 };
 struct GASStageCtorFunction : GASObject
 {
-    bool FUN_009BD890(char *, RefObj **, Value *);
+    bool GetMember(char *, RefObj **, Value *);
 };
 
 void *__fastcall FUN_00930D10(char *);
@@ -111,7 +111,7 @@ GASValue *__cdecl FUN_009BD810(GASValue *, char *, float *);
 // Retrieves the stage rectangle properties or delegates to the base object.
 // From src/ThirdParty_Scaleform/0x009BD890_FUN_009BD890.cpp
 // FUNCTION: 0x009BD890
-bool GASStageCtorFunction::FUN_009BD890(char *context, RefObj **name, Value *out)
+bool GASStageCtorFunction::GetMember(char *context, RefObj **name, Value *out)
 {
     union {
         Rect r;

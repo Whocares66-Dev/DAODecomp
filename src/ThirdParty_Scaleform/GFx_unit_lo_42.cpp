@@ -179,7 +179,7 @@ struct GFxASCharacter : GFxCharacter
 
     GFxDisplayTransform *FUN_0097BAB0(GFxDisplayTransform *);
     GMatrix2D *FUN_0092AB10(GMatrix2D *);
-    bool FUN_0097D1E0(int index, GASValue *out, bool warn);
+    bool GetStandardMember(int index, GASValue *out, bool warn);
 };
 
 __forceinline void ReleaseIntern(GASStringNode *node)
@@ -215,7 +215,7 @@ __forceinline void ReplaceSlashes(RefPtr *file)
 // local mouse coordinates.
 // From src/ThirdParty_Scaleform/0x0097D1E0_FUN_0097D1E0.cpp
 // FUNCTION: 0x0097D1E0
-bool GFxASCharacter::FUN_0097D1E0(int index, GASValue *out, bool warn)
+bool GFxASCharacter::GetStandardMember(int index, GASValue *out, bool warn)
 {
     struct
     {

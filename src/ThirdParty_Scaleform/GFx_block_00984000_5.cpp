@@ -143,7 +143,7 @@ struct CursorState
     TextBuffer *buffer;
     unsigned cursor;
 
-    void FUN_00987800();
+    void operator++();
 };
 
 // Advances the text cursor to the next range boundary or to the end of the
@@ -218,7 +218,7 @@ void *Data::FUN_00985D30(int a, int b, int c, Ref *p)
 
 // From src/ThirdParty_Scaleform/0x00987800_FUN_00987800.cpp
 // FUNCTION: 0x00987800
-void CursorState::FUN_00987800()
+void CursorState::operator++()
 {
     if (pos.Valid())
     {

@@ -8,7 +8,7 @@ struct FUN_00986B30
 struct Owner
 {
     int pad[4];
-    void *FUN_00987690(void *);
+    void *GetIterator(void *);
 };
 
 int **__fastcall FUN_0090F280(int **);
@@ -94,13 +94,13 @@ class Owner_009898A0
 {
   public:
     CursorState *FUN_009898A0(CursorState *, unsigned);
-    GFxTextFormat *FUN_00989F20(GFxTextFormat *, unsigned, unsigned);
+    GFxTextFormat *GetTextFormat(GFxTextFormat *, unsigned, unsigned);
 };
 // Collects and merges text formats across a range.
 
 // From src/ThirdParty_Scaleform/0x00987690_FUN_00987690.cpp
 // FUNCTION: 0x00987690
-void *Owner::FUN_00987690(void *param_1)
+void *Owner::GetIterator(void *param_1)
 {
     FUN_00986B30 *p = (FUN_00986B30 *)param_1;
     p->FUN_00986B30::FUN_00986B30((int)((char *)this + 0x10), (int)this);
@@ -109,7 +109,7 @@ void *Owner::FUN_00987690(void *param_1)
 
 // From src/ThirdParty_Scaleform/0x00989F20_FUN_00989F20.cpp
 // FUNCTION: 0x00989F20
-GFxTextFormat *Owner_009898A0::FUN_00989F20(GFxTextFormat *out, unsigned start, unsigned end)
+GFxTextFormat *Owner_009898A0::GetTextFormat(GFxTextFormat *out, unsigned start, unsigned end)
 {
     CursorState cur;
     FUN_009898A0(&cur, start);

@@ -85,8 +85,8 @@ extern CClientExoApp *g_clientExoApp;
 extern ECBase::ECString g_emptyString;
 
 void *GetControlledCreature();
-EclipseGame *FUN_00402CA0();
-DWORD __stdcall FUN_0041E870();
+
+extern "C" DWORD __stdcall GetTickCount();
 extern CTlkTable *g_tlkTable;
 extern bool DAT_00AF1110;
 extern bool DAT_00AF1111;
@@ -408,10 +408,10 @@ void GameModeLoading::NotifyGuiLoadStarted()
 // FUNCTION: 0x006C5EE0
 void GameModeLoading::SendLoadFrameRateTelemetry()
 {
-    EclipseGame *g = FUN_00402CA0();
+    EclipseGame *g = EclipseGame::Get();
     int frames = g->frameCount;
     g->frameCount = 0;
-    DWORD elapsed = FUN_0041E870() - field150;
+    DWORD elapsed = GetTickCount() - field150;
     float rate = (float)frames / ((float)elapsed / 1000.0);
     if (EclipseGame::Get() != 0)
     {
@@ -893,10 +893,10 @@ void GameModeLoading::UpdateGameLoad()
         }
         ReleaseGraphicsCaches();
         field13C = 2;
-        field140 = FUN_0041E870();
+        field140 = GetTickCount();
         g_clientExoApp->SetPaused(true, false);
         saveFailed = 0;
-        FUN_00402CA0()->f1E8 = 1;
+        EclipseGame::Get()->f1E8 = 1;
         if (EclipseGame::Get())
         {
             ECBase::ECString name(ModuleName(state));
@@ -1025,11 +1025,11 @@ void GameModeLoading::UpdateGameLoad()
         field149 = 0;
         if (!IsLoadedFromSave(s))
         {
-            if (HasStartupCutscene(*FUN_00402CA0()))
+            if (HasStartupCutscene(*EclipseGame::Get()))
             {
                 ECBase::ECString tag;
                 Math::Vector4f position(0.0f, 0.0f, 0.0f);
-                EclipseGame *game = FUN_00402CA0();
+                EclipseGame *game = EclipseGame::Get();
                 if (EC::Cutscene::ReadAreaTagAndLodPosition(&game->str144, &tag, &position))
                 {
                     Gff4::StructReader row = module->GetAreaRowByTag(tag);
@@ -1046,9 +1046,9 @@ void GameModeLoading::UpdateGameLoad()
                 }
                 field149 = 1;
             }
-            if (StartAreaLength(*FUN_00402CA0()) != 0)
+            if (StartAreaLength(*EclipseGame::Get()) != 0)
             {
-                ECBase::ECString tag(FUN_00402CA0()->str17C);
+                ECBase::ECString tag(EclipseGame::Get()->str17C);
                 __declspec(align(16)) Gff4::StructReader row = module->GetAreaRowByTag(tag);
                 ECBase::ECString res = row.ReadWStringById(0xcdd, ECBase::ECString());
                 if (res.size())
@@ -1151,7 +1151,7 @@ void GameModeLoading::UpdateGameLoad()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            float dt = GetGameClock(FUN_00402CA0())->GetDeltaSeconds();
+            float dt = GetGameClock(EclipseGame::Get())->GetDeltaSeconds();
             if (m->Update(dt) == true)
             {
                 s->SetGameLoadStep(16);
@@ -1283,7 +1283,7 @@ void GameModeLoading::UpdateLightLoading()
                            L"Area Transition - Start");
             }
             field13C = 5;
-            field140 = FUN_0041E870();
+            field140 = GetTickCount();
             SendLoadFrameRateTelemetry();
             g_clientExoApp->SetPaused(1, 0);
             ResetWorldForLoad();
@@ -1397,15 +1397,15 @@ void GameModeLoading::UpdateAreaListSwap()
                        L"Area List Swap - Start");
         }
         field13C = 4;
-        field140 = FUN_0041E870();
+        field140 = GetTickCount();
         if (!g_clientExoApp->saveGame)
         {
             break;
         }
-        EclipseGame *game = FUN_00402CA0();
+        EclipseGame *game = EclipseGame::Get();
         int frames = game->frameCount;
         game->frameCount = 0;
-        unsigned elapsed = FUN_0041E870() - field150;
+        unsigned elapsed = GetTickCount() - field150;
         float fps = frames / ((float)elapsed / 1000.0);
         if (EclipseGame::Get())
         {
@@ -1516,7 +1516,7 @@ void GameModeLoading::UpdateAreaListSwap()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            float seconds = GetGameClock(FUN_00402CA0())->GetDeltaSeconds();
+            float seconds = GetGameClock(EclipseGame::Get())->GetDeltaSeconds();
             if (m->Update(seconds) == true)
             {
                 loadingState->SetListSwapStep(9);
@@ -1871,7 +1871,7 @@ void GameModeLoading::AreaLoadSteps()
     case 0:
         return;
     case 1:
-        field144 = FUN_0041E870();
+        field144 = GetTickCount();
         g_clientExoApp->GetWorldMap()->RefreshPlayerPins();
         RegisterAreaToken();
         g_clientExoApp->gameModeController->SetGameMode(0, 1, 0);
@@ -1886,7 +1886,7 @@ void GameModeLoading::AreaLoadSteps()
         break;
     }
     case 3: {
-        const EclipseGame &game = *FUN_00402CA0();
+        const EclipseGame &game = *EclipseGame::Get();
         CCPlayer *p;
         CCCreature *c;
         CCArea *a;
@@ -1919,7 +1919,7 @@ void GameModeLoading::AreaLoadSteps()
         break;
     }
     case 5: {
-        if (g_clientExoApp->aiMaster && CutsceneLength(*FUN_00402CA0()) == 0)
+        if (g_clientExoApp->aiMaster && CutsceneLength(*EclipseGame::Get()) == 0)
         {
             g_clientExoApp->aiMaster->UpdateObjects();
             g_clientExoApp->aiMaster->Update(0);
@@ -1979,11 +1979,11 @@ void GameModeLoading::AreaLoadSteps()
             a->SetSoundsAndMusicActive(true);
             a->ApplyEffectsAfterLoad();
         }
-        if (FUN_00402CA0()->GetStartupScript().size() > 0)
+        if (EclipseGame::Get()->GetStartupScript().size() > 0)
         {
-            if (!g_clientExoApp->RunScriptOnControlledCreature(&FUN_00402CA0()->GetStartupScript()))
-                FUN_00402CA0()->Shutdown();
-            FUN_00402CA0()->SetStartupScript(g_emptyString);
+            if (!g_clientExoApp->RunScriptOnControlledCreature(&EclipseGame::Get()->GetStartupScript()))
+                EclipseGame::Get()->Shutdown();
+            EclipseGame::Get()->SetStartupScript(g_emptyString);
         }
         if (a && g_clientExoApp->GetParty())
         {
@@ -1991,15 +1991,15 @@ void GameModeLoading::AreaLoadSteps()
             g_clientExoApp->GetParty()->GatherMemberRooms(&rooms, true);
             a->RoomsSeen(&rooms);
         }
-        if (CutsceneLength(*FUN_00402CA0()) > 0)
+        if (CutsceneLength(*EclipseGame::Get()) > 0)
         {
             GameModeCutsceneData *d =
-                static_cast<GameModeCutsceneData *>(GameModeCutsceneData::Create(&FUN_00402CA0()->str144));
+                static_cast<GameModeCutsceneData *>(GameModeCutsceneData::Create(&EclipseGame::Get()->str144));
             if (d)
             {
-                const EclipseGame &game = *FUN_00402CA0();
+                const EclipseGame &game = *EclipseGame::Get();
                 if (game.str160.GetLength() > 0 && d->player4)
-                    d->player4->SetStageByTag(FUN_00402CA0()->str160);
+                    d->player4->SetStageByTag(EclipseGame::Get()->str160);
                 g_clientExoApp->gameModeController->SetGameMode(5, 1, d);
             }
         }
@@ -2013,8 +2013,8 @@ void GameModeLoading::AreaLoadSteps()
             if (right.size())
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415242, &right, 0);
         }
-        FUN_00402CA0()->frameCount = 0;
-        field150 = FUN_0041E870();
+        EclipseGame::Get()->frameCount = 0;
+        field150 = GetTickCount();
         break;
     }
     }

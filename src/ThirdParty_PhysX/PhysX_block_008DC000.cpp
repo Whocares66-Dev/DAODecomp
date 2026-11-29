@@ -46,7 +46,7 @@ class TiXmlText : public TiXmlNode
 class TiXmlElement : public TiXmlNode
 {
   public:
-    const char *FUN_008DEC80(const char *, TiXmlParsingData *, int);
+    const char *ReadValue(const char *, TiXmlParsingData *, int);
 };
 // Reads the element's text and child nodes until its closing tag.
 
@@ -76,7 +76,7 @@ NXU::TiXmlString operator+(const char *a, const NXU::TiXmlString &b)
 
 // From src/ThirdParty_PhysX/0x008DEC80_FUN_008DEC80.cpp
 // FUNCTION: 0x008DEC80
-const char *TiXmlElement::FUN_008DEC80(const char *p, TiXmlParsingData *data, int encoding)
+const char *TiXmlElement::ReadValue(const char *p, TiXmlParsingData *data, int encoding)
 {
     TiXmlDocument *document = GetDocument();
     const char *pWithWhiteSpace = p;

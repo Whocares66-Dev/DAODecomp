@@ -2,6 +2,7 @@
 #include <string>
 #include "CVirtualMachine.h"
 #include <windows.h>
+extern "C" unsigned long __stdcall GetTickCount();
 #include "ECBase/ECString.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "RandomGenerator.h" // verified class header (tools/adopt.py)
@@ -64,8 +65,6 @@ struct __declspec(align(16)) VecAligned
     float z;
     float w;
 };
-
-DWORD FUN_0041E870();
 
 namespace EngineServices
 {
@@ -403,7 +402,7 @@ int ScriptCommand::PROBE(int, int)
 // FUNCTION: 0x0064E960
 int ScriptCommand::GETLOWRESTIMER(int, int)
 {
-    DWORD t = FUN_0041E870();
+    DWORD t = GetTickCount();
     int r = g_pVirtualMachine->StackPushInteger((int)t);
     return (r != 0) ? 0 : -638;
 }

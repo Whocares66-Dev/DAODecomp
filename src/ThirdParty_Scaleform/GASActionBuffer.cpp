@@ -49,13 +49,13 @@ struct Context
         return (char *)this + 0x10;
     }
 };
-struct FUN_00935F40Receiver
+struct ProcessDeclDictReceiver
 {
     char pad[16];
     Buffer *buffer;
     Data data;
     unsigned offset;
-    void FUN_00935F40(Context **context, unsigned start, unsigned length, Log *log);
+    void ProcessDeclDict(Context **context, unsigned start, unsigned length, Log *log);
 };
 // Processes the dictionary in the action buffer.
 
@@ -80,7 +80,7 @@ GASActionBuffer::GASActionBuffer(GASStringContext *context, GASActionBufferData 
 
 // From src/ThirdParty_Scaleform/0x00935F40_FUN_00935F40.cpp
 // FUNCTION: 0x00935F40
-void FUN_00935F40Receiver::FUN_00935F40(Context **context, unsigned start, unsigned length, Log *log)
+void ProcessDeclDictReceiver::ProcessDeclDict(Context **context, unsigned start, unsigned length, Log *log)
 {
     char *text = BufferEmpty(buffer->size, buffer->text) ? 0 : buffer->text;
     if (offset == start)

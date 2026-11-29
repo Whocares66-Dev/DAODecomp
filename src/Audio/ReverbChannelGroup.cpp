@@ -248,16 +248,12 @@ struct Utf8Temporary
             ::operator delete((void *)value().c_str());
     }
 };
-struct ReverbPresetName : ECBase::ECString
-{
-    ECBase::ECString &FUN_004C2AB0(const ECBase::ECString &right);
-};
 extern FMOD::EventSystem *g_fmodEventSystem;
 class ReverbChannelGroup
 {
   public:
     int pad0[2];
-    ReverbPresetName name;
+    ECBase::ECString name;
     FMOD_REVERB_PROPERTIES presetA, presetB, presetC;
     float fadeTime198;
     int pad19C;
@@ -285,7 +281,7 @@ bool ReverbChannelGroup::SetPreset(ECBase::ECString *nameWString, float fadeGate
             fmod->getReverbPreset(tmp.c_str(), &p, 0);
         }
     }
-    name.FUN_004C2AB0(*nameWString);
+    name = *nameWString;
     int m = mode1A0;
     if (m > 0)
     {

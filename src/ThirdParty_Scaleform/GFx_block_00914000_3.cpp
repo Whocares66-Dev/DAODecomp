@@ -222,7 +222,7 @@ struct GFxMovieDefImpl
 {
     char pad[0x1c];
     Data *unk1C;
-    GFxMovieRoot *FUN_00917C70(bool);
+    GFxMovieRoot *CreateInstance(bool);
 };
 // Creates a movie root and sprite, then initializes the root.
 
@@ -316,7 +316,7 @@ int StreamState::FUN_00916F80(int pos)
 
 // From src/ThirdParty_Scaleform/0x00917C70_FUN_00917C70.cpp
 // FUNCTION: 0x00917C70
-GFxMovieRoot *GFxMovieDefImpl::FUN_00917C70(bool advance)
+GFxMovieRoot *GFxMovieDefImpl::CreateInstance(bool advance)
 {
     GFxMovieRoot *root = new GFxMovieRoot;
 

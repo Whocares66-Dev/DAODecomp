@@ -32,7 +32,6 @@ void *GetSubmitDriver();
 }
 
 template <> std::wstring std::operator+(const std::wstring &, const wchar_t *);
-std::wstring FUN_004C3580(const std::wstring &, unsigned);
 
 // LTCG passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.

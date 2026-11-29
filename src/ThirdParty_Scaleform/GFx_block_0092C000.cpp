@@ -75,7 +75,7 @@ class GFxEditTextCharacter
     char pad[0x80];
     int unk84;
     void FUN_0092C6C0(Bounds *, bool);
-    void FUN_0092D800();
+    void OnEventLoad();
 };
 // Initializes character state and default bounds when absent.
 
@@ -219,7 +219,7 @@ GFxDisplayTransform *GFxCharacterX::FUN_0092C6C0(GFxDisplayTransform *out, bool 
 
 // From src/ThirdParty_Scaleform/0x0092D800_FUN_0092D800.cpp
 // FUNCTION: 0x0092D800
-void GFxEditTextCharacter::FUN_0092D800()
+void GFxEditTextCharacter::OnEventLoad()
 {
     Params p;
     p.a = 1;

@@ -62,61 +62,32 @@ void __stdcall FUN_009AA4E0(Array *objects, Entries *entries)
 
 #include <windows.h>
 #include <string.h>
-namespace GMemory
+#include "gfx/Text/GFxStyleSheet.h"
+
+// The string-key lookup uses the x86 member calling convention.
+__declspec(nothrow) const GFxTextStyle *__fastcall FUN_009ABC60(const GFxTextStyleManager *, void *,
+                                                                GFxTextStyleKey::KeyType, const GFxString &);
+
+// From src/ThirdParty_Scaleform/0x009ABCF0_FUN_009ABCF0.cpp
+// FUNCTION: 0x009ABCF0
+const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len) const
 {
-void __stdcall Free(void *);
-}
-struct Data
-{
-    unsigned length, capacity;
-    volatile LONG refs;
-    char text[1];
-};
-struct StringData
-{
-    Data *data;
-    void *FUN_0090F320(const char *, unsigned);
-};
-static struct
-{
-    int FUN_009ABC60(int, StringData *);
-    // Creates a reference-counted string and passes it to the wrapped operation.
-    // From src/ThirdParty_Scaleform/0x009ABCF0_FUN_009ABCF0.cpp
-    // FUNCTION: 0x009ABCF0
-    int FUN_009ABCF0(int arg, const char *str, unsigned len)
-    {
-        if (len == -1)
-            len = strlen(str);
-        StringData s;
-        s.FUN_0090F320(str, len);
-        int result = FUN_009ABC60(arg, &s);
-        Data *data = s.data;
-        if (InterlockedExchangeAdd(&data->refs, -1) - 1 == 0)
-            GMemory::Free(data);
-        return result;
-    }
-} object;
-int use(int a, const char *s, unsigned n)
-{
-    return object.FUN_009ABCF0(a, s, n);
+    if (len == UPInt(-1))
+        len = strlen(name);
+    GFxString key(name, len);
+    typedef const GFxTextStyle *(__thiscall * Lookup)(const GFxTextStyleManager *, GFxTextStyleKey::KeyType,
+                                                      const GFxString &);
+    return reinterpret_cast<Lookup>(FUN_009ABC60)(this, type, key);
 }
 
 #include <stddef.h>
-__forceinline void *operator new(size_t, void *p)
-{
-    return p;
-}
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
 struct Object
 {
     virtual void f0();
     virtual void Release();
 };
 #pragma pack(push, 4)
-struct GASValue
+struct LegacyStyleValue
 {
     int type;
     int pad;
@@ -131,7 +102,7 @@ struct RCPtr
 struct FUN_0094F470_t
 {
     char pad[0x1c];
-    GASValue value;
+    LegacyStyleValue value;
     char tail[0x3c];
     FUN_0094F470_t(int, const RCPtr &, int, bool, char) throw();
     void *operator new(size_t n) throw()
@@ -152,8 +123,8 @@ struct LookupData
     virtual void f20();
     virtual void f24();
     virtual void f28();
-    virtual void Set(const char *, GASValue *, int);
-    virtual bool Get(GASValue *, const char *);
+    virtual void Set(const char *, LegacyStyleValue *, int);
+    virtual bool Get(LegacyStyleValue *, const char *);
     int FUN_0094E080(int);
     void FUN_00954470(FUN_0094F470_t *);
 };
@@ -223,7 +194,7 @@ bool FUN_009AF0B0_t::FUN_009AF0B0()
 {
     if (!ctx->lookup || !ctx->lookup->FUN_0094E080(0))
         return false;
-    GASValue v;
+    LegacyStyleValue v;
     v.type = 0;
     if (!ctx->lookup->Get(&v, "_global.gfx_ime_lang_bar_state"))
     {
@@ -234,7 +205,7 @@ bool FUN_009AF0B0_t::FUN_009AF0B0()
         return false;
     if (!ctx->lookup->FUN_0094E080(0x270e))
     {
-        GASValue one;
+        LegacyStyleValue one;
         one.type = 3;
         one.number = 1.0;
         ctx->lookup->Set("_global.gfx_ime_lang_bar_state", &one, 1);
@@ -244,8 +215,8 @@ bool FUN_009AF0B0_t::FUN_009AF0B0()
         {
             loader->a = 0x56471e89;
             loader->b = (ReleaseTable *)0x9fe1234a;
-            loader =
-                ::new (loader) _anon_2DF6E4B4::LangBarLoader(this, ctx, ((Movie *)ctx->lookup->FUN_0094E080(0))->f5c());
+            int language = ((Movie *)ctx->lookup->FUN_0094E080(0))->f5c();
+            loader = ::new (loader) _anon_2DF6E4B4::LangBarLoader(this, ctx, language);
         }
         else
         {
@@ -260,10 +231,6 @@ bool FUN_009AF0B0_t::FUN_009AF0B0()
 }
 
 #include <string.h>
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 template <class T> struct GArrayDataBase
 {
     T *data;

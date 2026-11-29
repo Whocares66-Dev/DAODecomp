@@ -52,7 +52,7 @@ class GASMouseCtorFunction : public GASObject
 {
   public:
     GASValue field40;
-    bool FUN_009BFB40(char *, TextRef *, GASValue *);
+    bool GetMember(char *, TextRef *, GASValue *);
 };
 
 struct Entry
@@ -102,7 +102,7 @@ struct Sec
 
 // From src/ThirdParty_Scaleform/0x009BFB40_FUN_009BFB40.cpp
 // FUNCTION: 0x009BFB40
-bool GASMouseCtorFunction::FUN_009BFB40(char *context, TextRef *name, GASValue *result)
+bool GASMouseCtorFunction::GetMember(char *context, TextRef *name, GASValue *result)
 {
     char *data = *(char **)(context + 0x78);
     if (data[0x294] == 1)

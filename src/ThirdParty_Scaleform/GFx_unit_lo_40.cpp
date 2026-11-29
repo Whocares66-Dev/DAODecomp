@@ -266,14 +266,14 @@ struct GFxASCharacter : GFxCharacter, GASObjectInterface
     int pad7C[0x14c / 4];
     unsigned char unk1C8;
 
-    Result *FUN_0097DC20();
+    Result *GetCharacterHandle();
 };
 
 // Creates and caches a reference-counted character handle using its owner's
 // name or a generated instance name.
 // From src/ThirdParty_Scaleform/0x0097DC20_FUN_0097DC20.cpp
 // FUNCTION: 0x0097DC20
-Result *GFxASCharacter::FUN_0097DC20()
+Result *GFxASCharacter::GetCharacterHandle()
 {
     GASStringNode *name;
     GASStringNode **source = &name;

@@ -33,11 +33,6 @@ struct Interface
     virtual void f3();
     virtual void f4(void *, Text *, void *);
 };
-struct Object
-{
-    char pad[0x10];
-    Interface iface;
-};
 // Converts each argument to a reference and passes it to the interface.
 
 class Ref
@@ -52,20 +47,23 @@ class GASObject
 {
   public:
     bool FUN_0099AE60(int, GASObject *, Ref *);
-    char pad[0x24];
+    char pad0[0x10];
+    Interface iface;
+    char pad14[0x10];
     Ref **unk24;
     int unk28;
 };
 class GASArrayObject : public GASObject
 {
   public:
+    void InitArray(State *args);
     bool FUN_009B61B0(int, Ref *, Ref *);
 };
 // Reads an indexed array value or delegates to the base object.
 
 // From src/ThirdParty_Scaleform/0x009B5E20_FUN_009B5E20.cpp
 // FUNCTION: 0x009B5E20
-void __fastcall FUN_009B5E20(Object *self, void *, State *args)
+void GASArrayObject::InitArray(State *args)
 {
     GASValue value;
     value.type = 0;
@@ -79,7 +77,7 @@ void __fastcall FUN_009B5E20(Object *self, void *, State *args)
         value.type = 4;
         value.unk4 = i;
         flag = false;
-        self->iface.f4(state->context, value.FUN_00983980(&text, state->context, -1, state->FUN_00983430(i)), &flag);
+        iface.f4(state->context, value.FUN_00983980(&text, state->context, -1, state->FUN_00983430(i)), &flag);
         RefObj *ref = text.ref;
         ref->refs += -1;
         if (ref->refs == 0)

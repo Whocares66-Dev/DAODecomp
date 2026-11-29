@@ -148,7 +148,7 @@ struct Owner
     char pad120[0x170];
     Context *context;
 
-    Ref **FUN_00935D10(Ref **, Log *, VirtualObject *);
+    Ref **FindClassName(Ref **, Log *, VirtualObject *);
 };
 
 // Finds the key for an object, appending ".prototype" when its prototype
@@ -182,7 +182,7 @@ GASGlobalContext::~GASGlobalContext() throw()
 
 // From src/ThirdParty_Scaleform/0x00935D10_FUN_00935D10.cpp
 // FUNCTION: 0x00935D10
-Ref **Owner::FUN_00935D10(Ref **out, Log *log, VirtualObject *input)
+Ref **Owner::FindClassName(Ref **out, Log *log, VirtualObject *input)
 {
     unsigned flags = 0;
     if (input)

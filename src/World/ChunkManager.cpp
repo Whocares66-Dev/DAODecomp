@@ -927,7 +927,7 @@ int EC::ChunkManager::GetRoomIdOfCell(int key)
     return roomIdOfCell.FindValue(key);
 }
 
-unsigned long __stdcall FUN_0041E870();
+extern "C" unsigned long __stdcall GetTickCount();
 extern LodManager g_lodManager;
 namespace AreaLayout
 {
@@ -953,7 +953,7 @@ template <> inline __declspec(noinline) EC::ChunkViewer **ECBase::ECDynArray<EC:
 void EC::ChunkManager::Update()
 {
     s_instance = this;
-    const unsigned int now = FUN_0041E870();
+    const unsigned int now = GetTickCount();
     const unsigned int elapsedMs = now - f540;
     const float dt = (elapsedMs * 0.001f) > 0.1f ? 0.1f : (elapsedMs * 0.001f);
     f540 = now;

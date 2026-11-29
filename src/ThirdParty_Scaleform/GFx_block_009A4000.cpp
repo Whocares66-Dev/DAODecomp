@@ -1,7 +1,4 @@
 
-void FUN_009A4170(int first, int second);
-void FUN_009A4200(int first, int second);
-
 struct Ref
 {
     int pad[2];
@@ -47,34 +44,6 @@ struct FUN_009A4120_Class
 };
 // Passes a source value and its retrieved reference to the target.
 
-__forceinline void *operator new(unsigned, void *p)
-{
-    return p;
-}
-struct Ctx;
-struct GASValue
-{
-    unsigned char type;
-    unsigned char pad1, pad2, pad3;
-    int data[3];
-    GASValue(int *) throw();
-    GASValue()
-    {
-    }
-    void FUN_00983360() throw();
-};
-struct Obj
-{
-    bool FUN_009202F0(Ctx *, const char *, const GASValue &, const bool &) throw();
-};
-struct Entry
-{
-    const char *name;
-    int *value;
-};
-extern Entry DAT_00B4FF54[];
-// Registers named function values from the table on the supplied object.
-
 struct State
 {
     int pad[6];
@@ -88,7 +57,6 @@ struct RefThingCtor
 };
 char *__fastcall FUN_00983430(State *, void *, unsigned);
 void __fastcall FUN_00983360(void *);
-void FUN_009A42A0(unsigned, int, int);
 // Processes the current entry and updates its state.
 
 template <class T, class U> class GASPrototype
@@ -155,33 +123,6 @@ void FUN_009A4120_Class::FUN_009A4120(Source *source)
     target.f3c(&source->value, ref);
     if (ref)
         ref->vt->release(ref, 0);
-}
-
-// From src/ThirdParty_Scaleform/0x009A4170_FUN_009A4170.cpp
-// FUNCTION: 0x009A4170
-bool FUN_009A4170(Ctx *ctx, Obj *obj)
-{
-    Obj *target = obj;
-    if (!target)
-        return false;
-    for (int i = 0; DAT_00B4FF54[i].name; ++i)
-    {
-
-        GASValue value;
-        target->FUN_009202F0(ctx, DAT_00B4FF54[i].name, *new (&value) GASValue(DAT_00B4FF54[i].value), true);
-        if (value.type >= 5)
-            value.FUN_00983360();
-    }
-    return true;
-}
-
-// From src/ThirdParty_Scaleform/0x009A4920_FUN_009A4920.cpp
-// FUNCTION: 0x009A4920
-// Forwards the same two arguments to both helper functions.
-void FUN_009A4920(int first, int second)
-{
-    FUN_009A4170(first, second);
-    FUN_009A4200(first, second);
 }
 
 // From src/ThirdParty_Scaleform/0x009A5FE0_FUN_009A5FE0.cpp

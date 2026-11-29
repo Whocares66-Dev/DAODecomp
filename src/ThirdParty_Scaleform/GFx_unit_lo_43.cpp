@@ -114,12 +114,12 @@ struct GFxASCharacter
     unsigned char flags;
     int FUN_0097ED00(const ScaleformStringRef &);
     void FUN_0094D2A0(bool);
-    bool FUN_0097EF20(Context *, ScaleformStringRef *, Value *, int);
+    bool SetMember(Context *, ScaleformStringRef *, Value *, int);
 };
 // Processes a character property and forwards it to its delegate.
 // From src/ThirdParty_Scaleform/0x0097EF20_FUN_0097EF20.cpp
 // FUNCTION: 0x0097EF20
-bool GFxASCharacter::FUN_0097EF20(Context *ctx, ScaleformStringRef *key, Value *value, int arg)
+bool GFxASCharacter::SetMember(Context *ctx, ScaleformStringRef *key, Value *value, int arg)
 {
 
     if (FUN_0097BA20(key, 0))

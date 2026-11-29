@@ -78,7 +78,7 @@ struct GFxSprite : GFxASCharacter
     void FUN_0092A680(char);
     void FUN_0096BB70(Clip *);
     void FUN_00965500(float *);
-    bool FUN_0096C290(int, Value *, int);
+    bool SetStandardMember(int, Value *, int);
 };
 // Sets sprite properties from a value.
 
@@ -201,7 +201,7 @@ struct ScaleformObject
 
 // From src/ThirdParty_Scaleform/0x0096C290_FUN_0096C290.cpp
 // FUNCTION: 0x0096C290
-bool GFxSprite::FUN_0096C290(int id, Value *value, int flags)
+bool GFxSprite::SetStandardMember(int id, Value *value, int flags)
 {
     if (GFxASCharacter::SetStandardMember(id, value, flags))
         return true;

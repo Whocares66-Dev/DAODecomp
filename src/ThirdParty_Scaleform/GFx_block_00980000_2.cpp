@@ -190,28 +190,24 @@ class FUN_00982E00_type
 };
 // Forwards to GFxHolder::Forward through the pointer at +0x18.
 
-struct GASValue
-{
-    void FUN_00980BA0(void *object, unsigned char flags);
-    void FUN_00982D40(GASValue *dst, unsigned int flags);
-    void FUN_00980E00(const GASValue *src, unsigned char flags);
-    GASValue *FUN_00983020(GASValue *dst, unsigned int flags);
-};
-
 struct State
 {
     int a, b, c;
 };
 void __fastcall FUN_00980BF0(State *) throw();
 struct Log;
-struct Object;
-struct Value
+struct GASValue
 {
     unsigned int tagword;
     int data;
     int rest[2];
+
+    void FUN_00980BA0(void *object, unsigned char flags);
+    void FUN_00982D40(GASValue *dst, unsigned int flags);
+    void FUN_00980E00(const GASValue *src, unsigned char flags);
+    GASValue *ToFunction(GASValue *dst, unsigned int flags);
     void FUN_00983360() throw();
-    int FUN_00983120(Log *);
+    int ToObject(Log *);
     State FUN_00982D40(Log *);
 };
 struct Dispatch
@@ -231,7 +227,7 @@ struct Log
     char pad[0x74];
     Context *context;
 };
-bool __fastcall FUN_00983070(Value *, void *, Log *, int, Value *);
+bool __fastcall FUN_00983070(GASValue *, void *, Log *, int, GASValue *);
 // Resolves a value to its associated object.
 
 // From src/ThirdParty_Scaleform/0x00980750_FUN_00980750.cpp
@@ -315,7 +311,7 @@ void FUN_00982E00_type::Forward()
 
 // From src/ThirdParty_Scaleform/0x00983020_FUN_00983020.cpp
 // FUNCTION: 0x00983020
-GASValue *GASValue::FUN_00983020(GASValue *dst, unsigned int flags)
+GASValue *GASValue::ToFunction(GASValue *dst, unsigned int flags)
 {
     unsigned char type = *(unsigned char *)this;
     if (type != 8 && type != 11)
@@ -334,7 +330,7 @@ GASValue *GASValue::FUN_00983020(GASValue *dst, unsigned int flags)
 
 // From src/ThirdParty_Scaleform/0x00983120_FUN_00983120.cpp
 // FUNCTION: 0x00983120
-int Value::FUN_00983120(Log *log)
+int GASValue::ToObject(Log *log)
 {
     switch (*(unsigned char *)&tagword)
     {
@@ -357,11 +353,11 @@ int Value::FUN_00983120(Log *log)
         {
             Context *p = log->context;
             p->table->acquire(p);
-            Value value;
+            GASValue value;
             *(unsigned char *)&value.tagword = 0;
             if (FUN_00983070(this, (void *)&p->unk6C, log, (int)&p->unk6C, &value))
             {
-                int result = value.FUN_00983120(log);
+                int result = value.ToObject(log);
                 if (*(unsigned char *)&value.tagword >= 5)
                     value.FUN_00983360();
                 p->table->release(p, 0);

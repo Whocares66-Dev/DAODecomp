@@ -1,117 +1,31 @@
-#include "GASFnCall.h" // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxExternalInterface.h"
 
-// From src/ThirdParty_Scaleform/0x009CB4A0_FUN_009CB4A0.cpp
-struct GFxASCharacter;
-struct GFxCharacterHandle;
-struct GASObject;
-struct Interface
-{
-    void(__fastcall *add)(GASObject *);
-    void(__fastcall *release)(GASObject *, int);
-};
-struct GASObject
-{
-    int unk0, unk4;
-    Interface *ops;
-};
-struct GFxCharacterHandle
-{
-    int refs;
-    ~GFxCharacterHandle();
-};
-struct GASStringNode
-{
-    int pad[3];
-    int refs;
-    void FUN_009802B0();
-    __forceinline void Release()
-    {
-        if (--refs == 0)
-            FUN_009802B0();
-    }
-};
-struct GASString
-{
-    GASStringNode *node;
-};
-struct GFxASCharacter
-{
-    int unk0, unk4;
-    struct Ops
-    {
-        void(__fastcall *add)(GFxASCharacter *);
-        void(__fastcall *release)(GFxASCharacter *, int);
-    } *ops;
-    GFxCharacterHandle *FUN_0097DC20();
-};
-struct GASEnvironment;
-struct GASValueEx : GASValue
-{
-    void FUN_00983360();
-    int *FUN_00983980(GASString *, GASEnvironment *, int) const;
-    GASObject *FUN_00983120(GASEnvironment *);
-    GFxASCharacter *FUN_00982CA0(GASEnvironment *);
-};
-GASValueEx *__fastcall FUN_00983430(GASFnCall *, void *, unsigned);
 struct FUN_0095B880_t
 {
-    void FUN_0095B880(const GASString &, GFxCharacterHandle *, GASObject *, const State &);
+    void FUN_0095B880(const GASString &, GFxCharacterHandle *, GASObject *, const GASFunctionRef &);
 };
-FUN_0095B880_t *__fastcall FUN_00930D10(GASEnvironment *);
-void __fastcall FUN_00980BF0(State *);
-// Inserts a value using three arguments and releases temporary references.
+
 // FUNCTION: 0x009CB4A0
-void FUN_009CB4A0(GASFnCall *context)
+void GASExternalInterfaceCtorFunction::AddCallback(const GASFnCall &fn)
 {
-    GASValueEx *result = (GASValueEx *)context->unk04;
-    result->FUN_00983360();
-    result->type = 0;
-    if (context->unk1C >= 3)
+    fn.Result->SetUndefined();
+    if (fn.NArgs >= 3)
     {
-        FUN_0095B880_t *table = FUN_00930D10((GASEnvironment *)context->unk18);
-        GASString key;
-        ((GASValueEx * (__thiscall *)(GASFnCall *, unsigned)) FUN_00983430)(context, 0)
-            ->FUN_00983980(&key, (GASEnvironment *)context->unk18, -1);
-        State value;
-        ((GASValueEx * (__thiscall *)(GASFnCall *, unsigned)) FUN_00983430)(context, 2)
-            ->FUN_00983020((GASValue *)&value, context->unk18);
-        GFxCharacterHandle *ref = 0;
-        GASObject *object = 0;
-        if (((GASValueEx * (__thiscall *)(GASFnCall *, unsigned)) FUN_00983430)(context, 1)->type == 7)
+        GFxMovieRoot *root = fn.Env->GetMovieRoot();
+        const GASString name = fn.Arg(0).ToString(fn.Env, -1);
+        const GASFunctionRef callback = fn.Arg(2).ToFunction(fn.Env);
+        GPtr<GFxCharacterHandle> handle;
+        GPtr<GASObject> object;
+        if (fn.Arg(1).GetType() == GASValue::CHARACTER)
         {
-            GFxASCharacter *temp = ((GASValueEx * (__thiscall *)(GASFnCall *, unsigned)) FUN_00983430)(context, 1)
-                                       ->FUN_00982CA0((GASEnvironment *)context->unk18);
-            if (temp)
-            {
-                temp->ops->add(temp);
-                GFxCharacterHandle *handle = temp->FUN_0097DC20();
-                if (handle)
-                    ++handle->refs;
-                ref = handle;
-                temp->ops->release(temp, 0);
-            }
+            GPtr<GFxASCharacter> character(fn.Arg(1).ToASCharacter(fn.Env));
+            if (character)
+                handle = character->GetCharacterHandle();
         }
         else
-        {
-            GASObject *resolved = ((GASValueEx * (__thiscall *)(GASFnCall *, unsigned)) FUN_00983430)(context, 1)
-                                      ->FUN_00983120((GASEnvironment *)context->unk18);
-            if (resolved)
-                resolved->ops->add(resolved);
-            object = resolved;
-        }
-        table->FUN_0095B880(key, ref, object, value);
-        result = (GASValueEx *)context->unk04;
-        result->FUN_00983360();
-        result->type = 2;
-        result->pad[3] = 1;
-        if (object)
-            object->ops->release(object, 0);
-        if (ref && --ref->refs <= 0)
-        {
-            ref->~GFxCharacterHandle();
-            GMemory::Free(ref);
-        }
-        FUN_00980BF0(&value);
-        key.node->Release();
+            object = fn.Arg(1).ToObject(fn.Env);
+        reinterpret_cast<FUN_0095B880_t *>(root)->FUN_0095B880(name, handle, object, callback);
+        fn.Result->SetBool(true);
     }
 }

@@ -9,6 +9,7 @@ class __single_inheritance IAttribute;
 #include <vector>
 #include "CVirtualMachine.h"
 #include <windows.h>
+extern "C" unsigned long __stdcall GetTickCount();
 #include "ECBase/ECString.h"
 #include "Animation/AnimationManager.h"
 #include <stdlib.h>
@@ -92,7 +93,6 @@ extern unsigned char DAT_00B593FC;
 extern unsigned char DAT_00B59400;
 extern float g_lineOfSightEyeHeight;
 
-DWORD FUN_0041E870();
 CCCreature *GetControlledCreature();
 
 template <class T> T ECBase::ECDynArray<T>::s_default;
@@ -1286,7 +1286,7 @@ int ClientScriptCommand::GETTIME(int commandId, int argumentCount)
 {
     DWORD t = 0;
     if (g_clientExoApp != 0 && g_clientExoApp->worldTimer != 0)
-        t = FUN_0041E870();
+        t = GetTickCount();
     int r = g_VirtualMachine->StackPushInteger((int)t);
     return r != 0 ? 0 : -0x27e;
 }

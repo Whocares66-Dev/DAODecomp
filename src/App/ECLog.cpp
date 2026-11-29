@@ -20,7 +20,7 @@ extern unsigned int DAT_00AF0440;
 extern unsigned int DAT_00AF045C;
 extern unsigned char DAT_00AF0462;
 
-unsigned long __stdcall FUN_0041E870(); // The executable's GetTickCount import thunk.
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 int swprintf(wchar_t *buffer, const wchar_t *format, ...);
 
 inline IniFile::~IniFile()
@@ -294,7 +294,7 @@ void ECLog::LoadIni()
 // FUNCTION: 0x004BFD00
 ECLog::ECLog()
 {
-    tick = FUN_0041E870();
+    tick = GetTickCount();
     entryLimit = 0xfde8;
     entryCount = 0;
     logFileIndex = 0;

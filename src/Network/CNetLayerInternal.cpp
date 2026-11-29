@@ -14,7 +14,7 @@ extern unsigned short DAT_00B58EA8;
 
 extern WORD DAT_00B58EA8;
 
-unsigned int FUN_0041E870();
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
 extern int DAT_00B58DE0;
 
@@ -53,27 +53,6 @@ extern ECBase::ECString g_emptyString;
 extern unsigned char DAT_00B58DF0;
 
 extern unsigned char DAT_00B58DF1;
-
-struct NetString
-{
-    union {
-        char buf[16];
-        char *ptr;
-    };
-    unsigned int size;
-    unsigned int cap;
-};
-
-struct NetStrHolder
-{
-    int unk0;
-    NetString str;
-};
-
-struct NetHostName
-{
-    NetStrHolder *FUN_004C3AE0(NetStrHolder *out);
-};
 
 namespace Network
 {
@@ -443,7 +422,7 @@ int CNetLayerInternal::TouchEndpoint(unsigned int endpointId)
 {
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != 0)
     {
-        endpointLastSeenTicks[endpointId] = FUN_0041E870();
+        endpointLastSeenTicks[endpointId] = GetTickCount();
         return 1;
     }
     return 0;
@@ -488,7 +467,7 @@ void CNetLayerInternal::PurgeIdleEndpoints(unsigned int idleSeconds)
         unsigned int off = 0;
         do
         {
-            if (endpointKinds[i] != 0 && endpointPins[i] == 0 && FUN_0041E870() - endpointLastSeenTicks[i] >= limit)
+            if (endpointKinds[i] != 0 && endpointPins[i] == 0 && GetTickCount() - endpointLastSeenTicks[i] >= limit)
             {
                 endpointKinds[i] = 0;
                 endpointLastSeenTicks[i] = 0;
@@ -953,25 +932,7 @@ int CNetLayerInternal::ConnectTcpSocket(unsigned int index, void *host, int port
     {
         return 0;
     }
-    NetStrHolder tmp;
-    NetStrHolder *r = ((NetHostName *)host)->FUN_004C3AE0(&tmp);
-    const char *name;
-    if (r->str.cap >= 16)
-    {
-        name = r->str.ptr;
-    }
-    else
-    {
-        name = (const char *)&r->str.buf;
-    }
-    hostent *he = gethostbyname(name);
-    if (tmp.str.cap >= 16)
-    {
-        ::operator delete(tmp.str.ptr);
-    }
-    tmp.str.cap = 15;
-    tmp.str.size = 0;
-    tmp.str.buf[0] = 0;
+    hostent *he = gethostbyname(((ECBase::ECString *)host)->ToNarrow().c_str());
     if (he == 0)
     {
         return 0;

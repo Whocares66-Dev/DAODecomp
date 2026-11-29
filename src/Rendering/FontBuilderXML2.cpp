@@ -9,7 +9,6 @@ template <> wistream &wistream::operator>>(float &);
 template <> wistream &wistream::get(wchar_t &);
 } // namespace std
 
-unsigned char __fastcall FUN_004D29D0(std::wistream *);
 int __fastcall FUN_004D29C0(std::wistream *);
 
 namespace ECMemory
@@ -184,13 +183,13 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
         float *value = start;
         for (;;)
         {
-            while (!FUN_004D29D0(&ss))
+            while (!input.AtEnd())
             {
                 if (isdigit(FUN_004D29C0(&ss)) != 0 || (short)FUN_004D29C0(&ss) == 0x2e)
                     break;
                 ss.get(ch);
             }
-            if (FUN_004D29D0(&ss) == 1)
+            if (input.AtEnd() == 1)
                 break;
             ss >> *value;
             value = value + 1;

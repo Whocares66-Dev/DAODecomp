@@ -141,7 +141,7 @@ class GFxStaticTextCharacter
     TextData data;
     void FUN_0097B040(GMatrix2D *);
     void FUN_0097B100(GRenderer::Cxform *);
-    void FUN_00943B80(DisplayContext *);
+    void Display(DisplayContext *);
 };
 // Draws static text when its transformed bounds are visible or rendering is
 // forced.
@@ -197,7 +197,7 @@ void __fastcall ArrayData::FUN_00943320(void *unused, unsigned n)
 
 // From src/ThirdParty_Scaleform/0x00943B80_FUN_00943B80.cpp
 // FUNCTION: 0x00943B80
-void GFxStaticTextCharacter::FUN_00943B80(DisplayContext *ctx)
+void GFxStaticTextCharacter::Display(DisplayContext *ctx)
 {
     TextDef *d = def;
     Obj943A50 obj;

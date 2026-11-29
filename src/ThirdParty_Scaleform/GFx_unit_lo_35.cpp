@@ -170,7 +170,7 @@ struct GFxSprite
     void FUN_0097B040(GMatrix2D *);
     void FUN_0097B100(GRenderer::Cxform *);
     int FUN_0097B140();
-    void FUN_00967580(int *);
+    void Display(int *);
 };
 void __fastcall FUN_009D69C0(int *, void *, int *);
 void __fastcall FUN_009D6A40(int *);
@@ -179,7 +179,7 @@ void __fastcall FUN_009DBD30(void *, void *, int *, GMatrix2D *, GRenderer::Cxfo
 // Draws the sprite and its associated display objects.
 // From src/ThirdParty_Scaleform/0x00967580_FUN_00967580.cpp
 // FUNCTION: 0x00967580
-void GFxSprite::FUN_00967580(int *p)
+void GFxSprite::Display(int *p)
 {
     unsigned short flags = unk8C;
     if ((flags & 3) == 1 || (flags & 0x8000))
@@ -325,12 +325,12 @@ struct GFxASCharacter
     SLOT(04)
     SLOT(08)
     SLOT(0C)
-    SLOT(10) SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30) SLOT(34) SLOT(38) SLOT(3C) SLOT(40)
-        SLOT(44) SLOT(48) SLOT(4C) SLOT(50) SLOT(54) SLOT(58) SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70)
-            SLOT(74) SLOT(78) SLOT(7C) SLOT(80) SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0)
-                SLOT(A4)
+    SLOT(10)
+    SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30) SLOT(34) SLOT(38) SLOT(3C) SLOT(40) SLOT(44)
+        SLOT(48) SLOT(4C) SLOT(50) SLOT(54) SLOT(58) SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70) SLOT(74)
+            SLOT(78) SLOT(7C) SLOT(80) SLOT(84) SLOT(88) SLOT(8C) SLOT(90) SLOT(94) SLOT(98) SLOT(9C) SLOT(A0) SLOT(A4)
 #undef SLOT
-                    virtual GASGlobalContext *FUN_0097BA10();
+                virtual GASGlobalContext *FUN_0097BA10();
     int FUN_0097ED00(const ScaleformStringRef &key);
 };
 

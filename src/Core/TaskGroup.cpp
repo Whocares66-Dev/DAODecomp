@@ -9,7 +9,7 @@ namespace Multithreading
 void Yield();
 }
 
-DWORD FUN_0041E870();
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
 extern Multithreading::ThreadManager *g_threadManager;
 
@@ -58,9 +58,9 @@ void Multithreading::TaskGroup::Wait()
             Multithreading::Yield();
         } while (this->queueRemovalAcknowledged == 0);
     }
-    DWORD start = FUN_0041E870();
+    DWORD start = GetTickCount();
     int v = outstandingTaskCount.Get();
-    while (v > 0 && FUN_0041E870() - start <= 0x3e8)
+    while (v > 0 && GetTickCount() - start <= 0x3e8)
     {
         Multithreading::Yield();
         v = outstandingTaskCount.Get();

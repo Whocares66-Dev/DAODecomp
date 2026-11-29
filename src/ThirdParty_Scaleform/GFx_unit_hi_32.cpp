@@ -140,12 +140,12 @@ class GASColorTransformObject : public GASObject
   public:
     float redMultiplier, redOffset, greenMultiplier, greenOffset, blueMultiplier, blueOffset, alphaMultiplier,
         alphaOffset;
-    bool FUN_009C7E10(int, TextRef *, Value *);
+    bool GetMember(int, TextRef *, Value *);
 };
 // Reads a color transform property, forwarding other names to GASObject.
 // From src/ThirdParty_Scaleform/0x009C7E10_FUN_009C7E10.cpp
 // FUNCTION: 0x009C7E10
-bool GASColorTransformObject::FUN_009C7E10(int a, TextRef *name, Value *out)
+bool GASColorTransformObject::GetMember(int a, TextRef *name, Value *out)
 {
     if (!strcmp(*name->text, "redMultiplier"))
     {

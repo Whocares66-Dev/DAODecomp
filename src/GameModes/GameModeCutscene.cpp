@@ -45,8 +45,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-EclipseGame *FUN_00402CA0();
-
 void *__cdecl GetControlledCreature();
 
 extern float DAT_00ae72f8;
@@ -463,9 +461,9 @@ void GameModeCutscene::Leave(int arg)
     GameModeController::RequestCameraReset(this);
     g_clientExoApp->gameModeController->ShowRoofsForScene(true);
     GameMode::Leave(arg);
-    const EclipseGame &game = *FUN_00402CA0();
+    const EclipseGame &game = *EclipseGame::Get();
     if (game.str144.GetLength() > 0)
     {
-        FUN_00402CA0()->Shutdown();
+        EclipseGame::Get()->Shutdown();
     }
 }

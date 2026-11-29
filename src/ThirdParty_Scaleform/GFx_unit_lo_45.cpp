@@ -48,7 +48,7 @@ __forceinline void invoke(Object *self, int zero, Value *value, int arg, void *l
 // Invokes the getter and copies its result, or logs a missing getter.
 // From src/ThirdParty_Scaleform/0x00983070_FUN_00983070.cpp
 // FUNCTION: 0x00983070
-bool __fastcall FUN_00983070(Object *self, void *, Log *log, int arg, Value *result)
+bool __fastcall GetPropertyValue(Object *self, void *, Log *log, int arg, Value *result)
 {
     if (self->tag == 9 && log)
     {

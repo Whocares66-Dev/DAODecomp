@@ -1,12 +1,10 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <windows.h>
+#include "GFxURLBuilder.h"
 
 typedef char(__thiscall *TestFn)(void *);
 typedef void(__thiscall *InvokeFn)(void *, int, int, void *);
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 struct Holder
 {
     int pad[11];
@@ -82,22 +80,6 @@ struct Record
     };
 };
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
-
-// Releases the two reference-counted allocations held at offsets 8 and 4.
-
-struct GLock
-{
-    void Lock();
-    void Unlock();
-};
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
 inline void *operator new(unsigned int size)
 {
     return GMemory::Alloc(size);
@@ -168,18 +150,13 @@ Block *__fastcall FUN_00912F70(Context *context)
 }
 
 // From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
-// FUNCTION: 0x00913500
-void __fastcall FUN_00913500(void **p)
+// FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
+#pragma inline_depth(1)
+void EmitLocationInfoDestructor(GFxURLBuilder::LocationInfo &location)
 {
-    void *a = p[2];
-    switch (InterlockedExchangeAdd((volatile LONG *)a + 2, -1))
-    case 1:
-        GMemory::Free(a);
-    void *b = p[1];
-    switch (InterlockedExchangeAdd((volatile LONG *)b + 2, -1))
-    case 1:
-        GMemory::Free(b);
+    location.~LocationInfo();
 }
+#pragma inline_depth()
 
 // From src/ThirdParty_Scaleform/0x00913540_FUN_00913540.cpp
 // FUNCTION: 0x00913540

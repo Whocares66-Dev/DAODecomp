@@ -29,7 +29,7 @@ extern char g_modelLodOrder;
 extern float g_objectShowDistance;
 extern float g_creatureShowDistance;
 
-unsigned long __stdcall FUN_0041E870(); // GetTickCount import thunk
+extern "C" unsigned long __stdcall GetTickCount();
 
 LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f)
 {
@@ -501,7 +501,7 @@ void LodManager::RebuildBands()
 // FUNCTION: 0x00618F80
 void LodManager::ClassifyDistancesTimed()
 {
-    unsigned long startTick = FUN_0041E870();
+    unsigned long startTick = GetTickCount();
     bool timedOut = false;
     int band = 0;
     do
@@ -534,7 +534,7 @@ void LodManager::ClassifyDistancesTimed()
                 count = count + 1;
                 if (field160 != 0)
                 {
-                    unsigned long now = FUN_0041E870();
+                    unsigned long now = GetTickCount();
                     timedOut = now - startTick > field160;
                 }
             } while (count < listSize);

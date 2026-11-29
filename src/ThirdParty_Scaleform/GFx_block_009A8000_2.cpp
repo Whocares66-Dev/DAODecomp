@@ -145,15 +145,6 @@ void __stdcall Free(void *ptr);
 int **__fastcall FUN_0090F280(int **p);
 int __cdecl FUN_0091F8A0(const unsigned short *s);
 
-struct Owner
-{
-    int FUN_009ABC60(int a, GStrHolder *h);
-    int FUN_009ABD60(int a, const unsigned short *s, int len);
-};
-
-// Builds a temporary refcounted string from (s, len) (len -1 = measure) and
-// forwards it to FUN_009ABC60.
-
 // Parses a style string with a TextStyleParserHandler; returns the parse
 // result.
 template <class T> struct GArrayDataBase
@@ -374,9 +365,19 @@ void Table::FUN_009AB8E0(const Input *input, volatile unsigned hash)
     }
 }
 
+namespace
+{
+struct GFxTextStyleManager
+{
+    int FUN_009ABC60(int a, GStrHolder *h);
+    int GetStyle(int a, const unsigned short *s, int len);
+};
+
+// Builds a temporary refcounted string from (s, len) (len -1 = measure) and
+// forwards it to FUN_009ABC60.
 // From src/ThirdParty_Scaleform/0x009ABD60_FUN_009ABD60.cpp
 // FUNCTION: 0x009ABD60
-int Owner::FUN_009ABD60(int a, const unsigned short *s, int len)
+int GFxTextStyleManager::GetStyle(int a, const unsigned short *s, int len)
 {
     if (len == -1)
         len = FUN_0091F8A0(s);
@@ -389,6 +390,7 @@ int Owner::FUN_009ABD60(int a, const unsigned short *s, int len)
         GMemory::Free(d);
     return r;
 }
+} // namespace
 
 // From src/ThirdParty_Scaleform/0x009ABFA0_FUN_009ABFA0.cpp
 // FUNCTION: 0x009ABFA0

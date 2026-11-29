@@ -1,53 +1,21 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <intrin.h>
 #include "GASGlobalContext.h"   // verified class header (tools/adopt.py)
 #include "GASObjectInterface.h" // verified class header (tools/adopt.py)
 #include <new>
 #include "GFxMeshSet.h" // verified class header (tools/adopt.py)
 
-struct Obj;
-struct Ops
-{
-    void(__thiscall *add)(Obj *);
-    void(__fastcall *release)(Obj *, int);
-};
-struct Obj
-{
-    int pad[2];
-    Ops *ops;
-};
-struct Key
-{
-    void *p;
-};
-struct Ptr
-{
-    Obj *p;
-    Ptr() : p(0)
-    {
-    }
-    Ptr(const Ptr &x) throw()
-    {
-        if (x.p)
-            x.p->ops->add(x.p);
-        p = x.p;
-    }
-    ~Ptr() throw()
-    {
-        if (p)
-            p->ops->release(p, 0);
-    }
-};
 struct Entry
 {
     int pad;
-    Ptr object;
+    GPtr<GASObject> object;
     int other;
 };
 struct Table
 {
     Entry *entries;
-    int FUN_00918FC0(const unsigned *);
-    __forceinline Ptr *Find(const unsigned *key)
+    int FUN_00918FC0(const GASBuiltinType *);
+    __forceinline const GPtr<GASObject> *Find(const GASBuiltinType *key)
     {
         int i = FUN_00918FC0(key);
         if (i < 0)
@@ -56,27 +24,29 @@ struct Table
         return e ? &e->object : 0;
     }
 };
-Obj *__fastcall FUN_00939590(void *, void *, const Key &);
+GASObject *__fastcall FUN_00939590(const GASGlobalContext *, void *, const M10 &);
 // Looks up an object, creating it when absent, and returns a retained
 // reference.
 // From src/ThirdParty_Scaleform/0x00939640_FUN_00939640.cpp
 // FUNCTION: 0x00939640
-Ptr *__fastcall FUN_00939640(void *self, void *, Ptr *out, unsigned key)
+GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
 {
     unsigned state = 0;
     volatile unsigned resultState = state;
-    Table *t = (Table *)((char *)self + 0x270);
-    Ptr *p = t->Find(&key);
+    Table *t = reinterpret_cast<Table *>(const_cast<M270 *>(&m270));
+    const GPtr<GASObject> *p = t->Find(&type);
     if (!p)
     {
-        typedef Obj *(__thiscall * Create)(void *, const Key &);
-        ((Create)FUN_00939590)(self, *(Key *)((char *)self + key * 4 + 0x10));
-        p = t->Find(&key);
+        typedef GASObject *(__thiscall * Create)(const GASGlobalContext *, const M10 &);
+        ((Create)FUN_00939590)(this, (&m10)[type]);
+        p = t->Find(&type);
     }
-    out->Ptr::Ptr(p ? *p : (state |= 1, key = 0, *(Ptr *)&key));
+    // The original reuses the lookup key's stack slot for the empty fallback.
+    GPtr<GASObject> *fallback = reinterpret_cast<GPtr<GASObject> *>(&type);
+    GPtr<GASObject> result(p ? *p : (state |= 1, *::new (&type) GPtr<GASObject>()));
     if (state & 1)
-        ((Ptr *)&key)->~Ptr();
-    return out;
+        fallback->~GPtr();
+    return result;
 }
 
 #pragma intrinsic(_WriteBarrier)
@@ -238,7 +208,7 @@ void __fastcall FUN_0093BC80(GASGlobalContext *context, void *, GASStringContext
         value.FUN_00983360();
 }
 
-struct GFxHolder;
+struct GASEnvironment;
 struct RefObj
 {
     char pad[12];
@@ -250,9 +220,9 @@ struct Value
     unsigned char type;
     int pad[3];
     void FUN_00983360();
-    void FUN_009839A0(Value **, GFxHolder *);
+    void FUN_009839A0(Value **, GASEnvironment *);
     Value *FUN_00982A50(const Value *);
-    int FUN_00983240(GFxHolder *);
+    int FUN_00983240(GASEnvironment *);
 };
 struct PathData
 {
@@ -270,7 +240,7 @@ struct Handler
     virtual void f1();
     virtual void f2();
     virtual void f3();
-    virtual void set(GFxHolder *, RefObj **, Value *, bool *);
+    virtual void set(GASEnvironment *, RefObj **, Value *, bool *);
 };
 struct Context
 {
@@ -286,7 +256,7 @@ struct Params
     Value *result;
     int unk14;
 };
-struct GFxHolder
+struct GASEnvironment
 {
     virtual void f0();
     virtual bool f1();
@@ -295,17 +265,17 @@ struct GFxHolder
     bool GetFlag();
     void FUN_00939AB0(PathRef *, Value *, void *);
     void FUN_0093D340(Params *, int, RefObj **);
-    bool FUN_0093DA90(PathRef *, Value *, void *, bool);
+    bool SetVariable(PathRef *, Value *, void *, bool);
 };
 bool FUN_00930D20(PathRef *);
-void __cdecl FUN_009333D0(GFxHolder *, const char *, ...);
-void __cdecl FUN_00933C70(GFxHolder *, const char *, ...);
+void __cdecl FUN_009333D0(GASEnvironment *, const char *, ...);
+void __cdecl FUN_00933C70(GASEnvironment *, const char *, ...);
 Value *__fastcall FUN_00982A50(Value *, void *, const Value *);
 int *__stdcall FUN_009839A0(int *, int *);
 // Sets a variable by resolving its path and invoking the resulting handler.
 // From src/ThirdParty_Scaleform/0x0093DA90_FUN_0093DA90.cpp
 // FUNCTION: 0x0093DA90
-bool GFxHolder::FUN_0093DA90(PathRef *path, Value *value, void *list, bool report)
+bool GASEnvironment::SetVariable(PathRef *path, Value *value, void *list, bool report)
 {
     struct Locals
     {

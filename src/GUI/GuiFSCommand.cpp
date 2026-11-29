@@ -78,26 +78,6 @@ namespace Messages
 void Post(void *message, void *receiver);
 }
 
-class ContextName
-{
-    __declspec(align(4)) char storage[sizeof(ECBase::ECString)];
-    void FUN_004C4140(const char *text);
-
-  public:
-    explicit ContextName(const char *text)
-    {
-        FUN_004C4140(text);
-    }
-    ~ContextName()
-    {
-        value()->~ECString();
-    }
-    ECBase::ECString *value()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
 class GuiCursorHost
 {
   public:
@@ -298,8 +278,8 @@ void GuiFSCommand::CreateContext(int unused, const char *text)
 // FUNCTION: 0x0051C000
 void GuiFSCommand::ActivateContext(int unused, const char *text)
 {
-    ContextName name(text);
-    static_cast<InputModes *>(InputModes::Get())->Push(name.value());
+    ECBase::ECString name(text);
+    static_cast<InputModes *>(InputModes::Get())->Push(&name);
 }
 
 // FUNCTION: 0x0051C090

@@ -27,7 +27,7 @@ extern int DAT_00B58E2C;
 extern unsigned short DAT_00B58EA8;
 extern ECBase::ECString g_emptyString;
 
-unsigned long FUN_0041E870();
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 int __cdecl uncompress(unsigned char *dest, unsigned long *decodedLength, const unsigned char *source,
                        unsigned long sourceLen);
 int __cdecl inflate(ZStream *strm, int flush);
@@ -602,7 +602,7 @@ int CNetLayer::KeepHostEndpointAlive()
 {
     char buf[16];
     unsigned int *local = (unsigned int *)buf;
-    if (FUN_0041E870() - lastKeepAliveTick >= 3000)
+    if (GetTickCount() - lastKeepAliveTick >= 3000)
     {
         if (joinInProgress == 0)
         {
@@ -617,7 +617,7 @@ int CNetLayer::KeepHostEndpointAlive()
                 internal->IsSocketOpen(DAT_00B58E00);
             }
         }
-        lastKeepAliveTick = FUN_0041E870();
+        lastKeepAliveTick = GetTickCount();
     }
     return 1;
 }
@@ -641,7 +641,7 @@ int CNetLayer::UpdateSessionEntryPing(unsigned int index)
         sessionEntries[index].pingDeadlineTick = 0xffffffff;
         return 1;
     }
-    DWORD now = FUN_0041E870();
+    DWORD now = GetTickCount();
     for (unsigned int k = 0; k < 4; k++)
     {
         if (now > sessionEntries[index].pingDeadlineTick)
@@ -806,7 +806,7 @@ int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::E
             joinStatus = 0;
             field431e8 = 0;
             joinEndpointId = sessionEntries[index].endpointId;
-            joinDeadlineTick = FUN_0041E870() + seconds * 1000;
+            joinDeadlineTick = GetTickCount() + seconds * 1000;
             if (joinedSession == 0)
             {
                 joinedSession = new CNetLayerSessionInfo();
@@ -850,7 +850,7 @@ int CNetLayer::PollJoin()
         {
             return joinResult;
         }
-        DWORD now = FUN_0041E870();
+        DWORD now = GetTickCount();
         if (joinDeadlineTick <= now)
         {
             joinResultReady = 0;
@@ -928,7 +928,7 @@ int CNetLayer::BeginResolveHost(void *host, int seconds)
     resolvingHost = 1;
     resolveFinished = 0;
     resolveResult = 0;
-    resolveDeadlineTick = FUN_0041E870() + seconds * 1000;
+    resolveDeadlineTick = GetTickCount() + seconds * 1000;
     unsigned int pos = ((ECBase::ECString *)host)->find(L':', 0);
     if (pos != 0xffffffff)
     {
@@ -946,7 +946,7 @@ int CNetLayer::PollResolveHost(void *outAddress)
 {
     if (resolvingHost == 0)
         return 0;
-    unsigned int now = FUN_0041E870();
+    unsigned int now = GetTickCount();
     if (resolveDeadlineTick <= now)
     {
         resolveFinished = 1;
@@ -987,9 +987,9 @@ int CNetLayer::Update(unsigned int mask)
         if (sessionListingActive == one)
         {
             KeepHostEndpointAlive();
-            if (FUN_0041E870() - lastListingPollTick >= 10000)
+            if (GetTickCount() - lastListingPollTick >= 10000)
             {
-                lastListingPollTick = FUN_0041E870();
+                lastListingPollTick = GetTickCount();
                 if (historyHostCount > 0 && historyHosts != 0)
                     RegisterListedHostEndpoints(1);
                 if (favoriteHostCount > 0 && favoriteHosts != 0)
@@ -1006,9 +1006,9 @@ int CNetLayer::Update(unsigned int mask)
     }
     else if (mask == 0x800000)
     {
-        if (FUN_0041E870() - lastEndpointPurgeTick >= 30000)
+        if (GetTickCount() - lastEndpointPurgeTick >= 30000)
         {
-            lastEndpointPurgeTick = FUN_0041E870();
+            lastEndpointPurgeTick = GetTickCount();
             PurgeStaleEndpoints();
         }
     }

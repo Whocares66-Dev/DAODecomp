@@ -86,12 +86,12 @@ struct GASMouseCtorFunction : GASObject
 {
     char pad[0x40];
     FUN_00980C80_owner unk40;
-    void FUN_009BFD70(Context_9BFD70 *, int *, GASValue *, void *);
+    void SetMember(Context_9BFD70 *, int *, GASValue *, void *);
 };
 // Updates the mouse state when the selected value matches, then forwards the
 // call.
 // FUNCTION: 0x009BFD70
-void GASMouseCtorFunction::FUN_009BFD70(Context_9BFD70 *context, int *value, GASValue *arg, void *fourth)
+void GASMouseCtorFunction::SetMember(Context_9BFD70 *context, int *value, GASValue *arg, void *fourth)
 {
     if (*value == context->unk78->unk1F4 && context->unk78->unk294 == 1)
     {

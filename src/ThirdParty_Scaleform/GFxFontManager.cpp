@@ -11,7 +11,7 @@ struct ScaleformWrapper
     ScaleformInner inner;
     int pad1[3];
     int field20;
-    void FUN_0099ED30(int value);
+    void RemoveFontHandle(int value);
 };
 
 int **__fastcall FUN_0090F280(int **);
@@ -52,7 +52,7 @@ GFxFontManager::GFxFontManager(GFxMovieDefImpl *movie, GFxFontManagerStates *sta
 
 // From src/ThirdParty_Scaleform/0x0099ED30_FUN_0099ED30.cpp
 // FUNCTION: 0x0099ED30
-void ScaleformWrapper::FUN_0099ED30(int value)
+void ScaleformWrapper::RemoveFontHandle(int value)
 {
     if (value != field20)
         inner.FUN_0099E9F0(&value);

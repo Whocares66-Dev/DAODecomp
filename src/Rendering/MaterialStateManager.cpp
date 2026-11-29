@@ -224,7 +224,7 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
         (Multithreading::SynchSafePointer<MaterialState> *)state;
     MaterialSamplerState *samplerBegin;
     MaterialSamplerState *samplerEnd;
-    statePtr->Get()->FUN_00423DF0()->GetRange(&samplerBegin, &samplerEnd);
+    statePtr->Get()->GetAddress_0x38().GetRange(&samplerBegin, &samplerEnd);
 
     EightByteElement *renderBegin;
     EightByteElement *renderEnd;
@@ -266,7 +266,8 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
         if (it->useSamplerName == 0)
         {
             int &s = it->samplerState;
-            samplerStateOverrides[it->samplerStage * 12 + s] = (defaultSamplerStates[it->samplerStage][s] != it->samplerStateValue);
+            samplerStateOverrides[it->samplerStage * 12 + s] =
+                (defaultSamplerStates[it->samplerStage][s] != it->samplerStateValue);
             driver->SetSamplerState(it->samplerStage, s, it->samplerStateValue);
         }
         else

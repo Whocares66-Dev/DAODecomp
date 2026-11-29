@@ -141,7 +141,7 @@ struct GFxButtonCharacter
     GFxCharacter **unkA0;
     char padA4[0x10];
     int unkB4;
-    void FUN_00970630(Context *);
+    void Display(Context *);
 };
 // Displays active button characters using the context.
 
@@ -293,7 +293,7 @@ struct FUN_00973DE0_Type
 
 // From src/ThirdParty_Scaleform/0x00970630_FUN_00970630.cpp
 // FUNCTION: 0x00970630
-void GFxButtonCharacter::FUN_00970630(Context *ctx)
+void GFxButtonCharacter::Display(Context *ctx)
 {
     unsigned i = 0;
     if (unk98->count)

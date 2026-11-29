@@ -82,7 +82,7 @@ struct GASMovieClipLoader
 {
     char pad0[0x30];
     Table table;
-    void FUN_009BBD00(GASEnvironment *, GRefCountBaseImpl *, unsigned, unsigned);
+    void NotifyOnLoadProgress(GASEnvironment *, GRefCountBaseImpl *, unsigned, unsigned);
 };
 
 __forceinline void DispatchProgress(GASEnvironment *env, GASObjectInterface *object, int topIndex,
@@ -99,7 +99,8 @@ __forceinline void DispatchProgress(GASEnvironment *env, GASObjectInterface *obj
 // Updates the target's byte counts and dispatches onLoadProgress(target,
 // loaded, total).
 // FUNCTION: 0x009BBD00
-void GASMovieClipLoader::FUN_009BBD00(GASEnvironment *env, GRefCountBaseImpl *target, unsigned loaded, unsigned total)
+void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *env, GRefCountBaseImpl *target, unsigned loaded,
+                                              unsigned total)
 {
     if (target)
     {

@@ -26,6 +26,9 @@ struct Event
     short unk8;
     char unkA, unkB, unkC, unkD;
 };
+struct Data;
+struct Target;
+
 class GFxButtonCharacter
 {
   public:
@@ -86,6 +89,14 @@ class GFxButtonCharacter
     virtual void v54();
     virtual void vfunction56(Event *);
     bool FUN_009703B0(int, int);
+    void SwitchState(int);
+
+    char pad[0x94];
+    Data *data;
+    char pad9c[4];
+    Target **targets;
+    char pada4[0x10];
+    int mode;
 };
 // Dispatches an event when the associated state allows it.
 
@@ -164,16 +175,6 @@ struct Target
     virtual void f5c();
     virtual void f60();
     virtual void f64();
-};
-struct GFxUnknown
-{
-    char pad[0x98];
-    Data *data;
-    char pad9c[4];
-    Target **targets;
-    char pada4[0x10];
-    int mode;
-    void FUN_00970900(int);
 };
 // Updates targets whose flags differ between the current and requested modes.
 
@@ -303,7 +304,7 @@ GASButtonObject *GASButtonCtorFunction::vfunction13(int arg)
 
 // From src/ThirdParty_Scaleform/0x00970900_FUN_00970900.cpp
 // FUNCTION: 0x00970900
-void GFxUnknown::FUN_00970900(int mode2)
+void GFxButtonCharacter::SwitchState(int mode2)
 {
     for (unsigned i = 0; i < data->count; ++i)
     {

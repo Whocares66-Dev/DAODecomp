@@ -613,7 +613,7 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
 
 } // namespace Renderer
 
-unsigned long __stdcall FUN_0041E870();
+extern "C" unsigned long __stdcall GetTickCount();
 extern float g_emitterLodDistance0[];
 
 static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB &bounds)
@@ -659,7 +659,7 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
 {
     GraphicsStructures::ObjectNodeEmitter **begin;
     GraphicsStructures::ObjectNodeEmitter **end;
-    unsigned long now = FUN_0041E870();
+    unsigned long now = GetTickCount();
     unsigned long elapsedTicks = now - unk70;
     const unsigned long &ticks = elapsedTicks;
     double elapsed = static_cast<float>(ticks) * static_cast<double>(0.001f);

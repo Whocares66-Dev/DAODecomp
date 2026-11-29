@@ -231,7 +231,6 @@ void FUN_0096A590_t::FUN_0096A590()
 }
 
 // From src/ThirdParty_Scaleform/0x0096B8B0_FUN_0096B8B0.cpp
-// Candidate for 0x0096B8B0 FUN_0096B8B0.
 
 struct Sub
 {
@@ -250,7 +249,7 @@ class GFxSprite
 {
   public:
     int FUN_00966C20();
-    void FUN_0096B8B0();
+    void OnEventUnload();
     void *AddDisplayObject(PositionInfo *, int, GArrayDataBase<int> *, int, int, int, int, int, FUN_0097ED80_Object *);
     int pad0[0x9c / 4];
     Data9c *p9c;
@@ -260,7 +259,7 @@ class GFxSprite
 void __fastcall FUN_00964E90(GFxSprite *self);
 
 // FUNCTION: 0x0096B8B0
-void GFxSprite::FUN_0096B8B0()
+void GFxSprite::OnEventUnload()
 {
     int iVar1 = FUN_00966C20();
     if (-1 < iVar1)
@@ -514,11 +513,11 @@ struct GFxButtonCharacter : GFxASCharacter
     Handler *handler;
     char padC[0x60];
     Interface interface;
-    bool FUN_009712E0(Event_9712E0 *, unsigned *);
+    bool OnKeyEvent(Event_9712E0 *, unsigned *);
 };
 // Dispatches button key events and queues the associated action.
 // FUNCTION: 0x009712E0
-bool GFxButtonCharacter::FUN_009712E0(Event_9712E0 *event, unsigned *flags)
+bool GFxButtonCharacter::OnKeyEvent(Event_9712E0 *event, unsigned *flags)
 {
     Context_9712E0 *context = v23();
     ScaleformTable *table = &context->table;

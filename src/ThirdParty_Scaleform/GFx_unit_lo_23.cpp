@@ -49,13 +49,13 @@ struct GASObject
 };
 struct GASGlobalObject : GASObject
 {
-    bool FUN_0093A640(GASEnvironment *env, const GASString &name, GASValue *val);
+    bool GetMember(GASEnvironment *env, const GASString &name, GASValue *val);
 };
 // Returns the global object's boolean flag for its built-in string key, or
 // delegates to GASObject.
 // From src/ThirdParty_Scaleform/0x0093A640_FUN_0093A640.cpp
 // FUNCTION: 0x0093A640
-bool GASGlobalObject::FUN_0093A640(GASEnvironment *env, const GASString &name, GASValue *val)
+bool GASGlobalObject::GetMember(GASEnvironment *env, const GASString &name, GASValue *val)
 {
     if (name.node == reinterpret_cast<GASStringManager *>(env->unk78)->builtin)
     {

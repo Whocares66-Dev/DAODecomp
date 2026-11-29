@@ -404,17 +404,14 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage &
     return true;
 }
 
-// 0x00401F30 is the alternate entry point for EclipseGame::Get.
-EclipseGame *FUN_00401F30();
-
 // FUNCTION: 0x004B4190
 bool PRCGUIShared::HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage &message)
 {
     const SetAddInSeenMessage *request = &message;
-    if (EclipseGame::Get() != 0 && FUN_00401F30() != 0)
+    if (EclipseGame::Get() != 0 && EclipseGame::Get() != 0)
     {
         AddInsManager *manager = EclipseGame::Get()->GetAddInManager();
-        OnlineFeatures *online = FUN_00401F30()->GetOnlineFeatures();
+        OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         ContentManager *content = online->contentManager;
         ECBase::ECString name(L"");
         if (content != 0)

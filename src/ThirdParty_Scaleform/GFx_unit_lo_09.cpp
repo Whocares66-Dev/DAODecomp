@@ -92,12 +92,12 @@ class GFxEditTextCharacter
     unsigned char unkD4;
     void FUN_00928BB0(char *, unsigned char);
     void FUN_00929B70();
-    void FUN_0092E0F0(bool, int);
+    void AdvanceFrame(bool, int);
 };
 // Updates flags and propagates the character state to its associated object.
 // From src/ThirdParty_Scaleform/0x0092E0F0_FUN_0092E0F0.cpp
 // FUNCTION: 0x0092E0F0
-void GFxEditTextCharacter::FUN_0092E0F0(bool flag, int unused)
+void GFxEditTextCharacter::AdvanceFrame(bool flag, int unused)
 {
     unsigned char bits = v40();
     if ((bits & 3) && unk9C)

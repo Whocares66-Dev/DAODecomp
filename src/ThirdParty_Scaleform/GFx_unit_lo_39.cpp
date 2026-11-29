@@ -95,12 +95,12 @@ class GFxButtonCharacter
     Data *data;
     char pad2[0x18];
     int state;
-    Rect *FUN_00971580(Rect *, void *);
+    Rect *GetBounds(Rect *, void *);
 };
 // Computes the union of bounds for the active button records.
 // From src/ThirdParty_Scaleform/0x00971580_FUN_00971580.cpp
 // FUNCTION: 0x00971580
-Rect *GFxButtonCharacter::FUN_00971580(Rect *__restrict out, void *matrix)
+Rect *GFxButtonCharacter::GetBounds(Rect *__restrict out, void *matrix)
 {
     out->x1 = 0.0f;
     out->y1 = 0.0f;
@@ -453,7 +453,7 @@ struct GFxFontCacheManagerImpl
     unsigned limit;
 
     void FUN_00975150(GFxShapeNoStyles *, GFxShapeBase *, Rect *, bool, bool);
-    GFxShapeNoStyles *FUN_00975610(GFxFontResource *, unsigned, unsigned, bool, bool, void *);
+    GFxShapeNoStyles *GetGlyphShape_NoLock(GFxFontResource *, unsigned, unsigned, bool, bool, void *);
 
     __forceinline void Prepend(Entry *node)
     {
@@ -469,8 +469,8 @@ struct GFxFontCacheManagerImpl
 // unlocked glyph if needed.
 // From src/ThirdParty_Scaleform/0x00975610_FUN_00975610.cpp
 // FUNCTION: 0x00975610
-GFxShapeNoStyles *GFxFontCacheManagerImpl::FUN_00975610(GFxFontResource *font, unsigned index, unsigned size,
-                                                        bool styleA, bool styleB, void *context)
+GFxShapeNoStyles *GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource *font, unsigned index, unsigned size,
+                                                                bool styleA, bool styleB, void *context)
 {
     GFxFontResource *resource = font;
     if (!fonts.FindFont(&font))

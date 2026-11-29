@@ -167,7 +167,7 @@ struct GFxMovieRoot
     Value unk8f4;
     void FUN_0094EB40(ScaleformThing *);
     void FUN_00950DB0(ScaleformThing *);
-    void FUN_009525C0();
+    void Display();
 };
 // Renders the active entries using a temporary Scaleform context.
 
@@ -191,7 +191,7 @@ Output *__fastcall FUN_00952090(Output *self, void *, Input *in)
 
 // From src/ThirdParty_Scaleform/0x009525C0_FUN_009525C0.cpp
 // FUNCTION: 0x009525C0
-void GFxMovieRoot::FUN_009525C0()
+void GFxMovieRoot::Display()
 {
     if (unk24)
     {

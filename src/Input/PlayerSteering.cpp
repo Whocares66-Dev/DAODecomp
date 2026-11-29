@@ -210,7 +210,7 @@ struct CCMovement
     int pad0[0xc];
     Math::Vector4f vec;
 };
-DWORD FUN_0041E870();
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 __forceinline bool KeyDown(const int &key)
 {
     return Input::Get()->IsDown((int *)&key);
@@ -524,7 +524,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
 {
     Vec4a v;
     _mm_store_ps((float *)&v, _mm_sub_ps(*(__m128 *)&lastMovePoint, *(__m128 *)position));
-    DWORD now = FUN_0041E870();
+    DWORD now = GetTickCount();
     float zero = 0.0f;
     float d2 = v.x * v.x + v.y * v.y + zero * zero;
     if (now - lastMoveTick >= 1000 || !(d2 < 0.01f))

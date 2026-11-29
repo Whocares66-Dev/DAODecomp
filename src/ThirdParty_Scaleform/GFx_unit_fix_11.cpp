@@ -52,7 +52,7 @@ struct GASObject
 struct GASStageCtorFunction : GASObject
 {
     bool vfunction13(Arg *, Node **, int, int);
-    bool FUN_009BDC20(GASEnvironment *, RefObj **, GASValue *, int);
+    bool SetMember(GASEnvironment *, RefObj **, GASValue *, int);
 };
 struct GASFnCall
 {
@@ -103,7 +103,7 @@ struct Object
 
 struct GASArrayObject : GASObject
 {
-    bool FUN_009B6C50(GASEnvironment *, const GASString &, const Value &, void *);
+    bool SetMember(GASEnvironment *, const GASString &, const Value &, void *);
 };
 
 __forceinline bool assignArrayProperty(GASEnvironment *env, const GASString &name, const Value &value,
@@ -152,7 +152,7 @@ __forceinline bool assignArrayProperty(GASEnvironment *env, const GASString &nam
 // Assigns the array length or an indexed element and forwards other property
 // writes.
 // FUNCTION: 0x009B6C50
-bool GASArrayObject::FUN_009B6C50(GASEnvironment *env, const GASString &name, const Value &value, void *flags)
+bool GASArrayObject::SetMember(GASEnvironment *env, const GASString &name, const Value &value, void *flags)
 {
     return assignArrayProperty(env, name, value, this, flags);
 }
@@ -408,7 +408,7 @@ static __forceinline int ParseAlign(ScaleformStringRef *s)
 }
 // Sets stage scale mode or alignment, otherwise delegates to the base object.
 // FUNCTION: 0x009BDC20
-bool GASStageCtorFunction::FUN_009BDC20(GASEnvironment *env, RefObj **name, GASValue *value, int flags)
+bool GASStageCtorFunction::SetMember(GASEnvironment *env, RefObj **name, GASValue *value, int flags)
 {
     if (movie && !weak->dead)
     {

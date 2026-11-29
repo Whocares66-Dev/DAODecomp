@@ -121,19 +121,6 @@ __forceinline void releaseEntries(int *&p, unsigned count)
 }
 // Releases resources in an allocated array, then frees the array.
 
-struct Entry
-{
-    GFxResource *resource;
-    unsigned value;
-};
-struct State
-{
-    volatile unsigned count;
-    Entry *volatile entries;
-    GLock lock;
-};
-// Grows the resource array and assigns one entry.
-
 struct RefEntry;
 typedef void(__fastcall *ReleaseFn)(RefEntry *, int);
 struct RefVTable
@@ -246,67 +233,42 @@ struct FUN_0091E860_Context
 
 // From src/ThirdParty_Scaleform/0x0091D8C0_FUN_0091D8C0.cpp
 // FUNCTION: 0x0091D8C0
-void __fastcall FUN_0091D8C0(State *self, void *, unsigned index, const Entry *value)
+void GFxResourceBinding::SetBindData(UInt index, const GFxResourceBindData &value)
 {
-    self->lock.Lock();
+    ResourceLock.Lock();
     unsigned n = (index + 16) & ~15U;
-    if (n > self->count)
+    if (n > ResourceCount)
     {
-        if (!self->entries)
+        if (!pResources)
         {
-            self->entries = (Entry *)GMemory::Alloc(n * sizeof(Entry));
-            Entry *p = self->entries;
-            for (unsigned i = 0; i < n; ++i, ++p)
-                if (p)
-                {
-                    p->resource = 0;
-                    p->value = 0;
-                }
+            pResources = static_cast<GFxResourceBindData *>(GMemory::Alloc(n * sizeof(GFxResourceBindData)));
+            GTL::gconstruct_array<GFxResourceBindData>(pResources, n);
         }
         else
         {
-            Entry *a = (Entry *)GMemory::Alloc(n * sizeof(Entry));
+            GFxResourceBindData *a =
+                static_cast<GFxResourceBindData *>(GMemory::Alloc(n * sizeof(GFxResourceBindData)));
             unsigned i = 0;
-            Entry *p = a;
-            for (unsigned i = 0; i < n; ++i, ++p)
-                if (p)
-                {
-                    p->resource = 0;
-                    p->value = 0;
-                }
-            if (self->count > 0)
+            GTL::gconstruct_array<GFxResourceBindData>(a, n);
+            if (ResourceCount > 0)
             {
                 do
                 {
-                    Entry *old = &self->entries[i];
-                    if (old->resource)
-                        reinterpret_cast<GFxResource *>(old->resource)->AddRef();
-                    if (a[i].resource)
-                        a[i].resource->Release();
-                    a[i].resource = old->resource;
-                    a[i].value = old->value;
+                    GFxResourceBindData *old = &pResources[i];
+                    a[i] = *old;
                     ++i;
-                } while (i < self->count);
+                } while (i < ResourceCount);
                 n = (volatile unsigned &)n;
             }
-            unsigned oldCount = self->count;
-            p = self->entries;
-            for (unsigned i = 0; i < oldCount; ++i, ++p)
-                if (p->resource)
-                    p->resource->Release();
-            GMemory::Free(self->entries);
-            self->entries = a;
+            unsigned oldCount = ResourceCount;
+            GTL::gdestruct_array(pResources, oldCount);
+            GMemory::Free(pResources);
+            pResources = a;
         }
-        self->count = n;
+        ResourceCount = n;
     }
-    Entry *p = &self->entries[index];
-    if (value->resource)
-        reinterpret_cast<GFxResource *>(value->resource)->AddRef();
-    if (p->resource)
-        p->resource->Release();
-    p->resource = value->resource;
-    p->value = value->value;
-    self->lock.Unlock();
+    pResources[index] = value;
+    ResourceLock.Unlock();
 }
 
 // From src/ThirdParty_Scaleform/0x0091DC20_FUN_0091DC20.cpp

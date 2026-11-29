@@ -7,7 +7,6 @@
 #include <LocString.h>
 
 extern CClientOptions *g_ClientOptions;
-ECBase::ECString __cdecl FUN_004C35F0(const wchar_t *, void *);
 extern unsigned DAT_00AF046C;
 extern CTlkTable *g_tlkTable;
 // The exe inlines both: a Stub store of zero, and a call to Release.
@@ -208,7 +207,8 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
 bool CTlkTable::LoadTables(const ECBase::ECString &name)
 {
     ECBase::ECString stem(name);
-    ECBase::ECString lang = FUN_004C35F0(L"_", ((Stub *)((char *)g_ClientOptions + 0x118))->GetAddress_0xC());
+    ECBase::ECString lang =
+        L"_" + *static_cast<const ECBase::ECString *>(((Stub *)((char *)g_ClientOptions + 0x118))->GetAddress_0xC());
 
     if (!ECResMan::Manager()->HasResource(stem + lang + ".tlk"))
     {

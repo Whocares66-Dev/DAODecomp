@@ -135,12 +135,12 @@ class GFxButtonCharacter
     Data *unk98;
     char pad9c[4];
     GFxButtonCharacter **unkA0;
-    bool FUN_00970C60(GPoint<float> *point, unsigned flags);
+    bool PointTestLocal(GPoint<float> *point, unsigned flags);
 };
 // Tests a point against button bounds and its active children.
 // From src/ThirdParty_Scaleform/0x00970C60_FUN_00970C60.cpp
 // FUNCTION: 0x00970C60
-bool GFxButtonCharacter::FUN_00970C60(GPoint<float> *point, unsigned flags)
+bool GFxButtonCharacter::PointTestLocal(GPoint<float> *point, unsigned flags)
 {
     do
     {
@@ -192,14 +192,14 @@ struct GFxASCharacter
         void FUN_0097F8D0(int *p);
     } state;
     void FUN_0097C210(int value);
-    void FUN_0097FA10(void *p);
+    void CloneInternalData(void *p);
 };
 
 // Forwards a nonzero value from the supplied object, then updates the embedded
 // state at +0x88.
 // From src/ThirdParty_Scaleform/0x0097FA10_FUN_0097FA10.cpp
-// FUNCTION: 0x0097FA10 GFxASCharacter::FUN_0097FA10
-void GFxASCharacter::FUN_0097FA10(void *p)
+// FUNCTION: 0x0097FA10 GFxASCharacter::CloneInternalData
+void GFxASCharacter::CloneInternalData(void *p)
 {
     int value = *(int *)((char *)p + 0x84);
     if (value)

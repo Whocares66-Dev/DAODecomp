@@ -411,12 +411,12 @@ class GFxSpriteDef
     unsigned unk1C;
     char pad20[0x10];
     unsigned char unk30;
-    void FUN_0096C980(const char *, GFxLog *);
+    void AddFrameName(const char *, GFxLog *);
 };
 // Adds a frame name and updates special frame flags.
 // From src/ThirdParty_Scaleform/0x0096C980_FUN_0096C980.cpp
 // FUNCTION: 0x0096C980
-void GFxSpriteDef::FUN_0096C980(const char *name, GFxLog *log)
+void GFxSpriteDef::AddFrameName(const char *name, GFxLog *log)
 {
     const char *original = name;
     StringHolder holder(name);

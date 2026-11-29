@@ -68,15 +68,15 @@ TiXmlString &TiXmlString::operator=(const char *copy)
 
 // From src/ThirdParty_TinyXML/0x004B50F0_FUN_004B50F0.cpp
 // FUNCTION: 0x004B50F0
-void __fastcall FUN_004B50F0(TiXmlString *self, void *, unsigned sz, unsigned cap)
+void TiXmlString::init(unsigned sz, unsigned cap)
 {
     if (cap)
     {
-        self->rep_ = (char *)new int[(cap + 15) >> 2];
-        ((TiXmlString::Rep *)self->rep_)->size = sz;
-        self->rep_[sz + sizeof(TiXmlString::Rep)] = 0;
-        ((TiXmlString::Rep *)self->rep_)->capacity = cap;
+        rep_ = (char *)new int[(cap + 15) >> 2];
+        ((Rep *)rep_)->size = sz;
+        rep_[sz + sizeof(Rep)] = 0;
+        ((Rep *)rep_)->capacity = cap;
     }
     else
-        self->rep_ = TiXmlString::nullrep_;
+        rep_ = nullrep_;
 }

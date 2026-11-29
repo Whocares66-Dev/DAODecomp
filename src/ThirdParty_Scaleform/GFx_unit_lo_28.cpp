@@ -346,7 +346,7 @@ struct GASObject
     FUN_00980C80_owner owner;
     int watch;
     unsigned char dirty;
-    bool FUN_0099D7D0(Frame *, Key *, Value &, unsigned char *);
+    bool SetMember(Frame *, Key *, Value &, unsigned char *);
 };
 __forceinline void *GetObjectHolder(Receiver *receiver)
 {
@@ -359,7 +359,7 @@ void __cdecl FUN_00AD90E0();
 // handling.
 // From src/ThirdParty_Scaleform/0x0099D7D0_FUN_0099D7D0.cpp
 // FUNCTION: 0x0099D7D0
-bool GASObject::FUN_0099D7D0(Frame *frame, Key *key, Value &inputValue, unsigned char *attributes)
+bool GASObject::SetMember(Frame *frame, Key *key, Value &inputValue, unsigned char *attributes)
 {
     if (!(DAT_00C3FB94 & 1))
     {

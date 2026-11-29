@@ -11,27 +11,20 @@ class FeslDateData
         unk8 = 0;
         unk6 = 0x7b2;
     }
-    unsigned char unk4, unk5;
-    unsigned short unk6;
-    unsigned char unk8, unk9, unkA;
+    signed char unk4, unk5;
+    short unk6;
+    signed char unk8, unk9, unkA;
 };
 class FeslDateTime : public FeslDateData
 {
   public:
     FeslDateTime();
     virtual ~FeslDateTime();
+    bool operator<(const FeslDateTime &other) const;
 };
 } // namespace Fesl
 // Initializes the date and time to their default values.
 
-struct FeslValue
-{
-    int unk0;
-    signed char unk4, unk5;
-    short unk6;
-    signed char unk8, unk9, unkA;
-    bool FUN_0041DC70(const FeslValue &other) const;
-};
 // Compares fields in order.
 
 struct Packet
@@ -57,7 +50,7 @@ Fesl::FeslDateTime::FeslDateTime()
 
 // From src/ThirdParty_Fesl/0x0041DC70_FUN_0041DC70.cpp
 // FUNCTION: 0x0041DC70
-bool FeslValue::FUN_0041DC70(const FeslValue &other) const
+bool Fesl::FeslDateTime::operator<(const FeslDateTime &other) const
 {
     if (unk6 < other.unk6)
         return true;

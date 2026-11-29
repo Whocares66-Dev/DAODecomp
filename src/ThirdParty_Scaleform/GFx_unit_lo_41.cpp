@@ -374,7 +374,7 @@ struct FilterData
     unsigned z;
 };
 unsigned FUN_009D6AF0(GFxStream *, FilterData *);
-class ScaleformObject
+class GFxPlaceObject2
 {
   public:
     int unk0, unk4;
@@ -388,12 +388,12 @@ class ScaleformObject
     GFxTextFilter *unk58;
     int unk5C;
     GArrayDataBase<GFxSwfEvent *> unk60;
-    void FUN_009575E0(GFxStream *, int, unsigned);
+    void Read(GFxStream *, int, unsigned);
 };
 // Reads a placement tag and its optional transform, filters, and event actions.
 // From src/ThirdParty_Scaleform/0x009575E0_FUN_009575E0.cpp
 // FUNCTION: 0x009575E0
-void ScaleformObject::FUN_009575E0(GFxStream *s, int tag, unsigned version)
+void GFxPlaceObject2::Read(GFxStream *s, int tag, unsigned version)
 {
     unk4 = tag;
     bool verbose = s->IsVerboseParse();

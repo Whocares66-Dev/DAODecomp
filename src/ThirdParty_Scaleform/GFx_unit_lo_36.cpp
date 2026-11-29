@@ -352,12 +352,12 @@ struct GFxASCharacter
     CharacterPart part;
     bool FUN_0097DF70(EventKey *);
     bool FUN_0097E030(GFxHolder *, EventKey *);
-    bool FUN_0097E340(EventKey *);
+    bool ExecuteEvent(EventKey *);
 };
 // Executes the event associated with the supplied key.
 // From src/ThirdParty_Scaleform/0x0097E340_FUN_0097E340.cpp
 // FUNCTION: 0x0097E340
-bool GFxASCharacter::FUN_0097E340(EventKey *key)
+bool GFxASCharacter::ExecuteEvent(EventKey *key)
 {
     GFxASCharacter *self = this;
     if (self)

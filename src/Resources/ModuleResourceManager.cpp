@@ -31,8 +31,6 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 extern CTlkTable *g_tlkTable;
 
-EclipseGame *FUN_00401F30();
-
 extern const unsigned int DAT_00AF046C;
 
 static __forceinline unsigned ListCount(Gff4::ListReader &l)
@@ -192,10 +190,10 @@ void ModuleResourceManager::UnloadModuleResources()
     if (EclipseGame::Get() != 0)
     {
         EclipseGame::Get();
-        if (FUN_00401F30() != 0)
+        if (EclipseGame::Get() != 0)
         {
             EclipseGame::Get();
-            offerMgr = FUN_00401F30()->GetOnlineFeatures()->offerMgr;
+            offerMgr = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
         }
     }
     addInMgr->MountResources(loadedModuleName, false);
@@ -410,10 +408,10 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
         if (EclipseGame::Get() != 0)
         {
             EclipseGame::Get();
-            if (FUN_00401F30() != 0)
+            if (EclipseGame::Get() != 0)
             {
                 EclipseGame::Get();
-                OnlineFeatures *online = FUN_00401F30()->GetOnlineFeatures();
+                OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
                 if (online->offerMgr != 0)
                 {
                     online->offerMgr->SetAddInModuleSources(&moduleName, true);

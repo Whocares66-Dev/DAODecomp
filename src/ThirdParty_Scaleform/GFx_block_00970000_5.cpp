@@ -52,7 +52,7 @@ class GFxButtonCharacter
     char pad9c[4];
     GFxButtonCharacter **children;
     unsigned count;
-    GFxButtonCharacter *FUN_00970730(GPoint<float> *p, int flags, GFxButtonCharacter *exclude);
+    GFxButtonCharacter *GetTopMostMouseEntity(GPoint<float> *p, int flags, GFxButtonCharacter *exclude);
 };
 // Tests visible button records after transforming the point into their local
 // coordinates.
@@ -101,7 +101,7 @@ void __fastcall FUN_00933BA0(Holder *);
 
 // From src/ThirdParty_Scaleform/0x00970730_FUN_00970730.cpp
 // FUNCTION: 0x00970730
-GFxButtonCharacter *GFxButtonCharacter::FUN_00970730(GPoint<float> *p, int flags, GFxButtonCharacter *exclude)
+GFxButtonCharacter *GFxButtonCharacter::GetTopMostMouseEntity(GPoint<float> *p, int flags, GFxButtonCharacter *exclude)
 {
     if (v3() && exclude != this)
     {

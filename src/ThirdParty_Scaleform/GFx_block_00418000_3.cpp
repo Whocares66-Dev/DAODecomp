@@ -1,3 +1,4 @@
+#include "gfx/GRefCount.h"
 #include <windows.h>
 #include <xmmintrin.h>
 
@@ -31,22 +32,6 @@ class FUN_004181F0_Class
 };
 // Releases the handle and invokes wait handlers when the count reaches zero.
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int);
-}
-struct RefThing
-{
-    int pad[3];
-    int *unkC;
-    int *FUN_00419080();
-};
-// Allocates a reference counter if absent, then increments it.
-
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
 typedef struct
 {
     volatile unsigned a, b, c, d, e, f, g;
@@ -117,24 +102,16 @@ void FUN_004181F0_Class::FUN_004189B0(GWaitable *waitable)
 
 // From src/ThirdParty_Scaleform/0x00419080_FUN_00419080.cpp
 // FUNCTION: 0x00419080
-int *RefThing::FUN_00419080()
+GWeakPtrProxy *GRefCountBaseImpl::CreateWeakProxy() const
 {
-    if (!unkC)
+    if (!pWeakProxy)
     {
-        int *p = (int *)GMemory::Alloc(8);
-        if (p)
-        {
-            *p = 1;
-            *((char *)p + 4) = 1;
-        }
-        else
-            p = 0;
-        unkC = p;
-        if (!unkC)
+        pWeakProxy = new GWeakPtrProxy;
+        if (!pWeakProxy)
             return 0;
     }
-    ++*unkC;
-    return unkC;
+    pWeakProxy->AddRef();
+    return pWeakProxy;
 }
 
 // From src/ThirdParty_Scaleform/0x00419CF0_FUN_00419CF0.cpp

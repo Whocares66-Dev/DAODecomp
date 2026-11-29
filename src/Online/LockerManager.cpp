@@ -19,8 +19,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "LocString.h"
 
-int FUN_00A1D9B0(int v);
-
 void FUN_00A1DD60(int a, int b);
 
 class OnlineDownload
@@ -84,7 +82,7 @@ void LockerManager::DeleteFileById(int id)
 {
     if (lockerApi != 0)
     {
-        char *obj = (char *)FUN_00A1D9B0(lockerApi);
+        char *obj = (char *)DirtySDK::LockerApiGetDirectory((DirtySDK::LockerApiRef *)lockerApi);
         if (obj != 0 && *(int *)(obj + 0x60) > 0)
         {
             for (int i = 0; i < *(int *)(obj + 0x60); ++i)
@@ -103,7 +101,7 @@ void LockerManager::DeleteFileById(int id)
 // FUNCTION: 0x004917A0
 void LockerManager::UpdateDirectoryStats(void *event)
 {
-    char *obj = (char *)FUN_00A1D9B0(*(int *)event);
+    char *obj = (char *)DirtySDK::LockerApiGetDirectory(*(DirtySDK::LockerApiRef **)event);
     int i = 0;
     if (obj != 0)
     {
@@ -229,7 +227,7 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {
-    char *obj = (char *)FUN_00A1D9B0(lockerApi);
+    char *obj = (char *)DirtySDK::LockerApiGetDirectory((DirtySDK::LockerApiRef *)lockerApi);
     if (obj != 0 && *(int *)(obj + 0x60) > 0)
     {
         char *entryPtr = obj + 0x70;

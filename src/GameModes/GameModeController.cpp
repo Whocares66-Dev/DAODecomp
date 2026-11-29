@@ -94,11 +94,6 @@ static __forceinline void PushInputMode(const ECBase::ECString &name)
     InputModes::Get()->Push(&name);
 }
 
-// 0x00401F30: a 6-byte thunk to EclipseGame::Get at 0x00402CA0 (the library
-// gives the same name to both addresses, so the call site that goes through the
-// thunk is declared as the unnamed function it is).
-EclipseGame *FUN_00401F30();
-
 extern unsigned short DAT_00AF02C0;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -252,7 +247,7 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void *message_)
     {
         PushInputMode(L"Console");
     }
-    FUN_00401F30()->unk1EE = true;
+    EclipseGame::Get()->unk1EE = true;
     static_cast<Console::Console *>(Console::Console::Get())->OnCharacter(DAT_00AF02C0);
     return true;
 }

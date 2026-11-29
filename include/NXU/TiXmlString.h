@@ -34,6 +34,7 @@ class TiXmlString
         return rep + 8;
     }
     void FUN_008D5E60(size_type sz, size_type cap);
+    void init(size_type sz, size_type cap); // 0x008D5E60
     void reserve(size_type cap);
     void swap(TiXmlString &other)
     {

@@ -221,12 +221,12 @@ class GFxButtonCharacter
     char pad[0x98];
     Context *data;
     Rect *FUN_00970E90(Rect *, const GMatrix2D *, int);
-    Rect *FUN_00971720(Rect *, const GMatrix2D *);
+    Rect *GetRectBounds(Rect *, const GMatrix2D *);
 };
 // Combines the nonempty bounds of the button's records.
 // From src/ThirdParty_Scaleform/0x00971720_FUN_00971720.cpp
 // FUNCTION: 0x00971720
-Rect *GFxButtonCharacter::FUN_00971720(Rect *__restrict out, const GMatrix2D *matrix)
+Rect *GFxButtonCharacter::GetRectBounds(Rect *__restrict out, const GMatrix2D *matrix)
 {
     out->x1 = 0.0f;
     out->y1 = 0.0f;
@@ -359,12 +359,13 @@ class GFxGenericCharacter
     GFxShape *shape;
     char pad70[0x150];
     ScaleformThing *unk1c0;
-    GFxGenericCharacter *FUN_0097BEE0(const GPoint<float> &, bool, GFxGenericCharacter *);
+    GFxGenericCharacter *GetTopMostMouseEntity(const GPoint<float> &, bool, GFxGenericCharacter *);
 };
 // Transforms a point and searches the character's parent chain.
 // From src/ThirdParty_Scaleform/0x0097BEE0_FUN_0097BEE0.cpp
 // FUNCTION: 0x0097BEE0
-GFxGenericCharacter *GFxGenericCharacter::FUN_0097BEE0(const GPoint<float> &p, bool flag, GFxGenericCharacter *stop)
+GFxGenericCharacter *GFxGenericCharacter::GetTopMostMouseEntity(const GPoint<float> &p, bool flag,
+                                                                GFxGenericCharacter *stop)
 {
     if (!f3())
         return 0;

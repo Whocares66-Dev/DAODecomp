@@ -86,7 +86,7 @@ class GFxASCharacter
 class GFxButtonCharacter : public GFxASCharacter
 {
   public:
-    bool FUN_00970A70(int, Value_970A70 *, int);
+    bool SetStandardMember(int, Value_970A70 *, int);
     void FUN_0092A680(char);
     void FUN_0096EBF0(Data *);
     bool vfunction62(int, GASValue *, int);
@@ -284,7 +284,7 @@ class Value_970A70
 };
 // Handles button properties and updates its bounds.
 // FUNCTION: 0x00970A70
-bool GFxButtonCharacter::FUN_00970A70(int id, Value_970A70 *value, int arg)
+bool GFxButtonCharacter::SetStandardMember(int id, Value_970A70 *value, int arg)
 {
     if (GFxASCharacter::SetStandardMember(id, value, arg))
         goto success;

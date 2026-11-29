@@ -122,6 +122,12 @@ void CLCDOutput::SetAsForeground(BOOL foreground)
         lgLcdSetAsLCDForegroundApp(m_hDevice, foreground);
 }
 
+// Referenced by the EZ LCD wrapper library; the address library has no address for it.
+void CLCDOutput::SetScreenPriority(DWORD priority)
+{
+    m_nPriority = priority;
+}
+
 // FUNCTION: 0x00898710
 void CLCDOutput::Shutdown()
 {

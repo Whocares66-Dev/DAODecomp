@@ -1219,7 +1219,6 @@ void CCModule::WriteToSave()
 
 extern ECBase::ECString s_defaultCharStageName;
 extern ECBase::ECString g_partyPickerName;
-unsigned long __stdcall FUN_0041E870();
 
 static __forceinline unsigned int CountModuleEvents(const std::set<int> &events, const int &key)
 {
@@ -1308,6 +1307,6 @@ int CCModule::Load()
     overrideArea = new SharedCharacterStage(&sharedCharAreaName);
     unk170 = 0;
     vf64();
-    loadTickCount = FUN_0041E870();
+    loadTickCount = GetTickCount();
     return 0;
 }

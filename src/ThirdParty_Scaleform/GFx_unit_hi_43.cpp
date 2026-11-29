@@ -198,12 +198,12 @@ class GASObject
 class GASCapabilitiesCtorFunction : public GASObject
 {
   public:
-    bool FUN_009CA6F0(Context *, TextRef *, Value *);
+    bool GetMember(Context *, TextRef *, Value *);
 };
 // Looks up capability properties and forwards unknown properties to GASObject.
 // From src/ThirdParty_Scaleform/0x009CA6F0_FUN_009CA6F0.cpp
 // FUNCTION: 0x009CA6F0
-bool GASCapabilitiesCtorFunction::FUN_009CA6F0(Context *ctx, TextRef *name, Value *out)
+bool GASCapabilitiesCtorFunction::GetMember(Context *ctx, TextRef *name, Value *out)
 {
     TextRef *key = name;
     if (ctx->mode > 6)
