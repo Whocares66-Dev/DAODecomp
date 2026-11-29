@@ -40,6 +40,7 @@
 #include "Multithreading/TaskQueue.h"
 #include "Offer.h"
 #include "Online/DatedRecord.h"
+#include "CameraControllerExplore.h"
 #include "PartyMemberRecord.h"
 #include "TintBlock.h"
 #include "PRCDownloadingContent.h"
@@ -733,27 +734,29 @@ template ECBase::ECDynArray<Attribute<bool> >::ECDynArray(unsigned int);
 // FUNCTION: 0x00635180 ECBase::ECDynArray<Attribute<bool> >::Resize
 template void ECBase::ECDynArray<Attribute<bool> >::Resize(unsigned int);
 
-// CCParty releases its member records through this folded pointer-array
-// implementation.
-// FUNCTION: 0x006352C0
-template <> void ECDynArray<PartyMemberRecord *>::DeleteAll(bool release)
+// CCParty and the exploration camera share this pointer-deleting loop at 0x006352C0.
+template <class T> void ECDynArray<T>::DeleteAll(bool release)
 {
     const size_t count = size();
     for (size_t i = 0; i < count; ++i)
     {
-        PartyMemberRecord *member = ElementAt(i);
+        T member = ElementAt(i);
         delete member;
     }
     if (release)
     {
         clear();
-        std::vector<PartyMemberRecord *>().swap(*this);
+        std::vector<T>().swap(*this);
     }
     else
     {
         resize(0, 0);
     }
 }
+
+// FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
+template void ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll(bool);
+template void ECBase::ECDynArray<ActivePartyMember *>::DeleteAll(bool);
 
 // FUNCTION: 0x0063C140 ECBase::ECDynArray<StatsFloaty* >::operator[]
 template __declspec(noinline) StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);

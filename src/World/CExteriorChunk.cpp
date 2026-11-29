@@ -620,3 +620,120 @@ void EC::CExteriorChunk::Unload(void *layout, int flag)
 done:
     sceneObjects.Clear(false);
 }
+
+#include "Resources.h"
+#include "EC/ModelPlacement.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+
+#include <string.h>
+extern unsigned int DAT_00AF046C;
+
+static __forceinline int ReadScatterOffset(unsigned int offset, char *data)
+{
+    int value;
+    memcpy(&value, data + offset, sizeof(value));
+    return value;
+}
+
+// LoadTileLevel uses the same based-pointer read for the model list offset.
+static __forceinline int ReadModelOffset(unsigned int offset, char *data)
+{
+    void *base = reinterpret_cast<void *>(offset);
+    int __based(base) *value = (int __based(base) *)(unsigned int)data;
+    return *value;
+}
+
+static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &root, unsigned int id,
+                                   int (*readOffset)(unsigned int, char *))
+{
+    Gff4::Field *field = root.GetTemplateView().FindFieldById(id);
+    int offset;
+    if (field == 0 || (offset = readOffset(field->unk08, root.dataPtr)) == -1)
+    {
+        list.listAddress = 0;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = ~0u;
+    }
+    else
+    {
+        unsigned int type = field->typeWord & 0xffff;
+        unsigned int image = reinterpret_cast<unsigned int>(root.image);
+        list.listAddress = image + root.image->dataBase + offset;
+        list.imageAddress = image;
+        list.imageSize = root.imageSize;
+        list.elementType = type;
+    }
+}
+
+// FUNCTION: 0x005CEA80
+void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
+{
+    Resources res = Resources::Find(name + L".rml", DAT_00AF046C);
+    if (res.resource == 0)
+    {
+        return;
+    }
+
+    int size = res.Size();
+    Gff4::ImageView img(res.Data(), size);
+    Gff4::StructReader root = img.GetRootStructReader();
+    ReadRmlHeader(&root, parent);
+
+    Gff4::ListReader scatter;
+    ReadList(scatter, root, 0xd25, ReadScatterOffset);
+    Gff4::ListReader models;
+    ReadList(models, root, 0xbea, ReadModelOffset);
+    unsigned int scatterCount = 0;
+    if (scatter.first)
+    {
+        scatterCount = *scatter.first;
+    }
+    unsigned int modelCount = models.first ? *models.first : 0;
+    unsigned int total = scatterCount + modelCount;
+
+    unsigned i = 0;
+    if (i >= total)
+        return;
+    unsigned scatterIndex = i - modelCount;
+    do
+    {
+        {
+            EC::ModelPlacement placement;
+            if (i < modelCount)
+            {
+                Gff4::StructReader item = models.GetStructElement(i);
+                ReadModelPlacement(&item, &placement);
+            }
+            else
+            {
+                Gff4::StructReader item = scatter.GetStructElement(scatterIndex);
+                ReadScatterObject(&item, &placement);
+            }
+
+            void *created = EC::ModelPlacement::CreateObject(&placement);
+            GraphicsStructures::Object *sceneObject = static_cast<GraphicsStructures::Object *>(created);
+            if (created != 0)
+            {
+                Graphics::ISceneInstance *scene = parent->scene;
+                scene->PlaceModelObject(static_cast<Graphics::IBaseObject *>(created), this, &placement);
+                sceneObjects.push_back(sceneObject);
+            }
+        }
+        // VC8 folds these two paths into a single pair of increments. Merging them in the source changes register
+        // allocation.
+        if (i < modelCount)
+        {
+            ++i;
+            ++scatterIndex;
+        }
+        else
+        {
+            ++i;
+            ++scatterIndex;
+        }
+    } while (i < total);
+}

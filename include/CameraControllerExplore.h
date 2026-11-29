@@ -6,6 +6,7 @@
 #include "EC/ChunkViewer.h"
 #include "CameraControllerBase.h"
 #include <stddef.h>
+#include <ECBase/ECDynArray.h>
 class CCObject;
 class CameraRig;
 class CCCreature;
@@ -15,10 +16,16 @@ struct ActivePartyMember
     CCCreature *creature;
     bool selected;
 };
-namespace ECBase
+
+// The list owns the active party entries. The deleting loop is out of line.
+template <> ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray(); // 0x00770FA0
+
+class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember *>
 {
-template <class T> class ECDynArray;
-}
+  public:
+    // The address library calls this constructor CollectActivePartyMembers.
+    ActivePartyList();
+};
 
 class CameraControllerExplore : public CameraControllerBase
 {
@@ -87,6 +94,7 @@ class CameraControllerExplore : public CameraControllerBase
     void PlayerPan(float dt, PanInput *input, CCObject *target,
                    PartyMembers *party); // 0x007703F0
 
+    static float s_sidewaysFocusFactor; // 0x00C379A0
     static float s_closeViewZoom;
     static float s_closeFieldOfView;
     static float s_tacticalFieldOfView;

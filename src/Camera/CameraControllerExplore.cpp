@@ -1,4 +1,5 @@
-#include "CameraControllerExplore.h"
+#include <CameraControllerExplore.h>
+#include <Math/Vector3f.h>
 
 #include "CameraRig.h"
 #include "CCCombatData.h"
@@ -927,13 +928,12 @@ offscreen:
     }
 }
 
-// The active party members, each with its selection state (destructor
-// 0x00770FA0).
-class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember *>
+template __declspec(noinline) std::vector<ActivePartyMember *>::~vector();
+// Folded with the owning pointer-array destructor at 0x00770FA0.
+template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray()
 {
-  public:
-    ActivePartyList();
-};
+    DeleteAll(false);
+}
 
 // From
 // src/Camera/0x00770E80_CameraControllerExplore_CollectActivePartyMembers.cpp
@@ -1036,6 +1036,99 @@ void CameraControllerExplore::TacticalStep(float dt, CCObject *target, PartyMemb
     }
 }
 
+static __forceinline unsigned int GetTargetId(const CameraControllerBase &controller)
+{
+    return controller.targetId;
+}
+
+static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
+{
+    return ease.active;
+}
+
+static __forceinline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
+{
+    camera.orientation.GetYAxis(&axis.x);
+}
+
+// The aligned overload shares the executable body at 0x00451A30.
+inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
+{
+    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
+    if (lenSq <= 0.000001f)
+    {
+        Vector3 *u = Vector3::UnitX();
+        out->x = u->x;
+        out->y = u->y;
+        out->z = u->z;
+        return out;
+    }
+    float len = (float)sqrt((double)lenSq);
+    float r = 1.0f / len;
+    out->x = v->x * r;
+    out->y = v->y * r;
+    out->z = v->z * r;
+    return out;
+}
+// FUNCTION: 0x00771250
+void CameraControllerExplore::UpdateFocus(float dt)
+{
+    CCObject *target = FindCreature(GetTargetId(*this));
+    if (!target)
+        return;
+
+    Math::Vector4f base;
+    Math::Vector4f offset;
+    ActivePartyList party;
+    TacticalStep(dt, target, &party);
+    StepFocusEase(dt, target);
+
+    if (IsActive(focusEase))
+    {
+        base.v = focusEase.current;
+    }
+    else
+    {
+        Math::Vector4f *focusOffset = GetFocusOffset(&offset);
+        base.v = _mm_add_ps(target->position.v, focusOffset->v);
+        float zoom = Zoom();
+        if (zoom < s_closeViewZoom)
+        {
+            float weight = GetViewBlend(1);
+            base.z = (1.0f - weight) * base.z + weight * partyHeight;
+        }
+    }
+
+    AxisVector3 cameraAxis;
+    GetCameraYAxis(*rig, cameraAxis);
+    {
+        Math::Vector4f crossInput;
+        const Vector3f &unitZ = Vector3f::UnitZ();
+        const AxisVector3 &axis = cameraAxis;
+        Vector3 cross(unitZ.y * axis.z - unitZ.z * axis.y, axis.x * unitZ.z - unitZ.x * axis.z,
+                      unitZ.x * axis.y - unitZ.y * axis.x);
+        crossInput.x = cross.x;
+        crossInput.y = cross.y;
+        crossInput.z = cross.z;
+        Vector3::Normalized(&offset, &crossInput);
+    }
+    Vector3f flat;
+    flat.x = offset.x;
+    flat.y = offset.y;
+    flat.z = 0.0f;
+    Vector3f sideways = flat * s_sidewaysFocusFactor;
+    Math::Vector4f extra;
+    float blend = GetViewBlend(0);
+    const float scaledX = sideways.x * blend;
+    const float scaledY = sideways.y * blend;
+    const float scaledZ = sideways.z * blend;
+    extra.x = scaledX;
+    extra.y = scaledY;
+    extra.z = scaledZ;
+    _mm_store_ps(&focus.x, _mm_add_ps(extra.v, base.v));
+    viewer.position.v = focus.v;
+    targetLastPosition.v = target->position.v;
+}
 // FUNCTION: 0x007714B0
 void CameraControllerExplore::Update(float dt)
 {
