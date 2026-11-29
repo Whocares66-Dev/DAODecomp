@@ -58,8 +58,9 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
                                      void *blueprint); // 0x00560140
     void EvaluateAgeMap(Math::PointUA4f &outRgba, float *outScaleX, float *outScaleY,
                         ECBase::ECDynArray<AgeMapKey> *ageMap, float t, const Math::PointUA4f &colourMul, float mulX,
-                        float mulY, float size); // 0x005607C0
-    void FinishLoading();                        // 0x00561E30
+                        float mulY, float size);               // 0x005607C0
+    void PrepareAgeMap(ECBase::ECDynArray<AgeMapKey> *ageMap); // 0x00560620
+    void FinishLoading();                                      // 0x00561E30
     void SampleSpawnVolume(Vector3 *outPosition,
                            Vector3 *outNormal);    // 0x00560010
     ECBase::ECString *GetSemanticName();           // 0x0087DE40
@@ -126,7 +127,7 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     float movementSpreadX;                 // +0x1C8
     float movementSpreadY;                 // +0x1CC
     float invMovementSpreadUpdateDelay;    // +0x1D0
-    ECBase::ECDynArray<void *> unk1D4;     // +0x1D4
+    ECBase::ECDynArray<AgeMapKey> unk1D4;  // +0x1D4
     Math::PointUA4f ageMapColorMultiplier; // +0x1E4 (copied dword-wise to EmitterParameters::ageMapColorMultiplier)
     float ageMapScaleXMultiplier;          // +0x1F4
     float ageMapScaleYMultiplier;          // +0x1F8
