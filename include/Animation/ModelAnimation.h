@@ -51,7 +51,7 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
     unsigned char isOverride;    // +0x2C
     unsigned char isAdditive;    // +0x2D
     unsigned char isLoaded;      // +0x2E
-    char pad_002F[0x1];          // +0x2F nothing proves a field here
+    unsigned char unitScale;     // +0x2F (CollectActiveClips 0x00814AC6: 1 = unit scale)
     Resources animationResource; // +0x30
     Resources eventResource;     // +0x34
     Gff4::ListReader eventList;  // +0x38

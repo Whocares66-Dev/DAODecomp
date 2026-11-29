@@ -3,6 +3,7 @@
 #pragma warning(disable : 4716)
 #include "AnimBase.h"
 #include "AnimBaseWield.h"
+#include "AnimModelLods.h"
 #include "CameraRig.h"
 #include "CAppearance.h"
 #include "CCArea.h"
@@ -12,6 +13,7 @@
 #include "CCParty.h"
 #include "CCWayPoint.h"
 #include "CClientExoApp.h"
+#include "CRules.h"
 #include "CharGenAssignAbilityMessage.h"
 #include "CharGenAssignAttributeMessage.h"
 #include "CharGenSelectBackgroundMessage.h"
@@ -32,6 +34,7 @@
 #include "Game/ScriptConstants.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/ISceneInstance.h"
+#include "Graphics/RenderTarget.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/SceneCamera.h"
@@ -85,6 +88,7 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CClientExoApp *g_clientExoApp;
+extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
 extern int g_paperCreatureTag;
@@ -126,7 +130,6 @@ template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::_Tidy();
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 template <> void *ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At(unsigned int n);
-template <> void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int n);
 template <>
 __declspec(noalias) Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Map<
     unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::FindValue(const unsigned int &);
@@ -643,6 +646,244 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage()
         reinterpret_cast<unsigned int *>(&s_classInfo),
         reinterpret_cast<unsigned int *>(&RotatePaperdollCameraMessage::s_classInfo),
         reinterpret_cast<unsigned int>(h));
+}
+
+static __forceinline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
+{
+    to.v = from.v;
+    return to;
+}
+
+static __forceinline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
+{
+    return tag == name;
+}
+
+static __forceinline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
+                                        Math::Vector4f &difference, Vector3 &xyz)
+{
+    return Vector3::Magnitude(
+        *static_cast<Vector3 *>(xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to))));
+}
+
+static __forceinline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,
+                                          const float scale)
+{
+    out->x = scale * axis->x;
+    out->y = scale * axis->y;
+    out->z = scale * axis->z;
+}
+
+// inline, not forced: the original stores the height to the stack and reloads it
+// before the multiply, and the SubHomogeneous argument registers follow from that
+static inline float AppearanceHeight(const CAppearance *appearance)
+{
+    return appearance->height;
+}
+
+// FUNCTION: 0x007B38A0
+void GUI::GUIPaperdoll::UpdateCamera(int preset)
+{
+    static float s_pitchDegrees = -10.0f, s_fovChargen = 45.0f, s_fovOutsideChargen = 40.0f, s_headSideOffset = -0.19f,
+                 s_headHeightOffset = -0.05f, s_headDistance = 0.65f, s_yawDegrees = 180.0f, s_bodyShiftScale = -0.7f,
+                 s_fitMargin = 1.1f, s_cameraHeightOffset = 0.0f;
+    static float *const s_cameraHeightOffsetPtr = &s_cameraHeightOffset;
+    static const float s_cameraFarDistance = 200.0f, s_charGenSubjectHeight = 1.9f, s_shaleSubjectHeight = 2.1f;
+
+    struct __declspec(align(16)) CameraWorkspace
+    {
+        Math::Vector4f origin;
+        Math::Vector4f ignored;
+        Math::Vector4f bottom;
+        __declspec(align(16)) Vector3 bodyDir, headDir, bodyAxis;
+        Math::Vector4f bodyRotated;
+        __declspec(align(16)) Vector3 depthDirection, widthDirection, headAxis;
+        __declspec(align(16)) Quaternion bodyRotation;
+        Math::Vector4f widthDifference;
+        Quaternion conjugate, headRotation;
+        Math::Vector4f depthDifference;
+        Math::Vector4f headRotated;
+
+        // the corner output no longer needed holds the half subject height
+        __forceinline double &HalfHeight()
+        {
+            return *reinterpret_cast<double *>(&ignored);
+        }
+    } work;
+
+    struct ViewScalars
+    {
+        float offset, fov;
+    } view;
+    attr144.Set(preset);
+    cameraPitch = s_pitchDegrees;
+    view.fov = g_clientExoApp->gameModeController->GetGameMode() == 11 ? s_fovChargen : s_fovOutsideChargen;
+    if (preset)
+    {
+        if (!paperCreature.Get())
+            return;
+        view.offset = s_headSideOffset;
+        if (paperdollMode != 1)
+            view.offset = 0;
+        cameraTargetOrientation = *Quaternion::FromYawPitchRoll(&work.headRotation, s_yawDegrees, cameraPitch, 0);
+        work.origin.x = 0;
+        work.origin.y = 0;
+        work.origin.z = 0;
+        work.origin.w = 1;
+        paperCreature.Get()->HeadTransform(&work.origin.x);
+        cameraPivot.NormalizedW(&work.origin.x);
+        CopyCameraVector(cameraTargetPosition, creaturePosition);
+        cameraTargetPosition.z = cameraPivot.z + s_headHeightOffset;
+        work.headDir.x = 0;
+        work.headDir.y = s_headDistance;
+        work.headDir.z = 0;
+        cameraTargetPosition.v =
+            _mm_sub_ps(cameraTargetPosition.v,
+                       Quaternion::RotateVector(&work.headRotated, &cameraTargetOrientation, &work.headDir)->v);
+        Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.headAxis);
+        {
+            Math::Vector4f side;
+            ScaleCameraAxis(&side, axis, view.offset);
+            cameraTargetPosition.v = _mm_sub_ps(cameraTargetPosition.v, side.v);
+        }
+        SetModelParts3And4Flag(false);
+    }
+    else
+    {
+        float depth, height;
+        struct
+        {
+            float unused, width;
+        } extent;
+        GameModeController *controller = g_clientExoApp->gameModeController;
+        depth = 0;
+        extent.width = 0;
+        view.offset = 0;
+        if (controller->GetGameMode() == 11)
+            height = s_charGenSubjectHeight;
+        else if (sourceCreature && HasCreatureTag(sourceCreature->tagText, L"gen00fl_shale"))
+        {
+            height = s_shaleSubjectHeight;
+            view.offset = -0.1f;
+        }
+        else if (sourceCreature && sourceCreature->appearance && sourceCreature->appearance->GetAppearanceType() == 14)
+            height = 3.8f;
+        else
+        {
+            if (!paperCreature.Get() || !paperCreature.Get()->GetAnimation() ||
+                !paperCreature.Get()->GetAnimation()->modelLods->currentModel)
+                return;
+            Math::Vector4f right;
+            work.origin.x = 0;
+            work.origin.y = 0;
+            work.origin.z = 0;
+            work.origin.w = 1;
+            work.bottom.w = 1;
+            right.w = 1;
+            work.ignored.w = 1;
+            work.bottom.x = 0;
+            work.bottom.y = 0;
+            work.bottom.z = 0;
+            right.x = 0;
+            right.y = 0;
+            right.z = 0;
+            work.ignored.x = 0;
+            work.ignored.y = 0;
+            work.ignored.z = 0;
+            paperCreature.Get()->GetAnimation()->modelLods->currentModel->GetWorldBoundingBoxCorners(
+                &work.origin, &work.bottom, &right, &work.ignored, &work.ignored, &work.ignored, &work.ignored,
+                &work.ignored);
+            height = (float)(AppearanceHeight(paperCreature.Get()->appearance) * 1.100000023841858);
+            depth = BoundsExtent(work.origin, work.bottom, work.depthDifference, work.depthDirection);
+            extent.width = BoundsExtent(work.origin, right, work.widthDifference, work.widthDirection);
+        }
+        work.HalfHeight() = height * 0.5;
+        height = (float)(view.fov * 0.017453279346227646 * 0.5);
+        height = (float)tan(height);
+        height = (float)(work.HalfHeight() / height);
+        height = height * s_fitMargin;
+        height = (float)(height + depth * 0.5);
+        if (paperdollMode == 0 && paperCreature.Get() && paperCreature.Get()->appearance)
+        {
+            ECBase::ECString race;
+            g_rules->GetString(2, paperCreature.Get()->appearance->GetAppearanceType(), 0x364f5082, &race);
+            if (race == L"C")
+            {
+                Graphics::RenderTarget *__restrict viewport = p80->GetRenderTarget();
+                if (viewport)
+                {
+                    double metric;
+                    metric = viewport->GetWidth();
+                    depth = (float)(metric / viewport->GetHeight());
+                    metric = extent.width * 0.5;
+                    depth = (float)(depth * view.fov * 0.017453279346227646 * 0.5);
+                    depth = (float)tan(depth);
+                    depth = (float)(metric / depth);
+                    depth = (float)(depth + extent.width * 0.4000000059604645);
+                    if (depth > height)
+                        height = depth;
+                }
+            }
+        }
+        float shift = s_bodyShiftScale;
+        if (paperdollMode != 1)
+            shift = 0;
+        cameraTargetOrientation = *Quaternion::FromYawPitchRoll(&work.bodyRotation, s_yawDegrees, cameraPitch, 0);
+        CopyCameraVector(cameraTargetPosition, creaturePosition);
+        cameraTargetPosition.z =
+            (float)(*s_cameraHeightOffsetPtr + work.HalfHeight() + view.offset + cameraTargetPosition.z);
+        work.bodyDir.x = 0;
+        work.bodyDir.y = height;
+        work.bodyDir.z = 0;
+        cameraTargetPosition.v =
+            _mm_sub_ps(cameraTargetPosition.v,
+                       Quaternion::RotateVector(&work.bodyRotated, &cameraTargetOrientation, &work.bodyDir)->v);
+        Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.bodyAxis);
+        {
+            Math::Vector4f side;
+            ScaleCameraAxis(&side, axis, shift);
+            cameraTargetPosition.v = _mm_sub_ps(cameraTargetPosition.v, side.v);
+        }
+        CopyCameraVector(cameraPivot, creaturePosition);
+        cameraPivot.z = (float)(view.offset + work.HalfHeight() + cameraPivot.z);
+    }
+    if (paperdollMode == 1)
+    {
+        g_clientExoApp->gameModeController->cameraRig->SetFOV(view.fov, 0, 0);
+        if (snapNextCameraPreset == 1)
+        {
+            CopyCameraVector(cameraPosition, cameraTargetPosition);
+            cameraOrientation = cameraTargetOrientation;
+            cameraBlendActive = 0;
+            snapNextCameraPreset = 0;
+            g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0, 0);
+            g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraOrientation, 0, false);
+        }
+        else
+        {
+            cameraBlendActive = 1;
+            cameraBlendElapsed = 0;
+        }
+    }
+    else
+    {
+        CopyCameraVector(cameraPosition, cameraTargetPosition);
+        cameraOrientation = cameraTargetOrientation;
+        Quaternion orientation = cameraOrientation;
+        orientation = *Quaternion::Multiply((Quaternion *)&work.bodyRotated, orientation,
+                                            *Quaternion::FromYawPitchRoll((Quaternion *)&work.bodyAxis, 0, 90, 0));
+        orientation = *orientation.Conjugate(&work.conjugate);
+        if (sceneCamera)
+        {
+            sceneCamera->SetPositionOrientation(&cameraPosition.x, &orientation.x);
+            float radians = (float)(view.fov * 0.017453279346227646);
+            sceneCamera->SetFieldOfView(radians);
+            sceneCamera->SetNearFar(0.1f, s_cameraFarDistance);
+            Graphics::RenderTarget *viewport = p80->GetRenderTarget();
+            if (viewport)
+                sceneCamera->SetViewport(0, 0, viewport->GetWidth(), viewport->GetHeight());
+        }
+    }
 }
 
 // FUNCTION: 0x007B4210
@@ -3923,6 +4164,212 @@ void GUI::GUIPaperdoll::SetLipColor(float value)
     QueueMorphUpdate();
 }
 
+static __forceinline ECBase::ECDynArray<ECBase::ECString> &GetHairModels(GUI::CharGenMorphConfig *config, int index)
+{
+    return config->list70[index];
+}
+
+static __forceinline ECBase::ECDynArray<unsigned int> &GetHairSubIndices(GUI::CharGenMorphConfig *config, int index)
+{
+    return config->listD0[index];
+}
+
+static __forceinline ECBase::ECDynArray<ECBase::ECString> &GetBeards(GUI::CharGenMorphConfig *config, int index)
+{
+    return config->beards[index];
+}
+
+// FUNCTION: 0x00805F20
+void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
+{
+    if (!morphRecipe)
+    {
+        return;
+    }
+
+    mouthHeight = -GetMorphTargetWeight(L"UH_MTH_05a_0") + GetMorphTargetWeight(L"UH_MTH_14a_0");
+    lipSize = GetMorphTargetWeight(L"UH_MTH_07a_0") - GetMorphTargetWeight(L"UH_MTH_08a_0");
+    mouthWidth = -GetMorphTargetWeight(L"UH_MTH_11a_0") + GetMorphTargetWeight(L"UH_MTH_17a_0");
+    overbiteUnderbite = -GetMorphTargetWeight(L"UH_MTH_12a_0") + GetMorphTargetWeight(L"UH_MTH_13a_0");
+
+    eyeSpacing = -GetMorphTargetWeight(L"UHM_EYE_03a_0") + GetMorphTargetWeight(L"UHM_EYE_08a_0");
+    eyeHeight = -GetMorphTargetWeight(L"UHM_EYE_19a_0") + GetMorphTargetWeight(L"UHM_EYE_20a_0");
+    eyeSize = -GetMorphTargetWeight(L"UHM_EYE_09a_0") + GetMorphTargetWeight(L"UHM_EYE_06a_0");
+
+    eyeColor =
+        GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(2)), CharGenMorphConfig::Get()->eyeColors);
+    eyeShadowColor = GetListIndex(*static_cast<ECBase::ECString *>(morphRecipe->names2.At(4)),
+                                  CharGenMorphConfig::Get()->eyeShadowColors);
+    eyeShadowIntensity = 1.0f;
+    int index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 1);
+    if (index >= 0)
+    {
+        eyeShadowIntensity = morphRecipe->values[index].weight;
+    }
+
+    eyeShape = 0.0f;
+    ECBase::ECString eyeTarget;
+    ECBase::ECString eyeLashes;
+    unsigned int i = 0;
+    unsigned int eyeCount = GetEyeShapeCount();
+    for (; i < eyeCount; ++i)
+    {
+        float shapeWeight;
+        GetEyeShapeTargets(i, &eyeTarget, &eyeLashes, &shapeWeight);
+        if (GetMorphTargetWeight(eyeTarget) > 0.001f)
+        {
+            eyeShape = (float)(i + 1);
+            break;
+        }
+    }
+
+    cheekboneDepth = -GetMorphTargetWeight(L"UH_CHK_01a_0") + GetMorphTargetWeight(L"UH_CHK_06a_0");
+    cheekboneWidth = -GetMorphTargetWeight(L"UH_CHK_02a_0") + GetMorphTargetWeight(L"UH_CHK_03a_0");
+    cheekShallowFull = GetMorphTargetWeight(L"UH_CHK_07a_0");
+    cheekboneHeight = GetMorphTargetWeight(L"UH_CHK_08a_0") - GetMorphTargetWeight(L"UH_CHK_13a_0");
+    cheekWidth = GetMorphTargetWeight(L"UH_CHK_04a_0");
+
+    browDepth = GetMorphTargetWeight(L"UH_BRW_01a_0") - GetMorphTargetWeight(L"UH_BRW_02a_0");
+    browHeight = GetMorphTargetWeight(L"UH_BRW_04a_0") - GetMorphTargetWeight(L"UH_BRW_05a_0");
+
+    chinHeight = -GetMorphTargetWeight(L"UH_JAW_02a_0") + GetMorphTargetWeight(L"UH_JAW_06a_0");
+    chinDepth = -GetMorphTargetWeight(L"UH_JAW_03a_0") + GetMorphTargetWeight(L"UH_JAW_04a_0");
+    chinWidth = -GetMorphTargetWeight(L"UH_JAW_05a_0") + GetMorphTargetWeight(L"UH_JAW_07a_0");
+    jawWidth = -GetMorphTargetWeight(L"UH_JAW_09a_0") + GetMorphTargetWeight(L"UH_JAW_10a_0");
+
+    bridgeDepth = -GetMorphTargetWeight(L"UH_NOS_07a_0") + GetMorphTargetWeight(L"UH_NOS_08a_0");
+    bridgeWidth = -GetMorphTargetWeight(L"UH_NOS_09a_0") + GetMorphTargetWeight(L"UH_NOS_10a_0");
+    noseHeight = -GetMorphTargetWeight(L"UH_NOS_11a_0") + GetMorphTargetWeight(L"UH_NOS_18a_0");
+    noseDepth = GetMorphTargetWeight(L"UH_NOS_35a_0") - GetMorphTargetWeight(L"UH_NOS_36a_0");
+    tipWidth = -GetMorphTargetWeight(L"UH_NOS_13a_0") + GetMorphTargetWeight(L"UH_NOS_15a_0");
+    noseSize = -GetMorphTargetWeight(L"UH_NOS_33a_0") + GetMorphTargetWeight(L"UH_NOS_34a_0");
+    tipDepth = GetMorphTargetWeight(L"UH_NOS_37a_0") - GetMorphTargetWeight(L"UH_NOS_38a_0");
+    nostrilWidth = GetMorphTargetWeight(L"UH_NOS_01a_0") - GetMorphTargetWeight(L"UH_NOS_02a_0");
+
+    noseShape = 0.0f;
+    ECBase::ECString noseName;
+    for (i = 0; i < (unsigned int)GetNoseShapeCount(); ++i)
+    {
+        float shapeWeight;
+        GetNoseShapeTarget(i, &noseName, &shapeWeight);
+        if (GetMorphTargetWeight(noseName) > 0.001f)
+        {
+            noseShape = (float)(i + 1);
+            break;
+        }
+    }
+
+    earHeight = -GetMorphTargetWeight(L"UH_EAR_01a_0") + GetMorphTargetWeight(L"UH_EAR_06a_0");
+    earSize = GetMorphTargetWeight(L"UH_EAR_03a_0") - GetMorphTargetWeight(L"UH_EAR_05a_0");
+    neckThickness = -GetMorphTargetWeight(L"UH_NEC_02a_0") + GetMorphTargetWeight(L"UH_NEC_03a_0");
+
+    tattoo = 0.0f;
+    int tattooChannel = 0;
+    index = FindMorphTexture(L"FaceM1", L"mml_tTattooMask");
+    if (index >= 0)
+    {
+        for (i = 0; i < 4; ++i)
+        {
+            int materialIndex = FindMorphMaterialParam(L"FaceM1", L"mml_vTattooParameters", i);
+            if (materialIndex >= 0 && morphRecipe->values[materialIndex].weight > 1e-6f)
+            {
+                tattooChannel = i;
+                break;
+            }
+        }
+        for (unsigned int j = 0; j < tattoos.InlineSize(); ++j)
+        {
+            if (morphRecipe->textures[index].texture == tattoos[j].name && tattooChannel == tattoos[j].component)
+            {
+                tattoo = (float)j;
+            }
+        }
+    }
+
+    tattooColor = GetListIndex(morphRecipe->names2[6], CharGenMorphConfig::Get()->tattooColors);
+    tattooIntensity = 1.0f;
+    index = FindMorphMaterialParam(L"FaceM1", L"mml_vTattooParameters", tattooChannel);
+    if (index >= 0)
+    {
+        tattooIntensity = morphRecipe->values[index].weight;
+    }
+
+    eyebrows = -1.0f;
+    for (unsigned int k = 0; k < 4; ++k)
+    {
+        index = FindMorphMaterialParam(L"FaceM1", L"g_vFacialHairWeights", k);
+        if (index >= 0 && morphRecipe->values[index].weight > 1e-6f)
+        {
+            eyebrows = (float)k;
+            break;
+        }
+    }
+
+    unsigned int stubbleMask = 0;
+    for (unsigned int s = 0; s < 4; ++s)
+    {
+        index = FindMorphMaterialParam(L"FaceM1", L"g_vFacialHairWeights", s + 4);
+        if (index >= 0)
+        {
+            if (morphRecipe->values[index].weight > 1e-6f)
+            {
+                stubbleMask |= (1u << s);
+            }
+        }
+    }
+    stubble = (float)stubbleMask;
+
+    eyebrowColor = GetListIndex(morphRecipe->names2[10], CharGenMorphConfig::Get()->eyebrowColors);
+
+    unsigned int hairComponent = 0;
+    for (unsigned int k = 0; k < 4; ++k)
+    {
+        index = FindMorphMaterialParam(L"HairM1", L"g_vFacialHairWeights", k + 4);
+        if (index >= 0 && morphRecipe->values[index].weight > 0.0f)
+        {
+            hairComponent = k + 1;
+            break;
+        }
+    }
+
+    for (i = 0; i < GetHairModels(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex()).InlineSize(); ++i)
+    {
+        if (GetHairModels(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex())[i] == morphRecipe->names[2] &&
+            GetHairSubIndices(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex())[i] == hairComponent)
+        {
+            hair = (float)i;
+            break;
+        }
+    }
+
+    beard = GetListIndex(morphRecipe->names[3], GetBeards(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex()));
+    hairColor = GetListIndex(morphRecipe->names2[3], CharGenMorphConfig::Get()->hairColors);
+
+    skinComplexion = 0.0f;
+    index = FindMorphTexture(L"FaceM1", L"mml_tDiffuse");
+    if (index >= 0)
+    {
+        skinComplexion = GetListIndex(morphRecipe->textures[index].texture, CharGenMorphConfig::Get()->skinComplexions);
+    }
+
+    skinTone = GetListIndex(morphRecipe->names2[0], CharGenMorphConfig::Get()->skinTones);
+    blushColor = GetListIndex(morphRecipe->names2[5], CharGenMorphConfig::Get()->skinTones);
+    blushIntensity = 1.0f;
+    index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 2);
+    if (index >= 0)
+    {
+        blushIntensity = morphRecipe->values[index].weight;
+    }
+
+    lipColor = GetListIndex(morphRecipe->names2[1], CharGenMorphConfig::Get()->lipColors);
+    lipIntensity = 1.0f;
+    index = FindMorphMaterialParam(L"FaceM1", L"mml_vTintMaskColours", 0);
+    if (index >= 0)
+    {
+        lipIntensity = morphRecipe->values[index].weight;
+    }
+}
+
 // FUNCTION: 0x00807D10
 void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float weight, bool add)
 {
@@ -4403,6 +4850,193 @@ void GUI::GUIPaperdoll::LoadHeadPreset(float preset, bool refresh, bool queue)
 void GUI::GUIPaperdoll::SetHeadPreset(float value)
 {
     LoadHeadPreset(value, true, true);
+}
+
+static __forceinline unsigned ColorCount(ECBase::ECDynArray<ECBase::ECString> GUI::CharGenMorphConfig::*colors)
+{
+    const GUI::CharGenMorphConfig *config = GUI::CharGenMorphConfig::Get();
+    return (config->*colors).size();
+}
+
+// FUNCTION: 0x0080ADA0
+void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
+{
+    sliders->push_back(
+        SliderEntry(0, 0x5b7cc, &GUIPaperdoll::SetMouthHeight, &GUIPaperdoll::GetMouthHeight, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(1, 0x5b7cd, &GUIPaperdoll::SetLipSize, &GUIPaperdoll::GetLipSize, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(2, 0x5b7ce, &GUIPaperdoll::SetMouthWidth, &GUIPaperdoll::GetMouthWidth, false, -1.0f, 1.0f));
+    sliders->push_back(SliderEntry(3, 0x5b7cf, &GUIPaperdoll::SetOverbiteUnderbite, &GUIPaperdoll::GetOverbiteUnderbite,
+                                   false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(10, 0x5b7b9, &GUIPaperdoll::SetEyeShape, &GUIPaperdoll::GetEyeShape, true, 0.0f, 4.0f));
+    sliders->push_back(
+        SliderEntry(4, 0x5b7bc, &GUIPaperdoll::SetEyeSpacing, &GUIPaperdoll::GetEyeSpacing, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(5, 0x5b7bd, &GUIPaperdoll::SetEyeHeight, &GUIPaperdoll::GetEyeHeight, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(6, 0x5b7ba, &GUIPaperdoll::SetEyeSize, &GUIPaperdoll::GetEyeSize, false, -1.0f, 1.0f));
+    sliders->push_back(SliderEntry(7, 0x5b7be, &GUIPaperdoll::SetEyeColor, &GUIPaperdoll::GetEyeColor, true, 0.0f,
+                                   static_cast<float>(ColorCount(&CharGenMorphConfig::eyeColors)) - 1.0));
+    sliders->push_back(SliderEntry(11, 0x5b7d1, &GUIPaperdoll::SetCheekboneDepth, &GUIPaperdoll::GetCheekboneDepth,
+                                   false, -1.0f, 1.0f));
+    sliders->push_back(SliderEntry(12, 0x5b7d3, &GUIPaperdoll::SetCheekboneWidth, &GUIPaperdoll::GetCheekboneWidth,
+                                   false, -1.0f, 1.0f));
+    sliders->push_back(SliderEntry(13, 0x5b7d4, &GUIPaperdoll::SetCheekShallowFull, &GUIPaperdoll::GetCheekShallowFull,
+                                   false, 0.0f, 1.0f));
+    sliders->push_back(SliderEntry(14, 0x5b7d5, &GUIPaperdoll::SetCheekboneHeight, &GUIPaperdoll::GetCheekboneHeight,
+                                   false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(15, 0x5b7d2, &GUIPaperdoll::SetCheekWidth, &GUIPaperdoll::GetCheekWidth, false, 0.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(16, 0x5b7bf, &GUIPaperdoll::SetBrowDepth, &GUIPaperdoll::GetBrowDepth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(17, 0x5b7c0, &GUIPaperdoll::SetBrowHeight, &GUIPaperdoll::GetBrowHeight, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(18, 0x5b7d6, &GUIPaperdoll::SetChinHeight, &GUIPaperdoll::GetChinHeight, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(19, 0x5b7d7, &GUIPaperdoll::SetChinDepth, &GUIPaperdoll::GetChinDepth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(20, 0x5b7d8, &GUIPaperdoll::SetChinWidth, &GUIPaperdoll::GetChinWidth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(21, 0x5b7d9, &GUIPaperdoll::SetJawWidth, &GUIPaperdoll::GetJawWidth, false, -1.0f, 1.0f));
+    {
+        float shapes = static_cast<float>(static_cast<unsigned>(GetNoseShapeCount()));
+        sliders->push_back(
+            SliderEntry(30, 0x5b7c2, &GUIPaperdoll::SetNoseShape, &GUIPaperdoll::GetNoseShape, true, 0.0f, shapes));
+    }
+    sliders->push_back(
+        SliderEntry(22, 0x5b7c7, &GUIPaperdoll::SetBridgeDepth, &GUIPaperdoll::GetBridgeDepth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(23, 0x5b7c8, &GUIPaperdoll::SetBridgeWidth, &GUIPaperdoll::GetBridgeWidth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(24, 0x5b7c5, &GUIPaperdoll::SetNoseHeight, &GUIPaperdoll::GetNoseHeight, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(25, 0x5b7c4, &GUIPaperdoll::SetNoseDepth, &GUIPaperdoll::GetNoseDepth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(26, 0x5b7c9, &GUIPaperdoll::SetTipWidth, &GUIPaperdoll::GetTipWidth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(27, 0x5b7c3, &GUIPaperdoll::SetNoseSize, &GUIPaperdoll::GetNoseSize, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(28, 0x5b7ca, &GUIPaperdoll::SetTipDepth, &GUIPaperdoll::GetTipDepth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(29, 0x5b7c6, &GUIPaperdoll::SetNostrilWidth, &GUIPaperdoll::GetNostrilWidth, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(31, 0x5b7db, &GUIPaperdoll::SetEarHeight, &GUIPaperdoll::GetEarHeight, false, -1.0f, 1.0f));
+    sliders->push_back(
+        SliderEntry(32, 0x5b7dc, &GUIPaperdoll::SetEarSize, &GUIPaperdoll::GetEarSize, false, -1.0f, 1.0f));
+    // Match VC8 SP1 stack-slot partitioning between sliders 0..33 and 34..60.
+    switch (0)
+    {
+    default:
+        sliders->push_back(SliderEntry(33, 0x5b7dd, &GUIPaperdoll::SetNeckThickness, &GUIPaperdoll::GetNeckThickness,
+                                       false, -1.0f, 1.0f));
+        {
+            float tattoos = static_cast<float>(static_cast<unsigned>(GetTattooCount())) - 0.999f;
+            sliders->push_back(
+                SliderEntry(34, 0x5b7ad, &GUIPaperdoll::SetTattoo, &GUIPaperdoll::GetTattoo, true, 0.0f, tattoos));
+        }
+    }
+    sliders->push_back(SliderEntry(35, 0x5b7ae, &GUIPaperdoll::SetTattooColor, &GUIPaperdoll::GetTattooColor, true,
+                                   0.0f, static_cast<float>(ColorCount(&CharGenMorphConfig::tattooColors)) - 1.0));
+    sliders->push_back(SliderEntry(36, 0x5b7af, &GUIPaperdoll::SetTattooIntensity, &GUIPaperdoll::GetTattooIntensity,
+                                   false, 0.4f, 1.0f));
+    sliders->push_back(
+        SliderEntry(37, 0x5b7b4, &GUIPaperdoll::SetEyebrows, &GUIPaperdoll::GetEyebrows, true, -1.0f, 3.0f));
+    {
+        int race = GetHeroRaceGenderIndex();
+        const CharGenMorphConfig *config = CharGenMorphConfig::Get();
+        const unsigned count = config->headPresets[race].size();
+        sliders->push_back(SliderEntry(40, L"", &GUIPaperdoll::SetHeadPreset, &GUIPaperdoll::GetHeadPreset, true, 0.0f,
+                                       (float)count - 1.0));
+    }
+    {
+        int race = GetHeroRaceGenderIndex();
+        const CharGenMorphConfig *config = CharGenMorphConfig::Get();
+        const unsigned count = config->list70[race].size();
+        sliders->push_back(
+            SliderEntry(41, 0x5b7b0, &GUIPaperdoll::SetHair, &GUIPaperdoll::GetHair, true, 0.0f, (float)count - 1.0));
+    }
+    sliders->push_back(SliderEntry(50, 0x5b7df, &GUIPaperdoll::SetPortraitLookUpDown,
+                                   &GUIPaperdoll::GetPortraitLookUpDown, false, -30.0f, 30.0f));
+    sliders->push_back(SliderEntry(51, 0x5b7e0, &GUIPaperdoll::SetPortraitTurnLeftRight,
+                                   &GUIPaperdoll::GetPortraitTurnLeftRight, false, -45.0f, 45.0f));
+    sliders->push_back(SliderEntry(52, 0x5b7e1, &GUIPaperdoll::SetPortraitCameraDistance,
+                                   &GUIPaperdoll::GetPortraitCameraDistance, false, 0.5f, 0.72f));
+    sliders->push_back(SliderEntry(53, 0x5b7e2, &GUIPaperdoll::SetPortraitMoveLeftRight,
+                                   &GUIPaperdoll::GetPortraitMoveLeftRight, false, -0.036f, 0.036f));
+    sliders->push_back(SliderEntry(54, 0x5b7e3, &GUIPaperdoll::SetPortraitMoveUpDown,
+                                   &GUIPaperdoll::GetPortraitMoveUpDown, false, -0.02f, 0.1f));
+    sliders->push_back(SliderEntry(56, 0x5b7e4, &GUIPaperdoll::SetPortraitBackground,
+                                   &GUIPaperdoll::GetPortraitBackground, true, 1.0f, 20.0f));
+    {
+        float expressions = GetPortraitExpressionMax();
+        sliders->push_back(SliderEntry(57, 0x5b7e5, &GUIPaperdoll::SetPortraitExpression,
+                                       &GUIPaperdoll::GetPortraitExpression, false, 0.0f, expressions));
+    }
+    if (paperCreature.Get()->GetGender() == 1)
+    {
+        int race = GetHeroRaceGenderIndex();
+        const CharGenMorphConfig *beardConfig = CharGenMorphConfig::Get();
+        if (beardConfig->beards[race].size() != 0)
+        {
+            race = GetHeroRaceGenderIndex();
+            const CharGenMorphConfig *config = CharGenMorphConfig::Get();
+            const unsigned count = config->beards[race].size();
+            sliders->push_back(SliderEntry(42, 0x5b7b1, &GUIPaperdoll::SetBeard, &GUIPaperdoll::GetBeard, true, 0.0f,
+                                           (float)count - 1.0));
+            sliders->push_back(SliderEntry(43, 0x5b7b2, &GUIPaperdoll::SetHairColor, &GUIPaperdoll::GetHairColor, true,
+                                           0.0f,
+                                           static_cast<float>(ColorCount(&CharGenMorphConfig::hairColors)) - 1.0));
+        }
+        else
+        {
+            sliders->push_back(SliderEntry(43, 0x5b7b3, &GUIPaperdoll::SetHairColor, &GUIPaperdoll::GetHairColor, true,
+                                           0.0f,
+                                           static_cast<float>(ColorCount(&CharGenMorphConfig::hairColors)) - 1.0));
+        }
+        if (sourceCreature->GetRacialType() != 2)
+        {
+            sliders->push_back(
+                SliderEntry(38, 0x5b7b5, &GUIPaperdoll::SetStubble, &GUIPaperdoll::GetStubble, true, 0.0f, 15.0f));
+            sliders->push_back(SliderEntry(39, 0x5b7b6, &GUIPaperdoll::SetEyebrowColor, &GUIPaperdoll::GetEyebrowColor,
+                                           true, 0.0f,
+                                           static_cast<float>(ColorCount(&CharGenMorphConfig::eyebrowColors)) - 1.0));
+        }
+        else
+        {
+            sliders->push_back(SliderEntry(39, 0x5b7b7, &GUIPaperdoll::SetEyebrowColor, &GUIPaperdoll::GetEyebrowColor,
+                                           true, 0.0f,
+                                           static_cast<float>(ColorCount(&CharGenMorphConfig::eyebrowColors)) - 1.0));
+        }
+    }
+    else
+    {
+        sliders->push_back(SliderEntry(43, 0x5b7b3, &GUIPaperdoll::SetHairColor, &GUIPaperdoll::GetHairColor, true,
+                                       0.0f, static_cast<float>(ColorCount(&CharGenMorphConfig::hairColors)) - 1.0));
+        sliders->push_back(SliderEntry(46, 0x5b7a7, &GUIPaperdoll::SetBlushColor, &GUIPaperdoll::GetBlushColor, true,
+                                       0.0f, static_cast<float>(ColorCount(&CharGenMorphConfig::blushColors)) - 1.0));
+        sliders->push_back(SliderEntry(47, 0x5b7a8, &GUIPaperdoll::SetBlushIntensity, &GUIPaperdoll::GetBlushIntensity,
+                                       false, 0.0f, 1.0f));
+        sliders->push_back(SliderEntry(8, 0x5b7ab, &GUIPaperdoll::SetEyeShadowColor, &GUIPaperdoll::GetEyeShadowColor,
+                                       true, 0.0f,
+                                       static_cast<float>(ColorCount(&CharGenMorphConfig::eyeShadowColors)) - 1.0));
+        sliders->push_back(SliderEntry(9, 0x5b7ac, &GUIPaperdoll::SetEyeShadowIntensity,
+                                       &GUIPaperdoll::GetEyeShadowIntensity, false, 0.0f, 1.0f));
+        sliders->push_back(SliderEntry(48, 0x5b7a9, &GUIPaperdoll::SetLipColor, &GUIPaperdoll::GetLipColor, true, 0.0f,
+                                       static_cast<float>(ColorCount(&CharGenMorphConfig::lipColors)) - 1.0));
+        sliders->push_back(SliderEntry(49, 0x5b7aa, &GUIPaperdoll::SetLipIntensity, &GUIPaperdoll::GetLipIntensity,
+                                       false, 0.0f, 1.0f));
+        sliders->push_back(SliderEntry(39, 0x5b7b7, &GUIPaperdoll::SetEyebrowColor, &GUIPaperdoll::GetEyebrowColor,
+                                       true, 0.0f,
+                                       static_cast<float>(ColorCount(&CharGenMorphConfig::eyebrowColors)) - 1.0));
+    }
+    sliders->push_back(SliderEntry(44, 0x5b7a5, &GUIPaperdoll::SetSkinComplexion, &GUIPaperdoll::GetSkinComplexion,
+                                   true, 0.0f,
+                                   static_cast<float>(ColorCount(&CharGenMorphConfig::skinComplexions)) - 1.0));
+    sliders->push_back(SliderEntry(45, 0x5b7a6, &GUIPaperdoll::SetSkinTone, &GUIPaperdoll::GetSkinTone, true, 0.0f,
+                                   static_cast<float>(ColorCount(&CharGenMorphConfig::skinTones)) - 1.0));
 }
 
 // From src/GUI/0x00802AB0_GUI_GUIPaperdoll_SetMorphMaterialVector.cpp

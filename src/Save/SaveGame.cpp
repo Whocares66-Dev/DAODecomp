@@ -44,6 +44,16 @@
 #include "CCTriggerAudioVolume.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "Gff4/FieldIds.h"
+#include <stdio.h>
+#include "TiXmlDocument.h"
+#include "TiXmlDeclaration.h"
+#include "CRules.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
+#include "CCModule.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "LockerUploadRequest.h"
 #ifdef CreateFile
 #undef CreateFile
 #endif
@@ -73,6 +83,7 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
 } // namespace ECFileAccess
 
 extern CClientOptions *g_ClientOptions;
+extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
 extern unsigned int g_scriptVarTemplateSVI1;
 extern unsigned int g_scriptVarTemplateSVF1;
@@ -510,6 +521,239 @@ ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character,
         ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
         character.c_str(), SlotPrefix(kind).c_str(), slot);
     return result;
+}
+
+__forceinline TiXmlString::~TiXmlString()
+{
+    if (rep_ != nullrep_)
+    {
+        ::operator delete(rep_);
+    }
+}
+
+__forceinline TiXmlDocument::~TiXmlDocument()
+{
+}
+
+static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
+{
+    return app->GetCreatureById(app->GetParty()->GetHero());
+}
+
+static __forceinline void WriteAbilityList(Gff4::BlockRef &record, unsigned int field, TiXmlElement *data,
+                                           const char *listName, const char *entryName)
+{
+    Gff4::BlockRef abilities;
+    record.GetStructFieldRef(&abilities, field);
+    if (abilities.block && abilities.GetListCount() > 0)
+    {
+        TiXmlElement *list = new TiXmlElement(listName);
+        data->LinkEndChild(list);
+        for (unsigned int i = 0; i < abilities.GetListCount(); ++i)
+        {
+            TiXmlElement *entry = new TiXmlElement(entryName);
+            entry->SetAttribute("ID", abilities.GetListElementDword(i));
+            list->LinkEndChild(entry);
+        }
+    }
+}
+
+// FUNCTION: 0x00643F30
+void SaveGame::ExportStorySoFar(int slot, int kind)
+{
+    if (g_ClientOptions && !g_ClientOptions->autoUploadProfile.Get())
+        return;
+    Gff4::BlockRef story;
+    GetStorySoFarStruct(&story);
+    if (!story.block)
+        return;
+    ECBase::ECString folder = SlotFolder(characterFolderName, slot, kind);
+    SaveGame *save = g_clientExoApp->saveGame;
+    ECBase::ECString fileName = save->characterFolderName + L"_Story.xml";
+    ECBase::ECString fullPath = folder + L"\\" + fileName;
+    TiXmlDocument doc(fullPath.ToUtf8().c_str());
+    TiXmlDeclaration *declaration = new TiXmlDeclaration("1.0", "UTF-8", "");
+    TiXmlElement *root = new TiXmlElement("Story");
+    doc.LinkEndChild(declaration);
+    doc.LinkEndChild(root);
+    root->SetAttribute("Version", "1.1");
+    TiXmlElement *eventList = new TiXmlElement("EventList");
+    root->LinkEndChild(eventList);
+    int heroLevel = 0;
+    if (g_clientExoApp != 0 && g_clientExoApp->GetParty() != 0 && g_clientExoApp->GetModule() != 0)
+    {
+        CCCreature *hero = GetHeroCreature(g_clientExoApp);
+        if (hero != 0)
+        {
+            heroLevel = hero->GetLevel();
+            root->SetAttribute("Name", static_cast<ECBase::ECString *>(hero->GetNameText())->ToUtf8().c_str());
+        }
+        if (g_clientExoApp->GetModule() != 0)
+        {
+            root->SetAttribute("Module", g_clientExoApp->GetModule()->ForScript_GetName().ToUtf8().c_str());
+        }
+    }
+    Gff4::BlockRef record;
+    Gff4::BlockRef events;
+    story.GetStructListField(&events, 0x424a);
+    if (events.block != 0)
+    {
+        for (unsigned int i = 0; i < events.GetListCount(); ++i)
+        {
+            events.GetStructListElement(&record, i);
+            if (!record.block)
+                continue;
+            ECBase::ECString utc;
+            int id = record.GetRawDword(0x424b, 0u);
+            int playTime = record.GetRawDword(0x424c, 0u);
+            unsigned long long timestamp = record.GetUInt64(0x424d, (unsigned long long *)&(const unsigned int &)0u);
+            ECBase::ECString screenshot = record.GetStringById(0x424e, (void **)&(void *const &)0);
+            ECBase::ECString::Format(&utc, L"%ld", timestamp);
+            TiXmlElement *event = new TiXmlElement("e");
+            event->SetAttribute("ID", id);
+            event->SetAttribute("t", playTime);
+            event->SetAttribute("utc", utc.ToUtf8().c_str());
+            if (!screenshot.empty())
+            {
+                event->SetAttribute("ss", screenshot.ToUtf8().c_str());
+            }
+            eventList->LinkEndChild(event);
+        }
+    }
+    Gff4::BlockRef levels;
+    story.GetStructListField(&levels, 0x424f);
+    if (levels.block != 0)
+    {
+        for (unsigned int i = 0; i < levels.GetListCount(); ++i)
+        {
+            levels.GetStructListElement(&record, i);
+            if (!record.block)
+                continue;
+            ECBase::ECString utc;
+            int id = record.GetRawDword(0x424b, 0u);
+            int playTime = record.GetRawDword(0x424c, 0u);
+            unsigned long long timestamp = record.GetUInt64(0x424d, (unsigned long long *)&(const unsigned int &)0u);
+            ECBase::ECString::Format(&utc, L"%ld", timestamp);
+            TiXmlElement *event = new TiXmlElement("e");
+            event->SetAttribute("ID", id);
+            event->SetAttribute("t", playTime);
+            event->SetAttribute("utc", utc.ToUtf8().c_str());
+            event->SetAttribute("L", heroLevel);
+            TiXmlElement *data = new TiXmlElement("LevelData");
+            ECBase::ECString area =
+                record.GetStringById(0x4250, reinterpret_cast<const ECBase::ECString &>((const int &)0));
+            int level = record.GetRawDword(0x4251, 0u);
+            int money = record.GetRawDword(0x4252, 0u);
+            int currentHealth = record.GetRawDword(0x4253, 0u);
+            int maxHealth = record.GetRawDword(0x4254, 0u);
+            int currentStamina = record.GetRawDword(0x4255, 0u);
+            int maxStamina = record.GetRawDword(0x4256, 0u);
+            int xp = record.GetRawDword(0x4257, 0u);
+            data->SetAttribute("Area", area.ToUtf8().c_str());
+            data->SetAttribute("Money", money);
+            data->SetAttribute("CurrentHealth", currentHealth);
+            data->SetAttribute("MaxHealth", maxHealth);
+            data->SetAttribute("CurrentStamina", currentStamina);
+            data->SetAttribute("MaxStamina", maxStamina);
+            data->SetAttribute("Level", level);
+            data->SetAttribute("XP", xp);
+            WriteAbilityList(record, 0x4258, data, "SpellList", "Sp");
+            WriteAbilityList(record, 0x4259, data, "TalentList", "Tal");
+            WriteAbilityList(record, 0x425a, data, "SkillList", "Sk");
+            Gff4::BlockRef statEntry;
+            Gff4::BlockRef itemEntry;
+            Gff4::BlockRef stats;
+            record.GetStructListField(&stats, 0x425b);
+            if (stats.block != 0 && stats.GetListCount() > 0)
+            {
+                int statRows[6] = {1, 2, 3, 4, 5, 6};
+                TiXmlElement *list = new TiXmlElement("StatList");
+                data->LinkEndChild(list);
+                for (unsigned int j = 0; j < 6; ++j)
+                {
+                    stats.GetStructListElement(&statEntry, j);
+                    if (statEntry.block != 0)
+                    {
+                        ECBase::ECString name;
+                        g_rules->gdaStore->FindTable(0x62)->GetStringByRowId(statRows[j], 0x1f872a59, &name);
+                        TiXmlElement *statElement = new TiXmlElement(name.ToUtf8().c_str());
+                        statElement->SetAttribute("Base", statEntry.GetRawDword(0x425c, 0u));
+                        statElement->SetAttribute("Modifier", statEntry.GetRawDword(0x425d, 0u));
+                        list->LinkEndChild(statElement);
+                    }
+                }
+            }
+            Gff4::BlockRef items;
+            record.GetStructListField(&items, 0x425e);
+            if (items.block != 0 && items.GetListCount() > 0)
+            {
+                TiXmlElement *equipped = new TiXmlElement("EquippedItems");
+                data->LinkEndChild(equipped);
+                for (unsigned int j = 0; j < items.GetListCount(); ++j)
+                {
+                    items.GetStructListElement(&itemEntry, j);
+                    if (itemEntry.block != 0)
+                    {
+                        TiXmlElement *slotEl = new TiXmlElement("Slot");
+                        slotEl->SetAttribute("Index", itemEntry.GetRawDword(0x425f, 0u));
+                        slotEl->SetAttribute(
+                            "ResRef", itemEntry.GetStringById(0x4260, (void **)&(void *const &)0).ToUtf8().c_str());
+                        slotEl->SetAttribute("StackSize", itemEntry.GetRawDword(0x4261, 0u));
+                        equipped->LinkEndChild(slotEl);
+                        Gff4::BlockRef props;
+                        itemEntry.GetStructListField(&props, 0x4264);
+                        if (props.block != 0 && props.GetListCount() > 0)
+                        {
+                            TiXmlElement *propList = new TiXmlElement("ItemPropertyList");
+                            TiXmlElement *powerList = new TiXmlElement("ItemPropertyPowerList");
+                            slotEl->LinkEndChild(propList);
+                            slotEl->LinkEndChild(powerList);
+                            for (unsigned int k = 0; k < props.GetListCount(); ++k)
+                            {
+                                Gff4::BlockRef prop;
+                                props.GetStructListElement(&prop, k);
+                                if (!prop.block)
+                                    continue;
+                                TiXmlElement *propertyElement = new TiXmlElement("ItemProperty");
+                                TiXmlElement *powerElement = new TiXmlElement("ItemPropertyPower");
+                                propertyElement->SetAttribute("Index", k);
+                                propertyElement->SetAttribute("ID", prop.GetRawDword(0x4262, 0u));
+                                powerElement->SetAttribute("Index", k);
+                                powerElement->SetAttribute("ID", prop.GetRawDword(0x4263, 0u));
+                                propList->LinkEndChild(propertyElement);
+                                powerList->LinkEndChild(powerElement);
+                            }
+                        }
+                    }
+                }
+            }
+            event->LinkEndChild(data);
+            eventList->LinkEndChild(event);
+        }
+    }
+    FILE *file = _wfopen(fullPath.c_str(), L"wb");
+    if (file == 0 || !doc.SaveFile(file))
+    {
+        ECBase::ECString message;
+        ECBase::ECString::Format(&message, L"ExportStorySoFar() : Failed to save file: %s.", fullPath.c_str());
+        if (file != 0)
+        {
+            fclose(file);
+        }
+        return;
+    }
+    fclose(file);
+    if (EclipseGame::Get() != 0)
+    {
+        LockerUploadRequest req;
+        req.fileName = fileName;
+        req.description.Assign(L"Story So Far");
+        req.resourceType = 0x835;
+        req.category = 1;
+        req.directory = folder;
+        req.silent = 1;
+        EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
+    }
 }
 
 // FUNCTION: 0x006453E0

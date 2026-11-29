@@ -2048,3 +2048,150 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(Mes
     }
     return stream;
 }
+
+static __forceinline void WriteClothFloat(Gff4::FlatRef *out, unsigned int field, const float &value)
+{
+    out->SetFloatField(out->GetTemplateView().FindFieldById(field), &value);
+}
+
+static __forceinline void WriteClothFlag(XML_Document_Node *node, Gff4::FlatRef *out, unsigned int field,
+                                         const ECBase::ECString &name)
+{
+    out->SetByteFieldById(field, node->GetAttribute(name, g_emptyString).WideToLong() != 0);
+}
+
+static __forceinline void WriteClothSettings(GraphicsStructures::XMLToGff4Converter *self, XML_Document_Node *node,
+                                             Gff4::FlatRef *out, ECBase::ECString &attr, const float &thickness,
+                                             const float &density, const float &bendingStiffness,
+                                             const float &stretchingStiffness, const float &dampingCoefficient,
+                                             const float &friction, const float &pressure, const float &tearFactor,
+                                             const float &collisionResponse, const float &attachmentResponse,
+                                             const float &attachmentTearFactor, const unsigned int &solverIterations,
+                                             const float &wakeUpCounter, float sleepLinearVelocity)
+{
+    Vector3f externalAcceleration;
+    attr = node->GetAttribute(L"ExternalAcceleration", g_emptyString);
+    if (!attr.empty())
+    {
+        self->ParseVector3Text(attr, &externalAcceleration.x);
+    }
+
+    out->SetStringField(0x1770, &node->GetAttribute(L"Name", g_emptyString));
+    out->SetStringField(0x1774, &node->GetAttribute(L"ID", g_emptyString));
+    out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
+    out->SetStringField(0x1772, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
+
+    WriteClothFlag(node, out, 0x1820, L"CastRuntimeShadow");
+
+    WriteClothFloat(out, 0x1833, thickness);
+    WriteClothFloat(out, 0x1834, density);
+    WriteClothFloat(out, 0x1835, bendingStiffness);
+    WriteClothFloat(out, 0x1836, stretchingStiffness);
+    WriteClothFloat(out, 0x1837, dampingCoefficient);
+    WriteClothFloat(out, 0x1838, friction);
+    WriteClothFloat(out, 0x1839, pressure);
+    WriteClothFloat(out, 0x183a, tearFactor);
+    WriteClothFloat(out, 0x183b, collisionResponse);
+    WriteClothFloat(out, 0x183c, attachmentResponse);
+    WriteClothFloat(out, 0x183d, attachmentTearFactor);
+    out->SetDwordField(out->GetTemplateView().FindFieldById(0x183e), &solverIterations);
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(0x183f), &externalAcceleration.x);
+    WriteClothFloat(out, 0x1840, wakeUpCounter);
+    WriteClothFloat(out, 0x1841, sleepLinearVelocity);
+}
+
+// FUNCTION: 0x005A28B0
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node *node, Gff4::FlatRef *out)
+{
+    ECBase::ECString attr;
+
+    attr = node->GetAttribute(L"Thickness", g_emptyString);
+    float thickness = attr.empty() ? 0.01f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"Density", g_emptyString);
+    float density = attr.empty() ? 10.0f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"BendingStiffness", g_emptyString);
+    float bendingStiffness = attr.empty() ? 1.0f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"StretchingStiffness", g_emptyString);
+    float stretchingStiffness = attr.empty() ? 1.0f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"DampingCoefficient", g_emptyString);
+    float dampingCoefficient = attr.empty() ? 0.5f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"Friction", g_emptyString);
+    float friction = attr.empty() ? 0.5f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"Pressure", g_emptyString);
+    float pressure = attr.empty() ? 1.0f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"TearFactor", g_emptyString);
+    float tearFactor = attr.empty() ? 1.5f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"CollisionResponseCoefficient", g_emptyString);
+    float collisionResponse = attr.empty() ? 0.2f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"AttachmentResponseCoefficient", g_emptyString);
+    float attachmentResponse = attr.empty() ? 0.2f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"AttachmentTearFactor", g_emptyString);
+    float attachmentTearFactor = attr.empty() ? 1.5f : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"SolverIterations", g_emptyString);
+    unsigned int solverIterations = attr.empty() ? 5 : static_cast<unsigned int>(attr.WideToLong());
+
+    attr = node->GetAttribute(L"WakeUpCounter", g_emptyString);
+    float wakeUpCounter = attr.empty() ? NX_SLEEP_INTERVAL : attr.WideToFloat();
+
+    attr = node->GetAttribute(L"SleepLinearVelocity", g_emptyString);
+    WriteClothSettings(this, node, out, attr, thickness, density, bendingStiffness, stretchingStiffness,
+                       dampingCoefficient, friction, pressure, tearFactor, collisionResponse, attachmentResponse,
+                       attachmentTearFactor, solverIterations, wakeUpCounter,
+                       attr.empty() ? -1.0f : attr.WideToFloat());
+
+    WriteClothFlag(node, out, 0x1843, L"CF_PRESSURE");
+    WriteClothFlag(node, out, 0x1844, L"CF_STATIC");
+    WriteClothFlag(node, out, 0x1845, L"CF_DISABLE_COLLISION");
+    WriteClothFlag(node, out, 0x1846, L"CF_SELFCOLLISION");
+    WriteClothFlag(node, out, 0x1847, L"CF_VISUALIZATION");
+    WriteClothFlag(node, out, 0x1848, L"CF_GRAVITY");
+    WriteClothFlag(node, out, 0x1849, L"CF_BENDING");
+    WriteClothFlag(node, out, 0x184a, L"CF_BENDING_ORTHO");
+    WriteClothFlag(node, out, 0x184b, L"CF_DAMPING");
+    WriteClothFlag(node, out, 0x184c, L"CF_COLLISION_TWOWAY");
+    WriteClothFlag(node, out, 0x184d, L"CF_TRIANGLE_COLLISION");
+    WriteClothFlag(node, out, 0x184e, L"CF_TEARABLE");
+    WriteClothFlag(node, out, 0x184f, L"CF_HARDWARE");
+    WriteClothFlag(node, out, 0x1850, L"CF_COMDAMPING");
+
+    WriteClothFlag(node, out, 0x17af, L"TAG_COLLISIONMASK_ALL");
+    WriteClothFlag(node, out, 0x17b0, L"TAG_COLLISIONMASK_NONE");
+    WriteClothFlag(node, out, 0x17b1, L"TAG_COLLISIONMASK_ITEMS");
+    WriteClothFlag(node, out, 0x17b2, L"TAG_COLLISIONMASK_CREATURES");
+    WriteClothFlag(node, out, 0x17b3, L"TAG_COLLISIONMASK_PLACEABLES");
+    WriteClothFlag(node, out, 0x17b4, L"TAG_COLLISIONMASK_TRIGGERS");
+    WriteClothFlag(node, out, 0x17b5, L"TAG_COLLISIONMASK_STATICGEOMETRY");
+    WriteClothFlag(node, out, 0x1822, L"TAG_COLLISIONMASK_EFFECTS");
+    WriteClothFlag(node, out, 0x1823, L"TAG_COLLISIONMASK_WAYPOINTS");
+    WriteClothFlag(node, out, 0x17b6, L"TAG_COLLISIONMASK_NONWALKABLE");
+    WriteClothFlag(node, out, 0x18a1, L"TAG_COLLISIONMASK_WALKABLE");
+    WriteClothFlag(node, out, 0x1885, L"TAG_COLLISIONMASK_WATER");
+    WriteClothFlag(node, out, 0x1897, L"TAG_COLLISIONMASK_TERRAIN_WALL");
+
+    if (!meshChunk)
+        return;
+    Physics::MemoryStream *stream = CookClothMesh(meshChunk, &clothPoints, &clothIndices);
+    if (!stream)
+    {
+        clothPoints.clear();
+        clothIndices.clear();
+        return;
+    }
+    Physics::MemoryReadStream readStream = stream->MakeReadStream();
+    unsigned int offset = out->file->AppendByteArray(readStream.length, readStream.data);
+    out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1858), offset);
+    delete stream;
+    clothPoints.clear();
+    clothIndices.clear();
+}

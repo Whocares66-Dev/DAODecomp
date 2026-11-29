@@ -39,13 +39,14 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     // (> 0 marks an entry active in CreateInstance).
     struct Node
     {
-        int nameOffset;     // +0x00
-        int clipOffset;     // +0x04
-        int eventFlags;     // +0x08 (the flags ModelAnimationTree::Seek 0x00813B00
-                            // passes to Entry::FireEvents)
-        int pad0C[2];       // +0x0C
-        unsigned int count; // +0x14
-        int pad18;          // +0x18
+        int nameOffset;          // +0x00
+        int clipOffset;          // +0x04
+        int eventFlags;          // +0x08 (the flags ModelAnimationTree::Seek 0x00813B00
+                                 // passes to Entry::FireEvents)
+        int pad0C;               // +0x0C
+        unsigned int firstChild; // +0x10 (CollectActiveClips 0x00814DA0: first child node)
+        unsigned int count;      // +0x14
+        unsigned int parent;     // +0x18 (CollectActiveClips 0x00814C31: ~0u at the root)
     };
     struct NodeIndex
     {
