@@ -38,6 +38,7 @@ static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTar
     }
 }
 
+// FUNCTION: 0x0070ABE0
 int CursorTarget::GetAimTargetType()
 {
     if (ability)

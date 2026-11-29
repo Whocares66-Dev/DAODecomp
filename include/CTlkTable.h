@@ -33,6 +33,7 @@ class CTlkTable : public Messages::MessageObserver
         bool female;
     };
     static Messages::ClassInfo s_classInfo;
+    static Messages::ClassInfo *StaticClassInfo();
     CTlkTable();
     CTlkTable(const CTlkTable &);
     virtual Messages::ClassInfo *GetClassInfo();

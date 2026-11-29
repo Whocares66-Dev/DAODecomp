@@ -150,14 +150,12 @@ class GameModeExplore : public GameMode
     void CheckTargeting();                                             // 0x00711E80
     void ClearAllGlow();                                               // 0x0070D410
     void ClearCursorLookTarget();                                      // 0x0070BF00
-    void DeliverTargetEvent(int targetId, void *point);                // 0x0070D8D0
     void EndTargeting();                                               // 0x007113F0
     void FlagSteeringReset();                                          // 0x0070AB00
     bool ForwardMessageToParty(void *message);                         // 0x0070B9E0
     bool HandleMessage_SelectHostileUnderCursorMessage(void *message); // 0x00712DE0
     bool HandleMessage_ToggleTacticalCameraMessage(void *message);     // 0x00722AE0
     GameModeExplore(int a, void *b);                                   // 0x00713920
-    int GetAimTargetType();                                            // 0x0070ABE0
     int GetHostileTargetOfCreature(void *creature);                    // 0x0070F2F0
     int GetHostileTargetOfCreatureId(int id);                          // 0x00710B60
     static void GetObjectCursorName(CCObject *volatile obj,
@@ -259,7 +257,6 @@ class GameModeExplore : public GameMode
     void RegisterHandler_ToggleHoldPartyMessage();                                      // 0x0070E180
     void RegisterHandler_ToggleRunWalkMessage();                                        // 0x0070DF40
     void RegisterHandler_ToggleTacticalCameraMessage();                                 // 0x0070DFD0
-    void ResetAbilityTargeting();                                                       // 0x0070AB60
     void SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1,
                                 unsigned char param_2); // 0x0070C900
     void SetHoverObject(int param_1);                   // 0x0070C040

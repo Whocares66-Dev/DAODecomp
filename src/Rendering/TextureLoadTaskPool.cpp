@@ -12,6 +12,10 @@ static inline unsigned int OutOfLineSize(const ECBase::ECDynArray<void *> &v)
     return reinterpret_cast<const std::vector<int> &>(v).size();
 }
 
+// FUNCTION: 0x00849C50 ECBase::ECDynArray<TexManager::TextureLoadTask *>::operator[]
+template __declspec(noinline) TexManager::TextureLoadTask *const &ECBase::ECDynArray<
+    TexManager::TextureLoadTask *>::operator[](unsigned int) const;
+
 // From src/Rendering/0x00849C80_TexManager_TextureLoadTaskPool_Free.cpp
 // FUNCTION: 0x00849C80
 void TexManager::TextureLoadTaskPool::Free(void **ptr)
@@ -88,7 +92,8 @@ void *TexManager::TextureLoadTaskPool::Alloc()
             {
                 idx = unk20;
                 unk20 = idx + 1;
-                result = *(void **)freeList.At(idx);
+                const ECBase::ECDynArray<TextureLoadTask *> &tasks = freeList;
+                result = tasks[idx];
             }
         }
         lock.Unlock();

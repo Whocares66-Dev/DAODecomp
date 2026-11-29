@@ -427,46 +427,34 @@ int GameModeExplore::AimRingEffect(int param_1, char param_2)
 }
 
 // FUNCTION: 0x0070AB60
-void GameModeExplore::ResetAbilityTargeting()
+void CursorTarget::ResetAbilityTargeting()
 {
-    CursorTarget *ct = reinterpret_cast<CursorTarget *>(this);
-    ct->attr.Set(0);
+    attr.Set(0);
     float z = 0.0f;
-    ct->size = z;
-    ct->length = z;
-    ct->ability = 0;
+    size = z;
+    length = z;
+    ability = 0;
     float t[4];
     t[0] = z;
-    ct->abilityType = 0;
+    abilityType = 0;
     t[1] = z;
-    ct->caster = -1;
+    caster = -1;
     t[2] = z;
-    ct->targetType = 0;
-    ct->areaRow = 0;
+    targetType = 0;
+    areaRow = 0;
     __m128 a = _mm_load_ps(t);
     t[0] = z;
     t[1] = z;
     _ReadWriteBarrier();
-    ct->shape = 0;
-    ct->center.v = a;
+    shape = 0;
+    center.v = a;
     *(volatile float *)&t[2] = z;
-    _mm_store_ps((float *)&ct->direction, _mm_load_ps(t));
-    ct->scriptRequest = 0;
-    ct->scriptArg3 = 0;
-    ct->scriptArg4 = -1;
-    ct->scriptArg5 = -1;
-    ct->unk68.Assign(L"");
-}
-
-// FUNCTION: 0x0070ABE0
-int GameModeExplore::GetAimTargetType()
-{
-    CursorTarget *ct = reinterpret_cast<CursorTarget *>(this);
-    if (ct->ability != 0)
-    {
-        return ct->targetType;
-    }
-    return ct->scriptRequest;
+    _mm_store_ps((float *)&direction, _mm_load_ps(t));
+    scriptRequest = 0;
+    scriptArg3 = 0;
+    scriptArg4 = -1;
+    scriptArg5 = -1;
+    unk68.Assign(L"");
 }
 
 // FUNCTION: 0x0070B280
@@ -651,7 +639,7 @@ void GameModeExplore::BeginTargeting(int ability, int caster, int item)
         DisplayGuiStatus(g_clientExoApp->guiSystem, L"Target Required", 0xff1493);
         return;
     }
-    reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->ResetAbilityTargeting();
+    g_abilityTargeting.ResetAbilityTargeting();
     g_abilityTargeting.ability = ability;
     g_rules->GetInt(1, ability, 0xe1a8f4ea, &g_abilityTargeting.abilityType);
     g_rules->GetInt(1, g_abilityTargeting.ability, 0xf642429, &g_abilityTargeting.targetType);
@@ -669,7 +657,7 @@ void GameModeExplore::BeginTargeting(int ability, int caster, int item)
 // FUNCTION: 0x0070BB70
 void GameModeExplore::BeginScriptTargeting(int a0, float a1, int a2, int a3, int a4, int a5, ECBase::ECString a6)
 {
-    reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->ResetAbilityTargeting();
+    g_abilityTargeting.ResetAbilityTargeting();
     CursorTarget *t = &g_abilityTargeting;
     t->attr.Set(1);
     g_abilityTargeting.scriptRequest = a0;
@@ -1609,21 +1597,20 @@ void GameModeExplore::AutoLevelUpParty()
 }
 
 // FUNCTION: 0x0070D8D0
-void GameModeExplore::DeliverTargetEvent(int targetId, void *point)
+void CursorTarget::DeliverTargetEvent(int targetId, void *point)
 {
-    CursorTarget *ct = reinterpret_cast<CursorTarget *>(this);
     CCCreature *creature = GetControlledCreature();
     CScriptEvent *evt = new CScriptEvent();
     unsigned int attr = creature->CGameObject_data.Get();
     evt->creator = attr;
-    evt->type = ct->scriptArg3;
+    evt->type = scriptArg3;
     evt->SetObject(0, targetId);
     evt->SetVector(0, (Math::Vector4f *)point);
-    if (ct->unk68.size() != 0)
+    if (unk68.size() != 0)
     {
-        evt->ownScript = ct->unk68;
+        evt->ownScript = unk68;
     }
-    g_clientExoApp->aiMaster->DeliverNow(ct->scriptArg4, ct->scriptArg5, 10, evt);
+    g_clientExoApp->aiMaster->DeliverNow(scriptArg4, scriptArg5, 10, evt);
 }
 
 // From
@@ -2528,7 +2515,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
                 }
                 if (creature->IsDead() != 1 || creature->HasLootableBodyBag())
                 {
-                    int flags = reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType();
+                    int flags = g_abilityTargeting.GetAimTargetType();
                     if (!(flags & 0x20) || ValidTarget(creature, (unsigned char)flags))
                     {
                         if (!(hit->collisionFlags & 0x20000))
@@ -2922,8 +2909,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
     }
     if (g_abilityTargeting.attr.Get())
     {
-        if (AimRecordValid(record,
-                           (unsigned char)reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType()))
+        if (AimRecordValid(record, (unsigned char)g_abilityTargeting.GetAimTargetType()))
         {
             switch (g_abilityTargeting.shape)
             {
@@ -2973,7 +2959,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 break;
             }
         }
-        else if (AimObjectValid(obj, reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType()))
+        else if (AimObjectValid(obj, g_abilityTargeting.GetAimTargetType()))
         {
             switch (g_abilityTargeting.shape)
             {
@@ -3187,10 +3173,8 @@ void GameModeExplore::UpdateInputContext()
     }
     else if (g_abilityTargeting.attr.Get())
     {
-        if (AimRecordValid(
-                record, (unsigned char)reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType()) ||
-            ValidTarget(object,
-                        (unsigned char)reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType()))
+        if (AimRecordValid(record, (unsigned char)g_abilityTargeting.GetAimTargetType()) ||
+            ValidTarget(object, (unsigned char)g_abilityTargeting.GetAimTargetType()))
             ActivateInputModeLocal(L"TargetingModeOverValidTarget");
         else
             ActivateInputModeLocal(L"TargetingModeOverInvalidTarget");
@@ -3385,10 +3369,8 @@ void GameModeExplore::UpdateAim()
     GameModeExplore *savedThis = this;
     unsigned id = cursorObject;
     World::RaycastHit *record = cursorHit;
-    bool valid =
-        AimObjectValid(id, reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType()) ||
-        AimRecordValid(record,
-                       (unsigned char)reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType());
+    bool valid = AimObjectValid(id, g_abilityTargeting.GetAimTargetType()) ||
+                 AimRecordValid(record, (unsigned char)g_abilityTargeting.GetAimTargetType());
     if (g_abilityTargeting.shape && valid)
     {
         __declspec(align(16)) Math::Vector4f pos;
@@ -3531,7 +3513,7 @@ void GameModeExplore::UpdateAim()
 // FUNCTION: 0x007113F0
 void GameModeExplore::EndTargeting()
 {
-    reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->ResetAbilityTargeting();
+    g_abilityTargeting.ResetAbilityTargeting();
     UpdateAim();
     SetGuiCursor(g_clientExoApp->guiSystem, L"standard");
 }
@@ -3618,8 +3600,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
     object = g_clientExoApp->GetObjectById(s_guiTargetedPlayer.Get());
     if (object != 0)
     {
-        if (ValidTarget(object,
-                        (unsigned char)reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType()))
+        if (ValidTarget(object, (unsigned char)g_abilityTargeting.GetAimTargetType()))
         {
             int ability = g_abilityTargeting.ability;
             if (ability != 0)
@@ -3633,8 +3614,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
             }
             if (g_abilityTargeting.scriptRequest == 0)
                 return true;
-            reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)
-                ->DeliverTargetEvent(object->CGameObject_data.Get(), &object->position);
+            g_abilityTargeting.DeliverTargetEvent(object->CGameObject_data.Get(), &object->position);
             EndTargeting();
             return true;
         }
@@ -3645,7 +3625,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
     World::RaycastHit *hit = cursorHit;
     if (cursorObj != -1)
     {
-        int aim2 = reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType();
+        int aim2 = g_abilityTargeting.GetAimTargetType();
         if (AimObjectValid(cursorObj, aim2))
         {
             int ability2 = g_abilityTargeting.ability;
@@ -3661,8 +3641,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
                 CCObject *o = g_clientExoApp->GetObjectById(cursorObj);
                 if (o != 0)
                 {
-                    reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)
-                        ->DeliverTargetEvent(cursorObj, &o->position);
+                    g_abilityTargeting.DeliverTargetEvent(cursorObj, &o->position);
                     EndTargeting();
                 }
             }
@@ -3700,7 +3679,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
     }
     if (g_abilityTargeting.scriptRequest == 0)
         return true;
-    reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->DeliverTargetEvent(-1, &point);
+    g_abilityTargeting.DeliverTargetEvent(-1, &point);
     EndTargeting();
     return true;
 }
@@ -3709,7 +3688,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage(voi
 bool GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage(void *message)
 {
     CCObject *obj = g_clientExoApp->GetObjectById(((PerformAbilityOnPlayerMessage *)message)->field4);
-    int aim = reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType();
+    int aim = g_abilityTargeting.GetAimTargetType();
     if (ValidTarget(obj, aim))
     {
         int ability = g_abilityTargeting.ability;
@@ -3725,8 +3704,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage(void *message)
         }
         if (g_abilityTargeting.scriptRequest != 0)
         {
-            reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)
-                ->DeliverTargetEvent(obj->CGameObject_data.Get(), &obj->position);
+            g_abilityTargeting.DeliverTargetEvent(obj->CGameObject_data.Get(), &obj->position);
             EndTargeting();
         }
     }
@@ -3737,7 +3715,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage(void *message)
 bool GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage(void *message)
 {
     CCObject *target = g_clientExoApp->GetObjectById(g_selectedTarget);
-    int aim = reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)->GetAimTargetType();
+    int aim = g_abilityTargeting.GetAimTargetType();
     if (ValidTarget(target, aim))
     {
         int ability = g_abilityTargeting.ability;
@@ -3754,8 +3732,7 @@ bool GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage(void *
         }
         if (g_abilityTargeting.scriptRequest != 0)
         {
-            reinterpret_cast<GameModeExplore *>(&g_abilityTargeting)
-                ->DeliverTargetEvent(target->CGameObject_data.Get(), &target->position);
+            g_abilityTargeting.DeliverTargetEvent(target->CGameObject_data.Get(), &target->position);
             EndTargeting();
         }
     }

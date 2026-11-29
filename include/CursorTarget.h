@@ -10,7 +10,9 @@ class CursorTarget
   public:
     CursorTarget();
     ~CursorTarget();
-    int GetAimTargetType();         // 0x0070ABE0
+    void ResetAbilityTargeting();                       // 0x0070AB60
+    void DeliverTargetEvent(int targetId, void *point); // 0x0070D8D0
+    int GetAimTargetType();                             // 0x0070ABE0
     SmartData::Attribute<int> attr; // +0x0 (the constructor 0x0070C520 calls the attribute constructor
                                     // on this, and stores no vftable)
     int areaRow;                    // +0x10 own, 1 files; also: int32_t areaRow (structs.csv, 1

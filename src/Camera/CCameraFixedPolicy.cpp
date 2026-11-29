@@ -7,13 +7,6 @@ __declspec(align(16)) struct AlignedPoint
     float v[4];
 };
 
-template <class T> __forceinline const T *VecData(const std::vector<T> &v)
-{
-    if (!v.empty())
-        return &v.front();
-    return 0;
-}
-
 // From src/Camera/0x005C8480_CCameraFixedPolicy_DistanceXY.cpp
 // FUNCTION: 0x005C8480
 float __stdcall CCameraFixedPolicy::DistanceXY(const float *pos, CCameraFixedPolicy *self)
@@ -34,7 +27,7 @@ float __stdcall CCameraFixedPolicy::DistanceXY(const float *pos, CCameraFixedPol
 void CCameraFixedPolicy::Decide(Layout *param1, int param2, Chunk *param3, int *out)
 {
     unsigned count = thresholds.size();
-    const unk_8byte *p = VecData(thresholds);
+    const Threshold *p = thresholds.GetData();
     if (count == 0)
     {
         *out = count;
@@ -82,8 +75,11 @@ CCameraFixedPolicy::CCameraFixedPolicy() : ILayoutPolicy(2), thresholds(0)
 // FUNCTION: 0x005CBA40
 void CCameraFixedPolicy::AddThreshold(int value, float distance)
 {
-    unk_8byte t;
+    Threshold t;
     t.distance = distance;
     t.value = value;
     thresholds.push_back(t);
 }
+
+// FUNCTION: 0x005CB950 ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray
+template ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray(unsigned int);
