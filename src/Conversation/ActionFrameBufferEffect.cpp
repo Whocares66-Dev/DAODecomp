@@ -11,8 +11,8 @@ typedef EC::Cutscene::Actor::ActionFrameBufferEffect FrameAction;
 typedef FrameAction::Key Key;
 typedef FrameAction::ParameterValue ParameterValue;
 
-template <> void std::vector<Key>::_Tidy() throw();
-template <> void std::vector<ParameterValue>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Key>::_Tidy();
+template __declspec(noinline) void std::vector<ParameterValue>::_Tidy();
 
 static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {

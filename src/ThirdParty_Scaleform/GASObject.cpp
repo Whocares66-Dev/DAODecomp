@@ -7,6 +7,12 @@ GASObjectInterface::GASObjectInterface()
 {
 }
 
+// FUNCTION: 0x0099ADD0
+GASFunctionRef GASObjectInterface::ToFunction()
+{
+    return GASFunctionRef();
+}
+
 extern const GASValue UnsetValue;
 
 typedef GASObject::WatchpointHash::container WatchpointHashContainer;

@@ -385,25 +385,6 @@ void Obj::FUN_004383A0(void *param)
     PTR_FUN_00BF1E0C = FUN_00437500;
 }
 
-// From src/ThirdParty_Fesl/0x004384C0_FUN_004384C0.cpp
-// FUNCTION: 0x004384C0
-List::~List()
-{
-    Node *node = next;
-    if (node != (Node *)this)
-    {
-        Node *old;
-        do
-        {
-            old = node;
-            node = node->next;
-            old->unk24 = (int)&Fesl::FeslDate::vftable;
-            old->unk18 = (int)&Fesl::FeslDate::vftable;
-            data.FUN_0041CEC0(old, 0x78);
-        } while (node != (Node *)this);
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00438690_FUN_00438690.cpp
 // FUNCTION: 0x00438690
 FUN_00438690_Obj *FUN_00438690_Obj::FUN_00438690(int *param)

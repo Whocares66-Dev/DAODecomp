@@ -2,6 +2,7 @@
 #include "gfx/GFxTimers.h"
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxSprite.h"
+#include "gfx/GFxNumber.h"
 
 inline GASFnCall::~GASFnCall()
 {
@@ -82,4 +83,51 @@ bool GASIntervalTimer::Invoke(GFxMovieRoot *proot, Float frameTime)
         rv = true;
     }
     return rv;
+}
+
+// FUNCTION: 0x009CBE00
+void GASIntervalTimer::ClearInterval(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GFxMovieRoot *root = fn.Env->GetMovieRoot();
+        GASNumber value = fn.Arg(0).ToNumber(fn.Env);
+        if (!GASNumberUtil::IsNaN(value))
+            root->ClearIntervalTimer(static_cast<int>(value));
+    }
+}
+
+// FUNCTION: 0x009CBE70
+void GASIntervalTimer::ClearTimeout(const GASFnCall &fn)
+{
+    GASIntervalTimer::ClearInterval(fn);
+}
+
+// FUNCTION: 0x009CC340
+void GASIntervalTimer::SetTimeout(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    if (fn.NArgs >= 2 && fn.Arg(0).IsFunction())
+    {
+        GASIntervalTimer *timer = new GASIntervalTimer(fn.Arg(0).ToFunction(fn.Env), fn.Env->GetSC());
+        if (GFxASCharacter *target = fn.Env->GetTarget())
+            timer->LevelHandle = target->GetASRootMovie()->GetCharacterHandle();
+
+        timer->Interval = static_cast<int>(fn.Arg(1).ToNumber(fn.Env));
+        timer->Timeout = true;
+        int i = 2;
+        if (i < fn.NArgs)
+        {
+            GASValueArray &args = timer->Params;
+            do
+            {
+                args.push_back(fn.Arg(i));
+                ++i;
+            } while (i < fn.NArgs);
+        }
+        GFxMovieRoot *root = fn.Env->GetMovieRoot();
+        int id = root->AddIntervalTimer(timer);
+        fn.Result->SetNumber(static_cast<GASNumber>(id));
+        timer->Start(root);
+    }
 }

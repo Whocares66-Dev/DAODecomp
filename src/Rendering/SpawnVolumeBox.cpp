@@ -1,8 +1,8 @@
 #include "GraphicsStructures/SpawnVolumeBox.h"
 
-#include <xmmintrin.h>
-#define NEG(out, vv) ((out)->x = -(vv)->x, (out)->y = -(vv)->y, (out)->z = -(vv)->z)
-#define CPY(out, vv) ((out)->x = (vv)->x, (out)->y = (vv)->y, (out)->z = (vv)->z)
+#include "Math/Vector3f.h"
+#define NEG(out, vv) (*(Vector3f *)(out) = -*(const Vector3f *)(vv))
+#define CPY(out, vv) (*(Vector3f *)(out) = *(const Vector3f *)(vv))
 
 extern unsigned g_randomState;
 

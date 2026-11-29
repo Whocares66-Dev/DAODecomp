@@ -75,6 +75,31 @@ bool GASFunctionRefBase::IsCFunction() const
     return Function->IsCFunction();
 }
 
+void GASFunctionRefBase::operator()(const GASFnCall &fn) const
+{
+    Invoke(fn);
+}
+
+bool GASFunctionRefBase::operator==(const GASFunctionRefBase &other) const
+{
+    return Function == other.Function;
+}
+
+bool GASFunctionRefBase::operator==(const GASFunctionRefBase *other) const
+{
+    return other ? *this == *other : IsNull();
+}
+
+bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &other) const
+{
+    return Function != other.Function;
+}
+
+bool GASFunctionRefBase::operator!=(const GASFunctionRefBase *other) const
+{
+    return !(*this == other);
+}
+
 // FUNCTION: 0x00980E00
 void GASFunctionRefBase::Init(const GASFunctionRefBase &source, UByte flags)
 {

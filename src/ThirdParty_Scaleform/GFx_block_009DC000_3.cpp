@@ -76,48 +76,6 @@ struct Allocator
 // Returns one 0x24-byte item from the current block, recycled list, or a new
 // block.
 
-// From src/ThirdParty_Scaleform/0x009DC580_FUN_009DC580.cpp
-// FUNCTION: 0x009DC580
-Entry *FUN_009DBEF0_t::FUN_009DC580(Entry *volatile param)
-{
-    flag18 = 0;
-    flag19 = 0;
-    int key;
-    do
-    {
-        key = ++count;
-    } while (Find(key));
-    Entry *temp = param;
-    temp->key = key;
-    int result = FUN_009DC040((FUN_009DC040_Arg *)this, temp->key, param);
-    FUN_009DC4E0(result, temp);
-    return base + result;
-}
-
-// From src/ThirdParty_Scaleform/0x009DC640_FUN_009DC640.cpp
-// FUNCTION: 0x009DC640
-bool Array::FUN_009DC640(int value)
-{
-    unsigned count = size;
-    for (unsigned i = 0; i < count; ++i)
-    {
-        if (data[i].unk14 == value)
-        {
-            if (count == 1)
-                FUN_00991A30(0);
-            else
-            {
-                memmove(data + i, data + i + 1, (count - i - 1) * sizeof(Element));
-                --size;
-            }
-            unk18 = false;
-            unk19 = false;
-            return true;
-        }
-    }
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x009DD1E0_FUN_009DD1E0.cpp
 // FUNCTION: 0x009DD1E0
 void __fastcall FUN_009DD1E0(Buffer *self)

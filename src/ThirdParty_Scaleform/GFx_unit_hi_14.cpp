@@ -266,30 +266,3 @@ struct GASColorObject
         return p;
     }
 };
-// Creates or updates a color object and assigns it to the result value.
-// From src/ThirdParty_Scaleform/0x009BA730_FUN_009BA730.cpp
-// FUNCTION: 0x009BA730
-void FUN_009BA730(State *state)
-{
-    RefThing *ref = 0;
-    if (state->unk1C >= 1)
-        ref = state->unk18->FUN_00935650(
-            (RefThingCtor *)((char *(__thiscall *)(State *, unsigned))FUN_00983430)(state, 0));
-    Object *obj;
-    if (state->unk8 && state->unk8->vtable->type(state->unk8) == 0x15)
-    {
-        Object *x = state->unk8 ? (Object *)((char *)state->unk8 - 0x10) : 0;
-        if (x)
-            x->unk8->addref(x);
-        ((RefHolder *)x)->FUN_009B9E50(ref);
-        obj = x;
-    }
-    else
-    {
-        GASColorObject *color = new GASColorObject((GASEnvironment *)state->unk18, ref);
-        obj = (Object *)color;
-    }
-    state->unk4->FUN_00984200(obj);
-    if (obj)
-        obj->unk8->release(obj, 0);
-}

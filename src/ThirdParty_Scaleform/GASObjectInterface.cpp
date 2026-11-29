@@ -39,8 +39,7 @@ GASValue *GASObjectInterface::FUN_009203E0(GASValue *out, GASEnvironment *env)
     return out;
 }
 
-// From src/ThirdParty_Scaleform/0x0099ADD0_FUN_0099ADD0.cpp
-// FUNCTION: 0x0099ADD0
+// Legacy interface declaration used by the older Scaleform units.
 void *GASObjectInterface::vfunction15(void *param_1)
 {
     ((SomeObject *)param_1)->FUN_00980BA0(0, 0);

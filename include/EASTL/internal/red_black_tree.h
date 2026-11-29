@@ -1676,7 +1676,7 @@ namespace eastl
     inline typename rbtree<K, V, C, A, E, bM, bU>::node_type*
     rbtree<K, V, C, A, E, bM, bU>::DoAllocateNode()
     {
-        return (node_type*)allocate_memory(mAllocator, sizeof(node_type), kValueAlignment, kValueAlignmentOffset);
+        return (node_type*)allocate_memory<kValueAlignment, kValueAlignmentOffset>(mAllocator, sizeof(node_type));
     }
 
 

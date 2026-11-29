@@ -10,6 +10,7 @@
 class GFxShapeWithStyles : public GFxShapeNoStyles
 {
     friend class GFxMorphCharacterDef;
+    friend class GFxDrawingContext;
 
   public:
     bool HasStyles() const

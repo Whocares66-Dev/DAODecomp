@@ -124,14 +124,23 @@ Resource::~Resource()
     if (request != 0)
     {
         request->mutex.Lock(-1);
-        if (request->unk4 == 1 || request->unk4 == 2)
+        // A pending read (state 1 or 2) is told to cancel (4) and left to its
+        // reader; any other is freed here. The flag tested twice gives the
+        // exe's block order (FreeReadRequest out of line after the delete
+        // path) and the local the unlock's reload through eax.
+        bool pending = request->unk4 == 1 || request->unk4 == 2;
+        if (pending)
         {
             request->unk4 = 4;
-            request->mutex.Unlock();
+        }
+        if (!pending)
+        {
+            FreeReadRequest();
         }
         else
         {
-            FreeReadRequest();
+            ECResMan::ReadRequest *pendingRequest = request;
+            pendingRequest->mutex.Unlock();
         }
     }
     if (!borrowed)

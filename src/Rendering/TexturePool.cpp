@@ -15,8 +15,9 @@ typedef std::_Tree<std::_Tmap_traits<TexManager::TextureShape, PoolEntries, std:
     ShapeTree;
 
 template <> ShapeTree::iterator ShapeTree::erase(iterator first, iterator last);
-template <> __declspec(nothrow) void std::vector<TexManager::TexturePool::Spec>::_Tidy();
-template <> __declspec(nothrow) void std::vector<TexManager::PoolEntry>::_Tidy();
+// Keep the VC8 cleanup routines out of line for the vector destructors.
+template __declspec(noinline) void std::vector<TexManager::TexturePool::Spec>::_Tidy();
+template __declspec(noinline) void std::vector<TexManager::PoolEntry>::_Tidy();
 template <>
 std::vector<TexManager::TexturePool::Spec>::size_type std::vector<TexManager::TexturePool::Spec>::size() const;
 template <> void std::vector<TexManager::PoolEntry>::push_back(const TexManager::PoolEntry &value);

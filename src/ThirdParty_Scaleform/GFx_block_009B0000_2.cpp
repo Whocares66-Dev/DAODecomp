@@ -245,21 +245,6 @@ FUN_009B3B10::FUN_009B3B10()
     Initialize((unsigned)FUN_0041A9D0());
 }
 
-// From src/ThirdParty_Scaleform/0x009B3C50_FUN_009B3C50.cpp
-// FUNCTION: 0x009B3C50
-bool FUN_009B3C50Class::FUN_009B3C50(unsigned index)
-{
-    if (index <= 0xe4)
-    {
-        int byteIndex = (int)index >> 3;
-        unsigned char mask = 1 << (index - byteIndex * 8);
-        if (flags[byteIndex] & mask)
-            return true;
-        return false;
-    }
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x009B3D10_FUN_009B3D10.cpp
 // FUNCTION: 0x009B3D10
 void FUN_009B3D10_object::FUN_009B3D10(int index, int value, int extra)

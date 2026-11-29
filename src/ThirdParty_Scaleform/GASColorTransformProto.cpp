@@ -62,3 +62,25 @@ void GASColorTransformProto::ToString(const GASFnCall &fn)
     result += ")";
     fn.Result->SetString(fn.Env->CreateString(result));
 }
+
+// FUNCTION: 0x009C88C0
+void GASColorTransformProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_ColorTransform)
+    {
+        GPtr<GASColorTransformObject> object = static_cast<GASColorTransformObject *>(fn.ThisPtr);
+        fn.Result->SetAsObject(object);
+        if (fn.NArgs > 7)
+        {
+            GASColorTransform &transform = object->ColorTransform;
+            transform.M_[0][0] = fn.Arg(0).ToNumber(fn.Env);
+            transform.M_[1][0] = fn.Arg(1).ToNumber(fn.Env);
+            transform.M_[2][0] = fn.Arg(2).ToNumber(fn.Env);
+            transform.M_[3][0] = fn.Arg(3).ToNumber(fn.Env);
+            transform.M_[0][1] = fn.Arg(4).ToNumber(fn.Env);
+            transform.M_[1][1] = fn.Arg(5).ToNumber(fn.Env);
+            transform.M_[2][1] = fn.Arg(6).ToNumber(fn.Env);
+            transform.M_[3][1] = fn.Arg(7).ToNumber(fn.Env);
+        }
+    }
+}

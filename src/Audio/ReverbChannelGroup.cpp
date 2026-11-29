@@ -3,6 +3,7 @@
 #include <intrin.h>
 
 #include "ECBase/ECDynArray.h"
+#include "FMODFileHandle.h"
 
 extern FMOD::System *g_fmodSystem;
 extern float g_reverbDefaultFadeSeconds;
@@ -310,35 +311,17 @@ bool ReverbChannelGroup::SetPreset(ECBase::ECString *nameWString, float fadeGate
     return false;
 }
 
-// From src/Audio/0x005BE210_FMODFileHandle_FMODFileHandle.cpp
-// Candidate for 0x005BE210 FMODFileHandle::FMODFileHandle.
+// The handle constructor calls the folded initializer for Resources. Its
+// exception cleanup releases the resource if semaphore construction fails.
+inline Resources::Resources()
+{
+    reinterpret_cast<Stub *>(this)->ClearDword_0x0();
+}
 
-namespace Multithreading
+inline Resources::~Resources()
 {
-class Semaphore
-{
-  public:
-    Semaphore(int initial, int maximum);
-    ~Semaphore();
-};
-} // namespace Multithreading
-
-class Stub
-{
-  public:
-    Stub();
-    ~Stub();
-};
-
-class FMODFileHandle
-{
-  public:
-    FMODFileHandle();
-    int unk0;
-    Stub unk4;
-    char pad5[0xb];
-    Multithreading::Semaphore sem10;
-};
+    Release();
+}
 
 // FUNCTION: 0x005BE210
 FMODFileHandle::FMODFileHandle() : sem10(1, 1)

@@ -2,16 +2,15 @@
 
 extern const float DAT_00B59720;
 
-// Update 0x00A65ED0 is at score 5 with this helper: the original loads position
-// before targetPosition (two movaps). master matched with a private 4-aligned
-// Vector4f whose copy constructor was an __m128 copy, passed by value (the
-// copies evaluated right to left); no real type has that shape. By-value
-// Float4/PointUA4f/Quaternion give the order but movups (score 2); __m128
-// parameters and a free operator- on __m128 give score 5 (group-0 report,
-// 2026-11-23).
-static __forceinline __m128 SubtractPosition(const Math::Vector4f &target, const Math::Vector4f &start)
+// Update 0x00A65ED0 loads position before targetPosition (two movaps): the
+// arguments are evaluated right to left into the by-value parameters, and
+// reading them through pointer locals keeps that order (read directly, or
+// through an inline `*(__m128 *)&target` cast, the loads swap: score 5).
+static __forceinline __m128 SubtractPosition(__m128 target, __m128 start)
 {
-    return _mm_sub_ps(target.v, start.v);
+    const __m128 *targetValue = &target;
+    const __m128 *startValue = &start;
+    return _mm_sub_ps(*targetValue, *startValue);
 }
 
 // From src/Animation/0x00A65B70_RootMotion_RootMotion.cpp
@@ -190,7 +189,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             if (hasTargetPosition)
             {
 
-                *(__m128 *)&d = SubtractPosition(targetPosition, position);
+                d.v = SubtractPosition(targetPosition.v, position.v);
                 float mag = Vector3::Magnitude(*(Vector3 *)&d);
                 if (mag > 0.000001f)
                 {

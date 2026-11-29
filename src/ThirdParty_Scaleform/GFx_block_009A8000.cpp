@@ -219,65 +219,6 @@ namespace GMemory
 void __stdcall Free(void *ptr) throw();
 }
 
-// From src/ThirdParty_Scaleform/0x009A8030_FUN_009A8030.cpp
-// FUNCTION: 0x009A8030
-void FUN_009A8030(State *p)
-{
-    GASRectangleObject *rect;
-    if (!p->unk8 || ((int(__thiscall *)(GASObjectInterface *))(*(void ***)p->unk8)[2])(p->unk8) != 0x11 ||
-        ((bool(__thiscall *)(GASObjectInterface *))(*(void ***)p->unk8)[18])(p->unk8))
-    {
-        GASRectangleObject *r = new GASRectangleObject(p->unk18);
-        rect = r;
-    }
-    else
-    {
-        rect = static_cast<GASRectangleObject *>(p->unk8);
-        if (rect)
-        {
-            rect->GRefCountBase<GASObject>::unk8->addRef(rect);
-        }
-    }
-    p->unk4->FUN_00984200(rect);
-    if (p->unk1C > 0)
-    {
-        Value vals[4];
-        vals[0].type = 0;
-        vals[1].type = 0;
-        vals[2].type = 0;
-        vals[3].type = 0;
-        vals[0].FUN_00983480(p->FUN_00983430(0));
-        if (p->unk1C > 1)
-        {
-            vals[1].FUN_00983480(p->FUN_00983430(1));
-            if (p->unk1C > 2)
-            {
-                vals[2].FUN_00983480(p->FUN_00983430(2));
-                if (p->unk1C > 3)
-                {
-                    vals[3].FUN_00983480(p->FUN_00983430(3));
-                }
-            }
-        }
-        rect->FUN_009A6040(&p->unk18->unk78, vals);
-        int i = 3;
-        Value *it = &vals[4];
-        do
-        {
-            --it;
-            if (it->type >= 5)
-            {
-                it->FUN_00983360();
-            }
-            --i;
-        } while (i >= 0);
-    }
-    if (rect)
-    {
-        rect->GRefCountBase<GASObject>::unk8->release(rect, 0);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
 // FUNCTION: 0x009A8DB0
 Token Lexer::FUN_009A8DB0()

@@ -433,7 +433,7 @@ namespace eastl
 
         // If n is zero, then we allocate no memory and just return NULL.
         // This is fine, as our default ctor initializes with NULL pointers.
-        return n ? (T*)allocate_memory(mAllocator, n * sizeof(T), kAlignment, kAlignmentOffset) : NULL;
+        return n ? (T*)allocate_memory<kAlignment, kAlignmentOffset>(mAllocator, n * sizeof(T)) : NULL;
     }
 
 

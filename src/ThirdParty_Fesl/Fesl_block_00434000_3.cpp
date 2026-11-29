@@ -1,5 +1,4 @@
 #include <string.h>
-#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
 #include "Fesl/Allocator.h"
 
 void operator delete(void *) throw();
@@ -614,18 +613,6 @@ void FeslWrapper::FUN_00436D30(const void *data, int size)
         else
             unk4->unk408 = a;
     }
-}
-
-// From src/ThirdParty_Fesl/0x00436F10_FUN_00436F10.cpp
-// FUNCTION: 0x00436F10
-Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char flags)
-{
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
 }
 
 // From src/ThirdParty_Fesl/0x00437150_FUN_00437150.cpp

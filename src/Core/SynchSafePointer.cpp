@@ -8,6 +8,11 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 
+// The erased holders that use this symbol share Texture's +4 virtual-base
+// adjustment and Remove call (0x00538F30).
+#pragma comment(linker, "/alternatename:?Release@?$SynchSafePointer@H@Multithreading@@QAEXXZ="                         \
+                        "?Release@?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEXXZ")
+
 template <>
 void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
     const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);

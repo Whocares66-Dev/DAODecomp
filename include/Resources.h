@@ -49,21 +49,19 @@ class Resources
     ECBase::ECString GetName();
     void Release();
     void Assign(void *other);
-    void *Resources_copy(void *other);
     Resources &operator=(const Resources &other);
     static bool WaitLoaded(Resources *self);
     static void *FindNoWait(void *out, void *name, unsigned int mode);
     static void *FindFast(void *out, void *name);
     ~Resources();
-    Resources(const Resources &other);
+    Resources(const Resources &other); // 0x004D58E0
     Resources();
     static Resources FindNoWait(void *name, unsigned int mode);
     static Resources FindNoWait(const ECBase::ECString &name, unsigned int mode); // 0x004D5A50
     static Resources FindFast(void *name);
     static Resources Find(void *name, unsigned int mode);
     static Resources Find(const ECBase::ECString &name,
-                          unsigned int mode); // 0x004D5BA0
-    static ECBase::ECString __stdcall BuildModulePath(const ECBase::ECString &, unsigned char);
+                          unsigned int mode);               // 0x004D5BA0
     static void __fastcall LoadCoreRimFiles(EclipseGame *); // 0x00402100
     bool AreCoreRimFilesLoaded();
     static unsigned s_coreRimCount;

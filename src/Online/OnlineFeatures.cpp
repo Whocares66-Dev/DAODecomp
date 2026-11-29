@@ -2309,7 +2309,12 @@ struct TelemetryString
 
 struct AchievementLess
 {
-    bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const;
+    bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const
+    {
+        const int left = static_cast<int>(a->unk120);
+        const int right = static_cast<int>(b->unk120);
+        return left < right || (left == right && a->unk3C < b->unk3C);
+    }
 };
 
 } // namespace

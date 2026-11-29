@@ -10,7 +10,9 @@ class FeslUnknown_00422490;
 class FeslUnknown_00436F10
 {
   public:
-    virtual ~FeslUnknown_00436F10(); // 0x00436F10 (scalar deleting)
+    virtual ~FeslUnknown_00436F10() // 0x00436F10 (scalar deleting)
+    {
+    }
     virtual const char *GetText() const = 0;
     virtual const char *vf08() const = 0;
     virtual bool vf0C(char *key, char *out, unsigned size) = 0;

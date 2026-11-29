@@ -1,4 +1,5 @@
 #include "gfx/GRefCount.h"
+#include "gfx/GFxRandom.h"
 #include <windows.h>
 #include "GFxResource.h" // verified class header (tools/adopt.py)
 #include <string.h>
@@ -82,21 +83,6 @@ struct ScaleformObject
 };
 int FUN_009B2E20(double value, int param1, int param2);
 
-struct State
-{
-    unsigned int values[8];
-    unsigned int state;
-    unsigned int index;
-};
-
-// Advances the ring index and updates its selected value.
-
-struct Context
-{
-    void Run();
-};
-extern Context DAT_C3FBE4;
-
 // From src/ThirdParty_Scaleform/0x009B06C0_FUN_009B06C0.cpp
 // FUNCTION: 0x009B06C0
 template <> void GArrayDataBase<int>::Insert(unsigned int index, const int *value)
@@ -118,30 +104,32 @@ void ScaleformObject::FUN_009B2FF0(int param1, int param2)
     FUN_009B2E20(unk30, param1, param2);
 }
 
+extern GFxRandom::Generator DAT_00C3FBE4;
+
 // From src/ThirdParty_Scaleform/0x009B3AB0_FUN_009B3AB0.cpp
 // FUNCTION: 0x009B3AB0
-unsigned int __fastcall FUN_009B3AB0(State *self)
+UInt32 GFxRandom::Generator::NextRandom()
 {
-    self->index = (self->index + 1) & 7;
-    unsigned long long value = (unsigned long long)self->values[self->index] * 0x2ab5245eULL + self->state;
+    I = (I + 1) & 7;
+    unsigned long long value = (unsigned long long)Q[I] * 0x2ab5245eULL + C;
     unsigned int sum = (unsigned int)(value >> 32) + (unsigned int)value;
     unsigned int high = (unsigned int)(value >> 32);
-    self->state = high;
+    C = high;
     if (sum < high)
     {
         ++sum;
-        ++self->state;
+        ++C;
     }
     unsigned int result = -2 - sum;
-    self->values[self->index] = result;
+    Q[I] = result;
     return result;
 }
 
 // From src/ThirdParty_Scaleform/0x009B3B00_FUN_009B3B00.cpp
 // FUNCTION: 0x009B3B00
-void FUN_009B3B00()
+UInt32 GSTDCALL GFxRandom::NextRandom()
 {
-    DAT_C3FBE4.Run();
+    return DAT_00C3FBE4.NextRandom();
 }
 
 // From src/ThirdParty_Scaleform/0x009B3B40_FUN_009B3B40.cpp

@@ -4,6 +4,57 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
 
+static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
+{
+    const UByte *bytes = reinterpret_cast<const UByte *>(words);
+    UInt hash = 5381;
+    do
+    {
+        --size;
+        hash = hash * 0x1003f + bytes[size];
+    } while (size > 0);
+    return hash;
+}
+
+// FUNCTION: 0x009A0420
+size_t GFxTextHTMLImageTagDesc::GetHash() const
+{
+    UInt words[4] = {VSpace, HSpace, ParaId, Alignment};
+    UInt hash = HashFormatWords(words, sizeof(words));
+    hash ^= GFxString::BernsteinHashFunctionCIS(Url.ToCStr(), Url.GetSize());
+    return GFxString::BernsteinHashFunctionCIS(Id.ToCStr(), Id.GetSize()) ^ hash;
+}
+
+// FUNCTION: 0x009A0530
+size_t GFxTextFormat::HashFunctor::operator()(const GFxTextFormat &format) const
+{
+    UInt words[4];
+    words[1] = 0;
+    words[0] = 0;
+    words[2] = 0;
+    words[3] = 0;
+    if ((static_cast<UByte>(format.PresentMask) & 1) ||
+        (static_cast<UByte>(static_cast<UInt16>(format.PresentMask >> 10)) & 1))
+        words[0] = format.Color;
+    if (static_cast<UByte>(format.PresentMask >> 1) & 1)
+        words[1] = format.LetterSpacing;
+    if (static_cast<UByte>(format.PresentMask >> 3) & 1)
+        words[1] |= static_cast<UInt>(format.FontSize) << 16;
+    words[0] |= static_cast<UInt>(format.FormatFlags) << 24;
+    words[1] |= static_cast<UInt>(format.PresentMask) << 24;
+    if (format.pFontHandle)
+        words[2] = 1;
+    if ((static_cast<UByte>(format.PresentMask >> 9) & 1) && format.pImageDesc)
+        words[3] = format.pImageDesc->GetHash();
+
+    UInt hash = HashFormatWords(words, sizeof(words));
+    if (static_cast<UByte>(format.PresentMask >> 2) & 1)
+        hash ^= GFxString::BernsteinHashFunctionCIS(format.FontList.ToCStr(), format.FontList.GetSize());
+    if ((format.PresentMask & PresentMask_Url) && format.Url.GetLength())
+        hash ^= GFxString::BernsteinHashFunctionCIS(format.Url.ToCStr(), format.Url.GetSize());
+    return hash;
+}
+
 #pragma inline_depth(0)
 void ConstructGFxTextFormat(void *storage)
 {

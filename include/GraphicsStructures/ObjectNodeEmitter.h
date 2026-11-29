@@ -47,8 +47,7 @@ struct EmitterAttachmentShape
     bool useNormalForVelocity; // +0x9
 };
 } // namespace GraphicsStructures
-template <> ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(unsigned int);  // 0x00541A10
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy(); // 0x0046C760
+template <> ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(unsigned int); // 0x00541A10
 namespace GraphicsStructures
 {
 

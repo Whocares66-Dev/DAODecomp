@@ -145,7 +145,8 @@ class CClientExoApp : public SmartData::SmartObject
     void SetGameMode(int mode, int force, void *data);    // 0x005D5E90
     void *GetLoadingData();                               // 0x005D5EA0
 
-    int LoadModuleResources(int a1);                             // 0x005D5080
+    ECBase::ECString BuildModulePath(const ECBase::ECString &name, unsigned char forWrite); // 0x005D4550
+    int LoadModuleResources(int a1);                                                        // 0x005D5080
     int LoadModuleResources(const ECBase::ECString &moduleName); // 0x005D5080 (the argument is unused)
     int UnloadModuleResources();                                 // 0x005D5290
     void UnloadModule();                                         // 0x005D6A50

@@ -46,6 +46,7 @@
 
 #include "gfx/GFxCapabilities.h"
 #include "gfx/GFxLoadVars.h"
+#include "gfx/GASLoadVarsLoaderCtorFunction.h"
 
 #ifdef GFC_XML_EXPOSED
 #ifdef GFC_USE_XML
@@ -1245,6 +1246,7 @@ static void GAS_GlobalIMECommand(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x009325D0
 static void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
 {
 
@@ -1255,7 +1257,7 @@ static void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
         GPtr<GFxIMEManager> imeMgrVar = rootVar->GetIMEManager();
         if (imeMgrVar)
         {
-            GPtr<GASObject> objVar = fnArg.Arg(0).ToObject();
+            GPtr<GASObject> objVar = fnArg.Arg(0).ToObject(fnArg.Env);
             if (objVar)
             {
                 GFxIMECandidateListStyle stVar;
@@ -1497,6 +1499,14 @@ class GASGlobalObject : public GASObject
     }
 };
 
+// The Button and Sound constructor objects both use the same empty native callback.
+// FUNCTION: 0x005BDCF0
+static void EmptyNativeConstructor(const GASFnCall &)
+{
+}
+
+void FUN_009CC4C0(const GASFnCall &fn);
+
 GASGlobalContext::GASGlobalContext(GFxMovieRoot *pRootArg)
 {
 
@@ -1511,8 +1521,8 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *pRootArg)
     GASFunctionRef boolCtorVar(*new GASBooleanCtorFunction(&scVar));
     GASFunctionRef movieClipCtorVar(*new GASCFunctionObject(GASMovieClipProto::GlobalCtor));
     GASFunctionRef functionCtorVar(*new GASFunctionCtorFunction(&scVar));
-    GASFunctionRef soundCtorVar(*new GASCFunctionObject(GASSoundProto::GlobalCtor));
-    GASFunctionRef buttonCtorVar(*new GASCFunctionObject(GASButtonProto::GlobalCtor));
+    GASFunctionRef soundCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
+    GASFunctionRef buttonCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
     GASFunctionRef textFieldCtorVar(*new GASCFunctionObject(GASTextFieldProto::GlobalCtor));
     GASFunctionRef colorCtorVar(*new GASCFunctionObject(GASColorProto::GlobalCtor));
 #ifndef GFC_NO_FXPLAYER_AS_TRANSFORM
@@ -1541,7 +1551,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *pRootArg)
     GASFunctionRef movieClipLdrCtorVar(*new GASMovieClipLoaderCtorFunction(&scVar));
     GASFunctionRef bmpDataCtorVar(*new GASBitmapDataCtorFunction(&scVar));
     GASFunctionRef capabilitiesCtorVar(*new GASCapabilitiesCtorFunction(&scVar));
-    GASFunctionRef loadVarsCtorVar(*new GASCFunctionObject(GASLoadVarsProto::GlobalCtor));
+    GASFunctionRef loadVarsCtorVar(*new GASLoadVarsLoaderCtorFunction(&scVar));
     GASFunctionRef textFormatCtorVar(*new GASTextFormatCtorFunction(&scVar));
 
 #ifdef GFC_XML_EXPOSED
@@ -1700,7 +1710,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *pRootArg)
     pGlobal->SetConstMemberRaw(&scVar, "escapeSpecialHTML", GASValue(GAS_GlobalEscapeSpecialHTML));
     pGlobal->SetConstMemberRaw(&scVar, "unescapeSpecialHTML", GASValue(GAS_GlobalUnescapeSpecialHTML));
     pGlobal->SetConstMemberRaw(&scVar, "updateAfterEvent", GASValue(GAS_GlobalUpdateAfterEvent));
-    pGlobal->SetConstMemberRaw(&scVar, "setInterval", GASValue(GASIntervalTimer::SetInterval));
+    pGlobal->SetConstMemberRaw(&scVar, "setInterval", GASValue(FUN_009CC4C0));
     pGlobal->SetConstMemberRaw(&scVar, "clearInterval", GASValue(GASIntervalTimer::ClearInterval));
     pGlobal->SetConstMemberRaw(&scVar, "setTimeout", GASValue(GASIntervalTimer::SetTimeout));
     pGlobal->SetConstMemberRaw(&scVar, "clearTimeout", GASValue(GASIntervalTimer::ClearTimeout));
@@ -1797,9 +1807,12 @@ GASString GASGlobalContext::FindClassName(GASStringContext *scArg, GASObjectInte
     return GetBuiltin(GASBuiltin_unknown_);
 }
 
+void FUN_0097F310(char *context);
+
+// FUNCTION: 0x00930BF0
 void GASGlobalContext::InitStandardMembers()
 {
-    GFxASCharacter::InitStandardMembers(this);
+    FUN_0097F310(reinterpret_cast<char *>(this));
 }
 
 bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &classNameArg,

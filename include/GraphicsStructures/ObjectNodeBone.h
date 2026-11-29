@@ -50,7 +50,9 @@ class ObjectNodeBoneBlueprint : public ObjectNodeBlueprint
     {
         return sizeof(ObjectNodeBone);
     } // slot 3: the node's size (0x0095E9F0, folded: mov eax, 0x200)
-    virtual ~ObjectNodeBoneBlueprint();              // 0x0058C020
+    virtual ~ObjectNodeBoneBlueprint()
+    {
+    } // Scalar deleting destructor at 0x0058C020.
     virtual void GetMemoryFootprint(int *a, int *b); // 0x005B08E0
     virtual ObjectNode *Instantiate(char **cursor, void *context, Object *owner, Object *crustTarget,
                                     ObjectBlueprint *objectBlueprint,

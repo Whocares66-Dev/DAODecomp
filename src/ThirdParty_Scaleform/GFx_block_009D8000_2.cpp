@@ -522,25 +522,6 @@ void Outer::FUN_009DB970()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009DB990_FUN_009DB990.cpp
-// FUNCTION: 0x009DB990
-void GFxDrawingContext::FUN_009DB990(float width, int color, bool hinting, unsigned scaleFlags, unsigned capFlags,
-                                     unsigned joinFlags, float miterLimit)
-{
-    lineStyle.SetWidth((UInt16)width);
-    lineStyle.SetColor(GColor(color));
-    lineStyle.SetHinting(hinting);
-    lineStyle.SetScaling((GFxLineStyle::LineStyle)scaleFlags);
-    lineStyle.SetCaps((GFxLineStyle::LineStyle)capFlags);
-    lineStyle.SetJoin((GFxLineStyle::LineStyle)joinFlags);
-    lineStyle.SetMiterSize(miterLimit);
-
-    GFxShapeWithStyles *shape = this->shape;
-    shape->lineStyles.Append(&lineStyle);
-    lineStyleIndex = shape->lineStyles.size;
-    dirty = 1;
-}
-
 // From src/ThirdParty_Scaleform/0x009DBD10_FUN_009DBD10.cpp
 // FUNCTION: 0x009DBD10
 void Object::FUN_009DBD10(GRect<float> *out)

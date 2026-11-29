@@ -19,6 +19,11 @@ __declspec(noinline) inline ECBase::ECString::~ECString()
 {
 }
 
+// FUNCTION: 0x004C2510
+__declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseString(other)
+{
+}
+
 // From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
 // FUNCTION: 0x004BF350
 ECBase::ECString ECBase::ECString::operator+(wchar_t ch) const
@@ -662,6 +667,16 @@ bool ECBase::ECString::RemoveInvalidCharacters(bool lowercase, bool addAtDot, bo
     if (removed)
         resize(n);
     return removed;
+}
+
+// FUNCTION: 0x004C4140
+ECBase::ECString::ECString(const char *text) : BaseString(allocator_type())
+{
+    if (text && *text)
+    {
+        std::string value(text);
+        assign(value.begin(), value.end());
+    }
 }
 
 // From src/Core/0x004C42B0_ECBase_ECString_ECString.cpp

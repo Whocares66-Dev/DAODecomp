@@ -12,41 +12,6 @@
 #include "GFxGlyphRasterCache/TextureEventHandler.h" // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
-// From src/ThirdParty_Scaleform/0x009CBE00_FUN_009CBE00.cpp
-struct Value_9CBE00
-{
-    double FUN_00983A20(char *);
-};
-struct Context_9CBE00
-{
-    void FUN_0094E750(int);
-};
-struct State_9CBE00
-{
-    char pad[0x18];
-    char *unk18;
-    int unk1C;
-    Value_9CBE00 *FUN_00983430(unsigned);
-};
-Context_9CBE00 *__fastcall FUN_00930D10(char *);
-// Applies an integer argument to the object obtained from the state.
-// FUNCTION: 0x009CBE00
-void FUN_009CBE00(State_9CBE00 *state)
-{
-    if (state->unk1C >= 1)
-    {
-        Context_9CBE00 *obj = FUN_00930D10(state->unk18);
-        double value = state->FUN_00983430(0)->FUN_00983A20(state->unk18);
-        union {
-            double d;
-            unsigned __int64 u;
-        } bits;
-        bits.d = value;
-        if ((bits.u & 0x7ff0000000000000ui64) != 0x7ff0000000000000ui64 || (bits.u & 0x000fffffffffffffui64) == 0)
-            obj->FUN_0094E750((int)value);
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009CC4C0_FUN_009CC4C0.cpp
 // These headers use the same internal names for independently defined types.
 
@@ -192,8 +157,9 @@ ScaleformObject_9CC4C0 *__fastcall FUN_00930D10(GASEnvironment *);
 
 // Registers a timer for a function or named method and returns its numeric ID.
 // FUNCTION: 0x009CC4C0
-void FUN_009CC4C0(GASFnCall *call)
+void FUN_009CC4C0(const GASFnCall &fn)
 {
+    GASFnCall *call = const_cast<GASFnCall *>(&fn);
     Value *out = reinterpret_cast<Value *>(call->unk04);
     out->FUN_00983360();
     out->type = 0;

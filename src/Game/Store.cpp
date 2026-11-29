@@ -1,5 +1,5 @@
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
-#include "OnlineFeatures.h"
+#include "CResGFF.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_WriteBarrier)
@@ -7,6 +7,7 @@
 #include "Store.h"
 #include "CCParty.h"
 #include "EclipseGame.h"
+#include "OnlineFeatures.h"
 #include "CCPlaceable.h"
 #ifdef GetClassInfo
 #undef GetClassInfo
@@ -19,7 +20,6 @@
 #include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
-#include "CResGFF.h"
 #include "CExoGFF.h"
 #include "CResRef.h"
 #include "ResRef.h"

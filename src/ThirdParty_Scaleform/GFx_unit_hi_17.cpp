@@ -181,27 +181,3 @@ struct State
 };
 // Applies eight numeric arguments to an object's values.
 // From src/ThirdParty_Scaleform/0x009C88C0_FUN_009C88C0.cpp
-// FUNCTION: 0x009C88C0
-void FUN_009C88C0(State *s)
-{
-    if (s->unk8 && s->unk8->f2() == 0x12)
-    {
-        Object *o = s->unk8 ? (Object *)((char *)s->unk8 - 0x10) : 0;
-        if (o)
-            o->unk8->addref(o);
-        s->unk4->FUN_00984200(o);
-        if (s->unk1C > 7)
-        {
-            o->values[0] = ((GASValue *)s->FUN_00983430(0))->FUN_00983A20(s->unk18);
-            o->values[2] = ((GASValue *)s->FUN_00983430(1))->FUN_00983A20(s->unk18);
-            o->values[4] = ((GASValue *)s->FUN_00983430(2))->FUN_00983A20(s->unk18);
-            o->values[6] = ((GASValue *)s->FUN_00983430(3))->FUN_00983A20(s->unk18);
-            o->values[1] = ((GASValue *)s->FUN_00983430(4))->FUN_00983A20(s->unk18);
-            o->values[3] = ((GASValue *)s->FUN_00983430(5))->FUN_00983A20(s->unk18);
-            o->values[5] = ((GASValue *)s->FUN_00983430(6))->FUN_00983A20(s->unk18);
-            o->values[7] = ((GASValue *)s->FUN_00983430(7))->FUN_00983A20(s->unk18);
-        }
-        if (o)
-            o->unk8->release(o, 0);
-    }
-}

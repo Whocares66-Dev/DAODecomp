@@ -54,8 +54,6 @@ __forceinline Fesl::FeslUnknown_00439950::~FeslUnknown_00439950()
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
-
 typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
 typedef AwardResults::Map ErrorMap;
 typedef ErrorMap::base_type ErrorMapBase;
@@ -66,7 +64,10 @@ template <> ErrorMap::fixed_map();
 template <> int &ErrorMapBase::operator[](Fesl::FeslUnknown_00436F30 *const &);
 template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 
-template __forceinline void *eastl::allocate_memory(eastl::allocator &, size_t, size_t, size_t);
+Fesl::FeslUnknown_004384C0::~FeslUnknown_004384C0()
+{
+}
+
 __forceinline Fesl::FeslUnknown_0043AED0::~FeslUnknown_0043AED0()
 {
 }
@@ -651,3 +652,9 @@ void FeslUnknown_00437630::FUN_00441450(FeslUnknown_0041F960 *reply, int)
     }
 }
 } // namespace Fesl
+
+// The award types instantiated above emit the base deleting destructor.
+// FUNCTION: 0x00436F10 Fesl::FeslUnknown_00436F10::`scalar deleting destructor'
+
+// FUNCTION: 0x004384C0 eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear
+template void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();

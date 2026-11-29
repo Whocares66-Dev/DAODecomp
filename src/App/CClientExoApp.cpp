@@ -67,11 +67,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 // Capture single-inheritance 4-byte member pointers before
 // MemberFunctionMessageHandler.h enables full_generality.
-typedef ECBase::ECString (Resources::*ModulePathCall)(const ECBase::ECString &, unsigned char);
-union ModulePathEntry {
-    ECBase::ECString(__stdcall *entry)(const ECBase::ECString &, unsigned char);
-    ModulePathCall member;
-};
 typedef ECBase::ECString (SaveGame::*GetCampaignResourceFn)();
 typedef Quaternion (Quaternion::*ConjugateValueFn)();
 typedef void *(__thiscall *GameObjSlotFn)(CGameObject *);
@@ -1456,9 +1451,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
     filename.append(L".cif");
 
     {
-        ModulePathEntry buildPath = {&Resources::BuildModulePath};
-        path = ECFileAccess::Aliases::Get()->Path((reinterpret_cast<Resources *>(this)->*buildPath.member)(name, 1) +
-                                                  L"\\" + filename);
+        path = ECFileAccess::Aliases::Get()->Path(BuildModulePath(name, 1) + L"\\" + filename);
     }
     ECFileAccess::FileAccess *file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
     if (file == 0 || file->handle == INVALID_HANDLE_VALUE)
@@ -1467,9 +1460,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         {
             delete file;
         }
-        ModulePathEntry buildPath = {&Resources::BuildModulePath};
-        path = ECFileAccess::Aliases::Get()->Path((reinterpret_cast<Resources *>(this)->*buildPath.member)(name, 0) +
-                                                  L"\\" + filename);
+        path = ECFileAccess::Aliases::Get()->Path(BuildModulePath(name, 0) + L"\\" + filename);
         file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
     }
     if (file == 0 || file->handle == INVALID_HANDLE_VALUE)
@@ -1479,9 +1470,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
             delete file;
         }
         name.Assign(L"campaign.cif");
-        ModulePathEntry buildPath = {&Resources::BuildModulePath};
-        path = ECFileAccess::Aliases::Get()->Path((reinterpret_cast<Resources *>(this)->*buildPath.member)(name, 0) +
-                                                  L"\\" + filename);
+        path = ECFileAccess::Aliases::Get()->Path(BuildModulePath(name, 0) + L"\\" + filename);
         file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
     }
 
@@ -2188,4 +2177,51 @@ int CClientExoApp::LoadModuleResources(int /*unused*/)
     LoadModuleRim(L"moduleglobal.rim", -1);
     LoadModuleRim(L"extradesignerscripts.rim", -1);
     return 1;
+}
+
+extern const wchar_t DAT_00ADEF14[];
+
+// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
+// FUNCTION: 0x005D5CF0
+ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
+{
+    ECBase::ECString result;
+    ModuleResourceManager *m = moduleResourceManager;
+    if (m != 0)
+    {
+        result = BuildModulePath(m->loadedModuleName, module);
+        if (alias != DAT_00ADEF14)
+        {
+            result.append(ECFileAccess::Aliases::Get()->Find(alias));
+        }
+        else
+        {
+            result.append(L"\\");
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x005D4550
+ECBase::ECString CClientExoApp::BuildModulePath(const ECBase::ECString &name, unsigned char forWrite)
+{
+    ECBase::ECString result;
+    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+    if (mgr->IsModuleAddInEnabled(name) == true)
+    {
+        bool a, b, flag;
+        mgr->FindAddInFolder(name, &a, &b, &flag);
+        if (flag)
+            result = (L"BUILD_ADDINS:" + name) + L"\\" + L"Module";
+        else
+            result = (L"ADDINS:" + name) + L"\\" + L"Module";
+    }
+    else
+    {
+        if (forWrite)
+            result = (L"WRITE_MODULES:" + name);
+        else
+            result = (L"MODULES:" + name);
+    }
+    return result;
 }

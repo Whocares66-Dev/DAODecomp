@@ -1181,7 +1181,7 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 }
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
-template <> void std::vector<AppearanceSliderEntry>::resize(std::vector<AppearanceSliderEntry>::size_type);
+template __declspec(noinline) void std::vector<AppearanceSliderEntry>::resize(size_type, AppearanceSliderEntry);
 
 // FUNCTION: 0x00739D20
 bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int *msg)

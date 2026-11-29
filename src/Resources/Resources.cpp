@@ -235,11 +235,10 @@ void Resources::Assign(void *other)
 
 // From src/Resources/0x004D58E0_Resources_Resources_copy.cpp
 // FUNCTION: 0x004D58E0
-void *Resources::Resources_copy(void *other)
+__declspec(noinline) Resources::Resources(const Resources &other)
 {
     resource = 0;
-    Assign(other);
-    return this;
+    Assign(const_cast<Resources *>(&other));
 }
 
 // From src/Resources/0x004D5900_Resources_operator.cpp
@@ -313,31 +312,6 @@ Resources Resources::Find(void *name, unsigned int mode)
     if (local.resource != 0)
         WaitLoaded(&local);
     return local;
-}
-
-// From src/Resources/0x005D4550_Resources_BuildModulePath.cpp
-// FUNCTION: 0x005D4550
-ECBase::ECString __stdcall Resources::BuildModulePath(const ECBase::ECString &name, unsigned char forWrite)
-{
-    ECBase::ECString result;
-    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
-    if (mgr->IsModuleAddInEnabled(name) == true)
-    {
-        bool a, b, flag;
-        mgr->FindAddInFolder(name, &a, &b, &flag);
-        if (flag)
-            result = (L"BUILD_ADDINS:" + name) + L"\\" + L"Module";
-        else
-            result = (L"ADDINS:" + name) + L"\\" + L"Module";
-    }
-    else
-    {
-        if (forWrite)
-            result = (L"WRITE_MODULES:" + name);
-        else
-            result = (L"MODULES:" + name);
-    }
-    return result;
 }
 
 // From src/Resources/0x005D4740_Resources_BuildPackagePath.cpp

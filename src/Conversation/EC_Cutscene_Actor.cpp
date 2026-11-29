@@ -2274,6 +2274,18 @@ EC::Cutscene::Actor::~Actor()
 
 typedef EC::Cutscene::Actor::FollowerAniHackEntry FollowerEntry;
 typedef WStringMap<FollowerEntry> FollowerMap;
+
+// FUNCTION: 0x007E0DD0
+template <> FollowerMap::WStringMap(FollowerEntry value)
+{
+    defaultValue = value;
+}
+
+// FUNCTION: 0x007E0E90
+template <> FollowerMap::~WStringMap()
+{
+}
+
 static FollowerMap s_followerAniHackEntries((FollowerEntry()));
 template <> FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
 template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);

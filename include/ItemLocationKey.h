@@ -9,6 +9,10 @@
 // Used when the caller initializes all six key fields.
 struct UninitializedItemLocationKey
 {
+    // Not value-initialized: a tag passed by value stores nothing.
+    UninitializedItemLocationKey()
+    {
+    }
 };
 
 struct ItemLocationKeyHead
@@ -94,9 +98,16 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
         : ItemLocationKeyHead(i, g), ItemLocationKeyTail(ss)
     {
     }
-    ItemLocationKey(__int64 headBits, const ItemLocationKeySlotSet &ss) : ItemLocationKeyTail(ss)
+    // EquipmentItemIteratorImpl::CurrentLocation 0x007972B0: the head, the slot
+    // and set, then the last two words in the executable's order (high first),
+    // as SlotItemLocation::FindItemLocation 0x007F5080 writes them.
+    ItemLocationKey(__int64 headBits, const ItemLocationKeySlotSet &ss)
+        : ItemLocationKeyTail(UninitializedItemLocationKey())
     {
         *reinterpret_cast<__int64 *>(&index) = headBits;
+        *reinterpret_cast<ItemLocationKeySlotSet *>(&slot) = ss;
+        *static_cast<volatile int *>(&field14) = -1;
+        *static_cast<volatile int *>(&field10) = -1;
     }
     ItemLocationKey(const ItemLocationKeyHead &head) : ItemLocationKeyHead(head)
     {

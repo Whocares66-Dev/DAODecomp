@@ -67,6 +67,9 @@
 #include <math.h>
 #include <intrin.h>
 
+// FUNCTION: 0x0046C760 std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy
+template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
+
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
 // constructor's returned this.

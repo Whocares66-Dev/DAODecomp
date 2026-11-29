@@ -1213,7 +1213,7 @@ namespace eastl
     typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::node_type*
     hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoAllocateNode(const value_type& value)
     {
-        node_type* const pNode = (node_type*)allocate_memory(mAllocator, sizeof(node_type), kValueAlignment, kValueAlignmentOffset);
+        node_type* const pNode = (node_type*)allocate_memory<kValueAlignment, kValueAlignmentOffset>(mAllocator, sizeof(node_type));
 
         #if EASTL_EXCEPTIONS_ENABLED
             try
@@ -1239,7 +1239,7 @@ namespace eastl
     typename hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::node_type*
     hashtable<K, V, A, EK, Eq, H1, H2, H, RP, bC, bM, bU>::DoAllocateNodeFromKey(const key_type& key)
     {
-        node_type* const pNode = (node_type*)allocate_memory(mAllocator, sizeof(node_type), kValueAlignment, kValueAlignmentOffset);
+        node_type* const pNode = (node_type*)allocate_memory<kValueAlignment, kValueAlignmentOffset>(mAllocator, sizeof(node_type));
 
         #if EASTL_EXCEPTIONS_ENABLED
             try

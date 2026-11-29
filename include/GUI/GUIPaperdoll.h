@@ -567,6 +567,9 @@ class GUI::GUIPaperdoll::SliderEntry
   public:
     typedef void (GUIPaperdoll::*Setter)(float);
     typedef float (GUIPaperdoll::*Getter)();
+    __forceinline SliderEntry()
+    {
+    }
     __forceinline SliderEntry(int morphId, unsigned int textId, Setter set, Getter get, bool integral, float lo,
                               float hi)
         : id(morphId), text(textId), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi)

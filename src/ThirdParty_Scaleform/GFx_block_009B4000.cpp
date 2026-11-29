@@ -270,36 +270,6 @@ void *FUN_009B5C70(int index)
     return PTR_DAT_00C1A930[index];
 }
 
-// From src/ThirdParty_Scaleform/0x009B5D00_FUN_009B5D00.cpp
-// FUNCTION: 0x009B5D00
-void __fastcall FUN_009B5D00(RefCountedObj **slots)
-{
-    for (unsigned int i = 0; i < 0x8b; ++i)
-    {
-        RefCountedObj *obj = slots[i];
-        if (--obj->refCount == 0)
-            FUN_009802B0(obj);
-        slots[i] = 0;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009B5D30_FUN_009B5D30.cpp
-// FUNCTION: 0x009B5D30
-Outer *Outer::FUN_009B5D30()
-{
-    inner.FUN_00980930();
-    FUN_009B5C80();
-    return this;
-}
-
-// From src/ThirdParty_Scaleform/0x009B5D50_FUN_009B5D50.cpp
-// FUNCTION: 0x009B5D50
-FUN_0091DA20::~FUN_0091DA20()
-{
-    FUN_009B5D00();
-    reinterpret_cast<GLock *>(reinterpret_cast<char *>(this) + 556)->~GLock();
-}
-
 // From src/ThirdParty_Scaleform/0x009B5D70_FUN_009B5D70.cpp
 // FUNCTION: 0x009B5D70
 FUN_009B5D70::FUN_009B5D70(RefCounted *value)

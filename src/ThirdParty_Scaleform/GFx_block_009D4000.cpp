@@ -57,18 +57,6 @@ void __fastcall FUN_009D69C0(int *self, void *, int *item)
     (*(void(__thiscall **)(int *))(*r + 0x6c))(r);
 }
 
-// From src/ThirdParty_Scaleform/0x009D6A40_FUN_009D6A40.cpp
-// FUNCTION: 0x009D6A40
-void __fastcall FUN_009D6A40(int *p)
-{
-    if (--p[17] == 0)
-    {
-        int *object = *(int **)(*p + 0x14);
-        ((void(__thiscall *)(int *))(*(int **)object)[28])(object);
-        p[16] = 0;
-    }
-}
-
 // From src/ThirdParty_Scaleform/0x009D7110_FUN_009D7110.cpp
 // FUNCTION: 0x009D7110
 bool FUN_009D7110(unsigned short *a, unsigned short *b)

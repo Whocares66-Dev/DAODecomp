@@ -18,7 +18,8 @@ class ZStream
     int opaque;                                                                   // +0x28
     int data_type;                                                                // +0x2C
     int adler;                                                                    // +0x30
-    char pad_0034[0x4]; // +0x34 to the end, nothing proves a field
+    unsigned int
+        reserved; // +0x34 (a scalar: a char pad array here makes /GS add a cookie to stack ZStreams, 0x0090CDE0)
 };
 typedef char ZStream_off_nextIn[offsetof(ZStream, nextIn) == 0x0 ? 1 : -1];
 typedef char ZStream_off_avail_in[offsetof(ZStream, avail_in) == 0x4 ? 1 : -1];

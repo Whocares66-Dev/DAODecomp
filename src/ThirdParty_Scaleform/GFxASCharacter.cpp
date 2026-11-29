@@ -2,6 +2,31 @@
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxAction.h"
 
+bool FUN_0097BA20(const GASString &name, GASStringNodeHolder *lowered);
+template <> bool GASStringHash<SByte>::get_CaseCheck(const GASString &key, SByte *value, bool caseSensitive) const;
+
+// FUNCTION: 0x0097ED00
+GFxASCharacter::StandardMember GFxASCharacter::GetStandardMemberConstant(const GASString &name) const
+{
+    UByte member = 0xff;
+    const GASStringNodeHolder &empty = GetGC()->GetBuiltinNodeHolder(GASBuiltin_empty_);
+    GASStringNode *node = empty.pNode;
+    node->AddRef();
+    GASStringNodeHolder lowered = {node};
+    const bool found = FUN_0097BA20(name, &lowered);
+    node = lowered.pNode;
+    if (found)
+    {
+        GASGlobalContext *context = GetGC();
+        context->StandardMemberMap.get_CaseCheck(name, reinterpret_cast<SByte *>(&member), node->Size == 0);
+    }
+    const bool last = --node->RefCount == 0;
+    const StandardMember result = static_cast<StandardMember>(static_cast<SByte>(member));
+    if (last)
+        node->ReleaseNode();
+    return result;
+}
+
 #pragma inline_depth(0)
 bool EmitSetScriptMemberRaw(GFxASCharacter &character, GASStringContext *context, const GASString &name,
                             const GASValue &value, const GASPropFlags &flags)

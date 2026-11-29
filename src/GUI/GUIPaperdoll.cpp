@@ -117,7 +117,7 @@ template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back(const GU
 template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
 template <> void std::vector<ECBase::ECString>::resize(unsigned int n);
 template <> std::vector<ECBase::ECString>::~vector();
-template <> void std::vector<GUI::GUIPaperdoll::Command *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::Command *>::_Tidy();
 template <> void std::vector<unsigned int>::_Tidy() throw();
 template <> void std::vector<GUI::HeadPreset::ModelWeight>::_Tidy();
 template <> void std::vector<GUI::GUIPaperdoll::TattooEntry>::_Tidy();
@@ -4052,7 +4052,6 @@ void GUI::GUIPaperdoll::ResetMorphEditor()
     SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", 4, 0.0f);
 }
 
-// FUNCTION: 0x00809980
 // FUNCTION: 0x00808510
 void GUI::GUIPaperdoll::ApplySliderValues(void *values, bool keep)
 {
@@ -4202,6 +4201,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(void *values, bool keep)
     SetSliderTargetWeight(L"UH_NEC_03a_0", sliders[33], true, 0, keep);
 }
 
+// FUNCTION: 0x00809980
 void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
 {
     ApplySliderValues(&mouthHeight, true);

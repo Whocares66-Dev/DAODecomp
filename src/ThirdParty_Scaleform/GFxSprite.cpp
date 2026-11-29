@@ -254,7 +254,8 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
 
     StackData newStackDataVar;
     newStackDataVar.stackMatrix = stackDataArg.stackMatrix * this->Matrix_1;
-    newStackDataVar.stackColor = stackDataArg.stackColor * this->ColorTransform;
+    newStackDataVar.stackColor = stackDataArg.stackColor;
+    newStackDataVar.stackColor.Concatenate(this->ColorTransform);
 
     GFxSprite *maskVar = GetMask();
     bool maskedVar = false;

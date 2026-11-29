@@ -21,6 +21,7 @@ class GASTransformObject : public GASObject
     friend class GASTransformProto;
     GWeakPtr<GFxMovieRoot> MovieRoot;
     GPtr<GFxCharacterHandle> TargetHandle;
+    void FUN_009C3870(GFxASCharacter *character); // 0x009C3870
 
 #ifndef GFC_NO_FXPLAYER_AS_MATRIX
     GPtr<GASMatrixObject> Matrix;

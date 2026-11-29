@@ -21,8 +21,6 @@ inline Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C3
     entries = other.entries;
 }
 
-template __forceinline void *eastl::allocate_memory(eastl::allocator &, size_t, size_t, size_t);
-
 // FUNCTION: 0x00440E60 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::FeslUnknown_0043C330>>::DoInsertValue
 template void Records::DoInsertValue(Records::iterator, const Records::value_type &);
 

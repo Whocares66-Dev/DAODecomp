@@ -1,6 +1,7 @@
 #include <new>
 #include "gfx/GThreads.h"
 #include "gfx/GMemory.h"
+#include "gfx/GFxRandom.h"
 #include <windows.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -113,7 +114,6 @@ GWaitCondition::GWaitCondition() throw()
 // From src/ThirdParty_Scaleform/0x00931890_FUN_00931890.cpp
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 int **__fastcall FUN_0090F280(int **);
-unsigned long FUN_009B3B00();
 struct Value_931890;
 struct ValueVTable_931890
 {
@@ -153,7 +153,7 @@ unsigned long FUN_00931890(Context_931890 *context)
         ((void(__fastcall *)(Value_931890 *, int))value->unk8[1])(value, 0);
         if (!value->unk14)
         {
-            unsigned long result = FUN_009B3B00();
+            unsigned long result = GFxRandom::NextRandom();
             FUN_0090B0D0(buf, 64, "%d", result);
             value->vtable->set(value, "random", buf);
             return result;
@@ -169,7 +169,7 @@ unsigned long FUN_00931890(Context_931890 *context)
         GMemory::Free(ptr);
         return result;
     }
-    return FUN_009B3B00();
+    return GFxRandom::NextRandom();
 }
 
 // From src/ThirdParty_Scaleform/0x0093A6A0_FUN_0093A6A0.cpp

@@ -694,7 +694,7 @@ namespace eastl
     inline typename ListBase<T, Allocator>::node_type*
     ListBase<T, Allocator>::DoAllocateNode()
     {
-        return (node_type*)allocate_memory(mAllocator, sizeof(node_type), kAlignment, kAlignmentOffset);
+        return (node_type*)allocate_memory<kAlignment, kAlignmentOffset>(mAllocator, sizeof(node_type));
     }
 
 

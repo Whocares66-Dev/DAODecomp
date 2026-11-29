@@ -412,3 +412,30 @@ GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *prototype
     SetMemberRaw(psc, psc->CreateConstString("bottomRight"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
     SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
 }
+
+// FUNCTION: 0x009A8030
+void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASRectangleObject> object;
+    if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != Object_Rectangle || fn.ThisPtr->IsBuiltinPrototype())
+        object = *new GASRectangleObject(fn.Env);
+    else
+        object = static_cast<GASRectangleObject *>(fn.ThisPtr);
+    fn.Result->SetAsObject(object);
+    if (fn.NArgs > 0)
+    {
+        GASValue values[GFxRectangle_NumProperties];
+        values[0] = fn.Arg(0);
+        if (fn.NArgs > 1)
+        {
+            values[1] = fn.Arg(1);
+            if (fn.NArgs > 2)
+            {
+                values[2] = fn.Arg(2);
+                if (fn.NArgs > 3)
+                    values[3] = fn.Arg(3);
+            }
+        }
+        object->SetProperties(fn.Env->GetSC(), values);
+    }
+}

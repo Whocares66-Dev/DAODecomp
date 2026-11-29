@@ -7,12 +7,12 @@
 // MessageFactoryEntry(T::Create, name)): a named local would carry a /GS cookie
 // the exe has not, and member-by-member copies are not its code.
 #include "ECBase/ECString.h"
+#include "Messages/Message.h"
 #include <hash_map>
 #include <map>
 
 namespace Messages
 {
-class Message;
 typedef Message *(*MessageCreator)();
 class MessageFactoryEntry
 {
@@ -20,11 +20,25 @@ class MessageFactoryEntry
     MessageCreator create;
     ECBase::ECString name;
     Message *prototype;
+    MessageFactoryEntry() : create(0), prototype(0)
+    {
+    }
     MessageFactoryEntry(MessageCreator c, const ECBase::ECString &n) : create(c), name(n), prototype(0)
     {
     }
     ~MessageFactoryEntry(); // 0x00474FD0
 };
+
+// Keep calls out of line while allowing the registry's cleanup code to emit
+// the destructor in any translation unit that needs it.
+inline __declspec(noinline) MessageFactoryEntry::~MessageFactoryEntry()
+{
+    if (prototype != 0)
+    {
+        delete prototype;
+    }
+}
+
 // The message headers do not agree yet on Create's return type (void* in most,
 // Message* or the class itself in others); the cast takes any of them and
 // generates no code.
@@ -36,9 +50,7 @@ template <class T> inline MessageCreator CreatorOf()
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> MessageFactoryEntries;
 typedef std::map<unsigned int, Messages::MessageFactoryEntry> BindingTextEntries;
-// the exe has both operator[] out of line (an entry has no default constructor
-// to inline them with)
-template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
+// The executable calls the binding-text subscript out of line.
 template <> Messages::MessageFactoryEntry &BindingTextEntries::operator[](const unsigned int &);
 
 class MessageFactoryRegistry

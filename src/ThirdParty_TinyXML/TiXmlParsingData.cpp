@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stddef.h>
+#include <ctype.h>
 #include "TiXmlParsingData.h"
 #include "TiXmlString.h"
 
@@ -96,6 +97,14 @@ class TiXmlElement : public TiXmlNode
     TiXmlAttributeSet attributeSet;
     const char *Parse(const char *, TiXmlParsingData *, int);
     const char *FUN_004B7B10(const char *, TiXmlParsingData *, int);
+};
+class TiXmlDeclaration : public TiXmlNode
+{
+  public:
+    TiXmlString version;
+    TiXmlString encoding;
+    TiXmlString standalone;
+    virtual const char *Parse(const char *, TiXmlParsingData *, int);
 };
 extern int DAT_00aeed98[];
 extern const char *DAT_00BF45E0[];
@@ -344,4 +353,65 @@ const char *TiXmlElement::Parse(const char *p, TiXmlParsingData *data, int encod
         attributeSet.Add(attrib);
     }
     return p;
+}
+
+// From src/ThirdParty_TinyXML/0x004B8760_TiXmlDeclaration_Parse.cpp
+// FUNCTION: 0x004B8760
+const char *TiXmlDeclaration::Parse(const char *p, TiXmlParsingData *data, int enc)
+{
+    p = SkipWhiteSpace(p, enc);
+    TiXmlDocument *document = GetDocument();
+    if (!p || !*p || !NXU::TiXmlBase::StringEqual(p, "<?xml", true, enc))
+    {
+        if (document)
+            document->SetError(12, 0, 0, enc);
+        return 0;
+    }
+    if (data)
+    {
+        data->Stamp(p, enc);
+        location = data->cursor;
+    }
+    p += 5;
+    version.assign("", 0);
+    encoding.assign("", 0);
+    standalone.assign("", 0);
+    while (p && *p)
+    {
+        if (*p == '>')
+            return p + 1;
+        p = SkipWhiteSpace(p, enc);
+        if (NXU::TiXmlBase::StringEqual(p, "version", true, enc))
+        {
+            TiXmlAttribute attrib;
+            p = attrib.Parse(p, data, enc);
+            const char *value = attrib.value.start();
+            version.assign(value, strlen(value));
+        }
+        else if (NXU::TiXmlBase::StringEqual(p, "encoding", true, enc))
+        {
+            TiXmlAttribute attrib;
+            p = attrib.Parse(p, data, enc);
+            const char *value = attrib.value.start();
+            encoding.assign(value, strlen(value));
+        }
+        else if (NXU::TiXmlBase::StringEqual(p, "standalone", true, enc))
+        {
+            TiXmlAttribute attrib;
+            p = attrib.Parse(p, data, enc);
+            const char *value = attrib.value.start();
+            standalone.assign(value, strlen(value));
+        }
+        else
+        {
+            while (p)
+            {
+                unsigned char c = *p;
+                if (!c || c == '>' || isspace(c) || c == '\n' || c == '\r')
+                    break;
+                ++p;
+            }
+        }
+    }
+    return 0;
 }

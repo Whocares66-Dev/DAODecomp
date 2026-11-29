@@ -171,6 +171,16 @@ namespace eastl
         return EASTLAllocAligned(a, n, alignment, alignmentOffset);
     }
 
+    // Container alignments are constants. Keep them in the instantiation so
+    // VC8 emits only the allocator overload the container actually uses.
+    template <size_t alignment, size_t alignmentOffset, typename Allocator>
+    EASTL_FORCE_INLINE void* allocate_memory(Allocator& a, size_t n)
+    {
+        if(alignment <= 8)
+            return EASTLAlloc(a, n);
+        return EASTLAllocAligned(a, n, alignment, alignmentOffset);
+    }
+
 } // namespace eastl
 
 

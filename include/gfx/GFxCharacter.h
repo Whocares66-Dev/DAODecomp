@@ -86,6 +86,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
         SetTopmostLevelFlag(false);
     }
     void SetDirtyFlag();
+    void FUN_0097B020(); // 0x0097B020
     virtual void UpdateAlphaFlag()
     {
     }

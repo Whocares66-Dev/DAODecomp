@@ -253,19 +253,6 @@ Data **Holder::FUN_00980750(Data **volatile out)
     return dest;
 }
 
-// From src/ThirdParty_Scaleform/0x00980830_FUN_00980830.cpp
-// FUNCTION: 0x00980830
-int *X::FUN_00980830(int *out, const char *s)
-{
-    int n = (int)strlen(s);
-    Node *p = unk0;
-    Node *target = p->unk4;
-    int *v = target->FUN_00980540(p->unk0, p->unk14, s, n);
-    ++v[3];
-    *out = (int)v;
-    return out;
-}
-
 // From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
 // FUNCTION: 0x00981120
 int __fastcall FUN_00981120(void *p)

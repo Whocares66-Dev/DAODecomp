@@ -270,3 +270,37 @@ GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, cons
 {
     InitFunctionMembers(psc, DAT_00B53CE8, prototype);
 }
+
+// FUNCTION: 0x009C61F0
+void GASMatrixProto::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASMatrixObject> object;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == Object_Matrix && !fn.ThisPtr->IsBuiltinPrototype())
+        object = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    else
+        object = *new GASMatrixObject(fn.Env);
+    fn.Result->SetAsObject(object);
+    if (fn.NArgs > 0)
+    {
+        GASStringContext *context = fn.Env->GetSC();
+        object->SetConstMemberRaw(context, "a", fn.Arg(0));
+        if (fn.NArgs > 1)
+        {
+            object->SetConstMemberRaw(context, "b", fn.Arg(1));
+            if (fn.NArgs > 2)
+            {
+                object->SetConstMemberRaw(context, "c", fn.Arg(2));
+                if (fn.NArgs > 3)
+                {
+                    object->SetConstMemberRaw(context, "d", fn.Arg(3));
+                    if (fn.NArgs > 4)
+                    {
+                        object->SetConstMemberRaw(context, "tx", fn.Arg(4));
+                        if (fn.NArgs > 5)
+                            object->SetConstMemberRaw(context, "ty", fn.Arg(5));
+                    }
+                }
+            }
+        }
+    }
+}

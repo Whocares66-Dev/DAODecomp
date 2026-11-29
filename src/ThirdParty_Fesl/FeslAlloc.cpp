@@ -1,5 +1,7 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslAlloc.h"
+#include <EASTL/allocator.h>
 #include <intrin.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -63,6 +65,19 @@ void __stdcall FUN_0041CEC0(void *p, int unused)
         DAT_00C1D9E0->vf08_Free(p, 0);
     else
         free(p);
+}
+
+// FESL's allocation callback only takes a size. Honor an alignment request
+// when the callback's result meets it and release the block otherwise.
+void *eastl::allocator::allocate(size_t size, size_t alignment, size_t offset, int flags)
+{
+    void *memory = FUN_0041CE80(size, flags);
+    if (memory && alignment > 1 && (reinterpret_cast<size_t>(memory) + offset) % alignment != 0)
+    {
+        FUN_0041CEC0(memory, 0);
+        return 0;
+    }
+    return memory;
 }
 
 // FUNCTION: 0x0041E210

@@ -16,7 +16,9 @@ class ObjectNodeEmitterTargetBlueprint : public ObjectNodeBlueprint
     {
         return this;
     } // slot 38: the class cast (Stub::ReturnThis 0x0079AF30)
-    virtual ~ObjectNodeEmitterTargetBlueprint();            // 0x0058C050
+    virtual ~ObjectNodeEmitterTargetBlueprint()
+    {
+    } // Scalar deleting destructor at 0x0058C050.
     virtual void GetMemoryFootprint(int *size, int *extra); // 0x005B0AA0
     virtual ObjectNode *Instantiate(char **cursor, void *auxiliary, Object *owner, Object *target,
                                     ObjectBlueprint *objectBlueprint,

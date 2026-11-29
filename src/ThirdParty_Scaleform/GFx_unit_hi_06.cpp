@@ -105,15 +105,3 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
         result->Release();
     target->Release();
 }
-
-#include "gfx/GFxValue.h"
-
-void FUN_009CBE00(const GASFnCall &fn);
-
-// Forwards a GASFnCall to FUN_009CBE00.
-// From src/ThirdParty_Scaleform/0x009CBE70_FUN_009CBE70.cpp
-// FUNCTION: 0x009CBE70
-void FUN_009CBE70(const GASFnCall &fn)
-{
-    FUN_009CBE00(fn);
-}

@@ -1165,11 +1165,13 @@ void GameModePartyPicker::Update(float dt)
     }
 }
 
-// Orders the stage marks (std::_Sort 0x0076AD50, the functor passed by value;
-// its compare is not in this unit).
+// Orders the stage marks by tag.
 struct Pred
 {
-    bool operator()(CCWayPoint *a, CCWayPoint *b) const;
+    bool operator()(CCWayPoint *a, CCWayPoint *b) const
+    {
+        return static_cast<const CCWayPoint *>(a)->tagText < static_cast<const CCWayPoint *>(b)->tagText;
+    }
 };
 
 static __forceinline void SortStageMarks(ECBase::ECDynArray<CCWayPoint *> &marks, Pred pred)

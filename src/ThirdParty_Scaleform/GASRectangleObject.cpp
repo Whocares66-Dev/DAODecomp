@@ -85,6 +85,26 @@ static void GFxRectangle_SetSize(GASEnvironment *penv, const GASValue &val, GASR
     }
 }
 
+// FUNCTION: 0x009A6860
+void GASRectangleObject::GetProperties(GASEnvironment *penv, GASRect &rect)
+{
+    GASValue values[GFxRectangle_NumProperties];
+    GASStringContext *psc = penv->GetSC();
+    GetConstMemberRaw(psc, "x", &values[GFxRectangle_X]);
+    GetConstMemberRaw(psc, "y", &values[GFxRectangle_Y]);
+    GetConstMemberRaw(psc, "width", &values[GFxRectangle_Width]);
+    GetConstMemberRaw(psc, "height", &values[GFxRectangle_Height]);
+
+    volatile GASNumber width = values[GFxRectangle_Width].ToNumber(penv);
+    GASNumber height = values[GFxRectangle_Height].ToNumber(penv);
+    GASNumber x = values[GFxRectangle_X].ToNumber(penv);
+    GASNumber y = values[GFxRectangle_Y].ToNumber(penv);
+    rect.Left = x;
+    rect.Top = y;
+    rect.Right = width + x;
+    rect.Bottom = y + height;
+}
+
 // FUNCTION: 0x009A74B0
 static GASValue GFxRectangle_GetTopLeft(GASEnvironment *penv, GASRect r)
 {
