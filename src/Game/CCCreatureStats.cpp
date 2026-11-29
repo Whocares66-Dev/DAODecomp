@@ -765,6 +765,59 @@ void CCCreatureStats::AddToCurrent(int property, float value, int flag)
     NotifyPropertyChanged(property, oldValue, flag);
 }
 
+// FUNCTION: 0x0071B3C0
+void CCCreatureStats::ApplyItemStats(CCItem *item, float scale)
+{
+    C2DASource *itemStats = g_rules->gdaStore->FindTable(0x6e);
+    C2DASource *propertyTable = g_rules->gdaStore->FindTable(0x6d);
+    C2DASource *baseItems = g_rules->gdaStore->FindTable(0x59);
+    C2DASource *materialScaling = g_rules->gdaStore->FindTable(0x9f);
+    if (!itemStats || !baseItems || !propertyTable || !materialScaling)
+        return;
+
+    const int rowCount = propertyTable->vf14();
+    int materialRow = 0;
+    const int materialType = item->materialType.Get();
+    baseItems->GetIntByRowId(materialType, 0x56bce3d9, &materialRow);
+    int row;
+    // VC8 folds these equivalent row guards after allocating the loop index.
+    if (itemStats != baseItems)
+    {
+        row = 0;
+        if (rowCount <= row)
+            return;
+    }
+    else
+    {
+        row = 0;
+        if (rowCount <= row)
+            return;
+    }
+    do
+    {
+        int propertyId = 0;
+        propertyTable->GetIntByRowIndex(row, 0xd6505aa1, &propertyId);
+        if (!propertyId)
+            continue;
+
+        ECBase::ECString columnName;
+        propertyTable->GetStringByRowIndex(row, 0xb49ca166, &columnName);
+        const unsigned int columnHash = columnName.ToLowerAscii().Crc32();
+
+        float baseValue = 0.0f;
+        const unsigned short baseItem = item->GetBaseItem();
+        itemStats->GetFloatByRowId(baseItem, columnHash, &baseValue);
+        float multiplier = 1.0f;
+        materialScaling->GetFloatByRowId(materialRow, columnHash, &multiplier);
+        if (multiplier <= 0.0f)
+            multiplier = 1.0f;
+
+        const float itemValue = multiplier * baseValue;
+        const float modifier = itemValue * scale;
+        AddModifier(propertyId, modifier, 1);
+    } while (++row < rowCount);
+}
+
 // FUNCTION: 0x0071B970
 void CCCreatureStats::ReapplyPassivesForCondition()
 {
