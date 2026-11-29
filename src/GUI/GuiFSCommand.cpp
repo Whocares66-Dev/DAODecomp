@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include "WideStringStream.h"
 #include "CRules.h"
+#include "C2DASource.h"
 #include "CClientExoApp.h"
 #include "CCCreature.h"
 #include "CCItem.h"
@@ -997,6 +998,110 @@ void GuiFSCommand::GetItemStat(GuiMovie *movie, const char *name)
     {
         movie->SetFSCommandReturnValue(GFxValue((Double)item->GetStat(stat)));
     }
+}
+
+// out of line in the exe (0x005DE880)
+template <> unsigned int std::vector<SmartData::Attribute<int> >::size() const;
+
+// out of line in the exe (0x0053CC40), its body visible in this unit
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+{
+    return this->value;
+}
+
+// FUNCTION: 0x00715440
+void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
+{
+    ECBase::ECString arg(name);
+    WideStringStream ss;
+    ss << name;
+    ECBase::ECString result;
+    unsigned int itemId = 0xFFFFFFFF;
+    ss.stream >> itemId;
+    unsigned int creatureId = 0xFFFFFFFF;
+    ss.stream >> creatureId;
+
+    ECBase::ECString prefix = *LocString(0x5213a).GetText() + ": ";
+    CCItem *item = g_clientExoApp->GetItemById(itemId);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
+    if (item != 0)
+    {
+        if (!item->IgnoresRequirements())
+        {
+            for (int i = 0; i < item->GetRequirementCount(); ++i)
+            {
+                float value = 0.0f;
+                int property = 0;
+                bool meets = true;
+                // Reconstruction workaround, not recovered source: never runs and emits no code. The
+                // original keeps meets in memory with its `true` stored before GetRequirement; taking
+                // its address in dead code (likely a compiled-out debug macro) does the same in VC8.
+                if (false)
+                    ss.stream >> meets;
+                item->GetRequirement(i, &property, &value, creature);
+                if (property != 0)
+                {
+                    if (creature != 0)
+                        meets = creature->MeetsItemRequirement(item, i);
+                    int strref = 0;
+                    ECBase::ECString desc = prefix + ECBase::ECString((long)value, (const wchar_t *)0);
+                    C2DASource *table = g_rules->gdaStore->FindTable(0x62);
+                    if (table != 0)
+                    {
+                        table->GetIntByRowId(property, 0xafea8efb, &strref);
+                        if (strref == 0)
+                        {
+                            ECBase::ECString text;
+                            table->GetStringByRowId(property, 0x1f872a59, &text);
+                            desc.append(L" ?(" + text + L")");
+                        }
+                        else
+                        {
+                            desc.append(L" " + *LocString(strref).GetText());
+                        }
+                    }
+                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
+                }
+            }
+        }
+        C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
+        if (table != 0)
+        {
+            ECBase::ECDynArray<SmartData::Attribute<int> > &props = *item->properties.GetValueAddress();
+            for (unsigned int i = 0; i < props.size(); ++i)
+            {
+                int propType = 0;
+                table->GetIntByRowId(props[i].Get(), 0x4fe5e973, &propType);
+                if (propType == 3)
+                {
+                    int strref = 0;
+                    ECBase::ECString desc;
+                    table->GetIntByRowId(props[i].Get(), 0xb133f6f9, &strref);
+                    if (strref == 0)
+                    {
+                        ECBase::ECString text;
+                        table->GetStringByRowId(props[i].Get(), 0xb49ca166, &text);
+                        desc = L"?(" + text + L")";
+                    }
+                    else
+                    {
+                        desc = *LocString(strref).GetText();
+                    }
+                    bool meets = true;
+                    if (creature != 0)
+                    {
+                        meets = creature->MeetsItemPropertyCondition(item, i);
+                    }
+                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
+                }
+            }
+        }
+        if (creature != 0 && item->GetEquippableSlots() != 0 && !creature->HasEquippableSlotMatch(item))
+        {
+            result.append(L"0;CANNOT_EQUIP_ON_CREATURE;");
+        }
+    }
+    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
 // FUNCTION: 0x00715CA0

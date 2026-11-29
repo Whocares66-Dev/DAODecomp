@@ -1,3 +1,5 @@
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadBarrier, _ReadWriteBarrier)
 #include "Gff4/File.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
@@ -510,6 +512,234 @@ bool Gff4::File::IsBlockSizeValid(Block *block)
             }
         }
     }
+    return true;
+}
+
+// Gff4::TypeWord::IsGenericReference (0x004D9480, matched in src/Resources/TypeWord.cpp): its body
+// sits ahead of ConvertValue in the original unit; with it visible VC8 keeps srcType in a register.
+inline __declspec(noinline) int Gff4::TypeWord::IsGenericReference() const
+{
+    bool flag = ((value >> 0x1d) & 1) != 0;
+    unsigned int lo = value & 0xffff;
+    if (flag)
+    {
+        if (lo == 0xffff)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Takes the child block stored at offset out of this block (zero if none) and clears the offset word.
+// FUNCTION: 0x004DC210
+bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
+{
+    typedef Map<unsigned int, Block *> ChildMap;
+    *child = 0;
+    if (children)
+    {
+        ChildMap::Iterator result = static_cast<ChildMap *>(children)->TryFind(offset);
+        if (result.valid)
+        {
+            *child = result.it->second;
+            static_cast<ChildMap *>(children)->entries.erase(result.it);
+        }
+        if (static_cast<ChildMap *>(children)->entries.size() == 0)
+        {
+            delete static_cast<ChildMap *>(children);
+            children = 0;
+        }
+    }
+    WriteUint32(offset, &DAT_00AF0F9C);
+    return true;
+}
+
+static __forceinline unsigned char IsReferenceValue(unsigned word)
+{
+    return (unsigned char)(word >> 29) & 1;
+}
+
+static __forceinline unsigned char IsGenericValue(unsigned word)
+{
+    if (IsReferenceValue(word) && (word & 0xffff) == 0xffff)
+        return 1;
+    return 0;
+}
+
+static __forceinline const Gff4::Field *FindCorrespondingField(Gff4::TemplateView &view, const Gff4::Field &field)
+{
+    unsigned id = field.unk0;
+    return view.FindFieldById(id);
+}
+
+static __forceinline unsigned AddFieldOffset(unsigned base, unsigned offset)
+{
+    unsigned result = base + offset;
+    return result;
+}
+
+// Moves the child block stored at `input` in src over to `out`, converting it to `target`;
+// a generic reference also records the converted block's type word at dstOffset.
+static __forceinline bool AdoptChild(Gff4::File *self, Gff4::File *srcFile, Gff4::Block *src, unsigned input,
+                                     bool valid, unsigned target, Gff4::File *dstFile, Gff4::Block *out,
+                                     unsigned childOffset, unsigned dstOffset, const Gff4::TypeWord &dstType,
+                                     unsigned char dstList)
+{
+    using namespace Gff4;
+    Block *child = 0;
+    Block *converted = 0;
+    Block *result = 0;
+    if (src->RemoveChild(input, &child))
+    {
+        if (valid)
+        {
+            Block *taken = child;
+            if (self->ConvertToType(taken, srcFile, TypeWord(target), dstFile, &converted))
+            {
+                result = converted;
+                out->SetChild(childOffset, result);
+            }
+            else
+            {
+                if (taken)
+                {
+                    taken->Clear();
+                    delete taken;
+                }
+                return false;
+            }
+        }
+        else
+        {
+            Block *discarded = child;
+            if (discarded)
+            {
+                discarded->Clear();
+                delete discarded;
+            }
+        }
+    }
+    if ((unsigned char)dstType.IsGenericReference() && !dstList && result)
+    {
+        unsigned actualType = result->typeWord;
+        out->WriteUint32(dstOffset, &actualType);
+        return true;
+    }
+    return true;
+}
+
+// FUNCTION: 0x004DCF00
+bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, TypeWord srcType, File *dstFile,
+                              Block *dst, unsigned dstOffset, TypeWord dstType)
+{
+    TemplateView srcView;
+    TemplateView dstView;
+    unsigned char srcList = (srcType.value >> 31) & 1;
+    if (!srcList && !IsGenericValue(srcType.value) && !IsReferenceValue(srcType.value))
+    {
+        unsigned dstWord = dstType.value;
+        if ((unsigned char)(srcType.value >> 30) & 1)
+        {
+            if (((unsigned char)(dstWord >> 30) & 1) && !((unsigned char)(dstWord >> 31) & 1) &&
+                !((unsigned char)(dstWord >> 29) & 1) && StructTypesMatch(srcFile, srcType, dstFile, dstType))
+            {
+                srcFile->GetTemplateView(&srcView, srcType.value & 0xffff);
+                dstFile->GetTemplateView(&dstView, dstWord & 0xffff);
+                unsigned count = srcView.GetFieldCount();
+                unsigned i = 0;
+                if (i < count)
+                {
+                    do
+                    {
+                        const Field &from = *static_cast<const Field *>(srcView.GetFieldByIndex(i));
+                        const Field *__restrict to = FindCorrespondingField(dstView, from);
+                        if (to)
+                        {
+                            unsigned fromType = from.typeWord, toType = to->typeWord;
+                            unsigned fromOffset = from.unk08, toOffset = to->unk08;
+                            _ReadBarrier();
+                            const unsigned fromAbsolute = AddFieldOffset(srcOffset, fromOffset);
+                            const unsigned toAbsolute = AddFieldOffset(dstOffset, toOffset);
+                            if (!ConvertValue(srcFile, src, fromAbsolute, TypeWord(fromType), dstFile, dst, toAbsolute,
+                                              TypeWord(toType)))
+                                return false;
+                        }
+                    } while (++i < count);
+                    return true;
+                }
+            }
+        }
+        else if ((srcType.value & 0xffff) == (dstWord & 0xffff) && dstWord == (dstWord & 0xffff))
+        {
+            unsigned size = srcFile->GetTypeSize(srcType);
+            memcpy(static_cast<char *>(dst->data) + dstOffset, static_cast<const char *>(src->data) + srcOffset, size);
+            {
+                Block *scalarChild = 0;
+                if (srcType.value == 14)
+                {
+                    if (src->RemoveChild(srcOffset, &scalarChild) && scalarChild)
+                        dst->SetChild(dstOffset, scalarChild);
+                }
+                else if (srcType.value == 17)
+                {
+                    if (src->RemoveChild(srcOffset + 4, &scalarChild) && scalarChild)
+                    {
+                        dst->SetChild(dstOffset + 4, scalarChild);
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        unsigned dstWord = dstType.value;
+        unsigned char dstList = (unsigned char)(dstWord >> 31) & 1;
+        if (srcList == dstList)
+        {
+            unsigned char srcReference = (srcType.value >> 29) & 1;
+            int srcGeneric = srcReference && (srcType.value & 0xffff) == 0xffff;
+            unsigned char dstReference = (unsigned char)(dstWord >> 29) & 1;
+            int dstGeneric = dstReference && (dstWord & 0xffff) == 0xffff;
+            if ((unsigned char)srcGeneric == (unsigned char)dstGeneric && srcReference == dstReference &&
+                (!((unsigned char)(srcType.value >> 30) & 1) || StructTypesMatch(srcFile, srcType, dstFile, dstType)))
+            {
+                bool valid = true;
+                unsigned translated = dstWord;
+                unsigned childOffset = dstOffset;
+                unsigned target = dstWord, input = srcOffset;
+                if (!srcList)
+                {
+                    if ((unsigned char)srcType.IsGenericReference())
+                    {
+                        unsigned actualType = src->ReadUint32Checked(input, srcType);
+                        if ((unsigned char)(actualType >> 30) & 1)
+                        {
+                            valid = TranslateStructType(srcFile, actualType, dstFile, &translated);
+                            target = translated;
+                        }
+                        else
+                        {
+                            target = actualType;
+                        }
+                        input += 4;
+                        childOffset = dstOffset + 4;
+                    }
+                    else
+                    {
+                        if (!srcReference)
+                            return false;
+                        target &= 0xdfffffff;
+                    }
+                }
+
+                return AdoptChild(this, srcFile, src, input, valid, target, dstFile, dst, childOffset, dstOffset,
+                                  dstType, dstList);
+            }
+        }
+    }
+    _ReadWriteBarrier();
     return true;
 }
 

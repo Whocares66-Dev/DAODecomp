@@ -6,7 +6,7 @@ namespace Math
 {
 class Vector4f;
 class VectorUA4f;
-}
+} // namespace Math
 namespace ECBase
 {
 class ECString;
@@ -83,17 +83,17 @@ class StructReader
     void *ReadListById(void *out, unsigned int fieldId);
     bool HasField(unsigned int fieldId);
     unsigned int ReadDword(void *field, unsigned int *value);
-    unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
+    __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
     void *ReadWString(void *out, void *field, void *defaultText);
     float ReadFloat(void *field, float *defaultValue);
     unsigned char ReadByte(void *field, unsigned char *defaultValue);
     ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
     void *ReadWStringById(void *out, unsigned int fieldId, void *defaultText);
-    float ReadFloatById(unsigned int fieldId, float *defaultValue);
+    __declspec(noalias) float ReadFloatById(unsigned int fieldId, float *defaultValue);
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
     void *ReadStructById(void *out, unsigned int id);
     StructReader ReadStructById(unsigned int id);
-    void *ReadFloatVector4(void *out, void *field, float *defaultValue);
+    __declspec(noalias) void *ReadFloatVector4(void *out, void *field, float *defaultValue);
     void *ReadFloatVector4(void *out, void *field, void *defaultValue);
     // MakeListReader writes the start of the image data and the list's byte offset.
     struct ListPointer

@@ -1027,6 +1027,125 @@ void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, 
     }
 }
 
+static __forceinline CVirtualMachineCmdImplementer *GetCommandImplementer(CVirtualMachine *vm)
+{
+    return vm->implementer;
+}
+
+static __forceinline CVirtualMachine *GetVirtualMachine(ScriptDebugger *debugger)
+{
+    return debugger->owner;
+}
+
+static __forceinline int GetReturnDepth(CVirtualMachine *vm)
+{
+    return vm->returnDepth;
+}
+
+// FUNCTION: 0x00A3F6F0
+void ScriptDebugger::SendFrameVariables(int frame)
+{
+    for (int i = 0; i < count_7C; ++i)
+        seenInFrame[i] = 0;
+    buf10[0] = 'G';
+    buf10[1] = '3';
+    buf10[2] = 'C';
+    buf10[3] = 'e';
+    CVirtualMachine *vm = owner;
+    sendLength = 4;
+    vm->implementer->SendToDebugger(buf10, 4);
+
+    int framePC;
+    int count;
+    int parameter;
+    int var;
+    CVirtualMachine *machine;
+    int limit;
+    if (frame == 0)
+    {
+        framePC = *programCounter;
+    }
+    else
+    {
+        if (frame < 1 || frame > (limit = (machine = owner)->returnDepth) - 1)
+            return;
+        _ReadWriteBarrier();
+        int returnDepth = machine->returnDepth;
+        framePC = machine->returnAddresses[returnDepth - frame];
+    }
+    int pc = *programCounter;
+    int function = FindFunction(pc);
+    machine = owner;
+    int base = machine->stack.sp;
+    int bytes = GetFrameLocalsSize(function, pc);
+    int depth = GetReturnDepth(GetVirtualMachine(this));
+    int remaining = frame;
+    while (remaining > 0)
+    {
+        --remaining;
+        --depth;
+        base -= bytes >> 2;
+        machine = owner;
+        int callerPC = machine->returnAddresses[depth];
+        function = FindFunction(callerPC);
+        bytes = GetFrameLocalsSize(function, callerPC);
+    }
+    int baseSlot = base - (bytes >> 2);
+    ECBase::ECString *returnTypes = functionReturnTypes;
+    int minOffset = GetTypeSize(returnTypes[function]) ? 0 : -1;
+    int sequence = 1;
+    {
+        ECBase::ECString id;
+        ECBase::ECString::Format(&id, L"%d", sequence);
+        ECBase::ECString name(L"OBJECT_SELF");
+        ECBase::ECString value;
+        if (GetCommandImplementer(owner)->selfValid == 1)
+        {
+            CVirtualMachine *self = owner;
+            ECBase::ECString::Format(&value, L"%08x", GetCommandImplementer(self)->selfId);
+        }
+        else
+            ECBase::ECString::Format(&value, L"%08x", ~0u);
+        ECBase::ECString type(L"o");
+        SendVariable(&id, &name, &value, &type, -1);
+    }
+    {
+        // Declared for the variable loops; never used.
+        ECBase::ECString name;
+        ECBase::ECString type;
+        count = functionParameterCounts[function];
+        for (parameter = 0; parameter < count; ++parameter)
+        {
+            var = FindFunctionVariable(function, parameter);
+            int slot = (localStackOffsets[var] >> 2) + baseSlot;
+            if (localStackOffsets[var] > minOffset)
+                minOffset = localStackOffsets[var];
+            ++sequence;
+            ECBase::ECString value = FormatValue(slot, functionParameterTypes[function][parameter]);
+            ECBase::ECString id;
+            ECBase::ECString::Format(&id, L"%d", sequence);
+            SendVariable(&id, &localNames[var], &value, &functionParameterTypes[function][parameter], slot);
+        }
+        var = FindNextVariableInScope(function, framePC, minOffset);
+        while (var != -1)
+        {
+            int offset = localStackOffsets[var];
+            int slot = (offset >> 2) + baseSlot;
+            ++sequence;
+            ECBase::ECString value = FormatValue(slot, localTypes[var]);
+            ECBase::ECString id;
+            ECBase::ECString::Format(&id, L"%d", sequence);
+            SendVariable(&id, &localNames[var], &value, &localTypes[var], slot);
+            var = FindNextVariableInScope(function, framePC, offset);
+        }
+    }
+    for (int i = 0; i < count_7C; ++i)
+    {
+        if (flagsA[i] == 0 && seenInFrame[i] == 0)
+            flagsA[i] = 1;
+    }
+}
+
 // FUNCTION: 0x00A3FC30
 void ScriptDebugger::SendStringLists()
 {

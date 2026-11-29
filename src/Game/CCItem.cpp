@@ -127,6 +127,7 @@ template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const 
 template <> int ECBase::ECDynArray<SmartData::Attribute<int> >::IndexOf(const SmartData::Attribute<int> &value);
 
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
+template <> void std::vector<int>::push_back(const int &value);
 
 template <>
 inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
@@ -1577,13 +1578,13 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
 }
 
 // FUNCTION: 0x00756950
-void CCItem::CollectProperties(std::vector<unsigned int> *out, char includeRunes)
+void CCItem::CollectProperties(ECBase::ECDynArray<int> *out, char includeRunes)
 {
     unsigned int i = 0;
     for (; i < properties.GetValueAddress()->InlineSize(); ++i)
     {
-        unsigned int id = (*properties.GetValueAddress())[i].Get();
-        if (static_cast<ECBase::ECDynArray<unsigned int> *>(out)->IndexOf(id) == -1)
+        int id = (*properties.GetValueAddress())[i].Get();
+        if (out->IndexOf(id) == -1)
             out->push_back(id);
     }
     if (includeRunes == 1)

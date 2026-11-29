@@ -31,6 +31,7 @@
 #include "CCPlayer.h"
 #include "CCCreature.h"
 #include "SaveGame.h"
+#include "Gff4/Field.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -1314,4 +1315,109 @@ int CCModule::Load()
     vf64();
     loadTickCount = GetTickCount();
     return 0;
+}
+
+static __forceinline Gff4::Field *CampaignFieldById(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return reader.GetTemplateView(&view)->FindFieldById(id);
+}
+
+static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader &reader, unsigned int id,
+                                                              const Pathfinding::Vector4f &fallback)
+{
+    Pathfinding::Vector4f out;
+    reader.ReadFloatVector3(&out, CampaignFieldById(reader, id), &fallback.x);
+    return out;
+}
+
+static __forceinline Gff4::StructReader ReadCampaignStruct(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::StructReader out;
+    reader.GetStructField(&out, CampaignFieldById(reader, id));
+    return out;
+}
+
+static __forceinline Gff4::ListReader ReadCampaignListField(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::ListReader out;
+    reader.ReadList(&out, CampaignFieldById(reader, id));
+    return out;
+}
+
+static __forceinline unsigned int CampaignListCount(const Gff4::ListReader &list)
+{
+    if (list.first)
+        return *list.first;
+    return 0;
+}
+
+static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
+{
+    Gff4::Field *field = CampaignFieldById(row, 0xcdc);
+    if (field)
+    {
+        int offset = *reinterpret_cast<const int *>(row.dataPtr + field->unk08);
+        if (offset != -1)
+        {
+            unsigned int image = reinterpret_cast<unsigned int>(row.image);
+            return Gff4::ListReader(image + row.image->dataBase + offset, image, row.imageSize,
+                                    (unsigned short)field->typeWord);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, -1);
+}
+
+// FUNCTION: 0x00604E30
+void CCModule::LoadCampaignCif()
+{
+    Gff4::ImageView image;
+    unsigned int size = res.Size();
+    image.data = res.Data();
+    image.size = size;
+    if (!image.IsValid())
+        return;
+
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWString(root.ReadWStringById(0x42cc, L""));
+    arrival.areaTag = root.ReadWStringById(0x42cd, L"");
+    arrival.position = ReadCampaignVector(root, 0x42ce, Pathfinding::Vector4f(0, 0, 0));
+    arrival.facing = ReadCampaignVector(root, 0x42cf, Pathfinding::Vector4f(1, 0, 0));
+    ReadScriptVariablesFromCifs();
+    variableTable.ReadFromListField17000(&root, 1, false);
+
+    CResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
+    static_cast<ResRef *>(eventName)->ToString(&eventScriptName);
+    CResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
+    static_cast<ResRef *>(clientEventName)->ToString(&clientEventScriptName);
+    if (idInfo)
+    {
+        ::operator delete(idInfo);
+        idInfo = 0;
+    }
+
+    unk30C = ReadCampaignStruct(root, 0xcda);
+    areaListReader = ReadCampaignListField(unk30C, 0xcdc);
+    unsigned int count = CampaignListCount(areaListReader);
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        Gff4::StructReader row = areaListReader.GetStructElement(i);
+        if (row.dataPtr)
+        {
+            Gff4::ListReader list = CampaignAreaRows(row);
+            for (unsigned int j = 0; j < CampaignListCount(list); ++j)
+            {
+                Gff4::StructReader item = list.GetStructElement(j);
+                if (item.dataPtr)
+                    areaMap.Insert(item.ReadWStringById(0xcdd, ECBase::ECString()), i);
+            }
+        }
+    }
+
+    ReadCifAreaLists();
+    ReadRimTreesFromCifs(&root);
+    g_clientExoApp->RunScriptOnControlledCreature(&clientEventScriptName);
+    for (unsigned int k = 0; k < unk278.InlineSize(); ++k)
+        g_clientExoApp->RunScriptOnControlledCreature(&unk278[k]);
 }

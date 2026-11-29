@@ -2578,6 +2578,109 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     return 1;
 }
 
+#include "Gff4/BlockRef.h"
+namespace Math
+{
+bool __cdecl IsWithinTolerance(float a, float b, float tolerance);
+}
+
+// FUNCTION: 0x00683380
+int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr)
+{
+    Gff4::BlockRef list;
+    Gff4::BlockRef item;
+    list.block = 0;
+    list.blockOffset = 0;
+    list.offset = 0;
+    item.block = 0;
+    item.blockOffset = 0;
+    item.offset = 0;
+    Gff4::BlockRef temp;
+    unsigned int handle;
+    int success;
+    char gffList[20];
+
+    if (saveStructPtr->block)
+    {
+        list = *saveStructPtr->GetStructListField(&temp, 0x3e8a);
+        if (list.block)
+        {
+            unsigned int count = list.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                item = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
+                if (!item.block)
+                    continue;
+                int id = item.GetRawDword(0x17, ~0u);
+                CCPlaceable *placeable = new CCPlaceable(id);
+                if (!placeable)
+                    continue;
+                placeable->noObjectId = 0;
+                if (!placeable->LoadFromAreaInstance(0, 0, &item, 1, 0))
+                {
+                    delete placeable;
+                    continue;
+                }
+                int room1 = -1, room2 = -1;
+                if (GetList(gffList, areStruct, "PlaceableList"))
+                {
+                    for (unsigned int j = 0; j < GetListCount(gffList); ++j)
+                    {
+                        if (GetListElement(&handle, gffList, j) && GetStructType(&handle) == 9)
+                        {
+                            float x = ReadFieldFLOAT(&handle, "XPosition", &success, 0.0f);
+                            float y = ReadFieldFLOAT(&handle, "YPosition", &success, 0.0f);
+                            float placeableX = placeable->position.x;
+                            if (!(x + 9.999999974752427e-07 < placeableX) && x - 9.999999974752427e-07 <= placeableX &&
+                                Math::IsWithinTolerance(y, placeable->position.y, 9.999999974752427e-07f))
+                            {
+                                int r1 = placeable->roomId1;
+                                room1 = ReadFieldINT(&handle, "RoomID1", &success, r1);
+                                int r2 = placeable->roomId2;
+                                room2 = ReadFieldINT(&handle, "RoomID2", &success, r2);
+                                break;
+                            }
+                        }
+                    }
+                }
+                int *rooms = &placeable->roomId1;
+                rooms[0] = room1;
+                rooms[1] = room2;
+                waitingPlaceables.push_back(placeable);
+                if (placeable->trapFlag)
+                    reinterpret_cast<std::vector<unsigned long> &>(trapIds).push_back(
+                        placeable->CGameObject_data.Get());
+            }
+            return 1;
+        }
+    }
+    if (GetList(gffList, areStruct, "PlaceableList"))
+    {
+        for (unsigned int i = 0; i < GetListCount(gffList); ++i)
+        {
+            if (GetListElement(&handle, gffList, i) && GetStructType(&handle) == 9)
+            {
+                CCPlaceable *placeable = new CCPlaceable(-1);
+                if (!placeable)
+                    continue;
+                placeable->noObjectId = 0;
+                if (!placeable->LoadFromAreaInstance(this, &handle, &item, 1, 0))
+                {
+                    delete placeable;
+                }
+                else
+                {
+                    waitingPlaceables.push_back(placeable);
+                    if (placeable->trapFlag)
+                        reinterpret_cast<std::vector<unsigned long> &>(trapIds).push_back(
+                            placeable->CGameObject_data.Get());
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 #include "CClientOptions.h"
 
 extern CClientOptions *g_ClientOptions;

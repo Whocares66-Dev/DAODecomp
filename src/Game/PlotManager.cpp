@@ -673,3 +673,96 @@ PlotManager::~PlotManager()
 {
     Clear();
 }
+
+typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotHashMap;
+
+static __forceinline void ReadPlotFlags(PlotEntry &entry, Gff4::BlockRef &item)
+{
+    entry.a2 = item.GetRawDword(0x4013, 0u);
+    entry.a3 = item.GetRawDword(0x4014, 0u);
+    entry.a4 = item.GetRawDword(0x4015, 0u);
+    entry.a5 = item.GetRawDword(0x4016, 0u);
+}
+
+// FUNCTION: 0x0075E300
+void PlotManager::Load(void *saveStruct)
+{
+    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStruct);
+    if (!save->block)
+        return;
+
+    Gff4::BlockRef list;
+    save->GetStructListField(&list, 0x4011);
+    if (list.block)
+    {
+        unsigned int count = list.GetListCount();
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::BlockRef temp;
+            Gff4::BlockRef *__restrict element = static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
+            Gff4::BlockRef item = *element;
+            if (item.block)
+            {
+                void *const empty = 0;
+                ECBase::ECString key = item.GetStringById(0x4012, &empty);
+                if (!plots.map.empty() && reinterpret_cast<PlotHashMap &>(plots).find(key) != plots.map.end())
+                {
+                    ReadPlotFlags(*plots.FindOrDefault(key), item);
+                }
+                else
+                {
+                    PlotEntry entry;
+                    entry.a1 = -1;
+                    entry.a0 = -1;
+                    ReadPlotFlags(entry, item);
+                    reinterpret_cast<PlotHashMap &>(plots)[key] = entry;
+                }
+            }
+        }
+    }
+
+    ECBase::ECDynArray<ECBase::ECString> unread(0);
+    if (save->HasField(0x4089))
+    {
+        Gff4::BlockRef names;
+        save->GetStructFieldRef(&names, 0x4089);
+        unsigned int count = names.GetListCount();
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            ECBase::ECString s = names.GetListElementString(i);
+            unread.push_back(s);
+        }
+    }
+
+    Journal *journal = g_clientExoApp->GetJournal();
+    if (journal)
+    {
+        PlotMap::Cursor cur = plots.First();
+        while (cur.second)
+        {
+            PlotEntry &entry = plots.GetValue(cur);
+            if (entry.a0 != -1)
+            {
+                Resources res(resources[entry.a0]);
+                Plots p(res.Data(), res.Size());
+                if (reinterpret_cast<Plots *>(this)->IsCodexType(p.GetPlotEntryType(entry.a1)))
+                {
+                    ECBase::ECString name(p.GetPlotTemplateResRef(entry.a1));
+                    for (int flag = 0; flag < 128; ++flag)
+                    {
+                        bool set = reinterpret_cast<Plots *>(this)->GetStoredFlag(
+                            reinterpret_cast<const unsigned int *>(&entry.a2), flag);
+                        if (set)
+                        {
+                            LocString text = p.GetFlagJournalText(entry.a1, flag);
+                            bool isNew = unread.Contains(name);
+                            journal->UpdateCodexEntry(&name, flag, reinterpret_cast<const TlkString *>(&text), isNew,
+                                                      false, false);
+                        }
+                    }
+                }
+            }
+            plots.Next(cur);
+        }
+    }
+}

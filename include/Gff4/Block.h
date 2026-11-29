@@ -34,6 +34,7 @@ class Block
     Block(File *file, TypeWord typeWord, void *data, unsigned int size,
           unsigned int count);                                      // 0x004D9450
     void Clear();                                                   // 0x004DC430
+    bool RemoveChild(unsigned int offset, Block **child);           // 0x004DC210
     bool FindChild(unsigned int offset, Block **child);             // 0x004D9DB0
     bool FindChild(unsigned int offset, const Block **child) const; // 0x004D9E10
     // the child blocks by offset; unnamed upstream, names inferred from the
@@ -83,7 +84,7 @@ class Block
     unsigned long long ReadUInt64Checked(unsigned int offset,
                                          TypeWord typeWord); // 0x00643980
     static void *__cdecl ReadQuaternion(void *out, void *file,
-                                        int offset); // 0x006969D0
+                                        int offset);                          // 0x006969D0
     Quaternion ReadQuaternionChecked(unsigned int offset, TypeWord typeWord); // 0x00697AA0
     unsigned short ReadUInt16Checked(unsigned int offset,
                                      TypeWord typeWord); // 0x006EB700

@@ -67,6 +67,10 @@ class File
     int DefineRootTemplate(void *templateByValue); // 0x004DEA20
     int AddTemplate(void *templateByValue);        // 0x004DF230
     void Reset();                                  // 0x004DEF00
+    bool ConvertValue(File *srcFile, Block *src, unsigned srcOffset, TypeWord srcType, File *dstFile, Block *dst,
+                      unsigned dstOffset, TypeWord dstType);                                 // 0x004DCF00
+    bool StructTypesMatch(File *srcFile, TypeWord srcType, File *dstFile, TypeWord dstType); // 0x004D9E70
+    bool TranslateStructType(File *srcFile, TypeWord srcType, File *dstFile, unsigned *out); // 0x004DA870
     bool ConvertToType(Block *block, File *ctx, TypeWord typeWord, File *pending,
                        Block **out); // 0x004DCB70
     Block *NewBlock(File *ctx, TypeWord typeWord, unsigned int count,

@@ -12013,7 +12013,7 @@ int ScriptCommand::GETITEMPROPERTIES(int, int)
     ECBase::ECDynArray<int> v;
     CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
-        item->CollectProperties((std::vector<unsigned int> *)&v, flag != 0);
+        item->CollectProperties(&v, flag != 0);
     ScriptArray *p = new ScriptArray(&v);
     if (g_pVirtualMachine->StackPushArray(p) == 0)
         return Scripting::VMError::StackOverflow;

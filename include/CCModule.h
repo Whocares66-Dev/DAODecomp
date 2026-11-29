@@ -83,6 +83,7 @@ class CCModule : public CGameObject, public CResIFO
     int LoadAreas();                                                // 0x005FE230
     int LoadModuleIFO();                                            // 0x00601E40
     void LoadCampaignCif();                                         // 0x00604E30
+    void ReadCifAreaLists();                                        // 0x006048B0
     int Load();                                                     // 0x00605430
     int OnGameLoaded();                                             // 0x005FE900
     void OpenCampaignCif(const ECBase::ECString &name);             // 0x00603090

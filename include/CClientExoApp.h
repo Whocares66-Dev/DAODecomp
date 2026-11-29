@@ -179,12 +179,13 @@ class CClientExoApp : public SmartData::SmartObject
     void ReturnToStartMenu(int showCredits);                // 0x005DD310
     void PlayStartupMoviesOrReturnToStartMenu();            // 0x005DD5A0
     bool HandleMessage_LoadModuleSkipUnauthorizedMessage(
-        const ::LoadModuleSkipUnauthorizedMessage &message);                            // 0x005DAD90
-    void SendResumeGame();                                                              // 0x005D5FD0
-    void RefreshModuleInfoList(void *moduleInfoList);                                   // 0x005DCD00
-    bool HandleMessage_GUIDialogResultMessage(const ::GUIDialogResultMessage &message); // 0x005DAA30
-    void RegisterHandler_GUIDialogResultMessage();                                      // 0x005DB540
-    void RegisterHandler_LoadModuleSkipUnauthorizedMessage();                           // 0x005DB5A0
+        const ::LoadModuleSkipUnauthorizedMessage &message);                                // 0x005DAD90
+    void SendResumeGame();                                                                  // 0x005D5FD0
+    ModuleInfo *LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name); // 0x005D7840
+    void RefreshModuleInfoList(void *moduleInfoList);                                       // 0x005DCD00
+    bool HandleMessage_GUIDialogResultMessage(const ::GUIDialogResultMessage &message);     // 0x005DAA30
+    void RegisterHandler_GUIDialogResultMessage();                                          // 0x005DB540
+    void RegisterHandler_LoadModuleSkipUnauthorizedMessage();                               // 0x005DB5A0
 
     // fields: data/structs.csv (CClientExoApp), each with the instruction that
     // reaches it
