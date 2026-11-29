@@ -53,14 +53,14 @@ class AnimModelLods
     Graphics::IBaseObject *currentModel; // +0x04: the GraphicsStructures::Object's IBaseObject base
                                          // (+8)
     Graphics::IBaseObject *pendingModel; // +0x08
-    // level -> the vectors Reset hands to ModelDeleteTask::Queue (0x00A67FC0
-    // walks keys 0..size-1 of each)
-    Map<int, ECBase::ECDynArray<unsigned int> *> mapA; // +0x0C
-    Map<int, ECBase::ECDynArray<unsigned int> *> mapB; // +0x20
-    ECBase::ECDynArray<ECBase::ECString> lodNames[4];  // +0x34: the model file names per level (Reset clears each)
-    ECBase::ECDynArray<unsigned int> lodHashes[4];     // +0x74
-    int ownerLodLevel;                                 // +0xB4
-    AnimModelLod *lodSlots[4];                         // +0xB8
+    // Reset queues the models retained by level in each map.
+    typedef Map<int, Graphics::IBaseObject *> ModelMap;
+    ModelMap mapA;                                    // +0x0C
+    ModelMap mapB;                                    // +0x20
+    ECBase::ECDynArray<ECBase::ECString> lodNames[4]; // +0x34: the model file names per level (Reset clears each)
+    ECBase::ECDynArray<unsigned int> lodHashes[4];    // +0x74
+    int ownerLodLevel;                                // +0xB4
+    AnimModelLod *lodSlots[4];                        // +0xB8
 };
 typedef char AnimModelLods_mapB_at_0x20[offsetof(AnimModelLods, mapB) == 0x20 ? 1 : -1];
 typedef char AnimModelLods_lodNames_at_0x34[offsetof(AnimModelLods, lodNames) == 0x34 ? 1 : -1];

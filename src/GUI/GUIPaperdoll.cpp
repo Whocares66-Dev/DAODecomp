@@ -1227,13 +1227,12 @@ bool GUI::GUIPaperdoll::HandleMessage_CharGenAssignAbilityMessage(void *param_1)
     int *abilityId = &static_cast<CharGenAssignAbilityMessage *>(param_1)->abilityId;
     if (*abilityId < 0)
     {
-        param_1 = (void *)(-*abilityId);
-        vecF0.RemoveValue((unsigned int &)param_1);
+        vecF0.RemoveValue(-*abilityId);
         return true;
     }
-    if (!vecF0.VectorContains(reinterpret_cast<const unsigned int &>(*abilityId)))
+    if (!vecF0.VectorContains(*abilityId))
     {
-        vecF0.push_back(reinterpret_cast<const unsigned int &>(*abilityId));
+        vecF0.push_back(*abilityId);
     }
     return true;
 }
@@ -5275,4 +5274,368 @@ void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
     ReadUniqueValues<int>(character, Gff4::FieldId::CharAbilities, out->aF8);
     ReadUniqueValues<float>(character, Gff4::FieldId::CharPortrait, out->a114);
     out->a130.Set(name);
+}
+
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/CharGenMorphConfig.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/Field.h"
+#include "Gff4/FlatFile.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/FlatListRef.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include <stdio.h>
+#include <string.h>
+
+using ECBase::ECDynArray;
+using ECBase::ECString;
+using Gff4::FlatFile;
+using Gff4::FlatRef;
+
+namespace GUI
+{
+void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
+}
+
+template <> void std::vector<Gff4::Field>::_Tidy() throw();
+template <> void std::vector<float>::_Tidy() throw();
+
+// Keeping the matched FlatFile/FlatRef inline-header bodies visible lets VC8
+// prove stack-local string/scalar pointers passed by address do not escape.
+inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
+{
+    wchar_t *s = *static_cast<wchar_t **>(name);
+    if (s == 0 || *s == L'\0')
+    {
+        return -1;
+    }
+    ECBase::ECString key(s);
+    unsigned int result;
+    if (strings.Contains(key))
+    {
+        unsigned int *v = &strings.GetOrDefault(key);
+        return *v;
+    }
+    short *data = *static_cast<short **>(name);
+    unsigned int r = AppendData(2, 2, data, true, wcslen(reinterpret_cast<wchar_t *>(data)) + 1);
+    unsigned int value = r;
+    refs.insert(RefMap::value_type(r, 0xE));
+    strings.Insert(key, value);
+    result = r;
+    return result;
+}
+
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+{
+    if (field)
+    {
+        unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
+        *p = *v;
+    }
+}
+
+inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
+{
+    if (fieldRef != 0)
+    {
+        unsigned char *p = static_cast<unsigned char *>(GetFieldPtr(fieldRef));
+        *p = *value;
+    }
+}
+
+static __forceinline void Add(Gff4::Template &record, unsigned id, const unsigned &type)
+{
+    record.AddField(id, Gff4::FieldType(type));
+}
+
+static __forceinline void SetString(FlatRef &ref, unsigned id, const ECString &text)
+{
+    ref.SetStringField(id, const_cast<ECString *>(&text));
+}
+
+static __forceinline Gff4::Field *FindField(FlatRef &ref, unsigned id)
+{
+    return ref.GetTemplateView().FindFieldById(id);
+}
+
+static __forceinline void WriteString(FlatRef &ref, unsigned id, const ECString &text)
+{
+    Gff4::Field *field = FindField(ref, id);
+    const wchar_t *chars = text.c_str();
+    if (field)
+        ref.SetOffsetField(field, ref.file->AddString(&chars));
+}
+
+static __forceinline void SetOffset(FlatRef &ref, unsigned id, unsigned offset)
+{
+    ref.SetOffsetField(FindField(ref, id), offset);
+}
+
+static __forceinline void SetDword(FlatRef &ref, unsigned id, const unsigned &value)
+{
+    ref.SetDwordField(FindField(ref, id), &value);
+}
+
+static __forceinline void SetFloat(FlatRef &ref, unsigned id, const float &value)
+{
+    ref.SetFloatField(FindField(ref, id), &value);
+}
+
+static __forceinline void ListElement(FlatFile &file, unsigned offset, unsigned index, FlatRef &storage, FlatRef &out)
+{
+    FlatRef *list = static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&storage, offset));
+    Gff4::TemplateView view;
+    unsigned stride = list->file->GetTemplateView(&view, list->field8)->GetStructSize();
+    out.Set(list->file, list->field8, list->offset + 4 + stride * index);
+}
+
+static __forceinline void SetVector(FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
+{
+    Math::Vector4f value;
+    if (!source)
+        memset(&value, 0, sizeof(value));
+    else
+        memcpy(&value, source, sizeof(value));
+    ref.SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(FindField(ref, id)), &value.x);
+}
+
+typedef Map<unsigned, int> AbilityMap;
+
+static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
+{
+    AbilityMap::Iterator first((AbilityMap::Iterator::UninitTag()));
+    if (map.entries.size() == 0)
+        first.valid = false;
+    else
+    {
+        first.it = const_cast<AbilityMap::Tree &>(map.entries).begin();
+        first.valid = true;
+    }
+    return first;
+}
+
+static __forceinline bool TryGetAttributeElement(FlatFile &file, unsigned offset,
+                                                 const std::map<unsigned, int> &entries, unsigned index,
+                                                 FlatRef &element)
+{
+    if (index >= entries.size())
+        return false;
+    Gff4::FlatListRef listStorage;
+    Gff4::TemplateView strideView;
+    static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(static_cast<void *>(&listStorage), offset))
+        ->GetElement(element, index, strideView);
+    return true;
+}
+
+// FUNCTION: 0x007BE490
+void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
+{
+    CCCreature *creature = sourceCreature;
+    if (!creature || !creature->stats.Get() || !creature->appearance || !morphRecipe)
+        return;
+
+    BuildAndApplyHeadMorph(1);
+    FlatFile file('RAHC', '1.0V');
+
+    Gff4::Template model(' dom');
+    Add(model, Gff4::FieldId::MorphModelName, 14);
+    Add(model, Gff4::FieldId::MorphModelValue, 8);
+    unsigned modelId = file.AddAlignedTemplate(&model);
+
+    Gff4::Template material(' tam');
+    Add(material, Gff4::FieldId::MorphMatNodeName, 14);
+    Add(material, Gff4::FieldId::MorphMatParamName, 14);
+    Add(material, Gff4::FieldId::MorphMatParamIndex, 5);
+    Add(material, Gff4::FieldId::MorphMatParamValue, 8);
+    unsigned materialId = file.AddAlignedTemplate(&material);
+
+    Gff4::Template materialVector('4tam');
+    Add(materialVector, Gff4::FieldId::MorphMatNodeName, 14);
+    Add(materialVector, Gff4::FieldId::MorphMatParamName, 14);
+    Add(materialVector, Gff4::FieldId::MorphMatParamIndex, 5);
+    Add(materialVector, Gff4::FieldId::MorphMatParamVector, 12);
+    unsigned materialVectorId = file.AddAlignedTemplate(&materialVector);
+
+    Gff4::Template texture('4tam');
+    Add(texture, Gff4::FieldId::MorphTexNodeName, 14);
+    Add(texture, Gff4::FieldId::MorphTexParamName, 14);
+    Add(texture, Gff4::FieldId::MorphTexName, 14);
+    unsigned textureId = file.AddAlignedTemplate(&texture);
+
+    Gff4::Template morph(' POM');
+    Add(morph, Gff4::FieldId::MorphName, 14);
+    Add(morph, Gff4::FieldId::MorphParts, 0x8000000e);
+    Add(morph, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
+    Add(morph, Gff4::FieldId::MorphModelParams, modelId | 0xc0000000);
+    Add(morph, Gff4::FieldId::MorphMatParams, materialId | 0xc0000000);
+    Add(morph, Gff4::FieldId::MorphMatVecParams, materialVectorId | 0xc0000000);
+    Add(morph, Gff4::FieldId::MorphTextures, textureId | 0xc0000000);
+    unsigned morphId = file.AddAlignedTemplate(&morph);
+
+    Gff4::Template ability('TLBA');
+    Add(ability, Gff4::FieldId::CharAttributeID, 4);
+    Add(ability, Gff4::FieldId::CharAttributePoints, 5);
+    unsigned abilityId = file.AddAlignedTemplate(&ability);
+
+    Gff4::Template appearance('RPPA');
+    Add(appearance, Gff4::FieldId::CharGender, 0);
+    Add(appearance, Gff4::FieldId::CharRace, 5);
+    Add(appearance, Gff4::FieldId::CharClass, 5);
+    Add(appearance, Gff4::FieldId::CharBack, 5);
+    Add(appearance, Gff4::FieldId::CharName, 14);
+    Add(appearance, Gff4::FieldId::CharAbilities, 0x80000005);
+    Add(appearance, Gff4::FieldId::CharPortrait, 0x80000008);
+    Add(appearance, Gff4::FieldId::CharAttributes, abilityId | 0xc0000000);
+    unsigned appearanceId = file.AddAlignedTemplate(&appearance);
+
+    Gff4::Template top(' POT');
+    Add(top, Gff4::FieldId::CharMOP, morphId | 0x40000000);
+    Add(top, Gff4::FieldId::CharApp, appearanceId | 0x40000000);
+    Add(top, Gff4::FieldId::CharHeadName, 14);
+    file.SetRootTemplate(&top);
+
+    FlatRef morphRef;
+    {
+        FlatRef fields, listStorage;
+        file.GetRootRef(&fields)->GetFieldRefById(reinterpret_cast<Gff4::FieldRef *>(&morphRef),
+                                                  Gff4::FieldId::CharMOP);
+        morphRef.SetStringField(Gff4::FieldId::MorphName, &ECString(L"Head_Morph"));
+        morphRef.SetOffsetFieldById(
+            Gff4::FieldId::MorphParts,
+            file.CreateStringList(morphRecipe->names.size(), static_cast<const ECString *>(morphRecipe->names.At(0))));
+        morphRef.SetOffsetFieldById(Gff4::FieldId::MorphTintFileNames,
+                                    file.CreateStringList(morphRecipe->names2.size(),
+                                                          static_cast<const ECString *>(morphRecipe->names2.At(0))));
+
+        ECDynArray<HeadPreset::ModelWeight> &weights = morphRecipe->weights;
+        if (weights.size() > 0)
+        {
+            unsigned offset = file.AllocStructArray(modelId, weights.size(), 0);
+            morphRef.SetOffsetFieldById(Gff4::FieldId::MorphModelParams, offset);
+            for (unsigned i = 0; i < morphRecipe->weights.InlineSize(); ++i)
+            {
+                FlatRef &element = fields;
+                static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
+                    ->GetStructListElement(&element, i);
+                HeadPreset::ModelWeight *weight = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i));
+                GraphicsStructures::ObjectBlueprint *blueprint =
+                    static_cast<GraphicsStructures::ObjectBlueprint *>(weight->handle.GetDword_0x0());
+                SetString(element, Gff4::FieldId::MorphModelName, blueprint->name);
+                SetFloat(element, Gff4::FieldId::MorphModelValue,
+                         static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i))->weight);
+            }
+        }
+        if (morphRecipe->values.size())
+        {
+            unsigned offset = file.AllocStructArray(materialId, morphRecipe->values.size(), 0);
+            morphRef.SetOffsetFieldById(Gff4::FieldId::MorphMatParams, offset);
+            for (unsigned i = 0; i < morphRecipe->values.size(); ++i)
+            {
+                FlatRef &element = listStorage;
+                ListElement(file, offset, i, fields, element);
+                SetString(element, Gff4::FieldId::MorphMatNodeName, morphRecipe->values[i].name);
+                SetString(element, Gff4::FieldId::MorphMatParamName, morphRecipe->values[i].value);
+                SetDword(element, Gff4::FieldId::MorphMatParamIndex,
+                         reinterpret_cast<const unsigned &>(morphRecipe->values[i].component));
+                SetFloat(element, Gff4::FieldId::MorphMatParamValue, morphRecipe->values[i].weight);
+            }
+        }
+        if (morphRecipe->materials.size())
+        {
+            unsigned offset = file.AllocStructArray(materialVectorId, morphRecipe->materials.size(), 0);
+            SetOffset(morphRef, Gff4::FieldId::MorphMatVecParams, offset);
+            for (unsigned i = 0; i < morphRecipe->materials.size(); ++i)
+            {
+                FlatRef &element = listStorage;
+                ListElement(file, offset, i, fields, element);
+                WriteString(element, Gff4::FieldId::MorphMatNodeName, morphRecipe->materials[i].material);
+                WriteString(element, Gff4::FieldId::MorphMatParamName, morphRecipe->materials[i].parameter);
+                SetDword(element, Gff4::FieldId::MorphMatParamIndex, morphRecipe->materials[i].component);
+                SetVector(element, Gff4::FieldId::MorphMatParamVector, &morphRecipe->materials[i].vector);
+            }
+        }
+        if (morphRecipe->textures.size())
+        {
+            unsigned offset = file.AllocStructArray(textureId, morphRecipe->textures.size(), 0);
+            SetOffset(morphRef, Gff4::FieldId::MorphTextures, offset);
+            for (unsigned i = 0; i < morphRecipe->textures.size(); ++i)
+            {
+                FlatRef &element = listStorage;
+                ListElement(file, offset, i, fields, element);
+                WriteString(element, Gff4::FieldId::MorphTexNodeName, morphRecipe->textures[i].part);
+                WriteString(element, Gff4::FieldId::MorphTexParamName, morphRecipe->textures[i].parameter);
+                WriteString(element, Gff4::FieldId::MorphTexName, morphRecipe->textures[i].texture);
+            }
+        }
+    }
+
+    CAppearance *looks = sourceCreature->appearance;
+    CCCreatureStats *stats = sourceCreature->stats.Get();
+    FlatRef appearanceRef;
+    {
+        FlatRef storage;
+        FlatRef *root = file.GetRootRef(&storage);
+        root->GetFieldRef(&appearanceRef, FindField(*root, Gff4::FieldId::CharApp));
+    }
+    unsigned char gender = looks->gender;
+    appearanceRef.SetByteField(FindField(appearanceRef, Gff4::FieldId::CharGender), &gender);
+    SetDword(appearanceRef, Gff4::FieldId::CharRace, stats->GetRacialType());
+    SetDword(appearanceRef, Gff4::FieldId::CharClass, stats->GetClass());
+    SetDword(appearanceRef, Gff4::FieldId::CharBack, stats->GetBackground());
+    CCCreature *namedCreature = sourceCreature;
+    const ECString &name = *namedCreature->nameAttribute.GetValueAddress()->GetText();
+    WriteString(appearanceRef, Gff4::FieldId::CharName, name);
+
+    if (vecF0.size())
+        SetOffset(appearanceRef, Gff4::FieldId::CharAbilities, file.WriteUIntList(vecF0.size(), &vecF0[0]));
+
+    std::map<unsigned, int> &entries = tree.entries;
+    if (tree.entries.size() > 0)
+    {
+        unsigned offset = file.AllocStructArray(abilityId, entries.size(), 0);
+        SetOffset(appearanceRef, Gff4::FieldId::CharAttributes, offset);
+        const unsigned &defaultId = tree.key;
+        const int &defaultPoints = tree.defaultValue;
+        AbilityMap::Iterator it = BeginAttributes(tree);
+        FlatRef element;
+        for (unsigned i = 0; TryGetAttributeElement(file, offset, entries, i, element); ++i)
+        {
+            SetDword(element, Gff4::FieldId::CharAttributeID, it.valid ? it.it->first : defaultId);
+            SetDword(element, Gff4::FieldId::CharAttributePoints,
+                     reinterpret_cast<const unsigned &>(it.valid ? it.it->second : defaultPoints));
+            tree.Next(it);
+        }
+    }
+
+    ECDynArray<float> portrait(0);
+    portrait.push_back(GetPortraitLookUpDown());
+    portrait.push_back(GetPortraitTurnLeftRight());
+    portrait.push_back(GetPortraitCameraDistance());
+    portrait.push_back(GetPortraitMoveLeftRight());
+    portrait.push_back(GetPortraitMoveUpDown());
+    portrait.push_back(GetPortraitBackground());
+    portrait.push_back(GetPortraitExpression());
+    SetOffset(appearanceRef, Gff4::FieldId::CharPortrait, file.AppendArray(portrait.size(), &portrait[0]));
+
+    {
+        int raceGender = GetHeroRaceGenderIndex();
+        CharGenMorphConfig *config = CharGenMorphConfig::Get();
+        ECDynArray<ECString> &presets = config->headPresets[raceGender];
+        const ECString &preset = presets[static_cast<unsigned>(headPreset)];
+        FlatRef root;
+        WriteString(*file.GetRootRef(&root), Gff4::FieldId::CharHeadName, preset);
+    }
+
+    unsigned char *data;
+    int size;
+    file.BuildImage('  CP', &data, &size);
+    FILE *output = _wfopen(path.c_str(), L"wb");
+    if (output)
+    {
+        fwrite(data, 1, size, output);
+        fclose(output);
+    }
+    WriteHeroStatsXml(this);
 }

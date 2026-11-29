@@ -7,6 +7,7 @@
 #include "Graphics.h"
 #include "LodManager.h"
 #include "GraphicsStructures/Object.h"
+#include "Graphics/ISceneInstance.h"
 #include "VfxManager.h"
 #include "ILodRecycler.h"
 
@@ -27,16 +28,15 @@ extern ECBase::ECString g_emptyString;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// These legacy slots store the IBaseObject pointer that Queue consumes.
-typedef std::map<int, ECBase::ECDynArray<unsigned int> *> LodModelMap;
+typedef AnimModelLods::ModelMap::Tree LodModelMap;
 
-static __forceinline void ClearLodMap(AnimModelLods *self, Map<int, ECBase::ECDynArray<unsigned int> *> &mapField)
+static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelMap &mapField)
 {
     LodModelMap &models = mapField.entries;
     const int count = static_cast<int>(models.size());
     for (int i = 0; i < count; ++i)
     {
-        self->Queue(reinterpret_cast<Graphics::IBaseObject *>(models[i]));
+        self->Queue(models[i]);
     }
     models.clear();
 }
@@ -216,6 +216,105 @@ int AnimModelLods::ModelFileForLevel(ECBase::ECString *name, unsigned int level,
         *out = g_emptyString;
     }
     return result;
+}
+
+typedef AnimModelLods::ModelMap ModelCollection;
+
+template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &position)
+{
+    if (position.valid)
+    {
+        entries.erase(position.it);
+        position.valid = false;
+    }
+}
+
+static __forceinline void QueueModel(AnimModelLods &owner, Graphics::IBaseObject *&model)
+{
+    owner.Queue(model);
+    model = 0;
+}
+
+static __forceinline bool FirstModel(ModelCollection &models, ModelCollection::Iterator &position)
+{
+    if (!models.entries.empty())
+    {
+        position.it = models.entries.begin();
+        position.valid = true;
+        return true;
+    }
+    return false;
+}
+
+static __forceinline bool NextModel(ModelCollection &models, ModelCollection::Iterator &position)
+{
+    if (!position.valid)
+        return false;
+    ++position.it;
+    if (position.it == models.entries.end())
+        return false;
+    return position.valid;
+}
+
+static __forceinline Graphics::IBaseObject *const &ModelAt(ModelCollection &models,
+                                                           const ModelCollection::Iterator &position)
+{
+    return models.Value(position);
+}
+
+static __forceinline void DiscardCurrentModel(AnimModelLods &owner, ModelCollection::Iterator &position)
+{
+    if (FirstModel(owner.mapA, position))
+    {
+        do
+        {
+            if (ModelAt(owner.mapA, position) == owner.currentModel)
+            {
+                owner.mapA.Erase(position);
+                break;
+            }
+        } while (NextModel(owner.mapA, position));
+    }
+    QueueModel(owner, owner.currentModel);
+}
+
+static __forceinline void RecycleCurrentModel(AnimModelLods &owner, ModelCollection::Iterator &position)
+{
+    if (FirstModel(owner.mapA, position))
+    {
+        do
+        {
+            if (ModelAt(owner.mapA, position) == owner.currentModel)
+                return;
+        } while (NextModel(owner.mapA, position));
+    }
+    ILodRecycler *recycler = ILodRecycler::s_instance;
+    bool canRecycle = recycler && recycler->AcquireObject(owner.ownerLodLevel, owner.currentModel->slot15());
+    if (!canRecycle)
+    {
+        QueueModel(owner, owner.currentModel);
+        return;
+    }
+    if (!owner.mapB.Insert(owner.ownerLodLevel, owner.currentModel))
+        QueueModel(owner, owner.currentModel);
+}
+
+// FUNCTION: 0x00A67D80
+void AnimModelLods::ReleaseCurrentModel(bool recycle)
+{
+    if (currentModel && pendingModel != currentModel)
+    {
+        Graphics::ISceneInstance *scene = static_cast<GraphicsStructures::Object *>(currentModel)->GetScene();
+        if (scene)
+            scene->RemoveObject(currentModel, false);
+
+        ModelCollection::Iterator position((ModelCollection::Iterator::UninitTag()));
+        if (!recycle)
+            DiscardCurrentModel(*this, position);
+        else
+            RecycleCurrentModel(*this, position);
+    }
+    currentModel = 0;
 }
 
 // From src/Animation/0x00A67FC0_AnimModelLods_Reset.cpp
@@ -533,13 +632,13 @@ void AnimModelLods::ReloadModel(bool band)
     if (level == ownerLodLevel)
         return;
 
-    pendingModel = reinterpret_cast<Graphics::IBaseObject *>(mapA.FindValue(level));
+    pendingModel = mapA.FindValue(level);
     if (!pendingModel)
     {
-        Map<int, ECBase::ECDynArray<unsigned int> *>::Iterator found = mapB.TryFind(level);
+        AnimModelLods::ModelMap::Iterator found = mapB.TryFind(level);
         if (found.valid == true)
         {
-            pendingModel = reinterpret_cast<Graphics::IBaseObject *>(mapB.ValueOrDefault(found));
+            pendingModel = mapB.ValueOrDefault(found);
             mapB.Erase(found);
             if (ILodRecycler::s_instance)
                 ILodRecycler::s_instance->ReleaseObject(level, id);
