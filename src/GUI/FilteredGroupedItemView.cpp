@@ -16,11 +16,64 @@ typedef FilteredGroupedItemView::Entry ItemViewEntry;
 typedef Map<int, ItemFilter *>::Tree FilterEntries;
 typedef FilterEntries::_Mybase FilterTree;
 
-template <> ECBase::ECDynArray<ItemViewEntry>::ECDynArray(const ECBase::ECDynArray<ItemViewEntry> &);
-template <> std::vector<ItemViewEntry>::~vector();
 template <> ItemFilter *&FilterEntries::operator[](const int &);
 template <> void FilterTree::clear();
 template <> FilterTree::iterator FilterTree::erase(FilterTree::iterator, FilterTree::iterator);
+
+// FUNCTION: 0x007F8E70 std::vector<FilteredGroupedItemView::Entry>::_Destroy
+template void std::vector<ItemViewEntry>::_Destroy(pointer, pointer);
+
+// FUNCTION: 0x007F8EA0 std::vector<FilteredGroupedItemView::Entry>::_Tidy
+template void std::vector<ItemViewEntry>::_Tidy();
+
+// FUNCTION: 0x007F9430 std::vector<FilteredGroupedItemView::Entry>::~vector
+template std::vector<ItemViewEntry>::~vector();
+
+// FUNCTION: 0x007F9910 std::vector<FilteredGroupedItemView::Entry>::erase
+template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::erase(iterator, iterator);
+
+// FUNCTION: 0x007F9FD0 std::vector<FilteredGroupedItemView::Entry>::clear
+template void std::vector<ItemViewEntry>::clear();
+
+// FUNCTION: 0x007FA010 std::vector<FilteredGroupedItemView::Entry>::_Ufill
+template ItemViewEntry *std::vector<ItemViewEntry>::_Ufill(pointer, size_type, const ItemViewEntry &);
+
+// FUNCTION: 0x007FA110 std::vector<FilteredGroupedItemView::Entry>::reserve
+template void std::vector<ItemViewEntry>::reserve(size_type);
+
+// FUNCTION: 0x007FA250 std::vector<FilteredGroupedItemView::Entry>::_Buy
+template bool std::vector<ItemViewEntry>::_Buy(size_type);
+
+// FUNCTION: 0x007FA2A0 std::vector<FilteredGroupedItemView::Entry>::_Insert_n
+template void std::vector<ItemViewEntry>::_Insert_n(iterator, size_type, const ItemViewEntry &);
+
+// FUNCTION: 0x007FA680 std::vector<FilteredGroupedItemView::Entry>::operator=
+template std::vector<ItemViewEntry> &std::vector<ItemViewEntry>::operator=(const std::vector<ItemViewEntry> &);
+
+// FUNCTION: 0x007FA810 std::vector<FilteredGroupedItemView::Entry>::resize
+template void std::vector<ItemViewEntry>::resize(size_type, ItemViewEntry);
+
+// FUNCTION: 0x007FA930 std::vector<FilteredGroupedItemView::Entry>::insert
+template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::insert(iterator, const ItemViewEntry &);
+
+// FUNCTION: 0x007FAB30 std::vector<FilteredGroupedItemView::Entry>::push_back
+template void std::vector<ItemViewEntry>::push_back(const ItemViewEntry &);
+
+// FUNCTION: 0x007FAD30 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
+template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x007FB3A0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
+template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(const ECBase::ECDynArray<ItemViewEntry> &);
+
+// FUNCTION: 0x007FA640
+template <> void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ReserveIfAboveSize(unsigned int count)
+{
+    if (count > size())
+        reserve(count);
+}
+
+// FUNCTION: 0x007FADB0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear
+template void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear(bool);
 
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 

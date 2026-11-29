@@ -12,6 +12,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
 template <> ECBase::ECDynArray<Gff4::Field>::ECDynArray(unsigned int);
+// FUNCTION: 0x004860C0 Gff4::Template::Template
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
 #include "Gff4/Block.h"

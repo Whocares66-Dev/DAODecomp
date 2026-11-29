@@ -864,19 +864,6 @@ void GFxShapeCharacterDef::MakeCompoundShapeImpl(GCompoundShape *cs, Float toler
 }
 #endif
 
-// FUNCTION: 0x00944840
-static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
-{
-    const UByte *dataVar = (const UByte *)bufArg;
-    UInt32 hashVar = seedArg;
-    while (sizeArg)
-    {
-        sizeArg--;
-        hashVar = ((hashVar << 5) + hashVar) ^ (UInt)dataVar[sizeArg];
-    }
-    return hashVar;
-}
-
 // The classes below are the older SDK layout (GFxShapeCharacterDef with 27
 // slots, GFxConstShapeNoStylesDef, ...); the exe's are GFxShapeBase and its
 // derived classes, GFxShapeCharacterDef being a resource wrapping a
@@ -1539,17 +1526,6 @@ void GFxConstShapeNoStylesDef::Read(GFxLoadProcess* pArg, GFxTagType tagTypeArg,
 }
 
 #endif
-// FUNCTION: 0x009449D0
-static UByte *GFx_WriteUInt(UByte *pArg, UInt valueArg, UInt szArg)
-{
-    UByte *dpVar = pArg;
-    for (UInt iVar = 0, shiftVar = 0; iVar < szArg; ++iVar, shiftVar += 8)
-    {
-        *dpVar++ = UByte((valueArg >> shiftVar) & 0xFF);
-    }
-    return dpVar;
-}
-
 // FUNCTION: 0x00944A00
 static UInt GFx_ReadUInt(const UByte *pArg, UInt szArg)
 {
@@ -3340,7 +3316,3 @@ static void GFx_DumpLineStyles(FILE* fd, const Container& s)
 }
 
 #endif
-
-// Out-of-line copies of inline members this unit compiles:
-// FUNCTION: 0x00910220 GFxLoadProcess::Tell
-// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8

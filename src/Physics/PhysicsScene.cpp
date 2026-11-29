@@ -2434,3 +2434,7 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
     }
     return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
 }
+
+// FUNCTION: 0x00821410 Physics::IPhysicsScene::~IPhysicsScene
+
+// FUNCTION: 0x00821420 Physics::IPhysicsScene::`scalar deleting destructor'

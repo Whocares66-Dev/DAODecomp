@@ -976,3 +976,5 @@ void GraphicsStructures::ObjectNode::AttachToObject()
         children[i]->AttachToObject();
     }
 }
+
+// FUNCTION: 0x0055DD40 FacialAnimation::IFaceAnimatableNode::~IFaceAnimatableNode

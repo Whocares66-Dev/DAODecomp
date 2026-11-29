@@ -720,3 +720,5 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     }
     return -1.0;
 }
+
+// FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint

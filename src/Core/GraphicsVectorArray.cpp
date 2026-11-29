@@ -16,14 +16,14 @@ template <> GraphicsStructures::Array<Math::PointUA4f>::~Array()
 }
 
 // FUNCTION: 0x00A5A0B0
-template <> void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f &value)
+template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
 {
     if (size == capacity)
     {
         double grown = capacity != 0 ? (double)(float)capacity * 1.4140000343322754 : 16.0;
         SetCapacity((unsigned int)grown);
     }
-    Math::Vector4f *dest = data + size;
+    Math::PointUA4f *dest = data + size;
     ++size;
     dest->x = value.x;
     dest->y = value.y;
