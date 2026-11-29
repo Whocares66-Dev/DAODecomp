@@ -1056,6 +1056,203 @@ void DADM::RequestInstall(void *message)
     }
 }
 
+// FUNCTION: 0x004A7B80
+void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3,
+                                int kind)
+{
+    bool dirty = true, checkPrompt = false;
+    int contentIndex = -1, messageIndex = -1, downloadIndex = -1;
+    ContentManager *cm = 0;
+    // OnlineFeatures +0x6D24 is the object the exe passes in ecx to ShowDownloadFailedPopup.
+    DADM *popup = 0;
+    if (EclipseGame::Get())
+    {
+        cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
+        popup = reinterpret_cast<DADM *>(EclipseGame::Get()->GetOnlineFeatures()->contentManager2);
+    }
+    unsigned i;
+    for (i = 0; i < contentEntries.size(); ++i)
+    {
+        if (contentEntries[i] && contentEntries[i]->requestId == requestId)
+        {
+            contentIndex = i;
+            break;
+        }
+    }
+    for (i = 0; i < messages.size(); ++i)
+    {
+        if (messages[i] && messages[i]->name4 == *s1 && messages[i]->name20 == *s2 && messages[i]->name3c == *s3)
+        {
+            if (messages[i]->requestId == -1)
+                messages[i]->requestId = requestId;
+            messageIndex = i;
+            break;
+        }
+    }
+    if (cm)
+    {
+        AttrDownloading *field = &cm->field_0xA4;
+        ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
+        for (unsigned j = 0; j < arr->size(); ++j)
+        {
+            if ((*arr)[j]->a0d0.Get() == requestId)
+            {
+                downloadIndex = j;
+                break;
+            }
+        }
+        field->NotifyObservers();
+    }
+    if (kind == 8)
+    {
+        if (contentIndex >= 0 && contentIndex < (int)contentEntries.size())
+            contentEntries.RemoveAt(contentIndex);
+        if (messageIndex >= 0 && messageIndex < (int)messages.size())
+            messages.RemoveAt(messageIndex);
+        if (cm)
+        {
+            AttrDownloading *field = &cm->field_0xA4;
+            ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
+            if (downloadIndex >= 0 && downloadIndex < (int)arr->InlineSize())
+                arr->RemoveAt(downloadIndex);
+            field->NotifyObservers();
+        }
+    }
+    else
+    {
+        MessageEntry *message = 0;
+        bool same = false;
+        if (messageIndex >= 0 && messageIndex < (int)messages.size())
+        {
+            message = messages[messageIndex];
+            same = messages[messageIndex]->state == kind;
+        }
+        if (!same && messageIndex != -1 && message)
+        {
+            if (kind == 5)
+            {
+                if (EclipseGame::Get())
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50434943, s2, 0);
+                ApplyInstalledContent(true, IsOfferKnown(message->name4, message->name20, message->name3c));
+            }
+            else if (kind == 6)
+            {
+                if (cm)
+                {
+                    int failures = cm->IncrementInstallFailCount(s2);
+                    if (popup && failures >= 2)
+                        popup->ShowDownloadFailedPopup();
+                }
+                ApplyInstalledContent(false, IsOfferKnown(message->name4, message->name20, message->name3c));
+            }
+            else if (kind == 7)
+            {
+                ApplyInstalledContent(false, IsOfferKnown(message->name4, message->name20, message->name3c));
+            }
+            else if (kind == 10)
+            {
+                if (cm)
+                {
+                    int failures = cm->IncrementDownloadFailCount(s2);
+                    if (popup && failures >= 2)
+                        popup->ShowDownloadFailedPopup();
+                }
+                checkPrompt = true;
+            }
+            else if (kind == 4)
+            {
+                if (EclipseGame::Get())
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50434443, s2, 0);
+            }
+            else if (kind == 12)
+            {
+                ClearBusy(1);
+                checkPrompt = true;
+            }
+            else if (kind == 13)
+            {
+                if (cm)
+                {
+                    int failures = cm->IncrementInstallFailCount(s2);
+                    if (popup && failures >= 2)
+                        popup->ShowDownloadFailedPopup();
+                }
+                ClearBusy(0);
+                checkPrompt = true;
+            }
+        }
+        if (kind == 4 || kind == 11 || kind == 12 || kind == 13 || kind == 9 || kind == 5 || kind == 6 || kind == 7)
+        {
+            if (contentIndex >= 0 && contentIndex < (int)contentEntries.size())
+                contentEntries.RemoveAt(contentIndex);
+        }
+        if (message)
+            message->state = kind;
+        else
+            AddMessageEntry(requestId, s1, s2, s3, kind);
+        if (checkPrompt && !IsGameModePregame() && !IsOfferKnown(*s1, *s2, *s3) && installPromptInGame)
+        {
+            int waiting = CountMessagesOfKind(12, true);
+            int active = CountMessagesOfKind(11, true) + CountMessagesOfKind(4, true) + CountMessagesOfKind(3, true) +
+                         CountMessagesOfKind(2, true);
+            if (waiting > 0 && active == 0 && cm)
+                cm->field_0x1EC = 1;
+        }
+        if (cm)
+        {
+            if (downloadIndex == -1)
+            {
+                if (!IsOfferKnown(*s1, *s2, *s3) && unk15f == 1)
+                {
+                    int percent = 0;
+                    switch (kind)
+                    {
+                    case 2:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 9:
+                    case 11:
+                    case 12:
+                    case 13:
+                        percent = 100;
+                    }
+                    cm->UpdateDownloadProgress(s2, kind, percent, requestId, true, true);
+                }
+            }
+            else if (!same)
+            {
+                int percent = 0;
+                switch (kind)
+                {
+                case 2:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 9:
+                case 11:
+                case 12:
+                case 13:
+                    percent = 100;
+                }
+                AttrDownloading *field = &cm->field_0xA4;
+                ECBase::ECDynArray<PRCDownloadingContent *> *arr = field->GetValueAddress();
+                (*arr)[downloadIndex]->a108.Set(kind);
+                (*arr)[downloadIndex]->a118.Set(percent);
+                field->NotifyObservers();
+            }
+            else
+                dirty = false;
+            if (kind == 5)
+                cm->RemoveDownloadingContent(s2);
+        }
+    }
+    if (cm && dirty)
+        cm->MarkProgressDirty();
+}
+
 // From src/Online/0x004A8360_DADM_RequestFullStatus.cpp
 // FUNCTION: 0x004A8360
 bool DADM::RequestFullStatus()

@@ -104,6 +104,18 @@ void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
     return out;
 }
 
+// FUNCTION: 0x004D50E0
+Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
+    : image(static_cast<ImageHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
+{
+    if (dataPtr > reinterpret_cast<char *>(image) + size || dataPtr <= reinterpret_cast<char *>(image))
+    {
+        image = 0;
+        imageSize = 0;
+        dataPtr = 0;
+    }
+}
+
 // From src/Resources/0x004D52B0_Gff4_StructReader_GetFieldTypeWord.cpp
 // FUNCTION: 0x004D52B0
 unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *field)

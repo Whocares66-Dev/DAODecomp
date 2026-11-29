@@ -1,3 +1,13 @@
+#include "dao_vc8_intrin.h"
+#include <intrin.h>
+#ifndef WIN32
+#define WIN32
+#endif
+#include <NxPhysics.h>
+#include <NxConvexShapeDesc.h>
+#include <NxTriangleMeshShapeDesc.h>
+#include "Physics/ConvexShapePrototype.h"
+#include "Physics/MeshShapePrototype.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
 #include "GraphicsStructures/Array.h"
@@ -42,6 +52,72 @@ static __forceinline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBas
 // FUNCTION: 0x0057A550
 GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
 {
+}
+
+// Points a prototype at the parsed vertex (xyz floats) and triangle (3 indices) lists for cooking.
+static __forceinline void SetCookSource(Physics::ConvexShapePrototype &shape, std::vector<float> *vertices,
+                                        std::vector<unsigned> *indices)
+{
+    shape.field_0xF8 = &(*indices)[0];
+    shape.field_0xF4 = &(*vertices)[0];
+    shape.field_0xE0 = vertices->size() / 3;
+    shape.field_0xE4 = indices->size() / 3;
+    shape.field_0xE8 = 3 * sizeof(float);
+    shape.field_0xEC = sizeof(unsigned);
+}
+
+static __forceinline void SetCookSource(Physics::MeshShapePrototype &shape, std::vector<float> *vertices,
+                                        std::vector<unsigned> *indices)
+{
+    shape.triangleIndices = &(*indices)[0];
+    shape.vertices = &(*vertices)[0];
+    shape.vertexCount = vertices->size() / 3;
+    shape.triangleCount = indices->size() / 3;
+    shape.vertexStrideBytes = 3 * sizeof(float);
+    shape.indexSizeBytes = sizeof(unsigned);
+}
+
+// FUNCTION: 0x005996E0
+Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(void *vertexList, void *indexList,
+                                                                                bool convex, int heightFieldAxis,
+                                                                                float heightFieldExtent)
+{
+    using namespace Physics;
+    std::vector<float> *vertices = static_cast<std::vector<float> *>(vertexList);
+    std::vector<unsigned> *indices = static_cast<std::vector<unsigned> *>(indexList);
+    MemoryStream *stream = new MemoryStream;
+    if (!stream)
+        return 0;
+
+    if (convex)
+    {
+        ConvexShapePrototype shape;
+        SetCookSource(shape, vertices, indices);
+        PhysicsManager::Get()->CookConvexMesh(&shape, stream);
+        shape.field_0xF8 = 0;
+        shape.field_0xF4 = 0;
+        PhysicsManager *manager = PhysicsManager::Get();
+        NxConvexShapeDesc desc;
+        desc.meshData = manager->sdk->createConvexMesh(stream->MakeReadStream());
+    }
+    else
+    {
+        MeshShapePrototype shape;
+        SetCookSource(shape, vertices, indices);
+        if (heightFieldAxis)
+        {
+            shape.hasHeightFieldAxis = true;
+            shape.heightFieldVerticalExtent = heightFieldExtent;
+            shape.heightFieldVerticalAxis = heightFieldAxis;
+        }
+        PhysicsManager::Get()->CookTriangleMesh(&shape, stream);
+        shape.triangleIndices = 0;
+        shape.vertices = 0;
+        PhysicsManager *manager = PhysicsManager::Get();
+        NxTriangleMeshShapeDesc desc;
+        desc.meshData = manager->sdk->createTriangleMesh(stream->MakeReadStream());
+    }
+    return stream;
 }
 
 // FUNCTION: 0x00599E80

@@ -834,7 +834,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetDistanceFlags(unsigned flags)
 // From
 // src/Physics/0x005AE3D0_GraphicsStructures_PHYToXMLBuilder_SetDistanceSpring.cpp
 // FUNCTION: 0x005AE3D0
-void GraphicsStructures::PHYToXMLBuilder::SetDistanceSpring(void *param)
+void GraphicsStructures::PHYToXMLBuilder::SetDistanceSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_Spring = L"Spring";
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
@@ -859,7 +859,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetDistanceSpring(void *param)
     {
         _invalid_parameter_noinfo();
     }
-    void *value = FormatVec3(param);
+    void *value = FormatVec3((void *)&param);
     SetAttribute(*(void **)p, (void *)s_Spring, value);
 }
 
@@ -904,7 +904,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(float *a, float *b)
 // From
 // src/Physics/0x005AE4E0_GraphicsStructures_PHYToXMLBuilder_SetRevoluteSpring.cpp
 // FUNCTION: 0x005AE4E0
-void GraphicsStructures::PHYToXMLBuilder::SetRevoluteSpring(void *param)
+void GraphicsStructures::PHYToXMLBuilder::SetRevoluteSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_Spring = L"Spring";
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
@@ -929,7 +929,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteSpring(void *param)
     {
         _invalid_parameter_noinfo();
     }
-    void *value = FormatVec3(param);
+    void *value = FormatVec3((void *)&param);
     SetAttribute(*(void **)p, (void *)s_Spring, value);
 }
 
@@ -980,7 +980,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteFlags(unsigned flags)
 // From
 // src/Physics/0x005AE680_GraphicsStructures_PHYToXMLBuilder_SetSphericalSwingAxis.cpp
 // FUNCTION: 0x005AE680
-void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingAxis(void *param)
+void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingAxis(const Math::Vector4f &param)
 {
     static const wchar_t *s_SwingAxis = L"SwingAxis";
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
@@ -1005,7 +1005,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingAxis(void *param)
     {
         _invalid_parameter_noinfo();
     }
-    void *value = FormatVec3(param);
+    void *value = FormatVec3((void *)&param);
     SetAttribute(*(void **)p, (void *)s_SwingAxis, value);
 }
 
@@ -1041,7 +1041,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(float *a, floa
 // From
 // src/Physics/0x005AE790_GraphicsStructures_PHYToXMLBuilder_SetSphericalSwingLimit.cpp
 // FUNCTION: 0x005AE790
-void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingLimit(void *param)
+void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingLimit(const Math::Vector4f &param)
 {
     static const wchar_t *s_SwingLimit = L"SwingLimit";
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
@@ -1066,14 +1066,14 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingLimit(void *param)
     {
         _invalid_parameter_noinfo();
     }
-    void *value = FormatVec3(param);
+    void *value = FormatVec3((void *)&param);
     SetAttribute(*(void **)p, (void *)s_SwingLimit, value);
 }
 
 // From
 // src/Physics/0x005AE7F0_GraphicsStructures_PHYToXMLBuilder_SetSphericalTwistSpring.cpp
 // FUNCTION: 0x005AE7F0
-void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistSpring(void *param)
+void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_TwistSpring = L"TwistSpring";
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
@@ -1098,14 +1098,14 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistSpring(void *param)
     {
         _invalid_parameter_noinfo();
     }
-    void *value = FormatVec3(param);
+    void *value = FormatVec3((void *)&param);
     SetAttribute(*(void **)p, (void *)s_TwistSpring, value);
 }
 
 // From
 // src/Physics/0x005AE850_GraphicsStructures_PHYToXMLBuilder_SetSphericalSwingSpring.cpp
 // FUNCTION: 0x005AE850
-void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingSpring(void *param)
+void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_SwingSpring = L"SwingSpring";
     GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
@@ -1130,7 +1130,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingSpring(void *param)
     {
         _invalid_parameter_noinfo();
     }
-    void *value = FormatVec3(param);
+    void *value = FormatVec3((void *)&param);
     SetAttribute(*(void **)p, (void *)s_SwingSpring, value);
 }
 

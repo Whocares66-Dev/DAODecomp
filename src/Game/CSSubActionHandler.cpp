@@ -74,6 +74,7 @@
 #include "Pathfinding/World.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
@@ -1927,6 +1928,121 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
     return 0;
 }
 
+// A min macro: the step's clamp below calls PersonalSpace() once per use.
+#define AWAY_MIN(a, b) ((a) < (b) ? (a) : (b))
+
+// FUNCTION: 0x007A5450
+bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math::Vector4f *place, float distance,
+                                        Math::Vector4f *out)
+{
+    static unsigned int s_randomSeed;
+    const Math::Vector4f &position = creature->position;
+    int rightAngle;
+    Math::Vector4f direction;
+    {
+        // Flat direction from the place to the creature; standing on the place,
+        // start from a random angle instead.
+        Vector3f away = Vector3f(position.v) - Vector3f(place->v);
+        away.z = 0.0f;
+        float lengthSq = away.x * away.x + away.y * away.y + away.z * away.z;
+        if (lengthSq > 0.000001f)
+        {
+            rightAngle = 0;
+        }
+        else
+        {
+            s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
+            int random = (int)(s_randomSeed >> 16 & 0x7fff);
+            rightAngle = random - random / 720 * 720 - 360;
+        }
+        Vector3::Normalized(&direction, reinterpret_cast<const Math::Vector4f *>(&away));
+    }
+
+    MovementPath *path = creature->Movement();
+    int areaId = area->CGameObject_data.Get();
+    path->LiftObstacle();
+    path->SetStart(areaId, position, *reinterpret_cast<const Math::Vector4f *>(Vector3::UnitX()));
+
+    // Angular step: the creature's personal space as degrees of the circle,
+    // clamped to 10..90.
+    double circumference = distance * 1.2599999904632568;
+    bool result = false;
+    bool found = false;
+    int step = 10 > AWAY_MIN(90, (int)(creature->PersonalSpace() * 360.0 / circumference))
+                   ? 10
+                   : AWAY_MIN(90, (int)(creature->PersonalSpace() * 360.0 / circumference));
+
+    s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
+    bool relaxed = false;
+    int leftAngle = rightAngle;
+    int random = (int)(s_randomSeed >> 16 & 0x7fff);
+    // Fan out from the away direction, trying both sides; the first free point
+    // the path reaches directly wins, else the first reachable one.
+    for (int angle = random - random / 20 * 20 - 10; angle <= 170; angle += step)
+    {
+        {
+            Vector3f rotated =
+                Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction), *Vector3::UnitZ(),
+                                         (float)((rightAngle + angle) * 0.017453279346227646));
+            Math::Vector4f point;
+            point.v = (Vector3f(place->v) + rotated * distance).simd;
+            if (path->IsFree(&point, areaId, 0, relaxed))
+            {
+                path->SetGoal(areaId, &point, reinterpret_cast<const Math::Vector4f *>(Vector3::UnitX()));
+                if (path->Direct(0, 1))
+                {
+                    if (relaxed || path->IsFree(&point, areaId, 0, 1))
+                    {
+                        out->v = point.v;
+                        goto success;
+                    }
+                    if (!found)
+                    {
+                        found = true;
+                        out->v = point.v;
+                        relaxed = true;
+                    }
+                }
+            }
+        }
+        if (angle > 5)
+        {
+            Vector3f rotated =
+                Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction), *Vector3::UnitZ(),
+                                         (float)((leftAngle - angle) * 0.017453279346227646));
+            Math::Vector4f point;
+            point.v = (Vector3f(place->v) + rotated * distance).simd;
+            if (path->IsFree(&point, areaId, 0, relaxed))
+            {
+                path->SetGoal(areaId, &point, reinterpret_cast<const Math::Vector4f *>(Vector3::UnitX()));
+                if (path->Direct(0, 1))
+                {
+                    if (relaxed || path->IsFree(&point, areaId, 0, 1))
+                    {
+                        out->v = point.v;
+                        goto success;
+                    }
+                    if (!found)
+                    {
+                        found = true;
+                        out->v = point.v;
+                        relaxed = true;
+                    }
+                }
+            }
+        }
+    }
+    if (found)
+    {
+    success:
+        out->z = area->GroundHeight(*out, 0, 0);
+        result = true;
+    }
+    creature->PlaceObstacle();
+    return result;
+}
+#undef AWAY_MIN
+
 // FUNCTION: 0x007A59C0
 bool CSSubActionHandler::ApproachTargetValid(CCObject *target, CCCreature *creature, float distance, int allowDead)
 {
@@ -1954,6 +2070,114 @@ bool CSSubActionHandler::ApproachTargetValid(CCObject *target, CCCreature *creat
     return true;
 }
 
+// Fills the AnimationPlacement of a clip played against clip->partner: the sync table row gives
+// the angles and distance that place the actor around the partner; then the clip's fixed yaw (f0)
+// or target point (vec), its distance f2 (negative: to that distance from the point; positive:
+// back along the yaw) and, with zeroB, the ground height at the result.
+// FUNCTION: 0x007A5A30
+void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipRequest, void *outPlacement)
+{
+    CCObject *const self = (CCObject *)actor;
+    ClipArgs *clip = (ClipArgs *)clipRequest;
+    AnimationPlacement *out = (AnimationPlacement *)outPlacement;
+    Vector3f &outPos = (Vector3f &)out->pos; // pos and positionW: one 16-aligned vector, moved with movaps
+
+    { // its own scope: the duration shares its slot with angleAttack
+        float duration = clip->zf > 0.0f ? clip->zf : 0.25f;
+        out->hasTargetPosition = false;
+        out->hasTargetYaw = false;
+        out->rootMotionDurationFraction = duration;
+    }
+    outPos = *(Vector3f *)&self->position;
+    out->targetYaw = Vector3::ToAngle(self->orientation);
+
+    CCObject *partner = g_clientExoApp->GetObjectById(clip->partner);
+    if (partner != 0)
+    {
+        int a = self->CGameObject_data.Get();
+        int b = partner->CGameObject_data.Get();
+        if (b != a && clip->b2 == 0)
+        {
+            Vector3f pos(partner->position.x, partner->position.y, partner->position.z);
+            float angleAttack = 0.0f;
+            float angleTarget = 0.0f;
+            float distance = 0.0f;
+            if (GdaTables::GetSyncPlacement(clip->tableId, clip->rowId, &out->rootMotionDurationFraction, &angleAttack,
+                                            &angleTarget, &distance))
+            {
+                Vector3f facing(partner->orientation.x, partner->orientation.y, partner->orientation.z);
+                Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
+                float turn;
+                if (clip->holder == 0)
+                {
+                    q = Quaternion::FromYawPitchRoll(angleAttack, 0.0f, 0.0f);
+                    turn = angleTarget;
+                }
+                else
+                {
+                    q = Quaternion::FromYawPitchRoll(-angleTarget, 0.0f, 0.0f);
+                    turn = angleAttack;
+                }
+                Math::Vector4f rotated;
+                Quaternion::RotateVector(&rotated, &q, (const Vector3 *)&facing);
+                Vector3f scaled(rotated.x * distance, rotated.y * distance, rotated.z * distance);
+                outPos = Vector3f(_mm_add_ps(pos.simd, scaled.simd));
+                out->hasTargetPosition = true;
+                out->targetYaw = Vector3::ToAngle(-facing) + turn;
+            }
+            else
+            {
+                out->targetYaw = Vector3::ToAngle(Vector3f(_mm_sub_ps(pos.simd, outPos.simd)));
+            }
+            out->hasTargetYaw = true;
+            if (clip->f2 < -0.000001f)
+            {
+                Vector3f dir(_mm_sub_ps(pos.simd, outPos.simd));
+                float d = clip->f2;
+                Math::Vector4f nrm; // 16-aligned out buffer; read back through the returned pointer
+                Vector3 *n = Vector3::Normalized((Vector3 *)&nrm, (const Vector3 *)&dir);
+                outPos = Vector3f(d * n->x, n->y * d, d * n->z) + pos;
+                out->hasTargetPosition = true;
+            }
+        }
+    }
+    if (clip->b1 != 0)
+    {
+        out->targetYaw = clip->f0;
+        out->hasTargetYaw = true;
+    }
+    else if (clip->b2 != 0)
+    {
+        if (clip->f2 < -0.000001f)
+        {
+            out->targetYaw = Vector3::ToAngle(outPos - Vector3f(clip->vec.v));
+            Vector3f dir = Vector3f(clip->vec.v) - outPos;
+            float d = clip->f2;
+            outPos = Vector3f(clip->vec.v) + Vector3::Normalized(dir).ScaledDirection(d);
+            out->hasTargetPosition = true;
+        }
+        else
+        {
+            out->targetYaw = Vector3::ToAngle(Vector3f(clip->vec.v) - outPos);
+        }
+        out->hasTargetYaw = true;
+    }
+    if (clip->f2 > 0.000001f)
+    {
+        Quaternion tmp;
+        Math::Vector4f r;
+        Quaternion::RotateVector(&r, Quaternion::FromYawPitchRoll(&tmp, out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
+        float d = clip->f2;
+        outPos = outPos - Vector3f(r.x * d, r.y * d, d * r.z);
+        out->hasTargetPosition = true;
+    }
+    if (clip->zeroB != 0)
+    {
+        out->pos.z = self->GetArea()->GetGroundHeight(&out->pos.x);
+        out->hasTargetPosition = true;
+    }
+}
+
 // FUNCTION: 0x007A5E80
 int CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, int value, int p4, unsigned char p5,
                                      unsigned char p6, unsigned char p7)
@@ -1966,34 +2190,33 @@ int CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, int value,
         if (arrays->GetFlag(0) == 0)
         {
             arrays->SetFlag(0, 1);
-            __declspec(align(16)) int placement[4];
-            ClipRequest req;
-            unsigned char *pb = (unsigned char *)placement;
-            req.f34 = 0.0f;
-            req.f38 = 0.0f;
-            req.f40 = 0.0f;
-            req.f44 = 0.0f;
-            req.f48 = 0.0f;
-            req.f58 = 0.0f;
-            req.b24 = p5;
-            req.f00 = 0.0f;
-            req.a20 = p4;
-            req.f04 = 0.0f;
-            req.f08 = 0.0f;
-            req.f10 = 0.0f;
-            req.f14 = 1.0f;
-            req.c28 = 0;
-            req.d2c = 0;
-            req.b50 = 0;
-            req.b51 = 0;
-            req.i54 = 0;
-            req.e30 = p6;
-            pb[0] = 0;
-            pb[1] = 0;
-            req.b18 = 0;
-            CSSubActionHandler::ComputeClipPlacement(creature, &req.a20, pb);
-            req.b18 = p7;
-            CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), (int)subAction, value, placement);
+            ClipPlacement placement;
+            ClipArgs req;
+            req.f2 = 0.0f;
+            req.f0 = 0.0f;
+            req.vec.x = 0.0f;
+            req.vec.y = 0.0f;
+            req.vec.z = 0.0f;
+            req.zf = 0.0f;
+            req.holder = p5;
+            placement.f10 = 0.0f;
+            req.partner = p4;
+            placement.f14 = 0.0f;
+            placement.f18 = 0.0f;
+            placement.f20 = 0.0f;
+            placement.f24 = 1.0f;
+            req.tableId = 0;
+            req.rowId = 0;
+            req.b1 = 0;
+            req.b2 = 0;
+            req.pad34 = 0;
+            req.zeroB = p6;
+            placement.b00 = 0;
+            placement.b01 = 0;
+            placement.b28 = 0;
+            CSSubActionHandler::ComputeClipPlacement(creature, &req, &placement);
+            placement.b28 = p7;
+            CSSubActionHandler::PlayClipTimed((CCCreature *)(creature), (int)subAction, value, &placement);
         }
         if (sa->durationMs - sa->elapsedMs <= 0)
         {

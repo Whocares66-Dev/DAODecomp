@@ -548,6 +548,261 @@ void Journal::RefreshCodexUpdated()
     codexUpdated.NotifyObservers();
 }
 
+#include "Gff4/BlockRef.h"
+
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+{
+    return this->value;
+}
+
+static __forceinline void SetJournalStringField(Gff4::BlockRef *ref, unsigned int id, const ECBase::ECString &value)
+{
+    ref->SetStringById(id, const_cast<ECBase::ECString *>(&value));
+}
+
+// FUNCTION: 0x006ED770
+void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
+{
+    if (saveStruct->block == 0)
+    {
+        return;
+    }
+
+    Gff4::BlockRef plots;
+    Gff4::BlockRef completed;
+    Gff4::BlockRef destList;
+    saveStruct->GetStructListField(&plots, 0x4079);
+    saveStruct->GetStructListField(&completed, 0x407a);
+    if (plots.block != 0 && completed.block != 0)
+    {
+        Gff4::BlockRef elem;
+        elem.block = 0;
+        elem.blockOffset = 0;
+        elem.offset = 0;
+        SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup> *attr =
+            &plotList;
+        ECBase::ECDynArray<JournalEntry *> *entries = attr->GetValueAddress();
+        unsigned int count = entries->InlineSize();
+        plots.ResizeList(count);
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::BlockRef tmp;
+            elem = *static_cast<Gff4::BlockRef *>(plots.GetStructListElement(&tmp, i));
+            JournalEntry *entry = (*entries)[i];
+            elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
+            elem.SetTlkString(0x407b, entry->unk80.GetValueAddress());
+            elem.SetTlkString(0x407c, entry->description.GetValueAddress());
+            elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
+            elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
+            elem.SetStringById(0x409d, entry->offerId.GetValueAddress());
+            if (elem.HasField(0x408b))
+            {
+                bool value = entry->completed.Get();
+                elem.SetUInt8(0x408b, &value);
+            }
+            if (elem.HasField(0x408c))
+            {
+                elem.SetStringById(0x408c, entry->name.GetValueAddress());
+            }
+            if (elem.HasField(0x409c))
+            {
+                bool value = entry->updated.Get();
+                elem.SetUInt8(0x409c, &value);
+            }
+        }
+        attr->NotifyObservers();
+
+        entries = completedPlots.GetValueAddress();
+        count = entries->InlineSize();
+        completed.ResizeList(count);
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::BlockRef tmp;
+            elem = *static_cast<Gff4::BlockRef *>(completed.GetStructListElement(&tmp, i));
+            JournalEntry *entry = (*entries)[i];
+            elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
+            elem.SetTlkString(0x407b, entry->unk80.GetValueAddress());
+            elem.SetTlkString(0x407c, entry->description.GetValueAddress());
+            elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
+            elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
+            if (elem.HasField(0x408b))
+            {
+                bool value = entry->completed.Get();
+                elem.SetUInt8(0x408b, &value);
+            }
+            if (elem.HasField(0x408c))
+            {
+                elem.SetStringById(0x408c, entry->name.GetValueAddress());
+            }
+        }
+        completedPlots.NotifyObservers();
+    }
+
+    if (saveStruct->HasField(0x408a))
+    {
+        Gff4::BlockRef orphanList;
+        saveStruct->GetStructListField(&orphanList, 0x408a);
+        if (orphanList.block != 0)
+        {
+            Gff4::BlockRef elem;
+            elem.block = 0;
+            elem.blockOffset = 0;
+            elem.offset = 0;
+            unsigned int count = orphans.InlineSize();
+            orphanList.ResizeList(count);
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef tmp;
+                elem = *static_cast<Gff4::BlockRef *>(orphanList.GetStructListElement(&tmp, i));
+                JournalEntry *entry = orphans[i];
+                elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
+                elem.SetTlkString(0x407b, entry->unk80.GetValueAddress());
+                elem.SetTlkString(0x407c, entry->description.GetValueAddress());
+                elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
+                elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
+                if (elem.HasField(0x408b))
+                {
+                    bool value = entry->completed.Get();
+                    elem.SetUInt8(0x408b, &value);
+                }
+                if (elem.HasField(0x408c))
+                {
+                    elem.SetStringById(0x408c, entry->name.GetValueAddress());
+                }
+            }
+        }
+    }
+
+    saveStruct->GetStructListField(&destList, 0x4081);
+    if (destList.block != 0)
+    {
+        typedef Map<PlotDestinationMap::Key, PlotDestinationMap::Value>::Iterator Iterator;
+        PlotDestinationMap *destinations = &plotDestinationMap;
+        Iterator cursor((Iterator::UninitTag()));
+        destList.ResizeList(destinations->map.size());
+        if (destinations->map.size() == 0)
+        {
+            cursor.valid = false;
+        }
+        else
+        {
+            cursor.it = destinations->map.begin();
+            cursor.valid = true;
+        }
+        unsigned int i = 0;
+        while (cursor.valid)
+        {
+            Gff4::BlockRef tmp;
+            const Gff4::BlockRef *__restrict source =
+                static_cast<const Gff4::BlockRef *>(destList.GetStructListElement(&tmp, i));
+            Gff4::BlockRef dest = *source;
+            ECBase::ECString tag(cursor.valid ? cursor.it->first : plotDestinationMap.defaultKey);
+            dest.SetStringById(0x4082, &tag);
+            Gff4::BlockRef guids;
+            dest.GetStructFieldRef(&guids, 0x4083);
+            PlotDestinationMap::Value &plotGuids = cursor.valid ? cursor.it->second : plotDestinationMap.defaultValue;
+            unsigned int guidCount = plotGuids.InlineSize();
+            guids.ResizeList(guidCount);
+            for (unsigned int j = 0; j < guidCount; ++j)
+            {
+                guids.SetListElementString(j, &plotGuids[j]);
+            }
+            if (cursor.valid)
+            {
+                ++cursor.it;
+                if (cursor.it == plotDestinationMap.map.end())
+                {
+                    cursor.valid = false;
+                }
+            }
+            ++i;
+        }
+    }
+
+    if (saveStruct->HasField(0x4084))
+    {
+        Gff4::BlockRef convList;
+        saveStruct->GetStructListField(&convList, 0x4084);
+        if (convList.block != 0)
+        {
+            ECBase::ECDynArray<ConversationRecord *> *records = conversations.GetValueAddress();
+            Gff4::BlockRef elem;
+            elem.block = 0;
+            elem.blockOffset = 0;
+            elem.offset = 0;
+            unsigned int count = records->InlineSize();
+            convList.ResizeList(count);
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef tmp;
+                elem = *static_cast<Gff4::BlockRef *>(convList.GetStructListElement(&tmp, i));
+                if (elem.block != 0)
+                {
+                    Gff4::BlockRef lineList;
+                    elem.GetStructListField(&lineList, 0x4085);
+                    if (lineList.block != 0)
+                    {
+                        ECBase::ECDynArray<ConversationLine *> *lines = (*records)[i]->attr.GetValueAddress();
+                        unsigned int lineCount = lines->InlineSize();
+                        lineList.ResizeList(lineCount);
+                        for (unsigned int j = 0; j < lineCount; ++j)
+                        {
+                            Gff4::BlockRef tmp2;
+                            const Gff4::BlockRef *__restrict source =
+                                static_cast<const Gff4::BlockRef *>(lineList.GetStructListElement(&tmp2, j));
+                            Gff4::BlockRef line = *source;
+                            if (line.block != 0)
+                            {
+                                unsigned int speaker = (*lines)[j]->attr58.Get();
+                                unsigned int lineStrRef = (*lines)[j]->attr68.Get();
+                                bool isPlayer = (*lines)[j]->attr78.Get();
+                                line.SetUInt32(0x4086, &speaker);
+                                line.SetUInt32(0x4087, &lineStrRef);
+                                line.SetUInt8(0x4088, &isPlayer);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (saveStruct->HasField(0x408d))
+    {
+        Gff4::BlockRef groupList;
+        saveStruct->GetStructListField(&groupList, 0x408d);
+        if (groupList.block != 0)
+        {
+            ECBase::ECDynArray<PlotGroup *> *groups = plotGroups.GetValueAddress();
+            unsigned int count = groups->InlineSize();
+            groupList.ResizeList(count);
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef group;
+                groupList.GetStructListElement(&group, i);
+                PlotGroup *g = (*groups)[i];
+                group.SetStringById(0x408e, g->resRef.GetValueAddress());
+                bool expanded = g->expandedInCurrentQuests.Get();
+                group.SetUInt8(0x408f, &expanded);
+                expanded = g->expandedInCompletedQuests.Get();
+                group.SetUInt8(0x4090, &expanded);
+                unsigned short priority = g->priority.Get();
+                group.SetUInt16(0x4091, &priority);
+            }
+        }
+    }
+
+    saveStruct->SetTlkString(0x407f, &storyText);
+    if (activePlot.Get() == 0)
+    {
+        SetJournalStringField(saveStruct, 0x407e, L"");
+    }
+    else
+    {
+        saveStruct->SetStringById(0x407e, activePlot.Get()->resRef.GetValueAddress());
+    }
+}
+
 // FUNCTION: 0x006EE300
 int Journal::GetCodexGroup(ECBase::ECString *entry)
 {

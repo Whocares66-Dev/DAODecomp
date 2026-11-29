@@ -2231,6 +2231,67 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
     return count > 0;
 }
 
+// FUNCTION: 0x0082F0D0
+bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const float *p1Ptr, float height, float width,
+                                       unsigned mask, void *filterArg)
+{
+    ECBase::ECDynArray<Math::CollisionOutputParameter> *hits =
+        static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr);
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
+    const Math::Vector4f &p0 = *reinterpret_cast<const Math::Vector4f *>(p0Ptr);
+    const Math::Vector4f &p1 = *reinterpret_cast<const Math::Vector4f *>(p1Ptr);
+    Math::Vector4f dir(_mm_sub_ps(p1.v, p0.v));
+    Math::Vector4f extents;
+    extents.x = width;
+    float length = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    extents.y = width + length * 0.5f;
+    float &lift = extents.z;
+    lift = height * 0.5f;
+    Math::Vector4f sum(_mm_add_ps(p0.v, p1.v));
+    Math::Vector4f center(sum.x * 0.5f, sum.y * 0.5f, sum.z * 0.5f);
+    center.z += lift;
+    Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
+    NxMat33 rotation(ToNxQuat(orientation));
+    NxBox box(ToNxVec3(reinterpret_cast<const ::Vector3 &>(center)),
+              ToNxVec3(reinterpret_cast<const ::Vector3 &>(extents)), rotation);
+    NxGroupsMask filter;
+    filter.bits0 = mask;
+    filter.bits1 = 0;
+    filter.bits2 = 0;
+    filter.bits3 = 0;
+    report.entities.Clear(false);
+    PushFilter(true, filter, filter);
+    PushFilterOps(0, 0, 0);
+    int n = report.entities.InlineSize();
+    nxScene->overlapOBBShapes(box, NX_ALL_SHAPES, n, 0, &report, 0xffffffff, &filter, true);
+    PopFilterOps();
+    PopFilter();
+    NxShape **end;
+    NxShape **begin;
+    report.entities.GetRange(&begin, &end);
+    for (NxShape **it = begin; it != end; ++it)
+    {
+        Math::CollisionOutputParameter e;
+        NxActor *actor = &(*it)->getActor();
+        PhysicsObject *owner = GetActorOwner(actor);
+        if (owner)
+        {
+            e.ownerSimulatable = ReadOwnerSimulatable(owner);
+            e.writtenFields |= 8;
+        }
+        e.collisionMask = mask;
+        e.writtenFields |= 4;
+        e.objectId = GetActorObjectId(actor);
+        e.writtenFields |= 16;
+        e.roomId = GetActorRoomId(actor);
+        e.soundMaterial = GetActorSoundMaterial(actor);
+        hits->push_back(e);
+    }
+    return hits->InlineSize() > 0;
+}
+
 static __forceinline const Math::Vector4f &SweepCapsuleTop(const Math::Vector4f &start, Math::Vector4f &top)
 {
     const Math::Vector4f offset(0.0f, 0.0f, 0.1f);

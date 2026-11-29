@@ -1,4 +1,10 @@
 #include "IAreaLayout.h"
+#include "EC/ChunkManager.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+#include "IAreaLayout.h"
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
@@ -203,4 +209,177 @@ void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f 
         }
     }
     return GetLayoutChunk();
+}
+
+extern unsigned int DAT_00AF046C;
+
+// The scalar fields read through the template: each read has its own zeroed default.
+static __forceinline unsigned char ReadByteField(Gff4::StructReader &reader, unsigned int id)
+{
+    unsigned char value = 0;
+    void *field = reader.GetTemplateView().FindFieldById(id);
+    return reader.ReadByte(field, &value);
+}
+
+static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id)
+{
+    unsigned int value = 0;
+    void *field = reader.GetTemplateView().FindFieldById(id);
+    return reader.ReadDword(field, &value);
+}
+
+static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id)
+{
+    float value = 0.0f;
+    void *field = reader.GetTemplateView().FindFieldById(id);
+    return reader.ReadFloat(field, &value);
+}
+
+static __forceinline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
+{
+    float value = 0.0f;
+    return reader.ReadFloatById(id, &value);
+}
+
+// FUNCTION: 0x005D1290
+bool IAreaLayout::Load(void *name, int arg2)
+{
+    const ECBase::ECString &layout = *static_cast<const ECBase::ECString *>(name);
+    layoutName = layout;
+    i70 = arg2;
+    res420 = Resources::Find(&(layout + L".arl"), DAT_00AF046C);
+    if (!res420.resource)
+        return false;
+
+    Gff4::ImageView image(res420.Data(), res420.Size());
+    if (!image.IsValid())
+        return false;
+
+    Gff4::StructReader reader;
+    image.GetRootStructReader(&reader);
+    EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(this);
+    chunks->ReadTreeControllers(&reader);
+    chunks->ReadGlobalWindName(&reader);
+    chunks->ReadAtmosphere(&reader);
+    chunks->ReadLightSubsets(&reader);
+
+    s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
+    sunlightColor = reader.ReadVector4ById(0xc50, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+    {
+        Math::Vector4f direction;
+        reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e),
+                                Math::Vector4f(0.0f, 0.0f, 0.0f));
+        sunlightDirection.v = direction.v;
+    }
+    if (reader.GetTemplateView().FindFieldById(0xc4d))
+        sunlightCharacterColor = reader.ReadVector4ById(0xc4d, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+    else
+        sunlightCharacterColor = sunlightColor;
+
+    bf0 = ReadByteField(reader, 0xc4c) != 0;
+    i78 = ReadDwordField(reader, 0xc39);
+    bool exterior = ReadByteField(reader, 0xc32) != 0;
+    b74 = !exterior;
+    if (reader.GetTemplateView().FindFieldById(0xc3e))
+        b74 = ReadByteField(reader, 0xc3e) != 0;
+
+    if (exterior)
+    {
+        layoutType = 1;
+        ia0 = ReadDwordField(reader, 0xc33);
+        ia4 = ReadDwordField(reader, 0xc34);
+        float width = ReadFloatField(reader, 0xc35);
+        float height = ReadFloatField(reader, 0xc36);
+        chunks->SetChunkSize(width, height);
+        if (!ia0 || !ia4 || fa8 == 0.0f || fac == 0.0f)
+            return false;
+
+        Gff4::ListReader list;
+        reader.ReadListById(&list, 0xbc8);
+        int cells = ia0 * ia4;
+        int count = list.first ? *list.first : 0;
+        int i = 0;
+        if (count > 0)
+        {
+            unsigned int idDefault = 0;
+            void *labelDefault = 0;
+            for (; i < count; ++i)
+            {
+                Gff4::StructReader room = list.GetStructElement(i);
+                int id = room.ReadDwordById(0xbd7, &idDefault);
+                const wchar_t *label = static_cast<const wchar_t *>(room.ReadStringById(0xbd9, &labelDefault));
+                Math::Vector4f min = room.ReadFloatVector3ById(0xc44, Math::Vector4f(0.0f, 0.0f, 0.0f));
+                Math::Vector4f max = room.ReadFloatVector3ById(0xc45, Math::Vector4f(0.0f, 0.0f, 0.0f));
+                roomIdOfCell.Insert(i, id);
+                roomBounds.insert(id, EC::RoomBounds(&min.x, &max.x, label));
+            }
+        }
+        if (count < cells)
+        {
+            i = count;
+            int none = -2;
+            for (; i < cells; ++i)
+                roomIdOfCell.Insert(i, none);
+            roomBounds.insert(-2, EC::RoomBounds());
+        }
+        if (ReadByteField(reader, 0xc60))
+        {
+            v100.v = reader.ReadFloatVector3ById(0xc5d, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
+            v110.z = ReadFloatId(reader, 0xc61);
+            v110.x = ReadFloatId(reader, 0xc5e);
+            v110.y = ReadFloatId(reader, 0xc5f);
+        }
+    }
+    else
+    {
+        layoutType = 2;
+        Gff4::ListReader list;
+        reader.ReadListById(&list, 0xbc8);
+        unsigned int count = list.first ? *list.first : 0;
+        if (rooms.Size() > 0)
+            rooms.DeleteAll();
+        rooms.Resize(count);
+        if (count > 0)
+        {
+            unsigned int idDefault = 0;
+            void *labelDefault = 0;
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::StructReader room = list.GetStructElement(i);
+                void *field = room.GetTemplateView().FindFieldById(0xbd7);
+                unsigned int id = room.ReadDword(field, &idDefault);
+                int key = id;
+                field = room.GetTemplateView().FindFieldById(0xbd9);
+                const wchar_t *label = static_cast<const wchar_t *>(room.ReadStringPtr(field, &labelDefault));
+                Math::Vector4f min, max;
+                room.ReadFloatVector3(&min, room.GetTemplateView().FindFieldById(0xc44),
+                                      Math::Vector4f(0.0f, 0.0f, 0.0f));
+                room.ReadFloatVector3(&max, room.GetTemplateView().FindFieldById(0xc45),
+                                      Math::Vector4f(0.0f, 0.0f, 0.0f));
+                roomIdOfCell.entries.insert(std::pair<const int, int>(i, id));
+                roomBounds.insert(key, EC::RoomBounds(min, max, label));
+            }
+        }
+    }
+
+    {
+        Math::Vector4f value;
+        reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(0xc42),
+                                Math::Vector4f(0.0f, 0.0f, 0.0f));
+        v50.v = value.v;
+    }
+    Gff4::TemplateView view;
+    {
+        Math::Vector4f value;
+        reader.ReadFloatVector3(&value, reader.GetTemplateView(&view)->FindFieldById(0xc43),
+                                Math::Vector4f(0.0f, 0.0f, 0.0f));
+        v60.v = value.v;
+    }
+    // An address-taken local in a last scope: VC8 packs the frame like the exe only with it (0x158, not 0x178).
+    {
+        int unused = 0;
+        int *p = &unused;
+        (void)p;
+    }
+    return true;
 }

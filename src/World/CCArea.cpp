@@ -3530,6 +3530,115 @@ void CCArea::RemoveObjectFromTeam(CGameObject *object, int team)
     }
 }
 
+#include "CCTrigger.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+
+// Loads one trigger (from the save struct when gff is 0, else from the area
+// GFF struct), places it in the area and records its id in the area's reverb,
+// volume and trap lists.
+static __forceinline void LoadTrigger(CCArea *area, CCTrigger *trigger, CResGFF *gff, unsigned int *handle,
+                                      Gff4::BlockRef *record, unsigned int &id)
+{
+    if (!trigger->Load(gff, handle, reinterpret_cast<int>(record)))
+    {
+        delete trigger;
+        return;
+    }
+    trigger->SetLocation(area, &trigger->position, 0);
+    if (trigger->AsTriggerAudioReverb())
+    {
+        id = trigger->CGameObject_data.Get();
+        area->reverbTriggerIds.push_back(id);
+    }
+    if (trigger->AsTriggerAudioVolume())
+    {
+        id = trigger->CGameObject_data.Get();
+        area->volumeTriggerIds.push_back(id);
+    }
+    if (trigger->AsTriggerTrap())
+    {
+        id = trigger->CGameObject_data.Get();
+        area->trapIds.push_back(id);
+    }
+}
+
+// FUNCTION: 0x00687AC0
+int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
+{
+    unsigned int id;
+    char list[20];
+    Gff4::BlockRef genericList(0, 0, 0);
+    Gff4::BlockRef structList(0, 0, 0);
+    Gff4::BlockRef empty(0, 0, 0);
+    Gff4::BlockRef *save = static_cast<Gff4::BlockRef *>(saveStructPtr);
+    if (save->block)
+    {
+        Gff4::BlockRef current;
+        genericList = *save->GetGenericListField(&current, Gff4::FieldId::SavegameAreaTriggers);
+        structList = *save->GetStructListField(&current, Gff4::FieldId::SavegameAreaTriggers);
+        Gff4::RefOut generic;
+        Gff4::BlockRef record(0, 0, 0);
+        unsigned int count = 0;
+        if (genericList.block)
+            count = genericList.GetListCount();
+        else if (structList.block)
+            count = structList.GetListCount();
+
+        unsigned int index = 0;
+        if (index < count)
+        {
+            unsigned int type = 0;
+            do
+            {
+                if (genericList.block)
+                {
+                    generic = genericList.GetGenericListElement(index);
+                    if (generic.block)
+                    {
+                        Gff4::Handle resolved;
+                        Gff4::Handle *value = reinterpret_cast<Gff4::BlockRef &>(generic).ResolveStruct(&resolved);
+                        record.block = value->block;
+                        record.blockOffset = value->blockOffset;
+                        record.offset = value->typeWord.value;
+                    }
+                }
+                else
+                {
+                    Gff4::BlockRef element;
+                    record = *static_cast<Gff4::BlockRef *>(structList.GetStructListElement(&element, index));
+                }
+                current = record;
+                CCTrigger *trigger = static_cast<CCTrigger *>(
+                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, type)));
+                if (trigger)
+                    LoadTrigger(this, trigger, 0, 0, &record, id);
+                ++index;
+            } while (index < count);
+        }
+    }
+    else
+    {
+        unsigned int handle;
+        if (GetList(list, static_cast<unsigned int *>(areStruct), "TriggerList"))
+        {
+            for (unsigned int index = 0; index < GetListCount(list); ++index)
+            {
+                if (GetListElement(&handle, list, index) && GetStructType(&handle) == 1)
+                {
+                    int success;
+                    int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
+                    CCTrigger *trigger = static_cast<CCTrigger *>(CCTrigger::Create(type));
+                    if (trigger)
+                        LoadTrigger(this, trigger, static_cast<CResGFF *>(this), &handle, &empty, id);
+                }
+            }
+        }
+    }
+    RebuildReverbPresetList();
+    return 1;
+}
+
 // FUNCTION: 0x00687EC0
 bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
 {

@@ -318,7 +318,7 @@ void MovementPath::SetObstacle(void *position, void *owner, unsigned char flagA,
 
 // From src/AI/0x00A62A90_MovementPath_IsFree.cpp
 // FUNCTION: 0x00A62A90
-bool MovementPath::IsFree(void *position, int areaId, int flagA, int flagB)
+bool MovementPath::IsFree(void *position, int areaId, bool flagA, bool flagB)
 {
     bool result = true;
     if (world != 0)

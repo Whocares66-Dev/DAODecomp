@@ -6,6 +6,7 @@ namespace Math
 {
 class Vector4f;
 class VectorUA4f;
+class PointUA4f;
 } // namespace Math
 namespace ECBase
 {
@@ -54,6 +55,7 @@ class StructReader
         : image((ImageHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
     {
     }
+    StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
     StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data)
     {
         imageSize = size;
@@ -103,16 +105,23 @@ class StructReader
     };
     void *MakeListReader(void *out, void *valueRef);
     void *GetListReaderById(void *out, unsigned int id);
-    Quaternion ReadFloatVector4ById(unsigned int fieldId, const Math::Vector4f &fallback); // 0x00589D70
+    __declspec(noalias) Quaternion ReadFloatVector4ById(unsigned int fieldId,
+                                                        const Math::Vector4f &fallback); // 0x00589D70
+    Math::Vector4f ReadFloatVector4ById(unsigned int id, float *defaultValue);           // 0x0057E790
     void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);
     void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue);
     Quaternion ReadFloatVector4ById(unsigned int id, const Math::VectorUA4f &fallback); // 0x00589D70
     void *ReadFloatVector3(void *out, const void *field, const float *defaultValue);
+    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const void *field,
+                                     const Math::Vector4f &fallback);                 // 0x00587F20
+    Math::Vector4f ReadFloatVector3ById(int fieldId, const float *defaultValue);      // 0x00588290
+    Math::Vector4f ReadFloatVector3ById(int fieldId, const Math::Vector4f &fallback); // 0x00588290
     void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue);
     __declspec(noalias) void *GetListPtrById(void *__restrict out, unsigned int id);
     void *ReadMatrix4(void *out, void *field, void *defaultValue);
     void *ReadVector4(void *out, void *field, void *defaultValue);
     void *ReadVector4ById(void *out, unsigned int id, void *defaultValue);
+    __declspec(noalias) Math::PointUA4f ReadVector4ById(unsigned int id, const Math::PointUA4f &fallback); // 0x0058D060
     void *ReadLocalisedString(void *out, const void *field, const void *defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
     void *GetLocalisedString(void *out, unsigned int id, const void *defaultValue);

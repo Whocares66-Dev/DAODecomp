@@ -119,22 +119,22 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void SetD6SwingMotion(int a, int b); /* override slot 43, not yet matched, named after
                                                     GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingMotion */
     virtual void SetD6TwistMotionOrDistanceFlags(
-        unsigned int motion);                          /* override slot 44, not yet matched, named after
-                                                          GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistMotionOrDistanceFlags
-                                                        */
-    virtual void SetD6LinearLimit(float *desc);        /* override slot 45, not yet matched, named after
-                                                          GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit
-                                                        */
-    virtual void SetD6SwingLimits(float *a, float *b); /* override slot 46, not yet matched, named after
-                                                          GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingLimits */
-    virtual void SetD6TwistLimits(float *a, float *b); /* override slot 47, not yet matched, named after
-                                                          GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistLimits */
+        unsigned int motion);                                  /* override slot 44, not yet matched, named after
+                                                                  GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistMotionOrDistanceFlags
+                                                                */
+    virtual void SetD6LinearLimit(const Math::Vector4f &desc); /* override slot 45, not yet matched, named after
+                                                   GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit
+                                                 */
+    virtual void SetD6SwingLimits(float *a, float *b);         /* override slot 46, not yet matched, named after
+                                                                  GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingLimits */
+    virtual void SetD6TwistLimits(float *a, float *b);         /* override slot 47, not yet matched, named after
+                                                                  GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistLimits */
     virtual void SetD6DriveOrientation(
-        const float *orientation); /* override slot 48, not yet matched, named after
+        const Quaternion &orientation); /* override slot 48, not yet matched, named after
                                       GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation
                                     */
     virtual void SetD6DrivePosition(
-        const __m128 *position); /* override slot 49, not yet matched, named after
+        const Math::Vector4f &position); /* override slot 49, not yet matched, named after
                                     GraphicsStructures::PHYToBlueprintBuilder::SetD6DrivePosition
                                   */
     virtual void SetD6Drive(unsigned int index, unsigned int driveType, float spring, float damping,
@@ -142,25 +142,25 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
                                                   GraphicsStructures::PHYToBlueprintBuilder::SetD6Drive
                                                 */
     virtual void SetD6DriveLinearVelocity(
-        const __m128 &v); /* override slot 51, not yet matched, named after
+        const Math::Vector4f &v); /* override slot 51, not yet matched, named after
                              GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveLinearVelocity
                            */
     virtual void SetD6DriveAngularVelocity(
-        const __m128 *v); /* override slot 52, not yet matched, named after
+        const Math::Vector4f &v); /* override slot 52, not yet matched, named after
                              GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveAngularVelocity
                            */
     virtual void SetD6Projection(unsigned int projectionMode, float distance,
-                                 float angle);        /* override slot 53, not yet matched, named after
-                                                         GraphicsStructures::PHYToBlueprintBuilder::SetD6Projection
-                                                       */
-    virtual void SetD6GearRatio(float gearRatio);     /* override slot 54, not yet matched, named after
-                                                         GraphicsStructures::PHYToBlueprintBuilder::SetD6GearRatio
-                                                       */
-    virtual void SetD6Flags(int value);               /* override slot 55, not yet matched, named after
-                                                         GraphicsStructures::PHYToBlueprintBuilder::SetD6Flags */
-    virtual void SetDistanceLimits(float a, float b); // override slot 56, matched, 0x005AE230
-    virtual void SetDistanceFlags(unsigned flags);    // override slot 57, matched, 0x005AE330
-    virtual void SetDistanceSpring(void *param);      // override slot 58, matched, 0x005AE3D0
+                                 float angle);                   /* override slot 53, not yet matched, named after
+                                                                    GraphicsStructures::PHYToBlueprintBuilder::SetD6Projection
+                                                                  */
+    virtual void SetD6GearRatio(float gearRatio);                /* override slot 54, not yet matched, named after
+                                                                    GraphicsStructures::PHYToBlueprintBuilder::SetD6GearRatio
+                                                                  */
+    virtual void SetD6Flags(int value);                          /* override slot 55, not yet matched, named after
+                                                                    GraphicsStructures::PHYToBlueprintBuilder::SetD6Flags */
+    virtual void SetDistanceLimits(float a, float b);            // override slot 56, matched, 0x005AE230
+    virtual void SetDistanceFlags(unsigned flags);               // override slot 57, matched, 0x005AE330
+    virtual void SetDistanceSpring(const Math::Vector4f &param); // override slot 58, matched, 0x005AE3D0
     virtual void SetPulleyPoints(const __m128 *a,
                                  const __m128 *b);  /* override slot 59, not yet matched, named after
                                                        GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints */
@@ -183,27 +183,27 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void SetRevoluteLimits(float *a,
                                    float *b); // override slot 65, matched, 0x005AE430
     virtual void SetRevoluteProjection(int mode, float a,
-                                       float b); /* override slot 66, not yet matched, named after
-                                                    GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteProjection
-                                                  */
-    virtual void SetRevoluteSpring(void *param); // override slot 67, matched, 0x005AE4E0
+                                       float b);                 /* override slot 66, not yet matched, named after
+                                                                    GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteProjection
+                                                                  */
+    virtual void SetRevoluteSpring(const Math::Vector4f &param); // override slot 67, matched, 0x005AE4E0
     virtual void SetRevoluteMotor(float velocityTarget, float maxForce,
-                                  bool freeSpin);    // override slot 68, matched, 0x005AE540
-    virtual void SetRevoluteFlags(unsigned flags);   // override slot 69, matched, 0x005AE5E0
-    virtual void SetSphericalSwingAxis(void *param); // override slot 70, matched, 0x005AE680
+                                  bool freeSpin);                    // override slot 68, matched, 0x005AE540
+    virtual void SetRevoluteFlags(unsigned flags);                   // override slot 69, matched, 0x005AE5E0
+    virtual void SetSphericalSwingAxis(const Math::Vector4f &param); // override slot 70, matched, 0x005AE680
     virtual void SetSphericalProjectionMode(
         float value, int mode); /* override slot 71, not yet matched, named after
                                    GraphicsStructures::PHYToBlueprintBuilder::SetSphericalProjectionMode
                                  */
     virtual void SetSphericalTwistLimits(float *a,
-                                         float *b);    // override slot 72, matched, 0x005AE6E0
-    virtual void SetSphericalSwingLimit(void *param);  // override slot 73, matched, 0x005AE790
-    virtual void SetSphericalTwistSpring(void *param); // override slot 74, matched, 0x005AE7F0
-    virtual void SetSphericalSwingSpring(void *param); // override slot 75, matched, 0x005AE850
+                                         float *b);                    // override slot 72, matched, 0x005AE6E0
+    virtual void SetSphericalSwingLimit(const Math::Vector4f &param);  // override slot 73, matched, 0x005AE790
+    virtual void SetSphericalTwistSpring(const Math::Vector4f &param); // override slot 74, matched, 0x005AE7F0
+    virtual void SetSphericalSwingSpring(const Math::Vector4f &param); // override slot 75, matched, 0x005AE850
     virtual void SetSphericalJointSpring(
-        void *param);                               /* override slot 76, not yet matched, named after
-                                                       GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring
-                                                     */
+        const Math::Vector4f &param);               /* override slot 76, not yet matched, named after
+                                       GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring
+                                     */
     virtual void SetSphericalFlags(unsigned flags); // override slot 77, matched, 0x005AE8B0
     __declspec(noalias) __declspec(noinline) bool CreateElement(void *document, void *parent, void *name,
                                                                 void **outElement);

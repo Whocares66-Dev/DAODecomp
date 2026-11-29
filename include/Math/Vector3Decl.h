@@ -75,6 +75,7 @@ struct Vector3
     // (CCCreature::UpdateMovement 0x006BB98A/0x006BBACF/0x006BBADD pass &frame.direction).
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
     static float ToAngle(const Math::Vector4f &v);                                              // 0x004EE570
+    static float ToAngle(const Vector3f &v);                                                    // 0x004EE570
     static float Elevation(const Math::Vector4f *v);                                            // 0x004EE5A0
     static Vector3 *__cdecl ProjectOnto(Vector3 *__restrict out, const Vector3 *a,
                                         const Vector3 *b); // 0x0076EA20

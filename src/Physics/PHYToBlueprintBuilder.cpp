@@ -757,12 +757,12 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointCollisionEnabled(bool en
 // From
 // src/Physics/0x005AFD40_GraphicsStructures_PHYToBlueprintBuilder_SetD6DriveOrientation.cpp
 // FUNCTION: 0x005AFD40
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation(const float *orientation)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation(const Quaternion &orientation)
 {
     PHYToBlueprintData *d = data28;
     if (d)
     {
-        const float *s = orientation;
+        const float *s = (const float *)&orientation;
         d->d6Orientation[0] = s[0];
         d->d6Orientation[1] = s[1];
         d->d6Orientation[2] = s[2];
@@ -773,35 +773,35 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation(const floa
 // From
 // src/Physics/0x005AFD80_GraphicsStructures_PHYToBlueprintBuilder_SetD6DrivePosition.cpp
 // FUNCTION: 0x005AFD80
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6DrivePosition(const __m128 *position)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6DrivePosition(const Math::Vector4f &position)
 {
     PHYToBlueprintBuilderData *d = (PHYToBlueprintBuilderData *)data28;
     if (d)
     {
-        d->d6Position = *position;
+        d->d6Position = position.v;
     }
 }
 
 // From
 // src/Physics/0x005AFDA0_GraphicsStructures_PHYToBlueprintBuilder_SetD6DriveLinearVelocity.cpp
 // FUNCTION: 0x005AFDA0
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveLinearVelocity(const __m128 &v)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveLinearVelocity(const Math::Vector4f &v)
 {
     if (data28)
     {
-        data28->d6LinearVelocity = v;
+        data28->d6LinearVelocity = v.v;
     }
 }
 
 // From
 // src/Physics/0x005AFDC0_GraphicsStructures_PHYToBlueprintBuilder_SetD6DriveAngularVelocity.cpp
 // FUNCTION: 0x005AFDC0
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveAngularVelocity(const __m128 *v)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveAngularVelocity(const Math::Vector4f &v)
 {
     PHYD6Drive *d = (PHYD6Drive *)data28;
     if (d)
     {
-        d->angularVelocity = *v;
+        d->angularVelocity = v.v;
     }
 }
 
@@ -820,12 +820,12 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints(const __m128 *a,
 // From
 // src/Physics/0x005AFE20_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalSwingAxis.cpp
 // FUNCTION: 0x005AFE20
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingAxis(void *axis)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingAxis(const Math::Vector4f &axis)
 {
     char *jointData = (char *)data28;
     if (jointData != 0)
     {
-        __m128 v = *(__m128 *)axis;
+        __m128 v = axis.v;
         *(__m128 *)(jointData + 0xa0) = v;
     }
 }
@@ -991,11 +991,11 @@ void __fastcall CopyJointLimitSoftDesc(void *, void *, float *d, float *s);
 }
 
 // FUNCTION: 0x005AFE90
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit(float *desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit(const Math::Vector4f &desc)
 {
     if (data28)
     {
-        Physics::CopyJointLimitSoftDesc(this, desc, (float *)((char *)data28 + 0xb8), desc);
+        Physics::CopyJointLimitSoftDesc(this, (void *)&desc, (float *)((char *)data28 + 0xb8), (float *)&desc);
     }
 }
 
@@ -1007,11 +1007,11 @@ void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s);
 }
 
 // FUNCTION: 0x005AFF30
-void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(void *desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(const Math::Vector4f &desc)
 {
     if (data28)
     {
-        Physics::CopyJointSpringDesc(this, desc, (float *)((char *)data28 + 0xa8), (float *)desc);
+        Physics::CopyJointSpringDesc(this, (void *)&desc, (float *)((char *)data28 + 0xa8), (float *)&desc);
     }
 }
 
@@ -1023,11 +1023,11 @@ void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s);
 }
 
 // FUNCTION: 0x005AFF90
-void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(void *desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(const Math::Vector4f &desc)
 {
     if (data28)
     {
-        Physics::CopyJointSpringDesc(this, desc, (float *)((char *)data28 + 0xc4), (float *)desc);
+        Physics::CopyJointSpringDesc(this, (void *)&desc, (float *)((char *)data28 + 0xc4), (float *)&desc);
     }
 }
 
@@ -1039,11 +1039,11 @@ void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s);
 }
 
 // FUNCTION: 0x005AFFF0
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingLimit(void *desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingLimit(const Math::Vector4f &desc)
 {
     if (data28)
     {
-        Physics::CopyJointSpringDesc(this, desc, (float *)((char *)data28 + 0xcc), (float *)desc);
+        Physics::CopyJointSpringDesc(this, (void *)&desc, (float *)((char *)data28 + 0xcc), (float *)&desc);
     }
 }
 
@@ -1055,11 +1055,11 @@ void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s);
 }
 
 // FUNCTION: 0x005B0010
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistSpring(void *desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistSpring(const Math::Vector4f &desc)
 {
     if (data28)
     {
-        Physics::CopyJointSpringDesc(this, desc, (float *)((char *)data28 + 0xd8), (float *)desc);
+        Physics::CopyJointSpringDesc(this, (void *)&desc, (float *)((char *)data28 + 0xd8), (float *)&desc);
     }
 }
 
@@ -1071,11 +1071,11 @@ void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s);
 }
 
 // FUNCTION: 0x005B0030
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingSpring(void *desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingSpring(const Math::Vector4f &desc)
 {
     if (data28)
     {
-        Physics::CopyJointSpringDesc(this, desc, (float *)((char *)data28 + 0xe4), (float *)desc);
+        Physics::CopyJointSpringDesc(this, (void *)&desc, (float *)((char *)data28 + 0xe4), (float *)&desc);
     }
 }
 
@@ -1087,10 +1087,10 @@ void __fastcall CopyJointSpringDesc(void *, void *, float *d, float *s);
 }
 
 // FUNCTION: 0x005B0050
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(void *desc)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(const Math::Vector4f &desc)
 {
     if (data28)
     {
-        Physics::CopyJointSpringDesc(this, desc, (float *)((char *)data28 + 0xf0), (float *)desc);
+        Physics::CopyJointSpringDesc(this, (void *)&desc, (float *)((char *)data28 + 0xf0), (float *)&desc);
     }
 }
