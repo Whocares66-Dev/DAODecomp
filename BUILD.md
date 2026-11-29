@@ -1,0 +1,192 @@
+# Building DAODecomp
+
+This document is the single source of truth for setting up the toolchain, SDKs, and `/third_party` open-source libraries, compiling translation units, and running the whole-program verification link for **Dragon Age: Origins** (`DAOrigins.exe`, GOG `1.05.13263.0`).
+
+Nothing in `C:\toolchains\` or `third_party/` is committed to git. All commands assume **PowerShell** (or Python) from the repository root (`C:\project\DAODecomp`) — **never Git Bash**, which rewrites `/O2`-style MSVC switches into POSIX paths.
+
+---
+
+## 1. Prerequisites & Environment Variables
+
+| Requirement | Default Path | Override Env Var |
+|---|---|---|
+| Target game binary (`DAOrigins.exe`, GOG 1.05.13263.0) | Configured in `tools/daodb.py` | `DAO_EXE` |
+| Sibling repo `DAOAddressLibrary` | `C:\project\DAOAddressLibrary` | `DAO_ADDRLIB` |
+| Visual C++ 2005 SP1 (`cl` 14.00.50727.762) + Vista SDK | `C:\toolchains\msvc8` | `DAO_MSVC8_ROOT` |
+| VC++ 2005 SP1 ATL Security Update CRT (KB971090) | `C:\toolchains\msvc8-kb971090` | `DAO_CRT_ROOT` |
+| NVIDIA PhysX SDK 2.8.1 | `C:\toolchains\physx281` | — |
+| DirectX SDK (November 2007) | `C:\toolchains\dxsdk-nov2007` | `DAO_DXSDK_ROOT` |
+| FMOD Ex 4.24.16 headers | `C:\toolchains\fmod-4.24.16` | `DAO_FMOD_ROOT` |
+| Python 3.11+ (`pefile`, `capstone`) | System `PATH` | — |
+| LLVM `clang-format` (for formatting modified C++) | `C:\Program Files\LLVM\bin\clang-format.exe` | — |
+| 7-Zip (`7z`) | System `PATH` (for unpacking SDK archives) | — |
+
+---
+
+## 2. Compiler, CRT, and SDK Setup (`C:\toolchains\`)
+
+None of these packages need to be installed; unpack them into `C:\toolchains\` using `msiexec /a` or `7z x`.
+
+### 2.1 Visual C++ 2005 SP1 Compiler + Windows Vista SDK
+
+- **Compiler:** `cl.exe` `14.00.50727.762`, `link.exe` / `lib.exe` `8.00.50727.762`
+- **Source:** Windows SDK for Windows Vista Update (Feb 2007, `6.1.6000.16384.10`)
+  - URL: `https://download.microsoft.com/download/4/2/6/42684501-9ec5-43dd-9dfe-c8c9dfa6a66f/6.1.6000.16384.10.WindowsSDK_Vista_Feb2007Update_rtm.DVD.Rel.iso`
+  - Size: `1,237,436,416` bytes
+  - SHA-256: `f544c8ec782921a64ffed4b41206aa3d6e16d0cf47c78a5bc26308ae0c2251ea`
+- **Install runtime dependency:** `winget install Microsoft.VCRedist.2005.x86`
+- **Unpack:**
+  1. Extract `Setup\WinSDKCompiler-x86.msi` and `Setup\WinSDKBuild-x86.msi` from the ISO.
+  2. Run administrative extracts:
+     ```powershell
+     msiexec /a Setup\WinSDKCompiler-x86.msi /qn TARGETDIR=C:\toolchains\dl\x\WinSDKCompiler-x86.msi
+     msiexec /a Setup\WinSDKBuild-x86.msi    /qn TARGETDIR=C:\toolchains\dl\x\WinSDKBuild-x86.msi
+     ```
+  3. Copy `WinSDKCompiler-x86.msi\VC` → `C:\toolchains\msvc8\VC`.
+  4. Copy `Include` and `Lib` from `WinSDKBuild-x86.msi` → `C:\toolchains\msvc8\SDK\`.
+  5. Verify: `C:\toolchains\msvc8\VC\Bin\cl.exe` reports `Version 14.00.50727.762 for 80x86`.
+
+### 2.2 Static CRT Libraries — VC++ 2005 SP1 ATL Security Update (KB971090)
+
+The game links the KB971090 CRT (`8.0.50727.4053`, matching 511 functions vs 484 for stock SP1).
+
+- **Source:** `https://download.microsoft.com/download/d/2/3/d23f9f62-3dee-4ec0-b3b9-d64e9f573d1f/VS80sp1-KB971090-X86-INTL.exe`
+- **SHA-256:** `38494dccecaa3fec1fd7b1cd9b93df5f77bee7305971513364e8fcf9339d3618`
+- **Target:** `C:\toolchains\msvc8-kb971090\VC\LIB\` (`libcmt.lib`, `libcpmt.lib`, `oldnames.lib`, `RunTmChk.lib`)
+- **Automated setup:** `python tools/third_party/fetch_toolchain_extras.py --only kb971090`
+  *(Or manually: `7z x` the `.exe` → `.msp` → `PCW_CAB_VS_10837`, then rename the x86 `FL_<name>_lib_____X86.*` files.)*
+
+### 2.3 NVIDIA PhysX SDK 2.8.1
+
+The game calls `NxCreatePhysicsSDK(0x02080100)` (`NX_PHYSICS_SDK_VERSION` for 2.8.1).
+
+- **Source:** `https://developer.download.nvidia.com/PhysX/2.8.1/PhysX_2.8.1_SDK_Core.msi`
+- **SHA-256:** `d9fd474efc602c1428420759d31be4ced6c027bbbe5b76fc83fda6372d17b501`
+- **Target:** `C:\toolchains\physx281` (`msiexec /a PhysX_2.8.1_SDK_Core.msi /qn TARGETDIR=C:\toolchains\physx281`, or `python tools/third_party/fetch_toolchain_extras.py --only physx281`)
+- Provides `<NxPhysics.h>` headers, import libs (`PhysXLoader.lib`, `NxCooking.lib`, `NxCharacter.lib`), and `Tools\NxuStream2\` source.
+
+### 2.4 DirectX SDK (November 2007)
+
+The game imports `d3dx9_36.dll`.
+
+- **Source:** `https://archive.org/download/dxsdk_november2007/dxsdk_november2007.exe`
+- **SHA-256:** `dc789eed5db80f8fec2ebbc02f3d3cd9ff6acc42cff6f30d33dda6005e25ffe1`
+- **Target:** `C:\toolchains\dxsdk-nov2007\x\` (`7z x` into `x\`; provides `x\Include\` and `x\Lib\x86\{d3dx9,dinput8,dxguid,dsound}.lib`).
+
+### 2.5 FMOD Ex 4.24.16 Headers
+
+The game ships `fmodex.dll` / `fmod_event.dll` 4.24.24; the 4.24.16 headers match all 67 imported FMOD symbols.
+
+- **Installer:** `fmodapi42416win32-installer.exe`
+- **SHA-256:** `9424a2be2eeadd200eee2e91af43e7e54ff0cdb5edf58a83532bae804f4e1b25`
+- **Target:** `C:\toolchains\fmod-4.24.16\` (`7z x` the installer; never execute it). Always `#define WIN32` before `#include <fmod.hpp>` or `<fmod_event.hpp>`.
+
+---
+
+## 3. Compiler & Linker Flags
+
+**No unit in `DAOrigins.exe` was compiled with `/GL` (LTCG).** All custom register conventions and callee register-preservation effects are intra-TU (per-file VC8 optimizations).
+
+| Scope | Flags | Notes |
+|---|---|---|
+| **Default Engine** (`Game`, `Rendering`, `GUI`, `Core`, etc.) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | `/Ob1` is critical — `/O2` alone over-inlines static helpers |
+| **CRT** (`ThirdParty:CRT`) | `/O1 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Set via `// FLAGS:` in CRT units |
+| **Scaleform GFx** (`ThirdParty:Scaleform`) | `/O2 /Ob1 /Oy /GS /Gy /GF /MT /GR` | No `/EHsc` |
+| **FESL** (`ThirdParty:Fesl`) | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-` | No `/EHsc`, `/GS-`, `/GR-` |
+| **DirtySDK** (`ThirdParty:DirtySDK`) | `/O2 /Ob1 /Oy /GS- /Gy /GF /MT` | Pure C, `/GS-`, no `/EHsc` |
+
+Per-file overrides live on a `// FLAGS: ...` comment line inside a `.cpp` file.
+
+---
+
+## 4. Setting Up `/third_party` (Open-Source Static Libraries)
+
+Open-source libraries compiled into `DAOrigins.exe` are **never checked into git** (`/third_party/` is gitignored). Closed-source middleware decomp (`src/ThirdParty_Scaleform`, `src/ThirdParty_Fesl`, `src/ThirdParty_DirtySDK`, `src/ThirdParty_FaceFX`, `src/ThirdParty_SpeedTree`, `src/ThirdParty_NVAPI`, `src/ThirdParty_AMDMultiGPU`, and BioWare-modified/SDK-inline files) stays tracked under `src/ThirdParty_*`.
+
+### Directory Layout
+
+```text
+third_party/
+  dl/       # Downloaded upstream archives & ezlcd SDK checkout
+  src/      # Extracted untouched upstream sources (referenced by build scripts & headers)
+    expat-1.95.7/
+    ezlcd-g15ping/
+    libjpeg-6b/
+    nxustream2-2.8.1/
+    tinyxml-2.4.3/
+    tinyxml-2.5.3/
+    zlib-1.2.3/
+  build/    # Intermediate .obj files per library
+  built/    # The 6 final .lib archives linked by tools/link/measure_link.py
+```
+
+### The 6 Linked Open-Source Libraries
+
+All 6 libraries are built with VC++ 2005 SP1 using `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (plus the library-specific defines below) and placed in `third_party/built/`:
+
+| Output `.lib` | Upstream Version | Source URL | Archive SHA-256 / Pin | Defines & Build Command |
+|---|---|---|---|---|
+| `zlib-1.2.3-O2Ob1.lib` | zlib `1.2.3` | `https://zlib.net/fossils/zlib-1.2.3.tar.gz` | `1795c7d067a43174113fdf03447532f373e1c6c57c08d61d9e4e9be5e244b05e` | None; 10 `.c` files (`adler32 compress crc32 deflate inffast inflate inftrees trees uncompr zutil`; excludes `gzio.c`, `infback.c`) |
+| `libjpeg-6b-jmemnobs-O2Ob1.lib` | libjpeg `6b` | `https://www.ijg.org/files/jpegsrc.v6b.tar.gz` | `75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d` | Copy `jconfig.vc` → `jconfig.h`; 46 `.c` files (`jc*`, `jd*`, `jfdct*`, `jidct*`, `jquant*`, `jutils`, `jerror`, `jmemmgr`, `jcomapi`, `jmemnobs.c`) |
+| `expat-1.95.7-wchar-dtd-ns-O2Ob1.lib` | expat `1.95.7` | `https://github.com/libexpat/libexpat/releases/download/R_1_95_7/expat-1.95.7.tar.gz` | `c94817c67c8ff0d244092c19f5713ea8c76a9a19075ff6031d4ef93ec7b66256` | `/DXML_UNICODE_WCHAR_T /DXML_UNICODE /DCOMPILED_FROM_DSP /DXML_STATIC`; 3 `.c` files in `lib/` (`xmlparse.c xmlrole.c xmltok.c`) |
+| `tinyxml-2.5.3-nostl-O2Ob1.lib` | TinyXML `2.5.3` | `https://downloads.sourceforge.net/project/tinyxml/tinyxml/2.5.3/tinyxml_2_5_3.zip` | `143590aa5930c1326315fb9fe3c0aab316a43751a44582dedd69331004b2c6a1` | None (no `TIXML_USE_STL`); 4 `.cpp` files (`tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`) |
+| `nxustream2-2.8.1-O2Ob1.lib` | PhysX `2.8.1` NxuStream2 | From `C:\toolchains\physx281\...\Tools\NxuStream2` (copy to `third_party/src/nxustream2-2.8.1/`) | Signed PhysX 2.8.1 MSI above | `/DWIN32`, run `python tools/third_party/build_nxustream.py` (embeds TinyXML 2.4.3 inside `namespace NXU`; excludes `NXU_hull.cpp`) |
+| `ezlcd-g15ping-O2Ob1.lib` | Logitech G-series monochrome EZ LCD SDK | `https://github.com/jakubsuchybio/Util-G15-ping/archive/e11eff0a057989bc3ee0ddfe314a39168582eb64.zip` | Commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` | Place `include/SDK` → `third_party/dl/ezlcd-g15ping/include` and `src/SDK` → `third_party/dl/ezlcd-g15ping/src`, then run `python tools/third_party/build_ezlcd.py g15ping` (`/DWIN32 /D_WINDOWS /DNDEBUG /DUNICODE /D_UNICODE`; excludes `LCDOutput.cpp` which is decompiled in `src/ThirdParty_LogitechLCD/CLCDOutput.cpp`) |
+
+> **Note:** `third_party/src/tinyxml-2.4.3/` (SHA-256 `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`) is also extracted for header reference where `NXU` units include TinyXML 2.4.3 headers.
+
+Helper build scripts in `tools/third_party/`:
+- `python tools/third_party/build.py` — builds `zlib`, `libjpeg`, `tinyxml`, and `expat` variants
+- `python tools/third_party/build_nxustream.py` — builds `nxustream2-2.8.1-O2Ob1.lib`
+- `python tools/third_party/build_ezlcd.py g15ping` — builds `ezlcd-g15ping-O2Ob1.lib`
+
+---
+
+## 5. Building & Verifying the Project
+
+### Single Translation Unit Check (Byte Accuracy)
+
+Compile a `.cpp` file with VC++ 2005 SP1 and byte-compare every `// FUNCTION: 0x...` against `DAOrigins.exe`:
+
+```powershell
+# Standard repo file:
+python tools/daocheck.py src/Game/PlotManager.cpp
+
+# Full instruction diff on failure:
+python tools/daocheck.py --full src/Game/PlotManager.cpp
+
+# Scratch candidate with local header overlay in scratch/<ADDR>/include/ (--full MUST come AFTER path):
+python tools/job_daocheck.py scratch/0x0058A550/candidate.cpp --full
+```
+
+### Whole-Program Plain Build & Measuring Link
+
+Build all ~2,900 translation units incrementally into COFF objects under `build/link/plain/objs/`, then link against KB971090 CRT, all 6 `third_party/built/*.lib` archives, Windows/DirectX/PhysX SDK `.lib`s, and exe-derived import libraries, and byte-compare every linked function against `DAOrigins.exe`:
+
+```powershell
+python tools/link/build_objs.py --set plain --jobs 18
+python tools/link/measure_link.py plain --jobs 8
+```
+
+A clean build passes with:
+- `0 failed` object builds
+- `link exit 0`
+- `differs: 2` (1 permanent: `src/Online/0x00487840_OnlineFeatures_UnlockErfSource.cpp` intentionally omits copyrighted DLC Blowfish keys)
+- Zero regressions in `unresolved_symbols` and `duplicate_symbols`
+
+### Quality & Consistency Gates
+
+```powershell
+# Format modified C++ files:
+& "C:\Program Files\LLVM\bin\clang-format.exe" -i --style=file <files...>
+
+# Enforce zero stand-ins, hacks, naked/inline asm, or hardcoded addresses:
+python tools/lint.py --strict
+
+# Verify header layouts, sizes, vftables, and // 0xADDR method ABIs:
+python tools/header_gate.py . <base> HEAD
+python tools/method_check.py --all include/<Header>.h
+
+# Verify DAOAddressLibrary ID stability after any naming update:
+python C:\project\DAOAddressLibrary\tools\addrlib.py kept
+```
