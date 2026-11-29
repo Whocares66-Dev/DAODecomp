@@ -18,6 +18,8 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "LockerManager.h"
 #include "LockerUploadRequest.h"
 #include "HttpManager.h"
+#include "Online/HttpRequest.h"
+#include "GUI/GUICommunityFeatures.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
@@ -4353,5 +4355,134 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECStri
             SendOnlineTelemetry(category, event, &remaining, partNumber);
         else
             SendOnlineTelemetry(MapTelemetryCategory(category), event, &remaining, partNumber);
+    }
+}
+
+// FUNCTION: 0x0048C040
+void OnlineFeatures::OnLoginSuccess(void *name)
+{
+    if (name != 0)
+    {
+        ECBase::ECString accountName(static_cast<const char *>(name));
+        SetCurrentAccountName(accountName);
+    }
+    SaveLogin();
+    ECBase::ECString empty("");
+    SendOnlineTelemetry(0x47414d45, 0x4c4f4749, empty, 0);
+    isConnected = 1;
+    serverClosed = 0;
+    accountCreationAvailable = 0;
+    canCreateAccount.Set(false);
+    connectAttempts = 0;
+    connected.Set(true);
+    hasLoggedIn.Set(true);
+    storeAvailable = 1;
+    if (offerMgr != 0)
+    {
+        offerMgr->RequestWalletBalance();
+    }
+    if (g_clientExoApp != 0)
+    {
+        IGUISystem *gs = g_clientExoApp->guiSystem;
+        if (gs != 0)
+        {
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(0x27));
+            if (login != 0)
+            {
+                login->SetEmail(strA);
+                login->HandleLoginState(1);
+            }
+        }
+    }
+    if (lockerManager == 0)
+    {
+        lockerManager = new LockerManager();
+    }
+    lockerManager->AcquireLockerUrl();
+    lockerManager->Connect();
+    LockerManager *lm = lockerManager;
+    lm->transferDelay = 50;
+    dadm.RequestEntitlementRefresh();
+    MergeOnlineAchievements();
+
+    bool profileChanged = true;
+    if (profileLoaded)
+    {
+        ECBase::ECString &profileName = strB;
+        if (profileName.EqualsNoCase(L"default") || profileName == strA)
+        {
+            profileChanged = false;
+        }
+        else if (!str6C58.empty())
+        {
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            if (gui != 0)
+            {
+                ECBase::ECString text(*LocString(0x6071d).GetText());
+                PopupData pop;
+                pop.first.AssignText(text);
+                *(unsigned char *)&pop.pad138 = false;
+                pop.locs28[0].SetStringId(0x4f76b);
+                pop.slots[0].Assign(L"GUI.DialogBoxClosed");
+                gui->ShowPopup(&pop);
+            }
+        }
+        if (profileName.EqualsNoCase(L"default"))
+        {
+            BindDefaultProfileToAccount(&strA);
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            if (gui != 0)
+            {
+                ECBase::ECString text(*LocString(0x6071c).GetText());
+                PopupData pop;
+                pop.first.AssignText(text);
+                *(unsigned char *)&pop.pad138 = false;
+                pop.locs28[0].SetStringId(0x4f76b);
+                pop.slots[0].Assign(L"GUI.DialogBoxClosed");
+                gui->ShowPopup(&pop);
+            }
+        }
+        else if (profileName != &strA && offerMgr != 0)
+        {
+            offerMgr->ClearSecondOffers();
+            offerMgr->ClearOffers();
+        }
+        profileName = strA;
+        {
+            ECBase::ECString cleared("");
+            str6C58 = cleared;
+        }
+        LoadOrCreateProfile();
+    }
+    SendHardwareTelemetry();
+    GUI::GUICommunityFeatures *community =
+        static_cast<GUI::GUICommunityFeatures *>(g_clientExoApp->guiSystem->Scene(0x38));
+    if (community != 0 && community->shown)
+    {
+        if (profileChanged)
+        {
+            community->attr108.Set(2);
+        }
+        else
+        {
+            community->attr108.Set(1);
+        }
+    }
+    if (unk60)
+    {
+        Online::HttpRequest request(0x19, true);
+        if (httpManager != 0)
+        {
+            httpManager->QueueRequest(&request);
+        }
+    }
+    unk60 = 0;
+    if (!Stub::ReturnFalse())
+    {
+        if (EngineServices::Get() != 0)
+        {
+            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x8ec, 0x2e,
+                       L"Login successful.");
+        }
     }
 }
