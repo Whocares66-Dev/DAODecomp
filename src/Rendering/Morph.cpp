@@ -10,6 +10,7 @@ template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned>::_T
 template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 template __declspec(noinline) __declspec(nothrow) void std::vector<VectorParameterArray *>::_Tidy();
 template __declspec(noinline) __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
+template __declspec(noinline) std::vector<Math::Float4>::size_type std::vector<Math::Float4>::size() const;
 
 template __forceinline ECBase::ECDynArray<float *>::~ECDynArray();
 template __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray();
@@ -465,6 +466,274 @@ static __forceinline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString>
 }
 
 unsigned int GetVertexStride(VertexElement *);
+template <class MapT> struct ConstMapIter
+{
+    typename MapT::Tree::const_iterator current;
+    bool valid;
+};
+template <class MapT> static __forceinline void BeginConstMap(const MapT &m, ConstMapIter<MapT> &i)
+{
+    i.current = m.entries.begin();
+    i.valid = true;
+}
+template <class MapT> static __forceinline void NextConstMap(const MapT &m, ConstMapIter<MapT> &i)
+{
+    if (i.valid)
+    {
+        ++i.current;
+        if (!(i.current != m.entries.end()))
+            i.valid = false;
+    }
+}
+template <class MapT>
+static __forceinline const typename MapT::Tree::key_type &KeyConstMap(const MapT &m, const ConstMapIter<MapT> &i)
+{
+    return i.valid ? i.current->first : m.key;
+}
+template <class MapT>
+static __forceinline const typename MapT::Tree::mapped_type &ValueConstMap(const MapT &m, const ConstMapIter<MapT> &i)
+{
+    return i.valid ? i.current->second : m.defaultValue;
+}
+
+struct Float4ArrayView : VectorParameterArray
+{
+    const Math::Float4 &CheckedAtOffset(unsigned int index, unsigned int byteOffset) const
+    {
+        if (!(index < InlineSize()))
+            _invalid_parameter_noinfo();
+        return *reinterpret_cast<const Math::Float4 *>(reinterpret_cast<const char *>(this->_Myfirst) + byteOffset);
+    }
+    __forceinline const Math::Float4 &AtByteOffset(unsigned int index, unsigned int byteOffset) const
+    {
+        if (index < InlineSize())
+            return CheckedAtOffset(index, byteOffset);
+        return s_default;
+    }
+};
+
+struct XmlTextureParameterIterator
+{
+    TextureTree::const_iterator current;
+    bool valid;
+};
+
+static __forceinline void BeginXmlTextureParameters(const TextureParameterMap &map, XmlTextureParameterIterator &it)
+{
+    it.current = map.begin();
+    it.valid = true;
+}
+
+static __forceinline void NextXmlTextureParameter(const TextureParameterMap &map, XmlTextureParameterIterator &it)
+{
+    if (it.valid)
+    {
+        ++it.current;
+        if (!(it.current != map.end()))
+            it.valid = false;
+    }
+}
+
+static __forceinline const unsigned int &XmlTextureParameterKey(const TextureParameterMap &map,
+                                                                const XmlTextureParameterIterator &it)
+{
+    return it.valid ? it.current->first : map.defaultKey;
+}
+
+static __forceinline const TexturePtr &XmlTextureParameterValue(const TextureParameterMap &map,
+                                                                const XmlTextureParameterIterator &it)
+{
+    const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue.ptr;
+    return reinterpret_cast<const TexturePtr &>(handle);
+}
+
+static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, const char *v)
+{
+    s->stream.clear();
+    std::operator<<(s->stream, v);
+    return s;
+}
+
+static __forceinline void WriteMorphXmlFloat(WideStringStream *s, float v)
+{
+    s->stream.clear();
+    s->stream << v;
+}
+
+static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
+{
+    WriteMorphXmlFloat(s, v);
+    return s;
+}
+
+// FUNCTION: 0x0056B500
+void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString &name)
+{
+    if (!Vector3::Equals(&translation, &Vector3::Zero()) || (vertexStream && hasVertexDeltas) || material)
+    {
+        WriteMorphXmlText(WriteMorphXmlText(stream, "<MeshHierarchy Name=\"")->ResetWideStringStream(name), "\">\n");
+        if (Vector3::NotEquals(&translation, &Vector3::Zero()))
+        {
+            WriteMorphXmlText(stream, "<Translation>\n<![CDATA[");
+            WriteMorphXmlFloat(stream, translation.x);
+            WriteMorphXmlText(stream, " ");
+            WriteMorphXmlFloat(stream, translation.y);
+            WriteMorphXmlText(stream, " ");
+            WriteMorphXmlFloat(stream, translation.z);
+            WriteMorphXmlText(stream, " 1.0 ]]>\n</Translation>\n");
+        }
+
+        if (vertexStream && hasVertexDeltas)
+        {
+            for (VertexElement *element = vertexDeclaration; element->stream != -1; ++element)
+            {
+                if (element->type == 3 && element->usage == 0 && element->usageIndex == 0)
+                {
+                    unsigned int stride = GetVertexStride(element);
+                    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+                    char *data = static_cast<char *>(driver->LockBuffer(vertexStream, 0, vertexCount * stride, 2));
+                    if (data)
+                    {
+                        WriteMorphXmlText(stream, "<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"");
+                        unsigned int count = vertexCount;
+                        stream->stream.clear();
+                        stream->stream << count;
+                        WriteMorphXmlText(stream, "\">\n<![CDATA[");
+                        for (unsigned int i = 0; i < vertexCount; ++i)
+                        {
+                            const float *values = reinterpret_cast<const float *>(data + element->offset + i * stride);
+                            for (int j = 0; j < 4; ++j)
+                            {
+                                WriteMorphXmlFloat(stream, values[j]);
+                                WriteMorphXmlText(stream, " ");
+                            }
+                            WriteMorphXmlText(stream, "\n");
+                        }
+                        WriteMorphXmlText(stream, "]]>\n</Data>\n");
+                        Graphics::GraphicsDriver *driver =
+                            D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+                        driver->UnlockBuffer(vertexStream);
+                    }
+                    break;
+                }
+            }
+        }
+        if (material)
+        {
+            const Map<unsigned int, VectorParameterArray> &arrays = material->vector4ArrayDefaults;
+            const Map<unsigned int, Math::Float4> &vectors = material->vector4Defaults;
+            const Map<unsigned int, float> &floats = material->floatDefaults;
+            const TextureParameterMap &textures = material->textureDefaults;
+            if (arrays.entries.size() || vectors.entries.size() || floats.entries.size() || textures.size())
+            {
+                WriteMorphXmlText(stream, "<MaterialObjectParameters>\n");
+
+                {
+                    XmlTextureParameterIterator it;
+                    if (textures.size())
+                        for (BeginXmlTextureParameters(textures, it); it.valid; NextXmlTextureParameter(textures, it))
+                        {
+                            const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(
+                                Graphics::MaterialParameterNames::Get()->GetName(XmlTextureParameterKey(textures, it)));
+                            const ECBase::ECString &resource = TexManager::TextureManager::Get()->FindNameByTexture(
+                                XmlTextureParameterValue(textures, it));
+                            if (resource.length())
+                            {
+                                WriteMorphXmlText(
+                                    WriteMorphXmlText(
+                                        WriteMorphXmlText(stream, "\t<texture Name=\"")->ResetWideStringStream(key),
+                                        "\" ResName=\"")
+                                        ->ResetWideStringStream(resource),
+                                    "\" />\n");
+                            }
+                        }
+                }
+                {
+                    ConstMapIter<Map<unsigned int, VectorParameterArray> > it;
+                    if (arrays.entries.size())
+                        for (BeginConstMap(arrays, it); it.valid; NextConstMap(arrays, it))
+                        {
+                            const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(
+                                Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(arrays, it)));
+                            VectorParameterArray &value = const_cast<VectorParameterArray &>(ValueConstMap(arrays, it));
+                            WriteMorphXmlText(
+                                WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
+                                "\" value=\"");
+                            unsigned int i = 0;
+                            if (value.size() > 0)
+                            {
+                                unsigned int byteOffset = 0;
+                                do
+                                {
+                                    const Math::Float4 &elemW =
+                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                    const Math::Float4 &elemZ =
+                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                    const Math::Float4 &elemY =
+                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                    const Math::Float4 &elemX =
+                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                    WriteMorphXmlFloat(stream, elemX.x);
+                                    WriteMorphXmlText(stream, " ");
+                                    WriteMorphXmlFloat(stream, elemY.y);
+                                    WriteMorphXmlText(stream, " ");
+                                    WriteMorphXmlFloat(stream, elemZ.z);
+                                    WriteMorphXmlText(stream, " ");
+                                    WriteMorphXmlFloat(stream, elemW.w);
+                                    WriteMorphXmlText(stream, " ");
+                                    ++i;
+                                    byteOffset += sizeof(Math::Float4);
+                                } while (i < value.size());
+                            }
+                            WriteMorphXmlText(stream, "\"/>\n");
+                        }
+                }
+                {
+                    ConstMapIter<Map<unsigned int, Math::Float4> > it;
+                    if (vectors.entries.size())
+                        for (BeginConstMap(vectors, it); it.valid; NextConstMap(vectors, it))
+                        {
+                            const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(
+                                Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(vectors, it)));
+                            const Math::Float4 &value = ValueConstMap(vectors, it);
+                            WriteMorphXmlText(
+                                WriteMorphXmlText(stream, "\t<vector4f Name=\"")->ResetWideStringStream(key),
+                                "\" value=\"");
+                            WriteMorphXmlFloat(stream, value.x);
+                            WriteMorphXmlText(stream, " ");
+                            WriteMorphXmlFloat(stream, value.y);
+                            WriteMorphXmlText(stream, " ");
+                            WriteMorphXmlFloat(stream, value.z);
+                            WriteMorphXmlText(stream, " ");
+                            WriteMorphXmlFloat(stream, value.w);
+                            WriteMorphXmlText(stream, " ");
+                            WriteMorphXmlText(stream, "\"/>\n");
+                        }
+                }
+                {
+                    ConstMapIter<Map<unsigned int, float> > it;
+                    if (floats.entries.size())
+                        for (BeginConstMap(floats, it); it.valid; NextConstMap(floats, it))
+                        {
+                            const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(
+                                Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(floats, it)));
+                            const float &value = ValueConstMap(floats, it);
+                            WriteMorphXmlText(
+                                WriteMorphXmlFloatRef(
+                                    WriteMorphXmlText(
+                                        WriteMorphXmlText(stream, "\t<float Name=\"")->ResetWideStringStream(key),
+                                        "\" value=\""),
+                                    value),
+                                "\" />\n");
+                        }
+                }
+                WriteMorphXmlText(stream, "</MaterialObjectParameters>\n");
+            }
+        }
+        WriteMorphXmlText(stream, "</MeshHierarchy>\n");
+    }
+}
+
 // FUNCTION: 0x0056CEF0
 void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates)
 {
@@ -619,8 +888,8 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         Gff4::TemplateView view;
         list.GetElement(item, i, view);
         StringField(item, 2, vectorNames[i]);
-        Math::Point4f *buffer = new Math::Point4f[vectorValues[i]->size()];
-        for (unsigned j = 0; j < vectorValues[i]->size(); ++j)
+        Math::Point4f *buffer = new Math::Point4f[vectorValues[i]->InlineSize()];
+        for (unsigned j = 0; j < vectorValues[i]->InlineSize(); ++j)
         {
             const Math::VectorUA4f value(&(*vectorValues[i])[j]);
             buffer[j].x = value.x;
@@ -628,7 +897,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
             buffer[j].z = value.z;
             buffer[j].w = value.w;
         }
-        unsigned blob = item.file->AddBlob16(vectorValues[i]->size(), buffer);
+        unsigned blob = item.file->AddBlob16(vectorValues[i]->InlineSize(), buffer);
         item.SetOffsetField(FindField(item, 0x11), blob);
         delete[] buffer;
     }
@@ -641,4 +910,105 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
 }
+} // namespace GraphicsStructures
+
+#include "Gff4/FieldIds.h"
+#include <string.h>
+namespace GraphicsStructures
+{
+static __forceinline unsigned int AllocStringList(Gff4::FlatFile *file, unsigned int count)
+{
+    if (count == 0)
+        return ~0u;
+    unsigned int offset = file->AppendData(4, 4, 0, true, count);
+    file->refs.insert(Gff4::FlatFile::RefMap::value_type(offset, 0x8000000e));
+    return offset;
+}
+
+static __forceinline void SetListField(Gff4::FlatRef &root, unsigned int id, unsigned int offset)
+{
+    Gff4::TemplateView view;
+    root.SetOffsetField(root.GetTemplateView(&view)->FindFieldById(id), offset);
+}
+
+typedef std::pair<Gff4::FlatFile *, unsigned int> StringListRef;
+
+static __forceinline int AddListString(Gff4::FlatFile *file, const wchar_t *text)
+{
+    return file->AddString(&text);
+}
+
+static __forceinline void StoreListString(StringListRef list, unsigned int i, const ECBase::ECString &str)
+{
+    int value = AddListString(list.first, str.c_str());
+    unsigned char *base = list.first->data.Begin();
+    memcpy(base + (list.second + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
+}
+// FUNCTION: 0x0056FA20
+unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned int *outSize)
+{
+    if (name.empty())
+        return false;
+    Gff4::FlatFile file(0x50524f4d, 0x312e3056);
+    NodeTemplates templates = AddNodeTemplates(&file);
+    Gff4::Template def(0x70726f6d);
+    AddNodeField(def, Gff4::FieldId::Name, 14);
+    AddNodeField(def, Gff4::FieldId::MorphParts, 0x8000000e);
+    AddNodeField(def, Gff4::FieldId::MorphTintFileNames, 0x8000000e);
+    AddNodeField(def, Gff4::FieldId::MorphNodes, templates.node | 0xc0000000);
+    file.SetRootTemplate(&def);
+    Gff4::FlatRef root;
+    file.GetRootRef(&root);
+    root.SetStringField(Gff4::FieldId::Name, &name);
+
+    unsigned int partOffset = AllocStringList(root.file, partNames.size());
+    SetListField(root, Gff4::FieldId::MorphParts, partOffset);
+    {
+        Gff4::FlatRef list;
+        list.file = root.file;
+        list.offset = partOffset;
+        for (unsigned int i = 0; i < partNames.size(); ++i)
+            list.SetStringElement(i, const_cast<wchar_t *>(partNames[i].c_str()));
+    }
+
+    unsigned int tintOffset = AllocStringList(root.file, tintFileNames.size());
+    SetListField(root, Gff4::FieldId::MorphTintFileNames, tintOffset);
+    {
+        StringListRef list;
+        list.first = root.file;
+        list.second = tintOffset;
+        for (unsigned int i = 0; i < tintFileNames.size(); ++i)
+            StoreListString(list, i, tintFileNames[i]);
+    }
+    unsigned int nodeOffset = root.file->AllocStructArray(templates.node, nodes.map.size(), 0);
+    SetListField(root, Gff4::FieldId::MorphNodes, nodeOffset);
+    Gff4::FlatListRef first;
+    root.file->GetOffsetFirstRefAt(&first, nodeOffset);
+    unsigned int i = 0;
+    NodeMap::Cursor cursor = nodes.First();
+    while (cursor.second)
+    {
+        Gff4::TemplateView view;
+        Gff4::FlatRef ref;
+        first.GetElement(ref, i, view);
+        const ECBase::ECString &key = cursor.second ? cursor.first->first : nodes.name;
+        nodes.GetValue(cursor).Write(&ref, key, templates);
+        nodes.Next(cursor);
+        ++i;
+    }
+
+    unsigned char *image;
+    int size;
+    file.BuildImage(platformTag, &image, &size);
+    *outSize = size;
+    if (size == 0)
+        *outData = 0;
+    else
+    {
+        *outData = ::operator new(size);
+        memcpy(*outData, image, size);
+    }
+    return true;
+}
+
 } // namespace GraphicsStructures

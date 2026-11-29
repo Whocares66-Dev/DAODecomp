@@ -1125,6 +1125,62 @@ void GUI::GUIPaperdoll::Refresh(void *hero, bool loadPreset, bool noPoseSync)
     }
 }
 
+// FUNCTION: 0x007B8600
+void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
+{
+    if (!appearance && sourceCreature)
+    {
+        appearance = sourceCreature->appearance;
+        ResetMorphEditor();
+    }
+
+    if (!paperCreature.Get() || !sourceCreature)
+        return;
+
+    if (paperCreature.Get()->HasAnimationModel())
+        paperCreature.Get()->ResetVisualState();
+
+    GraphicsStructures::Object *previous = static_cast<GraphicsStructures::Object *>(
+        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetModelObject()));
+    if (previous)
+        previous->ClearMorph();
+
+    paperCreature.Get()->SetUnavailableLevels(0xE);
+    paperCreature.Get()->SetModelLodLevel(0);
+    paperCreature.Get()->LoadAppearance(reinterpret_cast<int>(appearance), false, false, true);
+
+    GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(
+        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetModelObject()));
+    if (p84)
+        model->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
+    {
+        Math::Vector4f origin(0.0f, 0.0f, 0.0f);
+        model->SetPlaceXYZ(&origin.x);
+    }
+    model->SetOrientation(&creatureOrientation);
+
+    ECBase::ECDynArray<ECBase::ECString> names;
+    CCCreature *creature = paperCreature.Get();
+    if (creature->appearance != appearance)
+    {
+        appearance->HeadModels(&names, false, true);
+        if (names.size() < 6)
+            names.resize(6);
+        morphRecipe->names = names;
+    }
+
+    if (p84)
+    {
+        paperCreature.Get()->ResetFade();
+        CCCreature *sceneCreature = paperCreature.Get();
+        sceneCreature->AddToScene(p84);
+    }
+    static_cast<GraphicsStructures::Object *>(
+        static_cast<Graphics::IBaseObject *>(paperCreature.Get()->CCObject::GetModelObject()))
+        ->SetFlagBits(0x2000);
+    BuildTattooList(&tattoos);
+}
+
 // FUNCTION: 0x007B8870
 void GUI::GUIPaperdoll::RefreshSourceCreature()
 {

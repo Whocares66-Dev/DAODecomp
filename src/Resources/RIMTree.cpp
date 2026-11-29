@@ -254,3 +254,98 @@ RIMTree::~RIMTree()
     UpdateUnload();
     children.ClearAndDeleteValues();
 }
+
+#include "Gff4/StructReader.h"
+#include "Gff4/Field.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ImageView.h"
+
+inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
+{
+    unsigned int local[2];
+    Field *field = static_cast<Field *>(valueRef);
+    ListPointer *list = static_cast<ListPointer *>(out);
+    if (field != 0)
+    {
+        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
+        if (offset != ~0u)
+        {
+            ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(local));
+            char *data = reinterpret_cast<char *>(header) + header->dataBase;
+            list->offset = offset;
+            list->data = data;
+            return out;
+        }
+    }
+    list->data = 0;
+    list->offset = ~0u;
+    return out;
+}
+
+// The executable calls the out-of-line resize at 0x00616F20.
+template <> void std::vector<ECBase::ECString>::resize(unsigned int);
+
+static __forceinline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, const Gff4::Field *field)
+{
+    if (field)
+    {
+        const int index = *reinterpret_cast<const int *>(reader.dataPtr + field->unk08);
+        if (index != -1)
+        {
+            Gff4::ListReader result;
+            Gff4::ImageHeader *header = reader.image;
+            unsigned int imageAddress = reinterpret_cast<unsigned int>(header);
+            unsigned int size = reader.imageSize;
+            result.elementType = static_cast<unsigned short>(field->typeWord);
+            result.listAddress = imageAddress + header->dataBase + index;
+            result.imageAddress = imageAddress;
+            result.imageSize = size;
+            return result;
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, 0xffffffffu);
+}
+
+static __forceinline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *child, RIMTree *parent,
+                                       Gff4::StructReader &element)
+{
+    RIMTree *value = child;
+    child->ReadFromStruct(&element, parent, 0);
+    if (!map.Insert(child->name, value))
+        delete child;
+}
+
+// FUNCTION: 0x00A59980
+void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, const ECBase::ECString *folder)
+{
+    name = reader->ReadWStringById(0xcdd, ECBase::ECString());
+    parent = parentTree;
+    if (folder)
+        addinFolder = *folder;
+
+    Gff4::StructReader::ListPointer names;
+    reader->MakeListReader(&names, reader->GetTemplateView().FindFieldById(0xcdb));
+    if (names.data && names.offset != 0xffffffffu)
+    {
+        const unsigned int count = *reinterpret_cast<const unsigned int *>(names.data + names.offset);
+        rimNames.resize(count);
+        const int offset = names.offset;
+        for (unsigned int i = 0; i < count; ++i)
+            rimNames[i] =
+                ECBase::ECString(static_cast<const wchar_t *>(Gff4::ReadStringPtrAt(names.data, offset + (i + 1) * 4)));
+    }
+
+    Gff4::ListReader list = ReadChildList(*reader, reader->GetTemplateView().FindFieldById(0xcdc));
+    if (list.first)
+    {
+        unsigned int count = *list.first;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::StructReader element = list.GetStructElement(i);
+            if (element.dataPtr)
+            {
+                ReadRimChild(children, new RIMTree(manager), this, element);
+            }
+        }
+    }
+}

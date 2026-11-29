@@ -1,3 +1,5 @@
+#include "Gff4/FieldIds.h"
+#include "Quaternion.h"
 #include "CDataArrays.h"
 #include "Gff4/BlockRef.h"
 #include "Math/Vector4f.h"
@@ -19,7 +21,6 @@ using ECBase::ECDynArray;
 using ECBase::ECString;
 
 // The exe calls these template members out of line.
-template <> unsigned int std::vector<int>::size() const;
 template <> void std::vector<int>::resize(size_type count);
 template <> ECDynArray<int>::ECDynArray(unsigned int count);
 template <> ECDynArray<int>::~ECDynArray();
@@ -29,7 +30,6 @@ template <> void std::vector<float>::resize(size_type count);
 template <> ECDynArray<float>::ECDynArray(unsigned int count);
 template <> ECDynArray<float>::~ECDynArray();
 template <> void *ECDynArray<float>::At(unsigned int index);
-template <> unsigned int std::vector<unsigned int>::size() const;
 template <> void std::vector<unsigned int>::resize(size_type count);
 template <> ECDynArray<unsigned int>::ECDynArray(unsigned int count);
 template <> ECDynArray<unsigned int>::~ECDynArray();
@@ -604,6 +604,236 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
         if (index >= strings->Count())
             strings->resize(index + 1);
         *static_cast<ECString *>(strings->At(index)) = *value;
+    }
+}
+
+// Expose the out-of-line GraphicsStructures::Array::PushBack COMDAT bodies so
+// VC8's intra-TU escape analysis sees that `quat` and `vec` do not escape.
+template <>
+inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
+{
+    if (size == capacity)
+    {
+        double grown = capacity != 0 ? (double)(float)capacity * 1.4140000343322754 : 16.0;
+        SetCapacity((unsigned int)grown);
+    }
+    Math::PointUA4f *dest = data + size;
+    ++size;
+    dest->x = value.x;
+    dest->y = value.y;
+    dest->z = value.z;
+    dest->w = value.w;
+}
+
+template <>
+inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f &value)
+{
+    if (size == capacity)
+    {
+        unsigned int cap = capacity;
+        double next = cap != 0 ? (float)cap * 1.414f : 16.0;
+        SetCapacity((unsigned int)next);
+    }
+    Math::Vector4f *slot = data + size;
+    ++size;
+    slot->v = value.v;
+}
+
+template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool release);
+
+static __forceinline void AppendInteger(ECBase::ECDynArray<int> &array, const int &value)
+{
+    array.push_back(value);
+}
+
+static __forceinline void AppendFloat(ECBase::ECDynArray<float> &array, const float &value)
+{
+    array.push_back(value);
+}
+
+template <class T> static __forceinline void ClearGraphicsArray(GraphicsStructures::Array<T> &array)
+{
+    array.size = 0;
+}
+
+// FUNCTION: 0x00A5BAD0
+void CDataArrays::ReadFromSave(CResGFF *res, unsigned int parent, Gff4::BlockRef *block)
+{
+    int fieldRead;
+    unsigned int dataStruct;
+    unsigned int item;
+    Math::PointUA4f quat;
+    Math::Vector4f vec(0, 0, 0);
+    if (block->block)
+    {
+        Gff4::BlockRef intList, floatList, flagList, objectList, stringList, vectorList, quatList;
+        block->GetStructFieldRef(&intList, Gff4::FieldId::SavegameDataarrayInt);
+        if (intList.block && intList.GetListCount() > 0)
+        {
+            if (!integers)
+                integers = new ECBase::ECDynArray<int>(0);
+            integers->Clear(false);
+            unsigned int count = intList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+                AppendInteger(*integers, intList.GetListElementDword(i));
+        }
+
+        block->GetStructFieldRef(&floatList, Gff4::FieldId::SavegameDataarrayFloat);
+        if (floatList.block && floatList.GetListCount() > 0)
+        {
+            if (!floats)
+                floats = new ECBase::ECDynArray<float>(0);
+            floats->Clear(false);
+            unsigned int count = floatList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+                AppendFloat(*floats, floatList.GetListElementFloat(i));
+        }
+
+        block->GetStructFieldRef(&flagList, Gff4::FieldId::SavegameDataarrayBool);
+        if (flagList.block && flagList.GetListCount() > 0)
+        {
+            if (!flags)
+                flags = new ECBase::ECDynArray<int>(0);
+            flags->Clear(false);
+            unsigned int count = flagList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+                flags->push_back(flagList.GetListElementByte(i));
+        }
+
+        block->GetStructFieldRef(&objectList, Gff4::FieldId::SavegameDataarrayOID);
+        if (objectList.block && objectList.GetListCount() > 0)
+        {
+            if (!objects)
+                objects = new ECBase::ECDynArray<unsigned int>(0);
+            objects->Clear(false);
+            unsigned int count = objectList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+                objects->push_back(objectList.GetListElementDword(i));
+        }
+
+        block->GetStructFieldRef(&quatList, Gff4::FieldId::SavegameDataarrayQuaternion);
+        if (quatList.block && quatList.GetListCount() > 0)
+        {
+            if (!quaternions)
+                quaternions = new GraphicsStructures::Array<Math::PointUA4f>(0);
+            ClearGraphicsArray(*quaternions);
+            unsigned int count = quatList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+                quaternions->PushBack(reinterpret_cast<const Math::PointUA4f &>(
+                    static_cast<const Quaternion &>(quatList.GetListElementQuaternion(i))));
+        }
+
+        block->GetStructFieldRef(&vectorList, Gff4::FieldId::SavegameDataarrayVector);
+        if (vectorList.block && vectorList.GetListCount() > 0)
+        {
+            if (!vectors)
+                vectors = new GraphicsStructures::Array<Math::Vector4f>(0);
+            ClearGraphicsArray(*vectors);
+            unsigned int count = vectorList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Math::Vector4f result;
+                vectors->PushBack(*static_cast<Math::Vector4f *>(vectorList.GetListElementVector3(&result.x, i)));
+            }
+        }
+
+        block->GetStructFieldRef(&stringList, Gff4::FieldId::SavegameDataarrayString);
+        if (stringList.block && stringList.GetListCount() > 0)
+        {
+            if (!strings)
+                strings = new ECBase::ECDynArray<ECBase::ECString>(0);
+            strings->Clear(false);
+            unsigned int count = stringList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+                strings->push_back(stringList.GetListElementString(i));
+        }
+    }
+    else if (res)
+    {
+        struct
+        {
+            unsigned int handle;
+            CResGFF::Label label;
+        } list;
+        res->GetStruct(reinterpret_cast<int *>(&dataStruct), reinterpret_cast<unsigned int *>(parent), "DataArray");
+
+        if (res->GetList(&list, &dataStruct, "BoolList") == 1)
+        {
+            ECBase::ECDynArray<int> *arr = flags;
+            for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
+            {
+                res->GetListElement(&item, &list, i);
+                arr->push_back(res->ReadFieldBYTE(&item, "Value", &fieldRead, 0));
+            }
+        }
+
+        if (res->GetList(&list, &dataStruct, "FloatList") == 1)
+        {
+            ECBase::ECDynArray<float> *arr = floats;
+            for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
+            {
+                res->GetListElement(&item, &list, i);
+                arr->push_back(res->ReadFieldFLOAT(&item, "Value", &fieldRead, 0));
+            }
+        }
+
+        // The legacy integer reader also looks up "FloatList" in the executable.
+        if (res->GetList(&list, &dataStruct, "FloatList") == 1)
+        {
+            ECBase::ECDynArray<int> *arr = integers;
+            for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
+            {
+                res->GetListElement(&item, &list, i);
+                arr->push_back(res->ReadFieldINT(&item, "Value", &fieldRead, 0));
+            }
+        }
+
+        if (res->GetList(&list, &dataStruct, "ObjectList") == 1)
+        {
+            ECBase::ECDynArray<unsigned int> *arr = objects;
+            for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
+            {
+                res->GetListElement(&item, &list, i);
+                arr->push_back(res->ReadFieldDWORD(&item, "Value", &fieldRead, 0));
+            }
+        }
+
+        if (res->GetList(&list, &dataStruct, "QuatList") == 1)
+        {
+            GraphicsStructures::Array<Math::PointUA4f> *arr = quaternions;
+            for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
+            {
+                res->GetListElement(&item, &list, i);
+                quat.x = res->ReadFieldFLOAT(&item, "x", &fieldRead, 0);
+                quat.y = res->ReadFieldFLOAT(&item, "y", &fieldRead, 0);
+                quat.z = res->ReadFieldFLOAT(&item, "z", &fieldRead, 0);
+                quat.w = res->ReadFieldFLOAT(&item, "w", &fieldRead, 0);
+                arr->PushBack(quat);
+            }
+        }
+
+        if (res->GetList(&list, &dataStruct, "StringList") == 1)
+        {
+            ECBase::ECDynArray<ECBase::ECString> *arr = strings;
+            for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
+            {
+                res->GetListElement(&item, &list, i);
+                arr->push_back(res->ReadFieldCExoString(&item, "Value", &fieldRead, L""));
+            }
+        }
+
+        if (res->GetList(&list, &dataStruct, "VectorList") == 1)
+        {
+            GraphicsStructures::Array<Math::Vector4f> *arr = vectors;
+            for (unsigned int i = 0; i < res->GetListCount(&list); ++i)
+            {
+                res->GetListElement(&item, &list, i);
+                vec.x = res->ReadFieldFLOAT(&item, "x", &fieldRead, 0);
+                vec.y = res->ReadFieldFLOAT(&item, "y", &fieldRead, 0);
+                vec.z = res->ReadFieldFLOAT(&item, "z", &fieldRead, 0);
+                arr->PushBack(vec);
+            }
+        }
     }
 }
 

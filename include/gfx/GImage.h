@@ -118,7 +118,7 @@ class GImageBase
         return Format >= Image_DXT1 && Format <= Image_DXT5;
     }
 
-    UByte *GetMipMapLevelData(UInt level, UInt *pwidth, UInt *pheight, UInt *ppitch = 0);
+    UByte *GetMipLevelData(UInt level, UInt *pwidth, UInt *pheight, UInt *ppitch = 0); // 0x00419A00
     static UInt GSTDCALL GetMipMapLevelSize(ImageFormat format, UInt w, UInt h);
 };
 
@@ -126,7 +126,7 @@ class GImage : public GRefCountBase<GImage>, public GImageBase
 {
   public:
     GEXPORT GImage();
-    GEXPORT GImage(ImageFormat format, UInt32 width, UInt32 height) throw();
+    GEXPORT GImage(ImageFormat format, UInt32 width, UInt32 height);
     GEXPORT GImage(const GImageBase &src);
     GEXPORT GImage(const GImage &src);
     GEXPORT ~GImage();
