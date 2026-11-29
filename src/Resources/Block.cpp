@@ -5,6 +5,7 @@
 #include "Quaternion.h"
 #include "Map.h"
 #include "ECMemory/Pools.h"
+#include <intrin.h>
 #include <string.h>
 #include <wchar.h>
 
@@ -34,6 +35,8 @@ void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
 void __cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
+
+template <> Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;
@@ -200,6 +203,57 @@ void Gff4::Block::Clear()
     ::operator delete(buffer);
     buffer = 0;
     data = 0;
+}
+
+// FUNCTION: 0x004DC530
+bool Gff4::Block::SetChild(unsigned int offset, void *value)
+{
+    typedef Map<unsigned int, Block *> ChildMap;
+    Block *child = static_cast<Block *>(value);
+    if (child && !children)
+        children = new ChildMap(0);
+
+    ChildMap *map = static_cast<ChildMap *>(children);
+    if (map)
+    {
+        ChildMap::Iterator found = map->TryFind(offset);
+        if (found.valid)
+        {
+            Block *previous = found.it->second;
+            if (previous)
+            {
+                // VC8 merges these calls. Keeping replacement and removal separate here
+                // gives the original registers for the child and the map iterator.
+                if (child)
+                    previous->Clear();
+                else
+                    previous->Clear();
+                delete previous;
+            }
+
+            if (child)
+            {
+                static_cast<ChildMap *>(children)->ValueOrDefault(found) = child;
+                goto writeOffset;
+            }
+            static_cast<ChildMap *>(children)->entries.erase(found.it);
+            if (static_cast<ChildMap *>(children)->entries.empty())
+            {
+                delete static_cast<ChildMap *>(children);
+                children = 0;
+            }
+        }
+        else
+        {
+            if (child)
+                static_cast<ChildMap *>(children)->entries.insert(ChildMap::Tree::value_type(offset, child));
+            goto writeOffset;
+        }
+    }
+    _ReadWriteBarrier();
+writeOffset:
+    WriteUint32(offset, &DAT_00AF0F9C);
+    return true;
 }
 
 // FUNCTION: 0x004DC680
