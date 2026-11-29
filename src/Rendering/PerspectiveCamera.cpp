@@ -109,6 +109,99 @@ Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString &name, boo
     this->useDriverAspect = 0;
 }
 
+using Math::Vector4f;
+__forceinline Vector4f scale(const Vector4f &v, float s)
+{
+    Vector4f r, t;
+    double x = v.x * (double)s;
+    double y = v.y * (double)s;
+    double z = v.z * (double)s;
+    t.x = (float)x;
+    t.y = (float)y;
+    t.z = (float)z;
+    *(__m128 *)&r = *(__m128 *)&t;
+    return r;
+}
+
+__forceinline Vector4f add(const Vector4f &a, const Vector4f &b)
+{
+    Vector4f r;
+    *(__m128 *)&r = _mm_add_ps(*(__m128 *)&a, *(__m128 *)&b);
+    return r;
+}
+
+__forceinline Vector4f sub(const Vector4f &a, const Vector4f &b)
+{
+    Vector4f r;
+    *(__m128 *)&r = _mm_sub_ps(*(__m128 *)&a, *(__m128 *)&b);
+    return r;
+}
+
+__forceinline Vector4f transform(Math::Matrix4x4f &m, Vector4f &v, Vector4f &tmp)
+{
+    Vector4f r;
+    float *p = Math::Matrix4x4f::MultiplyVector4(&tmp.x, m.m, &v.x);
+    float inv = p[3] != 0.0f ? 1.0f / p[3] : 1.0f;
+    float x = p[0], y = p[1], z = p[2];
+    r.x = inv * x;
+    r.y = inv * y;
+    r.z = inv * z;
+    return r;
+}
+
+// FUNCTION: 0x00A25C00
+void Renderer::PerspectiveCamera::GetFrustumCorners(Math::Vector4f *out)
+{
+    float correction = GetAspectCorrection();
+    Vector4f position, forward, right0, up0;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    forward.x = 0.0f;
+    float *f = &forward.x;
+    f[1] = 0.0f;
+    f[2] = 0.0f;
+    right0.x = -1.0f;
+    right0.y = 0.0f;
+    right0.z = 0.0f;
+    right0.w = 0.0f;
+    up0.x = 0.0f;
+    up0.y = -1.0f;
+    up0.z = 0.0f;
+    up0.w = 0.0f;
+    float half = (float)(fieldOfView * 0.5);
+    float t = (float)tan(half);
+    GetPosition(&position.x);
+    GetForward(&forward.x);
+    Vector4f tmp;
+    Vector4f right = transform(cameraToWorld, right0, tmp);
+    Vector4f up = transform(cameraToWorld, up0, tmp);
+
+    float h;
+    (volatile float &)h = (volatile float &)nearDistance * t;
+    float w = (correction * (h * aspectRatio));
+    Vector4f dx = scale(right, w);
+    Vector4f dy = scale(up, h);
+    Vector4f dx2 = scale(dx, 2.0);
+    Vector4f dy2 = scale(dy, 2.0);
+
+    *(__m128 *)&out[0] = *(__m128 *)&sub(sub(add(position, scale(forward, nearDistance)), dx), dy);
+    _mm_store_ps(&out[1].x, _mm_add_ps(*(__m128 *)&dx2, *(__m128 *)&out[0]));
+    _mm_store_ps(&out[2].x, *(__m128 *)&add(out[0], dy2));
+    _mm_store_ps(&out[3].x, _mm_add_ps(*(__m128 *)&out[1], *(__m128 *)&dy2));
+
+    h = t * farDistance;
+    w = h * aspectRatio * correction;
+    dx = scale(right, w);
+    dy = scale(up, h);
+    dx2 = scale(dx, 2.0);
+    dy2 = scale(dy, 2.0);
+    _mm_store_ps(&out[4].x, *(__m128 *)&sub(sub(add(scale(forward, farDistance), position), dx), dy));
+    _mm_store_ps(&out[5].x, _mm_add_ps(*(__m128 *)&dx2, *(__m128 *)&out[4]));
+    _mm_store_ps(&out[6].x, _mm_add_ps(*(__m128 *)&dy2, *(__m128 *)&out[4]));
+    _mm_store_ps(&out[7].x, _mm_add_ps(*(__m128 *)&dy2, *(__m128 *)&out[5]));
+}
+
 // From src/Rendering/0x00A25FF0_Renderer_PerspectiveCamera_GetFrustumPlanes.cpp
 // FUNCTION: 0x00A25FF0
 void Renderer::PerspectiveCamera::GetFrustumPlanes(void *planesOut)

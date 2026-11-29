@@ -33,7 +33,7 @@ class AnimTbi
         __forceinline BlendCurves() : defaultCurve(0)
         {
         }
-        ~BlendCurves(); // 0x00A69420
+        ~BlendCurves();                                         // 0x00A69420
         void *&FindValueAddress(const BlendMap::key_type &key); // 0x00A692A0
     };
     AnimTbi(const ECBase::ECString &n);                    // 0x00A69460
@@ -41,7 +41,7 @@ class AnimTbi
     static AnimTbi *Acquire(const ECBase::ECString &name); // 0x00A69770
     void Release();                                        // 0x00A698A0
 
-    static WStringMap<void *> s_cache; // 0x00C4C570
+    static WStringMap<AnimTbi *> s_cache; // 0x00C4C570
 
     int refCount;            // +0x0 structs.csv
     ECBase::ECString name;   // +0x4 structs.csv

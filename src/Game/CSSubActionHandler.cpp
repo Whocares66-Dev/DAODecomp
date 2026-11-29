@@ -1026,6 +1026,75 @@ void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, i
     creature->SetRootMotionEndTime(t);
 }
 
+// FUNCTION: 0x007A3440
+int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
+{
+    CCCreature *creature = owner->GetCreature();
+    if (creature == 0)
+    {
+        return -3;
+    }
+    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 4)
+    {
+        return -8;
+    }
+    if (((EffectsHolder *)(SEffectsHolder *)creature)->GetEffectsFlags() & 2)
+    {
+        return -8;
+    }
+    CDataArrays *data = subAction->data;
+    int objectId = data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(objectId);
+    if (target == 0)
+    {
+        return -7;
+    }
+    CScriptEvent *created = new CScriptEvent();
+    CScriptEvent *ev = created;
+    unsigned int creatorId = creature->CGameObject_data.Get();
+    created->creator = creatorId;
+    ev->type = 0x23;
+    ev->SetInteger(0, 1);
+    ev->SetInteger(1, 1);
+    int selfId = (int)creature->CGameObject_data.Get();
+    ev->SetObject(0, selfId);
+    int targetId = (int)target->CGameObject_data.Get();
+    ev->SetObject(1, targetId);
+    creature->RunEventScript(ev);
+    if (creature->commandResult != 1)
+    {
+        return -1;
+    }
+    Math::Vector4f strike;
+    target->GetStrikePoint(&strike, (int)&creature->position);
+    Math::Vector4f side;
+    Vector3::Cross((Vector3 *)&side, (const Vector3 *)&creature->orientation, Vector3::UnitZ());
+    Math::Vector4f diff;
+    diff.v = _mm_sub_ps(strike.v, creature->position.v);
+    Math::Vector4f dir;
+    Vector3::Normalized(&dir, &diff);
+    float dot = Vector3::Dot3(&dir.x, &side.x);
+    int anim;
+    float angle;
+    if (dot > 0.0f)
+    {
+        anim = 0xb3;
+        angle = Vector3::ToAngle(*Vector3::Cross((Vector3 *)&side, Vector3::UnitZ(), (const Vector3 *)&dir));
+    }
+    else
+    {
+        anim = 0xb4;
+        angle = Vector3::ToAngle(*Vector3::Cross((Vector3 *)&diff, (const Vector3 *)&dir, Vector3::UnitZ()));
+    }
+    CDataArrays *arrays = new CDataArrays();
+    arrays->SetInteger(0, anim);
+    arrays->SetFlag(2, 1);
+    arrays->SetFloat(2, angle);
+    arrays->SetFloat(1, 0.25f);
+    creature->AddSubAction(0x25, (int)arrays, 0, 1, 0);
+    return 1;
+}
+
 // FUNCTION: 0x007A3700
 int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
 {
