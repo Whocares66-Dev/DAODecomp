@@ -27,6 +27,414 @@ template void GTL::garray_base<GFxTexture9Grid, GTL::garray<GFxTexture9Grid> >::
 // FUNCTION: 0x009D1930 std::garray::resize_impl
 template void GTL::garray<GMatrix2D>::resize_impl(UPInt);
 
+#include <math.h>
+
+// Builds or reuses the line mesh and draws it with the active stroke style.
+// FUNCTION: 0x009D1CD0
+void GFxCachedStroke::Display(GFxDisplayContext &context, const GFxLineStyle &style, const Matrix &mat,
+                              Float multiplier, Float error, bool addAlpha, bool canBlend, bool scale9)
+{
+    const GFxRenderConfig &config = *context.GetRenderConfig();
+    float widthScale = 1.0f;
+    float scale = 1.0f;
+    float width = float(style.GetWidth());
+    bool transform = true;
+    bool reuse = false;
+    float sx, sy;
+    float pixels;
+    float angle, weight;
+    bool useAAStroker = !canBlend;
+    if (style.CanBlend())
+        useAAStroker = false;
+    bool edge = config.IsUsingEdgeAA();
+    if (style.HasComplexFill() && !config.IsEdgeAATextured())
+        edge = false;
+
+    if (config.GetStrokeRenderFlags() == GFxRenderConfig::RF_StrokeHairline || !style.GetWidth())
+        goto hairline;
+    sx = scale9 ? 1.0f : float(mat.GetXScale());
+    sy = scale9 ? 1.0f : float(mat.GetYScale());
+    switch (style.GetScaling())
+    {
+    case GFxLineStyle::LineScaling_None:
+        widthScale = 1.0f;
+        scale = float(sqrtf(sx * sx + sy * sy) * 0.7071067690849304);
+        break;
+    case GFxLineStyle::LineScaling_Normal:
+        scale = float(sqrtf(sx * sx + sy * sy) * 0.7071067690849304);
+        if (config.GetStrokeRenderFlags() != GFxRenderConfig::RF_StrokeNormal && !scale9)
+        {
+            transform = false;
+            widthScale = 1.0f;
+        }
+        else
+            widthScale = scale;
+        break;
+    case GFxLineStyle::LineScaling_Vertical: {
+        angle = float(mat.GetRotation());
+        float projected = cosf(float(angle - 0.7853981852531433));
+        weight = float(GTL::gmax<Float>(projected, 0) * 1.4142135381698608);
+        float x = sx * sinf(angle);
+        float y = sy * cosf(angle);
+        widthScale = weight * sqrtf(x * x + y * y);
+        scale = widthScale;
+        break;
+    }
+    case GFxLineStyle::LineScaling_Horizontal: {
+        angle = float(mat.GetRotation());
+        float projected = cosf(float(angle + 0.7853981852531433));
+        weight = float(GTL::gmax<Float>(projected, 0) * 1.4142135381698608);
+        float x = sx * cosf(angle);
+        float y = sy * sinf(angle);
+        widthScale = weight * sqrtf(x * x + y * y);
+        scale = widthScale;
+        break;
+    }
+    }
+    pixels = width * scale * context.GetPixelScale();
+    if (pixels <= config.GetStrokerAAWidth() * 20.0)
+        useAAStroker = true;
+    if (!transform && pixels < 20.0)
+        width = float(20.0 / (context.GetPixelScale() * scale));
+    width *= widthScale;
+
+    if (pCachedMesh)
+    {
+        if (transform == CachedScaleFlag && (!UsedStrokerAA || useAAStroker == UsedStrokerAA) && edge == EdgeAA &&
+            (!addAlpha || AllowCxformAddAlpha) && width > CachedWidth - 4.0 && width < CachedWidth + 4.0)
+        {
+            if (!transform)
+                reuse = true;
+            else
+            {
+                // GetXScale can change sign when the transform is reflected.
+                float epsilon = float(multiplier * 7.812500371073838e-06);
+                if (sy >= CachedStrokeMatrixSy - epsilon && sy <= CachedStrokeMatrixSy + epsilon &&
+                    ((sx >= CachedStrokeMatrixSx - epsilon && sx <= CachedStrokeMatrixSx + epsilon) ||
+                     (sx >= -CachedStrokeMatrixSx - epsilon && sx <= -CachedStrokeMatrixSx + epsilon)))
+                    reuse = true;
+            }
+        }
+        if (!reuse)
+        {
+            VerticesCache.ReleaseData(GRenderer::Cached_Vertex);
+            pCachedMesh->Clear();
+            Vertices.Clear();
+        }
+    }
+    else if (!(pCachedMesh = new GFxMesh))
+        return;
+
+    if (!reuse)
+    {
+        Matrix forward, inverse;
+        bool buildEdgeAA = config.IsUsingEdgeAA() && !EdgeAADisabled;
+        if (style.HasComplexFill() && !config.IsEdgeAATextured())
+            buildEdgeAA = false;
+        if (addAlpha && !config.HasVertexFormat(GRenderer::Vertex_XY16iCF32))
+        {
+            if (config.HasCxformAddAlpha())
+                buildEdgeAA = false;
+            else
+                addAlpha = false;
+        }
+        if (transform)
+        {
+            forward.M_[0][0] = mat.M_[0][0];
+            forward.M_[1][0] = mat.M_[1][0];
+            forward.M_[0][1] = mat.M_[0][1];
+            forward.M_[1][1] = mat.M_[1][1];
+            inverse.SetInverse(forward);
+        }
+        GCompoundShape path;
+        UInt pathCoord, i, count, coordIndex;
+        GPointF point;
+        for (i = 0, coordIndex = 0; i < CoordCounts.size(); ++i)
+        {
+            count = CoordCounts[i];
+            path.BeginPath(-1, -1, Style);
+            if (transform)
+            {
+                for (pathCoord = 0; pathCoord < count; pathCoord += 2, coordIndex += 2)
+                {
+                    forward.Transform(&point, GPointF(float(Coords[coordIndex]), float(Coords[coordIndex + 1])));
+                    path.AddVertex(point.x, point.y);
+                }
+            }
+            else
+            {
+                for (pathCoord = 0; pathCoord < count; pathCoord += 2, coordIndex += 2)
+                    path.AddVertex(float(Coords[coordIndex]), float(Coords[coordIndex + 1]));
+            }
+        }
+
+        if (useAAStroker)
+        {
+            GStrokerAA stroker;
+            stroker.SetStartLineCap(GFx_SWFToFxStroke_LineCap(style.GetStartCap()));
+            stroker.SetEndLineCap(GFx_SWFToFxStroke_LineCap(style.GetEndCap()));
+            stroker.SetLineJoin(GFx_SWFToFxStroke_LineJoin(style.GetJoin()));
+            if (style.GetJoin() == GFxLineStyle::LineJoin_Miter)
+                stroker.SetMiterLimit(style.GetMiterSize());
+            stroker.SetCurveTolerance(multiplier * error);
+            if (buildEdgeAA)
+            {
+                float fringe = float(multiplier * 20.0 / context.GetPixelScale());
+                if (!transform)
+                    fringe /= scale;
+                stroker.SetAntiAliasWidth(fringe);
+                stroker.SetSolidWidth(GTL::gmax(0.0f, width * multiplier - fringe));
+            }
+            else
+            {
+                stroker.SetAntiAliasWidth(0.0f);
+                stroker.SetSolidWidth(width * multiplier);
+            }
+            stroker.Tessellate(path, Style);
+            if (buildEdgeAA)
+            {
+                AllowCxformAddAlpha = addAlpha;
+                UInt32 fillColor, outsideColor;
+                UInt32 insideFactor = 0, outsideFactor = 0;
+                {
+                    GColor color = style.GetColor();
+                    GColor swapped = color;
+                    swapped.SetBlue(color.GetRed());
+                    swapped.SetRed(color.GetBlue());
+                    fillColor = swapped.Raw;
+                }
+                if (addAlpha || style.HasComplexFill())
+                {
+                    Vertices.SetFormat(GRenderer::Vertex_XY16iCF32);
+                    if (style.HasComplexFill())
+                    {
+                        insideFactor = 0xffffffffu;
+                        outsideFactor = 0x00ffffffu;
+                    }
+                    else
+                    {
+                        insideFactor = 0xff000000u;
+                        outsideFactor = 0;
+                    }
+                    outsideColor = fillColor;
+                }
+                else
+                {
+                    Vertices.SetFormat(GRenderer::Vertex_XY16iC32);
+                    outsideColor = fillColor & 0x00ffffff;
+                }
+                pCachedMesh->SetEdgeAAStyles(1, 0, ~0u, ~0u);
+                pCachedMesh->SetGouraudFillType(style.HasComplexFill() ? GRenderer::GFill_1Texture
+                                                                       : GRenderer::GFill_Color);
+                if (stroker.GetNumVertices() <= 0xfffe)
+                {
+                    Vertices.Resize(stroker.GetNumVertices());
+                    if (transform)
+                    {
+                        for (i = 0; i < stroker.GetNumVertices(); ++i)
+                        {
+                            const GStrokerAA::VertexType &vertex = stroker.GetVertex(i);
+                            inverse.Transform(&point, GPointF(vertex.x, vertex.y));
+                            BoundCheckPoint(&point, sx, sy);
+                            GFxVertexRef out = Vertices.GetVertexRef(i);
+                            UInt32 color = vertex.id == -1 ? outsideColor : fillColor;
+                            UInt32 factor = vertex.id == -1 ? outsideFactor : insideFactor;
+                            out.InitVertex(point.x, point.y, color);
+                            out.SetFactor(factor);
+                        }
+                    }
+                    else
+                    {
+                        for (i = 0; i < stroker.GetNumVertices(); ++i)
+                        {
+                            const GStrokerAA::VertexType &vertex = stroker.GetVertex(i);
+                            GFxVertexRef out = Vertices.GetVertexRef(i);
+                            UInt32 color = vertex.id == -1 ? outsideColor : fillColor;
+                            UInt32 factor = vertex.id == -1 ? outsideFactor : insideFactor;
+                            out.InitVertex(vertex.x, vertex.y, color);
+                            out.SetFactor(factor);
+                        }
+                    }
+                    EdgeAA = true;
+                }
+            }
+            else
+            {
+                Vertices.SetFormat(GRenderer::Vertex_XY16i);
+                Vertices.Resize(stroker.GetNumVertices());
+                pCachedMesh->SetStyle(0);
+                if (transform)
+                {
+                    for (i = 0; i < stroker.GetNumVertices(); ++i)
+                    {
+                        const GStrokerAA::VertexType &vertex = stroker.GetVertex(i);
+                        inverse.Transform(&point, GPointF(vertex.x, vertex.y));
+                        BoundCheckPoint(&point, sx, sy);
+                        Vertices.GetVertexRef(i).InitVertex(point.x, point.y);
+                    }
+                }
+                else
+                {
+                    for (i = 0; i < stroker.GetNumVertices(); ++i)
+                    {
+                        const GStrokerAA::VertexType &vertex = stroker.GetVertex(i);
+                        Vertices.GetVertexRef(i).InitVertex(vertex.x, vertex.y);
+                    }
+                }
+            }
+            if (Vertices.GetSize())
+            {
+                for (i = 0; i < stroker.GetNumTriangles(); ++i)
+                {
+                    const GStrokerAA::TriangleType &tri = stroker.GetTriangle(i);
+                    pCachedMesh->AddTriangle(UInt16(tri.v1), UInt16(tri.v2), UInt16(tri.v3));
+                }
+            }
+            context.AddTessTriangles(pCachedMesh->GetTriangleCount());
+        }
+        else
+        {
+            GTessellator tess;
+            GStroker stroker;
+            GCompoundShape outline;
+            float fringe = float(-10.0 * multiplier / context.GetPixelScale());
+            if (!transform)
+                fringe /= scale;
+            float thickness = width * multiplier;
+            if (buildEdgeAA)
+            {
+                thickness += fringe + fringe;
+                if (thickness < 1.0f)
+                    thickness = 1.0f;
+            }
+            stroker.SetLineJoin(GFx_SWFToFxStroke_LineJoin(style.GetJoin()));
+            stroker.SetStartLineCap(GFx_SWFToFxStroke_LineCap(style.GetStartCap()));
+            stroker.SetEndLineCap(GFx_SWFToFxStroke_LineCap(style.GetEndCap()));
+            stroker.SetWidth(thickness);
+            if (style.GetJoin() == GFxLineStyle::LineJoin_Miter)
+                stroker.SetMiterLimit(style.GetMiterSize());
+            outline.SetCurveTolerance(multiplier * error);
+            outline.RemoveAll();
+            stroker.GenerateStroke(path, Style, outline);
+            tess.SetFillRule(GTessellator::FillNonZero);
+            const bool optimize = config.IsOptimizingTriangles();
+            tess.SetDirOptimization(true);
+            tess.SetCoherenceOptimization(optimize);
+            tess.SetMonotoneOptimization(optimize);
+            tess.SetPilotTriangulation(optimize);
+            tess.Monotonize(outline, 1);
+            if (tess.GetNumVertices())
+            {
+                VerticesCache.ReleaseData(GRenderer::Cached_Vertex);
+                EdgeAA = false;
+                if (buildEdgeAA)
+                {
+                    GTL::garray<GFxFillStyle> fills;
+                    if (style.HasComplexFill())
+                        fills.push_back(*style.GetComplexFill());
+                    else
+                    {
+                        GFxFillStyle solid;
+                        solid.SetColor(style.GetColor());
+                        fills.push_back(solid);
+                    }
+                    GFxEdgeAAGenerator aa(tess, &fills[0], fills.size());
+                    if (style.HasComplexFill())
+                        aa.SetDefaultFactorRGB(0x00ffffff);
+                    aa.ProcessAndSortEdges(fringe, GEdgeAA::AA_OuterEdges);
+                    if (aa.GetVertexCount() <= 0xfffe)
+                    {
+                        AllowCxformAddAlpha = addAlpha;
+                        if (addAlpha || style.HasComplexFill())
+                            Vertices.SetFormat(GRenderer::Vertex_XY16iCF32);
+                        else
+                            Vertices.SetFormat(GRenderer::Vertex_XY16iC32);
+                        bool generated = transform ? aa.GenerateSolidMesh(&Vertices, pCachedMesh, inverse)
+                                                   : aa.GenerateSolidMesh(&Vertices, pCachedMesh, 1.0f);
+                        context.AddTessTriangles(pCachedMesh->GetTriangleCount());
+                        if (generated)
+                            EdgeAA = true;
+                        if (generated && style.HasComplexFill())
+                        {
+                            pCachedMesh->SetEdgeAAStyles(1, 0, ~0u, ~0u);
+                            pCachedMesh->SetGouraudFillType(GRenderer::GFill_1Texture);
+                        }
+                    }
+                }
+                if (!EdgeAA)
+                {
+                    Vertices.SetFormat(GRenderer::Vertex_XY16i);
+                    Vertices.Resize(tess.GetNumVertices());
+                    if (transform)
+                    {
+                        for (i = 0; i < tess.GetNumVertices(); ++i)
+                        {
+                            const GPointType &vertex = tess.GetVertex(i);
+                            inverse.Transform(&point, GPointF(vertex.x, vertex.y));
+                            BoundCheckPoint(&point, sx, sy);
+                            Vertices.GetVertexRef(i).InitVertex(point.x, point.y);
+                        }
+                    }
+                    else
+                    {
+                        for (i = 0; i < tess.GetNumVertices(); ++i)
+                        {
+                            const GPointType &vertex = tess.GetVertex(i);
+                            Vertices.GetVertexRef(i).InitVertex(vertex.x, vertex.y);
+                        }
+                    }
+                    for (i = 0; i < tess.GetNumMonotones(); ++i)
+                    {
+                        tess.TriangulateMonotone(i);
+                        pCachedMesh->AddTriangles(0, tess);
+                    }
+                    context.AddTessTriangles(pCachedMesh->GetTriangleCount());
+                }
+            }
+        }
+
+        UsedStrokerAA = useAAStroker;
+        CachedWidth = width;
+        CachedScaleFlag = transform;
+        CachedStrokeMatrixSx = sx;
+        CachedStrokeMatrixSy = sy;
+        AllowCxformAddAlpha = addAlpha;
+    }
+    if (Vertices.GetSize())
+    {
+        GRenderer::CacheProvider cache(&VerticesCache);
+        Vertices.ApplyToRenderer(config.GetRenderer(), &cache);
+        GFxFillStyle solid;
+        Float factor = 1.0f;
+        const GFxFillStyle *fill = 0;
+        UInt fillCount = 0;
+        if (style.HasComplexFill())
+        {
+            fill = style.GetComplexFill();
+            fillCount = 1;
+            factor = 1.0f / multiplier;
+        }
+        else if (!EdgeAA)
+        {
+            fill = &solid;
+            fillCount = 1;
+            solid.SetColor(style.GetColor());
+        }
+        pCachedMesh->Display(context, fill, fillCount, 0, Vertices.GetSize(), factor, 0, EdgeAA);
+    }
+    return;
+hairline:
+    style.Apply(config.GetRenderer());
+    GRenderer::CacheProvider vertices(&CoordsCache);
+    config.GetRenderer()->SetVertexData(&Coords[0], Coords.size() >> 1, GRenderer::Vertex_XY16i, &vertices);
+    unsigned offset = 0;
+    for (unsigned i = 0; i < CoordCounts.size(); ++i)
+    {
+        config.GetRenderer()->DrawLineStrip(offset >> 1, (CoordCounts[i] >> 1) - 1);
+        offset += CoordCounts[i];
+    }
+}
+
 // FUNCTION: 0x009D33E0 GFxMeshSet::Display
 void GFxMeshSet::Display(GFxDisplayParams &params, bool scale9Grid)
 {

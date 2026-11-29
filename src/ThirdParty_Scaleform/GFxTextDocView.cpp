@@ -529,6 +529,7 @@ bool GFxParagraphFormatter::CheckWordWrap()
     return false;
 }
 
+// FUNCTION: 0x00994BC0
 void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
 {
     InitParagraph(aragraphArg);
@@ -665,16 +666,20 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
                     if (pLog && !(pDocView->RTFlags & GFxTextDocView::RTFlags_FontErrorDetected))
                     {
 
-                        static int LogCount = 0;
-                        if (LogCount < 10)
-                        {
-                            LogCount++;
-                            pLog->LogError("GFxTextDocView::Format() - missing glyph %d. "
-                                           "Make sure that SWF file includes character "
-                                           "shapes for \"%s\" font.\n",
-                                           chInfoVar.Character, pFont->GetName());
-                        }
-
+                        GFxFontManager::FontSearchPathInfo search(1);
+                        const GFxTextFormat *format = FindFontInfo.pCurrentFormat;
+                        GPtr<GFxFontHandle> font = *pDocView->GetFontManager()->CreateFontHandle(
+                            format->GetFontList().ToCStr(), format->IsBold(), format->IsItalic(),
+                            pDocView->DoesUseDeviceFont(), !format->IsSingleFontNameSet(), &search);
+                        GFxString path =
+                            pDocView->pDocumentListener ? pDocView->pDocumentListener->GetCharacterPath() : GFxString();
+                        GFxString ranges = font->GetFont()->GetFont()->GetCharRanges();
+                        UInt glyphCount = font->GetFont()->GetGlyphShapeCount();
+                        pLog->LogError("Missing \"%s\" glyph '%c' (0x%x) in \"%s\".\n"
+                                       "Font has %u glyphs, ranges %s.\nSearch log: \n%s",
+                                       FindFontInfo.pCurrentFormat->GetFontList().ToCStr(),
+                                       static_cast<char>(chInfoVar.Character), chInfoVar.Character, path.ToCStr(),
+                                       glyphCount, ranges.ToCStr(), search.Info.ToCStr());
                         pDocView->RTFlags |= GFxTextDocView::RTFlags_FontErrorDetected;
                     }
                 }
@@ -738,6 +743,10 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
 
             LineCursor.NumOfTrailingSpaces = 0;
             LineCursor.LineWidthWithoutTrailingSpaces = NewLineWidth + AdjLineWidth;
+            if (FindFontInfo.pCurrentFormat->IsUrlSet())
+                grecVar.SetUrl();
+            else
+                grecVar.ClearUrl();
         }
         else
         {
@@ -772,16 +781,21 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
             else
             {
                 if (isSpace || isNbsp)
-                    grecVar.SetInvisibleChar();
-                if (isSpace)
                 {
+                    grecVar.SetInvisibleChar();
                     ++LineCursor.NumOfSpaces;
-                    ++LineCursor.NumOfTrailingSpaces;
+                    if (isSpace)
+                        ++LineCursor.NumOfTrailingSpaces;
+                    else
+                    {
+                        LineCursor.LineWidthWithoutTrailingSpaces = NewLineWidth + AdjLineWidth;
+                        LineCursor.NumOfTrailingSpaces = 0;
+                    }
                 }
                 else
                 {
-                    LineCursor.NumOfTrailingSpaces = 0;
                     LineCursor.LineWidthWithoutTrailingSpaces = NewLineWidth + AdjLineWidth;
+                    LineCursor.NumOfTrailingSpaces = 0;
                 }
                 grecVar.SetLength(1);
 

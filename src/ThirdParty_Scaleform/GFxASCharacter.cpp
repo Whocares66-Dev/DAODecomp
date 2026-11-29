@@ -1,6 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxAction.h"
+#include "gfx/GFxNumber.h"
+#include "gfx/GFxStandardMemberTable.h"
+#include <math.h>
+void FUN_0097B4E0(float *matrix, float scaleX, float scaleY, float radians);
+extern const char *DAT_00C19D48[15];
 
 bool FUN_0097BA20(const GASString &name, GASStringNodeHolder *lowered);
 template <> bool GASStringHash<SByte>::get_CaseCheck(const GASString &key, SByte *value, bool caseSensitive) const;
@@ -268,6 +273,254 @@ void GFxASCharacter::SetAcceptAnimMoves(bool accept)
     }
     SetAcceptAnimMovesFlag(accept);
     SetDirtyFlag();
+}
+
+// FUNCTION: 0x0097C330
+bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &value, bool opcode)
+{
+    if (opcode && (member < M_BuiltInProperty_Begin || member > M_BuiltInProperty_End))
+    {
+        LogScriptError("Invalid SetProperty request, property number %d\n", member);
+        return false;
+    }
+    if (member == M_InvalidMember || member > M_SharedPropertyEnd || !(GetStandardMemberBitMask() & (1u << member)))
+        return false;
+
+    GASEnvironment *env = GetASEnvironment();
+    switch (member)
+    {
+    case M_x: {
+        double position = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(position))
+            return true;
+        if (GASNumberUtil::IsNEGATIVE_INFINITY(position) || GASNumberUtil::IsPOSITIVE_INFINITY(position))
+            position = 0;
+        SetAcceptAnimMoves(false);
+        Matrix matrix(GetMatrix());
+        pGeomData->X = int(floor(PixelsToTwips(position)));
+        matrix.M_[0][2] = float(pGeomData->X);
+        SetMatrix(matrix);
+        return true;
+    }
+    case M_y: {
+        double position = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(position))
+            return true;
+        if (GASNumberUtil::IsNEGATIVE_INFINITY(position) || GASNumberUtil::IsPOSITIVE_INFINITY(position))
+            position = 0;
+        SetAcceptAnimMoves(false);
+        Matrix matrix(GetMatrix());
+        pGeomData->Y = int(floor(PixelsToTwips(position)));
+        matrix.M_[1][2] = float(pGeomData->Y);
+        SetMatrix(matrix);
+        return true;
+    }
+    case M_xscale: {
+        double number = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(number) || GASNumberUtil::IsNEGATIVE_INFINITY(number) ||
+            GASNumberUtil::IsPOSITIVE_INFINITY(number))
+            return true;
+        SetAcceptAnimMoves(false);
+        Matrix matrix(pGeomData->OrigMatrix);
+        matrix.M_[0][2] = Matrix_1.M_[0][2];
+        matrix.M_[1][2] = Matrix_1.M_[1][2];
+        double original = matrix.GetXScale();
+        pGeomData->XScale = number;
+        if (original == 0)
+        {
+            number = 0;
+            original = 1;
+        }
+        FUN_0097B4E0(matrix.M_[0], float(number / (100.0 * original)),
+                     float(pGeomData->YScale / (100.0 * matrix.GetYScale())),
+                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        SetMatrix(matrix);
+        return true;
+    }
+    case M_yscale: {
+        double number = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(number) || GASNumberUtil::IsNEGATIVE_INFINITY(number) ||
+            GASNumberUtil::IsPOSITIVE_INFINITY(number))
+            return true;
+        SetAcceptAnimMoves(false);
+        Matrix matrix(pGeomData->OrigMatrix);
+        matrix.M_[0][2] = Matrix_1.M_[0][2];
+        matrix.M_[1][2] = Matrix_1.M_[1][2];
+        double original = matrix.GetYScale();
+        pGeomData->YScale = number;
+        if (original == 0)
+        {
+            number = 0;
+            original = 1;
+        }
+        FUN_0097B4E0(matrix.M_[0], float(pGeomData->XScale / (100.0 * matrix.GetXScale())),
+                     float(number / (100.0 * original)),
+                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        SetMatrix(matrix);
+        return true;
+    }
+    case M_rotation: {
+        double number = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(number))
+            return true;
+        SetAcceptAnimMoves(false);
+        double rotation = fmod(number, 360.0);
+        if (rotation > 180.0)
+            rotation -= 360.0;
+        else if (rotation < -180.0)
+            rotation += 360.0;
+        pGeomData->Rotation = rotation;
+        Matrix matrix(pGeomData->OrigMatrix);
+        matrix.M_[0][2] = Matrix_1.M_[0][2];
+        matrix.M_[1][2] = Matrix_1.M_[1][2];
+        const double originalRotation = matrix.GetRotation();
+        FUN_0097B4E0(matrix.M_[0], float(pGeomData->XScale / (100.0 * matrix.GetXScale())),
+                     float(pGeomData->YScale / (100.0 * matrix.GetYScale())),
+                     float(rotation * GFC_MATH_PI / 180.0 - originalRotation));
+        SetMatrix(matrix);
+        return true;
+    }
+    case M_width: {
+        double number = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(number) || GASNumberUtil::IsNEGATIVE_INFINITY(number))
+            return true;
+        if (GASNumberUtil::IsPOSITIVE_INFINITY(number))
+            number = 0;
+        SetAcceptAnimMoves(false);
+        Matrix matrix(pGeomData->OrigMatrix);
+        matrix.M_[0][2] = Matrix_1.M_[0][2];
+        matrix.M_[1][2] = Matrix_1.M_[1][2];
+        Matrix rotated(matrix);
+        rotated.AppendRotation(float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        float extent = GetBounds(rotated).Width();
+        const float ratio = fabsf(extent) > 1e-6f ? float(PixelsToTwips(number)) / extent : 0.0f;
+        double original = matrix.GetXScale();
+        double newScale = ratio * original * 100.0;
+        pGeomData->XScale = newScale;
+        if (original == 0)
+        {
+            newScale = 0;
+            original = 1;
+        }
+        FUN_0097B4E0(matrix.M_[0], float(fabs(newScale / (100.0 * original))),
+                     float(fabs(pGeomData->YScale / (100.0 * matrix.GetYScale()))),
+                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        pGeomData->XScale = fabs(pGeomData->XScale);
+        pGeomData->YScale = fabs(pGeomData->YScale);
+        SetMatrix(matrix);
+        return true;
+    }
+    case M_height: {
+        double number = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(number) || GASNumberUtil::IsNEGATIVE_INFINITY(number))
+            return true;
+        if (GASNumberUtil::IsPOSITIVE_INFINITY(number))
+            number = 0;
+        SetAcceptAnimMoves(false);
+        Matrix matrix(pGeomData->OrigMatrix);
+        matrix.M_[0][2] = Matrix_1.M_[0][2];
+        matrix.M_[1][2] = Matrix_1.M_[1][2];
+        Matrix rotated(matrix);
+        rotated.AppendRotation(float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        float extent = GetBounds(rotated).Height();
+        const float ratio = fabsf(extent) > 1e-6f ? float(PixelsToTwips(number)) / extent : 0.0f;
+        double original = matrix.GetYScale();
+        double newScale = ratio * original * 100.0;
+        pGeomData->YScale = newScale;
+        if (original == 0)
+        {
+            newScale = 0;
+            original = 1;
+        }
+        FUN_0097B4E0(matrix.M_[0], float(fabs(pGeomData->XScale / (100.0 * matrix.GetXScale()))),
+                     float(fabs(newScale / (100.0 * original))),
+                     float(pGeomData->Rotation * GFC_MATH_PI / 180.0 - matrix.GetRotation()));
+        pGeomData->XScale = fabs(pGeomData->XScale);
+        pGeomData->YScale = fabs(pGeomData->YScale);
+        SetMatrix(matrix);
+        return true;
+    }
+    case M_alpha: {
+        double alpha = value.ToNumber(env);
+        if (value.IsUndefined() || GASNumberUtil::IsNaN(alpha))
+            return true;
+        Cxform color(GetCxform());
+        color.M_[3][0] = float(alpha / 100.0);
+        SetCxform(color);
+        SetAcceptAnimMoves(false);
+        return true;
+    }
+    case M_visible:
+        SetVisible(value.ToBool(env));
+        return true;
+    case M_blendMode:
+        if (value.IsString())
+        {
+            GASString text = value.ToString(env);
+            GFxString name(text.ToCStr());
+            for (unsigned i = 1; i < sizeof(DAT_00C19D48) / sizeof(DAT_00C19D48[0]); ++i)
+            {
+                if (name == DAT_00C19D48[i])
+                {
+                    SetBlendMode(BlendType(i));
+                    return true;
+                }
+            }
+        }
+        else
+        {
+            int mode = int(value.ToNumber(env));
+            if (mode >= 14)
+                mode = 14;
+            else if (mode <= 1)
+                mode = 1;
+            SetBlendMode(BlendType(mode));
+        }
+        return true;
+    case M_name:
+        SetName(value.ToString(env));
+        return true;
+    case M_enabled:
+        SetEnabledFlag(value.ToBool(env));
+        return true;
+    case M_trackAsMenu:
+        SetTrackAsMenuFlag(value.ToBool(env));
+        return true;
+    case M_currentframe:
+    case M_totalframes:
+    case M_target:
+    case M_framesloaded:
+    case M_droptarget:
+    case M_url:
+    case M_xmouse:
+    case M_ymouse:
+    case M_parent:
+        env->LogScriptWarning("Attempt to write read-only property %s.%s, ignored\n", GetName().ToCStr(),
+                              DAT_00C19850[member].text);
+        return true;
+    case M_tabEnabled:
+        SetTabEnabledFlag(value.ToBool(GetASEnvironment()));
+        return true;
+    case M_tabIndex:
+        TabIndex = int(value.ToNumber(GetASEnvironment()));
+        return true;
+    case M_focusrect:
+        SetFocusRectFlag(value.ToBool(GetASEnvironment()));
+        FUN_0097B020();
+        return true;
+    case M_highquality:
+    case M_soundbuftime:
+    case M_quality:
+        return true;
+    case M_useHandCursor:
+        SetUseHandCursorFlag(value.ToBool(GetASEnvironment()));
+        return true;
+    case M_cacheAsBitmap:
+    case M_filters:
+    case M_lockroot:
+        return false;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0097DBA0

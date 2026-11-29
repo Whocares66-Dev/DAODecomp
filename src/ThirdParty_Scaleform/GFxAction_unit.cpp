@@ -1,7 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "gfx/GFunctions.h"
-
+#include "gfx/GASGlobalObject.h"
+#include "gfx/GASLazyClassFactory.h"
 #include "gfx/GFxAction.h"
+#include "gfx/GFunctions.h"
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxLoaderImpl.h"
@@ -1445,60 +1446,48 @@ GASObject *GASGlobalContext::AddPackage(GASStringContext *scArg, GASObject *pare
     return arentVar;
 }
 
-class GASGlobalObject : public GASObject
+inline bool GASGlobalObject::GetMember(GASEnvironment *envArg, const GASString &nameArg, GASValue *valArg)
 {
-    GASGlobalContext *pGC;
-
-  public:
-    GASGlobalObject(GASGlobalContext *gcArg) : pGC(gcArg)
+    if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_gfxExtensions))
     {
+        if (pGC->GFxExtensions.IsDefined())
+        {
+            valArg->SetBool(pGC->GFxExtensions.IsTrue());
+            return true;
+        }
+        else
+            valArg->SetUndefined();
+        return false;
     }
-
-    virtual bool GetMember(GASEnvironment *envArg, const GASString &nameArg, GASValue *valArg)
+    return GASObject::GetMember(envArg, nameArg, valArg);
+}
+inline bool GASGlobalObject::SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
+                                       const GASPropFlags &flagsArg)
+{
+    if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_gfxExtensions))
     {
-        if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_gfxExtensions))
+        pGC->GFxExtensions = valArg.ToBool(envArg);
+        if (pGC->GFxExtensions.IsTrue())
         {
-            if (pGC->GFxExtensions.IsDefined())
-            {
-                valArg->SetBool(pGC->GFxExtensions.IsTrue());
-                return true;
-            }
-            else
-                valArg->SetUndefined();
-            return false;
+            SetConstMemberRaw(envArg->GetSC(), "gfxVersion", GASValue(pGC->CreateConstString(GFC_FX_VERSION_STRING)));
         }
-        return GASObject::GetMember(envArg, nameArg, valArg);
+        else
+        {
+            DeleteMember(envArg->GetSC(), pGC->CreateConstString("gfxVersion"));
+        }
+        return GASObject::SetMember(envArg, nameArg, GASValue(GASValue::UNSET), flagsArg);
     }
-    virtual bool SetMember(GASEnvironment *envArg, const GASString &nameArg, const GASValue &valArg,
-                           const GASPropFlags &flagsArg = GASPropFlags())
+    else if (pGC->GFxExtensions.IsTrue())
     {
-        if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_gfxExtensions))
+        if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_noInvisibleAdvance))
         {
-            pGC->GFxExtensions = valArg.ToBool(envArg);
-            if (pGC->GFxExtensions.IsTrue())
-            {
-                SetConstMemberRaw(envArg->GetSC(), "gfxVersion",
-                                  GASValue(pGC->CreateConstString(GFC_FX_VERSION_STRING)));
-            }
-            else
-            {
-                DeleteMember(envArg->GetSC(), pGC->CreateConstString("gfxVersion"));
-            }
-            return GASObject::SetMember(envArg, nameArg, GASValue(GASValue::UNSET), flagsArg);
+            GFxMovieRoot *rootVar = envArg->GetMovieRoot();
+            if (rootVar)
+                rootVar->SetNoInvisibleAdvanceFlag(valArg.ToBool(envArg));
         }
-        else if (pGC->GFxExtensions.IsTrue())
-        {
-            if (nameArg == envArg->GetSC()->GetBuiltin(GASBuiltin_noInvisibleAdvance))
-            {
-                GFxMovieRoot *rootVar = envArg->GetMovieRoot();
-                if (rootVar)
-                    rootVar->SetNoInvisibleAdvanceFlag(valArg.ToBool(envArg));
-            }
-        }
-        return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
     }
-};
-
+    return GASObject::SetMember(envArg, nameArg, valArg, flagsArg);
+}
 // The Button and Sound constructor objects both use the same empty native callback.
 // FUNCTION: 0x005BDCF0
 void EmptyNativeConstructor(const GASFnCall &)
@@ -1507,248 +1496,108 @@ void EmptyNativeConstructor(const GASFnCall &)
 
 void FUN_009CC4C0(const GASFnCall &fn);
 
-GASGlobalContext::GASGlobalContext(GFxMovieRoot *pRootArg)
+#include "gfx/GASLazyClassFactory.h"
+#include "gfx/GFxAction.h"
+#include "gfx/GFxTimers.h"
+#include "gfx/GASGlobalObject.h"
+#include "gfx/GASMovieClipCtorFunction.h"
+#include "gfx/GFxSprite.h"
+
+void FUN_00965C20(const GASFnCall &);
+void FUN_009352B0(const GASFnCall &);
+void FUN_00932500(const GASFnCall &);
+void FUN_00933190(const GASFnCall &);
+void FUN_009330D0(const GASFnCall &);
+void FUN_00933150(const GASFnCall &);
+void FUN_009343E0(const GASFnCall &);
+void FUN_009CC4C0(const GASFnCall &);
+
+// Creates the global object, its built-ins, the initial prototypes and packages.
+// FUNCTION: 0x0093BF20
+GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
 {
-
-    GASStringContext scVar(this, 8);
-
+    pMovieRoot = movie;
+    GASStringContext sc(this, 8);
     pGlobal = *new GASGlobalObject(this);
 
-    GASFunctionRef objCtorVar(*new GASObjectCtorFunction(&scVar));
-    GASFunctionRef arrayCtorVar(*new GASArrayCtorFunction(&scVar));
-    GASFunctionRef stringCtorVar(*new GASStringCtorFunction(&scVar));
-    GASFunctionRef numberCtorVar(*new GASNumberCtorFunction(&scVar));
-    GASFunctionRef boolCtorVar(*new GASBooleanCtorFunction(&scVar));
-    GASFunctionRef movieClipCtorVar(*new GASCFunctionObject(GASMovieClipProto::GlobalCtor));
-    GASFunctionRef functionCtorVar(*new GASFunctionCtorFunction(&scVar));
-    GASFunctionRef soundCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
-    GASFunctionRef buttonCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
-    GASFunctionRef textFieldCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
-    GASFunctionRef colorCtorVar(*new GASCFunctionObject(GASColorProto::GlobalCtor));
-#ifndef GFC_NO_FXPLAYER_AS_TRANSFORM
-    GASFunctionRef transformCtorVar(*new GASCFunctionObject(GASTransformProto::GlobalCtor));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_MATRIX
-    GASFunctionRef matrixCtorVar(*new GASCFunctionObject(GASMatrixProto::GlobalCtor));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_POINT
-    GASFunctionRef ointCtorVar(*new GASPointCtorFunction(&scVar));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_RECTANGLE
-    GASFunctionRef rectangleCtorVar(*new GASCFunctionObject(GASRectangleProto::GlobalCtor));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_COLORTRANSFORM
-    GASFunctionRef colorTransformCtorVar(*new GASCFunctionObject(GASColorTransformProto::GlobalCtor));
-#endif
-    GASFunctionRef stageCtorVar(*new GASStageCtorFunction(&scVar, pRootArg));
-    GASFunctionRef selectionCtorVar(*new GASSelectionCtorFunction(&scVar));
-    GASFunctionRef broadcasterCtorVar(*new GASAsBroadcasterCtorFunction(&scVar));
-#ifndef GFC_NO_FXPLAYER_AS_DATE
-    GASFunctionRef dateCtorVar(*new GASDateCtorFunction(&scVar));
-#endif
-    GASFunctionRef mouseCtorVar(*new GASMouseCtorFunction(&scVar, pRootArg));
-    GASFunctionRef extIntfCtorVar(*new GASExternalInterfaceCtorFunction(&scVar));
-    GASFunctionRef movieClipLdrCtorVar(*new GASMovieClipLoaderCtorFunction(&scVar));
-    GASFunctionRef bmpDataCtorVar(*new GASBitmapDataCtorFunction(&scVar));
-    GASFunctionRef capabilitiesCtorVar(*new GASCapabilitiesCtorFunction(&scVar));
-    GASFunctionRef loadVarsCtorVar(*new GASLoadVarsLoaderCtorFunction(&scVar));
-    GASFunctionRef textFormatCtorVar(*new GASTextFormatCtorFunction(&scVar));
+    GASFunctionRef objectCtor(*new GASObjectCtorFunction(&sc));
+    GASFunctionRef movieCtor(*new GASMovieClipCtorFunction(FUN_00965C20));
+    GASFunctionRef functionCtor(*new GASFunctionCtorFunction(&sc));
+    GPtr<GASObject> objectProto = *new GASObjectProto(&sc, objectCtor);
+    GPtr<GASObject> movieProto = *new GASMovieClipProto(&sc, objectProto, movieCtor);
+    GPtr<GASObject> functionProto = *new GASFunctionProto(&sc, objectProto, functionCtor);
+    functionCtor->Set__proto__(&sc, functionProto);
+    Prototypes.add(GASBuiltin_Object, objectProto);
+    Prototypes.add(GASBuiltin_MovieClip, movieProto);
+    Prototypes.add(GASBuiltin_Function, functionProto);
 
-#ifdef GFC_XML_EXPOSED
-#ifdef GFC_USE_XML
-    GASFunctionRef xmlCtor(*new GASCFunctionObject(GASXmlProto::GlobalCtor));
-    GASFunctionRef xmlNodeCtor(*new GASCFunctionObject(GASXmlNodeProto::GlobalCtor));
-#endif
-#endif
+    pGlobal->SetConstMemberRaw(&sc, "trace", GASValue(FUN_009352B0));
+    pGlobal->SetConstMemberRaw(&sc, "parseInt", GASValue(GAS_GlobalParseInt));
+    pGlobal->SetConstMemberRaw(&sc, "parseFloat", GASValue(GAS_GlobalParseFloat));
+    pGlobal->SetConstMemberRaw(&sc, "ifFrameLoaded", GASValue(GAS_GlobalIfFrameLoaded));
+    pGlobal->SetConstMemberRaw(&sc, "isNaN", GASValue(GAS_GlobalIsNaN));
+    pGlobal->SetConstMemberRaw(&sc, "isFinite", GASValue(GAS_GlobalIsFinite));
+    pGlobal->SetConstMemberRaw(&sc, "imecommand", GASValue(FUN_00932500));
+    pGlobal->SetConstMemberRaw(&sc, "setIMECandidateListStyle", GASValue(GAS_SetIMECandidateListStyle));
+    pGlobal->SetConstMemberRaw(&sc, "getInputLanguage", GASValue(FUN_00933190));
+    pGlobal->SetConstMemberRaw(&sc, "showLanguageBar", GASValue(FUN_009330D0));
+    pGlobal->SetConstMemberRaw(&sc, "showStatusWindow", GASValue(FUN_00933150));
+    pGlobal->SetConstMemberRaw(&sc, "getIMECandidateListStyle", GASValue(GAS_GetIMECandidateListStyle));
+    pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Object), GASValue(objectCtor));
+    pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Function), GASValue(functionCtor));
+    pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_MovieClip), GASValue(movieCtor));
+    pGlobal->SetConstMemberRaw(&sc, "ASSetPropFlags", GASValue(FUN_009343E0));
+    pGlobal->SetConstMemberRaw(&sc, "ASnative", GASValue(GAS_GlobalASnative));
+    GPtr<GASObject> math = *GFxAction_CreateMathGlobalObject(&sc);
+    pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Math), math.GetPtr());
+    GPtr<GASObject> key = *GASKeyAsObject::CreateGlobalObject(&sc, movie);
+    pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Key), key.GetPtr());
+    pGlobal->SetConstMemberRaw(&sc, "escape", GASValue(GAS_GlobalEscape));
+    pGlobal->SetConstMemberRaw(&sc, "unescape", GASValue(GAS_GlobalUnescape));
+    pGlobal->SetConstMemberRaw(&sc, "escapeSpecialHTML", GASValue(GAS_GlobalEscapeSpecialHTML));
+    pGlobal->SetConstMemberRaw(&sc, "unescapeSpecialHTML", GASValue(GAS_GlobalUnescapeSpecialHTML));
+    pGlobal->SetConstMemberRaw(&sc, "updateAfterEvent", GASValue(EmptyNativeConstructor));
+    pGlobal->SetConstMemberRaw(&sc, "setInterval", GASValue(FUN_009CC4C0));
+    pGlobal->SetConstMemberRaw(&sc, "clearInterval", GASValue(GASIntervalTimer::ClearInterval));
+    pGlobal->SetConstMemberRaw(&sc, "setTimeout", GASValue(GASIntervalTimer::SetTimeout));
+    pGlobal->SetConstMemberRaw(&sc, "clearTimeout", GASValue(GASIntervalTimer::ClearTimeout));
 
-    GPtr<GASObject> objProtoVar = *new GASObjectProto(&scVar, objCtorVar);
-    GPtr<GASObject> arrayProtoVar = *new GASArrayProto(&scVar, objProtoVar, arrayCtorVar);
-    GPtr<GASObject> stringProtoVar = *new GASStringProto(&scVar, objProtoVar, stringCtorVar);
-    GPtr<GASObject> numberProtoVar = *new GASNumberProto(&scVar, objProtoVar, numberCtorVar);
-    GPtr<GASObject> boolProtoVar = *new GASBooleanProto(&scVar, objProtoVar, boolCtorVar);
-    GPtr<GASObject> movieClipProtoVar = *new GASMovieClipProto(&scVar, objProtoVar, movieClipCtorVar);
-    GPtr<GASObject> functionProtoVar = *new GASFunctionProto(&scVar, objProtoVar, functionCtorVar);
-    GPtr<GASObject> soundProtoVar = *new GASSoundProto(&scVar, objProtoVar, soundCtorVar);
-    GPtr<GASObject> buttonProtoVar = *new GASButtonProto(&scVar, objProtoVar, buttonCtorVar);
-    GPtr<GASObject> textFieldProtoVar = *new GASTextFieldProto(&scVar, objProtoVar, textFieldCtorVar);
-    GPtr<GASObject> colorProtoVar = *new GASColorProto(&scVar, objProtoVar, colorCtorVar);
-#ifndef GFC_NO_FXPLAYER_AS_TRANSFORM
-    GPtr<GASObject> transformProtoVar = *new GASTransformProto(&scVar, objProtoVar, transformCtorVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_MATRIX
-    GPtr<GASObject> matrixProtoVar = *new GASMatrixProto(&scVar, objProtoVar, matrixCtorVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_POINT
-    GPtr<GASObject> ointProtoVar = *new GASPointProto(&scVar, objProtoVar, ointCtorVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_RECTANGLE
-    GPtr<GASObject> rectangleProtoVar = *new GASRectangleProto(&scVar, objProtoVar, rectangleCtorVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_COLORTRANSFORM
-    GPtr<GASObject> colorTransformProtoVar = *new GASColorTransformProto(&scVar, objProtoVar, colorTransformCtorVar);
-#endif
-    GPtr<GASObject> stageProtoVar = *new GASStageProto(&scVar, objProtoVar, stageCtorVar);
-    GPtr<GASObject> broadcasterProtoVar = *new GASAsBroadcasterProto(&scVar, objProtoVar, broadcasterCtorVar);
-#ifndef GFC_NO_FXPLAYER_AS_DATE
-    GPtr<GASObject> dateProtoVar = *new GASDateProto(&scVar, objProtoVar, dateCtorVar);
-#endif
-    GPtr<GASObject> mouseProtoVar = *new GASMouseProto(&scVar, objProtoVar, mouseCtorVar);
-    GPtr<GASObject> extIntfProtoVar = *new GASExternalInterfaceProto(&scVar, objProtoVar, extIntfCtorVar);
-    GPtr<GASObject> movieClipLdrProtoVar = *new GASMovieClipLoaderProto(&scVar, objProtoVar, movieClipLdrCtorVar);
-    GPtr<GASObject> bmpDataProtoVar = *new GASBitmapDataProto(&scVar, objProtoVar, bmpDataCtorVar);
-    GPtr<GASObject> loadVarsProtoVar = *new GASLoadVarsProto(&scVar, objProtoVar, loadVarsCtorVar);
-    GPtr<GASObject> textFormatProtoVar = *new GASTextFormatProto(&scVar, objProtoVar, textFormatCtorVar);
-
-#ifdef GFC_XML_EXPOSED
-#ifdef GFC_USE_XML
-    GPtr<GASObject> xmlProto = *new GASXmlProto(&scVar, objProtoVar, xmlCtor);
-    GPtr<GASObject> xmlNodeProto = *new GASXmlNodeProto(&scVar, objProtoVar, xmlNodeCtor);
-#endif
-#endif
-
-    functionCtorVar->Set__proto__(&scVar, functionProtoVar);
-
-    Prototypes.add(GASBuiltin_Object, objProtoVar);
-    Prototypes.add(GASBuiltin_Array, arrayProtoVar);
-    Prototypes.add(GASBuiltin_String, stringProtoVar);
-    Prototypes.add(GASBuiltin_Number, numberProtoVar);
-    Prototypes.add(GASBuiltin_Boolean, boolProtoVar);
-    Prototypes.add(GASBuiltin_MovieClip, movieClipProtoVar);
-    Prototypes.add(GASBuiltin_Function, functionProtoVar);
-    Prototypes.add(GASBuiltin_Sound, soundProtoVar);
-    Prototypes.add(GASBuiltin_Button, buttonProtoVar);
-    Prototypes.add(GASBuiltin_TextField, textFieldProtoVar);
-    Prototypes.add(GASBuiltin_Color, colorProtoVar);
-#ifndef GFC_NO_FXPLAYER_AS_TRANSFORM
-    Prototypes.add(GASBuiltin_Transform, transformProtoVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_MATRIX
-    Prototypes.add(GASBuiltin_Matrix, matrixProtoVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_POINT
-    Prototypes.add(GASBuiltin_Point, ointProtoVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_RECTANGLE
-    Prototypes.add(GASBuiltin_Rectangle, rectangleProtoVar);
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_COLORTRANSFORM
-    Prototypes.add(GASBuiltin_ColorTransform, colorTransformProtoVar);
-#endif
-    Prototypes.add(GASBuiltin_Stage, stageProtoVar);
-    Prototypes.add(GASBuiltin_AsBroadcaster, broadcasterProtoVar);
-#ifndef GFC_NO_FXPLAYER_AS_DATE
-    Prototypes.add(GASBuiltin_Date, dateProtoVar);
-#endif
-    Prototypes.add(GASBuiltin_Mouse, mouseProtoVar);
-    Prototypes.add(GASBuiltin_ExternalInterface, extIntfProtoVar);
-    Prototypes.add(GASBuiltin_MovieClipLoader, movieClipLdrProtoVar);
-    Prototypes.add(GASBuiltin_BitmapData, bmpDataProtoVar);
-    Prototypes.add(GASBuiltin_LoadVars, loadVarsProtoVar);
-    Prototypes.add(GASBuiltin_TextFormat, textFormatProtoVar);
-
-#ifdef GFC_XML_EXPOSED
-#ifdef GFC_USE_XML
-    Prototypes.add(GASBuiltin_XML, xmlProto);
-    Prototypes.add(GASBuiltin_XMLNode, xmlNodeProto);
-#endif
-#endif
-
-    pGlobal->SetConstMemberRaw(&scVar, "trace", GASValue(GAS_GlobalTrace));
-    pGlobal->SetConstMemberRaw(&scVar, "parseInt", GASValue(GAS_GlobalParseInt));
-    pGlobal->SetConstMemberRaw(&scVar, "parseFloat", GASValue(GAS_GlobalParseFloat));
-    pGlobal->SetConstMemberRaw(&scVar, "ifFrameLoaded", GASValue(GAS_GlobalIfFrameLoaded));
-    pGlobal->SetConstMemberRaw(&scVar, "isNaN", GASValue(GAS_GlobalIsNaN));
-    pGlobal->SetConstMemberRaw(&scVar, "isFinite", GASValue(GAS_GlobalIsFinite));
-
-#ifndef GFC_NO_IME_SUPPORT
-
-    pGlobal->SetConstMemberRaw(&scVar, "imecommand", GASValue(GAS_GlobalIMECommand));
-    pGlobal->SetConstMemberRaw(&scVar, "setIMECandidateListStyle", GASValue(GAS_SetIMECandidateListStyle));
-    pGlobal->SetConstMemberRaw(&scVar, "getIMECandidateListStyle", GASValue(GAS_GetIMECandidateListStyle));
-#endif
-
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Object), GASValue(objCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_String), GASValue(stringCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Sound), GASValue(soundCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Array), GASValue(arrayCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Number), GASValue(numberCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Boolean), GASValue(boolCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Function), GASValue(functionCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Color), GASValue(colorCtorVar));
-
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_MovieClip), GASValue(movieClipCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Button), GASValue(buttonCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_TextField), GASValue(textFieldCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Stage), GASValue(stageCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Selection), GASValue(selectionCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_AsBroadcaster), GASValue(broadcasterCtorVar));
-#ifndef GFC_NO_FXPLAYER_AS_DATE
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Date), GASValue(dateCtorVar));
-#endif
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_MovieClipLoader), GASValue(movieClipLdrCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_LoadVars), GASValue(loadVarsCtorVar));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_TextFormat), GASValue(textFormatCtorVar));
-
-#ifdef GFC_XML_EXPOSED
-#ifdef GFC_USE_XML
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_XML), GASValue(xmlCtor));
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_XMLNode), GASValue(xmlNodeCtor));
-#endif
-#endif
-
-    pGlobal->SetConstMemberRaw(&scVar, "ASSetPropFlags", GASValue(GAS_GlobalASSetPropFlags));
-    pGlobal->SetConstMemberRaw(&scVar, "ASnative", GASValue(GAS_GlobalASnative));
-
-    GPtr<GASObject> mathVar = *GFxAction_CreateMathGlobalObject(&scVar);
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Math), mathVar.GetPtr());
-    GPtr<GASObject> keyVar = *GASKeyAsObject::CreateGlobalObject(&scVar, pRootArg);
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Key), keyVar.GetPtr());
-    pGlobal->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Mouse), GASValue(mouseCtorVar));
-
-    pGlobal->SetConstMemberRaw(&scVar, "escape", GASValue(GAS_GlobalEscape));
-    pGlobal->SetConstMemberRaw(&scVar, "unescape", GASValue(GAS_GlobalUnescape));
-    pGlobal->SetConstMemberRaw(&scVar, "escapeSpecialHTML", GASValue(GAS_GlobalEscapeSpecialHTML));
-    pGlobal->SetConstMemberRaw(&scVar, "unescapeSpecialHTML", GASValue(GAS_GlobalUnescapeSpecialHTML));
-    pGlobal->SetConstMemberRaw(&scVar, "updateAfterEvent", GASValue(GAS_GlobalUpdateAfterEvent));
-    pGlobal->SetConstMemberRaw(&scVar, "setInterval", GASValue(FUN_009CC4C0));
-    pGlobal->SetConstMemberRaw(&scVar, "clearInterval", GASValue(GASIntervalTimer::ClearInterval));
-    pGlobal->SetConstMemberRaw(&scVar, "setTimeout", GASValue(GASIntervalTimer::SetTimeout));
-    pGlobal->SetConstMemberRaw(&scVar, "clearTimeout", GASValue(GASIntervalTimer::ClearTimeout));
-
-    GPtr<GASObject> flash_geom_packageVar = AddPackage(&scVar, pGlobal, objProtoVar, "flash.geom");
-#ifndef GFC_NO_FXPLAYER_AS_TRANSFORM
-    flash_geom_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Transform), GASValue(transformCtorVar));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_MATRIX
-    flash_geom_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Matrix), GASValue(matrixCtorVar));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_POINT
-    flash_geom_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Point), GASValue(ointCtorVar));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_RECTANGLE
-    flash_geom_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Rectangle), GASValue(rectangleCtorVar));
-#endif
-#ifndef GFC_NO_FXPLAYER_AS_COLORTRANSFORM
-    flash_geom_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_ColorTransform), GASValue(colorTransformCtorVar));
-#endif
-
-    GPtr<GASObject> system_packageVar = AddPackage(&scVar, pGlobal, objProtoVar, "System");
-    system_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_Capabilities), GASValue(capabilitiesCtorVar));
-
-    GPtr<GASObject> flash_external_packageVar = AddPackage(&scVar, pGlobal, objProtoVar, "flash.external");
-    flash_external_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_ExternalInterface), GASValue(extIntfCtorVar));
-
-    GPtr<GASObject> flash_display_packageVar = AddPackage(&scVar, pGlobal, objProtoVar, "flash.display");
-    flash_display_packageVar->SetMemberRaw(&scVar, GetBuiltin(GASBuiltin_BitmapData), GASValue(bmpDataCtorVar));
-
+    FUN_0093AD80(&sc, pGlobal);
+    FUN_0093AE20(&sc, pGlobal);
+    FUN_0093AEC0(&sc, pGlobal);
+    FUN_0093AF60(&sc, pGlobal);
+    FUN_0093B000(&sc, pGlobal);
+    FUN_0093B0A0(&sc, pGlobal);
+    FUN_0093B140(&sc, pGlobal);
+    FUN_0093B1E0(&sc, pGlobal);
+    FUN_0093B280(&sc, pGlobal);
+    FUN_0093B320(&sc, pGlobal);
+    FUN_0093B3C0(&sc, pGlobal);
+    FUN_0093B460(&sc, pGlobal);
+    FUN_0093B500(&sc, pGlobal);
+    FUN_0093B5A0(&sc, pGlobal);
+    FUN_0093B640(&sc, pGlobal);
+    FUN_0093B6E0(&sc, pGlobal);
+    FlashGeomPackage = AddPackage(&sc, pGlobal, objectProto, "flash.geom");
+    FUN_0093B780(&sc, FlashGeomPackage);
+    FUN_0093B820(&sc, FlashGeomPackage);
+    FUN_0093B8C0(&sc, FlashGeomPackage);
+    FUN_0093B960(&sc, FlashGeomPackage);
+    FUN_0093BA00(&sc, FlashGeomPackage);
+    SystemPackage = AddPackage(&sc, pGlobal, objectProto, "System");
+    FUN_0093BAA0(&sc, SystemPackage);
+    FUN_0093BB40(&sc, SystemPackage);
+    FlashExternalPackage = AddPackage(&sc, pGlobal, objectProto, "flash.external");
+    FUN_0093BBE0(&sc, FlashExternalPackage);
+    FlashDisplayPackage = AddPackage(&sc, pGlobal, objectProto, "flash.display");
+    FUN_0093BC80(&sc, FlashDisplayPackage);
     InitStandardMembers();
-
     struct MemberVisitor : GASObjectInterface::MemberVisitor
     {
         GPtr<GASObject> obj;
         GASStringContext *psc;
 
-        MemberVisitor(GASStringContext *_pscArg, GASObject *_objArg) : obj(_objArg), psc(_pscArg)
+        __declspec(noinline) MemberVisitor(GASStringContext *context, GASObject *object) : obj(object), psc(context)
         {
         }
 
@@ -1757,8 +1606,8 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *pRootArg)
             GUNUSED(valArg);
             obj->SetMemberFlags(psc, nameArg, (UByte)(flagsArg | GASPropFlags::PropFlag_DontEnum));
         }
-    } visitorVar(&scVar, pGlobal);
-    pGlobal->VisitMembers(&scVar, &visitorVar, GASObjectInterface::VisitMember_DontEnum);
+    } visitor(&sc, pGlobal);
+    pGlobal->VisitMembers(&sc, &visitor, GASObjectInterface::VisitMember_DontEnum);
 }
 
 GASGlobalContext::~GASGlobalContext()

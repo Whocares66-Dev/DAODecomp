@@ -155,7 +155,7 @@ void GFxFontData::ReadCodeTable(GFxStream *inArg)
 // Builds a GFxShapeNoStyles from a compacted SWF font glyph's contour/edge
 // data.
 // FUNCTION: 0x009639B0
-static GFxShapeCharacterDef *FUN_009639B0(const GFxFontDataCompactedSwf *self, UInt glyphIndex)
+static GFxShapeBase *FUN_009639B0(const GFxFontDataCompactedSwf *self, UInt glyphIndex)
 {
     if (glyphIndex >= self->CompactedFont.GetNumGlyphs())
         return 0;
@@ -195,13 +195,13 @@ static GFxShapeCharacterDef *FUN_009639B0(const GFxFontDataCompactedSwf *self, U
         delete shape;
         shape = 0;
     }
-    return (GFxShapeCharacterDef *)shape;
+    return shape;
 }
 
 // Builds a GFxShapeNoStyles from a compacted GFX font glyph's contour/edge
 // data.
 // FUNCTION: 0x00963B50
-static GFxShapeCharacterDef *FUN_00963B50(const GFxFontDataCompactedGfx *self, UInt glyphIndex)
+static GFxShapeBase *FUN_00963B50(const GFxFontDataCompactedGfx *self, UInt glyphIndex)
 {
     if (glyphIndex >= self->CompactedFont.GetNumGlyphs())
         return 0;
@@ -241,18 +241,18 @@ static GFxShapeCharacterDef *FUN_00963B50(const GFxFontDataCompactedGfx *self, U
         delete shape;
         shape = 0;
     }
-    return (GFxShapeCharacterDef *)shape;
+    return shape;
 }
 
 // FUNCTION: 0x00964B90
-GFxShapeCharacterDef *GFxFontDataCompactedSwf::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
+GFxShapeBase *GFxFontDataCompactedSwf::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
 {
     GUNUSED(glyphSize);
     return FUN_009639B0(this, glyphIndex);
 }
 
 // FUNCTION: 0x00964BA0
-GFxShapeCharacterDef *GFxFontDataCompactedGfx::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
+GFxShapeBase *GFxFontDataCompactedGfx::GetGlyphShape(UInt glyphIndex, UInt glyphSize)
 {
     GUNUSED(glyphSize);
     return FUN_00963B50(this, glyphIndex);

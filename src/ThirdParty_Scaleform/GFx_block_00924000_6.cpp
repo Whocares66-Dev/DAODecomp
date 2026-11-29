@@ -17,13 +17,6 @@ struct GFxTextLinkFormat
     }
 };
 
-struct GASLazyClassFactory
-{
-    typedef GASFunctionRef (*CreateFunc)(GASGlobalContext *);
-    CreateFunc pCreateFunc;
-    GPtr<GASObject> pOwner;
-};
-
 typedef GASStringHash<GASLazyClassFactory> LazyClassHash;
 typedef GTL::ghash_node<GASString, GASLazyClassFactory, GASStringHashFunctor> LazyClassNode;
 

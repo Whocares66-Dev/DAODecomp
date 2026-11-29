@@ -223,8 +223,7 @@ class GFxFontDataCompactedSwf : public GFxFont
     {
         return false;
     }
-    virtual GFxShapeCharacterDef *GetGlyphShape(UInt glyphIndex,
-                                                UInt glyphSize); // 0x00964B90
+    virtual GFxShapeBase *GetGlyphShape(UInt glyphIndex, UInt glyphSize); // 0x00964B90
     virtual GFxGlyphRaster *GetGlyphRaster(UInt, UInt)
     {
         return 0;
@@ -291,8 +290,7 @@ class GFxFontDataCompactedGfx : public GFxFont
     {
         return false;
     }
-    virtual GFxShapeCharacterDef *GetGlyphShape(UInt glyphIndex,
-                                                UInt glyphSize); // 0x00964BA0
+    virtual GFxShapeBase *GetGlyphShape(UInt glyphIndex, UInt glyphSize); // 0x00964BA0
     virtual GFxGlyphRaster *GetGlyphRaster(UInt, UInt)
     {
         return 0;

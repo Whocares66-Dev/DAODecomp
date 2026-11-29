@@ -690,7 +690,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     // +0xAB5 zeroed, set by 0x00952740, cleared by Advance and Restart; +0xAB8 an
     // array the destructor clears (0x00951840).
     bool unkAB5;
-    GTL::garray<GPtr<GRefCountBaseImpl> > unkAB8;
+    GTL::garray<GPtr<GFxASCharacter> > unkAB8;
     mutable GWeakPtr<GFxASCharacter> LastFocused;
     // +0xACC: Selection.modalClip (the setter 0x009BE260 passes it to
     // 0x00950D30); released as a GFxCharacterHandle.
@@ -1011,16 +1011,17 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     {
         GPtr<GFxASCharacter> CurFocused;
         int CurFocusIdx;
-        Float FocusRectLeft, FocusRectTop, FocusRectRight, FocusRectBottom;
-        UInt16 FocusRectAngle;
+        GRectF PreviousRect;
+        short PreviousKey;
         UInt8 unk1A;
         bool Initialized;
 
-        ProcessFocusKeyInfo() : FocusRectAngle(0), Initialized(false)
+        ProcessFocusKeyInfo() : PreviousKey(0), Initialized(false)
         {
         }
     };
 
+    void FUN_00952810(ProcessFocusKeyInfo *info); // 0x00952810
     void ProcessFocusKey(short keycode, GFxEvent::EventType event, const GFxSpecialKeysState &specialKeysState,
                          ProcessFocusKeyInfo *pfocusInfo);
     void FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo);

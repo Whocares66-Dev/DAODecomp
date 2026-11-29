@@ -2,12 +2,12 @@
 #define INC_GFXACTION_H
 #include "NoWinClassMacros.h"
 
-#include "GFxActionTypes.h"
+#include "gfx/GFxActionTypes.h"
 
-#include "GFxValue.h"
-#include "GFxObject.h"
-#include "GFxFunction.h"
-#include "GASUnknown_00934B50.h"
+#include "gfx/GFxValue.h"
+#include "gfx/GFxObject.h"
+#include "gfx/GFxFunction.h"
+#include "gfx/GASUnknown_00934B50.h"
 
 #if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2)
 #include <wchar.h>
@@ -628,11 +628,14 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     void Reset();
 };
 
+#include "GASLazyClassFactory.h"
+
 class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStringBuiltinManager
 {
     GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> > Prototypes;
     GASStringHash<GASFunctionRef> RegisteredClasses;
-    UInt8 pad278[0x08];
+    GASStringHash<GASLazyClassFactory> LazyClasses;
+    GFxMovieRoot *pMovieRoot;
 
   public:
     GASObject *FlashGeomPackage;
@@ -640,7 +643,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     GASObject *FlashExternalPackage;
     GASObject *FlashDisplayPackage;
 
-    GASGlobalContext(GFxMovieRoot *);
+    GASGlobalContext(GFxMovieRoot *); // 0x0093BF20
     ~GASGlobalContext();
 
     GPtr<GASObject> pGlobal;
@@ -683,6 +686,31 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
 
   protected:
     void InitStandardMembers();
+    void FUN_0093AD80(GASStringContext *sc, GASObject *package); // 0x0093AD80
+    void FUN_0093AE20(GASStringContext *sc, GASObject *package); // 0x0093AE20
+    void FUN_0093AEC0(GASStringContext *sc, GASObject *package); // 0x0093AEC0
+    void FUN_0093AF60(GASStringContext *sc, GASObject *package); // 0x0093AF60
+    void FUN_0093B000(GASStringContext *sc, GASObject *package); // 0x0093B000
+    void FUN_0093B0A0(GASStringContext *sc, GASObject *package); // 0x0093B0A0
+    void FUN_0093B140(GASStringContext *sc, GASObject *package); // 0x0093B140
+    void FUN_0093B1E0(GASStringContext *sc, GASObject *package); // 0x0093B1E0
+    void FUN_0093B280(GASStringContext *sc, GASObject *package); // 0x0093B280
+    void FUN_0093B320(GASStringContext *sc, GASObject *package); // 0x0093B320
+    void FUN_0093B3C0(GASStringContext *sc, GASObject *package); // 0x0093B3C0
+    void FUN_0093B460(GASStringContext *sc, GASObject *package); // 0x0093B460
+    void FUN_0093B500(GASStringContext *sc, GASObject *package); // 0x0093B500
+    void FUN_0093B5A0(GASStringContext *sc, GASObject *package); // 0x0093B5A0
+    void FUN_0093B640(GASStringContext *sc, GASObject *package); // 0x0093B640
+    void FUN_0093B6E0(GASStringContext *sc, GASObject *package); // 0x0093B6E0
+    void FUN_0093B780(GASStringContext *sc, GASObject *package); // 0x0093B780
+    void FUN_0093B820(GASStringContext *sc, GASObject *package); // 0x0093B820
+    void FUN_0093B8C0(GASStringContext *sc, GASObject *package); // 0x0093B8C0
+    void FUN_0093B960(GASStringContext *sc, GASObject *package); // 0x0093B960
+    void FUN_0093BA00(GASStringContext *sc, GASObject *package); // 0x0093BA00
+    void FUN_0093BAA0(GASStringContext *sc, GASObject *package); // 0x0093BAA0
+    void FUN_0093BB40(GASStringContext *sc, GASObject *package); // 0x0093BB40
+    void FUN_0093BBE0(GASStringContext *sc, GASObject *package); // 0x0093BBE0
+    void FUN_0093BC80(GASStringContext *sc, GASObject *package); // 0x0093BC80
 };
 
 inline const GASString &GASEnvironment::GetBuiltin(GASBuiltinType btypeArg) const

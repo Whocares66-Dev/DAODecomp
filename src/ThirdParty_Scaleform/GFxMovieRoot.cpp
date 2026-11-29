@@ -515,6 +515,255 @@ template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t) const;
 
+#include "gfx/GFxPlayerImpl.h"
+#include <float.h>
+#include <limits.h>
+
+// Selects a tab stop or the nearest focus rectangle in the requested direction.
+// FUNCTION: 0x00952940
+void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const GFxSpecialKeysState &modifiers,
+                                   ProcessFocusKeyInfo *info)
+{
+    if (event != GFxEvent::KeyDown)
+        return;
+    if (key != GFxKey::Tab)
+    {
+        if (!IsShowingRect && !info->unk1A)
+            return;
+        if (key != GFxKey::Left && key != GFxKey::Right && key != GFxKey::Up && key != GFxKey::Down)
+            return;
+    }
+
+    FUN_00952810(info);
+    int count = (int)unkAB8.size();
+    if (key == GFxKey::Tab)
+    {
+        if (modifiers.IsShiftPressed())
+        {
+            if (--info->CurFocusIdx < 0)
+                info->CurFocusIdx = count - 1;
+        }
+        else if (++info->CurFocusIdx >= count)
+        {
+            info->CurFocusIdx = 0;
+        }
+        SetDirtyFlag();
+    }
+    else if (info->CurFocusIdx > -1 && info->CurFocused &&
+             (info->CurFocused->IsFocusRectEnabled() || AlwaysEnableFocusArrowKeys.IsTrue()))
+    {
+        GMatrix2D matrix = info->CurFocused->GetLevelMatrix();
+        GRectF source = matrix.EncloseTransform(info->CurFocused->GetFocusRect());
+        if (info->PreviousKey == key)
+        {
+            if (key == GFxKey::Up || key == GFxKey::Down)
+            {
+                source.Left = info->PreviousRect.Left;
+                source.Right = info->PreviousRect.Right;
+            }
+            else if (key == GFxKey::Right || key == GFxKey::Left)
+            {
+                source.Top = info->PreviousRect.Top;
+                source.Bottom = info->PreviousRect.Bottom;
+            }
+        }
+        else
+        {
+            info->PreviousRect = source;
+            info->PreviousKey = key;
+        }
+        GRectF best;
+        if (key == GFxKey::Right || key == GFxKey::Left)
+        {
+            SetDirtyFlag();
+            int index = info->CurFocusIdx;
+            best.Left = best.Right = key == GFxKey::Right ? Float(INT_MAX) : Float(INT_MIN);
+            best.Top = best.Bottom = Float(INT_MAX);
+            bool foundProjected = false;
+            if (count - 1 > 0)
+            {
+                int remaining = count - 1;
+                do
+                {
+                    if (key == GFxKey::Right)
+                        ++index;
+                    else
+                        --index;
+                    if (index >= count)
+                        index = 0;
+                    else if (index < 0)
+                        index = count - 1;
+                    GPtr<GFxASCharacter> character = unkAB8[index];
+                    GMatrix2D level;
+                    character->GetLevelMatrix(&level);
+                    GRectF rect = level.EncloseTransform(character->GetFocusRect());
+                    bool projected = false;
+                    if (key == GFxKey::Right)
+                    {
+                        if (rect.Intersects(GRectF(source.Right + 1.0, source.Top, FLT_MAX, source.Bottom)))
+                            projected = true;
+                    }
+                    else
+                    {
+                        if (rect.Intersects(GRectF(FLT_MIN, source.Top, source.Left - 1.0, source.Bottom)))
+                            projected = true;
+                    }
+                    if (projected)
+                    {
+                        if (!foundProjected)
+                        {
+                            info->CurFocusIdx = index;
+                            best = rect;
+                            foundProjected = true;
+                            continue;
+                        }
+                    }
+                    else if (foundProjected)
+                        continue;
+                    GPointF delta, previous;
+                    if (key == GFxKey::Right)
+                    {
+                        GPointF origin(source.Right, source.Top + source.Height() * 0.5);
+                        GPointF nextCenter(rect.Left + rect.Width() * 0.5, rect.Top + rect.Height() * 0.5);
+                        GPointF oldCenter(best.Left + best.Width() * 0.5, best.Top + best.Height() * 0.5);
+                        delta = nextCenter;
+                        delta.x -= origin.x;
+                        delta.y -= origin.y;
+                        previous = oldCenter;
+                        previous.x -= origin.x;
+                        previous.y -= origin.y;
+                        if (delta.x <= 0)
+                            continue;
+                    }
+                    else
+                    {
+                        GPointF origin(source.Left, source.Top + source.Height() * 0.5);
+                        GPointF nextCenter(rect.Right - rect.Width() * 0.5, rect.Top + rect.Height() * 0.5);
+                        GPointF oldCenter(best.Right - best.Width() * 0.5, best.Top + best.Height() * 0.5);
+                        delta = nextCenter;
+                        delta.x -= origin.x;
+                        delta.y -= origin.y;
+                        previous = oldCenter;
+                        previous.x -= origin.x;
+                        previous.y -= origin.y;
+                        if (delta.x >= 0)
+                            continue;
+                    }
+                    const double candidateY = delta.y;
+                    const double candidateX = delta.x;
+                    const double previousY = previous.y;
+                    const double previousX = previous.x;
+                    if (candidateX * candidateX + candidateY * candidateY <
+                        previousX * previousX + previousY * previousY)
+                    {
+                        info->CurFocusIdx = index;
+                        best = rect;
+                    }
+                } while (--remaining);
+            }
+        }
+        else if (key == GFxKey::Up || key == GFxKey::Down)
+        {
+            SetDirtyFlag();
+            int index = info->CurFocusIdx;
+            best.Bottom = best.Right = 0;
+            best.Left = Float(INT_MAX);
+            best.Top = key == GFxKey::Down ? Float(INT_MAX) : Float(INT_MIN);
+            bool foundProjected = false;
+            if (count - 1 > 0)
+            {
+                int remaining = count - 1;
+                do
+                {
+                    if (key == GFxKey::Down)
+                        ++index;
+                    else
+                        --index;
+                    if (index >= count)
+                        index = 0;
+                    else if (index < 0)
+                        index = count - 1;
+                    GPtr<GFxASCharacter> character = unkAB8[index];
+                    GMatrix2D level = character->GetLevelMatrix();
+                    GRectF rect = level.EncloseTransform(character->GetFocusRect());
+                    bool projected = false;
+                    if (key == GFxKey::Down)
+                    {
+                        if (rect.Intersects(GRectF(source.Left, source.Bottom + 1.0, source.Right, FLT_MAX)))
+                            projected = true;
+                    }
+                    else
+                    {
+                        if (rect.Intersects(GRectF(source.Left, FLT_MIN, source.Right, source.Top - 1.0)))
+                            projected = true;
+                    }
+                    if (projected)
+                    {
+                        if (!foundProjected)
+                        {
+                            info->CurFocusIdx = index;
+                            best = rect;
+                            foundProjected = true;
+                            continue;
+                        }
+                    }
+                    else if (foundProjected)
+                        continue;
+                    // Ignore off-strip candidates that overlap the source only on the vertical axis.
+                    if (!(((source.Top >= rect.Top && source.Top <= rect.Bottom) ||
+                           (source.Top <= rect.Top && source.Bottom >= rect.Top)) &&
+                          (source.Right < rect.Left || source.Left > rect.Right) && !projected))
+                    {
+                        GPointF delta, previous;
+                        if (key == GFxKey::Up)
+                        {
+                            GPointF origin(source.Left + source.Width() * 0.5, source.Top);
+                            GPointF nextCenter(rect.Left + rect.Width() * 0.5, rect.Bottom - rect.Height() * 0.5);
+                            GPointF oldCenter(best.Left + best.Width() * 0.5, best.Bottom - best.Height() * 0.5);
+                            delta = nextCenter;
+                            delta.x -= origin.x;
+                            delta.y -= origin.y;
+                            previous = oldCenter;
+                            previous.x -= origin.x;
+                            previous.y -= origin.y;
+                            if (delta.y >= 0)
+                                continue;
+                        }
+                        else
+                        {
+                            GPointF origin(source.Left + source.Width() * 0.5, source.Bottom);
+                            GPointF nextCenter(rect.Left + rect.Width() * 0.5, rect.Top + rect.Height() * 0.5);
+                            GPointF oldCenter(best.Left + best.Width() * 0.5, best.Top + best.Height() * 0.5);
+                            delta = nextCenter;
+                            delta.x -= origin.x;
+                            delta.y -= origin.y;
+                            previous = oldCenter;
+                            previous.x -= origin.x;
+                            previous.y -= origin.y;
+                            if (delta.y <= 0)
+                                continue;
+                        }
+                        const double candidateY = delta.y;
+                        const double candidateX = delta.x;
+                        const double previousY = previous.y;
+                        const double previousX = previous.x;
+                        if (candidateX * candidateX + candidateY * candidateY <
+                            previousX * previousX + previousY * previousY)
+                        {
+                            info->CurFocusIdx = index;
+                            best = rect;
+                        }
+                    }
+                } while (--remaining);
+            }
+        }
+    }
+    if (info->CurFocusIdx >= 0 && info->CurFocusIdx < count)
+        info->CurFocused = unkAB8[info->CurFocusIdx];
+    else
+        info->CurFocused = 0;
+}
+
 // FUNCTION: 0x009536D0 std::ghash_set<GFxMovieRoot::StickyVarNode>::clear
 template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::clear();
 

@@ -1,3 +1,187 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxEdgeAAGen.h"
+#include "gfx/GFxEdgeAAGenerator_VertexCollector.h"
+
+// FUNCTION: 0x009EC480
+GFxEdgeAAGenerator_VertexCollector::GFxEdgeAAGenerator_VertexCollector(GFxVertexArray *vertices, UInt count)
+    : NewVertices(*vertices)
+{
+    NewVertices.Resize(count);
+    UsedVertices.resize(count);
+    for (UInt i = 0; i < UsedVertices.size(); ++i)
+        UsedVertices[i] = ~0u;
+}
+
+// FUNCTION: 0x009EC340
+UInt GFxEdgeAAGenerator_VertexCollector::AssignFactor(UInt index, UInt32 factor)
+{
+    GFxVertexRef vertex = NewVertices[index];
+    if (UsedVertices[index] == ~0u)
+    {
+        UsedVertices[index] = index;
+        vertex.SetFactor(factor);
+        return index;
+    }
+    if (vertex.GetFactor() == factor)
+        return index;
+    while (UsedVertices[index] != index)
+    {
+        index = UsedVertices[index];
+        if (NewVertices[index].GetFactor() == factor)
+            return index;
+    }
+    vertex = NewVertices[index];
+    UInt32 color = vertex.GetColor();
+    Float x, y;
+    vertex.GetXY(&x, &y);
+    UsedVertices[index] = NewVertices.GetSize();
+    UInt next = NewVertices.GetSize();
+    UsedVertices.push_back(next);
+    vertex = NewVertices.AppendVertex();
+    vertex.InitVertex(x, y, color);
+    vertex.SetFactor(factor);
+    return next;
+}
+
+// Batches edge-AA triangles by fill and assigns factors to their shared vertices.
+// FUNCTION: 0x009EC4E0
+UInt GFxEdgeAAGenerator::GenerateTexturedMeshes(GFxVertexArray *vertices, GTL::garray<GFxMesh> *meshes, Float scale)
+{
+    GFxEdgeAAGenerator_VertexCollector collector(vertices, EdgeAA.GetNumVertices());
+    bool hasColor = false;
+    for (UInt i = 0; i < EdgeAA.GetNumVertices(); ++i)
+    {
+        const GEdgeAA::VertexType &src = EdgeAA.GetVertex(i);
+        GFxVertexRef dst = (*vertices)[i];
+        dst.InitVertex(src.x * scale, src.y * scale);
+        if (src.id == -1)
+            dst.SetFactor(0);
+        else
+        {
+            int fill = src.id & ~StyleTextureBit;
+            if (fill >= (int)FillsNum)
+                dst.SetColor(~0u);
+            else if (pFills[fill].IsSolidFill())
+            {
+                GColor color = pFills[fill].GetColor();
+                UInt32 original = color.Raw;
+                color.SetBlue((UByte)(original >> 16));
+                color.SetRed((UByte)original);
+                dst.SetColor(color.Raw);
+                hasColor = true;
+            }
+            dst.SetFactor(0xff000000);
+        }
+    }
+    UpdateEdgeAATriangleColors(vertices);
+    int lastStyle1 = -1, lastStyle2 = -1, lastStyle3 = -1;
+    UInt meshCount = 0;
+    for (UInt i = 0; i < EdgeAA.GetNumTriangles(); ++i)
+    {
+        const GEdgeAA::TriangleType &tri = EdgeAA.GetTriangle(i);
+        const GEdgeAA::VertexType &corner1 = EdgeAA.GetVertex(tri.v1);
+        const GEdgeAA::VertexType &corner2 = EdgeAA.GetVertex(tri.v2);
+        const GEdgeAA::VertexType &corner3 = EdgeAA.GetVertex(tri.v3);
+        bool texture1 = ((corner1.id & StyleTextureBit) && corner1.id != -1);
+        bool texture2 = ((corner2.id & StyleTextureBit) && corner2.id != -1);
+        bool texture3 = ((corner3.id & StyleTextureBit) && corner3.id != -1);
+        bool textured = texture1 | texture2 | texture3;
+        if ((lastStyle1 != corner1.id && texture1) || (lastStyle2 != corner2.id && texture2) ||
+            (lastStyle3 != corner3.id && texture3) || i == 0)
+        {
+            GRenderer::GouraudFillType type = GRenderer::GFill_Color;
+            if (textured)
+            {
+                type = hasColor ? GRenderer::GFill_1TextureColor : GRenderer::GFill_1Texture;
+                if (texture1 && texture2 && texture3 && (corner3.id != corner2.id || corner3.id != corner1.id))
+                    type = GRenderer::GFill_2Texture;
+            }
+            bool reuseMesh = false;
+            if (type == GRenderer::GFill_1TextureColor || type == GRenderer::GFill_1Texture ||
+                type == GRenderer::GFill_2Texture)
+            {
+                bool lastStyle1IsTexture = ((lastStyle1 & StyleTextureBit) && lastStyle1 != -1);
+                if (lastStyle3 == corner3.id &&
+                    (lastStyle1 == corner1.id || corner1.id == corner3.id ||
+                     (type == GRenderer::GFill_1TextureColor && (!texture1 || !lastStyle1IsTexture))))
+                {
+                    if (texture2)
+                    {
+                        if (corner2.id == corner3.id || corner2.id == corner1.id)
+                        {
+                            bool lastStyle2IsTexture = (lastStyle2 & StyleTextureBit) && lastStyle2 != -1;
+                            if (!lastStyle2IsTexture)
+                                reuseMesh = true;
+                            else if (lastStyle2 == corner3.id || lastStyle2 == corner1.id ||
+                                     type != GRenderer::GFill_2Texture)
+                                reuseMesh = true;
+                        }
+                    }
+                    else if (!lastStyle1IsTexture && lastStyle1 == lastStyle3)
+                        reuseMesh = true;
+                }
+            }
+            // A reused mesh still advances the style history for the next triangle.
+            lastStyle1 = corner1.id;
+            lastStyle2 = corner2.id;
+            lastStyle3 = corner3.id;
+            if (!reuseMesh)
+            {
+                meshes->resize(meshes->size() + 1);
+                ++meshCount;
+                meshes->back().SetGouraudFillType(type);
+                switch (type)
+                {
+                case GRenderer::GFill_1Texture:
+                case GRenderer::GFill_1TextureColor: {
+                    UInt primary = (lastStyle3 == -1 ? ~0u : (lastStyle3 & ~StyleTextureBit));
+                    meshes->back().SetEdgeAAStyles(1, primary, ~0u, ~0u);
+                    break;
+                }
+                case GRenderer::GFill_2Texture: {
+                    int second = lastStyle3 == lastStyle2 ? lastStyle1 : lastStyle2;
+                    UInt secondary = (second == -1 ? ~0u : (second & ~StyleTextureBit));
+                    UInt primary = (lastStyle3 == -1 ? ~0u : (lastStyle3 & ~StyleTextureBit));
+                    meshes->back().SetEdgeAAStyles(2, primary, secondary, ~0u);
+                    break;
+                }
+                default:
+                    meshes->back().SetEdgeAAStyles(0, ~0u, ~0u, ~0u);
+                }
+            }
+        }
+        if (textured)
+        {
+            UInt index1 = tri.v1, index2 = tri.v2, index3 = tri.v3;
+            UInt32 factor1 = collector[index1].GetFactor() & 0xff000000;
+            UInt32 factor2 = collector[index2].GetFactor() & 0xff000000;
+            UInt32 factor3 = collector[index3].GetFactor() & 0xff000000;
+            if (texture3)
+            {
+                factor3 |= 0xffffff;
+                if (corner2.id == corner3.id || corner2.id == -1)
+                {
+                    factor2 |= 0xffffff;
+                    if (corner1.id == corner2.id || corner1.id == -1)
+                        factor1 |= 0xffffff;
+                }
+                else if (corner1.id == corner3.id || corner1.id == -1)
+                    factor1 |= 0xffffff;
+            }
+            index1 = collector.AssignFactor(index1, factor1);
+            index2 = collector.AssignFactor(index2, factor2);
+            index3 = collector.AssignFactor(index3, factor3);
+            meshes->back().AddTriangle((UInt16)index1, (UInt16)index2, (UInt16)index3);
+        }
+        else
+        {
+            UInt index1 = tri.v1, index2 = tri.v2, index3 = tri.v3;
+            meshes->back().AddTriangle((UInt16)index1, (UInt16)index2, (UInt16)index3);
+        }
+    }
+    return meshCount;
+}
+
 #include <string.h>
 
 struct Dest;
@@ -53,32 +237,6 @@ class Owner
 // Builds scaled entries and assigns their colors before filling the
 // destination.
 
-template <class T> struct GArrayDataBase
-{
-    T *data;
-    unsigned size;
-    unsigned capacity;
-    __forceinline GArrayDataBase() : data(0), size(0), capacity(0)
-    {
-    }
-    void Resize(unsigned newSize);
-};
-
-struct Count
-{
-    unsigned value;
-};
-void __fastcall FUN_009E33E0(void *, Count);
-class FUN_009EC480
-{
-  public:
-    FUN_009EC480 *array;
-
-    GArrayDataBase<int> storage;
-    FUN_009EC480(FUN_009EC480 *value, unsigned count);
-};
-// Initializes the array and fills its entries with -1.
-
 // Constructor: zeroes 52 floats and 11 flag bytes.
 struct FUN_009ECBB0_State
 {
@@ -87,11 +245,7 @@ struct FUN_009ECBB0_State
     FUN_009ECBB0_State();
 };
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-void __stdcall Free(void *ptr);
-} // namespace GMemory
+#include "gfx/GMemory.h"
 
 struct PageTable
 {
@@ -162,17 +316,6 @@ bool Owner::FUN_009EC010(ArrayData *array, Dest *out, float scale)
     }
     Fill(array, out);
     return true;
-}
-
-// From src/ThirdParty_Scaleform/0x009EC480_FUN_009EC480.cpp
-// FUNCTION: 0x009EC480
-FUN_009EC480::FUN_009EC480(FUN_009EC480 *value, unsigned count) : array(value)
-{
-    Count c = {count};
-    FUN_009E33E0(array, c);
-    storage.Resize(count);
-    for (unsigned i = 0; i < storage.size; ++i)
-        storage.data[i] = -1;
 }
 
 // From src/ThirdParty_Scaleform/0x009ECBB0_FUN_009ECBB0.cpp
