@@ -49,8 +49,8 @@ class ModelAnimationTree : public IModelAnimationTree
         int eventIndex;
         unsigned short clipId;
         unsigned short playhead;
-        unsigned short previousTime;
-        bool alive;
+        unsigned int previousTime : 16;
+        unsigned int alive : 8;
     };
 
     class EntryVector : public std::vector<Entry>
@@ -99,14 +99,15 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual void ClearClipIds();               // slot 27, 0x008140E0
     virtual int FindNode(const void *nameKey); // slot 28, 0x00813720
     virtual float GetWeight(int index);        // slot 29, 0x00813950
-    virtual bool IsActive(int index);          // slot 30, 0x008139B0
+    virtual unsigned char IsActive(int index); // slot 30, 0x008139B0
     virtual void DumpDebug(void *outLines);    // slot 31, 0x00814710
 
     int FindEntryIndex(const void *nameKey);                        // 0x00812320
     void ResizeEntries(unsigned int count);                         // 0x008134B0
     void EntryRange(void **begin, void **end);                      // 0x008141B0
     bool AppendCachedRoot(std::vector<BlendTreeNode> *normalNodes); // 0x00814FA0
-    void CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *nodes, ECBase::ECDynArray<ClipContribution> *overrideClips,
+    void CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *nodes,
+                            ECBase::ECDynArray<ClipContribution> *overrideClips,
                             ECBase::ECDynArray<ClipContribution> *additiveClips,
                             Math::Vector4f *scale); // 0x008149D0
 

@@ -33,9 +33,11 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
 {
   public:
     void BindTracks(const ECBase::ECDynArray<GraphicsStructures::ExportValue> &exportValues,
-                    TrackCursor *cursors);    // 0x008164C0
-    int FindEventIndex(double t);             // 0x00815EE0
-    void *MakeTrackRef(void *out, void *arg); // 0x00815800
+                    TrackCursor *cursors); // 0x008164C0
+    int SweepEvents(unsigned int owner, const wchar_t *name, double dt, double from, double to, float notifyTime,
+                    int startIndex, bool looping, bool emit); // 0x00815990
+    int FindEventIndex(double t);                             // 0x00815EE0
+    void *MakeTrackRef(void *out, void *arg);                 // 0x00815800
     // VC8 passes a hidden most-derived argument for the virtual base.
     ModelAnimation(Resources *res1, Resources *res2);        // 0x00816770
     void Load();                                             // 0x00815FB0

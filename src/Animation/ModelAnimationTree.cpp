@@ -207,7 +207,7 @@ float ModelAnimationTree::GetWeight(int index)
 }
 
 // FUNCTION: 0x008139B0
-bool ModelAnimationTree::IsActive(int index)
+unsigned char ModelAnimationTree::IsActive(int index)
 {
     Entry *e = 0;
     if (index != -1)
