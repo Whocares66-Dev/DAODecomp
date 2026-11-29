@@ -61,6 +61,9 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <wininet.h>
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
 
 extern CClientExoApp *g_clientExoApp;
 extern CClientOptions *g_ClientOptions;
@@ -137,6 +140,58 @@ ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(const ECBase::ECDynA
 
 namespace
 {
+
+enum OnlineSceneId
+{
+    OnlineSceneTermsOfService = 0x35,
+    OnlineSceneAchievementUnlocked = 0x37,
+    OnlineSceneCommunityFeatures = 0x38,
+};
+
+enum LoginState
+{
+    LoginStateSuccess = 1,
+    LoginStateConnectionUnavailable = 7,
+};
+
+enum OnlineHttpRequestType
+{
+    HttpRequestNewsletter = 0x19,
+    HttpRequestServerStatus = 0x1a,
+};
+
+enum WalletBalanceStatus
+{
+    WalletBalanceUnavailable = -2,
+};
+
+enum TelemetryCategory
+{
+    TelemetryCategoryGame = 'GAME',
+    TelemetryCategoryCharacter = 'CHAR',
+    TelemetryCategoryEuts = 'EUTS',
+    TelemetryCategoryHardware = 'HDWR',
+    TelemetryCategoryOngm = 'ONGM',
+    TelemetryCategoryGameContinuation = 'GMOR',
+    TelemetryCategoryCharacterContinuation = 'CMOR',
+    TelemetryCategoryEutsContinuation = 'EMOR',
+    TelemetryCategoryHardwareContinuation = 'HMOR',
+    TelemetryCategoryOngmContinuation = 'OMOR',
+    TelemetryCategoryUnknownContinuation = 'UMOR',
+};
+
+enum TelemetryEvent
+{
+    TelemetryEventGameVersion = 'GVER',
+    TelemetryEventCpuSpeed = 'HCPU',
+    TelemetryEventDirectXVersion = 'HDXV',
+    TelemetryEventGpu = 'HGPU',
+    TelemetryEventResolution = 'HRES',
+    TelemetryEventProcessMemory = 'HCPR',
+    TelemetryEventSpeakerMode = 'HAUD',
+    TelemetryEventLogout = 'LOGO',
+    TelemetryEventLogin = 'LOGI',
+};
 
 // Fesl service interfaces used through virtual slots in OnlineFeatures.
 class FeslConnectTarget
@@ -257,7 +312,7 @@ static __forceinline void ReportLoginError(int *codeBits, OnlineFeatures *self)
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->ShowErrorResult(error, 0, 0);
@@ -326,7 +381,7 @@ class WriteStringField
 class WriteEmptyFields
 {
   public:
-    __forceinline WriteEmptyFields(Gff4::BlockRef &rec) : field(WriteFirst(rec), 0x65fa)
+    __forceinline WriteEmptyFields(Gff4::BlockRef &rec) : field(WriteFirst(rec), Gff4::FieldId::SaveprofileContentUser)
     {
     }
 
@@ -334,7 +389,7 @@ class WriteEmptyFields
     WriteStringField field;
     __forceinline Gff4::BlockRef &WriteFirst(Gff4::BlockRef &rec)
     {
-        field.WriteStringField::WriteStringField(rec, 0x65f9);
+        field.WriteStringField::WriteStringField(rec, Gff4::FieldId::SaveprofileContentToken);
         field.~WriteStringField();
         return rec;
     }
@@ -437,7 +492,7 @@ void OnlineFeatures::SetPrcRebootFlag(unsigned char connecting)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0)
         {
-            gui->CloseScene(0x31);
+            gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
         }
     }
     prcRebootFlag = connecting;
@@ -473,10 +528,10 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
             IGUISystem *gui = g_clientExoApp->guiSystem;
             if (gui != 0)
             {
-                GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(0x27));
+                GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
                 if (login != 0)
                 {
-                    login->HandleLoginState(7);
+                    login->HandleLoginState(LoginStateConnectionUnavailable);
                     return;
                 }
             }
@@ -506,8 +561,9 @@ void OnlineFeatures::OnAccountCreated(int a)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0)
         {
-            gui->CloseScene(0x31);
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(0x27));
+            gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
+            GUI::GUILogin *login =
+                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->StoreAccountCreationDetails();
@@ -552,31 +608,33 @@ bool OnlineFeatures::CanShowOnlineScreen(int scene)
             int mode = gmc->currentMode;
             switch (scene)
             {
-            case 0x27:
-            case 0x32:
-            case 0x33:
-            case 0x35:
-                if (mode == 1 || mode == 2 || mode == 4 || mode == 5 || mode == 9 || mode == 10)
+            case ScriptConst::GUI_LOGIN:
+            case ScriptConst::GUI_LOGIN_CONNECTED:
+            case ScriptConst::GUI_LOGIN_NEW_ACCOUNT:
+            case OnlineSceneTermsOfService:
+                if (mode == ScriptConst::GM_COMBAT || mode == ScriptConst::GM_DEAD || mode == ScriptConst::GM_DIALOG ||
+                    mode == ScriptConst::GM_CUTSCENE || mode == ScriptConst::GM_LOADING ||
+                    mode == ScriptConst::GM_MOVIE)
                 {
                     return false;
                 }
                 break;
-            case 0x37:
-                if (mode == 4)
+            case OnlineSceneAchievementUnlocked:
+                if (mode == ScriptConst::GM_DIALOG)
                     return false;
-                if (mode == 5)
+                if (mode == ScriptConst::GM_CUTSCENE)
                     return false;
-                if (mode == 9)
+                if (mode == ScriptConst::GM_LOADING)
                     return false;
-                if (mode == 10)
+                if (mode == ScriptConst::GM_MOVIE)
                     return false;
-                if (mode == 3)
+                if (mode == ScriptConst::GM_GUI)
                     return false;
                 {
                     IGUISystem *gs = g_clientExoApp->guiSystem;
                     if (gs != 0)
                     {
-                        GUI::GUIScene *o = gs->Scene(0x37);
+                        GUI::GUIScene *o = gs->Scene(OnlineSceneAchievementUnlocked);
                         if (o != 0 && o->shown)
                         {
                             return false;
@@ -631,6 +689,132 @@ void OnlineFeatures::SaveTermsOfService(void *text)
 
 namespace
 {
+// Result names follow the diagnostics in GetFeslErrorText.
+enum FeslResult
+{
+    FeslSuccess = 0,
+    FeslNotAuthenticated = 20,
+    FeslInvalidFields = 21,
+    FeslAuthenticationFailed = 100,
+    FeslInvalidCredentials = 101,
+    FeslAccountDisabled = 102,
+    FeslAccountBanned = 103,
+    FeslAccountPending = 105,
+    FeslParentalVerificationRequired = 108,
+    FeslGameEntitlementRequired = 120,
+    FeslTooManyInvalidPasswordAttempts = 121,
+    FeslInvalidPassword = 122,
+    FeslGameNotRegistered = 123,
+    FeslAccountNameConflict = 160,
+    FeslEmailBlocked = 161,
+    FeslPersonaLimitReached = 163,
+    FeslAccountNameDisabled = 164,
+    FeslBelowMinimumAccountAge = -165,
+    FeslXboxLiveBillingUnavailable = 192,
+    FeslServerCannotReachPs3Np = 193,
+    FeslThirdPartyProfileActionNotPermitted = 197,
+    FeslAccountDeactivated = 250,
+    FeslAccountMerged = 251,
+
+    FeslTransactionBufferTooSmall = -100,
+    FeslTransactionTimedOut = -102,
+    FeslTransactionRequestError = -103,
+    FeslTransactionCancelled = -104,
+    FeslInvalidTransactionServiceState = -105,
+    FeslBlockingTransactionInCallback = -109,
+    FeslWrongHttpFileServiceTransaction = -110,
+    FeslSharedSenderFailed = -111,
+    FeslUnsupportedPlatformMethod = -112,
+    FeslInvalidDateTime = -113,
+    FeslInvalidTitleParameters = -114,
+    FeslNetworkInitializationOrInternalError = -115,
+
+    FeslBackendConnectionFailed = -201,
+    FeslBackendSocketCreationFailed = -202,
+    FeslBackendHostResolutionFailed = -203,
+    FeslGameBrowserInitializationFailed = -211,
+    FeslClubManagerInitializationFailed = -212,
+    FeslCorruptAchievementManagerParametersData = -213,
+    FeslSilentConnectionFailed = -220,
+    FeslOnlineAccessRestricted = -221,
+    FeslTooFewReachablePingSites = -230,
+    FeslXboxLiveConnectionFailed = -250,
+    FeslInviteGamertagAccountNotFound = -251,
+    FeslInvalidXboxLiveGamertag = -252,
+    FeslXboxLiveBusy = -253,
+    FeslXboxLiveUpdateRequired = -254,
+    FeslPs3NpUnavailable = -260,
+    FeslNoNetworkConnection = -262,
+    FeslNoValidPs3NpProfile = -263,
+
+    FeslAchievementServerError = -701,
+    FeslAchievementClientError = -702,
+    FeslCorruptLocalOfflineAwardData = -703,
+    FeslAchievementManagerUninitialized = -706,
+    FeslAchievementConnectionRequired = -707,
+    FeslAchievementUndefinedOnServer = -709,
+    FeslServerAwardRequiresConnection = -710,
+    FeslServerOnlyAwardRemoval = -711,
+    FeslHighestSequenceLevel = -712,
+    FeslLowestSequenceLevel = -713,
+    FeslHighestLevelInAllSequences = -714,
+    FeslLowestLevelInAllSequences = -715,
+    FeslIncompatibleOfflineAchievementData = -716,
+    FeslAchievementNotAwarded = -717,
+    FeslAchievementManagerRequiresXboxLiveSignIn = -719,
+    FeslInvalidOfflineAwardTuple = -720,
+    FeslAchievementAwardLimitReached = -721,
+    FeslSequenceOrAwardGroupNotFound = -722,
+
+    FeslInvalidReportingSessionId = 4001,
+    FeslReportingSessionAlreadyStarted = 4002,
+    FeslReportingSessionEnded = 4003,
+    FeslReporterLimitReached = 4004,
+    FeslInvalidRankingStatKey = 4005,
+    FeslInvalidTopNMinimumRank = 4006,
+
+    FeslRecordNotFound = 5000,
+    FeslRecordAlreadyExists = 5001,
+    FeslRecordError = 5002,
+    FeslRecordOwnerMustBePlayer = -5003,
+
+    FeslBlobInputFieldsMissing = 7001,
+    FeslBlobIdNotFound = 7002,
+    FeslBlobOwnerNotFound = 7003,
+    FeslInvalidBlobOwnerType = 7004,
+    FeslInvalidBlobType = 7005,
+    FeslInvalidBlobFormatType = 7006,
+    FeslBlobNameAlreadyExists = 7007,
+    FeslThumbnailBlobNotFound = 7008,
+    FeslInvalidBlobLocale = 7009,
+    FeslBlobActionNotPermitted = 7010,
+    FeslInvalidCreationStartDate = 7011,
+    FeslInvalidCreationEndDate = 7012,
+    FeslCreationEndBeforeStart = 7013,
+    FeslInvalidUpdateStartDate = 7014,
+    FeslInvalidUpdateEndDate = 7015,
+    FeslUpdateEndBeforeStart = 7016,
+    FeslInvalidBlobContent = 7017,
+    FeslBlobContentTooLarge = 7018,
+    FeslBlobLimitReached = 7019,
+
+    FeslNoMorePendingResults = 10003,
+};
+
+enum FeslFieldReason
+{
+    FeslFieldInvalidCharacters = 0,
+    FeslFieldTooShort = 2,
+    FeslFieldTooLong = 3,
+    FeslFieldMustStartWithLetter = 4,
+    FeslFieldMissing = 5,
+    FeslFieldDisallowedText = 7,
+    FeslFieldSpecialCharacterRequired = 8,
+    FeslFieldAlreadyExists = 12,
+    FeslFieldParentalConsentRequired = 15,
+    FeslFieldTooYoungEvenWithConsent = 16,
+};
+
 struct FeslErrorEntry
 {
     const char *name;
@@ -652,282 +836,282 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *ent
     ECBase::ECString result;
     switch (code)
     {
-    case 100:
+    case FeslAuthenticationFailed:
         result = "Authentication failure.";
         break;
-    case 197:
+    case FeslThirdPartyProfileActionNotPermitted:
         result = "Account action for a 3rd-party service profile is not permitted "
                  "on the EA backend.";
         break;
-    case 101:
+    case FeslInvalidCredentials:
         result = "Unable to log in to the Dragon Age servers. The username or "
                  "password is incorrect. Please try again.";
         break;
-    case 102:
+    case FeslAccountDisabled:
         result = "The account has been disabled.";
         break;
-    case 108:
+    case FeslParentalVerificationRequired:
         result = "Account needs parental verification to proceed.";
         break;
-    case 103:
+    case FeslAccountBanned:
         result = "The account  has been banned.";
         break;
-    case 105:
+    case FeslAccountPending:
         result = "The account is in the pending state.";
         break;
-    case 120:
+    case FeslGameEntitlementRequired:
         result = "The user isn't entitled to play this specific game online.";
         break;
-    case 121:
+    case FeslTooManyInvalidPasswordAttempts:
         result = "The user has made too many login attempts with an invalid password.";
         break;
-    case 122:
+    case FeslInvalidPassword:
         result = "The user supplied an invalid password.";
         break;
-    case 123:
+    case FeslGameNotRegistered:
         result = "The user hasn't registered this game.";
         break;
-    case 250:
+    case FeslAccountDeactivated:
         result = "The specified account has been deactivated by user request.";
         break;
-    case 251:
+    case FeslAccountMerged:
         result = "The specified account was merged into a second account.";
         break;
-    case -165:
+    case FeslBelowMinimumAccountAge:
         result = "The user's age is less than the minimum age required to create "
                  "an account.";
         break;
-    case 160:
+    case FeslAccountNameConflict:
         result = "An EA account record with a conflicting name already exists.";
         break;
-    case 161:
+    case FeslEmailBlocked:
         result = "The specified e-mail address has been blocked";
         break;
-    case 164:
+    case FeslAccountNameDisabled:
         result = "The account name has been disabled by customer service.";
         break;
-    case 163:
+    case FeslPersonaLimitReached:
         result = "This master account already has the maximum number of Personas.";
         break;
-    case 20:
+    case FeslNotAuthenticated:
         result = "The user hasn't been authenticated yet.";
         break;
-    case -707:
+    case FeslAchievementConnectionRequired:
         result = "You must be connected to the FESL servers to perform this function.";
         break;
-    case -709:
+    case FeslAchievementUndefinedOnServer:
         result = "At least one of the specified achievements is not defined on the "
                  "server.";
         break;
-    case -702:
+    case FeslAchievementClientError:
         result = "An error occurred within the local Achievement Manager. An "
                  "internal client-side Achievement Manager error occurred.";
         break;
-    case -701:
+    case FeslAchievementServerError:
         result = "An error occurred communicating with the FESL server. An "
                  "internal server-side Achievement Manager error occurred.";
         break;
-    case -710:
+    case FeslServerAwardRequiresConnection:
         result = "You must be connected to the FESL servers to perform this "
                  "function. This award can only be granted by the server.";
         break;
-    case -721:
+    case FeslAchievementAwardLimitReached:
         result = "The user has been awarded this achievement that maximum number "
                  "of times.";
         break;
-    case -722:
+    case FeslSequenceOrAwardGroupNotFound:
         result = "The sequence or award group definition cannot be found.";
         break;
-    case -720:
+    case FeslInvalidOfflineAwardTuple:
         result = "The OfflineAwardTuple object passed is invalid";
         break;
-    case -717:
+    case FeslAchievementNotAwarded:
         result = "The specified achievement is not currently awarded to the "
                  "specified user.";
         break;
-    case -716:
+    case FeslIncompatibleOfflineAchievementData:
         result = "The imported offline achievement data is incompatible with the "
                  "current version of the SDK.";
         break;
-    case -715:
+    case FeslLowestLevelInAllSequences:
         result = "The user is already at the lowest level in all of the specified "
                  "sequences and therefore cannot be demoted in any.";
         break;
-    case -714:
+    case FeslHighestLevelInAllSequences:
         result = "The user is already at the highest level in all of the specified "
                  "sequences and therefore cannot be promoted in any.";
         break;
-    case -713:
+    case FeslLowestSequenceLevel:
         result = "The user is already at the lowest level in the sequence and "
                  "therefore cannot be demoted.";
         break;
-    case -712:
+    case FeslHighestSequenceLevel:
         result = "The user is already at the highest level in the sequence and "
                  "therefore cannot be promoted.";
         break;
-    case -711:
+    case FeslServerOnlyAwardRemoval:
         result = "This award can only be removed by the server.";
         break;
-    case -706:
+    case FeslAchievementManagerUninitialized:
         result = "Achievement Manager has not been initialized.";
         break;
-    case -703:
+    case FeslCorruptLocalOfflineAwardData:
         result = "The local offline award data passed to Achievement Manager is "
                  "corrupted.";
         break;
-    case 7001:
+    case FeslBlobInputFieldsMissing:
         result = "One or more input fields is missing.";
         break;
-    case 7002:
+    case FeslBlobIdNotFound:
         result = "The specified blob ID could not be found.";
         break;
-    case 7003:
+    case FeslBlobOwnerNotFound:
         result = "The specified blob owner could not be found.";
         break;
-    case 7004:
+    case FeslInvalidBlobOwnerType:
         result = "The specified blob owner type is invalid.";
         break;
-    case 7005:
+    case FeslInvalidBlobType:
         result = "The specified blob type is invalid.";
         break;
-    case 7006:
+    case FeslInvalidBlobFormatType:
         result = "The specified blob format type is invalid.";
         break;
-    case 7007:
+    case FeslBlobNameAlreadyExists:
         result = "A different blob with the same name already exists for the "
                  "specified owner.";
         break;
-    case 7008:
+    case FeslThumbnailBlobNotFound:
         result = "The blob specified for the thumbnail could not be found.";
         break;
-    case 7009:
+    case FeslInvalidBlobLocale:
         result = "The specified locale is invalid.";
         break;
-    case 7010:
+    case FeslBlobActionNotPermitted:
         result = "The current user does not have permission to perform the "
                  "requested action.";
         break;
-    case 7011:
+    case FeslInvalidCreationStartDate:
         result = "The creation start date for a search is invalid.";
         break;
-    case 7012:
+    case FeslInvalidCreationEndDate:
         result = "The creation end date for a search is invalid.";
         break;
-    case 7013:
+    case FeslCreationEndBeforeStart:
         result = "The creation end date is earlier than the creation start date.";
         break;
-    case 7014:
+    case FeslInvalidUpdateStartDate:
         result = "The update start date for a search is invalid.";
         break;
-    case 7015:
+    case FeslInvalidUpdateEndDate:
         result = "The update end date for a search is invalid.";
         break;
-    case 7016:
+    case FeslUpdateEndBeforeStart:
         result = "The update end date is earlier than the update start date.";
         break;
-    case 7017:
+    case FeslInvalidBlobContent:
         result = "The blob content is invalid.";
         break;
-    case 7018:
+    case FeslBlobContentTooLarge:
         result = "The blob content is too large.";
         break;
-    case 7019:
+    case FeslBlobLimitReached:
         result = "The current user already owns the maximum number of blobs.";
         break;
-    case 10003:
+    case FeslNoMorePendingResults:
         result = "There are no more pending results to return.";
         break;
-    case -201:
+    case FeslBackendConnectionFailed:
         result = "Could not connect to a back-end server.";
         break;
-    case -202:
+    case FeslBackendSocketCreationFailed:
         result = "Could not create a socket for communicating with the back-end server.";
         break;
-    case -203:
+    case FeslBackendHostResolutionFailed:
         result = "Could not resolve the host name of a back-end server.";
         break;
-    case -220:
+    case FeslSilentConnectionFailed:
         result = "Could not complete the connection silently.";
         break;
-    case -211:
+    case FeslGameBrowserInitializationFailed:
         result = "Could not initialize Game Browser.";
         break;
-    case -212:
+    case FeslClubManagerInitializationFailed:
         result = "Could not initialize Club Manager.";
         break;
-    case -213:
+    case FeslCorruptAchievementManagerParametersData:
         result = "The offline award data included in your "
                  "AchievementManagerParameters object is corrupted.";
         break;
-    case -230:
+    case FeslTooFewReachablePingSites:
         result = "The local  client could not reach the minimum number of ping sites.";
         break;
-    case -221:
+    case FeslOnlineAccessRestricted:
         result = "Access to online for this user is not allowed (age restriction "
                  "or privileges).";
         break;
-    case -105:
+    case FeslInvalidTransactionServiceState:
         result = "The transaction cannot be executed while in the current service "
                  "state.";
         break;
-    case -100:
+    case FeslTransactionBufferTooSmall:
         result = "The buffer in the transaction object isn't large enough to hold "
                  "the request or response data.";
         break;
-    case -104:
+    case FeslTransactionCancelled:
         result = "The transaction was cancelled by the client.";
         break;
-    case -115:
+    case FeslNetworkInitializationOrInternalError:
         result = "A network stack initialization or internal subsystem error occurred.";
         break;
-    case -113:
+    case FeslInvalidDateTime:
         result = "A FeslDateTime object in the transaction contains invalid data.";
         break;
-    case -114:
+    case FeslInvalidTitleParameters:
         result = "Your TitleParameters object contains invalid data.";
         break;
-    case -110:
+    case FeslWrongHttpFileServiceTransaction:
         result = "The HTTPFileService transactor was called with a transaction "
                  "object built with some other service.";
         break;
-    case 21: {
+    case FeslInvalidFields: {
         FeslErrorEntry *list = (FeslErrorEntry *)entries;
         for (int i = 0; i < count; ++i)
         {
             switch (list[i].reason)
             {
-            case 0:
+            case FeslFieldInvalidCharacters:
                 result.append("The following supplied information contained some "
                               "invalid characters:");
                 break;
-            case 2:
+            case FeslFieldTooShort:
                 result.append("The following supplied information was too short in length:");
                 break;
-            case 3:
+            case FeslFieldTooLong:
                 result.append("The following supplied information was too long in length:");
                 break;
-            case 4:
+            case FeslFieldMustStartWithLetter:
                 result.append("The following supplied information must begin with a letter:");
                 break;
-            case 5:
+            case FeslFieldMissing:
                 result.append("The following information was missing:");
                 break;
-            case 7:
+            case FeslFieldDisallowedText:
                 result.append("The following supplied information contained either "
                               "disallowed or profane text:");
                 break;
-            case 8:
+            case FeslFieldSpecialCharacterRequired:
                 result.append("The following supplied information must contain a "
                               "special character:");
                 break;
-            case 12:
+            case FeslFieldAlreadyExists:
                 result.append("The following supplied information already exists:");
                 break;
-            case 15:
+            case FeslFieldParentalConsentRequired:
                 result.append("The following supplied information indicates that the "
                               "user is underage and needs consent:");
                 break;
-            case 16:
+            case FeslFieldTooYoungEvenWithConsent:
                 result.append("The following supplied information indicates that the "
                               "user is too young even with consent:");
                 break;
@@ -943,56 +1127,56 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *ent
         result.append("Please try again.");
         break;
     }
-    case -109:
+    case FeslBlockingTransactionInCallback:
         result = "Calling a blocking transaction from the callback of a "
                  "non-blocking transaction is not permitted.";
         break;
-    case -103:
+    case FeslTransactionRequestError:
         result = "The request transaction object contains an error (set in the "
                  "response transaction object).";
         break;
-    case -111:
+    case FeslSharedSenderFailed:
         result = "An attempt to send a packet through the shared sender failed. "
                  "Used internally.";
         break;
-    case -102:
+    case FeslTransactionTimedOut:
         result = "The transaction timed out before receiving a response.";
         break;
-    case -112:
+    case FeslUnsupportedPlatformMethod:
         result = "The method is not supported on the current platform.";
         break;
-    case 4001:
+    case FeslInvalidReportingSessionId:
         result = "The specified session ID doesn't exist or is no longer valid.";
         break;
-    case 4002:
+    case FeslReportingSessionAlreadyStarted:
         result = "This user has already started a game reporting session.";
         break;
-    case 4003:
+    case FeslReportingSessionEnded:
         result = "The reporting session for the specified ID has already ended.";
         break;
-    case 4004:
+    case FeslReporterLimitReached:
         result = "The maximum number of reporters specified when the session ID "
                  "was generated has already been reached.";
         break;
-    case 4005:
+    case FeslInvalidRankingStatKey:
         result = "The ranking stat you're attempting to use is not found. The "
                  "specified statistic key name is invalid (, or too long).";
         break;
-    case 4006:
+    case FeslInvalidTopNMinimumRank:
         result = "For a TopN transaction, the requested minimum rank is either "
                  "less than 1 or greater than the requested maximum rank.";
         break;
-    case 5000:
+    case FeslRecordNotFound:
         result = "The specified record could not be found.";
         break;
-    case 5001:
+    case FeslRecordAlreadyExists:
         result = "The named record for the specified owner already exists.";
         break;
-    case 5002:
+    case FeslRecordError:
         result = "There was a non-specific problem with the record, such as record "
                  "corruption.";
         break;
-    case -5003:
+    case FeslRecordOwnerMustBePlayer:
         result = "The owner type for a persistent record must be a player, not a "
                  "club or blob.";
         break;
@@ -1001,40 +1185,40 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *ent
         result = "A system error occurred. Try again later. If problem persists, "
                  "contact customer support.";
         break;
-    case 193:
+    case FeslServerCannotReachPs3Np:
         result = "The FESL server could not reach the PS3 NP service to complete "
                  "authentication.";
         break;
-    case -260:
+    case FeslPs3NpUnavailable:
         result = "The PS3 NP service is unavailable. ";
         break;
-    case -263:
+    case FeslNoValidPs3NpProfile:
         result = "No valid PS3 NP profile could be found. ";
         break;
-    case -262:
+    case FeslNoNetworkConnection:
         result = "A network connection could not be found.";
         break;
-    case 192:
+    case FeslXboxLiveBillingUnavailable:
         result = "The Xbox Live billing system is unavailable.";
         break;
-    case -719:
+    case FeslAchievementManagerRequiresXboxLiveSignIn:
         result = "Achievement Manager could not be initialized because the local "
                  "user is not signed in to Xbox Live.";
         break;
-    case -251:
+    case FeslInviteGamertagAccountNotFound:
         result = "The account information for the gamertag used to accept a game "
                  "invite could not be found.";
         break;
-    case -254:
+    case FeslXboxLiveUpdateRequired:
         result = "You must install an Xbox Live update before playing online.";
         break;
-    case -253:
+    case FeslXboxLiveBusy:
         result = "The Xbox Live service is busy. Xbox 360 only.";
         break;
-    case -252:
+    case FeslInvalidXboxLiveGamertag:
         result = "The local user did not sign in to Xbox Live with a valid gamertag";
         break;
-    case -250:
+    case FeslXboxLiveConnectionFailed:
         result = "Could not connect to the Xbox Live service.";
         break;
     default:
@@ -1047,7 +1231,7 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *ent
 // FUNCTION: 0x00477E60
 void OnlineFeatures::OnClientError(int code, int a, int b)
 {
-    if (a != 0)
+    if (a != FeslSuccess)
     {
         ECBase::ECString msg = GetFeslErrorText(a, 0, 0);
     }
@@ -1083,7 +1267,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
     char local_24[32];
     if (response != 0)
     {
-        if (((Stub *)response)->GetDword_0x20() == 0)
+        if (((Stub *)response)->GetDword_0x20() == FeslSuccess)
         {
             FeslTosResponse *volatile local_28;
             unsigned char cVar2 =
@@ -1105,7 +1289,8 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
             char *text = (char *)::operator new(len + 1);
             local_28->FUN_0041FDE0("tos", text, len);
             text[len] = 0;
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(0x27));
+            GUI::GUILogin *login =
+                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->SetTOSText(text);
@@ -1157,7 +1342,7 @@ void OnlineFeatures::OnTermsOfServiceError(int code)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->ShowErrorResult(code, 0, 0);
@@ -1176,7 +1361,7 @@ void OnlineFeatures::OnLoginError(int code)
 void OnlineFeatures::OnAwardGranted(void *award, int errorCode)
 {
     char buf[256];
-    if (errorCode == 0)
+    if (errorCode == FeslSuccess)
     {
         const char *name = static_cast<FeslAwardObject *>(award)->GetName();
         sprintf(buf, "Award %s Granted.", name);
@@ -1195,7 +1380,7 @@ void OnlineFeatures::OnAwardGranted(void *award, int errorCode)
 void OnlineFeatures::OnAwardRemoved(void *award, int errorCode)
 {
     char buf[256];
-    if (errorCode == 0)
+    if (errorCode == FeslSuccess)
     {
         const char *name = static_cast<FeslAwardObject *>(award)->GetName();
         sprintf(buf, "Award %s Removed.", name);
@@ -1438,7 +1623,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0 && hasLoggedIn.Get() == true)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->ShowErrorResult(errorCode, 0, 0);
@@ -1485,106 +1670,106 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
     ECBase::ECString result;
     switch (code)
     {
-    case 101:
+    case FeslInvalidCredentials:
         result = *LocString(0x5b68b).GetText();
         break;
-    case 102:
+    case FeslAccountDisabled:
         result = *LocString(0x5b6aa).GetText();
         break;
-    case 103:
+    case FeslAccountBanned:
         result = *LocString(0x5b6ac).GetText();
         break;
-    case 105:
+    case FeslAccountPending:
         result = *LocString(0x5b6ad).GetText();
         break;
-    case 120:
+    case FeslGameEntitlementRequired:
         result = *LocString(0x5b6ae).GetText();
         break;
-    case 121:
+    case FeslTooManyInvalidPasswordAttempts:
         result = *LocString(0x5b6af).GetText();
         break;
-    case 122:
+    case FeslInvalidPassword:
         result = *LocString(0x5b6b0).GetText();
         break;
-    case 123:
+    case FeslGameNotRegistered:
         result = *LocString(0x5b6b1).GetText();
         break;
-    case 250:
+    case FeslAccountDeactivated:
         result = *LocString(0x5b6b3).GetText();
         break;
-    case 251:
+    case FeslAccountMerged:
         result = *LocString(0x5b6b4).GetText();
         break;
-    case -165:
+    case FeslBelowMinimumAccountAge:
         result = *LocString(0x5b6b5).GetText();
         break;
-    case 160:
+    case FeslAccountNameConflict:
         result = *LocString(0x5b6b6).GetText();
         break;
-    case 164:
+    case FeslAccountNameDisabled:
         result = *LocString(0x5b6b9).GetText();
         break;
-    case 163:
+    case FeslPersonaLimitReached:
         result = *LocString(0x5c037).GetText();
         break;
-    case 20:
+    case FeslNotAuthenticated:
         result = *LocString(0x5c038).GetText();
         break;
-    case -707:
+    case FeslAchievementConnectionRequired:
         result = *LocString(0x5c039).GetText();
         break;
-    case -709:
+    case FeslAchievementUndefinedOnServer:
         result = *LocString(0x5c03a).GetText();
         break;
-    case -702:
+    case FeslAchievementClientError:
         result = *LocString(0x5c03b).GetText();
         break;
-    case -701:
+    case FeslAchievementServerError:
         result = *LocString(0x5c03c).GetText();
         break;
-    case -710:
+    case FeslServerAwardRequiresConnection:
         result = *LocString(0x5c03d).GetText();
         break;
-    case -721:
+    case FeslAchievementAwardLimitReached:
         result = *LocString(0x5c03e).GetText();
         break;
-    case -722:
+    case FeslSequenceOrAwardGroupNotFound:
         result = *LocString(0x5c03f).GetText();
         break;
-    case -720:
+    case FeslInvalidOfflineAwardTuple:
         result = *LocString(0x5c040).GetText();
         break;
-    case -717:
+    case FeslAchievementNotAwarded:
         result = *LocString(0x5c042).GetText();
         break;
-    case -716:
+    case FeslIncompatibleOfflineAchievementData:
         result = *LocString(0x5c043).GetText();
         break;
-    case -715:
+    case FeslLowestLevelInAllSequences:
         result = *LocString(0x5c044).GetText();
         break;
-    case -714:
+    case FeslHighestLevelInAllSequences:
         result = *LocString(0x5c045).GetText();
         break;
-    case -713:
+    case FeslLowestSequenceLevel:
         result = *LocString(0x5c046).GetText();
         break;
-    case -712:
+    case FeslHighestSequenceLevel:
         result = *LocString(0x5c047).GetText();
         break;
-    case -711:
+    case FeslServerOnlyAwardRemoval:
         result = *LocString(0x5c048).GetText();
         break;
-    case -706:
+    case FeslAchievementManagerUninitialized:
         result = *LocString(0x5c049).GetText();
         break;
-    case -703:
+    case FeslCorruptLocalOfflineAwardData:
         result = *LocString(0x5c04a).GetText();
         break;
-    case 10003:
+    case FeslNoMorePendingResults:
         result = *LocString(0x5c04b).GetText();
         break;
-    case -201:
+    case FeslBackendConnectionFailed:
         if (serverClosed == 1)
         {
             result = *LocString(0x71df0).GetText();
@@ -1594,73 +1779,73 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
             result = *LocString(0x5c04c).GetText();
         }
         break;
-    case -202:
+    case FeslBackendSocketCreationFailed:
         result = *LocString(0x5c04d).GetText();
         break;
-    case -203:
+    case FeslBackendHostResolutionFailed:
         result = *LocString(0x5b68e).GetText();
         break;
-    case -220:
+    case FeslSilentConnectionFailed:
         result = *LocString(0x5c4c6).GetText();
         break;
-    case -213:
+    case FeslCorruptAchievementManagerParametersData:
         result = *LocString(0x5c4ca).GetText();
         break;
-    case -230:
+    case FeslTooFewReachablePingSites:
         result = *LocString(0x5c4cb).GetText();
         break;
-    case -221:
+    case FeslOnlineAccessRestricted:
         result = *LocString(0x5c4cc).GetText();
         break;
-    case -104:
+    case FeslTransactionCancelled:
         result = *LocString(0x5c4d0).GetText();
         break;
-    case -115:
+    case FeslNetworkInitializationOrInternalError:
         result = *LocString(0x5c4d1).GetText();
         break;
-    case -113:
+    case FeslInvalidDateTime:
         result = *LocString(0x5c4d2).GetText();
         break;
-    case -114:
+    case FeslInvalidTitleParameters:
         result = *LocString(0x5c4d3).GetText();
         break;
-    case -110:
+    case FeslWrongHttpFileServiceTransaction:
         result = *LocString(0x5c4d4).GetText();
         break;
-    case 21: {
+    case FeslInvalidFields: {
         FeslErrorEntry *list = (FeslErrorEntry *)a4;
         for (int i = 0; i < a3; ++i)
         {
             switch (list[i].reason)
             {
-            case 0:
+            case FeslFieldInvalidCharacters:
                 result.append(*LocString(0x60986).GetText());
                 break;
-            case 2:
+            case FeslFieldTooShort:
                 result.append(*LocString(0x60987).GetText());
                 break;
-            case 3:
+            case FeslFieldTooLong:
                 result.append(*LocString(0x60988).GetText());
                 break;
-            case 4:
+            case FeslFieldMustStartWithLetter:
                 result.append(*LocString(0x60989).GetText());
                 break;
-            case 5:
+            case FeslFieldMissing:
                 result.append(*LocString(0x6098a).GetText());
                 break;
-            case 7:
+            case FeslFieldDisallowedText:
                 result.append(*LocString(0x6098c).GetText());
                 break;
-            case 8:
+            case FeslFieldSpecialCharacterRequired:
                 result.append(*LocString(0x6098d).GetText());
                 break;
-            case 12:
+            case FeslFieldAlreadyExists:
                 result.append(*LocString(0x6098e).GetText());
                 break;
-            case 15:
+            case FeslFieldParentalConsentRequired:
                 result.append(*LocString(0x6098f).GetText());
                 break;
-            case 16:
+            case FeslFieldTooYoungEvenWithConsent:
                 result.append(*LocString(0x60990).GetText());
                 break;
             default:
@@ -1677,37 +1862,37 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
         result.append(*LocString(0x60991).GetText());
         break;
     }
-    case -102:
+    case FeslTransactionTimedOut:
         result = *LocString(0x5c4d8).GetText();
         break;
-    case 4001:
+    case FeslInvalidReportingSessionId:
         result = *LocString(0x5c4da).GetText();
         break;
-    case 4002:
+    case FeslReportingSessionAlreadyStarted:
         result = *LocString(0x5c4db).GetText();
         break;
-    case 4003:
+    case FeslReportingSessionEnded:
         result = *LocString(0x5c4dc).GetText();
         break;
-    case 4004:
+    case FeslReporterLimitReached:
         result = *LocString(0x5c4dd).GetText();
         break;
-    case 4005:
+    case FeslInvalidRankingStatKey:
         result = *LocString(0x5c4de).GetText();
         break;
-    case 4006:
+    case FeslInvalidTopNMinimumRank:
         result = *LocString(0x5c4df).GetText();
         break;
-    case 5000:
+    case FeslRecordNotFound:
         result = *LocString(0x5c4e0).GetText();
         break;
-    case 5001:
+    case FeslRecordAlreadyExists:
         result = *LocString(0x5c4e1).GetText();
         break;
-    case 5002:
+    case FeslRecordError:
         result = *LocString(0x5c4e2).GetText();
         break;
-    case -5003:
+    case FeslRecordOwnerMustBePlayer:
         result = *LocString(0x5c4e3).GetText();
         break;
     case 26:
@@ -1729,7 +1914,7 @@ unsigned char OnlineFeatures::AddProfileAccount(Gff4::BlockRef *root, ECBase::EC
     {
         Gff4::BlockRef list;
         Gff4::BlockRef elem;
-        root->GetStructListField(&list, 0x6593);
+        root->GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
         if (list.block != 0)
         {
             unsigned int n = list.GetListCount();
@@ -1737,7 +1922,7 @@ unsigned char OnlineFeatures::AddProfileAccount(Gff4::BlockRef *root, ECBase::EC
             list.GetStructListElement(&elem, list.GetListCount() - 1);
             if (elem.block != 0)
             {
-                elem.SetStringById(0x6594, name);
+                elem.SetStringById(Gff4::FieldId::SaveprofileAccountName, name);
                 str6C58 = *name;
                 return 1;
             }
@@ -1755,7 +1940,7 @@ bool OnlineFeatures::RemoveCurrentAccountProfile()
         if (root.block != 0)
         {
             Gff4::BlockRef list;
-            root.GetStructListField(&list, 0x6593);
+            root.GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
             if (list.block != 0)
             {
                 unsigned int index = 0;
@@ -1767,7 +1952,8 @@ bool OnlineFeatures::RemoveCurrentAccountProfile()
                         list.GetStructListElement(&elem, index);
                         if (elem.block != 0)
                         {
-                            ECBase::ECString value = elem.GetStringById(0x6594, ECBase::ECString());
+                            ECBase::ECString value =
+                                elem.GetStringById(Gff4::FieldId::SaveprofileAccountName, ECBase::ECString());
                             if (value == str6C58)
                             {
                                 list.RemoveListElement(index);
@@ -1792,7 +1978,7 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
     {
         AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
         Gff4::BlockRef list;
-        root->GetStructListField(&list, 0x65f4);
+        root->GetStructListField(&list, Gff4::FieldId::SaveprofileAddinList);
         if (list.block)
         {
             int count = (int)mgr->InlineSize();
@@ -1803,14 +1989,14 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
                 list.GetStructListElement(&rec, i);
                 if (rec.block)
                 {
-                    rec.SetStringById(0x65f6, &UncheckedRecord(*mgr, i).w1c);
+                    rec.SetStringById(Gff4::FieldId::SaveprofileContentName, &UncheckedRecord(*mgr, i).w1c);
                     {
                         WriteEmptyFields fields(rec);
                     }
                     unsigned char a = static_cast<unsigned char>(UncheckedRecord(*mgr, i).field15d);
-                    rec.SetUInt8(0x65f8, &a);
+                    rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, &a);
                     a = UncheckedRecord(*mgr, i).b174;
-                    rec.SetUInt8(0x65f7, &a);
+                    rec.SetUInt8(Gff4::FieldId::SaveprofileContentShown, &a);
                 }
             }
         }
@@ -1824,7 +2010,7 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
         return;
     ECBase::ECDynArray<AddInItem> *offers = offerMgr->GetAddInItems();
     Gff4::BlockRef list;
-    root->GetStructListField(&list, 0x65f5);
+    root->GetStructListField(&list, Gff4::FieldId::SaveprofileOfferList);
     if (offers == 0 || list.block == 0)
         return;
     int count = (int)offers->InlineSize();
@@ -1835,9 +2021,10 @@ void OnlineFeatures::SaveProfileOfferList(Gff4::BlockRef *root)
         list.GetStructListElement(&entry, index);
         if (entry.block)
         {
-            entry.SetStringById(0x65f6, &static_cast<AddInItem *>(offers->At(index))->w38);
+            entry.SetStringById(Gff4::FieldId::SaveprofileContentName,
+                                &static_cast<AddInItem *>(offers->At(index))->w38);
             unsigned char seen = static_cast<AddInItem *>(offers->At(index))->hasBeenSeen;
-            entry.SetUInt8(0x65f7, &seen);
+            entry.SetUInt8(Gff4::FieldId::SaveprofileContentShown, &seen);
         }
     }
 }
@@ -1855,10 +2042,10 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
             {
                 version = (int)((Stub *)EngineServices::GetBuildVersion())->GetDword_0x0();
             }
-            root.SetInt32(0x6590, &version);
-            root.SetStringById(0x6592, name);
+            root.SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &version);
+            root.SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
             Gff4::BlockRef list;
-            root.GetStructListField(&list, 0x6593);
+            root.GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
             if (list.block != 0)
             {
                 unsigned int index = 0;
@@ -1870,13 +2057,14 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
                         list.GetStructListElement(&elem, index);
                         if (elem.block != 0)
                         {
-                            ECBase::ECString str = elem.GetStringById(0x6594, ECBase::ECString());
+                            ECBase::ECString str =
+                                elem.GetStringById(Gff4::FieldId::SaveprofileAccountName, ECBase::ECString());
                             if (str.EqualsNoCase(L"default"))
                             {
                                 EclipseGame *game = EclipseGame::Get();
                                 AddInsManager *mgr = game->GetAddInManager();
                                 mgr->ApplyChanges();
-                                elem.SetStringById(0x6594, name);
+                                elem.SetStringById(Gff4::FieldId::SaveprofileAccountName, name);
                                 return true;
                             }
                         }
@@ -1897,10 +2085,10 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
         unsigned value = 0;
         if (EngineServices::GetBuildVersion())
             value = (unsigned)((Stub *)EngineServices::GetBuildVersion())->GetDword_0x0();
-        profile->SetInt32(0x6590, &value);
-        profile->SetStringById(0x6592, name);
+        profile->SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &value);
+        profile->SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
         Gff4::BlockRef list;
-        profile->GetStructListField(&list, 0x6593);
+        profile->GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
         if (list.block)
         {
             for (unsigned i = 0; i < list.GetListCount(); ++i)
@@ -1909,10 +2097,11 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                 list.GetStructListElement(&item, i);
                 if (item.block)
                 {
-                    ECBase::ECString str = item.GetStringById(0x6594, ECBase::ECString());
+                    ECBase::ECString str =
+                        item.GetStringById(Gff4::FieldId::SaveprofileAccountName, ECBase::ECString());
                     if (str == *name)
                     {
-                        item.SetStringById(0x6594, name);
+                        item.SetStringById(Gff4::FieldId::SaveprofileAccountName, name);
                         Gff4::BlockRef data;
                         if (FUN_0041E250() && static_cast<FeslRecordTarget *>(FUN_0041E250()->GetManager0()))
                         {
@@ -1921,7 +2110,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                             static_cast<FeslRecordTarget *>(FUN_0041E250()->GetManager0())->vf18(bytes, n);
                             if (n > 0)
                             {
-                                item.GetStructFieldRef(&data, 0x6595);
+                                item.GetStructFieldRef(&data, Gff4::FieldId::SaveprofileLocalAchievementData);
                                 if (data.block)
                                 {
                                     data.ResizeList(n);
@@ -1933,7 +2122,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                 ::operator delete(bytes);
                         }
                         Gff4::BlockRef ach;
-                        item.GetStructListField(&ach, 0x6596);
+                        item.GetStructListField(&ach, Gff4::FieldId::SaveprofileAchievementList);
                         if (ach.block)
                         {
                             ach.ResizeList(vec6EF0.InlineSize());
@@ -1945,14 +2134,15 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                 ach.GetStructListElement(&data, j);
                                 if (data.block)
                                 {
-                                    data.SetUInt32(0x6597, &value);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, &value);
                                     value = AchievementAtBarrier(vec6EF0, j).unk10F;
-                                    data.SetUInt32(0x6598, &value);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, &value);
                                     value = AchievementAtBarrier(vec6EF0, j).unk10E;
-                                    data.SetUInt32(0x6599, &value);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementOnline, &value);
                                     value = AchievementAtBarrier(vec6EF0, j).unk114;
-                                    data.SetUInt32(0x659a, &value);
-                                    data.SetStringById(0x659b, &AchievementAtBarrier(vec6EF0, j).strD4);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, &value);
+                                    data.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
+                                                       &AchievementAtBarrier(vec6EF0, j).strD4);
                                 }
                                 value = j + 1;
                             }
@@ -2453,7 +2643,7 @@ void OnlineFeatures::SyncAchievementsFromAwards()
 void OnlineFeatures::OnPersonaListFailed(int errorCode)
 {
     ECBase::ECString errorText = GetFeslErrorText(errorCode, 0, 0);
-    if (errorCode == 0x15)
+    if (errorCode == FeslInvalidFields)
     {
         ECBase::ECString dragon(L"DragonAge_");
         dragon.append(ECBase::ECString((long)rand(), 0));
@@ -2467,7 +2657,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
         IGUISystem *system = g_clientExoApp->guiSystem;
         if (system)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(system->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(system->Scene(ScriptConst::GUI_LOGIN));
             if (login)
                 login->ShowErrorResult(errorCode, 0, 0);
         }
@@ -2486,7 +2676,7 @@ void OnlineFeatures::OnCountryListReceived(void *countryList)
     }
     if (gs != 0)
     {
-        gui = static_cast<GUI::GUILogin *>(gs->Scene(0x27));
+        gui = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
     }
     if (gui != 0)
     {
@@ -2695,7 +2885,7 @@ void OnlineFeatures::LoadProfileAddinList()
     AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
     Gff4::BlockRef root = file6F10->GetRootRef();
     Gff4::BlockRef list;
-    root.GetStructListField(&list, 0x65f4);
+    root.GetStructListField(&list, Gff4::FieldId::SaveprofileAddinList);
     if (!list.block)
         return;
 
@@ -2708,10 +2898,11 @@ void OnlineFeatures::LoadProfileAddinList()
         {
             Gff4::BlockRef entry;
             list.GetStructListElement(&entry, i);
-            ECBase::ECString uid = entry.GetStringById(0x65f6, ECBase::ECString());
+            ECBase::ECString uid = entry.GetStringById(Gff4::FieldId::SaveprofileContentName, ECBase::ECString());
             if (uid == (*addIns)[j].w1c)
             {
-                (*addIns)[j].b174 = entry.GetUInt8(0x65f7, reinterpret_cast<unsigned char *>(&ECBase::ECString())) != 0;
+                (*addIns)[j].b174 = entry.GetUInt8(Gff4::FieldId::SaveprofileContentShown,
+                                                   reinterpret_cast<unsigned char *>(&ECBase::ECString())) != 0;
             }
         }
     }
@@ -2731,7 +2922,7 @@ void OnlineFeatures::LoadProfileOfferList()
     }
     ECBase::ECDynArray<AddInItem> *arr = offerMgr->GetAddInItems();
     Gff4::BlockRef list;
-    root.GetStructListField(&list, 0x65f5);
+    root.GetStructListField(&list, Gff4::FieldId::SaveprofileOfferList);
     if (arr == 0 || list.block == 0)
     {
         return;
@@ -2744,11 +2935,11 @@ void OnlineFeatures::LoadProfileOfferList()
         {
             Gff4::BlockRef elem;
             list.GetStructListElement(&elem, k);
-            ECBase::ECString name = elem.GetStringById(0x65f6, ECBase::ECString());
+            ECBase::ECString name = elem.GetStringById(Gff4::FieldId::SaveprofileContentName, ECBase::ECString());
             if (name == (*arr)[j].w38)
             {
-                (*arr)[j].hasBeenSeen =
-                    elem.GetUInt8(0x65f7, reinterpret_cast<unsigned char *>(&ECBase::ECString())) != 0;
+                (*arr)[j].hasBeenSeen = elem.GetUInt8(Gff4::FieldId::SaveprofileContentShown,
+                                                      reinterpret_cast<unsigned char *>(&ECBase::ECString())) != 0;
             }
         }
     }
@@ -2768,7 +2959,7 @@ void OnlineFeatures::SendHardwareTelemetry()
     TelemetryString version(EngineServices::GetBuildVersion);
     {
         PROCESS_MEMORY_COUNTERS counters;
-        SendOnlineTelemetry(0x47414d45, 0x47564552, version.get(), 0);
+        SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventGameVersion, version.get(), 0);
         struct
         {
             DWORD type;
@@ -2779,29 +2970,30 @@ void OnlineFeatures::SendHardwareTelemetry()
         {
             HKEY key;
             wchar_t data[256];
-            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", 0, 1, &key) ==
-                0)
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", 0,
+                              KEY_QUERY_VALUE, &key) == ERROR_SUCCESS)
             {
                 LONG result = RegQueryValueExW(key, L"~MHz", 0, &value.type, (BYTE *)data, &size);
                 RegCloseKey(key);
-                if (result == 0 && size - 1 <= 255)
+                if (result == ERROR_SUCCESS && size - 1 <= 255)
                 {
                     unsigned mhz = *(DWORD *)data;
                     TelemetryString text;
                     ECBase::ECString::Format(text.get(), L"%u", mhz);
-                    SendOnlineTelemetry(0x48445752, 0x48435055, text.get(), 0);
+                    SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventCpuSpeed, text.get(), 0);
                 }
             }
             size = 256;
-            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\DirectX", 0, 1, &key) == 0)
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\DirectX", 0, KEY_QUERY_VALUE, &key) ==
+                ERROR_SUCCESS)
             {
                 value.type = 1;
                 LONG result = RegQueryValueExW(key, L"Version", 0, &value.type, (BYTE *)data, &size);
                 RegCloseKey(key);
-                if (result == 0 && size - 1 <= 255)
+                if (result == ERROR_SUCCESS && size - 1 <= 255)
                 {
                     TelemetryString text((wchar_t *)data);
-                    SendOnlineTelemetry(0x48445752, 0x48445856, text.get(), 0);
+                    SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventDirectXVersion, text.get(), 0);
                 }
             }
         }
@@ -2809,7 +3001,7 @@ void OnlineFeatures::SendHardwareTelemetry()
         if (gpu > 0)
         {
             TelemetryString text((unsigned long)gpu, 0);
-            SendOnlineTelemetry(0x48445752, 0x48475055, text.get(), 0);
+            SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventGpu, text.get(), 0);
         }
         CClientOptions *options = g_ClientOptions;
         if (options)
@@ -2818,15 +3010,15 @@ void OnlineFeatures::SendHardwareTelemetry()
             int height = options->resolutionHeight.Get();
             TelemetryString text;
             ECBase::ECString::Format(text.get(), L"%ix%i", width, height);
-            SendOnlineTelemetry(0x48445752, 0x48524553, text.get(), 0);
+            SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventResolution, text.get(), 0);
         }
         GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters));
         TelemetryString memory((double)counters.WorkingSetSize + (double)counters.PagefileUsage, 0);
         *memory.get() = memory.get()->Left(memory.get()->find(L'.', 0));
-        SendOnlineTelemetry(0x48445752, 0x48435052, memory.get(), 0);
+        SendOnlineTelemetry(TelemetryCategoryHardware, TelemetryEventProcessMemory, memory.get(), 0);
         TelemetryString sound;
         if (SoundManager::Get()->GetSpeakerModeName(sound.get()))
-            SendOnlineTelemetry(0x47414d45, 0x48415544, sound.get(), 0);
+            SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventSpeakerMode, sound.get(), 0);
     }
 }
 #pragma inline_depth(8)
@@ -2835,7 +3027,7 @@ void OnlineFeatures::SendHardwareTelemetry()
 void OnlineFeatures::OnAwardsRetrieved(int errorCode)
 {
     int zero = 0;
-    if (errorCode != 0)
+    if (errorCode != FeslSuccess)
     {
         ECBase::ECString msg = GetFeslErrorText(errorCode, zero, (void *)zero);
         msg.ToNarrow();
@@ -2881,7 +3073,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
     if (offerMgr)
         offerMgr->ClearSecondOffers();
     Gff4::BlockRef list;
-    if (root->block && (root->GetStructListField(&list, 0x6593), list.block))
+    if (root->block && (root->GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList), list.block))
     {
         unsigned char found = 0;
         ECBase::ECString first;
@@ -2891,15 +3083,17 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
             list.GetStructListElement(&entry, i);
             if (entry.block)
             {
-                ECBase::ECString profile = entry.GetStringById(0x6594, ECBase::ECString());
+                ECBase::ECString profile =
+                    entry.GetStringById(Gff4::FieldId::SaveprofileAccountName, ECBase::ECString());
                 if (!i)
                     first = profile;
                 if (profile == *name)
                 {
-                    if (entry.HasField(0x6595) && FUN_0041E250() && FUN_0041E250()->GetManager0())
+                    if (entry.HasField(Gff4::FieldId::SaveprofileLocalAchievementData) && FUN_0041E250() &&
+                        FUN_0041E250()->GetManager0())
                     {
                         Gff4::BlockRef data;
-                        entry.GetStructFieldRef(&data, 0x6595);
+                        entry.GetStructFieldRef(&data, Gff4::FieldId::SaveprofileLocalAchievementData);
                         if (data.block)
                         {
                             unsigned n = data.GetListCount();
@@ -2918,7 +3112,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                         }
                     }
                     Gff4::BlockRef items;
-                    entry.GetStructListField(&items, 0x6596);
+                    entry.GetStructListField(&items, Gff4::FieldId::SaveprofileAchievementList);
                     if (items.block)
                     {
                         for (unsigned j = 0; j < items.GetListCount(); ++j)
@@ -2927,18 +3121,21 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                             items.GetStructListElement(&item, j);
                             if (item.block)
                             {
-                                unsigned id =
-                                    item.GetRawDword(0x6597, reinterpret_cast<unsigned int *>(&ECBase::ECString()));
+                                unsigned id = item.GetRawDword(Gff4::FieldId::SaveprofileAchievementID,
+                                                               reinterpret_cast<unsigned int *>(&ECBase::ECString()));
                                 if (id < 400 && id < vec6EF0.InlineSize())
                                 {
-                                    if (item.GetRawDword(0x6598, reinterpret_cast<unsigned int *>(&ECBase::ECString())))
+                                    if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementNew,
+                                                         reinterpret_cast<unsigned int *>(&ECBase::ECString())))
                                         static_cast<Achievement *>(vec6EF0.At(id))->unk10F = 1;
-                                    if (item.GetRawDword(0x6599, reinterpret_cast<unsigned int *>(&ECBase::ECString())))
+                                    if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementOnline,
+                                                         reinterpret_cast<unsigned int *>(&ECBase::ECString())))
                                         static_cast<Achievement *>(vec6EF0.At(id))->unk10E = 1;
                                     static_cast<Achievement *>(vec6EF0.At(id))->unk114 =
-                                        item.GetRawDword(0x659a, reinterpret_cast<unsigned int *>(&ECBase::ECString()));
-                                    static_cast<Achievement *>(vec6EF0.At(id))->strD4 =
-                                        item.GetStringById(0x659b, ECBase::ECString());
+                                        item.GetRawDword(Gff4::FieldId::SaveprofileAchievementCount,
+                                                         reinterpret_cast<unsigned int *>(&ECBase::ECString()));
+                                    static_cast<Achievement *>(vec6EF0.At(id))->strD4 = item.GetStringById(
+                                        Gff4::FieldId::SaveprofileAchievementDate, ECBase::ECString());
                                 }
                             }
                         }
@@ -2980,7 +3177,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         args.one = 1;
         CopyNarrowText(buf, name.ToNarrow().c_str());
         static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())->vf10(p6D0C, &args.lo, &args.p, 1, flags, 0);
-        if (((Stub *)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub *)p6D0C)->GetDword_0x20() == 0)
+        if (((Stub *)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub *)p6D0C)->GetDword_0x20() == FeslSuccess)
         {
             static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
                 ->vf00()
@@ -3000,7 +3197,7 @@ void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
         IGUISystem *sys = g_clientExoApp->guiSystem;
         if (sys != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->ShowErrorResult(code, arg1, (const wchar_t *)arg2);
@@ -3068,8 +3265,9 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
                 if (EngineServices::GetBuildVersion())
                     ((Stub *)EngineServices::GetBuildVersion())->GetDword_0x0();
                 unsigned int value = 0;
-                ref.GetRawDword(26000, &value);
-                ECBase::ECString name = ref.GetStringById(0x6592, ECBase::ECString());
+                ref.GetRawDword(Gff4::FieldId::SaveprofileBuildNumber, &value);
+                ECBase::ECString name =
+                    ref.GetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, ECBase::ECString());
                 LoadProfile(&ref, &name, 1);
             }
         }
@@ -3304,7 +3502,7 @@ void OnlineFeatures::OnConnectionLost(int code)
     connected.Set(false);
     if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0 && contentManager != 0)
     {
-        contentManager->SetWalletBalance(-2);
+        contentManager->SetWalletBalance(WalletBalanceUnavailable);
     }
     if (httpManager != 0)
     {
@@ -3329,7 +3527,7 @@ void OnlineFeatures::OnConnectionLost(int code)
             IGUISystem *gs = g_clientExoApp->guiSystem;
             if (gs != 0)
             {
-                GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(0x27));
+                GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
                 if (login != 0)
                 {
                     login->ShowErrorResult(code, 0, 0);
@@ -3358,7 +3556,7 @@ void OnlineFeatures::OnConnectionClosed()
     storeAvailable = 0;
     if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0 && contentManager != 0)
     {
-        contentManager->SetWalletBalance(-2);
+        contentManager->SetWalletBalance(WalletBalanceUnavailable);
     }
     if (httpManager != 0)
     {
@@ -3392,18 +3590,19 @@ void OnlineFeatures::OnTermsOfServiceReceived(void *text)
         GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gui != 0)
         {
-            gui->HideAndUnstack(0x27);
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(0x27));
+            gui->HideAndUnstack(ScriptConst::GUI_LOGIN);
+            GUI::GUILogin *login =
+                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->SetTOSText(text);
                 if (login->flag308)
                 {
-                    vec11C.push_back(0x33);
+                    vec11C.push_back(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);
                     return;
                 }
-                gui->CloseScene(0x31);
-                vec11C.push_back(0x35);
+                gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
+                vec11C.push_back(OnlineSceneTermsOfService);
             }
         }
     }
@@ -3418,7 +3617,7 @@ void OnlineFeatures::OnAuthFailed(int a, int b, int c)
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->ShowErrorResult(a, b, (const wchar_t *)c);
@@ -3428,7 +3627,7 @@ void OnlineFeatures::OnAuthFailed(int a, int b, int c)
     if (loginOnConnect != 0)
     {
         loginOnConnect = 0;
-        int sceneId = 0x27;
+        int sceneId = ScriptConst::GUI_LOGIN;
         vec11C.push_back(sceneId);
     }
     if (str6C58.size() != 0)
@@ -3712,9 +3911,9 @@ void OnlineFeatures::ProcessHttpResponses()
             do
             {
                 OnlineRec24 *response = responses->GetOrDefault(idx);
-                if (response->id == 0x1a)
+                if (response->id == HttpRequestServerStatus)
                 {
-                    if (response->status == 200)
+                    if (response->status == HTTP_STATUS_OK)
                     {
                         ECBase::ECString *sb = &response->payload;
                         long result = sb->WideToLongSigned();
@@ -3744,7 +3943,7 @@ void OnlineFeatures::ProcessHttpResponses()
                     }
                     else
                     {
-                        serverClosed = isConnected ? false : response->status != 200;
+                        serverClosed = isConnected ? false : response->status != HTTP_STATUS_OK;
                     }
                     responses->RemoveAt(idx);
                 }
@@ -3781,12 +3980,12 @@ bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
     unsigned int addin = (unsigned int)Gff4::DefineSaveprofileAddinStruct(this, argument);
     unsigned int offer = (unsigned int)Gff4::DefineSaveprofileOfferStruct(this, argument);
     Gff4::Template t(0);
-    Gff4::AddProfileTemplateField(t, 0x6592, 0xe);
-    Gff4::AddProfileTemplateField(t, 0x6590, 5);
-    Gff4::AddProfileTemplateField(t, 0x6591, 5);
-    Gff4::AddProfileTemplateField(t, 0x6593, profile | 0xc0000000);
-    Gff4::AddProfileTemplateField(t, 0x65f4, addin | 0xc0000000);
-    Gff4::AddProfileTemplateField(t, 0x65f5, offer | 0xc0000000);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileInitialBuildNumber, 5);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileProfileList, profile | 0xc0000000);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileAddinList, addin | 0xc0000000);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileOfferList, offer | 0xc0000000);
     file->DefineRootTemplate(&t);
     return file->CommitRootBlock();
 }
@@ -3843,10 +4042,10 @@ void OnlineFeatures::Login()
                 IGUISystem *gs = g_clientExoApp->guiSystem;
                 if (gs != 0)
                 {
-                    GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(0x27));
+                    GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
                     if (login != 0)
                     {
-                        login->ShowErrorResult(0x7a, 0, 0);
+                        login->ShowErrorResult(FeslInvalidPassword, 0, 0);
                         return;
                     }
                 }
@@ -3878,7 +4077,7 @@ void OnlineFeatures::Logout()
     {
         LoadOrCreateProfile();
         ECBase::ECString name("");
-        SendOnlineTelemetry(0x47414d45, 0x4c4f474f, &name, 0);
+        SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventLogout, &name, 0);
         FUN_0042EBD0();
         if (httpManager != 0)
         {
@@ -3894,7 +4093,7 @@ void OnlineFeatures::Logout()
             }
             lockerManager->Disconnect();
         }
-        GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(0x27));
+        GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
         if (login != 0)
         {
             login->ResetAccountCreationChoices();
@@ -3935,9 +4134,9 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
         IGUISystem *gui;
         if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
             if (login)
-                login->HandleLoginState(7);
+                login->HandleLoginState(LoginStateConnectionUnavailable);
         }
         return false;
     }
@@ -3956,7 +4155,7 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
 
     IGUISystem *gui;
     if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))
-        gui->ShowScene(0x31);
+        gui->ShowScene(ScriptConst::GUI_LOGIN_CONNECTING);
     SelectProfileForAccount();
     if (FUN_0041E260())
     {
@@ -3996,7 +4195,7 @@ void OnlineFeatures::OnConnected()
 void OnlineFeatures::OnAchievementListReceived(Fesl::FeslUnknown_0043AED0 *list, int result,
                                                Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> *)
 {
-    if (result == 0 && list != 0)
+    if (result == FeslSuccess && list != 0)
     {
         int i = 0;
         int count = static_cast<int>(list->Count());
@@ -4230,7 +4429,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         }
         update.stats = &stat;
         static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
-        if (((Stub *)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub *)p6D0C)->GetDword_0x20() == 0)
+        if (((Stub *)p6D0C)->IsDwordSet_0x20() != 1 && ((Stub *)p6D0C)->GetDword_0x20() == FeslSuccess)
         {
             static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())
                 ->vf00()
@@ -4296,18 +4495,18 @@ unsigned int OnlineFeatures::MapTelemetryCategory(unsigned int code) const
 {
     switch (code)
     {
-    case 0x47414d45:
-        return 0x474d4f52;
-    case 0x43484152:
-        return 0x434d4f52;
-    case 0x45555453:
-        return 0x454d4f52;
-    case 0x48445752:
-        return 0x484d4f52;
-    case 0x4f4e474d:
-        return 0x4f4d4f52;
+    case TelemetryCategoryGame:
+        return TelemetryCategoryGameContinuation;
+    case TelemetryCategoryCharacter:
+        return TelemetryCategoryCharacterContinuation;
+    case TelemetryCategoryEuts:
+        return TelemetryCategoryEutsContinuation;
+    case TelemetryCategoryHardware:
+        return TelemetryCategoryHardwareContinuation;
+    case TelemetryCategoryOngm:
+        return TelemetryCategoryOngmContinuation;
     default:
-        return 0x554d4f52;
+        return TelemetryCategoryUnknownContinuation;
     }
 }
 
@@ -4368,7 +4567,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
     }
     SaveLogin();
     ECBase::ECString empty("");
-    SendOnlineTelemetry(0x47414d45, 0x4c4f4749, empty, 0);
+    SendOnlineTelemetry(TelemetryCategoryGame, TelemetryEventLogin, empty, 0);
     isConnected = 1;
     serverClosed = 0;
     accountCreationAvailable = 0;
@@ -4386,11 +4585,11 @@ void OnlineFeatures::OnLoginSuccess(void *name)
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(0x27));
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
             if (login != 0)
             {
                 login->SetEmail(strA);
-                login->HandleLoginState(1);
+                login->HandleLoginState(LoginStateSuccess);
             }
         }
     }
@@ -4456,7 +4655,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
     }
     SendHardwareTelemetry();
     GUI::GUICommunityFeatures *community =
-        static_cast<GUI::GUICommunityFeatures *>(g_clientExoApp->guiSystem->Scene(0x38));
+        static_cast<GUI::GUICommunityFeatures *>(g_clientExoApp->guiSystem->Scene(OnlineSceneCommunityFeatures));
     if (community != 0 && community->shown)
     {
         if (profileChanged)
@@ -4470,7 +4669,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
     }
     if (unk60)
     {
-        Online::HttpRequest request(0x19, true);
+        Online::HttpRequest request(HttpRequestNewsletter, true);
         if (httpManager != 0)
         {
             httpManager->QueueRequest(&request);

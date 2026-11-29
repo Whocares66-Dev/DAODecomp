@@ -54,6 +54,8 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "SpellRimSlots.h"
 #include "GdaTables.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
@@ -375,7 +377,7 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
     void *root = mrm->rootTree;
     if (root != 0)
     {
-        ReadStringResult text(unk30C, 0xcdd, ECBase::ECString());
+        ReadStringResult text(unk30C, Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
         if (((ECBase::ECString *)&text)->EqualsNoCase(&mrm->loadedModuleName) == notSame)
             notSame = false;
     }
@@ -512,23 +514,25 @@ bool CCModule::ReadFromSave()
         {
             ECBase::ECString defaultArea(arrival.areaResRef.ToCString());
             reinterpret_cast<CResRef *>(&arrival.areaResRef)
-                ->SetFromWString(saveStruct.GetStringById(0x42cc, defaultArea));
+                ->SetFromWString(saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, defaultArea));
             ECBase::ECString defaultTag(arrival.areaTag);
-            arrival.areaTag = saveStruct.GetStringById(0x42cd, defaultTag);
+            arrival.areaTag = saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryArea, defaultTag);
             unsigned int tmp;
             Math::Vector4f v;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42ce, &v);
+            arrival.position = *(Math::Vector4f *)saveStruct.ReadVector3ById(
+                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryPosition, &v);
             v.x = 1.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(&Math::Vector4f(), 0x42cf, &v);
-            if (!saveStruct.IsFieldUnset(0x4073))
+            arrival.facing = *(Math::Vector4f *)saveStruct.ReadVector3ById(
+                &Math::Vector4f(), Gff4::FieldId::CampaignCIFEntryOrientation, &v);
+            if (!saveStruct.IsFieldUnset(Gff4::FieldId::SavegameCreatureTimeBeforeDecay))
             {
                 tmp = g_timeBeforeDecay;
-                g_timeBeforeDecay = saveStruct.GetRawDword(0x4073, &tmp);
+                g_timeBeforeDecay = saveStruct.GetRawDword(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
             }
             else
             {
@@ -537,17 +541,18 @@ bool CCModule::ReadFromSave()
             variableTable.ReadFromSave(&saveStruct, 0, true);
             GroupHostility *hostility = g_clientExoApp->groupHostility;
             hostility->Load(saveStruct);
-            Gff4::BlockRef journalStruct = saveStruct.GetStructField(0x4078);
+            Gff4::BlockRef journalStruct = saveStruct.GetStructField(Gff4::FieldId::SavegameJournal);
             if (journalStruct.block != 0 && journal != 0)
                 journal->ReadFromSave(&journalStruct);
-            Gff4::BlockRef worldMapStruct = saveStruct.GetStructField(0x418c);
+            Gff4::BlockRef worldMapStruct = saveStruct.GetStructField(Gff4::FieldId::SavegameWorldmap);
             if (worldMapStruct.block != 0 && worldMap != 0)
                 worldMap->ReadFromSave(&worldMapStruct);
-            Gff4::BlockRef armyStruct = saveStruct.GetStructField(0x41c8);
+            Gff4::BlockRef armyStruct = saveStruct.GetStructField(Gff4::FieldId::SavegamePlotActions);
             if (armyStruct.block != 0 && armyControl != 0)
                 armyControl->ReadFromSave(&armyStruct);
             tmp = 0;
-            ECBase::ECString savedName = saveStruct.GetStringById(0x3e8e, (void **)&tmp);
+            ECBase::ECString savedName =
+                saveStruct.GetStringById(Gff4::FieldId::SavegameCampaignResource, (void **)&tmp);
             if (savedName != &g_emptyString)
                 result = true;
             CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
@@ -628,7 +633,7 @@ bool CCModule::ForScript_DoAreaTransition(ArrivalPoint *arrival)
         }
     }
     GameModeLoadingData *data = new GameModeLoadingData(7, arrival);
-    g_clientExoApp->SetGameMode(9, 1, data);
+    g_clientExoApp->SetGameMode(ScriptConst::GM_LOADING, 1, data);
     return true;
 }
 
@@ -952,7 +957,7 @@ CCModule::CCModule(ECBase::ECString n)
         g_clientExoApp->saveGame->GetCampaignStruct(&b);
         if (b.block)
         {
-            CGameObject_data.Set(b.GetRawDword(0x17, CGameObject_data.Get()));
+            CGameObject_data.Set(b.GetRawDword(Gff4::FieldId::ObjectID, CGameObject_data.Get()));
         }
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;
@@ -1120,7 +1125,7 @@ struct SavePlacementString : private ECBase::ECString
         if (controller != 0 && controller->IsLoading() == 1)
         {
             GameMode **modes = g_clientExoApp->gameModeController->modes;
-            GameModeLoading *mode = static_cast<GameModeLoading *>(modes[9]);
+            GameModeLoading *mode = static_cast<GameModeLoading *>(modes[ScriptConst::GM_LOADING]);
             if (mode && mode->state && mode->state->saveKind == 3)
             {
                 C2DASource *table = g_rules->gdaStore->FindTable(0x120);
@@ -1131,18 +1136,18 @@ struct SavePlacementString : private ECBase::ECString
                 }
             }
         }
-        campaign.SetStringById(0x42cc, &areaName);
-        campaign.SetStringById(0x42cd, this);
-        campaign.SetVector3(0x42ce, &obj->position);
-        campaign.SetVector3(0x42cf, &obj->orientation);
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, &areaName);
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryArea, this);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryPosition, &obj->position);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryOrientation, &obj->orientation);
     }
 
     __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign)
         : ECBase::ECString(module.arrival.areaTag)
     {
-        campaign.SetStringById(0x42cd, this);
-        campaign.SetVector3(0x42ce, &module.arrival.position);
-        campaign.SetVector3(0x42cf, &module.arrival.facing);
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryArea, this);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryPosition, &module.arrival.position);
+        campaign.SetVector3(Gff4::FieldId::CampaignCIFEntryOrientation, &module.arrival.facing);
     }
 
     __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, CCObject *obj,
@@ -1158,7 +1163,7 @@ struct SavePlacementString : private ECBase::ECString
     __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, StringStorage &tagStorage)
         : ECBase::ECString(module.arrival.areaResRef.ToCString())
     {
-        campaign.SetStringById(0x42cc, this);
+        campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, this);
         reinterpret_cast<SavePlacementString *>(&tagStorage)
             ->SavePlacementString::SavePlacementString(module, campaign);
         reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
@@ -1176,7 +1181,7 @@ void CCModule::WriteToSave()
     if (campaign.block != 0)
     {
         CGameObject::SaveToStruct(&campaign);
-        campaign.SetStringById(0x3e8e, &name);
+        campaign.SetStringById(Gff4::FieldId::SavegameCampaignResource, &name);
         __declspec(align(4)) wchar_t areaStorage[sizeof(SavePlacementString) / sizeof(wchar_t)];
         StringStorage tagStorage;
         CCPlayer *player = g_clientExoApp->player;
@@ -1197,19 +1202,19 @@ void CCModule::WriteToSave()
             reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
         }
         unsigned int tmp = g_timeBeforeDecay;
-        campaign.SetInt32(0x4073, &tmp);
+        campaign.SetInt32(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
         variableTable.WriteToSave(&campaign);
         Gff4::BlockRef blocks[3];
         Gff4::BlockRef &journalBlock = blocks[2];
-        campaign.GetStructField(&journalBlock, 0x4078);
+        campaign.GetStructField(&journalBlock, Gff4::FieldId::SavegameJournal);
         if (journalBlock.block != 0 && journal != 0)
             journal->WriteToSave(&journalBlock);
         Gff4::BlockRef &mapBlock = blocks[0];
-        campaign.GetStructField(&mapBlock, 0x418c);
+        campaign.GetStructField(&mapBlock, Gff4::FieldId::SavegameWorldmap);
         if (mapBlock.block != 0 && worldMap != 0)
             worldMap->WriteToSave(&mapBlock);
         Gff4::BlockRef &armyBlock = blocks[1];
-        campaign.GetStructField(&armyBlock, 0x41c8);
+        campaign.GetStructField(&armyBlock, Gff4::FieldId::SavegamePlotActions);
         if (armyBlock.block != 0 && armyControl != 0)
             armyControl->WriteToSave(&armyBlock);
         g_clientExoApp->groupHostility->SaveHostility(&campaign);
@@ -1265,10 +1270,10 @@ int CCModule::Load()
         }
     }
 
-    if (CountModuleEvents(disabledEvents, 20) == 0)
+    if (CountModuleEvents(disabledEvents, ScriptConst::EVENT_TYPE_MODULE_LOAD) == 0)
     {
         CScriptEvent *event = new CScriptEvent();
-        event->type = 20;
+        event->type = ScriptConst::EVENT_TYPE_MODULE_LOAD;
         unsigned int id = CGameObject_data.Get();
         unsigned int other = CGameObject_data.Get();
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, other, id, 10, reinterpret_cast<int>(event));
@@ -1282,10 +1287,10 @@ int CCModule::Load()
 
     bool read = ReadFromSave();
     worldMap->ApplyLoadedMaps();
-    if (!read && CountModuleEvents(disabledEvents, 19) == 0)
+    if (!read && CountModuleEvents(disabledEvents, ScriptConst::EVENT_TYPE_MODULE_START) == 0)
     {
         CScriptEvent *event = new CScriptEvent();
-        event->type = 19;
+        event->type = ScriptConst::EVENT_TYPE_MODULE_START;
         unsigned int id = CGameObject_data.Get();
         unsigned int other = CGameObject_data.Get();
         AIMaster *ai = g_clientExoApp->aiMaster;
@@ -1293,7 +1298,7 @@ int CCModule::Load()
     }
 
     CScriptEvent *event = new CScriptEvent();
-    event->type = 63;
+    event->type = ScriptConst::EVENT_TYPE_MODULE_GETCHARSTAGE;
     event->creator = CGameObject_data.Get();
     event->target = CGameObject_data.Get();
     RunEventScripts(event);

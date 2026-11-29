@@ -8,6 +8,15 @@
 #include <string.h>
 #include <wchar.h>
 
+// GFF4 primitive field type codes (low 16 bits of a type word).
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeString = 14
+};
+} // namespace
+
 namespace Data
 {
 float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
@@ -41,7 +50,7 @@ void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str)
     wchar_t *data = *str;
     File *f = this->file;
     int len = wcslen(data) + 1;
-    void *blk = f->NewBlockFwd(TypeWord(0xe), len, data);
+    void *blk = f->NewBlockFwd(TypeWord(kFieldTypeString), len, data);
     this->SetChild(offset, blk);
 }
 
@@ -64,7 +73,7 @@ void Gff4::Block::SetString(unsigned int field, std::wstring *text)
     const wchar_t *data = text->c_str();
     Gff4::File *file = this->file;
     unsigned int count = wcslen(data) + 1;
-    Block *block = file->NewBlockFwd(Gff4::TypeWord(0xe), count, (void *)data);
+    Block *block = file->NewBlockFwd(Gff4::TypeWord(kFieldTypeString), count, (void *)data);
     this->SetChild(field, block);
 }
 
@@ -328,7 +337,7 @@ void Gff4::Block::SetLocalisedString(unsigned int fieldId, void *localisedString
         const wchar_t *text = value->GetText()->c_str();
         File *owner = file;
         unsigned int count = wcslen(text) + 1;
-        Block *child = owner->NewBlockFwd(TypeWord(0xe), count, const_cast<wchar_t *>(text));
+        Block *child = owner->NewBlockFwd(TypeWord(kFieldTypeString), count, const_cast<wchar_t *>(text));
         SetChild(fieldId + 4, child);
         return;
     }

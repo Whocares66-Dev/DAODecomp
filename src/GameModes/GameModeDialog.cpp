@@ -59,6 +59,8 @@ template <> const std::ctype<wchar_t> &__cdecl std::use_facet<std::ctype<wchar_t
 #include "Gff4/GenericRef.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 #pragma intrinsic(_ReadBarrier)
 
 typedef LocString (Conversation::*GetLineLocStringVal)(unsigned int);
@@ -901,7 +903,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, unsigned 
         Gff4::StructReader root;
         conversation->dlgImage.GetRootStructReader(&root);
         int tvBuf[4];
-        void *fld = root.GetTemplateView(tvBuf)->FindFieldById(0x2ee2);
+        void *fld = root.GetTemplateView(tvBuf)->FindFieldById(Gff4::FieldId::ConversationLineList);
         int ofs;
         int listPtr;
         Gff4::ImageHeader *gImage;
@@ -924,7 +926,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, unsigned 
         Gff4::StructReader sub;
         ReadListStruct(&sub, gImage, gSize, offset, *(unsigned short *)(listPtr + 4 + id * 8));
         int tvBuf2[4];
-        void *fld2 = sub.GetTemplateView(tvBuf2)->FindFieldById(0x2fb7);
+        void *fld2 = sub.GetTemplateView(tvBuf2)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);
         unsigned char ok = sub.ReadByte(fld2, (unsigned char *)&continueWaits);
         if (ok != 0)
         {
@@ -961,7 +963,7 @@ GameModeDialog::GameModeDialog(int arg1, void *camera)
       depthOfFieldEffect(0), keptCreatures((InitialPosition(boundsMin), InitialPosition(boundsMax), 0)), syncPtr(0),
       leaving(false), lineSkippedOnce(false), skippedCount(0), watchedCount(0)
 {
-    modeNumber = 4;
+    modeNumber = ScriptConst::GM_DIALOG;
     guiShown = false;
     disablesSaving = 1;
     enablesSaving = 0;
@@ -1032,7 +1034,7 @@ void GameModeDialog::Leave(int arg)
             }
         }
     }
-    if (arg == -1)
+    if (arg == ScriptConst::GM_INVALID)
     {
         syncPtr = (Animation::AnimationTree *)0;
     }

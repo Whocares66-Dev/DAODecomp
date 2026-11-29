@@ -10,178 +10,178 @@ void __cdecl FormatLastWinSockError()
     int error = WSAGetLastError();
     switch (error)
     {
-    case 0x2714:
+    case WSAEINTR:
         text = "WSAEINTR";
         break;
-    case 0x2719:
+    case WSAEBADF:
         text = "WSAEBADF";
         break;
-    case 0x271d:
+    case WSAEACCES:
         text = "WSAEACCES";
         break;
-    case 0x271e:
+    case WSAEFAULT:
         text = "WSAEFAULT";
         break;
-    case 0x2726:
+    case WSAEINVAL:
         text = "WSAEINVAL";
         break;
-    case 0x2728:
+    case WSAEMFILE:
         text = "WSAEMFILE";
         break;
-    case 0x2733:
+    case WSAEWOULDBLOCK:
         text = "WSAEWOULDBLOCK";
         break;
-    case 0x2734:
+    case WSAEINPROGRESS:
         text = "WSAEINPROGRESS";
         break;
-    case 0x2735:
+    case WSAEALREADY:
         text = "WSAEALREADY";
         break;
-    case 0x2736:
+    case WSAENOTSOCK:
         text = "WSAENOTSOCK";
         break;
-    case 0x2737:
+    case WSAEDESTADDRREQ:
         text = "WSAEDESTADDRREQ";
         break;
-    case 0x2738:
+    case WSAEMSGSIZE:
         text = "WSAEMSGSIZE";
         break;
-    case 0x2739:
+    case WSAEPROTOTYPE:
         text = "WSAEPROTOTYPE";
         break;
-    case 0x273a:
+    case WSAENOPROTOOPT:
         text = "WSAENOPROTOOPT";
         break;
-    case 0x273b:
+    case WSAEPROTONOSUPPORT:
         text = "WSAEPROTONOSUPPORT";
         break;
-    case 0x273c:
+    case WSAESOCKTNOSUPPORT:
         text = "WSAESOCKTNOSUPPORT";
         break;
-    case 0x273d:
+    case WSAEOPNOTSUPP:
         text = "WSAEOPNOTSUPP";
         break;
-    case 0x273e:
+    case WSAEPFNOSUPPORT:
         text = "WSAEPFNOSUPPORT";
         break;
-    case 0x273f:
+    case WSAEAFNOSUPPORT:
         text = "WSAEAFNOSUPPORT";
         break;
-    case 0x2740:
+    case WSAEADDRINUSE:
         text = "WSAEADDRINUSE";
         break;
-    case 0x2741:
+    case WSAEADDRNOTAVAIL:
         text = "WSAEADDRNOTAVAIL";
         break;
-    case 0x2742:
+    case WSAENETDOWN:
         text = "WSAENETDOWN";
         break;
-    case 0x2743:
+    case WSAENETUNREACH:
         text = "WSAENETUNREACH";
         break;
-    case 0x2744:
+    case WSAENETRESET:
         text = "WSAENETRESET";
         break;
-    case 0x2745:
+    case WSAECONNABORTED:
         text = "WSAECONNABORTED";
         break;
-    case 0x2746:
+    case WSAECONNRESET:
         text = "WSAECONNRESET";
         break;
-    case 0x2747:
+    case WSAENOBUFS:
         text = "WSAENOBUFS";
         break;
-    case 0x2748:
+    case WSAEISCONN:
         text = "WSAEISCONN";
         break;
-    case 0x2749:
+    case WSAENOTCONN:
         text = "WSAENOTCONN";
         break;
-    case 0x274a:
+    case WSAESHUTDOWN:
         text = "WSAESHUTDOWN";
         break;
-    case 0x274b:
+    case WSAETOOMANYREFS:
         text = "WSAETOOMANYREFS";
         break;
-    case 0x274c:
+    case WSAETIMEDOUT:
         text = "WSAETIMEDOUT";
         break;
-    case 0x274d:
+    case WSAECONNREFUSED:
         text = "WSAECONNREFUSED";
         break;
-    case 0x274e:
+    case WSAELOOP:
         text = "WSAELOOP";
         break;
-    case 0x274f:
+    case WSAENAMETOOLONG:
         text = "WSAENAMETOOLONG";
         break;
-    case 0x2750:
+    case WSAEHOSTDOWN:
         text = "WSAEHOSTDOWN";
         break;
-    case 0x2751:
+    case WSAEHOSTUNREACH:
         text = "WSAEHOSTUNREACH";
         break;
-    case 0x2752:
+    case WSAENOTEMPTY:
         text = "WSAENOTEMPTY";
         break;
-    case 0x2753:
+    case WSAEPROCLIM:
         text = "WSAEPROCLIM";
         break;
-    case 0x2754:
+    case WSAEUSERS:
         text = "WSAEUSERS";
         break;
-    case 0x2755:
+    case WSAEDQUOT:
         text = "WSAEDQUOT";
         break;
-    case 0x2756:
+    case WSAESTALE:
         text = "WSAESTALE";
         break;
-    case 0x2757:
+    case WSAEREMOTE:
         text = "WSAEREMOTE";
         break;
-    case 0x276b:
+    case WSASYSNOTREADY:
         text = "WSASYSNOTREADY";
         break;
-    case 0x276c:
+    case WSAVERNOTSUPPORTED:
         text = "WSAVERNOTSUPPORTED";
         break;
-    case 0x276d:
+    case WSANOTINITIALISED:
         text = "WSANOTINITIALISED";
         break;
-    case 0x2775:
+    case WSAEDISCON:
         text = "WSAEDISCON";
         break;
-    case 0x2776:
+    case WSAENOMORE:
         text = "WSAENOMORE";
         break;
-    case 0x2777:
+    case WSAECANCELLED:
         text = "WSAECANCELLED";
         break;
-    case 0x2778:
+    case WSAEINVALIDPROCTABLE:
         text = "WSAEINVALIDPROCTABLE";
         break;
-    case 0x2779:
+    case WSAEINVALIDPROVIDER:
         text = "WSAEINVALIDPROVIDER";
         break;
-    case 0x277a:
+    case WSAEPROVIDERFAILEDINIT:
         text = "WSAEPROVIDERFAILEDINIT";
         break;
-    case 0x277b:
+    case WSASYSCALLFAILURE:
         text = "WSASYSCALLFAILURE";
         break;
-    case 0x277c:
+    case WSASERVICE_NOT_FOUND:
         text = "WSASERVICE_NOT_FOUND";
         break;
-    case 0x277d:
+    case WSATYPE_NOT_FOUND:
         text = "WSATYPE_NOT_FOUND";
         break;
-    case 0x277e:
+    case WSA_E_NO_MORE:
         text = "WSA_E_NO_MORE";
         break;
-    case 0x277f:
+    case WSA_E_CANCELLED:
         text = "WSA_E_CANCELLED";
         break;
-    case 0x2780:
+    case WSAEREFUSED:
         text = "WSAEREFUSED";
         break;
     }

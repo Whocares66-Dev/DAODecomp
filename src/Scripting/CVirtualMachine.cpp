@@ -10,6 +10,7 @@
 #include <windows.h>
 #include "Stub.h"
 #include "ScriptCache.h"
+#include "Scripting/VMOpcodes.h"
 
 class CVirtualMachine;
 
@@ -96,11 +97,11 @@ bool CVirtualMachine::PushReturnAddress(int value)
 // FUNCTION: 0x00A2D1B0
 int CVirtualMachine::GetReturnInteger(int *outType, int *outValue)
 {
-    if (returnType != 3)
+    if (returnType != Scripting::ScriptType::Int)
     {
         return 0;
     }
-    *outType = 3;
+    *outType = Scripting::ScriptType::Int;
     *outValue = returnValue;
     return 1;
 }
@@ -115,7 +116,7 @@ int CVirtualMachine::StackPeekString(void **outString, int depth)
         {
             --count;
         }
-        if (stack.tags[count] == 5)
+        if (stack.tags[count] == Scripting::ScriptType::String)
         {
             *outString = (void *)stack.values[count];
             return 1;
@@ -146,7 +147,7 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *imple
 // FUNCTION: 0x00A2D650
 int CVirtualMachine::StackPushInteger(int value)
 {
-    stack.PushCell(3);
+    stack.PushCell(Scripting::ScriptType::Int);
     int index = stack.GetDword_0x0();
     stack.values[index - 1] = value;
     return 1;
@@ -156,7 +157,7 @@ int CVirtualMachine::StackPushInteger(int value)
 // FUNCTION: 0x00A2D690
 int CVirtualMachine::StackPushFloat(float value)
 {
-    stack.PushCell(4);
+    stack.PushCell(Scripting::ScriptType::Float);
     int index = stack.GetDword_0x0();
     ((float *)stack.values)[index - 1] = value;
     return 1;
@@ -185,7 +186,7 @@ int CVirtualMachine::StackPushVector(float *v)
 // FUNCTION: 0x00A2D730
 int CVirtualMachine::StackPushString(ECBase::ECString *s)
 {
-    stack.PushCell(5);
+    stack.PushCell(Scripting::ScriptType::String);
     int idx = stack.GetDword_0x0();
     ECBase::ECString *p = new ECBase::ECString(*s);
     stack.values[idx - 1] = (int)p;
@@ -210,7 +211,7 @@ int CVirtualMachine::StackPushArray(const ScriptArray *array)
 // FUNCTION: 0x00A2D890
 int CVirtualMachine::StackPushResource(ECBase::ECString *s)
 {
-    stack.PushCell(0x60);
+    stack.PushCell(Scripting::ScriptType::Resource);
     int idx = stack.GetDword_0x0();
     WStringBox *p = new WStringBox(*(WStringBox *)s);
     stack.values[idx - 1] = (int)p;
@@ -226,7 +227,7 @@ int CVirtualMachine::StackPushEngineStructure(int a, void *b)
         return 0;
     }
     void *handle = implementer->CopyGameDefinedStructure(a, b);
-    stack.PushCell(a + 0x10);
+    stack.PushCell(a + Scripting::ScriptType::EngineStructure);
     int index = stack.GetDword_0x0();
     stack.values[index - 1] = reinterpret_cast<int>(handle);
     return 1;
@@ -236,7 +237,7 @@ int CVirtualMachine::StackPushEngineStructure(int a, void *b)
 // FUNCTION: 0x00A2D980
 int CVirtualMachine::StackPushObject(int value)
 {
-    stack.PushCell(6);
+    stack.PushCell(Scripting::ScriptType::Object);
     int idx = stack.GetDword_0x0();
     stack.values[idx - 1] = value;
     return 1;
@@ -274,7 +275,7 @@ int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
         for (; i >= 0; --i)
             ECBase::ECString::Format(&msg, L"%s <- %s", StringData(msg), StringData(scripts[i].name));
         --nestingLevel;
-        return -633;
+        return Scripting::VMError::TooManyLevelsOfRecursion;
     }
     ECBase::ECString fullName;
     ECBase::ECString::Format(&fullName, L"%ls%ls", StringData(*scriptName), StringData(compiledExtension));
@@ -282,13 +283,13 @@ int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
     if (!res.resource)
     {
         --nestingLevel;
-        return -634;
+        return Scripting::VMError::FileNotOpened;
     }
     scripts[nestingLevel].name = *scriptName;
     if (!scripts[nestingLevel].ParseHeader(&res))
     {
         --nestingLevel;
-        return -635;
+        return Scripting::VMError::FileNotCompiledSuccessfully;
     }
     return 0;
 }
@@ -311,7 +312,7 @@ int CVirtualMachine::PushScript(CVirtualMachineScript *scriptState)
         if (nestingLevel >= 10)
         {
             nestingLevel = nestingLevel - 1;
-            return -0x279;
+            return Scripting::VMError::TooManyLevelsOfRecursion;
         }
     }
 
@@ -366,7 +367,7 @@ int CVirtualMachine::StackPopInteger(int *out)
         return 0;
     }
     --n;
-    if (stack.tags[n] != 3)
+    if (stack.tags[n] != Scripting::ScriptType::Int)
     {
         return 0;
     }
@@ -383,7 +384,7 @@ int CVirtualMachine::StackPopFloat(float *out)
     if (n <= 0)
         return 0;
     n = n - 1;
-    if (stack.tags[n] != 4)
+    if (stack.tags[n] != Scripting::ScriptType::Float)
         return 0;
     *out = ((float *)stack.values)[n];
     stack.Truncate(n);
@@ -423,7 +424,7 @@ int CVirtualMachine::StackPopString(ECBase::ECString *out)
         return 0;
     }
     n = n - 1;
-    if (stack.tags[n] != 5)
+    if (stack.tags[n] != Scripting::ScriptType::String)
     {
         return 0;
     }
@@ -441,7 +442,8 @@ int CVirtualMachine::StackPopArray(ScriptArray **out)
         return 0;
     int tag = stack.tags[n - 1];
     n = n - 1;
-    if (!((tag >= 0x40 && tag <= 0x59) || tag == 0x44))
+    if (!((tag >= Scripting::ScriptType::IntArray && tag <= Scripting::ScriptType::EngineStructureArray + 9) ||
+          tag == Scripting::ScriptType::ResourceArray))
         return 0;
     ScriptArray *p = new ScriptArray(*(ScriptArray *)stack.values[n]);
     *out = p;
@@ -459,7 +461,7 @@ int CVirtualMachine::StackPopResource(ECBase::ECString *out)
         return 0;
     }
     n = n - 1;
-    if (stack.tags[n] != 96)
+    if (stack.tags[n] != Scripting::ScriptType::Resource)
     {
         return 0;
     }
@@ -478,7 +480,7 @@ int CVirtualMachine::StackPopEngineStructure(int a, void **out)
         return 0;
     }
     n = n - 1;
-    if (stack.tags[n] != a + 0x10)
+    if (stack.tags[n] != a + Scripting::ScriptType::EngineStructure)
     {
         return 0;
     }
@@ -501,7 +503,7 @@ int CVirtualMachine::StackPopObject(int *out)
     {
         return 0;
     }
-    if (stack.tags[--n] != 6)
+    if (stack.tags[--n] != Scripting::ScriptType::Object)
     {
         return 0;
     }
@@ -724,9 +726,9 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
                 int after = stack.GetDword_0x0();
                 if (after == count + 1)
                 {
-                    if (stack.tags[count] == 3)
+                    if (stack.tags[count] == Scripting::ScriptType::Int)
                     {
-                        returnType = 3;
+                        returnType = Scripting::ScriptType::Int;
                         returnValue = stack.values[count];
                     }
                     stack.Truncate(count);

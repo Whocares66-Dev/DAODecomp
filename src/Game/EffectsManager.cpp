@@ -28,8 +28,24 @@
 #include "CCObject.h"
 #include "CRules.h"
 #include "AnimBase.h"
+#include "Game/ScriptConstants.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
+
+namespace
+{
+// Effect types with dedicated apply and remove handlers.
+enum EffectType
+{
+    EffectTypeInteractiveMarker = 2,
+    EffectTypeVisual = 4,
+    EffectTypeAreaOfEffect = 5,
+    EffectTypeCameraShake = 6,
+    EffectTypeDeath = 7,
+    EffectTypeParalyze = 8,
+    EffectTypeAlpha = 10,
+};
+} // namespace
 
 template __declspec(noinline) void std::vector<CGameEffect *>::_Tidy();
 
@@ -107,7 +123,7 @@ EffectsManager::~EffectsManager()
 // FUNCTION: 0x0079F300
 int EffectsManager::ApplyCameraShake(SEffectsHolder *holder, CGameEffect *effect)
 {
-    if (effect != 0 && effect->durationType == 2)
+    if (effect != 0 && effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
     {
         holder->ApplyCameraShake(effect);
         return 0;
@@ -136,7 +152,7 @@ int EffectsManager::IsHeldOrNonVisualEffect(CGameEffect *effect)
 {
     int type = effect->effectType;
     bool isOne = effect->engineParams.GetFlag(5) == 1;
-    if (type == 4 && !isOne)
+    if (type == EffectTypeVisual && !isOne)
     {
         return 0;
     }
@@ -263,7 +279,7 @@ int EffectsManager::RemoveAlpha(SEffectsHolder *holder, CGameEffect *effect)
     {
         excludedId = effect->id;
     }
-    float alpha = GetEffectFloatProduct(holder, 10, 1.0f, excludedId);
+    float alpha = GetEffectFloatProduct(holder, EffectTypeAlpha, 1.0f, excludedId);
     holder->SetFadeScale(alpha);
     return 1;
 }
@@ -281,14 +297,14 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
         CCVisualEffect *vis = reinterpret_cast<CCVisualEffect *>(obj->AsVisualEffect());
         bool stop1 = vis->GetStopMode() == 1;
         int mode = effect->durationType;
-        if (mode == 1)
+        if (mode == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
         {
             if (stop1)
             {
                 return;
             }
         }
-        else if (mode != 2 && !stop1)
+        else if (mode != ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && !stop1)
         {
             return;
         }
@@ -298,7 +314,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
             int total = DAO_MAX(obj->AnimationLength(0x1f6), 0);
             total += DAO_MAX(obj->AnimationLength(0x1f5), 0);
             int newDur;
-            if (mode == 2)
+            if (mode == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
             {
                 int t3 = DAO_MAX(obj->AnimationLength(0x1f7), 0);
                 if (stop1)
@@ -312,12 +328,12 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
             }
             else
             {
-                effect->durationType = 2;
+                effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY;
                 newDur = total;
             }
             effect->duration = newDur;
         }
-        else if (!stop1 && mode == 1)
+        else if (!stop1 && mode == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
         {
             holder->RemoveVfx(id, holder->immediate);
             SelectTopEffectVisual(holder, effect, false);
@@ -357,7 +373,7 @@ int EffectsManager::ApplyVisualEffect(SEffectsHolder *holder, CGameEffect *effec
     {
         if (effect->vfxHandle == -1)
         {
-            if (effect->durationType == 5 && effect->effectType == 4 && holder->HasTopDeathEffect(false))
+            if (effect->durationType == 5 && effect->effectType == EffectTypeVisual && holder->HasTopDeathEffect(false))
             {
                 return 0;
             }
@@ -495,11 +511,11 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
                 }
                 aoe->AttachToObject(ownerId);
                 int notify = holder->notify;
-                int eventWasEnabled = aoe->IsEventEnabled(8);
-                aoe->SetEventEnabled(8, notify);
+                int eventWasEnabled = aoe->IsEventEnabled(ScriptConst::EVENT_TYPE_ENTER);
+                aoe->SetEventEnabled(ScriptConst::EVENT_TYPE_ENTER, notify);
                 aoe->SetOrientation(&orientation.v);
                 aoe->SetLocation(area, &position, 0);
-                aoe->SetEventEnabled(8, eventWasEnabled);
+                aoe->SetEventEnabled(ScriptConst::EVENT_TYPE_ENTER, eventWasEnabled);
                 int effectId = effect->id;
                 aoe->effectId = effectId;
                 effect->SetObject(0, aoe->CGameObject_data.Get());
@@ -550,7 +566,10 @@ int EffectsManager::ApplyParalyze(SEffectsHolder *holder, CGameEffect *effect)
     {
         return 1;
     }
-    effect->flags = 0xff;
+    effect->flags = ScriptConst::EFFECT_FLAG_DISABLE_MOVEMENT | ScriptConst::EFFECT_FLAG_DISABLE_TURNING |
+                    ScriptConst::EFFECT_FLAG_DISABLE_COMBAT | ScriptConst::EFFECT_FLAG_DISABLE_TALENTS |
+                    ScriptConst::EFFECT_FLAG_DISABLE_SPELLS | ScriptConst::EFFECT_FLAG_DISABLE_SKILLS |
+                    ScriptConst::EFFECT_FLAG_DISABLE_ITEMS | ScriptConst::EFFECT_FLAG_DISABLE_INPUT;
     effect->animationPriority = 0x3e6;
     StartEffectVisual(holder, effect, 0);
     holder->QueueEffectAnimation(effect);
@@ -606,7 +625,7 @@ int EffectsManager::ApplyAlpha(SEffectsHolder *holder, CGameEffect *effect)
     }
     float f = effect->engineParams.GetFloat(1);
     int id = effect->id;
-    float g = GetEffectFloatProduct(holder, 10, f, id);
+    float g = GetEffectFloatProduct(holder, EffectTypeAlpha, f, id);
     holder->SetFadeScale(g);
     return 0;
 }
@@ -620,7 +639,7 @@ void EffectsManager::RaiseRemoveEffect(SEffectsHolder *holder, CGameEffect *effe
         if (holder->notify)
         {
             CScriptEvent *ev = new CScriptEvent();
-            ev->type = 0x22;
+            ev->type = ScriptConst::EVENT_TYPE_REMOVE_EFFECT;
             ev->SetEffect(0, effect);
             holder->RunEventScript((int)ev);
         }
@@ -741,7 +760,7 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
         effect->started = 1;
     }
 skip:
-    if (effect->durationType == 2 && effect->started)
+    if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && effect->started)
     {
         ObjectTimer *p = (ObjectTimer *)holder->GetObjectTimer();
         if (p != 0 && effect->started)
@@ -753,11 +772,11 @@ skip:
             EndEffect(holder, effect);
         }
     }
-    if (effect->effectType == 2)
+    if (effect->effectType == EffectTypeInteractiveMarker)
     {
         int gameMode = g_clientExoApp->GetGameMode();
         bool b = ((Stub *)&g_ClientOptions->attr1D8)->GetByte_0xC() != 0;
-        if (!b || gameMode == 5 || gameMode == 4)
+        if (!b || gameMode == ScriptConst::GM_CUTSCENE || gameMode == ScriptConst::GM_DIALOG)
         {
             RemoveVisualEffect(holder, effect);
         }
@@ -768,7 +787,7 @@ skip:
     }
     if (effect->invalid != 1)
     {
-        if (effect->durationType == 1 && effect->started)
+        if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT && effect->started)
         {
             return 1;
         }
@@ -812,7 +831,7 @@ int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect 
     {
         return 1;
     }
-    effect->durationType = 6;
+    effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_DEATH;
     effect->animationPriority = 0x3e7;
     unsigned int row = effect->GetInteger(0);
     int iVar2 = effect->GetInteger(1);
@@ -832,7 +851,7 @@ int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect 
     EffectMatcherVector filter(EffectMatcher::DurationTypeIs, 5, false);
     EffectMatcher m;
     m.fn = (void *)&EffectMatcher::TypeIs;
-    m.arg = 4;
+    m.arg = EffectTypeVisual;
     m.flag = false;
     filter.PushBack(&m);
     m.fn = (void *)&EffectMatcher::InvalidWordIs;
@@ -852,7 +871,7 @@ int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect
     EffectMatcher matcher;
     DeathRemoveMatchers matchers(matcher, &EffectMatcher::DurationTypeIs, 5, false);
     matcher.fn = (void *)&EffectMatcher::TypeIs;
-    matcher.arg = 4;
+    matcher.arg = EffectTypeVisual;
     matcher.flag = false;
     matchers.PushBack(&matcher);
     matcher.fn = (void *)&EffectMatcher::InvalidWordIs;
@@ -912,10 +931,10 @@ int EffectsManager::AddEffect(SEffectsHolder *holder, CGameEffect **effectRef)
         if (list != 0)
         {
             int type = (*effectRef)->durationType;
-            if (type == 6)
+            if (type == ScriptConst::EFFECT_DURATION_TYPE_DEATH)
             {
                 ECBase::ECDynArray<CGameEffect *> matches(0);
-                list->CollectMatchingEffects(&matches, 0, 0, -1, 0, -1, 6);
+                list->CollectMatchingEffects(&matches, 0, 0, -1, 0, -1, ScriptConst::EFFECT_DURATION_TYPE_DEATH);
                 if (matches.InlineSize() > 0)
                 {
                     flag = 1;
@@ -954,24 +973,24 @@ void EffectsManager::InitHandlerTables()
     }
     applyHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::AppearStart);
     removeHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::FUN_007421D0);
-    applyHandlers[2] = &EffectsManager::ApplyInteractiveMarker;
-    removeHandlers[2] = &EffectsManager::RemoveInteractiveMarker;
-    applyHandlers[4] = &EffectsManager::ApplyVisualEffect;
-    removeHandlers[4] = &EffectsManager::RemoveVisualEffect;
-    applyHandlers[5] = &EffectsManager::ApplyAreaOfEffect;
-    removeHandlers[5] = &EffectsManager::RemoveAreaOfEffect;
-    applyHandlers[6] = &EffectsManager::ApplyCameraShake;
-    removeHandlers[6] = reinterpret_cast<Handler>(&CSCommandHandler::EquipItemStart);
-    applyHandlers[7] = &EffectsManager::ApplyDeathEffectHandler;
-    removeHandlers[7] = &EffectsManager::RemoveDeathEffectHandler;
-    applyHandlers[8] = &EffectsManager::ApplyParalyze;
-    removeHandlers[8] = &EffectsManager::RemoveParalyze;
+    applyHandlers[EffectTypeInteractiveMarker] = &EffectsManager::ApplyInteractiveMarker;
+    removeHandlers[EffectTypeInteractiveMarker] = &EffectsManager::RemoveInteractiveMarker;
+    applyHandlers[EffectTypeVisual] = &EffectsManager::ApplyVisualEffect;
+    removeHandlers[EffectTypeVisual] = &EffectsManager::RemoveVisualEffect;
+    applyHandlers[EffectTypeAreaOfEffect] = &EffectsManager::ApplyAreaOfEffect;
+    removeHandlers[EffectTypeAreaOfEffect] = &EffectsManager::RemoveAreaOfEffect;
+    applyHandlers[EffectTypeCameraShake] = &EffectsManager::ApplyCameraShake;
+    removeHandlers[EffectTypeCameraShake] = reinterpret_cast<Handler>(&CSCommandHandler::EquipItemStart);
+    applyHandlers[EffectTypeDeath] = &EffectsManager::ApplyDeathEffectHandler;
+    removeHandlers[EffectTypeDeath] = &EffectsManager::RemoveDeathEffectHandler;
+    applyHandlers[EffectTypeParalyze] = &EffectsManager::ApplyParalyze;
+    removeHandlers[EffectTypeParalyze] = &EffectsManager::RemoveParalyze;
     applyHandlers[9] = &EffectsManager::ApplyMovementRate;
     removeHandlers[9] = &EffectsManager::RemoveMovementRate;
     applyHandlers[11] = &EffectsManager::ApplyMovementRate;
     removeHandlers[11] = &EffectsManager::RemoveMovementRate;
-    applyHandlers[10] = &EffectsManager::ApplyAlpha;
-    removeHandlers[10] = &EffectsManager::RemoveAlpha;
+    applyHandlers[EffectTypeAlpha] = &EffectsManager::ApplyAlpha;
+    removeHandlers[EffectTypeAlpha] = &EffectsManager::RemoveAlpha;
 }
 
 // From src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp
@@ -1006,7 +1025,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                 }
             }
             CScriptEvent *ev = new CScriptEvent();
-            ev->type = 0x21;
+            ev->type = ScriptConst::EVENT_TYPE_APPLY_EFFECT;
             ev->SetEffect(0, effect);
             holder->RunEventScript(reinterpret_cast<int>(ev));
         }
@@ -1053,7 +1072,7 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
     const unsigned upkeepType = 0x3f8;
     const unsigned simulateDeathType = 0x415;
     unsigned type = effect->effectType;
-    if (!type)
+    if (type == ScriptConst::EFFECT_TYPE_INVALID)
     {
         effect->SetInvalidWord(1);
         return 3;
@@ -1157,13 +1176,13 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
         if (anim)
         {
             unsigned id = effect->GetAnimation();
-            if (effect->durationType == 1)
+            if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
             {
                 unsigned currentType = effect->effectType;
                 _ReadWriteBarrier();
                 if (!holder->HasEffectOfType(currentType))
                 {
-                    effect->durationType = 2;
+                    effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY;
                     effect->duration = anim->GetNodeLengthById(id);
                 }
                 else
@@ -1171,7 +1190,7 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
                     effect->SetInvalidWord(1);
                 }
             }
-            else if (effect->durationType == 2)
+            else if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
             {
                 int end = effect->duration;
                 if (!anim->IsAnimationLooping(id))

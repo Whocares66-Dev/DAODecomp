@@ -44,6 +44,7 @@ template <> wostream &operator<< <wchar_t, char_traits<wchar_t> >(wostream &, co
 #include "Stub.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#include "Game/ScriptConstants.h"
 
 extern CRules *g_rules;
 
@@ -652,17 +653,17 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
             obj = integers->GetObject(0);
         }
         command = (Command *)new CScriptEvent();
-        ((CScriptEvent *)command)->type = 0x24;
+        ((CScriptEvent *)command)->type = ScriptConst::EVENT_TYPE_COMMAND_COMPLETE;
         ((CScriptEvent *)command)->creator = creator;
         ((CDataArrays *)command)->SetObject(0, creator);
         ((CDataArrays *)command)->SetObject(1, obj);
         ((CDataArrays *)command)->SetInteger(0, src->type);
         ((CDataArrays *)command)->SetInteger(1, endResult);
-        if (src->type == 0x19)
+        if (src->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
         {
             ((CDataArrays *)command)->SetInteger(2, integers->GetInteger(0));
         }
-        if (endResult == -9)
+        if (endResult == ScriptConst::COMMAND_FAILED_PATH_ACTION_REQUIRED)
         {
             CCCreature *c = object->GetCreature();
             if (c != 0)

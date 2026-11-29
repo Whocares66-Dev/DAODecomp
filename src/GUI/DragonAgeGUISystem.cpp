@@ -96,6 +96,30 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include <vector>
+#include "Game/ScriptConstants.h"
+
+namespace
+{
+enum InternalSceneId
+{
+    InvalidSceneId = -1,
+    SceneContentManager = 0x34,
+    SceneAchievementUnlocked = 0x37,
+    SceneCommunityFeatures = 0x38,
+    SceneBookback = 0x3b,
+    SceneBookFront = 0x3c,
+};
+
+enum LoadingKind
+{
+    LoadingKindSave = 3,
+};
+
+enum AIEventKind
+{
+    AIEventKindScript = 10,
+};
+} // namespace
 
 namespace Messages
 {
@@ -167,24 +191,24 @@ void GUI::DragonAgeGUISystem::Shutdown()
 void GUI::DragonAgeGUISystem::CacheInGameScenes()
 {
     scaleformManager->PreloadSharedAtlases();
-    CacheScene(8);
-    CacheScene(0x3b);
-    CacheScene(0x3c);
-    CacheScene(0x2f);
-    CacheScene(0x28);
-    CacheScene(0x1c);
-    CacheScene(0x2a);
-    CacheScene(0x2b);
-    CacheScene(0x29);
-    CacheScene(0x2c);
-    CacheScene(0x37);
+    CacheScene(ScriptConst::GUI_INVENTORY);
+    CacheScene(SceneBookback);
+    CacheScene(SceneBookFront);
+    CacheScene(ScriptConst::GUI_FLOATY_LAYER);
+    CacheScene(ScriptConst::GUI_NAVBAR);
+    CacheScene(ScriptConst::GUI_ARMYCONTROL);
+    CacheScene(ScriptConst::GUI_MINIMAP);
+    CacheScene(ScriptConst::GUI_PORTRAITS);
+    CacheScene(ScriptConst::GUI_QUICKBAR);
+    CacheScene(ScriptConst::GUI_NOTIFICATIONS);
+    CacheScene(SceneAchievementUnlocked);
 }
 
 // From src/GUI/0x00606650_GUI_DragonAgeGUISystem_CloseScene.cpp
 // FUNCTION: 0x00606650
 bool GUI::DragonAgeGUISystem::CloseScene(int sceneId)
 {
-    if (sceneId != -1)
+    if (sceneId != InvalidSceneId)
     {
         GUIScene *scene = Scene(sceneId);
         if (scene != 0)
@@ -204,7 +228,7 @@ bool GUI::DragonAgeGUISystem::CloseScene(int sceneId)
 bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(void *a, void *b, void *icon, float d)
 {
     bool result = false;
-    GUIAchievementUnlocked *ach = static_cast<GUIAchievementUnlocked *>(Scene(0x37));
+    GUIAchievementUnlocked *ach = static_cast<GUIAchievementUnlocked *>(Scene(SceneAchievementUnlocked));
     if (ach != 0)
     {
         ach->SetAchievement(*(const ECBase::ECString *)a, *(const ECBase::ECString *)b, *(const ECBase::ECString *)icon,
@@ -212,7 +236,7 @@ bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(void *a, void *b, void *ic
         if (ach->IsIconLoaded())
         {
             result = true;
-            ShowScene(0x37);
+            ShowScene(SceneAchievementUnlocked);
         }
     }
     return result;
@@ -222,7 +246,7 @@ bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(void *a, void *b, void *ic
 // FUNCTION: 0x006066F0
 bool GUI::DragonAgeGUISystem::HideScene(int sceneId)
 {
-    if (sceneId != -1)
+    if (sceneId != InvalidSceneId)
     {
         GUIScene *scene = Scene(sceneId);
         if (scene != 0)
@@ -252,7 +276,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ToggleMainInterfaceMessage(const ::T
 // FUNCTION: 0x00606750
 bool GUI::DragonAgeGUISystem::HandleMessage_DisplayContextMenuMessage(const ::DisplayContextMenuMessage &message)
 {
-    ShowScene(3);
+    ShowScene(ScriptConst::GUI_CONTEXT_MENU);
     return true;
 }
 
@@ -261,7 +285,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_DisplayContextMenuMessage(const ::Di
 // FUNCTION: 0x00606760
 bool GUI::DragonAgeGUISystem::HandleMessage_HideContextMenuMessage(const ::HideContextMenuMessage &message)
 {
-    CloseScene(3);
+    CloseScene(ScriptConst::GUI_CONTEXT_MENU);
     return true;
 }
 
@@ -270,7 +294,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_HideContextMenuMessage(const ::HideC
 // FUNCTION: 0x00606770
 bool GUI::DragonAgeGUISystem::HandleMessage_HideInventoryGUIMessage(const ::GUI::HideInventoryGUIMessage &message)
 {
-    CloseScene(8);
+    CloseScene(ScriptConst::GUI_INVENTORY);
     return true;
 }
 
@@ -279,7 +303,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_HideInventoryGUIMessage(const ::GUI:
 // FUNCTION: 0x00606780
 bool GUI::DragonAgeGUISystem::HandleMessage_ShowJournalGUIMessage(const ::GUI::ShowJournalGUIMessage &message)
 {
-    ShowScene(9);
+    ShowScene(ScriptConst::GUI_JOURNAL);
     return true;
 }
 
@@ -288,7 +312,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowJournalGUIMessage(const ::GUI::S
 // FUNCTION: 0x00606790
 bool GUI::DragonAgeGUISystem::HandleMessage_HideJournalGUIMessage(const ::GUI::HideJournalGUIMessage &message)
 {
-    CloseScene(9);
+    CloseScene(ScriptConst::GUI_JOURNAL);
     return true;
 }
 
@@ -297,7 +321,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_HideJournalGUIMessage(const ::GUI::H
 // FUNCTION: 0x006067A0
 bool GUI::DragonAgeGUISystem::HandleMessage_ShowCharGenGUIMessage(const ::GUI::ShowCharGenGUIMessage &message)
 {
-    ShowScene(1);
+    ShowScene(ScriptConst::GUI_CHAR_GEN);
     return true;
 }
 
@@ -306,7 +330,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowCharGenGUIMessage(const ::GUI::S
 // FUNCTION: 0x006067B0
 bool GUI::DragonAgeGUISystem::HandleMessage_HideCharGenGUIMessage(const ::GUI::HideCharGenGUIMessage &message)
 {
-    CloseScene(1);
+    CloseScene(ScriptConst::GUI_CHAR_GEN);
     return true;
 }
 
@@ -342,7 +366,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_UpdateFloatyLayerStageSizeMessage(
 // FUNCTION: 0x00606860
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(const ::GUI::GoToQuestMessage &message)
 {
-    GUIJournal *journal = static_cast<GUIJournal *>(Scene(9));
+    GUIJournal *journal = static_cast<GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
     if (journal != 0)
     {
         journal->GoToQuest(message.text, message.flag);
@@ -356,7 +380,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToQuestMessage(const ::GUI::GoToQu
 // FUNCTION: 0x00606910
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(const ::GUI::GoToCodexMessage &message)
 {
-    GUIJournal *journal = static_cast<GUIJournal *>(Scene(9));
+    GUIJournal *journal = static_cast<GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
     if (journal != 0)
     {
         journal->GoToCodex(message.text);
@@ -370,7 +394,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToCodexMessage(const ::GUI::GoToCo
 // FUNCTION: 0x006069C0
 bool GUI::DragonAgeGUISystem::HandleMessage_GoToJournalPRCTabMessage(const ::GUI::GoToJournalPRCTabMessage &message)
 {
-    GUIJournal *journal = static_cast<GUIJournal *>(Scene(9));
+    GUIJournal *journal = static_cast<GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
     if (journal != 0)
     {
         journal->GoToJournalPRCTab(message.name);
@@ -431,7 +455,7 @@ bool GUI::DragonAgeGUISystem::ShowPopup(void *popupData)
         {
             result = true;
             popupPending = true;
-            GUIPopupLayer *layer = static_cast<GUIPopupLayer *>(Scene(0x1e));
+            GUIPopupLayer *layer = static_cast<GUIPopupLayer *>(Scene(ScriptConst::GUI_POPUP_LAYER));
             if (layer != 0)
             {
                 layer->SetPopupData(popupData);
@@ -449,7 +473,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ForceInventoryRefreshMessage(
     const ::GUI::ForceInventoryRefreshMessage &message_)
 {
     void *message = (void *)&message_;
-    void *p = Scene(8);
+    void *p = Scene(ScriptConst::GUI_INVENTORY);
     if (p != 0)
     {
         Messages::Send(message, p);
@@ -479,13 +503,13 @@ void GUI::DragonAgeGUISystem::PrintMovieHierarchy(void *movieName)
 // FUNCTION: 0x00606CA0
 void GUI::DragonAgeGUISystem::ShowHud()
 {
-    ShowScene(0x2f);
-    ShowScene(0x28);
-    ShowScene(0x1c);
-    ShowScene(0x2a);
-    ShowScene(0x2b);
-    ShowScene(0x29);
-    ShowScene(0x2c);
+    ShowScene(ScriptConst::GUI_FLOATY_LAYER);
+    ShowScene(ScriptConst::GUI_NAVBAR);
+    ShowScene(ScriptConst::GUI_ARMYCONTROL);
+    ShowScene(ScriptConst::GUI_MINIMAP);
+    ShowScene(ScriptConst::GUI_PORTRAITS);
+    ShowScene(ScriptConst::GUI_QUICKBAR);
+    ShowScene(ScriptConst::GUI_NOTIFICATIONS);
 }
 
 // From src/GUI/0x00606CF0_GUI_DragonAgeGUISystem_CloseHud.cpp
@@ -493,13 +517,13 @@ void GUI::DragonAgeGUISystem::ShowHud()
 void GUI::DragonAgeGUISystem::CloseHud()
 {
     CloseContextMenu();
-    CloseScene(0x2f);
-    CloseScene(0x28);
-    CloseScene(0x1c);
-    CloseScene(0x2a);
-    CloseScene(0x2b);
-    CloseScene(0x29);
-    CloseScene(0x2c);
+    CloseScene(ScriptConst::GUI_FLOATY_LAYER);
+    CloseScene(ScriptConst::GUI_NAVBAR);
+    CloseScene(ScriptConst::GUI_ARMYCONTROL);
+    CloseScene(ScriptConst::GUI_MINIMAP);
+    CloseScene(ScriptConst::GUI_PORTRAITS);
+    CloseScene(ScriptConst::GUI_QUICKBAR);
+    CloseScene(ScriptConst::GUI_NOTIFICATIONS);
 }
 
 // From src/GUI/0x00606D50_GUI_DragonAgeGUISystem_HideHud.cpp
@@ -507,25 +531,31 @@ void GUI::DragonAgeGUISystem::CloseHud()
 void GUI::DragonAgeGUISystem::HideHud()
 {
     CloseContextMenu();
-    HideScene(0x2f);
-    HideScene(0x28);
-    HideScene(0x1c);
-    HideScene(0x2a);
-    HideScene(0x2b);
-    HideScene(0x29);
-    HideScene(0x2c);
+    HideScene(ScriptConst::GUI_FLOATY_LAYER);
+    HideScene(ScriptConst::GUI_NAVBAR);
+    HideScene(ScriptConst::GUI_ARMYCONTROL);
+    HideScene(ScriptConst::GUI_MINIMAP);
+    HideScene(ScriptConst::GUI_PORTRAITS);
+    HideScene(ScriptConst::GUI_QUICKBAR);
+    HideScene(ScriptConst::GUI_NOTIFICATIONS);
 }
 
 // From src/GUI/0x00606DB0_GUI_DragonAgeGUISystem_IsFullScreenPanelShown.cpp
 // FUNCTION: 0x00606DB0
 int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 {
-    if (((GUIScene *)Scene(0))->shown == false && ((GUIScene *)Scene(0x2e))->shown == false &&
-        ((GUIScene *)Scene(8))->shown == false && ((GUIScene *)Scene(9))->shown == false &&
-        ((GUIScene *)Scene(10))->shown == false && ((GUIScene *)Scene(0xd))->shown == false &&
-        ((GUIScene *)Scene(0xf))->shown == false && ((GUIScene *)Scene(0x10))->shown == false &&
-        ((GUIScene *)Scene(0x16))->shown == false && ((GUIScene *)Scene(0x17))->shown == false &&
-        ((GUIScene *)Scene(0x20))->shown == false && ((GUIScene *)Scene(0x26))->shown == false)
+    if (((GUIScene *)Scene(ScriptConst::GUI_CHARACTER_RECORD))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_LEVEL_UP))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_INVENTORY))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_JOURNAL))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_SPELLS_TALENTS))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_SKILLS))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_MAP))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_WORLD_MAP))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_CHANTERS))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_TACTICS))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_STORE))->shown == false &&
+        ((GUIScene *)Scene(ScriptConst::GUI_CRAFTING))->shown == false)
         return 0;
     return 1;
 }
@@ -538,7 +568,7 @@ bool GUI::DragonAgeGUISystem::Initialize(void *arg)
     GuiCommands::RegisterDragonAgeCommands(&scaleformManager->commands);
     EclipseGame *game = EclipseGame::Get();
     if (game->f1E8 != 0)
-        CacheScene(0x12);
+        CacheScene(ScriptConst::GUI_START_MENU);
     return bVar1;
 }
 
@@ -549,7 +579,7 @@ void GUI::DragonAgeGUISystem::SetShowBookBack(bool show)
     attr268.Set(show);
     if (!show)
     {
-        GUIBookback *b = static_cast<GUIBookback *>(Scene(0x3b));
+        GUIBookback *b = static_cast<GUIBookback *>(Scene(SceneBookback));
         if (b != 0)
         {
             b->SetShowContents(false);
@@ -565,16 +595,16 @@ void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()
     GameModeController *gmc = g_clientExoApp->gameModeController;
     switch (gmc->currentMode)
     {
-    case 3: {
-        GameModeGUI *gui = static_cast<GameModeGUI *>(gmc->modes[3]);
+    case ScriptConst::GM_GUI: {
+        GameModeGUI *gui = static_cast<GameModeGUI *>(gmc->modes[ScriptConst::GM_GUI]);
         if (gui != 0)
         {
             gui->SetFinished();
         }
         break;
     }
-    case 0xb: {
-        GameModeCharGen *cg = static_cast<GameModeCharGen *>(gmc->modes[0xb]);
+    case ScriptConst::GM_CHARGEN: {
+        GameModeCharGen *cg = static_cast<GameModeCharGen *>(gmc->modes[ScriptConst::GM_CHARGEN]);
         if (cg != 0)
         {
             SaveGame *sg = g_clientExoApp->saveGame;
@@ -595,18 +625,18 @@ void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()
 bool GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage(const ::SetFullScreenGUIMessage &message)
 {
     int screenId = SceneIdByName(message.name);
-    if (screenId != -1)
+    if (screenId != InvalidSceneId)
     {
         WorldMap *worldMap = g_clientExoApp->GetWorldMap();
-        if (screenId == 0x10 && worldMap != 0)
+        if (screenId == ScriptConst::GUI_WORLD_MAP && worldMap != 0)
         {
-            if (worldMap->GetGuiStatus() == 0)
+            if (worldMap->GetGuiStatus() == ScriptConst::WM_GUI_STATUS_NO_USE)
             {
                 return true;
             }
         }
-        g_clientExoApp->SetGameMode(3, 0, 0);
-        GameModeGUI *gm = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[3]);
+        g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
+        GameModeGUI *gm = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI]);
         if (gm != 0)
         {
             gm->SetScreen(screenId);
@@ -634,7 +664,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_HideFullScreenGUIMessage(const ::Hid
 // FUNCTION: 0x0060B300
 bool GUI::DragonAgeGUISystem::HandleMessage_ShowCraftingGUIMessage(const ::ShowCraftingGUIMessage &message)
 {
-    GUICrafting *crafting = static_cast<GUICrafting *>(Scene(0x26));
+    GUICrafting *crafting = static_cast<GUICrafting *>(Scene(ScriptConst::GUI_CRAFTING));
     if (crafting != 0)
     {
         unsigned int skillId = message.craftingSkillId;
@@ -712,12 +742,12 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage(const ::GUI
     {
         OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
         ECBase::ECString state(L"0");
-        GUIScene *scene = Scene(0x38);
+        GUIScene *scene = Scene(SceneCommunityFeatures);
         if (scene && scene->shown)
         {
             state.Assign(L"1");
         }
-        scene = Scene(0x34);
+        scene = Scene(SceneContentManager);
         if (scene && scene->shown)
         {
             state.Assign(L"2");
@@ -732,7 +762,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToOnlineProfileMessage(const ::GUI
 // FUNCTION: 0x0060B960
 bool GUI::DragonAgeGUISystem::HandleMessage_ShowItemSplitDialogMessage(const ::GUI::ShowItemSplitDialogMessage &message)
 {
-    GUIScene *scene = Scene(0x1e);
+    GUIScene *scene = Scene(ScriptConst::GUI_POPUP_LAYER);
     if (scene != 0)
     {
         if (!scene->shown)
@@ -754,7 +784,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_ShowItemSplitDialogMessage(const ::G
 // FUNCTION: 0x0060B9C0
 bool GUI::DragonAgeGUISystem::HandleMessage_SetSoundSetMessage(const ::SetSoundSetMessage &message)
 {
-    GUICharGen *g = dynamic_cast<GUICharGen *>(Scene(1));
+    GUICharGen *g = dynamic_cast<GUICharGen *>(Scene(ScriptConst::GUI_CHAR_GEN));
     if (g != 0)
     {
         CCCreature *c = g->paperdoll110->paperCreature.Get();
@@ -772,7 +802,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_SetSoundSetMessage(const ::SetSoundS
 // FUNCTION: 0x0060BA20
 bool GUI::DragonAgeGUISystem::HandleMessage_TestSoundSetMessage(const ::GUI::TestSoundSetMessage &message)
 {
-    GUICharGen *g = dynamic_cast<GUICharGen *>(Scene(1));
+    GUICharGen *g = dynamic_cast<GUICharGen *>(Scene(ScriptConst::GUI_CHAR_GEN));
     if (g != 0)
     {
         CCCreature *creature = g->paperdoll110->paperCreature.Get();
@@ -798,13 +828,14 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
         dialogBoxUp = true;
         GameModeController *gmc = g_clientExoApp->gameModeController;
         int mode = gmc->currentMode;
-        if (mode != 3 && mode != 8 && mode != 0xb && mode != 2)
+        if (mode != ScriptConst::GM_GUI && mode != ScriptConst::GM_PREGAME && mode != ScriptConst::GM_CHARGEN &&
+            mode != ScriptConst::GM_DEAD)
         {
-            g_clientExoApp->SetGameMode(3, 0, 0);
+            g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
             gmc = g_clientExoApp->gameModeController;
-            gm = static_cast<GameModeGUI *>(gmc->modes[3]);
+            gm = static_cast<GameModeGUI *>(gmc->modes[ScriptConst::GM_GUI]);
             if (gm)
-                gm->SetScreen(0x1e);
+                gm->SetScreen(ScriptConst::GUI_POPUP_LAYER);
         }
         GUI::ShowDialogBoxMessage msg;
         Messages::Send(&msg, this);
@@ -817,7 +848,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
 // FUNCTION: 0x0060BB60
 bool GUI::DragonAgeGUISystem::HandleMessage_ShowDialogBoxMessage(const ::GUI::ShowDialogBoxMessage &message)
 {
-    GUIScene *s = Scene(0x1e);
+    GUIScene *s = Scene(ScriptConst::GUI_POPUP_LAYER);
     if (s != 0)
     {
         if (!s->shown)
@@ -851,7 +882,7 @@ void GUI::DragonAgeGUISystem::SetDefaultCursorName(const ECBase::ECString &name)
 void GUI::DragonAgeGUISystem::OnGameModeChanged()
 {
     int gameMode = g_clientExoApp->GetGameMode();
-    if (gameMode == 0 || gameMode == 1)
+    if (gameMode == ScriptConst::GM_EXPLORE || gameMode == ScriptConst::GM_COMBAT)
     {
         ShowHud();
         CCModule *module = g_clientExoApp->GetModule();
@@ -870,20 +901,21 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
     }
     else
     {
-        bool bVar2 = (gameMode == 3 || gameMode == 0xb) && (char)IsFullScreenPanelShown();
-        bool bVar1 = gameMode == 3 && dialogBoxUp;
+        bool bVar2 =
+            (gameMode == ScriptConst::GM_GUI || gameMode == ScriptConst::GM_CHARGEN) && (char)IsFullScreenPanelShown();
+        bool bVar1 = gameMode == ScriptConst::GM_GUI && dialogBoxUp;
         bool bVar7 = false;
-        if (gameMode == 9)
+        if (gameMode == ScriptConst::GM_LOADING)
         {
-            GameMode *m = g_clientExoApp->gameModeController->modes[9];
+            GameMode *m = g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING];
             if (m != 0)
             {
-                bVar7 = m->GetLoadKind() == 3;
+                bVar7 = m->GetLoadKind() == LoadingKindSave;
             }
         }
         if (!bVar2 && !bVar1 && !bVar7)
         {
-            if (gameMode == 3)
+            if (gameMode == ScriptConst::GM_GUI)
             {
                 HideHud();
             }
@@ -893,14 +925,14 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
             }
             return;
         }
-        g_clientExoApp->guiSystem->ShowScene(0x28);
-        g_clientExoApp->guiSystem->ShowScene(0x1c);
-        g_clientExoApp->guiSystem->ShowScene(0x2a);
-        g_clientExoApp->guiSystem->ShowScene(0x2b);
-        g_clientExoApp->guiSystem->ShowScene(0x29);
-        g_clientExoApp->guiSystem->HideScene(0x2f);
+        g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_NAVBAR);
+        g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_ARMYCONTROL);
+        g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_MINIMAP);
+        g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_PORTRAITS);
+        g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_QUICKBAR);
+        g_clientExoApp->guiSystem->HideScene(ScriptConst::GUI_FLOATY_LAYER);
     }
-    g_clientExoApp->guiSystem->HideScene(0x2c);
+    g_clientExoApp->guiSystem->HideScene(ScriptConst::GUI_NOTIFICATIONS);
 }
 
 // From
@@ -908,7 +940,7 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
 // FUNCTION: 0x0060C530
 bool GUI::DragonAgeGUISystem::HandleMessage_ShowInventoryGUIMessage(const ::GUI::ShowInventoryGUIMessage &message)
 {
-    GUIInventory *scene = static_cast<GUIInventory *>(Scene(8));
+    GUIInventory *scene = static_cast<GUIInventory *>(Scene(ScriptConst::GUI_INVENTORY));
     if (scene != 0)
     {
         if (message.showContainer)
@@ -973,9 +1005,9 @@ bool GUI::DragonAgeGUISystem::HandleMessage_GoToLevelUpMessage(const ::GUI::GoTo
         unsigned int pv = mod->CGameObject_data.Get();
         CScriptEvent *ev = new CScriptEvent();
         ev->creator = pv;
-        ev->type = 0x18;
+        ev->type = ScriptConst::EVENT_TYPE_PLAYERLEVELUP;
         ev->SetObject(0, target);
-        g_clientExoApp->aiMaster->DeliverNow(pv, pv, 10, ev);
+        g_clientExoApp->aiMaster->DeliverNow(pv, pv, AIEventKindScript, ev);
     }
     return true;
 }
@@ -1022,7 +1054,7 @@ void GUI::DragonAgeGUISystem::SelectDefaultCharacter()
     CCCreature *c = g_clientExoApp->GetCreatureById(id);
     if (c != 0 && c->isSummonedCreature.Get())
     {
-        if (g_clientExoApp->GetGameMode() == 3)
+        if (g_clientExoApp->GetGameMode() == ScriptConst::GM_GUI)
         {
             int obj = c->GetSummonEffectObject();
             if (obj != -1)
@@ -2037,7 +2069,7 @@ void GUI::DragonAgeGUISystem::SetAllGuiHighlights(bool on)
 // FUNCTION: 0x0060EBD0
 void GUI::DragonAgeGUISystem::Unload()
 {
-    CloseScene(0x29);
+    CloseScene(ScriptConst::GUI_QUICKBAR);
     SetAllGuiHighlights(false);
     UncacheAllScenes();
 }
@@ -2143,7 +2175,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
             {
                 break;
             }
-            if (party->ForScript_GetFollowerState((*list)[index]) == 3)
+            if (party->ForScript_GetFollowerState((*list)[index]) == ScriptConst::FOLLOWER_STATE_UNAVAILABLE)
             {
                 break;
             }
@@ -2151,19 +2183,19 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
     } while (true);
 
     SetSelectedChar(*(unsigned int *)list->At(index));
-    GUIScene *scene = Scene(0);
+    GUIScene *scene = Scene(ScriptConst::GUI_CHARACTER_RECORD);
     if (scene != 0 && scene->shown && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
     {
         CGameObject *mod = g_clientExoApp->GetModule();
         unsigned int moduleId = mod->CGameObject_data.Get();
         CScriptEvent *ev = new CScriptEvent();
-        ev->type = 0x5f;
+        ev->type = ScriptConst::EVENT_TYPE_CHAR_RECORD_OPENED;
         ev->creator = moduleId;
         ev->SetObject(0, *(unsigned int *)list->At(index));
         AIMaster *ai = g_clientExoApp->aiMaster;
         if (ai != 0)
         {
-            ai->DeliverNow(moduleId, moduleId, 10, ev);
+            ai->DeliverNow(moduleId, moduleId, AIEventKindScript, ev);
         }
     }
 }
@@ -2230,7 +2262,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_PopGUIScreenMessage(const ::PopGUISc
 bool GUI::DragonAgeGUISystem::HandleMessage_ToggleFullScreenGUIMessage(const ::ToggleFullScreenGUIMessage &message)
 {
     int id = SceneIdByName(message.name);
-    if (id != -1)
+    if (id != InvalidSceneId)
     {
         if (fullScreens.InlineSize() != 0)
         {
@@ -2551,12 +2583,13 @@ void GUI::DragonAgeGUISystem::HideAndUnstack(int sceneId)
 bool GUI::DragonAgeGUISystem::HandleMessage_HideGUIScreenMessage(const ::HideGUIScreenMessage &message)
 {
     int id = SceneIdByName(message.screenNameStr);
-    if (id != -1)
+    if (id != InvalidSceneId)
     {
         HideAndUnstack(id);
         if (fullScreens.empty())
         {
-            GameModeGUI *gui = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[3]);
+            GameModeGUI *gui =
+                static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI]);
             if (gui != 0)
             {
                 gui->SetFinished();
@@ -2572,11 +2605,11 @@ bool GUI::DragonAgeGUISystem::HandleMessage_HideGUIScreenMessage(const ::HideGUI
 // FUNCTION: 0x0060FB50
 bool GUI::DragonAgeGUISystem::HandleMessage_DialogBoxClosedMessage(const ::GUI::DialogBoxClosedMessage &message)
 {
-    int id = 0x1e;
+    int id = ScriptConst::GUI_POPUP_LAYER;
     fullScreens.RemoveValue(id);
     if (fullScreens.empty())
     {
-        GameModeGUI *gui = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[3]);
+        GameModeGUI *gui = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI]);
         if (gui != 0)
         {
             gui->SetFinished();
@@ -2657,308 +2690,308 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem(const DragonAgeGUISystem &other)
 // FUNCTION: 0x00610820
 void GUI::DragonAgeGUISystem::ShowStartMenu()
 {
-    ShowScene(0x12);
+    ShowScene(ScriptConst::GUI_START_MENU);
 }
 
 // From src/GUI/0x00610830_GUI_DragonAgeGUISystem_CloseStartMenu.cpp
 // FUNCTION: 0x00610830
 void GUI::DragonAgeGUISystem::CloseStartMenu()
 {
-    CloseScene(0x12);
+    CloseScene(ScriptConst::GUI_START_MENU);
 }
 
 // From src/GUI/0x00610840_GUI_DragonAgeGUISystem_ShowLoading.cpp
 // FUNCTION: 0x00610840
 void GUI::DragonAgeGUISystem::ShowLoading()
 {
-    ShowScene(14);
+    ShowScene(ScriptConst::GUI_LOADING);
 }
 
 // From src/GUI/0x00610850_GUI_DragonAgeGUISystem_CloseLoading.cpp
 // FUNCTION: 0x00610850
 void GUI::DragonAgeGUISystem::CloseLoading()
 {
-    CloseScene(0xe);
+    CloseScene(ScriptConst::GUI_LOADING);
 }
 
 // From src/GUI/0x00610860_GUI_DragonAgeGUISystem_ShowConversation.cpp
 // FUNCTION: 0x00610860
 void GUI::DragonAgeGUISystem::ShowConversation()
 {
-    ShowScene(4);
+    ShowScene(ScriptConst::GUI_CONVERSATION);
 }
 
 // From src/GUI/0x00610870_GUI_DragonAgeGUISystem_CloseConversation.cpp
 // FUNCTION: 0x00610870
 void GUI::DragonAgeGUISystem::CloseConversation()
 {
-    CloseScene(4);
+    CloseScene(ScriptConst::GUI_CONVERSATION);
 }
 
 // From src/GUI/0x00610880_GUI_DragonAgeGUISystem_ShowSlideshow.cpp
 // FUNCTION: 0x00610880
 void GUI::DragonAgeGUISystem::ShowSlideshow()
 {
-    ShowScene(0x30);
+    ShowScene(ScriptConst::GUI_SLIDESHOW);
 }
 
 // From src/GUI/0x00610890_GUI_DragonAgeGUISystem_CloseSlideshow.cpp
 // FUNCTION: 0x00610890
 void GUI::DragonAgeGUISystem::CloseSlideshow()
 {
-    CloseScene(0x30);
+    CloseScene(ScriptConst::GUI_SLIDESHOW);
 }
 
 // From src/GUI/0x006108A0_GUI_DragonAgeGUISystem_ShowCutscene.cpp
 // FUNCTION: 0x006108A0
 void GUI::DragonAgeGUISystem::ShowCutscene()
 {
-    ShowScene(5);
+    ShowScene(ScriptConst::GUI_CUTSCENE);
 }
 
 // From src/GUI/0x006108B0_GUI_DragonAgeGUISystem_CloseCutscene.cpp
 // FUNCTION: 0x006108B0
 void GUI::DragonAgeGUISystem::CloseCutscene()
 {
-    CloseScene(5);
+    CloseScene(ScriptConst::GUI_CUTSCENE);
 }
 
 // From src/GUI/0x006108C0_GUI_DragonAgeGUISystem_ShowContextMenu.cpp
 // FUNCTION: 0x006108C0
 void GUI::DragonAgeGUISystem::ShowContextMenu()
 {
-    ShowScene(3);
+    ShowScene(ScriptConst::GUI_CONTEXT_MENU);
 }
 
 // From src/GUI/0x006108D0_GUI_DragonAgeGUISystem_CloseContextMenu.cpp
 // FUNCTION: 0x006108D0
 void GUI::DragonAgeGUISystem::CloseContextMenu()
 {
-    CloseScene(3);
+    CloseScene(ScriptConst::GUI_CONTEXT_MENU);
 }
 
 // From src/GUI/0x006108E0_GUI_DragonAgeGUISystem_ShowSceneId2.cpp
 // FUNCTION: 0x006108E0
 void GUI::DragonAgeGUISystem::ShowSceneId2()
 {
-    ShowScene(2);
+    ShowScene(ScriptConst::GUI_CONTAINER_INVENTORY);
 }
 
 // From src/GUI/0x006108F0_GUI_DragonAgeGUISystem_CloseSceneId2.cpp
 // FUNCTION: 0x006108F0
 void GUI::DragonAgeGUISystem::CloseSceneId2()
 {
-    CloseScene(2);
+    CloseScene(ScriptConst::GUI_CONTAINER_INVENTORY);
 }
 
 // From src/GUI/0x00610900_GUI_DragonAgeGUISystem_ShowInventory.cpp
 // FUNCTION: 0x00610900
 void GUI::DragonAgeGUISystem::ShowInventory()
 {
-    ShowScene(8);
+    ShowScene(ScriptConst::GUI_INVENTORY);
 }
 
 // From src/GUI/0x00610910_GUI_DragonAgeGUISystem_CloseInventory.cpp
 // FUNCTION: 0x00610910
 void GUI::DragonAgeGUISystem::CloseInventory()
 {
-    CloseScene(8);
+    CloseScene(ScriptConst::GUI_INVENTORY);
 }
 
 // From src/GUI/0x00610920_GUI_DragonAgeGUISystem_ShowJournal.cpp
 // FUNCTION: 0x00610920
 void GUI::DragonAgeGUISystem::ShowJournal()
 {
-    ShowScene(9);
+    ShowScene(ScriptConst::GUI_JOURNAL);
 }
 
 // From src/GUI/0x00610930_GUI_DragonAgeGUISystem_CloseJournal.cpp
 // FUNCTION: 0x00610930
 void GUI::DragonAgeGUISystem::CloseJournal()
 {
-    CloseScene(9);
+    CloseScene(ScriptConst::GUI_JOURNAL);
 }
 
 // From src/GUI/0x00610940_GUI_DragonAgeGUISystem_ShowSpellsTalents.cpp
 // FUNCTION: 0x00610940
 void GUI::DragonAgeGUISystem::ShowSpellsTalents()
 {
-    ShowScene(10);
+    ShowScene(ScriptConst::GUI_SPELLS_TALENTS);
 }
 
 // From src/GUI/0x00610950_GUI_DragonAgeGUISystem_CloseSpellsTalents.cpp
 // FUNCTION: 0x00610950
 void GUI::DragonAgeGUISystem::CloseSpellsTalents()
 {
-    CloseScene(10);
+    CloseScene(ScriptConst::GUI_SPELLS_TALENTS);
 }
 
 // From src/GUI/0x00610960_GUI_DragonAgeGUISystem_ShowSkills.cpp
 // FUNCTION: 0x00610960
 void GUI::DragonAgeGUISystem::ShowSkills()
 {
-    ShowScene(0xd);
+    ShowScene(ScriptConst::GUI_SKILLS);
 }
 
 // From src/GUI/0x00610970_GUI_DragonAgeGUISystem_CloseSkills.cpp
 // FUNCTION: 0x00610970
 void GUI::DragonAgeGUISystem::CloseSkills()
 {
-    CloseScene(0xd);
+    CloseScene(ScriptConst::GUI_SKILLS);
 }
 
 // From src/GUI/0x00610980_GUI_DragonAgeGUISystem_ShowOptions.cpp
 // FUNCTION: 0x00610980
 void GUI::DragonAgeGUISystem::ShowOptions()
 {
-    ShowScene(0x11);
+    ShowScene(ScriptConst::GUI_OPTIONS);
 }
 
 // From src/GUI/0x00610990_GUI_DragonAgeGUISystem_CloseOptions.cpp
 // FUNCTION: 0x00610990
 void GUI::DragonAgeGUISystem::CloseOptions()
 {
-    CloseScene(0x11);
+    CloseScene(ScriptConst::GUI_OPTIONS);
 }
 
 // From src/GUI/0x006109A0_GUI_DragonAgeGUISystem_ShowMap.cpp
 // FUNCTION: 0x006109A0
 void GUI::DragonAgeGUISystem::ShowMap()
 {
-    ShowScene(0xf);
+    ShowScene(ScriptConst::GUI_MAP);
 }
 
 // From src/GUI/0x006109B0_GUI_DragonAgeGUISystem_CloseMap.cpp
 // FUNCTION: 0x006109B0
 void GUI::DragonAgeGUISystem::CloseMap()
 {
-    CloseScene(0xf);
+    CloseScene(ScriptConst::GUI_MAP);
 }
 
 // From src/GUI/0x006109C0_GUI_DragonAgeGUISystem_ShowWorldMap.cpp
 // FUNCTION: 0x006109C0
 void GUI::DragonAgeGUISystem::ShowWorldMap()
 {
-    ShowScene(0x10);
+    ShowScene(ScriptConst::GUI_WORLD_MAP);
 }
 
 // From src/GUI/0x006109D0_GUI_DragonAgeGUISystem_CloseWorldMap.cpp
 // FUNCTION: 0x006109D0
 void GUI::DragonAgeGUISystem::CloseWorldMap()
 {
-    CloseScene(0x10);
+    CloseScene(ScriptConst::GUI_WORLD_MAP);
 }
 
 // From src/GUI/0x006109E0_GUI_DragonAgeGUISystem_ShowFadeMap.cpp
 // FUNCTION: 0x006109E0
 void GUI::DragonAgeGUISystem::ShowFadeMap()
 {
-    ShowScene(0x1f);
+    ShowScene(ScriptConst::GUI_FADE_MAP);
 }
 
 // From src/GUI/0x006109F0_GUI_DragonAgeGUISystem_CloseFadeMap.cpp
 // FUNCTION: 0x006109F0
 void __thiscall GUI::DragonAgeGUISystem::CloseFadeMap()
 {
-    CloseScene(0x1f);
+    CloseScene(ScriptConst::GUI_FADE_MAP);
 }
 
 // From src/GUI/0x00610A00_GUI_DragonAgeGUISystem_ShowCharacterRecord.cpp
 // FUNCTION: 0x00610A00
 void GUI::DragonAgeGUISystem::ShowCharacterRecord()
 {
-    ShowScene(0);
+    ShowScene(ScriptConst::GUI_CHARACTER_RECORD);
 }
 
 // From src/GUI/0x00610A10_GUI_DragonAgeGUISystem_CloseCharacterRecord.cpp
 // FUNCTION: 0x00610A10
 void GUI::DragonAgeGUISystem::CloseCharacterRecord()
 {
-    CloseScene(0);
+    CloseScene(ScriptConst::GUI_CHARACTER_RECORD);
 }
 
 // From src/GUI/0x00610A20_GUI_DragonAgeGUISystem_ShowCharGen.cpp
 // FUNCTION: 0x00610A20
 void GUI::DragonAgeGUISystem::ShowCharGen()
 {
-    ShowScene(1);
+    ShowScene(ScriptConst::GUI_CHAR_GEN);
 }
 
 // From src/GUI/0x00610A30_GUI_DragonAgeGUISystem_CloseCharGen.cpp
 // FUNCTION: 0x00610A30
 void GUI::DragonAgeGUISystem::CloseCharGen()
 {
-    CloseScene(1);
+    CloseScene(ScriptConst::GUI_CHAR_GEN);
 }
 
 // From src/GUI/0x00610A40_GUI_DragonAgeGUISystem_ShowLevelUp.cpp
 // FUNCTION: 0x00610A40
 void GUI::DragonAgeGUISystem::ShowLevelUp()
 {
-    ShowScene(0x2e);
+    ShowScene(ScriptConst::GUI_LEVEL_UP);
 }
 
 // From src/GUI/0x00610A50_GUI_DragonAgeGUISystem_CloseLevelUp.cpp
 // FUNCTION: 0x00610A50
 void GUI::DragonAgeGUISystem::CloseLevelUp()
 {
-    CloseScene(0x2e);
+    CloseScene(ScriptConst::GUI_LEVEL_UP);
 }
 
 // From src/GUI/0x00610A60_GUI_DragonAgeGUISystem_ShowChanters.cpp
 // FUNCTION: 0x00610A60
 void GUI::DragonAgeGUISystem::ShowChanters()
 {
-    ShowScene(0x16);
+    ShowScene(ScriptConst::GUI_CHANTERS);
 }
 
 // From src/GUI/0x00610A70_GUI_DragonAgeGUISystem_CloseChanters.cpp
 // FUNCTION: 0x00610A70
 void GUI::DragonAgeGUISystem::CloseChanters()
 {
-    CloseScene(0x16);
+    CloseScene(ScriptConst::GUI_CHANTERS);
 }
 
 // From src/GUI/0x00610A80_GUI_DragonAgeGUISystem_ShowDeathScreen.cpp
 // FUNCTION: 0x00610A80
 void GUI::DragonAgeGUISystem::ShowDeathScreen()
 {
-    ShowScene(0x13);
+    ShowScene(ScriptConst::GUI_DEATH_SCREEN);
 }
 
 // From src/GUI/0x00610A90_GUI_DragonAgeGUISystem_CloseDeathScreen.cpp
 // FUNCTION: 0x00610A90
 bool GUI::DragonAgeGUISystem::CloseDeathScreen()
 {
-    return CloseScene(0x13);
+    return CloseScene(ScriptConst::GUI_DEATH_SCREEN);
 }
 
 // From src/GUI/0x00610AA0_GUI_DragonAgeGUISystem_ShowTactics.cpp
 // FUNCTION: 0x00610AA0
 bool GUI::DragonAgeGUISystem::ShowTactics()
 {
-    return ShowScene(0x17);
+    return ShowScene(ScriptConst::GUI_TACTICS);
 }
 
 // From src/GUI/0x00610AB0_GUI_DragonAgeGUISystem_CloseTactics.cpp
 // FUNCTION: 0x00610AB0
 bool GUI::DragonAgeGUISystem::CloseTactics()
 {
-    return CloseScene(0x17);
+    return CloseScene(ScriptConst::GUI_TACTICS);
 }
 
 // From src/GUI/0x00610AC0_GUI_DragonAgeGUISystem_ShowPartyPicker.cpp
 // FUNCTION: 0x00610AC0
 bool GUI::DragonAgeGUISystem::ShowPartyPicker()
 {
-    return ShowScene(0x1b);
+    return ShowScene(ScriptConst::GUI_PARTY_PICKER);
 }
 
 // From src/GUI/0x00610AD0_GUI_DragonAgeGUISystem_ClosePartyPicker.cpp
 // FUNCTION: 0x00610AD0
 bool GUI::DragonAgeGUISystem::ClosePartyPicker()
 {
-    return CloseScene(0x1b);
+    return CloseScene(ScriptConst::GUI_PARTY_PICKER);
 }
 
 // From src/GUI/0x00610B10_GUI_DragonAgeGUISystem_GetClassInfo.cpp
@@ -3003,7 +3036,7 @@ void GUI::DragonAgeGUISystem::ShowAndPushScene(int sceneId)
 bool GUI::DragonAgeGUISystem::HandleMessage_PushGUIScreenMessage(const ::PushGUIScreenMessage &message)
 {
     int sceneId = SceneIdByName(message.name);
-    if (sceneId != -1)
+    if (sceneId != InvalidSceneId)
     {
         ShowAndPushScene(sceneId);
         return true;
@@ -3078,7 +3111,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage_DisplayLastFullScreenGUIMessage(
     const ::DisplayLastFullScreenGUIMessage &message_)
 {
     int message = (int)&message_;
-    g_clientExoApp->SetGameMode(3, 0, 0);
+    g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
     ShowOnlyFullScreen(lastRingFullScreen);
     return true;
 }

@@ -28,6 +28,8 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/Morph.h"
@@ -667,9 +669,9 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
             {
                 Gff4::StructReader root;
                 iv.GetRootStructReader(&root);
-                Gff4::StructReader head = root.ReadStructById(0x3d0f4);
+                Gff4::StructReader head = root.ReadStructById(Gff4::FieldId::CharMOP);
                 LoadHeadPresetFile(&head, false);
-                ReadTextStorage text(&root, 0x3d0fd, ECBase::ECString());
+                ReadTextStorage text(&root, Gff4::FieldId::CharHeadName, ECBase::ECString());
                 int idx = GetHeroRaceGenderIndex();
                 void *cfg = CharGenMorphConfig::Get();
                 ECBase::ECDynArray<ECBase::ECString> *vec =
@@ -1807,11 +1809,11 @@ int GUI::GUIPaperdoll::GetRaceGenderIndex(CCCreature *creature)
     switch (creature->GetRacialType())
     {
     case 1:
-        return (creature->GetGender() != 1) + 2;
+        return (creature->GetGender() != ScriptConst::GENDER_MALE) + 2;
     case 2:
-        return (creature->GetGender() != 1) + 4;
+        return (creature->GetGender() != ScriptConst::GENDER_MALE) + 4;
     default:
-        return creature->GetGender() != 1;
+        return creature->GetGender() != ScriptConst::GENDER_MALE;
     }
 }
 
@@ -2654,40 +2656,40 @@ void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
     Gff4::BlockRef local = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
     if (local.block == 0)
         return;
-    if (local.HasField(0x3fcc))
+    if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPitch))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(0x3fcc, &q->f58);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPitch, &q->f58);
     }
-    if (local.HasField(0x3fcd))
+    if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitYaw))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(0x3fcd, &q->f5c);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitYaw, &q->f5c);
     }
-    if (local.HasField(0x3fd0))
+    if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitDistance))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(0x3fd0, &q->f60);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitDistance, &q->f60);
     }
-    if (local.HasField(0x3fd1))
+    if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionH))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(0x3fd1, &q->f64);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionH, &q->f64);
     }
-    if (local.HasField(0x3fd2))
+    if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitPositionV))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(0x3fd2, &q->f68);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitPositionV, &q->f68);
     }
-    if (local.HasField(0x3fce))
+    if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitTint))
     {
         v = paperCreature.Get()->portraitProperties.Get()->portraitTint.Get();
-        local.SetFloat(0x3fce, &v);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitTint, &v);
     }
-    if (local.HasField(0x3fcf))
+    if (local.HasField(Gff4::FieldId::SavegamePlayerPortraitExpression))
     {
         PortraitProperties *q = paperCreature.Get()->portraitProperties.Get();
-        local.SetFloat(0x3fcf, &q->expressionTime);
+        local.SetFloat(Gff4::FieldId::SavegamePlayerPortraitExpression, &q->expressionTime);
     }
 }
 
@@ -4253,7 +4255,7 @@ void GUI::GUIPaperdoll::BuildMorphRecipe(HeadPreset *recipe)
     }
 
     unsigned char g = sourceCreature->GetGender();
-    if (g == 1)
+    if (g == ScriptConst::GENDER_MALE)
     {
         SetBlushColor(0.0f);
         SetEyeShadowColor(0.0f);

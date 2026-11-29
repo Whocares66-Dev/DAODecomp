@@ -15,39 +15,39 @@ int D3DDriver::GetFormatColorBits(int format)
 {
     switch (format)
     {
-    case 0x14:
+    case D3DFMT_R8G8B8:
         return 8;
-    case 0x15:
+    case D3DFMT_A8R8G8B8:
         return 8;
-    case 0x16:
+    case D3DFMT_X8R8G8B8:
         return 8;
-    case 0x17:
+    case D3DFMT_R5G6B5:
         return 5;
-    case 0x18:
+    case D3DFMT_X1R5G5B5:
         return 5;
-    case 0x19:
+    case D3DFMT_A1R5G5B5:
         return 5;
-    case 0x1a:
+    case D3DFMT_A4R4G4B4:
         return 4;
-    case 0x1b:
+    case D3DFMT_R3G3B2:
         return 2;
-    case 0x1c:
+    case D3DFMT_A8:
         return 0;
-    case 0x1d:
+    case D3DFMT_A8R3G3B2:
         return 2;
-    case 0x1e:
+    case D3DFMT_X4R4G4B4:
         return 4;
-    case 0x1f:
+    case D3DFMT_A2B10G10R10:
         return 10;
-    case 0x20:
+    case D3DFMT_A8B8G8R8:
         return 8;
-    case 0x21:
+    case D3DFMT_X8B8G8R8:
         return 0;
-    case 0x22:
+    case D3DFMT_G16R16:
         return 0;
-    case 0x23:
+    case D3DFMT_A2R10G10B10:
         return 10;
-    case 0x24:
+    case D3DFMT_A16B16G16R16:
         return 0x10;
     default:
         return 0;
@@ -68,18 +68,18 @@ int D3DDriver::GetFormatDepthBits(int format)
 {
     switch (format)
     {
-    case 0x47:
-    case 0x52:
+    case D3DFMT_D32:
+    case D3DFMT_D32F_LOCKABLE:
         return 0x20;
-    case 0x4b:
-    case 0x4d:
-    case 0x4f:
-    case 0x53:
+    case D3DFMT_D24S8:
+    case D3DFMT_D24X8:
+    case D3DFMT_D24X4S4:
+    case D3DFMT_D24FS8:
         return 0x18;
-    case 0x46:
-    case 0x50:
+    case D3DFMT_D16_LOCKABLE:
+    case D3DFMT_D16:
         return 0x10;
-    case 0x49:
+    case D3DFMT_D15S1:
         return 0xf;
     default:
         return 0;
@@ -97,18 +97,18 @@ unsigned D3DDriver::GetFormatStencilBits(unsigned format)
 {
     switch (format)
     {
-    case 70:
-    case 71:
-    case 77:
-    case 80:
-    case 82:
+    case D3DFMT_D16_LOCKABLE:
+    case D3DFMT_D32:
+    case D3DFMT_D24X8:
+    case D3DFMT_D16:
+    case D3DFMT_D32F_LOCKABLE:
         return 0;
-    case 73:
+    case D3DFMT_D15S1:
         return 1;
-    case 79:
+    case D3DFMT_D24X4S4:
         return 4;
-    case 75:
-    case 83:
+    case D3DFMT_D24S8:
+    case D3DFMT_D24FS8:
         return 8;
     case 72:
     case 74:
@@ -146,13 +146,14 @@ typedef int(__stdcall *CheckDeviceFormatFn)(void *self, int a, int b, int c, uns
 // FUNCTION: 0x008655B0
 bool __stdcall D3DDriver::IsShaderModel2Capable(Interface *d3d, Adapter *a2, int a3, int a4, int a5)
 {
-    if (a2->vsVersion < 0xfffe0200)
+    if (a2->vsVersion < D3DVS_VERSION(2, 0))
         return false;
-    if (a2->psVersion < 0xffff0200)
+    if (a2->psVersion < D3DPS_VERSION(2, 0))
         return false;
     if (a2->field118 < 0x80)
         return false;
-    ((CheckDeviceFormatFn)d3d->vtbl[10])(d3d, a2->field4, a2->field0, a3, 0x80000, 3, a4);
+    ((CheckDeviceFormatFn)d3d->vtbl[10])(d3d, a2->field4, a2->field0, a3, D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING,
+                                         D3DRTYPE_TEXTURE, a4);
     return true;
 }
 
@@ -179,12 +180,12 @@ void __stdcall ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src);
 // FUNCTION: 0x00865610
 void __stdcall D3DDriver::ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src)
 {
-    if ((src->caps & 0x10000) == 0 || src->swVertexCap < 0xfffe0101u)
-        out->flags = 0x20;
+    if ((src->caps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) == 0 || src->swVertexCap < D3DVS_VERSION(1, 1))
+        out->flags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
     else
-        out->flags = 0x40;
-    if ((src->caps & 0x100000) != 0 && (out->flags & 0x20) != 0)
-        out->flags |= 0x10;
+        out->flags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+    if ((src->caps & D3DDEVCAPS_PUREDEVICE) != 0 && (out->flags & D3DCREATE_SOFTWARE_VERTEXPROCESSING) != 0)
+        out->flags |= D3DCREATE_PUREDEVICE;
 }
 
 // From src/Rendering/0x008699E0_D3DDriver_GetVertexElementTypeSize.cpp

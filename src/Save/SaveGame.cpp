@@ -43,12 +43,24 @@
 #include "CCTriggerAudioReverb.h"
 #include "CCTriggerAudioVolume.h"
 #include "CCTriggerAudioMusicVolume.h"
+#include "Gff4/FieldIds.h"
 #ifdef CreateFile
 #undef CreateFile
 #endif
 #ifdef CreateMetaFile
 #undef CreateMetaFile
 #endif
+
+namespace
+{
+enum SaveKind
+{
+    ManualSave = 0,
+    AutoSave = 1,
+    QuickSave = 2,
+    PostCampaignSave = 3,
+};
+} // namespace
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -153,13 +165,13 @@ ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
 {
     switch (kind)
     {
-    case 0:
+    case ManualSave:
         return ECBase::ECString(L"Slot_");
-    case 1:
+    case AutoSave:
         return ECBase::ECString(L"AutoSave_");
-    case 2:
+    case QuickSave:
         return ECBase::ECString(L"QuickSave_");
-    case 3:
+    case PostCampaignSave:
         return ECBase::ECString(L"PostCampaign_");
     default:
         return ECBase::ECString(L"");
@@ -201,7 +213,7 @@ void SaveGame::GetCampaignStruct(void *outHandle)
         Gff4::BlockRef root = saveFile->GetRootRef();
         if (root.block != 0)
         {
-            Gff4::BlockRef s = root.GetStructField(0x3e80);
+            Gff4::BlockRef s = root.GetStructField(Gff4::FieldId::SavegameCampaign);
             if (s.block != 0)
             {
                 *(Gff4::BlockRef *)outHandle = s;
@@ -224,7 +236,7 @@ void SaveGame::GetPartyListStruct(void *outHandle)
         Gff4::BlockRef root = saveFile->GetRootRef();
         if (root.block != 0)
         {
-            Gff4::BlockRef party = root.GetStructField(0x3e83);
+            Gff4::BlockRef party = root.GetStructField(Gff4::FieldId::SavegamePartyList);
             if (party.block != 0)
             {
                 *(Gff4::BlockRef *)outHandle = party;
@@ -246,7 +258,7 @@ void SaveGame::GetPlayerCharStruct(void *outHandle)
         Gff4::BlockRef root = saveFile->GetRootRef();
         if (root.block != 0)
         {
-            Gff4::BlockRef r = root.GetStructField(0x3e82);
+            Gff4::BlockRef r = root.GetStructField(Gff4::FieldId::SavegamePlayerchar);
             if (r.block != 0)
             {
                 *(Gff4::BlockRef *)outHandle = r;
@@ -268,7 +280,7 @@ void SaveGame::GetGameStateStruct(void *outHandle)
         Gff4::BlockRef r = saveFile->GetRootRef();
         if (r.block != 0)
         {
-            Gff4::BlockRef s = r.GetStructField(0x3e85);
+            Gff4::BlockRef s = r.GetStructField(Gff4::FieldId::SavegameGameState);
             if (s.block != 0)
             {
                 *(Gff4::BlockRef *)outHandle = s;
@@ -290,7 +302,7 @@ Gff4::BlockRef *SaveGame::GetVersionStruct(void *outHandle)
         Gff4::BlockRef root = saveFile->GetRootRef();
         if (root.block != 0)
         {
-            Gff4::BlockRef v = root.GetStructField(0x3e84);
+            Gff4::BlockRef v = root.GetStructField(Gff4::FieldId::SavegameVersion);
             if (v.block != 0)
             {
                 *(Gff4::BlockRef *)outHandle = v;
@@ -342,7 +354,7 @@ void SaveGame::GetStorySoFarStruct(void *outHandle)
         Gff4::BlockRef root = saveFile->GetRootRef();
         if (root.block != 0)
         {
-            Gff4::BlockRef story = root.GetStructField(0x3e88);
+            Gff4::BlockRef story = root.GetStructField(Gff4::FieldId::SavegameStorySoFar);
             if (story.block != 0)
             {
                 unsigned int *o = (unsigned int *)outHandle;
@@ -367,10 +379,10 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
         Gff4::BlockRef root = saveFile->GetRootRef();
         if (root.block != 0)
         {
-            Gff4::BlockRef r = root.GetStructField(0x3e82);
+            Gff4::BlockRef r = root.GetStructField(Gff4::FieldId::SavegamePlayerchar);
             if (r.block != 0)
             {
-                Gff4::Handle ref = r.GetReferenceField(0x3f50);
+                Gff4::Handle ref = r.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
                 Gff4::BlockRef h;
                 if (ref.block != 0)
                 {
@@ -382,7 +394,7 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
                 }
                 else
                 {
-                    h = r.GetStructField(0x3f50);
+                    h = r.GetStructField(Gff4::FieldId::SavegamePlayerCharChar);
                 }
                 if (h.block == 0)
                 {
@@ -409,14 +421,14 @@ void SaveGame::StampVersion()
     {
         int v = EngineServices::GetBuildVersion();
         local_10 = ((int)(((Stub *)v)->GetDword_0x0()));
-        ((Gff4::BlockRef *)local_c)->SetInt32(0x4182, &local_10);
+        ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameBuildNumber, &local_10);
         local_10 = 1;
-        ((Gff4::BlockRef *)local_c)->SetInt32(0x4183, &local_10);
-        bool bVar1 = ((Gff4::BlockRef *)local_c)->HasField(0x3e87);
+        ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
+        bool bVar1 = ((Gff4::BlockRef *)local_c)->HasField(Gff4::FieldId::SavegameCheatUsed);
         if (bVar1)
         {
             local_11 = 0;
-            ((Gff4::BlockRef *)local_c)->SetUInt8(0x3e87, &local_11);
+            ((Gff4::BlockRef *)local_c)->SetUInt8(Gff4::FieldId::SavegameCheatUsed, &local_11);
         }
     }
 }
@@ -431,10 +443,10 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
     {
         int v = EngineServices::GetBuildVersion();
         ((Stub *)v)->GetDword_0x0();
-        if (ref.HasField(0x3e87))
+        if (ref.HasField(Gff4::FieldId::SavegameCheatUsed))
         {
             flag = 1;
-            ref.SetUInt8(0x3e87, &flag);
+            ref.SetUInt8(Gff4::FieldId::SavegameCheatUsed, &flag);
         }
     }
 }
@@ -449,7 +461,7 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, void *b)
     if (handle.block != 0)
     {
         Gff4::BlockRef list;
-        handle.GetStructListField(&list, 0x424a);
+        handle.GetStructListField(&list, Gff4::FieldId::SavegameStorySoFarEventList);
         if (list.block != 0)
         {
             Gff4::BlockRef stamp;
@@ -467,11 +479,11 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, void *b)
                 {
                     *(unsigned int *)&t = app->player->ForScript_GetPlayTime();
                 }
-                entry.SetUInt32(0x424b, &a);
-                entry.SetUInt32(0x424c, &t);
+                entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarEventID, &a);
+                entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, &t);
                 t = *(unsigned long long *)&stamp;
-                entry.SetUInt64(0x424d, &t);
-                entry.SetStringById(0x424e, b);
+                entry.SetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, &t);
+                entry.SetStringById(Gff4::FieldId::SavegameStorySoFarScreenshot, b);
             }
         }
     }
@@ -515,12 +527,13 @@ void *SaveGame::GetCampaignResource(void *outString)
         Gff4::StructReader field;
         {
             int tmpl[4];
-            Gff4::Field *desc = static_cast<Gff4::Field *>(root.GetTemplateView(&tmpl)->FindFieldById(16000));
+            Gff4::Field *desc =
+                static_cast<Gff4::Field *>(root.GetTemplateView(&tmpl)->FindFieldById(Gff4::FieldId::SavegameCampaign));
             root.GetStructField(&field, desc);
         }
         if (field.dataPtr != 0)
         {
-            field.ReadWStringById(outString, 0x3e8e, &ECBase::ECString());
+            field.ReadWStringById(outString, Gff4::FieldId::SavegameCampaignResource, &ECBase::ECString());
             return outString;
         }
     }
@@ -550,19 +563,23 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
     if (root.dataPtr == 0)
         goto fail;
     {
-        void *fld = reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(&tv))->FindFieldById(0x3e84);
+        void *fld = reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(&tv))
+                        ->FindFieldById(Gff4::FieldId::SavegameVersion);
         Gff4::StructReader section = root.GetStructField(static_cast<Gff4::Field *>(fld));
         if (section.dataPtr == 0)
             goto fail;
         {
             data = (void *)minVer;
-            void *f1 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))->FindFieldById(0x4182);
+            void *f1 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))
+                           ->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
             minVer = section.ReadDword((unsigned int *)f1, (unsigned int *)&data);
             data = (void *)0xffffffff;
-            void *f2 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))->FindFieldById(0x4183);
+            void *f2 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))
+                           ->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
             int r2 = section.ReadDword((unsigned int *)f2, (unsigned int *)&data);
             *(unsigned char *)&data = 0;
-            void *f3 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))->FindFieldById(0x3e87);
+            void *f3 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))
+                           ->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
             section.ReadByte(f3, (unsigned char *)&data);
             if (r2 == -1)
                 goto fail;
@@ -736,23 +753,23 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
     lang = lang.ToLowerAscii();
     unsigned int id;
     if (lang == L"fr-fr")
-        id = 0x4026;
+        id = Gff4::FieldId::StructSavegameAddinFRFR;
     else if (lang == L"it-it")
-        id = 0x4027;
+        id = Gff4::FieldId::StructSavegameAddinITIT;
     else if (lang == L"de-de")
-        id = 0x4028;
+        id = Gff4::FieldId::StructSavegameAddinDEDE;
     else if (lang == L"es-es")
-        id = 0x4029;
+        id = Gff4::FieldId::StructSavegameAddinESES;
     else if (lang == L"pl-pl")
-        id = 0x402a;
+        id = Gff4::FieldId::StructSavegameAddinPLPL;
     else if (lang == L"ru-ru")
-        id = 0x402b;
+        id = Gff4::FieldId::StructSavegameAddinRURU;
     else if (lang == L"pseudo")
-        id = 0x402c;
+        id = Gff4::FieldId::StructSavegameAddinPseudo;
     else if (lang == L"cs-cz")
-        id = 0x402d;
+        id = Gff4::FieldId::StructSavegameAddinCSCZ;
     else
-        id = (lang == L"hu-hu" ? 9 : 0) + 0x4025;
+        id = lang == L"hu-hu" ? Gff4::FieldId::StructSavegameAddinHUHU : Gff4::FieldId::StructSavegameAddinENUS;
 
     if (image.unk0 != 0 && image.unk4 > 0x1c && ((unsigned int *)image.unk0)[0] == 0x20464647 &&
         ((unsigned int *)image.unk0)[1] == 0x302e3456)
@@ -761,11 +778,12 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
         image.GetRootStructReader(&root);
         if (root.dataPtr != 0)
         {
-            Gff4::Field *field = root.GetTemplateView(&readers.tmpView)->FindFieldById(0x3e86);
+            Gff4::Field *field =
+                root.GetTemplateView(&readers.tmpView)->FindFieldById(Gff4::FieldId::SavegameAddinsList);
             if ((GetFieldFlags(field) & 1) != 0)
             {
                 Gff4::ListReader &list = *new (readers.listStorage) Gff4::ListReader;
-                root.ReadListById(&list, 0x3e86);
+                root.ReadListById(&list, Gff4::FieldId::SavegameAddinsList);
                 if (list.listAddress != 0)
                 {
                     count = *(unsigned int *)list.listAddress;
@@ -773,7 +791,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                     for (unsigned int i = 0; i < count; i++)
                     {
                         static_cast<AddInNames *>(addIns->At(i))->first =
-                            ((list.*getStruct)(i).*readText)(0x4024, ECBase::ECString());
+                            ((list.*getStruct)(i).*readText)(Gff4::FieldId::StructSavegameAddinUID, ECBase::ECString());
                         static_cast<AddInNames *>(addIns->At(i))->second =
                             ((list.*getStruct)(i).*readText)(id, ECBase::ECString());
                         if (static_cast<AddInNames *>(addIns->At(i))->second.size() == 0)
@@ -788,7 +806,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
             else
             {
                 Gff4::ListReader &oldList = *new (readers.oldListStorage) Gff4::ListReader;
-                root.GetListReaderById(&oldList, 0x3e86);
+                root.GetListReaderById(&oldList, Gff4::FieldId::SavegameAddinsList);
                 if (oldList.listAddress != 0 && oldList.imageAddress != 0xffffffff)
                 {
                     unsigned int count = *(unsigned int *)(oldList.imageAddress + oldList.listAddress);
@@ -811,16 +829,16 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
 unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template t(0);
-    AddMetaField(t, 0x41a7, 0xe);
-    AddMetaField(t, 0x41a0, 0xe);
-    AddMetaField(t, 0x407f, 0xe);
-    AddMetaField(t, 0x41a1, 5);
-    AddMetaField(t, 0x41a2, 5);
-    AddMetaField(t, 0x41a3, 5);
-    AddMetaField(t, 0x41a4, 5);
-    AddMetaField(t, 0x41a5, 5);
-    AddMetaField(t, 0x41a6, 5);
-    AddMetaField(t, 0x41a8, 0xe);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaName, 0xe);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaAreaName, 0xe);
+    AddMetaField(t, Gff4::FieldId::SavegameJournalStoryText, 0xe);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaTimePlayed, 5);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaLevel, 5);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaClass, 5);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaGender, 5);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaRace, 5);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaBackground, 5);
+    AddMetaField(t, Gff4::FieldId::SavegameMetaSaveName, 0xe);
     AddMetaField(t, 0x41a9, 0xe);
     AddMetaField(t, 0x41aa, 0xe);
     file->DefineRootTemplate(&t);
@@ -834,9 +852,9 @@ unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
     unsigned int uVar1 = AIMaster::DefineSaveStruct(file);
     unsigned int uVar2 = EC::WorldTimer::DefineSaveStruct(file);
     Gff4::Template tmpl(0x54534d47);
-    AddFieldInline(tmpl, 0x413c, uVar2 | 0x40000000);
-    AddFieldInline(tmpl, 0x40fc, uVar1 | 0x40000000);
-    AddFieldInline(tmpl, 0x40f2, 5U);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameWorldTimer, uVar2 | 0x40000000);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameAIMaster, uVar1 | 0x40000000);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameEffectStartingID, 5U);
     return file->AddTemplate(&tmpl);
 }
 
@@ -845,9 +863,9 @@ unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
 unsigned int SaveGame::BuildVersionTemplate(void *file)
 {
     Gff4::Template tmpl(0x53524556);
-    AddFieldInline(tmpl, 0x4182, 5U);
-    AddFieldInline(tmpl, 0x4183, 5U);
-    AddFieldInline(tmpl, 0x3e87, 0U);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameBuildNumber, 5U);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameSaveVersionInternal, 5U);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameCheatUsed, 0U);
     return ((Gff4::RootedFile *)file)->AddTemplate(&tmpl);
 }
 
@@ -856,10 +874,10 @@ unsigned int SaveGame::BuildVersionTemplate(void *file)
 unsigned int SaveGame::BuildStoryEventTemplate(void *file)
 {
     Gff4::Template tmpl(0x45465353);
-    AddFieldInline(tmpl, 0x424b, 4);
-    AddFieldInline(tmpl, 0x424c, 4);
-    AddFieldInline(tmpl, 0x424d, 6);
-    AddFieldInline(tmpl, 0x424e, 0xe);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarEventID, 4);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarGameTime, 4);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarUTC, 6);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarScreenshot, 0xe);
     return ((Gff4::RootedFile *)file)->AddTemplate(&tmpl);
 }
 
@@ -868,36 +886,36 @@ unsigned int SaveGame::BuildStoryEventTemplate(void *file)
 unsigned int SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template root(0x4c465353);
-    AddFieldInline(root, 0x424b, 4);
-    AddFieldInline(root, 0x424c, 4);
-    AddFieldInline(root, 0x424d, 6);
-    AddFieldInline(root, 0x4250, 0xe);
-    AddFieldInline(root, 0x4251, 5);
-    AddFieldInline(root, 0x4252, 5);
-    AddFieldInline(root, 0x4253, 5);
-    AddFieldInline(root, 0x4254, 5);
-    AddFieldInline(root, 0x4255, 5);
-    AddFieldInline(root, 0x4256, 5);
-    AddFieldInline(root, 0x4257, 5);
-    AddFieldInline(root, 0x4258, 0x80000004);
-    AddFieldInline(root, 0x4259, 0x80000004);
-    AddFieldInline(root, 0x425a, 0x80000004);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarEventID, 4);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarGameTime, 4);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarUTC, 6);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarArea, 0xe);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarLevel, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarMoney, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarCurrentHealth, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarTotalHealth, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarCurrentStamina, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarTotalStamina, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarCurrentXP, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarSpellList, 0x80000004);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarTalentList, 0x80000004);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarSkillList, 0x80000004);
 
     Gff4::Template a(0x41465353);
-    AddFieldInline(a, 0x425c, 5);
-    AddFieldInline(a, 0x425d, 5);
-    AddFieldInline(root, 0x425b, file->AddTemplate(&a) | 0xc0000000);
+    AddFieldInline(a, Gff4::FieldId::SavegameStorySoFarAttributeBase, 5);
+    AddFieldInline(a, Gff4::FieldId::SavegameStorySoFarAttributeModifier, 5);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarAttributeList, file->AddTemplate(&a) | 0xc0000000);
 
     Gff4::Template b(0x50514553);
-    AddFieldInline(b, 0x425f, 4);
-    AddFieldInline(b, 0x4260, 0xe);
-    AddFieldInline(b, 0x4261, 5);
+    AddFieldInline(b, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, 4);
+    AddFieldInline(b, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, 0xe);
+    AddFieldInline(b, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, 5);
 
     Gff4::Template c(0x49465353);
-    AddFieldInline(c, 0x4262, 4);
-    AddFieldInline(c, 0x4263, 4);
-    AddFieldInline(b, 0x4264, file->AddTemplate(&c) | 0xc0000000);
-    AddFieldInline(root, 0x425e, file->AddTemplate(&b) | 0xc0000000);
+    AddFieldInline(c, Gff4::FieldId::SavegameStorySoFarItemProperty, 4);
+    AddFieldInline(c, Gff4::FieldId::SavegameStorySoFarItemPower, 4);
+    AddFieldInline(b, Gff4::FieldId::SavegameStorySoFarItemData, file->AddTemplate(&c) | 0xc0000000);
+    AddFieldInline(root, Gff4::FieldId::SavegameStorySoFarEquipmentList, file->AddTemplate(&b) | 0xc0000000);
     return file->AddTemplate(&root);
 }
 
@@ -906,17 +924,17 @@ unsigned int SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile *file)
 unsigned int SaveGame::BuildAddInTemplate(Gff4::RootedFile *file)
 {
     Gff4::Template t(0x4e494441);
-    Field(t, 0x4024);
-    Field(t, 0x4025);
-    Field(t, 0x4026);
-    Field(t, 0x4027);
-    Field(t, 0x4028);
-    Field(t, 0x4029);
-    Field(t, 0x402a);
-    Field(t, 0x402b);
-    Field(t, 0x402c);
-    Field(t, 0x402d);
-    Field(t, 0x402e);
+    Field(t, Gff4::FieldId::StructSavegameAddinUID);
+    Field(t, Gff4::FieldId::StructSavegameAddinENUS);
+    Field(t, Gff4::FieldId::StructSavegameAddinFRFR);
+    Field(t, Gff4::FieldId::StructSavegameAddinITIT);
+    Field(t, Gff4::FieldId::StructSavegameAddinDEDE);
+    Field(t, Gff4::FieldId::StructSavegameAddinESES);
+    Field(t, Gff4::FieldId::StructSavegameAddinPLPL);
+    Field(t, Gff4::FieldId::StructSavegameAddinRURU);
+    Field(t, Gff4::FieldId::StructSavegameAddinPseudo);
+    Field(t, Gff4::FieldId::StructSavegameAddinCSCZ);
+    Field(t, Gff4::FieldId::StructSavegameAddinHUHU);
     return file->AddTemplate(&t);
 }
 
@@ -951,15 +969,15 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
     {
         CClientExoApp *app = g_clientExoApp;
         CCCreature *creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
-        if (root.HasField(0x41a7) && creature != 0)
+        if (root.HasField(Gff4::FieldId::SavegameMetaName) && creature != 0)
         {
             Stub *s = reinterpret_cast<Stub *>(&creature->nameAttribute);
             LocString *name = static_cast<LocString *>(s->GetAddress_0xC());
-            root.SetStringById(0x41a7, name->GetText());
+            root.SetStringById(Gff4::FieldId::SavegameMetaName, name->GetText());
         }
-        if (root.HasField(0x41a8))
+        if (root.HasField(Gff4::FieldId::SavegameMetaSaveName))
         {
-            root.SetStringById(0x41a8, name);
+            root.SetStringById(Gff4::FieldId::SavegameMetaSaveName, name);
         }
         CCCreatureStats *stats = creature->GetStats();
         CreatureAbilities *abil = stats->creatureAbilities;
@@ -989,9 +1007,9 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
             local.hasText = area->areaName.hasText;
             local.isLiteral = area->areaName.isLiteral;
         }
-        root.SetStringById(0x41a0, local.GetText());
+        root.SetStringById(Gff4::FieldId::SavegameMetaAreaName, local.GetText());
         Journal *journal = g_clientExoApp->GetJournal();
-        root.SetStringById(0x407f, journal->storyText.GetText());
+        root.SetStringById(Gff4::FieldId::SavegameJournalStoryText, journal->storyText.GetText());
         {
             CCPlayer *player = g_clientExoApp->player;
             int playTime = 0;
@@ -999,22 +1017,22 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
             {
                 playTime = player->ForScript_GetPlayTime();
             }
-            SetInt32(root, 0x41a1, playTime);
+            SetInt32(root, Gff4::FieldId::SavegameMetaTimePlayed, playTime);
         }
         if (creature != 0)
         {
-            SetInt32(root, 0x41a2, creature->GetLevel());
+            SetInt32(root, Gff4::FieldId::SavegameMetaLevel, creature->GetLevel());
             CCCreatureStats *s2 = creature->stats.Get();
             if (s2 != 0)
             {
-                SetInt32(root, 0x41a3, s2->GetClass());
-                SetInt32(root, 0x41a6, s2->GetBackground());
+                SetInt32(root, Gff4::FieldId::SavegameMetaClass, s2->GetClass());
+                SetInt32(root, Gff4::FieldId::SavegameMetaBackground, s2->GetBackground());
             }
-            SetInt32(root, 0x41a5, creature->GetRacialType());
+            SetInt32(root, Gff4::FieldId::SavegameMetaRace, creature->GetRacialType());
             CAppearance *ap = creature->appearance;
             if (ap != 0)
             {
-                SetInt32(root, 0x41a4, ap->gender);
+                SetInt32(root, Gff4::FieldId::SavegameMetaGender, ap->gender);
             }
         }
     }
@@ -1026,8 +1044,8 @@ unsigned int SaveGame::BuildStorySoFarTemplate(Gff4::RootedFile *file)
     unsigned int uVar1 = BuildStoryEventTemplate(file);
     unsigned int uVar2 = BuildStoryLevelUpTemplate(file);
     Gff4::Template tmpl(0x31465353);
-    AddFieldInline(tmpl, 0x424a, uVar1 | 0xc0000000);
-    AddFieldInline(tmpl, 0x424f, uVar2 | 0xc0000000);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarEventList, uVar1 | 0xc0000000);
+    AddFieldInline(tmpl, Gff4::FieldId::SavegameStorySoFarLevelUpList, uVar2 | 0xc0000000);
     return file->AddTemplate(&tmpl);
 }
 
@@ -1041,15 +1059,15 @@ unsigned char SaveGame::BuildRootTemplate(Gff4::RootedFile *file)
     unsigned int uVar5 = BuildGameStateTemplate(file);
     unsigned int uVar6 = BuildVersionTemplate(file);
     Gff4::Template local(0);
-    AddFieldInline(local, 0x3e80, moduleType | 0x40000000);
-    AddFieldInline(local, 0x3e81, 0xa000ffff);
-    AddFieldInline(local, 0x3e82, uVar3 | 0x40000000);
-    AddFieldInline(local, 0x3e83, uVar4 | 0x40000000);
-    AddFieldInline(local, 0x3e85, uVar5 | 0x40000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameCampaign, moduleType | 0x40000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaList, 0xa000ffff);
+    AddFieldInline(local, Gff4::FieldId::SavegamePlayerchar, uVar3 | 0x40000000);
+    AddFieldInline(local, Gff4::FieldId::SavegamePartyList, uVar4 | 0x40000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameGameState, uVar5 | 0x40000000);
     WorldDatabase::DefineSaveStruct(&local, file);
-    AddFieldInline(local, 0x3e84, uVar6 | 0x40000000);
-    AddFieldInline(local, 0x3e86, BuildAddInTemplate(file) | 0xc0000000);
-    AddFieldInline(local, 0x3e88, BuildStorySoFarTemplate(file) | 0x40000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameVersion, uVar6 | 0x40000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAddinsList, BuildAddInTemplate(file) | 0xc0000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameStorySoFar, BuildStorySoFarTemplate(file) | 0x40000000);
     file->DefineRootTemplate(&local);
     return file->CommitRootBlock();
 }
@@ -1062,7 +1080,7 @@ bool SaveGame::PrepareTemplates()
     {
         Gff4::BlockRef version;
         unsigned int local_10 = 0;
-        int n = GetVersionStruct(&version)->GetRawDword(0x4183, &local_10);
+        int n = GetVersionStruct(&version)->GetRawDword(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
         if (n >= 1)
         {
             if (BuildRootTemplate(saveFile) == 0)
@@ -1169,10 +1187,10 @@ void SaveGame::CreateFile()
             Gff4::BlockRef rootRef = saveFile->GetRootRef();
             if (rootRef.block != 0)
             {
-                rootRef.GetStructField(&structField, 0x3e82);
+                rootRef.GetStructField(&structField, Gff4::FieldId::SavegamePlayerchar);
                 if (structField.block != 0)
                 {
-                    Gff4::Handle refField = structField.GetReferenceField(0x3f50);
+                    Gff4::Handle refField = structField.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
                     if (refField.block != 0)
                     {
                         Gff4::BlockRef &reference = AsBlockRef(refField);
@@ -1198,9 +1216,9 @@ void SaveGame::CreateFile()
 // FUNCTION: 0x00749FA0
 void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template *tmpl, void *)
 {
-    AddFieldInline(*tmpl, 0x3fc4, 8);
-    AddFieldInline(*tmpl, 0x3fc5, 0);
-    AddFieldInline(*tmpl, 0x3fc6, 0x80000000);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceGore, 8);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceDecapitated, 0);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceItemHeraldryVariation, 0x80000000);
 }
 
 // FUNCTION: 0x00749FF0
@@ -1215,9 +1233,9 @@ unsigned int __cdecl SaveGame::MakeAppearanceCreatureTemplate(void *writer)
 void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template *tmpl, void *writer)
 {
     AddAppearanceCommonFields(tmpl, writer);
-    AddFieldInline(*tmpl, 0x3fc1, 2);
-    AddFieldInline(*tmpl, 0x3fc7, 2);
-    AddFieldInline(*tmpl, 0x3fc2, 0);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceType, 2);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceOriginalType, 2);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceGender, 0);
 }
 
 // FUNCTION: 0x0074A0E0
@@ -1232,7 +1250,7 @@ unsigned int __cdecl SaveGame::MakeAppearancePoolTemplate(void *writer)
 void __cdecl SaveGame::AddAppearanceHeroFields(Gff4::Template *tmpl, void *writer)
 {
     AddAppearancePoolFields(tmpl, writer);
-    AddFieldInline(*tmpl, 0x3fc8, 0xe);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceMorphName, 0xe);
 }
 
 // FUNCTION: 0x0074A1A0

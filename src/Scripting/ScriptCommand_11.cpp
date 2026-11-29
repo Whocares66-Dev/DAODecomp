@@ -14,6 +14,10 @@
 #include "OnlineFeatures.h"
 #include "OfferManager.h"
 #include "AddInsManager.h"
+#include "Scripting/VMOpcodes.h"
+
+namespace ScriptType = Scripting::ScriptType;
+namespace VMError = Scripting::VMError;
 
 template <class T> static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable T::*member)
 {
@@ -33,15 +37,15 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
     float value;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
     {
-        return -639;
+        return VMError::StackUnderflow;
     }
     if (g_pVirtualMachine->StackPopString(&locals.name) == 0)
     {
-        return -639;
+        return VMError::StackUnderflow;
     }
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
     {
-        return -639;
+        return VMError::StackUnderflow;
     }
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
@@ -78,8 +82,9 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
 int ScriptCommand::GETFACINGFROMLOCATION(int, int)
 {
     CScriptLocation *obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int *)&obj) == 0)
-        return 0xfffffd81;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                   (void **)(int *)&obj) == 0)
+        return VMError::StackUnderflow;
     Math::Vector4f tmp;
     tmp.x = obj->orientation.x;
     tmp.y = obj->orientation.y;
@@ -89,7 +94,7 @@ int ScriptCommand::GETFACINGFROMLOCATION(int, int)
     n.y = n.y * -1.0;
     float angle = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(n));
     if (g_pVirtualMachine->StackPushFloat(angle) == 0)
-        return 0xfffffd82;
+        return VMError::StackOverflow;
     if (obj != 0)
     {
         CScriptLocation *p = obj;
@@ -127,5 +132,5 @@ int ScriptCommand::ISPRCAVAILABLE(int, int)
         }
     }
     int r = g_pVirtualMachine->StackPushInteger(available);
-    return r != 0 ? 0 : -638;
+    return r != 0 ? 0 : VMError::StackOverflow;
 }

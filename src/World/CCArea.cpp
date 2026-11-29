@@ -189,6 +189,8 @@ __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(Are
 #include "AIMaster.h"
 #include <float.h>
 #include <algorithm>
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 
 inline Resources::~Resources()
 {
@@ -796,7 +798,7 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
     } buffers;
     if (structRef->block != 0)
     {
-        data.ref = *structRef->GetStructListField(&buffers.tmp, 0x3e91);
+        data.ref = *structRef->GetStructListField(&buffers.tmp, Gff4::FieldId::SavegameAreaStores);
         if (data.ref.block != 0)
         {
             unsigned int count = data.ref.GetListCount();
@@ -1700,7 +1702,8 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
         int tvBuf[4];
-        void *field = ((Gff4::TemplateView *)reader.GetTemplateView(tvBuf))->FindFieldById(0xbcc);
+        void *field =
+            ((Gff4::TemplateView *)reader.GetTemplateView(tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field != 0)
         {
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
@@ -1732,7 +1735,7 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
     if (saveStructPtr->block == 0)
         goto fallback;
     {
-        Gff4::BlockRef *r = saveStructPtr->GetStructListField(&tmp, 0x3e93);
+        Gff4::BlockRef *r = saveStructPtr->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaSounds);
         list.block = r->block;
         list.blockOffset = r->blockOffset;
         list.offset = r->offset;
@@ -1747,7 +1750,7 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
                 elem.offset = e->offset;
                 if (elem.block != 0)
                 {
-                    int id = GetDword(&elem, 0x17, 0xffffffff);
+                    int id = GetDword(&elem, Gff4::FieldId::ObjectID, 0xffffffff);
                     CCSoundObject *obj = NewSound(id);
                     if (obj != 0)
                     {
@@ -1847,7 +1850,7 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
     if (saveStructPtr->block != 0)
     {
         Gff4::BlockRef tmp;
-        list = *saveStructPtr->GetStructListField(&tmp, 0x3e8f);
+        list = *saveStructPtr->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaWaypoints);
         if (list.block != 0)
         {
             unsigned int count = list.GetListCount();
@@ -1862,7 +1865,7 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
                         unsigned int id;
                         {
                             unsigned int def = -1;
-                            id = entry.GetRawDword(0x17, &def);
+                            id = entry.GetRawDword(Gff4::FieldId::ObjectID, &def);
                         }
                         CCWayPoint *p = new CCWayPoint(id);
                         if (p != 0)
@@ -1927,7 +1930,7 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
     if (saveStructPtr->block != 0)
     {
         Gff4::BlockRef tmp;
-        list = *saveStructPtr->GetStructListField(&tmp, 0x3e8d);
+        list = *saveStructPtr->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaAOEs);
         if (list.block != 0)
         {
             elem = list.GetListCount();
@@ -1942,7 +1945,7 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
                         unsigned int id;
                         {
                             unsigned int def = -1;
-                            id = entry.GetRawDword(0x17, &def);
+                            id = entry.GetRawDword(Gff4::FieldId::ObjectID, &def);
                         }
                         CCAreaOfEffectObject *p = new CCAreaOfEffectObject(id);
                         if (p != 0)
@@ -2041,7 +2044,7 @@ void CCArea::RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved)
         timer->WorldTime(&day, &ms);
         CScriptEvent *event = new CScriptEvent();
         CCCreature *creature = player->GetControlledCreature();
-        event->type = (saved != 0) + 0x28;
+        event->type = saved ? ScriptConst::EVENT_TYPE_AREALOADSAVE_SPECIAL : ScriptConst::EVENT_TYPE_AREALOAD_SPECIAL;
         if (creature != 0)
         {
             event->creator = creature->CGameObject_data.Get();
@@ -2287,10 +2290,10 @@ int CCArea::IsEventTypeEnabled(int eventType)
 ECBase::ECDynArray<unsigned char> __stdcall CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
 {
     ECBase::ECDynArray<unsigned char> result(0);
-    if (saved.block && saved.HasField(0x3e90))
+    if (saved.block && saved.HasField(Gff4::FieldId::SavegameAreaMap))
     {
         Gff4::BlockRef list;
-        saved.GetStructFieldRef(&list, 0x3e90);
+        saved.GetStructFieldRef(&list, Gff4::FieldId::SavegameAreaMap);
         if (list.block)
         {
             unsigned int size = list.GetListCount();
@@ -2386,6 +2389,23 @@ void CCArea::AddToMobileObjectList(unsigned int objectId)
     }
 }
 
+namespace
+{
+// Engine object type ordinals. ObjectPassesSearchFilter converts these to script bitmasks.
+enum AreaObjectType
+{
+    AreaObjectTypeStore = 5,
+    AreaObjectTypeCreature = 6,
+    AreaObjectTypeItem = 7,
+    AreaObjectTypeTrigger = 8,
+    AreaObjectTypeProjectile = 9,
+    AreaObjectTypePlaceable = 10,
+    AreaObjectTypeAreaOfEffectObject = 12,
+    AreaObjectTypeWaypoint = 13,
+    AreaObjectTypeSound = 15,
+};
+} // namespace
+
 // FUNCTION: 0x00682450
 void CCArea::AddToObjectLists(volatile unsigned int objectId)
 {
@@ -2395,17 +2415,17 @@ void CCArea::AddToObjectLists(volatile unsigned int objectId)
     {
         switch (obj->objectType)
         {
-        case 6:
-        case 7:
-        case 9:
+        case AreaObjectTypeCreature:
+        case AreaObjectTypeItem:
+        case AreaObjectTypeProjectile:
             AddToMobileObjectList(id);
             break;
-        case 5:
-        case 8:
-        case 10:
-        case 12:
-        case 13:
-        case 15:
+        case AreaObjectTypeStore:
+        case AreaObjectTypeTrigger:
+        case AreaObjectTypePlaceable:
+        case AreaObjectTypeAreaOfEffectObject:
+        case AreaObjectTypeWaypoint:
+        case AreaObjectTypeSound:
             AddToStaticObjectList(id);
             break;
         default:
@@ -2593,11 +2613,12 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
     if (saveStructPtr->block != 0)
     {
         Gff4::BlockRef tmp;
-        list = *saveStructPtr->GetStructListField(&tmp, 0x3e8b);
+        list = *saveStructPtr->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaCreatures);
         int savedFilter = -1;
-        if (saveStructPtr->HasField(0x3e94) && !saveStructPtr->IsFieldUnset(0x3e94))
+        if (saveStructPtr->HasField(Gff4::FieldId::SavegameAreaMinCreatureImportance) &&
+            !saveStructPtr->IsFieldUnset(Gff4::FieldId::SavegameAreaMinCreatureImportance))
         {
-            savedFilter = saveStructPtr->GetRawDword(0x3e94, 0xffffffffU);
+            savedFilter = saveStructPtr->GetRawDword(Gff4::FieldId::SavegameAreaMinCreatureImportance, 0xffffffffU);
         }
         if (savedFilter == 1)
         {
@@ -2637,11 +2658,11 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                 elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
                 if (elem.block != 0)
                 {
-                    unsigned int id = elem.GetRawDword(0x17, 0xffffffffU);
+                    unsigned int id = elem.GetRawDword(Gff4::FieldId::ObjectID, 0xffffffffU);
                     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
                     if (creature == 0)
                     {
-                        int importance = elem.GetRawDword(0x3f87, 0xffffffffU);
+                        int importance = elem.GetRawDword(Gff4::FieldId::SavegameObjectImportance, 0xffffffffU);
                         if (importance == -1 || ImportanceFilterMatches(importance, saveMinImportance, saveMode))
                         {
                             creature = new CCCreature(id, 0, 1);
@@ -2942,6 +2963,15 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
     return result;
 }
 
+namespace
+{
+enum CreatureTreeNodeType
+{
+    CreatureTreeLeaf = 0,
+    CreatureTreeBranch = 1,
+};
+} // namespace
+
 // FUNCTION: 0x00685A60
 IKDNode *CCArea::AllocCreatureTreeNode(int type)
 {
@@ -2957,16 +2987,16 @@ IKDNode *CCArea::AllocCreatureTreeNode(int type)
         KDCreatureBranch *branchNode = 0;
         switch (type)
         {
-        case 0:
+        case CreatureTreeLeaf:
             leaf = new KDCreatureNode();
             break;
-        case 1:
+        case CreatureTreeBranch:
             branchNode = new KDCreatureBranch();
             break;
         default:
             return 0;
         }
-        node = type == 0 ? static_cast<IKDNode *>(leaf) : branchNode;
+        node = type == CreatureTreeLeaf ? static_cast<IKDNode *>(leaf) : branchNode;
         IKDNode *entry = node;
         pool.push_back(entry);
     }
@@ -3083,7 +3113,7 @@ KDCreatureBranch *CCArea::BuildCreatureTreeNode(CCArea *self, KDCreatureList *a,
             c1 = BuildCreatureTreeNode(self, &L5, &L1, 1);
             c2 = BuildCreatureTreeNode(self, &L6, &L2, 1);
         }
-        KDCreatureBranch *n = static_cast<KDCreatureBranch *>(self->AllocCreatureTreeNode(1));
+        KDCreatureBranch *n = static_cast<KDCreatureBranch *>(self->AllocCreatureTreeNode(CreatureTreeBranch));
         n->Set(c1, c2, flag, fv);
         return n;
     }
@@ -3095,9 +3125,9 @@ CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const 
 {
     int ok;
     CCObject *r = 0;
-    if (type != 6)
+    if (type != AreaObjectTypeCreature)
     {
-        if (type == 10)
+        if (type == AreaObjectTypePlaceable)
         {
             CCPlaceable *p = new CCPlaceable(-1);
             if (p)
@@ -3155,26 +3185,29 @@ TeamMap *CCArea::GetTeamMapForType(int object_type)
 void *__cdecl CCArea::BuildSaveTemplate(void *definition_arg)
 {
     Gff4::Template local(0x31455241);
-    AddFieldInline(local, 1, 0xe);
-    AddFieldInline(local, 0x17, 4);
+    AddFieldInline(local, Gff4::FieldId::Tag, 0xe);
+    AddFieldInline(local, Gff4::FieldId::ObjectID, 4);
     ScriptVariableTable::DefineSaveStruct(&local, definition_arg);
     EffectsHolder::AddEffectListField(&local, definition_arg);
-    AddFieldInline(local, 0x3e8b, SaveSchema::MakeCRE1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, 0x3e94, 5);
-    AddFieldInline(local, 0x3e8a, CCPlaceable::BuildSaveTemplate(definition_arg) | 0xc0000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaCreatures,
+                   SaveSchema::MakeCRE1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaMinCreatureImportance, 5);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaPlaceables,
+                   CCPlaceable::BuildSaveTemplate(definition_arg) | 0xc0000000);
     CCTrigger::RegisterSaveStruct(definition_arg);
     CCTriggerTrap::RegisterSaveStruct(definition_arg);
     CCTriggerAreaTransition::RegisterSaveStruct(definition_arg);
     CCTriggerAudioReverb::RegisterSaveStruct(definition_arg);
     CCTriggerAudioVolume::RegisterSaveStruct(definition_arg);
     CCTriggerAudioMusicVolume::RegisterSaveStruct(definition_arg);
-    AddFieldInline(local, 0x3e8c, 0xa000ffff);
-    AddFieldInline(local, 0x3e8d, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, 0x3e8f, (unsigned int)SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, 0x3e91, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
-    AddFieldInline(local, 0x3e93, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
-    AddFieldInline(local, 0x3e90, 0x80000000);
-    AddFieldInline(local, 0x3e92, 0x80000005);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaTriggers, 0xa000ffff);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaAOEs, SaveSchema::MakeAOE1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaWaypoints,
+                   (unsigned int)SaveSchema::MakeWPT1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaStores, SaveSchema::MakeSTO1Template(definition_arg) | 0xc0000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaSounds, CCSoundObject::SaveTemplate(definition_arg) | 0xc0000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaMap, 0x80000000);
+    AddFieldInline(local, Gff4::FieldId::SavegameAreaRoomsViewed, 0x80000005);
     return SaveGame::s_areaTemplate = (void *)((Gff4::RootedFile *)definition_arg)->AddTemplate(&local);
 }
 
@@ -3252,7 +3285,7 @@ void CCArea::RebuildCreatureTree()
         CCCreature *c = app->GetCreatureById(ids[i]);
         if (c && c->room)
         {
-            KDCreatureNode *n = static_cast<KDCreatureNode *>(AllocCreatureTreeNode(0));
+            KDCreatureNode *n = static_cast<KDCreatureNode *>(AllocCreatureTreeNode(CreatureTreeLeaf));
             n->SetCreature(c, (int)party);
             reinterpret_cast<std::vector<unsigned int> *>(&treeLeavesByY)->push_back((unsigned int)n);
             reinterpret_cast<std::vector<unsigned int> *>(&treeLeavesByX)->push_back((unsigned int)n);
@@ -3298,7 +3331,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 // FUNCTION: 0x00687410
 bool CCArea::CreatePool(ResRef *name, unsigned int size)
 {
-    if (g_clientExoApp->GetGameMode() == 9 && size != 0 && size <= 50)
+    if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING && size != 0 && size <= 50)
     {
         ECBase::ECString key;
         name->ToString(&key);
@@ -3514,7 +3547,8 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     Gff4::BlockRef *saveStructPtr = save;
     ReadWaypointList(areStruct, saveStructPtr);
 
-    GameModeLoading *mode = static_cast<GameModeLoading *>(g_clientExoApp->gameModeController->modes[9]);
+    GameModeLoading *mode =
+        static_cast<GameModeLoading *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING]);
     if (tag == mode->arrivalPoint.areaTag)
     {
         unsigned tagLength = mode->arrivalPoint.waypointTag.size();
@@ -3850,10 +3884,10 @@ int CCArea::RemoveObject(unsigned int param)
             CCCreature *c = player->GetControlledCreature();
             if (c->CGameObject_data.Get() == param)
             {
-                if (IsEventTypeEnabled(9) == 1)
+                if (IsEventTypeEnabled(ScriptConst::EVENT_TYPE_EXIT) == 1)
                 {
                     CScriptEvent *ev = new CScriptEvent();
-                    ev->type = 9;
+                    ev->type = ScriptConst::EVENT_TYPE_EXIT;
                     ev->creator = obj->CGameObject_data.Get();
                     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, param, CGameObject_data.Get(), 10, (int)ev);
                 }
@@ -3887,10 +3921,10 @@ int CCArea::AddObject(unsigned int id, int flag)
             CCCreature *cr = player->GetControlledCreature();
             if (cr->CGameObject_data.Get() == objectId)
             {
-                if (flag == 1 && IsEventTypeEnabled(8) == 1)
+                if (flag == 1 && IsEventTypeEnabled(ScriptConst::EVENT_TYPE_ENTER) == 1)
                 {
                     CScriptEvent *ev = new CScriptEvent;
-                    ev->type = 8;
+                    ev->type = ScriptConst::EVENT_TYPE_ENTER;
                     ev->creator = objectId;
                     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId, CGameObject_data.Get(), 10, (int)ev);
                 }
@@ -4311,7 +4345,7 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
     if (image.IsValid())
     {
         Gff4::StructReader root = image.GetRootStructReader();
-        Gff4::Field *field = root.GetTemplateView().FindFieldById(0xbcc);
+        Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field)
         {
             GetLevelPhysicsScene(scene)->LoadEnvStatPhys(&root.GetStructField(field));
@@ -4482,7 +4516,7 @@ void CCArea::WriteToSave()
         SEffectsHolder::WriteToSave(&area);
         {
             unsigned objectId = CGameObject_data.Get();
-            area.SetUInt32(0x17, &objectId);
+            area.SetUInt32(Gff4::FieldId::ObjectID, &objectId);
         }
         variableTable.WriteToSave(&area);
         Gff4::BlockRef placesField;
@@ -4492,13 +4526,13 @@ void CCArea::WriteToSave()
         Gff4::BlockRef waypointsField;
         Gff4::BlockRef storesField;
         Gff4::BlockRef soundsField;
-        area.GetStructListField(&placesField, 0x3e8a);
-        area.GetStructListField(&creaturesField, 0x3e8b);
-        area.GetGenericListField(&triggersField, 0x3e8c);
-        area.GetStructListField(&effectsListField, 0x3e8d);
-        area.GetStructListField(&waypointsField, 0x3e8f);
-        area.GetStructListField(&storesField, 0x3e91);
-        area.GetStructListField(&soundsField, 0x3e93);
+        area.GetStructListField(&placesField, Gff4::FieldId::SavegameAreaPlaceables);
+        area.GetStructListField(&creaturesField, Gff4::FieldId::SavegameAreaCreatures);
+        area.GetGenericListField(&triggersField, Gff4::FieldId::SavegameAreaTriggers);
+        area.GetStructListField(&effectsListField, Gff4::FieldId::SavegameAreaAOEs);
+        area.GetStructListField(&waypointsField, Gff4::FieldId::SavegameAreaWaypoints);
+        area.GetStructListField(&storesField, Gff4::FieldId::SavegameAreaStores);
+        area.GetStructListField(&soundsField, Gff4::FieldId::SavegameAreaSounds);
         ECBase::ECDynArray<CCCreature *> creatureObjects(0);
         ECBase::ECDynArray<CCTrigger *> triggerObjects(0);
         ECBase::ECDynArray<CCPlaceable *> placeableObjects(0);
@@ -4542,8 +4576,8 @@ void CCArea::WriteToSave()
             }
         }
         Gff4::RefOut generic;
-        if (area.HasField(0x3e94))
-            area.SetInt32(0x3e94, &importanceFilter);
+        if (area.HasField(Gff4::FieldId::SavegameAreaMinCreatureImportance))
+            area.SetInt32(Gff4::FieldId::SavegameAreaMinCreatureImportance, &importanceFilter);
         WriteObjectList(creaturesField, creatureObjects, current);
         if (triggersField.block)
         {
@@ -4567,10 +4601,10 @@ void CCArea::WriteToSave()
         WriteObjectList(effectsListField, areaEffects, current);
         WriteObjectList(waypointsField, waypointObjects, current);
         WriteObjectList(storesField, storeObjects, current);
-        if (area.HasField(0x3e90))
+        if (area.HasField(Gff4::FieldId::SavegameAreaMap))
         {
             Gff4::BlockRef item;
-            area.GetStructFieldRef(&item, 0x3e90);
+            area.GetStructFieldRef(&item, Gff4::FieldId::SavegameAreaMap);
             if (item.block)
             {
                 unsigned byteCount = 0;
@@ -4580,10 +4614,10 @@ void CCArea::WriteToSave()
                     item.SetListUInt8(i, &bits[i]);
             }
         }
-        if (area.HasField(0x3e92))
+        if (area.HasField(Gff4::FieldId::SavegameAreaRoomsViewed))
         {
             Gff4::BlockRef item;
-            area.GetStructFieldRef(&item, 0x3e92);
+            area.GetStructFieldRef(&item, Gff4::FieldId::SavegameAreaRoomsViewed);
             if (item.block)
             {
                 unsigned size = roomsViewed.InlineSize();

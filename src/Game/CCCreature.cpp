@@ -175,6 +175,7 @@ template <> std::list<unsigned int>::reference std::list<unsigned int>::front();
 #include "VisualEffectParams.h"
 #include "NameRegistry.h"
 #include "TutorialControl.h"
+#include "Game/ScriptConstants.h"
 
 template <> void std::vector<int>::push_back(const int &);
 template <> std::list<void *>::size_type std::list<void *>::size() const;
@@ -1085,7 +1086,7 @@ int CCCreature::QueueStartConversation(int targetId, void *name, int a, ECBase::
     CDataArrays *arr = new CDataArrays();
     arr->SetObject(0, targetId);
     arr->SetString(0, b);
-    QueueNewCommand(0x12, (int)arr, (int)name, a, 0, -1, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_START_CONVERSATION, (int)arr, (int)name, a, 0, -1, 1);
     return 1;
 }
 
@@ -1101,7 +1102,7 @@ int CCCreature::QueueMoveToLocation(void *pos, int run, float f, int a, int b, i
     arr->SetInteger(0, b);
     arr->SetFlag(9, h);
     arr->SetFlag(0xc, i);
-    QueueNewCommand(0x14, (int)arr, c, d, e, g, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_MOVE_TO_LOCATION, (int)arr, c, d, e, g, 1);
     return 1;
 }
 
@@ -2117,7 +2118,7 @@ int CCCreature::QueueDriveCommand(float x, float y, float z, bool playerIssued)
 int CCCreature::QueueTurnCommand(float angle)
 {
     unsigned char result = 0;
-    if (GetCurrentCommandType() == 0)
+    if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID)
     {
         float rad = (float)(-angle * 0.017453279346227646);
         float s, c;
@@ -2500,7 +2501,7 @@ void CCCreature::CheckRoamDistance()
                 if (!roamReturnPending)
                 {
                     CScriptEvent *ev = new CScriptEvent();
-                    ev->type = 0x61;
+                    ev->type = ScriptConst::EVENT_TYPE_ROAM_DIST_EXCEEDED;
                     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(),
                                                                 10, (int)ev);
                     roamReturnPending = true;
@@ -2865,7 +2866,7 @@ void CCCreature::DestroyTactics()
 // FUNCTION: 0x006A3750
 int CCCreature::IsImmortal()
 {
-    bool isType = GetCurrentCommandType() == 0x26;
+    bool isType = GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_DEATHBLOW;
     if (immortal != 0 || isType)
         return 1;
     return 0;
@@ -3184,8 +3185,8 @@ void CCCreature::SignalAttackPending(void *param)
     unsigned int id = CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
     ev->creator = id;
-    ev->type = 0x23;
-    ev->SetInteger(0, 1);
+    ev->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
+    ev->SetInteger(0, ScriptConst::COMMAND_TYPE_ATTACK);
     ev->SetInteger(1, 1);
     ev->SetObject(0, id);
     ev->SetObject(1, (int)param);
@@ -3838,7 +3839,7 @@ void CCCreature::RaiseAttackImpact(void *swing, void *impact)
         return;
     unsigned int id = CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x1d;
+    ev->type = ScriptConst::EVENT_TYPE_ATTACK_IMPACT;
     ev->creator = id;
     ev->SetObject(0, id);
     ev->SetObject(1, *(int *)((char *)impact + 4));
@@ -3906,7 +3907,7 @@ void CCCreature::OnAnimEventDeathblowDamage(AnimEvent *event)
     CGameEffect *effect = new CGameEffect(4);
     if (effect != 0)
     {
-        effect->durationType = 1;
+        effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_INSTANT;
         effect->SetInteger(0, iVar3);
         effect->duration = 0; // duration at +0x2c
         unsigned int id = CGameObject_data.Get();
@@ -4081,7 +4082,7 @@ void CCCreature::SetBodyOverlayWeightSlot0(float blend)
         return;
     unsigned short ty = appearance->appearanceType;
     bool c = (ty == 3);
-    bool bVar3 = c && (GetGender() == 2);
+    bool bVar3 = c && (GetGender() == ScriptConst::GENDER_FEMALE);
     bool bVar1 = movementController.combatSpeed;
     if (!bVar3)
     {
@@ -4142,7 +4143,7 @@ void CCCreature::SetBodyOverlayWeightSlot1(float blend)
             isT3 = appearance->appearanceType == 3;
         if (isT3)
         {
-            if (GetGender() == 1)
+            if (GetGender() == ScriptConst::GENDER_MALE)
                 local = CRules::GetGlobalFloat(0x14, 0x3fc13de1, 0.2f);
             else
                 local = 0.1f;
@@ -4713,7 +4714,7 @@ void CCCreature::ForScript_ScaleEquippedItems(int param_1)
 {
     static unsigned int s_materialColumnHashes[8] = {1};
     static int s_equipmentSlots[12] = {0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13};
-    if ((equippedItemsScaled == 0 || param_1 != 0) && combatantType == 0)
+    if ((equippedItemsScaled == 0 || param_1 != 0) && combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
     {
         if (!g_clientExoApp->GetParty()->IsInParty(CGameObject_data.Get()))
         {
@@ -4795,7 +4796,7 @@ void CCCreature::RestoreState()
         {
             if (party->IsInPartyPool(CGameObject_data.Get()) == 0)
             {
-                party->SetFollowerState(CGameObject_data.Get(), 1);
+                party->SetFollowerState(CGameObject_data.Get(), ScriptConst::FOLLOWER_STATE_ACTIVE);
             }
             party->OnSelectionChanged();
         }
@@ -5064,7 +5065,7 @@ void CCCreature::ForScript_InteractWithObject(int a1, bool a2, int a3, int a4, i
     interaction.variant = a4;
     interaction.loopCount = a5;
     interaction.repeat = a6;
-    if (GetCurrentCommandType() != 0x25)
+    if (GetCurrentCommandType() != ScriptConst::COMMAND_TYPE_INTERACT)
     {
         QueueInteractCommand(a1, a2, a7);
     }
@@ -5568,7 +5569,7 @@ bool CCCreature::PlayMissEvadeReaction(void *event, void *handRecord)
             int cmd = c->GetCurrentCommandType();
             unsigned int conj = c->ForScript_IsConjuring();
             bool doReach = false;
-            if (cmd == 0)
+            if (cmd == ScriptConst::COMMAND_TYPE_INVALID)
             {
                 if (reinterpret_cast<Core::ListQueue<void *> &>(commandQueue).size() == 0)
                     doReach = true;
@@ -5665,7 +5666,7 @@ bool CCCreature::HasLootableBodyBag()
 bool CCCreature::HandleMessage_SwitchWeaponSetMessage(void *message)
 {
     int type = GetCurrentCommandType();
-    if (type == 1 || type == 0x19)
+    if (type == ScriptConst::COMMAND_TYPE_ATTACK || type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
     {
         ForScript_ClearAllCommands(1, 0);
     }
@@ -5701,7 +5702,7 @@ int CCCreature::GetHealth()
         CreatureProperties *props = &stats.Get()->properties;
         float value;
         if (7 < props->size() && (*props)[7] != 0)
-            value = (*props->GetProperty(7))->GetCurrent();
+            value = (*props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH))->GetCurrent();
         else
             value = 0.0f;
         return (int)value;
@@ -5717,7 +5718,7 @@ int CCCreature::GetMaxHealth()
         CreatureProperties *props = &stats.Get()->properties;
         float value;
         if (7 < props->size() && (*props)[7] != 0)
-            value = (*props->GetProperty(7))->GetTotal();
+            value = (*props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH))->GetTotal();
         else
             value = 0.0f;
         return (int)value;
@@ -5735,7 +5736,7 @@ void CCCreature::SetMaxHealth(int value)
         CreatureProperties *props = &(*stats.GetValueAddress())->properties;
         if (props->size() > 7 && (*props)[7] != 0)
         {
-            CreatureProperty **pp = props->GetProperty(7);
+            CreatureProperty **pp = props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
             CreatureProperty *o = *pp;
             o->SetCurrent(fv);
         }
@@ -5766,7 +5767,7 @@ void CCCreature::UpdateIdleTwitch()
     int command = GetCurrentCommandType();
     CDataArrays *commandData = 0;
     unsigned memberId = -1;
-    if (command != 0)
+    if (command != ScriptConst::COMMAND_TYPE_INVALID)
         return;
 
     int level = aiLevel;
@@ -5793,7 +5794,7 @@ void CCCreature::UpdateIdleTwitch()
             commandData = new CDataArrays();
             commandData->SetInteger(0, 0x6f);
             commandData->SetFlag(3, true);
-            QueueNewCommand(0xe, (int)commandData, 0, 0, 0, 0, 0);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)commandData, 0, 0, 0, 0, 0);
         }
 
         int animation = PickPauseTwitchAnimation();
@@ -5805,7 +5806,7 @@ void CCCreature::UpdateIdleTwitch()
             twitch->SetInteger(2, -1);
             twitch->SetFlag(4, true);
             twitch->SetFlag(7, true);
-            QueueNewCommand(0xe, (int)twitch, 0, 0, 0, 0, 0);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)twitch, 0, 0, 0, 0, 0);
 
             LookAt *look = GetLookAt();
             if (look)
@@ -5852,7 +5853,7 @@ void CCCreature::EnterCombat()
     {
         if (!combatData->WeaponsDrawn())
         {
-            if (GetCurrentCommandType() == 0)
+            if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID)
             {
                 int minMs = s_weaponDrawDelayMinMs;
                 int delay = (minMs <= 0 ? 0 : -1) & minMs;
@@ -5876,12 +5877,12 @@ void CCCreature::EnterCombat()
     }
     else
     {
-        if (GetCurrentCommandType() == 0)
+        if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID)
         {
             CDataArrays *arr = new CDataArrays();
             arr->SetInteger(0, 100);
             arr->SetInteger(3, 1);
-            QueueNewCommand(0xe, (int)arr, 1, 1, 0, -1, 1);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)arr, 1, 1, 0, -1, 1);
             return;
         }
     }
@@ -5935,12 +5936,12 @@ void CCCreature::LeaveCombat()
     }
     else
     {
-        if (GetCurrentCommandType() == 0)
+        if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID)
         {
             CDataArrays *arr = new CDataArrays();
             arr->SetInteger(0, 0x65);
             arr->SetInteger(3, 1);
-            QueueNewCommand(0xe, (int)arr, 1, 1, 0, -1, 1);
+            QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)arr, 1, 1, 0, -1, 1);
             return;
         }
     }
@@ -6302,7 +6303,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
                                         0x75784cde, &script);
                 unsigned int id = CGameObject_data.Get();
                 CScriptEvent *ev = new CScriptEvent();
-                ev->type = 0x46;
+                ev->type = ScriptConst::EVENT_TYPE_ITEM_ONTEST_USABLE;
                 ev->creator = id;
                 ev->SetObject(0, obj->CGameObject_data.Get());
                 ev->SetObject(1, id);
@@ -6326,7 +6327,7 @@ void CCCreature::ForScript_Engine_SetImmortal(int value)
     {
         if ((*props)[7] != 0)
         {
-            CreatureProperty **h = props->GetProperty(7);
+            CreatureProperty **h = props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
             (*h)->SetMinimumCurrent(f);
         }
     }
@@ -6344,7 +6345,7 @@ void CCCreature::ForScript_SetPlot(unsigned char p)
     {
         if ((*props)[7] != 0)
         {
-            CreatureProperty **h = props->GetProperty(7);
+            CreatureProperty **h = props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
             (*h)->SetRegenerationParameter(2, value);
         }
     }
@@ -6963,7 +6964,7 @@ bool CCCreature::ForScript_CanUseItem(CCItem *item)
                     table->GetStringByRowId((*props)[i].Get(), 0x75784cde, &text);
                     int self = CGameObject_data.Get();
                     CScriptEvent *ev = new CScriptEvent();
-                    ev->type = 0x46;
+                    ev->type = ScriptConst::EVENT_TYPE_ITEM_ONTEST_USABLE;
                     ev->creator = self;
                     ev->SetObject(0, item->CGameObject_data.Get());
                     ev->SetObject(1, self);
@@ -7008,7 +7009,7 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent *param_1)
         FormPackage::WaitLoadedForAbility(rec->ability);
         CScriptEvent *ev = new CScriptEvent();
         void *pvVar5 = (void *)CGameObject_data.Get();
-        ev->type = 0x1f;
+        ev->type = ScriptConst::EVENT_TYPE_ABILITY_CAST_IMPACT;
         ev->creator = (unsigned int)pvVar5;
         ev->SetObject(0, (unsigned int)pvVar5);
         typedef bool(__thiscall * SetItemWithContext)(CCCreature *, void *, int, int, int);
@@ -7074,7 +7075,7 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
                 if (ForScript_CanUseItem(item))
                 {
                     *(unsigned char *)&item = 1;
-                    if (it->IsHeavyOneHanded() && slot == 1)
+                    if (it->IsHeavyOneHanded() && slot == ScriptConst::INVENTORY_SLOT_OFFHAND)
                     {
                         bool inPool = GetParty() && GetParty()->IsInPartyPool(CGameObject_data.Get());
                         CCCreatureStats *st = stats.Get();
@@ -7123,7 +7124,7 @@ unsigned char CCCreature::RaiseProjectileLaunched(void *eventRecord)
         if (rec != 0 && rec->ability != 0)
         {
             CScriptEvent *ev = new CScriptEvent();
-            ev->type = 0x5d;
+            ev->type = ScriptConst::EVENT_TYPE_ABILITY_PROJECTILE_LAUNCHED;
             ev->creator = CGameObject_data.Get();
             ev->SetObject(0, CGameObject_data.Get());
             ev->SetInteger(0, rec->ability);
@@ -7144,13 +7145,13 @@ void CCCreature::OnManaStaminaChanged(float oldValue)
     {
         CCCreatureStats *obj = *stats.GetValueAddress();
         CreatureProperties *props = &obj->properties;
-        float v = CreatureProperties_GetCurrent(props, 8);
+        float v = CreatureProperties_GetCurrent(props, ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
         local = v;
     }
-    if (oldValue > 0.0f && local <= 0.0f && IsEventEnabled(0x40) == 1)
+    if (oldValue > 0.0f && local <= 0.0f && IsEventEnabled(ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED) == 1)
     {
         CScriptEvent *a6 = new CScriptEvent();
-        a6->type = 0x40;
+        a6->type = ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED;
         a6->creator = CGameObject_data.Get();
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, (int)a6);
     }
@@ -7162,7 +7163,8 @@ void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsig
 {
     Stub::ReturnFalse();
     bool bVar1;
-    if (other->IsActivePartyMember() || (combatantType != 1 && other->combatantType != 1))
+    if (other->IsActivePartyMember() || (combatantType != ScriptConst::CREATURE_TYPE_NON_COMBATANT &&
+                                         other->combatantType != ScriptConst::CREATURE_TYPE_NON_COMBATANT))
     {
         bVar1 = false;
     }
@@ -7170,10 +7172,10 @@ void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsig
     {
         bVar1 = true;
     }
-    if (IsEventEnabled(0x19) == 1 && !bVar1)
+    if (IsEventEnabled(ScriptConst::EVENT_TYPE_PERCEPTION_APPEAR) == 1 && !bVar1)
     {
         CScriptEvent *ev = new CScriptEvent();
-        ev->type = 0x19;
+        ev->type = ScriptConst::EVENT_TYPE_PERCEPTION_APPEAR;
         ev->target = other->CGameObject_data.Get();
         int hostile = IsHostileTo(other->CGameObject_data.Get());
         ev->SetInteger(0, hostile);
@@ -8257,10 +8259,10 @@ void CCCreature::SetLocation(CCArea *area, void *position, int flag)
         {
             if (spawnEventSent == 0)
             {
-                if (IsEventEnabled(3) == 1)
+                if (IsEventEnabled(ScriptConst::EVENT_TYPE_SPAWN) == 1)
                 {
                     CScriptEvent *ev = new CScriptEvent();
-                    ev->type = 3;
+                    ev->type = ScriptConst::EVENT_TYPE_SPAWN;
                     int a = CGameObject_data.Get();
                     int b = CGameObject_data.Get();
                     AIMaster *ai = g_clientExoApp->aiMaster;
@@ -8993,8 +8995,8 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
     CScriptEvent *ev = new CScriptEvent();
     CScriptEvent *event = ev;
     event->creator = GameObjectIdOf(this);
-    ev->type = 0x23;
-    ev->SetInteger(0, 0x19);
+    ev->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
+    ev->SetInteger(0, ScriptConst::COMMAND_TYPE_USE_ABILITY);
     ev->SetInteger(1, abilityId);
     ev->SetObject(0, GameObjectIdOf(this));
     ev->SetObject(1, GameObjectIdOf(this));
@@ -9003,7 +9005,7 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
     g_rules->GetString(1, abilityId, 0x70f463fa, &animationName);
     if (animationName.size() != 0)
     {
-        bool idle = GetCurrentCommandType() == 0;
+        bool idle = GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID;
         if (idle)
         {
             CommandParameterBlock block(1.0f);
@@ -9673,7 +9675,7 @@ void CCCreature::AIUpdate(float arg)
         DispatchAnimationEvents(false);
         return;
     }
-    if (combatantType == 0)
+    if (combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
     {
         unsigned int id = CGameObject_data.Get();
         isInParty.Set(g_clientExoApp->GetParty()->IsInParty(id) == 1);
@@ -9693,7 +9695,7 @@ void CCCreature::AIUpdate(float arg)
     {
         UpdateMeleeRingCentre(i);
     }
-    if (combatantType == 0)
+    if (combatantType == ScriptConst::CREATURE_TYPE_COMBATANT)
     {
         int cur = isDeadAttribute.Get();
         if (cur != (IsDead() == 1))
@@ -10407,7 +10409,7 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
     }
 
     ItemMove move;
-    if (slot == 0xff)
+    if (slot == ScriptConst::INVENTORY_SLOT_INVALID)
     {
         move = ItemLocation::MoveItemFindingPlace(localItem, equipment.Get());
         equipment.NotifyObservers();
@@ -10560,7 +10562,7 @@ bool CCCreature::ApplySpawnDead()
                 eff = new CGameEffect(0x415);
                 unsigned int id = Get();
                 eff->SetCreator(id);
-                eff->durationType = 3;
+                eff->durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
                 eff->engineParams.SetFlag(4, 1);
                 AddEffect(eff);
                 SEffectsHolder_OnDeath();
@@ -10699,16 +10701,19 @@ void CCCreature::OnItemUnequipped(CCItem *item, int slot)
             appearance->ClearInventorySlot(slot, item);
             RefreshWeaponStyleTrees();
             ApplyWieldModelTrees(item, 2);
-            SetAppearance(CreatureAppearance(this), false, slot == 0 || slot == 1 || slot == 2, false);
+            SetAppearance(CreatureAppearance(this), false,
+                          slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
+                              slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO,
+                          false);
             RefreshWieldedWeapons(slot);
         }
         stats.Get()->ReapplyPassivesForCondition();
-        if (IsEventEnabled(0xc) == 1)
+        if (IsEventEnabled(ScriptConst::EVENT_TYPE_UNEQUIP) == 1)
         {
             if (!item->defaultAmmo.Get())
             {
                 CScriptEvent *ev = new CScriptEvent();
-                ev->type = 0xc;
+                ev->type = ScriptConst::EVENT_TYPE_UNEQUIP;
                 ev->creator = CGameObject_data.Get();
                 ev->SetObject(0, item->CGameObject_data.Get());
                 ev->SetInteger(0, slot);
@@ -10989,7 +10994,7 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
         if (other)
             Unequip(other);
     }
-    if (slot == 1)
+    if (slot == ScriptConst::INVENTORY_SLOT_OFFHAND)
     {
         Equipment *eq = equipment.Get();
         CCItem *other = eq->slots.ItemIn(0);
@@ -11006,7 +11011,8 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
     appearance->SetSlotFromItem(slot, item);
     RefreshWeaponStyleTrees();
     ApplyWieldModelTrees(item, 0);
-    bool hand = slot == 0 || slot == 1 || slot == 2;
+    bool hand = slot == ScriptConst::INVENTORY_SLOT_MAIN || slot == ScriptConst::INVENTORY_SLOT_OFFHAND ||
+                slot == ScriptConst::INVENTORY_SLOT_RANGEDAMMO;
     CAppearance *current = appearance;
     SetAppearance(current, false, hand, false);
     RefreshWieldedWeapons(slot);
@@ -11020,11 +11026,11 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
             ApplyGhostVfxToItem(item);
     }
     stats.Get()->ReapplyPassivesForCondition();
-    if (IsEventEnabled(11) == 1 && !item->defaultAmmo.Get())
+    if (IsEventEnabled(ScriptConst::EVENT_TYPE_EQUIP) == 1 && !item->defaultAmmo.Get())
     {
         bool flag = (g_inventoryFlags >> 7) & 1;
         CScriptEvent *ev = new CScriptEvent;
-        ev->type = 11;
+        ev->type = ScriptConst::EVENT_TYPE_EQUIP;
         ev->creator = CGameObject_data.Get();
         ev->SetObject(0, item->CGameObject_data.Get());
         ev->SetInteger(0, slot);
@@ -11290,7 +11296,7 @@ void CCCreature::UpdatePerception()
     DefaultSet<int>::MutableIterator it;
     unsigned int id = perceivedIds.Begin(it);
     AIMaster *aiMaster = g_clientExoApp->aiMaster;
-    int eventEnabled = IsEventEnabled(0x1a);
+    int eventEnabled = IsEventEnabled(ScriptConst::EVENT_TYPE_PERCEPTION_DISAPPEAR);
     while (it.second)
     {
         if (!CheckStillPerceived(this, id, partyMember, area, curRoom, &flags.stealthed))
@@ -11299,7 +11305,8 @@ void CCCreature::UpdatePerception()
             CCCreature *other = g_clientExoApp->GetCreatureById(id);
             if (other)
             {
-                if (!other->IsActivePartyMember() && (combatantType == 1 || other->combatantType == 1))
+                if (!other->IsActivePartyMember() && (combatantType == ScriptConst::CREATURE_TYPE_NON_COMBATANT ||
+                                                      other->combatantType == ScriptConst::CREATURE_TYPE_NON_COMBATANT))
                 {
                     flags.skipEvent = true;
                 }
@@ -11311,7 +11318,7 @@ void CCCreature::UpdatePerception()
             if (eventEnabled == 1 && !flags.skipEvent)
             {
                 CScriptEvent *ev = new CScriptEvent();
-                ev->type = 0x1a;
+                ev->type = ScriptConst::EVENT_TYPE_PERCEPTION_DISAPPEAR;
                 ev->target = id;
                 ev->SetObject(0, id);
                 ev->SetFlag(0, IsHostileTo(id));

@@ -55,6 +55,27 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "ScriptVariableKey.h"
 #include "AIMaster.h"
 #include "CClientOptions.h"
+#include "Game/ScriptConstants.h"
+#include "Scripting/VMOpcodes.h"
+
+namespace ScriptType = Scripting::ScriptType;
+namespace VMError = Scripting::VMError;
+
+namespace
+{
+// Handler IDs from the CVirtualMachineCommands dispatch table.
+enum ServerCommandId
+{
+    kGetArea = 0xdf,
+    kGetAttackTarget = 0x20a,
+    kUnlockAchievementById = 0x268,
+    kUnlockAchievement = 0x27e,
+    kSetEffectInteger = 0x2ac,
+    kSetEffectFloat = 0x2ae,
+    kSetEffectObject = 0x2b0,
+    kSetEffectString = 0x2b2,
+};
+} // namespace
 
 extern "C" void _ReadWriteBarrier(void);
 
@@ -173,10 +194,10 @@ int ScriptCommand::PRINTINTEGER(int, int)
     int a;
     int b;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&b) != 0)
         return 0;
-    return -639;
+    return VMError::StackUnderflow;
 }
 
 // From src/Scripting/0x0064DFA0_ScriptCommand_PRINTFLOAT.cpp
@@ -186,9 +207,9 @@ int ScriptCommand::PRINTFLOAT(int, int)
     float f;
     int args[3];
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (args[1] < 0x12)
     {
         if (args[1] < 0)
@@ -199,7 +220,7 @@ int ScriptCommand::PRINTFLOAT(int, int)
         args[1] = 0x12;
     }
     if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (args[0] < 9)
     {
         if (args[0] < 0)
@@ -210,7 +231,7 @@ int ScriptCommand::PRINTFLOAT(int, int)
         args[0] = 9;
     }
     if (g_pVirtualMachine->StackPopInteger(&args[2]) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ECBase::ECString s;
     if (args[2] == 0)
     {
@@ -236,9 +257,9 @@ int ScriptCommand::PRINTSTRING(int, int)
     ECBase::ECString s;
     int v;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     return 0;
 }
 
@@ -249,11 +270,11 @@ int ScriptCommand::PRINTOBJECT(int, int)
     void *obj;
     int value;
     if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int m = g_pVirtualMachine->StackPopInteger(&value) != 0 ? -1 : 0;
-    int t = m & 0x27f;
+    int t = m & -VMError::StackUnderflow;
     _ReadWriteBarrier();
-    return t + (int)0xFFFFFD81;
+    return t + VMError::StackUnderflow;
 }
 
 // From src/Scripting/0x0064E1F0_ScriptCommand_PRINTVECTOR.cpp
@@ -266,10 +287,10 @@ int ScriptCommand::PRINTVECTOR(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) != 0)
         return 0;
-    return -639;
+    return VMError::StackUnderflow;
 }
 
 // From src/Scripting/0x0064E250_ScriptCommand_PRINTTOLOGANDFLUSH.cpp
@@ -278,7 +299,7 @@ int ScriptCommand::PRINTTOLOGANDFLUSH(int, int)
 {
     void *s;
     if (g_pVirtualMachine->StackPeekString(&s, 0) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     g_pVirtualMachine->StackPopCells(1);
     return 0;
 }
@@ -291,11 +312,11 @@ int ScriptCommand::PRINTTOSCREEN(int, int)
     float f = 15.0f;
     int n = 12;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&n) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     return 0;
 }
 
@@ -305,13 +326,13 @@ int ScriptCommand::PRINTTOLOGWINDOW(int, int argc)
 {
     ECBase::ECString msg;
     if (g_pVirtualMachine->StackPopString(&msg) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ECBase::ECString second;
     bool flag = true;
     if (argc >= 2)
     {
         if (g_pVirtualMachine->StackPopString(&second) == 0)
-            return -639;
+            return VMError::StackUnderflow;
     }
     return 0;
 }
@@ -322,7 +343,7 @@ int ScriptCommand::IgnoreString(int, int)
 {
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     return 0;
 }
 
@@ -344,23 +365,23 @@ int ScriptCommand::SENDGAMEEVENTTORUNDB(int, int argc)
     v2 = 0;
     v4 = 0;
     if (!g_pVirtualMachine->StackPopInteger(&v1))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopObject(&v3))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopObject(&v0))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopInteger(&v2))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopInteger(&v4))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopString(&wD))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopString(&wE))
-        return -639;
+        return VMError::StackUnderflow;
     if (argc >= 8)
     {
         if (!g_pVirtualMachine->StackPopString(&wA))
-            return -639;
+            return VMError::StackUnderflow;
     }
     else
     {
@@ -377,11 +398,11 @@ int ScriptCommand::SCREENSHOT(int, int argc)
     ECBase::ECString b;
     int v = 0;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&b) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     return 0;
 }
 
@@ -392,9 +413,9 @@ int ScriptCommand::PROBE(int, int)
     ECBase::ECString s;
     float f;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     return 0;
 }
 
@@ -404,7 +425,7 @@ int ScriptCommand::GETLOWRESTIMER(int, int)
 {
     DWORD t = GetTickCount();
     int r = g_pVirtualMachine->StackPushInteger((int)t);
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EAB0_ScriptCommand_RANDOM.cpp
@@ -414,7 +435,7 @@ int ScriptCommand::RANDOM(int, int)
     int range;
     unsigned int result = 0;
     if (g_pVirtualMachine->StackPopInteger(&range) == 0)
-        return -0x27f;
+        return VMError::StackUnderflow;
     if (range != 0)
     {
         RandomGenerator *gen = (RandomGenerator *)EngineServices::GetRandomGenerator();
@@ -423,7 +444,7 @@ int ScriptCommand::RANDOM(int, int)
         if (range < 0)
             result = -result;
     }
-    return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : -0x27e;
+    return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EB20_ScriptCommand_RANDOMFLOAT.cpp
@@ -435,7 +456,7 @@ int ScriptCommand::RANDOMFLOAT(int, int)
     unsigned v = (s_seed >> 0x10) & 0x7fff;
     float f = (float)((double)(int)v * 3.0518509447574615e-05);
     int r = g_pVirtualMachine->StackPushFloat(f);
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EB80_ScriptCommand_ABS.cpp
@@ -444,9 +465,9 @@ int ScriptCommand::ABS(int, int)
 {
     int v;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int r = g_pVirtualMachine->StackPushInteger(abs(v));
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EBD0_ScriptCommand_FABS.cpp
@@ -455,9 +476,9 @@ int ScriptCommand::FABS(int, int)
 {
     float v;
     if (g_pVirtualMachine->StackPopFloat(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float r = fabs(v);
-    return g_pVirtualMachine->StackPushFloat(r) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushFloat(r) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EC30_ScriptCommand_COS.cpp
@@ -467,10 +488,10 @@ int ScriptCommand::COS(int, int)
     float v;
     int r = g_pVirtualMachine->StackPopFloat(&v);
     if (r == 0)
-        return -0x27f;
+        return VMError::StackUnderflow;
     float c = (float)cos((double)v);
     r = g_pVirtualMachine->StackPushFloat(c);
-    return r != 0 ? 0 : -0x27e;
+    return r != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EC90_ScriptCommand_SIN.cpp
@@ -479,11 +500,11 @@ int ScriptCommand::SIN(int, int)
 {
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float result = (float)sin((double)value);
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064ECF0_ScriptCommand_TAN.cpp
@@ -493,11 +514,11 @@ int ScriptCommand::TAN(int, int)
     float a;
     float b;
     if (g_pVirtualMachine->StackPopFloat(&a) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     b = tanf(a);
     if (g_pVirtualMachine->StackPushFloat(b) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064ED50_ScriptCommand_ACOS.cpp
@@ -506,9 +527,9 @@ int ScriptCommand::ACOS(int, int)
 {
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float result = (float)acos(value);
-    return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EDB0_ScriptCommand_ASIN.cpp
@@ -517,9 +538,9 @@ int ScriptCommand::ASIN(int, int)
 {
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float result = (float)asin((float)(value * 0.017453279346227646));
-    return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EE20_ScriptCommand_ATAN.cpp
@@ -528,12 +549,12 @@ int ScriptCommand::ATAN(int, int)
 {
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float radians = (float)((double)value * 0.017453279346227646);
     float result = (float)atan((double)radians);
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EE90_ScriptCommand_LOG.cpp
@@ -543,13 +564,13 @@ int ScriptCommand::LOG(int, int)
     float r;
     float x;
     if (g_pVirtualMachine->StackPopFloat(&x) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     r = 0.0f;
     if (x > 0.0f)
     {
         r = (float)log(x);
     }
-    return g_pVirtualMachine->StackPushFloat(r) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushFloat(r) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EF00_ScriptCommand_POW.cpp
@@ -558,9 +579,9 @@ int ScriptCommand::POW(int, int)
 {
     PowArgs a;
     if (g_pVirtualMachine->StackPopFloat(&a.first) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&a.second) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float value;
     if (a.first != 0.0 || a.second >= 0.0)
         value = (float)pow(a.first, a.second);
@@ -568,7 +589,7 @@ int ScriptCommand::POW(int, int)
         value = 0.0;
     if (g_pVirtualMachine->StackPushFloat(value) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064EFA0_ScriptCommand_SQRT.cpp
@@ -577,7 +598,7 @@ int ScriptCommand::SQRT(int, int)
 {
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float result;
     if (value > 0.0f)
     {
@@ -587,7 +608,7 @@ int ScriptCommand::SQRT(int, int)
         result = 0.0f;
     if (g_pVirtualMachine->StackPushFloat(result) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F010_ScriptCommand_ISVECTOREMPTY.cpp
@@ -599,13 +620,13 @@ int ScriptCommand::ISVECTOREMPTY(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int empty = 0;
     if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f)
         empty = 1;
     if (g_pVirtualMachine->StackPushInteger(empty) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F0A0_ScriptCommand_VECTOR.cpp
@@ -617,14 +638,14 @@ int ScriptCommand::VECTOR(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopFloat(&v.x) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&v.y) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&v.z) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPushVector((float *)&v) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F120_ScriptCommand_GETVECTORMAGNITUDE.cpp
@@ -636,12 +657,12 @@ int ScriptCommand::GETVECTORMAGNITUDE(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopVector((float *)&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float z = v.z;
     float y = v.y;
     float x = v.x;
     float d = sqrtf(x * x + y * y + z * z);
-    return g_pVirtualMachine->StackPushFloat(d) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushFloat(d) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F1B0_ScriptCommand_GETVECTORNORMALIZE.cpp
@@ -658,13 +679,13 @@ int ScriptCommand::GETVECTORNORMALIZE(int, int)
     out.y = 0.0f;
     out.z = 0.0f;
     if (g_pVirtualMachine->StackPopVector((float *)&in) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (in.x != 0.0f && in.y != 0.0f && in.z != 0.0f)
     {
         Vector3 *r = Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&in);
         *(__m128 *)&out = *(__m128 *)r;
     }
-    return g_pVirtualMachine->StackPushVector((float *)&out) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushVector((float *)&out) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F260_ScriptCommand_ANGLETOVECTOR.cpp
@@ -681,7 +702,7 @@ int ScriptCommand::ANGLETOVECTOR(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     rad = (float)((double)(-angle) * 0.017453279346227646);
     DAO_SinCos(rad, &s, &c);
     t.x = s;
@@ -690,7 +711,7 @@ int ScriptCommand::ANGLETOVECTOR(int, int)
     *(__m128 *)&v = *(__m128 *)&t;
     if (g_pVirtualMachine->StackPushVector((float *)&v) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F3A0_ScriptCommand_INTTOFLOAT.cpp
@@ -699,10 +720,10 @@ int ScriptCommand::INTTOFLOAT(int, int)
 {
     int v;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float f = (float)v;
     int r = g_pVirtualMachine->StackPushFloat(f);
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F3F0_ScriptCommand_FLOATTOINT.cpp
@@ -711,10 +732,10 @@ int ScriptCommand::FLOATTOINT(int, int)
 {
     float f;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int v = (int)f;
     int r = g_pVirtualMachine->StackPushInteger(v);
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064F440_ScriptCommand_INTTOSTRING.cpp
@@ -724,10 +745,10 @@ int ScriptCommand::INTTOSTRING(int, int)
     int v;
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ((ECBase::ECString *)&s)->IntToWide(v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -737,10 +758,10 @@ int ScriptCommand::StringToInt(int, int)
 {
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int v = ((ECBase::ECString *)&s)->WideToLongSigned();
     if (g_pVirtualMachine->StackPushInteger(v) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -750,10 +771,10 @@ int ScriptCommand::STRINGTOFLOAT(int, int)
 {
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float f = ((ECBase::ECString *)&s)->WideToFloat();
     if (g_pVirtualMachine->StackPushFloat(f) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -764,10 +785,10 @@ int ScriptCommand::OBJECTTOSTRING(int, int)
     ECBase::ECString s;
     int v;
     if (g_pVirtualMachine->StackPopObject(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ECBase::ECString::Format(&s, L"%d", v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -781,10 +802,10 @@ int ScriptCommand::VECTORTOSTRING(int, int)
     vec.v[2] = 0.0;
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopVector(vec.v) == 0)
-        return -0x27f;
+        return VMError::StackUnderflow;
     ECBase::ECString::Format(&s, L"%f %f %f", vec.v[0], vec.v[1], vec.v[2]);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
-        return -0x27e;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -798,10 +819,10 @@ int ScriptCommand::STRINGTOVECTOR(int, int)
     v[1] = 0.0f;
     v[2] = 0.0f;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ECBase::ECString::Format(&s, L"%f %f %f", &v[0], &v[1], &v[2]);
     if (g_pVirtualMachine->StackPushVector(v) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -812,10 +833,10 @@ int ScriptCommand::INTTOHEXSTRING(int, int)
     ECBase::ECString s;
     int v;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ECBase::ECString::Format(&s, L"0x%08x", v);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -826,10 +847,10 @@ int ScriptCommand::INTTOCHAR(int, int)
     char v[4];
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopInteger((int *)v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ((ECBase::ECString *)&s)->IntToWide(v[0]);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -839,9 +860,9 @@ int ScriptCommand::FEETTOMETERS(int, int)
 {
     float feet;
     if (g_pVirtualMachine->StackPopFloat(&feet) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float meters = feet * 0.30480000376701355;
-    return g_pVirtualMachine->StackPushFloat(meters) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushFloat(meters) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064FDD0_ScriptCommand_YARDSTOMETERS.cpp
@@ -850,11 +871,11 @@ int ScriptCommand::YARDSTOMETERS(int, int)
 {
     float v;
     if (g_pVirtualMachine->StackPopFloat(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     float r = (float)((double)v * 0.9114000201225281);
     if (g_pVirtualMachine->StackPushFloat(r) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x0064FE30_ScriptCommand_STRINGUPPERCASE.cpp
@@ -864,10 +885,10 @@ int ScriptCommand::STRINGUPPERCASE(int, int)
     ECBase::ECString src;
     ECBase::ECString dst;
     if (g_pVirtualMachine->StackPopString(&src) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ((ECBase::ECString *)&src)->ToUpperAscii(dst);
     if (g_pVirtualMachine->StackPushString(&dst) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -878,10 +899,10 @@ int ScriptCommand::STRINGLOWERCASE(int, int)
     ECBase::ECString a;
     ECBase::ECString b;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ((ECBase::ECString *)&a)->ToLowerAscii(b);
     if (g_pVirtualMachine->StackPushString(&b) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -893,12 +914,12 @@ int ScriptCommand::STRINGRIGHT(int, int)
     ECBase::ECString b;
     int n;
     if (g_pVirtualMachine->StackPopString(&a) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&n) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     b = ((ECBase::ECString *)&a)->Right(n);
     if (g_pVirtualMachine->StackPushString(&b) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -910,12 +931,12 @@ int ScriptCommand::STRINGLEFT(int, int)
     ECBase::ECString r;
     int n;
     if (!g_pVirtualMachine->StackPopString(&s))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopInteger(&n))
-        return -639;
+        return VMError::StackUnderflow;
     r = ((ECBase::ECString *)&s)->Left(n);
     if (!g_pVirtualMachine->StackPushString(&r))
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -927,14 +948,14 @@ int ScriptCommand::FINDSUBSTRING(int, int)
     ECBase::ECString needle;
     int pos;
     if (g_pVirtualMachine->StackPopString(&haystack) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&needle) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&pos) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int r = haystack.find(needle, pos);
     if (g_pVirtualMachine->StackPushInteger(r) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -944,11 +965,11 @@ int ScriptCommand::GETSTRINGBYSTRID(int, int)
 {
     int id = 0;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     LocString s(id);
     void *text = s.GetText();
     if (g_pVirtualMachine->StackPushString((ECBase::ECString *)text) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -959,15 +980,16 @@ int ScriptCommand::GETEVENTINTEGER(int, int)
     CDataArrays *pCStack;
     int uStack;
     int iStack;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&pCStack) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   (void **)&pCStack) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     iStack = -1;
     if (pCStack != 0)
         iStack = pCStack->GetInteger(uStack);
     if (g_pVirtualMachine->StackPushInteger(iStack) == 0)
-        return -638;
+        return VMError::StackOverflow;
     if (pCStack != 0)
         delete pCStack;
     return 0;
@@ -980,16 +1002,16 @@ int ScriptCommand::SETEVENTINTEGER(int, int)
     CDataArrays *cs;
     int a;
     int b;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&cs) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&cs) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&b) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (cs != 0)
         cs->SetInteger(a, b);
-    if (g_pVirtualMachine->StackPushEngineStructure(0, cs) == 0)
-        return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, cs) == 0)
+        return VMError::StackOverflow;
     if (cs != 0)
         delete cs;
     return 0;
@@ -1002,13 +1024,14 @@ int ScriptCommand::GETEVENTFLOAT(int, int)
     CDataArrays *pCStack;
     int uStack;
     float fStack;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&pCStack) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   (void **)&pCStack) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     fStack = pCStack->GetFloat(uStack);
     if (g_pVirtualMachine->StackPushFloat(fStack) == 0)
-        return -638;
+        return VMError::StackOverflow;
     if (pCStack != 0)
         delete pCStack;
     return 0;
@@ -1021,15 +1044,16 @@ int ScriptCommand::SETEVENTFLOAT(int, int)
     CDataArrays *pCStack;
     int uStack;
     float fStack;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&pCStack) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   (void **)&pCStack) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&fStack) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     pCStack->SetFloat(uStack, fStack);
-    if (g_pVirtualMachine->StackPushEngineStructure(0, pCStack) == 0)
-        return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, pCStack) == 0)
+        return VMError::StackOverflow;
     if (pCStack != 0)
         delete pCStack;
     return 0;
@@ -1041,13 +1065,14 @@ int ScriptCommand::GETEVENTOBJECT(int, int)
 {
     CDataArrays *pStack;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int *)&pStack) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   (void **)(int *)&pStack) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int obj = pStack->GetObject(idx);
     if (g_pVirtualMachine->StackPushObject(obj) == 0)
-        return -638;
+        return VMError::StackOverflow;
     delete pStack;
     return 0;
 }
@@ -1059,15 +1084,17 @@ int ScriptCommand::SETEVENTOBJECT(int, int)
     CDataArrays *pStack;
     int idx;
     int obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)(int *)&pStack) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   (void **)(int *)&pStack) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     pStack->SetObject(idx, obj);
-    if (g_pVirtualMachine->StackPushEngineStructure(0, (void *)(int)pStack) == 0)
-        return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                    (void *)(int)pStack) == 0)
+        return VMError::StackOverflow;
     delete pStack;
     return 0;
 }
@@ -1079,13 +1106,13 @@ int ScriptCommand::GETEVENTSTRING(int, int)
     ECBase::ECString s;
     CDataArrays *arr;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&arr) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     s = *(ECBase::ECString *)arr->GetString(idx);
     if (g_pVirtualMachine->StackPushString(&s) == 0)
-        return -638;
+        return VMError::StackOverflow;
     delete arr;
     return 0;
 }
@@ -1097,15 +1124,15 @@ int ScriptCommand::SETEVENTSTRING(int, int)
     ECBase::ECString s;
     CDataArrays *arr;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&arr) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&arr) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     arr->SetString(idx, &s);
-    if (g_pVirtualMachine->StackPushEngineStructure(0, arr) == 0)
-        return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, arr) == 0)
+        return VMError::StackOverflow;
     if (arr != 0)
         delete arr;
     return 0;
@@ -1116,11 +1143,11 @@ int ScriptCommand::SETEVENTSTRING(int, int)
 int ScriptCommand::GETAREAFROMLOCATION(int, int)
 {
     void *obj = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, &obj) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, &obj) == 0)
+        return VMError::StackUnderflow;
     int v = ((ECObject *)obj)->field20;
     if (g_pVirtualMachine->StackPushObject(v) == 0)
-        return -638;
+        return VMError::StackOverflow;
     if (obj == 0)
         return 0;
     Stub *s = (Stub *)obj;
@@ -1135,13 +1162,15 @@ int ScriptCommand::SETLOCATIONAREA(int, int)
 {
     EngineStructure *obj = 0;
     int value;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int *)&obj) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                   (void **)(int *)&obj) == 0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     obj->unk20 = value;
-    if (g_pVirtualMachine->StackPushEngineStructure(1, (void *)(int)obj) == 0)
-        return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                    (void *)(int)obj) == 0)
+        return VMError::StackOverflow;
     if (obj != 0)
         delete obj;
     return 0;
@@ -1152,13 +1181,14 @@ int ScriptCommand::SETLOCATIONAREA(int, int)
 int ScriptCommand::ISCOMMANDPLAYERISSUED(int, int)
 {
     int obj = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&obj) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Command - ScriptType::EngineStructure, (void **)&obj) ==
+        0)
+        return VMError::StackUnderflow;
     int value = 0;
     if (obj != 0)
         value = *(int *)(obj + 0x10);
     int ok = g_pVirtualMachine->StackPushInteger(value);
-    return ok ? 0 : -638;
+    return ok ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x006510F0_ScriptCommand_CLEARAMBIENTDIALOGS.cpp
@@ -1167,11 +1197,11 @@ int ScriptCommand::CLEARAMBIENTDIALOGS(int, int)
 {
     int obj = -1;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CAmbientDialogManager::Get()->Clear(obj, obj == -1, 1);
     if (g_pVirtualMachine->StackPushInteger(1) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00651150_ScriptCommand_PopEquipSlotAndWeaponSet.cpp
@@ -1191,7 +1221,7 @@ int ScriptCommand::STOPSOUND(int, int)
 {
     ECBase::ECString path;
     if (g_pVirtualMachine->StackPopString(&path) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     SoundManager::Get()->StopByPath(&path);
     return 0;
 }
@@ -1202,7 +1232,7 @@ int ScriptCommand::PLAYCUTSCENE(int, int)
 {
     int obj = -1;
     int r = g_pVirtualMachine->StackPopObject(&obj);
-    return (r != 0) ? 0 : -639;
+    return (r != 0) ? 0 : VMError::StackUnderflow;
 }
 
 // From src/Scripting/0x00651430_ScriptCommand_SetEffectValue.cpp
@@ -1215,41 +1245,42 @@ int ScriptCommand::SetEffectValue(int param, int)
         int i;
         float f;
     } value;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&arr) == 0)
-        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Effect - ScriptType::EngineStructure, (void **)&arr) ==
+        0)
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
-        return -639;
-    if (param == 0x2ac)
+        return VMError::StackUnderflow;
+    if (param == kSetEffectInteger)
     {
         if (g_pVirtualMachine->StackPopInteger(&value.i) == 0)
-            return -639;
+            return VMError::StackUnderflow;
         if (arr != 0)
             arr->SetInteger(id, value.i);
     }
-    else if (param == 0x2ae)
+    else if (param == kSetEffectFloat)
     {
         if (g_pVirtualMachine->StackPopFloat(&value.f) == 0)
-            return -639;
+            return VMError::StackUnderflow;
         if (arr != 0)
             arr->SetFloat(id, value.f);
     }
-    else if (param == 0x2b0)
+    else if (param == kSetEffectObject)
     {
         if (g_pVirtualMachine->StackPopObject(&value.i) == 0)
-            return -639;
+            return VMError::StackUnderflow;
         if (arr != 0)
             arr->SetObject(id, value.i);
     }
-    else if (param == 0x2b2)
+    else if (param == kSetEffectString)
     {
         ECBase::ECString s;
         if (g_pVirtualMachine->StackPopString(&s) == 0)
-            return -639;
+            return VMError::StackUnderflow;
         if (arr != 0)
             arr->SetString(id, &s);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(3, arr) == 0)
-        return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Effect - ScriptType::EngineStructure, arr) == 0)
+        return VMError::StackOverflow;
     if (arr != 0)
         delete arr;
     return 0;
@@ -1261,9 +1292,9 @@ int ScriptCommand::GETPARTY(int, int)
 {
     void *obj;
     if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int r = g_pVirtualMachine->StackPushObject(-1);
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00651650_ScriptCommand_GETTACTICPRESETID.cpp
@@ -1273,11 +1304,11 @@ int ScriptCommand::GETTACTICPRESETID(int, int)
     int obj;
     int result = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     PartyTactics *t = PartyTactics::Of(obj);
     if (t != 0)
         result = t->GetPresetId();
-    return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x006516B0_ScriptCommand_SETTACTICPRESETID.cpp
@@ -1287,9 +1318,9 @@ int ScriptCommand::SETTACTICPRESETID(int, int)
     int obj;
     int id;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     PartyTactics *t = PartyTactics::Of(obj);
     if (t != 0)
         t->SetPresetId(id);
@@ -1303,9 +1334,9 @@ int ScriptCommand::ADDTACTICPRESETID(int, int)
     int obj;
     int presetId;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&presetId) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     PartyTactics *tactics = PartyTactics::Of(obj);
     if (tactics != 0)
         tactics->AddPresetId(presetId);
@@ -1326,7 +1357,7 @@ int ScriptCommand::SHOWTUTORIAL(int, int)
 {
     int value = 0;
     int r = g_pVirtualMachine->StackPopInteger(&value);
-    return (r != 0) ? 0 : -639;
+    return (r != 0) ? 0 : VMError::StackUnderflow;
 }
 
 // From src/Scripting/0x00651880_ScriptCommand_FB_SETEFFECTRESOURCE.cpp
@@ -1338,11 +1369,11 @@ int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)
     ECBase::ECString res;
     float value;
     if (!g_pVirtualMachine->StackPopString(&name))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopString(&res))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopFloat(&value))
-        return -639;
+        return VMError::StackUnderflow;
     if (g_currentFrameBufferEffects != 0)
     {
         Renderer::FrameBufferEffect *e = g_currentFrameBufferEffects->Find(&name);
@@ -1364,9 +1395,9 @@ int ScriptCommand::FB_SETEFFECTENABLED(int, int)
     ECBase::ECString name;
     int enabled;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&enabled) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_currentFrameBufferEffects != 0)
     {
         Renderer::FrameBufferEffect *fx = g_currentFrameBufferEffects->Find(&name);
@@ -1380,8 +1411,8 @@ int ScriptCommand::FB_SETEFFECTENABLED(int, int)
 // FUNCTION: 0x00651AB0
 int ScriptCommand::GETPLATFORM(int, int)
 {
-    int r = g_pVirtualMachine->StackPushInteger(1);
-    return (r != 0) ? 0 : -638;
+    int r = g_pVirtualMachine->StackPushInteger(ScriptConst::PLATFORM_PC);
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00651AD0_ScriptCommand_DEBUGSENDRAWINPUTEVENT.cpp
@@ -1391,9 +1422,9 @@ int ScriptCommand::DEBUGSENDRAWINPUTEVENT(int, int)
     int v = 0;
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     return 0;
 }
 
@@ -1404,10 +1435,10 @@ int ScriptCommand::DEBUGSETCURSORPOSITION(int, int)
     int a = 0;
     int b = 0;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&b) != 0)
         return 0;
-    return -639;
+    return VMError::StackUnderflow;
 }
 
 // From src/Scripting/0x00651BE0_ScriptCommand_UnlockAchievement.cpp
@@ -1416,17 +1447,17 @@ int ScriptCommand::UnlockAchievement(int id, int)
 {
     ECBase::ECString name;
     int index;
-    if (id == 0x27e)
+    if (id == kUnlockAchievement)
     {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
-            return -639;
+            return VMError::StackUnderflow;
         if (EclipseGame::Get() != 0)
             EclipseGame::Get()->GetOnlineFeatures()->UnlockAchievementByName(name);
     }
-    else if (id == 0x268)
+    else if (id == kUnlockAchievementById)
     {
         if (g_pVirtualMachine->StackPopInteger(&index) == 0)
-            return -639;
+            return VMError::StackUnderflow;
         if (EclipseGame::Get() != 0)
             EclipseGame::Get()->GetOnlineFeatures()->UnlockAchievementByIndex(index);
     }
@@ -1440,11 +1471,11 @@ int ScriptCommand::ISPRC(int, int)
     ECBase::ECString s;
     int v = 0;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1455,9 +1486,9 @@ int ScriptCommand::PRINTRESOURCE(int, int)
     ECBase::ECString name;
     int value;
     if (g_pVirtualMachine->StackPopResource(&name) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     return 0;
 }
 
@@ -1466,7 +1497,7 @@ int ScriptCommand::PRINTRESOURCE(int, int)
 int ScriptCommand::GETDEBUGHELPERSENABLED(int, int)
 {
     int iVar1 = g_pVirtualMachine->StackPushInteger(0);
-    return iVar1 != 0 ? 0 : -638;
+    return iVar1 != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00653C50_ScriptCommand_GETTIME.cpp
@@ -1481,7 +1512,7 @@ int ScriptCommand::GETTIME(int, int)
             t = (int)w->GetTotalSeconds();
     }
     int r = g_pVirtualMachine->StackPushInteger(t);
-    return r != 0 ? 0 : -0x27e;
+    return r != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00653C90_ScriptCommand_ASSIGNFUNCTION.cpp
@@ -1491,9 +1522,9 @@ int ScriptCommand::ASSIGNFUNCTION(int, int)
     int iStack_8 = 0;
     int iStack_4;
     if (g_pVirtualMachine->StackPopObject(&iStack_4) == 0)
-        return 0xfffffd81;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopCommand((CVirtualMachineScript **)&iStack_8) == 0)
-        return 0xfffffd81;
+        return VMError::StackUnderflow;
     if (g_clientExoApp->GetGameObjectById(iStack_4) != 0)
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, selfId, iStack_4, 1, iStack_8);
     return 0;
@@ -1506,9 +1537,9 @@ int ScriptCommand::DELAYFUNCTION(int, int)
     float f;
     int cmd = 0;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopCommand((CVirtualMachineScript **)&cmd) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_clientExoApp->GetGameObjectById(selfId) != 0)
     {
         EC::WorldTimer *wt = g_clientExoApp->worldTimer;
@@ -1527,9 +1558,9 @@ int ScriptCommand::EXECUTESCRIPT(int, int)
     ECBase::ECString name;
     int objectId;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ECBase::ECString copy(name);
     CGameObject *found = g_clientExoApp->GetGameObjectById(objectId);
     if (found != 0)
@@ -1549,15 +1580,15 @@ int ScriptCommand::GETM2DASTRING(int, int argc)
     ECBase::ECString tableName;
     int row;
     if (g_pVirtualMachine->StackPopInteger(&handle) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&columnName) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&row) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (argc > 3)
     {
         if (g_pVirtualMachine->StackPopString(&tableName) == 0)
-            return -639;
+            return VMError::StackUnderflow;
     }
     if (g_rules != 0)
     {
@@ -1578,7 +1609,7 @@ int ScriptCommand::GETM2DASTRING(int, int argc)
         }
     }
     if (g_pVirtualMachine->StackPushString(&result) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1588,15 +1619,15 @@ int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
 {
     int tableIdx = -1;
     if (g_pVirtualMachine->StackPopInteger(&tableIdx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int rowIdx = 0;
     if (g_pVirtualMachine->StackPopInteger(&rowIdx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     ECBase::ECString name;
     if (argc > 2)
     {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
-            return -639;
+            return VMError::StackUnderflow;
     }
     C2DASource *table;
     if (tableIdx != -1)
@@ -1613,7 +1644,7 @@ int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
     if (table != 0)
         table->GetIntByRowIndex(rowIdx, 0x66fbc936, &outRow);
     if (g_pVirtualMachine->StackPushInteger(outRow) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1627,15 +1658,15 @@ int ScriptCommand::GETM2DAINT(int, int argc)
     int out = 0;
     ECBase::ECString name2;
     if (g_pVirtualMachine->StackPopInteger((int *)&tableIdx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&rowIdx) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (argc > 3)
     {
         if (g_pVirtualMachine->StackPopString(&name2) == 0)
-            return -639;
+            return VMError::StackUnderflow;
     }
     C2DASource *table = 0;
     if (tableIdx != -1)
@@ -1652,7 +1683,7 @@ int ScriptCommand::GETM2DAINT(int, int argc)
         table->GetIntByRowId(rowIdx, name.Trim(DAT_00adee0c).ToLowerAscii().Crc32(), &out);
     }
     if (g_pVirtualMachine->StackPushInteger(out) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1669,11 +1700,11 @@ int ScriptCommand::GETHASHEDM2DAINT(int, int)
     rowId = 0;
     value = 0;
     if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger((int *)&row) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&rowId) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (tableId != -1)
     {
         GdaStore *store = g_rules->gdaStore;
@@ -1683,7 +1714,7 @@ int ScriptCommand::GETHASHEDM2DAINT(int, int)
     }
     if (g_pVirtualMachine->StackPushInteger(value) != 0)
         return 0;
-    return -638;
+    return VMError::StackOverflow;
 }
 
 // From src/Scripting/0x006547C0_ScriptCommand_GETM2DAFLOAT.cpp
@@ -1696,13 +1727,13 @@ int ScriptCommand::GETM2DAFLOAT(int, int argc)
     int rowId = 0;
     ECBase::ECString tableName;
     if (!g_pVirtualMachine->StackPopInteger(&tableId))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopString(&colName))
-        return -639;
+        return VMError::StackUnderflow;
     if (!g_pVirtualMachine->StackPopInteger(&rowId))
-        return -639;
+        return VMError::StackUnderflow;
     if (argc > 3 && !g_pVirtualMachine->StackPopString(&tableName))
-        return -639;
+        return VMError::StackUnderflow;
     C2DASource *table;
     if (tableId != -1)
         table = g_rules->gdaStore->FindTable(tableId);
@@ -1714,7 +1745,7 @@ int ScriptCommand::GETM2DAFLOAT(int, int argc)
     if (table)
         table->GetFloatByRowId(rowId, colName.Trim(DAT_00ADEE0C).ToLowerAscii().Crc32(), &value);
     if (!g_pVirtualMachine->StackPushFloat(value))
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1726,11 +1757,11 @@ int ScriptCommand::GETM2DAROWS(int, int argc)
     int value = 0;
     ECBase::ECString name;
     if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (argc > 1)
     {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
-            return -639;
+            return VMError::StackUnderflow;
     }
     C2DASource *table;
     if (tableId != -1)
@@ -1748,7 +1779,7 @@ int ScriptCommand::GETM2DAROWS(int, int argc)
         value = (*reinterpret_cast<RowCount **>(source))[5](source);
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1759,12 +1790,12 @@ int ScriptCommand::GETM2DACOLUMNS(int, int)
     int id = -1;
     int count = 0;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     GdaStore *store = g_rules->gdaStore;
     C2DASource *table = store->FindTable(id);
     if (table != 0)
         count = table->GetColumnCount();
-    return g_pVirtualMachine->StackPushInteger(count) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushInteger(count) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00654B50_ScriptCommand_GETTLKTABLESTRING.cpp
@@ -1776,15 +1807,15 @@ int ScriptCommand::GETTLKTABLESTRING(int, int)
     int flag;
     int id;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (flag != DAT_00AF1110 && flag != DAT_00AF1111)
         flag = DAT_00AF1110;
     SetTlkFlagAndGet(g_tlkTable, (unsigned char)flag, id, &s1);
     s2 = s1;
     if (g_pVirtualMachine->StackPushString(&s2) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1794,7 +1825,7 @@ int ScriptCommand::GETGAMEDIFFICULTY(int, int)
 {
     int v = g_ClientOptions->attr68.Get();
     int r = g_pVirtualMachine->StackPushInteger(v);
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00654D10_ScriptCommand_DEBUGSPAWNDEBUGGER.cpp
@@ -1813,7 +1844,7 @@ int ScriptCommand::GETCURRENTSCRIPTNAME(int, int)
 {
     ECBase::ECString *n = &g_pVirtualMachine->scripts[g_pVirtualMachine->nestingLevel].name;
     int r = g_pVirtualMachine->StackPushString(n);
-    return (r != 0) ? 0 : -638;
+    return (r != 0) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00654D70_ScriptCommand_GETCURRENTSCRIPTRESOURCE.cpp
@@ -1823,7 +1854,7 @@ int ScriptCommand::GETCURRENTSCRIPTRESOURCE(int, int)
     ECBase::ECString *name = &g_pVirtualMachine->scripts[g_pVirtualMachine->nestingLevel].name;
     ECBase::ECString resource(ECBase::ECString(*name + L".ncs"));
     if (g_pVirtualMachine->StackPushResource(&resource) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1835,11 +1866,11 @@ int ScriptCommand::ADDITEMSUBITEM(int, int)
     int obj2;
     int val;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&obj2) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&val) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CCItem *item = (CCItem *)g_clientExoApp->GetItemById(obj);
     if (item != 0)
     {
@@ -1858,17 +1889,17 @@ int ScriptCommand::GetAreaOrAttackTarget(int param_1, int)
     int id = 0xffffffff;
     int value = -1;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        if (param_1 == 0xdf)
+        if (param_1 == kGetArea)
             value = obj->areaId;
         CCCreature *c = obj->GetCreature();
-        if (c != 0 && param_1 == 0x20a && c->combatData != 0)
+        if (c != 0 && param_1 == kGetAttackTarget && c->combatData != 0)
             value = c->combatData->attackTargetId;
     }
-    return g_pVirtualMachine->StackPushObject(value) ? 0 : -638;
+    return g_pVirtualMachine->StackPushObject(value) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00655090_ScriptCommand_GETFACING.cpp
@@ -1878,10 +1909,10 @@ int ScriptCommand::GETFACING(int, int argc)
     volatile float facing = -1.0f;
     int obj;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     int dir = 1;
     if (argc > 1 && g_pVirtualMachine->StackPopInteger(&dir) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CCObject *p = g_clientExoApp->GetObjectById(obj);
     if (p != 0)
     {
@@ -1893,7 +1924,7 @@ int ScriptCommand::GETFACING(int, int argc)
             v.y = v.y * -1.0;
         facing = Vector3::ToAngle(v);
     }
-    return g_pVirtualMachine->StackPushFloat(facing) ? 0 : -638;
+    return g_pVirtualMachine->StackPushFloat(facing) ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x006551D0_ScriptCommand_SETFACING.cpp
@@ -1905,12 +1936,12 @@ int ScriptCommand::SETFACING(int, int argc)
     int obj;
     __declspec(align(16)) Vector3 v;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     flag = 1;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&flag) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     Vector3::FromAngle(&v.x, angle);
     if (flag == 1)
         v.y = v.y * -1.0;
@@ -1930,7 +1961,7 @@ int ScriptCommand::GETORIENTATION(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CGameObject *o = g_clientExoApp->GetGameObjectById(id);
     if (o != 0)
     {
@@ -1946,7 +1977,7 @@ int ScriptCommand::GETORIENTATION(int, int)
             }
         }
     }
-    return g_pVirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : -638;
+    return g_pVirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x006554B0_ScriptCommand_SETPOSITION.cpp
@@ -1961,11 +1992,11 @@ int ScriptCommand::SETPOSITION(int, int)
     int flag;
     Vec4 out;
     if (g_pVirtualMachine->StackPopObject((int *)&objF) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopVector(&pos.x) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CCObject *obj = (CCObject *)g_clientExoApp->GetGameObjectById(*(int *)&objF);
     if (obj == 0)
         return 0;
@@ -2033,9 +2064,9 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
     to.z = 0.0f;
     int value = 0;
     if (g_pVirtualMachine->StackPopVector((float *)&from) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopVector((float *)&to) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(this->selfId);
     if (obj != 0)
     {
@@ -2052,7 +2083,7 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
         }
     }
     int r = g_pVirtualMachine->StackPushInteger(value);
-    return r != 0 ? 0 : -638;
+    return r != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00655E90_ScriptCommand_RESOURCETOSTRING.cpp
@@ -2062,10 +2093,10 @@ int ScriptCommand::RESOURCETOSTRING(int, int)
     ECBase::ECString res;
     ECBase::ECString str;
     if (g_pVirtualMachine->StackPopResource(&res) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     str = res;
     if (g_pVirtualMachine->StackPushString(&str) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -2083,9 +2114,9 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
     ECBase::ECString name;
 
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
-        return -639;
+        return VMError::StackUnderflow;
 
     ScriptVariableTable *backend = 0;
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
@@ -2119,7 +2150,7 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
     }
 
     if (g_pVirtualMachine->StackPushFloat(value) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -2134,9 +2165,9 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     ECBase::ECString name;
 
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
-        return -639;
+        return VMError::StackUnderflow;
 
     ScriptVariableTable *backend = 0;
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
@@ -2170,7 +2201,7 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
     }
 
     if (g_pVirtualMachine->StackPushObject(value) == 0)
-        return -638;
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -2189,9 +2220,9 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
     ScriptVariableTable *sb = 0;
     Command *b = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
-        return -639;
+        return VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById(obj);
     if (go != 0)
     {
@@ -2219,7 +2250,7 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
             b = sb->ForScript_GetLocalCommand(&key);
         }
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(2, b) == 0)
-        return -638;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Command - ScriptType::EngineStructure, b) == 0)
+        return VMError::StackOverflow;
     return 0;
 }

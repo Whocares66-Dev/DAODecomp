@@ -93,6 +93,8 @@ extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "WideStringStream.h"
 #include "GameModeLoadingState.h"
 #include "Gff4/Field.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
 // Out of line in the exe (CCObject::StepCommands calls both).
 template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);   // 0x00520660
 template <> WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
@@ -357,31 +359,41 @@ bool CCObject::FadeOutFinishedAnimation(void *event)
 // FUNCTION: 0x00694EE0
 bool CCObject::OnAnimationEvent(void *event, bool skip)
 {
+    enum AnimationEventType
+    {
+        AnimEventBlendStart = 11,
+        AnimEventAnimationDone = 13,
+        AnimEventProjectileLoad = 9,
+        AnimEventProjectileLaunch = 10,
+        AnimEventDetonateEmitter = 16,
+        AnimEventGameSpeed = 0x21,
+        AnimEventVFXInstant = 0x26,
+    };
     unsigned char result = 0;
     if (!skip)
     {
         switch (*(int *)event)
         {
-        case 11:
+        case AnimEventBlendStart:
             result = OnAnimEventBlendStart(event);
             break;
-        case 13:
+        case AnimEventAnimationDone:
             result = OnAnimEventAnimationDone(event);
             break;
-        case 9:
+        case AnimEventProjectileLoad:
             OnAnimEventProjectileLoad();
             result = 1;
             break;
-        case 10:
+        case AnimEventProjectileLaunch:
             result = RaiseProjectileLaunched(event);
             break;
-        case 16:
+        case AnimEventDetonateEmitter:
             result = OnAnimEventDetonateEmitter(event);
             break;
-        case 0x21:
+        case AnimEventGameSpeed:
             result = OnAnimEventGameSpeed(event);
             break;
-        case 0x26:
+        case AnimEventVFXInstant:
             result = OnAnimEventVFXInstant(event);
             break;
         }
@@ -637,7 +649,7 @@ unsigned char CCObject::IsAnimationLooping(int animId)
 // FUNCTION: 0x006953C0
 unsigned char CCObject::IsNotDeathblowing()
 {
-    return GetCurrentCommandType() != 0x26;
+    return GetCurrentCommandType() != ScriptConst::COMMAND_TYPE_DEATHBLOW;
 }
 
 // From src/Game/0x006953D0_CCObject_GetInteractionRadius.cpp
@@ -1084,7 +1096,7 @@ int CCObject::CreateVisualForEffect(void *effect)
 void CCObject::QueueExecuteEffect(CGameEffect *param_1)
 {
     CDataArrays *arr = new CDataArrays();
-    if (param_1->durationType == 1)
+    if (param_1->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
     {
         int v = reinterpret_cast<Stub *>(param_1)->GetDword_0x34();
         arr->SetInteger(1, v);
@@ -1331,7 +1343,7 @@ unsigned char CCObject::OnAnimEventVFXInstant(void *eventRecord)
             CGameEffect *effect = new CGameEffect(4);
             if (effect != 0)
             {
-                effect->durationType = 1;
+                effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_INSTANT;
                 effect->SetInteger(0, value);
                 effect->duration = 0;
                 int creatorId = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -1544,7 +1556,7 @@ unsigned char CCObject::BeginConversation(unsigned int targetId, const ECBase::E
             if (dlg != 0)
             {
                 GameModeController *ctrl = g_clientExoApp->gameModeController;
-                ctrl->SetGameMode(4, 1, static_cast<GameModeData *>(dlg));
+                ctrl->SetGameMode(ScriptConst::GM_DIALOG, 1, static_cast<GameModeData *>(dlg));
                 return 1;
             }
         }
@@ -1562,7 +1574,8 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
     }
     CGameEffect *e = effectList->GetDword_0x0();
     bool bl;
-    if (e != 0 && (bl = true, effect->durationType == 1) && effect->GetAnimationPriority() >= e->GetAnimationPriority())
+    if (e != 0 && (bl = true, effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT) &&
+        effect->GetAnimationPriority() >= e->GetAnimationPriority())
     {
     }
     else
@@ -1706,11 +1719,12 @@ unsigned char CCObject::LoadPlacementFromStruct(void *gff4Struct, int b)
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
     __declspec(align(16)) float local30[3];
     __declspec(align(16)) float local20[4];
-    reader->ReadFloatVector3(local30, ((Gff4::TemplateView *)reader->GetTemplateView(local20))->FindFieldById(4),
-                             &position.x);
+    reader->ReadFloatVector3(
+        local30, ((Gff4::TemplateView *)reader->GetTemplateView(local20))->FindFieldById(Gff4::FieldId::Position),
+        &position.x);
     SetPosition((const Math::Vector4f *)local30, false);
     Quaternion *rot = &placementRotation;
-    float *pfVar1 = (float *)reader->ReadFloatVector4ById(local20, 5, rot);
+    float *pfVar1 = (float *)reader->ReadFloatVector4ById(local20, Gff4::FieldId::Orientation, rot);
     rot->x = pfVar1[0];
     rot->y = pfVar1[1];
     rot->z = pfVar1[2];
@@ -1801,8 +1815,8 @@ void CCObject::SaveToStruct(void *p)
         int a, b, c, d;
     } orientationScratch, valueScratch;
     CGameObject::SaveToStruct(p);
-    out->SetVector3(4, &position);
-    if (out->HasField(5))
+    out->SetVector3(Gff4::FieldId::Position, &position);
+    if (out->HasField(Gff4::FieldId::Orientation))
     {
         Quaternion &temp = *reinterpret_cast<Quaternion *>(&orientationScratch);
         Quaternion *q;
@@ -1821,48 +1835,48 @@ void CCObject::SaveToStruct(void *p)
         value.y = q->y;
         value.z = q->z;
         value.w = q->w;
-        out->SetQuaternion(5, &value);
+        out->SetQuaternion(Gff4::FieldId::Orientation, &value);
     }
-    if (out->HasField(0x3f80) && GetAnimation())
+    if (out->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
     {
         unsigned n = GetAnimation()->nextAnimId;
-        out->SetUInt32(0x3f80, &n);
+        out->SetUInt32(Gff4::FieldId::SavegameObjectLoopingAnimation, &n);
     }
     if (EffectsHolder::HasEffectListField(p))
     {
         SEffectsHolder::WriteToSave(p);
     }
-    if (out->HasField(0x3f49))
+    if (out->HasField(Gff4::FieldId::SavegameObjectActive))
     {
         unsigned char b = active && !deactivationPending;
-        out->SetUInt8(0x3f49, &b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectActive, &b);
     }
-    if (out->HasField(0x3f5c))
+    if (out->HasField(Gff4::FieldId::SavegameObjectImmortal))
     {
         unsigned char b = static_cast<unsigned char>(immortal);
-        out->SetUInt8(0x3f5c, &b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectImmortal, &b);
     }
-    if (out->HasField(0x3f7a))
+    if (out->HasField(Gff4::FieldId::SavegameObjectPlot))
     {
         unsigned char b = plot;
-        out->SetUInt8(0x3f7a, &b);
+        out->SetUInt8(Gff4::FieldId::SavegameObjectPlot, &b);
     }
     ECBase::ECString name(wsA);
-    if (out->HasField(3))
+    if (out->HasField(Gff4::FieldId::TemplateResRef))
     {
-        out->SetStringById(3, &name);
+        out->SetStringById(Gff4::FieldId::TemplateResRef, &name);
     }
     if (ScriptVariableTable::SaveStructHasList(p))
     {
         scriptVariables.WriteToSave(out);
     }
-    if (eventScriptSet && out->HasField(0x3f5d))
+    if (eventScriptSet && out->HasField(Gff4::FieldId::SavegameObjectEventScript))
     {
-        out->SetStringById(0x3f5d, &eventScriptName);
+        out->SetStringById(Gff4::FieldId::SavegameObjectEventScript, &eventScriptName);
     }
-    if (out->HasField(0x3f7f))
+    if (out->HasField(Gff4::FieldId::SavegameObjectName))
     {
-        int *field = static_cast<int *>(out->GetField(0x3f7f));
+        int *field = static_cast<int *>(out->GetField(Gff4::FieldId::SavegameObjectName));
         if (field)
         {
             if (field[1] == 14)
@@ -1870,12 +1884,12 @@ void CCObject::SaveToStruct(void *p)
                 LocString *s = nameAttribute.GetValueAddress();
                 if (s->isLiteral)
                 {
-                    out->SetStringById(0x3f7f, s->GetText());
+                    out->SetStringById(Gff4::FieldId::SavegameObjectName, s->GetText());
                 }
             }
             else
             {
-                out->SetTlkString(0x3f7f, nameAttribute.GetValueAddress());
+                out->SetTlkString(Gff4::FieldId::SavegameObjectName, nameAttribute.GetValueAddress());
             }
         }
     }
@@ -1884,12 +1898,13 @@ void CCObject::SaveToStruct(void *p)
     {
         tag = g_emptyString;
     }
-    out->SetStringById(0x3f5e, &tag);
+    out->SetStringById(Gff4::FieldId::SavegameObjectTag, &tag);
     if (*reinterpret_cast<int *>(static_cast<char *>(g_clientExoApp->GetLoadingData()) + 0x70))
     {
         {
             Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);
-            if (out->HasField(0x4151) && (out->GetStructListField(&list, 0x4151), list.block))
+            if (out->HasField(Gff4::FieldId::SavegameCommandList) &&
+                (out->GetStructListField(&list, Gff4::FieldId::SavegameCommandList), list.block))
             {
                 list.ResizeList(commandQueue.size());
                 if (commandQueue.size() > 0)
@@ -1912,10 +1927,10 @@ void CCObject::SaveToStruct(void *p)
                 }
             }
         }
-        if (out->HasField(0x4164))
+        if (out->HasField(Gff4::FieldId::SavegameCurrentActionQueue))
         {
             Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);
-            out->GetStructField(&list, 0x4164);
+            out->GetStructField(&list, Gff4::FieldId::SavegameCurrentActionQueue);
             if (list.block)
             {
                 CurrentActionQueue *queue = currentActionQueue;
@@ -1934,15 +1949,16 @@ void CCObject::SaveToStruct(void *p)
     {
         {
             Gff4::BlockRef &block = *reinterpret_cast<Gff4::BlockRef *>(&valueScratch);
-            if (out->HasField(0x4151) && (out->GetStructListField(&block, 0x4151), block.block))
+            if (out->HasField(Gff4::FieldId::SavegameCommandList) &&
+                (out->GetStructListField(&block, Gff4::FieldId::SavegameCommandList), block.block))
             {
                 block.ResizeList(0);
             }
         }
-        if (out->HasField(0x4164))
+        if (out->HasField(Gff4::FieldId::SavegameCurrentActionQueue))
         {
             Gff4::BlockRef &block = *reinterpret_cast<Gff4::BlockRef *>(&valueScratch);
-            out->GetStructField(&block, 0x4164);
+            out->GetStructField(&block, Gff4::FieldId::SavegameCurrentActionQueue);
             if (block.block)
             {
                 CurrentActionQueue::WriteBlank(&block);
@@ -2072,10 +2088,10 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                         {
                             CClientExoApp *app = g_clientExoApp;
                             CGameObject *obj = app->GetGameObjectById(*(int *)vec->At(i));
-                            if (obj != 0 && IsEventEnabled(0x15) == 1)
+                            if (obj != 0 && IsEventEnabled(ScriptConst::EVENT_TYPE_LISTENER) == 1)
                             {
                                 tmp = new CScriptEvent();
-                                tmp->type = 0x15;
+                                tmp->type = ScriptConst::EVENT_TYPE_LISTENER;
                                 tmp->creator = CGameObject_data.Get();
                                 if (obj->AsObject() != 0)
                                 {
@@ -2122,7 +2138,7 @@ void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *ot
     if (area == 0 || area->loadedFromSave == 0)
     {
         unsigned int obj = CGameObject_data.Get();
-        int key = enter ? 8 : 9;
+        int key = enter ? ScriptConst::EVENT_TYPE_ENTER : ScriptConst::EVENT_TYPE_EXIT;
         if (IsEventEnabled(key) == 1)
         {
             CScriptEvent *ev = new CScriptEvent();
@@ -2379,17 +2395,19 @@ int CCObject::LoadFromStruct(void *saveStruct)
     Gff4::BlockRef *s = static_cast<Gff4::BlockRef *>(saveStruct);
     if (s->block)
     {
-        SetPosition(static_cast<const Math::Vector4f *>(s->ReadVector3ById(&Quaternion(), 4, &position)), false);
-        if (s->HasField(5))
+        SetPosition(
+            static_cast<const Math::Vector4f *>(s->ReadVector3ById(&Quaternion(), Gff4::FieldId::Position, &position)),
+            false);
+        if (s->HasField(Gff4::FieldId::Orientation))
         {
-            placementRotation = s->GetQuaternion(5, placementRotation);
+            placementRotation = s->GetQuaternion(Gff4::FieldId::Orientation, placementRotation);
             SetOrientation(reinterpret_cast<const __m128 *>(
                 placementRotation.GetYAxis(reinterpret_cast<Vector3 *>(&Math::Vector4f()))));
         }
-        if (s->HasField(0x3f80) && GetAnimation())
+        if (s->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
         {
             unsigned int def = 0;
-            unsigned int id = s->GetRawDword(0x3f80, &def);
+            unsigned int id = s->GetRawDword(Gff4::FieldId::SavegameObjectLoopingAnimation, &def);
             GetAnimation()->nextAnimId = id;
             ECBase::ECString tree(L"");
             ECBase::ECString name(L"");
@@ -2397,74 +2415,74 @@ int CCObject::LoadFromStruct(void *saveStruct)
         }
         if (EffectsHolder::HasEffectListField(s))
             SEffectsHolder::ReadFromSave(0, 0, s);
-        if (s->HasField(0x3f49))
+        if (s->HasField(Gff4::FieldId::SavegameObjectActive))
         {
             unsigned char d = active;
-            active = s->GetUInt8(0x3f49, &d) != 0;
+            active = s->GetUInt8(Gff4::FieldId::SavegameObjectActive, &d) != 0;
         }
-        if (s->HasField(0x3f5c))
+        if (s->HasField(Gff4::FieldId::SavegameObjectImmortal))
         {
             unsigned char d = (unsigned char)immortal;
-            immortal = s->GetUInt8(0x3f5c, &d) != 0;
+            immortal = s->GetUInt8(Gff4::FieldId::SavegameObjectImmortal, &d) != 0;
         }
-        if (s->HasField(0x3f7a))
+        if (s->HasField(Gff4::FieldId::SavegameObjectPlot))
         {
             unsigned char d = plot;
-            plot = s->GetUInt8(0x3f7a, &d) != 0;
+            plot = s->GetUInt8(Gff4::FieldId::SavegameObjectPlot, &d) != 0;
         }
         if (ScriptVariableTable::SaveStructHasList(s))
             scriptVariables.ReadFromSave(s, 0, true);
-        if (s->HasField(0x3f5d))
+        if (s->HasField(Gff4::FieldId::SavegameObjectEventScript))
         {
             void *const d = 0;
-            ECBase::ECString v = s->GetStringById(0x3f5d, &d);
+            ECBase::ECString v = s->GetStringById(Gff4::FieldId::SavegameObjectEventScript, &d);
             if (!v.empty() && v != &eventScriptName)
             {
                 eventScriptName = v;
                 eventScriptSet = 1;
             }
         }
-        if (s->HasField(0x3f7f))
+        if (s->HasField(Gff4::FieldId::SavegameObjectName))
         {
-            Gff4::Field *field = static_cast<Gff4::Field *>(s->GetField(0x3f7f));
+            Gff4::Field *field = static_cast<Gff4::Field *>(s->GetField(Gff4::FieldId::SavegameObjectName));
             if (field)
             {
                 if (field->typeWord == 14)
                 {
-                    ECBase::ECString v = s->GetStringById(0x3f7f, L"");
+                    ECBase::ECString v = s->GetStringById(Gff4::FieldId::SavegameObjectName, L"");
                     if (!v.empty())
                         SetNameText(&v);
                 }
                 else
                 {
                     LocString v;
-                    v = s->GetTlkString(0x3f7f, v);
+                    v = s->GetTlkString(Gff4::FieldId::SavegameObjectName, v);
                     ForScript_SetLocName(v);
                 }
             }
         }
         ECBase::ECString res;
-        if (s->HasField(3))
+        if (s->HasField(Gff4::FieldId::TemplateResRef))
         {
             void *const d = 0;
-            res = s->GetStringById(3, &d);
+            res = s->GetStringById(Gff4::FieldId::TemplateResRef, &d);
         }
         wsA = res;
         void *const d = 0;
-        ECBase::ECString tag = s->GetStringById(0x3f5e, &d);
+        ECBase::ECString tag = s->GetStringById(Gff4::FieldId::SavegameObjectTag, &d);
         if (!!tag.empty())
             tag = res;
         if (tag != &tagText)
             SetTag(&tag);
-        teamId = s->GetRawDword(0x4045, (unsigned int *)&teamId);
-        if (s->HasField(0x3f86))
-            interactionRadius = s->GetFloat(0x3f86, interactionRadius);
+        teamId = s->GetRawDword(Gff4::FieldId::SavegameTeamID, (unsigned int *)&teamId);
+        if (s->HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
+            interactionRadius = s->GetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, interactionRadius);
         if (static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave)
         {
-            if (s->HasField(0x4151))
+            if (s->HasField(Gff4::FieldId::SavegameCommandList))
             {
                 Gff4::BlockRef list;
-                s->GetStructListField(&list, 0x4151);
+                s->GetStructListField(&list, Gff4::FieldId::SavegameCommandList);
                 if (list.block && list.GetListCount() > 0)
                 {
                     AIMaster *ai = g_clientExoApp->aiMaster;
@@ -2484,9 +2502,9 @@ int CCObject::LoadFromStruct(void *saveStruct)
                     }
                 }
             }
-            if (s->HasField(0x4164) && currentActionQueue)
+            if (s->HasField(Gff4::FieldId::SavegameCurrentActionQueue) && currentActionQueue)
             {
-                Gff4::BlockRef item = s->GetStructField(0x4164);
+                Gff4::BlockRef item = s->GetStructField(Gff4::FieldId::SavegameCurrentActionQueue);
                 if (item.block)
                     currentActionQueue->Read(&item);
             }
@@ -2768,7 +2786,7 @@ void CCObject::SetVisible(bool show)
     }
     int mode = g_clientExoApp->GetGameMode();
     bool immediate;
-    if (mode == 0 || mode == 1)
+    if (mode == ScriptConst::GM_EXPLORE || mode == ScriptConst::GM_COMBAT)
     {
         immediate = true;
     }
@@ -2929,8 +2947,8 @@ void __cdecl CCObject::SaveSchema_IdTagPosition(void *builder, int arg2)
     typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
     AddField addField = &Gff4::Template::AddField;
     Gff4::Template *schema = static_cast<Gff4::Template *>(builder);
-    (schema->*reinterpret_cast<AddTypeWord>(addField))(0x3f5e, Gff4::TypeWord(0xe));
-    (schema->*reinterpret_cast<AddTypeWord>(addField))(4, Gff4::TypeWord(0xa));
+    (schema->*reinterpret_cast<AddTypeWord>(addField))(Gff4::FieldId::SavegameObjectTag, Gff4::TypeWord(0xe));
+    (schema->*reinterpret_cast<AddTypeWord>(addField))(Gff4::FieldId::Position, Gff4::TypeWord(0xa));
 }
 
 // From src/Game/0x0069B6A0_CCObject_SaveSchema_TemplateResRef.cpp
@@ -2941,14 +2959,14 @@ void CCObject::SaveSchema_TemplateResRef(void *builder, int unused)
     typedef void (Gff4::Template::*AddSaveField)(unsigned int, Gff4::FieldType);
     AddField addField = &Gff4::Template::AddField;
     Gff4::Template *schema = static_cast<Gff4::Template *>(builder);
-    (schema->*reinterpret_cast<AddSaveField>(addField))(3, Gff4::FieldType(0xe));
+    (schema->*reinterpret_cast<AddSaveField>(addField))(Gff4::FieldId::TemplateResRef, Gff4::FieldType(0xe));
 }
 
 // From src/Game/0x0069B6C0_CCObject_SaveSchema_Orientation.cpp
 // FUNCTION: 0x0069B6C0
 void CCObject::SaveSchema_Orientation(void *builder, int unused)
 {
-    static_cast<Gff4::Template *>(builder)->AddField(5, Gff4::FieldType(0xd));
+    static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::Orientation, Gff4::FieldType(0xd));
 }
 
 // From src/Game/0x0069B6E0_CCObject_SaveSchema_Active.cpp
@@ -2959,7 +2977,8 @@ void CCObject::SaveSchema_Active(void *builder, int unused)
     typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
     typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
     AddField addField = &Gff4::Template::AddField;
-    (static_cast<Gff4::Template *>(builder)->*reinterpret_cast<AddTypeWord>(addField))(0x3f49, Gff4::TypeWord(0));
+    (static_cast<Gff4::Template *>(builder)->*reinterpret_cast<AddTypeWord>(addField))(
+        Gff4::FieldId::SavegameObjectActive, Gff4::TypeWord(0));
 }
 // (end)
 
@@ -2967,7 +2986,8 @@ void CCObject::SaveSchema_Active(void *builder, int unused)
 // FUNCTION: 0x0069B700
 void CCObject::SaveSchema_InteractionRadius(void *builder, int unused)
 {
-    static_cast<Gff4::Template *>(builder)->AddField(0x3f86, Gff4::FieldType(8));
+    static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectInteractionRadius,
+                                                     Gff4::FieldType(8));
 }
 
 // From src/Game/0x0069B720_CCObject_SaveSchema_Immortal.cpp
@@ -2976,14 +2996,14 @@ void CCObject::SaveSchema_Immortal(Gff4::Template *builder, int unused)
 {
     typedef void (Gff4::Template::*AddFieldWord)(unsigned int, Gff4::TypeWord);
     (builder->*reinterpret_cast<AddFieldWord>(static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(
-                   &Gff4::Template::AddField)))(0x3f5c, Gff4::TypeWord(0));
+                   &Gff4::Template::AddField)))(Gff4::FieldId::SavegameObjectImmortal, Gff4::TypeWord(0));
 }
 
 // From src/Game/0x0069B740_CCObject_SaveSchema_Plot.cpp
 // FUNCTION: 0x0069B740
 void CCObject::SaveSchema_Plot(void *builder, int unused)
 {
-    static_cast<Gff4::Template *>(builder)->AddField(0x3f7a, Gff4::FieldType());
+    static_cast<Gff4::Template *>(builder)->AddField(Gff4::FieldId::SavegameObjectPlot, Gff4::FieldType());
 }
 
 // From src/Game/0x0069B760_CCObject_SaveSchema_IsPlotGiver.cpp
@@ -2992,7 +3012,7 @@ void CCObject::SaveSchema_IsPlotGiver(Gff4::Template *builder, int unused)
 {
     typedef void (Gff4::Template::*AddFieldWord)(unsigned int, Gff4::TypeWord);
     (builder->*reinterpret_cast<AddFieldWord>(static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(
-                   &Gff4::Template::AddField)))(0x4047, Gff4::TypeWord(0));
+                   &Gff4::Template::AddField)))(Gff4::FieldId::SavegameIsPlotGiver, Gff4::TypeWord(0));
 }
 
 // From src/Game/0x0069B830_CCObject_RemoveInteractiveEffect.cpp
@@ -3230,7 +3250,7 @@ int CCObject::GetCurrentCommandType()
     {
         return cur->type;
     }
-    return 0;
+    return ScriptConst::COMMAND_TYPE_INVALID;
 }
 
 // From src/Game/0x0073C650_CCObject_HasCommandOfType.cpp
@@ -3331,7 +3351,7 @@ void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
         }
         item = next;
     }
-    ClearCurrentCommand(-2, 0, param_1, param_2);
+    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, param_1, param_2);
 }
 
 // From src/Game/0x0073C9E0_CCObject_ForScript_RemoveCommand.cpp
@@ -3342,7 +3362,7 @@ void CCObject::ForScript_RemoveCommand(short commandId)
     Command *cur = GetCurrentCommand();
     if (cur != 0 && cur->sequence == (unsigned short)commandId)
     {
-        ClearCurrentCommand(-2, 0, 1, 0);
+        ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, 1, 0);
         return;
     }
     for (Command *cmd = *commandQueue.GetFirst(&it); cmd != 0; cmd = *commandQueue.GetNext_0xC(&it))
@@ -3440,7 +3460,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                 currentActionQueue->running = 0;
                 if (currentActionQueue->clearedWhileRunning)
                 {
-                    ret = -2;
+                    ret = ScriptConst::COMMAND_FAILED_COMMAND_CLEARED;
                     currentActionQueue->clearedWhileRunning = 0;
                 }
                 else if (ret == 0)
@@ -3508,7 +3528,7 @@ int CCObject::QueueJumpToLocation(void *position, int area, int flag, int a4, in
     p->SetVector(1, &orientation);
     p->SetFlag(0, flag);
     p->SetObject(0, area);
-    QueueNewCommand(10, (int)p, a4, a5, 0, -1, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_JUMP_TO_LOCATION, (int)p, a4, a5, 0, -1, 1);
     return 1;
 }
 
@@ -3522,7 +3542,7 @@ int CCObject::QueuePlayAnimation(void *block, int a2, int a3, int a4)
     p->SetInteger(1, *(int *)((char *)block + 8));
     p->SetFloat(3, *(float *)((char *)block + 0xc));
     p->SetString(0, reinterpret_cast<ECBase::ECString *>((char *)block + 0x10));
-    QueueNewCommand(0xe, (int)p, a2, a3, 0, a4, 1);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)p, a2, a3, 0, a4, 1);
     return 1;
 }
 
@@ -3534,8 +3554,8 @@ void CCObject::StepCommands(int p1, int p2)
         return;
     if (currentActionQueue->subActions.empty())
     {
-        if (GetCurrentCommandType() != 0)
-            ClearCurrentCommand(1, 1, 1, 0);
+        if (GetCurrentCommandType() != ScriptConst::COMMAND_TYPE_INVALID)
+            ClearCurrentCommand(ScriptConst::COMMAND_SUCCESSFUL, 1, 1, 0);
         if (commandQueue.empty())
             return;
         StartNextCommand();
@@ -3591,56 +3611,56 @@ void CCPlaceable::SaveToStruct(void *saveStruct)
     Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
     CCObject::SaveToStruct(saveStruct);
     saveStruct = (void *)GetMaxHealth();
-    blk->SetInt32(0x3f7c, &saveStruct);
+    blk->SetInt32(Gff4::FieldId::SavegameObjectMaxHealth, &saveStruct);
     saveStruct = (void *)GetHealth();
-    blk->SetInt32(0x3f7b, &saveStruct);
+    blk->SetInt32(Gff4::FieldId::SavegameObjectHealth, &saveStruct);
     saveStruct = (void *)(unsigned int)state;
-    blk->SetUInt16(0x3ee4, (unsigned short *)&saveStruct);
+    blk->SetUInt16(Gff4::FieldId::SavegameAreaPlaceableState, (unsigned short *)&saveStruct);
     *(unsigned char *)&saveStruct = interactive;
-    blk->SetUInt8(0x3ee6, &saveStruct);
+    blk->SetUInt8(Gff4::FieldId::SavegameAreaPlaceableUseable, &saveStruct);
     *(unsigned char *)&saveStruct = isBodyBag != 0;
-    blk->SetUInt8(0x40d9, &saveStruct);
+    blk->SetUInt8(Gff4::FieldId::SavegameIsBodybag, &saveStruct);
     saveStruct = (void *)lootableObjectId;
-    blk->SetUInt32(0x40da, &saveStruct);
-    if (blk->HasField(0x3f7d))
+    blk->SetUInt32(Gff4::FieldId::SavegameLootableObjectID, &saveStruct);
+    if (blk->HasField(Gff4::FieldId::SavegameObjectRank))
     {
-        blk->SetInt32(0x3f7d, &treasureRank);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectRank, &treasureRank);
     }
-    if (blk->HasField(0x3f82))
+    if (blk->HasField(Gff4::FieldId::SavegameObjectPickLock))
     {
-        blk->SetInt32(0x3f82, &pickLock);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectPickLock, &pickLock);
     }
-    if (blk->HasField(0x3f7e))
+    if (blk->HasField(Gff4::FieldId::SavegameObjectTreasureGroup))
     {
-        blk->SetInt32(0x3f7e, &treasureCategory);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectTreasureGroup, &treasureCategory);
     }
-    if (blk->HasField(0x3f81))
+    if (blk->HasField(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType))
     {
-        blk->SetUInt16(0x3f81, &bodyBagAppearanceType);
+        blk->SetUInt16(Gff4::FieldId::SavegameObjectLootableCreatureAppearanceType, &bodyBagAppearanceType);
     }
-    if (blk->HasField(0x4047))
+    if (blk->HasField(Gff4::FieldId::SavegameIsPlotGiver))
     {
         *(unsigned char *)&saveStruct = isPlotGiver;
-        blk->SetUInt8(0x4047, &saveStruct);
+        blk->SetUInt8(Gff4::FieldId::SavegameIsPlotGiver, &saveStruct);
     }
-    inventory.Get()->SaveItemList(blk, 0x3f5f);
-    blk->SetInt32(0x4045, &teamId);
-    if (blk->HasField(0x3f86))
+    inventory.Get()->SaveItemList(blk, Gff4::FieldId::SavegameItems);
+    blk->SetInt32(Gff4::FieldId::SavegameTeamID, &teamId);
+    if (blk->HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
     {
-        blk->SetFloat(0x3f86, &interactionRadius);
+        blk->SetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, &interactionRadius);
     }
-    if (blk->HasField(0x3f83))
+    if (blk->HasField(Gff4::FieldId::SavegameObjectTrapDetected))
     {
         *(unsigned char *)&saveStruct = trapDetected;
-        blk->SetUInt8(0x3f83, &saveStruct);
+        blk->SetUInt8(Gff4::FieldId::SavegameObjectTrapDetected, &saveStruct);
     }
-    if (blk->HasField(0x3f84))
+    if (blk->HasField(Gff4::FieldId::SavegameObjectDCDetectCheck))
     {
-        blk->SetInt32(0x3f84, &trapDetection);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectDCDetectCheck, &trapDetection);
     }
-    if (blk->HasField(0x3f85))
+    if (blk->HasField(Gff4::FieldId::SavegameObjectDCDisarmCheck))
     {
-        blk->SetInt32(0x3f85, &trapDisarm);
+        blk->SetInt32(Gff4::FieldId::SavegameObjectDCDisarmCheck, &trapDisarm);
     }
 }
 
@@ -3852,25 +3872,25 @@ void CCAreaOfEffectObject::SaveToStruct(void *saveStruct)
 {
     Gff4::BlockRef *this_00 = (Gff4::BlockRef *)saveStruct;
     CCObject::SaveToStruct(saveStruct);
-    this_00->SetInt32(0x40db, &this->areaEffectId);
+    this_00->SetInt32(Gff4::FieldId::SavegameAOEID, &this->areaEffectId);
     *(unsigned char *)&saveStruct = this->shape;
-    this_00->SetUInt8(0x40dc, &saveStruct);
-    this_00->SetFloat(0x40dd, &this->radius);
-    this_00->SetFloat(0x40de, &this->width);
-    this_00->SetFloat(0x40df, &this->length);
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &saveStruct);
+    this_00->SetFloat(Gff4::FieldId::SavegameAOERadius, &this->radius);
+    this_00->SetFloat(Gff4::FieldId::SavegameAOEWidth, &this->width);
+    this_00->SetFloat(Gff4::FieldId::SavegameAOELength, &this->length);
     saveStruct = (void *)this->creatorId;
-    this_00->SetInt32(0x40e0, &saveStruct);
+    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &saveStruct);
     saveStruct = (void *)this->durationMs;
-    this_00->SetUInt32(0x40e1, &saveStruct);
-    this_00->SetUInt8(0x40e2, &this->durationType);
+    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &saveStruct);
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOEDurationType, &this->durationType);
     *(unsigned char *)&saveStruct = (unsigned char)this->placeAtOwnerPending;
-    this_00->SetUInt8(0x40e3, &saveStruct);
-    this_00->SetInt32(0x416e, &this->abilityId);
-    this_00->SetInt32(0x416f, &this->flags);
-    if (this_00->HasField(0x4170))
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &saveStruct);
+    this_00->SetInt32(Gff4::FieldId::SavegameAOEAbilityID, &this->abilityId);
+    this_00->SetInt32(Gff4::FieldId::SavegameAOEFlags, &this->flags);
+    if (this_00->HasField(Gff4::FieldId::SavegameAOEStationary))
     {
         *(unsigned char *)&saveStruct = (unsigned char)this->stationary;
-        this_00->SetUInt8(0x4170, &saveStruct);
+        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &saveStruct);
     }
 }
 

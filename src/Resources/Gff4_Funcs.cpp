@@ -20,6 +20,32 @@ template <> ECBase::ECDynArray<Gff4::Field>::ECDynArray(unsigned int);
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "ECBase/ECString.h"
+#include "Gff4/FieldIds.h"
+
+// GFF4 primitive field type codes (low 16 bits of a type word).
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeUint8 = 0,
+    kFieldTypeSint8 = 1,
+    kFieldTypeUint16 = 2,
+    kFieldTypeSint16 = 3,
+    kFieldTypeUint32 = 4,
+    kFieldTypeSint32 = 5,
+    kFieldTypeUint64 = 6,
+    kFieldTypeSint64 = 7,
+    kFieldTypeFloat32 = 8,
+    kFieldTypeFloat64 = 9,
+    kFieldTypeVector3f = 10,
+    kFieldTypeVector4f = 12,
+    kFieldTypeQuaternionf = 13,
+    kFieldTypeString = 14,
+    kFieldTypeColor4f = 15,
+    kFieldTypeMatrix4x4f = 16,
+    kFieldTypeTlkString = 17
+};
+} // namespace
 
 // From src/Resources/0x00456140_Gff4_ReadStringPtrAt.cpp
 extern wchar_t DAT_00adef14[];
@@ -102,11 +128,11 @@ void __stdcall DefineSaveprofileAddinStructFields(void *builder, void *file)
     typedef void (Gff4::Template::*ConstructedAddFieldMethod)(unsigned int, Gff4::FieldType);
     ConstructedAddFieldMethod addField =
         reinterpret_cast<ConstructedAddFieldMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
-    (t->*addField)(0x65f6, Gff4::FieldType(0xe));
-    (t->*addField)(0x65f9, Gff4::FieldType(0xe));
-    (t->*addField)(0x65fa, Gff4::FieldType(0xe));
-    (t->*addField)(0x65f8, Gff4::FieldType(0));
-    (t->*addField)(0x65f7, Gff4::FieldType(0));
+    (t->*addField)(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
+    (t->*addField)(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
+    (t->*addField)(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
+    (t->*addField)(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
+    (t->*addField)(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
 }
 
 // From
@@ -122,10 +148,10 @@ void __stdcall DefineSaveprofileAddinTokenStructFields(Template *builder, void *
     typedef void (Template::*AddFieldArgumentMethod)(unsigned int, Gff4::FieldType);
     AddFieldArgumentMethod addField =
         reinterpret_cast<AddFieldArgumentMethod>(static_cast<AddFieldMethod>(&Template::AddField));
-    Gff4::FieldType a(0xe);
-    (builder->*addField)(0x65f6, a);
-    Gff4::FieldType b(0xe);
-    (builder->*addField)(0x65f9, b);
+    Gff4::FieldType a(kFieldTypeString);
+    (builder->*addField)(Gff4::FieldId::SaveprofileContentName, a);
+    Gff4::FieldType b(kFieldTypeString);
+    (builder->*addField)(Gff4::FieldId::SaveprofileContentToken, b);
 }
 } // namespace Gff4
 
@@ -139,8 +165,8 @@ void __stdcall DefineSaveprofileOfferStructFields(Template *builder, void *file)
     typedef void (Template::*AddFieldMethod)(unsigned int, FieldType);
     typedef void (Template::*AddTypeWordMethod)(unsigned int, TypeWord);
     AddTypeWordMethod addField = reinterpret_cast<AddTypeWordMethod>(static_cast<AddFieldMethod>(&Template::AddField));
-    (builder->*addField)(0x65f6, TypeWord(0xe));
-    (builder->*addField)(0x65f7, TypeWord(0));
+    (builder->*addField)(Gff4::FieldId::SaveprofileContentName, TypeWord(kFieldTypeString));
+    (builder->*addField)(Gff4::FieldId::SaveprofileContentShown, TypeWord(kFieldTypeUint8));
 }
 } // namespace Gff4
 
@@ -150,8 +176,8 @@ namespace Gff4
 int __stdcall DefineSaveprofileProfileStructFields(void *builder, void *file)
 {
     Gff4::Template *t = (Gff4::Template *)builder;
-    t->AddField(0x6594, Gff4::FieldType(0xe));
-    t->AddField(0x6595, Gff4::FieldType(0x80000000));
+    t->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
+    t->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
     return ((Gff4::RootedFile *)file)->AddTemplate(builder);
 }
 } // namespace Gff4
@@ -173,11 +199,11 @@ void __stdcall DefineSaveprofileAchievementStructFields(void *builder, void *fil
     typedef void (Template::*ConstructedAddField)(unsigned int, Gff4::FieldType);
     ConstructedAddField addField =
         reinterpret_cast<ConstructedAddField>(static_cast<VerifiedAddField>(&Template::AddField));
-    (t->*addField)(0x6597, Gff4::FieldType(4));
-    (t->*addField)(0x6598, Gff4::FieldType(4));
-    (t->*addField)(0x6599, Gff4::FieldType(4));
-    (t->*addField)(0x659a, Gff4::FieldType(4));
-    (t->*addField)(0x659b, Gff4::FieldType(0xe));
+    (t->*addField)(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
+    (t->*addField)(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
+    (t->*addField)(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
+    (t->*addField)(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
+    (t->*addField)(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
 }
 } // namespace Gff4
 
@@ -232,8 +258,8 @@ int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, void *, Roote
     Template t(0x464f5250);
     typedef int(__thiscall * DefineFields)(void *, Template *, RootedFile *);
     reinterpret_cast<DefineFields>(&DefineSaveprofileProfileStructFields)(context, &t, file);
-    AddFieldInline(t, 0x6596, achievement | 0xc0000000);
-    AddFieldInline(t, 0x65ff, token | 0xc0000000);
+    AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
+    AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
     return file->AddTemplate(&t);
 }
 
@@ -242,31 +268,31 @@ unsigned int __cdecl Gff4::GetPrimitiveSize(unsigned int type)
 {
     switch (type)
     {
-    case 0:
+    case kFieldTypeUint8:
         return 1;
-    case 1:
+    case kFieldTypeSint8:
         return 1;
-    case 2:
+    case kFieldTypeUint16:
         return 2;
-    case 3:
+    case kFieldTypeSint16:
         return 2;
-    case 6:
+    case kFieldTypeUint64:
         return 8;
-    case 7:
+    case kFieldTypeSint64:
         return 8;
-    case 9:
+    case kFieldTypeFloat64:
         return 8;
-    case 0x11:
+    case kFieldTypeTlkString:
         return 8;
-    case 10:
+    case kFieldTypeVector3f:
         return 0x10;
-    case 0xc:
+    case kFieldTypeVector4f:
         return 0x10;
-    case 0xd:
+    case kFieldTypeQuaternionf:
         return 0x10;
-    case 0xf:
+    case kFieldTypeColor4f:
         return 0x10;
-    case 0x10:
+    case kFieldTypeMatrix4x4f:
         return 0x40;
     default:
         return 4;
@@ -280,41 +306,41 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 {
     switch (type)
     {
-    case 0:
+    case kFieldTypeUint8:
         return 1;
-    case 1:
+    case kFieldTypeSint8:
         return 1;
-    case 2:
+    case kFieldTypeUint16:
         return 2;
-    case 3:
+    case kFieldTypeSint16:
         return 2;
-    case 4:
+    case kFieldTypeUint32:
         return 4;
-    case 5:
+    case kFieldTypeSint32:
         return 4;
-    case 6:
+    case kFieldTypeUint64:
         return 8;
-    case 7:
+    case kFieldTypeSint64:
         return 8;
-    case 8:
+    case kFieldTypeFloat32:
         return 4;
-    case 9:
+    case kFieldTypeFloat64:
         return 8;
-    case 10:
+    case kFieldTypeVector3f:
         return 16;
     case 11:
         return 4;
-    case 12:
+    case kFieldTypeVector4f:
         return 16;
-    case 13:
+    case kFieldTypeQuaternionf:
         return 16;
-    case 14:
+    case kFieldTypeString:
         return 4;
-    case 15:
+    case kFieldTypeColor4f:
         return 16;
-    case 16:
+    case kFieldTypeMatrix4x4f:
         return 16;
-    case 17:
+    case kFieldTypeTlkString:
         return 4;
     }
     return 4;
@@ -608,17 +634,17 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
     Template t(0x55444f4d);
     reinterpret_cast<void(__cdecl *)(Gff4::Template *, Gff4::RootedFile *)>(&CGameObject::DefineObjectIdField)(&t,
                                                                                                                file);
-    AddFieldInline(t, 0x3e8e, 14);
-    AddFieldInline(t, 0x42cc, 14);
-    AddFieldInline(t, 0x42cd, 14);
-    AddFieldInline(t, 0x42ce, 10);
-    AddFieldInline(t, 0x42cf, 10);
-    AddFieldInline(t, 0x4073, 5);
+    AddFieldInline(t, Gff4::FieldId::SavegameCampaignResource, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryAreaList, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryArea, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryPosition, kFieldTypeVector3f);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryOrientation, kFieldTypeVector3f);
+    AddFieldInline(t, Gff4::FieldId::SavegameCreatureTimeBeforeDecay, kFieldTypeSint32);
     ScriptVariableTable::DefineSaveStruct(&t, file);
     GroupHostility::Save(&t, file);
-    AddFieldInline(t, 0x4078, Journal::DefineSaveStruct(file) | 0x40000000);
-    AddFieldInline(t, 0x418c, DefineWorldMapStruct(file) | 0x40000000);
-    AddFieldInline(t, 0x41c8, ArmyControl::SaveSchema(file) | 0x40000000);
+    AddFieldInline(t, Gff4::FieldId::SavegameJournal, Journal::DefineSaveStruct(file) | 0x40000000);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmap, DefineWorldMapStruct(file) | 0x40000000);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlotActions, ArmyControl::SaveSchema(file) | 0x40000000);
     CAmbientDialogManager::DefineSaveStruct(&t, file);
     return file->AddTemplate(&t);
 }
@@ -638,10 +664,10 @@ void __cdecl SwapMatrix4x4fArray(void *data, int count);
 unsigned int __cdecl DefinePlayerStruct(void *builder)
 {
     Template t(0x52594c50);
-    AddFieldInline(t, 0x3f50, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
-    AddFieldInline(t, 0x3fa7, 8);
-    AddFieldInline(t, 0x3fa8, 0);
-    AddFieldInline(t, 0x3faa, 5);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerCharChar, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapZoom, kFieldTypeFloat32);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapLegend, kFieldTypeUint8);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerTimePlayed, kFieldTypeSint32);
     return ((RootedFile *)builder)->AddTemplate(&t);
 }
 
@@ -650,11 +676,11 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
 {
     unsigned int w = MapObject::SaveTemplate(schemaBuilder);
     Template t(0x444c5257);
-    AddFieldInline(t, 0x418d, 0xe);
-    AddFieldInline(t, 0x418e, 0xe);
-    AddFieldInline(t, 0x418f, w | 0xc0000000);
-    AddFieldInline(t, 0x4196, 4);
-    AddFieldInline(t, 0x4197, 4);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapPrimaryMap, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapSecondaryMap, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapList, w | 0xc0000000);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapGUIStatus, kFieldTypeUint32);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapLastPinClicked, kFieldTypeUint32);
     return schemaBuilder->AddTemplate(&t);
 }
 
@@ -662,8 +688,8 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
 unsigned int __cdecl DefineMapTravelPointStruct(void *builder)
 {
     Gff4::Template local(0x5250414d);
-    AddFieldInline(local, 0x419a, 8);
-    AddFieldInline(local, 0x419b, 8);
+    AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosX, kFieldTypeFloat32);
+    AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosY, kFieldTypeFloat32);
     return ((Gff4::RootedFile *)builder)->AddTemplate(&local);
 }
 
@@ -672,12 +698,12 @@ unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
 {
     Template t(0x4c50414d);
     reinterpret_cast<void(__cdecl *)(void *, void *)>(&CGameObject::DefineObjectIdField)(&t, schemaBuilder);
-    AddFieldInline(t, 0x419e, 0x11);
-    AddFieldInline(t, 0x4193, 0xe);
-    AddFieldInline(t, 0x4194, 1);
-    AddFieldInline(t, 0x4199, 1);
-    AddFieldInline(t, 0x4195, 1);
-    AddFieldInline(t, 0x4198, 1);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinName, kFieldTypeTlkString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinTag, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinState, kFieldTypeSint8);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinLastState, kFieldTypeSint8);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, kFieldTypeSint8);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, kFieldTypeSint8);
     return schemaBuilder->AddTemplate(&t);
 }
 
@@ -686,49 +712,49 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
 {
     switch (type)
     {
-    case 2:
+    case kFieldTypeUint16:
         Endian::SwapUInt16Array(data, count);
         return;
-    case 3:
+    case kFieldTypeSint16:
         FUN_004E9AD0(static_cast<short *>(data), count);
         return;
-    case 4:
+    case kFieldTypeUint32:
         Endian::SwapUInt32Array(data, count);
         return;
-    case 5:
+    case kFieldTypeSint32:
         FUN_004E9A90(static_cast<int *>(data), count);
         return;
-    case 6:
+    case kFieldTypeUint64:
         Endian::SwapUInt64Array(data, count);
         return;
-    case 7:
+    case kFieldTypeSint64:
         FUN_004E9A50(static_cast<long long *>(data), count);
         return;
-    case 8:
+    case kFieldTypeFloat32:
         FUN_004E9A90(static_cast<float *>(data), count);
         return;
-    case 9:
+    case kFieldTypeFloat64:
         FUN_004E9A50(static_cast<double *>(data), count);
         return;
-    case 10:
+    case kFieldTypeVector3f:
         Endian::SwapVector3Array(data, count);
         return;
-    case 0xc:
+    case kFieldTypeVector4f:
         Endian::SwapVector4Array(data, count);
         return;
-    case 0xd:
+    case kFieldTypeQuaternionf:
         Endian::SwapVector4Array(data, count);
         return;
-    case 0xf:
+    case kFieldTypeColor4f:
         Endian::SwapColorArray(data, count);
         return;
-    case 0x10:
+    case kFieldTypeMatrix4x4f:
         SwapMatrix4x4fArray(data, count);
         return;
-    case 0xe:
+    case kFieldTypeString:
         Endian::SwapUInt32Array(data, count);
         return;
-    case 0x11:
+    case kFieldTypeTlkString:
         Endian::SwapUInt32Array(data, count * 2);
         return;
     }

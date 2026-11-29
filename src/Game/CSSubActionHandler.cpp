@@ -77,6 +77,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
+#include "Game/ScriptConstants.h"
 
 #ifdef GetObject
 #undef GetObject
@@ -1053,7 +1054,7 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     CScriptEvent *ev = created;
     unsigned int creatorId = creature->CGameObject_data.Get();
     created->creator = creatorId;
-    ev->type = 0x23;
+    ev->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
     ev->SetInteger(0, 1);
     ev->SetInteger(1, 1);
     int selfId = (int)creature->CGameObject_data.Get();
@@ -1111,7 +1112,7 @@ int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
             }
             CDataArrays *arrays;
             CScriptEvent *ev = new CScriptEvent(*(arrays = subAction->data));
-            ev->type = 0x12;
+            ev->type = ScriptConst::EVENT_TYPE_DIALOGUE;
             ev->creator = owner->CGameObject_data.Get();
             obj->RunEventScript(ev);
             return 1;
@@ -2032,7 +2033,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
         CScriptEvent *created = new CScriptEvent();
         ev = created;
         created->creator = creature->CGameObject_data.Get();
-        ev->type = 0x23;
+        ev->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
         ev->SetInteger(0, 1);
         ev->SetInteger(1, 1);
         ev->SetObject(0, (int)creature->CGameObject_data.Get());
@@ -2592,7 +2593,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
     }
     int attrVal = creature->CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x20;
+    ev->type = ScriptConst::EVENT_TYPE_ABILITY_CAST_START;
     ev->creator = attrVal;
     ev->SetObject(0, attrVal);
     ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities *)creature, ev, ability, itemId, 1);
@@ -2617,7 +2618,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
         return 1;
     }
     CScriptEvent *e3 = new CScriptEvent();
-    e3->type = 0x1f;
+    e3->type = ScriptConst::EVENT_TYPE_ABILITY_CAST_IMPACT;
     e3->creator = creature->CGameObject_data.Get();
     e3->SetObject(0, creature->CGameObject_data.Get());
     ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities *)creature, e3, castRecord->ability,
@@ -2689,18 +2690,18 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
 
         if (actor->objectType == 6 && placeable->trapFlag == 1)
         {
-            if (placeable->IsEventEnabled(0x10) == 1)
+            if (placeable->IsEventEnabled(ScriptConst::EVENT_TYPE_TRAP_TRIGGERED) == 1)
             {
                 CCCreature *creator = actor->GetCreature();
                 event = new CScriptEvent;
-                event->type = 0x10;
+                event->type = ScriptConst::EVENT_TYPE_TRAP_TRIGGERED;
                 event->creator = creator->CGameObject_data.Get();
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creator->CGameObject_data.Get(), id, 10, (int)event);
             }
             return 1;
         }
 
-        if (placeable->IsEventEnabled(0x0E) == 1)
+        if (placeable->IsEventEnabled(ScriptConst::EVENT_TYPE_USE) == 1)
         {
             Math::Vector4f delta, direction;
             __m128 actorPosition = _mm_load_ps(&actor->position.x);
@@ -2709,7 +2710,7 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
             Vector3::Normalized((Vector3 *)&direction, (const Vector3 *)&delta);
             int side = Vector3::Dot3(&placeable->orientation.x, &direction.x) >= 0.0f;
             event = new CScriptEvent;
-            event->type = 0x0E;
+            event->type = ScriptConst::EVENT_TYPE_USE;
             event->creator = actor->CGameObject_data.Get();
             event->SetInteger(0, side);
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, actor->CGameObject_data.Get(), id, 10, (int)event);
@@ -3124,7 +3125,7 @@ int CSSubActionHandler::MoveToMultiLocations(SubAction *subAction, CCObject *own
         if (reached || SubActions::WithinBand(&creature->position, &vectors.point, distance, 0.0f))
         {
             CScriptEvent *event = new CScriptEvent();
-            event->type = 0x4f;
+            event->type = ScriptConst::EVENT_TYPE_REACHED_WAYPOINT;
             event->creator = creature->CGameObject_data.Get();
             event->SetInteger(0, current);
             event->SetInteger(1, count);
@@ -3650,7 +3651,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     data->SetFlag(1, 1);
                     params->SetFlag(3, 1);
                     CScriptEvent *event = new CScriptEvent;
-                    event->type = 4;
+                    event->type = ScriptConst::EVENT_TYPE_DEATH;
                     int creatorId = effect->creatorId;
                     event->creator = creatorId;
                     owner->RunEventScript(event);
@@ -4287,7 +4288,7 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
     CScriptEvent *event = created;
     unsigned int ownerId = owner->CGameObject_data.Get();
     created->creator = ownerId;
-    event->type = 0x23;
+    event->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
     event->SetInteger(0, command);
     event->SetInteger(1, ability);
     event->SetVector(0, &targetPosition);

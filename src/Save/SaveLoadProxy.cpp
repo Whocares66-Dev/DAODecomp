@@ -59,6 +59,19 @@
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/FileAccess.h"
 #include <string.h>
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
+
+namespace
+{
+enum SaveKind
+{
+    ManualSave = 0,
+    AutoSave = 1,
+    QuickSave = 2,
+    PostCampaignSave = 3,
+};
+} // namespace
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -204,7 +217,7 @@ bool SaveLoadProxy::CanSaveOrLoad()
             }
             else
             {
-                GameMode *m = gmc->modes[9];
+                GameMode *m = gmc->modes[ScriptConst::GM_LOADING];
                 if (m != 0)
                 {
                     short k = m->GetLoadKind();
@@ -241,7 +254,7 @@ ECBase::ECString __stdcall SaveLoadProxy::ScreenshotPath(const ECBase::ECString 
 bool SaveLoadProxy::CanOpenForRead(void *path)
 {
     ECFileAccess::FileAccess local(path, DAT_00AF0444, DAT_00AF0458, 2);
-    return local.handle != (void *)0xffffffff;
+    return local.handle != INVALID_HANDLE_VALUE;
 }
 
 // From src/Save/0x006CBA90_SaveLoadProxy_SetFlag_0x170.cpp
@@ -421,7 +434,7 @@ void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
     unsigned int local_14;
     unsigned int local_10[4];
     local_14 = 0;
-    void *field = reader.GetTemplateView(&local_10[0])->FindFieldById(0x41a1);
+    void *field = reader.GetTemplateView(&local_10[0])->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
     int seconds = reader.ReadDword((unsigned int *)field, &local_14);
     DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
 }
@@ -467,7 +480,8 @@ void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, void *dest)
 {
     ECStringStorage def(L"");
     ECBase::ECString *result;
-    *static_cast<ECBase::ECString *>(dest) = (ReadECStringStorage(&reader, 0x41a0, def.value(), result), *result);
+    *static_cast<ECBase::ECString *>(dest) =
+        (ReadECStringStorage(&reader, Gff4::FieldId::SavegameMetaAreaName, def.value(), result), *result);
 }
 
 // From src/Save/0x006CC1D0_SaveLoadProxy_ReadMetaSaveName.cpp
@@ -477,7 +491,7 @@ void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, void *dest)
     ECStringStorage defaultText(L"");
     ECBase::ECString *result;
     *static_cast<ECBase::ECString *>(dest) =
-        (ReadECStringStorage(&reader, 0x41a8, defaultText.value(), result), *result);
+        (ReadECStringStorage(&reader, Gff4::FieldId::SavegameMetaSaveName, defaultText.value(), result), *result);
 }
 
 // From src/Save/0x006CC270_SaveLoadProxy_ReadMetaStoryText.cpp
@@ -486,7 +500,7 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest)
 {
     ECBase::ECString *result;
     *static_cast<ECBase::ECString *>(dest) =
-        (ReadECStringStorage(&reader, 0x407f, ECBase::ECString(), result), *result);
+        (ReadECStringStorage(&reader, Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString(), result), *result);
 }
 
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
@@ -497,7 +511,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString
     LocString *d;
     d = LocString().CopyTo((LocString *)destLocString);
     destLocString = 0;
-    void *field = reader.GetTemplateView(buf)->FindFieldById(0x41a3);
+    void *field = reader.GetTemplateView(buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
     unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
     unsigned int *id = outClassId;
     *id = value;
@@ -665,7 +679,7 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
         reinterpret_cast<HeroInfo *>(this)->ReadMetaBackground(reader, background);
         ReadMetaAreaName(reader, area);
         Gff4::TemplateView view;
-        *level = ReadDwordOr(reader, reader.GetTemplateView(&view)->FindFieldById(0x41a2), 0);
+        *level = ReadDwordOr(reader, reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaLevel), 0);
     }
     if (hero->m70.GetValueAddress()->size() == 0)
         *heroName = name;
@@ -695,14 +709,14 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
     {
         const ECBase::ECString &directory = (cursor.second ? *cursor.first : files.unkC).name;
         long slot = -1;
-        int kind = 0;
+        int kind = ManualSave;
         unsigned __int64 time = 0;
         ECBase::ECString path;
         ECBase::ECString saves = players + directory + L"\\" + L"Saves";
-        FindNewestSaveOfKind(saves, 0, &slot, &kind, &time, &path);
-        FindNewestSaveOfKind(saves, 1, &slot, &kind, &time, &path);
-        FindNewestSaveOfKind(saves, 2, &slot, &kind, &time, &path);
-        FindNewestSaveOfKind(saves, 3, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, ManualSave, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, AutoSave, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, QuickSave, &slot, &kind, &time, &path);
+        FindNewestSaveOfKind(saves, PostCampaignSave, &slot, &kind, &time, &path);
         const long newestSlot = slot;
         if (newestSlot != -1)
         {
@@ -758,16 +772,16 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
     ECBase::ECString prefix, separator;
     switch (kind)
     {
-    case 0:
+    case ManualSave:
         prefix.Assign(L"");
         break;
-    case 1:
+    case AutoSave:
         prefix = *LocString(0x618db).GetText();
         break;
-    case 2:
+    case QuickSave:
         prefix = *LocString(0x52173).GetText();
         break;
-    case 3:
+    case PostCampaignSave:
         prefix = *LocString(0x6074a).GetText();
         break;
     default:
@@ -1009,7 +1023,7 @@ bool SaveLoadProxy::HandleMessage_RefreshHeroesForImportMessage(const RefreshHer
     {
         return true;
     }
-    GUI::GUICharGen *cg = (GUI::GUICharGen *)g_clientExoApp->guiSystem->Scene(1);
+    GUI::GUICharGen *cg = (GUI::GUICharGen *)g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_CHAR_GEN);
     if (cg != 0)
     {
         cg->attrC8.Set(false);
@@ -1060,24 +1074,24 @@ void SaveLoadProxy::RefreshSaves()
         if (!currentHeroDir.GetValueAddress()->empty())
         {
             int slot = 0;
-            GatherSaves(0, &slot);
+            GatherSaves(ManualSave, &slot);
             nextManualSlot.Set(slot);
             if (mode.Get() != 1)
             {
                 slot = 0;
-                GatherSaves(1, &slot);
+                GatherSaves(AutoSave, &slot);
                 nextAutoSlot.Set(slot);
                 slot = 0;
-                GatherSaves(2, &slot);
+                GatherSaves(QuickSave, &slot);
                 nextQuickSlot.Set(slot);
                 slot = 0;
-                GatherSaves(3, &slot);
+                GatherSaves(PostCampaignSave, &slot);
                 nextPostCampaignSlot.Set(slot);
             }
         }
         if (mode.Get() == 1)
         {
-            SaveFileInfo *info = new SaveFileInfo(-1, 0, 0, 0, SaveName_0x006D1160(L""));
+            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveName_0x006D1160(L""));
             ECBase::ECString::Format(info->name.GetValueAddress(),
                                      (unsigned short *)LocString(0x52172).GetText()->c_str());
             if (g_clientExoApp->GetParty() != 0)
@@ -1125,14 +1139,14 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
     int maxSlot;
     switch (kind)
     {
-    case 0:
+    case ManualSave:
         maxSlot = 501;
         break;
-    case 1:
+    case AutoSave:
         maxSlot = 5;
         break;
-    case 2:
-    case 3:
+    case QuickSave:
+    case PostCampaignSave:
         maxSlot = 2;
         break;
     default:
@@ -1208,7 +1222,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
         }
     }
 
-    if ((kind == 1 || kind == 2 || kind == 3) && !foundSlot)
+    if ((kind == AutoSave || kind == QuickSave || kind == PostCampaignSave) && !foundSlot)
     {
         ECBase::ECDynArray<SaveFileInfo *> &saves = *saveFileList.GetValueAddress();
         unsigned int count = saves.InlineSize();
@@ -1612,19 +1626,19 @@ bool SaveLoadProxy::HandleMessage_SaveGameMessage(const SaveGameMessage &message
 {
     volatile bool done = false;
     int kind = message.saveField8;
-    if (!CanSaveOrLoad() && kind != 3)
+    if (!CanSaveOrLoad() && kind != PostCampaignSave)
         return done;
     unsigned slot = message.saveField4;
     bool canSave = false;
     switch (kind)
     {
-    case 0:
+    case ManualSave:
         GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
         if ((int)slot < 0)
             slot = nextManualSlot.Get();
         canSave = slot <= 500 && savingEnabled.Get();
         break;
-    case 1:
+    case AutoSave:
         ChooseHeroAndRefreshSaves();
         slot = nextAutoSlot.Get();
         if ((int)slot < 1)
@@ -1638,13 +1652,13 @@ bool SaveLoadProxy::HandleMessage_SaveGameMessage(const SaveGameMessage &message
             return result;
         }
         break;
-    case 2:
+    case QuickSave:
         GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
         ChooseHeroAndRefreshSaves();
         slot = nextQuickSlot.Get();
         canSave = slot - 1 <= 0 && savingEnabled.Get();
         break;
-    case 3:
+    case PostCampaignSave:
         ChooseHeroAndRefreshSaves();
         slot = nextPostCampaignSlot.Get();
         if (slot - 1 <= 0)
@@ -1655,7 +1669,7 @@ bool SaveLoadProxy::HandleMessage_SaveGameMessage(const SaveGameMessage &message
     }
     if (!canSave || g_clientExoApp == 0 || g_clientExoApp->saveGame == 0)
         return done;
-    if (kind != 0)
+    if (kind != ManualSave)
         saveName.Set(g_emptyString);
     ECBase::ECString *flag = saveName.Get();
     g_clientExoApp->BeginSave(slot, kind, const_cast<ECBase::ECString *>(&message.name), (unsigned int)flag);
@@ -1678,7 +1692,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message
         }
         int type = message.field8;
         int value = message.field4;
-        if (type == 2)
+        if (type == QuickSave)
         {
             if (value == -1)
             {
@@ -1687,7 +1701,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message
             }
             goto type2;
         }
-        else if (type == 0)
+        else if (type == ManualSave)
         {
             if (value < 0)
             {
@@ -1698,7 +1712,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message
                 return true;
             }
         }
-        else if (type == 1)
+        else if (type == AutoSave)
         {
             if (value < 0)
             {
@@ -1709,7 +1723,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message
                 return true;
             }
         }
-        else if (type == 2)
+        else if (type == QuickSave)
         {
         type2:
             if (value < 0)
@@ -1717,7 +1731,7 @@ bool SaveLoadProxy::HandleMessage_LoadGameMessage(const LoadGameMessage &message
             if (value >= 2)
                 return true;
         }
-        else if (type == 3)
+        else if (type == PostCampaignSave)
         {
             if (value < 0 || value > 1)
             {

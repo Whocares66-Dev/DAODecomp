@@ -45,6 +45,7 @@
 #include "CloseStoreMessage.h"
 #include "SetFullScreenGUIMessage.h"
 #include "GUI/InvokeCallbackMessage.h"
+#include "Gff4/FieldIds.h"
 
 extern CClientExoApp *g_clientExoApp;
 extern unsigned int g_inventoryFlags;
@@ -307,16 +308,16 @@ void Store::SaveToStruct(void *saveBlock)
     {
         CCObject::SaveToStruct(block);
         int value = markDown.Get();
-        block->SetInt32(0x3f16, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMarkDown, &value);
         value = markUp.Get();
-        block->SetInt32(0x3f17, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMarkUp, &value);
         value = money;
-        block->SetInt32(0x3f18, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreGold, &value);
         value = maxBuyPrice;
-        block->SetInt32(0x3f19, &value);
+        block->SetInt32(Gff4::FieldId::SavegameStoreMaxBuyPrice, &value);
 
         Gff4::BlockRef notBuy;
-        block->GetStructFieldRef(&notBuy, 0x3f1a);
+        block->GetStructFieldRef(&notBuy, Gff4::FieldId::SavegameStoreWillNotBuy);
         if (notBuy.block != 0)
         {
             notBuy.ResizeList(willNotBuy.size());
@@ -325,7 +326,7 @@ void Store::SaveToStruct(void *saveBlock)
         }
 
         Gff4::BlockRef onlyBuy;
-        block->GetStructFieldRef(&onlyBuy, 0x3f1b);
+        block->GetStructFieldRef(&onlyBuy, Gff4::FieldId::SavegameStoreWillOnlyBuy);
         if (onlyBuy.block != 0)
         {
             onlyBuy.ResizeList(willOnlyBuy.size());
@@ -333,7 +334,7 @@ void Store::SaveToStruct(void *saveBlock)
                 onlyBuy.SetListElementDword(i, (int *)&willOnlyBuy[i]);
         }
 
-        inventory.Get()->SaveItemList(block, 0x3f1c);
+        inventory.Get()->SaveItemList(block, Gff4::FieldId::SavegameStoreItemList);
     }
 }
 
@@ -371,7 +372,7 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     {
         InventoryFlagGuard guard(2);
         void *defaultValue = 0;
-        CResRef templateRef(blockRef->GetStringById(3, &defaultValue));
+        CResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef, &defaultValue));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
             result = LoadFromStruct(blockRef);
@@ -567,13 +568,13 @@ int Store::LoadFromStruct(void *saveStruct)
     if (block->block != 0)
     {
         CCObject::LoadFromStruct(block);
-        markDown.Set(ReadDword(block, 0x3f16, markDown.Get()));
-        markUp.Set(ReadDword(block, 0x3f17, markUp.Get()));
-        money = ReadDword(block, 0x3f18, money);
-        maxBuyPrice = ReadDword(block, 0x3f19, maxBuyPrice);
+        markDown.Set(ReadDword(block, Gff4::FieldId::SavegameStoreMarkDown, markDown.Get()));
+        markUp.Set(ReadDword(block, Gff4::FieldId::SavegameStoreMarkUp, markUp.Get()));
+        money = ReadDword(block, Gff4::FieldId::SavegameStoreGold, money);
+        maxBuyPrice = ReadDword(block, Gff4::FieldId::SavegameStoreMaxBuyPrice, maxBuyPrice);
 
         Gff4::BlockRef notBuy;
-        block->GetStructFieldRef(&notBuy, 0x3f1a);
+        block->GetStructFieldRef(&notBuy, Gff4::FieldId::SavegameStoreWillNotBuy);
         if (notBuy.block != 0)
         {
             register unsigned int i = 0;
@@ -591,7 +592,7 @@ int Store::LoadFromStruct(void *saveStruct)
         }
 
         Gff4::BlockRef onlyBuy;
-        block->GetStructFieldRef(&onlyBuy, 0x3f1b);
+        block->GetStructFieldRef(&onlyBuy, Gff4::FieldId::SavegameStoreWillOnlyBuy);
         if (onlyBuy.block != 0)
         {
             unsigned int i = 0;
@@ -609,7 +610,7 @@ int Store::LoadFromStruct(void *saveStruct)
         }
 
         ItemRepository **repository = inventory.GetValueAddress();
-        (*repository)->LoadItemList(block, 0x3f1c);
+        (*repository)->LoadItemList(block, Gff4::FieldId::SavegameStoreItemList);
         (*repository)->SetMaxInventorySize(-1);
         return 1;
     }
