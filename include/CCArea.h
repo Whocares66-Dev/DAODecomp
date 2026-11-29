@@ -215,6 +215,9 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     float GetGridClearance(int unused);                       // 0x0067C950
     float GetGridHeightAt(void *position);                    // 0x0073DE20
     float GetGroundHeight(const float *position);             // 0x0073D520
+    // The same, typed: a 16-aligned position (a temporary in CCCreature::UpdateTerrainTilt
+    // 0x006A7520) and its found flag and surface normal
+    float GroundHeight(const Math::Vector4f &position, bool *found, Vector3f *normal); // 0x00685430
     float GroundHeight(void *position, void *found,
                        void *outPoint);       // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
                                               // arguments, ret 0xC, the height in st0)

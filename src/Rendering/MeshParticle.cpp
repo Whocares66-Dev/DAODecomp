@@ -53,12 +53,13 @@ void GraphicsStructures::MeshParticle::GetOrientation(float *outQuat, const floa
     Quaternion *pq;
     if (len2 > 0.0f)
     {
-        pq = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)(&q, (const Vector3 *)dir,
-                                                                     (const Vector3 *)&velocity.x);
+        pq = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
+            &Quaternion::FromTo))(&q, (const Vector3 *)dir, (const Vector3 *)&velocity.x);
     }
     else
     {
-        pq = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)(&q, Vector3::UnitZ(), (const Vector3 *)dir);
+        pq = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
+            &Quaternion::FromTo))(&q, Vector3::UnitZ(), (const Vector3 *)dir);
     }
     outQuat[0] = pq->x;
     outQuat[1] = pq->y;
@@ -74,8 +75,8 @@ void GraphicsStructures::MeshParticle::GetOrientation(float *outQuat, const floa
 
 // The component pointers preserve the x87 operand load order.
 static __forceinline Math::Vector4f FirstSpreadAxis(const Math::Vector4f &direction, const Math::Vector4f &velocity,
-                                                   const float *directionZ, const float *velocityY,
-                                                   const float *velocityZ)
+                                                    const float *directionZ, const float *velocityY,
+                                                    const float *velocityZ)
 {
     Math::Vector4f axis;
     axis.x = direction.y * velocity.z - direction.z * velocity.y;
@@ -95,7 +96,7 @@ static __forceinline Math::Vector4f CrossSpreadAxis(const Math::Vector4f &veloci
 
 // FUNCTION: 0x005ACB00
 void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParameters *parameters,
-                                                          const EmitterUpdateContext *__restrict emitter, float dt)
+                                                           const EmitterUpdateContext *__restrict emitter, float dt)
 {
     unsigned int seed = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
     MeshParticleRandomSeed = seed;
@@ -108,8 +109,9 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
         Math::Vector4f firstAxis;
         Math::Vector4f secondAxis;
         Math::Vector4f rotated;
-        firstAxis.v = FirstSpreadAxis(emitter->vectors[1], *v, &emitter->vectors[1].v.m128_f32[2],
-                                      &v->v.m128_f32[1], &v->v.m128_f32[2]).v;
+        firstAxis.v = FirstSpreadAxis(emitter->vectors[1], *v, &emitter->vectors[1].v.m128_f32[2], &v->v.m128_f32[1],
+                                      &v->v.m128_f32[2])
+                          .v;
         secondAxis.v = CrossSpreadAxis(*v, firstAxis).v;
 
         if (parameters->movementSpreadX != 0.0f)
@@ -118,9 +120,9 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
             MeshParticleRandomSeed = next;
             int bits = (next >> 16) & 0x7fff;
             float angle = (float)((double)bits * g_randomScale15 - 1.0) * parameters->movementSpreadX;
-            Vector3 *result = Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated),
-                                                       reinterpret_cast<const Vector3 *>(v),
-                                                       reinterpret_cast<const Vector3 *>(&firstAxis), angle);
+            Vector3 *result =
+                Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated), reinterpret_cast<const Vector3 *>(v),
+                                         reinterpret_cast<const Vector3 *>(&firstAxis), angle);
             v->v = *reinterpret_cast<const __m128 *>(result);
         }
         if (parameters->movementSpreadY != 0.0f)
@@ -129,9 +131,9 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
             MeshParticleRandomSeed = next;
             int bits = (next >> 16) & 0x7fff;
             float angle = (float)((double)bits * g_randomScale15 - 1.0) * parameters->movementSpreadY;
-            Vector3 *result = Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated),
-                                                       reinterpret_cast<const Vector3 *>(v),
-                                                       reinterpret_cast<const Vector3 *>(&secondAxis), angle);
+            Vector3 *result =
+                Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated), reinterpret_cast<const Vector3 *>(v),
+                                         reinterpret_cast<const Vector3 *>(&secondAxis), angle);
             v->v = *reinterpret_cast<const __m128 *>(result);
         }
     }

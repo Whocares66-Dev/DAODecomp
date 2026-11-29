@@ -1,3 +1,4 @@
+#include "Math/Vector3f.h"
 #define NOMINMAX
 #include "EffectVectorStorage.h"
 template <> void std::vector<void *>::push_back(void *const &);
@@ -11563,4 +11564,115 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
 // FUNCTION: 0x00A322A0
 inline __declspec(noinline) CombatTreeSetRecord::~CombatTreeSetRecord()
 {
+}
+
+// The sums are temporaries: the exe builds them, Scale3's results and the FromTo
+// and Multiply products in the slots of dead locals (offset, front, back)
+static __forceinline Math::Vector4f AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return Math::Vector4f(_mm_add_ps(a.v, b.v));
+}
+
+__forceinline float DegreesToRadians(float degrees)
+{
+    return degrees * 0.017453279346227646;
+}
+
+// By reference: the rates are reloaded at each use, not kept across the stores
+__forceinline float TiltLerp(const float &from, const float &to, float t)
+{
+    return (1.0f - t) * from + t * to;
+}
+
+// FUNCTION: 0x006A7520
+void CCCreature::UpdateTerrainTilt()
+{
+    static float s_terrainTiltMinLimitDegrees = 60.0f;
+    static float s_terrainTiltMaxRate = 720.0f;
+    static float s_terrainTiltMinRate = 180.0f;
+    int gameMode = g_clientExoApp->GetGameMode();
+    if (gameMode == 5 || gameMode == 4 || !placementDirty)
+        return;
+    AppearanceCache::AppearanceEntry::TerrainTilt tilt =
+        static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(AppearanceType(appearance)))
+            ->terrainTilt;
+    if (GdaTables::GetAnimState(GetPlayingAnimation()) == 1)
+    {
+        if (!(tilt.pitchLimit > s_terrainTiltMinLimitDegrees))
+            tilt.pitchLimit = s_terrainTiltMinLimitDegrees;
+        if (!(tilt.rollLimit > s_terrainTiltMinLimitDegrees))
+            tilt.rollLimit = s_terrainTiltMinLimitDegrees;
+        tilt.mode = 1;
+    }
+    CCArea *area = GetArea();
+    if (!area)
+        return;
+    float pitch = 0.0f, roll = 0.0f;
+    // The ground probe offset: the creature's height above its position
+    Math::Vector4f offset;
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    const Math::Vector4f &direction = orientation;
+    offset.z = GetHeight(false);
+    float angle = DegreesToRadians(Vector3::ToAngle(direction));
+    Quaternion yaw;
+    yaw.FromAxisAngle(&Vector3::UnitZ()->x, angle);
+    if (tilt.mode == 0)
+    {
+        RefreshGroundCache();
+        Quaternion q;
+        Quaternion::Multiply(&q, Quaternion::FromTo(Vector3::UnitZ(), &groundVector), yaw);
+        pitch = Quaternion::Pitch(&q);
+        roll = Quaternion::Roll(q);
+    }
+    else if (tilt.mode == 1)
+    {
+        // Sample the ground one personal space ahead and behind, average the tilts
+        Math::Vector4f front(AddVectors(position, Vector3::Scale3(&direction.x, PersonalSpace())));
+        Math::Vector4f back(
+            AddVectors(position, Vector3::Scale3(Vector3f(-direction.x, -direction.y, -direction.z), PersonalSpace())));
+        bool found = false;
+        Vector3f normal1(*Vector3::UnitZ());
+        area->GroundHeight(AddVectors(offset, front), &found, &normal1);
+        if (found)
+        {
+            Vector3f normal2(*Vector3::UnitZ());
+            area->GroundHeight(AddVectors(offset, back), &found, &normal2);
+            if (found)
+            {
+                Quaternion q;
+                Quaternion::Multiply(&q, Quaternion::FromTo(Vector3::UnitZ(), &normal1), yaw);
+                pitch = Quaternion::Pitch(&q);
+                roll = Quaternion::Roll(q);
+                Quaternion product;
+                q = *Quaternion::Multiply(&product, Quaternion::FromTo(Vector3::UnitZ(), &normal2), yaw);
+                pitch += Quaternion::Pitch(&q);
+                roll += Quaternion::Roll(q);
+                pitch *= 0.5;
+                roll *= 0.5;
+            }
+        }
+    }
+    float pitchLimit = tilt.pitchLimit;
+    float low = -pitchLimit;
+    pitch = (pitch > low ? pitch : low) < pitchLimit ? (pitch > low ? pitch : low) : pitchLimit;
+    float rollLimit = tilt.rollLimit;
+    low = -rollLimit;
+    roll = (roll > low ? roll : low) < rollLimit ? (roll > low ? roll : low) : rollLimit;
+    bodyTiltA = pitch;
+    bodyTiltB = roll;
+    if (!applyAtOnce)
+    {
+        Quaternion q;
+        animBase->GetOrientation(&q);
+        float curPitch = Quaternion::Pitch(&q);
+        float curRoll = Quaternion::Roll(q);
+        float t = TiltAbs(pitch - curPitch);
+        t = (float)(t / 180.0 < 1.0 ? t / 180.0 : 1.0);
+        bodyTiltRateA = TiltLerp(s_terrainTiltMinRate, s_terrainTiltMaxRate, t);
+        t = TiltAbs(roll - curRoll);
+        t = (float)(t / 180.0 < 1.0 ? t / 180.0 : 1.0);
+        bodyTiltRateB = TiltLerp(s_terrainTiltMinRate, s_terrainTiltMaxRate, t);
+    }
+    placementDirty = false;
 }

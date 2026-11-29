@@ -734,7 +734,7 @@ int CSSubActionHandler::TakeItem(SubAction *subAction, CCObject *owner)
 }
 
 // FUNCTION: 0x007A2AE0
-bool __stdcall CSSubActionHandler::MoveBlockedByHoldPosition(void *creature)
+bool CSSubActionHandler::MoveBlockedByHoldPosition(void *creature)
 {
     CCCreature *c = (CCCreature *)creature;
     unsigned int flags = ((EffectsHolder *)((char *)creature + 0x70))->GetEffectsFlags();
@@ -2755,6 +2755,127 @@ static __forceinline void ScaleInPlace(AlignedVec4 &v, float s)
     v.x = sx;
     v.y = sy;
     v.z = sz;
+}
+
+// FUNCTION: 0x007A8C20
+int CSSubActionHandler::Drive(SubAction *subAction, CCObject *owner)
+{
+    unsigned int id;
+    CCCreature *c = owner->GetCreature();
+    if (c != 0)
+    {
+        if (!c->IsDead())
+        {
+            if (this->MoveBlockedByHoldPosition(c))
+            {
+                return -8;
+            }
+            if (c->Area() != 0)
+            {
+                MovementPath *path = c->Movement();
+                if (path != 0 && subAction->data != 0)
+                {
+                    Math::Vector4f direction;
+                    Math::Vector4f pos;
+                    __declspec(align(16)) Vector3 facing; // 16-aligned slot (0x44), 12 bytes used
+                    CDataArrays *arrays = subAction->data;
+                    arrays->GetVector(0);
+                    float angle = arrays->GetFloat(0);
+                    float angle2 = arrays->GetFloat(1);
+                    bool started = arrays->GetFlag(0) != 0;
+                    bool moving = arrays->GetFlag(1) != 0;
+                    bool restart = arrays->GetFlag(2) != 0;
+                    pos.x = owner->position.x;
+                    pos.y = owner->position.y;
+                    pos.z = owner->position.z;
+                    MovementController *mc = &c->movementController;
+                    bool steer;
+                    if (restart || !started || mc->state == 1)
+                    {
+                        steer = true;
+                    }
+                    else
+                    {
+                        steer = false;
+                        if (mc->state == 2)
+                        {
+                            steer = true;
+                        }
+                    }
+                    arrays->SetFlag(2, 0);
+                    if (c->GetParty() != 0)
+                    {
+                        if (steer)
+                        {
+                            id = c->CGameObject_data.Get();
+                            int controlledId = ControlledCreatureId(c->GetParty());
+                            steer = true;
+                            if (controlledId == id)
+                            {
+                                goto decided;
+                            }
+                        }
+                        steer = false;
+                    }
+                decided:
+                    if (!started)
+                    {
+                        arrays->SetFlag(0, 1);
+                        path->LiftObstacle();
+                        int mode = arrays->GetInteger(2);
+                        this->SetWeaponState(c, mode, 1);
+                        c->stats.Get()->CheckModalAbilities(1, 0, 0);
+                        if (c->GetParty() != 0)
+                        {
+                            c->GetParty()->ForceReplan();
+                        }
+                    }
+                    if (steer)
+                    {
+                        Vector3::FromAngle(&direction.x, angle);
+                        Vector3::FromAngle(&facing.x, angle2);
+                        mc->SetDesiredDirection(&direction);
+                        mc->SetDesiredFacing(&facing.x);
+                        mc->driven = true;
+                        mc->SetMoving(moving);
+                        float fx = (float)(facing.x * (double)0.1f);
+                        float fy = (float)(facing.y * (double)0.1f);
+                        float fz = (float)(facing.z * (double)0.1f);
+                        direction.x = fx;
+                        direction.y = fy;
+                        direction.z = fz;
+                        direction.v = _mm_add_ps(pos.v, direction.v);
+                        id = -1;
+                        if (c->IsWithinCombatApproachRange(&id, &direction, true))
+                        {
+                            mc->SetMoveTarget(id, true);
+                        }
+                        else
+                        {
+                            mc->ClearMoveTarget();
+                        }
+                    }
+                    ECBase::ECDynArray<CCCreature *> list(0);
+                    Math::Vector4f dir;
+                    HandleCreaturesInTheWay(arrays, c, reinterpret_cast<Vector3 *>(Vector3::FromAngle(&dir.x, angle)),
+                                            &list);
+                    arrays->SetVector(0, &pos);
+                    if (mc->state == 0)
+                    {
+                        if (c->GetParty() != 0)
+                        {
+                            c->GetParty()->ForceReplan();
+                        }
+                        c->PlaceObstacle();
+                        mc->ClearMoveTarget();
+                        return 1;
+                    }
+                    return 0;
+                }
+            }
+        }
+    }
+    return -3;
 }
 
 // FUNCTION: 0x007A8FF0

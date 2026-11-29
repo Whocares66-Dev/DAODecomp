@@ -410,8 +410,8 @@ void Pathfinding::World::StampPatch(int a1, unsigned int areaId, void *position,
     __declspec(align(16)) float sum[4];
     StampVec4 dir(0.0f, 0.0f, 0.0f, 1.0f);
     typedef Quaternion *(__cdecl * FromToWithResult)(Quaternion *, const Vector3 *, const Vector3 *);
-    Quaternion *qp = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)((Quaternion *)sum, Vector3::UnitY(),
-                                                                             (const Vector3 *)facing);
+    Quaternion *qp = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
+        &Quaternion::FromTo))((Quaternion *)sum, Vector3::UnitY(), (const Vector3 *)facing);
     dir.x = qp->x;
     dir.y = qp->y;
     int outer = 0;
@@ -484,8 +484,8 @@ void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, void *position,
     q.w = 1;
     Math::Vector4f rot;
     typedef Quaternion *(__cdecl * FromToWithResult)(Quaternion *, const Vector3 *, const Vector3 *);
-    Quaternion *f = reinterpret_cast<FromToWithResult>(&Quaternion::FromTo)((Quaternion *)&rot, Vector3::UnitY(),
-                                                                            (const Vector3 *)orientation);
+    Quaternion *f = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
+        &Quaternion::FromTo))((Quaternion *)&rot, Vector3::UnitY(), (const Vector3 *)orientation);
     q.x = f->x;
     q.y = f->y;
     q.z = f->z;

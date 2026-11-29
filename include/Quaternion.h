@@ -57,6 +57,10 @@ class Quaternion
     {
     }
     static Quaternion FromTo(const Vector3 *from, const Vector3 *to);
+    // The same function on a 16-aligned 3-vector (CCCreature::UpdateTerrainTilt 0x006A7520:
+    // its ground-sample normals, and CCObject::groundVector)
+    static Quaternion FromTo(const Vector3 *from, const Vector3f *to);       // 0x004EDF80
+    static Quaternion FromTo(const Vector3 *from, const Math::Vector4f *to); // 0x004EDF80
     static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
     static float Yaw(Quaternion *q);
     static float Pitch(Quaternion *q);
