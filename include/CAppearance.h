@@ -29,7 +29,7 @@ class __declspec(align(16)) CAppearance
     virtual void SaveToStruct(void *saveStruct);       // slot 3, 0x00748E90
 
     void ApplySkinTintToParts(TintBlock tint,
-                              std::vector<TintBlock> *parts); // 0x007494D0
+                              ECBase::ECDynArray<TintBlock> *parts); // 0x007494D0
     bool BodyModels(std::vector<ECBase::ECString> *names,
                     ECBase::ECDynArray<TintBlock> *tints); // 0x0074B7E0
     CAppearance(const CAppearance &src);                   // 0x007F41D0

@@ -131,7 +131,7 @@ bool TintFile::LoadMaterialTypeTint(TintBlock *out, int row)
         return true;
     }
     // CopyColors uses the same two stack arguments and ignores the ECX receiver.
-    return LoadFromGdaRowAndMerge(out, row, 0x59, reinterpret_cast<Merge>(&TintBlock::CopyColors));
+    return LoadFromGdaRowAndMerge(out, row, 0x59, &TintBlock::CopyColors);
 }
 
 // FUNCTION: 0x00749B10
@@ -141,5 +141,5 @@ bool TintFile::LoadTintOverride(TintBlock *out, int row)
     {
         return true;
     }
-    return LoadFromGdaRowAndMerge(out, row, 0x57, reinterpret_cast<Merge>(&TintBlock::CopyColors));
+    return LoadFromGdaRowAndMerge(out, row, 0x57, &TintBlock::CopyColors);
 }

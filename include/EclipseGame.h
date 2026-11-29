@@ -79,6 +79,7 @@ class EclipseGame
 
     bool Initialize();                // 0x0040E850
     bool InitializeGame();            // 0x00404350
+    void LoadCoreRimFiles();          // 0x00402100
     bool InitializeGraphics();        // 0x0040E4F0
     bool InitializeSound();           // 0x00404260
     bool InitializeInput();           // 0x00402E10

@@ -54,10 +54,9 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
         }
     }
 
-    TintFile::Merge copySkinColor = reinterpret_cast<TintFile::Merge>(&TintBlock::CopySkinColor);
-    copySkinColor(reinterpret_cast<TintFile *>(appearance), &blocks[1], &blocks[0]);
-    copySkinColor(reinterpret_cast<TintFile *>(appearance), &blocks[2], &blocks[0]);
-    copySkinColor(reinterpret_cast<TintFile *>(appearance), &blocks[3], &blocks[0]);
+    TintBlock::CopySkinColor(appearance, &blocks[1], &blocks[0]);
+    TintBlock::CopySkinColor(appearance, &blocks[2], &blocks[0]);
+    TintBlock::CopySkinColor(appearance, &blocks[3], &blocks[0]);
     blocks[1].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(4));
     blocks[1].Colour(8).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(8));
     blocks[1].Colour(0).y = blocks[4].Colour(0).y;

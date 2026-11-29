@@ -1091,9 +1091,8 @@ bool CAppearance::LoadSkinTint(void *dest)
     bool ok = true;
     if (static_cast<int>(skinTint) > 0)
     {
-        ok = reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(
-            static_cast<TintBlock *>(dest), skinTint, 0x55,
-            reinterpret_cast<TintFile::Merge>(&TintBlock::CopySkinColor));
+        ok = reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), skinTint, 0x55,
+                                                                        &TintBlock::CopySkinColor);
     }
     return ok;
 }
@@ -1101,16 +1100,15 @@ bool CAppearance::LoadSkinTint(void *dest)
 // FUNCTION: 0x00749B60
 bool CAppearance::LoadTattooTint(void *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(
-        static_cast<TintBlock *>(dest), tattooTint, 0x56,
-        reinterpret_cast<TintFile::Merge>(&TintBlock::CopyOtherColors));
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), tattooTint, 0x56,
+                                                                      &TintBlock::CopyOtherColors);
 }
 
 // FUNCTION: 0x00749B80
 bool CAppearance::LoadBodyTint(void *dest)
 {
-    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(
-        static_cast<TintBlock *>(dest), bodyTint, 0x58, reinterpret_cast<TintFile::Merge>(&TintBlock::CopyColors));
+    return reinterpret_cast<TintFile *>(this)->LoadFromGdaRowAndMerge(static_cast<TintBlock *>(dest), bodyTint, 0x58,
+                                                                      &TintBlock::CopyColors);
 }
 
 // FUNCTION: 0x00749BA0

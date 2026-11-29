@@ -30,23 +30,22 @@ class ResourceStringTemporary
         return reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
-// From src/Resources/0x00402100_Resources_LoadCoreRimFiles.cpp
 // FUNCTION: 0x00402100
-void __fastcall Resources::LoadCoreRimFiles(EclipseGame *)
+void EclipseGame::LoadCoreRimFiles()
 {
     unsigned i = 0;
-    if (s_coreRimCount > i)
+    if (Resources::s_coreRimCount > i)
     {
         do
         {
-            Stub::NoOp(s_coreRimTags[i]);
+            Stub::NoOp(Resources::s_coreRimTags[i]);
             {
-                ResourceStringTemporary name(s_coreRimNames[i]);
+                ResourceStringTemporary name(Resources::s_coreRimNames[i]);
                 ECResMan::Manager()->LoadRim(&name, true, 0, 0, 0x186a4, -1, -1);
             }
-            Stub::NoOp(s_coreRimTags[i]);
+            Stub::NoOp(Resources::s_coreRimTags[i]);
             i++;
-        } while (i < s_coreRimCount);
+        } while (i < Resources::s_coreRimCount);
     }
 }
 

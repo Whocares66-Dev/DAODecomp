@@ -1263,7 +1263,7 @@ bool EclipseGame::Initialize()
         LogShutdown(1755, 0, L"Failed to initialize online component");
     }
 
-    Resources::LoadCoreRimFiles(this);
+    LoadCoreRimFiles();
     Eclipse::IPlatform *__restrict window = platform;
     g_splashScreenActive = false;
     window->SetForegroundWindow();

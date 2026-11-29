@@ -1,4 +1,5 @@
 #include "TintBlock.h"
+#include "CAppearance.h"
 #include "Math/Float4.h"
 #include "Graphics/IRenderableNode.h"
 #include "CCCreature.h"
@@ -120,7 +121,7 @@ void EmitCopyTintBlockToTintMaskColors(Graphics::IRenderableNode **nodes, unsign
 }
 
 // FUNCTION: 0x007481A0
-void __stdcall TintBlock::CopyColors(TintBlock *d, TintBlock *s)
+void __thiscall TintBlock::CopyColors(void *, TintBlock *d, TintBlock *s)
 {
     d->Colour(0).Math::VectorUA4f::VectorUA4f(s->Colour(0));
     d->Colour(1).Math::VectorUA4f::VectorUA4f(s->Colour(1));
@@ -147,7 +148,7 @@ TintBlock::TintBlock()
 }
 
 // FUNCTION: 0x007488F0
-void __stdcall TintBlock::CopySkinColor(TintBlock *d, TintBlock *s)
+void __thiscall TintBlock::CopySkinColor(void *, TintBlock *d, TintBlock *s)
 {
     d->colourStorage[3] = s->colourStorage[3];
     d->colourStorage[7] = s->colourStorage[7];
@@ -156,7 +157,7 @@ void __stdcall TintBlock::CopySkinColor(TintBlock *d, TintBlock *s)
 }
 
 // FUNCTION: 0x00748930
-void __stdcall TintBlock::CopyOtherColors(TintBlock *d, TintBlock *s)
+void __thiscall TintBlock::CopyOtherColors(void *, TintBlock *d, TintBlock *s)
 {
     d->colourStorage[0] = s->colourStorage[0];
     d->colourStorage[1] = s->colourStorage[1];
@@ -170,4 +171,13 @@ void __stdcall TintBlock::CopyOtherColors(TintBlock *d, TintBlock *s)
     d->Colour(8).Math::VectorUA4f::VectorUA4f(s->Colour(8));
     d->Colour(5).Math::VectorUA4f::VectorUA4f(s->Colour(5));
     d->Colour(9).Math::VectorUA4f::VectorUA4f(s->Colour(9));
+}
+
+template <> std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
+
+// FUNCTION: 0x007494D0
+void CAppearance::ApplySkinTintToParts(TintBlock tint, ECBase::ECDynArray<TintBlock> *parts)
+{
+    for (unsigned int i = 0; i < parts->size(); ++i)
+        TintBlock::CopySkinColor(this, &(*parts)[i], &tint);
 }

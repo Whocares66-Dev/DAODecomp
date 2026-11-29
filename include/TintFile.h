@@ -20,7 +20,7 @@ class TintFile
                         int table); // 0x007498F0, ret 0xC
     // The merge receives the current TintFile in ECX and the two blocks on the
     // stack.
-    typedef void(__thiscall *Merge)(TintFile *, TintBlock *, TintBlock *);
+    typedef void(__thiscall *Merge)(void *, TintBlock *, TintBlock *);
     bool LoadFromGdaRowAndMerge(TintBlock *out, int row, int table,
                                 Merge merge);           // 0x007499B0
     bool LoadMaterialTypeTint(TintBlock *out, int row); // 0x00749AE0
