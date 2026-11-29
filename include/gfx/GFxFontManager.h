@@ -216,6 +216,9 @@ class GFxFontManager : public GRefCountBase<GFxFontManager>
                                       FontSearchPathInfo *psearchInfo = NULL);
 
   public:
+    // 0x0099E0F0 receives the shared state cache in ECX and the four font states on the stack.
+    static UByte __thiscall UpdateFontStates(GFxFontManagerStates *states, GFxFontLib *lib, GFxFontMap *map,
+                                             GFxFontProvider *provider, GFxTranslator *translator);
     GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxSharedState *psharedState);
     GFxFontManager(GFxMovieDefImpl *pdefImpl, GFxFontManagerStates *pstates);
     ~GFxFontManager();

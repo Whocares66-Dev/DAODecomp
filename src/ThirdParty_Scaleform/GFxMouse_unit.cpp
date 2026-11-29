@@ -119,7 +119,7 @@ void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg)
         }
     }
 
-    msArg->SetActiveEntity(activeEntityVar);
+    msArg->ActiveEntity = activeEntityVar.GetPtr();
 }
 
 // Sends the cursor shape for one mouse to the movie's user event handler.

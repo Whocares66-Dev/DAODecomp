@@ -10,6 +10,8 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
+#include "gfx/GFxIMEManager.h"
+#include <math.h>
 #include <stdlib.h>
 
 void FUN_009BDBA0(const GASFnCall &);
@@ -1304,6 +1306,368 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
                 pmcl->NotifyOnLoadError(penv, pnewChar, "Unknown error", 0);
         }
     }
+}
+
+void __fastcall FUN_0099ED50(GFxFontManager *fontManager);
+
+// FUNCTION: 0x00959590
+Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
+{
+    if (!MovieLevels.size())
+        return pLevel0Def ? (1.0f / pLevel0Def->GetFrameRate()) : 0.0f;
+
+    GFxDoublePrecisionGuard precisionGuard;
+
+    if (deltaT < 0.0f)
+        deltaT = 0.0f;
+
+    AdvanceCalled = true;
+
+    GPtr<GFxActionControl> pac;
+    GFxState *pstates[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+    static const GFxState::StateType stateQuery[9] = {GFxState::State_UserEventHandler,
+                                                      GFxState::State_FSCommandHandler,
+                                                      GFxState::State_ExternalInterface,
+                                                      GFxState::State_ActionControl,
+                                                      GFxState::State_Log,
+                                                      GFxState::State_FontLib,
+                                                      GFxState::State_FontMap,
+                                                      GFxState::State_FontProvider,
+                                                      GFxState::State_Translator};
+
+    pSharedState->GetStatesAddRef(pstates, stateQuery, 9);
+    pUserEventHandler = *(GFxUserEventHandler *)pstates[0];
+    pFSCommandHandler = *(GFxFSCommandHandler *)pstates[1];
+    pExtIntfHandler = *(GFxExternalInterface *)pstates[2];
+    pac = *(GFxActionControl *)pstates[3];
+    pCachedLog = *(GFxLog *)pstates[4];
+
+    UByte fontChanges;
+    {
+        GPtr<GFxFontLib> pfontLib = *(GFxFontLib *)pstates[5];
+        GPtr<GFxFontMap> pfontMap = *(GFxFontMap *)pstates[6];
+        GPtr<GFxFontProvider> pfontProvider = *(GFxFontProvider *)pstates[7];
+        GPtr<GFxTranslator> ptranslator = *(GFxTranslator *)pstates[8];
+        fontChanges =
+            GFxFontManager::UpdateFontStates(pFontManagerStates, pfontLib, pfontMap, pfontProvider, ptranslator);
+    }
+
+    CachedLogFlag = 1;
+
+    if (pac)
+    {
+        VerboseAction = (pac->GetActionFlags() & GFxActionControl::Action_Verbose) != 0;
+        SuppressActionErrors = (pac->GetActionFlags() & GFxActionControl::Action_ErrorSuppress) != 0;
+        LogRootFilenames = (pac->GetActionFlags() & GFxActionControl::Action_LogRootFilenames) != 0;
+        LogLongFilenames = (pac->GetActionFlags() & GFxActionControl::Action_LongFilenames) != 0;
+        LogChildFilenames = (pac->GetActionFlags() & GFxActionControl::Action_LogChildFilenames) != 0;
+    }
+    else
+    {
+        VerboseAction = 0;
+        SuppressActionErrors = 0;
+        LogRootFilenames = 0;
+        LogLongFilenames = 0;
+        LogChildFilenames = 0;
+    }
+
+    GFxMovieDefRootNode *pdefNode = RootMovieDefNodes.GetFirst();
+    while (!RootMovieDefNodes.IsNull(pdefNode))
+    {
+        if (!pdefNode->ImportFlag)
+        {
+            pdefNode->BytesLoaded = pdefNode->pDefImpl->GetBytesLoaded();
+            pdefNode->LoadingFrame = pdefNode->pDefImpl->GetLoadingFrame();
+        }
+        if (fontChanges)
+            FUN_0099ED50(pdefNode->pFontManager);
+        pdefNode = pdefNode->pNext;
+    }
+
+    if (fontChanges)
+    {
+        for (UInt movieIndex = 0; movieIndex < (UInt)MovieLevels.size(); movieIndex++)
+            MovieLevels[movieIndex].pSprite->vf9C(fontChanges);
+    }
+
+    if (pLevel0Movie->GetLoadingFrame() == 0)
+    {
+        CachedLogFlag = 0;
+        return 0;
+    }
+
+    if (LevelClipsChanged && pLevel0Movie->GetLoadingFrame() > 0)
+    {
+        LevelClipsChanged = false;
+        for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+            MovieLevels[movieIndex - 1].pSprite->ExecuteFrame0Events();
+
+        DoActions();
+        ProcessLoadQueue();
+    }
+
+    TimeElapsed += deltaT;
+    TimeRemainder += deltaT;
+
+    Float minDelta = FrameTime;
+
+    if (IntervalTimers.size() > 0)
+    {
+        UPInt i, n;
+        UInt needCompress = 0;
+        for (i = 0, n = IntervalTimers.size(); i < n; ++i)
+        {
+            if (IntervalTimers[i] && IntervalTimers[i]->IsActive())
+            {
+                IntervalTimers[i]->Invoke(this, FrameTime);
+
+                Float delta = IntervalTimers[i]->GetNextInvokeTime() - TimeElapsed;
+                if (delta < minDelta)
+                    minDelta = delta;
+            }
+            else
+                ++needCompress;
+        }
+        if (needCompress)
+        {
+            n = IntervalTimers.size();
+            UInt j;
+            for (i = j = 0; i < n; ++i)
+            {
+                if (!IntervalTimers[j] || !IntervalTimers[j]->IsActive())
+                {
+                    delete IntervalTimers[j];
+                    IntervalTimers.remove(j);
+                }
+                else
+                    ++j;
+            }
+        }
+    }
+
+    if (pLevel0Movie)
+    {
+        ProcessFocusKeyInfo focusKeyInfo;
+        GPtr<GFxASCharacter> curFocused = LastFocused;
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        GASStringContext *stringContext = penv->GetSC();
+        UInt updatedMask = 0;
+        UInt allMask = (1u << MouseCursorCount) - 1;
+
+        while (!unkF8.IsEmpty())
+        {
+            const GFxInputEventsQueue::Entry *pev = unkF8.Pop();
+            if (pev->Type == GFxInputEventsQueue::Entry::KeyEvent)
+            {
+                int keyMask = 0;
+                if (pev->Key.KeyCode != 0)
+                {
+                    GFxEventId::IdCode eventIdCode;
+                    GFxEvent::EventType event;
+                    if (pev->Key.Down)
+                    {
+                        eventIdCode = GFxEventId::Event_KeyDown;
+                        event = GFxEvent::KeyDown;
+                    }
+                    else
+                    {
+                        eventIdCode = GFxEventId::Event_KeyUp;
+                        event = GFxEvent::KeyUp;
+                    }
+                    GFxEventId eventId((UByte)eventIdCode, pev->Key.KeyCode, pev->Key.AsciiCode, pev->Key.CharCode);
+                    eventId.SpecialKeysState = GFxSpecialKeysState(pev->Key.Flags);
+
+                    for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+                        MovieLevels[movieIndex - 1].pSprite->PropagateKeyEvent(eventId, &keyMask);
+
+                    pKeyboardState->NotifyListeners(stringContext, pev->Key.KeyCode, pev->Key.AsciiCode,
+                                                    pev->Key.CharCode, event);
+
+                    if (!DisableFocusKeys.IsTrue())
+                        ProcessFocusKey(pev->Key.KeyCode, event, eventId.SpecialKeysState, &focusKeyInfo);
+                }
+                else if (pev->Key.CharCode != 0)
+                {
+                    if (curFocused)
+                        curFocused->OnCharEvent(pev->Key.CharCode);
+                }
+            }
+            else if (pev->Type == GFxInputEventsQueue::Entry::MouseEvent)
+            {
+                UInt mouseIndex = pev->Mouse.Index;
+                updatedMask |= 1u << mouseIndex;
+                MouseState[mouseIndex].FUN_009516A0(pev);
+
+                GPointF mousePos(pev->Mouse.X, pev->Mouse.Y);
+                GPtr<GFxASCharacter> ptopMouseCharacter = GetTopMostEntity(mousePos, false, 0);
+                MouseState[mouseIndex].SetActiveEntity(ptopMouseCharacter);
+                UInt buttonsState = MouseState[mouseIndex].CurButtonsState;
+
+                if (pev->Mouse.Buttons != 0)
+                {
+                    GPtr<GFxIMEManager> pIMEManager = GetIMEManager();
+                    if (pIMEManager)
+                    {
+                        if (pIMEManager->IsMovieActive(this))
+                        {
+                            if (pev->Mouse.IsButtonDown())
+                                pIMEManager->OnMouseDown(this, buttonsState, ptopMouseCharacter);
+                            else
+                                pIMEManager->OnMouseUp(this, buttonsState, ptopMouseCharacter);
+                        }
+                    }
+                }
+
+                GFxEventId::IdCode buttonEvent = GFxEventId::Event_Invalid;
+                if (pev->Mouse.Buttons != 0 && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
+                    buttonEvent = pev->Mouse.IsButtonDown() ? GFxEventId::Event_MouseDown : GFxEventId::Event_MouseUp;
+
+                for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+                {
+                    GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
+                    if (buttonEvent != 0)
+                        pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, (UInt8)mouseIndex));
+                    if (MouseState[mouseIndex].unk2C_3)
+                        pmovie->PropagateMouseEvent(
+                            GFxEventId(GFxEventId::Event_MouseMove, 0, 0, 0, (UInt8)mouseIndex));
+                }
+
+                if (MouseState[mouseIndex].unk2C_3 && !DisableFocusAutoRelease.IsTrue())
+                    HideFocusRect();
+
+                if (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)
+                {
+                    if (ptopMouseCharacter)
+                        ptopMouseCharacter->OnMouseWheelEvent(pev->Mouse.Wheel);
+                }
+
+                if (pASMouseListener && !pASMouseListener->IsEmpty() &&
+                    (MouseState[mouseIndex].unk2C_3 || pev->Mouse.Buttons != 0 ||
+                     (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)))
+                {
+                    bool extensions = penv->CheckExtensions();
+                    if (MouseState[mouseIndex].unk2C_3)
+                        pASMouseListener->OnMouseMove(penv, mouseIndex);
+                    if ((pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel) || pev->Mouse.Buttons != 0)
+                    {
+                        GPointF pos(pev->Mouse.X, pev->Mouse.Y);
+                        GPtr<GFxASCharacter> ptop = GetTopMostEntity(pos, true, 0);
+                        if (pev->Mouse.Flags & GFxInputEventsQueue::Entry::MouseWheel)
+                            pASMouseListener->OnMouseWheel(penv, mouseIndex, pev->Mouse.Wheel, ptop);
+                        if (pev->Mouse.Buttons != 0)
+                        {
+                            for (UInt mask = 1, buttonId = 1; (mask & 0xFFFF) != 0; mask <<= 1, ++buttonId)
+                            {
+                                if (pev->Mouse.Buttons & mask)
+                                {
+                                    if (pev->Mouse.IsButtonDown())
+                                        pASMouseListener->OnMouseDown(penv, mouseIndex, buttonId, ptop);
+                                    else
+                                        pASMouseListener->OnMouseUp(penv, mouseIndex, buttonId, ptop);
+                                }
+                                if (!extensions)
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                FUN_00958050(mouseIndex, ptopMouseCharacter);
+
+                if (pev->Mouse.IsButtonDown() && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
+                {
+                    GPtr<GFxASCharacter> curFocusedNow = LastFocused;
+                    if (ptopMouseCharacter != curFocusedNow)
+                    {
+                        if (curFocusedNow && curFocusedNow->DoesAcceptMouseFocus())
+                        {
+                            if (!ptopMouseCharacter || !ptopMouseCharacter->DoesAcceptMouseFocus())
+                                QueueSetFocusTo(NULL, ptopMouseCharacter, GFx_FocusMovedByMouse);
+                            else
+                                QueueSetFocusTo(ptopMouseCharacter, ptopMouseCharacter, GFx_FocusMovedByMouse);
+                        }
+                        else if (ptopMouseCharacter && ptopMouseCharacter->DoesAcceptMouseFocus())
+                            QueueSetFocusTo(ptopMouseCharacter, ptopMouseCharacter, GFx_FocusMovedByMouse);
+                    }
+                }
+
+                GFx_GenerateMouseEvents(mouseIndex, &MouseState[mouseIndex]);
+            }
+        }
+
+        if (MouseSupportEnabled && (allMask & updatedMask) != allMask)
+        {
+            UInt mask = 1;
+            for (UInt i = 0; i < MouseCursorCount; i++, mask <<= 1)
+            {
+                if (!(updatedMask & mask) && MouseState[i].unk2C_4)
+                {
+                    MouseState[i].RememberButtons();
+                    GPointF pos = MouseState[i].LastPosition;
+                    GPtr<GFxASCharacter> ptop = GetTopMostEntity(pos, false, 0);
+                    MouseState[i].SetActiveEntity(ptop);
+                    FUN_00958050(i, ptop);
+                    GFx_GenerateMouseEvents(i, &MouseState[i]);
+                }
+            }
+        }
+
+        FinalizeProcessFocusKey(&focusKeyInfo);
+        MouseSupportEnabled = false;
+    }
+
+    if (TimeRemainder >= FrameTime)
+    {
+        DoActions();
+
+        bool frameCatchUp = (frameCatchUpCount > 0);
+        do
+        {
+            if (frameCatchUp)
+                TimeRemainder -= FrameTime;
+            else
+                TimeRemainder = (Float)fmod(TimeRemainder, FrameTime);
+
+            Float framePos = (TimeRemainder >= FrameTime) ? 0.0f : (TimeRemainder / FrameTime);
+
+            for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+            {
+                GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
+                pmovie->AdvanceFrame(1, framePos);
+            }
+
+            DoActions();
+            ProcessLoadQueue();
+
+        } while (frameCatchUpCount-- > 0 && TimeRemainder >= FrameTime);
+
+        MouseSupportEnabled = true;
+    }
+    else
+    {
+        Float framePos = TimeRemainder / FrameTime;
+
+        for (UInt movieIndex = (UInt)MovieLevels.size(); movieIndex > 0; movieIndex--)
+        {
+            GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
+            pmovie->AdvanceFrame(0, framePos);
+        }
+
+        TimeRemainder = (Float)fmod(TimeRemainder, FrameTime);
+
+        DoActions();
+        ProcessLoadQueue();
+    }
+
+    if (unkAB5)
+    {
+        unkAB8.resize(0);
+        unkAB5 = false;
+    }
+
+    CachedLogFlag = 0;
+
+    return GTL::gmin(minDelta, FrameTime - TimeRemainder);
 }
 
 // FUNCTION: 0x0095A3B0

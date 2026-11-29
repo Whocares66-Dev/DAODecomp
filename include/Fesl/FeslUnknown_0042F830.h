@@ -5,6 +5,8 @@
 // services[19] and managers[9]; vftable 0x00AE4968 has 32 slots, slot 0 =
 // scalar deleting destructor 0x0042FFB0).
 #include <stddef.h>
+#include <EASTL/fixed_map.h>
+#include "Fesl/FeslUnknown_0041CE70.h"
 #include <Fesl/TitleParameters.h>
 
 namespace Fesl
@@ -39,7 +41,7 @@ class FeslUnknown_0042F830
     virtual void *GetManager2();                   // slot 20, 0x0086E0F0
     virtual unsigned int vf54();                   // slot 21, 0x0041E2B0
     virtual TitleParameters *GetTitleParameters(); // slot 22, 0x0042F920
-    virtual void Idle();                           // slot 23, 0x00430B70
+    virtual void RemoveRegistrations(int value);   // slot 23, 0x00430B70
     virtual void *GetService1();                   // slot 24 (folded getter of +0x70)
     virtual void *GetService2();                   // slot 25, 0x0042F940
     virtual void *GetService3();                   // slot 26 (folded getter of +0x78)
@@ -57,11 +59,26 @@ class FeslUnknown_0042F830
     void *managers[9];     // +0x0B8..+0x0DB
     char padDC[4];         // +0x0DC
     int unkE0;             // +0x0E0
-    char padE4[0x680];     // +0x0E4..+0x763
+    struct RegistrationTarget
+    {
+        int unk00;
+        int value;
+    };
+    struct Registration
+    {
+        int unk00;
+        const RegistrationTarget *target;
+    };
+    typedef eastl::fixed_map<int, Registration, 32, true, eastl::less<int>, FeslUnknown_0041CE70> Registrations;
+
+    char padE4[0x398 - 0xE4];
+    Registrations registrations; // +0x398, with its sentinel at +0x39C
+    int unk760;
 };
 
 typedef char Fesl__FeslUnknown_0042F830_off_services[offsetof(FeslUnknown_0042F830, services) == 0x6C ? 1 : -1];
 typedef char Fesl__FeslUnknown_0042F830_off_managers[offsetof(FeslUnknown_0042F830, managers) == 0xB8 ? 1 : -1];
+typedef char FeslUnknown_0042F830_registration_offset[offsetof(FeslUnknown_0042F830, registrations) == 0x398 ? 1 : -1];
 typedef char Fesl__FeslUnknown_0042F830_size[sizeof(FeslUnknown_0042F830) == 0x764 ? 1 : -1];
 
 } // namespace Fesl

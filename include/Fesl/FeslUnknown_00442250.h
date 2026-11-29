@@ -17,7 +17,7 @@ class FeslUnknown_00442250
     FeslUnknown_00442250(const FeslUnknown_00442250 &other); // 0x004434C0
     __forceinline ~FeslUnknown_00442250()
     {
-        FUN_00442330(sentinel.parent);
+        FUN_00442330(sentinel.mpNodeParent);
     }
     __forceinline const FeslTreeNode *EndNode() const
     {

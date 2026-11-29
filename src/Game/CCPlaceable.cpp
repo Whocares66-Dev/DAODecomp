@@ -2581,3 +2581,157 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     }
     return true;
 }
+
+#include "Geometry.h"
+
+extern const double DAT_00B1BD60; // 2.5, used for the comparison
+extern const float DAT_00B03B08;  // 2.5f, stored when clamped
+using Math::Vector4f;
+static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
+{
+    __m128 left = _mm_load_ps(&pos.x);
+    __m128 right = rotated->v;
+    return _mm_add_ps(left, right);
+}
+
+// FUNCTION: 0x0074DFB0
+int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float radius, Vector4f *first, Vector4f *second,
+                                 float *squaredRadius)
+{
+    Vector4f pos, center, scaled;
+    Vector4f lowerLeft, upperRight;
+    Vector4f direction;
+    struct
+    {
+        Vector4f lowerRight, upperLeft;
+    } otherCorners;
+    Vector4f temp;
+    Vector4f forward;
+    if (state >= walkPatches.count)
+        return 0;
+    Pathfinding::AreaGridEntry *patch = static_cast<Pathfinding::AreaGridEntry *>(*walkPatches.At(state));
+    if (!patch)
+        return 0;
+    Pathfinding::Grid *grid = patch->grid;
+    if (!grid)
+        return 0;
+
+    pos.x = position.x;
+    pos.y = position.y;
+    pos.z = position.z;
+    forward.x = orientation.x;
+    forward.y = orientation.y;
+    forward.z = orientation.z;
+    Quaternion q = Quaternion::FromTo(Vector3::UnitY(), &forward);
+
+    // Extend the grid corner positions by half a unit to reach the patch boundary.
+    grid->CellPosition(&lowerLeft.x, 0, 0, false, 0);
+    lowerLeft.x -= 0.5;
+    lowerLeft.y -= 0.5;
+    grid->CellPosition(&otherCorners.upperLeft.x, grid->rows - 1, 0, false, 0);
+    otherCorners.upperLeft.x -= 0.5;
+    otherCorners.upperLeft.y += 0.5;
+    grid->CellPosition(&upperRight.x, grid->rows - 1, grid->columns - 1, false, 0);
+    upperRight.x += 0.5;
+    upperRight.y += 0.5;
+    grid->CellPosition(&otherCorners.lowerRight.x, 0, grid->columns - 1, false, 0);
+    otherCorners.lowerRight.x += 0.5;
+    otherCorners.lowerRight.y -= 0.5;
+
+    center.v = _mm_sub_ps(upperRight.v, lowerLeft.v);
+    center.DivideInPlace(2.0f);
+    center.v = _mm_add_ps(center.v, lowerLeft.v);
+
+    Vector4f *rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&center));
+    center.v = TranslatePatchCenter(pos, rotated);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&lowerLeft));
+    lowerLeft.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft));
+    otherCorners.upperLeft.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&upperRight));
+    upperRight.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight));
+    otherCorners.lowerRight.v = _mm_add_ps(rotated->v, pos.v);
+
+    bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.upperLeft.x, &upperRight.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &upperRight.x, &otherCorners.lowerRight.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.lowerRight.x, &lowerLeft.x, &out->x);
+
+    center.z = input->z;
+    out->z = input->z;
+    const float major = static_cast<float>(grid->rows > grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    const float minor = static_cast<float>(grid->rows < grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    *squaredRadius = major * major * 0.25 + minor * minor * 0.25;
+
+    int result;
+    if (hit)
+    {
+        result = 1;
+
+        temp.v = _mm_sub_ps(out->v, center.v);
+        Vector3::Normalized(&direction, &temp);
+        float extra = 0.0f;
+        if (baseType == 1)
+        {
+            if (!HasLosMask())
+            {
+                float clamp = static_cast<float>(major * 3.0 * 0.25);
+                if (clamp > DAT_00B1BD60)
+                    extra = DAT_00B03B08;
+                else
+                    extra = clamp;
+            }
+            else
+                extra = 0.25f;
+        }
+        float clearance = extra + radius + GetInteractionRadius();
+
+        scaled.x = direction.x * clearance;
+        scaled.y = direction.y * clearance;
+        scaled.z = direction.z * clearance;
+        out->v = _mm_add_ps(out->v, scaled.v);
+        float dist = Math::Vector4f::DistanceSquared(out, &center);
+        if (Math::Vector4f::DistanceSquared(input, &center) < dist)
+        {
+            out->v = input->v;
+            result = -1;
+        }
+        else
+        {
+            float dot = Vector3::Dot3(&forward.x, &direction.x);
+            direction.x = forward.x;
+            direction.y = forward.y;
+            direction.z = forward.z;
+            if (dot < 0.0f)
+            {
+                scaled.x = direction.x * -1.0;
+                scaled.y = direction.y * -1.0;
+                scaled.z = direction.z * -1.0;
+                direction.v = scaled.v;
+                dot = dot * -1.0;
+            }
+            double offset = dot + 0.5 + radius;
+            const Vector4f *scaledResult = static_cast<const Vector4f *>(
+                Vector3::Scale3(&temp, &direction.x, static_cast<float>(GetInteractionRadius() + offset)));
+            first->v = _mm_add_ps(scaledResult->v, center.v);
+            scaledResult = static_cast<const Vector4f *>(
+                Vector3::Scale3(&temp, &direction.x, static_cast<float>(-(GetInteractionRadius() + offset))));
+            second->v = _mm_add_ps(scaledResult->v, center.v);
+        }
+    }
+    else
+    {
+        result = 0;
+        float dist = Math::Vector4f::DistanceSquared(&center, input);
+        if (Math::Vector4f::DistanceSquared(&center, &lowerLeft) > dist)
+        {
+            out->v = input->v;
+            result = -1;
+        }
+    }
+    return result;
+}

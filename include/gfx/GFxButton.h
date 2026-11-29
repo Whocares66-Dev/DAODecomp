@@ -7,6 +7,7 @@
 #include "GFxCharacter.h"
 #include "GFxAction.h"
 #include "GFxObjectProto.h"
+#include "GFxInputEventsQueue.h"
 
 class GFxMouseState;
 class GFxButtonRecord;
@@ -49,15 +50,18 @@ class GFxMouseState
     UInt8 unk2C_4 : 1;
 
     GFxMouseState();
+    void FUN_009516A0(const GFxInputEventsQueue::Entry *event); // 0x009516A0
 
     GPtr<GFxASCharacter> GetActiveEntity();
     GPtr<GFxASCharacter> GetTopmostEntity()
     {
         return TopmostEntity;
     }
-    void SetActiveEntity(GFxASCharacter *pent)
+    void SetActiveEntity(GFxASCharacter *pent); // 0x00952150
+
+    void RememberButtons()
     {
-        ActiveEntity = pent;
+        PrevButtonsState = CurButtonsState;
     }
 
     GPointF GetLastPosition() const

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslAlloc.h"
+#include "Fesl/FeslUnknown_0041CE70.h"
 #include <EASTL/allocator.h>
 #include <intrin.h>
 #include <stdio.h>
@@ -56,15 +57,15 @@ void *__stdcall FUN_0041CE80(unsigned size, int unused)
     return malloc(size);
 }
 
-// FUNCTION: 0x0041CEC0
-void __stdcall FUN_0041CEC0(void *p, int unused)
+void *Fesl::FeslUnknown_0041CE70::Allocate(unsigned bytes, int flags)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        DAT_00C1D9E0->vf08_Free(p, 0);
-    else
-        free(p);
+    return FUN_0041CE80(bytes, flags);
+}
+
+// FUNCTION: 0x0041CEC0
+void __stdcall FUN_0041CEC0(void *p, int size)
+{
+    Fesl::FeslUnknown_0041CE70::deallocate(p, size);
 }
 
 // FESL's allocation callback only takes a size. Honor an alignment request

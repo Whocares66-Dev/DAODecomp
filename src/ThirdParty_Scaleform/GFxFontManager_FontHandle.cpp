@@ -92,6 +92,49 @@ GFxState *GFxFontManagerStates::GetStateAddRef(GFxState::StateType type) const
     return unk24->GetStateAddRef(type);
 }
 
+// FUNCTION: 0x0099E0F0
+UByte __thiscall GFxFontManager::UpdateFontStates(GFxFontManagerStates *states, GFxFontLib *lib, GFxFontMap *map,
+                                                  GFxFontProvider *provider, GFxTranslator *translator)
+{
+    UByte changes = 0;
+    if (states->unk14 != lib)
+    {
+        if (lib)
+            lib->AddRef();
+        if (states->unk14)
+            states->unk14->Release();
+        states->unk14 = lib;
+    }
+    if (states->unk18 != map)
+    {
+        changes = 1;
+        if (map)
+            map->AddRef();
+        if (states->unk18)
+            states->unk18->Release();
+        states->unk18 = map;
+    }
+    if (states->unk1C != provider)
+    {
+        changes |= 2;
+        if (provider)
+            provider->AddRef();
+        if (states->unk1C)
+            states->unk1C->Release();
+        states->unk1C = provider;
+    }
+    if (states->unk20 != translator)
+    {
+        changes |= 3;
+        if (translator)
+            translator->AddRef();
+        if (states->unk20)
+            states->unk20->Release();
+        states->unk20 = translator;
+    }
+    return changes;
+}
+
 // Appends an indented line to the font search log.
 // FUNCTION: 0x0099E1B0
 static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const GFxString &line)

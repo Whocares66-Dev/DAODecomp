@@ -409,7 +409,7 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     // slots 39 and 40 of the exe's vftable (0x00B4E71C, 41 slots): Stub::NoOp_4
     // 0x00455850 and Stub::ReturnFalse 0x005C5E80; the game's build has no
     // virtual GetPointTestCacheProvider there (that would be a ReturnZero stub)
-    virtual void vf9C(void *)
+    virtual void vf9C(UInt8)
     {
     }
     virtual bool vfA0()

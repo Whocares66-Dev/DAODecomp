@@ -12434,3 +12434,224 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
         delete location;
     return 0;
 }
+
+#include "IRoomLayout.h"
+#include "ClusterEntry.h"
+#include "ECBase/ECStaticArray.h"
+#include "RandomGenerator.h"
+#include "Math/Sphere.h"
+
+extern CRules *g_rules;
+
+inline Math::Sphere::~Sphere()
+{
+}
+template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
+{
+}
+template __declspec(noinline) void std::vector<CCCreature *>::_Tidy();
+template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+
+// The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
+// Its out-of-range result is the float array default at 0x00C34AA4.
+template <> inline __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const
+{
+    return index >= count ? &ECBase::ECStaticArray<float>::s_default : Data() + index;
+}
+
+static __forceinline float PerceptionRange(CCCreature &creature)
+{
+    return creature.stats.Get()->perceptionRange;
+}
+
+static __forceinline unsigned char &FriendlyFlag(ByteArray &flags, unsigned int index)
+{
+    return index >= flags.count ? ECBase::ECStaticArray<unsigned char>::s_default
+                                : static_cast<unsigned char *>(flags.data)[index];
+}
+
+static __forceinline float ClusterDistance(const Math::Vector4f &center, const CCCreature &other)
+{
+    Math::Vector4f point;
+    point.x = other.position.x;
+    point.y = other.position.y;
+    point.z = other.position.z;
+    Vector3f difference(_mm_sub_ps(center.v, point.v));
+    return Vector3::Magnitude(reinterpret_cast<const Vector3 &>(difference));
+}
+
+template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
+{
+    return index >= array.count ? &ECBase::ECStaticArray<T>::s_default : static_cast<T *>(array.data) + index;
+}
+
+// FUNCTION: 0x00671980
+int ScriptCommand::GETCLUSTERCENTER(int, int)
+{
+    int object = -1;
+    int row = 0, minimum = 0, friendlyPenalty = 0, extra = 0;
+    CScriptLocation result;
+    result.area = -1;
+    if (!g_pVirtualMachine->StackPopObject(&object) || !g_pVirtualMachine->StackPopInteger(&row) ||
+        !g_pVirtualMachine->StackPopInteger(&minimum) || !g_pVirtualMachine->StackPopInteger(&friendlyPenalty) ||
+        !g_pVirtualMachine->StackPopInteger(&extra))
+        return Scripting::VMError::StackUnderflow;
+
+    GroupHostility *hostility = g_clientExoApp->groupHostility;
+    CCCreature *source = g_clientExoApp->GetCreatureById(object);
+    CCArea *area;
+    if (hostility && source && (area = source->Area()) != 0)
+    {
+        float tableValue = 0.0f, radius = 0.0f;
+        int tableRow = 0, alternateRow = 0, doubleRadius = 0;
+        g_rules->GetInt(1, row, 0x81F2A384, &tableRow);
+        g_rules->GetInt(1, row, 0x2EB7565C, &doubleRadius);
+        g_rules->GetInt(1, row, 0x5D3E0787, &alternateRow);
+        if (alternateRow == 0)
+            g_rules->GetFloat(1, row, 0x5E269FD0, &radius);
+        else
+            g_rules->GetFloat(0x60, alternateRow, 0xAE283C02, &radius);
+        C2DASource *table = g_rules->gdaStore->FindTable(0x86);
+        if (table)
+            table->GetFloatByRowId(tableRow, 0x45BD822C, &tableValue);
+        if (doubleRadius == 1)
+            radius += radius;
+
+        Math::Sphere sphere(&source->position, &static_cast<const float &>(PerceptionRange(*source)));
+        int roomId = source->roomId;
+        IRoomLayout *room = static_cast<IRoomLayout *>(source->Area()->GetRoomById(roomId));
+        RoomMask *roomMask = &room->masks;
+        std::vector<CreatureTreeEntry> *hits =
+            source->Area()->SpatialQuerySphere(reinterpret_cast<int>(roomMask), &sphere);
+        unsigned int hitCount = hits->size();
+        const CreatureTreeEntry *hit = static_cast<ECBase::ECDynArray<CreatureTreeEntry> *>(hits)->DataOrNull();
+        ECBase::ECDynArray<CCCreature *> creatures(0);
+        for (unsigned int hitIndex = 0; hitIndex < hitCount; ++hitIndex)
+        {
+            CCCreature *candidate = hit[hitIndex].creature;
+            if (candidate->stealthMode)
+            {
+                float range = candidate->stealthRadius;
+                if (Math::Vector4f::Distance(source->position, candidate->position) > range)
+                    continue;
+            }
+            int flags = hit[hitIndex].flags;
+            if (!(flags & 1) && (flags & 4))
+                creatures.push_back(candidate);
+        }
+
+        unsigned int count = creatures.InlineSize();
+        // Each seed owns its member list, friendly flags and cached distances.
+        ClusterEntry *clusters = new ClusterEntry[count];
+        int bestIndex = -1;
+        int bestScore = -1;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            ClusterEntry &cluster = clusters[i];
+            FixedArray<unsigned int> &members = cluster.arr8;
+            GraphicsStructures::ByteBuffer &flags = cluster.buf10;
+            FixedArray<float> &distances = cluster.arr18;
+            members.Resize(count);
+            flags.Resize(count);
+            distances.Resize(count);
+            CCCreature *seed = creatures[i];
+            if (!hostility->IsCreatureHostile(source->GetCreature(), seed) || seed->IsDead() == 1)
+                continue;
+            Math::Vector4f center;
+            center.x = seed->position.x;
+            center.y = seed->position.y;
+            center.z = seed->position.z;
+            for (unsigned int j = 0; j < count; ++j)
+            {
+                float distance;
+                if (j == i)
+                {
+                    distance = 0.0f;
+                    *CheckedElement(distances, j) = distance;
+                }
+                else
+                {
+                    CCCreature *other = creatures[j];
+                    if (other->IsDead() == 1)
+                        continue;
+                    distance = 0.0f;
+                    // An earlier seed may already have measured this pair.
+                    if (j < i)
+                        distance = *clusters[j].arr18.At(i);
+                    if (distance == 0.0f)
+                    {
+                        distance = ClusterDistance(center, *other);
+                        *distances.At(j) = distance;
+                    }
+                }
+                if (!(distance <= radius))
+                    continue;
+                if (distance > 0.0f)
+                {
+                    bool fits = true;
+                    for (unsigned int k = 0; k < cluster.unk0; ++k)
+                    {
+                        unsigned int member = *CheckedElement(members, k);
+                        float separation;
+                        if (member <= i)
+                            separation = *CheckedElement(clusters[member].arr18, j);
+                        else
+                            separation = ClusterDistance(center, *creatures[member]);
+                        if (separation > radius)
+                        {
+                            fits = false;
+                            break;
+                        }
+                    }
+                    if (!fits)
+                        continue;
+                }
+                *CheckedElement(members, cluster.unk0++) = j;
+                CCCreature *target = creatures[j];
+                if (!hostility->IsCreatureHostile(source->GetCreature(), target))
+                {
+                    ++cluster.unk4;
+                    FriendlyFlag(flags, j) = 1;
+                }
+            }
+            int friendly = cluster.unk4;
+            int enemies = cluster.unk0 - friendly;
+            if (enemies < minimum)
+                continue;
+            if (enemies - friendly >= bestScore)
+            {
+                RandomGenerator *random = static_cast<RandomGenerator *>(EngineServices::GetRandomGenerator());
+                if (static_cast<int>(random->Next() % 100) >= friendly * friendlyPenalty)
+                {
+                    bestScore = enemies - friendly;
+                    bestIndex = i;
+                }
+            }
+        }
+        // The script returns an invalid location when the winning seed is at index zero.
+        if (bestIndex > 0)
+        {
+            ClusterEntry &cluster = clusters[bestIndex];
+            Vector3f center;
+            unsigned int enemyCount = cluster.unk0 - cluster.unk4;
+            for (unsigned int i = 0; i < cluster.unk0; ++i)
+            {
+                if (!FriendlyFlag(cluster.buf10, i))
+                {
+                    CCCreature *member = creatures[*CheckedElement(cluster.arr8, i)];
+                    center.simd = _mm_add_ps(member->position.v, center.simd);
+                }
+            }
+            float enemies = static_cast<float>(enemyCount);
+            center.x /= enemies;
+            center.y /= enemies;
+            center.z /= enemies;
+            result.area = area->CGameObject_data.Get();
+            result.position = center;
+        }
+        delete[] clusters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(1, &result))
+        return Scripting::VMError::StackOverflow;
+    return 0;
+}

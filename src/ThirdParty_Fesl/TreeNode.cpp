@@ -1,89 +1,67 @@
 #include "Fesl/TreeNode.h"
 
-static __forceinline void RotateLeft(FeslTreeNode *node, FeslTreeNode *&root)
-{
-    FeslTreeNode *child = node->right;
-    node->right = child->left;
-    if (child->left)
-        child->left->parent = node;
-    child->parent = node->parent;
-    if (node == root)
-        root = child;
-    else if (node == node->parent->left)
-        node->parent->left = child;
-    else
-        node->parent->right = child;
-    child->left = node;
-    node->parent = child;
-}
 static __forceinline void RotateRight(FeslTreeNode *node, FeslTreeNode *&root)
 {
-    FeslTreeNode *child = node->left;
-    node->left = child->right;
-    if (child->right)
-        child->right->parent = node;
-    child->parent = node->parent;
+    FeslTreeNode *child = node->mpNodeLeft;
+    node->mpNodeLeft = child->mpNodeRight;
+    if (child->mpNodeRight)
+        child->mpNodeRight->mpNodeParent = node;
+    child->mpNodeParent = node->mpNodeParent;
     if (node == root)
         root = child;
-    else if (node == node->parent->right)
-        node->parent->right = child;
+    else if (node == node->mpNodeParent->mpNodeRight)
+        node->mpNodeParent->mpNodeRight = child;
     else
-        node->parent->left = child;
-    child->right = node;
-    node->parent = child;
+        node->mpNodeParent->mpNodeLeft = child;
+    child->mpNodeRight = node;
+    node->mpNodeParent = child;
+}
+static __forceinline void RotateLeft(FeslTreeNode *node, FeslTreeNode *&root)
+{
+    FeslTreeNode *child = node->mpNodeRight;
+    node->mpNodeRight = child->mpNodeLeft;
+    if (child->mpNodeLeft)
+        child->mpNodeLeft->mpNodeParent = node;
+    child->mpNodeParent = node->mpNodeParent;
+    if (node == root)
+        root = child;
+    else if (node == node->mpNodeParent->mpNodeLeft)
+        node->mpNodeParent->mpNodeLeft = child;
+    else
+        node->mpNodeParent->mpNodeRight = child;
+    child->mpNodeLeft = node;
+    node->mpNodeParent = child;
 }
 
 // FUNCTION: 0x004210E0
 FeslTreeNode *FUN_004210E0(FeslTreeNode *node)
 {
-    FeslTreeNode *p = node->left;
-    FeslTreeNode *q;
-    if (p != 0)
-    {
-        while (p->right)
-            p = p->right;
-        return p;
-    }
-    else
-    {
-        p = node->parent;
-        if (node == p->left)
-        {
-            do
-            {
-                node = p;
-                p = node->parent;
-            } while (node == p->left);
-        }
-        if (node->left == p)
-            p = node;
-    }
-    return p;
+    return eastl::RBTreeIncrement(node);
 }
 
 // FUNCTION: 0x00421120
 FeslTreeNode *FUN_00421120(FeslTreeNode *node)
 {
-    FeslTreeNode *parent = node->parent;
-    if (parent->parent == node && node->color == 0)
-        return node->left;
+    FeslTreeNode *parent = node->mpNodeParent;
+    if (parent->mpNodeParent == node && node->mColor == 0)
+        return node->mpNodeRight;
 
-    FeslTreeNode *r = node->right;
+    FeslTreeNode *r = node->mpNodeLeft;
     if (r != 0)
     {
-        while (r->left != 0)
-            r = r->left;
+        while (r->mpNodeRight != 0)
+            r = r->mpNodeRight;
         return r;
     }
     FeslTreeNode *p;
-    p = node->parent;
-    if (node == p->right)
+    p = node->mpNodeParent;
+    if (node == p->mpNodeLeft)
     {
         do
         {
             node = p;
-            p = p->parent;
-        } while (node == p->right);
+            p = p->mpNodeParent;
+        } while (node == p->mpNodeLeft);
     }
     return p;
 }
@@ -91,330 +69,330 @@ FeslTreeNode *FUN_00421120(FeslTreeNode *node)
 // FUNCTION: 0x00421160
 FeslTreeNode *FUN_00421160(FeslTreeNode *node, FeslTreeNode *root)
 {
-    FeslTreeNode *child = node->left;
-    node->left = child->right;
-    if (child->right)
-        child->right->parent = node;
-    child->parent = node->parent;
+    FeslTreeNode *child = node->mpNodeRight;
+    node->mpNodeRight = child->mpNodeLeft;
+    if (child->mpNodeLeft)
+        child->mpNodeLeft->mpNodeParent = node;
+    child->mpNodeParent = node->mpNodeParent;
     if (node == root)
         root = child;
-    else if (node == node->parent->right)
-        node->parent->right = child;
+    else if (node == node->mpNodeParent->mpNodeLeft)
+        node->mpNodeParent->mpNodeLeft = child;
     else
-        node->parent->left = child;
-    child->right = node;
-    node->parent = child;
+        node->mpNodeParent->mpNodeRight = child;
+    child->mpNodeLeft = node;
+    node->mpNodeParent = child;
     return root;
 }
 
 // FUNCTION: 0x004211B0
 FeslTreeNode *FUN_004211B0(FeslTreeNode *node, FeslTreeNode *other)
 {
-    FeslTreeNode *right = node->right;
-    node->right = right->left;
-    if (right->left != 0)
-        right->left->parent = node;
-    right->parent = node->parent;
+    FeslTreeNode *left = node->mpNodeLeft;
+    node->mpNodeLeft = left->mpNodeRight;
+    if (left->mpNodeRight != 0)
+        left->mpNodeRight->mpNodeParent = node;
+    left->mpNodeParent = node->mpNodeParent;
     if (node == other)
     {
-        right->left = node;
-        node->parent = right;
-        return right;
+        left->mpNodeRight = node;
+        node->mpNodeParent = left;
+        return left;
     }
-    FeslTreeNode *parent = node->parent;
-    if (node == parent->left)
+    FeslTreeNode *parent = node->mpNodeParent;
+    if (node == parent->mpNodeRight)
     {
-        parent->left = right;
-        right->left = node;
-        node->parent = right;
+        parent->mpNodeRight = left;
+        left->mpNodeRight = node;
+        node->mpNodeParent = left;
         return other;
     }
-    parent->right = right;
-    right->left = node;
-    node->parent = right;
+    parent->mpNodeLeft = left;
+    left->mpNodeRight = node;
+    node->mpNodeParent = left;
     return other;
 }
 
 // FUNCTION: 0x00421200
-void FUN_00421200(FeslTreeNode *node, FeslTreeNode *parent, FeslTreeNode *head, int left)
+void FUN_00421200(FeslTreeNode *node, FeslTreeNode *parent, FeslTreeNode *head, int side)
 {
-    node->parent = parent;
-    node->left = 0;
-    node->right = 0;
-    node->color = 0;
-    if (!left)
+    node->mpNodeParent = parent;
+    node->mpNodeRight = 0;
+    node->mpNodeLeft = 0;
+    node->mColor = 0;
+    if (!side)
     {
-        parent->right = node;
+        parent->mpNodeLeft = node;
         if (parent == head)
         {
-            head->parent = node;
-            head->left = node;
+            head->mpNodeParent = node;
+            head->mpNodeRight = node;
         }
-        else if (parent == head->right)
-            head->right = node;
+        else if (parent == head->mpNodeLeft)
+            head->mpNodeLeft = node;
     }
     else
     {
-        parent->left = node;
-        if (parent == head->left)
-            head->left = node;
+        parent->mpNodeRight = node;
+        if (parent == head->mpNodeRight)
+            head->mpNodeRight = node;
     }
-    while (node != head->parent && node->parent->color == 0)
+    while (node != head->mpNodeParent && node->mpNodeParent->mColor == 0)
     {
-        FeslTreeNode *p = node->parent;
-        FeslTreeNode *grand = p->parent;
-        if (p == grand->right)
+        FeslTreeNode *p = node->mpNodeParent;
+        FeslTreeNode *grand = p->mpNodeParent;
+        if (p == grand->mpNodeLeft)
         {
-            FeslTreeNode *uncle = grand->left;
-            if (uncle && uncle->color == 0)
+            FeslTreeNode *uncle = grand->mpNodeRight;
+            if (uncle && uncle->mColor == 0)
             {
-                p->color = 1;
-                uncle->color = 1;
-                grand->color = 0;
+                p->mColor = 1;
+                uncle->mColor = 1;
+                grand->mColor = 0;
                 node = grand;
             }
             else
             {
-                if (node == p->left)
+                if (node == p->mpNodeRight)
                 {
-                    FeslTreeNode *root = head->parent;
-                    node = node->parent;
-                    RotateRight(node, root);
-                    head->parent = root;
+                    FeslTreeNode *root = head->mpNodeParent;
+                    node = node->mpNodeParent;
+                    RotateLeft(node, root);
+                    head->mpNodeParent = root;
                 }
-                node->parent->color = 1;
-                grand->color = 0;
-                FeslTreeNode *root = head->parent;
-                RotateLeft(grand, root);
-                head->parent = root;
+                node->mpNodeParent->mColor = 1;
+                grand->mColor = 0;
+                FeslTreeNode *root = head->mpNodeParent;
+                RotateRight(grand, root);
+                head->mpNodeParent = root;
             }
         }
         else
         {
-            FeslTreeNode *uncle = grand->right;
-            if (uncle && uncle->color == 0)
+            FeslTreeNode *uncle = grand->mpNodeLeft;
+            if (uncle && uncle->mColor == 0)
             {
-                p->color = 1;
-                uncle->color = 1;
-                grand->color = 0;
+                p->mColor = 1;
+                uncle->mColor = 1;
+                grand->mColor = 0;
                 node = grand;
             }
             else
             {
-                if (node == p->right)
+                if (node == p->mpNodeLeft)
                 {
-                    FeslTreeNode *root = head->parent;
-                    node = node->parent;
-                    RotateLeft(node, root);
-                    head->parent = root;
+                    FeslTreeNode *root = head->mpNodeParent;
+                    node = node->mpNodeParent;
+                    RotateRight(node, root);
+                    head->mpNodeParent = root;
                 }
-                node->parent->color = 1;
-                grand->color = 0;
-                FeslTreeNode *root = head->parent;
-                RotateRight(grand, root);
-                head->parent = root;
+                node->mpNodeParent->mColor = 1;
+                grand->mColor = 0;
+                FeslTreeNode *root = head->mpNodeParent;
+                RotateLeft(grand, root);
+                head->mpNodeParent = root;
             }
         }
     }
-    head->parent->color = 1;
+    head->mpNodeParent->mColor = 1;
 }
 
 // FUNCTION: 0x00425630
-void FUN_00425630(FeslTreeNode *node, FeslTreeNode *tree)
+void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
 {
-    FeslTreeNode *&root = tree->parent;
-    FeslTreeNode *&rightmost = tree->right;
-    FeslTreeNode *&leftmost = tree->left;
+    FeslTreeNode *&root = tree->mpNodeParent;
+    FeslTreeNode *&leftmost = tree->mpNodeLeft;
+    FeslTreeNode *&rightmost = tree->mpNodeRight;
     FeslTreeNode *removed = node;
     FeslTreeNode *child = 0;
     FeslTreeNode *parent = 0;
 
-    if (!removed->right)
+    if (!removed->mpNodeLeft)
     {
-        child = removed->left;
+        child = removed->mpNodeRight;
     }
-    else if (!removed->left)
+    else if (!removed->mpNodeRight)
     {
-        child = removed->right;
+        child = removed->mpNodeLeft;
     }
     else
     {
-        removed = removed->left;
-        while (removed->right)
-            removed = removed->right;
-        child = removed->left;
+        removed = removed->mpNodeRight;
+        while (removed->mpNodeLeft)
+            removed = removed->mpNodeLeft;
+        child = removed->mpNodeRight;
     }
 
     if (removed == node)
     {
-        parent = removed->parent;
+        parent = removed->mpNodeParent;
         if (child)
-            child->parent = parent;
+            child->mpNodeParent = parent;
         if (node == root)
             root = child;
-        else if (node == node->parent->right)
-            node->parent->right = child;
+        else if (node == node->mpNodeParent->mpNodeLeft)
+            node->mpNodeParent->mpNodeLeft = child;
         else
-            node->parent->left = child;
+            node->mpNodeParent->mpNodeRight = child;
 
-        if (node == rightmost)
-        {
-            if (node->left)
-            {
-                FeslTreeNode *extreme = child;
-                while (extreme->right)
-                    extreme = extreme->right;
-                rightmost = extreme;
-            }
-            else
-            {
-                rightmost = node->parent;
-            }
-        }
         if (node == leftmost)
         {
-            if (node->right)
+            if (node->mpNodeRight)
             {
                 FeslTreeNode *extreme = child;
-                while (extreme->left)
-                    extreme = extreme->left;
+                while (extreme->mpNodeLeft)
+                    extreme = extreme->mpNodeLeft;
                 leftmost = extreme;
             }
             else
             {
-                leftmost = node->parent;
+                leftmost = node->mpNodeParent;
+            }
+        }
+        if (node == rightmost)
+        {
+            if (node->mpNodeLeft)
+            {
+                FeslTreeNode *extreme = child;
+                while (extreme->mpNodeRight)
+                    extreme = extreme->mpNodeRight;
+                rightmost = extreme;
+            }
+            else
+            {
+                rightmost = node->mpNodeParent;
             }
         }
     }
     else
     {
-        reinterpret_cast<FeslTreeNode *volatile &>(node->right)->parent = removed;
-        removed->right = node->right;
-        if (removed == node->left)
+        reinterpret_cast<FeslTreeNode *volatile &>(node->mpNodeLeft)->mpNodeParent = removed;
+        removed->mpNodeLeft = node->mpNodeLeft;
+        if (removed == node->mpNodeRight)
         {
             parent = removed;
         }
         else
         {
-            parent = removed->parent;
+            parent = removed->mpNodeParent;
             if (child)
-                child->parent = parent;
-            parent->right = child;
-            removed->left = node->left;
-            node->left->parent = removed;
+                child->mpNodeParent = parent;
+            parent->mpNodeLeft = child;
+            removed->mpNodeRight = node->mpNodeRight;
+            node->mpNodeRight->mpNodeParent = removed;
         }
         if (node == root)
             root = removed;
-        else if (node == node->parent->right)
-            node->parent->right = removed;
+        else if (node == node->mpNodeParent->mpNodeLeft)
+            node->mpNodeParent->mpNodeLeft = removed;
         else
-            node->parent->left = removed;
-        removed->parent = node->parent;
-        unsigned char color = removed->color;
-        removed->color = node->color;
-        node->color = color;
+            node->mpNodeParent->mpNodeRight = removed;
+        removed->mpNodeParent = node->mpNodeParent;
+        unsigned char color = removed->mColor;
+        removed->mColor = node->mColor;
+        node->mColor = color;
     }
 
-    if (node->color == 1)
+    if (node->mColor == 1)
     {
         if (child != root)
         {
             do
             {
-                if (child && child->color != 1)
+                if (child && child->mColor != 1)
                     break;
-                if (child == parent->right)
+                if (child == parent->mpNodeLeft)
                 {
-                    FeslTreeNode *sibling = parent->left;
-                    if (sibling->color == 0)
+                    FeslTreeNode *sibling = parent->mpNodeRight;
+                    if (sibling->mColor == 0)
                     {
-                        sibling->color = 1;
-                        sibling = parent->left;
-                        parent->color = 0;
+                        sibling->mColor = 1;
+                        sibling = parent->mpNodeRight;
+                        parent->mColor = 0;
                         FeslTreeNode *currentRoot = root;
-                        parent->left = sibling->right;
-                        if (sibling->right)
-                            sibling->right->parent = parent;
-                        sibling->parent = parent->parent;
+                        parent->mpNodeRight = sibling->mpNodeLeft;
+                        if (sibling->mpNodeLeft)
+                            sibling->mpNodeLeft->mpNodeParent = parent;
+                        sibling->mpNodeParent = parent->mpNodeParent;
                         if (parent == currentRoot)
                             currentRoot = sibling;
-                        else if (parent == parent->parent->right)
-                            parent->parent->right = sibling;
+                        else if (parent == parent->mpNodeParent->mpNodeLeft)
+                            parent->mpNodeParent->mpNodeLeft = sibling;
                         else
-                            parent->parent->left = sibling;
-                        sibling->right = parent;
-                        parent->parent = sibling;
+                            parent->mpNodeParent->mpNodeRight = sibling;
+                        sibling->mpNodeLeft = parent;
+                        parent->mpNodeParent = sibling;
                         root = currentRoot;
-                        sibling = parent->left;
+                        sibling = parent->mpNodeRight;
                     }
-                    if ((!sibling->right || sibling->right->color == 1) &&
-                        (!sibling->left || sibling->left->color == 1))
+                    if ((!sibling->mpNodeLeft || sibling->mpNodeLeft->mColor == 1) &&
+                        (!sibling->mpNodeRight || sibling->mpNodeRight->mColor == 1))
                     {
-                        sibling->color = 0;
+                        sibling->mColor = 0;
                         child = parent;
-                        parent = parent->parent;
+                        parent = parent->mpNodeParent;
                     }
                     else
                     {
-                        if (!sibling->left || sibling->left->color == 1)
+                        if (!sibling->mpNodeRight || sibling->mpNodeRight->mColor == 1)
                         {
-                            sibling->right->color = 1;
-                            sibling->color = 0;
+                            sibling->mpNodeLeft->mColor = 1;
+                            sibling->mColor = 0;
                             root = FUN_004211B0(sibling, root);
-                            sibling = parent->left;
+                            sibling = parent->mpNodeRight;
                         }
-                        sibling->color = parent->color;
-                        parent->color = 1;
-                        if (sibling->left)
-                            sibling->left->color = 1;
+                        sibling->mColor = parent->mColor;
+                        parent->mColor = 1;
+                        if (sibling->mpNodeRight)
+                            sibling->mpNodeRight->mColor = 1;
                         root = FUN_00421160(parent, root);
                         break;
                     }
                 }
                 else
                 {
-                    FeslTreeNode *sibling = parent->right;
-                    if (sibling->color == 0)
+                    FeslTreeNode *sibling = parent->mpNodeLeft;
+                    if (sibling->mColor == 0)
                     {
-                        sibling->color = 1;
-                        sibling = parent->right;
-                        parent->color = 0;
+                        sibling->mColor = 1;
+                        sibling = parent->mpNodeLeft;
+                        parent->mColor = 0;
                         FeslTreeNode *currentRoot = root;
-                        parent->right = sibling->left;
-                        if (sibling->left)
-                            sibling->left->parent = parent;
-                        sibling->parent = parent->parent;
+                        parent->mpNodeLeft = sibling->mpNodeRight;
+                        if (sibling->mpNodeRight)
+                            sibling->mpNodeRight->mpNodeParent = parent;
+                        sibling->mpNodeParent = parent->mpNodeParent;
                         if (parent == currentRoot)
                             currentRoot = sibling;
-                        else if (parent == parent->parent->left)
-                            parent->parent->left = sibling;
+                        else if (parent == parent->mpNodeParent->mpNodeRight)
+                            parent->mpNodeParent->mpNodeRight = sibling;
                         else
-                            parent->parent->right = sibling;
-                        sibling->left = parent;
-                        parent->parent = sibling;
+                            parent->mpNodeParent->mpNodeLeft = sibling;
+                        sibling->mpNodeRight = parent;
+                        parent->mpNodeParent = sibling;
                         root = currentRoot;
-                        sibling = parent->right;
+                        sibling = parent->mpNodeLeft;
                     }
-                    if ((!sibling->left || sibling->left->color == 1) &&
-                        (!sibling->right || sibling->right->color == 1))
+                    if ((!sibling->mpNodeRight || sibling->mpNodeRight->mColor == 1) &&
+                        (!sibling->mpNodeLeft || sibling->mpNodeLeft->mColor == 1))
                     {
-                        sibling->color = 0;
+                        sibling->mColor = 0;
                         child = parent;
-                        parent = parent->parent;
+                        parent = parent->mpNodeParent;
                     }
                     else
                     {
-                        if (!sibling->right || sibling->right->color == 1)
+                        if (!sibling->mpNodeLeft || sibling->mpNodeLeft->mColor == 1)
                         {
-                            sibling->left->color = 1;
-                            sibling->color = 0;
+                            sibling->mpNodeRight->mColor = 1;
+                            sibling->mColor = 0;
                             root = FUN_00421160(sibling, root);
-                            sibling = parent->right;
+                            sibling = parent->mpNodeLeft;
                         }
-                        sibling->color = parent->color;
-                        parent->color = 1;
-                        if (sibling->right)
-                            sibling->right->color = 1;
+                        sibling->mColor = parent->mColor;
+                        parent->mColor = 1;
+                        if (sibling->mpNodeLeft)
+                            sibling->mpNodeLeft->mColor = 1;
                         root = FUN_004211B0(parent, root);
                         break;
                     }
@@ -422,6 +400,6 @@ void FUN_00425630(FeslTreeNode *node, FeslTreeNode *tree)
             } while (child != root);
         }
         if (child)
-            child->color = 1;
+            child->mColor = 1;
     }
 }

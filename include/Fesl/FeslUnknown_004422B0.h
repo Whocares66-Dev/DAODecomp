@@ -13,7 +13,7 @@ class FeslUnknown_004422B0
     explicit FeslUnknown_004422B0(const FeslUnknown_0041CE70 &allocator); // 0x004422F0
     __forceinline ~FeslUnknown_004422B0()
     {
-        FUN_004422B0(sentinel.parent);
+        FUN_004422B0(sentinel.mpNodeParent);
     }
 
   private:

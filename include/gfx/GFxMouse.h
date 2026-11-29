@@ -53,10 +53,10 @@ class GASMouseCtorFunction : public GASCFunctionObject, public GFxASMouseListene
     GASFunctionRef SetCursorTypeFunc;
     bool MouseExtensions;
 
-    virtual void OnMouseMove(GASEnvironment *penv) const;
-    virtual void OnMouseDown(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const;
-    virtual void OnMouseUp(GASEnvironment *penv, UInt button, GFxASCharacter *ptarget) const;
-    virtual void OnMouseWheel(GASEnvironment *penv, int sdelta, GFxASCharacter *ptarget) const;
+    virtual void OnMouseMove(GASEnvironment *penv, UInt mouseIndex) const;
+    virtual void OnMouseDown(GASEnvironment *penv, UInt mouseIndex, UInt button, GFxASCharacter *ptarget) const;
+    virtual void OnMouseUp(GASEnvironment *penv, UInt mouseIndex, UInt button, GFxASCharacter *ptarget) const;
+    virtual void OnMouseWheel(GASEnvironment *penv, UInt mouseIndex, int sdelta, GFxASCharacter *ptarget) const;
     virtual bool IsEmpty() const
     {
         return Listeners.size() == 0;
