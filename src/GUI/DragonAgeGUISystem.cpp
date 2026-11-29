@@ -97,6 +97,54 @@
 #include <xmmintrin.h>
 #include <vector>
 #include "Game/ScriptConstants.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "GUI/ShowConversationGUIMessage.h"
+#include "GUI/HideConversationGUIMessage.h"
+#include "RotatePaperdollLeftMessage.h"
+#include "RotatePaperdollRightMessage.h"
+#include "RotatePaperdollCameraMessage.h"
+#include "UpdatePortraitMessage.h"
+#include "RepairItemMessage.h"
+#include "AttachRuneToItemMessage.h"
+#include "DetachRuneFromItemMessage.h"
+#include "PlaySoundSetEntryMessage.h"
+#include "GUI/GUIArmyControl.h"
+#include "GUI/GUIChampionshipScoreboard.h"
+#include "GUI/GUIChanters.h"
+#include "GUI/GUICharacterRecord.h"
+#include "GUI/GUICommunityFeatures.h"
+#include "GUI/GUIContentManager.h"
+#include "GUI/GUIConversation.h"
+#include "GUI/GUICredits.h"
+#include "GUI/GUICustomLoading.h"
+#include "GUI/GUICutscene.h"
+#include "GUI/GUIDeath.h"
+#include "GUI/GUIDebugOptions.h"
+#include "GUI/GUIFadeToBlackLoading.h"
+#include "GUI/GUIFloatyLayer.h"
+#include "GUI/GUIGeneralScoreboard.h"
+#include "GUI/GUIItemExamine.h"
+#include "GUI/GUIItemUpgrade.h"
+#include "GUI/GUILevelUp.h"
+#include "GUI/GUILightLoading.h"
+#include "GUI/GUILoading.h"
+#include "GUI/GUILogin.h"
+#include "GUI/GUIMain.h"
+#include "GUI/GUIMainMenu.h"
+#include "GUI/GUIMap.h"
+#include "GUI/GUIOptions.h"
+#include "GUI/GUIPartyPicker.h"
+#include "GUI/GUIPurchaseConfirm.h"
+#include "GUI/GUISaveLoad.h"
+#include "GUI/GUIScreenshots.h"
+#include "GUI/GUISkills.h"
+#include "GUI/GUISpellsTalents.h"
+#include "GUI/GUIStartMenu.h"
+#include "GUI/GUIStore.h"
+#include "GUI/GUITactics.h"
+#include "GUI/GUITooltips.h"
+#include "GUI/GUITournamentScoreboard.h"
+#include "GUI/GUIWorldMap.h"
 
 namespace
 {
@@ -173,7 +221,7 @@ __forceinline FullScreenHandler *ConstructHandler(
 #pragma warning(disable : 4716)
 
 template <> bool std::vector<int>::empty() const;
-template <> void std::vector<int>::push_back(const int &value);
+
 template <> bool std::vector<unsigned int>::empty() const;
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> bool std::vector<GuiMovie *>::empty() const;
@@ -3249,6 +3297,179 @@ void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
     ((MessageRegistry *)this)
         ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&CycleFullScreenGUILeftMessage::s_classInfo,
                    (unsigned int)h);
+}
+
+namespace Messages
+{
+BindingTextRegistry *GetBindingTextRegistry();
+void __cdecl RegisterMessageName(int typeId, const ECBase::ECString &name);
+} // namespace Messages
+
+static __forceinline Messages::ClassInfo *InlineInvokeCallbackGetType()
+{
+    if ((GUI::InvokeCallbackMessage::GetType::s_guard & 1) == 0)
+    {
+        GUI::InvokeCallbackMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        GUI::InvokeCallbackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &GUI::InvokeCallbackMessage::s_classInfo;
+}
+
+// FUNCTION: 0x00613B40
+GUI::DragonAgeGUISystem::DragonAgeGUISystem()
+    : GUISystem(), attr138(-1), attr148(true), field158(0.0f), selectedChar(0xffffffff), attr194(false), attr1a4(0),
+      attr1b4(ECBase::ECDynArray<HighlightInfo *>(0)), lastRingFullScreen(8), followerForGui(0xffffffff),
+      mainInterfaceOn(true), popupPending(false), dialogBoxUp(false), str1fc(L"standard"), tooltipMovie(0),
+      attr238(false), attr248(0), attr258(0), attr268(false)
+{
+    // Reconstruction workaround, not recovered source: never runs and emits no code. The original must have
+    // had dead code here holding two string temporaries (likely a compiled-out assert/log-style macro; none is
+    // known); without it VC8 shares the later registration names' stack slots (frame 0xA4 instead of 0xDC).
+    // Same shape as src/Game/FreeFunctions.cpp:315; probes in scratch/0x00613B40/notes.md.
+    if (false)
+    {
+        ECBase::ECString(L"unused");
+        ECBase::ECString(L"unused");
+    }
+    MessageFactoryRegistry::Get()->RegisterText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
+    Messages::GetBindingTextRegistry()->RegisterBindingText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
+    MessageRegistry::Get()->AssignClassId(&InlineInvokeCallbackGetType()->id);
+    Messages::RegisterMessageName(InlineInvokeCallbackGetType()->id, L"InvokeCallbackMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ShowInventoryGUIMessage>(L"ShowInventoryGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::HideInventoryGUIMessage>(L"HideInventoryGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ShowJournalGUIMessage>(L"ShowJournalGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::HideJournalGUIMessage>(L"HideJournalGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ShowConversationGUIMessage>(L"ShowConversationGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::HideConversationGUIMessage>(L"HideConversationGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ShowCharGenGUIMessage>(L"ShowCharGenGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::HideCharGenGUIMessage>(L"HideCharGenGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::ShowCraftingGUIMessage>(L"ShowCraftingGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::HideCraftingGUIMessage>(L"HideCraftingGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ShowContainerGUIMessage>(L"ShowContainerGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::HideContainerGUIMessage>(L"HideContainerGUIMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::UpdateFloatyLayerStageSizeMessage>(
+        L"UpdateFloatyLayerStageSizeMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToQuestMessage>(L"GoToQuestMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToCodexMessage>(L"GoToCodexMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToJournalPRCTabMessage>(L"GoToJournalPRCTabMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToItemMessage>(L"GoToItemMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToLevelUpMessage>(L"GoToLevelUpMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToGuiWithFollowerMessage>(L"GoToGuiWithFollowerMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToStoreMessage>(L"GoToStoreMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToForumsMessage>(L"GoToForumsMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToOnlineProfileMessage>(L"GoToOnlineProfileMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::GoToForgotPasswordMessage>(L"GoToForgotPasswordMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ShowDialogBoxMessage>(L"ShowDialogBoxMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ShowItemSplitDialogMessage>(L"ShowItemSplitDialogMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::RotatePaperdollLeftMessage>(L"RotatePaperdollLeftMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::RotatePaperdollRightMessage>(L"RotatePaperdollRightMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::RotatePaperdollCameraMessage>(L"RotatePaperdollCameraMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::UpdatePortraitMessage>(L"UpdatePortraitMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::RepairItemMessage>(L"RepairItemMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::AttachRuneToItemMessage>(L"AttachRuneToItemMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::DetachRuneFromItemMessage>(L"DetachRuneFromItemMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::SetSoundSetMessage>(L"SetSoundSetMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::TestSoundSetMessage>(L"TestSoundSetMessage");
+    MessageFactoryRegistry::Get()->RegisterText< ::PlaySoundSetEntryMessage>(L"PlaySoundSetEntryMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::StartDraggingMessage>(L"StartDraggingMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::StopDraggingMessage>(L"StopDraggingMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::DialogBoxClosedMessage>(L"DialogBoxClosedMessage");
+    MessageFactoryRegistry::Get()->RegisterText<GUI::ForceInventoryRefreshMessage>(L"ForceInventoryRefreshMessage");
+
+    AddNamedMember(L"SelectedBookPage", &attr138);
+    AddNamedMember(L"MinimapOpen", &attr148);
+    AddNamedMember(L"SelectedChar", &selectedChar);
+    AddNamedMember(L"TooltipText", &attr16c);
+    AddNamedMember(L"ShowRawFormattingTags", &attr238);
+    AddNamedMember(L"Dragging", &attr194);
+    AddNamedMember(L"DragData", &attr1a4);
+    AddNamedMember(L"AbilityScene", &attr248);
+    AddNamedMember(L"QuickbarXMax", &attr258);
+    AddNamedMember(L"ShowBookBack", &attr268);
+    AddNamedMember(L"GuiHighlights", &attr1b4);
+
+    ECBase::ECDynArray<HighlightInfo *> *highlights = attr1b4.GetValueAddress();
+    highlights->resize(0x20, 0);
+    for (unsigned int i = 0; i < 0x20; ++i)
+    {
+        *highlights->GetOrDefault(i) = new HighlightInfo();
+    }
+
+    AddScene(0, new GUICharacterRecord());
+    AddScene(1, new GUICharGen());
+    AddScene(0x2e, new GUILevelUp());
+    AddScene(3, new GUIScene(L"ContextMenu", L"contextmenu", 7, 0, 0));
+    AddScene(4, new GUIConversation());
+    AddScene(0x30, new GUIScene(L"Slideshow", L"Slideshow", 5, 0, 0));
+    AddScene(5, new GUICutscene());
+    AddScene(6, new GUIScene(L"Debug", L"Debug", 8, 0, 0));
+    AddScene(7, new GUIMain());
+    AddScene(8, new GUIInventory());
+    AddScene(0x25, new GUIItemUpgrade());
+    AddScene(9, new GUIJournal());
+    AddScene(10, new GUISpellsTalents());
+    AddScene(0xd, new GUISkills());
+    AddScene(0xe, new GUILoading());
+    AddScene(0xf, new GUIMap());
+    AddScene(0x10, new GUIWorldMap());
+    AddScene(0x11, new GUIOptions());
+    AddScene(0x12, new GUIStartMenu());
+    AddScene(0x13, new GUIDeath());
+    AddScene(0x14, new GUIMainMenu());
+    AddScene(0x15, new GUISaveLoad());
+    AddScene(0x16, new GUIChanters());
+    AddScene(0x17, new GUITactics());
+    AddScene(0x18, new GUIGeneralScoreboard());
+    AddScene(0x19, new GUIChampionshipScoreboard());
+    AddScene(0x1a, new GUITournamentScoreboard());
+    AddScene(0x1b, new GUIPartyPicker());
+    AddScene(0x1c, new GUIArmyControl());
+    AddScene(0x1d, new GUIDebugOptions());
+    AddScene(0x1e, new GUIPopupLayer());
+    AddScene(0x1f, new GUIScene(L"FadeMap", L"FadeMap", 3, 0, 0));
+    AddScene(0x20, new GUIStore());
+    AddScene(0x21, new GUILightLoading());
+    AddScene(0x22, new GUIFadeToBlackLoading());
+    AddScene(0x23, new GUICustomLoading());
+    AddScene(0x24, new GUIScene(L"Saving", L"SaveScreen", 8, 6, 0x20));
+    AddScene(0x26, new GUICrafting());
+    AddScene(0x27, new GUILogin());
+    AddScene(0x28, new GUIScene(L"NavBar", L"NavBar", 4, 0, 0));
+    AddScene(0x29, new GUIScene(L"Quickbar", L"Quickbar", 4, 0, 0));
+    AddScene(0x2a, new GUIScene(L"Minimap", L"Minimap", 1, 0, 0));
+    AddScene(0x2b, new GUIScene(L"Portraits", L"Portraits", 1, 0, 0));
+    AddScene(0x2c, new GUIScene(L"Notifications", L"Notifications", 7, 0, 0));
+    AddScene(0x2d, new GUITooltips());
+    AddScene(0x2f, new GUIFloatyLayer());
+    AddScene(0x31, new GUIScene(L"LoginConnecting", L"LoginConnecting", 7, 0, 0x20));
+    AddScene(0x32, new GUIPurchaseConfirm());
+    AddScene(0x33, new GUIScene(L"LoginNewAccount", L"LoginNewAccount", 6, 0, 0x20));
+    AddScene(0x34, new GUIContentManager());
+    AddScene(0x35, new GUIScene(L"LoginViewTOS", L"LoginViewTOS", 7, 0, 0x20));
+    AddScene(0x36, new GUIScreenshots());
+    AddScene(0x37, new GUIAchievementUnlocked(L"Title", L"Text", L"Icon", 5.0f));
+    AddScene(0x38, new GUICommunityFeatures());
+    AddScene(0x39, new GUIScene(L"ContentInstalling", L"ContentInstalling", 7, 0, 0x20));
+    AddScene(0x3a, new GUIItemExamine());
+    AddScene(0x3b, new GUIBookback());
+    AddScene(0x3c, new GUIScene(L"BookFront", L"BookFront", 4, 0, 0));
+    AddScene(0x3d, new GUIScene(L"PurchasingContent", L"PurchasingContent", 7, 0, 0x20));
+    AddScene(0x3e, new GUICredits());
+    AddScene(0x3f, new GUIScene(L"NewGame", L"NewGame", 6, 0, 0x20));
+
+    fullScreenRing.push_back(0);
+    fullScreenRing.push_back(8);
+    fullScreenRing.push_back(9);
+    fullScreenRing.push_back(0xf);
+    fullScreenRing.push_back(0x11);
+    fullScreenRing.push_back(0x14);
+
+    attr1a4.Set(new DragData());
 }
 
 // From src/GUI/0x00616780_GUI_DragonAgeGUISystem_RegisterMessageHandlers.cpp
