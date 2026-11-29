@@ -13,6 +13,7 @@
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxBitmapData.h"
 #include "gfx/GFxAsBroadcaster.h"
+#include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
 #include <math.h>
 #include <string.h>
@@ -33,6 +34,8 @@ void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditText
 void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
 
 extern const UInt16 DAT_00B4F58C[];
+
+GFxTextAllocator *__fastcall FUN_00956180(GFxMovieRoot *root);
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
@@ -666,6 +669,103 @@ bool GFxEditTextCharacter::UpdateTextFromVariable()
     return true;
 }
 
+// FUNCTION: 0x0092A0B0
+GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl,
+                                           GFxASCharacter *parent, GFxResourceId id)
+    : GASTextField(pbindingDefImpl, parent, id), pDef(def),
+      VariableName(parent->GetASEnvironment()->CreateString(def->VariableName))
+{
+    pImageDescAssoc = NULL;
+    pBinding = &pbindingDefImpl->GetResourceBinding();
+
+    Flags = 0;
+
+    Alignment = def->Alignment;
+    SetPassword(def->IsPassword());
+    SetHtml(def->IsHtml());
+    SetMouseWheelEnabled(true);
+    pShadow = 0;
+
+    BackgroundColor = GColor(255, 255, 255, 0);
+    BorderColor = GColor(0, 0, 0, 0);
+    if (def->IsBorder())
+    {
+        BackgroundColor.SetAlpha(255);
+        BorderColor.SetAlpha(255);
+    }
+
+    ASTextFieldObj = *new GASTextFieldObject(GetGC(), this);
+    pProto = ASTextFieldObj->Get__proto__();
+
+    GASAsBroadcaster::InitializeInstance(parent->GetASEnvironment()->GetSC(), this);
+    GASAsBroadcaster::AddListener(parent->GetASEnvironment(), this, this);
+
+    GPtr<GFxTextAllocator> ptextAlloc = FUN_00956180(parent->GetMovieRoot());
+    pDocument = *new GFxTextDocView(ptextAlloc, parent->GetFontManager(), GetLog());
+    pDocument->SetDocumentListener(&TextDocListener);
+    pDocument->GetStyledText()->SetNewLine0D();
+
+    SetInitialFormatsAsDefault();
+
+    if (def->MaxLength > 0)
+        pDocument->SetMaxLength(UPInt(def->MaxLength));
+
+    pDocument->SetViewRect(def->TextRect);
+    if (def->DoesUseDeviceFont())
+    {
+        pDocument->SetUseDeviceFont();
+        pDocument->SetAAForReadability();
+    }
+    if (def->IsMultiline())
+        pDocument->SetMultiline();
+    else
+        pDocument->ClearMultiline();
+
+    const bool autoSizeByX = (def->IsAutoSize() && !(def->IsWordWrap() && def->IsMultiline()));
+    const bool autoSizeByY = (def->IsAutoSize());
+    if (autoSizeByX)
+        pDocument->SetAutoSizeX();
+    if (autoSizeByY)
+        pDocument->SetAutoSizeY();
+    if (def->IsWordWrap())
+        pDocument->SetWordWrap();
+    if (IsPassword())
+        pDocument->SetPasswordMode();
+    if (pDef->IsAAForReadability())
+        pDocument->SetAAForReadability();
+    if (!IsReadOnly() || pDef->IsSelectable())
+    {
+        CreateEditorKit();
+    }
+
+    if (pDef->DefaultText.GetLength() > 0)
+    {
+        bool varExists = false;
+        if (!VariableName.IsEmpty())
+        {
+            GASEnvironment *penv = GetASEnvironment();
+            if (penv)
+            {
+                GASValue val;
+                varExists = penv->GetVariable(VariableName, &val);
+            }
+        }
+        if (!varExists)
+        {
+            SetTextValue(pDef->DefaultText.ToCStr(), IsHtml());
+            UpdateVariable();
+        }
+    }
+    else
+    {
+        SetTextValue("", IsHtml());
+    }
+
+    UpdateTextFromVariable();
+
+    pDocument->Format();
+}
+
 // FUNCTION: 0x0092A9D0 GFxEditTextCharacter::SetCondenseWhite
 
 // FUNCTION: 0x0092A9F0 GFxEditTextCharacter::SetHandCursor
@@ -749,7 +849,7 @@ bool GFxEditTextCharacter::IsTabable() const
 }
 
 // FUNCTION: 0x0092AF80
-bool GFxEditTextCharacter::IsFocusEnabled() const
+bool GFxEditTextCharacter::DoesAcceptMouseFocus() const
 {
     return !IsReadOnly() || IsSelectable();
 }

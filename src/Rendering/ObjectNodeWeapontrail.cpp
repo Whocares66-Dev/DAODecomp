@@ -224,3 +224,241 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBluepri
     BuildTrailGeometry(this, node, owner, driver);
     return node;
 }
+
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "GraphicsStructures/ObjectNodeWeapontrail.h"
+#include "GraphicsStructures/Object.h"
+#include "Graphics/Batch.h"
+#include "Animation/AnimationManager.h"
+#include <math.h>
+#include <string.h>
+
+namespace Math
+{
+float __cdecl FastSqrt(float x);
+}
+
+// Same-TU visibility lets VC8 see that interpolation leaves the endpoints intact.
+inline __declspec(noinline) float *__cdecl Vector3::Lerp(float *out, float *a, float *b, float t)
+{
+    __declspec(align(16)) float s1[4];
+    __declspec(align(16)) float s2[4];
+    s1[0] = b[0] * t;
+    s1[1] = b[1] * t;
+    s1[2] = b[2] * t;
+    float omt = 1.0f - t;
+    s2[0] = a[0] * omt;
+    s2[1] = a[1] * omt;
+    s2[2] = a[2] * omt;
+    __m128 r = _mm_add_ps(_mm_load_ps(s2), _mm_load_ps(s1));
+    _mm_store_ps(out, r);
+    return out;
+}
+
+namespace
+{
+using Math::Vector4f;
+
+__forceinline void ScaleTrailOffset(Vector4f &offset, const Vector3 &direction, float bend)
+{
+    const float &x = direction.x, &y = direction.y, &z = direction.z;
+    offset.x = x * bend;
+    offset.y = y * bend;
+    offset.z = z * bend;
+}
+__forceinline __m128 AddPositions(const Vector4f *a, const Vector4f *b)
+{
+    return _mm_add_ps(a->v, b->v);
+}
+__forceinline void ShiftTrailHistory(Vector4f *history, int steps, int retained)
+{
+    if (retained > 0)
+        memmove(history + steps * 2, history, retained * 2 * sizeof(Vector4f));
+}
+__forceinline void TransformPoint(Vector4f &out, Math::Matrix4x4f &matrix, float z)
+{
+    Vector4f point(0.0f, 0.0f, z, 1.0f);
+    Vector4f transformed;
+    const float *p = Math::Matrix4x4f::MultiplyVector4(&transformed.x, matrix.m, &point.x);
+    float scale = p[3] != 0.0f ? 1.0f / p[3] : 1.0f;
+    float px = p[0], py = p[1], pz = p[2];
+    out.x = px * scale;
+    out.y = scale * py;
+    out.z = scale * pz;
+}
+
+__forceinline float LengthXYZ(const Vector4f &v)
+{
+    return Math::FastSqrt(v.y * v.y + v.x * v.x + v.z * v.z);
+}
+
+template <class V> __forceinline __m128 ScaleXYZ(const V &direction, float s)
+{
+    Vector4f scaled(s * direction.x, s * direction.y, s * direction.z);
+    return scaled.v;
+}
+
+__forceinline void StorePosition(Vector4f &target, const Vector4f &v)
+{
+    // Each stream position holds three floats in a 16-byte slot.
+    memcpy(&target.x, &v.x, sizeof(Vector3));
+}
+
+__forceinline __m128 Interpolate(Vector4f &a, Vector4f &b, float fraction)
+{
+    Vector4f result;
+    const float *p = Vector3::Lerp(&result.x, &a.x, &b.x, fraction);
+    return _mm_load_ps(p);
+}
+} // namespace
+
+// FUNCTION: 0x005B0F60
+void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
+{
+    using Math::Vector4f;
+    Vector4f basePoint, tipPoint;
+    Vector4f &tip = tipPoint;
+    Vector4f &base = basePoint;
+    TransformPoint(base, worldMatrix, 0.0f);
+    TransformPoint(tip, worldMatrix, length);
+    Quaternion rotation = owner->GetOrientation();
+    Object *object = owner;
+    double dt =
+        Animation::AnimationManager::Get()->GetFrameDelta((object->flags & 0x2000) == 0) * object->animationSpeed;
+
+    if (resetPending)
+    {
+        for (int i = 0; i < segmentCount; ++i)
+        {
+            StorePosition(static_cast<Vector4f *>(segments)[2 * i], base);
+            StorePosition(static_cast<Vector4f *>(segments)[2 * i + 1], tip);
+        }
+        resetPending = false;
+        previousRotation = rotation;
+    }
+    else
+    {
+        int steps = static_cast<int>(120.0 * dt);
+        int count = segmentCount;
+        // Limit the number of new samples to the available trail history.
+        steps = count < (steps >= 0 ? steps : 0) ? count : (steps < 0 ? 0 : steps);
+        Vector4f *history = static_cast<Vector4f *>(segments);
+        if (fading)
+        {
+            fadeProgress += static_cast<float>(dt);
+            StorePosition(history[0], base);
+            StorePosition(static_cast<Vector4f *>(segments)[1], tip);
+            previousRotation = rotation;
+            for (int i = 1; i < segmentCount; ++i)
+            {
+                Vector4f *current = static_cast<Vector4f *>(segments) + 2 * i;
+                Vector4f root, end;
+                double retain = 1.0f - fadeProgress;
+                __m128 keepRoot = ScaleXYZ(current[0], retain);
+                root.v = _mm_add_ps(ScaleXYZ(current[-2], fadeProgress), keepRoot);
+                __m128 keepEnd = ScaleXYZ(current[1], retain);
+                end.v = _mm_add_ps(ScaleXYZ(current[-1], fadeProgress), keepEnd);
+                current[0].v = root.v;
+                static_cast<Vector4f *>(segments)[2 * i + 1].v = end.v;
+            }
+            if (fadeProgress >= 1.0f)
+            {
+                fading = false;
+                fadeProgress = 0.0f;
+            }
+        }
+        else
+        {
+            if (steps > 0)
+            {
+                const int retained = count - steps;
+                if (retained >= 0)
+                    ShiftTrailHistory(history, steps, count - steps);
+            }
+
+            float step = 1.0f / steps;
+            float fraction = step;
+            Vector4f previousBase;
+            float radius;
+            Quaternion interpolated(0, 0, 0, 1);
+            Vector4f halfMovement;
+            {
+                Vector4f separation, movement;
+                movement.v = _mm_sub_ps(base.v, history[0].v);
+                Vector3::DivideScalar(&halfMovement, &movement, 2.0f);
+                previousBase.v = history[0].v;
+                separation.v = _mm_sub_ps(previousBase.v, halfMovement.v);
+                radius = LengthXYZ(separation);
+            }
+
+            float estimate;
+            _mm_store_ss(&estimate, _mm_rcp_ss(_mm_load_ss(&radius)));
+            float reciprocal = static_cast<float>((2.0 - estimate * radius) * estimate);
+
+            float alignment;
+            {
+                Vector4f axisBefore, axisNow;
+                axisNow.v = _mm_sub_ps(tip.v, base.v);
+                axisBefore.v = _mm_sub_ps(history[1].v, previousBase.v);
+                Vector4f unitBefore;
+                Vector4f unitNow;
+                Vector3 *currentDirection = Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&unitNow),
+                                                                       reinterpret_cast<Vector3 *>(&axisNow));
+                Vector3 *previousDirection = Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&unitBefore),
+                                                                        reinterpret_cast<Vector3 *>(&axisBefore));
+                alignment =
+                    fabsf(previousDirection->y * currentDirection->y + previousDirection->x * currentDirection->x +
+                          previousDirection->z * currentDirection->z);
+            }
+
+            for (int i = steps - 1; i > 0; --i, fraction += step)
+            {
+                Vector4f root, end;
+                if (curved)
+                {
+                    Quaternion scratch;
+                    interpolated = *Quaternion::Slerp(&scratch, &previousRotation, &rotation, fraction);
+                    Vector4f separation;
+                    separation.v = _mm_sub_ps(Interpolate(history[0], base, fraction), halfMovement.v);
+                    float phase = static_cast<float>(LengthXYZ(separation) * reciprocal * 3.1415927410125732 * 0.5);
+                    float bend = static_cast<float>((cosf(phase) * radius * 0.5) * (0.5 * (alignment * -1.0) + 0.5));
+                    Vector4f bendDirection;
+                    Vector4f offset;
+                    ScaleTrailOffset(offset,
+                                     *Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&bendDirection),
+                                                               &interpolated, Vector3::UnitZ()),
+                                     bend);
+                    Vector4f linearPoint;
+                    const float *linearRoot = Vector3::Lerp(&linearPoint.x, &history[0].x, &base.x, fraction);
+                    root.v = AddPositions(&offset, reinterpret_cast<const Vector4f *>(linearRoot));
+                    Vector4f tipDirection;
+                    const Vector3 *axis = Vector3::UnitZ();
+                    float trailLength = length;
+                    end.v = _mm_add_ps(ScaleXYZ(*Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&tipDirection),
+                                                                          &interpolated, axis),
+                                                trailLength),
+                                       root.v);
+                }
+                else
+                {
+                    root.v = Interpolate(history[0], base, fraction);
+                    end.v = Interpolate(history[1], tip, fraction);
+                }
+                StorePosition(static_cast<Vector4f *>(segments)[2 * i], root);
+                StorePosition(static_cast<Vector4f *>(segments)[2 * i + 1], end);
+            }
+            StorePosition(static_cast<Vector4f *>(segments)[0], base);
+            StorePosition(static_cast<Vector4f *>(segments)[1], tip);
+            previousRotation = rotation;
+        }
+    }
+
+    if (enabled || fading)
+    {
+        Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+        void *dst = driver->LockBuffer(field1b4, 0, segmentCount * (2 * sizeof(Vector4f)), 1);
+        memcpy(dst, segments, segmentCount * (2 * sizeof(Vector4f)));
+        driver->UnlockBuffer(field1b4);
+        drawBatch->SetElementCount(segmentCount * 2);
+    }
+}

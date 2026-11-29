@@ -3550,6 +3550,87 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
     return count != 0;
 }
 
+namespace GraphicsStructures
+{
+void *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+                         bool flagA, bool flagB, float lifetime);
+void SetColor(Graphics::IBaseObject *object, void *color);
+} // namespace GraphicsStructures
+
+// The world translation is the matrix's last column; the orientation comes
+// from the matrix scaled by the object's uniform scale.
+static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
+                                        Math::Vector4f &place, Quaternion &orientation)
+{
+    Math::Matrix4x4f *matrix =
+        reinterpret_cast<Math::Matrix4x4f *>(static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix());
+    place.x = matrix->row0.w;
+    place.y = matrix->row1.w;
+    place.z = matrix->row2.w;
+    place.w = matrix->row3.w;
+    matrix->ToQuaternion(&orientation.x, owner->scale);
+}
+
+// FUNCTION: 0x0054CE30
+ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::GetBoundingShapeObjects()
+{
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes = GetRenderableNodes();
+    Graphics::IRenderableNode *const *data = nodes->GetData();
+    int count = nodes->size();
+    Math::Sphere sphere;
+    Math::AABB bounds;
+    Math::Vector4f place(0, 0, 0, 1);
+    Quaternion orientation(0, 0, 0, 1);
+    if (boundingShapeObjects.empty())
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            if (data[i]->GetKind() == 1)
+            {
+                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(data[i]);
+                if (!mesh->GetMeshChunkFlag_0x1D0())
+                {
+                    boundingShapeObjects.push_back(0);
+                }
+                else
+                {
+                    mesh->GetBounds(&sphere, &bounds);
+                    ReadPlacement(mesh, this, place, orientation);
+                    Graphics::IBaseObject *box = static_cast<Graphics::IBaseObject *>(
+                        CreateBoxPrimitive(&bounds.min, &bounds.max, false, -1, false, false, 10.0f));
+                    // The array stores the IBaseObject subobject address.
+                    Object *shape = reinterpret_cast<Object *>(box);
+                    Math::VectorUA4f color(1, 1, 1, 1);
+                    SetColor(box, &color);
+                    box->SetPlace(&place);
+                    box->SetOrientation(&orientation);
+                    static_cast<Object &>(*box).UpdateTransforms(0);
+                    boundingShapeObjects.push_back(shape);
+                }
+            }
+        }
+    }
+    else
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            if (data[i]->GetKind() == 1)
+            {
+                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(data[i]);
+                if (mesh->GetMeshChunkFlag_0x1D0())
+                {
+                    ReadPlacement(mesh, this, place, orientation);
+                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetPlace(&place);
+                    reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i])->SetOrientation(&orientation);
+                    static_cast<Object *>(reinterpret_cast<Graphics::IBaseObject *>(boundingShapeObjects[i]))
+                        ->UpdateTransforms(0);
+                }
+            }
+        }
+    }
+    return &boundingShapeObjects;
+}
+
 // From src/Rendering/0x0054D230_GraphicsStructures_Object_AddAnimationTree.cpp
 // FUNCTION: 0x0054D230
 bool GraphicsStructures::Object::AddAnimationTree(

@@ -3585,3 +3585,51 @@ CCParty::CCParty(int playerId, unsigned int objectId)
 
     g_clientExoApp->keyboard.ShowLoading();
 }
+
+static __forceinline void RemoveSelectedRoot(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->RemoveRoot(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+static __forceinline void ClearPartyRoot(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x0063BA50
+CCParty::~CCParty()
+{
+    RemoveSelectedRoot(L"SelectedChar");
+    ClearPartyRoot(L"Party");
+    while (activePartyIds.InlineSize() != 0)
+    {
+        Remove(activePartyIds[0], true);
+    }
+    while (poolMembers.GetValueAddress()->InlineSize() != 0)
+    {
+        RemoveFromPartyPool((*poolMembers.GetValueAddress())[0], true);
+    }
+    if (inventory != 0)
+    {
+        delete inventory;
+        inventory = 0;
+    }
+    if (plotManager != 0)
+    {
+        delete plotManager;
+        plotManager = 0;
+    }
+    if (partyFollow != 0)
+    {
+        delete partyFollow;
+        partyFollow = 0;
+    }
+    g_clientExoApp->keyboard.Refresh();
+    memberRecords.DeleteAll(false);
+    approval.GetValueAddress()->DestroyAll(0);
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    objects->RemoveObject(CGameObject_data.Get());
+    ClearPartyPickerList();
+}

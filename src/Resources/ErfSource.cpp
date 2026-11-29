@@ -15,6 +15,7 @@ extern int DAT_00AF0458;
 #include <string.h>
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
+#include "Stub.h"
 
 extern int g_one;
 extern unsigned char DAT_00AF0460;
@@ -468,4 +469,119 @@ bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
             return false;
     }
     return true;
+}
+
+#include "ECResMan/ErfSource.h"
+#include "ECResMan/ResMan.h"
+#include "ECResMan/TypeList.h"
+#include "Stub.h"
+
+template <> Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int);
+
+struct ErfRow20
+{
+    wchar_t name[32];
+    unsigned int offset;
+    unsigned int storedSize;
+};
+
+struct ErfRow22
+{
+    wchar_t name[32];
+    unsigned int offset;
+    unsigned int storedSize;
+    unsigned int unpackedSize;
+};
+
+static __forceinline bool TryInsert(ECResMan::ResourceMap &map, ECBase::ECString *key, Resource *value)
+{
+    return map.insert(ECResMan::ResourceMap::value_type(key, value)).second == 1;
+}
+
+static __forceinline void WriteOffset(Resource *resource, unsigned int value)
+{
+    resource->offset = value;
+}
+
+static __forceinline void WriteLength(Resource *resource, unsigned int value)
+{
+    resource->length = value;
+}
+
+static __forceinline void WriteFileSize(Resource *resource, unsigned int value)
+{
+    resource->fileSize = value;
+}
+
+// FUNCTION: 0x004D1040
+bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *entries)
+{
+    bool ok = false;
+    ResMan *manager = Manager();
+    switch (unk8C)
+    {
+    case 0: {
+        ErfRow20 *rows = new ErfRow20[count];
+        if (rows)
+        {
+            if (file->Read(rows, count * sizeof(ErfRow20), 1) == count * sizeof(ErfRow20))
+            {
+                ok = true;
+                resources.resize(count);
+                unsigned int written = 0;
+                const ErfRow20 *cursor = rows;
+                for (unsigned int i = 0; i < count; ++i, ++cursor)
+                {
+                    ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
+                    resources.GetOrDefault(i)->SetName(&name);
+                    WriteOffset(resources.GetOrDefault(i), cursor->offset);
+                    WriteLength(resources.GetOrDefault(i), cursor->storedSize);
+                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
+                    resources.GetOrDefault(i)->source = this;
+                    if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
+                    {
+                        if (entries != 0)
+                            entries[written++] = resources[i].name;
+                        reinterpret_cast<Stub *>(manager)->NoOp_4(&resources.GetOrDefault(i)->name);
+                        static_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                    }
+                }
+            }
+            delete[] rows;
+        }
+        break;
+    }
+    case 1: {
+        ErfRow22 *rows = new ErfRow22[count];
+        if (rows)
+        {
+            if (file->Read(rows, count * sizeof(ErfRow22), 1) == count * sizeof(ErfRow22))
+            {
+                ok = true;
+                resources.resize(count);
+                unsigned int written = 0;
+                const ErfRow22 *cursor = rows;
+                for (unsigned int i = 0; i < count; ++i, ++cursor)
+                {
+                    ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
+                    resources.GetOrDefault(i)->SetName(&name);
+                    WriteOffset(resources.GetOrDefault(i), cursor->offset);
+                    WriteLength(resources.GetOrDefault(i), cursor->unpackedSize);
+                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
+                    resources.GetOrDefault(i)->source = this;
+                    if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
+                    {
+                        if (entries != 0)
+                            entries[written++] = resources[i].name;
+                        reinterpret_cast<Stub *>(manager)->NoOp_4(&resources.GetOrDefault(i)->name);
+                        static_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                    }
+                }
+            }
+            delete[] rows;
+        }
+        break;
+    }
+    }
+    return ok;
 }

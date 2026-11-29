@@ -682,6 +682,224 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
     }
 }
 
+#include <CSCommandHandler.h>
+#include <Command.h>
+#include <CCCreature.h>
+#include <CCCreatureStats.h>
+#include <CCItem.h>
+#include <CCCombatData.h>
+#include <CClientExoApp.h>
+#include <CGameEffect.h>
+#include <GdaTables.h>
+#include <Math/Vector4f.h>
+
+extern CRules *g_rules;
+float __fastcall ClampReach60(CCCreature *creature, float value);
+
+// FUNCTION: 0x00743F50
+int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
+{
+    struct
+    {
+        int effectType, type, flags, loopRow, reach, animation;
+    } values;
+    if (!command || !object || object->ForScript_IsDead() == 1 || !object->GetCreature())
+        return 0;
+    CCCreature *creature = object->GetCreature();
+    int ability = command->data->GetInteger(0);
+    values.flags = -1;
+    values.reach = -1;
+    values.type = 0;
+    if (!g_rules->GetInt(1, ability, 0xe1a8f4ea, &values.type) ||
+        !g_rules->GetInt(1, ability, 0x0f642429, &values.flags) ||
+        !g_rules->GetInt(1, ability, 0x81f2a384, &values.reach))
+        return 0;
+    int itemId = -1;
+    CCCreatureStats *stats;
+    int canUse;
+    if (values.type == 4)
+    {
+        itemId = command->data->GetObject(1);
+        if (itemId == -1)
+        {
+            ECBase::ECString tag(*command->data->GetString(0));
+            CCItem *found = static_cast<CCItem *>(creature->FindAbilityItem(ability, &tag, false));
+            if (!found)
+                return 0;
+            itemId = found->CGameObject_data.Get();
+            command->data->SetObject(1, itemId);
+        }
+        CCItem *item = g_clientExoApp->GetItemById(itemId);
+        if (!item)
+            return 0;
+        stats = creature->stats.Get();
+        canUse = stats->CanUseAbility(ability, 0, reinterpret_cast<std::wstring *>(&item->tagText));
+    }
+    else
+    {
+        stats = creature->stats.Get();
+        canUse = stats->CanUseAbility(ability, 0, 0);
+    }
+    if (!canUse)
+        return 0;
+    unsigned userId = creature->CGameObject_data.Get();
+    int targetId = command->data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(targetId);
+    Math::Vector4f position(0.0f, 0.0f, 0.0f);
+    if (targetId == -1 || !target)
+    {
+        position.v = command->data->GetVector(0)->v;
+        targetId = -1;
+    }
+    else
+        position.v = target->position.v;
+    if (!IsValidAbilityTarget(userId, targetId, values.flags))
+        return 0;
+    if (userId != targetId)
+    {
+        CCCombatData *combat = creature->combatData;
+        combat->attackTargetId = targetId;
+    }
+    char ground = targetId == -1;
+    int autoDraw;
+    {
+        ECBase::ECString description(ground ? "ground" : "valid target");
+        autoDraw = GetAbilityAutoDraw(creature, ability);
+        if (userId != targetId)
+        {
+            float moveSpeed;
+            if (!(creature->GetDefaultEffectFlags() & 1))
+            {
+                moveSpeed = command->data->GetFloat(5);
+                CDataArrays *movement;
+                if (values.reach == 0)
+                {
+                    movement = new CDataArrays;
+                    movement->SetFlag(1, 1);
+                    movement->SetInteger(2, autoDraw);
+                    movement->SetFloat(5, moveSpeed);
+                    if (!ground)
+                    {
+                        movement->SetObject(0, targetId);
+                        movement->SetFloat(1, 0.0f);
+                        movement->SetFloat(0, 0.25f);
+                        movement->SetFloat(3, creature->PersonalSpace());
+                        creature->AddSubAction(4, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                    else
+                    {
+                        movement->SetVector(0, &position);
+                        creature->AddSubAction(14, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                }
+                else
+                {
+                    float distance = 0.0f;
+                    g_rules->GetFloat(0x86, values.reach, 0x45bd822c, &distance);
+                    distance = ClampReach60(creature, distance);
+                    int ruleFlag = 0;
+                    g_rules->GetInt(1, ability, 0x015032bb, &ruleFlag);
+                    int flag = ruleFlag != 0;
+                    movement = new CDataArrays;
+                    movement->SetObject(0, targetId);
+                    movement->SetFlag(1, 1);
+                    movement->SetFloat(1, 0.0f);
+                    movement->SetFloat(0, distance);
+                    movement->SetFlag(7, flag);
+                    movement->SetInteger(2, autoDraw);
+                    movement->SetFloat(5, moveSpeed);
+                    if (!ground)
+                    {
+                        unsigned int condition = ((unsigned)values.flags >> 6) & 1;
+                        movement->SetFlag(13, condition);
+                        movement->SetObject(0, targetId);
+                        creature->AddSubAction(15, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                    else
+                    {
+                        movement->SetVector(0, &position);
+                        creature->AddSubAction(14, reinterpret_cast<int>(movement), 0, 0, 0);
+                    }
+                }
+            }
+            if (!(creature->GetDefaultEffectFlags() & 2))
+            {
+                if (!ground)
+                {
+                    CDataArrays *data = new CDataArrays;
+                    data->SetObject(0, targetId);
+                    creature->AddSubAction(39, reinterpret_cast<int>(data), 0, 0, 0);
+                }
+                else
+                {
+                    CDataArrays *data = new CDataArrays;
+                    data->SetVector(0, &position);
+                    creature->AddSubAction(40, reinterpret_cast<int>(data), 0, 0, 0);
+                }
+            }
+        }
+        CDataArrays *source;
+        CDataArrays *data = new CDataArrays(*(source = command->data));
+        values.animation = 0;
+        values.loopRow = 0;
+        values.effectType = 0;
+        bool ready = g_rules->GetInt(1, ability, 0x9abeaef1, &values.animation) &&
+                     g_rules->GetInt(1, ability, 0x07f4f006, &values.loopRow) &&
+                     g_rules->GetInt(1, ability, 0x2b6bdc9f, &values.effectType);
+        if (!ready)
+            return 0;
+        if ((unsigned short)values.animation)
+        {
+            unsigned short anim = (unsigned short)values.animation;
+            unsigned short transition = (unsigned short)GdaTables::GetAnimTransitionTo(anim);
+            int animLength = object->AnimationLength(anim);
+            int transitionLength = object->AnimationLength(transition);
+            int duration = 0;
+            if (object->IsAnimationLooping(transition))
+            {
+                int loops = 0;
+                g_rules->GetInt(0x87, values.loopRow, 0x07f4f006, &loops);
+                if (loops > 0)
+                    duration = loops * transitionLength + animLength;
+            }
+            else
+                transitionLength = 0;
+            float requested;
+            if ((requested = command->data->GetFloat(0)) > 0.0f)
+                duration = animLength - (int)(requested * -1000.0);
+            float speed = 1.0f;
+            if (animLength > duration && transitionLength == 0 && duration > 0)
+                speed = (float)animLength / (float)duration;
+            if (values.effectType > 0)
+            {
+                CGameEffect *effect = new CGameEffect(4);
+                effect->durationType = 2;
+                effect->duration = (unsigned)((float)duration / speed);
+                CGameEffect::SetCreatorFromObjectId(effect, object->CGameObject_data.Get());
+                effect->abilityId = ability;
+                effect->SetInteger(0, values.effectType);
+                effect->engineParams.SetFlag(5, 1);
+                effect->engineParams.SetInteger(5, 1);
+                unsigned effectId = effect->id;
+                data->SetInteger(3, effectId);
+                object->AddEffect(effect);
+            }
+            data->SetInteger(4, duration);
+            data->SetInteger(5, anim);
+            data->SetFloat(0, speed);
+        }
+        data->SetInteger(0, command->type);
+        data->SetInteger(1, ability);
+        data->SetInteger(2, 4 << values.type);
+        data->SetInteger(6, autoDraw);
+        data->SetVector(0, &position);
+        data->SetObject(0, targetId);
+        data->SetObject(1, itemId);
+        creature->AddSubAction(50, reinterpret_cast<int>(data), 0, 0, 0);
+    }
+    return 1;
+}
+
 // FUNCTION: 0x00744870
 int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
 {

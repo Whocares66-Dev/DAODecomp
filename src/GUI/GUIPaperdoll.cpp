@@ -5075,3 +5075,148 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString &part, con
     HeadPreset::MaterialVector &target = data->materials[static_cast<unsigned>(idx)];
     target.vector.Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&vector4));
 }
+
+#include "GUI/GUIPaperdoll.h"
+#include "Resources.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+
+extern int DAT_00AF046C;
+inline Resources::~Resources()
+{
+    Release();
+}
+
+template <class E, template <class> class L, template <class> class S, class N>
+inline __declspec(noinline) ECBase::ECDynArray<E> *SmartData::Attribute<ECBase::ECDynArray<E>, L, S,
+                                                                        N>::GetValueAddress()
+{
+    return &this->value;
+}
+
+namespace
+{
+__forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return reader.GetTemplateView(&view)->FindFieldById(id);
+}
+
+__forceinline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
+{
+    Gff4::Field *field = FindField(reader, id);
+    return reader.ReadDword(field, const_cast<unsigned int *>(&fallback));
+}
+
+__forceinline unsigned char ReadByteById(Gff4::StructReader &reader, unsigned int id, const unsigned char &fallback)
+{
+    Gff4::Field *field = FindField(reader, id);
+    return reader.ReadByte(field, const_cast<unsigned char *>(&fallback));
+}
+
+__forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned id)
+{
+    Gff4::Field *field = FindField(reader, id);
+    if (field)
+    {
+        int fieldOffset = field->unk08;
+        int offset = *reinterpret_cast<const int *>(reader.dataPtr + fieldOffset);
+        if (offset != -1)
+        {
+            unsigned type = static_cast<unsigned short>(field->typeWord);
+            Gff4::ImageHeader *image = reader.image;
+            unsigned size = reader.imageSize;
+            unsigned base = reinterpret_cast<unsigned>(image);
+            unsigned address = base + image->dataBase + offset;
+            return Gff4::ListReader(address, base, size, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, ~0u);
+}
+
+template <class T> T ReadValueAt(void *data, unsigned int offset);
+
+template <> __forceinline int ReadValueAt<int>(void *data, unsigned int offset)
+{
+    return static_cast<int>(Gff4::ReadDwordAt(data, offset));
+}
+
+template <> __forceinline float ReadValueAt<float>(void *data, unsigned int offset)
+{
+    return Gff4::ReadFloat(data, offset);
+}
+
+// Adds each value of a list of scalars to the attribute's array, once.
+template <class T, class A> __forceinline void ReadUniqueValues(Gff4::StructReader &reader, unsigned int id, A &attr)
+{
+    Gff4::StructReader::ListPointer list;
+    reader.MakeListReader(&list, FindField(reader, id));
+    if (reader.dataPtr != 0)
+    {
+        const char *data = list.data;
+        unsigned int offset = list.offset;
+        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
+        ECBase::ECDynArray<SmartData::Attribute<T> > *values = attr.GetValueAddress();
+        for (unsigned i = 0; i < count; ++i)
+        {
+            SmartData::Attribute<T> value(ReadValueAt<T>(list.data, offset + (i + 1) * sizeof(T)));
+            if (values->IndexOf(value) != -1)
+                continue;
+            values->push_back(value);
+        }
+        attr.NotifyObservers();
+    }
+}
+} // namespace
+
+// FUNCTION: 0x007BA7F0
+void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
+{
+    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(fileName);
+    Resources resource = Resources::Find(name, DAT_00AF046C);
+    if (!resource.resource)
+        return;
+    unsigned int size = resource.Size();
+    Gff4::ImageView image(resource.Data(), size);
+    if (!image.IsValid())
+        return;
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
+    Gff4::StructReader character = root.GetStructField(FindField(root, Gff4::FieldId::CharApp));
+
+    out->a58.Set(ReadByteById(character, Gff4::FieldId::CharGender, 0));
+    out->a68.Set(ReadDwordById(character, Gff4::FieldId::CharRace, 0));
+    out->a78.Set(ReadDwordById(character, Gff4::FieldId::CharClass, 0));
+    out->a88.Set(ReadDwordById(character, Gff4::FieldId::CharBack, 0));
+    out->a98.Set(character.ReadWStringById(Gff4::FieldId::CharName, ECBase::ECString()));
+
+    Gff4::ListReader attributes = ReadListById(character, Gff4::FieldId::CharAttributes);
+    if (attributes.first)
+    {
+        const unsigned int *count = attributes.first;
+        ECBase::ECDynArray<SmartData::Attribute<unsigned int> > *ids = out->aC0.GetValueAddress();
+        ECBase::ECDynArray<SmartData::Attribute<int> > *points = out->aDC.GetValueAddress();
+        for (unsigned int i = 0; i < (count ? *count : 0); ++i, count = attributes.first)
+        {
+            Gff4::StructReader element = attributes.GetStructElement(i);
+            if (element.dataPtr)
+            {
+                unsigned int id = 0;
+                int point = 0;
+                id = ReadDwordById(element, Gff4::FieldId::CharAttributeID, id);
+                point =
+                    ReadDwordById(element, Gff4::FieldId::CharAttributePoints, reinterpret_cast<unsigned int &>(point));
+                ids->push_back(id);
+                points->push_back(point);
+            }
+        }
+        out->aC0.NotifyObservers();
+        out->aDC.NotifyObservers();
+    }
+    ReadUniqueValues<int>(character, Gff4::FieldId::CharAbilities, out->aF8);
+    ReadUniqueValues<float>(character, Gff4::FieldId::CharPortrait, out->a114);
+    out->a130.Set(name);
+}

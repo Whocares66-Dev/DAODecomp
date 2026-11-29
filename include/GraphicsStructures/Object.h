@@ -157,11 +157,12 @@ class Object : public Graphics::IAnimatable,
     virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
-                               Graphics::ISceneInstance *scene); // slot 46, 0x00545830
-    virtual void GetBoundingShapeObjects();                      // slot 47, 0x0054CE30 (signature not settled)
-    virtual void UpdateControllers(double dt);                   // slot 48, 0x00547580
-    virtual void BuildClipLists(double);                         // slot 49, 0x0054D4B0
-    virtual void UpdateTreeWeights();                            // slot 50, 0x00547640
+                               Graphics::ISceneInstance *scene);     // slot 46, 0x00545830
+    virtual ECBase::ECDynArray<Object *> *GetBoundingShapeObjects(); // slot 47, 0x0054CE30 (returns
+                                                                     // &boundingShapeObjects)
+    virtual void UpdateControllers(double dt);                       // slot 48, 0x00547580
+    virtual void BuildClipLists(double);                             // slot 49, 0x0054D4B0
+    virtual void UpdateTreeWeights();                                // slot 50, 0x00547640
     virtual void UpdateAnimationControllers(double dt);    // slot 51, 0x00549E30 (ret 8; UpdatePhase 0x00546B90 passes
                                                            // its time)
     virtual void UpdateBoundsBoxAndExports(double unused); // slot 52, 0x005476A0

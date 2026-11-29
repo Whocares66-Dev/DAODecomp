@@ -2,8 +2,8 @@
 // instantiates its vector before the unit's other templates; included later,
 // the extra temporaries shift this function's scheduling (two instructions
 // swap)
-#include "Graphics/GraphicsDriver.h"
 #include "Multithreading/SynchSafePointerListBase.h"
+#include "Graphics/GraphicsDriver.h"
 #include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include <new>
@@ -32,8 +32,10 @@ namespace GraphicsStructures
 const wchar_t *__cdecl GetPrimitiveMaterial(bool, bool, bool);
 
 // FUNCTION: 0x00557590
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(
-    int type, Vector3 *positions, float *values, int count, unsigned short *indices, int indexCount)
+Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
+                                                                                  float *values, int count,
+                                                                                  unsigned short *indices,
+                                                                                  int indexCount)
 {
     int primitiveCount = 0;
     Math::VectorUA4f *vertices = reinterpret_cast<Math::VectorUA4f *>(new float[count * 4]);
