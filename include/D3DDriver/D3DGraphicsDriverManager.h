@@ -21,7 +21,7 @@ struct CreationParameters
 {
     unsigned int adapter;
     D3DDEVTYPE type;
-    HWND window;
+    D3DFORMAT adapterFormat;
     DWORD behavior;
     D3DPRESENT_PARAMETERS pp;
 };
@@ -53,7 +53,7 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
                                       int *options); // slot 12, 0x008667D0
     virtual float ScoreModeAgainstRequest(D3DDeviceCombo *combo, int *request,
                                           D3DDISPLAYMODE *mode); // slot 13, 0x00866410
-    virtual void FitCreationParametersToMode(CreationParameters *output, D3DDeviceCombo *combo, int *request,
+    virtual bool FitCreationParametersToMode(CreationParameters *output, D3DDeviceCombo *combo, int *request,
                                              int *options,
                                              HWND hwnd); // slot 14, 0x00866E00 (ret 0x14; FindBestCreationParameters
                                                          // 0x00865F20 passes its result block first)
@@ -67,13 +67,13 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
     void QueryVideoMemory();                            // 0x00865660
     static D3DGraphicsDriverManager *Get();             // 0x00867E30
 
-    bool initialized;             // +0x34
-    CD3DEnumeration *enumeration; // +0x38
-    D3DGraphicsDriver *driver;    // +0x3C
-    int driverRefCount;           // +0x40
-    int bestAdapterIndex;         // +0x44
-    int bestDeviceIndex;          // +0x48
-    int bestComboIndex;           // +0x4C
+    bool initialized;                   // +0x34
+    CD3DEnumeration *enumeration;       // +0x38
+    D3DGraphicsDriver *driver;          // +0x3C
+    int driverRefCount;                 // +0x40
+    int bestAdapterIndex;               // +0x44
+    int bestDeviceIndex;                // +0x48
+    int bestComboIndex;                 // +0x4C
     D3DPRESENT_PARAMETERS presentation; // +0x50 (ResetDevice 0x00865B40 copies the device's)
     HWND deviceWindow;                  // +0x88 (ResetDevice 0x00865B40)
     unsigned int videoMemoryMiB;        // +0x8C
