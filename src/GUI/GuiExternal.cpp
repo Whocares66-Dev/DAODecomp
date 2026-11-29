@@ -1,9 +1,12 @@
 #include <string.h>
 #include <windows.h>
 #include "GuiExternal.h"
+#include "Ability.h"
+#include "AbilityInstance.h"
 #include "AddInsManager.h"
 #include "CCCreature.h"
 #include "CCItem.h"
+#include "CCModule.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
@@ -170,6 +173,23 @@ void GuiExternal::GetString(GuiMovie *movie, const GFxValue *args, int mode)
     GetValue(movie, args, mode);
 }
 
+static __forceinline bool TrySetModuleName(GuiMovie *movie)
+{
+    if (g_clientExoApp && g_clientExoApp->GetModule())
+    {
+        SetReturnValue(movie, GFxValue(g_clientExoApp->GetModule()->ForScript_GetName().c_str()));
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0051EE10
+void GuiExternal::GetCurrentModuleName(GuiMovie *movie)
+{
+    if (!TrySetModuleName(movie))
+        SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+}
+
 // FUNCTION: 0x0051EF50
 void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsigned int flag)
 {
@@ -287,6 +307,37 @@ void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args)
         values[15].SetBoolean(item->irremovable.Get());
         values[16].SetBoolean(item->indestructible.Get());
         movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedItemAttributes", 0, values, 17,
+                                                GFxMovie::SV_Sticky);
+    }
+}
+
+// The folded icon accessor at 0x00403C70 stays out of line, but VC8 needs
+// its body here to reproduce the caller's stack-slot allocation.
+template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
+{
+    return &value;
+}
+
+static __forceinline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath &path)
+{
+    return static_cast<AbilityInstance *>(SmartData::TokenManager::Get()->ResolvePath(path, 0));
+}
+
+// FUNCTION: 0x00714570
+void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args)
+{
+    AbilityInstance *instance = ResolveAbilityInstance(SmartData::TokenPath(args->GetString(), '.'));
+    if (instance != 0)
+    {
+        Ability *ability = instance->abilityTemplate.Get();
+        GFxValue values[6];
+        values[0].SetNumber(static_cast<double>(ability->abilityId.Get()));
+        values[1].SetNumber(static_cast<double>(ability->m078.Get()));
+        values[2].SetStringW(ability->m0D0.GetValueAddress()->c_str());
+        values[3].SetNumber(static_cast<double>(ability->type.Get()));
+        values[4].SetNumber(static_cast<double>(ability->m168.Get()));
+        values[5].SetNumber(static_cast<double>(static_cast<int>(instance->error.Get())));
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedAbilityAttributes", 0, values, 6,
                                                 GFxMovie::SV_Sticky);
     }
 }

@@ -348,6 +348,15 @@ GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()
 {
 }
 
+// FUNCTION: 0x005B2720
+GraphicsStructures::ObjectNodeTerrain::ObjectNodeTerrain(Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNode(owner, blueprint), mesh(0)
+{
+    maskWidth = 0;
+    maskHeight = 0;
+    flag240 = 0;
+}
+
 // FUNCTION: 0x005B2B30
 GraphicsStructures::ObjectNodeTerrain *GraphicsStructures::ObjectNodeTerrain::Create(void *memory, Object *owner,
                                                                                      ObjectNodeBlueprint *blueprint)

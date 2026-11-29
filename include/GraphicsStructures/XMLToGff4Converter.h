@@ -84,6 +84,11 @@ class XMLToGff4Converter
     void ReadIntAndVector3FromStream(void *stream, void *out);      // 0x005B4120
     void ReadFloatsFromStream(void *stream, int count, float *out); // 0x005B47C0
     int ParseClothAttachmentType(void *typeName);                   // 0x00596DF0
+    // ret 0xC; the library calls it ObjectNodeClothBlueprint::CookClothMesh, but
+    // its only caller ReadXMLNodeCloth (0x005A3F95) passes the converter in ecx
+    // and the body reads meshChunk +0xB8 from it.
+    Physics::MemoryStream *CookClothMesh(MeshChunk *meshChunk, std::vector<unsigned int> *vertexMasses,
+                                         std::vector<unsigned int> *vertexFlags); // 0x00597B20
     Physics::MemoryStream *CookPHYMeshShape(void *vertices, void *indices, bool convex, int axis,
                                             float extent);           // 0x005996E0
     void ParseVector3Text(const ECBase::ECString &text, float *out); // 0x005B4360

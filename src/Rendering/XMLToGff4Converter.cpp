@@ -11,6 +11,10 @@
 #include <intrin.h>
 #include "Gff4/FlatRef.h"
 #include "Physics/MemoryStream.h"
+#include "Physics/ClothMeshPrototype.h"
+#include "Physics/PhysicsManager.h"
+#include "GraphicsStructures/MeshChunk.h"
+#include "GraphicsStructures/VertexElement.h"
 #include <new>
 #include <stdlib.h>
 #include "Gff4/FlatFile.h"
@@ -1990,4 +1994,57 @@ void GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData(StreamData *st
         unsigned int off = AppendSpawnVectors(dstRef->file, arr);
         dstRef->SetOffsetField(FindSpawnField(dstRef, 0x10), off);
     }
+}
+
+namespace GraphicsStructures
+{
+unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
+}
+
+// FUNCTION: 0x00597B20
+Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(MeshChunk *,
+                                                                             std::vector<unsigned int> *vertexMasses,
+                                                                             std::vector<unsigned int> *vertexFlags)
+{
+    Physics::ClothMeshPrototype desc;
+    desc.numVertices = meshChunk->vertexCount;
+    VertexElement *elements = meshChunk->vertexElements;
+    desc.pointStrideBytes = GetVertexStride(elements);
+    desc.points = meshChunk->indexData;
+    desc.numTriangles = static_cast<int>(meshChunk->indexCount) / 3;
+    desc.triangleStrideBytes = meshChunk->indexFormat != 0 ? 4 : 2;
+    desc.triangles = meshChunk->vertexData;
+    if (!vertexMasses->empty())
+    {
+        desc.vertexMassStrideBytes = 4;
+        desc.vertexMasses = &(*vertexMasses)[0];
+    }
+    else
+    {
+        desc.vertexMasses = 0;
+    }
+    if (!vertexFlags->empty())
+    {
+        desc.vertexFlagStrideBytes = 4;
+        desc.vertexFlags = &(*vertexFlags)[0];
+    }
+    else
+    {
+        desc.vertexFlags = 0;
+    }
+    desc.unk30 = 0;
+    if (!vertexFlags->empty())
+        desc.flags |= 0x100;
+    else
+        desc.flags &= ~0x100u;
+
+    Physics::MemoryStream *stream = new Physics::MemoryStream();
+    if (stream == 0)
+        return 0;
+    if (!Physics::PhysicsManager::Get()->CookClothMesh(&desc, stream))
+    {
+        delete stream;
+        stream = 0;
+    }
+    return stream;
 }

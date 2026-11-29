@@ -3,8 +3,7 @@
 // From
 // src/Resources/0x00484A70_ECFileAccess_ImageTextInfo_ImageTextInfo_constECFileAccess_ImageTextInfo.cpp
 // FUNCTION: 0x00484A70
-ECFileAccess::ImageTextInfo::ImageTextInfo(const ImageTextInfo &other)
-    : entries(other.entries), defaultKey(other.defaultKey), defaultValue(other.defaultValue)
+ECFileAccess::ImageTextInfo::ImageTextInfo(const ImageTextInfo &other) : WStringMap<ECBase::ECString>(other)
 {
 }
 

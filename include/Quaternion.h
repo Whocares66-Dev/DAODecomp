@@ -24,6 +24,9 @@ class Quaternion
     // edx = b, t on the stack); returns out
     static Quaternion *__cdecl Slerp(Quaternion *out, const Quaternion *a, const Quaternion *b, float t);
     static Vector3 *RotateVector(Vector3 *out, const Quaternion *q, const Vector3 *v);
+    // The same function, its result in a 16-aligned vector read back with movaps
+    // (CutscenePlayer::~CutscenePlayer 0x007E10A0).
+    static Math::Vector4f *RotateVector(Math::Vector4f *out, const Quaternion *q, const Vector3 *v); // 0x004CB6D0
     // 0x004CB800: x87 member reads, the result built in a local and stored with a
     // plain (integer) copy: a trivially assigned, 4-aligned 4-float, Math::Float4
     // (not Vector4f, whose operator= is out of line)

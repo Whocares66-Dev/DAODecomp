@@ -177,10 +177,9 @@ class CutscenePlayer
     char unk09A[0xA0 - 0x9A];                   // +0x09A
     Math::Vector4f stagePosition;               // +0x0A0 (SetStage 0x007CDC55 movaps)
     Quaternion stageOrientation;                // +0x0B0 (SetStage 0x007CDC5E..)
-    void *stageResource;                        // +0x0C0 a Resources handle (4 bytes; not included here:
-                                                // Resources.h conflicts with private copies;
-                                                // SetStageByTag 0x007D2C1E; the constructor clears the
-                                                // handle, Stub::ClearDword_0x0 at 0x007E27D1)
+    Resources stageResource;                    // +0x0C0 (SetStageByTag 0x007D2C1E; the constructor clears the
+                                                // handle, Stub::ClearDword_0x0 at 0x007E27D1; the destructor
+                                                // 0x007E10A0 releases it)
     void *stageData;                            // +0x0C4 (SetStageByTag 0x007D2C5A: the resource's data
                                                 // pointer; GetStageBounds compares its first word with the
                                                 // GFF magic)
@@ -189,10 +188,8 @@ class CutscenePlayer
                                                 // 5001; the constructor 0x007E27ED builds it)
     int speakingLines;                          // +0x0E8
     ECBase::ECDynArray<BindRecord> bindRecords; // +0x0EC (its s_default 0x00C117B8)
-    char usedObjectIds[0x10];                   // +0x0FC vector of object ids (type not settled: a
-                                                // std::vector<unsigned> member here instantiates
-                                                // the vector before files that specialise it;
-                                                // Actor::Bind casts)
+    ECBase::ECDynArray<unsigned int> usedObjectIds; // +0x0FC the bound object ids (Actor::Bind tests and
+                                                    // appends; the destructor 0x007E10A0 frees it)
     Resources cutsceneResource;                 // +0x10C (0x007E26E0 loads the cutscene resource)
     bool holdAtEnd;                             // +0x110
     bool yieldWhileBinding;                     // +0x111

@@ -98,37 +98,6 @@ void RegisterMessageFactories()
 
 } // namespace GUI
 
-// From src/GUI/0x0060CA10_GUI_WorldToMapPosition.cpp
-extern CClientExoApp *g_clientExoApp;
-
-namespace GUI
-{
-
-// FUNCTION: 0x0060CA10
-float *__stdcall WorldToMapPosition(float *out, float x, float y)
-{
-    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
-    float a = area->minimapLeft.Get();
-    area = g_clientExoApp->GetControlledCreatureArea();
-    float b = area->minimapTop.Get();
-    area = g_clientExoApp->GetControlledCreatureArea();
-    float c = area->minimapRight.Get();
-    area = g_clientExoApp->GetControlledCreatureArea();
-    float d = area->minimapBottom.Get();
-    area = g_clientExoApp->GetControlledCreatureArea();
-    float e = area->mapPixelsX;
-    area = g_clientExoApp->GetControlledCreatureArea();
-    float t = (x - a) / (c - a);
-    float *o = out;
-    o[0] = t * e;
-    float t2 = (y - b) / (d - b);
-    o[1] = t2 * area->mapPixelsY;
-    o[2] = 0.0f;
-    return o;
-}
-
-} // namespace GUI
-
 // From src/GUI/0x007294F0_GUI_IntToStaticString.cpp
 // FUNCTION: 0x007294F0
 namespace GUI

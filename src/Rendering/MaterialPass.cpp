@@ -548,6 +548,16 @@ void Graphics::MaterialPass::InitParameterBlock(MaterialParameterBlock *block)
     }
 }
 
+// FUNCTION: 0x00506520
+bool Graphics::MaterialPass::Load()
+{
+    bool vertexLoaded = LoadVertexShader();
+    bool pixelLoaded = LoadPixelShader();
+    if (vertexLoaded && pixelLoaded)
+        ResolveParameters();
+    return vertexLoaded && pixelLoaded;
+}
+
 // FUNCTION: 0x00506550
 bool Graphics::MaterialPass::Apply(void *batch, void *context, void *drawArg, MaterialParameterBlock *block,
                                    unsigned int force)

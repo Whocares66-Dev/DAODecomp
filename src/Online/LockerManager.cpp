@@ -59,7 +59,7 @@ static __forceinline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploa
 
 static __forceinline void SetInfoEntry(ECFileAccess::ImageTextInfo &info, const ECBase::ECString &key, LocString &val)
 {
-    ECBase::ECString &slot = info.entries[key];
+    ECBase::ECString &slot = info.map[key];
     slot = *val.GetText();
 }
 

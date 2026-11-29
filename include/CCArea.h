@@ -374,7 +374,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // to teamMaps keyed by ECString: CreatePool 0x00687475 builds its key with
     // the out-of-line empty-string constructor 0x004C0D90
     typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> CreaturePoolMap;
-    CreaturePoolMap creaturePools; // +0x1D0
+    NamedHashMap creaturePools; // +0x1D0, copy constructor 0x0068A5B0
     // the team maps by object type: GetTeamMapForType 0x006863C0 calls
     // Map<int,?>::FindValue 0x005D0AB0 on this+0x218 and inserts a new 0x14-byte
     // TeamMap into its tree (std::map::insert 0x00A5F4B0)
@@ -479,7 +479,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // id array (ECDynArray<unsigned int>::s_default for an index past its end);
     // 0x24 bytes up to chunkManager_658
     typedef RoomDoorMap::Base DoorMap;
-    DoorMap doorsBetweenRooms;                        // +0x634
+    RoomDoorMap doorsBetweenRooms;                    // +0x634, copy constructor 0x0068C120
     EC::ChunkManager *chunkManager_658;               // +0x658
     EffectList *effectList;                           // +0x65C
     unsigned int flags;                               // +0x660

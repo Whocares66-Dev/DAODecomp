@@ -97,6 +97,7 @@ template <> std::list<unsigned int>::reference std::list<unsigned int>::front();
 #include "Backpack.h"
 #include "AnimBaseWield.h"
 #include "CCCombatData.h"
+#include "CombatTreeSetRecord.h"
 #include "ItemMove.h"
 #include "CTlkTable.h" // verified class header (tools/adopt.py)
 #include "Math/Vector4f.h"
@@ -2481,15 +2482,7 @@ bool CCCreature::IsActivePartyMember()
     return false;
 }
 
-// From src/Game/0x006A2D10_CCCreature_TickApproachTimer.cpp
-// FUNCTION: 0x006A2D10
-void CCCreature::TickApproachTimer()
-{
-    if (approachTimerActive)
-    {
-        approachTimer -= objectTimer->unk8;
-    }
-}
+// 0x006A2D10 CCCreature::TickApproachTimer moved to src/Game/CCCreatureUpdate.cpp (SAMEUNIT with Update 0x006BE4B0).
 
 // From src/Game/0x006A2D30_CCCreature_CheckRoamDistance.cpp
 // FUNCTION: 0x006A2D30
@@ -5009,8 +5002,58 @@ bool CCCreature::HasLootableItems()
     return false;
 }
 
-// held standalone: 0x006A91E0 CCCreature::ForScript_SpawnBodyBag (CResRef.h
-// omits char[32] so lacks /GS cookie)
+// FUNCTION: 0x006A91E0
+void CCCreature::ForScript_SpawnBodyBag(bool flag)
+{
+    static const char *s_bodyBagTemplateResRef = "gen_ip_bodybag";
+    unsigned int none = 0xffffffff;
+    if (GetDecayBehaviour() == 3)
+    {
+        SetDecayDelay(1000);
+    }
+    if (!flag)
+    {
+        if (IsDead() == 0)
+        {
+            return;
+        }
+        if (!HasLootableItems() && bodyBagId == none)
+        {
+            return;
+        }
+        if (creaturePoolRef != 0)
+        {
+            return;
+        }
+    }
+    CCArea *area = GetArea();
+    if (area != 0)
+    {
+        CResRef resref(static_cast<const ECBase::ECString &>(s_bodyBagTemplateResRef));
+        CCPlaceable *obj;
+        if (bodyBagId == none)
+        {
+            obj = static_cast<CCPlaceable *>(area->CreateObject(10, resref, &position));
+        }
+        else
+        {
+            obj = g_clientExoApp->GetPlaceableById(bodyBagId);
+        }
+        if (obj != 0)
+        {
+            AddInteractiveEffect();
+            bodyBagId = obj->CGameObject_data.Get();
+            obj->lootableObjectId = CGameObject_data.Get();
+            obj->SetPosition(&position, false);
+            obj->SetOrientation(&orientation.v);
+            obj->UpdateRoom();
+            obj->SetIsBodyBag(1);
+            obj->ForScript_SetPlot(1);
+            obj->SetObjectInteractive(1);
+            obj->ForScript_SetLocName(*nameAttribute.GetValueAddress());
+        }
+    }
+}
 
 // From src/Game/0x006A9390_CCCreature_ForScript_InteractWithObject.cpp
 // FUNCTION: 0x006A9390
@@ -7200,13 +7243,23 @@ void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
                    reinterpret_cast<unsigned int>(h));
 }
 
-// From src/Game/0x006B0F10_CCCreatureMember9A4_CCCreatureMember9A4.cpp (the
-// library's CCCreatureMember9A4 is CCCreature::SoundSetData, the member at
-// +0x9A4)
-// FUNCTION: 0x006B0F10
-CCCreature::SoundSetData::~SoundSetData()
-{
-}
+// Keep these VC8 calls out of line, as in the sound set's hash table constructor.
+typedef CCCreature::SoundSetMap SoundSetMap;
+typedef std::list<SoundSetMap::value_type> SoundSetList;
+typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
+
+template <> SoundSetList::_Nodeptr SoundSetList::_Buynode();
+template <> SoundSetList::~list();
+template <>
+void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
+                                        const SoundSetBucketVector::value_type &value);
+
+// The address library names the enclosing hash_map. The two-argument
+// constructor reached by hash_map() is its VC8 _Hash base constructor.
+// FUNCTION: 0x006B0FB0 stdext::_Hash::_Hash
+template __declspec(noinline) stdext::_Hash<
+    stdext::_Hmap_traits<ECBase::ECString, Resources, CCCreature::SoundSetCompare, SoundSetMap::allocator_type,
+                         false> >::_Hash(const SoundSetMap::key_compare &, const SoundSetMap::allocator_type &);
 
 // From src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp
 // FUNCTION: 0x006B11D0
@@ -8665,6 +8718,25 @@ void CCCreature::ForScript_ClearPerceptionList()
     pendingHostilityChanged.FUN_005198D0(false);
 }
 
+// FUNCTION: 0x006B8D40
+void CCCreature::RefreshWeaponStyleTrees()
+{
+    if (ForScript_IsHumanoid())
+    {
+        CombatTreeSetRecord selected;
+        combatData->ChooseWeaponSetRecord(&selected, &equipment);
+        CombatTreeSetRecord current = combatData->GetCombatTreeSetRecord();
+        if (selected.weaponSet != current.weaponSet)
+        {
+            combatData->SetWeaponSetRecord(selected);
+            ApplyAnimationTree(2, &current.name, false);
+            ApplyAnimationTree(2, &current.desc, false);
+            ApplyAnimationTree(0, &selected.name, false);
+            ApplyAnimationTree(0, &selected.desc, false);
+        }
+    }
+}
+
 // FUNCTION: 0x006B8E70
 void CCCreature::AddWeaponAnimationTrees(int kind)
 {
@@ -8947,6 +9019,11 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
                 creature->ApplyAnimationTree(2, &animationName, false);
         }
     }
+}
+
+// FUNCTION: 0x006B9B30
+CCCreature::SoundSetData::SoundSetData(Resources unused) : map(), name(), res(unused)
+{
 }
 
 // FUNCTION: 0x006B9BC0
@@ -11480,4 +11557,10 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
                 tracking.party->survivalSet.Insert(&otherId);
         }
     }
+}
+
+// The linker shared the two-string cleanup with NameRegistry::Entry40.
+// FUNCTION: 0x00A322A0
+inline __declspec(noinline) CombatTreeSetRecord::~CombatTreeSetRecord()
+{
 }

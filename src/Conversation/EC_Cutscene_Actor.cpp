@@ -2457,11 +2457,9 @@ bool EC::Cutscene::Actor::Bind()
                     id = resolvedId;
                     if (resolvedId == ~0u)
                         goto create_model;
-                } while (
-                    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(player->usedObjectIds)->VectorContains(id));
+                } while (player->usedObjectIds.VectorContains(id));
             }
-            if (resolvedId != ~0u && g_clientExoApp &&
-                !reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(player->usedObjectIds)->VectorContains(id))
+            if (resolvedId != ~0u && g_clientExoApp && !player->usedObjectIds.VectorContains(id))
             {
                 CCObject *object = g_clientExoApp->GetObjectById(resolvedId);
                 if (object)
@@ -2472,7 +2470,7 @@ bool EC::Cutscene::Actor::Bind()
                     else
                         putBack = false;
                     player->BindObjectToActor(actorId, object, putBack);
-                    std::vector<int> *used = reinterpret_cast<std::vector<int> *>(player->usedObjectIds);
+                    std::vector<int> *used = reinterpret_cast<std::vector<int> *>(&player->usedObjectIds);
                     used->push_back(reinterpret_cast<const int &>(id));
                 }
             }

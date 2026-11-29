@@ -40,7 +40,8 @@ template <class T, class K = std::wstring> class StringMap
     explicit StringMap(const Map &source);
 
   public:
-    StringMap(T defaultValue = T());
+    StringMap(T defaultValue = T()); // 0x0056DE00 (morph parameter arrays)
+    StringMap(const StringMap &other); // 0x0056EDF0 (morph parameter arrays)
     ~StringMap();                   // 0x0056A2A0
     T *FindOrDefault(const K &key); // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
     Cursor FUN_004C5BF0(const K &key);

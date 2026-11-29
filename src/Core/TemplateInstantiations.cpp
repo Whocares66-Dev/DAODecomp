@@ -119,10 +119,6 @@ template void std::_Tree<std::_Tmap_traits<
     unsigned int, ECBase::ECDynArray<Math::Float4>, std::less<unsigned int>,
     std::allocator<std::pair<const unsigned int, ECBase::ECDynArray<Math::Float4> > >, false> >::_Tidy();
 
-// From src/Core/0x00502060_Map_insert_hint_value.cpp
-// FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::insert
-template class std::map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >;
-
 // From src/Core/0x005026F0_Map_operator.cpp
 // FUNCTION: 0x005026F0 Map::operator=
 template class Map<unsigned int, ECBase::ECDynArray<Math::Float4> >;

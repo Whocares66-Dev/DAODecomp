@@ -32,3 +32,11 @@ template <> void OwnedStringMap::ClearAndDeleteValues()
     }
     map.clear();
 }
+
+template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
+{
+    return result.found ? result.it->second : defaultValue;
+}
+
+// FUNCTION: 0x005B78D0 WStringMap<ECBase::ECString>::GetFoundValue
+template ECBase::ECString &WStringMap<ECBase::ECString>::GetFoundValue(const FindResult &result);

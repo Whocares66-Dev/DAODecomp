@@ -43,7 +43,10 @@ class NameRegistry
         NameRegistryString first;  // +0x04
         NameRegistryString second; // +0x20
         int unk3C;                 // +0x3C
-        ~Entry40();
+        // Folded with CombatTreeSetRecord's two-string destructor at 0x00A322A0.
+        inline __declspec(noinline) ~Entry40()
+        {
+        }
     };
     class Node;
     class Bucket;

@@ -15,3 +15,22 @@ struct BINK
     char padD4[0x250 - 0xD4];
     int *soundTrackIds; // +0x250
 };
+
+// Layout written by BinkGetFrameBuffersInfo and read by the plane texture helpers.
+struct BINKFRAMEPLANE
+{
+    int Allocate;
+    void *Buffer;
+    unsigned BufferPitch;
+};
+
+struct BINKFRAMEBUFFERS
+{
+    int TotalFrames;
+    int YABufferWidth;
+    int YABufferHeight;
+    int cRcBBufferWidth;
+    int cRcBBufferHeight;
+    int FrameNum;
+    BINKFRAMEPLANE Frames[2][4]; // Y, cR, cB, A per frame
+};

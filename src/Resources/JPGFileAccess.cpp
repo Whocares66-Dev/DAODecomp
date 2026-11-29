@@ -4,6 +4,11 @@
 #include "ECFileAccess/ImageTextInfo.h"
 #include <string.h>
 #include "ECBase/ECDynArray.h"
+#include "CClientOptions.h"
+#include "EclipseGame.h"
+#include "LockerUploadRequest.h"
+#include "LocString.h"
+#include "OnlineFeatures.h"
 
 template <> std::vector<ECBase::ECString>::~vector();
 #pragma intrinsic(memcmp)
@@ -19,9 +24,9 @@ struct ImageTextIterator
 
 static __forceinline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
 {
-    if (info->entries.size() != 0)
+    if (info->map.size() != 0)
     {
-        iter.it = info->entries.begin();
+        iter.it = info->map.begin();
         iter.valid = true;
         return true;
     }
@@ -31,7 +36,7 @@ static __forceinline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, Ima
 static __forceinline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info,
                                                     const ImageTextIterator &iter)
 {
-    return iter.valid ? iter.it->first : info->defaultKey;
+    return iter.valid ? iter.it->first : info->name;
 }
 
 static __forceinline const ECBase::ECString &GetValue(const ECFileAccess::ImageTextInfo *info,
@@ -45,7 +50,7 @@ static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo *info, Imag
     if (iter.valid)
     {
         ++iter.it;
-        if (iter.it == info->entries.end())
+        if (iter.it == info->map.end())
             iter.valid = false;
     }
 }
@@ -70,7 +75,7 @@ extern unsigned char DAT_00bf4ab2;
 // FUNCTION: 0x00495990
 ECFileAccess::JPGFileAccess::~JPGFileAccess()
 {
-    imageText.entries.clear();
+    imageText.map.clear();
 }
 
 // FUNCTION: 0x004E29C0
@@ -173,10 +178,77 @@ void ECFileAccess::JPGFileAccess::WriteExifIfAny(ImageTextInfo *arg)
     }
 }
 
+extern CClientOptions *g_ClientOptions;
+
+typedef WStringMap<ECBase::ECString> ImageTextMap;
+typedef ImageTextMap::Map::_Mybase ImageTextTree;
+
+template <> ImageTextTree::_Nodeptr ImageTextTree::_Lbound(const key_type &key) const;
+
+// FUNCTION: 0x004E2F50 std::_Tree<ECBase::ECString>::find
+template ImageTextTree::iterator ImageTextTree::find(const key_type &key);
+
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+{
+    return this->value;
+}
+
+// The image-text lookup adds a found flag to the checked tree iterator.
+// FUNCTION: 0x004E2FD0 WStringMap<ECBase::ECString>::Find
+template ImageTextMap::FindResult ImageTextMap::Find(const ECBase::ECString &key);
+
+static __forceinline ImageTextMap::FindResult CopyImageTextLookup(const ImageTextMap::FindResult &other, bool &found)
+{
+    const ImageTextMap::FindResult::ImageTextLookupIterator position = other.it;
+    found = other.found;
+    return ImageTextMap::FindResult(position, found);
+}
+
+static __forceinline void UploadScreenshot(const ECBase::ECString &name, int kind)
+{
+    LockerUploadRequest request;
+    request.fileName = name;
+    request.description.Assign(L"Screenshot");
+    request.resourceType = 0xce9;
+    request.category = kind;
+    request.directory.Assign(L"");
+    request.overwrite = 1;
+    request.silent = 1;
+    EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(request);
+}
+
+// FUNCTION: 0x004E3030
+void ECFileAccess::JPGFileAccess::PostScreenshotToOnlineFeatures(ImageTextInfo *info)
+{
+    if (!g_ClientOptions || !info || !g_ClientOptions->autoUploadScreenshot.Get() || !EclipseGame::Get())
+        return;
+
+    bool found;
+    ImageTextMap::FindResult result = CopyImageTextLookup(info->Find(L"Type"), found);
+    if (!found)
+        return;
+
+    ECBase::ECString &type = info->GetFoundValue(result);
+    int kind;
+    bool firstMatch = (type == *LocString(0x61bbc).GetText());
+    if (firstMatch)
+    {
+        kind = 5;
+    }
+    else
+    {
+        bool secondMatch = (type == *LocString(0x61bbb).GetText());
+        if (!secondMatch)
+            return;
+        kind = 6;
+    }
+    UploadScreenshot(name, kind);
+}
+
 // FUNCTION: 0x004E3280
 void ECFileAccess::JPGFileAccess::ParseScreenshotInfo(ECBase::ECString *text)
 {
-    imageText.entries.clear();
+    imageText.map.clear();
 
     ECBase::ECDynArray<ECBase::ECString> records(0);
     text->Split(L"~", &records);
@@ -197,7 +269,7 @@ void ECFileAccess::JPGFileAccess::ParseScreenshotInfo(ECBase::ECString *text)
         }
         if (fields.size() > 1)
         {
-            imageText.entries[fields[0]] = fields[1];
+            imageText.map[fields[0]] = fields[1];
         }
         fields.Clear(false);
     }

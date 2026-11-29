@@ -92,24 +92,6 @@ template <int N> ChunkPool<N>::~ChunkPool()
 
 template ChunkPool<160>::~ChunkPool();
 
-// The 8-byte pool's destructor (CCCreature::LockedQueue's base, the member at
-// CCCreature+0x80C): its own body, the generic one above is annotated for <160>.
-template <> void ChunkPool<8>::ReleaseAll(); // out of line; the generic body above is the <160> one
-// FUNCTION: 0x006AF790
-template <> ChunkPool<8>::~ChunkPool()
-{
-    ReleaseAll();
-    unsigned int i = 0;
-    if (chunks.size() > 0)
-    {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < chunks.size());
-    }
-}
-
 // From src/Core/0x006C3AE0_ChunkPool_Grow.cpp
 namespace
 {

@@ -4,6 +4,7 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxMasterBoneList.h"
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArrayBaseCopy.h"
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
 
@@ -700,6 +701,94 @@ int FxArchive::FUN_00A0F010(const FxString *text)
         }
     }
     return result;
+}
+
+// Keep the bucket insertion and string buffer copy bodies visible to VC8.
+// It uses them to prove that the local entry does not escape.
+void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
+
+static __forceinline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
+{
+    return !length ? 0 : static_cast<FxArchive::ClassVersion *>(FxAlloc(length * sizeof(FxArchive::ClassVersion)));
+}
+
+template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
+{
+    data = AllocateClassVersions(length);
+    capacity = length;
+    count = 0;
+}
+
+// FUNCTION: 0x00A09450
+template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
+{
+    FUN_00A1AB10(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+static __forceinline void CopyClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion &source)
+{
+    new (destination) FxArchive::ClassVersion(&source);
+}
+
+// FUNCTION: 0x00A0EE60
+template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::ClassVersion &entry)
+{
+    if (count >= capacity)
+    {
+        unsigned int length;
+        if (capacity == 0)
+            length = 1;
+        else
+            length = capacity * 2;
+        FxArray replacement(length, reserveStorage);
+        for (; replacement.count < count; ++replacement.count)
+            CopyClassVersion(replacement.data + replacement.count, data[replacement.count]);
+        ConstructClassVersion(replacement.data + replacement.count, &entry);
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        ++replacement.count;
+        FxSwap(count, replacement.count);
+    }
+    else
+    {
+        ConstructClassVersion(data + count, &entry);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A0F0A0
+bool FxArchive::ClassVersions::Insert(const char *text, const unsigned short &version)
+{
+    unsigned int hash = 0x1505;
+    unsigned int length = strlen(text);
+    for (unsigned int i = 0; i < length; ++i)
+        hash = hash * 33 + text[i];
+    FxArray<ClassVersion> *bucket = &buckets[hash & 0x7f];
+    ClassVersion *entry = bucket->data;
+    ClassVersion *end = bucket->data + bucket->count;
+    for (;;)
+    {
+        if (entry == end)
+        {
+            if (bucket->count)
+                ++collisions;
+            ++count;
+            FxString name(text, 0xffffffff);
+            ClassVersion item(name, version);
+            bucket->PushBack(item);
+            return true;
+        }
+        if (FUN_00A08DE0(entry->name, text))
+        {
+            ++hits;
+            return false;
+        }
+        ++entry;
+    }
 }
 
 // FUNCTION: 0x00A0F1E0

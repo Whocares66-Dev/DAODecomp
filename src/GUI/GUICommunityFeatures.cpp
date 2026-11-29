@@ -1143,37 +1143,37 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
         ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
         {
             ScopedECString key(L"Hero");
-            ECBase::ECString &v = imageText.entries[key.get()];
+            ECBase::ECString &v = imageText.map[key.get()];
             v = *info->af8.GetValueAddress();
         }
         {
             ScopedECString key(L"HeroClassID");
-            ECBase::ECString &v = imageText.entries[key.get()];
+            ECBase::ECString &v = imageText.map[key.get()];
             v = *info->a120.GetValueAddress();
         }
         {
             ScopedECString key(L"Date");
-            ECBase::ECString &v = imageText.entries[key.get()];
+            ECBase::ECString &v = imageText.map[key.get()];
             v = *info->ad0.GetValueAddress();
         }
         {
             ScopedECString key(L"Description");
-            ECBase::ECString &v = imageText.entries[key.get()];
+            ECBase::ECString &v = imageText.map[key.get()];
             v = *info->aa8.GetValueAddress();
         }
         {
             ScopedECString key(L"Title");
-            ECBase::ECString &v = imageText.entries[key.get()];
+            ECBase::ECString &v = imageText.map[key.get()];
             v = *info->a80.GetValueAddress();
         }
         {
             ScopedECString key(L"Type");
-            ECBase::ECString &v = imageText.entries[key.get()];
+            ECBase::ECString &v = imageText.map[key.get()];
             v = *info->a170.GetValueAddress();
         }
         {
             ScopedECString key(L"Status");
-            ECBase::ECString &v = imageText.entries[key.get()];
+            ECBase::ECString &v = imageText.map[key.get()];
             v = *info->a148.GetValueAddress();
         }
         jpg.WriteExifIfAny(&imageText);
@@ -1226,46 +1226,46 @@ bool GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage(const ::
                 {
                     {
                         ScopedECString key(L"Hero");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->af8.Set(v);
                     }
                     {
                         ScopedECString key(L"HeroClassID");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->a120.Set(v);
                     }
                     {
                         ScopedECString key(L"Date");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->ad0.Set(v);
                     }
                     {
                         ScopedECString key(L"Status");
-                        SetStatusFromLoc(info->a1a8, f.imageText.entries[key.get()], LocString(0x5c000));
+                        SetStatusFromLoc(info->a1a8, f.imageText.map[key.get()], LocString(0x5c000));
                     }
                     {
                         ScopedECString key(L"Title");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->a80.Set(v);
                     }
                     {
                         ScopedECString key(L"Description");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->aa8.Set(v);
                     }
                     {
                         ScopedECString key(L"Type");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->a170.Set(v);
                     }
                     {
                         ScopedECString key(L"Status");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->a148.Set(v);
                     }
                     {
                         ScopedECString key(L"Aspect");
-                        ECBase::ECString &v = f.imageText.entries[key.get()];
+                        ECBase::ECString &v = f.imageText.map[key.get()];
                         info->a198.Set(v.WideToFloat());
                     }
                     info->loaded = true;
@@ -1305,23 +1305,23 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
     ECFileAccess::JPGFileAccess file(&field178, (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
     if (file.handle != (void *)-1 && file.isDragonAgeImage)
     {
-        AssignLocalizedExif(file.imageText.entries, LocString(0x5c000), L"Status");
+        AssignLocalizedExif(file.imageText.map, LocString(0x5c000), L"Status");
         bool isType;
-        isType = EqualsLocalizedExif(file.imageText.entries, LocString(0x61bbc), "Type");
+        isType = EqualsLocalizedExif(file.imageText.map, LocString(0x61bbc), "Type");
         if (isType)
         {
-            AssignLocalizedExif(file.imageText.entries, LocString(0x615f3), "Type");
+            AssignLocalizedExif(file.imageText.map, LocString(0x615f3), "Type");
         }
         if (found != 0)
         {
-            found->af8.Set(ExifValue(file.imageText.entries, L"Hero"));
-            found->a120.Set(ExifValue(file.imageText.entries, L"HeroClassID"));
-            found->ad0.Set(ExifValue(file.imageText.entries, L"Date"));
-            found->a80.Set(ExifValue(file.imageText.entries, L"Title"));
-            found->aa8.Set(ExifValue(file.imageText.entries, L"Description"));
-            found->a170.Set(ExifValue(file.imageText.entries, L"Type"));
+            found->af8.Set(ExifValue(file.imageText.map, L"Hero"));
+            found->a120.Set(ExifValue(file.imageText.map, L"HeroClassID"));
+            found->ad0.Set(ExifValue(file.imageText.map, L"Date"));
+            found->a80.Set(ExifValue(file.imageText.map, L"Title"));
+            found->aa8.Set(ExifValue(file.imageText.map, L"Description"));
+            found->a170.Set(ExifValue(file.imageText.map, L"Type"));
             found->a148.Set(*LocString(0x5c000).GetText());
-            found->a198.Set(ExifValue(file.imageText.entries, L"Aspect").WideToFloat());
+            found->a198.Set(ExifValue(file.imageText.map, L"Aspect").WideToFloat());
             found->a1a8.Set(true);
             found->loaded = true;
             found->a1d8.Set(true);

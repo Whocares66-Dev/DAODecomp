@@ -66,6 +66,7 @@ template <class K, class V> class Map
     Iterator Find(const K &key);               // 0x004FF0E0 (the same body as TryFind)
     bool Contains(const K &key);               // 0x004DF700 (GdaStore)
     bool Insert(const K &key, const V &value); // 0x00533880
+    V &operator[](const K &key);               // 0x00502610 (unsigned int, ECDynArray<Math::Float4>)
     V &ValueOrDefault(const Iterator &i);      // 0x0050B4D0
     // Erase (0x005B8130 <int,?>, ret 4; the library's WStringMap<?>::Erase,
     // INFERRED): when the iterator is valid, the tree's erase(iterator)

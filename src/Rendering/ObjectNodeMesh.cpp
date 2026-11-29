@@ -2,6 +2,7 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/ObjectNodeBone.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -32,6 +33,11 @@ inline GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh()
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_emptyString;
+
+namespace GraphicsStructures
+{
+extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
+}
 
 // This executable symbol takes its sphere receiver in ECX.
 void TransformPositionInPlace();
@@ -548,6 +554,68 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
         children[i]->BakeWorldPlacement();
     }
     baked = 1;
+}
+
+// 0x005C91F0: ECDynArray<T>::Begin (null when empty, else the first element),
+// out of line and folded across element types; UpdateBonePalette calls it.
+template <> inline __declspec(noinline) unsigned int *ECBase::ECDynArray<unsigned int>::Begin()
+{
+    if (!this->empty())
+        return &this->front();
+    return 0;
+}
+template <>
+inline __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
+    GraphicsStructures::ObjectNode *>::Begin()
+{
+    if (!this->empty())
+        return &this->front();
+    return 0;
+}
+
+// FUNCTION: 0x0055B180
+void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
+{
+    if (static_cast<unsigned int>(instanceCount) > 0)
+    {
+        unsigned int stamp = s_frameStamp;
+        if (word1B6 != (unsigned short)stamp)
+        {
+            ECBase::ECDynArray<unsigned int> &boneIndices = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->unk1C0;
+            unsigned int boneCount = boneIndices.InlineSize();
+            unsigned int *bones = boneIndices.Begin();
+            BonePaletteEntry *palette = reinterpret_cast<BonePaletteEntry *>(ptr1B0);
+            ECBase::ECDynArray<ObjectNode *> &nodes = owner->boneNodes;
+            ObjectNode **nodeData = nodes.Begin();
+            unsigned int nodeCount = nodes.InlineSize();
+            unsigned int root = boneCount ? bones[0] : 0;
+            for (unsigned int i = 0; i < boneCount; ++i)
+            {
+                ObjectNode *node;
+                if (bones[i] >= nodeCount)
+                {
+                    node = nodeData[0];
+                }
+                else
+                {
+                    node = nodeData[bones[i]];
+                }
+                if (node == 0)
+                {
+                    node = nodeData[root];
+                }
+                if (node != 0)
+                {
+                    BonePaletteEntry &out = *palette;
+                    const BonePaletteEntry &in =
+                        reinterpret_cast<const BonePaletteEntry &>(static_cast<ObjectNodeBone *>(node)->skinMatrix);
+                    out = in;
+                }
+                ++palette;
+            }
+            word1B6 = (unsigned short)stamp;
+        }
+    }
 }
 
 // From

@@ -1,4 +1,5 @@
 #include "BINK.h"
+#include "BinkVideo.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECString.h"
 #include "ECFileAccess/Aliases.h"
@@ -15,14 +16,7 @@ GraphicsDriver *GetCurrentDriver();
 
 namespace BinkVideo
 {
-void DestroyPlaneTextures(Graphics::GraphicsDriver *driver, void *frameBuffers);
-int CreatePlaneTextures(Graphics::GraphicsDriver *driver, void *frameBuffers);
-void LockPlaneTextures(void *frameBuffers);
-void UnlockPlaneTextures(void *frameBuffers, void *bink);
-void DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int width, int height, float f1, float f2, float f3,
-               float f4, float f5);
 void ReleaseDrawResources(Graphics::GraphicsDriver *driver);
-void CreateDrawResources(Graphics::GraphicsDriver *driver, unsigned int width, unsigned int height);
 } // namespace BinkVideo
 
 extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
@@ -30,8 +24,8 @@ extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);
 extern "C" __declspec(dllimport) void *__stdcall BinkOpenDirectSound(unsigned int param);
 extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(void *open, void *param);
 extern "C" __declspec(dllimport) void __stdcall BinkSetVolume(BINK *bink, int track, int volume);
-extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bink, void *info);
-extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, void *buffers);
+extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bink, BINKFRAMEBUFFERS *info);
+extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, BINKFRAMEBUFFERS *buffers);
 extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, void *summary);
 extern "C" __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
 extern "C" __declspec(dllimport) int __stdcall BinkGoto(BINK *bink, unsigned frame, int flags);
@@ -88,9 +82,9 @@ void Renderer::MoviePlayerInternal::CreateFrameBuffers()
     Multithreading::ScopedLock lock(&mutex, true);
     if (binkHandle != 0 && field4 != 0 && frameBuffers == 0)
     {
-        frameBuffers = ::operator new(0x98);
-        memset(frameBuffers, 0, 0x98);
-        BinkGetFrameBuffersInfo(binkHandle, (char *)frameBuffers + 0x20);
+        frameBuffers = new BinkVideo::FrameBuffers;
+        memset(frameBuffers, 0, sizeof(*frameBuffers));
+        BinkGetFrameBuffersInfo(binkHandle, &frameBuffers->info);
         if (!BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers))
         {
             Stop();
@@ -104,11 +98,11 @@ void Renderer::MoviePlayerInternal::DestroyFrameBuffers()
     Multithreading::ScopedLock lock(&mutex, true);
     if (field4 != 0)
     {
-        void *h = frameBuffers;
+        BinkVideo::FrameBuffers *h = frameBuffers;
         if (h != 0)
         {
-            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), h);
-            delete (char *)frameBuffers;
+            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), h->textures);
+            delete frameBuffers;
             frameBuffers = 0;
         }
     }
@@ -187,7 +181,7 @@ bool Renderer::MoviePlayerInternal::Update(bool noWait)
         }
     }
     BinkVideo::LockPlaneTextures(frameBuffers);
-    BinkRegisterFrameBuffers(binkHandle, (char *)frameBuffers + 0x20);
+    BinkRegisterFrameBuffers(binkHandle, &frameBuffers->info);
     void(__stdcall * doFrame)(BINK *) = BinkDoFrame;
     int(__stdcall * shouldSkip)(BINK *) = BinkShouldSkip;
     void(__stdcall * nextFrame)(BINK *) = BinkNextFrame;
@@ -269,15 +263,15 @@ void Renderer::MoviePlayerInternal::OnDeviceReset()
     {
         if (frameBuffers != 0)
         {
-            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), frameBuffers);
+            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), frameBuffers->textures);
         }
         BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
         BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(), field4->GetDisplaySettings().width,
                                        field4->GetDisplaySettings().height);
         if (frameBuffers != 0 && binkHandle != 0)
         {
-            memset(frameBuffers, 0, 0x98);
-            BinkGetFrameBuffersInfo(binkHandle, (char *)frameBuffers + 0x20);
+            memset(frameBuffers, 0, sizeof(*frameBuffers));
+            BinkGetFrameBuffersInfo(binkHandle, &frameBuffers->info);
             BinkVideo::CreatePlaneTextures(Graphics::GetDirectDriver(), frameBuffers);
             BinkGetSummary(binkHandle, summary);
             unsigned key = BinkGetKeyFrame(binkHandle, summary[9], 2);
@@ -446,4 +440,72 @@ void Renderer::MoviePlayerInternal::ClearPreloaded()
         preloaded.Next(cursor);
     }
     preloaded.map.clear();
+}
+
+namespace ECBase
+{
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+} // namespace ECBase
+
+template <> unsigned int &PreloadedMap::operator[](const ECBase::ECString &);
+template <> PreloadedMap::size_type PreloadedMap::erase(const ECBase::ECString &);
+
+static __forceinline float PixelExtent(int pixels)
+{
+    return static_cast<float>(static_cast<unsigned>(pixels));
+}
+
+// FUNCTION: 0x00469120
+void Renderer::MoviePlayerInternal::OpenMovie(const ECBase::ECString &path, bool loop)
+{
+    Multithreading::ScopedLock lock(&mutex, true);
+    field4C = -1;
+    if (preloaded.HasKey(path))
+    {
+        binkHandle = reinterpret_cast<BINK *>(preloaded.map[path]);
+        preloaded.map.erase(path);
+    }
+    else
+    {
+        binkHandle = static_cast<BINK *>(OpenBink(path, 0x400));
+    }
+    if (!binkHandle)
+    {
+        return;
+    }
+
+    DisplaySettings frame = field4->GetDisplaySettings();
+    float displayWidth = PixelExtent(frame.width);
+    float displayHeight = PixelExtent(frame.height);
+    BINK *bink = binkHandle;
+    field40 = (displayWidth / displayHeight) / (PixelExtent(bink->width) / PixelExtent(bink->height));
+    double ratio = field40;
+    if ((ratio > 1.0f && !cropToFill) || (ratio < 1.0f && cropToFill))
+    {
+        double bound = displayWidth;
+        float scaled = static_cast<float>(displayWidth / ratio);
+        field38 = (bound - scaled) * 0.5;
+        field3C = 0.0f;
+        field30 = (displayWidth / PixelExtent(bink->width)) / field40;
+        field34 = displayHeight / PixelExtent(bink->height);
+    }
+    else
+    {
+        double bound = displayHeight;
+        float scaled = static_cast<float>(displayHeight * ratio);
+        field3C = (bound - scaled) * 0.5;
+        field38 = 0.0f;
+        field30 = displayWidth / PixelExtent(bink->width);
+        field34 = (displayHeight / PixelExtent(bink->height)) * field40;
+    }
+    playing = true;
+    flag46 = loop;
+    unsigned int key = BinkGetKeyFrame(bink, 1, 0x81);
+    if (key > 1)
+    {
+        field4C = key - 1;
+    }
 }

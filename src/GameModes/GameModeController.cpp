@@ -1300,14 +1300,14 @@ static __forceinline ECBase::ECString &AsECString(const ECBase::ECString &s)
 static __forceinline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
                                        const ECBase::ECString &key)
 {
-    ECBase::ECString &dest = info->entries[key];
+    ECBase::ECString &dest = info->map[key];
     dest = *const_cast<LocString &>(value).GetText();
 }
 
 static __forceinline void SetText(ECFileAccess::ImageTextInfo *info, const ECBase::ECString &value,
                                   const ECBase::ECString &key)
 {
-    info->entries[key] = value;
+    info->map[key] = value;
 }
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &key)
@@ -1377,13 +1377,13 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
         }
     }
     ECFileAccess::ImageTextInfo *info = new ECFileAccess::ImageTextInfo(ECBase::ECString());
-    info->entries[L"Hero"] = hero;
-    info->entries[L"Date"] = date;
-    info->entries[L"Type"] = type;
+    info->map[L"Hero"] = hero;
+    info->map[L"Date"] = date;
+    info->map[L"Type"] = type;
     SetLocalized(info, LocString(0x5d925), L"Status");
-    info->entries[L"Description"] = AsECString(msg.description);
-    info->entries[L"Title"] = AsECString(msg.title);
-    info->entries[L"HeroClassID"] = heroClass;
+    info->map[L"Description"] = AsECString(msg.description);
+    info->map[L"Title"] = AsECString(msg.title);
+    info->map[L"HeroClassID"] = heroClass;
     SetText(info, ECBase::ECString(aspect, (const wchar_t *)0), L"Aspect");
     Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), (int)info,
                                     AsECString(msg.screenshotType).size() != 0, -1);

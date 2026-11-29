@@ -1,5 +1,5 @@
 #include <new>
-#include "OC3Ent/Face/FxString.h"
+#include "OC3Ent/Face/FxArrayBaseCopy.h"
 
 // From src/ThirdParty_FaceFX/0x0084C8D0_OC3Ent_Face_FxString_FxString.cpp
 
@@ -60,42 +60,12 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
     return FxWString((const char *)buf.data);
 }
 
-template <class T>
-static __forceinline void CopyFxStringBuffer(OC3Ent::Face::FxArrayBase<T> &destination,
-                                             const OC3Ent::Face::FxArrayBase<T> &src)
-{
-    unsigned int n = src.length;
-    T *p;
-    if (n == 0)
-        p = 0;
-    else
-    {
-        ++n;
-        if (n == 0)
-            p = 0;
-        else
-            p = static_cast<T *>(OC3Ent::Face::FxAlloc(n * sizeof(T)));
-    }
-    destination.data = p;
-    destination.size = n;
-    destination.length = 0;
-    memcpy(destination.data, src.data, src.length * sizeof(T));
-    destination.length = src.length;
-    if (destination.length)
-        destination.data[destination.length] = 0;
-}
-
 template <class T> __forceinline OC3Ent::Face::FxArrayBase<T>::FxArrayBase(const FxArrayBase &src, CopyContents)
 {
     CopyFxStringBuffer(*this, src);
 }
 
-// FUNCTION: 0x00A08C90
-template <class T> OC3Ent::Face::FxArrayBase<T>::FxArrayBase(const FxArrayBase &src)
-{
-    CopyFxStringBuffer(*this, src);
-}
-
+// FUNCTION: 0x00A08C90 OC3Ent::Face::FxArrayBase<char>::FxArrayBase
 template OC3Ent::Face::FxArrayBase<char>::FxArrayBase(const FxArrayBase &);
 
 // The string contains only its buffer, so this copy constructor folds with the buffer copy.

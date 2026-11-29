@@ -32,23 +32,6 @@ __forceinline int PreviousFrame(int count)
     return --count;
 }
 
-__forceinline void *operator new(size_t, char *p) throw()
-{
-    return p;
-}
-struct ValueStorage
-{
-    char bytes[sizeof(ECBase::ECString)];
-    __forceinline ValueStorage()
-    {
-        new (bytes) ECBase::ECString(L"{}");
-    }
-    __forceinline ~ValueStorage()
-    {
-        ((ECBase::ECString *)bytes)->ECBase::ECString::~ECString();
-    }
-};
-
 struct ResumeRecord
 {
     __forceinline ResumeRecord() : flag(0), mode(0), unk08(0), unk0C(-1), dbg(0)
@@ -120,18 +103,16 @@ void ScriptDebugger::ToggleExpanded(ECBase::ECString name)
     int i = 0;
     if (count_7C > 0)
     {
-        int j = 0;
         do
         {
             if (flagsA[i] == 0)
             {
-                if (((ECBase::ECString *)((char *)names + j))->operator==((const ECBase::ECString &)name))
+                if (names[i].operator==(name))
                 {
                     flagsB[i] = (flagsB[i] != 1);
                 }
             }
             ++i;
-            j += 0x1c;
         } while (i < count_7C);
     }
 }
@@ -236,20 +217,18 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
     int result = -1;
     if (localVariableCount > 0)
     {
-        int *p = localScopeStarts;
-        int diff = (int)localScopeEnds - (int)localScopeStarts;
         do
         {
-            result = *(int *)((char *)p + diff);
+            result = localScopeEnds[i];
             bool inScope = false;
             if (result != -1)
             {
-                if (offset >= *p && offset <= result)
+                if (offset >= localScopeStarts[i] && offset <= result)
                 {
                     inScope = true;
                 }
             }
-            else if (*p >= starts[file] && *p < ends[file])
+            else if (localScopeStarts[i] >= starts[file] && localScopeStarts[i] < ends[file])
             {
                 inScope = true;
             }
@@ -263,7 +242,6 @@ int ScriptDebugger::FindNextVariableInScope(int file, int offset, int minStackOf
                 }
             }
             ++i;
-            ++p;
             result = bestIdx;
         } while (i < localVariableCount);
     }
@@ -376,15 +354,14 @@ int ScriptDebugger::FindVariable(void *name, void *type, int stackSlot)
     int i = 0;
     if (count_7C > 0)
     {
-        int off = 0;
         do
         {
             if (flagsA[i] == 0)
             {
-                bool m = ((ECBase::ECString *)((char *)names90 + off))->operator==(*(const ECBase::ECString *)name);
+                bool m = names90[i].operator==(*static_cast<const ECBase::ECString *>(name));
                 if (m)
                 {
-                    m = ((ECBase::ECString *)((char *)types + off))->operator==(*(const ECBase::ECString *)type);
+                    m = types[i].operator==(*static_cast<const ECBase::ECString *>(type));
                     if (m && slots[i] == stackSlot)
                     {
                         return i;
@@ -392,7 +369,6 @@ int ScriptDebugger::FindVariable(void *name, void *type, int stackSlot)
                 }
             }
             i = i + 1;
-            off = off + 0x1c;
         } while (i < count_7C);
     }
     return -1;
@@ -611,27 +587,22 @@ ScriptDebugger::~ScriptDebugger()
 // FUNCTION: 0x00A3E1B0
 int ScriptDebugger::LoadResource(void *name, void *outData, void *outSize, void *ownerArg)
 {
-    const wchar_t *s;
-    if (*(unsigned *)((char *)name + 0x18) >= 8)
+    const ECBase::ECString &resourceName = *static_cast<const ECBase::ECString *>(name);
+    ECBase::ECString fullName(resourceName.c_str());
+    const CVirtualMachine *vm = static_cast<const CVirtualMachine *>(ownerArg);
+    if (vm != 0)
     {
-        s = *(const wchar_t **)((char *)name + 4);
+        fullName.append(vm->sourceExtension);
     }
-    else
-    {
-        s = (const wchar_t *)((char *)name + 4);
-    }
-    ECBase::ECString local2c(s);
-    if (ownerArg != 0)
-    {
-        local2c.append(*(const ECBase::ECString *)((char *)ownerArg + 0x20));
-    }
-    *(Resources *)this = Resources::Find(&local2c, DAT_00AF046C);
-    if (*(int *)this == 0)
+    // SendSource passes its Resources member as the receiver of this call.
+    Resources &resource = *reinterpret_cast<Resources *>(this);
+    resource = Resources::Find(&fullName, DAT_00AF046C);
+    if (resource.resource == 0)
     {
         return -603;
     }
-    *(void **)outData = ((Resources *)this)->Data();
-    *(int *)outSize = ((Resources *)this)->Size();
+    *static_cast<void **>(outData) = resource.Data();
+    *static_cast<int *>(outSize) = resource.Size();
     return 0;
 }
 
@@ -702,9 +673,7 @@ ECBase::ECString ScriptDebugger::GetTypeName(const ECBase::ECString &type)
 // FUNCTION: 0x00A3E500
 ECBase::ECString ScriptDebugger::FormatValue(int slot, const ECBase::ECString &type)
 {
-    CVirtualMachine *vm = (CVirtualMachine *)this;
-    ValueStorage storage;
-    ECBase::ECString &s = *(ECBase::ECString *)storage.bytes;
+    ECBase::ECString s(L"{}");
     char kind[2];
     if (type.size() == 0)
         return s;
@@ -712,22 +681,22 @@ ECBase::ECString ScriptDebugger::FormatValue(int slot, const ECBase::ECString &t
     WideCharToMultiByte(0, 0, type.c_str(), 2, kind, 2, 0, 0);
     if (kind[0] == 'i')
     {
-        vm = *(CVirtualMachine **)vm;
+        CVirtualMachine *vm = owner;
         ECBase::ECString::Format(&s, L"%d", vm->stack.values[slot]);
     }
     else if (kind[0] == 'f')
     {
-        vm = *(CVirtualMachine **)vm;
+        CVirtualMachine *vm = owner;
         ECBase::ECString::Format(&s, L"%f", (double)*(float *)&vm->stack.values[slot]);
     }
     else if (kind[0] == 'o')
     {
-        vm = *(CVirtualMachine **)vm;
+        CVirtualMachine *vm = owner;
         ECBase::ECString::Format(&s, L"%08x", vm->stack.values[slot]);
     }
     else if (kind[0] == 's')
     {
-        vm = *(CVirtualMachine **)vm;
+        CVirtualMachine *vm = owner;
         ECBase::ECString *p = (ECBase::ECString *)vm->stack.values[slot];
         ECBase::ECString::Format(&s, L"%c%s%c", 0x22, p->c_str(), 0x22);
     }
@@ -877,6 +846,184 @@ void ScriptDebugger::SendCallStack()
             frame = FormatFrame(nextFn, nextPC, base);
             base -= nextSize >> 2;
         } while (--index >= 1);
+    }
+}
+
+static __forceinline void WriteInteger(char *const &buffer, int field, int number)
+{
+    buffer[field + 1] = static_cast<unsigned>(number) >> 24;
+    buffer[field + 2] = number >> 16;
+    buffer[field + 3] = number >> 8;
+    buffer[field + 4] = number;
+}
+
+static __forceinline void SendChildren(ScriptDebugger *self, ECBase::ECString *id, ECBase::ECString **labels,
+                                       ECBase::ECString **values, int &count)
+{
+    for (int i = 0; i < count; ++i)
+    {
+        ECBase::ECString child;
+        ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i + 1);
+        ECBase::ECString childType(L"s");
+        self->SendVariable(&child, labels[i], values[i], &childType, -1);
+        delete labels[i];
+        delete values[i];
+    }
+}
+
+// FUNCTION: 0x00A3EDB0
+void ScriptDebugger::SendVariable(ECBase::ECString *id, ECBase::ECString *name, ECBase::ECString *valueText,
+                                  ECBase::ECString *type, int stackSlot)
+{
+    char engine[2];
+    int state = 0;
+    int index = FindVariable(name, type, stackSlot);
+    if (type && type->c_str())
+    {
+        char tag1[2];
+        WideCharToMultiByte(0, 0, type->c_str(), 2, tag1, 2, 0, 0);
+        if (tag1[0] == 'o' || tag1[0] == 'e' || tag1[0] == 't')
+        {
+            state = 1;
+            if (index != -1 && flagsB[index] == 1)
+                state = 2;
+        }
+    }
+    int changed = 0;
+    if (index != -1 && lastVariableValues[index] != valueText)
+        changed = 1;
+
+    buf10[0] = 'G';
+    buf10[1] = '3';
+    buf10[2] = 'L';
+    int idLength = (int)id->size();
+    buf10[3] = 's';
+    WriteInteger(buf10, 3, idLength);
+    memcpy(buf10 + 8, id->ToNarrow().c_str(), idLength);
+
+    int pos = idLength + 8;
+    buf10[pos] = 'i';
+    WriteInteger(buf10, pos, state);
+    pos += 5;
+
+    ECBase::PoolCharString text = valueText->ToNarrow();
+    int length = (int)text.size();
+    buf10[pos] = 's';
+    buf10[pos + 1] = static_cast<unsigned>(length) >> 24;
+    buf10[pos + 2] = length >> 16;
+    buf10[pos + 3] = length >> 8;
+    buf10[pos + 4] = length;
+    memcpy(buf10 + pos + 5, text.c_str(), length);
+    pos += length + 5;
+
+    buf10[pos] = 'i';
+    WriteInteger(buf10, pos, changed);
+    pos += 5;
+    if (length >= 0xFFA - pos)
+        length = 0xFFA - pos;
+    buf10[pos] = 's';
+    buf10[pos + 1] = static_cast<unsigned>(length) >> 24;
+    buf10[pos + 2] = length >> 16;
+    buf10[pos + 3] = length >> 8;
+    buf10[pos + 4] = length;
+    memcpy(buf10 + pos + 5, text.c_str(), length);
+    pos += length + 5;
+    buf10[pos] = 'e';
+    CVirtualMachine *vm = owner;
+    sendLength = ++pos;
+    vm->implementer->SendToDebugger(buf10, pos);
+
+    int slotIndex;
+    if (index == -1)
+    {
+        slotIndex = AllocVariableSlot();
+        flagsA[slotIndex] = 0;
+        flagsB[slotIndex] = 0;
+        slots[slotIndex] = stackSlot;
+    }
+    else
+    {
+        slotIndex = index;
+        slots[slotIndex] = stackSlot;
+    }
+    names90[slotIndex] = *name;
+    types[slotIndex] = *type;
+    names[slotIndex] = *id;
+    lastVariableValues[slotIndex] = *valueText;
+
+    if (type && type->c_str())
+    {
+        WideCharToMultiByte(0, 0, type->c_str(), 2, engine, 2, 0, 0);
+        const char kind = engine[0];
+        if (kind == 'o' || kind == 'e')
+        {
+            int count = 32;
+            ECBase::ECString **labels = new ECBase::ECString *[count];
+            ECBase::ECString **values = new ECBase::ECString *[count];
+            if (kind == 'o')
+            {
+                if (flagsB[slotIndex] == 1)
+                {
+                    if (stackSlot >= 0)
+                    {
+                        owner->implementer->DescribeObject(owner->stack.values[stackSlot], &count, (void **)labels,
+                                                           (void **)values);
+                    }
+                    else
+                    {
+                        unsigned int objectId = 0;
+                        unsigned j = 0;
+                        do
+                        {
+                            char c = static_cast<char>(valueText->c_str()[j]);
+                            int digit = 0;
+                            if ((unsigned char)(c - '0') <= 9)
+                                digit = c - '0';
+                            else if ((unsigned char)(c - 'A') <= 5)
+                                digit = c - 'A' + 10;
+                            else if ((unsigned char)(c - 'a') <= 5)
+                                digit = c - 'a' + 10;
+                            objectId = objectId * 16 + digit;
+                            ++j;
+                        } while (j < 8);
+                        CVirtualMachine *vm = owner;
+                        vm->implementer->DescribeObject(objectId, &count, (void **)labels, (void **)values);
+                    }
+                    SendChildren(this, id, labels, values, count);
+                }
+            }
+            else if (kind == 'e' && flagsB[slotIndex] == 1)
+            {
+                char tag3[3];
+                WideCharToMultiByte(0, 0, type->c_str(), 3, tag3, 3, 0, 0);
+                owner->implementer->DescribeGameDefinedStructure(tag3[1] - '0', (void *)owner->stack.values[stackSlot],
+                                                                 &count, (void **)labels, (void **)values);
+                SendChildren(this, id, labels, values, count);
+            }
+            delete[] labels;
+            delete[] values;
+        }
+    }
+    seenInFrame[slotIndex] = 1;
+    if (type && type->c_str())
+    {
+        WideCharToMultiByte(0, 0, type->c_str(), 2, engine, 2, 0, 0);
+        if (engine[0] == 't')
+        {
+            flagsB[slotIndex] = 1;
+            int tuple = _wtoi(type->c_str() + 1);
+            int count = structMemberCounts[tuple];
+            int offset = 0;
+            for (int i = 0; i < count; ++i)
+            {
+                ECBase::ECString child;
+                ECBase::ECString::Format(&child, L"%s.%d", id->c_str(), i);
+                int slot = stackSlot + (offset >> 2);
+                ECBase::ECString value = FormatValue(slot, structMemberTypes[tuple][i]);
+                SendVariable(&child, &structMemberNames[tuple][i], &value, &structMemberTypes[tuple][i], slot);
+                offset += GetTypeSize(structMemberTypes[tuple][i]);
+            }
+        }
     }
 }
 

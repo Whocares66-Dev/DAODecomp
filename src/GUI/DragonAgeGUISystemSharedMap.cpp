@@ -16,16 +16,19 @@ template <> void std::vector<float>::resize(unsigned int);
 
 namespace GUI
 {
+// This aggregate keeps the output pointer on the stack under VC8 fastcall.
 struct MapOutput
 {
-    float *p;
+    float *value;
 };
-float *__fastcall WorldToMapPosition(DragonAgeGUISystem *, MapOutput, float, float);
+// Both calls at 0x00610D50 pass the GUI system in ECX and three stack arguments.
+__declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *system, MapOutput output, float x,
+                                                          float y);
 } // namespace GUI
 
-// Same-TU partner: 0x0060BDE0 (from src/GUI/DragonAgeGUISystem.cpp)
-float *GUI::DragonAgeGUISystem::ClampToMapRadius(float *out, float x, float y, float cx, float cy, float radius,
-                                                 bool *inside)
+// FUNCTION: 0x0060BDE0
+inline __declspec(noinline) float *GUI::DragonAgeGUISystem::ClampToMapRadius(float *out, float x, float y, float cx,
+                                                                             float cy, float radius, bool *inside)
 {
     float local_34 = x;
     float local_38 = y;
@@ -88,7 +91,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
     GuiMovie *movie = scaleformManager->FindMovie(*scene->filename.GetValueAddress());
     if (!movie)
         return;
-    float &timer = reinterpret_cast<float &>(field158);
+    float &timer = field158;
     double delta = dt;
     _ReadWriteBarrier();
     timer = (float)(delta + timer);
@@ -127,7 +130,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
                 float radius = sceneId == 42 ? 73.0f : 0.0f;
                 bool inside = true;
                 float *q = ClampToMapRadius(&out.x, pos.x, pos.y, center.x, center.y, radius, &inside);
-                *(__m128 *)&pos = *(__m128 *)q;
+                pos.v = *reinterpret_cast<const __m128 *>(q);
                 unsigned int id = c->CGameObject_data.Get();
                 s_creatureIds[i + 1] = id;
                 s_creaturePositions[(i + 1) * 3] = pos.x;
@@ -156,3 +159,31 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, void *creatu
         movie->Invoke("MiniMap.Instance.UpdateMinimap", 0, 0, 0);
     timer = 0;
 }
+
+namespace GUI
+{
+
+// FUNCTION: 0x0060CA10
+__declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *, MapOutput output, float x, float y)
+{
+    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+    float a = area->minimapLeft.Get();
+    area = g_clientExoApp->GetControlledCreatureArea();
+    float b = area->minimapTop.Get();
+    area = g_clientExoApp->GetControlledCreatureArea();
+    float c = area->minimapRight.Get();
+    area = g_clientExoApp->GetControlledCreatureArea();
+    float d = area->minimapBottom.Get();
+    area = g_clientExoApp->GetControlledCreatureArea();
+    float e = area->mapPixelsX;
+    area = g_clientExoApp->GetControlledCreatureArea();
+    float t = (x - a) / (c - a);
+    float *o = output.value;
+    o[0] = t * e;
+    float t2 = (y - b) / (d - b);
+    o[1] = t2 * area->mapPixelsY;
+    o[2] = 0.0f;
+    return o;
+}
+
+} // namespace GUI

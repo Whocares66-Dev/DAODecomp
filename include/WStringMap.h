@@ -123,6 +123,47 @@ template <class T> class WStringMap
     Map map;               // +0x00
     ECBase::ECString name; // +0x0C
     T defaultValue;        // +0x28
+
+  protected:
+    WStringMap();
+};
+
+// The image-text lookup copies the node before the checked iterator's owner.
+template <> struct WStringMap<ECBase::ECString>::FindResult
+{
+    typedef WStringMap<ECBase::ECString>::Map::iterator MapIterator;
+
+    class ImageTextLookupIterator : public MapIterator
+    {
+      public:
+        __forceinline ImageTextLookupIterator()
+        {
+        }
+
+        __forceinline ImageTextLookupIterator(const MapIterator &other) : MapIterator(other)
+        {
+        }
+
+        __forceinline ImageTextLookupIterator(const ImageTextLookupIterator &other)
+        {
+            this->_Ptr = other._Mynode();
+            std::_Iterator_base_secure::operator=(other);
+        }
+
+        using MapIterator::operator=;
+    };
+
+    ImageTextLookupIterator it;
+    bool found;
+
+    __forceinline FindResult()
+    {
+    }
+
+    __forceinline FindResult(const ImageTextLookupIterator &position, bool succeeded)
+        : it(position), found(succeeded)
+    {
+    }
 };
 
 // The unsigned-keyed form (formerly UIntMap here) is the engine Map<unsigned

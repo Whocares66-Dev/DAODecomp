@@ -262,6 +262,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     float GetFadeTargetAlpha();                                  // 0x00695A60
     float GetInteractionRadius();                                // 0x006953D0
     void *GetNameText();                                         // 0x00640310
+    void SetNameText(ECBase::ECString *text); // 0x00616BF0 (folded: Stub::SetAttribute_0xD4): sets
+                                              // nameAttribute's text, then notifies
     int GetPlayingAnimation();                                   // 0x006956B0
     Command *GetPreviousCommand();                               // 0x0073C5E0: previousCommand (+0x2C8)
     unsigned int GetUnavailableLevels();                         // 0x00695240

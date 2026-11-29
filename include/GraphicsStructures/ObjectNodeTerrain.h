@@ -39,7 +39,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual void *GetBoundingSphere();                           // 0x00537D70
     virtual void GetWorldTranslationXYZ(float *out);             // secondary table thunk 0x005B2430
     virtual bool slot1E();                                       // secondary table thunk 0x005B2450
-    ObjectNodeTerrain(void *owner, void *blueprint);             // 0x005B2720
+    ObjectNodeTerrain(Object *owner, ObjectNodeBlueprint *blueprint);             // 0x005B2720
     virtual ~ObjectNodeTerrain();                                // slot 0, 0x005B2700 (body 0x005B2300)
     virtual void CollectResourceFootprint(void *visitor);        // 0x005B2210
     virtual void GetMemoryFootprint(int *size, int *shared);     // 0x005B1F50

@@ -6,7 +6,7 @@
 #include "MeleeRings.h"
 #include "ChunkPool.h"
 #include "Resources.h"
-#include <hash_map>
+#include "ECBase/ECHashParams.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "ItemPossessor.h"
 #include "DefaultSet.h"
@@ -93,7 +93,7 @@ class CCCreature : public CCObject, public ItemPossessor
     };
     // the creature's sound set: a hash map of the set's entries, its name and the
     // default entry (0x48 bytes)
-    typedef stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> > SoundSetCompare;
+    typedef ECBase::ECHashParams<ECBase::ECString> SoundSetCompare;
     typedef stdext::hash_map<ECBase::ECString, Resources, SoundSetCompare> SoundSetMap;
     // what ForScript_InteractWithObject 0x006A9390 stores (its a3..a6) and
     // QueueInteractCommand 0x006A3920 passes on, 16 bytes at +0xC74: a class

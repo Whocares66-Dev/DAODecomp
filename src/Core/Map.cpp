@@ -7,6 +7,7 @@
 typedef Map<unsigned int, RefHandle> HandleMap;
 typedef ECBase::ECDynArray<Math::Float4> FloatArray;
 typedef std::map<unsigned int, FloatArray>::_Mybase FloatArrayTree;
+typedef Map<unsigned int, FloatArray> FloatArrayMap;
 typedef Map<int, ECBase::ECDynArray<int> *> SoundSetMap;
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 typedef SoundSetMap::Tree::_Mybase SoundSetTree;
@@ -18,6 +19,19 @@ template <> void SoundSetTree::_Erase(_Nodeptr);
 template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(const FloatArray &);
 template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int);
 template <> FloatArray &ECBase::ECDynArray<Math::Float4>::operator=(const FloatArray &);
+
+// Keep hinted insert out of line under the real tree specialization.
+// FUNCTION: 0x00502060 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::Float4>>>::insert
+template __declspec(noinline) FloatArrayTree::iterator FloatArrayTree::insert(FloatArrayTree::iterator,
+                                                                              const FloatArrayTree::value_type &);
+
+template __forceinline FloatArray &FloatArrayMap::Tree::operator[](const unsigned int &);
+
+// FUNCTION: 0x00502610
+template <> FloatArray &FloatArrayMap::operator[](const unsigned int &key)
+{
+    return entries[key];
+}
 
 // FUNCTION: 0x004FF0E0
 template <> HandleMap::Iterator HandleMap::Find(const unsigned int &key)

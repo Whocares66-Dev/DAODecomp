@@ -91,8 +91,10 @@ template <> void std::vector<void *>::push_back(void *const &value);
 extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "World.h"
 #include "WideStringStream.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/Field.h"
 // Out of line in the exe (CCObject::StepCommands calls both).
-template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *); // 0x00520660
+template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);   // 0x00520660
 template <> WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
@@ -2369,6 +2371,129 @@ void CCObject::SetSceneControlled(unsigned int scene)
     }
     scene = CGameObject_data.Get();
     DAT_00C33C6C.RemoveValue(scene);
+}
+
+// FUNCTION: 0x00698ED0
+int CCObject::LoadFromStruct(void *saveStruct)
+{
+    Gff4::BlockRef *s = static_cast<Gff4::BlockRef *>(saveStruct);
+    if (s->block)
+    {
+        SetPosition(static_cast<const Math::Vector4f *>(s->ReadVector3ById(&Quaternion(), 4, &position)), false);
+        if (s->HasField(5))
+        {
+            placementRotation = s->GetQuaternion(5, placementRotation);
+            SetOrientation(reinterpret_cast<const __m128 *>(
+                placementRotation.GetYAxis(reinterpret_cast<Vector3 *>(&Math::Vector4f()))));
+        }
+        if (s->HasField(0x3f80) && GetAnimation())
+        {
+            unsigned int def = 0;
+            unsigned int id = s->GetRawDword(0x3f80, &def);
+            GetAnimation()->nextAnimId = id;
+            ECBase::ECString tree(L"");
+            ECBase::ECString name(L"");
+            GetAnimation()->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, &name, &tree, true);
+        }
+        if (EffectsHolder::HasEffectListField(s))
+            SEffectsHolder::ReadFromSave(0, 0, s);
+        if (s->HasField(0x3f49))
+        {
+            unsigned char d = active;
+            active = s->GetUInt8(0x3f49, &d) != 0;
+        }
+        if (s->HasField(0x3f5c))
+        {
+            unsigned char d = (unsigned char)immortal;
+            immortal = s->GetUInt8(0x3f5c, &d) != 0;
+        }
+        if (s->HasField(0x3f7a))
+        {
+            unsigned char d = plot;
+            plot = s->GetUInt8(0x3f7a, &d) != 0;
+        }
+        if (ScriptVariableTable::SaveStructHasList(s))
+            scriptVariables.ReadFromSave(s, 0, true);
+        if (s->HasField(0x3f5d))
+        {
+            void *const d = 0;
+            ECBase::ECString v = s->GetStringById(0x3f5d, &d);
+            if (!v.empty() && v != &eventScriptName)
+            {
+                eventScriptName = v;
+                eventScriptSet = 1;
+            }
+        }
+        if (s->HasField(0x3f7f))
+        {
+            Gff4::Field *field = static_cast<Gff4::Field *>(s->GetField(0x3f7f));
+            if (field)
+            {
+                if (field->typeWord == 14)
+                {
+                    ECBase::ECString v = s->GetStringById(0x3f7f, L"");
+                    if (!v.empty())
+                        SetNameText(&v);
+                }
+                else
+                {
+                    LocString v;
+                    v = s->GetTlkString(0x3f7f, v);
+                    ForScript_SetLocName(v);
+                }
+            }
+        }
+        ECBase::ECString res;
+        if (s->HasField(3))
+        {
+            void *const d = 0;
+            res = s->GetStringById(3, &d);
+        }
+        wsA = res;
+        void *const d = 0;
+        ECBase::ECString tag = s->GetStringById(0x3f5e, &d);
+        if (!!tag.empty())
+            tag = res;
+        if (tag != &tagText)
+            SetTag(&tag);
+        teamId = s->GetRawDword(0x4045, (unsigned int *)&teamId);
+        if (s->HasField(0x3f86))
+            interactionRadius = s->GetFloat(0x3f86, interactionRadius);
+        if (static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave)
+        {
+            if (s->HasField(0x4151))
+            {
+                Gff4::BlockRef list;
+                s->GetStructListField(&list, 0x4151);
+                if (list.block && list.GetListCount() > 0)
+                {
+                    AIMaster *ai = g_clientExoApp->aiMaster;
+                    CSCommandHandler *h = ai->commandHandler;
+                    for (unsigned int i = 0; i < list.GetListCount(); ++i)
+                    {
+                        Gff4::BlockRef item;
+                        list.GetStructListElement(&item, i);
+                        if (item.block)
+                        {
+                            Command *c = h->NewCommand();
+                            if (c->Read(0, 0, item))
+                                commandQueue.push_back(c);
+                            else
+                                h->pool.Release(&c);
+                        }
+                    }
+                }
+            }
+            if (s->HasField(0x4164) && currentActionQueue)
+            {
+                Gff4::BlockRef item = s->GetStructField(0x4164);
+                if (item.block)
+                    currentActionQueue->Read(&item);
+            }
+        }
+        return 1;
+    }
+    return 0;
 }
 
 // From src/Game/0x00699EB0_CCObject_SetFacingAngle.cpp

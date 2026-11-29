@@ -116,6 +116,10 @@ class FxArchive
         ClassVersion() : name()
         {
         }
+        __forceinline ClassVersion(const FxString &text, const unsigned short &classVersion)
+            : name(text, FxString::CopyBuffer()), version(classVersion)
+        {
+        }
         ClassVersion(const ClassVersion &source) : name(source.name, FxString::CopyBuffer()), version(source.version)
         {
         }

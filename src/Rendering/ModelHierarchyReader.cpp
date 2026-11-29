@@ -8,6 +8,7 @@
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"
 #include "Gff4/ImageView.h"
+#include "Gff4/Field.h"
 #include "Gff4/StructReader.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -16,6 +17,7 @@
 #include "GraphicsStructures/SpawnVolumeBox.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Gff4/ListPtr.h"
+#include "Gff4/ListReader.h"
 #include "Resources.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
@@ -293,6 +295,8 @@ template <> void std::vector<GraphicsStructures::ModelExport>::resize(unsigned i
 template <> GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back();
 // out of line in the exe (0x0058E340)
 template <> void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
+// out of line in the exe (0x0058E290)
+template <> void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
 
 // FUNCTION: 0x0058C850
 bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
@@ -2728,4 +2732,210 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
     path->pop_back();
     return node;
+}
+
+// Inline in the original: ReadClothMeshGroup (0x0058ECE0) destroys its bounds
+// without a call.
+inline Math::Sphere::~Sphere()
+{
+}
+inline Math::CollisionObject::~CollisionObject()
+{
+}
+
+// Same-unit bodies: ReadClothMeshGroup's register use needs them visible here
+// (out of line at 0x004E4300 and 0x00A485A0).
+inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *field, unsigned int *value)
+{
+    if (field)
+    {
+        unsigned int buf[2];
+        ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(buf));
+        char *data = reinterpret_cast<char *>(header) + header->dataBase;
+        return ReadDwordAt(data, static_cast<Field *>(field)->unk08 + static_cast<unsigned int>(dataPtr - data));
+    }
+    return *value;
+}
+inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
+{
+    Field *field = static_cast<Field *>(valueRef);
+    ListPointer *list = static_cast<ListPointer *>(out);
+    if (field)
+    {
+        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
+        if (offset != (unsigned int)-1)
+        {
+            unsigned int buf[2];
+            ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(buf));
+            list->data = reinterpret_cast<char *>(header) + header->dataBase;
+            list->offset = offset;
+            return out;
+        }
+    }
+    list->data = 0;
+    list->offset = (unsigned int)-1;
+    return out;
+}
+
+static __forceinline Gff4::Field *FindClothField_58ECE0(Gff4::StructReader &reader, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return reader.GetTemplateView(&view)->FindFieldById(id);
+}
+static __forceinline unsigned int ReadClothDword_58ECE0(Gff4::StructReader &reader, unsigned int id,
+                                                        const unsigned int &fallback = 0)
+{
+    return reader.ReadDword(FindClothField_58ECE0(reader, id), const_cast<unsigned int *>(&fallback));
+}
+static __forceinline void ReadClothBoundsVector_58ECE0(Gff4::StructReader &bounds, unsigned int id, Math::Vector4f &dst)
+{
+    __declspec(align(16)) Math::Vector4f v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    v.w = 1.0f;
+    __declspec(align(16)) Math::Vector4f out;
+    bounds.ReadFloatVector4(&out, FindClothField_58ECE0(bounds, id), &v.x);
+    v.x = out.x;
+    v.y = out.y;
+    v.z = out.z;
+    v.w = out.w;
+    v.NormalizeW();
+    dst.v = v.v;
+}
+
+// FUNCTION: 0x0058ECE0
+bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructReader *reader,
+                                                                  ObjectNodeClothBlueprint *clothBlueprint)
+{
+    fieldIds.push_back(14);
+    ECBase::ECDynArray<unsigned int> *path = &fieldIds;
+    MeshChunk *mesh = new MeshChunk;
+    if (!mesh)
+        return false;
+    clothBlueprint->sim = mesh;
+    mesh->name =
+        (reader->*reinterpret_cast<StringValueReader>(&Gff4::StructReader::ReadWStringById))(6000, ECBase::ECString());
+    mesh->vertexSize = ReadClothDword_58ECE0(*reader, 8000);
+    mesh->vertexCount = mesh->storedVertexCount = ReadClothDword_58ECE0(*reader, 8001);
+    mesh->indexCount = ReadClothDword_58ECE0(*reader, 8002);
+    mesh->primitiveType = ReadClothDword_58ECE0(*reader, 8003);
+    mesh->indexFormat = ReadClothDword_58ECE0(*reader, 8004);
+    {
+        Gff4::StructReader::ListPointer indices;
+        reader->MakeListReader(&indices, FindClothField_58ECE0(*reader, 8022));
+        Gff4::StructReader::ListPointer vertices;
+        reader->MakeListReader(&vertices, FindClothField_58ECE0(*reader, 8023));
+        unsigned int size;
+        if (indices.data && indices.offset != -1)
+            size = *reinterpret_cast<unsigned int *>(indices.data + indices.offset);
+        else
+            size = 0;
+        mesh->indexData = ::operator new(size);
+        memcpy(mesh->indexData, indices.data + indices.offset + 4, size);
+        size = vertices.data && vertices.offset != -1
+                   ? *reinterpret_cast<unsigned int *>(vertices.data + vertices.offset)
+                   : 0;
+        mesh->vertexData = ::operator new(size);
+        memcpy(mesh->vertexData, vertices.data + vertices.offset + 4, size);
+    }
+    Gff4::StructReader bounds = reader->GetStructField(FindClothField_58ECE0(*reader, 8020));
+    Math::AABB box;
+    Math::Sphere sphere;
+    ReadClothBoundsVector_58ECE0(bounds, 8017, box.min);
+    ReadClothBoundsVector_58ECE0(bounds, 8018, box.max);
+    {
+        __declspec(align(16)) Math::Vector4f v;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
+        v.w = 1.0f;
+        __declspec(align(16)) Math::Vector4f out;
+        bounds.ReadFloatVector4(&out, FindClothField_58ECE0(bounds, 8019), &v.x);
+        sphere.SetCenterRadius(&out);
+    }
+    mesh->SetBounds(&sphere, &box);
+    Gff4::ListReader list;
+    reader->ReadList(&list, FindClothField_58ECE0(*reader, 8025));
+    const unsigned int count = list.first ? *list.first : 0;
+    mesh->vertexElements = new VertexElement[count];
+    unsigned int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            VertexElement *element = &mesh->vertexElements[i];
+            Gff4::StructReader item = list.GetStructElement(i);
+            element->stream = ReadClothDword_58ECE0(item, 8026);
+            element->offset = ReadClothDword_58ECE0(item, 8027);
+            element->type = ReadClothDword_58ECE0(item, 8028);
+            element->usage = ReadClothDword_58ECE0(item, 8029);
+            element->usageIndex = ReadClothDword_58ECE0(item, 8030);
+            element->method = ReadClothDword_58ECE0(item, 8031);
+            ++i;
+        } while (i < count);
+    }
+    if (path->InlineSize() != 0)
+        path->RawLastRef() = path->RawLast() - 1;
+    return true;
+}
+
+namespace Gff4
+{
+unsigned short ReadUInt16At(unsigned char *base, int offset); // 0x0058C600
+}
+
+// FUNCTION: 0x0058F8E0
+bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::StructReader *reader,
+                                                                       SpawnVolumeMesh *mesh)
+{
+    Math::Vector4f buf;
+    // aligned scratch for VectorUA4f::SetFromVector3W (no constructor runs)
+    Math::Vector4f homogeneous;
+    Gff4::StructReader::ListPointer list;
+
+    unsigned int count;
+    unsigned char isTriangles;
+    {
+        unsigned int defaultCount = 0;
+        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x181d);
+        count = reader->ReadDword(field, &defaultCount);
+    }
+    {
+        unsigned char defaultTriangles = 0;
+        Gff4::Field *field = reader->GetTemplateView(&buf)->FindFieldById(0x1818);
+        isTriangles = reader->ReadByte(field, &defaultTriangles);
+    }
+    if (isTriangles)
+    {
+        unsigned int triangleCount = count / 3;
+        mesh->tris.resize(triangleCount);
+        reader->MakeListReader(&list, reader->GetTemplateView(&buf)->FindFieldById(8));
+        if (triangleCount > 0)
+        {
+            unsigned int i = 0;
+            do
+            {
+                TriangleIndices16 *t = mesh->tris.GetOrDefault(i);
+                unsigned char *data = reinterpret_cast<unsigned char *>(list.data);
+                t->unk0 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 4);
+                t->unk2 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 6);
+                t->unk4 = Gff4::ReadUInt16At(data, list.offset + i * 6 + 8);
+            } while (++i < triangleCount);
+        }
+    }
+    else
+    {
+        Array<Math::Vector4f> *verts = &mesh->verts;
+        mesh->verts.SetSize(count);
+        reader->MakeListReader(&list, reader->GetTemplateView(&buf)->FindFieldById(0x10));
+        for (unsigned int i = 0; i < count; i++)
+        {
+            Gff4::CopyFloatVector3(&buf.x, list.data, list.offset + i * 0x10 + 4);
+            reinterpret_cast<Vector3 *>(&(*verts)[i])
+                ->FromVector4Homogeneous(
+                    reinterpret_cast<Math::VectorUA4f *>(&homogeneous)->SetFromVector3W(&buf.x, 0.0f));
+        }
+    }
+    return true;
 }

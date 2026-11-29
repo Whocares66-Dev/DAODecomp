@@ -119,6 +119,36 @@ void GUI::GUILogin::ResetAccountCreationChoices()
     i1f0.Set(0);
 }
 
+// FUNCTION: 0x0061AC20
+void GUI::GUILogin::Close()
+{
+    GUIScene::Close();
+    if (!s2e0.GetValueAddress()->empty())
+    {
+        if (EclipseGame::Get() != 0)
+        {
+            EclipseGame *game = EclipseGame::Get();
+            const OnlineFeatures *features = game->GetOnlineFeatures();
+            if (features->storeAvailable != 0)
+            {
+                game = EclipseGame::Get();
+                features = game->GetOnlineFeatures();
+                ContentManager *target = features->contentManager2;
+                if (target != 0)
+                {
+                    BuyDownloadMessage message;
+                    message.name = *s2e0.GetValueAddress();
+                    Messages::Send(&message, target);
+                }
+            }
+        }
+        if (!flag308)
+        {
+            s2e0.Set(L"");
+        }
+    }
+}
+
 // FUNCTION: 0x0061AD40
 bool GUI::GUILogin::HandleMessage_DoLoginMessage(void *message)
 {

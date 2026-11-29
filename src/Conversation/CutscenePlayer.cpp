@@ -43,6 +43,9 @@
 #include "LodManager.h"
 #include "IAreaLayout.h"
 #include "IGUISystem.h"
+#include "CCPlaceable.h"
+#include "Animation/AnimationManager.h"
+#include "Renderer/FrameBufferEffects.h"
 #include "GameModeController.h"
 #include "GameModeMovie.h"
 
@@ -336,11 +339,11 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         facing.angle = facing.angle * 0.017453279346227646;
         Quaternion *orientation = placement.q.FromAxisAngle(&up.x, facing.angle);
         SetStage(&placement.pos, orientation);
-        *reinterpret_cast<Resources *>(&stageResource) = Resources::Find(&stageResRef, DAT_00AF046C);
-        if (reinterpret_cast<Resources *>(&stageResource)->resource != 0)
+        stageResource = Resources::Find(&stageResRef, DAT_00AF046C);
+        if (stageResource.resource != 0)
         {
-            unsigned int sz = reinterpret_cast<Resources *>(&stageResource)->Size();
-            stageData = reinterpret_cast<Resources *>(&stageResource)->Data();
+            unsigned int sz = stageResource.Size();
+            stageData = stageResource.Data();
             stageSize = sz;
         }
         return true;
@@ -642,6 +645,192 @@ void *CutscenePlayer::AddActor(void *gff4Struct)
     gff4Struct = actor;
     delete actor;
     return 0;
+}
+
+extern float g_shadowRangeOverrideSq;
+
+// FUNCTION: 0x007E10A0
+CutscenePlayer::~CutscenePlayer()
+{
+    struct __declspec(align(16))
+    {
+        Math::Vector4f facing, position;
+        Vector3 forward;
+        int pad0;
+        Vector3 oldFacing;
+        int pad1;
+        Vector3 pitchFacing;
+        int pad2;
+        Vector3 oldPosition;
+        int pad3;
+        Vector3 yawFacing;
+        int pad4;
+        Quaternion orientation;
+        Vector3 finalPos;
+        int pad5;
+        Vector3 placePosition;
+        int pad6;
+        Math::Vector4f restoreFacing;
+        Math::Vector4f restorePosition;
+    } vectors;
+    struct __declspec(align(16)) VectorResults
+    {
+        Math::Vector4f rotated;
+        Quaternion yaw;
+        Math::Vector4f normalized;
+        Math::Vector4f facing;
+        __forceinline VectorResults()
+        {
+        }
+    };
+    const VectorResults &temporaryResults = VectorResults();
+    VectorResults &results = const_cast<VectorResults &>(temporaryResults);
+    state = 7;
+    unsigned int i = 0;
+    while (i < actors.size())
+    {
+        actors[i]->Reset();
+        ++i;
+    }
+    for (i = 0; i < actors.size(); ++i)
+    {
+        if (actors[i])
+        {
+            delete actors[i];
+            actors[i] = 0;
+        }
+    }
+    lodCurves.DeleteAll(false);
+    unsigned int count = soundProjects.size();
+    for (i = 0; i < count; ++i)
+        SoundManager::Get()->UnloadProject(&soundProjects[i], 0);
+    if (g_clientExoApp)
+    {
+        for (i = 0; i < bindRecords.size(); ++i)
+        {
+            BindRecord &record = bindRecords[i];
+            CCObject *object = g_clientExoApp->GetObjectById(record.objectId);
+            if (object)
+            {
+                object->notHeldByCutscene = true;
+                CCCreature *creature = object->GetCreature();
+                CCPlaceable *placeable = object->AsPlaceable();
+                if (creature || placeable)
+                {
+                    if (savedScene)
+                    {
+                        object->ResetVisualState();
+                        object->AddToScene(savedScene);
+                    }
+                    if (!record.putBack && !placeable)
+                    {
+                        vectors.position.v = object->position.v;
+                        vectors.facing.v = object->orientation.v;
+                        vectors.oldPosition.CopyXYZ(&record.position);
+                        if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&vectors.position), &vectors.oldPosition))
+                        {
+                            vectors.oldFacing.CopyXYZ(&record.facing);
+                            if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&vectors.facing), &vectors.oldFacing))
+                            {
+                                vectors.finalPos.CopyXYZ(&record.finalPos);
+                                vectors.position.v = _mm_add_ps(
+                                    stagePosition.v,
+                                    Quaternion::RotateVector(&results.rotated, &stageOrientation, &vectors.finalPos)
+                                        ->v);
+                                Quaternion::Multiply(&vectors.orientation, stageOrientation, record.finalOri);
+                                vectors.forward.x = 0.0f;
+                                vectors.forward.y = 1.0f;
+                                vectors.forward.z = 0.0f;
+                                vectors.facing.v =
+                                    Quaternion::RotateVector(&results.facing, &vectors.orientation, &vectors.forward)
+                                        ->v;
+                                vectors.facing.z = 0.0f;
+                                vectors.facing.v = Vector3::Normalized(&results.normalized, &vectors.facing)->v;
+                                object->SetPosition(&vectors.position, true);
+                                object->SetOrientation(&vectors.facing.v);
+                                if (creature && creature->Area())
+                                {
+                                    CCArea *creatureArea = creature->Area();
+                                    creature->ReattachAreasOfEffect(&vectors.position,
+                                                                    creatureArea->CGameObject_data.Get());
+                                }
+                                goto restored;
+                            }
+                        }
+                        object->SetPosition(&vectors.position, true);
+                    }
+                    else
+                    {
+                        reinterpret_cast<Vector3 &>(vectors.restorePosition).CopyXYZ(&record.position);
+                        object->SetPosition(&vectors.restorePosition, true);
+                        reinterpret_cast<Vector3 &>(vectors.restoreFacing).CopyXYZ(&record.facing);
+                        object->SetOrientation(&vectors.restoreFacing.v);
+                    }
+                restored:
+                    object->SetModelRoom();
+                    if (placeable)
+                    {
+                        vectors.placePosition.CopyXYZ(&record.position);
+                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                            ->SetPlaceXYZ(&vectors.placePosition.x);
+                        vectors.pitchFacing.CopyXYZ(&record.facing);
+                        vectors.yawFacing.CopyXYZ(&record.facing);
+                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                            ->SetOrientation(
+                                Quaternion::FromYawPitchRoll(&results.yaw, Vector3::ToAngle(vectors.yawFacing),
+                                                             Vector3::Elevation(&vectors.pitchFacing), 0.0f));
+                        static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                            ->AsAnimatable()
+                            ->RemoveAllAnimationTrees();
+                        for (std::vector<ECBase::ECString>::iterator it = record.animationTreeNames.begin();
+                             it != record.animationTreeNames.end(); ++it)
+                        {
+                            Animation::AnimationManager *manager = Animation::AnimationManager::Get();
+                            Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
+                                manager->GetTree(*it + L".anb");
+                            if (tree.target)
+                                static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetModelObject())
+                                    ->AsAnimatable()
+                                    ->AddAnimationTree(tree);
+                        }
+                    }
+                    UnbindObject(object);
+                }
+            }
+        }
+    }
+    if (savedScene)
+    {
+        EclipseGame::Get()->SetCurrentScene(savedScene);
+        savedScene = 0;
+    }
+    if (scene)
+    {
+        Renderer::LightManagerDefault *manager = static_cast<Renderer::LightManagerDefault *>(scene->GetManager(1));
+        manager->useLightSubsets = true;
+        manager->MarkLayoutChanged();
+    }
+    if (ownsScene)
+    {
+        EclipseGame::Get()->DestroyScene(scene);
+        scene = 0;
+    }
+    if (area)
+    {
+        area->ResumeAfterCutscene();
+        EC::ChunkManager *manager = area->chunkManager_658;
+        if (manager)
+        {
+            manager->useViewers = true;
+            manager->f580 = false;
+        }
+    }
+    if (g_clientExoApp)
+        g_clientExoApp->guiSystem->CloseScene(0x21);
+    if (g_currentFrameBufferEffects)
+        g_currentFrameBufferEffects->enabled = true;
+    g_shadowRangeOverrideSq = savedShadowRangeSq;
+    g_graphics->ClearCutsceneRunning();
 }
 
 static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)

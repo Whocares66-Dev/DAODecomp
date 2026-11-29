@@ -4,6 +4,9 @@
 // through the graphics driver. Signatures from the matched definitions
 // (src/*/0x004D68D0..0x004D7540); the statics are
 // BinkVideo::s_alphaPs*/s_noAlphaPs* (0x00C2C04C..0x00C2C06C).
+#include "BINK.h"
+#include <stddef.h>
+
 namespace Graphics
 {
 class GraphicsDriver;
@@ -12,6 +15,15 @@ class Texture2D;
 
 namespace BinkVideo
 {
+struct FrameBuffers
+{
+    Graphics::Texture2D *textures[8];
+    BINKFRAMEBUFFERS info;
+};
+
+typedef char FrameBuffers_off_info[offsetof(FrameBuffers, info) == 0x20 ? 1 : -1];
+typedef char FrameBuffers_size[sizeof(FrameBuffers) == 0x98 ? 1 : -1];
+
 void DestroyPlaneTextures(Graphics::GraphicsDriver *driver,
                           Graphics::Texture2D **frameBuffers); // 0x004D68D0
 int CreatePlaneTextures(Graphics::GraphicsDriver *device,

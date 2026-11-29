@@ -207,7 +207,4 @@ NameRegistry::Entry44::~Entry44()
 }
 
 // From src/Core/0x00A322A0_NameRegistry_Entry40_Entry40.cpp
-// FUNCTION: 0x00A322A0
-NameRegistry::Entry40::~Entry40()
-{
-}
+// FUNCTION: 0x00A322A0 NameRegistry::Entry40::~Entry40

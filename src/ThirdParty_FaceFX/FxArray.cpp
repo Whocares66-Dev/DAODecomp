@@ -32,21 +32,6 @@ template <> __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int rese
     count = 0;
 }
 
-void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion *source);
-void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
-
-static __forceinline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
-{
-    return !length ? 0 : static_cast<FxArchive::ClassVersion *>(FxAlloc(length * sizeof(FxArchive::ClassVersion)));
-}
-
-template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
-{
-    data = AllocateClassVersions(length);
-    capacity = length;
-    count = 0;
-}
-
 template <class T> static __forceinline void ConstructInline(T *destination, const T &source)
 {
     new (destination) T(&source);
@@ -234,16 +219,6 @@ FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)
         ::new (destination) FxFaceGraphNodeUserProperty(*source);
         ++count;
     }
-}
-
-// FUNCTION: 0x00A09450
-template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
-{
-    FUN_00A1AB10(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
 // FUNCTION: 0x00A0A120
@@ -659,32 +634,6 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
     else
     {
         ConstructArchiveNameEntry(&data[count], value);
-        ++count;
-    }
-}
-
-// FUNCTION: 0x00A0EE60
-template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::ClassVersion &entry)
-{
-    if (count >= capacity)
-    {
-        unsigned int length;
-        if (capacity == 0)
-            length = 1;
-        else
-            length = capacity * 2;
-        FxArray replacement(length, reserveStorage);
-        for (; replacement.count < count; ++replacement.count)
-            ConstructInline(replacement.data + replacement.count, data[replacement.count]);
-        ConstructClassVersion(replacement.data + replacement.count, &entry);
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        ++replacement.count;
-        FxSwap(count, replacement.count);
-    }
-    else
-    {
-        ConstructClassVersion(data + count, &entry);
         ++count;
     }
 }
@@ -1338,8 +1287,8 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
 }
 
 // FUNCTION: 0x00A1B180
-template <> FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other)
-    : FxArrayStorage<FxCompiledFaceGraphLink>(other.count)
+template <>
+FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other) : FxArrayStorage<FxCompiledFaceGraphLink>(other.count)
 {
     while (count < other.count)
     {

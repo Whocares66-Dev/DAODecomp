@@ -1,6 +1,8 @@
 #include "NoWinClassMacros.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "ScriptVariableTable.h"
+#include "StringMap.h"
 
 // Out-of-line STL / ECDynArray specializations matching the exe's call
 // boundaries. Must appear before headers that instantiate ECDynArray<unsigned
@@ -41,13 +43,52 @@ template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 }
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 
+// The creature-pool constructor folds with another StringMap instantiation.
+typedef ECBase::ECDynArray<unsigned int> AreaIdList;
+typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
+typedef PoolStringMap::Map::_Mybase PoolHash;
+typedef PoolHash::_Mylist PoolHashList;
+typedef PoolHash::_Myvec PoolHashBuckets;
+template <> PoolHashList::_Nodeptr PoolHashList::_Buynode();
+template <> PoolHashList::~list();
+template <> void PoolHashBuckets::_Construct_n(size_type, const value_type &);
+
+typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
+    PoolHashTraits;
+// The stock comparator has no state to copy.
+template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
+{
+}
+
+// FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
+template __declspec(noinline) PoolHash::_Hash(const key_compare &, const allocator_type &);
+
+template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultValue(value)
+{
+}
+
+template <> std::vector<ScriptVariable> &std::vector<ScriptVariable>::operator=(const std::vector<ScriptVariable> &);
+template <> __declspec(nothrow) void std::vector<ScriptVariable>::_Tidy();
+
+// The script bucket array takes this constructor by address.
+// FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<ScriptVariable>::ECDynArray(
+    const ECBase::ECDynArray<ScriptVariable> &other)
+{
+    std::vector<ScriptVariable>::operator=(other);
+}
+
 class CCCreature;
 template <> std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
 #include "CCArea.h"
 
-// The room-door map constructor is emitted in the map translation unit.
-extern template Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> >::Map(ECBase::ECDynArray<unsigned int>);
+template <>
+__forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
+{
+}
+
 #include "ObjectTimer.h"
 #include "SoundManager.h"
 #include "OnMinimapScaleChangedMessage.h"
@@ -105,8 +146,8 @@ extern template Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> >::Map(ECBase:
 #include <xmmintrin.h>
 #include "CCParty.h"
 #include "ExploredAreaMap.h"
+#include "PooledList.h"
 #include "TexManager/DDSResourceHelper.h"
-#include "ScriptVariableTable.h"
 #include <vector>
 #include "Math/Sphere.h"
 #include <new>
@@ -144,6 +185,7 @@ extern template Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> >::Map(ECBase:
 #include "CameraRig.h"
 #include "CCWayPoint.h"
 #include "SmartData/TokenManager.h"
+#include "VfxManager.h"
 #include "AIMaster.h"
 #include <float.h>
 #include <algorithm>
@@ -233,11 +275,30 @@ template <> __forceinline ECBase::ECDynArray<CCPlaceable *>::~ECDynArray()
 template <> __declspec(nothrow) void std::vector<CCPlaceable *>::_Tidy();
 template <> bool std::vector<CCPlaceable *>::empty() const;
 template <> ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(unsigned int);
+template <> std::vector<CCArea::StageEntry>::~vector();
 template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 {
 }
 template <> void std::vector<CCArea::StageEntry>::_Tidy();
 template <> void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
+template <> std::vector<PooledVfx>::vector(const std::vector<PooledVfx> &);
+template <>
+__forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
+    : std::vector<PooledVfx>(other)
+{
+}
+
+template <>
+std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(const std::vector<CCArea::StageEntry> &);
+
+// FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
+    const ECBase::ECDynArray<CCArea::StageEntry> &other)
+{
+    std::vector<CCArea::StageEntry>::operator=(other);
+}
+
 template <> ECBase::ECDynArray<PooledVfx>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<PooledVfx>::~ECDynArray()
 {
@@ -4270,3 +4331,124 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
     }
     return true;
 }
+
+template <> void std::map<int, TeamMap *>::clear();
+
+// The expansion list uses the pooled-list owner cleanup.
+inline Container12::~Container12()
+{
+    reinterpret_cast<PooledList *>(this)->~PooledList();
+}
+
+static __forceinline bool IsCurrentAreaToken(CCArea *self, const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    return manager->GetObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name))) ==
+           static_cast<SmartData::SmartObject *>(self);
+}
+
+static __forceinline void ClearAreaToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+// FUNCTION: 0x0068A7E0
+CCArea::~CCArea()
+{
+    for (unsigned i = 0; i < PooledVfxCount(pooledVfx); ++i)
+    {
+        unsigned objectId = PooledVfxAt(pooledVfx, i)->key;
+        CCObject *obj = g_clientExoApp->GetObjectById(objectId);
+        if (obj && obj->GetCreature())
+            obj->GetCreature()->pooledVfxHandle = -1;
+        VfxManager::Get()->Remove(PooledVfxAt(pooledVfx, i)->handle, false);
+    }
+    pooledVfx.Clear(false);
+    if (IsCurrentAreaToken(this, L"Area"))
+    {
+        ClearAreaToken(L"Area");
+    }
+    DestroyContents();
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    objects->RemoveObject(CGameObject_data.Get());
+    unsigned id = CGameObject_data.Get();
+    VfxManager::Get()->RemoveEffectsOfObject(id, false);
+    if (currentEvent)
+    {
+        delete currentEvent;
+        currentEvent = 0;
+    }
+    if (redirectedEvent)
+    {
+        delete redirectedEvent;
+        redirectedEvent = 0;
+    }
+    if (objectTimer)
+    {
+        delete objectTimer;
+        objectTimer = 0;
+    }
+    {
+        Graphics::ISceneInstance *areaScene = scene;
+        EclipseGame::Get()->DestroyScene(areaScene);
+    }
+    if (physicsTriggerReport)
+        delete physicsTriggerReport;
+    if (frameEffects)
+    {
+        SetCurrentFrameEffects(false);
+        delete frameEffects;
+        frameEffects = 0;
+        Renderer::FrameBufferEffects::ClearAreaColorCurve();
+    }
+    if (chunkManager_658)
+    {
+        delete chunkManager_658;
+        chunkManager_658 = 0;
+    }
+    RemoveAllEffectsAndDropQuiet();
+    if (effectList)
+    {
+        delete effectList;
+        effectList = 0;
+    }
+    if (exploredMap)
+    {
+        delete exploredMap;
+        exploredMap = 0;
+    }
+    creaturePools.ClearAndDeleteValues();
+    teamMaps.entries.clear();
+    VfxManager::Get()->ReleaseListedEffects();
+    reverbPreset.Assign(L"");
+    ApplyReverbPreset(0.0f);
+    if (reverbTriggersNow)
+    {
+        delete reverbTriggersNow;
+        reverbTriggersNow = 0;
+    }
+    if (reverbTriggersBefore)
+    {
+        delete reverbTriggersBefore;
+        reverbTriggersBefore = 0;
+    }
+}
+
+// Folded with 0x005CB3F0 (annotated in src/Core/StringMap.cpp).
+NamedHashMap::NamedHashMap(AreaIdList *value) : Base(value)
+{
+}
+
+typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
+template <> RoomDoorTree::_Nodeptr RoomDoorTree::_Buynode();
+template <> AreaIdList &AreaIdList::operator=(const AreaIdList &);
+
+// Folded with 0x006889D0 (annotated in src/Core/Map.cpp).
+RoomDoorMap::RoomDoorMap(AreaIdList ids)
+{
+    defaultValue = ids;
+}
+
+// Clone emits CCArea's compiler-generated copy constructor.
+// FUNCTION: 0x0068C1E0 CCArea::CCArea
