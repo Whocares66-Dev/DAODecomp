@@ -20,8 +20,12 @@ extern CClientExoApp *g_clientExoApp;
 
 template <> unsigned int std::vector<CCItem *>::size() const;
 template <> bool std::vector<CCItem *>::empty() const;
-template <> void std::vector<CCItem *>::push_back(CCItem *const &value);
 template <> void std::vector<void *>::push_back(void *const &value);
+
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+{
+    return this->value;
+}
 
 static __forceinline bool IterValid(const ItemIteratorHandle &it)
 {
@@ -31,6 +35,11 @@ static __forceinline bool IterValid(const ItemIteratorHandle &it)
 static __forceinline CCItem *IterCurrent(const ItemIteratorHandle &it)
 {
     return it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
+}
+
+static __forceinline int IterCurrentId(const ItemIteratorHandle &it)
+{
+    return it.handle ? static_cast<ItemIteratorImpl *>(it)->CurrentId() : -1;
 }
 
 static __forceinline void IterNext(const ItemIteratorHandle &it)
@@ -483,6 +492,100 @@ ItemMove ItemLocation::RemoveItemFromItsLocation(CCItem *item, int count)
             result.success = 1;
             result.item = item;
         }
+    }
+    return result;
+}
+
+// FUNCTION: 0x00762240
+ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
+{
+    ItemMove result;
+    if (item)
+    {
+        result.key = location;
+        result.item = item;
+        bool skipStacking = (g_inventoryFlags & 1) != 0;
+
+        CCItem *existing = GetItemAt(location);
+        if (!skipStacking && (!existing || (unsigned char)item->CanStack(existing)))
+        {
+            if (existing)
+            {
+                if (existing->MergeStack(item))
+                {
+                    item->ForScript_DestroyObject(0);
+                    result.item = existing;
+                    result.itemChanged = true;
+                    result.success = true;
+                }
+                else
+                {
+                    ItemLocationKey alternative = FindLocationForOrInvalid(result.item);
+                    if (!SameKey(alternative, location))
+                        return TryAddItem(result.item, this, alternative);
+                    if (vf1C())
+                    {
+                        result.item = existing;
+                        result.success = true;
+                        result.itemChanged = true;
+                        result.displaced.push_back(item);
+                    }
+                }
+            }
+
+            if (!result.success)
+            {
+                ItemIteratorHandle it(this);
+                while (IterValid(it))
+                {
+                    CCItem *current = it.handle ? static_cast<ItemIteratorImpl *>(it)->Current() : 0;
+                    if (current)
+                    {
+                        int id = IterCurrentId(it);
+                        if (id != item->CGameObject_data.Get() && (unsigned char)item->CanStack(current) &&
+                            current->MergeStack(item))
+                        {
+                            item->ForScript_DestroyObject(0);
+                            result.item = current;
+                            result.success = true;
+                            result.itemChanged = true;
+                            break;
+                        }
+                    }
+                    IterNext(it);
+                }
+            }
+        }
+
+        if (!result.success)
+        {
+            if (vf1C())
+            {
+                CCItem *occupant = GetItemAt(location);
+                if (occupant)
+                {
+                    if (CanRemoveChecked(occupant))
+                    {
+                        Remove(occupant, -1);
+                        result.displaced.push_back(occupant);
+                    }
+                    else
+                    {
+                        result.success = false;
+                        return result;
+                    }
+                }
+            }
+            AddAt(item, location);
+            result.item = item;
+            result.success = true;
+        }
+
+        result.item->location = this;
+        OnItemAdded(&result);
+        ItemPossessor *possessor = g_clientExoApp->GetItemPossessorById(ownerId);
+        if (possessor)
+            possessor->OnItemAdded(result.item);
     }
     return result;
 }

@@ -427,6 +427,97 @@ int EffectsManager::RemoveVisualEffectKeep(SEffectsHolder *holder, CGameEffect *
 }
 
 // From src/Game/0x007A0520_EffectsManager_RemoveAreaOfEffect.cpp
+// FUNCTION: 0x007A0230
+int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effect)
+{
+    CCArea *area;
+    unsigned int ownerId = holder->Get();
+    CGameObject *owner = g_clientExoApp->GetGameObjectById(ownerId);
+    int stationary = 1;
+    Math::Vector4f position;
+    Math::Vector4f orientation;
+    if (effect != 0 && owner != 0)
+    {
+        area = reinterpret_cast<CCArea *>(owner->AsArea());
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+        orientation.x = 0.0f;
+        orientation.y = 0.0f;
+        orientation.z = 0.0f;
+        if (area != 0)
+        {
+            position.v = effect->GetVector(0)->v;
+            orientation.v = effect->GetVector(1)->v;
+        }
+        else
+        {
+            CCObject *object = reinterpret_cast<CCObject *>(owner->AsObject());
+            if (object != 0)
+            {
+                stationary = 0;
+                area = object->GetArea();
+                position.v = object->position.v;
+                orientation.v = object->orientation.v;
+            }
+        }
+        const unsigned instanceId = effect->aoeObjectId;
+        if (instanceId != 0xffffffffu)
+        {
+            if (area != 0)
+            {
+                StartEffectVisual(holder, effect, reinterpret_cast<int>(&position));
+                unsigned areaOfEffectId = effect->aoeObjectId;
+                CCAreaOfEffectObject *found =
+                    static_cast<CCAreaOfEffectObject *>(g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId));
+                if (found != 0 && found->attachedToId == -1)
+                {
+                    found->AttachToObject(ownerId);
+                }
+            }
+            return 3;
+        }
+        if (area != 0)
+        {
+            StartEffectVisual(holder, effect, reinterpret_cast<int>(&position));
+            CCAreaOfEffectObject *aoe = new CCAreaOfEffectObject(instanceId);
+            aoe->SetCreatorId(effect->creatorId);
+            int areaId = effect->GetInteger(0);
+            aoe->stationary = stationary;
+            aoe->SetAreaEffectId(areaId);
+            int abilityId = effect->abilityId;
+            aoe->abilityId = abilityId;
+            {
+                ECBase::ECString eventScript(*effect->GetString(0));
+                if (!eventScript.empty())
+                {
+                    aoe->SetEventScript(effect->GetString(0));
+                }
+                aoe->AttachToObject(ownerId);
+                int notify = holder->notify;
+                int eventWasEnabled = aoe->IsEventEnabled(8);
+                aoe->SetEventEnabled(8, notify);
+                aoe->SetOrientation(&orientation.v);
+                aoe->SetLocation(area, &position, 0);
+                aoe->SetEventEnabled(8, eventWasEnabled);
+                int effectId = effect->id;
+                aoe->effectId = effectId;
+                effect->SetObject(0, aoe->CGameObject_data.Get());
+                effect->aoeObjectId = aoe->CGameObject_data.Get();
+                unsigned creatorId = effect->creatorId;
+                CGameObject *creator = g_clientExoApp->GetGameObjectById(creatorId);
+                if (creator != 0 && creator->AsObject() == 0)
+                {
+                    aoe->SetCreatorId(0xffffffff);
+                }
+            }
+            return 0;
+        }
+        return (holder->notify == 0) ? 3 : 1;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x007A0520
 int EffectsManager::RemoveAreaOfEffect(SEffectsHolder *holder, CGameEffect *effect)
 {

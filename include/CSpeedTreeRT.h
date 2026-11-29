@@ -101,8 +101,8 @@ class CSpeedTreeRT
         unsigned int unk0C;
         const char ***frondMaps;
         const char **compositeMaps;
-        unsigned int unk18;
-        char *shadow; // +0x1C
+        const char **billboardMaps; // +0x18, BuildBillboards reads the diffuse and normal map paths.
+        char *shadow;               // +0x1C
     };
     class SLodValues
     {
@@ -116,16 +116,16 @@ class CSpeedTreeRT
         SLodValues();
     };
     void GetGeometry(SGeometry &geometry, unsigned int kind); // 0x0090A3FE
-    void GetMapBank(SMapBank &maps) const;                     // 0x0090A476
-    EWindMethod GetBranchWindMethod() const;                   // 0x0090A4B8
-    ELightingMethod GetBranchLightingMethod() const;           // 0x0090A4BE
-    unsigned int GetNumLeafLodLevels() const; // 0x0090A404 (speedtreert.dll import; the dll's
-                                              // mangled names are ...QBE: const)
-    int GetNumBranchLodLevels() const;        // 0x0090A55A
-    int GetNumFrondLodLevels() const;         // 0x0090A560
-    void DeleteBranchGeometry();              // 0x0090A416
-    void DeleteFrondGeometry();               // 0x0090A410
-    void DeleteLeafGeometry();                // 0x0090A40A
+    void GetMapBank(SMapBank &maps) const;                    // 0x0090A476
+    EWindMethod GetBranchWindMethod() const;                  // 0x0090A4B8
+    ELightingMethod GetBranchLightingMethod() const;          // 0x0090A4BE
+    unsigned int GetNumLeafLodLevels() const;                 // 0x0090A404 (speedtreert.dll import; the dll's
+                                                              // mangled names are ...QBE: const)
+    int GetNumBranchLodLevels() const;                        // 0x0090A55A
+    int GetNumFrondLodLevels() const;                         // 0x0090A560
+    void DeleteBranchGeometry();                              // 0x0090A416
+    void DeleteFrondGeometry();                               // 0x0090A410
+    void DeleteLeafGeometry();                                // 0x0090A40A
     void GetLodValues(SLodValues *, float);
     void GetBoundingBox(float *);
     int GetNumCollisionObjects();

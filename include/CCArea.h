@@ -125,6 +125,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
   public:
     void RemoveCreature(KDCreatureNode *node, void *creature); // 0x0067B4F0
     void RemoveFromCreatureTree(void *creature);               // 0x0067D0F0
+    void WriteToSave();                                        // 0x00683C80
     void RestoreStateOnObjects();                              // 0x0067C0D0
     void GetReverbPresetAtPoint(float *point,
                                 ECBase::ECString *outName); // 0x0067DCB0

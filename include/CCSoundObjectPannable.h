@@ -14,9 +14,9 @@ class CCSoundObjectPannable : public CCSoundObject
     virtual ~CCSoundObjectPannable()
     {
     }
-    virtual void AIUpdate(float seconds); // slot 88, 0x007C2EE0
-    virtual void AsSoundObjectPannable(); // CGameObject slot 17, folded Stub::ReturnThis 0x0079AF30
-    virtual int CreateEventInstance();    // slot 112, 0x007C2750
+    virtual void AIUpdate(float seconds);                   // slot 88, 0x007C2EE0
+    virtual CCSoundObjectPannable *AsSoundObjectPannable(); // CGameObject slot 17, folded Stub::ReturnThis 0x0079AF30
+    virtual int CreateEventInstance();                      // slot 112, 0x007C2750
 
     float unk4B0;                      // +0x4B0
     float unk4B4;                      // +0x4B4

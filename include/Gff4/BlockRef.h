@@ -95,7 +95,7 @@ class BlockRef
                                  unsigned long long *defaultValue);  // 0x00643ED0
     float GetFloat(unsigned int fieldId, const float &defaultValue); // 0x006315C0
     void *ReadVector3ById(void *out, unsigned int label,
-                          void *defaultValue); // 0x005FF7A0
+                          void *defaultValue);                                      // 0x005FF7A0
     Quaternion GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue); // 0x00697C10
     ECBase::ECString GetStringById(unsigned int id,
                                    const ECBase::ECString &defaultValue);                     // 0x00479960
@@ -143,6 +143,7 @@ class BlockRef
     void *AppendStructListElement(void *outRef);                 // 0x004DD910
     void *GetStructListElement(void *out, unsigned int index);   // 0x004DB2E0
     void *GetGenericListElement(void *out, unsigned int index);  // 0x004DA1C0
+    RefOut GetGenericListElement(unsigned int index);            // 0x004DA1C0
     void SetListUInt8(unsigned int index, unsigned char *value); // 0x004782F0
     unsigned char GetListElementByte(int index);                 // 0x0047C940
     void SetListElementDword(int index, int *value);             // 0x0067BAD0
@@ -153,9 +154,9 @@ class BlockRef
                                const float *vec3);               // 0x00799C30
     void *GetListElementVector3(float *out, unsigned int index); // 0x0079A770
     void SetListElementVector4(unsigned int index,
-                               const void *vec4);                  // 0x00A5A960
+                               const void *vec4);            // 0x00A5A960
     Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330
-    void SetListElementString(int index, void *str);               // 0x0069BE50
-    ECBase::ECString GetListElementString(int index);              // 0x0069BDE0
+    void SetListElementString(int index, void *str);         // 0x0069BE50
+    ECBase::ECString GetListElementString(int index);        // 0x0069BDE0
 };
 } // namespace Gff4
