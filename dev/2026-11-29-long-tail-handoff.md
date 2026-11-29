@@ -42,7 +42,22 @@ Best recorded scores (`scratch/<ADDR>/best.cpp`). Notes in each `scratch/<ADDR>/
   0x0099F520 1722 (regressed from 1599 after header updates), 0x0044CD90 2651, 0x00828400 3962,
   0x00A301B0 4759.
 
-Interrupted workers made no further recorded progress beyond the table above (re-scored at handoff).
+### Progress recovered from the 16 interrupted workers
+
+A first re-score checked only `best.cpp`/`candidate.cpp` and missed this. A full scan of all 1,259 probe
+files those workers touched found these improvements, now promoted to `scratch/<ADDR>/best.cpp`
+(previous best kept as `best.prev.cpp`) and re-verified in place:
+
+| Address | Before | Now | Source probe |
+|---|---|---|---|
+| 0x00A48900 AreaGridEntry::Load | 125 | **9** | `_k_c3_origin_copy.cpp` |
+| 0x0044CD90 ProtoSSLParseCertificate | 2651 | **299** | `test_iA2.cpp` |
+| 0x0099F520 GFxFontManager::FindOrCreateHandle | 1722 | **1394** | `probe_work/meter_1/unit.cpp` |
+| 0x0084F550 FacialAnimationPlayer::ApplyPose | 867 | **785** | `my_work/v4fade_vol.cpp` (uses `volatile`: clean up before integrating) |
+| 0x0068E250 GameModeDialog::ShowLine | 729 | **714** | `forensics/diag_u9_fvec.cpp` |
+| 0x007FB570 FilteredGroupedItemView::Refresh | 537 | **529** | `best.cpp` (uses `volatile`/`_ReadWriteBarrier`: clean up) |
+
+No other probe beat its recorded best (all scores: `scratch/_rescore.json`).
 
 ## Next steps
 1. Resume decompilation waves on the lists above (start with the within-10 tier).
