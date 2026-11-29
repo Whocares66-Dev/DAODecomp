@@ -10,7 +10,7 @@
 class DeathblowParams
 {
   public:
-    DeathblowParams(); // 0x00742D60
+    __declspec(nothrow) DeathblowParams(); // 0x00742D60
 
     int field0;                        // +0x00: -1 (0x00742D6C)
     unsigned char field4;              // +0x04: cleared

@@ -2,6 +2,8 @@
 #include "XMLParser3000/XMLNodeBuilder.h"
 namespace GraphicsStructures
 {
+class Morph;
+
 class MorphBuilderXML : public XMLParser3000::XMLNodeBuilder
 {
   public:
@@ -16,8 +18,8 @@ class MorphBuilderXML : public XMLParser3000::XMLNodeBuilder
     bool Load(const void *resourceHandle);    // 0x00589B20
     // GFF4 overload (address library misnames it GraphicsStructures::Morph::Load;
     // takes MorphBuilderXML* this).
-    bool FUN_005895D0(const void *pair);
-    char *unk10;
+    bool FUN_005895D0(const void *source); // 0x005895D0
+    Morph *morph;
     void *owner;
     int unk18;
 };

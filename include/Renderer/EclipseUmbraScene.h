@@ -91,8 +91,7 @@ class EclipseUmbraScene
                                            // 0x0045C8E0 calls GetPosition, GetForward, GetUp
     Umbra::SphereModel *unitSphereModel;   // +0x2C
     Math::Vector4f viewPosition;           // +0x30
-    unsigned int gui3dMaskLow;             // +0x40
-    unsigned int gui3dMaskHigh;            // +0x44
+    unsigned __int64 gui3dMask;            // +0x40 "3dgui" material categories
     float cutoff;                          // +0x48
     unsigned char cutoffEnabled;           // +0x4C
     unsigned char renderingSuspended;      // +0x4D

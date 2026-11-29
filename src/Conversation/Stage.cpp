@@ -618,3 +618,71 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
     actor->SetModelPlace(reinterpret_cast<Math::Vector4f *>(field_0x70), true);
     actor->SetStageLocalOrientation(*reinterpret_cast<const Quaternion *>(field_0x80), true);
 }
+
+#include <intrin.h>
+
+template <> void *ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::At(unsigned int);
+
+static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamera *self)
+{
+    EC::Cutscene::Actor *owner = self->actor;
+    CutscenePlayer *player = owner->player;
+    _ReadBarrier();
+    const Gff4::ImageHeader *header = static_cast<const Gff4::ImageHeader *>(player->stageData);
+    if (!header || player->stageSize <= sizeof(Gff4::ImageHeader) || header->words[0] != 0x20464647)
+        return;
+    if (self->firstFrame)
+    {
+        if (header->words[1] != 0x302e3456)
+            return;
+    }
+    else if (header->words[1] != 0x302e3456)
+    {
+        return;
+    }
+
+    if (self->flag45)
+    {
+        EC::Cutscene::Actor *henchman = player->henchmanActor;
+        if (henchman)
+        {
+            ECBase::ECDynArray<EC::Cutscene::Actor::Action *> &actions = henchman->actions;
+            for (unsigned index = 0; index < actions.size(); ++index)
+            {
+                if (actions[index]->type == 0x19)
+                {
+                    EC::Cutscene::Actor::Action *action =
+                        *static_cast<EC::Cutscene::Actor::Action **>(actions.At(index));
+                    const ECBase::ECString &place =
+                        static_cast<EC::Cutscene::Actor::ActionJumpToPlace *>(action)->field_0x28;
+                    self->name =
+                        reinterpret_cast<Stage *>(&self->actor->player->stageData)->GetPlaceDefaultCamera(place);
+                    break;
+                }
+            }
+        }
+        else
+        {
+            self->name.Assign(L"");
+        }
+    }
+    else if (self->flag44)
+    {
+        self->name = reinterpret_cast<Stage *>(&owner->player->stageData)->GetPlaceDefaultCamera(self->name);
+    }
+    self->PlaceStageCamera();
+}
+
+// FUNCTION: 0x007DF2F0
+void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
+{
+    if (!flag46)
+    {
+        InitStageCamera(this);
+        flag46 = true;
+    }
+
+    actor->SetModelPlace(&position, true);
+    actor->SetOrientation(orientation, true);
+    actor->fov = fov;
+}

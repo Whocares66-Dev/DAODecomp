@@ -1,3 +1,127 @@
+#include "ECBase/ECDynArray.h"
+template <> ECBase::ECDynArray<unsigned>::ECDynArray(unsigned);
+template <> void std::vector<unsigned>::_Tidy() throw();
+template <> void std::vector<int>::_Tidy() throw();
+template <> __forceinline std::vector<unsigned>::~vector() throw()
+{
+    _Tidy();
+}
+template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
+{
+}
+template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
+{
+}
+template <> void *ECBase::ECDynArray<unsigned>::At(unsigned);
+template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
+{
+    return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
+}
+
+template <> ECBase::ECDynArray<int>::ECDynArray(unsigned);
+#include "SaveGame.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/FieldIds.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "CCPlayer.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCModule.h"
+#include "CCArea.h"
+#include "CreatureProperty.h"
+#include "Inventory.h"
+#include "Money.h"
+#include "Equipment.h"
+#include "CCItem.h"
+#include "ItemIteratorHandle.h"
+#include <time.h>
+#include <string.h>
+
+template <> __forceinline ECBase::PoolCharString::~basic_string()
+{
+    _Tidy(true);
+}
+
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+{
+    return this->value;
+}
+
+using ECBase::ECString;
+using Gff4::BlockRef;
+
+static __forceinline void SetText(BlockRef &item, unsigned field, const ECString &value)
+{
+    item.SetStringById(field, const_cast<ECString *>(&value));
+}
+
+static __forceinline void SetInt(BlockRef &item, unsigned field, int value)
+{
+    int v = value;
+    item.SetInt32(field, &v);
+}
+
+static __forceinline void SetUInt(BlockRef &item, unsigned field, unsigned value)
+{
+    unsigned v = value;
+    item.SetUInt32(field, &v);
+}
+
+static __forceinline BlockRef AppendEntry(BlockRef &list)
+{
+    BlockRef added, entry;
+    list.AppendStructListElement(&added);
+    list.GetStructListElement(&entry, list.GetListCount() - 1);
+    return entry;
+}
+
+static __forceinline float PropertyValue(CreatureProperties &properties, unsigned id, bool current)
+{
+    float value;
+    if (id < properties.size() && properties[id] != 0)
+        value = current ? (*properties.GetProperty(id))->GetCurrent() : (*properties.GetProperty(id))->GetTotal();
+    else
+        value = 0.0f;
+    return value;
+}
+
+static __forceinline void SetUInt64(BlockRef &item, unsigned field, const unsigned __int64 &value)
+{
+    item.SetUInt64(field, const_cast<unsigned __int64 *>(&value));
+}
+
+static __forceinline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
+{
+    return c->inventory.Get()->money;
+}
+
+static __forceinline int GetMoneyTotal(Money *m)
+{
+    return m->total.Get();
+}
+
+static __forceinline void AdvanceItem(ItemIteratorHandle &it)
+{
+    if (it.handle)
+        it.handle->Next();
+}
+
+static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
+{
+    for (unsigned i = 0; i < storedIds.size(); ++i)
+    {
+        unsigned id = item->CGameObject_data.Get();
+        if (id == storedIds[i])
+            return true;
+    }
+    return false;
+}
+
 #include "SaveGame.h"
 #include "Gff4/RootedFile.h"
 #include "ECBase/ECString.h"
@@ -1676,5 +1800,189 @@ void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECS
     {
         delete metadata;
         metaFile = 0;
+    }
+}
+
+// VC8 uses both bodies to determine that the final property ID can share a stack slot.
+// SAMEUNIT: 0x00474E10
+inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+{
+    const unsigned int word = *value;
+    memcpy(static_cast<unsigned char *>(data) + offset, &word, sizeof(word));
+}
+
+// SAMEUNIT: 0x00478420
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int flags = field->typeWord;
+        unsigned char a = (unsigned char)(flags >> 31) & 1;
+        if (a)
+            return;
+        unsigned char b = (unsigned char)(flags >> 29) & 1;
+        if (b)
+            return;
+        unsigned char c = (unsigned char)(flags >> 30) & 1;
+        if (c)
+            return;
+        if ((flags & 0xffff) == 4)
+        {
+            block->WriteUint32(field->unk08 + blockOffset, static_cast<const unsigned int *>(value));
+        }
+    }
+}
+
+// FUNCTION: 0x00646740
+void SaveGame::RecordStorySoFarLevelUp()
+{
+    BlockRef story, levels;
+    GetStorySoFarStruct(&story);
+    if (!story.block)
+        return;
+    story.GetStructListField(&levels, Gff4::FieldId::SavegameStorySoFarLevelUpList);
+    if (!levels.block || !g_clientExoApp || !g_clientExoApp->GetParty())
+        return;
+    CClientExoApp *app = g_clientExoApp;
+    CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+    if (!hero)
+        return;
+    for (unsigned i = 0; i < levels.GetListCount(); ++i)
+    {
+        BlockRef level;
+        levels.GetStructListElement(&level, i);
+        if (level.block)
+        {
+            unsigned recorded = level.GetRawDword(Gff4::FieldId::SavegameStorySoFarLevel, 0U);
+            if (recorded == unsigned(hero->GetLevel()))
+                return;
+        }
+    }
+    BlockRef entry = AppendEntry(levels);
+    if (!entry.block || !g_clientExoApp->player || !hero->stats.Get() || !hero->inventory.Get() ||
+        !hero->equipment.Get())
+        return;
+    CCCreatureStats *stats = hero->stats.Get();
+    __time64_t now = 0;
+    _time64(&now);
+    {
+        unsigned playTime = g_clientExoApp->player->ForScript_GetPlayTime();
+        SetUInt(entry, Gff4::FieldId::SavegameStorySoFarEventID, 100000 + hero->GetLevel());
+        entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, &playTime);
+    }
+    SetUInt64(entry, Gff4::FieldId::SavegameStorySoFarUTC, now);
+    CCModule *module = g_clientExoApp->GetModule();
+    ECString name;
+    if (module)
+    {
+        CCArea *area = module->CurrentArea();
+        if (area)
+        {
+            LocString *areaName = &area->areaName;
+            if (areaName)
+                name = *areaName->GetText();
+        }
+    }
+    entry.SetStringById(Gff4::FieldId::SavegameStorySoFarArea, &name);
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarLevel, hero->GetLevel());
+    {
+        int total = GetMoneyTotal(GetMoneyAttribute(hero).Get());
+        SetInt(entry, Gff4::FieldId::SavegameStorySoFarMoney, total);
+    }
+    CreatureProperties &properties = stats->properties;
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentHealth, int(PropertyValue(properties, 7, true)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalHealth, int(PropertyValue(properties, 7, false)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentStamina, int(PropertyValue(properties, 8, true)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalStamina, int(PropertyValue(properties, 8, false)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentXP, int(PropertyValue(properties, 19, false)));
+    BlockRef spells;
+    entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
+    if (spells.block)
+    {
+        ECBase::ECDynArray<unsigned> *abilities =
+            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(2));
+        spells.ResizeList(abilities->size());
+        for (unsigned i = 0; i < abilities->size(); ++i)
+            spells.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
+    }
+    BlockRef talents;
+    entry.GetStructFieldRef(&talents, Gff4::FieldId::SavegameStorySoFarTalentList);
+    if (talents.block)
+    {
+        ECBase::ECDynArray<unsigned> *abilities =
+            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(1));
+        talents.ResizeList(abilities->size());
+        for (unsigned i = 0; i < abilities->size(); ++i)
+            talents.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
+    }
+    BlockRef skills;
+    entry.GetStructFieldRef(&skills, Gff4::FieldId::SavegameStorySoFarSkillList);
+    if (skills.block)
+    {
+        ECBase::ECDynArray<unsigned> *abilities =
+            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(3));
+        skills.ResizeList(abilities->InlineSize());
+        for (unsigned i = 0; i < abilities->size(); ++i)
+            skills.SetListElementDword(i, reinterpret_cast<int *>(&(*abilities)[i]));
+    }
+
+    unsigned attributeIds[] = {1, 2, 3, 4, 5, 6};
+    BlockRef attributes;
+    entry.GetStructListField(&attributes, Gff4::FieldId::SavegameStorySoFarAttributeList);
+    if (attributes.block)
+    {
+        for (unsigned i = 0; i < 6; ++i)
+        {
+            BlockRef attribute = AppendEntry(attributes);
+            if (attribute.block)
+            {
+                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeBase,
+                       int(properties.GetBase(attributeIds[i])));
+                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeModifier,
+                       int(properties.GetModifier(attributeIds[i])));
+            }
+        }
+    }
+    ECBase::ECDynArray<unsigned> storedIds;
+    Equipment *equipment = hero->equipment.Get();
+    if (equipment)
+        equipment->GetStoredItemIds(storedIds);
+    BlockRef equipmentList;
+    entry.GetStructListField(&equipmentList, Gff4::FieldId::SavegameStorySoFarEquipmentList);
+    if (!equipmentList.block)
+        return;
+    for (ItemIteratorHandle it(hero->equipment.Get()); it.IsValid() && it.handle; AdvanceItem(it))
+    {
+        if (!it.handle->Current())
+            continue;
+        CCItem *item = it.handle ? it.handle->Current() : 0;
+        unsigned slot = it.GetLocation().slot;
+        if ((slot == 0 || slot == 1 || slot == 2) && IsStoredItem(item, storedIds))
+            continue;
+        BlockRef savedItem = AppendEntry(equipmentList);
+        SetUInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, it.GetLocation().slot);
+        SetText(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, item->tagText.ToNarrow().c_str());
+        SetInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, item->stackSize.Get());
+        ECBase::ECDynArray<int> ids;
+        item->CollectProperties(&ids, 1);
+        BlockRef list;
+        savedItem.GetStructListField(&list, Gff4::FieldId::SavegameStorySoFarItemData);
+        if (list.block)
+        {
+            for (unsigned i = 0; i < ids.InlineSize(); ++i)
+            {
+                BlockRef property = AppendEntry(list);
+                if (property.block)
+                {
+                    int power = 0;
+                    item->SumPropertyPower(ids[i], &power, 1);
+                    SetUInt(property, Gff4::FieldId::SavegameStorySoFarItemProperty, ids[i]);
+                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower, &power);
+                }
+            }
+        }
     }
 }

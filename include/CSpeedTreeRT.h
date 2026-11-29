@@ -56,11 +56,13 @@ class CSpeedTreeRT
             const int *const *stripLengths;
             const void *const *const *strips;
             unsigned int vertexCount;
-            unsigned int unk14;
+            const unsigned int *colors; // +0x14, WriteVertices color case at 0x0053402B
             const float *normals, *binormals, *tangents, *positions;
-            unsigned int pad28[6];
-            const float *texCoords[3];
-            unsigned int pad4C[5];
+            const float *windWeights[2];               // +0x28, +0x2C: WriteVertices 0x005340DA..0x005340DD
+            const unsigned char *windMatrixIndices[2]; // +0x30, +0x34: WriteVertices 0x005340E0..0x005340E3
+            unsigned int pad38[2];
+            // BuildGeometry maps the final TEXCOORD to slot 7 (0x00533D33).
+            const float *texCoords[8]; // +0x40..+0x5C, indexed at 0x0053415E
         } indexed[2];
         unsigned int unkC0;
         GraphicsStructures::LeafLod *leafLods;

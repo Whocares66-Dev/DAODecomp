@@ -1475,3 +1475,215 @@ int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
     creature->AddSubAction(0xc, reinterpret_cast<int>(conversation), 0, 0, 0);
     return 1;
 }
+
+#include <CSCommandHandler.h>
+#include <Command.h>
+#include <CCCreature.h>
+#include <CClientExoApp.h>
+#include <CClientOptions.h>
+#include <CGameEffect.h>
+#include <DeathblowParams.h>
+#include <Equipment.h>
+#include <CCItem.h>
+#include <CCCombatData.h>
+#include <CAppearance.h>
+#include <GdaTables.h>
+#include <GameModeController.h>
+#include <CameraControllerExplore.h>
+
+extern CRules *g_rules;
+extern CClientOptions *g_ClientOptions;
+
+static __forceinline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
+{
+    g_rules->GetString(2, row, 0xdc9c928d, out);
+}
+
+static __forceinline void ReadAppearanceKind(unsigned short row, int *out)
+{
+    g_rules->GetInt(2, row, 0x8a442afe, out);
+}
+
+// FUNCTION: 0x00745E10
+int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
+{
+    if (!object || !command || !command->data)
+        return 0;
+    CDataArrays *data = command->data;
+    unsigned targetId = data->GetObject(0);
+    unsigned row = data->GetInteger(0);
+    CCCreature *creature = object->GetCreature();
+    if (!creature || !creature->ForScript_IsHumanoid())
+        return 0;
+    MovementController *movement = &creature->movementController;
+    movement->SetState(0);
+    SyncAlign &alignment = creature->syncAlign;
+    CCCreature *target = 0;
+    SmartData::Attribute<unsigned int> *id = &creature->CGameObject_data;
+    if (targetId != id->Get())
+        target = g_clientExoApp->GetCreatureById(targetId);
+
+    int placement = 0;
+    creature->RemoveTemporaryAnimationTrees();
+    if (!row)
+    {
+        bool piercing = true;
+        Equipment *equipment = creature->equipment.Get();
+        CCItem *item = equipment->slots.ItemIn(0);
+        if (!item)
+            return 0;
+        int type = item->GetPiercingType();
+        if (type == 2)
+            piercing = false;
+        else if (type != 1)
+            return 0;
+
+        bool special = false;
+        int kind = 0;
+        if (target)
+        {
+            Command *cmd = target->GetCurrentCommand();
+            if (!cmd || !cmd->isStatic || cmd->type == 32)
+            {
+                if (!target->HasTopDeathEffect(false))
+                {
+                    if (GdaTables::GetAnimState(target->GetPlayingAnimation()) != 1)
+                    {
+                        CAppearance *appearance = target->appearance;
+                        if (appearance && g_rules)
+                        {
+                            if (!g_ClientOptions->attr88.Get())
+                                special = false;
+                            else
+                            {
+                                ECBase::ECString name;
+                                ReadAppearanceString(appearance->appearanceType, &name);
+                                if (name.size() > 0u)
+                                    special = true;
+                            }
+                            if (!target->ForScript_IsHumanoid())
+                            {
+                                ReadAppearanceKind(appearance->appearanceType, &kind);
+                                if (kind == 2)
+                                {
+                                    kind = 1;
+                                    placement = creature->FindDeathblowSyncPlacement(target);
+                                    if (placement <= 1)
+                                        placement = 1;
+                                }
+                                else if (kind >= 0)
+                                    goto chooseAnimation;
+                                else
+                                    goto applyDeathblow;
+                            }
+                        }
+                        goto chooseAnimation;
+                    }
+                    goto applyDeathblow;
+                }
+                else
+                    target = 0;
+            }
+            goto applyDeathblow;
+        }
+    chooseAnimation:
+        int style = 0;
+        if (creature->combatData && !placement)
+            style = creature->combatData->weaponStyle;
+        int specialValue = special, piercingValue = piercing;
+        {
+            ECBase::ECDynArray<int> specialValues(0), weaponValues(0), targetValues(0);
+            specialValues.push_back(specialValue);
+            targetValues.push_back(placement);
+            targetValues.push_back(kind);
+            targetValues.push_back(style);
+            weaponValues.push_back(piercingValue);
+            row = combatAnimTable.PickRandomAnimation(&weaponValues, &targetValues, &specialValues);
+        }
+    }
+    else if (row - 0x13 <= 4)
+        placement = row - 0x12;
+applyDeathblow:
+    if (alignment.record)
+        alignment.record->dwarfOffset = 1.0f;
+    CCCreature *paramsTarget = target;
+    if (target)
+    {
+        CGameEffect *effect = new CGameEffect(7);
+        effect->durationType = 6;
+        CGameEffect::SetCreatorFromObjectId(effect, id->Get());
+        if (row)
+        {
+            effect->SetInteger(0, row);
+            effect->SetInteger(1, 1);
+        }
+        else
+        {
+            effect->SetInteger(0, 1);
+            effect->SetInteger(1, 0);
+        }
+        if (placement)
+            effect->engineParams.SetInteger(3, 1);
+        target->AddEffect(effect);
+        ECBase::ECString name;
+        if (paramsTarget->GetSyncTreeName(&name))
+        {
+            CDataArrays *sub = new CDataArrays;
+            sub->SetString(0, &name);
+            sub->SetInteger(1, 1);
+            sub->SetFlag(1, 1);
+            object->AddSubAction(5, reinterpret_cast<int>(sub), 1, 0, 0);
+            data->SetString(0, &name);
+        }
+    }
+
+    int anim = 0x6b;
+    if (row)
+        anim = GdaTables::GetDeathAnimation(row, 0, 1);
+    DeathblowParams *params = 0;
+    if (paramsTarget)
+    {
+        DeathblowParams *newParams = new DeathblowParams;
+        params = newParams;
+        newParams->field4 = 1;
+        SmartData::Attribute<unsigned int> *other = &paramsTarget->CGameObject_data;
+        newParams->field0 = other->Get();
+        unsigned partner = other->Get();
+        int syncPlacement = placement;
+        creature->syncAlign.partnerId = partner;
+        if (syncPlacement > 0)
+        {
+            CAppearance *targetAppearance = target->appearance;
+            if (targetAppearance)
+            {
+                newParams->field8 = syncPlacement + 0x75;
+                newParams->fieldC = targetAppearance->appearanceType;
+            }
+        }
+        else
+        {
+            newParams->field14 =
+                -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
+            newParams->field38 = 0.15f;
+        }
+        unsigned tableId = 0x76;
+        if (newParams->field8 != 0)
+            tableId = newParams->field8;
+        alignment.SetDwarfOffsetFromTable(tableId, target->appearance->appearanceType, id->Get());
+        creature->manualPlacement = 1;
+    }
+
+    int result = CCObject::AddPlayAnimationSubAction(creature, anim, 0, 0, 1, -1, reinterpret_cast<int *>(params));
+    if (params)
+        delete params;
+    if (result)
+    {
+        g_clientExoApp->AcquireTimeScale(id->Get());
+        if (placement)
+        {
+            g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(id->Get(), true);
+            data->SetFlag(1, 1);
+        }
+    }
+    return result;
+}

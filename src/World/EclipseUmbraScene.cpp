@@ -1,24 +1,28 @@
 #include "Renderer/EclipseUmbraScene.h"
 
-#include "ECBase/ECList.h"
-#include "Eclipse/IGraphics.h"
-#include "Graphics.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "GraphicsStructures/ObjectNodeEmitterGroup.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Math/AABB.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/Vector3f.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ICameraInternal.h"
-#include "Renderer/OrthogonalCamera.h"
 #include "Renderer/IPartitionUmbraCommander.h"
+#include "Renderer/OrthogonalCamera.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/Camera.h"
 #include "Umbra/Cell.h"
 #include "Umbra/OBBModel.h"
 #include "Umbra/ReferenceCount.h"
 #include "Umbra/SphereModel.h"
+#include "Math/AABB.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/Sphere.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterGroup.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "ECBase/ECList.h"
+#include "Eclipse/IGraphics.h"
+#include "Graphics.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include <d3d9.h>
 #include <intrin.h>
 
@@ -42,6 +46,45 @@ template <> __declspec(nothrow) ECBase::ECDynArray<GraphicsStructures::ObjectNod
 extern Eclipse::IGraphics *g_graphics;
 extern const double DAT_00AE7D48;
 float g_cutoffFade;
+
+inline Math::CollisionObject::~CollisionObject()
+{
+}
+inline void *Math::CollisionObject::operator=(void *source)
+{
+    const CollisionObject *src = static_cast<const CollisionObject *>(source);
+    __m128 *m = reinterpret_cast<__m128 *>(matrices);
+    const __m128 *sm = reinterpret_cast<const __m128 *>(src->matrices);
+    m[0] = sm[0];
+    m[1] = sm[1];
+    m[2] = sm[2];
+    m[3] = sm[3];
+    m[4] = sm[4];
+    m[5] = sm[5];
+    m[6] = sm[6];
+    m[7] = sm[7];
+    m[8] = sm[8];
+    m[9] = sm[9];
+    m[10] = sm[10];
+    m[11] = sm[11];
+    m[12] = sm[12];
+    m[13] = sm[13];
+    m[14] = sm[14];
+    m[15] = sm[15];
+    return this;
+}
+inline void *Math::AABB::operator=(void *source)
+{
+    const Math::AABB *s = static_cast<const Math::AABB *>(source);
+    CollisionObject::operator=(source);
+    min.v = s->min.v;
+    max.v = s->max.v;
+    center.v = s->center.v;
+    return this;
+}
+inline Math::Sphere::~Sphere()
+{
+}
 
 namespace SpeedTree
 {
@@ -506,11 +549,9 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     camera->setCameraToCellMatrix(transform);
     cameraCell->setCellToWorldMatrix(transform);
     unitSphereModel = Umbra::SphereModel::create(reinterpret_cast<const Umbra::Vector3 &>(center), 1.0f);
-    gui3dMaskLow = 0;
-    gui3dMaskHigh = 0;
+    gui3dMask = 0;
     unsigned __int64 mask = Graphics::ParseMaterialCategory(L"3dgui");
-    gui3dMaskLow |= static_cast<unsigned int>(mask);
-    gui3dMaskHigh |= static_cast<unsigned int>(mask >> 32);
+    gui3dMask |= mask;
     s_nonOpaquePassMask = 0;
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"3dgui");
     s_nonOpaquePassMask |= Graphics::ParseMaterialCategory(L"transparent");
@@ -530,6 +571,199 @@ static __forceinline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject
         user = 0;
     }
     reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
+}
+
+static __forceinline GraphicsStructures::Object *GetNodeOwner(Graphics::IRenderableNode *node)
+{
+    return static_cast<GraphicsStructures::Object *>(node->GetOwnerRenderable());
+}
+
+static __forceinline float GetRadius(const Math::Sphere *sphere)
+{
+    return sphere->radius;
+}
+
+static __forceinline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *node)
+{
+    UserPointer *user = new UserPointer;
+    if (user)
+    {
+        user->node = node;
+        user->object = 0;
+    }
+    else
+    {
+        user = 0;
+    }
+    reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
+}
+
+// FUNCTION: 0x004678F0
+void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
+{
+    Umbra::Object *secondary = 0;
+    Umbra::OBBModel *model = 0;
+    bool enabled = false;
+    Umbra::Object *object;
+    switch (node->GetKind())
+    {
+    case 1: {
+        bool nonOpaque =
+            node->GetMaterialInstance() &&
+            (static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())->GetCategories() &
+             s_nonOpaquePassMask) != 0;
+        bool excluded = node->GetMaterialInstance() &&
+                        (static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())->GetCategories() &
+                         gui3dMask) != 0;
+        enabled = !(node->flags & 0x40) && !nonOpaque;
+        GraphicsStructures::ObjectNodeMesh *mesh = static_cast<GraphicsStructures::ObjectNodeMesh *>(node);
+        if (!excluded && mesh->GetMeshChunkFlag_0x1D0())
+        {
+            Math::Sphere sphere;
+            Math::AABB bounds;
+            mesh->GetBounds(&sphere, &bounds);
+            model = CreateObbModel(bounds);
+            object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+            Math::Matrix4x4f world;
+            world = *reinterpret_cast<const Math::Matrix4x4f *>(mesh->GetWorldMatrix());
+            Math::Matrix4x4f transposed;
+            Math::Matrix4x4f transform = *world.Transpose(&transposed);
+            object->setObjectToCellMatrix(transform.m);
+            if (mesh->slot08() && !mesh->IsWorldPlacementBaked() && (GetNodeOwner(node)->GetFlags() & 0x10000))
+            {
+                secondary = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+                secondary->setObjectToCellMatrix(transform.m);
+            }
+        }
+        else
+        {
+            object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+            object->set(7, true);
+        }
+        break;
+    }
+    case 8:
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object->set(7, true);
+        enabled = true;
+        break;
+    case 10:
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object->set(7, true);
+        enabled = true;
+        break;
+    case 0x13:
+    case 0x14:
+        enabled = false;
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object->set(7, true);
+        break;
+    case 6:
+    case 7: {
+        emitters.push_back(static_cast<GraphicsStructures::ObjectNodeEmitter *>(node));
+        Vector3f center(0.0f, 0.0f, 0.0f);
+        Vector3 halfExtents(1.0f, 1.0f, 1.0f);
+        model = Umbra::OBBModel::create(reinterpret_cast<const Umbra::Vector3 &>(center),
+                                        reinterpret_cast<const Umbra::Vector3 &>(halfExtents));
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+        Math::Matrix4x4f world;
+        world = *reinterpret_cast<const Math::Matrix4x4f *>(node->GetWorldMatrix());
+        Math::Matrix4x4f transposed;
+        Math::Matrix4x4f transform = *world.Transpose(&transposed);
+        object->setObjectToCellMatrix(transform.m);
+        object->set(7, true);
+        enabled = false;
+        break;
+    }
+    case 0xC:
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object->set(7, true);
+        break;
+    case 0xB: {
+        GraphicsStructures::SpeedTreeForest *forest = static_cast<GraphicsStructures::SpeedTreeForest *>(node);
+        if (forest->HasNoInstances())
+        {
+            return;
+        }
+        Math::AABB bounds;
+        bounds = &forest->cameraBounds;
+        model = CreateObbModel(bounds);
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+        enabled = true;
+        break;
+    }
+    case 0x15: {
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        Math::Matrix4x4f identity = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+        object->setObjectToCellMatrix(identity.m);
+        object->set(7, true);
+        enabled = false;
+        break;
+    }
+    default: {
+        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        if (node->GetOwnerRenderable() && (GetNodeOwner(node)->GetFlags() & 0x40) && node->GetBoundingSphere())
+        {
+            Math::Sphere *sphere = static_cast<Math::Sphere *>(node->GetBoundingSphere());
+            Vector3f scale(GetRadius(sphere), GetRadius(sphere), GetRadius(sphere));
+            Math::Matrix4x4f scaled;
+            Math::Matrix4x4f::FromScale(scaled.m, &scale.x);
+            Math::Matrix4x4f transform;
+            transform = scaled;
+            transform.row3.x = sphere->center.x;
+            transform.row3.y = sphere->center.y;
+            transform.row3.z = sphere->center.z;
+            Math::Matrix4x4f copy = transform;
+            object->setObjectToCellMatrix(copy.m);
+            enabled = true;
+        }
+        else
+        {
+            Math::Matrix4x4f identity = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+            object->setObjectToCellMatrix(identity.m);
+            object->set(7, true);
+        }
+        break;
+    }
+    }
+
+    if (node->GetOwnerRenderable() &&
+        ((GetNodeOwner(node)->GetFlags() & 0x1000) || (GetNodeOwner(node)->GetFlags() & 0x200)))
+    {
+        object->set(7, true);
+        enabled = false;
+    }
+    BindNode(object, node);
+    object->setCell(cameraCell);
+    object->set(8, enabled);
+    if (secondary)
+    {
+        BindNode(secondary, node);
+        secondary->setCell(shadowCell);
+        secondary->set(8, false);
+    }
+    if (node->flags & 0x600)
+    {
+        object->set(0, false);
+        if (secondary)
+        {
+            secondary->set(0, false);
+        }
+    }
+    if (node->flags & 0x10)
+    {
+        object->set(8, false);
+    }
+    if (node->umbraBlock)
+    {
+        RemoveNode(node);
+    }
+    UmbraBinding *binding = new UmbraBinding();
+    binding->ref4 = reinterpret_cast<Umbra::ReferenceCount *>(secondary);
+    binding->object = object;
+    binding->ref8 = reinterpret_cast<Umbra::ReferenceCount *>(model);
+    binding->enabled = enabled;
+    node->umbraBlock = binding;
 }
 
 // FUNCTION: 0x00467FF0

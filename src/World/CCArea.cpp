@@ -42,6 +42,12 @@ template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
+template <> ECBase::ECDynArray<float>::ECDynArray(unsigned int);
+template <> __forceinline ECBase::ECDynArray<float>::~ECDynArray()
+{
+}
+template <> __declspec(nothrow) void std::vector<float>::_Tidy();
+template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
 
 // The creature-pool constructor folds with another StringMap instantiation.
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
@@ -236,6 +242,36 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
         soundMaterial = -1;
         f30 = 0.0f;
     }
+}
+
+typedef Math::CollisionOutputParameter GroundHit;
+template <> inline __declspec(noinline) std::vector<GroundHit>::size_type std::vector<GroundHit>::size() const
+{
+    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
+}
+template <> ECBase::ECDynArray<GroundHit>::ECDynArray(unsigned int);
+template <> std::vector<GroundHit>::~vector();
+template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
+{
+}
+
+extern GroundHit g_collisionOutputParameter;
+template <> __forceinline GroundHit &ECBase::ECDynArray<GroundHit>::operator[](unsigned index)
+{
+    if (index < InlineSize())
+        return CheckedAt(index);
+    return g_collisionOutputParameter;
+}
+
+static __forceinline float AbsoluteValue(float value)
+{
+    return static_cast<float>(fabs(value));
+}
+
+static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
+{
+    unsigned mask = static_cast<unsigned>(hit.collisionMask);
+    return (static_cast<unsigned char>(mask >> bit) & 1) != 0;
 }
 
 // Remaining out-of-line STL / ECDynArray specializations for CCArea types.
@@ -4645,6 +4681,112 @@ void CCArea::DestroyContents()
     }
 }
 
+template <> inline __declspec(noinline) void ECBase::ECDynArray<float>::InsertAt(const float &value, unsigned int index)
+{
+    if (index < this->size())
+        this->insert(this->begin() + index, value);
+    else
+        this->push_back(value);
+}
+
+inline __declspec(noinline) float __cdecl Vector3::Dot3(const float *a, const float *b)
+{
+    return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
+}
+
+// FUNCTION: 0x006849C0
+ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int typeMask, int count,
+                                                           ECBase::ECString *tag, int group, int hostility, int living,
+                                                           int perceived, int includeSource)
+{
+    ECBase::ECDynArray<unsigned int> result(0);
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    int center = 0;
+    ECBase::ECDynArray<float> distances(0);
+    ECBase::ECDynArray<unsigned int> *ids = &objectIds;
+    CCObject *object;
+    if (source && source->AsObject())
+    {
+        unsigned int sourceId = source->CGameObject_data.Get();
+        __m128 origin = source->position.v;
+        for (; center < static_cast<int>(ids->size()); ++center)
+        {
+            if ((*ids)[center] == sourceId)
+                break;
+        }
+        if (center < static_cast<int>(ids->InlineSize()) && *static_cast<unsigned int *>(ids->At(center)) == sourceId)
+        {
+            if (includeSource &&
+                ObjectPassesSearchFilter(source, typeMask, tag, group, source, hostility, living, perceived))
+            {
+                distances.InsertAt(0.0f, 0);
+                result.InsertAt(source->CGameObject_data.Get(), 0);
+            }
+
+            int offset = 1;
+            int upperDone = 0, lowerDone = 0;
+            while (!upperDone || !lowerDone)
+            {
+                int index = center + offset;
+                if (index < 0)
+                {
+                    lowerDone = 1;
+                    offset = abs(offset);
+                    continue;
+                }
+                if (index >= static_cast<int>(objectIds.size()))
+                {
+                    upperDone = 1;
+                    offset = -abs(offset);
+                    continue;
+                }
+                const unsigned int id = objectIds[index];
+                const unsigned int key = id;
+                if (!result.VectorContains(key))
+                {
+                    if (objects->GetGameObject(id, reinterpret_cast<int *>(&object)) == DAT_00B59409 &&
+                        ObjectPassesSearchFilter(object, typeMask, tag, group, source, hostility, living, perceived))
+                    {
+                        Math::Vector4f delta;
+                        delta.v = _mm_sub_ps(object->position.v, origin);
+                        float squared = Vector3::Dot3(&delta.x, &delta.x);
+                        float dx = object->position.x - origin.m128_f32[0];
+                        if (static_cast<int>(distances.InlineSize()) >= count)
+                        {
+                            double xDistance = dx;
+                            if (xDistance * xDistance > *static_cast<float *>(distances.At(count - 1)))
+                            {
+                                int step = abs(offset);
+                                if (offset > 0)
+                                {
+                                    upperDone = 1;
+                                    offset = -step;
+                                }
+                                else
+                                {
+                                    lowerDone = 1;
+                                    offset = step;
+                                }
+                            }
+                        }
+                        int slot = 0;
+                        while (slot < static_cast<int>(distances.size()) && squared >= distances[slot])
+                            ++slot;
+                        distances.InsertAt(squared, slot);
+                        result.InsertAt(key, slot);
+                    }
+                }
+                int magnitude = abs(offset);
+                if (magnitude % 2 != (offset > 0) || upperDone || lowerDone)
+                    offset += offset / magnitude;
+                else
+                    offset = -offset;
+            }
+        }
+    }
+    return result;
+}
+
 template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
 {
     typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
@@ -5137,3 +5279,101 @@ void CCArea::WriteToSave()
 
 // Clone emits CCArea's compiler-generated copy constructor.
 // FUNCTION: 0x0068C1E0 CCArea::CCArea
+
+// FUNCTION: 0x00685430
+float CCArea::GroundHeight(void *position, void *found, void *outPoint)
+{
+    const Vector3 &pos = *static_cast<const Vector3 *>(position);
+    bool *hasGround = static_cast<bool *>(found);
+    float result = pos.z;
+    if (hasGround)
+        *hasGround = false;
+    if (scene)
+    {
+        Physics::IPhysicsScene *physics = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        if (physics)
+        {
+            Math::Vector4f origin;
+            {
+                float startZ = pos.z;
+                float startY = pos.y;
+                origin.x = pos.x;
+                origin.y = startY;
+                origin.z = startZ + 3.0;
+            }
+            Math::Vector4f direction;
+            direction.x = 0.0f;
+            direction.y = 0.0f;
+            direction.z = -1.0f;
+            GroundHit hit;
+            bool success = false;
+            if (IsChunkedLayout())
+            {
+                if (physics->RaycastClosestRay(&hit, &origin.x, &direction.x, ~0u, 0x24) && !HasCollisionBit(hit, 24))
+                    success = true;
+            }
+            else
+            {
+                if (physics->RaycastClosestRay(&hit, &origin.x, &direction.x, ~0u, 0x02000000))
+                    success = true;
+            }
+            if (!success)
+            {
+                {
+                    float positionZ = pos.z;
+                    origin.z = positionZ + 100.0;
+                }
+                unsigned int i = 0;
+                ECBase::ECDynArray<GroundHit> hits(0);
+                physics->RaycastAllRay(&hits, &origin.x, &direction.x, 0x24, 0);
+                float bestDistance = 65505.0f;
+                unsigned int best = ~0u;
+                if (i < hits.size())
+                {
+                    do
+                    {
+                        if (!HasCollisionBit(hits[i], 24))
+                        {
+                            float distance = pos.z;
+                            const GroundHit::Point3 &contact = hits[i].point;
+                            Vector3 point;
+                            point.x = contact.x;
+                            point.y = contact.y;
+                            point.z = contact.z;
+                            distance -= point.z;
+                            distance = AbsoluteValue(distance);
+                            if (distance < bestDistance)
+                            {
+                                best = i;
+                                bestDistance = distance;
+                            }
+                        }
+                        ++i;
+                    } while (i < hits.size());
+                    if (best != ~0u)
+                    {
+                        hit = &hits[best];
+                        success = true;
+                    }
+                }
+            }
+            if (success)
+            {
+                Math::Vector4f aligned;
+                Vector3 normal;
+                result = hit.point.z;
+                if (hasGround)
+                    *hasGround = true;
+                if (outPoint)
+                {
+                    normal.x = hit.normal.x;
+                    normal.y = hit.normal.y;
+                    normal.z = hit.normal.z;
+                    reinterpret_cast<Vector3 *>(&aligned)->CopyXYZ(&normal);
+                    static_cast<Math::Vector4f *>(outPoint)->v = aligned.v;
+                }
+            }
+        }
+    }
+    return result;
+}

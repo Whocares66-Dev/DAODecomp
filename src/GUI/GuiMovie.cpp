@@ -512,3 +512,39 @@ void GuiMovie::Reset()
     observersById.DeleteValues();
     state = 0;
 }
+
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "GUI/GUIManager.h"
+#include "TexManager/TextureManager.h"
+
+static inline int ScreenWidth(const GUI::ScreenRect &rect)
+{
+    return rect.right;
+}
+
+static inline int ScreenHeight(const GUI::ScreenRect &rect)
+{
+    return rect.bottom;
+}
+
+// FUNCTION: 0x0051A040
+GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, int scene, int stageWidth,
+                   int stageHeight, unsigned int movieFlags)
+    : name(movieName), movieView(view), sceneId(scene), flags(movieFlags), active(true), outroFlag(false), layer(-1),
+      timeScale(1.0f), flags34(0), state(0), observersByLabel(0), observersById(), nextObserverId(0x7fffffff),
+      renderTarget(0), pendingTokenIds(0), pendingTokenValues(0), tokenObserverAddBatch(0), tokenObserverRemoveIds(0),
+      cursorName(L"standard"), unk100(0), outroStarted(false), manualFrameAdvanceCount(0)
+{
+    if (flags & 1)
+    {
+        int width = ScreenWidth(GUI::GUIManager::Get()->GetScreenRect());
+        int height = ScreenHeight(GUI::GUIManager::Get()->GetScreenRect());
+        renderTarget = TexManager::TextureManager::Get()->CreateRenderTarget(name, width, height, 1, 3, 1, 0, 0);
+    }
+    movieView->SetUserData(this);
+    movieView->Restart();
+    movieView->SetVariable("_root.Filename", movieName.ToNarrow().c_str());
+    movieView->SetVariable("_root.OriginalStageWidth", GFxValue(double(stageWidth)));
+    movieView->SetVariable("_root.OriginalStageHeight", GFxValue(double(stageHeight)));
+}

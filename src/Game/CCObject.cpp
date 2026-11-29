@@ -76,6 +76,15 @@
 #include "Graphics/IAnimatable.h"
 #include <math.h>
 #include <stdlib.h>
+#include "CameraControllerExplore.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Plane.h"
+#include "Math/Vector3f.h"
+#include <float.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -1118,6 +1127,109 @@ void CCObject::ApplyCameraShake(void *effect)
     float c = e->GetFloat(2);
     float d = e->GetFloat(3);
     VfxManager::Get()->StartCameraShake(durationMs, a, b, c, d);
+}
+
+namespace
+{
+__forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, const Vector3f &next,
+                                   const Vector3f &last)
+{
+    Math::Vector4f first;
+    Math::Vector4f normal;
+    Math::Vector4f second;
+    reinterpret_cast<Vector3f &>(second) = last - corner;
+    reinterpret_cast<Vector3f &>(first) = next - corner;
+    plane.SetFromPointNormal(reinterpret_cast<const Math::Vector3 *>(&corner),
+                             reinterpret_cast<const Math::Vector3 *>(Vector3::Cross(
+                                 reinterpret_cast<Vector3 *>(&normal), reinterpret_cast<const Vector3 *>(&first),
+                                 reinterpret_cast<const Vector3 *>(&second))));
+}
+
+__forceinline bool HasActiveCamera()
+{
+    if (!g_clientExoApp)
+        return false;
+    GameModeController *initialController = g_clientExoApp->gameModeController;
+    if (!initialController)
+        return false;
+    int mode = initialController->GetGameMode();
+    GameModeController *controller = g_clientExoApp->gameModeController;
+    return controller->modes[mode] != 0 && controller->cameraController != 0;
+}
+} // namespace
+
+// FUNCTION: 0x006960C0
+void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
+{
+    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+    Graphics::ICamera *__restrict camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+    if (!camera)
+        return;
+
+    Math::Vector4f world;
+    world.x = position.x;
+    world.y = position.y;
+    world.z = position.z;
+    world.w = 1.0f;
+    world.z += GetHeight(false);
+    char inFront;
+    float *worldCoords = &world.x;
+    camera->ProjectToScreenInt(worldCoords, outX, outY, &inFront);
+
+    if (!HasActiveCamera())
+        return;
+
+    GameModeController *controller = g_clientExoApp->gameModeController;
+    CameraControllerExplore *explore = controller->cameraController;
+    Math::Vector4f center(0.0f, 0.0f, 0.0f);
+    if (explore)
+    {
+        Math::Vector4f pivot;
+        const Vector3f *offset = reinterpret_cast<const Vector3f *>(explore->GetPivotOffset(&pivot.x));
+        reinterpret_cast<Vector3f &>(center) = *offset + explore->GetFocus();
+    }
+
+    Math::Plane planes[4];
+    Vector3f corners[8];
+    Math::Vector4f *frustumCorners = reinterpret_cast<Math::Vector4f *>(corners);
+    camera->GetFrustumCorners(frustumCorners);
+    SetFrustumPlane(planes[0], corners[3], corners[1], corners[7]);
+    SetFrustumPlane(planes[1], corners[0], corners[2], corners[4]);
+    SetFrustumPlane(planes[2], corners[0], corners[1], corners[4]);
+    SetFrustumPlane(planes[3], corners[3], corners[7], corners[2]);
+
+    float nearestDistance = FLT_MAX;
+    Vector3f nearestPoint;
+    const Math::Vector3 *rayStart = reinterpret_cast<const Math::Vector3 *>(&center);
+    for (int i = 0; i < 4; ++i)
+    {
+        Vector3f intersection;
+        Math::Vector4f end;
+        Math::Plane &plane = planes[i];
+        if (plane.IntersectSegment(
+                rayStart,
+                static_cast<const Math::Vector3 *>(reinterpret_cast<Vector3 *>(&end)->FromHomogeneous(&world)),
+                reinterpret_cast<Math::Vector3 *>(&intersection), true))
+        {
+            float distance =
+                Math::Vector4f::DistanceSquared(&center, reinterpret_cast<const Math::Vector4f *>(&intersection));
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                reinterpret_cast<Math::Vector4f &>(nearestPoint).v = intersection.simd;
+            }
+        }
+    }
+    if (nearestDistance < static_cast<double>(FLT_MAX))
+    {
+        Math::Vector4f edge;
+        edge.x = nearestPoint.x;
+        edge.y = nearestPoint.y;
+        edge.z = nearestPoint.z;
+        edge.w = 1.0f;
+        char edgeInFront;
+        camera->ProjectToScreenInt(&edge.x, outX, outY, &edgeInFront);
+    }
 }
 
 // From src/Game/0x006964D0_CCObject_ReplayEffectAnimation.cpp

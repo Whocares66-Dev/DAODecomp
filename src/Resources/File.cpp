@@ -1178,3 +1178,122 @@ bool Gff4::File::ReadTemplates(const void *data, unsigned int size)
     }
     return true;
 }
+
+enum TypeFlagBit
+{
+    ReferenceBit = 29,
+    StructBit = 30,
+    ListBit = 31
+};
+
+static __forceinline unsigned char TypeFlag(unsigned int word, TypeFlagBit bit)
+{
+    return static_cast<unsigned char>(word >> bit) & 1;
+}
+
+static __forceinline unsigned TypeIndex(const Gff4::TypeWord &type)
+{
+    return type.value & 0xffff;
+}
+
+static __forceinline void DestroyBlock(Gff4::Block *block)
+{
+    if (block)
+    {
+        block->Clear();
+        delete block;
+    }
+}
+
+static __forceinline bool FinishConversion(Gff4::Block *source, Gff4::Block *converted, Gff4::Block **out)
+{
+    DestroyBlock(source);
+    *out = converted;
+    return true;
+}
+
+static __forceinline Gff4::TypeWord ElementType(const Gff4::TypeWord &list)
+{
+    return Gff4::TypeWord(list.value & 0x7fffffff);
+}
+
+// FUNCTION: 0x004DCB70
+bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, File *targetFile, Block **out)
+{
+    *out = 0;
+    if (!block)
+        return true;
+    TypeWord source(block->typeWord);
+    bool reference = TypeFlag(source, ReferenceBit);
+    if ((!reference || TypeIndex(source) != 0xffff) && !TypeFlag(source, StructBit) && source.value == target.value)
+    {
+        *out = block;
+        return true;
+    }
+    unsigned char compatible = 0;
+    compatible |= (reference && TypeIndex(source) == 0xffff && TypeFlag(source, ListBit) &&
+                   TypeFlag(target, ReferenceBit) && TypeIndex(target) == 0xffff && TypeFlag(target, ListBit))
+                      ? 1
+                      : 0;
+    compatible |=
+        (TypeFlag(source, StructBit) && TypeFlag(target, StructBit) && reference == TypeFlag(target, ReferenceBit) &&
+         TypeFlag(source, ListBit) == TypeFlag(target, ListBit) &&
+         StructTypesMatch(sourceFile, source, targetFile, target))
+            ? 1
+            : 0;
+    if (compatible)
+    {
+        unsigned int count = 0;
+        bool isList = TypeFlag(source, ListBit);
+        if (isList)
+            count = block->ReadUint32Checked(0, TypeWord(4));
+        // VC8 reloads the stored count for the layout calculation.
+        _ReadWriteBarrier();
+        unsigned int size = 0, padded = 0, align = 0;
+        GetTypeLayout(targetFile, target, count, 0, &size, &padded, &align);
+        unsigned int total = size + padded;
+        int pool = 0;
+        if (align != 0)
+        {
+            align = (unsigned int)((int)align >> 1);
+            while ((int)align > 0)
+            {
+                align = (unsigned int)((int)align >> 1);
+                ++pool;
+            }
+        }
+        void *buffer = ECMemory::AllocateSwapped(pool, total);
+        char *data = static_cast<char *>(buffer) + padded;
+        memset(buffer, 0xff, total);
+        Block *converted = new Block(this, target, data, size, reinterpret_cast<unsigned int>(buffer));
+        if (isList)
+        {
+            converted->WriteUint32(0, &count);
+            const TypeWord targetElement = ElementType(target);
+            unsigned int sourceSize = sourceFile->GetTypeSize(ElementType(source));
+            unsigned int targetSize = targetFile->GetTypeSize(ElementType(target));
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                const unsigned int sourceOffset = 4 + i * sourceSize;
+                if (!ConvertValue(sourceFile, block, sourceOffset, ElementType(source), targetFile, converted,
+                                  4 + i * targetSize, targetElement))
+                {
+                    DestroyBlock(converted);
+                    DestroyBlock(block);
+                    return false;
+                }
+            }
+            return FinishConversion(block, converted, out);
+        }
+        if (!ConvertValue(sourceFile, block, 0, source, targetFile, converted, 0, target))
+        {
+            DestroyBlock(converted);
+            DestroyBlock(block);
+            return false;
+        }
+        return FinishConversion(block, converted, out);
+    }
+    DestroyBlock(block);
+    *out = 0;
+    return true;
+}

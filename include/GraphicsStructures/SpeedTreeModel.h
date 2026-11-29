@@ -67,18 +67,18 @@ class SpeedTreeModel : public CSpeedTreeRT
     SpeedTreeModel(int modelId, SpeedTreeLibrary *library); // 0x005355B0
     void FillBillboardInstance(void *, void *);             // 0x00530A20
     // matched members, in address order (signatures from the matched definitions)
-    bool IsEnabled() const;                                       // 0x0052CC50
-    void SetEnabled(bool enabled);                                // 0x0052C070
-    void BuildLeafVertexElements(unsigned int kind);               // 0x0052C0A0
-    unsigned int GetVertexStride(int kind);                       // 0x0052C400
-    unsigned int GetVertexCount(int kind);                        // 0x0052C460
-    void ReleaseGeometry(unsigned int kind);                      // 0x0052C4C0
-    void FillLeafCardVertices(void *dest, const LeafLod *leaves); // 0x0052C5B0
+    bool IsEnabled() const;                                         // 0x0052CC50
+    void SetEnabled(bool enabled);                                  // 0x0052C070
+    void BuildLeafVertexElements(unsigned int kind);                // 0x0052C0A0
+    unsigned int GetVertexStride(int kind);                         // 0x0052C400
+    unsigned int GetVertexCount(int kind);                          // 0x0052C460
+    void ReleaseGeometry(unsigned int kind);                        // 0x0052C4C0
+    void FillLeafCardVertices(void *dest, const LeafLod *leaves);   // 0x0052C5B0
     void FillLeafMeshVertices(void *dest, const LeafLod *geometry); // 0x0052C8E0
-    void UpdateAlphaMultiplier();                                 // 0x0052CC60
-    bool CreateMaterials();                                       // 0x0052D870
-    void ReleaseAllGeometry();                                    // 0x0052DD20
-    bool SelectKind(int kind);                                    // 0x0052DD60
+    void UpdateAlphaMultiplier();                                   // 0x0052CC60
+    bool CreateMaterials();                                         // 0x0052D870
+    void ReleaseAllGeometry();                                      // 0x0052DD20
+    bool SelectKind(int kind);                                      // 0x0052DD60
     void DrawLeafInstance(SpeedTreeInstance *instance,
                           void *drawArg);      // 0x0052DE10
     void SetInstanceConstants(void *instance); // 0x0052DFA0
@@ -86,14 +86,14 @@ class SpeedTreeModel : public CSpeedTreeRT
     void SetFrondMaterialMaps(void *mapBank);  // 0x0052F6D0
     bool SetupMaterials();                     // 0x0052F9C0
     void CreateLeafCardLodMeshes(void *buffer,
-                                 unsigned int baseOffset);        // 0x00530960
-    void AppendBillboardTexCoords(SpeedTreeLibrary *library);      // 0x00530B70
-    void DrawInstance(void *instance, void *drawArg);             // 0x00530C20
-    void UpdateShaderConstants();                                 // 0x00530DB0
-    void *CreateInstance();                                       // 0x00532830
-    void BuildGeometry(int kind);                                 // 0x005339E0
-    void FillVertexBuffer(void *dest, int kind);                  // 0x005359F0
-    void WriteVertices(void *dest, void *geometry, void *layout); // 0x00533F70
+                                 unsigned int baseOffset);                                            // 0x00530960
+    void AppendBillboardTexCoords(SpeedTreeLibrary *library);                                         // 0x00530B70
+    void DrawInstance(void *instance, void *drawArg);                                                 // 0x00530C20
+    void UpdateShaderConstants();                                                                     // 0x00530DB0
+    void *CreateInstance();                                                                           // 0x00532830
+    void BuildGeometry(int kind);                                                                     // 0x005339E0
+    void FillVertexBuffer(void *dest, int kind);                                                      // 0x005359F0
+    void WriteVertices(void *dest, const SGeometry::IndexedGeometry *geometry, KindGeometry *layout); // 0x00533F70
     void CreateLeafMeshLodMeshes(void *buffer,
                                  unsigned int baseOffset); // 0x00535A80
     void BuildIndexBuffers(void *vertexBuffers, unsigned int baseVertex,

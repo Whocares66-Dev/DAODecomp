@@ -17,6 +17,7 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/Vector3.h"
 #include "SpeedTree.h"
+#include <d3d9.h>
 #include <math.h>
 
 namespace Math
@@ -696,6 +697,134 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
     return false;
 }
 
+template <> std::map<int, int>::size_type std::map<int, int>::count(const int &) const;
+
+namespace GraphicsStructures
+{
+static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
+{
+    return static_cast<const VertexElement *>(geom.vertexElements)[index];
+}
+
+static __forceinline void WriteWindAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom,
+                                             const CSpeedTreeRT::SGeometry::IndexedGeometry &sdk, int e)
+{
+    for (unsigned int i = 0; i < geom.vertexCount; ++i)
+    {
+        float *v =
+            reinterpret_cast<float *>(static_cast<char *>(dest) + (ElementAt(geom, e).offset + geom.vertexSize * i));
+        v[0] = static_cast<float>(sdk.windMatrixIndices[0][i]);
+        v[1] = sdk.windWeights[0][i];
+        v[2] = static_cast<float>(sdk.windMatrixIndices[1][i]);
+        v[3] = sdk.windWeights[1][i];
+    }
+}
+
+static __forceinline void CopyAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom, const void *source,
+                                        unsigned int size, int e)
+{
+    for (unsigned int i = 0; i < geom.vertexCount; ++i)
+    {
+        memcpy(static_cast<char *>(dest) + (ElementAt(geom, e).offset + geom.vertexSize * i),
+               static_cast<const char *>(source) + size * i, size);
+    }
+}
+
+static __forceinline bool IsMapped(const Map<int, int> &kinds, int index)
+{
+    return static_cast<unsigned char>(kinds.entries.count(index)) != 0;
+}
+
+// Unmapped texture-coordinate elements carry the two wind matrix indices and their weights.
+// FUNCTION: 0x00533F70
+void SpeedTreeModel::WriteVertices(void *destBuffer, const CSpeedTreeRT::SGeometry::IndexedGeometry *geometry,
+                                   KindGeometry *vertexLayout)
+{
+    void *dest = destBuffer;
+    const CSpeedTreeRT::SGeometry::IndexedGeometry *sdk = geometry;
+    KindGeometry *geom = vertexLayout;
+    const CSpeedTreeRT::SGeometry::IndexedGeometry &indexed = *sdk;
+    const KindGeometry &layout = *geom;
+    char *vertexBytes = static_cast<char *>(dest);
+    if (geom->vertexCount == 0)
+    {
+        return;
+    }
+    ECBase::ECDynArray<unsigned short *> packed(0);
+    for (int e = 0; ElementAt(*geom, e).stream != -1; ++e)
+    {
+        if (layout.vertexSize != geom->vertexSize)
+        {
+            break;
+        }
+        const void *source;
+        unsigned int size;
+        switch (ElementAt(*geom, e).usage)
+        {
+        case D3DDECLUSAGE_POSITION: {
+            unsigned short *half = new unsigned short[geom->vertexCount * 4];
+            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->positions), geom->vertexCount);
+            source = half;
+            size = 8;
+            packed.push_back(half);
+            break;
+        }
+        case D3DDECLUSAGE_COLOR:
+            source = sdk->colors;
+            size = 4;
+            break;
+        case D3DDECLUSAGE_NORMAL: {
+            unsigned short *half = new unsigned short[geom->vertexCount * 4];
+            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->normals), geom->vertexCount);
+            source = half;
+            size = 8;
+            packed.push_back(half);
+            break;
+        }
+        case D3DDECLUSAGE_BINORMAL: {
+            unsigned short *half = new unsigned short[geom->vertexCount * 4];
+            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->binormals), geom->vertexCount);
+            source = half;
+            size = 8;
+            packed.push_back(half);
+            break;
+        }
+        case D3DDECLUSAGE_TANGENT: {
+            unsigned short *half = new unsigned short[geom->vertexCount * 4];
+            SpeedTree::PackVec3ToHalf4(half, const_cast<float *>(sdk->tangents), geom->vertexCount);
+            source = half;
+            size = 8;
+            packed.push_back(half);
+            break;
+        }
+        case D3DDECLUSAGE_TEXCOORD: {
+            if (!IsMapped(geom->elementKinds, ElementAt(*geom, e).usageIndex))
+            {
+                WriteWindAttribute(dest, *geom, *sdk, e);
+                continue;
+            }
+            int slot = ElementAt(*geom, e).usageIndex;
+            source = sdk->texCoords[geom->elementKinds.FindValue(slot)];
+            size = 8;
+            break;
+        }
+        default:
+            continue;
+        }
+        if (source != 0)
+        {
+            CopyAttribute(dest, *geom, source, size, e);
+        }
+    }
+    for (unsigned int i = 0; i < packed.InlineSize(); ++i)
+    {
+        delete[] packed[i];
+    }
+}
+} // namespace GraphicsStructures
+
+template <> unsigned short *ECBase::ECDynArray<unsigned short *>::s_default = 0;
+
 // FUNCTION: 0x005355B0
 GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary *lib)
     : library(lib), index(-1), irradianceParams(0), colorMultiplier(1.0f, 1.0f, 1.0f, 1.0f), branchMaterial(0),
@@ -1138,8 +1267,7 @@ void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00533880
-template <>
-inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
+template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
 {
     return entries.insert(std::pair<const int, int>(key, value)).second;
 }
@@ -1355,31 +1483,41 @@ void SpeedTreeModel::FillLeafMeshVertices(void *dest, const LeafLod *geometry)
                                 tangentFrameX[1] = leaves->binormals[i * 12];
                                 tangentFrameX[2] = leaves->cornerCoords[i * 12];
                                 tangentFrameX[3] = 1.0f;
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x10), tangentFrameX, 4);
+                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x10), tangentFrameX,
+                                                         4);
                                 float tangentFrameY[4];
-                                tangentFrameY[0] = static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 1];
+                                tangentFrameY[0] =
+                                    static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 1];
                                 tangentFrameY[1] = leaves->binormals[i * 12 + 1];
-                                tangentFrameY[2] = static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 1];
+                                tangentFrameY[2] =
+                                    static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 1];
                                 tangentFrameY[3] = 1.0f;
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x18), tangentFrameY, 4);
+                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x18), tangentFrameY,
+                                                         4);
                                 float tangentFrameZ[4];
-                                tangentFrameZ[0] = static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 2];
+                                tangentFrameZ[0] =
+                                    static_cast<const float *const volatile &>(leaves->tangents)[i * 12 + 2];
                                 tangentFrameZ[1] = leaves->binormals[i * 12 + 2];
-                                tangentFrameZ[2] = static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 2];
+                                tangentFrameZ[2] =
+                                    static_cast<const float *const volatile &>(leaves->cornerCoords)[i * 12 + 2];
                                 tangentFrameZ[3] = 1.0f;
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x20), tangentFrameZ, 4);
-                                SpeedTree::PackVec3ToHalf4(dst + 0x28, const_cast<float *>(leaves->centerCoords + i * 3), 1);
+                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x20), tangentFrameZ,
+                                                         4);
+                                SpeedTree::PackVec3ToHalf4(dst + 0x28,
+                                                           const_cast<float *>(leaves->centerCoords + i * 3), 1);
                                 float texAndAngle[4];
                                 texAndAngle[0] = mesh->texCoords[j][0];
                                 texAndAngle[1] = mesh->texCoords[j][1];
                                 texAndAngle[2] = (float)(i % (int)numAngles);
                                 texAndAngle[3] = static_cast<const float *const volatile &>(leaves->windWeights)[i];
-                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x30), texAndAngle, 4);
+                                Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x30), texAndAngle,
+                                                         4);
                                 const int leafIndex = i;
                                 float wind[4];
                                 wind[0] = (float)leaves->windMatrices1[leafIndex];
                                 wind[1] = leaves->windWeights1[i];
-                                wind[2] = (float)static_cast<const unsigned char *const volatile &>(leaves->windMatrices2)[leafIndex];
+                                wind[2] = (float)static_cast<const unsigned char *const volatile &>(
+                                    leaves->windMatrices2)[leafIndex];
                                 wind[3] = leaves->windWeights2[i];
                                 Math::FloatsToHalfFloats(reinterpret_cast<unsigned short *>(dst + 0x38), wind, 4);
                                 meshBytes = meshBytes + leafMeshGeometry.vertexSize;
@@ -1387,7 +1525,8 @@ void SpeedTreeModel::FillLeafMeshVertices(void *dest, const LeafLod *geometry)
                                 indexVertexOffset = leafOffset;
                             } while (j < mesh->vertexCount);
                         }
-                        unsigned int indexBase = (unsigned int)(lodOffset + indexVertexOffset) / leafMeshGeometry.vertexSize;
+                        unsigned int indexBase =
+                            (unsigned int)(lodOffset + indexVertexOffset) / leafMeshGeometry.vertexSize;
                         int k = 0;
                         if (0 < mesh->indexCount)
                         {
@@ -1649,22 +1788,38 @@ bool SpeedTreeModel::SetupMaterials()
         StackMaterialString<unsigned int> name(L"g_vColorMultiplier");
         leafCardMaterial->SetParameter(name.Get(), ShaderVector(colorMultiplier), true);
     }
-    branchMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(), ShaderVector(branchAmbient), true);
-    branchMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(), ShaderVector(branchDiffuse), true);
-    branchMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(), ShaderVector(branchDiffuseScale), true);
-    branchMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
-    frondMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(), ShaderVector(frondAmbient), true);
-    frondMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(), ShaderVector(frondDiffuse), true);
-    frondMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(), ShaderVector(frondDiffuseScale), true);
-    frondMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
-    leafMeshMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(), ShaderVector(leafMeshAmbient), true);
-    leafMeshMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(), ShaderVector(leafMeshDiffuse), true);
-    leafMeshMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(), ShaderVector(leafMeshDiffuseScale), true);
-    leafMeshMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
-    leafCardMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(), ShaderVector(leafCardAmbient), true);
-    leafCardMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(), ShaderVector(leafCardDiffuse), true);
-    leafCardMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(), ShaderVector(leafCardDiffuseScale), true);
-    leafCardMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust, true);
+    branchMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(), ShaderVector(branchAmbient),
+                                 true);
+    branchMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(), ShaderVector(branchDiffuse),
+                                 true);
+    branchMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(),
+                                 ShaderVector(branchDiffuseScale), true);
+    branchMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(),
+                                      &leafLightingAdjust, true);
+    frondMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(), ShaderVector(frondAmbient),
+                                true);
+    frondMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(), ShaderVector(frondDiffuse),
+                                true);
+    frondMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(), ShaderVector(frondDiffuseScale),
+                                true);
+    frondMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(), &leafLightingAdjust,
+                                     true);
+    leafMeshMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(),
+                                   ShaderVector(leafMeshAmbient), true);
+    leafMeshMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(),
+                                   ShaderVector(leafMeshDiffuse), true);
+    leafMeshMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(),
+                                   ShaderVector(leafMeshDiffuseScale), true);
+    leafMeshMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(),
+                                        &leafLightingAdjust, true);
+    leafCardMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialAmbient").Get(),
+                                   ShaderVector(leafCardAmbient), true);
+    leafCardMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vMaterialDiffuse").Get(),
+                                   ShaderVector(leafCardDiffuse), true);
+    leafCardMaterial->SetParameter(StackMaterialString<wchar_t>(L"g_vDiffuseScale").Get(),
+                                   ShaderVector(leafCardDiffuseScale), true);
+    leafCardMaterial->SetFloatParameter(&StackMaterialString<wchar_t>(L"g_fLeafLightingAdjust").Get(),
+                                        &leafLightingAdjust, true);
     return true;
 }
 } // namespace GraphicsStructures
