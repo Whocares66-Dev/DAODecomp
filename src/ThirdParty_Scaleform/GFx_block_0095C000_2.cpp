@@ -52,7 +52,12 @@ __forceinline void evaluate(float *out, float x, float y, float cx, float cy, fl
 namespace Math
 {
 }
-Math::VectorUA4f::VectorUA4f()
+struct GFxZeroQuad
+{
+    float x, y, z, w;
+    GFxZeroQuad();
+};
+GFxZeroQuad::GFxZeroQuad()
 {
     x = 0.0f;
     y = 0.0f;
@@ -310,7 +315,7 @@ void GFxArrayData::FUN_0095CEE0(unsigned n)
     {
         Math::VectorUA4f *p = data + i;
         if (p)
-            p->VectorUA4f::VectorUA4f();
+            reinterpret_cast<GFxZeroQuad *>(p)->GFxZeroQuad::GFxZeroQuad();
     }
 }
 

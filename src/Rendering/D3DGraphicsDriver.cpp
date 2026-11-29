@@ -1,6 +1,13 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include "dao_vc8_intrin.h"
+#include <intrin.h>
+#include <d3dx9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 
 #include "CClientOptions.h"
+#include "ECBase/ECString.h"
+#include "GraphicsStructures/Array.h"
+#include "Math/Point4f.h"
 #include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
@@ -28,6 +35,7 @@
 #include "Multithreading/ScopedLock.h"
 
 #include <d3d9.h>
+#include <d3dx9.h>
 #include <dao_x87.h>
 #include <math.h>
 #include <new>
@@ -1344,6 +1352,128 @@ void D3DDriver::D3DGraphicsDriver::QueryTextureFilterSupport()
         unsupportedFilterFlags2 |= b10;
         unsupportedFilterFlags2 |= b20;
     }
+}
+
+typedef GraphicsStructures::Array<Math::Point4f> AttributeArray;
+
+static inline bool ReadVertexElement(const D3DVERTEXELEMENT9 *decl, unsigned int i, D3DVERTEXELEMENT9 &element)
+{
+    if (i >= MAX_FVF_DECL_SIZE)
+    {
+        return false;
+    }
+    element = decl[i];
+    return element.Stream != 0xff || element.Type != D3DDECLTYPE_UNUSED;
+}
+
+// FUNCTION: 0x0086B610
+bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(int filename, int positions, int normals, int tangents,
+                                                     int binormals, int textures, int indices)
+{
+    const ECBase::ECString &file = *reinterpret_cast<const ECBase::ECString *>(filename);
+    AttributeArray *positionValues = reinterpret_cast<AttributeArray *>(positions);
+    AttributeArray *normalValues = reinterpret_cast<AttributeArray *>(normals);
+    AttributeArray *tangentValues = reinterpret_cast<AttributeArray *>(tangents);
+    AttributeArray *binormalValues = reinterpret_cast<AttributeArray *>(binormals);
+    GraphicsStructures::Array<AttributeArray> *textureSets =
+        reinterpret_cast<GraphicsStructures::Array<AttributeArray> *>(textures);
+    ECBase::ECDynArray<unsigned> *indexValues = reinterpret_cast<ECBase::ECDynArray<unsigned> *>(indices);
+    D3DVERTEXELEMENT9 decl[MAX_FVF_DECL_SIZE];
+    D3DINDEXBUFFER_DESC indexDesc;
+    struct
+    {
+        unsigned long materialCount;
+        ID3DXBuffer *adjacency;
+        ID3DXBuffer *effects;
+        ID3DXBuffer *materials;
+    } meshInfo;
+    ID3DXMesh *mesh;
+    void *data;
+
+    D3DXLoadMeshFromXW(file.c_str(), D3DXMESH_MANAGED, device, &meshInfo.adjacency, &meshInfo.materials,
+                       &meshInfo.effects, &meshInfo.materialCount, &mesh);
+    unsigned int vertexCount = mesh->GetNumVertices();
+    unsigned int stride = mesh->GetNumBytesPerVertex();
+    mesh->GetDeclaration(decl);
+    mesh->LockVertexBuffer(D3DLOCK_READONLY, &data);
+    if (vertexCount > 0)
+    {
+        unsigned int vertexOffset = 0;
+        unsigned int remainingVertices = vertexCount;
+        do
+        {
+            unsigned int textureSet = 0;
+            unsigned int i = 0;
+            const unsigned char *vertexData = static_cast<const unsigned char *>(data) + vertexOffset;
+            D3DVERTEXELEMENT9 element;
+            for (; ReadVertexElement(decl, i, element); ++i)
+            {
+                Math::Point4f value;
+                // Float declarations supply one to four components, starting with x.
+                switch (element.Type)
+                {
+                case D3DDECLTYPE_FLOAT4:
+                    value.w = reinterpret_cast<const float *>(vertexData + element.Offset)[3];
+                case D3DDECLTYPE_FLOAT3:
+                    value.z = reinterpret_cast<const float *>(vertexData + element.Offset)[2];
+                case D3DDECLTYPE_FLOAT2:
+                    value.y = reinterpret_cast<const float *>(vertexData + element.Offset)[1];
+                case D3DDECLTYPE_FLOAT1:
+                    value.x = reinterpret_cast<const float *>(vertexData + element.Offset)[0];
+                }
+                switch (element.Usage)
+                {
+                case D3DDECLUSAGE_POSITION:
+                    positionValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_NORMAL:
+                    normalValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_TANGENT:
+                    tangentValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_BINORMAL:
+                    binormalValues->PushBack(value);
+                    break;
+                case D3DDECLUSAGE_TEXCOORD: {
+                    ++textureSet;
+                    const unsigned int existingSets = textureSets->size;
+                    if (existingSets < textureSet)
+                    {
+                        textureSets->PushBack(AttributeArray(0));
+                    }
+                    (*textureSets)[textureSet - 1].PushBack(value);
+                    break;
+                }
+                default:
+                    break;
+                }
+            }
+            vertexOffset += stride;
+        } while (--remainingVertices != 0);
+    }
+    mesh->UnlockVertexBuffer();
+    unsigned int numFaces = mesh->GetNumFaces();
+    IDirect3DIndexBuffer9 *indexBuffer;
+    mesh->GetIndexBuffer(&indexBuffer);
+    indexBuffer->GetDesc(&indexDesc);
+    mesh->LockIndexBuffer(D3DLOCK_READONLY, &data);
+    unsigned int indexCount = numFaces * 3;
+    for (unsigned int k = 0; k < indexCount; ++k)
+    {
+        unsigned int index;
+        if (indexDesc.Format == D3DFMT_INDEX16)
+        {
+            index = static_cast<const unsigned short *>(data)[k];
+        }
+        else if (indexDesc.Format == D3DFMT_INDEX32)
+        {
+            index = static_cast<const unsigned int *>(data)[k];
+        }
+        indexValues->push_back(index);
+    }
+    mesh->UnlockIndexBuffer();
+    return true;
 }
 
 // FUNCTION: 0x0086BA80

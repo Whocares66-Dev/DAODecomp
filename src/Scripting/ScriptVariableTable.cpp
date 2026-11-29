@@ -855,3 +855,130 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
         }
     }
 }
+
+#include "ScriptVariableTable.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+#include <utility>
+
+extern unsigned int g_scriptVarTemplateSVI1;
+extern unsigned int g_scriptVarTemplateSVF1;
+extern unsigned int g_scriptVarTemplateSVS1;
+extern unsigned int g_scriptVarTemplateSVO1;
+extern unsigned int g_scriptVarTemplateSVR1;
+
+typedef std::pair<unsigned int, unsigned int> IndexPair;
+
+static __forceinline unsigned int ReadLabel(Gff4::BlockRef &ref)
+{
+    unsigned int word;
+    return (*ref.ReadDword(&word) &= ~0x40000000u);
+}
+
+unsigned int ScriptVariableTable::GetSaveLabelForType(char variableType)
+{
+    switch ((unsigned char)variableType)
+    {
+    case 1:
+        return g_scriptVarTemplateSVI1;
+    case 2:
+        return g_scriptVarTemplateSVF1;
+    case 3:
+        return g_scriptVarTemplateSVS1;
+    case 4:
+        return g_scriptVarTemplateSVO1;
+    case 12:
+        return g_scriptVarTemplateSVR1;
+    default:
+        return 0;
+    }
+}
+
+// FUNCTION: 0x00705A70
+void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
+{
+    if (!saveStruct->block)
+        return;
+    Gff4::BlockRef list;
+    saveStruct->GetGenericListField(&list, Gff4::FieldId::ScriptVarTable);
+    if (list.block)
+    {
+        ScriptVariable variable;
+        Gff4::BlockRef element;
+        ECBase::ECDynArray<IndexPair> missing(0);
+        unsigned int idx;
+        unsigned int slot = 0;
+        do
+        {
+            idx = 0;
+            if (byType[slot].GetSize() > 0)
+            {
+                do
+                {
+                    variable = byType[slot][idx];
+                    if (variable.flag)
+                    {
+                        unsigned int j = 0;
+                        unsigned int count = list.GetListCount();
+                        if (count)
+                        {
+                            for (; j < count; ++j)
+                            {
+                                // The generic element carries the block and offset used by these BlockRef methods.
+                                Gff4::RefOut field = list.GetGenericListElement(j);
+                                Gff4::BlockRef &generic = reinterpret_cast<Gff4::BlockRef &>(field);
+                                {
+                                    Gff4::Handle resolved;
+                                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                                    element.block = source->block;
+                                    element.blockOffset = source->blockOffset;
+                                    element.offset = source->typeWord;
+                                }
+                                void *fallback;
+                                if (element.block && ReadLabel(generic) == GetSaveLabelForType((char)variable.type) &&
+                                    variable.id.NameEquals_wstring(
+                                        &element.GetStringById(Gff4::FieldId::ScriptVarTableName, &(fallback = 0))))
+                                {
+                                    WriteValueField(&variable, &element);
+                                    goto nextVariable;
+                                }
+                            }
+                        }
+                        __declspec(align(8)) IndexPair p(slot, idx);
+                        missing.push_back(p);
+                    }
+                nextVariable:
+                    ++idx;
+                } while (idx < byType[slot].GetSize());
+            }
+            ++slot;
+        } while (slot < 13);
+        if (!missing.IsEmpty())
+        {
+            unsigned int base = list.GetListCount();
+            unsigned int extra = missing.InlineSize();
+            list.ResizeList(extra + base);
+            for (unsigned int i = 0; i < extra; ++i)
+            {
+                __declspec(align(8)) IndexPair p = missing[i];
+                variable = byType[p.first][p.second];
+                Gff4::RefOut field = list.GetGenericListElement(i + base);
+                Gff4::BlockRef &generic = reinterpret_cast<Gff4::BlockRef &>(field);
+                generic.NewStructBlock(GetSaveLabelForType((char)variable.type));
+                {
+                    Gff4::Handle resolved;
+                    const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);
+                    element.block = source->block;
+                    element.blockOffset = source->blockOffset;
+                    element.offset = source->typeWord;
+                }
+                element.SetStringById(Gff4::FieldId::ScriptVarTableName, &variable.id.GetName());
+                WriteValueField(&variable, &element);
+            }
+        }
+    }
+    else
+    {
+        WriteToSaveFixedList(saveStruct);
+    }
+}

@@ -18,6 +18,7 @@ template <class T> class Array
     void PushBack(const T &value);
     T &operator[](unsigned int index);
     Array &operator=(const Array &other);
+    unsigned int GetCapacity(); // out of line, folded (Stub::GetDword_0x8 0x007B51E0)
 
     T *data;               // +0x0
     unsigned int size;     // +0x4

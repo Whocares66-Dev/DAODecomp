@@ -127,7 +127,12 @@ float *GraphicsStructures::ClothWind::GetWindVector(float *out)
     return out;
 }
 
-__declspec(noinline) Math::VectorUA4f::VectorUA4f()
+struct ClothZeroQuad
+{
+    float x, y, z, w;
+    __declspec(noinline) ClothZeroQuad();
+};
+__declspec(noinline) ClothZeroQuad::ClothZeroQuad()
 {
     x = 0.0f;
     y = 0.0f;
@@ -149,10 +154,10 @@ GraphicsStructures::ClothWind::ClothWind()
     gustDirectionOffset.x = 0.0f;
     gustDirectionOffset.y = 0.0f;
     gustDirectionOffset.z = 0.0f;
-    reinterpret_cast<Math::VectorUA4f &>(channels[0]).Math::VectorUA4f::VectorUA4f();
-    reinterpret_cast<Math::VectorUA4f &>(channels[1]).Math::VectorUA4f::VectorUA4f();
-    reinterpret_cast<Math::VectorUA4f &>(channels[2]).Math::VectorUA4f::VectorUA4f();
-    reinterpret_cast<Math::VectorUA4f &>(channels[3]).Math::VectorUA4f::VectorUA4f();
+    reinterpret_cast<ClothZeroQuad &>(channels[0]).ClothZeroQuad::ClothZeroQuad();
+    reinterpret_cast<ClothZeroQuad &>(channels[1]).ClothZeroQuad::ClothZeroQuad();
+    reinterpret_cast<ClothZeroQuad &>(channels[2]).ClothZeroQuad::ClothZeroQuad();
+    reinterpret_cast<ClothZeroQuad &>(channels[3]).ClothZeroQuad::ClothZeroQuad();
     worldWindSampler = 0;
     Reset();
 }

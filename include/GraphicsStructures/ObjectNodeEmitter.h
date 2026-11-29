@@ -69,7 +69,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     // 34: two arguments (the overrides 0x00552CF0, 0x005534C0, 0x00583F80 end ret
     // 8 and test the byte [ebp+8], read dt at [ebp+0xC];
     // Object::PresimulateEmitters 0x0054839A pushes 1 and the time)
-    virtual int Update(bool flag, float dt) = 0;
+    virtual void Update(bool presimulate, float presimulateTime) = 0;
     virtual void RegisterPhysics(void *physicsWorld) = 0;   // 35
     virtual void UnregisterPhysics(void *physicsWorld) = 0; // 36
     virtual void vf94();                                    // 37, Stub::NoOp

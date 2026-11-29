@@ -1,5 +1,18 @@
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Animation/AnimationManager.h"
+#include "Physics/PhysicsActor.h"
+#include "Math/Vector3f.h"
+#include "dao_x87.h"
+#include <stdlib.h>
+#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
+#include "GraphicsStructures/Object.h"
 #include <d3d9.h>
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -558,6 +571,186 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         }
         p->InitOrientation(updateContext, &params, emitterBlueprint->unk19C, emitterBlueprint->unk1A0, &worldRotation);
     }
+}
+
+namespace Physics
+{
+float __cdecl GetShapeVolume(NxShape *shape);
+}
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern const double g_particleSubstepDivisor;
+extern const float g_particleSubstepSeconds;
+
+// One of the actor's shapes at random, or 0 when it has none.
+static __forceinline NxShape **RandomShape(Physics::PhysicsActor *actor)
+{
+    unsigned int count = actor->shapes.size();
+    return count != 0 ? actor->shapes.GetOrDefault(abs(rand()) % count) : 0;
+}
+
+// FUNCTION: 0x005534C0
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Update(
+    bool presimulate, float presimulateTime)
+{
+    bool allowed;
+    if (g_graphics->IsGameRenderingEnabled() && (emitterBlueprint->flags131 & 2))
+        allowed = false;
+    else
+        allowed = true;
+    float zero = 0.0f;
+    if (((owner->GetFlags() & 0x20) || allowed) && opacity > zero)
+    {
+        if (b4dc)
+        {
+            Clear();
+            b4dc = false;
+        }
+        UpdateMotionFrames(false);
+        unsigned int steps;
+        float dt;
+        if (presimulate)
+        {
+            if (presimulateTime < zero)
+                presimulateTime = owner->slot43()->Get()->presimulateTime;
+            steps = (unsigned int)(presimulateTime / g_particleSubstepDivisor);
+            if (steps <= 1)
+                steps = 1;
+            dt = g_particleSubstepSeconds;
+        }
+        else
+        {
+            Object *o = owner;
+            dt = (float)(Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) *
+                         o->animationSpeed);
+            steps = 1;
+        }
+        Vector3f forward(*Vector3::UnitY());
+        Vector3f cameraUp(*Vector3::UnitZ());
+        Vector3f cameraRight(*Vector3::UnitX());
+        Vector3f position;
+        Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+        if (scene)
+        {
+            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            if (camera)
+            {
+                camera->GetForward(&forward.x);
+                camera->GetUp(&cameraUp.x);
+                camera->GetRight(&cameraRight.x);
+                camera->GetPosition(&position.x);
+            }
+        }
+        for (; steps > 0; --steps)
+        {
+            EmitterUpdateContext context;
+            BuildUpdateContext(&context, &position.x, &forward.x, &cameraUp.x, &cameraRight.x);
+            __m128 &acceleration = params.worldAcceleration;
+            if (params.flags1 & 0x20)
+            {
+                Math::Vector4f rotated;
+                acceleration =
+                    Quaternion::RotateVector(&rotated, &static_cast<const Quaternion &>(owner->GetOrientation()),
+                                             (Vector3 *)&params.worldAxisAcceleration)
+                        ->v;
+            }
+            else
+            {
+                acceleration = params.worldAxisAcceleration.v;
+            }
+            UpdateParticles(&context, dt);
+            if ((owner->GetFlags() & 1) == 0)
+            {
+                params.spawnAccumulator = zero;
+                return;
+            }
+            Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));
+            unsigned int count = ComputeSpawnCount(&movement.x, dt);
+            if (particles.GetCapacity() < 0x100)
+                particles.SetCapacity(0x100);
+            Vector3f spawnPosition;
+            Vector3f spawnDirection;
+            if (b4c0)
+            {
+                if (count > 0)
+                {
+                    EmitterAttachmentShape *it;
+                    EmitterAttachmentShape *end;
+                    shapes.GetRange(&it, &end);
+                    for (; it != end; ++it)
+                    {
+                        Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
+                        if (actor == 0)
+                            continue;
+                        NxShape **shape = RandomShape(actor);
+                        if (shape == 0)
+                            continue;
+                        NxShape *nx = *shape;
+                        float volume = Physics::GetShapeVolume(nx);
+                        float accumulated = (float)count * (volume / f4d4) + it->unk4;
+                        it->unk4 = accumulated;
+                        if (accumulated > 1.0f)
+                        {
+                            unsigned int n = DAO_FloatToInt(it->unk4);
+                            it->unk4 = it->unk4 - (float)n;
+                            for (unsigned int k = 0; k < n; ++k)
+                            {
+                                if (it->spawnOnSurface)
+                                {
+                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                }
+                                else
+                                {
+                                    NxShape *target = *shape;
+                                    spawnPosition = actor->GetRandomPointInShape(target);
+                                }
+                                SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                Vector3f emitPosition;
+                bool evenlySpaced;
+                unsigned char flags = emitterBlueprint->flags130;
+                if ((flags & 4) && (flags & 0x20))
+                    evenlySpaced = true;
+                else
+                    evenlySpaced = false;
+                for (unsigned int i = 0; i < count; ++i)
+                {
+                    __m128 base;
+                    __m128 offset = _mm_setzero_ps();
+                    if (evenlySpaced)
+                    {
+                        Vector3f step = movement * (float)(i + 1);
+                        Math::Vector4f divided;
+                        base = ((Math::Vector4f *)Vector3::DivideScalar(&divided, &step, (float)count))->v;
+                        offset = previousWorldPosition.v;
+                    }
+                    else
+                    {
+                        ParticleRandomSeedSpawn = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
+                        offset = movement
+                                     .ScaledDirection((float)((int)((ParticleRandomSeedSpawn >> 16) & 0x7fff) *
+                                                              3.0518509447574615e-05))
+                                     .simd;
+                        base = previousWorldPosition.v;
+                    }
+                    emitPosition.simd = _mm_add_ps(base, offset);
+                    SpawnParticle(&emitPosition, &spawnDirection, &context, false);
+                }
+            }
+        }
+    }
+    else
+    {
+        params.spawnAccumulator = zero;
+    }
+    if (!presimulate)
+        Fill();
 }
 
 // FUNCTION: 0x00553E50

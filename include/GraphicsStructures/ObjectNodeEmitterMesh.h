@@ -24,8 +24,8 @@ template <class T> class ObjectNodeEmitterMesh : public ObjectNodeEmitter
     virtual int GetKind();                                 // 0x005832F0
     virtual void GetMemoryFootprint(int *a, int *b);       // 0x005832B0
     virtual bool InitializeDrawBatch();                    // 0x00583420
-    virtual int Update(bool flag,
-                       float dt);                       // 0x00583F80 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
+    virtual void Update(bool presimulate,
+                        float dt);                      // 0x00583F80 (ret 8: the byte at [ebp+8], dt at [ebp+0xC])
     virtual void RegisterPhysics(void *physicsWorld);   // 0x00455850 (folded Stub::NoOp_4)
     virtual void UnregisterPhysics(void *physicsWorld); // 0x00455850 (folded Stub::NoOp_4)
     virtual unsigned int GetParticleCount();            // 0x00550300 (folded with the sprite emitter)

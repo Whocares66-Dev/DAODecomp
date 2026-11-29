@@ -472,6 +472,206 @@ bool GraphicsStructures::ModelHierarchyReader::ReadExport(Gff4::StructReader *st
     return true;
 }
 
+#pragma intrinsic(_ReadBarrier)
+
+using ECBase::ECString;
+extern ECString g_emptyString;
+extern ECString g_mmhExtension;
+template <> void std::vector<unsigned>::push_back(const unsigned &);
+template <> void std::vector<ECString>::push_back(const ECString &);
+template <> void ECBase::PoolString::resize(unsigned);
+
+typedef ECString (Gff4::ListReader::*ListElementReader)(unsigned);
+typedef ECString (Gff4::StructReader::*FieldWStringReader)(Gff4::Field *, const ECString &);
+
+static __forceinline Gff4::Field *FieldById_595E90(Gff4::StructReader *reader, unsigned id)
+{
+    return reader->GetTemplateView().FindFieldById(id);
+}
+
+static __forceinline unsigned ReadUnsigned_595E90(Gff4::StructReader *reader, unsigned id, unsigned fallback)
+{
+    return reader->ReadDword(FieldById_595E90(reader, id), &fallback);
+}
+
+static __forceinline float ReadFloat_595E90(Gff4::StructReader *reader, unsigned id, float fallback)
+{
+    return reader->ReadFloat(FieldById_595E90(reader, id), &fallback);
+}
+
+// The child list's (type, offset) table and the image holding it: the body of
+// StructReader::GetListPtrById (0x0058B770), inline here.
+static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4::TemplateView &view, void *result)
+{
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHChildren);
+    if (field)
+    {
+        unsigned base = field->unk08;
+        int offset = *reinterpret_cast<const int *>(base + reader->dataPtr);
+        if (offset != -1)
+        {
+            Gff4::ImageHeader *image = reader->image;
+            unsigned size = reader->imageSize;
+            const char *list = reinterpret_cast<const char *>(image) + image->dataBase;
+            list += offset;
+            Gff4::ListPtr *out = static_cast<Gff4::ListPtr *>(result);
+            out->list = reinterpret_cast<const unsigned *>(list);
+            out->block = reinterpret_cast<Block *>(image);
+            out->imageSize = size;
+            return;
+        }
+    }
+    Gff4::ListPtr *out = static_cast<Gff4::ListPtr *>(result);
+    out->list = 0;
+    out->block = 0;
+    out->imageSize = 0;
+}
+
+static __forceinline unsigned StringCount_595E90(const Gff4::StructReader::ListPointer &list)
+{
+    const char *data = list.data;
+    _ReadBarrier();
+    if (data && list.offset != ~0u)
+        return *reinterpret_cast<const unsigned *>(list.offset + data);
+    return 0;
+}
+
+static __forceinline Gff4::GenericRef ObjectChildRef_595E90(const Gff4::ListPtr &list, const unsigned *offsetWord)
+{
+    unsigned type = offsetWord[-1];
+    unsigned offset = *offsetWord;
+    Gff4::GenericRef ref;
+    ref.unkC = static_cast<unsigned short>(type);
+    ref.block = list.block;
+    ref.a = offset;
+    ref.imageSize = list.imageSize;
+    return ref;
+}
+
+// FUNCTION: 0x00595E90
+GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::ReadObjectBlueprint(
+    Gff4::StructReader *reader)
+{
+    fieldIds.push_back(0);
+    ObjectBlueprint *object = new ObjectBlueprint;
+    if (!object)
+        return 0;
+    blueprint = object;
+    ECString name = reader->ReadWStringById(Gff4::FieldId::MMHName, g_emptyString);
+    unsigned extensionLength = g_mmhExtension.size();
+    bool hasExtension = name.EndsWithNoCase(g_mmhExtension, extensionLength);
+    if (hasExtension)
+        name.resize(name.size() - extensionLength);
+    object->name = name;
+    ECString mesh = reader->ReadWStringById(Gff4::FieldId::MMHModelHierarchyModelDataName, g_emptyString);
+    if (mesh.size() > 0)
+    {
+        object->meshNames.push_back(mesh);
+        names.push_back(mesh);
+    }
+    {
+        Gff4::StructReader::ListPointer list;
+        reader->MakeListReader(&list, FieldById_595E90(reader, Gff4::FieldId::MMHModelMeshNameList));
+        for (unsigned i = 0; i < StringCount_595E90(list); ++i)
+        {
+            object->meshNames.push_back(
+                (reinterpret_cast<Gff4::ListReader *>(&list)->*reinterpret_cast<ListElementReader>(
+                                                                   &Gff4::ListReader::GetElement))(i));
+            names.push_back((reinterpret_cast<Gff4::ListReader *>(&list)->*reinterpret_cast<ListElementReader>(
+                                                                               &Gff4::ListReader::GetElement))(i));
+        }
+    }
+    object->intArraySize = ReadUnsigned_595E90(reader, Gff4::FieldId::MMHTotalBones, 0);
+    object->sortExportValues = false;
+    object->exportValueCount = ReadUnsigned_595E90(reader, Gff4::FieldId::MMHTotalExports, 0);
+    bool hasMaterial = false;
+    Gff4::Field *field = FieldById_595E90(reader, Gff4::FieldId::MMHRemoteMaterialTint);
+    if (field)
+    {
+        Math::Vector4f white(1.0f, 1.0f, 1.0f, 1.0f), tint;
+        object->remoteMaterialTint = *static_cast<Math::Vector4f *>(reader->ReadFloatVector4(&tint, field, &white));
+        object->remoteMaterialDecal = reader->ReadWStringById(Gff4::FieldId::MMHRemoteMaterialDecalName, g_emptyString);
+        object->remoteMaterialFresnelFalloff =
+            ReadFloat_595E90(reader, Gff4::FieldId::MMHRemoteMaterialFresnelFalloff, 1.0f);
+        object->remoteMaterialAlpha = ReadFloat_595E90(reader, Gff4::FieldId::MMHRemoteMaterialAlpha, 0.0f);
+        unsigned char fallback = 0;
+        object->remoteMaterialInvertFresnel =
+            reader->ReadByte(FieldById_595E90(reader, Gff4::FieldId::MMHRemoteMaterialInvertFresnel), &fallback) != 0;
+        hasMaterial = true;
+    }
+    object->hasRemoteMaterial = hasMaterial;
+    field = FieldById_595E90(reader, Gff4::FieldId::MMHEmitterPresimulateTime);
+    if (field)
+    {
+        float fallback = 0.0f;
+        object->presimulateTime = reader->ReadFloat(field, &fallback);
+    }
+    field = FieldById_595E90(reader, Gff4::FieldId::MMHFacialAnimationBlueprintName);
+    if (field)
+        object->faceFxActorName =
+            (reader->*reinterpret_cast<FieldWStringReader>(&Gff4::StructReader::ReadWString))(field, g_emptyString);
+
+    ObjectNodeBlueprint *node = 0;
+    Gff4::ListPtr children;
+    Gff4::TemplateView view;
+    ReadChildList_595E90(reader, view, &children);
+    unsigned count = children.Count();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        const unsigned *offsetWord = children.list + 2 + 2 * i;
+        Gff4::StructReader child;
+        ObjectChildRef_595E90(children, offsetWord).GetStructReader(reinterpret_cast<unsigned *>(&child));
+        unsigned label = child.GetTemplateView().GetLabel();
+        // GFF stores the four-character labels in little-endian order.
+        switch (label)
+        {
+        case 'edon':
+            node = ReadBoneBlueprint(&child);
+            break;
+        case 'hhsm':
+            node = ReadMeshBlueprint(&child);
+            break;
+        case 'gmen':
+            node = ReadEmitterGroupBlueprint(&child);
+            break;
+        case 'gtme':
+            node = ReadEmitterTargetBlueprint(&child);
+            break;
+        case 'lrtw':
+            node = ReadWeapontrailBlueprint(&child);
+            break;
+        case 'nrtn':
+            node = ReadTerrainBlueprint(&child);
+            break;
+        case 'rpln':
+            node = ReadLightProbeBlueprint(&child);
+            break;
+        case 'tmen':
+            node = ReadEmitterBlueprint(&child);
+            break;
+        case 'tlan':
+            node = ReadAmbientLightBlueprint(&child);
+            break;
+        case 'tlpn':
+            node = ReadPointLightBlueprint(&child);
+            break;
+        case 'tsrc':
+            node = ReadCrustBlueprint(&child);
+            break;
+        case 'trpx':
+            ReadExport(&child, node);
+            break;
+        }
+        if (node)
+        {
+            object->rootNodeBlueprint = node;
+            node = 0;
+        }
+    }
+    fieldIds.pop_back();
+    return object;
+}
+
 // FUNCTION: 0x00596540
 bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
     Multithreading::SynchSafePointer<ObjectBlueprint> *handle)

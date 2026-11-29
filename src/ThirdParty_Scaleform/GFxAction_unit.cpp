@@ -1523,7 +1523,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *pRootArg)
     GASFunctionRef functionCtorVar(*new GASFunctionCtorFunction(&scVar));
     GASFunctionRef soundCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
     GASFunctionRef buttonCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
-    GASFunctionRef textFieldCtorVar(*new GASCFunctionObject(GASTextFieldProto::GlobalCtor));
+    GASFunctionRef textFieldCtorVar(*new GASCFunctionObject(EmptyNativeConstructor));
     GASFunctionRef colorCtorVar(*new GASCFunctionObject(GASColorProto::GlobalCtor));
 #ifndef GFC_NO_FXPLAYER_AS_TRANSFORM
     GASFunctionRef transformCtorVar(*new GASCFunctionObject(GASTransformProto::GlobalCtor));

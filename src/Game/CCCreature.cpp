@@ -8670,6 +8670,91 @@ bool CCCreature::HandleMessage_HideAbilityHeaderMessage(int msg)
     return true;
 }
 
+// SAMEUNIT: 0x007612E0 (canonical body in src/Game/ItemLocation.cpp). With the lookup's body
+// visible VC8 shares one stack slot between both keys (frame 0x8C).
+inline __declspec(noinline) ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
+{
+    struct
+    {
+        unsigned int tag;
+        unsigned int key[sizeof(ItemLocationKey) / sizeof(unsigned int)];
+    } buf;
+    ItemLocationKey *src;
+    buf.tag = 0;
+    if (item != 0)
+    {
+        src = FindItemLocation(reinterpret_cast<ItemLocationKey *>(buf.key), item);
+    }
+    else
+    {
+        src = &s_invalidLocation;
+    }
+    return *src;
+}
+
+// FUNCTION: 0x006B7690
+ItemMove CCCreature::Unequip(CCItem *item)
+{
+    InventoryFlagScope guard(0x42);
+
+    unsigned int slot = 0xFF;
+    int weaponSet = -1;
+    if (item->location)
+    {
+        ItemLocationKey location = item->location->FindItemLocationOrInvalid(item);
+        slot = location.slot;
+        weaponSet = location.set;
+    }
+
+    ItemMove result;
+    if (item->defaultAmmo.Get())
+    {
+        DestroyMadeAmmo(weaponSet);
+        result.success = 1;
+    }
+    else
+    {
+        SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup> &holder = inventory.Get()->backpack;
+        result = ItemLocation::MoveItemFindingPlace(item, holder.Get());
+        if (result.success)
+        {
+            if (item->GetBaseItemType() == 7)
+            {
+                ItemLocationKey primary(0, 0, ItemLocationKeySlotSet(0, weaponSet));
+                CCItem *launcher = equipment.Get()->GetItemAt(primary);
+                if (launcher)
+                {
+                    int ammo = 0;
+                    g_rules->GetInt(6, launcher->GetBaseItem(), 0xE6203B7E, &ammo);
+                    if (ammo)
+                        MakeAmmunition(ammo, launcher, weaponSet);
+                }
+            }
+
+            CCParty *party = g_clientExoApp->GetParty();
+            if (party != 0)
+            {
+                unsigned int myId = CGameObject_data.Get();
+                if (g_clientExoApp->GetParty()->IsInParty(myId))
+                {
+                    CCModule *module = g_clientExoApp->GetModule();
+                    if (module != 0)
+                    {
+                        if (g_clientExoApp->GetModule()->field_0x498 != 0)
+                        {
+                            TutorialControl *tutorial = g_clientExoApp->GetModule()->field_0x498;
+                            tutorial->SendEvent(0x42E, reinterpret_cast<CScriptEvent *>(slot));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    stats.Get()->UpdateQuickbarUsable();
+    return result;
+}
+
 // FUNCTION: 0x006B78D0
 void CCCreature::ApplyWieldModelTrees(void *item, int kind)
 {

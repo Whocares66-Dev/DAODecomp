@@ -32,7 +32,7 @@ void *__cdecl ReadWString(void *out, void *base, int fieldOffset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 unsigned char ReadByte(void *base, int fieldOffset);
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
-void CopyFloatVector3(float *dst, const void *base, int offset);
+float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
 void *__cdecl ReadFloatVector4At(void *out, void *data, int offset);
 void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset);
 void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset);
@@ -127,5 +127,6 @@ class StructReader
     void *GetLocalisedString(void *out, unsigned int id, const void *defaultValue);
     double ReadDouble(void *field, double *defaultValue);
     int HasGff4Header();
+    int HasGff4Header() const;
 };
 } // namespace Gff4

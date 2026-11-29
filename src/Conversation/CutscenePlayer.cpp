@@ -11,6 +11,8 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_WriteBarrier)
 #include "Core/Vector.h"
+#include "Core/ListQueue.h"
+#include "Map.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "EC/Cutscene/Actor.h"
@@ -831,6 +833,82 @@ CutscenePlayer::~CutscenePlayer()
         g_currentFrameBufferEffects->enabled = true;
     g_shadowRangeOverrideSq = savedShadowRangeSq;
     g_graphics->ClearCutsceneRunning();
+}
+
+typedef Core::ListQueue<unsigned int> ActorDependencyList;
+typedef Map<unsigned int, ActorDependencyList> ActorDependencyMap;
+typedef ActorDependencyMap::Tree::_Mybase ActorDependencyTree;
+
+template <> ActorDependencyMap::Map(ActorDependencyList);
+template <> ActorDependencyList &ActorDependencyMap::Tree::operator[](const unsigned int &key);
+template <> ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
+template <> void ActorDependencyList::ListRemoveValue(const unsigned int *value);
+
+static __forceinline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
+                                                            ActorDependencyMap::Iterator it)
+{
+    return it.valid ? it.it->second : dependencies.defaultValue;
+}
+
+// FUNCTION: 0x007E2D70
+void CutscenePlayer::SortActors()
+{
+    unsigned int output;
+    ActorDependencyMap dependencies((ActorDependencyList(0)));
+    unsigned int i;
+    for (i = 0; i < actors.size(); ++i)
+    {
+        EC::Cutscene::Actor *actor = actors[i];
+        unsigned int key = reinterpret_cast<unsigned int>(actor);
+        actor->CollectDependencies(&dependencies.entries[key]);
+    }
+
+    output = 0;
+    while (!dependencies.entries.empty())
+    {
+        ActorDependencyMap::Iterator it = dependencies.Begin();
+        unsigned int selected;
+        unsigned int key;
+        for (;;)
+        {
+            if (ActorDependencies(dependencies, it).empty())
+            {
+                selected = dependencies.Key(it);
+                key = selected;
+                break;
+            }
+            dependencies.Next(it);
+            if (!it.valid)
+                goto fallback;
+        }
+        if (!selected)
+        {
+        fallback:
+            if (dependencies.entries.empty())
+                it.valid = false;
+            else
+            {
+                it.it = dependencies.entries.begin();
+                it.valid = true;
+            }
+            selected = dependencies.Key(it);
+            key = selected;
+        }
+        actors[output++] = reinterpret_cast<EC::Cutscene::Actor *>(selected);
+        if (it.valid)
+            dependencies.entries.erase(it.it);
+        for (dependencies.Begin(it); it.valid; dependencies.Next(it))
+            ActorDependencies(dependencies, it).ListRemoveValue(&key);
+    }
+
+    for (i = 0; i < actors.size(); ++i)
+        if (actors[i]->master)
+        {
+            EC::Cutscene::Actor *actor = actors[i];
+            actors.RemoveAt(i);
+            actors.InsertAt(actor, 0);
+            break;
+        }
 }
 
 static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)

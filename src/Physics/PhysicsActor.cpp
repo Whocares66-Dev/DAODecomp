@@ -553,7 +553,7 @@ float *Physics::PhysicsActor::GetRandomPointInside(float *out)
     s_randomSeed = seed;
     unsigned int shapeIndex = ((seed >> 16) & 0x7fff) % n;
     // 0x0081CE60 is called with ecx = this, which it does not read
-    reinterpret_cast<ShapeSampler>(&GetRandomPointInShape)(this, out, actor->getShapes()[shapeIndex]);
+    reinterpret_cast<ShapeSampler>(&Physics::GetRandomPointInShape)(this, out, actor->getShapes()[shapeIndex]);
     return out;
 }
 

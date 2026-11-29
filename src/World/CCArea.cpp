@@ -2287,7 +2287,7 @@ int CCArea::IsEventTypeEnabled(int eventType)
 }
 
 // FUNCTION: 0x00681F50
-ECBase::ECDynArray<unsigned char> __stdcall CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
+ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
 {
     ECBase::ECDynArray<unsigned char> result(0);
     if (saved.block && saved.HasField(Gff4::FieldId::SavegameAreaMap))
@@ -4107,6 +4107,297 @@ int CCArea::RemoveObject(unsigned int param)
             }
         }
     }
+    return 1;
+}
+
+#include "CCArea.h"
+#include "CClientExoApp.h"
+#include "CCModule.h"
+#include "SaveGame.h"
+#include "EC/ChunkManager.h"
+#include "IAreaLayout.h"
+#include "IRoomLayout.h"
+#include "Graphics/ISceneInstance.h"
+#include "ExploredAreaMap.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
+#include "ECResMan/ResMan.h"
+#include "Math/Vector4f.h"
+#include <math.h>
+#include <utility>
+
+extern CClientExoApp *g_clientExoApp;
+extern unsigned int DAT_00AF046C;
+
+typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
+
+// The original 0x00587F20 body is visible to this caller.
+inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
+                                                                                 const void *fieldRef,
+                                                                                 const Math::Vector4f &fallback)
+{
+    if (fieldRef != 0)
+    {
+        unsigned int imageInfo[2];
+        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
+        const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
+        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
+        int offset = dataPtr + field->unk08 - dataBase;
+        Gff4::CopyFloatVector3(&out->x, dataBase, offset);
+    }
+    else
+    {
+        out->x = fallback.x;
+        out->y = fallback.y;
+        out->z = fallback.z;
+    }
+    return out;
+}
+
+static __forceinline void ReadMinimapVector(Gff4::StructReader &sr, Math::Vector4f *out, unsigned int id,
+                                            const Math::Vector4f &def)
+{
+    sr.ReadFloatVector3(out, sr.GetTemplateView().FindFieldById(id), def);
+}
+
+static __forceinline unsigned char *MapBytes(ECBase::ECDynArray<unsigned char> &arr)
+{
+    unsigned int len = arr.size();
+    if (len != 0)
+    {
+        unsigned char &front = *arr.begin();
+        return &front;
+    }
+    return 0;
+}
+
+static __forceinline IAreaLayout *SceneLayout(Graphics::ISceneInstance *s)
+{
+    void *rawLayout = s->layout;
+    IAreaLayout *areaLayout = static_cast<IAreaLayout *>(rawLayout);
+    return areaLayout;
+}
+
+static __forceinline SaveGame *CurrentSave()
+{
+    CClientExoApp *app = g_clientExoApp;
+    SaveGame *save = app->saveGame;
+    return save;
+}
+
+// FUNCTION: 0x0068B1B0
+int CCArea::Load()
+{
+    const char *areaResRef = GetResRef().ToCString();
+    ECBase::ECString areaName(areaResRef);
+    vf68();
+
+    ECBase::ECString display;
+    ECBase::ECString::Format(&display, L"(%u)%ls", CGameObject_data.Get(), areaName.c_str());
+    const wchar_t *displayStr = display.c_str();
+    vf70(displayStr);
+
+    int isLoaded = loaded;
+    if (!isLoaded)
+    {
+        return 0;
+    }
+
+    unsigned int root;
+    GetRootStruct(&root);
+    ReadAreaFields(&root);
+    bool layoutLoaded = LoadLayout(&root);
+    if (!layoutLoaded)
+    {
+        return 0;
+    }
+
+    Gff4::BlockRef save;
+    save.block = 0;
+    save.blockOffset = 0;
+    save.offset = 0;
+    if (CurrentSave() != 0)
+    {
+        Gff4::BlockRef tmp = CurrentSave()->GetAreaStruct(areaName, false);
+        if (tmp.block != 0)
+        {
+            unsigned int def = 0;
+            unsigned int rawObjId = tmp.GetRawDword(Gff4::FieldId::ObjectID, &def);
+            if (rawObjId != 0xFFFFFFFF)
+            {
+                save = tmp;
+                loadedFromSave = 1;
+            }
+        }
+    }
+
+    ReadFromSave(&root, &save);
+
+    unsigned int cap = creatures.Count();
+    cap += 5;
+    nodePools[0].ReserveIfAboveSize(cap);
+    nodePools[1].ReserveIfAboveSize(cap);
+
+    int slotObjId = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tag, slotObjId);
+
+    int h = unk668;
+    int w = unk664;
+    float cells = (float)((w * h) * 0.125);
+    float c = (float)ceil((double)cells);
+    unsigned char n = (unsigned char)(int)c;
+    unk22C = n;
+    vf64();
+
+    EC::ChunkManager *cm = chunkManager_658;
+    if (cm != 0)
+    {
+        cm->Initialize(scene);
+        for (int i = 0; i < cm->GetRoomCount(); ++i)
+        {
+            IRoomLayout *room = cm->GetRoomAtIndex(i);
+            if (room != 0)
+            {
+                room->SetSeen(0, 0);
+            }
+        }
+
+        if (save.block != 0 && save.HasField(Gff4::FieldId::SavegameAreaRoomsViewed))
+        {
+            Gff4::BlockRef listRef;
+            save.GetStructFieldRef(&listRef, Gff4::FieldId::SavegameAreaRoomsViewed);
+            if (listRef.block != 0)
+            {
+                unsigned int count = listRef.GetListCount();
+                for (unsigned int i = 0; i < count; ++i)
+                {
+                    int rid = listRef.GetListElementDword(i);
+                    roomsViewed.FindOrAppend((unsigned int)rid);
+                    IRoomLayout *room = static_cast<IRoomLayout *>(cm->FindRoomById(rid));
+                    if (room != 0)
+                    {
+                        room->SetSeen(2, 0);
+                    }
+                }
+            }
+        }
+
+        unsigned int roomCount = cm->GetRoomCount();
+        visitedRoomIds.ReserveIfAboveSize(roomCount);
+        Resources areaRes(cm->res420);
+        ApplyAreaDataGrade(&areaRes);
+    }
+
+    minimapBottom.Set(0.0f);
+    minimapLeft.Set(0.0f);
+    minimapTop.Set(0.0f);
+    minimapRight.Set(0.0f);
+    minimapWidth.Set(1.0f);
+    minimapHeight.Set(1.0f);
+
+    Resources mmi = Resources::Find(layoutName + L"_mmi.gff", DAT_00AF046C);
+    if (mmi.resource != 0)
+    {
+        unsigned int sz = mmi.Size();
+        void *data = mmi.Data();
+        Gff4::ImageView img(data, sz);
+
+        Math::Vector4f vMin;
+        ReadMinimapVector(img.GetRootStructReader(), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
+                          Math::Vector4f(0.0f, 0.0f, 0.0f));
+        {
+            Math::Vector4f vMax;
+            ReadMinimapVector(img.GetRootStructReader(), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
+                              Math::Vector4f(0.0f, 0.0f, 0.0f));
+            {
+                Math::Vector4f vSize;
+                ReadMinimapVector(img.GetRootStructReader(), &vSize, Gff4::FieldId::EnvMinimapTextureMapCoords,
+                                  Math::Vector4f(1.0f, 1.0f, 1.0f));
+                minimapBottom.Set(vMin.y);
+                minimapLeft.Set(vMin.x);
+                minimapTop.Set(vMax.y);
+                minimapRight.Set(vMax.x);
+                minimapWidth.Set(vSize.x);
+                minimapHeight.Set(vSize.y);
+            }
+        }
+        minimapAttribute.Set(layoutName.ToLowerAscii() + L"_mmap_ph");
+        if (!ECResMan::Manager()->HasResource(*minimapAttribute.GetValueAddress() + L".dds"))
+        {
+            minimapAttribute.Set(layoutName.ToLowerAscii() + L"_mmap");
+        }
+    }
+    else
+    {
+        const Math::Vector4f &lo = SceneLayout(scene)->v50;
+        IAreaLayout *layout = static_cast<IAreaLayout *>(scene->layout);
+        float bottom = lo.y;
+        minimapBottom.Set(bottom);
+        float left = lo.x;
+        minimapLeft.Set(left);
+        float top = layout->v60.y;
+        minimapTop.Set(top);
+        float right = layout->v60.x;
+        minimapRight.Set(right);
+        const char *resRefStr = ref68.ToCString();
+        resRefAttribute.Set(resRefStr);
+        const char *minimapRefStr = ref68.ToCString();
+        minimapAttribute.Set(L"minimap_" + ECBase::ECString(minimapRefStr).Left(6));
+    }
+
+    ExploredAreaMap *map = new ExploredAreaMap();
+    exploredMap = map;
+    map->Init(minimapLeft.Get(), minimapTop.Get(), minimapRight.Get(), minimapBottom.Get());
+
+    ECBase::ECDynArray<unsigned char> savedMap = ReadSavedAreaMap(save);
+    unsigned int byteCount = savedMap.size();
+    if (byteCount != 0)
+    {
+        unsigned int savedSize = savedMap.size();
+        exploredMap->SetBits(MapBytes(savedMap), savedSize);
+    }
+
+    if (g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0)
+    {
+        ECBase::ECDynArray<MinimapLink> links = g_clientExoApp->GetModule()->GetLinkAreaMiniMaps();
+        for (unsigned int linkIdx = 0; linkIdx < links.InlineSize(); ++linkIdx)
+        {
+            ECBase::ECString other(L"");
+            bool matchesFirst = links[linkIdx].first.EqualsNoCase(&areaName);
+            if (matchesFirst)
+            {
+                other = links[linkIdx].second;
+            }
+            else if (links[linkIdx].second.EqualsNoCase(&areaName))
+            {
+                MinimapLink *linkPair = static_cast<MinimapLink *>(links.At(linkIdx));
+                other = linkPair->first;
+            }
+            else
+            {
+                continue;
+            }
+
+            if (CurrentSave() != 0)
+            {
+                ECBase::ECDynArray<unsigned char> otherMap =
+                    ReadSavedAreaMap(CurrentSave()->GetAreaStruct(other, false));
+                unsigned int byteCount = otherMap.size();
+                if (byteCount != 0)
+                {
+                    unsigned int otherSize = otherMap.size();
+                    exploredMap->OrBits(MapBytes(otherMap), otherSize);
+                }
+            }
+        }
+    }
+
+    RegisterClass();
+    unk6D4 = 0;
     return 1;
 }
 

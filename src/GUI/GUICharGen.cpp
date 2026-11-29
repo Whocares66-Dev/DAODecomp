@@ -1040,18 +1040,24 @@ bool GUI::GUICharGen::HandleMessage_ImportHeroMessage(const ImportHeroMessage &m
     return true;
 }
 
-__forceinline unsigned int SliderArraySize(const ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *arr)
+__forceinline unsigned int SliderArraySize(ECBase::ECDynArray<GUI::AppearanceSlider<float> *> *arr)
 {
+    // Keep the loop's count distinct from the checked vector subscript below.
+    typedef GUI::AppearanceSlider<float> **Position;
     struct Range
     {
-        GUI::AppearanceSlider<float> **first;
-        GUI::AppearanceSlider<float> **last;
+        Position first;
+        Position last;
     };
-    const Range &range = *reinterpret_cast<const Range *>(reinterpret_cast<const char *>(arr) + 4);
+    const Position *__restrict first = &arr->RawFirstRef();
+    const Position *__restrict last = &arr->RawLastRef();
+    Range range;
+    range.first = *first;
     if (!range.first)
     {
         return 0;
     }
+    range.last = *last;
     return static_cast<unsigned int>(range.last - range.first);
 }
 
@@ -1181,7 +1187,143 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 }
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
-template __declspec(noinline) void std::vector<AppearanceSliderEntry>::resize(size_type, AppearanceSliderEntry);
+// Keep the VC8 resize implementation's inlined count with size() out of line for the slider search.
+template <>
+inline __declspec(noinline) void std::vector<AppearanceSliderEntry>::resize(size_type count,
+                                                                            AppearanceSliderEntry value)
+{
+    if ((_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < count)
+        _Insert_n(end(), count - (_Myfirst == 0 ? 0 : _Mylast - _Myfirst), value);
+    else if (count < (_Myfirst == 0 ? 0 : _Mylast - _Myfirst))
+        erase(begin() + count, end());
+}
+
+template <> std::vector<AppearanceSliderEntry>::size_type std::vector<AppearanceSliderEntry>::size() const;
+template __declspec(noinline) std::vector<GUI::AppearanceSlider<float> *>::iterator std::vector<
+    GUI::AppearanceSlider<float> *>::insert(iterator, GUI::AppearanceSlider<float> *const &);
+
+namespace GUI
+{
+namespace AddAppearanceSlider
+{
+// The fallback row's LocString is initialized at startup.
+GUIPaperdoll::SliderEntry s_defaultSliderEntry;
+} // namespace AddAppearanceSlider
+} // namespace GUI
+
+typedef ECBase::ECDynArray<GUI::AppearanceSlider<float> *> AppearanceSliders;
+
+// VC8 represents these member pointers as a code pointer and a this adjustment.
+struct PaperdollMemberFunction
+{
+    void *function;
+    int adjustment;
+};
+
+static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
+    SmartData::Attribute<AppearanceSliders, SmartData::IndexedPointerMemberLookup> &sliders,
+    GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper, void *setFn, int setAdjust,
+    const PaperdollMemberFunction &getter)
+{
+    GUI::AppearanceSlider<float> *value = slider;
+    PaperdollMemberFunction temporary;
+    temporary.adjustment = setAdjust;
+    slider->attr9c.getter = static_cast<SmartData::CustomPolicyHelpers::GetterFunctor<float> *>(
+        SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, getter.function,
+                                                                                              getter.adjustment));
+    slider->attr9c.setter = static_cast<SmartData::CustomPolicyHelpers::SetterFunctor<float> *>(
+        SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(
+            paper, setFn, static_cast<const volatile PaperdollMemberFunction &>(temporary).adjustment));
+
+    AppearanceSliders *arr = sliders.GetValueAddress();
+    if (arr->InlineSize() < arr->capacity())
+    {
+        GUI::AppearanceSlider<float> **end = arr->RawLast();
+        *end = slider;
+        arr->RawLastRef() = end + 1;
+    }
+    else
+    {
+        GUI::AppearanceSlider<float> **where = arr->RawLast();
+        if (arr->RawFirst() > where)
+            _invalid_parameter_noinfo();
+        AppearanceSliders::iterator end;
+        end._Mycont = arr;
+        end._Myptr = where;
+        // VC8 passes an explicit return buffer for the iterator. Reuse the setter's
+        // storage after both callbacks have been bound.
+        typedef std::vector<GUI::AppearanceSlider<float> *> SliderVector;
+        typedef char IteratorFitsInSetterStorage[sizeof(SliderVector::iterator) == sizeof(temporary) ? 1 : -1];
+        typedef SliderVector::iterator (SliderVector::*Insert)(SliderVector::iterator,
+                                                               GUI::AppearanceSlider<float> *const &);
+        typedef SliderVector::iterator *(SliderVector::*InsertInto)(void *, SliderVector::iterator,
+                                                                    GUI::AppearanceSlider<float> *const &);
+        (arr->*reinterpret_cast<InsertInto>(static_cast<Insert>(&SliderVector::insert)))(&temporary, end, value);
+    }
+    return arr;
+}
+
+// FUNCTION: 0x00739B10
+void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, void *sliderDefs)
+{
+    unsigned i = 0;
+    ECBase::ECDynArray<AppearanceSliderEntry> *defs =
+        static_cast<ECBase::ECDynArray<AppearanceSliderEntry> *>(sliderDefs);
+    if (i < defs->size())
+    {
+        unsigned offset = 0;
+        do
+        {
+            AppearanceSliderEntry *entry;
+            if (defs->RawFirst() == 0 || i >= defs->InlineSize())
+            {
+                entry = &GUI::AddAppearanceSlider::s_defaultSliderEntry;
+            }
+            else
+            {
+                entry = static_cast<AppearanceSliderEntry *volatile &>(defs->RawFirstRef()) + offset;
+            }
+            if (entry->id == sliderId)
+            {
+                AppearanceSliderEntry *selected;
+                if (defs->RawFirst() == 0 || i >= defs->InlineSize())
+                {
+                    selected = &GUI::AddAppearanceSlider::s_defaultSliderEntry;
+                }
+                else
+                {
+                    _ReadWriteBarrier();
+                    selected = defs->RawFirstRef() + i;
+                }
+                if (selected == 0)
+                    break;
+                AppearanceSlider<float> *slider = new AppearanceSlider<float>(
+                    group, static_cast<const TlkString *>(&selected->text), (paperdoll110->*selected->getter)(),
+                    selected->isInteger, selected->rangeMin, selected->rangeMax);
+                const PaperdollMemberFunction &setter =
+                    reinterpret_cast<const PaperdollMemberFunction &>(selected->setter);
+                AppearanceSliders *arr =
+                    ConfigureAndAppendSlider(attr134, slider, paperdoll110, setter.function, setter.adjustment,
+                                             reinterpret_cast<const PaperdollMemberFunction &>(selected->getter));
+                if (sliderId == 0x2a)
+                {
+                    int count = arr->InlineSize();
+                    beardSliderIndex = count - 1;
+                }
+                break;
+            }
+            ++i;
+            ++offset;
+        } while (i < defs->size());
+    }
+}
+
+template <>
+inline __declspec(noinline) std::vector<AppearanceSliderEntry>::size_type std::vector<AppearanceSliderEntry>::size()
+    const
+{
+    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
+}
 
 // FUNCTION: 0x00739D20
 bool GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage(int *msg)

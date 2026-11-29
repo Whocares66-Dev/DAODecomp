@@ -292,7 +292,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                           Gff4::BlockRef *saveStructPtr); // 0x00683380
     // the explored map's bytes as an ECDynArray (0x00681F87: ECDynArray<unsigned
     // char>::ECDynArray(unsigned int) 0x00485630 on the hidden result)
-    static ECBase::ECDynArray<unsigned char> __stdcall ReadSavedAreaMap(Gff4::BlockRef saved); // 0x00681F50
+    ECBase::ECDynArray<unsigned char> ReadSavedAreaMap(Gff4::BlockRef saved); // 0x00681F50
     int ReadSoundList(unsigned int *areStruct,
                       Gff4::BlockRef *saveStructPtr); // 0x0067DA40
     int ReadStoreList(unsigned int *tree,

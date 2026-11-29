@@ -48,16 +48,25 @@ class EmitterParameters
     float unk88;                          // +0x88
     float unk8C;                          // +0x8C
     Math::Vector4f worldAxisAcceleration; // +0x90
-    float unkA0;                          // +0xA0
-    float unkA4;                          // +0xA4
-    float unkA8;                          // +0xA8
-    float unkAC;                          // +0xAC
-    float unkB0;                          // +0xB0
-    float unkB4;                          // +0xB4
-    float unkB8;                          // +0xB8
-    float unkBC;                          // +0xBC
-    Math::Vector4f vC0;                   // +0xC0
-    Math::Vector4f vD0;                   // +0xD0
+    // worldAxisAcceleration as applied: rotated by the owner's orientation when
+    // flags1 bit 0x20 is set (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::Update
+    // 0x0055388E stores it with movaps)
+    union {
+        __m128 worldAcceleration; // +0xA0
+        struct
+        {
+            float unkA0; // +0xA0
+            float unkA4; // +0xA4
+            float unkA8; // +0xA8
+            float unkAC; // +0xAC
+        };
+    };
+    float unkB0;        // +0xB0
+    float unkB4;        // +0xB4
+    float unkB8;        // +0xB8
+    float unkBC;        // +0xBC
+    Math::Vector4f vC0; // +0xC0
+    Math::Vector4f vD0; // +0xD0
 };
 } // namespace GraphicsStructures
 typedef char EmitterParameters_size_0xE0[sizeof(GraphicsStructures::EmitterParameters) == 0xE0 ? 1 : -1];

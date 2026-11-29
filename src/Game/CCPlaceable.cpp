@@ -2444,3 +2444,140 @@ void *CCPlaceable::GetNearestPointInList(void *out, void *query)
     result->v = nearest.v;
     return result;
 }
+
+#include "CCPlaceable.h"
+#include "CCCreature.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
+#include "Combat.h"
+#include "MovementPath.h"
+#include "Math/Vector3.h"
+#include <math.h>
+
+namespace
+{
+struct PatchUseResult
+{
+    float distanceSquared;
+    int status;
+};
+static __forceinline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
+                                                   Math::Vector4f *out, float radius, Math::Vector4f *first,
+                                                   Math::Vector4f *second)
+{
+    float distanceSquared = 0.0f;
+    const int status = placeable->GetPatchUseSpot(target, out, radius, first, second, &distanceSquared);
+    PatchUseResult result = {distanceSquared, status};
+    return result;
+}
+
+static __forceinline bool CheckSpotSightAtGridHeight(CCPlaceable *placeable, CCObject *attacker, CCArea *area,
+                                                     Math::Vector4f *spot)
+{
+    spot->z = area->GetGridHeightAt(spot);
+    unsigned int ignoreId = placeable->CGameObject_data.Get();
+    return Combat::LineOfSight(attacker, placeable, ignoreId, reinterpret_cast<const Vector3 *>(spot));
+}
+
+} // namespace
+
+// FUNCTION: 0x0074F240
+unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float radius, bool claim,
+                                         int skipPrimarySpots)
+{
+    static float s_useSpotExtraRadius = 5.0f;
+    CCArea *area = Area();
+    CCObject *attacker = g_clientExoApp->GetObjectById(attackerId);
+    if (area == 0 || attacker == 0)
+        return false;
+
+    Math::Vector4f spot;
+    spot.x = attacker->position.x;
+    spot.y = attacker->position.y;
+    spot.z = attacker->position.z;
+    Math::Vector4f firstAlternate(0.0f, 0.0f, 0.0f);
+    Math::Vector4f secondAlternate(0.0f, 0.0f, 0.0f);
+    const PatchUseResult query = QueryPatchSpot(this, &spot, out, radius, &firstAlternate, &secondAlternate);
+    const int patchResult = query.status;
+    float distanceSquared = query.distanceSquared;
+    if (patchResult == 0)
+    {
+        if (lootableObjectId != 0xffffffff)
+            radius = GetBodyBagPersonalSpace(0) + 0.5 + s_useSpotExtraRadius + radius;
+        else
+            radius = radius * 4.0;
+        spot.z = position.z;
+        if (Math::Vector4f::DistanceSquared(&spot, &position) > static_cast<double>(radius) * radius)
+        {
+            Math::Vector4f diff(_mm_sub_ps(spot.v, position.v));
+            Vector3::Normalized(&spot, &diff);
+            diff.x = radius * spot.x;
+            diff.y = radius * spot.y;
+            diff.z = radius * spot.z;
+            out->v = _mm_add_ps(diff.v, position.v);
+        }
+        else
+        {
+            out->v = spot.v;
+        }
+    }
+
+    if (patchResult != -1 && attacker->GetCreature() != 0)
+    {
+        bool found = false;
+        MovementPath *movement = attacker->GetCreature()->Movement();
+        bool checkSight = baseType == 1;
+        unsigned int areaId = attacker->areaId;
+        if (skipPrimarySpots == 0)
+        {
+            found = movement->IsFree(out, areaId, 0, 0);
+            if (found && checkSight)
+            {
+                found = CheckSpotSightAtGridHeight(this, attacker, area, out);
+            }
+        }
+        if (!found && patchResult == 1)
+        {
+            spot.x = firstAlternate.x;
+            spot.y = firstAlternate.y;
+            spot.z = firstAlternate.z;
+            if (skipPrimarySpots == 0)
+            {
+                found = movement->IsFree(&spot, areaId, 0, 0);
+                if (found && checkSight)
+                {
+                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                }
+            }
+            if (!found)
+            {
+                spot.v = secondAlternate.v;
+                found = movement->IsFree(&spot, areaId, 0, 0);
+                if (found && checkSight)
+                {
+                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                }
+            }
+            if (found)
+                out->v = spot.v;
+        }
+        if (found)
+        {
+            float searchRadius;
+            if (!checkSight)
+                searchRadius = 3.0f;
+            else
+                searchRadius = 1.5f;
+            bool success = area->GetSafeLocation(out, searchRadius, attacker->GetCreature()->Movement(), 0, out, true,
+                                                 0, 0.0f) != 0;
+            if (success)
+                return success;
+        }
+        const float distance = static_cast<float>(sqrt(static_cast<double>(distanceSquared)));
+        const float minimumDistance = 1.0 > distance ? 1.0f : distance;
+        float fallbackRadius = minimumDistance + 0.5 + radius + GetInteractionRadius();
+        return area->GetSafeLocation(&position, fallbackRadius, attacker->GetCreature()->Movement(), 0, out, false, 0,
+                                     0.0f) != 0;
+    }
+    return true;
+}

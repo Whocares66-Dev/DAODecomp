@@ -123,21 +123,23 @@ class CCPlaceable : public CCObject, public ItemPossessor
     static Messages::ClassInfo *StaticClassInfo();         // 0x0074BEA0
     static unsigned int BuildSaveTemplate(void *registry); // 0x00751C30
     static void OnModelReadyCallback(unsigned int objectId,
-                                     int failed);                                       // 0x007520E0
-    int BlocksSight();                                                                  // 0x0067A670
-    bool IsInventoryEmpty();                                                            // 0x006A4500
-    int InitFromTemplate(void *a, int b, int c);                                        // 0x0074BB30
-    void ReleaseAnimationState();                                                       // 0x0074BB90
-    bool DoorBlocks();                                                                  // 0x0074BCC0
-    void SetIsBodyBag(int flag);                                                        // 0x0074BD70
-    void SetRoomSeenState(int *state);                                                  // 0x0074BDE0
-    void UpdateTurn(float dt);                                                          // 0x0074CE50
-    bool HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessage &message);     // 0x0074BE30
-    void PlayOpenContainerSound();                                                      // 0x0074C2B0
-    void RefreshActionLabels(bool enabled);                                             // 0x0074C760
-    void CacheBodyBagAppearanceType(void *creature);                                    // 0x0074CB30
-    void GetBodyBagModelName(void *out, void *creature);                                // 0x0074CB80
-    float GetBodyBagPersonalSpace(void *creature);                                      // 0x0074CC30
+                                     int failed);                                   // 0x007520E0
+    int BlocksSight();                                                              // 0x0067A670
+    bool IsInventoryEmpty();                                                        // 0x006A4500
+    int InitFromTemplate(void *a, int b, int c);                                    // 0x0074BB30
+    void ReleaseAnimationState();                                                   // 0x0074BB90
+    bool DoorBlocks();                                                              // 0x0074BCC0
+    void SetIsBodyBag(int flag);                                                    // 0x0074BD70
+    void SetRoomSeenState(int *state);                                              // 0x0074BDE0
+    void UpdateTurn(float dt);                                                      // 0x0074CE50
+    bool HandleMessage_DisplayFloatyMessage(const ::DisplayFloatyMessage &message); // 0x0074BE30
+    void PlayOpenContainerSound();                                                  // 0x0074C2B0
+    void RefreshActionLabels(bool enabled);                                         // 0x0074C760
+    void CacheBodyBagAppearanceType(void *creature);                                // 0x0074CB30
+    void GetBodyBagModelName(void *out, void *creature);                            // 0x0074CB80
+    float GetBodyBagPersonalSpace(void *creature);                                  // 0x0074CC30
+    int GetPatchUseSpot(const Math::Vector4f *target, Math::Vector4f *out, float radius, Math::Vector4f *first,
+                        Math::Vector4f *second, float *distanceSquared);                // 0x0074DFB0
     float GetModelTopHeight();                                                          // 0x0074CC80
     bool IsRemovedWhenDead();                                                           // 0x0074D1B0
     bool HasLosMask();                                                                  // 0x0074D250

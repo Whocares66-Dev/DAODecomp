@@ -15,8 +15,8 @@ class Animation
     class KeyTrack
     {
       public:
-        int count; // +0
-        unsigned int unk4;
+        int count;           // +0
+        float duration;      // +4, in seconds
         unsigned char *data; // +8
         unsigned int stride; // +0xc
         __forceinline unsigned short *Key(unsigned int i)

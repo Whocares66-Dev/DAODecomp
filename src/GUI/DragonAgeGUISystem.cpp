@@ -3576,3 +3576,79 @@ int GUI::DragonAgeGUISystem::RegisterClass()
         DragonAgeGUISystem::RegisterMessageHandlers();
     }
 }
+
+#include "PopupData.h"
+
+static __forceinline void SendSceneTutorial(int eventType)
+{
+    if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->field_0x498)
+    {
+        CCModule *module = g_clientExoApp->GetModule();
+        module->field_0x498->SendEvent(eventType, 0);
+    }
+}
+
+static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int sceneId)
+{
+
+    if (sceneId != -1)
+    {
+        if (sceneId == ScriptConst::GUI_LOGIN && EclipseGame::Get()->GetOnlineFeatures()->serverClosed == 1)
+        {
+            PopupData popup;
+            popup.first.SetStringId(0x71df0);
+            popup.pad138 = 0;
+            popup.locs28[0].SetStringId(0x4f76b);
+            popup.slots[0].Assign(L"GUI.DialogBoxClosed");
+            gui->ShowPopup(&popup);
+            return true;
+        }
+
+        GUI::GUIScene *scene = gui->Scene(sceneId);
+        if (scene)
+        {
+            if (!scene->shown)
+            {
+                scene->OnShow();
+                if (g_clientExoApp && g_clientExoApp->GetModule())
+                {
+                    CCModule *module = g_clientExoApp->GetModule();
+                    ObjectId moduleId = module->CGameObject_data.Get();
+                    CScriptEvent *event = new CScriptEvent;
+                    event->type = ScriptConst::EVENT_TYPE_GUI_OPENED;
+                    event->creator = moduleId;
+                    if (sceneId == ScriptConst::GUI_INVENTORY && static_cast<GUI::GUIInventory *>(scene)->attr22C.Get())
+                        event->SetInteger(0, ScriptConst::GUI_CONTAINER_INVENTORY);
+                    else
+                        event->SetInteger(0, sceneId);
+
+                    AIMaster *ai = g_clientExoApp->aiMaster;
+                    if (ai)
+                        ai->DeliverNow(moduleId, moduleId, 10, event);
+                }
+
+                if (sceneId == ScriptConst::GUI_INVENTORY)
+                {
+                    if (!static_cast<GUI::GUIInventory *>(scene)->attr22C.Get())
+                        SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_INVENTORY_OPENED);
+                }
+                else if (sceneId == ScriptConst::GUI_LEVEL_UP)
+                {
+                    SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_LEVLUP_OPENED);
+                }
+                else if (sceneId == ScriptConst::GUI_TACTICS)
+                {
+                    SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_TACTICS_OPENED);
+                }
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0060AEB0
+bool GUI::DragonAgeGUISystem::ShowScene(int sceneId)
+{
+    return ShowRequestedScene(this, sceneId);
+}

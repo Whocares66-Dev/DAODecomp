@@ -292,11 +292,11 @@ struct Array
     int size, capacity;
     void FUN_00947A50(unsigned);
 };
-static struct
+struct ShapeImageHelper
 {
-    virtual void f0();
-    virtual void f1();
-    virtual void f2(Rect *);
+    virtual void f0() = 0;
+    virtual void f1() = 0;
+    virtual void f2(Rect *) = 0;
     Rect rect;
     int pad14[6];
     unsigned char flags;
@@ -351,10 +351,10 @@ static struct
         if (a->data)
             GMemory::Free(a->data);
     }
-} instance;
-void Emit(GFxResource *r, bool b)
+};
+void EmitShapeImage(ShapeImageHelper *p, GFxResource *r, bool b)
 {
-    instance.FUN_0094CF30(r, b);
+    p->FUN_0094CF30(r, b);
 }
 
 #include "gfx/GMemory.h"

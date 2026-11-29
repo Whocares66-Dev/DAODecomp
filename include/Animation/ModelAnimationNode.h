@@ -1,4 +1,5 @@
 #pragma once
+#include "Animation/KeyTrack.h"
 #include "Graphics/IMemoryFootprint.h"
 
 #include <string.h>
@@ -22,6 +23,6 @@ class ModelAnimationNode : public Graphics::IMemoryFootprint
     const wchar_t *name;
     int unk8;
     int keyType;
-    char pad10[0x10];
+    Animation::KeyTrack keyTrack; // +0x10, returned by GetKeys()
 };
 } // namespace Animation

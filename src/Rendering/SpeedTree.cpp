@@ -259,3 +259,60 @@ void __fastcall SortInstancesFarToNear(ECBase::ECDynArray<GraphicsStructures::Sp
     std::_Sort(first, last, last - first, predicate);
 }
 } // namespace SpeedTree
+
+#include "SpeedTree.h"
+#include "GraphicsStructures/SpeedTreeInstance.h"
+#include "GraphicsStructures/SpeedTreeLibrary.h"
+#include "GraphicsStructures/SpeedTreeModel.h"
+#include "CSpeedWind.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/VectorUA4f.h"
+
+template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(unsigned int count);
+template <> void std::vector<Math::VectorUA4f>::resize(unsigned int count);
+
+namespace SpeedTree
+{
+using Math::VectorUA4f;
+// FUNCTION: 0x00534E80
+void __cdecl GetInstanceWindMatrices(void *instanceData, void **outData, unsigned int *outBytes)
+{
+    GraphicsStructures::SpeedTreeInstance *instance =
+        static_cast<GraphicsStructures::SpeedTreeInstance *>(instanceData);
+    GraphicsStructures::SpeedTreeModel *model = instance->model;
+    GraphicsStructures::SpeedTreeLibrary *library = model->library;
+    if (instance->ownedBuffer)
+    {
+        static ECBase::ECDynArray<VectorUA4f> s_windMatrices(0);
+        s_windMatrices.resize(28);
+        int count = static_cast<CSpeedWind *>(instance->ownedBuffer)->GetNumWindMatrices();
+        for (int i = 0; i < count; ++i)
+        {
+            Math::Matrix4x4f matrix;
+            matrix = static_cast<CSpeedWind *>(instance->ownedBuffer)->GetWindMatrix(i);
+            s_windMatrices[4 * i].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row0)));
+            s_windMatrices[4 * i + 1].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row1)));
+            s_windMatrices[4 * i + 2].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row2)));
+            s_windMatrices[4 * i + 3].VectorUA4f::VectorUA4f(static_cast<const void *>(&VectorUA4f(&matrix.row3)));
+        }
+
+        for (unsigned i = count; i < 7; ++i)
+        {
+            s_windMatrices[4 * i].VectorUA4f::VectorUA4f(
+                static_cast<const void *>(&VectorUA4f(1.0f, 0.0f, 0.0f, 0.0f)));
+            s_windMatrices[4 * i + 1].VectorUA4f::VectorUA4f(
+                static_cast<const void *>(&VectorUA4f(0.0f, 1.0f, 0.0f, 0.0f)));
+            s_windMatrices[4 * i + 2].VectorUA4f::VectorUA4f(
+                static_cast<const void *>(&VectorUA4f(0.0f, 0.0f, 1.0f, 0.0f)));
+            s_windMatrices[4 * i + 3].VectorUA4f::VectorUA4f(
+                static_cast<const void *>(&VectorUA4f(0.0f, 0.0f, 0.0f, 1.0f)));
+        }
+        *outData = &s_windMatrices[0];
+    }
+    else
+    {
+        *outData = &library->windMatrices[instance->slotIndex][0];
+    }
+    *outBytes = 28 * sizeof(VectorUA4f);
+}
+} // namespace SpeedTree

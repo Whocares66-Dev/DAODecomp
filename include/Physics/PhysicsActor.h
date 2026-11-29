@@ -18,6 +18,7 @@ class NxShapeDesc;
 class NxConvexMesh;
 class NxTriangleMesh;
 class Quaternion;
+struct Vector3f;
 namespace Physics
 {
 class RigidBodyPrototype;
@@ -95,6 +96,12 @@ class PhysicsActor : public IPhysicsActor
     void MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,
                              ShapePrototype *prototype); // 0x0081FB50
     void AddShapesOf(NxActor *actor);                    // 0x0081FD90
+    // Thiscall members that do not read this: the emitter spawn loop
+    // (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::Update 0x00553A77,
+    // 0x00553A8F) passes the actor in ecx.
+    Vector3f GetRandomPointInShape(NxShape *shape); // 0x0081CE60
+    void GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint,
+                                        Vector3f *outNormal); // 0x0081D190
     // 0x00820300: the Make*ShapeDesc for the prototype's kind, then its material
     // index, collision mask and group set on the last description
     bool CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,

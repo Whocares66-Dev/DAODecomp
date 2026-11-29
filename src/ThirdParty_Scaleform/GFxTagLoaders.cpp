@@ -18,9 +18,6 @@
 
 extern const char *PTR_DAT_00B499E4[];
 
-extern GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *, GFxResourceId, const char *, const char *,
-                                                     UInt16, UInt16, UInt16);
-
 // Both executable tags share this inline virtual dispatcher.
 // FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
 #pragma inline_depth(0)
@@ -36,6 +33,32 @@ void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess *load, const GFxTagInfo &)
     char *label = load->GetStream()->ReadString();
     load->AddFrameName(label, load->GetLog());
     GFREE(label);
+}
+
+#include "gfx/GFxImageResource.h"
+// From src/ThirdParty_Scaleform/0x00910350_GFx_CreateImageFileResource.cpp
+// FUNCTION: 0x00910350
+static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResourceId rid, const char *pimageFileName,
+                                                     const char *pimageExportName, UInt16 bitmapFormat,
+                                                     UInt16 targetWidth, UInt16 targetHeight)
+{
+    GFxResourceHandle hres;
+    GPtr<GFxImageFileInfo> pimageFileInfo = *new GFxImageFileInfo;
+    if (pimageFileInfo)
+    {
+        pimageFileInfo->FileName = pimageFileName;
+        pimageFileInfo->ExportName = pimageExportName;
+        pimageFileInfo->pExporterInfo = p->GetExporterInfo();
+        pimageFileInfo->Format = (GFxFileConstants::FileFormatType)bitmapFormat;
+        pimageFileInfo->TargetWidth = targetWidth;
+        pimageFileInfo->TargetHeight = targetHeight;
+
+        if (rid.GetIdType() == GFxResourceId::IdType_FontImage)
+            pimageFileInfo->Use = GFxResource::Use_FontTexture;
+
+        hres = p->AddDataResource(rid, GFxImageFileResourceCreator::CreateImageFileResourceData(pimageFileInfo));
+    }
+    return hres;
 }
 
 // FUNCTION: 0x00910700
@@ -589,10 +612,6 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
 
     p->AddImageResource(GFxResourceId(bitmapCharacterId), pimage);
 }
-
-GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResourceId rid, const char *pimageFileName,
-                                              const char *pimageExportName, UInt16 bitmapFormat, UInt16 targetWidth,
-                                              UInt16 targetHeight);
 
 // FUNCTION: 0x00912770
 void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)

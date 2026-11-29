@@ -7,6 +7,7 @@
 #include "ECResMan/DeleteSourceTask.h"
 #include "ECResMan/RIMLoadTask.h"
 #include "Multithreading/ThreadManager.h"
+#include "Resource.h"
 #include "Stub.h"
 #include "dao_vc8_intrin.h"
 
@@ -186,6 +187,61 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x004C5C80
+Resource *ECResMan::ResMan::FindResource(ECBase::ECString *name, int type, void *arg3, bool wait)
+{
+    void *loadArg = arg3;
+    ECBase::ECList<ResourceSource *>::Cursor cursor;
+    Resource *resource = 0;
+    ECBase::ECString lowered;
+    name->ToLowerAscii(lowered);
+    if (Lock(0))
+    {
+        typedef Core::ListQueue<ResourceSource *> SourceList;
+        typedef StringMap<SourceList *, ECBase::ECString> TypeMap;
+        TypeMap::Cursor found = typeMap.FUN_004C5BF0(lowered.Right(3));
+        if (found.second)
+        {
+            // Preserve VC8's load order for the checked iterator's owner.
+            const std::_Container_base *container =
+                static_cast<const volatile TypeMap::Map::iterator &>(found.first)._Mycont;
+            TypeMap::Map::iterator entry = found.first;
+            entry._Mycont = container;
+            SourceList *sources = (*entry).second;
+            ResourceSource *source = *sources->GetFirst(&cursor);
+            while (cursor.second)
+            {
+                if (!source->closed)
+                {
+                    resource = static_cast<Resource *>(source->Find(&lowered));
+                    if (resource)
+                    {
+                        resource->AddReference();
+                        break;
+                    }
+                }
+                source = *sources->GetNext_0xC(&cursor);
+            }
+        }
+        Unlock();
+        if (resource)
+        {
+            if (wait)
+            {
+                while (resource->UpdateLoadState() == 1)
+                    Multithreading::Yield();
+            }
+            if (resource->source->Lock(false))
+            {
+                if (resource->UpdateLoadState() == 0)
+                    resource->StartLoad(type, reinterpret_cast<int>(loadArg), wait);
+                resource->source->Unlock();
+            }
+        }
+    }
+    return resource;
 }
 
 // From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
@@ -750,6 +806,50 @@ bool ECResMan::ResMan::ReleaseSource(void *param_1)
         Unlock();
     }
     return released;
+}
+
+typedef ECResMan::RimMap::Map RimTable;
+template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
+template __forceinline const RimTable::value_type &RimTable::const_iterator::operator*() const;
+
+// FUNCTION: 0x004C8190
+bool ECResMan::ResMan::FinishRimLoad(void *source, int a, int b)
+{
+    volatile bool ok = false;
+    RIMSource *rim = static_cast<RIMSource *>(source);
+    ResourceSource *src = rim;
+    if (src->Lock(false))
+    {
+        if (!rim->OpenFile())
+            return false;
+        {
+            if (rim->LoadDirectory() > 0)
+            {
+                rim->SetManagerState(1);
+                if (rim->StartLoad(false, reinterpret_cast<void *>(a), reinterpret_cast<void *>(b)))
+                {
+                    rim->Pump();
+                    ok = true;
+                }
+            }
+            src->Unlock();
+            if (*(bool *)&ok)
+            {
+                int priority = src->priority;
+                ResourceSource *local = src;
+                ECBase::ECString *name = &src->name;
+                AddSource(name, src->GetSortRank(), reinterpret_cast<void *>(priority), 0, &local, 0, 0);
+                ECBase::ECString lower;
+                src->GetFileName().ToLowerAscii(lower);
+                rimMutex.Lock(-1);
+                RimMap::Cursor result = rimMap.FUN_004C5BF0(lower);
+                if (result.second == true)
+                    (*result.first).second.loaded = true;
+                rimMutex.Unlock();
+            }
+        }
+    }
+    return ok;
 }
 
 // From src/Resources/0x004C8330_ECResMan_ResMan_ReleaseRim.cpp

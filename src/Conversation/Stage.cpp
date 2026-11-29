@@ -1,3 +1,4 @@
+#include <fvec.h>
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
 #include "Stage.h"
@@ -465,6 +466,77 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
     delta.y = 0.0f;
     delta.z = avg;
     *(__m128 *)&position = _mm_add_ps(current, *(__m128 *)&delta);
+}
+
+// FUNCTION: 0x007DE220
+void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString &placeA, ECBase::ECString &placeB,
+                                                               ECBase::ECDynArray<ECBase::ECString> &secondaryPlaces)
+{
+    Actor *target = actor->player->FindActorJumpedToPlaceAt(placeB, start);
+    Actor *source = actor->player->FindActorJumpedToPlaceAt(placeA, start);
+    if (target && source)
+    {
+        float sourceHeight = source->GetHeight();
+        float targetHeight = target->GetHeight();
+        float sourceGround = GetGroundDelta(&placeA);
+        float targetGround = GetGroundDelta(&placeB);
+
+        Math::Vector4f sourceWorld;
+        __m128 targetWorld;
+        struct
+        {
+            Quaternion temp;
+            Math::Vector4f targetPlace;
+            Quaternion pitch;
+            Math::Vector4f sourcePlace;
+        } work;
+        actor->GetStagePlacePosition(&work.targetPlace, &placeB);
+        actor->GetStagePlacePosition(&work.sourcePlace, &placeA);
+
+        CutscenePlayer *p = actor->player;
+        {
+            Math::Vector4f sum;
+            F32vec4 rotated(*reinterpret_cast<__m128 *>(Quaternion::RotateVector(
+                &Vector3(), &p->stageOrientation, reinterpret_cast<Vector3 *>(&work.targetPlace))));
+            __m128 offset = p->stagePosition.v;
+            _ReadBarrier();
+            p = actor->player;
+            _mm_store_ps(&sum.x, _mm_add_ps(rotated, offset));
+            targetWorld = sum.v;
+        }
+        sourceWorld.v =
+            _mm_add_ps(p->stagePosition.v, *reinterpret_cast<__m128 *>(Quaternion::RotateVector(
+                                               reinterpret_cast<Vector3 *>(&sourceWorld), &p->stageOrientation,
+                                               reinterpret_cast<Vector3 *>(&work.sourcePlace))));
+
+        float dz = position.z - sourceWorld.z;
+        {
+            Math::Vector4f toTarget;
+            toTarget.v = _mm_sub_ps(targetWorld, _mm_load_ps(&position.x));
+            float ratio;
+            if (flag45)
+                ratio = static_cast<float>(sourceHeight / 1.75);
+            else
+                ratio = static_cast<float>(sourceHeight / 1.75);
+            float product = dz * ratio;
+            float diff = product - dz;
+            if (flag44)
+                dz = diff + sourceGround;
+            else
+                dz = diff + sourceGround;
+            Vector3::ProjectOnto(reinterpret_cast<Vector3 *>(&sourceWorld), reinterpret_cast<Vector3 *>(&toTarget),
+                                 orientation.GetYAxis(reinterpret_cast<Vector3 *>(&work.temp)));
+        }
+        double delta = static_cast<float>(targetHeight - 1.75 + targetGround) - static_cast<double>(dz);
+        float zero = 0;
+        float sum = sourceWorld.x * sourceWorld.x + sourceWorld.y * sourceWorld.y + zero * zero;
+        float distance = sqrtf(sum);
+        double angle = atan(static_cast<double>(static_cast<float>(delta / distance)));
+        work.pitch.FromAxisAngle(
+            reinterpret_cast<float *>(orientation.GetXAxis(reinterpret_cast<Vector3 *>(&work.temp))), angle);
+        position.z += dz;
+        orientation = *Quaternion::Multiply(&work.temp, work.pitch, orientation);
+    }
 }
 
 // FUNCTION: 0x007DEAF0

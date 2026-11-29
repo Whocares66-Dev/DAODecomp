@@ -9,6 +9,6 @@ class PopupData
     LocString first;
     LocString locs28[4];
     ECBase::ECString slots[4];
-    int pad138;
+    unsigned char pad138; // +0x138, copied to GUIPopupLayer.InputBox
     LocString tail13c;
 };

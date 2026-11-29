@@ -1,6 +1,7 @@
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
+#include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include "GraphicsStructures/MeshChunk.h"
@@ -649,6 +650,35 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         GraphicsStructuresManager::Get()->ReleaseLightState(ls);
     }
     lightState1BC = 0;
+}
+
+// FUNCTION: 0x0055B540
+bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *morph, bool highLod, int mode)
+{
+    bool result = ObjectNode::ApplyMorph(morph, highLod, mode);
+    ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
+    if (meshBlueprint->boundingShape != 0)
+    {
+        const ECBase::ECString *key = meshBlueprint->GetAddress_0xC0();
+        Morph::NodeInfo *info = static_cast<Morph *>(morph)->nodes.FindOrDefault(*key);
+        switch (mode)
+        {
+        case 0:
+            info->ApplyMaterialParams(static_cast<Graphics::IRenderableNode *>(this)->GetMaterialInstance(), false);
+            if (info->vertexStream != 0 && !static_cast<unsigned char>(highLod))
+                meshBlueprint->ApplyMorphVertices(this, meshBlueprint->indexBuffer, meshBlueprint->vertexBuffer);
+            break;
+        case 1:
+            info->ApplyMaterialParams(static_cast<Graphics::IRenderableNode *>(this)->GetMaterialInstance(), false);
+            break;
+        case 2:
+            info->ApplyMaterialParams(static_cast<Graphics::IRenderableNode *>(this)->GetMaterialInstance(), true);
+            if (info->vertexStream != 0 && !static_cast<unsigned char>(highLod))
+                meshBlueprint->ApplyMorphVertices(this, meshBlueprint->indexBuffer, meshBlueprint->vertexBuffer);
+            break;
+        }
+    }
+    return result;
 }
 
 // From
