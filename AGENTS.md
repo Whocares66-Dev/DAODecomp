@@ -8,7 +8,7 @@ Run every command from the repository root `C:\project\DAODecomp`.
 
 Not every agent launched in this repository is decompiling a single function. Read the guide for your task:
 
-- **Decompiling a function:** read **`docs/DECOMP_AGENT.md`** (full loop, compiler forensics, Bag of Tricks, time-driven budget) and **`docs/compiler_tips.md`** (VC8 SP1 codegen reference).
+- **Decompiling a function:** read **`docs/DECOMP_AGENT.md`** (full loop, compiler forensics, Bag of Tricks, when to stop) and **`docs/compiler_tips.md`** (VC8 SP1 codegen reference).
 - **Consolidating TUs, fixing headers, or fixing whole-program link issues:** follow the verification & link rules below (work in isolated git worktrees when parallelized).
 - **Naming / `DAOAddressLibrary` reconciliation:** verify every claim against `DAOrigins.exe` disassembly before proposing changes; never edit `C:\project\DAOAddressLibrary` without explicit authorization.
 

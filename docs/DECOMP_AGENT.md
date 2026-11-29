@@ -112,12 +112,12 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      and run `python tools/daocheck.py` on the class's existing `.cpp` TU (if one exists) to ensure 0 regressions.
 
 5. **Budget & Compiler Forensics Discipline**:
-   - **Time- and hypothesis-driven budget (NOT an arbitrary check cap):** Keep working through your wave time window (typically up to ~20–25 minutes within a 30-minute wave) as long as you have genuinely distinct structural, header, TU-visibility, or compiler-forensics hypotheses to test. Do **not** stop early at 10 or 25 checks — hard VC8 SP1 register/slot locks routinely take 40–250+ checks, especially with scripted sweeps.
+   - **Hypothesis-driven, not time- or count-driven:** You cannot see a clock, and estimates of elapsed time are unreliable (agents that were told "~30 minutes" have stopped after 6–8 real minutes believing their time was up). The wave harness enforces the time limit; you do not need to. Keep working as long as you have genuinely distinct structural, header, TU-visibility, or compiler-forensics hypotheses to test. There is no check cap: hard VC8 SP1 register/slot locks routinely take 40–250+ checks, especially with scripted sweeps.
    - **Switch to compiler forensics when surface edits plateau** (do not burn turns on shallow line shuffles or `volatile` crutches):
      1. Test inside a copy of the owning consolidated TU (`src/<Subsys>/<Class>.cpp`) — check both missing SAMEUNIT bodies (or bodiless `template <>` declarations hiding template bodies) AND extra bodies that belonged to a separate original TU (`/EHsc` nothrow inference).
      2. Write a minimal 10–20 line VC8 micro-reproducer in `scratch/<ADDR>/` and inspect `/FAs` assembly/symbol layouts to isolate *why* VC8 chose a specific instruction, stack slot, or register (`fimul` vs `fild+fmulp`, `/GS` hoisting, POD-vs-EH ranges, unstable declaration-order slot sort, x87 CSE order).
      3. Script small Python sweeps (20–100 clean C++ structural hypotheses) against `daocheck.py` to break register/slot locks quickly.
-   - Give up only once you approach the end of your time budget or have thoroughly ruled out all distinct mechanisms, recording exact negative findings so the next agent does not repeat them.
+   - Stop only when the function matches or you have genuinely run out of distinct mechanisms to test (not when you think time is short). Record exact negative findings and your untried next angles in `scratch/<ADDR>/notes.md` as you go, so progress survives if the harness stops you.
 
 6. **File EVERY Attempt via `tools/accept.py`**:
    - **On MATCH**:
