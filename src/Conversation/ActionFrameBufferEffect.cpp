@@ -1,10 +1,16 @@
 #include "EC/Cutscene/Actor/ActionFrameBufferEffect.h"
+#include "Gff4/ImageView.h"
 #include "Math/VectorUA4f.h"
+#include "Renderer/FBEclipseResource.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FBVector4fResource.h"
+#include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferEffects.h"
+#include "WStringMap.h"
 #include "dao_vc8_intrin.h"
 
+#undef FindResource
+#pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef EC::Cutscene::Actor::ActionFrameBufferEffect FrameAction;
@@ -148,5 +154,135 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
     if (effect)
     {
         delete effect;
+    }
+}
+
+static __forceinline const wchar_t *ReadName(Gff4::StructReader &reader, unsigned id)
+{
+    const wchar_t *fallback = 0;
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
+    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &fallback));
+}
+
+static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
+{
+    Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
+    if (field)
+    {
+        int fieldOffset = field->unk08;
+        unsigned offset = *reinterpret_cast<unsigned *>(fieldOffset + reader.dataPtr);
+        if (offset != ~0u)
+        {
+            unsigned type = static_cast<unsigned short>(field->typeWord);
+            unsigned image = reinterpret_cast<unsigned>(reader.image);
+            unsigned base = reader.image->dataBase + image;
+            return Gff4::ListReader(base + offset, image, reader.imageSize, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, ~0u);
+}
+
+// FUNCTION: 0x007DBB60
+EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::StructReader *reader, Actor *owner)
+    : Action(reader, owner), effect(0), addedToScreenList(0), keys(0), parameters(0)
+{
+    ECBase::ECString name(ReadName(*reader, 0x1591));
+    ECBase::ECDynArray<Renderer::FrameBufferEffect *> loaded(0);
+    Renderer::LoadFrameBufferEffects(name, &loaded);
+    for (unsigned i = 0; i < loaded.size(); ++i)
+    {
+        Renderer::FrameBufferEffect *const *slot = loaded.RawFirst() + i;
+        _ReadBarrier();
+        Renderer::FrameBufferEffect *current = *slot;
+        if (name == current->name)
+        {
+            effect = *(i < loaded.InlineSize() ? loaded.RawFirst() + i
+                                               : &ECBase::ECDynArray<Renderer::FrameBufferEffect *>::s_default);
+            loaded.RemoveAt(i);
+            break;
+        }
+    }
+    loaded.DeleteAll(false);
+    if (effect)
+    {
+        ParameterSet params((ParameterValue()));
+        Gff4::ListReader list = ReadParameters(*reader);
+        for (unsigned i = 0; i < (list.first ? *list.first : 0); ++i)
+        {
+            struct
+            {
+                Gff4::TemplateView channel, scalarCurve, value, vectorCurve, name;
+            } views;
+            Gff4::StructReader item = list.GetStructElement(i);
+            union {
+                const wchar_t *name;
+                float value;
+            } input;
+            input.name = 0;
+            Gff4::Field *field = item.GetTemplateView(&views.name)->FindFieldById(0x1593);
+            ECBase::ECString resourceName(static_cast<const wchar_t *>(item.ReadStringPtr(field, &input.name)));
+            input.value = 0.0f;
+            field = item.GetTemplateView(&views.value)->FindFieldById(0x1594);
+            input.value = item.ReadFloat(field, &input.value);
+            Renderer::FrameBufferResource *resource = effect->FindResource(&resourceName);
+            if (!resource)
+                continue;
+            unsigned char zero;
+            switch (resource->kind)
+            {
+            case 4: {
+                zero = 0;
+                field = item.GetTemplateView(&views.channel)->FindFieldById(0x1596);
+                unsigned char channel = item.ReadByte(field, &zero);
+                if (channel <= 3)
+                {
+                    ParameterValue *__restrict p = &params.parameters[resourceName];
+                    p->target = dynamic_cast<Renderer::FBVector4fResource *>(resource);
+                    p->v[static_cast<signed char>(channel)] = input.value;
+                    zero = 0;
+                    field = item.GetTemplateView(&views.vectorCurve)->FindFieldById(0x1595);
+                    p->curve[static_cast<signed char>(channel)] = item.ReadByte(field, &zero);
+                }
+                break;
+            }
+            case 3: {
+                Key p;
+                p.res = dynamic_cast<Renderer::FBFloat32Resource *>(resource);
+                p.def = input.value;
+                zero = 0;
+                field = item.GetTemplateView(&views.scalarCurve)->FindFieldById(0x1595);
+                p.curve = item.ReadByte(field, &zero);
+                keys.push_back(p);
+                break;
+            }
+            }
+        }
+        WStringMap<ParameterValue>::Iterator it;
+        if (params.parameters.size() != 0)
+        {
+            it.it = params.parameters.begin();
+            it.valid = true;
+            do
+            {
+                parameters.push_back(it.valid ? it.it->second : params.value);
+                if (it.valid)
+                {
+                    ++it.it;
+                    if (it.it == params.parameters.end())
+                        it.valid = false;
+                }
+            } while (it.valid);
+        }
+        {
+            ECBase::ECString timeName(L"Time");
+            timeResource = effect->FindResource(&timeName);
+        }
+        if (timeResource && timeResource->kind == 5)
+            static_cast<Renderer::FBEclipseResource *>(timeResource)->held = true;
+        effect->SetEnabled(true);
+    }
+    else
+    {
+        effect = 0;
     }
 }

@@ -26,7 +26,7 @@ namespace Renderer
 class ScaleformRenderer : public GRenderer
 {
   public:
-    // A shader slot, 0x1C bytes (the constructor's two __ehvec_ctor calls use
+    // Common shader slot fields (the constructor's two __ehvec_ctor calls use
     // strides 0x1C and 0x20 with the element constructor 0x00A217F0, which builds
     // a SynchSafePointer from null, and the destructor 0x00A216B0 releases it).
     class ShaderRecord
@@ -39,14 +39,19 @@ class ScaleformRenderer : public GRenderer
         Multithreading::SynchSafePointer<Graphics::MaterialShader> handle; // +0x00
         void *shader;                                                      // +0x08
         int unkC;                                                          // +0x0C
-        int unk10;                                                         // +0x10
-        int texture0;                                                      // +0x14
-        int texture1;                                                      // +0x18
+    };
+
+    struct PixelShaderRecord : public ShaderRecord
+    {
+        int unk10;    // +0x10
+        int texture0; // +0x14
+        int texture1; // +0x18
     };
 
     struct VertexShaderRecord : public ShaderRecord
     {
-        int texgenY1; // +0x1C: LoadShaders' "texgeny1" parameter handle
+        int texgenX[2]; // +0x10: LoadShaders binds texgenx0 and texgenx1
+        int texgenY[2]; // +0x18: LoadShaders binds texgeny0 and texgeny1
     };
 
     // A fill style, 0x78 bytes (the constructor's loop `add ebp,0x78` over two of
@@ -157,10 +162,9 @@ class ScaleformRenderer : public GRenderer
                                                           // D3DGraphicsDriverManager::Get()'s slot 7 GetCurrentDriver;
                                                           // FillStyle::Apply calls its slot 39 SetRenderState)
     int unk3C;                                            // +0x3C
-    ShaderRecord vertexShaders[7];                        // +0x40 (7 * 0x1C)
+    PixelShaderRecord vertexShaders[7];                   // +0x40 (7 * 0x1C)
     int currentPixelShader;                               // +0x104
-    VertexShaderRecord shaderSlotsB[5];                   // +0x108 (5 * 0x20 stride: a ShaderRecord
-                                                          // and one more dword each)
+    VertexShaderRecord shaderSlotsB[5];                   // +0x108 (5 * 0x20)
     int currentShader;                                    // +0x1A8 (-1)
     int deviceViewport;                                   // +0x1AC (the driver's slot 15 result)
     unsigned char unk1B0, unk1B1, unk1B2, unk1B3;         // +0x1B0..+0x1B3

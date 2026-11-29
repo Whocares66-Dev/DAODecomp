@@ -817,7 +817,7 @@ void Renderer::ScaleformRenderer::ReleaseShaders()
         n = n - 1;
     } while (n != 0);
 
-    ShaderRecord *pixel = vertexShaders;
+    PixelShaderRecord *pixel = vertexShaders;
     n = 7;
     do
     {
@@ -857,13 +857,13 @@ bool Renderer::ScaleformRenderer::LoadShaders()
         }
         Stub *st = (Stub *)vslot->handle.Get();
         vslot->shader = (void *)st->GetDword_0x34();
-        vslot->unk10 =
+        vslot->texgenX[0] =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgenx0", 8));
-        vslot->texture1 =
+        vslot->texgenY[0] =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgeny0", 8));
-        vslot->texture0 =
+        vslot->texgenX[1] =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgenx1", 8));
-        vslot->texgenY1 =
+        vslot->texgenY[1] =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgeny1", 8));
         vslot->unkC = (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("mvp", 3));
         p += 1;
@@ -871,7 +871,7 @@ bool Renderer::ScaleformRenderer::LoadShaders()
     } while ((int)p < (int)(s_vertexShaderNames + 5));
 
     p = s_pixelShaderNames;
-    ShaderRecord *pslot = &vertexShaders[1];
+    PixelShaderRecord *pslot = &vertexShaders[1];
     do
     {
         name.Assign(*p);
@@ -958,4 +958,79 @@ GTexture *Renderer::ScaleformRenderer::CreateTexture()
     GLock::Locker guard(&lock);
     Renderer::GTextureD3D9Impl *t = new Renderer::GTextureD3D9Impl(this);
     return t;
+}
+
+static __forceinline void SetTexgenRow(float *row, const float *src, const float &scale)
+{
+    row[0] = scale * src[0];
+    row[1] = src[1] * scale;
+    static_cast<volatile float &>(row[3]) = scale * src[2];
+}
+
+// FUNCTION: 0x00A20020
+void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int stage)
+{
+    GTextureD3D9Impl *texture = static_cast<GTextureD3D9Impl *>(fill->pTexture);
+    if (!texture)
+        return;
+
+    if (texture->resource.target)
+    {
+        Graphics::Texture *resource = static_cast<Graphics::Texture *>(texture->resource.Get());
+        texture->d3dTexture = resource->GetNativeTexture();
+    }
+    Graphics::TextureInternal *native;
+    if (texture->d3dTexture && static_cast<Graphics::TextureInternal *>(texture->d3dTexture)->HasDeviceTexture())
+    {
+        native = static_cast<Graphics::TextureInternal *>(texture->d3dTexture);
+    }
+    else
+    {
+        texture->CallRecreate();
+        native = static_cast<Graphics::TextureInternal *>(texture->d3dTexture);
+    }
+    if (!native)
+        return;
+
+    driver->SetTexture(native, stage);
+    int pixelIndex = currentPixelShader;
+    int atlasParameter = stage == 0 ? vertexShaders[pixelIndex].texture0 : vertexShaders[pixelIndex].texture1;
+    if (atlasParameter)
+    {
+        float bounds[4];
+        bounds[0] = texture->uvLeft;
+        bounds[1] = texture->uvTop;
+        bounds[2] = texture->uvRight;
+        bounds[3] = texture->uvBottom;
+        driver->SetShaderParameterData(vertexShaders[pixelIndex].shader, atlasParameter, bounds, sizeof(bounds));
+    }
+
+    if (fill->WrapMode == Wrap_Clamp)
+    {
+        driver->SetSamplerState(stage, 0, 2);
+        driver->SetSamplerState(stage, 1, 2);
+    }
+    else
+    {
+        driver->SetSamplerState(stage, 0, 0);
+        driver->SetSamplerState(stage, 1, 0);
+    }
+
+    const int shaderIndex = currentShader;
+    Graphics::GraphicsDriver *shaderDriver = driver;
+    float invWidth = 1.0f / texture->width;
+    float invHeight = 1.0f / texture->height;
+    float row[4];
+    row[2] = 0.0f;
+
+    SetTexgenRow(row, fill->TextureMatrix.M_[0], invWidth);
+    shaderDriver->SetShaderParameterData(shaderSlotsB[shaderIndex].shader,
+                                         static_cast<const volatile int &>(shaderSlotsB[shaderIndex].texgenX[stage]),
+                                         row, sizeof(row));
+
+    row[0] = invHeight * fill->TextureMatrix.M_[1][0];
+    row[1] = fill->TextureMatrix.M_[1][1] * invHeight;
+    row[3] = invHeight * fill->TextureMatrix.M_[1][2];
+    driver->SetShaderParameterData(shaderSlotsB[currentShader].shader, shaderSlotsB[currentShader].texgenY[stage], row,
+                                   sizeof(row));
 }
