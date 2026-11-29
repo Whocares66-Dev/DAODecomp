@@ -1,106 +1,66 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "gfx/GRefCount.h"
-#include "GFxResource.h"
-#include "GFxLoadStates.h"
+#include "gfx/GFile.h"
+#include "gfx/GImage.h"
+#include "gfx/GFxMovieDef.h"
+#include "gfx/GFxImageResource.h"
 #include "GFxMovieImageLoadTask.h"
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
 
 void *FUN_0090C680(File *, int, int, Log *, JPEG *, PNG *);
 
-__forceinline GRefCountBaseImpl *OpenImage(File *file, const int &type, Log *log, JPEG *jpeg, PNG *png)
+static __forceinline GImage *OpenImage(GFile *file, const GFxLoader::FileFormatType &type, GFxLog *log,
+                                       GRefCountBaseImpl *jpeg, GRefCountBaseImpl *png)
 {
-    return static_cast<GRefCountBaseImpl *>(FUN_0090C680(file, type, 1, log, jpeg, png));
+    return static_cast<GImage *>(FUN_0090C680(reinterpret_cast<File *>(file), type, 1, reinterpret_cast<Log *>(log),
+                                              reinterpret_cast<JPEG *>(jpeg), reinterpret_cast<PNG *>(png)));
 }
 
-// From src/ThirdParty_Scaleform/0x009143D0_FUN_009143D0.cpp
 // FUNCTION: 0x009143D0
-GFxMovieImageLoadTask::GFxMovieImageLoadTask(GRefCountBaseImpl *a, GRefCountBaseImpl *b, void *c, int d, int e) throw()
-    : GFxLoaderTask(reinterpret_cast<UnkOwner *>(e), 0x20002)
+GFxMovieImageLoadTask::GFxMovieImageLoadTask(GFxMovieDataDef *movieData, GFxMovieDefImpl *movieDef, GFile *source,
+                                             GFxLoader::FileFormatType format, GFxLoadStates *states)
+    : GFxLoaderTask(states, Id_MovieImageLoad), data(movieData), movie(movieDef), file(source), fileType(format)
 {
-    if (a)
-        ((GFxResource *)a)->AddRef();
-    unk1C = reinterpret_cast<Owner *>(a);
-    if (b)
-        ((GFxResource *)b)->AddRef();
-    unk20 = reinterpret_cast<Owner2 *>(b);
-    if (c)
-        (**(void(__thiscall ***)(void *))((char *)c + 8))(c);
-    file = static_cast<File *>(c);
-    unk28 = d;
-    _ReadWriteBarrier();
-    imageResource = 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00914440_FUN_00914440.cpp
 // FUNCTION: 0x00914440
-void GFxMovieImageLoadTask::vfunction2_for_GFxLoaderTask()
+void GFxMovieImageLoadTask::Execute()
 {
-    GRefCountBaseImpl *image = 0;
-    GRefCountBaseImpl *decoded =
-        OpenImage(file, fileType, (Log *)loadStates->pLog.p, (JPEG *)loadStates->unk2C.p, (PNG *)loadStates->unk34.p);
+    GImageInfoBase *image = 0;
+    GImage *decoded = OpenImage(file, fileType, pLoadStates->pLog, pLoadStates->unk2C, pLoadStates->unk34);
     if (decoded)
     {
-        ImageRequest info;
-        const GFxLoaderTaskDetail::GPtr<GFxLoadStates> &states = loadStates;
-        GRefCountBaseImpl *value = states->unk28.p;
-        info.type = 1;
-        info.decoded = decoded;
+        GUI::ImageCreateInfo info;
+        GFxRenderConfig *config = pLoadStates->GetRenderConfig();
+        info.type = GFxImageCreateInfo::Input_Image;
+        info.image = decoded;
         info.unk8 = 0;
-        info.unk4 = 0;
-        info.unk10 = 0;
+        info.mode = GFxResource::Use_None;
+        info.opener = 0;
         info.log = 0;
         info.jpeg = 0;
         info.png = 0;
-        info.unk14 = value;
+        info.render = reinterpret_cast<RenderInfo *>(config);
         info.flag = false;
-        info.flag = *(bool *)&states->unk44 || states->unk20.p;
-        image = static_cast<GRefCountBaseImpl *>(
-            ((GFxImageCreator *)loadStates.Get()->unk10.p->unk18)->CreateImage(*(GUI::ImageCreateInfo *)&info));
+        info.flag = pLoadStates->IsThreadedLoading();
+        image = static_cast<GImageInfoBase *>(pLoadStates->pBindStates->pImageCreator->CreateImage(info));
         if (image)
-        {
-            void *storage = GMemory::Alloc(sizeof(GFxImageResource));
-            GFxResource *resource =
-                storage ? ::new (storage) GFxImageResource((GImageInfoBase *)image, GFxResource::Use_Bitmap) : 0;
-            if (imageResource)
-                imageResource->Release();
-            imageResource = resource;
-        }
+            imageResource = *new GFxImageResource(image, GFxResource::Use_Bitmap);
     }
-
-    GFxResource *resource = imageResource;
+    GFxImageResource *resource = static_cast<GFxImageResource *>(imageResource.GetPtr());
     if (resource)
     {
-        Owner *owner = unk1C;
-        int value = file->f6();
-        owner->unk1C->FUN_0091C750(value, resource, 1);
-        int other = unk1C->unk1C->unk24;
-        FUN_009173F0_owner *target = unk20->unk1C;
-        target->FUN_00918B60(unk1C->f13(), other);
-        unk20->unk1C->FUN_009173F0(0x302);
+        data->InitImageFileMovieDef(file->GetLength(), resource);
+        movie->pBindData->UpdateBindingFrame(data->GetLoadingFrame(), data->GetFileBytes());
+        movie->pBindData->SetBindState(GFxMovieDefImpl::BS_Finished | GFxMovieDefImpl::BSF_Frame1Loaded |
+                                       GFxMovieDefImpl::BSF_LastFrameLoaded);
     }
     else
-    {
-        unk20->unk1C->FUN_009173F0(4);
-    }
+        movie->pBindData->SetBindState(GFxMovieDefImpl::BS_Error);
     if (image)
         image->Release();
     if (decoded)
         decoded->Release();
 }
 
-typedef void(__fastcall *FileReleaseFn)(void *, int);
-
-// Inlined into the deleting destructor 0x00915150: the image resource, the
-// file, the two owners, then the loader task.
-GFxMovieImageLoadTask::~GFxMovieImageLoadTask() throw()
+GFxMovieImageLoadTask::~GFxMovieImageLoadTask()
 {
-    if (imageResource)
-        imageResource->Release();
-    if (file)
-        (*(FileReleaseFn **)((char *)file + 8))[1](file, 0);
-    if (unk20)
-        ((GFxResource *)unk20)->Release();
-    if (unk1C)
-        ((GFxResource *)unk1C)->Release();
 }

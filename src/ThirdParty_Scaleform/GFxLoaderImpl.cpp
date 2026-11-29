@@ -5,6 +5,7 @@ void FUN_00913CB0(const GFxLogBase<GFxLog> *, const char *, ...);
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxLoadProcess.h"
+#include "GFxMovieImageLoadTask.h"
 #include <new>
 
 #include <string.h>
@@ -318,6 +319,150 @@ GFxLoaderImpl::~GFxLoaderImpl()
 // FUNCTION: 0x009143B0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
 
 // FUNCTION: 0x009143C0 GFxLoaderImpl::GetSharedImpl
+
+// FUNCTION: 0x009145A0
+GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
+                                                      const GFxURLBuilder::LocationInfo &location, UInt flags,
+                                                      LoadStackItem *stack)
+{
+    GFxString url;
+    states->BuildURL(&url, location);
+    GFxResourceLib::BindHandle handle;
+    GPtr<GFxMovieDataDef> data;
+    GFxMovieDefImpl *movie = 0;
+    GFxLog *log = states->GetLog();
+    bool fresh = false;
+    GPtr<GFxMovieBindProcess> bind;
+    GPtr<GFxLoadProcess> process;
+    GPtr<GFile> file;
+    FileFormatType format = GFxLoader::File_Unopened;
+    bool createBinding = (flags & GFxLoader::LoadThreadedBinding) || !(flags & GFxLoader::LoadOrdered);
+    GFxImageCreator *creator = states->GetLoadTimeImageCreator(flags);
+    GFxFileOpener *opener = states->GetFileOpener();
+    SInt64 stamp = opener ? opener->GetFileModifyTime(url.ToCStr()) : 0;
+    GFxResourceKey key =
+        GFxMovieDataDef::CreateMovieFileKey(url.ToCStr(), stamp, opener, creator, states->GetPreprocessParams());
+    GFxMovieDataDef::MovieDataType kind;
+    if (states->GetLib()->BindResourceKey(&handle, key) == GFxResourceLib::RS_NeedsResolve)
+    {
+        file = *states->OpenFile(url.ToCStr(), flags);
+        if (!file)
+        {
+            GFxString message = GFxString("GFxLoader failed to open \"") + url + "\"\n";
+            handle.CancelResolve(message.ToCStr());
+            return 0;
+        }
+        format = DetectFileFormat(file);
+        switch (format)
+        {
+        case GFxLoader::File_SWF:
+            if (flags & GFxLoader::LoadDisableSWF)
+            {
+                GFxString message = GFxString("Error loading SWF file \"") + url + "\" - GFX file format expected\n";
+                if (log)
+                    log->LogError(message.ToCStr());
+                handle.CancelResolve(message.ToCStr());
+                return 0;
+            }
+        case GFxLoader::File_GFX:
+            kind = GFxMovieDataDef::MT_Flash;
+            break;
+        case GFxLoader::File_JPEG:
+        case GFxLoader::File_PNG:
+        case GFxLoader::File_TGA:
+        case GFxLoader::File_DDS:
+            if (flags & GFxLoader::LoadImageFiles)
+            {
+                kind = GFxMovieDataDef::MT_Image;
+                break;
+            }
+        default: {
+            GFxString message = GFxString("Unknown file format at URL \"") + url + "\"\n";
+            if (log)
+                log->LogError(message.ToCStr());
+            handle.CancelResolve(message.ToCStr());
+        }
+            return 0;
+        }
+        data = *new GFxMovieDataDef(key, kind, url.ToCStr());
+        if (data)
+        {
+            states->SetRelativePathForDataDef(data);
+            if (kind == GFxMovieDataDef::MT_Flash)
+            {
+                process = *new GFxLoadProcess(data, states, flags);
+                if (!process || !process->BeginSWFLoading(file))
+                {
+                    process = 0;
+                    data = 0;
+                }
+            }
+        }
+        if (data)
+        {
+            if (kind != GFxMovieDataDef::MT_Flash || createBinding)
+                movie = CreateMovieDefImpl(states, data, flags,
+                                           kind == GFxMovieDataDef::MT_Flash ? &bind.GetRawRef() : 0, true, stack);
+            handle.ResolveResource(data);
+        }
+        else
+        {
+            GFxString message = GFxString("Failed to load SWF file \"") + url + "\"\n";
+            handle.CancelResolve(message.ToCStr());
+            return 0;
+        }
+        fresh = true;
+    }
+    else
+    {
+        data = *static_cast<GFxMovieDataDef *>(handle.WaitForResolve());
+        if (!data)
+        {
+            if (log)
+                log->LogError("Error: %s", handle.GetResolveError());
+            return 0;
+        }
+        kind = data->MovieType;
+        states->SetRelativePathForDataDef(data);
+    }
+    if ((!fresh || !createBinding) && !movie)
+        movie = CreateMovieDefImpl(states, data, flags, kind == GFxMovieDataDef::MT_Flash ? &bind.GetRawRef() : 0,
+                                   false, stack);
+    if (!movie)
+        return 0;
+    if (fresh)
+    {
+        if (kind == GFxMovieDataDef::MT_Flash)
+        {
+            GFxMovieBindProcess *bindDuringLoad =
+                (flags & (GFxLoader::LoadThreadedBinding | GFxLoader::LoadOrdered)) ? 0 : bind.GetPtr();
+            if (bindDuringLoad)
+                process->SetBindProcess(bindDuringLoad);
+            if ((flags & GFxLoader::LoadWaitCompletion) || !states->SubmitBackgroundTask(process))
+                process->Execute();
+            if (bindDuringLoad)
+                bind = 0;
+            process = 0;
+            file = 0;
+        }
+        else
+        {
+            GPtr<GFxMovieImageLoadTask> task = *new GFxMovieImageLoadTask(data, movie, file, format, states);
+            if ((flags & (GFxLoader::LoadWaitCompletion | GFxLoader::LoadOrdered)) ||
+                !states->SubmitBackgroundTask(task))
+            {
+                task->Execute();
+                if (!task->imageResource)
+                {
+                    if (movie)
+                        movie->Release();
+                    return 0;
+                }
+            }
+        }
+    }
+    return BindMovieAndWait(movie, bind, states, flags, stack);
+}
 
 // FUNCTION: 0x00914E70
 GFxImageResource *GFxLoaderImpl::LoadMovieImage(const char *filename, GFxImageLoader *loader, GFxLog *log)

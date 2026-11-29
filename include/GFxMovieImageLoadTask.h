@@ -1,87 +1,16 @@
 #pragma once
-#include "GFxLoaderTask.h"
-#include <new>
-#include "GFxImageResource.h"
-#include "GFxImageCreator.h"
-
-struct Log;
-struct JPEG;
-struct PNG;
-
-struct File
-{
-    virtual void f0();
-    virtual const char *f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual int f6();
-};
-
-struct ImageRequest
-{
-    int type, unk4, unk8;
-    GRefCountBaseImpl *decoded;
-    int unk10;
-    GRefCountBaseImpl *unk14;
-    Log *log;
-    JPEG *jpeg;
-    PNG *png;
-    bool flag;
-};
-
-struct GFxMovieDataDef
-{
-    struct LoadTaskData
-    {
-        char pad0[0x24];
-        int unk24;
-        void FUN_0091C750(int, GFxResource *, int);
-    };
-};
-
-struct FUN_009173F0_owner
-{
-    void FUN_009173F0(int);
-    void FUN_00918B60(long, int);
-};
-
+#include "gfx/GFxLoaderImpl.h"
 class GFxMovieImageLoadTask : public GFxLoaderTask
 {
   public:
-    struct Owner
-    {
-        virtual void f0();
-        virtual void f1();
-        virtual void f2();
-        virtual void f3();
-        virtual void f4();
-        virtual void f5();
-        virtual void f6();
-        virtual void f7();
-        virtual void f8();
-        virtual void f9();
-        virtual void f10();
-        virtual void f11();
-        virtual void f12();
-        virtual long f13();
-
-        char pad4[0x18];
-        GFxMovieDataDef::LoadTaskData *unk1C;
-    } *unk1C;
-    struct Owner2
-    {
-        char pad0[0x1C];
-        FUN_009173F0_owner *unk1C;
-    } *unk20;
-    File *file;
-    union {
-        volatile int unk28;
-        int fileType;
-    };
-    GFxResource *imageResource;
-    GFxMovieImageLoadTask(GRefCountBaseImpl *, GRefCountBaseImpl *, void *, int, int) throw();
-    virtual ~GFxMovieImageLoadTask() throw();
-    virtual void vfunction2_for_GFxLoaderTask();
+    GFxMovieImageLoadTask(GFxMovieDataDef *, GFxMovieDefImpl *, GFile *, GFxLoader::FileFormatType,
+                          GFxLoadStates *); // 0x009143D0
+    virtual ~GFxMovieImageLoadTask();       // 0x00915150 (deleting destructor)
+    virtual void Execute();                 // 0x00914440
+    GPtr<GFxMovieDataDef> data;
+    GPtr<GFxMovieDefImpl> movie;
+    GPtr<GFile> file;
+    GFxLoader::FileFormatType fileType;
+    GPtr<GFxResource> imageResource;
 };
+typedef char VerifyImageLoadTaskSize[sizeof(GFxMovieImageLoadTask) == 0x30 ? 1 : -1];

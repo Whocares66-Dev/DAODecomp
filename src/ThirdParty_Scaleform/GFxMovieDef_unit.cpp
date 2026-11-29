@@ -515,21 +515,20 @@ GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
             static const char fontlibKey[] = GFX_FONTLIB_IMPORT_KEY;
             const UPInt fontlibKeySizeVar = sizeof(fontlibKey) - 1;
 
-            if (pLoadStates->pBindStates->pFontLib && (sourceURLVar.GetSize() >= fontlibKeySizeVar) &&
+            if ((sourceURLVar.GetSize() >= fontlibKeySizeVar) &&
                 (GFxString::CompareNoCase(sourceURLVar.ToCStr() + (sourceURLVar.GetSize() - fontlibKeySizeVar),
                                           fontlibKey) == 0))
             {
 
-                bool allSucceedVar = false;
-
                 GPtr<GFxMovieDefImpl> defImplVar = *pBindData->GetMovieDefImplAddRef();
-
-                if (defImplVar)
-                    allSucceedVar = pBindData->ResolveImportThroughFontLib(importDataVar, lsVar, defImplVar);
-                if (!allSucceedVar)
-                    fontImportsSucceededVar = 0;
-
-                continue;
+                if (!defImplVar)
+                    continue;
+                if (defImplVar->GetFontLib())
+                {
+                    if (!pBindData->ResolveImportThroughFontLib(importDataVar, lsVar, defImplVar))
+                        fontImportsSucceededVar = false;
+                    continue;
+                }
             }
 
             GFxMovieDefImpl *defVar = 0;
@@ -767,8 +766,10 @@ GFxMovieView *GFxMovieDefImpl::CreateInstance(bool initFirstFrameArg)
 bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *importArg, GFxLoadStates *lsArg,
                                                                 GFxMovieDefImpl *ourDefImplArg)
 {
-    GFxFontLib *fontLibVar = lsArg->pBindStates->pFontLib;
-    GFxFontMap *fontMapVar = lsArg->pBindStates->pFontMap;
+    GPtr<GFxFontLib> fontLibVar = ourDefImplArg->GetFontLib();
+    GPtr<GFxFontMap> fontMapVar = ourDefImplArg->GetFontMap();
+    if (!fontLibVar)
+        return false;
     bool allSucceededVar = 1;
 
     for (UInt iVar = 0; iVar < importArg->Imports.size(); iVar++)
@@ -854,10 +855,9 @@ size_t GFxMovieDefBindStates::GetHashCode() const
            (((size_t)pImportVisitor.GetPtr()) >> 7) ^
 
            ((size_t)pGradientParams.GetPtr()) ^ (((size_t)pGradientParams.GetPtr()) >> 7) ^
-           ((size_t)pFontPackParams.GetPtr()) ^ (((size_t)pFontPackParams.GetPtr()) >> 7) ^
-           ((size_t)pFontProvider.GetPtr()) ^ (((size_t)pFontProvider.GetPtr()) >> 7) ^ ((size_t)pFontLib.GetPtr()) ^
-           (((size_t)pFontLib.GetPtr()) >> 7) ^ ((size_t)pFontMap.GetPtr()) ^ (((size_t)pFontMap.GetPtr()) >> 7) ^
-           ((size_t)pPreprocessParams.GetPtr()) ^ (((size_t)pPreprocessParams.GetPtr()) >> 7);
+           ((size_t)pFontPackParams.GetPtr()) ^ (((size_t)pFontPackParams.GetPtr()) >> 7) ^ ((size_t)state1E.GetPtr()) ^
+           (((size_t)state1E.GetPtr()) >> 7) ^ ((size_t)pPreprocessParams.GetPtr()) ^
+           (((size_t)pPreprocessParams.GetPtr()) >> 7);
 }
 
 bool GFxMovieDefBindStates::operator==(GFxMovieDefBindStates &otherArg) const
@@ -867,8 +867,7 @@ bool GFxMovieDefBindStates::operator==(GFxMovieDefBindStates &otherArg) const
            pImageCreator == otherArg.pImageCreator && pImportVisitor == otherArg.pImportVisitor &&
 
            pGradientParams == otherArg.pGradientParams && pFontPackParams == otherArg.pFontPackParams &&
-           pFontProvider == otherArg.pFontProvider && pFontLib == otherArg.pFontLib && pFontMap == otherArg.pFontMap &&
-           pPreprocessParams == otherArg.pPreprocessParams;
+           state1E == otherArg.state1E && pPreprocessParams == otherArg.pPreprocessParams;
 }
 
 class GFxMovieDefImplKey : public GRefCountBase<GFxMovieDefImplKey>

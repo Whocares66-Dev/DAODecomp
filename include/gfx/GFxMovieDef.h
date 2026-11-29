@@ -566,33 +566,29 @@ class GFxMovieDefBindStates : public GRefCountBase<GFxMovieDefBindStates>
 
     GPtr<GFxGradientParams> pGradientParams;
     GPtr<GFxFontPackParams> pFontPackParams;
-    GPtr<GFxFontProvider> pFontProvider;
-    GPtr<GFxFontLib> pFontLib;
-    GPtr<GFxFontMap> pFontMap;
     GPtr<GFxPreprocessParams> pPreprocessParams;
+    GPtr<GFxState> state1E;
 
     GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
     {
         SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
 
-        GFxState *statesVar[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-        const static GFxState::StateType stateQuery[10] = {
-            GFxState::State_FileOpener,      GFxState::State_URLBuilder,     GFxState::State_ImageCreator,
-            GFxState::State_ImportVisitor,   GFxState::State_GradientParams, GFxState::State_FontPackParams,
-            GFxState::State_FontProvider,    GFxState::State_FontLib,        GFxState::State_FontMap,
-            GFxState::State_PreprocessParams};
+        GFxState *statesVar[8] = {};
+        const static GFxState::StateType stateQuery[8] = {
+            GFxState::State_FileOpener,       GFxState::State_URLBuilder,
+            GFxState::State_ImageCreator,     GFxState::State_ImportVisitor,
+            GFxState::State_GradientParams,   GFxState::State_FontPackParams,
+            GFxState::State_PreprocessParams, static_cast<GFxState::StateType>(0x1e)};
 
-        sharedStateArg->GetStatesAddRef(statesVar, stateQuery, 10);
+        sharedStateArg->GetStatesAddRef(statesVar, stateQuery, 8);
         pFileOpener = *(GFxFileOpener *)statesVar[0];
         pURLBulider = *(GFxURLBuilder *)statesVar[1];
         pImageCreator = *(GFxImageCreator *)statesVar[2];
         pImportVisitor = *(GFxImportVisitor *)statesVar[3];
         pGradientParams = *(GFxGradientParams *)statesVar[4];
         pFontPackParams = *(GFxFontPackParams *)statesVar[5];
-        pFontProvider = *(GFxFontProvider *)statesVar[6];
-        pFontLib = *(GFxFontLib *)statesVar[7];
-        pFontMap = *(GFxFontMap *)statesVar[8];
-        pPreprocessParams = *(GFxPreprocessParams *)statesVar[9];
+        pPreprocessParams = *(GFxPreprocessParams *)statesVar[6];
+        state1E = *statesVar[7];
     }
 
     GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
@@ -605,10 +601,8 @@ class GFxMovieDefBindStates : public GRefCountBase<GFxMovieDefBindStates>
 
         pFontPackParams = otherArg->pFontPackParams;
         pGradientParams = otherArg->pGradientParams;
-        pFontProvider = otherArg->pFontProvider;
-        pFontLib = otherArg->pFontLib;
-        pFontMap = otherArg->pFontMap;
         pPreprocessParams = otherArg->pPreprocessParams;
+        state1E = otherArg->state1E;
     }
 
     size_t GetHashCode() const;

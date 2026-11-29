@@ -6,6 +6,9 @@
 #include "gfx/GFxShape.h"
 #include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxFont.h"
+#include "gfx/GFxFontResource.h"
+#include "gfx/GFxShapeBase.h"
+#include <string.h>
 
 // FUNCTION: 0x009DD170 GPodStructAllocator<GFxGlyphDynaSlot>::Allocate
 
@@ -1174,6 +1177,192 @@ void GFxGlyphRasterCache::UpdateTextures(GRenderer *renArg)
     TexUpdPacker.Reset();
 }
 
+// Rasterizes or copies one glyph and queues its rectangle for a texture update.
+// FUNCTION: 0x009E0340
+GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const GFxGlyphParam &gp, bool useRaster,
+                                                    const GFxShapeBase *shape, UInt size, GFxLog *log)
+{
+    const GFxGlyphRaster *bitmap = 0;
+    if (useRaster)
+        bitmap = gp.pFont->GetGlyphRaster(gp.GlyphIndex, gp.FontSize);
+    if (!shape && !bitmap)
+    {
+        return 0;
+    }
+
+    UInt i;
+    UInt j;
+    UInt stretch = gp.GetStretch();
+    UInt blurX = (UInt)(gp.GetBlurX() + 0.5f);
+    UInt blurY = (UInt)(gp.GetBlurY() + 0.5f);
+    if (blurX == 0 && gp.BlurX)
+        blurX = 1;
+    if (blurY == 0 && gp.BlurY)
+        blurY = 1;
+    Rasterizer.Reset();
+    if (!bitmap)
+    {
+        if (shape->unk2D == 0)
+        {
+            int lower = 0, upper = 0;
+            bool fit = false;
+            if (gp.IsOptRead() && gp.IsAutoFit() && size > 96 && (gp.pFont->HasLayout() || gp.pFont->IsDeviceFont()))
+            {
+                lower = gp.pFont->GetLowerCaseTop(log);
+                upper = gp.pFont->GetUpperCaseTop(log);
+                if (lower && upper)
+                    fit = true;
+            }
+            shape->MakeCompoundShape(&Shape, (GFxFontPackParams::GlyphBoundBox / MaxSlotHeight) * 0.5f);
+            if (fit)
+            {
+                Fitter.Reset();
+                int nominal = size * 4;
+                if (nominal > 2048)
+                    nominal = 2048;
+                Fitter.SetNominalFontHeight(nominal);
+                Float scale = Fitter.GetNominalFontHeight() / 1024.0f;
+                for (i = 0; i < Shape.GetNumPaths(); ++i)
+                {
+                    const GCompoundShape::SPath &path = Shape.GetPath(i);
+                    if (path.GetNumVertices() <= 2)
+                        continue;
+                    Fitter.MoveTo((SInt16)(path.GetVertex(0).x * scale), -(SInt16)(path.GetVertex(0).y * scale));
+                    for (j = 1; j < path.GetNumVertices(); ++j)
+                        Fitter.LineTo((SInt16)(path.GetVertex(j).x * scale), -(SInt16)(path.GetVertex(j).y * scale));
+                }
+                Fitter.FitGlyph(size >> 4, 0, int(lower * scale), int(upper * scale));
+                scale = Float(1.0 / Fitter.GetUnitsPerPixelY());
+                for (i = 0; i < Fitter.GetNumContours(); ++i)
+                {
+                    const GFxGlyphFitter::ContourType &contour = Fitter.GetContour(i);
+                    if (contour.NumVertices <= 2)
+                        continue;
+                    GFxGlyphFitter::VertexType point = Fitter.GetVertex(contour, 0);
+                    Fitter.SnapVertex(point);
+                    Rasterizer.MoveTo(point.x * scale * stretch, -point.y * scale);
+                    for (j = 1; j < contour.NumVertices; ++j)
+                    {
+                        point = Fitter.GetVertex(contour, j);
+                        Fitter.SnapVertex(point);
+                        Rasterizer.LineTo(point.x * scale * stretch, -point.y * scale);
+                    }
+                    Rasterizer.ClosePolygon();
+                }
+            }
+            else
+                Rasterizer.AddShapeScaled(Shape, (stretch * size) / 16384.0f, size / 16384.0f, 0.0f, 0.0f);
+        }
+        else
+        {
+            shape->MakeCompoundShape(&Shape, 10.0f);
+            Float scale = Float(size) / (UInt(shape->unk2D) * SubpixelSizeScale * 20);
+            Rasterizer.AddShapeScaled(Shape, stretch * scale, scale, 0.0f, 0.0f);
+        }
+    }
+
+    int padX = SlotPadding + blurX, padY = SlotPadding + blurY;
+    int left = -padX, right = padX, top = -padY, bottom = padY;
+    bool rendered = false;
+    if (bitmap)
+    {
+        left = -(bitmap->OriginX + padX);
+        top = -(bitmap->OriginY + padY);
+        right = bitmap->Width - bitmap->OriginX - 1 + padX;
+        bottom = bitmap->Height - bitmap->OriginY - 1 + padY;
+    }
+    else if (Rasterizer.SortCells())
+    {
+        left = Rasterizer.GetMinX() - padX;
+        right = Rasterizer.GetMaxX() + padX;
+        top = Rasterizer.GetMinY() - padY;
+        bottom = Rasterizer.GetMaxY() + padY;
+        rendered = true;
+    }
+    UInt width = right - left + 1;
+    UInt height = bottom - top + 1;
+    GImage &image = *TexUpdBuffer;
+    if (height > MaxSlotHeight)
+        height = MaxSlotHeight;
+    if (width > image.Width)
+        width = image.Width;
+    GFxGlyphNode *glyph = SlotQueue.AllocateGlyph(gp, width, height);
+    if (!glyph)
+        return 0;
+    if (!initTextureIfRequired(renderer, GetTextureId(glyph)))
+        return 0;
+    UInt x, y;
+    if (!TexUpdPacker.Allocate(width, height, &x, &y))
+    {
+        UpdateTextures(renderer);
+        if (!TexUpdPacker.Allocate(width, height, &x, &y))
+            return 0;
+    }
+    glyph->Origin.x = SInt16(glyph->Rect.x - left);
+    glyph->Origin.y = SInt16(glyph->Rect.y - top);
+    for (i = 0; i < height; ++i)
+        memset(image.pData + ((y + i) * image.Pitch + x), 0, width);
+    if (bitmap)
+    {
+        for (i = 0; i < bitmap->Height; ++i)
+            memcpy(image.pData + ((y + padY + i) * image.Pitch + x + padX), &bitmap->Raster[i * bitmap->Width],
+                   bitmap->Width);
+    }
+    else if (rendered)
+    {
+        Float gamma = 1.0f;
+        if (gp.BlurX || gp.BlurY)
+            gamma = 0.4f;
+        if (gamma != Rasterizer.GetGamma())
+            Rasterizer.SetGamma(gamma);
+        if (width < 5 || stretch < 3)
+        {
+            for (i = 0; i < Rasterizer.GetNumScanlines(); ++i)
+                Rasterizer.SweepScanline(i, image.GetScanline(y + padY + i) + x + padX, 1);
+        }
+        else
+        {
+            for (i = 0; i < Rasterizer.GetNumScanlines(); ++i)
+            {
+                memset(image.GetScanline(y) + x, 0, width);
+                Rasterizer.SweepScanline(i, image.GetScanline(y) + x + padX, 1);
+                filterScanline(image.GetScanline(y) + x, image.GetScanline(y + padY + i) + x, width);
+            }
+            memset(image.GetScanline(y) + x, 0, width);
+        }
+        if (gp.BlurX || gp.BlurY)
+        {
+            if (gp.IsKnockOut())
+                makeKnockOutCopy(image, x, y, width, height);
+            int bias;
+            if (gp.IsFineBlur())
+            {
+                recursiveBlur(image, x, y, width, height, gp.GetBlurX(), gp.GetBlurY());
+                bias = 8;
+            }
+            else
+            {
+                stackBlur(image, x, y, width, height, blurX, blurY);
+                bias = 2;
+            }
+            if (gp.BlurStrength != 16)
+            {
+                Float strength = gp.GetBlurStrength();
+                strengthenImage(image, x, y, width, height, strength, strength <= 1.0f ? 0 : bias);
+            }
+            if (gp.IsKnockOut())
+                knockOut(image, x, y, width, height);
+        }
+    }
+    GlyphUpdateType update;
+    update.TextureId = GetTextureId(glyph);
+    update.Rect.src.SetRect(x, y, x + width, y + height);
+    update.Rect.dest.SetPoint(glyph->Rect.x, glyph->Rect.y);
+    GlyphsToUpdate.add(update);
+    ++Textures[update.TextureId].NumGlyphsToUpdate;
+    return glyph;
+}
+
 // FUNCTION: 0x009E0FB0
 GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphParam &gpArg, bool canUseRasterArg,
                                             const GFxShapeCharacterDef *shapeArg, UInt subpixelSizeArg, GFxLog *logArg)
@@ -1185,7 +1374,8 @@ GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphPar
         SlotQueue.SendGlyphToBack(glyphVar);
         return glyphVar;
     }
-    glyphVar = rasterizeAndPack(renArg, gpArg, canUseRasterArg, shapeArg, subpixelSizeArg, logArg);
+    glyphVar = rasterizeAndPack(renArg, gpArg, canUseRasterArg, reinterpret_cast<const GFxShapeBase *>(shapeArg),
+                                subpixelSizeArg, logArg);
     return glyphVar;
 }
 
