@@ -139,3 +139,28 @@ For each assigned function, report concisely:
 - Address & name, **MATCH** or **give-up**, final score, check count
 - Key fix (if MATCH) or remaining diff + tried hypotheses (if give-up)
 - Any headers edited (with `method_check.py` result) and any `NAME:` / `PROPOSE:` items
+
+## Reading the Original Disassembly
+
+- `ret N`: takes `N` bytes of stack arguments (`ret 4` = one int/pointer). Plain `ret` with arguments at `[esp+4]`: `__cdecl`.
+- `ecx` read before written: `__thiscall` member function (`ecx` = `this`). `ecx` never used + plain `ret`: free or `static` member function.
+- `mov eax, [ecx]` then `call [eax+0x10]`: virtual call to slot `0x10/4 = 4` (declare virtuals in slot order; never declare a vftable pointer member).
+- Compiler/linker-generated code (thunks, deleting destructors, implicit ctors/dtors/`operator=`, out-of-line inline copies): give up with `COMPILER: <what it is, with evidence>`.
+- Custom calling conventions (`esi`/`edi`/`edx`/`eax` read before written, or caller relying on callee-preserved registers) are **NOT `/GL` LTCG** — VC8 does this within one TU when the callee's body is visible above the caller. Put the partner's body in the same TU or test inside a copy of the owning consolidated `src/<Subsys>/<Class>.cpp`; file `SAMEUNIT: <partner addr>` if the partner lives elsewhere (never `LTCG:`).
+- One-argument member with `ret 4` comparing/copying an object: usually `const T&`.
+- Float/double constants: copy all digits from `packet.md`'s data section, not Ghidra's rounded print.
+- `__cdecl` `add esp, N` may be merged with a later call; the callee's own `ret N` in `packet.md` is the truth.
+- Dotted global (`g_lodManager.bandPassTimer`): declare the enclosing object `g_lodManager` with the field at its offset.
+- Tail call `jmp <fn>` at end: just call it as the last statement.
+- Implicit compiler calls shown by Ghidra (member/base ctors, dtors, vftable stores): declare the member with its real type and let VC8 emit them.
+- `mov eax, [___security_cookie]` / `xor eax, esp`: local buffer triggering `/GS`. `mov eax, fs:[0]` / `push -1` / `push <handler>`: C++ EH for a local with a destructor.
+- `lea esp, [esp]`, `mov edi, edi`, `nop`: loop alignment filler (emitted automatically).
+
+## Unnamed Library Functions (`FUN_<address>`)
+
+- For unnamed ThirdParty functions (Scaleform, Fesl, FaceFX, PhysX, DirtySDK, CRT), write a one-line comment explaining what it does and only propose a real name when backed by concrete exe evidence (RTTI `.?AV<Class>@@`, vftable slot, logged string, exact SDK match): `PROPOSE: 0x<ADDR> <Class::Method> | <evidence>`.
+- Never guess names or invent classes. Non-virtual unknown library classes use provisional names `<LibPrefix>Unknown_<lowest_method_addr>` in `include/<Lib>/<Name>.h` (`PROVISIONAL: <name> <addrs> | <layout evidence>`).
+
+## Standard-Library Functions (`std::vector`, `std::_Tree`, `std::_Uninit_copy`)
+
+- Never hand-write VC8 STL internals. Include the real VC8 header (`<vector>`, `<map>`, `<list>`, `<hash_map>`, `<algorithm>`, `<string>`), use the real element type, and explicitly instantiate with `// FUNCTION: 0x<ADDR> <name>`.
