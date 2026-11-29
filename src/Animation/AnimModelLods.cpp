@@ -8,6 +8,7 @@
 #include "LodManager.h"
 #include "GraphicsStructures/Object.h"
 #include "VfxManager.h"
+#include "ILodRecycler.h"
 
 __forceinline bool IsFlag1(const AnimModelLod *lod)
 {
@@ -514,4 +515,79 @@ bool AnimModelLods::ActivatePendingModel(int mode, int level)
         }
     }
     return hadPending;
+}
+
+// FUNCTION: 0x00A68DB0
+void AnimModelLods::ReloadModel(bool band)
+{
+    if (pendingModel || !currentModel || static_cast<GraphicsStructures::Object &>(*currentModel).slot32())
+        return;
+
+    int id = currentModel->slot15();
+    int kind = -1;
+    if (currentModel->AsSimulatable())
+        kind = currentModel->AsSimulatable()->vf20();
+
+    int level = GetOwnerLodLevel();
+    ReleaseCurrentLod();
+    if (level == ownerLodLevel)
+        return;
+
+    pendingModel = reinterpret_cast<Graphics::IBaseObject *>(mapA.FindValue(level));
+    if (!pendingModel)
+    {
+        Map<int, ECBase::ECDynArray<unsigned int> *>::Iterator found = mapB.TryFind(level);
+        if (found.valid == true)
+        {
+            pendingModel = reinterpret_cast<Graphics::IBaseObject *>(mapB.ValueOrDefault(found));
+            mapB.Erase(found);
+            if (ILodRecycler::s_instance)
+                ILodRecycler::s_instance->ReleaseObject(level, id);
+        }
+    }
+    if (!pendingModel)
+    {
+        if (band == true)
+        {
+            RequestLodLikeCurrent(level, 1);
+        }
+        else
+        {
+            ECBase::ECString *role = static_cast<ECBase::ECString *>(currentModel->slot02());
+            int columns;
+            if (currentModel->AsSimulatable())
+                columns = currentModel->AsSimulatable()->GetColumnCount();
+            else
+                columns = 0;
+            ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
+            if (names->size() > 1)
+            {
+                if (lodHashes[level] != lodHashes[ownerLodLevel])
+                    pendingModel = static_cast<Graphics::IBaseObject *>(
+                        g_graphics->CreateModelNodeFromNames(names, role, id, kind, columns));
+                else
+                {
+                    ownerLodLevel = level;
+                    return;
+                }
+            }
+            else if (names->size() > 0)
+            {
+                if (lodHashes[level] != lodHashes[ownerLodLevel])
+                {
+                    Eclipse::IGraphicsInternal *graphics = g_graphics;
+                    pendingModel = graphics->CreateModelNode(*static_cast<ECBase::ECString *>(names->At(0)), *role, id,
+                                                             kind, columns);
+                }
+                else
+                {
+                    ownerLodLevel = level;
+                    return;
+                }
+            }
+        }
+        if (!pendingModel)
+            return;
+    }
+    ActivatePendingModel(1, level);
 }

@@ -2467,6 +2467,119 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
     return result;
 }
 
+int __cdecl GetAbilityType(unsigned int ability, int hint);
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+{
+    return this->value;
+}
+
+static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
+{
+    owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
+}
+
+typedef bool(__thiscall *SetItemObjectForAbilityCall)(Abilities *, void *, int, int, int);
+
+// FUNCTION: 0x007A7440
+int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
+{
+    CCCreature *creature = owner->GetCreature();
+    if (creature == 0)
+    {
+        return -3;
+    }
+    unsigned int ability = subAction->data->GetInteger(1);
+    int out = 0;
+    if (!g_rules->GetInt(1, ability, 0xf95409f5, &out))
+    {
+        return -1;
+    }
+    unsigned int mask = subAction->data->GetInteger(2);
+    if (mask & ((CCObject *volatile &)owner)->GetEffectsFlags())
+    {
+        return -8;
+    }
+    int itemId = subAction->data->GetObject(1);
+    int obj0 = subAction->data->GetObject(0);
+    if (g_rules != 0 && obj0 != -1)
+    {
+        if (obj0 != creature->CGameObject_data.Get())
+        {
+            int ranged;
+            g_rules->GetInt(1, ability, 0x81f2a384, &ranged);
+            if (ranged == 0)
+            {
+                CCObject *target = g_clientExoApp->GetObjectById(obj0);
+                if (target != 0)
+                {
+                    bool inReach = creature->InStrikingReach(target);
+                    if (!inReach)
+                    {
+                        return -1;
+                    }
+                }
+            }
+        }
+    }
+    int attrVal = creature->CGameObject_data.Get();
+    CScriptEvent *ev = new CScriptEvent();
+    ev->type = 0x20;
+    ev->creator = attrVal;
+    ev->SetObject(0, attrVal);
+    ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities *)creature, ev, ability, itemId, 1);
+    ev->SetObject(2, subAction->data->GetObject(0));
+    ev->SetInteger(0, ability);
+    DeliverNamedEvent(creature, ev, L"ability_core");
+    CastRecord *castRecord = creature->GetCastRecord();
+    int delay = out;
+    int mode = subAction->data->GetInteger(6);
+    this->SetWeaponState(creature, mode, 0);
+    if (delay != 0)
+    {
+        CDataArrays *c2 = new CDataArrays();
+        c2->SetInteger(0, delay);
+        c2->SetFlag(3, 1);
+        creature->AddSubAction(0x25, (int)c2, 0, 1, 0);
+        return 1;
+    }
+    CDataArrays *args = subAction->data;
+    if (args->GetFlag(1) == 0)
+    {
+        return 1;
+    }
+    CScriptEvent *e3 = new CScriptEvent();
+    e3->type = 0x1f;
+    e3->creator = creature->CGameObject_data.Get();
+    e3->SetObject(0, creature->CGameObject_data.Get());
+    ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities *)creature, e3, castRecord->ability,
+                                                                       castRecord->itemId, 1);
+    e3->SetObject(2, castRecord->targetId);
+    e3->SetInteger(0, castRecord->ability);
+    e3->SetInteger(1, castRecord->result);
+    e3->SetVector(0, &castRecord->location);
+    e3->ownScript = L"ability_core";
+    if (GetAbilityType(castRecord->ability, 0) == 4)
+    {
+        if (creature->IsActivePartyMember())
+        {
+            creature->EventHandler(10, creature->CGameObject_data.Get(), e3, 0, 0);
+            creature->GetStats();
+            if (GetAbilityType(castRecord->ability, 0) == 4)
+            {
+                CCItem *item = g_clientExoApp->GetItemById(castRecord->itemId);
+                if (item != 0)
+                {
+                    item->ReleaseReservation(creature->CGameObject_data.Get());
+                }
+            }
+            return 1;
+        }
+    }
+    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creature->CGameObject_data.Get(),
+                                                creature->CGameObject_data.Get(), 10, (int)e3);
+    return 1;
+}
+
 // FUNCTION: 0x007A78F0
 int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
 {

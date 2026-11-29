@@ -72,7 +72,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     // matched methods not in the vtable listing above (exact signatures)
     CCParty(int playerId, unsigned int arg);
     CCParty(const CCParty &other);                          // CCParty_Clone
-    void Add(unsigned int id);                              // 0x00637560
+    int Add(unsigned int id);                               // 0x00637560
     void AddItemAbilityToMembers(CCItem *item);             // 0x0062FA70
     int AddToPool(unsigned int id, int state);              // 0x0063A020
     bool AppendToSelection(unsigned int id, int unused);    // 0x006355A0
