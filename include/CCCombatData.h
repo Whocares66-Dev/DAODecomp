@@ -5,12 +5,12 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include "WeaponSetRecord.h"
+#include "CombatTreeSetRecord.h"
 #include "ThreatTable.h"
 #include <stddef.h>
 class CGameEffect;
 class Equipment;
 class StringPairEntry;
-class CombatTreeSetRecord;
 
 class CCCombatData
 {
@@ -33,7 +33,7 @@ class CCCombatData
     int *GetVectorCopy_0x1C(void *out);                         // folded Stub::GetVectorCopy_0x1C (0x00616C20)
     WeaponSetRecord GetWeaponSetRecord();                       // the same folded copy of weaponSetRecord (0x00616C20),
                                                                 // returned by value
-    CombatTreeSetRecord GetCombatTreeSetRecord(); // 0x00616C20 (folded copy of weaponSetRecord)
+    CombatTreeSetRecord GetCombatTreeSetRecord();               // 0x00616C20 (folded copy of weaponSetRecord)
     ~CCCombatData();                                            // 0x007C38D0
 
     static int s_weaponSetNone;
@@ -51,7 +51,7 @@ class CCCombatData
     ThreatTable threatTable;                         // +0xC (0x10 bytes): ScriptCommand::CLEARENEMYTHREAT
                                                      // 0x00659F80 and GETTHREATVALUEBYOBJECTID 0x0065A140
                                                      // call ThreatTable::ForScript_* on combatData+0xC
-    WeaponSetRecord weaponSetRecord;                 // +0x1C structs.csv
+    CombatTreeSetRecord weaponSetRecord;             // +0x1C structs.csv
     int unk58;                                       // +0x58
     int weaponStyle;                                 // +0x5C
     int aimLoopDuration;                             // +0x60

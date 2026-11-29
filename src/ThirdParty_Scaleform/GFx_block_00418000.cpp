@@ -1,7 +1,5 @@
 #include <windows.h>
 
-typedef int(__fastcall *Callback)(void *);
-extern Callback **DAT_00BF0DDC;
 extern unsigned DAT_00BF0E28;
 
 class GMutex
@@ -232,15 +230,6 @@ void __fastcall FUN_00419130(int *object)
 {
     if (InterlockedExchangeAdd((LONG *)(object + 1), -1) - 1 == 0 && object)
         ((void(__thiscall *)(int *, int))(*(void ***)object)[0])(object, 1);
-}
-
-// From src/ThirdParty_Scaleform/0x00419260_FUN_00419260.cpp
-// FUNCTION: 0x00419260
-int FUN_00419260()
-{
-    Callback **const p = DAT_00BF0DDC;
-    Callback f = (*p)[6];
-    return f(p);
 }
 
 // From src/ThirdParty_Scaleform/0x00419CC0_FUN_00419CC0.cpp

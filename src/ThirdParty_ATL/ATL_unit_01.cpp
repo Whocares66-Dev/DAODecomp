@@ -1,22 +1,6 @@
-#include <stdlib.h>
-namespace ATL
-{
-template <int N> class CW2AEX
-{
-  public:
-    void *m_psz;
-    ~CW2AEX();
-};
-} // namespace ATL
-// From src/ThirdParty_ATL/0x00477F40_ATL_CW2AEX_CW2AEX.cpp
-// FUNCTION: 0x00477F40
-template <> ATL::CW2AEX<128>::~CW2AEX()
-{
-    if (m_psz != (char *)this + 4)
-        free(m_psz);
-}
-
+#include "ATL/CW2AEX.h"
 #include <windows.h>
+
 #pragma optimize("sy", on)
 #pragma optimize("y", off)
 // Retrieves the current thread's ANSI code page, falling back to the system
@@ -41,7 +25,6 @@ unsigned int FUN_00908DE8()
     return codePage;
 }
 
-#include <windows.h>
 namespace ATL
 {
 typedef UINT(WINAPI *ACPFunction)();
@@ -63,3 +46,82 @@ UINT WINAPI _AtlGetThreadACPThunk()
     return g_pfnGetConversionACP();
 }
 } // namespace ATL
+
+#pragma optimize("", on)
+
+namespace ATL
+{
+__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
+void __cdecl AtlThrowLastWin32();
+
+template <class T> __declspec(noinline) void AtlConvAllocMemory(T **buffer, int length, T *fixedBuffer, int fixedLength)
+{
+    if (!buffer)
+        AtlThrowImpl(E_INVALIDARG);
+    if (length < 0)
+        AtlThrowImpl(E_INVALIDARG);
+    if (!fixedBuffer)
+        AtlThrowImpl(E_INVALIDARG);
+
+    if (*buffer != fixedBuffer)
+    {
+        if (length > fixedLength)
+        {
+            T *block = static_cast<T *>(_recalloc(*buffer, length, sizeof(T)));
+            if (!block)
+                AtlThrowImpl(E_OUTOFMEMORY);
+            *buffer = block;
+        }
+        else
+        {
+            free(*buffer);
+            *buffer = fixedBuffer;
+        }
+    }
+    else if (length > fixedLength)
+    {
+        *buffer = static_cast<T *>(calloc(length, sizeof(T)));
+    }
+    else
+    {
+        *buffer = fixedBuffer;
+    }
+
+    if (!*buffer)
+        AtlThrowImpl(E_OUTOFMEMORY);
+}
+
+template <int N> __declspec(noinline) void CW2AEX<N>::Init(const wchar_t *text, unsigned int codePage)
+{
+    if (!text)
+    {
+        m_psz = 0;
+        return;
+    }
+
+    int length = lstrlenW(text) + 1;
+    int capacity = length * 4;
+    AtlConvAllocMemory(&m_psz, capacity, m_szBuffer, N);
+    int failed = WideCharToMultiByte(codePage, 0, text, length, m_psz, capacity, 0, 0) == 0;
+    if (failed)
+    {
+        if (GetLastError() == ERROR_INSUFFICIENT_BUFFER)
+        {
+            capacity = WideCharToMultiByte(codePage, 0, text, length, 0, 0, 0, 0);
+            AtlConvAllocMemory(&m_psz, capacity, m_szBuffer, N);
+            failed = WideCharToMultiByte(codePage, 0, text, length, m_psz, capacity, 0, 0) == 0;
+        }
+        if (failed)
+            AtlThrowLastWin32();
+    }
+}
+} // namespace ATL
+
+// FUNCTION: 0x00477F40 ATL::CW2AEX<128>::~CW2AEX
+template __declspec(noinline) ATL::CW2AEX<128>::~CW2AEX();
+
+// FUNCTION: 0x00474E30 ATL::AtlConvAllocMemory<char>
+template void ATL::AtlConvAllocMemory(char **, int, char *, int);
+
+// FUNCTION: 0x00477F60 ATL::CW2AEX<128>::Init
+template void ATL::CW2AEX<128>::Init(const wchar_t *, unsigned int);

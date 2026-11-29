@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /I../../toolchains/dxsdk-nov2007/x/Include
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include <d3dx9shader.h>
 #include "ECBase/ECString.h"
 #include "D3DDriver/ShaderConstantTable.h"

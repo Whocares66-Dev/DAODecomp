@@ -199,6 +199,10 @@ ThreatTable::ThreatTable(unsigned int count)
         entries.resize(count, MakeDefaultThreatEntry());
 }
 
+ThreatTable::ThreatTable()
+{
+}
+
 // FUNCTION: 0x00741D80
 void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value)
 {

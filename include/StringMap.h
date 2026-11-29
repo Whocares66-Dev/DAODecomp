@@ -40,11 +40,14 @@ template <class T, class K = std::wstring> class StringMap
     explicit StringMap(const Map &source);
 
   public:
-    StringMap(T defaultValue = T()); // 0x0056DE00 (morph parameter arrays)
+    StringMap(T defaultValue = T());   // 0x0056DE00 (morph parameter arrays)
     StringMap(const StringMap &other); // 0x0056EDF0 (morph parameter arrays)
-    ~StringMap();                   // 0x0056A2A0
-    T *FindOrDefault(const K &key); // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
+    ~StringMap();                      // 0x0056A2A0
+    T *FindOrDefault(const K &key);    // 0x00680000 (<Morph::NodeInfo>): find, else &defaultValue
     Cursor FUN_004C5BF0(const K &key);
+    // 0x004C6410 (<ECResMan::RimEntry>, ret 4 with the hidden result): erases the cursor's entry if it is valid
+    // (invalidating it) and returns the following position (ResMan::UnregisterRimsOfSource 0x004C65F0)
+    __declspec(noalias) Cursor FUN_004C6410(Cursor *where);
     const T &GetValueOrDefault(const ConstCursor &cursor) const; // 0x00569BA0
     const T &GetValueOrDefault(const Cursor &cursor) const;      // 0x00569BA0 for facial animation sets
     // 0x0084D460 (<unsigned int>, ret 8; the library's StringMap<unsigned

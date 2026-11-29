@@ -304,7 +304,7 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.acceleration = bp->acceleration;
     this->params.gravityMultiplier = bp->gravityMultiplier;
     __m128 *p3C0 = (__m128 *)&this->params.worldAxisAcceleration.v;
-    *p3C0 = bp->worldAxisAcceleration;
+    *p3C0 = bp->worldAxisAcceleration.simd;
     bp = this->emitterBlueprint;
     this->params.initialRotationSpeed = bp->initialRotationSpeed;
     this->params.initialRotationSpeedRange = bp->initialRotationSpeedRange;
@@ -320,17 +320,18 @@ void GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint()
     this->params.targetAttraction = bp->targetAttraction;
     this->params.targetRadius = bp->targetRadius;
     int *p39C = (int *)&this->params.ageMapColorMultiplier[0];
-    p39C[0] = bp->ageMapColorMultiplier[0];
-    p39C[1] = bp->ageMapColorMultiplier[1];
-    p39C[2] = bp->ageMapColorMultiplier[2];
-    p39C[3] = bp->ageMapColorMultiplier[3];
+    const int *c1E4 = (const int *)&bp->ageMapColorMultiplier;
+    p39C[0] = c1E4[0];
+    p39C[1] = c1E4[1];
+    p39C[2] = c1E4[2];
+    p39C[3] = c1E4[3];
     bp = this->emitterBlueprint;
     this->params.ageMapScaleXMultiplier = bp->ageMapScaleXMultiplier;
     this->params.ageMapScaleYMultiplier = bp->ageMapScaleYMultiplier;
     __m128 *p3F0 = (__m128 *)&this->params.vC0.v;
-    *p3F0 = bp->unk2E0;
+    *p3F0 = bp->unk2E0.simd;
     bp = this->emitterBlueprint;
-    this->params.vD0.v = bp->unk2D0;
+    this->params.vD0.v = bp->unk2D0.simd;
 }
 
 // FUNCTION: 0x0053F070

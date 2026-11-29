@@ -106,7 +106,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         def4.w = 1.0f;
         Math::Float4 out4;
         const void *color = structReader->ReadVector4ById(&out4, 0x1887, &def4);
-        memcpy(bp->ageMapColorMultiplier, color, sizeof(out4));
+        memcpy(&bp->ageMapColorMultiplier, color, sizeof(out4));
     }
 
     bp->ageMapScaleXMultiplier = ReadSpawnFloat(structReader, 0x1888, 1.0f);
@@ -146,11 +146,11 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         bp->meshParticleModel = CreateParticleModel(mgr, meshName, L"ChunkyParticle_" + meshName);
     }
 
-    bp->unk200 = ReadSpawnByte(structReader, 0x182d, 0);
-    bp->unk204 = ReadSpawnFloat(structReader, 0x1824, 0.0f);
-    bp->unk201 = ReadSpawnByte(structReader, 0x1825, 0);
-    bp->unk202 = ReadSpawnByte(structReader, 0x1826, 0);
-    bp->unk203 = ReadSpawnByte(structReader, 0x1827, 0) != 0;
+    bp->flip.flag0 = ReadSpawnByte(structReader, 0x182d, 0);
+    bp->flip.unk4 = ReadSpawnFloat(structReader, 0x1824, 0.0f);
+    bp->flip.flag1 = ReadSpawnByte(structReader, 0x1825, 0);
+    bp->flip.flag2 = ReadSpawnByte(structReader, 0x1826, 0);
+    bp->flip.flag3 = ReadSpawnByte(structReader, 0x1827, 0) != 0;
 
     if (bp->wsC.size() != 0)
     {

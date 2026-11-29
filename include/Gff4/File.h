@@ -89,7 +89,7 @@ class File
     unsigned int GetTypeSizeFwd(TypeWord typeWord);      // 0x004DAB10
     TemplateView *GetTemplateViewRef(TemplateView *out,
                                      unsigned int index); // 0x004D9F10
-    bool FieldLess(void *a, void *b);                     // 0x004DAB30
+    bool FieldLess(const Field &a, const Field &b);       // 0x004DAB30
     bool WriteBlock(Block *block, unsigned int offset, unsigned char *dest,
                     unsigned int capacity); // 0x004DADD0
     unsigned int ComputeHeaderSize();       // 0x004DA210

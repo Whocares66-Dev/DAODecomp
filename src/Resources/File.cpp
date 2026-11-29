@@ -337,10 +337,10 @@ unsigned int Gff4::File::GetTypeSizeFwd(TypeWord typeWord)
 }
 
 // FUNCTION: 0x004DAB30
-bool Gff4::File::FieldLess(void *a, void *b)
+bool Gff4::File::FieldLess(const Field &a, const Field &b)
 {
-    unsigned int alignA = GetTypeAlignment(*(TypeWord *)&((unsigned int *)a)[1]);
-    unsigned int alignB = GetTypeAlignment(*(TypeWord *)&((unsigned int *)b)[1]);
+    unsigned int alignA = GetTypeAlignment(TypeWord(a.typeWord));
+    unsigned int alignB = GetTypeAlignment(TypeWord(b.typeWord));
     if (alignB < alignA)
     {
         return true;
@@ -349,8 +349,13 @@ bool Gff4::File::FieldLess(void *a, void *b)
     {
         return false;
     }
-    bool less = *(unsigned int *)a < *(unsigned int *)b;
+    bool less = a.unk0 < b.unk0;
     return less;
+}
+
+__forceinline bool Gff4::File::FieldOrder::operator()(const Field &a, const Field &b)
+{
+    return file->FieldLess(a, b);
 }
 
 // FUNCTION: 0x004DADD0

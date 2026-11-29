@@ -18,10 +18,17 @@ class GJPEGInputImpl_jpeglib
 void *jpeg_std_error(void *);
 void jpeg_CreateCompress(void *, int, int);
 void FUN_0090AEB0(void *, void *);
+extern "C" void jpeg_finish_compress(void *);
+extern "C" void jpeg_destroy_compress(void *);
 class GJPEGOutputImpl_jpeglib
 {
   public:
-    virtual ~GJPEGOutputImpl_jpeglib();
+    // Inlined into the scalar deleting destructor 0x0090AFC0.
+    virtual ~GJPEGOutputImpl_jpeglib()
+    {
+        jpeg_finish_compress(&data);
+        jpeg_destroy_compress(&data);
+    }
     int pad0[1];
     struct Data
     {

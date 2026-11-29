@@ -243,7 +243,7 @@ class FeslBase_00AE5558
     }
     virtual void FUN_0041CF20() = 0;
     virtual void FUN_0041D080() = 0;
-    virtual void vf0C();
+    virtual bool vf0C();
 
     static void operator delete(void *p)
     {
@@ -262,7 +262,11 @@ class FeslUnknown_004224B0 : public FeslBase_00AE5558
     FeslUnknown_004224B0();
     virtual void FUN_0041CF20(); // 0x0041CF20
     virtual void FUN_0041D080(); // 0x0041D080
-    virtual void vf0C();
+    // slot 3, 0x004137C0 (folded Stub::ReturnTrue)
+    virtual bool vf0C()
+    {
+        return true;
+    }
 };
 } // namespace Fesl
 

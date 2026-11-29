@@ -54,7 +54,10 @@ class Holder
 class EnumerateOpVisitor
 {
   public:
-    virtual ~EnumerateOpVisitor();
+    // Empty: the deleting destructor 0x00932020 only restores the base vftable.
+    virtual ~EnumerateOpVisitor()
+    {
+    }
     void *first;
     void *second;
     EnumerateOpVisitor(void *a, void *b);

@@ -32,6 +32,7 @@ class ThreatTable
     void RemoveAt(unsigned int index);                      // 0x00741840
     void Resize(int n);                                     // 0x00670BA0
     void Sort(const EntryLess &comparer);                   // 0x00741A60
+    ThreatTable();                                          // 0x00741D70
     ThreatTable(unsigned int count);                        // 0x00741CF0
     void UpdateAndSort(float amount, const Vec4 *position); // 0x00741AC0
     ~ThreatTable();                                         // 0x00741EC0

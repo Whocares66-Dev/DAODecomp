@@ -38,7 +38,10 @@ static __forceinline int AreAllClassified(unsigned pending, unsigned failed)
     return !(failed + pending);
 }
 
-bool operator==(const AddInRecord &a, const AddInRecord &b);
+__forceinline bool operator==(const AddInRecord &a, const AddInRecord &b)
+{
+    return const_cast<AddInRecord &>(a).UidEqualsNoCase(const_cast<AddInRecord *>(&b));
+}
 
 extern CRules *g_rules;
 extern CClientExoApp *g_clientExoApp;

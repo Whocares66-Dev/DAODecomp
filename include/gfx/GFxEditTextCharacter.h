@@ -327,11 +327,7 @@ class GFxEditTextCharacter : public GASTextField
     virtual UInt32 GetSelectedTextColor() const;            // 0x00922350 slot 93
     virtual UInt32 GetSelectedBackgroundColor() const;      // 0x00922370 slot 94
 
-    // Slot 24 of the vftable 0x00B49FCC is this function, and it takes the
-    // context alone (ret 4). GFxCharacter.h declares that slot's Display with a
-    // second StackData argument, so a virtual here would add a 96th slot: it
-    // stays a plain member until the base declaration is corrected.
-    void Display(GFxDisplayContext &context); // 0x0092C080
+    virtual void Display(GFxDisplayContext &context); // 0x0092C080 slot 24
 
     virtual UInt32 GetStandardMemberBitMask() const; // 0x0092AAC0
     virtual GRectF GetBounds(const Matrix &t) const; // 0x0092C050

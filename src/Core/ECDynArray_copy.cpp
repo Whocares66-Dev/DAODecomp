@@ -10,3 +10,14 @@ template <> void *ECBase::ECDynArray<ECBase::ECString *>::At(unsigned int index)
         return &ElementAt(index);
     return &s_default2;
 }
+
+// The assignment at 0x0072BB00 copies four-byte object IDs.
+typedef std::vector<unsigned int> ObjectIdVector;
+// FUNCTION: 0x0072BB00 std::vector<unsigned int>::operator=
+template __declspec(noinline) ObjectIdVector &ObjectIdVector::operator=(const ObjectIdVector &);
+
+// FUNCTION: 0x0053B060
+template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECDynArray &other)
+{
+    ObjectIdVector::operator=(other);
+}

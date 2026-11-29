@@ -324,9 +324,8 @@ class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCh
     virtual GASEnvironment *GetASEnvironment();
     virtual const GASEnvironment *GetASEnvironment() const; // 0x0097B1D0
 
-    virtual void Display(GFxDisplayContext &, StackData stackDataArg)
+    virtual void Display(GFxDisplayContext &)
     {
-        stackDataArg;
     }
 
     virtual void Restart()
@@ -1273,7 +1272,7 @@ class GFxGenericCharacter : public GFxCharacter
         return pDef;
     }
 
-    virtual void Display(GFxDisplayContext &context, StackData stackData);
+    virtual void Display(GFxDisplayContext &context);
 
     virtual GRectF GetBounds(const Matrix &transformArg) const
     {

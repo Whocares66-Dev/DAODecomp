@@ -16,7 +16,6 @@ namespace std
 {
 template <> vector<void *>::vector(size_type);
 template <> vector<Renderer::ExclusionDirective *>::vector(size_type);
-template <> void vector<Renderer::ExclusionDirective *>::_Tidy() throw();
 } // namespace std
 namespace Renderer
 {

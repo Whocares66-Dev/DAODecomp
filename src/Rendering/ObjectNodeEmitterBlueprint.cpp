@@ -150,7 +150,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.initialSpeedRange = initialSpeedRange;
     node->params.acceleration = acceleration;
     node->params.gravityMultiplier = gravityMultiplier;
-    node->params.worldAxisAcceleration.v = worldAxisAcceleration;
+    node->params.worldAxisAcceleration.v = worldAxisAcceleration.simd;
     node->params.initialRotationSpeed = initialRotationSpeed;
     node->params.initialRotationSpeedRange = initialRotationSpeedRange;
     node->params.rotationalAcceleration = rotationalAcceleration;
@@ -165,14 +165,15 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.targetAttraction = targetAttraction;
     node->params.targetRadius = targetRadius;
     int *colour = (int *)&node->params.ageMapColorMultiplier[0];
-    colour[0] = ageMapColorMultiplier[0];
-    colour[1] = ageMapColorMultiplier[1];
-    colour[2] = ageMapColorMultiplier[2];
-    colour[3] = ageMapColorMultiplier[3];
+    const int *c1E4 = (const int *)&ageMapColorMultiplier;
+    colour[0] = c1E4[0];
+    colour[1] = c1E4[1];
+    colour[2] = c1E4[2];
+    colour[3] = c1E4[3];
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
-    node->params.vC0.v = unk2E0;
-    node->params.vD0.v = unk2D0;
+    node->params.vC0.v = unk2E0.simd;
+    node->params.vD0.v = unk2D0.simd;
     node->index = i2B8;
     if (f2B4 == 1)
     {
@@ -188,10 +189,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     delete node->materialInstance;
     Graphics::MaterialObjectInstance *inst = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
     node->materialInstance = inst;
-    if (inst != 0 && unk200 != 0)
+    if (inst != 0 && flip.flag0 != 0)
     {
-        int b202 = unk202;
-        int b201 = unk201;
+        int b202 = flip.flag2;
+        int b201 = flip.flag1;
         Math::VectorUA4f vStack((float)b202, (float)b201, (float)((double)b201 * (double)b202), 0.0);
         node->materialInstance->SetParameter(L"mml_vContactSheetParams", vStack, false);
     }
@@ -261,17 +262,18 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->params.invMovementSpreadUpdateDelay = invMovementSpreadUpdateDelay;
     node->params.scaleRange = scaleRange;
     Math::Vector4f direction;
-    direction.v = worldAxisAcceleration;
+    direction.v = worldAxisAcceleration.simd;
     node->params.worldAxisAcceleration.v = direction.v;
     node->params.unk04 = unk16C;
     node->params.unk08 = unk170;
     node->params.targetAttraction = targetAttraction;
     node->params.targetRadius = targetRadius;
     int *colour = reinterpret_cast<int *>(&node->params.ageMapColorMultiplier[0]);
-    colour[0] = ageMapColorMultiplier[0];
-    colour[1] = ageMapColorMultiplier[1];
-    colour[2] = ageMapColorMultiplier[2];
-    colour[3] = ageMapColorMultiplier[3];
+    const int *c1E4 = (const int *)&ageMapColorMultiplier;
+    colour[0] = c1E4[0];
+    colour[1] = c1E4[1];
+    colour[2] = c1E4[2];
+    colour[3] = c1E4[3];
     node->params.ageMapScaleXMultiplier = ageMapScaleXMultiplier;
     node->params.ageMapScaleYMultiplier = ageMapScaleYMultiplier;
     node->params.unkB0 = f2A4;
@@ -292,10 +294,10 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
         delete node->materialInstance;
     }
     node->materialInstance = (Graphics::MaterialObjectInstance *)mgr->CreateInstance(&materialName);
-    if (unk200 != 0)
+    if (flip.flag0 != 0)
     {
-        int w = unk202;
-        int h = unk201;
+        int w = flip.flag2;
+        int h = flip.flag1;
         Math::VectorUA4f vec(w, h, h * w, 0.0f);
         node->materialInstance->SetParameter(L"mml_vContactSheetParams", vec, false);
     }
@@ -361,4 +363,28 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::~ObjectNodeEmitterBlueprint()
 unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTint()
 {
     return b2BC;
+}
+
+// Stub::Vector4One::s_vector 0x00C1E884: an unaligned (1, 1, 1, 1) guarded
+// static with an empty atexit destructor.
+static __forceinline Math::PointUA4f &Vector4One()
+{
+    static Math::PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
+    return s_vector;
+}
+
+// FUNCTION: 0x00561B10
+GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
+    : unk16C(0), unk170(0), i174(0xff), birthrate(0.0f), birthrateRange(0.0f), life(0.0f), lifeRange(0.0f),
+      scaleRange(0.0f), initialSpeed(0.0f), initialSpeedRange(0.0f), acceleration(0.0f), gravityMultiplier(0.0f),
+      unk19C(0.0f), unk1A0(0.0f), initialRotationSpeed(0.0f), initialRotationSpeedRange(0.0f),
+      rotationalAcceleration(0.0f), spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f),
+      movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), unk1D4(0), ageMapColorMultiplier(Vector4One()),
+      ageMapScaleXMultiplier(1.0f), ageMapScaleYMultiplier(1.0f), spawnVolume(0), physicsBindRules(0),
+      targetAttraction(0.0f), targetRadius(-1.0f), f2A4(0.0f), f2A8(0.0f), unk2B0(0), f2B4(0), i2B8(0), b2BC(0),
+      meshParticleModel(0), unk2D0(Vector3f::UnitZ()), unk2E0(Vector3f::UnitX())
+{
+    *(Math::Matrix4x4f *)bindMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
+    *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
+    memset(&flags130, 0, 3);
 }

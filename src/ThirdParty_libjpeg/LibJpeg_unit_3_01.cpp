@@ -1,6 +1,10 @@
 // Adapted from the Independent JPEG Group software, libjpeg 6b.
 // For conditions of distribution and use, see third_party/src/libjpeg-6b/jpeg-6b/README.
 #include <stdio.h>
+
+// The prebuilt IJG library exports the zigzag table with C linkage.
+extern "C" const int jpeg_natural_order[];
+
 #include <../third_party/src/libjpeg-6b/jpeg-6b/jconfig.vc>
 #ifndef JCONFIG_INCLUDED
 #define JCONFIG_INCLUDED

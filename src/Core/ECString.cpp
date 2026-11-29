@@ -11,6 +11,20 @@ template <> const std::ctype<wchar_t> &std::use_facet<std::ctype<wchar_t> >(cons
 
 #pragma intrinsic(wcslen)
 
+namespace ECBase
+{
+// VC8's counted swprintf wrapper, emitted beside its string callers.
+// FUNCTION: 0x004C0330
+static int swprintf(wchar_t *buffer, size_t count, const wchar_t *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    int result = _vswprintf_c_l(buffer, count, format, 0, args);
+    va_end(args);
+    return result;
+}
+} // namespace ECBase
+
 // FUNCTION: 0x004C0D90
 __declspec(noinline) ECBase::ECString::ECString()
 {
@@ -226,6 +240,14 @@ int ECBase::ECString::Find(const wchar_t *chars, unsigned start)
 unsigned int ECBase::ECString::Crc32()
 {
     return Crc32Wide((void *)c_str(), size());
+}
+
+// FUNCTION: 0x004C2480
+ECBase::ECString::ECString(const wchar_t *text)
+{
+    if (!text)
+        text = s_emptyChars;
+    assign(text, wcslen(text));
 }
 
 // From

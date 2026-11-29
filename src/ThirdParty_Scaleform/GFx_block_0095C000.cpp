@@ -5,8 +5,6 @@
 
 typedef unsigned char Byte;
 extern unsigned char DAT_00B4CC8C[];
-typedef int(__thiscall *FindFn)(void *, int);
-typedef void(__thiscall *GetFn)(void *, int, void *);
 
 struct GFxCharacter
 {
@@ -336,23 +334,4 @@ ResourceHandle &ResourceHandle::operator=(const ResourceHandle &other)
     *reinterpret_cast<int *>(&weak) = *reinterpret_cast<const int *>(&other.weak);
     reinterpret_cast<GFxResource **>(this)[2] = reinterpret_cast<GFxResource *const *>(&other)[2];
     return *this;
-}
-
-// From src/ThirdParty_Scaleform/0x0095E7D0_FUN_0095E7D0.cpp
-// FUNCTION: 0x0095E7D0
-unsigned short __fastcall FUN_0095E7D0(void *self, void *, int value)
-{
-    void *object = *(void **)((char *)self + 0xc);
-    int index = ((FindFn)(*(void ***)object)[3])(object, value);
-    if (index != -1)
-    {
-        struct
-        {
-            float x, y, z, w;
-        } result;
-        object = *(void **)((char *)self + 0xc);
-        ((GetFn)(*(void ***)object)[12])(object, index, &result);
-        return (unsigned short)-result.y;
-    }
-    return 0;
 }

@@ -128,6 +128,59 @@ void GFxDisplayList::AdvanceFrame(bool nextFrameArg, Float framePosArg)
     }
 }
 
+// FUNCTION: 0x009DAEB0
+void GFxDisplayList::Display(GFxDisplayContext &context)
+{
+    UInt maskCount = 0;
+    int maskTopDepth = 0;
+    GRenderer *renderer = context.GetRenderer();
+    for (UInt i = 0, count = (UInt)DisplayObjectArray.size(); i < count; i++)
+    {
+        GFxCharacter *ch = DisplayObjectArray[i].pCharacter;
+        if (!ch->GetVisible() || ch->IsUsedAsMask() || ch->IsTopmostLevelFlagSet())
+            continue;
+
+        if (maskCount && ch->GetDepth() > maskTopDepth)
+        {
+            maskCount--;
+            context.PopMask();
+        }
+
+        // Masks left over from a deeper nesting are erased first.
+        if (context.MaskStackIndexMax > context.MaskStackIndex && context.MaskRenderCount == 0)
+        {
+            context.MaskRenderCount = 1;
+            while (context.MaskStackIndexMax > context.MaskStackIndex)
+            {
+                if (context.MaskStackIndexMax <= GFxDisplayContext::Mask_MaxStackSize)
+                {
+                    renderer->BeginSubmitMask(GRenderer::Mask_Decrement);
+                    context.MaskStack[context.MaskStackIndexMax - 1]->Display(context);
+                    renderer->EndSubmitMask();
+                    context.MaskStack[context.MaskStackIndexMax - 1] = 0;
+                }
+                context.MaskStackIndexMax--;
+            }
+            context.MaskRenderCount--;
+        }
+
+        if (ch->GetClipDepth() > 0 && context.MaskRenderCount == 0)
+        {
+            context.PushAndDrawMask(ch);
+            maskTopDepth = ch->GetClipDepth();
+            maskCount++;
+        }
+        else
+        {
+            renderer->PushBlendMode(ch->GetBlendMode());
+            ch->Display(context);
+            renderer->PopBlendMode();
+        }
+    }
+    for (; maskCount > 0; maskCount--)
+        context.PopMask();
+}
+
 // FUNCTION: 0x009DB020
 void GFxDisplayList::PropagateMouseEvent(const GFxEventId &idArg)
 {

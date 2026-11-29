@@ -128,10 +128,17 @@ extern "C" void jpeg_set_defaults(jpeg_compress_struct *);
 extern "C" void jpeg_start_compress(jpeg_compress_struct *, int);
 void FUN_0090AEB0(ResultHolder *, int);
 void FUN_009F7100(jpeg_compress_struct *, int, int);
+extern "C" void jpeg_finish_compress(jpeg_compress_struct *);
+extern "C" void jpeg_destroy_compress(jpeg_compress_struct *);
 class GJPEGOutputImpl_jpeglib
 {
   public:
-    virtual ~GJPEGOutputImpl_jpeglib();
+    // Inlined into the scalar deleting destructor 0x0090AFC0.
+    virtual ~GJPEGOutputImpl_jpeglib()
+    {
+        jpeg_finish_compress(&cinfo);
+        jpeg_destroy_compress(&cinfo);
+    }
     int unk04;
     jpeg_compress_struct cinfo;
     jpeg_error_mgr error;

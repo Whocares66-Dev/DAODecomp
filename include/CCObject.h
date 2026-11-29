@@ -42,7 +42,10 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     CCObject(const CCObject &other);                  // 0x007515D0
     virtual ~CCObject();                              // 0x0069A140
     // CGameObject's slots CCObject overrides (CCTrigger's tables, 0x00B1FEF4)
-    virtual void SetId(int id); // slot 1, 0x00694CD0
+    virtual void SetId(int id);      // slot 1, 0x00694CD0
+    virtual int AsObject();          // slot 6: every CCObject table has the folded Stub::ReturnThis 0x0079AF30
+    virtual void *AsEffectsHolder(); // slot 15: the folded Stub::GetThisPlus_0x70_OrNull 0x00639D40 (its
+                                     // SEffectsHolder)
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,
                                                   int b); // slot 22, 0x00697B50
     virtual void SaveToStruct(void *saveBlock);           // slot 21, 0x00697EE0
@@ -262,8 +265,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     float GetFadeTargetAlpha();                                  // 0x00695A60
     float GetInteractionRadius();                                // 0x006953D0
     void *GetNameText();                                         // 0x00640310
-    void SetNameText(ECBase::ECString *text); // 0x00616BF0 (folded: Stub::SetAttribute_0xD4): sets
-                                              // nameAttribute's text, then notifies
+    void SetNameText(ECBase::ECString *text);                    // 0x00616BF0 (folded: Stub::SetAttribute_0xD4): sets
+                                                                 // nameAttribute's text, then notifies
     int GetPlayingAnimation();                                   // 0x006956B0
     Command *GetPreviousCommand();                               // 0x0073C5E0: previousCommand (+0x2C8)
     unsigned int GetUnavailableLevels();                         // 0x00695240

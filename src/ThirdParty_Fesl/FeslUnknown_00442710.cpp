@@ -128,6 +128,17 @@ FeslUnknown_00442710::FeslUnknown_00442710(FeslUnknown_0042F830 *)
     unkB8 = 0;
 }
 
+// Clears both pools before their destructors run.
+// FUNCTION: 0x00443210
+FeslUnknown_00442710::~FeslUnknown_00442710()
+{
+    FeslUnknown_00442B40 *__restrict callbackPool = &callbacks;
+    callbackPool->FUN_004428E0();
+    FeslUnknown_00442A80 *__restrict entryPool = &entries;
+    entryPool->FUN_004428E0();
+    unk30 = 0;
+}
+
 // FUNCTION: 0x004431A0
 void *FeslUnknown_00442710::FUN_004431A0()
 {

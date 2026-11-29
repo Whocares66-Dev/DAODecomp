@@ -45,3 +45,9 @@ void GSTDCALL GMemory::Free(void *pmemBlock)
 {
     DAT_00BF0DDC->Free(pmemBlock);
 }
+
+// FUNCTION: 0x00419260
+void GSTDCALL GMemory::FreeAligned(void *pmemBlock)
+{
+    DAT_00BF0DDC->FreeAligned(pmemBlock);
+}

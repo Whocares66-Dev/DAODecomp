@@ -337,7 +337,7 @@ ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLin
     if (obj != 0)
     {
         float v;
-        if (obj->unk203 != 0)
+        if (obj->flip.flag3 != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
             v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
@@ -365,7 +365,7 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
     if (obj != 0)
     {
         float v;
-        if (obj->unk203 != 0)
+        if (obj->flip.flag3 != 0)
         {
             ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
             v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;

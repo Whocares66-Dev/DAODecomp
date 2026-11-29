@@ -1,11 +1,6 @@
+#include "Graphics/Texture.h"
+#include "GraphicsStructures/Mesh.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointerListBase.h" // verified class header (tools/adopt.py)
-
-namespace Graphics
-{
-class Texture;
-}
 
 // SynchSafePointer<T>::operator=: one body for every T whose virtual
 // SynchSafePointerListBase sits behind the target's vbtable at +4 (the linker
@@ -13,28 +8,21 @@ class Texture;
 // FBTextureResource's texture.
 // FUNCTION: 0x004F4710
 template <class T>
-Multithreading::SynchSafePointer<T> &Multithreading::SynchSafePointer<T>::operator=(const SynchSafePointer &other)
+inline __declspec(noinline) Multithreading::SynchSafePointer<T> &Multithreading::SynchSafePointer<T>::operator=(
+    const SynchSafePointer &other)
 {
     if (target != other.target)
     {
         if (target != 0)
-        {
-            int *vbt = *(int **)((char *)target + 4);
-            Multithreading::SynchSafePointerListBase *list =
-                (Multithreading::SynchSafePointerListBase *)((char *)target + 4 + vbt[1]);
-            list->Remove((unsigned int)this, weak);
-        }
+            target->Remove(reinterpret_cast<unsigned int>(this), weak);
         target = other.target;
         weak = other.weak;
         if (target != 0)
-        {
-            int *vbt = *(int **)((char *)target + 4);
-            Multithreading::SynchSafePointerListBase *list =
-                (Multithreading::SynchSafePointerListBase *)((char *)target + 4 + vbt[1]);
-            list->AddHolder(this, weak);
-        }
+            static_cast<const T *>(target)->AddHolder(this, weak);
     }
     return *this;
 }
 template Multithreading::SynchSafePointer<Graphics::Texture> &Multithreading::SynchSafePointer<
     Graphics::Texture>::operator=(const Multithreading::SynchSafePointer<Graphics::Texture> &);
+template Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &Multithreading::SynchSafePointer<
+    GraphicsStructures::Mesh>::operator=(const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &);

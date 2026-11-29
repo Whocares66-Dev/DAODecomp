@@ -1,7 +1,6 @@
-// The compiler include path lacks d3dx9shader.h; COM declarations below cover
-// the used SDK methods.
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include <d3dx9shader.h>
 #include <string.h>
-#include <windows.h>
 
 void operator delete(void *p) throw();
 void __cdecl _invalid_parameter_noinfo();
@@ -44,43 +43,6 @@ template <class T> class vector
 template <class It, class D, class P> void _Sort(It first, It last, D count, P pred);
 } // namespace std
 
-struct D3DXCONSTANTTABLE_DESC
-{
-    const char *Creator;
-    unsigned int Version;
-    unsigned int Constants;
-};
-
-struct D3DXCONSTANT_DESC
-{
-    const char *Name;
-    unsigned int RegisterSet;
-    unsigned int RegisterIndex;
-    unsigned int RegisterCount;
-    unsigned int Class;
-    unsigned int Type;
-    unsigned int Rows;
-    unsigned int Columns;
-    unsigned int Elements;
-    unsigned int StructMembers;
-    unsigned int Bytes;
-    const void *DefaultValue;
-};
-
-class ID3DXConstantTable
-{
-  public:
-    virtual HRESULT __stdcall QueryInterface(REFIID iid, void **object);
-    virtual ULONG __stdcall AddRef();
-    virtual ULONG __stdcall Release();
-    virtual void *__stdcall GetBufferPointer();
-    virtual DWORD __stdcall GetBufferSize();
-    virtual int __stdcall GetDesc(D3DXCONSTANTTABLE_DESC *pDesc);
-    virtual int __stdcall GetConstantDesc(const char *h, D3DXCONSTANT_DESC *pDesc, unsigned int *pCount);
-    virtual unsigned int __stdcall GetSamplerIndex(const char *h);
-    virtual const char *__stdcall GetConstant(const char *h, unsigned int index);
-};
-
 namespace D3DDriver
 {
 struct ShaderConstant
@@ -115,16 +77,16 @@ void __cdecl D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *t
     if (i < tdesc.Constants)
         do
         {
-            const char *h = table->GetConstant(0, i);
+            D3DXHANDLE h = table->GetConstant(0, i);
             work.count = 1;
             table->GetConstantDesc(h, &desc, &work.count);
-            if (desc.RegisterSet != 3)
+            if (desc.RegisterSet != D3DXRS_SAMPLER)
             {
                 ShaderConstant c;
                 c.registerIndex = desc.RegisterIndex;
                 c.registerCount = desc.RegisterCount;
                 c.name.assign(desc.Name, strlen(desc.Name));
-                c.colMajor = desc.Class == 3;
+                c.colMajor = desc.Class == D3DXPC_MATRIX_COLUMNS;
                 c.kind = s_registerSetKind[desc.RegisterSet];
                 out->push_back(c);
             }

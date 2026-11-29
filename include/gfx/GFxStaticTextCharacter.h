@@ -25,8 +25,7 @@ class GFxStaticTextCharacter : public GFxGenericCharacter
     virtual void SetFilters(const GFxTextFilter &f); // 0x00943AE0
     virtual void AdvanceFrame(bool nextFrame,
                               Float framePos = 0.0f); // 0x00943AB0
-    virtual void Display(GFxDisplayContext &context,
-                         StackData stackData); // 0x00943B80
+    virtual void Display(GFxDisplayContext &context); // 0x00943B80
 };
 
 typedef char GFxStaticTextCharacter_size[sizeof(GFxStaticTextCharacter) == 0x164 ? 1 : -1];

@@ -74,13 +74,6 @@ __forceinline Vector4f operator*(const Vector4f &a, float s)
 
 using namespace Math;
 
-void *__cdecl operator_new(unsigned int size);
-
-inline void *operator new(unsigned int size)
-{
-    return operator_new(size);
-}
-
 struct __declspec(align(16)) V3
 {
     float x, y, z;

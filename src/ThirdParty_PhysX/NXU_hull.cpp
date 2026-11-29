@@ -1657,7 +1657,7 @@ Quaternion VirtualTrackBall(const float3 &cop, const float3 &cor, const float3 &
     return RotationArc(u, v);
 }
 
-extern int countpolyhit;
+int countpolyhit = 0;
 int PolyHit(const float3 *vert, const int n, const float3 &v0, const float3 &v1, float3 *impact, float3 *normal)
 {
     countpolyhit++;
@@ -1753,7 +1753,7 @@ void ReleaseHull(PHullResult &result);
 #define PAPERWIDTH (0.001f)
 #define VOLUME_EPSILON (1e-20f)
 
-extern float planetestepsilon;
+float planetestepsilon = PAPERWIDTH;
 
 #if STANDALONE
 class ConvexH
@@ -2371,7 +2371,7 @@ ConvexH *ConvexHCrop(ConvexH &convex, const Plane &slice)
     return punder;
 }
 
-extern float minadjangle;
+float minadjangle = 3.0f;
 static int candidateplane(Plane *planes, int planes_count, ConvexH *convex, float epsilon)
 {
     int p = -1;
@@ -2886,6 +2886,31 @@ int FUN_008DC5A0(float3 *verts, int verts_count, int vlimit)
     return 1;
 }
 
+// Collects the triangle indices and releases the temporary hull triangles.
+// FUNCTION: 0x008DCCD0
+int calchull(float3 *verts, int verts_count, int *&tris_out, int &tris_count, int vlimit)
+{
+    int rc = FUN_008DC5A0(verts, verts_count, vlimit);
+    if (!rc)
+        return 0;
+    Array<int> indices;
+    for (int i = 0; i < tris.count; i++)
+    {
+        if (tris[i])
+        {
+            for (int j = 0; j < 3; j++)
+                indices.Add((*tris[i])[j]);
+            delete tris[i];
+        }
+    }
+    tris_count = indices.count / 3;
+    tris_out = indices.element;
+    indices.element = NULL;
+    indices.count = indices.array_size = 0;
+    tris.SetSize(0);
+    return 1;
+}
+
 static float area2(const float3 &v0, const float3 &v1, const float3 &v2)
 {
     float3 cp = Vector3::Cross(v0 - v1, v2 - v0);
@@ -3074,8 +3099,9 @@ static int overhull(Plane *planes, int planes_count, float3 *verts, int verts_co
     return 1;
 }
 
-int overhullv(float3 *verts, int verts_count, int maxplanes, float3 *&verts_out, int &verts_count_out, int *&faces_out,
-              int &faces_count_out, float inflate, float bevangle, int vlimit)
+// FUNCTION: 0x008DD990
+static int overhullv(float3 *verts, int verts_count, int maxplanes, float3 *&verts_out, int &verts_count_out,
+                     int *&faces_out, int &faces_count_out, float inflate, float bevangle, int vlimit)
 {
     if (!verts_count)
         return 0;
@@ -3085,6 +3111,66 @@ int overhullv(float3 *verts, int verts_count, int maxplanes, float3 *&verts_out,
         return 0;
     return overhull(planes.element, planes.count, verts, verts_count, maxplanes, verts_out, verts_count_out, faces_out,
                     faces_count_out, inflate);
+}
+
+// From src/ThirdParty_PhysX/0x008DDA60_NXU_ComputeHull.cpp
+// FUNCTION: 0x008DDA60
+bool ComputeHull(unsigned int vcount, const float *vertices, PHullResult &result, unsigned int vlimit, float inflate)
+{
+    int index_count;
+    int *faces;
+    float3 *verts_out;
+    int verts_count_out;
+
+    if (inflate == 0.0f)
+    {
+        int *tris_out;
+        int tris_count;
+        int ret = calchull((float3 *)vertices, (int)vcount, tris_out, tris_count, vlimit);
+        if (!ret)
+            return false;
+        result.mIndexCount = (unsigned int)(tris_count * 3);
+        result.mFaceCount = (unsigned int)tris_count;
+        result.mVertices = (float *)vertices;
+        result.mVcount = (unsigned int)vcount;
+        result.mIndices = (unsigned int *)tris_out;
+        return true;
+    }
+
+    int ret = overhullv((float3 *)vertices, vcount, 35, verts_out, verts_count_out, faces, index_count, inflate, 120.0f,
+                        vlimit);
+    if (!ret)
+    {
+        tris.SetSize(0);
+        return false;
+    }
+
+    Array<int3> tris;
+    int n = faces[0];
+    int k = 1;
+    for (int i = 0; i < n; i++)
+    {
+        int pn = faces[k++];
+        for (int j = 2; j < pn; j++)
+            tris.Add(int3(faces[k], faces[k + j - 1], faces[k + j]));
+        k += pn;
+    }
+    NX_FREE(faces);
+
+    result.mIndexCount = (unsigned int)(tris.count * 3);
+    result.mFaceCount = (unsigned int)tris.count;
+    result.mVertices = (float *)verts_out;
+    result.mVcount = (unsigned int)verts_count_out;
+    result.mIndices = (unsigned int *)tris.element;
+    tris.element = NULL;
+    tris.count = tris.array_size = 0;
+#ifdef HULL_NAMESPACE
+    HULL_NAMESPACE::tris.SetSize(0);
+#else
+    ::tris.SetSize(0);
+#endif
+
+    return true;
 }
 
 } // namespace HULL_NAMESPACE

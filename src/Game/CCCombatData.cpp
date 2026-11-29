@@ -8,6 +8,7 @@
 #include "CGameEffect.h"
 #include "Equipment.h"
 #include "StringPairEntry.h"
+#include "ThreatEntry.h"
 
 template <> void std::vector<CGameEffect *>::push_back(CGameEffect *const &effect);
 template <> void *ECBase::ECDynArray<CGameEffect *>::At(unsigned int index);
@@ -45,7 +46,7 @@ void CCCombatData::ClearTargetIfGone()
 unsigned char CCCombatData::WeaponsDrawn()
 {
     unsigned char result = 0;
-    switch (weaponSetRecord.styleId)
+    switch (weaponSetRecord.weaponSet)
     {
     case -1:
     case 0:
@@ -115,10 +116,10 @@ void CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
 // FUNCTION: 0x007C3600
 void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
 {
-    weaponSetRecord.styleId = record.weaponSet;
-    weaponSetRecord.nameA = record.name;
-    weaponSetRecord.nameB = record.desc;
-    int id = weaponSetRecord.styleId;
+    weaponSetRecord.weaponSet = record.weaponSet;
+    weaponSetRecord.name = record.name;
+    weaponSetRecord.desc = record.desc;
+    int id = weaponSetRecord.weaponSet;
     if (id == s_weaponSetWS.kind || id == s_weaponSetOW.kind)
     {
         weaponStyle = 1;
@@ -172,6 +173,23 @@ CGameEffect *CCCombatData::FindImpactEffect(unsigned int id)
     return result;
 }
 
+template <> ECBase::ECDynArray<CGameEffect *>::ECDynArray(unsigned int count);
+
+// FUNCTION: 0x007C37A0
+CCCombatData::CCCombatData() : impactEffects(0)
+{
+    combatState = 0;
+    attackTargetId = 0xffffffff;
+    mainHandDrawn = 0;
+    offHandDrawn = 0;
+    templateWeaponsDrawn = 0;
+    unk58 = 0;
+    aimLoopDuration = 0;
+    weaponStyle = 0;
+    attackDuration = 0;
+    impactEffects.ReserveIfAboveSize(5);
+}
+
 // FUNCTION: 0x007C3840
 void CCCombatData::StoreImpactEffect(CGameEffect *effect)
 {
@@ -189,6 +207,8 @@ void CCCombatData::StoreImpactEffect(CGameEffect *effect)
         }
     }
 }
+
+// FUNCTION: 0x00A322A0 CombatTreeSetRecord::~CombatTreeSetRecord
 
 // FUNCTION: 0x007C38D0
 CCCombatData::~CCCombatData()

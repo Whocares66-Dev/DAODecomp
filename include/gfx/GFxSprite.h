@@ -371,7 +371,7 @@ class GFxSprite : public GFxASCharacter
 
     bool GotoLabeledFrame(const char *label, SInt offset = 0);
 
-    void Display(GFxDisplayContext &context, StackData stackData);
+    void Display(GFxDisplayContext &context); // 0x00967580
 
     enum
     {

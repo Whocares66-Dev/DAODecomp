@@ -1,13 +1,13 @@
 #pragma once
 // Provisional FESL container/manager class (no RTTI; allocated as 0x130 bytes
 // by 0x00443550, constructed by 0x004430B0, non-deleting destructor 0x00443210;
-// vftable 0x00AE59E8 of 21 slots, inherits FeslUnknown_0041CC30 at +0). Lowest
+// vftable 0x00AE59E8 of 21 slots, inherits FeslUnknown_00442550 at +0). Lowest
 // known vftable method: 0x00442710.
 #include <stddef.h>
 #include "Fesl/FeslUnknown_00442A80.h"
 #include "Fesl/FeslUnknown_00433210.h"
 #include "Fesl/FeslUnknown_00442B40.h"
-#include <Fesl/FeslUnknown_0041CC30.h>
+#include <Fesl/FeslUnknown_00442550.h>
 
 namespace Fesl
 {
@@ -17,7 +17,7 @@ class FeslUnknown_0041F960;
 class FeslUnknown_004424B0;
 class FeslUnknown_0042F830;
 
-class FeslUnknown_00442710 : public FeslUnknown_0041CC30
+class FeslUnknown_00442710 : public FeslUnknown_00442550
 {
   public:
     FeslUnknown_00442710(FeslUnknown_0042F830 *hub); // 0x004430B0

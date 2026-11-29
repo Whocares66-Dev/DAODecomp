@@ -645,6 +645,14 @@ inline bool GFxGlyphRasterCache::initTextureIfRequired(GRenderer *renArg, UInt t
     return true;
 }
 
+// Not in the exe: nothing calls it there, so the linker dropped it (as it did
+// its callers GFxFontCacheManager[Impl]::InitTextures).
+void GFxGlyphRasterCache::InitTextures(GRenderer *renArg)
+{
+    for (UInt iVar = 0; iVar < MaxNumTextures; iVar++)
+        initTextureIfRequired(renArg, iVar);
+}
+
 // FUNCTION: 0x009DC9D0
 bool GFxGlyphRasterCache::RecreateTexture(UInt textureIdArg)
 {

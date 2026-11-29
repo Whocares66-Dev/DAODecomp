@@ -11560,11 +11560,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     }
 }
 
-// The linker shared the two-string cleanup with NameRegistry::Entry40.
-// FUNCTION: 0x00A322A0
-inline __declspec(noinline) CombatTreeSetRecord::~CombatTreeSetRecord()
-{
-}
+// FUNCTION: 0x00A322A0 CombatTreeSetRecord::~CombatTreeSetRecord
 
 // The sums are temporaries: the exe builds them, Scale3's results and the FromTo
 // and Multiply products in the slots of dead locals (offset, front, back)

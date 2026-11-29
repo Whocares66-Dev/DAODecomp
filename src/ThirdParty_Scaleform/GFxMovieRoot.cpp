@@ -760,6 +760,45 @@ template void GASStringHash<GFxMovieRoot::StickyVarNode *>::container::add<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> >(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor> &, size_t);
 
+// FUNCTION: 0x00955340
+bool GFxMovieRoot::SetLevelMovie(SInt level, GFxSprite *psprite)
+{
+    // Levels are kept sorted; a level already taken is refused.
+    UInt i;
+    for (i = 0; i < MovieLevels.size(); i++)
+    {
+        if (MovieLevels[i].Level >= level)
+        {
+            if (MovieLevels[i].Level == level)
+                return false;
+            break;
+        }
+    }
+
+    LevelClipsChanged = true;
+    LevelInfo info;
+    info.Level = level;
+    info.pSprite = psprite;
+    MovieLevels.insert(i, info);
+    psprite->OnInsertionAsLevel(level);
+
+    if (level == 0)
+    {
+        pLevel0Movie = psprite;
+        pLevel0Def = psprite->GetResourceMovieDef();
+        pSharedState->SetDelegate(pLevel0Def->pSharedState);
+        FrameTime = 1.0f / pLevel0Def->GetFrameRate();
+        if (!ViewportSet)
+        {
+            GFxMovieDefImpl *pdef = psprite->GetResourceMovieDef();
+            SetViewport(GViewport((SInt)pdef->GetWidth(), (SInt)pdef->GetHeight(), 0, 0, (SInt)pdef->GetWidth(),
+                                  (SInt)pdef->GetHeight()));
+        }
+    }
+    MouseSupportEnabled = true;
+    return true;
+}
+
 // FUNCTION: 0x009558B0
 GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
 {

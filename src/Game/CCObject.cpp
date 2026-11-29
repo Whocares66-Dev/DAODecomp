@@ -3716,6 +3716,18 @@ void CCPlaceable::RemoveFromArea()
     CCObject::RemoveFromArea();
 }
 
+// FUNCTION: 0x0079AF30
+int CCObject::AsObject()
+{
+    return reinterpret_cast<int>(this);
+}
+
+// FUNCTION: 0x00639D40
+void *CCObject::AsEffectsHolder()
+{
+    return static_cast<SEffectsHolder *>(this);
+}
+
 // From src/Game/0x007A1B00_CCObject_AddMoveToLocationSubAction.cpp
 // FUNCTION: 0x007A1B00
 int __stdcall CCObject::AddMoveToLocationSubAction(void *object, void *position, unsigned char flag, float value, int a,

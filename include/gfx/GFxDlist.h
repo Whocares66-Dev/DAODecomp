@@ -111,7 +111,7 @@ class GFxDisplayList : public GNewOverrideBase
 
     void AdvanceFrame(bool nextFrame, Float framePos);
 
-    void Display(GFxDisplayContext &context, StackData stackData);
+    void Display(GFxDisplayContext &context); // 0x009DAEB0
 
     void PropagateMouseEvent(const GFxEventId &id);
 

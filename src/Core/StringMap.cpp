@@ -1,5 +1,6 @@
 #include "StringMap.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECHashMap.h"
 #include "ECBase/ECDynArray.h"
 #include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Morph.h"
@@ -37,16 +38,16 @@ template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }
 
-// FUNCTION: 0x00569BA0 StringMap<GraphicsStructures::Morph::NodeInfo>::GetValueOrDefault
-template const GraphicsStructures::Morph::NodeInfo &StringMap<GraphicsStructures::Morph::NodeInfo>::GetValueOrDefault(
-    const ConstCursor &) const;
+// FUNCTION: 0x00569BA0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::GetValueOrDefault
+template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValueOrDefault(
+    const GraphicsStructures::Morph::NodeMap::ConstCursor &) const;
 
-// FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo>::~StringMap
+// FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::~StringMap
 template <class T, class K> StringMap<T, K>::~StringMap()
 {
 }
 
-template StringMap<GraphicsStructures::Morph::NodeInfo>::~StringMap();
+template GraphicsStructures::Morph::NodeMap::~StringMap();
 
 // FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap
 template StringMap<MorphParameterArray, ECBase::ECString>::~StringMap();
@@ -97,3 +98,17 @@ template <class T, class K> T *StringMap<T, K>::FindOrDefault(const K &key)
 
 // FUNCTION: 0x00680000 StringMap<?>::FindOrDefault
 template int *IntStringMap::FindOrDefault(const std::wstring &);
+
+// The list nodes store the string first, followed by the unsigned value.
+// The hash traits copy no state, as in the other engine hash maps.
+typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> IndexedStringMap;
+typedef IndexedStringMap::Base::_Mybase IndexedStringHash;
+
+// FUNCTION: 0x0056A470 stdext::_Hash<ECHashParams,ECString>::_Copy
+template __declspec(noinline) void IndexedStringHash::_Copy(const IndexedStringHash &);
+
+// FUNCTION: 0x0056ACE0 stdext::_Hash<ECHashParams,ECString>::_Hash
+template __declspec(noinline) IndexedStringHash::_Hash(const IndexedStringHash &);
+
+// FUNCTION: 0x0056C470 ECBase::ECHashMap<ECBase::ECString,unsigned int>::ECHashMap
+template IndexedStringMap::ECHashMap(const IndexedStringMap &);

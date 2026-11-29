@@ -243,7 +243,7 @@ void GFxSprite::ExecuteRemoveTags(UInt frameArg)
     SetDirtyFlag();
 }
 
-void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
+void GFxSprite::Display(GFxDisplayContext &contextArg)
 {
 
     if (!IsDisplayable())
@@ -251,11 +251,6 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
 
     GFxResourceBinding *saveVar = contextArg.pResourceBinding;
     contextArg.pResourceBinding = &pDefImpl->GetResourceBinding();
-
-    StackData newStackDataVar;
-    newStackDataVar.stackMatrix = stackDataArg.stackMatrix * this->Matrix_1;
-    newStackDataVar.stackColor = stackDataArg.stackColor;
-    newStackDataVar.stackColor.Concatenate(this->ColorTransform);
 
     GFxSprite *maskVar = GetMask();
     bool maskedVar = false;
@@ -268,7 +263,7 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
         }
         else
         {
-            contextArg.PushAndDrawMask(maskVar, newStackDataVar);
+            contextArg.PushAndDrawMask(maskVar);
             maskedVar = true;
         }
     }
@@ -276,12 +271,17 @@ void GFxSprite::Display(GFxDisplayContext &contextArg, StackData stackDataArg)
     if (pDrawingAPI)
     {
 
-        GRenderer::BlendType blendVar = GetActiveBlendMode();
-        pDrawingAPI->Display(contextArg, newStackDataVar.stackMatrix, newStackDataVar.stackColor, blendVar,
-                             GetClipDepth() > 0);
+        Matrix worldVar;
+        GetWorldMatrix(&worldVar);
+        Cxform colorVar;
+        GetWorldCxform(&colorVar);
+        pDrawingAPI->Display(contextArg, worldVar, colorVar, GetActiveBlendMode(), GetClipDepth() > 0);
     }
 
-    DisplayList.Display(contextArg, newStackDataVar);
+    // 0x00967580 also brackets this call with renderer slots 0x30/0x34 when
+    // the word at +0x1C4 is set; GRenderer declares those slots without
+    // their argument yet.
+    DisplayList.Display(contextArg);
 
     contextArg.pResourceBinding = saveVar;
 

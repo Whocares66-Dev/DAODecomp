@@ -679,28 +679,19 @@ GFxFontResource::GFxFontResource(GFxFont *fontArg, const GFxResourceKey &keyArg)
     UpperCaseTop = 0;
 }
 
-// The function below uses the older SDK shape layout (GFxShapeCharacterDef /
-// GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes.
-// Kept for reference, not compiled.
-#if 0
+// Top of a glyph's bounds, negated: 0 when the font has no glyph for the code.
+// FUNCTION: 0x0095E7D0
 UInt16 GFxFontResource::calcTopBound(UInt16 codeArg)
 {
-    GFxShapeCharacterDef* shapeVar;
-    GRectF boundsVar;
-
     int idxVar = pFont->GetGlyphIndex(codeArg);
     if (idxVar != -1)
     {
-        shapeVar = GetGlyphShape(idxVar, 0);
-        if (shapeVar)
-        {
-            shapeVar->ComputeBound(&boundsVar);
-            return UInt16(-boundsVar.Top);
-        }
+        GRectF boundsVar;
+        pFont->GetGlyphBounds(idxVar, &boundsVar);
+        return UInt16(-boundsVar.Top);
     }
     return 0;
 }
-#endif
 
 void GFxFontResource::calcLowerUpperTop(GFxLog *logArg)
 {

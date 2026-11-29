@@ -35,7 +35,7 @@ class GFxButtonCharacter : public GFxASCharacter
     virtual bool PointTestLocal(const GPointF &point, UInt8 mask) const; // 0x00970C60
     virtual GFxASCharacter *GetTopMostMouseEntity(const GPointF &point, bool testAll,
                                                   const GFxASCharacter *ignore);               // 0x00970730
-    virtual void Display(GFxDisplayContext &context, StackData stack);                         // 0x00970630
+    virtual void Display(GFxDisplayContext &context);                                          // 0x00970630
     virtual bool OnKeyEvent(const GFxEventId &id, int *mask);                                  // 0x009712E0
     virtual bool GetStandardMember(StandardMember member, GASValue *value, bool opcode) const; // 0x00971140
     virtual bool SetStandardMember(StandardMember member, const GASValue &value, bool opcode); // 0x00970A70

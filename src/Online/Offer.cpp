@@ -1,4 +1,5 @@
 #include "Offer.h"
+#include "ATL/CW2AEX.h"
 #include <string>
 #include "ECBase/ECString.h"
 #include <windows.h>
@@ -181,21 +182,9 @@ class PopupStorage
     }
 };
 
-namespace ATL
-{
-template <int N> class CA2WEX
-{
-  public:
-    wchar_t *psz;
-    wchar_t buf[N / 2];
-    CA2WEX(const char *s);
-    __forceinline ~CA2WEX()
-    {
-        if (psz != buf)
-            free(psz);
-    }
-};
-} // namespace ATL
+// The wide input and the call to CW2AEX::Init identify the conversion direction.
+// FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
+template __declspec(noinline) ATL::CW2AEX<128>::CW2AEX(const wchar_t *);
 
 class CClientExoApp
 {
@@ -315,8 +304,8 @@ bool LockerManager::Connect()
     {
         pv = (void *)&name8;
     }
-    ATL::CA2WEX<128> conv((const char *)pv);
-    int h = FUN_00A1D750(conv.psz, StaticLockerCallback, &unk20);
+    ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
+    int h = FUN_00A1D750(conv.m_psz, StaticLockerCallback, &unk20);
     unk20 = h;
     unk8e4 = -1;
     FUN_00A1D890(h, pad64, pad24);

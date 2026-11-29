@@ -1,8 +1,4 @@
 #include "ECBase/ECString.h"
-namespace stdext
-{
-size_t hash_value(const ECBase::ECString &key);
-}
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/RIMSource.h"
@@ -13,6 +9,14 @@ size_t hash_value(const ECBase::ECString &key);
 #include "Multithreading/ThreadManager.h"
 #include "Stub.h"
 #include "dao_vc8_intrin.h"
+
+namespace ECBase
+{
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+} // namespace ECBase
 
 #undef Yield
 namespace Multithreading
@@ -380,6 +384,27 @@ bool ECResMan::ResMan::SweepClosedSources(bool flag)
         Unlock();
     }
     return result;
+}
+
+// FUNCTION: 0x004C65F0
+void ECResMan::ResMan::UnregisterRimsOfSource(void *source)
+{
+    if (rimMutex.Lock(-1) == true)
+    {
+        RimMap::Cursor current = rimMap.First();
+        if (current.second)
+        {
+            do
+            {
+                RimMap::Cursor old(current.first, current.second);
+                rimMap.Next(current);
+                RimEntry *entry = &rimMap.GetValue(old);
+                if (source == entry->source && entry->state != 2 && entry->state != 1)
+                    rimMap.FUN_004C6410(&old);
+            } while (current.second == true);
+        }
+        rimMutex.Unlock();
+    }
 }
 
 // From src/Resources/0x004C6880_ECResMan_ResMan_RegisterSourceMaker.cpp

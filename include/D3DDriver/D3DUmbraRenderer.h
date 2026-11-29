@@ -93,7 +93,6 @@ struct D3DMatrix
 
 // Out-of-line vector/ECDynArray operations for D3DDriver::DebugLine.
 template <> std::vector<D3DDriver::DebugLine>::vector(std::vector<D3DDriver::DebugLine>::size_type);
-template <> void std::vector<D3DDriver::DebugLine>::_Tidy() throw();
 template <> void std::vector<D3DDriver::DebugLine>::push_back(const D3DDriver::DebugLine &);
 template <> bool std::vector<D3DDriver::DebugLine>::empty() const;
 

@@ -8,6 +8,7 @@
 
 class CCCreature;
 class CCItem;
+class CGameEffect;
 class CScriptEvent;
 class HostilityRow;
 class SavedBark;
@@ -30,6 +31,7 @@ template <> SmartData::TokenPath ECDynArray<SmartData::TokenPath>::s_default;
 template <> char *ECDynArray<char *>::s_default = 0;
 template <> CCCreature *ECDynArray<CCCreature *>::s_default = 0;
 template <> CCItem *ECDynArray<CCItem *>::s_default = 0;
+template <> CGameEffect *ECDynArray<CGameEffect *>::s_default = 0;
 template <> CScriptEvent *ECDynArray<CScriptEvent *>::s_default = 0;
 template <> HostilityRow *ECDynArray<HostilityRow *>::s_default = 0;
 template <> Messages::Message *ECDynArray<Messages::Message *>::s_default = 0;

@@ -128,9 +128,13 @@ struct Context
 };
 extern InterfaceC *DAT_00BF1DEC;
 extern int DAT_00C1D9E4;
+// Its destructor is inline: the atexit thunk 0x00AD5350 only restores the
+// vftable 0x00AE16D4.
 struct StaticObject
 {
-    virtual ~StaticObject();
+    virtual ~StaticObject()
+    {
+    }
 };
 // Checks and registers a request.
 

@@ -6,6 +6,9 @@
 #include "GraphicsStructures/EmitterSplatParameters.h"
 #include "GraphicsStructures/SpawnVolume.h"
 #include "ECBase/ECString.h"
+#include "GraphicsStructures/EmitterFlipbook.h"
+#include "Math/PointUA4f.h"
+#include "Math/Vector3f.h"
 #include <string>
 #include <xmmintrin.h>
 
@@ -55,8 +58,8 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
                                      void *blueprint); // 0x00560140
     void EvaluateAgeMap(Math::PointUA4f &outRgba, float *outScaleX, float *outScaleY,
                         ECBase::ECDynArray<AgeMapKey> *ageMap, float t, const Math::PointUA4f &colourMul, float mulX,
-                        float mulY, float size);       // 0x005607C0
-    void FinishLoading();                              // 0x00561E30
+                        float mulY, float size); // 0x005607C0
+    void FinishLoading();                        // 0x00561E30
     void SampleSpawnVolume(Vector3 *outPosition,
                            Vector3 *outNormal);    // 0x00560010
     ECBase::ECString *GetSemanticName();           // 0x0087DE40
@@ -95,46 +98,41 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
         };
     };
     char pad133[0x1];
-    ECBase::ECString materialName;      // +0x134
-    ECBase::ECString wsB;               // +0x150
-    int unk16C;                         // +0x16C
-    int unk170;                         // +0x170
-    int i174;                           // +0x174
-    float birthrate;                    // +0x178
-    float birthrateRange;               // +0x17C
-    float life;                         // +0x180
-    float lifeRange;                    // +0x184
-    float scaleRange;                   // +0x188
-    float initialSpeed;                 // +0x18C
-    float initialSpeedRange;            // +0x190
-    float acceleration;                 // +0x194
-    float gravityMultiplier;            // +0x198
-    float unk19C;                       // +0x19C, the particle roll base
-                                        // (ObjectNodeEmitterSprite<T>::SpawnParticle
-                                        // 0x005525B0/0x00552AF0 pass it to
-                                        // SpriteParticle::InitOrientation)
-    float unk1A0;                       // +0x1A0, the roll range (same calls)
-    float initialRotationSpeed;         // +0x1A4
-    float initialRotationSpeedRange;    // +0x1A8
-    float rotationalAcceleration;       // +0x1AC
-    __m128 worldAxisAcceleration;       // +0x1B0
-    float spawnSpreadX;                 // +0x1C0
-    float spawnSpreadY;                 // +0x1C4
-    float movementSpreadX;              // +0x1C8
-    float movementSpreadY;              // +0x1CC
-    float invMovementSpreadUpdateDelay; // +0x1D0
-    ECBase::ECDynArray<void *> unk1D4;  // +0x1D4
-    int ageMapColorMultiplier[4];       // +0x1E4 (copied dword-wise to EmitterParameters::ageMapColorMultiplier)
-    float ageMapScaleXMultiplier;       // +0x1F4
-    float ageMapScaleYMultiplier;       // +0x1F8
-    SpawnVolume *spawnVolume;           // +0x1FC
-    unsigned char unk200;               // +0x200
-    unsigned char unk201;               // +0x201
-    unsigned char unk202;               // +0x202
-    unsigned char unk203;               // +0x203
-    float unk204;                       // +0x204
-    char pad208[0x4];
-    EmitterSplatParameters splat;                                // +0x20C
+    ECBase::ECString materialName;         // +0x134
+    ECBase::ECString wsB;                  // +0x150
+    int unk16C;                            // +0x16C
+    int unk170;                            // +0x170
+    int i174;                              // +0x174
+    float birthrate;                       // +0x178
+    float birthrateRange;                  // +0x17C
+    float life;                            // +0x180
+    float lifeRange;                       // +0x184
+    float scaleRange;                      // +0x188
+    float initialSpeed;                    // +0x18C
+    float initialSpeedRange;               // +0x190
+    float acceleration;                    // +0x194
+    float gravityMultiplier;               // +0x198
+    float unk19C;                          // +0x19C, the particle roll base
+                                           // (ObjectNodeEmitterSprite<T>::SpawnParticle
+                                           // 0x005525B0/0x00552AF0 pass it to
+                                           // SpriteParticle::InitOrientation)
+    float unk1A0;                          // +0x1A0, the roll range (same calls)
+    float initialRotationSpeed;            // +0x1A4
+    float initialRotationSpeedRange;       // +0x1A8
+    float rotationalAcceleration;          // +0x1AC
+    Vector3f worldAxisAcceleration;        // +0x1B0 (the constructor zeroes x, y, z only)
+    float spawnSpreadX;                    // +0x1C0
+    float spawnSpreadY;                    // +0x1C4
+    float movementSpreadX;                 // +0x1C8
+    float movementSpreadY;                 // +0x1CC
+    float invMovementSpreadUpdateDelay;    // +0x1D0
+    ECBase::ECDynArray<void *> unk1D4;     // +0x1D4
+    Math::PointUA4f ageMapColorMultiplier; // +0x1E4 (copied dword-wise to EmitterParameters::ageMapColorMultiplier)
+    float ageMapScaleXMultiplier;          // +0x1F4
+    float ageMapScaleYMultiplier;          // +0x1F8
+    SpawnVolume *spawnVolume;              // +0x1FC
+    EmitterFlipbook flip;                  // +0x200 (constructor 0x0053DAB0)
+    EmitterSplatParameters splat;          // +0x20C
     ECBase::ECDynArray<EmitterPhysicsBindRule> physicsBindRules; // +0x270
     float targetAttraction;                                      // +0x280
     float targetRadius;                                          // +0x284
@@ -153,8 +151,8 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     char pad2BD[0x3];
     Graphics::IBaseObject *meshParticleModel; // +0x2C0
     char pad2C4[0xC];
-    __m128 unk2D0;        // +0x2D0
-    __m128 unk2E0;        // +0x2E0
+    Vector3f unk2D0;      // +0x2D0 (built from Vector3f::UnitZ())
+    Vector3f unk2E0;      // +0x2E0 (built from Vector3f::UnitX())
     ECBase::ECString wsD; // +0x2F0
 };
 } // namespace GraphicsStructures

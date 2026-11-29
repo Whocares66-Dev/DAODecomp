@@ -205,9 +205,12 @@ namespace DirtySDK
 {
 void SocketControl(int, int, int, int, int);
 }
+// Vftable 0x00AE16D4; its destructor is inline (atexit thunk 0x00AD5350).
 struct Local
 {
-    virtual ~Local();
+    virtual ~Local()
+    {
+    }
 };
 __forceinline Logger *GetLogger()
 {

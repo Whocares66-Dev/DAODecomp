@@ -1,4 +1,7 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::DebugLine>::_Tidy();
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();

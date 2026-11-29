@@ -1,5 +1,6 @@
 #include "SaveLoadProxy.h"
 #include "SaveKeyFrameMessage.h"
+#include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
@@ -33,6 +34,9 @@
 #include "HeroInfo.h"
 #include "DateTimeLocalization.h"
 #include "CRules.h"
+#include "C2DASource.h"
+#include "GdaStore.h"
+#include "DefaultSet.h"
 #include "LocString.h"
 #include "GUI/GUIManager.h"
 #include "GUI/GUICharGen.h"
@@ -114,6 +118,12 @@ bool __cdecl DeleteTree(const ECBase::ECString *path, bool a, bool b, bool c, bo
 __forceinline const wchar_t *WideText(const ECBase::ECString &text)
 {
     return text.c_str();
+}
+
+// SaveEntry vectors call the VC8 cleanup routine out of line.
+template <> void std::vector<SaveLoadProxy::SaveEntry>::_Tidy();
+template <> __forceinline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray()
+{
 }
 
 // FUNCTION: 0x006CB330
@@ -868,6 +878,118 @@ void SaveLoadProxy::ResetForPregame()
     }
 }
 
+static __forceinline C2DASource *FindNamedTable(const ECBase::ECString &name)
+{
+    GdaStore *store = g_rules->gdaStore;
+    return store->FindTableByName(const_cast<ECBase::ECString *>(&name));
+}
+
+typedef ECBase::ECDynArray<SaveLoadProxy::SaveEntry> SaveFolderList;
+
+// ECDynArray's checked element access with the element's byte offset carried
+// by the caller's loop. The exe keeps that offset in its own stack slot beside
+// the index and adds it to the start as `start + offset`; the compiler's own
+// strength reduction of `start[index]` emits the two operands the other way
+// round.
+static __forceinline SaveLoadProxy::SaveEntry &FolderAt(SaveFolderList &folders, unsigned index, unsigned offset)
+{
+    if (index < folders.InlineSize())
+    {
+        if (!(index < folders.InlineSize()))
+            _invalid_parameter_noinfo();
+        return *reinterpret_cast<SaveLoadProxy::SaveEntry *>(reinterpret_cast<char *>(folders.RawFirst()) + offset);
+    }
+    return SaveFolderList::s_default;
+}
+
+// FUNCTION: 0x006CFB60
+void SaveLoadProxy::RefreshHeroes(bool importing)
+{
+    ClearHeroList();
+    ECBase::ECDynArray<SaveEntry> folders(0);
+    GatherCharacterFolders(folders);
+
+    for (unsigned i = 0, offset = 0; i < folders.size(); ++i, offset += sizeof(SaveEntry))
+    {
+        unsigned size = 0;
+        unsigned char *data = 0;
+        ECFileAccess::FileAccess file(FolderAt(folders, i, offset).second + L".met", DAT_00AF0444, DAT_00AF0458, 2);
+        if (file.handle != INVALID_HANDLE_VALUE)
+        {
+            size = file.Size();
+            data = new unsigned char[size];
+            if (file.Read(data, 1, size) != size)
+            {
+                delete[] data;
+                data = 0;
+                size = 0;
+            }
+        }
+
+        Gff4::ImageView image(data, size);
+        Gff4::StructReader reader(0, 0, 0);
+        if (image.IsValid())
+            reader = image.GetRootStructReader();
+
+        bool skipHero = false;
+        if (importing && reader.dataPtr && reader.HasField(0x41a9))
+        {
+            ECBase::ECString overrides = reader.ReadWStringById(0x41aa, L"");
+            ECBase::ECDynArray<ECBase::ECString> required(0);
+            overrides.Split(L";", &required);
+            bool foundModule = false;
+            C2DASource *table = FindNamedTable(L"ModuleOverrides");
+            ECBase::ECString module = g_clientExoApp->GetModule()->ForScript_GetName();
+
+            if (table)
+            {
+                ECBase::ECString value;
+                int count = table->vf14();
+                ECBase::ECDynArray<ECBase::ECString> allowed(0);
+                for (int row = 0; row < count; ++row)
+                {
+                    table->GetStringByRowIndex(row, 0xc9112dda, &value);
+                    if (value.Trim(L" \t") == module)
+                    {
+                        foundModule = true;
+                        ECBase::ECString names;
+                        table->GetStringByRowIndex(row, 0x4612c7f7, &names);
+                        names.Split(L",", &allowed);
+                    }
+                }
+
+                for (unsigned j = 0; j < allowed.size(); ++j)
+                    allowed[j] = allowed[j].Trim(L" \t");
+                if (foundModule)
+                {
+                    for (unsigned j = 0; j < required.size(); ++j)
+                    {
+                        if (!allowed.Contains(required[j].Trim(L" \t")))
+                        {
+                            skipHero = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!foundModule && g_clientExoApp && g_clientExoApp->GetModule())
+            {
+                ECBase::ECString name = reader.ReadWStringById(0x41a9, L"");
+                if (name.find(module, 0) != ECBase::ECString::npos)
+                    skipHero = true;
+            }
+        }
+
+        if (!skipHero)
+        {
+            AddHero(FolderAt(folders, i, offset).first, FolderAt(folders, i, offset).timestamp, reader,
+                    FolderAt(folders, i, offset).unk1C, FolderAt(folders, i, offset).unk20);
+        }
+        delete[] data;
+    }
+}
+
 // From src/Save/0x006D0890_SaveLoadProxy_HandleMessage_RefreshHeroesMessage.cpp
 // FUNCTION: 0x006D0890
 bool SaveLoadProxy::HandleMessage_RefreshHeroesMessage(const RefreshHeroesMessage &)
@@ -975,6 +1097,130 @@ void SaveLoadProxy::RefreshSaves()
             saveFileList.GetValueAddress()->InsertAt(info, 0);
         }
         saveFileList.NotifyObservers();
+    }
+}
+
+static __forceinline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
+{
+    if (arr.RawFirst() != 0 && n < arr.size())
+        return arr.ElementAt(n);
+    return ECBase::ECDynArray<SaveFileInfo *>::s_default;
+}
+
+// FUNCTION: 0x006CE7A0
+template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *value)
+{
+    set.insert(*value);
+}
+
+// FUNCTION: 0x006CD760
+template <> inline __declspec(noinline) bool DefaultSet<int>::Contains(const int *key)
+{
+    return set.find(*key) != set.end();
+}
+
+// FUNCTION: 0x006D0A50
+void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
+{
+    int maxSlot;
+    switch (kind)
+    {
+    case 0:
+        maxSlot = 501;
+        break;
+    case 1:
+        maxSlot = 5;
+        break;
+    case 2:
+    case 3:
+        maxSlot = 2;
+        break;
+    default:
+        return;
+    }
+
+    ECBase::ECString prefix = SaveGame::SlotPrefix(kind);
+    unsigned int prefixLen = prefix.length();
+    DefaultSet<int> usedSlots(0);
+    int first = 0;
+    usedSlots.Insert(&first);
+
+    ECBase::ECString folder = SaveGame::CharacterSavesFolder(currentHeroDir.GetValueAddress()) + L"\\";
+    ECBase::ECString subFolder;
+    ECBase::ECList<ECFileAccess::DirectoryEntry> dirs((ECFileAccess::DirectoryEntry()));
+    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    ECFileAccess::FindFiles(folder, prefix + L"*", dirs, true);
+
+    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
+    dirs.front(&it);
+    while (it.second)
+    {
+        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : dirs.unkC;
+        if (dirEntry.unk2C)
+        {
+            files.clear();
+            ECBase::ECString::Format(&subFolder, L"%ls%ls", folder.c_str(), dirEntry.name.c_str());
+            ECFileAccess::FindFiles(subFolder, L"*.das", files, true);
+            ECFileAccess::DirectoryEntry &fileEntry = files.front();
+            if (!fileEntry.unk2C && fileEntry.unk28 > 0)
+            {
+                ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
+                int slotNum = slotStr.WideToLongSigned();
+                usedSlots.Insert(&slotNum);
+
+                unsigned int metaSize = 0;
+                void *metaData = 0;
+                ECFileAccess::FileAccess metaFile(subFolder + L"\\" + fileEntry.name + L".met", DAT_00AF0444,
+                                                  DAT_00AF0458, 2);
+                if (metaFile.handle != INVALID_HANDLE_VALUE)
+                {
+                    metaSize = metaFile.Size();
+                    metaData = ::operator new(metaSize);
+                    if (metaFile.Read(metaData, 1, metaSize) != metaSize)
+                    {
+                        ::operator delete(metaData);
+                        metaData = 0;
+                        metaSize = 0;
+                    }
+                }
+                Gff4::ImageView view(metaData, metaSize);
+                Gff4::StructReader reader(0, 0, 0);
+                if (view.IsValid())
+                {
+                    reader = view.GetRootStructReader();
+                }
+                ECBase::ECString screenshot = ScreenshotPath(currentHeroDir.GetValueAddress(), slotNum, kind, true);
+                AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.unk20, reader, screenshot);
+                ::operator delete(metaData);
+            }
+        }
+        dirs.GetNext(&it);
+    }
+
+    bool foundSlot = false;
+    for (int i = 1; i < maxSlot; ++i)
+    {
+        if (!usedSlots.Contains(&i))
+        {
+            *outSlot = i;
+            foundSlot = true;
+            break;
+        }
+    }
+
+    if ((kind == 1 || kind == 2 || kind == 3) && !foundSlot)
+    {
+        ECBase::ECDynArray<SaveFileInfo *> &saves = *saveFileList.GetValueAddress();
+        unsigned int count = saves.InlineSize();
+        if (count != 0)
+        {
+            int idx = (int)count - 1;
+            while (AtIndex(saves, idx)->saveType.Get() != kind || AtIndex(saves, idx)->slot.Get() <= 0)
+            {
+                --idx;
+            }
+            *outSlot = AtIndex(saves, idx)->slot.Get();
+        }
     }
 }
 

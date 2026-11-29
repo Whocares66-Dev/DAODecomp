@@ -113,7 +113,7 @@ static __forceinline GraphicsStructures::ExportValue &GetExportValueAt(GraphicsS
 {
     if (idx < object->exportValues.InlineSize())
         return object->exportValues.RawFirst()[idx];
-    return GraphicsStructures::Object::s_nullExportValue;
+    return ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
 }
 
 // FUNCTION: 0x005665B0

@@ -16,9 +16,10 @@ template <int t_nBufferLength = 128> class CW2AEX
   public:
     CW2AEX(const wchar_t *psz) : m_psz(m_szBuffer)
     {
-        Init(psz, _AtlGetConversionACP());
+        unsigned int codePage = _AtlGetConversionACP();
+        Init(psz, codePage);
     }
-    ~CW2AEX()
+    __forceinline ~CW2AEX()
     {
         if (m_psz != m_szBuffer)
             free(m_psz);

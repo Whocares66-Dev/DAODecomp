@@ -33,7 +33,10 @@ class LangBarLoader : public GASMovieClipLoader
     int unk34;
     int *unk38;
     LangBarLoader(int, int *, int);
-    virtual ~LangBarLoader();
+    // Empty: the deleting destructor 0x009BBFB0 only runs ~GASMovieClipLoader.
+    virtual ~LangBarLoader()
+    {
+    }
 };
 // Initializes the loader and its two associated values.
 // FUNCTION: 0x009AEEE0
