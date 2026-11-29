@@ -1,3 +1,9 @@
+#include "ECBase/ECDynArray.h"
+template <> __declspec(nothrow) void std::vector<unsigned>::_Tidy();
+template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
+{
+}
+
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
@@ -378,6 +384,144 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
     }
     return this->CreateMergeObjectDirect(a, (void *)&name, Stub::ReturnMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
 }
+
+#include "Geometry.h"
+#include "GraphicsStructures/Array.h"
+#include "ECBase/ECDynArray.h"
+
+extern float g_triangulateInfinity;
+
+template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
+{
+    if (index < this->size())
+        this->insert(this->begin() + index, value);
+    else
+        this->push_back(value);
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x005775C0
+void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict indices,
+                                Array<Math::Vector4f> *__restrict points, Array<Math::Vector4f> *__restrict out)
+{
+    std::vector<unsigned>::size_type (std::vector<unsigned>::*getSize)() const = &std::vector<unsigned>::size;
+    // Clip the leftmost ear, splitting the polygon if another vertex projects inside it.
+    while ((indices->*getSize)() > 2)
+    {
+        unsigned int earPosition = -1;
+        float minX = g_triangulateInfinity;
+        for (unsigned int i = 0; i < indices->size(); ++i)
+        {
+            unsigned int index = (*indices)[i];
+            if ((*points)[index].x < minX)
+            {
+                minX = (*points)[index].x;
+                earPosition = i;
+            }
+        }
+
+        // Keep the independent wraparound size queries emitted by VC8.
+        unsigned int before = ((indices->*getSize)() + earPosition - 1) % (indices->*getSize)();
+        unsigned int after = ((indices->*getSize)() + earPosition + 1) % (indices->*getSize)();
+        unsigned int firstVertex = (*indices)[before];
+        unsigned int currentVertex = (*indices)[earPosition];
+        unsigned int lastVertex = (*indices)[after];
+
+        Array<Math::Vector4f> triangle(0);
+        triangle.PushBack((*points)[firstVertex]);
+        triangle.PushBack((*points)[currentVertex]);
+        triangle.PushBack((*points)[lastVertex]);
+
+        float minZ = g_triangulateInfinity;
+        float maxZ = -g_triangulateInfinity;
+        const Array<Math::Vector4f> &corners = triangle;
+        for (unsigned int j = 0; j < corners.size; ++j)
+        {
+            if (minZ > corners[j].z)
+                minZ = corners[j].z - 10.0;
+            if (maxZ < corners[j].z)
+                maxZ = corners[j].z + 10.0;
+        }
+
+        minX = g_triangulateInfinity;
+        int interiorPosition = -1;
+        for (unsigned int k = 0; k < indices->size(); ++k)
+        {
+            unsigned int index = (*indices)[k];
+            if (index != firstVertex && index != currentVertex && index != lastVertex)
+            {
+                Math::Vector4f upper, lower, normal;
+                Math::Vector4f *point = &(*points)[index];
+                upper.x = point->x;
+                upper.y = point->y;
+                upper.z = point->z;
+                point = &(*points)[index];
+                lower.x = point->x;
+                lower.y = point->y;
+                upper.z = maxZ;
+                lower.z = minZ;
+                normal.x = 0;
+                normal.y = 0;
+                normal.z = 0;
+                // The lower endpoint also receives the intersection point.
+                if (Geometry::SegmentIntersectsPolygon(&triangle[0], 3, &upper, &lower, &lower, &normal) &&
+                    upper.x < minX)
+                {
+                    minX = upper.x;
+                    interiorPosition = k;
+                }
+            }
+        }
+
+        int splitVertex = -1;
+        if (interiorPosition >= 0)
+        {
+            firstVertex = (*indices)[interiorPosition];
+
+            if (earPosition == indices->size() - 1)
+            {
+                const unsigned replacement = firstVertex;
+                indices->push_back(replacement);
+            }
+            else
+            {
+                const unsigned replacement = firstVertex;
+                indices->InsertAt(replacement, earPosition + 1);
+                splitVertex = firstVertex;
+            }
+        }
+        else
+        {
+            indices->RemoveAt(earPosition);
+        }
+        out->PushBack((*points)[firstVertex]);
+        out->PushBack((*points)[currentVertex]);
+        out->PushBack((*points)[lastVertex]);
+
+        if (splitVertex >= 0)
+        {
+            for (unsigned int i = 0; i < indices->size(); ++i)
+            {
+                if ((*indices)[i] == static_cast<unsigned int>(splitVertex))
+                {
+                    ECBase::ECDynArray<unsigned int> subpolygon(0);
+                    unsigned int cutPosition = i + 1;
+                    unsigned int vertex;
+                    do
+                    {
+                        vertex = (*indices)[cutPosition];
+                        subpolygon.push_back(vertex);
+                        indices->RemoveAt(cutPosition);
+                    } while (vertex != static_cast<unsigned int>(splitVertex));
+                    TriangulatePolygon(&subpolygon, points, out);
+                    break;
+                }
+            }
+        }
+    }
+}
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x00577B70
 void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *modelName, void *dir, void *name)

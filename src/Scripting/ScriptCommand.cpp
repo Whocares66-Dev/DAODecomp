@@ -7998,7 +7998,7 @@ int ScriptCommand::BUYDOWNLOAD(int, int)
         {
             EclipseGame *g = EclipseGame::Get();
             OnlineFeatures *f = g->GetOnlineFeatures();
-            ContentManager *target = f->contentManager2;
+            PRCGUIShared *target = f->contentManager2;
             if (target)
             {
                 BuyDownloadMessage m;

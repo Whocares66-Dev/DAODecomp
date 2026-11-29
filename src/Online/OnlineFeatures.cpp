@@ -75,7 +75,7 @@ extern int DAT_00AF0440;
 extern int DAT_00AF0454;
 
 Fesl::FeslUnknown_0042F830 *FUN_0041E250();
-void *FUN_0041E260();
+#include "Fesl/FeslUnknown_00431810.h"
 void FUN_00427E20();
 void FUN_0042EBD0();
 
@@ -100,7 +100,6 @@ template <> void vector<unsigned int>::push_back(const unsigned int &value);
 template <> void vector<int>::push_back(const int &value);
 template <> void vector<OnlineRec84>::push_back(const OnlineRec84 &value);
 template <> void vector<OnlineFeatures::Achievement *>::push_back(OnlineFeatures::Achievement *const &value);
-template <> ECBase::ECString &map<unsigned int, ECBase::ECString>::operator[](const unsigned int &key);
 template <> void vector<unsigned int>::_Tidy();
 template <> void vector<int>::_Tidy() throw();
 template <> void vector<ECResMan::ErfSource *>::_Tidy() throw();
@@ -4684,4 +4683,236 @@ void OnlineFeatures::OnLoginSuccess(void *name)
                        L"Login successful.");
         }
     }
+}
+
+#include "Fesl/FeslUnknown_0041F450.h"
+#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/FeslUnknown_00432220.h"
+#include "Fesl/FeslUnknown_0042F830.h"
+#include "Fesl/FeslUnknown_0041E4B0.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/FeslUnknown_00437600.h"
+#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/LegacyCommand.h"
+#include "TransactorImpl.h"
+#include "OnlineFeatures.h"
+#include "CClientOptions.h"
+#include "ContentManager.h"
+#include "OfferManager.h"
+#include "PRCGUIShared.h"
+#include "HttpManager.h"
+#include "Online/HttpRequest.h"
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "ReConnectMessage.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "Stub.h"
+#include "IniFile.h"
+#include "Fesl/Debug.h"
+#include "Fesl/Allocator.h"
+#include "Fesl/TitleParameters.h"
+
+using ECBase::ECString;
+
+extern CClientOptions *g_ClientOptions;
+extern unsigned char DAT_00C23980;
+void *__cdecl FUN_00A084C0(unsigned, const char *, int);
+void __cdecl FUN_00A084D0(void *, int);
+void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
+void FUN_0042C2D0();
+Fesl::TitleParameters *FUN_0042ECA0(const char *, const char *, const char *, int, long);
+
+extern ECString g_emptyString;
+extern Fesl::LegacyCommand DAT_00BF19E4;
+int FUN_004310B0(Fesl::TitleParameters *);
+Fesl::FeslUnknown_0042F830 *FUN_0041E250();
+static __forceinline Fesl::FeslUnknown_0041F450 *Registrar(Fesl::TitleParameters *title)
+{
+    return static_cast<Fesl::FeslUnknown_0041F450 *>(title->GetSubobject1D8());
+}
+static __forceinline Fesl::FrameworkParameters *Framework(Fesl::TitleParameters *title)
+{
+    return static_cast<Fesl::FrameworkParameters *>(title->GetFrameworkParameters());
+}
+static __forceinline Fesl::FeslUnknown_00431180 *SummaryService()
+{
+    return static_cast<Fesl::FeslUnknown_00431180 *>(FUN_0041E250()->GetService10());
+}
+static __forceinline TransactorImpl *SummaryTransactor()
+{
+    return reinterpret_cast<TransactorImpl *>(SummaryService()->vf00());
+}
+static void IgnoreFlush()
+{
+}
+template <> void MessageFactoryRegistry::RegisterText<ReConnectMessage>(const ECString &);
+
+// The section owns a list whose fallback is passed to its constructor by value.
+template <> inline ListDefault::pair() : first(), second(ECString())
+{
+}
+
+inline IniFile::IniFile() : sections(ListDefault())
+{
+}
+
+inline IniFile::~IniFile()
+{
+    Clear();
+}
+
+// FUNCTION: 0x0048AA40
+bool OnlineFeatures::Initialize(void *locale)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"OnlineFeatures", this);
+    RegisterClass();
+    MessageFactoryRegistry::Get()->RegisterText<ReConnectMessage>(L"ReConnectMessage");
+    AddNamedMember(L"LoggedIn", &loggedIn);
+    AddNamedMember(L"LoggingIn", &loggingIn);
+    AddNamedMember(L"Connected", &connected);
+    AddNamedMember(L"CanCreateAccount", &canCreateAccount);
+    AddNamedMember(L"AccountName", &accountName);
+    AddNamedMember(L"HasLoggedIn", &hasLoggedIn);
+
+    FUN_0042C040(FUN_00A084C0, FUN_00A084D0);
+    FUN_0042C2D0();
+    Fesl::Debug::GetInstance()->SetFlushCallback(IgnoreFlush);
+    Fesl::Debug::GetInstance()->SetOutputCallback(0, Stub::NoOp);
+    DAT_00C23980 = false;
+    CClientOptions *options = g_ClientOptions;
+    if (options && options->debugOptions.enablePlasmaLogging.Get())
+        DAT_00C23980 = true;
+
+    LoadSavedLogin();
+    if (httpManager)
+    {
+        delete httpManager;
+        httpManager = 0;
+    }
+    httpManager = new HttpManager;
+    httpManager->CreateSession();
+    if (httpManager)
+    {
+        if (!Stub::ReturnFalse() && EngineServices::Get())
+            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x14f, 0x2e,
+                       L"Server Closed Status requested.");
+        Online::HttpRequest request(0x1a, true);
+        request.parameters[ECString(L"game")] = ECString(L"dao");
+        request.parameters[ECString(L"platform")] = ECString(L"pc");
+        httpManager->QueueRequest(&request);
+    }
+    offerMgr = new OfferManager;
+    contentManager = new ContentManager;
+    if (contentManager)
+        contentManager->Refresh(1, 1);
+    contentManager2 = new PRCGUIShared;
+
+    ECString value;
+    IniFile ini;
+    for (unsigned i = 0; i < 9; ++i)
+    {
+        if (ini.ReadIniString(value, L".\\URLs.ini", L"URLs", ECString(static_cast<unsigned long>(i), 0).c_str()) ==
+            true)
+        {
+            const unsigned key = i;
+            textTable.entries[key] = value;
+            if (!Stub::ReturnFalse() && EngineServices::Get())
+                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x176, 0x2e,
+                           L"Read URL (%d) from ini: %s", i, value.c_str());
+        }
+    }
+
+    str6C74.Assign(L"Unknown");
+    {
+        IniFile skuIni;
+        ECString sku;
+        if (skuIni.ReadIniString(sku, L"data\\sku.ini", L"SKU", L"SKU"))
+            str6C74 = sku;
+    }
+
+    Fesl::TitleParameters *title =
+        FUN_0042ECA0("134835", "1.0", "dragonage-pc", 0x46a1, textTable.entries[1].WideToLongSigned());
+    Registrar(title)->FUN_004243B0();
+    if (achievementsEnabled)
+    {
+        Registrar(title)->FUN_00424340();
+        InitializeOfflineAchievements();
+        LoadAchievementDefinitions(title->GetAchievementManagerParameters());
+    }
+    if (unkE1)
+    {
+        Registrar(title)->FUN_00424260();
+        p6CE0 = new Fesl::FeslUnknown_0041F960;
+        p6CE4 = new Fesl::FeslUnknown_0041F960;
+    }
+    if (unk6D08)
+    {
+        Registrar(title)->FUN_004242D0();
+        p6D0C = new Fesl::FeslUnknown_0041F960;
+        p6D10 = new Fesl::FeslUnknown_0041F960;
+    }
+    p6D14 = new Fesl::FeslUnknown_0041F960;
+    unsigned settings = Framework(title)->GetOptions();
+    Framework(title)->SetOptions(settings);
+    if (!p6EE8)
+    {
+        Fesl::FeslUnknown_00432220 *config = new Fesl::FeslUnknown_00432220(static_cast<const char *>(locale), 2, 0, 0);
+        p6EE8 = config;
+        if (config)
+            config->enabled = true;
+        else
+            return false;
+    }
+
+    bool result = false;
+    if (!FUN_004310B0(title))
+    {
+        static_cast<Fesl::FeslUnknown_0041E4B0 *>(FUN_0041E250()->GetManager7())->FUN_0041E530(1);
+        if (achievementsEnabled)
+        {
+            static_cast<Fesl::FeslUnknown_00437600 *>(FUN_0041E250()->GetManager0())->AddListener(this);
+            LoadProfile();
+        }
+        if (strB.EqualsNoCase(L"default") != true)
+            strA = strB;
+        else
+            strA.Assign(L"");
+        accountName.Set(strA);
+        Fesl::FeslUnknown_00431810 *connection = FUN_0041E260();
+        if (connection)
+        {
+            connection->AddConnectionListener(this);
+            if (options->attr250.Get())
+            {
+                connectPending = 1;
+                BeginConnect();
+                loginOnConnect =
+                    (options->attr230.Get() || options->attr240.Get()) && strA.size() && str6BE8.size() ? 1 : 0;
+                if (options->attr240.Get())
+                    options->attr240.Set(false);
+                else if (!options->attr230.Get())
+                    SetPrcRebootFlag(0);
+                if (!loginOnConnect)
+                    SetCurrentAccountName(g_emptyString);
+            }
+            else
+                LoadOrCreateProfile();
+            if (unkE1 && FUN_0041E250() && SummaryService() && SummaryTransactor())
+                SummaryTransactor()->FUN_00424F80(&DAT_00BF19E4, OnGameRecordCallback, this);
+            result = true;
+        }
+    }
+    bool autoDownload = true;
+    bool downloadOld = false;
+    bool installPrompt = true;
+    if (options)
+    {
+        autoDownload = options->autoDownloadOffers.Get();
+        installPrompt = options->installPromptInGame.Get();
+        downloadOld = options->autoDownloadOldEntitlements.Get();
+    }
+    dadm.Initialize(autoDownload, true, downloadOld, true, installPrompt);
+    return result;
 }

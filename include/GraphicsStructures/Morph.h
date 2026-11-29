@@ -26,7 +26,8 @@ class VertexRenderStream;
 namespace Gff4
 {
 class FlatFile;
-}
+class FlatRef;
+} // namespace Gff4
 namespace Math
 {
 struct Float4;
@@ -40,6 +41,8 @@ class VertexElement;
 class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
 {
   public:
+    struct NodeTemplates;
+
     // 0x24 bytes, vftable 0x00AF9CF0 (IMemoryFootprint's deleting destructor,
     // GetMemoryFootprint). The constructor's default value (0x0056EB96): the
     // Vector3 (0, 0, 0), +0x10..+0x18 0, +0x1C 1, +0x20 0.
@@ -58,6 +61,7 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
         void VisitResources(void *visitor);                     // 0x00569110
         void ApplyMaterialParams(void *material, bool flag);    // 0x005696E0
         void Release(void *manager);                            // 0x00569500 (~Morph passes its manager)
+        void Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates); // 0x0056CEF0
         void WriteXML(WideStringStream *stream,
                       const ECBase::ECString &name);                             // 0x0056B500
         ECBase::ECDynArray<Math::Float4> *FindVector4ArrayParameter(void *name); // 0x00569090

@@ -1443,7 +1443,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
             OnlineFeatures *features2 = EclipseGame::Get()->GetOnlineFeatures();
             if (features2->contentManager2 != 0)
             {
-                typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
+                typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
                 reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(features2->contentManager2, 0x62a7d);
             }
             return 0;

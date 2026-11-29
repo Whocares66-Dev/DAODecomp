@@ -10,6 +10,7 @@
 #include "Online/DatedRecord.h"
 #include "DADM.h"
 #include "NoWinClassMacros.h"
+#include "PRCGUIShared.h"
 #include <stddef.h>
 
 class OfferManager;
@@ -346,7 +347,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     LockerManager *lockerManager;                      // +0x6D18
     OfferManager *offerMgr;                            // +0x6D1C
     ContentManager *contentManager;                    // +0x6D20
-    ContentManager *contentManager2;                   // +0x6D24
+    PRCGUIShared *contentManager2;                     // +0x6D24
     HttpManager *httpManager;                          // +0x6D28
     DADM dadm;                                         // +0x6D2C..+0x6EE8
     void *p6EE8;                                       // +0x6EE8

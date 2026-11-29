@@ -90,7 +90,7 @@ void ContentManager::ShowPendingPopup()
     if (field_0x1EC != 0 && g_clientExoApp != 0)
     {
         OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-        ContentManager *cm = f->contentManager2;
+        PRCGUIShared *cm = f->contentManager2;
         int mode = g_clientExoApp->GetGameMode();
         if (cm != 0 && (mode == 0 || mode == 3))
         {
@@ -858,11 +858,10 @@ SmartData::SmartObject *ContentManager::Clone()
 
 // From src/Online/0x004B2CE0_ContentManager_ShowInstallContentPopup.cpp
 // FUNCTION: 0x004B2CE0
-bool ContentManager::ShowInstallContentPopup()
+bool PRCGUIShared::ShowInstallContentPopup()
 {
     bool result = true;
-    char &shown = *reinterpret_cast<char *>(&field_0x58);
-    if (shown == 0)
+    if (flag58 == 0)
     {
         PopupData popup;
         popup.first.SetStringId(0x6033e);
@@ -877,7 +876,7 @@ bool ContentManager::ShowInstallContentPopup()
             if (gui != 0)
             {
                 result = gui->ShowPopup(&popup);
-                shown = 1;
+                flag58 = 1;
             }
         }
     }

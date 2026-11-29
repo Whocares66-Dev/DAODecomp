@@ -6,6 +6,7 @@ namespace Fesl
 class FeslUnknown_0041F960;
 class FeslUnknown_00420780;
 struct MemberCallback;
+struct LegacyCommand;
 // The callback uses the two-word VC8 multiple-inheritance representation.
 class __multiple_inheritance FeslUnknown_00437630;
 } // namespace Fesl
@@ -24,9 +25,10 @@ class TransactorImpl
     virtual void FUN_00424EC0(int a, int b, int c, int d);                                  // 0x00424EC0
     virtual int FUN_00430A30(Fesl::FeslUnknown_0041F960 *request);                          // 0x00430A30
     virtual void FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value); // 0x00424FC0
-    virtual void FUN_00424F80(int a, int b, int c);                                         // 0x00424F80
-    virtual void FUN_0042E340(int value);                                                   // 0x0042E340
-    virtual int Nonblock(void *a, int b, void *c, void *d, int e);                          // 0x00430840
+    virtual void FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
+                              void *context);                      // 0x00424F80
+    virtual void FUN_0042E340(int value);                          // 0x0042E340
+    virtual int Nonblock(void *a, int b, void *c, void *d, int e); // 0x00430840
 
     typedef void (Fesl::FeslUnknown_00437630::*DefinitionCallback)(Fesl::FeslUnknown_0041F960 *, int);
     void FUN_00433700(Fesl::FeslUnknown_0041F960 *request, Fesl::FeslUnknown_00437630 *receiver,

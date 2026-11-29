@@ -133,7 +133,7 @@ void GUI::GUILogin::Close()
             {
                 game = EclipseGame::Get();
                 features = game->GetOnlineFeatures();
-                ContentManager *target = features->contentManager2;
+                PRCGUIShared *target = features->contentManager2;
                 if (target != 0)
                 {
                     BuyDownloadMessage message;

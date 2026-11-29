@@ -1122,6 +1122,96 @@ int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
     return -1;
 }
 
+#include "CSSubActionHandler.h"
+#include "CCCreature.h"
+#include "CCArea.h"
+#include "CAppearance.h"
+#include "AppearanceCache.h"
+#include "Geometry.h"
+#include "CDataArrays.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include <xmmintrin.h>
+
+extern AppearanceCache g_appearanceCache;
+
+typedef ECBase::ECDynArray<CCCreature *> CreatureList;
+
+static __forceinline int BlockingPriority(CCCreature *creature)
+{
+    const unsigned appearanceType = creature->appearance->appearanceType;
+    return static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(appearanceType))->iA4.v;
+}
+
+static __forceinline int ResolveBlockers(CCCreature *creature, CreatureList *blockers, Math::Vector4f &goal,
+                                         CDataArrays *data, CCArea *area, bool &blocked)
+{
+    area->CreaturesInTheWay(creature, &goal, false, blockers);
+    unsigned int count = blockers->size();
+    bool inParty = creature->InPartyByte();
+    int priority = BlockingPriority(creature);
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        CCCreature *other = static_cast<const CreatureList &>(*blockers)[i];
+        if (other != 0 && other->ghost == 0)
+        {
+            bool otherInParty = other->InPartyByte();
+            bool push = false;
+            if (!inParty)
+            {
+                if (otherInParty && priority >= BlockingPriority(other))
+                    push = true;
+            }
+            else if (otherInParty)
+            {
+                if (!other->IsControlled())
+                    push = true;
+                else if (data->GetFlag(0xc) != 0)
+                {
+                    creature->StopMovement(true);
+                    return 2;
+                }
+            }
+            if (push)
+            {
+                Math::Vector4f projection = Geometry::ProjectOnLine(&creature->position, &goal, &other->position);
+                if (!creature->PushAside(other, reinterpret_cast<Vector3 *>(&projection)))
+                    blocked = true;
+            }
+            else
+                blocked = true;
+        }
+    }
+    if (!blocked)
+        return 0;
+    return 1;
+}
+
+// FUNCTION: 0x007A3810
+int __cdecl CSSubActionHandler::HandleCreaturesInTheWay(CDataArrays *data, CCCreature *creature, Vector3 *direction,
+                                                        CreatureList *blockers)
+{
+    if (creature->ghost != 0)
+        return 0;
+    bool blocked = false;
+    CCArea *area = creature->Area();
+    if (area == 0)
+        return 0;
+    Math::Vector4f goal;
+    {
+        float length = Vector3::Length2D(&direction->x);
+        __declspec(align(16)) Vector3 unit;
+        Vector3::Normalized(&unit, direction);
+
+        float step;
+        goal.x = unit.x * (step = (s_blockerProbeStepMax < length ? s_blockerProbeStepMax : length));
+        goal.y = unit.y * step;
+        goal.z = step * unit.z;
+        goal.v = _mm_add_ps(creature->position.v, goal.v);
+    }
+    return ResolveBlockers(creature, blockers, goal, data, area, blocked);
+}
+
 // FUNCTION: 0x007A3A20
 void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, ECBase::ECDynArray<CCCreature *> *list)
 {

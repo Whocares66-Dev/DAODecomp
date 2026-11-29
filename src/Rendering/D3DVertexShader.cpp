@@ -1,16 +1,10 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include <d3dx9shader.h>
+#include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/ShaderConstantTable.h"
-class ID3DXConstantTable
-{
-  public:
-    virtual long __stdcall QueryInterface(void *, void **);
-    virtual unsigned long __stdcall AddRef();
-    virtual unsigned long __stdcall Release();
-};
-long __stdcall D3DXGetShaderConstantTable(const unsigned long *, ID3DXConstantTable **);
-long __stdcall D3DXCompileShaderFromFileW(const wchar_t *, const void *, void *, const char *, const char *,
-                                          unsigned long, ID3DXBuffer **, ID3DXBuffer **, ID3DXConstantTable **);
-void *__cdecl memcpy(void *, const void *, size_t);
+#include <string.h>
+
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
 // FUNCTION: 0x008740D0
 void D3DDriver::D3DVertexShader::OnDeviceReset(IDirect3DDevice9 *device)
@@ -154,8 +148,7 @@ D3DDriver::D3DVertexShader::~D3DVertexShader()
 D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const ECBase::ECString &entry,
                                             const ECBase::ECString &profile, IDirect3DDevice9 *dev,
                                             D3DGraphicsDriver *drv)
-    : D3DResetable(drv), stateCache((D3DStateCache *)((char *)drv + 0x1ac)), params(0), usesShaderSource(true),
-      constants(0)
+    : D3DResetable(drv), stateCache(&drv->stateCache), params(0), usesShaderSource(true), constants(0)
 {
     bytecodeCopy = 0;
     shader = 0;
@@ -172,7 +165,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
                                &errors, &table);
     if (errors)
         errors->Release();
-    ((ShaderConstantTable *)&params)->ReadParameters((D3DGraphicsDriver *)table);
+    reinterpret_cast<ShaderConstantTable *>(&params)->ReadParameters(table);
     table->Release();
     dev->CreateVertexShader((const unsigned long *)compiledBytecode->GetBufferPointer(), &shader);
     bytecodeCopy = 0;
@@ -182,8 +175,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
 // FUNCTION: 0x00874870
 D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long *bytecode, IDirect3DDevice9 *dev,
                                             D3DGraphicsDriver *drv)
-    : D3DResetable(drv), stateCache((D3DStateCache *)((char *)drv + 0x1ac)), params(0), usesShaderSource(false),
-      constants(0)
+    : D3DResetable(drv), stateCache(&drv->stateCache), params(0), usesShaderSource(false), constants(0)
 {
     device = dev;
     shader = 0;
@@ -192,8 +184,8 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long *bytecode, IDire
     dev->CreateVertexShader(bytecode, &shader);
     ID3DXConstantTable *table;
     D3DXGetShaderConstantTable(bytecode, &table);
-    ShaderConstantTable::ReadConstants((D3DGraphicsDriver *)table, &constants);
-    ((ShaderConstantTable *)&params)->ReadParameters((D3DGraphicsDriver *)table);
+    ShaderConstantTable::ReadConstants(table, &constants);
+    reinterpret_cast<ShaderConstantTable *>(&params)->ReadParameters(table);
     (table)->Release();
     unsigned int size;
     shader->GetFunction(0, &size);

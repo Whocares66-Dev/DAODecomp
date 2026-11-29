@@ -893,11 +893,11 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                         if (rec->unk177 == false)
                         {
                             OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
-                            ContentManager *t = of2->contentManager2;
+                            PRCGUIShared *t = of2->contentManager2;
                             _ReadWriteBarrier();
                             if (t != 0)
                             {
-                                typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
+                                typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
                                 reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(t, 0x63591);
                                 addInWarningShown = true;
                             }
@@ -1348,10 +1348,10 @@ void DADM::RetryInstall(int contentId)
     else if (EclipseGame::Get())
     {
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        ContentManager *context = features->contentManager2;
+        PRCGUIShared *context = features->contentManager2;
         if (context)
         {
-            typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
+            typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
             reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(context, 0x61daf);
         }
     }
@@ -1375,7 +1375,7 @@ void DADM::RetryDownload(int contentId)
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         if (features->contentManager2)
         {
-            typedef void(__thiscall * DialogCallback)(ContentManager *, unsigned int);
+            typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
             reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(features->contentManager2, 0x61daf);
         }
     }

@@ -1,3 +1,22 @@
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Math/Float4.h"
+
+typedef ECBase::ECDynArray<Math::Float4> VectorParameterArray;
+
+// These container operations are called out of line in the morph writer.
+template __declspec(noinline) __declspec(nothrow) void std::vector<float *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned>::_Tidy();
+template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
+template __declspec(noinline) __declspec(nothrow) void std::vector<VectorParameterArray *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
+
+template __forceinline ECBase::ECDynArray<float *>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<VectorParameterArray *>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<Math::Float4>::~ECDynArray();
+
 #include "GraphicsStructures/Morph.h"
 
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -12,10 +31,6 @@
 
 typedef GraphicsStructures::Morph::TargetMap::Map MorphTargetTable;
 
-template <> std::vector<ECBase::ECString>::~vector();
-template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
-{
-}
 template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 template <> void MorphTargetTable::_Mylist::clear();
 template <>
@@ -44,6 +59,19 @@ template <> __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 {
 }
+
+#include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Gff4/FlatFile.h"
+#include "Gff4/FlatRef.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialParameterNames.h"
+#include "TexManager/TextureManager.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Gff4/FlatListRef.h"
+#include "Math/Point4f.h"
+#include "Math/VectorUA4f.h"
 
 #include "Gff4/FlatFile.h"
 
@@ -374,5 +402,243 @@ Morph::~Morph()
     partNames.Clear(false);
     tintFileNames.Clear(false);
     targets.map.clear();
+}
+} // namespace GraphicsStructures
+
+namespace Gff4
+{
+
+static __forceinline void *FindField(FlatRef &ref, unsigned id)
+{
+    TemplateView view;
+    return ref.GetTemplateView(&view)->FindFieldById(id);
+}
+
+static __forceinline unsigned AllocateList(FlatRef &ref, const unsigned &index, unsigned count)
+{
+    FlatFile *file = ref.file;
+    return file->AllocStructArray(index, count, 0);
+}
+
+static __forceinline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
+{
+    FlatFile *file = ref.file;
+    return file->GetOffsetFirstRefAt(&out, offset);
+}
+
+static __forceinline void SetStringOffset(FlatRef &ref, void *field, const wchar_t *value)
+{
+    if (field)
+        ref.SetOffsetField(field, ref.file->AddString(&value));
+}
+
+static __forceinline void StringField(FlatRef &ref, unsigned id, const ECBase::ECString &text)
+{
+    TemplateView view;
+    void *field = ref.GetTemplateView(&view)->FindFieldById(id);
+    SetStringOffset(ref, field, text.c_str());
+}
+
+} // namespace Gff4
+
+namespace GraphicsStructures
+{
+static __forceinline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &names,
+                                             ECBase::ECDynArray<VectorParameterArray *> &arrays,
+                                             const ECBase::ECString &name, VectorParameterArray *values,
+                                             const Math::Float4 &value)
+{
+    values->push_back(value);
+    names.push_back(name);
+    arrays.push_back(values);
+}
+
+static __forceinline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString> &names,
+                                            ECBase::ECDynArray<VectorParameterArray *> &arrays,
+                                            const ECBase::ECString &name, VectorParameterArray *values)
+{
+    if (!values)
+        return false;
+    names.push_back(name);
+    arrays.push_back(values);
+    return true;
+}
+
+unsigned int GetVertexStride(VertexElement *);
+// FUNCTION: 0x0056CEF0
+void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates)
+{
+    ref->SetStringField(2, const_cast<ECBase::ECString *>(&name));
+    // SetVector4Field copies 16 aligned bytes. CopyXYZ writes only x, y and z.
+    Math::Vector4f position;
+    reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&translation);
+    {
+        Gff4::TemplateView view;
+        ref->SetVector4Field(ref->GetTemplateView(&view)->FindFieldById(4), &position.x);
+        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(0x1f4d), 0u);
+        if (vertexStream && hasVertexDeltas)
+        {
+            VertexElement *element = vertexDeclaration;
+            while (element->stream != -1)
+            {
+                if (element->type == 3 && element->usage == 0 && element->usageIndex == 0)
+                {
+                    unsigned int stride = GetVertexStride(element);
+                    void *data = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->LockBuffer(
+                        vertexStream, 0, vertexCount * stride, 2);
+                    if (data)
+                    {
+                        unsigned int offset = ref->file->AppendArray(vertexCount * stride / 4, data);
+                        ref->SetOffsetField(ref->GetTemplateView(&view)->FindFieldById(0x1f58), offset);
+                        ref->SetDwordField(ref->GetTemplateView(&view)->FindFieldById(0x1f4d), &vertexCount);
+                        D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->UnlockBuffer(vertexStream);
+                    }
+                    break;
+                }
+                ++element;
+            }
+        }
+    }
+    if (!material)
+        return;
+    const Map<unsigned, float> &floats = material->floatDefaults;
+    const Map<unsigned, Math::Float4> &vectors = material->vector4Defaults;
+    const Map<unsigned, VectorParameterArray> &arrays = material->vector4ArrayDefaults;
+    const Graphics::TextureParameterMap &textures = material->textureDefaults;
+    if (!floats.entries.size() && !arrays.entries.size() && !vectors.entries.size() && !textures.size())
+        return;
+    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
+    ECBase::ECDynArray<float *> floatValues(0);
+    ECBase::ECDynArray<ECBase::ECString> floatNames(0);
+    ECBase::ECDynArray<VectorParameterArray *> vectorValues(0);
+    ECBase::ECDynArray<ECBase::ECString> vectorNames(0);
+    ECBase::ECDynArray<ECBase::ECString> textureValues(0);
+    ECBase::ECDynArray<ECBase::ECString> textureNames(0);
+    ECBase::ECDynArray<unsigned> ownsVectorArray(0);
+    float *floatValue;
+    {
+        Map<unsigned, float>::Iterator it;
+        floats.Begin(it);
+        while (it.valid)
+        {
+            ECBase::ECString parameterName(*static_cast<const ECBase::ECString *>(names->GetName(floats.Key(it))));
+            floatValue = material->FindFloatParameter(&parameterName);
+            if (floatValue)
+            {
+                floatNames.push_back(parameterName);
+                floatValues.push_back(floatValue);
+            }
+            floats.Next(it);
+        }
+    }
+    {
+        Map<unsigned, Math::Float4>::Iterator it;
+        vectors.Begin(it);
+        while (it.valid)
+        {
+            ECBase::ECString parameterName(*static_cast<const ECBase::ECString *>(names->GetName(vectors.Key(it))));
+            Math::Float4 *value = static_cast<Math::Float4 *>(material->FindVector4Parameter(&parameterName));
+            if (value)
+            {
+                // A single vector uses the same list format as an array parameter.
+                AddVectorParameter(vectorNames, vectorValues, parameterName, new VectorParameterArray(0), *value);
+                ownsVectorArray.push_back(1u);
+            }
+            vectors.Next(it);
+        }
+    }
+    {
+        Map<unsigned, VectorParameterArray>::Iterator it;
+        arrays.Begin(it);
+        while (it.valid)
+        {
+            ECBase::ECString parameterName(*static_cast<const ECBase::ECString *>(names->GetName(arrays.Key(it))));
+            VectorParameterArray *values = material->FindVector4ArrayParameter(&parameterName);
+            if (AddArrayParameter(vectorNames, vectorValues, parameterName, values))
+                ownsVectorArray.push_back(0u);
+            arrays.Next(it);
+        }
+    }
+    {
+        TextureParameterIterator it;
+        BeginTextureParameters(textures, it);
+        while (it.valid)
+        {
+            ECBase::ECString parameterName(
+                *static_cast<const ECBase::ECString *>(names->GetName(TextureParameterKey(textures, it))));
+            const Multithreading::SynchSafePointer<Graphics::Texture> &value =
+                material->GetTextureParameter(&parameterName);
+            if (value.target)
+            {
+                const ECBase::ECString &resourceName = TexManager::TextureManager::Get()->FindNameByTexture(value);
+                if (resourceName.GetLength())
+                {
+                    textureNames.push_back(parameterName);
+                    textureValues.push_back(resourceName);
+                }
+            }
+            NextTextureParameter(textures, it);
+        }
+    }
+    unsigned offset = AllocateList(*ref, templates.factor, floatValues.size());
+    ref->SetOffsetField(FindField(*ref, 0x59de), offset);
+    Gff4::FlatListRef list;
+    GetList(*ref, list, offset);
+    for (unsigned i = 0; i < floatValues.size(); ++i)
+    {
+        Gff4::FlatRef item;
+        Gff4::TemplateView view;
+        list.GetElement(item, i, view);
+        StringField(item, 2, floatNames[i]);
+        float *factor = floatValues[i];
+        item.SetFloatField(FindField(item, 0x59df), factor);
+    }
+    offset = AllocateList(*ref, templates.position, textureValues.size());
+    ref->SetOffsetField(FindField(*ref, 0x59dc), offset);
+    {
+        Gff4::FlatListRef temp;
+        list = *GetList(*ref, temp, offset);
+    }
+    for (unsigned i = 0; i < textureValues.size(); ++i)
+    {
+        Gff4::FlatRef item;
+        Gff4::TemplateView view;
+        list.GetElement(item, i, view);
+        StringField(item, 2, textureNames[i]);
+        StringField(item, 0x59db, textureValues[i]);
+    }
+    offset = AllocateList(*ref, templates.vector, vectorValues.size());
+    ref->SetOffsetField(FindField(*ref, 0x59dd), offset);
+    {
+        Gff4::FlatListRef temp;
+        list = *GetList(*ref, temp, offset);
+    }
+    for (unsigned i = 0; i < vectorValues.size(); ++i)
+    {
+        Gff4::FlatRef item;
+        Gff4::TemplateView view;
+        list.GetElement(item, i, view);
+        StringField(item, 2, vectorNames[i]);
+        Math::Point4f *buffer = new Math::Point4f[vectorValues[i]->size()];
+        for (unsigned j = 0; j < vectorValues[i]->size(); ++j)
+        {
+            const Math::VectorUA4f value(&(*vectorValues[i])[j]);
+            buffer[j].x = value.x;
+            buffer[j].y = value.y;
+            buffer[j].z = value.z;
+            buffer[j].w = value.w;
+        }
+        unsigned blob = item.file->AddBlob16(vectorValues[i]->size(), buffer);
+        item.SetOffsetField(FindField(item, 0x11), blob);
+        delete[] buffer;
+    }
+    for (unsigned i = 0; i < ownsVectorArray.size(); ++i)
+    {
+        if (ownsVectorArray[i])
+        {
+            delete vectorValues[i];
+            vectorValues[i] = 0;
+        }
+    }
 }
 } // namespace GraphicsStructures

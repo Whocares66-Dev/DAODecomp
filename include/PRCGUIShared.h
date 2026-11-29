@@ -61,6 +61,8 @@ class PRCGUIShared : public SmartData::SmartObject
     bool HandleMessage(const ::SetOfferSeenMessage &message);
     bool HandleMessage(const ::UpdateGameMessage &message);
 
+    bool ShowInstallContentPopup(); // 0x004B2CE0
+
     unsigned char flag58;
 };
 

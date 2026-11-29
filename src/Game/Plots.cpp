@@ -37,7 +37,7 @@ bool Plots::GetStoredFlag(const unsigned int *words, unsigned int flag)
 }
 
 // FUNCTION: 0x0075BCA0
-bool __stdcall Plots::IsPlotGroupType(int entryType)
+bool Plots::IsPlotGroupType(int entryType)
 {
     return entryType == 0xe;
 }

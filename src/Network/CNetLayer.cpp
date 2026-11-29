@@ -1266,6 +1266,91 @@ int CNetLayer::Shutdown()
     return 1;
 }
 
+static inline bool AcceptsTargetMinusNine(const CNetLayerPlayerInfo *info)
+{
+    return info->unk28 == 1;
+}
+// FUNCTION: 0x00A349D0
+int CNetLayer::QueueFragmentedMessage(int target, void *data, unsigned int length, unsigned int flags)
+{
+    unsigned int fragments = 1;
+    unsigned int countLength = length;
+    unsigned int available = DAT_00B58E08 - DAT_00B58E10;
+    while (countLength > available)
+    {
+        countLength -= DAT_00B58E08;
+        countLength += DAT_00B58E10;
+        ++fragments;
+    }
+    if (fragments == 1)
+        return QueueOutgoingMessage(target, data, length, flags);
+
+    // A clear bit 2 selects channel 1.
+    unsigned char inverted = static_cast<unsigned char>(~flags);
+    int channel = inverted >> 2;
+    if (channel & 1)
+        channel = 1;
+    else
+        channel = 0;
+    unsigned char *frame = reinterpret_cast<unsigned char *>(pad_42D54);
+    unsigned int fragment = 0;
+    unsigned int remaining = length;
+    while (remaining > 0)
+    {
+        unsigned int header = DAT_00B58E10;
+        memset(frame, 0, header);
+        if (fragment == 0)
+        {
+            if (flags & 0x10)
+                frame[7] |= 4;
+            if (flags & 0x20)
+                frame[7] |= 1;
+            frame[7] |= 2;
+            frame[8] = static_cast<unsigned char>(static_cast<unsigned short>(fragments) >> 8);
+            frame[9] = static_cast<unsigned char>(fragments);
+        }
+        if (channel == 1)
+            frame[7] |= 8;
+        unsigned int count = DAT_00B58E08 - header;
+        if (count > remaining)
+            count = remaining;
+        if (count > 0)
+            memcpy(pad_42D54 + header, static_cast<char *>(data) + (length - remaining), count);
+        header += count;
+        remaining -= count;
+
+        for (unsigned int i = 0; i < 4; ++i)
+        {
+            CNetLayerWindow &window = windows[i];
+            const int &player = window.connectionId;
+            if (player == target ||
+                (player != -2 &&
+                 ((window.inUse == 1 && target == -1) ||
+                  (target == -9 && AcceptsTargetMinusNine(static_cast<CNetLayerPlayerInfo *>(GetPlayerInfo(player)))))))
+            {
+                if (fragment == 0)
+                {
+                    if (channel == 1)
+                    {
+                        QueueFrame(i, 1, window.frame1, window.frame1Length, 1);
+                        window.frame1Length = 0;
+                    }
+                    else
+                    {
+                        QueueFrame(i, channel, window.frame0, window.frame0Length, 1);
+                        window.frame0Length = 0;
+                    }
+                    window.StartSendTimer();
+                }
+                QueueFrame(i, channel, frame, header, 1);
+            }
+        }
+        memset(frame, 0, sizeof(pad_42D54));
+        ++fragment;
+    }
+    return 1;
+}
+
 // FUNCTION: 0x00A34BE0
 int CNetLayer::SendDatagram(int endpointId, void *data, unsigned int length, int kind, int port)
 {

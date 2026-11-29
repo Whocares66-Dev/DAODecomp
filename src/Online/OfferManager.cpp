@@ -1369,7 +1369,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
             if (EclipseGame::Get() != 0)
             {
                 ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-                ContentManager *dialogContext = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
+                PRCGUIShared *dialogContext = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
                 if (cm && dialogContext)
                 {
                     if (success)
@@ -1389,7 +1389,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                             g->CloseScene(0x3d);
                         }
                     }
-                    typedef void(__thiscall * ShowDialog)(ContentManager *, unsigned int);
+                    typedef void(__thiscall * ShowDialog)(PRCGUIShared *, unsigned int);
                     reinterpret_cast<ShowDialog>(&GUI::ShowDialogBoxOk)(dialogContext, dialog);
                 }
             }

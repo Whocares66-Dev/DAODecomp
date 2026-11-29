@@ -2145,3 +2145,79 @@ void GameModeLoading::AreaLoadSteps()
     }
     }
 }
+
+#include "GameModeLoading.h"
+#include "GameModeLoadingState.h"
+#include "CClientExoApp.h"
+#include "CCPlayer.h"
+#include "CCParty.h"
+#include "CCModule.h"
+#include "CSAreaList.h"
+#include "CCCreature.h"
+#include "CCArea.h"
+#include "MovementPath.h"
+#include "MovementParameters.h"
+#include "PartyFollow.h"
+
+// FUNCTION: 0x006C73C0
+void GameModeLoading::PlaceParty()
+{
+    CCPlayer *player = g_clientExoApp->player;
+    if (!player || !player->party)
+        return;
+    CCParty *party = player->party;
+    CSAreaList *list = g_clientExoApp->GetModule()->areaList;
+    CCArea *area = reinterpret_cast<CCArea *>(list->FindArea(&arrivalPoint.areaTag));
+    ECBase::ECDynArray<unsigned> &ids = *party->poolMembers.GetValueAddress();
+    Pathfinding::Vector4f &arrivalPos = arrivalPoint.position;
+    Pathfinding::Vector4f &arrivalDir = arrivalPoint.facing;
+    unsigned count = ids.InlineSize();
+    unsigned controlled = !g_clientExoApp ? -1 : g_clientExoApp->GetControlledCreatureId();
+    unsigned char loaded = state->loadedFromSave;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        CCCreature *creature = g_clientExoApp->GetCreatureById(ids[i]);
+        if (creature)
+        {
+            unsigned id = creature->CGameObject_data.Get();
+            creature->Movement()->parameters->moverId = id;
+            creature->movementController.HardStop();
+            creature->Movement()->Clear();
+            if (party->IsInParty(creature->CGameObject_data.Get()))
+                creature->Play(1, 1.0f, -2.0f, 1);
+
+            Pathfinding::Vector4f position(0, 0, 0), safe(0, 0, 0), facing(0, 0, 0);
+            if (!loaded && party->activePartyIds.VectorContains(ids[i]))
+            {
+                if (creature->CGameObject_data.Get() != controlled)
+                {
+                    unsigned follower = creature->CGameObject_data.Get();
+                    int slot = party->GetFollowerSlot(follower, controlled);
+                    PartyFollow::SlotLocation(controlled, &arrivalPos.x, &arrivalDir.x, slot, creature, area,
+                                              &position.x, 1);
+                }
+                else
+                {
+                    position = arrivalPos;
+                }
+                facing = arrivalDir;
+            }
+            else
+            {
+                if (!loaded)
+                    creature->SetActive(0);
+                position = creature->position;
+                facing = creature->orientation;
+            }
+
+            if (!creature->IsActive() || loaded ||
+                !area->GetSafeLocation(&position, 20.0f, creature->Movement(), 1, &safe, true, 0, 0.0f))
+                safe = position;
+            creature->SetLocation(area, &safe, 0);
+            creature->SetOrientation(&facing.v);
+        }
+    }
+    CCModule *module = g_clientExoApp->GetModule();
+    module->arrival = &arrivalPoint;
+    g_clientExoApp->RefreshAreaCreatureLightSubsets(area);
+}

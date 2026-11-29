@@ -67,7 +67,6 @@ class ContentManager : public SmartData::SmartObject
     void RemoveDownloadingContent(void *contentId);                         // 0x004AB7C0
     void SelectPurchaseOffer(void *offerId);                                // 0x004AB430
     void SetWalletBalance(int value);                                       // 0x004A9550
-    bool ShowInstallContentPopup();                                         // 0x004B2CE0
     void ShowPendingPopup();                                                // 0x004AA820
     int UpdateDownloadProgress(ECBase::ECString *contentId, int status, int percent, int requestId, bool update,
                                bool refresh); // 0x004B07C0
