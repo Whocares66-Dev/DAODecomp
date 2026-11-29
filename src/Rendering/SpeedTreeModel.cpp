@@ -80,6 +80,188 @@ void SpeedTreeModel::SetEnabled(bool enabled)
     flags = flags | 0x4000000;
 }
 
+static const unsigned int leafElementSize = 4 * sizeof(unsigned short);
+
+// FUNCTION: 0x0052C0A0
+void SpeedTreeModel::BuildLeafVertexElements(unsigned int kind)
+{
+    int lodCount = GetNumLeafLodLevels();
+    KindGeometry *geometry = 0;
+    int elementCount = 0;
+    switch (kind)
+    {
+    case 4:
+        geometry = &leafCardGeometry;
+        elementCount = 7;
+        break;
+    case 8:
+        geometry = &leafMeshGeometry;
+        elementCount = 9;
+        break;
+    }
+
+    GetGeometry(geometry->sdkGeometry, 4);
+    geometry->vertexSize = 0;
+
+    if ((flags & 0x08000000) == 0)
+    {
+        leafCardGeometry.vertexCount = 0;
+        leafMeshGeometry.vertexCount = 0;
+        field_0xAB8 = 0;
+        lodCounts = new int[lodCount];
+
+        for (int lod = 0; lod < lodCount; ++lod)
+        {
+            const LeafLod &leaves = geometry->sdkGeometry.leafLods[lod];
+            lodCounts[lod] = 0;
+            for (int leaf = 0; leaf < static_cast<int>(leaves.numLeaves); ++leaf)
+            {
+                const LeafCard *card = &leaves.cards[leaves.cardIndices[leaf]];
+                const LeafMesh *mesh = card->mesh;
+                if (mesh == 0 || mesh->indexCount <= 2)
+                {
+                    leafCardGeometry.vertexCount += 6;
+                    lodCounts[lod] += 2;
+                }
+                else
+                {
+                    leafMeshGeometry.vertexCount += mesh->vertexCount;
+                    field_0xAB8 += mesh->indexCount;
+                }
+            }
+        }
+
+        flags |= 0x08000000;
+        if (leafMeshGeometry.vertexCount != 0)
+        {
+            field_0xABC = new int[field_0xAB8];
+            field_0xAC0 = new int[lodCount];
+        }
+    }
+
+    if (geometry->vertexCount != 0)
+    {
+        kindMask |= kind;
+        VertexElement *elements = new VertexElement[elementCount];
+
+        int offset = 0;
+        int texCoord = 0;
+        elements[0].type = D3DDECLTYPE_FLOAT16_4;
+        elements[0].usage = D3DDECLUSAGE_POSITION;
+        elements[0].method = D3DDECLMETHOD_DEFAULT;
+        elements[0].offset = offset;
+        elements[0].stream = 0;
+        elements[0].usageIndex = 0;
+        offset += leafElementSize;
+        geometry->vertexSize += leafElementSize;
+
+        elements[1].type = D3DDECLTYPE_FLOAT16_4;
+        elements[1].usage = D3DDECLUSAGE_NORMAL;
+        elements[1].method = D3DDECLMETHOD_DEFAULT;
+        elements[1].offset = offset;
+        elements[1].stream = 0;
+        elements[1].usageIndex = 0;
+        offset += leafElementSize;
+        geometry->vertexSize += leafElementSize;
+
+        if (kind == 8)
+        {
+            elements[2].type = D3DDECLTYPE_FLOAT16_4;
+            elements[2].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[2].method = D3DDECLMETHOD_DEFAULT;
+            elements[2].offset = offset;
+            elements[2].stream = 0;
+            elements[2].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+
+            elements[3].type = D3DDECLTYPE_FLOAT16_4;
+            elements[3].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[3].method = D3DDECLMETHOD_DEFAULT;
+            elements[3].offset = offset;
+            elements[3].stream = 0;
+            elements[3].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+
+            elements[4].type = D3DDECLTYPE_FLOAT16_4;
+            elements[4].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[4].method = D3DDECLMETHOD_DEFAULT;
+            elements[4].offset = offset;
+            elements[4].stream = 0;
+            elements[4].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+
+            elements[5].type = D3DDECLTYPE_FLOAT16_4;
+            elements[5].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[5].method = D3DDECLMETHOD_DEFAULT;
+            elements[5].offset = offset;
+            elements[5].stream = 0;
+            elements[5].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+
+            elements[6].type = D3DDECLTYPE_FLOAT16_4;
+            elements[6].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[6].method = D3DDECLMETHOD_DEFAULT;
+            elements[6].offset = offset;
+            elements[6].stream = 0;
+            elements[6].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+        }
+        else
+        {
+            elements[2].type = D3DDECLTYPE_FLOAT16_4;
+            elements[2].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[2].method = D3DDECLMETHOD_DEFAULT;
+            elements[2].offset = offset;
+            elements[2].stream = 0;
+            elements[2].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+
+            elements[3].type = D3DDECLTYPE_FLOAT16_4;
+            elements[3].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[3].method = D3DDECLMETHOD_DEFAULT;
+            elements[3].offset = offset;
+            elements[3].stream = 0;
+            elements[3].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+
+            elements[4].type = D3DDECLTYPE_FLOAT16_4;
+            elements[4].usage = D3DDECLUSAGE_TEXCOORD;
+            elements[4].method = D3DDECLMETHOD_DEFAULT;
+            elements[4].offset = offset;
+            elements[4].stream = 0;
+            elements[4].usageIndex = texCoord;
+            offset += leafElementSize;
+            ++texCoord;
+            geometry->vertexSize += leafElementSize;
+        }
+
+        elements[elementCount - 2].type = D3DDECLTYPE_FLOAT16_4;
+        elements[elementCount - 2].stream = 0;
+        elements[elementCount - 2].usage = D3DDECLUSAGE_TEXCOORD;
+        elements[elementCount - 2].method = D3DDECLMETHOD_DEFAULT;
+        elements[elementCount - 2].offset = offset;
+        elements[elementCount - 2].usageIndex = texCoord;
+        geometry->vertexSize += leafElementSize;
+
+        elements[elementCount - 1].stream = -1;
+        geometry->vertexElements = elements;
+    }
+}
+
 } // namespace GraphicsStructures
 
 namespace GraphicsStructures
