@@ -61,7 +61,16 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      - **Out-of-line library/template calls**: Use explicit specializations (`template<> void std::vector<T>::push_back(const T&);` or `template<> T& ECBase::ECDynArray<T>::operator[](unsigned int);`) instead of stand-in wrappers. If the caller ALSO relies on the optimizer seeing the body (not treating an out-param/iterator as escaped), use `template<> inline __declspec(noinline) ... { /* real body */ }`.
      - **Custom calling conventions / callee-register preservation**: NOT `/GL` — VC8 does intra-TU custom calling conventions when a callee's body is defined earlier in the same `.cpp` file. Define the partner function above its caller in `candidate.cpp` (or test inside the class's consolidated `.cpp` TU, or file `SAMEUNIT: <partner_addr>` if the partner is already in another TU).
 
-   - **Bag of Tricks for Closing Score 1–20 Gaps** (when size & references match and only 1–20 bytes of registers, stack slots, SIB, SSE, or instruction order differ — work through these systematically, 1 change per check, reverting regressions):
+   - **Bag of Tricks for Closing Score 1–20 Gaps** (when size & references match and only 1–20 bytes of registers, stack slots, SIB, SSE, or instruction order differ — work through these systematically, 1 change per check, reverting regressions; see also `docs/compiler_tips.md` Waves LF1 & LT22–LT28):
+     0. **Proven High-Leverage Levers (Waves LF1 & LT22–LT28)**:
+        - **Own-TU mod/ref & dropping bodiless `template <>` declarations:** Drop bodiless `template <> void std::vector<T>::push_back(...)` / `_Tidy()` declarations hiding template bodies (`CCParty::Add`, `ItemLocation::Add`, `BuildBillboards`), and test inside a copy of the owning consolidated TU (`EffectsManager::ApplyAreaOfEffect`, `CSSubActionHandler::Drive`).
+        - **Visible `inline __declspec(noinline)` COMDAT template getters** (`SmartData::Attribute<bool/unsigned int>::Get()`, `vector<unsigned int>::size()`): enables VC8 register preservation (`StatsFloaty::Update`, `PerformActionOnTarget`, `SoundOcclusionCache::Query`). Note: for non-template class methods, VC8 may defer `inline __declspec(noinline)` until after callers — real non-inline SAMEUNIT above caller gives full call-effect analysis (`LoadTileLevel`).
+        - **`/EHsc` TU-wide nothrow inference:** If consolidating a nothrow callee (e.g. calling only `extern "C"` CRT `fmod`) drops a constructor's EH frame, the callee belonged to a separate original TU (`SpeedTreeInstance_2.cpp`).
+        - **Bit-field typing for `fimul`:** `unsigned int field : 16` emits `fimul` on `movzx`; `unsigned short` always emits `fild + fmulp` (`ModelAnimationTree::Entry::FireEvents`).
+        - **`const float &` x87/FMUL ordering:** Passing a float by `const float &` to a `__forceinline` helper stops commutative `FMUL` canonicalization (`ApplyFillTexture`); reading a struct float via `const float &` earlier stops x87 CSE compare reversal (`GrowBoundsByInstance`).
+        - **Scalar-replaced copy via scoped `tmp`:** `Make(&tmp); list = tmp;` keeps `list` non-escaped and fixes load + SIB `[offset+data]` order (`ReadMesh`).
+        - **True declaration order + POD-vs-EH scope ranges:** VC8 sorts equal-weight locals by an unstable permutation of declaration order (use true ctor order & lexical `{}` scopes, not artificial structs) and starts POD packing at the enclosing scope's first EH object (`ParseEntitlementListResponse`, `CCArea::WriteToSave`, `BuildBillboards`).
+        - **Named pointer/bool phase tie-breaks & return-by-value temporaries:** A named pointer before a store (`OnLoginSuccess`), named attribute pointers before chained calls (`CCParty::CCParty`), return-by-value vector/struct temporaries (`UpdateTerrainTilt`), and down/up `static_cast<Derived&>(*p).virt()` for MI vcalls (`AnimModelLods::ReloadModel`).
      1. **Commutative operand & SIB swaps (`[ecx+eax]` vs `[eax+ecx]`, `xmm0`/`xmm1`, `fld` order, `cmp a, b` vs `cmp b, a`)**:
         - Swap operands in `a + b`, `a * b`, `a == b`, `a != b`.
         - For SSE/x87 accumulators (`F32vec4` / `Vector4f` / `float`), switch between `acc = acc + term` and compound `acc += term` (compound `+=` keeps `acc` in `xmm0`, e.g. `0x0073E7F0`).
@@ -102,9 +111,13 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      ```
      and run `python tools/daocheck.py` on the class's existing `.cpp` TU (if one exists) to ensure 0 regressions.
 
-5. **Budget & Bailout Discipline**:
-   - Default budget: **max 10 `daocheck` runs per function** (up to 15 if within 20 score points of a match and actively making progress).
-   - **Bail out after 5 consecutive non-improving checks** (neither lower score nor later `first at +0x...` offset). Do not burn turns spinning on a stuck register swap.
+5. **Budget & Compiler Forensics Discipline**:
+   - **Time- and hypothesis-driven budget (NOT an arbitrary check cap):** Keep working through your wave time window (typically up to ~20–25 minutes within a 30-minute wave) as long as you have genuinely distinct structural, header, TU-visibility, or compiler-forensics hypotheses to test. Do **not** stop early at 10 or 25 checks — hard VC8 SP1 register/slot locks routinely take 40–250+ checks, especially with scripted sweeps.
+   - **Switch to compiler forensics when surface edits plateau** (do not burn turns on shallow line shuffles or `volatile` crutches):
+     1. Test inside a copy of the owning consolidated TU (`src/<Subsys>/<Class>.cpp`) — check both missing SAMEUNIT bodies (or bodiless `template <>` declarations hiding template bodies) AND extra bodies that belonged to a separate original TU (`/EHsc` nothrow inference).
+     2. Write a minimal 10–20 line VC8 micro-reproducer in `scratch/<ADDR>/` and inspect `/FAs` assembly/symbol layouts to isolate *why* VC8 chose a specific instruction, stack slot, or register (`fimul` vs `fild+fmulp`, `/GS` hoisting, POD-vs-EH ranges, unstable declaration-order slot sort, x87 CSE order).
+     3. Script small Python sweeps (20–100 clean C++ structural hypotheses) against `daocheck.py` to break register/slot locks quickly.
+   - Give up only once you approach the end of your time budget or have thoroughly ruled out all distinct mechanisms, recording exact negative findings so the next agent does not repeat them.
 
 6. **File EVERY Attempt via `tools/accept.py`**:
    - **On MATCH**:

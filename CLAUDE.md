@@ -2,7 +2,7 @@
 
 A byte-accurate decompilation of Dragon Age: Origins, `DAOrigins.exe` GOG 1.05.13263.0 (the PDB path says `DragonAge.pdb`): C++ that compiles with Visual C++ 2005 SP1 to the same bytes as the original, one function at a time. Modelled on the Fallout: New Vegas decompilation (`C:\modding\fnv_decomp`; its comparer is the base of `tools/coff.py`) and the f3decomp agent workflow (https://f3decomp.com/agents.md). This project is licensed under GPL 3.0; see `LICENSE`.
 
-- **Agents decompiling a function:** `AGENTS.md` is the whole procedure. `docs/compiler_tips.md` is what we know about the compiler.
+- **Agents decompiling a function:** `docs/DECOMP_AGENT.md` is the canonical decompilation procedure (with `AGENTS.md` kept in sync for tool/CLI entry points), and `docs/compiler_tips.md` is what we know about VC8 SP1.
 - **Coordinating** (picking work, running agents, filing results, improving tools): this file.
 
 ## What is where
