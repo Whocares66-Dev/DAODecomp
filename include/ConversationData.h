@@ -34,7 +34,7 @@ class ConversationData : public SmartData::SmartObject
     // re-stores them. (implicit) virtual ~ConversationData(); // override slot 4,
     // 0x0068EE70
 
-    void SetTextAndHasVO(const ECBase::ECString &text, int hasVO);                  // 0x0068CBD0
+    void SetTextAndHasVO(const ECBase::ECString &text, bool hasVO);                 // 0x0068CBD0
     void AddResponse(const ECBase::ECString &text, int icon);                       // 0x00690670
     void ClearResponses();                                                          // 0x00690700
     void RegisterHandler_SelectResponseMessage();                                   // 0x00690310

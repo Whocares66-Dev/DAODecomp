@@ -79,7 +79,7 @@ class GameModeDialog : public GameMode
     void RegisterHandler_SelectResponseMessage();                                     // 0x0068F0F0
     void RegisterHandler_SkipDialogMessage();                                         // 0x0068F1F0
     void ResetConversationState();                                                    // 0x0068F420
-    void SetNPCLine(const ECBase::ECString &text, int hasVO);                         // 0x0068CED0
+    void SetNPCLine(const ECBase::ECString &text, bool hasVO);                        // 0x0068CED0
     void ShowLine(unsigned int speakerId, int lineId);                                // 0x0068E250
     void ShowResponses(std::vector<unsigned int> *replies,
                        bool continueWaits);                                   // 0x00690B70

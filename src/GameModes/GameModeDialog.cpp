@@ -10,7 +10,12 @@ template <> const std::ctype<wchar_t> &__cdecl std::use_facet<std::ctype<wchar_t
 #include "C2DASource.h"
 #include "CCArea.h"
 #include "CCCreature.h"
+#include "CCModule.h"
 #include "CCObject.h"
+#include "CScriptEvent.h"
+#include "ConversationLine.h"
+#include "LodManager.h"
+#include "LookAt.h"
 #include "EC/ChunkManager.h"
 #include "Graphics/ICamera.h"
 #include "Graphics/ISceneInstance.h"
@@ -208,7 +213,7 @@ ECBase::ECString GameModeDialog::GetReplyIconLabel(int icon)
 }
 
 // FUNCTION: 0x0068CED0
-void GameModeDialog::SetNPCLine(const ECBase::ECString &text, int hasVO)
+void GameModeDialog::SetNPCLine(const ECBase::ECString &text, bool hasVO)
 {
     conversationData.SetTextAndHasVO(text, hasVO);
 }
@@ -513,6 +518,211 @@ void GameModeDialog::Update(float dt)
         }
     }
     GameMode::Update(dt);
+}
+
+extern LodManager g_lodManager;
+
+static __forceinline void ExpandMin(Math::Vector4f &dst, const Math::Vector4f &other)
+{
+    dst.v = _mm_min_ps(dst.v, other.v);
+}
+
+static __forceinline void ExpandMax(Math::Vector4f &dst, const Math::Vector4f &other)
+{
+    dst.v = _mm_max_ps(dst.v, other.v);
+}
+
+static __forceinline unsigned int GetObjectId(CGameObject *object)
+{
+    return object->CGameObject_data.Get();
+}
+
+// FUNCTION: 0x0068E250
+void GameModeDialog::ShowLine(unsigned int speaker, int line)
+{
+    static float s_replyLeadSeconds = 0.3f;
+    static float s_noVoiceLineSeconds = 1.0f;
+    if (depthOfFieldEffect)
+    {
+        Renderer::FrameBufferEffect *effect = depthOfFieldEffect;
+        g_screenFrameBufferEffects.effects.RemoveValue(effect);
+    }
+    Math::Vector4f position;
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    cameraRig->StartLookAt(-1, &position.v, 0);
+    if (!lineHasCut && speakerId != -1)
+    {
+        CGameObject *gameObject = g_clientExoApp->GetGameObjectById(speakerId);
+        if (gameObject)
+        {
+            CCObject *previous = reinterpret_cast<CCObject *>(gameObject->AsObject());
+            if (previous)
+                static_cast<SEffectsHolder *>(previous)->GetAnimation()->StopVoice(true, skipped);
+        }
+    }
+    LocString name;
+    LocString text = conversation->GetLineLocString(line);
+    CCObject *object = g_clientExoApp->GetObjectById(speaker);
+    if (object)
+        object->nameAttribute.GetValueAddress()->CopyTo(&name);
+    g_clientExoApp->GetJournal()->AddConversationLine(name.stringId, text.stringId);
+    shownLine = line;
+    speakerId = speaker;
+    revertAnim = false;
+    if (lineCutscene)
+    {
+        cameraRig->SetPosition(&cameraRig->finalPosition, 0.0f, 0);
+        cameraRig->SetOrientation(&cameraRig->orientation, 0.0f, 0);
+        if (lineCutscene)
+        {
+            delete lineCutscene;
+            lineCutscene = 0;
+        }
+    }
+    bool hasVoice = false;
+    ECBase::ECString tag(L"");
+    ECBase::ECString speakerName(L"");
+    if (forced)
+    {
+        ECBase::ECString display;
+        display = *text.GetText();
+        ECBase::ECString texture((const wchar_t *)conversation->GetLineSlideShowTexture(line));
+        conversationData.picture.Set(texture);
+        SetNPCLine(display, false);
+    }
+    else
+    {
+        ECBase::ECString texture((const wchar_t *)conversation->GetLineSlideShowTexture(line));
+        lineCutscene = conversation->MakeLineCutscene(line);
+        if (lineCutscene)
+        {
+            cameraRig->SetCutscenePlayer(lineCutscene);
+            lineHasCut = true;
+            lineCutscene->SetStageByTag(ECBase::ECString((const wchar_t *)conversation->GetLineStageName(line)));
+            lineCutscene->Start();
+            lineCutscene->GetStageBounds(&boundsMin, &boundsMax);
+            if (lineCutscene->playUntilVoCompletes && conversation->IsLineNoVOIngame(line))
+                lineTimer = s_noVoiceLineSeconds;
+            else
+            {
+                float runtime = lineCutscene->runTime;
+                lineTimer = runtime;
+            }
+        }
+        else
+        {
+            lineHasCut = false;
+            conversation->AddParticipant(speaker);
+            CCCreature *partner = static_cast<CCCreature *>(GetCameraPartner());
+            if (partner)
+                conversation->AddParticipant(GetObjectId(partner));
+            conversation->RemoveMarkedParticipants();
+            conversation->ReleaseAllParticipants(false);
+            CCCreature *creature = 0;
+            if (object)
+                creature = object->GetCreature();
+            if (partner)
+            {
+                partner->SetLookAtTarget(speaker, 1);
+                partner->GetLookAt()->Enable();
+                partner->GetLookAt()->ClearEyeOffsetRotation();
+                partner->GetLookAt()->keepEyeOffsetRotation = true;
+            }
+            if (creature && partner)
+            {
+                creature->SetLookAtTarget(GetObjectId(partner), 1);
+                creature->GetLookAt()->Enable();
+                creature->GetLookAt()->ClearEyeOffsetRotation();
+                LookAt *creatureLookAt = creature->GetLookAt();
+                creatureLookAt->keepEyeOffsetRotation = true;
+            }
+            g_screenFrameBufferEffects.Add(depthOfFieldEffect, 1);
+            PlaceDialogueCamera();
+            do
+                g_lodManager.Update(1000.0f);
+            while (g_lodManager.updatePending);
+            if (object)
+            {
+                CClientExoApp *app = g_clientExoApp;
+                if (creature && app)
+                {
+                    CCModule *module = app->GetModule();
+                    if (module)
+                    {
+                        CScriptEvent *ev = new CScriptEvent();
+                        ev->type = ScriptConst::EVENT_TYPE_CREATURE_ENTERS_DIALOGUE;
+                        ev->creator = GetObjectId(creature);
+                        ev->SetObject(0, GetObjectId(creature));
+                        ev->target = GetObjectId(module);
+                        unsigned int target = GetObjectId(module);
+                        unsigned int caller = GetObjectId(creature);
+                        AIMaster *ai = app->aiMaster;
+                        ai->DeliverNow(caller, target, 10, ev);
+                    }
+                }
+                speakerName = *object->nameAttribute.GetValueAddress()->GetText();
+                ECBase::ECString faceAnim, faceGroup, eventPath;
+                ECBase::ECString bank((const wchar_t *)conversation->GetVOBank());
+                faceAnim = bank;
+                Conversation::BuildVoiceOverName(text.stringId, bank, &eventPath, &faceGroup);
+                faceAnim = faceGroup;
+                if (!conversation->IsLineNoVOIngame(line))
+                {
+                    int nonZero = (EclipseGame::Get()->captureFrameRate != 0.0f) ? 1 : 0;
+                    object->GetAnimation()->PlayVoice(faceAnim, faceGroup, eventPath, (unsigned char)nonZero == 0,
+                                                      false, 0);
+                }
+                hasVoice = object->GetAnimation()->HasVoice();
+                if (conversation->IsLineNoVOIngame(line))
+                    lineTimer = s_noVoiceLineSeconds;
+                else
+                    lineTimer = object->GetAnimation()->GetVoiceLength();
+                int animation = reinterpret_cast<ConversationLine *>(conversation)->GetAnimation(line);
+                if (animation != -1)
+                    object->Play(animation, 1.0f, -2.0f, 1);
+                revertAnim = reinterpret_cast<ConversationLine *>(conversation)->GetRevertAnim(line);
+                tag = object->tagText;
+                CCObject *other = static_cast<CCObject *>(GetCameraPartner());
+                if (other)
+                {
+                    position.x = object->position.x;
+                    position.y = object->position.y;
+                    position.z = object->position.z;
+                    Math::Vector4f otherPosition;
+                    otherPosition.x = other->position.x;
+                    otherPosition.y = other->position.y;
+                    otherPosition.z = other->position.z;
+                    boundsMin.v = position.v;
+                    ExpandMin(boundsMin, otherPosition);
+                    boundsMax.v = position.v;
+                    ExpandMax(boundsMax, otherPosition);
+                    boundsMin.x -= 1.0f;
+                    boundsMin.y -= 1.0f;
+                    boundsMax.x += 1.0f;
+                    boundsMax.y += 1.0f;
+                }
+            }
+            else
+            {
+                ECBase::ECString::Format(&speakerName, L"Missing - %ls",
+                                         (const wchar_t *)conversation->GetLineSpeakerTag(line));
+                ((Stub *)conversation)->NoOp_4(line);
+            }
+            ECBase::ECString display;
+            display = *text.GetText();
+            SetNPCLine(display, hasVoice);
+            if (Stub::ReturnFalse())
+                ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
+                           L"RESREF: %ls STATEMENT (%ls): %ls", conversation->GetResRef().c_str(), tag.c_str(),
+                           text.GetText()->c_str());
+        }
+    }
+    lineTimer -= s_replyLeadSeconds;
+    lineTimer = lineTimer > 0.0f ? lineTimer : 0.0f;
+    lineSkippedOnce = false;
+    f234 = 0;
 }
 
 // FUNCTION: 0x0068EF10

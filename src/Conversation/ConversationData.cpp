@@ -20,10 +20,10 @@ typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, Select
     SelectResponseHandler;
 
 // FUNCTION: 0x0068CBD0
-void ConversationData::SetTextAndHasVO(const ECBase::ECString &text, int value)
+void ConversationData::SetTextAndHasVO(const ECBase::ECString &text, bool value)
 {
     npcLine.Set(text);
-    hasVO.Set(reinterpret_cast<bool &>(value));
+    hasVO.Set(value);
 }
 
 // FUNCTION: 0x0068D260
