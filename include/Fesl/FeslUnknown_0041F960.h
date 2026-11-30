@@ -13,8 +13,24 @@ struct FeslAriesPacket;
 class FeslUnknown_0041F960
 {
   public:
-    FeslUnknown_0041F960();                                             // 0x00424420
-    FeslUnknown_0041F960(unsigned char *buffer, int size);              // 0x00424460
+    FeslUnknown_0041F960();                                // 0x00424420
+    FeslUnknown_0041F960(unsigned char *buffer, int size); // 0x00424460
+    __forceinline explicit FeslUnknown_0041F960(const FeslUnknown_0041F960 &rhs) : value(rhs.value)
+    {
+        unk28 = rhs.unk28;
+        unk2C = rhs.unk2C;
+        unk24 = rhs.unk24;
+        messageType = rhs.messageType;
+        status = rhs.status;
+        data = 0;
+        length = 0;
+        capacity = 0;
+        unk1C = 0;
+        last = 0;
+        first = 0;
+        chunkCount = 0;
+        ownsChunks = false;
+    }
     ~FeslUnknown_0041F960();                                            // 0x004244C0
     FeslUnknown_0041F960 &operator=(const FeslUnknown_0041F960 &other); // 0x0041F8D0
     bool HasError() const;                                              // 0x0041FCE0
@@ -35,6 +51,7 @@ class FeslUnknown_0041F960
     bool FUN_004202F0(const char *key, void *out, int size); // 0x004202F0
 
     int FUN_004244D0(unsigned size, const char *key);        // 0x004244D0
+    char *FUN_00424530(char *output, unsigned size);         // 0x00424530
     void FUN_00424580(const char *key, int value);           // 0x00424580
     __int64 FUN_00424630(const char *key, __int64 fallback); // 0x00424630
     void FUN_00424690(const char *key, const char *value);   // 0x00424690
@@ -44,6 +61,8 @@ class FeslUnknown_0041F960
     void FUN_004248C0(const char *key, const char *value, int size); // 0x004248C0
     void FUN_004249C0(const char *key, const unsigned char *value,
                       unsigned size); // 0x004249C0
+
+    bool HasChunks() const;
 
     __forceinline void SetMessageType(unsigned type)
     {
@@ -73,14 +92,37 @@ class FeslUnknown_0041F960
     {
         return messageType;
     }
-
     __forceinline unsigned GetFlags() const
     {
         return unk1C;
     }
+    __forceinline void SetFlags(unsigned flags)
+    {
+        unk1C = flags;
+    }
     __forceinline void SetStatus(int value)
     {
         status = value;
+    }
+    __forceinline void AttachBuffer(char *buffer, unsigned size)
+    {
+        FUN_0041F960();
+        data = buffer;
+        capacity = size;
+        chunkCount = 1;
+    }
+    __forceinline void AttachBuffer(char *buffer)
+    {
+        FUN_0041F960();
+        data = buffer;
+        chunkCount = 1;
+    }
+    __forceinline void AttachBufferCapFirst(char *buffer, unsigned size)
+    {
+        FUN_0041F960();
+        capacity = size;
+        data = buffer;
+        chunkCount = 1;
     }
 
   private:
@@ -95,7 +137,6 @@ class FeslUnknown_0041F960
         bool RemoveFromChain(FeslUnknown_0041F960 *owner, unsigned char *key);
     };
 
-    bool HasChunks() const;
     unsigned GetSize() const;
 
     FeslUnknown_0041CD10 value;
@@ -107,7 +148,6 @@ class FeslUnknown_0041F960
     int status;
     int unk24, unk28;
     char unk2C;
-    char pad2D[3];
     Chunk *first;
     Chunk *last;
     int chunkCount;

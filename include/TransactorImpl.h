@@ -1,5 +1,7 @@
 #pragma once
 #include <stddef.h>
+#include "Fesl/FeslUnknown_0041E290.h"
+#include "Fesl/IntrusiveList.h"
 
 namespace Fesl
 {
@@ -34,14 +36,19 @@ class TransactorImpl
     void FUN_00433700(Fesl::FeslUnknown_0041F960 *request, Fesl::FeslUnknown_00437630 *receiver,
                       DefinitionCallback method, int flags, int timeout); // 0x00433700
 
+    int FUN_00424F10(const Fesl::FeslUnknown_0041F960 &other); // 0x00424F10
+    int FUN_00429C00(Fesl::FeslUnknown_0041F960 *input);       // 0x00429C00
+
     char pad04[0x1C];              // includes the two secondary interface subobjects
     int submittedTransactionCount; // +0x20
     char pad24[0x04];
-    void *transactionTransport; // +0x28
+    Fesl::FeslUnknown_0041E290 *transactionTransport; // +0x28
     char pad2C[0x3394];
-    int unk33C0; // +0x33C0
-    char pad33C4[0x30C];
+    int unk33C0;              // +0x33C0
+    Fesl::IntrusiveList list; // +0x33C4
+    char pad33D0[0x300];
 };
 
 typedef char TransactorImpl_off_unk33C0[offsetof(TransactorImpl, unk33C0) == 0x33C0 ? 1 : -1];
+typedef char TransactorImpl_off_list[offsetof(TransactorImpl, list) == 0x33C4 ? 1 : -1];
 typedef char TransactorImplSize[sizeof(TransactorImpl) == 0x36D0 ? 1 : -1];
