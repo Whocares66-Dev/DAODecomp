@@ -108,3 +108,37 @@ All 474 `.cpp` probes (plus 18 subdirectory include-overlay probes) touched by W
    - `0x0053F3D0` -> `GraphicsStructures::Array<Math::Vector3f>::Array(unsigned int)` (calls `0x0053F150` `Array<Vector3f>::SetCapacity`).
    - `0x007FA9E0` -> `std::_Sort<GUI::FilteredGroupedItemView::Entry *,int,GUI::FilteredGroupedItemView::EntryOrder>` (calls `0x007F99D0` `_Unguarded_partition<..., EntryOrder>`).
    - `0x00561A90` -> `ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray(unsigned int)`.
+
+
+## Overnight `/goal` Wave Wrap-Up (2026-11-30) — 5 More Matches (`ShowLine` + 4 New) + PhysX Consolidation + Link Fix
+
+### Newly matched and integrated (0 differing bytes, owning TUs & plain link verified)
+
+| Address | Function | Size | TU |
+|---|---|---:|---|
+| 0x0068E250 | GameModeDialog::ShowLine (committed in `e92ff91b45`) | 2,668 B | src/GameModes/GameModeDialog.cpp (37/37 — 100% of GameModes!) |
+| 0x007531C0 | CCItem::GetRequirementCount | 139 B | src/Game/CCItem.cpp (87/87 — 100% of CCItem & Game!) |
+| 0x00A301B0 | CVirtualMachine::RunScriptChunk (`0` diff bytes; `NAME:` note on `0x00A2E3B0`) | 6,988 B | src/Scripting/CVirtualMachine.cpp (36/36 — 100% of CVirtualMachine!) |
+| 0x0043D650 | Fesl::FeslUnknown_00437630::PrimarySlot58 | 937 B | src/ThirdParty_Fesl/FeslUnknown_00437630.cpp (12/12) |
+| 0x00A08E60 | OC3Ent::Face::FxString::Serialize | 369 B | src/ThirdParty_FaceFX/FxString.cpp (10/10; 113/113 includers pass) |
+
+### Infrastructure, Consolidation, and Link Fixes
+- **Native `#pragma hdrstop` PCH support in `tools/daocheck.py`**: compiles the `#include` block up to `#pragma hdrstop` via `/Yl- /Yc` + `/Yu` (zero `__@@_PchSym_` linker symbols), immediately matching `0x00504660` (`Graphics::FindParameterRecord`, 159/159 B `EBX` convention) using canonical headers.
+- **Consolidated all 7 remaining in-scope PhysX `0x*.cpp` files** (`0x00818770`, `0x00818790`, `0x00821990`, `0x008219F0`, `0x008316D0`, `0x00833670`, `0x00837750`) into `src/ThirdParty_PhysX/PhysX_block_00820000.cpp` (`10/10` matching with real PhysX 2.8.1 SDK headers and zero stand-ins; total `0x*.cpp` reduced `54 -> 47`, with **0** in-scope `0x*.cpp` remaining).
+- **Fixed `RIMTree.cpp` `LNK2019` (`GetQword_0x0`)**: plain-link verification passes with `2,884/2,884` objects (`0` failed), **`24,564 / 24,565` byte-identical (`100.00%`)**, `differs: 1` (`UnlockErfSource` only), `duplicate_symbols: 0`, and `unresolved_symbols: 4` (3 in `UnlockErfSource` + `ECDynArray<unsigned char>::s_default` in `CVirtualMachine.cpp`).
+- **Removed local `class ScriptDebugger` stand-in** from `src/Scripting/CVirtualMachine.cpp` (replaced with canonical `include/ScriptDebugger.h` + `include/ResumeRecord.h`).
+
+### Major Score Reductions Preserved in `scratch/<ADDR>/` (29 In-Scope Open Functions Remain: 15 Engine + 14 Middleware)
+- **`0x00828400` `Physics::RaycastReportAll::onHit`** (5,376 B): **3,962 -> 491** (`-3,471` B, `1,337/1,352` = `98.9%` instructions matched, `86/86` siblings match; `NAME:` evidence that `0x008220D0` is a `__thiscall` member of `Physics::RaycastReportAll`).
+- **`0x005405E0` `GraphicsStructures::ObjectNodeEmitter::SpawnSplat`** (3,023 B): **833 -> 95** (`-738` B, `0` ref errors, `23/23` siblings match on stock `include/`).
+- **`0x0084F550` `FacialAnimation::FacialAnimationPlayer::ApplyPose`** (4,720 B): **913 -> 519** (`-394` B, `0` ref errors, `17/17` siblings match).
+- **`0x007FB570` `FilteredGroupedItemView::Refresh`** (1,456 B): **585 -> 492** (`1,455/1,456` B — only 1 B size diff left; `Entry::~Entry` now inlines 100% cleanly via `do { ... } while (false)` across 97 rows `+0x266..+0x3d3` while keeping `0x007F8540` at 114 B `/O2` and `35/35` siblings matching).
+- **`0x0057D940` `GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph`** (2,717 B): **1,482 -> 1,447** (`13/13` siblings match; `session_refs/morphData_clean_2701.cpp` isolates the `c2.dll!0x10bbe110` speculative-PRE `-16` B shift).
+- **`0x00A1BE80` `ThirdParty:FaceFX`** (1,115 B): **241 -> 236**.
+- **Pre-SP1 Vendor Library & Hand-Assembled Stub Confirmations**:
+  - `0x00A1E3D0` (`ThirdParty:AMDMultiGPU`, score 5): `P2\x86\mdmisc.c!0x10C57820` confirms `AtiMultiGPU.lib` (like `DirtySDK`) was prebuilt with VC8 RTM (`14.00.50727.42`) before SP1's `lea eax, [ebx+1]` peephole.
+  - `0x00A1E70A` (`NvAPI_Initialize`, 154 B): confirmed hand-assembled MASM/`naked` `pushad`/`popad` stub in `nvapi.lib` (no compiler prologue/epilogue; kept out of `src/` per `AGENTS.md` no-`__declspec(naked)` rule).
+- **Additional Verified `DAOAddressLibrary` Proposals**:
+  - `NAME: 0x00A2E3B0 ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize` (currently mislabeled `std::vector<unsigned char>::reserve` ID 32529; `0x00A2E260` is `std::vector<unsigned char>::reserve`).
+  - `NAME: 0x008220D0 Physics::RaycastReportAll::AngleToSphereEdgeDegrees` (currently `Geometry::AngleToSphereEdgeDegrees` ID 22304; sits inside `PhysicsScene.obj` immediately after `0x00822070` and receives `this` in `ecx` at `0x00828400+0x14c0`).
+  - `PROPOSE: 0x00A08E60 OC3Ent::Face::FxString::Serialize`.

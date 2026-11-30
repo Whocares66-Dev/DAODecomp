@@ -10,14 +10,15 @@ class CVirtualMachine;
 class ScriptDebugger
 {
   public:
+    void *ReturnZero();
     void EndSession();                               // 0x00A3D220
     int ReadInt(int *pos, unsigned int *out);        // 0x00A3D270
     int ReadString(int *pos, ECBase::ECString *out); // 0x00A3D2C0
     void ToggleExpanded(ECBase::ECString name);      // 0x00A3D370
     char *FindLineEnd(char *text, unsigned int length, unsigned int pos, unsigned int *outNext,
                       int skipTerminator); // 0x00A3D420
-    int FindFunction(int offset);                           // 0x00A3D490
-    int FindLine(int offset, int exact);                    // 0x00A3D4C0
+    int FindFunction(int offset);          // 0x00A3D490
+    int FindLine(int offset, int exact);   // 0x00A3D4C0
     int FindNextVariableInScope(int file, int offset,
                                 int minStackOffset);         // 0x00A3D580
     int FindFunctionVariable(int file, int n);               // 0x00A3D620

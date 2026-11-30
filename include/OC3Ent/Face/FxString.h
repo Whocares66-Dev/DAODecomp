@@ -41,15 +41,8 @@ template <class T> struct FxArrayBase
         length = 0;
     }
     __forceinline FxArrayBase(unsigned int n)
+        : data(!n ? 0 : static_cast<T *>(FxAlloc(n * sizeof(T)))), size(n), length(0)
     {
-        T *p;
-        if (!n)
-            p = 0;
-        else
-            p = static_cast<T *>(FxAlloc(n * sizeof(T)));
-        data = p;
-        size = n;
-        length = 0;
     }
     __forceinline FxArrayBase(unsigned int n, bool terminated)
     {

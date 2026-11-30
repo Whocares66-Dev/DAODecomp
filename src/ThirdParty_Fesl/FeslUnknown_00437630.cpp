@@ -465,6 +465,54 @@ template <class Method> static __forceinline FeslUnknown_00433210::Callback3 Lis
     return dispatch;
 }
 
+// Collects matching achievement records and dispatches a revoke request.
+// FUNCTION: 0x0043D650
+void FeslUnknown_00437630::PrimarySlot58(const void *ownerPtr, const char **names, unsigned count)
+{
+    const AchievementService::Owner *owner = static_cast<const AchievementService::Owner *>(ownerPtr);
+    FeslUnknown_0043AED0 *list =
+        static_cast<FeslUnknown_0043AED0 *>(Allocator::GetInstance()->vf07_Allocate(sizeof(FeslUnknown_0043AED0), 2));
+    if (list)
+        new (list) FeslUnknown_0043AED0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        FeslUnknown_00436F30 item;
+        const char *key = names[i];
+        GroupMap::iterator it = groups.begin(), end = groups.end();
+        for (; it != end; ++it)
+        {
+            FeslUnknown_0043C3A0 *entry = it->second.FUN_00439AD0(key);
+            if (!entry)
+                continue;
+            CopyName(item.name, entry->key);
+            CopyName(item.key, entry->name);
+            if (owner)
+                item.owner = *owner;
+            list->values.push_back(item);
+            break;
+        }
+    }
+    AwardResults results;
+    bool offline = true;
+    if (FUN_0041E260())
+        offline = FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4;
+    if (offline)
+    {
+        GetAchievementManager()->lastStatus = -707;
+        callbacks.FUN_004380E0(ListenerCallback(&AchievementManagerListener::OnClientError),
+                               reinterpret_cast<int>(list), -707, reinterpret_cast<int>(&results));
+        return;
+    }
+    FeslUnknown_0041F960 request;
+    static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+        ->FUN_0042BE40(&request, owner, names, count, &client);
+    typedef void (FeslUnknown_00437630::*Completion)(FeslUnknown_0041F960 *, FeslUnknown_0043AED0 *);
+    Completion method = &FeslUnknown_00437630::FUN_0043C940;
+    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+    TransactorImpl *dispatcher = reinterpret_cast<TransactorImpl *>(service->vf00());
+    dispatcher->FUN_004305B0(&request, MemberCallback(this, method), list, 10000);
+}
+
 // Applies server changes and dispatches notifications for added and removed records.
 // FUNCTION: 0x0043DA00
 void FeslUnknown_00437630::FUN_0043DA00(FeslUnknown_0041F960 *input, int)

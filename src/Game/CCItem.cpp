@@ -566,6 +566,28 @@ int CCItem::GetSoundVariation()
     return result;
 }
 
+// FUNCTION: 0x007531C0
+int CCItem::GetRequirementCount()
+{
+    int count = 0;
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTable(6);
+    if (table)
+    {
+        int firstProperty = 0;
+        table->GetIntByRowId(GetBaseItem(), 0x4f10f824, &firstProperty);
+        if (firstProperty)
+        {
+            ++count;
+            int secondProperty = 0;
+            table->GetIntByRowId(GetBaseItem(), 0x643dabe7, &secondProperty);
+            if (secondProperty)
+                ++count;
+        }
+    }
+    return count;
+}
+
 // FUNCTION: 0x00753250
 void CCItem::SetDamaged(int value)
 {

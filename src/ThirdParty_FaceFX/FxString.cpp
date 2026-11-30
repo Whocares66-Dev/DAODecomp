@@ -1,5 +1,7 @@
 #include <new>
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
+#include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 
 // From src/ThirdParty_FaceFX/0x0084C8D0_OC3Ent_Face_FxString_FxString.cpp
 
@@ -145,6 +147,68 @@ bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text)
     }
     return false;
 }
+
+namespace OC3Ent
+{
+namespace Face
+{
+
+static __forceinline void SerializeBytes(FxArchive &archive, char *data, unsigned int length)
+{
+    if (archive.active)
+    {
+        if (archive.IsSaving())
+            archive.store->vf14(data, length);
+        else
+            archive.store->vfunction5(data, length);
+    }
+}
+
+template <class Char> static __forceinline void SaveCharacters(FxArchive &archive, Char *data, unsigned int length)
+{
+    if (sizeof(Char) > 1)
+    {
+        FxArrayBase<char> bytes(length);
+        for (unsigned int i = 0; i < length; ++i)
+            bytes.data[i] = static_cast<char>(data[i]);
+        SerializeBytes(archive, bytes.data, length);
+    }
+    else
+    {
+        SerializeBytes(archive, reinterpret_cast<char *>(data), length);
+    }
+}
+
+// Serializes the string length and bytes, then terminates the buffer on load.
+// FUNCTION: 0x00A08E60
+FxArchive *FxString::FUN_00A08E60(FxArchive *ar)
+{
+    FxArchive &archive = *ar;
+    unsigned short version = 1;
+    if (archive.GetArchiveVersion() < 0x6a4 && archive.IsLoading())
+        archive.FUN_00A0E2E0(version);
+
+    unsigned int length = buf.length;
+    archive.FUN_00A0E350(length);
+    if (archive.IsSaving())
+    {
+        SaveCharacters(archive, buf.data, length);
+    }
+    else
+    {
+        {
+            FxArrayBase<char> temp(length + 1);
+            SerializeBytes(archive, temp.data, length);
+            temp.length = length;
+            temp.Swap(buf);
+        }
+        buf.data[buf.length] = 0;
+    }
+    return ar;
+}
+
+} // namespace Face
+} // namespace OC3Ent
 
 // FUNCTION: 0x00A13300
 void ConstructAtFxString(OC3Ent::Face::FxString *storage, const OC3Ent::Face::FxString &source)

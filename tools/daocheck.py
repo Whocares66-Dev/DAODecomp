@@ -58,6 +58,9 @@ ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)[ \t]*([^\r\n]*
 LITERAL = re.compile(r'^(\$SG\d+$|\?\?_C@|__real@[0-9a-f]+$|__xmm@)')
 
 
+HDRSTOP = re.compile(r'^[ \t]*#[ \t]*pragma[ \t]+hdrstop\b[^\r\n]*', re.M)
+
+
 def compile_unit(src, flags, workdir):
     obj, asm = workdir / 'unit.obj', workdir / 'unit.asm'
     env = os.environ.copy()
@@ -67,9 +70,25 @@ def compile_unit(src, flags, workdir):
                PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
                # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
                TMP=str(workdir), TEMP=str(workdir))
-    cmd = [str(MSVC / 'VC' / 'Bin' / 'cl.exe'), '/nologo', '/c', '/FAs', '/Fa' + str(asm), '/Fo' + str(obj)] + flags + [str(src)]
+    cl = str(MSVC / 'VC' / 'Bin' / 'cl.exe')
+    low = getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0)
+    text = Path(src).read_text(encoding='utf-8', errors='replace')
+    hm = HDRSTOP.search(text)
+    pch_args = []
+    if hm and '/GL' not in flags:
+        pch, pch_stub, pch_obj = workdir / 'unit.pch', workdir / '_pch_stub.cpp', workdir / '_pch.obj'
+        pch_stub.write_text(text[:hm.end()] + '\n', encoding='utf-8')
+        pch_cmd = [cl, '/nologo', '/c', '/Yl-', '/Yc', '/Fp' + str(pch), '/Fo' + str(pch_obj),
+                   '/I' + str(Path(src).resolve().parent)] + flags + [str(pch_stub)]
+        pr = subprocess.run(pch_cmd, env=env, capture_output=True, text=True, errors='replace',
+                            stdin=subprocess.DEVNULL, creationflags=low)
+        if pr.returncode != 0:
+            out = '\n'.join(l for l in (pr.stdout + pr.stderr).splitlines() if l.strip() and l.strip() != pch_stub.name)
+            return pr.returncode, out, obj, asm
+        pch_args = ['/Yl-', '/Yu', '/Fp' + str(pch)]
+    cmd = [cl, '/nologo', '/c'] + pch_args + ['/FAs', '/Fa' + str(asm), '/Fo' + str(obj)] + flags + [str(src)]
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL,
-                       creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))  # never crowd out other work
+                       creationflags=low)  # never crowd out other work
     out = '\n'.join(l for l in (p.stdout + p.stderr).splitlines() if l.strip() and l.strip() != Path(src).name)
     return p.returncode, out, obj, asm
 

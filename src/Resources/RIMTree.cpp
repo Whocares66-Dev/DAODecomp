@@ -270,7 +270,7 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, 
         unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
         if (offset != ~0u)
         {
-            ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(local));
+            ImageHeader *header = reinterpret_cast<ImageHeader *>(Gff4::ReadStringPtrAt(local, 0));
             char *data = reinterpret_cast<char *>(header) + header->dataBase;
             list->offset = offset;
             list->data = data;

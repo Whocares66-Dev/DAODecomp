@@ -26,7 +26,7 @@ class CVirtualMachine
     ScriptVariableNames *GetDword_0x0();               // 0x004621C0, the linker-folded `mov eax,[ecx]` getter (reads
                                                        // variableNames)
     int PopReturnAddress(int *outValue);               // 0x00A2D140
-    bool PushReturnAddress(int value);                 // 0x00A2D180
+    int PushReturnAddress(int value);                  // 0x00A2D180
     int GetReturnInteger(int *outType, int *outValue); // 0x00A2D1B0
     int StackPeekString(void **outString, int depth);  // 0x00A2D1E0
     void RequestDebuggerBreak(int value);              // 0x00A2D230

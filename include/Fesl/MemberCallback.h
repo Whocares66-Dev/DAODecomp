@@ -22,15 +22,20 @@ struct MemberCallback
     {
     }
 
-    template <class Receiver, class Context>
-    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, Context *))
+    __forceinline void Init(Dispatch d, void *owner, const void *cb, size_t sz)
     {
         MemberCallback temporary;
         memset(temporary.storage.words, 0, sizeof(temporary.storage.words));
-        memcpy(temporary.storage.words, &callback, sizeof(callback));
-        dispatch = FUN_00431FA0;
+        memcpy(temporary.storage.words, cb, sz);
+        dispatch = d;
         receiver = owner;
         memcpy(storage.words, temporary.storage.words, sizeof(storage.words));
+    }
+
+    template <class Receiver, class Context>
+    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, Context *))
+    {
+        Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }
 
     Dispatch dispatch;
