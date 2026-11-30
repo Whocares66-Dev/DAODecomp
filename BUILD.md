@@ -171,8 +171,15 @@ python tools/link/measure_link.py plain --jobs 8
 A clean build passes with:
 - `0 failed` object builds
 - `link exit 0`
-- `differs: 2` (1 permanent: `src/Online/0x00487840_OnlineFeatures_UnlockErfSource.cpp` intentionally omits copyrighted DLC Blowfish keys)
-- Zero regressions in `unresolved_symbols` and `duplicate_symbols`
+- `differs: 1` (permanent: `OnlineFeatures::UnlockErfSource` intentionally omits built-in DLC Blowfish keys; see below)
+- `duplicate_symbols: 0` and zero regressions in `unresolved_symbols`
+
+### Omitted DLC Encryption Keys (`OnlineFeatures::UnlockErfSource`)
+
+`DAOrigins.exe` embeds obfuscated Blowfish passwords inside `OnlineFeatures::UnlockErfSource` (`0x00487840`, `src/Online/0x00487840_OnlineFeatures_UnlockErfSource.cpp`) to decrypt encrypted DLC `.erf` archives. This repository **intentionally does not include those DLC Blowfish keys**.
+
+- By default, the `switch` table in `UnlockErfSource` compiles to an empty `default: break;` fallback, which accounts for the single expected `differs: 1` entry in `measure_link.py`.
+- For local verification against an owned copy of `DAOrigins.exe`, a gitignored `local_dlc_keys.inc` may be placed alongside the unit and compiled with `/DDAO_LOCAL_DLC_KEYS` — never commit or distribute those keys.
 
 ### Quality & Consistency Gates
 

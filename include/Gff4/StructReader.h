@@ -103,7 +103,7 @@ class StructReader
         char *data;
         unsigned int offset;
     };
-    void *MakeListReader(void *out, void *valueRef);
+    __declspec(noalias) void *MakeListReader(void *out, void *valueRef);
     void *GetListReaderById(void *out, unsigned int id);
     __declspec(noalias) Quaternion ReadFloatVector4ById(unsigned int fieldId,
                                                         const Math::Vector4f &fallback); // 0x00589D70

@@ -2,6 +2,7 @@
 #include "Math/Vector3f.h"
 #include <fvec.h>
 #include <math.h>
+#include <string.h>
 
 #include "Geometry.h"
 #include "Math/Vector3.h"
@@ -396,4 +397,116 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
         return hitCount;
     }
     return 0;
+}
+
+// FUNCTION: 0x004EE9B0
+int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a,
+                                       const Math::Vector4f *b, Math::Vector4f *outPoint, Math::Vector4f *outNormal)
+{
+    float startDistance;
+    float endDistance;
+    Vector3 edgeCross;
+    float startWeight;
+    float endWeight;
+    Math::Vector4f scale;
+    const float *origin = &verts->x;
+    const float *bEnd = &b->x;
+    Math::Vector4f normal(0.0f, 0.0f, 0.0f);
+    edgeCross.x = 0.0f;
+    edgeCross.y = 0.0f;
+    edgeCross.z = 0.0f;
+    float length;
+    int trianglesLeft = count - 2;
+    Math::Vector4f *normalOutput = outNormal;
+
+    if (trianglesLeft > 0)
+    {
+        Vector3 firstEdge;
+        Vector3 secondEdge;
+        const Math::Vector4f *vertex = verts;
+        do
+        {
+            const Math::Vector4f &middle = vertex[1];
+            firstEdge.x = middle.x - vertex[0].x;
+            firstEdge.y = middle.y - vertex[0].y;
+            firstEdge.z = middle.z - vertex[0].z;
+            const Math::Vector4f &last = vertex[2];
+            secondEdge.x = last.x - vertex[0].x;
+            secondEdge.y = last.y - vertex[0].y;
+            secondEdge.z = last.z - vertex[0].z;
+            ++vertex;
+            --trianglesLeft;
+            normal.x = (firstEdge.y * secondEdge.z - firstEdge.z * secondEdge.y) + normal.x;
+            normal.y = normal.y + (secondEdge.x * firstEdge.z - firstEdge.x * secondEdge.z);
+            normal.z = (secondEdge.y * firstEdge.x - firstEdge.y * secondEdge.x) + normal.z;
+        } while (trianglesLeft != 0);
+    }
+
+    double ny = normal.y;
+    double nx = normal.x;
+    double nz = normal.z;
+    float squared = nx * nx + ny * ny + nz * nz;
+    length = sqrtf(squared);
+    float tolerance = 1e-08f;
+    if (!(length < tolerance))
+    {
+        float inverseLength = (float)(1.0 / length);
+        scale.x = inverseLength;
+        scale.y = inverseLength;
+        scale.z = inverseLength;
+        normal.v = _mm_mul_ps(normal.v, scale.v);
+        double dotY = origin[1] * static_cast<double>(normal.y);
+        double dotX = origin[0] * static_cast<double>(normal.x);
+        float dot = dotX + dotY + static_cast<double>(normal.z) * origin[2];
+        float planeOffset = -dot;
+        float startDot = a->x * normal.x + a->y * normal.y + a->z * normal.z;
+        startDistance = startDot + planeOffset;
+        float endDot = bEnd[0] * normal.x + bEnd[1] * normal.y + bEnd[2] * normal.z;
+        endDistance = endDot + planeOffset;
+        float zero = 0.0f;
+        if (!(startDistance < zero) && !(endDistance > zero) && startDistance != endDistance)
+        {
+            int edgeIndex = 0;
+            endWeight = startDistance / (startDistance - endDistance);
+            startWeight = 1.0f - endWeight;
+            Math::Vector4f point;
+            point.x = a->x * startWeight + b->x * endWeight;
+            double endFactor = endWeight;
+            double startFactor = startWeight;
+            point.y = b->y * endFactor + a->y * startFactor;
+            point.z = a->z * startFactor + b->z * endFactor;
+
+            Vector3 edge;
+            Vector3 toPoint;
+            const Math::Vector4f *current = verts;
+            unsigned char inside = 1;
+            for (; inside; ++edgeIndex)
+            {
+                if (edgeIndex >= count)
+                    break;
+                const int nextIndex = (edgeIndex + 1) % count;
+                edge.x = verts[nextIndex].x - current->x;
+                edge.y = verts[nextIndex].y - current->y;
+                edge.z = verts[nextIndex].z - current->z;
+                toPoint.x = point.x - current->x;
+                toPoint.y = point.y - current->y;
+                toPoint.z = point.z - current->z;
+                const double yzProduct = static_cast<double>(edge.y) * toPoint.z;
+                edgeCross.x = yzProduct - edge.z * toPoint.y;
+                edgeCross.y = toPoint.x * edge.z - edge.x * toPoint.z;
+                edgeCross.z = toPoint.y * edge.x - edge.y * toPoint.x;
+                inside = 0.0 <= normal.x * edgeCross.x + normal.y * edgeCross.y + normal.z * edgeCross.z;
+                ++current;
+            }
+            if (inside)
+            {
+                if (normalOutput)
+                    normalOutput->v = normal.v;
+                if (outPoint)
+                    memcpy(outPoint, &point, sizeof(point));
+            }
+            return inside != 0;
+        }
+    }
+    return false;
 }

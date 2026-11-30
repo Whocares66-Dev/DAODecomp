@@ -3,6 +3,8 @@
 #include "CCCreatureStats.h"
 #include "CRules.h"
 #include "CCCreature.h"
+#include "CCCreatureAppearance.h"
+#include "Equipment.h"
 #include "CCItem.h"
 #include "CItem.h"
 #include "CCParty.h"
@@ -69,6 +71,13 @@ template <>
 stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
     ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
     std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString &key);
+
+template <>
+inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *,
+                                                            SmartData::IndexedPointerMemberLookup>::Get() throw()
+{
+    return this->value;
+}
 
 extern CRules *g_rules;
 
@@ -965,6 +974,160 @@ bool CCCreatureStats::HasAbilitySource(int ability, void *a2, int a3)
         return creatureAbilities->HasItemAbilitySource(ability, a2, a3);
     }
     return HasAbility(ability, 0);
+}
+
+// FUNCTION: 0x0071C310
+int CCCreatureStats::ForScript_CanUseConditionedAbility(unsigned int ability, int mask, int *reason)
+{
+    int conditions = 0;
+    if (!g_rules || !creature)
+    {
+        return 1;
+    }
+    g_rules->GetInt(1, ability, 0xb1caee1d, &conditions);
+    conditions &= mask;
+    int result = 1;
+    if (!conditions)
+    {
+        return 1;
+    }
+    // Equipment conditions are checked in order. A later weapon style can override an earlier result.
+    if (conditions & 0xc7)
+    {
+        bool valid = true;
+        Equipment *equipment = creature->equipment.Get();
+        if (equipment)
+        {
+            CCItem *mainHand = equipment->slots.ItemIn(0);
+            CCItem *offHand = equipment->slots.ItemIn(1);
+            int mainType = 0;
+            int offType = 0;
+            if (mainHand)
+            {
+                mainType = mainHand->GetBaseItemType();
+            }
+            if (offHand)
+            {
+                offType = offHand->GetBaseItemType();
+            }
+            if (conditions & 4)
+            {
+                valid = mainType == 6;
+                if (reason && !valid)
+                {
+                    *reason = 0x364d9;
+                    return 0;
+                }
+            }
+            else
+            {
+                if (conditions & 1)
+                {
+                    valid = mainType == 2 || offType == 2 || mainType == 0;
+                    if (reason && !valid)
+                    {
+                        *reason = 0x364da;
+                    }
+                }
+                if (conditions & 2)
+                {
+                    valid = offType == 3;
+                    if (reason && !valid)
+                    {
+                        *reason = 0x364db;
+                    }
+                }
+                if (conditions & 0x40)
+                {
+                    if (offType == 2 && mainType == 2)
+                    {
+                        valid = true;
+                    }
+                    else
+                    {
+                        valid = false;
+                        if (reason)
+                        {
+                            *reason = 0x4d082;
+                        }
+                    }
+                }
+                if (conditions & 0x80)
+                {
+                    valid = mainType == 2 && mainHand->IsTwoHanded();
+                    if (!valid && reason)
+                    {
+                        *reason = 0x5c674;
+                    }
+                }
+            }
+        }
+        if (!valid)
+        {
+            return 0;
+        }
+    }
+
+    if (conditions & 0x100)
+    {
+        int restriction = 0;
+        g_rules->GetInt(1, ability, 0xc7e5bb24, &restriction);
+        unsigned int group = 0;
+        if (creature && creature->appearance)
+        {
+            group = reinterpret_cast<CCCreatureAppearance *>(creature->appearance)->GetRestrictionGroup();
+        }
+        if (!(restriction & group))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8be;
+            }
+            return 0;
+        }
+    }
+
+    if (conditions & 0xe00)
+    {
+        if (GetClass() == 1 && !(conditions & 0x800))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8bf;
+            }
+            return 0;
+        }
+        else if (GetClass() == 2 && !(conditions & 0x200))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8c0;
+            }
+            return 0;
+        }
+        else if (GetClass() == 3 && !(conditions & 0x400))
+        {
+            if (reason)
+            {
+                *reason = 0x5d8c1;
+            }
+            return 0;
+        }
+    }
+
+    if (conditions & 0x10)
+    {
+        int modal = 0;
+        if (g_rules->GetInt(1, ability, 0x07342ea2, &modal) && modal && !HasActiveModalAbility(modal))
+        {
+            if (reason)
+            {
+                *reason = 0x4be85;
+            }
+            result = 0;
+        }
+    }
+    return result;
 }
 
 // FUNCTION: 0x0071C990

@@ -18,8 +18,8 @@ class CNetLayerWindow
     int HasQueuedOutgoing();                    // 0x00A41ED0
     int IsAckTimerExpired(unsigned int now);    // 0x00A419A0
     int IsBeforeIdleDeadline(unsigned int now); // 0x00A41950
-    static int __stdcall IsInWrappedRange(unsigned int lo, unsigned int x,
-                                          unsigned int hi);      // 0x00A418C0
+    int IsInWrappedRange(unsigned int lo, unsigned int x,
+                         unsigned int hi);                       // 0x00A418C0
     int IsSlotTimerExpired(unsigned int slot, unsigned int now); // 0x00A41A40
     int QueueFramePrimary(unsigned short frameBufferId);         // 0x00A42A50
     int QueueFrameSecondary(unsigned short frameBufferId);       // 0x00A42AB0

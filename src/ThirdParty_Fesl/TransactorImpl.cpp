@@ -2,6 +2,7 @@
 #include "TransactorImpl.h"
 #include "Fesl/FeslUnknown_0041F960.h"
 #include "Fesl/Allocator.h"
+#include "Fesl/Debug.h"
 #include "Fesl/TitleParameters.h"
 #include "Fesl/FeslUnknown_0041CBB0.h"
 #include "DirtySDK/Util.h"
@@ -10,10 +11,29 @@
 
 using Fesl::FeslUnknown_0041F960;
 extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::Debug *DAT_00C1D9E8;
 extern Fesl::TitleParameters *DAT_00C1DA08;
+int FUN_0042F420(FeslUnknown_0041F960 *packet, const char *direction, Fesl::FeslUnknown_00426A80 *transport);
 
 __forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
+}
+
+__forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960()
+{
+    data = 0;
+    length = 0;
+    capacity = 0;
+    unk24 = 0;
+    status = 0;
+    unk1C = 0;
+    messageType = 0;
+    unk28 = 4;
+    unk2C = 0;
+    last = 0;
+    first = 0;
+    chunkCount = 0;
+    ownsChunks = false;
 }
 
 __forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
@@ -94,4 +114,76 @@ int TransactorImpl::FUN_00429C00(FeslUnknown_0041F960 *input)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(text, 0);
     return 0;
+}
+
+static __forceinline bool Valid(const FeslCallback &cb)
+{
+    return cb.prefix.dispatchThunk || cb.prefix.callbackFunction;
+}
+
+static __forceinline void Dispatch(FeslCallback cb, FeslUnknown_0041F960 *data, const void *bytes, unsigned size)
+{
+    typedef void(__cdecl * Member)(FeslCallback *, FeslUnknown_0041F960 *, const void *, unsigned);
+    typedef void(__cdecl * Plain)(FeslUnknown_0041F960 *, const void *, unsigned);
+    if (cb.prefix.dispatchThunk)
+        reinterpret_cast<Member>(cb.prefix.dispatchThunk)(&cb, data, bytes, size);
+    else if (cb.prefix.callbackFunction)
+        reinterpret_cast<Plain>(cb.prefix.callbackFunction)(data, bytes, size);
+}
+
+static __forceinline void Dispatch(FeslCallback cb, FeslUnknown_0041F960 *data, int arg)
+{
+    typedef void(__cdecl * Member)(FeslCallback *, FeslUnknown_0041F960 *, int);
+    typedef void(__cdecl * Plain)(FeslUnknown_0041F960 *, int);
+    if (cb.prefix.dispatchThunk)
+        reinterpret_cast<Member>(cb.prefix.dispatchThunk)(&cb, data, arg);
+    else if (cb.prefix.callbackFunction)
+        reinterpret_cast<Plain>(cb.prefix.callbackFunction)(data, arg);
+}
+
+// Dispatches pending error callbacks, advances the transport, and retries the front queued packet.
+// FUNCTION: 0x0042F4C0
+void TransactorImpl::vf04(int now)
+{
+    if (submittedTransactionCount > 0)
+        FUN_004250D0();
+
+    ErrorCase rec;
+    memset(&rec.statusCallback.prefix.callbackFunction, 0,
+           sizeof(FeslCallback) - offsetof(FeslCallback, prefix.callbackFunction));
+    memset(&rec.callback.prefix.callbackFunction, 0,
+           sizeof(FeslCallback) - offsetof(FeslCallback, prefix.callbackFunction));
+    rec.statusCallback.prefix.dispatchThunk = 0;
+    rec.statusCallback.prefix.callbackObject = 0;
+    rec.callback.prefix.dispatchThunk = 0;
+    rec.callback.prefix.callbackObject = 0;
+    rec.code = 0;
+    rec.payload[0] = 0;
+    rec.statusCallbackContext = 0;
+    rec.size = 0;
+    while (errors.FUN_00420E70(&rec))
+    {
+        FeslUnknown_0041F960 data;
+        data.SetStatus(rec.code);
+        if (Valid(rec.callback))
+            Dispatch(rec.callback, &data, rec.payload, rec.size);
+        else if (Valid(rec.statusCallback))
+            Dispatch(rec.statusCallback, &data, rec.statusCallbackContext);
+    }
+
+    transport->FUN_00426B80(now);
+    if (deadline && static_cast<unsigned>(now) >= deadline)
+        FUN_0042A010(now);
+
+    Fesl::IntrusiveList &queue = list;
+    if (list.Size())
+    {
+        FeslUnknown_0041F960 *packet = static_cast<FeslUnknown_0041F960 *>(queue.Front());
+        if (!FUN_0042F420(packet, "->Q", transport))
+        {
+            queue.PopFront();
+            return;
+        }
+        DAT_00C1D9E8->Write("Queued packet missed from congestion, will try next idle.\n");
+    }
 }

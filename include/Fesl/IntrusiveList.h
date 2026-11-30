@@ -15,6 +15,15 @@ class IntrusiveList
 
     void FUN_00425620(); // 0x00425620
 
+    __forceinline int Size() const
+    {
+        return count;
+    }
+    __forceinline void *Front() const
+    {
+        return count ? head + 1 : 0;
+    }
+
   private:
     struct Node
     {

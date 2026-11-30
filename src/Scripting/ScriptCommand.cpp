@@ -10933,6 +10933,60 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
     return 0;
 }
 
+inline __declspec(noinline) void CommandPool::ReleaseCommand(Command **command)
+{
+    if (*command != 0)
+    {
+        CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
+        handler->pool.Release(reinterpret_cast<unsigned int *>(command));
+    }
+}
+
+// FUNCTION: 0x006701B0
+int ScriptCommand::COMMANDUSEABILITY(int, int)
+{
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f);
+    int abilityId = 0;
+    int targetId = -1;
+    AIMaster *master = g_clientExoApp->aiMaster;
+    CSCommandHandler *handler = master->commandHandler;
+    Command *cmd = 0;
+
+    if (g_pVirtualMachine->StackPopInteger(&abilityId) == 0)
+        return Scripting::VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopObject(&targetId) == 0)
+        return Scripting::VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopVector(&pos.x) == 0)
+        return Scripting::VMError::StackUnderflow;
+
+    float range = -1.0f;
+    if (g_pVirtualMachine->StackPopFloat(&range) == 0)
+        return Scripting::VMError::StackUnderflow;
+
+    ECBase::ECString argument;
+    if (g_pVirtualMachine->StackPopString(&argument) == 0)
+        return Scripting::VMError::StackUnderflow;
+
+    if (handler != 0)
+    {
+        cmd = handler->NewCommand();
+        CDataArrays *data = new CDataArrays();
+        data->SetInteger(0, abilityId);
+        data->SetObject(0, targetId);
+        data->SetVector(0, &pos);
+        data->SetFloat(0, range);
+        data->SetObject(1, -1);
+        data->SetString(0, &argument);
+        cmd->SetType(ScriptConst::COMMAND_TYPE_USE_ABILITY);
+        cmd->data = data;
+    }
+
+    if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
+        return Scripting::VMError::StackOverflow;
+    reinterpret_cast<CommandPool *>(this)->ReleaseCommand(&cmd);
+    return Scripting::VMError::Success;
+}
+
 // FUNCTION: 0x006703C0
 int ScriptCommand::COMMANDDOFUNCTION(int, int)
 {

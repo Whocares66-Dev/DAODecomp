@@ -40,7 +40,10 @@ int __cdecl deflateEnd(void *strm);
 
 int __cdecl inflateEnd(void *strm);
 
-template <> void std::list<unsigned short>::push_back(const unsigned short &);
+template <> inline __declspec(noinline) void std::list<unsigned short>::push_back(const unsigned short &val)
+{
+    _Insert(end(), val);
+}
 
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()
@@ -89,13 +92,17 @@ void CNetLayerWindow::ResetCompressionStreams()
 }
 
 // FUNCTION: 0x00A418C0
-int __stdcall CNetLayerWindow::IsInWrappedRange(unsigned int lo, unsigned int x, unsigned int hi)
+int CNetLayerWindow::IsInWrappedRange(unsigned int lo, unsigned int x, unsigned int hi)
 {
+    int result;
+    int &out = result;
     if (((lo > x) || (x >= hi)) && ((hi >= lo) || (lo > x)) && ((x >= hi) || (hi >= lo)))
     {
-        return 0;
+        out = 0;
+        return result;
     }
-    return 1;
+    out = 1;
+    return result;
 }
 
 // FUNCTION: 0x00A41900
@@ -699,5 +706,136 @@ int CNetLayerWindow::QueueFrameSecondary(unsigned short frameBufferId)
     }
     secondaryQueue.ids.push_back(frameBufferId);
     SendPendingFrames();
+    return 1;
+}
+
+static __forceinline CNetLayerBufferPool *GetBufferPool(CNetLayer *layer)
+{
+    return layer->bufferPool;
+}
+
+static __forceinline bool IsNextFrameReady(const CNetLayerWindow &window)
+{
+    return window.e124[window.unk24 % window.unk930] == 1;
+}
+
+static __forceinline unsigned short ReadSequence(const unsigned char (&bytes)[2])
+{
+    return static_cast<unsigned short>((bytes[0] << 8) + bytes[1]);
+}
+
+// FUNCTION: 0x00A42B10
+int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
+{
+    StartIdleTimer();
+    const FrameHeader *header = static_cast<const FrameHeader *>(frame);
+    unsigned char frameType = header->type;
+    unsigned int sequence = ReadSequence(header->sequence);
+    unsigned int ack = ReadSequence(header->acknowledgement);
+    unsigned int moreQueued = header->moreQueued;
+
+    unsigned int dataType = DAT_00B58E18;
+    if (frameType == dataType)
+    {
+        unsigned int expected = unk24;
+        if (IsInWrappedRange(expected, sequence, unk28) == 1 && sequence != expected && unk30 == 1)
+        {
+            SendFrame(static_cast<unsigned char>(DAT_00B58E20), 0, 0);
+        }
+        if (IsInWrappedRange(unk24, sequence, unk28) == 1)
+        {
+            unsigned int *received = &e124[sequence % unk930];
+            if (*received == 0)
+            {
+                *received = 1;
+                unsigned short id = GetBufferPool(layer)->AllocateId(1);
+                if (id == DAT_00B58EA8)
+                {
+                    return 0;
+                }
+                if (GetBufferPool(layer)->SetData(id, frame, size, 0, true, 0) == 1)
+                {
+                    GetBufferPool(layer)->ChangeRefCount(id, 1, 1);
+                }
+                d104[sequence % unk930] = id;
+                if (moreQueued != 1 || e124[unk24 % unk930] != 0)
+                {
+                    unk944 = 1;
+                }
+                while (IsNextFrameReady(*this))
+                {
+                    unsigned short queued = d104[unk24 % unk930];
+                    CNetLayerBufferPool *pool = GetBufferPool(layer);
+                    const FrameHeader *ready = static_cast<const FrameHeader *>(pool->GetBuffer(queued, 1));
+                    if (ready != 0 && (ready->messageFlags & 8) != 0)
+                    {
+                        unk184.ids.push_back(queued);
+                    }
+                    else
+                    {
+                        unk194.ids.push_back(queued);
+                    }
+                    unk940 = 1;
+                    unk30 = 1;
+                    e124[unk24 % unk930] = 0;
+                    d104[unk24 % unk930] = 0;
+                    ++unk24;
+                    if (static_cast<unsigned int>(unk24) > 0xffffU)
+                    {
+                        unk24 = 0;
+                    }
+                    ++unk28;
+                    if (static_cast<unsigned int>(unk28) > 0xffffU)
+                    {
+                        unk28 = 0;
+                    }
+                }
+            }
+        }
+    }
+    else if (frameType == DAT_00B58E20)
+    {
+        sequence = (ack + 1) & 0xffff;
+        if (IsInWrappedRange(unk1C, sequence, unk20) != 0)
+        {
+            unsigned int frameId = slotFrameIds[sequence % windowSize];
+            SendFrame(static_cast<unsigned char>(dataType), static_cast<unsigned short>(sequence),
+                      reinterpret_cast<void *>(frameId));
+        }
+    }
+
+    unsigned long now = FUN_0041E870() + resendTimeout;
+    unsigned int totalElapsed = 0;
+    unsigned int count = 0;
+    int inRange = IsInWrappedRange(unk1C, ack, unk20);
+    while (inRange != 0)
+    {
+        unsigned int slot = unk1C % windowSize;
+        ++unk934;
+        --unk2C;
+        resendCount = 0;
+        ++count;
+        unsigned int elapsed = now - slotDeadlines[slot];
+        slotTimerActive[slot] = 0;
+        slotDeadlines[slot] = 0;
+        unsigned short releasedId = slotFrameIds[slot];
+        const unsigned short &idRef = releasedId;
+        totalElapsed += elapsed;
+        GetBufferPool(layer)->ChangeRefCount(idRef, -1, 1);
+        ++unk1C;
+        if (unk1C > 0xffffU)
+        {
+            unk1C = 0;
+        }
+        inRange = IsInWrappedRange(unk1C, ack, unk20);
+    }
+    if (unk2C < windowSize && shrinkPending == 0)
+    {
+        SendPendingFrames();
+    }
+    if (totalElapsed > 0)
+    {
+        unk18 = (totalElapsed / count + unk18 * 9) / 10;
+    }
     return 1;
 }

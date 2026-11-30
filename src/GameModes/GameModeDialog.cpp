@@ -56,6 +56,7 @@ template <> const std::ctype<wchar_t> &__cdecl std::use_facet<std::ctype<wchar_t
 #include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include <intrin.h>
+#include "Gff4/Field.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
@@ -880,12 +881,12 @@ static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHea
 }
 
 // FUNCTION: 0x00690B70
-void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, unsigned int continueWaits)
+void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool continueWaits)
 {
     ECBase::ECDynArray<unsigned int> &ids = *static_cast<ECBase::ECDynArray<unsigned int> *>(replies);
     conversationData.ClearResponses();
     offeredReplies.operator=(reinterpret_cast<ECBase::ECDynArray<int> &>(ids));
-    continueWaitsForClick = *(bool *)&continueWaits;
+    continueWaitsForClick = continueWaits;
     if (lineCutscene != 0 && !lineCutscene->playUntilVoCompletes)
     {
         continueWaitsForClick = false;
@@ -899,44 +900,48 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, unsigned 
             break;
         }
         unsigned int id = ids[i];
-        *(unsigned char *)&continueWaits = 0;
-        Gff4::StructReader root;
-        conversation->dlgImage.GetRootStructReader(&root);
-        int tvBuf[4];
-        void *fld = root.GetTemplateView(tvBuf)->FindFieldById(Gff4::FieldId::ConversationLineList);
-        int ofs;
-        int listPtr;
-        Gff4::ImageHeader *gImage;
-        unsigned int gSize;
-        if (fld == 0 || (ofs = *(int *)((char *)root.dataPtr + *(int *)((char *)fld + 8))) == -1)
+        unsigned char ok;
         {
-            listPtr = 0;
-            gImage = 0;
-            gSize = 0;
+            unsigned char fallback = 0;
+            Gff4::StructReader root;
+            conversation->dlgImage.GetRootStructReader(&root);
+            Gff4::TemplateView lineView;
+            Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
+            int ofs;
+            const unsigned int *entries;
+            Gff4::ImageHeader *gImage;
+            unsigned int gSize;
+            if (field == 0 || (ofs = *reinterpret_cast<const int *>(root.dataPtr + field->unk08)) == -1)
+            {
+                entries = 0;
+                gImage = 0;
+                gSize = 0;
+            }
+            else
+            {
+                const int dataBase = root.image->dataBase;
+                entries = reinterpret_cast<const unsigned int *>(reinterpret_cast<char *>(root.image) + ofs + dataBase);
+                gImage = root.image;
+                gSize = root.imageSize;
+            }
+            int offset = entries[id * 2 + 2];
+            _ReadBarrier();
+            Gff4::StructReader sub;
+            ReadListStruct(&sub, gImage, gSize, offset, static_cast<unsigned short>(entries[id * 2 + 1]));
+            Gff4::TemplateView replyView;
+            Gff4::Field *fastPath =
+                sub.GetTemplateView(&replyView)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);
+            ok = sub.ReadByte(fastPath, &fallback);
         }
-        else
-        {
-            const int dataBase = root.image->dataBase;
-            listPtr = (int)root.image + ofs + dataBase;
-            gImage = root.image;
-            gSize = root.imageSize;
-        }
-        int offset = *(int *)(listPtr + 8 + id * 8);
-        _ReadBarrier();
-        Gff4::StructReader sub;
-        ReadListStruct(&sub, gImage, gSize, offset, *(unsigned short *)(listPtr + 4 + id * 8));
-        int tvBuf2[4];
-        void *fld2 = sub.GetTemplateView(tvBuf2)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);
-        unsigned char ok = sub.ReadByte(fld2, (unsigned char *)&continueWaits);
         if (ok != 0)
         {
             AddResponse(ids[i]);
-            continueWaits = offeredReplies[i];
+            int response = offeredReplies[i];
             for (unsigned int k = i; k > 0; k--)
             {
                 offeredReplies[k] = offeredReplies[k - 1];
             }
-            offeredReplies[0] = continueWaits;
+            offeredReplies[0] = response;
             found = i;
             break;
         }

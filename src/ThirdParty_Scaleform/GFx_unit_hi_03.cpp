@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GMemory.h"
 #include "dao_vc8_intrin.h"
 struct Target
