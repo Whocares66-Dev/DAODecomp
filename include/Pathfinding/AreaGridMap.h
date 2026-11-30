@@ -1,11 +1,21 @@
 #pragma once
 #include "Map.h"
+#include "Gff4/StructReader.h"
+#include <string.h>
 
 namespace Pathfinding
 {
 struct AreaGridBounds
 {
     unsigned int v0, v1, v2, v3;
+
+    // AreaGridEntry forwards these four words as a GFF struct reader.
+    operator Gff4::StructReader() const
+    {
+        Gff4::StructReader reader;
+        memcpy(&reader, this, sizeof(reader));
+        return reader;
+    }
 };
 struct AreaGridKey
 {
@@ -19,7 +29,7 @@ class AreaGridEntry
 {
   public:
     AreaGridEntry(AreaGridBounds bounds, bool loadAbstraction, void *extra);
-    void Load(AreaGridBounds bounds, bool loadAbstraction, void *extra); // 0x00A48900
+    void Load(Gff4::StructReader key, bool loadAbstraction, void *extra); // 0x00A48900
     ~AreaGridEntry();
     Grid *grid;
     int unk4;
