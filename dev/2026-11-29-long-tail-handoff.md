@@ -59,7 +59,17 @@ files those workers touched found these improvements, now promoted to `scratch/<
 
 No other probe beat its recorded best (all scores: `scratch/_rescore.json`).
 
+### Follow-up wave W41–W59 wrap-up (interrupted after ~6 min by 429)
+
+All 474 `.cpp` probes (plus 18 subdirectory include-overlay probes) touched by W41–W59 were re-scored:
+- **No missed 0-byte matches** (`lint.py --strict` remains `0/0/0`; stray root files `--help`, `5{print`, `after` removed).
+- **`0x007703F0` (`CameraControllerExplore::PlayerPan`):** `best.json` synced from stale `8` to verified **4** (4 bytes differ, 0 ref errors, standalone and in `CameraControllerExplore.cpp`).
+- **`0x006701B0` (`ScriptCommand::COMMANDUSEABILITY`):** W47 saved barrier-free `scratch/0x006701B0/clean.cpp` + `fulltu_clean.cpp` (score 49, 448/448 siblings match; only prologue `Vector4f` vs `g_clientExoApp` init order remains).
+- **DirtySDK small functions (`0x00445900`, `0x00445660`, `0x00446280`, `0x00444430`, `0x0044A690`):** W44 confirmed all 5 only differ where VC8 SP1 emits `lea reg, [known+imm]` while DirtySDK in `DAOrigins.exe` has 0 such sites across the entire library (vs 33 in engine), pointing to a pre-VC8-SP1 static library build for DirtySDK; `0x0044CD90` (`ProtoSSLParseCertificate`, score 299) still has substantial C source-level headroom.
+- **Plateaus recorded in `notes.md`:** `0x004EE9B0` (score 8, 23 new variants), `0x005D0950` (score 9, 20 new variants), `0x00666F10` (score 16, 20 new variants).
+- **Address-library proposal:** `0x00561A90` is `ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray(unsigned int)` (empty base vector + `if (count > 0) resize(count)`, matching `ECDynArray.h:295`), currently labeled `std::vector<?>::vector(unsigned int)` in `DAOAddressLibrary`.
+
 ## Next steps
-1. Resume decompilation waves on the lists above (start with the within-10 tier).
+1. Resume 16-agent decompilation wave on the active un-exhausted engine/middleware targets.
 2. `tools/link/build_objs.py --set plain --jobs 18` + `tools/link/measure_link.py plain --jobs 8`.
 3. Naming / clang-tidy pass on files touched this session.
