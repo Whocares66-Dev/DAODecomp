@@ -19,7 +19,7 @@ class ExploredAreaMap
     int IsCellInGrid(const int *cell);                                                // 0x007C9690
     void CellToBit(const int *cell, int *outByte, int *outBit);                       // 0x007C96C0
     void CellToClip(const int *cell, float *clip);                                    // 0x007C9700
-    __declspec(noalias) void WorldToCell(const float *worldXY, int *__restrict cell); // 0x007C9740
+    void WorldToCell(const float *worldXY, int *cell); // 0x007C9740
     void CellToWorld(const int *cell, float *outXY);                                  // 0x007C9800
     void MarkCell(const int *cell);                                                   // 0x007C99C0
     bool IsCellExplored(const int *cell);                                             // 0x007C9A00
